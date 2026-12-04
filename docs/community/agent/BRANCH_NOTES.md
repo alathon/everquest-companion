@@ -460,6 +460,13 @@ where one exists.
   shared storage, no chip of its own; not an `eq.maps.overlay*` key, so the reset keeps it.
   `MapPinsCrawl.tsx` mounts the kills/progression feed only while it is on (each overlay
   `module:changed` refetches a whole snapshot). Only POI mob marks dim.
+- Every shown location copies (owner, 2026-12-03; requirements/map-waypoints.md last row, branch
+  `copy-loc-1203`). Main window: `components/CopyLoc.tsx` (from `quest-way-1203`) is the one control;
+  a written loc goes through `components/locFromText.ts` first (a tradeskill guide's "2888. -3400").
+  Overlays: no MUI, no `title`, so the Zone & loot spot is `zoneLootRows.tsx Spot`, a plain span whose
+  name is the hint, calling the row's own `onCopy`. A new place that prints coordinates uses CopyLoc
+  (main) or that pattern (overlay); the inventory of every place is in the requirements row.
+  `waypoint.ts copiedText` is the one notice wording.
 
 ## Bazaar tab (was bazaar-tab)
 
@@ -2154,6 +2161,53 @@ Traps
 - e2e: `tests/e2e/quest-overlay.e2e.mts` (`EQ_E2E_SHOTS=<dir>` for pictures, via capturePage: a
   hidden overlay window never answers `page.screenshot`).
 
+Copy a waypoint (owner 2026-12-03, branch `quest-way-1203`; requirements/quests.md)
+- The publisher sets each row's `way` (`shared/quests/questWay.ts withQuestOverlayWays`, after the hops):
+  the step's own `loc`, else `giverLoc` when the node's NPC is the first giver (`questGivers`) of a page in
+  `n.own`, else `questNpcs[npc].loc` only when the row's zone is unknown or is the NPC's `zones[0]`
+  (zoneDisplay-unified), else for an item the `from` NPC's loc, the `from` source row's loc, or the ONE
+  stated source in the node's zone. Gate, coin, quest nodes: never. `QuestWay` is in /loc order (`y` =
+  N/S first); an optional payload field, so no version bump; `readWay` drops a broken one.
+- The overlay only converts: `overlay/questWayCopy.ts` -> `waypoint.ts spotAtLoc` -> `resolveWaypoint`
+  (log height through `getModuleSnapshot('gaps')`, keyed by the NPC name and the row's zone) ->
+  `eqOverlay.writeClipboard`; the note is `CopyNote.tsx`, shared with Zone & loot (3.5 s).
+- The button is Zone & loot's `RowIcon act="way"` + `ICONS.loc` (`zoneLootIcons.tsx`), drawn only while
+  `interactive` (unlocked; a locked window is click-through, so it would be a dead button). Its click
+  stops at the button. testids `quest-overlay-way` (data-key) and `quest-overlay-note`.
+- The tab's node panel: `QuestNodePanel.tsx WayCopy` beside the Zone, the Maps tab's `useWaypointCopy` +
+  `WaypointNotice` (testid `quest-node-way`); same `questNodeWay`.
+- Coverage is the data's: questNpcs has a loc for 1,971 of 2,489 NPCs (99 with a height), 13 steps state
+  one, 347 pages a giver loc. Plane of Sky's quest NPCs (Inte Akera, Dason Goldblade) have none.
+- SPAWNER (owner 2026-12-03, on Miragul): after the mob page, a kill / loot target with no spot takes the
+  spot of the NPC whose step in the same quest (`n.own` + `n.qs`) says "spawn(s) [the|a|an] <name>" (name
+  not followed by a word char, backtick or apostrophe, so "Lich of Miragul" never matches "Miragul`s"),
+  zone-guarded like any mob-page spot; `from: 'spawner'`, `via` names it, the note says so. Miragul's own
+  page has no loc; the coordinator's 4929, -4772 is the LICH's line in questNpcs.json.
+- LOG (owner 2026-12-03): last, `questLogWay` takes the first point of the gaps module's `mobLocs` for the
+  target (`questNodeTarget`: an NPC kind's npc, an item's `from`) in the row's zone (`zoneShortName` both
+  sides, `mobKey` names). The points have NO time (gaps_locs.rs clusters), so the note says "Spot from your
+  own /loc beside it", no date. The publisher mounts `LogLocs` (`useHeldModule('gaps', 60_000)`) only while
+  a row wants it (`questRowWantsLog`): the gaps snapshot is ~1.9 MB merged, read on join then at most once a
+  minute. Not in the tab's node panel (data spots only). No e2e: the hold makes a log-fed spot take up to a
+  minute to land; unit-tested.
+- FOCUS (owner 2026-12-03, a ring on a Done box after Next -> Closest zone): `QuestOverlay.tsx`
+  `keepFocusOnMouse` preventDefaults a mousedown on a button or checkbox (the click still acts) and
+  `useNoStaleFocus` blurs the active element on window blur: a mouse-focused control was given the focus
+  back with :focus-visible when the window was activated after keyboard input. Not reproducible in a
+  hidden e2e window; `tests/e2e/questOverlayFocusSteps.mts` checks nothing is left focused and the sort
+  switch is one swap (Next is the tree list, Closest zone the groups: a full re-mount, by design).
+  `questOverlayTreeList.tsx` keys lines `${kind}:${key}:${occurrence}`, no longer by index.
+- COPYLOC (owner 2026-12-03, "all locations in the app should be copiable /way commands"):
+  `src/renderer/src/components/CopyLoc.tsx` (props `loc` {ns, ew, z?}, `mob`, `zone`, `what`, children;
+  `locText`) wraps `useWaypointCopy` + `WaypointNotice`; a `span role=button` so it nests inside a Next
+  tile's button. Quests uses it on the Start card (`questStart().at`), the node panel (NPC loc, and
+  `StepSpot` for a spot that is not the NPC's own), the side panel (NPC Loc row, source rows) and Next
+  tiles (`QuestNextTile.at`; `where` keeps its old text). `questLocNumbers` turns a QuestLoc into it. The
+  other surfaces are another branch's; this branch also added `spotAtLoc` to `features/maps/waypoint.ts`.
+- e2e: `tests/e2e/questOverlayWaySteps.mts` clicks the first icon and reads the REAL clipboard from main
+  (copy.e2e's pattern: the user's text read first and put back; a clipboard that will not hold the spec's
+  own write is a note).
+
 ## Quest item warning (plan D31; requirements/quests.md) — built 2026-12-02, proven in e2e only
 
 Laws
@@ -2195,6 +2249,49 @@ Traps
 - e2e: the three moments, the overlay's count, the Status section, the Event log lines and the
   silent seed are steps of `tests/e2e/quest-overlay.e2e.mts`.
 - A main window reload clears the quest item lines while the engine's Event log rows stay (dev only).
+
+## Popups stay inside the window (owner rule, 2026-12-03, standing; requirements/item-hover-cards.md)
+
+Owner, 2026-12-03: "popup's should not be allowed to go off the screen, they should go up or at least
+be bound by the screen". The case: on the Quests list, the item name "Jagged Blade of War" on the
+Warrior Epic Quest row near the window's bottom opened its item card below the row, half cut off.
+Applies to every hover card, popup, popover and menu in the main window and the overlay windows.
+
+- The rule: open on the asked side when the card fits; otherwise the other side (a `bottom` card goes
+  above, a `top` card below, a `right` card left); otherwise slide it inside the window across its
+  anchor. 8 px from every edge (4 px in an overlay). A card taller than the window is capped at the
+  window's height less the gaps and scrolls inside. A card is placed again when its own size changes.
+- One file: `src/renderer/src/lib/popupBounds.ts` (MUI-free, alias-free; the overlay bundle imports it).
+  `POPUP_MODIFIERS` for MUI Poppers; `placeInside` for a card placed by hand.
+- MUI half: `theme/theme.ts` sets `MuiPopper.defaultProps.modifiers = POPUP_MODIFIERS`, so every
+  Tooltip card (item, spell, mob, gear compare pair, BiS slot card, plain word tooltips), the Autocomplete
+  list and every bare Popper take it with nothing at the call site. TRAP: a call site that passes its
+  own `modifiers` REPLACES the default (MUI's resolveProps), so it must spread `POPUP_MODIFIERS` first
+  (`FightPicker.tsx` `PICKER_MODIFIERS`, `clickThroughHover.ts`). `tests/popupBounds.test.mts` derives
+  every such site from the tree and fails one without the shared list, or any `flip` switched off.
+- The two custom modifiers: `eqFitViewportHeight` (phase `beforeRead`: Popper.js measures the popper
+  once before any modifier runs, so the cap must correct that measurement before `popperOffsets`,
+  `flip`, `preventOverflow` read it; it caps only a card taller than the window, because
+  `overflow: auto` would clip a card's shadow and the tooltip arrow; `scrollHeight` keeps a capped card
+  capped instead of flickering; it marks its own cap `data-eq-popup-fit` and never clears a caller's
+  inline style) and `eqObservePopperSize` (a ResizeObserver on the popper: MUI re-places a popper only
+  when the POPPER re-renders, so a card that opens on a spinner and grows when its lookup lands kept the
+  spinner's place).
+- The click-through mode (item card on the Quests and Sky tabs, gear compare pair; JOS-181, JOS-344)
+  used to switch `flip` and `altAxis` off so a card could never go up (the toolbar guarantee of JOS-127
+  and JOS-143). Replaced by this rule: it opens below first and above when it must. The toolbar stays
+  usable through the mode's other two facts: no pointer events, closes on the first pointerdown.
+- Popover and Menu are not Poppers: MUI already keeps them 16 px inside the window (`marginThreshold`)
+  and caps their paper's height (scrolls). `lib/ChartTooltip.tsx` flips by measure (`chartTooltipPlace.ts`).
+  The overlay feed's hover card (`overlay/hoverCardLayer.tsx`) uses `placeInside` (prefers above,
+  clipped not scrolled: it takes no pointer). The overlay selector popup (`OverlaySelect.tsx`) caps
+  its height at the room below the header.
+- Not covered: width. A card wider than the window keeps its left edge on screen; nothing in the app
+  is that wide today.
+- Proven: `tests/popupBounds.test.mts` (the arithmetic, the options, the wiring) and
+  `tests/e2e/popup-bounds.e2e.mts` (a Quests row's item card near the window's bottom opens above it,
+  at the default window and at 900 x 600, and a mid-window card at 150% text stays inside; red on the
+  code before the rule, green after).
 
 ## Open items with no feature area yet
 

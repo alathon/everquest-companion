@@ -7,6 +7,8 @@ import type { QuestEntry } from '@shared/types'
 import type { QuestDetail, QuestSayLine } from '@shared/quests/types'
 import { capList, questSayCommand, questStart } from '@shared/quests/questPageView'
 import { copyText } from '../../lib/clipboard'
+import { CopyLoc } from '../../components/CopyLoc'
+import { questLocNumbers } from '@shared/quests/questPageView'
 import type { QuestTabData } from './questData'
 import { zoneBandFor, zoneShortFor, type QuestLinks } from './questPlaces'
 import { NameLink, QuestCard, QuestItemButton, bandText } from './questUi'
@@ -127,7 +129,14 @@ export function QuestStartCard({ quest, detail, data, links }: { quest: QuestEnt
             </Box>
           ))}
           {start.giverLevel !== undefined && <Box component="span" sx={{ ...dim, ml: 0.75 }}>L{start.giverLevel}</Box>}
-          {start.loc !== undefined && <Box component="span" sx={{ ...dim, ml: 0.75 }} title="In /loc order">loc {start.loc}</Box>}
+          {start.loc !== undefined && start.at !== undefined && (
+            <Box component="span" sx={{ ...dim, ml: 0.75 }}>
+              loc{' '}
+              <CopyLoc loc={questLocNumbers(start.at)} {...(start.givers[0] === undefined ? {} : { mob: start.givers[0] })} {...(start.zone === undefined ? {} : { zone: start.zone })} testId="quests-start-loc">
+                {start.loc}
+              </CopyLoc>
+            </Box>
+          )}
         </Term>
         <Term label="Say">
           <SayLines detail={detail} />

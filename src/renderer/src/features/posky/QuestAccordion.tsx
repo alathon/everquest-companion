@@ -20,8 +20,8 @@
 //
 // The owner's v0.18.0 ruling is that the card is worth more than the removal — so it returns, with
 // the click-eating fixed IN THE POPPER rather than by deleting it. Every card on this tab is mounted
-// through `SkyItemCard`, which is `KnownItemTooltip` in click-through mode: it opens DOWNWARD and
-// cannot flip up (so it cannot land on the toolbar its anchor sits below), it holds NO pointer
+// through `SkyItemCard`, which is `KnownItemTooltip` in click-through mode: it opens DOWNWARD (up
+// only when it does not fit below, the owner's popup rule of 2026-12-03), it holds NO pointer
 // events, and it closes on any pointerdown before the control the user aimed at opens its list.
 // The native titles those anchors carried retire with it — the card's own Drops block is the same
 // `itemDropFacts` derivation, and two hover surfaces on one anchor is an OS tooltip racing a popper.

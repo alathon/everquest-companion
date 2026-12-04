@@ -53,6 +53,11 @@ export function capList<T>(list: readonly T[], max: number, expanded: boolean): 
   return { shown: list.slice(0, max), more: list.length - max }
 }
 
+/** A quest position as /loc's numbers (components/CopyLoc.tsx `LocNumbers`): y is /loc's first (north/south). */
+export function questLocNumbers(loc: QuestLoc): { ns: number; ew: number; z?: number } {
+  return { ns: loc.y, ew: loc.x, ...(loc.z === undefined ? {} : { z: loc.z }) }
+}
+
 /** A position in `/loc` order: "y, x" or "y, x, z". */
 export function formatQuestLoc(loc: QuestLoc | undefined): string | undefined {
   if (loc === undefined) return undefined
@@ -67,6 +72,14 @@ export interface QuestStart {
   giverLevel?: string
   /** the giver's position in `/loc` order */
   loc?: string
+  /** the same position as numbers, for the click that copies its /waypoint */
+  at?: QuestLoc
+}
+
+/** The giver's loc as the card prints it and as numbers. */
+function startLoc(at: QuestLoc | undefined): Pick<QuestStart, 'loc' | 'at'> {
+  const loc = formatQuestLoc(at)
+  return loc === undefined || at === undefined ? {} : { loc, at }
 }
 
 /** Where the quest starts: the first giver's home zone (else the infobox's start zone) and its loc. */
@@ -74,12 +87,12 @@ export function questStart(q: QuestEntry, detail: QuestDetail | undefined, npcs:
   const givers = questGivers(q)
   const npc = givers[0] === undefined ? undefined : npcs[givers[0]]
   const zone = npc?.zones?.[0] ?? (isStatedName(q.startZone) ? q.startZone : undefined)
-  const loc = formatQuestLoc(detail?.giverLoc ?? npc?.loc)
+  const at = detail?.giverLoc ?? npc?.loc
   return {
     givers,
     ...(zone === undefined ? {} : { zone }),
     ...(npc?.level === undefined ? {} : { giverLevel: npc.level }),
-    ...(loc === undefined ? {} : { loc })
+    ...startLoc(at)
   }
 }
 

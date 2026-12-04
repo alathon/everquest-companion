@@ -52,6 +52,8 @@ export interface MobRowState {
   kind: 'raid' | 'rare' | 'PH' | null
   levelColor: ConColor | null
   meta: string
+  /** The spawn spot as shown, "(y, x, z)" (`coordText`), or null for a mob with none. */
+  spot: string | null
   /** The waypoint copy, or null for a mob with no spawn spot. */
   onCopy: (() => void) | null
   onToggle: () => void
@@ -193,12 +195,50 @@ function Preview({ m }: { m: ZoneLootMob }): JSX.Element | null {
 }
 const PREVIEW: React.CSSProperties = { padding: '0 8px 4px 42px', fontSize: '0.86em', color: DIM, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginTop: -2 }
 
+/**
+ * The open row's spawn spot, a click that copies its /waypoint (owner, 2026-12-03: "all locations in
+ * the app should be copiable /way commands"), the same copy as the row's pin icon. A plain element
+ * with no `title` (overlays carry no tooltips, tests/overlayTooltipPolicy.test.mts): the hint is its
+ * name. A pinned overlay is click-through, so it answers only while unlocked or in interact mode,
+ * as every other control on the row does.
+ */
+function Spot({ text, onCopy }: { text: string; onCopy: () => void }): JSX.Element {
+  const copy = (e: { stopPropagation: () => void }): void => {
+    e.stopPropagation()
+    onCopy()
+  }
+  return (
+    <span
+      role="button"
+      tabIndex={0}
+      aria-label={`Copy /waypoint ${text}`}
+      data-testid="zone-loot-spot"
+      onClick={copy}
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return
+        e.preventDefault()
+        copy(e)
+      }}
+      style={SPOT}
+    >
+      {text}
+    </span>
+  )
+}
+const SPOT: React.CSSProperties = { cursor: 'pointer', textDecoration: 'underline dotted', textUnderlineOffset: 2 }
+
 function Detail({ m, s, ctx }: { m: ZoneLootMob; s: MobRowState; ctx: RowCtx }): JSX.Element {
   const { singles, groups } = splitDrops(m.drops)
   const quiet: React.CSSProperties = { fontSize: '0.84em', color: FAINT, lineHeight: 1.4 }
   return (
     <div style={{ padding: '2px 8px 7px 42px', display: 'grid', gap: 3 }}>
       <div data-testid="zone-loot-meta" style={quiet}>
+        {s.spot !== null && s.onCopy !== null && (
+          <>
+            <Spot text={s.spot} onCopy={s.onCopy} />
+            {' · '}
+          </>
+        )}
         {s.meta}
       </div>
       {m.drops.length === 0 && <div style={quiet}>{m.merchant === true ? 'Merchant, no drops.' : 'No drops listed.'}</div>}

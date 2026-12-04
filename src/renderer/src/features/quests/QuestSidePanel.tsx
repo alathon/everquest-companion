@@ -6,7 +6,8 @@
 import { type JSX, type ReactNode, type RefObject, useEffect, useRef } from 'react'
 import { Box, Button, IconButton, Paper, Stack, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
-import { formatQuestLoc, questItemSourceGroups, type QuestSourceGroup } from '@shared/quests/questPageView'
+import { formatQuestLoc, questItemSourceGroups, questLocNumbers, type QuestSourceGroup } from '@shared/quests/questPageView'
+import { CopyLoc } from '../../components/CopyLoc'
 import { questItemTags } from '@shared/quests/questItemTags'
 import type { QuestItemSourceRow, QuestNpcInfo } from '@shared/quests/types'
 import type { QuestTabData } from './questData'
@@ -54,13 +55,30 @@ function QuestName({ page, p }: { page: string; p: QuestSidePanelProps }): JSX.E
   return <NameLink text={q?.name ?? page} onOpen={q === undefined ? undefined : () => p.links.onOpenQuest(page)} />
 }
 
-function SourceRow({ kind, row, p }: { kind: QuestSourceGroup['kind']; row: QuestItemSourceRow; p: QuestSidePanelProps }): JSX.Element {
+/** A source row's level, its loc (a click copies its /waypoint) and its note. */
+function SourceExtra({ row }: { row: QuestItemSourceRow }): JSX.Element {
   const loc = formatQuestLoc(row.loc)
+  return (
+    <>
+      {row.level !== undefined && <Box component="span" sx={dim}>{` · L${row.level}`}</Box>}
+      {loc !== undefined && row.loc !== undefined && (
+        <Box component="span" sx={dim}>
+          {' · loc '}
+          <CopyLoc loc={questLocNumbers(row.loc)} {...(row.from === undefined ? {} : { mob: row.from })} {...(row.zone === undefined ? {} : { zone: row.zone })}>
+            {loc}
+          </CopyLoc>
+        </Box>
+      )}
+      {row.detail !== undefined && <Box component="span" sx={dim}>{` · ${row.detail}`}</Box>}
+    </>
+  )
+}
+
+function SourceRow({ kind, row, p }: { kind: QuestSourceGroup['kind']; row: QuestItemSourceRow; p: QuestSidePanelProps }): JSX.Element {
   const from = row.from
   let name: ReactNode = from ?? '?'
   if (from !== undefined && kind === 'questReward') name = <QuestName page={from} p={p} />
   else if (from !== undefined && (kind === 'dropped' || kind === 'purchased')) name = <NameLink text={from} onOpen={() => p.links.onOpenNpc(from)} />
-  const extra = [row.level === undefined ? undefined : `L${row.level}`, loc === undefined ? undefined : `loc ${loc}`, row.detail].filter((s) => s !== undefined)
   return (
     <Box component="li" sx={{ opacity: row.outOfEra === true ? 0.6 : 1 }}>
       {name}
@@ -70,7 +88,7 @@ function SourceRow({ kind, row, p }: { kind: QuestSourceGroup['kind']; row: Ques
           <NameLink text={row.zone} onOpen={() => p.links.onOpenZone(row.zone ?? '')} />
         </>
       )}
-      {extra.length > 0 && <Box component="span" sx={dim}>{` · ${extra.join(' · ')}`}</Box>}
+      <SourceExtra row={row} />
       {row.outOfEra === true && <Box component="span" sx={dim}> · out of era</Box>}
     </Box>
   )
@@ -158,14 +176,20 @@ function Facts({ rows }: { rows: [string, ReactNode][] }): JSX.Element {
   )
 }
 
-function npcRows(info: QuestNpcInfo, onZone: (zone: string) => void): [string, ReactNode][] {
+function npcRows(name: string, info: QuestNpcInfo, onZone: (zone: string) => void): [string, ReactNode][] {
   const rows: [string, ReactNode][] = []
   const zones = info.zones ?? []
   const loc = formatQuestLoc(info.loc)
   if (zones.length > 0) rows.push(['Zone', <NameLink key="z" text={zones.join(', ')} onOpen={() => onZone(zones[0])} />])
   if (info.level !== undefined) rows.push(['Level', info.level])
   if (info.class !== undefined) rows.push(['Class', info.class])
-  if (loc !== undefined) rows.push(['Loc', loc])
+  if (loc !== undefined && info.loc !== undefined)
+    rows.push([
+      'Loc',
+      <CopyLoc key="l" loc={questLocNumbers(info.loc)} mob={name} {...(zones[0] === undefined ? {} : { zone: zones[0] })} testId="quests-npc-loc">
+        {loc}
+      </CopyLoc>
+    ])
   if ((info.factions ?? []).length > 0) rows.push(['Factions', <NpcFactions key="f" names={info.factions ?? []} />])
   return rows
 }
@@ -188,7 +212,7 @@ function NpcFactions({ names }: { names: readonly string[] }): JSX.Element {
 function NpcBody({ name, p }: { name: string; p: QuestSidePanelProps }): JSX.Element {
   const info = p.data.npcs[name]
   const zone = info?.zones?.[0]
-  const rows = info === undefined ? [] : npcRows(info, p.links.onOpenZone)
+  const rows = info === undefined ? [] : npcRows(name, info, p.links.onOpenZone)
   const canMap = p.links.onOpenMap !== undefined && zoneShortFor(zone) !== null
   const none = info?.noPage === true ? "No mob page in the app's data." : 'Nothing known about this NPC yet.'
   return (

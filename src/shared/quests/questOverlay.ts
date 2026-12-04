@@ -23,6 +23,7 @@ import { NO_MARKS, type QuestNodeMarks } from './questMarks'
 import { questDoneBox, type QuestDoneBox } from './questNodeLog'
 import { questOpenSteps, type QuestLack } from './questReady'
 import type { QuestOverlayTreeKind, QuestOverlayTreeRow } from './questOverlayTree'
+import type { QuestWay } from './questWay'
 import { questInHand } from './questTakes'
 import { npcZone } from './questZone'
 import type { QuestDetailIndex, QuestNpcIndex } from './types'
@@ -66,6 +67,9 @@ export interface QuestOverlayRow {
   /** a quest it serves is a page the wiki marks for deletion ("No longer in game"): a planned quest is
    *  never hidden, it is marked */
   gone?: true
+  /** where the step happens, when the quest data states a spot (questWay.ts): the row's copy-a-waypoint
+   *  icon; absent = no icon */
+  way?: QuestWay
 }
 
 /** The payload's shape version: 2 added `tree`. An older overlay window ignores what it does not know;
@@ -239,7 +243,21 @@ function withOptional(row: QuestOverlayRow, v: Record<string, unknown>): QuestOv
   if (v.short === true) row.short = true
   if (v.gone === true) row.gone = true
   if (typeof v.hops === 'number' && Number.isInteger(v.hops) && v.hops >= 0) row.hops = v.hops
+  const way = readWay(v.way)
+  if (way !== undefined) row.way = way
   return row
+}
+
+const WAY_FROM = new Set<string>(['step', 'giver', 'npc', 'spawner', 'source', 'log'])
+const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+
+/** A row's spot, kept only whole: a name, two numbers, a known source; a height only as a number, `via` only as a name. */
+function readWay(v: unknown): QuestWay | undefined {
+  if (!isObj(v)) return undefined
+  const who = str(v.who)
+  if (who === undefined || !finite(v.y) || !finite(v.x) || typeof v.from !== 'string' || !WAY_FROM.has(v.from)) return undefined
+  const via = str(v.via)
+  return { who, y: v.y, x: v.x, ...(finite(v.z) ? { z: v.z } : {}), from: v.from as QuestWay['from'], ...(via === undefined ? {} : { via }) }
 }
 
 const TREE_KINDS = new Set<string>(['quest', 'step', 'context', 'repeat'])

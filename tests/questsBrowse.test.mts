@@ -192,7 +192,7 @@ test('stored filters are sanitized; active means more than a search', () => {
 test('the quest page: start, loc in /loc order, related zones and NPCs, steps by part', () => {
   const q = QUESTS[0]
   const npcs: QuestNpcIndex = { 'Kalatrina Plossen': { zones: ['North Freeport'], level: '50' } }
-  assert.deepEqual(questStart(q, DETAILS[q.page], npcs), { givers: ['Kalatrina Plossen'], zone: 'North Freeport', giverLevel: '50', loc: '120, -45' })
+  assert.deepEqual(questStart(q, DETAILS[q.page], npcs), { givers: ['Kalatrina Plossen'], zone: 'North Freeport', giverLevel: '50', loc: '120, -45', at: { y: 120, x: -45 } })
   assert.deepEqual(questStart(QUESTS[4], undefined, {}).givers, ['Guard Alayle', 'Guard Jamin'])
   assert.equal(formatQuestLoc({ y: 1, x: 2, z: 3 }), '1, 2, 3')
   assert.deepEqual(questRelatedZones(q, DETAILS[q.page]), ['Lake of Ill Omen', 'North Freeport'])

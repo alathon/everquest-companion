@@ -31,6 +31,7 @@ import { coordText, resolveWaypoint, zNote } from '../features/maps/waypoint'
 import { mapFromLoc } from '../features/maps/mapGeometry'
 import { useSecondsClock } from '../lib/useSecondsClock'
 import { BgFooter } from './BgFooter'
+import { CopyNote } from './CopyNote'
 import { OverlayHeader } from './OverlayHeader'
 import { OverlayContent } from './overlayScale'
 import { type OverlayChrome, useOverlayChrome } from './useOverlayChrome'
@@ -196,7 +197,9 @@ function rowState(m: ZoneLootMob, inHidden: boolean, env: RowEnv): MobRowState {
     tag: rowTag(m, list, now, { revealed, flat: !cfg.categories }),
     kind: cfg.categories ? null : flatTag(m),
     levelColor: levelConColor(env.myLevel, m.hi),
-    meta: metaLine(m, killCount(live.kills.mobs, m), spotOf(m)),
+    // The spot is drawn apart, as a click that copies (zoneLootRows.tsx `Spot`), before the rest.
+    meta: metaLine(m, killCount(live.kills.mobs, m), null),
+    spot: spotOf(m),
     onCopy: m.loc ? () => copyWaypoint(m, env) : null,
     onToggle: () => list.toggleOpen(m.key),
     onHide: () => {
@@ -264,14 +267,6 @@ function InteractBanner(): JSX.Element {
     <div data-testid="zone-loot-interact" style={{ flexShrink: 0, display: 'flex', justifyContent: 'space-between', gap: 6, fontSize: 9.5, padding: '3px 8px', background: `${INTERACT}38`, color: INTERACT }}>
       <span>INTERACT · clicks reach the overlay</span>
       <span>the hotkey again pins it</span>
-    </div>
-  )
-}
-
-function Note({ text }: { text: string }): JSX.Element {
-  return (
-    <div role="status" data-testid="zone-loot-note" style={{ flexShrink: 0, fontSize: 10.5, padding: '4px 8px', background: 'rgba(20,60,40,0.95)', borderTop: '1px solid rgba(127,209,139,0.6)', color: '#dff5e3' }}>
-      {text}
     </div>
   )
 }
@@ -353,7 +348,7 @@ export default function ZoneLootOverlay(): JSX.Element {
       <OverlayContent textScale={textScale} testId="zone-loot-list" locked={locked && !interact.interact} capture={capture}>
         <ListBody view={view} env={env} ctx={ctx} pack={pack} />
       </OverlayContent>
-      {list.note !== null && <Note text={list.note} />}
+      {list.note !== null && <CopyNote text={list.note} testId="zone-loot-note" />}
       {!locked && <BgFooter accent={ACCENT} bgAlpha={bgAlpha} textScale={textScale} patch={patch} noDrag={noDrag} />}
     </div>
   )

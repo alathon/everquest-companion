@@ -10,7 +10,7 @@ import { useCallback, useRef, useState, type JSX } from 'react'
 import { Alert, Snackbar } from '@mui/material'
 import type { GapsSnap } from '@shared/gaps'
 import { copyText } from '../../lib/clipboard'
-import { resolveWaypoint, zNote, type CopySpot } from './waypoint'
+import { copiedText, resolveWaypoint, zNote, type CopySpot } from './waypoint'
 
 interface Copied {
   ok: boolean
@@ -39,11 +39,7 @@ export function useWaypointCopy(stem: string | null): WaypointCopy {
   const copy = useCallback((p: CopySpot, what?: string) => {
     void resolveWaypoint(p, zone.current, readMobLocs).then(({ line, pick }) =>
       copyText(line).then((ok) => {
-        const note = zNote(pick.from)
-        const text = ok
-          ? `Copied ${line}${what == null ? '' : ` (${what})`} - paste it in game.${note === null ? '' : ` ${note}`}`
-          : 'Could not reach the clipboard.'
-        setNotice({ ok, text, at: Date.now(), long: ok && note !== null })
+        setNotice({ ok, text: copiedText(ok, line, what, pick.from), at: Date.now(), long: ok && zNote(pick.from) !== null })
       })
     )
   }, [])

@@ -4,7 +4,8 @@
 // is newer than the inventory dump.
 //
 // Guide text is another player's: it is drawn as plain text. A merchant or a zone becomes a link
-// only when the app's own tables hold that name (tradeskillLinks.tsx). The loc stays text; a
+// only when the app's own tables hold that name (tradeskillLinks.tsx). The loc is a click that
+// copies its /waypoint (components/CopyLoc.tsx; owner, 2026-12-03); a
 // merchant the Maps tab pins gets "Show on map" after its line (`MerchantMapLink`), which opens
 // the map on the mob's own pin, never on the guide's numbers. The leveling guide's "Where to obtain
 // mats:" notes for the material follow as guide tips (`GuideTipLines`, owner 2026-11-28): beside
@@ -17,6 +18,8 @@ import { GUIDE_TIP, guideTipTitle, tipsFor, type GuideSource } from '@shared/tra
 import { depotTip, haveNow } from '@shared/tradeskillHistory'
 import { lastPaid, ppText } from '@shared/tradeskillMoney'
 import { needQty } from '@shared/tradeskillPicked'
+import { CopyLoc } from '../../components/CopyLoc'
+import { locFromText } from '../../components/locFromText'
 import { formatDate, formatDateTime } from '../../lib/formatDate'
 import { Tooltip } from '../../lib/Tooltip'
 import { useFacts } from './benchFacts'
@@ -90,13 +93,19 @@ export function PaidLine({ ingredient }: { ingredient: BookIngredient }): JSX.El
   )
 }
 
+/** The guide's loc: a click copies its /waypoint when it reads as one (owner, 2026-12-03), else the guide's words. */
+function GuideLoc({ text, who, zone }: { text: string; who?: string | undefined; zone?: string | undefined }): JSX.Element {
+  const loc = locFromText(text)
+  return loc === null ? <>loc {text}</> : <>loc <CopyLoc loc={loc} mob={who} zone={zone} /></>
+}
+
 /** A guide's source for a material as words: merchant, what the guide wrote, zone, loc, remarks. */
 function SourceWords({ source }: { source: GuideSource }): JSX.Element {
   const parts: { id: string; node: JSX.Element }[] = []
   if (source.merchant !== undefined) parts.push({ id: 'merchant', node: <MerchantLink name={source.merchant} zone={source.zone} /> })
   if (source.sourceText !== undefined) parts.push({ id: 'text', node: <>{source.sourceText}</> })
   if (source.zone !== undefined) parts.push({ id: 'zone', node: <ZoneLink zone={source.zone} /> })
-  if (source.loc !== undefined) parts.push({ id: 'loc', node: <>loc {source.loc}</> })
+  if (source.loc !== undefined) parts.push({ id: 'loc', node: <GuideLoc text={source.loc} who={source.merchant} zone={source.zone} /> })
   for (const [i, note] of source.notes.entries()) parts.push({ id: `note${String(i)}`, node: <>{note}</> })
   return (
     <>

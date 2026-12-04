@@ -29,7 +29,7 @@
 
 import { mobKey } from '../../../../shared/mobKey'
 import { zoneShortName } from '../../../../shared/zones'
-import { locFromMap } from './mapGeometry'
+import { locFromMap, mapFromLoc } from './mapGeometry'
 
 /** Which /loc reading comes first in the command. See the header: one switch, one place. */
 const NS_FIRST = true
@@ -56,6 +56,13 @@ export interface WaypointSpot {
 
 /** A spot to copy, with the mob it is the spawn point of when it is one (its name as shown). */
 export type CopySpot = WaypointSpot & { mob?: string }
+
+/** A spot a source states in /loc numbers (a mob page's spawn spot, a quest NPC's), in map-file form, the
+ *  height only when stated, its mob named so the player's own /loc beside it can give one. */
+export function spotAtLoc(loc: { ns: number; ew: number; z?: number }, mob?: string): CopySpot {
+  const p = mapFromLoc({ ns: loc.ns, ew: loc.ew, z: 0 })
+  return { x: p.x, y: p.y, ...(known(loc.z) ? { z: loc.z } : {}), ...(mob === undefined ? {} : { mob }) }
+}
 
 /** Whole numbers: the path needs no centimetres, and a short line pastes cleanly. */
 function whole(n: number): string {
@@ -125,6 +132,15 @@ export function zNote(from: ZFrom): string | null {
   if (from === 'log') return 'Height from your own /loc beside it.'
   if (from === 'unknown') return 'Height unknown.'
   return null
+}
+
+/** The main window's copy notice: the exact line on the clipboard, what it is (`what`), and where its
+ *  height came from (`zNote`); or that the clipboard could not be reached. One wording for the Maps
+ *  tab's copies and every click-to-copy location (components/CopyLoc.tsx). */
+export function copiedText(ok: boolean, line: string, what: string | undefined, from: ZFrom): string {
+  if (!ok) return 'Could not reach the clipboard.'
+  const note = zNote(from)
+  return `Copied ${line}${what == null ? '' : ` (${what})`} - paste it in game.${note === null ? '' : ` ${note}`}`
 }
 
 /** The player's /loc points beside the named mob in the zone on screen (`mobLocs`, by name and zone). */

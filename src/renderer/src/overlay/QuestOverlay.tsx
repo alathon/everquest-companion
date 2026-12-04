@@ -11,7 +11,8 @@
 // to that storage; the main window sends it through the tab's write door, so the two never disagree.
 // The sort, Ready, Focus and Status picks live in this window's own saved config (`questOverlay`), like
 // the Sky quest overlay's Icons chip. The legend colours are the tab's (`eq.questMarkColors`). The
-// Status section at the foot shows the newest quest item events (questOverlayStatus.tsx).
+// Status section at the foot shows the newest quest item events (questOverlayStatus.tsx). A step whose
+// spot the quest data states carries a map-marker button that copies a `/waypoint` to it (questWayCopy.ts).
 //
 // MUI-FREE, plain divs and inline styles, like every file in this bundle.
 
@@ -49,6 +50,8 @@ import { questHereEmptyText, questHereTail, questNoZoneText, questOverlayTreeVie
 import { TextScaleStepper } from './TextScaleStepper'
 import { type OverlayChrome, useOverlayChrome } from './useOverlayChrome'
 import { useSharedStorage } from './useSharedStorage'
+import { CopyNote } from './CopyNote'
+import { useQuestWayCopy } from './questWayCopy'
 import { OVERLAY_FONT } from '../../../shared/overlayFont'
 
 /** A quest gold, apart from the meters' darker gold and the other windows' accents. */
@@ -169,6 +172,11 @@ function QuestFooter({ bgAlpha, textScale, patch, noDrag }: { bgAlpha: number; t
   )
 }
 
+/** The note a waypoint copy leaves (CopyNote.tsx, the Zone & loot overlay's), while it lasts. */
+function WayNote({ note }: { note: string | null }): JSX.Element | null {
+  return note === null ? null : <CopyNote text={note} testId="quest-overlay-note" />
+}
+
 function FootLine({ text, testId }: { text: string; testId: string }): JSX.Element | null {
   if (text === '') return null
   return (
@@ -190,6 +198,8 @@ interface ListProps {
   interactive: boolean
   onToggleQuest: (page: string) => void
   onRevealQuest: (page: string) => void
+  /** a row's map-marker button: copy a waypoint to its spot */
+  onWay: (row: QuestOverlayRow) => void
 }
 
 function emptyLine(p: ListProps): string {
@@ -210,7 +220,7 @@ function QuestList(p: ListProps): JSX.Element {
         </div>
       )}
       {tree !== null ? (
-        <QuestTreeList lines={tree.lines} m={m} interactive={interactive} onTick={requestTick} onToggleQuest={p.onToggleQuest} onRevealQuest={p.onRevealQuest} />
+        <QuestTreeList lines={tree.lines} m={m} interactive={interactive} onTick={requestTick} onToggleQuest={p.onToggleQuest} onRevealQuest={p.onRevealQuest} onWay={p.onWay} />
       ) : (
         view.groups.map((g) => (
           <div key={g.label} data-testid="quest-overlay-group" data-zone={g.zone ?? ''}>
@@ -220,7 +230,7 @@ function QuestList(p: ListProps): JSX.Element {
               </div>
             )}
             {g.rows.map((r, i) => (
-              <QuestOverlayRowLine key={r.key} row={r} index={i} m={m} sub={p.sort === 'next' ? 'zone' : 'for'} interactive={interactive} onTick={requestTick} focus={p.focus} />
+              <QuestOverlayRowLine key={r.key} row={r} index={i} m={m} sub={p.sort === 'next' ? 'zone' : 'for'} interactive={interactive} onTick={requestTick} focus={p.focus} onWay={p.onWay} />
             ))}
           </div>
         ))
@@ -260,6 +270,31 @@ function usePrunePlanPages(payload: QuestOverlayPayload, k: QuestOverlayKnobs, s
   }, [pages, collapsed.join('|'), revealed.join('|')])
 }
 
+/**
+ * A MOUSE CLICK NEVER LEAVES A CONTROL FOCUSED (owner, 2026-12-03: after Next -> Closest zone a Done box
+ * wore a focus ring he never gave it). A button or a box pressed with the mouse would otherwise keep the
+ * focus; the player goes back to the game (alt-tab, a key), and when the window is active again Chromium
+ * gives that control the focus back and, the last input being a key, draws its ring. So a mouse press on
+ * one does not take the focus (its click still acts), and leaving the window drops whatever had it. Tab
+ * still moves the focus and shows the ring: keyboard use keeps working.
+ */
+function keepFocusOnMouse(e: React.MouseEvent): void {
+  if (e.target instanceof Element && e.target.closest('button, input[type="checkbox"]') !== null) e.preventDefault()
+}
+
+function useNoStaleFocus(): void {
+  useEffect(() => {
+    const drop = (): void => {
+      const el = document.activeElement
+      if (el instanceof HTMLElement && el !== document.body) el.blur()
+    }
+    window.addEventListener('blur', drop)
+    return () => {
+      window.removeEventListener('blur', drop)
+    }
+  }, [])
+}
+
 export default function QuestOverlay(): JSX.Element {
   const payload = useSharedStorage(QUEST_OVERLAY_KEY, parseQuestOverlay, EMPTY_QUEST_OVERLAY)
   const m = useSharedStorage(QUEST_MARK_COLORS_KEY, readMarkColors, DEFAULT_COLORS)
@@ -279,6 +314,8 @@ export default function QuestOverlay(): JSX.Element {
     set({ revealed: toggledCollapsed(k.revealed, page) })
   }
   usePrunePlanPages(payload, k, set)
+  const way = useQuestWayCopy()
+  useNoStaleFocus()
 
   return (
     <div
@@ -289,6 +326,7 @@ export default function QuestOverlay(): JSX.Element {
       data-focus={k.focus ? 'true' : 'false'}
       data-here={here === undefined ? 'false' : 'true'}
       data-tree={tree === null ? 'false' : 'true'}
+      onMouseDown={keepFocusOnMouse}
       style={{
         width: '100%',
         height: '100%',
@@ -315,8 +353,9 @@ export default function QuestOverlay(): JSX.Element {
       {!locked && <QuestTools k={k} set={set} noDrag={noDrag} zoneKnown={zone !== undefined} />}
 
       <OverlayContent textScale={textScale} testId="quest-overlay-rows" locked={locked} capture={capture}>
-        <QuestList payload={payload} view={view} tree={tree} sort={sort} focus={k.focus} here={here} m={m} interactive={!locked} onToggleQuest={onToggleQuest} onRevealQuest={onRevealQuest} />
+        <QuestList payload={payload} view={view} tree={tree} sort={sort} focus={k.focus} here={here} m={m} interactive={!locked} onToggleQuest={onToggleQuest} onRevealQuest={onRevealQuest} onWay={way.copy} />
       </OverlayContent>
+      <WayNote note={way.note} />
       {k.status && <QuestOverlayStatus />}
 
       {!locked && <QuestFooter bgAlpha={bgAlpha} textScale={textScale} patch={patch} noDrag={noDrag} />}

@@ -5,6 +5,8 @@
 // danger). Hovering a row, while the overlay takes the mouse, opens a card with the words behind the
 // icons, what is missing, the quest it serves and the NPC's spot. No `title` anywhere (the overlay
 // tooltip rule, tests/overlayTooltipPolicy.test.mts): the card is the hover, aria-labels the names.
+// A step whose spot the quest data states ends in the Zone & loot overlay's map-marker button, which
+// copies a `/waypoint` to it (questWayCopy.ts), drawn only while the overlay takes clicks.
 //
 // MUI-FREE, plain divs and inline styles, like every file in this bundle.
 
@@ -15,6 +17,7 @@ import type { QuestOverlayRow } from '@shared/quests/questOverlay'
 import { questOverlayMissing, questOverlayRowReady, questOverlayRowUnknown, questOverlayStripe, type QuestOverlayViewRow } from '@shared/quests/questOverlayView'
 import { QuestMarkIcon } from '../features/quests/QuestMarkIcons'
 import { HoverCardLayer } from './hoverCardLayer'
+import { ICONS, RowIcon } from './zoneLootIcons'
 
 const DIM = 'rgba(255,255,255,0.5)'
 const TEXT = '#f2f2f2'
@@ -116,6 +119,8 @@ export interface QuestOverlayRowProps {
   level?: number
   /** drawn as context: a switch left the step out but a step under it shows */
   context?: boolean
+  /** copy a waypoint to the row's spot (the map-marker button, on rows with a `way`) */
+  onWay?: (row: QuestOverlayRow) => void
 }
 
 /** px per tree level: at the overlay's 300 px a 7-level chain still leaves the text its room. */
@@ -202,6 +207,20 @@ function rowStyle(index: number, stripe: 'danger' | 'hurts' | null, m: QuestMark
   return { display: 'flex', alignItems: 'center', gap: 5, padding: '2px 4px', minHeight: 18, overflow: 'hidden', opacity: context ? 0.5 : 1, background: index % 2 === 0 ? 'rgba(255,255,255,0.05)' : 'transparent', borderLeft: stripeEdge(stripe, m) }
 }
 
+/** The map-marker button: the Zone & loot overlay's, same box, icon and words. Only on a row whose spot the
+ *  data states, and only while the overlay takes clicks (a locked overlay is click-through: no dead
+ *  button). Its click stops at the button, so it never ticks the row or opens anything. */
+function WayButton({ row, interactive, onWay }: { row: QuestOverlayRow; interactive: boolean; onWay: ((row: QuestOverlayRow) => void) | undefined }): JSX.Element | null {
+  if (!interactive || row.way === undefined || onWay === undefined) return null
+  return (
+    <span data-testid="quest-overlay-way" data-key={row.key} style={{ display: 'inline-flex', flexShrink: 0 }}>
+      <RowIcon act="way" tone="plain" label={`Copy a waypoint to ${row.way.who}`} onClick={() => onWay(row)}>
+        {ICONS.loc}
+      </RowIcon>
+    </span>
+  )
+}
+
 function NotInGame({ row }: { row: QuestOverlayRow }): JSX.Element | null {
   if (row.gone !== true) return null
   return (
@@ -211,7 +230,7 @@ function NotInGame({ row }: { row: QuestOverlayRow }): JSX.Element | null {
   )
 }
 
-export function QuestOverlayRowLine({ row, index, m, sub, interactive, onTick, focus = false, level = 0, context = false }: QuestOverlayRowProps): JSX.Element {
+export function QuestOverlayRowLine({ row, index, m, sub, interactive, onTick, focus = false, level = 0, context = false, onWay }: QuestOverlayRowProps): JSX.Element {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const leave = (): void => {
     setAnchor(null)
@@ -242,6 +261,7 @@ export function QuestOverlayRowLine({ row, index, m, sub, interactive, onTick, f
       <Verb row={row} sub={sub} />
       <NotInGame row={row} />
       <RowTail row={row} m={m} />
+      <WayButton row={row} interactive={interactive} onWay={onWay} />
       {anchor !== null && (
         <HoverCardLayer anchor={anchor} onDismiss={leave}>
           <RowCard row={row} m={m} />
