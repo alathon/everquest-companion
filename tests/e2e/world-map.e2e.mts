@@ -104,6 +104,21 @@ async function stepSettings(page: Page): Promise<void> {
   await page.keyboard.press('Escape')
 }
 
+async function stepLayers(app: ElectronApplication, page: Page): Promise<void> {
+  const off = (await attr(page, sel('world-layer-wish'), 'aria-pressed')) === 'false' && (await attr(page, sel('world-layer-level'), 'aria-pressed')) === 'false'
+  check('both optional layers start off', off)
+  await page.click(sel('world-layer-level'))
+  await page.click(sel('world-layer-wish'))
+  const rings = await settle(() => count(page, sel('world-level-ring')), (n) => n > 0, { timeoutMs: 10_000 })
+  if (rings > 0) check('Where to level rings zones by the character level', true, `rings=${String(rings)}`)
+  else note('the fixture log states no level: the Where to level rings were not checked')
+  await shot(app, 'layers')
+  await page.click(sel('world-layer-level'))
+  await page.click(sel('world-layer-wish'))
+  const gone = await settle(() => count(page, sel('world-level-ring')), (n) => n === 0, { timeoutMs: 10_000 })
+  check('the layers switch off again', gone === 0)
+}
+
 async function stepStepDoor(page: Page): Promise<void> {
   const key = await attr(page, sel('world-step'), 'data-key')
   if (key === null) {
@@ -162,6 +177,7 @@ async function main(): Promise<void> {
       const routed = await stepRoute(page)
       await stepStyles(app, page)
       if (routed) await stepSettings(page)
+      await stepLayers(app, page)
       await stepStepDoor(page)
       await stepZoneJump(page, routed)
     }

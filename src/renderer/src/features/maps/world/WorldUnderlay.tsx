@@ -43,8 +43,8 @@ function render(style: WorldStyle, inp: { layout: WorldLayout; sites: readonly S
 export interface UnderlayProps {
   style: WorldStyle
   layout: WorldLayout
-  /** a key that changes whenever the layout or what the underlay depends on changes */
-  layoutKey: string
+  /** what each raster depends on: the land (zones drawn, Kunark), the figure's size, the bubbles (Ink keeps clear of them) */
+  keys: { land: string; size: string; bubbles: string }
   sites: readonly Site[]
   clear: KeepClear
   kunark: boolean
@@ -66,8 +66,9 @@ export const WorldUnderlay = memo(function WorldUnderlay(p: UnderlayProps): JSX.
   const tier = useSettledTier(p.view.k)
   const [drawn, setDrawn] = useState<{ sc: number; style: WorldStyle } | null>(null)
   const sc = drawn?.sc ?? null
-  const inkKey = p.style === 'ink' ? `|t${String(tier)}` : ''
-  const key = `${p.style}|${p.layoutKey}${inkKey}`
+  // Painted is drawn in poster space at a fixed scale: neither the size nor the bubbles redraw it
+  const k = p.keys
+  const key = p.style === 'paint' ? `paint|${k.land}` : p.style === 'ink' ? `ink|${k.land}|${k.size}|${k.bubbles}|t${String(tier)}` : `${p.style}|${k.land}|${k.size}`
   const { style, layout, sites, clear, kunark } = p
   useEffect(() => {
     let alive = true

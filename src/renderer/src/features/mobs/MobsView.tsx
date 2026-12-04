@@ -55,7 +55,7 @@ import { killIndex, killsFor } from '@shared/kills'
 import type { ZoneShort } from '@shared/maps'
 import type { NavBack } from '../../appRouting'
 import { useBackTarget } from '../../appBack'
-import { parkReturn, takeReturn } from '../../lib/navReturn'
+import { noteBack, parkReturn, takeReturn } from '../../lib/navReturn'
 import { useModule } from '../../lib/useModule'
 import { useWindowedRows } from '../../lib/useWindowedRows'
 import { CellLink } from '../../lib/CellLink'
@@ -320,7 +320,10 @@ function MobDrill({
   // which registers it for as long as this page is on screen. The browse surface behind it
   // registers nothing, so a press there falls through to the app-level origin walk.
   const back = (): boolean => {
+    const from = nav?.origin?.view
     if (!nav?.back()) onClose()
+    // the Maps tab parks its view (World or a zone's map) and takes it back only on a noted Back
+    else if (from === 'maps') noteBack('maps')
     return true
   }
   useBackTarget(back)

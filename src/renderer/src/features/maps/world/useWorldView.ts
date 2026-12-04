@@ -26,15 +26,18 @@ function zoneAt(x: number, y: number): string | null {
   return g instanceof Element ? g.getAttribute('data-z') : null
 }
 
-export function useWorldView(fig: RefObject<HTMLDivElement | null>, fit: View, on: { pick: (z: string | null) => void; jump: (z: string) => void }): ViewApi {
+/** `resetKey`: the view goes back to the fit when it changes (the figure's size), not when a count moves a bubble. */
+export function useWorldView(fig: RefObject<HTMLDivElement | null>, fit: View, on: { pick: (z: string | null) => void; jump: (z: string) => void }, resetKey: string): ViewApi {
   const [view, setViewState] = useState<View>(fit)
   const [dragging, setDragging] = useState(false)
   const live = useRef({ view, on })
   useEffect(() => {
     live.current = { view, on }
   })
-  // a new fit (a resize, a new layout) resets the view
-  useEffect(() => setViewState(fit), [fit])
+  // a resize resets the view; a step finished or a loot line does not take away the player's zoom
+  const fitNow = useRef(fit)
+  fitNow.current = fit
+  useEffect(() => setViewState(fitNow.current), [resetKey])
   const frame = useRef(0)
   const setView = useCallback((v: View) => {
     live.current.view = v

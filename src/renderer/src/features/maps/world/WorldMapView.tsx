@@ -86,7 +86,7 @@ export default function WorldMapView(p: WorldMapProps): JSX.Element {
   const kunark = useMemo(() => d.net.zones.some((z) => z.kunark), [d.net])
   const layout = useMemo(() => layoutWorld({ ids, count: (id) => counts.get(id)?.n ?? 0, w: Math.max(size.w, 320), h: Math.max(size.h, 320), scale: theme.bubbleScale, kunark }), [ids, counts, size, theme.bubbleScale, kunark])
   const fit = useMemo(() => fitWorld(Math.max(size.w, 320), Math.max(size.h, 320), layout), [size, layout])
-  const vp = useWorldView(fig, fit, { pick: setSel, jump: p.onJumpZone })
+  const vp = useWorldView(fig, fit, { pick: setSel, jump: p.onJumpZone }, `${String(Math.round(size.w))}x${String(Math.round(size.h))}`)
   const k = vp.view.k
   const regions = useMemo(() => worldRegions(ids, d.net.adj, (id) => d.net.byId.get(id)?.kunark === true), [ids, d.net])
   const route = useMemo(() => (prefs.route && d.linked && start !== null ? buildRoute({ steps: d.steps, adj: d.net.adj, start, mode: prefs.mode, open: has }) : null), [prefs.route, prefs.mode, d.linked, d.steps, d.net, start, has])
@@ -98,7 +98,8 @@ export default function WorldMapView(p: WorldMapProps): JSX.Element {
   const shown = useMemo(() => new Set(ids), [ids])
   const options = useMemo(() => worldStartOptions(d.net, counts), [d.net, counts])
   const routeD = useMemo(() => (route === null ? '' : routePoints(route.stops, layout.pos)), [route, layout])
-  const layoutKey = `${String(Math.round(size.w))}x${String(Math.round(size.h))}|${ids.length}|${String(kunark)}|${String(counts.size)}`
+  const sizeKey = `${String(Math.round(size.w))}x${String(Math.round(size.h))}`
+  const underKeys = useMemo(() => ({ land: `${String(ids.length)}|${String(kunark)}`, size: sizeKey, bubbles: [...counts].map(([z, c]) => `${z}${String(c.n)}`).join(',') }), [ids, kunark, sizeKey, counts])
   const onHover = (e: React.PointerEvent): void => {
     const g = (e.target as Element).closest('[data-z]')
     const z = g === null ? null : g.getAttribute('data-z')
@@ -119,7 +120,7 @@ export default function WorldMapView(p: WorldMapProps): JSX.Element {
           onPointerLeave={() => setHover(null)}
           sx={{ position: 'relative', overflow: 'hidden', minHeight: 360, touchAction: 'none', cursor: vp.dragging ? 'grabbing' : 'grab', bgcolor: theme.bg, backgroundImage: prefs.style === 'parch' ? `url(${paperUrl()})` : 'none', backgroundSize: 'cover' }}
         >
-          <WorldUnderlay style={prefs.style} layout={layout} layoutKey={layoutKey} sites={sites} clear={clear} kunark={kunark} view={v} />
+          <WorldUnderlay style={prefs.style} layout={layout} keys={underKeys} sites={sites} clear={clear} kunark={kunark} view={v} />
           <svg role="img" aria-label="Zones of Norrath linked by zone lines" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }}>
             <defs>
               <radialGradient id="world-shine" cx="35%" cy="30%" r="65%">
