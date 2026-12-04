@@ -430,6 +430,9 @@ Where things are
 - Tests: `tests/worldMap{Data,Route,Steps,Prefs}.test.mts`; e2e `tests/e2e/world-map.e2e.mts`.
 
 Laws
+- Back from another tab returns to the Maps view it left: `MapsTabs` parks {tab, fromWorld} in
+  `lib/navReturn` on unmount and takes it on a noted Back. A mob page's Back (`MobsView` MobDrill) notes
+  `maps` only (other origins unchanged); Loot, Quests, Factions and Tradeskills already note theirs.
 - World is the landing view; every arrival naming a zone parks `'map'` (`mapsSubView.ts`) in
   `appRouting` (`openMapZone`, `openMapZoneBack`, `openMapAt`) so it lands on that zone's map. The Zone
   view always shows "World map"; the mouse Back returns to World only after a jump from it.
@@ -451,7 +454,8 @@ Traps
 - `src/renderer/src/features/maps/mapsView.ts` would clash with `MapsView.tsx` on Windows (case-blind
   file system, TS1149): the slot is `mapsSubView.ts`.
 - The boot entry grew by 473 bytes (the two openers and their park slots in `appRouting.ts`); no map
-  code is in it. World chunk 76 KB; fonts 83 KB load with it.
+  code is in it. World chunk 77 KB (MapsView 71 -> 74 KB); fonts 83 KB load with it. Opening Maps now loads the quest
+  pack chunks (the World view reads the plan), which the Zone view alone never did.
 - Painted draws ~860k pixels once per layout and style change; finished rasters are kept (6), so a style switch back is instant.
 
 ## Map waypoints and the Map pins overlay (was map-waypoints)
