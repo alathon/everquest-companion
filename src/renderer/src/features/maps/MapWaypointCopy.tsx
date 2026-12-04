@@ -12,7 +12,7 @@ import type { GapsSnap } from '@shared/gaps'
 import { copyText } from '../../lib/clipboard'
 import { copiedText, resolveWaypoint, zNote, type CopySpot } from './waypoint'
 
-export interface Copied {
+interface Copied {
   ok: boolean
   text: string
   at: number
@@ -29,14 +29,7 @@ export interface WaypointCopy {
 }
 
 // `'gaps'` is GAPS_MODULE_ID, written out so the Maps chunk does not take shared/gaps.ts's values.
-export const readMobLocs = async (): Promise<GapsSnap['mobLocs']> => (await window.eq.getModuleSnapshot<GapsSnap>('gaps'))?.state.mobLocs
-
-/** Copy a spot's waypoint and hand back the notice for it (the Maps tab and components/CopyLoc.tsx). */
-export function copyWaypoint(p: CopySpot, stem: string | null, what?: string): Promise<Copied> {
-  return resolveWaypoint(p, stem, readMobLocs).then(({ line, pick }) =>
-    copyText(line).then((ok) => ({ ok, text: copiedText(ok, line, what, pick.from), at: Date.now(), long: ok && zNote(pick.from) !== null }))
-  )
-}
+const readMobLocs = async (): Promise<GapsSnap['mobLocs']> => (await window.eq.getModuleSnapshot<GapsSnap>('gaps'))?.state.mobLocs
 
 /** `stem`: the zone on screen, read at the click (the player's /loc beside a mob is kept per zone). */
 export function useWaypointCopy(stem: string | null): WaypointCopy {
@@ -44,7 +37,11 @@ export function useWaypointCopy(stem: string | null): WaypointCopy {
   const zone = useRef(stem)
   zone.current = stem
   const copy = useCallback((p: CopySpot, what?: string) => {
-    void copyWaypoint(p, zone.current, what).then(setNotice)
+    void resolveWaypoint(p, zone.current, readMobLocs).then(({ line, pick }) =>
+      copyText(line).then((ok) => {
+        setNotice({ ok, text: copiedText(ok, line, what, pick.from), at: Date.now(), long: ok && zNote(pick.from) !== null })
+      })
+    )
   }, [])
   const dismiss = useCallback(() => {
     setNotice(null)

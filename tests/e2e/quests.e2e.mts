@@ -29,6 +29,7 @@ import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs
 import { NODE, QUEST, SEARCH, nodeSel, openQuest, shoot, stepCraftLink, stepFold, stepHideCarries, stepNextInChain, stepNotInGame, stepNote, stepQuestFirstNode, stepRowPlan, stepZoneChip, stepZoneChipUnknown } from './questsSteps.mjs'
 import { stepPlanTidy } from './questPlanTidySteps.mjs'
 import { stepNextHover } from './questNextHoverSteps.mjs'
+import { stepStartLocCopy } from './questCopyLocSteps.mjs'
 
 const ROW = '[data-testid="quests-row"]'
 const TICK_KEY = 'i:spider venom sac'
@@ -388,6 +389,7 @@ async function main(): Promise<void> {
       await stepQuestFirstNode(page)
       await stepRowPlan(page)
       await stepPage(page)
+      await stepStartLocCopy(first.app, page)
       await stepPlan(page)
       await stepNextInChain(page)
       await stepTick(page)

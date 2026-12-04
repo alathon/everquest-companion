@@ -7,6 +7,8 @@ import { Box, Button, Chip, Stack, Typography } from '@mui/material'
 import type { QuestNextTile } from '@shared/quests/questNext'
 import { oldStepLabel, planDots, type QuestViewMode } from '@shared/quests/questGraphView'
 import type { QuestDetailIndex } from '@shared/quests/types'
+import { questLocNumbers } from '@shared/quests/questPageView'
+import { CopyLoc } from '../../components/CopyLoc'
 import { planColor, type QuestColors } from './questColors'
 import { QuestItemText } from './QuestItemText'
 
@@ -50,7 +52,19 @@ export const QuestNextTiles = memo(function QuestNextTiles({ tiles, plan, colors
           <Box sx={{ fontWeight: 600 }}>
             <QuestItemText text={t.text} items={t.items} />
           </Box>
-          <Box sx={dim}>{t.where}</Box>
+          <Box sx={dim}>
+            {t.at === undefined ? (
+              t.where
+            ) : (
+              <>
+                {`${t.at.zone} (`}
+                <CopyLoc loc={questLocNumbers(t.at.loc)} mob={t.at.who} zone={t.at.zone} testId="quest-next-loc">
+                  {`${String(t.at.loc.y)}, ${String(t.at.loc.x)}`}
+                </CopyLoc>
+                )
+              </>
+            )}
+          </Box>
         </Box>
       ))}
     </Box>

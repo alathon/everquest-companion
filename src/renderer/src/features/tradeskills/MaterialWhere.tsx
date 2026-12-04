@@ -19,7 +19,7 @@ import { depotTip, haveNow } from '@shared/tradeskillHistory'
 import { lastPaid, ppText } from '@shared/tradeskillMoney'
 import { needQty } from '@shared/tradeskillPicked'
 import { CopyLoc } from '../../components/CopyLoc'
-import { locFromText } from '../../components/copyLocText'
+import { locFromText } from '../../components/locFromText'
 import { formatDate, formatDateTime } from '../../lib/formatDate'
 import { Tooltip } from '../../lib/Tooltip'
 import { useFacts } from './benchFacts'
@@ -96,7 +96,7 @@ export function PaidLine({ ingredient }: { ingredient: BookIngredient }): JSX.El
 /** The guide's loc: a click copies its /waypoint when it reads as one (owner, 2026-12-03), else the guide's words. */
 function GuideLoc({ text, who, zone }: { text: string; who?: string | undefined; zone?: string | undefined }): JSX.Element {
   const loc = locFromText(text)
-  return loc === null ? <>loc {text}</> : <>loc <CopyLoc loc={loc} who={who} zone={zone} /></>
+  return loc === null ? <>loc {text}</> : <>loc <CopyLoc loc={loc} mob={who} zone={zone} /></>
 }
 
 /** A guide's source for a material as words: merchant, what the guide wrote, zone, loc, remarks. */

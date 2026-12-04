@@ -166,10 +166,10 @@ async function stepGuideLocCopy(page: Page): Promise<void> {
     return
   }
   const shown = await textOf(page, loc)
-  check("a guide merchant's loc is shown in the app's bracketed form", /^\(-?\d+, -?\d+, (-?\d+|\?)\)$/.test(shown), shown)
+  check("a guide merchant's loc is shown as its /loc numbers", /^-?\d+, -?\d+(, -?\d+)?$/.test(shown), shown)
   await page.click(`${loc} >> nth=0`)
   const said = await settle(() => textOf(page, sel('maps-waypoint-copied')), (t) => t !== '', { timeoutMs: 10_000 })
-  const [y, x] = shown.replace(/[()]/g, '').split(', ')
+  const [y, x] = shown.split(', ')
   check('…a click copies its /waypoint and the notice states the line', said.startsWith(`Copied /waypoint ${y ?? ''}, ${x ?? ''}`), said)
   // Closed, so it covers nothing the next step clicks.
   if (said !== '') await page.click(`${sel('maps-waypoint-copied')} button`)

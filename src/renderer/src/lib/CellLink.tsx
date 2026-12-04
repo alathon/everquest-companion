@@ -7,15 +7,6 @@
 import type { JSX } from 'react'
 import { Box } from '@mui/material'
 
-/** The look: the hand, a dotted underline, the link colour on hover. Shared with components/CopyLoc.tsx. */
-export const CELL_LINK_SX = {
-  cursor: 'pointer',
-  textDecoration: 'underline dotted',
-  textUnderlineOffset: 2,
-  '&:hover': { color: 'primary.main' },
-  '&:focus-visible': { outline: '1px solid', outlineColor: 'primary.main', borderRadius: 0.5 }
-} as const
-
 export function CellLink({ text, onOpen }: { text: string; onOpen: () => void }): JSX.Element {
   const open = (e: { stopPropagation: () => void }): void => {
     e.stopPropagation()
@@ -32,7 +23,13 @@ export function CellLink({ text, onOpen }: { text: string; onOpen: () => void })
         e.preventDefault()
         open(e)
       }}
-      sx={CELL_LINK_SX}
+      sx={{
+        cursor: 'pointer',
+        textDecoration: 'underline dotted',
+        textUnderlineOffset: 2,
+        '&:hover': { color: 'primary.main' },
+        '&:focus-visible': { outline: '1px solid', outlineColor: 'primary.main', borderRadius: 0.5 }
+      }}
     >
       {text}
     </Box>

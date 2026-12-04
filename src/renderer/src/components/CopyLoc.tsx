@@ -1,79 +1,72 @@
-// CopyLoc.tsx — a location shown in the main window, as a click that copies its `/waypoint` line
-// (owner, 2026-12-03: "all locations in the app should be copiable /way commands").
+// components/CopyLoc.tsx — a /loc shown in the main window that copies its `/waypoint` on a click (owner,
+// 2026-12-03: "all locations in the app should be copiable /way commands"). One component, so every spot
+// the app prints copies the same line: the Maps tab's own copy (features/maps/MapWaypointCopy.tsx
+// `useWaypointCopy`: waypoint.ts `resolveWaypoint`, the game's `/waypoint` in /loc order, the height when
+// stated, else the player's own /loc beside that mob, else none) and the same "Copied ..." notice.
 //
-// `<CopyLoc loc={{ y, x, z? }} who? zone? />`: the reading in `/loc` order. The text is the Maps
-// tab's own "(y, x, z)" (`coordText`, "?" for a height nobody stated); a click copies through the
-// Maps tab's own path (`copyWaypoint`: `resolveWaypoint`, so `who`, the mob or NPC standing there,
-// and `zone` let the player's own /loc beside it give a missing height) and says so in the Maps
-// tab's own notice (`WaypointNotice`, its exact line and where the height came from).
-//
-// ONE NOTICE AT A TIME. Each CopyLoc draws its own snackbar, but they share one slot: a second copy
-// takes the notice over and the first closes, so two notices never stack at the bottom edge.
-//
-// Main window only (it is MUI). An overlay draws its own plain element under its own click rules
-// (overlay/zoneLootRows.tsx `Spot`).
+// A `span` with the button role, not a `<button>`: a spot sits inside other clickable things (a Next
+// tile is a button), and a button may not hold a button. Its click stops there, so the thing around it
+// does not also act. Keyboard: Tab reaches it, Enter or Space copies.
 
-import { useCallback, useId, useSyncExternalStore, type JSX } from 'react'
-import { createPortal } from 'react-dom'
+import type { JSX, ReactNode } from 'react'
 import { Box } from '@mui/material'
 import { zoneShortName } from '@shared/zones'
-import { CELL_LINK_SX } from '../lib/CellLink'
-import { Tooltip } from '../lib/Tooltip'
-import { copyWaypoint, WaypointNotice, type Copied } from '../features/maps/MapWaypointCopy'
-import { locText, spotOfLoc, type LocYX } from './copyLocText'
+import { useWaypointCopy, WaypointNotice } from '../features/maps/MapWaypointCopy'
+import { spotAtLoc } from '../features/maps/waypoint'
 
-export const COPY_LOC_HINT = 'Copy /waypoint'
-
-/** The one notice slot: whose copy it is, and what it says. */
-let slot: { owner: string; notice: Copied } | null = null
-const listeners = new Set<() => void>()
-const setSlot = (next: typeof slot): void => {
-  slot = next
-  for (const l of listeners) l()
+/** A spot in /loc's own order: north/south first, then west/east, the height when stated. */
+export interface LocNumbers {
+  ns: number
+  ew: number
+  z?: number
 }
-const subscribe = (l: () => void): (() => void) => {
-  listeners.add(l)
-  return () => listeners.delete(l)
-}
-const readSlot = (): typeof slot => slot
 
-export function CopyLoc({ loc, who, zone }: { loc: LocYX; who?: string | undefined; zone?: string | undefined }): JSX.Element {
-  const me = useId()
-  const shown = useSyncExternalStore(subscribe, readSlot)
-  const copy = useCallback(
-    (e: { stopPropagation: () => void }) => {
-      // The host row's own click (a recipe line, a plan node) never sees it.
-      e.stopPropagation()
-      void copyWaypoint(spotOfLoc(loc, who), zoneShortName(zone), who).then((notice) => {
-        setSlot({ owner: me, notice })
-      })
-    },
-    [loc, who, zone, me]
-  )
-  const close = useCallback(() => {
-    if (slot?.owner === me) setSlot(null)
-  }, [me])
+export interface CopyLocProps {
+  loc: LocNumbers
+  /** the mob or NPC the spot is of: the player's own /loc beside it can give a height */
+  mob?: string
+  /** the zone the spot is in (any spelling the zone table knows): the log's /loc points are kept per zone */
+  zone?: string
+  /** what the notice names in brackets ("Copied /waypoint 1, 2 (Lord Grimrot)"); the mob when absent */
+  what?: string
+  /** the words shown; the numbers ("11, -848") when absent */
+  children?: ReactNode
+  testId?: string
+}
+
+/** "11, -848" or "11, -848, 5": the numbers in /loc order, as the app prints a spot. */
+export function locText(loc: LocNumbers): string {
+  return [loc.ns, loc.ew, ...(loc.z === undefined ? [] : [loc.z])].map((n) => String(n)).join(', ')
+}
+
+export function CopyLoc({ loc, mob, zone, what, children, testId = 'copy-loc' }: CopyLocProps): JSX.Element {
+  const w = useWaypointCopy(zoneShortName(zone))
+  const copy = (): void => {
+    w.copy(spotAtLoc(loc, mob), what ?? mob)
+  }
   return (
     <>
-      <Tooltip title={COPY_LOC_HINT}>
-        <Box
-          component="span"
-          role="button"
-          tabIndex={0}
-          data-testid="copy-loc"
-          onClick={copy}
-          onKeyDown={(e: React.KeyboardEvent) => {
-            if (e.key !== 'Enter' && e.key !== ' ') return
-            e.preventDefault()
-            copy(e)
-          }}
-          sx={CELL_LINK_SX}
-        >
-          {locText(loc)}
-        </Box>
-      </Tooltip>
-      {/* In the body, not in the host line: a snackbar's div inside a caption's p is invalid HTML. */}
-      {createPortal(<WaypointNotice notice={shown?.owner === me ? shown.notice : null} onClose={close} />, document.body)}
+      <Box
+        component="span"
+        role="button"
+        tabIndex={0}
+        data-testid={testId}
+        title="Copy /waypoint"
+        onClick={(e: React.MouseEvent) => {
+          e.stopPropagation()
+          copy()
+        }}
+        onKeyDown={(e: React.KeyboardEvent) => {
+          if (e.key !== 'Enter' && e.key !== ' ') return
+          e.preventDefault()
+          e.stopPropagation()
+          copy()
+        }}
+        sx={{ cursor: 'pointer', textDecoration: 'underline dotted', textUnderlineOffset: '2px', '&:hover': { color: 'primary.main' }, '&:focus-visible': { outline: '1px solid', outlineColor: 'primary.main' } }}
+      >
+        {children ?? locText(loc)}
+      </Box>
+      <WaypointNotice notice={w.notice} onClose={w.dismiss} />
     </>
   )
 }
