@@ -52,6 +52,7 @@ export interface ResistLedgerSeam {
 import { appOwnsArtifacts } from '../dataServer/artifactOwner'
 // The committed baseline: a file shipped beside the main build, read on first use (corpusFiles.ts).
 import { readCorpus } from '../data/corpusFiles'
+import { unpackBaseline, type PackedResistBaseline } from './baselineFile'
 
 /**
  * Bump to invalidate every user ledger in the field. The baseline carries its own schema.
@@ -68,9 +69,13 @@ import { readCorpus } from '../data/corpusFiles'
  */
 export const RESIST_LEDGER_VERSION = 3
 
-/** The committed baseline, typed. Read-only, re-seeded from the bundle on every launch. */
+let baseline: ResistLedger | null = null
+
+/** The committed baseline, typed. Read-only, re-seeded from the bundle on every launch. The file is
+ *  packed as tuples (baselineFile.ts); it is unpacked once and the one ledger is shared after. */
 export function baselineLedger(): ResistLedger {
-  return readCorpus('resistBaseline') as ResistLedger
+  baseline ??= unpackBaseline(readCorpus('resistBaseline') as PackedResistBaseline)
+  return baseline
 }
 
 function userLedgerPath(): string {
