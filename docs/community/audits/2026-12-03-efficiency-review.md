@@ -24,7 +24,7 @@ The lead spot-checked these against the code, and all of them hold:
 - every cursor counting as combat activity
 - `electronLanguages` and `compression` missing from electron-builder.yml
 
-**Nothing is fixed yet.** This doc is the backlog. Effort: S under an hour, M a few hours, L a
+**Fixed the same day** by nine fix branches; see [Outcome](#outcome-2026-12-03) at the end for what landed, what was skipped and why. Effort: S under an hour, M a few hours, L a
 day or more.
 
 ## Fix first (ranked by what the owner feels)
@@ -172,8 +172,9 @@ day or more.
   window feel faster. S.
 - **`chokidar` and `electron-store`** are bundled into main and also listed in `dependencies`, so
   they ship twice (~0.6 MB). Fix S: move them to devDependencies.
-- **Still open from 11-27:** `electronLanguages: [en-US]` (−48 MB on disk) and
-  `compression: maximum` (−9 MB download).
+- **Not open:** `electronLanguages: [en-US]` and `compression: maximum` from 11-27 were declined
+  by the owner on 2026-11-28 (plans/2026-10-28-open-items.md: keep language packs; maximum
+  compression slows extraction). This review listed them as open by mistake.
 - **Fine:** MUI icons are path imports. No duplicate heavy libraries. The userData seed is
   stamp-gated. `provisionPacks` and the engine spawn come after the window. Overlay kinds are lazy.
 
@@ -268,3 +269,56 @@ None of these were measured; the costs are estimated from component counts.
 3. **Quests, M:** #4, #5 and #6, as one piece of work with its own branch.
 4. **Bundle shape, M–L:** lazy tabs, mobs behind `import()`, main corpora as files, data format
    trims.
+
+## Outcome (2026-12-03)
+
+Nine fix branches, each validating its findings against the code first, then fixing only the ones
+that still held. All merged into `main_community` the same day after review. The two engine-facing
+branches (pipe and progression) were merged and gated together first, because they interact.
+Measured numbers below come from the branches' own runs on copies of the owner's data.
+
+**Fixed**
+
+| Part | What landed | Measured |
+|---|---|---|
+| Startup | Spell-DB summary: tails bucketed once, verdict first, printed 3 s after the window | 2.9–3.4 s → 67–138 ms; identical output (test vs the old loop) |
+| Startup | Archive bucket check at launch: placed stashes not read, each engine file parsed once | 0.6–1.2 s → 0.13–0.17 s |
+| Startup | Renderer minified (main and preload left unminified for readable error-log stacks) | main-window index 5.87 → 2.89 MB; react-dom 566 → 219 KB |
+| Startup | electron-updater and tesseract.js required on first need; overlays created at the main window's first paint; static title-bar skeleton | |
+| Progression | `logClock` module: a clock tick no longer moves progression's cursor | progression moves in 11% of active seconds instead of every one |
+| Progression | History: archived side folded once per context, only the live join per seq | progression 12.6 → 3.8 ms, gaps 18.1 → 7.8, met 11.1 → 1.6; output identical |
+| Engine | State save skipped on unchanged revisions | ~200 ms/min → 0.03 ms |
+| Engine | Tail polls every 40 ms while lines flow, 400 ms once quiet | line-to-fold p50 182 → 22 ms; idle CPU unchanged |
+| Engine | Old fights free their timeline ring and markers | 491 → 354 MB private after the 97 MB log |
+| Engine | Attach moves parsed state instead of copying; each embedded JSON once | attach ~0.5 s faster; engined.exe 29.2 → 26.5 MB |
+| Pipe | `combat` cursor: meters poll fast only on combat lines; cursors batched per window and filtered by each overlay's watch list; held Gaps feed reads; slow-reads.log names module, size and split; engine busy-stretch histogram; capped progression no longer re-asked by kills | |
+| Quests | One progress fold, evidence and plan graph per window (graph reused while what it read is unchanged); item warning reads only new loot rows; one faction evidence ask per window; Planner/Wishlist narrow hooks; Quests list indexes kept; gear looted-names identity | a loot the plan cannot use ~20 ms → ~0 ms |
+| Overlays | Zone & loot slain countdown in its own tag and memos; Map pins without the mob catalog or MUI; card queue one timeout per deadline, no blur; Swing scaleX | MapPins JS 4.7 → 0.9 MB |
+| Live tabs | Combat log content keys; Overview widgets memoized and snap to 3 cards; Leveling charts on a 5 s throttle with panels memoized; Timers rows memoized; windowed rows per row; equal combat answers not redrawn | |
+| Main | Settings write-behind (400 ms, 2 s cap, flushed on every exit path); all-characters Gaps via the segment cache; idle drop-obs steps skipped; dump discovery listing kept 2 s; Put back join streamed | a drag: 1 write instead of 20–60; Gaps miss 206 → 2–3 ms; Put back longest stall 0.3–0.6 s → ~30 ms |
+| Bundle | Every tab lazy; mob catalog off the boot path; release notes with main's answer; items, mobs, resistBaseline, messageOverlay.baseline and pageEra as files read on first use; resist baseline as tuples | main-window boot JS 6.8 → 0.9 MB; out/main/index.js 21.7 → 5.3 MB; window created ~840 → ~420 ms, interface drawn ~2.2 → ~1.3 s |
+
+**Skipped, with the reason**
+
+- Parked overlays told to pause: little gain (polls already idle at 10 s); every alt-tab back
+  would show stale numbers and fire a burst of re-reads.
+- Lazy `lib/Tooltip`: MUI's Tooltip changes the anchor's tree position, so mounting it on hover
+  remounts the anchor (focus and field state lost, first hover needs a second move).
+- Combat Timeline as canvas or one path: changes how overlapping ticks look.
+- Main and preload minify: errors.log stacks and the error budget's `file:line:func` fingerprint
+  read those lines.
+- chokidar / electron-store to devDependencies: `publish-release.sh` checks for `node_modules/conf`
+  in the asar; needs that check changed first (BRANCH_NOTES).
+- electronLanguages / compression: declined by the owner 2026-11-28.
+- Engine: minify embedded JSON via `build.rs` (breaks the binary-reuse stamp and engineStamp test);
+  messageOverlay re-announce (served `updatedAt` moves per line; the 11-06 fix was reverted for it);
+  lazy NDJSON (parity's byte-identity stream); shrinking old fights to summaries; no checkpoint.
+- Pipe: `combat.live` diff reader (no product reader yet, M); renderer engine connection opt-out
+  (needs per-frame-kind Hello change); raw passthrough; selector hook.
+- Progression: dropping raw parsed segments (several readers use them at any time).
+- Data: items.json and mobs.json trims (the engine embeds both and passes records on; a trim needs
+  a matching engine-side restore). Build-time table of items with effects (the walk now runs after
+  the window).
+- Proposed, not applied: rolldown `output.charset: 'ascii'` plus dropping jsdoc comments in main
+  and renderer (two-byte scripts to 0, main index.js 5.3 → 4.1 MB). It is a vite config change, so it
+  needs a real `npm run dist` first (RULES 11).
