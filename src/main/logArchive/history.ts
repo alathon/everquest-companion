@@ -13,7 +13,12 @@
 // the steps that change what is on disk (phase 2).
 //
 // CACHED PER MODULE AND ENGINE SEQ, so a busy surface re-reading the same snapshot does not
-// re-merge it.
+// re-merge it. AND THE ARCHIVED SIDE IS FOLDED ONCE PER CONTEXT (efficiency review 2026-12-03 #3):
+// the segments cannot change inside a context, so a new engine seq joins the live state to the fold
+// already held (`foldArchived` / `joinArchived`) instead of re-joining every segment. Measured on
+// the owner's segments: progression 14-52 ms a cursor move before. Respawn and combo read the live
+// state to build their archived side, so they still fold it per seq; kills fold theirs once and
+// carry the live log's first zone line in per seq.
 //
 // `archived` hands out the eligible archived states of one module, unmerged, for a read that is not
 // a module snapshot (one mob's drops, step 4.1). The same switch and the same eligibility apply.
@@ -38,8 +43,8 @@ import { eligibleSegments, putBackInLive, type Held } from '../../shared/logArch
 import { carryZoneIntoKills, firstZoneLine } from '../../shared/logArchive/carryZone'
 import type { SegmentSummary } from '../../shared/combat'
 import { archivedFightRows } from '../../shared/logArchive/mergeFights'
-import { hasMergeRule, mergeModule } from '../../shared/logArchive/mergeRules'
-import { MET_MODULE, metFromModules } from '../../shared/metNames'
+import { foldArchived, hasMergeRule, joinArchived, mergeModule, shapeKey, type FoldedArchive } from '../../shared/logArchive/mergeRules'
+import { MET_MODULE, metFromModules, type MetSnap } from '../../shared/metNames'
 import { firstStart, withCorrections } from '../../shared/logArchive/mergeCombo'
 import { standingAcross, withCurrentWiki, withHistoryRows, type RespawnWikiNow } from '../../shared/logArchive/mergeRespawn'
 import type { ComboCorrection } from '../../shared/classCombo'
@@ -113,13 +118,29 @@ export interface HistoryMerge {
   forgetHistoryContext: () => void
 }
 
+/** The modules whose archived states are built from the live state (`archivedFor`): their
+ *  archived side cannot be folded once and kept, so each new seq folds it again. */
+const ARCHIVED_READS_LIVE: ReadonlySet<string> = new Set(['respawn', 'combo'])
+
+/** `met` rebuilt from one segment's modules, kept per segment: the parsed segment is one object
+ *  until its file changes (segmentStore.ts), and a context rebuilt on a character switch reuses it. */
+const metBySegment = new WeakMap<Segment['modules'], MetSnap>()
+
+function metOf(s: Segment): MetSnap {
+  const held = metBySegment.get(s.modules)
+  if (held !== undefined) return held
+  const met = metFromModules(s.modules)
+  metBySegment.set(s.modules, met)
+  return met
+}
+
 /**
  * A module's archived states as the merge takes them: combo's with today's corrections on, and
  * respawn's with the history rows of the mobs watched today (step 4.14) and what the wiki says today.
  */
 function archivedFor(shown: readonly Segment[], moduleId: string, live: unknown, deps: HistoryDeps): unknown[] {
   // No segment captures `met`: its evidence is rebuilt from the modules each one did capture.
-  if (moduleId === MET_MODULE) return shown.map((s) => metFromModules(s.modules))
+  if (moduleId === MET_MODULE) return shown.map(metOf)
   const kept = shown.filter((s) => Object.hasOwn(s.modules, moduleId))
   if (moduleId === 'respawn') {
     const wikiNow = deps.respawnWiki
@@ -136,10 +157,54 @@ function archivedFor(shown: readonly Segment[], moduleId: string, live: unknown,
   return states.map((s, i) => withCorrections(s, corrections, nextStarts[i]))
 }
 
+type Folds = ReturnType<typeof createFolds>
+
+/** The kills merge: each stretch's runs from before its first zone line carried (step 3.8). The
+ *  archived stretches' carry reads nothing of the live side, so their fold is kept. */
+function mergeKills(c: Context, state: unknown, folds: Folds): unknown {
+  const stateOf = (s: Segment, id: string): unknown => (Object.hasOwn(s.modules, id) ? s.modules[id].state : undefined)
+  const stretches = c.shown.map((s) => ({ kills: stateOf(s, 'kills'), progression: stateOf(s, 'progression') }))
+  const carried = carryZoneIntoKills(stretches, { kills: state, firstZone: c.firstZone })
+  const folded = folds.foldedFor('kills', carried.live, () => carried.archived.filter((k) => k !== undefined))
+  return joinArchived('kills', folded, carried.live).state
+}
+
+/** Every module but kills: the archived fold kept, except where it is built from the live state. */
+function mergeOne(c: Context, moduleId: string, state: unknown, on: { folds: Folds; deps: HistoryDeps }): unknown {
+  const states = (): unknown[] => archivedFor(c.shown, moduleId, state, on.deps)
+  if (ARCHIVED_READS_LIVE.has(moduleId)) return mergeModule(moduleId, states(), state).state
+  return joinArchived(moduleId, on.folds.foldedFor(moduleId, state, states), state).state
+}
+
+/** Per module, the archived side folded for one live shape (`shapeKey`). Cleared with the context. */
+function createFolds(): { foldedFor: (moduleId: string, live: unknown, states: () => unknown[]) => FoldedArchive; clear: () => void } {
+  const folds = new Map<string, { shape: string; folded: FoldedArchive }>()
+  return {
+    /** The archived side of `moduleId` for a live state of `live`'s shape, folded on first ask. */
+    foldedFor(moduleId, live, states) {
+      const shape = shapeKey(live)
+      const held = folds.get(moduleId)
+      if (held?.shape === shape) return held.folded
+      const folded = foldArchived(moduleId, states(), live)
+      folds.set(moduleId, { shape, folded })
+      return folded
+    },
+    clear: () => {
+      folds.clear()
+    }
+  }
+}
+
 export function createHistoryMerge(deps: HistoryDeps): HistoryMerge {
   let ctx: Context | null = null
   const sealedThisAttach = new Set<string>()
   const cache = new Map<string, { seq: number; state: unknown }>()
+  const folds = createFolds()
+
+  function forgetMerges(): void {
+    cache.clear()
+    folds.clear()
+  }
 
   function build(character: string, logPath: string): Context {
     const listing = listSegments(deps.dir(), character)
@@ -170,7 +235,7 @@ export function createHistoryMerge(deps: HistoryDeps): HistoryMerge {
     const key = `${a.character}|${a.logPath}`
     if (ctx?.key !== key) {
       ctx = build(a.character, a.logPath)
-      cache.clear()
+      forgetMerges()
     }
     return ctx
   }
@@ -212,20 +277,13 @@ export function createHistoryMerge(deps: HistoryDeps): HistoryMerge {
     cache.delete('kills')
   }
 
-  function mergeKills(c: Context, state: unknown): unknown {
-    const stateOf = (s: Segment, id: string): unknown => (Object.hasOwn(s.modules, id) ? s.modules[id].state : undefined)
-    const stretches = c.shown.map((s) => ({ kills: stateOf(s, 'kills'), progression: stateOf(s, 'progression') }))
-    const carried = carryZoneIntoKills(stretches, { kills: state, firstZone: c.firstZone })
-    return mergeModule('kills', carried.archived.filter((k) => k !== undefined), carried.live).state
-  }
-
   function mergeHistory(moduleId: string, seq: number, state: unknown): unknown {
     if (!hasMergeRule(moduleId)) return state
     const c = shownContext()
     if (c === null) return state
     const hit = cache.get(moduleId)
     if (hit?.seq === seq) return hit.state
-    const merged = moduleId === 'kills' ? mergeKills(c, state) : mergeModule(moduleId, archivedFor(c.shown, moduleId, state, deps), state).state
+    const merged = moduleId === 'kills' ? mergeKills(c, state, folds) : mergeOne(c, moduleId, state, { folds, deps })
     cache.set(moduleId, { seq, state: merged })
     return merged
   }
@@ -240,7 +298,7 @@ export function createHistoryMerge(deps: HistoryDeps): HistoryMerge {
     noteSealedThisAttach: (id) => {
       sealedThisAttach.add(id)
       ctx = null
-      cache.clear()
+      forgetMerges()
     },
     engineAttaching: () => {
       // The context is rebuilt after this attach; the files it will list are read now, off main.
@@ -249,12 +307,12 @@ export function createHistoryMerge(deps: HistoryDeps): HistoryMerge {
       return () => {
         for (const id of before) sealedThisAttach.delete(id)
         ctx = null
-        cache.clear()
+        forgetMerges()
       }
     },
     forgetHistoryContext: () => {
       ctx = null
-      cache.clear()
+      forgetMerges()
     }
   }
 }

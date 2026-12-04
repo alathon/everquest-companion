@@ -87,10 +87,20 @@
 // the re-read waits until the shortest hold has passed since the last read, and one re-read
 // answers every cursor heard meanwhile. A hold-0 reader arriving over a held cursor re-reads at
 // once, as a new reader over a stale entry always has.
+//
+// ── ONE MODULE READS ANOTHER'S CLOCK (efficiency review 2026-12-03 #2) ────────────────────────
+//
+// `progression`'s cursor no longer moves when only its `lastTs` does: the engine announces that on
+// `logClock`, a few bytes, so a clock tick is not a 0.6-3.2 MB re-fetch. A reader of `progression`
+// still gets a `lastTs` that keeps up: subscribing to it also subscribes to the clock, and the held
+// snapshot is handed out with the clock put back (`withLogClock`), one object per (snapshot, clock)
+// pair, so identity still means what the contract above says and every reader sees the same one.
+// It is a layer over the store (`withClocks`), so nothing above it had to change.
 
 import { MODULE_WORLD_CHANGED } from '../../../shared/types'
 import type { CharacterRef, ModuleChanged, ModuleSnapshot } from '../../../shared/types'
 import { createLootFrameReader, LOOT_MODULE, type LootFrame, type LootMark } from '../../../shared/lootFrame'
+import { clockOf, withLogClock } from '../../../shared/progressionSettle'
 
 /**
  * The three bridge members this store needs. Declared structurally rather than as `typeof
@@ -336,14 +346,65 @@ function resetEntry(entry: Entry): void {
   entry.stale = false
 }
 
+/** Build a store over one bridge and one scheduler: the held store, with the clocks over it. */
+export function createModuleStore(deps: {
+  bridge: ModuleBridge
+  schedule: (run: () => void) => void
+  /** Passed to the held store (its header): fakes in the unit. */
+  clock?: HeldClock
+}): ModuleStore {
+  return withClocks(createHeldStore(deps))
+}
+
+/** A clocked module's held snapshot with its clock put back, and the two it was made from. */
+interface Clocked {
+  base: unknown
+  clock: unknown
+  out: unknown
+}
+
 /**
- * Build a store over one bridge and one scheduler.
+ * The header's clock section: a reader of a clocked module (`clockOf`) also watches its clock, and
+ * is handed the held snapshot with the clock put back, the same object until either moves.
+ */
+function withClocks(store: ModuleStore): ModuleStore {
+  const clocked = new Map<string, Clocked>()
+  return {
+    subscribe(moduleId, onChange, holdMs) {
+      const off = store.subscribe(moduleId, onChange, holdMs)
+      // The clock after the module, so the module's own fetch is still the first one asked; under
+      // the same hold, so a held reader's clock waits with it.
+      const clockId = clockOf(moduleId)
+      const offClock = clockId === null ? null : store.subscribe(clockId, onChange, holdMs)
+      return () => {
+        off()
+        offClock?.()
+        // The store let go of everything held: so does this.
+        if (store.getSnapshot(moduleId) === null) clocked.delete(moduleId)
+      }
+    },
+    getSnapshot(moduleId) {
+      const base = store.getSnapshot(moduleId)
+      const clockId = clockOf(moduleId)
+      if (clockId === null) return base
+      const clock = store.getSnapshot(clockId)
+      const held = clocked.get(moduleId)
+      if (held !== undefined && held.base === base && held.clock === clock) return held.out
+      const out = withLogClock(base, clock)
+      clocked.set(moduleId, { base, clock, out })
+      return out
+    }
+  }
+}
+
+/**
+ * The store itself: every module held as main last answered it.
  *
  * The inner functions are `function` declarations rather than consts because they are mutually
  * recursive by design — a fetch that lands behind a cursor re-arms the flush that fetches it —
  * and hoisting is what lets them be written in reading order instead of in dependency order.
  */
-export function createModuleStore(deps: {
+function createHeldStore(deps: {
   bridge: ModuleBridge
   schedule: (run: () => void) => void
   /** The clock and the one-shot timer a held reader's re-read waits on (the header); real ones

@@ -19,6 +19,9 @@
 //!   revision deliberately ignores the heartbeat. The fixtures cannot show it (no watch list is
 //!   defined there, so no rows), and its build is small: at most 60 rows, 40 candidates and the
 //!   learned gaps.
+//! * `progression` publishes `lastTs`, which its cursor no longer follows: the `logClock` module
+//!   announces that advance (efficiency review 2026-12-03 #2). Its key carries the clock's cursor
+//!   too, so a kept answer goes when either moves.
 //!
 //! A write (a define, a mark, a confirm) forgets everything kept: writes are rare, and that keeps
 //! the key from depending on which defines announce.
@@ -39,12 +42,17 @@ const NEVER: [&str; 2] = ["resist", "respawn"];
 /// Modules kept only while no event has been folded — see the module header.
 const UNTIL_ANY_EVENT: [&str; 2] = ["buffs", "gaps"];
 
+/// Modules whose published `lastTs` moves on the `logClock` cursor — see the module header.
+const CLOCKED: [&str; 1] = ["progression"];
+
 /// What a kept answer was built under. Equal keys mean the module's state cannot have moved.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct Key {
     cursor: i64,
     /// The fold's event count, for the [`UNTIL_ANY_EVENT`] modules only.
     events: Option<i64>,
+    /// The `logClock` cursor, for the [`CLOCKED`] modules only.
+    clock: Option<i64>,
 }
 
 /// The key `module`'s answer would be kept under now, or `None` when it is not kept at all — a
@@ -53,14 +61,25 @@ pub(super) fn key(sink: &dyn EventSink, module: &str) -> Option<Key> {
     if NEVER.contains(&module) {
         return None;
     }
-    let cursor = sink
-        .module_seqs()
-        .into_iter()
-        .find_map(|(id, seq)| (id == module).then_some(seq))?;
+    let seqs = sink.module_seqs();
+    let seq_of = |wanted: &str| {
+        seqs.iter()
+            .find_map(|(id, seq)| (*id == wanted).then_some(*seq))
+    };
+    let cursor = seq_of(module)?;
     let events = UNTIL_ANY_EVENT
         .contains(&module)
         .then(|| sink.report().events);
-    Some(Key { cursor, events })
+    let clock = if CLOCKED.contains(&module) {
+        seq_of("logClock")
+    } else {
+        None
+    };
+    Some(Key {
+        cursor,
+        events,
+        clock,
+    })
 }
 
 /// The kept answers, by module id.

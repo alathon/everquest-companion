@@ -49,10 +49,13 @@
 // does not visibly move in a second, and the cost of asking is a whole `rangeStats` fold.
 //
 // AND IT REFOLDS NO FASTER THAN THAT CLOCK FOR A PUSH THAT MOVED ONLY THE CLOCK (the 2026-11-06
-// renderer pass). `progression` republishes every active second for `lastTs` alone, and every
-// such push re-ran the whole fold above for columns that had not gained a sample. A push that
-// reads the same as the folded snapshot in every field but `lastTs` (shared/progressionSettle.ts)
-// is held back until the slow clock's next tick; a push with a new sample is taken at once. The
+// renderer pass). `progression`'s `lastTs` moves every active second, and every such move re-ran
+// the whole fold above for columns that had not gained a sample. A snapshot that reads the same as
+// the folded one in every field but `lastTs` (shared/progressionSettle.ts) is held back until the
+// slow clock's next tick; one with a new sample is taken at once. Since the efficiency review of
+// 2026-12-03 (#2) the clock arrives on its own small module, `logClock`, and is put back into the
+// held snapshot here (`useOverlayProgression`), so the window no longer re-reads the whole
+// progression snapshot every second to learn it. The
 // `loot` module — a megabyte on a long log, re-read per kill — is read only while a row that
 // needs it (motes, coin) is switched on.
 //
@@ -76,7 +79,7 @@ import {
   type Timeslice
 } from '@shared/timeslice'
 import { attributeSales } from '@shared/coinAttribution'
-import { sameButLastTs } from '@shared/progressionSettle'
+import { LOG_CLOCK_MODULE, NO_LOG_CLOCK, sameButLastTs, withLogClock, type LogClockSnap } from '@shared/progressionSettle'
 import { toggleXpRow, XP_ROW_IDS, xpRowVisible, type XpRowId } from '@shared/xpOverlay'
 import { toggleRateBasis, type RateBasis } from '@shared/rateBasis'
 import { ZONE_SCOPE_LABEL, toggleZoneScope, type ZoneScope } from '@shared/zoneScope'
@@ -127,6 +130,17 @@ export function useSettledProgression(prog: ProgressionSnap, now: number): Progr
   const cur = held.current
   if (cur.prog !== prog && (cur.at !== now || !sameButLastTs(cur.prog, prog))) held.current = { prog, at: now }
   return held.current.prog
+}
+
+/**
+ * `progression` with the log's clock put back (shared/progressionSettle.ts withLogClock): its own
+ * cursor moves only with a column, and `logClock` carries the `lastTs` that moves every second.
+ * The empty shape stays the empty shape until a snapshot lands. `enabled` is `useOverlayModule`'s.
+ */
+export function useOverlayProgression(enabled = true): ProgressionSnap {
+  const prog = useOverlayModule<ProgressionSnap>('progression', EMPTY_PROGRESSION, enabled)
+  const clock = useOverlayModule<LogClockSnap>(LOG_CLOCK_MODULE, NO_LOG_CLOCK, enabled)
+  return useMemo(() => (prog === EMPTY_PROGRESSION ? prog : withLogClock(prog, clock)), [prog, clock])
 }
 
 /** A slow local clock, so a slice that ends at the live edge keeps re-reading while nothing
@@ -505,7 +519,7 @@ export default function XpOverlay(): JSX.Element {
   // TWO MODULES, and both of them the ones the app itself reads — `progression` for the pace and
   // the projection, `loot` for the mote rates and the coin row, read only while one of those rows
   // is on (file header). Neither is re-folded here.
-  const prog = useSettledProgression(useOverlayModule<ProgressionSnap>('progression', EMPTY_PROGRESSION), now)
+  const prog = useSettledProgression(useOverlayProgression(), now)
   const lootOn = xpRowVisible('motes', visible) || xpRowVisible('coin', visible)
   const loot = useOverlayModule<LootSnap>('loot', NO_LOOT, lootOn)
   // THE THIRD (JOS-192) — `character`, for one field: the level the log last STATED. The ding
