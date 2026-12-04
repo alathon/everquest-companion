@@ -4,7 +4,20 @@
 // pointer, so a drag across it still pans the map. Light on purpose: the overlay imports it.
 
 import type { JSX } from 'react'
-import { alpha } from '@mui/material/styles'
+
+/**
+ * `tone` at opacity `a`: MUI's `alpha()` for a hex tone (the only kind the callers pass: the
+ * theme's info tone and the overlay's `#29b6f6`), kept here so the overlay does not pull MUI and
+ * emotion in for one function (efficiency review, 2026-12-03). Any other CSS colour is mixed by
+ * the browser.
+ */
+export function alpha(tone: string, a: number): string {
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(tone)?.[1]
+  if (hex === undefined) return `color-mix(in srgb, ${tone} ${String(a * 100)}%, transparent)`
+  const full = hex.length === 3 ? hex.replace(/./g, '$&$&') : hex
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16))
+  return `rgba(${String(r)}, ${String(g)}, ${String(b)}, ${String(a)})`
+}
 
 /** `at` is the centre and `r` the radius, both in screen px; `text` is `areaText`'s (slayerOverlay.ts).
  *  No `text`, no rim label: the overlay shows it on hover instead (MapPinsField.tsx). */
