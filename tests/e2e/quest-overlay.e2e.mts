@@ -13,6 +13,8 @@
  * each fire their alert, and the overlay's count follows the loot and the sale. Round 3 (owner's
  * answers, 2026-12-02): Ready starts on; Focus shows the current step and the next two; the Status
  * section shows each moment, newest first; the Event log lists them; the three alerts ship silent.
+ * And (owner, 2026-12-03) a row's map-marker button copies a /waypoint to its step's spot
+ * (questOverlayWaySteps.mts).
  *
  * Run: `npm run test:e2e -- quest-overlay`. Set `EQ_E2E_SHOTS=<folder>` for screenshots of the
  * overlay (both sorts, Ready on and off, a hover card); nothing asserts on them.
@@ -24,6 +26,8 @@ import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settl
 import { mainWindow, overlayWindow } from './appWindow.mjs'
 import { launchOnFixture, type FixtureLog } from './logFixture.mjs'
 import { stepFocusContext, stepReadyOffOrder, stepThisZone, stepTickKeepsTree, stepTree, stepTwoQuests } from './questOverlayTreeSteps.mjs'
+import { stepWayCopy } from './questOverlayWaySteps.mjs'
+import { stepSortFocus } from './questOverlayFocusSteps.mjs'
 
 const QUEST = "Zimel's Blades (SoulFire)"
 const OVERLAY = '[data-testid="quest-overlay"]'
@@ -282,6 +286,8 @@ async function main(): Promise<void> {
       if (await stepAddToPlan(page)) {
         await stepTree(overlay, shoot)
         await stepTick(page, overlay)
+        await stepWayCopy(app, overlay)
+        await stepSortFocus(app, overlay)
         await stepSwitches(overlay)
         await stepItemWarning(page, overlay, log)
         await stepThisZone(overlay, log, shoot)

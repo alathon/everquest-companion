@@ -96,18 +96,27 @@ export interface QuestTreeListProps {
   onToggleQuest: (page: string) => void
   /** the header's "N not ready": show or hide that quest's held-back steps */
   onRevealQuest: (page: string) => void
+  /** a row's map-marker button: copy a waypoint to its spot */
+  onWay?: (row: QuestOverlayRow) => void
 }
 
-export function QuestTreeList({ lines, m, interactive, onTick, onToggleQuest, onRevealQuest }: QuestTreeListProps): JSX.Element {
+export function QuestTreeList({ lines, m, interactive, onTick, onToggleQuest, onRevealQuest, onWay }: QuestTreeListProps): JSX.Element {
   let stripe = 0
+  // Keys by what a line IS, not where it sits: a line put in or taken out above (a tick, a fold) must not
+  // re-mount every row below it (owner, 2026-12-03: rows seemed to flicker one after another). A line that
+  // repeats (a "then" after two runs) takes its occurrence.
+  const seen = new Map<string, number>()
   return (
     <div data-testid="quest-overlay-tree">
-      {lines.map((l, i) => {
-        const id = `${l.kind}:${l.tree.key}:${String(i)}`
+      {lines.map((l) => {
+        const base = `${l.kind}:${l.tree.key}`
+        const n = seen.get(base) ?? 0
+        seen.set(base, n + 1)
+        const id = `${base}:${String(n)}`
         if (l.kind === 'quest') return <QuestHeader key={id} line={l} onToggle={onToggleQuest} onReveal={onRevealQuest} interactive={interactive} />
         if (l.kind === 'then') return <ThenLine key={id} line={l} />
         if (l.row === undefined || l.kind === 'repeat') return <RepeatLine key={id} line={l} />
-        return <QuestOverlayRowLine key={id} row={l.row} index={stripe++} m={m} sub="zone" interactive={interactive} onTick={onTick} level={l.level} />
+        return <QuestOverlayRowLine key={id} row={l.row} index={stripe++} m={m} sub="zone" interactive={interactive} onTick={onTick} level={l.level} onWay={onWay} />
       })}
     </div>
   )
