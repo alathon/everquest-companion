@@ -184,18 +184,14 @@ export function archiveBuckets(userData: string, character: string, wait: WaitDe
   }
 }
 
-function readStashes(dir: string): BucketStash[] {
-  const out: BucketStash[] = []
-  for (const name of readdirSync(dir)) {
-    if (!name.endsWith(SUFFIX)) continue
-    try {
-      const s = JSON.parse(readFileSync(join(dir, name), 'utf8')) as BucketStash
-      if (s.v === 1 && typeof s.segmentId === 'string' && typeof s.buckets === 'object') out.push(s)
-    } catch {
-      // Not ours to repair; it is left where it is.
-    }
+function readStash(dir: string, name: string): BucketStash | null {
+  try {
+    const s = JSON.parse(readFileSync(join(dir, name), 'utf8')) as BucketStash
+    if (s.v === 1 && typeof s.segmentId === 'string' && typeof s.buckets === 'object') return s
+  } catch {
+    // Not ours to repair; it is left where it is.
   }
-  return out
+  return null
 }
 
 /** Change one engine file through `edit`, which returns false for "leave it". Known version only. */
@@ -206,14 +202,56 @@ function editFile(userData: string, f: (typeof ENGINE_FILES)[number], edit: (fil
   return true
 }
 
+/**
+ * THE TWO ENGINE FILES, EACH PARSED AT MOST ONCE PER LAUNCH CHECK (efficiency review 2026-12-03 #7).
+ * Every stash used to re-read and re-write both files (19 MB and 4 MB on the owner's PC, once per
+ * stash). Now a file is parsed on first need, edited in memory, and written once at the end, only
+ * when something changed. A file that is missing, does not parse or is another version is null, and
+ * is left alone exactly as `editFile` leaves it.
+ */
+class EngineFiles {
+  private readonly loaded = new Map<string, { file: EngineFile | null; changed: boolean }>()
+  constructor(private readonly userData: string) {}
+
+  private entry(f: (typeof ENGINE_FILES)[number]): { file: EngineFile | null; changed: boolean } {
+    let e = this.loaded.get(f.name)
+    if (e === undefined) {
+      e = { file: knownFile(this.userData, f), changed: false }
+      this.loaded.set(f.name, e)
+    }
+    return e
+  }
+
+  /** `editFile`'s contract, in memory: `edit` returns false for "leave it". Known version only. */
+  edit(f: (typeof ENGINE_FILES)[number], edit: (file: EngineFile) => boolean): boolean {
+    const e = this.entry(f)
+    if (e.file === null || !edit(e.file)) return false
+    e.changed = true
+    return true
+  }
+
+  /** True when every known file already holds `key`: nothing of a stash under it can be placed. */
+  allHold(key: string): boolean {
+    return ENGINE_FILES.every((f) => this.entry(f).file?.sources.some((s) => s.key === key) ?? true)
+  }
+
+  /** Write each changed file once. */
+  flush(): void {
+    for (const f of ENGINE_FILES) {
+      const e = this.loaded.get(f.name)
+      if (e?.changed === true && e.file !== null) writeFileDurable(this.userData, join(this.userData, f.name), JSON.stringify(e.file))
+    }
+  }
+}
+
 /** Put a sealed segment's buckets in, under its own key. A key already there is not copied again. */
-function place(userData: string, stash: BucketStash): number {
+function place(files: EngineFiles, stash: BucketStash): number {
   const key = archiveKey(stash.segmentId)
   let n = 0
   for (const f of ENGINE_FILES) {
     const b = stash.buckets[f.name]
     if (b?.version !== f.version) continue
-    const placed = editFile(userData, f, (file) => {
+    const placed = files.edit(f, (file) => {
       if (file.sources.some((s) => s.key === key)) return false
       file.sources.push({ ...b.source, key })
       return true
@@ -237,11 +275,16 @@ function removeKeys(userData: string, drop: (key: string) => boolean): number {
   return n
 }
 
-/** A restored segment: take its key out of both files and forget the stash. */
-function withdraw(userData: string, dir: string, stash: BucketStash): void {
+/** A restored segment: take its key out of both files. Its stash is forgotten once they are written. */
+function withdraw(files: EngineFiles, stash: BucketStash): void {
   const key = archiveKey(stash.segmentId)
-  removeKeys(userData, (k) => k === key)
-  rmSync(stashPath(dir, stash.segmentId), { force: true })
+  for (const f of ENGINE_FILES) {
+    files.edit(f, (file) => {
+      const before = file.sources.length
+      file.sources = file.sources.filter((s) => s.key !== key)
+      return file.sources.length !== before
+    })
+  }
 }
 
 export interface PlaceDeps {
@@ -271,14 +314,28 @@ export function placeArchivedBuckets(deps: PlaceDeps): void {
     return
   }
   if (!existsSync(deps.dir)) return
-  for (const stash of readStashes(deps.dir)) {
+  const files = new EngineFiles(deps.userData)
+  const withdrawn: string[] = []
+  for (const name of readdirSync(deps.dir)) {
+    if (!name.endsWith(SUFFIX)) continue
+    // ALREADY PLACED, THE EVERY-LAUNCH CASE: a sealed segment whose key both files hold has nothing
+    // left to copy, so its stash (12 MB for one of the owner's) is not read at all. The id is the
+    // file's name, which is how `stashPath` writes it.
+    const named = name.slice(0, -SUFFIX.length)
+    if (deps.stateOf(named) === 'sealed' && files.allHold(archiveKey(named))) continue
+    const stash = readStash(deps.dir, name)
+    if (stash === null) continue
     const state = deps.stateOf(stash.segmentId)
     if (state === 'sealed') {
-      const n = place(deps.userData, stash)
+      const n = place(files, stash)
       if (n > 0) deps.note(`log archive: kept resist and message history from ${stash.segmentId} (${n} file(s))`)
     } else if (state !== null) {
-      withdraw(deps.userData, deps.dir, stash)
+      withdraw(files, stash)
+      withdrawn.push(stash.segmentId)
       deps.note(`log archive: ${stash.segmentId} was put back, so its resist and message history was taken out again`)
     }
   }
+  files.flush()
+  // After the write, so a write that fails keeps the stash and the next launch withdraws again.
+  for (const id of withdrawn) rmSync(stashPath(deps.dir, id), { force: true })
 }
