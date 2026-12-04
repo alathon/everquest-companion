@@ -5,7 +5,7 @@
 // labels need: poster and area spots are held hard, the rest lightly. Seeded, so a layout is the same
 // every time for the same zones and counts.
 
-import { AREA, BESIDE, OFFSHORE, POSTER, REGIONS, SHEET, TERRAIN_BY_NAME, TERRAIN_HAND, DUNGEONS, PLANES, WATER, type Pt, type Terrain } from './data'
+import { AREA, BESIDE, OFFSHORE, POSTER, REGIONS, SHEET, SHEET_NO_KUNARK, TERRAIN_BY_NAME, TERRAIN_HAND, DUNGEONS, PLANES, WATER, type Pt, type Terrain } from './data'
 import type { WorldHop } from './net'
 
 /** A small integer hash in [0, 1]: the seeded wobble the drawings share. */
@@ -66,9 +66,10 @@ export interface Sheet {
   oy: number
 }
 
-export function sheetFor(w: number, h: number): Sheet {
-  const s = Math.min((w - 16) / SHEET.w, (h - 16) / SHEET.h)
-  return { s, ox: (w - SHEET.w * s) / 2 - SHEET.x * s, oy: (h - SHEET.h * s) / 2 - SHEET.y * s }
+export function sheetFor(w: number, h: number, kunark = true): Sheet {
+  const sh = kunark ? SHEET : SHEET_NO_KUNARK
+  const s = Math.min((w - 16) / sh.w, (h - 16) / sh.h)
+  return { s, ox: (w - sh.w * s) / 2 - sh.x * s, oy: (h - sh.h * s) / 2 - sh.y * s }
 }
 
 export interface Placed {
@@ -87,10 +88,13 @@ export interface LayoutInput {
   h: number
   /** bubble size factor for the style (Ink draws smaller, ink-rimmed bubbles) */
   scale?: number
+  /** Kunark is in: the sheet runs south to its coast */
+  kunark?: boolean
 }
 
 export interface WorldLayout {
   sheet: Sheet
+  kunark: boolean
   pos: Record<string, Placed>
   homes: ReadonlyMap<string, Pt>
   /** the bubble scale the layout used (labels and badges size from it) */
@@ -129,7 +133,7 @@ function separate(p: Body, q: Body): void {
 }
 
 export function layoutWorld(inp: LayoutInput): WorldLayout {
-  const sheet = sheetFor(inp.w, inp.h)
+  const sheet = sheetFor(inp.w, inp.h, inp.kunark ?? true)
   const rs = Math.max(0.42, Math.min(0.72, sheet.s * 1.02)) * (inp.scale ?? 1)
   const homes = worldHomes(inp.ids)
   const bodies: Body[] = inp.ids.map((id) => {
@@ -156,7 +160,7 @@ export function layoutWorld(inp: LayoutInput): WorldLayout {
     const b = bodies[i]
     pos[id] = { x: b.x, y: b.y, r: b.r, hw: b.hw }
   })
-  return { sheet, pos, homes, rs }
+  return { sheet, kunark: inp.kunark ?? true, pos, homes, rs }
 }
 
 export interface View {
@@ -170,7 +174,7 @@ export function fitWorld(w: number, h: number, l: WorldLayout): View {
   let x0 = l.sheet.ox + 50 * l.sheet.s
   let x1 = l.sheet.ox + 1400 * l.sheet.s
   let y0 = l.sheet.oy + 75 * l.sheet.s
-  let y1 = l.sheet.oy + 1080 * l.sheet.s
+  let y1 = l.sheet.oy + (l.kunark ? 1080 : 720) * l.sheet.s
   for (const p of Object.values(l.pos)) {
     x0 = Math.min(x0, p.x - p.hw)
     x1 = Math.max(x1, p.x + p.hw)

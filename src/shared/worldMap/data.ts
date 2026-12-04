@@ -12,8 +12,9 @@
 
 export type Pt = readonly [number, number]
 
-/** The sheet the layout fits to the screen: x, y, width, height in poster units. */
+/** The sheet the layout fits to the screen: x, y, width, height in poster units (Kunark's south only once Kunark is in). */
 export const SHEET = { x: 40, y: 80, w: 1370, h: 1040 } as const
+export const SHEET_NO_KUNARK = { x: 40, y: 80, w: 1370, h: 680 } as const
 
 /** A zone label the poster prints. */
 export const POSTER: Readonly<Record<string, Pt>> = {
