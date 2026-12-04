@@ -295,7 +295,9 @@ export function rulesHash(detail: QuestDetail): string {
   // A step's `factions` and `warn` are settled on the final steps whoever read them (questStepFacts.ts),
   // so they never make an override stale: outside the hash (2026-12-02; the hash of every page without them is unchanged).
   // A step's `note` is a `warn` the triage moved (questWarnTriage.ts): outside it the same way.
-  const read = steps ? { ...rest, steps: steps.map(({ id: _id, order: _o, factions: _f, warn: _w, note: _n, ...s }) => s) } : rest
+  // A step's `role` (an AI reading's action / advice label, 2026-12-03) is no reading of the rules: outside
+  // it too. No rule-read step states one, so leaving it out moved no stored hash (no `rehash`).
+  const read = steps ? { ...rest, steps: steps.map(({ id: _id, order: _o, factions: _f, warn: _w, note: _n, role: _ro, ...s }) => s) } : rest
   return createHash('sha1').update(JSON.stringify(stable(read))).digest('hex').slice(0, 12)
 }
 

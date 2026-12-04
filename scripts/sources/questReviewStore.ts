@@ -219,3 +219,28 @@ export function applyQuestReviews(details: QuestDetailIndex, reviews: readonly Q
   }
   return res
 }
+
+/**
+ * A stored reading's `role` labels (READER.md: a line with nothing to link is an action or advice) onto
+ * the final steps it pairs with (the same pairing an override's ids use), read at the page's current
+ * revision only. A step's own `role` stands. Never an override and never compared: the app reads the
+ * label before its own rules (src/shared/quests/questStepRole.ts). PURE: `details` is not modified.
+ */
+export function withReadingRoles(details: QuestDetailIndex, reviews: readonly QuestReview[], revs: Readonly<Record<string, number>>): QuestDetailIndex {
+  const out: QuestDetailIndex = { ...details }
+  for (const r of reviews) {
+    const read = r.reading?.steps
+    const d = out[r.page] as QuestDetail | undefined
+    if (!read?.some((s) => s.role !== undefined) || !d?.steps || r.pageRev !== revs[String(r.pageid)]) continue
+    const steps = [...d.steps]
+    let changed = false
+    for (const [i, j] of compareReading({ steps: read }, d).pairs) {
+      const role = read[i].role
+      if (role === undefined || steps[j].role !== undefined) continue
+      steps[j] = { ...steps[j], role }
+      changed = true
+    }
+    if (changed) out[r.page] = { ...d, steps }
+  }
+  return out
+}

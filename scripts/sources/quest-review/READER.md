@@ -36,6 +36,7 @@ You are given a list of work files (`.../quest-review/todo/<pageid>.json`). Each
       "coin": "<coin cost as words, e.g. 50 platinum>", "say": "<what to say, no quotes>",
       "factions": [ { "faction": "<faction>", "up": true, "amount": <signed number> } ],
       "warn": "<a danger the page states for this step, in its own words>",
+      "role": "action|advice",
       "optional": true } ],
   "handIns": [ { "item": "<item really handed to an NPC>", "count": <number> } ],
   "factionGates": [ { "faction": "...", "standing": "...", "text": "..." } ],
@@ -61,6 +62,13 @@ You are given a list of work files (`.../quest-review/todo/<pageid>.json`). Each
 - `warn`: a danger the page states for this step, at most 100 characters, copied from the page's
   own words: "The pirate will attack you if in wolf form". A danger only in the page's own words, never
   advice ("bring a group", "use sneak"); leave it out when the page states none.
+- `role`: only on a step that names no NPC and no item (usually `kind` `other`, or `travel` with no
+  NPC). `action` when the line tells the player to DO something ("Right-click the Burning Soul of the
+  Pious to get the text", "Invis and run up to the Windmill on Island 4", "Escort Guard Cheslin").
+  `advice` when it is a caution, tip, condition or explanation and asks for no act of its own ("Make
+  sure you are keyed up to Island 4", "A Forged Warhammer does not work with the treatment", "See
+  Ring 8 Server Roll for the times", "(narrative, not required)"). Not sure: `action` (a player must
+  never miss something to do). Leave it out on every step that names an NPC or an item.
 
 ## Worked example (Zimel's Blades (SoulFire), part of its checklist)
 

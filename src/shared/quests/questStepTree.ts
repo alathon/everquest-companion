@@ -20,6 +20,7 @@ import {
   type TNode
 } from './questTemplate'
 import { foldProse } from './questProse'
+import { foldAdvice } from './questStepRole'
 import type { QuestDetail, QuestFactionGate, QuestItemNeed, QuestStep } from './types'
 
 const lower = (s: string): string => s.toLowerCase()
@@ -217,16 +218,82 @@ class StepTree {
   /**
    * A step nobody consumes: chained to the next step of its part only when the two share an NPC or an
    * item; otherwise it is a sibling under its part's next hand-in, else the root. ("Any order" lists
-   * were drawn as strict chains: The Worldly Path's kill list 7 deep.)
+   * were drawn as strict chains: The Worldly Path's kill list 7 deep.) An action line (a step with
+   * nothing to link, questStepRole.ts) takes its place in page order instead (`actionTargets`), and a
+   * loose step right before one feeds it (owner 2026-12-03: The Torrid Corruptor's "Step" boxes all
+   * hung on the final hand-in).
    */
   chainLoose(root: TNode): void {
     for (const s of this.steps) {
       const node = this.nodes.get(s.id)
       if (!node || node === root || this.parented.has(s.id)) continue
       this.parented.add(s.id)
-      addEdge(this.nextInPart(s, (t) => linked(s, t)) ?? this.nextInPart(s, consumes) ?? root, node)
+      // a page-order place that would close a loop is not taken (the old place stands: the data's own loops are drawn as before)
+      const placed = (node.kind === 'other' ? this.actionTargets(s, root) : [this.actionAfter(s) ?? this.lootAfterKill(s)]).filter((t): t is TNode => !!t && !reaches(node, t))
+      for (const t of placed.length ? placed : [this.nextInPart(s, (t) => linked(s, t)) ?? this.nextInPart(s, consumes) ?? root]) addEdge(t, node)
     }
   }
+
+  /** The next step in page order that draws a node, when it is of the same part (nothing of another part between). */
+  adjacent(s: QuestStep): QuestStep | undefined {
+    const t = this.steps.slice(this.steps.indexOf(s) + 1).find((x) => this.nodes.has(x.id))
+    return t && t.part === s.part ? t : undefined
+  }
+
+  isAction(t: QuestStep): boolean {
+    return this.nodes.get(t.id)?.kind === 'other'
+  }
+
+  /** "Give Dason 500pp", then "Invis and run up to the Windmill": the action line right after a loose step comes after it. */
+  actionAfter(s: QuestStep): TNode | undefined {
+    const t = this.adjacent(s)
+    return t && this.isAction(t) ? this.nodes.get(t.id) : undefined
+  }
+
+  /** "Kill Lord Grimrot", then "Loot Pestilence Scythe" naming no NPC: the loot is that kill's. */
+  lootAfterKill(s: QuestStep): TNode | undefined {
+    if (s.kind !== 'kill' || (s.receives?.length ?? 0) > 0) return undefined
+    const t = this.adjacent(s)
+    return t?.kind === 'loot' && !t.npc && (t.receives?.length ?? 0) > 0 ? this.nodes.get(t.id) : undefined
+  }
+
+  /** A real step of the part: drawn, not a faction gate (gates are shared across quests), not another action line. */
+  real(t: QuestStep): boolean {
+    const n = this.nodes.get(t.id)
+    return !!n && n.kind !== 'gate' && n.kind !== 'other'
+  }
+
+  /**
+   * An action line's place in page order: before the next real step of its part (one it shares an NPC
+   * or item with first); a run of them are siblings there, never a chain (a list of names is any
+   * order). After the part's last real step: beside that step, under what it feeds.
+   */
+  actionTargets(s: QuestStep, root: TNode): TNode[] {
+    const next = this.nextInPart(s, (t) => linked(s, t)) ?? this.nextInPart(s, (t) => this.real(t))
+    if (next) return [next]
+    const before = this.steps.filter((t) => t.order < s.order && t.part === s.part && this.real(t))
+    const prev = before.length ? this.nodes.get(before[before.length - 1].id) : undefined
+    const own = this.nodes.get(s.id)
+    const feeds = prev ? this.parentsOf(prev, root).filter((p) => p !== own) : []
+    return feeds.length ? feeds : [root]
+  }
+
+  /** The tree's nodes (and the root) that have `t` as a kid. */
+  parentsOf(t: TNode, root: TNode): TNode[] {
+    return [...new Set([root, ...this.nodes.values()])].filter((p) => p.kids.some((e) => e.t === t))
+  }
+}
+
+/** `to` is `from` or under it: an edge from `to` down to `from` would close a loop. */
+function reaches(from: TNode, to: TNode): boolean {
+  const seen = new Set<TNode>()
+  const walk = (t: TNode): boolean => {
+    if (t === to) return true
+    if (seen.has(t)) return false
+    seen.add(t)
+    return t.kids.some((e) => walk(e.t))
+  }
+  return walk(from)
 }
 
 /** Every item a tree names (its nodes' items and the rewards its quest nodes stand for). */
@@ -286,7 +353,8 @@ function finalRoot(root: TNode, x: QuestIn): TNode {
 
 /** One quest's step tree: from its steps when it has any, else the sparse hand-in to the giver. */
 export function questTemplate(q: QuestEntry, detail: QuestDetail | undefined, ctx: TemplateCtx): TNode {
-  const folded = foldProse([...(detail?.steps ?? [])].sort((a, b) => a.order - b.order))
+  const prose = foldProse([...(detail?.steps ?? [])].sort((a, b) => a.order - b.order))
+  const folded = foldAdvice(prose.steps, prose.notes)
   if (!folded.steps.length) return sparseTemplate(q, detail, ctx)
   const tree = new StepTree(q.page, folded.steps, ctx, folded.notes)
   tree.makeNodes()

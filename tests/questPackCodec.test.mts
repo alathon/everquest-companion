@@ -44,7 +44,8 @@ const SMALL: QuestPackFiles = {
         { part: 'The Hilt', kind: 'get', text: 'Obtain 2x Cloth Shirt', needs: [{ item: 'Cloth Shirt', count: 2 }], optional: true },
         { part: 'The Hilt', kind: 'give', text: 'Give the shirts to Merko', npc: 'Merko', zone: 'North Kaladim', loc: { y: 1, x: 2 }, gives: [{ item: 'Cloth Shirt', count: 2 }, { item: 'Silver Thread' }], receives: ['Hilt'], gate: { standing: 'Amiable', text: 'requires Amiable' }, coin: '50 platinum', say: 'here', factions: [{ faction: 'Steel Warriors', up: true, amount: 10 }, { faction: 'Craknek Warriors', up: false }], warn: 'The guards attack anyone in wolf form' },
         { id: 'abcd1234', kind: 'craft', text: 'Words no checklist line holds', container: 'Forge', receives: [] },
-        { kind: 'kill', text: 'Kill a rat', npc: 'a rat', factions: [{ faction: 'Steel Warriors', up: false, amount: -5, from: 'mob' }, { faction: 'Rats', up: true, from: 'mob' }], note: 'The rat is a fast runner.' }
+        { kind: 'kill', text: 'Kill a rat', npc: 'a rat', factions: [{ faction: 'Steel Warriors', up: false, amount: -5, from: 'mob' }, { faction: 'Rats', up: true, from: 'mob' }], note: 'The rat is a fast runner.' },
+        { kind: 'other', text: 'Make sure you are keyed to Island 4', role: 'advice' }
       ],
       handIns: [{ item: 'Cloth Shirt', count: 2 }],
       mentioned: ['Thread'],
@@ -108,7 +109,7 @@ test('a step id is its part and text: unchanged by a reorder or an edit elsewher
 test('hydrate fills step order and id, derives usedBy, changes nothing else, and is idempotent', () => {
   const full = hydrateQuestPack(SMALL)
   const steps = full.details['The Hilt'].steps ?? []
-  assert.deepEqual(steps.map((s) => s.order), [0, 1, 2, 3, 4])
+  assert.deepEqual(steps.map((s) => s.order), [0, 1, 2, 3, 4, 5])
   assert.deepEqual(steps.map((s) => s.id), stepIdsOf(SMALL.details['The Hilt'].steps ?? []))
   assert.equal(steps[1].id, `${steps[0].id}-2`)
   // An id the file states is kept: the builder left it because the stored text cannot give it.
@@ -140,7 +141,7 @@ test('the packed form round-trips every field of a small pack, through JSON text
   assert.ok(!text.includes('"kind"') && !text.includes('"text"'), 'no property names in the records')
   // a step's faction changes and warn have their own slots: nothing rides in extras
   const tuples = JSON.stringify(packed.details.d)
-  assert.ok(!tuples.includes('"factions"') && !tuples.includes('"warn"') && !tuples.includes('"from"') && !tuples.includes('"note"'), 'factions, warn and note are packed, not carried by name')
+  assert.ok(!tuples.includes('"factions"') && !tuples.includes('"warn"') && !tuples.includes('"from"') && !tuples.includes('"note"') && !tuples.includes('"role"'), 'factions, warn, note and role are packed, not carried by name')
   assert.ok(!JSON.stringify(packed.items).includes('"page"'), 'an item page is packed, not carried by name')
   assert.ok(!JSON.stringify(packed.npcs).includes('"page"'), 'an NPC page is packed, not carried by name')
   assert.ok(!tuples.includes('"wikiDeleted"') && tuples.includes('"No longer in game"'), 'the {{Delete}} reason has its own slot')

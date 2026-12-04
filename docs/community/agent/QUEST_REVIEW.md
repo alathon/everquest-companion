@@ -22,6 +22,16 @@ Checklist form: the `quest-review` skill (`.claude/skills/quest-review/SKILL.md`
   reading that states no factions makes no claim; a kill's mob hits are never compared.
 - Both are settled on the FINAL steps whoever read them (an override's steps get the same rules), so
   they are outside `rulesHash`: adding them moved no stored hash (2026-12-02, no `rehash`).
+- A step's `role` (2026-12-03, prepared, no reader run for it yet): on a line that names no NPC or item,
+  `action` or `advice` (READER.md; owner: "the app only needs to show ACTION items"). Never compared, so
+  it makes no override and sends no page to a judge; outside `rulesHash` (no rule step states one, so
+  no stored hash moved and nothing became due: `status` unchanged). The pack carries a stored reading's
+  labels onto the steps they pair with at the page's current revision (`withReadingRoles`,
+  questReviewStore.ts); an override's own steps carry theirs. The app reads the label before its own
+  rules (`src/shared/quests/questStepRole.ts`). Getting labels means new readings: `prepare --pages=`
+  of the pages with such lines (49 pages, ~200k tokens of wikitext, measured 2026-12-03; every in-era
+  page ~770k), and a new reading replaces the stored one and is decided again (47 of the 49 carry a
+  live AI override), so it is the owner's call.
 - The danger mark means something that can hurt the player (owner, 2026-12-02). Every `warn`, rule or
   reading, is triaged on the final steps (`questWarnTriage.ts`, run by `withPageFacts`): it stays only
   in a shape of a closed list (an attack, aggro, KOS, being killed, guards that assist; items lost,
