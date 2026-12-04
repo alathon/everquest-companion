@@ -7,7 +7,10 @@
 // never pastes pays nothing.
 
 import { dirname, join } from 'node:path'
-import { createWorker, PSM, type Worker } from 'tesseract.js'
+// TYPES ONLY at the top: the library itself is required in `start`, on the first paste, so a launch
+// does not load it before the window (efficiency review 2026-12-03, Startup).
+import type * as Tesseract from 'tesseract.js'
+import type { Worker } from 'tesseract.js'
 import { grayPng, ocrGray, type Box, type Rgba } from './pixels'
 
 export interface OcrLine {
@@ -52,6 +55,8 @@ export function langPath(): string {
 }
 
 async function start(): Promise<Worker> {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { createWorker, PSM } = require('tesseract.js') as typeof Tesseract
   // errorHandler: without one, tesseract.js throws a failed job inside the worker's message listener,
   // an uncaught exception in main; with it the job's own promise rejects and the caller answers it.
   const w = await createWorker('eng', 1, { langPath: langPath(), gzip: true, cacheMethod: 'none', errorHandler: () => undefined })

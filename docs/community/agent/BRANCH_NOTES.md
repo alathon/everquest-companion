@@ -859,6 +859,10 @@ where one exists.
   second engine, totals kept as `<id>.guide.json`) were prototyped and checked on the owner's archive
   (9 pieces, 0 rows aged out, about 85 s) and not landed: with the merge uncut they give the same
   rows. They are the answer if the uncut merge ever grows too large (audit #C).
+- The launch check (`engineBuckets.ts placeArchivedBuckets`, every boot) parses each engine file
+  at most once and writes it at most once (2026-12-03). A sealed stash whose `archive:<id>` key both
+  files already hold is not read; the id is taken from the stash's FILE NAME, so a stash must stay
+  named `<segment id>.buckets.json` (`stashPath`). A withdrawn stash is deleted after the write.
 
 ## Sidebar groups (was sidebar-groups)
 
@@ -980,6 +984,18 @@ where one exists.
   `src/**/*.cjs` is its loader and must ship.
 - Electron 44+: `clipboard` is promise-based and `readImage` is gone (`shotIpc.ts` reads an
   `image/png` item).
+- Efficiency review 2026-12-03 (branch `eff-startup-1203`): the renderer is minified again
+  (`build.minify: true`; electron-vite 6 had set every bundle to false). Main and preload are NOT:
+  minified, main's 21.7 MB (mostly inlined JSON) is 17.3 MB on 61 lines, and errors.log stacks plus
+  the error budget's `file:line:func` fingerprint read those lines. Revisit only with a reason.
+- `chokidar` and `electron-store` are bundled into main (`externalizeDeps.exclude`) and still listed
+  in `dependencies`, so electron-builder also packs them (with `conf`, ajv and the rest). Moving
+  them to devDependencies is blocked by `scripts/community/publish-release.sh`, which fails a build
+  whose asar has no `node_modules/conf` (a check from test.13, when electron-store was external).
+  Drop that check in the same change, then `npm install --package-lock-only` and a real dist.
+- `electron-updater` and `tesseract.js` are required on first need (`updater.ts loadLibrary` from
+  `runCheck`; `shot/ocr.ts start`). `autoUpdater` is undefined until the first check: a new use goes
+  behind `runCheck` or `libraryLoaded`, never at `initUpdater` time.
 
 ## Gaps tab (was gaps-tab, gaps-item-facts, gaps-all-characters, gaps-overlay)
 

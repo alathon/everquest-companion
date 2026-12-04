@@ -111,6 +111,30 @@ applyGraphicsCompatibilityFlags()
 
 /** How long after `ready` the gear index starts building on its own (see where it is armed). */
 const GEAR_PREWARM_DELAY_MS = 5_000
+/** How long after the main window is created the spell data's boot summary is printed. */
+const SPELL_SUMMARY_DELAY_MS = 3_000
+/** The latest the restored overlays wait for the main window's first paint. */
+const OVERLAY_RESTORE_FALLBACK_MS = 5_000
+
+/**
+ * Run `fn` once, at the main window's first paint (`ready-to-show`, which fires for a hidden E2E
+ * window too), or after OVERLAY_RESTORE_FALLBACK_MS when that never comes (a renderer that failed
+ * to load), whichever is first. Called in the same tick as `createMainWindow`, so the event cannot
+ * have fired already.
+ */
+function afterMainWindowDrawn(fn: () => void): void {
+  let ran = false
+  const runOnce = (): void => {
+    if (ran) return
+    ran = true
+    clearTimeout(fallback)
+    fn()
+  }
+  const fallback = setTimeout(runOnce, OVERLAY_RESTORE_FALLBACK_MS)
+  const win = getMainWindow()
+  if (win === null || win.isDestroyed()) runOnce()
+  else win.once('ready-to-show', runOnce)
+}
 
 // --- startup profile, phases 1 and 2 (docs/plans/perf-profiling.md P4) ---
 //
@@ -265,7 +289,10 @@ if (!gotSingleInstanceLock) {
     // The spell data's boot summary, off the pre-`ready` path (audit item 6). It printed at
     // `pipeline.ts` module scope until JOS-499; the catalog is built lazily, so the root asks for
     // it rather than a side effect happening during an import, and asks once the window is up.
-    setTimeout(logSpellDbSummary, 0)
+    // …and a few seconds later, once the window has usually drawn (efficiency review 2026-12-03
+    // #1): it only writes log lines, and at the next tick it shared main with the renderer's first
+    // IPC. Unref'd, like the gear prewarm below, so it never holds a quitting process open.
+    setTimeout(logSpellDbSummary, SPELL_SUMMARY_DELAY_MS).unref()
     // THE TRAY, AND WHAT THE X MEANS (JOS-139). Straight after the window exists, because the
     // icon's whole job is to bring that window back — and because the quitting latch it arms has
     // to be in place before anything can ask this process to quit. It creates no icon under
@@ -353,9 +380,16 @@ if (!gotSingleInstanceLock) {
 
     // Restore any floating overlay (Task #52; per-kind in Task #54) that was open when the app
     // last quit. Deferred so the main window's did-finish-load sends its initial state first.
-    for (const kind of OVERLAY_KINDS) {
-      if (getOverlayConfig(kind).open) createOverlayWindow(kind)
-    }
+    // …and REALLY deferred since the efficiency review (2026-12-03): this loop ran in the same tick
+    // as `createMainWindow`, so with nine overlays open ten renderers booted together. They are
+    // created at the main window's first paint now, or after OVERLAY_RESTORE_FALLBACK_MS if it never
+    // paints. A late overlay is an ordinary one: it is born with the park state's opacity, and its
+    // first click-through ask re-derives the presence watcher (`onOverlayHoverStale`).
+    afterMainWindowDrawn(() => {
+      for (const kind of OVERLAY_KINDS) {
+        if (getOverlayConfig(kind).open) createOverlayWindow(kind)
+      }
+    })
 
     // …and keep them on a display that exists (JOS-187). The line above places them against the
     // monitors present at launch; this one re-places them when that changes under a running app —

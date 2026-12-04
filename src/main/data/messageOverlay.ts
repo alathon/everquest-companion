@@ -487,26 +487,68 @@ export class MessageOverlayMiner {
   deriveLandingCorrections(): Map<string, { spell: string; contradicts?: string }> {
     const out = new Map<string, { spell: string; contradicts?: string }>()
     const built = this.build()
+    // Built once per call, AFTER build(), from the DB as it stands now — see `otherTailIndex`.
+    const tails = this.spellsByKey ? otherTailIndex(this.spellsByKey.values()) : null
     for (const m of built.messages) {
       if (m.role !== 'landing') continue
-      if (this.looksCastOnOther(m.text)) continue
-      if (m.verdict === 'verified') {
+      // The verdict first: only these two can emit, so only they pay for the suffix test.
+      const verified = m.verdict === 'verified'
+      if (!verified && !(m.verdict === 'contradicts-wiki' && m.wikiConflict)) continue
+      if (tails && looksCastOnOther(m.text, tails)) continue
+      if (verified) {
         out.set(m.text, { spell: m.spells[0].spell })
-      } else if (m.verdict === 'contradicts-wiki' && m.wikiConflict) {
+      } else if (m.wikiConflict) {
         out.set(m.text, { spell: m.spells[0].spell, contradicts: m.wikiConflict.spell })
       }
     }
     return out
   }
+}
 
-  /** True when a line ends with ANY DB cast-on-other suffix (⇒ it names a mob, not self). */
-  private looksCastOnOther(text: string): boolean {
-    if (!this.spellsByKey) return false
-    for (const s of this.spellsByKey.values()) {
-      if (!s.msgCastOnOther) continue
-      const suf = castOnOtherSuffix(s.msgCastOnOther)
-      if (suf && messageMatchesOtherSuffix(text, suf)) return true
+/** The DB's cast-on-other tails, bucketed by last word (`otherTailIndex`). */
+interface OtherTailIndex {
+  byLastWord: Map<string, string[]>
+  /** Tails with no space at all (a possessive "'sface."): no last word can find them. */
+  unkeyed: string[]
+}
+
+/**
+ * EVERY DB CAST-ON-OTHER TAIL, ONCE, BUCKETED BY ITS LAST WORD (efficiency review 2026-12-03 #1).
+ *
+ * The self test used to walk every spell and re-derive its suffix for every landing message:
+ * 1,864 spells x ~17k messages, 2.9-3.4 s on main at every boot over the owner's learned overlay.
+ * The bucketing is the proof `spellDb.ts lastWordKey` writes down for the parser (JOS-58): a tail
+ * that contains a space can only be the end of a line whose own last word is the tail's last word,
+ * so a line is tested only against the tails in its last word's bucket, and a spaceless tail (a
+ * possessive attached straight to the name) is tested linearly. The match itself is unchanged:
+ * `messageMatchesOtherSuffix`'s tail, `endsWith` and a longer line.
+ */
+function otherTailIndex(spells: Iterable<SpellEntry>): OtherTailIndex {
+  const seen = new Set<string>()
+  const byLastWord = new Map<string, string[]>()
+  const unkeyed: string[] = []
+  for (const s of spells) {
+    const suf = s.msgCastOnOther ? castOnOtherSuffix(s.msgCastOnOther) : null
+    if (!suf) continue
+    const tail = (suf.startsWith("'s") ? '' : ' ') + suf
+    if (seen.has(tail)) continue
+    seen.add(tail)
+    const space = tail.lastIndexOf(' ')
+    if (space < 0) {
+      unkeyed.push(tail)
+      continue
     }
-    return false
+    const key = tail.slice(space + 1)
+    const bucket = byLastWord.get(key)
+    if (bucket) bucket.push(tail)
+    else byLastWord.set(key, [tail])
   }
+  return { byLastWord, unkeyed }
+}
+
+/** True when a line ends with ANY DB cast-on-other suffix (⇒ it names a mob, not self). */
+function looksCastOnOther(text: string, tails: OtherTailIndex): boolean {
+  const ends = (tail: string): boolean => text.endsWith(tail) && text.length > tail.length
+  const bucket = tails.byLastWord.get(text.slice(text.lastIndexOf(' ') + 1))
+  return (bucket?.some(ends) ?? false) || tails.unkeyed.some(ends)
 }
