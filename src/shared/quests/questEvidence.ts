@@ -26,6 +26,27 @@ interface Counted {
 /** The repo's counting key (renderer/lib/itemName.ts `itemCountKey`), passed in: shared cannot import the renderer. */
 export type ItemKey = (name: string) => string
 
+/**
+ * The Quests tab's join key between a quest's item name (the wiki's spelling) and the game's (log,
+ * inventory export): `itemCountKey`'s rule (a trailing ` +N` off, lower case) with the spelling the two
+ * write differently folded away: quotes (` ' ’ ´) dropped, `-` `,` `.` read as spaces, spaces
+ * collapsed (owner, 2026-12-03: the bank's "Torn, Frost-Covered Book" did not count for the wiki's
+ * "Torn, Frost covered book"; the engine's gaps fold, `gaps_keys.rs loose_key`, reads names the same
+ * way). Used only inside the Quests tab and never stored: the Sky reconcile, the hand-set counts and
+ * the turn-in ledger keep `itemCountKey`, and the evidence is re-keyed here (`heldFromRows` `fold`).
+ * Measured 2026-12-03: no two distinct items share a key (`items.json`'s 20 shared keys are each one
+ * item's two page spellings; the owner's 2,952 game spellings share none).
+ */
+export function questCountKey(name: string): string {
+  return name
+    .replace(/ \+\d+$/, '')
+    .toLowerCase()
+    .replace(/[`'’´]/g, '')
+    .replace(/[-,.]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 /** `given` minus `back`, per item key; falls back to `items` (one each) on a row folded before `given` existed. */
 function netGiven(t: TurnInEvent, itemCountKey: ItemKey): Map<string, { item: string; count: number }> {
   const out = new Map<string, Counted>()
@@ -87,6 +108,9 @@ export interface HeldHandIns {
   dumpAt?: number
   /** items sold to a merchant this launch (plan D31): taken off under every count source */
   sales?: readonly { item: string; count: number; ts: number }[]
+  /** the key the result is filed under (`questCountKey`): rows it joins are summed; each row's
+   *  hand-ins and sales still match by `itemKey`, the row's own */
+  fold?: ItemKey
 }
 
 interface Totals {
@@ -156,8 +180,10 @@ export function heldFromRows(
     const from = readsDump && r.inv > 0 && r.inv >= r.log ? 'inventory' : 'loot'
     const net = heldAfterHandIns(r, from, { ...rowGiven(r.key, given, sold, hand?.dumpAt), counted, dumpKnown })
     if (net <= 0) continue
-    held[r.key] = net
-    heldFrom[r.key] = from
+    const key = hand?.fold ? hand.fold(r.key) : r.key
+    held[key] = (held[key] ?? 0) + net
+    // two spellings joined: the log stands behind the sum when it stands behind either
+    heldFrom[key] = heldFrom[key] === 'loot' ? 'loot' : from
   }
   return { held, heldFrom }
 }
@@ -198,10 +224,14 @@ export interface InventoryExportInfo {
  * `inv`), its date (when the game wrote it, else the file's time) and whether it saw the bank. Undefined
  * when no export is loaded, so the page can say so once.
  */
-export function inventoryExportFrom(rows: readonly Pick<HeldRow, 'key' | 'inv'>[], info: InventoryExportInfo | undefined, counted: boolean): QuestInventoryExport | undefined {
+export function inventoryExportFrom(rows: readonly Pick<HeldRow, 'key' | 'inv'>[], info: InventoryExportInfo | undefined, counted: boolean, fold?: ItemKey): QuestInventoryExport | undefined {
   if (info === undefined) return undefined
   const counts: Record<string, number> = {}
-  for (const r of rows) if (r.inv > 0) counts[r.key] = r.inv
+  for (const r of rows) {
+    if (r.inv <= 0) continue
+    const key = fold ? fold(r.key) : r.key
+    counts[key] = (counts[key] ?? 0) + r.inv
+  }
   const file = info.loadedAt === undefined ? Number.NaN : Date.parse(info.loadedAt)
   const at = info.generatedAt ?? (Number.isFinite(file) ? file : undefined)
   const bank = info.storagesCovered === undefined ? {} : { bank: info.storagesCovered.includes('bank') }

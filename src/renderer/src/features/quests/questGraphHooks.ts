@@ -10,7 +10,7 @@ import { graphEvidenceRead, sameGraphEvidence, type GraphEvidenceRead } from '@s
 import { questPlanEntries, readQuestGraphState } from '@shared/quests/questGraphView'
 import type { QuestEvidence, QuestProgressState } from '@shared/quests/types'
 import { questPlanItemKeys } from '@shared/quests/questLootWarn'
-import { itemCountKey } from '../../lib/itemName'
+import { questCountKey } from '@shared/quests/questEvidence'
 import { kept, type Kept } from '../../lib/kept'
 import type { QuestTabData } from './questData'
 import type { QuestRoute } from './questHistory'
@@ -95,11 +95,11 @@ function routeGraphIn(slot: GraphSlot, x: GraphAsk): RouteGraph | null {
     inPlan: plan === undefined ? NO_PLAN : new Set(plan),
     progress,
     evidence,
-    options: { countKey: itemCountKey }
+    options: { countKey: questCountKey }
   })
   const value = { graph, quests, ...(plan === undefined ? {} : { plan }) }
   const { byPage, details, items, npcs } = data
-  slot.last = { data: { byPage, details, items, npcs }, progress, isPlan, pages, open: rawOpen, read: graphEvidenceRead(graph, evidence, itemCountKey), value }
+  slot.last = { data: { byPage, details, items, npcs }, progress, isPlan, pages, open: rawOpen, read: graphEvidenceRead(graph, evidence, questCountKey), value }
   return value
 }
 
@@ -125,9 +125,9 @@ export function planItemKeys(data: QuestTabData, progress: QuestProgressState): 
       npcs: data.npcs,
       open: readQuestGraphState({}).open,
       inPlan: new Set(pages),
-      options: { countKey: itemCountKey }
+      options: { countKey: questCountKey }
     })
-    return questPlanItemKeys(graph, pages, data.items, itemCountKey)
+    return questPlanItemKeys(graph, pages, data.items, questCountKey)
   })
 }
 
