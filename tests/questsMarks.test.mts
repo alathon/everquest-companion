@@ -5,7 +5,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { buildQuestGraph } from '../src/shared/quests/questGraph'
-import { graphNeeds, marksAny, marksLoud, needState, questFactionSummary, questMarkWords, questNodeMarks, questUnpinnedHits, unpinnedWords } from '../src/shared/quests/questMarks'
+import { graphNeeds, marksAny, marksLoud, needState, questFactionSummary, questMarkBadges, questMarkLines, questMarkWords, questNodeMarks, questUnpinnedHits, unpinnedWords } from '../src/shared/quests/questMarks'
 import { questOpenSteps, questStepLacks, questStepReady } from '../src/shared/quests/questReady'
 import { questPlanConflicts } from '../src/shared/quests/questPlan'
 import { contrastRatio, QUEST_DIM_TEXT, questNodeFinished, QUEST_LEGEND, QUEST_MARK_DEFAULTS, QUEST_NODE_GROUNDS, QUEST_PALETTE, readMarkColors, writeMarkColors } from '../src/shared/quests/questLegend'
@@ -54,7 +54,16 @@ test('needs: met, not met or unknown by the player own standing', () => {
   assert.deepEqual(v.needs, [{ faction: 'Knights of Truth', standing: 'Warmly', mine: 'Amiable', state: 'unmet' }])
   assert.ok(marksLoud(v), 'a standing not reached is loud')
   const high = graph({ 'Knights of Truth': 'Ally' })
-  assert.equal(questNodeMarks(byStep(high, 'valeron'), high, { 'Knights of Truth': 'Ally' }).needs[0]?.state, 'met')
+  // a need already met is no mark at all (owner 2026-12-03: "i'm warmly now, so, maybe not show the faction warning anymore?")
+  const met = questNodeMarks(byStep(high, 'valeron'), high, { 'Knights of Truth': 'Ally' })
+  assert.deepEqual(met.needs, [])
+  assert.equal(questMarkBadges(met).some((b) => b.kind === 'needs'), false, 'no needs badge on the node')
+  assert.equal(questMarkLines(met).some((l) => l.kind === 'needs'), false, 'no needs line in the panel or the overlay card')
+  assert.equal(marksLoud(met), false)
+  // exactly at the standing counts as met too; one rung short is not
+  const exact = graph({ 'Knights of Truth': 'Warmly' })
+  assert.deepEqual(questNodeMarks(byStep(exact, 'valeron'), exact, { 'Knights of Truth': 'Warmly' }).needs, [])
+  assert.equal(questNodeMarks(byStep(low, 'valeron'), low, { 'Knights of Truth': 'Amiable' }).needs.length, 1)
 })
 
 test('a hurt on a faction a gate in the same graph needs says so', () => {

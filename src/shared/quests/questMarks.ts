@@ -150,18 +150,32 @@ export function graphNeeds(g: Pick<QuestGraph, 'nodes'>): Map<string, string> {
 
 type MarkNode = Pick<QuestGraphNode, 'kids' | 'factions' | 'warn' | 'note'>
 
-/** The marks a node carries (`ctx`: the graph's needs, the ignored factions). */
-export function questNodeMarks(n: MarkNode, g: Pick<QuestGraph, 'byKey'>, standings: Standings, ctx: QuestMarkCtx = {}): QuestNodeMarks {
-  const needed = ctx.needed ?? new Map<string, string>()
-  const ignored = ctx.ignored ?? NO_IGNORED
+/** The step's gate kids the player does not meet yet (not met, or unknown); a met one is left out. */
+function openNeeds(n: Pick<MarkNode, 'kids'>, g: Pick<QuestGraph, 'byKey'>, standings: Standings): QuestNeedMark[] {
   const needs: QuestNeedMark[] = []
   for (const k of n.kids) {
     const kid = g.byKey.get(k)
     if (kid?.kind !== 'gate' || kid.standing === undefined) continue
     const mine = standingFor(standings, kid.faction)
+    const state = needState(kid.standing, mine, kid.faction !== undefined)
+    if (state === 'met') continue
     const inferred = kid.factionFrom === 'npc' && kid.factionNpc !== undefined ? { inferredFrom: kid.factionNpc } : {}
-    needs.push({ ...(kid.faction === undefined ? {} : { faction: kid.faction }), standing: kid.standing, ...(mine === undefined ? {} : { mine }), state: needState(kid.standing, mine, kid.faction !== undefined), ...inferred })
+    needs.push({ ...(kid.faction === undefined ? {} : { faction: kid.faction }), standing: kid.standing, ...(mine === undefined ? {} : { mine }), state, ...inferred })
   }
+  return needs
+}
+
+/**
+ * The marks a node carries (`ctx`: the graph's needs, the ignored factions). A standing need the player
+ * already MEETS is no mark (owner, 2026-12-03, Warmly with Deepwater Knights: "i'm warmly now, so, maybe
+ * not show the faction warning anymore?"): no line, no badge, no overlay icon, in no count. Not met and
+ * unknown (no dump row, no faction named) stay. Applied here, once, so the node, the list row, the panel and
+ * the overlay agree; the gate node itself still reads "met".
+ */
+export function questNodeMarks(n: MarkNode, g: Pick<QuestGraph, 'byKey'>, standings: Standings, ctx: QuestMarkCtx = {}): QuestNodeMarks {
+  const needed = ctx.needed ?? new Map<string, string>()
+  const ignored = ctx.ignored ?? NO_IGNORED
+  const needs = openNeeds(n, g, standings)
   const mark = (f: NonNullable<MarkNode['factions']>[number]): QuestFactionMark => {
     const at = f.up ? undefined : needed.get(factionNameKey(f.faction))
     const quiet = !f.up && isIgnored(ignored, f.faction)
