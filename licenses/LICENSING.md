@@ -22,6 +22,13 @@ still a modified copy of the original, so FSL-1.1-MIT applies to it until the or
 A shipped build contains both kinds of code: its original parts are FSL-1.1-MIT and the rest is
 MIT. [LICENSE](../LICENSE) must travel with every copy of the code or a build; FSL requires it.
 
+## Bundled fonts
+
+The World map (Maps tab) bundles two fonts, each under the SIL Open Font License 1.1, which allows
+bundling them with software: IM Fell English (Igino Marini) and Patrick Hand SC (Patrick Wagesreiter),
+latin subsets from Google Fonts via the fontsource packages. Their licence texts sit beside the font
+files (`src/renderer/src/assets/fonts/OFL-*.txt`) and are emitted into every build with them.
+
 ## The 2028 conversion
 
 FSL-1.1-MIT grants MIT for each version two years after that version was made available. The
