@@ -17,10 +17,30 @@ import { levelCapNow } from '@shared/eraScope'
 import { Tooltip } from '../../lib/Tooltip'
 import { formatDate } from '../../lib/formatDate'
 import { ACTIVE_TIME_TITLE, ELAPSED_TIME_TITLE, NONE } from './rangeStatsRows'
+import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
+import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
+import { SortHeadCell } from '../../lib/SortHeadCell'
 
 const CELL_SX = { py: 0.5, px: 1, fontSize: 12, borderColor: 'divider' } as const
 const HEAD_SX = { ...CELL_SX, fontWeight: 700, whiteSpace: 'nowrap', color: 'text.secondary' } as const
 const NUM_SX = { ...CELL_SX, whiteSpace: 'nowrap' } as const
+
+type ClimbSort = 'name' | 'started' | 'reached' | 'active' | 'elapsed' | 'kills'
+// The climbs arrive oldest first: that order is the table's own until a header is clicked.
+const CLIMB_SORT: ColumnSortSpec<ClimbSort> = {
+  keys: ['name', 'started', 'reached', 'active', 'elapsed', 'kills'],
+  initial: null,
+  natural: namesUpNumbersDown<ClimbSort>(['name'])
+}
+
+function climbValue(r: ReincarnationClimb, key: ClimbSort): SortValue {
+  if (key === 'name') return `${r.race ?? 'Reincarnation'} ${r.rank === null ? '' : String(r.rank)}`
+  if (key === 'started') return r.ts
+  if (key === 'reached') return r.reachedTs
+  if (key === 'active') return r.partial ? null : r.play?.activeMs
+  if (key === 'elapsed') return r.play?.elapsedMs
+  return r.play?.kills
+}
 
 const CLIMBING_TITLE = "Still climbing, so time and kills run to the log's latest line."
 const unfinishedTitle = (cap: number): string => `The log shows no level-${String(cap)} ding before the next reincarnation.`
@@ -99,7 +119,9 @@ export const ReincarnationPanel = memo(function ReincarnationPanel({
   spends: readonly AASpendEvent[]
   snap: ProgressionSnap
 }): JSX.Element | null {
-  const rows = useMemo(() => reincarnationClimbs({ levels, spends, snap }), [levels, spends, snap])
+  const climbs = useMemo(() => reincarnationClimbs({ levels, spends, snap }), [levels, spends, snap])
+  const sortState = useColumnSort(TABLE_SORT_KEYS.reincarnations, CLIMB_SORT)
+  const rows = useMemo(() => sortByColumn(climbs, sortState.sort, climbValue, (r) => r.ts), [climbs, sortState.sort])
   if (rows.length === 0) return null
   const cap = levelCapNow()
   const earlier = rows.some((r) => r.target !== cap) ? ` (a climb from before the cap moved ends at ${String(Math.min(...rows.map((r) => r.target)))})` : ''
@@ -113,18 +135,22 @@ export const ReincarnationPanel = memo(function ReincarnationPanel({
         <Table size="small">
           <TableHead>
             <TableRow>
-              <TableCell sx={HEAD_SX}>Reincarnation</TableCell>
-              <TableCell sx={HEAD_SX}>Started</TableCell>
-              <TableCell sx={HEAD_SX}>{`Reached ${String(cap)}`}</TableCell>
-              <TableCell align="right" sx={HEAD_SX} title={ACTIVE_TIME_TITLE}>
+              <SortHeadCell col="name" state={sortState} testid="reincarnation-sort-name" sx={HEAD_SX}>
+                Reincarnation
+              </SortHeadCell>
+              <SortHeadCell col="started" state={sortState} testid="reincarnation-sort-started" sx={HEAD_SX}>
+                Started
+              </SortHeadCell>
+              <SortHeadCell col="reached" state={sortState} testid="reincarnation-sort-reached" sx={HEAD_SX}>{`Reached ${String(cap)}`}</SortHeadCell>
+              <SortHeadCell col="active" state={sortState} testid="reincarnation-sort-active" align="right" sx={HEAD_SX} title={ACTIVE_TIME_TITLE}>
                 Active
-              </TableCell>
-              <TableCell align="right" sx={HEAD_SX} title={ELAPSED_TIME_TITLE}>
+              </SortHeadCell>
+              <SortHeadCell col="elapsed" state={sortState} testid="reincarnation-sort-elapsed" align="right" sx={HEAD_SX} title={ELAPSED_TIME_TITLE}>
                 Elapsed
-              </TableCell>
-              <TableCell align="right" sx={HEAD_SX}>
+              </SortHeadCell>
+              <SortHeadCell col="kills" state={sortState} testid="reincarnation-sort-kills" align="right" sx={HEAD_SX}>
                 Kills
-              </TableCell>
+              </SortHeadCell>
             </TableRow>
           </TableHead>
           <TableBody>

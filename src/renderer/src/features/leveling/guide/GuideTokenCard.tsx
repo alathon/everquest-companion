@@ -10,8 +10,27 @@ import { formatGuideHours, zoneKind, type CrawlRow } from '@shared/levelingGuide
 import { KUNARK_TOKEN_CRAWL_ZONES, TOKEN_CRAWLS, tokenCrawlZones, tokenRulesText, tokenZones, type TokenZone } from '@shared/levelingGuideToken'
 import { isHiddenZone } from '@shared/levelingGuideZones'
 import type { PlayerCrawls } from '@shared/levelingGuideClimbs'
+import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
+import { useColumnSort, type ColumnSortSpec } from '../../../lib/useTableSort'
+import { SortHeadCell } from '../../../lib/SortHeadCell'
 
 const NUM = { textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' } as const
+
+type TokenSort = 'zone' | 'runs' | 'fastest' | 'pick'
+// The zones arrive in the token list's own order: kept until a header is clicked. Fastest opens
+// quickest first; the star column puts the starred zones first.
+const TOKEN_SORT: ColumnSortSpec<TokenSort> = {
+  keys: ['zone', 'runs', 'fastest', 'pick'],
+  initial: null,
+  natural: namesUpNumbersDown<TokenSort>(['zone', 'fastest'])
+}
+
+function tokenValue(z: TokenZone, key: TokenSort): SortValue {
+  if (key === 'zone') return z.zone
+  if (key === 'runs') return z.runs || null
+  if (key === 'fastest') return z.fastest?.minutes
+  return z.pick ? 1 : 0
+}
 
 function TokenRow({ z, timed, hidden }: { z: TokenZone; timed: boolean; hidden: boolean }): JSX.Element {
   const tier = z.fastest !== null && z.fastest.version !== z.zone ? zoneKind(z.fastest.version) : null
@@ -60,7 +79,9 @@ function GuideTokenCard({
   // Today's eight, read at render so the card moves over at midnight on Dec 8 (a new array then).
   const list = tokenCrawlZones()
   const kunark = list === KUNARK_TOKEN_CRAWL_ZONES
-  const { zones, zonesRun, hoursPerToken } = useMemo(() => tokenZones(dc, (z) => isHiddenZone(z, hidden), list), [dc, hidden, list])
+  const { zones: listed, zonesRun, hoursPerToken } = useMemo(() => tokenZones(dc, (z) => isHiddenZone(z, hidden), list), [dc, hidden, list])
+  const sortState = useColumnSort(TABLE_SORT_KEYS.guideTokens, TOKEN_SORT)
+  const zones = useMemo(() => sortByColumn(listed, sortState.sort, tokenValue, (z) => z.zone), [listed, sortState.sort])
   const timed = dc.length > 0
   const w = mine === null ? WHO.dev : WHO.mine
   const how = mine === null ? 'Run time is from entering the crawl to its reward line.' : crawlNote(mine)
@@ -78,12 +99,20 @@ function GuideTokenCard({
         <Table size="small">
           <TableHead>
             <TableRow>
-              <TableCell>Zone</TableCell>
+              <SortHeadCell col="zone" state={sortState} testid="guide-token-sort-zone">
+                Zone
+              </SortHeadCell>
               {timed && (
                 <>
-                  <TableCell sx={NUM}>{w.runs}</TableCell>
-                  <TableCell sx={NUM}>Fastest average</TableCell>
-                  <TableCell>Fastest {TOKEN_CRAWLS}</TableCell>
+                  <SortHeadCell col="runs" state={sortState} testid="guide-token-sort-runs" sx={NUM}>
+                    {w.runs}
+                  </SortHeadCell>
+                  <SortHeadCell col="fastest" state={sortState} testid="guide-token-sort-fastest" sx={NUM}>
+                    Fastest average
+                  </SortHeadCell>
+                  <SortHeadCell col="pick" state={sortState} testid="guide-token-sort-pick">
+                    Fastest {TOKEN_CRAWLS}
+                  </SortHeadCell>
                 </>
               )}
             </TableRow>
