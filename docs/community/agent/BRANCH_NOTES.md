@@ -1928,6 +1928,16 @@ Laws
   `questPlanFold.ts` (`questOrderFold`, `questFactionFold`): Lowers counts cared-for factions only
   (`questFactionSummary`'s `lowers`); every UNMET need is drawn by name under the folded line (never
   fold it away: owner wants needs "VERY obvious"). The quest page keeps the open faction line.
+- Factions fold, calmer (owner 2026-12-03, branch `quest-factions-1203`: "Needs should be on a new
+  bullet point or line, and don't show things we need that we already meet"): `questFactionFold(s, g,
+  name)` lists `unmet` = the needs NOT met, one per line, not met first then unknown (an unknown
+  standing counts as not met and says `QUEST_STANDING_UNKNOWN`); a met need is only counted (`met`),
+  never listed; `allMet` is the one line when none is short. Each need's `where` names the quests and
+  steps (kind line) whose gate asks for that faction AT that standing (`needWhere`: the gate nodes'
+  parents). The header leads with needs ("Needs 4 not met · Lowers 18 · ...", "Needs all met") and
+  counts the lines shown; the fold's `data-unmet` is that count. Lowered factions: `questLowersShown`
+  (first `QUEST_LOWERS_TOP` = 8, then "Show all N" / "Show fewer", local state). The "At some step"
+  lines sit under `QUEST_UNPINNED_LABEL`. The quest page's open line (`FullLine`) is unchanged.
 - The Graph / List row (`quest-steps-bar`, controls left per D21) sits DIRECTLY on the graph or list on
   both pages (owner: "DIRECTLY ABOVE the graph/list"): notes, faction line or fold and the Next / Then
   tiles go above it; the hidden-steps line lives inside the row; nothing goes between the row and
