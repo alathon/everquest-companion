@@ -8,12 +8,15 @@
 //   standing  a gate kid whose standing is not reached (`unknown` when there is no dump row)
 //   coin      a coin kid: the log and the exports cannot show coin, so it is always `unknown`
 //   step      a sub-quest to do first
+//   spawn     the step that spawns the step's NPC, not done (questSpawn.ts): "Spawn first: give Miragul's
+//             Phylactery to Lich of Miragul (spawns Miragul)", a kid or a step further down its path
 
 import type { QuestGraph, QuestGraphNode } from './questGraphTypes'
 import { graphNeeds, needState, NO_IGNORED, questNodeMarks, type QuestNodeMarks } from './questMarks'
 import { standingFor } from './questPageView'
+import { questSpawnersOf, questSpawnWords } from './questSpawn'
 
-export type QuestLackKind = 'item' | 'standing' | 'coin' | 'step'
+export type QuestLackKind = 'item' | 'standing' | 'coin' | 'step' | 'spawn'
 
 export interface QuestLack {
   kind: QuestLackKind
@@ -42,16 +45,28 @@ export function questKidLack(kid: QuestGraphNode, standings: Readonly<Record<str
   return { kind: 'item', label: kid.item === undefined ? kid.lines[1] : `${kid.item} ${String(Math.min(kid.have, kid.need))} / ${String(kid.need)}` }
 }
 
-/** What an open step still lacks before it can be done; [] when it lacks nothing (or is done). */
-export function questStepLacks(n: Pick<QuestGraphNode, 'state' | 'kids'>, g: Pick<QuestGraph, 'byKey'>, standings: Readonly<Record<string, string>>): QuestLack[] {
+/** "Spawn first" words for the open spawn steps of an NPC step (a kid or further down its path). */
+export function questSpawnLacks(n: Pick<QuestGraphNode, 'spawnedBy'>, byKey: ReadonlyMap<string, QuestGraphNode>): QuestLack[] {
+  return questSpawnersOf(n, byKey)
+    .filter((s) => !SATISFIED.has(s.state))
+    .map((s) => ({ kind: 'spawn' as const, label: questSpawnWords(s) }))
+}
+
+/** "Spawn first: give … (spawns Miragul)": the line the panel and the overlay card show for a spawn lack. */
+export const questSpawnFirstLine = (label: string): string => `Spawn first: ${label}`
+
+/** What an open step still lacks before it can be done; [] when it lacks nothing (or is done). A spawn step
+ *  among its kids is its spawn lack (once), not a plain "do first". */
+export function questStepLacks(n: Pick<QuestGraphNode, 'state' | 'kids'> & Partial<Pick<QuestGraphNode, 'spawnedBy'>>, g: Pick<QuestGraph, 'byKey'>, standings: Readonly<Record<string, string>>): QuestLack[] {
   if (SATISFIED.has(n.state)) return []
   const out: QuestLack[] = []
+  const spawners = new Set(n.spawnedBy ?? [])
   for (const k of n.kids) {
     const kid = g.byKey.get(k)
-    const lack = kid === undefined ? null : questKidLack(kid, standings)
+    const lack = kid === undefined || spawners.has(k) ? null : questKidLack(kid, standings)
     if (lack !== null) out.push(lack)
   }
-  return out
+  return [...out, ...questSpawnLacks(n, g.byKey)]
 }
 
 /** Ready: nothing lacking; `strict` also counts an unknown (no dump, coin) as lacking. */

@@ -87,6 +87,9 @@ export interface QuestOverlayFocus {
   /** "Reward", "Loot", "Makes"; absent when the step gives nothing to name */
   outVerb?: string
   outputs?: string[]
+  /** "Spawns: Miragul" (with the page's caution) on a step that spawns another step's NPC (questSpawn.ts);
+   *  the NPC step's "Spawn first" rides its `lacks` */
+  spawns?: string
 }
 
 /** The focus block's words as the overlay carries them. */
@@ -97,7 +100,8 @@ export function questOverlayFocus(f: QuestFocus): QuestOverlayFocus {
     ...(f.inHand === '' ? {} : { inHand: f.inHand }),
     ...(f.tail === undefined ? {} : { tail: f.tail }),
     // a kill dropping two items carries each with its own count: "Miragul's Robe (1 of 1)"
-    ...(f.outVerb === '' || f.outputs.length === 0 ? {} : { outVerb: f.outVerb, outputs: questFocusOutWords(f) })
+    ...(f.outVerb === '' || f.outputs.length === 0 ? {} : { outVerb: f.outVerb, outputs: questFocusOutWords(f) }),
+    ...(f.spawns === undefined ? {} : { spawns: f.spawnsNote === undefined ? f.spawns : `${f.spawns} · ${f.spawnsNote}` })
   }
 }
 
@@ -295,12 +299,14 @@ function readFocus(v: unknown): QuestOverlayFocus | undefined {
   const outVerb = str(v.outVerb)
   const inHand = str(v.inHand)
   const tail = str(v.tail)
+  const spawns = str(v.spawns)
   return {
     inVerb,
     inputs,
     ...(inHand === undefined ? {} : { inHand }),
     ...(tail === undefined ? {} : { tail }),
-    ...(outVerb === undefined || outputs.length === 0 ? {} : { outVerb, outputs })
+    ...(outVerb === undefined || outputs.length === 0 ? {} : { outVerb, outputs }),
+    ...(spawns === undefined ? {} : { spawns })
   }
 }
 

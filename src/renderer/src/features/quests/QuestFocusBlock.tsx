@@ -2,7 +2,8 @@
 // need also a quick way to know what's the INPUT and OUTPUT here. TURN IN and REWARD. so much here it's
 // hard to focus on what i need to do"): what the step takes, each with have / need and a tick, what it
 // gives, where to go (with the copyable spot when the data has one), one status line (Ready, or the first
-// thing it lacks), and the step's danger, which is never folded away. The words are shared/quests/
+// thing it lacks), the spawn lines ("Spawn first: …" / "Spawns: Miragul", questSpawn.ts), and the step's
+// danger, which is never folded away. The words are shared/quests/
 // questFocus.ts; this file only draws them. The Done switch sits at its top right (`done`).
 
 import type { JSX, ReactNode } from 'react'
@@ -165,6 +166,28 @@ function StatusLine({ f }: { f: QuestFocus }): JSX.Element {
   )
 }
 
+/** The spawn lines (questSpawn.ts): "Spawn first: give … (spawns Miragul)" on a step whose NPC another step
+ *  spawns, unless the status line already says it; "Spawns: Miragul" (and the page's caution) on the spawn step. */
+function SpawnLines({ f }: { f: QuestFocus }): JSX.Element | null {
+  const first = f.spawnFirst !== undefined && !f.status.text.startsWith('Spawn first:') ? f.spawnFirst : undefined
+  if (first === undefined && f.spawns === undefined) return null
+  return (
+    <>
+      {first !== undefined && (
+        <Box data-testid="quest-focus-spawn-first" sx={{ mt: 0.75, fontSize: 13, color: 'warning.main' }}>
+          {first}
+        </Box>
+      )}
+      {f.spawns !== undefined && (
+        <Box data-testid="quest-focus-spawns" sx={{ mt: 0.75, fontSize: 13 }}>
+          <Box component="span" sx={{ fontWeight: 600 }}>{f.spawns}</Box>
+          {f.spawnsNote !== undefined && <Box component="span" sx={dim}>{` · ${f.spawnsNote}`}</Box>}
+        </Box>
+      )}
+    </>
+  )
+}
+
 /** The step's danger in the page's words, with the danger mark: never folded, never hidden. */
 function DangerLine({ warn }: { warn: string | undefined }): JSX.Element | null {
   const m = useQuestMarkColors()
@@ -207,6 +230,7 @@ export function QuestFocusBlock({ n, graph, standings, data, links, done }: Ques
       <Outputs {...b} />
       <ToLine {...b} />
       <StatusLine f={f} />
+      <SpawnLines f={f} />
       <DangerLine warn={n.warn} />
     </Box>
   )

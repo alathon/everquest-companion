@@ -12,13 +12,21 @@
 // The status is ONE line: done, "Ready", "Can't yet: <the first thing it lacks>" (+N more), or "Ready if:"
 // for what the app cannot see (coin, a standing with no faction dump). The lacks are questReady.ts's, so
 // the panel, the graph's ready state and the overlay's Ready agree.
+//
+// SPAWNS (owner 2026-12-03, The Fiery Avenger's Kill Miragul: "it's not obvious that you need to turn something
+// in to get him to fight you"; questSpawn.ts): a step whose NPC another step spawns carries `spawnFirst`
+// ("Spawn first: give Miragul's Phylactery to Lich of Miragul (spawns Miragul)") until that step is done, and
+// its status reads that line when nothing else comes first; the spawn step carries `spawns` ("Spawns:
+// Miragul") with the caution its own line carries after the act (`spawnsNote`, questStepRole.ts's split).
 
 import type { QuestGraphNode } from './questGraphTypes'
 import { questBringSplit, questYieldHave, type QuestBringRow } from './questGraphView'
 import { questNodeFinished } from './questLegend'
 import { needState } from './questMarks'
 import { standingFor } from './questPageView'
-import { questKidLack } from './questReady'
+import { questKidLack, questSpawnFirstLine, questSpawnLacks } from './questReady'
+import { questSpawnsLine } from './questSpawn'
+import { questLineRole } from './questStepRole'
 import { questInHand, questInputDone, questStepGives } from './questTakes'
 import { shortTitle } from './questText'
 import type { QuestDetailIndex, QuestNpcIndex, QuestStepKind } from './types'
@@ -66,6 +74,12 @@ export interface QuestFocus {
   /** where to go: "To: Inte Akera · The Plane of Sky" */
   to?: { word: 'To' | 'At' | 'For'; who?: string; zone?: string }
   status: QuestFocusStatus
+  /** "Spawn first: give … (spawns Miragul)" while a step spawning this step's NPC is open (questSpawn.ts) */
+  spawnFirst?: string
+  /** "Spawns: Miragul" on a step that spawns the NPC of another step of its quest */
+  spawns?: string
+  /** the spawn step's caution, the advice tail of its own line (questStepRole.ts: "Be quick, he will eventually despawn .") */
+  spawnsNote?: string
 }
 
 export interface QuestFocusCtx {
@@ -266,9 +280,11 @@ export function questFocusStatus(n: QuestGraphNode, ctx: QuestFocusCtx): QuestFo
   if (n.kind === 'gate') return gateStatus(n, ctx)
   const known: string[] = []
   const unknown: string[] = []
+  const spawners = new Set(n.spawnedBy ?? [])
   for (const key of n.kids) {
     const kid = ctx.byKey.get(key)
-    const lack = kid === undefined ? null : questKidLack(kid, ctx.standings)
+    // a spawn step among the kids is said once, as "Spawn first" (below)
+    const lack = kid === undefined || spawners.has(key) ? null : questKidLack(kid, ctx.standings)
     if (kid === undefined || lack === null) continue
     // a standing first: it is the one thing no amount of farming today fixes
     const words = lack.unknown === true ? unknownWords(kid, lack.label) : lackWords(kid, ctx, lack.label)
@@ -276,16 +292,37 @@ export function questFocusStatus(n: QuestGraphNode, ctx: QuestFocusCtx): QuestFo
     else if (lack.kind === 'standing') known.unshift(words)
     else known.push(words)
   }
-  const [first] = known
-  if (first !== undefined) return { tone: 'blocked', text: `Can't yet: ${first}` + (known.length > 1 ? ` · +${String(known.length - 1)} more` : ''), all: [...known, ...unknown] }
-  if (unknown.length > 0) return { tone: 'unknown', text: `Ready if: ${unknown.join('; ')}`, all: unknown }
+  return statusOf(known, unknown, questSpawnLacks(n, ctx.byKey).map((l) => questSpawnFirstLine(l.label)))
+}
+
+/** The status from the lacks in words: the first known one (a spawn says "Spawn first: …" on its own), else
+ *  the unknowns as a condition, else Ready. */
+function statusOf(known: readonly string[], unknown: readonly string[], spawnLines: readonly string[]): QuestFocusStatus {
+  const all = [...known, ...spawnLines]
+  const [first] = all
+  const more = all.length > 1 ? ` · +${String(all.length - 1)} more` : ''
+  if (first !== undefined) return { tone: 'blocked', text: (known.length === 0 ? first : `Can't yet: ${first}`) + more, all: [...all, ...unknown] }
+  if (unknown.length > 0) return { tone: 'unknown', text: `Ready if: ${unknown.join('; ')}`, all: [...unknown] }
   return { tone: 'ready', text: 'Ready', all: [] }
 }
 
 /** The focus block of one step: what it takes, what it gives, where, and whether it can be done now. */
 export function questFocus(n: QuestGraphNode, ctx: QuestFocusCtx): QuestFocus {
   const shape = SHAPES[n.kind](n, ctx)
-  return { ...shape, ...yieldTallies(n, shape.outputs), inHand: questInHand(n), status: questFocusStatus(n, ctx) }
+  return { ...shape, ...yieldTallies(n, shape.outputs), inHand: questInHand(n), status: questFocusStatus(n, ctx), ...spawnOf(n, ctx) }
+}
+
+/** The spawn lines of a step: what spawns its NPC (while open), and whom it spawns. */
+function spawnOf(n: QuestGraphNode, ctx: QuestFocusCtx): Pick<QuestFocus, 'spawnFirst' | 'spawns' | 'spawnsNote'> {
+  const first = questNodeFinished(n.state) ? [] : questSpawnLacks(n, ctx.byKey).map((l) => questSpawnFirstLine(l.label))
+  const spawns = questSpawnsLine(n)
+  // the caution on the spawn step's OWN line ("- be quick, he will eventually despawn"), never a neighbour's tip
+  const note = n.text === undefined ? undefined : questLineRole(n.text).advice
+  return {
+    ...(first.length === 0 ? {} : { spawnFirst: first.join(' · ') }),
+    ...(spawns === '' ? {} : { spawns }),
+    ...(spawns === '' || note === undefined ? {} : { spawnsNote: shortTitle(note, 120) })
+  }
 }
 
 /** The outputs in words: "Miragul's Robe (1 of 1) + Miragul's Head (0 of 1)" when each has its own count. */

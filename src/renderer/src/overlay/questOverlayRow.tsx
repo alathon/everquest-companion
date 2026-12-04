@@ -15,6 +15,7 @@ import { type JSX, useState } from 'react'
 import type { QuestMarkColors } from '@shared/quests/questLegend'
 import { questMarkBadges, questMarkLines } from '@shared/quests/questMarks'
 import type { QuestOverlayRow } from '@shared/quests/questOverlay'
+import { questSpawnFirstLine } from '@shared/quests/questReady'
 import { questOverlayMissing, questOverlayRowReady, questOverlayRowUnknown, questOverlayStripe, type QuestOverlayViewRow } from '@shared/quests/questOverlayView'
 import { QuestMarkIcon } from '../features/quests/QuestMarkIcons'
 import { HoverCardLayer } from './hoverCardLayer'
@@ -64,6 +65,7 @@ function FocusLine({ row }: { row: QuestOverlayViewRow }): JSX.Element | null {
           <span data-testid="quest-overlay-card-gives">{f.outputs.join(' + ')}</span>
         </>
       )}
+      {f.spawns !== undefined && <div data-testid="quest-overlay-card-spawns">{f.spawns}</div>}
     </div>
   )
 }
@@ -83,8 +85,8 @@ function RowCard({ row, m }: { row: QuestOverlayViewRow; m: QuestMarkColors }): 
         </div>
       ))}
       {row.lacks.map((l, i) => (
-        <div key={`l${String(i)}`} style={{ ...line, color: l.unknown === true ? DIM : SHORT }}>
-          {l.unknown === true ? `Cannot tell: ${l.label}` : `Missing: ${l.label}`}
+        <div key={`l${String(i)}`} data-testid={l.kind === 'spawn' ? 'quest-overlay-card-spawn-first' : undefined} style={{ ...line, color: l.unknown === true ? DIM : SHORT }}>
+          {l.kind === 'spawn' ? questSpawnFirstLine(l.label) : l.unknown === true ? `Cannot tell: ${l.label}` : `Missing: ${l.label}`}
         </div>
       ))}
       {row.quests.length > 0 && <div style={{ ...line, color: DIM }}>{`${row.quests.length === 1 ? 'Quest' : 'Quests'}: ${row.quests.join(', ')}`}</div>}

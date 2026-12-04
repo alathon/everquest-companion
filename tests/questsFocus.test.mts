@@ -55,7 +55,7 @@ test('Blessing of Nobility: Turn in names SoulFire (from: Zimel\'s Blades), not 
   // one blocker line: the standing first, the rest counted, every one in `all`
   assert.equal(f.status.tone, 'blocked')
   assert.equal(f.status.text, "Can't yet: needs Deepwater Knights Warmly (you: Kindly) · +2 more")
-  assert.deepEqual(f.status.all, ['needs Deepwater Knights Warmly (you: Kindly)', "needs SoulFire from: Zimel's Blades", 'do first: Give 500 platinum to Dason Goldblade'])
+  assert.deepEqual(f.status.all, ['needs Deepwater Knights Warmly (you: Kindly)', "needs SoulFire from: Zimel's Blades", 'Spawn first: give 500 platinum to Dason Goldblade (spawns Inte Akera)'])
   // the sub-quest and the Dason step are what comes first; SoulFire is not listed twice
   assert.deepEqual(questFocusBefore(must(build().byKey, NOBILITY), build().byKey).map(([k]) => k.key), ['g:Deepwater Knights:Warmly', 's:Avenger F:dason'])
 })
@@ -175,7 +175,9 @@ test("SoulFire held but Dason's 500 platinum step not done: the one line says th
   const g = build({ soulfire: 1, ghoulbane: 1 }, {}, WARM)
   assert.equal(must(g.byKey, Z).state, 'held')
   assert.equal(must(g.byKey, NOBILITY).state, 'todo')
-  assert.equal(focusOf(NOBILITY, g, WARM).status.text, "Can't yet: do first: Give 500 platinum to Dason Goldblade")
+  // Dason spawns Inte Akera: every step at Inte waits on it, Sacrifice too (questSpawn.ts)
+  assert.equal(must(g.byKey, 'i:blessing of sacrifice').state, 'todo')
+  assert.equal(focusOf(NOBILITY, g, WARM).status.text, 'Spawn first: give 500 platinum to Dason Goldblade (spawns Inte Akera)')
 })
 
 test('the sub-quest ticked done on its own page satisfies the input; the node\'s own untick still wins', () => {

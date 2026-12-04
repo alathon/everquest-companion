@@ -3,10 +3,12 @@
 // the one kill of Miragul is the node for Miragul's Robe AND Miragul's Head, no "Dropped / Miragul's Head"
 // node is drawn, the kill's hover counts each item, the final's focus block (Turn in) lists the Robe and the
 // Head separately, and the kill's focus block loots both with their own counts. WIRING ONLY: the rule is tests/questsMultiYield.test.mts.
+// The spawn check follows (questSpawnSteps.mts).
 
 import type { Page } from 'playwright-core'
 import { check } from './appHarness.mjs'
 import { NODE, nodeSel } from './questsSteps.mjs'
+import { stepSpawn } from './questSpawnSteps.mjs'
 
 const KILL = "i:miragul's robe"
 const FINAL = 'r:The Fiery Avenger'
@@ -31,4 +33,5 @@ export async function stepMultiYield(page: Page): Promise<void> {
     .catch(() => [] as string[])
   check("the kill's focus block loots both items, each with its own have / need", tallies.some((t) => t.includes("Miragul's Robe0 of 1") && t.includes("Miragul's Head0 of 1")), tallies.join(' | '))
   await page.keyboard.press('Escape')
+  await stepSpawn(page)
 }
