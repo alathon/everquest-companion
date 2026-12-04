@@ -162,11 +162,12 @@ export function nodeVerdict(
 const READY_KINDS = new Set(['hand', 'kill', 'combine', 'talk'])
 const SATISFIED = new Set<QuestNodeState>(['done', 'held', 'met'])
 
-/** Kids first: a todo step whose every kid is satisfied is ready; `missing` counts todo kids. */
-export function readyPass(n: QuestGraphNode, kids: readonly QuestGraphNode[]): void {
+/** Kids first: a todo step whose every kid is satisfied is ready; `missing` counts todo kids. `spawners`
+ *  (the steps that spawn its NPC, questSpawn.ts) must be satisfied too, kids or not. */
+export function readyPass(n: QuestGraphNode, kids: readonly QuestGraphNode[], spawners: readonly QuestGraphNode[] = []): void {
   n.missing = kids.filter((k) => k.state === 'todo').length
   if (n.state !== 'todo' || !READY_KINDS.has(n.kind) || !kids.length) return
-  if (kids.every((k) => SATISFIED.has(k.state))) {
+  if (kids.every((k) => SATISFIED.has(k.state)) && spawners.every((k) => SATISFIED.has(k.state))) {
     n.state = 'ready'
     n.why = 'kids'
   }

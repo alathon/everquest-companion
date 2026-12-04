@@ -53,6 +53,10 @@ export interface TNode {
   note?: string
   /** steps of one quest sharing this number can be done in any order (`QuestStep.group`) */
   group?: number
+  /** the NPCs the step says it spawns that a step of its quest names (questSpawn.ts) */
+  spawns?: string[]
+  /** the steps that spawn this step's NPC (questSpawn.ts): it waits on them, by an edge or a path */
+  spawnedBy?: TNode[]
   /** a quest root: the quest's other roots (each piece of an armour set) */
   alsoRoots?: TNode[]
   sparse?: boolean

@@ -21,6 +21,7 @@ import {
   type TNode
 } from './questTemplate'
 import { foldProse } from './questProse'
+import { questSpawnPairs } from './questSpawn'
 import { foldAdvice } from './questStepRole'
 import type { QuestDetail, QuestFactionGate, QuestItemNeed, QuestStep } from './types'
 
@@ -51,6 +52,8 @@ class StepTree {
   readonly leaves = new Map<string, TNode>()
   readonly gates = new Map<string, TNode>()
   readonly leafMeta = new Map<string, QuestStep>()
+  /** where `chainLoose` hung each loose step (a spawn step's place, dropped once its NPC's steps wait on it) */
+  readonly placedAt = new Map<TNode, TNode[]>()
 
   constructor(
     readonly page: string,
@@ -233,8 +236,28 @@ class StepTree {
       this.parented.add(s.id)
       // a page-order place that would close a loop is not taken (the old place stands: the data's own loops are drawn as before)
       const placed = (node.kind === 'other' ? this.actionTargets(s, root) : [this.actionAfter(s) ?? this.lootAfterKill(s)]).filter((t): t is TNode => !!t && !reaches(node, t))
-      for (const t of placed.length ? placed : [this.nextInPart(s, (t) => linked(s, t)) ?? this.nextInPart(s, consumes) ?? root]) addEdge(t, node)
+      const at = placed.length ? placed : [this.nextInPart(s, (t) => linked(s, t)) ?? this.nextInPart(s, consumes) ?? root]
+      for (const t of at) addEdge(t, node)
+      this.placedAt.set(node, at)
     }
+  }
+
+  /**
+   * A step that says it spawns an NPC comes before every step of the quest acting on that NPC (owner
+   * 2026-12-03, The Fiery Avenger: "it's not obvious that you need to turn something in to get him to fight
+   * you"; questSpawn.ts). A step already waiting on it keeps its path; an edge closing a loop is refused (the
+   * old place stands). Once its NPC's steps wait on it, the place `chainLoose` gave it is dropped where a
+   * path through them already leads there (no longer a loose box on the final hand-in).
+   */
+  linkSpawns(): void {
+    const drawn = this.steps.filter((s) => this.nodes.has(s.id) && this.nodes.get(s.id)?.kind !== 'gate')
+    const fed = new Set<TNode>()
+    for (const { spawner, target, npc } of questSpawnPairs(drawn)) {
+      const from = this.nodes.get(spawner.id)
+      const to = this.nodes.get(target.id)
+      if (from && to && linkSpawn(from, to, npc)) fed.add(from)
+    }
+    for (const from of fed) for (const p of this.placedAt.get(from) ?? []) dropIfLed(p, from)
   }
 
   /** The next step in page order that draws a node, when it is of the same part (nothing of another part between). */
@@ -285,6 +308,23 @@ class StepTree {
   parentsOf(t: TNode, root: TNode): TNode[] {
     return [...new Set([root, ...this.nodes.values()])].filter((p) => p.kids.some((e) => e.t === t))
   }
+}
+
+/** `to` waits on `from`, which spawns its NPC: an edge unless a path already leads there; false when that would close a loop. */
+function linkSpawn(from: TNode, to: TNode, npc: string): boolean {
+  if (from === to || reaches(from, to)) return false
+  if (!reaches(to, from)) addEdge(to, from)
+  to.spawnedBy = [...new Set([...(to.spawnedBy ?? []), from])]
+  if (!(from.spawns ?? []).includes(npc)) from.spawns = [...(from.spawns ?? []), npc]
+  return true
+}
+
+/** `p`'s direct edge to `t` goes when `p` reaches `t` without it (a spawn step's old loose place). */
+function dropIfLed(p: TNode, t: TNode): void {
+  const at = p.kids.findIndex((e) => e.t === t)
+  if (at < 0) return
+  const [edge] = p.kids.splice(at, 1)
+  if (!reaches(p, t)) p.kids.splice(at, 0, edge)
 }
 
 /** `to` is `from` or under it: an edge from `to` down to `from` would close a loop. */
@@ -369,6 +409,7 @@ export function questTemplate(q: QuestEntry, detail: QuestDetail | undefined, ct
   const first = (rootStep && tree.nodes.get(rootStep.id)) ?? syntheticRoot(q)
   tree.forwardNeeds(first)
   tree.chainLoose(first)
+  tree.linkSpawns()
   const x: QuestIn = { q, detail, ctx }
   const root = multi ? first : finalRoot(first, x)
   addQuestExtras(root, q, detail, ctx)

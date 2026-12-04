@@ -13,7 +13,8 @@
 //               overlay copies too);
 //   4. spawner  a mob with no spot of its own that a step of the same quest SAYS another NPC spawns
 //               ("Hand Miragul's Phylactery to the Lich of Miragul to spawn Miragul"): that NPC's spot,
-//               named as such (`via`). 42 steps of the data say "spawn(s) <name>" (2026-12-03);
+//               named as such (`via`). 42 steps of the data say "spawn(s) <name>" (2026-12-03); the
+//               parser is questSpawn.ts's, the one the graph's spawn edges read;
 //   5. source   an item's own source row (questItems.json): the mob or vendor the graph took the item
 //               from, else the one source in the node's zone that states a spot (a ground spawn);
 //   6. log      the player's own `/loc` beside that NPC in that zone, from a con or a hail (the gaps
@@ -32,6 +33,7 @@ import { zoneShortName } from '../zones'
 import type { QuestGraph, QuestGraphNode } from './questGraphTypes'
 import type { QuestOverlayRow } from './questOverlay'
 import { questGivers } from './questPageView'
+import { questSameNpc, questSpawnSays } from './questSpawn'
 import { zoneDisplay } from './questZone'
 import type { QuestDetailIndex, QuestItemIndex, QuestLoc, QuestNpcIndex } from './types'
 
@@ -97,14 +99,12 @@ function npcLoc(npc: string, zone: string | undefined, d: QuestWayData): QuestLo
   return info.loc
 }
 
-const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-
-/** The NPC a step of the node's quests says spawns `name` ("... to spawn Miragul"), when that NPC has a spot. */
+/** The NPC a step of the node's quests says spawns `name` ("... to spawn Miragul"), when that NPC has a spot
+ *  (the parser is questSpawn.ts's, the one the graph's spawn rule reads). */
 function spawnerWay(name: string, zone: string | undefined, n: QuestGraphNode, d: QuestWayData): QuestWay | undefined {
-  const says = new RegExp(`\\bspawns?\\s+(?:the\\s+|an?\\s+)?${escapeRe(name)}(?![\\w\`'])`, 'i')
   for (const page of new Set([...n.own, ...n.qs])) {
     for (const s of d.details[page]?.steps ?? []) {
-      if (s.npc === undefined || s.npc === name || !says.test(s.text)) continue
+      if (s.npc === undefined || questSameNpc(s.npc, name) || !questSpawnSays(s.text, name)) continue
       const way = wayOf(name, npcLoc(s.npc, zone, d), 'spawner')
       if (way !== undefined) return { ...way, via: s.npc }
     }

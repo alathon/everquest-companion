@@ -201,6 +201,11 @@ function parentsFirst(roots: readonly Acc[], map: Map<string, Acc>): Acc[] {
   return post.reverse()
 }
 
+/** Whom the step spawns, and the steps spawning its NPC (by key, read once the tree is keyed). */
+function spawnFields(t: TNode): Pick<QuestGraphNode, 'spawns' | 'spawnedBy'> {
+  return { ...(t.spawns === undefined ? {} : { spawns: t.spawns }), ...(t.spawnedBy === undefined ? {} : { spawnedBy: t.spawnedBy.map((x) => x.key) }) }
+}
+
 function toNode(a: Acc, w: Walker): QuestGraphNode {
   const t = a.t
   const recipe = t.kind === 'item' && !!t.item && !!w.input.items[t.item]?.recipe?.ingredients.length
@@ -226,6 +231,7 @@ function toNode(a: Acc, w: Walker): QuestGraphNode {
     warn: t.warn,
     ...(t.note === undefined ? {} : { note: t.note }),
     ...(t.group === undefined ? {} : { group: t.group }),
+    ...spawnFields(t),
     step: t.stepId ? { page: t.page, id: t.stepId } : undefined,
     optional: t.optional,
     state: 'todo',
@@ -289,7 +295,8 @@ function settle(nodes: QuestGraphNode[], byKey: Map<string, QuestGraphNode>, w: 
     n.why = v.why
     n.evidence = v.evidence
   }
-  for (let i = nodes.length - 1; i >= 0; i--) readyPass(nodes[i], nodes[i].kids.map(get))
+  // an NPC step waits on the step that spawns its NPC too, even past a step between them (questSpawn.ts)
+  for (let i = nodes.length - 1; i >= 0; i--) readyPass(nodes[i], nodes[i].kids.map(get), (nodes[i].spawnedBy ?? []).flatMap((k) => byKey.get(k) ?? []))
   return Math.max(0, ...nodes.map((n) => n.depth))
 }
 

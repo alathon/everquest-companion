@@ -97,6 +97,10 @@ export interface QuestGraphNode {
   note?: string
   /** the page numbers this step with others of its quest that can be done in any order (`QuestStep.group`) */
   group?: number
+  /** the NPCs this step says it spawns that a step of its quest names ("to spawn Miragul", questSpawn.ts) */
+  spawns?: string[]
+  /** keys of the steps that spawn this step's NPC: it is not ready until they are done (questSpawn.ts) */
+  spawnedBy?: string[]
   /** the quest step this node was built from (page + id), for the side card */
   step?: { page: string; id: string }
   optional?: boolean
