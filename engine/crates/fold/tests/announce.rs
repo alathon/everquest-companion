@@ -64,7 +64,7 @@ impl Probe {
 
 /// Every migrated module, so a claim about "nothing else moved" is a claim about a named set rather
 /// than about whatever happened to be registered.
-const MIGRATED: [&str; 15] = [
+const MIGRATED: [&str; 16] = [
     "alerts",
     "buffs",
     "classUnlocks",
@@ -73,6 +73,7 @@ const MIGRATED: [&str; 15] = [
     "itemTiers",
     "kills",
     "leveling",
+    "logClock",
     "loot",
     "observedSpellRanks",
     "outputFiles",
@@ -97,18 +98,19 @@ fn announced(moved: &[&'static str], want: &[&str]) {
     assert_eq!(got, want);
 }
 
-/// A pure melee round, the busiest thing a log does. None of the fifteen modules has anything to say
+/// A pure melee round, the busiest thing a log does. None of the sixteen modules has anything to say
 /// about it except the ones that watch combat.
 const MELEE_HIT: &str = r#"{"kind":"damage","seq":10,"ts":10000,"raw":"h","source":"Primitive","target":"a fire giant","amount":42,"dtype":"melee","skill":"slash"}"#;
 const MELEE_MISS: &str = r#"{"kind":"miss","seq":11,"ts":10500,"raw":"m","source":"a fire giant","target":"Primitive","skill":"kick"}"#;
 
 /// What still announces on a melee round.
 ///
-/// `progression` is the one left, and honestly so: its published `lastTs` really does advance on a
+/// `logClock` is the one left, and honestly so: it IS the log's clock, which really does advance on a
 /// melee line carrying a newer timestamp, and the zone-band chart draws the open interval's right
-/// edge from that number. Its migration bought one announce per log second of combat instead of
-/// dozens — measured in its own test below.
-const STILL_LOUD: [&str; 1] = ["progression"];
+/// edge from that number. One announce per log second of combat instead of dozens — measured in
+/// its own test below. `progression` announced this advance itself until the efficiency review of
+/// 2026-12-03 (#2) moved it here, so that a clock tick is a few bytes rather than a whole snapshot.
+const STILL_LOUD: [&str; 1] = ["logClock"];
 
 #[test]
 fn a_melee_round_moves_nothing_that_does_not_watch_combat() {
@@ -359,21 +361,25 @@ fn buffs_announces_the_landing_and_the_wear_off_and_not_the_round_between_them()
 }
 
 #[test]
-fn progression_announces_once_per_log_second_of_combat_and_not_once_per_line() {
+fn the_log_clock_announces_once_per_log_second_of_combat_and_progression_only_on_its_columns() {
     let mut p = Probe::new();
-    // The first line of a second advances the published `lastTs` — a real change, and announced.
+    // The first line of a second advances the published `lastTs` — a real change, announced by the
+    // clock. `progression` publishes the same number but leaves the announce to the clock: its
+    // columns did not move, and a reader re-fetching them for one integer is the cost #2 removed.
     let opens = p.fold(
         r#"{"kind":"damage","seq":1,"ts":10000,"raw":"h","source":"Primitive","target":"a fire giant","amount":42,"dtype":"melee","skill":"slash"}"#,
     );
-    assert!(opens.contains(&"progression"));
+    assert!(opens.contains(&"logClock"));
+    assert!(!opens.contains(&"progression"));
     // EQ stamps its log to the second, so the rest of the round carries the same ts and none of
     // these changes a published byte.
     for seq in 2..8 {
         let line = format!(
             r#"{{"kind":"damage","seq":{seq},"ts":10000,"raw":"h","source":"Primitive","target":"a fire giant","amount":42,"dtype":"melee","skill":"slash"}}"#
         );
+        let moved = p.fold(&line);
         assert!(
-            !p.fold(&line).contains(&"progression"),
+            !moved.contains(&"logClock") && !moved.contains(&"progression"),
             "line {seq} of the same log second announced"
         );
     }
@@ -387,6 +393,49 @@ fn progression_announces_once_per_log_second_of_combat_and_not_once_per_line() {
         r#"{"kind":"death","seq":9,"ts":10000,"raw":"d","name":"a fire giant","bySelf":true}"#,
     );
     assert!(killed.contains(&"progression"));
+    assert!(!killed.contains(&"logClock"), "the clock did not move");
+}
+
+/// The state value the app puts back into its progression snapshot (`withLogClock`), read off the
+/// registry the way `module.snapshot` reads it.
+fn last_ts_of(p: &Probe, id: &str) -> i64 {
+    let snaps = p.fold.registry.snapshots();
+    let module = snaps["modules"]
+        .as_array()
+        .and_then(|mods| mods.iter().find(|m| m["id"] == id))
+        .unwrap_or_else(|| panic!("{id} is registered"));
+    module["snapshot"]["state"]["lastTs"]
+        .as_i64()
+        .unwrap_or_else(|| panic!("{id} publishes lastTs"))
+}
+
+#[test]
+fn the_log_clock_states_the_same_last_ts_as_progression_through_a_rebirth() {
+    let mut p = Probe::new();
+    let lines = [
+        r#"{"kind":"damage","seq":1,"ts":10000,"raw":"h","source":"Primitive","target":"a fire giant","amount":42,"dtype":"melee","skill":"slash"}"#,
+        // An older stamp moves neither: both keep the larger.
+        r#"{"kind":"miss","seq":2,"ts":9000,"raw":"m","source":"a fire giant","target":"Primitive","skill":"kick"}"#,
+        r#"{"kind":"zone","seq":3,"ts":12000,"raw":"z","zone":"Nagafen's Lair"}"#,
+    ];
+    for line in lines {
+        p.fold(line);
+        assert_eq!(
+            last_ts_of(&p, "logClock"),
+            last_ts_of(&p, "progression"),
+            "{line}"
+        );
+    }
+    assert_eq!(last_ts_of(&p, "logClock"), 12000);
+    // A rebirth clears progression's record, its clock included, without taking the boundary's own
+    // stamp; the clock goes back with it, and both announce.
+    let reborn = p.fold(r#"{"kind":"epoch","seq":4,"ts":13000,"raw":"e"}"#);
+    assert!(reborn.contains(&"logClock") && reborn.contains(&"progression"));
+    assert_eq!(last_ts_of(&p, "logClock"), 0);
+    assert_eq!(last_ts_of(&p, "progression"), 0);
+    p.fold(r#"{"kind":"zone","seq":5,"ts":14000,"raw":"z","zone":"Nagafen's Lair"}"#);
+    assert_eq!(last_ts_of(&p, "logClock"), 14000);
+    assert_eq!(last_ts_of(&p, "progression"), 14000);
 }
 
 #[test]

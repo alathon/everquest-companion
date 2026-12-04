@@ -291,6 +291,8 @@ pub const WIRING_ORDER: &[&str] = &[
     "kills",
     "respawn",
     "progression",
+    // `progression`'s `lastTs`, apart so a clock tick is not a progression fetch (`log_clock.rs`).
+    "logClock",
     "leveling",
     "skills",
     "crafting",
@@ -895,6 +897,7 @@ pub fn registered(deps: ClusterDeps) -> Registry {
         respawn_prefs,
     )));
     r.register(Box::new(modules::progression::ProgressionModule::new()));
+    r.register(Box::new(modules::log_clock::LogClockModule::new()));
     r.register(Box::new(modules::leveling::LevelingModule::new()));
     r.register(Box::new(modules::skills::SkillsModule::new()));
     r.register(Box::new(modules::crafting::CraftingModule::new()));

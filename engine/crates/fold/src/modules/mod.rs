@@ -81,6 +81,8 @@ pub mod item_tiers;
 pub mod kills;
 pub mod leveling;
 pub mod leveling_aa;
+/// `logClock`: `progression`'s `lastTs` alone, so a clock tick is not a progression fetch.
+pub mod log_clock;
 pub mod loot;
 /// `met`: the names the log met and the roster's kill records, served small for the era verdicts.
 pub mod met;

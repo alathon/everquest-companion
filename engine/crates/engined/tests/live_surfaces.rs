@@ -770,13 +770,14 @@ fn a_live_append_makes_the_modules_say_they_moved() {
 /// The silent set is named rather than inferred — asserting "only these announced" would pin every
 /// module in the engine and go red for one legitimately doing its job.
 ///
-/// `progression` is the witness that the lines were actually read: its cursor moves on the published
+/// `logClock` is the witness that the lines were actually read: its cursor moves on the published
 /// `lastTs`, so it is the one module guaranteed to speak for a melee line, and waiting for it proves
-/// the tail got that far.
+/// the tail got that far. `progression` publishes the same `lastTs` but leaves that announce to the
+/// clock (efficiency review 2026-12-03 #2), so it is among the silent here.
 #[test]
 fn a_melee_round_leaves_the_modules_it_has_nothing_to_do_with_silent() {
     /// Every migrated module but the one that answers to the log's clock.
-    const SILENT: [&str; 14] = [
+    const SILENT: [&str; 15] = [
         "alerts",
         "buffs",
         "classUnlocks",
@@ -788,6 +789,7 @@ fn a_melee_round_leaves_the_modules_it_has_nothing_to_do_with_silent() {
         "loot",
         "observedSpellRanks",
         "outputFiles",
+        "progression",
         "roster",
         "spellSets",
         "turnins",
@@ -821,7 +823,7 @@ fn a_melee_round_leaves_the_modules_it_has_nothing_to_do_with_silent() {
         ));
     }
     conn.wait_until("the tail to have read the round", |c| {
-        c.changed.iter().any(|m| m.module == "progression")
+        c.changed.iter().any(|m| m.module == "logClock")
     });
 
     let heard: Vec<&str> = conn

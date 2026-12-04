@@ -182,20 +182,21 @@ pub struct ProgressionModule {
     /// claim must never promote it to a zone-surviving summoned pet.
     ever_charmed: HashSet<String>,
     pending_exp: Option<PendingExp>,
-    /// The announce cursor — see [`crate::announce`]. It moves on the `Snap::last_ts` advance as
-    /// well as on every column push: `last_ts` is a published field that `zoneBands.ts` clamps the
-    /// open zone interval's right edge to, so announcing only on rows would under-announce and a
-    /// client would draw a band that stopped growing.
+    /// The announce cursor — see [`crate::announce`]. It moves on every column push, trim and
+    /// rebirth, and NOT on the `Snap::last_ts` advance (efficiency review 2026-12-03 #2). That
+    /// advance is once per active log second, and announcing it made every reader re-fetch the
+    /// whole snapshot (0.6 MB live, 3.2 MB with log history merged in main) for one integer. The
+    /// integer is announced by the `logClock` module instead (`log_clock.rs`), and the app puts it
+    /// back into the snapshot it holds (`shared/progressionSettle.ts withLogClock`), so
+    /// `zoneBands.ts` still clamps the open zone interval's right edge to a `lastTs` that grows.
     ///
-    /// That bump stays cheap because EQ stamps its log to the SECOND, so a busy combat second is
-    /// dozens of lines and exactly one `last_ts` advance. The three pet arms, which mutate binding
-    /// sets nobody can read, say nothing on their own.
+    /// The three pet arms, which mutate binding sets nobody can read, say nothing on their own.
     announce: crate::announce::Announce,
     /// Moves with every column push, trim and rebirth: everything in `Snap` but `last_ts`.
     cols_rev: u64,
-    /// The `state` built at a column revision. A snapshot is asked on every serve beat the cursor
-    /// moved on, and the cursor moves once a second on `last_ts` alone while the ~150k integers
-    /// in the columns stand still; the memo is cloned and `lastTs` patched in for those beats.
+    /// The `state` built at a column revision. `last_ts` moves while the ~150k integers in the
+    /// columns stand still, so a snapshot asked between two column moves (a window opening, a
+    /// re-ask after a character frame) clones the memo and patches `lastTs` in.
     state_at: RefCell<Option<(u64, Value)>>,
 }
 
@@ -246,9 +247,9 @@ impl ProgressionModule {
 
     /// The view layer's change signal — `foldsink::source_revision` — and it is the announce
     /// cursor: every push to a column a view reads (`levels`, `aa_gains`, `recent_kills`) bumps it
-    /// (see `fold` and `push_kill`), as do a rebirth and the log's clock advancing, so it can never
-    /// miss a row and over-reports only on the clock. The fold's own `seq` was reported here
-    /// before, and re-cut the progression and kills windows on every event of the fold.
+    /// (see `fold` and `push_kill`), as does a rebirth, so it can never miss a row. No view reads
+    /// `last_ts`, so the clock no longer moves it. The fold's own `seq` was reported here before,
+    /// and re-cut the progression and kills windows on every event of the fold.
     #[must_use]
     pub fn revision(&self) -> i64 {
         self.announce.cursor()
@@ -587,16 +588,14 @@ impl EqModule for ProgressionModule {
             return;
         }
         if ev.ts() > self.s.last_ts {
+            // Not announced: `logClock` announces this same advance (see the `announce` field).
+            // Every column push below bumps for itself.
             self.s.last_ts = ev.ts();
-            // A published field moved — see the `announce` field for why this bump is owed. Every
-            // column push below bumps for itself. The cursor alone: `lastTs` is patched into the
-            // built state, so this is the one move that does not rebuild the columns.
-            self.announce.changed(self.seq);
         }
         self.fold(ev);
     }
 
-    /// Moves on a column push, a rebirth, or the log's clock advancing. See the `announce` field.
+    /// Moves on a column push, a trim or a rebirth; the clock is `logClock`'s. See `announce`.
     fn published_seq(&self) -> Option<i64> {
         Some(self.announce.cursor())
     }

@@ -843,6 +843,13 @@ where one exists.
   2026-10-25: "some sort of COMMON CARRY OVER type spot"): a field a fresh log does not know until
   the game says it again (zone, level) goes in its `CARRY_OVER` table; the live value wins once it
   states one. Display only, never seeded into the engine.
+- The archived side is folded ONCE per context and module (efficiency review 2026-12-03 #3,
+  `history.ts` `createFolds`, `mergeRules.ts foldArchived`/`joinArchived`): a new engine seq joins
+  only the live state. The fold is kept per `shapeKey(live)` (top-level kinds, `v`, strings and
+  booleans); a rule whose shape test reads any other value of the newer side must widen
+  `shapeKey`. `respawn` and `combo` build their archived states from the live state
+  (`ARCHIVED_READS_LIVE`) and fold per seq. The raw per-segment states stay in memory (~53 MB on
+  the owner's 4 segments): `archived('gaps'|'loot')`, the kills carry and the fight list read them.
 - The merged `progression` is NOT cut to the engine's caps (2026-11-29, branch `guide-archive`): the
   caps are for the live fold's memory. Cut, the coin column's 20,000 rows set one `windowStart`
   (Oct 13) that hid Aug-Oct from the XP curve, the Guide, coin per hour and the range chip. Read a
@@ -2276,6 +2283,17 @@ Traps
 - Measuring: `read_path_bench.rs` `met_cursor_moves` replays a log copy and counts cursor moves per
   kill window; `one_connection_in_order` times a small ask behind a fresh `loot` build. Results:
   audits/2026-10-20-performance-review.md, "Done 2026-10-29".
+- `progression`'s cursor does NOT move when only `lastTs` does (efficiency review 2026-12-03 #2):
+  the `logClock` module (`fold/src/modules/log_clock.rs`, state `{ lastTs }`) announces each
+  advance, and the app puts it back (`shared/progressionSettle.ts withLogClock`). The main window's
+  store does that for every `useModule('progression')` (`moduleStore.ts withClocks`); an overlay
+  must read `useOverlayProgression` (`overlay/XpOverlay.tsx`). TRAP: a new overlay or a one-shot
+  `getModuleSnapshot('progression')` that needs a live `lastTs` and reads progression directly
+  sees the time of the last column move (kill, exp, loot, zone, ding), not now. TRAP: the engine's
+  kept-answer key (`engined/src/ingest/kept.rs` `CLOCKED`) carries the clock's cursor for
+  progression; a module that publishes a field its own cursor ignores needs the same treatment
+  (`kept_tests.rs` folds the fixtures event by event and says so). A main-side cursor filter
+  (per-window module lists) must pass `logClock` to every window that reads progression.
 
 ## Death recap and swing timer (was combat-wins)
 

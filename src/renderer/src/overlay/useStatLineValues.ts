@@ -5,7 +5,7 @@
 // statLineCells.ts, which reads each from the code its home surface runs.
 
 import { useMemo } from 'react'
-import type { BuffsSnap, CharacterSnap, LootEvent, LootSnap, ProgressionSnap } from '@shared/types'
+import type { BuffsSnap, CharacterSnap, LootEvent, LootSnap } from '@shared/types'
 import type { BuffTimersSnap } from '@shared/buffTimers'
 import { EMPTY_RESPAWN_SNAP, type RespawnSnap } from '@shared/respawn'
 import { EMPTY_ROSTER } from '@shared/roster'
@@ -14,7 +14,6 @@ import { newestSessionMark, resolveSlice, resolveSliceId } from '@shared/timesli
 import { attributeSales } from '@shared/coinAttribution'
 import type { StatLineId } from '@shared/statLine'
 import type { XpRowId } from '@shared/xpOverlay'
-import { EMPTY_PROGRESSION } from '../features/leveling/progressionDelta'
 import { dataBounds } from '../features/leveling/zoneBands'
 import { useScopeSelection } from '../features/timeslice/useScopeSelection'
 import { useSessionMarks } from '../features/timeslice/useSessionMarks'
@@ -23,7 +22,7 @@ import { fmtDuration } from '../features/buffs/format'
 import { useSecondsClock } from '../lib/useSecondsClock'
 import { useOverlayModule } from './useOverlayModule'
 import { useOverlayCombat } from './useOverlayCombat'
-import { useSettledProgression, useSlowClock } from './XpOverlay'
+import { useOverlayProgression, useSettledProgression, useSlowClock } from './XpOverlay'
 import { xpOverlayView } from './xpRows'
 import {
   buffValue,
@@ -60,7 +59,7 @@ function useProgressValues(ids: readonly StatLineId[]): Values {
   const lootOn = ids.includes('coin') || ids.includes('motes') || ids.includes('frags')
   const paceOn = PACE_IDS.some((id) => ids.includes(id))
   const now = useSlowClock()
-  const prog = useSettledProgression(useOverlayModule<ProgressionSnap>('progression', EMPTY_PROGRESSION, progOn), now)
+  const prog = useSettledProgression(useOverlayProgression(progOn), now)
   const loot = useOverlayModule<LootSnap>('loot', NO_LOOT, lootOn)
   const who = useOverlayModule<CharacterSnap>('character', NO_CHARACTER)
   const { zoneScope, basis } = useScopeSelection(window.eqOverlay)
