@@ -161,7 +161,8 @@ function Verb({ row, sub }: { row: QuestOverlayRow; sub: 'zone' | 'for' }): JSX.
   )
 }
 
-/** The right end: the count (or how many things are missing), a "?" for what cannot be judged, the icons. */
+/** The right end: the count, "1 of 3 in hand" on a step taking several things (else how many things are
+ *  missing), a "?" for what cannot be judged, the icons. */
 function RowTail({ row, m }: { row: QuestOverlayRow; m: QuestMarkColors }): JSX.Element | null {
   if (row.state === 'done') return null
   const missing = questOverlayMissing(row)
@@ -172,7 +173,12 @@ function RowTail({ row, m }: { row: QuestOverlayRow; m: QuestMarkColors }): JSX.
           {row.count}
         </span>
       )}
-      {missing > 0 && row.count === undefined && (
+      {row.inHand !== undefined && (
+        <span data-testid="quest-overlay-in-hand" style={{ flexShrink: 0, fontSize: 9.5, fontVariantNumeric: 'tabular-nums', color: missing > 0 ? SHORT : m.held }}>
+          {row.inHand}
+        </span>
+      )}
+      {missing > 0 && row.count === undefined && row.inHand === undefined && (
         <span data-testid="quest-overlay-missing" style={{ flexShrink: 0, fontSize: 9, color: SHORT }}>{`lacks ${String(missing)}`}</span>
       )}
       {questOverlayRowUnknown(row) && (

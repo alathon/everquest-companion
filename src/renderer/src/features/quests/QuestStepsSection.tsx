@@ -9,10 +9,10 @@ import type { QuestDetail, QuestEvidence, QuestProgressState } from '@shared/que
 import { questStepsProvenance } from '@shared/quests/questPageView'
 import { wikiPageUrl } from '@shared/wiki'
 import { buildQuestGraph } from '@shared/quests/questGraph'
+import { questCountKey } from '@shared/quests/questEvidence'
 import type { QuestGraph } from '@shared/quests/questGraphTypes'
 import { questOldSteps, readQuestGraphState } from '@shared/quests/questGraphView'
 import { questAlsoMentioned, questItemsNeeded } from '@shared/quests/questPlan'
-import { itemCountKey } from '../../lib/itemName'
 import type { QuestTabData } from './questData'
 import { useQuestColors } from './questColors'
 import { QuestAlsoMentioned, QuestStillToGet } from './QuestPlanParts'
@@ -63,7 +63,7 @@ function useOwnGraph(p: QuestStepsSectionProps): QuestGraph {
         open: readQuestGraphState({ open: rawOpen }).open,
         progress,
         evidence,
-        options: { countKey: itemCountKey }
+        options: { countKey: questCountKey }
       }),
     [graph, quest, data, progress, evidence, rawOpen]
   )

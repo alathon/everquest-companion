@@ -18,6 +18,7 @@ import { questNodeHave } from '@shared/quests/questHeld'
 import { QUEST_DIM_TEXT, questNodeFinished, type QuestMarkColors } from '@shared/quests/questLegend'
 import { caredHurts, NO_MARKS, questBadgeRoom, questMarkBadges, questMarkWords, type QuestNodeMarks } from '@shared/quests/questMarks'
 import { questNodeItems } from '@shared/quests/questItemCard'
+import { questInHand, questTakesLines } from '@shared/quests/questTakes'
 import type { QuestEvidence } from '@shared/quests/types'
 import { planColor, type QuestColors } from './questColors'
 import { QUEST_DONE_BOX, QuestDoneCheck } from './QuestDoneCheck'
@@ -90,6 +91,17 @@ function Dots({ dots, plan, colors }: { dots: readonly number[]; plan: readonly 
   )
 }
 
+/** The gold counts after the name: have / need (or ×N), and "1 of 3 in hand" on a step taking several things. */
+function NameCounts({ v, gold }: { v: { count: string; have: string; inHand: string }; gold: string }): JSX.Element {
+  const sx = { flex: 'none', color: gold, fontSize: 11, ml: 0.5 }
+  return (
+    <>
+      {v.count !== '' && <Box component="span" className="qn-c" data-testid={v.have === '' ? undefined : 'quest-node-have'} sx={sx}>{v.count}</Box>}
+      {v.inHand !== '' && <Box component="span" className="qn-c" data-testid="quest-node-in-hand" sx={sx}>{v.inHand}</Box>}
+    </>
+  )
+}
+
 /** px the place line leaves free for a quest-first node's plan button */
 const PLAN_CHIP_ROOM = 88
 
@@ -120,8 +132,10 @@ function nodeView(n: QuestGraphNode, marks: QuestNodeMarks, dotCount: number, ev
     name,
     have,
     count: have !== '' ? have : need,
+    // a step taking several things says how many are in hand (its hover names them)
+    inHand: questInHand(n),
     place: [n.lines[2], nodeMoreText(n.more)].filter((s) => s !== '').join(' · '),
-    title: [questNodeTitle(n), held === '' ? '' : `Have ${have}: ${held}`, ...words].filter((s) => s !== '').join('\n'),
+    title: [questNodeTitle(n), held === '' ? '' : `Have ${have}: ${held}`, ...questTakesLines(n), ...words].filter((s) => s !== '').join('\n'),
     label: [questNodeName(n), ...words].join(', '),
     dotsRoom,
     placeRoom: dotsRoom + questBadgeRoom(questMarkBadges(marks)) + (questFirst(n) === undefined ? 0 : PLAN_CHIP_ROOM),
@@ -178,7 +192,7 @@ export const QuestGraphNodeBox = memo(function QuestGraphNodeBox({ node: n, box,
           <Box component="span" sx={{ ...LINE, minWidth: 0 }}>
             <QuestItemText text={v.name} items={questNodeItems(n)} />
           </Box>
-          {v.count !== '' && <Box component="span" className="qn-c" data-testid={v.have === '' ? undefined : 'quest-node-have'} sx={{ flex: 'none', color: c.gold, fontSize: 11, ml: 0.5 }}>{v.count}</Box>}
+          <NameCounts v={v} gold={c.gold} />
         </Box>
         <Box className="qn-p" sx={{ ...LINE, fontSize: 11, lineHeight: '16px', height: 16, color: 'text.secondary', pr: `${String(v.placeRoom)}px` }}>{v.place}</Box>
         {badge !== '' && (

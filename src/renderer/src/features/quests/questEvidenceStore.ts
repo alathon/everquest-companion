@@ -19,7 +19,7 @@
 import type { CountSource, LootEvent, ProgressState, TurnInSnap } from '@shared/types'
 import type { QuestSale } from '@shared/quests/questLootLines'
 import type { QuestEvidence } from '../../../../shared/quests/types'
-import { buildQuestEvidence, handInsFrom, heldFromRows, inventoryExportFrom, standingsFrom } from '../../../../shared/quests/questEvidence'
+import { buildQuestEvidence, handInsFrom, heldFromRows, inventoryExportFrom, questCountKey, standingsFrom } from '../../../../shared/quests/questEvidence'
 import { itemCountKey } from '../../lib/itemName'
 import { kept, type Kept } from '../../lib/kept'
 import { factionTier } from '../factions/factionTiers'
@@ -73,9 +73,9 @@ export function questEvidenceOf(x: QuestEvidenceInputs): QuestEvidence {
   const dumpAt = inventoryInfo?.generatedAt
   const handIns = kept(SLOT.handIns, [trades], () => handInsFrom(trades, itemCountKey))
   const held = kept(SLOT.held, [inventoryRows, readsDump, handIns, countSource, dumpAt, sales], () =>
-    heldFromRows(inventoryRows, readsDump, { handIns, itemKey: itemCountKey, counted: countSource === 'handins', sales, ...(dumpAt === undefined ? {} : { dumpAt }) })
+    heldFromRows(inventoryRows, readsDump, { handIns, itemKey: itemCountKey, fold: questCountKey, counted: countSource === 'handins', sales, ...(dumpAt === undefined ? {} : { dumpAt }) })
   )
-  const inventory = kept(SLOT.inventory, [inventoryRows, inventoryInfo, readsDump], () => inventoryExportFrom(inventoryRows, inventoryInfo, readsDump))
+  const inventory = kept(SLOT.inventory, [inventoryRows, inventoryInfo, readsDump], () => inventoryExportFrom(inventoryRows, inventoryInfo, readsDump, questCountKey))
   const standings = questStandingsOf(x.factionRows)
   return kept(SLOT.evidence, [held, trades, handIns, lootHistory, standings, inventory], () =>
     buildQuestEvidence({
@@ -85,7 +85,8 @@ export function questEvidenceOf(x: QuestEvidenceInputs): QuestEvidence {
       handIns,
       loot: lootHistory,
       standings,
-      itemKey: itemCountKey,
+      // the tab's evidence is filed under its own key: the wiki's and the game's spellings join
+      itemKey: questCountKey,
       ...(inventory === undefined ? {} : { inventory })
     })
   )

@@ -13,6 +13,7 @@ import { heldCount, makeStateCtx, nodeVerdict, readyPass, standingOf, type State
 import { questTemplate } from './questStepTree'
 import { leafNode, type TEdge, type TemplateCtx, type TNode } from './questTemplate'
 import { nodeLines, nodeVerb } from './questText'
+import { questTakes } from './questTakes'
 import { assignZones } from './questZone'
 import { EMPTY_QUEST_EVIDENCE, EMPTY_QUEST_PROGRESS } from './types'
 
@@ -307,7 +308,9 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
     n.col = maxDepth - n.depth
     const kids = n.kids.map((k) => must(byKey, k))
     n.lines = nodeLines(n, textCtx, kids)
-    n.verb = nodeVerb(n, kids)
+    n.verb = nodeVerb(n, kids, n.parents.map((k) => must(byKey, k)))
+    const takes = questTakes(n, byKey)
+    if (takes.length > 1) n.takes = takes
   }
   const sparseQuests = input.quests.filter((q) => w.template(q.page)?.sparse).map((q) => q.page)
   return {

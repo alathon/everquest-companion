@@ -30,6 +30,7 @@
 import { type JSX, useEffect, useRef, useState } from 'react'
 import type { CharacterSnap, LootSnap, TurnInSnap } from '@shared/types'
 import { questItemAlertFor, questItemLogEntry } from '@shared/quests/questItemLog'
+import { questCountKey } from '@shared/quests/questEvidence'
 import {
   freshTail,
   lootItemEvent,
@@ -42,7 +43,6 @@ import {
   type QuestItemNeed,
   type TailMark
 } from '@shared/quests/questLootWarn'
-import { itemCountKey } from '../../lib/itemName'
 import { useModule } from '../../lib/useModule'
 import { currentDefs, fireAppSignal } from '../alerts/player'
 import { factionRowsNow } from '../factions/useFactionRows'
@@ -64,7 +64,7 @@ let who: string | undefined
 let seq = 0
 
 function warn(ev: QuestItemEvent, needs: ReadonlyMap<string, QuestItemNeed>): void {
-  const w = questItemWarning(ev, needs.get(itemCountKey(ev.item)))
+  const w = questItemWarning(ev, needs.get(questCountKey(ev.item)))
   if (w === null) return
   // The Alerts tab's switch is the warning's off switch: with no enabled alert, no line either.
   const alert = questItemAlertFor(currentDefs(), w.signal)
@@ -105,10 +105,10 @@ function needsFor(events: readonly QuestItemEvent[], data: QuestTabData, x: Need
   if (x.stored === null) return null
   const progress = questTabProgressOf(x.stored, { loading: false, details: data.details })
   const keys = planItemKeys(data, progress)
-  if (!events.some((ev) => keys.has(itemCountKey(ev.item)))) return null
+  if (!events.some((ev) => keys.has(questCountKey(ev.item)))) return null
   const evidence = questEvidenceOf({ loot: x.loot ?? NO_LOOT, progress: x.progress, countSource: x.countSource, turnIns: x.turnIns, sales: x.sales, factionRows: factionRowsNow() })
   const rg = planRouteGraph(data, progress, evidence)
-  return rg === null ? NO_NEEDS : questPlanItemNeeds(rg.graph, rg.plan ?? [], data.items, itemCountKey)
+  return rg === null ? NO_NEEDS : questPlanItemNeeds(rg.graph, rg.plan ?? [], data.items, questCountKey)
 }
 
 /** New rows of a list, each handed on once, read from where the last look stopped. */

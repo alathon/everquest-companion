@@ -9,6 +9,8 @@ import { Box, Button, FormControlLabel, Switch, Typography } from '@mui/material
 import type { QuestGraph, QuestGraphNode } from '@shared/quests/questGraphTypes'
 import { nodeMoreText, planDots, questBringSplit } from '@shared/quests/questGraphView'
 import { questNodeHave } from '@shared/quests/questHeld'
+import { questNodeFinished } from '@shared/quests/questLegend'
+import { questInHand } from '@shared/quests/questTakes'
 import { questDoneSwitch, questNodeLog } from '@shared/quests/questNodeLog'
 import { nodeTickKeys, nodeTickOf, ticksFull } from '@shared/quests/questProgressStore'
 import { formatQuestLoc, standingFor } from '@shared/quests/questPageView'
@@ -152,13 +154,33 @@ function Kid({ k, count, data, links, standings }: { k: QuestGraphNode; count: n
   )
 }
 
+/** One input of a step that takes several: a tick once its step is finished, a ring until then. */
+function InHandRow({ done, children }: { done: boolean; children: ReactNode }): JSX.Element {
+  return (
+    <Box data-testid="quest-panel-input" data-done={done ? 'true' : undefined} sx={{ display: 'flex', gap: 0.75, alignItems: 'baseline' }}>
+      <Box component="span" aria-label={done ? 'in hand' : 'not yet'} sx={{ width: 12, flex: 'none', color: done ? 'success.main' : 'text.disabled' }}>
+        {done ? '✓' : '○'}
+      </Box>
+      {children}
+    </Box>
+  )
+}
+
 function Bring({ n, ctx, data, links }: BodyProps): JSX.Element | null {
   if (n.kids.length === 0 || n.kind === 'quest') return null
   const { bring, first } = questBringSplit(n, ctx.graph.byKey)
   const list = (rows: [QuestGraphNode, number][]): JSX.Element[] => rows.map(([k, count]) => <Kid key={k.key} k={k} count={count} data={data} links={links} standings={ctx.evidence.standings} />)
+  // a step taking several things: how many are in hand, each one ticked once its step is finished
+  const inHand = questInHand(n)
+  const ticked = (rows: [QuestGraphNode, number][]): JSX.Element[] =>
+    rows.map(([k, count]) => (
+      <InHandRow key={k.key} done={questNodeFinished(k.state)}>
+        <Kid k={k} count={count} data={data} links={links} standings={ctx.evidence.standings} />
+      </InHandRow>
+    ))
   return (
     <>
-      {bring.length > 0 && <Section title="Hand over">{list(bring)}</Section>}
+      {bring.length > 0 && <Section title={inHand === '' ? 'Hand over' : `Hand over · ${inHand}`}>{inHand === '' ? list(bring) : ticked(bring)}</Section>}
       {first.length > 0 && <Section title={bring.length > 0 ? 'Before that' : 'First'}>{list(first)}</Section>}
     </>
   )
