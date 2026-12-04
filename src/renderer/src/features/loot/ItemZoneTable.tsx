@@ -17,7 +17,7 @@
 // Zone swatches come from `zoneBands.zoneColor`, the same function the leveling chart strip and
 // the range panel use, so one zone is one hue everywhere in the app.
 
-import type { JSX } from 'react'
+import { useMemo, type JSX } from 'react'
 import { Box, Chip, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import type { ItemZoneRow } from '@shared/lootRates'
 import type { ZoneShort } from '@shared/maps'
@@ -30,9 +30,18 @@ import { fmtDuration } from '../leveling/levelChartGeometry'
 import { ACTIVE_TIME_TITLE, NONE } from '../leveling/rangeStatsRows'
 import { zoneColor } from '../leveling/zoneBands'
 import { ObservedChip } from './ItemDbSources'
+import { SortHeadCell } from '../../lib/SortHeadCell'
+import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
+import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
 
 const CELL_SX = { py: 0.35, fontSize: 12 } as const
 const HEAD_SX = { ...CELL_SX, fontWeight: 700, whiteSpace: 'nowrap' } as const
+
+type ZoneCol = 'zone' | 'drops' | 'rate' | 'active'
+/** Every column sorts (owner, 2026-12-03); the rows start most drops first, as `itemZoneRows` serves them. */
+const ZONE_SORT: ColumnSortSpec<ZoneCol> = { keys: ['zone', 'drops', 'rate', 'active'], initial: { key: 'drops', dir: 'desc' }, natural: namesUpNumbersDown<ZoneCol>(['zone']) }
+const zoneValue = (r: ItemZoneRow, key: ZoneCol): SortValue =>
+  key === 'zone' ? r.zone : key === 'drops' ? r.drops : key === 'rate' ? r.dropsPerHourActive : r.activeMs > 0 ? r.activeMs : null
 
 /** The whole rate cell: the number, or an em-dash and the reason it is one. */
 function RateCell({ row }: { row: ItemZoneRow }): JSX.Element {
@@ -94,7 +103,9 @@ export interface ItemZoneTableProps {
   onOpenMapZone?: (zone: ZoneShort) => void
 }
 
-export function ItemZoneTable({ rows, clipped, looted, onOpenMapZone }: ItemZoneTableProps): JSX.Element {
+export function ItemZoneTable({ rows: served, clipped, looted, onOpenMapZone }: ItemZoneTableProps): JSX.Element {
+  const sort = useColumnSort(TABLE_SORT_KEYS.itemZones, ZONE_SORT)
+  const rows = useMemo(() => sortByColumn(served, sort.sort, zoneValue, (r) => r.zone), [served, sort.sort])
   return (
     <Box sx={{ flex: 1.4, minWidth: 0 }} data-testid="item-zone-table">
       <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', flexWrap: 'wrap', mb: 0.5 }} useFlexGap>
@@ -120,16 +131,18 @@ export function ItemZoneTable({ rows, clipped, looted, onOpenMapZone }: ItemZone
             <TableHead>
               <TableRow>
                 <TableCell sx={{ ...HEAD_SX, width: 18, pr: 0 }} />
-                <TableCell sx={HEAD_SX}>Zone</TableCell>
-                <TableCell align="right" sx={HEAD_SX}>
+                <SortHeadCell col="zone" state={sort} testid="item-zone-sort-zone" sx={HEAD_SX}>
+                  Zone
+                </SortHeadCell>
+                <SortHeadCell col="drops" state={sort} testid="item-zone-sort-drops" align="right" sx={HEAD_SX}>
                   Drops
-                </TableCell>
-                <TableCell align="right" sx={HEAD_SX}>
+                </SortHeadCell>
+                <SortHeadCell col="rate" state={sort} testid="item-zone-sort-rate" align="right" sx={HEAD_SX}>
                   Rate
-                </TableCell>
-                <TableCell align="right" sx={HEAD_SX} title={ACTIVE_TIME_TITLE}>
+                </SortHeadCell>
+                <SortHeadCell col="active" state={sort} testid="item-zone-sort-active" align="right" sx={HEAD_SX} title={ACTIVE_TIME_TITLE}>
                   Active
-                </TableCell>
+                </SortHeadCell>
               </TableRow>
             </TableHead>
             <TableBody>

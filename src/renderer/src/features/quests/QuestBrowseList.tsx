@@ -1,5 +1,5 @@
-// quests/QuestBrowseList.tsx — the result rows: pin star, name with its mini labels and a subtitle
-// (rewards, or "Item: X" when the search hit an item), start zone and giver, level, classes, and the
+// quests/QuestBrowseList.tsx — the result rows under sortable headers: pin star, name with its mini
+// labels and a subtitle (rewards, the last always named, or "Item: X" when the search hit an item), start zone and giver, level, classes, and the
 // plan button. On a narrow window a row keeps the name, the level and the plan button, as the
 // mockup's phone layout does.
 //
@@ -13,6 +13,9 @@ import { Box, Button, ButtonBase, IconButton, Typography } from '@mui/material'
 import StarIcon from '@mui/icons-material/Star'
 import StarBorderIcon from '@mui/icons-material/StarBorder'
 import { questClassesLabel, type QuestBrowseRow } from '@shared/quests/questBrowse'
+import { questRewardLine, type QuestSortKey } from '@shared/quests/questBrowseSort'
+import { SortLabel } from '../../lib/SortHeadCell'
+import type { ColumnSortState } from '../../lib/useTableSort'
 import { questHereWhy } from '@shared/quests/questHere'
 import { QuestItemText } from './QuestItemText'
 import { MiniLabel } from './questUi'
@@ -22,39 +25,60 @@ const OUTER = '32px minmax(0,1fr) auto'
 const COLUMNS = { xs: 'minmax(0,1fr) 48px', sm: 'minmax(0,2.2fr) minmax(0,1.6fr) 56px minmax(0,1fr)' }
 const WIDE_ONLY = { display: { xs: 'none', sm: 'block' } }
 
-function HeaderRow(): JSX.Element {
+const HEAD = { color: 'text.secondary' }
+
+function HeaderRow({ sort }: { sort: ColumnSortState<QuestSortKey> }): JSX.Element {
+  const head = (col: QuestSortKey, label: string): JSX.Element => (
+    <SortLabel col={col} state={sort} testid={`quests-sort-${col}`}>
+      {label}
+    </SortLabel>
+  )
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: OUTER, gap: 1.5, px: 1.5, py: 0.75, bgcolor: 'background.paper', borderBottom: 1, borderColor: 'divider' }}>
       <span />
       <Box sx={{ display: 'grid', gridTemplateColumns: COLUMNS, gap: 1.5 }}>
-        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-          Quest
+        <Typography variant="caption" sx={HEAD}>
+          {head('quest', 'Quest')}
         </Typography>
-        <Typography variant="caption" sx={{ color: 'text.secondary', ...WIDE_ONLY }}>
-          Start
+        <Typography variant="caption" sx={{ ...HEAD, ...WIDE_ONLY }}>
+          {head('start', 'Start')}
         </Typography>
-        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-          Level
+        <Typography variant="caption" sx={HEAD}>
+          {head('level', 'Level')}
         </Typography>
-        <Typography variant="caption" sx={{ color: 'text.secondary', ...WIDE_ONLY }}>
-          Classes
+        <Typography variant="caption" sx={{ ...HEAD, ...WIDE_ONLY }}>
+          {head('classes', 'Classes')}
         </Typography>
       </Box>
-      <Typography variant="caption" sx={{ color: 'text.secondary', minWidth: QUEST_PLAN_BUTTON_WIDTH }}>
-        Plan
+      <Typography variant="caption" sx={{ ...HEAD, minWidth: QUEST_PLAN_BUTTON_WIDTH }}>
+        {head('plan', 'Plan')}
       </Typography>
     </Box>
   )
 }
 
-/** The items the subtitle names: the searched item, else the first two rewards (each shows the item card). */
-function subtitleItems(row: QuestBrowseRow): string[] {
-  return row.hit !== undefined ? [row.hit] : (row.quest.rewards ?? []).slice(0, 2).map((r) => r.name)
-}
-
-function subtitle(row: QuestBrowseRow): string {
-  if (row.hit !== undefined) return `Item: ${row.hit}`
-  return (row.quest.rewards ?? []).slice(0, 2).map((r) => r.name).join(', ')
+/** The row's second line: the searched item, else its rewards (`questRewardLine`: the last one always
+ *  named), each name showing its item card. */
+function Subtitle({ row }: { row: QuestBrowseRow }): JSX.Element {
+  if (row.hit !== undefined) return <QuestItemText text={`Item: ${row.hit}`} items={[row.hit]} />
+  const line = questRewardLine(row.quest.rewards)
+  const first = line.first.join(', ')
+  return (
+    <span data-testid="quests-row-rewards">
+      <QuestItemText text={first} items={line.first} />
+      {line.more.length > 0 && (
+        <Box component="span" title={line.more.join(', ')} data-testid="quests-row-rewards-more">
+          {`, +${String(line.more.length)} more`}
+        </Box>
+      )}
+      {line.last !== undefined && (
+        <>
+          {', '}
+          <QuestItemText text={line.last} items={[line.last]} />
+        </>
+      )}
+    </span>
+  )
 }
 
 /** The mini labels after a quest's name: Epic, its era's day, Repeatable, Exp, No longer in game. */
@@ -105,8 +129,8 @@ const Row = memo(function Row({ row, planned, busy, onOpen, onTogglePin, onToggl
               {q.name}
             </Typography>
             <RowLabels row={row} />
-            <Typography component="span" sx={{ ...dim, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              <QuestItemText text={subtitle(row)} items={subtitleItems(row)} />
+            <Typography component="span" sx={{ ...dim, display: 'block' }}>
+              <Subtitle row={row} />
             </Typography>
           </Box>
           <Typography component="span" sx={{ ...dim, ...WIDE_ONLY, overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -114,7 +138,7 @@ const Row = memo(function Row({ row, planned, busy, onOpen, onTogglePin, onToggl
             <br />
             {q.giver ?? ''}
           </Typography>
-          <Typography component="span" sx={dim}>
+          <Typography component="span" sx={dim} data-testid="quests-row-level">
             {q.minLevel ?? '?'}
           </Typography>
           <Typography component="span" sx={{ ...dim, ...WIDE_ONLY }}>
@@ -139,13 +163,15 @@ export interface QuestBrowseListProps {
   planBusy: boolean
   /** add (planned false) or remove (planned true): explicit, never a blind toggle */
   onTogglePlan: (page: string, planned: boolean) => void
+  /** the headers' sort; `rows` arrive already in its order */
+  sort: ColumnSortState<QuestSortKey>
 }
 
-export function QuestBrowseList({ rows, limit, onShowMore, onOpen, onTogglePin, plan, planBusy, onTogglePlan }: QuestBrowseListProps): JSX.Element {
+export function QuestBrowseList({ rows, limit, onShowMore, onOpen, onTogglePin, plan, planBusy, onTogglePlan, sort }: QuestBrowseListProps): JSX.Element {
   return (
     <>
       <Box data-testid="quests-list" sx={{ border: 1, borderColor: 'divider', borderRadius: 2, overflow: 'hidden' }}>
-        <HeaderRow />
+        <HeaderRow sort={sort} />
         {rows.slice(0, limit).map((row) => (
           <Row key={row.quest.page} row={row} planned={plan.has(row.quest.page)} busy={planBusy} onOpen={onOpen} onTogglePin={onTogglePin} onTogglePlan={onTogglePlan} />
         ))}

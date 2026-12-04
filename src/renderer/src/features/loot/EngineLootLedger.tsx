@@ -48,7 +48,9 @@ import type { EngineClient } from '@shared/dataServer/client'
 import { useViewFrom } from '../../lib/useView'
 import { useWindowedRows } from '../../lib/useWindowedRows'
 import { itemCountKey } from '../../lib/itemName'
-import { EngineLootTable } from './LootTables'
+import { EngineLootTable, FLAT_LOOT_SORT, type FlatLootCol } from './LootTables'
+import { useColumnSort } from '../../lib/useTableSort'
+import { TABLE_SORT_KEYS, type ColumnSort } from '@shared/tableSort'
 import { LootSourceToggle, type LootSource } from './LootChrome'
 import { ROW_HEIGHT } from './lootRows'
 
@@ -86,6 +88,20 @@ const LEDGER: ViewDescriptor = {
   window: { offset: 0, limit: WINDOW_LIMIT }
 }
 
+/** The ledger's field each header sorts (the source's `fields`). */
+const FIELD: Record<FlatLootCol, string> = { time: 'at', item: 'item', from: 'from', zone: 'zone' }
+
+/**
+ * A header click is a NEW QUERY, never a re-order here (owner, 2026-12-03, every table sortable; and
+ * ruling 4): the engine sorts the whole ledger by the clicked field, then newest first, then cuts the
+ * window. Newest first is `LEDGER` itself, both terms.
+ */
+function ledgerFor(sort: ColumnSort<FlatLootCol> | null): ViewDescriptor {
+  if (sort === null || (sort.key === 'time' && sort.dir === 'desc')) return LEDGER
+  if (sort.key === 'time') return { ...LEDGER, sort: [['at', 'asc'], ['seq', 'asc']] }
+  return { ...LEDGER, sort: [[FIELD[sort.key], sort.dir], ...(LEDGER.sort ?? [])] }
+}
+
 export interface EngineLootLedgerProps {
   client: EngineClient
   /** The app's own item-knowledge join, by counting key — see `EngineFlatRow`'s header for why the
@@ -106,10 +122,10 @@ function knowledgeKey(row: Row): string {
 
 /** What the ledger is showing, in the caption's own voice. `total` is the view's, not a count of
  *  what arrived — the window is 50 and the ledger is usually longer. */
-function EngineSummary({ shown, total }: { shown: number; total: number }): JSX.Element {
+function EngineSummary({ shown, total, newest }: { shown: number; total: number; newest: boolean }): JSX.Element {
   return (
     <Typography variant="body2" sx={{ color: 'text.secondary' }} data-testid="loot-summary">
-      {shown.toLocaleString()} loot events served of {total.toLocaleString()} · newest first, from
+      {shown.toLocaleString()} loot events served of {total.toLocaleString()} · {newest ? 'newest first' : 'sorted by the header'}, from
       the engine&apos;s <code>loot.ledger</code> view · rows are rendered exactly as served
     </Typography>
   )
@@ -122,7 +138,9 @@ export function EngineLootLedger({
   source,
   setSource
 }: EngineLootLedgerProps): JSX.Element {
-  const view = useViewFrom(client, LEDGER)
+  const sort = useColumnSort(TABLE_SORT_KEYS.lootEngine, FLAT_LOOT_SORT)
+  const ledger = useMemo(() => ledgerFor(sort.sort), [sort.sort])
+  const view = useViewFrom(client, ledger)
   const scrollRef = useRef<HTMLDivElement>(null)
   // `rows: null` is "no window state held" (before the first reset, and after an epoch bump dropped
   // one). It is NOT an empty result — that is `rows: []` — so the two are kept apart here exactly as
@@ -146,7 +164,7 @@ export function EngineLootLedger({
           takes a full fold before the first rows land.
         </Alert>
       )}
-      {!view.loading && view.error === null && <EngineSummary shown={rows.length} total={view.total} />}
+      {!view.loading && view.error === null && <EngineSummary shown={rows.length} total={view.total} newest={ledger === LEDGER} />}
       {/* The app-fed body's container, prop for prop (`LootLedgerBody`) — same overflow, same
           `minHeight: 0`, same contained overscroll — so the two modes scroll identically and a
           comparison of what is on screen is a comparison of the ledgers. */}
@@ -161,6 +179,7 @@ export function EngineLootLedger({
           knowledgeByKey={knowledgeByKey}
           keyOf={knowledgeKey}
           onSelect={onSelect}
+          sort={sort}
         />
       </Box>
     </Stack>

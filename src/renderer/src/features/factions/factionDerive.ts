@@ -182,9 +182,10 @@ export interface RowFilters {
   recentOnly: boolean
 }
 
-/** The three sortable columns. Regard sorts the ladder's RANKS, so ties inside one rung stay
- *  grouped and fall back to the name; Standing sorts the live number. */
-export type SortKey = 'name' | 'regard' | 'standing'
+/** The sortable columns (all of them since 2026-12-03). Regard sorts the ladder's RANKS, so ties
+ *  inside one rung stay grouped and fall back to the name; Standing sorts the live number; Ignore
+ *  puts the marked factions together; On the ladder sorts by how far the bar is filled. */
+export type SortKey = 'name' | 'ignore' | 'regard' | 'standing' | 'ladder'
 
 export interface RowSort {
   key: SortKey
@@ -194,8 +195,10 @@ export interface RowSort {
 export const DEFAULT_SORT: RowSort = { key: 'standing', dir: 'desc' }
 
 /** One column's natural (ascending) comparison; `visibleRows` applies the direction. */
-function compareBy(a: FactionRowVm, b: FactionRowVm, key: SortKey): number {
+function compareBy(a: FactionRowVm, b: FactionRowVm, key: SortKey, dontCare: ReadonlySet<string>): number {
   if (key === 'name') return a.name.localeCompare(b.name)
+  if (key === 'ignore') return Number(dontCare.has(a.key)) - Number(dontCare.has(b.key)) || a.name.localeCompare(b.name)
+  if (key === 'ladder') return b.toMax - a.toMax || a.name.localeCompare(b.name)
   if (key === 'regard') return a.tierRank - b.tierRank || b.standing - a.standing || a.name.localeCompare(b.name)
   return a.standing - b.standing || a.name.localeCompare(b.name)
 }
@@ -209,7 +212,7 @@ export function huntedGates(r: FactionRowVm, f: RowFilters): RaceGate[] {
   )
 }
 
-export function visibleRows(rows: readonly FactionRowVm[], f: RowFilters, sort: RowSort): FactionRowVm[] {
+export function visibleRows(rows: readonly FactionRowVm[], f: RowFilters, sort: RowSort, dontCare: ReadonlySet<string> = new Set()): FactionRowVm[] {
   const q = f.query.trim().toLowerCase()
   const sign = sort.dir === 'asc' ? 1 : -1
   return rows
@@ -230,5 +233,5 @@ export function visibleRows(rows: readonly FactionRowVm[], f: RowFilters, sort: 
       if (f.unlocksOnly) return gates.length > 0
       return !(f.hideUntouched && !f.recentOnly && r.standing === 0) && !(f.hideMaxed && r.toMax <= 0)
     })
-    .sort((a, b) => sign * compareBy(a, b, sort.key))
+    .sort((a, b) => sign * compareBy(a, b, sort.key, dontCare))
 }

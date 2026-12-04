@@ -72,6 +72,9 @@ import {
   moteUnrankedText,
   type VoidMotePrefs
 } from './voidMotePrefs'
+import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
+import { SortHeadCell } from '../../lib/SortHeadCell'
+import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 
 /** The command, from the registry that owns its spelling (the hover card's rule). */
 const INVENTORY_COMMAND = outputKind('inventory').command
@@ -79,15 +82,33 @@ const INVENTORY_COMMAND = outputKind('inventory').command
 const HINT = 'Void-Touched Potential: three a week from raids, each skips a whole tier.'
 
 /** One clause per header (the tooltip diet). */
-const HEAD: readonly { label: string; hint: string; align?: 'right' }[] = [
-  { label: 'Motes', hint: "How many of this week's motes go on this item; a dash means not yet" },
-  { label: 'Item', hint: "A worn item and its next tier, or where this week's motes take it" },
-  { label: 'Slot', hint: 'Where your inventory dump says you wear it' },
-  { label: 'Gain', hint: 'What the next tier adds for your target', align: 'right' },
-  { label: 'Next tier', hint: 'Every stat the next tier changes' },
-  { label: 'Saves', hint: 'Hours of play the next tier costs without a void mote', align: 'right' },
-  { label: 'Copies come from', hint: 'The easiest listed source, and what prices it' }
+const HEAD: readonly { col: MoteCol; label: string; hint: string; align?: 'right' }[] = [
+  { col: 'motes', label: 'Motes', hint: "How many of this week's motes go on this item; a dash means not yet" },
+  { col: 'item', label: 'Item', hint: "A worn item and its next tier, or where this week's motes take it" },
+  { col: 'slot', label: 'Slot', hint: 'Where your inventory dump says you wear it' },
+  { col: 'gain', label: 'Gain', hint: 'What the next tier adds for your target', align: 'right' },
+  { col: 'changes', label: 'Next tier', hint: 'Every stat the next tier changes' },
+  { col: 'hours', label: 'Saves', hint: 'Hours of play the next tier costs without a void mote', align: 'right' },
+  { col: 'source', label: 'Copies come from', hint: 'The easiest listed source, and what prices it' }
 ]
+
+type MoteCol = 'motes' | 'item' | 'slot' | 'gain' | 'changes' | 'hours' | 'source'
+// The rows start in the order the Order pick ranks them; a third click on a column returns to it.
+const SORT: ColumnSortSpec<MoteCol> = {
+  keys: ['motes', 'item', 'slot', 'gain', 'changes', 'hours', 'source'],
+  initial: null,
+  natural: namesUpNumbersDown<MoteCol>(['item', 'slot', 'changes', 'source'])
+}
+
+/** What each cell shows: the motes landing (a dash unknown), the gain (blank unknown), the texts. */
+function moteValue(a: MoteAdvice, k: MoteCol, plan: readonly MotePlanStep[]): SortValue {
+  if (k === 'motes') return planMotesOn(plan, a.cell) || (isMoteReady(a) ? 0 : null)
+  if (k === 'item') return a.name
+  if (k === 'slot') return planSlotLabel(a.cell)
+  if (k === 'gain') return a.gain > 0 ? a.gain : null
+  if (k === 'changes') return moteChangesText(a)
+  return k === 'hours' ? a.hours : moteSourceText(a.supply)
+}
 
 /** A raid boss reads loudest: it is the source the owner's order puts first. */
 const SOURCE_COLOR: Record<SupplyKind, string> = {
@@ -248,6 +269,8 @@ interface ListProps {
 function MoteList({ list, plan, motes, classes, onOpenLoot }: ListProps): JSX.Element {
   const legend = moteLegendText(motes.order, plan)
   const reasons = motePlanReasons(plan, motes.target, motes.onHand)
+  const sort = useColumnSort(TABLE_SORT_KEYS.voidMotes, SORT)
+  const rows = useMemo(() => sortByColumn(list, sort.sort, (a, k) => moteValue(a, k, plan), (a) => a.name), [list, sort.sort, plan])
   return (
     <>
       {/* What the highlight means, said under every sort (Malkil, 2026-11-23). */}
@@ -261,14 +284,14 @@ function MoteList({ list, plan, motes, classes, onOpenLoot }: ListProps): JSX.El
           <TableHead>
             <TableRow>
               {HEAD.map((h) => (
-                <TableCell key={h.label} title={h.label === 'Gain' ? moteGainHint(motes.target, classes) : h.hint} align={h.align} sx={{ ...CELL, color: 'text.secondary' }}>
+                <SortHeadCell key={h.label} col={h.col} state={sort} title={h.col === 'gain' ? moteGainHint(motes.target, classes) : h.hint} align={h.align} sx={{ ...CELL, color: 'text.secondary' }} testid={`gear-motes-sort-${h.col}`}>
                   {h.label}
-                </TableCell>
+                </SortHeadCell>
               ))}
             </TableRow>
           </TableHead>
           <TableBody>
-            {list.map((a) => (
+            {rows.map((a) => (
               <MoteRow key={a.cell} advice={a} picks={planMotesOn(plan, a.cell)} target={motes.target} onOpenLoot={onOpenLoot} />
             ))}
           </TableBody>

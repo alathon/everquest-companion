@@ -57,6 +57,9 @@ import { SpellTooltip } from '../../lib/SpellCard'
 import { SpellClassOffer, SpellClassPicker, useSpellClasses } from './SpellClassFilter'
 import { Tooltip } from '../../lib/Tooltip'
 import { romanRank, whole } from './spellbookFormat'
+import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
+import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
+import { SortHeadCell } from '../../lib/SortHeadCell'
 
 /** How many candidates are DRAWN. The whole list is folded; a decision needs a shortlist. */
 const SHOWN = 25
@@ -64,6 +67,23 @@ const SHOWN = 25
 /** A percentage, at the precision a gain of a few percent needs to be readable. */
 function pct(fraction: number): string {
   return `${(fraction * 100).toFixed(1)}%`
+}
+
+type UpgradeCol = 'spell' | 'tier' | 'figure' | 'gain' | 'motes'
+
+/** Starts in the plan's own rank (gain per mote); a column sorts the whole list before the top 25 are cut. */
+const UPGRADE_SORT: ColumnSortSpec<UpgradeCol> = {
+  keys: ['spell', 'tier', 'figure', 'gain', 'motes'],
+  initial: null,
+  natural: namesUpNumbersDown<UpgradeCol>(['spell'])
+}
+
+function upgradeValue(c: UpgradeCandidate, key: UpgradeCol): SortValue {
+  if (key === 'spell') return c.name
+  if (key === 'tier') return c.rank
+  if (key === 'figure') return c.from
+  if (key === 'gain') return c.gainFraction
+  return c.motes
 }
 
 /** One line you could spend on. */
@@ -163,6 +183,8 @@ function OtherClasses({ count }: { count: number }): JSX.Element | null {
 
 /** The ranked table, or the honest sentence for a character whose lines all read flat. */
 function CandidateTable({ plan }: { plan: ReturnType<typeof buildUpgradePlan> }): JSX.Element {
+  const sort = useColumnSort(TABLE_SORT_KEYS.spellUpgrades, UPGRADE_SORT)
+  const rows = useMemo(() => sortByColumn(plan.next, sort.sort, upgradeValue, (c) => c.name), [plan.next, sort.sort])
   if (plan.next.length === 0) {
     return (
       <Alert severity="info" data-testid="upgrade-none-rankable">
@@ -175,19 +197,29 @@ function CandidateTable({ plan }: { plan: ReturnType<typeof buildUpgradePlan> })
     <Table size="small" data-testid="upgrade-table">
       <TableHead>
         <TableRow>
-          <TableCell>Spell</TableCell>
-          <TableCell>Tier</TableCell>
-          <TableCell align="right">Figure</TableCell>
-          <Tooltip title="How much of its own base the next tier adds. Comparable across spells, which raw damage is not.">
-            <TableCell align="right">Gain</TableCell>
-          </Tooltip>
-          <Tooltip title="Motes for that one rung. Each tier costs double the last.">
-            <TableCell align="right">Motes</TableCell>
-          </Tooltip>
+          <SortHeadCell col="spell" state={sort} testid="upgrade-sort-spell">
+            Spell
+          </SortHeadCell>
+          <SortHeadCell col="tier" state={sort} testid="upgrade-sort-tier">
+            Tier
+          </SortHeadCell>
+          <SortHeadCell col="figure" state={sort} align="right" testid="upgrade-sort-figure">
+            Figure
+          </SortHeadCell>
+          <SortHeadCell col="gain" state={sort} align="right" testid="upgrade-sort-gain">
+            <Tooltip title="How much of its own base the next tier adds. Comparable across spells, which raw damage is not.">
+              <span>Gain</span>
+            </Tooltip>
+          </SortHeadCell>
+          <SortHeadCell col="motes" state={sort} align="right" testid="upgrade-sort-motes">
+            <Tooltip title="Motes for that one rung. Each tier costs double the last.">
+              <span>Motes</span>
+            </Tooltip>
+          </SortHeadCell>
         </TableRow>
       </TableHead>
       <TableBody>
-        {plan.next.slice(0, SHOWN).map((c) => (
+        {rows.slice(0, SHOWN).map((c) => (
           <CandidateRow key={c.name} c={c} />
         ))}
       </TableBody>

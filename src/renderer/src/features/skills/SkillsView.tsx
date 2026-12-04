@@ -37,6 +37,9 @@ import { CellLink } from '../../lib/CellLink'
 import { Tooltip } from '../../lib/Tooltip'
 import { useTradeskillLink } from '../../lib/tradeskillLink'
 import { useBoolPref } from '../combat/useCombatPrefs'
+import { SortHeadCell } from '../../lib/SortHeadCell'
+import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
+import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
 
 const TRADESKILLS_ONLY_KEY = 'eq.skills.tradeskills'
 
@@ -115,25 +118,39 @@ function SkillRowLine({ row }: { row: SkillRow }): JSX.Element {
   )
 }
 
-function SkillsTable({ rows }: { rows: SkillRow[] }): JSX.Element {
+type SkillCol = 'skill' | 'level' | 'session' | 'rate' | 'last'
+/** Every column sorts (owner, 2026-12-03); the rows start newest raise first, as `skillRows` orders them. */
+const SKILL_SORT: ColumnSortSpec<SkillCol> = { keys: ['skill', 'level', 'session', 'rate', 'last'], initial: { key: 'last', dir: 'desc' }, natural: namesUpNumbersDown<SkillCol>(['skill']) }
+const skillValue = (r: SkillRow, key: SkillCol): SortValue =>
+  key === 'skill' ? r.skill : key === 'level' ? r.value : key === 'session' ? (r.sessionUps > 0 ? r.sessionUps : null) : key === 'rate' ? skillRateCell(r).rate : r.lastTs
+
+function SkillsTable({ rows: listed }: { rows: SkillRow[] }): JSX.Element {
+  const sort = useColumnSort(TABLE_SORT_KEYS.skills, SKILL_SORT)
+  const rows = useMemo(() => sortByColumn(listed, sort.sort, skillValue, (r) => r.skill), [listed, sort.sort])
   return (
     <Box sx={{ flexGrow: 1, minHeight: 0, overflow: 'auto', overscrollBehavior: 'contain' }}>
       <Table size="small" stickyHeader data-testid="skills-table">
         <TableHead>
           <TableRow>
-            <TableCell>Skill</TableCell>
-            <TableCell align="right">
+            <SortHeadCell col="skill" state={sort} testid="skills-sort-skill">
+              Skill
+            </SortHeadCell>
+            <SortHeadCell col="level" state={sort} testid="skills-sort-level" align="right">
               <Tooltip title={LEVEL_TIP}>
                 <span>Level</span>
               </Tooltip>
-            </TableCell>
-            <TableCell align="right">This session</TableCell>
-            <TableCell align="right">
+            </SortHeadCell>
+            <SortHeadCell col="session" state={sort} testid="skills-sort-session" align="right">
+              This session
+            </SortHeadCell>
+            <SortHeadCell col="rate" state={sort} testid="skills-sort-rate" align="right">
               <Tooltip title={SKILL_RATE_TIP}>
                 <span>Per hour</span>
               </Tooltip>
-            </TableCell>
-            <TableCell align="right">Last raised</TableCell>
+            </SortHeadCell>
+            <SortHeadCell col="last" state={sort} testid="skills-sort-last" align="right">
+              Last raised
+            </SortHeadCell>
           </TableRow>
         </TableHead>
         <TableBody>

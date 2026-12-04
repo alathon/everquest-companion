@@ -7,7 +7,7 @@
 // cap; the words read today's cap (`levelCapNow`: 50, then 55 from Rulers of Kunark, owner
 // 2026-11-29: "sure we can follow the date").
 
-import { memo, useState, type JSX } from 'react'
+import { memo, useMemo, useState, type JSX } from 'react'
 import { Box, Button, Chip, IconButton, MenuItem, Paper, Select, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import EditIcon from '@mui/icons-material/Edit'
 import { MAX_CLIMB_RANK, type GuidePrefs } from '@shared/levelingGuide'
@@ -15,6 +15,9 @@ import { penaltyText, type GuideClimb } from '@shared/levelingGuideClimbs'
 import { levelCapNow } from '@shared/eraScope'
 import { Tooltip } from '../../../lib/Tooltip'
 import { formatDate } from '../../../lib/formatDate'
+import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
+import { useColumnSort, type ColumnSortSpec } from '../../../lib/useTableSort'
+import { SortHeadCell } from '../../../lib/SortHeadCell'
 
 const RANKS = Array.from({ length: MAX_CLIMB_RANK + 1 }, (_v, i) => i)
 
@@ -23,6 +26,22 @@ const STATUS: Record<GuideClimb['status'], string> = {
   climbing: 'climbing',
   unfinished: 'not finished',
   before: 'before'
+}
+
+type ClimbSort = 'climb' | 'started' | 'reached' | 'level' | 'penalty'
+// The climbs arrive in log order (the time before the first reincarnation first): kept until a header is clicked.
+const CLIMB_SORT: ColumnSortSpec<ClimbSort> = {
+  keys: ['climb', 'started', 'reached', 'level', 'penalty'],
+  initial: null,
+  natural: namesUpNumbersDown<ClimbSort>(['climb'])
+}
+
+function climbValue(c: GuideClimb, key: ClimbSort): SortValue {
+  if (key === 'climb') return climbName(c)
+  if (key === 'started') return c.ts
+  if (key === 'reached') return c.reachedTs
+  if (key === 'level') return c.level
+  return c.rank
 }
 
 function climbName(c: GuideClimb): string {
@@ -138,6 +157,8 @@ function GuideClimbs({
   ranks: Readonly<Record<string, number>>
   set: (patch: Partial<GuidePrefs>) => void
 }): JSX.Element {
+  const sortState = useColumnSort(TABLE_SORT_KEYS.guideClimbs, CLIMB_SORT)
+  const rows = useMemo(() => sortByColumn(climbs, sortState.sort, climbValue, (c) => c.ts), [climbs, sortState.sort])
   const edit = (c: GuideClimb, rank: number): void => {
     const rest = Object.fromEntries(Object.entries(ranks).filter(([k]) => k !== c.key))
     set({ climbRanks: rank === c.defaultRank ? rest : { ...rest, [c.key]: rank } })
@@ -163,15 +184,25 @@ function GuideClimbs({
           <Table size="small">
             <TableHead>
               <TableRow>
-                <TableCell>Climb</TableCell>
-                <TableCell>Started</TableCell>
-                <TableCell>Reached {levelCapNow()}</TableCell>
-                <TableCell>Level</TableCell>
-                <TableCell>XP penalty</TableCell>
+                <SortHeadCell col="climb" state={sortState} testid="guide-climbs-sort-climb">
+                  Climb
+                </SortHeadCell>
+                <SortHeadCell col="started" state={sortState} testid="guide-climbs-sort-started">
+                  Started
+                </SortHeadCell>
+                <SortHeadCell col="reached" state={sortState} testid="guide-climbs-sort-reached">
+                  Reached {levelCapNow()}
+                </SortHeadCell>
+                <SortHeadCell col="level" state={sortState} testid="guide-climbs-sort-level">
+                  Level
+                </SortHeadCell>
+                <SortHeadCell col="penalty" state={sortState} testid="guide-climbs-sort-penalty">
+                  XP penalty
+                </SortHeadCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {climbs.map((c) => (
+              {rows.map((c) => (
                 <TableRow key={c.key} data-testid="guide-climb">
                   <TableCell>{climbName(c)}</TableCell>
                   <TableCell sx={{ whiteSpace: 'nowrap' }}>{c.ts === null ? '-' : formatDate(c.ts)}</TableCell>

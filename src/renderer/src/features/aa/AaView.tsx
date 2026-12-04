@@ -10,7 +10,7 @@ import { type JSX, useCallback, useMemo, useState } from 'react'
 import { Box, Chip, IconButton, InputAdornment, Stack, Tab, Tabs, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import SearchIcon from '@mui/icons-material/Search'
 import CloseIcon from '@mui/icons-material/Close'
-import { AA_WIKI_ORDER, aaCantTell, aaJumpView, aaLeft, aaPlanDelta, aaSearchCount, aaSearchGroups, aaTabCount, aaTabGroups, type AaBoardRow, type AaScope, type AaSort } from '@shared/aaBoard'
+import { AA_SORT_KEYS, AA_WIKI_ORDER, aaCantTell, aaJumpView, aaLeft, aaPlanDelta, aaSearchCount, aaSearchGroups, aaTabCount, aaTabGroups, type AaBoardRow, type AaScope, type AaSort } from '@shared/aaBoard'
 import { aaCostSumText } from '@shared/aaCost'
 import { aaRecommend, type AaRecs } from '@shared/aaRecommend'
 import { aaUnplaced } from '@shared/aaRanks'
@@ -36,7 +36,7 @@ import { sanitizeColumnSort, TABLE_SORT_KEYS } from '@shared/tableSort'
 
 /** The stored AA sort read back; anything else is the wiki's order. */
 function sanitizeAaSort(raw: unknown): AaSort {
-  return sanitizeColumnSort<AaSort['key']>(raw, ['wiki', 'name', 'level'], AA_WIKI_ORDER)
+  return sanitizeColumnSort<AaSort['key']>(raw, AA_SORT_KEYS, AA_WIKI_ORDER)
 }
 
 type AaTabId = 'summary' | AaSection

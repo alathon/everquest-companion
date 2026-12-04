@@ -19,7 +19,7 @@ import {
 import { SPELL_MAX_RANK } from '../src/shared/spellScale'
 import { spellMetricsAt } from '../src/shared/spellMetrics'
 import { spellMetricsForLevel } from '../src/shared/bestSpells'
-import { UPGRADE_RATES } from '../src/shared/spellUpgrade'
+import { UPGRADE_CATEGORY_LABEL, UPGRADE_RATES } from '../src/shared/spellUpgrade'
 import { buildLevelUnlocks } from '../src/main/data/levelUnlocks'
 import { assertCorpusFloor } from './corpusFloor.mts'
 
@@ -234,6 +234,20 @@ test('name sorts case-insensitively and level ascends by default', () => {
     'Gamma Heal'
   ])
   assert.deepEqual(spellbookRows(CORPUS, { sort: 'level' }, 0).map((r) => r.level), [10, 20, 30, 40])
+})
+
+test('every column sorts: Kind by its label, Line by its text (none last), Upgrade by how many gains it marks', () => {
+  const kinds = spellbookRows(CORPUS, { sort: 'kind' }, 0).map((r) => r.category)
+  assert.deepEqual(kinds, [...kinds].sort((a, b) => UPGRADE_CATEGORY_LABEL[a].localeCompare(UPGRADE_CATEGORY_LABEL[b])))
+  const lined = spellbookRows(
+    [spell({ name: 'No Line', upgradeCategory: 'buff' }), spell({ name: 'Zed', upgradeCategory: 'buff', line: 'Zeta line' }), spell({ name: 'Ay', upgradeCategory: 'buff', line: 'alpha line' })],
+    { sort: 'line' },
+    0
+  )
+  assert.deepEqual(lined.map((r) => r.name), ['Ay', 'Zed', 'No Line'])
+  const marks = (r: { payoff: Record<string, unknown> }): number => PAYOFF_MARKS.filter((m) => r.payoff[m.key] === true).length
+  const up = spellbookRows(CORPUS, { sort: 'upgrade', desc: true }, 0).map(marks)
+  assert.deepEqual(up, [...up].sort((a, b) => b - a))
 })
 
 // =================================================================================================

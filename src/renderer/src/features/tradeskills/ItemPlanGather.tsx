@@ -9,7 +9,7 @@
 // The roll-up and every sentence are shared/tradeskillPlanGather.ts. The counts are for combines
 // that succeed; nothing is added for failures, and the panel says why.
 
-import { type JSX, useEffect, useState } from 'react'
+import { type JSX, useEffect, useMemo, useState } from 'react'
 import { Box, Paper, Stack, TextField, Typography } from '@mui/material'
 import { recipeFacts } from '@shared/tradeskillBook'
 import {
@@ -28,6 +28,9 @@ import {
 } from '@shared/tradeskillPlanGather'
 import { Tooltip } from '../../lib/Tooltip'
 import { ItemLabel } from './tradeskillLinks'
+import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
+import { useColumnSort, type ColumnSortSpec, type ColumnSortState } from '../../lib/useTableSort'
+import { SortLabel } from '../../lib/SortHeadCell'
 
 /** Material, Need, Have, To get, Each, Cost. Held to a readable width: six short columns. */
 const GRID_SX = {
@@ -69,27 +72,52 @@ function CountField({ count, onCount }: { count: number; onCount: (raw: string) 
   )
 }
 
-function Heads(): JSX.Element {
+type GatherCol = 'material' | 'need' | 'have' | 'toGet' | 'unit' | 'cost'
+
+/** Starts in the tree's own order; a third click on a column returns to it. */
+const GATHER_SORT: ColumnSortSpec<GatherCol> = {
+  keys: ['material', 'need', 'have', 'toGet', 'unit', 'cost'],
+  initial: null,
+  natural: namesUpNumbersDown<GatherCol>(['material'])
+}
+
+function gatherValue(line: GatherLine, key: GatherCol): SortValue {
+  if (key === 'material') return line.node.name
+  if (key === 'need') return line.need
+  if (key === 'have') return line.have
+  if (key === 'toGet') return line.toGet
+  if (key === 'unit') return line.unit
+  return line.toGet === 0 ? null : line.copper
+}
+
+const HEADS: readonly { col: GatherCol; label: string; tip?: string }[] = [
+  { col: 'material', label: 'Material' },
+  { col: 'need', label: 'Need' },
+  { col: 'have', label: 'Have' },
+  { col: 'toGet', label: 'To get', tip: TO_GET_TIP },
+  { col: 'unit', label: 'Last paid' },
+  { col: 'cost', label: 'Cost' }
+]
+
+function Heads({ sort }: { sort: ColumnSortState<GatherCol> }): JSX.Element {
   return (
     <Box sx={{ ...GRID_SX, color: 'text.secondary', borderBottom: 1, borderColor: 'divider', mb: 0.5 }}>
-      <Typography variant="caption">Material</Typography>
-      <Typography variant="caption" align="right">
-        Need
-      </Typography>
-      <Typography variant="caption" align="right">
-        Have
-      </Typography>
-      <Tooltip title={TO_GET_TIP}>
-        <Typography variant="caption" align="right">
-          To get
-        </Typography>
-      </Tooltip>
-      <Typography variant="caption" align="right">
-        Last paid
-      </Typography>
-      <Typography variant="caption" align="right">
-        Cost
-      </Typography>
+      {HEADS.map((h) => {
+        const label = (
+          <Typography variant="caption" align={h.col === 'material' ? undefined : 'right'}>
+            <SortLabel col={h.col} state={sort} testid={`tradeskill-plan-gather-sort-${h.col}`}>
+              {h.label}
+            </SortLabel>
+          </Typography>
+        )
+        return h.tip === undefined ? (
+          <Box key={h.col}>{label}</Box>
+        ) : (
+          <Tooltip key={h.col} title={h.tip}>
+            {label}
+          </Tooltip>
+        )
+      })}
     </Box>
   )
 }
@@ -141,6 +169,8 @@ export interface ItemPlanGatherProps {
 
 export function ItemPlanGather({ gather, item, onCount }: ItemPlanGatherProps): JSX.Element {
   const total = gatherTotalText(gather)
+  const sort = useColumnSort(TABLE_SORT_KEYS.tradeskillGather, GATHER_SORT)
+  const leaves = useMemo(() => sortByColumn(gather.leaves, sort.sort, gatherValue, (l) => l.node.name), [gather.leaves, sort.sort])
   return (
     <Paper variant="outlined" sx={{ p: 1.5, minWidth: 0 }} data-testid="tradeskill-plan-gather">
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mb: 0.75, flexWrap: 'wrap', rowGap: 0.5 }}>
@@ -155,8 +185,8 @@ export function ItemPlanGather({ gather, item, onCount }: ItemPlanGatherProps): 
         </Typography>
       ) : (
         <>
-          <Heads />
-          {gather.leaves.map((line) => (
+          <Heads sort={sort} />
+          {leaves.map((line) => (
             <LeafRow key={line.node.id} line={line} />
           ))}
           {total !== '' && (

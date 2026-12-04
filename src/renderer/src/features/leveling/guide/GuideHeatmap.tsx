@@ -16,8 +16,8 @@
 // The row light is a class on the row and each row is memoized, so a click redraws the lit row and
 // the row it left, not the table.
 
-import { memo, useMemo, type JSX, type KeyboardEvent } from 'react'
-import { Box, ButtonBase, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
+import { memo, useCallback, useMemo, type JSX, type KeyboardEvent } from 'react'
+import { Box, ButtonBase, Stack, Table, TableBody, TableCell, TableHead, TableRow, TableSortLabel, Typography } from '@mui/material'
 import {
   atCapColumn,
   formatGuideHours,
@@ -35,6 +35,8 @@ import { useRowFlash } from './useRowFlash'
 import type { WishDrop } from '@shared/levelingGuideZones'
 import type { VisitNote } from '@shared/levelingGuideRate'
 import { formatDate } from '../../../lib/formatDate'
+import { nextColumnSort, sortByColumn, TABLE_SORT_KEYS, type ColumnSort, type SortDir } from '@shared/tableSort'
+import { useSortPref } from '../../../lib/useTableSort'
 
 /** The at-cap column reads "At 50", "At 55" from Rulers of Kunark: the cap follows the date. */
 export const colLabel = (col: string): string => (col === atCapColumn() ? `At ${col}` : col)
@@ -173,6 +175,25 @@ interface RowData {
   cells: (CellView | null)[]
 }
 
+// THE SORT. The range heads change with "Group levels by", so the remembered column is any text and a
+// column the table no longer has reads as none. Zone sorts A to Z first; a range head (which also
+// picks the range) sorts its zones fastest first. With none, the zones keep the table's own order.
+const ZONE_COL = 'zone'
+const heatNatural = (key: string): SortDir => (key === ZONE_COL ? 'asc' : 'desc')
+
+function sanitizeHeatSort(raw: unknown): ColumnSort<string> | null {
+  if (raw === null || typeof raw !== 'object') return null
+  const o = raw as { key?: unknown; dir?: unknown }
+  if (typeof o.key !== 'string') return null
+  return { key: o.key, dir: o.dir === 'asc' || o.dir === 'desc' ? o.dir : heatNatural(o.key) }
+}
+
+function sortRows(rows: readonly RowData[], columns: readonly string[], sort: ColumnSort<string> | null): RowData[] {
+  const at = sort === null || sort.key === ZONE_COL ? -1 : columns.indexOf(sort.key)
+  if (sort === null || (sort.key !== ZONE_COL && at < 0)) return [...rows]
+  return sortByColumn(rows, sort, (r) => (at < 0 ? r.zone : r.cells[at]?.cell.rate), (r) => r.zone)
+}
+
 function rowsOf(table: GuideTable): RowData[] {
   const byKey = new Map(table.shown.map((c) => [`${c.zone}|${c.col}`, c]))
   return table.zones.map((zone) => ({
@@ -290,24 +311,33 @@ interface HeadProps {
   columns: readonly string[]
   sel: string | null
   onSelect: (col: string) => void
+  sort: ColumnSort<string> | null
+  onSort: (col: string) => void
 }
 
-/** The range heads; a click picks the range the ranked list below shows. */
-const HeatHead = memo(function HeatHead({ columns, sel, onSelect }: HeadProps): JSX.Element {
+/** The range heads; a click picks the range the ranked list below shows and sorts its zones. */
+const HeatHead = memo(function HeatHead({ columns, sel, onSelect, sort, onSort }: HeadProps): JSX.Element {
+  const arrow = (col: string): JSX.Element => (
+    <TableSortLabel active={sort?.key === col} direction={sort?.key === col ? sort.dir : heatNatural(col)} onClick={() => onSort(col)} data-testid={col === ZONE_COL ? 'guide-sort-zone' : 'guide-sort-col'} sx={{ ml: 0.25 }}>
+      {col === ZONE_COL ? 'Zone' : null}
+    </TableSortLabel>
+  )
   return (
     <TableRow>
-      <TableCell sx={CORNER_SX}>Zone</TableCell>
+      <TableCell sx={CORNER_SX}>{arrow(ZONE_COL)}</TableCell>
       {columns.map((col) => (
         <TableCell key={col} sx={COL_HEAD_SX}>
           <ButtonBase
             onClick={() => {
               onSelect(col)
+              if (sort?.key !== col) onSort(col)
             }}
             data-testid="guide-col"
             sx={sel === col ? COL_BTN_SEL_SX : COL_BTN_SX}
           >
             {colLabel(col)}
           </ButtonBase>
+          {sort?.key === col && arrow(col)}
         </TableCell>
       ))}
     </TableRow>
@@ -319,7 +349,9 @@ const NO_WISHES: readonly WishDrop[] = []
 function GuideHeatmap(props: HeatProps): JSX.Element {
   const { table, sel, onSelect, wishesFor } = props
   const { flashed, flash } = useRowFlash()
-  const rows = useMemo(() => rowsOf(table), [table])
+  const [sort, setSort] = useSortPref<ColumnSort<string> | null>(TABLE_SORT_KEYS.guideHeatmap, sanitizeHeatSort)
+  const onSort = useCallback((col: string): void => setSort(nextColumnSort(sort, col, heatNatural, null)), [sort, setSort])
+  const rows = useMemo(() => sortRows(rowsOf(table), table.columns, sort), [table, sort])
   // per zone, one list for the table's life: an empty list from the index is new on each call
   const wishes = useMemo(() => new Map(table.zones.map((z) => [z, wishesFor(z)])), [table, wishesFor])
   return (
@@ -327,7 +359,7 @@ function GuideHeatmap(props: HeatProps): JSX.Element {
       <Box sx={{ overflowX: 'auto', border: 1, borderColor: 'divider', borderRadius: 1 }}>
         <Table size="small" sx={HEAT_SX} data-testid="guide-heatmap">
           <TableHead>
-            <HeatHead columns={table.columns} sel={sel} onSelect={onSelect} />
+            <HeatHead columns={table.columns} sel={sel} onSelect={onSelect} sort={sort} onSort={onSort} />
           </TableHead>
           <TableBody>
             {rows.map((row) => (

@@ -62,7 +62,7 @@ function nextSort(s: RowSort, key: SortKey): RowSort {
   return nextColumnSort<SortKey>(s, key, FACTION_NATURAL)
 }
 function sanitizeFactionSort(raw: unknown): RowSort {
-  return sanitizeColumnSort<SortKey>(raw, ['name', 'regard', 'standing'], DEFAULT_SORT)
+  return sanitizeColumnSort<SortKey>(raw, ['name', 'ignore', 'regard', 'standing', 'ladder'], DEFAULT_SORT)
 }
 
 /** The row-filter STATE — the search, the toggles, and the race-chip reveal. `query` is the box's
@@ -137,8 +137,8 @@ function useTableRows(
   const { rows: rowFilters, sort, work: workFilters } = f
   const base = useMemo(() => deriveRows(all, workFilters, joins), [all, workFilters, joins])
   const visible = useMemo(
-    () => (all === null ? [] : visibleRows(all, rowFilters, sort)),
-    [all, rowFilters, sort]
+    () => (all === null ? [] : visibleRows(all, rowFilters, sort, workFilters.dontCare)),
+    [all, rowFilters, sort, workFilters.dontCare]
   )
   const derivedById = useMemo(
     () => narrowDerived(visible, base, { query: rowFilters.query, rewardsOnly: rowFilters.rewardsOnly }, joins),

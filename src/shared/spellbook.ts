@@ -50,8 +50,9 @@ import { spellMetricsForLevel } from './bestSpells'
 import { supersededKeys } from './spellRungs'
 import { levelCapNow } from './eraScope'
 import { SPELL_MAX_RANK, clampSpellRank } from './spellScale'
-import { compareStatKeys, type SpellStatGrant } from './spellStats'
+import { compareStatKeys, spellStatText, type SpellStatGrant } from './spellStats'
 import {
+  UPGRADE_CATEGORY_LABEL,
   UPGRADE_RATES,
   magnitudeRates,
   spellTierLadder,
@@ -155,6 +156,10 @@ export type SpellbookSort =
   | 'figure'
   | 'cast'
   | 'duration'
+  | 'kind'
+  | 'line'
+  | 'grants'
+  | 'upgrade'
 
 /** What the view asks for. Every field is AND-ed; an absent one filters nothing. */
 export interface SpellbookQuery {
@@ -463,7 +468,12 @@ const SORT_VALUE: Readonly<Record<SpellbookSort, (row: SpellbookRow) => number |
   duration: (r) => r.durationTicks ?? null,
   damage: (r) => r.damage ?? null,
   heal: (r) => r.heal ?? null,
-  figure: (r) => r.damage ?? r.heal ?? null
+  figure: (r) => r.damage ?? r.heal ?? null,
+  // every column sorts (owner, 2026-12-03): the text a cell shows, and the Upgrade column by how many gains it marks
+  kind: (r) => UPGRADE_CATEGORY_LABEL[r.category].toLowerCase(),
+  line: (r) => r.line?.toLowerCase() ?? null,
+  grants: (r) => (r.grants.length === 0 ? null : r.grants.map(spellStatText).join(', ').toLowerCase()),
+  upgrade: (r) => PAYOFF_MARKS.filter((m) => r.payoff[m.key] === true).length
 }
 
 function sortValue(row: SpellbookRow, by: SpellbookSort): number | string | null {

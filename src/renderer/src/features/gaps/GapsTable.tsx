@@ -275,10 +275,12 @@ function SortHeader({ sort, onSort, nameLead, figures }: { sort: GapSort; onSort
               {figures && key === 'zone' ? ZONE_LABEL_FIGURES : label}
             </TableSortLabel>
           </TableCell>,
-          // The Work column sits right after Name, as the row's buttons do.
+          // The Work column sits right after Name, as the row's buttons do; it sorts by the Done mark.
           i === 0 ? (
-            <TableCell key="work" sx={{ width: WORK_WIDTH, whiteSpace: 'nowrap' }}>
-              Work
+            <TableCell key="work" sortDirection={sort.key === 'work' ? sort.dir : false} sx={{ width: WORK_WIDTH, whiteSpace: 'nowrap' }}>
+              <TableSortLabel active={sort.key === 'work'} direction={sort.key === 'work' ? sort.dir : 'asc'} onClick={() => onSort('work')} data-testid="gaps-sort-work">
+                Work
+              </TableSortLabel>
             </TableCell>
           ) : null
         ])}

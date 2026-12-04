@@ -89,12 +89,11 @@ import type { GearColumnWidths } from './gearPrefs'
 import { GearRowCompare } from './GearCompareCard'
 import { GearHead } from './GearTableHead'
 import type { GearCompareData, GearViewRow } from './gearData'
-import type { GearSort, GearSortKey } from './gearFilter'
+import { classesCellText, type GearSort, type GearSortKey } from './gearFilter'
 import type { GearDerivedOpts } from '@shared/planner/gearScale'
 import { ownedCellText, ownedCellTitle, ownershipFor, type GearOwnershipMap } from './gearOwnership'
 // JOS-343 — the ONE wish control in the app, shared with the Exaltations donor row by owner ruling.
 import WishToggle from '../wishlist/WishToggle'
-import type { ClassAbbr } from '@shared/classCombo'
 import type { MobTarget } from '../mobs/mobTarget'
 import type { ZoneShort } from '@shared/maps'
 // The drop trio's doors (fork decision, kaltinril 2026-08-17) — both resolutions refuse-over-guess; see its header.
@@ -133,13 +132,6 @@ function OverflowCell({ values, open }: { values: readonly string[]; open?: () =
       {tail}
     </>
   )
-}
-
-/** Sixteen classes is `Class: ALL`, and sixteen chips would be the widest cell in the table. */
-function classText(classes: readonly ClassAbbr[]): string {
-  if (classes.length === 0) return ''
-  if (classes.length >= 16) return 'ALL'
-  return classes.join(' ')
 }
 
 export interface GearTableProps {
@@ -394,7 +386,7 @@ const GearLine = memo(function GearLine({
         {wish !== undefined && <WishButton row={row} wished={wished} onToggleWish={wish} />}
       </TableCell>
       <TableCell title={row.slots.join(' ')}>{row.slots.join(' ')}</TableCell>
-      <TableCell title={row.classes.join(' ')}>{classText(row.classes)}</TableCell>
+      <TableCell title={row.classes.join(' ')}>{classesCellText(row.classes)}</TableCell>
       {showDrops && (
         <>
           <TableCell data-testid="gear-cell-zone" title={row.dropZones.join(' · ')}>

@@ -32,7 +32,7 @@
 // what it personally cannot do). Showing the wiki rows unfiltered instead would answer a question
 // nobody asked while looking exactly like an answer to the one they did.
 
-import { type JSX } from 'react'
+import { type JSX, useMemo } from 'react'
 import {
   Box,
   Chip,
@@ -52,6 +52,15 @@ import type {
 } from '@shared/dataServer/protocol.generated'
 import { SpellTooltip } from '../../lib/SpellCard'
 import type { SpellCatalogueState } from './useSpellCatalogue'
+import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
+import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
+import { SortHeadCell } from '../../lib/SortHeadCell'
+
+type CatalogueSort = 'level' | 'name'
+// The engine's order (level descending) until a header is clicked. A header re-orders the rows the
+// engine served; past the window the note already asks for a narrower search.
+const CATALOGUE_SORT: ColumnSortSpec<CatalogueSort> = { keys: ['level', 'name'], initial: null, natural: namesUpNumbersDown<CatalogueSort>(['name']) }
+const catalogueValue = (r: SpellCatalogueRow, key: CatalogueSort): SortValue => (key === 'level' ? r.level : r.name)
 
 /** The control's own value for "do not filter by type at all" — the default, and the disengaged state. */
 export const ALL_TYPES = ''
@@ -255,7 +264,9 @@ export function BestSpellsCatalogue({
   scoped,
   onScoped
 }: BestSpellsCatalogueProps): JSX.Element {
-  const rows = state.result?.spells ?? []
+  const served = state.result?.spells
+  const sortState = useColumnSort(TABLE_SORT_KEYS.bestSpellsCatalogue, CATALOGUE_SORT)
+  const rows = useMemo(() => sortByColumn(served ?? [], sortState.sort, catalogueValue, (r) => r.name), [served, sortState.sort])
   const total = state.result?.total ?? 0
   return (
     <Box
@@ -288,8 +299,12 @@ export function BestSpellsCatalogue({
         <Table size="small" sx={{ tableLayout: 'fixed' }}>
           <TableHead>
             <TableRow>
-              <TableCell sx={{ width: '22%', fontSize: 10, px: 0.5, py: 0.25 }}>Level</TableCell>
-              <TableCell sx={{ width: '78%', fontSize: 10, px: 0.5, py: 0.25 }}>Spell</TableCell>
+              <SortHeadCell col="level" state={sortState} testid="best-spells-catalogue-sort-level" sx={{ width: '22%', fontSize: 10, px: 0.5, py: 0.25 }}>
+                Level
+              </SortHeadCell>
+              <SortHeadCell col="name" state={sortState} testid="best-spells-catalogue-sort-name" sx={{ width: '78%', fontSize: 10, px: 0.5, py: 0.25 }}>
+                Spell
+              </SortHeadCell>
             </TableRow>
           </TableHead>
           <TableBody>

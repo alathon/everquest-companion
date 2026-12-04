@@ -18,6 +18,7 @@ import type { AaRanked } from './aaRanks'
 import type { AaSection } from './aaTable.generated'
 import type { ClassAbbr } from './classCombo'
 import { classAbbrForDisplayName, classDisplayName } from './spellLevels'
+import { compareSortValues, type SortValue } from './tableSort'
 
 export type AaFit = ArchetypeFit
 
@@ -117,27 +118,44 @@ export function aaWithinLevel(b: AaBoardRow, maxLevel: number | null): boolean {
 }
 
 /** How a list's rows are ordered inside each group: the wiki's order, or by name or level. */
+/** Every list column sorts (owner, 2026-12-03); `wiki` is the source order. */
+export type AaSortKey = 'wiki' | 'name' | 'level' | 'ranks' | 'have' | 'effect' | 'points' | 'next'
+export const AA_SORT_KEYS: readonly AaSortKey[] = ['wiki', 'name', 'level', 'ranks', 'have', 'effect', 'points', 'next']
+
 export interface AaSort {
-  key: 'wiki' | 'name' | 'level'
+  key: AaSortKey
   dir: 'asc' | 'desc'
 }
 
 export const AA_WIKI_ORDER: AaSort = { key: 'wiki', dir: 'asc' }
 
+/** What a list column shows for a row: Have is the rank held (unknown on a '-', '?' or removed row),
+ *  Points the cost's total, Next the next rank's price while one can be bought. */
+const AA_SORT_VALUE: Record<Exclude<AaSortKey, 'wiki'>, (b: AaBoardRow) => SortValue> = {
+  name: (b) => b.r.key,
+  level: (b) => aaStartLevel(b),
+  ranks: (b) => b.max,
+  have: (b) => ((b.usable || b.elsewhere) && b.r.row.removed === undefined && b.r.unknown !== true ? b.r.rank : null),
+  effect: (b) => b.effect.label,
+  points: (b) => (b.cost !== null && b.usable ? b.cost.total : null),
+  next: (b) => (b.buyable ? b.cost?.next : null)
+}
+
 /**
  * Each group's rows in the sort's order; the groups themselves stay where they are (a class stays a
- * class). A row whose level the wiki does not state clearly sorts after every stated one, either way;
- * ties keep the wiki's order.
+ * class). A row whose value the list does not state (a level the wiki does not state clearly) sorts
+ * after every stated one, either way; ties keep the wiki's order.
  */
 export function aaSortGroups(groups: readonly AaListGroup[], sort: AaSort): AaListGroup[] {
-  if (sort.key === 'wiki') return [...groups]
+  const key = sort.key
+  if (key === 'wiki') return [...groups]
   const sign = sort.dir === 'asc' ? 1 : -1
+  const unknown = (v: SortValue): boolean => v === null || v === undefined
   const cmp = (a: AaBoardRow, b: AaBoardRow): number => {
-    if (sort.key === 'name') return sign * a.r.key.localeCompare(b.r.key)
-    const la = aaStartLevel(a)
-    const lb = aaStartLevel(b)
-    if (la === null || lb === null) return (la === null ? 1 : 0) - (lb === null ? 1 : 0)
-    return sign * (la - lb)
+    const va = AA_SORT_VALUE[key](a)
+    const vb = AA_SORT_VALUE[key](b)
+    if (unknown(va) || unknown(vb)) return Number(unknown(va)) - Number(unknown(vb))
+    return sign * compareSortValues(va, vb)
   }
   return groups.map((g) => ({ ...g, rows: [...g.rows].sort(cmp) }))
 }

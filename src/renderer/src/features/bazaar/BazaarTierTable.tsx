@@ -4,9 +4,19 @@
 
 import { type JSX } from 'react'
 import { Box, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
-import { formatPlat, type CombinedTiers } from '@shared/bazaar'
+import { formatPlat, type CombinedTiers, type TierLine } from '@shared/bazaar'
+import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
+import { SortHeadCell } from '../../lib/SortHeadCell'
+import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
+
+type TierCol = 'tier' | 'asking' | 'offered' | 'offers' | 'estimate'
+// The tiers start in their own order, lowest first: the Tier column ascending.
+const SORT: ColumnSortSpec<TierCol> = { keys: ['tier', 'asking', 'offered', 'offers', 'estimate'], initial: { key: 'tier', dir: 'asc' }, natural: namesUpNumbersDown<TierCol>(['tier']) }
+const value = (t: TierLine, k: TierCol): SortValue => t[k]
 
 export default function BazaarTierTable({ c }: { c: CombinedTiers }): JSX.Element {
+  const sort = useColumnSort(TABLE_SORT_KEYS.bazaarTiers, SORT)
+  const tiers = sortByColumn(c.tiers, sort.sort, value, (t) => t.tier)
   return (
     <Box data-testid="bazaar-tiers">
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
@@ -15,15 +25,25 @@ export default function BazaarTierTable({ c }: { c: CombinedTiers }): JSX.Elemen
       <Table size="small" sx={{ maxWidth: 560 }}>
         <TableHead>
           <TableRow>
-            <TableCell>Tier</TableCell>
-            <TableCell align="right">Asking</TableCell>
-            <TableCell align="right">Offered</TableCell>
-            <TableCell align="right">Offers</TableCell>
-            <TableCell align="right">Estimate</TableCell>
+            <SortHeadCell col="tier" state={sort} testid="bazaar-tiers-sort-tier">
+              Tier
+            </SortHeadCell>
+            <SortHeadCell col="asking" state={sort} align="right" testid="bazaar-tiers-sort-asking">
+              Asking
+            </SortHeadCell>
+            <SortHeadCell col="offered" state={sort} align="right" testid="bazaar-tiers-sort-offered">
+              Offered
+            </SortHeadCell>
+            <SortHeadCell col="offers" state={sort} align="right" testid="bazaar-tiers-sort-offers">
+              Offers
+            </SortHeadCell>
+            <SortHeadCell col="estimate" state={sort} align="right" testid="bazaar-tiers-sort-estimate">
+              Estimate
+            </SortHeadCell>
           </TableRow>
         </TableHead>
         <TableBody>
-          {c.tiers.map((t) => (
+          {tiers.map((t) => (
             <TableRow key={t.tier}>
               <TableCell>+{t.tier}</TableCell>
               <TableCell align="right">{formatPlat(t.asking)}</TableCell>

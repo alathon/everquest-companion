@@ -18,7 +18,10 @@ import {
 } from '@mui/material'
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
 import ScienceOutlinedIcon from '@mui/icons-material/ScienceOutlined'
-import type { ActiveBuff, BuffsSnap, MessageOverlay, OverlayVerdict } from '@shared/types'
+import type { ActiveBuff, BuffsSnap, MessageOverlay, OverlayMessage, OverlayVerdict } from '@shared/types'
+import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
+import { SortHeadCell } from '../../lib/SortHeadCell'
+import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import { MESSAGE_OVERLAY_MODULE } from '@shared/buffsMessageOverlay'
 import { useModule } from '../../lib/useModule'
 import { LogReadInline } from '../../components/LogReadInline'
@@ -74,24 +77,38 @@ function OverlayDiagnostics(): JSX.Element {
   )
 }
 
+type MessageCol = 'text' | 'role' | 'verdict' | 'n' | 'spells'
+const MESSAGE_SORT: ColumnSortSpec<MessageCol> = { keys: ['text', 'role', 'verdict', 'n', 'spells'], initial: null, natural: namesUpNumbersDown<MessageCol>(['text', 'role', 'verdict', 'spells']) }
+function messageValue(m: OverlayMessage, k: MessageCol): SortValue {
+  if (k === 'text' || k === 'role') return m[k]
+  if (k === 'verdict') return VERDICT_LABEL[m.verdict]
+  return k === 'n' ? m.total : m.spells[0]?.spell
+}
+
 /** The overlay's table: its own module, apart from `buffs` (shared/buffsMessageOverlay.ts). */
 function OverlayTable(): JSX.Element {
   const overlay = useModule<MessageOverlay>(MESSAGE_OVERLAY_MODULE)
+  const sort = useColumnSort(TABLE_SORT_KEYS.buffMessages, MESSAGE_SORT)
   const rows = useMemo(
     // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3: no served view source answers this yet, so the renderer still derives OverlayMessage. Becomes a view descriptor when the source lands.
-    () => (overlay?.messages ?? []).filter((m) => m.verdict !== 'unknown').slice(0, 200),
-    [overlay]
+    () => sortByColumn((overlay?.messages ?? []).filter((m) => m.verdict !== 'unknown'), sort.sort, messageValue, (m) => m.text).slice(0, 200),
+    [overlay, sort.sort]
+  )
+  const head = (col: MessageCol, text: string): JSX.Element => (
+    <SortHeadCell col={col} state={sort} align={col === 'n' ? 'right' : undefined} testid={`buff-messages-sort-${col}`}>
+      {text}
+    </SortHeadCell>
   )
   return (
     <Paper variant="outlined" sx={{ mt: 1, p: 1, maxHeight: 380, overflow: 'auto' }}>
       <Table size="small" sx={{ '& td, & th': { py: 0.4, fontSize: 12 } }}>
         <TableHead>
           <TableRow>
-            <TableCell>Message</TableCell>
-            <TableCell>role</TableCell>
-            <TableCell>verdict</TableCell>
-            <TableCell align="right">n</TableCell>
-            <TableCell>spell(s) · count</TableCell>
+            {head('text', 'Message')}
+            {head('role', 'role')}
+            {head('verdict', 'verdict')}
+            {head('n', 'n')}
+            {head('spells', 'spell(s) · count')}
           </TableRow>
         </TableHead>
         <TableBody>

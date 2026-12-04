@@ -717,7 +717,7 @@ export function gapZone(row: GapRow): string {
 
 // ---- sorting the table (owner ask, 2026-10-13: every column sorts) ----
 
-export type GapSortKey = 'name' | 'kinds' | 'zone' | 'count' | 'first' | 'last' | 'todo'
+export type GapSortKey = 'name' | 'work' | 'kinds' | 'zone' | 'count' | 'first' | 'last' | 'todo'
 export interface GapSort {
   key: GapSortKey
   dir: 'asc' | 'desc'
@@ -725,13 +725,15 @@ export interface GapSort {
 /** The engine's own order: most mentioned first. */
 export const DEFAULT_GAP_SORT: GapSort = { key: 'count', dir: 'desc' }
 
-/** A column's first click: counts and dates biggest or newest first, text A to Z. */
+/** A column's first click: counts and dates biggest or newest first, Done rows first, text A to Z. */
 export function firstGapSortDir(key: GapSortKey): GapSort['dir'] {
-  return key === 'count' || key === 'first' || key === 'last' ? 'desc' : 'asc'
+  return key === 'count' || key === 'first' || key === 'last' || key === 'work' ? 'desc' : 'asc'
 }
 
-function gapSortValue(r: GapRow, key: GapSortKey, verdicts: GapVerdicts): string | number {
+function gapSortValue(r: GapRow, key: GapSortKey, verdicts: GapVerdicts, done: ReadonlySet<string>): string | number {
   if (key === 'count') return r.count
+  // The Work column's one state is its Done mark (owner, 2026-12-03: every column sorts).
+  if (key === 'work') return done.has(doneKey(r)) ? 1 : 0
   if (key === 'name') return r.name.toLowerCase()
   if (key === 'kinds') return r.kinds.join(', ')
   // By the zone it was named in most, A to Z; a row with no zone sorts first.
@@ -742,10 +744,10 @@ function gapSortValue(r: GapRow, key: GapSortKey, verdicts: GapVerdicts): string
 }
 
 /** The rows in the table's order. A tie keeps the engine's order, so equal rows never shuffle. */
-export function sortGaps(rows: readonly GapRow[], sort: GapSort, verdicts: GapVerdicts = {}): GapRow[] {
+export function sortGaps(rows: readonly GapRow[], sort: GapSort, verdicts: GapVerdicts = {}, done: ReadonlySet<string> = new Set()): GapRow[] {
   const sign = sort.dir === 'asc' ? 1 : -1
   return rows
-    .map((r, i) => ({ r, i, v: gapSortValue(r, sort.key, verdicts) }))
+    .map((r, i) => ({ r, i, v: gapSortValue(r, sort.key, verdicts, done) }))
     .sort((a, b) => {
       const c = typeof a.v === 'number' && typeof b.v === 'number' ? a.v - b.v : String(a.v).localeCompare(String(b.v))
       return c !== 0 ? c * sign : a.i - b.i

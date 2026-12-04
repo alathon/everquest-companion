@@ -26,7 +26,7 @@ import type { RowSort, SortKey } from './factionDerive'
 import type { SlotFilter } from './factionFilters'
 import { useUnlockLink } from '../../lib/unlockLink'
 
-/** The table's header: three sortable columns (Faction, Regard, Standing) and the ladder's. */
+/** The table's header: every column sorts (Faction, Ignore, Regard, Standing, On the ladder). */
 export function FactionTableHead({
   sort,
   onSort
@@ -52,12 +52,10 @@ export function FactionTableHead({
     <TableHead>
       <TableRow>
         {cell('name', 'Faction')}
-        <TableCell padding="none" align="center">
-          Ignore
-        </TableCell>
+        {cell('ignore', 'Ignore')}
         {cell('regard', 'Regard')}
         {cell('standing', 'Standing', 'right')}
-        <TableCell>On the ladder</TableCell>
+        {cell('ladder', 'On the ladder')}
       </TableRow>
     </TableHead>
   )

@@ -3,14 +3,26 @@
 // the file itself, page 1 included, so what the game has can always be looked up (owner,
 // 2026-11-20: the table the three-tab screen had is kept, not dropped).
 
-import { type JSX, useState } from 'react'
+import { type JSX, useMemo, useState } from 'react'
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import { trimLines } from '@shared/macros/socials'
 import type { CharacterFileMacros } from '@shared/macros/types'
 import { MONO_SX, Quiet } from './macroParts'
+import { SortHeadCell } from '../../lib/SortHeadCell'
+import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
+import { sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
+
+type GameNowCol = 'button' | 'name' | 'commands'
+type GameMacro = CharacterFileMacros['macros'][number]
+/** Every column sorts (owner, 2026-12-03); the rows start in the file's own order. A position reads up. */
+const GAME_NOW_SORT: ColumnSortSpec<GameNowCol> = { keys: ['button', 'name', 'commands'], initial: null, natural: () => 'asc' }
+const gameNowValue = (m: GameMacro, key: GameNowCol): SortValue =>
+  key === 'button' ? m.page * 1000 + m.button : key === 'name' ? m.name : trimLines(m.lines).join(' ')
 
 export function GameNow({ file }: { file: CharacterFileMacros }): JSX.Element {
   const [open, setOpen] = useState(false)
+  const sort = useColumnSort(TABLE_SORT_KEYS.macrosGameNow, GAME_NOW_SORT)
+  const macros = useMemo(() => sortByColumn(file.macros, sort.sort, gameNowValue, (m) => m.page * 1000 + m.button), [file.macros, sort.sort])
   const close = (): void => {
     setOpen(false)
   }
@@ -37,13 +49,19 @@ export function GameNow({ file }: { file: CharacterFileMacros }): JSX.Element {
             <Table size="small">
               <TableHead>
                 <TableRow>
-                  <TableCell>Button</TableCell>
-                  <TableCell>Name</TableCell>
-                  <TableCell>Commands</TableCell>
+                  <SortHeadCell col="button" state={sort} testid="macro-game-now-sort-button">
+                    Button
+                  </SortHeadCell>
+                  <SortHeadCell col="name" state={sort} testid="macro-game-now-sort-name">
+                    Name
+                  </SortHeadCell>
+                  <SortHeadCell col="commands" state={sort} testid="macro-game-now-sort-commands">
+                    Commands
+                  </SortHeadCell>
                 </TableRow>
               </TableHead>
               <TableBody>
-                {file.macros.map((m) => (
+                {macros.map((m) => (
                   <TableRow key={`${String(m.page)}:${String(m.button)}`} data-testid="macro-game-now-row">
                     <TableCell sx={{ whiteSpace: 'nowrap', verticalAlign: 'top' }}>
                       Page {m.page}, button {m.button}

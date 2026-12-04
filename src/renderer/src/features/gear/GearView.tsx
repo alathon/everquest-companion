@@ -162,7 +162,7 @@ import {
   useOwnedOrLooted,
   useUpgradeState
 } from './gearData'
-import { equippedHaste, uncountedNote, type GearOwnershipMap } from './gearOwnership'
+import { equippedHaste, ownedCellText, ownershipFor, uncountedNote, type GearOwnershipMap } from './gearOwnership'
 import type { OwnershipEntry } from '@shared/planner/ownership'
 import type { GearRow } from '@shared/planner/gear'
 import {
@@ -176,7 +176,8 @@ import {
   type GearFilterDeps,
   type GearFilters,
   type GearSort,
-  type GearSortKey
+  type GearSortKey,
+  type GearSortMarks
 } from './gearFilter'
 
 /** The plus-state as one primitive, so `useDeferredValue` has something it can actually compare. */
@@ -194,9 +195,14 @@ function parseStateKey(key: string): ItemUpgradeState {
  *  Names read A→Z — the item's, the zone's and the mob's alike; every number reads best-first,
  *  which for WEIGHT and DELAY is still "most" — this table states what an item HAS, and inverting
  *  two columns' defaults would be a preference the user can express in one click anyway. */
-const GEAR_NATURAL = namesUpNumbersDown<GearSortKey>(['name', 'zone', 'mob'])
+const GEAR_NATURAL = namesUpNumbersDown<GearSortKey>(['name', 'zone', 'mob', 'slot', 'classes', 'owned'])
 function nextSort(sort: GearSort, key: GearSortKey): GearSort {
   return nextColumnSort<GearSortKey>(sort, key, GEAR_NATURAL)
+}
+
+/** What the Wish list and Owned columns sort by: the wish list and the Owned cell's own text. */
+function useSortMarks(wished: ReadonlySet<string>, map: GearOwnershipMap | null): GearSortMarks {
+  return useMemo(() => ({ wished, ownedText: (row: GearRow) => (map === null ? '' : ownedCellText(ownershipFor(map, row))) }), [wished, map])
 }
 
 interface TableState {
@@ -251,9 +257,9 @@ function useTableRows(
   rows: readonly GearViewRow[],
   state: ItemUpgradeState,
   filters: GearFilters,
-  opts: { sort: GearSort; deps: GearFilterDeps; chosen: GearSortKey[] | null; showDrops: boolean }
+  opts: { sort: GearSort; deps: GearFilterDeps; chosen: GearSortKey[] | null; showDrops: boolean; marks: GearSortMarks }
 ): TableState {
-  const { sort, deps, chosen, showDrops } = opts
+  const { sort, deps, chosen, showDrops, marks } = opts
   // The index is one array per window, the plus-state is two numbers, and the two together are the
   // whole of what a scaled row is.
   const scaled = kept(SCALED, [rows, state.full, state.fraction], () => scaleAll(rows, state))
@@ -272,7 +278,9 @@ function useTableRows(
   // (`readsDerivedOpts`): an AC sort is the same order whatever the dump says about haste.
   const derived = derivedOpts(filters, deps.ownedHaste, deps.tier)
   const knobs = readsDerivedOpts(inForce.key) ? [derived.ignoreHaste, derived.ownedHaste, derived.classes?.join(' '), derived.tier] : []
-  const sorted = kept(SORTED, [filtered, inForce.key, inForce.dir, ...knobs], () => sortGearRows(filtered, inForce, derived))
+  // The Wish list and Owned sorts read the host's answers, so those join the key only under them.
+  const marked = inForce.key === 'wish' ? [marks.wished] : inForce.key === 'owned' ? [marks.ownedText] : []
+  const sorted = kept(SORTED, [filtered, inForce.key, inForce.dir, ...knobs, ...marked], () => sortGearRows(filtered, inForce, derived, marks))
   // WHY THE LIST IS EMPTY, when it is (the JOS-67 law: a filter that can hide everything must be
   // able to admit it). THREE filters can do it without the user having chosen them in the moment:
   // the era one, which is on by DEFAULT rather than by choice; the Owned one, which is one click
@@ -633,7 +641,8 @@ export default function GearView({ onOpenLoot, onOpenMob, onOpenMapZone }: GearV
   // BEST reads the Best in slot tab's board (useBisData.ts), the same answer that tab ranks by.
   const tier = useTierScoring(rows, classes.classes)
   const deps = useMemo(() => ({ ...era, ...owned, ownedHaste, tier }), [era, owned, ownedHaste, tier])
-  const table = useTableRows(rows, state, filters, { sort, deps, chosen: prefs.columns, showDrops: prefs.dropCols })
+  const marks = useSortMarks(wishes.wished, ownership.map)
+  const table = useTableRows(rows, state, filters, { sort, deps, chosen: prefs.columns, showDrops: prefs.dropCols, marks })
   const win = useWindowedRows({ count: table.rows.length, rowHeight: ROW_HEIGHT, scrollRef })
   const hint = useOwnedHint(ownership)
   // STABLE while the sort is, so `GearHead`'s memo holds across scroll ticks — an inline arrow

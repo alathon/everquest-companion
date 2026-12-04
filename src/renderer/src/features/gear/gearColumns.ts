@@ -58,7 +58,7 @@ import {
 } from '../../../../shared/planner/gear'
 import type { GearDerivedOpts } from '../../../../shared/planner/gearScale'
 import { skillModsText, skillModsTitle } from '../../../../shared/planner/skillMod'
-import { isDropSortKey, sortValue, type GearSort, type GearSortKey } from './gearFilter'
+import { isDropSortKey, isListSortKey, sortValue, type GearSort, type GearSortKey } from './gearFilter'
 
 /**
  * The columns that are always there: armour, the two pools every class reads, and the weapon
@@ -307,7 +307,7 @@ export function visibleColumns(sort: GearSort): GearColumn[] {
   // by the table itself — so it seeds nothing here.
   // Nor does a two-unit column: core plus it is past the percentage line, and the seed never is.
   // It is drawn when picked; a sort on it with nothing picked falls to a drawn column (`sortWithin`).
-  const seeds = sort.key !== 'name' && !isDropSortKey(sort.key) && columnUnits(sort.key) === 1
+  const seeds = sort.key !== 'name' && !isDropSortKey(sort.key) && !isListSortKey(sort.key) && columnUnits(sort.key) === 1
   if (seeds && !keys.includes(sort.key)) keys.push(sort.key)
   return keys.map(column)
 }
@@ -339,7 +339,7 @@ export function columnsFor(chosen: readonly GearSortKey[] | null, sort: GearSort
  * 2026-08-18 and the unit test kept calling it with two, which is `undefined` - falsy by luck.)
  */
 export function sortWithin(sort: GearSort, columns: readonly GearColumn[], showDrops = false): GearSort {
-  if (sort.key === 'name' || columns.some((c) => c.key === sort.key)) return sort
+  if (sort.key === 'name' || isListSortKey(sort.key) || columns.some((c) => c.key === sort.key)) return sort
   // A drop-trio sort's column is the trio itself — valid exactly while the trio is drawn, and it
   // falls with the trio for the same reason a removed numeric column takes its sort down.
   if (isDropSortKey(sort.key) && showDrops) return sort

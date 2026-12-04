@@ -16,6 +16,23 @@ import type { TierChip, TierSetup } from '@shared/planner/tierChips'
 import { statCapCaption, type StatCap } from '@shared/reincarnationCap'
 import { CAPPED_ATTRIBUTES, LEGENDS_STAT_CAP, tankResistTargets, withCaps, type BisPrefs } from './bisPrefs'
 import type { TotalsRow } from './bisText'
+import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
+import { SortHeadCell } from '../../lib/SortHeadCell'
+import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
+
+type TotalsCol = 'stat' | 'tier' | 'best' | 'worn' | 'cap'
+// The rows start best lane first; Tier sorts by that lane order, Unassigned last.
+const SORT: ColumnSortSpec<TotalsCol> = { keys: ['stat', 'tier', 'best', 'worn', 'cap'], initial: null, natural: namesUpNumbersDown<TotalsCol>(['stat', 'tier']) }
+const shown = (text: string): number | null => {
+  const n = Number.parseFloat(text)
+  return Number.isFinite(n) ? n : null
+}
+function totalsValue(r: TotalsRow, k: TotalsCol, laneRank: ReadonlyMap<string, number>, targets: boolean): SortValue {
+  if (k === 'stat') return r.label
+  if (k === 'tier') return r.tier === 'Off' ? null : laneRank.get(r.tier)
+  if (k === 'cap') return targets ? r.capValue : shown(r.cap)
+  return shown(r[k])
+}
 
 export interface BisTargetsProps {
   rows: readonly TotalsRow[]
@@ -94,21 +111,35 @@ function Toolbar({ prefs, setPrefs, setup, statCap: inForce }: Omit<BisTargetsPr
 
 export default function BisTargets({ rows, plus, prefs, setPrefs, setup, statCap }: BisTargetsProps): JSX.Element {
   const onSet = (chip: TierChip, v: number | undefined): void => setPrefs(withCaps(prefs, setup, { [chip]: v }))
+  const sort = useColumnSort(TABLE_SORT_KEYS.bisTotals, SORT)
+  const laneRank = new Map<string, number>()
+  for (const r of rows) if (!laneRank.has(r.tier)) laneRank.set(r.tier, laneRank.size)
+  const sorted = sortByColumn(rows, sort.sort, (r, k) => totalsValue(r, k, laneRank, prefs.targets), (r) => r.label)
   return (
     <Stack spacing={1}>
       <Toolbar prefs={prefs} setPrefs={setPrefs} setup={setup} statCap={statCap} />
       <Table size="small" data-testid="bis-totals">
         <TableHead>
           <TableRow>
-            <TableCell>Stat</TableCell>
-            <TableCell>Tier</TableCell>
-            <TableCell align="right">{`Best in slot (+${String(plus)})`}</TableCell>
-            <TableCell align="right">{`Worn (+${String(plus)})`}</TableCell>
-            <TableCell align="right">{prefs.targets ? 'Target' : 'Cap'}</TableCell>
+            <SortHeadCell col="stat" state={sort} testid="bis-totals-sort-stat">
+              Stat
+            </SortHeadCell>
+            <SortHeadCell col="tier" state={sort} testid="bis-totals-sort-tier">
+              Tier
+            </SortHeadCell>
+            <SortHeadCell col="best" state={sort} align="right" testid="bis-totals-sort-best">
+              {`Best in slot (+${String(plus)})`}
+            </SortHeadCell>
+            <SortHeadCell col="worn" state={sort} align="right" testid="bis-totals-sort-worn">
+              {`Worn (+${String(plus)})`}
+            </SortHeadCell>
+            <SortHeadCell col="cap" state={sort} align="right" testid="bis-totals-sort-cap">
+              {prefs.targets ? 'Target' : 'Cap'}
+            </SortHeadCell>
           </TableRow>
         </TableHead>
         <TableBody>
-          {rows.map((r) => (
+          {sorted.map((r) => (
             <TableRow key={r.chip}>
               <TableCell>{r.label}</TableCell>
               <TableCell>{r.tier === 'Off' ? 'Unassigned' : r.tier}</TableCell>

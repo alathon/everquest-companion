@@ -63,6 +63,14 @@ import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { normalizeQuery } from '../../lib/search'
 import { useWindowedRows } from '../../lib/useWindowedRows'
 import { useRememberedSearch } from '../gear/useAreaMemory'
+import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
+import { SortHeadCell } from '../../lib/SortHeadCell'
+import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
+
+type CarryCol = 'name' | 'location' | 'count'
+// The rows start in the file's own order (bag by bag); a third click on a column returns to it.
+const SORT: ColumnSortSpec<CarryCol> = { keys: ['name', 'location', 'count'], initial: null, natural: namesUpNumbersDown<CarryCol>(['name', 'location']) }
+const carryValue = (r: CarryRow, k: CarryCol): SortValue => r[k]
 
 /** Where the chip choice is remembered. Renderer-only and machine-local, like `eq.view`. */
 const LANE_KEY = 'eq.character.carryLane'
@@ -187,13 +195,15 @@ export default function CarryAll({ carry }: { carry: CarryAllData }): JSX.Elemen
     else localStorage.setItem(LANE_KEY, id)
   }, [])
 
+  const sort = useColumnSort(TABLE_SORT_KEYS.carryAll, SORT)
   const rows = useMemo(() => {
     const q = normalizeQuery(deferred)
     // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3: no served view source answers this yet, so the renderer still derives CarryRow. Becomes a view descriptor when the source lands.
-    return carry.rows.filter(
+    const kept = carry.rows.filter(
       (r) => (lane === null || r.lane === lane) && (q === '' || r.searchKey.includes(q))
     )
-  }, [carry.rows, lane, deferred])
+    return sortByColumn(kept, sort.sort, carryValue, (r) => r.name)
+  }, [carry.rows, lane, deferred, sort.sort])
 
   const win = useWindowedRows({ count: rows.length, rowHeight: ROW_HEIGHT, scrollRef })
 
@@ -256,11 +266,15 @@ export default function CarryAll({ carry }: { carry: CarryAllData }): JSX.Elemen
           <TableHead>
             <TableRow>
               {/* No width on Item: the name takes whatever the two stated columns leave. */}
-              <TableCell>Item</TableCell>
-              <TableCell sx={{ width: '38%' }}>Location</TableCell>
-              <TableCell align="right" sx={{ width: 72 }}>
+              <SortHeadCell col="name" state={sort} testid="character-carry-sort-name">
+                Item
+              </SortHeadCell>
+              <SortHeadCell col="location" state={sort} sx={{ width: '38%' }} testid="character-carry-sort-location">
+                Location
+              </SortHeadCell>
+              <SortHeadCell col="count" state={sort} align="right" sx={{ width: 72 }} testid="character-carry-sort-count">
                 Count
-              </TableCell>
+              </SortHeadCell>
             </TableRow>
           </TableHead>
           <TableBody>

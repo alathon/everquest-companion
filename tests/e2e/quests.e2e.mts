@@ -11,7 +11,8 @@
  * recipe and Back returns to the quest with its panel, Hide complete hides finished steps (a fresh tick
  * after a wait, an untick within it keeps the step), a log line reaches a graph node, the Plan page's
  * folds and its Graph / List row directly on the graph (questPlanTidySteps.mts), and the item card on
- * next-in-chain names (questNextHoverSteps.mts). What
+ * next-in-chain names (questNextHoverSteps.mts), the list's Level header sorting and the Monk Epic
+ * Quest row naming its final reward (questSortSteps.mts). What
  * the folds compute (browse order, graph layout, step states) is unit-tested in tests/*.test.mts.
  *
  * Quest and item names come from the committed quest data (Zimel's Blades (SoulFire)); the loot
@@ -29,6 +30,7 @@ import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs
 import { NODE, QUEST, SEARCH, nodeSel, openQuest, shoot, stepCraftLink, stepFold, stepHideCarries, stepNextInChain, stepNotInGame, stepNote, stepQuestFirstNode, stepRowPlan, stepZoneChip, stepZoneChipUnknown } from './questsSteps.mjs'
 import { stepPlanTidy } from './questPlanTidySteps.mjs'
 import { stepNextHover } from './questNextHoverSteps.mjs'
+import { stepFinalReward, stepLevelSort } from './questSortSteps.mjs'
 import { stepStartLocCopy } from './questCopyLocSteps.mjs'
 
 const ROW = '[data-testid="quests-row"]'
@@ -385,6 +387,8 @@ async function main(): Promise<void> {
       await page.waitForSelector('[data-testid="nav-overview"]', { timeout: 60_000 })
       if (!(await openTab(page))) throw new Error('the Quests tab never listed quests - nothing below can be asserted')
       await stepZoneChipUnknown(page)
+      await stepLevelSort(page)
+      await stepFinalReward(page)
       await stepSearch(page)
       await stepQuestFirstNode(page)
       await stepRowPlan(page)

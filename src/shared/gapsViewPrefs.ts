@@ -11,7 +11,7 @@ export const GAP_DOMAIN_KEY = 'eq.gaps.domain'
 /** Where the sort order is remembered, `count desc`. */
 export const GAP_SORT_KEY = 'eq.gaps.sort'
 
-const SORT_KEYS: readonly GapSortKey[] = ['name', 'kinds', 'zone', 'count', 'first', 'last', 'todo']
+const SORT_KEYS: readonly GapSortKey[] = ['name', 'work', 'kinds', 'zone', 'count', 'first', 'last', 'todo']
 
 /** The stored domain tab; Items when absent or not a domain this build has. */
 export function gapDomainOf(raw: string | null): GapDomain {
