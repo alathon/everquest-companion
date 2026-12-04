@@ -5362,3 +5362,28 @@ test that failed before the fix.
   `.filter`/`.reduce` over collection types in `features/collections/`.
 - Not knowable before 2026-12-08: "In collection" per item, "On pet", and every reward. The reward box
   names the chapter's achievement (`Collections: <chapter>`) and says the reward is not in the files.
+
+## Live tabs rendering (2026-12-03, branch `eff-livetabs-1203`; audits/2026-12-03-efficiency-review.md)
+
+- **`useWindowedRows().scrollTop` moves a row at a time.** State is written only when the first row or
+  the top changes (`sameWindowRow`). `floor(scrollTop / rowHeight)` and `scrollTop > 0` stay exact for a
+  list at the top of its scroller; a consumer that needs the pixel reads the element (RecipeTable parks
+  from its own `onScroll`). Do not key new logic on the hook's raw pixel.
+- **`createFeed(..., hold)` skips an answer deep-equal to the one on screen.** A surface that draws a
+  wall-clock value at render time (Combat's "4 minutes ago") must pass a finite `holdSameMs` (Combat:
+  `IDLE_POLL_MS`), or it freezes. The Overview holds for good, so an Overview card that wants a clock
+  runs its own (`useSecondsClock`); the overlay feed passes no hold.
+- **Overview widgets are memoized and only `SNAP_CARDS` (dps, target, dpsCurve) get the combat
+  snapshot** (`widgetSnap`, overviewWidgets.tsx). A new card that reads `snap` goes in that set, or it
+  draws `null` forever.
+- **Leveling reads two progression copies.** `live` for the stated level and the AA estimate's clock;
+  `prog`, throttled to 5 s (`useThrottled`), for the slice, the scope, both charts and the ledger column.
+  A new per-second read on the tab takes `live`; anything heavy takes `prog`.
+- **Row keys without an id:** `lib/rowKeys.ts occurrenceKeys` (content plus a repeat count), never the
+  index of a sliding window (Combat log, Overview kills).
+- **Left, with reasons:** the lazy `lib/Tooltip` (MUI's Tooltip renders `Fragment[clone(child), Popper]`,
+  so swapping it in on first hover changes the anchor's tree position and REMOUNTS the anchor: focus is
+  lost, a field's state is lost, and the first hover needs a second mouse move to open); the Combat
+  Timeline as canvas or one path per style (one path fills overlapping ticks once where separate rects
+  compound their opacity, so the dense view would look lighter; canvas needs the SVG split in two to keep
+  the guides behind the ticks).

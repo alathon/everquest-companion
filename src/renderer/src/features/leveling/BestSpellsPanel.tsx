@@ -67,7 +67,7 @@
 // today, and what it would do if a candidate were levelled - which is the owner's ask read
 // literally. The arithmetic is `shared/spellScale.ts`'s, fitted to his own log.
 
-import { type JSX, useState } from 'react'
+import { type JSX, memo, useState } from 'react'
 import {
   Box,
   Chip,
@@ -419,7 +419,7 @@ export function useBestSpellsVisible(): boolean {
  * panel below already teaches the two ways to fix that (a `/who`, or a Profile correction), so
  * repeating the sentence in the column beside it would be the same instruction twice.
  */
-export function BestSpellsPanel({ viewed }: BestSpellsPanelProps): JSX.Element | null {
+export const BestSpellsPanel = memo(function BestSpellsPanel({ viewed }: BestSpellsPanelProps): JSX.Element | null {
   const r = useReadout(viewed)
   const { best, tab, level, columns, ranks, searching, filtering, simulate } = r
   if (best.classes.length === 0) return null
@@ -478,4 +478,4 @@ export function BestSpellsPanel({ viewed }: BestSpellsPanelProps): JSX.Element |
       )}
     </Paper>
   )
-}
+})

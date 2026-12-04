@@ -327,11 +327,12 @@ export function RecipeTable(p: RecipeTableProps): JSX.Element {
   const win = useWindowedRows({ count: lines.length, rowHeight: ROW_HEIGHT, scrollRef })
   usePlacement(scrollRef, p)
   // The unmount parks where the table was. It reads a value kept from the last render: the
-  // scroller's node is already gone when an effect's cleanup runs.
+  // scroller's node is already gone when an effect's cleanup runs. The PIXEL comes from the node,
+  // kept on every scroll: the hook's `scrollTop` moves a row at a time (useWindowedRows.ts).
   const park = useRef<unknown>(null)
   const leaving = useRef(parkOnLeave)
   useEffect(() => {
-    park.current = parkAs(win.scrollTop)
+    park.current = parkAs(scrollRef.current?.scrollTop ?? win.scrollTop)
     leaving.current = parkOnLeave
   }, [parkAs, parkOnLeave, win.scrollTop])
   useEffect(
@@ -341,7 +342,14 @@ export function RecipeTable(p: RecipeTableProps): JSX.Element {
     []
   )
   return (
-    <Box ref={scrollRef} sx={{ flexGrow: 1, minHeight: 120, overflow: 'auto', overscrollBehavior: 'contain' }} data-testid="tradeskill-recipes-scroll">
+    <Box
+      ref={scrollRef}
+      onScroll={(e) => {
+        park.current = parkAs(e.currentTarget.scrollTop)
+      }}
+      sx={{ flexGrow: 1, minHeight: 120, overflow: 'auto', overscrollBehavior: 'contain' }}
+      data-testid="tradeskill-recipes-scroll"
+    >
       <Table size="small" stickyHeader sx={{ tableLayout: 'fixed', minWidth: TABLE_MIN_WIDTH }} data-testid="tradeskill-recipes">
         <Head />
         <TableBody>
