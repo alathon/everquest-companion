@@ -142,9 +142,9 @@ pub fn same_name(a: &str, b: &str) -> bool {
     squeeze(a) == squeeze(b)
 }
 
-/// The committed spell catalog, read here only for its rows' `otherNames`: the spell parser keeps
-/// no field its output does not depend on.
-const SPELLS_JSON: &str = include_str!("../../../../../src/main/data/spells.json");
+// The committed spell catalog, read here only for its rows' `otherNames`: the spell parser keeps
+// no field its output does not depend on. The parser's own copy of the text, so the binary holds one.
+use eqlog::spelldb::SPELLS_JSON;
 
 /// Every `spells[].otherNames` entry of a spells.json text with its spell's name: the wiki redirects
 /// that land on the spell's page (`Enchant: Gold` on `Enchant Gold`; owner, 2026-10-22: "no one told
@@ -169,7 +169,10 @@ pub(crate) fn other_names_of(json: &str) -> Vec<(String, String)> {
 /// The class tables: `aas`, every row of the Alternate Advancement page, and `abilities`, the
 /// castable names that are no spell page. A classes.json older than `aas` answers from
 /// `abilities` alone.
-const CLASSES_JSON: &str = include_str!("../../../../../src/main/data/classes.json");
+///
+/// A `static`, and the crate's one copy: `combo`'s evidence tables read the same text (a `const`
+/// per reader put the bytes in the binary once per reader).
+pub(crate) static CLASSES_JSON: &str = include_str!("../../../../../src/main/data/classes.json");
 
 /// Is the cast an AA's — its name, or the cast its description names? Loose on both sides.
 pub fn aa_known(name: &str) -> bool {
