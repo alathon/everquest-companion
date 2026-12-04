@@ -1,10 +1,12 @@
 // A step of tests/e2e/quests.e2e.mts (owner, 2026-12-03, The Fiery Avenger: a dashed "Faction / Standing:
 // Warmly" node beside "Faction / Deepwater Knights: Warmly", "uh, what faction?"): on the committed data
 // the quest draws ONE Deepwater Knights gate, no unnamed one, and the gate's hover and panel say the page
-// named the faction. WIRING ONLY: the rule is tests/questGateFaction.test.mts.
+// named the faction. WIRING ONLY: the rule is tests/questGateFaction.test.mts. The same open quest then
+// carries the one-kill-two-items check (questMultiYieldSteps.mts).
 
 import type { Page } from 'playwright-core'
 import { check } from './appHarness.mjs'
+import { stepMultiYield } from './questMultiYieldSteps.mjs'
 import { NODE, nodeSel, openQuest, shoot } from './questsSteps.mjs'
 
 const FIERY = 'The Fiery Avenger'
@@ -25,4 +27,5 @@ export async function stepGateName(page: Page): Promise<void> {
     .catch(() => null)
   check("the gate's panel says where the name came from", (from ?? '').includes('the page names Deepwater Knights'), String(from))
   await page.keyboard.press('Escape')
+  await stepMultiYield(page)
 }
