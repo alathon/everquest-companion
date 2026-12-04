@@ -1,0 +1,40 @@
+// shared/worldMap/viewPrefs.ts — the World map's remembered choices (plan D3, D9, D10): the style (Painted
+// by default), the route's order and whether it shows, the two optional layers (off by default) and the
+// line settings. One localStorage document under the Maps tab's `eq.maps.` prefix. Pure.
+
+import { ROUTE_MODES, type RouteMode } from './route'
+import { WORLD_STYLES, readWorldLinePrefs, type WorldLinePrefs, type WorldStyle } from './linePrefs'
+
+export interface WorldViewPrefs {
+  style: WorldStyle
+  mode: RouteMode
+  route: boolean
+  wish: boolean
+  level: boolean
+  lines: WorldLinePrefs
+}
+
+export const WORLD_VIEW_KEY = 'eq.maps.world'
+
+export const DEFAULT_WORLD_VIEW: WorldViewPrefs = { style: 'paint', mode: 'short', route: true, wish: false, level: false, lines: {} }
+
+/** The stored text read back; anything that does not read is the default. */
+export function readWorldViewPrefs(raw: string | null): WorldViewPrefs {
+  let v: unknown = null
+  try {
+    v = raw === null ? null : JSON.parse(raw)
+  } catch {
+    v = null
+  }
+  if (v === null || typeof v !== 'object' || Array.isArray(v)) return DEFAULT_WORLD_VIEW
+  const r = v as Record<string, unknown>
+  const d = DEFAULT_WORLD_VIEW
+  return {
+    style: (WORLD_STYLES as readonly unknown[]).includes(r.style) ? (r.style as WorldStyle) : d.style,
+    mode: (ROUTE_MODES as readonly unknown[]).includes(r.mode) ? (r.mode as RouteMode) : d.mode,
+    route: typeof r.route === 'boolean' ? r.route : d.route,
+    wish: r.wish === true,
+    level: r.level === true,
+    lines: readWorldLinePrefs(r.lines)
+  }
+}

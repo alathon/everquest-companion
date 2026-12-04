@@ -1,0 +1,195 @@
+/**
+ * Headless Electron integration test for THE WORLD MAP (plans/2026-12-03-quest-map.md): the Maps tab's
+ * landing view.
+ *
+ * WIRING ONLY (WORKFLOW.md, "What belongs in e2e"): the Quests plan page's "World map" opens Maps on the
+ * World view with the plan's steps as bubbles; with the map packs junctioned in (`maps: true`) the zone
+ * links and the route draw with numbered stops; each of the four styles draws its underlay (Painted
+ * first, the default); the line settings change the route live and reset; a step opens its panel on the
+ * Quests tab and "Back to Maps" returns to the World map; a zone's "Zone map" jumps to the Zone view and
+ * "World map" comes back; no renderer console errors. What the route, the layout and the readers compute
+ * is unit-tested (tests/worldMap*.test.mts).
+ *
+ * Run: `npm run test:e2e -- world-map`. Set `EQ_E2E_SHOTS=<folder>` for a capture of each style.
+ */
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import type { ElectronApplication, Page } from 'playwright-core'
+import { buildIfStale, check, dumpArtifacts, failures, note, reportRun, settle } from './appHarness.mjs'
+import { mainWindow } from './appWindow.mjs'
+import { launchOnFixture } from './logFixture.mjs'
+import { openQuest } from './questsSteps.mjs'
+
+const QUEST = 'The Fiery Avenger'
+const sel = (id: string): string => `[data-testid="${id}"]`
+const count = (page: Page, s: string): Promise<number> => page.evaluate((x) => document.querySelectorAll(x).length, s)
+const attr = (page: Page, s: string, a: string): Promise<string | null> => page.evaluate(([x, n]) => document.querySelector(x)?.getAttribute(n) ?? null, [s, a] as const)
+
+async function planQuest(page: Page): Promise<boolean> {
+  await page.click(sel('nav-quests'), { timeout: 30_000 })
+  await page.waitForSelector(sel('quests-browse'), { timeout: 60_000 })
+  if (!(await openQuest(page, QUEST))) return false
+  const label = await settle(() => page.evaluate(() => document.querySelector('[data-testid="quests-plan-toggle"]')?.textContent ?? ''), (t) => t !== '', { timeoutMs: 15_000 })
+  if (!label.includes('In plan')) await page.click(sel('quests-plan-toggle'))
+  await page.click(sel('quests-nav-plan'))
+  return page.waitForSelector(sel('quest-plan-world'), { timeout: 20_000 }).then(
+    () => true,
+    () => false
+  )
+}
+
+async function stepOpen(page: Page): Promise<boolean> {
+  await page.click(sel('quest-plan-world'))
+  const shown = await page.waitForSelector(sel('world-map'), { timeout: 30_000 }).then(
+    () => true,
+    () => false
+  )
+  if (!check('the plan page`s World map opens the Maps tab on the World view', shown)) return false
+  const zones = await settle(() => count(page, sel('world-zone')), (n) => n > 20, { timeoutMs: 30_000 })
+  const bubbles = await settle(() => count(page, '[data-testid="world-zone"]:not([data-steps="0"])'), (n) => n > 0, { timeoutMs: 30_000 })
+  check('every zone is drawn, the plan`s zones as bubbles', zones > 20 && bubbles > 0, `zones=${String(zones)} bubbles=${String(bubbles)}`)
+  return true
+}
+
+async function stepRoute(page: Page): Promise<boolean> {
+  const links = await settle(() => count(page, '[data-testid="world-links"] .world-link'), (n) => n > 0, { timeoutMs: 30_000 })
+  if (links === 0) {
+    note('no zone links: this machine has no map packs to junction in, so the route checks are skipped')
+    return false
+  }
+  const route = await settle(() => count(page, `${sel('world-route')} path`), (n) => n > 0, { timeoutMs: 15_000 })
+  const stops = await count(page, sel('world-stop'))
+  check('with the map packs, the zone links and the route draw, with numbered stops in the panel', route > 0 && stops > 0, `links=${String(links)} stops=${String(stops)}`)
+  return true
+}
+
+async function shot(app: ElectronApplication, name: string): Promise<void> {
+  const dir = process.env.EQ_E2E_SHOTS ?? ''
+  if (dir === '') return
+  const png = await app.evaluate(async ({ BrowserWindow }) => {
+    const w = BrowserWindow.getAllWindows().find((x) => x.webContents.getURL().includes('index.html') || x.webContents.getURL().includes('5173'))
+    if (w === undefined) return ''
+    w.webContents.invalidate()
+    await w.webContents.capturePage(undefined, { stayHidden: true })
+    await new Promise((r) => setTimeout(r, 300))
+    w.webContents.invalidate()
+    return (await w.webContents.capturePage(undefined, { stayHidden: true })).toPNG().toString('base64')
+  })
+  if (png !== '') writeFileSync(join(dir, `world-${name}.png`), Buffer.from(png, 'base64'))
+}
+
+async function stepStyles(app: ElectronApplication, page: Page): Promise<void> {
+  check('Painted is the default style', (await attr(page, sel('world-figure'), 'data-style')) === 'paint')
+  for (const style of ['paint', 'dark', 'parch', 'ink']) {
+    await page.click(sel(`world-style-${style}`))
+    const drawn = await settle(() => attr(page, sel('world-underlay'), 'data-drawn'), (d) => d === style, { timeoutMs: 30_000 })
+    check(`the ${style} style draws its underlay`, drawn === style, String(drawn))
+    await shot(app, style)
+  }
+  await page.click(sel('world-style-paint'))
+}
+
+async function stepSettings(page: Page): Promise<void> {
+  const width = (): Promise<string | null> => page.evaluate(() => document.querySelectorAll('[data-testid="world-route"] path')[2]?.getAttribute('stroke-width') ?? null)
+  const before = await width()
+  await page.click(sel('world-settings'))
+  await page.waitForSelector(sel('world-line-settings'), { timeout: 10_000 })
+  await page.focus('[data-testid="world-line-route-width"] input')
+  for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowRight')
+  const after = await settle(width, (w) => w !== before, { timeoutMs: 10_000 })
+  check('the route width setting changes the drawn route live', before !== null && after !== before, `${String(before)} -> ${String(after)}`)
+  await page.click(sel('world-line-reset'))
+  const reset = await settle(width, (w) => w === before, { timeoutMs: 10_000 })
+  check('Reset to style defaults puts it back', reset === before, String(reset))
+  await page.keyboard.press('Escape')
+}
+
+async function stepLayers(app: ElectronApplication, page: Page): Promise<void> {
+  const off = (await attr(page, sel('world-layer-wish'), 'aria-pressed')) === 'false' && (await attr(page, sel('world-layer-level'), 'aria-pressed')) === 'false'
+  check('both optional layers start off', off)
+  await page.click(sel('world-layer-level'))
+  await page.click(sel('world-layer-wish'))
+  const rings = await settle(() => count(page, sel('world-level-ring')), (n) => n > 0, { timeoutMs: 10_000 })
+  if (rings > 0) check('Where to level rings zones by the character level', true, `rings=${String(rings)}`)
+  else note('the fixture log states no level: the Where to level rings were not checked')
+  await shot(app, 'layers')
+  await page.click(sel('world-layer-level'))
+  await page.click(sel('world-layer-wish'))
+  const gone = await settle(() => count(page, sel('world-level-ring')), (n) => n === 0, { timeoutMs: 10_000 })
+  check('the layers switch off again', gone === 0)
+}
+
+async function stepStepDoor(page: Page): Promise<void> {
+  const key = await attr(page, sel('world-step'), 'data-key')
+  if (key === null) {
+    note('no step row in the panel: the step door was not checked')
+    return
+  }
+  await page.click(sel('world-step'))
+  const panel = await page.waitForSelector(sel('quests-panel'), { timeout: 20_000 }).then(
+    () => true,
+    () => false
+  )
+  check('a step on the World map opens its panel on the Quests tab', panel, key)
+  await page.click(sel('quests-origin-back'), { timeout: 10_000 }).catch(() => undefined)
+  const back = await page.waitForSelector(sel('world-map'), { timeout: 20_000 }).then(
+    () => true,
+    () => false
+  )
+  check('Back to Maps returns to the World map', back)
+}
+
+async function stepZoneJump(page: Page, routed: boolean): Promise<void> {
+  if (routed) await page.click(`${sel('world-stop')} > div`)
+  else await page.click('[data-testid="world-zone"]:not([data-steps="0"])', { force: true })
+  const panel = await page.waitForSelector(sel('world-zone-panel'), { timeout: 15_000 }).then(
+    () => true,
+    () => false
+  )
+  if (!check('picking a zone shows its panel', panel)) return
+  const zone = await attr(page, sel('world-zone-panel'), 'data-zone')
+  await page.click(sel('world-zone-map'))
+  const chip = await settle(() => page.evaluate(() => document.querySelector('[data-testid="maps-zone-chip"]')?.textContent ?? ''), (t) => t !== '', { timeoutMs: 30_000 })
+  check('Zone map jumps to the Zone view on that zone', chip === zone, `${String(zone)} -> ${chip}`)
+  await page.click(sel('maps-world-back'))
+  const world = await page.waitForSelector(sel('world-map'), { timeout: 20_000 }).then(
+    () => true,
+    () => false
+  )
+  check('World map returns from the Zone view', world)
+}
+
+async function main(): Promise<void> {
+  buildIfStale()
+  const { app, close } = await launchOnFixture('e2e-maps.log', { maps: true })
+  let page: Page | null = null
+  try {
+    page = await mainWindow(app)
+    const errors: string[] = []
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text())
+    })
+    page.on('pageerror', (e) => errors.push(String(e)))
+    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().forEach((w) => w.setContentSize(1500, 950)))
+    await page.waitForSelector(sel('nav-overview'), { timeout: 60_000 })
+    if (!check('a quest is planned and the plan page shows World map', await planQuest(page))) throw new Error('no plan page')
+    if (await stepOpen(page)) {
+      const routed = await stepRoute(page)
+      await stepStyles(app, page)
+      if (routed) await stepSettings(page)
+      await stepLayers(app, page)
+      await stepStepDoor(page)
+      await stepZoneJump(page, routed)
+    }
+    check('no renderer console errors', errors.length === 0, errors.slice(0, 3).join(' | '))
+    if (failures.length) await dumpArtifacts(page, 'world-map-FAIL')
+  } finally {
+    await close()
+  }
+  reportRun()
+}
+
+main().catch((err: unknown) => {
+  console.error('e2e: harness error —', err)
+  process.exitCode = 1
+})

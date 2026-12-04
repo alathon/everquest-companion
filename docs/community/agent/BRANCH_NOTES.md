@@ -403,6 +403,60 @@ where one exists.
   lines do not rebuild it and redraw the memoized sidebar. Dims pins (`MapMobPins`) and Named mobs
   rows only; pins draw only while the sidebar is open. The `MapMobPane` function is near the
   110-line ceiling (the chip is its own `CrawlChip` for that).
+- Portal labels (2026-12-03, found by the World map PoC): a `to_` label whose parenthetical says
+  `(portal` or `(click` is a `portal` exit, never `walk` (`zoneTravel.ts PORTAL_TO`), and one-way
+  (`ONE_WAY`, exported as `oneWayExit`): brewall's `hole_1.txt` `to_Neriak_-_Third_Gate_(portal)`, and
+  Neriak's map states only `from_The_Hole_(portal)`. Measured on the owner's packs: hop counts from 10
+  starts (The Hole, Neriak, Paineel, Erudin Palace, Oasis, East Freeport, the planes, Nektulos) are
+  unchanged, because the default pack labels the same doors `portal_to_...` (portal, two-way) and the
+  union already held them; what changed is the kind (the travel card's "boats and portals" list and the
+  World map's dashed links now show them) and the reverse of the `(portal` labels.
+
+## World map: the Maps tab's landing view (2026-12-03/04; plans/2026-12-03-quest-map.md)
+
+Where things are
+- Pure: `src/shared/worldMap/` — `data.ts` (poster-space spots POSTER / AREA / OFFSHORE / BESIDE, hand
+  coasts, lakes, seas, terrain table, regions, Timorous dock rules), `net.ts` (zones in era + links off
+  the app's zone graph; directed `adj` for the route, one link per pair for the drawing), `layout.ts`
+  (homes, label-aware spread, fit, regions, terrain), `route.ts` (the route builder), `steps.ts` (the
+  plan's open steps: Ready is `questStepReady`, the overlay's test; `blockers` = unfinished kids that
+  are open steps; `hard` = a known lack no walking clears), `scene.ts` / `panel.ts` (render-ready
+  rows: the renderer only projects, `eqc/no-domain-munging` covers every shared type), `linePrefs.ts`,
+  `viewPrefs.ts` (`eq.maps.world`), `layers.ts` (Wish list, Where to level).
+- UI: `src/renderer/src/features/maps/world/` (lazy chunk `WorldMapView`), mounted by `MapsTabs.tsx`
+  as the "World" tab. The canvas underlay (`underPaint.ts`, `underInk.ts`, `underBasic.ts`) is drawn
+  once per layout and style (Ink also per zoom tier) and moved by CSS with the view; the SVG layer
+  (`WorldLines`, `WorldZones`, `WorldSheet`) redraws on zoom, a pan moves two transforms.
+- Tests: `tests/worldMap{Data,Route,Steps,Prefs}.test.mts`; e2e `tests/e2e/world-map.e2e.mts`.
+
+Laws
+- Back from another tab returns to the Maps view it left: `MapsTabs` parks {tab, fromWorld} in
+  `lib/navReturn` on unmount and takes it on a noted Back. A mob page's Back (`MobsView` MobDrill) notes
+  `maps` only (other origins unchanged); Loot, Quests, Factions and Tradeskills already note theirs.
+- World is the landing view; every arrival naming a zone parks `'map'` (`mapsSubView.ts`) in
+  `appRouting` (`openMapZone`, `openMapZoneBack`, `openMapAt`) so it lands on that zone's map. The Zone
+  view always shows "World map"; the mouse Back returns to World only after a jump from it.
+- A step on the map opens the Quests plan with its panel (`openQuestStep` -> `questStepPark.ts`,
+  anchored). `useQuestPanel` keeps a panel when the same page is re-arrived under a new trail
+  (`sameRoute`, not identity), or that arrival closed the panel it had just opened.
+- A click on a bubble PICKS the zone (the panel shows its steps); the panel's zone name / "Zone map"
+  and a double click JUMP to its map. (The owner said "jump ... by clicking its bubble"; a single click
+  jumping would lose the zone panel, so the jump is the panel's header and a double click. Flip
+  `useWorldView`'s `pick` to `jump` if the owner wants the single click.)
+- Lines: the route is primary, links secondary, per style, set by the player (`linePrefs.ts`); line
+  settings never redraw the underlay. Flow animation moves four dash periods per loop (no jump).
+- Era: `zoneInEra` decides which zones exist; Kunark's land, lakes and sheet extent appear with it.
+- Fonts: bundled IM Fell English and Patrick Hand SC (OFL; licence texts beside the files, emitted with
+  the build by `?url` imports). Moving the licence texts into `licenses/` needs an
+  `electron-builder.yml` entry, which needs a real `npm run dist` (RULES.md rule 11): not done.
+
+Traps
+- `src/renderer/src/features/maps/mapsView.ts` would clash with `MapsView.tsx` on Windows (case-blind
+  file system, TS1149): the slot is `mapsSubView.ts`.
+- The boot entry grew by 473 bytes (the two openers and their park slots in `appRouting.ts`); no map
+  code is in it. World chunk 77 KB (MapsView 71 -> 74 KB); fonts 83 KB load with it. Opening Maps now loads the quest
+  pack chunks (the World view reads the plan), which the Zone view alone never did.
+- Painted draws ~860k pixels once per layout and style change; finished rasters are kept (6), so a style switch back is instant.
 
 ## Map waypoints and the Map pins overlay (was map-waypoints)
 

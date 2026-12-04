@@ -17,6 +17,10 @@ import type { ZoneShort } from '@shared/maps'
 import { onPick, saveZoneSelection } from './features/maps/zoneFollow'
 // A one-shot "open the map at this mob" ask rides beside the zone pick (features/maps/mapFocus.ts).
 import { parkMapFocus, type MapFocus } from './features/maps/mapFocus'
+// Which Maps view an arrival opens on (World is the landing view; a zone link lands on the zone's map).
+import { parkMapsView } from './features/maps/mapsSubView'
+// A World map step opens the Quests tab's plan with that step's panel (features/quests/questStepPark.ts).
+import { parkQuestStep } from './features/quests/questStepPark'
 // The Gear tab's search box is remembered session state (gear/areaMemory.ts); `openGearSearch`
 // writes it the way `openMapZone` writes a zone pick, and the tab reads it back on mount.
 import { presetSearch } from './features/gear/useAreaMemory'
@@ -189,6 +193,16 @@ export interface AppRouting {
    * `openMapAt` parks it; the other tabs keep the unanchored `openMapZone`.
    */
   openMapZoneBack: (zone: ZoneShort) => void
+  /**
+   * The Maps tab's World view, ANCHORED (the Quests plan page's "World map": the plan's route on the map,
+   * Back to the plan). World is the landing view anyway; this parks it so a zone parked before is not used.
+   */
+  openWorldMap: () => void
+  /**
+   * The Quests tab's plan with one step's panel open, ANCHORED (a step on the World map: Back returns to
+   * the map). The step's graph node key is parked and taken once as the Quests view mounts.
+   */
+  openQuestStep: (key: string) => void
   /** The spell the drilldown should draw, or null. Never bare — a spell page IS its spell. */
   spellName: string | null
   spellNonce: number
@@ -330,6 +344,7 @@ export function useAppRouting(view: View, setView: (v: View) => void): AppRoutin
   const openMapZone = useCallback(
     (zone: ZoneShort) => {
       saveZoneSelection(onPick(zone))
+      parkMapsView('map')
       linkTo('maps', false)
     },
     [linkTo]
@@ -338,6 +353,7 @@ export function useAppRouting(view: View, setView: (v: View) => void): AppRoutin
   const openMapZoneBack = useCallback(
     (zone: ZoneShort) => {
       saveZoneSelection(onPick(zone))
+      parkMapsView('map')
       linkTo('maps', true)
     },
     [linkTo]
@@ -347,7 +363,19 @@ export function useAppRouting(view: View, setView: (v: View) => void): AppRoutin
     (focus: MapFocus) => {
       saveZoneSelection(onPick(focus.zone))
       parkMapFocus(focus)
+      parkMapsView('map')
       linkTo('maps', true)
+    },
+    [linkTo]
+  )
+  const openWorldMap = useCallback(() => {
+    parkMapsView('world')
+    linkTo('maps', true)
+  }, [linkTo])
+  const openQuestStep = useCallback(
+    (key: string) => {
+      parkQuestStep(key)
+      linkTo('quests', true)
     },
     [linkTo]
   )
@@ -397,9 +425,11 @@ export function useAppRouting(view: View, setView: (v: View) => void): AppRoutin
       openGearSearch,
       openMapZone,
       openMapAt,
-      openMapZoneBack
+      openMapZoneBack,
+      openWorldMap,
+      openQuestStep
     }),
-    [selectView, nav, spell, mob, quest, level, combat, loot, tradeskill, faction, questPage, openGearSearch, openMapZone, openMapAt, openMapZoneBack]
+    [selectView, nav, spell, mob, quest, level, combat, loot, tradeskill, faction, questPage, openGearSearch, openMapZone, openMapAt, openMapZoneBack, openWorldMap, openQuestStep]
   )
 }
 

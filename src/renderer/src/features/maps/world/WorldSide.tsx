@@ -1,0 +1,150 @@
+// maps/world/WorldSide.tsx — which side panel the World map shows: the route, or the zone picked.
+
+import { useMemo, type JSX } from 'react'
+import { Box, Button, Typography } from '@mui/material'
+import { REGIONS } from '@shared/worldMap/data'
+import type { LevelHere, WishHere } from '@shared/worldMap/layers'
+import type { WorldNet } from '@shared/worldMap/net'
+import { worldFurther, worldNeighbours, worldStopRows, worldTotals } from '@shared/worldMap/panel'
+import type { Route, RouteMode } from '@shared/worldMap/route'
+import { worldLeftovers, worldZoneSteps, type WorldStep } from '@shared/worldMap/steps'
+import { Heading, LevelHereLine, PLAN_COLORS, StepRows, StopCards, WishList, ZoneHeader, ZoneLists } from './WorldPanel'
+
+export interface SideProps {
+  net: WorldNet
+  linked: boolean
+  steps: readonly WorldStep[]
+  counts: ReadonlyMap<string, { n: number; ready: number }>
+  regions: ReadonlyMap<string, number>
+  plan: readonly string[]
+  questName: (page: string) => string
+  route: Route | null
+  mode: RouteMode
+  start: string | null
+  sel: string | null
+  wish?: ReadonlyMap<string, readonly WishHere[]>
+  level?: ReadonlyMap<string, LevelHere>
+  onSel: (zone: string | null) => void
+  onStart: (zone: string) => void
+  onJump: (zone: string) => void
+  onOpenStep: (key: string) => void
+  onOpenItem: (name: string) => void
+  onOpenLeveling: () => void
+}
+
+const RULE: Readonly<Record<RouteMode, string>> = {
+  short: 'then the zones in the order that crosses the fewest zone lines',
+  near: 'then the nearest zone with a ready step',
+  gain: 'then wherever the most ready steps per zone line are'
+}
+
+const dim = { color: 'text.secondary', fontSize: 12 } as const
+
+function Totals({ p }: { p: SideProps }): JSX.Element {
+  const t = worldTotals(p.steps)
+  const cell = (n: number, label: string, id: string): JSX.Element => (
+    <Box data-testid={id} sx={{ border: 1, borderColor: 'divider', borderRadius: 2, px: 1.25, py: 1 }}>
+      <Box sx={{ fontSize: 22, fontWeight: 700, lineHeight: 1.1 }}>{n}</Box>
+      <Box sx={dim}>{label}</Box>
+    </Box>
+  )
+  return (
+    <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 1, my: 1.5 }}>
+      {cell(t.ready, 'ready now', 'world-total-ready')}
+      {cell(t.open, 'open steps', 'world-total-open')}
+      {cell(t.zones, 'zones', 'world-total-zones')}
+    </Box>
+  )
+}
+
+function Leftovers({ p, routed }: { p: SideProps; routed: ReadonlySet<string> }): JSX.Element {
+  const open = (z: string): boolean => p.net.byId.has(z)
+  const left = worldLeftovers(p.steps, routed, open)
+  const rows = { plan: p.plan, questName: p.questName, onOpenStep: p.onOpenStep }
+  return (
+    <>
+      {left.waiting.length > 0 && <Heading>Not on the route: {left.waiting.length} waiting</Heading>}
+      {left.waiting.length > 0 && <Box sx={dim}>They need something the route never yields: a standing, or an item from a step with no zone.</Box>}
+      <StepRows steps={left.waiting} {...rows} />
+      {left.closed.length > 0 && <Heading>In zones not open yet: {left.closed.length}</Heading>}
+      <StepRows steps={left.closed} {...rows} />
+      {left.noZone.length > 0 && <Heading>No fixed zone: {left.noZone.length}</Heading>}
+      <StepRows steps={left.noZone} {...rows} />
+    </>
+  )
+}
+
+function RouteSide({ p }: { p: SideProps }): JSX.Element {
+  const stops = useMemo(() => (p.route === null ? [] : worldStopRows(p.route, p.steps, p.net)), [p.route, p.steps, p.net])
+  const routed = useMemo(() => new Set(p.route?.at.keys() ?? []), [p.route])
+  const startName = p.start === null ? 'nowhere yet' : (p.net.byId.get(p.start)?.name ?? p.start)
+  return (
+    <Box data-testid="world-route-panel">
+      <Typography variant="h6" component="h2" sx={{ fontSize: 18 }}>
+        Plan by zone
+      </Typography>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px', mt: 1, ...dim }}>
+        {p.plan.map((q, i) => (
+          <span key={q}>
+            <Box component="i" sx={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', mr: 0.6, bgcolor: PLAN_COLORS[i % PLAN_COLORS.length] }} />
+            {p.questName(q)}
+          </span>
+        ))}
+      </Box>
+      {p.plan.length === 0 && <Typography sx={{ ...dim, fontSize: 13, mt: 1 }}>Your plan is empty. Add quests to it on the Quests tab and their steps show here.</Typography>}
+      <Totals p={p} />
+      {!p.linked && <Typography sx={{ ...dim, fontSize: 13 }} data-testid="world-no-links">No zone lines yet: the route reads the map files in your EverQuest folder.</Typography>}
+      {p.route !== null && (
+        <>
+          <Heading>Suggested route from {startName}</Heading>
+          <Box sx={dim} data-testid="world-route-summary">
+            {stops.length} stops · {p.route.hops} zone lines crossed · {p.route.done} steps done. Finish what is ready where you stand, {RULE[p.mode]}; a zone you pass with something ready is a stop.
+          </Box>
+          <StopCards rows={stops} onZone={p.onSel} plan={p.plan} questName={p.questName} unlockedBy={p.route.unlockedBy} onOpenStep={p.onOpenStep} />
+        </>
+      )}
+      <Leftovers p={p} routed={routed} />
+    </Box>
+  )
+}
+
+function ZoneCount({ p, zone }: { p: SideProps; zone: string }): JSX.Element {
+  const c = p.counts.get(zone) ?? { n: 0, ready: 0 }
+  return (
+    <Box sx={{ mt: 1, display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
+      <Box sx={{ fontSize: 13, fontWeight: 600, color: c.n > 0 ? 'success.main' : 'text.secondary' }}>{c.n > 0 ? `${String(c.ready)} of ${String(c.n)} ready` : 'No plan steps here'}</Box>
+      {zone === p.start ? (
+        <Box sx={dim}>You start here.</Box>
+      ) : (
+        <Button size="small" variant="outlined" color="secondary" onClick={() => p.onStart(zone)} data-testid="world-start-here">
+          Start here
+        </Button>
+      )}
+    </Box>
+  )
+}
+
+function ZoneSide({ p, zone }: { p: SideProps; zone: string }): JSX.Element {
+  const z = p.net.byId.get(zone)
+  const steps = useMemo(() => worldZoneSteps(p.steps, zone, p.plan), [p.steps, zone, p.plan])
+  const near = useMemo(() => worldNeighbours(p.net, zone, p.counts), [p.net, zone, p.counts])
+  const further = useMemo(() => worldFurther(p.net, zone, p.counts, { open: (x) => p.net.byId.has(x) }), [p.net, zone, p.counts])
+  const sub = `${REGIONS[p.regions.get(zone) ?? 3].name}${z?.city === true ? ' · city' : ''}`
+  const wishes = p.wish?.get(zone) ?? []
+  const level = p.level?.get(zone)
+  return (
+    <Box data-testid="world-zone-panel" data-zone={zone}>
+      <ZoneHeader name={z?.name ?? zone} sub={sub} onJump={() => p.onJump(zone)} onBack={() => p.onSel(null)} />
+      <ZoneCount p={p} zone={zone} />
+      {level !== undefined && <LevelHereLine level={level} onOpenLeveling={p.onOpenLeveling} />}
+      {steps.length > 0 && <Heading>Steps here</Heading>}
+      <StepRows steps={steps} plan={p.plan} questName={p.questName} onOpenStep={p.onOpenStep} />
+      {wishes.length > 0 && <WishList wishes={wishes} onOpenItem={p.onOpenItem} />}
+      <ZoneLists near={near} further={further} onZone={p.onSel} />
+    </Box>
+  )
+}
+
+export function WorldSide(p: SideProps): JSX.Element {
+  return p.sel !== null && p.net.byId.has(p.sel) ? <ZoneSide p={p} zone={p.sel} /> : <RouteSide p={p} />
+}

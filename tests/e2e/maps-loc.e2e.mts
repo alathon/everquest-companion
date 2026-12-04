@@ -78,9 +78,11 @@ interface Anchor {
   label: string
 }
 
-/** Open the Maps tab and wait for its toolbar. Safe when Maps is already the open view. */
+/** Open the Maps tab's Zone view and wait for its toolbar. Safe when Maps is already the open view. */
 async function openMaps(page: Page, timeoutMs = 60_000): Promise<boolean> {
   await page.click(NAV_MAPS, { timeout: 30_000 })
+  // the tab lands on the World map (owner, 2026-12-04): the zone map is the Zone view
+  await page.click('[data-testid="maps-tab-map"]', { timeout: 30_000 })
   return page.waitForSelector(TOOLBAR, { timeout: timeoutMs }).then(
     () => true,
     () => false

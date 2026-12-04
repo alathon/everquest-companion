@@ -120,6 +120,15 @@ export interface ZonePort {
 const DOCK = /\(.*(boat|translocat|ferry).*\)/i
 
 /**
+ * A `to_` label whose parenthetical says `(portal` or `(click` is a PORTAL, never a walkable seam
+ * (2026-12-03, found by the world-map proof of concept): brewall's `hole_1.txt` writes
+ * `to_Neriak_-_Third_Gate_(portal)`, `to_Erudin_Palace_(portal)` and `to_Paineel_(portal)`, and
+ * the doors into the planes are `to_The_Plane_of_Hate_(click)`. Read as walks they joined The Hole
+ * to Neriak on foot. They are one-way too (`ONE_WAY` below).
+ */
+const PORTAL_TO = /\((portal|click)/i
+
+/**
  * `to_West_Commonlands` → `West Commonlands`, and
  * `to_Erud's_Crossing_or_Freeport_(boat_or_translocator)` → `Erud's Crossing`, `Freeport`.
  *
@@ -182,7 +191,7 @@ function crossingOf(raw: string): { body: string; kind: ExitKind } | null {
   const portalTo = /^portal[_\s]+to[_\s]+(.+)$/i.exec(raw)
   if (portalTo !== null) return { body: portalTo[1], kind: 'portal' }
   const to = /^to[_\s]+(.+)$/i.exec(raw)
-  if (to !== null) return { body: to[1], kind: DOCK.test(raw) ? 'translocator' : 'walk' }
+  if (to !== null) return { body: to[1], kind: PORTAL_TO.test(raw) ? 'portal' : DOCK.test(raw) ? 'translocator' : 'walk' }
   const portal = /^(.+?)[_\s]+portal$/i.exec(raw)
   if (portal !== null) return { body: portal[1], kind: 'portal' }
   return null
@@ -297,7 +306,14 @@ interface Edge {
 }
 
 /** The parenthetical the packs put on an entrance with no way back out (see `undirected`). */
-const ONE_WAY = /\(click/i
+// `(portal` too (2026-12-03): the far side of The Hole's portals states only an arrival
+// (`from_The_Hole_(portal)` in neriakc_1.txt), never a way back.
+const ONE_WAY = /\((click|portal)/i
+
+/** An exit you can take but not come back through (the World map's route reads it too). */
+export function oneWayExit(exit: Pick<ZoneExit, 'label'>): boolean {
+  return ONE_WAY.test(exit.label)
+}
 
 /**
  * THE GRAPH READ AS UNDIRECTED, which is the physical truth and the labelling's cure.

@@ -33,6 +33,7 @@ import { QuestPanelContext } from './questPanelContext'
 import { useQuestTabProgress, type QuestTabProgress } from './questProgressSeam'
 import { QuestStepContext } from './questStepContext'
 import { useQuestPanel } from './useQuestPanel'
+import { takeQuestStep } from './questStepPark'
 import { QuestPlanContext, type QuestPlanActions } from './QuestPlanButton'
 import { useQuestTabState, type QuestTabState } from './useQuestTabState'
 
@@ -47,6 +48,8 @@ export interface QuestsViewProps {
   onOpenMapZone?: (zone: ZoneShort) => void
   onOpenLoot?: (item: string) => void
   onOpenTradeskills?: (door: TradeskillItemDoor) => void
+  /** the Maps tab's World map (the plan page's "World map") */
+  onOpenWorldMap?: () => void
 }
 
 /** The classes the app believes this character runs, for "My classes". */
@@ -57,7 +60,7 @@ function useMyClasses(): readonly ClassAbbr[] {
 
 /** The doors a name opens: the panel, another quest in this tab, the Maps, Mobs and Tradeskills tabs. */
 function useQuestLinks(props: QuestsViewProps, tab: QuestTabState, setPanel: (t: QuestPanelTarget | null) => void): QuestLinks {
-  const { onOpenMapZone, onOpenMob, onOpenTradeskills } = props
+  const { onOpenMapZone, onOpenMob, onOpenTradeskills, onOpenWorldMap } = props
   const { go } = tab
   return useMemo(
     () => ({
@@ -74,9 +77,10 @@ function useQuestLinks(props: QuestsViewProps, tab: QuestTabState, setPanel: (t:
             }
           }),
       ...(onOpenMob === undefined ? {} : { onOpenMob: (mob: string) => onOpenMob({ mob }) }),
-      ...(onOpenTradeskills === undefined ? {} : { onOpenTradeskills })
+      ...(onOpenTradeskills === undefined ? {} : { onOpenTradeskills }),
+      ...(onOpenWorldMap === undefined ? {} : { onOpenWorldMap })
     }),
-    [go, setPanel, onOpenMapZone, onOpenMob, onOpenTradeskills]
+    [go, setPanel, onOpenMapZone, onOpenMob, onOpenTradeskills, onOpenWorldMap]
   )
 }
 
@@ -88,6 +92,23 @@ function useArrival(props: QuestsViewProps, arrive: QuestTabState['arrive']): vo
     arrive({ kind: 'quest', page: focusPage })
     onFocusConsumed?.()
   }, [focusPage, focusNonce, arrive, onFocusConsumed])
+}
+
+/** A step another tab asked for (a step on the World map, `questStepPark.ts`): the plan on a fresh trail,
+ *  then that step's panel once the plan is the route (after the panel's own route-change close). */
+function useStepArrival(arrive: QuestTabState['arrive'], route: QuestTabState['nav']['route'], setPanel: (t: QuestPanelTarget | null) => void): void {
+  const want = useRef<string | null>(null)
+  useEffect(() => {
+    const key = takeQuestStep()
+    if (key === null) return
+    want.current = key
+    arrive({ kind: 'plan' })
+  }, [arrive])
+  useEffect(() => {
+    if (want.current === null || route.kind !== 'plan') return
+    setPanel({ kind: 'node', name: want.current })
+    want.current = null
+  }, [route, setPanel])
 }
 
 /** Alt+Left / Alt+Right walk the trail; the mouse's Back button walks it too, then leaves for the origin. */
@@ -223,6 +244,7 @@ export default function QuestsView(props: QuestsViewProps): JSX.Element {
     return true
   }, [appNav])
   useArrival(props, tab.arrive)
+  useStepArrival(tab.arrive, tab.nav.route, setPanel)
   useQuestKeys(tab, originBack)
   const closePanel = useCallback(() => setPanel(null), [setPanel])
   const rg = useRouteGraph(tab.nav.route, data, prog, tab.pageState)
