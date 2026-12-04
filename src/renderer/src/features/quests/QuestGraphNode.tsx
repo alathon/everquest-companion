@@ -18,7 +18,7 @@ import { questNodeHave } from '@shared/quests/questHeld'
 import { QUEST_DIM_TEXT, questNodeFinished, type QuestMarkColors } from '@shared/quests/questLegend'
 import { caredHurts, NO_MARKS, questBadgeRoom, questMarkBadges, questMarkWords, type QuestNodeMarks } from '@shared/quests/questMarks'
 import { questNodeItems } from '@shared/quests/questItemCard'
-import { questInHand, questTakesLines } from '@shared/quests/questTakes'
+import { questInHand, questTakesLines, questYieldsLine } from '@shared/quests/questTakes'
 import type { QuestEvidence } from '@shared/quests/types'
 import { planColor, type QuestColors } from './questColors'
 import { QUEST_DONE_BOX, QuestDoneCheck } from './QuestDoneCheck'
@@ -135,7 +135,7 @@ function nodeView(n: QuestGraphNode, marks: QuestNodeMarks, dotCount: number, ev
     // a step taking several things says how many are in hand (its hover names them)
     inHand: questInHand(n),
     place: [n.lines[2], nodeMoreText(n.more)].filter((s) => s !== '').join(' · '),
-    title: [questNodeTitle(n), held === '' ? '' : `Have ${have}: ${held}`, ...questTakesLines(n), ...words].filter((s) => s !== '').join('\n'),
+    title: [questNodeTitle(n), held === '' ? '' : `Have ${have}: ${held}`, questYieldsLine(n), ...questTakesLines(n), ...words].filter((s) => s !== '').join('\n'),
     label: [questNodeName(n), ...words].join(', '),
     dotsRoom,
     placeRoom: dotsRoom + questBadgeRoom(questMarkBadges(marks)) + (questFirst(n) === undefined ? 0 : PLAN_CHIP_ROOM),

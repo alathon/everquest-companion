@@ -96,7 +96,8 @@ test('a coin hand-in: Turn in the coin, nothing to name as the reward; the coin 
 
 test('kill: "Kill: X" -> "Loot: Y"; loot: "Loot: Y from X"', () => {
   const kill = focusOf("i:miragul's robe")
-  assert.equal(questFocusLine(kill), "Kill: Miragul → Loot: Miragul's Robe + Miragul's Head")
+  // one kill, two items: each with its own have / need (quest-multirecv-1203)
+  assert.equal(questFocusLine(kill), "Kill: Miragul → Loot: Miragul's Robe (0 of 1) + Miragul's Head (0 of 1)")
   assert.equal(questFocusToWords(kill), 'At: Everfrost Peaks')
   assert.equal(kill.status.text, 'Ready')
   const loot = focusOf('i:ghoulbane')

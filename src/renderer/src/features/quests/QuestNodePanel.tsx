@@ -13,7 +13,7 @@
 import { type JSX, type ReactNode } from 'react'
 import { Box, Button, FormControlLabel, Switch, Typography } from '@mui/material'
 import type { QuestGraph, QuestGraphNode } from '@shared/quests/questGraphTypes'
-import { nodeMoreText, planDots, questGateNameWords } from '@shared/quests/questGraphView'
+import { nodeMoreText, planDots, questGateNameWords, questNodeYields, questYieldHave } from '@shared/quests/questGraphView'
 import { questFocusBefore } from '@shared/quests/questFocus'
 import { questNodeHave } from '@shared/quests/questHeld'
 import { questDoneSwitch, questNodeLog } from '@shared/quests/questNodeLog'
@@ -269,13 +269,15 @@ function Expand({ n, ctx, data, links }: BodyProps): JSX.Element | null {
   )
 }
 
-/** "Have 2 of 4 · inventory export, Dec 1" (plan D25), where a count is needed or some is held. */
-function HaveLine({ n, ctx }: BodyProps): JSX.Element | null {
-  if (n.item === undefined || questNodeHave(n) === '') return null
-  const w = questHeldWords(n.item, n.have, ctx.evidence)
+/** "Have 2 of 4 · inventory export, Dec 1" (plan D25), where a count is needed or some is held; `item` is one
+ *  of several a step yields (each with its own count). */
+function HaveLine({ n, ctx, item = n.item }: BodyProps & { item?: string }): JSX.Element | null {
+  const have = questYieldHave(n, item)
+  if (item === undefined || questNodeHave({ ...n, have, yields: undefined }) === '') return null
+  const w = questHeldWords(item, have, ctx.evidence)
   return (
     <Box data-testid="quest-node-have-line" sx={{ mt: 0.25 }}>
-      Have <b>{n.have}</b> of {n.need}
+      Have <b>{have}</b> of {n.need}
       {w.caption !== '' && <Box component="span" sx={dim}>{` · ${w.caption}`}</Box>}
     </Box>
   )
@@ -286,10 +288,18 @@ function ItemSection(b: BodyProps): JSX.Element | null {
   const { n, data, links } = b
   if (n.item === undefined || n.kind === 'quest') return null
   const info = data.items[n.item]
+  // a step yielding several items (Kill Miragul: Robe and Head) names each, with its own count and card
+  const more = questNodeYields(n).slice(1)
   return (
-    <Section title="Item">
+    <Section title={more.length > 0 ? 'Items' : 'Item'}>
       <QuestItemButton name={n.item} info={info} onOpen={links.onOpenItem} wiki />
       <HaveLine {...b} />
+      {more.map((y) => (
+        <Box key={y} sx={{ mt: 0.75 }}>
+          <QuestItemButton name={y} info={data.items[y]} onOpen={links.onOpenItem} wiki />
+          <HaveLine {...b} item={y} />
+        </Box>
+      ))}
       {(n.kind === 'combine' || info?.recipe !== undefined) && (
         <Box sx={{ mt: 0.75 }}>
           <QuestRecipeDoor item={n.item} skill={info?.recipe?.tradeskill} links={links} />

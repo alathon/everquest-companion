@@ -108,8 +108,14 @@ function rootHeldProves(n: QuestGraphNode, parents: readonly QuestGraphNode[], c
   return rewardProvesQuest(ctx.items[n.item], page)
 }
 
+/** Enough of the node's item held; a step yielding several items (Miragul's Robe and Head) needs every one of them. */
+function allYieldsHeld(n: QuestGraphNode): boolean {
+  if (n.have < n.need) return false
+  return (n.yields ?? []).every((_, i) => i === 0 || (n.yieldsHave?.[i] ?? 0) >= n.need)
+}
+
 function heldVerdict(n: QuestGraphNode, parents: readonly QuestGraphNode[], ctx: StateCtx): Verdict | undefined {
-  if (!n.item || n.kind === 'gate' || n.kind === 'coin' || n.have < n.need) return undefined
+  if (!n.item || n.kind === 'gate' || n.kind === 'coin' || !allYieldsHeld(n)) return undefined
   if (!rootHeldProves(n, parents, ctx)) return undefined
   const key = ctx.countKey(n.item)
   const loot = ctx.evidence.looted[key]

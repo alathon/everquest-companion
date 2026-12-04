@@ -2013,6 +2013,23 @@ Laws
   `quest-gate-from` line ("Where a line names no faction, the page names X for these turn-ins" / "... it is
   inferred from <NPC> (the NPC's primary faction)"); an NPC-inferred need says "; faction inferred from
   <NPC>" in its mark words. A tick stored on an old `g:@<page>:<standing>` node key is an Old step now.
+- ONE STEP, SEVERAL ITEMS (owner 2026-12-03, The Fiery Avenger: "why is head and robe split"): a step that
+  receives several items is the node for all of them. The node keeps its key (the first item's `i:` key, or
+  `s:<page>:<id>`) and carries `yields`; inside its quest `source()` already found it for any item, and
+  `itemsIn` (questStepTree.ts) now reads `yields` too, or the page's `handIns` re-added the second item as a
+  leaf (62 duplicate leaves and 13 synthetic "Final: <giver>" roots on the 2026-12-03 data). In the walk,
+  `collectYieldSteps` / `yieldStep` (questGraph.ts) send a plain item leaf of any tree in view to the step
+  in view yielding it (plans, recipes), never when a step is keyed by that item, and a leaf the step itself
+  takes in and hands back stays a leaf (the step is on the stack: Old Dreams' Holiday Gift). Per item:
+  `questBringSplit` rows are `[node, count, item]` (one row per handed-over item of a multi-yield kid; a
+  later yield handed over alone is still "bring", not "first"); `questYieldHave`, `questInputDone`
+  (questTakes.ts) count each; `heldVerdict` holds the step only when every yield is held; `questNodeHave` is
+  the item held least; `questYieldsLine` is the node hover's "Gives: A 1 / 1, B 0 / 1". The focus block
+  (questFocus.ts) takes the row's item: the final's Turn in lists Robe and Head as two inputs, and an open
+  multi-yield step carries `outTallies` ("Kill: Miragul → Loot: Miragul's Robe (1 of 1) + Miragul's Head (0 of
+  1)", `questFocusOutWords`, the overlay's outputs too); the step panel's "Items" section, below the divider,
+  names each yield with its own Have line. Trap: a takes key per row is `<node key>#<item>` for a later yield
+  (two rows share a node).
 - THE STEP PANEL OPENS ON ITS FOCUS BLOCK (owner 2026-12-03, Blessing of Nobility: "TURN IN and REWARD. so much
   here it's hard to focus on what i need to do"). `shared/quests/questFocus.ts` (`questFocus(n, ctx)`) gives the
   verbs per kind (Turn in -> Reward, Kill -> Loot, Loot / Buy ... from X, Say 'x' to X, Go to (a travel step: the

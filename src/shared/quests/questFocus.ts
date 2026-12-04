@@ -14,12 +14,12 @@
 // the panel, the graph's ready state and the overlay's Ready agree.
 
 import type { QuestGraphNode } from './questGraphTypes'
-import { questBringSplit } from './questGraphView'
+import { questBringSplit, questYieldHave, type QuestBringRow } from './questGraphView'
 import { questNodeFinished } from './questLegend'
 import { needState } from './questMarks'
 import { standingFor } from './questPageView'
 import { questKidLack } from './questReady'
-import { questInHand, questStepGives } from './questTakes'
+import { questInHand, questInputDone, questStepGives } from './questTakes'
 import { shortTitle } from './questText'
 import type { QuestDetailIndex, QuestNpcIndex, QuestStepKind } from './types'
 
@@ -60,6 +60,9 @@ export interface QuestFocus {
   /** "Reward", "Loot", "Makes"; '' when the step yields nothing to name */
   outVerb: string
   outputs: string[]
+  /** each output's have / need ("1 of 1"), parallel to `outputs`, on an open step yielding several items
+   *  (Kill Miragul: Loot Miragul's Robe 1 of 1 + Miragul's Head 0 of 1); absent otherwise */
+  outTallies?: string[]
   /** where to go: "To: Inte Akera · The Plane of Sky" */
   to?: { word: 'To' | 'At' | 'For'; who?: string; zone?: string }
   status: QuestFocusStatus
@@ -104,31 +107,41 @@ function sourceOf(k: QuestGraphNode, ctx: QuestFocusCtx): string | undefined {
   return k.from
 }
 
-/** "0 of 1" (the input's own have / need, summed over every step taking it); "done" when its step is done
- *  but no count shows it (a hand-in the log saw before an export). */
-function tallyOf(k: QuestGraphNode): string {
-  return questNodeFinished(k.state) && k.have < k.need ? 'done' : `${String(Math.min(k.have, k.need))} of ${String(k.need)}`
+/** "0 of 1" (the input's own have / need, summed over every step taking it; `item` one of several a step
+ *  yields, with its own count); "done" when its step is done but no count shows it (a hand-in the log saw
+ *  before an export). */
+function tallyOf(k: QuestGraphNode, item: string | undefined = k.item): string {
+  const have = questYieldHave(k, item)
+  return questNodeFinished(k.state) && have < k.need ? 'done' : `${String(Math.min(have, k.need))} of ${String(k.need)}`
 }
 
-/** One input of a step: a coin (no count: the app cannot see coin), an item (have / need, from), else its line. */
-function inputOf(k: QuestGraphNode, count: number, ctx: QuestFocusCtx): QuestFocusInput {
-  const done = questNodeFinished(k.state)
+/** One input of a step: a coin (no count: the app cannot see coin), an item (have / need, from), else its
+ *  line. `item` is the item the row stands for: one kill dropping Miragul's Robe and Head is two inputs. */
+function inputOf(k: QuestGraphNode, count: number, item: string | undefined, ctx: QuestFocusCtx): QuestFocusInput {
+  const done = questInputDone(k, item)
   if (k.kind === 'coin') return { name: k.coin ?? k.lines[1], done, ...(done ? { tally: 'ticked' } : {}) }
-  const from = sourceOf(k, ctx)
-  if (k.item === undefined) return { name: k.quest === undefined ? k.lines[1] : questSourceName(k.quest, undefined, ctx.questName?.(k.quest)), done, ...(from === undefined ? {} : { from }) }
-  const name = k.item + (count > 1 ? ` ×${String(count)}` : '')
-  return { name, item: k.item, ...(count > 1 ? { count } : {}), tally: tallyOf(k), done, ...(from === undefined ? {} : { from }) }
+  const from = done ? undefined : sourceOf(k, ctx)
+  if (item === undefined) return { name: k.quest === undefined ? k.lines[1] : questSourceName(k.quest, undefined, ctx.questName?.(k.quest)), done, ...(from === undefined ? {} : { from }) }
+  const name = item + (count > 1 ? ` ×${String(count)}` : '')
+  return { name, item, ...(count > 1 ? { count } : {}), tally: tallyOf(k, item), done, ...(from === undefined ? {} : { from }) }
 }
 
 /** What a step hands over (or a combine uses): its coin and `gives`; a combine with no `gives`, its item kids. */
 function handInputs(n: QuestGraphNode, ctx: QuestFocusCtx): QuestFocusInput[] {
   const { bring, first } = questBringSplit(n, ctx.byKey)
   const used = bring.length === 0 && n.kind === 'combine' ? first.filter(([k]) => k.item !== undefined) : bring
-  return used.map(([k, count]) => inputOf(k, count, ctx))
+  return used.map(([k, count, item]) => inputOf(k, count, item, ctx))
+}
+
+/** Each output's "have of need" on an open step yielding several items (all of them its outputs). */
+function yieldTallies(n: QuestGraphNode, outputs: readonly string[]): Pick<QuestFocus, 'outTallies'> {
+  const ys = (n.yields ?? []).map((y) => y.toLowerCase())
+  if (ys.length < 2 || questNodeFinished(n.state) || outputs.length < 2 || !outputs.every((o) => ys.includes(o.toLowerCase()))) return {}
+  return { outTallies: outputs.map((o) => tallyOf(n, o)) }
 }
 
 /** The step's other kids, what comes first ("Before that"): never an input the focus block already lists. */
-export function questFocusBefore(n: Pick<QuestGraphNode, 'kind' | 'kids' | 'kidCounts' | 'gives'>, byKey: ReadonlyMap<string, QuestGraphNode>): [QuestGraphNode, number][] {
+export function questFocusBefore(n: Pick<QuestGraphNode, 'kind' | 'kids' | 'kidCounts' | 'gives'>, byKey: ReadonlyMap<string, QuestGraphNode>): QuestBringRow[] {
   if (n.kind === 'quest') return []
   const { bring, first } = questBringSplit(n, byKey)
   return bring.length === 0 && n.kind === 'combine' ? first.filter(([k]) => k.item === undefined) : first
@@ -271,7 +284,13 @@ export function questFocusStatus(n: QuestGraphNode, ctx: QuestFocusCtx): QuestFo
 
 /** The focus block of one step: what it takes, what it gives, where, and whether it can be done now. */
 export function questFocus(n: QuestGraphNode, ctx: QuestFocusCtx): QuestFocus {
-  return { ...SHAPES[n.kind](n, ctx), inHand: questInHand(n), status: questFocusStatus(n, ctx) }
+  const shape = SHAPES[n.kind](n, ctx)
+  return { ...shape, ...yieldTallies(n, shape.outputs), inHand: questInHand(n), status: questFocusStatus(n, ctx) }
+}
+
+/** The outputs in words: "Miragul's Robe (1 of 1) + Miragul's Head (0 of 1)" when each has its own count. */
+export function questFocusOutWords(f: Pick<QuestFocus, 'outputs' | 'outTallies'>): string[] {
+  return f.outputs.map((o, i) => (f.outTallies?.[i] === undefined ? o : `${o} (${f.outTallies[i]})`))
 }
 
 /** "SoulFire (0 of 1; from: Zimel's Blades)", "1000 platinum (ticked)", "Deepwater Knights Warmly (you: Kindly)". */
@@ -291,8 +310,8 @@ export function questFocusInWords(f: Pick<QuestFocus, 'inVerb' | 'inputs' | 'inH
 }
 
 /** The whole focus in one line: "Turn in: SoulFire (0 of 1; from: Zimel's Blades) → Reward: Blessing of Nobility". */
-export function questFocusLine(f: Pick<QuestFocus, 'inVerb' | 'inputs' | 'inHand' | 'tail' | 'outVerb' | 'outputs'>): string {
-  const out = f.outVerb === '' || f.outputs.length === 0 ? '' : ` → ${f.outVerb}: ${f.outputs.join(' + ')}`
+export function questFocusLine(f: Pick<QuestFocus, 'inVerb' | 'inputs' | 'inHand' | 'tail' | 'outVerb' | 'outputs' | 'outTallies'>): string {
+  const out = f.outVerb === '' || f.outputs.length === 0 ? '' : ` → ${f.outVerb}: ${questFocusOutWords(f).join(' + ')}`
   return questFocusInWords(f) + out
 }
 

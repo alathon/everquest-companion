@@ -8,16 +8,25 @@
 // step hands over counts: its coin and its own `gives` (`questBringSplit`), never a prerequisite.
 
 import type { QuestGraphNode, QuestNodeInput } from './questGraphTypes'
-import { questBringSplit } from './questGraphView'
+import { questBringSplit, questYieldHave } from './questGraphView'
 import { questNodeFinished } from './questLegend'
 
 /** The step's inputs (coin first, then its `gives`), each done when its own step is finished. */
 export function questTakes(n: Pick<QuestGraphNode, 'kids' | 'kidCounts' | 'gives'>, byKey: ReadonlyMap<string, QuestGraphNode>): QuestNodeInput[] {
-  return questBringSplit(n, byKey).bring.map(([k, count]) => ({
-    key: k.key,
-    label: (k.coin ?? k.item ?? k.lines[1]) + (count > 1 ? ` ×${String(count)}` : ''),
-    done: questNodeFinished(k.state)
+  return questBringSplit(n, byKey).bring.map(([k, count, item]) => ({
+    key: item === undefined || item === k.item ? k.key : k.key + '#' + item.toLowerCase(),
+    label: (k.coin ?? item ?? k.lines[1]) + (count > 1 ? ` ×${String(count)}` : ''),
+    done: questInputDone(k, item)
   }))
+}
+
+/**
+ * One input in hand: its step is finished, or, for a step yielding several items (a kill dropping Miragul's
+ * Robe and Head), enough of THAT item is held; the step itself is held only once every item it yields is.
+ */
+export function questInputDone(k: Pick<QuestGraphNode, 'state' | 'have' | 'need' | 'yields' | 'yieldsHave'>, item: string | undefined): boolean {
+  if (questNodeFinished(k.state)) return true
+  return item !== undefined && (k.yields?.length ?? 0) > 1 && questYieldHave(k, item) >= k.need
 }
 
 /** "1 of 3 in hand" on an open step that takes two or more things; '' otherwise. */
@@ -32,6 +41,13 @@ export function questTakesLines(n: Pick<QuestGraphNode, 'takes' | 'state'>): str
   const head = questInHand(n)
   if (head === '') return []
   return [`Takes, ${head}:`, ...(n.takes ?? []).map((x) => `${x.done ? '✓' : '○'} ${x.label}`)]
+}
+
+/** "Gives: Miragul's Robe 1 / 1, Miragul's Head 0 / 1": each item an open step yielding several makes, with
+ *  its own have / need (owner 2026-12-03: one Kill Miragul node for both, each counted); '' otherwise. */
+export function questYieldsLine(n: Pick<QuestGraphNode, 'yields' | 'yieldsHave' | 'have' | 'need' | 'state'>): string {
+  if (n.yields === undefined || n.yields.length < 2 || n.state === 'done') return ''
+  return 'Gives: ' + n.yields.map((y) => `${y} ${String(questYieldHave(n, y))} / ${String(n.need)}`).join(', ')
 }
 
 /** One thing a step takes, in words, as the overlay's hover card draws it ("Book of Scale (0 of 1; from: Give

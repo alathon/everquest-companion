@@ -24,7 +24,7 @@ import { questDoneBox, type QuestDoneBox } from './questNodeLog'
 import { questOpenSteps, type QuestLack } from './questReady'
 import type { QuestOverlayTreeKind, QuestOverlayTreeRow } from './questOverlayTree'
 import type { QuestWay } from './questWay'
-import { questFocus, questFocusInputWords, type QuestFocus } from './questFocus'
+import { questFocus, questFocusInputWords, questFocusOutWords, type QuestFocus } from './questFocus'
 import { questInHand, type QuestHandOver } from './questTakes'
 import { npcZone } from './questZone'
 import type { QuestDetailIndex, QuestNpcIndex } from './types'
@@ -96,7 +96,8 @@ export function questOverlayFocus(f: QuestFocus): QuestOverlayFocus {
     inputs: f.inputs.map((i) => ({ label: questFocusInputWords(i), done: i.done })),
     ...(f.inHand === '' ? {} : { inHand: f.inHand }),
     ...(f.tail === undefined ? {} : { tail: f.tail }),
-    ...(f.outVerb === '' || f.outputs.length === 0 ? {} : { outVerb: f.outVerb, outputs: f.outputs })
+    // a kill dropping two items carries each with its own count: "Miragul's Robe (1 of 1)"
+    ...(f.outVerb === '' || f.outputs.length === 0 ? {} : { outVerb: f.outVerb, outputs: questFocusOutWords(f) })
   }
 }
 

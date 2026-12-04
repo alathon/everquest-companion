@@ -186,16 +186,36 @@ export function oldStepLabel(tick: string, details: QuestDetailIndex = {}): stri
   }
 }
 
+/** One kid row: the kid, how many, and the item it stands for there (a step yielding two items is one row per item handed over). */
+export type QuestBringRow = [node: QuestGraphNode, count: number, item: string | undefined]
+
+/** Every item a node stands for: each item its step yields when it yields several, else its one item. */
+export function questNodeYields(k: Pick<QuestGraphNode, 'item' | 'yields'>): string[] {
+  if (k.yields !== undefined && k.yields.length > 1) return k.yields
+  return k.item === undefined ? [] : [k.item]
+}
+
+/** How many of `item` are held, for a node that stands for it (a later yield has its own count). */
+export function questYieldHave(k: Pick<QuestGraphNode, 'have' | 'yields' | 'yieldsHave'>, item: string | undefined): number {
+  const i = item === undefined ? -1 : (k.yields ?? []).findIndex((y) => y.toLowerCase() === item.toLowerCase())
+  return i <= 0 ? k.have : (k.yieldsHave?.[i] ?? 0)
+}
+
 /** A node's kids split into what its step hands over (its coin first, then `gives`) and what comes first (the rest). */
-export function questBringSplit(n: Pick<QuestGraphNode, 'kids' | 'kidCounts' | 'gives'>, byKey: ReadonlyMap<string, QuestGraphNode>): { bring: [QuestGraphNode, number][]; first: [QuestGraphNode, number][] } {
-  const given = new Set((n.gives ?? []).map((g) => g.item.toLowerCase()))
-  const bring: [QuestGraphNode, number][] = []
-  const first: [QuestGraphNode, number][] = []
+export function questBringSplit(n: Pick<QuestGraphNode, 'kids' | 'kidCounts' | 'gives'>, byKey: ReadonlyMap<string, QuestGraphNode>): { bring: QuestBringRow[]; first: QuestBringRow[] } {
+  const given = new Map((n.gives ?? []).map((g) => [g.item.toLowerCase(), g.count ?? 1]))
+  const bring: QuestBringRow[] = []
+  const first: QuestBringRow[] = []
   n.kids.forEach((key, i) => {
     const k = byKey.get(key)
     if (k === undefined) return
-    const into = k.kind === 'coin' || (k.item !== undefined && given.has(k.item.toLowerCase())) ? bring : first
-    into.push([k, n.kidCounts[i] ?? 1])
+    const count = n.kidCounts[i] ?? 1
+    // a kill dropping Miragul's Robe and Head, both handed over: a row for each, each with its own count
+    const handed = k.kind === 'coin' ? [] : questNodeYields(k).filter((item) => given.has(item.toLowerCase()))
+    if (k.kind === 'coin') bring.push([k, count, undefined])
+    else if (handed.length === 0) first.push([k, count, k.item])
+    else if (handed.length === 1) bring.push([k, count, handed[0]])
+    else for (const item of handed) bring.push([k, given.get(item.toLowerCase()) ?? 1, item])
   })
   // the coin leads, as in the step's verb ("Give 1000 platinum + Torn, burnt book to ...")
   bring.sort((a, b) => Number(b[0].kind === 'coin') - Number(a[0].kind === 'coin'))

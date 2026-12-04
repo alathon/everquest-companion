@@ -113,9 +113,15 @@ function Outputs({ f, data, links }: FocusProps): JSX.Element | null {
       <Typography component="h4" data-testid="quest-focus-out-verb" sx={LABEL}>
         {`→ ${f.outVerb}`}
       </Typography>
-      {f.outputs.map((o) => (
+      {f.outputs.map((o, i) => (
         <Box key={o} sx={{ fontSize: 15, fontWeight: 600, color: 'secondary.main' }}>
           {data.items[o] === undefined ? o : <ItemName item={o} data={data} links={links} />}
+          {/* a kill dropping two items: each with its own have / need */}
+          {f.outTallies?.[i] !== undefined && (
+            <Box component="span" data-testid="quest-focus-out-tally" sx={{ ...dim, fontSize: 12, fontWeight: 400, ml: 0.75 }}>
+              {f.outTallies[i]}
+            </Box>
+          )}
         </Box>
       ))}
     </Box>
