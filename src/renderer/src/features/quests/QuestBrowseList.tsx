@@ -138,7 +138,7 @@ const Row = memo(function Row({ row, planned, busy, onOpen, onTogglePin, onToggl
             <br />
             {q.giver ?? ''}
           </Typography>
-          <Typography component="span" sx={dim}>
+          <Typography component="span" sx={dim} data-testid="quests-row-level">
             {q.minLevel ?? '?'}
           </Typography>
           <Typography component="span" sx={{ ...dim, ...WIDE_ONLY }}>
