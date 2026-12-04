@@ -19,6 +19,14 @@ export const IPC = {
   // so there is one producer, one numbering space, and one channel — which is what that ticket
   // was working towards rather than around.
   onModuleChanged: 'module:changed',
+  // main -> renderer: ONE BEAT'S CURSORS, `ModuleChanged[]`, one message per window per beat
+  // (efficiency review 2026-12-03). `module:changed` above now carries the world-changed frame
+  // alone; both preloads hand either to `onModuleChanged` one frame at a time
+  // (preload/moduleCursors.ts), so no reader sees the difference.
+  onModulesChanged: 'module:changedBatch',
+  // renderer -> main: the modules this overlay window reads (`string[]`, or `null` for all), so
+  // main sends it only those cursors (worldRebuilt.ts `noteModuleWatch`).
+  moduleWatch: 'module:watch',
 
   // ---- progress / inventory (per-character persisted state) ----
   getProgress: 'progress:get',

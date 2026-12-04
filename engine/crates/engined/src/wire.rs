@@ -23,8 +23,11 @@ use protocol::transport::TransportError;
 /// What a connection's writer queue carries: a message as typed, or one already encoded as its
 /// wire line. The serving loop measures a frame's bytes off the encoding it sends, so the writer
 /// must send that encoding rather than make a second one.
+///
+/// The typed arm is boxed: `EngineMessage` is hundreds of bytes (a perf answer is carried inline)
+/// and an unboxed arm made every queued line that size.
 pub enum Outbound {
-    Message(EngineMessage),
+    Message(Box<EngineMessage>),
     /// One NDJSON line, delimiter included, as `encode_line` produces it.
     Line(String),
 }
@@ -37,7 +40,7 @@ impl Outbound {
     #[cfg(test)]
     pub fn into_message(self) -> EngineMessage {
         match self {
-            Outbound::Message(message) => message,
+            Outbound::Message(message) => *message,
             Outbound::Line(line) => protocol::transport::ndjson::decode_line(line.trim_end())
                 .expect("a line this engine encoded decodes"),
         }
@@ -46,7 +49,7 @@ impl Outbound {
 
 impl From<EngineMessage> for Outbound {
     fn from(message: EngineMessage) -> Self {
-        Outbound::Message(message)
+        Outbound::Message(Box::new(message))
     }
 }
 

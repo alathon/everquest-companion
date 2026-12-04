@@ -23,6 +23,13 @@ import { stableKey } from './inFlight'
 /** The largest engine reply main will hand to a window, in characters. */
 export const MAX_FORWARD_CHARS = 32 * 1024 * 1024
 
+/**
+ * The smallest reply main's engine connection reports the size of (efficiency review 2026-12-03).
+ * A reply under `LARGE_MESSAGE_CHARS` only has its size kept here, for the slow-read log
+ * (slowReads.ts): nothing is held back, refused or said about it (engineClientWiring.ts).
+ */
+export const SIZE_NOTICE_CHARS = 256 * 1024
+
 /** The least time between two sends of a question whose last reply was large. */
 export const LARGE_REPLY_FLOOR_MS = 5_000
 
@@ -35,6 +42,9 @@ export interface ReplySizes {
   blocked(key: string): boolean
   /** How long the next send of `key` must wait, in ms; 0 for a question that is not large. */
   delayFor(key: string, now: number): number
+  /** The last reply's size for `key`, in characters, when main knew it (every reply of
+   *  `SIZE_NOTICE_CHARS` or more); undefined otherwise. For the slow-read log. */
+  charsOf(key: string): number | undefined
   /** The log is being read again: nothing known about the last read holds. */
   reset(): void
 }
@@ -57,6 +67,7 @@ export function createReplySizes(): ReplySizes {
       sentAt.set(key, at)
     },
     blocked: (key) => sizes.get(key)?.blocked === true,
+    charsOf: (key) => sizes.get(key)?.chars,
     delayFor(key, now) {
       const size = sizes.get(key)
       const last = sentAt.get(key)

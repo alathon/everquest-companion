@@ -187,6 +187,13 @@ impl CombatEngine {
         self.st.get_mut().set_live();
     }
 
+    /// How many meter lines this engine has taken (`EngineState::meter_lines`): the `combat`
+    /// cursor the serve beat announces. A counter read, never a snapshot.
+    #[must_use]
+    pub fn meter_lines(&self) -> u64 {
+        self.st.borrow().meter_lines
+    }
+
     /// Is this engine still replaying? The flag the snapshot publishes, for a caller that needs it
     /// without serializing a whole meter.
     #[must_use]

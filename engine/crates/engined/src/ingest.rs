@@ -33,7 +33,10 @@ use crate::{clock, spawn::DIAGNOSTIC_PREFIX};
 
 mod kept;
 mod nap;
+mod turns;
 use nap::{nap, Quiet};
+pub use turns::Turns;
+use turns::{Phase, Turn};
 
 /// How many bytes one scan read asks for.
 ///
@@ -200,6 +203,13 @@ pub trait EventSink {
     /// `&self` for [`EventSink::snapshot`]'s reason, and called at the same boundaries.
     fn module_seqs(&self) -> Vec<(&'static str, i64)> {
         Vec::new()
+    }
+
+    /// The combat engine's own cursor: how many meter lines it has taken, or `None` when this sink
+    /// folds no combat engine. Announced beside the module cursors under [`COMBAT_CURSOR`], and as
+    /// cheap: one counter read per beat.
+    fn combat_cursor(&self) -> Option<i64> {
+        None
     }
 
     /// The combat engine's whole snapshot, and the instant it was taken at.
@@ -577,6 +587,9 @@ pub struct EnginePerf {
     /// along costs copying at most `views::TIMELINE_CAPACITY` five-integer structs. One ask, one
     /// answer, three views of it.
     pub timeline: Vec<views::Moment>,
+    /// How long the thread was busy at a stretch on the live tail (`ingest/turns.rs`); `None`
+    /// until the tail has timed one.
+    pub turns: Option<Turns>,
 }
 
 /// What starting one generation cost, measured rather than modelled.
@@ -1039,6 +1052,7 @@ fn run(world: &World, generation: u64, attach: &Attach, sinks: &SinkFactory) -> 
             return Ok(Ended::Preempted);
         }
         let before = seq;
+        let mut turn = Turn::start();
         let polled = tail.poll(|line| {
             if parser.parse_event(line, seq, &mut ev) {
                 let (json, payload) = ev.done();
@@ -1059,11 +1073,13 @@ fn run(world: &World, generation: u64, attach: &Attach, sinks: &SinkFactory) -> 
             serving.folded_at.get_or_insert_with(Instant::now);
         }
         quiet.folded(seq != before);
+        turn.lap(Phase::Drain);
         // The heartbeat, after the drain and before anything publishes. Order within one turn of
         // this loop is the only ordering claim available, and the useful one is this: whatever the
         // poll folded is aged by the same beat, and both are visible to this turn's progress frame,
         // snapshot answers and view pass rather than to the next turn's.
         ticking.due(&mut *sink);
+        turn.lap(Phase::Tick);
         if let Err(e) = polled {
             // A failed poll leaves the tail running — `FileTail` drops its handle and the next
             // cycle opens a fresh one. Ending the ingest here would turn a transient sharing
@@ -1100,6 +1116,7 @@ fn run(world: &World, generation: u64, attach: &Attach, sinks: &SinkFactory) -> 
         }
         answer_asks(&answers, None, &*sink, &mut serving);
         answer_writes(&writes, &mut *sink, &mut serving);
+        turn.lap(Phase::Asks);
         // The fires, immediately and not at a cadence. Everything else this loop publishes is
         // state, which coalesces by definition; a fire is not state — two charm breaks are two
         // sounds, and folding them would silence one. Every fire the drain produced goes out now,
@@ -1124,7 +1141,10 @@ fn run(world: &World, generation: u64, attach: &Attach, sinks: &SinkFactory) -> 
         // The views, at their own cadence. Everything the drain above folded collapses into at most
         // one frame per subscription per `views::SERVE_EVERY` — rule 2 of the diff protocol, held
         // as a cadence rather than as a per-event push.
-        if !serving.tick(world, generation, &*sink) {
+        let served = serving.tick(world, generation, &*sink);
+        turn.lap(Phase::Serve);
+        serving.turns.take(&turn);
+        if !served {
             return Ok(Ended::Preempted);
         }
         nap(
@@ -1211,7 +1231,17 @@ struct Serving {
     /// The last `module.snapshot` answer per module, until its cursor moves. Here for the cursor
     /// map's reasons: a property of this generation, touched only on the ingest thread.
     kept: kept::Kept,
+    /// The live tail's stretches, timed (`ingest/turns.rs`).
+    turns: Turns,
 }
+
+/// The id the combat engine's cursor is announced under, beside the module cursors.
+///
+/// NOT A MODULE: `module.snapshot` refuses it, and nothing holds a snapshot keyed by it. It is the
+/// dirty bit of the meter (`combat.snapshot`), which before this rode every module cursor: a chat
+/// line woke every meter in the app (efficiency review 2026-12-03). The app pings its meters on
+/// this id alone and forwards it to no window.
+pub const COMBAT_CURSOR: &str = "combat";
 
 impl Serving {
     fn new() -> Self {
@@ -1223,6 +1253,7 @@ impl Serving {
             timeline: views::Timeline::new(),
             announced_seqs: std::collections::BTreeMap::new(),
             kept: kept::Kept::default(),
+            turns: Turns::default(),
         }
     }
 
@@ -1232,7 +1263,8 @@ impl Serving {
     /// reporting a cursor has said nothing, which is not the same as saying it went back to zero.
     fn changed_modules(&mut self, sink: &dyn EventSink) -> Vec<(&'static str, i64)> {
         let mut changed = Vec::new();
-        for (module, seq) in sink.module_seqs() {
+        let combat = sink.combat_cursor().map(|seq| (COMBAT_CURSOR, seq));
+        for (module, seq) in sink.module_seqs().into_iter().chain(combat) {
             if self.announced_seqs.get(module) == Some(&seq) {
                 continue;
             }
@@ -1250,6 +1282,7 @@ impl Serving {
             ingest: self.cost,
             serve: self.meter.peek(),
             timeline: self.timeline.peek(),
+            turns: (self.turns.timed > 0).then_some(self.turns),
         }
     }
 

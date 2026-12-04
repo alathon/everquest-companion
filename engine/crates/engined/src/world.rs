@@ -35,7 +35,7 @@ use protocol::generated::{
 use crate::budgets;
 use crate::clock::clock_source;
 use crate::ingest::{self, Starter};
-use crate::translate::{clamp_i64, moment_row, perf_status, serve_rows};
+use crate::translate::{clamp_i64, moment_row, perf_status, perf_turns, serve_rows};
 use crate::views::{self, FrameKind, Meter, Prepared, SourceDef};
 use crate::wire::Outbound;
 
@@ -704,6 +704,7 @@ impl World {
                 scan_bytes: measured.ingest.scan_bytes.map(clamp_i64),
             },
             serve: serve_rows(&measured.serve, &watched),
+            turns: measured.turns.map(perf_turns),
         }))
     }
 
@@ -1546,7 +1547,7 @@ fn broadcast(state: &mut State, message: &EngineMessage) {
     state.listeners.retain(|listener| {
         let outbound = match &line {
             Some(line) => Outbound::Line(line.clone()),
-            None => Outbound::Message(message.clone()),
+            None => Outbound::Message(Box::new(message.clone())),
         };
         listener.outbox.send(outbound).is_ok()
     });
@@ -1670,7 +1671,7 @@ fn frame_for(
 fn encode_frame(frame: Frame) -> (usize, Outbound, Vec<Row>) {
     let (bytes, outbound) = match crate::wire::encode(&frame.message) {
         Ok(line) => (line.len(), Outbound::Line(line)),
-        Err(_) => (0, Outbound::Message(frame.message.clone())),
+        Err(_) => (0, Outbound::Message(Box::new(frame.message.clone()))),
     };
     let held = match (frame.kept, frame.message) {
         (Some(rows), _) => rows,

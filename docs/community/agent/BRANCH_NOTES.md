@@ -5439,3 +5439,38 @@ test that failed before the fix.
   handle; the gain is disk only and the installer's compression takes most of it.
 - **Attach reads move, never copy:** `read_ledger` and `read_register` take the `sources` array out
   of the parsed document, and `seed_persisted`/`seed_store` take the read by value.
+
+## Engine-to-screen pipe (2026-12-03, branch `eff-pipe-1203`; audits/2026-12-03-efficiency-review.md)
+
+- The meters' `combat:activity` ping rides ONE cursor: the engine's `combat` (engined
+  `ingest.rs COMBAT_CURSOR`, fold `EngineState::meter_lines`, counting world and combat lines).
+  It is announced like a module cursor but is NOT a module: `module.snapshot` refuses it and
+  `serveDeltas.ts` forwards it to no window. A meter that must wake on something else needs its
+  own signal; never go back to "any cursor pings".
+- Cursors reach windows as ONE `module:changedBatch` message per window per turn (`serveDeltas.ts
+  flushBeat`, `setImmediate`). `module:changed` now carries only the world-changed frame, which
+  flushes the gathered cursors first. Both preloads turn either back into one `onModuleChanged`
+  call per frame (`preload/moduleCursors.ts`).
+- An overlay window is sent only the modules it reads: `eqOverlay.onModuleChanged(cb, moduleId)`
+  reports `moduleId` to main (`module:watch`, `worldRebuilt.ts noteModuleWatch`). TRAP: an overlay
+  listener that passes NO module id makes its window take every cursor again (the safe default,
+  not a bug, but it undoes the filter). Ask the first snapshot AFTER registering the listener, so
+  the watch report reaches main before the read. The main window reports nothing and gets every
+  cursor (the live dot reads any).
+- `useHeldModule(id, holdMs)` (lib/useModule.ts) is the held reader: a moved module is re-read at
+  most once per hold while only held readers watch it; any `useModule` reader of the same module
+  makes every push a re-read again. The Wiki Gaps overlay's background copy holds all five of its
+  reads at 15 s. Held tests are in tests/moduleStoreHeld.test.mts (moduleStore.test.mts is at its
+  line ceiling).
+- slow-reads.log lines name the module, split the slowest read (engine wait vs main's merge), and
+  give the largest known reply; main's engine connection reports every reply from 256 KB
+  (`replySizes.ts SIZE_NOTICE_CHARS`), and under the 16 MB large mark only the size is kept. A
+  minute with slow reads also appends the engine's `perf.snapshot turns` (busy stretches of the
+  ingest thread, slow ones by phase; the minute's state save counts as `tick`). The perf panel does
+  not draw `turns` yet.
+- Kills with history on: a capped live progression (windowStart past 0) can never give its first
+  zone line, so `liveZoneAsk.ts` stops asking until the turn moves (`bumpGen`); "no zone line yet"
+  is still asked again.
+- Left from the audit: combat answers still re-sent whole (no `combat.live` reader), main parses
+  then clones every reply, no selector hook, and the renderer's own engine connection still gets
+  every broadcast (epoch frames ride `broadcast` too, so an opt-out has to be per frame kind).

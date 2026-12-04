@@ -22,6 +22,7 @@
 
 import { EngineError, type EngineClient } from '../../shared/dataServer/client'
 import { createNdjsonTransport, type ByteChannel } from '../../shared/dataServer/ndjson'
+import { SIZE_NOTICE_CHARS } from './replySizes'
 import type { ClientMessage, EngineMessage } from '../../shared/dataServer/protocol.generated'
 import { watchClose } from './engineHealth'
 import { createLinkKeeper, type LinkFacts } from './linkKeeper'
@@ -95,7 +96,8 @@ export function openEngineLink(deps: EngineLinkDeps): EngineLink {
     })
     // The hello rides this call — the client sends it the moment it has a transport, and queues
     // everything else behind the answer, so there is no handshake to sequence here.
-    client.attach(createNdjsonTransport<ClientMessage, EngineMessage>(watched))
+    // Every reply of `SIZE_NOTICE_CHARS` or more says its size, for the slow-read log (replySizes.ts).
+    client.attach(createNdjsonTransport<ClientMessage, EngineMessage>(watched, { noticeChars: SIZE_NOTICE_CHARS }))
     deps.connected()
   }
 

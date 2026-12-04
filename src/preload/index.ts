@@ -80,6 +80,7 @@ import { dropObsBridge } from './dropObs'
 import { wikiPublishBridge } from './wikiPublish'
 import { wikiDropsBridge } from './wikiDrops'
 import { lootFrameBridge } from './lootFrame'
+import { listenModuleChanged } from './moduleCursors'
 import { questProgressBridge } from './questProgress'
 import { gapsCharactersBridge } from './gapsCharacters'
 import { macrosBridge } from './macros'
@@ -441,11 +442,9 @@ const api = {
    * `onCharacter` is duplicated there: one transport, one spelling, or the two windows end up
    * disagreeing about which world they are folding.
    */
-  onModuleChanged: (cb: (c: ModuleChanged) => void): (() => void) => {
-    const listener = (_e: unknown, c: ModuleChanged): void => cb(c)
-    ipcRenderer.on(IPC.onModuleChanged, listener)
-    return () => ipcRenderer.removeListener(IPC.onModuleChanged, listener)
-  },
+  // One beat's cursors arrive as one message and are handed on one at a time (moduleCursors.ts).
+  // The main window reports no watch list, so it is sent every cursor: the live dot reads any.
+  onModuleChanged: (cb: (c: ModuleChanged) => void): (() => void) => listenModuleChanged(cb),
 
   // ---- class-combo corrections (docs/plans/class-combo-inference.md § 5.3) ----
   // The combo READ path is the generic transport above — `useModule<ComboSnap, ComboDelta>`.

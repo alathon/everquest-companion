@@ -129,7 +129,7 @@ export function useOverlayModule<Snap>(moduleId: string, empty: Snap, enabled = 
       }
       if (c.seq <= knownSeq) return
       hydrate()
-    })
+    }, moduleId)
     const offChar = window.eqOverlay.onCharacter((c) => {
       const log = c === null ? null : baseName(c.logPath)
       const was = heldLog

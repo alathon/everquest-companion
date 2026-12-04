@@ -49,6 +49,7 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use super::turns::{Phase, Turn};
 use super::{answer_asks, answer_writes, Ask, EventSink, Serving, Write, TAIL_NAP};
 use crate::world::World;
 
@@ -132,15 +133,20 @@ pub(super) fn nap(
         if woke.is_some() {
             nap_len = TAIL_NAP;
         }
+        // Each wake is a stretch of its own (`turns.rs`): what an ask waits out is this work.
+        let mut turn = Turn::start();
         answer_asks(answers, woke, &*sink, serving);
         // A write arriving while the tail naps is taken in that nap, for the same reason — and a
         // session mark, which the user presses because the log has gone quiet, lands almost always
         // in exactly this nap.
         answer_writes(writes, sink, serving);
+        turn.lap(Phase::Asks);
         // A subscription opened while the tail is napping is owed a reset, for the same reason:
         // serving here makes the wait for a full window one nap instead of one poll. Nothing is
         // built when nothing owes and nothing moved.
         serving.tick(world, generation, &*sink);
+        turn.lap(Phase::Serve);
+        serving.turns.take(&turn);
     }
 }
 

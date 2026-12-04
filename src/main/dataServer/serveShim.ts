@@ -54,10 +54,12 @@
 
 import { app } from 'electron'
 import { logInfo } from '../errorLog'
-import { engineLogMtimeMs, engineRequest, engineServeReadiness } from './engineClientHost'
+import { engineLogMtimeMs, enginePerfSnapshot, engineRequest, engineServeReadiness } from './engineClientHost'
 import { createReadShim, type ReadShim } from './readShim'
 import { replySizes } from './replySizes'
 import { startSlowReadLog } from './slowReads'
+import { createInFlight } from './inFlight'
+import { liveZoneUnknowable, settleLiveZone } from './liveZoneAsk'
 import { noteCombatRead } from './logReadState'
 import { liveHistory } from '../logArchive/liveHistory'
 import { withArchivedDrops } from '../../shared/logArchive/mergeDropsSeen'
@@ -146,7 +148,7 @@ let shim: ReadShim | null = null
 function readShim(): ReadShim {
   if (shim !== null) return shim
   // Slow and unserved reads, to a file a tester can send (slowReads.ts).
-  const record = startSlowReadLog(app.getPath('userData'))
+  const record = startSlowReadLog(app.getPath('userData'), async () => (await enginePerfSnapshot())?.turns)
   shim = createReadShim({
     readiness: engineServeReadiness,
     request: engineRequest,
@@ -162,7 +164,14 @@ function readShim(): ReadShim {
     noteEveryMs: NOTE_EVERY_MS,
     delay,
     observe: (read) => {
-      record(read.op, read.ms, read.unserved)
+      record({
+        op: read.op,
+        module: read.module,
+        ms: read.ms,
+        mergeMs: read.projectMs,
+        chars: replySizes.charsOf(read.key),
+        unserved: read.unserved
+      })
       // Each meter question's newest fate, for the log-read status (fork #9).
       if (read.op === 'combat.snapshot') noteCombatRead(read, Date.now())
     }
@@ -288,12 +297,20 @@ function projectModule(moduleId: string, r: ModuleSnapshotResult): ModuleSnap | 
 export async function serveModuleSnapshot(moduleId: string): Promise<ModuleSnap | null> {
   // Asked first, so the history merge inside the projection already knows the live log's first
   // zone line (docs/plans/log-archive, step 3.8). Only with history shown, and only until it is known.
-  if (liveHistory.wantsLiveZone(moduleId)) liveHistory.noteLiveProgression(await serveLiveState('progression'))
+  // Not once it has said it never can (liveZoneAsk.ts), and one read for every kills read waiting.
+  if (liveHistory.wantsLiveZone(moduleId) && !liveZoneUnknowable()) {
+    const live = await liveZoneReads.share('progression', () => serveLiveState('progression'))
+    settleLiveZone(live)
+    liveHistory.noteLiveProgression(live)
+  }
   // SHARED (readShim.ts header): every window hydrates off the same modules at once, and one
   // request per module id is all the engine needs to answer them. The projection is decided by the
   // module id alone, which is what makes joining safe.
   return readShim().serveShared('module.snapshot', { module: moduleId }, (r) => projectModule(moduleId, r), () => null)
 }
+
+/** The live progression reads the kills merge is waiting on, joined (`serveModuleSnapshot`). */
+const liveZoneReads = createInFlight()
 
 /** The last ledger any window was answered from. */
 const lootFrames = createLootFrames()

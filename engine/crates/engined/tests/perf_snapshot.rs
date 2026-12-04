@@ -237,6 +237,29 @@ fn an_engine_with_nothing_attached_answers_rather_than_refusing() {
     assert_eq!(perf.ingest.scan_bytes, None);
     assert!(perf.mark.is_none(), "no attach, so no coordinate");
     assert_eq!(perf.events, None);
+    assert!(perf.turns.is_none(), "no tail, so no stretch was timed");
+}
+
+/// The live tail times how long the ingest thread is busy at a stretch (efficiency review
+/// 2026-12-03): every read waits out the stretch it lands in, so this is the engine's half of a
+/// slow read. Absent until the tail has run; a slow stretch is counted under its widest phase.
+#[test]
+fn a_live_tail_times_its_stretches() {
+    let staged = Staged::new("turns");
+    let engine = Engine::start();
+    let mut client = engine.connected();
+    client.send(&attach(1, &staged.log().to_string_lossy()));
+    let mut id = 10;
+    let perf = until(&mut client, &mut id, "the tail to time a stretch", |p| {
+        p.status == PerfSnapshotResultStatus::Live && p.turns.as_ref().is_some_and(|t| t.timed > 0)
+    });
+    let turns = perf.turns.expect("a live tail reports its stretches");
+    assert!(turns.over100_ms >= turns.over250_ms && turns.over250_ms >= turns.over1000_ms);
+    assert_eq!(
+        turns.drain + turns.tick + turns.asks + turns.serve,
+        turns.over100_ms,
+        "every slow stretch is counted under exactly one phase"
+    );
 }
 
 #[test]

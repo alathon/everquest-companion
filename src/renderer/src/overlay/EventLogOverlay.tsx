@@ -380,7 +380,6 @@ function useEventFeed(): FeedSnap {
         setRows(snap.state)
       })
     }
-    hydrate()
     // THE INCREMENT IS A CURSOR NOW (JOS-499 item 7). Main's own fold is deleted, so there is no
     // `module:delta` carrying appended rows to concatenate: `module:changed` is a name and a
     // revision, and the answer to it is the whole read above.
@@ -398,10 +397,12 @@ function useEventFeed(): FeedSnap {
       if (c.moduleId !== 'eventFeed') return
       if (c.seq <= seqRef.current) return
       hydrate()
-    })
+    }, 'eventFeed')
     const offChar = window.eqOverlay.onCharacter(() => {
       hydrate()
     })
+    // Asked after the listener, which tells main this window reads the feed (preload/moduleCursors.ts).
+    hydrate()
     return () => {
       alive = false
       off()

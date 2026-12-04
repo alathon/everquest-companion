@@ -119,6 +119,23 @@ interface Held<Snap> {
 // is the only statement anywhere of what a served snapshot's shape IS.
 // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- see above
 export function useModule<Snap>(moduleId: string): Snap | null {
+  return useStoreModule<Snap>(moduleId, 0)
+}
+
+/**
+ * `useModule` for a reader nobody is looking at, which takes a moved module at most once every
+ * `holdMs` (efficiency review 2026-12-03: the Wiki Gaps overlay's background copy held its own
+ * derivation to 15 s while its reads still went out on every cursor). Its own name rather than an
+ * option on `useModule`, so that hook's contract above stays the whole of it. A module some other
+ * reader takes on every push is still re-read on every push; this reader is then simply told.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- see `useModule`
+export function useHeldModule<Snap>(moduleId: string, holdMs: number): Snap | null {
+  return useStoreModule<Snap>(moduleId, holdMs)
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- see `useModule`
+function useStoreModule<Snap>(moduleId: string, holdMs: number): Snap | null {
   // Seeded from the store rather than from `null`: a module something else is already reading is
   // answered on this hook's FIRST render, with no loading frame it does not need.
   const [held, setHeld] = useState<Held<Snap>>(() => ({
@@ -133,13 +150,13 @@ export function useModule<Snap>(moduleId: string): Snap | null {
       // this also covers the `take()` below, which fires on every subscribe.
       setHeld((prev) => (prev.id === moduleId && Object.is(prev.snap, snap) ? prev : { id: moduleId, snap }))
     }
-    const off = moduleStore().subscribe(moduleId, take)
+    const off = moduleStore().subscribe(moduleId, take, holdMs)
     // CLOSE THE GAP between the render that read the store and the effect that subscribed to it:
     // a reply can land in between, and its notification went to nobody. `useSyncExternalStore` does
     // exactly this re-read internally, and it is the one piece of that hook worth keeping by hand.
     take()
     return off
-  }, [moduleId])
+  }, [moduleId, holdMs])
 
   // State belonging to a module nobody is asking about any more is not shown for the render
   // between the id changing and the effect that acts on it — `useView`'s descriptor guard, for

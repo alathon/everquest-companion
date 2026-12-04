@@ -8,7 +8,7 @@
 // schema edit that lands without regenerating turns tests/protocolSchema.test.mts red on the
 // TypeScript side and the protocol-codegen staleness test red on the Rust side.
 //
-// schema-digest: sha256:8bbe496fa8471e0cb2ffb81a8685662e57da3fef2f05503923f6404a2c00c763
+// schema-digest: sha256:c65ea041e03b93797514d13578994dcd4530dffcacfffe46023132b675324dd0
 
 /**
  * Anything that can travel the wire, in either direction. The transport adapters are generic over exactly this: a transport moves ProtocolMessages and knows nothing else about the protocol.
@@ -852,6 +852,7 @@ export interface PerfSnapshotResult {
    * One row per view source that has served a frame in this generation. A source nobody has subscribed to is ABSENT rather than a row of zeros — the same rule the panel applies to a process type with no process behind it.
    */
   serve: PerfServeSource[]
+  turns?: PerfTurns
 }
 /**
  * WHAT STARTING THIS GENERATION COST. Every field is optional and absent means NOT YET MEASURED rather than zero: `scanMs` is unknown until the scan finishes, and a zero there would say a whole log folded instantly. The engine prints the same two numbers to stderr; this is the same measurement on the wire, so a panel does not have to scrape a log.
@@ -908,6 +909,26 @@ export interface PerfServeSource {
    * Open subscriptions over this source RIGHT NOW, across every connection — a live count, not a cumulative one, and the world's answer rather than the meter's. It is what makes a row with no recent frames readable: nobody is watching, as against nothing is moving.
    */
   subscribers: number
+}
+/**
+ * HOW LONG THE INGEST THREAD WAS BUSY AT A STRETCH on the live tail, cumulative for this generation. Every read the app asks waits for the thread's current stretch to end, so a slow stretch is a slow read. A stretch is one turn of the tail loop (drain the file, tick the clock, answer asks, serve) or one wake of its nap (answer asks, serve). Each stretch of 100 ms or more is counted under the phase that took most of it: `drain` the file read and fold, `tick` the heartbeat (the minute's state save rides it), `asks` the reads and writes answered, `serve` the alerts, cards and view frames. ABSENT until the tail is live: a historical scan is one long stretch by design.
+ */
+export interface PerfTurns {
+  /**
+   * Stretches timed.
+   */
+  timed: number
+  over100Ms: number
+  over250Ms: number
+  over1000Ms: number
+  /**
+   * The longest stretch, in milliseconds.
+   */
+  maxMs: number
+  drain: number
+  tick: number
+  asks: number
+  serve: number
 }
 /**
  * Every budget this build enforces, judged against the generation named by `epoch`. IT DELIBERATELY RESTATES NEITHER `status` NOR `uptimeMs`, which `PerfSnapshotResult` does restate from `HealthResult`: `session.health`'s guard in `src/shared/dataServer/ops.ts` is `uptimeMs` present and `serve` absent, so a budgets answer carrying an uptime would be a third arm that guard could not refuse - the registry's matrix would go red, and correctly, because a shape two ops both pass is a shape no caller can identify. The epoch is here because a budget verdict is a fact about ONE generation and a reader comparing two answers across an attach must be able to see that they are not comparable.

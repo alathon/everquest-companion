@@ -29,7 +29,7 @@ import questsJson from '../../data/eqlegends/quests.json'
 import { questCatalogFinder, questTitleKey, withQuestPages, type QuestCatalogEntry, type QuestJournalFacts } from '@shared/gapQuests'
 import { MOB_CATALOG } from '../mobs/mobSearch'
 import { gapsSince, joinCharacters, otherInputs, ownSince, type CharacterGaps, type JoinedGaps, type OwnGaps } from '@shared/gapsAllCharacters'
-import { useModule } from '../../lib/useModule'
+import { useHeldModule } from '../../lib/useModule'
 import { useItemMobs } from '../../lib/gapItemMobs'
 import { useThrottled } from '../../lib/useThrottled'
 import { questJournalNow, useQuestJournals } from './itemShotsStore'
@@ -193,11 +193,13 @@ export interface GapsDataOptions {
  * these objects keep hitting across remounts.
  */
 function useGapsFeeds(holdMs: number): { engine: GapsSnap | null; loot: LootSnap; kills: KillsSnap | null; cons: ConsiderSnap } {
+  // The reads hold too (efficiency review 2026-12-03): a held copy's four modules are re-read once
+  // per hold rather than on every cursor, unless another reader takes every push.
   const fed = {
-    engine: useModule<GapsSnap>(GAPS_MODULE_ID),
-    loot: useModule<LootSnap>('loot') ?? NO_LOOT,
-    kills: useModule<KillsSnap>('kills'),
-    cons: useModule<ConsiderSnap>('consider') ?? NO_CONS
+    engine: useHeldModule<GapsSnap>(GAPS_MODULE_ID, holdMs),
+    loot: useHeldModule<LootSnap>('loot', holdMs) ?? NO_LOOT,
+    kills: useHeldModule<KillsSnap>('kills', holdMs),
+    cons: useHeldModule<ConsiderSnap>('consider', holdMs) ?? NO_CONS
   }
   const fresh = useMemo(() => fed, [fed.engine, fed.loot, fed.kills, fed.cons]) // eslint-disable-line react-hooks/exhaustive-deps
   return useThrottled(fresh, holdMs)
@@ -310,7 +312,7 @@ export function useGapsData(all: AllCharacters | null = null, opts: GapsDataOpti
   const looted = lastLooted([loot, wantDrops], () => (wantDrops ? lootedItemNames(loot) : NO_NAMES))
   // The respawn evidence (gapRespawns.ts), the same object until a mob learns a gap: the respawn
   // module republishes on every sighting of a watched mob, which must not re-derive the whole tab.
-  const respawn = learnedRespawn(useModule<unknown>('respawn'))
+  const respawn = learnedRespawn(useHeldModule<unknown>('respawn', holdMs))
   const itemMobs = useItemMobs(looted)
   // The foraged known items' own pages, asked of main the same way (shared/gapForage.ts).
   const foraged = lastForaged([engine], () => (engine ? forageProofNames(engine) : []))

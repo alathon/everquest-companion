@@ -17,6 +17,7 @@
 import type { EngineClient, OversizeNote } from '../../shared/dataServer/client'
 import type { FireMessage } from '../../shared/dataServer/protocol.generated'
 import { humanBytes } from '../../shared/engineLaunch'
+import { LARGE_MESSAGE_CHARS } from '../../shared/dataServer/ndjson'
 // THE AUDIO CUTOVER (JOS-491). It owns its own flag and its own gate; this file simply offers it
 // every fire and prints what it decided. A launch that turned it off (`EQC_ENGINE_ALERTS=0`, or
 // `EQC_ENGINE_SERVE=0` above it) finds `armed` false and pays one boolean read per fire.
@@ -95,6 +96,13 @@ function noteFire(fire: FireMessage, note: (line: string) => void): void {
 function noteOversize(sized: OversizeNote, note: (line: string) => void): void {
   const noted = sizedReply(sized)
   if (noted === null) return
+  // UNDER THE LARGE MARK, ONLY ITS SIZE IS KEPT (efficiency review 2026-12-03): main's connection
+  // reports every reply from `SIZE_NOTICE_CHARS` (engineLink.ts) so a slow read can say how big
+  // it was (slowReads.ts). Nothing is held back, refused or narrated for it.
+  if (!sized.refused && sized.size < LARGE_MESSAGE_CHARS) {
+    replySizes.note(noted.key, sized.size, false)
+    return
+  }
   const { op, module, chars, limit } = noted.reply
   noteReplySize(noted.reply, Date.now())
   replySizes.note(noted.key, chars, sized.refused)

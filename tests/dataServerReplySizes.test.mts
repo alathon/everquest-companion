@@ -111,3 +111,15 @@ test('the app has one instance, and it starts empty', () => {
   assert.equal(replySizes.blocked(LOOT), false)
   assert.equal(replySizes.delayFor(LOOT, Date.now()), 0)
 })
+
+test('A SIZE UNDER THE LARGE MARK IS KEPT FOR THE SLOW-READ LOG AND CHANGES NOTHING ELSE', () => {
+  const sizes = createReplySizes()
+  assert.equal(sizes.charsOf(LOOT), undefined, 'nothing known yet')
+  sizes.note(LOOT, 2 * MIB, false)
+  sizes.sent(LOOT, 0)
+  assert.equal(sizes.charsOf(LOOT), 2 * MIB)
+  assert.equal(sizes.blocked(LOOT), false)
+  assert.equal(sizes.delayFor(LOOT, 1), 0, 'a 2 MiB reply is not held back')
+  sizes.reset()
+  assert.equal(sizes.charsOf(LOOT), undefined)
+})

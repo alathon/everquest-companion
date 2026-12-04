@@ -18,9 +18,10 @@
 // missing from some of them. `sendWorldRebuilt` is the one answer, and moving it must not
 // re-open that: every `IPC.onCharacter` send in this process still goes through here.
 
+import type { WebContents } from 'electron'
 import { IPC } from '../shared/ipc'
 import { getOverlayWindow, sendToMain } from './windows'
-import type { CharacterRef, OverlayKind } from '../shared/types'
+import type { CharacterRef, ModuleChanged, OverlayKind } from '../shared/types'
 
 /** The overlay kinds that consume the generic module transport — see the fan-out below. */
 // 'xp' (JOS-195) reads TWO of them — `progression` for the pace and the projection, `loot` for
@@ -31,7 +32,7 @@ export const MODULE_READING_OVERLAYS: OverlayKind[] = ['events', 'buffs', 'debuf
 
 /**
  * Overlays that need the "character switched — re-hydrate" signal but NOT the ~10x/s module delta
- * firehose (`dataServer/serveDeltas.ts` `sendToModuleOverlays(IPC.onModuleChanged, …)`): the
+ * firehose (`dataServer/serveDeltas.ts` via `sendCursorsToModuleOverlays`): the
  * damage-meter overlay (kind 'fight' / 'overall') reads exactly one field of the `character`
  * module — `character.name`, for its self-row label (renderer
  * `features/combat/selfMeterLabel.ts`) — and that changes ONLY on a character switch, a rare
@@ -55,7 +56,7 @@ export const CHARACTER_AWARE_OVERLAYS: OverlayKind[] = [
 ]
 
 /**
- * Push to every overlay window that reads modules.
+ * Push one beat's cursors to every overlay window that reads modules.
  *
  * An overlay window that reads a module needs BOTH halves of the transport the main window has
  * always had: the increments, and the "throw it all away and ask again" signal. It had only the
@@ -76,11 +77,35 @@ export const CHARACTER_AWARE_OVERLAYS: OverlayKind[] = [
  * overlay that reads no module has no business being woken ~10x/second, and a new kind that DOES
  * read one should have to say so here.
  */
-export function sendToModuleOverlays(channel: string, ...args: unknown[]): void {
+export function sendCursorsToModuleOverlays(frames: readonly ModuleChanged[]): void {
   for (const kind of MODULE_READING_OVERLAYS) {
     const w = getOverlayWindow(kind)
-    if (w && !w.isDestroyed()) w.webContents.send(channel, ...args)
+    if (!w || w.isDestroyed()) continue
+    // ONE MESSAGE PER WINDOW PER BEAT, HOLDING ONLY WHAT IT READS (efficiency review 2026-12-03).
+    // A window that has not said what it reads is sent the whole beat, the safe default.
+    const reads = watching.get(w.webContents.id) ?? null
+    const mine = reads === null ? frames : frames.filter((f) => reads.has(f.moduleId))
+    if (mine.length > 0) w.webContents.send(IPC.onModulesChanged, mine)
   }
+}
+
+/**
+ * WHAT EACH OVERLAY WINDOW READS, as its preload last reported it (`preload/moduleCursors.ts`,
+ * `module:watch`), keyed by its webContents id. `null` is "every module": a listener that named
+ * none, or a window that never reported. Forgotten when the window's contents go away.
+ */
+const watching = new Map<number, ReadonlySet<string> | null>()
+
+/** One window's report of the modules it reads (`null`: all of them). */
+export function noteModuleWatch(sender: WebContents, ids: unknown): void {
+  const id = sender.id
+  if (!watching.has(id)) {
+    sender.once('destroyed', () => {
+      watching.delete(id)
+    })
+  }
+  const named = Array.isArray(ids) ? ids.filter((x): x is string => typeof x === 'string') : null
+  watching.set(id, named === null ? null : new Set(named))
 }
 
 /**

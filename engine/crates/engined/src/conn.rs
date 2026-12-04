@@ -136,7 +136,7 @@ impl Server {
             match outcome {
                 Outcome::Send(messages) => {
                     for message in messages {
-                        if outbox.send(Outbound::Message(message)).is_err() {
+                        if outbox.send(Outbound::Message(Box::new(message))).is_err() {
                             return Some("the connection's writer is gone".to_owned());
                         }
                     }
