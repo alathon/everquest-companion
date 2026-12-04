@@ -40,8 +40,17 @@
 // scroller's content top is read after every commit (the sections above it grow and shrink with
 // the query) and subtracted from `scrollTop`, so the slice is counted from the list's own first
 // row rather than the scroller's. A list at the top of its scroller passes nothing and pays nothing.
+//
+// A SCROLL RENDERS ONLY WHEN IT CROSSES A ROW (efficiency review, 2026-12-03). The scroll position
+// used to be state written on every scroll event, so a wheel notch re-rendered the whole list ~40
+// times to move the slice once. The position is now held in a ref and written to state only when
+// it moves to another first row, or across the top (`sameWindowRow`). So `scrollTop` as returned is
+// exact at row granularity: for a list at the top of its scroller, `floor(scrollTop / rowHeight)`
+// and `scrollTop > 0` are always right, which is all a consumer may read off it (the gear header's
+// shadow, its rows-above chip). A consumer that needs the exact pixel reads it from the element
+// (RecipeTable's park).
 
-import { useCallback, useEffect, useLayoutEffect, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 
 /**
  * What a container is assumed to be tall enough to show before it has ever been measured, in px.
@@ -136,6 +145,17 @@ export function windowSlice({
   }
 }
 
+/**
+ * Whether two scroll positions draw the same window: the same first row of the list (counted from
+ * its anchor, as `windowSlice` counts it) and the same side of the top. The slice, its spacers and
+ * what a consumer reads off `scrollTop` (its row, whether it is scrolled at all) are equal for both.
+ */
+export function sameWindowRow(a: number, b: number, rowHeight: number, offset = 0): boolean {
+  const row = rowHeight > 0 ? rowHeight : 1
+  const rowOf = (top: number): number => Math.floor(Math.max(0, top - offset) / row)
+  return rowOf(a) === rowOf(b) && (a > 0) === (b > 0)
+}
+
 export function useWindowedRows({
   count,
   rowHeight,
@@ -174,11 +194,23 @@ export function useWindowedRows({
     }
   })
 
+  // The position the state holds. A scroll inside the same row changes nothing on screen, so it is
+  // not written (see the header); `follow` is the one writer.
+  const shown = useRef(0)
+  const follow = useCallback(
+    (top: number) => {
+      if (sameWindowRow(shown.current, top, rowHeight, offset)) return
+      shown.current = top
+      setScrollTop(top)
+    },
+    [rowHeight, offset]
+  )
+
   const measure = useCallback(() => {
     if (!el) return
-    setScrollTop(el.scrollTop)
+    follow(el.scrollTop)
     setViewport(el.clientHeight)
-  }, [el])
+  }, [el, follow])
 
   // Measure once mounted and whenever the container resizes.
   useLayoutEffect(() => {
@@ -192,10 +224,10 @@ export function useWindowedRows({
   // Track scroll position on the container.
   useEffect(() => {
     if (!el) return
-    const onScroll = (): void => setScrollTop(el.scrollTop)
+    const onScroll = (): void => follow(el.scrollTop)
     el.addEventListener('scroll', onScroll, { passive: true })
     return () => el.removeEventListener('scroll', onScroll)
-  }, [el])
+  }, [el, follow])
 
   return windowSlice({ count, rowHeight, scrollTop, viewport, overscan, offset })
 }

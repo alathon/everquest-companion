@@ -33,7 +33,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mountHook } from './hookHost.mjs'
-import { useWindowedRows, windowSlice, type WindowedRows } from '../src/renderer/src/lib/useWindowedRows'
+import { sameWindowRow, useWindowedRows, windowSlice, type WindowedRows } from '../src/renderer/src/lib/useWindowedRows'
 
 // ── the arithmetic ─────────────────────────────────────────────────────────────────────
 
@@ -219,5 +219,58 @@ test('a resize of the container re-measures the viewport, and a taller box rende
     observer.fire()
   })
   assert.ok(tall.end > short.end, `a taller box rendered no more rows (${String(short.end)} -> ${String(tall.end)})`)
+  host.unmount()
+})
+
+// ── a scroll inside a row writes nothing (efficiency review, 2026-12-03) ────────────────
+
+test('two positions draw the same window only on the same row and the same side of the top', () => {
+  assert.ok(sameWindowRow(37 * 10, 37 * 10 + 36, 37), 'a scroll inside one row moved the window')
+  assert.ok(!sameWindowRow(37 * 10 + 36, 37 * 11, 37), 'crossing into the next row did not move it')
+  assert.ok(!sameWindowRow(0, 5, 37), 'leaving the top must be seen: the gear header shadows on it')
+  // Anchored 500px down: rows count from the anchor.
+  assert.ok(sameWindowRow(100, 120, 37, 500), 'above its anchor the list has not scrolled at all')
+  assert.ok(!sameWindowRow(536, 537, 37, 500), "the anchored list's first row moved and was missed")
+})
+
+test('the hook re-renders a scroll only when it crosses a row, and reports the row exactly', () => {
+  const box = new FakeScroller()
+  const ref: { current: HTMLElement | null } = { current: null }
+  let renders = 0
+  const host = mountHook(() => {
+    renders += 1
+    return useWindowedRows({ count: 11_000, rowHeight: 37, scrollRef: ref })
+  })
+  host.act(() => {
+    ref.current = box.el
+  })
+  const crossed = host.act(() => {
+    box.scrollTo(37 * 500)
+  })
+  assert.equal(crossed.start, 492)
+  assert.equal(crossed.scrollTop, 37 * 500)
+
+  // Ten pixel moves inside row 500: the state holds still, so the window object is the same answer.
+  const before = renders
+  for (let px = 1; px <= 10; px++) box.scrollTo(37 * 500 + px * 3)
+  const inside = host.render()
+  assert.equal(renders, before + 1, 'only the explicit render ran; the scrolls queued none')
+  assert.equal(inside.scrollTop, 37 * 500, 'a scroll inside the row was written to state')
+  assert.equal(Math.floor(inside.scrollTop / 37), 500)
+
+  const next = host.act(() => {
+    box.scrollTo(37 * 501 + 2)
+  })
+  assert.equal(next.start, 493, 'crossing a row did not move the window')
+  assert.equal(next.scrollTop, 37 * 501 + 2)
+
+  const top = host.act(() => {
+    box.scrollTo(0)
+  })
+  assert.equal(top.scrollTop, 0)
+  const nudged = host.act(() => {
+    box.scrollTo(4)
+  })
+  assert.ok(nudged.scrollTop > 0, 'a scroll off the top was not reported')
   host.unmount()
 })
