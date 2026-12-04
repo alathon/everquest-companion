@@ -1,5 +1,5 @@
 // quests/QuestBrowseList.tsx — the result rows under sortable headers: pin star, name with its mini
-// labels and a subtitle (rewards, or "Item: X" when the search hit an item), start zone and giver, level, classes, and the
+// labels and a subtitle (rewards, the last always named, or "Item: X" when the search hit an item), start zone and giver, level, classes, and the
 // plan button. On a narrow window a row keeps the name, the level and the plan button, as the
 // mockup's phone layout does.
 //
@@ -13,7 +13,7 @@ import { Box, Button, ButtonBase, IconButton, Typography } from '@mui/material'
 import StarIcon from '@mui/icons-material/Star'
 import StarBorderIcon from '@mui/icons-material/StarBorder'
 import { questClassesLabel, type QuestBrowseRow } from '@shared/quests/questBrowse'
-import type { QuestSortKey } from '@shared/quests/questBrowseSort'
+import { questRewardLine, type QuestSortKey } from '@shared/quests/questBrowseSort'
 import { SortLabel } from '../../lib/SortHeadCell'
 import type { ColumnSortState } from '../../lib/useTableSort'
 import { questHereWhy } from '@shared/quests/questHere'
@@ -57,14 +57,28 @@ function HeaderRow({ sort }: { sort: ColumnSortState<QuestSortKey> }): JSX.Eleme
   )
 }
 
-/** The items the subtitle names: the searched item, else the first two rewards (each shows the item card). */
-function subtitleItems(row: QuestBrowseRow): string[] {
-  return row.hit !== undefined ? [row.hit] : (row.quest.rewards ?? []).slice(0, 2).map((r) => r.name)
-}
-
-function subtitle(row: QuestBrowseRow): string {
-  if (row.hit !== undefined) return `Item: ${row.hit}`
-  return (row.quest.rewards ?? []).slice(0, 2).map((r) => r.name).join(', ')
+/** The row's second line: the searched item, else its rewards (`questRewardLine`: the last one always
+ *  named), each name showing its item card. */
+function Subtitle({ row }: { row: QuestBrowseRow }): JSX.Element {
+  if (row.hit !== undefined) return <QuestItemText text={`Item: ${row.hit}`} items={[row.hit]} />
+  const line = questRewardLine(row.quest.rewards)
+  const first = line.first.join(', ')
+  return (
+    <span data-testid="quests-row-rewards">
+      <QuestItemText text={first} items={line.first} />
+      {line.more.length > 0 && (
+        <Box component="span" title={line.more.join(', ')} data-testid="quests-row-rewards-more">
+          {`, +${String(line.more.length)} more`}
+        </Box>
+      )}
+      {line.last !== undefined && (
+        <>
+          {', '}
+          <QuestItemText text={line.last} items={[line.last]} />
+        </>
+      )}
+    </span>
+  )
 }
 
 /** The mini labels after a quest's name: Epic, its era's day, Repeatable, Exp, No longer in game. */
@@ -115,8 +129,8 @@ const Row = memo(function Row({ row, planned, busy, onOpen, onTogglePin, onToggl
               {q.name}
             </Typography>
             <RowLabels row={row} />
-            <Typography component="span" sx={{ ...dim, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              <QuestItemText text={subtitle(row)} items={subtitleItems(row)} />
+            <Typography component="span" sx={{ ...dim, display: 'block' }}>
+              <Subtitle row={row} />
             </Typography>
           </Box>
           <Typography component="span" sx={{ ...dim, ...WIDE_ONLY, overflow: 'hidden', textOverflow: 'ellipsis' }}>
