@@ -20,6 +20,7 @@ import {
   nearestPorts,
   travelSeams,
   zoneExits,
+  zoneHops,
   zoneInEraAt,
   type ZoneGraph,
   type ZonePort
@@ -267,6 +268,29 @@ test('a (click) entrance is one-way: the route never walks back out through it (
     ['hateplane:', 'oasis:hateplane'],
     'Hate still shows the Oasis port, through the click'
   )
+})
+
+test('a to_ label saying (portal or (click is a portal, never a walk (2026-12-03, The Hole)', () => {
+  // brewall's hole_1.txt, verbatim: three portals out of The Hole, once read as walkable seams.
+  const exits = zoneExits([point('to_Neriak_-_Third_Gate_(portal)'), point('to_Erudin_Palace_(portal)'), point('to_The_Plane_of_Hate_(click)'), point('to_Paineel')])
+  assert.deepEqual(
+    exits.map((e) => `${e.zone}:${e.kind}`),
+    ['neriakc:portal', 'erudnint:portal', 'hateplane:portal', 'paineel:walk']
+  )
+  // the client's dock hedge stays a translocator
+  assert.equal(zoneExits([point("to_Erud's_Crossing_or_Freeport_(boat_or_translocator)")])[0]?.kind, 'translocator')
+  // and the walkable seams of a map are only its walks
+  assert.deepEqual(travelSeams(exits, false).map((e) => e.zone), ['neriakc', 'erudnint', 'hateplane'])
+})
+
+test('a (portal) exit is one-way: the far side states only an arrival (2026-12-03)', () => {
+  // neriakc_1.txt writes `from_The_Hole_(portal)`: no way back to The Hole through it.
+  const graph: ZoneGraph = new Map([['hole', [{ kind: 'portal', zone: 'neriakc', name: 'Neriak - Third Gate', label: 'to_Neriak_-_Third_Gate_(portal)' }]]])
+  assert.equal(zoneHops(graph, 'neriakc', { eraOnly: false }).get('hole'), 1, 'from The Hole you arrive in Neriak')
+  assert.equal(zoneHops(graph, 'hole', { eraOnly: false }).get('neriakc'), undefined, 'from Neriak the portal leads nowhere back')
+  // the default pack's `portal_to_` spelling of the same door states no direction: two-way, as before
+  const two: ZoneGraph = new Map([['hole', [{ kind: 'portal', zone: 'neriakc', name: 'Neriak - Third Gate', label: 'portal_to_Neriak_-_Third_Gate' }]]])
+  assert.equal(zoneHops(two, 'hole', { eraOnly: false }).get('neriakc'), 1)
 })
 
 test('the era gate ranks eras by the planner`s ERA_ORDER, Luclin included', () => {
