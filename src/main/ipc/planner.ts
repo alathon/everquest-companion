@@ -36,7 +36,8 @@ import { wornKey, type ItemDbFile } from '../itemsDb'
 import { itemDb } from '../itemLookup'
 // The COMMITTED wiki item database — the same module itemLookup.ts imports, so the JSON is
 // inlined into the main bundle exactly once.
-import itemsJson from '../data/items.json'
+// The corpus is a file read on first use, not an inlined import (data/corpusFiles.ts).
+import { readCorpus } from '../data/corpusFiles'
 // JOS-452 — the worn-focus resolution, memoized on the dump's identity in its own module because
 // the spell card's handler reads the same answer (src/main/planner/wornFocusCurrent.ts says why).
 import { currentWornFocus } from '../planner/wornFocusCurrent'
@@ -65,7 +66,7 @@ const gear = versionedMemo<Promise<GearIndexPayload>>(eraVersion)
 /** The gear build over the committed corpus, on the one copy of layer 3 the donor index also reads. */
 function* committedGearSteps(): Steps<GearIndexPayload> {
   const derivations = yield* eraDerivationsSteps()
-  return yield* gearIndexStepsOn(itemsJson as unknown as ItemDbFile, derivations)
+  return yield* gearIndexStepsOn(readCorpus('items') as ItemDbFile, derivations)
 }
 
 function gearIndex(): Promise<GearIndexPayload> {

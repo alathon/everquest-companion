@@ -50,7 +50,8 @@ import { DATA_BUILD_ERA, eraBadgeOverrides } from '../../shared/planner/era'
 import { pageEraKey } from '../pageEraDb'
 import type { PageEraFile } from '../pageEraDb'
 import type { SpellEntry } from '../../shared/types'
-import pageEraJson from './pageEra.json'
+// The page-era table is a file read on first use (corpusFiles.ts).
+import { readCorpus } from './corpusFiles'
 
 /** What one era join did, for the boot line and the audit test that pins its census. */
 export interface SpellEraReport {
@@ -85,7 +86,7 @@ export function spellBannerOutOfEra(spell: SpellEntry & { readonly eraTag?: stri
  */
 export function applySpellEra(
   spells: readonly SpellEntry[],
-  file: PageEraFile = pageEraJson as PageEraFile
+  file: PageEraFile = readCorpus('pageEra') as PageEraFile
 ): { spells: SpellEntry[]; report: SpellEraReport } {
   const verdicts = spellVerdicts(file)
   const report: SpellEraReport = { marked: 0, silent: 0, table: Object.keys(verdicts).length }

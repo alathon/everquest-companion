@@ -31,6 +31,9 @@ import { CHANNEL, USER_DATA } from './channel'
 // SECOND on purpose: installs the uncaughtException/unhandledRejection sinks before any
 // module body below can throw. See crashGuards.ts.
 import './crashGuards'
+// THIRD: the paths of the corpora main reads as files on first use (items, mobs, the two
+// baselines, the page-era table), before any module that could read one. See data/corpusFiles.ts.
+import './data/corpusAssets'
 import { E2E } from './e2e'
 import { app, BrowserWindow, protocol, session } from 'electron'
 import { IPC } from '../shared/ipc'

@@ -5,7 +5,8 @@
 
 import bossesJson from '../../renderer/src/data/eqlegends/bosses.json'
 import dropGroupsJson from '../../renderer/src/data/eqlegends/dropGroups.json'
-import mobsJson from '../../renderer/src/data/eqlegends/mobs.json'
+// The mob catalog is a file read on first use (data/corpusFiles.ts).
+import { readCorpus } from '../data/corpusFiles'
 import poskyJson from '../../renderer/src/data/eqlegends/posky.json'
 import questsJson from '../../renderer/src/data/eqlegends/quests.json'
 import respawnsJson from '../data/respawns.json'
@@ -50,7 +51,7 @@ let SOLE: { items: ItemDbFile; set: Set<string> } | null = null
 /** The mobs that alone drop some piece of gear, over the committed item file (the Zone & loot overlay reads it too). */
 export function committedSoleDroppers(items: ItemDbFile): Set<string> {
   if (SOLE?.items === items) return SOLE.set
-  SOLE = { items, set: soleDroppers(itemPages(items), (mobsJson as unknown as { mobs: SupplyData['mobs'] }).mobs) }
+  SOLE = { items, set: soleDroppers(itemPages(items), (readCorpus('mobs') as { mobs: SupplyData['mobs'] }).mobs) }
   return SOLE.set
 }
 
@@ -62,7 +63,7 @@ export function committedSupplyContext(sources: SourceIndex, items?: ItemDbFile)
   if (COMMITTED?.sources === sources && COMMITTED.items === items) return COMMITTED.ctx
   // Read through `unknown`: each JSON's inferred type changes with the data.
   const data: SupplyData = {
-    mobs: (mobsJson as unknown as { mobs: SupplyData['mobs'] }).mobs,
+    mobs: (readCorpus('mobs') as { mobs: SupplyData['mobs'] }).mobs,
     respawns: (respawnsJson as unknown as { rows: SupplyData['respawns'] }).rows,
     targets: (bossesJson as unknown as { targets: SupplyData['targets'] }).targets,
     quests: (questsJson as unknown as { quests: SupplyData['quests'] }).quests,

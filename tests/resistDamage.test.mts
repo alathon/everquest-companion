@@ -32,10 +32,12 @@ import {
   fullDamageRefs,
   splitDamage
 } from '../src/shared/resistDamage'
-import type { ResistLedger, ResistRow, SpellResistInfo } from '../src/shared/resistTypes'
+import type { ResistRow, SpellResistInfo } from '../src/shared/resistTypes'
+import { unpackBaseline, type PackedResistBaseline } from '../src/main/resist/baselineFile'
 
 const PATH = join(import.meta.dirname, '..', 'src', 'main', 'data', 'resistBaseline.json')
-const ROWS = (JSON.parse(readFileSync(PATH, 'utf8')) as ResistLedger).sources[0].rows
+// Packed as tuples on disk (src/main/resist/baselineFile.ts); read unpacked, as the app reads it.
+const ROWS = unpackBaseline(JSON.parse(readFileSync(PATH, 'utf8')) as PackedResistBaseline).sources[0].rows
 const REFS = fullDamageRefs(ROWS)
 
 const refOf = (spell: string, level: number | null): number | undefined =>

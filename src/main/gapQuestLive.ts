@@ -20,7 +20,8 @@ import { ipcMain } from 'electron'
 import { IPC } from '../shared/ipc'
 import { itemTitles, nearItemPages, stubLinkTarget, type ItemTitle, type LiveQuestPage } from '../shared/gapQuestMerge'
 import { createWikiClient } from './wikiClient'
-import itemsJson from './data/items.json'
+// The corpus is a file read on first use, not an inlined import (data/corpusFiles.ts).
+import { readCorpus } from './data/corpusFiles'
 import { itemsByAnyName } from './itemOtherNames'
 import { itemKey, type ItemDbFile } from './itemsDb'
 
@@ -38,7 +39,7 @@ async function pageOrBare(title: string): Promise<LiveQuestPage | null> {
 let catalog: { byName: Readonly<Record<string, unknown>>; titles: ItemTitle[] } | null = null
 function itemCatalog(): NonNullable<typeof catalog> {
   if (catalog !== null) return catalog
-  const byName = itemsByAnyName((itemsJson as unknown as ItemDbFile).items)
+  const byName = itemsByAnyName((readCorpus('items') as ItemDbFile).items)
   const pages = new Set(Object.values(byName).map((i) => i.page).filter((p): p is string => p !== undefined))
   catalog = { byName, titles: itemTitles(pages) }
   return catalog

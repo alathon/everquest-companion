@@ -11,7 +11,8 @@
 // ELECTRON-FREE, as gapItemIcons.ts is: tests/gapRecipe.test.mts drives it under the node runner.
 
 import { itemKey, type ItemDbEntry, type ItemDbFile } from './itemsDb'
-import itemsJson from './data/items.json'
+// The corpus is a file read on first use, not an inlined import (data/corpusFiles.ts).
+import { readCorpus } from './data/corpusFiles'
 import guidesJson from './data/tradeskillGuides.json'
 import { itemsByAnyName } from './itemOtherNames'
 import { sourceItemKey } from '../shared/itemSources'
@@ -182,9 +183,9 @@ export function recipelessOf(corpus: Corpus, names: readonly string[]): Recipele
 
 // ---- the committed data ------------------------------------------------------------------------
 
-const corpus = (): Corpus => itemsByAnyName((itemsJson as unknown as ItemDbFile).items)
+const corpus = (): Corpus => itemsByAnyName((readCorpus('items') as ItemDbFile).items)
 let held: RecipeCatalog | null = null
-const catalog = (): RecipeCatalog => (held ??= recipeCatalog((itemsJson as unknown as ItemDbFile).items))
+const catalog = (): RecipeCatalog => (held ??= recipeCatalog((readCorpus('items') as ItemDbFile).items))
 
 export const recipelessItems = (names: readonly string[]): RecipelessPage[] => recipelessOf(corpus(), names)
 export const recipeItemSearch = (query: string): GapRecipeMaterial[] => searchRecipeItems(catalog(), query)

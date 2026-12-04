@@ -31,6 +31,11 @@ import {
 import poskyRaw from '../src/renderer/src/data/eqlegends/posky.json' with { type: 'json' }
 import type { PoskyQuest } from '../src/shared/types'
 import { assertCorpusFloor } from './corpusFloor.mts'
+import { loadMobCatalog } from '../src/renderer/src/features/mobs/mobCatalog'
+
+// The droppers read the mob catalog only once it is loaded (mobCatalog.ts); the app loads it
+// with the Sky tab.
+await loadMobCatalog()
 
 const QUESTS = (poskyRaw as { quests: PoskyQuest[] }).quests
 

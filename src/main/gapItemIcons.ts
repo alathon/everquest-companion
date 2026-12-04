@@ -6,7 +6,8 @@
 
 import type { ItemDbEntry, ItemDbFile } from './itemsDb'
 import type { IconlessPage } from '../shared/gapIcons'
-import itemsJson from './data/items.json'
+// The corpus is a file read on first use, not an inlined import (data/corpusFiles.ts).
+import { readCorpus } from './data/corpusFiles'
 
 let held: IconlessPage[] | null = null
 
@@ -27,6 +28,6 @@ export function iconlessPages(corpus: Readonly<Record<string, ItemDbEntry>>): Ic
 
 /** The committed corpus's, built on first ask. */
 export function iconlessItems(): IconlessPage[] {
-  held ??= iconlessPages((itemsJson as unknown as ItemDbFile).items ?? {})
+  held ??= iconlessPages((readCorpus('items') as ItemDbFile).items ?? {})
   return held
 }

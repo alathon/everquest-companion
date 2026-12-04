@@ -1,5 +1,5 @@
-import { type JSX, memo, useCallback, useEffect, useState } from 'react'
-import { Box, CssBaseline } from '@mui/material'
+import { type JSX, Suspense, lazy, memo, useCallback, useEffect, useState } from 'react'
+import { Box, CircularProgress, CssBaseline } from '@mui/material'
 import type { AppFocus, CharacterRef } from '@shared/types'
 import TitleBar from './components/TitleBar'
 import NavDrawer from './components/NavDrawer'
@@ -26,33 +26,39 @@ import { startView } from './appLanding'
 import { useAppRouting, usePrefsRouting, type AppRouting, type PrefsRouting } from './appRouting'
 // The mouse's Back button (JOS-201): the app-level answer, behind whatever drill is on screen.
 import { useBackFallback } from './appBack'
-import PoskyView from './features/posky/PoskyView'
-import LootView from './features/loot/LootView'
-import LevelingTabs from './features/leveling/LevelingTabs'
-import { SkillsTab } from './features/skills/SkillsView'
-import { AaTab } from './features/aa/AaView'
-import { TradeskillsTab } from './features/tradeskills/TradeskillsView'
-import { CollectionsTab } from './features/collections/CollectionsTab'
-import { MacrosTab } from './features/macros/MacrosView'
-import PlannerView from './features/planner/PlannerView'
-import GearView from './features/gear/GearView'
-import VoidMoteView from './features/gear/VoidMoteView'
-import { BisTab } from './features/gear/BisView'
-// The gear area's third tab (JOS-324). A placeholder panel until JOS-326 fills it, and imported
-// plainly rather than lazily: it is a heading and two sentences, which is cheaper than the code
-// that would defer it.
-import WishlistView from './features/wishlist/WishlistView'
-import PlanView from './features/plan/PlanView'
-import BossView from './features/bosses/BossView'
-import MobsView from './features/mobs/MobsView'
-import MapsView from './features/maps/MapsView'
-import CombatView from './features/combat/CombatView'
-import OverviewView from './features/overview/OverviewView'
-import AlertsView from './features/alerts/AlertsView'
-import BuffsView from './features/buffs/BuffsView'
-import TimersView from './features/timers/TimersView'
-import PreferencesView from './features/preferences/PreferencesView'
-import OverlaysView from './features/overlays/OverlaysView'
+// EVERY TAB IS LOADED ON FIRST USE (efficiency review 2026-12-03): the views below are `lazy(…)`, not
+// imports, so the main window's boot chunk carries the shell and the remembered tab only. One
+// Suspense boundary for all of them, around the content column (see App). The self-gating tabs go
+// through `lazyTab`, which keeps their view check ahead of the fetch.
+import { lazyTab } from './lazyTab'
+import { loadMobCatalog } from './features/mobs/mobCatalog'
+// The Sky tab names each item's droppers from the mob catalog, which is off the boot path
+// (features/mobs/mobCatalog.ts): the tab opens once both are in, so it never draws without them.
+const PoskyView = lazy(async () => (await Promise.all([import('./features/posky/PoskyView'), loadMobCatalog()]))[0])
+const LootView = lazy(() => import('./features/loot/LootView'))
+const LevelingTabs = lazy(() => import('./features/leveling/LevelingTabs'))
+const SkillsTab = lazyTab('skills', async () => (await import('./features/skills/SkillsView')).SkillsTab)
+const AaTab = lazyTab('aa', async () => (await import('./features/aa/AaView')).AaTab)
+const TradeskillsTab = lazyTab('tradeskills', async () => (await import('./features/tradeskills/TradeskillsView')).TradeskillsTab)
+const CollectionsTab = lazyTab('collections', async () => (await import('./features/collections/CollectionsTab')).CollectionsTab)
+const MacrosTab = lazyTab('macros', async () => (await import('./features/macros/MacrosView')).MacrosTab)
+const PlannerView = lazy(() => import('./features/planner/PlannerView'))
+const GearView = lazy(() => import('./features/gear/GearView'))
+const VoidMoteView = lazy(() => import('./features/gear/VoidMoteView'))
+const BisTab = lazyTab('bis', async () => (await import('./features/gear/BisView')).BisTab)
+// The gear area's third tab (JOS-324).
+const WishlistView = lazy(() => import('./features/wishlist/WishlistView'))
+const PlanView = lazy(() => import('./features/plan/PlanView'))
+const BossView = lazy(() => import('./features/bosses/BossView'))
+const MobsView = lazy(() => import('./features/mobs/MobsView'))
+const MapsView = lazy(() => import('./features/maps/MapsView'))
+const CombatView = lazy(() => import('./features/combat/CombatView'))
+const OverviewView = lazy(() => import('./features/overview/OverviewView'))
+const AlertsView = lazy(() => import('./features/alerts/AlertsView'))
+const BuffsView = lazy(() => import('./features/buffs/BuffsView'))
+const TimersView = lazy(() => import('./features/timers/TimersView'))
+const PreferencesView = lazy(() => import('./features/preferences/PreferencesView'))
+const OverlaysView = lazy(() => import('./features/overlays/OverlaysView'))
 // TWO FACTS THE PREFERENCES SNAPSHOT CANNOT LEARN FROM A CARD: what the X does (JOS-139 — the tray
 // menu carries the same checkbox) and WHICH OVERLAYS ARE OPEN (JOS-408 — the title bar's Overlay
 // menu opens them, and the Appearance rows tag a closed one). Both are recorded HERE, at the root.
@@ -61,8 +67,8 @@ import { peekPrefsSnapshot, recordPref } from './features/preferences/prefsSnaps
 // The CHARACTER SHEET (JOS-45, released JOS-327). It used to come through `unreleasedCharacter.tsx`
 // — a `UNRELEASED ? lazy(() => import(…)) : null` wrapper whose whole job was to
 // keep the tree out of packaged bytes. The owner released the tab, so that file is gone and this is
-// an ordinary static import like the eleven views above it.
-import CharacterView from './features/character/CharacterView'
+// an ordinary lazy view like the ones above it.
+const CharacterView = lazy(() => import('./features/character/CharacterView'))
 // The FACTIONS TAB, lazily loaded; its view check lives in its own file (the SpellDrill
 // arrangement), so this switch pays no branch for it. See unreleasedFactions.tsx.
 import UnreleasedFactionsView from './unreleasedFactions'
@@ -70,7 +76,7 @@ import UnreleasedFactionsView from './unreleasedFactions'
 import UnreleasedBazaarView from './unreleasedBazaar'
 // The GAPS tab; its view check lives in its own file.
 import UnreleasedGapsView from './unreleasedGaps'
-import { SpellDrill } from './features/spells/SpellPage'
+const SpellDrill = lazyTab('spell', async () => (await import('./features/spells/SpellPage')).SpellDrill)
 // THE SPELLS AREA (docs/plans/spell-upgrades-and-loadout.md). One import and one branch for three
 // views - `unreleasedSpells.tsx` holds the `lazy(…)` trio and the view test, so this file gains a
 // line rather than nine.
@@ -585,15 +591,18 @@ export default function App(): JSX.Element {
 
         <MainColumn view={view} onSelect={selectView}>
           <UnlockLinkProvider open={openUnlock}>
-            <ViewContentMemo
-              view={view}
-              hasCharacters={hasCharacters}
-              viewKey={viewKey}
-              routing={routing}
-              prefs={prefsRouting}
-              onOpenPreferences={onOpenPreferences}
-              onOpenLeveling={onOpenLeveling}
-            />
+            {/* The one boundary for every lazy tab: a tab's chunk loads the first time it opens. */}
+            <Suspense fallback={<CircularProgress size={20} />}>
+              <ViewContentMemo
+                view={view}
+                hasCharacters={hasCharacters}
+                viewKey={viewKey}
+                routing={routing}
+                prefs={prefsRouting}
+                onOpenPreferences={onOpenPreferences}
+                onOpenLeveling={onOpenLeveling}
+              />
+            </Suspense>
           </UnlockLinkProvider>
         </MainColumn>
       </Box>

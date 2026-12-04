@@ -29,9 +29,11 @@ import {
   type ResistRow,
   type SpellResistTable
 } from '../src/shared/resistTypes'
+import { unpackBaseline, type PackedResistBaseline } from '../src/main/resist/baselineFile'
 
 const PATH = join(import.meta.dirname, '..', 'src', 'main', 'data', 'resistBaseline.json')
-const LEDGER = JSON.parse(readFileSync(PATH, 'utf8')) as ResistLedger
+// The file is packed as tuples (src/main/resist/baselineFile.ts); the app reads it unpacked.
+const LEDGER: ResistLedger = unpackBaseline(JSON.parse(readFileSync(PATH, 'utf8')) as PackedResistBaseline)
 const ROWS = LEDGER.sources[0].rows
 
 /**

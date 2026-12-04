@@ -13,7 +13,8 @@
 // ELECTRON-FREE, as gapItemMobs.ts is: tests/gapExtraItems.test.mts drives `unknownOf`.
 
 import { itemBaseName } from '../shared/itemStats'
-import itemsJson from './data/items.json'
+// The corpus is a file read on first use, not an inlined import (data/corpusFiles.ts).
+import { readCorpus } from './data/corpusFiles'
 import spellsJson from './data/spells.json'
 import { applySpellRemovals } from './data/spellRemovals'
 import { itemsByAnyName } from './itemOtherNames'
@@ -78,7 +79,7 @@ const spellNames = (): string[] =>
 /** `unknownOf` over the corpus in this bundle (items.json with its redirect names, spells.json). */
 export function unknownItems(names: readonly string[]): string[] {
   index ??= knownIndex(
-    Object.keys(itemsByAnyName((itemsJson as unknown as ItemDbFile).items)),
+    Object.keys(itemsByAnyName((readCorpus('items') as ItemDbFile).items)),
     // Through the removals seam: a scroll of a spell EQ Legends does not have is no known item.
     spellNames()
   )
@@ -101,7 +102,7 @@ let spellShapes: ReadonlySet<string> | null = null
  * has its page, so it makes no row.
  */
 export function unknownSpells(names: readonly string[]): string[] {
-  index ??= knownIndex(Object.keys(itemsByAnyName((itemsJson as unknown as ItemDbFile).items)), spellNames())
+  index ??= knownIndex(Object.keys(itemsByAnyName((readCorpus('items') as ItemDbFile).items)), spellNames())
   const known = index.spells
   const shapes = (spellShapes ??= new Set([...known].map(ocrShape)))
   return [...new Set(names.map((n) => n.trim()).filter((n) => /[A-Za-z]{2}/.test(n)))].filter((n) => {

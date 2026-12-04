@@ -4,8 +4,8 @@
 // observed-message overlay:
 //
 //   1. THE COMMITTED BASELINE — `resistBaseline.json`, mined by `scripts/gen-resist-baseline.ts`
-//      and IMPORTED so electron-vite inlines it into the main bundle. A path-relative read would
-//      miss in `out/main/` (the note in spellDb.ts). It is re-seeded from the bundle every launch
+//      and shipped as a file beside the main bundle, read on first use (data/corpusFiles.ts says
+//      how the bundle finds its copy). It is re-seeded from the bundle every launch
 //      and never written back: copying 700 kB of it into userData would only create a second,
 //      staler copy.
 //   2. THIS USER'S OWN LOGS — `<userData>/resist-ledger.json`, one bucket per character,
@@ -50,8 +50,9 @@ export interface ResistLedgerSeam {
   counts: () => { rows: number; mobs: number }
 }
 import { appOwnsArtifacts } from '../dataServer/artifactOwner'
-// Inlined committed baseline (bundled into the main build, like spells.json).
-import baselineJson from '../data/resistBaseline.json'
+// The committed baseline: a file shipped beside the main build, read on first use (corpusFiles.ts).
+import { readCorpus } from '../data/corpusFiles'
+import { unpackBaseline, type PackedResistBaseline } from './baselineFile'
 
 /**
  * Bump to invalidate every user ledger in the field. The baseline carries its own schema.
@@ -68,9 +69,13 @@ import baselineJson from '../data/resistBaseline.json'
  */
 export const RESIST_LEDGER_VERSION = 3
 
-/** The committed baseline, typed. Read-only, re-seeded from the bundle on every launch. */
+let baseline: ResistLedger | null = null
+
+/** The committed baseline, typed. Read-only, re-seeded from the bundle on every launch. The file is
+ *  packed as tuples (baselineFile.ts); it is unpacked once and the one ledger is shared after. */
 export function baselineLedger(): ResistLedger {
-  return baselineJson as unknown as ResistLedger
+  baseline ??= unpackBaseline(readCorpus('resistBaseline') as PackedResistBaseline)
+  return baseline
 }
 
 function userLedgerPath(): string {

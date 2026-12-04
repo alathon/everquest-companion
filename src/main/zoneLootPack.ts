@@ -13,7 +13,8 @@ import { raidFactsOf } from '../shared/planner/itemSupply'
 import type { RaidTarget } from '../shared/types'
 import type { ZoneLootPack } from '../shared/zoneLoot'
 import { buildZoneLootPack, zoneCatalogMobs, type ZoneLootItemFacts, type ZoneLootSources } from '../shared/zoneLootBuild'
-import itemsJson from './data/items.json'
+// The corpus is a file read on first use, not an inlined import (data/corpusFiles.ts).
+import { readCorpus } from './data/corpusFiles'
 import { itemDb } from './itemLookup'
 import { itemKey, knowledgeFromDb, type ItemDbFile } from './itemsDb'
 import { committedSoleDroppers } from './planner/gearSupply'
@@ -37,7 +38,7 @@ function sources(): ZoneLootSources {
     raidMobs: raidFactsOf((bossesJson as unknown as { targets: RaidTarget[] }).targets).mobs,
     groups: (dropGroupsJson as unknown as { groups: DropGroups }).groups,
     outOfEra: mobOutOfEra,
-    soleDroppers: committedSoleDroppers(itemsJson as unknown as ItemDbFile)
+    soleDroppers: committedSoleDroppers(readCorpus('items') as ItemDbFile)
   }
   return SOURCES
 }

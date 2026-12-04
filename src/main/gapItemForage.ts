@@ -6,7 +6,8 @@
 
 import { itemKey, type ItemDbEntry, type ItemDbFile } from './itemsDb'
 import type { ItemPageForage } from '../shared/gapForage'
-import itemsJson from './data/items.json'
+// The corpus is a file read on first use, not an inlined import (data/corpusFiles.ts).
+import { readCorpus } from './data/corpusFiles'
 import { itemsByAnyName } from './itemOtherNames'
 
 /** A record's forage fields (wiki-scraper-fixes' parser); absent on a corpus parsed before them. */
@@ -15,7 +16,7 @@ type ForageEntry = ItemDbEntry & { foraged?: string[]; foragedNote?: string; for
 // By any name the wiki gives the page: a redirect to it finds it (itemOtherNames.ts). Memoized per
 // corpus there and asked for on the first call, so the build is shared and never at import.
 const items = (): Readonly<Record<string, ForageEntry>> =>
-  itemsByAnyName((itemsJson as unknown as ItemDbFile).items as Record<string, ForageEntry>)
+  itemsByAnyName((readCorpus('items') as ItemDbFile).items as Record<string, ForageEntry>)
 
 /** One record → what its page states; the page title is the edit link's. */
 export function pageForage(entry: ForageEntry): ItemPageForage {

@@ -11,7 +11,8 @@ import { IPC } from '../../shared/ipc'
 import { catalogNameList, nearNames } from '../../shared/itemShotKeep'
 import type { ItemShotReply } from '../../shared/itemWindow'
 import type { ShotTextReply } from '../../shared/spellWindow'
-import itemsJson from '../data/items.json'
+// The corpus is a file read on first use, not an inlined import (data/corpusFiles.ts).
+import { readCorpus } from '../data/corpusFiles'
 import { logInfo } from '../errorLog'
 import type { ItemDbFile } from '../itemsDb'
 import { effectiveEqRoot } from '../log/config'
@@ -78,7 +79,7 @@ let catalog: string[] | null = null
  */
 function catalogNames(): string[] {
   // Listed inside the `??=`: every `known()` call used to walk the whole catalog first and discard it.
-  catalog ??= catalogNameList(Object.values((itemsJson as unknown as ItemDbFile).items))
+  catalog ??= catalogNameList(Object.values((readCorpus('items') as ItemDbFile).items))
   return catalog
 }
 
@@ -104,7 +105,7 @@ function slotIcons(slot: string): ReadonlySet<number> | undefined {
 
 function buildIconSlots(): Map<number, Set<string>> {
   const out = new Map<number, Set<string>>()
-  for (const e of Object.values((itemsJson as unknown as ItemDbFile).items) as { iconId?: number; stats?: { slot?: string } }[]) {
+  for (const e of Object.values((readCorpus('items') as ItemDbFile).items) as { iconId?: number; stats?: { slot?: string } }[]) {
     if (e.iconId === undefined || e.stats?.slot === undefined) continue
     const words = e.stats.slot.split(/\s+/).filter((s) => s !== '')
     out.set(e.iconId, new Set([...(out.get(e.iconId) ?? []), ...words]))
@@ -116,7 +117,7 @@ let words: Map<string, number> | null = null
 
 /** The catalog's words, counted once (~35 ms), for the font reader's `I` or `l` (fontWords.ts). */
 function catalogWords(): ReadonlyMap<string, number> {
-  words ??= wordCounts(catalogTexts(Object.values((itemsJson as unknown as ItemDbFile).items)))
+  words ??= wordCounts(catalogTexts(Object.values((readCorpus('items') as ItemDbFile).items)))
   return words
 }
 

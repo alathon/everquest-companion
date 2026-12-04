@@ -8,12 +8,13 @@
 
 import { itemKey, type ItemDbEntry, type ItemDbFile } from './itemsDb'
 import type { ItemPageMobs } from '../shared/gaps'
-import itemsJson from './data/items.json'
+// The corpus is a file read on first use, not an inlined import (data/corpusFiles.ts).
+import { readCorpus } from './data/corpusFiles'
 import { itemsByAnyName } from './itemOtherNames'
 
 // By any name the wiki gives the page: a redirect to it finds it (itemOtherNames.ts). Memoized per
 // corpus there and asked for on the first call, so the build is shared and never at import.
-const items = (): Readonly<Record<string, ItemDbEntry>> => itemsByAnyName((itemsJson as unknown as ItemDbFile).items)
+const items = (): Readonly<Record<string, ItemDbEntry>> => itemsByAnyName((readCorpus('items') as ItemDbFile).items)
 
 /** Each name's item page mobs, page order, deduped; null when the corpus has no page for it. */
 export function itemPageMobs(names: readonly string[]): ItemPageMobs {

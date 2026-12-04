@@ -222,8 +222,8 @@ import {
   type EraDerivationBasis
 } from '../../shared/planner/era'
 import questsJson from '../../renderer/src/data/eqlegends/quests.json'
-import mobsJson from '../../renderer/src/data/eqlegends/mobs.json'
-import pageEraJson from '../data/pageEra.json'
+// The mob catalog and the page-era table are files read on first use (data/corpusFiles.ts).
+import { readCorpus } from '../data/corpusFiles'
 import type { ItemCraftIngredient, MobData, QuestData, QuestEntry } from '../../shared/types'
 
 /**
@@ -335,9 +335,9 @@ let COMMITTED: EraDeriveCatalogs | null = null
 export function committedCatalogs(): EraDeriveCatalogs {
   COMMITTED ??= {
     questByName: buildQuestIndex(questsJson),
-    catalogZones: buildCatalogZones(mobsJson),
-    catalogDroppers: buildCatalogDroppers(mobsJson),
-    pageEra: pageEraJson as PageEraFile
+    catalogZones: buildCatalogZones(readCorpus('mobs') as MobData),
+    catalogDroppers: buildCatalogDroppers(readCorpus('mobs') as MobData),
+    pageEra: readCorpus('pageEra') as PageEraFile
   }
   return COMMITTED
 }

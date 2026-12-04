@@ -20,8 +20,8 @@
     },
     {
       "file": "src/main/data/resistBaseline.json",
-      "bytes": 969398,
-      "parseMs": 5.4,
+      "bytes": 397432,
+      "parseMs": 2.7,
       "heapMb": 1.7
     },
     {
