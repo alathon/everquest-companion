@@ -2171,6 +2171,18 @@ Copy a waypoint (owner 2026-12-03, branch `quest-way-1203`; requirements/quests.
   `WaypointNotice` (testid `quest-node-way`); same `questNodeWay`.
 - Coverage is the data's: questNpcs has a loc for 1,971 of 2,489 NPCs (99 with a height), 13 steps state
   one, 347 pages a giver loc. Plane of Sky's quest NPCs (Inte Akera, Dason Goldblade) have none.
+- SPAWNER (owner 2026-12-03, on Miragul): after the mob page, a kill / loot target with no spot takes the
+  spot of the NPC whose step in the same quest (`n.own` + `n.qs`) says "spawn(s) [the|a|an] <name>" (name
+  not followed by a word char, backtick or apostrophe, so "Lich of Miragul" never matches "Miragul`s"),
+  zone-guarded like any mob-page spot; `from: 'spawner'`, `via` names it, the note says so. Miragul's own
+  page has no loc; the coordinator's 4929, -4772 is the LICH's line in questNpcs.json.
+- LOG (owner 2026-12-03): last, `questLogWay` takes the first point of the gaps module's `mobLocs` for the
+  target (`questNodeTarget`: an NPC kind's npc, an item's `from`) in the row's zone (`zoneShortName` both
+  sides, `mobKey` names). The points have NO time (gaps_locs.rs clusters), so the note says "Spot from your
+  own /loc beside it", no date. The publisher mounts `LogLocs` (`useHeldModule('gaps', 60_000)`) only while
+  a row wants it (`questRowWantsLog`): the gaps snapshot is ~1.9 MB merged, read on join then at most once a
+  minute. Not in the tab's node panel (data spots only). No e2e: the hold makes a log-fed spot take up to a
+  minute to land; unit-tested.
 - e2e: `tests/e2e/questOverlayWaySteps.mts` clicks the first icon and reads the REAL clipboard from main
   (copy.e2e's pattern: the user's text read first and put back; a clipboard that will not hold the spec's
   own write is a note).
