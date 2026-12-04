@@ -548,6 +548,20 @@ disagree, RULES.md wins; fix this file.
   much text to read"). A tooltip is one sentence of 7-15 words; a caption or status line says the one
   thing the player acts on, in a few words, with detail behind a tooltip or an info icon. A tooltip
   never covers the control it explains (a picker's tooltip hides while its menu is open).
+- **Every table sorts, on every column** (owner, 2026-12-03, standing: "all tabular grids need columns
+  to be sortable always"). Any grid of records under column headers (an MUI `<Table>`, a CSS grid with
+  a header row, a windowed list) gets a sortable header on each column. Use the shared machinery:
+  `useColumnSort(TABLE_SORT_KEYS.<new key>, SPEC)` (`lib/useTableSort.ts`; the sort is remembered per
+  table, keys added never renamed), `SortHeadCell` or `SortLabel` (`lib/SortHeadCell.tsx`), and
+  `sortByColumn` (`shared/tableSort.ts`): sort by the value the column shows; numbers by size, dates
+  by time, text case-blind in natural order, unknown ('?', '-', blank) last in both directions; a new
+  column opens names A to Z and numbers biggest first unless the table says otherwise; ties by the
+  row's name A to Z. A table whose rows arrive in an order of their own starts there and the third
+  click returns to it. Sort the whole data before a page cut or a window, never the visible rows.
+  Not sorted, on purpose: a headerless confirmation list, a tree (recipe materials: the order is the
+  nesting), a sequence (route steps), the respawn overlay grid (its header click hides a column; its
+  own sort setting orders the rows). `tests/tableSortPolicy.test.mts` turns red on a `<Table>`
+  without sort headers; an exemption there needs its reason.
 - **Wiki edits: what the player meets, never cleanup for its own sake** (owner, 2026-10-21: "we are
   not wiki admins, lets focus on things we notice while playing, and not as much on 100% cleanup,
   but we should always leave a wiki page better than we found it, as long as we aren't editing it
