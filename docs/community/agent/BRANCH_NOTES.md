@@ -2183,6 +2183,20 @@ Copy a waypoint (owner 2026-12-03, branch `quest-way-1203`; requirements/quests.
   a row wants it (`questRowWantsLog`): the gaps snapshot is ~1.9 MB merged, read on join then at most once a
   minute. Not in the tab's node panel (data spots only). No e2e: the hold makes a log-fed spot take up to a
   minute to land; unit-tested.
+- FOCUS (owner 2026-12-03, a ring on a Done box after Next -> Closest zone): `QuestOverlay.tsx`
+  `keepFocusOnMouse` preventDefaults a mousedown on a button or checkbox (the click still acts) and
+  `useNoStaleFocus` blurs the active element on window blur: a mouse-focused control was given the focus
+  back with :focus-visible when the window was activated after keyboard input. Not reproducible in a
+  hidden e2e window; `tests/e2e/questOverlayFocusSteps.mts` checks nothing is left focused and the sort
+  switch is one swap (Next is the tree list, Closest zone the groups: a full re-mount, by design).
+  `questOverlayTreeList.tsx` keys lines `${kind}:${key}:${occurrence}`, no longer by index.
+- COPYLOC (owner 2026-12-03, "all locations in the app should be copiable /way commands"):
+  `src/renderer/src/components/CopyLoc.tsx` (props `loc` {ns, ew, z?}, `mob`, `zone`, `what`, children;
+  `locText`) wraps `useWaypointCopy` + `WaypointNotice`; a `span role=button` so it nests inside a Next
+  tile's button. Quests uses it on the Start card (`questStart().at`), the node panel (NPC loc, and
+  `StepSpot` for a spot that is not the NPC's own), the side panel (NPC Loc row, source rows) and Next
+  tiles (`QuestNextTile.at`; `where` keeps its old text). `questLocNumbers` turns a QuestLoc into it. The
+  other surfaces are another branch's; this branch also added `spotAtLoc` to `features/maps/waypoint.ts`.
 - e2e: `tests/e2e/questOverlayWaySteps.mts` clicks the first icon and reads the REAL clipboard from main
   (copy.e2e's pattern: the user's text read first and put back; a clipboard that will not hold the spec's
   own write is a note).
