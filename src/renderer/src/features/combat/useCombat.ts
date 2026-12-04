@@ -4,7 +4,7 @@ import { LIVE_SELECTION, type CombatScope } from './dashboardData'
 import { useGlobalFight } from './useGlobalFight'
 import type { CombatFocus } from './combatFocus'
 import { createFeed, keptSnapshot, type FeedView } from './combatFeed'
-import { pollCombat } from './combatPoll'
+import { IDLE_POLL_MS, pollCombat } from './combatPoll'
 
 /** Re-export: the sentinel lives with the scope helpers (dashboardData) so the overlay entry —
  *  which never imports this hook — can share one definition. */
@@ -107,9 +107,16 @@ export function useCombat(
   useEffect(() => {
     let alive = true
     // Slow answers neither blank the tab nor pile up behind each other (combatFeed.ts).
-    const accept = createFeed(world, (v) => {
-      if (alive) setView(v)
-    })
+    // An answer equal to the one on screen is re-drawn only every IDLE_POLL_MS: the age labels are
+    // the one thing that moves without the snapshot moving (combatFeed.ts).
+    const accept = createFeed(
+      world,
+      (v) => {
+        if (alive) setView(v)
+      },
+      'combat',
+      { holdSameMs: IDLE_POLL_MS }
+    )
     // The ping, the 1 s fallback, and the visibility, idle and once-a-second gates (combatPoll.ts).
     const stop = pollCombat(
       () =>

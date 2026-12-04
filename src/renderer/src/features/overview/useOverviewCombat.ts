@@ -40,9 +40,11 @@ export function useOverviewCombat(world = ''): CombatSnapshot | null {
 
   useEffect(() => {
     let alive = true
+    // Nothing on the Overview reads the wall clock off this render, so an answer equal to the one
+    // on screen is never handed over (combatFeed.ts).
     const accept = createFeed(world, (v) => {
       if (alive) setSnap(v.snap)
-    }, SURFACE)
+    }, SURFACE, { holdSameMs: Number.POSITIVE_INFINITY })
     // One request in flight, as the Combat tab's poll (combatFeed.ts): on a slow machine the 1 s
     // poll and the activity ping no longer stack up behind each other. Hidden or idle, it asks
     // less (combatPoll.ts).
