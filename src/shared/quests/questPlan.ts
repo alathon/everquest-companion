@@ -137,10 +137,19 @@ export function questStillToGet(g: QuestGraph, plan: readonly string[], items: Q
   return questItemsNeeded(g, plan, items).filter((r) => !r.fromQuest && !r.settled && r.left > 0)
 }
 
+/** A row's zone in the travel plan: its own, else (a coin has no place of its own) the zone of the step it feeds. */
+export function questGroupZone(n: QuestGraphNode, g: Pick<QuestGraph, 'byKey'>): string | undefined {
+  if (n.zone || n.kind !== 'coin') return n.zone
+  return n.parents.map((k) => g.byKey.get(k)?.zone).find((z) => !!z)
+}
+
 /** The travel plan: nodes under zone headers ("N to do of M"), zones in the order the graph reaches them. */
 export function questZoneGroups(g: QuestGraph): QuestZoneGroup[] {
   const groups = new Map<string, QuestGraphNode[]>()
-  for (const n of g.nodes) groups.set(n.zone ?? '', [...(groups.get(n.zone ?? '') ?? []), n])
+  for (const n of g.nodes) {
+    const zone = questGroupZone(n, g) ?? ''
+    groups.set(zone, [...(groups.get(zone) ?? []), n])
+  }
   const minCol = (ns: QuestGraphNode[]): number => Math.min(...ns.map((n) => n.col))
   return [...groups.entries()]
     .sort((a, b) => Number(a[0] === '') - Number(b[0] === '') || minCol(a[1]) - minCol(b[1]))

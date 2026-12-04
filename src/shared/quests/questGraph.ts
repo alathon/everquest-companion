@@ -307,7 +307,7 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
     n.col = maxDepth - n.depth
     const kids = n.kids.map((k) => must(byKey, k))
     n.lines = nodeLines(n, textCtx, kids)
-    n.verb = nodeVerb(n, kids)
+    n.verb = nodeVerb(n, kids, n.parents.map((k) => must(byKey, k)))
   }
   const sparseQuests = input.quests.filter((q) => w.template(q.page)?.sparse).map((q) => q.page)
   return {

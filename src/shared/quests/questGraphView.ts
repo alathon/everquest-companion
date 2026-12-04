@@ -186,7 +186,7 @@ export function oldStepLabel(tick: string, details: QuestDetailIndex = {}): stri
   }
 }
 
-/** A node's kids split into what its step hands over (`gives`) and what comes first (the rest). */
+/** A node's kids split into what its step hands over (its coin first, then `gives`) and what comes first (the rest). */
 export function questBringSplit(n: Pick<QuestGraphNode, 'kids' | 'kidCounts' | 'gives'>, byKey: ReadonlyMap<string, QuestGraphNode>): { bring: [QuestGraphNode, number][]; first: [QuestGraphNode, number][] } {
   const given = new Set((n.gives ?? []).map((g) => g.item.toLowerCase()))
   const bring: [QuestGraphNode, number][] = []
@@ -194,9 +194,11 @@ export function questBringSplit(n: Pick<QuestGraphNode, 'kids' | 'kidCounts' | '
   n.kids.forEach((key, i) => {
     const k = byKey.get(key)
     if (k === undefined) return
-    const into = k.item !== undefined && given.has(k.item.toLowerCase()) ? bring : first
+    const into = k.kind === 'coin' || (k.item !== undefined && given.has(k.item.toLowerCase())) ? bring : first
     into.push([k, n.kidCounts[i] ?? 1])
   })
+  // the coin leads, as in the step's verb ("Give 1000 platinum + Torn, burnt book to ...")
+  bring.sort((a, b) => Number(b[0].kind === 'coin') - Number(a[0].kind === 'coin'))
   return { bring, first }
 }
 

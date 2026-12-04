@@ -107,26 +107,42 @@ export function nodeLines(n: QuestGraphNode, ctx: TextCtx, kids: readonly QuestG
 
 const talkVerb = (n: QuestGraphNode): string => 'Talk to ' + (n.npc ?? 'the NPC') + (n.say ? ' (say "' + n.say + '")' : '')
 
-function giveVerb(n: QuestGraphNode): string {
-  const given = givenLabel(n, true)
-  if (given) return 'Give ' + given + ' to ' + (n.npc ?? 'the NPC')
+/** The coin a hand-in takes: its coin kids' words ("1000 platinum"), the graph's separate Coin nodes. */
+const coinsOf = (kids: readonly QuestGraphNode[]): string[] => kids.flatMap((k) => (k.kind === 'coin' && k.coin ? [k.coin] : []))
+
+/** "Give 1000 platinum + Torn, burnt book to Rysva To`Biath": the coin first, then the step's own `gives`. */
+function giveVerb(n: QuestGraphNode, kids: readonly QuestGraphNode[]): string {
+  const items = givenLabel(n, true)
+  const given = [...coinsOf(kids), ...(items ? [items] : [])].join(' + ')
+  const reward = !items && n.rewards !== undefined && n.item ? ' for ' + n.item : ''
+  if (given) return 'Give ' + given + ' to ' + (n.npc ?? 'the NPC') + reward
   if (n.rewards !== undefined && n.npc) return 'Hand in to ' + n.npc + (n.item ? ' for ' + n.item : '')
   return talkVerb(n)
 }
 
-const VERBS: Record<QuestNodeKind, (n: QuestGraphNode, kids: readonly QuestGraphNode[]) => string> = {
+/** Who a coin is for: the NPC of the step it feeds (else that step's item), "+N more" past the first; a bare line names none. */
+function coinFor(parents: readonly QuestGraphNode[]): string {
+  const names = [...new Set(parents.flatMap((p) => p.npc ?? p.item ?? []))]
+  if (!names.length) return ''
+  return ' for ' + names[0] + (names.length > 1 ? ` +${String(names.length - 1)} more` : '')
+}
+
+const VERBS: Record<QuestNodeKind, (n: QuestGraphNode, kids: readonly QuestGraphNode[], parents: readonly QuestGraphNode[]) => string> = {
   hand: giveVerb,
   talk: talkVerb,
   kill: (n) => (n.npc ? 'Kill ' + n.npc : shortTitle(n.text ?? 'Kill', 90)) + (n.yields?.length ? ' for ' + n.yields.join(' + ') : n.item ? ' for ' + n.item : ''),
   combine: (n) => 'Combine' + (n.container ? ' in ' + n.container : '') + ' → ' + (n.item ?? ''),
   gate: (n) => 'Raise ' + (n.faction ?? 'the faction') + ' to ' + (n.standing ?? ''),
-  coin: (n) => 'Bring ' + (n.coin ?? ''),
+  coin: (n, _kids, parents) => 'Bring ' + (n.coin ?? '') + coinFor(parents),
   quest: (n) => 'Quest: ' + (n.quest ?? ''),
   other: (n) => shortTitle(n.text ?? '', 90),
   item: (n) => (n.how ?? 'Get') + ' ' + (n.item ?? '') + times(n.need) + (n.from ? ' from ' + n.from : '')
 }
 
-/** The list view's one line for a node ("Give Note + Testimony to Brother Hayle", "Buy Cloth Shirt from X"). */
-export function nodeVerb(n: QuestGraphNode, kids: readonly QuestGraphNode[]): string {
-  return VERBS[n.kind](n, kids)
+/**
+ * The list view's one line for a node ("Give Note + Testimony to Brother Hayle", "Buy Cloth Shirt from X").
+ * A hand-in names the coin it takes; a coin names the step it is for (`parents`: the nodes it feeds).
+ */
+export function nodeVerb(n: QuestGraphNode, kids: readonly QuestGraphNode[], parents: readonly QuestGraphNode[] = []): string {
+  return VERBS[n.kind](n, kids, parents)
 }
