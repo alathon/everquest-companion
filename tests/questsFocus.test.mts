@@ -152,3 +152,43 @@ test('a done step says so; the overlay carries the same words as its hover line,
   assert.deepEqual(back.rows.find((r) => r.key === NOBILITY)?.focus, row?.focus)
   assert.deepEqual(back.rows.find((r) => r.key === 'i:ghoulbane')?.focus, loot?.focus)
 })
+
+// Owner, 2026-12-03, Warmly with Deepwater Knights and holding SoulFire: Blessing of Nobility's input is the
+// sub-quest node "Zimel's Blades (SoulFire)", and the step read not ready while Blessing of Sacrifice (its
+// Ghoulbane held) was. A sub-quest input is satisfied when the item it gives is held, or the sub-quest is done.
+const WARM = { 'Deepwater Knights': 'Warmly' }
+const Z = "q:Zimel's Blades (SoulFire)"
+
+test('SoulFire held: the sub-quest input is in hand; with Dason\'s step done Blessing of Nobility is ready like Sacrifice', () => {
+  const g = build({ soulfire: 1, ghoulbane: 1 }, { [`${Q}|s:${Q}:dason`]: true }, WARM)
+  assert.equal(must(g.byKey, Z).state, 'held')
+  assert.equal(must(g.byKey, NOBILITY).state, 'ready')
+  assert.equal(must(g.byKey, 'i:blessing of sacrifice').state, 'ready')
+  const f = focusOf(NOBILITY, g, WARM)
+  assert.equal(questFocusLine(f), 'Turn in: SoulFire (1 of 1) → Reward: Blessing of Nobility')
+  assert.equal(f.status.text, 'Ready')
+})
+
+test("SoulFire held but Dason's 500 platinum step not done: the one line says that is what is left", () => {
+  // the coin-only give that spawns Inte Akera: the log cannot prove it (a hand-in names no item), so it is a tick
+  const g = build({ soulfire: 1, ghoulbane: 1 }, {}, WARM)
+  assert.equal(must(g.byKey, Z).state, 'held')
+  assert.equal(must(g.byKey, NOBILITY).state, 'todo')
+  assert.equal(focusOf(NOBILITY, g, WARM).status.text, "Can't yet: do first: Give 500 platinum to Dason Goldblade")
+})
+
+test('the sub-quest ticked done on its own page satisfies the input; the node\'s own untick still wins', () => {
+  const root = "Zimel's Blades (SoulFire)|r:Zimel's Blades (SoulFire)"
+  const g = build({}, { [root]: true, [`${Q}|s:${Q}:dason`]: true }, WARM)
+  assert.equal(must(g.byKey, Z).state, 'done')
+  assert.equal(must(g.byKey, NOBILITY).state, 'ready')
+  assert.deepEqual(focusOf(NOBILITY, g, WARM).inputs[0], { name: 'SoulFire', item: 'SoulFire', tally: 'done', done: true })
+  const back = build({}, { [root]: true, [`${Q}|${Z}`]: false }, WARM)
+  assert.equal(must(back.byKey, Z).state, 'todo')
+})
+
+test('a met standing is no "Can\'t yet" and no needs mark; one short still is', () => {
+  const done = { [`${Q}|s:${Q}:dason`]: true }
+  assert.deepEqual(focusOf(NOBILITY, build({ soulfire: 1 }, done, WARM), WARM).status, { tone: 'ready', text: 'Ready', all: [] })
+  assert.equal(focusOf(NOBILITY, build({ soulfire: 1 }, done, KINDLY), KINDLY).status.text, "Can't yet: needs Deepwater Knights Warmly (you: Kindly)")
+})

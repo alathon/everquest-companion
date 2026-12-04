@@ -2029,6 +2029,14 @@ Laws
   line (`quest-overlay-card-focus`). Tests: `tests/questsFocus.test.mts` (every kind, SoulFire from the sub-quest),
   e2e `questFocusSteps.mts` (first block reads Turn in / Reward, Before that's fold remembered) and the overlay's
   hover check.
+- A MET STANDING IS NO MARK (owner 2026-12-03, Warmly with Deepwater Knights: "maybe not show the faction warning
+  anymore?"): `questNodeMarks` skips a gate kid whose `needState` is met, so no panel line, no needs badge, no
+  overlay icon, no count anywhere; not met / unknown stay. The gate node itself still reads met. A SUB-QUEST NODE
+  (`q:<page>`) is held when its item is (heldVerdict, as before) and DONE when the sub-quest's own root is ticked
+  (`subQuestTicked`, questState.ts: tick key `<sub>|r:<sub>`; the node's own false tick wins). A " +N" item
+  counts as the plain one (itemCountKey / questCountKey strip it, the Sky reconcile's rule): splitting it is the
+  owner's call. The Fiery Avenger's Blessing of Nobility also needs Dason's 500 pp step (page place), which
+  Sacrifice does not: a coin-only give the log cannot prove, so a tick.
 - Wiki doors on the step panel (owner 2026-12-03: "need optional wiki links"): `QuestWikiLink` (questUi.tsx)
   is a dim ↗ beside the Serves quest names, the NPC (`QuestNpcInfo.page` else the name) and each item
   (`QuestItemButton wiki`: the pack's `page` else the name); a "No source data" chip becomes the link
