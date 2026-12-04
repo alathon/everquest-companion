@@ -743,6 +743,12 @@ where one exists.
   receipt are shown separately with a neutral marker.
 - Class filter is inclusive on ambiguity (wiki class tokens are prose).
 - Factions: open: give `loadFactionsNow` its perf seam.
+- The log evidence is ONE report per window and recent window (`factionEvidenceStore.ts`, efficiency
+  review 2026-12-03 #6), one ask in flight: mount asks unless an ask is out or an answer is under 3 s
+  old, a new dump (`loadedAt`) asks once, the activity/focus/minute nudges are attached once while
+  anyone reads. An ask overtaken while out is dropped and the newest question asked. Trap: never call
+  `window.eq.factionsEvidence` from a component; read `useFactionData` (or `factionRowsNow` to read
+  without asking).
 - Factions don't-care (Ignore) marks: per character + server (owner 2026-12-02), localStorage
   `eq.factionsDontCare.byCharacter` (`{ "<name>_<server>" lowercased: [factionNameKey] }`,
   `dontCareStore.ts`). Law: every reader goes through `useDontCareFactions`, never storage; with
@@ -1930,7 +1936,18 @@ Traps
   is set) a smaller `setContentSize` or `setBounds` on the HIDDEN main window changes its bounds but
   the page keeps 1600x1400 (`window.innerHeight`). For a measure at a set size use
   `page.setViewportSize` and run that step last (questPlanTidySteps.mts).
-- `useQuestEvidence` mounts the Sky and Factions readers, so the tab pays their cost while open.
+- `useQuestEvidence` mounts the Factions reader, so the tab pays its ask while open. The evidence
+  itself is one per window (efficiency review 2026-12-03 #5): `questEvidenceOf` (questEvidenceStore.ts)
+  is a chain of `kept()` slots over `posky/progressFolds.ts` (the Sky reconcile's own slots), the
+  decoded progress is kept (`questTabProgressOf`), and the plan graph is ONE slot for the tab (plan
+  page, no node opened), the overlay feed and the item warning (`PLAN_GRAPH`, questGraphHooks.ts).
+  Trap: a kept slot's key must name every input its compute reads (a new reconcile input goes in the
+  `HELD.reconcile` key too), and the inputs must be the window's shared snapshots, or every reader
+  recomputes (no wrong answer, just the old cost).
+- THE GRAPH IS REUSED WHILE THE EVIDENCE AGREES ON WHAT IT READ (`shared/quests/questGraphReuse.ts`):
+  node items' and yields' held, witness and newest loot, the hand-ins and standings by identity.
+  Trap: a graph build that starts reading any other evidence field (or a per-item map by another
+  key) must add it to `graphEvidenceRead` / `sameGraphEvidence`, or the graph goes stale on screen.
 - `MaxListenersExceededWarning: 11 log:character listeners` appears when the tab opens: the shared
   stores each add one; the fix is one shared listener in preload's `onCharacter`. Open.
 - A faction name from a page is never compared by exact key or lower case: every standing lookup
@@ -2110,12 +2127,18 @@ Laws
   "Don't warn on every loot": a loot the plan already has enough of writes and fires nothing.
 - Loot, sold on loot and destroyed come from the loot module's NEW rows (`freshRows`: newer than the
   last look and at most 2 minutes old, so a replay never warns), read in the same render as the held
-  count they change. Offers and sales come from main: an app-owned raw alert
+  count they change. Read from where the last look stopped (`freshTail`, efficiency review 2026-12-03
+  #4): the loot snapshot is append-only (`lootFrame.ts` concat), so a list that still ends with the
+  last look's row at the same index only has its tail read; any other list is read whole. Offers and sales come from main: an app-owned raw alert
   (`main/questLootWatch.ts`, live lines only, `QUEST_MERCHANT_LINE_REGEX`). No engine change.
 - A sale states no count: its coin over the same merchant's fresh per-one offer when it divides, else
   1 (`saleCount`). Coin at 10 per step, declared in `questLootLines.ts`.
 - The watcher (`features/quests/QuestItemWatcher.tsx`) mounts lazily only while the plan holds a quest
-  (AppCelebrations): it then loads the quest data and the evidence readers in the main window.
+  (AppCelebrations). Since 2026-12-03 it holds only the inputs: the quest data loads on the first
+  news, and the evidence and plan graph are built only when a fresh row's item is one the plan can
+  need at all (`planItemKeys`, from a graph built without evidence: the node set never reads it).
+  It asks main for no faction evidence (`factionRowsNow`): standings make a gate met, never a step
+  done, so they cannot change what the plan still needs.
 
 Traps
 - The sales ledger is main's, per character, for the launch (cap 300); `useQuestSales` re-asks on a
@@ -2273,6 +2296,11 @@ Traps
   rebuilds its names from each segment's `kills`/`loot`/`consider`/`progression`.
 - The always-mounted Sky pieces are split: `useQuestTurnInWatch` (celebrate, persist turn-ins; no
   loot) always; `SkyOverlayFeed` (the loot-based counts) only while the Sky quest overlay is open.
+  Since 2026-12-03 it is the ONLY writer of the log's turn-ins (`persist: true`); `useProgress` and
+  `useInventoryRows` instances only read, so a window without AppCelebrations persists none.
+- The quest item warning (plan D31) does watch `loot` while the plan holds a quest: it needs each new
+  row. It reads only the tail of the append-only snapshot and builds nothing for an item the plan
+  cannot need (Quest item warning, above).
 - Measuring: `read_path_bench.rs` `met_cursor_moves` replays a log copy and counts cursor moves per
   kill window; `one_connection_in_order` times a small ask behind a fresh `loot` build. Results:
   audits/2026-10-20-performance-review.md, "Done 2026-10-29".
