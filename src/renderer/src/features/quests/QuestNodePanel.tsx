@@ -20,6 +20,7 @@ import { questDoneSwitch, questNodeLog } from '@shared/quests/questNodeLog'
 import { logFactionLine, logFactionWords } from '@shared/quests/questLogHits'
 import { nodeTickKeys, nodeTickOf, ticksFull } from '@shared/quests/questProgressStore'
 import { formatQuestLoc, questLocNumbers, standingFor } from '@shared/quests/questPageView'
+import { questGateSure, questGateYou, questPointsWords } from '@shared/quests/questFactionCon'
 import type { QuestEvidence, QuestLogFaction, QuestProgressState } from '@shared/quests/types'
 import { questNodeWay } from '@shared/quests/questWay'
 import { CopyLoc } from '../../components/CopyLoc'
@@ -118,8 +119,8 @@ function Gate({ n, ctx }: BodyProps): JSX.Element | null {
         <Box component="span" sx={dim}>Load a faction dump to see your standing: type /outputfile faction in game.</Box>
       ) : (
         <>
-          You: <b>{mine}</b>
-          {n.state === 'met' && <Box component="span" sx={{ color: 'success.main', ml: 0.5 }}>✓</Box>}
+          You: <b>{questPointsWords(n.evidence?.points, mine)}</b>
+          {questGateSure(n) === 'confirmed' && <Box component="span" sx={{ color: 'success.main', ml: 0.5 }}>✓</Box>}
         </>
       )}
       {from !== undefined && (
@@ -183,8 +184,21 @@ function StepSpot({ n, data }: { n: QuestGraphNode; data: QuestTabData }): JSX.E
   )
 }
 
+/** A "Before that" gate: the faction, the standing, the player's side. The export's points are an estimate before
+ *  race, class, deity and illusion; a /con is the game's word (2026-12-04). */
+function GateKid({ k, standings }: { k: QuestGraphNode; standings: Readonly<Record<string, string>> }): JSX.Element {
+  const sure = questGateSure(k)
+  return (
+    <Box data-testid="quest-before-gate" data-sure={sure ?? ''}>
+      {k.faction === undefined ? 'Faction' : <QuestFactionName name={k.faction} standings={standings} />}
+      {`: ${k.standing ?? ''}`}
+      {k.faction !== undefined && <Box component="span" sx={{ color: sure === 'confirmed' ? 'success.main' : 'text.secondary' }}>{` · ${questGateYou(k.evidence, standingFor(standings, k.faction))}`}</Box>}
+    </Box>
+  )
+}
+
 function Kid({ k, count, data, links, standings }: { k: QuestGraphNode; count: number; data: QuestTabData; links: QuestLinks; standings: Readonly<Record<string, string>> }): JSX.Element {
-  if (k.kind === 'gate') return <Box>{k.faction === undefined ? 'Faction' : <QuestFactionName name={k.faction} standings={standings} />}{`: ${k.standing ?? ''}`}</Box>
+  if (k.kind === 'gate') return <GateKid k={k} standings={standings} />
   if (k.kind === 'coin') return <Box>{k.coin}</Box>
   if (k.kind === 'quest') {
     const page = k.quest ?? ''

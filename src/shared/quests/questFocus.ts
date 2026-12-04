@@ -23,6 +23,7 @@ import type { QuestGraphNode } from './questGraphTypes'
 import { questBringSplit, questYieldHave, type QuestBringRow } from './questGraphView'
 import { questNodeFinished } from './questLegend'
 import { needState } from './questMarks'
+import { QUEST_FACTION_NOTE, questConLine, questConWord, questGateNpcs, questGateSure, questGateYou, questPointsWords } from './questFactionCon'
 import { standingFor } from './questPageView'
 import { questKidLack, questSpawnFirstLine, questSpawnLacks } from './questReady'
 import { questSpawnsLine } from './questSpawn'
@@ -80,6 +81,10 @@ export interface QuestFocus {
   spawns?: string
   /** the spawn step's caution, the advice tail of its own line (questStepRole.ts: "Be quick, he will eventually despawn .") */
   spawnsNote?: string
+  /** an open step needing faction (or a gate): the plain note (QUEST_FACTION_NOTE, owner 2026-12-04) */
+  factionNote?: string
+  /** the player's newest /con of the gated NPC: "Your /con: Inte Akera regards you indifferently (Dec 3 22:22) · below Warmly: not ready" */
+  cons?: string[]
 }
 
 export interface QuestFocusCtx {
@@ -207,7 +212,7 @@ function talkShape(n: QuestGraphNode, ctx: QuestFocusCtx): Shape {
 function gateShape(n: QuestGraphNode, ctx: QuestFocusCtx): Shape {
   const mine = standingFor(ctx.standings, n.faction)
   const name = `${n.faction ?? 'the faction'} ${n.standing ?? ''}`.trim()
-  return { inVerb: 'Reach', inputs: [{ name, tally: `you: ${mine ?? '?'}`, done: questNodeFinished(n.state) }], outVerb: '', outputs: [] }
+  return { inVerb: 'Reach', inputs: [{ name, tally: questGateYou(n.evidence, mine), done: questNodeFinished(n.state) }], outVerb: '', outputs: [] }
 }
 
 function coinShape(n: QuestGraphNode, ctx: QuestFocusCtx): Shape {
@@ -253,16 +258,33 @@ function lackWords(kid: QuestGraphNode, ctx: QuestFocusCtx, label: string): stri
 
 /** What the app cannot see, as a condition: "you bring 1000 platinum", "you have Deepwater Knights Warmly
  *  (no faction dump to check)". */
-function unknownWords(kid: QuestGraphNode, label: string): string {
+function unknownWords(kid: QuestGraphNode, label: string, ctx: QuestFocusCtx): string {
   if (kid.kind === 'coin') return `you bring ${kid.coin ?? label}`
+  if (questGateSure(kid) === 'likely') return `your /con${conWho(kid, ctx)} shows ${kid.standing ?? 'the standing'} or better (${kid.faction ?? 'faction'}: ${questPointsWords(kid.evidence?.points, standingFor(ctx.standings, kid.faction))})`
   return `you have ${kid.faction ?? 'the faction'} ${kid.standing ?? ''} (no faction dump to check)`
 }
 
 const DONE_WORDS: Partial<Record<QuestGraphNode['state'], string>> = { done: 'Done', held: 'In hand', met: 'Met' }
 
-/** A gate's own status: met, short of it, or no dump to tell. */
+/** " of Inte Akera": the NPC a gate's step is for, when the graph names one. */
+function conWho(kid: QuestGraphNode, ctx: QuestFocusCtx): string {
+  const npc = questGateNpcs(kid, kid.parents.flatMap((k) => ctx.byKey.get(k) ?? []))[0]
+  return npc === undefined ? ' of the NPC' : ` of ${npc}`
+}
+
+/** A gate's own status: met (by a /con, or likely by points), short of it, or no dump to tell. */
 function gateStatus(n: QuestGraphNode, ctx: QuestFocusCtx): QuestFocusStatus {
   const mine = standingFor(ctx.standings, n.faction)
+  const sure = questGateSure(n)
+  if (sure === 'confirmed') return { tone: 'done', text: 'Met (your /con)', all: [] }
+  if (sure === 'likely') {
+    const text = `Likely met: ${questPointsWords(n.evidence?.points, mine)}; /con${conWho(n, ctx).replace(/^ of /, ' ')} to confirm`
+    return { tone: 'unknown', text, all: [text] }
+  }
+  if (n.evidence?.con !== undefined) {
+    const text = `Can't yet: your /con is ${questConWord(n.evidence.con)}, it needs ${n.standing ?? ''}`
+    return { tone: 'blocked', text, all: [text] }
+  }
   const st = needState(n.standing ?? '', mine, n.faction !== undefined)
   if (st === 'met') return { tone: 'done', text: 'Met', all: [] }
   if (st === 'unknown') {
@@ -273,11 +295,18 @@ function gateStatus(n: QuestGraphNode, ctx: QuestFocusCtx): QuestFocusStatus {
   return { tone: 'blocked', text, all: [text] }
 }
 
-/** The one status line under the focus block. */
-export function questFocusStatus(n: QuestGraphNode, ctx: QuestFocusCtx): QuestFocusStatus {
+/** A gate's status (a met one says how sure), or a finished step's word; undefined for an open step. */
+function ownStatus(n: QuestGraphNode, ctx: QuestFocusCtx): QuestFocusStatus | undefined {
+  if (n.kind === 'gate' && n.state === 'met') return gateStatus(n, ctx)
   const finished = DONE_WORDS[n.state]
   if (finished !== undefined) return { tone: 'done', text: finished, all: [] }
-  if (n.kind === 'gate') return gateStatus(n, ctx)
+  return n.kind === 'gate' ? gateStatus(n, ctx) : undefined
+}
+
+/** The one status line under the focus block. */
+export function questFocusStatus(n: QuestGraphNode, ctx: QuestFocusCtx): QuestFocusStatus {
+  const own = ownStatus(n, ctx)
+  if (own !== undefined) return own
   const known: string[] = []
   const unknown: string[] = []
   const spawners = new Set(n.spawnedBy ?? [])
@@ -287,7 +316,7 @@ export function questFocusStatus(n: QuestGraphNode, ctx: QuestFocusCtx): QuestFo
     const lack = kid === undefined || spawners.has(key) ? null : questKidLack(kid, ctx.standings)
     if (kid === undefined || lack === null) continue
     // a standing first: it is the one thing no amount of farming today fixes
-    const words = lack.unknown === true ? unknownWords(kid, lack.label) : lackWords(kid, ctx, lack.label)
+    const words = lack.unknown === true ? unknownWords(kid, lack.label, ctx) : lackWords(kid, ctx, lack.label)
     if (lack.unknown === true) unknown.push(words)
     else if (lack.kind === 'standing') known.unshift(words)
     else known.push(words)
@@ -309,7 +338,15 @@ function statusOf(known: readonly string[], unknown: readonly string[], spawnLin
 /** The focus block of one step: what it takes, what it gives, where, and whether it can be done now. */
 export function questFocus(n: QuestGraphNode, ctx: QuestFocusCtx): QuestFocus {
   const shape = SHAPES[n.kind](n, ctx)
-  return { ...shape, ...yieldTallies(n, shape.outputs), inHand: questInHand(n), status: questFocusStatus(n, ctx), ...spawnOf(n, ctx) }
+  return { ...shape, ...yieldTallies(n, shape.outputs), inHand: questInHand(n), status: questFocusStatus(n, ctx), ...spawnOf(n, ctx), ...factionOf(n, ctx) }
+}
+
+/** The faction note and the /con lines of an open step that needs faction, or of a gate (owner, 2026-12-04). */
+function factionOf(n: QuestGraphNode, ctx: QuestFocusCtx): Pick<QuestFocus, 'factionNote' | 'cons'> {
+  const gates = n.kind === 'gate' ? [n] : n.kids.flatMap((k) => ctx.byKey.get(k) ?? []).filter((k) => k.kind === 'gate')
+  if (gates.length === 0 || (n.kind !== 'gate' && questNodeFinished(n.state))) return {}
+  const cons = [...new Set(gates.flatMap((g) => (g.evidence?.con === undefined ? [] : [questConLine(g.evidence.con, g.standing)])))]
+  return { factionNote: QUEST_FACTION_NOTE, ...(cons.length === 0 ? {} : { cons }) }
 }
 
 /** The spawn lines of a step: what spawns its NPC (while open), and whom it spawns. */

@@ -15,7 +15,8 @@ import { type JSX, useState } from 'react'
 import type { QuestMarkColors } from '@shared/quests/questLegend'
 import { questMarkBadges, questMarkLines } from '@shared/quests/questMarks'
 import type { QuestOverlayRow } from '@shared/quests/questOverlay'
-import { questSpawnFirstLine } from '@shared/quests/questReady'
+import { questSpawnFirstLine, type QuestLack } from '@shared/quests/questReady'
+import { QUEST_FACTION_NOTE_SHORT } from '@shared/quests/questFactionCon'
 import { questOverlayMissing, questOverlayRowReady, questOverlayRowUnknown, questOverlayStripe, type QuestOverlayViewRow } from '@shared/quests/questOverlayView'
 import { QuestMarkIcon } from '../features/quests/QuestMarkIcons'
 import { HoverCardLayer } from './hoverCardLayer'
@@ -70,6 +71,13 @@ function FocusLine({ row }: { row: QuestOverlayViewRow }): JSX.Element | null {
   )
 }
 
+/** One lack on the card; a faction one carries the short note: the game's tier moves with race, deity, illusion (2026-12-04). */
+function questOverlayLackLine(l: QuestLack): string {
+  if (l.kind === 'spawn') return questSpawnFirstLine(l.label)
+  if (l.kind === 'standing') return `${l.likely === true ? 'Likely' : l.unknown === true ? 'Cannot tell' : 'Missing'}: ${l.label} · ${QUEST_FACTION_NOTE_SHORT}`
+  return l.unknown === true ? `Cannot tell: ${l.label}` : `Missing: ${l.label}`
+}
+
 /** The hover card: what the step takes and gives (its first line), the step, the marks in words (loud
  *  first), what is missing, the quest, the NPC's spot. */
 function RowCard({ row, m }: { row: QuestOverlayViewRow; m: QuestMarkColors }): JSX.Element {
@@ -86,7 +94,7 @@ function RowCard({ row, m }: { row: QuestOverlayViewRow; m: QuestMarkColors }): 
       ))}
       {row.lacks.map((l, i) => (
         <div key={`l${String(i)}`} data-testid={l.kind === 'spawn' ? 'quest-overlay-card-spawn-first' : undefined} style={{ ...line, color: l.unknown === true ? DIM : SHORT }}>
-          {l.kind === 'spawn' ? questSpawnFirstLine(l.label) : l.unknown === true ? `Cannot tell: ${l.label}` : `Missing: ${l.label}`}
+          {questOverlayLackLine(l)}
         </div>
       ))}
       {row.quests.length > 0 && <div style={{ ...line, color: DIM }}>{`${row.quests.length === 1 ? 'Quest' : 'Quests'}: ${row.quests.join(', ')}`}</div>}

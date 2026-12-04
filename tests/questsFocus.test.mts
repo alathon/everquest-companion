@@ -64,7 +64,8 @@ test('Blessing of Nobility, SoulFire held and the standing met: ticked input, on
   const warm = { 'Deepwater Knights': 'Warmly' }
   const f = focusOf(NOBILITY, build({ soulfire: 1 }, { [`${Q}|s:${Q}:dason`]: true }, warm), warm)
   assert.deepEqual(f.inputs, [{ name: 'SoulFire', item: 'SoulFire', tally: '1 of 1', done: true }])
-  assert.deepEqual(f.status, { tone: 'ready', text: 'Ready', all: [] })
+  // met by the export's points only: likely, not confirmed (owner, 2026-12-04): a condition, never a plain Ready
+  assert.deepEqual(f.status, { tone: 'unknown', text: 'Ready if: your /con of Inte Akera shows Warmly or better (Deepwater Knights: Warmly)', all: ['your /con of Inte Akera shows Warmly or better (Deepwater Knights: Warmly)'] })
   // no faction dump: what cannot be checked is a condition, never "Can't yet"
   const unknown = focusOf(NOBILITY, build({ soulfire: 1 }, { [`${Q}|s:${Q}:dason`]: true }), {})
   assert.equal(unknown.status.tone, 'unknown')
@@ -167,7 +168,8 @@ test('SoulFire held: the sub-quest input is in hand; with Dason\'s step done Ble
   assert.equal(must(g.byKey, 'i:blessing of sacrifice').state, 'ready')
   const f = focusOf(NOBILITY, g, WARM)
   assert.equal(questFocusLine(f), 'Turn in: SoulFire (1 of 1) → Reward: Blessing of Nobility')
-  assert.equal(f.status.text, 'Ready')
+  // Warmly by points only: the step reads "Ready if" its /con agrees (2026-12-04)
+  assert.equal(f.status.text, 'Ready if: your /con of Inte Akera shows Warmly or better (Deepwater Knights: Warmly)')
 })
 
 test("SoulFire held but Dason's 500 platinum step not done: the one line says that is what is left", () => {
@@ -192,6 +194,7 @@ test('the sub-quest ticked done on its own page satisfies the input; the node\'s
 
 test('a met standing is no "Can\'t yet" and no needs mark; one short still is', () => {
   const done = { [`${Q}|s:${Q}:dason`]: true }
-  assert.deepEqual(focusOf(NOBILITY, build({ soulfire: 1 }, done, WARM), WARM).status, { tone: 'ready', text: 'Ready', all: [] })
+  // met by points: no "Can't yet", but a "Ready if" the /con agrees (2026-12-04)
+  assert.deepEqual(focusOf(NOBILITY, build({ soulfire: 1 }, done, WARM), WARM).status, { tone: 'unknown', text: 'Ready if: your /con of Inte Akera shows Warmly or better (Deepwater Knights: Warmly)', all: ['your /con of Inte Akera shows Warmly or better (Deepwater Knights: Warmly)'] })
   assert.equal(focusOf(NOBILITY, build({ soulfire: 1 }, done, KINDLY), KINDLY).status.text, "Can't yet: needs Deepwater Knights Warmly (you: Kindly)")
 })

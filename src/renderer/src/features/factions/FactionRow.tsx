@@ -246,7 +246,9 @@ function FactionRow({
         <IgnoreBox factionKey={row.key} marked={dontCare} links={links} />
         <TableCell sx={{ py: 0.5, width: 130, whiteSpace: 'nowrap' }}>
           <TagChip
-            label={row.label}
+            label={`≈ ${row.label}`}
+            title="Estimate from raw points, before race, class, deity and illusion: /con the NPC for the game's tier"
+            data-testid="factions-tier"
             sx={{ color: row.color, borderColor: row.color }}
             variant="outlined"
           />

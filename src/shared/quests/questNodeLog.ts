@@ -5,6 +5,7 @@
 import type { QuestGraphNode, QuestNodeKind, QuestNodeWhy } from './questGraphTypes'
 import { nodeTickKeys, nodeTickOf } from './questProgressStore'
 import type { QuestLogFaction } from './types'
+import { questConLine, questPointsWords } from './questFactionCon'
 
 export interface QuestNodeLogLine {
   /** ok = a mark stands on it; dim = nothing, or a note */
@@ -30,7 +31,7 @@ function heldLine(n: Pick<QuestGraphNode, 'evidence' | 'have'>): QuestNodeLogLin
   return { tone: 'ok', text: head + 'seen in your log' + mob, ...(e.ts ? { ts: e.ts } : {}) }
 }
 
-type LogNode = Pick<QuestGraphNode, 'kind' | 'item' | 'why' | 'evidence' | 'have' | 'state'> & { faction?: string }
+type LogNode = Pick<QuestGraphNode, 'kind' | 'item' | 'why' | 'evidence' | 'have' | 'state'> & { faction?: string; standing?: string }
 
 const BY_WHY: Record<QuestNodeWhy, (n: LogNode) => QuestNodeLogLine> = {
   tick: () => ({ tone: 'ok', text: 'Ticked by hand' }),
@@ -41,7 +42,10 @@ const BY_WHY: Record<QuestNodeWhy, (n: LogNode) => QuestNodeLogLine> = {
     ...(n.evidence?.factions !== undefined && n.evidence.factions.length > 0 ? { factions: n.evidence.factions } : {})
   }),
   held: heldLine,
-  standing: (n) => ({ tone: 'ok', text: 'Your standing: ' + (n.evidence?.standing ?? '?') + ' (faction dump)' }),
+  standing: (n) =>
+    n.evidence?.con !== undefined
+      ? { tone: 'ok', text: questConLine(n.evidence.con) }
+      : { tone: 'ok', text: `Your standing: ${questPointsWords(n.evidence?.points, n.evidence?.standing)} (faction dump); /con the NPC to confirm` },
   parent: (n) =>
     n.evidence?.source === 'held'
       ? { tone: 'ok', text: `Covered: you hold ${n.evidence.item ?? 'the item'}, which this step goes into` }
@@ -55,6 +59,7 @@ export function questNodeLog(n: LogNode, tick: boolean | undefined): QuestNodeLo
   if (tick === false) return { tone: 'dim', text: 'You marked this not done, so the log mark is set aside' }
   if (n.why !== undefined) return BY_WHY[n.why](n)
   if (n.kind === 'gate' && n.faction === undefined) return { tone: 'dim', text: 'The page names no faction: tick it when you have the standing' }
+  if (n.kind === 'gate' && n.evidence?.con !== undefined) return { tone: 'dim', text: questConLine(n.evidence.con, n.standing) }
   if (n.kind === 'gate') return { tone: 'dim', text: 'Read from your faction dump (type /outputfile faction in game), or tick it yourself' }
   if (untracked(n)) return { tone: 'dim', text: 'Not tracked from the log: tick it yourself' }
   return { tone: 'dim', text: 'Nothing yet' }

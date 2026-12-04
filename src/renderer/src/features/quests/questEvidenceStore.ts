@@ -15,10 +15,14 @@
 //   looted    the loot history
 //   inventory the last export's own counts and date
 //   standings the Factions rows, each standing number resolved to its /con rung word
+//   points    the same rows' raw numbers (the word is an estimate: race, class, deity, illusion; 2026-12-04)
+//   cons      the engine's consider ring, the newest /con of each NPC (questFactionCon.ts); a caller that
+//             does not pass it (the item warning) gets the last ring a window reader passed
 
-import type { CountSource, LootEvent, ProgressState, TurnInSnap } from '@shared/types'
+import type { ConsiderSnap, CountSource, LootEvent, ProgressState, TurnInSnap } from '@shared/types'
 import type { QuestSale } from '@shared/quests/questLootLines'
-import type { QuestEvidence } from '../../../../shared/quests/types'
+import type { QuestCon, QuestEvidence } from '../../../../shared/quests/types'
+import { questConsFrom } from '../../../../shared/quests/questFactionCon'
 import { buildQuestEvidence, handInsFrom, heldFromRows, inventoryExportFrom, questCountKey, standingsFrom } from '../../../../shared/quests/questEvidence'
 import { itemCountKey } from '../../lib/itemName'
 import { kept, type Kept } from '../../lib/kept'
@@ -34,6 +38,8 @@ export interface QuestEvidenceInputs {
   turnIns: TurnInSnap | null
   sales: readonly QuestSale[]
   factionRows: readonly FactionRowVm[] | null
+  /** the consider ring; undefined keeps the last one passed */
+  cons?: ConsiderSnap | null
 }
 
 const NO_ROWS: readonly FactionRowVm[] = []
@@ -43,12 +49,28 @@ const SLOT = {
   held: { last: null } as Kept<ReturnType<typeof heldFromRows>>,
   inventory: { last: null } as Kept<ReturnType<typeof inventoryExportFrom>>,
   standings: { last: null } as Kept<Record<string, string>>,
+  points: { last: null } as Kept<Record<string, number>>,
+  cons: { last: null } as Kept<Record<string, QuestCon>>,
   evidence: { last: null } as Kept<QuestEvidence>
 }
 
 /** The standings the evidence carries, from the Factions rows (kept on the rows' identity). */
 export function questStandingsOf(rows: readonly FactionRowVm[] | null): Record<string, string> {
   return kept(SLOT.standings, [rows], () => standingsFrom((rows ?? NO_ROWS).map((r) => ({ name: r.name, tier: factionTier(r.standing) }))))
+}
+
+/** The raw points per faction (`factionNameKey`), from the same rows (kept on their identity). */
+function questPointsOf(rows: readonly FactionRowVm[] | null): Record<string, number> {
+  return kept(SLOT.points, [rows], () => Object.fromEntries((rows ?? NO_ROWS).map((r) => [r.key, r.standing])))
+}
+
+let lastRing: ConsiderSnap | null = null
+
+/** The newest /con per NPC from the consider ring (kept on the ring's identity). */
+function questConsOf(ring: ConsiderSnap | null | undefined): Record<string, QuestCon> {
+  if (ring !== undefined) lastRing = ring
+  const r = lastRing
+  return kept(SLOT.cons, [r], () => questConsFrom(r ?? []))
 }
 
 /** The evidence as it stands for these inputs; empty-shaped (never null) while the modules load. */
@@ -77,7 +99,9 @@ export function questEvidenceOf(x: QuestEvidenceInputs): QuestEvidence {
   )
   const inventory = kept(SLOT.inventory, [inventoryRows, inventoryInfo, readsDump], () => inventoryExportFrom(inventoryRows, inventoryInfo, readsDump, questCountKey))
   const standings = questStandingsOf(x.factionRows)
-  return kept(SLOT.evidence, [held, trades, handIns, lootHistory, standings, inventory], () =>
+  const standingPoints = questPointsOf(x.factionRows)
+  const cons = questConsOf(x.cons)
+  return kept(SLOT.evidence, [held, trades, handIns, lootHistory, standings, inventory, standingPoints, cons], () =>
     buildQuestEvidence({
       held: held.held,
       heldFrom: held.heldFrom,
@@ -85,6 +109,8 @@ export function questEvidenceOf(x: QuestEvidenceInputs): QuestEvidence {
       handIns,
       loot: lootHistory,
       standings,
+      standingPoints,
+      cons,
       // the tab's evidence is filed under its own key: the wiki's and the game's spellings join
       itemKey: questCountKey,
       ...(inventory === undefined ? {} : { inventory })

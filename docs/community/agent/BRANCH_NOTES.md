@@ -2146,6 +2146,18 @@ Traps
   the list, "Zone I'm in" included.
 - A quest opened from another tab starts a fresh trail (`navArrive`): the session keeps the tab's last
   page, and `navGo` would push it, sending Back there instead of to the origin tab.
+- A FACTION GATE IS JUDGED BY THE GAME'S /CON, NOT BY THE EXPORT (owner, 2026-12-04, requirements
+  quests.md): `/outputfile faction` points are raw; the game's tier adds race, class, deity, and an
+  illusion changes the race (760 points: Dubious as an Iksar, Warmly only under an Erudite illusion).
+  `gateVerdict` (questState.ts) takes the newest con of the gate's NPC (its parent steps' NPCs, then
+  `factionNpc`) from `QuestEvidence.cons` (the engine's `consider` ring, newest con per NPC, via
+  questEvidenceStore.ts): at or above the tier = met with source 'con' (confirmed), below = todo whatever
+  the points say. No con: points met = met with source 'faction', which is LIKELY (`questGateSure`): the
+  step's lack is an unknown standing with `likely` ("Ready if: your /con of ..."), never a plain Ready.
+  Every word made from points goes through `questPointsWords` ("760 points (≈ Warmly before
+  race/deity)"); the note is `QUEST_FACTION_NOTE` (questFactionCon.ts). Trap: the ring holds 50 NPCs, so
+  an old con can fall out; the illusion worn is not tracked (a con is read as printed). Trap: the graph
+  reuse check compares `standingPoints` and `cons` by identity (questGraphReuse.ts); keep them kept slots.
 
 ## Quests tab data (plan D19; DATA_REFRESH.md "The quest pack")
 

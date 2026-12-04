@@ -100,9 +100,10 @@ test("met needs are never listed and never counted as needs to show (owner: don'
 test('every need met: one short line, and the header says so', () => {
   const two = questFactionFold({ lowers: [], ignoredLowers: [], needs: [need('X', 'Kindly', 'met', 'Kindly'), need('Y', 'Warmly', 'met', 'Ally')], unpinned: [] })
   assert.deepEqual(two.unmet, [])
-  assert.equal(two.allMet, 'All 2 faction needs met.')
+  // met by points only (no /con): the line says so (2026-12-04)
+  assert.equal(two.allMet, 'All 2 faction needs met by points: /con to confirm.')
   assert.equal(two.text, 'Needs all met')
-  assert.equal(questFactionFold({ lowers: [], ignoredLowers: [], needs: [need('X', 'Kindly', 'met', 'Kindly')], unpinned: [] }).allMet, 'The one faction need is met.')
+  assert.equal(questFactionFold({ lowers: [], ignoredLowers: [], needs: [need('X', 'Kindly', 'met', 'Kindly')], unpinned: [] }).allMet, 'The one faction need is met by points: /con to confirm.')
   assert.equal(questFactionFold({ lowers: ['A'], ignoredLowers: [], needs: [], unpinned: [] }).allMet, '', 'no needs at all: nothing to say about them')
 })
 

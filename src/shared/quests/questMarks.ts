@@ -23,9 +23,10 @@ import type { QuestEntry, QuestFactionHit } from '../types'
 import { factionNameKey } from '../outputs/factions'
 import { questFactionName, squashFactionName } from './questFactionNames'
 import type { QuestGraph, QuestGraphNode } from './questGraphTypes'
+import { questConMeets, questGateYou } from './questFactionCon'
 import { standingFor } from './questPageView'
 import { standingRank } from './questState'
-import type { QuestDetailIndex } from './types'
+import type { QuestCon, QuestDetailIndex } from './types'
 
 export type QuestNeedState = 'met' | 'unmet' | 'unknown'
 
@@ -33,8 +34,12 @@ export interface QuestNeedMark {
   /** absent when the page names no faction ("requires Amiable") */
   faction?: string
   standing: string
-  /** the player's standing, from the faction dump */
+  /** the player's standing, from the faction dump (an estimate from `points`) */
   mine?: string
+  /** the export's raw points, before race, class, deity and illusion */
+  points?: number
+  /** the player's newest /con of the gated NPC: when present it decides `state` */
+  con?: QuestCon
   state: QuestNeedState
   /** the gate's line names no faction and the pack took this NPC's primary faction (questGateFaction.ts) */
   inferredFrom?: string
@@ -136,6 +141,22 @@ export function needState(standing: string, mine: string | undefined, named: boo
   return have >= need ? 'met' : 'unmet'
 }
 
+/** A gate's need state: its NPC's newest /con decides when there is one (owner, 2026-12-04), else the points' word. */
+export function gateNeedState(gate: Pick<QuestGraphNode, 'standing' | 'faction' | 'evidence'>, mine: string | undefined): QuestNeedState {
+  const con = gate.evidence?.con
+  if (con !== undefined) return questConMeets(con, gate.standing) ? 'met' : 'unmet'
+  return needState(gate.standing ?? '', mine, gate.faction !== undefined)
+}
+
+/** A gate's points and /con, for a need mark. */
+const gateFacts = (gate: Pick<QuestGraphNode, 'evidence'> | undefined): Pick<QuestNeedMark, 'points' | 'con'> => ({
+  ...(gate?.evidence?.points === undefined ? {} : { points: gate.evidence.points }),
+  ...(gate?.evidence?.con === undefined ? {} : { con: gate.evidence.con })
+})
+
+/** The player's side of a need: "your /con: indifferent", "you: 760 points (≈ Warmly before race/deity)". */
+export const needYou = (x: Pick<QuestNeedMark, 'mine' | 'points' | 'con'>): string => questGateYou(x, x.mine)
+
 /** The highest standing any gate in the graph needs with each faction, by `factionNameKey`. */
 export function graphNeeds(g: Pick<QuestGraph, 'nodes'>): Map<string, string> {
   const out = new Map<string, string>()
@@ -157,10 +178,10 @@ function openNeeds(n: Pick<MarkNode, 'kids'>, g: Pick<QuestGraph, 'byKey'>, stan
     const kid = g.byKey.get(k)
     if (kid?.kind !== 'gate' || kid.standing === undefined) continue
     const mine = standingFor(standings, kid.faction)
-    const state = needState(kid.standing, mine, kid.faction !== undefined)
+    const state = gateNeedState(kid, mine)
     if (state === 'met') continue
     const inferred = kid.factionFrom === 'npc' && kid.factionNpc !== undefined ? { inferredFrom: kid.factionNpc } : {}
-    needs.push({ ...(kid.faction === undefined ? {} : { faction: kid.faction }), standing: kid.standing, ...(mine === undefined ? {} : { mine }), state, ...inferred })
+    needs.push({ ...(kid.faction === undefined ? {} : { faction: kid.faction }), standing: kid.standing, ...(mine === undefined ? {} : { mine }), ...gateFacts(kid), state, ...inferred })
   }
   return needs
 }
@@ -210,7 +231,7 @@ const amt = (a: number | undefined): string => (a === undefined ? '' : ` (${a > 
 
 /** "Needs Knights of Truth Warmly (you: Amiable, not met)". */
 export function needWords(x: QuestNeedMark): string {
-  const you = x.state === 'unknown' ? (x.faction === undefined ? 'the page names no faction' : 'your standing is unknown: load a faction dump') : `you: ${x.mine ?? '?'}${x.state === 'met' ? ', met' : ', not met'}`
+  const you = x.state === 'unknown' ? (x.faction === undefined ? 'the page names no faction' : 'your standing is unknown: load a faction dump') : `${needYou(x)}${x.state === 'met' ? ', met' : ', not met'}`
   const from = x.inferredFrom === undefined ? '' : `; faction inferred from ${x.inferredFrom}`
   return `Needs ${x.faction ?? 'a faction'} ${x.standing} (${you}${from})`
 }
@@ -302,13 +323,18 @@ export function questFactionSummary(x: { g: Pick<QuestGraph, 'nodes'>; quests: r
   const unpinned = quests.map((q) => ({ page: q.page, hits: questUnpinnedFor(g, q, details) })).filter((u) => u.hits.lowers.length + u.hits.raises.length > 0)
   for (const u of unpinned) for (const f of u.hits.lowers) add(f.name, f.label ?? f.name)
   const needs = [...graphNeeds(g).entries()].map(([k, standing]) => {
-    const faction = g.nodes.find((n) => n.kind === 'gate' && n.faction !== undefined && factionNameKey(n.faction) === k)?.faction ?? k
+    const gates = g.nodes.filter((n) => n.kind === 'gate' && n.faction !== undefined && factionNameKey(n.faction) === k)
+    const faction = gates[0]?.faction ?? k
     const mine = standingFor(standings, faction)
-    return { faction, standing, ...(mine === undefined ? {} : { mine }), state: needState(standing, mine, true) }
+    // the gate asking this standing, a /con on it first: its NPC's tier decides (owner, 2026-12-04)
+    const at = gates.filter((n) => n.standing === standing)
+    const gate = at.find((n) => n.evidence?.con !== undefined) ?? at[0]
+    const state = gate === undefined ? needState(standing, mine, true) : gateNeedState({ ...gate, standing }, mine)
+    return { faction, standing, ...(mine === undefined ? {} : { mine }), ...gateFacts(gate), state }
   })
   const parts = [
     lowers.size > 0 ? `${who} lowers these factions: ${[...lowers.values()].join(', ')}.` : '',
-    needs.length > 0 ? `Needs: ${needs.map((x) => `${x.faction ?? ''} ${x.standing} (you: ${x.mine ?? '?'})`).join(', ')}.` : ''
+    needs.length > 0 ? `Needs: ${needs.map((x) => `${x.faction ?? ''} ${x.standing} (${needYou(x)})`).join(', ')}.` : ''
   ]
   return { lowers: [...lowers.values()], ignoredLowers: [...quiet.values()], needs, unpinned, text: parts.filter((s) => s !== '').join(' ') }
 }

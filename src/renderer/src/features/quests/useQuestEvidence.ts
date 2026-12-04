@@ -12,6 +12,7 @@
 //             can say which witness it is (plan D25, shared/quests/questHeld.ts).
 //   sales     this launch's sales to merchants (useQuestSales.ts, plan D31), taken off the held count
 //             too: an item sold away no longer reads held.
+//   cons      the served `consider` ring: the newest /con of each NPC, the game's own tier (2026-12-04).
 //   standings the Factions tab's own rows (`useFactionData`: dump + log receipts), each standing
 //             number resolved to its /con rung word by `factionTier`.
 // The pure folds are shared/quests/questEvidence.ts.
@@ -20,7 +21,7 @@
 // over module-scope slots, so the tab, its overlay feed and the item warning share one build per push.
 // This hook only reads the inputs, each a window-wide snapshot.
 
-import type { LootSnap, TurnInSnap } from '@shared/types'
+import type { ConsiderSnap, LootSnap, TurnInSnap } from '@shared/types'
 import type { QuestEvidence } from '../../../../shared/quests/types'
 import { useModule } from '../../lib/useModule'
 import { useFactionData } from '../factions/useFactionRows'
@@ -39,5 +40,6 @@ export function useQuestEvidence(): QuestEvidence {
   const turnIns = useModule<TurnInSnap>('turnins')
   const factions = useFactionData()
   const sales = useQuestSales()
-  return questEvidenceOf({ loot, progress, countSource, turnIns, sales, factionRows: factions.rows })
+  const cons = useModule<ConsiderSnap>('consider')
+  return questEvidenceOf({ loot, progress, countSource, turnIns, sales, factionRows: factions.rows, cons })
 }
