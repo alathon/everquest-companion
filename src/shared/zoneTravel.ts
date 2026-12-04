@@ -310,6 +310,11 @@ interface Edge {
 // (`from_The_Hole_(portal)` in neriakc_1.txt), never a way back.
 const ONE_WAY = /\((click|portal)/i
 
+/** An exit you can take but not come back through (the World map's route reads it too). */
+export function oneWayExit(exit: Pick<ZoneExit, 'label'>): boolean {
+  return ONE_WAY.test(exit.label)
+}
+
 /**
  * THE GRAPH READ AS UNDIRECTED, which is the physical truth and the labelling's cure.
  *
