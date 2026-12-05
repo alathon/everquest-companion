@@ -90,32 +90,102 @@ export interface QuestLayout {
 type LNode = LayoutGraph['nodes'][number]
 
 /**
+ * Grouped mode's kid order: the kids of the parent's own zone FIRST, so the first one sits on the
+ * parent's row and the zone's run reads as one level line, then the others zone by zone (zoneless
+ * last), so same-zone siblings stay side by side. (Measured on the 913 quest pages, 2026-12-04: own
+ * kids first gave fewer bubble pieces and a lower total height than own kids in the middle or last.)
+ */
+function zoneOrder(n: LNode, byKey: ReadonlyMap<string, LNode>): string[] {
+  const zone = (k: string): string | undefined => byKey.get(k)?.zone
+  const own = n.zone ? n.kids.filter((k) => zone(k) === n.zone) : []
+  const others = n.kids.filter((k) => !own.includes(k))
+  // zoneless last, then a plain code-unit compare (Intl collation sorts punctuation before letters)
+  const zKey = (k: string): [number, string] => [zone(k) ? 0 : 1, zone(k) ?? '']
+  others.sort((x, y) => {
+    const [a, b] = [zKey(x), zKey(y)]
+    return a[0] - b[0] || (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0)
+  })
+  return [...own, ...others]
+}
+
+/**
+ * Grouped mode's parent row from its own zone's kids' rows: their mean while some kid sits within half
+ * a row of it (a bubble bridge needs the two boxes to overlap that much), else the row of the kid
+ * nearest the mean; `all` (the mean of every kid) when it has none.
+ */
+function wantRow(own: readonly number[], all: number): number {
+  if (own.length === 0) return all
+  const mean = own.reduce((s, y) => s + y, 0) / own.length
+  const near = own.reduce((b, y) => (Math.abs(y - mean) < Math.abs(b - mean) ? y : b))
+  return Math.abs(near - mean) <= 0.5 ? mean : near
+}
+
+/** The most rows grouped mode moves a sub-tree down to keep a zone's line level (`assignRows`). */
+const MAX_SHIFT = 2
+
+/**
  * Rows from the leaves up, with a next-free row PER COLUMN (one global leaf counter made the graph as
  * tall as its leaf count). A parent sits at its kids' mean, a leaf level with its previous sibling,
- * never above its column's next free row. Shifted so the top row is 0; grouped mode visits kids zone
- * by zone.
+ * never above its column's next free row. Shifted so the top row is 0.
+ *
+ * Grouped mode (zone bubbles) keeps each zone's run in one piece where the order allows (owner,
+ * 2026-12-04: a same-zone feeder a row off the step it feeds broke the bubble): kids go in
+ * `zoneOrder`; a parent sits by its OWN zone's kids when it has any (`wantRow`); and when its
+ * column's next free row pushes such a parent at most `MAX_SHIFT` rows below them, the sub-tree just
+ * laid out for it moves down with it, so the zone's line stays level. That sub-tree holds the newest
+ * nodes of each of its columns, so moving it down never meets a node. Columns (the dependency order)
+ * never change.
  */
 export function assignRows(g: LayoutGraph, grouped: boolean): Map<string, number> {
   const byKey = new Map(g.nodes.map((n) => [n.key, n]))
   const row = new Map<string, number>()
   const nextFree = new Map<number, number>()
   const done = new Set<string>()
-  const zKey = (k: string): string => byKey.get(k)?.zone ?? '~'
+  /** placement order (and each key's place in it): a visit's sub-tree is a slice of it */
+  const laid: string[] = []
+  const at = new Map<string, number>()
+  const rowsOf = (keys: readonly string[]): number[] => keys.flatMap((k) => (row.has(k) ? [row.get(k) ?? 0] : []))
+  const meanOf = (keys: readonly string[]): number | undefined => {
+    const ys = rowsOf(keys)
+    return ys.length ? ys.reduce((s, y) => s + y, 0) / ys.length : undefined
+  }
+  /**
+   * Grouped mode's row for `n`, whose sub-tree was laid from `start` on: by its own zone's kids, and
+   * when its column's next free row is below that, the sub-tree moves down to meet it. Only for an
+   * own kid laid in this visit, and only a short way: a long move stacked up through deep chains
+   * (Warrior Pike Quests grew 2.8x tall).
+   */
+  const keepLevel = (n: LNode, start: number, hint: number): number => {
+    const own = n.zone ? n.kids.filter((k) => byKey.get(k)?.zone === n.zone) : []
+    const wantOf = (): number => wantRow(rowsOf(own), meanOf(n.kids) ?? hint)
+    const want = wantOf()
+    const d = (nextFree.get(n.col) ?? 0) - want
+    if (d <= 0 || d > MAX_SHIFT || !own.some((k) => (at.get(k) ?? -1) >= start)) return want
+    for (const k of laid.slice(start)) {
+      const r = (row.get(k) ?? 0) + d
+      row.set(k, r)
+      const c = byKey.get(k)?.col ?? 0
+      nextFree.set(c, Math.max(nextFree.get(c) ?? 0, r + 1))
+    }
+    return wantOf()
+  }
   const visit = (key: string, hint: number): void => {
     const n = byKey.get(key)
     if (!n || done.has(key)) return
     done.add(key)
-    const kids = grouped ? [...n.kids].sort((a, b) => zKey(a).localeCompare(zKey(b))) : n.kids
+    const kids = grouped ? zoneOrder(n, byKey) : n.kids
+    const start = laid.length
     let h = hint
     for (const k of kids) {
       visit(k, h)
       if (row.has(k)) h = row.get(k) ?? h
     }
-    const placed = n.kids.flatMap((k) => (row.has(k) ? [row.get(k) ?? 0] : []))
-    const want = placed.length ? placed.reduce((s, y) => s + y, 0) / placed.length : hint
+    const want = grouped ? keepLevel(n, start, hint) : (meanOf(n.kids) ?? hint)
     const r = Math.max(want, nextFree.get(n.col) ?? 0)
     row.set(key, r)
     nextFree.set(n.col, r + 1)
+    at.set(key, laid.length)
+    laid.push(key)
   }
   g.roots.forEach((k) => visit(k, 0))
   g.nodes.forEach((n) => visit(n.key, 0))

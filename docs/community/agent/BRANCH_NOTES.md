@@ -1913,7 +1913,22 @@ Laws
   graph. `tests/questsActionPlace.test.mts` holds a real-files property that every drawn step keeps a
   node. 46 quests' graphs moved (2026-12-03).
 - Zone names go through `zoneEntryFor`: one zone, one bubble. Bubbles never intersect, never cover
-  a node of another zone, labels sit in their own band (property test over random graphs).
+  a node of another zone, labels sit in their own band (property test over random graphs, and over
+  every real quest page).
+- ONE ZONE, ONE PIECE where the dependency order allows (owner 2026-12-04, the Tenal Redblade chain of
+  the Warrior Epic broke in two once a done drop was hidden; "do what you think is the easiest for users
+  to understand and visually pleasing"). Grouped mode only (`assignRows`, `zoneOrder`, `wantRow`;
+  flat mode is unchanged): a parent's own-zone kids go FIRST and the parent sits by them (their mean
+  while one is within half a row, else the nearest one's row), so a zone's run is a level line with
+  other inputs hanging below; a parent pushed down by its column's next free row takes its sub-tree
+  with it, at most `MAX_SHIFT` (2) rows (uncapped, Warrior Pike Quests grew 2.8x tall). Columns
+  never move. Bubbles bridge the same column up to two rows apart (one empty slot), never further (a
+  tall empty stripe). Measured 2026-12-04 on the 913 pages: extra pieces 998 to 418 of 2213 zones,
+  total height 0.2% lower, the three-epic plans shorter; over 5541 Hide-complete states 15534 to 8645.
+  What is left is a zone visited again after another zone's step (Paineel, Kerra Isle, Paineel): kept
+  as separate pieces on purpose, same tint and name on each, because merging them would hide the trip.
+  Trap: kids sorted with `localeCompare` and a '~' stand-in put zoneless kids FIRST (Intl collation);
+  `zoneOrder` puts them last with a plain compare. Tests: `tests/questsLayout.test.mts`.
 - The graph is as tall as it needs with no inner vertical scroll; sideways scroll only inside the
   graph pane. Below 900 px the list is the default; below 600 px it is the only view.
 - Where steps came from is said quietly (D23, amends D6): the header keeps only what changes play
