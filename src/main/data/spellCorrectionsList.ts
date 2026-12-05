@@ -278,6 +278,18 @@ const HAND_DERIVED_CORRECTIONS: readonly SpellCorrection[] = [
     evidence:
       'Resist Magic 2/4 casts (+3 s each); owner log 2 lines of the `to` form, 0 of the `from` form. The other two casts produced no landing at all.'
   },
+  // The magician's Shield of Lava (fork PR #23, 2026-12-04): the self landing says `by lava`.
+  // Boon of Immolation (Kunark, magician 53) carries the same `in lava` sentence on the wiki and is
+  // left alone until a log casts it (the awaiting-sample law above).
+  {
+    spells: ['Shield of Lava'],
+    field: 'msgCastOnYou',
+    from: 'You are enveloped in lava.',
+    to: 'You are enveloped by lava.',
+    attribution: 'cast',
+    evidence:
+      'Owner logs (live and archive, measured 2026-12-04): `You are enveloped by lava.` 74 lines, the wiki form 0. A groupmate casts Shield of Lava 27 times (`<Name> begins casting Shield of Lava VI.`), and 9 of those casts are followed within 12 s by `You are enveloped by lava.`, and 15 more by `<T> is enveloped by flame.`. The contributor log in `tests/fixtures/shield-lava-cast.log` shows the same sentence 2 s after `You begin casting Shield of Lava V.`. No other spell owns the `by lava` sentence, so this mints one new tail.'
+  },
   // --- the root line: the wiki names the feet, the game names the target ------------------------
   {
     spells: ['Fetter', 'Instill', 'Paralyzing Earth', 'Root'],
