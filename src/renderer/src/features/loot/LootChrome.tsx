@@ -13,6 +13,8 @@
 // across it and ate the click. The rule travelled with the code: labels and accessible names say
 // what a popper used to, and `tests/tooltipCursor.test.mts` pins the absence structurally.
 
+import { LootSearchClauses } from './LootSearchClauses'
+import type { LootSearchMode } from '@shared/lootSearch'
 import { type JSX, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import {
   Alert,
@@ -151,6 +153,10 @@ export function LootSourceToggle({
 export interface LootToolbarProps {
   query: string
   setQuery: (v: string) => void
+  clauses: readonly string[]
+  setClauses: (v: string[]) => void
+  mode: LootSearchMode
+  setMode: (v: LootSearchMode) => void
   groupByItem: boolean
   setGroupByItem: (v: boolean) => void
   questOnly: boolean
@@ -170,6 +176,10 @@ export interface LootToolbarProps {
 export function LootToolbar({
   query,
   setQuery,
+  clauses,
+  setClauses,
+  mode,
+  setMode,
   groupByItem,
   setGroupByItem,
   questOnly,
@@ -187,13 +197,7 @@ export function LootToolbar({
       {/* IT SEARCHES WHAT YOU OWN, NOT ONLY WHAT YOU LOOTED (JOS-160) — the label says "looted"
           because that is what the ledger under it is, but a query also reaches the items only your
           `/outputfile inventory` export knows about (useLootRows / ownedItems.ts). */}
-      <TextField
-        size="small"
-        label="Search looted item"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        sx={{ minWidth: 260 }}
-      />
+      <LootSearchClauses query={query} clauses={clauses} mode={mode} onQuery={setQuery} onClauses={setClauses} onMode={setMode} />
       <FormControlLabel
         control={
           // The testid is on the SWITCH rather than the label because a spec clicks the control

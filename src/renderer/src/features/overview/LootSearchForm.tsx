@@ -2,6 +2,8 @@
 // mob name, a zone (picked from the zones your loot history names, or typed), and how many drops
 // it lists.
 
+import { LootSearchClauses } from '../loot/LootSearchClauses'
+import { EMPTY_LOOT_CLAUSES } from '@shared/lootSearch'
 import type { JSX } from 'react'
 import { useState } from 'react'
 import { Autocomplete, MenuItem, Stack, TextField } from '@mui/material'
@@ -60,13 +62,16 @@ export function LootSearchForm({ value, onChange }: Props): JSX.Element {
           ))}
         </TextField>
       </Stack>
-      <TextField
-        size="small"
-        label="Item"
-        placeholder="Part of an item name, or blank for any"
-        value={value.item}
-        onChange={(e) => set({ item: e.target.value })}
-        slotProps={{ htmlInput: { 'data-testid': 'overview-loot-item', maxLength: 80 } }}
+      <LootSearchClauses
+        query={value.item}
+        clauses={value.clauses ?? EMPTY_LOOT_CLAUSES}
+        mode={value.mode ?? 'any'}
+        onQuery={(item) => set({ item })}
+        onClauses={(clauses) => set({ clauses })}
+        onMode={(mode) => set({ mode })}
+        maxLength={80}
+        firstLabel="Item"
+        firstTestId="overview-loot-item"
       />
       <TextField
         size="small"
