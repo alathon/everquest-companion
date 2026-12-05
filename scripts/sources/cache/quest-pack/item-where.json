@@ -1,6 +1,6 @@
 {
 "note": "Vendor rows (|soldby) and ground-spawn sentences of the item pages, extracted from the item cache by scripts/build-quest-pack.mts. soldBy rows are [vendor, zone, area, y, x, z]. Do not edit: re-run the script where the item cache exists.",
-"pages": 11783,
+"pages": 11788,
 "soldBy": {
 "A Bowyers Guide": [["Klok Gogon","East Cabilis","",143,-204],["Fugla","The Feerrott","",975,1267],["Jessica Winter","Firiona Vie","",-3426,3310],["Winsa Tanner","East Freeport","",38,-539],["Timor Strongbranch","North Freeport","",-104,-57],["Merchant Sylnis","Greater Faydark","",-409,-519],["Sojan the Sleepless","Iceclad Ocean","",4539,1269],["Dianax C`Luzz","Neriak Commons","",-147,-1064],["Klok Nylsi","New Sebilis Expedition","",238,-131],["Tonsia","Surefall Glade","",125,-111],["Gerb Jinklebelly","Rivervale","",-211,-77],["Argash","Thurgadin","",-203,-298]],
 "A Mancatcher Crown": [["Weaponsmith Grugl","East Cabilis","",-432,-33]],

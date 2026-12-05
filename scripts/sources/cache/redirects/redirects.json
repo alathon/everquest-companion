@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-03T09:04:30.437Z",
+ "updatedAt": "2026-12-05T10:13:06.215Z",
  "redirects": [
   {
    "from": "1 Hand Blunt",
@@ -823,7 +823,7 @@
   },
   {
    "from": "A faerie guard",
-   "to": "A Faerie Guard"
+   "to": ":A Faerie Guard (Lesser Faydark)"
   },
   {
    "from": "A faerie maiden",
@@ -17480,6 +17480,10 @@
   {
    "from": "Words of imitation",
    "to": "Words of Imitation"
+  },
+  {
+   "from": "Words of Magi'kot",
+   "to": "Words of Magi`kot"
   },
   {
    "from": "Words of mistbreath",
