@@ -134,6 +134,18 @@ test('where a material comes from: your last merchant, else the guide, else drop
   assert.equal(whereText(guided.lines[0].where), 'Guide: Amber, North Freeport, loc -176, 207, 17.')
 })
 
+test('a material a player spell summons says the spell, ahead of its drops and the wiki words (owner, 2026-12-04: Vial of Distilled Mana)', () => {
+  const index = indexBook({
+    version: TRADESKILL_BOOK_VERSION,
+    recipes: [recipe('Fleeting Quiver', { tradeskill: 'Tailoring', trivial: 222, ingredients: [ing('Vial of Distilled Mana', 1, ['Crafted', 'Summoned'])] })],
+    materials: { 'vial of distilled mana': { spells: [{ name: 'Distill Mana', casters: [{ cls: 'ENC', level: 38 }] }], dropsFrom: [{ mob: 'a mob', zone: 'Somewhere' }] } }
+  })
+  const facts = ownerShopping({ index })
+  const list = shoppingList(facts, byId(facts, 'fleeting quiver#0'), 1)
+  assert.equal(list.lines[0].where.kind, 'spell')
+  assert.equal(whereText(list.lines[0].where), 'Made by spell: Distill Mana (Enchanter, level 38).')
+})
+
 test('a made material the player lacks rolls up to its own recipe; one held stock serves every use; a tool is needed once', () => {
   const recipes = [
     recipe('Banded Bracer', {

@@ -17,7 +17,9 @@
  *   - where a "Show on map" link is drawn, it opens the Maps tab with a Back to Tradeskills, rings
  *     a pin when the zone's map is installed, and Back returns to the plan;
  *   - the recipe button after a made material's name opens that material's recipe as the plan, the
- *     plan's own head has none, and the planner's Back names the plan it came from and returns to it.
+ *     plan's own head has none, and the planner's Back names the plan it came from and returns to it;
+ *   - a material a spell makes says so with the spell's name as a link (no gap line, no recipe
+ *     button), the link opens that spell's page, and its Back returns to the plan.
  *
  * What the plan COMPUTES is the unit suite's (owner, 2026-11-27: e2e proves wiring): the search's
  * ranking and its empty state, where each skill stands and the way there, the multiplied needs,
@@ -250,6 +252,35 @@ async function checkCraftedGap(page: Page, from: string): Promise<void> {
   check('a material called Crafted that no recipe makes says so, with its wiki page, and has no recipe button', rows.every((r) => r.buttons === 0 && r.links === 1), JSON.stringify(rows))
 }
 
+/** Rows of the plan tree with a "Made by spell" line: their spell links, gap lines and recipe buttons. */
+function spellMadeRows(page: Page): Promise<{ spells: number; gaps: number; buttons: number }[]> {
+  return page.evaluate(
+    ([row, line, link, gap, button]) =>
+      [...document.querySelectorAll(row)]
+        .filter((r) => r.querySelector(line) !== null)
+        .map((r) => ({ spells: r.querySelectorAll(`${line} ${link}`).length, gaps: r.querySelectorAll(gap).length, buttons: r.querySelectorAll(button).length })),
+    [sel('tradeskill-plan-node'), sel('tradeskill-material-spell'), sel('tradeskill-spell-link'), sel('tradeskill-crafted-no-recipe'), sel('tradeskill-recipe-open')] as const
+  )
+}
+
+/** Owner, 2026-12-04: "you still haven't fixed the Vial of Distilled Mana, but you tell me it's crafted" (Fleeting Quiver's tree). */
+async function checkSpellMade(page: Page, from: string): Promise<void> {
+  const rows = await spellMadeRows(page)
+  if (rows.length === 0) {
+    note(`no material of ${from} is made by a spell: the spell line was not checked`)
+    return
+  }
+  check('a material a spell makes names the spell as a link, with no gap line and no recipe button', rows.every((r) => r.spells > 0 && r.gaps === 0 && r.buttons === 0), JSON.stringify(rows))
+  const link = `${sel('tradeskill-plan-tree')} ${sel('tradeskill-material-spell')} ${sel('tradeskill-spell-link')}`
+  const spell = await textOf(page, link)
+  await page.click(`${link} >> nth=0`)
+  const opened = await settle(() => page.evaluate((s) => document.querySelector(s)?.getAttribute('data-spell') ?? '', sel('spell-page')), (n) => n !== '', { timeoutMs: 20_000 })
+  check("…the spell's name opens that spell's page", opened.toLowerCase() === spell.toLowerCase(), `${opened} / ${spell}`)
+  await page.click(sel('spell-page-back'))
+  const back = await settle(() => textOf(page, `${HEAD} ${NAME}`), (t) => t === from, { timeoutMs: 20_000 })
+  check('…and its Back returns to the plan', back === from && (await countOf(page, PLANNER)) === 1, back)
+}
+
 /**
  * The recipe button after a craftable item's name (owner, 2026-12-04: "Sometimes I want to go to the
  * tradeskill for an item, not to the item page"). Runs on whatever plan the steps before left open
@@ -259,6 +290,7 @@ async function stepRecipeButton(page: Page): Promise<void> {
   const from = await textOf(page, `${HEAD} ${NAME}`)
   check("the plan's own head has no recipe button: it is that recipe", from !== '' && (await countOf(page, `${HEAD} ${sel('tradeskill-recipe-open')}`)) === 0, from)
   await checkCraftedGap(page, from)
+  await checkSpellMade(page, from)
   const button = `${sel('tradeskill-plan-tree')} ${sel('tradeskill-recipe-open')}`
   if ((await countOf(page, button)) === 0) {
     note(`no material of ${from} is made by a recipe: the recipe button was not clicked`)

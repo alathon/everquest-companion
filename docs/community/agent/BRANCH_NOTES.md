@@ -4852,7 +4852,8 @@ only: no engine, parser, protocol, network or dependency change.
   vial's own page states no recipe (an Enchanter spell makes it). Its Where cell now says
   `CRAFTED_NO_RECIPE_TEXT` with its wiki page (`RecipePanel.CraftedGapLine`, by
   `shared/tradeskillWiki.craftedWithoutRecipe`: a source word holding "crafted" and no
-  `byItem` entry). Measured 2026-12-04 (`tests/tradeskillWiki.test.mts` prints the list): 36 of
+  `byItem` entry; since `tradeskill-sources-1204` only when nothing else accounts for it, next
+  section). Measured 2026-12-04 (`tests/tradeskillWiki.test.mts` prints the list): 36 of
   the 349 materials some recipe line calls Crafted, in 165 lines of 144 recipes: 16 with no wiki
   page in our data (15 Unfired Idols, Hardened Lizard Hide), 12 whose page lists no recipe
   (several are merchant-sold: Empty Vial, Cork, High Quality Firing Sheet, Neriak Nectar, Coldain
@@ -4875,6 +4876,40 @@ only: no engine, parser, protocol, network or dependency change.
 - Tests: `tests/tradeskillPlanTrail.test.mts` (the trail's parse and cap). e2e:
   `tradeskillPlanSteps.mts` `stepRecipeButton` (spec `tradeskills-log`): the head has no button;
   the tree's first one opens that material's plan; Back names and returns to the plan.
+
+### A spell, a merchant or nothing: materials no recipe makes (2026-12-04, branch `tradeskill-sources-1204`; requirements/skills-tab.md)
+
+- Owner: "you still haven't fixed the Vial of Distilled Mana, but you tell me it's crafted". The
+  recipe page's "Crafted" is that page's word, not a fact about the material: when no recipe in
+  the book makes it and something else accounts for it, the Where cell leaves Crafted out of the
+  words and says the other thing. Order under the words: spell line, Bought from line, gap line,
+  then drops, forage, paid, guide, tips (`RecipePanel.WhereCell`, lines in `MaterialOrigin.tsx`).
+- Spells: main joins `appSpellDb().spells` (corrections and removals applied) into the book
+  (`main/tradeskillBook.ts` third argument, `shared/tradeskillSpells.ts` `summonIndex`): an effect
+  `Summon Item: <item>( x N)?`, keyed by `wornKey` like the materials, casters from
+  `parseSpellClasses`; a spell no class states a level for (NPC only) is left out; one name once;
+  lowest level first. `BookMaterial.spells`; 29 materials on the committed data. Shown for EVERY
+  summoned material, called Crafted or not ("Made by spell(s): <name> (<Class>, level N), ...").
+  The name is `SpellTooltip` (card on hover, the spell page on click, Back returns).
+- Merchants: only for a material called Crafted that no recipe makes (`craftedWithoutRecipe`), the
+  mob catalog's `sells` (`shared/tradeskillMerchant.ts` `sellerIndex`/`itemSellers`, by the item's
+  name and book key), cut to 4 and era-filtered by `materialDrops` like drops. All out of era: "Bought
+  from a merchant: N out of era, hidden". Not shown for ordinary Bought materials (not asked).
+- The verdict is `shared/tradeskillWiki.ts` `materialOrigin` / `craftedVerdict`: elsewhere = spells,
+  merchants (any era), drops (the Loot page's join, any era) or forage. Elsewhere: words without any
+  word holding "crafted", no gap line. Nothing: the wiki's words and the gap line. A material a
+  recipe makes keeps its words untouched.
+- Shopping list: a `spell` Where kind after the guide's merchant, before drops; sorts third.
+- Measured 2026-12-04 (`tests/tradeskillWiki.test.mts` prints both lists): of 36 materials called
+  Crafted with no recipe, 5 spell-made, 7 bought (Coldain Velium Temper, Cork, Empty Vial, High
+  Quality Firing Sheet, Neriak Nectar, Small Brick of Adamantite, Small Piece of Ore), 3 dropped
+  (Large and Small Brick of Velium, Small Piece of High Quality Ore), 21 keep the gap line.
+- Wiki data seen, not fixed (owner ruling: reported, not patched): the Mass Imbue Ivory page's effect
+  summons Imbued Amber, so Imbued Amber lists it and Imbued Ivory does not; Imbue Sapphire's page
+  states Shaman twice.
+- e2e: `tradeskillPlanSteps.mts` `checkSpellMade` (spec `tradeskills-log`, Fleeting Quiver's tree):
+  the spell row has a spell link, no gap line, no recipe button; the link opens `spell-page` for
+  that spell and its Back returns to the plan.
 
 ## Tradeskill guides as data (fork #6, requirements/skills-tab.md)
 

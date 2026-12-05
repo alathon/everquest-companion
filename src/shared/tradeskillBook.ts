@@ -10,6 +10,7 @@ import { mobOutOfEra } from './mobEra'
 import { eraVerdict, type EraDerivation } from './planner/era'
 import { ownedCount, ownershipRowsFor, type OwnershipIndex } from './planner/ownership'
 import type { SkillRow } from './skills'
+import type { SpellClassLevel } from './spellLevels'
 import type { GuidePayload } from './tradeskillGuide'
 import { TRADESKILLS, tradeskillOf, type Tradeskill } from './tradeskills'
 import type { ItemCraftIngredient, ItemDropSource } from './types'
@@ -56,11 +57,19 @@ export interface BookRecipe {
   worn?: BookWorn
 }
 
-/** Where a material comes from, off its own item page. */
+/** A player spell that makes a material (its effect is `Summon Item: <material>`), with who casts it at what level. */
+export interface BookSpell {
+  name: string
+  casters: SpellClassLevel[]
+}
+
+/** Where a material comes from, off its own item page and the spell data. */
 export interface BookMaterial {
   dropsFrom?: ItemDropSource[]
   foraged?: string[]
   foragedNote?: string
+  /** The player spells that summon it (shared/tradeskillSpells.ts), lowest level first. */
+  spells?: BookSpell[]
 }
 
 export interface TradeskillBookPayload {
