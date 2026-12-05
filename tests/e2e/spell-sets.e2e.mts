@@ -13,7 +13,8 @@
  *      what the Loadout tab had (folded in 2026-11-30): the totals panel and stacking line beside
  *      Buffs, the group strip, Simulate upgrade, a Combat gem's figures.
  *   3. Saved Set Workbench: the file's sets listed, the first set's gems with names, the bar, the
- *      palette; the Save Set line; Copies: Back up sets lists a copy.
+ *      palette; a palette spell (usable and greyed) opens the spell card, no native title; a click on
+ *      a filled gem's name picks the gem; the Save Set line; Copies: Back up sets lists a copy.
  *   4. The workbench (no Edit sets step): rename, click a gem then a palette spell (it lands, the pick
  *      moves on, Undo takes it back), delete a set in the middle, New set from it on Suggested Heals,
  *      Send to game and confirm; the file on disk read back by this spec (slots 1..n, names, CRLF,
