@@ -6480,6 +6480,29 @@ test that failed before the fix.
   move, and keeps the better, so it never scores below the pet's gear. A swap must add `MIN_SWAP_SHARE`
   (1%) at least; an add into an empty pet slot takes any real gain. Damage mode adds no tank filler.
   The card's Score and vs now are each pick's share of the set, never its value alone.
+- **Exaltations section** (`shared/pets/petExalt.ts`, `petExaltAdvice.ts`, `PetExaltations*.tsx`).
+  The pet items are Best gear's picks (`exaltPicks`, the same call PetsPlan makes) or the pet's
+  current used items. Each has four sockets, opened by its +N (Focus +1, Click +2, Worn +3, Proc +4,
+  `EXALTATION_SLOT_TYPES`); below that the item's own effect is built in ("opens at +N").
+  - Contents: a player's copy reads its gem rows from the dump; no gem row under an open socket is
+    empty (the dump writes `Empty`, carryAll drops it). The pet's copy and a key ring copy are
+    "unknown (its own X, unless swapped)": the check names no gems and the Equipment key ring lists
+    no sockets.
+  - TRAP: a socket row's host is the nearest item row ABOVE it with that location, by dump line. The
+    dump writes `Ear`, `Wrist`, `Fingers` and `Any Slot` twice; keyed by location alone the owner's
+    Bladestopper gem read as Blood's Unity's when it sits in Shield of Rainbow Hues +10.
+  - TRAP: a bag is no host. `Bank1-Slot8` holding an `(Exaltation)` is a loose gem in a bag, not the
+    bag's Click socket; a host must be an item the gear index places in a slot. (`petProcs`
+    `ownedProcGems` still marks any `-SlotN` gem "in use", so Best gear calls a loose bank-bag gem in
+    use.)
+  - Proc advice: per weapon hand (`procSeatSwings`), gems whose proc fires at the pet's level, highest
+    required level first, loose before socketed, gear you wear last, one copy per name, one physical
+    copy as the best move once. A proc that fires stays (a higher level is no proof of a better proc:
+    Dismiss Summoned 30 against Haste 25); the swap is advised when it does not fire or the socket is
+    empty. Class narrowing must leave the item usable by the pets (`gemKeepsItemUsable`, the item's
+    other known gems narrowing first).
+  - Unverified kinds (owner's ruling): worn shown as helping, focus "likely helps you, not the pet
+    (unverified)", click "no use on a pet (unless proven)"; `EXALT_TESTS` says how to test each.
 
 ## Dungeon Crawl kill tracker (2026-12-04, branch `dc-kill-tracker-1204`; requirements/dungeon-crawl-kills.md)
 

@@ -231,6 +231,22 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
 - Same-name effects do not stack: one per family, highest tier (roman numeral) applies.
   Exception: PROCS are per weapon; the same proc in Primary and Secondary both fire.
 - Unknown: whether un-socketing is lossy. Never claim it either way.
+- An item's proc lives in its Proc socket and is itself an item (owner, 2026-12-04, item window):
+  "Fangol (Exaltation)", Combat Effect Fangol's Breath, Req Level 50. From the +N a socket opens at,
+  the item's own effect sits in that socket as its gem: the owner's dump has Razing Sword of Skarlon
+  +3 holding its own gem in Worn (`-Slot9`), Eye of Innoruuk +7 its own in Click (`-Slot8`),
+  Bladestopper +6 its own in Click. Below that +N the effect is built in (a base Fangol lists only
+  `-Slot2`).
+- HASTE PROCS DO TRAVEL (owner, 2026-12-04): "Earthen Blade (Exaltation)" (Combat Effect Haste, Req
+  Level 25) sits in the Proc socket of the owner's Fangol +10, and the dump holds Ashenwood Short
+  Spear and Executioner's Axe exaltations (Haste procs) in Exaltations storage. So the haste lock
+  (`planner/normalize.ts HASTE_EFFECTS`, R3, wiki FAQ "haste cannot travel") is wrong at least for
+  combat Haste; whether worn or click haste travels is not seen.
+- Item window on a socketed +6: Sode of Empowerment +6 shows "Click Exaltation: Refugee Shroud" and
+  "3 empty slots" (Focus, Worn, Proc). `/pet inventory check` prints names and +N only: the pet's
+  sockets are seen only in the item window.
+- The inventory dump writes `Ear`, `Wrist`, `Fingers` and `Any Slot` twice; a socket row
+  (`Ear-Slot9`) follows its own host row, so the host is the nearest one above it.
 
 ## Stats, combat, procs
 
