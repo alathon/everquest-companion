@@ -15,6 +15,7 @@ import type { MobEntry } from '../src/shared/mobTypes'
 import { TRADESKILL_BOOK_VERSION, indexBook, type BookIndex, type BookRecipe } from '../src/shared/tradeskillBook'
 import {
   EMPTY_GUIDES,
+  GUIDE_NAME_ALIASES,
   LEVELING_GUIDE_ID,
   NO_GUIDES,
   RECIPE_GUIDE_ID,
@@ -392,6 +393,22 @@ test('a guide name is a wiki item by its name, its page title or one of its othe
   assert.equal(wikiName('Enchanted Gold'), undefined)
 })
 
+test("a guide spelling on the reviewed alias list names its wiki item, only through the item database, and nothing else is matched looser (owner, via the coordinator, 2026-12-05)", () => {
+  const wiki: Record<string, string> = { 'feir`dal fletching kit': 'Feir`Dal Fletching Kit' }
+  const wikiName = (name: string): string | undefined => wiki[name.trim().toLowerCase()]
+  const step = (item: string): GuideStep => ({ from: 1, to: 2, item, materials: [] })
+  const file = fixtureFile()
+  file.leveling.tradeskills.Fletching = { steps: [step("Feir'dal fletching kit"), step('Halas 10 lb Meat Pie'), step('Feir dal fletching kit')], alternates: [], notes: [], asides: [] }
+  const guides = indexGuides(guidePayload(file, wikiName))
+  assert.equal(wikiNameOf(guides, "Feir'dal fletching kit"), 'Feir`Dal Fletching Kit')
+  // On the list, but the item database holds no such item here: no link.
+  assert.equal(wikiNameOf(guides, 'Halas 10 lb Meat Pie'), null)
+  // Not on the list: the exact rule stands.
+  assert.equal(wikiNameOf(guides, 'Feir dal fletching kit'), null)
+  // Every row's key is the spelling's own item key.
+  for (const key of Object.keys(GUIDE_NAME_ALIASES)) assert.equal(key, key.trim().toLowerCase())
+})
+
 // ---- the committed guides against the committed item database ------------------------------------
 
 function committed(): { guides: GuideIndex; book: BookIndex; file: TradeskillGuidesFile } {
@@ -431,6 +448,10 @@ test('the committed guides: names that are wiki items resolve to them, counted a
   assertCorpusFloor(filled, 2, 'wiki recipes the guide fills')
   assertCorpusFloor(guides.located.size, 66, 'materials placed at a merchant')
   assert.ok(Object.values(guides.payload.names).every((name) => name.trim() !== ''), 'a guide name resolved to nothing')
+  // The three alias rows link on the committed data (owner, via the coordinator, 2026-12-05).
+  for (const [spelling, item] of [["Feir'dal fletching kit", 'Feir`Dal Fletching Kit'], ['Halas 10 lb Meat Pie', 'Halas 10lb Meat Pie'], ['Bundled Steel Arrowshafts', 'Bundled Steel Arrow Shafts']]) {
+    assert.equal(wikiNameOf(guides, spelling), item, spelling)
+  }
 })
 
 test('the committed route places any level: the steps before the mark are done and the one at it is not', () => {

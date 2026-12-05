@@ -4907,9 +4907,9 @@ only: no engine, parser, protocol, network or dependency change.
 - Other places a made item showed no icon, fixed: the recipe table's Materials cell and the
   shopping list now pass the book's key (2 materials resolve to another record name: Blade
   core-1st fold, Shaped Ashwood Recurve Bow (hemp)); route, faction and shopping-head rows pass
-  their own recipe (`recipeAskOf`). Not fixed: 3 guide spellings name no wiki item exactly and so
-  are plain text with no link (Feir'dal fletching kit, Halas 10 lb Meat Pie, Bundled Steel
-  Arrowshafts); the guide's name matching is exact on purpose (slice 3 above).
+  their own recipe (`recipeAskOf`). 3 guide spellings name no wiki item exactly (Feir'dal
+  fletching kit, Halas 10 lb Meat Pie, Bundled Steel Arrowshafts); linked since 2026-12-05 through
+  the reviewed alias table (`GUIDE_NAME_ALIASES`, "Tradeskill guides as data" below).
 - Tests: `tests/tradeskillPlanTrail.test.mts` (the trail's parse and cap). e2e:
   `tradeskillPlanSteps.mts` `stepRecipeButton` (spec `tradeskills-log`): the head has no button;
   the tree's first one opens that material's plan; Back names and returns to the plan.
@@ -4980,14 +4980,15 @@ only: no engine, parser, protocol, network or dependency change.
   Blade, Keg of Brells Blessed Stout and Words of Wealth gained crafted sources, 5 ingredient items
   joined `questItems.json`; 3 NPCs (Clomen Walker, Jaleel Hoglomp, Taldrik) and the Freeport Stout
   entry left the pack, which only that page's now-stale override named.
-  The AI review override of Brell Serilis Symbol Quests (page 15256) went STALE: the Keg's
-  materials now read as ingredients, the rules' reading moved, so its `rulesHash` no longer matches
-  and the page shows the rules' walkthrough reading. Re-read it with the `quest-review` skill
-  (`prepare --pages=15256`); never `rehash` it (QUEST_REVIEW.md).
-- The 3 guide spellings stay unlinked: the guides' name join is exact on purpose (slice 3, "Nothing
-  looser"), and an alias table is a departure for the owner. Their wiki items: `Feir'dal fletching
-  kit` = Feir`Dal Fletching Kit (backtick), `Halas 10 lb Meat Pie` = Halas 10lb Meat Pie, `Bundled
-  Steel Arrowshafts` = Bundled Steel Arrow Shafts.
+  The AI review override of Brell Serilis Symbol Quests (page 15256) went stale: the Keg's
+  materials now read as ingredients, the rules' reading moved, so its `rulesHash` no longer
+  matched. Re-read 2026-12-05 (branch `quest-alias-1205`, `quest-review` skill, `prepare
+  --pages=15256`, one Haiku reader, additive, no judge): the override is live again at revision
+  130730, validation clean. TRAP worth knowing: an items.json change that gives a quest item a
+  recipe can move a quest's rule reading (ingredients are not hand-ins) and stale its override;
+  `quest-review.sh status` after `build:quest-pack` shows it ("stale AI overrides waiting on a review").
+- The 3 guide spellings were left unlinked here (the guides' name join is exact on purpose) and
+  linked on 2026-12-05 by the owner's ruling, through an explicit alias table (next section).
 - Engine: `items.json` is an engine input; `cargo test -p knowledge` (the crate that embeds it)
   green. Tests: `tests/itemCraftParse.test.mts` (shapes, and the 17 pages in the committed data
   with their recipe in the book).
@@ -5006,6 +5007,14 @@ only: no engine, parser, protocol, network or dependency change.
   the guide gives coordinates, else `sourceText`. Keys are `tradeskillOf` spellings.
 - Names are the guides' own, loose spellings (`Gold jade`, `HQ cat pelt`, `Fresh Fresh`): join to
   `items.json` by a fold and expect misses; the pull lists them.
+- Alias table (owner's ruling via the coordinator, 2026-12-05): `shared/tradeskillGuide.ts`
+  `GUIDE_NAME_ALIASES`, keyed by the spelling's item key, consulted by `guidePayload` only when the
+  exact lookup misses and resolved through the item database like the spelling itself (an alias
+  whose item is gone links nothing). Three rows: `Feir'dal fletching kit` = Feir`Dal Fletching Kit,
+  `Halas 10 lb Meat Pie` = Halas 10lb Meat Pie, `Bundled Steel Arrowshafts` = Bundled Steel Arrow
+  Shafts. A row is added only for a spelling checked against the item's page; no fuzzy matching.
+  Older guide pulls get the same table. The pull script's unknown-name list does not read it, so
+  it still lists those three.
 - `returned: true` is a tool the combine gives back (the sheet writes `(returned)`, the recipe book
   `(Reusable)`).
 - Trap: the leveling guide's ranges overlap and skip (`179 - 196` then `192 - 202`); a recipe-book
