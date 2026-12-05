@@ -10,6 +10,7 @@ measured fact, an owner ruling), add it to the right file below on a work branch
 | --- | --- |
 | [../RULES.md](../RULES.md) | Always, first. The binding rules. |
 | [WORKFLOW.md](WORKFLOW.md) | Before any branch, merge, gate, build or push. Environment, traps, owner rulings. |
+| [outside-pr skill](../../../.claude/skills/outside-pr/SKILL.md), `scripts/community/pr-scan.sh` | Before looking at any outside pull request (a contributor's, one on the original repo the owner asks about, dependabot): RULES.md rule 4 as a checklist (intake and STOP, review branch, review, our commits, gate and [../ADOPTIONS.md](../ADOPTIONS.md) row, thank-you once released) and which steps need the owner's word. `bash scripts/community/pr-scan.sh <N>` is the intake's read-only scan: head to the local ref `refs/pr-scan/<N>`, files, diff stat, clean merge into `main_community` (`git merge-tree`), rule 6 and 7 flags. `gh` always takes `--repo`: with two remotes a bare `gh pr view <N>` reads the original repo. |
 | [BRANCH_NOTES.md](BRANCH_NOTES.md) | Before changing a feature. Design laws, traps, open items per feature area. |
 | [../requirements/](../requirements/) | Before changing a feature. What was asked (rule 19); [../requirements/README.md](../requirements/README.md) maps every file to its tab and feature folder. One file per feature area; most are named after the retired branch that built the feature. A new request goes in its area's file; a new area gets a new file. |
 | [MEASURED.md](MEASURED.md) | Before reasoning about game mechanics or mining a log. |
