@@ -41,6 +41,8 @@ export interface ZoneDraw {
   lit: boolean
   sel: boolean
   start: boolean
+  /** the filters set it aside: drawn faint, no label */
+  dim: boolean
   wish?: readonly WishHere[]
   level?: LevelHere
 }
@@ -70,6 +72,8 @@ export interface SceneInput {
   hover: string | null
   start: string | null
   k: number
+  /** zones the filters set aside (filters.ts) */
+  dim?: ReadonlySet<string>
   wish?: ReadonlyMap<string, readonly WishHere[]>
   level?: ReadonlyMap<string, LevelHere>
 }
@@ -110,6 +114,7 @@ function draw(z: WorldZone, inp: SceneInput, x: { on: ReadonlySet<string>; stops
     lit: x.on.has(z.id) || x.near.has(z.id) || inp.sel === z.id || inp.start === z.id,
     sel: inp.sel === z.id,
     start: inp.start === z.id,
+    dim: inp.dim?.has(z.id) === true,
     ...(wish === undefined ? {} : { wish }),
     ...(level === undefined ? {} : { level })
   }
@@ -122,11 +127,11 @@ export function worldScene(inp: SceneInput): Scene {
   const zones = inp.net.zones.filter((z) => inp.layout.pos[z.id] !== undefined).map((z) => draw(z, inp, { ...rz, near }))
   zones.sort((a, b) => a.p.r - b.p.r)
   const bigs = zones
-    .filter((z) => z.n > 0)
+    .filter((z) => z.n > 0 && !z.dim)
     .map((z) => ({ id: z.zone.id, name: z.zone.name, sub: `${String(z.ready)} of ${String(z.n)} ready`, ok: z.ready > 0, hot: near.has(z.zone.id) || z.sel }))
     .sort((a, b) => (inp.layout.pos[b.id]?.r ?? 0) - (inp.layout.pos[a.id]?.r ?? 0))
   const minors = zones
-    .filter((z) => z.n === 0 && (z.lit || inp.k >= 1.6))
+    .filter((z) => z.n === 0 && (z.dim ? z.zone.id === inp.hover || z.sel : z.lit || inp.k >= 1.6))
     .map((z) => ({ id: z.zone.id, name: z.zone.name, lit: z.lit, hot: z.zone.id === inp.hover || z.sel }))
     .sort((a, b) => Number(b.hot) - Number(a.hot) || Number(b.lit) - Number(a.lit))
   return { zones, bigs, minors, near }

@@ -18,7 +18,7 @@ import { worldStartOptions } from '@shared/worldMap/panel'
 import { buildRoute } from '@shared/worldMap/route'
 import { worldKeepClear, worldScene, worldSites, worldWords } from '@shared/worldMap/scene'
 import type { Sheet } from '@shared/worldMap/layout'
-import { worldStepCounts } from '@shared/worldMap/steps'
+import { NO_WORLD_FILTER } from '@shared/worldMap/filters'
 import fellUrl from '../../../assets/fonts/IMFellEnglish-Regular-latin.woff2'
 import handUrl from '../../../assets/fonts/PatrickHandSC-Regular-latin.woff2'
 // the fonts' OFL licence texts travel in the build beside them (the bundler emits each as an asset)
@@ -26,8 +26,9 @@ import fellLicence from '../../../assets/fonts/OFL-IMFellEnglish.txt?url'
 import handLicence from '../../../assets/fonts/OFL-PatrickHandSC.txt?url'
 import { useWorldData } from './useWorldData'
 import { useWorldLayers } from './useWorldLayers'
+import { useWorldFilter } from './useWorldFilter'
 import { useFigureSize, useWorldView } from './useWorldView'
-import { useWorldPrefs } from './worldPrefs'
+import { setWorldPrefs, useWorldPrefs } from './worldPrefs'
 import { WORLD_THEMES } from './worldTheme'
 import { placeLabels, type Box as LabelBox } from './worldLabels'
 import { paperUrl } from './underBasic'
@@ -81,25 +82,26 @@ export default function WorldMapView(p: WorldMapProps): JSX.Element {
   const [hover, setHover] = useState<string | null>(null)
   const has = useCallback((z: string) => d.net.byId.has(z), [d.net])
   const [start, setStart] = useStart(d.here, has)
-  const counts = useMemo(() => worldStepCounts(d.steps), [d.steps])
+  // the layout reads every open step (bubbles keep their size and spot); the filters decide what they count
+  const { counts, all, kinds, ...fl } = useWorldFilter(d, prefs.filter, layers.wish)
   const ids = useMemo(() => d.net.zones.map((z) => z.id), [d.net])
   const kunark = useMemo(() => d.net.zones.some((z) => z.kunark), [d.net])
-  const layout = useMemo(() => layoutWorld({ ids, count: (id) => counts.get(id)?.n ?? 0, w: Math.max(size.w, 320), h: Math.max(size.h, 320), scale: theme.bubbleScale, kunark }), [ids, counts, size, theme.bubbleScale, kunark])
+  const layout = useMemo(() => layoutWorld({ ids, count: (id) => all.get(id)?.n ?? 0, w: Math.max(size.w, 320), h: Math.max(size.h, 320), scale: theme.bubbleScale, kunark }), [ids, all, size, theme.bubbleScale, kunark])
   const fit = useMemo(() => fitWorld(Math.max(size.w, 320), Math.max(size.h, 320), layout), [size, layout])
   const vp = useWorldView(fig, fit, { pick: setSel, jump: p.onJumpZone }, `${String(Math.round(size.w))}x${String(Math.round(size.h))}`)
   const k = vp.view.k
   const regions = useMemo(() => worldRegions(ids, d.net.adj, (id) => d.net.byId.get(id)?.kunark === true), [ids, d.net])
-  const route = useMemo(() => (prefs.route && d.linked && start !== null ? buildRoute({ steps: d.steps, adj: d.net.adj, start, mode: prefs.mode, open: has }) : null), [prefs.route, prefs.mode, d.linked, d.steps, d.net, start, has])
-  const scene = useMemo(() => worldScene({ net: d.net, layout, counts, regions, route, sel, hover, start, k, ...(layers.wish === undefined ? {} : { wish: layers.wish }), ...(layers.level === undefined ? {} : { level: layers.level }) }), [d.net, layout, counts, regions, route, sel, hover, start, k, layers.wish, layers.level])
+  const route = useMemo(() => (prefs.route && d.linked && start !== null ? buildRoute({ steps: fl.steps, adj: d.net.adj, start, mode: prefs.mode, open: has }) : null), [prefs.route, prefs.mode, d.linked, fl.steps, d.net, start, has])
+  const scene = useMemo(() => worldScene({ net: d.net, layout, counts, regions, route, sel, hover, start, k, dim: fl.dim, ...(layers.wish === undefined ? {} : { wish: layers.wish }), ...(layers.level === undefined ? {} : { level: layers.level }) }), [d.net, layout, counts, regions, route, sel, hover, start, k, fl.dim, layers.wish, layers.level])
   const reserved = useMemo(() => continentBoxes(layout.sheet, kunark), [layout, kunark])
   const labels = useMemo(() => placeLabels(layout.pos, { bigs: scene.bigs, minors: scene.minors, fs: (theme.labelSize * Math.min(Math.max(k, 0.6), 1.25)) / k, k, reserved }), [layout, scene, theme.labelSize, k, reserved])
   const sites = useMemo(() => worldSites(d.net, layout), [d.net, layout])
-  const clear = useMemo(() => worldKeepClear(d.net, layout, counts), [d.net, layout, counts])
+  const clear = useMemo(() => worldKeepClear(d.net, layout, all), [d.net, layout, all])
   const shown = useMemo(() => new Set(ids), [ids])
   const options = useMemo(() => worldStartOptions(d.net, counts), [d.net, counts])
   const routeD = useMemo(() => (route === null ? '' : routePoints(route.stops, layout.pos)), [route, layout])
   const sizeKey = `${String(Math.round(size.w))}x${String(Math.round(size.h))}`
-  const underKeys = useMemo(() => ({ land: `${String(ids.length)}|${String(kunark)}`, size: sizeKey, bubbles: [...counts].map(([z, c]) => `${z}${String(c.n)}`).join(',') }), [ids, kunark, sizeKey, counts])
+  const underKeys = useMemo(() => ({ land: `${String(ids.length)}|${String(kunark)}`, size: sizeKey, bubbles: [...all].map(([z, c]) => `${z}${String(c.n)}`).join(',') }), [ids, kunark, sizeKey, all])
   const onHover = (e: React.PointerEvent): void => {
     const g = (e.target as Element).closest('[data-z]')
     const z = g === null ? null : g.getAttribute('data-z')
@@ -109,7 +111,7 @@ export default function WorldMapView(p: WorldMapProps): JSX.Element {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, flexGrow: 1, minHeight: 0 }} data-testid="world-map" data-font-licences={`${fellLicence} ${handLicence}`}>
       {FONTS}
-      <WorldControls options={options} start={start} here={d.here} onStart={setStart} />
+      <WorldControls options={options} start={start} here={d.here} onStart={setStart} filters={{ plan: d.plan, questName: d.questName, kinds, levelOf: layers.levelOf }} />
       <Box sx={{ flexGrow: 1, minHeight: 360, display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) 360px' }, gap: 1 }}>
         <Paper
           variant="outlined"
@@ -155,7 +157,8 @@ export default function WorldMapView(p: WorldMapProps): JSX.Element {
           <WorldSide
             net={d.net}
             linked={d.linked}
-            steps={d.steps}
+            steps={fl.steps}
+            {...(fl.on ? { filtered: { of: d.steps.length, onClear: () => setWorldPrefs({ filter: NO_WORLD_FILTER }) } } : {})}
             counts={counts}
             regions={regions}
             plan={d.plan}

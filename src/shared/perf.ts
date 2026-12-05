@@ -14,9 +14,14 @@
 // normalizer without dragging the LogEvent union in behind it.
 //
 // TWO PROBES, TWO DIFFERENT QUESTIONS (plan P2). CPU% answers "is the app busy"; event-loop lag
-// answers "is the app BLOCKED". They are not the same fact and the difference is the whole point
-// of the feature: high lag with low app CPU says the MACHINE is loaded, not this app — which is
-// what lets the app exonerate itself instead of being blamed for someone else's build.
+// answers "is the app BLOCKED". They are not the same fact.
+//
+// THE CPU% IS A SHARE OF THE WHOLE MACHINE (fork #20, measured 2026-12-04). Electron divides
+// `percentCPUUsage` by the logical core count: a 770 ms block of main's one thread inside a 2.6 s
+// window read 1.8% on a 16-core PC, where one core's share would be 30%. So main's figure can
+// never pass 100 / cores (6% on 16 cores) however hard its thread is held, and "high lag with low
+// app CPU" never proved the machine guilty. Who held the loop is answered by `PerfStallStats`
+// instead: main's own CPU time and garbage-collection time inside the worst probe interval.
 
 // ---------------------------------------------------------------------------- live sampling
 
@@ -77,16 +82,98 @@ export interface PerfLagStats {
   maxMs: number
 }
 
+/**
+ * WHAT HELD THE LOOP, for the window's worst probe interval (fork #20). The lag probe is late only
+ * when the main thread could not run its timer: either main itself was busy (its own code, or a
+ * garbage-collection pause), or it was waiting on something it does not control (a page of its
+ * memory read back from disk, the OS not scheduling it). CPU time tells the two apart: busy
+ * costs CPU, waiting does not.
+ */
+export interface PerfStallStats {
+  /** The worst interval's wall length, ms: the probe's due interval plus its lateness. */
+  spanMs: number
+  /** Main-process CPU time (every thread of it, user + system) inside that interval, ms. */
+  cpuMs: number
+  /** Garbage-collection pause time inside that interval, ms. */
+  gcMs: number
+}
+
 /** One push on `perf:sample`. Compact on purpose: this crosses IPC every 2 s while the HUD is on. */
 export interface PerfSample {
   /** Wall clock of the sample, for the sparkline's own bookkeeping. */
   ts: number
-  /** Summed across every process this app owns. */
+  /** Summed across every process this app owns. A share of the WHOLE machine (see the header). */
   cpuPercent: number
   /** Summed resident (working set) memory, MB. */
   memoryMb: number
   byType: PerfProcessRow[]
   lag: PerfLagStats
+  /** The worst interval's split (fork #20). Absent when the window held no probe tick. */
+  stall?: PerfStallStats
+}
+
+/** One lag-probe tick as main records it: its lateness, when it ran, and main's CPU since the last. */
+export interface PerfLagTick {
+  driftMs: number
+  /** `performance.now()` when the tick ran. */
+  atMs: number
+  /** Wall time since the previous tick (or the probe's start), ms. */
+  spanMs: number
+  /** Main-process CPU time over that span, ms. */
+  cpuMs: number
+}
+
+/** One garbage-collection pause, as `PerformanceObserver('gc')` reports it. */
+export interface PerfGcPause {
+  startMs: number
+  durationMs: number
+}
+
+/**
+ * The window's worst tick, split (fork #20): its span, main's CPU in it, and the GC pause time
+ * that overlaps it. Null when the window held no tick. Pure, so `tests/perf.test.mts` pins it.
+ */
+export function stallOf(ticks: readonly PerfLagTick[], gc: readonly PerfGcPause[]): PerfStallStats | null {
+  let worst: PerfLagTick | null = null
+  for (const t of ticks) if (worst === null || finite(t.driftMs) > finite(worst.driftMs)) worst = t
+  if (worst === null) return null
+  const end = finite(worst.atMs)
+  const start = end - Math.max(0, finite(worst.spanMs))
+  let gcMs = 0
+  for (const p of gc) {
+    const from = Math.max(start, finite(p.startMs))
+    const to = Math.min(end, finite(p.startMs) + Math.max(0, finite(p.durationMs)))
+    if (to > from) gcMs += to - from
+  }
+  return { spanMs: Math.round(Math.max(0, finite(worst.spanMs))), cpuMs: Math.round(Math.max(0, finite(worst.cpuMs))), gcMs: Math.round(gcMs) }
+}
+
+/**
+ * Who held the loop in the worst interval (fork #20): 'gc' when garbage collection covers half the
+ * stall or more, 'busy' when main's own CPU time does, 'waiting' when main used little CPU while
+ * it was late (it was not running: memory paged back in, the disk, or the OS), and 'unknown' when
+ * nothing was measured. Main's CPU counts every thread of the process, so 'busy' leans generous.
+ */
+export type PerfStallCause = 'gc' | 'busy' | 'waiting' | 'unknown'
+
+export function stallCause(lag: PerfLagStats, stall: PerfStallStats | undefined): PerfStallCause {
+  if (stall === undefined || lag.samples === 0 || lag.maxMs <= 0) return 'unknown'
+  const half = lag.maxMs / 2
+  if (stall.gcMs >= half) return 'gc'
+  if (stall.cpuMs >= half) return 'busy'
+  return 'waiting'
+}
+
+/** A stall at least this long is written to `slow-reads.log` while the HUD is on (fork #20). */
+export const STALL_LOG_MS = 500
+
+/** The log line for one window's worst stall, without the timestamp the writer adds. */
+export function stallLine(lag: PerfLagStats, stall: PerfStallStats | undefined): string {
+  const split =
+    stall === undefined
+      ? ''
+      : ` (main process CPU ${String(stall.cpuMs)} ms and garbage collection ${String(stall.gcMs)} ms in that ${String(stall.spanMs)} ms: ${stallCause(lag, stall)})`
+  return `main event loop held ${String(lag.maxMs)} ms${split}`
 }
 
 /**

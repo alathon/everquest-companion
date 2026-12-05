@@ -38,6 +38,27 @@ and 4).
    `main_community` like any other change, never merged from the contributor's ref directly. If
    the owner asks for `main` to be brought up to the original's, it is a fast-forward
    (`git merge --ff-only`), never a commit.
+   Each outside pull request is first sorted as a fix of existing behaviour or new functionality
+   (or both), and nothing is adopted before that review is reported to the owner. New
+   functionality, and code that does not meet the repo's standard, is discussed with the owner
+   before any adoption, never merged on the review alone (owner, 2026-12-04: "do not accept PR's
+   without us reviewing what they are (fix vs implementing new functionality) new functionality
+   or bad code we need to instead discuss").
+   An adopted pull request goes through a review branch (owner, 2026-12-04: "PR changes to go
+   into a temporary branch like PR_23_REVIEW and then merge it into that and get a review of it
+   for DRY (Don't Repeat Yourself), efficiency, code smells, security issues, vulnerabilities,
+   that's on all external donated code, we can't trust it"):
+   1. Push a branch `pr-<N>-review` off `main_community` and point the pull request's base at
+      it (`gh pr edit <N> --base pr-<N>-review`).
+   2. Merge the pull request's head into `pr-<N>-review` locally, fixing any conflicts in that
+      merge, and push it: the contributor's commits land there, credited, and GitHub shows the
+      pull request as merged into the review branch, never into `main_community`.
+   3. Review the whole change on that branch: reuse of code the repo already has (DRY),
+      efficiency, code smells, security issues and vulnerabilities, plus rules 5 to 7. The
+      contributor's `docs/community/` files are dropped or rewritten by us (rule 6).
+   4. Our fixes and the owner's asked changes go on top as our own commits on `pr-<N>-review`.
+   5. Gate it, add the ADOPTIONS row (rule 12), merge `pr-<N>-review` into `main_community`,
+      then delete the review branch and its worktree.
 
 ## Trust
 

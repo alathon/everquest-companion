@@ -57,6 +57,42 @@ Checklist form: the `quest-review` skill (`.claude/skills/quest-review/SKILL.md`
   judge wrote a gate with no `standing` (malformed, the stored review stands); telling the retry's
   subagents so in the prompt fixed all 5. Tokens (subagent totals, input and output, every turn):
   Haiku 1.56M, Sonnet 0.79M for the 68 pages; `prepare` estimated 248k of reader wikitext.
+- Story lines (owner 2026-12-04: "filter them out, but make sure our AI agents extract anything important from
+  it"). App side built (`src/shared/quests/questStoryNote.ts`, BRANCH_NOTES "STORY IS NO NOTE"): a closed-shape
+  filter drops a note sentence that only tells the story and says nothing a later step does not. READER.md is
+  NOT changed yet (a review was running on its own branch); this is what it should say, to adopt on the next
+  branch that touches the review:
+  - What the reader does today: `role` (READER.md, the `role` bullet) is only `action` / `advice`, and its
+    `advice` examples include `"(narrative, not required)"`: story is filed with tips, never told apart. `text`
+    is "the step in a few words", and the reader writes the story into it: all 15 notes the filter dropped on
+    2026-12-04 sit on `stepsFrom: ai` pages, cut by the app from the reader's own `text` ("Tell Priestess Jahnda
+    ...; she sends you to Nomsoe Jusagta", "Hand Blixkin Entopop the legs off Terrorantula; the author got no
+    reward", "...; he tosses the teeth into a cask and gives his thanks").
+  - `text`: the act only. Never append what the NPC says or does in reply, what it hands back (the step's
+    `receives` says it), or the page writer's own tale.
+  - Pull out every fact the story carries before dropping it: an NPC or place the player must go to that no step
+    names becomes its own step (`talk` / `travel` with `npc` / `zone`: Mammoth Tusks' "he sends you to Loveal
+    S`Nez" is the only pointer to her); an item asked for goes on the step that hands it over (`gives`) or a `get`
+    step (`needs`); a danger is `warn` (as now); a time, a spawn or despawn, a condition, a place detail ("inside
+    the Lion's Mane", "at night only", "he runs west and drops a bag") goes in a new step key `note` (at most 120
+    characters, the page's words, checked like `warn` by `warnFault`).
+  - `role: "story"` on a line that names no NPC or item and only tells the story ("(narrative, not required)",
+    "LOTS of running around and giving people stuff"): move that example out of `advice`.
+  - Code to change with it: READER.md (the `role` and `text` bullets, one worked-example line);
+    `questReviewSchema.ts` (`role: oneOf(['action', 'advice', 'story'])` and `ReaderStep.role`, the `note`
+    key) together with `QuestStep.role` in types.ts (the two types are assigned to each other: widening one alone
+    fails `tsc`); the app's read already takes `'story'` (`QuestStatedRole`, questStepRole.ts) and the store
+    carries a reading's labels as they are (`withReadingRoles`). Both stay outside `rulesHash`, so no stored hash moves; labels need new readings (the
+    12 pages with a dropped note: Azraxs' Legacy, Blessed Oil Quest, Drolvarg Teeth, Peacekeeper Staff Quest,
+    Polar Bear Cloak Quest, Ranger Epic Quest, Taxes, Telescope Lenses, Terrorantula Quest, The Broodling,
+    Tribunal Initiate, Vasty Deep Water; plus the 49 pages of the `role` bullet), the owner's call.
+  - Which wins in the app: an AI `role: 'story'` drops the line before any rule (built). An AI `advice` does NOT
+    beat the filter today, because READER.md still files narrative under `advice`; once READER.md has `story`,
+    make `advice` skip the filter (`questStepRole.ts`, the advice line's `withoutStory`) so the reader's
+    judgement wins on a line it labelled. An AI `note` (once in the schema) is shown as written, never sifted:
+    it is the reader's chosen fact, validated against the page. A linked step's tail comes from `text`, so a
+    reader that keeps `text` to the act leaves the filter nothing to cut; the filter then serves rule-read pages
+    and readings stored before the change.
 - The danger mark means something that can hurt the player (owner, 2026-12-02). Every `warn`, rule or
   reading, is triaged on the final steps (`questWarnTriage.ts`, run by `withPageFacts`): it stays only
   in a shape of a closed list (an attack, aggro, KOS, being killed, guards that assist; items lost,

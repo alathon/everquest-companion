@@ -422,12 +422,13 @@ Where things are
   plan's open steps: Ready is `questStepReady`, the overlay's test; `blockers` = unfinished kids that
   are open steps; `hard` = a known lack no walking clears), `scene.ts` / `panel.ts` (render-ready
   rows: the renderer only projects, `eqc/no-domain-munging` covers every shared type), `linePrefs.ts`,
-  `viewPrefs.ts` (`eq.maps.world`), `layers.ts` (Wish list, Where to level).
+  `viewPrefs.ts` (`eq.maps.world`), `layers.ts` (Wish list, Where to level), `filters.ts` (search and the
+  Filters popover: ready, step kind, plan quests, zone level range; `WorldStep.kind` from the node kind).
 - UI: `src/renderer/src/features/maps/world/` (lazy chunk `WorldMapView`), mounted by `MapsTabs.tsx`
   as the "World" tab. The canvas underlay (`underPaint.ts`, `underInk.ts`, `underBasic.ts`) is drawn
   once per layout and style (Ink also per zoom tier) and moved by CSS with the view; the SVG layer
   (`WorldLines`, `WorldZones`, `WorldSheet`) redraws on zoom, a pan moves two transforms.
-- Tests: `tests/worldMap{Data,Route,Steps,Prefs}.test.mts`; e2e `tests/e2e/world-map.e2e.mts`.
+- Tests: `tests/worldMap{Data,Route,Steps,Prefs,Filters}.test.mts`; e2e `tests/e2e/world-map.e2e.mts`.
 
 Laws
 - Back from another tab returns to the Maps view it left: `MapsTabs` parks {tab, fromWorld} in
@@ -442,7 +443,16 @@ Laws
 - A click on a bubble PICKS the zone (the panel shows its steps); the panel's zone name / "Zone map"
   and a double click JUMP to its map. (The owner said "jump ... by clicking its bubble"; a single click
   jumping would lose the zone panel, so the jump is the panel's header and a double click. Flip
-  `useWorldView`'s `pick` to `jump` if the owner wants the single click.)
+  `useWorldView`'s `pick` to `jump` if the owner wants the single click.) Owner 2026-12-04: "A single
+  click showing the side panel is fine": keep it.
+- Filters (`useWorldFilter`): they narrow the plan's steps, and the route, the side panel and each
+  bubble's count and ready arc read the kept steps. The LAYOUT, the Ink keep-clear and the underlay keys
+  read every open step (`all`), so bubbles keep their size and spot and typing never re-rasters the
+  underlay; a bubble whose steps are all filtered out draws as a dot at its spot. Search and level range
+  also dim zones (`ZoneDraw.dim`, no label). The search is `useDeferredValue`d; the zone bands are read only
+  while a level range is set. A quest filter naming a quest no longer in the plan narrows nothing. Not
+  built, on purpose: era (zones out of era are not drawn at all), hide done (only open steps are drawn),
+  travel (no such step kind in the quest data).
 - Lines: the route is primary, links secondary, per style, set by the player (`linePrefs.ts`); line
   settings never redraw the underlay. Flow animation moves four dash periods per loop (no jump).
 - Era: `zoneInEra` decides which zones exist; Kunark's land, lakes and sheet extent appear with it.
@@ -729,6 +739,10 @@ Traps
   (pane, kind, tier, compare key, Left out open, linesOnly, Saved pane file). A new pick on this tab
   goes there, not in `useState`. Typed level and Undead stay in `spellLinesPicks.ts` (in memory,
   the overlay reads them).
+- Linking INTO a Spell sets pane or chip (2026-12-04, the Buffs tab's pointer, fork #19): write the
+  pick with `setSpellSetsView({ pane, kind })`, then switch with the app's `selectView` (passed as
+  `onGo`, as AaView does); the tab reads the picks as it mounts. No opener in `appRouting.ts`: Spell
+  sets has no Back, so the link is unanchored, like `openGearSearch`.
 - Spell sets panes (owner 2026-12-01): Suggested (`lines`), Saved Set Workbench (`sets`), Spell
   Lines (`ref`, the reference list); the words are the owner's, the ids stay. `SpellLinesView.tsx
   usePanePicks` draws the classes and level on `lines` and `ref` only (the palette shows them in one
@@ -816,6 +830,11 @@ Traps
   anyone reads. An ask overtaken while out is dropped and the newest question asked. Trap: never call
   `window.eq.factionsEvidence` from a component; read `useFactionData` (or `factionRowsNow` to read
   without asking).
+- Main keeps the last live read per (log path, size, mtime, dump instant, caps) and shares an ask in
+  flight (`factionsEvidence.ts liveSide`, fork #20): a quiet log's minute tick and asks from several
+  windows cost one read. A later recent window is a filter of the kept read; an earlier one reads
+  again. A log that grew reads again (the read is not incremental). Measured on the owner's 98 MB
+  log: first ask 116 ms (98 ms held loop), a quiet re-ask 9 ms.
 - Factions don't-care (Ignore) marks: per character + server (owner 2026-12-02), localStorage
   `eq.factionsDontCare.byCharacter` (`{ "<name>_<server>" lowercased: [factionNameKey] }`,
   `dontCareStore.ts`). Law: every reader goes through `useDontCareFactions`, never storage; with
@@ -1913,7 +1932,22 @@ Laws
   graph. `tests/questsActionPlace.test.mts` holds a real-files property that every drawn step keeps a
   node. 46 quests' graphs moved (2026-12-03).
 - Zone names go through `zoneEntryFor`: one zone, one bubble. Bubbles never intersect, never cover
-  a node of another zone, labels sit in their own band (property test over random graphs).
+  a node of another zone, labels sit in their own band (property test over random graphs, and over
+  every real quest page).
+- ONE ZONE, ONE PIECE where the dependency order allows (owner 2026-12-04, the Tenal Redblade chain of
+  the Warrior Epic broke in two once a done drop was hidden; "do what you think is the easiest for users
+  to understand and visually pleasing"). Grouped mode only (`assignRows`, `zoneOrder`, `wantRow`;
+  flat mode is unchanged): a parent's own-zone kids go FIRST and the parent sits by them (their mean
+  while one is within half a row, else the nearest one's row), so a zone's run is a level line with
+  other inputs hanging below; a parent pushed down by its column's next free row takes its sub-tree
+  with it, at most `MAX_SHIFT` (2) rows (uncapped, Warrior Pike Quests grew 2.8x tall). Columns
+  never move. Bubbles bridge the same column up to two rows apart (one empty slot), never further (a
+  tall empty stripe). Measured 2026-12-04 on the 913 pages: extra pieces 998 to 418 of 2213 zones,
+  total height 0.2% lower, the three-epic plans shorter; over 5541 Hide-complete states 15534 to 8645.
+  What is left is a zone visited again after another zone's step (Paineel, Kerra Isle, Paineel): kept
+  as separate pieces on purpose, same tint and name on each, because merging them would hide the trip.
+  Trap: kids sorted with `localeCompare` and a '~' stand-in put zoneless kids FIRST (Intl collation);
+  `zoneOrder` puts them last with a plain compare. Tests: `tests/questsLayout.test.mts`.
 - The graph is as tall as it needs with no inner vertical scroll; sideways scroll only inside the
   graph pane. Below 900 px the list is the default; below 600 px it is the only view.
 - Where steps came from is said quietly (D23, amends D6): the header keeps only what changes play
@@ -2137,6 +2171,54 @@ Laws
   ("No source data ↗", hover `QUEST_NO_SOURCE_HINT`). The door sits BESIDE the item's ButtonBase, never
   inside (a link in a button is nested interactive content). A plain `target=_blank` link: index.ts's
   window-open handler gives it to the system browser; the app sends the wiki nothing.
+- THE PAGE'S CAUTIONS ARE STEP NOTES (owner 2026-12-04, requirements quests.md: "we should show information to the
+  person so that they can make educated decisions"). `foldAdvice` (questStepRole.ts) now also: (1) `withOwnTail`: a
+  step that LINKS something keeps its words whole (they name the item / NPC) and its line's advice tail joins its
+  `note` ("- be quick, he will eventually despawn" on Dason); a standing its own gate restates is dropped
+  (`withoutGateEcho`: "Warmly Faction Needed" goes, "(Highly recommend going to Kerra Isle ...)" stays) and so is the
+  NPC's hand-back ("He gives you a Sealed Note": the Reward says it); (2) `withProseAdvice`: a line questProse.ts
+  folded away (a travel line, a "Note:" line) says its advice on the step it came before (a gate passes it to the
+  next step of its part: gates are shared), and its words stay in "The page says". `joinNotes` puts a sentence end
+  between two notes and never says words twice. New rules in `clauseRole`: "must be", "only to/for/if/when ...",
+  "<standing> faction needed" are conditions; past the first clause, a tail that only describes a thing ("the one
+  with charges") is advice; a hyphen glued to a word then a capital cuts a clause ("Miragul- Only to whoever").
+  Measured 2026-12-04 on the real files: 61 steps gained or changed a note, 0 quests' graph edges moved. Display:
+  the focus block draws `note` (`quest-focus-note`) and `factionCost` (`quest-focus-faction-cost`: the step's losses
+  on a faction a gate of the SAME graph needs, while open, via `questNodeMarks` + `factionWords`); the details'
+  separate "Note" section is gone (one place). `spawnsNote` is set only when the note does not already carry the
+  caution, so the Spawns line and the overlay card never say it twice. The overlay card's mark lines and the node's
+  "i" read the same `note`.
+- STORY IS NO NOTE (owner 2026-12-04, requirements quests.md: "filter them out, but make sure our AI agents extract
+  anything important from it"). `questStoryNote.ts` sifts every note `foldAdvice` makes (a linked step's tail in
+  `withOwnTail`, an act's tail, an advice line, a folded page line's advice); a step's data `note` (questWarnTriage)
+  is not sifted (none matched a story shape on 2026-12-04). A sentence is dropped only when EVERY clause (cut at
+  `;`, and at a comma or "and" before a new subject) is story: a closed shape (an NPC's reply told, "sends you to",
+  "has none / his brother X holds it", "wants / asks for", an event: tosses, prepares, stolen, turns to dust; a
+  hand-back, the author's tale, "(narrative" / "flavor text", "lots of running around") AND no `FACT` word AND every
+  capitalised word and number is said by a later step or the step's own NPC / items (`storyCover`; for "wants X",
+  every word of X). Unsure is kept: an unknown shape is a note. Dropped words are never lost: a linked step keeps its
+  whole line as its words; an advice line or an act's tail that only told the story joins the step's folded page
+  lines (`FoldedAdvice.notes`, "The page says"). `storyVerdict` says why (story / fact / news / plain), for
+  measuring. AI label: `questStepLineRole` takes a stated `'story'` (`QuestStatedRole`) and drops the whole line
+  before the rules; `QuestStep.role` itself stays action / advice, because the review's `ReaderStep` shares it and
+  its schema takes only those two (widening it alone breaks `tsc` in scripts/sources); both widen together when
+  READER.md gains `story`. A reader's `advice` does NOT beat the filter today,
+  because READER.md files narrative lines under `advice`; once READER.md has `story`, `advice` should win over the
+  filter (QUEST_REVIEW.md "Story lines"). Measured 2026-12-04: 76 fold-made notes, 15 dropped (Nomsoe, Rodgar,
+  Flynn, Bidl, Filthy Towel, stolen, two Drolvarg replies, wanted poster, dust, the author, the Frayed Amulet
+  hand-back, the Potion of Sorrow ask, Karg's "(narrative", Ranger's "LOTS of running around"), 0 graph edges moved
+  (only notes and page lines change). Tests: `tests/questsStoryNote.test.mts`.
+- HOW TO RAISE (owner 2026-12-04: "maybe a drop down ... we don't want to overwhelm them. They can always go to that
+  page"): `QuestRaiseFold.tsx` in the focus block, one per faction a step's own gate or gate kid still needs
+  (`gateNeedState` not met), folded by default (`questViewPrefs` panel `stepRaise`); its body (mounted only while
+  open) loads the mob catalog (`mobCatalog.ts`, dynamic) and lists `questRaiseKills` (questFactionRaise.ts): kills
+  the mob pages' `factions` / `factionAmounts` say raise it, out-of-era never (`mobOutOfEra`), one row per name,
+  ordered: no loss on a faction `graphNeeds` names first, then the gain (low end of a range; unstated last), then
+  the lowest level; at most 5, "N of M". Each row: gain, mob (Mobs tab), level, zone, a CopyLoc of its first spot,
+  its losses on needed factions in warning colour, the count of other factions it moves in the hover. Then "N quests
+  raise it" (the Factions tab's `factionWorkIndex`) and `FactionLink` to the faction. The Factions tab lists
+  QUESTS only; the kill list exists only here. Tests: `tests/questFactionRaise.test.mts`, e2e
+  `questFocusSteps.mts` (the fold on Blessing of Nobility, folded, opens to rows and the Factions link).
 - Cross-tab doors (audit `audits/2026-12-03-new-tabs-cross-links.md`): a faction a quest names is `QuestFactionName` (QuestFactCards.tsx: `FactionLink` searching `factionSearchName`, the dump's own spelling). A quest named on another tab opens the Quests tab through `useQuestPageLink` only when the catalog holds the page (`source: 'quests'` on item uses, or `catalog` from `markCatalogUses` in shared/questCatalogUses.ts for an item page's own link; `catalog` on mob uses from main's `markCatalogQuests`), with a ↗ for the wiki; anything else keeps the wiki. `tests/e2e/quests-crosslinks.e2e.mts` drives the doors and their Back.
 
 Traps
@@ -5817,6 +5899,13 @@ test that failed before the fix.
   minute with slow reads also appends the engine's `perf.snapshot turns` (busy stretches of the
   ingest thread, slow ones by phase; the minute's state save counts as `tick`). The perf panel does
   not draw `turns` yet.
+- Perf HUD CPU% is a share of the WHOLE PC: Electron divides `percentCPUUsage` by the logical core
+  count (measured 2026-12-04: a 770 ms main block in 2.6 s read 1.8% on 16 cores). Main's row can
+  never pass 100 / cores, so a low figure never clears the app. Who held the loop is the panel's
+  "main CPU in worst stretch" and "memory clean-up (GC)" rows (`shared/perf.ts stallOf/stallCause`:
+  each lag tick carries `process.cpuUsage` over its span; a `PerformanceObserver('gc')` runs while
+  the HUD is on). While the HUD is on, a window whose worst lag is 500 ms or more appends
+  `main event loop held N ms (main process CPU, GC ...: busy|gc|waiting)` to slow-reads.log (fork #20).
 - Kills with history on: a capped live progression (windowStart past 0) can never give its first
   zone line, so `liveZoneAsk.ts` stops asking until the turn moves (`bumpGen`); "no zone line yet"
   is still asked again.

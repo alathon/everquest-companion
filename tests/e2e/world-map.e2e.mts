@@ -7,7 +7,8 @@
  * links and the route draw with numbered stops; each of the four styles draws its underlay (Painted
  * first, the default); the line settings change the route live and reset; a step opens its panel on the
  * Quests tab and "Back to Maps" returns to the World map; a zone's "Zone map" jumps to the Zone view and
- * "World map" comes back; no renderer console errors. What the route, the layout and the readers compute
+ * "World map" comes back; the search and the Filters popover narrow the bubbles, stay on screen and are
+ * remembered; no renderer console errors. What the route, the layout and the readers compute
  * is unit-tested (tests/worldMap*.test.mts).
  *
  * Run: `npm run test:e2e -- world-map`. Set `EQ_E2E_SHOTS=<folder>` for a capture of each style.
@@ -119,6 +120,34 @@ async function stepLayers(app: ElectronApplication, page: Page): Promise<void> {
   check('the layers switch off again', gone === 0)
 }
 
+async function stepFilters(page: Page): Promise<void> {
+  const bubbles = (): Promise<number> => count(page, '[data-testid="world-zone"]:not([data-steps="0"])')
+  const before = await bubbles()
+  await page.fill(sel('world-search'), 'zzqx no such thing')
+  const none = await settle(bubbles, (n) => n === 0, { timeoutMs: 10_000 })
+  const dimmed = await count(page, '[data-testid="world-zone"][data-dim="1"]')
+  const note = await attr(page, sel('world-filter-note'), 'data-shown')
+  check('a search that finds nothing empties the bubbles, dims the zones and says so', none === 0 && dimmed > 0 && note === '0', `bubbles=${String(none)} dimmed=${String(dimmed)} note=${String(note)}`)
+  await page.click(sel('world-search-clear'))
+  const back = await settle(bubbles, (n) => n === before, { timeoutMs: 10_000 })
+  check('clearing the search brings the bubbles back', back === before, `${String(before)} -> ${String(back)}`)
+  await page.click(sel('world-filters'))
+  await page.waitForSelector(sel('world-filter-panel'), { timeout: 10_000 })
+  const inside = await page.evaluate(() => {
+    const b = document.querySelector('[data-testid="world-filter-panel"]')?.getBoundingClientRect()
+    return b !== undefined && b.left >= 0 && b.top >= 0 && b.right <= window.innerWidth && b.bottom <= window.innerHeight
+  })
+  check('the Filters popover stays on screen', inside)
+  await page.click(sel('world-filter-ready'))
+  const shown = await settle(() => attr(page, sel('world-filter-note'), 'data-shown'), (v) => v !== null, { timeoutMs: 10_000 })
+  const kept = await page.evaluate(() => (JSON.parse(localStorage.getItem('eq.maps.world') ?? '{}') as { filter?: { ready?: boolean } }).filter?.ready === true)
+  check('Ready now only narrows the plan`s steps and is remembered', shown !== null && kept, `shown=${String(shown)}`)
+  await page.click(sel('world-filter-clear'))
+  const cleared = await settle(() => count(page, sel('world-filter-note')), (n) => n === 0, { timeoutMs: 10_000 })
+  check('Clear all turns the filters off', cleared === 0)
+  await page.keyboard.press('Escape')
+}
+
 async function stepStepDoor(page: Page): Promise<void> {
   const key = await attr(page, sel('world-step'), 'data-key')
   if (key === null) {
@@ -178,6 +207,7 @@ async function main(): Promise<void> {
       await stepStyles(app, page)
       if (routed) await stepSettings(page)
       await stepLayers(app, page)
+      await stepFilters(page)
       await stepStepDoor(page)
       await stepZoneJump(page, routed)
     }

@@ -71,20 +71,6 @@ function Section({ title, children }: { title: string; children: ReactNode }): J
   )
 }
 
-/** The step's quiet note (`QuestStep.note`): a "Note" line with the small neutral "i", never marked. */
-function PanelNote({ note }: { note: string | undefined }): JSX.Element | null {
-  const m = useQuestMarkColors()
-  if (note === undefined) return null
-  return (
-    <Section title="Note">
-      <Box component="span" data-testid="quest-node-note-line" sx={{ display: 'inline-flex', alignItems: 'baseline', gap: 0.75 }}>
-        <QuestMarkIcon kind="note" color={m.note} size={13} />
-        <span>{note}</span>
-      </Box>
-    </Section>
-  )
-}
-
 function Serves({ n, ctx, data, links }: BodyProps): JSX.Element | null {
   const c = useQuestColors()
   const dots = planDots(n.qs, ctx.plan)
@@ -398,7 +384,6 @@ function Details(b: BodyProps): JSX.Element {
       )}
       <Gate {...b} />
       <QuestPanelMarks n={n} graph={b.ctx.graph} evidence={b.ctx.evidence} data={data} />
-      <PanelNote note={n.note} />
       <Npc {...b} />
       <ItemSection {...b} />
       <Expand {...b} />

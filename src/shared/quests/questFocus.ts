@@ -17,12 +17,19 @@
 // in to get him to fight you"; questSpawn.ts): a step whose NPC another step spawns carries `spawnFirst`
 // ("Spawn first: give Miragul's Phylactery to Lich of Miragul (spawns Miragul)") until that step is done, and
 // its status reads that line when nothing else comes first; the spawn step carries `spawns` ("Spawns:
-// Miragul") with the caution its own line carries after the act (`spawnsNote`, questStepRole.ts's split).
+// Miragul") with the caution its own line carries after the act (`spawnsNote`, questStepRole.ts's split), unless
+// the step's note already says it.
+//
+// THE PAGE'S CAUTIONS (owner 2026-12-04: "we should show information to the person so that they can make educated
+// decisions about what they want to do"): the step's quiet note (`note`: despawn timers, "he attacks", "the one
+// with charges", questStepRole.ts) and the faction losses on a faction a gate of the same graph needs
+// (`factionCost`: Kill Inte Akera lowers Deepwater Knights -750 while The Fiery Avenger needs it Warmly). Each is
+// secondary text under the status, never a step of its own.
 
 import type { QuestGraphNode } from './questGraphTypes'
 import { questBringSplit, questYieldHave, type QuestBringRow } from './questGraphView'
 import { questNodeFinished } from './questLegend'
-import { needState } from './questMarks'
+import { factionWords, gateNeedState, graphNeeds, needState, questNodeMarks } from './questMarks'
 import { QUEST_FACTION_NOTE, questConLine, questConWord, questGateNpcs, questGateSure, questGateYou, questPointsWords } from './questFactionCon'
 import { standingFor } from './questPageView'
 import { questKidLack, questSpawnFirstLine, questSpawnLacks } from './questReady'
@@ -79,12 +86,20 @@ export interface QuestFocus {
   spawnFirst?: string
   /** "Spawns: Miragul" on a step that spawns the NPC of another step of its quest */
   spawns?: string
-  /** the spawn step's caution, the advice tail of its own line (questStepRole.ts: "Be quick, he will eventually despawn .") */
+  /** the spawn step's caution, the advice tail of its own line (questStepRole.ts: "Be quick, he will eventually despawn"),
+   *  only when the step's `note` does not already say it */
   spawnsNote?: string
+  /** the page's caution for the step (`QuestStep.note`, questStepRole.ts): secondary text, never a step */
+  note?: string
+  /** "Lowers Deepwater Knights (-750) (the mob's faction); Warmly with it is needed at another step": each faction
+   *  the step lowers that a gate in the same graph needs, while the step is open */
+  factionCost?: string[]
   /** an open step needing faction (or a gate): the plain note (QUEST_FACTION_NOTE, owner 2026-12-04) */
   factionNote?: string
   /** the player's newest /con of the gated NPC: "Your /con: Inte Akera regards you indifferently (Dec 3 22:22) · below Warmly: not ready" */
   cons?: string[]
+  /** the factions a gate of this step still needs (not met): each gets a folded "How to raise" (questFactionRaise.ts) */
+  raise?: string[]
 }
 
 export interface QuestFocusCtx {
@@ -95,6 +110,8 @@ export interface QuestFocusCtx {
   details?: QuestDetailIndex
   /** a quest page's name, when the catalog has it */
   questName?: (page: string) => string | undefined
+  /** `graphNeeds` of the graph, when the caller has it (else it is read from `byKey`) */
+  needed?: ReadonlyMap<string, string>
 }
 
 /** A quest's name as an input's source: the catalog's name, its trailing "(<item>)" dropped when it only
@@ -338,23 +355,35 @@ function statusOf(known: readonly string[], unknown: readonly string[], spawnLin
 /** The focus block of one step: what it takes, what it gives, where, and whether it can be done now. */
 export function questFocus(n: QuestGraphNode, ctx: QuestFocusCtx): QuestFocus {
   const shape = SHAPES[n.kind](n, ctx)
-  return { ...shape, ...yieldTallies(n, shape.outputs), inHand: questInHand(n), status: questFocusStatus(n, ctx), ...spawnOf(n, ctx), ...factionOf(n, ctx) }
+  return { ...shape, ...yieldTallies(n, shape.outputs), inHand: questInHand(n), status: questFocusStatus(n, ctx), ...spawnOf(n, ctx), ...factionOf(n, ctx), ...cautionOf(n, ctx) }
+}
+
+/** The page's note for the step, and the losses on a faction the graph needs (only while the step is open). */
+function cautionOf(n: QuestGraphNode, ctx: QuestFocusCtx): Pick<QuestFocus, 'note' | 'factionCost'> {
+  const note = n.note !== undefined && n.note !== '' ? { note: n.note } : {}
+  if (questNodeFinished(n.state) || (n.factions ?? []).every((f) => f.up)) return note
+  const needed = ctx.needed ?? graphNeeds({ nodes: [...ctx.byKey.values()] })
+  const cost = questNodeMarks(n, ctx, ctx.standings, { needed }).hurts.filter((h) => h.neededAt !== undefined)
+  return cost.length === 0 ? note : { ...note, factionCost: cost.map((h) => factionWords(h, false)) }
 }
 
 /** The faction note and the /con lines of an open step that needs faction, or of a gate (owner, 2026-12-04). */
-function factionOf(n: QuestGraphNode, ctx: QuestFocusCtx): Pick<QuestFocus, 'factionNote' | 'cons'> {
+function factionOf(n: QuestGraphNode, ctx: QuestFocusCtx): Pick<QuestFocus, 'factionNote' | 'cons' | 'raise'> {
   const gates = n.kind === 'gate' ? [n] : n.kids.flatMap((k) => ctx.byKey.get(k) ?? []).filter((k) => k.kind === 'gate')
   if (gates.length === 0 || (n.kind !== 'gate' && questNodeFinished(n.state))) return {}
   const cons = [...new Set(gates.flatMap((g) => (g.evidence?.con === undefined ? [] : [questConLine(g.evidence.con, g.standing)])))]
-  return { factionNote: QUEST_FACTION_NOTE, ...(cons.length === 0 ? {} : { cons }) }
+  const raise = [...new Set(gates.flatMap((g) => (g.faction !== undefined && gateNeedState(g, standingFor(ctx.standings, g.faction)) !== 'met' ? [g.faction] : [])))]
+  return { factionNote: QUEST_FACTION_NOTE, ...(cons.length === 0 ? {} : { cons }), ...(raise.length === 0 ? {} : { raise }) }
 }
 
 /** The spawn lines of a step: what spawns its NPC (while open), and whom it spawns. */
 function spawnOf(n: QuestGraphNode, ctx: QuestFocusCtx): Pick<QuestFocus, 'spawnFirst' | 'spawns' | 'spawnsNote'> {
   const first = questNodeFinished(n.state) ? [] : questSpawnLacks(n, ctx.byKey).map((l) => questSpawnFirstLine(l.label))
   const spawns = questSpawnsLine(n)
-  // the caution on the spawn step's OWN line ("- be quick, he will eventually despawn"), never a neighbour's tip
-  const note = n.text === undefined ? undefined : questLineRole(n.text).advice
+  // the caution on the spawn step's OWN line ("- be quick, he will eventually despawn"), never a neighbour's tip;
+  // said once: not here when the step's note (questStepRole.ts) already carries it
+  const own = n.text === undefined ? undefined : questLineRole(n.text).advice
+  const note = own !== undefined && n.note?.includes(own) === true ? undefined : own
   return {
     ...(first.length === 0 ? {} : { spawnFirst: first.join(' · ') }),
     ...(spawns === '' ? {} : { spawns }),

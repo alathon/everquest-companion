@@ -69,7 +69,7 @@ test('an advice line is no step: its words are the quiet note of a step beside i
   // the split line keeps its node key (the tick key), its words are the act, the advice its note
   const back = must(g.byKey, key('back'))
   assert.equal(back.text, 'Right-click the Soul he hands you back')
-  assert.equal(back.note, 'Make sure it has no text; if it does, your turn-in did not work !')
+  assert.equal(back.note, 'Make sure it has no text; if it does, your turn-in did not work!')
   assert.deepEqual(back.step, { page: Q, id: 'back' })
   // "N of M steps done" counts nodes: the two advice lines are not among them
   assert.equal(questStepCount(g).total, g.nodes.length)

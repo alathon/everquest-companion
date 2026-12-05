@@ -1,4 +1,5 @@
-// maps/world/WorldControls.tsx — the World map's controls row: where the route starts, its order, whether
+// maps/world/WorldControls.tsx — the World map's controls row: where the route starts, the search and the
+// Filters popover (WorldFilters.tsx), the route's order, whether
 // it shows, the map style (Painted, Dark, Parchment, Ink; remembered), the two optional layers (off by
 // default, remembered) and the line settings (WorldLineSettings.tsx).
 
@@ -9,6 +10,7 @@ import { WORLD_STYLES, WORLD_STYLE_LABEL, type WorldStyle } from '@shared/worldM
 import { ROUTE_MODES, type RouteMode } from '@shared/worldMap/route'
 import { setWorldPrefs, useWorldPrefs } from './worldPrefs'
 import { WorldLineSettings } from './WorldLineSettings'
+import { WorldFilters, type FiltersProps } from './WorldFilters'
 
 const MODE_LABEL: Readonly<Record<RouteMode, string>> = { short: 'Fewest hops', near: 'Nearest next', gain: 'Most per hop' }
 const MODE_HINT: Readonly<Record<RouteMode, string>> = {
@@ -22,13 +24,14 @@ export interface ControlsProps {
   start: string | null
   here: string | null
   onStart: (zone: string) => void
+  filters: FiltersProps
 }
 
 function Toggle({ label, on, onClick, testId, title }: { label: string; on: boolean; onClick: () => void; testId: string; title: string }): JSX.Element {
   return <Chip label={label} size="small" variant={on ? 'filled' : 'outlined'} color={on ? 'secondary' : 'default'} onClick={onClick} data-testid={testId} aria-pressed={on} title={title} />
 }
 
-export function WorldControls({ options, start, here, onStart }: ControlsProps): JSX.Element {
+export function WorldControls({ options, start, here, onStart, filters }: ControlsProps): JSX.Element {
   const prefs = useWorldPrefs()
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   return (
@@ -50,6 +53,7 @@ export function WorldControls({ options, start, here, onStart }: ControlsProps):
           </MenuItem>
         ))}
       </TextField>
+      <WorldFilters {...filters} />
       <ToggleButtonGroup size="small" exclusive value={prefs.mode} onChange={(_e, v: RouteMode | null) => v !== null && setWorldPrefs({ mode: v })} aria-label="Route order">
         {ROUTE_MODES.map((m) => (
           <ToggleButton key={m} value={m} title={MODE_HINT[m]} data-testid={`world-mode-${m}`} sx={{ py: 0.25, textTransform: 'none' }}>

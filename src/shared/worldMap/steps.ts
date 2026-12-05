@@ -8,15 +8,22 @@
 // route can clear (`hard`: a known standing not met, a kid that is no open step). An unknown (coin, no
 // faction dump) never blocks, as Ready reads it.
 
-import type { QuestGraph, QuestGraphNode } from '../quests/questGraphTypes'
+import type { QuestGraph, QuestGraphNode, QuestNodeKind } from '../quests/questGraphTypes'
 import { questKidLack, questOpenSteps, questStepReady } from '../quests/questReady'
 import { npcZone } from '../quests/questZone'
 import type { QuestNpcIndex } from '../quests/types'
 import { zoneEntryFromCatalog, zoneShortName } from '../zones'
 import type { RouteStep } from './route'
 
+/** What a step asks, in the World map filter's words: a hand-in, a kill, an item to get (loot or buy), a
+ *  talk, a combine; a sub-quest or a plain instruction is other. */
+export type WorldStepKind = 'hand' | 'kill' | 'item' | 'talk' | 'combine' | 'other'
+
+const STEP_KIND: Readonly<Partial<Record<QuestNodeKind, WorldStepKind>>> = { hand: 'hand', kill: 'kill', item: 'item', talk: 'talk', combine: 'combine' }
+
 export interface WorldStep extends RouteStep {
   verb: string
+  kind: WorldStepKind
   /** the zone as the quest data names it; absent when it names none */
   zoneName?: string
   /** quest pages it serves */
@@ -63,6 +70,7 @@ export function worldSteps(g: QuestGraph, standings: Readonly<Record<string, str
       {
         key: s.key,
         verb: s.verb,
+        kind: STEP_KIND[n.kind] ?? 'other',
         zone: worldZoneStem(zoneName),
         ...(zoneName === undefined ? {} : { zoneName }),
         quests: s.qs,

@@ -172,7 +172,7 @@ export function graphNeeds(g: Pick<QuestGraph, 'nodes'>): Map<string, string> {
 type MarkNode = Pick<QuestGraphNode, 'kids' | 'factions' | 'warn' | 'note'>
 
 /** The step's gate kids the player does not meet yet (not met, or unknown); a met one is left out. */
-function openNeeds(n: Pick<MarkNode, 'kids'>, g: Pick<QuestGraph, 'byKey'>, standings: Standings): QuestNeedMark[] {
+function openNeeds(n: Pick<MarkNode, 'kids'>, g: { readonly byKey: ReadonlyMap<string, QuestGraphNode> }, standings: Standings): QuestNeedMark[] {
   const needs: QuestNeedMark[] = []
   for (const k of n.kids) {
     const kid = g.byKey.get(k)
@@ -193,7 +193,7 @@ function openNeeds(n: Pick<MarkNode, 'kids'>, g: Pick<QuestGraph, 'byKey'>, stan
  * unknown (no dump row, no faction named) stay. Applied here, once, so the node, the list row, the panel and
  * the overlay agree; the gate node itself still reads "met".
  */
-export function questNodeMarks(n: MarkNode, g: Pick<QuestGraph, 'byKey'>, standings: Standings, ctx: QuestMarkCtx = {}): QuestNodeMarks {
+export function questNodeMarks(n: MarkNode, g: { readonly byKey: ReadonlyMap<string, QuestGraphNode> }, standings: Standings, ctx: QuestMarkCtx = {}): QuestNodeMarks {
   const needed = ctx.needed ?? new Map<string, string>()
   const ignored = ctx.ignored ?? NO_IGNORED
   const needs = openNeeds(n, g, standings)

@@ -1,0 +1,157 @@
+// maps/world/WorldFilters.tsx — the World map's search box and Filters popover (owner, 2026-12-04: "we need
+// more filter options to display stuff on the overlay map"): find a zone, quest, NPC or item; only ready
+// steps; step kinds; plan quests; a zone level range. Remembered with the map's other choices; the rules
+// are shared/worldMap/filters.ts.
+
+import { useState, type JSX } from 'react'
+import { Badge, Box, Button, Chip, IconButton, InputAdornment, Popover, Stack, TextField, Typography } from '@mui/material'
+import SearchIcon from '@mui/icons-material/Search'
+import ClearIcon from '@mui/icons-material/Clear'
+import FilterListIcon from '@mui/icons-material/FilterList'
+import { NO_WORLD_FILTER, STEP_KIND_LABEL, aroundLevel, levelEnd, worldFilterCount, type WorldFilter } from '@shared/worldMap/filters'
+import type { WorldStepKind } from '@shared/worldMap/steps'
+import { setWorldPrefs, useWorldPrefs } from './worldPrefs'
+import { PLAN_COLORS } from './WorldPanel'
+
+export interface FiltersProps {
+  plan: readonly string[]
+  questName: (page: string) => string
+  /** the step kinds the plan has (only those get a chip) */
+  kinds: readonly WorldStepKind[]
+  /** the character's level, null when the log has not said */
+  levelOf: number | null
+}
+
+const setFilter = (f: WorldFilter, patch: Partial<WorldFilter>): void => setWorldPrefs({ filter: { ...f, ...patch } })
+
+const flip = <T,>(list: readonly T[], x: T): T[] => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x])
+
+const caption = { display: 'block', color: 'text.secondary', mt: 1.5, mb: 0.5 } as const
+
+function Pick({ label, on, onClick, testId, icon }: { label: string; on: boolean; onClick: () => void; testId: string; icon?: JSX.Element }): JSX.Element {
+  return <Chip label={label} size="small" variant={on ? 'filled' : 'outlined'} color={on ? 'secondary' : 'default'} onClick={onClick} aria-pressed={on} data-testid={testId} {...(icon === undefined ? {} : { icon })} />
+}
+
+function LevelFields({ f, levelOf }: { f: WorldFilter; levelOf: number | null }): JSX.Element {
+  const field = (end: 'lo' | 'hi', label: string): JSX.Element => (
+    <TextField
+      size="small"
+      type="number"
+      label={label}
+      value={f[end] ?? ''}
+      onChange={(e) => setFilter(f, { [end]: levelEnd(e.target.value) })}
+      sx={{ width: 84 }}
+      slotProps={{ htmlInput: { min: 1, max: 70, 'data-testid': `world-filter-${end}` } }}
+    />
+  )
+  return (
+    <>
+      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+        {field('lo', 'From')}
+        {field('hi', 'To')}
+        {levelOf !== null && (
+          <Button size="small" onClick={() => setFilter(f, aroundLevel(levelOf))} data-testid="world-filter-mylevel" sx={{ textTransform: 'none' }}>
+            Around my level ({levelOf})
+          </Button>
+        )}
+      </Stack>
+      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+        Zones with little level data, like most cities, always stay.
+      </Typography>
+    </>
+  )
+}
+
+function FilterPanel({ f, p }: { f: WorldFilter; p: FiltersProps }): JSX.Element {
+  return (
+    <Box sx={{ p: 2, width: 340, maxWidth: 'calc(100vw - 32px)' }} data-testid="world-filter-panel">
+      <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
+        <Typography variant="subtitle2">Show on the map</Typography>
+        <Button size="small" onClick={() => setWorldPrefs({ filter: NO_WORLD_FILTER })} data-testid="world-filter-clear" sx={{ textTransform: 'none' }}>
+          Clear all
+        </Button>
+      </Stack>
+      <Box sx={{ mt: 1 }}>
+        <Pick label="Ready now only" on={f.ready} onClick={() => setFilter(f, { ready: !f.ready })} testId="world-filter-ready" />
+      </Box>
+      {p.kinds.length > 1 && (
+        <>
+          <Typography variant="caption" sx={caption}>
+            Step kind
+          </Typography>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
+            {p.kinds.map((k) => (
+              <Pick key={k} label={STEP_KIND_LABEL[k]} on={f.kinds.includes(k)} onClick={() => setFilter(f, { kinds: flip(f.kinds, k) })} testId={`world-filter-kind-${k}`} />
+            ))}
+          </Box>
+        </>
+      )}
+      {p.plan.length > 1 && (
+        <>
+          <Typography variant="caption" sx={caption}>
+            Quests in your plan
+          </Typography>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
+            {p.plan.map((q, i) => (
+              <Pick
+                key={q}
+                label={p.questName(q)}
+                on={f.quests.includes(q)}
+                onClick={() => setFilter(f, { quests: flip(f.quests, q) })}
+                testId="world-filter-quest"
+                icon={<Box component="span" sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: PLAN_COLORS[i % PLAN_COLORS.length], ml: '8px !important' }} />}
+              />
+            ))}
+          </Box>
+        </>
+      )}
+      <Typography variant="caption" sx={caption}>
+        Zone level
+      </Typography>
+      <LevelFields f={f} levelOf={p.levelOf} />
+    </Box>
+  )
+}
+
+export function WorldFilters(p: FiltersProps): JSX.Element {
+  const f = useWorldPrefs().filter
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  const n = worldFilterCount(f, p.plan)
+  return (
+    <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
+      <TextField
+        size="small"
+        placeholder="Find a zone, quest, NPC or item"
+        value={f.q}
+        onChange={(e) => setFilter(f, { q: e.target.value.slice(0, 80) })}
+        sx={{ width: 250 }}
+        slotProps={{
+          htmlInput: { 'data-testid': 'world-search', 'aria-label': 'Find on the map' },
+          input: {
+            startAdornment: (
+              <InputAdornment position="start">
+                <SearchIcon fontSize="small" />
+              </InputAdornment>
+            ),
+            endAdornment:
+              f.q === '' ? undefined : (
+                <InputAdornment position="end">
+                  <IconButton size="small" edge="end" onClick={() => setFilter(f, { q: '' })} aria-label="Clear the search" data-testid="world-search-clear">
+                    <ClearIcon fontSize="small" />
+                  </IconButton>
+                </InputAdornment>
+              )
+          }
+        }}
+      />
+      <Button size="small" variant={n > 0 ? 'contained' : 'outlined'} color="secondary" onClick={(e) => setAnchor(e.currentTarget)} startIcon={<FilterListIcon fontSize="small" />} data-testid="world-filters" title="Only ready steps, step kinds, plan quests, zone levels" sx={{ textTransform: 'none' }}>
+        <Badge badgeContent={n} color="primary" invisible={n === 0} sx={{ '& .MuiBadge-badge': { right: -10 } }}>
+          Filters
+        </Badge>
+      </Button>
+      <Popover open={anchor !== null} anchorEl={anchor} onClose={() => setAnchor(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }} transformOrigin={{ vertical: 'top', horizontal: 'left' }}>
+        <FilterPanel f={f} p={p} />
+      </Popover>
+    </Stack>
+  )
+}
