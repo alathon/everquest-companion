@@ -1,6 +1,6 @@
 // shared/quests/questText.ts — a graph node's three display lines and its list verb (the mockup's
 // `nodeText` and `stepVerb`). Pure. An item is printed by the words it is SHOWN by (questItemShownName:
-// a misspelling shows our record's name, owner 2026-12-05); its key, and so the node's, never changes.
+// its real name, our record's, owner 2026-12-05); its key, and so the node's, never changes.
 
 import { questItemShownName } from './questItemCard'
 import { questItemSourceCount, questItemSourceLine } from './questItemTags'
@@ -19,7 +19,7 @@ type Lines = [string, string, string]
 
 const times = (n: number): string => (n > 1 ? ` ×${n}` : '')
 
-/** An item name as it is shown: the record's name for a misspelling, else as written. */
+/** An item name as it is shown: its real name (the record's) where the pack found one, else as written. */
 const shownIn = (items: QuestItemIndex | undefined, name: string): string => (items === undefined ? name : questItemShownName(name, items[name]))
 /** The same for a name that may be absent. */
 const shownOr = (items: QuestItemIndex | undefined, name: string | undefined): string | undefined => (name === undefined ? undefined : shownIn(items, name))
@@ -151,7 +151,7 @@ const VERBS: Record<QuestNodeKind, Verb> = {
 /**
  * The list view's one line for a node ("Give Note + Testimony to Brother Hayle", "Buy Cloth Shirt from X").
  * A hand-in names the coin it takes; a coin names the step it is for (`parents`: the nodes it feeds).
- * `items`: the quest items, so a misspelt item is shown by our record's name.
+ * `items`: the quest items, so an item is shown by its real name (our record's).
  */
 export function nodeVerb(n: QuestGraphNode, kids: readonly QuestGraphNode[], parents: readonly QuestGraphNode[] = [], items?: QuestItemIndex): string {
   return VERBS[n.kind](n, kids, parents, items)

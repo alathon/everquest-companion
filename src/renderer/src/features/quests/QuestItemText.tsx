@@ -9,7 +9,7 @@
 // A SCROLL written where an item goes ("Spell: Gather Shadows"; owner, 2026-12-05) shows THE spell card
 // of the spell it teaches instead (lib/SpellName, SpellTooltip): in text the name is a link to the spell
 // (its click opens the spell and nothing else); on an anchor whose click opens the item panel it is the
-// card only (`QuestItemCard`). A MISSPELT item is drawn by our record's name (questItemShownName), which
+// card only (`QuestItemCard`). An item is drawn by its REAL NAME, our record's (questItemShownName), which
 // the text already holds; it is matched to the item's key here, so its card still opens.
 
 import { type JSX, memo, useMemo } from 'react'

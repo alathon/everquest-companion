@@ -291,8 +291,8 @@ function useDialogFocus(ref: RefObject<HTMLDivElement | null>): void {
   }, [ref])
 }
 
-/** The panel's heading: a step's name line, an item by the words it is shown by (a misspelling: our
- *  record's name), the guide's quest by its name, else the name. */
+/** The panel's heading: a step's name line, an item by the words it is shown by (its real name, our
+ *  record's), the guide's quest by its name, else the name. */
 function panelTitle(p: QuestSidePanelProps): string {
   const { kind, name } = p.target
   if (kind === 'node') return p.nodeCtx?.graph.byKey.get(name)?.lines[1] ?? 'Step'
