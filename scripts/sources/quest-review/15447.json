@@ -5,31 +5,12 @@
   ],
   "note": "Related NPCs says None, but the walkthrough names Whysia Flock, who shares the spawn and appears at night.",
   "override": {
-    "steps": [
+    "stepFacts": [
       {
-        "gives": [
-          {
-            "item": "Prayer Beads"
-          }
-        ],
-        "id": "300164a9",
-        "kind": "give",
-        "npc": "Tyokan Mekase",
-        "order": 0,
-        "text": "Give Prayer Beads to Tyokan Mekase",
-        "zone": "Qeynos"
-      },
-      {
-        "coin": "100 gold",
         "id": "c6a3b3bc",
-        "kind": "give",
-        "npc": "Tyokan Mekase",
-        "order": 1,
         "receives": [
           "Prayer Beads"
-        ],
-        "text": "Give 100 gold to Tyokan Mekase",
-        "zone": "Qeynos"
+        ]
       }
     ]
   },
@@ -81,7 +62,7 @@
     ]
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "5ccde41cf937",
   "validation": {
     "ok": true,

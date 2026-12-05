@@ -1,93 +1,16 @@
 {
   "by": "ai",
+  "minor": [
+    "the no-step fallback draws it: a step the rules lack: talk Keeper Bile (\"Agree to collect components for Keeper Bile\")",
+    "the no-step fallback draws it: a step the rules lack: kill Sabertooth Cubs [Sabertooth Cub Canine] (\"Kill Sabertooth Cubs for a Sabertooth Cub Canine\")",
+    "the no-step fallback draws it: a step the rules lack: kill Large Scorpions [Large Scorpion Pincer] (\"Kill Large Scorpions for a Large Scorpion Pincer\")",
+    "the no-step fallback draws it: a step the rules lack: kill decaying skeletons [Brittle Iksar Skull] (\"Kill decaying skeletons for two Brittle Iksar Skulls\")",
+    "the no-step fallback draws it: a step the rules lack: give Keeper Bile [Sabertooth Cub Canine, Large Scorpion Pincer, Brittle Iksar Skull] (\"Hand Keeper Bile the three components\")",
+    "the giver position: giver at -380, 260 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The reward spell is not named ('This spell', 'an overscribed spell' only). The decaying skeletons have no zone; the page says 'everywhere'.",
-  "override": {
-    "giverLoc": {
-      "x": 260,
-      "y": -380
-    },
-    "steps": [
-      {
-        "id": "ad3204c1",
-        "kind": "talk",
-        "npc": "Keeper Bile",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "I will collect components",
-        "text": "Agree to collect components for Keeper Bile",
-        "zone": "West Cabilis"
-      },
-      {
-        "id": "31f5dc5c",
-        "kind": "kill",
-        "npc": "Sabertooth Cubs",
-        "order": 1,
-        "part": "Walkthrough",
-        "receives": [
-          "Sabertooth Cub Canine"
-        ],
-        "text": "Kill Sabertooth Cubs for a Sabertooth Cub Canine",
-        "zone": "Lake of Ill Omen"
-      },
-      {
-        "id": "764f60bd",
-        "kind": "kill",
-        "npc": "Large Scorpions",
-        "order": 2,
-        "part": "Walkthrough",
-        "receives": [
-          "Large Scorpion Pincer"
-        ],
-        "text": "Kill Large Scorpions for a Large Scorpion Pincer",
-        "zone": "Field of Bone"
-      },
-      {
-        "id": "5f209fc3",
-        "kind": "kill",
-        "npc": "decaying skeletons",
-        "order": 3,
-        "part": "Walkthrough",
-        "receives": [
-          "Brittle Iksar Skull"
-        ],
-        "text": "Kill decaying skeletons for two Brittle Iksar Skulls"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Brood of Kotiz",
-            "up": true
-          },
-          {
-            "faction": "Legion of Cabilis",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Sabertooth Cub Canine"
-          },
-          {
-            "item": "Large Scorpion Pincer"
-          },
-          {
-            "count": 2,
-            "item": "Brittle Iksar Skull"
-          }
-        ],
-        "id": "635df722",
-        "kind": "give",
-        "npc": "Keeper Bile",
-        "order": 4,
-        "part": "Walkthrough",
-        "text": "Hand Keeper Bile the three components",
-        "zone": "West Cabilis"
-      }
-    ]
-  },
   "page": "Necro Spells",
   "pageRev": 30431,
   "pageid": 15191,
@@ -186,18 +109,14 @@
     ],
     "wikiFix": "Name the reward spell in the hand-in section and give the decaying skeletons a zone."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "d1d9bd13590e",
   "validation": {
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "npc \"Sabertooth Cubs\": not in our data",
-      "npc \"Large Scorpions\": not in our data",
       "npc \"decaying skeletons\": not in our data"
     ]
   },
-  "verdict": "override",
-  "wikiFix": "Name the reward spell in the hand-in section and give the decaying skeletons a zone."
+  "verdict": "agrees"
 }

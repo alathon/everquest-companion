@@ -238,7 +238,7 @@
     "wikiFix": "Name the faction receipts with spaces (Temple of Solusek Ro) and state the hand-in step in words, not as a placeholder."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "4144b819efdf",
   "signals": [
     "getNeverHandedIn"
@@ -246,10 +246,7 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "faction \"TempleofSolusekRo\": not in our data",
-      "faction \"ShadowedMen\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Name the faction receipts with spaces (Temple of Solusek Ro) and state the hand-in step in words, not as a placeholder."

@@ -1767,7 +1767,7 @@
     "wikiFix": "Split the page into one Checklist per pike with one line per hand-in, buy and combine; give the zone of each kill, a count for each turn-in, and name which note the Partisan's Pike hand-in uses."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "be617cd6d5e4",
   "signals": [
     "uncoveredHandIn",
@@ -1779,21 +1779,13 @@
     "unmatched": [],
     "unresolved": [
       "item \"Full Footman's Pack\": not in our data",
-      "item \"A Froglok Head\": not in our data",
       "item \"Lake Garrison Pack\": not in our data",
       "item \"Four Sarnak Heads\": not in our data",
       "item \"Legionnaire Recommendation\": not in our data",
       "item \"Woods Garrison Pack\": not in our data",
       "item \"Four Warbeads\": not in our data",
       "item \"Swamp Garrison Pack\": not in our data",
-      "item \"Four Crushed Shields\": not in our data",
-      "npc \"a froglok escort\": not in our data",
-      "count 2 of \"Froglok Bounder Javelin\": not stated with it on the page, dropped",
-      "count 2 of \"Goblin Hunter Javelin\": not stated with it on the page, dropped",
-      "count 4 of \"Tattooed Sarnak Head\": not stated with it on the page, dropped",
-      "count 4 of \"Goblin Warlord Warbeads\": not stated with it on the page, dropped",
-      "count 4 of \"Krup Warrior Guard\": not stated with it on the page, dropped",
-      "count 3 of \"Legionnaire Recommendation\": not stated with it on the page, dropped"
+      "item \"Four Crushed Shields\": not in our data"
     ]
   },
   "verdict": "override",

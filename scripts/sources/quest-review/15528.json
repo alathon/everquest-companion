@@ -1,71 +1,12 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Diggins (\"Hail Diggins and ask about guild tasks\")",
+    "where a handed item comes from: a step the rules lack: loot a goblin warrior [RunnyEye Warbeads] (\"Loot RunnyEye Warbeads from a goblin warrior in a small camp\")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The line 'Didn't I explain to you that I will only reward you upon the return of FOUR Runnyeye warbeads?' appears three times with no hand-in between them; read as rejected attempts, not steps. The reward items in the infobox (Rusty Dagger, Rusty Rapier, Rusty Shortened Spear, Rusty Spear) are not named in the walkthrough text.",
-  "override": {
-    "steps": [
-      {
-        "id": "f69f2379",
-        "kind": "talk",
-        "npc": "Diggins",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "What guild tasks",
-        "text": "Hail Diggins and ask about guild tasks",
-        "zone": "North Kaladim"
-      },
-      {
-        "id": "37f0a04a",
-        "kind": "loot",
-        "npc": "a goblin warrior",
-        "order": 1,
-        "part": "Walkthrough",
-        "receives": [
-          "RunnyEye Warbeads"
-        ],
-        "text": "Loot RunnyEye Warbeads from a goblin warrior in a small camp at 258, 690, 1",
-        "zone": "Butcherblock Mountains"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Miners Guild 628",
-            "up": true
-          },
-          {
-            "faction": "Circle Of Unseen Hands",
-            "up": false
-          },
-          {
-            "faction": "Butcherblock Bandits",
-            "up": false
-          },
-          {
-            "faction": "DeepPockets",
-            "up": true
-          },
-          {
-            "faction": "Hall of the Ebon Mask",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "count": 4,
-            "item": "RunnyEye Warbeads"
-          }
-        ],
-        "id": "a7034c1a",
-        "kind": "give",
-        "npc": "Diggins",
-        "order": 2,
-        "text": "Give 4x RunnyEye Warbeads to Diggins",
-        "zone": "North Kaladim"
-      }
-    ]
-  },
   "page": "Runnyeye Warbeads (Kaladim Rogue)",
   "pageRev": 175497,
   "pageid": 15528,
@@ -145,14 +86,7 @@
     ],
     "wikiFix": "Mark the three repeated 'Didn't I explain' lines as one rejected attempt, and name the reward item the reward line gives."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "5e502606ad72",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Mark the three repeated 'Didn't I explain' lines as one rejected attempt, and name the reward item the reward line gives."
+  "verdict": "agrees"
 }

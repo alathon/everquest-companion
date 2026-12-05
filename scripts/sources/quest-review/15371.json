@@ -146,7 +146,7 @@
     "wikiFix": "Add a Checklist section: kill Milea Clothspinner, loot Monogrammed Cloth, hand it to Rihtur Fullome; mark the good-quest route as optional."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-02",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "3ed4bba35cbd",
   "signals": [
     "unaccountedItems",
@@ -154,7 +154,8 @@
   ],
   "validation": {
     "ok": true,
-    "unmatched": []
+    "unmatched": [],
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Add a Checklist section: kill Milea Clothspinner, loot Monogrammed Cloth, hand it to Rihtur Fullome; mark the good-quest route as optional."

@@ -683,7 +683,7 @@
     "wikiFix": "Add the Najena key items (Guard's Keyring and the keys from BoneCracker, The Guard Captain and Rathyl) as steps in the Red Sash of Order list."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "89f1d9d16646",
   "signals": [
     "unaccountedItems"
@@ -692,16 +692,11 @@
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "npc \"Deathfist Pawns\": not in our data",
       "npc \"level 1 snakes\": not in our data",
       "npc \"Decaying Skeletons\": not in our data",
       "npc \"Deathfist orcs\": not in our data",
-      "npc \"Darkweed snakes\": not in our data",
-      "npc \"Dune Tarantulas\": not in our data",
       "npc \"Legionnaires\": not in our data",
-      "npc \"Willowisp type mobs\": not in our data",
-      "npc \"Dervish Cutthroat\": not in our data",
-      "zone \"East Commons\": not in our data"
+      "npc \"Willowisp type mobs\": not in our data"
     ]
   },
   "verdict": "override",

@@ -278,7 +278,7 @@
     "wikiFix": "Add a checklist line for the four mammoth calf hides, name the NPC who takes them, and state the low-faction donation branch as its own line."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "24823ebae18f",
   "signals": [
     "uncoveredHandIn",
@@ -287,11 +287,7 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "item \"mammoth calf hides\": not in our data",
-      "count 4 of \"mammoth calf hides\": not stated with it on the page, dropped",
-      "count 64 of \"Patch of Gnoll Fur\": not stated with it on the page, dropped"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Add a checklist line for the four mammoth calf hides, name the NPC who takes them, and state the low-faction donation branch as its own line."

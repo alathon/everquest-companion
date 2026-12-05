@@ -208,7 +208,7 @@
     "wikiFix": "Name Crows Special Brew in the 'Give the four brews' line, and spell the NPC Te'Anara in the dialogue as well as the give line."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "f6ea3cc9941a",
   "signals": [
     "unaccountedItems",
@@ -217,9 +217,7 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "count 4 of \"Crows Special Brew\": not stated with it on the page, dropped"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Name Crows Special Brew in the 'Give the four brews' line, and spell the NPC Te'Anara in the dialogue as well as the give line."

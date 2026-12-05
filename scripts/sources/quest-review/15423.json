@@ -1,58 +1,11 @@
 {
   "by": "ai",
+  "minor": [
+    "where a handed item comes from: a step the rules lack: loot [Basilisk Tongue] (\"Collect basilisk tongues from basilisks\")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The basilisk step names no zone; the related zones are Butcherblock Mountains and Rathe Mountains. The dialogue also asks for minotaur horns, which the page never makes a step.",
-  "override": {
-    "steps": [
-      {
-        "id": "b15c2063",
-        "kind": "loot",
-        "order": 0,
-        "part": "Walkthrough",
-        "receives": [
-          "Basilisk Tongue"
-        ],
-        "text": "Collect basilisk tongues from basilisks"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Eldritch Collective",
-            "up": true
-          },
-          {
-            "faction": "Gem Choppers",
-            "up": true
-          },
-          {
-            "faction": "King Ak'Anon",
-            "up": true
-          },
-          {
-            "faction": "Dark Reflection",
-            "up": false
-          },
-          {
-            "faction": "The Dead",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "count": 4,
-            "item": "Basilisk Tongue"
-          }
-        ],
-        "id": "959c6bff",
-        "kind": "give",
-        "npc": "Larkon Theardor",
-        "order": 1,
-        "text": "Give 4x Basilisk Tongue to Larkon Theardor"
-      }
-    ]
-  },
   "page": "Basilisk Tongues",
   "pageRev": 175488,
   "pageid": 15423,
@@ -126,14 +79,7 @@
     ],
     "wikiFix": "Add a bold step above the hand-in: '''Collect [[Basilisk Tongue]]s from [[a basilisk]] or [[a lowland basilisk]] in the zone it names.'''"
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "2e6b45d5a383",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a bold step above the hand-in: '''Collect [[Basilisk Tongue]]s from [[a basilisk]] or [[a lowland basilisk]] in the zone it names.'''"
+  "verdict": "agrees"
 }

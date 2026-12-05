@@ -1,29 +1,18 @@
 {
   "audit": true,
   "by": "ai",
+  "minor": [
+    "the giver position: giver at 680, 540 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
   "note": "The page is marked 'No longer in game' (Delete template). The line 'I would like to read it' is a reply in dialogue, not a step.",
   "override": {
-    "giverLoc": {
-      "x": 540,
-      "y": 680
-    },
-    "steps": [
+    "stepFacts": [
       {
-        "gives": [
-          {
-            "item": "Tome of Order and Discord"
-          }
-        ],
         "id": "d8269796",
-        "kind": "give",
-        "npc": "Priest of Discord",
-        "order": 0,
-        "text": "Give Tome of Order and Discord to Priest of Discord",
-        "warn": "you can now be harmed by those who have also heard the call of Discord",
-        "zone": "Paineel"
+        "warn": "you can now be harmed by those who have also heard the call of Discord"
       }
     ]
   },
@@ -65,7 +54,7 @@
     ]
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "a1c9919885f2",
   "validation": {
     "ok": true,

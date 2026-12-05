@@ -234,14 +234,12 @@
     "wikiFix": "Add a Checklist section that lists the turn-in: * Hand [[Troll Head]] and [[Happy Love Bracers]] to [[Hukulk]] in Grobb (to receive [[Helm of Hukulk]]), and name the standing needed for the Shadowknights."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "45dbf10d0f1c",
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "item \"a warclub\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Add a Checklist section that lists the turn-in: * Hand [[Troll Head]] and [[Happy Love Bracers]] to [[Hukulk]] in Grobb (to receive [[Helm of Hukulk]]), and name the standing needed for the Shadowknights."

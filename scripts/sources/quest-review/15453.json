@@ -172,7 +172,7 @@
     "wikiFix": "Put the Known rewards next to the turn-in that gives them, and finish the Pearl of Odus spawn list."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "887cff3b0f8d",
   "signals": [
     "unaccountedItems",
@@ -183,8 +183,7 @@
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "item \"Full Bag of Pearls\": not in our data",
-      "count 4 of \"Pearl of Odus\": not stated with it on the page, dropped"
+      "item \"Full Bag of Pearls\": not in our data"
     ]
   },
   "verdict": "override",

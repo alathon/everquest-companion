@@ -1,6 +1,11 @@
 {
   "audit": true,
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Mater (\"Ask Mater for Miners Pick 628\")",
+    "a hail to a known NPC: a step the rules lack: talk Glorin Binfurr (\"Ask Glorin Binfurr where the Mudtoes are\")",
+    "a reward on a step: step \"Give Ogre Head and 300 gold to Mater\": receives Mining Pick 628 the rules lack"
+  ],
   "models": [
     "haiku",
     "sonnet"
@@ -10,28 +15,7 @@
     "prereqQuests": [
       "Parrying Pick Quest"
     ],
-    "steps": [
-      {
-        "id": "fa1c9ee2",
-        "kind": "talk",
-        "npc": "Mater",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "I am ready to earn my Miners Pick 628",
-        "text": "Ask Mater for Miners Pick 628",
-        "zone": "Kaladim"
-      },
-      {
-        "id": "5ab76e6a",
-        "kind": "talk",
-        "npc": "Glorin Binfurr",
-        "optional": true,
-        "order": 1,
-        "part": "Walkthrough",
-        "say": "Do you know of the Mudtoe's whereabouts?",
-        "text": "Ask Glorin Binfurr where the Mudtoes are",
-        "zone": "Butcherblock Mountains"
-      },
+    "stepFacts": [
       {
         "factions": [
           {
@@ -48,53 +32,9 @@
           }
         ],
         "id": "e81e64d7",
-        "kind": "kill",
-        "npc": "Boog Mudtoe",
-        "order": 2,
         "receives": [
           "Ogre Head"
-        ],
-        "text": "Kill Boog Mudtoe",
-        "zone": "Ocean of Tears"
-      },
-      {
-        "coin": "300 gold",
-        "factions": [
-          {
-            "faction": "Miners Guild 628",
-            "up": true
-          },
-          {
-            "faction": "Circle Of Unseen Hands",
-            "up": false
-          },
-          {
-            "faction": "Butcherblock Bandits",
-            "up": false
-          },
-          {
-            "faction": "DeepPockets",
-            "up": true
-          },
-          {
-            "faction": "Hall of the Ebon Mask",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "item": "Ogre Head"
-          }
-        ],
-        "id": "ee3320a5",
-        "kind": "give",
-        "npc": "Mater",
-        "order": 3,
-        "receives": [
-          "Mining Pick 628"
-        ],
-        "text": "Give Ogre Head and 300 gold to Mater",
-        "zone": "Kaladim"
+        ]
       }
     ]
   },
@@ -200,7 +140,7 @@
     ]
   },
   "reason": "format",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "8235dd594c2d",
   "validation": {
     "ok": true,

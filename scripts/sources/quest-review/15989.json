@@ -1,65 +1,13 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Eestyana Naestra (\"Say hail to Eestyana Naestra\")",
+    "a reward on a step: step \"Give a tattered note to Eestyana Naestra\": receives tunic of Marr the rules lack",
+    "the giver position: giver at 186, -126 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The note text sits as plain text under the Walkthrough heading, and the note block after the hand-in is empty.",
-  "override": {
-    "giverLoc": {
-      "x": -126,
-      "y": 186
-    },
-    "steps": [
-      {
-        "id": "d6aed9f5",
-        "kind": "talk",
-        "npc": "Eestyana Naestra",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "Hail, Eestyana Naestra",
-        "text": "Say hail to Eestyana Naestra",
-        "zone": "North Freeport"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Priests of Marr",
-            "up": true
-          },
-          {
-            "faction": "Freeport Militia",
-            "up": false
-          },
-          {
-            "faction": "Knights of Truth",
-            "up": true
-          },
-          {
-            "faction": "Dismal Rage",
-            "up": false
-          },
-          {
-            "faction": "Steel Warriors",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "a tattered note"
-          }
-        ],
-        "id": "1814f34f",
-        "kind": "give",
-        "npc": "Eestyana Naestra",
-        "order": 1,
-        "receives": [
-          "tunic of Marr"
-        ],
-        "text": "Give a tattered note to Eestyana Naestra",
-        "zone": "North Freeport"
-      }
-    ]
-  },
   "page": "Guild Summons - Hall of Truth Cleric",
   "pageRev": 32027,
   "pageid": 15989,
@@ -129,8 +77,7 @@
     ],
     "wikiFix": "Put the note text in the note block after the hand-in line, in the form the other Guild Summons pages use."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "eef68dacc102",
   "validation": {
     "ok": true,
@@ -139,6 +86,5 @@
       "item \"tunic of Marr\": not in our data"
     ]
   },
-  "verdict": "override",
-  "wikiFix": "Put the note text in the note block after the hand-in line, in the form the other Guild Summons pages use."
+  "verdict": "agrees"
 }

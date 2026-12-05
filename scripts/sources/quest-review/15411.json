@@ -1,74 +1,14 @@
 {
   "by": "ai",
+  "minor": [
+    "the no-step fallback draws it: a step the rules lack: talk Trizam N`Tan (\"Talk to Trizam N`Tan and say 'I wish to collect pawn kills'\")",
+    "the no-step fallback draws it: a step the rules lack: kill [Orc Pawn Pick] (\"Slay the orc pawns you see in the Commonlands and loot Orc P\")",
+    "the no-step fallback draws it: a step the rules lack: give Trizam N`Tan [Orc Pawn Pick] (\"Hand in 4 Orc Pawn Picks to Trizam N`Tan\")",
+    "the giver position: giver at -25.67, -1141.25 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "'Commonlands' does not say East or West; the related zone is East Commonlands The reward is 'provisions from the pantries of Neriak' and names no item The king is named King Nathox in one line and King Naythox Thex in another The disambiguation line points to Orc Picks (Freeport Militia), a different quest on a page of the same item name",
-  "override": {
-    "giverLoc": {
-      "x": -1141.25,
-      "y": -25.67
-    },
-    "steps": [
-      {
-        "id": "73a5e1ab",
-        "kind": "talk",
-        "npc": "Trizam N`Tan",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "I wish to collect pawn kills",
-        "text": "Talk to Trizam N`Tan and say 'I wish to collect pawn kills'",
-        "zone": "Neriak Commons"
-      },
-      {
-        "id": "ab987cbc",
-        "kind": "kill",
-        "needs": [
-          {
-            "count": 4,
-            "item": "Orc Pawn Pick"
-          }
-        ],
-        "order": 1,
-        "part": "Walkthrough",
-        "text": "Slay the orc pawns you see in the Commonlands and loot Orc Pawn Picks",
-        "zone": "East Commonlands"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Indigo Brotherhood",
-            "up": true
-          },
-          {
-            "faction": "Emerald Warriors",
-            "up": false
-          },
-          {
-            "faction": "Steel Warriors",
-            "up": false
-          },
-          {
-            "faction": "Primordial Malice",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "count": 4,
-            "item": "Orc Pawn Pick"
-          }
-        ],
-        "id": "ed00d07c",
-        "kind": "give",
-        "npc": "Trizam N`Tan",
-        "order": 2,
-        "part": "Walkthrough",
-        "text": "Hand in 4 Orc Pawn Picks to Trizam N`Tan",
-        "zone": "Neriak Commons"
-      }
-    ]
-  },
   "page": "Orc Pawn Picks",
   "pageRev": 178713,
   "pageid": 15411,
@@ -148,17 +88,10 @@
     ],
     "wikiFix": "Name the reward item in the hand-in line, and say which Commonlands the orc pawns are in."
   },
-  "reason": "ambiguous",
   "reviewedAt": "2026-12-05",
   "rulesHash": "8901b988dc73",
   "signals": [
     "walkthroughNoSteps"
   ],
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Name the reward item in the hand-in line, and say which Commonlands the orc pawns are in."
+  "verdict": "agrees"
 }

@@ -201,7 +201,7 @@
     "wikiFix": "Move the Moggok's Right Eye branch into its own section marked unsolved, and name the item in Lenka's reward line."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-02",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "3dd233ebd8b5",
   "signals": [
     "uncoveredHandIn",
@@ -209,7 +209,8 @@
   ],
   "validation": {
     "ok": true,
-    "unmatched": []
+    "unmatched": [],
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Move the Moggok's Right Eye branch into its own section marked unsolved, and name the item in Lenka's reward line."

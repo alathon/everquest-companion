@@ -1,50 +1,11 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Gans Paust (\"Hail Gans Paust\")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The page says the guild tunic is used for Fisherman Convert but does not say whether this quest needs that one first.",
-  "override": {
-    "steps": [
-      {
-        "id": "b0e95d52",
-        "kind": "talk",
-        "npc": "Gans Paust",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "Hail, Gans Paust",
-        "text": "Hail Gans Paust",
-        "zone": "Erudin"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Deepwater Knights",
-            "up": true
-          },
-          {
-            "faction": "High Council of Erudin",
-            "up": true
-          },
-          {
-            "faction": "Heretics",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "item": "a tattered note"
-          }
-        ],
-        "id": "ea634116",
-        "kind": "give",
-        "npc": "Gans Paust",
-        "order": 1,
-        "text": "Give a tattered note to Gans Paust",
-        "zone": "Erudin"
-      }
-    ]
-  },
   "page": "Guild Summons - Deepwater Cleric",
   "pageRev": 31923,
   "pageid": 15937,
@@ -102,14 +63,7 @@
       }
     ]
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "26bb4619987f",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+  "verdict": "agrees"
 }

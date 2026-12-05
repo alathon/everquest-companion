@@ -1,57 +1,12 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Mespha Tevalian (\"Say hail to Mespha Tevalian\")",
+    "a reward on a step: step \"Give a tattered note to Mespha Tevalian\": receives this robe the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The rules miss 2 thing(s) the page states: a step the rules lack: talk Mespha Tevalian (\"Say hail to Mespha Tevalian\"); step \"Give a tattered note to Mespha Tevalian\": receives this robe the rules lack",
-  "override": {
-    "steps": [
-      {
-        "id": "f8c894a9",
-        "kind": "talk",
-        "npc": "Mespha Tevalian",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "Hail, Mespha Tevalian",
-        "text": "Say hail to Mespha Tevalian",
-        "zone": "South Qeynos"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Order of Three",
-            "up": true
-          },
-          {
-            "faction": "Guards of Qeynos",
-            "up": true
-          },
-          {
-            "faction": "Bloodsabers",
-            "up": false
-          },
-          {
-            "faction": "Opal Dark Briar",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "item": "a tattered note"
-          }
-        ],
-        "id": "1546afcd",
-        "kind": "give",
-        "npc": "Mespha Tevalian",
-        "order": 1,
-        "receives": [
-          "this robe"
-        ],
-        "text": "Give a tattered note to Mespha Tevalian",
-        "zone": "South Qeynos"
-      }
-    ]
-  },
   "page": "Guild Summons - Hall of Sorcery Enchanter",
   "pageRev": 31965,
   "pageid": 15958,
@@ -114,8 +69,7 @@
       }
     ]
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "85c5e11cbdaa",
   "validation": {
     "ok": true,
@@ -124,6 +78,5 @@
       "item \"this robe\": not in our data"
     ]
   },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+  "verdict": "agrees"
 }

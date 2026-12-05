@@ -270,7 +270,7 @@
     "wikiFix": "Add a Checklist section: a line per turn-in naming the item (Piranha Tooth to Fiddy Bobick), and finish the unfinished quest-text note."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "d2c0d32573fb",
   "signals": [
     "uncoveredHandIn",
@@ -280,9 +280,7 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "count 4 of \"Piranha Tooth\": not stated with it on the page, dropped"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Add a Checklist section: a line per turn-in naming the item (Piranha Tooth to Fiddy Bobick), and finish the unfinished quest-text note."

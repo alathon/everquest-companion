@@ -1,24 +1,16 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Ostorm (\"Hail Ostorm and ask about the crystal and the memories\")",
+    "a warn: step \"Give Ruby to Ostorm\": warn \"Be warned that once exposed to the crystal, I can not reverse the effects.\" the rules lack",
+    "the giver position: giver at 430, -80 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
   "note": "The Summary's first bullet ends at 'a' with no item; the walkthrough names the Ruby. The page says the quest has been removed from EQL; the steps are written as the walkthrough gives them.",
   "override": {
-    "giverLoc": {
-      "x": -80,
-      "y": 430
-    },
-    "steps": [
-      {
-        "id": "e1d263bd",
-        "kind": "talk",
-        "npc": "Ostorm",
-        "order": 0,
-        "part": "Walkthrough",
-        "text": "Hail Ostorm and ask about the crystal and the memories",
-        "zone": "Temple of Solusek Ro"
-      },
+    "stepFacts": [
       {
         "factions": [
           {
@@ -30,21 +22,10 @@
             "up": false
           }
         ],
-        "gives": [
-          {
-            "item": "Ruby"
-          }
-        ],
         "id": "e7c60f15",
-        "kind": "give",
-        "npc": "Ostorm",
-        "order": 1,
-        "text": "Give Ruby to Ostorm",
-        "warn": "Be warned that once exposed to the crystal, I can not reverse the effects.",
-        "zone": "Temple of Solusek Ro"
+        "warn": "Be warned that once exposed to the crystal, I can not reverse the effects."
       },
       {
-        "coin": "50 gold",
         "factions": [
           {
             "faction": "Temple Of Sol Ro",
@@ -56,12 +37,7 @@
           }
         ],
         "id": "1a355801",
-        "kind": "give",
-        "npc": "Ostorm",
-        "optional": true,
-        "order": 2,
-        "text": "Give 50 gold to Ostorm",
-        "zone": "Temple of Solusek Ro"
+        "optional": true
       }
     ]
   },
@@ -140,7 +116,7 @@
     "wikiFix": "Finish the Summary's first bullet so it names the Ruby as the item given to Ostorm."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "0a049102bf28",
   "signals": [
     "factionHitNoStep"

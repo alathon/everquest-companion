@@ -1,5 +1,9 @@
 {
   "by": "ai",
+  "minor": [
+    "the no-step fallback draws it: a step the rules lack: talk Bregna (\"Say to Bregna that you want more help for Innoruuk\")",
+    "the no-step fallback draws it: a step the rules lack: give Bregna [Deathfist Slashed Belt, Spirit Pouch] (\"Give Bregna a Deathfist Slashed Belt\")"
+  ],
   "models": [
     "haiku"
   ],
@@ -9,51 +13,6 @@
       {
         "standing": "Apprehensive",
         "text": "Apprehensive or better is required for this quest."
-      }
-    ],
-    "steps": [
-      {
-        "id": "d9a4537e",
-        "kind": "talk",
-        "npc": "Bregna",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "Meez more help Innoruuk.",
-        "text": "Say to Bregna that you want more help for Innoruuk",
-        "zone": "Grobb"
-      },
-      {
-        "factions": [
-          {
-            "amount": 5,
-            "faction": "Dark Ones",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "Shadowknights of Night Keep",
-            "up": true
-          },
-          {
-            "amount": -1,
-            "faction": "Frogloks of Guk",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "item": "Deathfist Slashed Belt"
-          }
-        ],
-        "id": "5916cdb1",
-        "kind": "give",
-        "npc": "Bregna",
-        "order": 1,
-        "part": "Walkthrough",
-        "receives": [
-          "Spirit Pouch"
-        ],
-        "text": "Give Bregna a Deathfist Slashed Belt"
       }
     ]
   },
@@ -122,7 +81,7 @@
     ]
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "b87c01b60e6b",
   "signals": [
     "uncoveredHandIn",
