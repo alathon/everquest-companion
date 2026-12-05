@@ -1,0 +1,150 @@
+// The Pets tab's scoring and plan (src/shared/pets/): pet-specific weights, the class rule the
+// owner's test verified, slot counts, pet level. Rows are hand-built from the owner's real items
+// at their +N (the mockup's extraction, 2026-12-04).
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import type { GearRow } from '../src/shared/planner/gear'
+import { damageValue, itemValue, PET_WEIGHTS, tankValue } from '../src/shared/pets/petScore'
+import { petPlan, petUse, placeText, unusedText, petNotes, procLine, filterPetTable, petTableRows, type PetCandidate } from '../src/shared/pets/petPlan'
+import { ownedProcGems, procOfCopy, procSwapsFor, socketedProcGems } from '../src/shared/pets/petProcs'
+import { petBaseHit, petFamily, petLevelOf, petSlotCount, petTierAt, petRankOf } from '../src/shared/pets/petFacts'
+
+function row(name: string, slots: string[], classes: string[], stats: Record<string, number>): GearRow {
+  return { key: name.toLowerCase(), name, searchKey: name.toLowerCase(), slots, classes, races: ['ALL'], flags: [], quest: false, playerCrafted: false, stats, effects: [] } as unknown as GearRow
+}
+const withExtra = (r: GearRow, extra: Partial<GearRow>): GearRow => ({ ...r, ...extra })
+const cand = (r: GearRow, where = 'Bank 1, slot 1', worn = false): PetCandidate => ({ id: `${r.name}|${where}`, label: r.name, row: r, where, onPet: false, worn, proc: null })
+
+// Real items (stats at the copy's +N, the mockup's cands.json).
+const RUBICITE_BP = row('Rubicite Breastplate', ['CHEST'], ['WAR', 'CLR', 'PAL', 'RNG', 'SHD', 'BRD', 'ROG', 'SHM'], { AC: 34 })
+const RED_DRAGONSCALE = row('Red Dragonscale Armor', ['CHEST'], ['WAR', 'PAL', 'RNG', 'SHD', 'BRD', 'ROG'], { AC: 33, STR: 32 })
+const FANGOL = withExtra(row('Fangol', ['PRIMARY'], ['WAR'], { STR: 13, DEX: 20, STA: 20, DMG: 58, DELAY: 35 }), {
+  skill: '2H Slashing',
+  effects: [{ name: "Fangol's Breath", kind: 'combat', reqLevel: 50 }] as GearRow['effects']
+})
+const DAGAS = withExtra(row('Dagas', ['PRIMARY', 'SECONDARY'], ['WAR'], { AC: 32, HP: 160, STR: 9, AGI: 8, DMG: 17, DELAY: 21 }), { skill: '1H Slashing' })
+const BELT = row('Belt of the Four Winds', ['WAIST'], ['WAR'], { AC: 15, STR: 24, DEX: 16, HASTE: 51 })
+const MONSOON = withExtra(row('Monsoon, Sword of the Swiftwind', ['PRIMARY'], ['WAR'], { STR: 20, HASTE: 46, DMG: 40, DELAY: 30 }), { skill: '2H Slashing' })
+const SODE = row('Sode of Empowerment', ['SHOULDERS'], ['MNK'], { AC: 16, STR: 13, STA: 13, AGI: 13, DEX: 13 })
+const CHA_RING = row('Charm Ring', ['FINGER'], ['WAR'], { CHA: 30 })
+const MANA_EAR = row('Mana Earring', ['EAR'], ['WAR'], { INT: 10, WIS: 10, MP: 50 })
+
+const SHM = petFamily('shm')!
+const tier = petTierAt(SHM, 50)
+const ctx = { baseHit: petBaseHit(tier, 10), dw: (tier.dw ?? 0) / 100, casts: SHM.casts }
+const rule = { pairs: [SHM.pair], mine: ['WAR', 'MNK', 'SHM'] as never[] }
+
+test('RUBICITE NEVER WINS DAMAGE: pure armor adds no pet damage, so it scores 0 and is never picked for it', () => {
+  assert.equal(itemValue(RUBICITE_BP, 'damage', ctx), 0)
+  assert.ok(itemValue(RED_DRAGONSCALE, 'damage', ctx) > 0, 'STR adds a little damage')
+  const pool = [RUBICITE_BP, RED_DRAGONSCALE, FANGOL, BELT, DAGAS].map((r) => cand(r))
+  const picks = petPlan({ pool, slots: 5, mode: 'damage', ctx })
+  const chest = picks.find((p) => p.slot === 'CHEST' && !p.filler)
+  assert.equal(chest?.cand.row.name, 'Red Dragonscale Armor', 'the chest that adds damage, not the bigger AC')
+  assert.ok(!picks.some((p) => p.cand.row.name === 'Rubicite Breastplate' && !p.filler))
+})
+
+test('Damage gives the weapon first; with few slots pure armor never takes a damage slot', () => {
+  const pool = [RUBICITE_BP, FANGOL, BELT].map((r) => cand(r))
+  const picks = petPlan({ pool, slots: 2, mode: 'damage', ctx })
+  assert.deepEqual(picks.map((p) => p.cand.row.name), ['Fangol', 'Belt of the Four Winds'])
+})
+
+test('a spare slot in Damage takes the best tank item, marked filler, and the damage total ignores it', () => {
+  const pool = [RUBICITE_BP, FANGOL].map((r) => cand(r))
+  const picks = petPlan({ pool, slots: 4, mode: 'damage', ctx })
+  const filler = picks.find((p) => p.cand.row.name === 'Rubicite Breastplate')
+  assert.equal(filler?.filler, true)
+})
+
+test('weapon damage is ratio x 28 one-hand, x 42.5 two-hand; delay comes from the pet, not the weapon', () => {
+  const two = damageValue([{ slot: 'PRIMARY', row: withExtra(row('2h', ['PRIMARY'], ['WAR'], { DMG: 20, DELAY: 20 }), { skill: '2H Blunt' }) }], { baseHit: 40, dw: 0, casts: false })
+  assert.equal(two, PET_WEIGHTS.twoHand)
+  const one = damageValue([{ slot: 'PRIMARY', row: withExtra(row('1h', ['PRIMARY'], ['WAR'], { DMG: 20, DELAY: 20 }), { skill: '1H Blunt' }) }], { baseHit: 40, dw: 0, casts: false })
+  assert.equal(one, PET_WEIGHTS.oneHand)
+})
+
+test('haste does not add up: the highest worn haste counts', () => {
+  const a = damageValue([{ slot: 'WAIST', row: BELT }], ctx)
+  const both = damageValue([{ slot: 'WAIST', row: BELT }, { slot: 'PRIMARY', row: MONSOON }], ctx)
+  const monsoonAlone = damageValue([{ slot: 'PRIMARY', row: MONSOON }], ctx)
+  assert.ok(both < a + monsoonAlone, 'the second haste item adds only its weapon and STR')
+})
+
+test('CHA counts for nothing; mana stats only for a pet that casts', () => {
+  assert.equal(itemValue(CHA_RING, 'damage', ctx), 0)
+  assert.equal(itemValue(CHA_RING, 'tank', ctx), 0)
+  assert.ok(itemValue(MANA_EAR, 'damage', { ...ctx, casts: true }) > 0)
+  assert.equal(itemValue(MANA_EAR, 'damage', { ...ctx, casts: false }), 0)
+})
+
+test('tank counts AC, HP, STA, AGI and resists', () => {
+  assert.equal(tankValue([{ slot: 'CHEST', row: RUBICITE_BP }]), 34 * PET_WEIGHTS.tank.AC!)
+  const picks = petPlan({ pool: [RUBICITE_BP, RED_DRAGONSCALE].map((r) => cand(r)), slots: 1, mode: 'tank', ctx })
+  assert.equal(picks[0].cand.row.name, 'Rubicite Breastplate')
+})
+
+test('THE CLASS RULE (owner test 2026-12-04): the pet pair OR your current classes; else unused', () => {
+  assert.equal(petUse(FANGOL, rule), 'pet', 'WAR is the pet pair')
+  assert.equal(petUse(SODE, rule), 'you', 'MNK only, used through the MNK loadout')
+  assert.equal(petUse(SODE, { pairs: [SHM.pair], mine: ['WAR', 'SHM'] as never[] }), null, 'no MNK: red and unused')
+  assert.equal(unusedText(SODE), 'not used: needs MNK in your loadout')
+  const notes = petNotes(cand(SODE), null)
+  assert.equal(notes[0].kind, 'unused')
+})
+
+test('several pets: an item must suit every one of them', () => {
+  const twoPets = { pairs: [['WAR', 'BST'], ['WAR', 'ROG']] as never[], mine: ['MAG', 'BST'] as never[] }
+  const rogueOnly = row('Rogue Mask', ['FACE'], ['ROG'], { AC: 5 })
+  assert.equal(petUse(rogueOnly, twoPets), null, 'the warder cannot wear it and neither can you')
+  assert.equal(petUse(FANGOL, twoPets), 'pet')
+})
+
+const EARTHEN = withExtra(row('Earthen Blade', ['PRIMARY'], ['WAR'], { DMG: 10, DELAY: 30 }), { skill: '1H Slashing', effects: [{ name: 'Haste', kind: 'combat', reqLevel: 25 }] as GearRow['effects'] })
+const BY_KEY = new Map([FANGOL, EARTHEN].map((r) => [r.key, r]))
+
+test("THE PROC IS PER COPY: a socketed gem (the dump's -Slot10 row) is the live proc; else the base proc, worded as such", () => {
+  const carry = [
+    { name: 'Fangol +10', searchKey: '', location: 'General 11-Slot22', count: 1, lane: 'bags', line: 1 },
+    { name: 'Earthen Blade (Exaltation)', searchKey: '', location: 'General 11-Slot22-Slot10', count: 1, lane: 'bags', line: 2 },
+    { name: 'Fangol (Exaltation)', searchKey: '', location: 'KeyRing / Augmentation', count: 1, lane: 'keyring', line: 3 }
+  ]
+  const gems = socketedProcGems(carry)
+  assert.equal(gems.get('General 11-Slot22'), 'Earthen Blade')
+  const live = procOfCopy(FANGOL, gems.get('General 11-Slot22'), BY_KEY)
+  assert.deepEqual(live, { gem: 'Earthen Blade', effect: 'Haste', reqLevel: 25, socketed: true })
+  assert.equal(procLine(live, 46)?.text, 'Proc: Haste (Earthen Blade) needs 25')
+  const base = procOfCopy(FANGOL, undefined, BY_KEY)
+  assert.deepEqual(procLine(base, 46), { text: "Proc: Fangol's Breath (base) needs 50, pet 46; a swapped proc may differ", tooHigh: true })
+  // The item itself stays neutral: no note on it, and its score never counts the proc.
+  assert.deepEqual(petNotes(cand(FANGOL), 'pet'), [])
+  const owned = ownedProcGems(carry, BY_KEY)
+  assert.deepEqual(procSwapsFor(owned, 46).map((g) => g.name), ['Earthen Blade'], "Fangol's Breath needs 50: not offered for a 46 pet")
+  assert.equal(placeText(carry[1]), 'Bag 11, slot 22, proc socket')
+  assert.equal(placeText(carry[2]), 'Exaltations storage')
+})
+
+test('slots: 4 plus MAG 3, BST 3, NEC 2, ENC/DRU/SHM 1, SHD none, at most 12', () => {
+  assert.equal(petSlotCount(['WAR', 'MNK', 'SHM'] as never[]), 5)
+  assert.equal(petSlotCount(['MAG', 'BST', 'NEC'] as never[]), 12)
+  assert.equal(petSlotCount(['SHD'] as never[]), 4)
+})
+
+test('pet level: the spell pet level plus rank, capped at yours (Frenzied Spirit X at 50 is 46, as the Pet window showed)', () => {
+  assert.equal(tier.spell, 'Frenzied Spirit')
+  assert.equal(petLevelOf(tier, petRankOf(10), 50), 46)
+  assert.equal(petLevelOf(tier, 10, 40), 40)
+  assert.equal(petRankOf(undefined), 0)
+})
+
+test('place text and the storage search', () => {
+  assert.equal(placeText({ location: 'General 12-Slot13', lane: 'bags' }), 'Bag 12, slot 13')
+  assert.equal(placeText({ location: 'SharedBank1-Slot2', lane: 'bank' }), 'Shared bank 1, slot 2')
+  assert.equal(placeText({ location: 'KeyRing / Equipment', lane: 'keyring' }), 'Equipment key ring')
+  const rows = petTableRows([cand(FANGOL), cand(BELT, 'Worn: Waist', true), cand(SODE)], rule, ctx)
+  assert.deepEqual(filterPetTable(rows, 'ALL', 'haste', true).map((r) => r.cand.row.name), ['Belt of the Four Winds'])
+  assert.deepEqual(filterPetTable(rows, 'ALL', 'haste', false).map((r) => r.cand.row.name), [], 'what you wear stays out unless asked')
+  assert.deepEqual(filterPetTable(rows, 'PRIMARY', '', true).map((r) => r.cand.row.name), ['Fangol'])
+  assert.deepEqual(filterPetTable(rows, 'ALL', 'dex str', true).map((r) => r.cand.row.name).sort(), ['Belt of the Four Winds', 'Fangol', 'Sode of Empowerment'])
+})

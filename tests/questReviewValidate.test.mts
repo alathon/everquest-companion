@@ -155,3 +155,16 @@ test("a warn is the page's own words, at most 120 characters: an invented one is
   r.steps[1].warn = `Lenka ${'Stoutheart '.repeat(12)}`
   assert.match(validateReading(r, facCtx).validation.unresolved[0], /longer than 120 characters, dropped$/)
 })
+
+test("a note is held to the warn's bar: the page's own words, at most 120 characters, else dropped and listed", () => {
+  const r = lenkaReading()
+  r.steps[1].note = "at the Seafarer's Roost in East Freeport"
+  const ok = validateReading(r, facCtx)
+  assert.deepEqual(ok.validation, { ok: true, unmatched: [], unresolved: [] })
+  assert.equal(ok.fields.steps?.[1].note, "at the Seafarer's Roost in East Freeport")
+  r.steps[1].note = 'only while the moon is full'
+  const v = validateReading(r, facCtx)
+  assert.equal(v.validation.ok, true)
+  assert.equal(v.fields.steps?.[1].note, undefined)
+  assert.match(v.validation.unresolved[0], /^note "only while the moon is full": not the page's words \(only, while, moon\), dropped$/)
+})

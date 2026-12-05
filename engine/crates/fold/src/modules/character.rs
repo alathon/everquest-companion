@@ -15,6 +15,7 @@
 use crate::event::{Event, Kind};
 use crate::message_overlay::message_text_of;
 use crate::modules::gaps_locs::loc_of;
+use crate::modules::pet_gear::PetGearReader;
 use crate::EqModule;
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -68,6 +69,9 @@ pub struct CharacterModule {
     /// `set_character` been called yet", the inner is the ref it was called with — and the call
     /// itself moves the revision, so a `None` ref and no call at all publish different seqs.
     pending: Option<Option<Value>>,
+    /// The newest `/pet inventory check` (`pet_gear.rs`). Kept through a rebirth: nothing states
+    /// that a rebirth empties the pet inventory, and the check carries its own stamp.
+    pet_gear: PetGearReader,
 }
 
 impl CharacterModule {
@@ -79,6 +83,7 @@ impl CharacterModule {
             level: None,
             rev: 0,
             pending: Some(character),
+            pet_gear: PetGearReader::default(),
         }
     }
 
@@ -128,6 +133,7 @@ impl EqModule for CharacterModule {
         self.zone = None;
         self.locs.clear();
         self.level = None;
+        self.pet_gear.clear();
         self.rev += 1;
         // The construction ref lands here, once: `rev` IS the published `seq`, so the ORDER of the
         // two bumps is observable, and the composition root spends them as reset-then-setCharacter.
@@ -138,6 +144,9 @@ impl EqModule for CharacterModule {
     }
 
     fn on_event(&mut self, ev: &Event, _live: bool) {
+        if self.pet_gear.observe(ev) {
+            self.rev += 1;
+        }
         match ev.kind_of() {
             Kind::Epoch => {
                 // Character rebirth: the wiped character's level and zone say nothing about this
@@ -200,6 +209,13 @@ impl EqModule for CharacterModule {
                 serde_json::to_value(&self.locs).expect("a"),
             );
         }
+        // Absent until the first `/pet inventory check`.
+        if let Some(gear) = self.pet_gear.gear() {
+            state.insert(
+                "petGear".to_string(),
+                serde_json::to_value(gear).expect("a"),
+            );
+        }
         json!({ "seq": self.rev, "state": Value::Object(state) })
     }
 }
@@ -254,6 +270,33 @@ mod tests {
         assert!(
             m.snapshot()["state"].get("locs").is_none(),
             "any zone line, the same zone too, forgets them"
+        );
+    }
+
+    #[test]
+    fn a_pet_inventory_check_rides_the_snapshot_as_pet_gear() {
+        let mut m = CharacterModule::new(None);
+        m.reset();
+        assert!(
+            m.snapshot()["state"].get("petGear").is_none(),
+            "absent before a check"
+        );
+        let seq = m.snapshot()["seq"].clone();
+        m.on_event(
+            &loc("Your pet has the following items equipped:", 7_000),
+            false,
+        );
+        m.on_event(&loc("Primary: Fangol +10", 7_000), false);
+        let snap = m.snapshot();
+        assert_ne!(snap["seq"], seq, "a check moves the revision");
+        assert_eq!(
+            snap["state"]["petGear"],
+            serde_json::json!({ "ts": 7_000, "items": [{ "slot": "Primary", "name": "Fangol +10" }] })
+        );
+        m.reset();
+        assert!(
+            m.snapshot()["state"].get("petGear").is_none(),
+            "a reset forgets it"
         );
     }
 }

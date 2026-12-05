@@ -4,8 +4,15 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The page tells the quest in dialogue and bold lines with no step list; the parser kept only the pearl hand-in. The high Amiable Peace Keepers requirement sits under the Lumi line, so it is kept on that step rather than as a quest-wide gate.",
+  "note": "The page is a dialogue walkthrough with no checklist; the parser kept only the Pearl hand-in and a faction gate with no step. Emil's High Council and High Guard receipts read 'adjusted by 5?', so no amount is set for them.",
   "override": {
+    "factionGates": [
+      {
+        "faction": "Peace Keepers",
+        "standing": "Amiable",
+        "text": "You must have high Amiable faction with the PeaceKeepers to get this part"
+      }
+    ],
     "handIns": [
       {
         "item": "A Sealed Letter"
@@ -28,16 +35,17 @@
           "standing": "Amiable",
           "text": "You must have high Amiable faction with the PeaceKeepers to get this part"
         },
-        "id": "b82f4ea3",
+        "id": "6f987cb6",
         "kind": "talk",
+        "note": "located at -640, -90 in the Temple of Divine Light",
         "npc": "Lumi Stergnon",
         "order": 0,
         "part": "Walkthrough",
         "receives": [
           "A Sealed Letter"
         ],
-        "say": "I will retrieve the Peacekeeper staffs",
-        "text": "Tell Lumi Stergnon you will retrieve the Peacekeeper staffs; he gives a Sealed Letter",
+        "say": "I will retrieve the Peacekeeper staffs.",
+        "text": "Tell Lumi Stergnon you will retrieve the Peacekeeper staffs",
         "zone": "Erudin"
       },
       {
@@ -48,66 +56,70 @@
             "up": true
           },
           {
-            "amount": 5,
             "faction": "High Council of Erudin",
             "up": true
           },
           {
-            "amount": 5,
             "faction": "High Guard of Erudin",
             "up": true
           }
         ],
         "gate": {
           "standing": "Indifferent",
-          "text": "if you are not at least indifferent to Emil Parsini he will not accept the letter"
+          "text": "if you are not at least indifferent to Emil Parsini he will not accept the letter!"
         },
         "gives": [
           {
             "item": "A Sealed Letter"
           }
         ],
-        "id": "a4ce4f72",
+        "id": "8c738df6",
         "kind": "give",
+        "note": "located at 2119, 423 in a hut just outside of Erudin",
         "npc": "Emil Parsini",
         "order": 1,
         "part": "Walkthrough",
         "receives": [
           "Peacekeeper Staff"
         ],
-        "text": "Hand Emil Parsini the letter; he gives the Peacekeeper Staff",
+        "text": "Hand the letter to Emil Parsini",
         "zone": "Toxxulia Forest"
       },
       {
-        "id": "c296e544",
-        "kind": "loot",
+        "id": "6c74240f",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Pearl of Odus"
+          }
+        ],
+        "note": "ground spawns underwater in the harbor of Erudin at (-275, -460); (-215, -475); and (+5, -485)",
         "order": 2,
         "part": "Walkthrough",
-        "receives": [
-          "Pearl of Odus"
-        ],
-        "text": "Collect Pearl of Odus from the harbor underwater",
-        "warn": "Each Pearl is guarded by A sand shark that is about level 8",
+        "text": "Collect Pearls of Odus in the harbor of Erudin",
+        "warn": "None of the KoS sharks in the water see invisibility",
         "zone": "Erudin"
       },
       {
-        "id": "a0934462",
+        "id": "561b525d",
         "kind": "talk",
+        "note": "located at -70, +10 in The Cobbler in North Qeynos",
         "npc": "Gerault Takenmaul",
         "order": 3,
         "part": "Walkthrough",
         "say": "I need treant wood.",
-        "text": "Ask Gerault Takenmaul about treant wood; he sends you to Rodgar",
+        "text": "Ask Gerault Takenmaul about treant wood",
         "zone": "North Qeynos"
       },
       {
-        "id": "69bd43d8",
+        "id": "89a55327",
         "kind": "talk",
+        "note": "located at -80, -10 upstairs in The Cobbler in North Qeynos",
         "npc": "Rodgar the Tall",
         "order": 4,
         "part": "Walkthrough",
-        "say": "What favor?",
-        "text": "Ask Rodgar the Tall about treant wood and his favor",
+        "say": "I need treant wood.",
+        "text": "Ask Rodgar the Tall about treant wood",
         "zone": "North Qeynos"
       },
       {
@@ -139,15 +151,16 @@
             "item": "Pearl of Odus"
           }
         ],
-        "id": "e4163bba",
+        "id": "25d22ddc",
         "kind": "give",
+        "note": "It can be done at Apprehensive, possibly lower",
         "npc": "Rodgar the Tall",
         "order": 5,
         "part": "Walkthrough",
         "receives": [
           "Wooden Shards"
         ],
-        "text": "Hand Rodgar 4 Pearl of Odus for Wooden Shards",
+        "text": "Hand 4 Pearl of Odus to Rodgar the Tall",
         "zone": "North Qeynos"
       },
       {
@@ -173,7 +186,7 @@
             "item": "Wooden Shards"
           }
         ],
-        "id": "df1978d2",
+        "id": "106a03cf",
         "kind": "give",
         "npc": "Emil Parsini",
         "order": 6,
@@ -181,11 +194,11 @@
         "receives": [
           "Treant Resin"
         ],
-        "text": "Return Wooden Shards to Emil Parsini; he gives Treant Resin",
+        "text": "Hand the Wooden Shards to Emil Parsini",
         "zone": "Toxxulia Forest"
       },
       {
-        "id": "6a3cfc9a",
+        "id": "6b71c115",
         "kind": "craft",
         "needs": [
           {
@@ -200,7 +213,7 @@
         "receives": [
           "Peacekeeper Staff"
         ],
-        "text": "Combine Treant Resin and a Pearl of Odus in the Peacekeeper Staff container"
+        "text": "Combine the Treant Resin and a Pearl of Odus in the Peacekeeper Staff container"
       },
       {
         "factions": [
@@ -222,8 +235,9 @@
             "item": "Peacekeeper Staff"
           }
         ],
-        "id": "278aa4a2",
+        "id": "a005ba6b",
         "kind": "give",
+        "note": "or simply use the Staff",
         "npc": "Lumi Stergnon",
         "optional": true,
         "order": 8,
@@ -231,7 +245,7 @@
         "receives": [
           "Patchwork Armor"
         ],
-        "text": "Optional: hand the Peacekeeper Staff to Lumi Stergnon for faction, XP and a reward (or just use it)",
+        "text": "Hand the Peacekeeper Staff to Lumi Stergnon",
         "zone": "Erudin"
       }
     ]
@@ -247,11 +261,11 @@
     },
     "handIns": [
       {
-        "count": 4,
-        "item": "Pearl of Odus"
+        "item": "A Sealed Letter"
       },
       {
-        "item": "A Sealed Letter"
+        "count": 4,
+        "item": "Pearl of Odus"
       },
       {
         "item": "Wooden Shards"
@@ -264,14 +278,21 @@
     "pageRev": 198323,
     "prereqQuests": [],
     "problems": [
-      "Emil's name is written three ways: Emil Parsini (the link), Emil Parsinsi (Lumi's line) and Emil Parsin (the letter). The file uses the link.",
-      "Emil's first receipt reads 'adjusted by 5?' with a question mark; the amount 5 is taken from it.",
-      "The 'high Amiable' Peace Keepers requirement is written on the Lumi step; the page does not say whether it applies to the whole quest.",
-      "Emil asks for treant shards; the item he takes back is Wooden Shards.",
-      "Rodgar's step says it can be done at Apprehensive, possibly lower; that is a tip, not a written gate.",
-      "The craft needs a Pearl of Odus after the four given to Rodgar; the page does not say whether a fifth pearl is needed."
+      "The gate line spells the faction PeaceKeepers; the receipt lines spell it Peace Keepers.",
+      "Emil's receipts for High Council of Erudin and High Guard of Erudin read 'adjusted by 5?' with a question mark, so no amount is set for them.",
+      "Rodgar's gate reads 'Apprehensive, possibly lower', which is not one standing.",
+      "Two items are called Peacekeeper Staff: the container from Emil and the crafted staff from the combine.",
+      "Lumi's dialogue calls the woodworker Emil Parsinsi; the link and the letter say Emil Parsini."
     ],
     "steps": [
+      {
+        "kind": "talk",
+        "note": "located at -640, -90 in the Temple of Divine Light",
+        "npc": "Lumi Stergnon",
+        "part": "Walkthrough",
+        "text": "Hail Lumi Stergnon",
+        "zone": "Erudin"
+      },
       {
         "gate": {
           "faction": "Peace Keepers",
@@ -284,9 +305,17 @@
         "receives": [
           "A Sealed Letter"
         ],
-        "say": "I will retrieve the Peacekeeper staffs",
-        "text": "Tell Lumi Stergnon you will retrieve the Peacekeeper staffs; he gives a Sealed Letter",
+        "say": "I will retrieve the Peacekeeper staffs.",
+        "text": "Accept the Peacekeeper staff retrieval from Lumi Stergnon",
         "zone": "Erudin"
+      },
+      {
+        "kind": "talk",
+        "note": "located at 2119, 423 in a hut just outside of Erudin",
+        "npc": "Emil Parsini",
+        "part": "Walkthrough",
+        "text": "Hail Emil Parsini",
+        "zone": "Toxxulia Forest"
       },
       {
         "factions": [
@@ -294,21 +323,11 @@
             "amount": 5,
             "faction": "Merchants of Erudin",
             "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "High Council of Erudin",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "High Guard of Erudin",
-            "up": true
           }
         ],
         "gate": {
           "standing": "Indifferent",
-          "text": "if you are not at least indifferent to Emil Parsini he will not accept the letter"
+          "text": "if you are not at least indifferent to Emil Parsini he will not accept the letter!"
         },
         "gives": [
           {
@@ -321,33 +340,38 @@
         "receives": [
           "Peacekeeper Staff"
         ],
-        "text": "Hand Emil Parsini the letter; he gives the Peacekeeper Staff",
+        "text": "Hand the letter to Emil Parsini",
         "zone": "Toxxulia Forest"
       },
       {
         "kind": "get",
-        "part": "Walkthrough",
-        "receives": [
-          "Pearl of Odus"
+        "needs": [
+          {
+            "item": "Pearl of Odus"
+          }
         ],
-        "text": "Collect Pearl of Odus from the harbor underwater",
-        "warn": "Each Pearl is guarded by A sand shark that is about level 8",
+        "note": "ground spawns underwater in the harbor of Erudin at (-275, -460); (-215, -475); and (+5, -485)",
+        "part": "Walkthrough",
+        "text": "Collect Pearls of Odus from the harbor of Erudin",
+        "warn": "None of the KoS sharks in the water see invisibility",
         "zone": "Erudin"
       },
       {
         "kind": "talk",
+        "note": "located at -70, +10 in The Cobbler in North Qeynos",
         "npc": "Gerault Takenmaul",
         "part": "Walkthrough",
-        "say": "I need treant wood",
-        "text": "Ask Gerault Takenmaul about treant wood; he sends you to Rodgar",
+        "say": "I need treant wood.",
+        "text": "Ask Gerault Takenmaul about treant wood",
         "zone": "North Qeynos"
       },
       {
         "kind": "talk",
+        "note": "located at -80, -10 upstairs in The Cobbler in North Qeynos",
         "npc": "Rodgar the Tall",
         "part": "Walkthrough",
-        "say": "What favor?",
-        "text": "Ask Rodgar the Tall about treant wood and his favor",
+        "say": "I need treant wood.",
+        "text": "Ask Rodgar the Tall about treant wood",
         "zone": "North Qeynos"
       },
       {
@@ -373,6 +397,10 @@
             "up": true
           }
         ],
+        "gate": {
+          "standing": "Apprehensive",
+          "text": "It can be done at Apprehensive, possibly lower."
+        },
         "gives": [
           {
             "count": 4,
@@ -380,12 +408,13 @@
           }
         ],
         "kind": "give",
+        "note": "You can fill your bags with Pearl of Odus and turn them all in, 4 at a time",
         "npc": "Rodgar the Tall",
         "part": "Walkthrough",
         "receives": [
           "Wooden Shards"
         ],
-        "text": "Hand Rodgar 4 Pearl of Odus for Wooden Shards",
+        "text": "Hand 4 Pearl of Odus to Rodgar the Tall",
         "zone": "North Qeynos"
       },
       {
@@ -417,7 +446,7 @@
         "receives": [
           "Treant Resin"
         ],
-        "text": "Return Wooden Shards to Emil Parsini; he gives Treant Resin",
+        "text": "Hand the Wooden Shards to Emil Parsini",
         "zone": "Toxxulia Forest"
       },
       {
@@ -457,20 +486,21 @@
           }
         ],
         "kind": "give",
+        "note": "or simply use the Staff",
         "npc": "Lumi Stergnon",
         "optional": true,
         "part": "Walkthrough",
         "receives": [
           "Patchwork Armor"
         ],
-        "text": "Optional: hand the Peacekeeper Staff to Lumi Stergnon for faction, XP and a reward (or just use it)",
+        "text": "Hand the Peacekeeper Staff to Lumi Stergnon",
         "zone": "Erudin"
       }
     ],
-    "wikiFix": "Add a Checklist section with the letter, pearl, shards and resin steps, and name the Peace Keepers requirement as a quest-level faction line."
+    "wikiFix": "Remove the question marks from the 'adjusted by 5?' receipt lines and write the gate as Peace Keepers."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "b956beb37cd7",
   "signals": [
     "uncoveredHandIn",
@@ -486,5 +516,5 @@
     ]
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section with the letter, pearl, shards and resin steps, and state the Peace Keepers requirement as a quest-level faction line. Spell Emil Parsini the same way in Lumi's line and the letter."
+  "wikiFix": "Add a Checklist section: Say 'I will retrieve the Peacekeeper staffs' to [[Lumi Stergnon]] (requires Amiable with [[Peace Keepers]]; to receive A Sealed Letter); Give A Sealed Letter to [[Emil Parsini]] (to receive Peacekeeper Staff); Loot [[Pearl of Odus]]; Give 4 [[Pearl of Odus]] to [[Rodgar the Tall]] (to receive [[Wooden Shards]]); Give [[Wooden Shards]] to [[Emil Parsini]] (to receive Treant Resin); Combine; Give the staff to [[Lumi Stergnon]]. Remove the '?' from the 'adjusted by 5?' lines, write PeaceKeepers as Peace Keepers, and fix Emil Parsinsi in Lumi's dialogue."
 }

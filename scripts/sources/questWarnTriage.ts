@@ -10,8 +10,10 @@
  *     with no content is DROPPED;
  *   - anything else is a quiet `note`, a tip the page states (`Duggin Scumber is a fast runner.`,
  *     `large Qeynos faction hits`: a faction fact is the faction marks' business, not a danger).
- * A step that already has a `note` keeps it; triage never writes over one.
+ * A step that already has a `note` (an AI reading's, READER.md) keeps it; a warn that is no danger joins
+ * it (`joinNotes`: one fact is said once), never writes over it.
  */
+import { joinNotes } from '../../src/shared/quests/questStepRole'
 
 export interface DangerShape {
   name: string
@@ -91,11 +93,11 @@ export function triageWarn(text: string): WarnTriage {
   return { kind: 'note' }
 }
 
-/** One step with its `warn` triaged: kept, moved to `note`, or dropped. */
+/** One step with its `warn` triaged: kept, moved to (or joined onto) `note`, or dropped. */
 export function withTriagedWarn<S extends { warn?: string; note?: string }>(s: S): S {
   if (s.warn === undefined) return s
   const t = triageWarn(s.warn)
   if (t.kind === 'danger') return s
   const { warn, ...rest } = s
-  return (t.kind === 'note' && rest.note === undefined ? { ...rest, note: warn } : rest) as S
+  return (t.kind === 'note' ? { ...rest, note: joinNotes(rest.note, warn) } : rest) as S
 }

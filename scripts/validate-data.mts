@@ -125,16 +125,20 @@ function stepHitProblems(s: QuestStep): string[] {
   return out
 }
 
-/** A one-line text of at most 120 characters, or what is wrong with it. */
-const lineProblem = (what: string, text: string | undefined): string[] =>
-  text !== undefined && (text.trim() === '' || text.length > 120 || text.includes('\n')) ? [`a ${what} that is empty, longer than 120 characters or more than one line`] : []
+/** A one-line text of at most `max` characters, or what is wrong with it. */
+const lineProblem = (what: string, text: string | undefined, max = 120): string[] =>
+  text !== undefined && (text.trim() === '' || text.length > max || text.includes('\n')) ? [`a ${what} that is empty, longer than ${String(max)} characters or more than one line`] : []
+
+/** A note holds at most two short facts: an AI reading's own `note` and a tip the triage moved out of its
+ *  `warn` (questWarnTriage.ts `withTriagedWarn` joins them), each at most 120 characters, and the sentence end between. */
+const NOTE_MAX = 2 * 120 + 2
 
 /** A warn is a danger of questWarnTriage.ts' closed list; warn and note are short single lines. */
 function stepTextProblems(s: QuestStep): string[] {
   return [
     ...lineProblem('warn', s.warn),
     ...(s.warn !== undefined && triageWarn(s.warn).kind !== 'danger' ? ['a warn that states no danger shape (questWarnTriage.ts)'] : []),
-    ...lineProblem('note', s.note)
+    ...lineProblem('note', s.note, NOTE_MAX)
   ]
 }
 

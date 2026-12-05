@@ -30,7 +30,7 @@ Checklist form: the `quest-review` skill (`.claude/skills/quest-review/SKILL.md`
   moved. An owner or AI override that states a gate's faction wins (a named gate is never renamed); that
   is the route for a gate the rule leaves unnamed or names wrong, never a hand edit of the data.
 - A step's `role` (2026-12-03; first run 2026-12-04, below): on a line that names no NPC or item,
-  `action` or `advice` (READER.md; owner: "the app only needs to show ACTION items"). Never compared, so
+  `action`, `advice` or (since 2026-12-04, "Story lines" below) `story` (READER.md; owner: "the app only needs to show ACTION items"). Never compared, so
   it makes no override and sends no page to a judge; outside `rulesHash` (no rule step states one, so
   no stored hash moved and nothing became due: `status` unchanged). The pack carries a stored reading's
   labels onto the steps they pair with at the page's current revision (`withReadingRoles`,
@@ -58,41 +58,38 @@ Checklist form: the `quest-review` skill (`.claude/skills/quest-review/SKILL.md`
   subagents so in the prompt fixed all 5. Tokens (subagent totals, input and output, every turn):
   Haiku 1.56M, Sonnet 0.79M for the 68 pages; `prepare` estimated 248k of reader wikitext.
 - Story lines (owner 2026-12-04: "filter them out, but make sure our AI agents extract anything important from
-  it"). App side built (`src/shared/quests/questStoryNote.ts`, BRANCH_NOTES "STORY IS NO NOTE"): a closed-shape
-  filter drops a note sentence that only tells the story and says nothing a later step does not. READER.md is
-  NOT changed yet (a review was running on its own branch); this is what it should say, to adopt on the next
-  branch that touches the review:
-  - What the reader does today: `role` (READER.md, the `role` bullet) is only `action` / `advice`, and its
-    `advice` examples include `"(narrative, not required)"`: story is filed with tips, never told apart. `text`
-    is "the step in a few words", and the reader writes the story into it: all 15 notes the filter dropped on
-    2026-12-04 sit on `stepsFrom: ai` pages, cut by the app from the reader's own `text` ("Tell Priestess Jahnda
-    ...; she sends you to Nomsoe Jusagta", "Hand Blixkin Entopop the legs off Terrorantula; the author got no
-    reward", "...; he tosses the teeth into a cask and gives his thanks").
-  - `text`: the act only. Never append what the NPC says or does in reply, what it hands back (the step's
-    `receives` says it), or the page writer's own tale.
-  - Pull out every fact the story carries before dropping it: an NPC or place the player must go to that no step
-    names becomes its own step (`talk` / `travel` with `npc` / `zone`: Mammoth Tusks' "he sends you to Loveal
-    S`Nez" is the only pointer to her); an item asked for goes on the step that hands it over (`gives`) or a `get`
-    step (`needs`); a danger is `warn` (as now); a time, a spawn or despawn, a condition, a place detail ("inside
-    the Lion's Mane", "at night only", "he runs west and drops a bag") goes in a new step key `note` (at most 120
-    characters, the page's words, checked like `warn` by `warnFault`).
-  - `role: "story"` on a line that names no NPC or item and only tells the story ("(narrative, not required)",
-    "LOTS of running around and giving people stuff"): move that example out of `advice`.
-  - Code to change with it: READER.md (the `role` and `text` bullets, one worked-example line);
-    `questReviewSchema.ts` (`role: oneOf(['action', 'advice', 'story'])` and `ReaderStep.role`, the `note`
-    key) together with `QuestStep.role` in types.ts (the two types are assigned to each other: widening one alone
-    fails `tsc`); the app's read already takes `'story'` (`QuestStatedRole`, questStepRole.ts) and the store
-    carries a reading's labels as they are (`withReadingRoles`). Both stay outside `rulesHash`, so no stored hash moves; labels need new readings (the
-    12 pages with a dropped note: Azraxs' Legacy, Blessed Oil Quest, Drolvarg Teeth, Peacekeeper Staff Quest,
-    Polar Bear Cloak Quest, Ranger Epic Quest, Taxes, Telescope Lenses, Terrorantula Quest, The Broodling,
-    Tribunal Initiate, Vasty Deep Water; plus the 49 pages of the `role` bullet), the owner's call.
-  - Which wins in the app: an AI `role: 'story'` drops the line before any rule (built). An AI `advice` does NOT
-    beat the filter today, because READER.md still files narrative under `advice`; once READER.md has `story`,
-    make `advice` skip the filter (`questStepRole.ts`, the advice line's `withoutStory`) so the reader's
-    judgement wins on a line it labelled. An AI `note` (once in the schema) is shown as written, never sifted:
-    it is the reader's chosen fact, validated against the page. A linked step's tail comes from `text`, so a
-    reader that keeps `text` to the act leaves the filter nothing to cut; the filter then serves rule-read pages
-    and readings stored before the change.
+  it"). App side: `src/shared/quests/questStoryNote.ts` (BRANCH_NOTES "STORY IS NO NOTE"), a closed-shape filter
+  that drops a note sentence which only tells the story and says nothing a later step does not. AI side (built
+  2026-12-04, branch `quest-story-label-1204`):
+  - READER.md: `text` is the act only (never what the NPC says or hands back, never the writer's tale); before
+    story is left out, every fact in it is taken: a pointer to an NPC or place no step names becomes its own
+    `talk` / `travel` step, an asked item goes on its step's `gives` / `needs`, a danger is `warn`, a time, spawn,
+    condition or place detail is the step key `note` (at most 120 characters, the page's words); where an NPC
+    roams is a `note` on the step that meets him, never steps of its own, and a writer's own tale gives facts,
+    never steps. `role` takes `story` for a line that only tells the story ("(narrative, not required)", "LOTS of
+    running around"). JUDGE.md names the same keys.
+  - Code: `STEP_ROLES` / `ReaderStep.role` in questReviewSchema.ts and `QuestStep.role` in types.ts widened
+    together; `note` in the step schema, held to `warnFault` like `warn` (questReviewValidate.ts: dropped and
+    listed, never a rejection). Never compared and outside `rulesHash` (no stored hash moved): the store carries a
+    reading's `note`s onto the paired steps with its labels (`withReadingRoles`, joined to the step's own by
+    `joinNotes`); an override's own steps carry theirs. `withTriagedWarn` joins a warn that is no danger to a
+    stated note (it used to drop it); a stored note may therefore hold two short facts (validate-data `NOTE_MAX`,
+    2 x 120 + 2). In the app a reader's `advice` keeps its whole line as its note, unsifted (questStepRole.ts
+    `heldWords`), and `story` drops the line; the filter keeps serving rule-read text (an override's paired steps
+    keep the RULES' text, `toOverrideSteps`) and readings stored before the brief changed.
+  - The run (2026-12-04): `prepare --audit=0 --pages=` of the 12 pages whose note the filter had cut (Azraxs'
+    Legacy, Blessed Oil Quest, Drolvarg Teeth, Peacekeeper Staff Quest, Polar Bear Cloak Quest, Ranger Epic Quest,
+    Taxes, Telescope Lenses, Terrorantula Quest, The Broodling, Tribunal Initiate, Vasty Deep Water): 12 overrides
+    re-decided (9 additive, 3 judged), 0 flagged. On them the filter now cuts 0 story sentences (14 before; 34 are
+    left on other pages, mostly hand-backs "He gives X"); Ranger Epic's "LOTS of running around" carries `story`;
+    the facts stay (Nomsoe and Rodgar are steps, Bidl's "at night", Phiz's Filthy Towel as the Reward). Only these
+    12 pages changed in the pack. Readers now write many places as `note`s (a /loc, "in the Erudin City Library").
+  - Traps: Polar Bear's first reading turned the writer's tale of Karg's path into three "Track Karg's Loop" steps;
+    the roaming / tale line in READER.md came from it and one retry read the page as 2 steps. Blessed Oil's reading
+    keeps a "Hail Whysia Flock" step from the page's dialogue (the night stand-in; harmless, left). The first
+    `finish` failed validate-data on four 121 to 148 character notes (a reader note joined to a triaged tip), the
+    reason for `NOTE_MAX`. Tokens (subagent totals, input and output, every turn): Haiku 386k (two batches 179k and
+    157k, the Polar Bear retry 50k), Sonnet 140k (one batch of 3); `prepare` estimated 42k of reader wikitext.
 - The danger mark means something that can hurt the player (owner, 2026-12-02). Every `warn`, rule or
   reading, is triaged on the final steps (`questWarnTriage.ts`, run by `withPageFacts`): it stays only
   in a shape of a closed list (an attack, aggro, KOS, being killed, guards that assist; items lost,

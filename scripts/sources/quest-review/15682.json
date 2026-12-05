@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "Jinkus says 'Go to Holana' for work, but Holana is named nowhere else on the page; the steps follow Cindl and Greta instead. The Wanted Poster is written in plain words, not linked, and the reader used the name as the Dun line gives it.",
+  "note": "Holana has no location on the page and the page does not say she is needed; her step is optional and has no zone. Cindl's and Greta's zones are not named; Mac's Kilts and McDaniels Smokes & Spirits are shops, not zones. Jinkus's last line says 'Soandso' where the player's name would be. The Wanted Poster is not named as a receipt; the step is read from 'take this wanted poster to Dun'.",
   "override": {
     "handIns": [
       {
@@ -21,49 +21,61 @@
     ],
     "steps": [
       {
-        "id": "36a42e88",
-        "kind": "travel",
+        "id": "26a4d65f",
+        "kind": "talk",
+        "note": "inside the Temple of the Tribunal (/loc 315, 444)",
         "npc": "Jinkus Felligan",
         "order": 0,
         "part": "Walkthrough",
-        "text": "Find Jinkus Felligan inside the Temple of the Tribunal in Halas",
+        "say": "I am new to the shamans of justice.",
+        "text": "Hail Jinkus Felligan and say you are new to the shamans of justice",
         "zone": "Halas"
       },
       {
-        "id": "d756c75b",
+        "id": "c9cbbda3",
         "kind": "talk",
-        "npc": "Jinkus Felligan",
+        "npc": "Holana",
+        "optional": true,
         "order": 1,
         "part": "Walkthrough",
+        "say": "Jinkus sent",
+        "text": "Go to Holana for work"
+      },
+      {
+        "id": "717df27a",
+        "kind": "talk",
+        "npc": "Jinkus Felligan",
+        "order": 2,
+        "part": "Walkthrough",
         "say": "I will make a delivery.",
-        "text": "Say 'I will make a delivery.' to Jinkus Felligan",
+        "text": "Accept the wanted poster delivery from Jinkus Felligan",
         "zone": "Halas"
       },
       {
-        "id": "594ab842",
+        "id": "bddcf9e4",
         "kind": "talk",
+        "note": "behind the counter inside Mac's Kilts (/loc 271, -172); you can start the quest here",
         "npc": "Cindl",
-        "order": 2,
+        "order": 3,
         "part": "Walkthrough",
         "receives": [
           "Mammoth Hide Parchment"
         ],
         "say": "I need a mammoth hide parchment.",
-        "text": "Ask Cindl for a mammoth hide parchment",
-        "zone": "Qeynos"
+        "text": "Ask Cindl for mammoth hide parchment"
       },
       {
-        "id": "05a2fbdd",
+        "id": "c885c7de",
         "kind": "talk",
+        "note": "close to the oven outside McDaniels Smokes & Spirits (/loc 280, -327)",
         "npc": "Greta Terrilon",
-        "order": 3,
+        "order": 4,
         "part": "Walkthrough",
         "receives": [
           "Vial of Datura Ink"
         ],
         "say": "I need some ink.",
-        "text": "Ask Greta Terrilon for some ink",
-        "zone": "Qeynos"
+        "text": "Ask Greta Terrilon for ink"
       },
       {
         "factions": [
@@ -96,24 +108,25 @@
             "item": "Mammoth Hide Parchment"
           }
         ],
-        "id": "a8257cb6",
+        "id": "39d7d041",
         "kind": "give",
         "npc": "Jinkus Felligan",
-        "order": 4,
+        "order": 5,
         "part": "Walkthrough",
         "receives": [
           "Wanted Poster"
         ],
-        "text": "Return to Jinkus Felligan and hand him the vial of ink and the parchment",
+        "text": "Hand the vial of ink and the parchment to Jinkus Felligan",
         "zone": "Halas"
       },
       {
-        "id": "be368b77",
+        "id": "c84c2282",
         "kind": "travel",
-        "order": 5,
+        "note": "through Everfrost Peaks, Blackburrow, Qeynos Hills, and North Qeynos",
+        "order": 6,
         "part": "Walkthrough",
         "role": "action",
-        "text": "Make the run through Everfrost Peaks, Blackburrow, Qeynos Hills, and North Qeynos to the bank in South Qeynos",
+        "text": "Make the run to the bank in South Qeynos",
         "zone": "South Qeynos"
       },
       {
@@ -122,15 +135,16 @@
             "item": "Wanted Poster"
           }
         ],
-        "id": "cb64795b",
+        "id": "8de54895",
         "kind": "give",
+        "note": "just outside the bank (/loc 320, -453), a barbarian guard",
         "npc": "Dun",
-        "order": 6,
+        "order": 7,
         "part": "Walkthrough",
         "receives": [
           "List of Qeynos Most Wanted"
         ],
-        "text": "Hand Dun the Wanted Poster",
+        "text": "Hand the Wanted Poster to Dun",
         "zone": "South Qeynos"
       },
       {
@@ -161,15 +175,15 @@
             "item": "List of Qeynos Most Wanted"
           }
         ],
-        "id": "cbcbcac0",
+        "id": "151f0c11",
         "kind": "give",
         "npc": "Jinkus Felligan",
-        "order": 7,
+        "order": 8,
         "part": "Walkthrough",
         "receives": [
           "Initiate Symbol of the Tribunal"
         ],
-        "text": "Hand Jinkus Felligan the List of Qeynos Most Wanted",
+        "text": "Hand the List of Qeynos Most Wanted to Jinkus Felligan",
         "zone": "Halas"
       }
     ]
@@ -201,46 +215,58 @@
     "pageRev": 126926,
     "prereqQuests": [],
     "problems": [
-      "Jinkus says 'Go to Holana' for work, but Holana is named nowhere else on the page; the steps follow Cindl and Greta instead.",
-      "The Wanted Poster is written in plain words, not linked, and the reader used the name as the Dun line gives it."
+      "Holana has no location on the page and the page does not say she is needed; her step is optional and has no zone.",
+      "Cindl's and Greta's zones are not named; Mac's Kilts and McDaniels Smokes & Spirits are shops, not zones.",
+      "Jinkus's last line says 'Soandso' where the player's name would be.",
+      "The Wanted Poster is not named as a receipt; the step is read from 'take this wanted poster to Dun'."
     ],
     "steps": [
       {
-        "kind": "travel",
+        "kind": "talk",
+        "note": "inside the Temple of the Tribunal (/loc 315, 444)",
         "npc": "Jinkus Felligan",
         "part": "Walkthrough",
-        "text": "Find Jinkus Felligan inside the Temple of the Tribunal in Halas",
+        "say": "I am new to the shamans of justice.",
+        "text": "Hail Jinkus Felligan and say you are new to the shamans of justice",
         "zone": "Halas"
+      },
+      {
+        "kind": "talk",
+        "npc": "Holana",
+        "optional": true,
+        "part": "Walkthrough",
+        "say": "Jinkus sent",
+        "text": "Go to Holana for work"
       },
       {
         "kind": "talk",
         "npc": "Jinkus Felligan",
         "part": "Walkthrough",
         "say": "I will make a delivery.",
-        "text": "Say 'I will make a delivery.' to Jinkus Felligan",
+        "text": "Accept the wanted poster delivery from Jinkus Felligan",
         "zone": "Halas"
       },
       {
         "kind": "talk",
+        "note": "behind the counter inside Mac's Kilts (/loc 271, -172); you can start the quest here",
         "npc": "Cindl",
         "part": "Walkthrough",
         "receives": [
           "Mammoth Hide Parchment"
         ],
         "say": "I need a mammoth hide parchment.",
-        "text": "Ask Cindl for a mammoth hide parchment",
-        "zone": "Qeynos"
+        "text": "Ask Cindl for mammoth hide parchment"
       },
       {
         "kind": "talk",
+        "note": "close to the oven outside McDaniels Smokes & Spirits (/loc 280, -327)",
         "npc": "Greta Terrilon",
         "part": "Walkthrough",
         "receives": [
           "Vial of Datura Ink"
         ],
         "say": "I need some ink.",
-        "text": "Ask Greta Terrilon for some ink",
-        "zone": "Qeynos"
+        "text": "Ask Greta Terrilon for ink"
       },
       {
         "factions": [
@@ -279,14 +305,15 @@
         "receives": [
           "Wanted Poster"
         ],
-        "text": "Return to Jinkus Felligan and hand him the vial of ink and the parchment",
+        "text": "Hand the vial of ink and the parchment to Jinkus Felligan",
         "zone": "Halas"
       },
       {
         "kind": "travel",
+        "note": "through Everfrost Peaks, Blackburrow, Qeynos Hills, and North Qeynos",
         "part": "Walkthrough",
         "role": "action",
-        "text": "Make the run through Everfrost Peaks, Blackburrow, Qeynos Hills, and North Qeynos to the bank in South Qeynos",
+        "text": "Make the run to the bank in South Qeynos",
         "zone": "South Qeynos"
       },
       {
@@ -296,12 +323,13 @@
           }
         ],
         "kind": "give",
+        "note": "just outside the bank (/loc 320, -453), a barbarian guard",
         "npc": "Dun",
         "part": "Walkthrough",
         "receives": [
           "List of Qeynos Most Wanted"
         ],
-        "text": "Hand Dun the Wanted Poster",
+        "text": "Hand the Wanted Poster to Dun",
         "zone": "South Qeynos"
       },
       {
@@ -338,13 +366,13 @@
         "receives": [
           "Initiate Symbol of the Tribunal"
         ],
-        "text": "Hand Jinkus Felligan the List of Qeynos Most Wanted",
+        "text": "Hand the List of Qeynos Most Wanted to Jinkus Felligan",
         "zone": "Halas"
       }
     ],
-    "wikiFix": "Name Holana in a step or remove the Holana line, and link the Wanted Poster."
+    "wikiFix": "Give Holana's location or drop the Holana line, and name the zones for the Cindl and Greta steps."
   },
-  "reason": "prose",
+  "reason": "missing",
   "reviewedAt": "2026-12-05",
   "rulesHash": "2e6ee7cc4575",
   "signals": [
@@ -354,9 +382,10 @@
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "item \"Wanted Poster\": not in our data"
+      "item \"Wanted Poster\": not in our data",
+      "npc \"Holana\": not in our data"
     ]
   },
   "verdict": "override",
-  "wikiFix": "Name Holana in a step or remove the Holana line, and link the Wanted Poster."
+  "wikiFix": "Give Holana's location or drop the Holana line, and name the zones for the Cindl and Greta steps."
 }

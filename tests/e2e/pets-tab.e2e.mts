@@ -1,0 +1,122 @@
+/**
+ * Headless Electron spec for RESEARCH > PETS, the Pet Den (fork #18, owner 2026-12-04).
+ *
+ * The values are pinned without a window in tests/petPlan.test.mts (pet scoring, the class rule,
+ * the plan, procs, the search) and engine `pet_gear.rs` (the `/pet inventory check` block). This
+ * spec proves only the WIRING a real app adds:
+ *   - the nav row opens the tab (a lazy chunk);
+ *   - a `/pet inventory check` block appended to the log reaches "Wearing now" with its stamp;
+ *   - the `/outputfile inventory` dump reaches the storage table, and the search narrows it;
+ *   - the plan card draws, and the pet picker reaches it;
+ *   - the check survives a reload;
+ *   - the gear index reaches the pet wishlist;
+ *   - an out-link opens its tab (Pet buffs to Buffs) and the nav brings the Pet Den back;
+ *   - the Pet facts section draws.
+ *
+ * Run: `npm run test:e2e -- pets-tab`.
+ */
+import type { Page } from 'playwright-core'
+import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
+import { mainWindow } from './appWindow.mjs'
+import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
+
+const NAV = '[data-testid="nav-pets"]'
+const VIEW = '[data-testid="pets-view"]'
+const WORN_ROW = '[data-testid="pets-worn-row"]'
+const STORAGE_ROW = '[data-testid="pets-storage-row"]'
+const PLAN_ROW = '[data-testid="pets-plan-row"]'
+const SEARCH = '[data-testid="pets-search"]'
+
+const appears = (p: Page, sel: string, ms = 30_000): Promise<boolean> =>
+  p.waitForSelector(sel, { timeout: ms }).then(
+    () => true,
+    () => false
+  )
+
+async function openTab(p: Page): Promise<boolean> {
+  if (!check('the app lands on the nav', await appears(p, NAV, 60_000))) return false
+  await p.click(NAV, { timeout: 30_000 })
+  return check('Research > Pets opens the Pet Den', await appears(p, VIEW))
+}
+
+async function stepCheckReachesWearing(p: Page, log: FixtureLog): Promise<void> {
+  check('before a check the tab says how to get one', await appears(p, '[data-testid="pets-no-check"]', 15_000))
+  const at = new Date()
+  log.appendAt(at, 'Your pet has the following items equipped:', 'Primary: Fangol +10', 'Chest: Red Dragonscale Armor +6', 'Shoulders: Sode of Empowerment +6')
+  log.appendAt(new Date(at.getTime() + 2_000), 'You say, \'done\'')
+  const rows = await settle(() => countOf(p, WORN_ROW), (n) => n === 3, { timeoutMs: 30_000 })
+  check('the /pet inventory check block reaches Wearing now', rows === 3, `rows ${String(rows)}`)
+  const stampText = await p.$eval('[data-testid="pets-checked"]', (el) => (el as HTMLElement).innerText).catch(() => '')
+  check('Wearing now says when it was checked', stampText.startsWith('checked '), stampText)
+}
+
+async function stepDumpReachesStorage(p: Page): Promise<void> {
+  const n = await settle(() => countOf(p, STORAGE_ROW), (c) => c > 0, { timeoutMs: 30_000 })
+  check('the inventory dump reaches the storage table', n > 0, `rows ${String(n)}`)
+  await p.fill(SEARCH, 'zzzz-no-such-item')
+  check('the search narrows the table', (await settle(() => countOf(p, STORAGE_ROW), (c) => c === 0, { timeoutMs: 8_000 })) === 0)
+  await p.fill(SEARCH, '')
+  check('clearing the search brings the rows back', (await settle(() => countOf(p, STORAGE_ROW), (c) => c === n, { timeoutMs: 8_000 })) === n)
+}
+
+async function stepPlanAndPicker(p: Page): Promise<void> {
+  await p.click('[data-testid="pets-type-magWater"]')
+  const listed = await settle(() => p.$eval('[data-testid="pets-list"]', (el) => (el as HTMLElement).innerText).catch(() => ''), (t) => t.includes('Magician water'), { timeoutMs: 8_000 })
+  check('a picked pet type is listed under Your pets', listed.includes('Magician water'), listed)
+  const plan = await settle(() => countOf(p, PLAN_ROW), (c) => c > 0, { timeoutMs: 15_000 })
+  check('the plan card lists picks', plan > 0, `rows ${String(plan)}`)
+  await p.click('[data-testid="pets-mode-tank"]')
+  check('Tank mode still draws the plan', (await settle(() => countOf(p, PLAN_ROW), (c) => c > 0, { timeoutMs: 8_000 })) > 0)
+}
+
+async function stepSurvivesReload(p: Page): Promise<void> {
+  await p.reload()
+  if (!(await openTab(p))) return
+  const rows = await settle(() => countOf(p, WORN_ROW), (n) => n === 3, { timeoutMs: 30_000 })
+  check('the check survives a reload', rows === 3, `rows ${String(rows)}`)
+}
+
+async function stepWishAndLinks(p: Page): Promise<void> {
+  const wish = await settle(() => countOf(p, '[data-testid="pets-wish-row"]'), (c) => c > 0, { timeoutMs: 30_000 })
+  check('the gear index reaches the pet wishlist', wish > 0, `rows ${String(wish)}`)
+  await p.click('[data-testid="pets-out-links"] >> text=Pet buffs')
+  check('Pet buffs opens the Buffs tab', await appears(p, '[data-testid="buffs-allow-mode"]', 15_000))
+  await p.click(NAV)
+  check('the nav brings the Pet Den back', await appears(p, VIEW, 15_000))
+  await p.click('[data-testid="pets-section-facts"]')
+  check('the Pet facts section draws the pet table', await appears(p, '[data-testid="pets-facts"]', 10_000))
+  await p.click('[data-testid="pets-section-gear"]')
+  check('Gear comes back', await appears(p, '[data-testid="pets-your"]', 10_000))
+}
+
+async function main(): Promise<void> {
+  buildIfStale()
+  const log = stageFixture('e2e-copy.log', { inventory: 'Primitive_freeport-Inventory.txt' })
+  try {
+    const launched = await launchOnFixture(log, { inventory: 'Primitive_freeport-Inventory.txt' })
+    try {
+      const page = await mainWindow(launched.app)
+      const errors: string[] = []
+      page.on('console', (m) => {
+        if (m.type() === 'error') errors.push(m.text())
+      })
+      page.on('pageerror', (e) => errors.push(String(e)))
+      if (await openTab(page)) {
+        await stepCheckReachesWearing(page, log)
+        await stepDumpReachesStorage(page)
+        await stepPlanAndPicker(page)
+        await stepSurvivesReload(page)
+        await stepWishAndLinks(page)
+      }
+      check('no renderer console errors', errors.length === 0, errors.slice(0, 3).join(' | '))
+      await dumpArtifacts(page, failures.length ? 'pets-tab-FAIL' : 'pets-tab-pass')
+    } finally {
+      await launched.close()
+    }
+  } finally {
+    await log.dispose()
+  }
+  reportRun()
+}
+
+void main()

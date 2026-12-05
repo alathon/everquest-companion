@@ -41,6 +41,8 @@ const SkillsTab = lazyTab('skills', async () => (await import('./features/skills
 const AaTab = lazyTab('aa', async () => (await import('./features/aa/AaView')).AaTab)
 const TradeskillsTab = lazyTab('tradeskills', async () => (await import('./features/tradeskills/TradeskillsView')).TradeskillsTab)
 const CollectionsTab = lazyTab('collections', async () => (await import('./features/collections/CollectionsTab')).CollectionsTab)
+// PETS (fork #18, 2026-12-04): the Pet Den, loaded on first use.
+const PetsTab = lazyTab('pets', async () => (await import('./features/pets/PetsTab')).PetsTab)
 const MacrosTab = lazyTab('macros', async () => (await import('./features/macros/MacrosView')).MacrosTab)
 const PlannerView = lazy(() => import('./features/planner/PlannerView'))
 const GearView = lazy(() => import('./features/gear/GearView'))
@@ -198,6 +200,7 @@ function PlainView({
       {/* TRADESKILLS (fork #6). Its view check lives in its own file, as the Skills tab's does. */}
       <TradeskillsTab view={view} viewKey={viewKey} routing={routing} />
       <CollectionsTab view={view} viewKey={viewKey} onOpenLoot={routing.openLoot} />
+      <PetsTab view={view} viewKey={viewKey} routing={routing} />
       {/* MACROS (fork #11). Its view check lives in its own file; not keyed by character. */}
       <MacrosTab view={view} />
       {/* The Plan tab (its place in the gear area's tab bar comes from appViews, not this list).

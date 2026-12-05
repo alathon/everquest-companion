@@ -66,6 +66,8 @@ import { stepPermanentRows } from './buffPermanentSteps.mjs'
 // what this window draws. Its own narrative, and the only step here that drives both windows at
 // once (the controls are in the app, the rows are over the game).
 import { stepAllowList } from './buffAllowSteps.mjs'
+// UNKNOWN SOURCE (fork PR #23) — the Buffs tab's switch, through main and the engine, to this window.
+import { stepUnknownSource } from './buffUnknownSourceSteps.mjs'
 // HOW SMALL THESE TWO WINDOWS GO (JOS-278). The report that lowered the floor was about the DEBUFF
 // window specifically — a player magnifying the screen with Lossless Scaling — and these two carry
 // the busiest footer of any kind, so they are where the floor is proved.
@@ -603,6 +605,8 @@ async function main(): Promise<void> {
       // deliberately — this step's quiet-window claim is that IT raised no notices, and it reads
       // the ones already on screen as its baseline rather than requiring an empty one.
       await stepAllowList(page, buffsOverlay, log)
+      // AFTER the allow-list, which ends in the shipped mode (everything draws) on the Buffs tab.
+      await stepUnknownSource(page, buffsOverlay, log)
     } else {
       note('the buffs overlay window never appeared — the self-buff assertions could not run')
     }

@@ -80,13 +80,16 @@ test('what fails: dialogue and an empty text go, anything else is a quiet note',
 
 const step = (more: Partial<QuestStep>): QuestStep => ({ id: 'x', order: 0, kind: 'give', text: 'Give the gem to Kimble', ...more })
 
-test('a step: a danger stays, a tip moves to note, dialogue goes; a stated note is never written over', () => {
+test('a step: a danger stays, a tip moves to note, dialogue goes; a stated note is never written over, a tip joins it', () => {
   assert.equal(withTriagedWarn(step({ warn: 'The skeleton is kill-on-sight' })).warn, 'The skeleton is kill-on-sight')
   const tip = withTriagedWarn(step({ warn: 'Duggin Scumber is a fast runner.' }))
   assert.equal(tip.warn, undefined)
   assert.equal(tip.note, 'Duggin Scumber is a fast runner.')
   assert.deepEqual(withTriagedWarn(step({ warn: 'You are lucky I do not strike you down where you stand!' })), step({}))
-  assert.equal(withTriagedWarn(step({ warn: 'large Qeynos faction hits', note: 'kept' })).note, 'kept')
+  // a reading's own note (READER.md) and a warn that is no danger: both facts stay, said once
+  assert.equal(withTriagedWarn(step({ warn: 'large Qeynos faction hits', note: 'At night only' })).note, 'At night only. large Qeynos faction hits')
+  assert.equal(withTriagedWarn(step({ warn: 'at night only', note: 'He is in the tavern at night only' })).note, 'He is in the tavern at night only')
+  assert.equal(withTriagedWarn(step({ warn: 'I hate you', note: 'kept' })).note, 'kept')
 })
 
 test("the pack's step facts triage every step's warn, an override's reading as much as the rules'", () => {
