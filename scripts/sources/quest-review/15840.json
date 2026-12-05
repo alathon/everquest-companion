@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The Faction tips say a Prexus start failed at Apprehensive or low Indifferent; Prexus is not in the walkthrough, and no gate is written for this quest. The Faction tips describe turn-ins at Dubious and Scowls; the walkthrough gives no standing requirement for these steps. The reward chance list (Potion of Light Healing 15/24 and others) is recorded data, not steps. Niclaus's position is not given; he roams Qeynos Hills.",
+  "note": "Faction tips say the quest could not be started with Erudite Paladin (Prexus) at Apprehensive or low Indifferent, and that the first note could not be got at Dubious; no gate for these steps is stated.",
   "override": {
     "handIns": [
       {
@@ -18,8 +18,9 @@
     ],
     "steps": [
       {
-        "id": "5a357320",
+        "id": "3870041e",
         "kind": "talk",
+        "note": "in the building on the right when you enter the Temple of Life complex",
         "npc": "Roesager Thusten",
         "order": 0,
         "part": "Walkthrough",
@@ -27,7 +28,7 @@
           "Note to Niclaus"
         ],
         "say": "Who is Niclaus Ressinn?",
-        "text": "Ask Roesager Thusten about Niclaus Ressinn; he gives a Note to Niclaus",
+        "text": "Say 'Who is Niclaus Ressinn?' to Roesager Thusten",
         "zone": "Qeynos"
       },
       {
@@ -58,24 +59,26 @@
             "item": "Note to Niclaus"
           }
         ],
-        "id": "b0db1a36",
+        "id": "746c6857",
         "kind": "give",
+        "note": "Niclaus roams across Qeynos Hills zone",
         "npc": "Niclaus Ressinn",
         "order": 1,
         "part": "Walkthrough",
-        "text": "Give the Note to Niclaus Ressinn in Qeynos Hills",
+        "text": "Hand the Note to Niclaus to Niclaus Ressinn",
         "zone": "Qeynos Hills"
       },
       {
-        "id": "50f74e8c",
-        "kind": "loot",
+        "id": "e78cc7fe",
+        "kind": "kill",
+        "note": "Two putrid skeletons spawn in Qeynos Hills, one at 3300, 550 and the other at 2090, -850, and wander",
         "npc": "a putrid skeleton",
         "order": 2,
         "part": "Walkthrough",
         "receives": [
           "Putrid Rib Bone"
         ],
-        "text": "Kill a putrid skeleton and loot a Putrid Rib Bone (spawns at 3300, 550 and 2090, -850)",
+        "text": "Find and kill a putrid skeleton and loot a Putrid Rib Bone",
         "zone": "Qeynos Hills"
       },
       {
@@ -111,7 +114,7 @@
             "item": "Putrid Rib Bone"
           }
         ],
-        "id": "929e619d",
+        "id": "b7125ba9",
         "kind": "give",
         "npc": "Niclaus Ressinn",
         "order": 3,
@@ -119,7 +122,7 @@
         "receives": [
           "Pouch of Evidence"
         ],
-        "text": "Give the Putrid Rib Bone to Niclaus Ressinn; he gives a Pouch of Evidence",
+        "text": "Give the Putrid Rib Bone to Niclaus Ressinn",
         "zone": "Qeynos Hills"
       },
       {
@@ -155,12 +158,13 @@
             "item": "Pouch of Evidence"
           }
         ],
-        "id": "de3e46c6",
+        "id": "07c4cb6d",
         "kind": "give",
+        "note": "in the Temple of Life",
         "npc": "Priestess Jahnda",
         "order": 4,
         "part": "Walkthrough",
-        "text": "Give the Pouch of Evidence to Priestess Jahnda in the Temple of Life",
+        "text": "Give the Pouch of Evidence to Priestess Jahnda",
         "zone": "Qeynos"
       }
     ]
@@ -189,21 +193,19 @@
     "pageRev": 125070,
     "prereqQuests": [],
     "problems": [
-      "The Faction tips say a Prexus start failed at Apprehensive or low Indifferent; Prexus is not in the walkthrough, and no gate is written for this quest.",
-      "The Faction tips describe turn-ins at Dubious and Scowls; the walkthrough gives no standing requirement for these steps.",
-      "The reward chance list (Potion of Light Healing 15/24 and others) is recorded data, not steps.",
-      "Niclaus's position is not given; he roams Qeynos Hills."
+      "Faction tips say the quest could not be started with Erudite Paladin (Prexus) at Apprehensive or low Indifferent, and that the first note could not be got at Dubious; no gate for these steps is stated."
     ],
     "steps": [
       {
         "kind": "talk",
+        "note": "in the building on the right when you enter the Temple of Life complex",
         "npc": "Roesager Thusten",
         "part": "Walkthrough",
         "receives": [
           "Note to Niclaus"
         ],
         "say": "Who is Niclaus Ressinn?",
-        "text": "Ask Roesager Thusten about Niclaus Ressinn; he gives a Note to Niclaus",
+        "text": "Say 'Who is Niclaus Ressinn?' to Roesager Thusten",
         "zone": "Qeynos"
       },
       {
@@ -235,19 +237,21 @@
           }
         ],
         "kind": "give",
+        "note": "Niclaus roams across Qeynos Hills zone",
         "npc": "Niclaus Ressinn",
         "part": "Walkthrough",
-        "text": "Give the Note to Niclaus Ressinn in Qeynos Hills",
+        "text": "Hand the Note to Niclaus to Niclaus Ressinn",
         "zone": "Qeynos Hills"
       },
       {
-        "kind": "loot",
+        "kind": "kill",
+        "note": "Two putrid skeletons spawn in Qeynos Hills, one at 3300, 550 and the other at 2090, -850, and wander",
         "npc": "a putrid skeleton",
         "part": "Walkthrough",
         "receives": [
           "Putrid Rib Bone"
         ],
-        "text": "Kill a putrid skeleton and loot a Putrid Rib Bone (spawns at 3300, 550 and 2090, -850)",
+        "text": "Find and kill a putrid skeleton and loot a Putrid Rib Bone",
         "zone": "Qeynos Hills"
       },
       {
@@ -289,7 +293,7 @@
         "receives": [
           "Pouch of Evidence"
         ],
-        "text": "Give the Putrid Rib Bone to Niclaus Ressinn; he gives a Pouch of Evidence",
+        "text": "Give the Putrid Rib Bone to Niclaus Ressinn",
         "zone": "Qeynos Hills"
       },
       {
@@ -326,16 +330,16 @@
           }
         ],
         "kind": "give",
+        "note": "in the Temple of Life",
         "npc": "Priestess Jahnda",
         "part": "Walkthrough",
-        "text": "Give the Pouch of Evidence to Priestess Jahnda in the Temple of Life",
+        "text": "Give the Pouch of Evidence to Priestess Jahnda",
         "zone": "Qeynos"
       }
-    ],
-    "wikiFix": "Add a Checklist section for the note, rib bone and pouch steps, and move the Faction tips and chance list under a Notes heading."
+    ]
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reason": "prose",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "42a82bfc665d",
   "signals": [
     "uncoveredHandIn",
@@ -348,5 +352,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section for the note, rib bone and pouch steps, and move the Faction tips and chance list under a Notes heading."
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

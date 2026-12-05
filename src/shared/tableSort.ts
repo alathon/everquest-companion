@@ -62,7 +62,9 @@ export const TABLE_SORT_KEYS = {
   petsStorage: 'eq.pets.storage.sort',
   petsWish: 'eq.pets.wish.sort',
   petsFacts: 'eq.pets.facts.sort',
-  petsRules: 'eq.pets.rules.sort'
+  petsRules: 'eq.pets.rules.sort',
+  // the Quests Plan page's epic keep list (2026-12-04)
+  questEpicKeep: 'eq.quests.epicKeep.sort'
 } as const
 
 /** The natural first direction: the named (text) columns ascending, everything else descending. */

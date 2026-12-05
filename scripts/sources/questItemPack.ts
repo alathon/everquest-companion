@@ -18,6 +18,11 @@
  *   foraged      the item page's `|foraged` zones
  *   groundSpawn  the item page's own sentence that says so
  *
+ * A bare word looted off a named mob (`Kill Sir Edwin Motte and loot his Head`) stands for the one
+ * item that mob's own loot list names with that word (`Head of Sir Edwin Motte`): the page links that
+ * item, and the quest item warning knows the game's name (`killDrop`). None, or two, and the word stays
+ * unresolved.
+ *
  * Nothing is inferred: an item with no row of a kind has no data of that kind, which is not the
  * same as "cannot be got that way".
  */
@@ -25,7 +30,7 @@ import type { ItemCraftRecipe, QuestEntry } from '../../src/shared/types'
 import type { MobEntry } from '../../src/shared/mobTypes'
 import { buildSourceIndex, mergeItemSources, sourceItemKey } from '../../src/shared/itemSources'
 import { QUEST_ITEM_SOURCE_ORDER } from '../../src/shared/quests/types'
-import type { QuestDetailIndex, QuestItemIndex, QuestItemInfo, QuestItemRecipe, QuestItemSourceKind, QuestItemSourceRow, QuestLoc } from '../../src/shared/quests/types'
+import type { QuestDetailIndex, QuestItemIndex, QuestItemInfo, QuestItemRecipe, QuestItemSourceKind, QuestItemSourceRow, QuestLoc, QuestStep } from '../../src/shared/quests/types'
 import { fromTuple } from './questItemWhere'
 import type { ItemWhereFile, SoldByRow } from './questItemWhere'
 import type { QuestNames } from './questNames'
@@ -76,6 +81,8 @@ interface Named {
   usedBy: Map<string, Set<string>>
   /** items named only as a quest's reward: nobody is sent to find them */
   rewardOnly: Set<string>
+  /** item name -> the named mobs a kill or loot step takes it from */
+  lootedOff: Map<string, Set<string>>
 }
 
 function note(n: Named, item: string, quest?: string, reward = false): void {
@@ -87,13 +94,22 @@ function note(n: Named, item: string, quest?: string, reward = false): void {
   n.usedBy.set(item, uses)
 }
 
+/** What a step yields, and the named mob a kill or loot step takes it off (`killDrop`). */
+function noteReceived(n: Named, s: QuestStep): void {
+  const mob = s.npc !== undefined && (s.kind === 'kill' || s.kind === 'loot') ? s.npc : undefined
+  for (const r of s.receives ?? []) {
+    note(n, r)
+    if (mob !== undefined) n.lootedOff.set(r, (n.lootedOff.get(r) ?? new Set<string>()).add(mob))
+  }
+}
+
 /** The items one quest's detail names: what its steps take, yield and combine in. */
 function noteDetail(n: Named, src: ItemPackSources, page: string): void {
   const d = src.details[page] ?? {}
   for (const h of d.handIns ?? []) note(n, h.item, page)
   for (const s of d.steps ?? []) {
     for (const need of [...(s.gives ?? []), ...(s.needs ?? [])]) note(n, need.item, page)
-    for (const r of s.receives ?? []) note(n, r)
+    noteReceived(n, s)
     // A combine's container is an item only when it has an item page (not a forge or a pottery wheel).
     if (s.container !== undefined && src.names.isItem(s.container)) note(n, s.container)
   }
@@ -101,7 +117,7 @@ function noteDetail(n: Named, src: ItemPackSources, page: string): void {
 
 /** Every item the quests and their details name; `usedBy` for the ones a quest needs. */
 function namedItems(src: ItemPackSources): Named {
-  const n: Named = { usedBy: new Map(), rewardOnly: new Set() }
+  const n: Named = { usedBy: new Map(), rewardOnly: new Set(), lootedOff: new Map() }
   for (const q of src.quests) {
     for (const item of q.requiredItems ?? []) note(n, item, q.page)
     for (const r of q.rewards ?? []) note(n, r.name, undefined, true)
@@ -227,23 +243,43 @@ function rowsByKind(l: Lookups, name: string, rec: ItemRecord | undefined): Reco
 
 const FLAG_RE = /lore|drop|rent|temporary|quest|trade|attun/i
 
+const escapeRe = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/**
+ * The one item the named mobs' own loot lists name with this word (`Head` off Sir Edwin Motte is
+ * `Head of Sir Edwin Motte`), or undefined: no such mob, no such drop, or two different drops.
+ */
+export function killDrop(mobs: readonly Pick<MobEntry, 'drops'>[], name: string): string | undefined {
+  const word = name.trim()
+  if (word.length < 3) return undefined
+  const re = new RegExp(`(?:^|[^a-z0-9])${escapeRe(word)}(?:$|[^a-z0-9])`, 'i')
+  const hits = new Set<string>()
+  for (const m of mobs) for (const drop of m.drops ?? []) if (titleKey(drop) !== titleKey(word) && re.test(drop)) hits.add(drop)
+  return hits.size === 1 ? [...hits][0] : undefined
+}
+
 /**
  * The record a name stands for: `findItem`'s spellings, else the one record questResolve.ts's loose
- * steps find (a leading article, a plural: `bandage` is `Bandages`). `loose` is the page to link then.
+ * steps find (a leading article, a plural: `bandage` is `Bandages`), else the one drop of the mob a
+ * step loots it off (`killDrop`). `loose` is the page to link then.
  */
-function recordFor(l: Lookups, name: string): { rec?: ItemRecord; loose?: string } {
+function recordFor(l: Lookups, name: string, lootedOff: ReadonlySet<string> | undefined): { rec?: ItemRecord; loose?: string } {
   const rec = findItem(l.src.items, l.src.names, name)
   if (rec) return { rec }
   const r = l.byName.resolve(name)
-  if (r?.value === undefined || !LOOSE_STEPS.has(r.step)) return {}
-  const hit = l.src.items[r.value]
-  return { rec: hit, loose: hit.page ?? hit.name ?? r.value }
+  if (r?.value !== undefined && LOOSE_STEPS.has(r.step)) {
+    const hit = l.src.items[r.value]
+    return { rec: hit, loose: hit.page ?? hit.name ?? r.value }
+  }
+  if (r !== undefined || lootedOff === undefined) return {}
+  const mobs = [...lootedOff].flatMap((npc) => l.mobByKey.get(titleKey(npc)) ?? [])
+  const drop = killDrop(mobs, name)
+  const hit = drop === undefined ? undefined : findItem(l.src.items, l.src.names, drop)
+  return hit === undefined ? {} : { rec: hit, loose: hit.page ?? hit.name ?? drop }
 }
 
-function infoFor(l: Lookups, name: string, usedBy: ReadonlySet<string>, cap: number): QuestItemInfo {
-  const { rec, loose } = recordFor(l, name)
-  // The rows are the record's: an item found by a loose spelling is looked up under its own name.
-  const byKind = rowsByKind(l, loose ?? name, rec)
+/** The rows, at most `cap` a kind in the fixed order, and a kind's real total where rows were left out. */
+function sourcesOf(byKind: Record<QuestItemSourceKind, Rows>, cap: number): QuestItemInfo {
   const info: QuestItemInfo = { sources: [] }
   const counts: Partial<Record<QuestItemSourceKind, number>> = {}
   for (const kind of QUEST_ITEM_SOURCE_ORDER) {
@@ -251,6 +287,14 @@ function infoFor(l: Lookups, name: string, usedBy: ReadonlySet<string>, cap: num
     if (byKind[kind].length > cap) counts[kind] = byKind[kind].length
   }
   if (Object.keys(counts).length > 0) info.counts = counts
+  return info
+}
+
+function infoFor(l: Lookups, name: string, named: Named, cap: number): QuestItemInfo {
+  const usedBy = named.usedBy.get(name) ?? new Set<string>()
+  const { rec, loose } = recordFor(l, name, named.lootedOff.get(name))
+  // The rows are the record's: an item found by a loose spelling is looked up under its own name.
+  const info = sourcesOf(rowsByKind(l, loose ?? name, rec), cap)
   if (usedBy.size > 0) info.usedBy = [...usedBy].sort(byCodeUnit)
   if (!rec && !l.src.names.isItem(name)) info.noPage = true
   const page = info.noPage ? undefined : (loose ?? linkPage(l, name, rec))
@@ -286,7 +330,7 @@ export function buildQuestItems(src: ItemPackSources): QuestItemIndex {
   const out: QuestItemIndex = {}
   for (const name of [...named.usedBy.keys()].sort(byCodeUnit)) {
     const cap = named.rewardOnly.has(name) ? REWARD_ROWS : MAX_ROWS
-    out[name] = infoFor(l, name, named.usedBy.get(name) ?? new Set(), cap)
+    out[name] = infoFor(l, name, named, cap)
   }
   return out
 }

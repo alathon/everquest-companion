@@ -1146,6 +1146,9 @@ export interface CombatSnapshot {
    * for nothing; the meter learns the pet only through the same three routes it always did.
    */
   petNudge?: PetSummonNudge
+  /** Your live, claimed pets by the name the meter shows (engine `own_pets`); absent when none.
+   *  The Pets tab's "Your pets" names them. */
+  ownPets?: { name: string; kind: 'summoned' | 'charmed' }[]
   /** The whole seconds you swung a weapon in, newest last (engine `swing.rs`), for the swing
    *  timer (shared/swingTimer.ts). Absent until you have swung. */
   swingRounds?: number[]

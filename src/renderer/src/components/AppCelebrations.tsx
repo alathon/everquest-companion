@@ -44,6 +44,7 @@ import { useQuestTurnInWatch } from '../features/posky/useProgress'
 import { SkyOverlayFeed } from '../features/posky/useSkyOverlayFeed'
 import { useOverlayOpen } from '../lib/useOverlayOpen'
 import { useQuestProgress } from '../features/quests/useQuestProgress'
+import { useQuestViewPrefs } from '../features/quests/questViewPrefs'
 import { startQuestItemLog } from '../features/quests/questItemLogStore'
 // The canonical `Class::Name` quest key — the same one the tracker keys its rows on, so the
 // toast's anchor and the accordion it opens are the same string by construction.
@@ -188,13 +189,15 @@ function QuestOverlayFeedGate(): JSX.Element | null {
 
 const LazyQuestItemWatcher = lazy(() => import('../features/quests/QuestItemWatcher'))
 
-/** The quest item warning (owner, 2026-12-02, plan D31: tracked quests only): loads the quest data
- *  and the evidence only while the Quests tab plan holds a quest. */
+/** The quest item warning (owner, 2026-12-02, plan D31: tracked quests; 2026-12-04: and any epic, the
+ *  epic keep list, on by default): mounted while the Quests tab plan holds a quest or the epic keep
+ *  list is on. It loads the quest data and the evidence only when a fresh loot or sale arrives. */
 function QuestItemWatchGate(): JSX.Element | null {
   // Last launch's quest item lines are not this launch's news (the Event log starts empty too).
   useEffect(startQuestItemLog, [])
   const planned = (useQuestProgress().state?.plan.length ?? 0) > 0
-  if (!planned) return null
+  const epics = useQuestViewPrefs().epicKeep.on
+  if (!planned && !epics) return null
   return (
     <Suspense fallback={null}>
       <LazyQuestItemWatcher />

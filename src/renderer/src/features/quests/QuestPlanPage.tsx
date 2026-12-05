@@ -4,6 +4,8 @@
 // served; its faction line folded), and "Still to get". The folds are the Plan page tidy (owner,
 // relayed 2026-12-02: "there is a BARRAGE of information here, can we clean this up somehow?"): the
 // Next / Then cards and the graph sit near the top; every fold is remembered (questViewPrefs.ts).
+// The epic keep list's fold sits at the foot, empty plan or not (owner, 2026-12-04: "any epic,
+// configurable"; QuestEpicKeepFold.tsx), with the /advl Sell box above it on an empty plan.
 
 import { type JSX, useMemo } from 'react'
 import { Box, Button, Stack, Typography } from '@mui/material'
@@ -20,6 +22,7 @@ import type { QuestLinks } from './questPlaces'
 import { QuestPlanChips, QuestPlanConflicts, QuestPlanStatCards, QuestStillToGet } from './QuestPlanParts'
 import { QuestWhatToDo } from './QuestWhatToDo'
 import { QuestPlanSellWarnings } from './QuestPlanSellWarnings'
+import { QuestEpicKeepFold } from './QuestEpicKeepFold'
 
 export interface QuestPlanPageProps {
   data: QuestTabData
@@ -106,6 +109,8 @@ export function QuestPlanPage(p: QuestPlanPageProps): JSX.Element {
         <Button variant="outlined" color="inherit" onClick={p.onAddQuests} sx={{ mt: 1.5 }} data-testid="quest-plan-add">
           ＋ Add quests
         </Button>
+        <QuestPlanSellWarnings graph={null} plan={NO_PLAN} data={data} onOpenItem={p.links.onOpenItem} onOpenQuest={p.links.onOpenQuest} />
+        <QuestEpicKeepFold data={data} onOpenQuest={p.links.onOpenQuest} />
       </Box>
     )
   }
@@ -118,7 +123,7 @@ export function QuestPlanPage(p: QuestPlanPageProps): JSX.Element {
         <>
           <QuestPlanStatCards stats={summary.stats} />
           <QuestPlanConflicts conflicts={summary.conflicts} name={(page) => data.byPage.get(page)?.name ?? page} />
-          <QuestPlanSellWarnings graph={rg.graph} plan={plan} data={data} onOpenItem={p.links.onOpenItem} />
+          <QuestPlanSellWarnings graph={rg.graph} plan={plan} data={data} onOpenItem={p.links.onOpenItem} onOpenQuest={p.links.onOpenQuest} />
           <QuestWhatToDo
             title={PLAN_TITLE}
             graph={rg.graph}
@@ -134,6 +139,7 @@ export function QuestPlanPage(p: QuestPlanPageProps): JSX.Element {
             onClearOld={(key) => setTick([key], null)}
           />
           <QuestStillToGet rows={summary.stillToGet} plan={plan} data={data} colors={colors} onOpenItem={p.links.onOpenItem} />
+          <QuestEpicKeepFold data={data} onOpenQuest={p.links.onOpenQuest} />
           <Typography variant="caption" component="div" data-testid="quest-plan-foot" sx={{ color: 'text.secondary', mt: 2.5, pt: 1.25, borderTop: 1, borderColor: 'divider' }}>
             {PLAN_FOOT}
           </Typography>
