@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-03T09:04:30.428Z",
+  "scrapedAt": "2026-12-05T10:13:06.208Z",
   "source": "eqlwiki.com — Category:Quests + quest subcategories + recentchanges delta (scripts/scrape-delta.mts)",
   "quests": [
     {
@@ -7778,6 +7778,11 @@
         "Cutthroat Insignia Ring"
       ],
       "factions": [
+        {
+          "name": "Coalition of Tradefolk Underground",
+          "up": true,
+          "amount": 5
+        },
         {
           "name": "Freeport Militia",
           "up": true,
@@ -19521,8 +19526,7 @@
       "giver": "Tiam Khonsir",
       "minLevel": 6,
       "classes": [
-        "Paladin",
-        "others?"
+        "All"
       ],
       "relatedZones": [
         "The Warrens"
@@ -20939,7 +20943,9 @@
         "Crown of Elemental Mastery",
         "Elemental Binder",
         "Pegasus Feather Cloak",
-        "Element of Wind"
+        "Element of Wind",
+        "A Broom",
+        "A Shovel"
       ]
     },
     {

@@ -3,6 +3,7 @@
 {"pageid":2,"title":"Zones"},
 {"pageid":4,"title":"Recommended Levels and ZEM List"},
 {"pageid":5,"title":"Bind Locations"},
+{"pageid":8,"title":"Class Epic Quest List"},
 {"pageid":16,"title":"Class Race Quest List/Bard"},
 {"pageid":17,"title":"Class Race Quest List/Cleric"},
 {"pageid":18,"title":"Class Race Quest List/Druid"},
@@ -741,5 +742,6 @@
 {"pageid":73148,"title":"Pyrosilk Armor"},
 {"pageid":73220,"title":"Mounts"},
 {"pageid":73361,"title":"The Everling Dynasty"},
-{"pageid":73453,"title":"Monster Summoning II Summon"}
+{"pageid":73453,"title":"Monster Summoning II Summon"},
+{"pageid":73562,"title":"Epic 1.0 Checklist by Zones"}
 ]
