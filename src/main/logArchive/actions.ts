@@ -85,10 +85,15 @@ const captureDeps: CaptureDeps = {
   // `snapshot` and `fights`: a read that fails REJECTS (fork #9, captureReads.ts, where it is tested).
   ...engineCaptureReads(engineRequest),
   respawnHistory: liveRespawnHistory,
-  // Every faction line the engine read, so the archive's ledger is not a second read of the log.
-  factionLines: async () => parseFactionLines((await engineRequest('module.snapshot', { module: FACTION_LINES_PART })).state),
   readPrefix: readLogPrefix,
   producedBy: () => ({ app: app.getVersion(), engine: app.getVersion() })
+}
+
+/** The archive's capture also takes every faction line the engine read, so its ledger is not a
+ *  second read of the log (factionLedgerFile.ts). Back up writes no ledger and does not ask. */
+const archiveCaptureDeps: CaptureDeps = {
+  ...captureDeps,
+  factionLines: async () => parseFactionLines((await engineRequest('module.snapshot', { module: FACTION_LINES_PART })).state)
 }
 
 /** Step 4.16: write a ledger; a failure is noted and costs only that stretch's faction lines. */
@@ -383,7 +388,7 @@ export function rotateNow(): Promise<LogArchiveReply> {
     const buckets = archiveBuckets(app.getPath('userData'), a.character)
     await buckets.settle()
     // The wait can outlast a character switch: only `a`'s capture may stand behind a move of `a`'s log.
-    const cap = await captureSegment(captureDeps, a)
+    const cap = await captureSegment(archiveCaptureDeps, a)
     if (!cap.ok) {
       if (cap.reason === TOO_LARGE_REASON) await liveTooLarge.remember(a)
       return reply(false, `Not archived: ${cap.reason}. Nothing has changed.`)
