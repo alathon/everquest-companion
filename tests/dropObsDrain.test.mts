@@ -3,6 +3,8 @@
 // resent exactly. `fetch` is a stub; nothing here reaches a network.
 // 2026-12-05: the contract check's missing cases (a receipt for another batch or account,
 // Retry-After, eoz-capacity, maxlag) and the hourly allowance (requirements/drop-db-submit.md).
+// 2026-12-05 trickle row: a batch every 30 s, held across a Sign in again; the no-duplicate
+// guarantees over a whole backlog and a restart are in tests/dropObsNoDuplicates.test.mts.
 
 import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
@@ -20,6 +22,8 @@ let t = T0
 const now = (): number => t
 
 interface Seen {
+  /** The fake clock when the request went out. */
+  at: number
   method: string
   url: string
   params: Record<string, string>
@@ -49,7 +53,7 @@ function happy(p: Record<string, string>): Answer {
 
 const fakeFetch: FetchLike = (url, init) => {
   const params = Object.fromEntries(new URLSearchParams(init.method === 'GET' ? url.split('?')[1] : init.body))
-  seen.push({ method: init.method, url, params, headers: init.headers })
+  seen.push({ at: t, method: init.method, url, params, headers: init.headers })
   const n = seen.filter((s) => s.params.action === params.action && s.params.operation === params.operation && s.params.type === params.type).length
   const a = handler(params, n) ?? happy(params)
   if (a === 'network') return Promise.reject(new Error('socket hang up'))
@@ -120,13 +124,14 @@ test('THE HAPPY PATH: login token, login, userinfo, csrf, status, submit; cookie
   assert.equal(submit.formatversion, '2')
   assert.equal(state.delivered.length, 3)
   assert.equal(state.inFlight, null)
-  assert.equal(state.nextAttemptAt, deps.client.lastRequestAt() + 1000, 'the next batch a second after this one went out, not 30 s')
+  assert.equal(state.lastSubmitAt, submits()[0].at, 'when the submit went out, saved')
+  assert.equal(state.nextAttemptAt, submits()[0].at + 30_000, 'the next batch 30 s after this one went out: a trickle, not a burst')
   assert.deepEqual(state.recentBatches, [{ id: JSON.parse(submits()[0].params.batch).batchId, at: state.lastSuccessAt }], 'the batch counts against the hour')
   assert.match(wikiUsageSummary() ?? '', /drop observations 6/)
   assert.ok(!(wikiUsageSummary() ?? '').includes('s3cret'))
   // Requests are spaced a second apart.
   assert.ok(t - T0 >= 5000)
-  assert.equal(await drainOnce(deps), 'waiting', 'not before the second is up')
+  assert.equal(await drainOnce(deps), 'waiting', 'not before the 30 s are up')
   t = state.nextAttemptAt
   assert.equal(await drainOnce(deps), 'idle', 'nothing left: no request')
   assert.equal(seen.length, 6)
@@ -218,6 +223,7 @@ test('RATE LIMIT BACKS OFF 1, 2, 4 minutes and keeps the batch; a batch refused 
   assert.equal(await drainOnce(deps), 'kept')
   assert.equal(state.inFlight, null)
   assert.equal(Object.values(state.kept).filter((k) => k.code === 'eoz-invalid-batch').length, 2)
+  assert.equal(state.nextAttemptAt, (submits().at(-1)?.at ?? 0) + 30_000, 'the trickle goes on 30 s after the refused batch, not at once')
 })
 
 test('AN UNCERTAIN ANSWER RESENDS THE EXACT BATCH: saved before it was sent, the same ID and payload, even when new loot arrived', async () => {
@@ -272,6 +278,11 @@ test('THE STATE FILE round-trips, leaves no temp file, and a torn or foreign fil
     assert.deepEqual(loadState(file).recentBatches, stamped.recentBatches)
     writeFileSync(file, JSON.stringify({ version: 1, recentBatches: [{ id: 'eqcb-1', at: T0 }, { id: 7, at: 1 }, { id: 'x' }, null] }))
     assert.deepEqual(loadState(file).recentBatches, [{ id: 'eqcb-1', at: T0 }])
+    // When the last batch went out survives a restart; a file from before it reads 0 (no wait).
+    saveState(file, { ...defaultState(), lastSubmitAt: T0 })
+    assert.equal(loadState(file).lastSubmitAt, T0)
+    writeFileSync(file, '{"version":1,"enabled":true}')
+    assert.equal(loadState(file).lastSubmitAt, 0)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
@@ -442,4 +453,21 @@ test('AN UNCERTAIN SUBMIT COUNTS AGAINST THE HOUR (the wiki may hold it), and it
   assert.equal(state.recentBatches.find((b) => b.id === id)?.at, state.lastSuccessAt, 'the later of its two tries')
   assert.equal(state.recentBatches.length, 120)
   assert.ok(state.nextAttemptAt >= T0 - 30 * 60_000 + HOUR + WINDOW_SLACK_MS, 'the next new batch waits for the hour')
+})
+
+// ---- 2026-12-05 trickle row: the 30 s held across a Sign in again ----
+
+test('THE 30 S HOLD ACROSS A SIGN IN AGAIN (which clears the retry time): the next batch waits the rest of them', async () => {
+  const { deps, state } = setup(events(150))
+  assert.equal(await drainOnce(deps), 'sent')
+  const first = submits()[0].at
+  assert.equal(state.lastSubmitAt, first)
+  state.nextAttemptAt = 0
+  t += 5000
+  assert.equal(await drainOnce(deps), 'waiting', 'no submit 5 s after the last')
+  assert.equal(submits().length, 1)
+  assert.equal(state.nextAttemptAt, first + 30_000)
+  t = state.nextAttemptAt
+  assert.equal(await drainOnce(deps), 'sent')
+  assert.ok(submits()[1].at - first >= 30_000)
 })

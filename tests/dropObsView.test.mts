@@ -2,9 +2,10 @@
 // requirements/drop-db-submit.md, 2026-11-24 row): a count and a rough time left while sending,
 // plain reasons instead of wiki codes, and the setup stage that decides what the card asks for.
 // 2026-11-28 row: the progress bar (sent / total, time left) and the optional title-bar item.
-// 2026-12-05 row: main reckons the time left (`msLeft`, bursts up to the wiki's hourly allowance,
-// then as the hour frees; drain.ts `sendMsLeft`, pinned in tests/dropObsPacing.test.mts); the card
-// formats it and says why the bar sits still while the hour is full.
+// 2026-12-05 rows: main reckons the time left (`msLeft`: a batch every 30 s, a steady trickle,
+// within the wiki's hourly allowance; drain.ts `sendMsLeft`, pinned in tests/dropObsPacing.test.mts);
+// the card formats it, and says why the bar sits still when the next batch is more than a minute
+// off, in words about spacing, never about a burst.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -110,25 +111,26 @@ test('time left past an hour reads in hours and minutes, long and short', () => 
   assert.equal(shortTimeLeft(0), '1m')
 })
 
-test('the bar and the title bar show the time main reckoned, whatever the count: a burst is quick, an hour wait is not', () => {
+test('the bar and the title bar show the time main reckoned, whatever the count', () => {
   assert.equal(sendBar(st({ mode: 'background', ready: 37_106, msLeft: 372 * MIN }))?.timeLeft, 'about 6 hours 12 minutes')
   assert.equal(titleChipView(st({ mode: 'background', ready: 37_106, msLeft: 372 * MIN }))?.text, '0% · 6h 12m')
-  assert.equal(sendBar(st({ mode: 'background', ready: 5000, msLeft: 100_000 }))?.timeLeft, 'about 2 minutes', '50 batches in a burst')
+  assert.equal(sendBar(st({ mode: 'background', ready: 5000, msLeft: 49 * 30_500 }))?.timeLeft, 'about 25 minutes', '50 batches, one every 30 s')
   assert.equal(sendBar(st({ mode: 'background', ready: 50, msLeft: null }))?.timeLeft, null, 'no reckoning, no time')
 })
 
-test('THE HOUR IS FULL (2026-12-05): still sending, not a retry, and the card says when the next batch goes', () => {
+test("THE NEXT BATCH MORE THAN A MINUTE OFF (the wiki's hour full, or fewer batches an hour): still sending, not a retry, and the card says when it goes, in words about spacing", () => {
   const at = NOW + 40 * MIN
   const v = progressView(st({ mode: 'background', ready: 5000, delivered: 12_000, nextAttemptAt: at, msLeft: 41 * MIN }), NOW)
   assert.equal(v.tone, 'busy')
   assert.equal(v.headline, 'Sending… 5,000 to go.')
   const when = new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-  assert.equal(v.detail, `The wiki takes a set number of batches an hour; the next goes at ${when} · 12,000 reports sent so far`)
+  assert.equal(v.detail, `Batches go one at a time, spaced out so the wiki is not overloaded; the next goes at ${when} · 12,000 reports sent so far`)
+  assert.ok(!/burst/i.test(v.detail ?? ''))
   const b = sendBar(st({ mode: 'background', ready: 5000, delivered: 12_000, nextAttemptAt: at, msLeft: 41 * MIN }))
   assert.equal(b?.state, 'sending')
   assert.equal(b?.timeLeft, 'about 41 minutes')
-  // The next batch of a burst is a second away: nothing to explain.
-  assert.equal(progressView(st({ mode: 'background', ready: 5000, nextAttemptAt: NOW + 1000 }), NOW).detail, null)
+  // The next batch of the trickle is under 30 s away: nothing to explain.
+  assert.equal(progressView(st({ mode: 'background', ready: 5000, nextAttemptAt: NOW + 30_000 }), NOW).detail, null)
 })
 
 test('bar: sent against sent plus left, the count at its end, the time left while sending', () => {

@@ -6,8 +6,9 @@
 // the count and the time left sit on a progress bar (`sendBar`), and `titleChipView` is the small
 // copy the title bar may show (components/LootSendChip.tsx). Since 2026-11-29 kills are sent too:
 // the counts say how many of each when there are kills, and stay "loot reports" when there are none.
-// Since 2026-12-05 main reckons the time left itself (`msLeft`): a backlog goes in bursts up to the
-// wiki's hourly allowance and then waits for the hour to free, which no fixed spacing describes.
+// Since 2026-12-05 main reckons the time left itself (`msLeft`): a batch every 30 s, a steady
+// trickle (the owner: "we shouldn't burst a bagillion messages in a short time span"), wider when
+// the wiki asks for fewer batches an hour, and longer when the wiki's hour is already full.
 
 import type { DropObsKeptItem, DropObsStatus } from '@shared/dropObs'
 import { formatAge } from '../../lib/formatDate'
@@ -118,9 +119,10 @@ function onView(st: DropObsStatus, left: number, { sent, last }: Lines, now: num
     return { tone: 'warn', headline: `${errorWords(st.lastError)}. Trying again at ${at}.`, detail: joined([`${fmtCount(left)} left`, sent]) }
   }
   if (left > 0) {
-    // The wiki's hourly allowance is used: the bar would sit still for most of an hour, so say why.
+    // The next batch is more than a minute off (the wiki's hour already full, or it asks for fewer
+    // batches an hour): the bar would sit still, so say why and when it moves.
     const at = st.nextAttemptAt - now > 60_000 ? new Date(st.nextAttemptAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : null
-    const wait = at === null ? null : `The wiki takes a set number of batches an hour; the next goes at ${at}`
+    const wait = at === null ? null : `Batches go one at a time, spaced out so the wiki is not overloaded; the next goes at ${at}`
     return { tone: 'busy', headline: `Sending… ${fmtCount(left)} to go.`, detail: joined([wait, sent, last]) }
   }
   const headline = st.mode === 'manual' ? ALL_SENT_MANUAL : 'All caught up. New loot and kills are sent within a minute or so.'

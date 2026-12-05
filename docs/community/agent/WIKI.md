@@ -91,13 +91,22 @@ long gap. How to refresh the app's copy of the wiki: `DATA_REFRESH.md`.
       of a stored batch returns its receipt and is not counted; a refused submit stores nothing). No
       spacing between batches is asked: the docs say the 100 events are "a batch boundary, not a
       backlog cap: send further batches until the queue is empty, resuming after backoff". `maxlag`
-      is a main-module parameter (integer; the scrapers already send 5). Since then (branch
-      `drop-upload-speed-1205`) the app sends a batch as soon as the previous receipt books, a second
-      between requests at least, until the hour holds 120, then one as each leaves the hour; the
-      batches the wiki may count are kept in `wiki-observations.json` (`recentBatches`). The ceiling
-      is unchanged (12,000 an hour); a backlog of 66,812 takes about 5 h 2 min instead of 5 h 43 min,
-      and anything under 12,000 goes in minutes instead of up to an hour. Faster than that is the
-      wiki admin's setting (`$wgEQLClientDataObservationHourlyBatches`, default 120), not ours.
+      is a main-module parameter (integer; the scrapers already send 5). Branch
+      `drop-upload-speed-1205` (merged 2026-12-05, never released) then sent a batch as soon as the
+      previous receipt booked, up to the hour's 120 in a few minutes, as Eye of Zomm does. The owner
+      turned that down the same day: "I was fine with us trickling them in. I don't want to overwhelm
+      his API, so as long as we are following rules sure but we shouldn't burst a bagillion messages
+      in a short time span and overload him", and "batching is fine as long as it doesn't overload and
+      also produce potential duplicates". Since branch `drop-upload-trickle-1205` the app trickles
+      again: one batch every 30 s (an hour over `hourlyBatches`, never narrower), from when the last
+      submit went out, that moment saved (`lastSubmitAt`) so a restart or a Sign in again never sends
+      sooner, and never more than `hourlyBatches` in any rolling hour (`recentBatches` in
+      `wiki-observations.json`). The ceiling is unchanged (12,000 an hour); the pace is 117 to 119
+      batches an hour, a backlog of 66,812 about 5 h 40 min. Kept from the burst branch: `maxlag=5`,
+      Retry-After up to a day, the 40-character client version, oversize events never built. A lost
+      answer is resent byte for byte under the same batch ID, which the wiki returns as its stored
+      receipt and does not count again. Faster than the ceiling is the wiki admin's setting
+      (`$wgEQLClientDataObservationHourlyBatches`, default 120), not ours.
     - How Eye of Zomm paces (Maergoth/EQL-EOZ 199bcac2, `desktop/drop-observation-host.cjs` `tick`,
       `desktop/drop-observation-worker.cjs` `reserveBatchAttempt`, read as data 2026-12-05): up to 10
       batches back to back per tick (100 events, 262,144 bytes each), each first reserved against its
