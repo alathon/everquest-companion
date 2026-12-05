@@ -6,24 +6,11 @@
 // the count and the time left sit on a progress bar (`sendBar`), and `titleChipView` is the small
 // copy the title bar may show (components/LootSendChip.tsx). Since 2026-11-29 kills are sent too:
 // the counts say how many of each when there are kills, and stay "loot reports" when there are none.
+// Since 2026-12-05 main reckons the time left itself (`msLeft`): a backlog goes in bursts up to the
+// wiki's hourly allowance and then waits for the hour to free, which no fixed spacing describes.
 
 import type { DropObsKeptItem, DropObsStatus } from '@shared/dropObs'
 import { formatAge } from '../../lib/formatDate'
-
-/** The pace the drain keeps (main/dropObs/drain.ts): at most `perBatch` reports a batch, one batch
- *  every `spacingMs`. Main reports it in the status; this default is the wiki's usual 100 / 30 s. */
-export interface Pace {
-  perBatch: number
-  spacingMs: number
-}
-
-const DEFAULT_PACE: Pace = { perBatch: 100, spacingMs: 30_000 }
-
-/** The status's pace, or the default where it carries none worth using. */
-export const paceOf = (st: DropObsStatus): Pace => ({
-  perBatch: st.batchEvents > 0 ? st.batchEvents : DEFAULT_PACE.perBatch,
-  spacingMs: st.batchSpacingMs > 0 ? st.batchSpacingMs : DEFAULT_PACE.spacingMs
-})
 
 export const fmtCount = (n: number): string => n.toLocaleString('en-US')
 
@@ -40,7 +27,7 @@ export function setupStage(st: DropObsStatus): SetupStage {
 /** A failure the drain will retry by itself, in words. */
 export function errorWords(code: string): string {
   if (code === 'eoz-rate-limit' || code === 'eqc-http-429') return 'The wiki asked the app to slow down'
-  if (code === 'eoz-capacity' || code === 'eoz-schema-unavailable' || /^eqc-http-5\d\d$/.test(code)) return 'The wiki is busy'
+  if (code === 'eoz-capacity' || code === 'eoz-schema-unavailable' || code === 'maxlag' || /^eqc-http-5\d\d$/.test(code)) return 'The wiki is busy'
   if (code === 'eqc-network') return 'Could not reach the wiki'
   return `The wiki did not answer clearly (${code})`
 }
@@ -57,12 +44,12 @@ export function keptReason(code: string): string {
   return `refused (${code})`
 }
 
-/** Whole minutes to send `left` reports at the drain's pace, rounded up. */
-const minutesLeft = (left: number, pace: Pace): number => Math.ceil((Math.ceil(left / pace.perBatch) * pace.spacingMs) / 60_000)
+/** Whole minutes of `ms`, rounded up. */
+const minutesOf = (ms: number): number => Math.ceil(Math.max(0, ms) / 60_000)
 
-/** `about 3 minutes`, `about 3 hours 6 minutes` for what is left to send. */
-export function timeLeft(left: number, pace: Pace = DEFAULT_PACE): string {
-  const minutes = minutesLeft(left, pace)
+/** `about 3 minutes`, `about 3 hours 6 minutes` for what is left to send (`ms`: main's `msLeft`). */
+export function timeLeft(ms: number): string {
+  const minutes = minutesOf(ms)
   if (minutes <= 1) return 'about a minute'
   if (minutes < 60) return `about ${String(minutes)} minutes`
   const h = Math.floor(minutes / 60)
@@ -72,8 +59,8 @@ export function timeLeft(left: number, pace: Pace = DEFAULT_PACE): string {
 }
 
 /** `3h 6m`, `45m`, `1m`: the title bar's short form of `timeLeft`. */
-export function shortTimeLeft(left: number, pace: Pace = DEFAULT_PACE): string {
-  const minutes = Math.max(1, minutesLeft(left, pace))
+export function shortTimeLeft(ms: number): string {
+  const minutes = Math.max(1, minutesOf(ms))
   if (minutes < 60) return `${String(minutes)}m`
   const m = minutes % 60
   return m === 0 ? `${String(Math.floor(minutes / 60))}h` : `${String(Math.floor(minutes / 60))}h ${String(m)}m`
@@ -118,13 +105,24 @@ function waitingView(left: number, kills: number, sent: string | null, last: str
   return { tone: 'info', headline: readyLine(left, kills), detail: joined([sent, last]) ?? 'Press Send now to send them, newest first.' }
 }
 
+/** The quieter lines a view adds: what went so far, and when the last batch did. */
+interface Lines {
+  sent: string | null
+  last: string | null
+}
+
 /** Sending (in the background, or a Send run): a retry waiting, sending, or caught up. */
-function onView(st: DropObsStatus, left: number, sent: string | null, last: string | null): ProgressView {
+function onView(st: DropObsStatus, left: number, { sent, last }: Lines, now: number): ProgressView {
   if (st.nextAttemptAt > 0 && st.lastError !== null) {
     const at = new Date(st.nextAttemptAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
     return { tone: 'warn', headline: `${errorWords(st.lastError)}. Trying again at ${at}.`, detail: joined([`${fmtCount(left)} left`, sent]) }
   }
-  if (left > 0) return { tone: 'busy', headline: `Sending… ${fmtCount(left)} to go.`, detail: joined([sent, last]) }
+  if (left > 0) {
+    // The wiki's hourly allowance is used: the bar would sit still for most of an hour, so say why.
+    const at = st.nextAttemptAt - now > 60_000 ? new Date(st.nextAttemptAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : null
+    const wait = at === null ? null : `The wiki takes a set number of batches an hour; the next goes at ${at}`
+    return { tone: 'busy', headline: `Sending… ${fmtCount(left)} to go.`, detail: joined([wait, sent, last]) }
+  }
   const headline = st.mode === 'manual' ? ALL_SENT_MANUAL : 'All caught up. New loot and kills are sent within a minute or so.'
   return { tone: 'done', headline, detail: joined([sent, last]) }
 }
@@ -147,7 +145,7 @@ export function progressView(st: DropObsStatus, now: number): ProgressView {
   const kills = st.readyKills ?? 0
   if (st.mode === 'off') return offView(left, kills, sent)
   if (st.mode === 'manual' && !st.sendingNow) return waitingView(left, kills, sent, last)
-  return onView(st, left, sent, last)
+  return onView(st, left, { sent, last }, now)
 }
 
 /** Where the bar stands: sending, waiting out a retry, stopped, finished, or not sending (off, or
@@ -201,7 +199,7 @@ export function sendBar(st: DropObsStatus): SendBar | null {
     fraction,
     count: `${fmtCount(sent)} / ${fmtCount(total)}`,
     percent: `${String(Math.floor(fraction * 100))}%`,
-    timeLeft: state === 'sending' || state === 'paused' ? timeLeft(left, paceOf(st)) : null
+    timeLeft: (state === 'sending' || state === 'paused') && st.msLeft !== null ? timeLeft(st.msLeft) : null
   }
 }
 
@@ -225,9 +223,9 @@ export function titleChipView(st: DropObsStatus): TitleChipView | null {
   const bar = sendBar(st)
   if (bar === null || bar.left === 0 || st.mode === 'off') return null
   if (st.mode === 'manual' && !st.sendingNow) return null
-  const pace = paceOf(st)
-  const tail = CHIP_TAIL[bar.state] ?? shortTimeLeft(bar.left, pace)
-  const when = bar.state === 'stopped' ? 'Sending stopped' : bar.state === 'paused' ? `Waiting to retry, ${timeLeft(bar.left, pace)} left` : `${timeLeft(bar.left, pace)} left`
+  const ms = st.msLeft ?? 0
+  const tail = CHIP_TAIL[bar.state] ?? shortTimeLeft(ms)
+  const when = bar.state === 'stopped' ? 'Sending stopped' : bar.state === 'paused' ? `Waiting to retry, ${timeLeft(ms)} left` : `${timeLeft(ms)} left`
   return {
     tone: bar.tone,
     fraction: bar.fraction,

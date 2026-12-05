@@ -76,6 +76,37 @@ long gap. How to refresh the app's copy of the wiki: `DATA_REFRESH.md`.
       (`drain.ts` books `nextAttemptAt` 30 s after the send ends, so the next 30 s tick is a few
       ms early and waits), so 60 batches an hour, half the limit; the card's "minutes to go"
       assumes 30 s and reads half the real time. 31 batches, 3,100 accepted, 0 refused.
+    - Upload speed 2026-12-05 (owner: "I feel like we are uploading ungodly slow"; the installed
+      app's `wiki-requests.jsonl` and `wiki-observations.json`, read-only; 2 ledgered reads:
+      `paraminfo modules=main`, API_Documentation rev 201451; the wiki's `ApiObservations.php`,
+      `ObservationRepository.php`, `ObservationPayload.php` at Maergoth/EQLWiki 7abf2b63 read as data):
+      696 submits, all 200, 69,012 reports delivered (42,379 loot, 26,633 kills), 0 refused. Every
+      batch held the full 100 (receipts of 5,049 bytes for loot IDs, 5,149 for kill IDs). After the
+      11-28 fix the pace was 117 to 119 batches an hour (gaps of 30.3 to 30.8 s: the loot read, which
+      holds main 0.5 to 0.9 s on that many reports, and the timer's slack come on top of the 30 s), so
+      11,700 to 11,900 reports an hour against the ceiling of 12,000. The ceiling is the contract's:
+      100 events a batch (262,144 bytes, 4,096 an event as normalized, never the bound for us: ours
+      are about 400 bytes), and `hourlyBatches` (120) NEW batches an account in any rolling hour
+      (`store` counts the actor's `eql_eoz_batches` rows received in the last 3,600 s; an exact resend
+      of a stored batch returns its receipt and is not counted; a refused submit stores nothing). No
+      spacing between batches is asked: the docs say the 100 events are "a batch boundary, not a
+      backlog cap: send further batches until the queue is empty, resuming after backoff". `maxlag`
+      is a main-module parameter (integer; the scrapers already send 5). Since then (branch
+      `drop-upload-speed-1205`) the app sends a batch as soon as the previous receipt books, a second
+      between requests at least, until the hour holds 120, then one as each leaves the hour; the
+      batches the wiki may count are kept in `wiki-observations.json` (`recentBatches`). The ceiling
+      is unchanged (12,000 an hour); a backlog of 66,812 takes about 5 h 2 min instead of 5 h 43 min,
+      and anything under 12,000 goes in minutes instead of up to an hour. Faster than that is the
+      wiki admin's setting (`$wgEQLClientDataObservationHourlyBatches`, default 120), not ours.
+    - How Eye of Zomm paces (Maergoth/EQL-EOZ 199bcac2, `desktop/drop-observation-host.cjs` `tick`,
+      `desktop/drop-observation-worker.cjs` `reserveBatchAttempt`, read as data 2026-12-05): up to 10
+      batches back to back per tick (100 events, 262,144 bytes each), each first reserved against its
+      own rolling-hour count per account (`hourlyBatches` from status, 12 when the status names none;
+      an exact retry reuses its reservation); then 2.5 s and another tick while more wait, else the
+      moment the oldest reservation leaves the hour; nothing pending, an hour. A failure waits 1, 2,
+      4 ... 60 minutes, or Retry-After up to 24 h when longer. No `maxlag`, no spacing between its
+      requests (each batch is userinfo, a token and the submit). It books a per-event `capacity`
+      rejection as rejected, as we do. Its User-Agent is `EQLWiki-EyeOfZomm/<version>`.
   - Monster spawn locations use the log's order Y, X, Z (the `/loc` order).
   - Modules not on the docs page (`action=paraminfo modules=main`, 2026-11-29, ledgered):
     - `eqlplayers` (GET, read): public directory of character snapshots from User pages that use

@@ -4,7 +4,21 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { batchIdFor, instanceOf, itemBaseName, itemTier, KILL_ID_PREFIX, killEvent, nextBatch, obsEvent, obsEvents, type LootRowIn } from '../src/main/dropObs/events'
+import {
+  admittedBytes,
+  batchIdFor,
+  fitClientVersion,
+  instanceOf,
+  itemBaseName,
+  itemTier,
+  KILL_ID_PREFIX,
+  killEvent,
+  nextBatch,
+  obsEvent,
+  obsEvents,
+  type LootRowIn,
+  type ObsEvent
+} from '../src/main/dropObs/events'
 
 const NOW = Date.parse('2026-11-23T12:00:00.000Z')
 const TS = Date.parse('2026-11-20T03:04:05.000Z')
@@ -257,4 +271,57 @@ test('TITLES AND THE CATALOG VERSION ride in their schema places when known, and
   assert.ok(!JSON.stringify(bare).includes('null'))
   assert.ok(!('catalogVersion' in (obsEvent(row(), { ...c, catalogVersion: 'v'.repeat(121) }, 0) ?? {})), 'a version over 120 characters is left off')
   assert.ok(!('catalogVersion' in (obsEvent(row(), { ...c, catalogVersion: '' }, 0) ?? {})))
+})
+
+// ---- 2026-12-05: the contract check's missing cases (requirements/drop-db-submit.md, that date) ----
+
+test('CLIENT VERSION: at most 40 characters (the wiki refuses the whole batch past that), so a long version is cut, never sent', () => {
+  const events = obsEvents([row()], ctx)
+  const ours = 'everquest-companion/0.1.64'
+  assert.equal(fitClientVersion(ours), ours, "today's version is untouched")
+  assert.equal(nextBatch(events, ours, LIM)?.batchId, batchIdFor(ours, events), 'so every batch ID is the one it was')
+  const long = `everquest-companion/0.1.64-community.20261205+${'a'.repeat(40)}`
+  const b = nextBatch(events, long, LIM)
+  assert.ok(b !== null)
+  assert.equal(b.clientVersion, long.slice(0, 40))
+  assert.ok([...b.clientVersion].length <= 40)
+  assert.equal(b.batchId, batchIdFor(b.clientVersion, b.events), 'the ID hashes what is sent')
+  assert.equal(nextBatch(events, long, LIM)?.batchId, b.batchId, 'deterministic: a resend is the same batch')
+  assert.equal(fitClientVersion(`${'v'.repeat(39)} tail`), 'v'.repeat(39), 'no trailing space left by the cut')
+  assert.equal([...fitClientVersion('€'.repeat(50))].length, 40, 'counted in characters, as the wiki counts')
+})
+
+test('AN EVENT OVER 4,096 BYTES (as the wiki measures it: its normalized copy) is skipped, never built, and the batch still fills', () => {
+  const bare = obsEvent(row(), ctx, 0)
+  assert.ok(bare !== null)
+  // The wiki's copy holds every optional field, null or '': it is larger than what we send.
+  const gaps = Buffer.byteLength(JSON.stringify({ zoneTitle: null, npcTitle: null, itemTitle: null, tier: null, sourceToken: null, sessionToken: null, sequence: null, catalogVersion: '' })) - 2 + 1
+  assert.equal(admittedBytes(bare), Buffer.byteLength(JSON.stringify(bare)) + gaps)
+  // Six 230-character names of a 3-byte character: within every length limit, over 4,096 bytes.
+  const wide = '€'.repeat(230)
+  const titles = { zone: () => wide, npc: () => wide, item: () => wide }
+  assert.ok(obsEvent(row({ item: wide, source: wide, zone: wide }), ctx, 0) !== null, 'the same row without titles fits: the size is what refuses it')
+  assert.equal(obsEvent(row({ item: wide, source: wide, zone: wide }), { ...ctx, titles }, 0), null, 'never built, so never counted as waiting')
+  assert.equal(killEvent({ ts: TS, npc: wide, zone: wide }, { ...ctx, titles: { ...titles, item: () => undefined } }, 0) !== null, true, 'a kill of the same names fits (no item)')
+  const big = { ...bare, id: 'eqc-big', npc: wide, npcTitle: wide, item: wide, itemTitle: wide, zone: wide, zoneTitle: wide } as ObsEvent
+  assert.ok(admittedBytes(big) > 4096)
+  const others = obsEvents(Array.from({ length: 120 }, (_, i) => row({ ts: TS + i * 1000 })), ctx)
+  const b = nextBatch([others[0], big, ...others.slice(1)], 'v', LIM)
+  assert.equal(b?.events.length, 100, 'skipped, and the batch still holds 100')
+  assert.ok(!b?.events.some((e) => e.id === 'eqc-big'))
+  assert.equal(nextBatch([big], 'v', LIM), null, 'nothing else: no batch')
+})
+
+test('A SERVER NAME OVER 80 CHARACTERS sends no loot (the wiki refuses it), 80 still goes', () => {
+  assert.equal(obsEvent(row(), { ...ctx, server: 's'.repeat(81) }, 0), null)
+  assert.equal(obsEvent(row(), { ...ctx, server: 's'.repeat(80) }, 0)?.server, 's'.repeat(80))
+  assert.equal(killEvent(KILL, { ...ctx, server: 's'.repeat(81) }, 0), null, 'nor a kill')
+})
+
+test('A COMBINED LOOT (folded into a +N on pickup) is still a drop off the corpse, and is sent', () => {
+  const e = obsEvent(row({ item: 'Fine Steel Rapier', disposition: 'combined' }), ctx, 0)
+  assert.ok(e !== null)
+  assert.equal(e.item, 'Fine Steel Rapier')
+  assert.equal(e.sourceKind, 'explicit-corpse')
+  assert.equal(obsEvent(row({ item: 'Fine Steel Rapier', disposition: 'destroyed' }), ctx, 0), null, 'only a destroyed item is left out')
 })

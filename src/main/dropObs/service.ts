@@ -7,8 +7,10 @@
 // background, where the drain sends whatever is ready as the player plays; and Only when I press
 // Send, where the drain sends only during a run the player started with Send now, and that run ends
 // when nothing is left (or sending stops). A run lives in memory: closing the app ends it, and a
-// batch it left in flight goes again at the next press. The drain wakes every 30 s and does nothing
-// while it is off, between runs in manual mode, stopped, or waiting out a backoff (drain.ts).
+// batch it left in flight goes again at the next press. While reports wait, a batch goes a second
+// after the last one, up to the wiki's hourly allowance, then as the hour frees (drain.ts, PACING);
+// otherwise the drain wakes every 30 s and does nothing while it is off, between runs in manual mode,
+// stopped, or waiting out a backoff.
 //
 // WHERE THE LOOT COMES FROM: `serveModuleSnapshot('loot')`, the same full read every loot window
 // gets (the live log's rows, plus archived history when Keep log history is on). The kills (since
@@ -32,10 +34,11 @@ import { LOOT_MODULE } from '../../shared/lootFrame'
 import { KEPT_SHOWN, type DropObsKeptItem, type DropObsMode, type DropObsReply, type DropObsStatus } from '../../shared/dropObs'
 import { createObsClient, WikiRefusal, WikiUncertain } from './client'
 import {
-  batchSpacingMs,
   drainOnce,
+  hourlyOf,
   newStatusCache,
   readyEvents,
+  sendMsLeft,
   startDrainLoop,
   stillIdle,
   type DrainDeps,
@@ -175,6 +178,11 @@ function noteOutcome(s: ObsState, outcome: DrainOutcome, before: { delivered: nu
     logInfo(`[drop observations] ${outcome}: ${s.lastError ?? '?'}`)
     return
   }
+  // A step is 'waiting' only when the hour is full (a step not yet due never runs): once an hour.
+  if (outcome === 'waiting') {
+    logInfo(`[drop observations] the wiki's hourly allowance is used; the next batch goes at ${new Date(s.nextAttemptAt).toISOString()}`)
+    return
+  }
   if (outcome !== 'sent' && outcome !== 'kept') return
   // A batch the wiki answered proves the sign-in: the card shows who it is.
   const who = client.account()?.name
@@ -196,6 +204,12 @@ const modeOf = (s: ObsState): DropObsMode => (!s.enabled ? 'off' : s.manual ? 'm
 const EVENT_CURSORS = [LOOT_MODULE, 'kills', 'roster']
 /** The last step that found nothing ready (drain.ts `stillIdle`). */
 let idleMark: IdleMark | null = null
+/** The last step sent a batch: the drain is working through a backlog, a step a second or two. */
+let bursting = false
+/** Mid-burst, the loot read that started it serves this long: a full read of the loot and kills held
+ *  main 0.5 to 0.9 s on the owner's 69,000 reports (slow-reads.log, 2026-12-05), once per 30 s at the
+ *  old pace; a burst steps every second or two. New loot waits at most this long. */
+const BURST_READ_TTL_MS = 30_000
 
 /** What an idle step read, as one string: the cursors, the character and what is booked. */
 function idleKey(s: ObsState): string {
@@ -224,11 +238,14 @@ async function tick(): Promise<void> {
 /** One drain step: read the events (none while a batch is in flight), send, book. `key` is
  *  `idleKey` when the events are read, null when they are not. */
 async function step(s: ObsState, key: string | null): Promise<void> {
-  const events = s.inFlight === null ? await currentEvents() : []
+  let events = s.inFlight === null ? await currentEvents(bursting ? BURST_READ_TTL_MS : 0) : []
+  // Nothing is called idle from a reused read: a fresh one first.
+  if (bursting && events !== null && s.inFlight === null && readyEvents(s, events).length === 0) events = await currentEvents()
   const nothingReady = key !== null && events !== null && readyEvents(s, events).length === 0
   const deps: DrainDeps = { state: s, save, client, events: () => events, credentials, clientVersion: clientVersion(), now: Date.now, cache }
   const before = { delivered: s.delivered.length, kept: Object.keys(s.kept).length }
   const outcome = await drainOnce(deps)
+  bursting = outcome === 'sent'
   idleMark = nothingReady && outcome === 'idle' ? { key, at: Date.now() } : null
   noteOutcome(s, outcome, before)
   if (RUN_ENDS.has(outcome)) pushing = false
@@ -242,6 +259,18 @@ export function startDropObsDrain(): void {
 
 /** Step soon rather than at the next scheduled moment (a mode change, a Send press). */
 const kick = (ms: number): void => loop?.kick(ms)
+
+/** How long what is left takes at the drain's pace, from now: the wait for a retry, then the batches
+ *  it needs, a burst while the wiki's hour has room and then as it frees (drain.ts `sendMsLeft`). */
+function msLeft(s: ObsState, ready: number | null): number | null {
+  if (ready === null) return null
+  const perBatch = Math.min(LIMITS.events, Math.max(1, cache.status?.limits.events ?? LIMITS.events))
+  const batches = Math.ceil(ready / perBatch) + (s.inFlight === null ? 0 : 1)
+  if (batches === 0) return 0
+  const now = Date.now()
+  const from = Math.max(now, s.nextAttemptAt)
+  return from - now + sendMsLeft(batches, s.recentBatches, hourlyOf(cache.status?.limits), from)
+}
 
 /** What is waiting and what went, kills among them (a kill's ID starts `eqck-`). */
 function counts(s: ObsState, events: ObsEvent[] | null): Pick<DropObsStatus, 'ready' | 'readyKills' | 'delivered' | 'deliveredKills'> {
@@ -257,21 +286,21 @@ function counts(s: ObsState, events: ObsEvent[] | null): Pick<DropObsStatus, 're
 export async function dropObsStatus(): Promise<DropObsStatus> {
   const s = st()
   const events = await currentEvents(EVENTS_TTL_MS)
+  const counted = counts(s, events)
   return {
     mode: modeOf(s),
     sendingNow: s.enabled && s.manual && pushing,
     username: s.username,
     hasPassword: s.passwordEnc !== '',
     encryptionAvailable: await safeStorage.isAsyncEncryptionAvailable(),
-    ...counts(s, events),
+    ...counted,
     inFlight: s.inFlight?.events.length ?? 0,
     kept: Object.keys(s.kept).length,
     lastError: s.lastError,
     stopped: s.stopped?.message ?? null,
     nextAttemptAt: s.nextAttemptAt > Date.now() ? s.nextAttemptAt : 0,
     lastSuccessAt: s.lastSuccessAt,
-    batchSpacingMs: batchSpacingMs(cache.status?.limits),
-    batchEvents: Math.min(LIMITS.events, Math.max(1, cache.status?.limits.events ?? LIMITS.events)),
+    msLeft: msLeft(s, counted.ready),
     signedInAs: s.signedInAs,
     keptItems: keptItems(s)
   }
@@ -291,6 +320,8 @@ function signInFailure(code: string): string {
       return 'This Bot password is missing the grant. On the Bot passwords page, tick "Submit attributed gameplay observations" and save.'
     case 'eoz-disabled':
       return 'The wiki is not taking loot reports right now. Try again later.'
+    case 'maxlag':
+      return 'The wiki is busy right now. Try again in a minute.'
     default:
       return code.startsWith('eqc-network') || code.startsWith('eqc-http') ? 'Could not reach the wiki. Check your internet connection and try again.' : `Sign-in failed (${code}).`
   }
@@ -347,7 +378,7 @@ export async function setDropObsMode(mode: DropObsMode): Promise<DropObsReply> {
   return reply(true, MODE_SAID[mode])
 }
 
-/** Manual mode's button: send everything waiting, one batch every 30 s, then stop. */
+/** Manual mode's button: send everything waiting at the drain's pace (drain.ts, PACING), then stop. */
 export async function sendDropObsNow(): Promise<DropObsReply> {
   const s = st()
   if (!s.enabled || !s.manual) return reply(false, 'Choose "Only when I press Send" first.')
