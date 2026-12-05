@@ -27,6 +27,8 @@ import type { StackSource } from '../shared/spellStack'
 import type { GapVerdicts } from '../shared/gaps'
 
 export const knowledgeBridge = {
+  /** The active character's saved /advl rules, read only. */
+  lootFilters: (): Promise<import('../shared/lootFilters').LootFilterResult> => ipcRenderer.invoke(IPC.lootFilters),
   /** Suggested-alerts wizard (Task #38): the searchable spell catalog + live usage. */
   getSpellCatalog: (): Promise<SpellCatalog> => ipcRenderer.invoke(IPC.spellsCatalog),
   /**

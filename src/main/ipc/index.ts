@@ -45,6 +45,7 @@ import { registerCollectionsIpc } from './collections'
 import { registerTradeskillsIpc } from './tradeskills'
 import { registerMacrosIpc } from './macros'
 import { registerSpellSetFilesIpc } from './spellSetFiles'
+import { registerLootFiltersIpc } from './lootFilters'
 import { registerPresenceIpc } from './presence'
 import { registerReleaseNotesIpc } from './releaseNotes'
 import { registerRosterIpc } from './roster'
@@ -117,6 +118,7 @@ export function registerIpc(): void {
   registerTradeskillsIpc()
   registerMacrosIpc()
   registerSpellSetFilesIpc()
+  registerLootFiltersIpc()
   // Gated on the review-gate door inside the register (ipc/achievements.ts).
   registerAchievementsIpc()
   registerMapsIpc()
