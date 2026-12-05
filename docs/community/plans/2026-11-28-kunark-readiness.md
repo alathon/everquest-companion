@@ -473,6 +473,17 @@ Left on purpose (owner ruling 2026-12-01): each needs a line or data only the li
   pages; a new difficulty tier if one shows.
 - Mote grade 11 (`zoneAdvice moteGradeCap`): the sources state none; stays clamped at 10 until a log
   shows one.
+- Drop database raid instances (`src/main/dropObs/events.ts` `instanceOf`, `RAID_INSTANCE_ZONES`): a
+  report goes as `raid` only from a ` - Group` / ` - Solo` zone line of the six classic raid zones
+  (Permafrost, Nagafen's Lair, Fear, Hate, Old Paineel, Kedge Keep); a Kunark raid instance goes as
+  `normal` until it is added. On launch, read the owner's log for the zone-line names of the Kunark
+  raid instances (Chardok, Karnor's Castle, Veeshan's Peak, Venril Sathir, any other), check that a
+  raid boss dies there and that the tail is not a Dungeon Crawl's, and add their map stems with the
+  measurement (MEASURED.md "Places of a zone"). Owner, 2026-12-04, asked about checking the Kunark
+  raid zone names on Dec 8: "we'll need to do some investigative analysis when it comes out yes".
+- A broad investigation pass after launch is expected, not item by item (owner, 2026-12-04:
+  "probably LOTS of stuff needs to be figured out"): plan a session for it over the first Kunark logs
+  and the post-launch wiki delta, against this list and P3.
 
 ## Re-read 2026-12-02 (rulers-of-kunark, epics, Artes, Producer's Letter)
 

@@ -4,6 +4,7 @@ import { isHealOverlayKind, type OverlayKind } from '@shared/types'
 import { isTimerOverlayKind } from '@shared/buffTimers'
 import { installOverlayPointerExit } from './pointerExit'
 import { installOverlayFont } from './fontPick'
+import { installGoodBadColors } from './goodBadColors'
 import { useExpansionPrefsFeed } from '../lib/useMetInLog'
 
 // The overlay renders in its OWN transparent BrowserWindow (Task #52). It is a
@@ -113,6 +114,8 @@ function Surface(): React.JSX.Element {
 installOverlayPointerExit()
 // The player's overlay font (Preferences > Overlays), for every kind alike.
 installOverlayFont()
+// Colorblind-friendly colours (Preferences > Appearance), for every kind alike.
+installGoodBadColors()
 
 // overlay.html always carries #overlay-root; fail loudly rather than letting
 // createRoot throw a container error nobody can trace back.

@@ -1,8 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import { ThemeProvider } from '@mui/material/styles'
-import CssBaseline from '@mui/material/CssBaseline'
-import { theme } from './theme/theme'
+// The theme in the player's look (standard, or Colorblind-friendly colours), CssBaseline inside it.
+import { AppThemeProvider } from './theme/AppThemeProvider'
 import App from './App'
 import { ErrorBoundary } from './lib/ErrorBoundary'
 // The mouse's Back button (JOS-201). ABOVE App on purpose — the app-level answer is a fallback
@@ -77,8 +76,7 @@ if (!container) throw new Error('renderer: #root container missing from index.ht
 ReactDOM.createRoot(container).render(
   <React.StrictMode>
     <ErrorBoundary>
-      <ThemeProvider theme={theme}>
-        <CssBaseline />
+      <AppThemeProvider>
         <AppBackProvider>
           {/* INSIDE AppBackProvider, not above it: this one holds no fallback slot and cares
               nothing about effect order — it is a plain value provider, and it belongs as close to
@@ -99,7 +97,7 @@ ReactDOM.createRoot(container).render(
             )}
           </EngineProvider>
         </AppBackProvider>
-      </ThemeProvider>
+      </AppThemeProvider>
     </ErrorBoundary>
   </React.StrictMode>
 )

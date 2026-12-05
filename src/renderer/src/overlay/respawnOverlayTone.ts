@@ -3,11 +3,14 @@
 // you stand in across this zone's others (owner, 2026-11-03).
 
 import type { RespawnReading } from '@shared/respawn'
+import { goodBadVar } from '../../../shared/goodBad'
 
 export const ACCENT = '#e8b45f'
 export const ACCENT_BG = 'rgba(232,180,95,0.2)'
-export const DUE = '#7fd18b'
-export const SEEN = '#ff6b8a'
+/** Due and UP are the Respawn tab's success / error colours: blue and orange with
+ *  Colorblind-friendly colours on (shared/goodBad.ts), these shades otherwise. */
+export const DUE = goodBadVar('good', '#7fd18b')
+export const SEEN = goodBadVar('bad', '#ff6b8a')
 export const STALE = 'rgba(255,255,255,0.38)'
 export const OVERRIDDEN = '#c3aef5'
 export const HERE = '#8ec5ff'

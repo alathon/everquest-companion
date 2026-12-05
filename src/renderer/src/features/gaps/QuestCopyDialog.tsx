@@ -6,6 +6,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type JSX, type ReactNode } from 'react'
 import { Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography } from '@mui/material'
 import type { GapRow } from '@shared/gaps'
+import { goodBadTint } from '@shared/goodBad'
 import { questRowLiveCopy, type LiveQuestPage, type QuestLiveCopy } from '@shared/gapQuestMerge'
 import type { RowFactContext } from '@shared/gapQuestPage'
 import { questPageTitle } from '@shared/gapQuests'
@@ -55,7 +56,7 @@ function PageText({ copy }: { copy: QuestLiveCopy }): JSX.Element {
           key={i}
           component="span"
           data-added={copy.added[i] ? 'true' : undefined}
-          sx={{ display: 'block', minHeight: '1.2em', whiteSpace: 'pre-wrap', ...(copy.added[i] ? { bgcolor: 'rgba(76, 175, 80, 0.22)' } : {}) }}
+          sx={{ display: 'block', minHeight: '1.2em', whiteSpace: 'pre-wrap', ...(copy.added[i] ? { bgcolor: goodBadTint('good', 'rgb(76, 175, 80)', 22) } : {}) }}
         >
           {/* An empty line holds a no-break space so it reads (and selects) as the blank line the page has. */}
           {line === '' ? ' ' : line}

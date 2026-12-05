@@ -21,6 +21,7 @@ export function QuestsTab({ view, viewKey, routing }: { view: View; viewKey: str
         onFocusConsumed={routing.clearQuestPageFocus}
         onOpenMob={routing.openMob}
         onOpenMapZone={routing.openMapZone}
+        onOpenMapAt={routing.openMapAt}
         onOpenLoot={routing.openLoot}
         onOpenTradeskills={routing.openTradeskills}
         onOpenWorldMap={routing.openWorldMap}

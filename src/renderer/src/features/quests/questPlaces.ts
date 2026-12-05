@@ -2,6 +2,7 @@
 // the zone facts they show: a zone's level band (the Maps tab's own bands) and its map stem.
 
 import type { ZoneShort } from '@shared/maps'
+import type { MapFocus } from '../maps/mapFocus'
 import type { TradeskillItemDoor } from '@shared/tradeskillItemDoor'
 import { zoneEntryFor, zoneEntryFromCatalog, zoneShortName, zoneShortNameFromCatalog } from '@shared/zones'
 import type { ZoneLevelBand } from '@shared/zoneLevels'
@@ -19,6 +20,8 @@ export interface QuestLinks {
   onOpenQuest: (page: string) => void
   /** the Maps tab at a zone; absent when the zone has no map */
   onOpenMap?: (zone: string) => void
+  /** the Maps tab's Zone map with one NPC's pin ringed (the NPC panel's "Show on map": questNpcPin.ts) */
+  onOpenMapAt?: (focus: MapFocus) => void
   /** the Mobs tab at a mob */
   onOpenMob?: (name: string) => void
   /** the Tradeskills tab on the recipe that makes an item (QuestRecipeDoor.tsx) */

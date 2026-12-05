@@ -31,7 +31,7 @@ Size of a fix: S (an hour or less), M (half a day), L (more).
 | A2 | Quests: item name | side panel, then Loot | click, then "Full item card", then Open in Loot | works (the side panel first is the tab's design) | |
 | A3 | Quests: NPC name | Mobs | click, then the panel's "Open in Mobs" | works (e2e, with Back) | |
 | A4 | Quests: zone name; Start card "Map" | Maps | panel's "Open in Maps"; "Map" | works (e2e, with Back) | |
-| A5 | Quests: "loc x, y" (Start card, NPC panel, step panel, item sources) | Maps at that spot | nothing: text | missing | Give `QuestLinks` an `onOpenMapAt` (routing.openMapAt) and make the NPC panel's "Show on map" ring the NPC's pin where `mapFocus.pinTarget` finds it. S to M; `QuestSidePanel.tsx` is held by another lane |
+| A5 | Quests: "loc x, y" (Start card, NPC panel, step panel, item sources) | Maps at that spot | the NPC panel's "Show on map" rings the NPC's pin; the loc text stays text | NPC panel fixed (2026-12-04, `npc-pin-1204`; unit and e2e, with Back) | `QuestLinks.onOpenMapAt` (routing.openMapAt) and `questNpcPin.ts` over `mapFocus.pinTarget`; no pin (a common spawn, several zones, out of era) opens the zone as before. A loc itself opens nothing: the map draws the mob page's position, never a quest page's numbers (the Tradeskills rule) |
 | A6 | Quests page: Factions card, receipt names and Needs lines | Factions | the faction name | fixed (99e8dbd78; e2e, with Back) | |
 | A7 | Quests step panel: "Faction gate", and gate rows under Hand over / First | Factions | the faction name | fixed (99e8dbd78) | |
 | A8 | Quests NPC panel: "Factions" row | Factions | the faction name | fixed (round 2; e2e, with Back) | |
@@ -111,7 +111,7 @@ C4, D1, E7, E11), 2 n/a (A10, B11). None wrong. A11 now works (another lane buil
 
 1. E7 What's new names neither tab (the release commit writes it).
 2. C4 the Quests side panel comes back closed after Mobs or Loot (navReturn keeps one slot).
-3. A5 a /loc is text; the NPC panel's "Show on map" opens the zone, not the NPC's pin.
+3. A5 a /loc is text (the NPC panel's "Show on map" rings the NPC's pin since 2026-12-04).
 4. B10 Recommended's quest witness has no door into Quests (`QuestSource` keeps no page).
 5. D1 / A17 epic pieces: neither tab says the other has them (owner).
 6. B8 Unlocks task chips open the giver, not the quest (owner).

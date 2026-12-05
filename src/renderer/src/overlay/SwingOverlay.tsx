@@ -11,6 +11,7 @@
 import { type JSX, useEffect, useState } from 'react'
 import { swingReading, type SwingReading } from '@shared/swingTimer'
 import { OVERLAY_FONT } from '../../../shared/overlayFont'
+import { goodBadVar } from '../../../shared/goodBad'
 import { BgFooter } from './BgFooter'
 import { OverlayHeader } from './OverlayHeader'
 import { OverlayContent } from './overlayScale'
@@ -20,7 +21,9 @@ import { useOverlayCombat } from './useOverlayCombat'
 /** A coral, none of the other windows' accents (gold, green, red, blue, amber, teal, violet). */
 const ACCENT = '#f08a5d'
 const ACCENT_BG = 'rgba(240,138,93,0.2)'
-const DUE = '#7fd18b'
+/** The swing is due: the green the respawn window uses for "go look" (blue with Colorblind-friendly
+ *  colours on). */
+const DUE = goodBadVar('good', '#7fd18b')
 const DIM = 'rgba(255,255,255,0.5)'
 /**
  * THE BAR MOVES BY CSS, THE CAPTION BY A SLOW CLOCK (the 2026-11-06 renderer pass). The window used
