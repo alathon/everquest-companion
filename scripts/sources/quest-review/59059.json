@@ -102,7 +102,10 @@
     "wikiFix": "Change the checklist's return line to a give: Give the Skunk Scent Gland to Urkath Greyface in Kerra Island (Kerra Isle +20)."
   },
   "reason": "format",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Return to Urkath Greyface\": kind give against the rules' travel"
+  ],
   "rulesHash": "d9a556ea5680",
   "validation": {
     "ok": true,

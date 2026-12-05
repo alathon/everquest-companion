@@ -548,6 +548,10 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Give Label of Erud's Tonic to Nolusia Finharn\": faction Craftkeepers up 30 against the rules' Craftkeepers up 20",
+    "steps: step \"Give Label of Erud's Tonic to Nolusia Finharn\": faction Heretics down -4 against the rules' Heretics down -3"
+  ],
   "rulesHash": "3c789c03e820",
   "validation": {
     "ok": true,

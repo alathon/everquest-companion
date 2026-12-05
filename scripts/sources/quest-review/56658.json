@@ -1371,7 +1371,10 @@
     "wikiFix": "Add a checklist line after the Lhranc kill: Hand Lhranc's Coin to Marl Kastane; and name one zone for the Blade of Abrogation (Plane of Sky or Plane of Air)."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: drops the rule step faction (\"Open trade window, click Hide and make sure you con INDIFFER\")"
+  ],
   "rulesHash": "8c8d3e0dd011",
   "signals": [
     "getNeverHandedIn"

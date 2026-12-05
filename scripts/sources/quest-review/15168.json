@@ -1033,7 +1033,10 @@
     "wikiFix": "Checklist: make the Spiroc Lord line's zone match the walkthrough (Plane of Air or Plane of Sky), and split the Red Dragon Scales and Green Dragon Scales lines into one line per source."
   },
   "reason": "contradiction",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Kill Ice Giants and Loot Block of Permafrost in Pe\": kind kill against the rules' loot"
+  ],
   "rulesHash": "4f16081f3dc7",
   "validation": {
     "ok": true,

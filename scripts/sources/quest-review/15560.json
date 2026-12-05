@@ -165,7 +165,10 @@
     "wikiFix": "Add a Checklist section: kill Lil Honeybugger in Misty Thicket; give Halfling Head to Pazin Punox in Neriak; state whether the Case of Jumjum Juice is a hand-in."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "handIns: hand-in drops Case of Jumjum Juice"
+  ],
   "rulesHash": "a5e813503c5c",
   "signals": [
     "unaccountedItems",

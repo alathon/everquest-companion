@@ -266,7 +266,10 @@
     "wikiFix": "Split the Fire Opal line into two lines: buy from Genni, or drop from specters or seafury cyclops."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Fire Opal (Buyable in the Solusek Ro Temple for 55\": zone Temple of Solusek Ro against the rules' The Oasis of Marr"
+  ],
   "rulesHash": "c3705b6c26c6",
   "signals": [
     "getNeverHandedIn"

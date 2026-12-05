@@ -116,7 +116,11 @@
     "wikiFix": "Use one name for the kill target in the infobox and the walkthrough, and list Stonebrunt Mountains as a related zone."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Loot Kobold Head\": kind give against the rules' loot",
+    "steps: step \"Loot Kobold Head\": receives drops Kobold Head"
+  ],
   "rulesHash": "092b3dff8758",
   "signals": [
     "stepsPartial"

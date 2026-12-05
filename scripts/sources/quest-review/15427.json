@@ -783,6 +783,11 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Give Blackbox XXVIIC, Daily Log to Jogl Doobraugh\": gives drops Daily Log",
+    "steps: step \"Give Shiny Card to Manik Compolten\": gives drops Shiny Card",
+    "steps: step \"Give Shiny Card to Manik Compolten\": kind talk against the rules' give"
+  ],
   "rulesHash": "6ba44eb1758a",
   "signals": [
     "uncoveredHandIn",

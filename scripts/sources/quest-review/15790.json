@@ -363,7 +363,13 @@
     "wikiFix": "Name the reward in the 'You receive the second ring: .' line, and name the faction in the warmly and final ally lines."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "handIns: hand-in drops Signet Ring",
+    "steps: step \"Give a goblin traitor your Signet ring (to receive\": gives drops Signet Ring",
+    "steps: step \"Loot Head of Skargus from the corpse of Skargus\": kind kill against the rules' loot",
+    "steps: step \"Obtain Ally faction with Di`Zok\": gate Ally with Di`Zok against the rules' Ally"
+  ],
   "rulesHash": "b6dd38b4af40",
   "signals": [
     "getNeverHandedIn"

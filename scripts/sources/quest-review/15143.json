@@ -88,7 +88,14 @@
     "wikiFix": "Mark the Broken section as historical, or move it to a note; add a Checklist: loot A Glowing Skull from skeletons in Kurn's Tower, then give it to a skeletal cook (to receive The Skull of Torture)."
   },
   "reason": "format",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "handIns: hand-in drops A Dusty Sealed Canopic",
+    "steps: drops the rule step give Galdon Vok Nir [A Dusty Sealed Canopic, Preserved Eye (Left)] (\"Give A Dusty Sealed Canopic to Galdon Vok Nir\")",
+    "steps: step \"Give A Glowing Skull to A skeletal cook\": gives drops A Glowing Skull",
+    "steps: step \"Give A Glowing Skull to A skeletal cook\": kind loot against the rules' give",
+    "steps: step \"Give A Glowing Skull to A skeletal cook\": npc (none) against the rules' A skeletal cook"
+  ],
   "rulesHash": "ad1a77509530",
   "signals": [
     "unaccountedItems"

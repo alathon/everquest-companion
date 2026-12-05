@@ -662,7 +662,10 @@
     "wikiFix": "Add a Checklist with one heading per warlord, each marked as one of three alternatives; give the zone of every kill and the count of Charred Bone Shards."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Kill a goblin thief\": kind loot against the rules' kill"
+  ],
   "rulesHash": "a16a5812690f",
   "signals": [
     "uncoveredHandIn",

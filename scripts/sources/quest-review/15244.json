@@ -238,7 +238,11 @@
     "wikiFix": "Link the start item to its quest page: 'This quest follows [[Scouts Cape]]' should point to Scouts Cape Quest."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "handIns: hand-in drops Geeda's Scout Coin",
+    "steps: step \"Give Useless Token to Fenn Kaedrick\": gives drops Geeda's Scout Coin"
+  ],
   "rulesHash": "b4929b966070",
   "signals": [
     "uncoveredHandIn",

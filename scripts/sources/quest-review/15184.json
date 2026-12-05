@@ -1682,7 +1682,11 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-05",
-  "rulesHash": "fe570f0e4b01",
+  "ruled": [
+    "steps: step \"Talk to an Iksar master \"Rinmark\" (to receive Part\": say Where is your student? against the rules' Rinmark",
+    "steps: step \"Talk to an Iksar master \"Rinmark\" to receive Tatte\": say I will return the hand to Cabilis against the rules' Rinmark"
+  ],
+  "rulesHash": "a727d68163e3",
   "signals": [
     "proseSteps",
     "uncoveredHandIn",

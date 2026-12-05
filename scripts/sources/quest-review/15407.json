@@ -561,7 +561,11 @@
     "wikiFix": "Make the Draze Slashyn kill a step of its own with a confirmed fight and the loot it drops."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Give Black Wood Chip to Gerael Woodone\": faction Jaggedpine Treefolk up 9 against the rules' Jaggedpine Treefolk up 15",
+    "steps: step \"Give Black Wood Chip to Gerael Woodone\": faction Unkempt Druids down -5 against the rules' Unkempt Druids down -3"
+  ],
   "rulesHash": "fa3b3bded8f5",
   "signals": [
     "unaccountedItems",

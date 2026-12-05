@@ -920,7 +920,10 @@
     "wikiFix": "Use one name per item (Refined Manisi Herb or Mainsi, Slime Blood of Cazic Thule, Gkzzallk in a Box), state whether the Symbol of Testing goes to Kazen, and name the zone for the bone golem, failed apprentice and tortured soul kills."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Kill Mini-Bosses formerly Innoruuk (God) from Plan\": npc (none) against the rules' Innoruuk (God)"
+  ],
   "rulesHash": "a2f85fe55ce8",
   "signals": [
     "proseSteps"

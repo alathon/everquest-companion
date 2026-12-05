@@ -171,7 +171,10 @@
     "wikiFix": "Add a checklist line for the sarnak braid turn-ins naming the NPC and the Venril Sathir faction gate, and settle the breakpoint numbers in one table."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Have amiable faction, this can happen either via P\": gate Amiable with Venril Sathir (Faction) against the rules' Amiable"
+  ],
   "rulesHash": "69f713c473ea",
   "signals": [
     "proseSteps",

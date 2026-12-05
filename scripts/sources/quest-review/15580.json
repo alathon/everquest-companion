@@ -175,7 +175,10 @@
     "wikiFix": "Name the spell the quest gives in the final line instead of 'Fire Flux or Burn, whichever may be available', and link the previous quest."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Loot Troll Head\": kind kill against the rules' loot"
+  ],
   "rulesHash": "84f9c36a4e53",
   "signals": [
     "stepsPartial",
