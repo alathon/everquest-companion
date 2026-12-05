@@ -9,8 +9,15 @@
 // is an ACTION: never hide something the player must do.
 //
 // A step's own `role` (an AI reading's label, plan Q4) wins over these rules (`foldAdvice`).
+//
+// Story is no note (owner, 2026-12-04: "filter them out"): every note this fold makes goes through
+// questStoryNote.ts first; a sentence that only tells the story ("She sends you to Nomsoe Jusagta" when the
+// next step talks to her) is dropped, and its words stay in the step's page lines. A stated `role: 'story'`
+// (`QuestStatedRole`, prepared for the reader) drops the whole line.
 
 import { stepNodeKind } from './questTemplate'
+import { storyCover, withoutStory } from './questStoryNote'
+import type { StoryCover } from './questStoryNote'
 import type { QuestStep } from './types'
 
 export type QuestLineRole = 'action' | 'advice'
@@ -23,6 +30,8 @@ export interface QuestLineSplit {
   advice?: string
   /** advice that looks ahead (a check before acting, a lead-in ending "..."): it goes on the next step */
   ahead?: boolean
+  /** an AI reading said the line only tells the story (`role: 'story'`): no note, its words stay on the page lines */
+  story?: boolean
 }
 
 type ClauseRole = 'act' | 'advice' | 'ahead'
@@ -210,8 +219,14 @@ export function questLineRole(text: string): QuestLineSplit {
   return action === '' || advice === '' ? { role: 'action', action: line } : { role: 'action', action, advice }
 }
 
+/** A step's stated role. `story` is prepared for the reader (QUEST_REVIEW.md "Story lines"): the review's schema
+ *  shares `QuestStep.role` and takes only action / advice until READER.md states it, so it is accepted here, at
+ *  the app's read, and nowhere in the data's type yet. */
+export type QuestStatedRole = NonNullable<QuestStep['role']> | 'story'
+
 /** The role a step's line takes: its own stated `role` first (an AI reading), else the rules above. */
-export function questStepLineRole(s: Pick<QuestStep, 'text' | 'role'>): QuestLineSplit {
+export function questStepLineRole(s: Pick<QuestStep, 'text'> & { role?: QuestStatedRole }): QuestLineSplit {
+  if (s.role === 'story') return { role: 'advice', advice: adviceWords(s.text), story: true }
   const ruled = questLineRole(s.text)
   if (s.role === 'advice') return { role: 'advice', advice: adviceWords(s.text), ahead: ruled.role === 'advice' ? ruled.ahead : false }
   if (s.role === 'action' && ruled.role === 'advice') return { role: 'action', action: s.text }
@@ -240,7 +255,10 @@ export function joinNotes(a: string | undefined, b: string): string {
 interface Held {
   at: number
   part: string | undefined
+  /** the note's words, story off ('' when the line only told the story) */
   words: string
+  /** the page's words the note leaves out, kept on the home step's page lines */
+  dropped?: string
   ahead: boolean
 }
 
@@ -279,24 +297,13 @@ export function withoutGateEcho(advice: string, s: Pick<QuestStep, 'gate'>): str
 /** A step that draws its own node keeps its words whole (they name what it links); the advice tail of its
  *  line ("- be quick, he will eventually despawn") is also said as its note (owner, 2026-12-04: "we should
  *  show information to the person so that they can make educated decisions"). */
-function withOwnTail(s: QuestStep): QuestStep {
+function withOwnTail(s: QuestStep, cover: () => StoryCover): QuestStep {
   if (!carriesNote(s)) return s
   const r = questStepLineRole(s)
   if (r.role !== 'action' || r.advice === undefined) return s
-  const advice = withoutHandOver(withoutGateEcho(r.advice, s))
+  // the story off ("He gives you a Sealed Note": the Reward says it; "she sends you to X" when the next step does)
+  const advice = withoutStory(withoutGateEcho(r.advice, s), cover()).kept
   return advice === '' ? s : { ...s, note: joinNotes(s.note, advice) }
-}
-
-/** "He gives you a Sealed Note", "She returns them", "You will receive the Voucher": the page telling what the
- *  NPC hands back, which the step's Reward already names. Said once there, not again as a note. */
-const HAND_OVER = /^(?:(?:he|she|they)\s+(?:gives?|hands?|returns?)\b|you will (?:receive|get)\b)/i
-
-function withoutHandOver(advice: string): string {
-  return advice
-    .split(/(?<=[.!?])\s+(?=[A-Z[(])/)
-    .filter((sentence) => !HAND_OVER.test(sentence.trim()))
-    .join(' ')
-    .trim()
 }
 
 /** The advice a folded page line carries (questProse.ts: a "Note:" line, a travel line): a "Note:" line
@@ -324,13 +331,20 @@ function proseHome(steps: readonly QuestStep[], at: number): number {
   )
 }
 
-/** The folded page lines' advice onto the note of the step they came before (they precede its own words). */
+/** The folded page lines' advice onto the note of the step they came before (they precede its own words); the
+ *  story off (the line stays in the page lines). */
 function withProseAdvice(steps: QuestStep[], notes: ReadonlyMap<string, string[]>): QuestStep[] {
   const out = [...steps]
   for (const [id, lines] of notes) {
-    const words = lines.flatMap((l) => proseAdvice(l) ?? [])
     const at = out.findIndex((s) => s.id === id)
-    if (words.length === 0 || at < 0) continue
+    if (at < 0) continue
+    const cover = storyCover(out, at, notes, at)
+    const words = lines.flatMap((l) => {
+      const advice = proseAdvice(l)
+      const kept = advice === undefined ? '' : withoutStory(advice, cover).kept
+      return kept === '' ? [] : [kept]
+    })
+    if (words.length === 0) continue
     const home = proseHome(out, at)
     if (home < 0) continue
     const s = out[home]
@@ -349,20 +363,38 @@ function withProseAdvice(steps: QuestStep[], notes: ReadonlyMap<string, string[]
  * still finds it. An advice line with no step to ride on stays a step: nothing the page says is lost.
  * `notes` of an advice line move with its words.
  */
+/** An advice line's note with its story off: the kept words, and the page's words the note leaves out. */
+function heldWords(s: QuestStep, r: QuestLineSplit, cover: () => StoryCover): Pick<Held, 'words' | 'dropped'> {
+  const advice = r.advice ?? s.text
+  const split = r.story === true ? { kept: '', dropped: [advice] } : withoutStory(advice, cover())
+  if (split.dropped.length === 0) return { words: advice }
+  return { words: split.kept, dropped: split.kept === '' ? s.text : split.dropped.join(' ') }
+}
+
+const addLines = (m: Map<string, string[]>, id: string, lines: readonly string[]): void => {
+  if (lines.length) m.set(id, [...(m.get(id) ?? []), ...lines])
+}
+
 export function foldAdvice(steps: readonly QuestStep[], notes: ReadonlyMap<string, string[]> = new Map()): FoldedAdvice {
   const held: Held[] = []
   const kept: QuestStep[] = []
+  const outNotes = new Map(notes)
   steps.forEach((s, at) => {
+    // what the steps after the line say, read only when the line has advice to sift
+    const cover = (): StoryCover => storyCover(steps, at, notes)
     if (!isUnlinkedStep(s)) {
-      kept.push(withOwnTail(s))
+      kept.push(withOwnTail(s, cover))
       return
     }
     const r = questStepLineRole(s)
-    if (r.role === 'advice') held.push({ at, part: s.part, words: r.advice ?? s.text, ahead: r.ahead === true })
-    else if (r.advice !== undefined && r.action !== undefined) kept.push({ ...s, text: r.action, note: joinNotes(s.note, r.advice) })
-    else kept.push(s)
+    if (r.role === 'advice') held.push({ at, part: s.part, ...heldWords(s, r, cover), ahead: r.ahead === true })
+    else if (r.advice !== undefined && r.action !== undefined) {
+      // the act is the step's words; a story tail leaves the note and stays on its page lines
+      const split = withoutStory(r.advice, cover())
+      addLines(outNotes, s.id, split.dropped)
+      kept.push(split.kept === '' ? { ...s, text: r.action } : { ...s, text: r.action, note: joinNotes(s.note, split.kept) })
+    } else kept.push(s)
   })
-  const outNotes = new Map(notes)
   const out = new Map<QuestStep, QuestStep>(kept.map((s) => [s, s]))
   for (const h of held) {
     const s = steps[h.at]
@@ -372,12 +404,13 @@ export function foldAdvice(steps: readonly QuestStep[], notes: ReadonlyMap<strin
       continue
     }
     const now = out.get(home) ?? home
-    out.set(home, { ...now, note: joinNotes(now.note, h.words) })
+    if (h.words !== '') out.set(home, { ...now, note: joinNotes(now.note, h.words) })
     const lines = outNotes.get(s.id)
     if (lines) {
-      outNotes.set(home.id, [...(outNotes.get(home.id) ?? []), ...lines])
+      addLines(outNotes, home.id, lines)
       outNotes.delete(s.id)
     }
+    if (h.dropped !== undefined) addLines(outNotes, home.id, [h.dropped])
   }
   const sorted = [...out.keys()].sort((a, b) => a.order - b.order).map((s) => out.get(s) ?? s)
   return { steps: withProseAdvice(sorted, outNotes), notes: outNotes }
