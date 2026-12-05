@@ -153,5 +153,6 @@ test("the real files: the owner's examples are no notes; facts and the only poin
   assert.equal(realStep('Telescope Lenses', 'Ask Bidl Frugrin').note, 'He is in the Kelethin tavern, at night only')
   assert.equal(realStep('The Bloody Shank', 'Hand Bronin Higginsbot').note, 'He attacks')
   assert.equal(realStep('The Torrid Corruptor', 'Loot Pestilence Scythe').note, 'The one with charges')
-  assert.equal(realStep('The Fiery Avenger', "Obtain Miragul's Robe").note, 'Only to whoever turned in the Phylactery!')
+  // the reader's note and the page's own tail say one fact: the fuller one stays (joinNotes, `restates`)
+  assert.equal(realStep('The Fiery Avenger', "Obtain Miragul's Robe").note, 'only the character that turned in the Phylactery can receive the Head and Robe from Miragul')
 })

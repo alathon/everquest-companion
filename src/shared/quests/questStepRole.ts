@@ -16,7 +16,7 @@
 // (`QuestStatedRole`, prepared for the reader) drops the whole line.
 
 import { stepNodeKind } from './questTemplate'
-import { storyCover, withoutStory } from './questStoryNote'
+import { restates, storyCover, withoutStory } from './questStoryNote'
 import type { StoryCover } from './questStoryNote'
 import type { QuestStep } from './types'
 
@@ -242,13 +242,16 @@ function carriesNote(s: QuestStep): boolean {
   return kind !== null && kind !== 'gate'
 }
 
-/** Two notes as one: a sentence end between them, and words the first already says not said twice. */
+/** Two notes as one: a sentence end between them, and a fact one already says (its words, or `restates`) not said twice. */
 export function joinNotes(a: string | undefined, b: string): string {
   const first = (a ?? '').trim()
   const second = b.trim()
   if (first === '') return second
   if (second === '' || first.includes(second)) return first
   if (second.includes(first)) return second
+  // one fact said once in other words: the note that says more stays (a reader's note beside the page's own tail)
+  if (restates(first, second)) return first
+  if (restates(second, first)) return second
   return first + (/[.!?…:;]$/.test(first) ? ' ' : '. ') + second
 }
 

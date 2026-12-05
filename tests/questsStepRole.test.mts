@@ -209,6 +209,21 @@ test('two notes join with a sentence end, and words already said are not said tw
   assert.equal(joinNotes(undefined, 'Be quick'), 'Be quick')
 })
 
+test("one fact in other words is said once: the note that says more stays", () => {
+  // a reader's note beside the page's own tail on one step (The Fiery Avenger, The Torrid Corruptor)
+  const robe = 'only the character that turned in the Phylactery can receive the Head and Robe from Miragul'
+  assert.equal(joinNotes(robe, 'Only to whoever turned in the Phylactery!'), robe)
+  assert.equal(joinNotes('Only to whoever turned in the Phylactery!', robe), robe)
+  assert.equal(joinNotes('MUST BE THE LIVING VERSION!', 'The turn-in requires the living version.'), 'The turn-in requires the living version.')
+  // a word more is news, and so is a name the other lacks, or a no the other does not say
+  assert.equal(joinNotes('he will eventually despawn', 'Be quick, he will eventually despawn'), 'Be quick, he will eventually despawn')
+  const fury = "will unleash the Oceanlord's fury upon those deemed 'evil' in their eyes, including your raid"
+  const inte = "Inte is a Deepwater Knight of Prexus and will unleash the Oceanlord's fury upon those deemed 'evil' in their eyes"
+  assert.equal(joinNotes(fury, inte), `${fury}. ${inte}`)
+  assert.equal(joinNotes('Only to whoever turned in the Phylactery', 'Only to whoever turned in the Head'), 'Only to whoever turned in the Phylactery. Only to whoever turned in the Head')
+  assert.equal(joinNotes('He attacks whoever hails him', 'He never attacks whoever hails him'), 'He attacks whoever hails him. He never attacks whoever hails him')
+})
+
 const REAL: QuestPackFiles = {
   details: questDetailsJson as unknown as QuestPackFiles['details'],
   items: questItemsJson as unknown as QuestPackFiles['items'],
