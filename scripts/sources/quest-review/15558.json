@@ -1,10 +1,9 @@
 {
-  "audit": true,
   "by": "ai",
   "models": [
     "haiku"
   ],
-  "note": "After the lesson the page gives two routes (a Crate of Carrots or a Crate of Fine Carrots) and does not say which one a player gets. The Blinza receipt block for the second hand-in is written twice, once per route; the page does not say which hand-in each one belongs to. Reebo can be at one of three spots and walks between them, so no giver position is given. The page says 'trail to wisdom' may be needed to trigger the lesson; the say line is the full phrase.",
+  "note": "Giving the rotten crate back to Reebo: the first pass gives a Crate of Carrots (step 3); the 'If you give back the crate of rotten carrots' branch gives a Crate of Fine Carrots (step 5, optional). The page does not say which applies to a given player. Classes is '?' and Related Zones is blank in the infobox.",
   "override": {
     "handIns": [
       {
@@ -19,7 +18,7 @@
     ],
     "steps": [
       {
-        "id": "00ae8cd5",
+        "id": "6d8aeaf4",
         "kind": "talk",
         "npc": "Reebo Leafsway",
         "order": 0,
@@ -28,7 +27,7 @@
           "Crate of Rotten Carrots"
         ],
         "say": "I wish to start down the trail to Karana's wisdom.",
-        "text": "Ask Reebo Leafsway to start the trail to Karana's wisdom; he hands you the Crate of Rotten Carrots",
+        "text": "Say 'I wish to start down the trail to Karana's wisdom.' to Reebo Leafsway",
         "zone": "Rivervale"
       },
       {
@@ -61,11 +60,14 @@
         ],
         "id": "b93661a9",
         "kind": "give",
+        "note": "can be found at -48, -177, 2",
         "npc": "Blinza Toepopal",
         "order": 1,
         "part": "Walkthrough",
-        "text": "Hand the Crate of Rotten Carrots to Blinza Toepopal",
-        "zone": "Fool's Gold"
+        "receives": [
+          "Crate of Rotten Carrots"
+        ],
+        "text": "Hand the Crate of Rotten Carrots to Blinza Toepopal"
       },
       {
         "gives": [
@@ -76,24 +78,12 @@
         "id": "984decff",
         "kind": "give",
         "npc": "Reebo Leafsway",
-        "optional": true,
         "order": 2,
-        "part": "Walkthrough",
-        "text": "Hand the Crate of Rotten Carrots back to Reebo Leafsway",
-        "zone": "Rivervale"
-      },
-      {
-        "id": "d7f548a0",
-        "kind": "talk",
-        "npc": "Reebo Leafsway",
-        "optional": true,
-        "order": 3,
         "part": "Walkthrough",
         "receives": [
           "Crate of Carrots"
         ],
-        "text": "Reebo Leafsway's lesson; he hands you a Crate of Carrots to take to Blinza",
-        "zone": "Rivervale"
+        "text": "Hand the Crate of Rotten Carrots back to Reebo Leafsway"
       },
       {
         "factions": [
@@ -123,27 +113,12 @@
             "item": "Crate of Carrots"
           }
         ],
-        "id": "2b949d7d",
+        "id": "c69a4275",
         "kind": "give",
         "npc": "Blinza Toepopal",
-        "optional": true,
-        "order": 4,
+        "order": 3,
         "part": "Walkthrough",
-        "text": "Hand the Crate of Carrots to Blinza Toepopal",
-        "zone": "Fool's Gold"
-      },
-      {
-        "id": "cdfee899",
-        "kind": "talk",
-        "npc": "Reebo Leafsway",
-        "optional": true,
-        "order": 5,
-        "part": "Walkthrough",
-        "receives": [
-          "Crate of Fine Carrots"
-        ],
-        "text": "Give back the rotten crate; Reebo hands you a Crate of Fine Carrots (other route)",
-        "zone": "Rivervale"
+        "text": "Deliver the Crate of Carrots to Blinza Toepopal"
       },
       {
         "factions": [
@@ -173,14 +148,13 @@
             "item": "Crate of Fine Carrots"
           }
         ],
-        "id": "e75649e9",
+        "id": "c18b71a9",
         "kind": "give",
         "npc": "Blinza Toepopal",
         "optional": true,
-        "order": 6,
-        "part": "Walkthrough",
-        "text": "Hand the Crate of Fine Carrots to Blinza Toepopal",
-        "zone": "Fool's Gold"
+        "order": 4,
+        "part": "If you give back the crate of rotten carrots",
+        "text": "Hand the Crate of Fine Carrots to Blinza Toepopal"
       }
     ]
   },
@@ -204,10 +178,8 @@
     "pageRev": 167772,
     "prereqQuests": [],
     "problems": [
-      "After the lesson the page gives two routes (a Crate of Carrots or a Crate of Fine Carrots) and does not say which one a player gets.",
-      "The Blinza receipt block for the second hand-in is written twice, once per route; the page does not say which hand-in each one belongs to.",
-      "Reebo can be at one of three spots and walks between them, so no giver position is given.",
-      "The page says 'trail to wisdom' may be needed to trigger the lesson; the say line is the full phrase."
+      "Giving the rotten crate back to Reebo: the first pass gives a Crate of Carrots (step 3); the 'If you give back the crate of rotten carrots' branch gives a Crate of Fine Carrots (step 5, optional). The page does not say which applies to a given player.",
+      "Classes is '?' and Related Zones is blank in the infobox."
     ],
     "steps": [
       {
@@ -218,7 +190,7 @@
           "Crate of Rotten Carrots"
         ],
         "say": "I wish to start down the trail to Karana's wisdom.",
-        "text": "Ask Reebo Leafsway to start the trail to Karana's wisdom; he hands you the Crate of Rotten Carrots",
+        "text": "Say 'I wish to start down the trail to Karana's wisdom.' to Reebo Leafsway",
         "zone": "Rivervale"
       },
       {
@@ -250,10 +222,13 @@
           }
         ],
         "kind": "give",
+        "note": "can be found at -48, -177, 2",
         "npc": "Blinza Toepopal",
         "part": "Walkthrough",
-        "text": "Hand the Crate of Rotten Carrots to Blinza Toepopal",
-        "zone": "Fool's Gold"
+        "receives": [
+          "Crate of Rotten Carrots"
+        ],
+        "text": "Hand the Crate of Rotten Carrots to Blinza Toepopal"
       },
       {
         "gives": [
@@ -263,21 +238,11 @@
         ],
         "kind": "give",
         "npc": "Reebo Leafsway",
-        "optional": true,
-        "part": "Walkthrough",
-        "text": "Hand the Crate of Rotten Carrots back to Reebo Leafsway",
-        "zone": "Rivervale"
-      },
-      {
-        "kind": "talk",
-        "npc": "Reebo Leafsway",
-        "optional": true,
         "part": "Walkthrough",
         "receives": [
           "Crate of Carrots"
         ],
-        "text": "Reebo Leafsway's lesson; he hands you a Crate of Carrots to take to Blinza",
-        "zone": "Rivervale"
+        "text": "Hand the Crate of Rotten Carrots back to Reebo Leafsway"
       },
       {
         "factions": [
@@ -309,21 +274,8 @@
         ],
         "kind": "give",
         "npc": "Blinza Toepopal",
-        "optional": true,
         "part": "Walkthrough",
-        "text": "Hand the Crate of Carrots to Blinza Toepopal",
-        "zone": "Fool's Gold"
-      },
-      {
-        "kind": "talk",
-        "npc": "Reebo Leafsway",
-        "optional": true,
-        "part": "Walkthrough",
-        "receives": [
-          "Crate of Fine Carrots"
-        ],
-        "text": "Give back the rotten crate; Reebo hands you a Crate of Fine Carrots (other route)",
-        "zone": "Rivervale"
+        "text": "Deliver the Crate of Carrots to Blinza Toepopal"
       },
       {
         "factions": [
@@ -356,15 +308,14 @@
         "kind": "give",
         "npc": "Blinza Toepopal",
         "optional": true,
-        "part": "Walkthrough",
-        "text": "Hand the Crate of Fine Carrots to Blinza Toepopal",
-        "zone": "Fool's Gold"
+        "part": "If you give back the crate of rotten carrots",
+        "text": "Hand the Crate of Fine Carrots to Blinza Toepopal"
       }
     ],
-    "wikiFix": "Split into numbered steps: talk to Reebo, hand the rotten crate to Blinza, optional hand back to Reebo, then the fresh-carrot or fine-carrot route to Blinza, each with its own receipt block."
+    "wikiFix": "Name the zone for Blinza Toepopal's step and fill the Classes field."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "f9bc48c01889",
   "validation": {
     "ok": true,
@@ -372,9 +323,9 @@
     "unresolved": [
       "item \"Crate of Carrots\": not in our data",
       "item \"Crate of Fine Carrots\": not in our data",
-      "zone \"Fool's Gold\": not in our data"
+      "note \"outside Tagglefoot's Farmstead; he walks between points; say\": not the page's words (between), dropped"
     ]
   },
   "verdict": "override",
-  "wikiFix": "Split into numbered steps: talk to Reebo, hand the rotten crate to Blinza, optional hand back to Reebo, then the fresh-carrot or fine-carrot route to Blinza, each with its own receipt block."
+  "wikiFix": "Name the zone for Blinza Toepopal's step and fill the Classes field."
 }

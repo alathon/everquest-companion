@@ -4,7 +4,7 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The page gives the Shiny Card to the player in dialogue (not a hand-in), then has four Clockwork hand-ins, the return of four boxes to Manik, Jogl's Daily Log, and two Drekon branches (Log 5663172 to the scrapyard, Log 5673172 to kill two duster models and take scraps to Sanfyrd Montop); the parser kept only two steps. The Drekon receipt block sits under the Log 5673172 branch only. Sanfyrd Montop is not in our data and is kept.",
+  "note": "The page tells the chain in dialogue and prose: card from Manik, one blackbox from each of four clockworks, all back to Manik, then Jogl, then Drekon (whose reply depends on the log). The parser kept only the first and Jogl steps.",
   "override": {
     "handIns": [
       {
@@ -30,6 +30,7 @@
       {
         "id": "f36dd294",
         "kind": "talk",
+        "note": "in the Gemchoppers (Warrior) Hall",
         "npc": "Manik Compolten",
         "order": 0,
         "receives": [
@@ -72,15 +73,16 @@
             "item": "Shiny Card"
           }
         ],
-        "id": "0b914073",
+        "id": "640ee635",
         "kind": "give",
+        "note": "at 1314, -380, -80 on an island at the top of the waterfalls",
         "npc": "Clockwork XIIC",
         "order": 1,
         "part": "Walkthrough",
         "receives": [
           "Blackbox XIIC"
         ],
-        "text": "Give Shiny Card to Clockwork XIIC (on an island at the top of the waterfalls)"
+        "text": "Give the Shiny Card to Clockwork XIIC"
       },
       {
         "factions": [
@@ -115,15 +117,16 @@
             "item": "Shiny Card"
           }
         ],
-        "id": "693a67f0",
+        "id": "04b00d5b",
         "kind": "give",
+        "note": "at 238, -46, 12 between 8pm and 6am, or at 2045, -354, -180 between 6am and 8pm",
         "npc": "Clockwork XVIIC",
         "order": 2,
         "part": "Walkthrough",
         "receives": [
           "Blackbox XVIIC"
         ],
-        "text": "Give Shiny Card to Clockwork XVIIC (on the wall just inside the Steamfont Mountains entrance at night, or outside the Mines of Malfunction entrance by day)"
+        "text": "Give the Shiny Card to Clockwork XVIIC"
       },
       {
         "factions": [
@@ -158,15 +161,17 @@
             "item": "Shiny Card"
           }
         ],
-        "id": "0d8ebb2d",
+        "id": "6fae97eb",
         "kind": "give",
+        "note": "at 762, -175, -54 in the Palace outside King Ak'Anon's room",
         "npc": "Clockwork XXVIC",
         "order": 3,
         "part": "Walkthrough",
         "receives": [
           "Blackbox XXVIC"
         ],
-        "text": "Give Shiny Card to Clockwork XXVIC (in the Palace outside King Ak'Anon's room)"
+        "text": "Give the Shiny Card to Clockwork XXVIC",
+        "zone": "Ak'Anon"
       },
       {
         "factions": [
@@ -201,15 +206,16 @@
             "item": "Shiny Card"
           }
         ],
-        "id": "78c137d7",
+        "id": "e4958451",
         "kind": "give",
+        "note": "paths between 1783, -385, -124 south of the paddle wheel, and 1988, -544, -182 in the Mines of Malfunction",
         "npc": "Clockwork XXVIIC",
         "order": 4,
         "part": "Walkthrough",
         "receives": [
           "Blackbox XXVIIC"
         ],
-        "text": "Give Shiny Card to Clockwork XXVIIC (paths through the Mines of Malfunction)"
+        "text": "Give the Shiny Card to Clockwork XXVIIC"
       },
       {
         "factions": [
@@ -253,7 +259,7 @@
             "item": "Blackbox XXVIIC"
           }
         ],
-        "id": "0d3f3c9c",
+        "id": "adec67cd",
         "kind": "give",
         "npc": "Manik Compolten",
         "order": 5,
@@ -261,7 +267,7 @@
         "receives": [
           "Blackbox XXVIIC"
         ],
-        "text": "Return the four Series C Blackboxes to Manik Compolten",
+        "text": "Hand Manik Compolten the four Series C Blackboxes",
         "zone": "Ak'Anon"
       },
       {
@@ -299,33 +305,14 @@
         ],
         "id": "f0eac0a1",
         "kind": "give",
+        "note": "wander between -159, -495, -108 and 91, -867, -109 near the windmills",
         "npc": "Jogl Doobraugh",
         "order": 6,
         "receives": [
           "Daily Log"
         ],
-        "text": "Give Blackbox XXVIIC, Daily Log to Jogl Doobraugh"
-      },
-      {
-        "gives": [
-          {
-            "item": "Daily Log"
-          }
-        ],
-        "id": "183274df",
-        "kind": "give",
-        "npc": "Drekon Vebnebber",
-        "order": 7,
-        "part": "Walkthrough",
-        "text": "Hand Drekon Vebnebber the Daily Log from Log 5663172; he sends you to the scrapyard"
-      },
-      {
-        "id": "8a5949e4",
-        "kind": "travel",
-        "order": 8,
-        "part": "Walkthrough",
-        "role": "action",
-        "text": "Go check out the scrapyard (Log 5663172 branch)"
+        "text": "Give Blackbox XXVIIC, Daily Log to Jogl Doobraugh",
+        "zone": "Ak'Anon"
       },
       {
         "factions": [
@@ -360,29 +347,45 @@
             "item": "Daily Log"
           }
         ],
-        "id": "bd5e92d5",
+        "id": "1727a858",
         "kind": "give",
+        "note": "in the Gemchoppers (Warrior) Hall, through the door just passed Manik Compolten",
         "npc": "Drekon Vebnebber",
-        "order": 9,
+        "order": 7,
         "part": "Walkthrough",
-        "text": "Hand Drekon Vebnebber the Daily Log from Log 5673172"
-      },
-      {
-        "id": "bfde91f4",
-        "kind": "kill",
-        "order": 10,
-        "part": "Walkthrough",
-        "role": "action",
-        "text": "Find and destroy the two obsolete duster models (Log 5673172 branch); they can be anywhere in Ak'Anon",
+        "text": "Hand the Daily Log to Drekon Vebnebber",
         "zone": "Ak'Anon"
       },
       {
-        "id": "fd3b3368",
-        "kind": "give",
+        "id": "d974eae2",
+        "kind": "travel",
+        "optional": true,
+        "order": 8,
+        "part": "Log 5663172",
+        "role": "action",
+        "text": "Go check out the scrapyard"
+      },
+      {
+        "id": "b1135953",
+        "kind": "kill",
+        "note": "They could be anywhere in Ak'Anon",
+        "npc": "obsolete duster models",
+        "optional": true,
+        "order": 9,
+        "part": "Log 5673172",
+        "text": "Find and destroy the two obsolete duster models",
+        "zone": "Ak'Anon"
+      },
+      {
+        "id": "5b7ae35c",
+        "kind": "talk",
+        "note": "He is the operator of the scrapyard",
         "npc": "Sanfyrd Montop",
-        "order": 11,
-        "part": "Walkthrough",
-        "text": "Take the duster models' scraps to Sanfyrd Montop"
+        "optional": true,
+        "order": 10,
+        "part": "Log 5673172",
+        "text": "Take the duster models' scraps to Sanfyrd Montop",
+        "zone": "Ak'Anon"
       }
     ]
   },
@@ -424,19 +427,22 @@
     "pageRev": 175880,
     "prereqQuests": [],
     "problems": [
-      "The Drekon step has two outcomes (Log 5663172 and Log 5673172); the one receipt block sits under the Log 5673172 dialogue only, and the Log 5663172 branch shows none.",
-      "Clockwork XIIC, XXVIC and XXVIIC name no zone, and XVIIC's zone is only implied by its entrance wording."
+      "Only one Shiny Card is given at a time; the page gives no route to a second card beyond 'Let me know if you need another keycard.'",
+      "The Required Faction line names no faction (Amiable or better).",
+      "Drekon's response depends on which log Jogl gave; the page does not say how a player tells the two logs apart, and the faction receipt after Drekon's responses is shared by both.",
+      "The scrapyard has no zone, and the scraps the duster models drop are not named, so the give step has no item."
     ],
     "steps": [
       {
         "kind": "talk",
+        "note": "in the Gemchoppers (Warrior) Hall",
         "npc": "Manik Compolten",
         "part": "Walkthrough",
         "receives": [
           "Shiny Card"
         ],
         "say": "I am a new warrior",
-        "text": "Talk to Manik Compolten and say you are a new warrior; he gives you the Shiny Card",
+        "text": "Say 'I am a new warrior' to Manik Compolten",
         "zone": "Ak'Anon"
       },
       {
@@ -473,12 +479,14 @@
           }
         ],
         "kind": "give",
+        "note": "at 1314, -380, -80 on an island at the top of the waterfalls",
         "npc": "Clockwork XIIC",
         "part": "Walkthrough",
         "receives": [
           "Blackbox XIIC"
         ],
-        "text": "Give Shiny Card to Clockwork XIIC (on an island at the top of the waterfalls)"
+        "text": "Give the Shiny Card to Clockwork XIIC",
+        "zone": "Ak'Anon"
       },
       {
         "factions": [
@@ -514,12 +522,14 @@
           }
         ],
         "kind": "give",
+        "note": "at 238, -46, 12 between 8pm and 6am, or at 2045, -354, -180 between 6am and 8pm",
         "npc": "Clockwork XVIIC",
         "part": "Walkthrough",
         "receives": [
           "Blackbox XVIIC"
         ],
-        "text": "Give Shiny Card to Clockwork XVIIC (on the wall by the Steamfont Mountains entrance at night, or outside the Mines of Malfunction by day)"
+        "text": "Give the Shiny Card to Clockwork XVIIC",
+        "zone": "Ak'Anon"
       },
       {
         "factions": [
@@ -555,12 +565,14 @@
           }
         ],
         "kind": "give",
+        "note": "at 762, -175, -54 in the Palace outside King Ak'Anon's room",
         "npc": "Clockwork XXVIC",
         "part": "Walkthrough",
         "receives": [
           "Blackbox XXVIC"
         ],
-        "text": "Give Shiny Card to Clockwork XXVIC (in the Palace outside King Ak'Anon's room)"
+        "text": "Give the Shiny Card to Clockwork XXVIC",
+        "zone": "Ak'Anon"
       },
       {
         "factions": [
@@ -596,12 +608,14 @@
           }
         ],
         "kind": "give",
+        "note": "paths between 1783, -385, -124 south of the paddle wheel, and 1988, -544, -182 in the Mines of Malfunction",
         "npc": "Clockwork XXVIIC",
         "part": "Walkthrough",
         "receives": [
           "Blackbox XXVIIC"
         ],
-        "text": "Give Shiny Card to Clockwork XXVIIC (paths through the Mines of Malfunction)"
+        "text": "Give the Shiny Card to Clockwork XXVIIC",
+        "zone": "Ak'Anon"
       },
       {
         "factions": [
@@ -646,12 +660,13 @@
           }
         ],
         "kind": "give",
+        "note": "These are slightly different factions from the previous turn-ins",
         "npc": "Manik Compolten",
         "part": "Walkthrough",
         "receives": [
           "Blackbox XXVIIC"
         ],
-        "text": "Return the four Series C Blackboxes to Manik Compolten",
+        "text": "Hand Manik Compolten the four Series C Blackboxes",
         "zone": "Ak'Anon"
       },
       {
@@ -688,29 +703,14 @@
           }
         ],
         "kind": "give",
+        "note": "wander between -159, -495, -108 and 91, -867, -109 near the windmills",
         "npc": "Jogl Doobraugh",
         "part": "Walkthrough",
         "receives": [
           "Daily Log"
         ],
-        "text": "Give Blackbox XXVIIC to Jogl Doobraugh; he returns a Daily Log"
-      },
-      {
-        "gives": [
-          {
-            "item": "Daily Log"
-          }
-        ],
-        "kind": "give",
-        "npc": "Drekon Vebnebber",
-        "part": "Walkthrough",
-        "text": "Hand Drekon Vebnebber the Daily Log from Log 5663172; he sends you to the scrapyard"
-      },
-      {
-        "kind": "travel",
-        "part": "Walkthrough",
-        "role": "action",
-        "text": "Go check out the scrapyard (Log 5663172 branch)"
+        "text": "Give the Blackbox XXVIIC to Jogl Doobraugh",
+        "zone": "Ak'Anon"
       },
       {
         "factions": [
@@ -746,25 +746,40 @@
           }
         ],
         "kind": "give",
+        "note": "in the Gemchoppers (Warrior) Hall, through the door just passed Manik Compolten",
         "npc": "Drekon Vebnebber",
         "part": "Walkthrough",
-        "text": "Hand Drekon Vebnebber the Daily Log from Log 5673172"
+        "text": "Hand the Daily Log to Drekon Vebnebber",
+        "zone": "Ak'Anon"
+      },
+      {
+        "kind": "travel",
+        "optional": true,
+        "part": "Log 5663172",
+        "role": "action",
+        "text": "Go check out the scrapyard",
+        "zone": "Ak'Anon"
       },
       {
         "kind": "kill",
-        "part": "Walkthrough",
-        "role": "action",
-        "text": "Find and destroy the two obsolete duster models (Log 5673172 branch); they can be anywhere in Ak'Anon",
+        "note": "They could be anywhere in Ak'Anon",
+        "npc": "obsolete duster models",
+        "optional": true,
+        "part": "Log 5673172",
+        "text": "Find and destroy the two obsolete duster models",
         "zone": "Ak'Anon"
       },
       {
         "kind": "give",
+        "note": "He is the operator of the scrapyard",
         "npc": "Sanfyrd Montop",
-        "part": "Walkthrough",
-        "text": "Take the duster models' scraps to Sanfyrd Montop"
+        "optional": true,
+        "part": "Log 5673172",
+        "text": "Take the duster models' scraps to Sanfyrd Montop",
+        "zone": "Ak'Anon"
       }
     ],
-    "wikiFix": "Give each Clockwork spider and the obsolete duster models a zone line, and add receipt lines under each Drekon log branch."
+    "wikiFix": "Name the faction in the Required Faction line and name the item the duster models drop."
   },
   "reason": "prose",
   "reviewedAt": "2026-12-05",
@@ -778,9 +793,10 @@
     "ok": true,
     "unmatched": [],
     "unresolved": [
+      "npc \"obsolete duster models\": not in our data",
       "npc \"Sanfyrd Montop\": not in our data"
     ]
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist: Say 'I am a new warrior' to [[Manik Compolten]] (receive [[Shiny Card]]); give the Shiny Card to each of the four Clockwork spiders (receive each Blackbox); give the four Blackboxes to Manik; give [[Blackbox XXVIIC]] to [[Jogl Doobraugh]] (receive [[Daily Log]]); give the Daily Log to [[Drekon Vebnebber]]; and put a receipt block under each Log branch (5663172 and 5673172). Add a zone line for each Clockwork."
+  "wikiFix": "Add a Checklist section: Say 'I am a new warrior' to [[Manik Compolten]] (to receive [[Shiny Card]]); Give [[Shiny Card]] to each of [[Clockwork XIIC]], [[Clockwork XVIIC]], [[Clockwork XXVIC]], [[Clockwork XXVIIC]] (to receive its Blackbox); Give the four Blackboxes to [[Manik Compolten]] (to receive [[Blackbox XXVIIC]]); Give [[Blackbox XXVIIC]] to [[Jogl Doobraugh]] (to receive [[Daily Log]]); Give [[Daily Log]] to [[Drekon Vebnebber]]. Name the faction in Required Faction, and the item the duster models drop."
 }

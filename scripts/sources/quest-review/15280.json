@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The letter is 'a Letter to Behroe' in the receipt line and 'Aenia's Love Letter to Behroe' in its identifies-as text; the step uses the receipt name.",
+  "note": "The item Behroe hands over at the final turn-in is not named ('Please, take this'). Dranom Ghenson is spoken to, but no line tells the player to talk to him.",
   "override": {
     "handIns": [
       {
@@ -12,37 +12,40 @@
     ],
     "steps": [
       {
-        "id": "67d26511",
+        "id": "f18950cb",
         "kind": "talk",
+        "note": "Can start quest at level 1",
         "npc": "Behroe Dlexon",
         "order": 0,
         "part": "Walkthrough",
         "receives": [
           "The Thornless Rose"
         ],
-        "text": "Ask Behroe Dlexon about Aenia and the ballad; he gives The Thornless Rose",
+        "text": "Talk to Behroe Dlexon about the ballad",
         "zone": "South Qeynos"
       },
       {
-        "id": "0fe5d873",
-        "kind": "talk",
-        "npc": "Aenia Ghenson",
+        "id": "83f085ba",
+        "kind": "travel",
         "order": 1,
+        "part": "Walkthrough",
+        "role": "action",
+        "text": "Head to North Qeynos",
+        "zone": "North Qeynos"
+      },
+      {
+        "id": "b0571780",
+        "kind": "talk",
+        "note": "The father was standing there the whole time.",
+        "npc": "Aenia Ghenson",
+        "order": 2,
         "part": "Walkthrough",
         "receives": [
           "Letter to Behroe"
         ],
         "say": "Oh beautiful thornless rose, growing in the briar patch. Oh glistening crimson rose, you would be such a catch. Oh beautiful thornless rose, your essence has no match. Oh glistening crimson rose, your love I must snatch.",
-        "text": "Sing the ballad to Aenia Ghenson; she gives the letter",
-        "zone": "North Qeynos"
-      },
-      {
-        "id": "bc5917ac",
-        "kind": "talk",
-        "npc": "Dranom Ghenson",
-        "order": 2,
-        "part": "Walkthrough",
-        "text": "Hail Dranom Ghenson, the father, who is standing there",
+        "text": "Sing the ballad to Aenia Ghenson",
+        "warn": "Just make sure you don't sing to Aenia when her father's around",
         "zone": "North Qeynos"
       },
       {
@@ -101,35 +104,39 @@
     "pageRev": 30609,
     "prereqQuests": [],
     "problems": [
-      "The letter is 'a Letter to Behroe' in the receipt line and 'Aenia's Love Letter to Behroe' in its identifies-as text; the step uses the receipt name."
+      "The item Behroe hands over at the final turn-in is not named ('Please, take this').",
+      "Dranom Ghenson is spoken to, but no line tells the player to talk to him."
     ],
     "steps": [
       {
         "kind": "talk",
+        "note": "Can start quest at level 1",
         "npc": "Behroe Dlexon",
         "part": "Walkthrough",
         "receives": [
           "The Thornless Rose"
         ],
-        "text": "Ask Behroe Dlexon about Aenia and the ballad; he gives The Thornless Rose",
+        "text": "Talk to Behroe Dlexon about the ballad",
         "zone": "South Qeynos"
       },
       {
+        "kind": "travel",
+        "part": "Walkthrough",
+        "role": "action",
+        "text": "Head to North Qeynos",
+        "zone": "North Qeynos"
+      },
+      {
         "kind": "talk",
+        "note": "The father was standing there the whole time.",
         "npc": "Aenia Ghenson",
         "part": "Walkthrough",
         "receives": [
           "Letter to Behroe"
         ],
         "say": "Oh beautiful thornless rose, growing in the briar patch. Oh glistening crimson rose, you would be such a catch. Oh beautiful thornless rose, your essence has no match. Oh glistening crimson rose, your love I must snatch.",
-        "text": "Sing the ballad to Aenia Ghenson; she gives the letter",
-        "zone": "North Qeynos"
-      },
-      {
-        "kind": "talk",
-        "npc": "Dranom Ghenson",
-        "part": "Walkthrough",
-        "text": "Hail Dranom Ghenson, the father, who is standing there",
+        "text": "Sing the ballad to Aenia Ghenson",
+        "warn": "Just make sure you don't sing to Aenia when her father's around",
         "zone": "North Qeynos"
       },
       {
@@ -166,7 +173,8 @@
         "text": "Give Aenia's letter to Behroe Dlexon",
         "zone": "South Qeynos"
       }
-    ]
+    ],
+    "wikiFix": "Name the item Behroe gives at the final turn-in."
   },
   "reason": "prose",
   "reviewedAt": "2026-12-05",
@@ -179,5 +187,5 @@
     ]
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+  "wikiFix": "Name the item Behroe gives at the final turn-in."
 }

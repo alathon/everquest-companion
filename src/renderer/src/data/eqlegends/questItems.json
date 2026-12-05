@@ -1479,7 +1479,6 @@
 "Gem Case": {"sources":[],"flags":["Lore Item","No Drop"]},
 "Gem Encrusted Casket": {"sources":[],"flags":["No Trade"]},
 "Gem Inlaid Gauntlets": {"sources":[{"kind":"questReward","from":"Gem Inlaid Gauntlets Quest"}],"flags":["Lore Item"]},
-"Gem Of Righteousness": {"sources":[],"noPage":true},
 "Gem of Persuasion": {"sources":[],"flags":["Lore Item","No Drop"]},
 "Gem of Stamina": {"sources":[],"flags":["Quest Item","Lore Item","No Drop"]},
 "Gem of Yet to Come": {"sources":[{"kind":"dropped","from":"A Sarnak gem oracle","zone":"Lake of Ill Omen","level":"27"}],"flags":["Lore Item","No Drop"]},

@@ -2238,7 +2238,8 @@ Laws
   review's `ReaderStep.role` are one type (`STEP_ROLES`). A reader's `note` (a fact it took out of the story) is
   shown as written, never sifted. Readers now keep `text` to the act, but an override's paired steps keep the
   RULES' text (`toOverrideSteps`), so the filter still serves those and rule-read pages (QUEST_REVIEW.md "Story
-  lines": after the re-read of the 12 pages it cuts 34 sentences on other pages, 0 on them). Measured 2026-12-04: 76 fold-made notes, 15 dropped (Nomsoe, Rodgar,
+  lines": after the re-reads of 33 pages it cuts 3 sentences in the whole pack, hand-backs on two checklist pages,
+  34 before the second run). Measured 2026-12-04: 76 fold-made notes, 15 dropped (Nomsoe, Rodgar,
   Flynn, Bidl, Filthy Towel, stolen, two Drolvarg replies, wanted poster, dust, the author, the Frayed Amulet
   hand-back, the Potion of Sorrow ask, Karg's "(narrative", Ranger's "LOTS of running around"), 0 graph edges moved
   (only notes and page lines change). Tests: `tests/questsStoryNote.test.mts`.
