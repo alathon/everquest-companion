@@ -6,6 +6,14 @@
   "corrections": [
     {
       "spells": [
+        "Shield of Lava"
+      ],
+      "field": "msgCastOnYou",
+      "from": "You are enveloped in lava.",
+      "to": "You are enveloped by lava."
+    },
+    {
+      "spells": [
         "Creeping Crud",
         "Drifting Death",
         "Drones of Doom",
