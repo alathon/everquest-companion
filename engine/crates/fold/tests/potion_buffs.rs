@@ -103,7 +103,11 @@ fn the_switch_decides_the_next_landing_and_never_rewrites_a_row() {
     let row = |m: &BuffsModule| lava(m).map(|b| (b.started_ts, b.caster));
     module.define(&trust(false));
     feed(&mut module, POTION, Some(own.started_ts + 30_000));
-    assert_eq!(row(&module), Some((own.started_ts, None)), "off: yours, untouched");
+    assert_eq!(
+        row(&module),
+        Some((own.started_ts, None)),
+        "off: yours, untouched"
+    );
     module.define(&trust(true));
     let refreshed = own.started_ts + 60_000;
     feed(&mut module, POTION, Some(refreshed));
@@ -170,6 +174,23 @@ fn your_learned_duration_is_yours_alone() {
     let own = stats.stat_for(LAVA, SELF_CASTER).expect("your clean cycle");
     assert_eq!((own.n, own.median_ms), (1, Some(1_200_000.0)));
     assert!(stats.stat_for(LAVA, UNKNOWN_CASTER).is_none());
+}
+
+/// An allowlisted caster's cast line says whose buff landed (the externals path, JOS-140), so the
+/// row is theirs and not `Unknown source`, even for a spell you never cast yourself (that once
+/// refused it outright: the recency tiebreak read your own ever-cast map and found nothing).
+#[test]
+fn an_allowlisted_casters_buff_on_you_is_theirs() {
+    let (mut module, _) = setup();
+    module.define(&json!({ "externals": ["Dranix"], "procDebuffs": false, "procSpells": [], "unknownSource": true }));
+    for line in [
+        r#"{"kind":"otherCastBegin","seq":0,"ts":1000,"raw":"c","caster":"Dranix","spell":"Shield of Lava"}"#,
+        r#"{"kind":"buffApply","seq":1,"ts":3000,"raw":"a","target":"self","spell":"Shield of Lava","illusion":false,"durationMs":900000,"candidates":[{"name":"Shield of Lava","durationMs":900000,"illusion":false}]}"#,
+    ] {
+        module.on_event(&Event::from_json(line).unwrap(), false);
+    }
+    let caster = lava(&module).and_then(|b| b.caster);
+    assert_eq!(caster.as_deref(), Some("dranix"));
 }
 
 #[test]

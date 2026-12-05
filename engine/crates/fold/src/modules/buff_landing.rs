@@ -123,6 +123,8 @@ impl<'a> Keyed<'a> {
 
 /// Cases 1 and 2: the candidate with a named anchor in window, most recently cast first. The
 /// recency tiebreak reads `last_cast_ts` — the self-only ever-cast map — not the anchor's own ts.
+/// An allowlisted caster's anchor has no entry there, so it is a tiebreak loser, never refused:
+/// the first named candidate stands until a more recent one of yours beats it.
 fn named_landing(keyed: &Keyed, ts: i64, anchors: &CastAnchors) -> Option<AdmittedLanding> {
     let mut best: Option<AdmittedLanding> = None;
     let mut best_ts = -1i64;
@@ -132,7 +134,7 @@ fn named_landing(keyed: &Keyed, ts: i64, anchors: &CastAnchors) -> Option<Admitt
             continue;
         };
         let t = anchors.last_cast_ts_key(&key).unwrap_or(-1);
-        if t <= best_ts {
+        if best.is_some() && t <= best_ts {
             continue;
         }
         best = Some(resolved(c, &at.caster, at.display.as_deref()));
