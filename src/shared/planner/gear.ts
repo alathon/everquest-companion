@@ -115,7 +115,7 @@ export const GEAR_PERCENT_STAT_KEYS: readonly GearStatKey[] = ['HASTE']
 
 /**
  * One effect line, read the way the exaltation planner reads it (JOS-283 brief: "same as exalts").
- * `socketTypeOf` decides the socket, `extractionTier` the merge tier, `isHasteEffect` the lock and
+ * `socketTypeOf` decides the socket, `extractionTier` the merge tier, `isHasteLocked` the lock and
  * `parseFocusEffect` the focus family — every one of them the same call `effectIndex.ts` makes, so
  * the two indices can never disagree about what a proc is.
  *
@@ -137,7 +137,7 @@ export interface GearEffect extends EffectFacts {
   socket?: SocketType
   /** merge tier this effect extracts at (R1) — absent exactly when `socket` is */
   tierRequired?: ExtractTier
-  /** R3 — attack haste never travels as an exaltation. Present only when true. */
+  /** R3 — worn or click attack haste never travels as an exaltation (a haste proc does). Present only when true. */
   hasteLocked?: true
   /** V5 — the focus family and its rank; focus rows only, same as the donor index */
   family?: string

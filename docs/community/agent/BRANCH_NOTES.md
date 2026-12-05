@@ -6567,15 +6567,36 @@ test that failed before the fix.
     dump writes `Ear`, `Wrist`, `Fingers` and `Any Slot` twice; keyed by location alone the owner's
     Bladestopper gem read as Blood's Unity's when it sits in Shield of Rainbow Hues +10.
   - TRAP: a bag is no host. `Bank1-Slot8` holding an `(Exaltation)` is a loose gem in a bag, not the
-    bag's Click socket; a host must be an item the gear index places in a slot. (`petProcs`
-    `ownedProcGems` still marks any `-SlotN` gem "in use", so Best gear calls a loose bank-bag gem in
-    use.)
-  - Proc advice: per weapon hand (`procSeatSwings`), gems whose proc fires at the pet's level, highest
-    required level first, loose before socketed, gear you wear last, one copy per name, one physical
-    copy as the best move once. A proc that fires stays (a higher level is no proof of a better proc:
-    Dismiss Summoned 30 against Haste 25); the swap is advised when it does not fire or the socket is
-    empty. Class narrowing must leave the item usable by the pets (`gemKeepsItemUsable`, the item's
-    other known gems narrowing first).
+    bag's Click socket; a host must be an item the gear index places in a slot. One reader for every
+    section: `petProcs` `socketSeats` (the host row above, by dump line). `ownedGems`, Best gear's
+    `ownedProcGems` "in use" and the storage copies' live proc (`socketedProcGems`, keyed by host
+    line) all use it, so a loose bank-bag gem reads free everywhere (fixed 2026-12-05).
+  - HASTE PROCS TRAVEL (measured 2026-12-04, MEASURED.md "Exaltations"). R3's lock is
+    `planner/normalize.ts isHasteLocked`: worn and click haste stay locked (the wiki FAQ, unseen
+    either way), a haste proc never is. It feeds `hasteLocked` on donor and gear rows, so the
+    Exaltations tab's "haste - can't move" chip and `socketCompatibility` no longer refuse a haste
+    proc; the Character tab's socket advice never read the lock. Worn haste NOT STACKING is the
+    scorers' rule (`petScore`), not the lock's.
+  - PROC ORDER, every list (owner's choice via the coordinator, 2026-12-05: rank by what the proc
+    does, not by required level): `pets/petProcWorth.ts`. Required level at or under the pet's is
+    the gate and only a tie-break. Damage and boosts first on one scale (damage per proc): damage is
+    `spellMetricsAt` at the pet's level, DoT ticks in; a boost (a beneficial proc on the pet: haste %,
+    STR/ATK/DEX at `PET_WEIGHTS.damagePct`) is that percent of the pet's melee damage per second
+    (`procScale`: base hit plus the set's damage, over the tier delay) for its length, capped at
+    `BOOST_SEC_CAP` (150 s, about one proc per weapon from MEASURED's 0.81 a minute; a permanent buff
+    counts the cap). Then debuffs (lowers AC, a stat, a resist, or slows), then utility (a damage
+    proc that hits one mob kind is utility: Dismiss Summoned "only hits Construct/Elemental"), then
+    unknown (not in the spell list, or the lookup pending). Worn haste is not subtracted from a haste
+    proc: whether they stack on a pet is not measured. The renderer looks each proc spell up once per
+    session (`PetExaltationsData` `useSpellFacts`, one cache with the worn effects); Best gear's
+    `procSwaps`, the proc card's `procAdvice` and `procWish` take the same `ProcWorthOf`, and each
+    offer says what the proc does ("Boil Blood (469 damage over 42 s)").
+  - Proc advice: per weapon hand (`procSeatSwings`), gems whose proc fires at the pet's level, best
+    for the pet first (the order above), loose before socketed, gear you wear last, one copy per
+    name, one physical copy as the best move once. A proc that fires stays (the owner swaps for the
+    pet's level); the better ones are listed beside it. The swap is advised when it does not fire or
+    the socket is empty. Class narrowing must leave the item usable by the pets
+    (`gemKeepsItemUsable`, the item's other known gems narrowing first).
   - Unverified kinds (owner's ruling): worn shown as helping, focus "likely helps you, not the pet
     (unverified)", click "no use on a pet (unless proven)"; `EXALT_TESTS` says how to test each.
   - A Worn Exaltation gives its donor's worn EFFECT (a spell), never the donor's stats: Razing Sword
@@ -6587,15 +6608,15 @@ test that failed before the fix.
     list lacks (Scalp of the Ghoul Lord) reads as no stats. Measured on the owner's dump: of his worn
     gems only Heritage of Mistmoore adds anything a pet counts (mana regen); the rest are sight and
     breath effects.
-  - Proc Exaltations to go get (`petExaltWish.ts`): unowned donors whose proc fires at the pet's
-    level and fits a pet weapon by the same `gemFits`, at or above the best owned one for those
-    weapons (ties listed), era-gated with `eraHidden`, 20 at most; with no pet weapon, any proc the
-    pets could use in a weapon hand. A donor owned as an item says so (its proc comes out from +4,
-    `extractionTier('proc')`). On the owner's dump the best owned proc for a 46 pet is Blood Fire
-    (Boil Blood, 46), so the list holds the other level-46 procs.
+  - Proc Exaltations to go get (`petExaltWish.ts`), two steps because the order needs each spell:
+    `procWishCandidates` (unowned donors whose proc fires at the pet's level and fits a pet weapon by
+    the same `gemFits`, era-gated with `eraHidden`; with no pet weapon, any proc the pets could use in
+    a weapon hand), then `procWish` (at least as good as the best owned one for those weapons by
+    `compareProcWorth`, ties listed, best first, 20 at most). A donor owned as an item says so (its
+    proc comes out from +4, `extractionTier('proc')`). On the owner's dump the best owned proc for a
+    46 pet is Blood Fire (Boil Blood, 469 damage), so the list holds what does at least that.
   - Best gear's proc swap list links here through `PetsOpenExaltContext` (PetExaltationsProcs.tsx),
     provided around PetsPlan only; the proc card's "Best gear lists the swap too" goes back.
-  - Not built: ranking procs by effect (Dismiss Summoned ranks with Haste by level).
 - **The pet's sockets** (`shared/pets/petSockets.ts`, owner 2026-12-05: "Let the app note them, or
   ask them to put them in the same bag"). The check names no gems and the dump has no pet location,
   so two ways in: a bag readout ("Read my pet's sockets", `PetSocketsRead.tsx`) and a note by hand

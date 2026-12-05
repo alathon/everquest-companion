@@ -144,7 +144,7 @@ export function PetExaltations({ d, onOpenGear }: { d: PetsData; onOpenGear?: ()
           <SocketsTable items={x.items} petLevel={petLevel} api={d.sockets} />
         )}
       </Paper>
-      <PetExaltationsProcs procs={x.procs} petLevel={petLevel} onOpenGear={onOpenGear} />
+      <PetExaltationsProcs procs={x.procs} petLevel={petLevel} worthOf={x.worthOf} onOpenGear={onOpenGear} />
       <PetExaltationsWish wish={x.wish} petLevel={petLevel} />
       <PetExaltationsWorn worn={x.worn} rows={x.wornGems} mode={d.mode} />
       <Tests />

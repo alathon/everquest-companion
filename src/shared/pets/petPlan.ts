@@ -118,13 +118,13 @@ function scaledCopy(name: string, byKey: ReadonlyMap<string, GearRow>): GearRow 
 /** Every equippable copy in the character's storage, at its +N. */
 export function storageCandidates(carry: readonly CarryRow[], byKey: ReadonlyMap<string, GearRow>): PetCandidate[] {
   const out: PetCandidate[] = []
-  const gems = socketedProcGems(carry)
+  const gems = socketedProcGems(carry, byKey)
   for (const c of carry) {
     if (!STORAGE_LANES.has(c.lane) || c.name.endsWith(' (Ornamentation)') || /-Slot\d+-Slot\d+$/.test(c.location)) continue
     if (c.lane === 'worn' && c.location.includes('-Slot')) continue
     const row = scaledCopy(c.name, byKey)
     if (row === null) continue
-    const proc = procOfCopy(row, gems.get(c.location), byKey)
+    const proc = procOfCopy(row, gems.get(c.line), byKey)
     out.push({ id: `inv:${String(c.line)}`, label: c.name, row, where: placeText(c), onPet: false, worn: c.lane === 'worn', proc })
   }
   return out
@@ -204,7 +204,8 @@ export interface PetPlanInput {
   current?: readonly PetPick[]
 }
 
-const placedOfPicks = (picks: readonly PetPick[]): Placed[] => picks.map((p) => ({ slot: p.slot, row: p.cand.row }))
+/** The picks as items placed in pet slots: what the scorers take. */
+export const placedOfPicks = (picks: readonly PetPick[]): Placed[] => picks.map((p) => ({ slot: p.slot, row: p.cand.row }))
 const valueOfPicks = (picks: readonly PetPick[], input: PetPlanInput): number => setValue(placedOfPicks(picks), input.mode, input.ctx)
 const EPS = 1e-9
 /** A ceiling on improving moves; each one raises the score, so a plan settles long before it. */

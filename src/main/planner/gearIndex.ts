@@ -45,7 +45,7 @@ import { eraDerivationSteps } from './eraDerive'
 import { eraEvidenceOf, type EraEvidence } from './eraEvidence'
 import { runSteps, type Steps } from '../yieldingSteps'
 import {
-  isHasteEffect,
+  isHasteLocked,
   normalizeClasses,
   statesNoClass,
   normalizeSlotTokens,
@@ -304,7 +304,7 @@ function gearEffect(effect: ItemEffect, spells: SpellFactsIndex, acc: Acc): Gear
     ...(effect.reqLevel === undefined ? {} : { reqLevel: effect.reqLevel }),
     kind: effect.kind,
     ...(socket === null ? {} : { socket, tierRequired: extractionTier(socket) }),
-    ...(isHasteEffect(effect.name, effect.detail) ? { hasteLocked: true as const } : {}),
+    ...(isHasteLocked(socket, effect.name, effect.detail) ? { hasteLocked: true as const } : {}),
     ...(rank === null ? {} : { family: rank.family, familyTier: rank.tier }),
     ...(benefit === null ? {} : { benefit })
   }

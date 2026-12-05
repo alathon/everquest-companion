@@ -8,6 +8,8 @@ import type { GearRow } from '../src/shared/planner/gear'
 import { damageValue, itemValue, PET_WEIGHTS, tankValue } from '../src/shared/pets/petScore'
 import { petPlan, petUse, placeText, unusedText, petNotes, procLine, filterPetTable, petTableRows, type PetCandidate } from '../src/shared/pets/petPlan'
 import { ownedProcGems, procOfCopy, procSwapsFor, socketedProcGems } from '../src/shared/pets/petProcs'
+import { procWorthOf } from '../src/shared/pets/petProcWorth'
+import { PROC_SPELLS, SCALE_46 } from './petProcSpells.mts'
 import { petBaseHit, petFamily, petLevelOf, petSlotCount, petTierAt, petRankOf } from '../src/shared/pets/petFacts'
 
 function row(name: string, slots: string[], classes: string[], stats: Record<string, number>): GearRow {
@@ -102,6 +104,7 @@ test('several pets: an item must suit every one of them', () => {
 
 const EARTHEN = withExtra(row('Earthen Blade', ['PRIMARY'], ['WAR'], { DMG: 10, DELAY: 30 }), { skill: '1H Slashing', effects: [{ name: 'Haste', kind: 'combat', reqLevel: 25 }] as GearRow['effects'] })
 const BY_KEY = new Map([FANGOL, EARTHEN].map((r) => [r.key, r]))
+const WORTH = procWorthOf((n) => PROC_SPELLS[n], SCALE_46)
 
 test("THE PROC IS PER COPY: a socketed gem (the dump's -Slot10 row) is the live proc; else the base proc, worded as such", () => {
   const carry = [
@@ -109,9 +112,9 @@ test("THE PROC IS PER COPY: a socketed gem (the dump's -Slot10 row) is the live 
     { name: 'Earthen Blade (Exaltation)', searchKey: '', location: 'General 11-Slot22-Slot10', count: 1, lane: 'bags', line: 2 },
     { name: 'Fangol (Exaltation)', searchKey: '', location: 'KeyRing / Augmentation', count: 1, lane: 'keyring', line: 3 }
   ]
-  const gems = socketedProcGems(carry)
-  assert.equal(gems.get('General 11-Slot22'), 'Earthen Blade')
-  const live = procOfCopy(FANGOL, gems.get('General 11-Slot22'), BY_KEY)
+  const gems = socketedProcGems(carry, BY_KEY)
+  assert.equal(gems.get(1), 'Earthen Blade', 'keyed by the host row: the dump writes some locations twice')
+  const live = procOfCopy(FANGOL, gems.get(1), BY_KEY)
   assert.deepEqual(live, { gem: 'Earthen Blade', effect: 'Haste', reqLevel: 25, socketed: true })
   assert.equal(procLine(live, 46)?.text, 'Proc: Haste (Earthen Blade) needs 25')
   const base = procOfCopy(FANGOL, undefined, BY_KEY)
@@ -119,9 +122,36 @@ test("THE PROC IS PER COPY: a socketed gem (the dump's -Slot10 row) is the live 
   // The item itself stays neutral: no note on it, and its score never counts the proc.
   assert.deepEqual(petNotes(cand(FANGOL), 'pet'), [])
   const owned = ownedProcGems(carry, BY_KEY)
-  assert.deepEqual(procSwapsFor(owned, 46).map((g) => g.name), ['Earthen Blade'], "Fangol's Breath needs 50: not offered for a 46 pet")
+  assert.deepEqual(procSwapsFor(owned, 46, WORTH).map((g) => g.name), ['Earthen Blade'], "Fangol's Breath needs 50: not offered for a 46 pet")
   assert.equal(placeText(carry[1]), 'Bag 11, slot 22, proc socket')
   assert.equal(placeText(carry[2]), 'Exaltations storage')
+})
+
+test('IN USE ONLY WHEN SOCKETED IN AN ITEM: a loose exaltation in a bank bag slot is free (Bank1-Slot8 is bag contents, not a socket)', () => {
+  // The owner's dump shape (Drywrought, 2026-12-04): a bag row, then a loose gem in its slot 8; an
+  // item in a bag with a gem nested under it; a worn weapon with its Proc gem.
+  const BAG = row('Large Bag', [], ['WAR'], {})
+  const keyed = new Map([FANGOL, EARTHEN, BAG].map((r) => [r.key, r]))
+  const carry = [
+    { name: 'Large Bag', searchKey: '', location: 'Bank1', count: 1, lane: 'bank', line: 1 },
+    { name: 'Earthen Blade (Exaltation)', searchKey: '', location: 'Bank1-Slot8', count: 1, lane: 'bank', line: 2 },
+    { name: 'Fangol +10', searchKey: '', location: 'General 12-Slot1', count: 1, lane: 'bags', line: 3 },
+    { name: 'Earthen Blade (Exaltation)', searchKey: '', location: 'General 12-Slot1-Slot10', count: 1, lane: 'bags', line: 4 },
+    { name: 'Fangol +8', searchKey: '', location: 'Primary', count: 1, lane: 'worn', line: 5 },
+    { name: 'Earthen Blade (Exaltation)', searchKey: '', location: 'Primary-Slot10', count: 1, lane: 'worn', line: 6 }
+  ]
+  const owned = ownedProcGems(carry, keyed)
+  assert.deepEqual(owned.map((g) => [g.location, g.inUse]), [['Bank1-Slot8', false], ['General 12-Slot1-Slot10', true], ['Primary-Slot10', true]])
+  assert.equal(procSwapsFor(owned, 46, WORTH)[0].location, 'Bank1-Slot8', 'the free copy is offered first')
+  assert.deepEqual([...socketedProcGems(carry, keyed)], [[3, 'Earthen Blade'], [5, 'Earthen Blade']], 'the bag holds no proc')
+})
+
+test('BEST GEAR`S SWAP LIST RANKS BY WHAT THE PROC DOES: Haste (25) above Dismiss Summoned (30), Boil Blood above both', () => {
+  const DISMISS = withExtra(row('Wand of Dismissal', ['PRIMARY'], ['WAR'], {}), { effects: [{ name: 'Dismiss Summoned', kind: 'combat', reqLevel: 30 }] as GearRow['effects'] })
+  const BLOOD = withExtra(row('Blood Fire', ['PRIMARY'], ['WAR'], {}), { effects: [{ name: 'Boil Blood', kind: 'combat', reqLevel: 46 }] as GearRow['effects'] })
+  const keyed = new Map([EARTHEN, DISMISS, BLOOD].map((r) => [r.key, r]))
+  const carry = ['Wand of Dismissal', 'Earthen Blade', 'Blood Fire'].map((n, i) => ({ name: `${n} (Exaltation)`, searchKey: '', location: 'KeyRing / Augmentation', count: 1, lane: 'keyring', line: i + 1 }))
+  assert.deepEqual(procSwapsFor(ownedProcGems(carry, keyed), 46, WORTH).map((g) => g.effect), ['Boil Blood', 'Haste', 'Dismiss Summoned'])
 })
 
 test('slots: 4 plus MAG 3, BST 3, NEC 2, ENC/DRU/SHM 1, SHD none, at most 12', () => {
