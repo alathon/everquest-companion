@@ -8,7 +8,8 @@
  * send are offered (Off, in the background, only when I press Send), and the reports the wiki
  * refused can be opened as a list. The 2026-11-28 row: the status box carries a progress bar, and the
  * switch under it puts a small copy in the title bar that opens this card when clicked (the words
- * and the states are pinned by the unit test; this checks the wiring).
+ * and the states are pinned by the unit test; this checks the wiring). The 2026-12-05 row: the card
+ * lists every field that can be sent above How to send, before any sign-in.
  *
  * NOTHING HERE REACHES THE WIKI. The second launch is seeded with a state file whose sign-in has
  * "worked" and whose password is not a real ciphertext; it is in "Only when I press Send" and Send
@@ -22,6 +23,7 @@
 import type { Page } from 'playwright-core'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { DROP_OBS_NEVER_SENT, DROP_OBS_SENT } from '../../src/shared/dropObs'
 import { buildIfStale, check, reportRun } from './appHarness.mjs'
 import { mainWindow, makeUserData, removeUserData } from './appWindow.mjs'
 import { launchOnFixture } from './logFixture.mjs'
@@ -97,6 +99,14 @@ async function freshPlayer(): Promise<void> {
     check('…with no Send now button outside manual mode', c.sendNow === null)
     check('…while the status box already says what would be sent, in words', /ready to send|No loot( or kill)? reports waiting|Waiting for your log/.test(c.status), c.status)
     check('no wiki code on the card', !/eoz-|eqc-/.test(c.all), c.all)
+    // The 2026-12-05 row: every field that can be sent, listed before any sign-in, just above How to
+    // send (the words are pinned against events.ts by tests/dropObsSent.test.mts).
+    const sent = await page.evaluate(() => {
+      const list = document.querySelector('[data-testid="drop-obs-sent"]')
+      const mode = document.querySelector('[data-testid="drop-obs-mode"]')
+      return { text: list?.textContent ?? '', above: list !== null && mode !== null && (list.compareDocumentPosition(mode) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0 }
+    })
+    check('…and lists every field that can be sent and what never is, above How to send', sent.above && DROP_OBS_SENT.every((l) => sent.text.includes(l.words)) && sent.text.includes(DROP_OBS_NEVER_SENT), sent.text.slice(0, 300))
   } finally {
     await launched.close()
   }
