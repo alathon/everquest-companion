@@ -89,3 +89,25 @@ export function worldStartOptions(net: WorldNet, counts: Counts): { id: string; 
 export function worldTotals(steps: readonly WorldStep[]): { open: number; ready: number; zones: number } {
   return { open: steps.length, ready: steps.filter((s) => s.ready).length, zones: new Set(steps.flatMap((s) => (s.zone === null ? [] : [s.zone]))).size }
 }
+
+export interface PlainRows {
+  /** the Where to level list's top picks the map draws, best first (the Where to level layer or filter on) */
+  picks: { id: string; name: string; best: number }[]
+  /** zones where wished items drop, most first, at most `max` (the Wish list layer or filter on) */
+  wished: { id: string; name: string; n: number }[]
+  /** zones the search and the zone filters keep */
+  shown: number
+}
+
+/** The side panel with Plan quests off: the layers' best zones to go to, and how many zones the filters keep. */
+export function worldPlainRows(net: WorldNet, o: { wish?: ReadonlyMap<string, readonly unknown[]>; level?: ReadonlyMap<string, { best?: number }>; dim: ReadonlySet<string>; max?: number }): PlainRows {
+  const name = (z: string): string => net.byId.get(z)?.name ?? z
+  const picks = [...(o.level ?? [])]
+    .flatMap(([id, l]) => (l.best === undefined || !net.byId.has(id) ? [] : [{ id, name: name(id), best: l.best }]))
+    .sort((a, b) => a.best - b.best)
+  const wished = [...(o.wish ?? [])]
+    .flatMap(([id, list]) => (list.length === 0 || !net.byId.has(id) ? [] : [{ id, name: name(id), n: list.length }]))
+    .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name))
+    .slice(0, o.max ?? 8)
+  return { picks, wished, shown: net.zones.filter((z) => !o.dim.has(z.id)).length }
+}

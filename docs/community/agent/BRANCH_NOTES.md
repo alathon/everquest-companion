@@ -423,7 +423,8 @@ Where things are
   are open steps; `hard` = a known lack no walking clears), `scene.ts` / `panel.ts` (render-ready
   rows: the renderer only projects, `eqc/no-domain-munging` covers every shared type), `linePrefs.ts`,
   `viewPrefs.ts` (`eq.maps.world`), `layers.ts` (Wish list, Where to level), `filters.ts` (search and the
-  Filters popover: ready, step kind, plan quests, zone level range; `WorldStep.kind` from the node kind).
+  Filters popover: zone filters, then the quest filters; `WorldStep.kind` from the node kind; zone types come
+  from `net.ts zoneTypeOf`).
 - UI: `src/renderer/src/features/maps/world/` (lazy chunk `WorldMapView`), mounted by `MapsTabs.tsx`
   as the "World" tab. The canvas underlay (`underPaint.ts`, `underInk.ts`, `underBasic.ts`) is drawn
   once per layout and style (Ink also per zoom tier) and moved by CSS with the view; the SVG layer
@@ -431,6 +432,23 @@ Where things are
 - Tests: `tests/worldMap{Data,Route,Steps,Prefs,Filters}.test.mts`; e2e `tests/e2e/world-map.e2e.mts`.
 
 Laws
+- Plan quests is a layer, OFF by default, remembered (`plan` in `eq.maps.world`; owner 2026-12-04: "the world
+  map should not show quests in the plan"). Off: `useWorldFilter` gets no steps, so every zone is a dot, no
+  route, no Start in / route order / Route chip (`PlanControls`, last in the row so the chip never moves), the
+  side panel is `PlainSide` (where you are, the filters' zone count, the layers' top picks and wished zones),
+  a zone panel has no steps and says "Close" instead of "Route". The start ring marks where you stand (`useStart`
+  gives the log's zone only) and dots draw it too (`world-here-ring`). The Quests plan page's "World map" turns
+  the layer on: a sessionStorage one-shot (`worldPlanPark.ts`, the same key written in `QuestPlanPage.tsx`),
+  NOT a shared module, which would become a chunk of its own and add a name to the boot entry's chunk map
+  (measured: +34 bytes). The layout reads counts only while the layer is on, so turning it on or off moves the
+  dots once; filters never do.
+- Filters in two groups (owner 2026-12-04: "useless if they are not planning a quest"). Zones, always: on my
+  wish list, good to level now (`goodToLevel`: on level or a top pick; chip shown once a level is known;
+  narrows nothing without one), level range, zone type (chips for the types drawn), expansion (chips only
+  when more than one era is drawn). Quests, only with Plan quests on: ready, step kind, plan quests; the badge
+  counts them only then. A zone filter dims zones and drops the steps there (zoneless steps stay). The Wish
+  list and Where to level data are worked out while the layer OR its filter is on (`useLayerMarks`); the
+  marks on the map follow the layer only; the side panel shows the data whenever it exists.
 - Back from another tab returns to the Maps view it left: `MapsTabs` parks {tab, fromWorld} in
   `lib/navReturn` on unmount and takes it on a noted Back. A mob page's Back (`MobsView` MobDrill) notes
   `maps` only (other origins unchanged); Loot, Quests, Factions and Tradeskills already note theirs.
@@ -445,8 +463,8 @@ Laws
   jumping would lose the zone panel, so the jump is the panel's header and a double click. Flip
   `useWorldView`'s `pick` to `jump` if the owner wants the single click.) Owner 2026-12-04: "A single
   click showing the side panel is fine": keep it.
-- Filters (`useWorldFilter`): they narrow the plan's steps, and the route, the side panel and each
-  bubble's count and ready arc read the kept steps. The LAYOUT, the Ink keep-clear and the underlay keys
+- Filters (`useWorldFilter`): they narrow the plan's steps (Plan quests on), and the route, the side panel and
+  each bubble's count and ready arc read the kept steps. The LAYOUT, the Ink keep-clear and the underlay keys
   read every open step (`all`), so bubbles keep their size and spot and typing never re-rasters the
   underlay; a bubble whose steps are all filtered out draws as a dot at its spot. Search and level range
   also dim zones (`ZoneDraw.dim`, no label). The search is `useDeferredValue`d; the zone bands are read only
@@ -464,7 +482,11 @@ Traps
 - `src/renderer/src/features/maps/mapsView.ts` would clash with `MapsView.tsx` on Windows (case-blind
   file system, TS1149): the slot is `mapsSubView.ts`.
 - The boot entry grew by 473 bytes (the two openers and their park slots in `appRouting.ts`); no map
-  code is in it. World chunk 77 KB (MapsView 71 -> 74 KB); fonts 83 KB load with it. Opening Maps now loads the quest
+  code is in it. The layers rework (2026-12-04) left it byte for byte the same (476,737 bytes, a build of
+  the base against the branch).
+- `shared/worldMap/filters.ts` is shared with the Factions tab (`useFactionKills` imports `aroundLevel`), so
+  it sits in a chunk Factions loads: never import `layout.ts` or `data.ts` (the poster tables) from it. Zone
+  types are worked out in `net.ts` (`zoneTypeOf`) and carried on `WorldZone.type` for that reason. World chunk 77 KB (MapsView 71 -> 74 KB); fonts 83 KB load with it. Opening Maps now loads the quest
   pack chunks (the World view reads the plan), which the Zone view alone never did.
 - Painted draws ~860k pixels once per layout and style change; finished rasters are kept (6), so a style switch back is instant.
 

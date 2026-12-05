@@ -7,6 +7,7 @@ import { ZONES } from '../src/shared/zones'
 import { AREA, BESIDE, LAKES, OFFSHORE, POSTER, SEAS } from '../src/shared/worldMap/data'
 import { placementOf, worldNet } from '../src/shared/worldMap/net'
 import { layoutWorld, terrainOf, worldHomes } from '../src/shared/worldMap/layout'
+import { worldPlainRows } from '../src/shared/worldMap/panel'
 import type { ZoneGraph } from '../src/shared/zoneTravel'
 
 const ROUTABLE = ZONES.filter((z) => z.goneFrom === undefined && (z.era === 'classic' || z.era === 'kunark'))
@@ -71,4 +72,17 @@ test('the net: one link per pair, walk beats dock beats portal, one-way doors ke
   const classic = worldNet(graph, (e) => e.era === 'classic')
   assert.ok(!classic.byId.has('timorous') && !classic.byId.has('overthere'), 'Kunark zones wait for Kunark')
   assert.equal(worldNet(null, () => true).links.length, 0, 'no map files: zones, no links')
+  assert.equal(all.byId.get('timorous')?.era, 'kunark', 'each zone carries its era for the Expansion filter')
+  assert.equal(all.byId.get('freporte')?.era, 'classic')
+})
+
+test('Plan quests off: the side panel lists the layers` best zones and how many zones the filters keep', () => {
+  const net = worldNet(null, (e) => e.era === 'classic')
+  const level = new Map<string, { best?: number }>([['highpass', { best: 2 }], ['befallen', { best: 1 }], ['qeytoqrg', {}], ['sebilis', { best: 3 }]])
+  const wish = new Map<string, readonly unknown[]>([['befallen', [1]], ['unrest', [1, 2]], ['qeynos', []]])
+  const rows = worldPlainRows(net, { level, wish, dim: new Set(['befallen', 'unrest']) })
+  assert.deepEqual(rows.picks.map((r) => [r.id, r.best]), [['befallen', 1], ['highpass', 2]], 'best first; a zone the map does not draw (Kunark) is left out')
+  assert.deepEqual(rows.wished.map((r) => [r.id, r.n]), [['unrest', 2], ['befallen', 1]], 'most wished first; empty lists left out')
+  assert.equal(rows.shown, net.zones.length - 2)
+  assert.deepEqual(worldPlainRows(net, { dim: new Set() }), { picks: [], wished: [], shown: net.zones.length })
 })
