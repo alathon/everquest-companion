@@ -74,7 +74,7 @@ export default function PetsView({ routing }: { routing?: AppRouting }): JSX.Ele
   const [section, setSection] = useSection()
   const [filter, setFilter] = useState<PetsFilter>({ query: '', slot: 'ALL' })
   const nav = useMemo<PetsNav>(
-    () => (routing ? { openLoot: routing.openLoot, openView: routing.openViewBack, openMob: routing.openMob, openZone: routing.openMapZoneBack } : {}),
+    () => (routing ? { openLoot: routing.openLoot, openView: routing.openViewBack, openMob: routing.openMob, openZone: routing.openMapZone } : {}),
     [routing]
   )
   return (

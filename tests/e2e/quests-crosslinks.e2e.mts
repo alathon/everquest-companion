@@ -5,7 +5,8 @@
  *
  * WIRING ONLY (WORKFLOW.md, "What belongs in e2e"): a faction on a quest page opens the Factions tab on
  * that faction and its Back returns to the same quest; the Start card's Map opens Maps and its Back
- * returns; the NPC panel's Open in Mobs opens the mob and its Back returns; a quest chip on a mob page
+ * returns; the NPC panel's Show on map opens the Zone map with the NPC's pin ringed and its Back returns
+ * (owner, 2026-12-04: "sure why not"); the NPC panel's Open in Mobs opens the mob and its Back returns; a quest chip on a mob page
  * opens the Quests tab on that quest with a Back to Mobs; a quest line in the item card (hovered on a
  * mob page's drop) opens the Quests tab; no renderer console error on the way. Which spelling the
  * Factions search gets and which mob quests count as catalog are unit-tested
@@ -19,7 +20,7 @@
 import { copyFileSync, utimesSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Page } from 'playwright-core'
-import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
+import { buildIfStale, check, countOf, dumpArtifacts, failures, note, reportRun, settle } from './appHarness.mjs'
 import { makeUserData, mainWindow, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
 import { hoverAt } from './settle.mjs'
@@ -77,14 +78,36 @@ async function stepMap(page: Page): Promise<void> {
   await backToQuest(page, '[data-testid="maps-back"]', 'the Maps tab')
 }
 
-async function stepMobs(page: Page): Promise<void> {
+/** The Start card's giver, in the NPC panel; true once the panel is up. */
+async function openGiverPanel(page: Page): Promise<boolean> {
   const giver = await page.evaluate(() => {
     const dd = [...document.querySelectorAll('[data-testid="quests-start"] dt')].find((d) => d.textContent === 'Giver')?.nextElementSibling
     const el = dd?.querySelector('[role="button"]') as HTMLElement | null
     el?.click()
     return el?.textContent ?? null
   })
-  if (!check("the Start card's giver opens the NPC panel", giver !== null && (await appears(page, '[data-testid="quests-panel"]', 10_000)), String(giver))) return
+  return check("the Start card's giver opens the NPC panel", giver !== null && (await appears(page, '[data-testid="quests-panel"]', 10_000)), String(giver))
+}
+
+/** The NPC panel's Show on map rings the giver's own pin on the Zone map (unit: tests/zoneLinkOpener.test.mts). */
+async function stepNpcMap(page: Page): Promise<void> {
+  if (!(await openGiverPanel(page))) return
+  const button = '[data-testid="quests-panel"] [data-testid="quests-npc-map"]'
+  if (!check('the NPC panel offers Show on map', await appears(page, button, 10_000))) return
+  check("…for the giver's own pin", (await page.getAttribute(button, 'data-pin')) === 'npc')
+  await page.click(button)
+  const back = await settle(() => page.textContent('[data-testid="maps-back"]').catch(() => null), (t) => t !== null, { timeoutMs: 20_000 })
+  check('Show on map opens the Maps tab with a Back to Quests', /^back to quests$/i.test(back ?? ''), String(back))
+  // The ring needs the zone's map: a machine with no map pack for it shows the zone picker instead.
+  if ((await settle(() => countOf(page, '[data-testid="maps-surface"]'), (n) => n === 1, { timeoutMs: 20_000 })) === 1) {
+    const ring = await settle(() => countOf(page, '[data-testid="maps-pane-marker"]'), (n) => n === 1, { timeoutMs: 20_000 })
+    check("…with the giver's pin ringed", ring === 1)
+  } else note("no map is installed for the giver's zone: the ring was not checked")
+  await backToQuest(page, '[data-testid="maps-back"]', 'the Maps tab from the NPC panel')
+}
+
+async function stepMobs(page: Page): Promise<void> {
+  if (!(await openGiverPanel(page))) return
   const opened = await page.evaluate(() => {
     const b = [...document.querySelectorAll('[data-testid="quests-panel"] button')].find((x) => x.textContent === 'Open in Mobs') as HTMLElement | undefined
     b?.click()
@@ -176,6 +199,7 @@ async function main(): Promise<void> {
       if (!check('a quest page opens', await openQuest(page, QUEST))) throw new Error('no quest page - nothing below can be asserted')
       await stepFaction(page)
       await stepMap(page)
+      await stepNpcMap(page)
       await stepMobs(page)
       await stepMobQuestChip(page)
       await stepItemCard(page)

@@ -1,6 +1,7 @@
 // quests/QuestSidePanel.tsx — the detail panel beside a quest (a bottom sheet on a narrow window):
 // an item (tags, sources grouped, the recipe with its door to the Tradeskills tab, the quests that reward or need it, the full item
-// card), an NPC (zone, level, class, loc, factions, map and Mobs doors), a zone (level band, Maps
+// card), an NPC (zone, level, class, loc, factions, map and Mobs doors; the map door rings the NPC's
+// own pin where the Maps tab draws one: questNpcPin.ts), a zone (level band, Maps
 // door) or a graph step (QuestNodePanel.tsx). Esc closes it.
 
 import { type JSX, type ReactNode, type RefObject, useEffect, useRef } from 'react'
@@ -14,7 +15,9 @@ import type { QuestTabData } from './questData'
 import { QuestNodeBody, type QuestNodePanelCtx } from './QuestNodePanel'
 import { QuestRecipeDoor } from './QuestRecipeDoor'
 import { QuestFactionName } from './QuestFactCards'
+import { useTravelEra } from '../maps/useMapData'
 import { useQuestStepView } from './questStepContext'
+import { questNpcPin } from './questNpcPin'
 import { zoneBandFor, zoneShortFor, type QuestLinks } from './questPlaces'
 import { ItemTag, NameLink } from './questUi'
 
@@ -209,17 +212,32 @@ function NpcFactions({ names }: { names: readonly string[] }): JSX.Element {
   )
 }
 
+/** "Show on map": the Zone map on the NPC's own pin where the Maps tab draws one (questNpcPin.ts), else its zone. */
+function NpcMapButton({ name, info, links }: { name: string; info: QuestNpcInfo | undefined; links: QuestLinks }): JSX.Element | null {
+  const eraOnly = useTravelEra()
+  const zone = info?.zones?.[0]
+  const pin = links.onOpenMapAt === undefined ? null : questNpcPin(name, info, eraOnly)
+  if (pin === null && (links.onOpenMap === undefined || zoneShortFor(zone) === null)) return null
+  const open = (): void => {
+    if (pin !== null) links.onOpenMapAt?.(pin)
+    else links.onOpenMap?.(zone ?? '')
+  }
+  return (
+    <Button size="small" variant="outlined" onClick={open} data-testid="quests-npc-map" data-pin={pin === null ? 'zone' : 'npc'}>
+      Show on map
+    </Button>
+  )
+}
+
 function NpcBody({ name, p }: { name: string; p: QuestSidePanelProps }): JSX.Element {
   const info = p.data.npcs[name]
-  const zone = info?.zones?.[0]
   const rows = info === undefined ? [] : npcRows(name, info, p.links.onOpenZone)
-  const canMap = p.links.onOpenMap !== undefined && zoneShortFor(zone) !== null
   const none = info?.noPage === true ? "No mob page in the app's data." : 'Nothing known about this NPC yet.'
   return (
     <>
       {rows.length > 0 ? <Facts rows={rows} /> : <Typography variant="body2" sx={dim}>{none}</Typography>}
       <Stack direction="row" spacing={1} sx={{ mt: 1.5 }}>
-        {canMap && <Button size="small" variant="outlined" onClick={() => p.links.onOpenMap?.(zone ?? '')}>Show on map</Button>}
+        <NpcMapButton name={name} info={info} links={p.links} />
         {p.links.onOpenMob !== undefined && <Button size="small" variant="outlined" onClick={() => p.links.onOpenMob?.(name)}>Open in Mobs</Button>}
       </Stack>
     </>

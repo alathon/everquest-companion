@@ -152,7 +152,7 @@ export function LevelHereLine({ level, onOpenLeveling }: { level: LevelHere; onO
   )
 }
 
-export function ZoneHeader({ name, sub, onJump, onBack }: { name: string; sub: string; onJump: () => void; onBack: () => void }): JSX.Element {
+export function ZoneHeader({ name, sub, onJump, onBack, back }: { name: string; sub: string; onJump: () => void; onBack: () => void; back: string }): JSX.Element {
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'flex-start' }}>
       <Box sx={{ minWidth: 0 }}>
@@ -166,7 +166,7 @@ export function ZoneHeader({ name, sub, onJump, onBack }: { name: string; sub: s
           Zone map
         </Button>
         <Button size="small" color="inherit" onClick={onBack} data-testid="world-zone-back">
-          Route
+          {back}
         </Button>
       </Box>
     </Stack>

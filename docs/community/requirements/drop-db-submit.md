@@ -15,6 +15,8 @@ Nothing here is removed or narrowed without the owner's word (RULES.md, rule 19)
 | 2026-11-24 | owner | Asked at the 0.1.56 release whether to ship it (an earlier row said not to merge yet; another session merged it at 15:10): "shit it all, off by default". | shipped in 0.1.56, off by default |
 | 2026-11-29 | owner | "lets do 1-3", from the list of what Eye of Zomm sends that we do not (WIKI.md, `action=eozobservations`): (1) kill events (`kind: kill`, the NPC, no item, quantity 1, `sourceKind: kill-line`), players, the player's own pets and anything the engine marks a player left out, the same ID, zone, future-stamp and backlog rules as loot; (2) `zoneTitle` / `npcTitle` / `itemTitle` only when our committed wiki data names one existing page exactly (a known redirect counts, a fuzzy or ambiguous match does not), omitted otherwise; (3) `catalogVersion`, the version of the app's wiki data. No event already sent may change; development sends nothing to the wiki. | built 2026-11-29 on branch `drop-obs-kills`, not merged, not tried against the live wiki: (1) the kills the log credits to the player (own killing blow or bound pet's) from `progression`'s kill columns, checked against the `kills` module's mob list (no engine change; `dropObs/killRows.ts`), IDs `eqck-` + a hash keyed `kill`, so never a loot ID; (2) `dropObs/titles.ts` over items.json, mobs.json and the `Zones` pages of wikiPages.json; (3) `everquest-companion-wiki/<scrapedAt of items.json>`. Loot IDs unchanged (pinned); titles and version are not in any ID. The card counts loot and kills apart when there are kills |
 | 2026-11-29 | owner | Asked whether the app should read the wiki's drop database back: "sure we can consume that data, just as long as we don't lose value, sometimes i think it's better to see drop chance from a mob than the weird way he's calculating drop info". Show the database's numbers (GET `action=eqldrops`, read schema 2) next to the app's own per-kill figures, never replacing them, labelled so nobody reads them as a chance per kill. | built 2026-11-29 on branch `wiki-drops-read`, not merged, not seen on screen: the mob page asks for that one mob (its name, and its wiki page title when different), main caches the answer a day in `wiki-drops-cache.json`, 1 request per second, each request in `wiki-requests.jsonl` as `wiki drops`. Each drop row keeps "seen by you: N× · N% per kill" first and adds, grey, "Wiki: 12% of 340 reported drops" (tooltip: "41 of 340 loot reports off this mob in Blackburrow in the wiki's drop database - a share of reported loot, not a chance per kill"); a line under the Drops heading gives the total and zones; items only the database has get a "Reported to the wiki" section. Switch: Preferences > Loot to the wiki > "Show the wiki's drop numbers", off by default; off, the mob page reads "Wiki drop numbers are off. Show them" (the link turns it on). `src/shared/wikiDrops.ts`, `src/main/wikiDrops.ts`, `features/mobs/MobWikiDrops.tsx`; pinned by `tests/wikiDrops.test.mts`, `tests/wikiTraffic.test.mts` |
+| 2026-12-04 | owner | With a screenshot of `Special:DropDatabase` (42,432 entries, every row's Instance "Unknown", a red `Fine Steel Rapier +2` row): "is our drop loading sending all the correct data?" | audited 2026-12-04 (read-only, 10 ledgered wiki reads; the wiki's own `ObservationPayload.php` / `DropObservationSummary.php` read as data). Built on branch `drop-db-fields-1204`, not merged: (1) `instance: raid` for a ` - Group` / ` - Solo` zone line in the six zones where that line is the raid instance (MEASURED.md "Places of a zone"), loot and kills; every other report stays `unknown`; (2) a tiered item goes as its base name with the tier in `tier` (`Fine Steel Rapier +2` → `Fine Steel Rapier`, tier 2), so an item with no title no longer files each tier as its own red-linked entry; (3) a title the wiki's validator refuses (`[]{}<>|#~:`, a leading `.`, e.g. `Spell: Aegolism`) is left off instead of getting the whole event rejected. IDs unchanged; nothing already sent is rebuilt |
+| 2026-12-04 | owner | Answers to the audit's questions: (1) "sure as long as we've spot checked" (merge the three fixes after a spot check); (2) "yeah, raid is only when we've created a raid instance to kill one of the raid bosses": `normal` for everything that is not one of those raid instances (open world, ordinary instances such as Dungeon Crawls), `raid` as built; (3) city quarters: "depends on how he wants it reported, do what he wants". | built on the same branch, not merged: `instanceOf` answers `normal` where it answered `unknown` (`unknown` only for no zone line, which is never sent); city quarters left as the log names them, the wiki's own convention (defaults below). Spot check: real events from the owner's log replayed through `obsEvents` (a raid instance, open-world kills, `+N` loot, a city quarter, a `Spell:` item), payloads compared with the subject the wiki's `DropObservationSummary::subject` would store |
 
 ## Defaults taken (owner may overrule)
 
@@ -86,10 +88,34 @@ Nothing here is removed or narrowed without the owner's word (RULES.md, rule 19)
   meanwhile.
 - (2026-11-29, the read) Which rows count: the page's zone when the database has reports there,
   else every zone for the name (the line names the zones, "+N other zones" when some were left
-  out). Normal, raid and unknown instances are added together (the log cannot tell them apart and
-  `instance` is `unknown` for every report the app and Eye of Zomm send). `+N` variants fold, as the
-  page's own rows do. Share = reports over all loot reported off the mob there: never a per-kill rate.
+  out). Normal, raid and unknown instances are added together (Eye of Zomm sends `unknown` for
+  every report, and the app did until 2026-12-04; since then it sends `raid` for a raid boss's
+  instance and `normal` for the rest). `+N` variants fold, as the page's own rows do. Share = reports over all loot reported off the mob there: never a per-kill rate.
 - (2026-11-28) The title-bar switch is this machine's choice (localStorage `eq.dropObs.titleBar`),
   not shared in a settings profile. The title bar reads the same status as the card: while the card
   is open it asks for nothing of its own; otherwise every 30 s while the switch is on, so the cost is
   at most one loot read per 30 s, and none while the switch is off.
+- (2026-12-04) `instance`: `raid` only for a ` - Group` / ` - Solo` zone line in Permafrost (`The
+  Permafrost Caverns`), Nagafen's Lair, the Planes of Fear and Hate, Old Paineel and Kedge Keep
+  (zone table stems `permafrost`, `soldungb`, `fearplane`, `hateplane`, `hole`, `kedge`): the
+  raid bosses die only there (MEASURED.md), and every ` - Group` / ` - Solo` line in the owner's
+  logs (Aug 12 to Dec 4, 28 spellings) is in one of them. `normal` for every other report: the
+  open world, a tier, a private instance, a Dungeon Crawl (owner, 2026-12-04, answering the audit:
+  "raid is only when we've created a raid instance to kill one of the raid bosses"). The database
+  keeps normal and unknown apart, so the app's new reports start rows of their own beside the
+  ~42,000 `unknown` ones already there; the app's own read adds them together. A Kunark raid zone
+  is `normal` until it is measured and added (owner question open).
+- (2026-12-04, owner: "depends on how he wants it reported, do what he wants") A city's quarter
+  stays itself (`East Freeport`, not `Freeport`). The wiki's docs say only that `zone` is the
+  reported zone and `zoneTitle` an optional canonical title; Eye of Zomm's pack (the wiki's own
+  tool) titles `East Freeport` as `East Freeport`; the database held 127 `East Freeport` rows and
+  none under `Freeport`. Mapping them would split our reports from everyone else's.
+- (2026-12-04) `item` is the name without its ` +N` / ` +N (Exaltation)` tail, the tier in
+  `tier`. The database files a report under `itemTitle` when sent, else under the raw name, and
+  never strips a tier itself: before this, an item with no certain title (`Fine Steel Rapier`,
+  `Ringmail Bracelet`: two pages each) became one red-linked entry per tier. No item page title
+  ends in ` +N` (items.json, 2026-12-04). The ID still hashes the row's own spelling.
+- (2026-12-04) A title holding a character the wiki's title check refuses (`[ ] { } < > | # ~ :`,
+  or a leading `.`; `ObservationPayload::optionalTitle`) is left off: the wiki rejects the whole
+  event for it (`invalid-title`), and a rejected event is never resent. 155 item pages
+  (`Spell: Aegolism`, `Coldain History: Volume I`) would have hit it.

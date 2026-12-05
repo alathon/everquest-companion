@@ -1,11 +1,13 @@
 // maps/world/WorldZones.tsx — the zones in the SVG layer: a bubble per zone with open plan steps (sized by
 // how many, a green arc for the ready ones, the count inside), a dot for every other zone (a diamond for a
-// city, a ring for a dungeon; Ink draws little towers and gates), the route's stop numbers, and the two
-// optional layers' marks (a wish count badge, a ring in the Where to level words). A zone the filters set
-// aside is drawn faint.
+// city, a ring for a dungeon; Ink draws little towers and gates), a dashed ring where the route starts (with
+// Plan quests off: where you stand), the route's stop numbers, and the optional layers' marks (a wish count
+// badge, a ring in the Where to level words, a D and a W for a druid and a wizard port, whose hover names the
+// spells). A zone the filters set aside is drawn faint.
 
 import { memo, type JSX } from 'react'
 import { zoneMark, type ZoneMark } from '@shared/worldMap/layout'
+import { PORT_CLASSES, type PortClass, type PortsHere } from '@shared/worldMap/ports'
 import type { ZoneDraw } from '@shared/worldMap/scene'
 import type { WorldTheme } from './worldTheme'
 
@@ -83,6 +85,31 @@ function Dot({ z, ctx }: { z: ZoneDraw; ctx: Ctx }): JSX.Element {
     <>
       <circle r={9} fill="transparent" />
       {shape}
+      {z.start && <circle r={9 / sk} fill="none" stroke={ctx.routeColor} strokeWidth={1.5 / sk} strokeDasharray={`${f(3 / sk)} ${f(3 / sk)}`} data-testid="world-here-ring" />}
+    </>
+  )
+}
+
+/** The Ports layer's marks: a druid port's green D on the left, a wizard port's blue W on the right. */
+const PORT_MARK: Readonly<Record<PortClass, { letter: string; fill: string; side: number }>> = { druid: { letter: 'D', fill: '#3f9d58', side: -1 }, wizard: { letter: 'W', fill: '#4f7fd6', side: 1 } }
+
+function PortMarks({ ports, r, ctx }: { ports: PortsHere; r: number; ctx: Ctx }): JSX.Element {
+  const sk = Math.sqrt(ctx.k)
+  const rr = 6.5 / sk
+  return (
+    <>
+      {PORT_CLASSES.filter((c) => ports[c].length > 0).map((c) => {
+        const m = PORT_MARK[c]
+        return (
+          <g key={c} transform={`translate(${f(m.side * (r + 3 / sk))},${f(r * 0.55 + 4 / sk)})`} data-testid="world-port-mark" data-port={c} style={{ cursor: 'help' }}>
+            <title>{ports.title}</title>
+            <circle r={rr} fill={m.fill} stroke={ctx.theme.badgeStroke} strokeWidth={1.2 / sk} />
+            <text y={rr * 0.36} textAnchor="middle" fontSize={9 / sk} fontWeight={700} fill="#fff" style={{ stroke: 'none' }}>
+              {m.letter}
+            </text>
+          </g>
+        )
+      })}
     </>
   )
 }
@@ -95,6 +122,7 @@ function LayerMarks({ z, ctx }: { z: ZoneDraw; ctx: Ctx }): JSX.Element | null {
     <>
       {z.level !== undefined && <circle r={r + 11 / sk} fill="none" stroke={ctx.theme.fit[z.level.fit]} strokeWidth={2.4 / sk} strokeOpacity={0.85} strokeDasharray={z.level.best === undefined ? undefined : `${f(5 / sk)} ${f(3 / sk)}`} data-testid="world-level-ring" data-fit={z.level.fit} />}
       {z.level?.best !== undefined && <Badge text={`★${String(z.level.best)}`} x={0} y={r + 18 / sk} fill={ctx.theme.best} txt="#0f1115" ctx={ctx} />}
+      {z.ports !== undefined && <PortMarks ports={z.ports} r={r} ctx={ctx} />}
       {z.wish !== undefined && z.wish.length > 0 && <Badge text={`♥${String(z.wish.length)}`} x={-(big ? z.p.r * 0.72 : 7)} y={-(big ? z.p.r * 0.72 : 7)} fill="#b39ddb" txt="#15130d" ctx={ctx} />}
     </>
   )

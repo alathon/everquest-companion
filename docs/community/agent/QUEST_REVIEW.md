@@ -103,6 +103,10 @@ Checklist form: the `quest-review` skill (`.claude/skills/quest-review/SKILL.md`
     Lost: Eye of Stormhammer's "Kill some Crushbone Orcs to prove your worth to Tylfon" (the page has it only as
     Tylfon's words; the reader named the doubt in `problems` and wrote no step). Tokens: Haiku 545k (batches 165k,
     276k, 104k), Sonnet 207k (one batch of 4); `prepare` estimated 64k of reader wikitext.
+  - The owner put that step back (2026-12-04, "it's a real act"): an owner override of Eye of Stormhammer, that
+    reading's steps plus "Kill some Crushbone Orcs to prove your worth to Tylfon" before the Gem of Tunare ask (the
+    store's first owner override). validate-data's `stepsFrom` list then gained `owner` and `log` (it had only
+    checklist / walkthrough / ai, though `QuestStepsFrom` and the screen already took them).
 - The danger mark means something that can hurt the player (owner, 2026-12-02). Every `warn`, rule or
   reading, is triaged on the final steps (`questWarnTriage.ts`, run by `withPageFacts`): it stays only
   in a shape of a closed list (an attack, aggro, KOS, being killed, guards that assist; items lost,

@@ -5,10 +5,12 @@
 // a door with no way back (`oneWayExit`: `(click`, `(portal`); the route never walks out of the Plane
 // of Hate through Oasis's click. The drawing shows one line per pair.
 
-import type { ZoneEntry } from '../zones'
+import type { ZoneEntry, ZoneEra } from '../zones'
 import { ZONES } from '../zones'
 import { oneWayExit, type ZoneGraph } from '../zoneTravel'
 import { AREA, BESIDE, DROPPED_SEAMS, OFFSHORE, POSTER, TIMOROUS_DOCKS, TIMOROUS_KEEP } from './data'
+import type { ZoneType } from './filters'
+import { zoneMark } from './layout'
 
 /** walk, dock (a translocator NPC where the boats were), portal */
 export type LinkKind = 'w' | 'd' | 'p'
@@ -18,6 +20,10 @@ export interface WorldZone {
   name: string
   kunark: boolean
   city: boolean
+  /** city, outdoor, dungeon or plane, for the zone type filter (`zoneTypeOf`) */
+  type: ZoneType
+  /** the expansion the zone shipped in (zones.ts); every drawn zone states one (zoneInEra needs it) */
+  era?: ZoneEra
 }
 
 export interface WorldLink {
@@ -39,6 +45,13 @@ export interface WorldNet {
   links: WorldLink[]
   /** directed: `adj.get(a)` are the zones you can step into from `a` */
   adj: ReadonlyMap<string, readonly WorldHop[]>
+}
+
+/** A zone's type for the filter: the map's own marks (a water zone is outdoor). Here, not in filters.ts,
+ *  because the marks read the poster tables and filters.ts is shared with the Factions tab (`aroundLevel`). */
+export function zoneTypeOf(id: string, city: boolean): ZoneType {
+  const m = zoneMark(id, city)
+  return m === 'city' || m === 'dungeon' || m === 'plane' ? m : 'outdoor'
 }
 
 export type PlacementKind = 'poster' | 'area' | 'offshore' | 'beside'
@@ -73,7 +86,9 @@ function zonesOf(inEra: (e: ZoneEntry) => boolean): WorldZone[] {
     id: e.short,
     name: e.name.replace(/^The /, ''),
     kunark: e.era === 'kunark',
-    city: e.city === true
+    city: e.city === true,
+    type: zoneTypeOf(e.short, e.city === true),
+    ...(e.era === undefined ? {} : { era: e.era })
   }))
 }
 

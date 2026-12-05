@@ -6,6 +6,7 @@
 import { CONTINENT_LABELS, ISLES, LAKES, LAND, PATCHES, REGIONS, SEAS, type Isle, type Lake, type Land, type Terrain } from './data'
 import { terrainOf, type Placed, type WorldLayout } from './layout'
 import type { LevelHere, WishHere } from './layers'
+import type { PortsHere } from './ports'
 import type { WorldLink, WorldNet, WorldZone } from './net'
 import type { Route } from './route'
 
@@ -45,6 +46,8 @@ export interface ZoneDraw {
   dim: boolean
   wish?: readonly WishHere[]
   level?: LevelHere
+  /** the Ports layer: the druid and wizard ports that land here */
+  ports?: PortsHere
 }
 
 export interface BigLabel {
@@ -76,6 +79,7 @@ export interface SceneInput {
   dim?: ReadonlySet<string>
   wish?: ReadonlyMap<string, readonly WishHere[]>
   level?: ReadonlyMap<string, LevelHere>
+  ports?: ReadonlyMap<string, PortsHere>
 }
 
 export interface Scene {
@@ -100,10 +104,16 @@ function routeZones(route: Route | null): { on: Set<string>; stops: Map<string, 
   return { on, stops }
 }
 
+/** The optional layers' marks a zone wears. */
+function marksOf(id: string, inp: SceneInput): Pick<ZoneDraw, 'wish' | 'level' | 'ports'> {
+  const wish = inp.wish?.get(id)
+  const level = inp.level?.get(id)
+  const ports = inp.ports?.get(id)
+  return { ...(wish === undefined ? {} : { wish }), ...(level === undefined ? {} : { level }), ...(ports === undefined ? {} : { ports }) }
+}
+
 function draw(z: WorldZone, inp: SceneInput, x: { on: ReadonlySet<string>; stops: ReadonlyMap<string, number[]>; near: ReadonlySet<string> }): ZoneDraw {
   const c = inp.counts.get(z.id) ?? { n: 0, ready: 0 }
-  const wish = inp.wish?.get(z.id)
-  const level = inp.level?.get(z.id)
   return {
     zone: z,
     p: inp.layout.pos[z.id],
@@ -115,8 +125,7 @@ function draw(z: WorldZone, inp: SceneInput, x: { on: ReadonlySet<string>; stops
     sel: inp.sel === z.id,
     start: inp.start === z.id,
     dim: inp.dim?.has(z.id) === true,
-    ...(wish === undefined ? {} : { wish }),
-    ...(level === undefined ? {} : { level })
+    ...marksOf(z.id, inp)
   }
 }
 
