@@ -9,6 +9,9 @@
 // is out of scope, like an out-of-era quest, unless `showWikiDeleted` is on ("Show not in game", owner
 // 2026-12-02): not listed, not counted in `scope`, not in the facet counts. A pinned one stays listed; a
 // bare `{{Delete}}` stays listed (the UI marks it).
+//
+// PINNED = FAVORITE (owner, 2026-12-04; questFavorites.ts): the star's stored list. "Favorites only" lists
+// the favorites alone.
 
 import type { ClassAbbr } from '../classCombo'
 import { eraNow } from '../eraScope'
@@ -133,6 +136,8 @@ export interface QuestFilters {
   /** "Zone I'm in": only quests with something to do in the player's zone (`questHereMatch`; applies
    *  only while the context knows the zone) */
   hereOnly: boolean
+  /** "Favorites only": only the pinned (favorite) pages (owner, 2026-12-04) */
+  favorites: boolean
   /** "Show not in game": list the pages whose {{Delete}} tag gives a reason; absent / false hides them (the default). A bare tag is always listed */
   showWikiDeleted?: boolean
 }
@@ -153,6 +158,7 @@ export const EMPTY_QUEST_FILTERS: QuestFilters = {
   exp: false,
   steps: false,
   hereOnly: false,
+  favorites: false,
   showWikiDeleted: false
 }
 
@@ -178,6 +184,7 @@ export function sanitizeQuestFilters(raw: unknown): QuestFilters {
     exp: bool(r.exp),
     steps: bool(r.steps),
     hereOnly: bool(r.hereOnly),
+    favorites: bool(r.favorites),
     showWikiDeleted: bool(r.showWikiDeleted)
   }
 }
@@ -224,9 +231,12 @@ function facetsMatch(q: QuestEntry, f: QuestFilters): boolean {
 interface RowFacts {
   epic: boolean
   detail: QuestDetail | undefined
+  /** the page is a favorite (pinned) */
+  pinned: boolean
 }
 
 function flagsMatch(q: QuestEntry, f: QuestFilters, facts: RowFacts): boolean {
+  if (f.favorites && !facts.pinned) return false
   if (f.epic && !facts.epic) return false
   if (f.repeatable && q.repeatable !== true) return false
   if (f.exp && q.expReward !== true) return false
@@ -346,7 +356,7 @@ function rowOf(q: QuestEntry, run: BrowseRun): QuestBrowseRow | null | undefined
   if (out && !(f.epic && epic)) return undefined
   const pinned = run.pins.has(q.page)
   if (!pinned && !f.showWikiDeleted && questHiddenByDefault(detail)) return undefined
-  if (!filtersMatch(q, f, { epic, detail }, ctx.myClasses)) return null
+  if (!filtersMatch(q, f, { epic, detail, pinned }, ctx.myClasses)) return null
   const here = hereFact(q, run)
   if (here === null) return null
   const hit = searchHit(q, run.needle, detail)
@@ -377,7 +387,7 @@ function laterHit(q: QuestEntry, run: BrowseRun): { epic: boolean } | null {
   if (!run.f.showWikiDeleted && questHiddenByDefault(detail)) return null
   const epic = isEpicQuest(q, detail)
   const f = { ...run.f, epic: false }
-  if (!facetsMatch(q, f) || !flagsMatch(q, f, { epic, detail }) || !classMatch(q, f, run.ctx.myClasses)) return null
+  if (!facetsMatch(q, f) || !flagsMatch(q, f, { epic, detail, pinned: run.pins.has(q.page) }) || !classMatch(q, f, run.ctx.myClasses)) return null
   if (hereFact(q, run) === null) return null
   return searchHit(q, run.needle, detail).match ? { epic } : null
 }

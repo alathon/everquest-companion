@@ -37,6 +37,8 @@ import { raisedFactionKeys } from './factionQuests'
 import { useDontCareFactions } from './useDontCareFactions'
 import { useFactionData, type FactionRowVm } from './useFactionRows'
 import { useFactionKills, type RaiseContext } from './useFactionKills'
+import { useQuestIdDataWhen } from '../quests/questData'
+import { useQuestFavorites } from '../quests/questProgressSeam'
 import { rulesOf } from '@shared/unlocks/unlockGraph'
 import { nextSort as nextColumnSort, namesUpNumbersDown, sanitizeColumnSort, TABLE_SORT_KEYS } from '@shared/tableSort'
 import { useSortPref } from '../../lib/useTableSort'
@@ -235,6 +237,7 @@ export function useFactionsController(props: FactionsViewProps): FactionsControl
   const [slot, setSlot] = useState<SlotFilter>('ANY')
   const [coinOnly, setCoinOnly] = useState(false)
   const [repeatableOnly, setRepeatableOnly] = useState(false)
+  const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [cleanOnly, setCleanOnly] = useState(false)
   const dontCare = useDontCareFactions()
   // THE ONE "No loss I care about" predicate (shared/factionKills.ts careReader): quests, receipts and kills
@@ -250,6 +253,9 @@ export function useFactionsController(props: FactionsViewProps): FactionsControl
   const onCollapseAll = useCallback(() => {
     setExpanded(new Set())
   }, [])
+  // The favorite stars (the Quests tab's stored list): the quest data's page ids are loaded only once a
+  // row is opened or Favorites only is on, never for a look at the standings.
+  const favorites = useQuestFavorites(useQuestIdDataWhen(favoritesOnly || expanded.size > 0))
   const onSort = useCallback(
     (key: SortKey) => {
       setSort(nextSort(sort, key))
@@ -273,9 +279,10 @@ export function useFactionsController(props: FactionsViewProps): FactionsControl
       onToggleDontCare: dontCare.toggle,
       dontCareBlocked: dontCare.blocked,
       care,
-      raisable: raisedFactionKeys()
+      raisable: raisedFactionKeys(),
+      favorites
     }),
-    [onOpenLoot, onOpenMob, onOpenZone, held, wishKeys, dontCare.keys, dontCare.toggle, dontCare.blocked, care]
+    [onOpenLoot, onOpenMob, onOpenZone, held, wishKeys, dontCare.keys, dontCare.toggle, dontCare.blocked, care, favorites]
   )
   const joins = useMemo<DeriveJoins>(
     () => ({ maps: kept(GEAR_MAPS, [gearIndex.rows], () => gearMaps(gearIndex.rows)), wishKeys }),
@@ -283,9 +290,12 @@ export function useFactionsController(props: FactionsViewProps): FactionsControl
   )
   // The work filters WITHOUT the search: the query narrows per keystroke in `useTableRows`, on
   // top of this base, never inside the whole-dump derivation (factionDerive.ts's header).
+  // Favorites only narrows once the favorites have loaded (a moment after the switch, the first time), and
+  // reads the set only while on, so a star clicked with the switch off re-derives nothing.
+  const favoriteSet = favoritesOnly && !favorites.loading ? favorites.pages : undefined
   const workFilters = useMemo<WorkFilters>(
-    () => ({ classes: classSel, slot, coinOnly, repeatableOnly, query: '', rewardsOnly: false, cleanOnly, care }),
-    [classSel, slot, coinOnly, repeatableOnly, cleanOnly, care]
+    () => ({ classes: classSel, slot, coinOnly, repeatableOnly, query: '', rewardsOnly: false, cleanOnly, care, ...(favoriteSet === undefined ? {} : { favorites: favoriteSet }) }),
+    [classSel, slot, coinOnly, repeatableOnly, cleanOnly, care, favoriteSet]
   )
   const tableFilters = useMemo(() => ({ rows: rowFilters, sort, work: workFilters, marks: dontCare.keys }), [rowFilters, sort, workFilters, dontCare.keys])
   const kills = useFactionKills(all, care, cleanOnly)
@@ -315,6 +325,8 @@ export function useFactionsController(props: FactionsViewProps): FactionsControl
       onCoinOnly: setCoinOnly,
       repeatableOnly,
       onRepeatableOnly: setRepeatableOnly,
+      favoritesOnly,
+      onFavoritesOnly: setFavoritesOnly,
       cleanOnly,
       onCleanOnly: setCleanOnly,
       dontCareCount: dontCare.keys.size

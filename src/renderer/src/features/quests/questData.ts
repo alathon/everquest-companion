@@ -2,7 +2,7 @@
 // (quests.json, the file the Factions tab reads) and the three quest pack files. Dynamic imports, so
 // nothing here is parsed at app start.
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { QuestData, QuestEntry } from '@shared/types'
 import { loadQuestPack } from '@shared/quests/questPackCodec'
 import type { QuestDetailIndex, QuestItemIndex, QuestNpcIndex } from '@shared/quests/types'
@@ -86,3 +86,35 @@ export function useQuestData(): QuestDataState {
   return state
 }
 
+
+/** What a reader of the page ids takes: the quest details, and whether they have loaded (the seam's shape). */
+export interface QuestIdData {
+  loading: boolean
+  details: QuestDetailIndex
+}
+
+const NOT_LOADED: QuestIdData = { loading: true, details: {} }
+
+/**
+ * The quest details for a reader outside the Quests tab that needs them only from the moment `want` turns
+ * true (the Factions tab's favorite stars: a row opened, or Favorites only on). Nothing is loaded before
+ * that; after, the session's one copy, the same object every render. A failed load stays loading (the stars
+ * wait; the Quests tab says why).
+ */
+export function useQuestIdDataWhen(want: boolean): QuestIdData {
+  const [data, setData] = useState<QuestTabData | null>(questDataNow)
+  useEffect(() => {
+    if (!want || data !== null) return
+    let live = true
+    loadQuestData().then(
+      (d) => {
+        if (live) setData(d)
+      },
+      () => undefined
+    )
+    return () => {
+      live = false
+    }
+  }, [want, data])
+  return useMemo(() => (data === null ? NOT_LOADED : { loading: false, details: data.details }), [data])
+}

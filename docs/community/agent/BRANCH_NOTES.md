@@ -904,6 +904,13 @@ Traps
   the receipts (`ReceiptLinks.care`) and the kills. Free = marked Ignore (past spelling, `isIgnored`), not in the
   dump, or at -2000. Never test `dontCare.has` for a cost again; the marks set stays for the Ignore column, its
   sort and the toggles. "Around my level" is remembered (`eq.factions.aroundLevel`, `aroundOnOf`).
+- Factions, favorite quests (2026-12-04, owner: "make it so i can make a quest favorite"): every quest line
+  (raises, home-zone candidates, the costs fold) starts with the Quests tab's star (`QuestFavoriteStar`,
+  `links.favorites`, built once in the controller by `useQuestFavorites`). Each list is `favoritesFirst` before
+  the cap. "Favorites only" is `WorkFilters.favorites`, a set present only while the switch is on AND the
+  favorites have loaded, so a star clicked with it off re-derives nothing; it narrows raise, lower and nearby.
+  The row predicate is unchanged (raise or nearby non-empty), so a faction a favorite only costs hides under it.
+  The quest details (page ids) load only once a row opens or the switch is on (`useQuestIdDataWhen`).
 - Factions, faction-change lines (2026-12-04, owner: list every faction "like quests do"; "stick to red/green"):
   quest receipts, a kill's side effects and a family's all draw through `FactionReceipt.tsx` `HitList` (gains
   `success.main`, costing losses `error.main`, free losses dimmed, marks struck, click = Ignore). Law: no "+N
@@ -1968,6 +1975,14 @@ Laws
   names are shared between quests.
 - A hand tick belongs to a quest: `<page>|<node key>`; a node counts as ticked when any quest it
   serves ticked it; true beats false. A tick of false is a log-made mark taken back and it stays back.
+- FAVORITE = PIN (owner 2026-12-04, "make it so i can make a quest favorite"; the pin was Malkil's "keep them at
+  the top of the list"): ONE list, `QuestProgressState.pins`, called favorite on every screen
+  (`shared/quests/questFavorites.ts`, the one star `QuestFavoriteStar.tsx`: list rows, quest page header, the
+  Factions tab's quest lines). Law: never a second favorites store; another tab reads and writes it through
+  `useQuestFavorites` (questProgressSeam.ts: titles in and out, encoded there, no evidence read). The Quests list's
+  "Favorites only" chip is `QuestFilters.favorites`. Trap: starring a line that then moves UP keeps the focus
+  because React moves the other lines; un-starring one that moves down moves its own node and drops the focus.
+  Keep quest lines keyed by name or page, never by index.
 - Stored progress is keyed by the wiki page id (`#<pageId>`, `questProgressKeys.ts`), so a renamed
   page keeps a player's plan, pins, ticks and start-over time. Everything above
   `questProgressSeam.ts` works in page titles; `main` stores the strings it is given. Items, NPCs

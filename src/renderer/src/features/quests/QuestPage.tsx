@@ -1,4 +1,4 @@
-// quests/QuestPage.tsx — one quest: header (name, chips, plan button, wiki link), the out-of-era
+// quests/QuestPage.tsx — one quest: header (favorite star, name, chips, plan button, wiki link), the out-of-era
 // note, Start here and Factions, Related zones and NPCs, What to do (QuestStepsSection, the step
 // graph's seat), and the quiet foot: where the steps came from, the "AI enhanced" tag (plan D23), the
 // attribution and "View on wiki". The wiki's own checklist lines are not shown (plan D24; owner,
@@ -20,6 +20,7 @@ import { useMetVersion } from '../../lib/useMetInLog'
 import type { QuestTabData } from './questData'
 import type { QuestLinks } from './questPlaces'
 import { QuestFactionsCard, QuestNpcsCard, QuestZonesCard } from './QuestFactCards'
+import { QuestFavoriteStar } from './QuestFavoriteStar'
 import { QuestStartCard } from './QuestStartCard'
 import { QuestStartOver } from './QuestStartOver'
 import { QuestStepsSection } from './QuestStepsSection'
@@ -29,6 +30,8 @@ export interface QuestPageActions {
   addToPlan: (page: string) => void
   removeFromPlan: (page: string) => void
   startOver: (page: string) => void
+  /** favorite the quest, or take it off favorites (the stored pin, shared/quests/questFavorites.ts) */
+  togglePin: (page: string) => void
 }
 
 export interface QuestPageProps {
@@ -70,15 +73,18 @@ function HeaderChips({ quest, epic, detail }: { quest: QuestEntry; epic: boolean
   )
 }
 
-function Header({ quest, epic, inPlan, actions, detail }: { quest: QuestEntry; epic: boolean; inPlan: boolean; actions: QuestPageActions; detail: QuestDetail | undefined }): JSX.Element {
+function Header({ quest, epic, inPlan, favorite, actions, detail }: { quest: QuestEntry; epic: boolean; inPlan: boolean; favorite: boolean; actions: QuestPageActions; detail: QuestDetail | undefined }): JSX.Element {
   const wiki = wikiPageUrl(quest.page)
   const onPlan = (): void => (inPlan ? actions.removeFromPlan(quest.page) : actions.addToPlan(quest.page))
   return (
     <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', mb: 1.25 }}>
       <Box sx={{ minWidth: 0 }}>
-        <Typography variant="h5" component="h1" data-testid="quests-title" sx={{ fontWeight: 700 }}>
-          {quest.name}
-        </Typography>
+        <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
+          <QuestFavoriteStar name={quest.name} on={favorite} busy={actions.loading} onToggle={() => actions.togglePin(quest.page)} testId="quests-favorite" size="header" />
+          <Typography variant="h5" component="h1" data-testid="quests-title" sx={{ fontWeight: 700, minWidth: 0 }}>
+            {quest.name}
+          </Typography>
+        </Stack>
         <HeaderChips quest={quest} epic={epic} detail={detail} />
       </Box>
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
@@ -144,7 +150,7 @@ export function QuestPage(props: QuestPageProps): JSX.Element {
   const wiki = wikiPageUrl(quest.page)
   return (
     <Box data-testid="quests-page" data-page={quest.page}>
-      <Header quest={quest} epic={epic} inPlan={progress.plan.includes(quest.page)} actions={actions} detail={detail} />
+      <Header quest={quest} epic={epic} inPlan={progress.plan.includes(quest.page)} favorite={progress.pins.includes(quest.page)} actions={actions} detail={detail} />
       {questOutOfEra(quest) && <Note>{eraNoteText(quest)}</Note>}
       {detail?.unsolved === true && <Note tone="warn">The wiki marks this quest unsolved: steps may be missing.</Note>}
       {/* Start here on the left; the three folding panels stacked on the right, so folded they sit as

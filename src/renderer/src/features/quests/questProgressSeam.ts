@@ -1,5 +1,5 @@
 // quests/questProgressSeam.ts — THE ONE SEAM between the Quests tab's screens and the player's
-// progress (plan, ticks, pins; stored per character + server in main) and the log's evidence
+// progress (plan, ticks, pins = favorites; stored per character + server in main) and the log's evidence
 // (held items, hand-ins, standings). Everything below QuestsView takes both as props.
 //
 // PAGE IDS (plan D19): main stores quests by the wiki's page id so a renamed page keeps its plan,
@@ -19,6 +19,7 @@ import {
   tickWrites,
   encodePage
 } from '@shared/quests/questProgressKeys'
+import { questFavoritePages } from '@shared/quests/questFavorites'
 import { EMPTY_QUEST_PROGRESS, type QuestDetailIndex, type QuestEvidence, type QuestProgressState } from '@shared/quests/types'
 import { kept, type Kept } from '../../lib/kept'
 import { useQuestEvidence } from './useQuestEvidence'
@@ -52,13 +53,18 @@ export interface QuestSeamData {
 type Writers = Pick<QuestTabProgress, 'addToPlan' | 'removeFromPlan' | 'startOver' | 'togglePin' | 'setTick'>
 type StoreWriters = Pick<UseQuestProgress, 'addToPlan' | 'removeFromPlan' | 'startOver' | 'togglePin' | 'setTicks'>
 
+/** The pin (favorite) toggle in titles: every stored form that is pinned comes off, else the id form goes on. */
+function pinWriter(toggle: UseQuestProgress['togglePin'], stored: QuestProgressState, pageToId: ReadonlyMap<string, number>): (page: string) => void {
+  return (page) => pinToggles(page, stored, pageToId).forEach((f) => void toggle(f))
+}
+
 /** The title-speaking writers, each encoded to the stored form (and reaching legacy title entries). */
 function seamWriters(p: StoreWriters, stored: QuestProgressState, pageToId: ReadonlyMap<string, number>): Writers {
   return {
     addToPlan: (page) => void p.addToPlan(encodePage(page, pageToId)),
     removeFromPlan: (page) => planRemovals(page, stored, pageToId).forEach((f) => void p.removeFromPlan(f)),
     startOver: (page) => startOverPages(page, stored, pageToId).forEach((f) => void p.startOver(f)),
-    togglePin: (page) => pinToggles(page, stored, pageToId).forEach((f) => void p.togglePin(f)),
+    togglePin: pinWriter(p.togglePin, stored, pageToId),
     setTick: (keys, value) => {
       const w = tickWrites(keys, stored, pageToId)
       void p.setTicks(w.set, value)
@@ -103,4 +109,34 @@ export function useQuestTabProgress(data: QuestSeamData): QuestTabProgress {
     }),
     [ready, stored, data, maps, evidence, addToPlan, removeFromPlan, startOver, togglePin, setTicks]
   )
+}
+
+/** The favorite quests as a tab outside the Quests tab reads them (shared/quests/questFavorites.ts: a
+ *  favorite is the Quests tab's pin, the same stored list). */
+export interface QuestFavorites {
+  /** the favorite quest pages, by title; empty while loading */
+  pages: ReadonlySet<string>
+  /** true until both the store and the quest data have answered: a star click then does nothing (it could invert) */
+  loading: boolean
+  /** favorite the page, or take it off favorites */
+  toggle: (page: string) => void
+}
+
+const FAVORITES: Kept<ReadonlySet<string>> = { last: null }
+const NO_TOGGLE = (): void => undefined
+
+/**
+ * The favorites for the Factions tab's quest lines: the list the Quests tab's stars write, read and written
+ * in titles through this seam. `data` may be loading (that tab loads the quest data only once it needs the
+ * stars); no evidence is read and no rekey is asked here (the Quests tab does that, and a legacy title entry
+ * still decodes and still comes off with a toggle).
+ */
+export function useQuestFavorites(data: QuestSeamData): QuestFavorites {
+  const { state: stored, togglePin } = useQuestProgress()
+  return useMemo(() => {
+    const pins = questTabProgressOf(stored, data).pins
+    const pages = kept(FAVORITES, [pins], () => questFavoritePages({ pins }))
+    if (stored === null || data.loading) return { pages, loading: true, toggle: NO_TOGGLE }
+    return { pages, loading: false, toggle: pinWriter(togglePin, stored, idMapsOf(data.details).pageToId) }
+  }, [stored, data, togglePin])
 }

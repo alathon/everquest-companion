@@ -72,6 +72,8 @@ export function WorkFilterControls({
   onCoinOnly,
   repeatableOnly,
   onRepeatableOnly,
+  favoritesOnly,
+  onFavoritesOnly,
   cleanOnly,
   onCleanOnly,
   dontCareCount
@@ -84,6 +86,8 @@ export function WorkFilterControls({
   onCoinOnly: (on: boolean) => void
   repeatableOnly: boolean
   onRepeatableOnly: (on: boolean) => void
+  favoritesOnly: boolean
+  onFavoritesOnly: (on: boolean) => void
   cleanOnly: boolean
   onCleanOnly: (on: boolean) => void
   /** how many factions carry the don't-care mark — the clean switch's label says it */
@@ -133,6 +137,16 @@ export function WorkFilterControls({
         onChange={onRepeatableOnly}
         testId="factions-repeatable-only"
       />
+      {/* The player's own marks (owner, 2026-12-04): the quests starred on their lines here or in the
+          Quests tab, one stored list (shared/quests/questFavorites.ts). */}
+      <Box title="Only the quests you starred as favorites, here or in the Quests tab">
+        <FilterSwitch
+          label="Favorites only"
+          checked={favoritesOnly}
+          onChange={onFavoritesOnly}
+          testId="factions-favorites-only"
+        />
+      </Box>
       {/* THE EASY-RAISE HUNT (owner ask, 2026-10-12): only quests whose every stated loss lands
           on a faction marked don't-care. Marks are made by clicking a faction on any quest's
           receipt, or on an expanded faction's own line. */}
