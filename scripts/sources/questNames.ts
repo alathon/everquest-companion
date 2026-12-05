@@ -7,6 +7,7 @@
  * grammar decides which reading applies, this file only says which readings are possible.
  */
 import { zoneEntryFor } from '../../src/shared/zones'
+import { questFactionName, squashFactionName } from '../../src/shared/quests/questFactionNames'
 import { titleKey } from './questPage'
 
 export interface QuestNameSources {
@@ -28,6 +29,10 @@ export interface QuestNames {
   isNpc(name: string): boolean
   isZone(name: string): boolean
   isFaction(name: string): boolean
+  /** a faction of our data in any spelling every faction lookup folds (`questFactionName`, then
+   *  `squashFactionName`: `TempleofSolusekRo`, `ShadowedMen`). For checks only: the parsers' `isFaction`
+   *  tells a link's kind by its page, and stays exact. */
+  knowsFaction(name: string): boolean
   isQuest(name: string): boolean
   /** a page of another kind: a spell, a skill, a guide, a container. Not an item, not an NPC. */
   isOther(name: string): boolean
@@ -94,6 +99,7 @@ export function buildQuestNames(src: QuestNameSources): QuestNames {
   const redirects = redirectMap(src)
   const mobZones = mobZoneKeys(src)
   const factions = new Set(src.mobs.flatMap((m) => m.factions ?? []).map(titleKey))
+  const squashed = new Set(src.mobs.flatMap((m) => m.factions ?? []).map((f) => squashFactionName(questFactionName(f))))
   const quests = new Set([...src.questPages].map(titleKey))
   const others = otherKeys(src)
   const via = (set: Set<string>, name: string): boolean => {
@@ -120,6 +126,7 @@ export function buildQuestNames(src: QuestNameSources): QuestNames {
     isNpc,
     isZone,
     isFaction,
+    knowsFaction: (name) => isFaction(name) || squashed.has(squashFactionName(questFactionName(name))),
     isQuest,
     isOther,
     redirect: (name) => redirects.get(pageKey(name)) ?? name,

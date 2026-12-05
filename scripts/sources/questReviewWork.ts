@@ -9,7 +9,8 @@ import { dirname, join } from 'node:path'
 import type { QuestEntry } from '../../src/shared/types'
 import type { QuestDetail, QuestDetailIndex } from '../../src/shared/quests/types'
 import { findItem } from './questItemPack'
-import { buildQuestPack, ITEM_WHERE_FILE } from './questPack'
+import { buildQuestPack, detailNames, ITEM_WHERE_FILE, nameIndexes, nearNames } from './questPack'
+import type { NameIndexes, NearName } from './questPack'
 import type { ItemWhereFile } from './questItemWhere'
 import { questWikitext, readQuestPackInputs } from './questPackInputs'
 import type { QuestPackInputs } from './questPackInputs'
@@ -17,9 +18,11 @@ import { rulesHash } from './questReviewCompare'
 import type { Difference } from './questReviewCompare'
 import type { PageContext } from './questReviewDecide'
 import { checkWitness } from './questReviewSchema'
-import type { Witness } from './questReviewSchema'
+import type { ReadingFields, Witness } from './questReviewSchema'
+import { namesIn } from './questReviewValidate'
 import type { ReviewEra } from './questReviewSelect'
 import type { QuestReview } from './questReviewStore'
+import { linkTargets } from './questPage'
 
 export const WORK_DIR = 'scripts/sources/cache/quest-review'
 export const LEDGER_FILE = 'docs/community/ai-usage/ledger.jsonl'
@@ -168,8 +171,9 @@ export interface Corpus {
 export function loadCorpus(root: string): Corpus {
   const inputs = readQuestPackInputs(root)
   const where = JSON.parse(readFileSync(join(root, ITEM_WHERE_FILE), 'utf8')) as ItemWhereFile
-  // the rules as the page states them: no gate named by questGateFaction.ts (a reader would only echo it)
-  const rules = buildQuestPack(inputs, where, [], { nameGates: false }).details
+  // the rules as the page states them: no gate named by questGateFaction.ts (a reader would only echo it),
+  // names as the page spells them (a reading writes them so), the rules' own misspellings in `spellings`
+  const rules = buildQuestPack(inputs, where, [], { nameGates: false, fixSpellings: false }).details
   const idOf = new Map(inputs.members.map((m) => [m.title, m.pageid]))
   const ingredientsOf = (name: string): string[] => (findItem(inputs.items, inputs.names, name)?.craftedBy ?? []).flatMap((r) => r.ingredients.map((i) => i.name))
   return { root, work: root, inputs, rules, quests: new Map(inputs.quests.map((q) => [q.page, q])), idOf, titleOf: new Map(inputs.members.map((m) => [m.pageid, m.title])), ingredientsOf }
@@ -194,7 +198,7 @@ export function pageContext(c: Corpus, page: string, extra: { signals: readonly 
   const rev = revOf(c, pageid)
   if (wikitext === null || rev === undefined) return `"${page}" is not in the quest cache`
   const rules = c.rules[page] ?? {}
-  return { page, pageid, pageRev: rev, rulesHash: rulesHash(rules), rules, catalog, wikitext, names: c.inputs.names, witness: readWitness(c.work, pageid), ...extra }
+  return { page, pageid, pageRev: rev, rulesHash: rulesHash(rules), rules, catalog, wikitext, names: c.inputs.names, indexes: corpusIndexes(c), witness: readWitness(c.work, pageid), ...extra }
 }
 
 /** The catalog entry as a subagent needs it: names only, no faction amounts or class lists. */
@@ -212,6 +216,33 @@ export function rulesView(d: QuestDetail): Record<string, unknown> {
   })
   const v: Record<string, unknown> = { stepsFrom: d.stepsFrom, steps, handIns: d.handIns, factionGates: d.factionGates, prereqQuests: d.prereqQuests, giverLoc: d.giverLoc }
   return Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined))
+}
+
+const INDEXES = new WeakMap<Corpus, NameIndexes>()
+
+/** questResolve.ts's tables of the corpus's data, built once a corpus. */
+export function corpusIndexes(c: Corpus): NameIndexes {
+  const ix = INDEXES.get(c) ?? nameIndexes(c.inputs)
+  INDEXES.set(c, ix)
+  return ix
+}
+
+/**
+ * The work file's `near` (READER.md `spellings`): the names the rules read, the infobox's, the page links and the names
+ * the page's stored review wrote (a reader copies a slip from the page's prose: "Seamus Felligan") that
+ * our data does not know, each with the records questResolve.ts `NameIndex.near` finds close to it.
+ * Absent when there are none.
+ */
+export function nearView(c: Corpus, ctx: Pick<PageContext, 'rules' | 'wikitext' | 'catalog'>, prior?: QuestReview): NearName[] | undefined {
+  const { rules, wikitext, catalog: q } = ctx
+  const infobox = [
+    ...[q.giver, ...(q.relatedNpcs ?? [])].map((name) => ({ kind: 'npc' as const, name })),
+    ...[q.startZone, ...(q.relatedZones ?? [])].map((name) => ({ kind: 'zone' as const, name })),
+    ...[...(q.requiredItems ?? []), ...(q.rewards ?? []).map((r) => r.name)].map((name) => ({ kind: 'item' as const, name }))
+  ].filter((n): n is { kind: NearName['kind']; name: string } => n.name !== undefined && n.name.trim() !== '')
+  const stored = [prior?.override, prior?.reading].flatMap((f) => (f ? namesIn(f as ReadingFields) : [])).filter((n): n is { kind: NearName['kind']; name: string } => n.kind === 'item' || n.kind === 'npc' || n.kind === 'zone')
+  const near = nearNames(corpusIndexes(c), c.inputs, [...detailNames(rules), ...infobox, ...stored, ...linkTargets(wikitext).map((name) => ({ name }))])
+  return near.length > 0 ? near : undefined
 }
 
 export const editLink =(page: string): string => `https://eqlwiki.com/index.php?title=${encodeURIComponent(page.trim().replace(/ /g, '_'))}&action=edit`

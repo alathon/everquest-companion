@@ -14,13 +14,14 @@
 import type { QuestEntry } from '../../src/shared/types'
 import type { QuestDetail } from '../../src/shared/quests/types'
 import type { QuestNames } from './questNames'
+import type { NameIndexes } from './questPack'
 import { allAdditive, compareReading, describeDiff } from './questReviewCompare'
 import type { Difference } from './questReviewCompare'
 import { checkJudgeOutput, checkOwnerInput, checkReaderOutput, readingFields } from './questReviewSchema'
 import type { JudgeOutput, ReaderOutput, ReadingFields, ReviewReason, Witness } from './questReviewSchema'
 import { isHandOrLog, overrideFrom } from './questReviewStore'
 import type { QuestReview, ReviewBy } from './questReviewStore'
-import { evidenceFaults, resolverFor, validateReading } from './questReviewValidate'
+import { evidenceFaults, recordsOf, resolverFor, validateReading } from './questReviewValidate'
 import type { CheckedReading, Validation } from './questReviewValidate'
 
 export interface PageContext {
@@ -32,6 +33,9 @@ export interface PageContext {
   catalog: QuestEntry
   wikitext: string
   names: QuestNames
+  /** questResolve.ts's tables of our data (questPack.ts `nameIndexes`): the in-our-data checks find a
+   *  name the way the pack does. Absent (a test): exact names and redirects only */
+  indexes?: NameIndexes
   witness?: Witness
   signals: readonly string[]
   audit: boolean
@@ -53,7 +57,7 @@ function base(ctx: PageContext, models: string[]): QuestReview {
 }
 
 export function validateFor(f: ReadingFields, ctx: PageContext): CheckedReading {
-  return validateReading(f, { wikitext: ctx.wikitext, witness: ctx.witness, resolves: resolverFor(ctx.names, ctx.catalog, ctx.rules) })
+  return validateReading(f, { wikitext: ctx.wikitext, witness: ctx.witness, resolves: resolverFor(ctx.names, ctx.catalog, ctx.rules, ctx.indexes), records: recordsOf(ctx.names, ctx.indexes) })
 }
 
 /** The reader's `problems` as one reason (D18: an additive reading names its own). */

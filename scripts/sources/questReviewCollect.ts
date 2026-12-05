@@ -84,7 +84,8 @@ function overrideBlock(r: QuestReview): string[] {
     `   note: ${r.note ?? ''}`,
     ...(unresolved.length > 0 ? [`   unresolved (kept as the page writes them; a Wiki Gaps row or a parser gap): ${unresolved.join('; ')}`] : []),
     `   edit: ${editLink(r.page)}`,
-    `   wikiFix: ${r.wikiFix ?? '(none given)'}`
+    `   wikiFix: ${r.wikiFix ?? '(none given)'}`,
+    ...(r.override?.spellings ?? []).map((x) => `   wikiFix (spelling): write [[${x.means}]] where the page writes "${x.page}" (the ${x.kind}'s page in our data)`)
   ]
 }
 
