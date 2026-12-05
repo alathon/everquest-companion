@@ -233,9 +233,9 @@ export interface Redecided {
   /** pages whose stored review changed, with the verdict before and after */
   changed: { page: string; from: string; to: string }[]
   same: number
-  /** the page or its rules moved: `prepare` re-compares those */
+  /** the page's revision moved: `prepare` reads those */
   moved: number
-  /** decided again into a contradiction (none expected: the rules did not move) */
+  /** its rules moved into a contradiction no judge ruled on: a judge file from `prepare --audit=0` */
   judge: string[]
 }
 
@@ -243,28 +243,32 @@ export interface Redecided {
 const substance = (r: QuestReview): string => sortedJson({ ...r, reviewedAt: '' })
 const verdictOf = (r: QuestReview): string => (r.verdict === 'override' && r.override && !r.override.steps ? 'override (FACT patches)' : r.verdict)
 
-/** One stored review decided again, or why it is left: moved (prepare's), same, or a contradiction for a judge. */
+/** An AI override whose rules moved: no longer applied until it is decided again (or a judge rules). */
+const staleAi = (c: Corpus, r: QuestReview): boolean => r.verdict === 'override' && !isHandOrLog(r) && r.rulesHash !== rulesHash(c.rules[r.page] ?? {})
+
+/** One stored review decided again, or why it is left: its page moved (prepare's), same, or a contradiction for a judge. */
 function redecideOne(c: Corpus, r: QuestReview): QuestReview | 'moved' | 'same' | 'judge' {
-  if (r.pageRev !== revOf(c, r.pageid) || r.rulesHash !== rulesHash(c.rules[r.page] ?? {})) return 'moved'
+  if (r.pageRev !== revOf(c, r.pageid)) return 'moved'
   const ctx = pageContext(c, r.page, { signals: r.signals ?? [], audit: r.audit === true, today: today() })
   const d = typeof ctx === 'string' ? undefined : redecided(r, ctx)
-  if (d?.kind === 'judge') return 'judge'
+  if (d?.kind === 'judge' || (d === undefined && staleAi(c, r))) return 'judge'
   return d?.kind !== 'done' || substance(d.review) === substance(r) ? 'same' : d.review
 }
 
 function printRedecided(res: Redecided): void {
   const tally = new Map<string, number>()
   for (const x of res.changed) tally.set(`${x.from} -> ${x.to}`, (tally.get(`${x.from} -> ${x.to}`) ?? 0) + 1)
-  console.log(`redecide: changed ${String(res.changed.length)} (${[...tally].map(([k, v]) => `${k} ${String(v)}`).join(', ') || 'none'}), unchanged ${String(res.same)}, page or rules moved (left for prepare) ${String(res.moved)}`)
+  console.log(`redecide: changed ${String(res.changed.length)} (${[...tally].map(([k, v]) => `${k} ${String(v)}`).join(', ') || 'none'}), unchanged ${String(res.same)}, page moved (left for prepare) ${String(res.moved)}, for a judge ${String(res.judge.length)}`)
   for (const x of res.changed) console.log(`   ${x.page}: ${x.from} -> ${x.to}`)
-  if (res.judge.length > 0) console.log(`contradicts its rules, needs a judge: bash scripts/community/quest-review.sh prepare --pages="${res.judge.join(',')}"`)
+  if (res.judge.length > 0) console.log(`contradicts its moved rules on something no judge ruled on: prepare --audit=0 on its era (no --pages) re-compares it and writes its judge file; ${res.judge.join(', ')}`)
 }
 
 /**
- * After a change to the bar or the decide rules (questReviewCompare.ts weights, questReviewDecide.ts), never after a
- * change to what the rules read: every AI review at the page's current revision AND rules is decided again from
- * what the store holds (`redecided`: a ruling as it stands, a Haiku reading from the stored reading), no model.
- * Only a review whose decision changed is written. A page whose revision or rules moved is `prepare`'s.
+ * After a change to the bar or the decide rules (questReviewCompare.ts weights, questReviewDecide.ts), or to what
+ * the rules read: every AI review at the page's current revision is decided again from what the store holds
+ * (`redecided`: a ruling as it stands, carried across moved rules while its contradictions are the ones it was ruled
+ * on; a Haiku reading from the stored reading), no model, any era. Only a review whose decision changed is written;
+ * one that needs a judge is listed. A page whose revision moved is `prepare`'s (a reader).
  */
 export function redecide(root: string, corpus?: Corpus): Redecided {
   const c = corpus ?? loadCorpus(root)

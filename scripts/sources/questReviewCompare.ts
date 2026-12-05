@@ -555,6 +555,10 @@ export const allAdditive = (c: Comparison): boolean => c.differences.every((d) =
 export const countedDiffs = (c: Comparison): Difference[] => c.differences.filter((d) => d.severity !== 'minor')
 export const hasSerious = (c: Comparison): boolean => c.differences.some((d) => d.severity === 'serious')
 
+/** The contradictions the bar counts, as stable lines ("<field>: <what>", sorted): what a judge ruled on. A rule
+ *  change that leaves these the same raises nothing new for a judge (`ruled`, questReviewDecide.ts carriedRuling). */
+export const contradictionKeys = (c: Comparison): string[] => [...new Set(countedDiffs(c).filter((d) => !d.additive).map((d) => `${d.field}: ${d.what}`))].sort()
+
 /** The fields a difference touches: an override holds only these (D10). */
 export function differingFields(c: Comparison): DiffField[] {
   return [...new Set(c.differences.map((d) => d.field))]

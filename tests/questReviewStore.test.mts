@@ -11,7 +11,7 @@ import { compareReading, rulesHash } from '../scripts/sources/questReviewCompare
 import { applyQuestReviews, readQuestReviews, readReview, reviewPath, toOverrideSteps, withReadingRoles, writeReview, REVIEW_DIR } from '../scripts/sources/questReviewStore'
 import type { QuestReview } from '../scripts/sources/questReviewStore'
 import { stepId } from '../scripts/sources/questSteps'
-import type { QuestDetailIndex } from '../src/shared/quests/types'
+import type { QuestDetailIndex, QuestStep } from '../src/shared/quests/types'
 import { LENKA_RULES, lenkaReading } from './questReviewFixtures.mts'
 
 const PAGE = "Lenka's Pouch"
@@ -105,6 +105,10 @@ test('step ids: a paired step keeps the rule id, a new one gets the rules\' own 
   assert.deepEqual(twice.map((s) => s.id), [stepId(undefined, 'Wait'), `${stepId(undefined, 'Wait')}-2`])
   const applied = applyQuestReviews(DETAILS, [override()], REVS).details[PAGE].steps ?? []
   assert.deepEqual(applied.map((s) => s.id), steps.map((s) => s.id), 'applying keeps the stored ids')
+  // a stored step re-cut against rules that now pair it with another rule step keeps its own id and text
+  const moved: QuestStep[] = [{ id: 'r9', order: 0, kind: 'loot', text: 'Rule-read pouch line', receives: ['L.S. Pouch'] }]
+  const recut = toOverrideSteps(steps, moved, new Map([[0, 0]]))
+  assert.deepEqual([recut[0].id, recut[0].text], [steps[0].id, steps[0].text])
 })
 
 test('an override kill step that names no mob is applied as a loot (or a plain step), the pack rule', () => {

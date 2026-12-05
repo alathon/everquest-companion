@@ -184,7 +184,7 @@ code under `scripts/`.
 - `realism.mts.txt`: how closed each family's lines are.
 - `combine.mts.txt`: the combine numbers.
 - `inspect.mts.txt`: examples for one category.
-- The bar's proof (2026-12-05, QUEST_REVIEW.md "THE BAR"), run after `redecide` and the pack build, with the pack
+- The bar's proof (2026-12-05, QUEST_REVIEW.md "THE BAR"; kept since as `quest-review.sh loss`), run after `redecide` and the pack build, with the pack
   from before saved in a folder: `bar-dry.mts.txt <out.json>` (what `redecide` would do, no writes),
   `bar-beforeafter.mts.txt <before dir> <out.json>` (every page that changed: lost steps and why each is not needed),
   then on that output `bar-facts.mts.txt <before dir> <out.json>` (gates, says, faction hits, optional),

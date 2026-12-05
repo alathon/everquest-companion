@@ -19,7 +19,7 @@ import type { QuestEntry } from '../../src/shared/types'
 import type { QuestDetail } from '../../src/shared/quests/types'
 import type { QuestNames } from './questNames'
 import type { NameIndexes } from './questPack'
-import { allAdditive, barLine, compareReading, countedDiffs, describeDiff, hasSerious } from './questReviewCompare'
+import { barLine, compareReading, contradictionKeys, countedDiffs, describeDiff, hasSerious } from './questReviewCompare'
 import type { Comparison, Difference } from './questReviewCompare'
 import { checkJudgeOutput, checkOwnerInput, checkReaderOutput, readingFields } from './questReviewSchema'
 import type { JudgeOutput, ReaderOutput, ReadingFields, ReviewReason, Witness } from './questReviewSchema'
@@ -96,6 +96,13 @@ function withMinor(r: QuestReview, cmp: Comparison): QuestReview {
   return minor.length > 0 ? { ...rest, minor } : rest
 }
 
+/** A ruling with the contradictions it stands on (`ruled`): none, no list. */
+function withRuled(r: QuestReview, cmp: Comparison): QuestReview {
+  const { ruled: _r, ...rest } = r
+  const ruled = contradictionKeys(cmp)
+  return ruled.length > 0 ? { ...rest, ruled } : rest
+}
+
 /** An unjudged reading's MINOR contradictions are no ruling: they leave the override (the rules stand there). */
 const unjudged = (cmp: Comparison): Comparison => ({ ...cmp, differences: cmp.differences.filter((d) => d.additive || d.severity !== 'minor') })
 
@@ -159,7 +166,7 @@ function judgeOverride(j: JudgeOutput, r: QuestReview, ctx: PageContext): Decisi
   if (!validation.ok) return done({ ...r, verdict: 'flagged', reason: j.reason ?? 'format', validation })
   const reviewed: QuestReview = { ...r, reason: j.reason ?? 'prose', validation }
   if (evidence) return done(logOverride(reviewed, fields, ctx, evidence))
-  return done(withMinor({ ...reviewed, by: 'ai', verdict: 'override', override: barOverride(fields, ctx.rules, cmp) }, cmp))
+  return done(withRuled(withMinor({ ...reviewed, by: 'ai', verdict: 'override', override: barOverride(fields, ctx.rules, cmp) }, cmp), cmp))
 }
 
 export type OwnerResult = { ok: true; review: QuestReview } | { ok: false; faults: string[] }
@@ -195,9 +202,10 @@ export const diffLines = (diffs: readonly Difference[]): string[] => diffs.map(d
  * READER's, so deciding from it again would put the raw Haiku reading back over the judge's final (The Cigar lost
  * the judge's combine step and got back a zone the judge took out). The ruling itself is compared with the rules
  * instead, on the bar: nothing counted left retires it to `agrees` (its MINOR differences listed); otherwise it is
- * kept, re-stamped, as the bar cuts it (its steps on a SERIOUS difference, else FACT patches). A contradiction
- * under MOVED rules returns undefined: the caller decides from the reading as before, and a judge rules again.
- * Under the same rules a contradiction is the ruling itself. A FACT patch (`stepFacts`) is keyed to the rule steps
+ * kept, re-stamped, as the bar cuts it (its steps on a SERIOUS difference, else FACT patches). Under the same rules
+ * a contradiction is the ruling itself; its contradictions are stored as `ruled`. Under MOVED rules the ruling is
+ * carried while every contradiction is in `ruled` (the judge ruled on it; owner 2026-12-05: "script first, as little
+ * AI as possible"); a new or changed one returns undefined: the caller decides from the reading, a judge rules again. A FACT patch (`stepFacts`) is keyed to the rule steps
  * it was cut against: kept as it is under the same rules, decided from the reading when they moved.
  */
 /** An AI override at this revision whose source is not its reading: a Sonnet ruling, or one stored with no reading. */
@@ -217,21 +225,23 @@ export function carriedRuling(prior: QuestReview | null, ctx: PageContext): Deci
   const cmp = compareFor(fields, ctx)
   const counted = countedDiffs(cmp).length
   // a patch the bar cut already (no steps) under the same rules stands as it is, its MINOR list with it, until nothing counted is left
-  if (sameRules && !prior.override.steps && counted > 0) return kept
+  if (sameRules && !prior.override.steps && counted > 0) return { ...kept, review: withRuled(kept.review, cmp) }
   if (counted === 0) {
-    const { override: _o, reason: _r, wikiFix: _w, ...rest } = prior
+    const { override: _o, reason: _r, wikiFix: _w, ruled: _d, ...rest } = prior
     const agrees = withMinor({ ...rest, ...stamp, verdict: 'agrees' }, cmp)
     return { kind: 'done', review: sameRules && prior.minor ? { ...agrees, minor: prior.minor } : agrees, differences: cmp.differences }
   }
-  if (!sameRules && !allAdditive({ ...cmp, differences: countedDiffs(cmp) })) return undefined
-  return { kind: 'done', review: withMinor({ ...prior, ...stamp, override: barOverride(fields, ctx.rules, cmp) }, cmp), differences: cmp.differences }
+  // moved rules: carried while every contradiction is one the judge ruled on (2026-12-05); a new one needs a judge
+  const ruled = new Set(prior.ruled ?? [])
+  if (!sameRules && !contradictionKeys(cmp).every((key) => ruled.has(key))) return undefined
+  return { kind: 'done', review: withRuled(withMinor({ ...prior, ...stamp, override: barOverride(fields, ctx.rules, cmp) }, cmp), cmp), differences: cmp.differences }
 }
 
 /**
- * A stored AI review decided again with no model after a change to the bar or to this file, the page and its rules
- * unchanged (`redecide`, questReviewCollect.ts): a ruling or a reading-less override as `carriedRuling` does, a
- * Haiku-only review from its stored reading. Undefined: nothing to decide again (a `rules` stamp, a judge's
- * `agrees` or `flagged`, an owner or log override, no reading).
+ * A stored AI review decided again with no model (`redecide`, questReviewCollect.ts), the page unchanged: a ruling or
+ * a reading-less override as `carriedRuling` does, a Haiku-only review from its stored reading. Undefined: nothing to
+ * decide again (a `rules` stamp, a judge's `agrees` or `flagged`, an owner or log override, no reading), or a ruling
+ * its moved rules contradict anew (the caller lists it for a judge).
  */
 export function redecided(prior: QuestReview, ctx: PageContext): Decision | undefined {
   if (isHandOrLog(prior) || prior.verdict === 'rules') return undefined

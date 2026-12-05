@@ -77,6 +77,9 @@ export interface QuestReview {
   /** what the reading states otherwise that the bar does not count (questReviewCompare.ts, MINOR: "<rule>: <what>"),
    *  on an `agrees` or a FACT-only override: "Patterns worth a parser rule" reads them */
   minor?: string[]
+  /** a judged ruling's contradictions with the rules it was ruled at (`contradictionKeys`): under moved rules the ruling
+   *  is carried while its contradictions are these same ones; a new or changed one goes to a judge */
+  ruled?: string[]
 }
 
 export const TRUST: Record<ReviewBy, number> = { log: 3, owner: 2, ai: 1 }
@@ -145,17 +148,20 @@ class Ids {
 /**
  * A reading's steps as `QuestStep`s. A step the comparison paired with a rule step keeps that
  * step's id, text and part (text-only differences do not count), so a player's ticks survive;
- * a new step gets the rules' own id of its part and text.
+ * a new step gets the rules' own id of its part and text. A stored override's own step (it has an
+ * id: a ruling carried or re-cut) keeps its id, text and part whatever it pairs with now (2026-12-05:
+ * a rule change that pairs it anew must not move a tick).
  */
 export function toOverrideSteps(read: readonly ReaderStep[], rules: readonly QuestStep[], pairs: ReadonlyMap<number, number>): QuestStep[] {
   const ids = new Ids()
   return read.map((s, i) => {
     const j = pairs.get(i)
-    const r = j === undefined ? undefined : rules[j]
+    const own = typeof (s as Partial<QuestStep>).id === 'string' ? (s as QuestStep) : undefined
+    const r = own || j === undefined ? undefined : rules[j]
     const { part: _p, text: _t, ...facts } = s
     const part = r ? r.part : s.part
     const text = r ? r.text : s.text
-    const step: QuestStep = { ...facts, id: ids.next(part, text, r?.id), order: i, text }
+    const step: QuestStep = { ...facts, id: ids.next(part, text, own?.id ?? r?.id), order: i, text }
     if (part !== undefined) step.part = part
     return step
   })

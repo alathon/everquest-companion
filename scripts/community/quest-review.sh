@@ -10,6 +10,7 @@
 #   bash scripts/community/quest-review.sh status
 #   bash scripts/community/quest-review.sh rehash      # after a change to rulesHash's definition: re-stamp the store, no model
 #   bash scripts/community/quest-review.sh redecide    # after a change to the bar or the decide rules: decide the store again, no model
+#   bash scripts/community/quest-review.sh loss [--base=<ref>]  # the pack against a ref's: what a player loses (exit 1 if needed)
 #   bash scripts/community/quest-review.sh owner --page="<title>" --file=<json> | --keep
 #   npm run quest:review -- status                     # the same, through npm
 #
@@ -21,7 +22,7 @@ say() { printf '\n== %s\n' "$*"; }
 die() { echo "STOP: $*" >&2; exit 1; }
 
 stage="${1:-}"
-[ -n "$stage" ] || { sed -n '2,17p' "$0"; exit 2; }
+[ -n "$stage" ] || { sed -n '2,18p' "$0"; exit 2; }
 shift
 
 repo=$(git rev-parse --show-toplevel) || die "not in a git checkout"
@@ -97,11 +98,14 @@ case "$stage" in
     say "next"
     echo "npm run build:quest-pack, then commit the changed files in scripts/sources/quest-review and the pack by name"
     ;;
+  loss)
+    npx tsx scripts/quest-review-loss.mts "$@" || die "the pack loses something a player needs (the LOST lines above)"
+    ;;
   owner)
     review owner "$@"
     say "next"
     echo "npm run build:quest-pack, then commit the review file with the data"
     ;;
-  -h|--help) sed -n '2,17p' "$0" ;;
-  *) die "unknown stage: $stage (prepare | compare | collect | finish | status | rehash | redecide | owner)" ;;
+  -h|--help) sed -n '2,18p' "$0" ;;
+  *) die "unknown stage: $stage (prepare | compare | collect | finish | status | rehash | redecide | loss | owner)" ;;
 esac

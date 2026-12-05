@@ -51,8 +51,10 @@ bash scripts/community/quest-review.sh prepare                # or --era=kunark 
 
 ## After a change to the bar or the decide rules
 
-`bash scripts/community/quest-review.sh redecide` once (no model; only changed decisions are written), then
-`npm run build:quest-pack` and commit the changed review files and the pack. The bar (QUEST_REVIEW.md "THE BAR"): an
+`bash scripts/community/quest-review.sh redecide` once (no model; only changed decisions are written; a judged ruling
+is carried across moved rules while its contradictions are its stored `ruled` ones), then `npm run build:quest-pack`,
+`bash scripts/community/quest-review.sh loss` (must say lost 0, or the LOST lines go to the owner), and commit the
+changed review files and the pack. The bar (QUEST_REVIEW.md "THE BAR"): an
 AI override keeps its steps only on a SERIOUS difference; FACT only is field patches; MINOR only is `agrees`.
 
 ## After a change to `rulesHash`'s definition

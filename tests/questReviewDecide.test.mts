@@ -204,3 +204,17 @@ test('re-decided under the same rules (redecide): a ruling is the bar\'s cut of 
   assert.equal(haiku?.kind === 'done' && haiku.review.verdict, 'override', 'decided from the stored reading')
   assert.equal(redecided({ ...prior, by: 'owner' }, ctx), undefined, 'an owner override is never held to the bar')
 })
+
+test("a ruling's contradictions are stored with it (`ruled`); under moved rules it is carried while they are the same, and goes to a judge on a new one", () => {
+  const ctx = lenkaContext()
+  const final = { handIns: [{ item: 'L.S. Pouch' }] }
+  const judged = decideJudge({ page: "Lenka's Pouch", pageRev: 174357, verdict: 'override', final, reason: 'contradiction', note: 'n', wikiFix: 'w' }, ctx, lenkaReading())
+  assert.equal(judged.kind, 'done')
+  if (judged.kind !== 'done') return
+  assert.deepEqual(judged.review.ruled, ['handIns: hand-in drops Snapped Pole'])
+  const moved = { ...judged.review, rulesHash: 'old' }
+  const carried = carriedRuling(moved, ctx)
+  assert.deepEqual(carried?.kind === 'done' ? [carried.review.verdict, carried.review.rulesHash, carried.review.override] : undefined, ['override', ctx.rulesHash, final], 'the same contradiction: no judge')
+  assert.equal(carriedRuling({ ...moved, ruled: ['handIns: hand-in drops Fishing Pole'] }, ctx), undefined, 'another contradiction: a judge')
+  assert.equal(carriedRuling({ ...moved, ruled: undefined }, ctx), undefined, 'none stored: a judge, as before')
+})
