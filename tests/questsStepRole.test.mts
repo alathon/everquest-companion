@@ -13,7 +13,7 @@ import questsJson from '../src/renderer/src/data/eqlegends/quests.json'
 import { hydrateQuestPack } from '../src/shared/quests/questPackCodec'
 import type { QuestPackFiles } from '../src/shared/quests/questPackCodec'
 import { foldProse } from '../src/shared/quests/questProse'
-import { foldAdvice, isUnlinkedStep, questLineRole, questStepLineRole } from '../src/shared/quests/questStepRole'
+import { foldAdvice, isUnlinkedStep, joinNotes, proseAdvice, questLineRole, questStepLineRole, withoutGateEcho } from '../src/shared/quests/questStepRole'
 import type { QuestStep } from '../src/shared/quests/types'
 import { step } from './questsGraphFixtures.mts'
 
@@ -59,7 +59,7 @@ const CASES: [string, 'action' | 'advice', string?, string?][] = [
     'Right-click the Burning Soul of the Pious he hands you back - make sure it does not have any text in the chat window; if it does, your turn-in did not work (probably due to faction) !',
     'action',
     'Right-click the Burning Soul of the Pious he hands you back',
-    'Make sure it does not have any text in the chat window; if it does, your turn-in did not work (probably due to faction) !'
+    'Make sure it does not have any text in the chat window; if it does, your turn-in did not work (probably due to faction)!'
   ],
   ['Priest Grenk - roams in the Wakening Land. 24h Respawn', 'action', 'Priest Grenk', 'Roams in the Wakening Land. 24h Respawn'],
   ["Derakor the Vindicator - found behind the ice wall near Kael's temple. Bring a few friends..", 'action', 'Derakor the Vindicator', "Found behind the ice wall near Kael's temple. Bring a few friends.."],
@@ -81,6 +81,15 @@ const CASES: [string, 'action' | 'advice', string?, string?][] = [
     'Go to Kael and "trade" those two bags with bags of supplies.',
     'This mob now comes up nameless. Upon turn-in, hit me for 197 and the rubble appeared as a 3rd bag groundspawn.'
   ],
+  // 2026-12-04 (owner: "show information to the person so that they can make educated decisions"): a condition in
+  // capitals, a "the one ..." tail, a hyphen straight after a word, a standing the gate already says
+  ['Find Lord Grimrot in Southern Karana - MUST BE THE LIVING VERSION!', 'action', 'Find Lord Grimrot in Southern Karana', 'MUST BE THE LIVING VERSION!'],
+  ['Loot Pestilence Scythe - the one with charges', 'action', 'Loot Pestilence Scythe', 'The one with charges'],
+  ["Obtain Miragul's Robe and Miragul's Head by killing Miragul- Only to whoever turned in the Phylactery!", 'action', "Obtain Miragul's Robe and Miragul's Head by killing Miragul", 'Only to whoever turned in the Phylactery!'],
+  ['Give Inte Akera the Soulfire ALONE for the Blessing of Nobility. Warmly Faction Needed', 'action', 'Give Inte Akera the Soulfire ALONE for the Blessing of Nobility.', 'Warmly Faction Needed'],
+  ['Give Dason Goldblade 500pp to spawn Inte Akera - be quick, he will eventually despawn .', 'action', 'Give Dason Goldblade 500pp to spawn Inte Akera', 'Be quick, he will eventually despawn.'],
+  // a description in the middle, an act after it: the act is the line's end, nothing is cut
+  ['Loot the key - the door opens. Go through it', 'action'],
   ['Run to +1523, +1109, say "you are one but two. your vengeance shall find a home." to spawn a Ghostly Presence. Make sure to have 2 spaces between those words.', 'action', 'Run to +1523, +1109, say "you are one but two. your vengeance shall find a home." to spawn a Ghostly Presence.', 'Make sure to have 2 spaces between those words.']
 ]
 
@@ -127,10 +136,10 @@ test('advice lines leave the steps; their words become a note on the step they f
   const by = new Map(f.steps.map((s) => [s.id, s]))
   assert.equal(by.get('hayle')?.note, 'Quest for the Soulfire first, ending with...', 'a lead-in with nothing before it: the next step')
   assert.equal(by.get('back')?.text, 'Right-click the Soul he hands you back', 'the act stays the words')
-  assert.equal(by.get('back')?.note, 'Make sure it has no text; if it does, your turn-in did not work !')
+  assert.equal(by.get('back')?.note, 'Make sure it has no text; if it does, your turn-in did not work!')
   assert.equal(by.get('grim')?.note, 'He is grumpy.', 'a stated note stands')
   // "make sure" looks ahead to Dason; the warhammer remark follows Dason in its part: both notes join there
-  assert.equal(by.get('dason')?.note, 'Make sure you are keyed up to Island 4 A Forged Warhammer does not work here')
+  assert.equal(by.get('dason')?.note, 'Make sure you are keyed up to Island 4. A Forged Warhammer does not work here')
   // ids never change, so a tick on a kept step still finds it
   for (const s of f.steps) assert.ok(torridLike().some((t) => t.id === s.id))
 })
@@ -143,10 +152,61 @@ test('an advice line with no step to ride on stays a step; folded page lines mov
   assert.equal(f.notes.has('keyed'), false)
 })
 
-test('only lines with nothing to link are read: a hand-in, a kill, a gate keep their words', () => {
+test('a hand-in, a kill, a gate keep their words; the advice tail of a linked line is said as its note too (owner 2026-12-04)', () => {
   const steps = [step({ id: 'g', part: 'A', kind: 'give', text: 'Give Dason 500pp - be quick, he will despawn', npc: 'Dason', coin: '500 platinum' })]
   assert.equal(isUnlinkedStep(steps[0]), false)
-  assert.equal(foldAdvice(steps).steps[0].text, 'Give Dason 500pp - be quick, he will despawn')
+  const [dason] = foldAdvice(steps).steps
+  assert.equal(dason.text, 'Give Dason 500pp - be quick, he will despawn', 'the words stay whole: they name what it links')
+  assert.equal(dason.note, 'Be quick, he will despawn')
+  // a stated note is kept, the tail joins it once (never twice)
+  const stated = foldAdvice([step({ ...steps[0], note: 'Be quick, he will despawn' })]).steps[0]
+  assert.equal(stated.note, 'Be quick, he will despawn')
+})
+
+test("a linked line's tail: the standing its gate says is dropped (the tip in brackets stays); what the NPC hands back is the Reward, not a note", () => {
+  const gate = { faction: 'Deepwater Knights', standing: 'Warmly', text: 'Warmly Faction Needed' }
+  const nobility = step({ id: 'n', part: 'F', kind: 'give', text: 'Give Inte Akera the Soulfire ALONE for the Blessing of Nobility. Warmly Faction Needed', npc: 'Inte Akera', gives: [{ item: 'SoulFire' }], gate })
+  const final = step({
+    id: 'f',
+    part: 'F',
+    kind: 'give',
+    text: 'Give Inte Akera the head (TOGETHER) for the Fiery Avenger. Warmly Faction Needed with Deepwater Knights (Highly recommend going to Kerra Isle and killing all mobs. All mobs will give a +5 faction per kill)',
+    npc: 'Inte Akera',
+    gives: [{ item: "Miragul's Head" }],
+    gate
+  })
+  const hayle = step({ id: 'h', part: 'G', kind: 'give', text: 'Give the note to Hayle. He gives you a Sealed Note. He attacks!', npc: 'Hayle', gives: [{ item: 'Note' }], receives: ['Sealed Note'] })
+  const by = new Map(foldAdvice([nobility, final, hayle]).steps.map((s) => [s.id, s]))
+  assert.equal(by.get('n')?.note, undefined, 'only the gate said again: no note')
+  assert.equal(by.get('f')?.note, 'Highly recommend going to Kerra Isle and killing all mobs. All mobs will give a +5 faction per kill')
+  assert.equal(by.get('h')?.note, 'He attacks!')
+  assert.equal(withoutGateEcho('Warmly Faction Needed', {}), 'Warmly Faction Needed', 'no gate on the step: the words stay')
+})
+
+test('folded page lines (a travel line, a "Note:" line) say their advice on the step they came before; a gate passes it to the next step', () => {
+  const steps = [
+    step({ id: 'gate', part: 'P', kind: 'faction', text: 'Make sure you have Kindly faction with Bloodsabers', gate: { faction: 'Bloodsabers', standing: 'Kindly', text: 'Kindly' } }),
+    step({ id: 'grim', part: 'P', kind: 'give', text: 'Give Lord Grimrot Dark Reaver', npc: 'Lord Grimrot', gives: [{ item: 'Dark Reaver' }] }),
+    step({ id: 'kill', part: 'P', kind: 'kill', text: 'Kill Lord Grimrot', npc: 'Lord Grimrot' })
+  ]
+  const notes = new Map([
+    ['grim', ['Find Lord Grimrot in Southern Karana - MUST BE THE LIVING VERSION!', 'Find him near the bridge']],
+    ['gate', ['Note: He paths around the zone.']]
+  ])
+  const f = foldAdvice(steps, notes)
+  const by = new Map(f.steps.map((s) => [s.id, s]))
+  assert.equal(by.get('grim')?.note, 'He paths around the zone. MUST BE THE LIVING VERSION!', "the gate's line goes on the next step; a plain travel line says nothing")
+  assert.equal(by.get('kill')?.note, undefined, 'said on ONE step, never on its neighbour too')
+  assert.deepEqual(f.notes.get('grim'), notes.get('grim'), "the page's own lines stay for The page says")
+  assert.equal(proseAdvice('Find him near the bridge'), undefined)
+  assert.equal(proseAdvice('** Note: bring a light'), 'Bring a light')
+})
+
+test('two notes join with a sentence end, and words already said are not said twice', () => {
+  assert.equal(joinNotes('Make sure you are keyed', 'Be quick'), 'Make sure you are keyed. Be quick')
+  assert.equal(joinNotes('He attacks!', 'Be quick'), 'He attacks! Be quick')
+  assert.equal(joinNotes('Be quick, he despawns', 'Be quick'), 'Be quick, he despawns')
+  assert.equal(joinNotes(undefined, 'Be quick'), 'Be quick')
 })
 
 const REAL: QuestPackFiles = {
@@ -155,6 +215,8 @@ const REAL: QuestPackFiles = {
   npcs: questNpcsJson as unknown as QuestPackFiles['npcs'],
   quests: questsJson.quests
 }
+
+const tidy = (t: string): string => t.toLowerCase().replace(/\s+([.!?,;])(?=\s|$)/g, '$1')
 
 test('every line with nothing to link in the real files: a role, and no word lost by a split', () => {
   const full = hydrateQuestPack(REAL)
@@ -172,7 +234,8 @@ test('every line with nothing to link in the real files: a role, and no word los
       assert.ok(r.action !== undefined && r.action.length > 0, s.text)
       assert.ok(s.text.startsWith(r.action), `the action words are the line's start: ${s.text}`)
       if (r.advice === undefined) assert.equal(r.action, s.text.trim())
-      else assert.ok(s.text.toLowerCase().includes(r.advice.slice(1).toLowerCase()), `the note is the line's tail: ${s.text}`)
+      // the note drops a space before a stop ("despawn ." reads "despawn.")
+      else assert.ok(tidy(s.text).includes(tidy(r.advice.slice(1))), `the note is the line's tail: ${s.text}`)
     }
   }
   assert.ok(lines > 0)

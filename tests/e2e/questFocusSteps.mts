@@ -42,5 +42,23 @@ export async function stepFocusBlock(page: Page): Promise<void> {
   check('opening "Before that" is remembered', opened === 'true' && kept.includes('"stepBefore":true'), `${String(opened)} ${kept}`)
   await page.click('[data-testid="quest-node-before-toggle"]')
   await settle(() => page.getAttribute('[data-testid="quest-node-before"]', 'data-open'), (o) => o === 'false', { timeoutMs: 5_000 })
+  await stepRaiseFold(page)
   await page.keyboard.press('Escape')
+}
+
+/** "How to raise" on the gated step (owner, 2026-12-04: "maybe a drop down ... we don't want to overwhelm them"):
+ *  folded by default; opened, it lists kills from the mob catalog and links the Factions tab. The order and
+ *  the words are tests/questFactionRaise. */
+async function stepRaiseFold(page: Page): Promise<void> {
+  const fold = '[data-testid="quest-raise"][data-faction="Deepwater Knights"]'
+  const folded = await page.getAttribute(fold, 'data-open').catch(() => null)
+  check('the gated step has a folded "How to raise Deepwater Knights"', folded === 'false', String(folded))
+  if (folded !== 'false') return
+  await page.click(`${fold} [data-testid="quest-raise-toggle"]`)
+  const rows = await settle(() => page.evaluate(() => document.querySelectorAll('[data-testid="quest-raise-row"]').length), (n) => n > 0, { timeoutMs: 10_000 })
+  const more = await textOf(page, '[data-testid="quest-raise-more"]')
+  check('opened, it lists a few kills that raise it and links the Factions tab', rows > 0 && rows <= 5 && more.includes('Factions tab'), `${String(rows)} | ${more}`)
+  await shoot(page, 'focus-raise', '[data-testid="quest-node-panel"]')
+  await page.click(`${fold} [data-testid="quest-raise-toggle"]`)
+  await settle(() => page.getAttribute(fold, 'data-open'), (o) => o === 'false', { timeoutMs: 5_000 })
 }

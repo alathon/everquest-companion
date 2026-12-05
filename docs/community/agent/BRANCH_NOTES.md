@@ -2162,6 +2162,34 @@ Laws
   ("No source data ↗", hover `QUEST_NO_SOURCE_HINT`). The door sits BESIDE the item's ButtonBase, never
   inside (a link in a button is nested interactive content). A plain `target=_blank` link: index.ts's
   window-open handler gives it to the system browser; the app sends the wiki nothing.
+- THE PAGE'S CAUTIONS ARE STEP NOTES (owner 2026-12-04, requirements quests.md: "we should show information to the
+  person so that they can make educated decisions"). `foldAdvice` (questStepRole.ts) now also: (1) `withOwnTail`: a
+  step that LINKS something keeps its words whole (they name the item / NPC) and its line's advice tail joins its
+  `note` ("- be quick, he will eventually despawn" on Dason); a standing its own gate restates is dropped
+  (`withoutGateEcho`: "Warmly Faction Needed" goes, "(Highly recommend going to Kerra Isle ...)" stays) and so is the
+  NPC's hand-back ("He gives you a Sealed Note": the Reward says it); (2) `withProseAdvice`: a line questProse.ts
+  folded away (a travel line, a "Note:" line) says its advice on the step it came before (a gate passes it to the
+  next step of its part: gates are shared), and its words stay in "The page says". `joinNotes` puts a sentence end
+  between two notes and never says words twice. New rules in `clauseRole`: "must be", "only to/for/if/when ...",
+  "<standing> faction needed" are conditions; past the first clause, a tail that only describes a thing ("the one
+  with charges") is advice; a hyphen glued to a word then a capital cuts a clause ("Miragul- Only to whoever").
+  Measured 2026-12-04 on the real files: 61 steps gained or changed a note, 0 quests' graph edges moved. Display:
+  the focus block draws `note` (`quest-focus-note`) and `factionCost` (`quest-focus-faction-cost`: the step's losses
+  on a faction a gate of the SAME graph needs, while open, via `questNodeMarks` + `factionWords`); the details'
+  separate "Note" section is gone (one place). `spawnsNote` is set only when the note does not already carry the
+  caution, so the Spawns line and the overlay card never say it twice. The overlay card's mark lines and the node's
+  "i" read the same `note`.
+- HOW TO RAISE (owner 2026-12-04: "maybe a drop down ... we don't want to overwhelm them. They can always go to that
+  page"): `QuestRaiseFold.tsx` in the focus block, one per faction a step's own gate or gate kid still needs
+  (`gateNeedState` not met), folded by default (`questViewPrefs` panel `stepRaise`); its body (mounted only while
+  open) loads the mob catalog (`mobCatalog.ts`, dynamic) and lists `questRaiseKills` (questFactionRaise.ts): kills
+  the mob pages' `factions` / `factionAmounts` say raise it, out-of-era never (`mobOutOfEra`), one row per name,
+  ordered: no loss on a faction `graphNeeds` names first, then the gain (low end of a range; unstated last), then
+  the lowest level; at most 5, "N of M". Each row: gain, mob (Mobs tab), level, zone, a CopyLoc of its first spot,
+  its losses on needed factions in warning colour, the count of other factions it moves in the hover. Then "N quests
+  raise it" (the Factions tab's `factionWorkIndex`) and `FactionLink` to the faction. The Factions tab lists
+  QUESTS only; the kill list exists only here. Tests: `tests/questFactionRaise.test.mts`, e2e
+  `questFocusSteps.mts` (the fold on Blessing of Nobility, folded, opens to rows and the Factions link).
 - Cross-tab doors (audit `audits/2026-12-03-new-tabs-cross-links.md`): a faction a quest names is `QuestFactionName` (QuestFactCards.tsx: `FactionLink` searching `factionSearchName`, the dump's own spelling). A quest named on another tab opens the Quests tab through `useQuestPageLink` only when the catalog holds the page (`source: 'quests'` on item uses, or `catalog` from `markCatalogUses` in shared/questCatalogUses.ts for an item page's own link; `catalog` on mob uses from main's `markCatalogQuests`), with a ↗ for the wiki; anything else keeps the wiki. `tests/e2e/quests-crosslinks.e2e.mts` drives the doors and their Back.
 
 Traps

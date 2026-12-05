@@ -150,11 +150,13 @@ test('a step between them (Torrid: Dason, then "Invis and run up", then the kill
   const f = questFocus(must(open.byKey, 'i:soul of the virtuous'), { byKey: open.byKey, standings: {} })
   assert.equal(f.spawnFirst, 'Spawn first: give 500 platinum to Dason Goldblade (spawns Inte Akera)')
   assert.deepEqual(questStepLacks(must(open.byKey, 'i:soul of the virtuous'), open, {}).map((l) => l.kind), ['item', 'spawn'])
-  // Dason's own line: whom he spawns, and the page's caution split off his line
+  // Dason's own line: whom he spawns; the page's caution split off his line is his note (questStepRole.ts, owner
+  // 2026-12-04), said once: not again beside "Spawns" (the overlay card says the note among the marks)
   const dason = questFocus(must(open.byKey, `s:${T}:dason`), { byKey: open.byKey, standings: {} })
   assert.equal(dason.spawns, 'Spawns: Inte Akera')
-  assert.equal(dason.spawnsNote, 'Be quick, he will eventually despawn .')
-  assert.equal(questOverlayFocus(dason).spawns, 'Spawns: Inte Akera · Be quick, he will eventually despawn .')
+  assert.equal(dason.note, 'Be quick, he will eventually despawn.')
+  assert.equal(dason.spawnsNote, undefined)
+  assert.equal(questOverlayFocus(dason).spawns, 'Spawns: Inte Akera')
 })
 
 test('no loop: a spawn step that takes the NPC step\'s own loot is refused and keeps its old place', () => {
