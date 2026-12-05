@@ -4,7 +4,7 @@
 // the owner's (tests/npcGiftLines.mts), read into the visits and rows the engine serves.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { GIFT_MS, giftLine, npcGiftOf, withNpcGifts } from '../src/shared/gapNpcGifts'
+import { GIFT_MS, giftLine, giftWords, lineGift, npcGiftOf, rowGift, withNpcGifts } from '../src/shared/gapNpcGifts'
 import { readEdit, resetEdit, tidyEdit } from '../src/shared/gapEdits'
 import { zoneBlocks } from '../src/shared/gapDropsFromUpdates'
 import { wikiPageText } from '../src/shared/wikiPage'
@@ -176,4 +176,31 @@ test('THE ONE-CLICK REMOVE is kept by the store and survives Reset; putting it b
   assert.equal(tidyEdit({ noGiver: undefined }), null)
   assert.deepEqual(resetEdit({ name: 'X', noGiver: true }), { noGiver: true })
   assert.equal(resetEdit({ name: 'X' }), null)
+})
+
+// Owner, 2026-12-05 ("sure"): a KNOWN item the engine serves as `given` proof (gaps_quests.rs
+// `handed_over`) pairs as an Items row does; its page's Update row is gapGiftUpdates.ts.
+test("A KNOWN ITEM'S GIVEN PROOF PAIRS AS AN ITEMS ROW DOES", () => {
+  const { visits, rows } = read(KESLER_LINES)
+  const proof = rows.map((r) => ({ ...r, domain: 'given' }) as unknown as GapRow)
+  const gifts = giftsOf(withNpcGifts(proof, visits))
+  assert.equal(gifts['Underfoot Musings']?.said, 'the underfoot')
+  assert.equal(Object.values(gifts).filter((g) => g !== undefined).length, 4)
+})
+
+// Owner, 2026-12-05 ("sure? your thoughts?"): the give line's giver goes in dropsfrom too, not |notes.
+test('A GIVE LINE IS A GIFT OF ITS OWN: its words, or the quest when nothing was said; a guess is none', () => {
+  const said = lineGift({ givenBy: { npc: 'Ty`Klerr', zone: 'Neriak - Foreign Quarter', keywords: ['Dorian', 'ready', 'report'] }, quests: ['Alchemical Solution'] })
+  assert.deepEqual(said, { npc: 'Ty`Klerr', zone: 'Neriak - Foreign Quarter', said: 'report', after: ['Dorian', 'ready'], at: '', by: 'line', quest: 'Alchemical Solution' })
+  assert.equal(giftWords(said!), 'Gives it to you when you say "Dorian", then "ready", then "report"')
+  assert.equal(giftLine(said!), 'Given by Ty`Klerr in Neriak - Foreign Quarter when you said "Dorian", then "ready", then "report"')
+  const quiet = lineGift({ givenBy: { npc: 'Nikko Canti', zone: 'Lake Nerius' }, quests: ['Something Fishy'] })!
+  assert.equal(giftWords(quiet), 'Gives it to you during the [[Something Fishy]] quest')
+  assert.equal(giftLine(quiet), 'Given by Nikko Canti in Lake Nerius during Something Fishy')
+  assert.equal(giftWords(lineGift({ givenBy: { npc: 'Nikko Canti' } })!), 'Gives it to you')
+  assert.equal(lineGift({ givenBy: { npc: 'Dorian G`Wyn', guess: true } }), undefined)
+  // A row's giver: the visits' pairing first, else its give line.
+  const row = { domain: 'item', name: 'Encoded Missive', kinds: ['received'], questFacts: { givenBy: { npc: 'Ty`Klerr' } } } as unknown as GapRow
+  assert.equal(rowGift(row)?.by, 'line')
+  assert.equal(rowGift({ ...row, npcGift: { npc: 'X', said: 'y', after: [], at: '', by: 'words' } } as GapRow)?.npc, 'X')
 })

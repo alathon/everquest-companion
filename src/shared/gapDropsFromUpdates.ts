@@ -26,10 +26,12 @@ import { wikiZoneLink } from './gapWikiZone'
 /** Mobs an item was looted from before it reads as a server-wide drop (gapDrops.ts uses the same bar). */
 const GLOBAL_MOBS = 10
 
-/** An item page that names no mob under `|dropsfrom` (`GapRow.dropsFromUpdate`). */
+/** An item page that names no mob under `|dropsfrom` (`GapRow.dropsFromUpdate`), or lacks its giver (gapGiftUpdates.ts). */
 export interface DropsFromUpdate {
   /** The item, as its page is found (the base name: `+N` dropped). */
   page: string
+  /** The row adds only the NPC that handed it over (gapGiftUpdates.ts): the page may name its mobs already. */
+  giftOnly?: true
 }
 
 const keyOf = (item: string): string => itemBaseName(item).toLowerCase()
@@ -110,12 +112,20 @@ export function zoneBlocks(byZone: ReadonlyMap<string, readonly string[]>, given
   return `\n\n${blocks.join('\n\n')}\n`
 }
 
-/** The row's Copy: `|dropsfrom` from the player's loot lines that name a zone and a mob, each mob by its page title. */
-export function dropsFromText(drops: readonly DropSeen[], mobPage?: (name: string) => string | undefined): string {
+/** The loot lines that name a zone and a mob, by zone, each mob by its page title. */
+function lootByZone(drops: readonly DropSeen[], mobPage?: (name: string) => string | undefined): Map<string, string[]> {
   const byZone = new Map<string, string[]>()
   for (const d of drops) {
     if (d.zone === '' || d.mob === '') continue
     byZone.set(d.zone, [...(byZone.get(d.zone) ?? []), mobPage?.(d.mob) ?? d.mob])
   }
-  return `|dropsfrom = ${zoneBlocks(byZone)}`
+  return byZone
+}
+
+/**
+ * The row's Copy: `|dropsfrom` from the player's loot lines that name a zone and a mob, then the NPC
+ * that handed it over (gapGiftUpdates.ts), each mob and NPC by its page title.
+ */
+export function dropsFromText(drops: readonly DropSeen[], mobPage?: (name: string) => string | undefined, gifts: readonly GiftSeen[] = []): string {
+  return `|dropsfrom = ${zoneBlocks(lootByZone(drops, mobPage), gifts.map((g) => ({ ...g, npc: mobPage?.(g.npc) ?? g.npc })))}`
 }

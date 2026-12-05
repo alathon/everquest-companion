@@ -23,9 +23,10 @@ type Step =
 const LINE_SX = { add: { bgcolor: goodBadTint('good', 'rgb(76, 175, 80)', 18) }, del: { bgcolor: (t: Theme) => alpha(t.palette.error.main, 0.18), textDecoration: 'line-through' }, same: {}, fold: { color: 'text.secondary', fontStyle: 'italic' } } as const
 const MARK = { add: '+ ', del: '- ', same: '  ', fold: '' } as const
 
-function DiffBox({ lines }: { lines: ShownLine[] }): JSX.Element {
+/** A folded line diff, added lines marked `+` (also GiftCopyDialog.tsx). */
+export function DiffBox({ lines, testId = 'publish-diff' }: { lines: ShownLine[]; testId?: string }): JSX.Element {
   return (
-    <Box component="pre" data-testid="publish-diff" sx={{ m: 0, p: 1, maxHeight: '40vh', overflow: 'auto', fontSize: 12, whiteSpace: 'pre-wrap', bgcolor: 'background.default', borderRadius: 1 }}>
+    <Box component="pre" data-testid={testId} sx={{ m: 0, p: 1, maxHeight: '40vh', overflow: 'auto', fontSize: 12, whiteSpace: 'pre-wrap', bgcolor: 'background.default', borderRadius: 1 }}>
       {lines.map((l, i) => (
         <Box key={i} component="span" sx={{ display: 'block', ...LINE_SX[l.op] }}>
           {MARK[l.op]}

@@ -1,13 +1,14 @@
 // itemQuestFacts.ts — what an item's page can say of its quest, from the engine's `questFacts`
 // (gaps_quests.rs; owner, 2026-10-22: "the code should also pick up information about who the item
 // is supposed to be turned into"). Who handed it over, where and what was said to get it; who it is
-// turned in to; the quests its give and turn-in moved. Written the way the owner wrote Encoded
-// Missive's page:
+// turned in to; the quests its give and turn-in moved. `|notes` says who takes it:
 //
-//   Given by [[Ty`Klerr]] in [[Neriak - Foreign Quarter]] at /loc (-395.03, -228.06, 3.19) during the
-//   [[Alchemical Solution]] quest: say [Dorian], [ready], [report]. Turn in to [[Dorian G`Wyn]].
+//   Turn in to [[Dorian G`Wyn]] for the [[Alchemical Solution]] quest.
 //
-// and `|relatedquests` lists the quests. Only the parts the log saw are written.
+// and `|relatedquests` lists the quests. Only the parts the log saw are written. WHO GAVE IT is no
+// longer a `|notes` sentence (the 2026-10-22 format, `Given by [[Ty`Klerr]] in [[Zone]] ... say
+// [Dorian], [ready], [report].`): it goes in `|dropsfrom` as the wiki writes a giver (owner,
+// 2026-12-05: "sure? your thoughts?"; WIKI.md, "Item handed out by an NPC"; gapNpcGifts.ts `lineGift`).
 
 /**
  * The engine's facts for one item row (gaps_quests.rs `ItemQuestFacts`). A `guess` is the app's own
@@ -31,45 +32,29 @@ const confirmed = (f: ItemQuestFacts): ItemQuestFacts => (f.givenBy?.guess === t
  */
 export const questFactsOf = (row: object): ItemQuestFacts | undefined => (row as { questFacts?: ItemQuestFacts }).questFacts
 
-/** What the note needs beside the facts: page titles, the wiki's zone names, where an NPC stands. */
+/** What the note needs beside the facts: the NPCs' page titles. */
 export interface QuestNoteContext {
   mobPage?: (name: string) => string | undefined
-  zoneName?: (raw: string) => string
-  /** The first /loc spot the log placed the NPC at (y, x, z), from the hail-and-/loc pairing. */
-  locOf?: (npc: string) => readonly number[] | undefined
 }
 
 const link = (name: string, c: QuestNoteContext): string => `[[${c.mobPage?.(name) ?? name}]]`
 
-/** `Given by [[NPC]] in [[Zone]] at /loc (...) during the [[Quest]] quest: say [a], [b].` */
-function givenSentence(g: NonNullable<ItemQuestFacts['givenBy']>, quest: string | undefined, c: QuestNoteContext): string {
-  const zone = g.zone === undefined || g.zone === '' ? '' : ` in [[${c.zoneName?.(g.zone) ?? g.zone}]]`
-  const spot = c.locOf?.(g.npc) ?? []
-  const loc = spot.length === 0 ? '' : ` at /loc (${spot.join(', ')})`
-  const during = quest === undefined ? '' : ` during the [[${quest}]] quest`
-  const words = g.keywords ?? []
-  const said = words.length === 0 ? '' : `: say ${words.map((k) => `[${k}]`).join(', ')}`
-  return `Given by ${link(g.npc, c)}${zone}${loc}${during}${said}.`
-}
-
-/** `Turn in to [[NPC]].`, naming the quest when no give sentence does. */
+/** `Turn in to [[NPC]] for the [[Quest]] quest.` */
 function turnInSentence(to: readonly { npc: string }[], quest: string | undefined, c: QuestNoteContext): string {
   const forQuest = quest === undefined ? '' : ` for the [[${quest}]] quest`
   return `Turn in to ${to.map((t) => link(t.npc, c)).join(' or ')}${forQuest}.`
 }
 
-/** The `|notes` sentences, or undefined when the log saw no quest step for the item. */
+/**
+ * The `|notes` sentence, or undefined when the log saw no turn-in and no quest for the item. The giver
+ * is not in it: `|dropsfrom` carries it (gapNpcGifts.ts `lineGift`, owner 2026-12-05).
+ */
 export function questNote(facts: ItemQuestFacts | undefined, c: QuestNoteContext = {}): string | undefined {
   if (facts === undefined) return undefined
-  const f = confirmed(facts)
-  const quest = f.quests?.[0]
-  const to = f.turnedInTo ?? []
-  const parts = [
-    ...(f.givenBy === undefined ? [] : [givenSentence(f.givenBy, quest, c)]),
-    ...(to.length === 0 ? [] : [turnInSentence(to, f.givenBy === undefined ? quest : undefined, c)])
-  ]
-  if (parts.length === 0 && quest !== undefined) parts.push(`Part of the [[${quest}]] quest.`)
-  return parts.length === 0 ? undefined : parts.join(' ')
+  const quest = facts.quests?.[0]
+  const to = facts.turnedInTo ?? []
+  if (to.length > 0) return turnInSentence(to, quest, c)
+  return quest === undefined ? undefined : `Part of the [[${quest}]] quest.`
 }
 
 /** The `|relatedquests` list, or undefined when the log tied the item to no quest. */
@@ -112,10 +97,10 @@ function guessLines(f: ItemQuestFacts): string[] {
   ]
 }
 
-/** The facts as short lines for the row's details. */
-export function questFactLines(f: ItemQuestFacts | undefined): string[] {
+/** The facts as short lines for the row's details; `giverShown`: the giver has its own line (NpcGiftNote.tsx). */
+export function questFactLines(f: ItemQuestFacts | undefined, giverShown = false): string[] {
   if (f === undefined) return []
-  const g = confirmed(f).givenBy
+  const g = giverShown ? undefined : confirmed(f).givenBy
   return [
     ...guessLines(f),
     ...(g === undefined ? [] : [`Given by ${g.npc}${g.zone === undefined ? '' : ` in ${g.zone}`}${(g.keywords ?? []).length === 0 ? '' : ` (you said: ${(g.keywords ?? []).join(', ')})`}`]),

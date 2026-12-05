@@ -50,9 +50,12 @@ impl GapsModule {
     /// known item is filed under `Domain::Forage`, so its page's `|foraged` can be checked
     /// (owner, 2026-10-21: "if we can prove it was foraged").
     fn foraged(&mut self, item: &str, ev: &Event) -> bool {
-        let unknown = self.item_named(item, "foraged", ev);
+        // An Items row (or a redirect row) says it is unknown: a known item can file a proof or a
+        // notice of its own here too (`handed_over`, `noticed`), and still owes its forage proof.
+        let named = self.item_named(item, "foraged", ev);
+        let unknown = named && self.rows.contains_key(&(Domain::Item, item_gap_key(item)));
         let domain = if unknown { Domain::Item } else { Domain::Forage };
-        let filed = unknown || self.note(domain, item_gap_key(item), &item_base_name(item), false, "foraged", ev);
+        let filed = unknown || self.note(domain, item_gap_key(item), &item_base_name(item), false, "foraged", ev) || named;
         let row = self.rows.get_mut(&(domain, item_gap_key(item)));
         if let (true, Some(row), Some(zone)) = (filed, row, self.zone.as_deref()) {
             row.details.foraged(zone);

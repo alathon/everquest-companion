@@ -169,3 +169,50 @@ fn a_known_item_stored_in_the_depot_is_served_as_proof_and_never_as_an_unknown_i
     }
     assert!(state["totals"].get("depot").is_none(), "the proof has no total of its own");
 }
+
+fn rows_of(m: &GapsModule, domain: &str) -> Vec<Value> {
+    let served = m.snapshot()["state"]["rows"].clone();
+    served.as_array().cloned().unwrap_or_default().into_iter().filter(|r| r["domain"] == domain).collect()
+}
+
+/// A KNOWN item an NPC handed over (owner, 2026-12-05: "sure", an Update row when its page lacks the
+/// giver): a `given` proof row, with the give line's giver on it, or one first named by a merchant's
+/// offer (the gift the game prints no line for). A known item looted first is a source of its own.
+#[test]
+fn a_known_item_an_npc_handed_over_is_served_as_given_proof() {
+    let mut m = module();
+    at(&mut m, 1, 0, json!({ "kind": "zone", "zone": "Neriak - Foreign Quarter" }));
+    at(&mut m, 2, 1, line("You say, 'ready'"));
+    at(&mut m, 3, 2, line("Scribe Tolpin says, 'Take this to the guard.'"));
+    at(&mut m, 4, 3, json!({ "kind": "itemReceived", "item": "Desecrated Kejaar Totem", "via": "given" }));
+    at(&mut m, 5, 4, json!({ "kind": "loot", "item": "Rat Meat", "source": "a large rat" }));
+    at(&mut m, 6, 5, line("Klok Koglin told you, 'I'll give you 2 copper per Rat Meat'"));
+    at(&mut m, 7, 6, line("Klok Koglin told you, 'I'll give you 1 copper for the Giant Scarab Egg Sack.'"));
+    let given = rows_of(&m, "given");
+    let names: Vec<&str> = given.iter().filter_map(|r| r["name"].as_str()).collect();
+    assert_eq!(names.len(), 2, "{given:?}");
+    let totem = given.iter().find(|r| r["name"] == "Desecrated Kejaar Totem").expect("the give line's item");
+    assert_eq!(totem["kinds"], json!(["received"]));
+    assert_eq!(totem["questFacts"]["givenBy"], json!({ "npc": "Scribe Tolpin", "zone": "Neriak - Foreign Quarter", "keywords": ["ready"] }));
+    let sack = given.iter().find(|r| r["name"] == "Giant Scarab Egg Sack").expect("the item first named by an offer");
+    assert_eq!(sack["kinds"], json!(["appraised"]));
+    assert!(item_row(&m, "Giant Scarab Egg Sack").is_null(), "a known item is never an Items row");
+    let state = m.snapshot()["state"].clone();
+    assert_eq!(state["totals"]["item"], json!(0));
+    assert!(state["totals"].get("given").is_none(), "the proof has no total of its own");
+}
+
+/// A known item filed as given and then foraged still owes its forage proof.
+#[test]
+fn a_known_item_handed_over_then_foraged_keeps_its_forage_proof() {
+    let mut m = module();
+    at(&mut m, 1, 0, json!({ "kind": "zone", "zone": "Qeynos Hills" }));
+    at(&mut m, 2, 1, line("Klok Koglin told you, 'I'll give you 2 copper per Rat Meat'"));
+    at(&mut m, 3, 2, line("You have scrounged up a Rat Meat."));
+    assert_eq!(rows_of(&m, "given").len(), 1);
+    let forage = rows_of(&m, "forage");
+    assert_eq!(forage.len(), 1, "{forage:?}");
+    assert_eq!(forage[0]["details"]["forageZones"]["all"], json!(["Qeynos Hills"]));
+    let given = rows_of(&m, "given");
+    assert_eq!(given[0]["kinds"], json!(["appraised", "foraged"]), "the proof keeps up with later mentions");
+}

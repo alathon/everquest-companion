@@ -384,3 +384,15 @@ test('"Turned in to" is never summed across characters: each character shows its
   const theirs = joinCharacters([input('Live', [row('item', 'Bat Wing', 1)]), input('Alt', [turnIn(5)]), input('Third', [turnIn(3)])], null)
   assert.deepEqual(facts(theirs), { turnedInTo: [{ npc: 'Sir Mollin', n: 3 }] })
 })
+
+test('a save from before given rows (rows 3) says so; a saved given row is seen under its Drops row (2026-12-05)', () => {
+  const three: SavedGaps = { ...saved('drywrought_oggok', 'HEAD-D', { gaps: gaps([row('item', 'Gray Wolf Skull', 1)]), loot: [], kills: null }), rows: 3 }
+  assert.equal(characterGaps('drywrought_oggok', three, [], null)?.olderRows, true)
+  const given = { ...row('item', 'Sealed Sack', 1), domain: 'given' as GapRow['domain'] }
+  const after: SavedGaps = { ...saved('drywrought_oggok', 'HEAD-D', { gaps: { ...gaps([]), rows: [given] }, loot: [], kills: null }), rows: SAVED_ROWS }
+  const other = characterGaps('drywrought_oggok', after, [], null)
+  const live = { label: 'Kaltinril', gaps: gaps([]), loot: [], kills: null }
+  const joined = joinCharacters([live, ...otherInputs(other === null ? [] : [other], () => false)], null)
+  assert.equal(joined.gaps?.rows.find((r) => r.name === 'Sealed Sack')?.domain, 'given')
+  assert.deepEqual(joined.seenBy.get(seenByKey({ domain: 'drop', name: 'Sealed Sack' })), ['Drywrought'])
+})

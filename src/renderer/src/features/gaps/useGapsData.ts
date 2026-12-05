@@ -15,7 +15,7 @@ import type { GapEditMap } from '@shared/gapEdits'
 import { GAPS_MODULE_ID } from '@shared/gaps'
 import type { ConsiderSnap, LootSnap } from '@shared/types'
 import { killIndex, type KillMap, type KillsSnap } from '@shared/kills'
-import { lootedItemNames, type DropAliases, type DropGroups } from '@shared/gapDrops'
+import { lootedItemNames, type DropAliases, type DropGroups, type ItemMobs } from '@shared/gapDrops'
 import { lastGapsSnap, type GapsWiki } from '@shared/gapDerive'
 import { learnedOf, type LearnedEvidence } from '@shared/respawnLearn'
 import { memoLast, perObject } from '@shared/gapMemo'
@@ -43,6 +43,7 @@ import type { QuestThread } from '@shared/gapQuestThreads'
 import { popupLinksOfRows } from '@shared/questPopup'
 import { withZoneRedirects } from '@shared/gapZoneRedirects'
 import { withNpcGifts } from '@shared/gapNpcGifts'
+import { givenProofNames, withGiftUpdates } from '@shared/gapGiftUpdates'
 import { zoneKey } from '@shared/zones'
 import { useForcedQuests, type ForcedQuests } from './useForcedQuests'
 import type { ForcedScope } from './ForcedQuests'
@@ -133,6 +134,7 @@ const snapOf = lastGapsSnap()
 const snapOfOnly = lastGapsSnap()
 const lastLooted = memoLast<readonly string[]>()
 const lastForaged = memoLast<string[]>()
+const lastGiven = memoLast<readonly string[]>()
 const lastKills = memoLast<KillMap>()
 const lastOwnCut = memoLast<OwnGaps>()
 const lastOwnCutOnly = memoLast<OwnGaps>()
@@ -243,6 +245,8 @@ interface JoinInputs {
   livePages: ReadonlyMap<string, string>
   /** The pasted Quest Journal and popup readings, by quest key (itemShotsStore.ts). */
   journals: Readonly<Record<string, QuestJournalFacts>>
+  /** What each item's page names under `|dropsfrom` (gapItemMobs.ts): a known item's giver is checked against it. */
+  itemMobs: ItemMobs | undefined
   only: GapDomain | undefined
 }
 
@@ -252,12 +256,15 @@ interface JoinInputs {
  * copy), in their own slot so a remount hits; the overlay's one-domain copy apart.
  */
 function joinedSnap(derived: GapsSnap, x: JoinInputs): GapsSnap {
-  return (x.only === undefined ? lastJoined : lastJoinedOnly)([derived, x.live?.talks, x.live?.questThreads, x.forced, x.livePages, x.journals], () => {
+  return (x.only === undefined ? lastJoined : lastJoinedOnly)([derived, x.live?.talks, x.live?.questThreads, x.forced, x.livePages, x.journals, x.itemMobs], () => {
     // The live snapshot's talks and chains: a joined or day-cut snapshot is rebuilt without them.
     const named = withForcedQuests({ ...derived, talks: x.live?.talks ?? [], questThreads: x.live?.questThreads ?? [] }, x.forced)
     // An item an NPC handed over for a keyword: its giver from every visit, picked for a quest or not (gapNpcGifts.ts).
     const gifted = withNpcGifts(named.rows, x.live?.talks)
-    const linked = { ...named, rows: withQuestLinks(gifted, popupLinksOfRows(gifted, (q) => x.journals[questTitleKey(q)]?.popups)) }
+    // A known item an NPC handed over whose page lacks the giver: a Drops row; the engine's proof rows go (gapGiftUpdates.ts).
+    const updated = withGiftUpdates(gifted, { itemMobs: x.itemMobs, mobPage: PAGE_EXTRAS.mobPage, drops: x.only === undefined || x.only === 'drop' })
+    const totals = updated.added === 0 ? named.totals : { ...named.totals, drop: (named.totals.drop ?? 0) + updated.added }
+    const linked = { ...named, totals, rows: withQuestLinks(updated.rows, popupLinksOfRows(updated.rows, (q) => x.journals[questTitleKey(q)]?.popups)) }
     return withZoneRedirects(withQuestPages(linked, questPageOf(x.livePages)), catalogZonesOf())
   })
 }
@@ -317,6 +324,8 @@ export function useGapsData(all: AllCharacters | null = null, opts: GapsDataOpti
   // module republishes on every sighting of a watched mob, which must not re-derive the whole tab.
   const respawn = learnedRespawn(useHeldModule<unknown>('respawn', holdMs))
   const itemMobs = useItemMobs(looted)
+  // The known items an NPC handed over, their pages asked the same way; the answer joins `itemMobs` (gapGiftUpdates.ts).
+  useItemMobs(lastGiven([engine, wantDrops], () => (engine && wantDrops ? givenProofNames(engine.rows) : NO_NAMES)))
   // The foraged known items' own pages, asked of main the same way (shared/gapForage.ts).
   const foraged = lastForaged([engine], () => (engine ? forageProofNames(engine) : []))
   const itemForage = useItemForage(foraged)
@@ -331,7 +340,7 @@ export function useGapsData(all: AllCharacters | null = null, opts: GapsDataOpti
   // A popup's reward joins its item's page as soon as the popup is pasted (useQuestJournals is live).
   const journals = useQuestJournals()
   const snap = useMemo(
-    () => (engine ? joinedSnap(derive(engine, { loot, kills: killMobs, cons, itemMobs, itemForage, respawn }, WIKI, only), { live, forced: forced.forced, livePages, journals, only }) : engine),
+    () => (engine ? joinedSnap(derive(engine, { loot, kills: killMobs, cons, itemMobs, itemForage, respawn }, WIKI, only), { live, forced: forced.forced, livePages, journals, itemMobs, only }) : engine),
     [derive, engine, loot, killMobs, itemMobs, itemForage, respawn, cons, only, livePages, live, forced.forced, journals]
   )
   const kills = lastKills([killMobs], () => killIndex(killMobs))

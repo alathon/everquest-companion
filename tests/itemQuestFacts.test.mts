@@ -3,7 +3,7 @@
 // about who the item is supposed to be turned into").
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { locFinder, questFactLines, questNote, relatedQuests, withQuestFields, type ItemQuestFacts } from '../src/shared/itemQuestFacts'
+import { questFactLines, questNote, relatedQuests, withQuestFields, type ItemQuestFacts } from '../src/shared/itemQuestFacts'
 import { wikiPageText } from '../src/shared/wikiPage'
 import type { GapRow } from '../src/shared/gaps'
 
@@ -13,24 +13,36 @@ const missive: ItemQuestFacts = {
   quests: ['Alchemical Solution']
 }
 
-test('THE QUEST SENTENCES NAME THE GIVER, WHERE, THE QUEST, THE WORDS, AND WHO TAKES IT', () => {
-  const locOf = locFinder([{ mob: 'Ty`Klerr', points: [[-395.03, -228.06, 3.19]] }])
-  assert.equal(
-    questNote(missive, { locOf }),
-    'Given by [[Ty`Klerr]] in [[Neriak - Foreign Quarter]] at /loc (-395.03, -228.06, 3.19) during the [[Alchemical Solution]] quest: say [Dorian], [ready], [report]. Turn in to [[Dorian G`Wyn]].'
-  )
-  // Only a turn-in seen: the quest rides on it.
-  assert.equal(questNote({ turnedInTo: [{ npc: 'Dorian G`Wyn', n: 2 }], quests: ['Alchemical Solution'] }), 'Turn in to [[Dorian G`Wyn]] for the [[Alchemical Solution]] quest.')
+// Owner, 2026-12-05 ("sure? your thoughts?"): the giver moved out of |notes into |dropsfrom, as the
+// wiki writes a giver (WIKI.md, "Item handed out by an NPC"); the turn-in and the quest stay.
+test('THE QUEST SENTENCE NAMES WHO TAKES IT AND THE QUEST; THE GIVER IS NOT IN IT', () => {
+  assert.equal(questNote(missive), 'Turn in to [[Dorian G`Wyn]] for the [[Alchemical Solution]] quest.')
+  assert.equal(questNote(missive, { mobPage: (n) => (n === 'Dorian G`Wyn' ? 'Dorian G`Wyn (Neriak)' : undefined) }), 'Turn in to [[Dorian G`Wyn (Neriak)]] for the [[Alchemical Solution]] quest.')
+  // A giver and a quest, no turn-in: the quest alone.
+  assert.equal(questNote({ givenBy: missive.givenBy, quests: ['Alchemical Solution'] }), 'Part of the [[Alchemical Solution]] quest.')
+  // A giver alone: nothing for |notes.
+  assert.equal(questNote({ givenBy: missive.givenBy }), undefined)
   assert.equal(questNote(undefined), undefined)
   assert.equal(relatedQuests(missive), '\n* [[Alchemical Solution]]')
   assert.deepEqual(questFactLines(missive), ['Given by Ty`Klerr in Neriak - Foreign Quarter (you said: Dorian, ready, report)', 'Turned in to Dorian G`Wyn', 'Quest: Alchemical Solution'])
+  // The details show the giver on its own line (NpcGiftNote): the facts do not say it twice.
+  assert.deepEqual(questFactLines(missive, true), ['Turned in to Dorian G`Wyn', 'Quest: Alchemical Solution'])
 })
 
-test("COPY WIKI PAGE FOR AN ITEM WRITES THE QUEST IN |notes AND |relatedquests", () => {
+test('COPY WIKI PAGE FOR AN ITEM: THE GIVER UNDER |dropsfrom, THE TURN-IN IN |notes, THE QUEST IN |relatedquests', () => {
   const row = { domain: 'item', name: 'Encoded Missive', kinds: ['received'], count: 1, first: '', last: '', details: {}, questFacts: missive } as unknown as GapRow
   const page = wikiPageText(row, [], {}, { mobLocs: [{ mob: 'Ty`Klerr', points: [[-395.03, -228.06, 3.19]] }] })
-  assert.ok(page.includes('|notes = Given by [[Ty`Klerr]] in [[Neriak - Foreign Quarter]] at /loc (-395.03, -228.06, 3.19)'), page)
+  assert.ok(page.includes('|notes = Turn in to [[Dorian G`Wyn]] for the [[Alchemical Solution]] quest.'), page)
+  assert.ok(page.includes('|dropsfrom = \n\n[[Neriak - Foreign Quarter]]\n\n* [[Ty`Klerr]] - Gives it to you when you say "Dorian", then "ready", then "report"\n'), page)
+  assert.ok(!page.includes('Given by'), page)
   assert.ok(page.includes('|relatedquests = \n* [[Alchemical Solution]]'), page)
+  // Left out in one click, as a keyword gift is: the giver goes, the rest stays.
+  const left = wikiPageText({ ...row, edit: { noGiver: true } } as GapRow, [], {})
+  assert.ok(!left.includes('dropsfrom'), left)
+  assert.ok(left.includes('|notes = Turn in to [[Dorian G`Wyn]]'), left)
+  // A guessed giver (a journal objective) is never written.
+  const guess = { ...row, questFacts: { givenBy: { npc: 'Dorian G`Wyn', guess: true } } } as unknown as GapRow
+  assert.ok(!wikiPageText(guess, [], {}).includes('dropsfrom'))
 })
 
 test('THE QUEST JOINS A SCREENSHOT\'S LORE NOTE, OR STANDS BEFORE THE STATSBLOCK ALONE', () => {

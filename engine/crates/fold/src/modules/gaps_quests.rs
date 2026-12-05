@@ -314,7 +314,7 @@ impl QuestFacts {
     /// log tied the row to no quest step.
     pub fn served(&self, domain: Domain, key: &str) -> Option<Value> {
         match domain {
-            Domain::Item => self.of(key).map(|f| json!(f)),
+            Domain::Item | Domain::Given => self.of(key).map(|f| json!(f)),
             Domain::Mob | Domain::Merchant => {
                 let quests = self.by_npc.get(key).filter(|q| !q.is_empty())?;
                 Some(json!({ "quests": quests }))
@@ -353,6 +353,28 @@ impl GapsModule {
             }
             _ => false,
         }
+    }
+
+    /// A KNOWN item an NPC handed over (owner, 2026-12-05: its page may lack the giver): filed under
+    /// `Domain::Given` when its first mention names no source (a merchant's offer for it, a hand-in:
+    /// the gift the game prints no line for, shared/gapNpcGifts.ts) or a give line names its giver,
+    /// and kept up to date from then on. A loot, buy, combine or forage first is a source of its own.
+    pub(super) fn handed_over(
+        &mut self,
+        domain: Domain,
+        key: &str,
+        name: &str,
+        kind: &'static str,
+        first: bool,
+        ev: &Event,
+    ) -> bool {
+        let filed = self.rows.contains_key(&(Domain::Given, key.to_string()));
+        let sourceless = first && (kind == "appraised" || kind == "offered");
+        let give_line = kind == "received" && ev.str("via") == Some("given");
+        if domain != Domain::Item || !(filed || sourceless || give_line) {
+            return false;
+        }
+        self.note(Domain::Given, key.to_string(), name, false, kind, ev)
     }
 
     /// `You offered 1 <item> to <NPC>.`: a turn-in, for the item's and the NPC's quest facts.

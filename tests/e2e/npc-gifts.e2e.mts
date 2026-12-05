@@ -8,6 +8,11 @@
  * NPC visits and its item rows, read from Librarian Kesler's lines appended live, reach the Gaps tab's
  * details as the giver, and its one-click Remove round-trips through the edits store.
  *
+ * And a KNOWN item handed over by a give line (owner, 2026-12-05: "sure"): the engine's `given` proof
+ * row and main's answer of what the item's page names under dropsfrom meet in the tab as a Drops
+ * "Add giver to page" row, its giver in the details. The row's Copy reads the wiki, so it is not clicked
+ * here (tests/gapGiftUpdates.test.mts pins the merge and the diff).
+ *
  * Run: `npm run test:e2e -- npc-gifts` (or node --import tsx this file).
  */
 import type { Page } from 'playwright-core'
@@ -17,6 +22,23 @@ import { launchOnFixture, stageFixture } from './logFixture.mjs'
 import { KESLER_LINES, unstamped } from '../npcGiftLines.mjs'
 
 const GIFT = '[data-testid="gaps-npc-gift"]'
+
+/**
+ * Encoded Missive (a known item whose page names no giver), handed over the way the owner's log of
+ * 2026-10-22 shows it (gaps_quests.rs header): the player's words, the NPC's hand-over, the give line.
+ * Her lines are shortened here; the `[keyword]`s make the one-word name an NPC.
+ */
+const MISSIVE_LINES = [
+  'You have entered Neriak - Foreign Quarter.',
+  "Ty`Klerr says, 'You were sent by [Dorian]?'",
+  "You say, 'Dorian'",
+  "Ty`Klerr says, 'Are you [ready]?'",
+  "You say, 'ready'",
+  "Ty`Klerr says, 'Then hear my [report].'",
+  "You say, 'report'",
+  "Ty`Klerr says, 'Take this back to Dorian, and implore him to exercise caution.'",
+  'You have been given: Encoded Missive'
+] as const
 const textOf = (p: Page, sel: string): Promise<string> => p.$eval(sel, (el) => el.textContent ?? '').catch(() => '')
 
 async function openBook(page: Page): Promise<boolean> {
@@ -40,6 +62,19 @@ async function stepGiver(page: Page): Promise<void> {
   check('Put back returns it', back === 1)
 }
 
+async function stepKnownGiver(page: Page): Promise<void> {
+  await page.click('[data-testid="gaps-domain"] button[value="drop"]', { timeout: 15_000 })
+  await page.fill('[data-testid="gaps-search"]', 'Encoded Missive')
+  const rows = await settle(() => countOf(page, '[data-testid="gaps-row"]'), (n) => n === 1, { timeoutMs: 60_000 })
+  if (!check('a known item handed over, its page naming no giver, is one Drops row', rows === 1, `${String(rows)} rows`)) return
+  const row = await textOf(page, '[data-testid="gaps-row"]')
+  check('…an Update row that asks for the giver', row.includes('Add giver to page'), row)
+  await page.click('[data-testid="gaps-row"]')
+  const line = await settle(() => textOf(page, GIFT), (t) => t.includes('Ty`Klerr'), { timeoutMs: 30_000 })
+  check('the give line reaches the details: the giver, its zone and the words said', line.includes('Given by Ty`Klerr in Neriak - Foreign Quarter when you said "Dorian", then "ready", then "report"'), line)
+  check('…marked as read from the log, with Remove', line.includes('From your log, check before saving.') && (await countOf(page, '[data-testid="gaps-npc-gift-remove"]')) === 1, line)
+}
+
 async function main(): Promise<void> {
   buildIfStale()
   const log = stageFixture('e2e-toast.log')
@@ -51,9 +86,14 @@ async function main(): Promise<void> {
   })
   try {
     await waitHydrated(page)
+    // The give line first: the engine takes the player's says of the minute before it as its words,
+    // whoever they were said to, so Kesler's topics must come after.
+    const given = log.append(...MISSIVE_LINES)
+    check('the append driver wrote the give line', given === MISSIVE_LINES.length)
     const wrote = log.append(...unstamped(KESLER_LINES))
     check('the append driver wrote the conversation and the offers', wrote === KESLER_LINES.length)
     if (await openBook(page)) await stepGiver(page)
+    await stepKnownGiver(page)
     check('no renderer console errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '))
   } catch (err) {
     check('the spec ran to completion', false, String(err))

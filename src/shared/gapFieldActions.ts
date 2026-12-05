@@ -12,7 +12,9 @@ import { AA_PAGE, aaFixWhy } from './gapAas'
 import { spellFigureWhy } from './gapSpellFigures'
 import { locUpdateWhy } from './gapLocUpdates'
 import { levelAlsoWhy, levelUpdateWhy, lookForText, lookHintWhy } from './gapLevelUpdates'
-import { dropsFromWhy } from './gapDropsFromUpdates'
+import { dropsFromWhy, type DropsFromUpdate } from './gapDropsFromUpdates'
+import { giftWhy } from './gapGiftUpdates'
+import { npcGiftOf } from './gapNpcGifts'
 
 /** An image row's chip: upload the file; the page's imagefilename line added, or fixed when it names another file. */
 function imageAction(row: GapRow, file = row.image ?? ''): GapAction {
@@ -43,7 +45,19 @@ export function fieldAction(row: GapRow): GapAction | undefined {
   if (row.levelUpdate !== undefined) return { kind: 'addToWiki', label: 'Add level to page', why: levelUpdateWhy(row.levelUpdate, row), href: wikiEditUrl(row.levelUpdate.page) }
   // Nothing to paste yet: what to gather in game (gapLevelUpdates.ts).
   if (row.lookHint !== undefined) return { kind: 'checkWiki', label: 'Needs a look', why: lookHintWhy(row.lookHint, row.name) }
-  // An item page that names no mob under dropsfrom, and the player's loot of it (gapDropsFromUpdates.ts).
-  if (row.dropsFromUpdate !== undefined) return { kind: 'addToWiki', label: 'Add dropped-by to page', why: dropsFromWhy(row), href: wikiEditUrl(row.dropsFromUpdate.page) }
+  if (row.dropsFromUpdate !== undefined) return dropsFromAction(row, row.dropsFromUpdate)
   return FIELD_ACTION[row.domain]?.(row)
+}
+
+/**
+ * An item page's dropsfrom row: the NPC that handed it over, which the page lacks (gapGiftUpdates.ts),
+ * else no mob named and the player's loot of it (gapDropsFromUpdates.ts). A giver the player left out
+ * leaves a row that adds only it with nothing to add.
+ */
+function dropsFromAction(row: GapRow, u: DropsFromUpdate): GapAction {
+  const href = wikiEditUrl(u.page)
+  const gift = row.edit?.noGiver === true ? undefined : npcGiftOf(row)
+  if (gift !== undefined) return { kind: 'addToWiki', label: 'Add giver to page', why: giftWhy(row, gift), href }
+  if (u.giftOnly === true) return { kind: 'checkWiki', label: 'Giver left out', why: 'You left the giver out of the page, so there is nothing to add. Put it back in the details, or mark the row done.', href }
+  return { kind: 'addToWiki', label: 'Add dropped-by to page', why: dropsFromWhy(row), href }
 }

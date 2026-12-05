@@ -35,6 +35,9 @@ import { EditRowButton } from './GapRowEdit'
 import { applyEditText, shownRow } from '@shared/gapEdits'
 import type { PublishMode } from '@shared/wikiPublish'
 import { PublishDialog } from './PublishDialog'
+import { GiftCopyDialog, readGiftPage, type GiftRead } from './GiftCopyDialog'
+import { npcGiftOf } from '@shared/gapNpcGifts'
+import { draftDropsLines } from '@shared/gapDropsFromMerge'
 
 const stop = (e: MouseEvent): void => e.stopPropagation()
 
@@ -104,9 +107,13 @@ function itemFieldCopyWords(row: GapRow): { label: string; tip: string } | undef
   if (row.forageUpdate !== undefined) return { label: 'Copy wiki page', tip: forageButtons(row.forageUpdate).copyTip }
   if (row.iconUpdate !== undefined) return { label: 'Copy icon line', tip: iconButtons(row.iconUpdate).copyTip }
   if (row.recipeUpdate !== undefined) return { label: 'Copy recipe', tip: `The recipe, ready to replace |playercrafted on ${row.recipeUpdate.page}.` }
+  if (readsItemPage(row)) return { label: 'Copy dropsfrom', tip: `Reads ${row.dropsFromUpdate?.page ?? row.name} on the wiki and adds the NPC that gave it to you under dropsfrom: the whole page on your clipboard, the change shown first.` }
   if (row.dropsFromUpdate !== undefined) return { label: 'Copy dropsfrom', tip: `Where you looted it, as the dropsfrom field of ${row.dropsFromUpdate.page}.` }
   return undefined
 }
+
+/** A Drops row that adds the NPC that handed the item over (gapGiftUpdates.ts): its Copy reads the item page and shows the change (GiftCopyDialog.tsx). */
+const readsItemPage = (row: GapRow): boolean => row.dropsFromUpdate !== undefined && npcGiftOf(row) !== undefined
 
 /** The Copy button's words and tip for a row. */
 function copyWords(row: GapRow): { label: string; tip: string } {
@@ -151,6 +158,8 @@ function CopyPageButton({ text, row, compact }: { text: () => string; row: GapRo
   const [read, setRead] = useState<QuestRead | null>(null)
   // A mob's Copy reads its page fresh and fills only what is empty (owner, 2026-11-10).
   const [mobRead, setMobRead] = useState<MobRead | null>(null)
+  // A giver's Copy reads the item page and shows the lines added (owner, 2026-12-05).
+  const [giftRead, setGiftRead] = useState<GiftRead | null>(null)
   const words = copyWords(row)
   const icon = copied && compact ? <DoneIcon fontSize="small" color="success" /> : <ContentCopyIcon fontSize="small" />
   // A read that answers after Close is dropped: the ticket moved on, so the dialog stays shut.
@@ -165,6 +174,7 @@ function CopyPageButton({ text, row, compact }: { text: () => string; row: GapRo
     ticket.current++
     setRead(null)
     setMobRead(null)
+    setGiftRead(null)
   }
   const openMobRead = (): void => {
     const mine = ++ticket.current
@@ -179,12 +189,24 @@ function CopyPageButton({ text, row, compact }: { text: () => string; row: GapRo
     void copyText(text()).then(setCopied)
     if (row.suggest === undefined && row.viaRedirect === undefined && row.forageUpdate === undefined && row.iconUpdate === undefined && row.recipeUpdate === undefined && row.dropsFromUpdate === undefined) void lookupOnCopy(row.domain, row.name)
   }
-  const onClick = row.domain === 'quest' ? openRead : readsMobPage(row) ? openMobRead : copy
+  const openGiftRead = (): void => {
+    const mine = ++ticket.current
+    // Nothing to add (the giver left out): the dialog says so, and the wiki is not asked.
+    if (draftDropsLines(text()).length === 0) {
+      setGiftRead({ state: 'reading' })
+      return
+    }
+    readGiftPage(row, editorOf(row).target, (r) => {
+      if (ticket.current === mine) setGiftRead(r)
+    })
+  }
+  const onClick = row.domain === 'quest' ? openRead : readsMobPage(row) ? openMobRead : readsItemPage(row) ? openGiftRead : copy
   return (
     <>
       <ActionButton compact={compact} label={copied ? 'Copied' : words.label} tip={words.tip} icon={icon} onClick={onClick} testId="gaps-copy-page" />
       {read !== null && <QuestCopyDialog row={row} read={read} offline={text} onClose={close} />}
       {mobRead !== null && <MobCopyDialog row={row} read={mobRead} title={editorOf(row).target} draft={text} onClose={close} />}
+      {giftRead !== null && <GiftCopyDialog row={row} read={giftRead} title={editorOf(row).target} draft={text} onClose={close} />}
     </>
   )
 }

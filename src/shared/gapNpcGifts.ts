@@ -17,11 +17,19 @@
 //   * THE LEAD-IN: the says before it whose answer named it (`care for any books` lists `the hole`).
 // Filled into the new page's dropsfrom as a suggestion: the details say "from your log, check before
 // saving" and one click leaves it out (gapEdits.ts `noGiver`). Never sent to the drop database.
+//
+// A GIVE LINE (`You have been given: X` after the NPC's words, gaps_quests.rs `givenBy`) names its giver
+// outright; it goes in dropsfrom the same way (owner, 2026-12-05: "sure? your thoughts?", moved out of
+// `|notes`), `lineGift`. A KNOWN item the engine serves as `given` proof is paired here too; its page's
+// Update row is gapGiftUpdates.ts.
 
 import type { GapRow } from './gaps'
 import type { TalkVisit } from './gapForcedQuests'
-import { questFactsOf } from './itemQuestFacts'
+import { questFactsOf, type ItemQuestFacts } from './itemQuestFacts'
 import { stampOf } from './gapTimes'
+
+/** The engine's domain for a KNOWN item an NPC handed over (gaps_quests.rs `handed_over`); never shown as a domain of its own. */
+export const GIVEN_PROOF = 'given'
 
 /** The giver of one item, as the rows carry it (`npcGift`). */
 export interface NpcGift {
@@ -31,10 +39,12 @@ export interface NpcGift {
   said: string
   /** The says before it that led there, oldest first. */
   after: string[]
-  /** When it was said, the log's stamp. */
+  /** When it was said, the log's stamp; '' for a give line (the engine serves no time for it). */
   at: string
-  /** `words`: the item's name shares words with the say; `order`: paired by time alone. */
-  by: 'words' | 'order'
+  /** `words`: the item's name shares words with the say; `order`: paired by time alone; `line`: the game's give line. */
+  by: 'words' | 'order' | 'line'
+  /** A give line's quest, for the words when nothing was said. */
+  quest?: string
 }
 
 /** One giver line of a page's dropsfrom, under its zone (gapDropsFromUpdates.ts `zoneBlocks`). */
@@ -171,8 +181,20 @@ export function npcGifts(items: readonly GiftItem[], visits: readonly TalkVisit[
   return out
 }
 
-/** An item row whose first mention names no source and no give line names its giver. */
-const looksGiven = (r: GapRow): boolean => r.domain === 'item' && SOURCELESS.has(r.kinds[0] ?? '') && questFactsOf(r)?.givenBy === undefined
+/** An item row (or a known item's `given` proof) whose first mention names no source and no give line names its giver. */
+const looksGiven = (r: GapRow): boolean => (r.domain === 'item' || (r.domain as string) === GIVEN_PROOF) && SOURCELESS.has(r.kinds[0] ?? '') && questFactsOf(r)?.givenBy === undefined
+
+/** The give line's giver (gaps_quests.rs `givenBy`: the NPC that spoke last before `You have been given:`), as a gift; none for a guess. */
+export function lineGift(facts: ItemQuestFacts | undefined): NpcGift | undefined {
+  const g = facts?.givenBy
+  if (g === undefined || g.guess === true) return undefined
+  const words = g.keywords ?? []
+  const quest = facts?.quests?.[0]
+  return { npc: g.npc, ...(g.zone === undefined ? {} : { zone: g.zone }), said: words.at(-1) ?? '', after: words.slice(0, -1), at: '', by: 'line', ...(quest === undefined ? {} : { quest }) }
+}
+
+/** The row's giver: paired from the visits, else its give line's. */
+export const rowGift = (row: object): NpcGift | undefined => npcGiftOf(row) ?? lineGift(questFactsOf(row))
 
 /** The rows with each item's giver on it (`npcGift`); the same array when the visits give none. */
 export function withNpcGifts(rows: readonly GapRow[], visits: readonly TalkVisit[] | undefined): GapRow[] {
@@ -180,26 +202,36 @@ export function withNpcGifts(rows: readonly GapRow[], visits: readonly TalkVisit
   const gifts = items.length === 0 ? new Map<string, NpcGift>() : npcGifts(items, visits ?? [])
   if (gifts.size === 0) return rows as GapRow[]
   return rows.map((r) => {
-    const g = r.domain === 'item' ? gifts.get(r.name) : undefined
+    const g = looksGiven(r) ? gifts.get(r.name) : undefined
     return g === undefined ? r : ({ ...r, npcGift: g } as GapRow)
   })
 }
 
-/** The says that got it, quoted: `"care for any books", then "the hole"`. */
-const saysText = (g: NpcGift): string => [...g.after, g.said].map((s) => `"${s}"`).join(', then ')
+/** The says that got it, oldest first; none for a give line with no words before it. */
+const saysOf = (g: NpcGift): string[] => [...g.after, g.said].filter((s) => s !== '')
+
+/** The says, quoted: `"care for any books", then "the hole"`. */
+const quoted = (says: readonly string[]): string => says.map((s) => `"${s}"`).join(', then ')
 
 /** The page's words after the NPC's link (WIKI.md, "Item handed out by an NPC"). */
-export const giftWords = (g: NpcGift): string => `Gives it to you when you say ${saysText(g)}`
+export function giftWords(g: NpcGift): string {
+  const says = saysOf(g)
+  if (says.length > 0) return `Gives it to you when you say ${quoted(says)}`
+  return g.quest === undefined ? 'Gives it to you' : `Gives it to you during the [[${g.quest}]] quest`
+}
 
 /** The row's details line: who, where, what was said, when. */
 export function giftLine(g: NpcGift): string {
   const zone = g.zone === undefined || g.zone === '' ? '' : ` in ${g.zone}`
-  return `Given by ${g.npc}${zone} when you said ${saysText(g)} (${g.at.slice(0, 16)})`
+  const says = saysOf(g)
+  const when = says.length > 0 ? ` when you said ${quoted(says)}` : g.quest === undefined ? '' : ` during ${g.quest}`
+  const at = g.at === '' ? '' : ` (${g.at.slice(0, 16)})`
+  return `Given by ${g.npc}${zone}${when}${at}`
 }
 
 /** The page's giver, unless the player left it out (gapEdits.ts `noGiver`); zones as the wiki spells them. */
 export function giftFacts(row: GapRow, zoneName: (raw: string) => string): { gifts?: GiftSeen[] } {
-  const g = npcGiftOf(row)
+  const g = rowGift(row)
   if (g === undefined || row.edit?.noGiver === true) return {}
   return { gifts: [{ zone: g.zone === undefined ? '' : zoneName(g.zone), npc: g.npc, words: giftWords(g) }] }
 }

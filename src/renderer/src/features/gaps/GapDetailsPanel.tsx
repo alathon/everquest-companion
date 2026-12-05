@@ -15,6 +15,7 @@ import { updateWhy } from '@shared/gapUpdateWhy'
 import { PAGE_EXTRAS } from './useGapsData'
 import { useRowSamples } from './useRowSamples'
 import NpcGiftNote from './NpcGiftNote'
+import { rowGift } from '@shared/gapNpcGifts'
 
 /** Under the sale-on-loot chips: what the sale implies (shared/gaps.ts `derivedPrices`). */
 function SalesCaveat({ details }: { details: GapDetails }): JSX.Element | null {
@@ -79,7 +80,8 @@ export default function GapDetailsPanel({ row }: { row: GapRow }): JSX.Element {
   const why = updateWhy(row, 'unchecked', PAGE_EXTRAS)
   // A faction row's proof lines are asked for here, not served with the list (useRowSamples).
   const samples = useRowSamples(row)
-  const lines = [...questFactLines(questFactsOf(row)), ...rowFactLines(row, PAGE_EXTRAS), ...fightLines(row), ...descriptionLines(row, { ...PAGE_EXTRAS, ...merchant })]
+  // The giver has its own line with Remove (NpcGiftNote), so the quest facts do not say it twice.
+  const lines = [...questFactLines(questFactsOf(row), rowGift(row) !== undefined), ...rowFactLines(row, PAGE_EXTRAS), ...fightLines(row), ...descriptionLines(row, { ...PAGE_EXTRAS, ...merchant })]
   return (
     <Stack spacing={1} sx={{ py: 1 }} data-testid="gaps-details">
       {/* What the existing page lacks (owner, 2026-10-25: "it would be nice to know WHY we have an update"). */}
@@ -90,7 +92,7 @@ export default function GapDetailsPanel({ row }: { row: GapRow }): JSX.Element {
       )}
       {/* Where to go: the zones it was seen in, on the Maps tab (review C7). */}
       <RowMapLinks row={row} />
-      {/* An NPC that handed it over for a keyword, from the log (owner, 2026-12-04). */}
+      {/* An NPC that handed it over, for a keyword or by a give line, from the log (owner, 2026-12-04, 2026-12-05). */}
       <NpcGiftNote row={row} />
       {/* Who gave it, who took it, its quest (owner, 2026-10-22: who it is turned in to). */}
       {lines.map((l) => (

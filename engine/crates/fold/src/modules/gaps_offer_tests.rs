@@ -37,7 +37,9 @@ fn an_offer_with_no_con_has_no_standing_and_a_known_item_is_no_row() {
     feed(&mut m, 1, json!({ "kind": "zone", "zone": "Oggok" }));
     feed(&mut m, 2, line("Klok Koglin told you, 'I'll give you 5 silver 7 copper per Pristine Lizard Scale'"));
     feed(&mut m, 3, line("Klok Koglin told you, 'I'll give you 2 copper per Bone Chips'"));
-    assert_eq!(rows(&m), ["item Pristine Lizard Scale x1 [appraised]"], "the known merchant and item are no rows");
+    // The known item first named by an offer is no Items row, only the proof its page's giver is
+    // checked against (`given`, gaps_quests.rs `handed_over`).
+    assert_eq!(rows(&m), ["item Pristine Lizard Scale x1 [appraised]", "given Bone Chips x1 [appraised]"], "the known merchant and item are no rows");
     let row = item_row(&m, "Pristine Lizard Scale");
     assert!(row["details"].get("zones").is_none(), "an item only offered was placed nowhere");
     let offer = &row["details"]["offers"][0];
@@ -49,7 +51,7 @@ fn an_offer_with_no_con_has_no_standing_and_a_known_item_is_no_row() {
 fn a_merchant_the_wiki_does_not_list_is_a_row_by_its_offer() {
     let mut m = module();
     feed(&mut m, 1, line("Elder Jantiz told you, 'I'll give you absolutely nothing for the Bone Chips.'"));
-    assert_eq!(rows(&m), ["merchant Elder Jantiz x1 [appraised]"]);
+    assert_eq!(rows(&m), ["merchant Elder Jantiz x1 [appraised]", "given Bone Chips x1 [appraised]"]);
 }
 
 /// The owner's lines, 2026-10-23: what a merchant quoted is its stock, priced only at ally.

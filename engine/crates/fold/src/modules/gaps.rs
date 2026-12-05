@@ -68,6 +68,11 @@ pub enum Domain {
     /// `[[Category:Tradeskill Ingredient]]` is checked against (shared/gapForage.ts). Served like
     /// `Forage`, with no total of its own.
     Depot,
+    /// A KNOWN item an NPC handed over: its first mention names no source (a merchant's offer for it,
+    /// a hand-in) or a give line names its giver (`gaps_quests.rs` `handed_over`). The proof its page's
+    /// `|dropsfrom` giver is checked against (shared/gapGiftUpdates.ts). Served like `Forage`, with no
+    /// total of its own.
+    Given,
     /// A known item or mob met whose page says it may not be in Legends (`gaps_notices.rs`).
     Notice,
     /// A task the log named: one row per quest, with its steps (`gaps_quest_log.rs`).
@@ -85,6 +90,7 @@ impl Domain {
             Domain::Merchant => "merchant",
             Domain::Forage => "forage",
             Domain::Depot => "depot",
+            Domain::Given => "given",
             Domain::Notice => "notice",
             Domain::Quest => "quest",
         }
@@ -330,7 +336,8 @@ impl GapsModule {
         };
         let (at, standing) = (stamp_of(ev.raw()).unwrap_or_default(), self.standings.of(o.merchant));
         let row = self.rows.get_mut(&(Domain::Item, item_gap_key(o.item)));
-        row.is_some_and(|r| r.details.offer(&o, standing, self.zone.as_deref(), &at))
+        // A known item's offer filed only its Given proof (gaps_quests.rs `handed_over`): a change all the same.
+        row.map_or(true, |r| r.details.offer(&o, standing, self.zone.as_deref(), &at))
     }
 
     /// An unparsed line the parser has no family for: a forage, a hail, or a player's chat.
@@ -463,10 +470,11 @@ impl GapsModule {
         kind: &'static str,
         ev: &Event,
     ) -> bool {
-        self.seen.entry(domain).or_default().insert(key.clone());
+        let first = self.seen.entry(domain).or_default().insert(key.clone());
         if known {
-            // A known name's page can still be work: a notice on it, or a quest it gives and lacks.
-            return self.noticed(domain, &key, name, kind, ev) | self.quest_gap(domain, &key, name, kind, ev);
+            // A known name's page can still be work: a notice on it, a quest it gives and lacks, or a
+            // giver its item page may lack.
+            return self.noticed(domain, &key, name, kind, ev) | self.quest_gap(domain, &key, name, kind, ev) | self.handed_over(domain, &key, name, kind, first, ev);
         }
         let at = stamp_of(ev.raw()).unwrap_or_default();
         let row = self.rows.entry((domain, key)).or_insert_with(|| GapRow {
@@ -544,7 +552,7 @@ impl GapsModule {
         let candidates: &[Candidate] = match domain {
             Domain::Item => &self.item_candidates,
             Domain::Spell => spell_candidates(),
-            Domain::Mob | Domain::Merchant | Domain::Forage | Domain::Depot | Domain::Notice | Domain::Quest => return None,
+            Domain::Mob | Domain::Merchant | Domain::Forage | Domain::Depot | Domain::Given | Domain::Notice | Domain::Quest => return None,
         };
         let mut cache = self.suggests.lock().ok()?;
         cache
@@ -594,7 +602,7 @@ impl EqModule for GapsModule {
             let checked = self.seen.get(&d).map_or(0, HashSet::len);
             seen.insert(d.as_str().to_string(), json!(checked));
         }
-        for proof in [Domain::Forage, Domain::Depot] {
+        for proof in [Domain::Forage, Domain::Depot, Domain::Given] {
             let (served, _) = self.served(buckets.get(&proof).map(Vec::as_slice));
             rows.extend(served.into_iter().map(|(k, r)| self.serve_row(proof, k, r)));
         }

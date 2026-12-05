@@ -639,11 +639,11 @@ interface PageContext extends Omit<PageExtras, 'zoneName'> {
   zoneName: ZoneNamer
 }
 
-/** An item page's facts: rows and quest parts, both placing an NPC by the log's `/loc` when the catalog cannot. */
+/** An item page's facts: rows (a vendor placed by the log's `/loc` when the catalog cannot) and quest parts. */
 function itemPageParts(row: GapRow, c: PageContext): Parameters<typeof itemPage>[0] {
   const locOf = locFinder(c.seen.mobLocs)
   const facts = withPageTitles(itemFacts(row, c.loot, c.zoneName, { vendorAt: c.vendorAt, locOf, sellersOf: c.sellersOf }), c.mobPage)
-  return { ...facts, ...withFishedNote(questPageParts(questFactsOf(row), { mobPage: c.mobPage, zoneName: c.zoneName, locOf }), row, c.zoneName) }
+  return { ...facts, ...withFishedNote(questPageParts(questFactsOf(row), { mobPage: c.mobPage }), row, c.zoneName) }
 }
 
 /**
@@ -677,8 +677,9 @@ const PAGE_OF: Record<GapDomain, (row: GapRow, c: PageContext) => string> = {
   // A drop: its group's link (`[[Rusty Weapons]]`), else the item; each with the rate seen, a
   // group's being the corpses that dropped any member (the row's count) over the mob's kills.
   drop: (row, c) => {
-    // An item page that names no mob: its dropsfrom from the player's own loot lines (gapDropsFromUpdates.ts).
-    if (row.dropsFromUpdate !== undefined) return dropsFromText(dropsSeen(row.name, c.loot, c.zoneName), c.mobPage)
+    // An item page that names no mob: its dropsfrom from the player's own loot lines (gapDropsFromUpdates.ts);
+    // the NPC that handed it over after them, alone on a page that lacks only its giver (gapGiftUpdates.ts).
+    if (row.dropsFromUpdate !== undefined) return dropsFromText(row.dropsFromUpdate.giftOnly === true ? [] : dropsSeen(row.name, c.loot, c.zoneName), c.mobPage, giftFacts(row, c.zoneName).gifts)
     const kills = killsFor(c.kills, factionMob(row))?.count ?? 0
     return `${row.replaces ? replaceLine(row, kills) : (row.details.drops ? groupLine : lootLine)(factionOf(row), row.count, kills)}\n`
   }

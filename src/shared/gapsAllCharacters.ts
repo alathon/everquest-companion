@@ -59,9 +59,10 @@ export const SAVED_GAPS_VERSION = 1
  * checked against (gaps-item-facts, 2026-10-21). A file without it was saved by an older build:
  * the rows cannot be rebuilt from the file (forage lines are not in the loot), so the tab says to
  * log that character in once, which saves it again. 3: a known item stored in the tradeskill depot,
- * the proof its page's Tradeskill Ingredient category is checked against (2026-10-27).
+ * the proof its page's Tradeskill Ingredient category is checked against (2026-10-27). 4: a known item
+ * an NPC handed over, the proof its page's `|dropsfrom` giver is checked against (`given`, 2026-12-05).
  */
-export const SAVED_ROWS = 3
+export const SAVED_ROWS = 4
 
 /** One character's saved Gaps inputs, one file per character. */
 export interface SavedGaps {
@@ -267,8 +268,9 @@ export const seenByKey = (r: Pick<GapRow, 'domain' | 'name'>): string => `${r.do
 /** Each row of one character's cut snapshot noted as seen by it. */
 function noteSeen(seenBy: Map<string, string[]>, rows: readonly GapRow[], label: string): void {
   for (const r of rows) {
-    // A known item's forage or depot proof (domain `forage` / `depot`, gapForage.ts) is shown as its Items row.
-    const k = seenByKey(['forage', 'depot'].includes(r.domain) ? { ...r, domain: 'item' } : r)
+    // A known item's forage or depot proof (domain `forage` / `depot`, gapForage.ts) is shown as its Items row;
+    // one an NPC handed over (`given`, gapGiftUpdates.ts) as its Drops row.
+    const k = seenByKey(['forage', 'depot'].includes(r.domain) ? { ...r, domain: 'item' } : (r.domain as string) === 'given' ? { ...r, domain: 'drop' } : r)
     const had = seenBy.get(k)
     if (had === undefined) seenBy.set(k, [label])
     else if (!had.includes(label)) had.push(label)
