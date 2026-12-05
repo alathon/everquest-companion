@@ -440,7 +440,7 @@ Where things are
   as the "World" tab. The canvas underlay (`underPaint.ts`, `underInk.ts`, `underBasic.ts`) is drawn
   once per layout and style (Ink also per zoom tier) and moved by CSS with the view; the SVG layer
   (`WorldLines`, `WorldZones`, `WorldSheet`) redraws on zoom, a pan moves two transforms.
-- Tests: `tests/worldMap{Data,Route,Steps,Prefs,Filters,Ports,ItemPorts,RoutePorts}.test.mts`, `tests/outputsSpellbook.test.mts`, `tests/zoneLinkOpener.test.mts` (the zone
+- Tests: `tests/worldMap{Data,Route,Steps,Prefs,Filters,Ports,ItemPorts,RoutePorts}.test.mts`, `tests/outputsSpellbook.test.mts`, `tests/logArchiveCarryOver.test.mts` and `engine/crates/fold/tests/bind_point_fixture.rs` (the bind), `tests/zoneLinkOpener.test.mts` (the zone
   arrival and its bypass scan); e2e `tests/e2e/world-map.e2e.mts`, `tests/e2e/zone-links.e2e.mts`.
 
 Laws
@@ -481,9 +481,25 @@ Laws
   the D/W/C mark at the middle, `<title>` in the stop list's words); the stop list's travel line is
   `panel.ts stopTravel` ("Port: Ring of Lavastorm (ritual) to The Lavastorm Mountains, then 1 hop"); the
   route panel names the source (`ritualSourceText`: the export's date, or the guess and the command to make it
-  exact). Not built: Gate (the bind point is not known; the log's `You feel yourself bind to the area.` is not
-  read), a port seen cast in the log as evidence (`You begin casting Nektulos Gate.` is not kept by the engine:
-  unsuffixed casts are not evidence in `observed_spell_ranks`).
+  exact). Not built: a port seen cast in the log as evidence (`You begin casting Nektulos Gate.` is not kept by
+  the engine: unsuffixed casts are not evidence in `observed_spell_ranks`).
+- Gate and the bind point (owner 2026-12-04, M3: "does it not have that info anywhere?"). The engine's `character`
+  module keeps `bind` {zone, ts}: the zone the log stood in at the last `You feel yourself bind to the area.`
+  (a `buffApply` with the spell DB, a `spellEmote` without; both arms match the message text), zone absent when
+  no zone line came first; cleared on reset and epoch. Only that line moves it: an EQ Legends death returns you
+  to the zone's safe point (MEASURED.md, "A death says nothing about the bind"). Kept across a rotation by
+  `CARRY_OVER.character` (`logArchive/carryOver.ts`), so per character and persisted the way zone and level are;
+  archives captured before 2026-12-04 hold no bind (the live log's binds still count). `useWorldData` places it
+  (`WorldBind`: stem by `zoneEntryFor`, the name to print, ts). `routePorts.ts myPorts` takes `bind` and adds ONE
+  Gate hop (mark G, violet, `bind: true`) when the spellbook export lists Gate and the bind is a zone the route may
+  enter; Gate takes that landing from a ring (the cheapest cast). No export (the classes guess) = no Gate;
+  `MyPorts.gate` says why there is none (`no-bind`, `off-map`). Words: `portLegText` "Port: Gate (ritual) to
+  Dagnor's Cauldron (your bind)", `gateText` under the route's port source, `bindLine` "Bind: Dagnor's Cauldron,
+  set Nov 28" in the plain and route panels (`world-bind`, Show picks it), "Your bind point, set ..." in that
+  zone's panel. The Closest port card is unchanged: its rows are ports whose spell names a zone, and Gate names
+  none. Tests: `character.rs` unit test, `fold/tests/bind_point_fixture.rs` over `tests/fixtures/bind-point.log`
+  (the owner's two November binds, a refused bind, a death; verbatim, no chat), `worldMapRoutePorts`,
+  `logArchiveCarryOver`; e2e `world-map` stages a bind before launch.
 - Clickables and Consumables layers, OFF by default, remembered (`clicks`, `consumables`; owner 2026-12-04 K2:
   "their own mark/chip maybe? (Ports) (clickables) (consumables)?"). The same table's item rows
   (`itemPorts.ts worldItemPorts`): a consumable is `ZonePort.consumable` (EXPENDABLE), every other item port a
@@ -4872,7 +4888,8 @@ only: no engine, parser, protocol, network or dependency change.
   vial's own page states no recipe (an Enchanter spell makes it). Its Where cell now says
   `CRAFTED_NO_RECIPE_TEXT` with its wiki page (`RecipePanel.CraftedGapLine`, by
   `shared/tradeskillWiki.craftedWithoutRecipe`: a source word holding "crafted" and no
-  `byItem` entry). Measured 2026-12-04 (`tests/tradeskillWiki.test.mts` prints the list): 36 of
+  `byItem` entry; since `tradeskill-sources-1204` only when nothing else accounts for it, next
+  section). Measured 2026-12-04 (`tests/tradeskillWiki.test.mts` prints the list): 36 of
   the 349 materials some recipe line calls Crafted, in 165 lines of 144 recipes: 16 with no wiki
   page in our data (15 Unfired Idols, Hardened Lizard Hide), 12 whose page lists no recipe
   (several are merchant-sold: Empty Vial, Cork, High Quality Firing Sheet, Neriak Nectar, Coldain
@@ -4895,6 +4912,40 @@ only: no engine, parser, protocol, network or dependency change.
 - Tests: `tests/tradeskillPlanTrail.test.mts` (the trail's parse and cap). e2e:
   `tradeskillPlanSteps.mts` `stepRecipeButton` (spec `tradeskills-log`): the head has no button;
   the tree's first one opens that material's plan; Back names and returns to the plan.
+
+### A spell, a merchant or nothing: materials no recipe makes (2026-12-04, branch `tradeskill-sources-1204`; requirements/skills-tab.md)
+
+- Owner: "you still haven't fixed the Vial of Distilled Mana, but you tell me it's crafted". The
+  recipe page's "Crafted" is that page's word, not a fact about the material: when no recipe in
+  the book makes it and something else accounts for it, the Where cell leaves Crafted out of the
+  words and says the other thing. Order under the words: spell line, Bought from line, gap line,
+  then drops, forage, paid, guide, tips (`RecipePanel.WhereCell`, lines in `MaterialOrigin.tsx`).
+- Spells: main joins `appSpellDb().spells` (corrections and removals applied) into the book
+  (`main/tradeskillBook.ts` third argument, `shared/tradeskillSpells.ts` `summonIndex`): an effect
+  `Summon Item: <item>( x N)?`, keyed by `wornKey` like the materials, casters from
+  `parseSpellClasses`; a spell no class states a level for (NPC only) is left out; one name once;
+  lowest level first. `BookMaterial.spells`; 29 materials on the committed data. Shown for EVERY
+  summoned material, called Crafted or not ("Made by spell(s): <name> (<Class>, level N), ...").
+  The name is `SpellTooltip` (card on hover, the spell page on click, Back returns).
+- Merchants: only for a material called Crafted that no recipe makes (`craftedWithoutRecipe`), the
+  mob catalog's `sells` (`shared/tradeskillMerchant.ts` `sellerIndex`/`itemSellers`, by the item's
+  name and book key), cut to 4 and era-filtered by `materialDrops` like drops. All out of era: "Bought
+  from a merchant: N out of era, hidden". Not shown for ordinary Bought materials (not asked).
+- The verdict is `shared/tradeskillWiki.ts` `materialOrigin` / `craftedVerdict`: elsewhere = spells,
+  merchants (any era), drops (the Loot page's join, any era) or forage. Elsewhere: words without any
+  word holding "crafted", no gap line. Nothing: the wiki's words and the gap line. A material a
+  recipe makes keeps its words untouched.
+- Shopping list: a `spell` Where kind after the guide's merchant, before drops; sorts third.
+- Measured 2026-12-04 (`tests/tradeskillWiki.test.mts` prints both lists): of 36 materials called
+  Crafted with no recipe, 5 spell-made, 7 bought (Coldain Velium Temper, Cork, Empty Vial, High
+  Quality Firing Sheet, Neriak Nectar, Small Brick of Adamantite, Small Piece of Ore), 3 dropped
+  (Large and Small Brick of Velium, Small Piece of High Quality Ore), 21 keep the gap line.
+- Wiki data seen, not fixed (owner ruling: reported, not patched): the Mass Imbue Ivory page's effect
+  summons Imbued Amber, so Imbued Amber lists it and Imbued Ivory does not; Imbue Sapphire's page
+  states Shaman twice.
+- e2e: `tradeskillPlanSteps.mts` `checkSpellMade` (spec `tradeskills-log`, Fleeting Quiver's tree):
+  the spell row has a spell link, no gap line, no recipe button; the link opens `spell-page` for
+  that spell and its Back returns to the plan.
 
 ## Tradeskill guides as data (fork #6, requirements/skills-tab.md)
 

@@ -11,7 +11,7 @@
  *   - the check survives a reload;
  *   - the gear index reaches the pet wishlist;
  *   - an out-link opens its tab (Pet buffs to Buffs) and the nav brings the Pet Den back;
- *   - the Pet facts section draws;
+ *   - the Pet facts section draws, and its level slider changes the pet spell;
  *   - the Exaltations section draws the pet items' sockets (the dump's socket rows reach it), the
  *     proc card and the tests to run, and its view switch reaches the pet's own items;
  *   - a claimed pet (`/pet leader`) is named under Your pets, and the nav row carries "(beta)".
@@ -96,6 +96,14 @@ async function stepWishAndLinks(p: Page): Promise<void> {
   check('the nav brings the Pet Den back', await appears(p, VIEW, 15_000))
   await p.click('[data-testid="pets-section-facts"]')
   check('the Pet facts section draws the pet table', await appears(p, '[data-testid="pets-facts"]', 10_000))
+  const shamanSpell = (): Promise<string> =>
+    p.$$eval('[data-testid="pets-facts-row"]', (rows) => rows.map((r) => (r as HTMLElement).innerText).find((t) => t.startsWith('Shaman spirit')) ?? '').catch(() => '')
+  await p.focus('[data-testid="pets-facts-level"] input')
+  await p.keyboard.press('End')
+  const high = await settle(shamanSpell, (t) => t.includes('Frenzied Spirit'), { timeoutMs: 8_000 })
+  await p.keyboard.press('Home')
+  const low = await settle(shamanSpell, (t) => t.includes('Companion Spirit'), { timeoutMs: 8_000 })
+  check('the level slider moves the table to another pet spell', high.includes('Frenzied Spirit') && low.includes('Companion Spirit'), `${high} / ${low}`)
   await p.click('[data-testid="pets-section-gear"]')
   check('Gear comes back', await appears(p, '[data-testid="pets-your"]', 10_000))
 }

@@ -2,19 +2,22 @@
 // database: every `craftedBy` recipe with its tradeskill folded to one spelling, each material
 // keyed to its own record, and where that material drops or is foraged.
 //
-// Pure: the index and the era derivations are handed in (ipc/tradeskills.ts holds the memo), so
-// tests/tradeskillBook.test.mts builds it from the committed bytes the way the app does.
+// Pure: the index, the era derivations and the spell catalog are handed in (ipc/tradeskills.ts
+// holds the memo), so tests/tradeskillBook.test.mts builds it from the committed bytes the way the
+// app does. A material a player spell summons carries those spells (shared/tradeskillSpells.ts).
 
 import { itemKey, wornKey, type ItemDbEntry } from './itemsDb'
 import { eraEvidenceOf } from './planner/eraEvidence'
 import type { EraDerivation } from '../shared/planner/era'
 import { tradeskillOf } from '../shared/tradeskills'
 import type { WikiItemName } from '../shared/tradeskillGuide'
+import { summonIndex, type SummonSpellRow } from '../shared/tradeskillSpells'
 import {
   TRADESKILL_BOOK_VERSION,
   type BookIngredient,
   type BookMaterial,
   type BookRecipe,
+  type BookSpell,
   type BookWorn,
   type TradeskillBookPayload
 } from '../shared/tradeskillBook'
@@ -91,24 +94,30 @@ function bookRecipe(entry: ItemDbEntry, recipe: ItemCraftRecipe, nth: number, de
   }
 }
 
-/** Where a material's own page says it comes from, or null when it states neither. */
-function materialOf(entry: ItemDbEntry): BookMaterial | null {
-  if (entry.dropsFrom === undefined && entry.foraged === undefined && entry.foragedNote === undefined) return null
-  return {
-    ...(entry.dropsFrom === undefined ? {} : { dropsFrom: entry.dropsFrom }),
-    ...(entry.foraged === undefined ? {} : { foraged: entry.foraged }),
-    ...(entry.foragedNote === undefined ? {} : { foragedNote: entry.foragedNote })
-  }
+/** Where a material's own page and the spell data say it comes from, or null when they state nothing. */
+function materialOf(entry: ItemDbEntry | undefined, spells: BookSpell[] | undefined): BookMaterial | null {
+  const all: BookMaterial = { dropsFrom: entry?.dropsFrom, foraged: entry?.foraged, foragedNote: entry?.foragedNote, spells }
+  // Absent fields stay absent: the payload crosses IPC and the tests compare it whole.
+  const stated = Object.entries(all).filter(([, value]) => value !== undefined)
+  return stated.length === 0 ? null : Object.fromEntries(stated)
+}
+
+/** What the materials are noted against, and what is noted so far. */
+interface MaterialNotes {
+  index: ItemIndex
+  /** The player spells that summon an item, by its material key. */
+  summons: ReadonlyMap<string, BookSpell[]>
+  materials: Map<string, BookMaterial>
+  asked: Set<string>
 }
 
 /** Notes where each of a recipe's materials comes from, once per material. */
-function noteMaterials(recipe: BookRecipe, index: ItemIndex, materials: Map<string, BookMaterial>, asked: Set<string>): void {
+function noteMaterials(recipe: BookRecipe, notes: MaterialNotes): void {
   for (const ingredient of recipe.ingredients) {
-    if (asked.has(ingredient.key)) continue
-    asked.add(ingredient.key)
-    const record = index.get(itemKey(ingredient.name))
-    const material = record === undefined ? null : materialOf(record)
-    if (material !== null) materials.set(ingredient.key, material)
+    if (notes.asked.has(ingredient.key)) continue
+    notes.asked.add(ingredient.key)
+    const material = materialOf(notes.index.get(itemKey(ingredient.name)), notes.summons.get(ingredient.key))
+    if (material !== null) notes.materials.set(ingredient.key, material)
   }
 }
 
@@ -127,14 +136,15 @@ export function wikiItemName(index: ItemIndex): WikiItemName {
 /**
  * The whole book. `index` is `itemDb()`: one page sits under several keys (its title, its
  * `|itemname`, a redirect), as the same record or as a copy of it, so each PAGE is walked once.
+ * `spells` is the app's spell catalog; absent, no material is marked as made by a spell.
  */
 export function buildTradeskillBook(
   index: ItemIndex,
-  derivations: ReadonlyMap<string, EraDerivation>
+  derivations: ReadonlyMap<string, EraDerivation>,
+  spells: readonly SummonSpellRow[] = []
 ): TradeskillBookPayload {
   const recipes: BookRecipe[] = []
-  const materials = new Map<string, BookMaterial>()
-  const asked = new Set<string>()
+  const notes: MaterialNotes = { index, summons: summonIndex(spells, (item) => wornKey(item, index)), materials: new Map(), asked: new Set() }
   const seen = new Set<string>()
   for (const entry of index.values()) {
     if (seen.has(entry.page)) continue
@@ -142,8 +152,8 @@ export function buildTradeskillBook(
     for (const [nth, recipe] of (entry.craftedBy ?? []).entries()) {
       const made = bookRecipe(entry, recipe, nth, { index, derivations })
       recipes.push(made)
-      noteMaterials(made, index, materials, asked)
+      noteMaterials(made, notes)
     }
   }
-  return { version: TRADESKILL_BOOK_VERSION, recipes, materials: Object.fromEntries(materials) }
+  return { version: TRADESKILL_BOOK_VERSION, recipes, materials: Object.fromEntries(notes.materials) }
 }

@@ -3,7 +3,8 @@
 // Built on the first ask from the committed item database and kept for the process: the input is
 // compiled into the bundle and cannot change while the app runs. No network, nothing rejects.
 // `itemDb()` and `eraDerivations()` are the memos the item lookups and the Gear index already
-// hold, so this adds no second copy of items.json and no second era walk.
+// hold, so this adds no second copy of items.json and no second era walk. The spells that summon a
+// material come from the app's own spell catalog (`appSpellDb()`, the one `ipc/knowledge.ts` reads).
 //
 // The two community tradeskill guides ride on the same payload (`guides`): the committed
 // `tradeskillGuides.json`, with each item name the guides write looked up once against the item
@@ -19,6 +20,7 @@ import type { TradeskillGuidesFile } from '../../shared/guideData'
 import { historyDateOf, olderKept, pulledDate } from '../../shared/guideVersions'
 import { guidePayload, type GuidePayload } from '../../shared/tradeskillGuide'
 import type { TradeskillBookPayload } from '../../shared/tradeskillBook'
+import { appSpellDb } from '../appSpellDb'
 import { itemDb, itemDbScrapedAt } from '../itemLookup'
 import { eraDerivations } from '../planner/indexCurrent'
 import { eraVersion } from '../../shared/metInLog'
@@ -50,7 +52,7 @@ function build(): TradeskillBookPayload {
   const index = itemDb()
   const guides = guidePayload(NEWEST, wikiItemName(index))
   // The data's own date rides along for the Home screen's sources line.
-  return { ...buildTradeskillBook(index, eraDerivations()), guides, guideVersions: olderDates(), scrapedAt: itemDbScrapedAt() }
+  return { ...buildTradeskillBook(index, eraDerivations(), appSpellDb().spells), guides, guideVersions: olderDates(), scrapedAt: itemDbScrapedAt() }
 }
 
 const older = new Map<string, Promise<GuidePayload | null>>()
