@@ -2573,16 +2573,17 @@ Laws
   `QuestNpcInfo.page` is a contract field (NPC tuple slot 6). The UI does not read `page` yet (items or
   NPCs); a held count still matches the step's spelling, not the record's. What stays unresolved:
   `scripts/quest-unresolved.mts`.
-- A MISSPELT name is written as OUR record's name in the shipped pack (owner 2026-12-05, goal "correct
-  typo's ... in the guide"; ruling the same day: "reusable classes, methods, and modules ... the same look
-  and feel"): questResolve.ts's last `spelling` step, or a review reader's accepted `spellings` claim,
-  and `withFixedNames` (questPack.ts) rewrites steps, hand-ins, say lines and "mentioned". So the app
-  shows it through the components it already has (item card, NPC and zone links); no "corrected" look,
-  no second resolver. The page's words stay in the step's `text` ("The page says"). `QuestDetail.spellings`
+- A MISSPELT name resolves to OUR record (owner 2026-12-05, goal "correct typo's ... in the guide"; ruling
+  the same day: "reusable classes, methods, and modules ... the same look and feel"): questResolve.ts's
+  last `spelling` step, or a review reader's accepted `spellings` claim. An NPC or zone name is written as
+  the record's in the shipped pack (`withFixedNames`, questPack.ts), so the existing links show it. An
+  ITEM keeps the page's spelling and shows the record through its info's `page` (card, wiki link,
+  sources, held count): LAW, a step id or a graph node key never moves for a spelling (node keys are item
+  names; a renamed item turned saved ticks into Old steps; coordinator 2026-12-05). The test builds the real
+  pack with and without the rename and compares ids, node keys and saved ticks. No "corrected" look, no
+  second resolver. The page's words stay in the step's `text` ("The page says"). `QuestDetail.spellings`
   is build time only (never in the files, no codec slot); the review's corpus keeps it, with the page's
-  spelling on its steps (`fixSpellings: false`). Trap: an item node's key is its name, so a tick stored on
-  the old spelling becomes an Old step (12 pages on 2026-12-05). QUEST_REVIEW.md "Names our data spells
-  otherwise".
+  spelling on its steps (`fixSpellings: false`). QUEST_REVIEW.md "Names our data spells otherwise".
 - A wrong or missing value that comes from the wiki page is a wiki fix or a review override
   (`agent/QUEST_REVIEW.md`), never a hand edit of the data.
 - `wikiDeleted` (detail tuple slot 13, outside `rulesHash`) is the page's `{{Delete}}` reason, read from the

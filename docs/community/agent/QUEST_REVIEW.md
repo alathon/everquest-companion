@@ -269,19 +269,27 @@ way for rule-read and override steps:
   the Surefall Glade `Mammoth`).
 - A step zone is rewritten to the zone table's name (`withResolvedNames`, questPack.ts:
   `zoneEntryFromCatalog`, then the redirect cache: `Everfrost` is `Everfrost Peaks`).
-- A MISSPELLING (owner 2026-12-05: "correct typo's and other issues the users put into the guide") is
-  shown by OUR name: a name found by the spelling step, or by a reader's accepted claim, is written as
-  the record's name in the shipped pack (`withFixedNames`, the pack's last name step: steps, hand-ins,
-  say lines, "mentioned"), so the app's own item card, NPC and zone links show it with no new look; the
-  page's words stay in the step's `text` ("The page says"). A name only the catalog writes (giver,
-  required items) keeps its spelling and gets `page` (the record) on its info. The page's list rides as
-  `QuestDetail.spellings` at build time only (never in the files; outside `rulesHash`: no stored hash
-  moved). The review's corpus builds with `fixSpellings: false`: its steps keep the page's spelling,
-  as a reading writes them. Measured 2026-12-05: the spelling step settles 14 names, 13 written as ours on 12 pages (items
-  `Sleepers Key`, `Falchion of the Koada`Vie`, `Scout Cape`, `Small Pieces of Ore`, `Piece of
-  Medallion`; NPCs `Neuven F'Lok`, `Will O Wisp`, `Ytyrs the Reborn`; zones `Karnors's Castle`,
-  `West Karanas`, `Qeynos North`, `Qeynos South`, `Neriak 3rd Gate`) and the catalog's `Firebeetles`
-  (linked by `page`), 0 hashes moved. Trap: a hand tick on an item node of the old spelling is an Old step (node keys are names).
+- A MISSPELLING (owner 2026-12-05: "correct typo's and other issues the users put into the guide") found
+  by the spelling step or a reader's accepted claim resolves to OUR record, through the paths the app
+  already has (no new look):
+  - an NPC or zone is written as the record's name in the shipped pack (`withFixedNames`, the pack's
+    last name step: step `npc` and `zone`, say-line `npc`), so its links and map pin show it;
+  - an ITEM keeps the page's spelling on the step: a graph node is keyed by its item's name, and a
+    rename would move a player's saved tick to an Old step (coordinator, 2026-12-05: no loss of
+    progress). Its info carries `page` (the record), so the item card, the wiki link, the sources and a
+    held count by the game's name are the record's (`recordFor`, `questItemAliases`);
+  - no step id moves (an id hashes part + text) and no node key moves: `tests/questPackSpelling.test.mts`
+    builds the real pack with and without the rename and checks ids, node keys and saved ticks.
+  The page's words stay in the step's `text` ("The page says"). A name only the catalog writes (giver,
+  required items) gets `page` on its info the same way. The page's list rides as `QuestDetail.spellings`
+  at build time only (never in the files; outside `rulesHash`: no stored hash moved). The review's corpus
+  builds with `fixSpellings: false`: its steps keep the page's spelling, as a reading writes them.
+  Measured 2026-12-05: the spelling step settles 14 names (items `Sleepers Key`, `Falchion of the
+  Koada`Vie`, `Scout Cape`, `Small Pieces of Ore`, `Piece of Medallion`: now with the record's sources
+  and card; NPCs `Neuven F'Lok`, `Will O Wisp`, `Ytyrs the Reborn` and zones `Karnors's Castle`, `West
+  Karanas`, `Qeynos North`, `Qeynos South`, `Neriak 3rd Gate`: shown by our name on 7 pages; the
+  catalog's `Firebeetles`: `page`). Against the trunk pack: 0 of 5563 step ids, 0 node keys, 0 saved
+  ticks moved; 0 rule hashes moved.
 - A slip no fold settles (`Seamus Felligan`, `Fironia Vie`) is a reader's call (READER.md `spellings`:
   `{ kind, page, means }`). `prepare` puts `near` in the work file: names of the rules, the infobox, the
   page's links and its stored review that no step finds, each with the records `NameIndex.near` finds

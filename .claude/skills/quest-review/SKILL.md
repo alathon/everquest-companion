@@ -44,7 +44,7 @@ bash scripts/community/quest-review.sh prepare                # or --era=kunark 
 - `unresolved` (`not in our data`, or a count dropped): advisory, the override stands with the name
   as the page writes it. Pass the list to the owner: usually a Wiki Gaps row (a page our data lacks).
 - A misspelling (`Seamus Felligan` for Shamus Felligan): the rules' spelling step settles the plain slips
-  and the pack shows our name; the rest are a reader's `spellings` claim, from the work file's `near`
+  and the app shows the record (an NPC or zone by our name, an item by its card and sources); the rest are a reader's `spellings` claim, from the work file's `near`
   (READER.md). `npx tsx scripts/quest-unresolved.mts` ends with the likely misspellings and the
   `prepare --audit=0 --pages=...` line that reads their pages. A dropped claim (`not close by the
   spelling rule`) is listed like any `unresolved` line.
