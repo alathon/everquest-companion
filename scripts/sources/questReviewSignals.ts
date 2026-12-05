@@ -23,6 +23,10 @@
  *                       step is missing: five real fixes in the trial of 2026-12-02)
  *   factionHitNoStep    the catalog states faction changes, the quest has two or more give / kill
  *                       steps, and no step carries one from the page (questStepFacts.ts tied none)
+ *   pageChanged         new or changed (owner, 2026-12-05): no stored review, or the wiki revision
+ *                       moved since the stored one (AI review, agree or rules stamp). From the store,
+ *                       not the page: `sortPages` adds it (`pageChangedWhy`). An owner or log
+ *                       override keeps its own re-check path and never takes it.
  */
 import type { QuestEntry } from '../../src/shared/types'
 import type { QuestDetail } from '../../src/shared/quests/types'
@@ -33,8 +37,10 @@ import { isBareStep, pageFactions } from './questReviewCompare'
 import { cleanWikitext, pageSections } from './questReviewTrim'
 import type { PageSections } from './questReviewTrim'
 import { nameCore, normText, onPage, pageHaystack } from './questReviewText'
+import { isHandOrLog } from './questReviewStore'
+import type { QuestReview } from './questReviewStore'
 
-export const SIGNALS = ['proseSteps', 'uncoveredHandIn', 'unaccountedItems', 'walkthroughNoSteps', 'stepsPartial', 'unsolved', 'factionWordNoGate', 'getNeverHandedIn', 'factionHitNoStep'] as const
+export const SIGNALS = ['proseSteps', 'uncoveredHandIn', 'unaccountedItems', 'walkthroughNoSteps', 'stepsPartial', 'unsolved', 'factionWordNoGate', 'getNeverHandedIn', 'factionHitNoStep', 'pageChanged'] as const
 export type NeedSignal = (typeof SIGNALS)[number]
 
 export interface SignalInput {
@@ -166,6 +172,13 @@ function stepFactSignals(inp: SignalInput): [NeedSignal, string][] {
   if (unused.length > 0) out.push(['getNeverHandedIn', `a step sends the player for ${unused.slice(0, 5).join(', ')}, which no step hands in or combines`])
   if (factionHitNoStep(inp)) out.push(['factionHitNoStep', `the page states faction changes (${(inp.catalog.factions ?? []).slice(0, 4).map((h) => h.name).join(', ')}) that no step carries`])
   return out
+}
+
+/** New or changed (owner, 2026-12-05): why the page goes to a reader whatever the page shows, or undefined. */
+export function pageChangedWhy(review: QuestReview | null, rev: number): string | undefined {
+  if (!review) return 'no stored review (a new page)'
+  if (isHandOrLog(review) || review.pageRev === rev) return undefined
+  return `the wiki revision moved from ${String(review.pageRev)} to ${String(rev)} since the stored review`
 }
 
 export function needSignals(inp: SignalInput): SignalResult {

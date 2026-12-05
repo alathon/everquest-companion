@@ -12,7 +12,7 @@ import { carriedRuling, decideReading, diffLines } from './questReviewDecide'
 import type { PageContext } from './questReviewDecide'
 import { JUDGE_CAPS, READER_CAPS, auditSize, makeBatches, needRank, planPage, reviewEraOf, seededShuffle, tokensOf } from './questReviewSelect'
 import type { Batch, BatchItem, ReviewEra } from './questReviewSelect'
-import { needSignals } from './questReviewSignals'
+import { needSignals, pageChangedWhy } from './questReviewSignals'
 import { readQuestReviews, readReview } from './questReviewStore'
 import type { QuestReview } from './questReviewStore'
 import { trimForReader } from './questReviewTrim'
@@ -66,9 +66,15 @@ export function sortPages(c: Corpus, candidates: readonly string[], forced: Read
       s.skipped.push(ctx)
       continue
     }
+    const review = reviews.get(ctx.pageid) ?? null
     const sig = needSignals({ catalog: ctx.catalog, rules: ctx.rules, wikitext: ctx.wikitext, names: ctx.names, ingredientsOf: c.ingredientsOf })
+    const changed = pageChangedWhy(review, ctx.pageRev)
+    if (changed !== undefined) {
+      sig.signals.push('pageChanged')
+      sig.why.push(`pageChanged: ${changed}`)
+    }
     const rp = runPage(ctx, reviewEraOf(ctx.catalog), sig)
-    const plan = planPage({ review: reviews.get(ctx.pageid) ?? null, rev: ctx.pageRev, hash: ctx.rulesHash, signals: sig.signals, forced: forced.has(page) })
+    const plan = planPage({ review, rev: ctx.pageRev, hash: ctx.rulesHash, signals: sig.signals, forced: forced.has(page) })
     if (plan === 'current') s.current++
     else if (plan === 'recheck') s.recheck.push(page)
     else if (plan === 'reuse') s.reuse.push({ ...rp, reused: true })
