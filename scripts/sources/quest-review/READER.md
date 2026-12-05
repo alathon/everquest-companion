@@ -17,6 +17,9 @@ You are given a list of work files (`.../quest-review/todo/<pageid>.json`). Each
   names L.S. Pouch, which no step carries`). Look there first; read the whole text all the same.
 - `rules`: what our parser read. For reference only: do NOT copy it; read the page yourself.
 - `catalog`: the quest's infobox data. `links`: every `[[link]]` target on the page.
+- `near` (only on some pages): names the page writes that our data does not know, each with the
+  names of our data a script found close in spelling (`{ "kind": "npc", "page": "Seamus Felligan",
+  "records": [ "Shamus Felligan" ] }`). Candidates, not answers: see `spellings` below.
 - `outPath`: the one file you write for this page.
 
 ## Your output: one JSON object per page, written to its `outPath`
@@ -43,6 +46,7 @@ You are given a list of work files (`.../quest-review/todo/<pageid>.json`). Each
   "factionGates": [ { "faction": "...", "standing": "...", "text": "..." } ],
   "prereqQuests": [ "<quest page title this quest needs first>" ],
   "giverLoc": { "y": <number>, "x": <number> },
+  "spellings": [ { "kind": "item|npc|zone", "page": "<the name as the page writes it>", "means": "<one of its near records>" } ],
   "problems": [ "<one line: what on the page is ambiguous, contradictory or missing>" ],
   "wikiFix": "<one line: what to change on the page so a parser could read it>"
 }
@@ -72,6 +76,13 @@ You are given a list of work files (`.../quest-review/todo/<pageid>.json`). Each
 - `factionGates` are quest-wide requirements; a requirement for one step goes in that step's `gate`.
   `faction` may be left out when the page names none ("requires Amiable").
 - `giverLoc` only when the page gives the giver's position; the wiki writes `/loc` order (y, x).
+- `spellings`: only when the work file has `near`. A name the page misspells, and the record of our
+  data it means, copied from that name's `records`: the same NPC, item or zone written with a slip (a
+  letter dropped, added, doubled or swapped: "Seamus Felligan" for Shamus Felligan). The steps still
+  write the page's spelling (rule 2); the app shows the record's name. Leave a name out when the page
+  could mean another NPC, item or place, when it names a group ("gnolls", "kobolds"), or when you are
+  not sure: say so in `problems`. A `means` that is no record of ours of that kind rejects the whole
+  reading, like a name not on the page; one not close to the page's spelling is dropped.
 - `wikiFix` only when you have a concrete suggestion (for example "Add a Checklist section: ...").
 - `factions`: the standing changes THIS step causes, from the game's receipt lines the page pastes
   under it (`Your faction standing with [[Storm Guard]] got better.`): `up` true for better, false
@@ -162,8 +173,9 @@ becomes its `note`.
    of other wikis, guides or the old game): this server differs, and anything not on the page is
    rejected by the checker.
 2. Write every name exactly as the page writes it: the link target (`[[Target|label]]` -> Target)
-   or the plain words. Keep the page's "A", "An", "The". Never invent or "correct" a name. Write it
-   whether or not you think the app knows it; never drop an NPC, zone or item to pass a check.
+   or the plain words. Keep the page's "A", "An", "The". Never invent or "correct" a name in a step:
+   a misspelling goes in `spellings`, and only to a record its `near` entry lists. Write it whether or
+   not you think the app knows it; never drop an NPC, zone or item to pass a check.
 3. A `zone` is ONE place. A step in several zones: name the one the page ties the step to, and
    the others in `text` or `problems`; never "Zone A, Zone B".
 4. A count only when the page states the number in the same sentence or list line as the item, or

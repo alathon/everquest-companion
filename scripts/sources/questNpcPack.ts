@@ -11,8 +11,11 @@
  *      quest's own zones (start zone, related zones, the step's zone). All must agree on one page.
  *   3. questResolve.ts's later steps, when neither answers: the page title with a leading article
  *      added or taken off (`the Orc Prophet`, `barkeep`), then the last word singular (`polar bears`
- *      is `a polar bear`). Taken only when the quests' zones settle ONE page (a single page too: a
+ *      is `a polar bear`), then the spelling step (`Neuven F'Lok` is `Neuven F`Lok`: a misspelling,
+ *      `npcSpellingFixes`). Taken only when the quests' zones settle ONE page (a single page too: a
  *      looser spelling must also stand where the quest is); the record names that page in `page`.
+ *   4. A reader's misspelling claim the review accepted (`fixed`: READER.md `spellings`), when the
+ *      steps above find nothing: the claimed page.
  *
  * A name several pages share that the quests' zones do not settle keeps only what those pages
  * have in common: every zone they name, and the level, class or position when they all state the
@@ -23,13 +26,15 @@ import type { MobEntry } from '../../src/shared/mobTypes'
 import type { QuestDetailIndex, QuestNpcIndex, QuestNpcInfo } from '../../src/shared/quests/types'
 import { zoneEntryFromCatalog, zoneKey } from '../../src/shared/zones'
 import { titleKey } from './questPage'
-import { numberKey } from './questResolve'
+import { NameIndex, numberKey, spellingKey } from './questResolve'
 
 export interface NpcPackSources {
   quests: readonly QuestEntry[]
   details: QuestDetailIndex
   mobs: readonly MobEntry[]
   redirects: readonly { from: string; to: string }[]
+  /** a reader's accepted misspellings (questPack.ts `readerFixes`): the name's title key -> the mob page it means */
+  fixed?: ReadonlyMap<string, string>
 }
 
 /** Not a name: the header's way of saying "many" or "nobody". */
@@ -73,6 +78,8 @@ interface MobIndex {
    *  the in-game name and the title: the last fallbacks, taken only when the quest's zones settle one page */
   byLooseTitle: Map<string, MobEntry[]>
   byNumber: Map<string, MobEntry[]>
+  /** by questResolve.ts `spellingKey` of the in-game name and the title: the spelling step */
+  bySpelling: Map<string, MobEntry[]>
 }
 
 /**
@@ -92,13 +99,14 @@ function put(map: Map<string, MobEntry[]>, key: string, m: MobEntry): void {
 }
 
 function indexMobs(src: NpcPackSources): MobIndex {
-  const ix: MobIndex = { byTitle: new Map(), byName: new Map(), byLoose: new Map(), byLooseTitle: new Map(), byNumber: new Map() }
+  const ix: MobIndex = { byTitle: new Map(), byName: new Map(), byLoose: new Map(), byLooseTitle: new Map(), byNumber: new Map(), bySpelling: new Map() }
   for (const m of src.mobs) {
     ix.byTitle.set(titleKey(m.page), m)
     ix.byName.set(titleKey(m.name), [...(ix.byName.get(titleKey(m.name)) ?? []), m])
     ix.byLoose.set(looseName(m.name), [...(ix.byLoose.get(looseName(m.name)) ?? []), m])
     put(ix.byLooseTitle, looseName(m.page), m)
     for (const n of [m.name, m.page]) put(ix.byNumber, numberKey(n), m)
+    for (const n of [m.name, m.page]) put(ix.bySpelling, spellingKey(n), m)
   }
   for (const m of src.mobs) for (const other of m.otherNames ?? []) if (!ix.byTitle.has(titleKey(other))) ix.byTitle.set(titleKey(other), m)
   for (const r of src.redirects) {
@@ -117,8 +125,12 @@ const mobZoneKeys = (m: MobEntry): string[] => [...(m.zones ?? []), ...(m.catego
  */
 interface Found {
   pages: MobEntry[]
-  how: 'name' | 'loose' | 'resolve'
+  /** `spelling`: questResolve.ts's spelling step, a misspelling (the pack shows the page's own title) */
+  how: 'name' | 'loose' | 'resolve' | 'spelling'
 }
+
+/** Found by a questResolve.ts step: counts only when the quests' zones settle one page. */
+const isLoose = (f: Found): boolean => f.how === 'resolve' || f.how === 'spelling'
 
 const NONE: Found = { pages: [], how: 'name' }
 
@@ -135,12 +147,14 @@ function byName(ix: MobIndex, name: string): Found {
   return loose.length > 0 ? { pages: loose, how: 'loose' } : NONE
 }
 
-/** questResolve.ts's article and number steps, first that finds anything. */
+/** questResolve.ts's article, number and spelling steps, first that finds anything. */
 function byResolve(ix: MobIndex, name: string): Found {
   const titled = ix.byLooseTitle.get(looseName(name)) ?? []
   if (titled.length > 0) return { pages: titled, how: 'resolve' }
   const number = ix.byNumber.get(numberKey(name)) ?? []
-  return number.length > 0 ? { pages: number, how: 'resolve' } : NONE
+  if (number.length > 0) return { pages: number, how: 'resolve' }
+  const spelt = ix.bySpelling.get(spellingKey(name)) ?? []
+  return spelt.length > 0 ? { pages: spelt, how: 'spelling' } : NONE
 }
 
 /** The one page the quests' zones pick out of several, or undefined. */
@@ -224,23 +238,25 @@ function foundFor(ix: MobIndex, name: string): Found {
 /** The pages by name alone (no questResolve.ts step): what a header cell's list is split by. */
 const pagesFor = (ix: MobIndex, name: string): MobEntry[] => {
   const f = foundFor(ix, name)
-  return f.how === 'resolve' ? [] : f.pages
+  return isLoose(f) ? [] : f.pages
 }
 
 /** The ONE page a name stands for, or undefined: several pages (or any page a questResolve.ts step found) only when the quests' zones settle it. */
 function onePage(f: Found, uses: readonly Use[]): MobEntry | undefined {
-  if (f.how !== 'resolve' && f.pages.length === 1) return f.pages[0]
+  if (!isLoose(f) && f.pages.length === 1) return f.pages[0]
   return f.pages.length > 0 ? pickByZone(f.pages, uses) : undefined
 }
 
 /** A page found by a loose step names itself, so the link goes to the page and not to the spelling. */
 const withPage = (info: QuestNpcInfo, m: MobEntry, f: Found, name: string): QuestNpcInfo => (f.how !== 'name' && m.page !== name ? { ...info, page: m.page } : info)
 
-export function resolveNpc(ix: MobIndex, name: string, uses: readonly Use[]): QuestNpcInfo {
+export function resolveNpc(ix: MobIndex, name: string, uses: readonly Use[], fixed?: ReadonlyMap<string, string>): QuestNpcInfo {
   const f = foundFor(ix, name)
   const one = onePage(f, uses)
   if (one) return withPage(infoOf(one), one, f, name)
-  if (f.how !== 'resolve' && f.pages.length > 1) return sharedInfo(f.pages)
+  if (!isLoose(f) && f.pages.length > 1) return sharedInfo(f.pages)
+  const claimed = f.pages.length === 0 ? ix.byTitle.get(titleKey(fixed?.get(titleKey(name)) ?? '')) : undefined
+  if (claimed) return withPage(infoOf(claimed), claimed, { pages: [claimed], how: 'spelling' }, name)
   // A cell that lists several NPCs: what their pages have in common, when every one has a page.
   const parts = listedNames(name)
   const each = parts.map((p) => pagesFor(ix, p))
@@ -259,7 +275,7 @@ export function buildQuestNpcs(src: NpcPackSources): QuestNpcIndex {
   }
   const out: QuestNpcIndex = {}
   for (const name of [...named.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))) {
-    out[name] = resolveNpc(ix, name, named.get(name) ?? [])
+    out[name] = resolveNpc(ix, name, named.get(name) ?? [], src.fixed)
   }
   return out
 }
@@ -277,6 +293,29 @@ export function questNpcMobs(src: NpcPackSources): Map<string, MobEntry> {
     if (page) out.set(name, page)
   }
   return out
+}
+
+/**
+ * The NPC names questResolve.ts's spelling step settles (a misspelling, one page by the quests' zones):
+ * name as the quests write it -> the mob page's title. questPack.ts shows the page's title in its place.
+ */
+export function npcSpellingFixes(src: NpcPackSources): Map<string, string> {
+  const ix = indexMobs(src)
+  const out = new Map<string, string>()
+  for (const [name, uses] of namedNpcs(src)) {
+    const f = foundFor(ix, name)
+    const page = f.how === 'spelling' ? onePage(f, uses) : undefined
+    if (page && page.page !== name) out.set(name, page.page)
+  }
+  return out
+}
+
+/** The mob pages as a questResolve.ts table (page title, in-game name, other names -> the page title): for
+ *  `NameIndex.near`, the records a name no page answers may be a misspelling of. */
+export function mobNameIndex(mobs: readonly MobEntry[]): NameIndex<string> {
+  const ix = new NameIndex<string>((page) => titleKey(page))
+  for (const m of mobs) for (const n of [m.page, m.name, ...(m.otherNames ?? [])]) ix.add(n, m.page)
+  return ix
 }
 
 /** The mob index, for the tests and the audit. */

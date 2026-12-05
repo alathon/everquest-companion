@@ -17,7 +17,7 @@ import { readQuestReviews, readReview } from './questReviewStore'
 import type { QuestReview } from './questReviewStore'
 import { trimForReader } from './questReviewTrim'
 import { questHiddenByDefault } from '../../src/shared/quests/questWikiDeleted'
-import { JUDGE_BRIEF, READER_BRIEF, catalogView, loadCorpus, pageContext, pageFile, readJsonFile, readRun, rulesView, today, workPaths, writeJson, writeRun, writeWorkFile } from './questReviewWork'
+import { JUDGE_BRIEF, READER_BRIEF, catalogView, loadCorpus, nearView, pageContext, pageFile, readJsonFile, readRun, rulesView, today, workPaths, writeJson, writeRun, writeWorkFile } from './questReviewWork'
 import type { Corpus, RunPage, RunState } from './questReviewWork'
 
 export interface PrepareOptions {
@@ -107,6 +107,7 @@ function readerTodo(c: Corpus, p: RunPage, outPath: string): Record<string, unkn
     catalog: catalogView(ctx.catalog),
     rules: rulesView(ctx.rules),
     links: dedupe(linkTargets(ctx.wikitext)),
+    near: nearView(c, ctx.rules, ctx.wikitext),
     wikitextBytes: { trimmed: p.trimmedBytes, full: p.fullBytes },
     wikitext: trimForReader(ctx.wikitext, p.inNotes).text
   }
