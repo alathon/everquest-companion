@@ -19,7 +19,7 @@
 // window that reaches it. The line reading is `shared/factionLog.ts parseFactionLogLine`'s, restated
 // because `log-archive` does not have that file; the faction-tab test holds the two together.
 //
-// THE WINDOW RULE, so nothing is counted twice. The reader already reads the live log's tail. Ledgers
+// THE WINDOW RULE, so nothing is counted twice. The live lines come first (the engine's since 2026-12-05). Ledgers
 // are taken newest first, and each gives only the lines OLDER than everything already covered (the
 // live read, then each newer ledger). Two ledgers of the same log (a backup and a later archive of
 // it) therefore count once, and a backup of a log that is still live gives only what the live read

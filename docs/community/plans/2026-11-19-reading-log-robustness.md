@@ -8,6 +8,11 @@ confused what is wrong." Rules first: `docs/community/RULES.md`, then `agent/IND
 asked: `requirements/fix-combat-reading-log.md` (rule 19). The situations this plan settles are in
 `audits/2026-11-19-log-loading-failures.md`.
 
+Design law since 2026-12-05 (owner, fork #20): the log is read once, then tailed, by ONE reader, the
+engine; every other part consumes from it and keeps its own offset and state. Any change on this path
+checks against it: `agent/BRANCH_NOTES.md` "The log: one reader, the engine" (the quote, the readers
+still left and their sizes).
+
 ## How this plan was made
 
 - A first step was built the same day (the box under "Reading log..." that names what the app is

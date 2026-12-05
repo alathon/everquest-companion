@@ -1,21 +1,12 @@
-// factionsEvidence.ts — read the LOG's faction receipts since the dump was written, folded.
+// factionsEvidence.ts — the log's faction receipts since the dump was written, folded, as the ENGINE
+// read them. Main does not open the log (owner 2026-12-05: "we should only have 1 thing read the log
+// file, and then the parts of the app all consume that").
 //
-// The RULES all live in shared/factionLog.ts (pure, tested); this file is the fs dozen lines:
-// one read-only capped tail read (feedback/slice.ts's own readTail — reuse, never a second one),
-// a timestamp window from the dump's mtime, and the fold. It runs on demand (an IPC ask when the
-// Factions tab wants it), never on a timer — the engine owns the live tail, and this is a
-// bounded second read of a file main already owns the path to, the feedback slice's exact
-// arrangement.
-//
-// THE WINDOW STARTS AT THE DUMP (2026-11-29; it was the tail's last 32 MB). The tail is read as
-// one piece; when it starts after the dump (or the recent window), the live log's lines before it
-// are read first from the dump's own place in the log, found by bisection on the line stamps and
-// streamed (`readLinesBefore`), so a busy night past 32 MB no longer leaves faction hits unread.
-// A dump older than the live log reads the whole live log and the ledgers before it. Only past
-// HEAD_CAP_BYTES before the tail is the read cut, and the report then SAYS so (`complete: false`)
-// rather than presenting a partial sum as a total; cap-pinned factions stay exact regardless (the
-// shared module's header carries that argument). Measured on the owner's 60 MB log: a forced 4 MB
-// tail reads the same rows and hits as the whole, 60 MB in about 160 ms.
+// THE RULES all live in shared/factionLog.ts (the fold) and shared/factionLogEngine.ts (which dump
+// is answered from where); this file asks the engine's `factionLog` module for its state, joins the
+// archive ledgers, and keeps the answer until the module moves. It used to read the log itself: a
+// 32 MB tail on every ask, up to 480 MB before it for an old dump, and all of it again whenever the
+// log grew (fork #20: the reporter's main thread held 0.7 to 1.3 s about once a minute).
 //
 // THE DUMP'S OWN SECOND. The dump's mtime carries milliseconds and a log line whole seconds, so a
 // line stamped in that second may be older or newer than the dump. It counts only when it comes
@@ -23,25 +14,23 @@
 // line the second is left out, the side that never counts a receipt twice. A ledger keeps no line
 // order against the dump, so an archived dump second is always left out.
 //
-// AN ARCHIVED LOG LEFT ITS LINES IN A LEDGER (log archive step 4.16, `shared/factionLedger.ts`,
-// kept byte-identical with the `log-archive` branch that writes them). Once a log is archived the
-// live log starts after it, so the lines between the dump and the archive are in the ledgers beside
-// it: `<Logs>/companion-archive/<segment>.factions.json`. They are read here, read-only, under the
-// ledger's own window rule: only lines older than the live read holds, newest ledger first, so
-// nothing is counted twice. With ledgers present the window is complete only when the live read and
-// the ledgers together reach back to the dump, and a ledger counts toward that only when the live
-// read began at the live log's first line (a cut read leaves an unread stretch between them). With
-// none, nothing changes. The ledgers are read whether or not the archive switch is on: they correct
-// today's standing, not a history.
+// AN ARCHIVED LOG LEFT ITS LINES IN A LEDGER (log archive step 4.16, `shared/factionLedger.ts`).
+// Once a log is archived the live log starts after it, so the lines between the dump and the archive
+// are in the ledgers beside it: `<Logs>/companion-archive/<segment>.factions.json`. They are read
+// here, read-only, under the ledger's own window rule: only lines older than the engine's first line,
+// newest ledger first, so nothing is counted twice (the engine folds on across an archive's
+// truncation, so its first line may be the archived log's: that ledger then gives nothing). They are
+// read only when the window reaches before the engine's first line, and kept until a ledger file
+// changes. The ledgers are read whether or not the archive switch is on: they correct today's
+// standing, not a history.
 
-import { readdirSync, readFileSync } from 'node:fs'
-import { stat } from 'node:fs/promises'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
-import { lineTs, readLinesBefore, readTail } from './feedback/slice'
 import {
   foldFactionEvidence,
   foldRecentFactions,
-  parseFactionLogLine,
+  joinEvidence,
+  type FactionEvidence,
   type FactionEvidenceReport,
   type FactionLogEvent,
   type FactionRecent
@@ -54,62 +43,45 @@ import {
   type FactionLedger,
   type LedgerEvent
 } from '../shared/factionLedger'
+import { liveEvidence, parseFactionLogState, type FactionLogState } from '../shared/factionLogEngine'
 
-const TAIL_CAP_BYTES = 32 * 1024 * 1024
-/** How far before the tail the read reaches for the dump (streamed, `readLinesBefore`). */
-const HEAD_CAP_BYTES = 480 * 1024 * 1024
-
-/** The cheap pre-filter: every faction receipt line carries this phrase. */
-const MARKER = 'faction standing with'
-
-/** The game's own line when a faction dump finishes writing (`<Char>_<server>-<CLASS>-Factions.txt`). */
-const DUMP_RECEIPT_RE = /^\[[^\]]+\] Outputfile Complete: .*-Factions\.txt$/i
-
-interface Collected {
-  events: FactionLogEvent[]
-  windowStartTs: number
-  /** every faction event at or after the recent window's start, with its time */
-  recent: { ts: number; ev: FactionLogEvent }[]
+/** Where the live evidence comes from: the engine's `factionLog` module (ipc/factions.ts wires it). */
+export interface FactionLogSource {
+  /** The module's state for the attached log, or null when the engine cannot answer. */
+  state: () => Promise<unknown>
+  /** How many times the module's cursor has moved (main counts every cursor it is sent): the kept
+   *  state stands while this holds. */
+  mark: () => number
 }
 
-/**
- * Walk the read's lines, in log order: collect the faction events newer than `sinceMs`, the ones
- * in the recent window (whatever the dump's age), and note the first parseable timestamp (the
- * window's start — what decides completeness). A collector rather than a loop, so the lines before
- * a tail (`readLinesBefore`) and the tail's own feed one walk, the dump-second receipt included.
- */
-function collector(sinceMs: number, recentFromMs: number): { add: (line: string) => void; out: Collected } {
-  const out: Collected = { events: [], windowStartTs: 0, recent: [] }
-  const dumpSecond = Math.floor(sinceMs / 1000) * 1000
-  let afterReceipt = false
-  const newer = (ts: number): boolean => ts > sinceMs || (afterReceipt && ts === dumpSecond)
-  const add = (line: string): void => {
-    if (out.windowStartTs === 0) out.windowStartTs = lineTs(line)
-    if (!line.includes(MARKER)) {
-      afterReceipt ||= DUMP_RECEIPT_RE.test(line) && lineTs(line) === dumpSecond
-      return
-    }
-    const ts = lineTs(line)
-    if (!newer(ts) && ts < recentFromMs) return
-    const ev = parseFactionLogLine(line)
-    if (ev === null) return
-    if (newer(ts)) out.events.push(ev)
-    if (ts >= recentFromMs) out.recent.push({ ts, ev })
-  }
-  return { add, out }
-}
+// ---- the ledgers, kept until a ledger file changes -------------------------------------------
 
-/** Every ledger an archive left for this log. Read-only; an unreadable or foreign file is skipped. */
+let ledgerMemo: { key: string; ledgers: FactionLedger[] } | null = null
+
+/** Every ledger an archive left for this log. Read-only; an unreadable or foreign file is skipped.
+ *  Kept per (folder, log, each ledger's name, size and mtime): an ask re-reads only a changed set. */
 export function readLedgers(logPath: string): FactionLedger[] {
   const dir = join(dirname(logPath), FACTION_LEDGER_DIR)
   let files: string[]
   try {
-    files = readdirSync(dir)
+    files = readdirSync(dir).filter(isLedgerFileName)
   } catch {
     return []
   }
   const want = basename(logPath).toLowerCase()
-  return files.filter(isLedgerFileName).flatMap((f) => {
+  const stamps = files
+    .map((f) => {
+      try {
+        const st = statSync(join(dir, f))
+        return `${f}\t${st.size}\t${st.mtimeMs}`
+      } catch {
+        return `${f}\t-`
+      }
+    })
+    .sort()
+  const key = [dir, want, ...stamps].join('\n')
+  if (ledgerMemo?.key === key) return ledgerMemo.ledgers
+  const ledgers = files.flatMap((f) => {
     try {
       const l = parseLedger(JSON.parse(readFileSync(join(dir, f), 'utf8')))
       return l !== null && l.log.toLowerCase() === want ? [l] : []
@@ -117,36 +89,37 @@ export function readLedgers(logPath: string): FactionLedger[] {
       return []
     }
   })
+  ledgerMemo = { key, ledgers }
+  return ledgers
 }
 
 const asLogEvent = (e: LedgerEvent): FactionLogEvent =>
   e.kind === 'adjust' ? { name: e.name, kind: 'adjust', amount: e.amount } : { name: e.name, kind: 'cap', cap: e.cap }
 
 /**
- * The live read's events joined to the ledgers'. `liveComplete` is the read's own answer (the
- * header's rule); with ledgers, completeness is how far back the two reach together. A ledger
- * holds only lines from before the live log began, so it can carry the window back only when the
- * live read began at the live log's first line (`liveWhole`); a read that began later has an unread
- * stretch of the live log between it and every ledger, and is complete only on its own.
+ * The live evidence joined to the ledgers'. `liveComplete` is the live side's own answer; with
+ * ledgers, completeness is how far back the two reach together. A ledger holds only lines from
+ * before the live log began, so it can carry the window back only when the live lines are the whole
+ * live log's (`liveWhole`, always so for the engine's read except an inexact fallback).
  */
 export function withLedgers(
   ledgers: readonly FactionLedger[],
-  live: { events: FactionLogEvent[]; windowStartTs: number; liveComplete: boolean; liveWhole?: boolean },
+  live: { rows: FactionEvidence[]; windowStartTs: number; liveComplete: boolean; liveWhole?: boolean },
   sinceMs: number
 ): FactionEvidenceReport {
-  if (ledgers.length === 0) return { complete: live.liveComplete, sinceMs, rows: foldFactionEvidence(live.events) }
+  if (ledgers.length === 0) return { complete: live.liveComplete, sinceMs, rows: live.rows }
   const w = ledgerWindow(ledgers, live.windowStartTs === 0 ? Infinity : live.windowStartTs, sinceMs)
   return {
     complete: live.liveWhole === false ? live.liveComplete : w.reachedTs <= sinceMs,
     sinceMs,
-    rows: foldFactionEvidence([...w.events.map(asLogEvent), ...live.events])
+    rows: joinEvidence(foldFactionEvidence(w.events.map(asLogEvent)), live.rows)
   }
 }
 
 /**
- * The recent tally over the live read and the ledgers together. An archive can happen at launch
+ * The recent tally over the live lines and the ledgers together. An archive can happen at launch
  * right after play, on the daily check, or from the card's button, so the window's lines may be in
- * a ledger. The ledgers give only what the live read does not hold (the window rule), so a backup
+ * a ledger. The ledgers give only what the live lines do not hold (the window rule), so a backup
  * counts nothing twice. A ledger keeps a run of one cap line as one entry: it is one hit here.
  */
 export function recentWithLedgers(
@@ -160,147 +133,50 @@ export function recentWithLedgers(
   return foldRecentFactions([...w.events.map((e) => ({ ts: e.ts, ev: asLogEvent(e) })), ...live.recent], recentFromMs)
 }
 
-type LiveRead = Collected & { liveComplete: boolean; liveWhole: boolean }
-
-/** The first stamped line's time from `from` on, or 0 when none. */
-function firstStamp(raw: readonly string[], from: number): number {
-  for (let i = from; i < raw.length; i++) {
-    const ts = lineTs(raw[i])
-    if (ts !== 0) return ts
-  }
-  return 0
-}
-
-/**
- * The live log's side: the tail, and when the tail starts after the dump (or the recent window) the
- * live log's lines before it first, from the dump's own place in the log, so nothing after the dump
- * goes unread. One collector walks both in log order.
- */
-async function readLive(
-  logPath: string,
-  tail: { text: string; truncated: boolean; start: number },
-  window: { sinceMs: number; recentFromMs: number },
-  headCap: number
-): Promise<LiveRead> {
-  const raw = tail.text.split(/\r?\n/)
-  // A truncated read starts mid-line; the fragment cannot be trusted to parse.
-  const from = tail.truncated && raw.length > 0 ? 1 : 0
-  const firstTs = firstStamp(raw, from)
-  const needFrom = Math.min(window.sinceMs, window.recentFromMs)
-  const c = collector(window.sinceMs, window.recentFromMs)
-  let liveWhole = !tail.truncated
-  let headFailed = false
-  if (tail.truncated && (firstTs === 0 || firstTs > needFrom)) {
-    try {
-      liveWhole = (await readLinesBefore(logPath, { sinceTs: needFrom, end: tail.start, cap: headCap }, c.add)).fromStart
-    } catch {
-      // Unreadable part way: whatever it gave stands, and the window is not called complete.
-      headFailed = true
-    }
-  }
-  for (let i = from; i < raw.length; i++) c.add(raw[i])
-  const { windowStartTs } = c.out
-  // Complete when the window reaches back to the dump: a read of the whole live log always does;
-  // one that began later does only if its first readable line is no newer than the dump.
-  const liveComplete = !headFailed && (liveWhole || (windowStartTs !== 0 && windowStartTs <= window.sinceMs))
-  return { ...c.out, liveComplete, liveWhole: liveWhole && !headFailed }
-}
-
-// ---- one read per log state (fork #20) --------------------------------------------------------
+// ---- the engine's state, kept until the module moves ------------------------------------------
 //
-// Each read turns up to 32 MB of the tail into one string and walks every line on main's thread:
-// 50 to 80 ms of held loop on the owner's 98 MB log, about 100 MB of garbage each time, and asks
-// arriving together (several windows on one activity ping, the minute tick) ran back to back, 200
-// ms for four on a fast PC. With the game closed nothing changes between two asks, yet the minute
-// tick read the whole tail again. So the live read is kept for the log's size and mtime: a quiet
-// log is answered from it (only the recent window moves forward, which is a filter), and an ask
-// that arrives while the same read is in flight waits for it. A log that grew is read again.
+// The engine answers an unmoved module from its own kept answer, so an ask costs a few tens of KB
+// over the pipe; main keeps the parsed state too, for the log and the cursor count it was asked at,
+// so an ask with nothing new (the minute tick, several windows on one ping) asks nothing.
 
-interface LiveMemo {
-  key: string
-  /** The recent window's start this read collected from; a later start is a filter of it. */
-  recentFromMs: number
-  live: Promise<LiveRead | null>
+let engineMemo: { logPath: string; mark: number; state: FactionLogState } | null = null
+
+async function engineState(logPath: string, source: FactionLogSource): Promise<FactionLogState | null> {
+  // The count is read BEFORE the ask: a line folded while it is out moves it, and the next ask asks.
+  const mark = source.mark()
+  const kept = engineMemo?.logPath === logPath ? engineMemo : null
+  if (kept !== null && kept.mark === mark) return kept.state
+  const state = parseFactionLogState(await source.state().catch(() => null))
+  // An engine that cannot answer just now (restarting, refused) leaves the last state of this log.
+  if (state === null) return kept?.state ?? null
+  engineMemo = { logPath, mark, state }
+  return state
 }
 
-let liveMemo: LiveMemo | null = null
-
-/** What a read depends on: the file's state, the dump's instant and the caps. */
-function memoKey(logPath: string, st: { size: number; mtimeMs: number }, sinceMs: number, caps: { tail: number; head: number }): string {
-  return [logPath, st.size, st.mtimeMs, sinceMs, caps.tail, caps.head].join('\n')
-}
-
-/** A kept read narrowed to a later recent window: the events stand, older recent hits drop out. */
-function narrowed(live: LiveRead, recentFromMs: number): LiveRead {
-  return { ...live, recent: live.recent.filter((r) => r.ts >= recentFromMs) }
-}
-
-/** The live log's side, read once per log state; null when the log cannot be read or is empty. */
-async function liveSide(
-  logPath: string,
-  window: { sinceMs: number; recentFromMs: number },
-  caps: { tail: number; head: number }
-): Promise<LiveRead | null> {
-  let key: string | null = null
-  try {
-    const st = await stat(logPath)
-    key = memoKey(logPath, st, window.sinceMs, caps)
-  } catch {
-    // Unstattable: read as before (the read below fails the same way and answers null), unkept.
-  }
-  const kept = liveMemo
-  if (key !== null && kept !== null && kept.key === key && kept.recentFromMs <= window.recentFromMs) {
-    const live = await kept.live
-    return live === null ? null : narrowed(live, window.recentFromMs)
-  }
-  const read = (async (): Promise<LiveRead | null> => {
-    let tail: { text: string; truncated: boolean; start: number } | null
-    try {
-      tail = await readTail(logPath, caps.tail)
-    } catch {
-      tail = null
-    }
-    return tail === null ? null : readLive(logPath, tail, window, caps.head)
-  })()
-  if (key !== null) liveMemo = { key, recentFromMs: window.recentFromMs, live: read }
-  try {
-    return await read
-  } catch (err) {
-    // A failed read is not kept: the next ask tries again.
-    if (liveMemo?.live === read) liveMemo = null
-    throw err
-  }
-}
-
-/** Forget the kept read (tests). */
+/** Forget the kept state and ledgers (tests). */
 export function resetFactionEvidenceMemo(): void {
-  liveMemo = null
+  engineMemo = null
+  ledgerMemo = null
 }
 
 /**
- * Fold the log's faction lines newer than `sinceMs`, and an archive's ledgers before them. Null
- * when neither the log nor a ledger can be read — the tab then simply shows the dump as-is, which
- * is what it showed before this existed. `caps` are the tail's bytes and how far before it the read
- * may reach (tests shrink them).
+ * Fold the log's faction lines newer than `sinceMs` (the engine's), and an archive's ledgers before
+ * them. Null when the engine cannot answer for this log, or when it read an empty log and no ledger
+ * exists: the tab then shows the dump as-is, which is what it showed before this existed.
  */
 export async function readFactionEvidence(
   logPath: string,
   sinceMs: number,
-  recentFromMs?: number,
-  caps: { tail: number; head: number } = { tail: TAIL_CAP_BYTES, head: HEAD_CAP_BYTES }
+  recentFromMs: number | undefined,
+  source: FactionLogSource
 ): Promise<FactionEvidenceReport | null> {
-  const live = await liveSide(logPath, { sinceMs, recentFromMs: recentFromMs ?? Infinity }, caps)
-  if (live === null) {
-    // A log just archived is empty or not yet recreated, yet every line since the dump is in the
-    // ledgers beside it — read them over an empty live window rather than fall back to the dump.
-    const ledgers = readLedgers(logPath)
-    if (ledgers.length === 0) return null
-    const report = withLedgers(ledgers, { events: [], windowStartTs: 0, liveComplete: true }, sinceMs)
-    if (recentFromMs === undefined) return report
-    return { ...report, recent: recentWithLedgers(ledgers, { recent: [], windowStartTs: 0 }, recentFromMs), recentFromMs }
-  }
-
-  const ledgers = readLedgers(logPath)
+  const state = await engineState(logPath, source)
+  if (state === null) return null
+  const live = liveEvidence(state, sinceMs, recentFromMs ?? Infinity)
+  // The ledgers only hold lines before the engine's first one: read them only when a window does.
+  const reach = Math.min(sinceMs, recentFromMs === undefined ? Infinity : recentFromMs - 1)
+  const ledgers = live.windowStartTs === 0 || live.windowStartTs > reach ? readLedgers(logPath) : []
+  if (live.windowStartTs === 0 && ledgers.length === 0) return null
   const report = withLedgers(ledgers, live, sinceMs)
   if (recentFromMs === undefined) return report
   return { ...report, recent: recentWithLedgers(ledgers, live, recentFromMs), recentFromMs }
