@@ -404,8 +404,8 @@ all 913 pages, the stored reviews re-compared by `prepare` with no model):
   (`COMBINE_RECEIVE_RE`). READER.md and JUDGE.md: "a combine stays its own step; its ingredients are its needs". The
   compare: a combine that states no ingredients makes no claim about them, and a count a reading leaves unstated is
   MINOR (validation drops a count the page does not state). Measured: 28 pages changed in the pack; 22 only gained a
-  combine's result and ingredients (8 of Totemic Armor's "Make or buy" steps now carry the smithing recipe); 1
-  override retired (Bone Granite Powder Quest). Not by rule: Crusader's Tests' Sarnak Head Pack combine (its line
+  combine's result and ingredients (8 of Totemic Armor's "Make or buy" steps now carry the smithing recipe); the
+  other 6 are the stale rulings below. Not by rule: Crusader's Tests' Sarnak Head Pack combine (its line
   names no result and Full Pack of Sarnak Heads has no recipe), Monk Shackle Quests' Full Sack for Master and Pebble
   Filled Box (no recipe), and a prose combine not on a step line (`handedCombines` still writes no step).
   - Six judged rulings went stale with the moved rules on contradictions the judge had ruled on before (another zone,
