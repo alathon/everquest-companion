@@ -1,4 +1,5 @@
-// maps/world/WorldSide.tsx — which side panel the World map shows: the route, or the zone picked.
+// maps/world/WorldSide.tsx — which side panel the World map shows: the route, or the zone picked. With a
+// filter on, both say how many steps it keeps, with a Clear.
 
 import { useMemo, type JSX } from 'react'
 import { Box, Button, Typography } from '@mui/material'
@@ -24,6 +25,8 @@ export interface SideProps {
   sel: string | null
   wish?: ReadonlyMap<string, readonly WishHere[]>
   level?: ReadonlyMap<string, LevelHere>
+  /** a filter is on: how many open steps there are in all, and the way to clear it */
+  filtered?: { of: number; onClear: () => void }
   onSel: (zone: string | null) => void
   onStart: (zone: string) => void
   onJump: (zone: string) => void
@@ -53,6 +56,19 @@ function Totals({ p }: { p: SideProps }): JSX.Element {
       {cell(t.ready, 'ready now', 'world-total-ready')}
       {cell(t.open, 'open steps', 'world-total-open')}
       {cell(t.zones, 'zones', 'world-total-zones')}
+    </Box>
+  )
+}
+
+function FilterNote({ p }: { p: SideProps }): JSX.Element | null {
+  if (p.filtered === undefined) return null
+  const n = p.steps.length
+  return (
+    <Box data-testid="world-filter-note" data-shown={n} sx={{ mt: 1, display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', fontSize: 13, color: 'warning.main' }}>
+      {n === 0 ? 'No steps match the filters.' : `Filtered: ${String(n)} of ${String(p.filtered.of)} open steps shown.`}
+      <Button size="small" onClick={p.filtered.onClear} data-testid="world-filter-note-clear" sx={{ textTransform: 'none', py: 0 }}>
+        Clear filters
+      </Button>
     </Box>
   )
 }
@@ -92,6 +108,7 @@ function RouteSide({ p }: { p: SideProps }): JSX.Element {
         ))}
       </Box>
       {p.plan.length === 0 && <Typography sx={{ ...dim, fontSize: 13, mt: 1 }}>Your plan is empty. Add quests to it on the Quests tab and their steps show here.</Typography>}
+      <FilterNote p={p} />
       <Totals p={p} />
       {!p.linked && <Typography sx={{ ...dim, fontSize: 13 }} data-testid="world-no-links">No zone lines yet: the route reads the map files in your EverQuest folder.</Typography>}
       {p.route !== null && (
@@ -136,6 +153,7 @@ function ZoneSide({ p, zone }: { p: SideProps; zone: string }): JSX.Element {
     <Box data-testid="world-zone-panel" data-zone={zone}>
       <ZoneHeader name={z?.name ?? zone} sub={sub} onJump={() => p.onJump(zone)} onBack={() => p.onSel(null)} />
       <ZoneCount p={p} zone={zone} />
+      <FilterNote p={p} />
       {level !== undefined && <LevelHereLine level={level} onOpenLeveling={p.onOpenLeveling} />}
       {steps.length > 0 && <Heading>Steps here</Heading>}
       <StepRows steps={steps} plan={p.plan} questName={p.questName} onOpenStep={p.onOpenStep} />

@@ -40,6 +40,8 @@ test('ready is the graph`s Ready; a step waits on the open steps that make what 
   assert.ok(tykar !== undefined && !tykar.ready)
   assert.ok(tykar.blockers.includes(buy.key), 'Tykar waits on the champagne step')
   assert.equal(tykar.hard, false)
+  assert.equal(buy.kind, 'item', 'buying is an item step (the Loot or buy filter)')
+  assert.equal(tykar.kind, 'hand', 'Tykar takes a hand-in')
   assert.ok(by.size > 0)
   // no step on the map is a faction gate or coin: neither is a place
   for (const s of steps) assert.ok(!s.key.startsWith('g:') && !s.key.startsWith('c:'), s.key)

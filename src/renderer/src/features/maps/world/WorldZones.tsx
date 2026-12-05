@@ -1,7 +1,8 @@
 // maps/world/WorldZones.tsx — the zones in the SVG layer: a bubble per zone with open plan steps (sized by
 // how many, a green arc for the ready ones, the count inside), a dot for every other zone (a diamond for a
 // city, a ring for a dungeon; Ink draws little towers and gates), the route's stop numbers, and the two
-// optional layers' marks (a wish count badge, a ring in the Where to level words).
+// optional layers' marks (a wish count badge, a ring in the Where to level words). A zone the filters set
+// aside is drawn faint.
 
 import { memo, type JSX } from 'react'
 import { zoneMark, type ZoneMark } from '@shared/worldMap/layout'
@@ -107,7 +108,7 @@ function Zone({ z, ctx }: { z: ZoneDraw; ctx: Ctx }): JSX.Element {
   const big = z.n > 0
   const cls = `world-zone${z.lit ? ' world-lit' : ''}${z.sel ? ' world-sel' : ''}`
   return (
-    <g className={cls} data-z={z.zone.id} data-testid="world-zone" data-steps={z.n} data-ready={z.ready} transform={`translate(${f(z.p.x)},${f(z.p.y)})`}>
+    <g className={cls} data-z={z.zone.id} data-testid="world-zone" data-steps={z.n} data-ready={z.ready} data-dim={z.dim ? '1' : undefined} opacity={z.dim ? 0.28 : undefined} transform={`translate(${f(z.p.x)},${f(z.p.y)})`}>
       {big ? <Bubble z={z} ctx={ctx} /> : <Dot z={z} ctx={ctx} />}
       <LayerMarks z={z} ctx={ctx} />
       {z.stops.length > 0 && <Badge text={z.stops.join(',')} x={big ? z.p.r * 0.72 : 6} y={big ? -z.p.r * 0.72 : -6} fill={ctx.theme.badge} txt={ctx.theme.badgeTxt} ctx={ctx} />}
