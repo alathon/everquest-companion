@@ -2959,23 +2959,60 @@ Traps
   run as one; after a restart the ledger answers.
 - `buffConflictsSeen.ts` (60 s): asks the engine (never the log), and now only when its module's
   cursor moved or the log changed.
-- Not one reader yet (2026-12-05 inventory), with the fix and size:
+- Not one reader yet (2026-12-05 inventory), with the fix and size; the medium and small ones
+  measured the same day (branch `log-readers-engine-1205`; owner: "As long as we measure before and
+  after and it's a measured improvement"), each kept only with a test proving equal results:
   - The engine re-reads the whole log at every attach (launch, a character switched back to, engine
     respawn, Try again, read recovery): no checkpoint. L: save the fold state with its byte offset and
-    resume from it when the file is the same and not shorter.
-  - `switchNudge.ts`: other characters' logs, new bytes only (the last 64 KB on first sight), every
-    15 s while the attached log is quiet. M: the engine's `logs.list` returns each log's world-entry
-    time.
-  - `logArchive/history.ts logWasPutBack`: the log's 64 KB head on every archive status (card mount,
-    each action). S: keep it per file identity; M: the engine reports the head digest and first stamp.
-  - Archive capture (`capture.ts` via `logPrefix.ts`): SHA-256 of [0, engine mark), a second full pass
-    over bytes the engine read; Back up then copies them (a third). M: the engine keeps a running
-    digest of what it read. The copy itself is a file copy, not a consumer.
-  - `rotate.ts` + `factionLedgerFile.ts`: an archive streams the moved log again to build its faction
-    ledger. M: build the ledger from the engine's `factionLog` lines.
-  - `log/characterLogs.ts`: main lists and stats the Logs folder itself beside the engine's
-    `logs.list`. S-M.
-  - `tooLargeLog.ts`: a 64 KB head, only with a too-large refusal on record. S.
+    resume from it when the file is the same and not shorter. (Another helper's plan.)
+  - DONE, the archive's faction ledger (`rotate.ts` + `factionLedgerFile.ts`): built from the engine's
+    lines. `factionLog` serves a part, `module.snapshot` of `factionLog/lines` (every line, `[ts, name
+    index, said]`; `EqModule::snapshot_part`, routed by `Registry::snapshot_of` on `<id>/<part>`; never
+    in the snapshot, never kept by the engine's answer cache). The capture takes it inside its health
+    pair (so it stands for [0, N)) and carries it beside the segment; the ledger is those lines plus
+    the head (first stamp), the 64 KiB before N (last stamp) and the lines after N. Any doubt (the
+    engine's first line is not the file's, N not at a line end, no stamp in a window, the part not
+    read) streams the log as before; Refresh and the launch recovery always stream. Owner's 99 MB log
+    (11,196 lines): 99.1 MB / 1.00-1.06 s before, 131,072 B / 3.7-4.9 ms after (+2.8 ms engine build
+    and serialize of the 262 KB part, +3.4 ms main parse); the two ledgers deep-equal (5,282 events),
+    also with 1 MB written after the mark (1.13 MB, 20 ms). Equality: `tests/logArchiveLedgerEngine.test.mts`;
+    engine and TS model held to `tests/fixtures/faction-log.lines.json` (`faction_log_fixture.rs`).
+    Main's log line says which way it went: "kept N faction line(s) of <id> (from the engine's lines |
+    read from the log)". Known difference: the old reading matched the faction text anywhere in a
+    line (`ledgerEventOf`), the engine only at the message's start (`faction_of`), as the live
+    evidence has since 2026-12-05; so a chat line quoting a faction message counted before and does
+    not now. The owner's log has none (the two ledgers are equal). `log-archive-trial.mts` checks the
+    real app's ledger came from the engine's lines and equals the archive's streamed ledger.
+  - DONE, the archive's post-move check: `finishFromMoved` read the moved log once to check it began
+    with the captured bytes and again to copy it. `backupLog`'s `expectPrefix` checks them in the
+    copying pass (a copy of the running SHA-256 at byte N, so no second hash), before the copy is
+    named, with the old reasons. 99.1 MB and 130-215 ms less per archive; the copy costs the same.
+    Equality: `logArchiveRotate` "the captured prefix is checked in the copying pass". With the ledger:
+    an archive of the 99 MB log was four full reads (396.5 MB) and 2.37-2.55 s, now two (198.4 MB)
+    and 1.23-1.30 s; its `.gz`, segment and ledger files are byte-identical to the trunk's.
+  - LEFT, the capture's own SHA-256 of [0, N) (`capture.ts` via `logPrefix.ts`, 99.1 MB / 136-226 ms
+    once per archive; Back up's second read too). The engine keeping a running digest would cost
+    about 42 ms of hashing at EVERY attach of a 99 MB log (measured: SHA-256 in memory, SHA-NI), a new
+    `sha2` dependency in engined, and a hash midstate in the planned checkpoint; attaches far outnumber
+    archives. It is also the only witness, taken before the move, that the moved file is the captured one.
+  - LEFT, `switchNudge.ts` (other characters' logs): first poll 262,244 B / 9.1 ms once per app run
+    (64 KiB of each sibling), then 0 B / 0.8 ms per 15 s poll, only while the attached log is quiet.
+    The engine answering instead would read the same bytes and add a round trip per poll.
+  - LEFT, `logArchive/history.ts logWasPutBack`: 65,536 B / 0.7 ms per archive status (card mount, each
+    action; a handful a session). A cache per file identity cannot prove the same answer (a head
+    rewritten in place, Windows' creation-time tunnelling on a drive without file ids); skipping the
+    read without a `backed-up` record saves nothing on the owner's folder (it has one). A cache keyed
+    by size and mtime as well would be exact but only hits while the game is not writing.
+  - LEFT, `log/characterLogs.ts`: 0 log bytes, a readdir and stats, 0.4 ms per call; `serveLogs.ts`
+    says why those callers keep their own listing (before the engine is up; the switch's hot path).
+  - LEFT, `tooLargeLog.ts`: 64 KiB once per log per run, async, only with a too-large refusal on
+    record; the owner has none, so 0 bytes.
+  - How it was measured (repeatable): scratch copies of the Logs folder; a byte counter that wraps
+    `fs.openSync`/`open` (fd to path) and `fs.readSync`/`read` (what `createReadStream` uses) then
+    `syncBuiltinESMExports()`, so every byte the real functions read is counted by path; wall time by
+    `performance.now()`; `rotateLog` with the app's own deps on a fresh copy per run, three runs;
+    `parity <copy named eqlog_<char>_<server>.x.txt> --part factionLog/lines` for the engine's part
+    and its cost.
 
 ## Popups stay inside the window (owner rule, 2026-12-03, standing; requirements/item-hover-cards.md)
 
