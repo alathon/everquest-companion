@@ -15,7 +15,8 @@
  * Nobility panel opens on the Turn in -> Reward focus block (questFocusSteps.mts), the Plan page's
  * folds and its Graph / List row directly on the graph (questPlanTidySteps.mts), and the item card on
  * next-in-chain names (questNextHoverSteps.mts), the list's Level header sorting and the Monk Epic
- * Quest row naming its final reward (questSortSteps.mts). What
+ * Quest row naming its final reward (questSortSteps.mts), and the quest page's Wiki guide chip showing the
+ * page's text under its credit line, its quest links and Back (questWikiGuideSteps.mts). What
  * the folds compute (browse order, graph layout, step states) is unit-tested in tests/*.test.mts.
  *
  * Quest and item names come from the committed quest data (Zimel's Blades (SoulFire)); the loot
@@ -38,6 +39,7 @@ import { stepStartLocCopy } from './questCopyLocSteps.mjs'
 import { stepHandInFactions } from './questLogHitsSteps.mjs'
 import { stepGateName } from './questGateNameSteps.mjs'
 import { stepFocusBlock } from './questFocusSteps.mjs'
+import { stepWikiGuide } from './questWikiGuideSteps.mjs'
 
 const ROW = '[data-testid="quests-row"]'
 const TICK_KEY = 'i:spider venom sac'
@@ -414,6 +416,7 @@ async function main(): Promise<void> {
       await stepGateName(page)
       await stepFocusBlock(page)
       await stepNote(page)
+      await stepWikiGuide(page)
       await stepFold(page)
       await shootNarrow(first.app, page)
       await stepNotInGame(page)

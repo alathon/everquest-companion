@@ -14,15 +14,22 @@
  *     and listed. A step's `warn` and `note` are the page's own words (`warnFault`: every word of four
  *     or more letters is on the page) of at most WARN_MAX characters; one that is not is dropped and
  *     listed, never a rejection.
+ *   - A misspelling claim (`spellings`, READER.md): the page's spelling ON THE PAGE (hard) and the name
+ *     it means a record of our data of the same kind (hard: `records`, never the catalog's own spelling);
+ *     a page spelling that is a record already, or one not close to the record by questResolve.ts
+ *     `spellingClose`, is dropped and listed, never a rejection.
  *
  * Also the evidence filter for a log override: only NPC dialogue, the player's own says, trade,
  * loot, task and faction lines may be quoted, never another player's chat. PURE.
  */
 import type { QuestEntry } from '../../src/shared/types'
-import type { QuestDetail, QuestItemNeed } from '../../src/shared/quests/types'
+import type { QuestDetail, QuestItemNeed, QuestSpelling } from '../../src/shared/quests/types'
 import { zoneEntryFor } from '../../src/shared/zones'
 import type { QuestNames } from './questNames'
+import type { NameIndexes } from './questPack'
 import { titleKey } from './questPage'
+import { spellingClose } from './questResolve'
+import { questFactionName, squashFactionName } from '../../src/shared/quests/questFactionNames'
 import type { ReaderStep, ReadingFields, Witness } from './questReviewSchema'
 import { countStated, nameCore, normText, onPage, pageHaystack, pageLines, statesNumber } from './questReviewText'
 import { WARN_MAX } from './questStepFacts'
@@ -49,6 +56,8 @@ export interface ValidateContext {
   /** the witness's lines and names count as "on the page" (D17) */
   witness?: Witness
   resolves: Resolves
+  /** our data alone (`recordsOf`): what a misspelling claim's record must be. Absent: `resolves` */
+  records?: Resolves
 }
 
 /** The validation and the fields as they may be stored: unstated counts dropped. */
@@ -153,6 +162,30 @@ function withStatedCounts(f: ReadingFields, lines: readonly PageLine[], dropped:
   return out
 }
 
+const spellingText = (x: QuestSpelling): string => `spelling ${x.kind} "${x.page}" -> "${x.means}"`
+
+interface SpellingCheck {
+  /** the page as searchable text */
+  hay: string
+  records: Resolves
+  /** hard faults */
+  unmatched: Set<string>
+  /** dropped claims, listed */
+  dropped: Set<string>
+}
+
+/** A reading's misspelling claims that may stand: hard faults into `unmatched`, dropped claims into `dropped`. */
+function keptSpellings(list: readonly QuestSpelling[], { hay, records, unmatched, dropped }: SpellingCheck): QuestSpelling[] {
+  return list.filter((x) => {
+    if (!onPage(hay, x.page)) unmatched.add(`${x.kind} "${x.page}": not on the page`)
+    else if (!records[x.kind](x.means)) unmatched.add(`${spellingText(x)}: "${x.means}" is no ${x.kind} of our data`)
+    else if (records[x.kind](x.page)) dropped.add(`${spellingText(x)}: "${x.page}" is a name of our data already, dropped`)
+    else if (!spellingClose(x.page, x.means)) dropped.add(`${spellingText(x)}: not close by the spelling rule, dropped`)
+    else return true
+    return false
+  })
+}
+
 export function validateReading(f: ReadingFields, ctx: ValidateContext): CheckedReading {
   const extra = witnessText(ctx.witness)
   const hay = pageHaystack(ctx.wikitext, extra)
@@ -163,6 +196,11 @@ export function validateReading(f: ReadingFields, ctx: ValidateContext): Checked
     else if (!ctx.resolves[kind](name)) unresolved.add(`${kind} "${name}": not in our data`)
   }
   const fields = withStatedCounts(f, pageLines(ctx.wikitext, extra), unresolved, pageWords(ctx.wikitext, extra))
+  if (f.spellings) {
+    const kept = keptSpellings(f.spellings, { hay, records: ctx.records ?? ctx.resolves, unmatched, dropped: unresolved })
+    if (kept.length > 0) fields.spellings = kept
+    else delete fields.spellings
+  }
   return { validation: { ok: unmatched.size === 0, unmatched: [...unmatched], unresolved: [...unresolved] }, fields }
 }
 
@@ -180,22 +218,42 @@ function ruleNames(d: QuestDetail): { items: string[]; npcs: string[]; factions:
 }
 
 /**
+ * Our data alone, no catalog spelling: what a misspelling claim's record must be (`ValidateContext.records`).
+ * A name counts as the pack would find it: the page title or a redirect (`names`), else one record by
+ * questResolve.ts's steps (`ix`: case, article, plural, spacing, spelling; an NPC there by name alone, the
+ * quest's zones not asked); a faction by the fold every faction lookup reads (`knowsFaction`).
+ */
+export function recordsOf(names: QuestNames, ix?: NameIndexes): Resolves {
+  const found = (kind: keyof NameIndexes, n: string): boolean => ix?.[kind].resolve(n)?.value !== undefined
+  return {
+    item: (n) => names.isItem(n) || found('item', n),
+    npc: (n) => names.isNpc(n) || found('npc', n),
+    zone: (n) => zoneEntryFor(n) !== null || names.isZone(n) || found('zone', n),
+    faction: (n) => names.knowsFaction(n),
+    quest: (n) => names.isQuest(n)
+  }
+}
+
+/**
  * Our data for one quest: the name lists the pack uses, plus what the catalog entry and the rules
  * already carry for this page (an item with no item page that the catalog lists is ours too).
  */
-export function resolverFor(names: QuestNames, catalog: QuestEntry, rules: QuestDetail): Resolves {
+export function resolverFor(names: QuestNames, catalog: QuestEntry, rules: QuestDetail, ix?: NameIndexes): Resolves {
+  const ours = recordsOf(names, ix)
   const set = (list: readonly (string | undefined)[]): Set<string> => new Set(list.filter((n): n is string => n !== undefined).map(titleKey))
   const r = ruleNames(rules)
   const items = set([...(catalog.requiredItems ?? []), ...(catalog.rewards ?? []).map((x) => x.name), ...r.items])
   const npcs = set([catalog.giver, ...(catalog.relatedNpcs ?? []), ...r.npcs])
   const zones = set([catalog.startZone, ...(catalog.relatedZones ?? [])])
-  const factions = set([...(catalog.factions ?? []).flatMap((h) => [h.name, h.label]), ...r.factions])
+  // a faction by the fold every faction lookup reads (questFactionNames.ts): `TempleofSolusekRo` is `Temple of Solusek Ro`
+  const factionKey = (n: string): string => squashFactionName(questFactionName(n))
+  const factions = new Set([...(catalog.factions ?? []).flatMap((h) => [h.name, h.label]), ...r.factions].filter((n): n is string => n !== undefined).map(factionKey))
   return {
-    item: (n) => names.isItem(n) || items.has(titleKey(n)),
-    npc: (n) => names.isNpc(n) || npcs.has(titleKey(n)),
-    zone: (n) => zoneEntryFor(n) !== null || names.isZone(n) || zones.has(titleKey(n)),
-    faction: (n) => names.isFaction(n) || factions.has(titleKey(n)),
-    quest: (n) => names.isQuest(n)
+    item: (n) => ours.item(n) || items.has(titleKey(n)),
+    npc: (n) => ours.npc(n) || npcs.has(titleKey(n)),
+    zone: (n) => ours.zone(n) || zones.has(titleKey(n)),
+    faction: (n) => ours.faction(n) || factions.has(factionKey(n)),
+    quest: (n) => ours.quest(n)
   }
 }
 

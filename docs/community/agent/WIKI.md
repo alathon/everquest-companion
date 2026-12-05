@@ -286,7 +286,7 @@ A page is a mob page only if its OWN text opens the template (indirect transclus
 | Items | `scripts/sources/cache/items/` | no (~30 MB) | `scrape:items`, the delta |
 | Mobs | `scripts/sources/cache/mobs/` | no | `scrape:mobs`, the delta |
 | Spells | `scripts/sources/cache/spells/` | yes | `scrape:spells` (revid-checked), the delta |
-| Quests | `scripts/sources/cache/quests/` | yes (faction-tab) | `scrape:quests`, the delta |
+| Quests | `scripts/sources/cache/quests/` | yes (faction-tab); its text also ships as the Quests tab's Wiki guide (`scripts/vite/questGuidePlugin.ts`, CC BY-SA 4.0, credited per page) | `scrape:quests`, the delta |
 | Classes | `scripts/sources/cache/classes/` | yes | `scrape:classes` |
 | Era verdicts | `scripts/sources/cache/page-era/` | yes | `scrape:page-era` |
 | Drop groups | `scripts/sources/cache/drop-groups/pages.json` | yes (gaps-tab) | `scrape-drop-groups.ts` |

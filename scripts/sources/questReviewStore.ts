@@ -19,7 +19,7 @@ export const REVIEW_DIR = 'scripts/sources/quest-review'
 
 export type ReviewVerdict = 'agrees' | 'override' | 'flagged' | 'rules'
 export type ReviewBy = 'ai' | 'owner' | 'log'
-export type QuestOverride = Partial<Pick<QuestDetail, 'steps' | 'handIns' | 'factionGates' | 'sayLines' | 'prereqQuests' | 'giverLoc'>>
+export type QuestOverride = Partial<Pick<QuestDetail, 'steps' | 'handIns' | 'factionGates' | 'sayLines' | 'prereqQuests' | 'giverLoc' | 'spellings'>>
 
 export interface QuestReview {
   page: string
@@ -136,7 +136,7 @@ export function overrideFrom(f: ReadingFields, rules: QuestDetail, cmp: Comparis
   const fields = new Set<DiffField>(cmp.differences.map((d) => d.field))
   const o: QuestOverride = {}
   if (fields.has('steps') && f.steps) o.steps = toOverrideSteps(f.steps, rules.steps ?? [], cmp.pairs)
-  for (const key of ['handIns', 'factionGates', 'prereqQuests', 'giverLoc', 'sayLines'] as const) {
+  for (const key of ['handIns', 'factionGates', 'prereqQuests', 'giverLoc', 'sayLines', 'spellings'] as const) {
     if (fields.has(key) && f[key] !== undefined) Object.assign(o, { [key]: f[key] })
   }
   return o
@@ -184,13 +184,23 @@ function steadySteps(steps: readonly QuestStep[]): QuestStep[] {
   return steps.map((s, i) => ({ ...factionsOnce(settledKind(stated(s))), order: i, id: ids.next(s.part, s.text, s.id) }))
 }
 
+/** The rules' misspellings with an override's claims over them: one per kind and page spelling, the claim winning. */
+function joinSpellings(rules: QuestDetail['spellings'], claims: NonNullable<QuestDetail['spellings']>): NonNullable<QuestDetail['spellings']> {
+  const key = (x: { kind: string; page: string }): string => `${x.kind}|${x.page.toLowerCase()}`
+  const out = new Map((rules ?? []).map((x) => [key(x), x]))
+  for (const x of claims) out.set(key(x), x)
+  return [...out.values()]
+}
+
 function applyOne(d: QuestDetail, r: QuestReview): QuestDetail {
-  const o = r.override ?? {}
+  // a misspelling claim joins the rules' own (an empty list is no claim and empties nothing)
+  const { spellings, ...o } = r.override ?? {}
   const emptied = new Set(Object.entries(o).filter(([, v]) => Array.isArray(v) && v.length === 0).map(([key]) => key))
   const stated = Object.fromEntries(Object.entries(o).filter(([key, v]) => v !== undefined && !emptied.has(key)))
   const out = Object.fromEntries(Object.entries({ ...d, ...stated, reviewRev: r.pageRev }).filter(([key]) => !emptied.has(key))) as QuestDetail
   if (out.steps && o.steps) out.steps = steadySteps(out.steps)
   if (o.steps !== undefined) out.stepsFrom = r.by ?? 'ai'
+  if (spellings?.length) out.spellings = joinSpellings(d.spellings, spellings)
   return out
 }
 

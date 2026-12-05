@@ -11,8 +11,11 @@
 //               common word (`Head`, `Journal`), a group (`Goblins`, `Various Troopers`)
 //   spell       a spell's name where an item goes (the page names the spell, no scroll page exists)
 //   not an NPC  an item, a note or a quest page written where an NPC goes (a faction: an NPC's name)
-//   place       a place inside a zone, a short form or a misspelling: an alias in src/shared/zones.ts fixes it
+//   place       a place inside a zone or a short form: an alias in src/shared/zones.ts fixes it (a slip of a zone's name: the spelling step, or a reader's `spellings`)
 //   wiki gap    a proper name no page of our data carries: a page to write, or a scrape to widen
+// Then "Likely misspellings": each item, NPC or zone name left (not a spell, a group or a name of another kind) that a record
+// of ours is close to by questResolve.ts `spellingClose` (`NameIndex.near`), with the quest pages and the
+// `prepare --pages=` line that sends them to a reader, who may confirm one in `spellings` (READER.md).
 // docs/community/agent/QUEST_REVIEW.md, "Names our data spells otherwise".
 
 import { readFileSync } from 'node:fs'
@@ -21,7 +24,8 @@ import { fileURLToPath } from 'node:url'
 import { isMain } from './sources/isMain'
 import { itemNameIndex } from './sources/questItemPack'
 import { npcMiss } from './sources/questNpcPack'
-import { buildQuestPack, ITEM_WHERE_FILE } from './sources/questPack'
+import { buildQuestPack, ITEM_WHERE_FILE, nameIndexes } from './sources/questPack'
+import { spellingKey } from './sources/questResolve'
 import { questFactionName, squashFactionName } from '../src/shared/quests/questFactionNames'
 import type { QuestPack } from './sources/questPack'
 import { readQuestPackInputs } from './sources/questPackInputs'
@@ -77,13 +81,14 @@ function questsNaming(pack: QuestPack, has: (json: string) => boolean): string[]
 
 function itemWhy(name: string, ambiguous: boolean, spells: ReadonlySet<string>): Why {
   if (ambiguous) return 'ambiguous'
-  if (spells.has(name.replace(/^(?:spell|song): /i, '').toLowerCase())) return 'spell'
+  // a spell by questResolve.ts's spelling key: `Atol's Spectral Shackles` is the spell `Atol`s Spectral Shackles`
+  if (spells.has(spellingKey(name.replace(/^(?:spell|song): /i, '')))) return 'spell'
   return isGenericItem(name) ? 'generic' : 'wiki gap'
 }
 
 function unresolvedItems(inp: QuestPackInputs, pack: QuestPack): Unresolved[] {
   const items = itemNameIndex(inp.items, inp.names)
-  const spells = new Set(readSpells().map((s) => s.toLowerCase()))
+  const spells = new Set(readSpells().map(spellingKey))
   return Object.entries(pack.items)
     .filter(([, info]) => info.noPage)
     .map(([name]) => ({ kind: 'item', name, why: itemWhy(name, items.resolve(name)?.ambiguous !== undefined, spells), quests: questsNaming(pack, (j) => j.includes(JSON.stringify(name))) }))
@@ -151,11 +156,43 @@ export function unresolvedMarkdown(list: readonly Unresolved[]): string {
   return lines.join('\n')
 }
 
+export interface NearMiss {
+  kind: 'item' | 'npc' | 'zone'
+  name: string
+  records: string[]
+  quests: string[]
+}
+
+/** What is no misspelling: a spell, a group a step finds several records for, a name of another kind. A generic word stays in: the closeness rule alone keeps `letter` out and lets `strathebone spider` in. */
+const NOT_MISSPELT: ReadonlySet<Why> = new Set<Why>(['spell', 'ambiguous', 'not an NPC', 'not a faction'])
+
+/** The names left that a record of ours is close to (`NameIndex.near`): what a reader's `spellings` may settle. */
+export function nearMisses(inp: QuestPackInputs, list: readonly Unresolved[]): NearMiss[] {
+  const ix = nameIndexes(inp)
+  return list.flatMap((u): NearMiss[] => {
+    if (u.kind === 'faction' || NOT_MISSPELT.has(u.why)) return []
+    const records = ix[u.kind].near(u.name).map((r) => r.name)
+    // a name only the infobox writes (giver, related NPCs) is the catalog's: its page is the quest to read
+    const quests = u.quests.length > 0 ? u.quests : inp.quests.filter((q) => [q.giver, ...(q.relatedNpcs ?? []), q.startZone, ...(q.relatedZones ?? []), ...(q.requiredItems ?? [])].includes(u.name)).map((q) => q.page)
+    return records.length === 0 ? [] : [{ kind: u.kind, name: u.name, records, quests }]
+  })
+}
+
+export function nearMarkdown(near: readonly NearMiss[]): string {
+  const pages = [...new Set(near.flatMap((n) => n.quests))].sort()
+  const lines = [`### Likely misspellings (${String(near.length)} names on ${String(pages.length)} pages)`, '']
+  for (const n of near) lines.push(`- ${n.kind} **${n.name}** -> ${n.records.join(' | ')}${n.quests.length > 0 ? ` (${n.quests.join('; ')})` : ''}`)
+  if (pages.length > 0) lines.push('', `bash scripts/community/quest-review.sh prepare --audit=0 --pages="${pages.join(',')}"`)
+  return `${lines.join('\n')}\n`
+}
+
 function main(): void {
   const inp = readQuestPackInputs(ROOT)
   const where = JSON.parse(readFileSync(join(ROOT, ITEM_WHERE_FILE), 'utf8')) as Parameters<typeof buildQuestPack>[1]
   const pack = buildQuestPack(inp, where, readQuestReviews(ROOT))
-  process.stdout.write(unresolvedMarkdown(unresolvedNames(inp, pack)))
+  const list = unresolvedNames(inp, pack)
+  process.stdout.write(unresolvedMarkdown(list))
+  process.stdout.write(nearMarkdown(nearMisses(inp, list)))
 }
 
 if (isMain(import.meta.url)) main()

@@ -27,6 +27,7 @@ Checklist form: the `quest-review` skill (`.claude/skills/quest-review/SKILL.md`
 - Validation (D14, amended after the trial): a name NOT ON THE PAGE is an invention and rejects
   the reading. A name on the page that our data lacks is kept as the page writes it and listed as
   `unresolved`; a count the page does not state with the item is dropped and listed there too.
+  A misspelling claim (`spellings`, 2026-12-05): "Names our data spells otherwise" below.
 - A step's `factions` and `warn` (D20). The rules fill them first, no model
   (`questStepFacts.ts`): a kill takes its mob page's hits (`from: 'mob'`), receipt lines under one
   turn-in go on that give step, a quest's only hand-in takes the catalog's hits, a closed danger
@@ -209,8 +210,10 @@ git add scripts/sources/quest-review docs/community/ai-usage/ledger.jsonl src/re
   the audit's error rate and, per wrong audit page, the differences ("signal to add?").
 - `retired: <page>`: the rules now agree; the override became a stamp.
 - Every LIVE override: page, by, reason, revision, note, `unresolved` when any, its eqlwiki edit
-  link, then `wikiFix`. Hand these to the owner as the wiki edit list, the edit link above each
-  suggested text.
+  link, then `wikiFix`, then one `wikiFix (spelling)` line per accepted misspelling claim ("write
+  [[Shamus Felligan]] where the page writes "Seamus Felligan""). Hand these to the owner as the wiki
+  edit list, the edit link above each suggested text. Once the page is fixed its revision moves and
+  the claim goes with the old reading (a fixed spelling needs none).
 - `unresolved` (advisory, never a rejection): `npc "lizardman": not in our data` means the page
   names it and our data has no page of that name: usually a Wiki Gaps row (a page the wiki or our
   scrape lacks), sometimes a spelling the parser should fold (a redirect). `count N of "X": ...
@@ -245,7 +248,7 @@ data ships and stays hidden by the era rule until Kunark is in (D13).
   export would write, per page, the hand-in (NPC, items, time) and its faction lines as `evidence`, the
   step it proves as the override's `factions`; trade and faction lines are already on the allowed list.
 
-## Names our data spells otherwise (2026-12-02)
+## Names our data spells otherwise (2026-12-02; misspellings 2026-12-05)
 
 A reader writes a name as the page does (`bandage` for the item `Bandages`, `Mistmoore`,
 `TempleofSolusekRo`). The pack resolves it with no model (`scripts/sources/questResolve.ts`), the same
@@ -253,16 +256,58 @@ way for rule-read and override steps:
 
 - Order: exact, case (MediaWiki's title folding, so before a redirect), the redirect cache, a link's
   `#fragment`, a leading a / an / the, the last word singular or plural (items and NPCs only), spacing
-  and punctuation ignored (zones only, as `zoneKey` folds them). The
-  first step that finds anything decides; two different records at that step is AMBIGUOUS and the
+  and punctuation ignored (zones only, as `zoneKey` folds them), then SPELLING (items, NPCs, zones;
+  `spellingKey`): a possessive `'s` dropped or added, quotes and punctuation ignored, a / an / the
+  anywhere, every word singular, `3rd` read as `third`, spaces ignored; zones also in any word order.
+  The first step that finds anything decides; two different records at that step is AMBIGUOUS and the
   name stays unresolved.
-- Items and NPCs keep the page's spelling on the step (D14, and step ids stay put); the record's facts
+- Items and NPCs found by the steps up to `spacing` keep the page's spelling on the step (D14, and step
+  ids stay put; a misspelling is shown by our name, below); the record's facts
   ride on the name's info: `QuestItemInfo.page` / `QuestNpcInfo.page` name the page found, sources,
   zone and position come from it. An NPC found by a looser spelling (page title with the article off,
   a plural) counts only when the quest's zones settle ONE page, a single page too (`Mammoths` is not
   the Surefall Glade `Mammoth`).
 - A step zone is rewritten to the zone table's name (`withResolvedNames`, questPack.ts:
   `zoneEntryFromCatalog`, then the redirect cache: `Everfrost` is `Everfrost Peaks`).
+- A MISSPELLING (owner 2026-12-05: "correct typo's and other issues the users put into the guide") found
+  by the spelling step or a reader's accepted claim resolves to OUR record, through the paths the app
+  already has (no new look):
+  - an NPC or zone is written as the record's name in the shipped pack (`withFixedNames`, the pack's
+    last name step: step `npc` and `zone`, say-line `npc`), so its links and map pin show it;
+  - an ITEM keeps the page's spelling on the step: a graph node is keyed by its item's name, and a
+    rename would move a player's saved tick to an Old step (coordinator, 2026-12-05: no loss of
+    progress). Its info carries `page` (the record), so the item card, the wiki link, the sources and a
+    held count by the game's name are the record's (`recordFor`, `questItemAliases`);
+  - no step id moves (an id hashes part + text) and no node key moves: `tests/questPackSpelling.test.mts`
+    builds the real pack with and without the rename and checks ids, node keys and saved ticks.
+  The page's words stay in the step's `text` ("The page says"). A name only the catalog writes (giver,
+  required items) gets `page` on its info the same way. The page's list rides as `QuestDetail.spellings`
+  at build time only (never in the files; outside `rulesHash`: no stored hash moved). The review's corpus
+  builds with `fixSpellings: false`: its steps keep the page's spelling, as a reading writes them.
+  Measured 2026-12-05: the spelling step settles 14 names (items `Sleepers Key`, `Falchion of the
+  Koada`Vie`, `Scout Cape`, `Small Pieces of Ore`, `Piece of Medallion`: now with the record's sources
+  and card; NPCs `Neuven F'Lok`, `Will O Wisp`, `Ytyrs the Reborn` and zones `Karnors's Castle`, `West
+  Karanas`, `Qeynos North`, `Qeynos South`, `Neriak 3rd Gate`: shown by our name on 7 pages; the
+  catalog's `Firebeetles`: `page`). Against the trunk pack: 0 of 5563 step ids, 0 node keys, 0 saved
+  ticks moved; 0 rule hashes moved.
+- A slip no fold settles (`Seamus Felligan`, `Fironia Vie`) is a reader's call (READER.md `spellings`:
+  `{ kind, page, means }`). `prepare` puts `near` in the work file: names of the rules, the infobox, the
+  page's links and its stored review that no step finds, each with the records `NameIndex.near` finds
+  close. Validation: the page's spelling on the page (hard); `means` a record of ours of that kind (hard,
+  `recordsOf`, never the catalog's own spelling); a page spelling that is ours already, or one not
+  `spellingClose`, dropped and listed. `spellingClose`, the stated rule: the spelling key or the word
+  order meets, or word by word each word is the record's or a slip keeping its first letter (no slip
+  in 4 letters or fewer or a number, 1 edit up to 7 letters, 2 beyond, or the same letters moved:
+  `Fironia` / `Firiona`). Compare: a claim the rules lack is additive (an override, no judge); one the
+  rules read as another record contradicts; a rule-found spelling the reading leaves out is no claim.
+  The store joins a claim to the rules' own (the claim wins); it retires as any override does.
+- The in-our-data checks (`unresolved`) fold as the pack does (2026-12-05; before, they read exact
+  names and redirects only): `recordsOf` / `resolverFor` take questResolve.ts's tables (`indexes` on
+  the page context) and a faction through `questFactionName` + `squashFactionName` (`knowsFaction`).
+  Measured on the store that day: of 481 stored `not in our data` lines, the faction fold settles 30
+  of 35 (`TempleofSolusekRo`, `ShadowedMen`, ...) and the resolve tables 64 more (zones 31: mostly
+  redirects `Mistmoore`, `Everfrost`; NPCs 15 and items 18: plurals, articles); a stored line goes when
+  its page is decided again.
 - A faction name keeps the page's spelling (D14). Every lookup reads it through
   `questFactionName` (src/shared/quests/questFactionNames.ts): the `(Faction)` suffix off, then a
   committed alias table whose every row a committed source proves (a wiki redirect to the faction
@@ -273,7 +318,9 @@ way for rule-read and override steps:
   `Permafrost` and `Dalnir`, the mob catalog's spellings); `prepare` re-compares those with no model.
   `compare` keys factions spacing-insensitively (`TempleofSolusekRo` is `Temple of Solusek Ro`).
 - What is left: `npx tsx scripts/quest-unresolved.mts` (wiki gap / generic / ambiguous / spell / not an
-  NPC / place), kept in `../audits/2026-12-02-quest-data.md` for the Wiki Gaps list.
+  NPC / place), kept in `../audits/2026-12-02-quest-data.md` for the Wiki Gaps list. Its last section,
+  "Likely misspellings", lists the names a record is `spellingClose` to and prints the
+  `prepare --audit=0 --pages=...` line that reads their pages (5 names on 5 pages on 2026-12-05).
 
 ## Parser rules the first review's overrides asked for (2026-12-02 data pass)
 
@@ -351,7 +398,7 @@ overrides are skipped and counted.
 - `scripts/sources/questReviewRun.ts`: `prepare`, `compare`. `questReviewCollect.ts`: `collect`, `status`, `rehash`, `owner`.
 - `scripts/sources/questReviewWork.ts`: scratch paths, run state, corpus, ledger.
 - `scripts/sources/questReviewStore.ts`: the review files, `applyQuestReviews`.
-- `scripts/sources/questResolve.ts`: a name as the page spells it, found in our data; `scripts/quest-unresolved.mts`: what is left.
+- `scripts/sources/questResolve.ts`: a name as the page spells it, found in our data; the spelling step, `spellingClose`, `NameIndex.near`; `scripts/quest-unresolved.mts`: what is left and the likely misspellings.
 - `scripts/sources/quest-review/<pageid>.json`: the store (committed). `READER.md`, `JUDGE.md`: the briefs.
 - `scripts/sources/cache/quest-review/{todo,out,judge,final,witness}/`, `run.json`: scratch (gitignored;
   `collect` empties all but `witness/`).
