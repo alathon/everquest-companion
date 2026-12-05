@@ -2619,6 +2619,11 @@ Laws
 - A combine whose result the page says to hand in makes the result the hand-in (`questCombine.ts`,
   `questHandIns.ts withCombines`); a hand-in's `(made via ...)` bracket is no hand-in. Not on checklist
   pages, pages whose steps give, or `... Quests` pages (several quests share them).
+- A combine's ingredients are its needs (owner 2026-12-05, F6): a combine step whose result has ONE items.json recipe
+  takes it (`withRecipeNeeds`, questCombine.ts; summed quantities, an item container added, a station not) when the
+  line's linked ingredients are all in it, on rule-read steps and on an applied override's steps alike. The quest
+  review's bar weighs every override difference (QUEST_REVIEW.md "THE BAR"); a FACT-only override is
+  `override.stepFacts`, applied by rule step id (`withStepFacts`, questReviewStore.ts).
 - A kill with its drops listed under it yields them (Malkil 2026-12-05, Magician Epic: `Kill [[A Magician]]
   ... until you have the:` drew a kill step beside four item steps it duplicated). `yieldLists`
   (questSteps.ts) puts the items in the kill's `receives`; the list lines are no steps. Only a kill that

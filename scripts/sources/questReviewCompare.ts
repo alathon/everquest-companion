@@ -115,7 +115,9 @@ function compareNeeds(at: Where, read: readonly QuestItemNeed[], rules: readonly
     if (!r) add(out, { field, change: 'extra', additive: true, what: `${label}${n.item}${n.count ? ` x${String(n.count)}` : ''} the rules lack` }, weigh('extra', key, n.count))
     else if (n.count !== r.count) {
       const additive = r.count === undefined
-      add(out, { field, change: 'different', additive, what: `${label}${n.item}: count ${String(n.count ?? 'unstated')} against the rules' ${String(r.count ?? 'unstated')}` }, weigh('different', key, n.count))
+      // a count the reading leaves unstated is no claim (validation drops one the page does not state; a recipe's count)
+      const w: Weight = n.count === undefined ? ['minor', 'a count left unstated'] : weigh('different', key, n.count)
+      add(out, { field, change: 'different', additive, what: `${label}${n.item}: count ${String(n.count ?? 'unstated')} against the rules' ${String(r.count ?? 'unstated')}` }, w)
     }
   }
   for (const [key, r] of b) if (!a.has(key)) add(out, { field, change: 'missing', additive: false, what: `${label}drops ${r.item}` }, weigh('missing', key))
@@ -478,7 +480,8 @@ function compareStepItems(cx: Cx, label: string, s: Step, r: Step): void {
     return bar.readConsumed.has(key) ? ['fact', 'a yield a later step uses'] : ['minor', 'a reward on a step']
   }
   compareNeeds({ field: 'steps', label: `${label}gives `, weigh: always(['serious', 'a handed item']) }, s.gives ?? [], r.gives ?? [], out)
-  compareNeeds({ field: 'steps', label: `${label}needs `, weigh: needs }, s.needs ?? [], r.needs ?? [], out)
+  // a combine that states no ingredients makes no claim about them (the briefs asked for none before 2026-12-05)
+  if (s.kind !== 'craft' || (s.needs ?? []).length > 0) compareNeeds({ field: 'steps', label: `${label}needs `, weigh: needs }, s.needs ?? [], r.needs ?? [], out)
   compareNames({ field: 'steps', label: `${label}receives `, weigh: receives }, s.receives ?? [], r.receives ?? [], out)
 }
 

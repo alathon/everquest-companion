@@ -393,6 +393,28 @@ all 913 pages, the stored reviews re-compared by `prepare` with no model):
     kill yielding the Full Pack, where the earlier judge had a separate combine step taking the Sarnak Head
     Pack.
 
+- 2026-12-05 (owner F6, audit B9): a combine's ingredients are its needs (questCombine.ts `withRecipeNeeds`). A
+  combine step (or a plain line that says combine and yields one item) whose result has ONE items.json recipe takes
+  it as `needs` (summed quantities, the container when it is an item one holds: `Tome Binder`, never `Dalnir
+  Forge`), when the line's own linked ingredients are all in it (a leading article ignored); else the line's links
+  stand. Runs on the rule-read steps (`DetailContext.recipesOf`) and on an applied override's own steps (questPack.ts
+  `withOverrideRecipes`). The step reader reads a combine's result after `to craft`, `for [[X]]`, `into`
+  (`COMBINE_RECEIVE_RE`). READER.md and JUDGE.md: "a combine stays its own step; its ingredients are its needs". The
+  compare: a combine that states no ingredients makes no claim about them, and a count a reading leaves unstated is
+  MINOR (validation drops a count the page does not state). Measured: 28 pages changed in the pack; 22 only gained a
+  combine's result and ingredients (8 of Totemic Armor's "Make or buy" steps now carry the smithing recipe); 1
+  override retired (Bone Granite Powder Quest). Not by rule: Crusader's Tests' Sarnak Head Pack combine (its line
+  names no result and Full Pack of Sarnak Heads has no recipe), Monk Shackle Quests' Full Sack for Master and Pebble
+  Filled Box (no recipe), and a prose combine not on a step line (`handedCombines` still writes no step).
+  - Six judged rulings went stale with the moved rules on contradictions the judge had ruled on before (another zone,
+    kind, gate, say), so by the policy above they wait for a judge and show their rule-read steps until then:
+    Crusader's Tests, Peacekeeper Staff Quest, Rogue Redemption, The Bones of Darak Lightforge (`prepare --audit=0`,
+    `compare`, one Sonnet batch, ~46k tokens of work files), Monk Shackle Quests (`prepare --audit=0 --era=kunark`,
+    one batch, ~18k), Coldain Ring Quests (a later-era page no `--era` covers; `prepare --pages="Coldain Ring
+    Quests"` reads it afresh). Once ruled again, the judge's combines take their recipes by rule (Monk Shackle Quests:
+    Full First Rite Pack, Iksar Left Hand, Coppernickel Key; Crusader's Tests: Magically Locked Tome, Stupendous Tome,
+    Greenmist Khukri Blade).
+
 ## When the bar or the decide rules change
 
 `bash scripts/community/quest-review.sh redecide` once (no model): every AI review at the page's current revision and

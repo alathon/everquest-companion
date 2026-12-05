@@ -60,6 +60,8 @@ You are given a list of work files (`.../quest-review/todo/<pageid>.json`). Each
   `... and loot`, over a list of item lines) is ONE step: the kill, with every listed item in its
   `receives`. The list lines are no steps of their own. What a kill drops is never its `needs`: on a
   kill, `needs` would say the player must bring those items before the kill.
+- A combine stays its own step; its ingredients are its needs (a `craft` step: what goes in, the container
+  too, in `needs`; what comes out in `receives`), never folded into a kill or a hand-in.
 - `text`: the act only, what the player does ("Hand the Rusty Key to Old Tobin"). Never append what the NPC says or does in reply, what it hands back (`receives` says
   it), or the page writer's own tale ("; she sends you to ...", "; he thanks you", "the author got no
   reward").
