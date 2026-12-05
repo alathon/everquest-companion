@@ -1,11 +1,12 @@
 // buffTrust.ts — WHOSE SPELL IS THIS, AND WHOSE DURATION ARE WE ENTITLED TO LEARN FROM (JOS-140).
 //
-// The buffs/debuffs model has exactly one way in: a landing sentence is admitted only when a CAST
-// LINE anchors it (ruling 2). This module is the vocabulary of that anchor — who the caster of an
-// anchor may be, and the one preference that widens it.
+// Cast attribution requires an anchor. This module defines who may supply that anchor and the
+// preferences that widen it. Separately, a unique beneficial landing explicitly on the player
+// can be tracked without a known caster, including instant item effects. Those rows carry
+// Unknown source and never teach a caster duration or borrow the player's learned cast rank.
 //
-// THE DEFAULT IS YOU AND NOBODY ELSE. EQ prints a landing sentence as a BROADCAST: `<mob> has been
-// mesmerized.` and `<ally> is resistant to magic.` name no caster at all, so in a crowded zone the
+// THE DEFAULT FOR NAMED CAST ATTRIBUTION IS YOU AND NOBODY ELSE. Landing broadcasts such as
+// `<mob> has been mesmerized.` and `<ally> is resistant to magic.` name no caster, so in a crowded zone the
 // only thing separating your work from a stranger's is that you have a `You begin casting <X>.`
 // line and they do not. That is the whole of `SELF_CASTER`, and it is why the externals list ships
 // EMPTY: an allowlist is the user saying "this person is in my group and I want their work on my

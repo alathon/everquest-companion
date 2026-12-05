@@ -24,7 +24,7 @@ use crate::modules::buffs_instance_rules::{
 };
 use crate::modules::buffs_shapes::{
     instance_entity_key, instance_key, instance_spell_key, spell_key, BuffClass, Disposition,
-    DurationSample, LAND_TIMEOUT_MS, MAX_SAMPLE_MS, SELF_CASTER, SELF_KEY,
+    DurationSample, LAND_TIMEOUT_MS, MAX_SAMPLE_MS, SELF_CASTER, SELF_KEY, UNKNOWN_CASTER,
 };
 use crate::modules::buffs_stats::SpellStats;
 use crate::modules::buffs_view::{build_active, ActiveBuff, ActiveSpec};
@@ -316,8 +316,11 @@ impl BuffInstances {
         {
             let record = self.open.get_mut(&i_key).expect("just opened");
             // A family never mints — we do not know which spell it was — so its landings open
-            // contaminated.
-            record.group.land(spec.ts, spec.candidates.is_some());
+            // contaminated. An unknown caster likewise cannot teach a duration.
+            record.group.land(
+                spec.ts,
+                spec.candidates.is_some() || caster == UNKNOWN_CASTER,
+            );
         }
         // A permanent self illusion has no expiry to pair with, so it keeps no open record at all.
         if permanent {

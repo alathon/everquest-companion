@@ -15,7 +15,9 @@
 //!      admits anything the burst has not already: a candidate you have ever cast, then one you
 //!      already have up. Failing both the row stays a FAMILY, stating a duration only when every
 //!      candidate agrees on one and on its nature. A family mints nothing into the learner.
-//!   4. Nothing else. An unanchored landing produces nothing.
+//!   4. A unique catalog-beneficial self landing proves the buff, but not who cast it. It draws
+//!      with an unknown source and supplies no rank or learned duration. Every other unanchored
+//!      landing is refused.
 //!
 //! The identity is the DB name and not the cast line's: the anchor and the candidate were matched
 //! under `spell_key`, so they are the same spell by construction and differ only in how the log
@@ -23,7 +25,7 @@
 
 use crate::event::{Event, Key};
 use crate::modules::buff_anchors::{anchor_key_of, CastAnchors};
-use crate::modules::buffs_shapes::{spell_key, SELF_CASTER};
+use crate::modules::buffs_shapes::{spell_key, SELF_CASTER, UNKNOWN_CASTER};
 use crate::spell_facts::{Nature, SpellFacts};
 use eqlog::names::id_key_ref;
 use std::borrow::Cow;
@@ -270,7 +272,14 @@ pub fn admit_landing(
     }
     // `attribute` reports `unnamed` for every candidate under a burst, so asking with the first one
     // is asking about the burst.
-    let burst = anchors.attribute_key(&keyed.anchor_key(0), ts)?;
+    let Some(burst) = anchors.attribute_key(&keyed.anchor_key(0), ts) else {
+        return (target == "self"
+            && cands.len() == 1
+            && facts
+                .get(&keyed.spell_keys[0])
+                .is_some_and(|s| s.nature == Nature::Beneficial))
+        .then(|| resolved(&cands[0], UNKNOWN_CASTER, None));
+    };
     if !burst.unnamed {
         return None;
     }
