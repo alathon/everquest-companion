@@ -30,5 +30,6 @@ export const CAPTURED_MODULES: readonly string[] = [
   'bazaar',
   'gaps',
   'hails',
+  'crawlKills',
   'eventFeed'
 ]

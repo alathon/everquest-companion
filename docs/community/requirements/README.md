@@ -42,6 +42,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | cursor-ring.md | Cursor ring overlay | `preferences`, `overlays` |
 | deps-refresh.md | Dependency updates | - |
 | drop-db-submit.md | Sending drops to the drop database | `mobs` (and `src/main/dropObs`) |
+| dungeon-crawl-kills.md | Dungeon Crawl kill tracker: kills out of the count needed, guards counted, NPC pets not | - (engine `crawl_kills.rs`, `shared/crawlKills.ts`), `overlays`, `overview` |
 | exaltation-clarity.md | Socket and exaltation rows | `character` |
 | expansions-era.md | Expansions the player chooses; the era | `unlocks`, `preferences` |
 | faction-tab.md | Faction tab | `factions` |

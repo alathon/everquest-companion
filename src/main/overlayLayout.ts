@@ -195,15 +195,26 @@ const BANNER_TOP_FRACTION = 1 / 3
  * tall card would become the size of every empty window from then on.
  */
 export function overlayDefaultSize(kind: OverlayKind, workArea?: Bounds): Size {
-  if (kind === 'toast') return { ...TOAST_SIZE }
-  if (kind === 'alertBanner') return { ...BANNER_SIZE }
-  if (kind === 'conCard') return { ...CON_CARD_SIZE }
-  if (kind === 'swing') return { ...SWING_SIZE }
-  if (kind === 'statLine') return { ...STAT_LINE_SIZE }
+  const fixed = fixedSizeOf(kind)
+  if (fixed) return { ...fixed }
   if (kind === 'zoneLoot') return workArea ? zoneLootSize(workArea) : { ...ZONE_LOOT_SIZE }
   if (kind === 'spellSet') return workArea ? spellSetSize(workArea) : { ...SPELL_SET_SIZE }
   if (kind === 'quests') return workArea ? questsSize(workArea) : { ...QUESTS_SIZE }
   return workArea ? meterSize(workArea) : { ...DEFAULT_SIZE }
+}
+
+/** The kinds that open at one size whatever the screen: the strips, the swing timer, the stat line
+ *  and the Dungeon Crawl tracker. Built per call, so the constants below it are in scope. */
+function fixedSizeOf(kind: OverlayKind): Size | undefined {
+  const fixed: Partial<Record<OverlayKind, Size>> = {
+    toast: TOAST_SIZE,
+    alertBanner: BANNER_SIZE,
+    conCard: CON_CARD_SIZE,
+    swing: SWING_SIZE,
+    statLine: STAT_LINE_SIZE,
+    crawl: CRAWL_SIZE
+  }
+  return fixed[kind]
 }
 
 /**
@@ -370,6 +381,22 @@ function questsBounds(workArea: Bounds): Bounds {
   }
 }
 
+/** The Dungeon Crawl kill tracker (owner, 2026-12-04): a count, a bar and two lines. */
+const CRAWL_SIZE: Size = { width: 250, height: 156 }
+
+/** Its first-open placement: LEFT edge, a third of the way down, below the stat line's corner and
+ *  above the swing timer's. */
+function crawlBounds(workArea: Bounds): Bounds {
+  const size = { ...CRAWL_SIZE }
+  const x = workArea.x + MARGIN
+  const y = workArea.y + Math.floor(workArea.height / 3)
+  return {
+    ...size,
+    x: Math.max(workArea.x, Math.min(x, workArea.x + workArea.width - size.width)),
+    y: Math.max(workArea.y, Math.min(y, workArea.y + workArea.height - size.height))
+  }
+}
+
 /** The swing timer's first-open placement: bottom-LEFT, clear of the meter stack, which docks
  *  bottom-right and wraps leftward. */
 function swingBounds(workArea: Bounds): Bounds {
@@ -437,7 +464,7 @@ export function opaqueStripRests(kind: OverlayKind, builtOpaque: boolean | undef
 // So is the stat line (statLineBounds), the Zone & loot list (zoneLootBounds), the Spell set
 // list (spellSetBounds) and the quest list (questsBounds).
 export const METER_KINDS: OverlayKind[] = OVERLAY_KINDS.filter(
-  (k) => !isStripKind(k) && k !== 'swing' && k !== 'statLine' && k !== 'zoneLoot' && k !== 'spellSet' && k !== 'quests'
+  (k) => !isStripKind(k) && k !== 'swing' && k !== 'statLine' && k !== 'zoneLoot' && k !== 'spellSet' && k !== 'quests' && k !== 'crawl'
 )
 
 // ============================================================================================
@@ -609,6 +636,7 @@ export function defaultOverlayBounds(kind: OverlayKind, workArea: Bounds): Bound
   if (kind === 'zoneLoot') return zoneLootBounds(workArea)
   if (kind === 'spellSet') return spellSetBounds(workArea)
   if (kind === 'quests') return questsBounds(workArea)
+  if (kind === 'crawl') return crawlBounds(workArea)
   const size = overlayDefaultSize(kind, workArea)
   // No strip holds a slot in the meter stack, so none consumes an index (METER_KINDS).
   const idx = Math.max(0, METER_KINDS.indexOf(kind))
@@ -659,5 +687,6 @@ export const OVERLAY_TITLE: Partial<Record<OverlayKind, string>> = {
   statLine: 'Stat Line Overlay',
   zoneLoot: 'Zone and Loot Overlay',
   spellSet: 'Spell Set Overlay (beta)',
-  quests: 'Quest Overlay'
+  quests: 'Quest Overlay',
+  crawl: 'Dungeon Crawl Overlay'
 }

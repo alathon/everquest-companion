@@ -91,6 +91,8 @@ export type { LootDisposition, ItemStatBlock }
  *                 (Buffs / Heals / Damage), written by the main window to the storage both windows
  *                 share (shared/spellSetOverlay.ts). A panel that docks like the meters; default off.
  *                 Its menu row says beta.
+ *   - 'crawl' (owner, 2026-12-04): the DUNGEON CRAWL kill tracker, kills out of the count the crawl
+ *                 needs (shared/crawlKills.ts). Its own spot; default off.
  *   - 'quests' (owner, 2026-12-02, plan D30): the QUEST overlay — the open steps of the Quests tab's
  *                 plan as one flat list with their marks and Done boxes, written by the main window
  *                 to the storage both windows share (shared/quests/questOverlay.ts). Its own spot;
@@ -117,9 +119,9 @@ export type { LootDisposition, ItemStatBlock }
  * tests/overlayLayout.test.mts pins both halves.
  */
 // prettier-ignore
-export type OverlayKind = 'fight' | 'overall' | 'events' | 'heal-fight' | 'heal-overall' | 'toast' | 'buffs' | 'debuffs' | 'xp' | 'respawn' | 'alertBanner' | 'conCard' | 'mapPins' | 'skyQuests' | 'gaps' | 'swing' | 'statLine' | 'zoneLoot' | 'spellSet' | 'quests'
+export type OverlayKind = 'fight' | 'overall' | 'events' | 'heal-fight' | 'heal-overall' | 'toast' | 'buffs' | 'debuffs' | 'xp' | 'respawn' | 'alertBanner' | 'conCard' | 'mapPins' | 'skyQuests' | 'gaps' | 'swing' | 'statLine' | 'zoneLoot' | 'spellSet' | 'quests' | 'crawl'
 // prettier-ignore
-export const OVERLAY_KINDS: OverlayKind[] = ['fight', 'overall', 'events', 'heal-fight', 'heal-overall', 'toast', 'buffs', 'debuffs', 'xp', 'respawn', 'mapPins', 'skyQuests', 'gaps', 'swing', 'statLine', 'zoneLoot', 'spellSet', 'quests', 'alertBanner', 'conCard']
+export const OVERLAY_KINDS: OverlayKind[] = ['fight', 'overall', 'events', 'heal-fight', 'heal-overall', 'toast', 'buffs', 'debuffs', 'xp', 'respawn', 'mapPins', 'skyQuests', 'gaps', 'swing', 'statLine', 'zoneLoot', 'spellSet', 'quests', 'crawl', 'alertBanner', 'conCard']
 
 /** True for the two HEALING overlay kinds (they render HealMeter, not OverlayMeter). */
 export function isHealOverlayKind(kind: OverlayKind): boolean {

@@ -49,6 +49,8 @@ import { useExpansionPrefsFeed } from '../lib/useMetInLog'
 //   'quests'                          → the quest overlay (owner, 2026-12-02, plan D30): the Quests
 //                                       tab plan's open steps, written by the main window to the
 //                                       storage both windows share (shared/quests/questOverlay.ts)
+//   'crawl'                           → the Dungeon Crawl kill tracker (owner, 2026-12-04): kills
+//                                       out of the count the crawl needs (CrawlOverlay.tsx)
 //   'swing'                           → the swing timer (owner, 2026-10-29): your observed weapon
 //                                       swing cadence and a bar to the next swing
 //   everything else                   → the damage meter (fight / zone selection lives inside)
@@ -74,6 +76,7 @@ const StatLineOverlay = lazy(() => import('./StatLineOverlay'))
 const ZoneLootOverlay = lazy(() => import('./ZoneLootOverlay'))
 const SpellSetOverlay = lazy(() => import('./SpellSetOverlay'))
 const QuestOverlay = lazy(() => import('./QuestOverlay'))
+const CrawlOverlay = lazy(() => import('./CrawlOverlay'))
 const BuffsOverlay = lazy(() => import('./BuffsOverlay'))
 const HealMeter = lazy(() => import('./HealMeter'))
 const OverlayMeter = lazy(() => import('./OverlayMeter'))
@@ -94,7 +97,8 @@ const SURFACES: Partial<Record<OverlayKind, React.ComponentType>> = {
   statLine: StatLineOverlay,
   zoneLoot: ZoneLootOverlay,
   spellSet: SpellSetOverlay,
-  quests: QuestOverlay
+  quests: QuestOverlay,
+  crawl: CrawlOverlay
 }
 
 function Surface(): React.JSX.Element {

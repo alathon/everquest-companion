@@ -318,6 +318,8 @@ pub const WIRING_ORDER: &[&str] = &[
     "met",
     // Each mob hailed and when, for the Zone & loot overlay's Interaction sort (`hails.rs`).
     "hails",
+    // The Dungeon Crawl kill counter and its completed runs (`crawl_kills.rs`).
+    "crawlKills",
     "eventFeed",
 ];
 
@@ -935,6 +937,7 @@ pub fn registered(deps: ClusterDeps) -> Registry {
     r.register(Box::new(modules::gaps_samples::KillFactionSamplesModule::new()));
     r.register(Box::new(modules::met::MetModule::new(met)));
     r.register(Box::new(modules::hails::HailsModule::new()));
+    r.register(Box::new(modules::crawl_kills::CrawlKillsModule::new(log_name)));
     r.register(Box::new(modules::event_feed::EventFeedModule::sharing(con_marks)));
     r
 }
