@@ -1,8 +1,8 @@
 // maps/world/WorldZones.tsx — the zones in the SVG layer: a bubble per zone with open plan steps (sized by
 // how many, a green arc for the ready ones, the count inside), a dot for every other zone (a diamond for a
-// city, a ring for a dungeon; Ink draws little towers and gates), the route's stop numbers, and the two
-// optional layers' marks (a wish count badge, a ring in the Where to level words). A zone the filters set
-// aside is drawn faint.
+// city, a ring for a dungeon; Ink draws little towers and gates), a dashed ring where the route starts (with
+// Plan quests off: where you stand), the route's stop numbers, and the optional layers' marks (a wish count
+// badge, a ring in the Where to level words). A zone the filters set aside is drawn faint.
 
 import { memo, type JSX } from 'react'
 import { zoneMark, type ZoneMark } from '@shared/worldMap/layout'
@@ -87,6 +87,7 @@ function Dot({ z, ctx }: { z: ZoneDraw; ctx: Ctx }): JSX.Element {
     <>
       <circle r={9} fill="transparent" />
       {shape}
+      {z.start && <circle r={9 / sk} fill="none" stroke={ctx.routeColor} strokeWidth={1.5 / sk} strokeDasharray={`${f(3 / sk)} ${f(3 / sk)}`} data-testid="world-here-ring" />}
     </>
   )
 }

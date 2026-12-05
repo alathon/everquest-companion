@@ -12,12 +12,12 @@ import { afterBack, afterLink, originTop, type NavOrigin } from './navOrigin'
 import type { CombatFocus } from './features/combat/combatFocus'
 import type { MobTarget } from './features/mobs/mobTarget'
 import type { ZoneShort } from '@shared/maps'
-// The Maps tab's zone selection is persisted machine-local state with pin semantics (JOS-97);
-// `openMapZone` writes a pick through the same pure rules the toolbar uses. See the opener's doc.
-import { onPick, saveZoneSelection } from './features/maps/zoneFollow'
-// A one-shot "open the map at this mob" ask rides beside the zone pick (features/maps/mapFocus.ts).
-import { parkMapFocus, type MapFocus } from './features/maps/mapFocus'
-// Which Maps view an arrival opens on (World is the landing view; a zone link lands on the zone's map).
+// THE ONE ZONE ARRIVAL (features/maps/zoneArrival.ts): the zone written as a pick through the toolbar's own rule
+// (JOS-97), the mob to ring when the link carries one, and the Zone view parked, so a zone link lands on that zone's
+// map and never on the World map the nav row opens.
+import { arriveAtZone } from './features/maps/zoneArrival'
+import type { MapFocus } from './features/maps/mapFocus'
+// Which Maps view an arrival opens on (World is the landing view; `openWorldMap` parks it over an older park).
 import { parkMapsView } from './features/maps/mapsSubView'
 // A World map step opens the Quests tab's plan with that step's panel (features/quests/questStepPark.ts).
 import { parkQuestStep } from './features/quests/questStepPark'
@@ -168,31 +168,24 @@ export interface AppRouting {
   openLeveling: (level?: number) => void
   clearLevelFocus: () => void
   /**
-   * The Maps tab, pointed at a zone another surface named (the Gear tab's Zone cells, user ask
-   * 2026-08-17). UNLIKE the openers above there is no focus/nonce pair to hand `MapsView`: which
-   * zone the viewer shows is already persisted machine-local state with pin semantics
-   * (features/maps/zoneFollow.ts, JOS-97), and a cross-view zone link IS a pick — so this writes
-   * the pick through the same pure rule the toolbar's selector uses and switches tabs; the
-   * remount reads it back. Unanchored on purpose: Maps is a tab with no drill and no Back button,
-   * so parking an origin would promise a return nothing on that surface can deliver.
+   * THE ZONE LINK: the Maps tab on the Zone view, on the zone another surface named (the Gear tab's Zone
+   * cells first, user ask 2026-08-17; now every zone name in every tab). Not a focus/nonce pair: which zone
+   * the viewer shows is persisted machine-local state with pin semantics (features/maps/zoneFollow.ts,
+   * JOS-97), and a cross-view zone link IS a pick, so `arriveAtZone` writes it and parks the Zone view
+   * (features/maps/zoneArrival.ts) and the remount reads both back. ANCHORED (owner, 2026-12-04: zone links
+   * go to "the ZONE tab instead for that zone"; Back returns to where the player came from): the tab shows
+   * "Back to <tab>" (MapBack.tsx) and the mouse Back returns. The only door onto Maps that lands on the
+   * World map is the nav row (and `openWorldMap`, which asks for it).
    */
   openMapZone: (zone: ZoneShort) => void
   /**
    * The Maps tab opened AT A MOB'S PIN (the Tradeskills section's "Show on map" beside a merchant;
-   * owner, 2026-11-20: "fully integrated with maps"). `openMapZone`'s arrangement plus a one-shot
-   * ask: the zone is written as a pick, the mob's catalog page is parked in
-   * `features/maps/mapFocus.ts`, and the Maps view takes it once on arrival, then rings that mob's
-   * existing pin and centres on it. Offered only where the Maps tab would draw the pin
-   * (`mapFocus.pinTarget`). ANCHORED, unlike `openMapZone`: the reader left a screen they will
-   * want back, so the origin is parked and the Maps tab shows a Back for this arrival alone.
+   * owner, 2026-11-20: "fully integrated with maps"). `openMapZone`'s arrival plus a one-shot ask:
+   * the mob's catalog page is parked in `features/maps/mapFocus.ts`, and the Maps view takes it once on
+   * arrival, then rings that mob's existing pin and centres on it. Offered only where the Maps tab would
+   * draw the pin (`mapFocus.pinTarget`). Anchored, like `openMapZone`.
    */
   openMapAt: (focus: MapFocus) => void
-  /**
-   * `openMapZone`, ANCHORED: the Quests tab's zone doors (the zone panel's "Open in Maps", the Start
-   * card's "Map"). The reader drilled from a quest they will want back, so the origin is parked as
-   * `openMapAt` parks it; the other tabs keep the unanchored `openMapZone`.
-   */
-  openMapZoneBack: (zone: ZoneShort) => void
   /**
    * The Maps tab's World view, ANCHORED (the Quests plan page's "World map": the plan's route on the map,
    * Back to the plan). World is the landing view anyway; this parks it so a zone parked before is not used.
@@ -341,31 +334,19 @@ export function useAppRouting(view: View, setView: (v: View) => void): AppRoutin
     },
     [linkTo]
   )
-  // Not a FocusSlot: the Maps tab's zone is persisted pin state, so the pick is written first and
-  // the remount reads it back. Unanchored — Maps has no drill and no Back button.
+  // Not a FocusSlot: the Maps tab's zone is persisted pin state, so the arrival is written first
+  // (zoneArrival.ts: the pick, the mob to ring, the Zone view) and the remount reads it back. Anchored
+  // both: every zone link has a way back to the tab it was on.
   const openMapZone = useCallback(
     (zone: ZoneShort) => {
-      saveZoneSelection(onPick(zone))
-      parkMapsView('map')
-      linkTo('maps', false)
-    },
-    [linkTo]
-  )
-  // The zone pick, anchored: the Quests tab's doors want their way back.
-  const openMapZoneBack = useCallback(
-    (zone: ZoneShort) => {
-      saveZoneSelection(onPick(zone))
-      parkMapsView('map')
+      arriveAtZone(zone)
       linkTo('maps', true)
     },
     [linkTo]
   )
-  // The zone pick first, as above; then the mob to ring, taken once by the Maps view as it mounts.
   const openMapAt = useCallback(
     (focus: MapFocus) => {
-      saveZoneSelection(onPick(focus.zone))
-      parkMapFocus(focus)
-      parkMapsView('map')
+      arriveAtZone(focus)
       linkTo('maps', true)
     },
     [linkTo]
@@ -428,12 +409,11 @@ export function useAppRouting(view: View, setView: (v: View) => void): AppRoutin
       openGearSearch,
       openMapZone,
       openMapAt,
-      openMapZoneBack,
       openWorldMap,
       openQuestStep,
       openViewBack
     }),
-    [selectView, nav, spell, mob, quest, level, combat, loot, tradeskill, faction, questPage, openGearSearch, openMapZone, openMapAt, openMapZoneBack, openWorldMap, openQuestStep, openViewBack]
+    [selectView, nav, spell, mob, quest, level, combat, loot, tradeskill, faction, questPage, openGearSearch, openMapZone, openMapAt, openWorldMap, openQuestStep, openViewBack]
   )
 }
 

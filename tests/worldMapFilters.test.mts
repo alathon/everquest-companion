@@ -1,9 +1,13 @@
 // The World map's filters (shared/worldMap/filters.ts; owner 2026-12-04: "we need more filter options to
-// display stuff on the overlay map"): search, ready only, step kind, plan quests, zone level range.
+// display stuff on the overlay map", then "the world map filters appear to relate mainly to plan/quests,
+// which are useless if they are not planning a quest"): search, zone level range, zone type, expansion, on
+// my wish list, good to level now; and with Plan quests on, ready only, step kind, plan quests.
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { NO_WORLD_FILTER, aroundLevel, filterWorld, levelEnd, readWorldFilter, worldBandsByStem, worldFilterCount, worldFilterOn, worldKindsPresent, type FilterCtx, type WorldFilter } from '../src/shared/worldMap/filters'
+import { NO_WORLD_FILTER, aroundLevel, filterWorld, goodToLevel, levelEnd, readWorldFilter, worldBandsByStem, worldFilterCount, worldFilterOn, worldKindsPresent, worldZoneKinds, type FilterCtx, type WorldFilter } from '../src/shared/worldMap/filters'
+import type { LevelHere } from '../src/shared/worldMap/layers'
+import { zoneTypeOf } from '../src/shared/worldMap/net'
 import type { WorldStep } from '../src/shared/worldMap/steps'
 import { readWorldViewPrefs } from '../src/shared/worldMap/viewPrefs'
 
@@ -18,11 +22,12 @@ const STEPS: WorldStep[] = [
 ]
 
 const ZONES = [
-  { id: 'highpass', name: 'Highpass Hold' },
-  { id: 'qeytoqrg', name: 'Qeynos Hills' },
-  { id: 'qeynos', name: 'South Qeynos' },
-  { id: 'lavastorm', name: 'Lavastorm Mountains' },
-  { id: 'befallen', name: 'Befallen' }
+  { id: 'highpass', name: 'Highpass Hold', type: 'outdoor' as const, era: 'classic' as const },
+  { id: 'qeytoqrg', name: 'Qeynos Hills', type: 'outdoor' as const, era: 'classic' as const },
+  { id: 'qeynos', name: 'South Qeynos', type: 'city' as const, era: 'classic' as const },
+  { id: 'lavastorm', name: 'Lavastorm Mountains', type: 'outdoor' as const, era: 'classic' as const },
+  { id: 'befallen', name: 'Befallen', type: 'dungeon' as const, era: 'classic' as const },
+  { id: 'sebilis', name: 'Old Sebilis', type: 'dungeon' as const, era: 'kunark' as const }
 ]
 
 const band = (lo: number, hi: number) => ({ n: 30, typical: [lo, hi] as const, min: lo, max: hi })
@@ -62,7 +67,7 @@ test('search dims the zones it does not find; a zone found by name stays even wi
   assert.ok(!r.dim.has('befallen'))
   assert.ok(r.dim.has('highpass') && r.dim.has('qeynos'))
   const g = run({ q: 'gnoll' })
-  assert.deepEqual([...g.dim].sort(), ['befallen', 'highpass', 'lavastorm'])
+  assert.deepEqual([...g.dim].sort(), ['befallen', 'highpass', 'lavastorm', 'sebilis'])
 })
 
 test('with the Wish list on, a wished item`s name finds the zones it drops in', () => {
@@ -94,12 +99,65 @@ test('level range: zones whose typical band meets it; unknown zones and zoneless
   assert.deepEqual(keys({ lo: 30, hi: 20 }), keys({ lo: 20, hi: 30 }), 'ends out of order read in order')
 })
 
-test('the badge counts the popover`s filters; the search shows itself', () => {
-  assert.equal(worldFilterCount(NO_WORLD_FILTER, ['QA']), 0)
-  assert.equal(worldFilterCount({ ...NO_WORLD_FILTER, q: 'x', ready: true, kinds: ['kill'], quests: ['QA'], lo: 5, hi: null }, ['QA']), 4)
-  assert.equal(worldFilterCount({ ...NO_WORLD_FILTER, quests: ['Gone'] }, ['QA']), 0)
-  assert.equal(worldFilterOn({ ...NO_WORLD_FILTER, q: '  ' }, []), false)
-  assert.equal(worldFilterOn({ ...NO_WORLD_FILTER, q: 'x' }, []), true)
+test('the badge counts the popover`s filters; the search shows itself; quest filters count only with Plan quests on', () => {
+  assert.equal(worldFilterCount(NO_WORLD_FILTER, ['QA'], true), 0)
+  const all: WorldFilter = { ...NO_WORLD_FILTER, q: 'x', ready: true, kinds: ['kill'], quests: ['QA'], lo: 5, hi: null, types: ['city'], eras: ['classic'], wish: true, good: true }
+  assert.equal(worldFilterCount(all, ['QA'], true), 8)
+  assert.equal(worldFilterCount(all, ['QA'], false), 5, 'Plan quests off: the zone filters only')
+  assert.equal(worldFilterCount({ ...NO_WORLD_FILTER, quests: ['Gone'] }, ['QA'], true), 0)
+  assert.equal(worldFilterOn({ ...NO_WORLD_FILTER, q: '  ' }, [], true), false)
+  assert.equal(worldFilterOn({ ...NO_WORLD_FILTER, q: 'x' }, [], false), true)
+  assert.equal(worldFilterOn({ ...NO_WORLD_FILTER, ready: true }, [], false), false, 'a remembered quest filter is off while the plan is not drawn')
+})
+
+test('with Plan quests off (no steps) the zone filters and the search still set zones aside', () => {
+  const r = filterWorld([], { ...NO_WORLD_FILTER, q: 'qeynos' }, CTX)
+  assert.equal(r.steps.length, 0)
+  assert.deepEqual([...r.dim].sort(), ['befallen', 'highpass', 'lavastorm', 'sebilis'], 'Qeynos Hills and South Qeynos stay, by name')
+  const lv = filterWorld([], { ...NO_WORLD_FILTER, lo: 1, hi: 10 }, CTX)
+  assert.deepEqual([...lv.dim].sort(), ['highpass', 'lavastorm'])
+})
+
+test('zone type: city, outdoor, dungeon, plane from the map`s own marks; steps in other zones drop, zoneless steps stay', () => {
+  assert.equal(zoneTypeOf('qeynos', true), 'city')
+  assert.equal(zoneTypeOf('befallen', false), 'dungeon')
+  assert.equal(zoneTypeOf('hateplane', false), 'plane')
+  assert.equal(zoneTypeOf('oot', false), 'outdoor', 'a water zone is outdoor')
+  assert.equal(zoneTypeOf('qeytoqrg', false), 'outdoor')
+  const r = run({ types: ['dungeon'] })
+  assert.deepEqual([...r.dim].sort(), ['highpass', 'lavastorm', 'qeynos', 'qeytoqrg'])
+  assert.deepEqual(r.steps.map((s) => s.key), ['anywhere'])
+  assert.deepEqual(keys({ types: ['city', 'dungeon'] }), ['give', 'anywhere'])
+})
+
+test('expansion: only zones of the eras picked', () => {
+  const r = run({ eras: ['kunark'] })
+  assert.ok(!r.dim.has('sebilis'))
+  assert.ok(r.dim.has('befallen') && r.dim.has('qeynos'))
+  assert.deepEqual(r.steps.map((s) => s.key), ['anywhere'])
+  assert.deepEqual(worldZoneKinds(ZONES), { types: ['city', 'outdoor', 'dungeon'], eras: ['classic', 'kunark'] })
+})
+
+test('on my wish list: only zones where a wished item drops', () => {
+  const wish = new Map([['befallen', [{ item: 'Ghoulbane', itemKey: 'ghoulbane', mob: 'a ghoul' }]], ['highpass', []]])
+  const r = run({ wish: true }, { ...CTX, wish })
+  assert.deepEqual([...ZONES.map((z) => z.id)].filter((z) => !r.dim.has(z)), ['befallen'])
+  assert.deepEqual(r.steps.map((s) => s.key), ['anywhere'])
+})
+
+test('good to level now: on your level or a top pick; with no level known it narrows nothing', () => {
+  const band = { n: 30, typical: [10, 20] as const, min: 10, max: 20 }
+  const lv = (fit: LevelHere['fit'], best?: number): LevelHere => ({ band, fit, ...(best === undefined ? {} : { best }) })
+  assert.equal(goodToLevel(lv('even')), true)
+  assert.equal(goodToLevel(lv('hard', 2)), true, 'a top pick is good even as a reach')
+  assert.equal(goodToLevel(lv('hard')), false)
+  assert.equal(goodToLevel(lv('green')), false)
+  assert.equal(goodToLevel(undefined), false)
+  const levels = new Map([['highpass', lv('even')], ['lavastorm', lv('deadly')]])
+  const r = run({ good: true }, { ...CTX, levels })
+  assert.deepEqual([...ZONES.map((z) => z.id)].filter((z) => !r.dim.has(z)), ['highpass'])
+  assert.deepEqual(keys({ good: true }), STEPS.map((s) => s.key), 'no level yet: nothing set aside')
+  assert.equal(run({ good: true }).dim.size, 0)
 })
 
 test('kinds present, in the filter`s order; level helpers clamp', () => {
@@ -120,8 +178,8 @@ test('bands fold to map stems and skip zones with too little data', () => {
 test('read back: junk is off; unknown kinds drop; levels clamp; remembered with the map`s other choices', () => {
   assert.deepEqual(readWorldFilter(null), NO_WORLD_FILTER)
   assert.deepEqual(readWorldFilter('x'), NO_WORLD_FILTER)
-  const f = readWorldFilter({ q: 'gnoll', kinds: ['kill', 'fly', 'kill'], ready: 'yes', quests: ['QA', 3], lo: -4, hi: 120.6 })
-  assert.deepEqual(f, { q: 'gnoll', kinds: ['kill'], ready: false, quests: ['QA'], lo: 1, hi: 70 })
+  const f = readWorldFilter({ q: 'gnoll', kinds: ['kill', 'fly', 'kill'], ready: 'yes', quests: ['QA', 3], lo: -4, hi: 120.6, types: ['city', 'moon', 'city'], eras: ['kunark', 'luclin'], wish: true, good: 1 })
+  assert.deepEqual(f, { q: 'gnoll', kinds: ['kill'], ready: false, quests: ['QA'], lo: 1, hi: 70, types: ['city'], eras: ['kunark'], wish: true, good: false })
   assert.deepEqual(readWorldViewPrefs(null).filter, NO_WORLD_FILTER)
   assert.deepEqual(readWorldViewPrefs(JSON.stringify({ style: 'ink', filter: { ready: true } })).filter, { ...NO_WORLD_FILTER, ready: true })
 })

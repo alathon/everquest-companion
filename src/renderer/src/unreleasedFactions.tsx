@@ -13,8 +13,9 @@ import type { AppRouting } from './appRouting'
 const LazyFactionsView = lazy(() => import('./features/factions/FactionsView'))
 
 /** The Factions tab — nothing at all on any other view. It takes
- *  the app's router whole (the SpellDrill contract) and hands the tab the two drill-downs its
- *  names link out to: an item's Loot page and a giver's Mobs page. A link IN (`openFactions`, from
+ *  the app's router whole (the SpellDrill contract) and hands the tab the three doors its
+ *  names link out to: an item's Loot page, a giver's Mobs page and a zone's map (the Maps tab's
+ *  Zone view, through the one zone opener, `openMapZone`). A link IN (`openFactions`, from
  *  the Tradeskills route's Faction goal) rides beside them: the faction to find, the way to retire
  *  the ask, and the Back contract. */
 export default function UnreleasedFactionsView({
@@ -33,7 +34,7 @@ export default function UnreleasedFactionsView({
         key={viewKey}
         onOpenLoot={routing.openLoot}
         onOpenMob={routing.openMob}
-        onSelectView={routing.selectView}
+        onOpenMapZone={routing.openMapZone}
         focus={routing.factionFocus}
         focusNonce={routing.factionNonce}
         onFocusConsumed={routing.clearFactionFocus}

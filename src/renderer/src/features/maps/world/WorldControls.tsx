@@ -1,7 +1,8 @@
-// maps/world/WorldControls.tsx — the World map's controls row: where the route starts, the search and the
-// Filters popover (WorldFilters.tsx), the route's order, whether
-// it shows, the map style (Painted, Dark, Parchment, Ink; remembered), the two optional layers (off by
-// default, remembered) and the line settings (WorldLineSettings.tsx).
+// maps/world/WorldControls.tsx — the World map's controls row: the search and the Filters popover
+// (WorldFilters.tsx), the map style (Painted, Dark, Parchment, Ink; remembered), the optional layers (off by
+// default, remembered: Plan quests, Wish list, Where to level), the line settings (WorldLineSettings.tsx),
+// and, while Plan quests is on, where the route starts, its order and whether it shows. The plan's controls
+// come last, so turning the layer on or off never moves a chip under the pointer.
 
 import { useState, type JSX } from 'react'
 import { Box, Chip, IconButton, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup } from '@mui/material'
@@ -31,11 +32,11 @@ function Toggle({ label, on, onClick, testId, title }: { label: string; on: bool
   return <Chip label={label} size="small" variant={on ? 'filled' : 'outlined'} color={on ? 'secondary' : 'default'} onClick={onClick} data-testid={testId} aria-pressed={on} title={title} />
 }
 
-export function WorldControls({ options, start, here, onStart, filters }: ControlsProps): JSX.Element {
+/** Where the route starts, its order and whether it shows: only while Plan quests is on. */
+function PlanControls({ options, start, here, onStart }: Omit<ControlsProps, 'filters'>): JSX.Element {
   const prefs = useWorldPrefs()
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   return (
-    <Stack direction="row" useFlexGap spacing={1.25} sx={{ flexWrap: 'wrap', alignItems: 'center', rowGap: 1 }} data-testid="world-controls">
+    <Stack direction="row" useFlexGap spacing={1.25} sx={{ flexWrap: 'wrap', alignItems: 'center', rowGap: 1 }} data-testid="world-plan-controls">
       <TextField
         select
         size="small"
@@ -53,7 +54,6 @@ export function WorldControls({ options, start, here, onStart, filters }: Contro
           </MenuItem>
         ))}
       </TextField>
-      <WorldFilters {...filters} />
       <ToggleButtonGroup size="small" exclusive value={prefs.mode} onChange={(_e, v: RouteMode | null) => v !== null && setWorldPrefs({ mode: v })} aria-label="Route order">
         {ROUTE_MODES.map((m) => (
           <ToggleButton key={m} value={m} title={MODE_HINT[m]} data-testid={`world-mode-${m}`} sx={{ py: 0.25, textTransform: 'none' }}>
@@ -62,6 +62,16 @@ export function WorldControls({ options, start, here, onStart, filters }: Contro
         ))}
       </ToggleButtonGroup>
       <Toggle label="Route" on={prefs.route} onClick={() => setWorldPrefs({ route: !prefs.route })} testId="world-route-toggle" title="Show the suggested route" />
+    </Stack>
+  )
+}
+
+export function WorldControls({ filters, ...plan }: ControlsProps): JSX.Element {
+  const prefs = useWorldPrefs()
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  return (
+    <Stack direction="row" useFlexGap spacing={1.25} sx={{ flexWrap: 'wrap', alignItems: 'center', rowGap: 1 }} data-testid="world-controls">
+      <WorldFilters {...filters} />
       <ToggleButtonGroup size="small" exclusive value={prefs.style} onChange={(_e, v: WorldStyle | null) => v !== null && setWorldPrefs({ style: v })} aria-label="Map style">
         {WORLD_STYLES.map((s) => (
           <ToggleButton key={s} value={s} data-testid={`world-style-${s}`} sx={{ py: 0.25, textTransform: 'none' }}>
@@ -69,7 +79,8 @@ export function WorldControls({ options, start, here, onStart, filters }: Contro
           </ToggleButton>
         ))}
       </ToggleButtonGroup>
-      <Box sx={{ display: 'flex', gap: 1 }}>
+      <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+        <Toggle label="Plan quests" on={prefs.plan} onClick={() => setWorldPrefs({ plan: !prefs.plan })} testId="world-layer-plan" title="Show your quest plan's steps by zone, and a route through them" />
         <Toggle label="Wish list" on={prefs.wish} onClick={() => setWorldPrefs({ wish: !prefs.wish })} testId="world-layer-wish" title="Mark zones where items on your wish list drop" />
         <Toggle label="Where to level" on={prefs.level} onClick={() => setWorldPrefs({ level: !prefs.level })} testId="world-layer-level" title="Ring zones by how they suit your level" />
       </Box>
@@ -77,6 +88,7 @@ export function WorldControls({ options, start, here, onStart, filters }: Contro
         <TuneIcon fontSize="small" />
       </IconButton>
       <WorldLineSettings anchor={anchor} onClose={() => setAnchor(null)} />
+      {prefs.plan && <PlanControls {...plan} />}
     </Stack>
   )
 }

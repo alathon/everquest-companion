@@ -1,6 +1,6 @@
-// maps/MapBack.tsx — "Back to <tab>" on the Maps tab, for the one arrival that parks an origin:
-// `appRouting.openMapAt` (the Tradeskills section's "Show on map"). Every other way onto this tab
-// (the nav row, `openMapZone`) parks none, so this draws nothing and the tab is as it always was.
+// maps/MapBack.tsx — "Back to <tab>" on the Maps tab, for an arrival that parks an origin: every zone
+// link (`appRouting.openMapZone`, `openMapAt`: the Zone view on that zone; owner, 2026-12-04) and the
+// Quests plan page's "World map" (`openWorldMap`). The nav row parks none, so this draws nothing.
 //
 // The same expression serves the button and the mouse's Back button (`useBackTarget`, JOS-201),
 // and it says where it went (lib/navReturn) so the screen the reader left comes back as it was.

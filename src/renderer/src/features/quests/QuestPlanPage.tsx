@@ -44,6 +44,18 @@ export interface QuestPlanPageProps {
 
 const NO_PLAN: readonly string[] = []
 
+/** The World map's one-shot ask to show the plan (maps/world/worldPlanPark.ts reads it; the same text). */
+const WORLD_PLAN_ASK = 'eq.maps.world.plan-ask'
+
+/** The World map's Plan quests layer is off by default: the plan page's door turns it on for the arrival. */
+function askWorldPlan(): void {
+  try {
+    sessionStorage.setItem(WORLD_PLAN_ASK, '1')
+  } catch {
+    // private mode: the map opens with the player's own layer choice
+  }
+}
+
 /** The mockup's plan section title and its one-line footer. */
 const PLAN_TITLE = 'The plan'
 const PLAN_FOOT = "A step serving several quests is drawn once, its count summed. Conflicts compare each quest's faction losses with the other quests' faction gates."
@@ -61,7 +73,17 @@ function Header({ count, onAdd, onMap }: { count: number; onAdd: () => void; onM
       </Box>
       <Stack direction="row" spacing={1}>
         {onMap !== undefined && (
-          <Button variant="outlined" color="secondary" startIcon={<PublicIcon />} onClick={onMap} data-testid="quest-plan-world" title="The plan's steps and a route on the map of Norrath">
+          <Button
+            variant="outlined"
+            color="secondary"
+            startIcon={<PublicIcon />}
+            onClick={() => {
+              askWorldPlan()
+              onMap()
+            }}
+            data-testid="quest-plan-world"
+            title="The plan's steps and a route on the map of Norrath"
+          >
             World map
           </Button>
         )}

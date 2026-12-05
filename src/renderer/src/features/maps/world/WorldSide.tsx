@@ -1,12 +1,13 @@
 // maps/world/WorldSide.tsx — which side panel the World map shows: the route, or the zone picked. With a
-// filter on, both say how many steps it keeps, with a Clear.
+// filter on, both say how many steps it keeps, with a Clear. With Plan quests off there are no steps and no
+// route: the panel says where you are, the layers' best zones, and the zone picked without its steps.
 
 import { useMemo, type JSX } from 'react'
 import { Box, Button, Typography } from '@mui/material'
 import { REGIONS } from '@shared/worldMap/data'
 import type { LevelHere, WishHere } from '@shared/worldMap/layers'
 import type { WorldNet } from '@shared/worldMap/net'
-import { worldFurther, worldNeighbours, worldStopRows, worldTotals } from '@shared/worldMap/panel'
+import { worldFurther, worldNeighbours, worldPlainRows, worldStopRows, worldTotals } from '@shared/worldMap/panel'
 import type { Route, RouteMode } from '@shared/worldMap/route'
 import { worldLeftovers, worldZoneSteps, type WorldStep } from '@shared/worldMap/steps'
 import { Heading, LevelHereLine, PLAN_COLORS, StepRows, StopCards, WishList, ZoneHeader, ZoneLists } from './WorldPanel'
@@ -14,6 +15,10 @@ import { Heading, LevelHereLine, PLAN_COLORS, StepRows, StopCards, WishList, Zon
 export interface SideProps {
   net: WorldNet
   linked: boolean
+  /** the Plan quests layer is on: steps, the route, the start picker */
+  planOn: boolean
+  /** where the log says you are (a map stem) */
+  here: string | null
   steps: readonly WorldStep[]
   counts: ReadonlyMap<string, { n: number; ready: number }>
   regions: ReadonlyMap<string, number>
@@ -27,6 +32,8 @@ export interface SideProps {
   level?: ReadonlyMap<string, LevelHere>
   /** a filter is on: how many open steps there are in all, and the way to clear it */
   filtered?: { of: number; onClear: () => void }
+  /** zones the search or the zone filters set aside */
+  dim: ReadonlySet<string>
   onSel: (zone: string | null) => void
   onStart: (zone: string) => void
   onJump: (zone: string) => void
@@ -60,12 +67,13 @@ function Totals({ p }: { p: SideProps }): JSX.Element {
   )
 }
 
-function FilterNote({ p }: { p: SideProps }): JSX.Element | null {
+function FilterNote({ p, zones }: { p: SideProps; zones?: number }): JSX.Element | null {
   if (p.filtered === undefined) return null
-  const n = p.steps.length
+  const n = zones ?? p.steps.length
+  const what = zones === undefined ? 'open steps' : 'zones'
   return (
     <Box data-testid="world-filter-note" data-shown={n} sx={{ mt: 1, display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', fontSize: 13, color: 'warning.main' }}>
-      {n === 0 ? 'No steps match the filters.' : `Filtered: ${String(n)} of ${String(p.filtered.of)} open steps shown.`}
+      {n === 0 ? `No ${what} match the filters.` : `Filtered: ${String(n)} of ${String(zones === undefined ? p.filtered.of : p.net.zones.length)} ${what} shown.`}
       <Button size="small" onClick={p.filtered.onClear} data-testid="world-filter-note-clear" sx={{ textTransform: 'none', py: 0 }}>
         Clear filters
       </Button>
@@ -141,20 +149,83 @@ function ZoneCount({ p, zone }: { p: SideProps; zone: string }): JSX.Element {
   )
 }
 
-function ZoneSide({ p, zone }: { p: SideProps; zone: string }): JSX.Element {
+/** Where you stand, with its map: the plain panel's first line, and the zone panel's when you are in it. */
+function HereLine({ p, zone }: { p: SideProps; zone: string }): JSX.Element {
+  const name = p.net.byId.get(zone)?.name ?? zone
+  return (
+    <Box data-testid="world-here" sx={{ mt: 1, display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', fontSize: 13 }}>
+      <span>You are in {name}.</span>
+      {p.sel !== zone && (
+        <Button size="small" variant="outlined" color="secondary" onClick={() => p.onSel(zone)} data-testid="world-here-pick">
+          Show
+        </Button>
+      )}
+    </Box>
+  )
+}
+
+/** A short list of zones to pick, each with a word on the right. */
+function PickRows({ title, rows, onZone, testId }: { title: string; rows: readonly { id: string; name: string; right: string }[]; onZone: (z: string) => void; testId: string }): JSX.Element | null {
+  if (rows.length === 0) return null
+  return (
+    <>
+      <Heading>{title}</Heading>
+      <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }} data-testid={testId}>
+        {rows.map((r) => (
+          <Box component="li" key={r.id}>
+            <Box component="button" type="button" onClick={() => onZone(r.id)} data-testid="world-pick-zone" sx={{ all: 'unset', boxSizing: 'border-box', display: 'flex', width: '100%', gap: 1, px: 1, py: 0.6, borderRadius: 1, cursor: 'pointer', '&:hover, &:focus-visible': { bgcolor: 'action.hover' } }}>
+              <span>{r.name}</span>
+              <Box component="span" sx={{ ...dim, ml: 'auto', whiteSpace: 'nowrap' }}>
+                {r.right}
+              </Box>
+            </Box>
+          </Box>
+        ))}
+      </Box>
+    </>
+  )
+}
+
+/** Plan quests off, no zone picked: where you are, how many zones the filters keep, the layers' best zones. */
+function PlainSide({ p }: { p: SideProps }): JSX.Element {
+  const rows = useMemo(() => worldPlainRows(p.net, { ...(p.wish === undefined ? {} : { wish: p.wish }), ...(p.level === undefined ? {} : { level: p.level }), dim: p.dim }), [p.net, p.wish, p.level, p.dim])
+  return (
+    <Box data-testid="world-plain-panel">
+      <Typography variant="h6" component="h2" sx={{ fontSize: 18 }}>
+        World map
+      </Typography>
+      {p.here !== null && p.net.byId.has(p.here) && <HereLine p={p} zone={p.here} />}
+      <FilterNote p={p} zones={rows.shown} />
+      {!p.linked && <Typography sx={{ ...dim, fontSize: 13, mt: 1 }} data-testid="world-no-links">No zone lines yet: they come from the map files in your EverQuest folder.</Typography>}
+      <PickRows title="Best for your level" rows={rows.picks.map((r) => ({ id: r.id, name: r.name, right: `pick ${String(r.best)}` }))} onZone={p.onSel} testId="world-plain-picks" />
+      <PickRows title="Wished items drop in" rows={rows.wished.map((r) => ({ id: r.id, name: r.name, right: `${String(r.n)} ${r.n === 1 ? 'item' : 'items'}` }))} onZone={p.onSel} testId="world-plain-wished" />
+    </Box>
+  )
+}
+
+/** A zone panel's head: its name and map, then its plan count (Plan quests on) or where you are, and leveling. */
+function ZoneTop({ p, zone }: { p: SideProps; zone: string }): JSX.Element {
   const z = p.net.byId.get(zone)
+  const sub = `${REGIONS[p.regions.get(zone) ?? 3].name}${z?.city === true ? ' · city' : ''}`
+  const level = p.level?.get(zone)
+  return (
+    <>
+      <ZoneHeader name={z?.name ?? zone} sub={sub} onJump={() => p.onJump(zone)} onBack={() => p.onSel(null)} back={p.planOn ? 'Route' : 'Close'} />
+      {p.planOn ? <ZoneCount p={p} zone={zone} /> : zone === p.here && <HereLine p={p} zone={zone} />}
+      {p.planOn && <FilterNote p={p} />}
+      {level !== undefined && <LevelHereLine level={level} onOpenLeveling={p.onOpenLeveling} />}
+    </>
+  )
+}
+
+function ZoneSide({ p, zone }: { p: SideProps; zone: string }): JSX.Element {
   const steps = useMemo(() => worldZoneSteps(p.steps, zone, p.plan), [p.steps, zone, p.plan])
   const near = useMemo(() => worldNeighbours(p.net, zone, p.counts), [p.net, zone, p.counts])
   const further = useMemo(() => worldFurther(p.net, zone, p.counts, { open: (x) => p.net.byId.has(x) }), [p.net, zone, p.counts])
-  const sub = `${REGIONS[p.regions.get(zone) ?? 3].name}${z?.city === true ? ' · city' : ''}`
   const wishes = p.wish?.get(zone) ?? []
-  const level = p.level?.get(zone)
   return (
     <Box data-testid="world-zone-panel" data-zone={zone}>
-      <ZoneHeader name={z?.name ?? zone} sub={sub} onJump={() => p.onJump(zone)} onBack={() => p.onSel(null)} />
-      <ZoneCount p={p} zone={zone} />
-      <FilterNote p={p} />
-      {level !== undefined && <LevelHereLine level={level} onOpenLeveling={p.onOpenLeveling} />}
+      <ZoneTop p={p} zone={zone} />
       {steps.length > 0 && <Heading>Steps here</Heading>}
       <StepRows steps={steps} plan={p.plan} questName={p.questName} onOpenStep={p.onOpenStep} />
       {wishes.length > 0 && <WishList wishes={wishes} onOpenItem={p.onOpenItem} />}
@@ -164,5 +235,6 @@ function ZoneSide({ p, zone }: { p: SideProps; zone: string }): JSX.Element {
 }
 
 export function WorldSide(p: SideProps): JSX.Element {
-  return p.sel !== null && p.net.byId.has(p.sel) ? <ZoneSide p={p} zone={p.sel} /> : <RouteSide p={p} />
+  if (p.sel !== null && p.net.byId.has(p.sel)) return <ZoneSide p={p} zone={p.sel} />
+  return p.planOn ? <RouteSide p={p} /> : <PlainSide p={p} />
 }

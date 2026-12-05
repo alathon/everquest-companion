@@ -1,6 +1,6 @@
 // The Quests tab's Maps doors park their way back (the tester, 2026-12-02: "Open in Maps" and the
-// Start card's "Map" left the tab and the OS back command stayed on Maps). Other tabs keep the
-// unanchored opener; only the Quests tab uses the anchored one.
+// Start card's "Map" left the tab and the OS back command stayed on Maps). Since 2026-12-04 every
+// tab's zone link is anchored: there is one zone opener (tests/zoneLinkOpener.test.mts).
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -10,9 +10,9 @@ const read = (p: string): string => readFileSync(new URL('../' + p, import.meta.
 
 test('the Quests tab opens Maps through the anchored zone opener', () => {
   const tab = read('src/renderer/src/features/quests/QuestsTab.tsx')
-  assert.match(tab, /onOpenMapZone=\{routing\.openMapZoneBack\}/)
+  assert.match(tab, /onOpenMapZone=\{routing\.openMapZone\}/)
   const routing = read('src/renderer/src/appRouting.ts')
-  const body = routing.slice(routing.indexOf('const openMapZoneBack'), routing.indexOf('const openMapAt'))
+  const body = routing.slice(routing.indexOf('const openMapZone'), routing.indexOf('const openMapAt'))
   assert.match(body, /linkTo\('maps', true\)/)
 })
 

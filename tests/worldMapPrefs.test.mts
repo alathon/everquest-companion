@@ -3,6 +3,7 @@
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { WORLD_LINE_DEFAULTS, WORLD_STYLES, WIDTH_RANGE, lineDash, lineGlow, readWorldLinePrefs, resetWorldLines, setWorldLine, worldLines } from '../src/shared/worldMap/linePrefs'
 
 test('every style keeps the route primary: wider than its links and glowing or dashed', () => {
@@ -51,12 +52,15 @@ test('dash and glow follow the type and the glow amount', () => {
   assert.ok(strong !== null && soft !== null && strong.width > soft.width && strong.opacity > soft.opacity)
 })
 
-test('the remembered choices: Painted, Fewest hops, route on, both layers off by default; junk reads as default', async () => {
+test('the remembered choices: Painted, Fewest hops, route on, every layer (Plan quests too) off by default; junk reads as default', async () => {
   const { DEFAULT_WORLD_VIEW, readWorldViewPrefs } = await import('../src/shared/worldMap/viewPrefs')
   assert.deepEqual(readWorldViewPrefs(null), DEFAULT_WORLD_VIEW)
   assert.equal(DEFAULT_WORLD_VIEW.style, 'paint')
+  assert.equal(DEFAULT_WORLD_VIEW.plan, false, 'owner 2026-12-04: the plan is a chip they turn on')
   assert.equal(DEFAULT_WORLD_VIEW.wish, false)
   assert.equal(DEFAULT_WORLD_VIEW.level, false)
+  assert.equal(readWorldViewPrefs(JSON.stringify({ plan: true })).plan, true, 'Plan quests is remembered')
+  assert.equal(readWorldViewPrefs(JSON.stringify({ plan: 'yes' })).plan, false)
   assert.deepEqual(readWorldViewPrefs('{not json'), DEFAULT_WORLD_VIEW)
   const back = readWorldViewPrefs(JSON.stringify({ style: 'ink', mode: 'gain', route: false, wish: true, level: 'yes', lines: { ink: { route: { width: 2 } } } }))
   assert.equal(back.style, 'ink')
@@ -66,4 +70,11 @@ test('the remembered choices: Painted, Fewest hops, route on, both layers off by
   assert.equal(back.level, false)
   assert.equal(back.lines.ink?.route?.width, 2)
   assert.equal(readWorldViewPrefs(JSON.stringify({ style: 'neon' })).style, 'paint')
+})
+
+test('the plan page`s World map turns Plan quests on: the page writes the one-shot key the World view takes', async () => {
+  const { WORLD_PLAN_ASK, takeWorldPlan } = await import('../src/renderer/src/features/maps/world/worldPlanPark')
+  assert.equal(takeWorldPlan(), false, 'no sessionStorage (node): no ask, no throw')
+  const page = readFileSync(new URL('../src/renderer/src/features/quests/QuestPlanPage.tsx', import.meta.url), 'utf8')
+  assert.ok(page.includes(`const WORLD_PLAN_ASK = '${WORLD_PLAN_ASK}'`), 'the same key on both sides (the e2e world-map spec proves the arrival)')
 })

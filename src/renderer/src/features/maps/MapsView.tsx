@@ -506,7 +506,7 @@ export default function MapsView({
   onOpenLeveling,
   onOpenStep
 }: {
-  /** The app's Back contract. An origin is parked only by `openMapAt`; see MapBack.tsx. */
+  /** The app's Back contract. Every zone link parks an origin (appRouting `openMapZone`); see MapBack.tsx. */
   nav: NavBack
   onOpenMob: (t: MobTarget) => void
   onOpenLoot: (name: string) => void

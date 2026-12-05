@@ -1,15 +1,18 @@
-// maps/world/useWorldFilter.ts — the World map's filters over the plan's steps (shared/worldMap/filters.ts):
-// the steps kept, their counts per zone, and the zones set aside. The search is deferred so typing stays
-// smooth; the zone level bands are read only while a level range is set.
+// maps/world/useWorldFilter.ts — the World map's filters (shared/worldMap/filters.ts): the plan's steps kept
+// (none while Plan quests is off), their counts per zone, and the zones set aside. The search is deferred so
+// typing stays smooth; the zone level bands are read only while a level range is set.
 
 import { useDeferredValue, useMemo } from 'react'
 import { metVersion } from '@shared/metInLog'
-import { filterWorld, worldBandsByStem, worldKindsPresent, type WorldFilter, type WorldFiltered } from '@shared/worldMap/filters'
-import type { WishHere } from '@shared/worldMap/layers'
-import { worldStepCounts, type WorldStepKind } from '@shared/worldMap/steps'
+import { filterWorld, worldBandsByStem, worldFilterOn, worldKindsPresent, worldZoneKinds, type WorldFilter, type WorldFiltered, type ZoneType } from '@shared/worldMap/filters'
+import type { LevelHere, WishHere } from '@shared/worldMap/layers'
+import { worldStepCounts, type WorldStep, type WorldStepKind } from '@shared/worldMap/steps'
+import type { ZoneEra } from '@shared/zones'
 import { useTravelEra } from '../useMapData'
 import { zoneBands } from '../zoneBands'
 import type { WorldData } from './useWorldData'
+
+const NO_STEPS: readonly WorldStep[] = []
 
 export interface WorldFilterView extends WorldFiltered {
   /** open and ready steps per zone, kept by the filters (what a bubble counts) */
@@ -18,9 +21,16 @@ export interface WorldFilterView extends WorldFiltered {
   all: Map<string, { n: number; ready: number }>
   /** the step kinds the plan has */
   kinds: WorldStepKind[]
+  /** the zone types and eras the drawn zones have */
+  zoneKinds: { types: ZoneType[]; eras: ZoneEra[] }
 }
 
-export function useWorldFilter(d: WorldData, filter: WorldFilter, wish: ReadonlyMap<string, readonly WishHere[]> | undefined): WorldFilterView {
+export interface FilterLayers {
+  wish?: ReadonlyMap<string, readonly WishHere[]>
+  level?: ReadonlyMap<string, LevelHere>
+}
+
+export function useWorldFilter(d: WorldData, filter: WorldFilter, layers: FilterLayers, planOn: boolean): WorldFilterView {
   const q = useDeferredValue(filter.q)
   const eraOnly = useTravelEra()
   const met = metVersion()
@@ -30,13 +40,17 @@ export function useWorldFilter(d: WorldData, filter: WorldFilter, wish: Readonly
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `met` keys zoneBands' cache of era verdicts
     [ranged, eraOnly, met]
   )
+  const steps = planOn ? d.steps : NO_STEPS
   const f = useMemo(() => ({ ...filter, q }), [filter, q])
+  const { wish, level } = layers
   const out = useMemo(
-    () => filterWorld(d.steps, f, { plan: d.plan, questName: d.questName, zones: d.net.zones, ...(bands === undefined ? {} : { bands }), ...(wish === undefined ? {} : { wish }) }),
-    [d.steps, d.plan, d.questName, d.net, f, bands, wish]
+    () => filterWorld(steps, f, { plan: d.plan, questName: d.questName, zones: d.net.zones, ...(bands === undefined ? {} : { bands }), ...(wish === undefined ? {} : { wish }), ...(level === undefined ? {} : { levels: level }) }),
+    [steps, d.plan, d.questName, d.net, f, bands, wish, level]
   )
   const counts = useMemo(() => worldStepCounts(out.steps), [out.steps])
-  const all = useMemo(() => worldStepCounts(d.steps), [d.steps])
-  const kinds = useMemo(() => worldKindsPresent(d.steps), [d.steps])
-  return { ...out, counts, all, kinds }
+  const all = useMemo(() => worldStepCounts(steps), [steps])
+  const kinds = useMemo(() => worldKindsPresent(steps), [steps])
+  const zoneKinds = useMemo(() => worldZoneKinds(d.net.zones), [d.net])
+  const on = out.on && worldFilterOn(f, d.plan, planOn)
+  return { ...out, on, counts, all, kinds, zoneKinds }
 }

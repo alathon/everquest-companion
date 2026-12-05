@@ -2,8 +2,11 @@
  * Headless Electron integration test for THE WORLD MAP (plans/2026-12-03-quest-map.md): the Maps tab's
  * landing view.
  *
- * WIRING ONLY (WORKFLOW.md, "What belongs in e2e"): the Quests plan page's "World map" opens Maps on the
- * World view with the plan's steps as bubbles; with the map packs junctioned in (`maps: true`) the zone
+ * WIRING ONLY (WORKFLOW.md, "What belongs in e2e"): the Maps tab lands on a plain World map (Plan quests
+ * off by default, no route controls, the plain side panel, the Filters popover with the zone group only, a
+ * zone type filter dims zones); the Quests plan page's "World map" opens Maps on the World view with Plan
+ * quests turned on and the plan's steps as bubbles; turning Plan quests off empties the bubbles and the
+ * route and hides the quest filters; with the map packs junctioned in (`maps: true`) the zone
  * links and the route draw with numbered stops; each of the four styles draws its underlay (Painted
  * first, the default); the line settings change the route live and reset; a step opens its panel on the
  * Quests tab and "Back to Maps" returns to the World map; a zone's "Zone map" jumps to the Zone view and
@@ -39,6 +42,35 @@ async function planQuest(page: Page): Promise<boolean> {
   )
 }
 
+/** The Filters popover's groups: [zone group shown, quest group shown]. */
+async function filterGroups(page: Page): Promise<[boolean, boolean]> {
+  await page.click(sel('world-filters'))
+  await page.waitForSelector(sel('world-filter-panel'), { timeout: 10_000 })
+  return [(await count(page, sel('world-filter-zones'))) === 1, (await count(page, sel('world-filter-quests'))) === 1]
+}
+
+/** Before any plan: the Maps tab lands on a plain World map, and the zone filters work on their own. */
+async function stepPlain(page: Page): Promise<void> {
+  await page.click(sel('nav-maps'), { timeout: 30_000 })
+  const shown = await page.waitForSelector(sel('world-plain-panel'), { timeout: 30_000 }).then(
+    () => true,
+    () => false
+  )
+  const off = await attr(page, sel('world-layer-plan'), 'aria-pressed')
+  const planControls = await count(page, sel('world-plan-controls'))
+  check('the Maps tab lands on a plain World map: Plan quests off, no route controls', shown && off === 'false' && planControls === 0, `panel=${String(shown)} pressed=${String(off)} controls=${String(planControls)}`)
+  const [zones, quests] = await filterGroups(page)
+  check('with Plan quests off the Filters popover shows the zone filters only', zones && !quests)
+  if ((await count(page, sel('world-filter-type-dungeon'))) === 1) {
+    await page.click(sel('world-filter-type-dungeon'))
+    const dimmed = await settle(() => count(page, '[data-testid="world-zone"][data-dim="1"]'), (n) => n > 0, { timeoutMs: 10_000 })
+    const kept = await attr(page, sel('world-filter-note'), 'data-shown')
+    check('a zone type filter dims the other zones with no plan, and the panel counts the zones kept', dimmed > 0 && kept !== null && kept !== '0', `dimmed=${String(dimmed)} kept=${String(kept)}`)
+    await page.click(sel('world-filter-clear'))
+  } else note('no Dungeon chip: the zone type filter was not checked')
+  await page.keyboard.press('Escape')
+}
+
 async function stepOpen(page: Page): Promise<boolean> {
   await page.click(sel('quest-plan-world'))
   const shown = await page.waitForSelector(sel('world-map'), { timeout: 30_000 }).then(
@@ -46,6 +78,7 @@ async function stepOpen(page: Page): Promise<boolean> {
     () => false
   )
   if (!check('the plan page`s World map opens the Maps tab on the World view', shown)) return false
+  check('the plan page`s World map turns Plan quests on', (await attr(page, sel('world-layer-plan'), 'aria-pressed')) === 'true')
   const zones = await settle(() => count(page, sel('world-zone')), (n) => n > 20, { timeoutMs: 30_000 })
   const bubbles = await settle(() => count(page, '[data-testid="world-zone"]:not([data-steps="0"])'), (n) => n > 0, { timeoutMs: 30_000 })
   check('every zone is drawn, the plan`s zones as bubbles', zones > 20 && bubbles > 0, `zones=${String(zones)} bubbles=${String(bubbles)}`)
@@ -148,6 +181,24 @@ async function stepFilters(page: Page): Promise<void> {
   await page.keyboard.press('Escape')
 }
 
+/** Plan quests off empties the bubbles and the route and hides the quest filters; on brings them back. */
+async function stepPlanToggle(page: Page): Promise<void> {
+  const bubbles = (): Promise<number> => count(page, '[data-testid="world-zone"]:not([data-steps="0"])')
+  const before = await bubbles()
+  await page.click(sel('world-layer-plan'))
+  const none = await settle(bubbles, (n) => n === 0, { timeoutMs: 10_000 })
+  const route = await count(page, `${sel('world-route')} path`)
+  const plain = await count(page, sel('world-plain-panel'))
+  check('Plan quests off: no bubbles, no route, the plain panel', none === 0 && route === 0 && plain === 1, `bubbles=${String(none)} route=${String(route)} plain=${String(plain)}`)
+  const [zones, quests] = await filterGroups(page)
+  check('Plan quests off hides the quest filters', zones && !quests)
+  await page.keyboard.press('Escape')
+  await page.click(sel('world-layer-plan'))
+  const back = await settle(bubbles, (n) => n === before, { timeoutMs: 10_000 })
+  const kept = await page.evaluate(() => (JSON.parse(localStorage.getItem('eq.maps.world') ?? '{}') as { plan?: boolean }).plan === true)
+  check('Plan quests on brings the bubbles back and is remembered', back === before && kept, `${String(before)} -> ${String(back)}`)
+}
+
 async function stepStepDoor(page: Page): Promise<void> {
   const key = await attr(page, sel('world-step'), 'data-key')
   if (key === null) {
@@ -201,6 +252,7 @@ async function main(): Promise<void> {
     page.on('pageerror', (e) => errors.push(String(e)))
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().forEach((w) => w.setContentSize(1500, 950)))
     await page.waitForSelector(sel('nav-overview'), { timeout: 60_000 })
+    await stepPlain(page)
     if (!check('a quest is planned and the plan page shows World map', await planQuest(page))) throw new Error('no plan page')
     if (await stepOpen(page)) {
       const routed = await stepRoute(page)
@@ -208,6 +260,7 @@ async function main(): Promise<void> {
       if (routed) await stepSettings(page)
       await stepLayers(app, page)
       await stepFilters(page)
+      await stepPlanToggle(page)
       await stepStepDoor(page)
       await stepZoneJump(page, routed)
     }
