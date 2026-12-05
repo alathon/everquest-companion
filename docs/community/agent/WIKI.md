@@ -51,7 +51,7 @@ long gap. How to refresh the app's copy of the wiki: `DATA_REFRESH.md`.
       gave one, else the raw name, first letter upper-cased (`a gnoll pup` is stored and asked as
       `A gnoll pup`). The app reads it on mob pages, behind a switch (since 2026-11-29,
       `requirements/drop-db-submit.md`, `src/main/wikiDrops.ts`).
-    - Audit 2026-12-04 (9 ledgered reads; `ObservationPayload.php`, `DropObservationSummary.php`
+    - Audit 2026-12-04 (8 ledgered reads; `ObservationPayload.php`, `DropObservationSummary.php`
       read as data): all 42,432 rows were `instance: unknown` (0 normal, 0 raid: no tool sent
       either). The subject is never tier-stripped by the wiki: an untitled `X +2` is its own
       entry (red link), hence the app's base-name `item` since then. A title holding any of
