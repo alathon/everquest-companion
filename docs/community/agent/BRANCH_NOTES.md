@@ -6565,8 +6565,46 @@ test that failed before the fix.
     (Boil Blood, 46), so the list holds the other level-46 procs.
   - Best gear's proc swap list links here through `PetsOpenExaltContext` (PetExaltationsProcs.tsx),
     provided around PetsPlan only; the proc card's "Best gear lists the swap too" goes back.
-  - Not built: ranking procs by effect (Dismiss Summoned ranks with Haste by level), a way to note
-    the pet's socket contents.
+  - Not built: ranking procs by effect (Dismiss Summoned ranks with Haste by level).
+- **The pet's sockets** (`shared/pets/petSockets.ts`, owner 2026-12-05: "Let the app note them, or
+  ask them to put them in the same bag"). The check names no gems and the dump has no pet location,
+  so two ways in: a bag readout ("Read my pet's sockets", `PetSocketsRead.tsx`) and a note by hand
+  per socket ("Set what's in it", `PetSocketNote.tsx`). Kept per character in
+  `eq.pets.sockets.<server>.<name>` (`usePetSockets.ts`): `{ readAt, bag, missing, entries }`, one
+  entry per socket `{ item, nth, kind, gem | null (empty), by: 'bag' | 'you', at }`.
+  - The bag: the `General N` / `BankN` / `SharedBankN` holding most of the check's items by name and
+    +N (`copyKey`, the `*` and case ignored); a tie goes to the one with fewer other items (the steps
+    say "one empty bag"), then the first. Other items in it are ignored; a check item not in it
+    stays unknown and is listed in `missing`.
+  - A bag copy's sockets are exactly the rows `<its location>-Slot7..10` (one bag slot is one
+    location, so no nearest-host-above search is needed); no row means empty (carryAll drops the
+    Empty rows). Only sockets open at its +N are recorded. Stamped with the export's mtime
+    (`sheet.loadedAt`), shown as "sockets read <time>".
+  - A readout replaces the WHOLE record, notes by hand included (owner: "Re-reading replaces the old
+    record", a note is "replaced by a later bag readout"). A note replaces one socket; the
+    `(Exaltation)` suffix is dropped; free text is kept, and a name our data lacks reads as its
+    name with no known effect (`socketEffect` sure false; as a proc, "not in the item data").
+    Forget makes the socket unknown again.
+  - Two copies of one name on the pet: the n-th in the check takes the n-th of that name in the bag
+    (`nth`); `petWornRows` numbers the pet's copies the same way.
+  - Where it lands: `petWornRows(gear, byKey, record)` puts `sockets: { nth, noted }` on each pet copy
+    and the noted Proc as its `proc` (an empty socket: no proc), so Best gear's proc line (with
+    "sockets read <time>" or "noted by you", `petsBits` `ItemCell`) and proc swap list use it;
+    `petExaltItems` turns the copy's unknown sockets into `noted`, and the proc and worn advice read
+    them through `socketEffect`. Not used: `gemKeepsItemUsable` narrows classes by `gem` states only,
+    so a noted gem does not narrow.
+  - TRAP: until the next export, the readout's own export still shows the pet's items in the bag. The
+    proc card then offered the pet's own Earthen Blade back to it ("take it out of Fangol +10") and
+    storage counted the items twice (seen in the e2e screenshot). `withoutPetCopies` (usePets
+    `carry`, read by storage, the owned gems and the Exaltations section) drops the matched bag copies
+    (`took`) and their socket rows while the newest export IS the readout's (`exportAt === readAt`)
+    and the pet's check still names them. The readout panel's preview reads the raw rows.
+  - TRAP: petSockets.ts must not import petExalt.ts at runtime (petExalt -> petPlan -> petSockets
+    would cycle): it takes `PetSocketKind` as a type and the open-at levels from
+    `EXALTATION_SLOT_TYPES`.
+  - Not seen in game: the readout assumes an item taken off the pet keeps its gems (they sit in the
+    item). Proven in unit tests (`tests/petSockets.test.mts`, through the real dump parser) and e2e
+    (`pets-tab`, a rewritten export read through the panel).
 
 ## Dungeon Crawl kill tracker (2026-12-04, branch `dc-kill-tracker-1204`; requirements/dungeon-crawl-kills.md)
 
