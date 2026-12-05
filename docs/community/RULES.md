@@ -44,6 +44,8 @@ and 4).
    before any adoption, never merged on the review alone (owner, 2026-12-04: "do not accept PR's
    without us reviewing what they are (fix vs implementing new functionality) new functionality
    or bad code we need to instead discuss").
+   The checklist is the `outside-pr` skill (`.claude/skills/outside-pr/SKILL.md`);
+   `bash scripts/community/pr-scan.sh <N>` does the intake's mechanical scan.
    An adopted pull request goes through a review branch (owner, 2026-12-04: "PR changes to go
    into a temporary branch like PR_23_REVIEW and then merge it into that and get a review of it
    for DRY (Don't Repeat Yourself), efficiency, code smells, security issues, vulnerabilities,
@@ -53,8 +55,9 @@ and 4).
    2. Merge the pull request's head into `pr-<N>-review` locally, fixing any conflicts in that
       merge, and push it: the contributor's commits land there, credited, and GitHub shows the
       pull request as merged into the review branch, never into `main_community`.
-   3. Review the whole change on that branch: reuse of code the repo already has (DRY),
-      efficiency, code smells, security issues and vulnerabilities, plus rules 5 to 7. The
+   3. Review the whole change on that branch: reuse of code the repo already has and of the
+      app's look (DRY, rule 21), efficiency, code smells, security issues and vulnerabilities,
+      plus rules 5 to 7. The
       contributor's `docs/community/` files are dropped or rewritten by us (rule 6).
    4. Our fixes and the owner's asked changes go on top as our own commits on `pr-<N>-review`.
    5. Gate it, add the ADOPTIONS row (rule 12), merge `pr-<N>-review` into `main_community`,
@@ -214,3 +217,14 @@ and 4).
     `main_community`. A report is filed on the original repo only when the owner asks (rule 9);
     until 2026-11-19 a report whose cause was in the original code was filed there too (owner,
     2026-10-09), and ISSUES.md keeps those links.
+
+## How code is written
+
+21. **Reuse before writing: one shared piece per job, one look across the app.** Before writing
+    a component, hook, helper or module, find the one the repo already has and use it or extend
+    it; a missing piece is built as a shared one beside its kind, not as a one-off inside one
+    feature. New features take the app's existing look: its controls, panels, chips, links,
+    tooltips and hint text. This binds all code, ours and outside (rule 4, step 3), so the app
+    keeps one look and feel as features are added (owner, 2026-12-05: "we need to always be
+    thinking in reusable classes, methods, and modules so that we can have the same look and
+    feel throughout our app, esspecailly on near features added").
