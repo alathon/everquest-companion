@@ -35,6 +35,7 @@ import { combinesHeld, heldKnown } from '@shared/tradeskillHeld'
 import { bareRecipeText, madeBy, needQty } from '@shared/tradeskillPicked'
 import { haveSourceText, logCountsInUse, recipeHistory } from '@shared/tradeskillHistory'
 import { haveLookup } from '@shared/tradeskillMaterials'
+import { CRAFTED_NO_RECIPE_TEXT, craftedWithoutRecipe } from '@shared/tradeskillWiki'
 import { formatDate } from '../../lib/formatDate'
 import { mergeItemSources, sourcesFor } from '../../lib/itemSources'
 import { Tooltip } from '../../lib/Tooltip'
@@ -112,6 +113,21 @@ export function OpenToggle({ open, name, onToggle }: { open: boolean; name: stri
 }
 
 /**
+ * The wiki calls the material Crafted but no recipe in the book makes it (a spell makes it, its
+ * page lists none, or there is no page): said under the source words, with its wiki page, so the
+ * missing recipe button has its reason and a player who knows can add the recipe.
+ */
+function CraftedGapLine({ ingredient }: { ingredient: BookIngredient }): JSX.Element | null {
+  const { index } = useFacts()
+  if (!craftedWithoutRecipe(index, ingredient)) return null
+  return (
+    <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }} data-testid="tradeskill-crafted-no-recipe">
+      {CRAFTED_NO_RECIPE_TEXT} <WikiPageLink recipe={{ item: ingredient.name }} />
+    </Typography>
+  )
+}
+
+/**
  * Where a material comes from: the wiki's words, drops and forage, the player's last purchase,
  * the recipe guide's merchant, and the leveling guide's tips. `own` is the guide's line for this very recipe, when the
  * materials themselves are the guide's; otherwise the guide's merchant for the item, if it has one.
@@ -123,6 +139,7 @@ export function WhereCell({ ingredient, own }: { ingredient: BookIngredient; own
   return (
     <Box sx={{ minWidth: 0 }}>
       {words !== '' && <Typography variant="body2">{words}</Typography>}
+      <CraftedGapLine ingredient={ingredient} />
       <DropsLine ingredient={ingredient} />
       <ForageLine ingredient={ingredient} />
       <PaidLine ingredient={ingredient} />

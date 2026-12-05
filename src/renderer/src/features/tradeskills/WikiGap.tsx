@@ -36,8 +36,8 @@ function keepRow(event: MouseEvent): void {
   event.stopPropagation()
 }
 
-/** The recipe's wiki page, opened in the system browser. `label` defaults to "Open <page> on the wiki". */
-export function WikiPageLink({ recipe, label, tip }: { recipe: BookRecipe; label?: string; tip?: string }): JSX.Element | null {
+/** The recipe's (or an item's) wiki page, opened in the system browser. `label` defaults to "Open <page> on the wiki". */
+export function WikiPageLink({ recipe, label, tip }: { recipe: Pick<BookRecipe, 'item' | 'page'>; label?: string; tip?: string }): JSX.Element | null {
   const url = recipeWikiUrl(recipe)
   if (url === undefined) return null
   return (

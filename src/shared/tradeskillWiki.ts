@@ -10,6 +10,16 @@
 //               ONE line says it: where the recipe guide's materials stand in, or there is
 //               nothing to draw, that is a clause of the same line (`GapNote`), never a second
 //               line that repeats "the wiki lists no materials" (seen on Fleeting Quiver).
+//   crafted     a material a recipe's wiki page calls Crafted (its source words) that no recipe
+//               in the book makes (owner, 2026-12-04: "why does Vial of Distilled Mana not show
+//               the craft icon?"). Its name then has no recipe button, and its Where cell says
+//               the recipe is not in our data, with its wiki page. Measured 2026-12-04: 36 of the
+//               349 materials some recipe line calls Crafted (165 lines in 144 recipes): 16 have
+//               no wiki page in our data (15 Unfired Idols, Hardened Lizard Hide), 12 have a page
+//               that lists no recipe (Empty Vial, Cork, Small Piece of Ore ...; several are sold
+//               by merchants), 5 are made by a spell (the four Vials of Mana, Enchanted Platinum
+//               Bar: "Crafted, Summoned"), and 3 have a recipe on their page in a layout the item
+//               parser does not read (Vodka, Dark Green Dye, Words of Wealth).
 //   the guides  where a guide lists a recipe the wiki also lists, the wiki's is what every screen
 //               shows and counts with (`tradeskillMaterials.recipeMaterials`,
 //               `tradeskillPlan.planTree`, the cost). A guide that lists it differently is said
@@ -28,7 +38,7 @@
 // No link to a guide is built here or anywhere in the app: the credit is text (owner, 2026-11-20).
 
 import type { GuideMaterial } from './guideData'
-import type { BookIngredient, BookRecipe, LadderFilter } from './tradeskillBook'
+import type { BookIndex, BookIngredient, BookRecipe, LadderFilter } from './tradeskillBook'
 import { LEVELING_GUIDE_ID, RECIPE_GUIDE_ID, guideCreditOf, guideKey, guideMaterialsFor, guideRecipeFor, wikiNameOf, type GuideIndex } from './tradeskillGuide'
 import { wikiPageUrl } from './wiki'
 
@@ -50,6 +60,20 @@ export const WIKI_LINK_TIP = 'open on eqlwiki.com'
 export function wikiLinkLabel(recipe: Pick<BookRecipe, 'item' | 'page'>): string {
   return `Open ${recipeWikiPage(recipe)} on the wiki`
 }
+
+// ---- a material called Crafted that no recipe makes --------------------------------------------
+
+/**
+ * The recipe's wiki page calls the material Crafted ("Crafted", "Player Crafted", "Crafted,
+ * Summoned"), and no recipe in the book makes it, whatever its era: the one case where a material
+ * the wiki says is made carries no recipe button.
+ */
+export function craftedWithoutRecipe(index: Pick<BookIndex, 'byItem'>, ingredient: Pick<BookIngredient, 'key' | 'sources'>): boolean {
+  return (ingredient.sources ?? []).some((word) => /crafted/i.test(word)) && !index.byItem.has(ingredient.key)
+}
+
+/** Said under the material's source words, before its wiki page's link. */
+export const CRAFTED_NO_RECIPE_TEXT = 'Crafted, but its recipe is not in our data.'
 
 // ---- the gap ----------------------------------------------------------------------------------
 

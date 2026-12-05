@@ -64,7 +64,7 @@ import { useFactionData } from '../factions/useFactionRows'
 import { EraChip } from '../planner/PlannerChips'
 import { useFactionHelp, useFactionPick } from './routeMemory'
 import { ShoppingPanel } from './ShoppingPanel'
-import { ItemLabel, MerchantLink, ZoneList } from './tradeskillLinks'
+import { ItemLabel, MerchantLink, ZoneList, recipeAskOf } from './tradeskillLinks'
 import { useMetVersion } from '../../lib/useMetInLog'
 
 const QUESTS = (questsJson as QuestData).quests
@@ -318,7 +318,7 @@ function RowHead({ step, shopping, onShop }: Omit<RowProps, 'onOpenRecipe'>): JS
     <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', minWidth: 0, flexWrap: 'wrap', rowGap: 0.25 }}>
       {/* The name opens its Loot page; the click stops here so it does not also open the recipe. */}
       <Box component="span" sx={{ minWidth: 0 }} onClick={keepRow}>
-        <ItemLabel name={step.name} bold />
+        <ItemLabel name={step.name} bold recipe={recipeAskOf(recipe)} />
       </Box>
       {recipe !== null && <EraChip subject={recipe} outOnly />}
       {step.canMake > 0 && (

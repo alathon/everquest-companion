@@ -23,6 +23,7 @@ import { TRADESKILLS } from '../src/shared/tradeskills'
 import {
   WIKI_CELL_LINK,
   WIKI_GAP_FILTER,
+  craftedWithoutRecipe,
   gapNote,
   guideDifferenceText,
   guideDifferences,
@@ -36,6 +37,7 @@ import {
   wikiLinkLabel,
   wikiRowLink
 } from '../src/shared/tradeskillWiki'
+import { assertCorpusFloor } from './corpusFloor.mts'
 import { bought, fixtureSnap, ing, recipe } from './tradeskillFixtures.mts'
 
 const credit = (id: string): { id: string; title: string; author: string; sourceUrl: string; pulledAt: string } => ({
@@ -299,6 +301,21 @@ test('WIKI FIRST everywhere: the materials, the plan, the cost and the shopping 
   assert.equal(expandMaterials({ index, craft, guides, have: () => 0 }, only, 1).fromGuide, true)
 })
 
+test('a material the wiki calls Crafted that no recipe makes is told apart from one a recipe makes, in any spelling of the word', () => {
+  const index = indexBook({
+    version: TRADESKILL_BOOK_VERSION,
+    recipes: [brew('Water Flask', { trivial: 21 }), brew('Heady Kiola', { trivial: 46, ingredients: [ing('Water Flask', 1, ['Crafted'])] })],
+    materials: {}
+  })
+  assert.equal(craftedWithoutRecipe(index, ing('Water Flask', 1, ['Crafted', 'Bought'])), false, 'a recipe makes it')
+  for (const words of [['Crafted', 'Summoned'], ['Player Crafted'], ['CraftedBought']]) {
+    assert.equal(craftedWithoutRecipe(index, ing('Vial of Distilled Mana', 1, words)), true, words.join(', '))
+  }
+  // Not called Crafted: no recipe is expected, so nothing is said.
+  assert.equal(craftedWithoutRecipe(index, ing('Malt', 1, ['Bought'])), false)
+  assert.equal(craftedWithoutRecipe(index, ing('Malt', 1)), false)
+})
+
 // ---- the committed data -----------------------------------------------------------------------
 
 function committed(): { index: BookIndex; guides: GuideIndex } {
@@ -343,4 +360,23 @@ test('COMMITTED DATA: every recipe has a wiki page link, the gaps are counted pe
     }
   }
   t.diagnostic(`recipes a guide lists otherwise than the wiki: ${String(differing.length)}`)
+})
+
+test("COMMITTED DATA: the materials a recipe page calls Crafted that no recipe makes are listed (owner, 2026-12-04: Vial of Distilled Mana)", (t) => {
+  const { index } = committed()
+  const crafted = new Map<string, { name: string; made: boolean }>()
+  for (const made of index.byId.values()) {
+    for (const ingredient of made.ingredients) {
+      if (!(ingredient.sources ?? []).some((word) => /crafted/i.test(word))) continue
+      crafted.set(ingredient.key, { name: ingredient.name, made: !craftedWithoutRecipe(index, ingredient) })
+    }
+  }
+  const gaps = [...crafted.values()].filter((m) => !m.made)
+  // The owner's case: an enchanter's spell makes it, and the Fleeting Quiver page calls it "Crafted, Summoned".
+  assert.ok(gaps.some((m) => m.name === 'Vial of Distilled Mana'), 'Vial of Distilled Mana has no recipe in the book')
+  assert.ok(!gaps.some((m) => m.name === 'Aviak Egg Oil'), 'Aviak Egg Oil is made by Brewing')
+  // Most materials called Crafted have a recipe: measured 2026-12-04, 313 of 349 (36 without).
+  assertCorpusFloor(crafted.size - gaps.length, 313, 'materials called Crafted that a recipe makes')
+  assert.ok(gaps.length < crafted.size / 5, `${String(gaps.length)} of ${String(crafted.size)} called Crafted have no recipe`)
+  t.diagnostic(`called Crafted with no recipe in the book: ${String(gaps.length)} of ${String(crafted.size)}: ${gaps.map((m) => m.name).sort().join(', ')}`)
 })

@@ -26,6 +26,7 @@ import { createContext, useContext, type JSX, type MouseEvent } from 'react'
 import { Box, IconButton } from '@mui/material'
 import ConstructionIcon from '@mui/icons-material/Construction'
 import type { ZoneShort } from '@shared/maps'
+import type { BookRecipe } from '@shared/tradeskillBook'
 import { sourceItemKey, type ItemSource } from '@shared/itemSources'
 import { merchantEntry, merchantIndex, type MerchantIndex } from '@shared/tradeskillMerchant'
 import { CellLink } from '../../lib/CellLink'
@@ -66,6 +67,11 @@ export interface PlanTarget {
  * a target to name the key (a material's, which the book resolved) or the recipe; `false` for none.
  */
 export type RecipeAsk = PlanTarget | false
+
+/** The button's target for a line that holds its recipe (a route step, a faction row); by the name when it holds none. */
+export function recipeAskOf(recipe: Pick<BookRecipe, 'key' | 'id'> | null): PlanTarget | undefined {
+  return recipe === null ? undefined : { key: recipe.key, id: recipe.id }
+}
 
 const DoorsContext = createContext<TradeskillDoors | null>(null)
 

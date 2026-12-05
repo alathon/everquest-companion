@@ -123,7 +123,7 @@ function Material({ ingredient, first }: { ingredient: BookIngredient; first: bo
     <>
       {!first && ', '}
       {qtyPrefix(ingredient)}
-      <ItemLink name={ingredient.name} />
+      <ItemLink name={ingredient.name} recipe={{ key: ingredient.key }} />
     </>
   )
 }

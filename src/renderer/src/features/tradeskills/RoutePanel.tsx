@@ -46,7 +46,7 @@ import { FactsProvider, type BenchFacts } from './benchFacts'
 import { FactionRoute } from './FactionRoute'
 import { useGoal, useHeldOnly } from './routeMemory'
 import { ShoppingPanel } from './ShoppingPanel'
-import { ItemLabel } from './tradeskillLinks'
+import { ItemLabel, recipeAskOf } from './tradeskillLinks'
 
 const CHIP_SX = { height: 18, fontSize: 10 } as const
 
@@ -174,7 +174,7 @@ function StepName({ step }: { step: RouteStep }): JSX.Element {
         e.stopPropagation()
       }}
     >
-      <ItemLabel name={step.name} bold />
+      <ItemLabel name={step.name} bold recipe={recipeAskOf(step.recipe)} />
     </Box>
   )
 }

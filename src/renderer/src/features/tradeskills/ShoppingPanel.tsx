@@ -36,7 +36,7 @@ import { useMetVersion } from '../../lib/useMetInLog'
 import { useFacts } from './benchFacts'
 import { GuideSourceLine, PaidLine } from './MaterialWhere'
 import { useCombines } from './routeMemory'
-import { ItemLabel, MobLink, ZoneList } from './tradeskillLinks'
+import { ItemLabel, MobLink, ZoneList, recipeAskOf } from './tradeskillLinks'
 import { WikiGapLine } from './WikiGap'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
 import { useColumnSort, type ColumnSortSpec, type ColumnSortState } from '../../lib/useTableSort'
@@ -115,7 +115,7 @@ function LineRow({ line }: { line: ShoppingLine }): JSX.Element {
     <Box sx={GRID_SX} data-testid="tradeskill-shopping-line" data-action={line.action}>
       <Box sx={{ minWidth: 0, pl: line.into.length > 0 ? 2 : 0 }}>
         {/* A name the reader goes to buy is never cut: it wraps inside its column. */}
-        {line.linked ? <ItemLabel name={line.name} wrap /> : <Typography variant="body2">{line.name}</Typography>}
+        {line.linked ? <ItemLabel name={line.name} wrap recipe={{ key: line.key }} /> : <Typography variant="body2">{line.name}</Typography>}
         {into !== '' && (
           <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
             {into}
@@ -320,7 +320,7 @@ export function ShoppingPanel({ step, facts, eraOnly }: ShoppingPanelProps): JSX
       </Stack>
       {step !== null && (
         <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', minWidth: 0, mb: 0.5 }} data-testid="tradeskill-shopping-for">
-          {step.linked ? <ItemLabel name={step.name} bold wrap /> : <Typography variant="body2">{step.name}</Typography>}
+          {step.linked ? <ItemLabel name={step.name} bold wrap recipe={recipeAskOf(step.recipe)} /> : <Typography variant="body2">{step.name}</Typography>}
           <Typography variant="caption" sx={{ color: 'text.secondary', flexShrink: 0 }}>
             {[step.range, containerText(step.recipe)].filter((part) => part !== '').join(' · ')}
           </Typography>

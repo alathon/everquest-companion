@@ -229,6 +229,27 @@ function firstButtonMaterial(page: Page, button: string): Promise<string> {
   )
 }
 
+/** Rows of the plan tree that say the wiki calls the material Crafted but no recipe makes it: whether each also has a button. */
+function craftedGapRows(page: Page): Promise<{ buttons: number; links: number }[]> {
+  return page.evaluate(
+    ([row, gap, button]) =>
+      [...document.querySelectorAll(row)]
+        .filter((r) => r.querySelector(gap) !== null)
+        .map((r) => ({ buttons: r.querySelectorAll(button).length, links: r.querySelectorAll(`${gap} a[href]`).length })),
+    [sel('tradeskill-plan-node'), sel('tradeskill-crafted-no-recipe'), sel('tradeskill-recipe-open')] as const
+  )
+}
+
+/** Owner, 2026-12-04: "why does Vial of Distilled Mana not show the craft icon?" (a spell makes it; no recipe does). */
+async function checkCraftedGap(page: Page, from: string): Promise<void> {
+  const rows = await craftedGapRows(page)
+  if (rows.length === 0) {
+    note(`no material of ${from} is called Crafted without a recipe: the gap line was not checked`)
+    return
+  }
+  check('a material called Crafted that no recipe makes says so, with its wiki page, and has no recipe button', rows.every((r) => r.buttons === 0 && r.links === 1), JSON.stringify(rows))
+}
+
 /**
  * The recipe button after a craftable item's name (owner, 2026-12-04: "Sometimes I want to go to the
  * tradeskill for an item, not to the item page"). Runs on whatever plan the steps before left open
@@ -237,6 +258,7 @@ function firstButtonMaterial(page: Page, button: string): Promise<string> {
 async function stepRecipeButton(page: Page): Promise<void> {
   const from = await textOf(page, `${HEAD} ${NAME}`)
   check("the plan's own head has no recipe button: it is that recipe", from !== '' && (await countOf(page, `${HEAD} ${sel('tradeskill-recipe-open')}`)) === 0, from)
+  await checkCraftedGap(page, from)
   const button = `${sel('tradeskill-plan-tree')} ${sel('tradeskill-recipe-open')}`
   if ((await countOf(page, button)) === 0) {
     note(`no material of ${from} is made by a recipe: the recipe button was not clicked`)

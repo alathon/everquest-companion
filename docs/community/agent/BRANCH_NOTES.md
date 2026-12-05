@@ -4846,6 +4846,32 @@ only: no engine, parser, protocol, network or dependency change.
   plan whole (recipe, count, unfolded materials) and its scroll; empty, Back leaves the planner as
   before. The mouse's Back walks it too (`useBackTarget`, falls through when empty). Every move in
   `useScreens` (Home, a workbench, opening or closing the planner) and a search pick clear it.
+- No icon on a material the wiki calls Crafted (owner, 2026-12-04: "why does Vial of Distilled Mana
+  not show the craft icon?"): the icon follows the recipe BOOK, and no recipe in it makes the
+  item. The recipe line's source words ("Crafted, Summoned") come from the recipe's page; the
+  vial's own page states no recipe (an Enchanter spell makes it). Its Where cell now says
+  `CRAFTED_NO_RECIPE_TEXT` with its wiki page (`RecipePanel.CraftedGapLine`, by
+  `shared/tradeskillWiki.craftedWithoutRecipe`: a source word holding "crafted" and no
+  `byItem` entry). Measured 2026-12-04 (`tests/tradeskillWiki.test.mts` prints the list): 36 of
+  the 349 materials some recipe line calls Crafted, in 165 lines of 144 recipes: 16 with no wiki
+  page in our data (15 Unfired Idols, Hardened Lizard Hide), 12 whose page lists no recipe
+  (several are merchant-sold: Empty Vial, Cork, High Quality Firing Sheet, Neriak Nectar, Coldain
+  Velium Temper), 5 made by a spell (four Vials of Mana, Enchanted Platinum Bar), 3 whose page has
+  a recipe the item parser does not read (below).
+- Item parser misses, NOT fixed here (a re-parse of `items.json`, an engine input): 23 cached item
+  pages have a non-empty `|playercrafted =` and no `craftedBy`. 11 are tradeskill recipes written
+  as `[[:Tailoring]] (108)` or `[[Skill Brewing|Brewing]] (135)` followed by `:'''Yield:'''` lines
+  (Crystalline Silk Cloak, Collar, Mantle, Pantaloons, Sash, Sleeves, Slippers, Wristbands; Cured
+  Silk Cloak; Halfling Stouters; Vodka); 2 are `[[Fletching]]` with no lines (Blessed and Steel
+  Guardian Arrows); 10 are no-skill or quest combines ("* Non-Tradeskill", "* No Skill Combine":
+  Dark Green Dye, Words of Wealth, Greenmist Khukri Blade, Keg of Brells Blessed Stout, Air Tight
+  Box, Bag of Snake Parts, Crusader's Coffin, Jeweled Skull, Pack of Meat, Peacekeeper Staff).
+- Other places a made item showed no icon, fixed: the recipe table's Materials cell and the
+  shopping list now pass the book's key (2 materials resolve to another record name: Blade
+  core-1st fold, Shaped Ashwood Recurve Bow (hemp)); route, faction and shopping-head rows pass
+  their own recipe (`recipeAskOf`). Not fixed: 3 guide spellings name no wiki item exactly and so
+  are plain text with no link (Feir'dal fletching kit, Halas 10 lb Meat Pie, Bundled Steel
+  Arrowshafts); the guide's name matching is exact on purpose (slice 3 above).
 - Tests: `tests/tradeskillPlanTrail.test.mts` (the trail's parse and cap). e2e:
   `tradeskillPlanSteps.mts` `stepRecipeButton` (spec `tradeskills-log`): the head has no button;
   the tree's first one opens that material's plan; Back names and returns to the plan.
