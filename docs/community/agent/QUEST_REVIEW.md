@@ -296,10 +296,18 @@ all 913 pages, the stored reviews re-compared by `prepare` with no model):
   Quests had already read it so. Magician Epic's two readings had not: rev 201774 kept a kill with no
   `receives` beside four `get` steps, and the judged re-read at rev 201913 put the four pages in the
   kill's `needs`, which draws them as inputs of the kill. The rule moved all three pages' hashes, and
-  all three are judged rulings that contradict the new rules (Magician Epic only on the kill's
-  `receives`; the other two on older fields), so all three wait on a judge: `prepare --audit=0` (Crusader's
-  Tests) and `prepare --audit=0 --era=kunark` (Magician Epic, Monk Shackle Quests), each with no
-  `--pages`, then `compare`, one Sonnet batch, `finish`. Until then the pack shows their rule-read steps.
+  all three were judged rulings that contradicted the new rules (Magician Epic only on the kill's
+  `receives`; the other two on older fields), so each went to a judge again: `prepare --audit=0 --era=kunark`
+  (Magician Epic, Monk Shackle Quests) and `prepare --audit=0` (Crusader's Tests), each with no `--pages`,
+  then `compare`, one Sonnet batch, `finish`. All three came back as overrides (branch
+  `mage-epic-step-1205`). Tokens (subagent totals): Sonnet 134k (2 pages) and 103k (1 page), no reader.
+  - Gap the run showed: the briefs say nothing about a combine's ingredients. The rules read none on Monk
+    Shackle Quests' five combines, and neither did its stored reading, so the new judge wrote them with
+    `receives` only. The earlier judge had added the ingredients as `needs`; with them gone, the fingers
+    kill no longer feeds the Iksar Left Hand combine (both hang on the final hand-in). On Crusader's Tests
+    the judge wrote the one checklist line "MAKE SURE TO COMBINE FIRST!!! 4 Sarnak Whelp Head ..." as one
+    kill yielding the Full Pack, where the earlier judge had a separate combine step taking the Sarnak Head
+    Pack.
 
 ## When `rulesHash`'s definition changes
 
