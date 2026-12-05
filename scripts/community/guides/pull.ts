@@ -3,6 +3,8 @@
 
 import { existsSync, readFileSync } from 'node:fs'
 import type { GuideMaterial, TradeskillGuidesFile } from '../../../src/shared/guideData'
+import { sourceItemKey } from '../../../src/shared/itemSources'
+import { GUIDE_NAME_ALIASES } from '../../../src/shared/tradeskillGuide'
 import { parsePull, type Parsed, type RawPull } from './build'
 import { changeRefusals, dataRows, diffRows, formatDiff } from './rowDiff'
 import { MAX_TOTAL_LOSS, type Refusal } from './rules'
@@ -106,6 +108,12 @@ function materialNames(materials: readonly GuideMaterial[], out: string[]): void
   }
 }
 
+/** A guide spelling items.json holds by itself, or through the app's reviewed alias table (`GUIDE_NAME_ALIASES`). */
+function isKnown(name: string, known: ReadonlySet<string>): boolean {
+  const alias = GUIDE_NAME_ALIASES[sourceItemKey(name)] as string | undefined
+  return known.has(fold(name)) || (alias !== undefined && known.has(fold(alias)))
+}
+
 /** The guides' item and material names that items.json does not hold, each once, in guide order. */
 export function unknownNames(file: TradeskillGuidesFile, known: ReadonlySet<string>): UnknownNames {
   const leveling: string[] = []
@@ -123,7 +131,7 @@ export function unknownNames(file: TradeskillGuidesFile, known: ReadonlySet<stri
     const seen = new Set<string>()
     return names.filter((n) => {
       const f = fold(n)
-      if (known.has(f) || seen.has(f)) return false
+      if (seen.has(f) || isKnown(n, known)) return false
       seen.add(f)
       return true
     })

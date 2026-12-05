@@ -4987,6 +4987,9 @@ only: no engine, parser, protocol, network or dependency change.
   130730, validation clean. TRAP worth knowing: an items.json change that gives a quest item a
   recipe can move a quest's rule reading (ingredients are not hand-ins) and stale its override;
   `quest-review.sh status` after `build:quest-pack` shows it ("stale AI overrides waiting on a review").
+  The other stale one, Mining Picks (page 15784, stale since before this branch), was re-read the
+  same day (branch `quest-mining-1205`: a Haiku reader, a contradiction, a Sonnet judge, override):
+  stale AI overrides 0.
 - The 3 guide spellings were left unlinked here (the guides' name join is exact on purpose) and
   linked on 2026-12-05 by the owner's ruling, through an explicit alias table (next section).
 - Engine: `items.json` is an engine input; `cargo test -p knowledge` (the crate that embeds it)
@@ -5013,8 +5016,9 @@ only: no engine, parser, protocol, network or dependency change.
   whose item is gone links nothing). Three rows: `Feir'dal fletching kit` = Feir`Dal Fletching Kit,
   `Halas 10 lb Meat Pie` = Halas 10lb Meat Pie, `Bundled Steel Arrowshafts` = Bundled Steel Arrow
   Shafts. A row is added only for a spelling checked against the item's page; no fuzzy matching.
-  Older guide pulls get the same table. The pull script's unknown-name list does not read it, so
-  it still lists those three.
+  Older guide pulls get the same table, and so does the pull script's unknown-name list
+  (`scripts/community/guides/pull.ts` `unknownNames`, 2026-12-05): an aliased spelling whose item
+  items.json holds is not listed.
 - `returned: true` is a tool the combine gives back (the sheet writes `(returned)`, the recipe book
   `(Reusable)`).
 - Trap: the leveling guide's ranges overlap and skip (`179 - 196` then `192 - 202`); a recipe-book

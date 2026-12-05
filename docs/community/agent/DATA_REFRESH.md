@@ -379,6 +379,9 @@ What refuses a pull (`scripts/community/guides/rules.ts` holds the numbers):
 - Names: item and material names `items.json` does not hold (name, page, `otherNames`, folded for
   case and spaces) are listed, never refused. 2026-11-20: 47 in the leveling guide (`Gold jade`,
   `HQ cat pelt`, `Filleted bear/lion/mammoth/wolf`), 16 in the recipe book (`Fresh Fresh`, `Water`).
+  A spelling on the app's reviewed alias table (`GUIDE_NAME_ALIASES`, shared/tradeskillGuide.ts) counts
+  as held when items.json holds its item (2026-12-05: Feir'dal fletching kit, Halas 10 lb Meat Pie,
+  Bundled Steel Arrowshafts).
 - Kept as written, not guessed: side tables beside a ladder (`asides`, with the column letter), rows
   no rule places (`unparsed`), a name cell that is more than name, count and remark (`text`), a
   merchant cell with no loc (`sourceText`). The recipe book's credit line is taken out of the
