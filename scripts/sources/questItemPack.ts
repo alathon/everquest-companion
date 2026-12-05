@@ -50,10 +50,12 @@ export interface ItemPackSources {
   mobs: readonly MobEntry[]
   where: ItemWhereFile
   names: QuestNames
+  /** a reader's accepted misspellings (questPack.ts `readerFixes`): the name's title key -> the item it means */
+  fixed?: ReadonlyMap<string, string>
 }
 
 /** The steps of questResolve.ts that only it takes: a record found this way is linked by its own page. */
-const LOOSE_STEPS = new Set(['article', 'number'])
+const LOOSE_STEPS = new Set(['article', 'number', 'spelling'])
 
 /**
  * items.json as a questResolve.ts table: every key, page, in-game name and other name of a record.
@@ -63,6 +65,19 @@ export function itemNameIndex(items: Record<string, ItemRecord>, names: Pick<Que
   const ix = new NameIndex<string>((key) => titleKey(items[key].page ?? key), { redirect: (name) => names.redirect(name) })
   for (const [key, rec] of Object.entries(items)) for (const n of [key, rec.page, rec.name, ...(rec.otherNames ?? [])]) if (n) ix.add(n, key)
   return ix
+}
+
+/** The name the pack shows for a record: its page, else its in-game name, else its key. */
+export const itemRecordName = (items: Record<string, ItemRecord>, key: string): string => items[key].page ?? items[key].name ?? key
+
+/**
+ * The record a name is a MISSPELLING of: `findItem` knows no record and questResolve.ts's spelling step
+ * finds one (`Sleepers Key` is `Sleeper's Key`). Its name as the pack shows it, else undefined.
+ */
+export function itemSpellingFix(items: Record<string, ItemRecord>, names: QuestNames, index: NameIndex<string>, name: string): string | undefined {
+  if (findItem(items, names, name)) return undefined
+  const r = index.resolve(name)
+  return r?.step === 'spelling' && r.value !== undefined ? itemRecordName(items, r.value) : undefined
 }
 
 /** A record of items.json for a name in any spelling: as written, `+N` off, a `#fragment` off, through a redirect. */
@@ -260,22 +275,34 @@ export function killDrop(mobs: readonly Pick<MobEntry, 'drops'>[], name: string)
 
 /**
  * The record a name stands for: `findItem`'s spellings, else the one record questResolve.ts's loose
- * steps find (a leading article, a plural: `bandage` is `Bandages`), else the one drop of the mob a
- * step loots it off (`killDrop`). `loose` is the page to link then.
+ * steps find (a leading article, a plural: `bandage` is `Bandages`; a misspelling), else a reader's
+ * accepted misspelling claim (`fixed`), else the one drop of the mob a step loots it off (`killDrop`).
+ * `loose` is the page to link then.
  */
 function recordFor(l: Lookups, name: string, lootedOff: ReadonlySet<string> | undefined): { rec?: ItemRecord; loose?: string } {
   const rec = findItem(l.src.items, l.src.names, name)
   if (rec) return { rec }
   const r = l.byName.resolve(name)
-  if (r?.value !== undefined && LOOSE_STEPS.has(r.step)) {
-    const hit = l.src.items[r.value]
-    return { rec: hit, loose: hit.page ?? hit.name ?? r.value }
-  }
-  if (r !== undefined || lootedOff === undefined) return {}
+  if (r?.value !== undefined && LOOSE_STEPS.has(r.step)) return { rec: l.src.items[r.value], loose: itemRecordName(l.src.items, r.value) }
+  const claimed = r?.value === undefined ? claimedRecord(l, name) : undefined
+  if (claimed) return claimed
+  return r === undefined && lootedOff !== undefined ? droppedRecord(l, name, lootedOff) : {}
+}
+
+/** The one drop of the mobs a step loots a bare word off (`killDrop`), linked by its page. */
+function droppedRecord(l: Lookups, name: string, lootedOff: ReadonlySet<string>): { rec?: ItemRecord; loose?: string } {
   const mobs = [...lootedOff].flatMap((npc) => l.mobByKey.get(titleKey(npc)) ?? [])
   const drop = killDrop(mobs, name)
   const hit = drop === undefined ? undefined : findItem(l.src.items, l.src.names, drop)
   return hit === undefined ? {} : { rec: hit, loose: hit.page ?? hit.name ?? drop }
+}
+
+/** A reader's accepted claim for a name no step finds (`fixed`): the record it means, linked by its page. */
+function claimedRecord(l: Lookups, name: string): { rec?: ItemRecord; loose: string } | undefined {
+  const claimed = l.src.fixed?.get(titleKey(name))
+  if (claimed === undefined) return undefined
+  const fix = findItem(l.src.items, l.src.names, claimed)
+  return { rec: fix, loose: fix?.page ?? fix?.name ?? claimed }
 }
 
 /** The rows, at most `cap` a kind in the fixed order, and a kind's real total where rows were left out. */
@@ -296,7 +323,7 @@ function infoFor(l: Lookups, name: string, named: Named, cap: number): QuestItem
   // The rows are the record's: an item found by a loose spelling is looked up under its own name.
   const info = sourcesOf(rowsByKind(l, loose ?? name, rec), cap)
   if (usedBy.size > 0) info.usedBy = [...usedBy].sort(byCodeUnit)
-  if (!rec && !l.src.names.isItem(name)) info.noPage = true
+  if (!rec && !l.src.names.isItem(name) && !(loose !== undefined && l.src.names.isItem(loose))) info.noPage = true
   const page = info.noPage ? undefined : (loose ?? linkPage(l, name, rec))
   if (page !== undefined && page !== name) info.page = page
   return rec ? { ...info, ...pageFacts(rec) } : info

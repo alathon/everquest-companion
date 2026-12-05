@@ -23,7 +23,7 @@ sometimes `witness`: lines from the player's own game log for this quest.
 {
   "page": "<copied>", "pageRev": <copied number>,
   "verdict": "override" | "rules" | "flagged",
-  "final": { "steps": [...], "handIns": [...], "factionGates": [...], "prereqQuests": [...], "giverLoc": {...}, "sayLines": [...] },
+  "final": { "steps": [...], "handIns": [...], "factionGates": [...], "prereqQuests": [...], "giverLoc": {...}, "sayLines": [...], "spellings": [...] },
   "reason": "prose" | "ambiguous" | "contradiction" | "missing" | "format",
   "note": "<one line: what the page says and what you read>",
   "wikiFix": "<the concrete page change that would let the parser read it>",
@@ -42,6 +42,10 @@ sometimes `witness`: lines from the player's own game log for this quest.
   characters, never advice), `note` (a fact for the step that is no danger, in its own words, at most
   120 characters, never story), `role` (`action`, `advice` or `story`, only on a step naming no NPC or
   item; as READER.md says). `text` is the act only (READER.md). `sayLines` items: `npc`, `say`, `reply`.
+  What a kill drops is its `receives`, never its `needs` (that is what a step takes in); a kill with its
+  drops listed under it is one step and the list lines are no steps (READER.md).
+  `spellings` (READER.md): a name the page misspells and the record of our data it means; keep the
+  reader's when the page plainly means that record, leave it out when you doubt it.
 - A faction change belongs on the step whose receipt lines the page pastes under it; one you cannot
   tie to a step stays off every step. A warn or note made of words not on the page is dropped.
 - `reason`: `prose` the facts are in sentences, not a fixed shape; `ambiguous` a line reads two

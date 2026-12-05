@@ -5,15 +5,17 @@
  * hand-in, gate, prereq, count or NPC the rules lack, or drops a rule step that carried no fact)
  * or CONTRADICTING (a different NPC, item, count or order, or the reading drops something the
  * rules state). Only a contradiction goes to the Sonnet judge. An absent field is no claim.
+ * A misspelling claim (`spellings`) the rules lack is additive; one the rules read as another record
+ * contradicts; a rule-found spelling the reading leaves out is no claim.
  * Also `rulesHash`, the key that sends a page back for review when the parser changes (D11). PURE.
  */
 import { createHash } from 'node:crypto'
-import type { QuestDetail, QuestFactionGate, QuestItemNeed, QuestStep } from '../../src/shared/quests/types'
+import type { QuestDetail, QuestFactionGate, QuestItemNeed, QuestSpelling, QuestStep } from '../../src/shared/quests/types'
 import type { ReaderStep, ReadingFields } from './questReviewSchema'
 import { zoneEntryFromCatalog } from '../../src/shared/zones'
 import { nameCore } from './questReviewText'
 
-export type DiffField = 'steps' | 'handIns' | 'factionGates' | 'prereqQuests' | 'giverLoc' | 'sayLines'
+export type DiffField = 'steps' | 'handIns' | 'factionGates' | 'prereqQuests' | 'giverLoc' | 'sayLines' | 'spellings'
 
 export interface Difference {
   field: DiffField
@@ -96,6 +98,17 @@ function compareGates(read: readonly QuestFactionGate[], rules: readonly QuestFa
     else if (g.standing.toLowerCase() !== r.standing.toLowerCase()) add(out, { field: 'factionGates', change: 'different', additive: false, what: `gate ${gateText(g)} against the rules' ${gateText(r)}` })
   }
   for (const [key, r] of b) if (!a.has(key)) add(out, { field: 'factionGates', change: 'missing', additive: false, what: `drops gate ${gateText(r)}` })
+}
+
+/** Misspelling claims, by kind and the page's spelling: the rules' (questResolve.ts spelling step) against the reading's. */
+function compareSpellings(read: readonly QuestSpelling[], rules: readonly QuestSpelling[], out: Out): void {
+  const key = (x: QuestSpelling): string => `${x.kind}|${k(x.page)}`
+  const b = new Map(rules.map((x) => [key(x), x]))
+  for (const x of read) {
+    const r = b.get(key(x))
+    if (!r) add(out, { field: 'spellings', change: 'extra', additive: true, what: `${x.kind} "${x.page}" is a misspelling of ${x.means}, which the rules lack` })
+    else if (k(r.means) !== k(x.means)) add(out, { field: 'spellings', change: 'different', additive: false, what: `${x.kind} "${x.page}" means ${x.means} against the rules' ${r.means}` })
+  }
 }
 
 function compareLoc(read: ReadingFields['giverLoc'], rules: QuestDetail['giverLoc'], out: Out): void {
@@ -264,6 +277,7 @@ export function compareReading(f: ReadingFields, rules: QuestDetail): Comparison
   if (f.prereqQuests) compareNames({ field: 'prereqQuests', label: 'prereq ' }, f.prereqQuests, rules.prereqQuests ?? [], out)
   compareLoc(f.giverLoc, rules.giverLoc, out)
   if (f.sayLines) compareNames({ field: 'sayLines', label: 'say ' }, f.sayLines.map((l) => l.say), (rules.sayLines ?? []).map((l) => l.say), out)
+  if (f.spellings) compareSpellings(f.spellings, rules.spellings ?? [], out)
   return { differences: out, pairs }
 }
 
@@ -291,7 +305,9 @@ function stable(v: unknown): unknown {
  */
 export function rulesHash(detail: QuestDetail): string {
   // `wikiDeleted` (the wiki's {{Delete}} tag) is no reading of the quest: outside it like `pageRev`, so adding it moved no hash.
-  const { pageRev: _p, reviewRev: _r, pageId: _i, wikiDeleted: _d, steps, ...rest } = detail
+  // `spellings` (build time, questResolve.ts's spelling step) is how the rules resolve names in our data, like an
+  // item's `page`, not a reading of the page: outside it too, so adding it moved no stored hash (2026-12-05).
+  const { pageRev: _p, reviewRev: _r, pageId: _i, wikiDeleted: _d, spellings: _sp, steps, ...rest } = detail
   // A step's `factions` and `warn` are settled on the final steps whoever read them (questStepFacts.ts),
   // so they never make an override stale: outside the hash (2026-12-02; the hash of every page without them is unchanged).
   // A step's `note` is a `warn` the triage moved (questWarnTriage.ts): outside it the same way.

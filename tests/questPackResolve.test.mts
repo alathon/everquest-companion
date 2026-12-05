@@ -71,7 +71,7 @@ test('singular and plural by the plain endings; a word it cannot read stays', ()
   assert.equal(numberKey('A Kerra Isle Beetle eyes'), 'kerra isle beetle eye')
 })
 
-test("zones: the table's own name, through the redirect cache and spacing; no plural step", () => {
+test("zones: the table's own name, through the redirect cache and spacing; no number step (a plural is the spelling step's)", () => {
   const zones = zoneNameIndex(
     [
       { name: 'Castle Mistmoore', aliases: ['Mistmoore Castle'] },
@@ -84,7 +84,7 @@ test("zones: the table's own name, through the redirect cache and spacing; no pl
   assert.equal(zones.resolve('Everfrost')?.value, 'Everfrost Peaks')
   assert.equal(zones.resolve('ButcherBlock')?.value, 'Butcherblock Mountains')
   assert.equal(zones.resolve('ButcherblockMountains')?.value, 'Butcherblock Mountains')
-  assert.equal(zones.resolve('Everfrost Peak'), undefined)
+  assert.deepEqual(zones.resolve('Everfrost Peak'), { value: 'Everfrost Peaks', step: 'spelling' })
 })
 
 const mob = (page: string, more: Partial<MobEntry> = {}): MobEntry => ({ page, name: page, ...more })

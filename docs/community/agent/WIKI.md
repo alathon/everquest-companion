@@ -62,6 +62,16 @@ long gap. How to refresh the app's copy of the wiki: `DATA_REFRESH.md`.
       a consented characterName only: no client, account or version, so a row cannot be tied to
       a tool, except that a report observed weeks before it was received is a Companion backlog
       (Eye of Zomm sends live lines only).
+    - Contract check 2026-12-05 (5 ledgered reads: API_Documentation rev 201451 of 2026-11-22,
+      paraminfo twice, mediawiki.org API pages, one `eqldrops`; the wiki's `ObservationPayload.php`
+      at Maergoth/EQLWiki 7abf2b63 read as data): every event the app builds passes the wiki's
+      admission rules. Reports already sent keep the shape they were sent in: the owner's backlog
+      went 2026-11-28 to 11-30 (before 0.1.60's titles and before 0.1.64's `normal` and base name),
+      so it sits under `instance: unknown`, and tiered items sit under raw `X +2` subjects (e.g.
+      `Shield of the Slain Unicorn +2 / unknown`, 3 reports). The API can't move them: the same ID
+      with a new payload is a `conflict` and is never overwritten, a new ID is a second report, and
+      there is no amend or delete. Only the wiki admin can fold them server-side. The 2026-12-04
+      audit's reads are not in `ledger.jsonl`.
     - Our app (2026-11-28, measured on the owner's install): one submit every 60 s, not 30 s
       (`drain.ts` books `nextAttemptAt` 30 s after the send ends, so the next 30 s tick is a few
       ms early and waits), so 60 batches an hour, half the limit; the card's "minutes to go"
@@ -276,7 +286,7 @@ A page is a mob page only if its OWN text opens the template (indirect transclus
 | Items | `scripts/sources/cache/items/` | no (~30 MB) | `scrape:items`, the delta |
 | Mobs | `scripts/sources/cache/mobs/` | no | `scrape:mobs`, the delta |
 | Spells | `scripts/sources/cache/spells/` | yes | `scrape:spells` (revid-checked), the delta |
-| Quests | `scripts/sources/cache/quests/` | yes (faction-tab) | `scrape:quests`, the delta |
+| Quests | `scripts/sources/cache/quests/` | yes (faction-tab); its text also ships as the Quests tab's Wiki guide (`scripts/vite/questGuidePlugin.ts`, CC BY-SA 4.0, credited per page) | `scrape:quests`, the delta |
 | Classes | `scripts/sources/cache/classes/` | yes | `scrape:classes` |
 | Era verdicts | `scripts/sources/cache/page-era/` | yes | `scrape:page-era` |
 | Drop groups | `scripts/sources/cache/drop-groups/pages.json` | yes (gaps-tab) | `scrape-drop-groups.ts` |

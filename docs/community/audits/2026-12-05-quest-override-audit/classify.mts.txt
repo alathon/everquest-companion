@@ -1,0 +1,247 @@
+// Read-only: every live override against the rules' output at the same revision, classified SERIOUS / FACT / MINOR,
+// using the repo's own compare (compareReading: the same pairing, the same field checks). Writes classified.json.
+// Run from the repo root: node --import tsx <this> <outdir>
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { loadCorpus } from 'REPO/scripts/sources/questReviewWork'
+import { readQuestReviews } from 'REPO/scripts/sources/questReviewStore'
+import { isLive } from 'REPO/scripts/sources/questReviewCollect'
+import { compareReading, isBareStep, pageFactions } from 'REPO/scripts/sources/questReviewCompare'
+import { nameCore } from 'REPO/scripts/sources/questReviewText'
+import { questWikitext } from 'REPO/scripts/sources/questPackInputs'
+import { reviewEraOf } from 'REPO/scripts/sources/questReviewSelect'
+import { zoneEntryFromCatalog } from 'REPO/src/shared/zones'
+import { giverName } from 'REPO/src/shared/quests/questTemplate'
+import type { QuestDetail, QuestStep } from 'REPO/src/shared/quests/types'
+
+type Cls = 'SERIOUS' | 'FACT' | 'MINOR'
+interface Entry {
+  cls: Cls
+  cat: string
+  field: string
+  ai?: QuestStep
+  rule?: QuestStep
+  item?: string
+  detail?: string
+}
+
+const root = process.cwd()
+const outDir = process.argv[2]
+const c = loadCorpus(root)
+const live = readQuestReviews(root).filter((r) => isLive(c, r))
+
+const k = (s: string | undefined): string => (s === undefined ? '' : nameCore(s))
+const itemsOf = (s: QuestStep): string[] => [...new Set([...(s.gives ?? []), ...(s.needs ?? [])].map((n) => k(n.item)).concat((s.receives ?? []).map(k)))]
+const isBare = (s: QuestStep): boolean => isBareStep(s)
+const zoneName = (z: string): string => k(zoneEntryFromCatalog(z)?.name ?? z)
+const zonesDiffer = (a?: string, b?: string): boolean => {
+  if (!a || !b) return false
+  const [x, y] = [zoneName(a), zoneName(b)]
+  return !x.includes(y) && !y.includes(x)
+}
+const CLASS: Record<string, string> = { give: 'HAND', kill: 'FIGHT', get: 'ACQ', loot: 'ACQ', buy: 'ACQ', craft: 'COMBINE', talk: 'SPEAK', travel: 'MOVE', faction: 'STAND', other: 'OTHER' }
+const needMap = (l: readonly { item: string; count?: number }[] | undefined): Map<string, number | undefined> => {
+  const m = new Map<string, number | undefined>()
+  for (const n of l ?? []) {
+    const prev = m.get(k(n.item))
+    m.set(k(n.item), m.has(k(n.item)) ? (prev ?? 1) + (n.count ?? 1) : n.count)
+  }
+  return m
+}
+
+function classifyPage(rules: QuestDetail, o: NonNullable<(typeof live)[number]['override']>, catalog: { giver?: string; requiredItems?: string[] } | undefined): { entries: Entry[]; noRuleSteps: 'none' | 'prose' | false; sparseCovered?: boolean } {
+  const out: Entry[] = []
+  const cmp = compareReading(o, rules)
+  const R = rules.steps ?? []
+  const A = (o.steps ?? []) as QuestStep[]
+  const F = o.steps ? A : R
+  const ruleNpcs = new Set(R.map((s) => k(s.npc)).filter(Boolean))
+  const sayNpcs = new Set((rules.sayLines ?? []).map((l) => k(l.npc)).filter(Boolean))
+  const giver = k(giverName(catalog?.giver))
+  const ruleItems = new Set([...R.flatMap(itemsOf), ...(rules.handIns ?? []).map((n) => k(n.item))])
+  const ruleReceives = new Set(R.flatMap((s) => (s.receives ?? []).map(k)))
+  const aiConsumed = new Set(A.flatMap((s) => [...(s.gives ?? []), ...(s.needs ?? [])].map((n) => k(n.item))))
+  const finalGives = needMap(F.flatMap((s) => s.gives ?? []))
+  const finalAny = new Set(F.flatMap(itemsOf))
+  const noRuleSteps: 'none' | 'prose' | false = R.length === 0 ? 'none' : R.every(isBare) ? 'prose' : false
+
+  if (o.steps) {
+    if (noRuleSteps) {
+      // the rules gave no steps: the app draws the sparse template (a hand-in of handIns / requiredItems to the giver)
+      const sparse = needMap(rules.handIns ?? (catalog?.requiredItems ?? []).filter((i) => !(rules.mentioned ?? []).some((m) => k(m) === k(i))).map((item) => ({ item })))
+      const substantive = A.filter((s) => {
+        if (isBare(s)) return false
+        if (s.kind === 'talk' && (!s.npc || k(s.npc) === giver) && !(s.receives ?? []).length) return false
+        if (['get', 'buy', 'loot', 'craft', 'kill'].includes(s.kind) && itemsOf(s).length > 0 && itemsOf(s).every((i) => sparse.has(i))) return false
+        if (s.kind === 'travel' && !s.npc) return false
+        return true
+      })
+      const covered = substantive.length > 0 && substantive.every((s) => s.kind === 'give' && k(s.npc) === giver && !s.coin && (s.gives ?? []).length > 0 && (s.gives ?? []).every((g) => sparse.has(k(g.item)) && (sparse.get(k(g.item)) ?? 1) === (g.count ?? 1)))
+      out.push({ cls: 'SERIOUS', cat: noRuleSteps === 'none' ? 'no-rule-steps' : 'prose-only-rule-steps', field: 'steps', detail: `${A.length} AI steps` })
+      return { entries: out.concat(fieldEntries(rules, o, F, finalGives, finalAny, true)), noRuleSteps, sparseCovered: covered }
+    }
+    const pairedRule = new Set(cmp.pairs.values())
+    const pairedAi = new Set(cmp.pairs.keys())
+    A.forEach((s, i) => {
+      if (pairedAi.has(i)) return
+      const its = itemsOf(s)
+      const ruleSameNpc = R.filter((r) => k(r.npc) !== '' && k(r.npc) === k(s.npc))
+      if (isBare(s)) return out.push({ cls: 'MINOR', cat: 'extra-bare-line', field: 'steps', ai: s })
+      switch (s.kind) {
+        case 'give': {
+          const split = ruleSameNpc.some((r) => (s.gives ?? []).length > 0 && (s.gives ?? []).every((g) => (r.gives ?? []).some((h) => k(h.item) === k(g.item))))
+          if (split) return out.push({ cls: 'MINOR', cat: 'split-give', field: 'steps', ai: s })
+          return out.push({ cls: 'SERIOUS', cat: 'missing-give', field: 'steps', ai: s, detail: `${ruleNpcs.has(k(s.npc)) ? 'known npc' : 'new npc'}; items ${(s.gives ?? []).filter((g) => ruleItems.has(k(g.item))).length}/${(s.gives ?? []).length} known${s.coin ? '; coin' : ''}` })
+        }
+        case 'talk': {
+          const newYield = (s.receives ?? []).some((x) => !ruleReceives.has(k(x)))
+          if (newYield) return out.push({ cls: 'SERIOUS', cat: 'missing-talk-yields-item', field: 'steps', ai: s })
+          if (k(s.npc) !== '' && !ruleNpcs.has(k(s.npc)) && !sayNpcs.has(k(s.npc)) && k(s.npc) !== giver) return out.push({ cls: 'SERIOUS', cat: 'missing-talk-new-npc', field: 'steps', ai: s })
+          return out.push({ cls: 'MINOR', cat: 'talk-preamble', field: 'steps', ai: s, detail: k(s.npc) === '' ? 'no npc' : ruleNpcs.has(k(s.npc)) ? 'npc on a rule step' : 'giver or say-line npc' })
+        }
+        case 'kill': {
+          if (R.some((r) => r.kind === 'kill' && k(r.npc) === k(s.npc))) return out.push({ cls: 'MINOR', cat: 'split-kill', field: 'steps', ai: s })
+          if (its.length > 0 && its.every((x) => ruleItems.has(x))) return out.push({ cls: 'MINOR', cat: 'source-of-known-item', field: 'steps', ai: s, detail: 'kill' })
+          return out.push({ cls: 'SERIOUS', cat: 'missing-kill', field: 'steps', ai: s })
+        }
+        case 'craft': {
+          const res = (s.receives ?? []).map(k)
+          if (R.some((r) => r.kind === 'craft' && (r.receives ?? []).some((x) => res.includes(k(x))))) return out.push({ cls: 'MINOR', cat: 'split-craft', field: 'steps', ai: s })
+          return out.push({ cls: 'SERIOUS', cat: 'missing-combine', field: 'steps', ai: s, detail: res.some((x) => ruleItems.has(x)) ? 'result known to rules' : 'result new' })
+        }
+        case 'get':
+        case 'loot':
+        case 'buy': {
+          if (its.length > 0 && its.every((x) => ruleItems.has(x))) return out.push({ cls: 'MINOR', cat: 'source-of-known-item', field: 'steps', ai: s, detail: s.kind })
+          return out.push({ cls: 'SERIOUS', cat: 'missing-get-new-item', field: 'steps', ai: s, detail: s.kind })
+        }
+        case 'travel': {
+          const known = (s.zone && R.some((r) => r.zone && !zonesDiffer(r.zone, s.zone))) || (k(s.npc) !== '' && ruleNpcs.has(k(s.npc)))
+          return out.push({ cls: 'SERIOUS', cat: 'missing-travel', field: 'steps', ai: s, detail: known ? 'zone/npc already on a rule step' : 'new place' })
+        }
+        case 'faction':
+          return out.push({ cls: 'FACT', cat: 'gate-step', field: 'steps', ai: s })
+        default: {
+          if ((k(s.npc) === '' || ruleNpcs.has(k(s.npc))) && its.every((x) => ruleItems.has(x))) return out.push({ cls: 'MINOR', cat: 'extra-other-known', field: 'steps', ai: s })
+          return out.push({ cls: 'SERIOUS', cat: 'missing-other', field: 'steps', ai: s })
+        }
+      }
+    })
+    R.forEach((r, j) => {
+      if (pairedRule.has(j)) return
+      if (isBare(r)) return out.push({ cls: 'MINOR', cat: 'drop-bare-line', field: 'steps', rule: r })
+      const its = itemsOf(r)
+      const merged = A.some((s) => (k(r.npc) === '' || k(s.npc) === k(r.npc)) && its.every((x) => itemsOf(s).includes(x)) && (its.length > 0 || k(r.npc) !== ''))
+      if (merged) return out.push({ cls: 'MINOR', cat: 'merged-rule-step', field: 'steps', rule: r })
+      const stillThere = its.length > 0 && its.every((x) => finalAny.has(x))
+      return out.push({ cls: stillThere ? 'MINOR' : 'SERIOUS', cat: stillThere ? 'drop-rule-step-items-kept' : 'rule-step-wrong-or-invented', field: 'steps', rule: r })
+    })
+    for (const [i, j] of cmp.pairs) pairEntries(A[i], R[j], out, ruleItems, ruleReceives, aiConsumed, A)
+    const order = [...cmp.pairs.entries()].sort((a, b) => a[0] - b[0]).map(([, j]) => j)
+    if (order.some((j, n) => n > 0 && j < order[n - 1])) {
+      // what moved: a pair out of order whose steps are acts (give, kill, talk, craft) changes what the player does first
+      const moved: string[] = []
+      const entries = [...cmp.pairs.entries()].sort((a, b) => a[0] - b[0])
+      for (let x = 0; x < entries.length; x++) for (let y = x + 1; y < entries.length; y++) if (entries[y][1] < entries[x][1]) moved.push(`${A[entries[x][0]].kind}/${A[entries[y][0]].kind}`)
+      const acts = moved.some((m) => m.split('/').every((kd) => ['give', 'kill', 'talk', 'craft'].includes(kd)))
+      out.push({ cls: acts ? 'SERIOUS' : 'MINOR', cat: acts ? 'order-of-acts' : 'order-of-gets', field: 'steps', detail: moved.slice(0, 4).join(' ') })
+    }
+  }
+  return { entries: out.concat(fieldEntries(rules, o, F, finalGives, finalAny, F.length === 0)), noRuleSteps }
+}
+
+function pairEntries(s: QuestStep, r: QuestStep, out: Entry[], ruleItems: Set<string>, ruleReceives: Set<string>, aiConsumed: Set<string>, A: QuestStep[]): void {
+  if (s.kind !== r.kind) {
+    const [a, b] = [CLASS[s.kind], CLASS[r.kind]]
+    const minor = a === b || a === 'OTHER' || b === 'OTHER' || (new Set([a, b]).has('SPEAK') && new Set([a, b]).has('MOVE'))
+    out.push({ cls: minor ? 'MINOR' : 'SERIOUS', cat: minor ? 'kind-refine' : 'wrong-kind', field: 'steps', ai: s, rule: r, detail: `${s.kind}<-${r.kind}` })
+  }
+  if (k(s.npc) !== k(r.npc)) {
+    if (r.npc && s.npc) out.push({ cls: 'SERIOUS', cat: 'wrong-npc', field: 'steps', ai: s, rule: r })
+    else if (s.npc) out.push(['give', 'talk', 'kill'].includes(s.kind) ? { cls: 'SERIOUS', cat: 'missing-npc', field: 'steps', ai: s, rule: r, detail: s.kind } : { cls: 'FACT', cat: 'source-npc', field: 'steps', ai: s, rule: r, detail: s.kind })
+    else out.push({ cls: 'SERIOUS', cat: 'wrong-npc', field: 'steps', ai: s, rule: r, detail: 'AI drops the npc' })
+  }
+  const g1 = needMap(s.gives)
+  const g2 = needMap(r.gives)
+  for (const [key, n] of g1) {
+    if (!g2.has(key)) out.push({ cls: 'SERIOUS', cat: 'missing-handin-item', field: 'steps', ai: s, rule: r, item: key })
+    else if (n !== g2.get(key)) out.push({ cls: 'SERIOUS', cat: 'wrong-count', field: 'steps', ai: s, rule: r, item: key, detail: `gives ${String(n)} vs ${String(g2.get(key))}` })
+  }
+  for (const key of g2.keys()) if (!g1.has(key)) out.push({ cls: 'SERIOUS', cat: 'wrong-handin-item', field: 'steps', ai: s, rule: r, item: key })
+  const n1 = needMap(s.needs)
+  const n2 = needMap(r.needs)
+  const aiAll = new Set(A.flatMap(itemsOf))
+  for (const [key, n] of n1) {
+    if (!n2.has(key)) out.push(ruleItems.has(key) ? { cls: 'MINOR', cat: 'needs-dup', field: 'steps', ai: s, rule: r, item: key } : { cls: 'SERIOUS', cat: 'missing-item', field: 'steps', ai: s, rule: r, item: key })
+    else if (n !== n2.get(key)) out.push({ cls: 'SERIOUS', cat: 'wrong-count', field: 'steps', ai: s, rule: r, item: key, detail: `needs ${String(n)} vs ${String(n2.get(key))}` })
+  }
+  for (const key of n2.keys()) if (!n1.has(key)) out.push(aiAll.has(key) ? { cls: 'MINOR', cat: 'needs-moved', field: 'steps', ai: s, rule: r, item: key } : { cls: 'SERIOUS', cat: 'rule-item-dropped', field: 'steps', ai: s, rule: r, item: key })
+  const r1 = new Set((s.receives ?? []).map(k))
+  const r2 = new Set((r.receives ?? []).map(k))
+  for (const key of r1) if (!r2.has(key)) out.push(ruleReceives.has(key) ? { cls: 'MINOR', cat: 'receives-dup', field: 'steps', ai: s, rule: r, item: key } : aiConsumed.has(key) ? { cls: 'FACT', cat: 'receives-link', field: 'steps', ai: s, rule: r, item: key } : { cls: 'MINOR', cat: 'receives-reward', field: 'steps', ai: s, rule: r, item: key })
+  for (const key of r2) if (!r1.has(key)) out.push({ cls: 'FACT', cat: 'receives-dropped', field: 'steps', ai: s, rule: r, item: key })
+  const gk = (x?: QuestStep['gate']): string => (x ? `${x.standing.toLowerCase()}|${k(x.faction).replace(/[^a-z0-9]/g, '')}` : '')
+  if (gk(s.gate) !== gk(r.gate)) out.push({ cls: 'FACT', cat: 'step-gate', field: 'steps', ai: s, rule: r })
+  if (k(s.say) !== k(r.say)) out.push({ cls: 'FACT', cat: 'say', field: 'steps', ai: s, rule: r })
+  if (k(s.coin) !== k(r.coin)) out.push({ cls: 'SERIOUS', cat: 'coin', field: 'steps', ai: s, rule: r, detail: `${s.coin ?? '-'} vs ${r.coin ?? '-'}` })
+  if (zonesDiffer(s.zone, r.zone)) out.push({ cls: 'SERIOUS', cat: 'wrong-zone', field: 'steps', ai: s, rule: r, detail: `${s.zone} vs ${r.zone}` })
+  const rf = new Map(pageFactions(r).map((f) => [k(f.faction).replace(/[^a-z0-9]/g, ''), f]))
+  const sf = pageFactions(s)
+  if (sf.length > 0) {
+    let diff = false
+    for (const f of sf) {
+      const g = rf.get(k(f.faction).replace(/[^a-z0-9]/g, ''))
+      if (!g || g.up !== f.up || (f.amount !== undefined && f.amount !== g.amount)) diff = true
+    }
+    if (rf.size > 0 && [...rf.keys()].some((key) => !sf.some((f) => k(f.faction).replace(/[^a-z0-9]/g, '') === key))) diff = true
+    if (diff) out.push({ cls: 'FACT', cat: 'step-faction', field: 'steps', ai: s, rule: r })
+  }
+  if (s.warn !== undefined && r.warn === undefined && r.note === undefined) out.push({ cls: 'MINOR', cat: 'warn', field: 'steps', ai: s, rule: r })
+  if ((s.optional === true) !== (r.optional === true)) out.push({ cls: 'FACT', cat: 'optional', field: 'steps', ai: s, rule: r })
+}
+
+function fieldEntries(rules: QuestDetail, o: NonNullable<(typeof live)[number]['override']>, F: readonly QuestStep[], finalGives: Map<string, number | undefined>, finalAny: Set<string>, sparse: boolean): Entry[] {
+  const out: Entry[] = []
+  if (o.handIns) {
+    const a = needMap(o.handIns)
+    const b = needMap(rules.handIns)
+    for (const [key, n] of a) {
+      if (!b.has(key)) {
+        if (sparse) out.push({ cls: 'SERIOUS', cat: 'sparse-handin-missing', field: 'handIns', item: key })
+        else if (finalAny.has(key)) out.push({ cls: 'MINOR', cat: 'handins-repeat', field: 'handIns', item: key })
+        else out.push({ cls: 'FACT', cat: 'handins-not-on-a-step', field: 'handIns', item: key })
+      } else if (n !== b.get(key)) {
+        if (finalGives.has(key) && finalGives.get(key) === n) out.push({ cls: 'MINOR', cat: 'handins-repeat', field: 'handIns', item: key, detail: 'count' })
+        else out.push({ cls: sparse ? 'SERIOUS' : 'FACT', cat: 'handins-count', field: 'handIns', item: key })
+      }
+    }
+    for (const key of b.keys()) if (!a.has(key)) out.push({ cls: sparse ? 'SERIOUS' : 'FACT', cat: 'handins-drop', field: 'handIns', item: key })
+  }
+  if (o.factionGates) out.push({ cls: 'FACT', cat: 'quest-gate', field: 'factionGates' })
+  if (o.prereqQuests) out.push({ cls: 'FACT', cat: 'prereq', field: 'prereqQuests' })
+  if (o.giverLoc) out.push({ cls: 'MINOR', cat: 'giverLoc', field: 'giverLoc' })
+  if (o.sayLines) out.push({ cls: 'MINOR', cat: 'sayLines', field: 'sayLines' })
+  return out
+}
+
+const pages = live.map((r) => {
+  const rules = c.rules[r.page] ?? {}
+  const q = c.quests.get(r.page)
+  const res = classifyPage(rules, r.override ?? {}, q)
+  // fields the compare finds different: entries for a field it does not flag are dropped (the compare is the authority)
+  const cmpFields = new Set(compareReading(r.override ?? {}, rules).differences.map((d) => d.field))
+  const entries = res.entries.filter((e) => cmpFields.has(e.field as never))
+  const cls: Cls = entries.some((e) => e.cls === 'SERIOUS') ? 'SERIOUS' : entries.some((e) => e.cls === 'FACT') ? 'FACT' : 'MINOR'
+  return { page: r.page, pageid: r.pageid, era: q ? reviewEraOf(q) : '?', by: r.by, models: r.models, reason: r.reason, stepsFrom: rules.stepsFrom ?? 'none', fields: Object.keys(r.override ?? {}), noRuleSteps: res.noRuleSteps, sparseCovered: res.sparseCovered, cls, entries, ruleSteps: rules.steps ?? [], aiSteps: r.override?.steps ?? [], wikiLen: questWikitext(root, r.pageid)?.length ?? 0 }
+})
+writeFileSync(join(outDir, 'classified.json'), JSON.stringify(pages, null, 1))
+const tally = (f: (p: (typeof pages)[number]) => string): Record<string, number> => {
+  const m: Record<string, number> = {}
+  for (const p of pages) m[f(p)] = (m[f(p)] ?? 0) + 1
+  return m
+}
+console.log('pages', pages.length, tally((p) => p.cls))
+console.log('by rule stepsFrom x cls', tally((p) => `${p.stepsFrom}:${p.cls}`))
+const cat = new Map<string, Set<string>>()
+for (const p of pages) for (const e of p.entries) cat.set(`${e.cls} ${e.field} ${e.cat}`, (cat.get(`${e.cls} ${e.field} ${e.cat}`) ?? new Set()).add(p.page))
+for (const [kk, v] of [...cat].sort((a, b) => b[1].size - a[1].size)) console.log(String(v.size).padStart(4), kk)

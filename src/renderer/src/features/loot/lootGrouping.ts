@@ -1,8 +1,10 @@
 import type { LootDisposition, LootEvent } from '@shared/types'
 import { isAcquisition } from '@shared/lootDisposition'
+import type { NameMatch } from '@shared/searchTerms'
 import type { InventoryRow } from '../inventory/reconcile'
 import { questItemNames } from './lootItemData'
-import { DEFAULT_LOOT_SORT, naturalDir, newestFirst, sortLootRows, type InvOf, type LootSort } from './lootSort'
+import { filterKeyedLoot } from './lootFilter'
+import { DEFAULT_LOOT_SORT, naturalDir, sortLootRows, type InvOf, type LootSort } from './lootSort'
 import { buildOwnedRows } from './ownedItems'
 
 // A loot event with two precomputed keys — computed ONCE per history change so the
@@ -32,22 +34,18 @@ export interface GroupRow {
   owned?: number
 }
 
-/** The active filters, most recent first. */
+/** The active filters, most recent first: the rule is `lootFilter.ts` (node-loadable, so tested);
+ *  this binds the Sky quest-item set. */
 export function filterLootEvents({
   keyed,
   questOnly,
-  q
+  match
 }: {
   keyed: KeyedLoot[]
   questOnly: boolean
-  q: string
+  match: NameMatch | null
 }): KeyedLoot[] {
-  let list: KeyedLoot[] = keyed
-  // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3: no served view source answers this yet, so the renderer still derives KeyedLoot. Becomes a view descriptor when the source lands.
-  if (questOnly) list = list.filter((e) => questItemNames.has(e.countKey))
-  // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3: no served view source answers this yet, so the renderer still derives KeyedLoot. Becomes a view descriptor when the source lands.
-  if (q) list = list.filter((e) => e.itemKey.includes(q))
-  return newestFirst(list)
+  return filterKeyedLoot({ keyed, questOnly, match, isQuestItem: (k) => questItemNames.has(k) })
 }
 
 interface Group {
@@ -144,11 +142,11 @@ export function groupLootRows(
 export function buildInvOnlyRows({
   source,
   questOnly,
-  q
+  match
 }: {
   source: InventoryRow[]
   questOnly: boolean
-  q: string
+  match: NameMatch | null
 }): GroupRow[] {
-  return buildOwnedRows({ source, questOnly, q, isQuestItem: (k) => questItemNames.has(k) })
+  return buildOwnedRows({ source, questOnly, match, isQuestItem: (k) => questItemNames.has(k) })
 }

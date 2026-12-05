@@ -4,22 +4,18 @@
 // session, and sets nothing when an answer's key is unchanged.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import React, { createElement } from 'react'
+import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { QuestSellWarningsPanel } from '../src/renderer/src/features/quests/QuestPlanSellWarnings'
 import { resetLootFiltersMemo, useLootFilters } from '../src/renderer/src/features/quests/useLootFilters'
 import type { LootFilterResult } from '../src/shared/lootFilters'
 import { mountHook } from './hookHost.mts'
+import { withReactGlobal } from './reactGlobal.mts'
 
 const ready: LootFilterResult = { status: 'ready', character: 'Mage@s', file: 'LF_Mage_s.ini', stamp: '1:1', sell: [], skippedRows: 0 }
 
 test('the box is drawn only when an item is set to Sell; a skipped-rows note rides inside it', (t) => {
-  const before = Object.getOwnPropertyDescriptor(globalThis, 'React')
-  Object.defineProperty(globalThis, 'React', { configurable: true, value: React })
-  t.after(() => {
-    if (before) Object.defineProperty(globalThis, 'React', before)
-    else Reflect.deleteProperty(globalThis, 'React')
-  })
+  withReactGlobal(t)
   const render = (warnings: { item: string; quests: string[] }[], skippedRows = 0): string =>
     renderToStaticMarkup(createElement(QuestSellWarningsPanel, {
       skippedRows, warnings, refresh: () => undefined, onOpenItem: () => undefined, questName: (p) => p

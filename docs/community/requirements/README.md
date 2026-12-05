@@ -62,6 +62,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | leveling-zones.md | Leveling guide and zones | `leveling` |
 | licensing.md | Licence questions | - |
 | log-archive.md | Log archive | `preferences` |
+| loot-search.md | Loot search: several words as chips, Any / All (Loot tab and the Overview widget) | `loot`, `overview` |
 | loot-sort-headers.md | Sortable Loot columns | `loot` |
 | macro-editor.md | Macros tab | `macros` |
 | map-improvements.md | Maps tab | `maps` |

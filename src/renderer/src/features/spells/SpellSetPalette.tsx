@@ -4,9 +4,10 @@
 // call and inputs as the Suggested pane, useSpellSetSuggestInputs.ts) or All spells (the Spell Lines
 // pane's newest spell of each line for the tab's classes and level, and with a search, any spell of
 // those classes in the player's spell file). Click a spell to put it in the picked gem (the pick then
-// moves to the next empty gem), or drag it onto a gem. Spells the set already holds are faded. A
-// suggested kind can become a new set at once, or fill the picked set (the old Fill from Suggested
-// set, SpellSetFill.tsx until 2026-12-01). Staged until Send.
+// moves to the next empty gem), or drag it onto a gem. Spells the set already holds are faded. Hover a
+// spell for the app's spell card (lib/SpellCard.tsx, as on the gems). A suggested kind can become a
+// new set at once, or fill the picked set (the old Fill from Suggested set, SpellSetFill.tsx until
+// 2026-12-01). Staged until Send.
 
 import { type JSX, useEffect, useMemo, useState } from 'react'
 import { Box, Button, Chip, Stack, Typography } from '@mui/material'
@@ -19,6 +20,7 @@ import { addSet, fillSet, suggestedIds, suggestedSetName, type SpellSetDraft } f
 import { paletteFromReference, paletteWithMore, type PaletteSpell } from '@shared/spellSetStage'
 import { isBuffKind, suggestPaneKinds, suggestSpellSet, type SuggestPaneKind } from '@shared/spellSetSuggest'
 import { SearchField } from '../../lib/SearchField'
+import { SpellTooltip } from '../../lib/SpellCard'
 import SpellIcon from './SpellIcon'
 import { DRAG_TYPE } from './SpellSetSlots'
 import { setSpellSetsView, useSpellSetsView, type PaletteSource } from './spellSetsViewPicks'
@@ -63,48 +65,59 @@ interface PaletteProps {
   iconOf: (name: string) => number | undefined
 }
 
-/** One spell in the palette. */
+/**
+ * One spell in the palette, wearing the app's spell card on hover (fork #13, 2026-12-05: "it shows
+ * what the spell does", as the gems do). The card hangs on a wrapper because a disabled button fires
+ * no pointer events (it gets `pointer-events: none`, so the wrapper takes the hover); `link={false}`
+ * because a click here places the spell, never opens its page. The old native `title` is the card's note.
+ */
 function PaletteChip({ p, id, has, onPick }: { p: PaletteSpell; id: number | null | undefined; has: boolean; onPick: () => void }): JSX.Element {
   const usable = typeof id === 'number'
+  const note = id === null ? 'Not in your EverQuest spell file' : has ? 'Already in this set' : undefined
   return (
-    <Box
-      component="button"
-      type="button"
-      disabled={!usable}
-      draggable={usable}
-      onDragStart={(e) => {
-        if (usable) e.dataTransfer.setData(DRAG_TYPE, JSON.stringify({ id, name: p.name }))
-      }}
-      onClick={onPick}
-      data-testid="spell-sets-palette-spell"
-      data-spell={p.name}
-      data-has={has ? '1' : '0'}
-      title={id === null ? 'Not in your EverQuest spell file' : has ? 'Already in this set' : undefined}
-      sx={{
-        display: 'flex',
-        gap: 0.75,
-        alignItems: 'center',
-        textAlign: 'left',
-        font: 'inherit',
-        fontSize: 13,
-        color: 'text.primary',
-        bgcolor: 'action.hover',
-        border: 1,
-        borderColor: 'divider',
-        borderRadius: 1,
-        px: 0.75,
-        py: 0.4,
-        cursor: usable ? 'grab' : 'default',
-        opacity: !usable ? 0.35 : has ? 0.45 : 1,
-        minWidth: 0,
-        '&:hover': usable ? { borderColor: 'primary.main' } : {}
-      }}
-    >
-      <SpellIcon iconId={p.iconId} />
-      <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-        {p.name}
+    <SpellTooltip name={p.name} placement="left" link={false} note={note}>
+      <Box data-testid="spell-sets-palette-cell" data-spell={p.name} sx={{ display: 'flex', minWidth: 0 }}>
+        <Box
+          component="button"
+          type="button"
+          disabled={!usable}
+          draggable={usable}
+          onDragStart={(e) => {
+            if (usable) e.dataTransfer.setData(DRAG_TYPE, JSON.stringify({ id, name: p.name }))
+          }}
+          onClick={onPick}
+          data-testid="spell-sets-palette-spell"
+          data-spell={p.name}
+          data-has={has ? '1' : '0'}
+          sx={{
+            display: 'flex',
+            flex: '1 1 auto',
+            gap: 0.75,
+            alignItems: 'center',
+            textAlign: 'left',
+            font: 'inherit',
+            fontSize: 13,
+            color: 'text.primary',
+            bgcolor: 'action.hover',
+            border: 1,
+            borderColor: 'divider',
+            borderRadius: 1,
+            px: 0.75,
+            py: 0.4,
+            cursor: usable ? 'grab' : 'default',
+            pointerEvents: usable ? 'auto' : 'none',
+            opacity: !usable ? 0.35 : has ? 0.45 : 1,
+            minWidth: 0,
+            '&:hover': usable ? { borderColor: 'primary.main' } : {}
+          }}
+        >
+          <SpellIcon iconId={p.iconId} />
+          <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {p.name}
+          </Box>
+        </Box>
       </Box>
-    </Box>
+    </SpellTooltip>
   )
 }
 

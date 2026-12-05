@@ -167,6 +167,20 @@ export interface QuestDetail {
   stepsPartial?: true
   /** the page carries the wiki's {{Delete}} template: its reason as the page writes it, trimmed; `'Marked for deletion on the wiki'` when the template gives none */
   wikiDeleted?: string
+  /** BUILD TIME ONLY, never in the committed files: names the page misspells and the record each means.
+   *  The pack's last name step writes `means` in the page's place and drops the list (questPack.ts
+   *  `withFixedNames`); the review's corpus keeps it, unwritten, to compare a reading's claims with. */
+  spellings?: QuestSpelling[]
+}
+
+/** A name a quest page misspells and the record of our data it means: questResolve.ts's spelling step
+ *  (`Sleepers Key` is `Sleeper's Key`) or a review reading's claim that passed validation (READER.md). */
+export interface QuestSpelling {
+  kind: 'item' | 'npc' | 'zone'
+  /** as the page writes it */
+  page: string
+  /** the record's name in our data */
+  means: string
 }
 
 /** questDetails.json: keyed by `QuestEntry.page`. A quest with nothing extra has no key. */

@@ -5,11 +5,13 @@
  * library): unknown keys, wrong types and values outside a closed list are each one fault line.
  * PURE. The briefs the subagents read: scripts/sources/quest-review/READER.md, JUDGE.md.
  */
-import type { QuestFactionGate, QuestItemNeed, QuestLoc, QuestSayLine, QuestStep, QuestStepKind } from '../../src/shared/quests/types'
+import type { QuestFactionGate, QuestItemNeed, QuestLoc, QuestSayLine, QuestSpelling, QuestStep, QuestStepKind } from '../../src/shared/quests/types'
 
 export const STEP_KINDS: readonly QuestStepKind[] = ['talk', 'give', 'kill', 'loot', 'get', 'buy', 'craft', 'faction', 'travel', 'other']
 export const STANDINGS = ['Ally', 'Warmly', 'Kindly', 'Amiable', 'Indifferent', 'Apprehensive', 'Dubious', 'Threatening', 'Scowls'] as const
 export const REASONS = ['prose', 'ambiguous', 'contradiction', 'missing', 'format'] as const
+/** READER.md `spellings`: the kinds of name a reading may say the page misspells. */
+export const SPELLING_KINDS: readonly QuestSpelling['kind'][] = ['item', 'npc', 'zone']
 /** READER.md's `role` values: the same list as `QuestStep.role` (the two types are assigned to each other). */
 export const STEP_ROLES: readonly NonNullable<QuestStep['role']>[] = ['action', 'advice', 'story']
 export type ReviewReason = (typeof REASONS)[number]
@@ -51,6 +53,9 @@ export interface ReadingFields {
   prereqQuests?: string[]
   giverLoc?: QuestLoc
   sayLines?: QuestSayLine[]
+  /** names the page misspells and the record of our data each means (READER.md; questReviewValidate.ts
+   *  holds each to the page, our data and questResolve.ts `spellingClose`). Additive, never judged alone. */
+  spellings?: QuestSpelling[]
 }
 
 /** What a reader subagent writes to `out/<pageid>.json`. */
@@ -62,6 +67,8 @@ export interface ReaderOutput {
   factionGates: QuestFactionGate[]
   prereqQuests: string[]
   giverLoc?: QuestLoc
+  /** names the page misspells (READER.md); optional, so a reading stored before it came in still checks */
+  spellings?: QuestSpelling[]
   /** what on the page is ambiguous, contradictory or missing, one line each */
   problems: string[]
   /** the page change that would let the rules read it (D18: an additive reading becomes the override directly) */
@@ -175,6 +182,7 @@ const gate = obj({ faction: [str, 'opt'], standing: [oneOf(STANDINGS), 'req'], t
 const loc = obj({ y: [num, 'req'], x: [num, 'req'], z: [num, 'opt'] })
 const sayLine = obj({ npc: [str, 'opt'], say: [str, 'req'], reply: [str, 'opt'] })
 const stepFaction = obj({ faction: [str, 'req'], up: [bool, 'req'], amount: [nonZeroInt, 'opt'] })
+const spelling = obj({ kind: [oneOf(SPELLING_KINDS), 'req'], page: [str, 'req'], means: [str, 'req'] })
 const step = obj({
   kind: [oneOf(STEP_KINDS), 'req'],
   part: [str, 'opt'],
@@ -199,7 +207,8 @@ const fields = obj({
   factionGates: [arr(gate), 'opt'],
   prereqQuests: [arr(str), 'opt'],
   giverLoc: [loc, 'opt'],
-  sayLines: [arr(sayLine), 'opt']
+  sayLines: [arr(sayLine), 'opt'],
+  spellings: [arr(spelling), 'opt']
 })
 
 const reader = obj({
@@ -210,6 +219,7 @@ const reader = obj({
   factionGates: [arr(gate), 'req'],
   prereqQuests: [arr(str), 'req'],
   giverLoc: [loc, 'opt'],
+  spellings: [arr(spelling), 'opt'],
   problems: [arr(str), 'req'],
   wikiFix: [str, 'opt']
 })
@@ -279,5 +289,6 @@ export const checkReadingFields = (json: unknown): Checked<ReadingFields> => run
 export function readingFields(r: ReaderOutput): ReadingFields {
   const out: ReadingFields = { steps: r.steps, handIns: r.handIns, factionGates: r.factionGates, prereqQuests: r.prereqQuests }
   if (r.giverLoc) out.giverLoc = r.giverLoc
+  if (r.spellings) out.spellings = r.spellings
   return out
 }

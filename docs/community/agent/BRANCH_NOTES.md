@@ -686,6 +686,14 @@ Traps
 ## Spells, upgrades and Loadout (was spell-upgrades)
 
 - The Spells views are drawn in every build. `tests/e2e/spells-area.e2e.mts` checks the area opens.
+- THE spell hover card is `SpellTooltip` (`lib/SpellCard.tsx`, card body `SpellCardBody`); never a
+  second spell card or a native `title` on a spell name (owner 2026-12-05, "standards for the hover
+  card"). Options (2026-12-05): `link={false}` where the anchor's click has its own job (it drops
+  click-to-spell-page, keeps the card: workbench palette and gems); `note` for one line about the
+  spell in that place (`spell-card-note`), in place of a `title`. A disabled button fires no pointer
+  events: anchor the card on a wrapper, give the button `pointer-events: none` (`SpellSetPalette.tsx`).
+  Spell names still without the card: Pets tab pet spell (`PetsYour.tsx`, a `CellLink`), the Spell
+  set overlay and every overlay (no MUI, no `lookupSpell`), the send dialog's change lines.
 - Two copies of the spell load pipeline: `buildLevelUnlocks` (levelUnlocks.ts) runs its own pass
   over spells.json, separate from `loadSpellDb`. A new load pass goes in both.
 - `spells_us.txt` is parsed into a versioned disk cache (`SPELL_RESIST_CACHE_VERSION`,
@@ -870,6 +878,13 @@ Traps
     workbench yet (as before).
   - Gone: `SpellSetEditor.tsx`, `SpellSetGems.tsx`, `SpellSetFill.tsx`, the side by side compare in
     `SuggestedSpellSet.tsx`. Kept: Copy in (`copySources`), a menu under + New.
+  - Spell card on palette spells and gems (fork #13, 2026-12-05, branch `spell-palette-hover-1205`):
+    `SpellTooltip link={false}` on both (a click places or picks, never opens the spell page; before,
+    a click on a filled gem's name left for the spell page). Palette: the card is on the cell wrapper
+    (`spell-sets-palette-cell`), the disabled button has `pointer-events: none`, the old `title` is
+    the card's `note`. e2e step 3 (`stepPaletteCard`).
+  - Live changes: none possible. The game reads `[SpellLoadouts]` only at startup; a camp does not
+    re-read it (plan, in-game test 1; owner again 2026-12-05). A send needs the game fully quit.
   - Suggested diff as swaps (owner 2026-12-01: "highlight the spell that's being recommended to
     change"; branch `spell-sets-diff-swaps`): `shared/spellSetSwaps.ts swapsFromPairs` over
     `pairSavedWithSuggested`'s rows: upgrades (older rung → newer), then yours-only paired with
@@ -2420,6 +2435,28 @@ Laws
   QUESTS only; the kill list exists only here. Tests: `tests/questFactionRaise.test.mts`, e2e
   `questFocusSteps.mts` (the fold on Blessing of Nobility, folded, opens to rows and the Factions link).
 - Cross-tab doors (audit `audits/2026-12-03-new-tabs-cross-links.md`): a faction a quest names is `QuestFactionName` (QuestFactCards.tsx: `FactionLink` searching `factionSearchName`, the dump's own spelling). A quest named on another tab opens the Quests tab through `useQuestPageLink` only when the catalog holds the page (`source: 'quests'` on item uses, or `catalog` from `markCatalogUses` in shared/questCatalogUses.ts for an item page's own link; `catalog` on mob uses from main's `markCatalogQuests`), with a ↗ for the wiki; anything else keeps the wiki. `tests/e2e/quests-crosslinks.e2e.mts` drives the doors and their Back.
+- WIKI GUIDE (owner 2026-12-05, "a user can see the wiki guide"; Malkil: "as long as it's attributed"; amends D24): a
+  third chip "Wiki guide" beside Graph / List, quest page only (`QuestWhatToDo guidePage`, page state `mode: 'guide'`,
+  so Back / Forward restore it; `questViewMode(saved, width, guide)`: any width, a saved `guide` elsewhere is no pick).
+  Group by zone, Hide complete, the hidden line and the legend step aside while it shows. The steps stay the default.
+  Text: the committed quest cache, shipped by `scripts/vite/questGuidePlugin.ts` as 16 lazy chunks
+  (`virtual:eq-quest-guides`, `questGuideBucket` = FNV-1a of the title), the first pass already applied; zero requests;
+  nothing at startup. Measured 2026-12-05: 911 pages, 3.85 MB of chunks (156-336 KB each, 1.2 MB gzipped), built in
+  ~0.2 s. LAW: the text is never shown without `WikiCredit` (page, revision, contributors -> history, licence -> deed,
+  the change note); the licence is CC BY-SA 4.0 and the shown text stays under it (`EQLWIKI_TEXT_LICENCE`, shared/wiki.ts;
+  licenses/LICENSING.md "Bundled wiki text").
+  LAW (owner 2026-12-05, "reusable classes, methods, and modules"): wiki text anywhere goes through the shared pieces,
+  `shared/wikiText/` (`wikiTextBlocks`, `wikiTextSource`, `wikiTextCredit`, `wikiTextOpenUrl`) and `lib/WikiTextView.tsx` +
+  `lib/WikiCredit.tsx`; a tab adds only its own links (`renderLink`; Quests: catalog quest -> `NameLink`, known item ->
+  `KnownItemTooltip` with `QUEST_ITEM_NAME_SX`). A template the app should say something for goes in `MAKERS`
+  (wikiTextTemplates.ts); any other template says nothing, never `{{...}}`. An outside link opens only where main's
+  allowlist would (`wikiTextOpenUrl`, tied to `allowedExternalUrl` by test), else its words and site.
+  Trap: `wikiTextSource` must stay idempotent (the shipped text is its output and the screen runs it again); entities
+  are decoded only by the inline reader. Trap: editing `questGuidePlugin.ts` alone leaves `out-e2e` fresh: delete it.
+  Trap: the tool that writes files may decode `\uXXXX` in what it is given; write private-use stand-ins and dashes as
+  escapes and check for invisible characters. Tests: `tests/wikiText.test.mts` (real page shapes, every cached page),
+  `tests/questGuide.test.mts`, e2e `questWikiGuideSteps.mts`. Trap: `quests.e2e.mts` with `EQ_E2E_SHOTS` set hit the
+  runner's 300 s cap (2026-12-05, other work on the PC); without it the spec took 56 s.
 
 Traps
 - The quest tab's tests are `tests/quests*.test.mts`; `tests/questSearch.test.mts` and
@@ -2557,6 +2594,17 @@ Laws
   `QuestNpcInfo.page` is a contract field (NPC tuple slot 6). The UI does not read `page` yet (items or
   NPCs); a held count still matches the step's spelling, not the record's. What stays unresolved:
   `scripts/quest-unresolved.mts`.
+- A MISSPELT name resolves to OUR record (owner 2026-12-05, goal "correct typo's ... in the guide"; ruling
+  the same day: "reusable classes, methods, and modules ... the same look and feel"): questResolve.ts's
+  last `spelling` step, or a review reader's accepted `spellings` claim. An NPC or zone name is written as
+  the record's in the shipped pack (`withFixedNames`, questPack.ts), so the existing links show it. An
+  ITEM keeps the page's spelling and shows the record through its info's `page` (card, wiki link,
+  sources, held count): LAW, a step id or a graph node key never moves for a spelling (node keys are item
+  names; a renamed item turned saved ticks into Old steps; coordinator 2026-12-05). The test builds the real
+  pack with and without the rename and compares ids, node keys and saved ticks. No "corrected" look, no
+  second resolver. The page's words stay in the step's `text` ("The page says"). `QuestDetail.spellings`
+  is build time only (never in the files, no codec slot); the review's corpus keeps it, with the page's
+  spelling on its steps (`fixSpellings: false`). QUEST_REVIEW.md "Names our data spells otherwise".
 - A wrong or missing value that comes from the wiki page is a wiki fix or a review override
   (`agent/QUEST_REVIEW.md`), never a hand edit of the data.
 - `wikiDeleted` (detail tuple slot 13, outside `rulesHash`) is the page's `{{Delete}}` reason, read from the
@@ -2570,6 +2618,14 @@ Laws
 - A combine whose result the page says to hand in makes the result the hand-in (`questCombine.ts`,
   `questHandIns.ts withCombines`); a hand-in's `(made via ...)` bracket is no hand-in. Not on checklist
   pages, pages whose steps give, or `... Quests` pages (several quests share them).
+- A kill with its drops listed under it yields them (Malkil 2026-12-05, Magician Epic: `Kill [[A Magician]]
+  ... until you have the:` drew a kill step beside four item steps it duplicated). `yieldLists`
+  (questSteps.ts) puts the items in the kill's `receives`; the list lines are no steps. Only a kill that
+  names an NPC and no yield of its own, outside a turn-in lead-in, every line under it one item (an article
+  and a full stop at most), once, no count, nothing under it. Measured 2026-12-05: 3 pages (Magician Epic,
+  Crusader's Tests, Monk Shackle Quests), 11 item steps folded, no other page moved. The kill keeps its text
+  and id; its graph node is keyed by its first item (`i:`, one step several items), so a tick on that item's
+  old node now lands on the kill and ticks on the other items are Old steps.
 
 Traps
 - Tuple slots are positions. Add a field at the END of its tuple (before `extras`), add its key to
@@ -5440,6 +5496,14 @@ what a later change must know. Each fix has a unit test that failed before it.
 
 ### Loot
 
+- Search words (fork PR #24, 2026-12-05; requirements/loot-search.md): `shared/searchTerms.ts` is
+  the one any/all matcher (`matchWords` takes an ALREADY-lowercased name; null means no search and
+  no filtering pass) and `components/ChipTermSearch.tsx` the one box (Enter or a comma makes a
+  chip, the text left in the box is a word too, Any / All shows from the second word). A saved Loot
+  search keeps chips in `terms` and `mode`, both absent with no chips, so older searches keep their
+  shape. Trap: a module a node test loads (`ownedItems.ts`, `lootFilter.ts`, `ChipTermSearch.tsx`)
+  imports shared VALUES by relative path; a `@shared/` value import does not resolve under tsx
+  (type-only ones are erased and fine).
 - lib/itemMarks.ts: a null in `marks` means two things, "asked, answer on its way" and "answered,
   unknown". The `unsettled` set tells them apart. Write the placeholder only through `hold(name)`,
   and let only `settle()` clear it: a null written any other way reads as "unknown" to a probe.
