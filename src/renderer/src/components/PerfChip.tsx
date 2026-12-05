@@ -26,8 +26,10 @@ import {
   formatMs,
   lagSeverity,
   sparklinePoints,
+  stallCause,
   type PerfHudSample,
-  type PerfSeverity
+  type PerfSeverity,
+  type PerfStallCause
 } from '@shared/perf'
 import { usePerfHud } from '../lib/perfHud'
 import { useEnginePerf } from '../lib/enginePerfHud'
@@ -111,9 +113,31 @@ function LagFacts({ sample, longtasks }: { sample: PerfHudSample; longtasks: num
         value={measured ? formatMs(sample.lag.p95Ms) : 'not measured yet'}
       />
       <Fact label="event loop, worst" value={measured ? formatMs(sample.lag.maxMs) : '-'} />
+      {/* WHAT HELD IT (fork #20): main's own CPU time and garbage collection inside the worst
+          probe interval. These, not the CPU% above, say whose stall it was. */}
+      {sample.stall !== undefined && (
+        <>
+          <Fact label="main CPU in worst stretch" value={`${formatMs(sample.stall.cpuMs)} of ${formatMs(sample.stall.spanMs)}`} />
+          <Fact label="memory clean-up (GC) in it" value={formatMs(sample.stall.gcMs)} />
+        </>
+      )}
       <Fact label="long tasks (2 min)" value={String(longtasks)} />
     </Stack>
   )
+}
+
+/**
+ * The verdict line under the figures (fork #20). It used to say "if this app's CPU is low,
+ * something else on the machine is holding it", which blamed the PC for every stall: the CPU% is a
+ * share of all cores (shared/perf.ts header), so main's one thread fully held reads only a few
+ * percent. The cause now comes from main's own CPU and GC time in the worst stretch.
+ */
+const STALL_SAID: Record<PerfStallCause, string> = {
+  gc: 'The event loop was held by this app cleaning up its memory (garbage collection). That is this app, not your PC.',
+  busy: 'The event loop was held by this app’s own work: its main process was busy for most of the stall. That is this app, not your PC.',
+  waiting:
+    'The event loop was held while this app’s main process used little CPU: it was waiting on something outside its own code (the disk, memory being read back, or another program).',
+  unknown: 'The event loop is being held up.'
 }
 
 /**
@@ -142,7 +166,7 @@ function PerfDetail({
       <Typography variant="subtitle2">{formatChip(latest)}</Typography>
       <Sparkline values={ring.map((s) => s.cpuPercent)} color="currentColor" />
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-        CPU, last {String(ring.length)} samples (2 s apart)
+        CPU as a share of the whole PC (all cores), last {String(ring.length)} samples (2 s apart)
       </Typography>
       <Divider />
       <TypeTable sample={latest} />
@@ -163,7 +187,7 @@ function PerfDetail({
       <Typography variant="caption" sx={{ color: SEVERITY_COLOR[severity] }}>
         {severity === 'normal'
           ? 'The app is keeping up. High CPU here with a low event-loop figure is work, not lag.'
-          : 'The event loop is being held up. If this app’s CPU is low, something else on the machine is holding it.'}
+          : STALL_SAID[stallCause(latest.lag, latest.stall)]}
       </Typography>
     </Stack>
   )

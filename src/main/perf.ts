@@ -7,7 +7,9 @@
 //
 //   THE HUD SAMPLER — `app.getAppMetrics()` every 2 s plus an event-loop lag probe every
 //   500 ms, aggregated into one `PerfSample` pushed to the renderer. It runs ONLY while the
-//   user's switch is on.
+//   user's switch is on. Each probe tick also notes main's CPU since the last tick, and a GC
+//   observer runs beside it, so the worst stall says whether main was busy, collecting, or
+//   waiting (fork #20); a stall of `STALL_LOG_MS` or more is written to slow-reads.log.
 //
 //   THE STARTUP PROFILE — eight phase marks, recorded on EVERY launch whether the HUD is on or
 //   off, written once to `<userData>/perf-startup.json`.
@@ -32,6 +34,8 @@
 
 import { app } from 'electron'
 import { join } from 'node:path'
+import { PerformanceObserver } from 'node:perf_hooks'
+import { appendSlowReads } from './dataServer/slowReads'
 import { writeFileDurable } from './telemetry/durableWrite'
 import { IPC } from '../shared/ipc'
 import {
@@ -46,9 +50,14 @@ import {
   PERF_SAMPLE_INTERVAL_MS,
   phaseMarked,
   replayDutyOf,
+  STALL_LOG_MS,
+  stallLine,
+  stallOf,
   STARTUP_STUTTER_INTERVAL_MS,
   totalsOf,
   type BlockSample,
+  type PerfGcPause,
+  type PerfLagTick,
   type PerfSample,
   type RawProcessMetric,
   type ReplayDutyStats,
@@ -410,10 +419,18 @@ export function flushStartupProfile(): void {
 
 let sampleTimer: ReturnType<typeof setInterval> | null = null
 let lagTimer: ReturnType<typeof setInterval> | null = null
-/** Drift samples for the CURRENT window; taken and cleared by each 2 s sample. */
-let drifts: number[] = []
+/** Lag ticks for the CURRENT window; taken and cleared by each 2 s sample. */
+let ticks: PerfLagTick[] = []
 /** When the next lag tick is DUE. Its lateness is the measurement. */
 let lagDueAt = 0
+/** The previous tick's clock and main's CPU then, so each tick knows main's CPU over its span. */
+let lastTickAt = 0
+let lastTickCpu: NodeJS.CpuUsage | null = null
+/** GC pauses of the last few seconds (fork #20). A pause is reported after it ends, often after the
+ *  lag tick it delayed, so they are matched to the worst tick at sample time, by their clock. */
+let gcPauses: PerfGcPause[] = []
+let gcObserver: PerformanceObserver | null = null
+const GC_KEEP_MS = 10_000
 
 /**
  * The event-loop lag probe (plan P2). A 500 ms interval that measures its own lateness: the
@@ -423,13 +440,42 @@ let lagDueAt = 0
  * this), which is why the chip colours on a p95 rather than a max, and alerts only at 200 ms.
  */
 function startLagProbe(): void {
-  lagDueAt = performance.now() + PERF_LAG_PROBE_INTERVAL_MS
+  lastTickAt = performance.now()
+  lastTickCpu = process.cpuUsage()
+  lagDueAt = lastTickAt + PERF_LAG_PROBE_INTERVAL_MS
   lagTimer = setInterval(() => {
     const now = performance.now()
-    drifts.push(Math.max(0, now - lagDueAt))
+    // Main's CPU over this tick's span (fork #20): a late tick with the CPU spent was main's own
+    // work; a late tick without it was main waiting. `process.cpuUsage(prev)` is the delta, in µs.
+    const cpu = process.cpuUsage(lastTickCpu ?? undefined)
+    ticks.push({ driftMs: Math.max(0, now - lagDueAt), atMs: now, spanMs: now - lastTickAt, cpuMs: (cpu.user + cpu.system) / 1000 })
+    lastTickAt = now
+    lastTickCpu = process.cpuUsage()
     lagDueAt = now + PERF_LAG_PROBE_INTERVAL_MS
   }, PERF_LAG_PROBE_INTERVAL_MS)
   lagTimer.unref()
+}
+
+/** Watch garbage-collection pauses while the HUD is on (fork #20). Only while: an observer costs a
+ *  little on every collection. */
+function startGcWatch(): void {
+  if (gcObserver !== null) return
+  gcPauses = []
+  try {
+    gcObserver = new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) gcPauses.push({ startMs: e.startTime, durationMs: e.duration })
+    })
+    gcObserver.observe({ entryTypes: ['gc'] })
+  } catch {
+    // No GC entries on this runtime: the split then reads 0 ms of collection, never a failure.
+    gcObserver = null
+  }
+}
+
+function stopGcWatch(): void {
+  gcObserver?.disconnect()
+  gcObserver = null
+  gcPauses = []
 }
 
 /** One sample: fold Electron's per-process metrics, drain the drift window, push. */
@@ -437,14 +483,23 @@ function emitSample(): void {
   const metrics = app.getAppMetrics() as unknown as RawProcessMetric[]
   const byType = aggregateMetrics(metrics)
   const totals = totalsOf(byType)
-  const lag = lagStats(drifts)
-  drifts = []
+  const lag = lagStats(ticks.map((t) => t.driftMs))
+  const cutoff = performance.now() - GC_KEEP_MS
+  gcPauses = gcPauses.filter((p) => p.startMs + p.durationMs >= cutoff)
+  const stall = stallOf(ticks, gcPauses)
+  ticks = []
   const sample: PerfSample = {
     ts: Date.now(),
     cpuPercent: totals.cpuPercent,
     memoryMb: totals.memoryMb,
     byType,
-    lag
+    lag,
+    ...(stall === null ? {} : { stall })
+  }
+  // A held loop is written where a tester already sends from (slow-reads.log), so a report can
+  // say whether the stall was main's work, its garbage collection, or main waiting (fork #20).
+  if (lag.maxMs >= STALL_LOG_MS) {
+    appendSlowReads(app.getPath('userData'), [`${new Date().toISOString()} ${stallLine(lag, stall ?? undefined)}`])
   }
   sendToMain(IPC.onPerfSample, sample)
 }
@@ -466,7 +521,8 @@ export function perfSamplerRunning(): boolean {
  */
 export function startPerfSampler(): void {
   if (sampleTimer !== null) return
-  drifts = []
+  ticks = []
+  startGcWatch()
   startLagProbe()
   emitSample()
   sampleTimer = setInterval(emitSample, PERF_SAMPLE_INTERVAL_MS)
@@ -485,7 +541,8 @@ export function stopPerfSampler(): void {
   if (lagTimer) clearInterval(lagTimer)
   sampleTimer = null
   lagTimer = null
-  drifts = []
+  ticks = []
+  stopGcWatch()
   if (wasRunning) sendToMain(IPC.onPerfSample, null)
 }
 

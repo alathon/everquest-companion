@@ -830,6 +830,11 @@ Traps
   anyone reads. An ask overtaken while out is dropped and the newest question asked. Trap: never call
   `window.eq.factionsEvidence` from a component; read `useFactionData` (or `factionRowsNow` to read
   without asking).
+- Main keeps the last live read per (log path, size, mtime, dump instant, caps) and shares an ask in
+  flight (`factionsEvidence.ts liveSide`, fork #20): a quiet log's minute tick and asks from several
+  windows cost one read. A later recent window is a filter of the kept read; an earlier one reads
+  again. A log that grew reads again (the read is not incremental). Measured on the owner's 98 MB
+  log: first ask 116 ms (98 ms held loop), a quiet re-ask 9 ms.
 - Factions don't-care (Ignore) marks: per character + server (owner 2026-12-02), localStorage
   `eq.factionsDontCare.byCharacter` (`{ "<name>_<server>" lowercased: [factionNameKey] }`,
   `dontCareStore.ts`). Law: every reader goes through `useDontCareFactions`, never storage; with
@@ -5894,6 +5899,13 @@ test that failed before the fix.
   minute with slow reads also appends the engine's `perf.snapshot turns` (busy stretches of the
   ingest thread, slow ones by phase; the minute's state save counts as `tick`). The perf panel does
   not draw `turns` yet.
+- Perf HUD CPU% is a share of the WHOLE PC: Electron divides `percentCPUUsage` by the logical core
+  count (measured 2026-12-04: a 770 ms main block in 2.6 s read 1.8% on 16 cores). Main's row can
+  never pass 100 / cores, so a low figure never clears the app. Who held the loop is the panel's
+  "main CPU in worst stretch" and "memory clean-up (GC)" rows (`shared/perf.ts stallOf/stallCause`:
+  each lag tick carries `process.cpuUsage` over its span; a `PerformanceObserver('gc')` runs while
+  the HUD is on). While the HUD is on, a window whose worst lag is 500 ms or more appends
+  `main event loop held N ms (main process CPU, GC ...: busy|gc|waiting)` to slow-reads.log (fork #20).
 - Kills with history on: a capped live progression (windowStart past 0) can never give its first
   zone line, so `liveZoneAsk.ts` stops asking until the turn moves (`bumpGen`); "no zone line yet"
   is still asked again.
