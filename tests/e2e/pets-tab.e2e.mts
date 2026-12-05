@@ -13,7 +13,7 @@
  *   - an out-link opens its tab (Pet buffs to Buffs) and the nav brings the Pet Den back;
  *   - the Pet facts section draws, and its level slider changes the pet spell;
  *   - the Exaltations section draws the pet items' sockets (the dump's socket rows reach it), the
- *     proc card and the tests to run, and its view switch reaches the pet's own items;
+ *     proc and worn cards and the tests to run, and its view switch reaches the pet's own items;
  *   - a claimed pet (`/pet leader`) is named under Your pets, and the nav row carries "(beta)".
  *
  * Run: `npm run test:e2e -- pets-tab`.
@@ -113,6 +113,7 @@ async function stepExaltations(p: Page): Promise<void> {
   const rows = await settle(() => countOf(p, '[data-testid="pets-exalt-row"]'), (c) => c > 0, { timeoutMs: 15_000 })
   check("the Exaltations section lists Best gear's items with their sockets", rows > 0, `rows ${String(rows)}`)
   check('the proc card draws', await appears(p, '[data-testid="pets-exalt-procs"]', 5_000))
+  check('the worn card draws (the worn effects looked up)', await appears(p, '[data-testid="pets-exalt-worn"]', 5_000))
   check('the tests to run draw', await appears(p, '[data-testid="pets-exalt-tests"]', 5_000))
   await p.click('[data-testid="pets-exalt-view-now"]')
   // The check of stepCheckReachesWearing is on the pet: its items' sockets are unknown.

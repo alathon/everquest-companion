@@ -1,13 +1,15 @@
 // pets/PetExaltationsData.ts: the Exaltations section's inputs: the pet items (Best gear's picks or
-// what the pet wears), their sockets from your inventory dump, the exaltations you own and the
-// proc advice. Every derivation is in shared/pets/petExalt*.ts.
+// what the pet wears), their sockets from your inventory dump, the exaltations you own, the worn
+// effects' spell lines (one lookup per name, kept for the session) and the advice. Every derivation
+// is in shared/pets/petExalt*.ts.
 
-import { useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { CarryRow } from '@shared/carryAll'
 import { petSlotCount } from '@shared/pets/petFacts'
 import { gearByKey } from '@shared/pets/petPlan'
 import { exaltPicks, ownedGems, petExaltItems, type ExaltView, type OwnedGem, type PetExaltItem } from '@shared/pets/petExalt'
 import { procAdvice, type AdviceContext, type ProcAdvice } from '@shared/pets/petExaltAdvice'
+import { placedOfItems, wornAdvice, wornGemRows, wornSpellNames, type WornAdvice, type WornContext, type WornGemRow } from '@shared/pets/petExaltWorn'
 import { useRawPref } from '../combat/useCombatPrefs'
 import { useCharacterSheet } from '../character/useCharacterSheet'
 import { useGearIndex } from '../gear/gearData'
@@ -21,6 +23,8 @@ export interface PetExaltData {
   items: PetExaltItem[]
   gems: OwnedGem[]
   procs: ProcAdvice[]
+  worn: WornAdvice[]
+  wornGems: WornGemRow[]
   ac: AdviceContext
 }
 
@@ -28,6 +32,35 @@ export interface PetExaltData {
 function useExaltView(): [ExaltView, (v: ExaltView) => void] {
   const [raw, setRaw] = useRawPref('eq.pets.exaltView')
   return [raw === 'now' ? 'now' : 'best', (v) => setRaw(v)]
+}
+
+/** Spell effect lines by name, kept for the session: worn effects never change while the app runs. */
+const SPELL_LINES = new Map<string, readonly string[]>()
+
+/** The effect lines of these spells, looked up once each; the answer function changes when a lookup lands. */
+function useSpellLines(names: readonly string[]): (spell: string) => readonly string[] | undefined {
+  const [version, setVersion] = useState(0)
+  const key = names.join('|')
+  useEffect(() => {
+    const missing = key === '' ? [] : key.split('|').flatMap((n) => (SPELL_LINES.has(n) ? [] : [n]))
+    if (missing.length === 0) return
+    let alive = true
+    void Promise.all(
+      missing.map((n) =>
+        window.eq
+          .lookupSpell(n)
+          .then((d) => SPELL_LINES.set(n, d.effects ?? []))
+          .catch(() => SPELL_LINES.set(n, []))
+      )
+    ).then(() => {
+      if (alive) setVersion((v) => v + 1)
+    })
+    return () => {
+      alive = false
+    }
+  }, [key])
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `version` is the signal that the cache grew
+  return useCallback((spell: string) => SPELL_LINES.get(spell), [version])
 }
 
 export function usePetExalt(d: PetsData): PetExaltData {
@@ -45,5 +78,10 @@ export function usePetExalt(d: PetsData): PetExaltData {
   }, [d.worn, d.storage, rule, d.includeWorn, slots, d.mode, ctx, view, carry, gems])
   const ac = useMemo<AdviceContext>(() => ({ petLevel, rule, dualWield: ctx.dw > 0 }), [petLevel, rule, ctx.dw])
   const procs = useMemo(() => procAdvice(items, gems, ac), [items, gems, ac])
-  return { view, setView, items, gems, procs, ac }
+  const names = useMemo(() => wornSpellNames(items, gems), [items, gems])
+  const effectsOf = useSpellLines(names)
+  const wc = useMemo<WornContext>(() => ({ ...ac, effectsOf, mode: d.mode, ctx, placed: placedOfItems(items) }), [ac, effectsOf, d.mode, ctx, items])
+  const worn = useMemo(() => wornAdvice(items, gems, wc), [items, gems, wc])
+  const wornGems = useMemo(() => wornGemRows(items, gems, wc), [items, gems, wc])
+  return { view, setView, items, gems, procs, worn, wornGems, ac }
 }

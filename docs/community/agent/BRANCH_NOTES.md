@@ -6503,6 +6503,15 @@ test that failed before the fix.
     other known gems narrowing first).
   - Unverified kinds (owner's ruling): worn shown as helping, focus "likely helps you, not the pet
     (unverified)", click "no use on a pet (unless proven)"; `EXALT_TESTS` says how to test each.
+  - A Worn Exaltation gives its donor's worn EFFECT (a spell), never the donor's stats: Razing Sword
+    of Skarlon's is Serpent Sight. `petExaltWorn.ts` reads the spell's lines (`spellStatGrants`, the
+    pool reader's `per tick` regen, and `Increase HP regen by N` / `MP regen`, which neither reads)
+    and weighs them as a stats-only item added to the pet's set (`setValue`), so worn haste is worth
+    nothing beside a hastier belt and resists a gem costs lower Tank. Ramps read at the pet's level.
+    The renderer looks each worn effect up once per session (`window.eq.lookupSpell`); a spell the
+    list lacks (Scalp of the Ghoul Lord) reads as no stats. Measured on the owner's dump: of his worn
+    gems only Heritage of Mistmoore adds anything a pet counts (mana regen); the rest are sight and
+    breath effects.
 
 ## Dungeon Crawl kill tracker (2026-12-04, branch `dc-kill-tracker-1204`; requirements/dungeon-crawl-kills.md)
 

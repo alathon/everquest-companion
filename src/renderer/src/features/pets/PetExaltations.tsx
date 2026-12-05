@@ -1,7 +1,7 @@
 // pets/PetExaltations.tsx: the Pet Den's Exaltations section (owner, 2026-12-04: "build out the
 // exaltations work too"). Each pet item's sockets and what sits in them where the app can know it,
-// the owned Proc Exaltations the pet can fire per weapon, and the tests that would settle the rules
-// no one has verified. Derivations: shared/pets/petExalt*.ts. Plan: plans/2026-12-04-pets-tab.md.
+// the owned Proc Exaltations the pet can fire per weapon, the worn exaltations ranked for the pet,
+// and the tests that would settle the rules no one has verified. Derivations: shared/pets/petExalt*.ts. Plan: plans/2026-12-04-pets-tab.md.
 
 import { useMemo, type JSX } from 'react'
 import { Box, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
@@ -12,6 +12,7 @@ import { SortHeadCell } from '../../lib/SortHeadCell'
 import { Tooltip } from '../../lib/Tooltip'
 import { CopyPlace, ItemName } from './petsBits'
 import { PetExaltationsProcs, TONE_COLOR } from './PetExaltationsProcs'
+import { PetExaltationsWorn } from './PetExaltationsWorn'
 import { usePetExalt } from './PetExaltationsData'
 import type { PetsData } from './usePets'
 
@@ -125,6 +126,7 @@ export function PetExaltations({ d, onOpenGear }: { d: PetsData; onOpenGear?: ()
         )}
       </Paper>
       <PetExaltationsProcs procs={x.procs} petLevel={petLevel} onOpenGear={onOpenGear} />
+      <PetExaltationsWorn worn={x.worn} rows={x.wornGems} mode={d.mode} />
       <Tests />
     </Box>
   )
