@@ -11,6 +11,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import {
   AE_TARGET_TYPES,
   AOE_ASSUMPTION_TITLE,
@@ -39,6 +40,15 @@ test('a single-target shape is NOT an area shape, and neither is silence', () =>
   }
   assert.equal(isAeTargetType(undefined), false)
   assert.equal(isAeTargetType(''), false)
+})
+
+test("the engine's proc counter reads the same AE shapes (spellfacts.rs AE_TARGET_TYPES)", () => {
+  // The engine groups an area proc's hits into firings by this list; one game fact, two readers.
+  const rs = readFileSync(new URL('../engine/crates/fold/src/combat/spellfacts.rs', import.meta.url), 'utf8')
+  const decl = /const AE_TARGET_TYPES: \[&str; \d+\] = \[([^\]]*)\]/.exec(rs)
+  assert.ok(decl, 'spellfacts.rs declares AE_TARGET_TYPES')
+  const rust = [...decl[1].matchAll(/"([^"]*)"/g)].map((m) => m[1]).sort()
+  assert.deepEqual(rust, [...AE_TARGET_TYPES].sort())
 })
 
 // ---- the cap ---------------------------------------------------------------------------------
