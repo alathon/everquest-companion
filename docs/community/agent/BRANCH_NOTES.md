@@ -2533,7 +2533,8 @@ Copy a waypoint (owner 2026-12-03, branch `quest-way-1203`; requirements/quests.
 ## Quest item warning (plan D31; requirements/quests.md) — built 2026-12-02, proven in e2e only
 
 Laws
-- Tracked = in the Quests tab plan. Need = `questPlanItemNeeds` (open steps' summed counts, done
+- Tracked = in the Quests tab plan, and since 2026-12-04 every epic's items outside it (the epic
+  keep list, its own section below). Need = `questPlanItemNeeds` (open steps' summed counts, done
   steps out); have = the evidence's held. Keep fires when the count before the loot was short; Offer
   while have <= need; Lost when have < need after it (`questItemWarning`). Words and banner
   templates in `shared/quests/questLootWarn.ts`.
@@ -2557,8 +2558,8 @@ Laws
   (`main/questLootWatch.ts`, live lines only, `QUEST_MERCHANT_LINE_REGEX`). No engine change.
 - A sale states no count: its coin over the same merchant's fresh per-one offer when it divides, else
   1 (`saleCount`). Coin at 10 per step, declared in `questLootLines.ts`.
-- The watcher (`features/quests/QuestItemWatcher.tsx`) mounts lazily only while the plan holds a quest
-  (AppCelebrations). Since 2026-12-03 it holds only the inputs: the quest data loads on the first
+- The watcher (`features/quests/QuestItemWatcher.tsx`) mounts lazily while the plan holds a quest or the
+  epic keep list is on, the default (AppCelebrations). Since 2026-12-03 it holds only the inputs: the quest data loads on the first
   news, and the evidence and plan graph are built only when a fresh row's item is one the plan can
   need at all (`planItemKeys`, from a graph built without evidence: the node set never reads it).
   It asks main for no faction evidence (`factionRowsNow`): standings make a gate met, never a step
@@ -2595,6 +2596,60 @@ Traps
   page is closed.
 - Names join by `questCountKey` (`questFilterWarnings.ts`), so `+N` merged names and punctuation
   variants meet the plan's spelling. Needs come from the existing `questPlanItemNeeds`.
+
+## Epic keep list (requirements/quests.md, plan F5.5) - built 2026-12-04, proven in e2e only
+
+- What: the quest item warnings (Keep / Offer / Lost) and the Plan page's /advl Sell box also cover
+  every epic's items outside the plan (owner: "yes, any epic, configurable ... show all and they can
+  remove what they don't want"). `shared/quests/questEpicKeep.ts` (the list, the index, the Sell half,
+  the table rows), `questEpicKeepPrefs.ts` (the choice), `features/quests/questEpicKeepData.ts` (memo over
+  the window's data), `QuestEpicKeepFold.tsx` (the one place to configure).
+- An epic is `isEpicQuest` (the Quests tab's own rule: the pack's `epic` mark, era tag Epics /
+  EpicQuests, or a name ending "Epic Quest"); 18 pages in today's data. NOT filtered by era: epics are
+  Kunark-era (`planner/era.ts` TAG_ERA) while their pieces drop in classic zones now; a page the wiki
+  marks deleted with a reason is out. A prerequisite quest (The Fiery Avenger, the Monk sash and
+  headband quests) is not an epic; the item it gives the epic is on the list because the epic names it.
+- An epic's items: steps' gives, needs and receives (the finished weapon included), hand-ins, required
+  items, rewards; one per `questCountKey`, count = the most one step or the hand-in list asks (never
+  summed: pages list alternatives). Not `mentioned`, not a combine's container. 428 distinct items.
+- LAW, one warning never two: an epic in the plan is left out of the index (the plan's progress and done
+  steps decide), and an item the plan's open steps need is the plan's alone even when the plan holds
+  enough (`itemNeedOf`). The Sell box's epic half skips items the plan half names (`questNeedKeys`).
+- Words: "Keep (epic): X, h of n", "Epic item: X offered to a merchant", "Sold (epic): ...", the quest
+  capture "<Epic> (epic keep list)", so the seeded banners need no new template. The warning carries the
+  first epic's page: the Event log row links its wiki page while unlocked (`QuestItemLogEntry.page`);
+  the Sell box and the fold link its Quests page.
+- The choice lives in `eq.quests.viewPrefs` (`QuestViewPrefs.epicKeep`, app-wide like the folds):
+  `on`, `offEpics` (pages), `offItems` (`<page>|<key>`). Stored as what was taken off, so an epic a data
+  refresh adds is on. The gate (`AppCelebrations` `QuestItemWatchGate`) mounts the watcher while the
+  plan holds a quest OR the list is on: the quest data now loads on the first fresh loot of a session
+  for every player with the list on (about 100 ms and 11 MB measured; the efficiency review of
+  2026-12-03 named "on the first live loot" as the fix it wanted for the plan case).
+- The door: the Plan page is reachable from the quest list only with a plan, so an empty plan shows an
+  "Epic keep list" door there instead (`quests-open-epics`, hidden while progress loads) that opens the
+  fold. The seeded alerts' note names the list for new installs only (a seed writes once).
+- Names: `questCountKey` folds a leading `Spell: ` / `Song: ` (pages write a scroll by its spell's name:
+  Druid and Ranger "Resurrection", ShadowBound "Gather Shadows"); measured over items.json's 11,877
+  pages it joins no two items. A leading article is NOT folded: 22 page pairs are distinct items
+  (`A Ruby` / `Ruby`). Those go through the pack's own resolution: `QuestItemInfo.page`, read as an alias
+  by `questItemAliases` (watcher, Sell box) and by the epic list's `alias` key.
+- The pack's kill drop (`scripts/sources/questItemPack.ts` `killDrop`): a word with no item record that
+  a kill or loot step takes off a named mob is the ONE drop of that mob naming it as a whole word.
+  Resolved 2 names: `Head` (Necromancer epic) -> `Head of Sir Edwin Motte`, `badge` (Rogue Errands) ->
+  `Stald's Badge`. Step text and ids unchanged (D14).
+- Not fixed: the Quests tab's own held count for an aliased name still reads the page's key (the
+  inventory's `Head of Sir Edwin Motte` does not tick the graph's `Head` node); only the warnings read
+  the alias. Epic items with no item page in our data (the Necromancer symbols, Journal, Prepared Regents
+  Box; Cleric's Orb of Vapor / Triumvirate; Shaman's A Small Gem, Sparkling Gem, booklet; Wizard's Note to
+  Camin, Kandin's Bag, Magically Sealed Bag; Warrior's Redblade's Legacy; SK's Lhranc's Coin; Ranger's
+  Frayed Braided Grass Amulet) match only if the game spells them as the page does.
+- Noisy by design (the owner chose "show all"): gems and staples on the list, untick them per epic:
+  Star Ruby, Fire Emerald, Diamond, Black Sapphire, Sapphire, Ruby, Jacinth (Warrior, Dreadscale, Scaled
+  Mystic), Bottle of Milk, Platinum Bar, Quill, Piece of Parchment. Keep fires only while held < the
+  epic's count; the on-screen banner is the Offer only (seeded defaults).
+- e2e: `tests/e2e/epic-keep.e2e.mts` (empty plan warns in the epic words, the door opens the fold, the
+  choice is stored, off means quiet). Values: `tests/questsEpicKeep.test.mts`.
+- Backlog (owner, not until then): an Epics root tab (plan F5.6).
 
 ## Game files: one name helper, one reader (2026-12-04, owner on PR #21)
 
