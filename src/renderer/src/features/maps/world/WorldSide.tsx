@@ -6,6 +6,7 @@ import { useMemo, type JSX } from 'react'
 import { Box, Button, Typography } from '@mui/material'
 import { REGIONS } from '@shared/worldMap/data'
 import type { LevelHere, WishHere } from '@shared/worldMap/layers'
+import { PORT_CLASSES, PORT_CLASS_LABEL, portLine, type PortsHere } from '@shared/worldMap/ports'
 import type { WorldNet } from '@shared/worldMap/net'
 import { worldFurther, worldNeighbours, worldPlainRows, worldStopRows, worldTotals } from '@shared/worldMap/panel'
 import type { Route, RouteMode } from '@shared/worldMap/route'
@@ -30,6 +31,8 @@ export interface SideProps {
   sel: string | null
   wish?: ReadonlyMap<string, readonly WishHere[]>
   level?: ReadonlyMap<string, LevelHere>
+  /** the druid and wizard ports per zone (the Ports layer or a port filter on) */
+  ports?: ReadonlyMap<string, PortsHere>
   /** a filter is on: how many open steps there are in all, and the way to clear it */
   filtered?: { of: number; onClear: () => void }
   /** zones the search or the zone filters set aside */
@@ -203,6 +206,22 @@ function PlainSide({ p }: { p: SideProps }): JSX.Element {
   )
 }
 
+/** The ports that land in this zone, one line per class, cheapest first. */
+function PortsHereLines({ ports }: { ports: PortsHere }): JSX.Element {
+  return (
+    <>
+      <Heading>Ports here</Heading>
+      <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }} data-testid="world-ports-here">
+        {PORT_CLASSES.filter((c) => ports[c].length > 0).map((c) => (
+          <Box component="li" key={c} data-port={c} sx={{ py: 0.4, fontSize: 13 }}>
+            <Box component="span" sx={{ fontWeight: 600 }}>{PORT_CLASS_LABEL[c]}:</Box> {portLine(ports[c])}
+          </Box>
+        ))}
+      </Box>
+    </>
+  )
+}
+
 /** A zone panel's head: its name and map, then its plan count (Plan quests on) or where you are, and leveling. */
 function ZoneTop({ p, zone }: { p: SideProps; zone: string }): JSX.Element {
   const z = p.net.byId.get(zone)
@@ -223,9 +242,11 @@ function ZoneSide({ p, zone }: { p: SideProps; zone: string }): JSX.Element {
   const near = useMemo(() => worldNeighbours(p.net, zone, p.counts), [p.net, zone, p.counts])
   const further = useMemo(() => worldFurther(p.net, zone, p.counts, { open: (x) => p.net.byId.has(x) }), [p.net, zone, p.counts])
   const wishes = p.wish?.get(zone) ?? []
+  const ports = p.ports?.get(zone)
   return (
     <Box data-testid="world-zone-panel" data-zone={zone}>
       <ZoneTop p={p} zone={zone} />
+      {ports !== undefined && <PortsHereLines ports={ports} />}
       {steps.length > 0 && <Heading>Steps here</Heading>}
       <StepRows steps={steps} plan={p.plan} questName={p.questName} onOpenStep={p.onOpenStep} />
       {wishes.length > 0 && <WishList wishes={wishes} onOpenItem={p.onOpenItem} />}

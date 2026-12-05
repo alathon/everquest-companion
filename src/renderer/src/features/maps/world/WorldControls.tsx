@@ -1,6 +1,6 @@
 // maps/world/WorldControls.tsx — the World map's controls row: the search and the Filters popover
 // (WorldFilters.tsx), the map style (Painted, Dark, Parchment, Ink; remembered), the optional layers (off by
-// default, remembered: Plan quests, Wish list, Where to level), the line settings (WorldLineSettings.tsx),
+// default, remembered: Plan quests, Ports, Wish list, Where to level), the line settings (WorldLineSettings.tsx),
 // and, while Plan quests is on, where the route starts, its order and whether it shows. The plan's controls
 // come last, so turning the layer on or off never moves a chip under the pointer.
 
@@ -81,6 +81,7 @@ export function WorldControls({ filters, ...plan }: ControlsProps): JSX.Element 
       </ToggleButtonGroup>
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
         <Toggle label="Plan quests" on={prefs.plan} onClick={() => setWorldPrefs({ plan: !prefs.plan })} testId="world-layer-plan" title="Show your quest plan's steps by zone, and a route through them" />
+        <Toggle label="Ports" on={prefs.ports} onClick={() => setWorldPrefs({ ports: !prefs.ports })} testId="world-layer-ports" title="Mark zones a druid port (D) or a wizard port (W) lands in; hover a mark for the spells" />
         <Toggle label="Wish list" on={prefs.wish} onClick={() => setWorldPrefs({ wish: !prefs.wish })} testId="world-layer-wish" title="Mark zones where items on your wish list drop" />
         <Toggle label="Where to level" on={prefs.level} onClick={() => setWorldPrefs({ level: !prefs.level })} testId="world-layer-level" title="Ring zones by how they suit your level" />
       </Box>
