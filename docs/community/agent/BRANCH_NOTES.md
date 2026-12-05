@@ -4858,8 +4858,11 @@ only: no engine, parser, protocol, network or dependency change.
   name still opens its Loot page; a craftable item's name is followed by a small tradeskill icon
   (`ConstructionIcon`, the Tradeskills nav row's own) that opens THAT item's recipe in Make an item.
   Tooltip "Open recipe"; a real `IconButton` with `aria-label`, so it is keyboard reachable.
-  **Tradeskills only until the owner reviews it** ("I want to see how it looks before we expand it
-  everywhere"). Do not copy it to other tabs before that word.
+  **Tradeskills and the item page only** ("I want to see how it looks before we expand it
+  everywhere"; 2026-12-05, after seeing it: "put it on the item page, but lets not put it
+  everywhere yet"). Do not copy it to any other tab or surface before the owner's word. The button
+  itself is `RecipeIconButton.tsx` (icon, tooltip, sx, click stopped); callers decide where and what
+  it opens.
 - Where: `tradeskillLinks.tsx` `RecipeButton`, drawn by `ItemLink` (so by `ItemLabel`) whenever the
   name has no `act` and `doors.canPlan(key)` (`BookIndex.byItem`, era-hidden recipes included: a
   material's recipe opens whatever its era). No call site lists it: every Loot-opening name on the
@@ -4882,6 +4885,17 @@ only: no engine, parser, protocol, network or dependency change.
   plan whole (recipe, count, unfolded materials) and its scroll; empty, Back leaves the planner as
   before. The mouse's Back walks it too (`useBackTarget`, falls through when empty). Every move in
   `useScreens` (Home, a workbench, opening or closing the planner) and a search pick clear it.
+- The item page (2026-12-05, branch `item-page-recipe-icon-1205`): `loot/ItemDetailPane.tsx`
+  `RecipeDoor`, after the title in the Loot pane's breadcrumb (testid `loot-recipe-open`). Not the
+  Mobs tab's `ItemDetailDialog`, not item cards, not other tabs. Rule: `shared/tradeskillItemDoor.ts`
+  `itemPlanDoor` = any recipe in `byItem` by the book key (the section's `canPlan`), whole book
+  (`useBookIndex(false)`, read once an item page opens), so a spell-made material gets none and a
+  no-skill combine gets one. Opens through the app router (`useTradeskillLink`, the Loot page's
+  "Plan this item" route): `{ tradeskill, item, plan: true }` puts Make an item over the workbench
+  `tradeskillItemDoor` names; a no-skill combine has no tradeskill (`TradeskillFocus.tradeskill` is
+  optional for that case only) and opens over Home. `TradeskillsView` `useArrival` resolves both
+  with `linkedRecipe`. Back: the section header's "Back to Loot" (and the mouse's Back) returns to
+  the item page; the planner's own Back still names the workbench (or "All tradeskills").
 - No icon on a material the wiki calls Crafted (owner, 2026-12-04: "why does Vial of Distilled Mana
   not show the craft icon?"): the icon follows the recipe BOOK, and no recipe in it makes the
   item. The recipe line's source words ("Crafted, Summoned") come from the recipe's page; the
@@ -4895,7 +4909,8 @@ only: no engine, parser, protocol, network or dependency change.
   (several are merchant-sold: Empty Vial, Cork, High Quality Firing Sheet, Neriak Nectar, Coldain
   Velium Temper), 5 made by a spell (four Vials of Mana, Enchanted Platinum Bar), 3 whose page has
   a recipe the item parser does not read (below).
-- Item parser misses, NOT fixed here (a re-parse of `items.json`, an engine input): 23 cached item
+- Item parser misses (fixed 2026-12-04 on `tradeskill-sources-1204`, next sections but one: 17 of the
+  23 read; the 6 heading-only no-skill pages stay notes): 23 cached item
   pages have a non-empty `|playercrafted =` and no `craftedBy`. 11 are tradeskill recipes written
   as `[[:Tailoring]] (108)` or `[[Skill Brewing|Brewing]] (135)` followed by `:'''Yield:'''` lines
   (Crystalline Silk Cloak, Collar, Mantle, Pantaloons, Sash, Sleeves, Slippers, Wristbands; Cured
@@ -4906,12 +4921,15 @@ only: no engine, parser, protocol, network or dependency change.
 - Other places a made item showed no icon, fixed: the recipe table's Materials cell and the
   shopping list now pass the book's key (2 materials resolve to another record name: Blade
   core-1st fold, Shaped Ashwood Recurve Bow (hemp)); route, faction and shopping-head rows pass
-  their own recipe (`recipeAskOf`). Not fixed: 3 guide spellings name no wiki item exactly and so
-  are plain text with no link (Feir'dal fletching kit, Halas 10 lb Meat Pie, Bundled Steel
-  Arrowshafts); the guide's name matching is exact on purpose (slice 3 above).
+  their own recipe (`recipeAskOf`). 3 guide spellings name no wiki item exactly (Feir'dal
+  fletching kit, Halas 10 lb Meat Pie, Bundled Steel Arrowshafts); linked since 2026-12-05 through
+  the reviewed alias table (`GUIDE_NAME_ALIASES`, "Tradeskill guides as data" below).
 - Tests: `tests/tradeskillPlanTrail.test.mts` (the trail's parse and cap). e2e:
   `tradeskillPlanSteps.mts` `stepRecipeButton` (spec `tradeskills-log`): the head has no button;
-  the tree's first one opens that material's plan; Back names and returns to the plan.
+  the tree's first one opens that material's plan; Back names and returns to the plan. The item
+  page: `tests/tradeskillItemDoor.test.mts` (`itemPlanDoor`, `linkedRecipe`); e2e
+  `tradeskills.e2e.mts` `stepLootRecipeIcon` (the icon on a craftable item's page opens Make an
+  item on it; "Back to Loot" returns to that item page).
 
 ### A spell, a merchant or nothing: materials no recipe makes (2026-12-04, branch `tradeskill-sources-1204`; requirements/skills-tab.md)
 
@@ -4939,13 +4957,61 @@ only: no engine, parser, protocol, network or dependency change.
 - Measured 2026-12-04 (`tests/tradeskillWiki.test.mts` prints both lists): of 36 materials called
   Crafted with no recipe, 5 spell-made, 7 bought (Coldain Velium Temper, Cork, Empty Vial, High
   Quality Firing Sheet, Neriak Nectar, Small Brick of Adamantite, Small Piece of Ore), 3 dropped
-  (Large and Small Brick of Velium, Small Piece of High Quality Ore), 21 keep the gap line.
+  (Large and Small Brick of Velium, Small Piece of High Quality Ore), 21 keep the gap line; 18 after
+  the parser fix below (Vodka, Dark Green Dye, Words of Wealth gained recipes): the 16 with no page,
+  Etched Rune and Assembled Naginata.
 - Wiki data seen, not fixed (owner ruling: reported, not patched): the Mass Imbue Ivory page's effect
   summons Imbued Amber, so Imbued Amber lists it and Imbued Ivory does not; Imbue Sapphire's page
   states Shaman twice.
 - e2e: `tradeskillPlanSteps.mts` `checkSpellMade` (spec `tradeskills-log`, Fleeting Quiver's tree):
   the spell row has a spell link, no gap line, no recipe button; the link opens `spell-page` for
   that spell and its Back returns to the plan.
+
+### The item parser reads the recipes it dropped (2026-12-04, branch `tradeskill-sources-1204`; requirements/skills-tab.md)
+
+- Owner: "fix missing things? yes". `|playercrafted` is read in `src/main/itemCraftParse.ts` now
+  (split out of `itemLookupParse.ts`, at its line ceiling; `parseCraftRecipes` stays the wrapper;
+  the shared `firstLink`/`bulletLines`/`TRIVIAL_RE`/`EXCLUDED_NS` live in the leaf
+  `itemWikiLines.ts`, `EXCLUDED_NS` re-exported for `mobLookupParse.ts`).
+- New shapes: the bulletless layout (`[[:Tailoring]] (108)` alone on a line, trivial in bare
+  parentheses, then `:'''Yield:'''`, `:In: [[A]], [[B]]`, `:*1 x [[Item]]` or `::` rows); a bare
+  line opens a recipe only when its link folds to a tradeskill (`tradeskillOf`), so a bare
+  `[[Fletching]]` is an empty Fletching recipe and `[[Patchwork Armor]]` stays prose. A `*` bullet
+  naming a no-skill combine in words (`Non-Tradeskill`, `No Skill Combine`, `Intermediate Quest
+  Result`) is a recipe of that word ONLY when a yield, container or material follows it: the
+  parser's law (Coin of Tash's `* Non-Tradeskill (Quest)` alone is prose, `tests/itemLookup.test.mts`)
+  still holds. Yield lines: markup off (`'''`, `[[...]]`, `{{SmIcon}}`), a count inside the bold
+  (`'''Yield: X x3'''`), a name after it, a count alone (`'''Yield: ''' x 10`: no yieldItem, the
+  item itself). `In: [[X]]` (colon) is a container. The old `'''Yield: X''' xN` reading is tried first.
+- Data: re-parsed offline (DATA_REFRESH.md's rule, zero requests) from the main clone's item cache
+  with the old and new parser side by side: a record's craft fields (`playerCrafted`, `craftedBy`,
+  `craftedNote`) replaced only where the OLD parse reproduced the stored ones (all 74 did; no other
+  field of any page moved). `data-diff`: 74 changed, 17 gained a recipe (the 8 Crystalline Silk
+  pieces, Cured Silk Cloak, Halfling Stouters, Vodka, Blessed and Steel Guardian Arrows, Dark Green
+  Dye, Words of Wealth, Greenmist Khukri Blade, Keg of Brells Blessed Stout), 57 existing recipes
+  changed: 17 gained a container from an `In:` line, 44 yield names lost markup (`'''Apprentice
+  Rune (Azia)` and `[[Meat Pie]]` cleaned, ` ` junk dropped on the Forged throwing weapons),
+  Halas Heater and Small Brick of Ore gained their yields. Not read (nothing to read): Air Tight
+  Box, Bag of Snake Parts, Crusader's Coffin, Jeweled Skull, Pack of Meat, Peacekeeper Staff.
+- Knock-on, the quest pack (`npm run build:quest-pack`, committed with the data): Greenmist Khukri
+  Blade, Keg of Brells Blessed Stout and Words of Wealth gained crafted sources, 5 ingredient items
+  joined `questItems.json`; 3 NPCs (Clomen Walker, Jaleel Hoglomp, Taldrik) and the Freeport Stout
+  entry left the pack, which only that page's now-stale override named.
+  The AI review override of Brell Serilis Symbol Quests (page 15256) went stale: the Keg's
+  materials now read as ingredients, the rules' reading moved, so its `rulesHash` no longer
+  matched. Re-read 2026-12-05 (branch `quest-alias-1205`, `quest-review` skill, `prepare
+  --pages=15256`, one Haiku reader, additive, no judge): the override is live again at revision
+  130730, validation clean. TRAP worth knowing: an items.json change that gives a quest item a
+  recipe can move a quest's rule reading (ingredients are not hand-ins) and stale its override;
+  `quest-review.sh status` after `build:quest-pack` shows it ("stale AI overrides waiting on a review").
+  The other stale one, Mining Picks (page 15784, stale since before this branch), was re-read the
+  same day (branch `quest-mining-1205`: a Haiku reader, a contradiction, a Sonnet judge, override):
+  stale AI overrides 0.
+- The 3 guide spellings were left unlinked here (the guides' name join is exact on purpose) and
+  linked on 2026-12-05 by the owner's ruling, through an explicit alias table (next section).
+- Engine: `items.json` is an engine input; `cargo test -p knowledge` (the crate that embeds it)
+  green. Tests: `tests/itemCraftParse.test.mts` (shapes, and the 17 pages in the committed data
+  with their recipe in the book).
 
 ## Tradeskill guides as data (fork #6, requirements/skills-tab.md)
 
@@ -4961,6 +5027,15 @@ only: no engine, parser, protocol, network or dependency change.
   the guide gives coordinates, else `sourceText`. Keys are `tradeskillOf` spellings.
 - Names are the guides' own, loose spellings (`Gold jade`, `HQ cat pelt`, `Fresh Fresh`): join to
   `items.json` by a fold and expect misses; the pull lists them.
+- Alias table (owner's ruling via the coordinator, 2026-12-05): `shared/tradeskillGuide.ts`
+  `GUIDE_NAME_ALIASES`, keyed by the spelling's item key, consulted by `guidePayload` only when the
+  exact lookup misses and resolved through the item database like the spelling itself (an alias
+  whose item is gone links nothing). Three rows: `Feir'dal fletching kit` = Feir`Dal Fletching Kit,
+  `Halas 10 lb Meat Pie` = Halas 10lb Meat Pie, `Bundled Steel Arrowshafts` = Bundled Steel Arrow
+  Shafts. A row is added only for a spelling checked against the item's page; no fuzzy matching.
+  Older guide pulls get the same table, and so does the pull script's unknown-name list
+  (`scripts/community/guides/pull.ts` `unknownNames`, 2026-12-05): an aliased spelling whose item
+  items.json holds is not listed.
 - `returned: true` is a tool the combine gives back (the sheet writes `(returned)`, the recipe book
   `(Reusable)`).
 - Trap: the leveling guide's ranges overlap and skip (`179 - 196` then `192 - 202`); a recipe-book

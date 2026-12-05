@@ -1645,7 +1645,6 @@
 "Tae Ew Templar": {"zones":["Cazic Thule"],"level":"30","loc":{"y":302,"x":404},"class":"Cleric","factions":["Allize Taeew","Allize Volew"]},
 "Tain Hammerfrost": {"zones":["Eastern Wastes"],"level":"35 (1-10 according to Magelo)","loc":{"y":-4950,"x":-2650},"class":"Warrior"},
 "Tal Godin": {"zones":["Innothule Swamp","Rathe Mountains"],"level":"14","loc":{"y":-1470,"x":47},"class":"Warrior","factions":["High Council of Erudin","High Guard of Erudin","Merchants of Erudin","Heretics"]},
-"Taldrik": {"zones":["Oasis of Marr"],"level":"61","loc":{"y":-1788,"x":1347},"class":"Warrior"},
 "Taldrik Stumpystout": {"zones":["Oasis of Marr"],"level":"61","loc":{"y":-1788,"x":1347},"class":"Warrior"},
 "Talem Tucter": {"zones":["Thurgadin"],"level":"30","loc":{"y":-334,"x":-71},"class":"Merchant","factions":["Coldain","Dain Frostreaver IV","Kromrif","Kromzek"]},
 "Talendor": {"zones":["Skyfire Mountains"],"level":"60","loc":{"y":3287,"x":1824},"class":"Warrior","factions":["Ring of Scale","League of Antonican Bards","Mayong Mistmoore","Venril Sathir"]},

@@ -17,7 +17,11 @@ import { useItemMarks } from './itemMarks'
 
 /** What a link in asks for: a tradeskill's workbench, and the item whose recipe to pick there. */
 export interface TradeskillFocus {
-  tradeskill: Tradeskill
+  /**
+   * Absent only with `plan`, for an item only a no-skill combine makes (no workbench lists it):
+   * Make an item then opens over Home (the item page's recipe icon, shared/tradeskillItemDoor.ts).
+   */
+  tradeskill?: Tradeskill
   /** The workbench picks the recipe that makes this item, or failing that the first that uses it. */
   item?: string
   /**

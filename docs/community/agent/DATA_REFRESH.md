@@ -220,6 +220,14 @@ full scrapers). A 3-week window was ~1,200 pages in ~25 batched requests.
   8,098 records reproduced exactly, 2,372 gained the field, appended last in the record; the delta
   folds it from the parser like every other field. And 2026-11-10 for `sells` (a merchant page's
   `{{:Item}}` titles under `|items_sold`): all 8,098 reproduced, 1,009 merchant records gained it.
+- A parser fix to an existing item field (2026-12-04, `|playercrafted`, BRANCH_NOTES "The item parser
+  reads the recipes it dropped"): put the trunk's parser beside the new one for the run only (`git
+  show origin/main_community:src/main/itemLookupParse.ts > src/main/__oldItemLookupParse.ts`, so its
+  relative imports resolve; delete it before the gate), re-parse every page of the item cache with
+  both, list each page whose parse differs in ANY field (only the fields the fix means to move may
+  appear), and replace a record's moved fields only where the OLD parse reproduces the stored ones.
+  Then `npm run build:quest-pack` (items.json is its input) and `npm run gen:data-weight`, and cite
+  `data-diff.mts` in the data commit.
 
 ## The quest pack (since 2026-12-02)
 
@@ -371,6 +379,9 @@ What refuses a pull (`scripts/community/guides/rules.ts` holds the numbers):
 - Names: item and material names `items.json` does not hold (name, page, `otherNames`, folded for
   case and spaces) are listed, never refused. 2026-11-20: 47 in the leveling guide (`Gold jade`,
   `HQ cat pelt`, `Filleted bear/lion/mammoth/wolf`), 16 in the recipe book (`Fresh Fresh`, `Water`).
+  A spelling on the app's reviewed alias table (`GUIDE_NAME_ALIASES`, shared/tradeskillGuide.ts) counts
+  as held when items.json holds its item (2026-12-05: Feir'dal fletching kit, Halas 10 lb Meat Pie,
+  Bundled Steel Arrowshafts).
 - Kept as written, not guessed: side tables beside a ladder (`asides`, with the column letter), rows
   no rule places (`unparsed`), a name cell that is more than name, count and remark (`text`), a
   merchant cell with no loc (`sourceText`). The recipe book's credit line is taken out of the

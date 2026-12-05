@@ -12,7 +12,9 @@
 //          still opens the item page. Not drawn beside a name that has an action of its own
 //          (`act`), nor where the caller says the recipe is already the one open (`recipe={false}`:
 //          the plan's head, the picked recipe's head with its "Plan this item", a search result
-//          with its Plan button). This section only, until the owner has seen it.
+//          with its Plan button). This section and the item page's header only (owner, 2026-12-05:
+//          "put it on the item page, but lets not put it everywhere yet"); the button itself is
+//          RecipeIconButton.tsx.
 //   mob    `CellLink` to the mob's page, resolved by `gear/dropLinks.dropMobTarget`.
 //   zone   `CellLink` to the Maps tab when `dropZoneTarget` resolves the spelling; plain text when
 //          it refuses (`Various`), never a nearest guess.
@@ -22,9 +24,8 @@
 //
 // The doors are the app router's own openers, handed down once through a context.
 
-import { createContext, useContext, type JSX, type MouseEvent } from 'react'
-import { Box, IconButton } from '@mui/material'
-import ConstructionIcon from '@mui/icons-material/Construction'
+import { createContext, useContext, type JSX } from 'react'
+import { Box } from '@mui/material'
 import type { ZoneShort } from '@shared/maps'
 import type { BookRecipe } from '@shared/tradeskillBook'
 import { sourceItemKey, type ItemSource } from '@shared/itemSources'
@@ -38,6 +39,7 @@ import { useTravelEra } from '../maps/useMapData'
 import { MOB_CATALOG } from '../mobs/mobSearch'
 import type { MobTarget } from '../mobs/mobTarget'
 import { DonorName } from '../planner/PlannerChips'
+import { RECIPE_TIP, RecipeIconButton } from './RecipeIconButton'
 
 export interface TradeskillDoors {
   /** An item's page on the Loot tab (App's `openLoot`). */
@@ -82,40 +84,21 @@ export function useDoors(): TradeskillDoors | null {
   return useContext(DoorsContext)
 }
 
-const RECIPE_TIP = 'Open recipe'
-
-const RECIPE_BUTTON_SX = {
-  p: 0.25,
-  flexShrink: 0,
-  color: 'text.secondary',
-  '&:hover': { color: 'primary.main' },
-  '& .MuiSvgIcon-root': { fontSize: 14 }
-} as const
-
 /**
  * The small tradeskill icon after a craftable item's name: Make an item on that item. Nothing
- * outside the section's provider, or for an item no recipe makes. The click stops here, so a row
- * the name sits in (a recipe table line, a route step) does not also take it.
+ * outside the section's provider, or for an item no recipe makes.
  */
 export function RecipeButton({ name, ask }: { name: string; ask?: PlanTarget }): JSX.Element | null {
   const doors = useContext(DoorsContext)
   const target: PlanTarget = ask ?? { key: sourceItemKey(name) }
   if (doors?.canPlan(target.key) !== true) return null
   return (
-    <Tooltip title={RECIPE_TIP}>
-      <IconButton
-        size="small"
-        aria-label={`Open the recipe for ${name}`}
-        data-testid="tradeskill-recipe-open"
-        onClick={(e: MouseEvent) => {
-          e.stopPropagation()
-          doors.onPlanRecipe(target)
-        }}
-        sx={RECIPE_BUTTON_SX}
-      >
-        <ConstructionIcon />
-      </IconButton>
-    </Tooltip>
+    <RecipeIconButton
+      name={name}
+      onOpen={() => {
+        doors.onPlanRecipe(target)
+      }}
+    />
   )
 }
 
