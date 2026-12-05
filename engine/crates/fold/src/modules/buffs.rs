@@ -200,7 +200,8 @@ impl BuffsModule {
     }
 
     /// Anchors attribute a landing to its caster. A unique beneficial self landing can also prove
-    /// the buff without a known source; third-party broadcasts still require an anchor.
+    /// the buff without a known source (`unknownSource`, on unless the player turned it off);
+    /// third-party broadcasts still require an anchor.
     fn on_buff_apply(&mut self, ev: &Event, core: &mut BuffsCore) {
         let cands = candidates_of(ev);
         let target = ev.str(Key::Target).unwrap_or_default();

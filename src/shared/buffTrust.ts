@@ -1,16 +1,29 @@
 // buffTrust.ts — WHOSE SPELL IS THIS, AND WHOSE DURATION ARE WE ENTITLED TO LEARN FROM (JOS-140).
 //
-// Cast attribution requires an anchor. This module defines who may supply that anchor and the
-// preferences that widen it. Separately, a unique beneficial landing explicitly on the player
-// can be tracked without a known caster, including instant item effects. Those rows carry
-// Unknown source and never teach a caster duration or borrow the player's learned cast rank.
+// The buffs/debuffs model draws a landing sentence as SOMEBODY'S only when a CAST LINE anchors it
+// (ruling 2). This module is the vocabulary of that anchor — who the caster of an anchor may be,
+// and the preferences that widen it — plus the one switch for a landing on you nothing anchors.
 //
-// THE DEFAULT FOR NAMED CAST ATTRIBUTION IS YOU AND NOBODY ELSE. Landing broadcasts such as
-// `<mob> has been mesmerized.` and `<ally> is resistant to magic.` name no caster, so in a crowded zone the
-// only thing separating your work from a stranger's is that you have a `You begin casting <X>.`
-// line and they do not. That is the whole of `SELF_CASTER`, and it is why the externals list ships
-// EMPTY: an allowlist is the user saying "this person is in my group and I want their work on my
-// bars", never something the app infers from proximity.
+// THE DEFAULT IS YOU AND NOBODY ELSE, for every row that names its caster. EQ prints a landing
+// sentence as a BROADCAST: `<mob> has been mesmerized.` and `<ally> is resistant to magic.` name no
+// caster at all, so in a crowded zone the only thing separating your work from a stranger's is that
+// you have a `You begin casting <X>.` line and they do not. That is the whole of `SELF_CASTER`, and
+// it is why the externals list ships EMPTY: an allowlist is the user saying "this person is in my
+// group and I want their work on my bars", never something the app infers from proximity.
+//
+// UNKNOWN SOURCE, ON BY DEFAULT (fork PR #23 by alathon; owner, 2026-12-04). A landing ON YOU that
+// no cast line anchors still proves the buff is up — a potion, an instant item click, a buff a
+// stranger cast on you — it just cannot say whose. When its sentence names exactly one spell and
+// the catalog calls that spell beneficial, the engine draws it with the caster `Unknown source`.
+// That row states no rank, never reads your learned duration (it counts down from the catalog's
+// number, or from the duration you chose for the spell) and never teaches one: `Unknown source` is
+// every caster the log did not name, so its span is nobody's duration. A landing on anyone else, a
+// debuff, and a sentence several spells share are still refused without an anchor.
+// `unknownSource: false` (the Buffs tab's "Show buffs from unknown sources" switch, turned off) is
+// the old rule exactly: nothing without a cast line. Like every switch here it decides the NEXT
+// landing — a row already drawn runs out as it would have (a timer window announces a vanished
+// row as a buff that dropped), and turning it back on brings back nothing already refused. A
+// fresh fold of the log (the next launch, a character switch) reads it from the first line.
 //
 // AN ANCHOR IS EVIDENCE THE CASTER CAST, IN WHATEVER FORM THE LOG STATES IT — the begin-casting
 // line is ONE form and not the definition (owner amendment, 2026-08-09, from live testing). Three
@@ -78,6 +91,8 @@ export interface BuffTrustPrefs {
   externals: string[]
   /** Count a debuff your held weapon or item procs on a mob you are hitting as yours. Off by default. */
   procDebuffs: boolean
+  /** Draw a lone beneficial landing on you with no cast line as `Unknown source` (header). On by default. */
+  unknownSource: boolean
   /** Per spell line key (the Buffs tab's Durations key): how its timer length is chosen. Absent = automatic. */
   durations: Record<string, BuffDurationOverride>
 }
@@ -107,8 +122,8 @@ export function parseTypedDuration(text: string): number | null {
 /** How many spells may carry a choice. A bound on a hand-edited settings file, not a design limit. */
 export const MAX_DURATION_OVERRIDES = 500
 
-/** Nobody but you, no procs, every spell automatic. The shipped default. */
-export const DEFAULT_BUFF_TRUST_PREFS: BuffTrustPrefs = { externals: [], procDebuffs: false, durations: {} }
+/** Nobody but you, no procs, unknown sources drawn, every spell automatic. The shipped default. */
+export const DEFAULT_BUFF_TRUST_PREFS: BuffTrustPrefs = { externals: [], procDebuffs: false, unknownSource: true, durations: {} }
 
 /** One stored choice read back, or null when it is not one this app could have written. */
 function storableOverride(raw: unknown): BuffDurationOverride | null {
@@ -165,13 +180,16 @@ export function normalizeBuffTrustPrefs(raw: unknown): BuffTrustPrefs {
   const {
     externals: list,
     procDebuffs: flag,
+    unknownSource: unknownFlag,
     durations: rawDurations
-  } = raw as { externals?: unknown; procDebuffs?: unknown; durations?: unknown }
+  } = raw as { externals?: unknown; procDebuffs?: unknown; unknownSource?: unknown; durations?: unknown }
   // Only a literal `true` switches the gate on: an absent key is an older store, anything else is
   // a hand edit, and both read as the shipped default.
   const procDebuffs = flag === true
+  // The mirror image for a switch that ships ON: only a literal `false` turns it off.
+  const unknownSource = unknownFlag !== false
   const durations = normalizeDurations(rawDurations)
-  if (!Array.isArray(list)) return { externals: [], procDebuffs, durations }
+  if (!Array.isArray(list)) return { externals: [], procDebuffs, unknownSource, durations }
   const seen = new Set<string>()
   const externals: string[] = []
   for (const entry of list) {
@@ -183,7 +201,7 @@ export function normalizeBuffTrustPrefs(raw: unknown): BuffTrustPrefs {
     externals.push(name)
     if (externals.length >= MAX_EXTERNAL_CASTERS) break
   }
-  return { externals, procDebuffs, durations }
+  return { externals, procDebuffs, unknownSource, durations }
 }
 
 /** Set one spell's choice, or clear it back to automatic with `undefined`. */
@@ -213,6 +231,20 @@ export function removeExternalCaster(prefs: BuffTrustPrefs, name: string): BuffT
 /** Switch the proc gate. Returns the same object when it already read that way. */
 export function setProcDebuffs(prefs: BuffTrustPrefs, procDebuffs: boolean): BuffTrustPrefs {
   return prefs.procDebuffs === procDebuffs ? prefs : { ...prefs, procDebuffs }
+}
+
+/** Switch unknown sources. Returns the same object when it already read that way. */
+export function setUnknownSource(prefs: BuffTrustPrefs, unknownSource: boolean): BuffTrustPrefs {
+  return prefs.unknownSource === unknownSource ? prefs : { ...prefs, unknownSource }
+}
+
+/**
+ * What a Preferences card save stores: its caster list and proc switch, over the STORED duration
+ * choices and unknown-source switch. Only the Buffs tab edits those two, each through its own
+ * channel, and the card sends the copy it was opened with, so its copy of them may be stale.
+ */
+export function applyCardWrite(stored: BuffTrustPrefs, sent: unknown): BuffTrustPrefs {
+  return { ...normalizeBuffTrustPrefs(sent), durations: stored.durations, unknownSource: stored.unknownSource }
 }
 
 /**

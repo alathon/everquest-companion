@@ -15,9 +15,11 @@
 //!      admits anything the burst has not already: a candidate you have ever cast, then one you
 //!      already have up. Failing both the row stays a FAMILY, stating a duration only when every
 //!      candidate agrees on one and on its nature. A family mints nothing into the learner.
-//!   4. A unique catalog-beneficial self landing proves the buff, but not who cast it. It draws
-//!      with an unknown source and supplies no rank or learned duration. Every other unanchored
-//!      landing is refused.
+//!   4. No anchor at all (fork PR #23, on by default; the player's `unknownSource` switch turns it
+//!      off). A landing on YOU whose sentence names exactly one spell, beneficial in the catalog,
+//!      proves the buff is up but not who cast it: a potion, an instant click, a stranger's buff.
+//!      It draws under `UNKNOWN_CASTER`, which states no rank, never reads your learned duration
+//!      and never teaches one. Every other unanchored landing produces nothing.
 //!
 //! The identity is the DB name and not the cast line's: the anchor and the candidate were matched
 //! under `spell_key`, so they are the same spell by construction and differ only in how the log
@@ -230,6 +232,25 @@ fn family_landing(keyed: &Keyed, caster: &str, facts: &SpellFacts) -> Option<Adm
     })
 }
 
+/// Case 4: a landing nothing anchored, drawn without a caster when the switch is on, it lands on
+/// you and its one candidate is beneficial. A sentence two spells share stays refused: the anchor
+/// is what narrows a family, and this landing has none.
+fn unknown_source_landing(
+    keyed: &Keyed,
+    target: &str,
+    anchors: &CastAnchors,
+    facts: &SpellFacts,
+) -> Option<AdmittedLanding> {
+    let [only] = keyed.cands else {
+        return None;
+    };
+    let beneficial = facts
+        .get(&keyed.spell_keys[0])
+        .is_some_and(|s| s.nature == Nature::Beneficial);
+    (target == "self" && beneficial && anchors.admits_unknown_source())
+        .then(|| resolved(only, UNKNOWN_CASTER, None))
+}
+
 /// Locale-style ordering over spell names, which are the ASCII strings spells.json holds — NOT
 /// codepoint order, which would sort every capitalized name ahead of every lowercase one. Spelled
 /// out as the case-insensitive-then-case-sensitive ordering ICU's default collation gives for the
@@ -273,12 +294,7 @@ pub fn admit_landing(
     // `attribute` reports `unnamed` for every candidate under a burst, so asking with the first one
     // is asking about the burst.
     let Some(burst) = anchors.attribute_key(&keyed.anchor_key(0), ts) else {
-        return (target == "self"
-            && cands.len() == 1
-            && facts
-                .get(&keyed.spell_keys[0])
-                .is_some_and(|s| s.nature == Nature::Beneficial))
-        .then(|| resolved(&cands[0], UNKNOWN_CASTER, None));
+        return unknown_source_landing(&keyed, target, anchors, facts);
     };
     if !burst.unnamed {
         return None;

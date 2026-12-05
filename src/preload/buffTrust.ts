@@ -27,5 +27,10 @@ export const buffTrustBridge = {
    * #4). Merged on main, so it never touches the caster list. Resolves to what was stored.
    */
   setBuffDuration: (key: string, choice: BuffDurationOverride | undefined): Promise<BuffTrustPrefs> =>
-    ipcRenderer.invoke(IPC.buffDurationSet, key, choice ?? null)
+    ipcRenderer.invoke(IPC.buffDurationSet, key, choice ?? null),
+  /**
+   * The Buffs tab's unknown-source switch (fork PR #23). Merged on main, so it never touches the
+   * caster list or the durations. Resolves to what was stored.
+   */
+  setBuffUnknownSource: (on: boolean): Promise<BuffTrustPrefs> => ipcRenderer.invoke(IPC.buffUnknownSourceSet, on)
 }

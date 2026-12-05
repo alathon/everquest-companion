@@ -360,7 +360,8 @@ impl SpellStats {
     /// Append a mined duration sample for one caster. The display name is re-read on every sample,
     /// not written once at mint.
     pub fn push_sample(&mut self, key: &str, caster: &str, spell: &str, sample: DurationSample) {
-        // Unknown sources can have different modifiers; never pool them into a learner.
+        // `Unknown source` is every caster the log did not name (a potion, a click, any stranger),
+        // so its span is nobody's duration. The one door every buff and hold sample goes through.
         if caster == UNKNOWN_CASTER {
             return;
         }

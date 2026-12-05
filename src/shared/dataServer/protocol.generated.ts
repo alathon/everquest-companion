@@ -8,7 +8,7 @@
 // schema edit that lands without regenerating turns tests/protocolSchema.test.mts red on the
 // TypeScript side and the protocol-codegen staleness test red on the Rust side.
 //
-// schema-digest: sha256:c65ea041e03b93797514d13578994dcd4530dffcacfffe46023132b675324dd0
+// schema-digest: sha256:7db52e7db40285306a9691bd220bb7894313ff66b081e962cefa474fc88b88df
 
 /**
  * Anything that can travel the wire, in either direction. The transport adapters are generic over exactly this: a transport moves ProtocolMessages and knows nothing else about the protocol.
@@ -374,12 +374,16 @@ export interface BuffTrustDefineParams {
   trust: BuffTrustPrefs
 }
 /**
- * `src/shared/buffTrust.ts BuffTrustPrefs` plus what the app derives for the engine at push time. Typed because it is cheap to type: one list of display spellings, in the order the user added them; the proc gate's switch; and the display names of every combat effect on an item the latest inventory dump says the player holds, which is the evidence the gate reads and is never persisted (upstream issue #69).
+ * `src/shared/buffTrust.ts BuffTrustPrefs` plus what the app derives for the engine at push time. Typed because it is cheap to type: one list of display spellings, in the order the user added them; the proc gate's switch; the unknown-source switch; and the display names of every combat effect on an item the latest inventory dump says the player holds, which is the evidence the gate reads and is never persisted (upstream issue #69).
  */
 export interface BuffTrustPrefs {
   externals: string[]
   procDebuffs: boolean
   procSpells: string[]
+  /**
+   * Draw a landing on the player that no cast line anchors, whose sentence names one beneficial spell (a potion, an instant click, a stranger's buff), as caster `Unknown source` (fork PR #23). On by default; false refuses it, as before.
+   */
+  unknownSource: boolean
   /**
    * The player's per-spell duration choices (fork issue #4), keyed by the Buffs tab's spell line key. Absent or empty means every spell uses the automatic estimate.
    */

@@ -35,6 +35,7 @@ import { Tooltip } from '../../lib/Tooltip'
 import { BuffStats } from './BuffStats'
 import { BuffConflicts } from './BuffConflicts'
 import { useBuffAllow } from './useBuffAllow'
+import { UnknownSourceSwitch } from './UnknownSourceSwitch'
 import type { View } from '../../appViews'
 import { setSpellSetsView } from '../spells/spellSetsViewPicks'
 
@@ -389,7 +390,9 @@ export default function BuffsView({ onGo }: { onGo: (v: View) => void }): JSX.El
             label={`${snap.active.length} active · ${minedCount} tracked`}
           />
           <Box sx={{ flexGrow: 1 }} />
-          {/* THE MODE, at the top of the tab (JOS-168) — what every checkbox below it means. */}
+          {/* THE MODE, at the top of the tab (JOS-168) — what every checkbox below it means. Beside it
+              the engine's own switch for buffs no cast line anchored (fork PR #23). */}
+          <UnknownSourceSwitch />
           <AllowModeSwitch optIn={allow.optIn} onChange={setOptIn} />
         </Stack>
         <SpellSetsPointer onGo={onGo} />
