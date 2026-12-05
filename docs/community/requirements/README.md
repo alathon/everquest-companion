@@ -33,6 +33,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | catch_all.md | Early mixed asks (installer prompt, scraper fixes, lag sweeps) | - |
 | coin-and-deaths.md | Leveling range stats: coin and deaths | `leveling` |
 | collections.md | Collections tab (built from the client's files; in-collection marks wait on 2026-12-08) | `collections` |
+| pets.md | Pets tab (Pet Den): pet gear from your own storage, `/pet inventory check` | `pets` |
 | combat-procs.md | Proc counting on the Combat tab (procs list, PPM) | `combat` |
 | competitor-quick-wins.md | Death recap, friends online, map heading arrow, swing timer | `combat`, `maps`, `overlays` |
 | con-card-standing.md | The /con card: colour, faction, resists | `mobs` |

@@ -31,6 +31,9 @@ export type View =
   // COLLECTIONS (plans/2026-12-02-collections.md): the game's Collections book from the client's
   // files, each item marked with where the character holds it.
   | 'collections'
+  // PETS (fork #18, 2026-12-04): the Pet Den. Your pets and what they wear (`/pet inventory check`),
+  // and the best gear for them from your own storage.
+  | 'pets'
   // MACROS (fork #11, 2026-11-20): the app's own macro library, sets, and what each character's
   // game file holds. Proof of concept: the game's files are read, never written.
   | 'macros'
@@ -135,6 +138,7 @@ export const VIEW_LABELS: Record<View, string> = {
   aa: 'Alt. Adv.',
   tradeskills: 'Tradeskills',
   collections: 'Collections',
+  pets: 'Pets',
   macros: 'Macros',
   overlays: 'Overlays',
   loot: 'Loot',
@@ -211,6 +215,7 @@ const KNOWN_VIEWS: View[] = [
   'aa',
   'tradeskills',
   'collections',
+  'pets',
   'macros',
   'overlays',
   'loot',

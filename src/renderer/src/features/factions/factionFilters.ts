@@ -22,6 +22,7 @@ import type { EquipSlot } from '@shared/planner/types'
 // RELATIVE value import — the node-testable-logic rule (gearOwnership.ts's header): the `@shared`
 // alias is vite's and only type imports (which erase) may use it in a module a node test drives.
 import { ownershipKey } from '../../../../shared/planner/ownership'
+import type { CareOf } from '@shared/factionKills'
 import { isCleanQuest } from './factionCare'
 import type { FactionQuestRef, FactionWork } from './factionQuests'
 
@@ -129,8 +130,9 @@ export interface WorkFilters {
    * home-zone candidates, whose pages state no receipt to judge.
    */
   cleanOnly: boolean
-  /** the don't-care marks, as `factionNameKey`s — read only while `cleanOnly` */
-  dontCare: ReadonlySet<string>
+  /** which losses cost the player (shared/factionKills.ts `careReader`: the marks, the dump, the floor) —
+   *  read only while `cleanOnly` */
+  care: CareOf
 }
 
 /** Is any narrowing actually selected? The QUERY is deliberately not counted: it already decides
@@ -207,7 +209,7 @@ export function filterWork(
     matchesCoinOnly(q, f.coinOnly) &&
     matchesRepeatable(q, f.repeatableOnly)
   return {
-    raise: work.raise.filter((q) => hunts(q) && (!f.cleanOnly || isCleanQuest(q, f.dontCare))),
+    raise: work.raise.filter((q) => hunts(q) && (!f.cleanOnly || isCleanQuest(q, f.care))),
     // The LOWER list takes the query, the class filter and the gold-only reading, never the
     // slot: a cost is a cost whatever slot its rewards fill — but a search for an item must
     // narrow it like the rest (the Pestilence Scythe report), and a donation hunt has no use

@@ -12,6 +12,7 @@
 // base row object outright where the query matched the faction name, so a memoized row sees the
 // same props and skips its render.
 
+import type { CareOf } from '@shared/factionKills'
 import type { GearRow } from '@shared/planner/gear'
 import type { EquipSlot } from '@shared/planner/types'
 import type { FactionWork } from './factionQuests'
@@ -79,8 +80,8 @@ export interface RowDerived {
 
 export const NO_DERIVED: RowDerived = { work: null, gear: [], wished: [] }
 
-/** The empty don't-care set, one identity — what a narrowing that does not read the marks holds. */
-const NO_MARKS: ReadonlySet<string> = new Set()
+/** A care reading where every loss costs, one identity — what a narrowing that does not read the marks holds. */
+const COSTS_ALL: CareOf = () => ({ tone: 'loss', why: '' })
 
 /** What every derivation joins against: the gear corpus's verdicts and the wishlist's keys. */
 export interface DeriveJoins {
@@ -149,7 +150,7 @@ export function narrowDerived(
     query: q,
     rewardsOnly: search.rewardsOnly,
     cleanOnly: false,
-    dontCare: NO_MARKS
+    care: COSTS_ALL
   }
   const m = new Map<number, RowDerived>()
   for (const row of visible) {

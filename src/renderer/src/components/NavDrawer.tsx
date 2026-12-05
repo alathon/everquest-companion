@@ -12,6 +12,7 @@ import HandymanIcon from '@mui/icons-material/Handyman'
 import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium'
 import ConstructionIcon from '@mui/icons-material/Construction'
 import CollectionsBookmarkIcon from '@mui/icons-material/CollectionsBookmark'
+import CrueltyFreeIcon from '@mui/icons-material/CrueltyFree'
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents'
 import MilitaryTechIcon from '@mui/icons-material/MilitaryTech'
 import LockOpenIcon from '@mui/icons-material/LockOpen'
@@ -107,6 +108,8 @@ const GROUPS: NavGroup[] = [
       { view: 'tradeskills', icon: <ConstructionIcon /> },
       // COLLECTIONS sits under Tradeskills: the game's Collections book and what you hold of it.
       { view: 'collections', icon: <CollectionsBookmarkIcon /> },
+      // PETS sits under Collections: your pet's gear, from the same inventory dump.
+      { view: 'pets', icon: <CrueltyFreeIcon /> },
       { view: 'bosses', icon: <EmojiEventsIcon /> },
       // SLAYER sits under Raid Targets: both are lists of things to go and kill.
       { view: 'slayer', icon: <MilitaryTechIcon /> },

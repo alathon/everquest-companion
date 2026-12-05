@@ -146,11 +146,15 @@ function realStep(page: string, start: string): QuestStep {
 }
 
 test("the real files: the owner's examples are no notes; facts and the only pointer stay", () => {
-  assert.equal(realStep('Blessed Oil Quest', 'Tell Priestess Jahnda').note, undefined)
-  assert.equal(realStep('Terrorantula Quest', 'Hand Blixkin Entopop').note, undefined)
-  assert.equal(realStep('Telescope Lenses', 'Ask Tindo Frugrin').note, undefined)
+  // re-read 2026-12-04 with READER.md's story label: the reader keeps `text` to the act, a pointer becomes its own
+  // step, a fact its `note`; the filter is left nothing to cut on these pages
+  assert.equal(realStep('Blessed Oil Quest', 'Ask Priestess Jahnda').note, undefined)
+  assert.equal(realStep('Blessed Oil Quest', 'Accept the flask delivery').npc, 'Nomsoe Jusagta', '"she sends you to Nomsoe Jusagta" is a step')
+  assert.doesNotMatch(realStep('Terrorantula Quest', 'Hand the legs off Terrorantula').note ?? '', /author/)
+  assert.doesNotMatch(realStep('Telescope Lenses', 'Ask Tindo Frugrin').note ?? '', /has none|brother/)
+  assert.match(realStep('Telescope Lenses', 'Ask Bidl Frugrin').note ?? '', /tavern.*\bat night\b/)
+  assert.deepEqual(realStep('Telescope Lenses', 'Ask Phiz Frugrin').receives, ['Filthy Towel'], '"he gives a Filthy Towel" is the Reward')
   assert.equal(realStep('Mammoth Tusks Quest', 'Ask Noxhil V`Sek what about the dead').note, 'He sends you to Loveal S`Nez')
-  assert.equal(realStep('Telescope Lenses', 'Ask Bidl Frugrin').note, 'He is in the Kelethin tavern, at night only')
   assert.equal(realStep('The Bloody Shank', 'Hand Bronin Higginsbot').note, 'He attacks')
   assert.equal(realStep('The Torrid Corruptor', 'Loot Pestilence Scythe').note, 'The one with charges')
   // the reader's note and the page's own tail say one fact: the fuller one stays (joinNotes, `restates`)

@@ -4,55 +4,76 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The page is dialogue plus bold prose lines with no checklist: talks, a Kiss purchase, tonic to Sinnkin, back to Nolusia, Moodoro, Flynn (gets Label), then the Label to Nolusia for a Splintering Club. The parser kept only four hand-ins and a stray 'Obtain Erud's Tonic'; the last hand-in's faction amounts are 30 and -4, not the earlier 20 and -3.",
+  "note": "The walkthrough has no checklist, so the parser merged Nolusia's two hand-ins (the first tonic and the Label) and took the first receipt for the second. Nolusia pays Craftkeepers 20 / Heretics -3 for the tonic and 30 / -4 for the Label. The page does not say where the second NO TRADE tonic comes from.",
   "override": {
     "steps": [
       {
-        "id": "8caea194",
+        "id": "4b56a6e5",
         "kind": "talk",
+        "note": "outside the Temple of Divine Light",
         "npc": "Rarnan Lapice",
         "order": 0,
+        "part": "Walkthrough",
         "say": "I am a cleric of Quellious.",
-        "text": "Hail Rarnan Lapice and say 'I am a cleric of Quellious.'",
+        "text": "Tell Rarnan Lapice you are a cleric of Quellious",
         "zone": "Erudin"
       },
       {
-        "id": "ae754259",
+        "id": "db9b9675",
         "kind": "talk",
+        "note": "in the Erudin City Library",
         "npc": "Illithi Nollith",
         "order": 1,
+        "part": "Walkthrough",
         "say": "I need the Testament of Vanear.",
-        "text": "Ask Illithi Nollith for the Testament of Vanear; it was stolen",
+        "text": "Ask Illithi Nollith for the Testament of Vanear",
         "zone": "Erudin"
       },
       {
-        "id": "91fd20c5",
+        "id": "ee7772d1",
         "kind": "talk",
+        "note": "wanders around the Erudin City Library in Erudin",
         "npc": "Tol Nicelot",
         "order": 2,
+        "part": "Walkthrough",
         "say": "Did you know Moodoro?",
-        "text": "Ask Tol Nicelot about Moodoro Finharn",
+        "text": "Ask Tol Nicelot about Moodoro",
         "zone": "Erudin"
       },
       {
-        "id": "6d8663e6",
+        "id": "1996f92f",
         "kind": "talk",
+        "note": "Wanders between the entrance to Erudin Palace, and the upper floor during in-game daytime",
         "npc": "Nolusia Finharn",
         "order": 3,
+        "part": "Walkthrough",
+        "say": "I am a visitor of Erudin.",
+        "text": "Talk to Nolusia Finharn",
+        "zone": "Erudin Palace"
+      },
+      {
+        "id": "b4a5b678",
+        "kind": "talk",
+        "note": "outside The Vasty Deep Inn in Erudin during in-game nighttime",
+        "npc": "Nolusia Finharn",
+        "order": 4,
+        "part": "Walkthrough",
         "say": "Yes, I will help.",
-        "text": "At night, ask Nolusia Finharn who her brother is and say 'Yes, I will help.'",
+        "text": "Agree to help Nolusia Finharn",
         "zone": "Erudin"
       },
       {
-        "coin": "5 silver",
-        "id": "bc51f66b",
+        "coin": "~5 Silver",
+        "id": "772dcd9d",
         "kind": "buy",
+        "note": "in BlueHawk's in Erudin",
         "npc": "Geoard BlueHawk",
-        "order": 4,
+        "order": 5,
+        "part": "Walkthrough",
         "receives": [
           "Innoruuk's Kiss of Death"
         ],
-        "text": "Buy Innoruuk's Kiss of Death from Geoard BlueHawk (~5 Silver)",
+        "text": "Purchase Innoruuk's Kiss of Death from Geoard BlueHawk",
         "zone": "Erudin"
       },
       {
@@ -70,8 +91,9 @@
         ],
         "id": "17f9c8b5",
         "kind": "give",
+        "note": "there are two versions, but this is the NO TRADE one",
         "npc": "Sinnkin Highbrow",
-        "order": 5,
+        "order": 6,
         "receives": [
           "Erud's Tonic"
         ],
@@ -106,15 +128,28 @@
             "item": "Erud's Tonic"
           }
         ],
-        "id": "fb946334",
+        "id": "e6bd4fec",
         "kind": "give",
+        "note": "You receive the other version of Erud's Tonic back; this one isn't NO TRADE.",
         "npc": "Nolusia Finharn",
-        "order": 6,
+        "order": 7,
+        "part": "Walkthrough",
         "receives": [
           "Erud's Tonic"
         ],
-        "text": "Obtain Erud's Tonic",
+        "text": "Return the NO TRADE Erud's Tonic to Nolusia Finharn",
         "zone": "Erudin"
+      },
+      {
+        "id": "fb946334",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Erud's Tonic"
+          }
+        ],
+        "order": 8,
+        "text": "Obtain Erud's Tonic"
       },
       {
         "factions": [
@@ -142,8 +177,9 @@
         ],
         "id": "988b42bf",
         "kind": "give",
+        "note": "outside Crows Pub & Casino in North Qeynos",
         "npc": "Moodoro Finharn",
-        "order": 7,
+        "order": 9,
         "text": "Give Erud's Tonic to Moodoro Finharn",
         "zone": "North Qeynos"
       },
@@ -182,8 +218,9 @@
         ],
         "id": "ebba9a6d",
         "kind": "give",
+        "note": "inside Crows Pub & Casino in North Qeynos",
         "npc": "Flynn Merrington",
-        "order": 8,
+        "order": 10,
         "receives": [
           "Label of Erud's Tonic"
         ],
@@ -220,8 +257,9 @@
         ],
         "id": "fea2bd62",
         "kind": "give",
+        "note": "at the Vasty Deep Inn",
         "npc": "Nolusia Finharn",
-        "order": 9,
+        "order": 11,
         "receives": [
           "Splintering Club"
         ],
@@ -254,49 +292,68 @@
     "pageRev": 158054,
     "prereqQuests": [],
     "problems": [
-      "The Kiss price is written as '~5 Silver' (approximate); coin is set to 5 silver as written.",
-      "The page says to get another NO TRADE Erud's Tonic before going to Qeynos but does not say how to get one.",
-      "Erud's Tonic is handed in three times (Nolusia, Moodoro, Flynn); handIns lists it once.",
-      "Two versions of Erud's Tonic are named (NO TRADE and tradeable); the page does not say how the second NO TRADE tonic is obtained."
+      "Rarnan sends you for The Testament of Vanear, but Illithi says it was stolen; no step obtains it.",
+      "Nolusia asks you to get 'the water' from the Vasty Deep; the page names no item for it.",
+      "'Get another NO TRADE Erud's Tonic' does not say where the second NO TRADE tonic comes from.",
+      "The Kiss price is given as '~5 Silver' (approximate); the coin field uses 5 silver.",
+      "The inn is 'Vasty Inn' in Nolusia's dialogue and 'The Vasty Deep Inn' in the location lines."
     ],
     "steps": [
       {
         "kind": "talk",
+        "note": "outside the Temple of Divine Light",
         "npc": "Rarnan Lapice",
         "part": "Walkthrough",
-        "text": "Hail Rarnan Lapice and say 'I am a cleric of Quellious.'",
+        "say": "I am a cleric of Quellious.",
+        "text": "Talk to Rarnan Lapice",
         "zone": "Erudin"
       },
       {
         "kind": "talk",
+        "note": "in the Erudin City Library",
         "npc": "Illithi Nollith",
         "part": "Walkthrough",
-        "text": "Ask Illithi Nollith about the Testament of Vanear; it was stolen",
+        "say": "I need the Testament of Vanear.",
+        "text": "Ask Illithi Nollith about the Testament of Vanear",
         "zone": "Erudin"
       },
       {
         "kind": "talk",
+        "note": "wanders around the Erudin City Library in Erudin",
         "npc": "Tol Nicelot",
         "part": "Walkthrough",
+        "say": "Did you know Moodoro?",
         "text": "Ask Tol Nicelot about Moodoro Finharn",
         "zone": "Erudin"
       },
       {
         "kind": "talk",
+        "note": "Wanders between the entrance to Erudin Palace, and the upper floor during in-game daytime",
         "npc": "Nolusia Finharn",
         "part": "Walkthrough",
-        "text": "At night, ask Nolusia Finharn who her brother is and say 'Yes, I will help.'",
+        "say": "I am a visitor of Erudin.",
+        "text": "Talk to Nolusia Finharn",
+        "zone": "Erudin Palace"
+      },
+      {
+        "kind": "talk",
+        "note": "outside The Vasty Deep Inn in Erudin during in-game nighttime",
+        "npc": "Nolusia Finharn",
+        "part": "Walkthrough",
+        "say": "Yes, I will help.",
+        "text": "Agree to help Nolusia Finharn",
         "zone": "Erudin"
       },
       {
         "coin": "5 silver",
         "kind": "buy",
+        "note": "in BlueHawk's",
         "npc": "Geoard BlueHawk",
         "part": "Walkthrough",
         "receives": [
           "Innoruuk's Kiss of Death"
         ],
-        "text": "Buy Innoruuk's Kiss of Death from Geoard BlueHawk (~5 Silver)",
+        "text": "Purchase Innoruuk's Kiss of Death",
         "zone": "Erudin"
       },
       {
@@ -313,6 +370,7 @@
           }
         ],
         "kind": "give",
+        "note": "there are two versions, but this is the NO TRADE one",
         "npc": "Sinnkin Highbrow",
         "part": "Walkthrough",
         "receives": [
@@ -350,13 +408,24 @@
           }
         ],
         "kind": "give",
+        "note": "You receive the other version of Erud's Tonic back; this one isn't NO TRADE.",
         "npc": "Nolusia Finharn",
         "part": "Walkthrough",
         "receives": [
           "Erud's Tonic"
         ],
-        "text": "Return the NO TRADE Erud's Tonic to Nolusia Finharn",
+        "text": "Return Erud's Tonic to Nolusia Finharn",
         "zone": "Erudin"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Erud's Tonic"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Get another NO TRADE Erud's Tonic"
       },
       {
         "factions": [
@@ -383,9 +452,13 @@
           }
         ],
         "kind": "give",
+        "note": "outside Crows Pub & Casino",
         "npc": "Moodoro Finharn",
         "part": "Walkthrough",
-        "text": "Get another NO TRADE Erud's Tonic, go to Qeynos, and give it to Moodoro Finharn",
+        "receives": [
+          "1 copper"
+        ],
+        "text": "Give the NO TRADE Erud's Tonic to Moodoro Finharn",
         "zone": "North Qeynos"
       },
       {
@@ -422,6 +495,7 @@
           }
         ],
         "kind": "give",
+        "note": "inside Crows Pub & Casino",
         "npc": "Flynn Merrington",
         "part": "Walkthrough",
         "receives": [
@@ -459,19 +533,21 @@
           }
         ],
         "kind": "give",
+        "note": "at the Vasty Deep Inn",
         "npc": "Nolusia Finharn",
         "part": "Walkthrough",
         "receives": [
+          "11 copper",
           "Splintering Club"
         ],
-        "text": "Hand the Label of Erud's Tonic to Nolusia Finharn at the Vasty Deep Inn",
+        "text": "Hand the Label of Erud's Tonic to Nolusia Finharn",
         "zone": "Erudin"
       }
     ],
-    "wikiFix": "Give each Erud's Tonic hand-in its own checklist line with the tonic version named, and say how to get the second NO TRADE tonic."
+    "wikiFix": "Add a Checklist section: give the NO TRADE Erud's Tonic to Nolusia, Moodoro and Flynn in that order, and name the water item and the source of the second NO TRADE tonic."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "3c789c03e820",
   "validation": {
     "ok": true,
@@ -479,5 +555,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section with one line per step, naming which Erud's Tonic (NO TRADE or regular) each hand-in uses, and say how to get the second NO TRADE tonic."
+  "wikiFix": "Add a Checklist section: Give [[Innoruuk's Kiss of Death]] to [[Sinnkin Highbrow]] (to receive [[Erud's Tonic]]); Give [[Erud's Tonic]] to [[Nolusia Finharn]] (to receive the other [[Erud's Tonic]]); Give [[Erud's Tonic]] to [[Moodoro Finharn]]; Give [[Erud's Tonic]] to [[Flynn Merrington]] (to receive [[Label of Erud's Tonic]]); Give [[Label of Erud's Tonic]] to [[Nolusia Finharn]] (to receive [[Splintering Club]]). State where the second NO TRADE tonic comes from."
 }

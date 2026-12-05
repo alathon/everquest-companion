@@ -8,9 +8,14 @@
 // A don't-care loss is struck through and dimmed; a loss on a faction no quest on record raises
 // says so on its hover, the catalog's best hint that the faction is safe to let fall. The badge
 // in front is the verdict: ✓ when no stated loss lands on a faction the player cares about.
+// "Cares about" is the tab's one rule (shared/factionKills.ts `careReader`, 2026-12-04): a loss on a faction
+// not in the dump, or already at -2000, costs nothing either, so it is dimmed (not struck: no mark was made)
+// and its hover says why.
 
 import { type JSX } from 'react'
 import { Box, Typography } from '@mui/material'
+import type { CareOf } from '@shared/factionKills'
+import { factionNameKey } from '@shared/outputs/factions'
 import { caredLosses } from './factionCare'
 import type { FactionQuestRef, ReceiptHit } from './factionQuests'
 
@@ -22,9 +27,14 @@ export interface ReceiptLinks {
   dontCareBlocked?: string | null
   /** factions some quest raises (factionQuests.raisedFactionKeys) */
   raisable?: ReadonlySet<string>
+  /** which losses cost the player (`careReader`); absent: every loss not marked don't care */
+  care?: CareOf
 }
 
-const NONE: ReadonlySet<string> = new Set()
+/** The fallback reading when no care is handed in: the marks alone. */
+function marksOnly(marks: ReadonlySet<string> | undefined): CareOf {
+  return (f) => (marks?.has(factionNameKey(f)) === true ? { tone: 'mute', why: 'marked Ignore' } : { tone: 'loss', why: '' })
+}
 
 function signed(h: ReceiptHit): string {
   if (h.amount === undefined) return h.up ? '+?' : '−?'
@@ -32,10 +42,20 @@ function signed(h: ReceiptHit): string {
 }
 
 /** The hover: what clicking does, and — on a loss — whether any quest can win it back. */
-function hitTitle(h: ReceiptHit, marked: boolean, raisable: ReadonlySet<string> | undefined): string {
+function hitTitle(h: ReceiptHit, marked: boolean, links: ReceiptLinks, free: string | null): string {
   const click = marked ? 'click: I care about this faction again' : "click: mark don't care"
+  const raisable = links.raisable
+  if (free !== null) return `costs you nothing: ${free} - ${click}`
   if (h.up || raisable === undefined || raisable.has(h.key)) return click
   return `no quest on record raises ${h.name} - ${click}`
+}
+
+/** A hit's mark, and why a loss costs nothing when it is free for another reason (null: it costs, or a gain). */
+function hitVerdict(hit: ReceiptHit, links: ReceiptLinks): { marked: boolean; free: string | null } {
+  const marked = links.dontCare?.has(hit.key) === true
+  if (hit.up || marked) return { marked, free: null }
+  const care = (links.care ?? marksOnly(links.dontCare))(hit.name)
+  return { marked, free: care.tone === 'mute' ? care.why : null }
 }
 
 function HitChip({
@@ -48,15 +68,15 @@ function HitChip({
   self: boolean
   links: ReceiptLinks
 }): JSX.Element {
-  const marked = links.dontCare?.has(hit.key) === true
+  const { marked, free } = hitVerdict(hit, links)
   const blocked = links.dontCareBlocked ?? null
   const toggle = blocked === null ? links.onToggleDontCare : undefined
-  const lossColor = marked ? 'text.disabled' : 'error.main'
+  const lossColor = marked || free !== null ? 'text.disabled' : 'error.main'
   return (
     <Box
       component="span"
       data-testid="factions-receipt-hit"
-      title={blocked ?? hitTitle(hit, marked, links.raisable)}
+      title={blocked ?? hitTitle(hit, marked, links, free)}
       onClick={
         toggle === undefined
           ? undefined
@@ -89,7 +109,7 @@ export default function FactionReceipt({
   links: ReceiptLinks
 }): JSX.Element | null {
   if (quest.hits.length === 0) return null
-  const hurts = caredLosses(quest, links.dontCare ?? NONE)
+  const hurts = caredLosses(quest, links.care ?? marksOnly(links.dontCare))
   return (
     <Typography variant="caption" component="div" data-testid="factions-receipt" sx={{ display: 'block' }}>
       {hurts.length === 0 ? (

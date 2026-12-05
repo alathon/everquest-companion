@@ -12,8 +12,9 @@
 //
 // Story is no note (owner, 2026-12-04: "filter them out"): every note this fold makes goes through
 // questStoryNote.ts first; a sentence that only tells the story ("She sends you to Nomsoe Jusagta" when the
-// next step talks to her) is dropped, and its words stay in the step's page lines. A stated `role: 'story'`
-// (`QuestStatedRole`, prepared for the reader) drops the whole line.
+// next step talks to her) is dropped, and its words stay in the step's page lines. An AI reading's own label
+// wins on a line it labelled (READER.md tells story from advice since 2026-12-04): `role: 'story'` drops the
+// whole line, `role: 'advice'` keeps the whole line as its note, unsifted.
 
 import { stepNodeKind } from './questTemplate'
 import { restates, storyCover, withoutStory } from './questStoryNote'
@@ -32,6 +33,8 @@ export interface QuestLineSplit {
   ahead?: boolean
   /** an AI reading said the line only tells the story (`role: 'story'`): no note, its words stay on the page lines */
   story?: boolean
+  /** an AI reading said the line is advice (`role: 'advice'`): the reader told it from story, so its note is not sifted */
+  stated?: boolean
 }
 
 type ClauseRole = 'act' | 'advice' | 'ahead'
@@ -222,13 +225,13 @@ export function questLineRole(text: string): QuestLineSplit {
 /** A step's stated role. `story` is prepared for the reader (QUEST_REVIEW.md "Story lines"): the review's schema
  *  shares `QuestStep.role` and takes only action / advice until READER.md states it, so it is accepted here, at
  *  the app's read, and nowhere in the data's type yet. */
-export type QuestStatedRole = NonNullable<QuestStep['role']> | 'story'
+export type QuestStatedRole = NonNullable<QuestStep['role']>
 
 /** The role a step's line takes: its own stated `role` first (an AI reading), else the rules above. */
-export function questStepLineRole(s: Pick<QuestStep, 'text'> & { role?: QuestStatedRole }): QuestLineSplit {
+export function questStepLineRole(s: Pick<QuestStep, 'text' | 'role'>): QuestLineSplit {
   if (s.role === 'story') return { role: 'advice', advice: adviceWords(s.text), story: true }
   const ruled = questLineRole(s.text)
-  if (s.role === 'advice') return { role: 'advice', advice: adviceWords(s.text), ahead: ruled.role === 'advice' ? ruled.ahead : false }
+  if (s.role === 'advice') return { role: 'advice', advice: adviceWords(s.text), ahead: ruled.role === 'advice' ? ruled.ahead : false, stated: true }
   if (s.role === 'action' && ruled.role === 'advice') return { role: 'action', action: s.text }
   return ruled
 }
@@ -366,9 +369,11 @@ function withProseAdvice(steps: QuestStep[], notes: ReadonlyMap<string, string[]
  * still finds it. An advice line with no step to ride on stays a step: nothing the page says is lost.
  * `notes` of an advice line move with its words.
  */
-/** An advice line's note with its story off: the kept words, and the page's words the note leaves out. */
+/** An advice line's note with its story off: the kept words, and the page's words the note leaves out. A line
+ *  an AI reading labelled is not sifted: `story` drops it whole, `advice` keeps it whole. */
 function heldWords(s: QuestStep, r: QuestLineSplit, cover: () => StoryCover): Pick<Held, 'words' | 'dropped'> {
   const advice = r.advice ?? s.text
+  if (r.stated === true) return { words: advice }
   const split = r.story === true ? { kept: '', dropped: [advice] } : withoutStory(advice, cover())
   if (split.dropped.length === 0) return { words: advice }
   return { words: split.kept, dropped: split.kept === '' ? s.text : split.dropped.join(' ') }
