@@ -3,12 +3,13 @@
   "models": [
     "haiku"
   ],
-  "note": "Expin offers 'some used armor' and 'it is all we have'; the reward item is not named on the page. The page does not say which zone the pixie tricksters are in; Greater Faydark and Lesser Faydark are both listed as related. The disambiguation links the Ranger version, Pixie Dust (Kelethin Ranger), a separate quest page with the same pouch steps.",
+  "note": "The rules miss 4 thing(s) the page states: a step the rules lack: talk Expin [Empty Pouch] (\"Say 'I am a new scout of Kelethin' to Expin\"); a step the rules lack: loot a pixie trickster [Pixie Dust] (\"Loot Pixie Dust from a pixie trickster\"); a step the rules lack: craft [Pouch of Pixie Dust] (\"Combine the Empty Pouch with the Pixie Dust\")",
   "override": {
     "steps": [
       {
-        "id": "284e16ca",
+        "id": "ee2f3f0c",
         "kind": "talk",
+        "note": "in the Scouts of Tunare (Rogue) Guild Hall",
         "npc": "Expin",
         "order": 0,
         "part": "Walkthrough",
@@ -16,11 +17,11 @@
           "Empty Pouch"
         ],
         "say": "I am a new scout of Kelethin",
-        "text": "Tell Expin you are a new scout of Kelethin; he gives an Empty Pouch",
+        "text": "Say 'I am a new scout of Kelethin' to Expin",
         "zone": "Greater Faydark"
       },
       {
-        "id": "f42c9894",
+        "id": "2981834e",
         "kind": "loot",
         "needs": [
           {
@@ -28,13 +29,21 @@
             "item": "Pixie Dust"
           }
         ],
+        "note": "Fill it with 6 unstacked Pixie Dusts",
         "npc": "a pixie trickster",
         "order": 1,
+        "part": "Walkthrough",
+        "text": "Loot Pixie Dust from a pixie trickster"
+      },
+      {
+        "id": "12077244",
+        "kind": "craft",
+        "order": 2,
         "part": "Walkthrough",
         "receives": [
           "Pouch of Pixie Dust"
         ],
-        "text": "Fill the Empty Pouch with 6 unstacked Pixie Dust from pixie tricksters and combine it"
+        "text": "Combine the Empty Pouch with the Pixie Dust"
       },
       {
         "factions": [
@@ -51,10 +60,9 @@
         "id": "234858e1",
         "kind": "give",
         "npc": "Expin",
-        "order": 2,
+        "order": 3,
         "part": "Walkthrough",
-        "text": "Return the Pouch of Pixie Dust to Expin",
-        "zone": "Greater Faydark"
+        "text": "Return the Pouch of Pixie Dust to Expin"
       }
     ]
   },
@@ -75,21 +83,18 @@
     "page": "Pixie Dust (Kelethin Rogue)",
     "pageRev": 31457,
     "prereqQuests": [],
-    "problems": [
-      "Expin offers 'some used armor' and 'it is all we have'; the reward item is not named on the page.",
-      "The page does not say which zone the pixie tricksters are in; Greater Faydark and Lesser Faydark are both listed as related.",
-      "The disambiguation links the Ranger version, Pixie Dust (Kelethin Ranger), a separate quest page with the same pouch steps."
-    ],
+    "problems": [],
     "steps": [
       {
         "kind": "talk",
+        "note": "in the Scouts of Tunare (Rogue) Guild Hall",
         "npc": "Expin",
         "part": "Walkthrough",
         "receives": [
           "Empty Pouch"
         ],
         "say": "I am a new scout of Kelethin",
-        "text": "Tell Expin you are a new scout of Kelethin; he gives an Empty Pouch",
+        "text": "Say 'I am a new scout of Kelethin' to Expin",
         "zone": "Greater Faydark"
       },
       {
@@ -100,12 +105,18 @@
             "item": "Pixie Dust"
           }
         ],
+        "note": "Fill it with 6 unstacked Pixie Dusts",
         "npc": "a pixie trickster",
+        "part": "Walkthrough",
+        "text": "Loot Pixie Dust from a pixie trickster"
+      },
+      {
+        "kind": "craft",
         "part": "Walkthrough",
         "receives": [
           "Pouch of Pixie Dust"
         ],
-        "text": "Fill the Empty Pouch with 6 unstacked Pixie Dust from pixie tricksters and combine it"
+        "text": "Combine the Empty Pouch with the Pixie Dust"
       },
       {
         "factions": [
@@ -122,14 +133,12 @@
         "kind": "give",
         "npc": "Expin",
         "part": "Walkthrough",
-        "text": "Return the Pouch of Pixie Dust to Expin",
-        "zone": "Greater Faydark"
+        "text": "Return the Pouch of Pixie Dust to Expin"
       }
-    ],
-    "wikiFix": "Add a Checklist section: take the Empty Pouch, loot 6 unstacked Pixie Dust, return the Pouch of Pixie Dust; name the reward and the pixie zone."
+    ]
   },
-  "reason": "ambiguous",
-  "reviewedAt": "2026-12-03",
+  "reason": "prose",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "59db6e1bab63",
   "signals": [
     "unaccountedItems",
@@ -141,5 +150,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section: take the Empty Pouch, loot 6 unstacked Pixie Dust, return the Pouch of Pixie Dust; name the reward and the pixie zone."
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }
