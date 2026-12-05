@@ -376,6 +376,15 @@ where one exists.
   callers, so pack installs do not invalidate.
 - Port destinations: Teleport to / Teleport group to / Translocate to / Evacuate to / Evacuate
   group to.
+- Item ports (2026-12-04): a spell whose class line says "cast by NPCs only" is kept for the item join and
+  never offered as a cast; every port potion's spell is one (`Field of Bone Port`, `Frost Port`, `Swamp Port`,
+  `Thurgadin Gate`), and they were all dropped until then. A click written with its level (`Cazic Gate  as
+  Level 35`) joins on the bare name (`clickSpellName`). `consumable` = `EXPENDABLE` in the item's stats
+  block (a charged item that is not expendable, the Ring of Misty greaves, is a clickable). `eraTag` = the
+  item page's banner; the ports IPC runs `portsInEra` (the quests' `eraBadgeOverrides` rule) per ask, so 16 of
+  31 item ports wait today (the Velious-banner greaves, Tolan's breastplate, the Luclin cloak) and the Closest
+  port card lost those greaves too. Gate items (Gate Potion, Vial of Swirling Smoke, Dabner's Staff of Recall)
+  name no zone and stay out; `Circle of Karana` (Circle of Stones) has no spell row.
 - Where to level refuses out-of-era zones, home cities (`city: true`) and locked zones
   (`minLevel`). Levels go through `sortLevel`, so "~19" counts.
 - Drag ends on `buttons===0`, pointercancel and lostpointercapture.
@@ -423,6 +432,7 @@ Where things are
   are open steps; `hard` = a known lack no walking clears), `scene.ts` / `panel.ts` (render-ready
   rows: the renderer only projects, `eqc/no-domain-munging` covers every shared type), `linePrefs.ts`,
   `viewPrefs.ts` (`eq.maps.world`), `layers.ts` (Wish list, Where to level), `ports.ts` (the Ports layer),
+  `itemPorts.ts` (the Clickables and Consumables layers),
   `filters.ts` (search and the
   Filters popover: zone filters, then the quest filters; `WorldStep.kind` from the node kind; zone types come
   from `net.ts zoneTypeOf`).
@@ -430,7 +440,7 @@ Where things are
   as the "World" tab. The canvas underlay (`underPaint.ts`, `underInk.ts`, `underBasic.ts`) is drawn
   once per layout and style (Ink also per zoom tier) and moved by CSS with the view; the SVG layer
   (`WorldLines`, `WorldZones`, `WorldSheet`) redraws on zoom, a pan moves two transforms.
-- Tests: `tests/worldMap{Data,Route,Steps,Prefs,Filters}.test.mts`, `tests/zoneLinkOpener.test.mts` (the zone
+- Tests: `tests/worldMap{Data,Route,Steps,Prefs,Filters,Ports,ItemPorts}.test.mts`, `tests/zoneLinkOpener.test.mts` (the zone
   arrival and its bypass scan); e2e `tests/e2e/world-map.e2e.mts`, `tests/e2e/zone-links.e2e.mts`.
 
 Laws
@@ -458,6 +468,14 @@ Laws
   a green D left, a blue W right, an SVG `<title>` naming every spell (native hover, never off screen); the zone
   panel's "Ports here" lists them per class. The route ignores ports (asked of the owner: class and scribed
   spell unknown).
+- Clickables and Consumables layers, OFF by default, remembered (`clicks`, `consumables`; owner 2026-12-04 K2:
+  "their own mark/chip maybe? (Ports) (clickables) (consumables)?"). The same table's item rows
+  (`itemPorts.ts worldItemPorts`): a consumable is `ZonePort.consumable` (EXPENDABLE), every other item port a
+  clickable. Marks in the D/W row, further out: an amber rounded-square C on the left, a rose P on the right;
+  `<title>` names the items; a gold ring when the player holds one (`useWorldData().owned`: the Quests tab's
+  held count, `questCountKey`). Each chip shows only its kind (`shownItemPorts`); the zone panel's "Ports here"
+  lists every kind the data holds (any port chip or port filter on), items as cards with Loot links, owned
+  first. One pull serves all three chips (`useWorldPorts`).
 - Back from another tab returns to the Maps view it left: `MapsTabs` parks {tab, fromWorld} in
   `lib/navReturn` on unmount and takes it on a noted Back. A mob page's Back (`MobsView` MobDrill) notes
   `maps` only (other origins unchanged); Loot, Quests, Factions and Tradeskills already note theirs.
@@ -503,7 +521,14 @@ Traps
   code is in it. The layers rework (2026-12-04) left it byte for byte the same (476,737 bytes, a build of
   the base against the branch).
 - `shared/worldMap/filters.ts` is shared with the Factions tab (`useFactionKills` imports `aroundLevel`), so
-  it sits in a chunk Factions loads: never import `layout.ts` or `data.ts` (the poster tables) from it. Zone
+  it sits in a chunk Factions loads: never import `layout.ts` or `data.ts` (the poster tables) from it. Nor
+  grow `ports.ts` or `layers.ts` (filters imports both): new port code goes in its own module (`itemPorts.ts`).
+  Measured 2026-12-04 (item port chips): World chunk 94,043 -> 98,085 bytes; the boot entry (478,485) and
+  FactionsView (48,178) the same size, differing only in hashed chunk names; `filters` byte-identical.
+- A base build for a size check is of the branch's merge-base (`git merge-base HEAD origin/main_community`),
+  never of `origin/main_community`: other sessions push to it while a branch is open, and a build of the moved
+  trunk reads their changes as yours (2026-12-04: a colour switch and quest favourites looked like a re-split
+  of the quest chunks). `npx electron-vite build --outDir=<scratch>` takes seconds (rolldown). Zone
   types are worked out in `net.ts` (`zoneTypeOf`) and carried on `WorldZone.type` for that reason. World chunk 77 KB (MapsView 71 -> 74 KB); fonts 83 KB load with it. Opening Maps now loads the quest
   pack chunks (the World view reads the plan), which the Zone view alone never did.
 - Painted draws ~860k pixels once per layout and style change; finished rasters are kept (6), so a style switch back is instant.
