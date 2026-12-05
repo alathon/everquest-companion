@@ -13,12 +13,16 @@ import type { PetMode } from '@shared/pets/petScore'
 import { defaultPetTypes, loadoutClasses, loadoutSince, newerPetGear, petSetup, sanitizePetGear, sanitizePetTypes, type PetSetup } from '@shared/pets/petSetup'
 import { gearByKey, petWornRows, storageCandidates, type PetCandidate, type PetWornRow } from '@shared/pets/petPlan'
 import { ownedProcGems, type OwnedProcGem } from '@shared/pets/petProcs'
+import { withoutPetCopies, type PetSocketRecord } from '@shared/pets/petSockets'
+import type { CarryRow } from '@shared/carryAll'
+import type { CharacterSheet } from '@shared/characterSheet'
 import { useModule } from '../../lib/useModule'
 import { useObservedSpellRanks } from '../../lib/useObservedSpellRanks'
 import { useBoolPref, useRawPref } from '../combat/useCombatPrefs'
 import { useComboSnap } from '../profiles/ClassComboData'
 import { useCharacterSheet } from '../character/useCharacterSheet'
 import { useGearIndex } from '../gear/gearData'
+import { usePetSockets, type PetSocketsApi } from './usePetSockets'
 
 function parse(raw: string | null): unknown {
   if (raw === null) return null
@@ -46,10 +50,14 @@ export interface PetsData {
   /** your observed rank number of a spell line (the cast line's suffix), or undefined */
   rankOf: (spell: string) => number | undefined
   gear: PetGearRead | null
+  /** what sits in the pet's item sockets: a bag readout or notes by hand, per character */
+  sockets: PetSocketsApi
   worn: PetWornRow[]
   storage: PetCandidate[]
   /** owned Proc Exaltations, for a pet weapon whose proc the pet is too low for */
   gems: OwnedProcGem[]
+  /** the inventory dump's rows, the pet's own items left out while the newest dump is a socket readout's */
+  carry: readonly CarryRow[]
   /** the inventory dump's time, or null when the character has none */
   dumpAt: string | null
   ready: boolean
@@ -107,9 +115,18 @@ function useOwnPets(again: number | undefined): OwnPet[] {
   return pets
 }
 
+const NO_ROWS: readonly CarryRow[] = []
+
+/** The dump's rows, the pet's own items left out while the newest dump is a socket readout's (petSockets `withoutPetCopies`). */
+function usePetCarry(sheet: CharacterSheet | null, rec: PetSocketRecord | null, gear: PetGearRead | null): readonly CarryRow[] {
+  const exportAt = sheet ? Date.parse(sheet.loadedAt) : null
+  return useMemo(() => withoutPetCopies(sheet?.carry.rows ?? NO_ROWS, rec, exportAt, gear), [sheet, rec, exportAt, gear])
+}
+
 export function usePets(): PetsData {
   const who = useModule<CharacterSnap>('character')
   const gear = useKeptGear(who)
+  const sockets = usePetSockets(who)
   const pets = useOwnPets(gear?.ts)
   const combo = useComboSnap()
   const ranks = useObservedSpellRanks()
@@ -118,9 +135,10 @@ export function usePets(): PetsData {
   const level = who?.level?.level ?? null
   const mine = useMemo(() => loadoutClasses(combo), [combo])
   const byKey = useMemo(() => gearByKey(index.rows), [index.rows])
-  const worn = useMemo(() => petWornRows(gear, byKey), [gear, byKey])
-  const storage = useMemo(() => storageCandidates(sheet?.carry.rows ?? [], byKey), [sheet, byKey])
-  const gems = useMemo(() => ownedProcGems(sheet?.carry.rows ?? [], byKey), [sheet, byKey])
+  const worn = useMemo(() => petWornRows(gear, byKey, sockets.record), [gear, byKey, sockets.record])
+  const carry = usePetCarry(sheet, sockets.record, gear)
+  const storage = useMemo(() => storageCandidates(carry, byKey), [carry, byKey])
+  const gems = useMemo(() => ownedProcGems(carry, byKey), [carry, byKey])
 
   const [typesRaw, setTypesRaw] = useRawPref('eq.pets.types')
   const picked = useMemo(() => sanitizePetTypes(parse(typesRaw)), [typesRaw])
@@ -138,9 +156,11 @@ export function usePets(): PetsData {
     mineSince: loadoutSince(combo),
     rankOf,
     gear,
+    sockets,
     worn,
     storage,
     gems,
+    carry,
     dumpAt: sheet?.loadedAt ?? null,
     ready: sheetReady && index.ready,
     types,

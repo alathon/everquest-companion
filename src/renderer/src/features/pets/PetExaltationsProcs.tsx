@@ -8,7 +8,7 @@ import { Box, Paper, Stack, Typography } from '@mui/material'
 import { socketEffect, socketText, socketVerdict, type PetSocket, type SocketTone } from '@shared/pets/petExalt'
 import type { GemOffer, ProcAdvice } from '@shared/pets/petExaltAdvice'
 import { CellLink } from '../../lib/CellLink'
-import { CopyPlace, ItemName } from './petsBits'
+import { CopyPlace, ItemName, stamp } from './petsBits'
 
 /** Opens the Exaltations section from elsewhere in the Pet Den; PetsView provides it, null in a harness. */
 export const PetsOpenExaltContext = createContext<(() => void) | null>(null)
@@ -36,7 +36,9 @@ function Verdict({ s, petLevel }: { s: PetSocket; petLevel: number | null }): JS
 function NowLine({ p, petLevel }: { p: ProcAdvice; petLevel: number | null }): JSX.Element | null {
   const s = p.item.sockets.find((x) => x.kind === 'Proc')
   if (s === undefined) return null
-  const text = s.content.state === 'unknown' ? `Proc now: ${socketText(s)}. Open the item in the pet window to see it.` : `Proc now: ${socketText(s)}.`
+  const c = s.content
+  const from = c.state === 'noted' ? (c.by === 'you' ? ' (noted by you)' : ` (sockets read ${stamp(c.at)})`) : ''
+  const text = c.state === 'unknown' ? `Proc now: ${socketText(s)}. Read your pet's sockets (above) or set it in the table.` : `Proc now: ${socketText(s)}${from}.`
   return (
     <Typography variant="body2" color="text.secondary">
       {text}

@@ -15,7 +15,8 @@
 // - What sits in each socket of the PLAYER's copies is in `/outputfile inventory`: a gem row under
 //   its host, `<host location>-Slot7..10` (7 Focus, 8 Click, 9 Worn, 10 Proc), an Empty row when the
 //   socket is empty (carryAll drops Empty rows, so no gem row means empty). `/pet inventory check`
-//   prints only names and +N, so the pet's sockets are unknown: open the item in the pet window.
+//   prints only names and +N, so the pet's sockets are unknown until a bag readout or a note by hand
+//   records them (petSockets.ts; the pet's copies carry that record as `cand.sockets`).
 // - Procs need the pet's level. Pet stats count except CHA (petScore.ts). NOT VERIFIED: whether worn,
 //   focus or click exaltations on pet gear help the pet. Shown (owner's ruling): worn stat effects as
 //   helping, focus as "likely helps you, not the pet (unverified)", click as no use on a pet unless
@@ -30,6 +31,7 @@ import type { GearEffect, GearRow } from '../planner/gear'
 import type { EquipSlot } from '../planner/types'
 import { currentPicks, petPlan, planPool, placeText, wornCandidates, type PetCandidate, type PetPick, type PetWearRule, type PetWornRow } from './petPlan'
 import type { PetMode, PetScoreContext } from './petScore'
+import type { NotedSocket } from './petSockets'
 
 export type PetSocketKind = 'Focus' | 'Click' | 'Worn' | 'Proc'
 
@@ -139,6 +141,8 @@ export type SocketContent =
   | { state: 'empty' }
   /** the pet's copy (its check names no gems), or a key ring copy (the dump lists no sockets there) */
   | { state: 'unknown' }
+  /** the pet's copy, as a bag readout or a note by hand recorded it (`gem` null: empty) */
+  | ({ state: 'noted' } & NotedSocket)
   /** the item's +N is below the socket's: its own effect, if any, is built in */
   | { state: 'closed'; opensAt: number }
 
@@ -161,11 +165,12 @@ export interface PetExaltItem {
   known: boolean
 }
 
-function socketOf(kind: PetSocketKind, tier: number, here: readonly OwnedGem[] | null, row: GearRow): PetSocket {
-  const own = gemEffect(row, kind)
+function socketOf(kind: PetSocketKind, tier: number, here: readonly OwnedGem[] | null, cand: PetCandidate): PetSocket {
+  const own = gemEffect(cand.row, kind)
   const opensAt = socketOpensAt(kind)
   if (tier < opensAt) return { kind, content: { state: 'closed', opensAt }, own }
-  if (here === null) return { kind, content: { state: 'unknown' }, own }
+  const noted = cand.onPet ? cand.sockets?.noted[kind] : undefined
+  if (here === null) return { kind, content: noted ? { state: 'noted', ...noted } : { state: 'unknown' }, own }
   const g = here.find((x) => x.host?.kind === kind)
   return { kind, content: g ? { state: 'gem', gem: g } : { state: 'empty' }, own }
 }
@@ -180,7 +185,7 @@ export function petExaltItems(picks: readonly PetPick[], carry: readonly CarryRo
     const known = c !== undefined && c.lane !== 'keyring'
     const tier = parseItemName(p.cand.label).tier ?? 0
     const here = known ? (inHost.get(c.line) ?? []) : null
-    return { order: i + 1, slot: p.slot, cand: p.cand, tier, sockets: PET_SOCKET_KINDS.map((k) => socketOf(k, tier, here, p.cand.row)), known }
+    return { order: i + 1, slot: p.slot, cand: p.cand, tier, sockets: PET_SOCKET_KINDS.map((k) => socketOf(k, tier, here, p.cand)), known }
   })
 }
 
@@ -193,6 +198,9 @@ export function socketEffect(s: PetSocket): { effect: GearEffect | null; sure: b
       return { effect: null, sure: true }
     case 'unknown':
       return { effect: s.own, sure: false }
+    case 'noted':
+      // A name our item data lacks: something is there, what it does is not known.
+      return { effect: gemEffect(s.content.row, s.kind), sure: s.content.gem === null || s.content.row !== undefined }
     case 'closed':
       return { effect: s.own, sure: true }
   }
@@ -281,6 +289,11 @@ export function socketText(s: PetSocket): string {
       return 'empty'
     case 'unknown':
       return s.own ? `unknown (its own ${s.own.name}, unless swapped)` : 'unknown'
+    case 'noted': {
+      if (s.content.gem === null) return 'empty'
+      const e = gemEffect(s.content.row, s.kind)
+      return e ? `${s.content.gem}: ${e.name}` : s.content.gem
+    }
     case 'closed':
       return s.own ? `built in: ${s.own.name} (socket opens at +${String(s.content.opensAt)})` : `opens at +${String(s.content.opensAt)}`
   }

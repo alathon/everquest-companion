@@ -1,7 +1,10 @@
 // pets/PetExaltations.tsx: the Pet Den's Exaltations section (owner, 2026-12-04: "build out the
 // exaltations work too"). Each pet item's sockets and what sits in them where the app can know it,
 // the owned Proc Exaltations the pet can fire per weapon, the Proc Exaltations to go get, the worn
-// exaltations ranked for the pet, and the tests that would settle the rules no one has verified. Derivations: shared/pets/petExalt*.ts. Plan: plans/2026-12-04-pets-tab.md.
+// exaltations ranked for the pet, and the tests that would settle the rules no one has verified.
+// The pet's own sockets come from a bag readout or a note by hand (owner, 2026-12-05;
+// PetSocketsRead.tsx, PetSocketNote.tsx). Derivations: shared/pets/petExalt*.ts, petSockets.ts.
+// Plan: plans/2026-12-04-pets-tab.md.
 
 import { useMemo, type JSX } from 'react'
 import { Box, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
@@ -15,7 +18,10 @@ import { PetExaltationsProcs, TONE_COLOR } from './PetExaltationsProcs'
 import { PetExaltationsWorn } from './PetExaltationsWorn'
 import { PetExaltationsWish } from './PetExaltationsWish'
 import { usePetExalt } from './PetExaltationsData'
+import { NotedFrom, PetSocketNote } from './PetSocketNote'
+import { PetSocketsRead } from './PetSocketsRead'
 import type { PetsData } from './usePets'
+import type { PetSocketsApi } from './usePetSockets'
 
 type Col = 'order' | 'slot' | 'item' | PetSocketKind
 const SORT: ColumnSortSpec<Col> = { keys: ['order', 'slot', 'item', ...PET_SOCKET_KINDS], initial: null, natural: namesUpNumbersDown<Col>(['slot', 'item', 'order', ...PET_SOCKET_KINDS]) }
@@ -28,13 +34,27 @@ const valueOf = (it: PetExaltItem, k: Col): SortValue => {
   return s ? socketText(s) : null
 }
 
-function SocketCell({ s, petLevel }: { s: PetSocket | undefined; petLevel: number | null }): JSX.Element {
+interface CellProps {
+  it: PetExaltItem
+  s: PetSocket | undefined
+  petLevel: number | null
+  api: PetSocketsApi
+}
+
+function SocketCell({ it, s, petLevel, api }: CellProps): JSX.Element {
   if (s === undefined) return <TableCell />
   const v = socketVerdict(s.kind, socketEffect(s).effect, petLevel)
-  const dim = s.content.state === 'empty' || s.content.state === 'closed' || s.content.state === 'unknown'
+  const c = s.content
+  const dim = c.state === 'empty' || c.state === 'closed' || c.state === 'unknown' || (c.state === 'noted' && c.gem === null)
+  // A pet copy's open socket: what sits in it can be set by hand (the check names no gems).
+  const copy = it.cand.onPet && c.state !== 'closed' ? it.cand.sockets : undefined
   return (
     <TableCell data-testid={`pets-exalt-socket-${s.kind}`} sx={{ fontSize: 12, minWidth: 140 }}>
-      <Box sx={{ color: dim ? 'text.secondary' : 'text.primary' }}>{socketText(s)}</Box>
+      <Box sx={{ color: dim ? 'text.secondary' : 'text.primary' }}>
+        {socketText(s)}
+        {copy && <PetSocketNote at={{ item: it.cand.label, nth: copy.nth, kind: s.kind }} noted={c.state === 'noted' ? c : undefined} api={api} />}
+      </Box>
+      {c.state === 'noted' && <NotedFrom noted={c} />}
       {v && (
         <Tooltip title={v.tip}>
           <Box component="span" sx={{ fontSize: 11, color: TONE_COLOR[v.tone] }}>{v.text}</Box>
@@ -44,7 +64,7 @@ function SocketCell({ s, petLevel }: { s: PetSocket | undefined; petLevel: numbe
   )
 }
 
-function SocketsTable({ items, petLevel }: { items: PetExaltItem[]; petLevel: number | null }): JSX.Element {
+function SocketsTable({ items, petLevel, api }: { items: PetExaltItem[]; petLevel: number | null; api: PetSocketsApi }): JSX.Element {
   const sort = useColumnSort(TABLE_SORT_KEYS.petsExalt, SORT)
   const rows = useMemo(() => sortByColumn(items, sort.sort, valueOf, (it) => it.cand.label), [items, sort.sort])
   const head = (c: Col, label: string, right = false): JSX.Element => (
@@ -71,7 +91,7 @@ function SocketsTable({ items, petLevel }: { items: PetExaltItem[]; petLevel: nu
                 <Box sx={{ fontSize: 11, color: 'text.secondary' }}>{it.cand.onPet ? 'On your pet' : <CopyPlace label={it.cand.label} where={it.cand.where} />}</Box>
               </TableCell>
               {PET_SOCKET_KINDS.map((k) => (
-                <SocketCell key={k} s={sockOf(it, k)} petLevel={petLevel} />
+                <SocketCell key={k} it={it} s={sockOf(it, k)} petLevel={petLevel} api={api} />
               ))}
             </TableRow>
           ))}
@@ -115,15 +135,13 @@ export function PetExaltations({ d, onOpenGear }: { d: PetsData; onOpenGear?: ()
             ))}
           </ToggleButtonGroup>
         </Stack>
-        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
-          Your own copies&apos; sockets come from /outputfile inventory. /pet inventory check prints only names and +N, so what sits in the sockets of your pet&apos;s items is unknown: open the item in the pet window to see.
-        </Typography>
+        <PetSocketsRead d={d} />
         {x.items.length === 0 ? (
           <Typography variant="body2" color="text.secondary" data-testid="pets-exalt-none">
             {x.view === 'now' ? 'No /pet inventory check yet: type it in game.' : 'Nothing in your storage for the pet.'}
           </Typography>
         ) : (
-          <SocketsTable items={x.items} petLevel={petLevel} />
+          <SocketsTable items={x.items} petLevel={petLevel} api={d.sockets} />
         )}
       </Paper>
       <PetExaltationsProcs procs={x.procs} petLevel={petLevel} onOpenGear={onOpenGear} />

@@ -1,11 +1,11 @@
 // pets/PetExaltationsData.ts: the Exaltations section's inputs: the pet items (Best gear's picks or
-// what the pet wears), their sockets from your inventory dump, the exaltations you own, the worn
+// what the pet wears), their sockets from your inventory dump (the pet's own items left out while it
+// is a socket readout's, usePets `carry`), the exaltations you own, the worn
 // effects' spell lines (one lookup per name, kept for the session), the advice and the Proc
 // Exaltations to go get. Every derivation
 // is in shared/pets/petExalt*.ts.
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import type { CarryRow } from '@shared/carryAll'
 import { petSlotCount } from '@shared/pets/petFacts'
 import { gearByKey } from '@shared/pets/petPlan'
 import { exaltPicks, ownedGems, petExaltItems, type ExaltView, type OwnedGem, type PetExaltItem } from '@shared/pets/petExalt'
@@ -13,11 +13,8 @@ import { procAdvice, type AdviceContext, type ProcAdvice } from '@shared/pets/pe
 import { placedOfItems, wornAdvice, wornGemRows, wornSpellNames, type WornAdvice, type WornContext, type WornGemRow } from '@shared/pets/petExaltWorn'
 import { procWish, type ProcWish } from '@shared/pets/petExaltWish'
 import { useRawPref } from '../combat/useCombatPrefs'
-import { useCharacterSheet } from '../character/useCharacterSheet'
 import { useEraHidden, useGearIndex } from '../gear/gearData'
 import type { PetsData } from './usePets'
-
-const NO_ROWS: readonly CarryRow[] = []
 
 export interface PetExaltData {
   view: ExaltView
@@ -69,10 +66,9 @@ function useSpellLines(names: readonly string[]): (spell: string) => readonly st
 
 export function usePetExalt(d: PetsData): PetExaltData {
   const [view, setView] = useExaltView()
-  const { sheet } = useCharacterSheet()
   const index = useGearIndex()
   const byKey = useMemo(() => gearByKey(index.rows), [index.rows])
-  const carry = sheet?.carry.rows ?? NO_ROWS
+  const carry = d.carry
   const gems = useMemo(() => ownedGems(carry, byKey), [carry, byKey])
   const { ctx, rule, petLevel } = d.setup
   const slots = petSlotCount(d.mine)
