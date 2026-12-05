@@ -76,6 +76,28 @@ function SlotLine({ d }: { d: PetsData }): JSX.Element {
   )
 }
 
+/** Your live pets by name: from Kunark several, all wearing the one pet inventory below. */
+function OutNow({ d }: { d: PetsData }): JSX.Element {
+  return (
+    <Typography variant="body2" sx={{ mb: 0.75 }} data-testid="pets-names">
+      <Box component="span" sx={{ color: 'text.secondary' }}>Out now: </Box>
+      {d.pets.length === 0 ? (
+        <Tooltip title="A pet is named once it says it is yours: /pet leader, a Master tell, or a pet buff landing">
+          <Box component="span" sx={{ color: 'text.secondary' }}>no pet named yet; type /pet leader</Box>
+        </Tooltip>
+      ) : (
+        d.pets.map((p, i) => (
+          <Box component="span" key={p.name} data-testid="pets-name">
+            {i > 0 ? ', ' : ''}
+            <b>{p.name}</b>
+            {p.kind === 'charmed' ? ' (charmed)' : ''}
+          </Box>
+        ))
+      )}
+    </Typography>
+  )
+}
+
 function PetLines({ d }: { d: PetsData }): JSX.Element {
   const openSpell = useSpellLink()
   return (
@@ -186,6 +208,7 @@ export function PetsYour({ d }: { d: PetsData }): JSX.Element {
         Pick the pets you run. From Kunark every pet wears the same pet inventory, so gear must suit all of them.
       </Typography>
       <PetPicker d={d} />
+      <OutNow d={d} />
       <PetLines d={d} />
       <SlotLine d={d} />
       <Stack direction="row" sx={{ alignItems: 'baseline', gap: 1, flexWrap: 'wrap', mt: 1 }}>

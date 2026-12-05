@@ -11,7 +11,8 @@
  *   - the check survives a reload;
  *   - the gear index reaches the pet wishlist;
  *   - an out-link opens its tab (Pet buffs to Buffs) and the nav brings the Pet Den back;
- *   - the Pet facts section draws.
+ *   - the Pet facts section draws;
+ *   - a claimed pet (`/pet leader`) is named under Your pets, and the nav row carries "(beta)".
  *
  * Run: `npm run test:e2e -- pets-tab`.
  */
@@ -42,12 +43,16 @@ async function openTab(p: Page): Promise<boolean> {
 async function stepCheckReachesWearing(p: Page, log: FixtureLog): Promise<void> {
   check('before a check the tab says how to get one', await appears(p, '[data-testid="pets-no-check"]', 15_000))
   const at = new Date()
+  log.appendAt(new Date(at.getTime() - 2_000), "Zenektik says, 'My leader is Primitive.'")
   log.appendAt(at, 'Your pet has the following items equipped:', 'Primary: Fangol +10', 'Chest: Red Dragonscale Armor +6', 'Shoulders: Sode of Empowerment +6')
   log.appendAt(new Date(at.getTime() + 2_000), 'You say, \'done\'')
   const rows = await settle(() => countOf(p, WORN_ROW), (n) => n === 3, { timeoutMs: 30_000 })
   check('the /pet inventory check block reaches Wearing now', rows === 3, `rows ${String(rows)}`)
   const stampText = await p.$eval('[data-testid="pets-checked"]', (el) => (el as HTMLElement).innerText).catch(() => '')
   check('Wearing now says when it was checked', stampText.startsWith('checked '), stampText)
+  const named = await settle(() => p.$eval('[data-testid="pets-names"]', (el) => (el as HTMLElement).innerText).catch(() => ''), (t) => t.includes('Zenektik'), { timeoutMs: 15_000 })
+  check('the claimed pet is named under Your pets', named.includes('Zenektik'), named)
+  check('the nav row carries the beta mark', (await countOf(p, '[data-testid="nav-pets-beta"]')) === 1)
 }
 
 async function stepDumpReachesStorage(p: Page): Promise<void> {

@@ -6173,3 +6173,9 @@ test that failed before the fix.
 - **The pet wishlist** (`shared/pets/petWish.ts`) scores each gear-index row at +0 the same way as the
   plan and lists only gains over the best owned copy for the same wear slot; era-gated with the Gear
   tab's `eraHidden`; Add goes to the app's own Wish list (`useWishlist`, `wishFromGear`).
+- **Pet names** come from the combat snapshot's `ownPets` (engine `combat/ownpets.rs`: the world
+  model's live claimed pets, summoned or charmed; absent when none). The Pets tab reads one snapshot
+  when it opens, when a new check lands and on window focus; it never polls the meter. A pet is named
+  only once it is claimed (`/pet leader`, a Master tell, a pet buff landing). `combat/mod.rs` sits at
+  its factoring ceiling, so the snapshot field is put by `ownpets::put_own_pets` in one line.
+- **Pets is "(beta)"** in the nav (`BETA_VIEWS`, owner 2026-12-04).
