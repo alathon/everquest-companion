@@ -59,6 +59,9 @@
  * and the two `Uber …` rows. Some of them can strike more than one creature in flight, none of
  * them states a target count anywhere, and a tab whose whole premise is a stated maximum has no
  * honest figure to print for them.
+ *
+ * The engine's proc counter keeps a twin (`spellfacts.rs` `AE_TARGET_TYPES`); the suite holds the
+ * two equal.
  */
 export const AE_TARGET_TYPES: ReadonlySet<string> = new Set(['targeted ae', 'pb ae', 'pbaoe', 'ae'])
 
