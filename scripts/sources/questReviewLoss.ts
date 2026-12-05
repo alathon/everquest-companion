@@ -3,9 +3,11 @@
  * "THE BAR"): on every page whose final details changed, what the player loses. PURE; the CLI is
  * scripts/quest-review-loss.mts (`quest-review.sh loss`).
  *
- * LOST (the check fails): a step whose act no step, hand-in, say line or no-step fallback still carries; a quest gate;
- * a prereq; a hand-in the page no longer draws; a standing, words to say or a danger mark the page no longer states; a
- * faction hit that is neither on a step nor on the quest's catalog line.
+ * LOST (the check fails): a step whose act no step, hand-in, say line or no-step fallback still carries; a step the
+ * page ties a task, a spawn or the only working source to (questReviewNeeded.ts, when the page's wikitext is given),
+ * however much of it the page still carries; a quest gate; a prereq; a hand-in the page no longer draws; a standing,
+ * words to say or a danger mark the page no longer states; a faction hit that is neither on a step nor on the quest's
+ * catalog line.
  * NOTED (the bar's MINOR, no failure): steps that went because the page still carries what they said (by why), faction
  * hits now only on the catalog line ("at some step"), optional marks and notes on steps that went, step ids gone (a
  * player's tick on one becomes an Old step).
@@ -15,6 +17,8 @@ import type { QuestDetail, QuestDetailIndex, QuestStep } from '../../src/shared/
 import { giverName, sparseGives } from '../../src/shared/quests/questTemplate'
 import { nameCore } from './questReviewText'
 import { dangerShape } from './questWarnTriage'
+import { neededWhy } from './questReviewNeeded'
+import type { PageNeeds } from './questReviewNeeded'
 
 export interface PageLoss {
   page: string
@@ -50,9 +54,11 @@ interface Carried {
   /** the no-step fallback's hand-in items, when the head page has no step */
   fallback?: Set<string>
   giver: string
+  /** what the page ties to a step beyond its words and items (questReviewNeeded.ts; no wikitext: nothing) */
+  needs?: PageNeeds
 }
 
-function carriedBy(d: QuestDetail, q: QuestEntry | undefined): Carried {
+function carriedBy(d: QuestDetail, q: QuestEntry | undefined, needs?: PageNeeds): Carried {
   const steps = (d.steps ?? []).filter((s) => !isBare(s))
   const giver = k(giverName(q?.giver))
   return {
@@ -62,7 +68,8 @@ function carriedBy(d: QuestDetail, q: QuestEntry | undefined): Carried {
     npcs: new Set([...steps.map((s) => k(s.npc)), ...(d.sayLines ?? []).map((l) => k(l.npc)), giver].filter((n) => n !== '')),
     says: new Set([...steps.map((s) => k(s.say)), ...(d.sayLines ?? []).map((l) => k(l.say))].filter((n) => n !== '')),
     fallback: steps.length === 0 ? new Set(sparseGives(q ?? {}, d).map((n) => k(n.item))) : undefined,
-    giver
+    giver,
+    needs
   }
 }
 
@@ -118,12 +125,23 @@ function factsOf(d: QuestDetail): Set<string> {
 
 const hitsOf = (d: QuestDetail): Set<string> => new Set((d.steps ?? []).flatMap((s) => (s.factions ?? []).filter((f) => f.from !== 'mob').map((f) => `${fk(f.faction)}${f.up ? '+' : '-'}`)))
 
+const stepText = (s: QuestStep): string => `${s.kind}${s.npc ? ` ${s.npc}` : ''} [${itemsOf(s).join(', ')}]${s.say ? ` say "${s.say}"` : ''} ("${s.text.slice(0, 80)}")`
+
+/** A step the page ties a task, a spawn or the only working source to, unless a head step with its NPC and kind is still drawn. */
+function neededGone(s: QuestStep, c: Carried, npcs: readonly string[]): string | undefined {
+  const why = neededWhy(s, c.needs, npcs)
+  return why !== undefined && !c.steps.some((x) => x.kind === s.kind && k(x.npc) === k(s.npc)) ? why : undefined
+}
+
 function stepLosses(a: QuestDetail, c: Carried, out: PageLoss, kept: Record<string, number>): void {
   const head = new Set(c.steps.map(signature))
+  const npcs = [...new Set([...(a.steps ?? []), ...c.steps].flatMap((s) => (s.npc ? [s.npc] : [])))]
   for (const s of a.steps ?? []) {
     if (head.has(signature(s))) continue
-    const why = keptWhy(s, c)
-    if (why === undefined) out.lost.push(`a step: ${s.kind}${s.npc ? ` ${s.npc}` : ''} [${itemsOf(s).join(', ')}]${s.say ? ` say "${s.say}"` : ''} ("${s.text.slice(0, 80)}")`)
+    const need = neededGone(s, c, npcs)
+    const why = need === undefined ? keptWhy(s, c) : undefined
+    if (need !== undefined) out.lost.push(`a step the page needs (${need}): ${stepText(s)}`)
+    else if (why === undefined) out.lost.push(`a step: ${stepText(s)}`)
     else kept[why] = (kept[why] ?? 0) + 1
     if (why !== undefined && s.optional) out.noted.push(`an optional step went: "${s.text.slice(0, 60)}"`)
     if (why !== undefined && s.note) out.noted.push(`a note went with its step: "${s.note.slice(0, 80)}"`)
@@ -157,8 +175,9 @@ function factLosses({ a, b, q }: Pair, out: PageLoss): void {
 
 const same = (a: QuestDetail, b: QuestDetail): boolean => JSON.stringify(a) === JSON.stringify(b)
 
-/** Every page whose final details differ between `base` and `head`, measured against the head catalog's quests. */
-export function questLoss(base: QuestDetailIndex, head: QuestDetailIndex, quests: ReadonlyMap<string, QuestEntry>): LossReport {
+/** Every page whose final details differ between `base` and `head`, measured against the head catalog's quests.
+ *  `needsOf` (the page's wikitext read by questReviewNeeded.ts): absent, no step counts as one the page needs. */
+export function questLoss(base: QuestDetailIndex, head: QuestDetailIndex, quests: ReadonlyMap<string, QuestEntry>, needsOf?: (page: string, d: QuestDetail) => PageNeeds | undefined): LossReport {
   const report: LossReport = { changed: 0, kept: {}, lost: 0, idsGone: 0, pages: [] }
   for (const page of Object.keys(base).sort()) {
     const a = base[page]
@@ -166,7 +185,7 @@ export function questLoss(base: QuestDetailIndex, head: QuestDetailIndex, quests
     if (same(a, b)) continue
     report.changed++
     const q = quests.get(page)
-    const c = carriedBy(b, q)
+    const c = carriedBy(b, q, needsOf?.(page, a))
     const out: PageLoss = { page, lost: [], noted: [] }
     stepLosses(a, c, out, report.kept)
     itemLosses({ a, b, c, q }, out)
