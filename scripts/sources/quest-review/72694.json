@@ -4,8 +4,13 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The ring is looted (not killed) and handed to Ozval in the walkthrough; the checklist folds that into one line. The last hand-in is to Ozval at Lake Nerius, with Nektropos Castle only where you go next. Read as the reader did; Rylan in the dialogue is Rylin Coil by link.",
+  "note": "The first checklist line is a travel-and-meet line and the second joins the ring loot and its return to Ozval in one line; the parser merged them into a kill step and dropped the ring hand-in and the giver position. Ozval is in Lake Nerius, so the last hand-in is in Lake Nerius, not Nektropos Castle (which is where the gates lead). The Blessing receipt and the two warnings are on the page.",
   "override": {
+    "giverLoc": {
+      "x": -97,
+      "y": 201,
+      "z": -7
+    },
     "handIns": [
       {
         "item": "Ancient Signet Ring of House Everling"
@@ -22,16 +27,17 @@
     ],
     "steps": [
       {
-        "id": "453e9171",
-        "kind": "travel",
+        "id": "c2001097",
+        "kind": "talk",
         "npc": "Retainer Ozval",
         "order": 0,
-        "text": "At level 46 or higher, travel through Nektulos Forest into Lake Nerius and meet Retainer Ozval at the central huts, near (201, -97, -7)",
+        "part": "Summary",
+        "text": "(At level 46 or higher) Travel through Nektulos Forest into Lake Nerius and meet Retainer Ozval at the central huts, near (201, -97, -7)",
         "zone": "Lake Nerius"
       },
       {
         "id": "8bd0e760",
-        "kind": "loot",
+        "kind": "kill",
         "npc": "Corrupted Kedgespawn",
         "order": 1,
         "receives": [
@@ -46,11 +52,12 @@
             "item": "Ancient Signet Ring of House Everling"
           }
         ],
-        "id": "4503f324",
+        "id": "94aa3870",
         "kind": "give",
         "npc": "Retainer Ozval",
         "order": 2,
-        "text": "Hand the Ancient Signet Ring of House Everling to Retainer Ozval",
+        "part": "Summary",
+        "text": "Return the Ancient Signet Ring of House Everling to Retainer Ozval",
         "zone": "Lake Nerius"
       },
       {
@@ -63,7 +70,7 @@
         ],
         "say": "Ozval sent me",
         "text": "Tell Merchant Tyslin in Northern Felwithe, at (107, -438), \"Ozval sent me\" to receive the Peerless Sapphire. Put it in your bags before leaving.",
-        "zone": "Northern Felwithe"
+        "zone": "Felwithe"
       },
       {
         "id": "9881bf7d",
@@ -117,7 +124,7 @@
         "npc": "Retainer Ozval",
         "order": 7,
         "text": "Deliver the blessing to Retainer Ozval, then follow the path north and click the gates to enter Nektropos Castle.",
-        "warn": "Make sure you are not under level 46 when doing the final hand-in.",
+        "warn": "It will take the item and say that you are too low to complete.",
         "zone": "Lake Nerius"
       }
     ]
@@ -127,6 +134,10 @@
   "pageid": 72694,
   "reading": {
     "factionGates": [],
+    "giverLoc": {
+      "x": -97,
+      "y": 201
+    },
     "handIns": [
       {
         "item": "Ancient Signet Ring of House Everling"
@@ -145,25 +156,39 @@
     "pageRev": 201081,
     "prereqQuests": [],
     "problems": [
-      "The top table's Required Faction row lists six standings 'at all/some steps' and names no faction, so no faction gate is read.",
-      "The walkthrough writes 'Rylan Coil' in one reply; the checklist and link say Rylin Coil."
+      "The Required Faction row gives a range (Dubious to Ally) 'at all/some steps' with no faction and no step, so no gate is written.",
+      "The dialogue spells the tinker 'Rylan Coil'; the summary and the link spell 'Rylin Coil'.",
+      "The ring drop gives an underwater spawn point and a reported approach waypoint and suggests /pick or a private instance; the page does not say which one a player should use.",
+      "The minimum level is 46 and the ring mob is a level 55; the summary step says only 46 or higher."
     ],
     "steps": [
       {
-        "kind": "travel",
+        "kind": "talk",
         "npc": "Retainer Ozval",
         "part": "Summary",
-        "text": "At level 46 or higher, travel into Lake Nerius and meet Retainer Ozval at the central huts, near (201, -97, -7)",
+        "text": "(At level 46 or higher) Travel through Nektulos Forest into Lake Nerius and meet Retainer Ozval at the central huts, near (201, -97, -7)",
         "zone": "Lake Nerius"
       },
       {
-        "kind": "loot",
+        "kind": "kill",
         "npc": "Corrupted Kedgespawn",
         "part": "Summary",
         "receives": [
           "Ancient Signet Ring of House Everling"
         ],
-        "text": "Loot the Ancient Signet Ring of House Everling from Corrupted Kedgespawn underwater at (2662, 1238, -119), then return the ring to Ozval",
+        "text": "Loot the Ancient Signet Ring of House Everling from Corrupted Kedgespawn underwater at (2662, 1238, -119)",
+        "zone": "Lake Nerius"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ancient Signet Ring of House Everling"
+          }
+        ],
+        "kind": "give",
+        "npc": "Retainer Ozval",
+        "part": "Summary",
+        "text": "Return the Ancient Signet Ring of House Everling to Retainer Ozval",
         "zone": "Lake Nerius"
       },
       {
@@ -174,8 +199,8 @@
           "Peerless Sapphire"
         ],
         "say": "Ozval sent me",
-        "text": "Tell Merchant Tyslin in Northern Felwithe, at (107, -438), 'Ozval sent me' to receive the Peerless Sapphire",
-        "zone": "Northern Felwithe"
+        "text": "Tell Merchant Tyslin in Northern Felwithe, at (107, -438), to receive the Peerless Sapphire. Put it in your bags before leaving.",
+        "zone": "Felwithe"
       },
       {
         "kind": "talk",
@@ -185,7 +210,7 @@
           "Exquisite Gem Setter"
         ],
         "say": "Ozval sent me",
-        "text": "Tell Rylin Coil in Ak'Anon, at (1469, -190), 'Ozval sent me' to receive the Exquisite Gem Setter",
+        "text": "Tell Rylin Coil in Ak'Anon, at (1469, -190), to receive the Exquisite Gem Setter. Put it in your bags before leaving.",
         "zone": "Ak'Anon"
       },
       {
@@ -211,7 +236,7 @@
           "Blessing of the Betrayer"
         ],
         "say": "swear",
-        "text": "Say 'swear' to the High Priestess of Ulkorruuk on the second floor of the Plane of Hate, at (-90, 287, 127), and put the Blessing of the Betrayer in your bags",
+        "text": "Hail the High Priestess of Ulkorruuk on the second floor of the non-raid-instanced Plane of Hate, at (-90, 287, 127), and say 'swear'; put the Blessing of the Betrayer in your bags",
         "warn": "Make sure you are not in an raid-instance, or you will not get the quest item.",
         "zone": "Plane of Hate"
       },
@@ -224,15 +249,15 @@
         "kind": "give",
         "npc": "Retainer Ozval",
         "part": "Summary",
-        "text": "Hand the Blessing of the Betrayer to Retainer Ozval, then follow the path north and click the gates to enter Nektropos Castle",
-        "warn": "Make sure you are not under level 46 when doing the final hand-in.",
+        "text": "Deliver the blessing to Retainer Ozval, then follow the path north and click the gates to enter Nektropos Castle",
+        "warn": "It will take the item and say that you are too low to complete.",
         "zone": "Lake Nerius"
       }
     ],
-    "wikiFix": "Name the faction in the Required Faction row with its standing, or replace the row with a sentence the reader can use."
+    "wikiFix": "Give the Required Faction row one standing and name the step it applies to, and add a step for handing the Ancient Signet Ring to Retainer Ozval in the Summary."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reason": "format",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "a6f2fb9b3952",
   "signals": [
     "proseSteps"
@@ -243,5 +268,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Split the ring line into Loot [[Ancient Signet Ring of House Everling]] and Give it to [[Retainer Ozval]]; name the Required Faction row's faction; fix Rylan to Rylin in the dialogue."
+  "wikiFix": "Split line 2 into: Loot [[Ancient Signet Ring of House Everling]] from [[Corrupted Kedgespawn]]; Give the ring to [[Retainer Ozval]]. Add a separate step for receiving [[Blessing of the Betrayer]] from the High Priestess of Ulkorruuk. Spell the tinker Rylin Coil in the dialogue (it says Rylan)."
 }

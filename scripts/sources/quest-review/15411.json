@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The kill line says 'the Commonlands' without East or West, and no zone is named for the kill. The reward is 'provisions from the pantries of Neriak' and 'occasionally an Item'; no reward item is named.",
+  "note": "'Commonlands' does not say East or West; the related zone is East Commonlands The reward is 'provisions from the pantries of Neriak' and names no item The king is named King Nathox in one line and King Naythox Thex in another The disambiguation line points to Orc Picks (Freeport Militia), a different quest on a page of the same item name",
   "override": {
     "giverLoc": {
       "x": -1141.25,
@@ -11,11 +11,28 @@
     },
     "steps": [
       {
-        "id": "7f7c1fb3",
-        "kind": "kill",
+        "id": "73a5e1ab",
+        "kind": "talk",
+        "npc": "Trizam N`Tan",
         "order": 0,
         "part": "Walkthrough",
-        "text": "Slay the orc pawns you see in the Commonlands"
+        "say": "I wish to collect pawn kills",
+        "text": "Talk to Trizam N`Tan and say 'I wish to collect pawn kills'",
+        "zone": "Neriak Commons"
+      },
+      {
+        "id": "ab987cbc",
+        "kind": "kill",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Orc Pawn Pick"
+          }
+        ],
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Slay the orc pawns you see in the Commonlands and loot Orc Pawn Picks",
+        "zone": "East Commonlands"
       },
       {
         "factions": [
@@ -42,12 +59,12 @@
             "item": "Orc Pawn Pick"
           }
         ],
-        "id": "73bac662",
+        "id": "ed00d07c",
         "kind": "give",
         "npc": "Trizam N`Tan",
-        "order": 1,
+        "order": 2,
         "part": "Walkthrough",
-        "text": "Hand 4 Orc Pawn Picks to Trizam N`Tan",
+        "text": "Hand in 4 Orc Pawn Picks to Trizam N`Tan",
         "zone": "Neriak Commons"
       }
     ]
@@ -71,14 +88,31 @@
     "pageRev": 178713,
     "prereqQuests": [],
     "problems": [
-      "The kill line says 'the Commonlands' without East or West, and no zone is named for the kill.",
-      "The reward is 'provisions from the pantries of Neriak' and 'occasionally an Item'; no reward item is named."
+      "'Commonlands' does not say East or West; the related zone is East Commonlands",
+      "The reward is 'provisions from the pantries of Neriak' and names no item",
+      "The king is named King Nathox in one line and King Naythox Thex in another",
+      "The disambiguation line points to Orc Picks (Freeport Militia), a different quest on a page of the same item name"
     ],
     "steps": [
       {
-        "kind": "kill",
+        "kind": "talk",
+        "npc": "Trizam N`Tan",
         "part": "Walkthrough",
-        "text": "Slay the orc pawns you see in the Commonlands"
+        "say": "I wish to collect pawn kills",
+        "text": "Talk to Trizam N`Tan and say 'I wish to collect pawn kills'",
+        "zone": "Neriak Commons"
+      },
+      {
+        "kind": "kill",
+        "needs": [
+          {
+            "count": 4,
+            "item": "Orc Pawn Pick"
+          }
+        ],
+        "part": "Walkthrough",
+        "text": "Slay the orc pawns you see in the Commonlands and loot Orc Pawn Picks",
+        "zone": "East Commonlands"
       },
       {
         "factions": [
@@ -108,14 +142,14 @@
         "kind": "give",
         "npc": "Trizam N`Tan",
         "part": "Walkthrough",
-        "text": "Hand 4 Orc Pawn Picks to Trizam N`Tan",
+        "text": "Hand in 4 Orc Pawn Picks to Trizam N`Tan",
         "zone": "Neriak Commons"
       }
     ],
-    "wikiFix": "Add a Checklist section: '* Slay orc pawns in the East or West Commonlands' and '* Hand 4 [[Orc Pawn Pick]] to [[Trizam N`Tan]] in Neriak Commons'."
+    "wikiFix": "Name the reward item in the hand-in line, and say which Commonlands the orc pawns are in."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reason": "ambiguous",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "8901b988dc73",
   "signals": [
     "walkthroughNoSteps"
@@ -126,5 +160,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section: '* Slay orc pawns in the East or West Commonlands' and '* Hand 4 [[Orc Pawn Pick]] to [[Trizam N`Tan]] in Neriak Commons'."
+  "wikiFix": "Name the reward item in the hand-in line, and say which Commonlands the orc pawns are in."
 }

@@ -4,7 +4,7 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The checklist order is kept: Xolion Rod and Innoruuk's Word are killed before the Chalice and Snow Blossoms, then the combine, then the hand-in (the reader had the combine first). Added over the parser: Empty Ink Vial is received, the Thrackin Griften kill gives the White Paper, Jeb Lumsed is the NPC, the sack is made by each combine and handed in, and Jeb's Seal goes to the masters (the page gives no count). The level need is stated two ways (infobox 46+, first step 50), so the step keeps the page's own words.",
+  "note": "The checklist is clear; the parser lost the Jeb Lumsed NPC (given as 'Jeb Lumsed (a sarnak imitator)'), the Enchanters Sack in the combine and hand-in steps, the Thrackin Griften kill, Veeshan's Key purchase, the page's warnings and the Empty Ink Vial and four dull gem receipts (it read the vial as needed, not received). No faction standing is named (only 'you may need to raise it if you are kill on sight'), so no faction gate. The page gives the level as 'Must be level 50' in the checklist but Recommended Level 46+ in the infobox.",
   "override": {
     "giverLoc": {
       "x": -60,
@@ -39,6 +39,9 @@
         "item": "Jeb's Seal"
       },
       {
+        "item": "Enchanters Sack"
+      },
+      {
         "item": "Head of a Prince"
       },
       {
@@ -49,9 +52,6 @@
       },
       {
         "item": "Gift to Bozlum"
-      },
-      {
-        "item": "Enchanters Sack"
       },
       {
         "item": "Dull Diamond"
@@ -88,7 +88,7 @@
           "Empty Ink Vial"
         ],
         "text": "Get Empty Ink Vial from Reania Jukle in Qeynos Catacombs",
-        "warn": "Make sure to be in DE illusion or you'll probably get murdered by the mobs in this area",
+        "warn": "Make sure to be in DE illusion or you'll probably get murdered by the mobs in this area.",
         "zone": "Qeynos Catacombs"
       },
       {
@@ -229,7 +229,8 @@
           "Xolion Rod"
         ],
         "text": "Kill Vessel Drozlin in Cabilis East and loot the Xolion Rod.",
-        "zone": "Cabilis"
+        "warn": "this monster is also immune to most magic",
+        "zone": "Cabilis East"
       },
       {
         "id": "33873b51",
@@ -330,8 +331,7 @@
         "receives": [
           "Snow Blossoms"
         ],
-        "text": "Give the gift to Bozlum Blossom to get Snow Blossoms.",
-        "zone": "Oggok"
+        "text": "Give the gift to Bozlum Blossom to get Snow Blossoms."
       },
       {
         "id": "c8115887",
@@ -348,13 +348,13 @@
           },
           {
             "item": "Innoruuk's Word"
+          },
+          {
+            "item": "Enchanters Sack"
           }
         ],
         "order": 18,
         "part": "1st Piece of Staff -- Test of Illusion",
-        "receives": [
-          "Enchanters Sack"
-        ],
         "text": "Combine the Chalice of Kings, Xolion Rod, Snow Blossoms and Innoruuk's Word in an Enchanters Sack."
       },
       {
@@ -395,7 +395,7 @@
           "The One Key"
         ],
         "text": "Pick up the The One Key in the Overthere.",
-        "zone": "Overthere"
+        "zone": "The Overthere"
       },
       {
         "id": "35d7016c",
@@ -410,9 +410,22 @@
         "zone": "Dalnir"
       },
       {
+        "id": "f1b68108",
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Veeshan's Key"
+          }
+        ],
+        "order": 23,
+        "part": "2nd Piece of Staff -- Test of Enlightenment",
+        "text": "Buy Veeshan's Key from the Key Master on island 1 to click down to the quest room",
+        "zone": "Plane of Sky"
+      },
+      {
         "id": "091b9450",
         "kind": "loot",
-        "order": 23,
+        "order": 24,
         "part": "2nd Piece of Staff -- Test of Enlightenment",
         "receives": [
           "Charm and Sacrifice"
@@ -435,13 +448,13 @@
           },
           {
             "item": "Charm and Sacrifice"
+          },
+          {
+            "item": "Enchanters Sack"
           }
         ],
-        "order": 24,
+        "order": 25,
         "part": "2nd Piece of Staff -- Test of Enlightenment",
-        "receives": [
-          "Enchanters Sack"
-        ],
         "text": "Combine the Spoon, the One Key, the Lost Scroll and the Book of Charm and Sacrifice in an Enchanters Sack."
       },
       {
@@ -453,7 +466,7 @@
         "id": "e55d7db3",
         "kind": "give",
         "npc": "Mizzle Gepple",
-        "order": 25,
+        "order": 26,
         "part": "2nd Piece of Staff -- Test of Enlightenment",
         "receives": [
           "2nd Piece of Staff"
@@ -465,7 +478,7 @@
         "id": "c69b5356",
         "kind": "get",
         "npc": "Nadia Starfeast",
-        "order": 26,
+        "order": 27,
         "part": "3rd Piece of Staff -- Test of Charm",
         "receives": [
           "Dull Diamond",
@@ -486,21 +499,23 @@
         "id": "d75e4aa5",
         "kind": "give",
         "npc": "Spectral librarian",
-        "order": 27,
+        "order": 28,
         "part": "3rd Piece of Staff -- Test of Charm",
         "receives": [
           "Enchanted Diamond"
         ],
         "text": "Charm a Spectral librarian in Kaesora. Give him the Dull Diamond to get the Enchanted Diamond.",
+        "warn": "a frenzied gnawer will see thru your IVU",
         "zone": "Kaesora"
       },
       {
         "id": "9ea0ffad",
         "kind": "other",
-        "order": 28,
+        "order": 29,
         "part": "3rd Piece of Staff -- Test of Charm",
+        "role": "advice",
         "text": "Upon turn in an aggro Enraged spectral librarian will spawn. It is strongly recommended not to kill this see page for details.",
-        "warn": "It is strongly recommended not to kill this"
+        "warn": "Upon turn in an aggro Enraged spectral librarian will spawn"
       },
       {
         "gives": [
@@ -511,12 +526,13 @@
         "id": "f1e998f8",
         "kind": "give",
         "npc": "Felia Goldenwing",
-        "order": 29,
+        "order": 30,
         "part": "3rd Piece of Staff -- Test of Charm",
         "receives": [
           "Enchanted Sapphire"
         ],
         "text": "Charm Felia Goldenwing in Skyfire. Give her the Dull Sapphire to get the Enchanted Sapphire.",
+        "warn": "Other mobs will kill her on sight.",
         "zone": "Skyfire"
       },
       {
@@ -528,7 +544,7 @@
         "id": "77a1e037",
         "kind": "give",
         "npc": "Wraith of Jaxion",
-        "order": 30,
+        "order": 31,
         "part": "3rd Piece of Staff -- Test of Charm",
         "receives": [
           "Enchanted Ruby"
@@ -545,13 +561,13 @@
         "id": "6ecae78c",
         "kind": "give",
         "npc": "Impaler Tzilug",
-        "order": 31,
+        "order": 32,
         "part": "3rd Piece of Staff -- Test of Charm",
         "receives": [
           "Enchanted Emerald"
         ],
         "text": "Charm Impaler Tzilug in the Overthere. Give him the Dull Emerald to get the Enchanted Emerald.",
-        "zone": "Overthere"
+        "zone": "The Overthere"
       },
       {
         "id": "44c7733f",
@@ -568,13 +584,13 @@
           },
           {
             "item": "Enchanted Emerald"
+          },
+          {
+            "item": "Enchanters Sack"
           }
         ],
-        "order": 32,
+        "order": 33,
         "part": "3rd Piece of Staff -- Test of Charm",
-        "receives": [
-          "Enchanters Sack"
-        ],
         "text": "Combine the Enchanted Diamond, Enchanted Sapphire, Enchanted Ruby and Enchanted Emerald in an Enchanters Sack."
       },
       {
@@ -586,7 +602,7 @@
         "id": "d97cab01",
         "kind": "give",
         "npc": "Nadia Starfeast",
-        "order": 33,
+        "order": 34,
         "part": "3rd Piece of Staff -- Test of Charm",
         "receives": [
           "3rd Piece of Staff"
@@ -598,7 +614,7 @@
         "id": "608e205e",
         "kind": "kill",
         "npc": "Wraith of a Shissir",
-        "order": 34,
+        "order": 35,
         "part": "4th Piece of Staff -- Test of the Phantasm",
         "receives": [
           "Head of the Serpent"
@@ -610,19 +626,20 @@
         "id": "8ffe9b58",
         "kind": "kill",
         "npc": "the Ghost of Kindle",
-        "order": 35,
+        "order": 36,
         "part": "4th Piece of Staff -- Test of the Phantasm",
         "receives": [
           "Essence of a Ghost"
         ],
         "text": "Kill the Ghost of Kindle in The Hole and loot the Essence of a Ghost.",
+        "warn": "Any Elemental illusion + Collab will make you Dubious with everything besides rats/undead",
         "zone": "The Hole"
       },
       {
         "id": "2c03b30b",
         "kind": "kill",
         "npc": "a forsaken revenant",
-        "order": 36,
+        "order": 37,
         "part": "4th Piece of Staff -- Test of the Phantasm",
         "receives": [
           "Essence of a Vampire"
@@ -634,7 +651,7 @@
         "id": "cec08693",
         "kind": "kill",
         "npc": "The Tangrin",
-        "order": 37,
+        "order": 38,
         "part": "4th Piece of Staff -- Test of the Phantasm",
         "receives": [
           "Sands of the Mystics"
@@ -657,13 +674,13 @@
           },
           {
             "item": "Sands of the Mystics"
+          },
+          {
+            "item": "Enchanters Sack"
           }
         ],
-        "order": 38,
+        "order": 39,
         "part": "4th Piece of Staff -- Test of the Phantasm",
-        "receives": [
-          "Enchanters Sack"
-        ],
         "text": "Combine the Head of the Serpent, Essence of a Ghost, Essence of a Vampire and Sands of the Mystics in an Enchanters Sack."
       },
       {
@@ -675,7 +692,7 @@
         "id": "afdf5e92",
         "kind": "give",
         "npc": "Polzin Mrid",
-        "order": 39,
+        "order": 40,
         "part": "4th Piece of Staff -- Test of the Phantasm",
         "receives": [
           "4th Piece of Staff"
@@ -698,9 +715,12 @@
           },
           {
             "item": "4th Piece of Staff"
+          },
+          {
+            "item": "Enchanters Sack"
           }
         ],
-        "order": 40,
+        "order": 41,
         "part": "Staff of the Serpent",
         "receives": [
           "Bundle of Staves"
@@ -716,7 +736,7 @@
         "id": "504cfbbe",
         "kind": "give",
         "npc": "Jeb Lumsed",
-        "order": 41,
+        "order": 42,
         "part": "Staff of the Serpent",
         "receives": [
           "Staff of the Serpent"
@@ -764,6 +784,9 @@
         "item": "Jeb's Seal"
       },
       {
+        "item": "Enchanters Sack"
+      },
+      {
         "item": "Head of a Prince"
       },
       {
@@ -774,9 +797,6 @@
       },
       {
         "item": "Gift to Bozlum"
-      },
-      {
-        "item": "Enchanters Sack"
       },
       {
         "item": "Dull Diamond"
@@ -798,14 +818,16 @@
     "pageRev": 162922,
     "prereqQuests": [],
     "problems": [
-      "Stofo Olan's infobox gives Recommended Level 46+ while the first step says Must be level 50; the page does not say which is the requirement.",
-      "The combine product is 'Enchanters Sack' in the checklist but 'Enchanter's Bag' and 'Sack for Modani' in the walkthrough; the name is not one thing.",
-      "Jeb's Seal is a coin the page calls 'the coin Jeb's Seal' and also a seal given to each master; the handover to each master is given for four masters but no count is stated.",
-      "The Bozlum step: the walkthrough says the Bozlum dialogue 'seems to be broken' and to just get the sandals and do the hand-in; the checklist still gives the full chain.",
-      "Vessel Drozlin is written 'in Cabilis East' in the checklist and 'Cabilis' is the zone; the walkthrough places him in the Cabilis Shaman guild.",
-      "The Nadia step's faction warning ('be careful of your faction here') names no faction and no standing.",
-      "The Enraged spectral librarian step is only a warning with no outcome stated beyond the spawn; the walkthrough says killing it spawns two to six A Freed Soul mobs.",
-      "Dalnir's Lost Scroll is named in the checklist as Dalnir and in the walkthrough as Dalnir's Crypt."
+      "Level requirement conflicts: the Hail step says must be level 50, the infobox says Recommended Level 46+",
+      "The sack is called Enchanters Sack in the checklist and Enchanter's Bag or Sack for Modani in the walkthrough",
+      "Bozlum Blossom's note says the dialogue 'seems to be broken' and to just get the sandals and do the hand-in; the walkthrough dialogue is still given",
+      "Veeshan's Key appears only in the walkthrough, not the checklist",
+      "Firiona Vie faction: the page says you may need to raise faction if kill on sight, but names no standing, so no gate is recorded",
+      "Collaboration makes coerced mobs apprehensive in Dalnir and Dubious with most mobs in The Hole; these are effects, not gates, and no standing is required",
+      "Jeb Lumsed is named as an NPC and as a sarnak imitator; the npc field is Jeb Lumsed",
+      "Cabilis East is named as the zone of Vessel Drozlin; the walkthrough says the Cabilis Shaman guild",
+      "Spawn windows (keys, book and scroll every 24 hours; Verina and Vessel 2-7 days) are not steps and are not recorded",
+      "The Enraged spectral librarian warning sits in the checklist under the Enchanted Diamond step with no step of its own"
     ],
     "steps": [
       {
@@ -823,7 +845,7 @@
           "Empty Ink Vial"
         ],
         "text": "Get Empty Ink Vial from Reania Jukle in Qeynos Catacombs",
-        "warn": "Make sure to be in DE illusion or you'll probably get murdered by the mobs in this area",
+        "warn": "Make sure to be in DE illusion or you'll probably get murdered by the mobs in this area.",
         "zone": "Qeynos Catacombs"
       },
       {
@@ -838,7 +860,7 @@
         "receives": [
           "Ink of the Dark"
         ],
-        "text": "Charm the ghoul scribe in Lower Guk and give him the Empty Ink Vial to get the Ink of the Dark",
+        "text": "Charm the ghoul scribe in Lower Guk and give him the Empty Ink Vial to get Ink of the Dark",
         "zone": "Lower Guk"
       },
       {
@@ -922,7 +944,7 @@
         "receives": [
           "Copy of Notes"
         ],
-        "text": "Give the Ink of the Dark, the Mechanical Pen, and the White Paper to Stofo Olan in Erudin to get a Copy of Notes",
+        "text": "Give the Ink of the Dark, the Mechanical Pen and the White Paper to Stofo Olan in Erudin to get a Copy of Notes",
         "zone": "Erudin"
       },
       {
@@ -942,8 +964,29 @@
       },
       {
         "kind": "kill",
+        "npc": "Vessel Drozlin",
+        "part": "1st Piece of Staff -- Test of Illusion",
+        "receives": [
+          "Xolion Rod"
+        ],
+        "text": "Kill Vessel Drozlin in Cabilis East and loot the Xolion Rod",
+        "warn": "this monster is also immune to most magic",
+        "zone": "Cabilis East"
+      },
+      {
+        "kind": "kill",
+        "npc": "Verina Tomb",
+        "part": "1st Piece of Staff -- Test of Illusion",
+        "receives": [
+          "Innoruuk's Word"
+        ],
+        "text": "Kill Verina Tomb in Neriak and loot Innoruuk's Word",
+        "zone": "Neriak"
+      },
+      {
+        "kind": "kill",
         "npc": "Prince Selrach Di'zok",
-        "part": "Obtain the Chalice of Kings",
+        "part": "1st Piece of Staff -- Test of Illusion",
         "receives": [
           "Head of a Prince"
         ],
@@ -958,7 +1001,7 @@
         ],
         "kind": "give",
         "npc": "Joren Nobleheart",
-        "part": "Obtain the Chalice of Kings",
+        "part": "1st Piece of Staff -- Test of Illusion",
         "receives": [
           "Chalice of Kings"
         ],
@@ -967,7 +1010,7 @@
       },
       {
         "kind": "loot",
-        "part": "Obtain Snow Blossoms in Oggok",
+        "part": "Snow Blossoms in Oggok",
         "receives": [
           "Large Muddy Sandals"
         ],
@@ -981,11 +1024,11 @@
         ],
         "kind": "give",
         "npc": "Bozlum Blossom",
-        "part": "Obtain Snow Blossoms in Oggok",
+        "part": "Snow Blossoms in Oggok",
         "receives": [
           "Scribbled Parchment"
         ],
-        "text": "Give Large Muddy Sandals to Bozlum Blossom to get Scribbled Parchment",
+        "text": "Give Large Muddy Sandals to Bozlum Blossom in Oggok to get Scribbled Parchment",
         "zone": "Oggok"
       },
       {
@@ -996,7 +1039,7 @@
         ],
         "kind": "give",
         "npc": "Brokk Boxtripper",
-        "part": "Obtain Snow Blossoms in Oggok",
+        "part": "Snow Blossoms in Oggok",
         "receives": [
           "Gift to Bozlum"
         ],
@@ -1010,12 +1053,11 @@
         ],
         "kind": "give",
         "npc": "Bozlum Blossom",
-        "part": "Obtain Snow Blossoms in Oggok",
+        "part": "Snow Blossoms in Oggok",
         "receives": [
           "Snow Blossoms"
         ],
-        "text": "Give the gift to Bozlum Blossom to get Snow Blossoms",
-        "zone": "Oggok"
+        "text": "Give the Gift to Bozlum Blossom to get Snow Blossoms"
       },
       {
         "kind": "craft",
@@ -1031,33 +1073,13 @@
           },
           {
             "item": "Innoruuk's Word"
+          },
+          {
+            "item": "Enchanters Sack"
           }
         ],
         "part": "1st Piece of Staff -- Test of Illusion",
-        "receives": [
-          "Enchanters Sack"
-        ],
         "text": "Combine the Chalice of Kings, Xolion Rod, Snow Blossoms and Innoruuk's Word in an Enchanters Sack"
-      },
-      {
-        "kind": "kill",
-        "npc": "Vessel Drozlin",
-        "part": "1st Piece of Staff -- Test of Illusion",
-        "receives": [
-          "Xolion Rod"
-        ],
-        "text": "Kill Vessel Drozlin in Cabilis East and loot the Xolion Rod",
-        "zone": "Cabilis"
-      },
-      {
-        "kind": "kill",
-        "npc": "Verina Tomb",
-        "part": "1st Piece of Staff -- Test of Illusion",
-        "receives": [
-          "Innoruuk's Word"
-        ],
-        "text": "Kill Verina Tomb in Neriak and loot Innoruuk's Word",
-        "zone": "Neriak"
       },
       {
         "gives": [
@@ -1072,7 +1094,7 @@
           "1st Piece of Staff"
         ],
         "text": "Give the combined sack to Modani Qu`Loni in The Overthere to get the 1st Piece of Staff",
-        "zone": "Overthere"
+        "zone": "The Overthere"
       },
       {
         "kind": "kill",
@@ -1081,7 +1103,7 @@
         "receives": [
           "Spoon"
         ],
-        "text": "Kill Cazel in Oasis to get a Spoon",
+        "text": "Kill Cazel in the Oasis to get a Spoon",
         "zone": "Oasis"
       },
       {
@@ -1090,8 +1112,8 @@
         "receives": [
           "The One Key"
         ],
-        "text": "Pick up the The One Key in the Overthere",
-        "zone": "Overthere"
+        "text": "Pick up The One Key in The Overthere",
+        "zone": "The Overthere"
       },
       {
         "kind": "loot",
@@ -1104,12 +1126,23 @@
         "zone": "Dalnir"
       },
       {
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Veeshan's Key"
+          }
+        ],
+        "part": "2nd Piece of Staff -- Test of Enlightenment",
+        "text": "Buy Veeshan's Key from the Key Master on island 1 to click down to the quest room",
+        "zone": "Plane of Sky"
+      },
+      {
         "kind": "loot",
         "part": "2nd Piece of Staff -- Test of Enlightenment",
         "receives": [
           "Charm and Sacrifice"
         ],
-        "text": "Pick up the Book of Charm and Sacrifice in Plane of Sky",
+        "text": "Pick up the Book of Charm and Sacrifice in the Plane of Sky",
         "zone": "Plane of Sky"
       },
       {
@@ -1126,13 +1159,13 @@
           },
           {
             "item": "Charm and Sacrifice"
+          },
+          {
+            "item": "Enchanters Sack"
           }
         ],
         "part": "2nd Piece of Staff -- Test of Enlightenment",
-        "receives": [
-          "Enchanters Sack"
-        ],
-        "text": "Combine the Spoon, the One Key, the Lost Scroll and the Book of Charm and Sacrifice in an Enchanters Sack"
+        "text": "Combine the Spoon, The One Key, the Lost Scroll and the Book of Charm and Sacrifice in an Enchanters Sack"
       },
       {
         "gives": [
@@ -1176,13 +1209,14 @@
           "Enchanted Diamond"
         ],
         "text": "Charm a Spectral librarian in Kaesora and give him the Dull Diamond to get the Enchanted Diamond",
+        "warn": "a frenzied gnawer will see thru your IVU",
         "zone": "Kaesora"
       },
       {
         "kind": "other",
         "part": "3rd Piece of Staff -- Test of Charm",
-        "text": "Upon turn in an aggro Enraged spectral librarian will spawn",
-        "warn": "It is strongly recommended not to kill this"
+        "text": "Expect the Enraged spectral librarian to spawn on turn in; see the page for details before killing it",
+        "warn": "Upon turn in an aggro Enraged spectral librarian will spawn"
       },
       {
         "gives": [
@@ -1197,6 +1231,7 @@
           "Enchanted Sapphire"
         ],
         "text": "Charm Felia Goldenwing in Skyfire and give her the Dull Sapphire to get the Enchanted Sapphire",
+        "warn": "Other mobs will kill her on sight.",
         "zone": "Skyfire"
       },
       {
@@ -1227,7 +1262,7 @@
           "Enchanted Emerald"
         ],
         "text": "Charm Impaler Tzilug in the Overthere and give him the Dull Emerald to get the Enchanted Emerald",
-        "zone": "Overthere"
+        "zone": "The Overthere"
       },
       {
         "kind": "craft",
@@ -1243,12 +1278,12 @@
           },
           {
             "item": "Enchanted Emerald"
+          },
+          {
+            "item": "Enchanters Sack"
           }
         ],
         "part": "3rd Piece of Staff -- Test of Charm",
-        "receives": [
-          "Enchanters Sack"
-        ],
         "text": "Combine the Enchanted Diamond, Enchanted Sapphire, Enchanted Ruby and Enchanted Emerald in an Enchanters Sack"
       },
       {
@@ -1284,6 +1319,7 @@
           "Essence of a Ghost"
         ],
         "text": "Kill the Ghost of Kindle in The Hole and loot the Essence of a Ghost",
+        "warn": "Any Elemental illusion + Collab will make you Dubious with everything besides rats/undead",
         "zone": "The Hole"
       },
       {
@@ -1320,12 +1356,12 @@
           },
           {
             "item": "Sands of the Mystics"
+          },
+          {
+            "item": "Enchanters Sack"
           }
         ],
         "part": "4th Piece of Staff -- Test of the Phantasm",
-        "receives": [
-          "Enchanters Sack"
-        ],
         "text": "Combine the Head of the Serpent, Essence of a Ghost, Essence of a Vampire and Sands of the Mystics in an Enchanters Sack"
       },
       {
@@ -1357,6 +1393,9 @@
           },
           {
             "item": "4th Piece of Staff"
+          },
+          {
+            "item": "Enchanters Sack"
           }
         ],
         "part": "Staff of the Serpent",
@@ -1381,10 +1420,10 @@
         "zone": "Burning Woods"
       }
     ],
-    "wikiFix": "Give the level requirement once (the infobox says 46+, the first step says 50), and use one name for the combine product (Enchanters Sack) in the walkthrough as well as the checklist."
+    "wikiFix": "Make the level, the sack name (Enchanters Sack) and the Bozlum note consistent between the checklist and walkthrough, and add a zone for the Lost Scroll and the Chalice steps"
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "9681a12a42d6",
   "signals": [
     "proseSteps",
@@ -1396,11 +1435,10 @@
     "unmatched": [],
     "unresolved": [
       "npc \"Jeb Lumsed\": not in our data",
-      "zone \"Cabilis\": not in our data",
       "zone \"Oasis\": not in our data",
       "zone \"Skyfire\": not in our data"
     ]
   },
   "verdict": "override",
-  "wikiFix": "State the level once (infobox says Recommended 46+, first step says Must be level 50). Use one name for the combine product (Enchanters Sack in the checklist, Enchanter's Bag and Sack for Modani in the walkthrough)."
+  "wikiFix": "State one level (checklist says must be level 50, infobox says 46+); give the Chalice and Lost Scroll steps a zone; add Veeshan's Key to the checklist; name the standing needed in Firiona Vie if one is required."
 }

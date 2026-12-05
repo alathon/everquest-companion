@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "Classes is '?' in the infobox, so the class requirement is not stated. Brother Estle's zone is 'Western Karana' in the walkthrough and 'Western Plains of Karana' in the infobox. No zone is given for Splitpaw Lair or for Brother Hayle's jail. Whysia Flock's night line invites a key turn-in ('If you are here to turn in your key, then please do so'), but the walkthrough gives the key to Tyokan Mekase by day; a night handler is not a step. The final reward is 'a random cleric spell' with no item name; the 1 silver is coin, not an item. Item names differ from the identify text: the flask identifies as 'Blessed Oil of Life', the key as 'Strongbox Key 2020', and the beads are written 'PrayerBeads' (no space).",
+  "note": "The key is 'a key named T.O.L. 2020' and identifies as 'Strongbox Key 2020'; the step uses the given name. Tyokan is day-only and Whysia Flock stands in at night; the page says she handles only the 30 and 40 boxes, so no night turn-in is read.",
   "override": {
     "handIns": [
       {
@@ -21,54 +21,44 @@
     ],
     "steps": [
       {
-        "id": "55a8ff4c",
+        "id": "381ae4ed",
         "kind": "talk",
         "npc": "Brother Estle",
         "order": 0,
         "part": "Walkthrough",
-        "say": "Hail, Brother Estle",
-        "text": "Hail Brother Estle on the road as you enter the plains from the Qeynos Hills",
+        "text": "Hail Brother Estle on the road into the plains and ask about the blessed oil",
         "zone": "Western Plains of Karana"
       },
       {
-        "id": "1275c2e9",
+        "id": "887ac906",
         "kind": "travel",
         "order": 1,
         "part": "Walkthrough",
-        "text": "Go to North Qeynos and find the Temple of Life",
+        "role": "action",
+        "text": "Journey to North Qeynos and find the Temple of Life",
         "zone": "North Qeynos"
       },
       {
-        "id": "06c6732e",
+        "id": "a18638f7",
         "kind": "talk",
         "npc": "Priestess Jahnda",
         "order": 2,
         "part": "Walkthrough",
         "say": "Brother Estle needs the blessed oil.",
-        "text": "Tell Priestess Jahnda that Brother Estle needs the blessed oil (she sends you to Nomsoe Jusagta)",
+        "text": "Hail Priestess Jahnda and tell her Brother Estle needs the blessed oil; she sends you to Nomsoe Jusagta",
         "zone": "North Qeynos"
       },
       {
-        "id": "ad3c6d6b",
+        "id": "973c4926",
         "kind": "talk",
         "npc": "Nomsoe Jusagta",
         "order": 3,
         "part": "Walkthrough",
-        "say": "I am a new disciple of life.",
-        "text": "Say 'I am a new disciple of life.' to Nomsoe Jusagta",
-        "zone": "North Qeynos"
-      },
-      {
-        "id": "8e5dde65",
-        "kind": "talk",
-        "npc": "Nomsoe Jusagta",
-        "order": 4,
-        "part": "Walkthrough",
         "receives": [
           "Blessed Oil Flask"
         ],
-        "say": "I will deliver a flask.",
-        "text": "Say 'I will deliver a flask.' to Nomsoe Jusagta and receive the Blessed Oil Flask",
+        "say": "I am a new disciple of life; I will deliver a flask",
+        "text": "Hail Nomsoe Jusagta, outside against the wall, and follow his dialogue; he gives the Blessed Oil Flask",
         "zone": "North Qeynos"
       },
       {
@@ -99,15 +89,15 @@
             "item": "Blessed Oil Flask"
           }
         ],
-        "id": "96aa7da7",
+        "id": "c04822d2",
         "kind": "give",
         "npc": "Brother Estle",
-        "order": 5,
+        "order": 4,
         "part": "Walkthrough",
         "receives": [
           "PrayerBeads"
         ],
-        "text": "Take the Blessed Oil Flask to Brother Estle and receive PrayerBeads",
+        "text": "Take the Blessed Oil Flask to Brother Estle on the plains path; he gives PrayerBeads",
         "zone": "Western Plains of Karana"
       },
       {
@@ -116,23 +106,16 @@
             "item": "PrayerBeads"
           }
         ],
-        "id": "d3083c47",
+        "id": "0e7c56f4",
         "kind": "give",
         "npc": "Priestess Jahnda",
-        "order": 6,
+        "order": 5,
         "part": "Walkthrough",
         "receives": [
           "Temple Summons"
         ],
-        "text": "Take PrayerBeads back to Priestess Jahnda and receive the Temple Summons",
+        "text": "Take PrayerBeads back to Priestess Jahnda; she gives a Temple Summons",
         "zone": "North Qeynos"
-      },
-      {
-        "id": "74f3c35a",
-        "kind": "travel",
-        "order": 7,
-        "part": "Walkthrough",
-        "text": "Head over to Splitpaw Lair to find Brother Hayle in the jail"
       },
       {
         "factions": [
@@ -162,22 +145,24 @@
             "item": "Temple Summons"
           }
         ],
-        "id": "af69bcc6",
+        "id": "3f730145",
         "kind": "give",
         "npc": "Brother Hayle",
-        "order": 8,
+        "order": 6,
         "part": "Walkthrough",
         "receives": [
           "T.O.L. 2020"
         ],
-        "text": "Give the Temple Summons to Brother Hayle and receive the T.O.L. 2020 key"
+        "text": "Give the Temple Summons to Brother Hayle in the Splitpaw Lair jail; he gives a key",
+        "zone": "Splitpaw Lair"
       },
       {
-        "id": "914303ed",
+        "id": "db44b0dd",
         "kind": "travel",
-        "order": 9,
+        "order": 7,
         "part": "Walkthrough",
-        "text": "Return to North Qeynos and find the temple shop",
+        "role": "action",
+        "text": "Return to North Qeynos and wait for daytime to find the temple shop",
         "zone": "North Qeynos"
       },
       {
@@ -186,12 +171,12 @@
             "item": "T.O.L. 2020"
           }
         ],
-        "id": "20af0b80",
+        "id": "9c32ef2d",
         "kind": "give",
         "npc": "Tyokan Mekase",
-        "order": 10,
+        "order": 8,
         "part": "Walkthrough",
-        "text": "Turn in the T.O.L. 2020 key to Tyokan Mekase in the day (at night Whysia Flock is there instead)",
+        "text": "Hail Tyokan Mekase at the temple shop and hand him the T.O.L. 2020 key",
         "zone": "North Qeynos"
       }
     ]
@@ -219,26 +204,22 @@
     "pageRev": 168703,
     "prereqQuests": [],
     "problems": [
-      "Classes is '?' in the infobox, so the class requirement is not stated.",
-      "Brother Estle's zone is 'Western Karana' in the walkthrough and 'Western Plains of Karana' in the infobox.",
-      "No zone is given for Splitpaw Lair or for Brother Hayle's jail.",
-      "Whysia Flock's night line invites a key turn-in ('If you are here to turn in your key, then please do so'), but the walkthrough gives the key to Tyokan Mekase by day; a night handler is not a step.",
-      "The final reward is 'a random cleric spell' with no item name; the 1 silver is coin, not an item.",
-      "Item names differ from the identify text: the flask identifies as 'Blessed Oil of Life', the key as 'Strongbox Key 2020', and the beads are written 'PrayerBeads' (no space)."
+      "The key is 'a key named T.O.L. 2020' and identifies as 'Strongbox Key 2020'; the step uses the given name.",
+      "Tyokan is day-only and Whysia Flock stands in at night; the page says she handles only the 30 and 40 boxes, so no night turn-in is read."
     ],
     "steps": [
       {
         "kind": "talk",
         "npc": "Brother Estle",
         "part": "Walkthrough",
-        "say": "Hail, Brother Estle",
-        "text": "Hail Brother Estle on the road as you enter the plains from the Qeynos Hills",
+        "text": "Hail Brother Estle on the road into the plains and ask about the blessed oil",
         "zone": "Western Plains of Karana"
       },
       {
         "kind": "travel",
         "part": "Walkthrough",
-        "text": "Go to North Qeynos and find the Temple of Life",
+        "role": "action",
+        "text": "Journey to North Qeynos and find the Temple of Life",
         "zone": "North Qeynos"
       },
       {
@@ -246,15 +227,7 @@
         "npc": "Priestess Jahnda",
         "part": "Walkthrough",
         "say": "Brother Estle needs the blessed oil.",
-        "text": "Tell Priestess Jahnda that Brother Estle needs the blessed oil (she sends you to Nomsoe Jusagta)",
-        "zone": "North Qeynos"
-      },
-      {
-        "kind": "talk",
-        "npc": "Nomsoe Jusagta",
-        "part": "Walkthrough",
-        "say": "I am a new disciple of life.",
-        "text": "Say 'I am a new disciple of life.' to Nomsoe Jusagta",
+        "text": "Hail Priestess Jahnda and tell her Brother Estle needs the blessed oil; she sends you to Nomsoe Jusagta",
         "zone": "North Qeynos"
       },
       {
@@ -264,8 +237,8 @@
         "receives": [
           "Blessed Oil Flask"
         ],
-        "say": "I will deliver a flask.",
-        "text": "Say 'I will deliver a flask.' to Nomsoe Jusagta and receive the Blessed Oil Flask",
+        "say": "I am a new disciple of life; I will deliver a flask",
+        "text": "Hail Nomsoe Jusagta, outside against the wall, and follow his dialogue; he gives the Blessed Oil Flask",
         "zone": "North Qeynos"
       },
       {
@@ -302,7 +275,7 @@
         "receives": [
           "PrayerBeads"
         ],
-        "text": "Take the Blessed Oil Flask to Brother Estle and receive PrayerBeads",
+        "text": "Take the Blessed Oil Flask to Brother Estle on the plains path; he gives PrayerBeads",
         "zone": "Western Plains of Karana"
       },
       {
@@ -317,13 +290,8 @@
         "receives": [
           "Temple Summons"
         ],
-        "text": "Take PrayerBeads back to Priestess Jahnda and receive the Temple Summons",
+        "text": "Take PrayerBeads back to Priestess Jahnda; she gives a Temple Summons",
         "zone": "North Qeynos"
-      },
-      {
-        "kind": "travel",
-        "part": "Walkthrough",
-        "text": "Head over to Splitpaw Lair to find Brother Hayle in the jail"
       },
       {
         "factions": [
@@ -359,12 +327,14 @@
         "receives": [
           "T.O.L. 2020"
         ],
-        "text": "Give the Temple Summons to Brother Hayle and receive the T.O.L. 2020 key"
+        "text": "Give the Temple Summons to Brother Hayle in the Splitpaw Lair jail; he gives a key",
+        "zone": "Splitpaw Lair"
       },
       {
         "kind": "travel",
         "part": "Walkthrough",
-        "text": "Return to North Qeynos and find the temple shop",
+        "role": "action",
+        "text": "Return to North Qeynos and wait for daytime to find the temple shop",
         "zone": "North Qeynos"
       },
       {
@@ -376,14 +346,13 @@
         "kind": "give",
         "npc": "Tyokan Mekase",
         "part": "Walkthrough",
-        "text": "Turn in the T.O.L. 2020 key to Tyokan Mekase in the day (at night Whysia Flock is there instead)",
+        "text": "Hail Tyokan Mekase at the temple shop and hand him the T.O.L. 2020 key",
         "zone": "North Qeynos"
       }
-    ],
-    "wikiFix": "Give the Splitpaw Lair and Brother Hayle steps a zone, and add a night step for the key turn-in."
+    ]
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reason": "prose",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "8ce5f8271bb4",
   "validation": {
     "ok": true,
@@ -393,5 +362,5 @@
     ]
   },
   "verdict": "override",
-  "wikiFix": "Give the Splitpaw Lair and Brother Hayle steps a zone, and add a night step for the key turn-in."
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

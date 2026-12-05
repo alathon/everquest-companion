@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The Anson Mcbale line gives Stanos' Pouch to Anson and both parchments to Stanos in one step, in Highpass Hold. The Dark Elves turn-in names no NPC: any of the Dark Elves spawns General V`ghera. The indifferent con check names no faction; the gate is a con level, not a standing with a named faction. The walkthrough calls this a subquest of the Rogue Epic Quest; the page does not say it must be done first.",
+  "note": "The page calls itself a subquest of Rogue Epic Quest but does not say whether that quest must be finished first. The Stanos turn-in step (Return Translated Parchment to Stanos) has no zone on the checklist; the only related zone is Highpass Hold. The Sealed Box step gives the standing requirement (mob cons indifferent) without naming a faction.",
   "override": {
     "handIns": [
       {
@@ -48,6 +48,7 @@
         "optional": true,
         "order": 0,
         "part": "Obtain Stanos' Pouch",
+        "role": "action",
         "text": "(OPTIONAL) Acquire level 50 (will need assistance from a 50+ rogue if you are not high enough)"
       },
       {
@@ -166,7 +167,7 @@
         "order": 7,
         "part": "Book of Souls",
         "text": "Wizard teleport to Plane of Hate and obtain Book of Souls (10 hr ground spawn at -60, +325, 56)",
-        "zone": "Plane of Hate"
+        "zone": "The Plane of Hate"
       },
       {
         "gives": [
@@ -182,10 +183,11 @@
         "npc": "Yendar Starpyre",
         "order": 8,
         "part": "Renux",
-        "text": "Give Tattered Parchment and THEN Book of Souls to Yendar Starpyre to spawn Renux. Kill Renux Herkanor , loot Translated Parchment."
+        "text": "Give Tattered Parchment and THEN Book of Souls to Yendar Starpyre to spawn Renux. Kill Renux Herkanor , loot Translated Parchment.",
+        "zone": "Steamfont Mountains"
       },
       {
-        "id": "7d6076f9",
+        "id": "fcf87795",
         "kind": "kill",
         "npc": "Renux Herkanor",
         "order": 9,
@@ -193,7 +195,7 @@
         "receives": [
           "Translated Parchment"
         ],
-        "text": "Kill Renux Herkanor and loot Translated Parchment"
+        "text": "Kill Renux Herkanor. Loot Translated Parchment"
       },
       {
         "gives": [
@@ -237,7 +239,7 @@
         "order": 12,
         "part": "General V`Ghera",
         "text": "Travel to Kithicor Forest, hand in a Sealed Box to any of the Dark Elves to spawn General V`ghera. IMPORTANT: Do not use hide or invisibility / IVU while turning in the box, but do use sneak. Verify that you are sneaking but not hidden and that the mob cons i…",
-        "warn": "Do not use hide or invisibility / IVU while turning in the box, but do use sneak",
+        "warn": "Do not use hide or invisibility / IVU while turning in the box",
         "zone": "Kithicor Forest"
       },
       {
@@ -304,17 +306,17 @@
     "pageRev": 31203,
     "prereqQuests": [],
     "problems": [
-      "The Anson Mcbale line gives Stanos' Pouch to Anson and both parchments to Stanos in one step, in Highpass Hold.",
-      "The Dark Elves turn-in names no NPC: any of the Dark Elves spawns General V`ghera.",
-      "The indifferent con check names no faction; the gate is a con level, not a standing with a named faction.",
-      "The walkthrough calls this a subquest of the Rogue Epic Quest; the page does not say it must be done first."
+      "The page calls itself a subquest of Rogue Epic Quest but does not say whether that quest must be finished first.",
+      "The Stanos turn-in step (Return Translated Parchment to Stanos) has no zone on the checklist; the only related zone is Highpass Hold.",
+      "The Sealed Box step gives the standing requirement (mob cons indifferent) without naming a faction."
     ],
     "steps": [
       {
         "kind": "other",
         "optional": true,
         "part": "Obtain Stanos' Pouch",
-        "text": "Acquire level 50 (will need assistance from a 50+ rogue if you are not high enough)"
+        "role": "action",
+        "text": "(OPTIONAL) Acquire level 50 (will need assistance from a 50+ rogue if you are not high enough)"
       },
       {
         "kind": "talk",
@@ -325,7 +327,7 @@
           "Stanos' Pouch"
         ],
         "say": "I can help",
-        "text": "Go to the Qeynos Aqueducts, find Malka Rale at +380, -210 (spawns at 8PM game time) and tell her to receive Stanos' Pouch",
+        "text": "(OPTIONAL) Find Malka Rale at +380, -210 (spawns at 8PM game time) and say I can help to receive Stanos' Pouch",
         "zone": "Qeynos Aqueducts"
       },
       {
@@ -371,7 +373,7 @@
           "Combined Parchment"
         ],
         "say": "I need to see Stanos",
-        "text": "Hand Stanos' Pouch to Anson Mcbale to spawn Stanos Herkanor, then turn both parchment pieces into Stanos in Highpass Hold to receive Combined Parchment",
+        "text": "Hand Stanos' Pouch to Anson Mcbale, then turn both parchment pieces into Stanos in Highpass Hold to receive Combined Parchment",
         "zone": "Highpass Hold"
       },
       {
@@ -418,7 +420,7 @@
         ],
         "part": "Book of Souls",
         "text": "Wizard teleport to Plane of Hate and obtain Book of Souls (10 hr ground spawn at -60, +325, 56)",
-        "zone": "Plane of Hate"
+        "zone": "The Plane of Hate"
       },
       {
         "gives": [
@@ -432,7 +434,8 @@
         "kind": "give",
         "npc": "Yendar Starpyre",
         "part": "Renux",
-        "text": "Give Tattered Parchment, then Book of Souls, to Yendar Starpyre to spawn Renux"
+        "text": "Give Tattered Parchment and then Book of Souls to Yendar Starpyre to spawn Renux",
+        "zone": "Steamfont Mountains"
       },
       {
         "kind": "kill",
@@ -441,7 +444,7 @@
         "receives": [
           "Translated Parchment"
         ],
-        "text": "Kill Renux Herkanor and loot Translated Parchment"
+        "text": "Kill Renux Herkanor. Loot Translated Parchment"
       },
       {
         "gives": [
@@ -464,7 +467,7 @@
         "receives": [
           "Head of Stanos"
         ],
-        "text": "Kill Stanos Herkanor and loot Head of Stanos"
+        "text": "Kill Stanos Herkanor. Loot Head of Stanos"
       },
       {
         "gate": {
@@ -478,8 +481,8 @@
         ],
         "kind": "give",
         "part": "General V`Ghera",
-        "text": "Travel to Kithicor Forest and hand in a Sealed Box to any of the Dark Elves to spawn General V`ghera",
-        "warn": "Do not use hide or invisibility / IVU while turning in the box, but do use sneak",
+        "text": "Travel to Kithicor Forest and hand a Sealed Box to any of the Dark Elves to spawn General V`ghera",
+        "warn": "Do not use hide or invisibility / IVU while turning in the box",
         "zone": "Kithicor Forest"
       },
       {
@@ -498,10 +501,10 @@
         "warn": "THIS DESPAWNS GENERAL UPON TURN-IN"
       }
     ],
-    "wikiFix": "Split the Anson Mcbale checklist line into two: hand Stanos' Pouch to Anson Mcbale, then turn both parchments into Stanos in Highpass Hold."
+    "wikiFix": "Split the Anson line so the two parchment pieces are their own hand-in to Stanos Herkanor in Highpass Hold."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "fbecc63e3893",
   "signals": [
     "proseSteps",
@@ -517,5 +520,5 @@
     ]
   },
   "verdict": "override",
-  "wikiFix": "Split the Anson Mcbale checklist line into two: hand Stanos' Pouch to Anson Mcbale, then turn both parchments into Stanos in Highpass Hold."
+  "wikiFix": "Split the Anson line so the two parchment pieces are their own hand-in to Stanos Herkanor in Highpass Hold."
 }

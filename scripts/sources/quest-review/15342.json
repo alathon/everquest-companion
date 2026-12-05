@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The reward line names no items, only vendor values, so no receives is set for the Gobbler's reward. The Gobbler's position is given as -325, -125 with no label; read as /loc order like the giver position.",
+  "note": "The reward list names no items, only 'very rare, vendors for 9g' three times. Chef Dooga's location is written 'location +200, -240' with no /loc label, so the /loc order is assumed.",
   "override": {
     "giverLoc": {
       "x": -240,
@@ -11,25 +11,35 @@
     },
     "steps": [
       {
-        "id": "ee12a5a5",
-        "kind": "talk",
+        "id": "80c71ad2",
+        "kind": "travel",
         "npc": "Chef Dooga",
         "order": 0,
+        "part": "Walkthrough",
+        "text": "Find Chef Dooga in the Oggok tavern Meet and Drink Tew Bie",
+        "zone": "Oggok"
+      },
+      {
+        "id": "1a60c5bc",
+        "kind": "talk",
+        "npc": "Chef Dooga",
+        "order": 1,
         "part": "Walkthrough",
         "receives": [
           "Preserved Leg"
         ],
         "say": "I will deliver froglok legs",
-        "text": "Ask Chef Dooga to deliver froglok legs",
+        "text": "Say 'I will deliver froglok legs' to Chef Dooga",
         "zone": "Oggok"
       },
       {
-        "id": "4a50daa9",
+        "id": "c6cc7d8f",
         "kind": "travel",
-        "order": 1,
+        "npc": "The Gobbler",
+        "order": 2,
         "part": "Walkthrough",
-        "text": "Go to The Gobbler on the west side of the southern section, at -325, -125",
-        "zone": "Neriak"
+        "text": "Head to Neriak Foreign Quarter and find The Gobbler on the west side of the southern section",
+        "zone": "Neriak Foreign Quarter"
       },
       {
         "factions": [
@@ -44,13 +54,22 @@
             "item": "Preserved Leg"
           }
         ],
-        "id": "c9c39ca4",
+        "id": "fff6a5e6",
         "kind": "give",
         "npc": "The Gobbler",
-        "order": 2,
+        "order": 3,
         "part": "Walkthrough",
-        "text": "Hand the Preserved Leg to The Gobbler",
-        "zone": "Neriak"
+        "text": "Turn in Preserved Leg to The Gobbler",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "id": "31d9a5e7",
+        "kind": "get",
+        "npc": "The Gobbler",
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Receive 1-5 gold from The Gobbler and possibly one reward",
+        "zone": "Neriak Foreign Quarter"
       }
     ]
   },
@@ -72,10 +91,17 @@
     "pageRev": 178936,
     "prereqQuests": [],
     "problems": [
-      "The reward line names no items, only vendor values, so no receives is set for the Gobbler's reward.",
-      "The Gobbler's position is given as -325, -125 with no label; read as /loc order like the giver position."
+      "The reward list names no items, only 'very rare, vendors for 9g' three times.",
+      "Chef Dooga's location is written 'location +200, -240' with no /loc label, so the /loc order is assumed."
     ],
     "steps": [
+      {
+        "kind": "travel",
+        "npc": "Chef Dooga",
+        "part": "Walkthrough",
+        "text": "Find Chef Dooga in the Oggok tavern Meet and Drink Tew Bie",
+        "zone": "Oggok"
+      },
       {
         "kind": "talk",
         "npc": "Chef Dooga",
@@ -84,14 +110,15 @@
           "Preserved Leg"
         ],
         "say": "I will deliver froglok legs",
-        "text": "Ask Chef Dooga to deliver froglok legs",
+        "text": "Say 'I will deliver froglok legs' to Chef Dooga",
         "zone": "Oggok"
       },
       {
         "kind": "travel",
+        "npc": "The Gobbler",
         "part": "Walkthrough",
-        "text": "Go to The Gobbler on the west side of the southern section, at -325, -125",
-        "zone": "Neriak"
+        "text": "Head to Neriak Foreign Quarter and find The Gobbler on the west side of the southern section",
+        "zone": "Neriak Foreign Quarter"
       },
       {
         "factions": [
@@ -109,13 +136,21 @@
         "kind": "give",
         "npc": "The Gobbler",
         "part": "Walkthrough",
-        "text": "Hand the Preserved Leg to The Gobbler",
-        "zone": "Neriak"
+        "text": "Turn in Preserved Leg to The Gobbler",
+        "zone": "Neriak Foreign Quarter"
+      },
+      {
+        "kind": "get",
+        "npc": "The Gobbler",
+        "part": "Walkthrough",
+        "text": "Receive 1-5 gold from The Gobbler and possibly one reward",
+        "zone": "Neriak Foreign Quarter"
       }
-    ]
+    ],
+    "wikiFix": "Name the reward items in the reward list and label the Chef Dooga location as /loc."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "b316078b8d21",
   "validation": {
     "ok": true,
@@ -123,5 +158,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+  "wikiFix": "Name the reward items in the reward list and label the Chef Dooga location as /loc."
 }

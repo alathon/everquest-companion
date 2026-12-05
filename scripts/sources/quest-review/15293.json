@@ -3,8 +3,14 @@
   "models": [
     "haiku"
   ],
-  "note": "The page says the quest may be completed at Dubious faction and that the worst it can be is dubious; no minimum is written as a gate. The Baby Joseph hand-in shows two Gnoll Slayer receipt lines (one plain, one as the intermediate version); read as one receipt. The Lteth Val Scribe's location is not stated; its zone comes from the Head to Splitpaw Lair line. The intermediate item is Gnoll Slayer and the final is Gnoll Slayer (final); both kept as written.",
+  "note": "Two receipts name Gnoll Slayer, the plain one and the intermediate version; the reader wrote the first as Gnoll Slayer and the second as the same item. The Dubious note's merchant clause names no faction, so the faction the note means is not stated. The blockquote markup is not closed around several of Marton's lines, so the dialogue boundaries are unclear.",
   "override": {
+    "factionGates": [
+      {
+        "standing": "Dubious",
+        "text": "This quest may be completed at Dubious faction."
+      }
+    ],
     "handIns": [
       {
         "item": "Baby Joseph Sayer"
@@ -21,19 +27,29 @@
     ],
     "steps": [
       {
-        "id": "ea2b5ce8",
-        "kind": "talk",
+        "id": "fd7d91f5",
+        "kind": "travel",
         "npc": "Marton Sayer",
         "order": 0,
         "part": "Walkthrough",
-        "text": "Hail Marton Sayer and ask about the powerful dog and the Gnoll Slayer",
+        "text": "Find Marton Sayer in a cottage in Qeynos Hills",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "id": "26a77c90",
+        "kind": "talk",
+        "npc": "Marton Sayer",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "What is Gnoll Slayer?",
+        "text": "Ask Marton Sayer what Gnoll Slayer is",
         "zone": "Qeynos Hills"
       },
       {
         "id": "3e92dc45",
         "kind": "kill",
         "npc": "Lord Elgnub",
-        "order": 1,
+        "order": 2,
         "part": "Walkthrough",
         "receives": [
           "Baby Joseph Sayer"
@@ -74,46 +90,48 @@
             "item": "Baby Joseph Sayer"
           }
         ],
-        "id": "f1f5b346",
+        "id": "b50d447d",
         "kind": "give",
         "npc": "Marton Sayer",
-        "order": 2,
+        "order": 3,
         "part": "Walkthrough",
         "receives": [
           "Gnoll Slayer"
         ],
-        "text": "Return Baby Joseph Sayer to Marton Sayer for the intermediate Gnoll Slayer"
+        "text": "Give Baby Joseph Sayer to Marton Sayer",
+        "zone": "Qeynos Hills"
       },
       {
         "id": "53eb8d45",
         "kind": "travel",
-        "order": 3,
+        "order": 4,
         "part": "Walkthrough",
+        "role": "action",
         "text": "Head to Splitpaw Lair",
         "zone": "Splitpaw Lair"
       },
       {
-        "id": "98bc203d",
+        "id": "b1690805",
         "kind": "kill",
         "npc": "a one-eyed gnoll",
-        "order": 4,
+        "order": 5,
         "part": "Walkthrough",
         "receives": [
           "Gnoll's Eye"
         ],
-        "text": "Kill a one-eyed gnoll and loot a Gnoll's Eye",
+        "text": "Kill a one-eyed gnoll and loot its eye",
         "zone": "Splitpaw Lair"
       },
       {
-        "id": "f68964bc",
+        "id": "47237145",
         "kind": "kill",
         "npc": "a Lteth Val Scribe",
-        "order": 5,
+        "order": 6,
         "part": "Walkthrough",
         "receives": [
           "Journal of Greater Enchantment"
         ],
-        "text": "Kill a Lteth Val Scribe and loot a Journal of Greater Enchantment",
+        "text": "Kill a Lteth Val Scribe and loot its journal",
         "zone": "Splitpaw Lair"
       },
       {
@@ -155,15 +173,16 @@
             "item": "Gnoll Slayer"
           }
         ],
-        "id": "2ba4d077",
+        "id": "c8ff27d1",
         "kind": "give",
         "npc": "Marton Sayer",
-        "order": 6,
+        "order": 7,
         "part": "Walkthrough",
         "receives": [
           "Gnoll Slayer (final)"
         ],
-        "text": "Give the eye, the journal and the intermediate Gnoll Slayer to Marton Sayer"
+        "text": "Give the eye, journal, and intermediate Gnoll Slayer to Marton Sayer",
+        "zone": "Qeynos Hills"
       }
     ]
   },
@@ -171,7 +190,12 @@
   "pageRev": 176285,
   "pageid": 15293,
   "reading": {
-    "factionGates": [],
+    "factionGates": [
+      {
+        "standing": "Dubious",
+        "text": "This quest may be completed at Dubious faction."
+      }
+    ],
     "giverLoc": {
       "x": 278,
       "y": 1381
@@ -194,17 +218,24 @@
     "pageRev": 176285,
     "prereqQuests": [],
     "problems": [
-      "The page says the quest may be completed at Dubious faction and that the worst it can be is dubious; no minimum is written as a gate.",
-      "The Baby Joseph hand-in shows two Gnoll Slayer receipt lines (one plain, one as the intermediate version); read as one receipt.",
-      "The Lteth Val Scribe's location is not stated; its zone comes from the Head to Splitpaw Lair line.",
-      "The intermediate item is Gnoll Slayer and the final is Gnoll Slayer (final); both kept as written."
+      "Two receipts name Gnoll Slayer, the plain one and the intermediate version; the reader wrote the first as Gnoll Slayer and the second as the same item.",
+      "The Dubious note's merchant clause names no faction, so the faction the note means is not stated.",
+      "The blockquote markup is not closed around several of Marton's lines, so the dialogue boundaries are unclear."
     ],
     "steps": [
+      {
+        "kind": "travel",
+        "npc": "Marton Sayer",
+        "part": "Walkthrough",
+        "text": "Find Marton Sayer in a cottage in Qeynos Hills",
+        "zone": "Qeynos Hills"
+      },
       {
         "kind": "talk",
         "npc": "Marton Sayer",
         "part": "Walkthrough",
-        "text": "Hail Marton Sayer and ask about the powerful dog and the Gnoll Slayer",
+        "say": "What is Gnoll Slayer?",
+        "text": "Ask Marton Sayer what Gnoll Slayer is",
         "zone": "Qeynos Hills"
       },
       {
@@ -256,11 +287,13 @@
         "receives": [
           "Gnoll Slayer"
         ],
-        "text": "Return Baby Joseph Sayer to Marton Sayer for the intermediate Gnoll Slayer"
+        "text": "Give Baby Joseph Sayer to Marton Sayer",
+        "zone": "Qeynos Hills"
       },
       {
         "kind": "travel",
         "part": "Walkthrough",
+        "role": "action",
         "text": "Head to Splitpaw Lair",
         "zone": "Splitpaw Lair"
       },
@@ -271,7 +304,7 @@
         "receives": [
           "Gnoll's Eye"
         ],
-        "text": "Kill a one-eyed gnoll and loot a Gnoll's Eye",
+        "text": "Kill a one-eyed gnoll and loot its eye",
         "zone": "Splitpaw Lair"
       },
       {
@@ -281,7 +314,7 @@
         "receives": [
           "Journal of Greater Enchantment"
         ],
-        "text": "Kill a Lteth Val Scribe and loot a Journal of Greater Enchantment",
+        "text": "Kill a Lteth Val Scribe and loot its journal",
         "zone": "Splitpaw Lair"
       },
       {
@@ -329,13 +362,14 @@
         "receives": [
           "Gnoll Slayer (final)"
         ],
-        "text": "Give the eye, the journal and the intermediate Gnoll Slayer to Marton Sayer"
+        "text": "Give the eye, journal, and intermediate Gnoll Slayer to Marton Sayer",
+        "zone": "Qeynos Hills"
       }
     ],
-    "wikiFix": "Add a Checklist section for the Baby Joseph hand-in and the final hand-in with their receipt lines, and drop the duplicate Gnoll Slayer receipt."
+    "wikiFix": "Close the blockquote tags and write each Gnoll Slayer receipt as its own line with its version."
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reason": "ambiguous",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "7ea1153710de",
   "signals": [
     "unaccountedItems",
@@ -348,5 +382,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section for the Baby Joseph hand-in and the final hand-in with their receipt lines, and drop the duplicate Gnoll Slayer receipt."
+  "wikiFix": "Close the blockquote tags and write each Gnoll Slayer receipt as its own line with its version."
 }

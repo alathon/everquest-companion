@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The Polar Bear Cloak is only said to come 'occasionally' as a reward, so it is not entered as a receive. The reward line 'gear or a 5th level shaman spell' names no item. The infobox Classes field is a question mark. The Lion Meat Shipment Quest is offered as a side quest; it is not entered as a step or prerequisite.",
+  "note": "The amiable requirement names no faction, and the page has no Required Faction row to say which one. Jinkus's dialogue asks for the key phrases 'new to the Shamen o' Justice' and 'contribute to yer church'; no step names them. The Polar Bear Cloak is only occasional and the reward line names no item, so no receives is written for the last hand-in. The coin reward is stated but has no amount, so no coin is written.",
   "override": {
     "factionGates": [
       {
@@ -25,16 +25,16 @@
     ],
     "steps": [
       {
-        "id": "2345dd98",
+        "id": "0ad95ae1",
         "kind": "talk",
         "npc": "Jinkus Felligan",
         "order": 0,
         "part": "Walkthrough",
-        "say": "new to the Shamans o' Justice",
-        "text": "Talk to Jinkus Felligan in the Temple of the Tribunal and say you are new to the Shamans o' Justice, then say contribute to yer church"
+        "text": "Talk to Jinkus Felligan in the Temple of the Tribunal",
+        "zone": "Halas"
       },
       {
-        "id": "181dae1a",
+        "id": "6d92d75a",
         "kind": "talk",
         "npc": "Holana Oleary",
         "order": 1,
@@ -43,15 +43,16 @@
           "A Tattered Note"
         ],
         "say": "Jinkus sent me",
-        "text": "Find Holana Oleary in Ye Majik on the east side of Halas (/loc 134, -336) and say Jinkus sent me",
+        "text": "Talk to Holana Oleary in Ye Majik on the east side of Halas and say Jinkus sent me",
         "zone": "Halas"
       },
       {
-        "id": "0b22601d",
+        "id": "b52a2835",
         "kind": "travel",
         "order": 2,
         "part": "Traveling to the Western Karana fishing village",
-        "text": "Travel south out of Halas through Everfrost Peaks, Blackburrow and Qeynos Hills to the Western Karana fishing village",
+        "role": "action",
+        "text": "Travel to the Western Karana fishing village",
         "zone": "Western Karana"
       },
       {
@@ -87,7 +88,7 @@
             "item": "A Tattered Note"
           }
         ],
-        "id": "f11bfdd3",
+        "id": "47cc74af",
         "kind": "give",
         "npc": "Einhorst McMannus",
         "order": 3,
@@ -95,16 +96,17 @@
         "receives": [
           "Karana Clover Shipment"
         ],
-        "text": "Hand A Tattered Note to Einhorst McMannus (/loc -3807, -2096) to receive the Karana Clover Shipment",
+        "text": "Hand the note to Einhorst McMannus",
         "zone": "Western Karana"
       },
       {
-        "id": "f5e4ccae",
-        "kind": "travel",
+        "id": "cf6cda48",
+        "kind": "other",
+        "optional": true,
         "order": 4,
-        "part": "Walkthrough",
-        "text": "Head back to Halas",
-        "zone": "Halas"
+        "part": "Side Quest Opportunity",
+        "role": "advice",
+        "text": "Optional side quest: Lion Meat Shipment Quest"
       },
       {
         "factions": [
@@ -174,18 +176,18 @@
     "pageRev": 174353,
     "prereqQuests": [],
     "problems": [
-      "The Polar Bear Cloak is only said to come 'occasionally' as a reward, so it is not entered as a receive.",
-      "The reward line 'gear or a 5th level shaman spell' names no item.",
-      "The infobox Classes field is a question mark.",
-      "The Lion Meat Shipment Quest is offered as a side quest; it is not entered as a step or prerequisite."
+      "The amiable requirement names no faction, and the page has no Required Faction row to say which one.",
+      "Jinkus's dialogue asks for the key phrases 'new to the Shamen o' Justice' and 'contribute to yer church'; no step names them.",
+      "The Polar Bear Cloak is only occasional and the reward line names no item, so no receives is written for the last hand-in.",
+      "The coin reward is stated but has no amount, so no coin is written."
     ],
     "steps": [
       {
         "kind": "talk",
         "npc": "Jinkus Felligan",
         "part": "Walkthrough",
-        "say": "new to the Shamans o' Justice",
-        "text": "Talk to Jinkus Felligan in the Temple of the Tribunal and say you are new to the Shamans o' Justice, then say contribute to yer church"
+        "text": "Talk to Jinkus Felligan in the Temple of the Tribunal",
+        "zone": "Halas"
       },
       {
         "kind": "talk",
@@ -195,13 +197,14 @@
           "A Tattered Note"
         ],
         "say": "Jinkus sent me",
-        "text": "Find Holana Oleary in Ye Majik on the east side of Halas (/loc 134, -336) and say Jinkus sent me",
+        "text": "Talk to Holana Oleary in Ye Majik on the east side of Halas and say Jinkus sent me",
         "zone": "Halas"
       },
       {
         "kind": "travel",
         "part": "Traveling to the Western Karana fishing village",
-        "text": "Travel south out of Halas through Everfrost Peaks, Blackburrow and Qeynos Hills to the Western Karana fishing village",
+        "role": "action",
+        "text": "Travel to the Western Karana fishing village",
         "zone": "Western Karana"
       },
       {
@@ -243,14 +246,15 @@
         "receives": [
           "Karana Clover Shipment"
         ],
-        "text": "Hand A Tattered Note to Einhorst McMannus (/loc -3807, -2096) to receive the Karana Clover Shipment",
+        "text": "Hand the note to Einhorst McMannus",
         "zone": "Western Karana"
       },
       {
-        "kind": "travel",
-        "part": "Walkthrough",
-        "text": "Head back to Halas",
-        "zone": "Halas"
+        "kind": "other",
+        "optional": true,
+        "part": "Side Quest Opportunity",
+        "role": "advice",
+        "text": "Optional side quest: Lion Meat Shipment Quest"
       },
       {
         "factions": [
@@ -287,15 +291,15 @@
         ],
         "kind": "give",
         "npc": "Holana Oleary",
-        "part": "Walkthrough",
-        "text": "Hand the Karana Clover Shipment to Holana Oleary",
+        "part": "Side Quest Opportunity",
+        "text": "Hand the Karana Clover Shipment to Holana Oleary in Halas",
         "zone": "Halas"
       }
     ],
-    "wikiFix": "Name the Tattered Note on the Holana step, and give the Einhorst hand-in its own checklist line with its receipts."
+    "wikiFix": "Add a Checklist section listing the four steps (Jinkus, Holana, Einhorst, Holana turn-in) and name the faction in the amiable requirement."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "1248634ee789",
   "signals": [
     "uncoveredHandIn",
@@ -308,5 +312,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Name the Tattered Note on the Holana step, and give the Einhorst hand-in its own checklist line with its receipts."
+  "wikiFix": "Add a Checklist section listing the four steps (Jinkus, Holana, Einhorst, Holana turn-in) and name the faction in the amiable requirement."
 }

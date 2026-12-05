@@ -3,25 +3,32 @@
   "models": [
     "haiku"
   ],
-  "note": "The start zone reads 'West Commonlands (or East?)', so the zone is not settled. The zone of Ranvigoz Tonsmith's inn is not given; only 'the inn next to Befallen' is named. The page says you 'may need to be amiable' to get the quest and that conned indifferent did not complete it; no standing is stated as required. The armor is named by type ('Gauntlets', 'Vambraces'), not by item name, so no hand-in item is given.",
+  "note": "Start zone reads 'West Commonlands (or East?)'; the page does not say which zone the smiths are in. The page does not name the armor handed over; the steps list the pieces each smith resizes. 'You may need to be amiable' does not say whether Amiable is required; the page adds that a conned-indifferent player got no quest. Breastplate (weight list) and Brestplate (smith list) are spelled two ways.",
   "override": {
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "You may need to be amiable to them to get the quest."
+      }
+    ],
     "steps": [
       {
-        "id": "7b1c2791",
-        "kind": "other",
+        "id": "5dfa3fa3",
+        "kind": "give",
         "npc": "Timtok Tonsmith",
         "order": 0,
         "part": "Walkthrough",
-        "text": "Have Gauntlets, Vambraces, Helm and Boots resized by Timtok Tonsmith",
+        "text": "Have Timtok Tonsmith resize Gauntlets, Vambraces, Helm and Boots",
         "zone": "West Commonlands"
       },
       {
-        "id": "6f84ebb1",
-        "kind": "other",
+        "id": "0a6f9655",
+        "kind": "give",
         "npc": "Ranvigoz Tonsmith",
         "order": 1,
         "part": "Walkthrough",
-        "text": "Have Bracers, Pauldron, Breastplate and Greaves resized by Ranvigoz Tonsmith (the inn next to Befallen)"
+        "text": "Have Ranvigoz Tonsmith resize Bracers, Pauldron, Brestplate and Greaves",
+        "zone": "West Commonlands"
       }
     ]
   },
@@ -29,36 +36,42 @@
   "pageRev": 30761,
   "pageid": 15356,
   "reading": {
-    "factionGates": [],
+    "factionGates": [
+      {
+        "standing": "Amiable",
+        "text": "You may need to be amiable to them to get the quest."
+      }
+    ],
     "handIns": [],
     "page": "Armor Size",
     "pageRev": 30761,
     "prereqQuests": [],
     "problems": [
-      "The start zone reads 'West Commonlands (or East?)', so the zone is not settled.",
-      "The zone of Ranvigoz Tonsmith's inn is not given; only 'the inn next to Befallen' is named.",
-      "The page says you 'may need to be amiable' to get the quest and that conned indifferent did not complete it; no standing is stated as required.",
-      "The armor is named by type ('Gauntlets', 'Vambraces'), not by item name, so no hand-in item is given."
+      "Start zone reads 'West Commonlands (or East?)'; the page does not say which zone the smiths are in.",
+      "The page does not name the armor handed over; the steps list the pieces each smith resizes.",
+      "'You may need to be amiable' does not say whether Amiable is required; the page adds that a conned-indifferent player got no quest.",
+      "Breastplate (weight list) and Brestplate (smith list) are spelled two ways."
     ],
     "steps": [
       {
-        "kind": "other",
+        "kind": "give",
         "npc": "Timtok Tonsmith",
         "part": "Walkthrough",
-        "text": "Have Gauntlets, Vambraces, Helm and Boots resized by Timtok Tonsmith",
+        "text": "Have Timtok Tonsmith resize Gauntlets, Vambraces, Helm and Boots",
         "zone": "West Commonlands"
       },
       {
-        "kind": "other",
+        "kind": "give",
         "npc": "Ranvigoz Tonsmith",
         "part": "Walkthrough",
-        "text": "Have Bracers, Pauldron, Breastplate and Greaves resized by Ranvigoz Tonsmith (the inn next to Befallen)"
+        "text": "Have Ranvigoz Tonsmith resize Bracers, Pauldron, Brestplate and Greaves",
+        "zone": "West Commonlands"
       }
     ],
-    "wikiFix": "Settle the start zone to one zone, and add a Checklist that names the armor each smith resizes."
+    "wikiFix": "Name the zone of the two smiths and the armor each one takes, in a Walkthrough step."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "bf21a9e8fbc5",
   "validation": {
     "ok": true,
@@ -66,5 +79,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Settle the start zone to one zone, and add a Checklist that names the armor each smith resizes."
+  "wikiFix": "Name the zone of the two smiths and the armor each one takes, in a Walkthrough step."
 }

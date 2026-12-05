@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The page says that as of 8/18/26 this quest cannot be completed on EQL and Collier is nowhere to be found in Erudin; the steps are written as the page has them. The indifferent gate names no faction, and the 'too low' branch gives no standing. The reply asks for an ancient poison sac; the list and the hand-in name it Ancient Venom Sack. The turn-in is written as 'return to me with' in dialogue and has no separate hand-in line; it is read as a turn-in to Collier.",
+  "note": "The page says that as of 8/18/26 the quest cannot be completed on EQL because Collier is not in Erudin; the steps are read anyway. The six forge steps are alternatives: one Forged weapon takes the treatment, and the page does not say which to choose beyond its notes.",
   "override": {
     "factionGates": [
       {
@@ -27,61 +27,51 @@
     ],
     "steps": [
       {
-        "id": "c2944d32",
+        "id": "c39600e8",
         "kind": "talk",
         "npc": "Collier",
         "order": 0,
         "part": "Walkthrough",
         "say": "What is the proposition?",
-        "text": "Find Collier in the Vasty Deep Inn in Erudin and ask about the proposition",
+        "text": "Hail Collier at the top floor of the Vasty Deep Inn and ask the proposition",
+        "warn": "this quest is NOT able to be completed on EQL. Collier is nowhere to be found in Erudin",
         "zone": "Erudin"
       },
       {
-        "id": "c4fe83af",
-        "kind": "kill",
+        "id": "2f7c4830",
+        "kind": "loot",
         "npc": "Slyder the Ancient",
         "order": 1,
         "part": "Walkthrough",
         "receives": [
-          "Ancient Snake Fang"
-        ],
-        "text": "Kill Slyder the Ancient for an Ancient Snake Fang",
-        "zone": "Stonebrunt Mountains"
-      },
-      {
-        "id": "4f3fd3ed",
-        "kind": "kill",
-        "npc": "Slyder the Ancient",
-        "order": 2,
-        "part": "Walkthrough",
-        "receives": [
+          "Ancient Snake Fang",
           "Ancient Venom Sack"
         ],
-        "text": "Kill Slyder the Ancient for an Ancient Venom Sack",
+        "text": "Obtain Ancient Snake Fang and Ancient Venom Sack from Slyder the Ancient",
         "zone": "Stonebrunt Mountains"
       },
       {
-        "id": "66671d26",
-        "kind": "kill",
+        "id": "af2bb067",
+        "kind": "loot",
         "npc": "Venomous Spikefish",
-        "order": 3,
+        "order": 2,
         "part": "Walkthrough",
         "receives": [
           "Venomous Spikefish Poison Sac"
         ],
-        "text": "Kill a Venomous Spikefish for a Venomous Spikefish Poison Sac (extremely rare)",
+        "text": "Obtain a Venomous Spikefish Poison Sac from Venomous Spikefish (extremely rare)",
         "zone": "Kerra Island"
       },
       {
-        "id": "3855af69",
-        "kind": "kill",
+        "id": "e857070a",
+        "kind": "loot",
         "npc": "Heretic Invader",
-        "order": 4,
+        "order": 3,
         "part": "Walkthrough",
         "receives": [
           "Necromancer Blood"
         ],
-        "text": "Kill a Heretic Invader for Necromancer Blood",
+        "text": "Obtain Necromancer Blood from Heretic Invaders",
         "zone": "Stonebrunt Mountains"
       },
       {
@@ -126,131 +116,120 @@
             "item": "Necromancer Blood"
           }
         ],
-        "id": "7526a1de",
+        "id": "0025a7a9",
         "kind": "give",
         "npc": "Collier",
-        "order": 5,
+        "order": 4,
         "part": "Walkthrough",
         "receives": [
           "Thick Caustic Liquid"
         ],
-        "text": "Return the four items to Collier",
+        "text": "Hand the four ingredients to Collier; he gives a Thick Caustic Liquid",
         "zone": "Erudin"
       },
       {
-        "gives": [
-          {
-            "item": "Thick Caustic Liquid"
-          },
+        "id": "4f4697bf",
+        "kind": "craft",
+        "needs": [
           {
             "item": "Forged Battle Axe"
           }
         ],
-        "id": "b17e253d",
-        "kind": "craft",
-        "order": 6,
+        "order": 5,
         "part": "Walkthrough",
         "receives": [
           "Bloodclaw Battle Axe"
         ],
-        "text": "Use the Thick Caustic Liquid in a forge with a Forged Battle Axe"
+        "text": "Forge Thick Caustic Liquid on a Forged Battle Axe",
+        "zone": "Erudin"
       },
       {
-        "gives": [
-          {
-            "item": "Thick Caustic Liquid"
-          },
+        "id": "a65f4e60",
+        "kind": "craft",
+        "needs": [
           {
             "item": "Forged Dagger"
           }
         ],
-        "id": "c9d0377e",
-        "kind": "craft",
-        "order": 7,
+        "order": 6,
         "part": "Walkthrough",
         "receives": [
           "Bloodclaw Dagger"
         ],
-        "text": "Use the Thick Caustic Liquid in a forge with a Forged Dagger"
+        "text": "Forge Thick Caustic Liquid on a Forged Dagger",
+        "zone": "Erudin"
       },
       {
-        "gives": [
-          {
-            "item": "Thick Caustic Liquid"
-          },
+        "id": "d1cbc99c",
+        "kind": "craft",
+        "needs": [
           {
             "item": "Forged Long Sword"
           }
         ],
-        "id": "d89665af",
-        "kind": "craft",
-        "order": 8,
+        "order": 7,
         "part": "Walkthrough",
         "receives": [
           "Bloodclaw Long Sword"
         ],
-        "text": "Use the Thick Caustic Liquid in a forge with a Forged Long Sword (best ratio)"
+        "text": "Forge Thick Caustic Liquid on a Forged Long Sword (the best ratio)",
+        "zone": "Erudin"
       },
       {
-        "gives": [
-          {
-            "item": "Thick Caustic Liquid"
-          },
+        "id": "4e743aae",
+        "kind": "craft",
+        "needs": [
           {
             "item": "Forged Mace"
           }
         ],
-        "id": "42a7a342",
-        "kind": "craft",
-        "order": 9,
+        "order": 8,
         "part": "Walkthrough",
         "receives": [
           "Bloodclaw Mace"
         ],
-        "text": "Use the Thick Caustic Liquid in a forge with a Forged Mace (inferior, not a magic item)"
+        "text": "Forge Thick Caustic Liquid on a Forged Mace",
+        "zone": "Erudin"
       },
       {
-        "gives": [
-          {
-            "item": "Thick Caustic Liquid"
-          },
+        "id": "c73219e3",
+        "kind": "craft",
+        "needs": [
           {
             "item": "Forged Rapier"
           }
         ],
-        "id": "47609093",
-        "kind": "craft",
-        "order": 10,
+        "order": 9,
         "part": "Walkthrough",
         "receives": [
           "Bloodclaw Rapier"
         ],
-        "text": "Use the Thick Caustic Liquid in a forge with a Forged Rapier"
+        "text": "Forge Thick Caustic Liquid on a Forged Rapier",
+        "zone": "Erudin"
       },
       {
-        "gives": [
-          {
-            "item": "Thick Caustic Liquid"
-          },
+        "id": "47cda83b",
+        "kind": "craft",
+        "needs": [
           {
             "item": "Forged Scimitar"
           }
         ],
-        "id": "34371726",
-        "kind": "craft",
-        "order": 11,
+        "order": 10,
         "part": "Walkthrough",
         "receives": [
           "Bloodclaw Scimitar"
         ],
-        "text": "Use the Thick Caustic Liquid in a forge with a Forged Scimitar"
+        "text": "Forge Thick Caustic Liquid on a Forged Scimitar",
+        "zone": "Erudin"
       },
       {
-        "id": "e13e69fc",
+        "id": "d08beddd",
         "kind": "other",
-        "order": 12,
+        "order": 11,
         "part": "Walkthrough",
-        "text": "A Forged Warhammer does not work with the treatment"
+        "role": "advice",
+        "text": "Forged Warhammer does not work with the treatment"
       }
     ]
   },
@@ -286,10 +265,8 @@
     "pageRev": 170640,
     "prereqQuests": [],
     "problems": [
-      "The page says that as of 8/18/26 this quest cannot be completed on EQL and Collier is nowhere to be found in Erudin; the steps are written as the page has them.",
-      "The indifferent gate names no faction, and the 'too low' branch gives no standing.",
-      "The reply asks for an ancient poison sac; the list and the hand-in name it Ancient Venom Sack.",
-      "The turn-in is written as 'return to me with' in dialogue and has no separate hand-in line; it is read as a turn-in to Collier."
+      "The page says that as of 8/18/26 the quest cannot be completed on EQL because Collier is not in Erudin; the steps are read anyway.",
+      "The six forge steps are alternatives: one Forged weapon takes the treatment, and the page does not say which to choose beyond its notes."
     ],
     "steps": [
       {
@@ -297,47 +274,39 @@
         "npc": "Collier",
         "part": "Walkthrough",
         "say": "What is the proposition?",
-        "text": "Find Collier in the Vasty Deep Inn in Erudin and ask about the proposition",
+        "text": "Hail Collier at the top floor of the Vasty Deep Inn and ask the proposition",
+        "warn": "this quest is NOT able to be completed on EQL. Collier is nowhere to be found in Erudin",
         "zone": "Erudin"
       },
       {
-        "kind": "kill",
+        "kind": "loot",
         "npc": "Slyder the Ancient",
         "part": "Walkthrough",
         "receives": [
-          "Ancient Snake Fang"
-        ],
-        "text": "Kill Slyder the Ancient for an Ancient Snake Fang",
-        "zone": "Stonebrunt Mountains"
-      },
-      {
-        "kind": "kill",
-        "npc": "Slyder the Ancient",
-        "part": "Walkthrough",
-        "receives": [
+          "Ancient Snake Fang",
           "Ancient Venom Sack"
         ],
-        "text": "Kill Slyder the Ancient for an Ancient Venom Sack",
+        "text": "Obtain Ancient Snake Fang and Ancient Venom Sack from Slyder the Ancient",
         "zone": "Stonebrunt Mountains"
       },
       {
-        "kind": "kill",
+        "kind": "loot",
         "npc": "Venomous Spikefish",
         "part": "Walkthrough",
         "receives": [
           "Venomous Spikefish Poison Sac"
         ],
-        "text": "Kill a Venomous Spikefish for a Venomous Spikefish Poison Sac (extremely rare)",
+        "text": "Obtain a Venomous Spikefish Poison Sac from Venomous Spikefish (extremely rare)",
         "zone": "Kerra Island"
       },
       {
-        "kind": "kill",
+        "kind": "loot",
         "npc": "Heretic Invader",
         "part": "Walkthrough",
         "receives": [
           "Necromancer Blood"
         ],
-        "text": "Kill a Heretic Invader for Necromancer Blood",
+        "text": "Obtain Necromancer Blood from Heretic Invaders",
         "zone": "Stonebrunt Mountains"
       },
       {
@@ -388,115 +357,104 @@
         "receives": [
           "Thick Caustic Liquid"
         ],
-        "text": "Return the four items to Collier",
+        "text": "Hand the four ingredients to Collier; he gives a Thick Caustic Liquid",
         "zone": "Erudin"
       },
       {
-        "gives": [
-          {
-            "item": "Thick Caustic Liquid"
-          },
+        "kind": "craft",
+        "needs": [
           {
             "item": "Forged Battle Axe"
           }
         ],
-        "kind": "craft",
         "part": "Walkthrough",
         "receives": [
           "Bloodclaw Battle Axe"
         ],
-        "text": "Use the Thick Caustic Liquid in a forge with a Forged Battle Axe"
+        "text": "Forge Thick Caustic Liquid on a Forged Battle Axe",
+        "zone": "Erudin"
       },
       {
-        "gives": [
-          {
-            "item": "Thick Caustic Liquid"
-          },
+        "kind": "craft",
+        "needs": [
           {
             "item": "Forged Dagger"
           }
         ],
-        "kind": "craft",
         "part": "Walkthrough",
         "receives": [
           "Bloodclaw Dagger"
         ],
-        "text": "Use the Thick Caustic Liquid in a forge with a Forged Dagger"
+        "text": "Forge Thick Caustic Liquid on a Forged Dagger",
+        "zone": "Erudin"
       },
       {
-        "gives": [
-          {
-            "item": "Thick Caustic Liquid"
-          },
+        "kind": "craft",
+        "needs": [
           {
             "item": "Forged Long Sword"
           }
         ],
-        "kind": "craft",
         "part": "Walkthrough",
         "receives": [
           "Bloodclaw Long Sword"
         ],
-        "text": "Use the Thick Caustic Liquid in a forge with a Forged Long Sword (best ratio)"
+        "text": "Forge Thick Caustic Liquid on a Forged Long Sword (the best ratio)",
+        "zone": "Erudin"
       },
       {
-        "gives": [
-          {
-            "item": "Thick Caustic Liquid"
-          },
+        "kind": "craft",
+        "needs": [
           {
             "item": "Forged Mace"
           }
         ],
-        "kind": "craft",
         "part": "Walkthrough",
         "receives": [
           "Bloodclaw Mace"
         ],
-        "text": "Use the Thick Caustic Liquid in a forge with a Forged Mace (inferior, not a magic item)"
+        "text": "Forge Thick Caustic Liquid on a Forged Mace",
+        "zone": "Erudin"
       },
       {
-        "gives": [
-          {
-            "item": "Thick Caustic Liquid"
-          },
+        "kind": "craft",
+        "needs": [
           {
             "item": "Forged Rapier"
           }
         ],
-        "kind": "craft",
         "part": "Walkthrough",
         "receives": [
           "Bloodclaw Rapier"
         ],
-        "text": "Use the Thick Caustic Liquid in a forge with a Forged Rapier"
+        "text": "Forge Thick Caustic Liquid on a Forged Rapier",
+        "zone": "Erudin"
       },
       {
-        "gives": [
-          {
-            "item": "Thick Caustic Liquid"
-          },
+        "kind": "craft",
+        "needs": [
           {
             "item": "Forged Scimitar"
           }
         ],
-        "kind": "craft",
         "part": "Walkthrough",
         "receives": [
           "Bloodclaw Scimitar"
         ],
-        "text": "Use the Thick Caustic Liquid in a forge with a Forged Scimitar"
+        "text": "Forge Thick Caustic Liquid on a Forged Scimitar",
+        "zone": "Erudin"
       },
       {
         "kind": "other",
         "part": "Walkthrough",
-        "text": "A Forged Warhammer does not work with the treatment"
+        "role": "advice",
+        "text": "Forged Warhammer does not work with the treatment"
       }
     ],
-    "wikiFix": "Show the 'NOT able to be completed' status in the infobox, and add a Checklist section listing the four item sources, the turn-in to Collier and each forge."
+    "wikiFix": "Mark the six forge options as alternatives (for example 'Choose one:') in the Walkthrough."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reason": "missing",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "73352c63f4cf",
   "signals": [
     "uncoveredHandIn",
@@ -510,5 +468,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Show the 'NOT able to be completed' status in the infobox, and add a Checklist section listing the four item sources, the turn-in to Collier and each forge."
+  "wikiFix": "Mark the six forge options as alternatives (for example 'Choose one:') in the Walkthrough."
 }

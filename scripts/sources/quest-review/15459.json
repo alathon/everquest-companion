@@ -4,33 +4,33 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The page leaves the item name blank in both sentences; Bloodstone appears nowhere on the page, so the parser's hand-in is not supported. Read as two buy routes and an optional give to Tarn Visilin.",
+  "note": "The page names no item: both sentences have a blank where the item goes ('purchase the  from Mizr N`Mar', 'give Tarn Visilin a , which can be purchased'). The parser's Bloodstone is not on the page. The page is also tagged delete (not present in game).",
   "override": {
     "handIns": [],
     "steps": [
       {
-        "coin": "50 gp",
-        "id": "0d17ab13",
+        "coin": "50 gold",
+        "id": "b5b469fe",
         "kind": "buy",
         "npc": "Mizr N`Mar",
+        "optional": true,
         "order": 0,
-        "text": "Purchase the item from Mizr N`Mar to raise Beta Neutral faction",
-        "zone": "Neriak"
+        "part": "Walkthrough",
+        "text": "Purchase the item (name missing on the page) from Mizr N`Mar for 50 gp for a Beta Neutral faction boost"
       },
       {
         "coin": "5-7 gold",
-        "id": "1ee7cd68",
+        "id": "c8c00d8b",
         "kind": "buy",
         "npc": "Merchant Edina",
-        "optional": true,
         "order": 1,
-        "text": "Purchase the item from Merchant Edina for Tarn Visilin"
+        "part": "Walkthrough",
+        "text": "Buy the item (name missing on the page) a few steps away from Merchant Edina for 5-7 gold, the cheaper way"
       },
       {
         "id": "3a6c3b62",
         "kind": "give",
         "npc": "Tarn Visilin",
-        "optional": true,
         "order": 2,
         "text": "Give Bloodstone to Tarn Visilin"
       }
@@ -46,39 +46,37 @@
     "pageRev": 155520,
     "prereqQuests": [],
     "problems": [
-      "The item bought from Mizr N`Mar and the item given to Tarn Visilin are blank on the page (no item name is written).",
-      "The page carries the tag 'not present in game' yet gives steps for it.",
-      "No faction amount is stated for either route."
+      "Item name missing: 'Simply purchase the  from Mizr N`Mar for 50 gp' (blank between 'the' and 'from')",
+      "Item name missing: 'give Tarn Visilin a , which can be purchased' (blank between 'a' and ',')",
+      "Page is marked {{delete|not present in game}} and {{expand}}; the walkthrough is a stub",
+      "'A few steps away' from Merchant Edina does not say where Merchant Edina is"
     ],
     "steps": [
       {
-        "coin": "50 gp",
+        "coin": "50 gold",
         "kind": "buy",
         "npc": "Mizr N`Mar",
         "part": "Walkthrough",
-        "text": "Purchase the item from Mizr N`Mar to raise Beta Neutral faction",
-        "zone": "Neriak"
+        "text": "Purchase the item (name missing on the page) from Mizr N`Mar for 50 gp for a Beta Neutral faction boost"
+      },
+      {
+        "kind": "give",
+        "npc": "Tarn Visilin",
+        "part": "Walkthrough",
+        "text": "Give the item (name missing on the page) to Tarn Visilin for a cheaper Beta Neutral faction boost"
       },
       {
         "coin": "5-7 gold",
         "kind": "buy",
         "npc": "Merchant Edina",
-        "optional": true,
         "part": "Walkthrough",
-        "text": "Purchase the item from Merchant Edina for Tarn Visilin"
-      },
-      {
-        "kind": "give",
-        "npc": "Tarn Visilin",
-        "optional": true,
-        "part": "Walkthrough",
-        "text": "Give Tarn Visilin the item to raise Beta Neutral faction"
+        "text": "Buy the item (name missing on the page) a few steps away from Merchant Edina"
       }
     ],
-    "wikiFix": "Name the item in both sentences and remove or correct the 'not present in game' tag."
+    "wikiFix": "Name the item in both sentences (purchase from Mizr N`Mar, give to Tarn Visilin), or delete the page if the quest is not in game"
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "4a72be454b40",
   "signals": [
     "unaccountedItems"
@@ -89,5 +87,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Name the item in both sentences (the link is empty after 'purchase the' and 'give Tarn Visilin a') and remove or correct the 'not present in game' tag."
+  "wikiFix": "Name the item in both sentences (purchase from [[Mizr N`Mar]] for 50 gp; give [[Tarn Visilin]] a ___ bought near [[Merchant Edina]] for 5-7 gold), or delete the page if the quest is not in game."
 }

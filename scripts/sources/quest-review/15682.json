@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "'Go to Holana' is in the dialogue, but Holana has no location and is not linked or in the walkthrough. Cindl and Greta Terrilon have no zone name; the page gives only their positions. The Wanted Poster is not linked, so it is written as plain words here. The note 'You can start the quest here, if you so choose' under Cindl is unclear about whether Cindl starts the quest. The Qeynos route is listed as a run, with no zone for the bank beyond 'South Qeynos' in the Dun paragraph.",
+  "note": "Jinkus says 'Go to Holana' for work, but Holana is named nowhere else on the page; the steps follow Cindl and Greta instead. The Wanted Poster is written in plain words, not linked, and the reader used the name as the Dun line gives it.",
   "override": {
     "handIns": [
       {
@@ -21,38 +21,49 @@
     ],
     "steps": [
       {
-        "id": "5a2ae323",
-        "kind": "talk",
+        "id": "36a42e88",
+        "kind": "travel",
         "npc": "Jinkus Felligan",
         "order": 0,
         "part": "Walkthrough",
-        "say": "I am new to the shamans of justice.",
-        "text": "Talk to Jinkus Felligan and say you are new to the shamans of justice",
+        "text": "Find Jinkus Felligan inside the Temple of the Tribunal in Halas",
         "zone": "Halas"
       },
       {
-        "id": "1e883969",
-        "kind": "get",
-        "npc": "Cindl",
+        "id": "d756c75b",
+        "kind": "talk",
+        "npc": "Jinkus Felligan",
         "order": 1,
+        "part": "Walkthrough",
+        "say": "I will make a delivery.",
+        "text": "Say 'I will make a delivery.' to Jinkus Felligan",
+        "zone": "Halas"
+      },
+      {
+        "id": "594ab842",
+        "kind": "talk",
+        "npc": "Cindl",
+        "order": 2,
         "part": "Walkthrough",
         "receives": [
           "Mammoth Hide Parchment"
         ],
         "say": "I need a mammoth hide parchment.",
-        "text": "Get a Mammoth Hide Parchment from Cindl"
+        "text": "Ask Cindl for a mammoth hide parchment",
+        "zone": "Qeynos"
       },
       {
-        "id": "524c7856",
-        "kind": "get",
+        "id": "05a2fbdd",
+        "kind": "talk",
         "npc": "Greta Terrilon",
-        "order": 2,
+        "order": 3,
         "part": "Walkthrough",
         "receives": [
           "Vial of Datura Ink"
         ],
         "say": "I need some ink.",
-        "text": "Get a Vial of Datura Ink from Greta Terrilon"
+        "text": "Ask Greta Terrilon for some ink",
+        "zone": "Qeynos"
       },
       {
         "factions": [
@@ -85,23 +96,24 @@
             "item": "Mammoth Hide Parchment"
           }
         ],
-        "id": "6e7839bb",
+        "id": "a8257cb6",
         "kind": "give",
         "npc": "Jinkus Felligan",
-        "order": 3,
+        "order": 4,
         "part": "Walkthrough",
         "receives": [
           "Wanted Poster"
         ],
-        "text": "Hand the vial of ink and the parchment to Jinkus Felligan; he prepares the wanted poster",
+        "text": "Return to Jinkus Felligan and hand him the vial of ink and the parchment",
         "zone": "Halas"
       },
       {
-        "id": "cd1a64e0",
+        "id": "be368b77",
         "kind": "travel",
-        "order": 4,
+        "order": 5,
         "part": "Walkthrough",
-        "text": "Run to South Qeynos through Everfrost Peaks, Blackburrow, Qeynos Hills and North Qeynos",
+        "role": "action",
+        "text": "Make the run through Everfrost Peaks, Blackburrow, Qeynos Hills, and North Qeynos to the bank in South Qeynos",
         "zone": "South Qeynos"
       },
       {
@@ -110,15 +122,15 @@
             "item": "Wanted Poster"
           }
         ],
-        "id": "9a04bf00",
+        "id": "cb64795b",
         "kind": "give",
         "npc": "Dun",
-        "order": 5,
+        "order": 6,
         "part": "Walkthrough",
         "receives": [
           "List of Qeynos Most Wanted"
         ],
-        "text": "Hand the Wanted Poster to Dun at the bank",
+        "text": "Hand Dun the Wanted Poster",
         "zone": "South Qeynos"
       },
       {
@@ -149,15 +161,15 @@
             "item": "List of Qeynos Most Wanted"
           }
         ],
-        "id": "151f0c11",
+        "id": "cbcbcac0",
         "kind": "give",
         "npc": "Jinkus Felligan",
-        "order": 6,
+        "order": 7,
         "part": "Walkthrough",
         "receives": [
           "Initiate Symbol of the Tribunal"
         ],
-        "text": "Hand the List of Qeynos Most Wanted to Jinkus Felligan",
+        "text": "Hand Jinkus Felligan the List of Qeynos Most Wanted",
         "zone": "Halas"
       }
     ]
@@ -189,40 +201,46 @@
     "pageRev": 126926,
     "prereqQuests": [],
     "problems": [
-      "'Go to Holana' is in the dialogue, but Holana has no location and is not linked or in the walkthrough.",
-      "Cindl and Greta Terrilon have no zone name; the page gives only their positions.",
-      "The Wanted Poster is not linked, so it is written as plain words here.",
-      "The note 'You can start the quest here, if you so choose' under Cindl is unclear about whether Cindl starts the quest.",
-      "The Qeynos route is listed as a run, with no zone for the bank beyond 'South Qeynos' in the Dun paragraph."
+      "Jinkus says 'Go to Holana' for work, but Holana is named nowhere else on the page; the steps follow Cindl and Greta instead.",
+      "The Wanted Poster is written in plain words, not linked, and the reader used the name as the Dun line gives it."
     ],
     "steps": [
+      {
+        "kind": "travel",
+        "npc": "Jinkus Felligan",
+        "part": "Walkthrough",
+        "text": "Find Jinkus Felligan inside the Temple of the Tribunal in Halas",
+        "zone": "Halas"
+      },
       {
         "kind": "talk",
         "npc": "Jinkus Felligan",
         "part": "Walkthrough",
-        "say": "I am new to the shamans of justice.",
-        "text": "Talk to Jinkus Felligan and say you are new to the shamans of justice",
+        "say": "I will make a delivery.",
+        "text": "Say 'I will make a delivery.' to Jinkus Felligan",
         "zone": "Halas"
       },
       {
-        "kind": "get",
+        "kind": "talk",
         "npc": "Cindl",
         "part": "Walkthrough",
         "receives": [
           "Mammoth Hide Parchment"
         ],
         "say": "I need a mammoth hide parchment.",
-        "text": "Get a Mammoth Hide Parchment from Cindl"
+        "text": "Ask Cindl for a mammoth hide parchment",
+        "zone": "Qeynos"
       },
       {
-        "kind": "get",
+        "kind": "talk",
         "npc": "Greta Terrilon",
         "part": "Walkthrough",
         "receives": [
           "Vial of Datura Ink"
         ],
         "say": "I need some ink.",
-        "text": "Get a Vial of Datura Ink from Greta Terrilon"
+        "text": "Ask Greta Terrilon for some ink",
+        "zone": "Qeynos"
       },
       {
         "factions": [
@@ -261,13 +279,14 @@
         "receives": [
           "Wanted Poster"
         ],
-        "text": "Hand the vial of ink and the parchment to Jinkus Felligan; he prepares the wanted poster",
+        "text": "Return to Jinkus Felligan and hand him the vial of ink and the parchment",
         "zone": "Halas"
       },
       {
         "kind": "travel",
         "part": "Walkthrough",
-        "text": "Run to South Qeynos through Everfrost Peaks, Blackburrow, Qeynos Hills and North Qeynos",
+        "role": "action",
+        "text": "Make the run through Everfrost Peaks, Blackburrow, Qeynos Hills, and North Qeynos to the bank in South Qeynos",
         "zone": "South Qeynos"
       },
       {
@@ -282,7 +301,7 @@
         "receives": [
           "List of Qeynos Most Wanted"
         ],
-        "text": "Hand the Wanted Poster to Dun at the bank",
+        "text": "Hand Dun the Wanted Poster",
         "zone": "South Qeynos"
       },
       {
@@ -319,14 +338,14 @@
         "receives": [
           "Initiate Symbol of the Tribunal"
         ],
-        "text": "Hand the List of Qeynos Most Wanted to Jinkus Felligan",
+        "text": "Hand Jinkus Felligan the List of Qeynos Most Wanted",
         "zone": "Halas"
       }
     ],
-    "wikiFix": "Link Wanted Poster, give Holana's location or remove the Holana line, and name the zones for Cindl and Greta Terrilon."
+    "wikiFix": "Name Holana in a step or remove the Holana line, and link the Wanted Poster."
   },
-  "reason": "ambiguous",
-  "reviewedAt": "2026-12-03",
+  "reason": "prose",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "2e6ee7cc4575",
   "signals": [
     "walkthroughNoSteps"
@@ -339,5 +358,5 @@
     ]
   },
   "verdict": "override",
-  "wikiFix": "Link Wanted Poster, give Holana's location or remove the Holana line, and name the zones for Cindl and Greta Terrilon."
+  "wikiFix": "Name Holana in a step or remove the Holana line, and link the Wanted Poster."
 }

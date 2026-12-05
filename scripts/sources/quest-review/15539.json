@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "Two versions of Groflah: a higher level in North Freeport (second story of Groflah's Forger) and a lower level that spawns at night (9-9pm) in the Seafarer's Roost in East Freeport; the kill step does not say which one, and the zone is written as the link target Freeport for both. The Tumpy Tonics step does not say who receives the tonics or where they come from.",
+  "note": "Two versions of Groflah: a higher level in North Freeport (second story of Groflah's Forger) and a lower level that spawns at night in the Seafarer's Roost in East Freeport; the kill step names only the North Freeport one The Tumpy Tonics step is conditional ('may be necessary') and has no step number Faction receipts have no amounts Page says Lenka Stoutheart and Bronto Thudfoot are hostile in the Seafarer's Roost during the day but gives no way to avoid them",
   "override": {
     "handIns": [
       {
@@ -12,22 +12,24 @@
     ],
     "steps": [
       {
-        "id": "42d890f7",
+        "id": "e99cd8be",
         "kind": "talk",
         "npc": "Netuk Phenzon",
         "order": 0,
         "part": "Walkthrough",
         "say": "Hail, Netuk Phenzon",
-        "text": "Hail Netuk Phenzon and ask about the mission",
-        "zone": "Freeport"
+        "text": "Say hail to Netuk Phenzon in East Freeport",
+        "zone": "East Freeport"
       },
       {
-        "id": "dcf2353b",
-        "kind": "other",
+        "id": "03124201",
+        "kind": "talk",
+        "npc": "Netuk Phenzon",
         "order": 1,
         "part": "Walkthrough",
-        "text": "Lubricate Groflah with Tumpy Tonics if the tavern clientele require it",
-        "zone": "Freeport"
+        "say": "What mission?",
+        "text": "Ask Netuk Phenzon for the mission",
+        "zone": "East Freeport"
       },
       {
         "id": "a5a5003f",
@@ -38,8 +40,16 @@
           "Tattered Flier"
         ],
         "text": "Kill Groflah Steadirt",
-        "warn": "Beware entering the Seafarer's Roost during the daytime.",
-        "zone": "Freeport"
+        "warn": "Beware entering the Seafarer's Roost during the daytime",
+        "zone": "North Freeport"
+      },
+      {
+        "id": "e5295ff0",
+        "kind": "other",
+        "order": 3,
+        "part": "Walkthrough",
+        "text": "If needed, use Tumpy Tonics on Groflah so he drains his dragon and walks out to the docks",
+        "zone": "East Freeport"
       },
       {
         "factions": [
@@ -61,16 +71,16 @@
             "item": "Tattered Flier"
           }
         ],
-        "id": "bcb4bac2",
+        "id": "879d1cff",
         "kind": "give",
         "npc": "Netuk Phenzon",
-        "order": 3,
+        "order": 4,
         "part": "Walkthrough",
         "receives": [
           "Spell: Siphon Strength"
         ],
-        "text": "Hand the Tattered Flier back to Netuk Phenzon",
-        "zone": "Freeport"
+        "text": "Hand the Tattered Flier back to Netuk Phenzon in East Freeport",
+        "zone": "East Freeport"
       }
     ]
   },
@@ -92,8 +102,10 @@
     "pageRev": 124509,
     "prereqQuests": [],
     "problems": [
-      "Two versions of Groflah: a higher level in North Freeport (second story of Groflah's Forger) and a lower level that spawns at night (9-9pm) in the Seafarer's Roost in East Freeport; the kill step does not say which one, and the zone is written as the link target Freeport for both.",
-      "The Tumpy Tonics step does not say who receives the tonics or where they come from."
+      "Two versions of Groflah: a higher level in North Freeport (second story of Groflah's Forger) and a lower level that spawns at night in the Seafarer's Roost in East Freeport; the kill step names only the North Freeport one",
+      "The Tumpy Tonics step is conditional ('may be necessary') and has no step number",
+      "Faction receipts have no amounts",
+      "Page says Lenka Stoutheart and Bronto Thudfoot are hostile in the Seafarer's Roost during the day but gives no way to avoid them"
     ],
     "steps": [
       {
@@ -101,14 +113,16 @@
         "npc": "Netuk Phenzon",
         "part": "Walkthrough",
         "say": "Hail, Netuk Phenzon",
-        "text": "Hail Netuk Phenzon and ask about the mission",
-        "zone": "Freeport"
+        "text": "Say hail to Netuk Phenzon in East Freeport",
+        "zone": "East Freeport"
       },
       {
-        "kind": "other",
+        "kind": "talk",
+        "npc": "Netuk Phenzon",
         "part": "Walkthrough",
-        "text": "Lubricate Groflah with Tumpy Tonics if the tavern clientele require it",
-        "zone": "Freeport"
+        "say": "What mission?",
+        "text": "Ask Netuk Phenzon for the mission",
+        "zone": "East Freeport"
       },
       {
         "kind": "kill",
@@ -117,9 +131,15 @@
         "receives": [
           "Tattered Flier"
         ],
-        "text": "Kill Groflah and loot the Tattered Flier from his corpse",
-        "warn": "Beware entering the Seafarer's Roost during the daytime.",
-        "zone": "Freeport"
+        "text": "Kill Groflah Steadirt and loot the Tattered Flier from his corpse",
+        "warn": "Beware entering the Seafarer's Roost during the daytime",
+        "zone": "North Freeport"
+      },
+      {
+        "kind": "other",
+        "part": "Walkthrough",
+        "text": "If needed, use Tumpy Tonics on Groflah so he drains his dragon and walks out to the docks",
+        "zone": "East Freeport"
       },
       {
         "factions": [
@@ -147,14 +167,14 @@
         "receives": [
           "Spell: Siphon Strength"
         ],
-        "text": "Hand the Tattered Flier back to Netuk Phenzon",
-        "zone": "Freeport"
+        "text": "Hand the Tattered Flier back to Netuk Phenzon in East Freeport",
+        "zone": "East Freeport"
       }
     ],
-    "wikiFix": "Split the kill into two checklist steps, one per Groflah version naming its zone, and state who receives the Tumpy Tonics and where they come from."
+    "wikiFix": "Split the kill into two steps (North Freeport version and night Seafarer's Roost version), each with its zone"
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reason": "prose",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "59627ea86791",
   "validation": {
     "ok": true,
@@ -164,5 +184,5 @@
     ]
   },
   "verdict": "override",
-  "wikiFix": "Split the kill into two checklist steps, one per Groflah version naming its zone, and state who receives the Tumpy Tonics and where they come from."
+  "wikiFix": "Split the kill into two steps (North Freeport version and night Seafarer's Roost version), each with its zone"
 }

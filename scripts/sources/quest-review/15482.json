@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The Human Head identifies as Lyda's Head, with that spelling, per the page. Giz Dinree has two alternate lines, 'Tani sent me' and 'I was sent by Tani'; the say field uses the first. The Required Faction line names no faction. The Classes field lists Bard, Rogue and Shadow Knight; the steps do not say which class does which.",
+  "note": "The Human Head identifies as 'Lyda's Head' (misspelled on the page); the step uses the item name. The page's required-faction line names no faction. The page spells the NPC two ways: 'Tani N'Mar' in the hail line and 'Tani N`Mar' everywhere else.",
   "override": {
     "factionGates": [
       {
@@ -18,41 +18,42 @@
     ],
     "steps": [
       {
-        "id": "35bfbd74",
+        "id": "f9f7fc96",
         "kind": "talk",
         "npc": "Tani N`Mar",
         "order": 0,
         "part": "Walkthrough",
-        "say": "I am new to the Hall",
-        "text": "Tell Tani N'Mar you are new to the Hall",
-        "zone": "Neriak Third Gate"
+        "say": "I am new to the Hall.",
+        "text": "Hail Tani N`Mar and say you are new to the Hall",
+        "zone": "Neriak"
       },
       {
-        "id": "96391407",
+        "id": "04381e0f",
         "kind": "talk",
         "npc": "Tani N`Mar",
         "order": 1,
         "part": "Walkthrough",
-        "say": "I am ready to venture to Freeport",
-        "text": "Say you are ready to venture to Freeport",
-        "zone": "Neriak Third Gate"
+        "say": "I am ready to venture to Freeport.",
+        "text": "Tell Tani N`Mar you are ready to venture to Freeport",
+        "zone": "Neriak"
       },
       {
         "id": "3817d066",
         "kind": "travel",
         "order": 2,
         "part": "Walkthrough",
+        "role": "action",
         "text": "Find a way to the port of Freeport",
-        "zone": "Freeport"
+        "zone": "East Freeport"
       },
       {
-        "id": "8003a058",
+        "id": "119b5af5",
         "kind": "talk",
         "npc": "Giz Dinree",
         "order": 3,
         "part": "Walkthrough",
-        "say": "Tani sent me",
-        "text": "Find Giz Dinree between 9 PM and 5 AM and say you were sent by Tani",
+        "say": "I was sent by Tani",
+        "text": "Find Giz Dinree around the corner from the Seafarer's Roost between 9 PM and 5 AM and say Tani sent you",
         "zone": "East Freeport"
       },
       {
@@ -101,7 +102,7 @@
             "item": "Human Head"
           }
         ],
-        "id": "de8cac10",
+        "id": "a048ef40",
         "kind": "give",
         "npc": "Tani N`Mar",
         "order": 5,
@@ -109,8 +110,8 @@
         "receives": [
           "Cinctured Whip"
         ],
-        "text": "Hand Lyda's Head to Tani N'Mar at the Neriak Third Gate",
-        "zone": "Neriak Third Gate"
+        "text": "Take the Human Head to Tani N`Mar in Neriak Third Gate; she gives the Cinctured Whip",
+        "zone": "Neriak"
       }
     ]
   },
@@ -133,40 +134,40 @@
     "pageRev": 174581,
     "prereqQuests": [],
     "problems": [
-      "The Human Head identifies as Lyda's Head, with that spelling, per the page.",
-      "Giz Dinree has two alternate lines, 'Tani sent me' and 'I was sent by Tani'; the say field uses the first.",
-      "The Required Faction line names no faction.",
-      "The Classes field lists Bard, Rogue and Shadow Knight; the steps do not say which class does which."
+      "The Human Head identifies as 'Lyda's Head' (misspelled on the page); the step uses the item name.",
+      "The page's required-faction line names no faction.",
+      "The page spells the NPC two ways: 'Tani N'Mar' in the hail line and 'Tani N`Mar' everywhere else."
     ],
     "steps": [
       {
         "kind": "talk",
         "npc": "Tani N`Mar",
         "part": "Walkthrough",
-        "say": "I am new to the Hall",
-        "text": "Tell Tani N'Mar you are new to the Hall",
-        "zone": "Neriak Third Gate"
+        "say": "I am new to the Hall.",
+        "text": "Hail Tani N`Mar and say you are new to the Hall",
+        "zone": "Neriak"
       },
       {
         "kind": "talk",
         "npc": "Tani N`Mar",
         "part": "Walkthrough",
-        "say": "I am ready to venture to Freeport",
-        "text": "Say you are ready to venture to Freeport",
-        "zone": "Neriak Third Gate"
+        "say": "I am ready to venture to Freeport.",
+        "text": "Tell Tani N`Mar you are ready to venture to Freeport",
+        "zone": "Neriak"
       },
       {
         "kind": "travel",
         "part": "Walkthrough",
+        "role": "action",
         "text": "Find a way to the port of Freeport",
-        "zone": "Freeport"
+        "zone": "East Freeport"
       },
       {
         "kind": "talk",
         "npc": "Giz Dinree",
         "part": "Walkthrough",
-        "say": "Tani sent me",
-        "text": "Find Giz Dinree between 9 PM and 5 AM and say you were sent by Tani",
+        "say": "I was sent by Tani",
+        "text": "Find Giz Dinree around the corner from the Seafarer's Roost between 9 PM and 5 AM and say Tani sent you",
         "zone": "East Freeport"
       },
       {
@@ -219,14 +220,13 @@
         "receives": [
           "Cinctured Whip"
         ],
-        "text": "Hand Lyda's Head to Tani N'Mar at the Neriak Third Gate",
-        "zone": "Neriak Third Gate"
+        "text": "Take the Human Head to Tani N`Mar in Neriak Third Gate; she gives the Cinctured Whip",
+        "zone": "Neriak"
       }
-    ],
-    "wikiFix": "Name the faction in the Required Faction line and add a Checklist section for the talk, travel, kill and turn-in steps."
+    ]
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "c4ec5d6c9238",
   "signals": [
     "unaccountedItems",
@@ -239,5 +239,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Name the faction in the Required Faction line and add a Checklist section for the talk, travel, kill and turn-in steps."
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

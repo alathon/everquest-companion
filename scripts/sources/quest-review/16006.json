@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "Mammoth Meat is named in two zones (Eastern Wastes or Everfrost Peaks); the step names both and gives no single zone. The Chilled Berries mob is 'a tundra yeti' with no link on the page.",
+  "note": "Mammoth Meat is said to drop in Eastern Wastes or Everfrost Peaks; the step ties it to Eastern Wastes only Snow Bunny Stew is a baking recipe with no ingredients given Eastern Wastes and Dreadlands are not in Related Zones, which lists only Northern Plains of Karana Classes and Related NPCs are ?? in the infobox",
   "override": {
     "handIns": [
       {
@@ -18,37 +18,46 @@
     ],
     "steps": [
       {
-        "id": "6f6dc87b",
+        "id": "e978b0ab",
         "kind": "talk",
         "npc": "Quartermaster Nellian",
         "order": 0,
         "part": "Walkthrough",
-        "text": "Ask Quartermaster Nellian what help is needed",
+        "say": "What help?",
+        "text": "Talk to Quartermaster Nellian and ask 'What help?'",
         "zone": "Northern Plains of Karana"
       },
       {
-        "id": "5f8c0ae1",
+        "id": "cd164c8e",
         "kind": "loot",
         "order": 1,
         "part": "Walkthrough",
-        "text": "Get Mammoth Meat from mammoths in Eastern Wastes or Everfrost Peaks"
+        "receives": [
+          "Mammoth Meat"
+        ],
+        "text": "Collect Mammoth Meat from Mammoths in Eastern Wastes (or Everfrost Peaks)",
+        "zone": "Eastern Wastes"
       },
       {
-        "id": "c3022c31",
+        "id": "e3d73178",
         "kind": "craft",
         "order": 2,
         "part": "Walkthrough",
         "receives": [
           "Snow Bunny Stew"
         ],
-        "text": "Bake Snow Bunny Stew (baking recipe, trivial 68)"
+        "text": "Bake Snow Bunny Stew from the baking recipe (Trivial 68)"
       },
       {
-        "id": "87c9b699",
+        "id": "5d22b3d5",
         "kind": "loot",
+        "npc": "a tundra yeti",
         "order": 3,
         "part": "Walkthrough",
-        "text": "Get Chilled Berries from a tundra yeti",
+        "receives": [
+          "Chilled Berries"
+        ],
+        "text": "Collect Chilled Berries from a tundra yeti",
         "zone": "Dreadlands"
       },
       {
@@ -63,7 +72,7 @@
             "item": "Chilled Berries"
           }
         ],
-        "id": "6804d262",
+        "id": "722f895f",
         "kind": "give",
         "npc": "Quartermaster Nellian",
         "order": 4,
@@ -72,7 +81,8 @@
           "Aurillias' Winter Broth",
           "Holiday Gift"
         ],
-        "text": "Turn in Mammoth Meat, Snow Bunny Stew and Chilled Berries to Quartermaster Nellian"
+        "text": "Turn in the Mammoth Meat, Snow Bunny Stew and Chilled Berries to Quartermaster Nellian",
+        "zone": "Northern Plains of Karana"
       }
     ]
   },
@@ -96,21 +106,28 @@
     "pageRev": 32061,
     "prereqQuests": [],
     "problems": [
-      "Mammoth Meat is named in two zones (Eastern Wastes or Everfrost Peaks); the step names both and gives no single zone.",
-      "The Chilled Berries mob is 'a tundra yeti' with no link on the page."
+      "Mammoth Meat is said to drop in Eastern Wastes or Everfrost Peaks; the step ties it to Eastern Wastes only",
+      "Snow Bunny Stew is a baking recipe with no ingredients given",
+      "Eastern Wastes and Dreadlands are not in Related Zones, which lists only Northern Plains of Karana",
+      "Classes and Related NPCs are ?? in the infobox"
     ],
     "steps": [
       {
         "kind": "talk",
         "npc": "Quartermaster Nellian",
         "part": "Walkthrough",
-        "text": "Ask Quartermaster Nellian what help is needed",
+        "say": "What help?",
+        "text": "Talk to Quartermaster Nellian and ask 'What help?'",
         "zone": "Northern Plains of Karana"
       },
       {
         "kind": "loot",
         "part": "Walkthrough",
-        "text": "Get Mammoth Meat from mammoths in Eastern Wastes or Everfrost Peaks"
+        "receives": [
+          "Mammoth Meat"
+        ],
+        "text": "Collect Mammoth Meat from Mammoths in Eastern Wastes (or Everfrost Peaks)",
+        "zone": "Eastern Wastes"
       },
       {
         "kind": "craft",
@@ -118,12 +135,16 @@
         "receives": [
           "Snow Bunny Stew"
         ],
-        "text": "Bake Snow Bunny Stew (baking recipe, trivial 68)"
+        "text": "Bake Snow Bunny Stew from the baking recipe (Trivial 68)"
       },
       {
         "kind": "loot",
+        "npc": "a tundra yeti",
         "part": "Walkthrough",
-        "text": "Get Chilled Berries from a tundra yeti",
+        "receives": [
+          "Chilled Berries"
+        ],
+        "text": "Collect Chilled Berries from a tundra yeti",
         "zone": "Dreadlands"
       },
       {
@@ -145,13 +166,14 @@
           "Aurillias' Winter Broth",
           "Holiday Gift"
         ],
-        "text": "Turn in Mammoth Meat, Snow Bunny Stew and Chilled Berries to Quartermaster Nellian"
+        "text": "Turn in the Mammoth Meat, Snow Bunny Stew and Chilled Berries to Quartermaster Nellian",
+        "zone": "Northern Plains of Karana"
       }
     ],
-    "wikiFix": "Give each ingredient its own checklist line with one zone, and put the turn-in in a Checklist section."
+    "wikiFix": "Fill Related Zones with Eastern Wastes, Everfrost Peaks and Dreadlands, and give the Snow Bunny Stew ingredients on the page."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "23575ee36960",
   "signals": [
     "unaccountedItems",
@@ -163,5 +185,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Give each ingredient its own checklist line with one zone, and put the turn-in in a Checklist section."
+  "wikiFix": "Fill Related Zones with Eastern Wastes, Everfrost Peaks and Dreadlands, and give the Snow Bunny Stew ingredients on the page."
 }

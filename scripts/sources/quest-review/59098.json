@@ -1,10 +1,404 @@
 {
   "by": "ai",
   "models": [
-    "haiku",
-    "sonnet"
+    "haiku"
   ],
-  "note": "The checklist is complete and the parser read it in page order; the differences are only zone spellings (Lower Guk, Splitpaw Lair, Southern Karana) and an NPC name on two loot lines.",
+  "note": "The first suggested task ends in an ellipsis ('Quest for the Soulfire first, ending with...'), so the quest it must end on is not written. The Pestilent alternatives (Guard Shilster's Stout, Gharin's Note) are described in the walkthrough but are not steps here. The Heretics faction gate is named in the checklist and in the walkthrough, but the Jotayi turn-in carries no gate of its own. The Lord Grimrot step names the living version in the walkthrough only; the warn text is the walkthrough's line.",
+  "override": {
+    "steps": [
+      {
+        "id": "9e882156",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "SoulFire"
+          }
+        ],
+        "order": 0,
+        "part": "Suggested tasks to complete first",
+        "text": "Obtain a SoulFire via the Zimel's Blades (SoulFire) quest"
+      },
+      {
+        "id": "081775ce",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Dark Reaver"
+          }
+        ],
+        "npc": "A ghoul cavalier",
+        "order": 1,
+        "part": "Suggested tasks to complete first",
+        "text": "Obtain a Dark Reaver from A ghoul cavalier in Lower Guk",
+        "zone": "Lower Guk"
+      },
+      {
+        "gate": {
+          "faction": "Bloodsabers",
+          "standing": "Kindly",
+          "text": "Get Bloodsabers faction Kindly or higher"
+        },
+        "id": "d34d1d56",
+        "kind": "faction",
+        "order": 2,
+        "part": "Suggested tasks to complete first",
+        "role": "action",
+        "text": "Get Bloodsabers faction Kindly or higher; see below for tips"
+      },
+      {
+        "gate": {
+          "faction": "Heretics",
+          "standing": "Warmly",
+          "text": "Get Heretics faction Warmly or higher"
+        },
+        "id": "3c54278c",
+        "kind": "faction",
+        "order": 3,
+        "part": "Suggested tasks to complete first",
+        "role": "action",
+        "text": "Get Heretics faction Warmly or higher; see below for tips"
+      },
+      {
+        "gate": {
+          "faction": "Dismal Rage",
+          "standing": "Kindly",
+          "text": "Get Dismal Rage faction Kindly or higher"
+        },
+        "id": "f7bb7663",
+        "kind": "faction",
+        "order": 4,
+        "part": "Suggested tasks to complete first",
+        "role": "action",
+        "text": "Get Dismal Rage faction Kindly or higher; see below for tips"
+      },
+      {
+        "id": "fa3fd719",
+        "kind": "other",
+        "order": 5,
+        "part": "Get the Burning Soul of the Pious",
+        "role": "action",
+        "text": "Quest for the Soulfire first, ending with..."
+      },
+      {
+        "id": "83f53bcf",
+        "kind": "travel",
+        "npc": "Brother Hayle",
+        "order": 6,
+        "part": "Get the Burning Soul of the Pious",
+        "text": "Find Brother Hayle in the Splitpaw Lair prison area (#6 on the map)",
+        "zone": "Splitpaw Lair"
+      },
+      {
+        "id": "afed1845",
+        "kind": "kill",
+        "npc": "Brother Hayle",
+        "order": 7,
+        "part": "Get the Burning Soul of the Pious",
+        "receives": [
+          "Burning Soul of the Pious"
+        ],
+        "text": "Kill Hayle for the Soul"
+      },
+      {
+        "id": "3f3075a8",
+        "kind": "other",
+        "order": 8,
+        "part": "Get the Burning Soul of the Pious",
+        "text": "Right-click the Burning Soul of the Pious to get the text."
+      },
+      {
+        "gate": {
+          "faction": "Bloodsabers",
+          "standing": "Kindly",
+          "text": "Make sure you have Kindly faction with Bloodsabers"
+        },
+        "id": "b9d7c12f",
+        "kind": "faction",
+        "order": 9,
+        "part": "Get the Pestilence Scythe (with soul) and the Burning Soul of the Pestilent",
+        "role": "advice",
+        "text": "Make sure you have Kindly faction with Bloodsabers"
+      },
+      {
+        "id": "03a66598",
+        "kind": "travel",
+        "npc": "Lord Grimrot",
+        "order": 10,
+        "part": "Get the Pestilence Scythe (with soul) and the Burning Soul of the Pestilent",
+        "text": "Find Lord Grimrot in Southern Karana - MUST BE THE LIVING VERSION!",
+        "zone": "Southern Karana"
+      },
+      {
+        "factions": [
+          {
+            "amount": 100,
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "amount": -15,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "amount": 10,
+            "faction": "Opal Darkbriar",
+            "up": true
+          },
+          {
+            "amount": -25,
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Dark Reaver"
+          },
+          {
+            "item": "Burning Soul of the Pious"
+          }
+        ],
+        "id": "ba657ab5",
+        "kind": "give",
+        "npc": "Lord Grimrot",
+        "order": 11,
+        "part": "Get the Pestilence Scythe (with soul) and the Burning Soul of the Pestilent",
+        "text": "Give Lord Grimrot Dark Reaver and the clicked Burning Soul of the Pious",
+        "warn": "The turn-in requires the living version."
+      },
+      {
+        "id": "40111e79",
+        "kind": "other",
+        "order": 12,
+        "part": "Get the Pestilence Scythe (with soul) and the Burning Soul of the Pestilent",
+        "text": "Right-click the Burning Soul of the Pious he hands you back - make sure it does not have any text in the chat window; if it does, your turn-in did not work (probably due to faction) !",
+        "warn": "if it does, your turn-in did not work (probably due to faction)"
+      },
+      {
+        "id": "3453ce2b",
+        "kind": "kill",
+        "npc": "Lord Grimrot",
+        "order": 13,
+        "part": "Get the Pestilence Scythe (with soul) and the Burning Soul of the Pestilent",
+        "text": "Kill Lord Grimrot"
+      },
+      {
+        "id": "0b47984f",
+        "kind": "loot",
+        "order": 14,
+        "part": "Get the Pestilence Scythe (with soul) and the Burning Soul of the Pestilent",
+        "receives": [
+          "Pestilence Scythe"
+        ],
+        "text": "Loot Pestilence Scythe - the one with charges"
+      },
+      {
+        "id": "bc1b5650",
+        "kind": "loot",
+        "order": 15,
+        "part": "Get the Pestilence Scythe (with soul) and the Burning Soul of the Pestilent",
+        "receives": [
+          "Burning Soul of the Pestilent"
+        ],
+        "text": "Loot Burning Soul of the Pestilent and right-click it to see the text"
+      },
+      {
+        "gate": {
+          "faction": "Heretics",
+          "standing": "Warmly",
+          "text": "Make sure you have Warmly faction with Heretics"
+        },
+        "id": "2261ce6c",
+        "kind": "faction",
+        "order": 16,
+        "part": "Get the Burning Soul of the Virtuous",
+        "role": "advice",
+        "text": "Make sure you have Warmly faction with Heretics"
+      },
+      {
+        "id": "b6151f38",
+        "kind": "travel",
+        "npc": "Jotayi Ibupran",
+        "order": 17,
+        "part": "Get the Burning Soul of the Virtuous",
+        "text": "Find Jotayi Ibupran in Paineel, on the Necromancer Guild balcony",
+        "zone": "Paineel"
+      },
+      {
+        "factions": [
+          {
+            "amount": 100,
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "amount": -100,
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "amount": -100,
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "amount": -100,
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "amount": -100,
+            "faction": "Crimson Hands",
+            "up": false
+          },
+          {
+            "amount": -10,
+            "faction": "Kerra Isle",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Pestilence Scythe"
+          },
+          {
+            "item": "Burning Soul of the Pestilent"
+          }
+        ],
+        "id": "30697321",
+        "kind": "give",
+        "npc": "Jotayi Ibupran",
+        "order": 18,
+        "part": "Get the Burning Soul of the Virtuous",
+        "text": "Give Jotayi Ibupran Pestilence Scythe (the one with charges and no item lore) and Burning Soul of the Pestilent"
+      },
+      {
+        "id": "cf27065f",
+        "kind": "other",
+        "order": 19,
+        "part": "Get the Burning Soul of the Virtuous",
+        "role": "advice",
+        "text": "Make sure you are keyed up to Island 4 in Plane of Sky",
+        "zone": "Plane of Sky"
+      },
+      {
+        "id": "4e885b78",
+        "kind": "travel",
+        "npc": "Dason Goldblade",
+        "order": 20,
+        "part": "Get the Burning Soul of the Virtuous",
+        "text": "Find Dason Goldblade in Plane of Sky Efreeti Chamber (quest room)",
+        "zone": "Plane of Sky"
+      },
+      {
+        "coin": "500 platinum",
+        "id": "fdbbc078",
+        "kind": "give",
+        "npc": "Dason Goldblade",
+        "order": 21,
+        "part": "Get the Burning Soul of the Virtuous",
+        "text": "Give Dason Goldblade 500pp to spawn Inte Akera inside the Windmill on Island 4 - be quick, he will eventually despawn .",
+        "warn": "he will eventually despawn",
+        "zone": "Plane of Sky"
+      },
+      {
+        "id": "61f7c0fd",
+        "kind": "other",
+        "order": 22,
+        "part": "Get the Burning Soul of the Virtuous",
+        "role": "action",
+        "text": "Invis and run up to the Windmill on Island 4"
+      },
+      {
+        "id": "0d407c75",
+        "kind": "kill",
+        "npc": "Inte Akera",
+        "order": 23,
+        "part": "Get the Burning Soul of the Virtuous",
+        "receives": [
+          "Burning Soul of the Virtuous"
+        ],
+        "text": "Kill Inte Akera and loot the Burning Soul of the Virtuous."
+      },
+      {
+        "id": "15d16d34",
+        "kind": "other",
+        "order": 24,
+        "part": "Get the Burning Soul of the Virtuous",
+        "text": "Right-click the Burning Soul of the Virtuous to get the text."
+      },
+      {
+        "gate": {
+          "faction": "Dismal Rage",
+          "standing": "Kindly",
+          "text": "Make sure you have Kindly faction with Dismal Rage"
+        },
+        "id": "4135684c",
+        "kind": "faction",
+        "order": 25,
+        "part": "Get the Torrid Corruptor",
+        "role": "advice",
+        "text": "Make sure you have Kindly faction with Dismal Rage"
+      },
+      {
+        "id": "6531a51c",
+        "kind": "travel",
+        "npc": "Luxio Nulsis",
+        "order": 26,
+        "part": "Get the Torrid Corruptor",
+        "text": "Find Luxio Nulsis in the East Freeport Shadow Knight spell vendor basement area",
+        "zone": "East Freeport"
+      },
+      {
+        "factions": [
+          {
+            "amount": 100,
+            "faction": "Dismal Rage",
+            "up": true
+          },
+          {
+            "amount": -15,
+            "faction": "Knights of Truth",
+            "up": false
+          },
+          {
+            "amount": 20,
+            "faction": "Opal Darkbriar",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Burning Soul of the Pious"
+          },
+          {
+            "item": "Burning Soul of the Pestilent"
+          },
+          {
+            "item": "Burning Soul of the Virtuous"
+          },
+          {
+            "item": "SoulFire"
+          }
+        ],
+        "id": "c8d5f132",
+        "kind": "give",
+        "npc": "Luxio Nulsis",
+        "order": 27,
+        "part": "Get the Torrid Corruptor",
+        "receives": [
+          "Torrid Corruptor"
+        ],
+        "text": "Give Luxio Nulsis the three Souls and Soulfire"
+      }
+    ]
+  },
   "page": "The Torrid Corruptor",
   "pageRev": 172945,
   "pageid": 59098,
@@ -42,10 +436,10 @@
       "Zimel's Blades (SoulFire)"
     ],
     "problems": [
-      "Lord Grimrot's zone is 'Southern Karana' in the checklist and 'South Karana' in the walkthrough.",
-      "The Brother Hayle murder applies only to a Paladin and Shadowknight loadout; the page does not say what other classes get.",
-      "Bone Chips, Fire Beetle Eye and Spiderling Silk appear only as tips for Dismal Rage (Assist the Great Xelha), not as steps or hand-ins.",
-      "The walkthrough section is empty; the quest detail sits under the burning-soul headings."
+      "The first suggested task ends in an ellipsis ('Quest for the Soulfire first, ending with...'), so the quest it must end on is not written.",
+      "The Pestilent alternatives (Guard Shilster's Stout, Gharin's Note) are described in the walkthrough but are not steps here.",
+      "The Heretics faction gate is named in the checklist and in the walkthrough, but the Jotayi turn-in carries no gate of its own.",
+      "The Lord Grimrot step names the living version in the walkthrough only; the warn text is the walkthrough's line."
     ],
     "steps": [
       {
@@ -67,7 +461,7 @@
         ],
         "npc": "A ghoul cavalier",
         "part": "Suggested tasks to complete first",
-        "text": "Obtain a Dark Reaver from a ghoul cavalier in Lower Guk",
+        "text": "Obtain a Dark Reaver from A ghoul cavalier in Lower Guk",
         "zone": "Lower Guk"
       },
       {
@@ -78,7 +472,8 @@
         },
         "kind": "faction",
         "part": "Suggested tasks to complete first",
-        "text": "Get Bloodsabers faction Kindly or higher (see tips below)"
+        "role": "action",
+        "text": "Get Bloodsabers faction Kindly or higher"
       },
       {
         "gate": {
@@ -88,7 +483,8 @@
         },
         "kind": "faction",
         "part": "Suggested tasks to complete first",
-        "text": "Get Heretics faction Warmly or higher (see tips below)"
+        "role": "action",
+        "text": "Get Heretics faction Warmly or higher"
       },
       {
         "gate": {
@@ -98,12 +494,14 @@
         },
         "kind": "faction",
         "part": "Suggested tasks to complete first",
-        "text": "Get Dismal Rage faction Kindly or higher (see tips below)"
+        "role": "action",
+        "text": "Get Dismal Rage faction Kindly or higher"
       },
       {
         "kind": "other",
         "part": "Get the Burning Soul of the Pious",
-        "text": "Quest for the Soulfire first, ending with the murder of Brother Hayle (only if the loadout has Paladin and Shadowknight)"
+        "role": "action",
+        "text": "Quest for the Soulfire first, ending with the line cut off on the page"
       },
       {
         "kind": "travel",
@@ -134,6 +532,7 @@
         },
         "kind": "faction",
         "part": "Get the Pestilence Scythe (with soul) and the Burning Soul of the Pestilent",
+        "role": "advice",
         "text": "Make sure you have Kindly faction with Bloodsabers"
       },
       {
@@ -144,6 +543,33 @@
         "zone": "Southern Karana"
       },
       {
+        "factions": [
+          {
+            "amount": 100,
+            "faction": "Bloodsabers",
+            "up": true
+          },
+          {
+            "amount": -15,
+            "faction": "Guards of Qeynos",
+            "up": false
+          },
+          {
+            "amount": 10,
+            "faction": "Opal Darkbriar",
+            "up": true
+          },
+          {
+            "amount": -25,
+            "faction": "Priests of Life",
+            "up": false
+          },
+          {
+            "amount": 5,
+            "faction": "Corrupt Qeynos Guards",
+            "up": true
+          }
+        ],
         "gives": [
           {
             "item": "Dark Reaver"
@@ -155,12 +581,14 @@
         "kind": "give",
         "npc": "Lord Grimrot",
         "part": "Get the Pestilence Scythe (with soul) and the Burning Soul of the Pestilent",
-        "text": "Give Lord Grimrot the Dark Reaver and the clicked Burning Soul of the Pious"
+        "text": "Give Lord Grimrot the Dark Reaver and the clicked Burning Soul of the Pious",
+        "warn": "The turn-in requires the living version."
       },
       {
         "kind": "other",
         "part": "Get the Pestilence Scythe (with soul) and the Burning Soul of the Pestilent",
-        "text": "Right-click the Burning Soul of the Pious he hands back; it must show no text in chat, otherwise the turn-in failed (probably faction)"
+        "text": "Right-click the Burning Soul of the Pious he hands you back; if the chat window shows text, the turn-in did not work",
+        "warn": "if it does, your turn-in did not work (probably due to faction)"
       },
       {
         "kind": "kill",
@@ -170,16 +598,14 @@
       },
       {
         "kind": "loot",
-        "npc": "Lord Grimrot",
         "part": "Get the Pestilence Scythe (with soul) and the Burning Soul of the Pestilent",
         "receives": [
           "Pestilence Scythe"
         ],
-        "text": "Loot the Pestilence Scythe with charges"
+        "text": "Loot the Pestilence Scythe that has charges"
       },
       {
         "kind": "loot",
-        "npc": "Lord Grimrot",
         "part": "Get the Pestilence Scythe (with soul) and the Burning Soul of the Pestilent",
         "receives": [
           "Burning Soul of the Pestilent"
@@ -194,16 +620,49 @@
         },
         "kind": "faction",
         "part": "Get the Burning Soul of the Virtuous",
+        "role": "advice",
         "text": "Make sure you have Warmly faction with Heretics"
       },
       {
         "kind": "travel",
         "npc": "Jotayi Ibupran",
         "part": "Get the Burning Soul of the Virtuous",
-        "text": "Find Jotayi Ibupran on the Necromancer Guild balcony in Paineel",
+        "text": "Find Jotayi Ibupran on the Necromancer Guild balcony",
         "zone": "Paineel"
       },
       {
+        "factions": [
+          {
+            "amount": 100,
+            "faction": "Heretics",
+            "up": true
+          },
+          {
+            "amount": -100,
+            "faction": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "amount": -100,
+            "faction": "Gate Callers",
+            "up": false
+          },
+          {
+            "amount": -100,
+            "faction": "Craftkeepers",
+            "up": false
+          },
+          {
+            "amount": -100,
+            "faction": "Crimson Hands",
+            "up": false
+          },
+          {
+            "amount": -10,
+            "faction": "Kerra Isle",
+            "up": false
+          }
+        ],
         "gives": [
           {
             "item": "Pestilence Scythe"
@@ -215,31 +674,35 @@
         "kind": "give",
         "npc": "Jotayi Ibupran",
         "part": "Get the Burning Soul of the Virtuous",
-        "text": "Give Jotayi Ibupran the Pestilence Scythe (with charges, no item lore) and the Burning Soul of the Pestilent"
+        "text": "Give Jotayi Ibupran the Pestilence Scythe (the one with charges and no item lore) and the Burning Soul of the Pestilent"
       },
       {
         "kind": "other",
         "part": "Get the Burning Soul of the Virtuous",
+        "role": "advice",
         "text": "Make sure you are keyed up to Island 4 in the Plane of Sky",
-        "zone": "The Plane of Sky"
+        "zone": "Plane of Sky"
       },
       {
         "kind": "travel",
         "npc": "Dason Goldblade",
         "part": "Get the Burning Soul of the Virtuous",
         "text": "Find Dason Goldblade in the Plane of Sky Efreeti Chamber (quest room)",
-        "zone": "The Plane of Sky"
+        "zone": "Plane of Sky"
       },
       {
         "coin": "500 platinum",
         "kind": "give",
         "npc": "Dason Goldblade",
         "part": "Get the Burning Soul of the Virtuous",
-        "text": "Give Dason Goldblade 500 platinum to spawn Inte Akera inside the Windmill on Island 4; be quick, he will despawn"
+        "text": "Give Dason Goldblade 500pp to spawn Inte Akera inside the Windmill on Island 4; be quick",
+        "warn": "he will eventually despawn",
+        "zone": "Plane of Sky"
       },
       {
         "kind": "other",
         "part": "Get the Burning Soul of the Virtuous",
+        "role": "action",
         "text": "Invis and run up to the Windmill on Island 4"
       },
       {
@@ -249,7 +712,7 @@
         "receives": [
           "Burning Soul of the Virtuous"
         ],
-        "text": "Kill Inte Akera and loot the Burning Soul of the Virtuous; in a group the soul is linked to whoever turned in the 500 platinum"
+        "text": "Kill Inte Akera and loot the Burning Soul of the Virtuous"
       },
       {
         "kind": "other",
@@ -264,16 +727,34 @@
         },
         "kind": "faction",
         "part": "Get the Torrid Corruptor",
+        "role": "advice",
         "text": "Make sure you have Kindly faction with Dismal Rage"
       },
       {
         "kind": "travel",
         "npc": "Luxio Nulsis",
         "part": "Get the Torrid Corruptor",
-        "text": "Find Luxio Nulsis in the East Freeport Shadow Knight spell vendor basement area; he will not answer a hail, so tell him 'I still seek guidance'",
+        "text": "Find Luxio Nulsis in the East Freeport Shadow Knight spell vendor basement area",
         "zone": "East Freeport"
       },
       {
+        "factions": [
+          {
+            "amount": 100,
+            "faction": "Dismal Rage",
+            "up": true
+          },
+          {
+            "amount": -15,
+            "faction": "Knights of Truth",
+            "up": false
+          },
+          {
+            "amount": 20,
+            "faction": "Opal Darkbriar",
+            "up": true
+          }
+        ],
         "gives": [
           {
             "item": "Burning Soul of the Pious"
@@ -297,13 +778,20 @@
         "text": "Give Luxio Nulsis the three Souls and the Soulfire"
       }
     ],
-    "wikiFix": "Use one spelling for Lord Grimrot's zone, add a Hand-ins section, and list the Assist the Great Xelha faction tip as a step."
+    "wikiFix": "Finish the cut-off line 'Quest for the Soulfire first, ending with...' with the step it must end on."
   },
-  "reviewedAt": "2026-12-02",
+  "reason": "prose",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "d0917f1af0ee",
   "signals": [
     "proseSteps",
     "unaccountedItems"
   ],
-  "verdict": "agrees"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Finish the cut-off line 'Quest for the Soulfire first, ending with...' with the step it must end on."
 }

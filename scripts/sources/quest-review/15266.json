@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The checklist names Greater Lightstone, Griffon Eye, Ice Giant Toes and Brain of the Ishva Mal with no source; the page does not say where to get them. The Khrix Fritchoff gate says he accepts at dubious but names no faction. The Avatar of Dread spawns 'in a nearby room' with no zone or location given. The Khrix Fritchoff and Nivold Predd steps have no hail or greeting line in the checklist, only in the walkthrough.",
+  "note": "The checklist gives no source for the Brain of the Ishva Mal, Griffon Eye or Ice Giant Toes; the walkthrough names none of them. The walkthrough says the powder comes from a gnome necromancer, but the step has it dropping from Khrix`s Abomination; the necromancer is not named. The Walkthrough says 'a Griffon' and 'An Ice Giant' are related NPCs but does not say where to find them. Minimum level is 40 (Group).",
   "override": {
     "giverLoc": {
       "x": 518,
@@ -66,33 +66,14 @@
         "text": "Powder of Reanimation"
       },
       {
-        "id": "256305a7",
+        "id": "b4713a7f",
         "kind": "talk",
         "npc": "Nivold Predd",
         "order": 5,
         "part": "Walkthrough",
         "say": "summoning of Dread",
-        "text": "Ask Nivold Predd about the summoning of Dread",
+        "text": "Hail Nivold Predd in the Tabernacle of Terror and say \"summoning of Dread\" to learn the reagents",
         "zone": "Paineel"
-      },
-      {
-        "id": "a9a33ba7",
-        "kind": "talk",
-        "npc": "Nivold Predd",
-        "order": 6,
-        "part": "Walkthrough",
-        "say": "powder of reanimation",
-        "text": "Ask Nivold Predd about the powder of reanimation",
-        "zone": "Paineel"
-      },
-      {
-        "id": "c73ddba8",
-        "kind": "travel",
-        "npc": "Khrix Fritchoff",
-        "order": 7,
-        "part": "Walkthrough",
-        "text": "Travel to Unrest and find Khrix Fritchoff on the second floor (595, 61)",
-        "zone": "Unrest"
       },
       {
         "factions": [
@@ -126,25 +107,25 @@
             "item": "Greater Lightstone"
           }
         ],
-        "id": "5ccb3e6e",
+        "id": "193d39b2",
         "kind": "give",
         "npc": "Khrix Fritchoff",
-        "order": 8,
+        "order": 6,
         "part": "Walkthrough",
-        "text": "Give Greater Lightstone to Khrix Fritchoff; Khrix's Abomination spawns in the room behind his closet",
-        "zone": "Unrest"
+        "text": "Give Khrix Fritchoff a Greater Lightstone to spawn Khrix`s Abomination in the room behind his closet",
+        "zone": "The Estate of Unrest"
       },
       {
-        "id": "5fa5c2e6",
-        "kind": "kill",
+        "id": "ea5be713",
+        "kind": "loot",
         "npc": "Khrix`s Abomination",
-        "order": 9,
+        "order": 7,
         "part": "Walkthrough",
         "receives": [
           "Powder of Reanimation"
         ],
-        "text": "Kill Khrix's Abomination in the next room to the north and loot Powder of Reanimation",
-        "zone": "Unrest"
+        "text": "Kill Khrix`s Abomination in the next room to the north and loot the Powder of Reanimation",
+        "zone": "The Estate of Unrest"
       },
       {
         "factions": [
@@ -193,15 +174,15 @@
             "item": "Brain of the Ishva Mal"
           }
         ],
-        "id": "fd01b3b1",
+        "id": "dda4d449",
         "kind": "give",
         "npc": "Nivold Predd",
-        "order": 10,
+        "order": 8,
         "part": "Walkthrough",
         "receives": [
           "Mundane Shield"
         ],
-        "text": "Return to Paineel and hand in the Powder of Reanimation, Griffon Eye, Ice Giant Toes and Brain of the Ishva Mal to Nivold Predd",
+        "text": "Return to Paineel and hand the Powder of Reanimation, Griffon Eye, Ice Giant Toes and Brain of the Ishva Mal to Nivold Predd to receive a Mundane Shield",
         "zone": "Paineel"
       },
       {
@@ -242,15 +223,15 @@
             "item": "Mundane Shield"
           }
         ],
-        "id": "9a063a47",
+        "id": "4dacfe0f",
         "kind": "give",
         "npc": "Avatar of Dread",
-        "order": 11,
+        "order": 9,
         "part": "Walkthrough",
         "receives": [
           "Dread Forged Shield"
         ],
-        "text": "Give the Mundane Shield to the Avatar of Dread"
+        "text": "Give the Mundane Shield to the Avatar of Dread to receive a Dread Forged Shield"
       }
     ]
   },
@@ -287,10 +268,10 @@
     "pageRev": 180573,
     "prereqQuests": [],
     "problems": [
-      "The checklist names Greater Lightstone, Griffon Eye, Ice Giant Toes and Brain of the Ishva Mal with no source; the page does not say where to get them.",
-      "The Khrix Fritchoff gate says he accepts at dubious but names no faction.",
-      "The Avatar of Dread spawns 'in a nearby room' with no zone or location given.",
-      "The Khrix Fritchoff and Nivold Predd steps have no hail or greeting line in the checklist, only in the walkthrough."
+      "The checklist gives no source for the Brain of the Ishva Mal, Griffon Eye or Ice Giant Toes; the walkthrough names none of them.",
+      "The walkthrough says the powder comes from a gnome necromancer, but the step has it dropping from Khrix`s Abomination; the necromancer is not named.",
+      "The Walkthrough says 'a Griffon' and 'An Ice Giant' are related NPCs but does not say where to find them.",
+      "Minimum level is 40 (Group)."
     ],
     "steps": [
       {
@@ -301,7 +282,7 @@
           }
         ],
         "part": "Checklist",
-        "text": "Brain of the Ishva Mal"
+        "text": "Obtain the Brain of the Ishva Mal"
       },
       {
         "kind": "get",
@@ -311,7 +292,7 @@
           }
         ],
         "part": "Checklist",
-        "text": "Greater Lightstone"
+        "text": "Obtain a Greater Lightstone"
       },
       {
         "kind": "get",
@@ -321,7 +302,7 @@
           }
         ],
         "part": "Checklist",
-        "text": "Griffon Eye"
+        "text": "Obtain a Griffon Eye"
       },
       {
         "kind": "get",
@@ -331,7 +312,7 @@
           }
         ],
         "part": "Checklist",
-        "text": "Ice Giant Toes"
+        "text": "Obtain Ice Giant Toes"
       },
       {
         "kind": "get",
@@ -341,30 +322,15 @@
           }
         ],
         "part": "Checklist",
-        "text": "Powder of Reanimation"
+        "text": "Obtain Powder of Reanimation"
       },
       {
         "kind": "talk",
         "npc": "Nivold Predd",
         "part": "Walkthrough",
         "say": "summoning of Dread",
-        "text": "Ask Nivold Predd about the summoning of Dread",
+        "text": "Hail Nivold Predd in the Tabernacle of Terror and say \"summoning of Dread\" to learn the reagents",
         "zone": "Paineel"
-      },
-      {
-        "kind": "talk",
-        "npc": "Nivold Predd",
-        "part": "Walkthrough",
-        "say": "powder of reanimation",
-        "text": "Ask Nivold Predd about the powder of reanimation",
-        "zone": "Paineel"
-      },
-      {
-        "kind": "travel",
-        "npc": "Khrix Fritchoff",
-        "part": "Walkthrough",
-        "text": "Travel to Unrest and find Khrix Fritchoff on the second floor (595, 61)",
-        "zone": "Unrest"
       },
       {
         "factions": [
@@ -401,18 +367,18 @@
         "kind": "give",
         "npc": "Khrix Fritchoff",
         "part": "Walkthrough",
-        "text": "Give Greater Lightstone to Khrix Fritchoff; Khrix's Abomination spawns in the room behind his closet",
-        "zone": "Unrest"
+        "text": "Give Khrix Fritchoff a Greater Lightstone to spawn Khrix`s Abomination in the room behind his closet",
+        "zone": "The Estate of Unrest"
       },
       {
-        "kind": "kill",
+        "kind": "loot",
         "npc": "Khrix`s Abomination",
         "part": "Walkthrough",
         "receives": [
           "Powder of Reanimation"
         ],
-        "text": "Kill Khrix's Abomination in the next room to the north and loot Powder of Reanimation",
-        "zone": "Unrest"
+        "text": "Kill Khrix`s Abomination in the next room to the north and loot the Powder of Reanimation",
+        "zone": "The Estate of Unrest"
       },
       {
         "factions": [
@@ -467,7 +433,7 @@
         "receives": [
           "Mundane Shield"
         ],
-        "text": "Return to Paineel and hand in the Powder of Reanimation, Griffon Eye, Ice Giant Toes and Brain of the Ishva Mal to Nivold Predd",
+        "text": "Return to Paineel and hand the Powder of Reanimation, Griffon Eye, Ice Giant Toes and Brain of the Ishva Mal to Nivold Predd to receive a Mundane Shield",
         "zone": "Paineel"
       },
       {
@@ -514,13 +480,13 @@
         "receives": [
           "Dread Forged Shield"
         ],
-        "text": "Give the Mundane Shield to the Avatar of Dread"
+        "text": "Give the Mundane Shield to the Avatar of Dread to receive a Dread Forged Shield"
       }
     ],
-    "wikiFix": "Add the source (NPC and zone) under each checklist item, or say which items come from which mob."
+    "wikiFix": "Add a source line under each checklist item (for example Griffon Eye: from a Griffon in Northern Karana), and name the gnome necromancer."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "129be6230acc",
   "signals": [
     "getNeverHandedIn"
@@ -531,5 +497,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add the source (NPC and zone) under each checklist item, or say which items come from which mob."
+  "wikiFix": "Add a source line under each checklist item (for example Griffon Eye: from a Griffon in Northern Karana), and name the gnome necromancer."
 }

@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The page does not say which goblin drops the Frostmas Baubles. The Related NPCs and Classes fields are '??'.",
+  "note": "The goblins that drop Frostmas Baubles are not named; the Collect line says only 'goblins' Classes and Related NPCs are ?? in the infobox The GM event The Cracking of the Icestar is linked but nothing on the page says what it does for this quest",
   "override": {
     "handIns": [
       {
@@ -13,20 +13,27 @@
     ],
     "steps": [
       {
-        "id": "f0b90be5",
+        "id": "c9667c00",
         "kind": "talk",
         "npc": "Merry Snowgleam",
         "order": 0,
         "part": "Walkthrough",
-        "text": "Agree to help recover the Frostmas decorations",
+        "say": "I will help recover it.",
+        "text": "Talk to Merry Snowgleam and say 'I will help recover it.'",
         "zone": "East Commonlands"
       },
       {
-        "id": "201f0d30",
-        "kind": "loot",
+        "id": "54fed783",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Frostmas Baubles"
+          }
+        ],
         "order": 1,
         "part": "Walkthrough",
-        "text": "Collect three Frostmas Baubles from goblins",
+        "text": "Collect three Frostmas Baubles from goblins in Runnyeye Citadel",
         "zone": "Runnyeye Citadel"
       },
       {
@@ -36,7 +43,7 @@
             "item": "Frostmas Baubles"
           }
         ],
-        "id": "284da0fa",
+        "id": "a0c5e09b",
         "kind": "give",
         "npc": "Merry Snowgleam",
         "order": 2,
@@ -45,7 +52,8 @@
           "Gnome Shaped Cookie",
           "Holiday Gift"
         ],
-        "text": "Turn in three Frostmas Baubles to Merry Snowgleam"
+        "text": "Turn in the three Frostmas Baubles to Merry Snowgleam",
+        "zone": "East Commonlands"
       }
     ]
   },
@@ -64,21 +72,29 @@
     "pageRev": 32073,
     "prereqQuests": [],
     "problems": [
-      "The page does not say which goblin drops the Frostmas Baubles.",
-      "The Related NPCs and Classes fields are '??'."
+      "The goblins that drop Frostmas Baubles are not named; the Collect line says only 'goblins'",
+      "Classes and Related NPCs are ?? in the infobox",
+      "The GM event The Cracking of the Icestar is linked but nothing on the page says what it does for this quest"
     ],
     "steps": [
       {
         "kind": "talk",
         "npc": "Merry Snowgleam",
         "part": "Walkthrough",
-        "text": "Agree to help recover the Frostmas decorations",
+        "say": "I will help recover it.",
+        "text": "Talk to Merry Snowgleam and say 'I will help recover it.'",
         "zone": "East Commonlands"
       },
       {
-        "kind": "loot",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Frostmas Baubles"
+          }
+        ],
         "part": "Walkthrough",
-        "text": "Collect three Frostmas Baubles from goblins",
+        "text": "Collect three Frostmas Baubles from goblins in Runnyeye Citadel",
         "zone": "Runnyeye Citadel"
       },
       {
@@ -95,13 +111,14 @@
           "Gnome Shaped Cookie",
           "Holiday Gift"
         ],
-        "text": "Turn in three Frostmas Baubles to Merry Snowgleam"
+        "text": "Turn in the three Frostmas Baubles to Merry Snowgleam",
+        "zone": "East Commonlands"
       }
     ],
-    "wikiFix": "Add a Checklist section: collect 3 Frostmas Baubles from goblins in Runnyeye Citadel; turn them in to Merry Snowgleam."
+    "wikiFix": "Name the goblin mob(s) that carry Frostmas Baubles in the Collect line, and fill the Classes and Related NPCs fields."
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reason": "prose",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "b8363f5d9bf8",
   "signals": [
     "unaccountedItems",
@@ -113,5 +130,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section: collect 3 Frostmas Baubles from goblins in Runnyeye Citadel; turn them in to Merry Snowgleam."
+  "wikiFix": "Name the goblin mob(s) that carry Frostmas Baubles in the Collect line, and fill the Classes and Related NPCs fields."
 }

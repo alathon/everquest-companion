@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The page hands in the bag (Bag of Ice Necklaces); it does not say the Empty Bag is handed in separately. The reward is '3-5 gold from Lysbith McNaff and a minor item'; the item is not named.",
+  "note": "The page says to return the Empty Bag once filled and combined, and the hand-in names the Bag of Ice Necklaces; it does not say whether the Empty Bag itself is handed in The reward is '3-5 gold' and 'a minor item'; the minor item is not named The kill step names four mob types and no single NPC",
   "override": {
     "giverLoc": {
       "x": -410,
@@ -11,7 +11,7 @@
     },
     "steps": [
       {
-        "id": "fe3a0f1a",
+        "id": "7281ac92",
         "kind": "talk",
         "npc": "Lysbith McNaff",
         "order": 0,
@@ -19,32 +19,39 @@
         "receives": [
           "Empty Bag"
         ],
-        "text": "Agree to protect the pass for Lysbith McNaff",
+        "say": "I will protect the pass.",
+        "text": "Talk through Lysbith McNaff's dialogue and say 'I will protect the pass.'",
         "zone": "Halas"
       },
       {
-        "id": "b7e48600",
-        "kind": "loot",
-        "order": 1,
-        "part": "Walkthrough",
-        "text": "Kill ice goblins in Everfrost Peaks and loot Goblin Ice Necklaces",
-        "zone": "Everfrost Peaks"
-      },
-      {
-        "id": "f4b6889a",
-        "kind": "craft",
+        "id": "0cf7c1ba",
+        "kind": "kill",
         "needs": [
           {
             "count": 6,
             "item": "Goblin Ice Necklace"
           }
         ],
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Kill ice goblin whelps, scouts, divers and casters in Everfrost Peaks and loot Goblin Ice Necklaces into the bag",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "gives": [
+          {
+            "count": 6,
+            "item": "Goblin Ice Necklace"
+          }
+        ],
+        "id": "ff308e53",
+        "kind": "craft",
         "order": 2,
         "part": "Walkthrough",
         "receives": [
           "Bag of Ice Necklaces"
         ],
-        "text": "Combine six Goblin Ice Necklace in the Empty Bag to craft a Bag of Ice Necklaces"
+        "text": "Combine six Goblin Ice Necklaces in the bag to make a Bag of Ice Necklaces"
       },
       {
         "factions": [
@@ -79,12 +86,21 @@
             "item": "Bag of Ice Necklaces"
           }
         ],
-        "id": "ff1c5c65",
+        "id": "dcddbbce",
         "kind": "give",
         "npc": "Lysbith McNaff",
         "order": 3,
         "part": "Walkthrough",
-        "text": "Hand the Bag of Ice Necklaces to Lysbith McNaff"
+        "text": "Hand the Bag of Ice Necklaces in to Lysbith McNaff",
+        "zone": "Halas"
+      },
+      {
+        "id": "c24378f4",
+        "kind": "other",
+        "order": 4,
+        "part": "Walkthrough",
+        "role": "advice",
+        "text": "Leads to the Gnoll Bounty quest"
       }
     ]
   },
@@ -112,8 +128,9 @@
     "pageRev": 174905,
     "prereqQuests": [],
     "problems": [
-      "The page hands in the bag (Bag of Ice Necklaces); it does not say the Empty Bag is handed in separately.",
-      "The reward is '3-5 gold from Lysbith McNaff and a minor item'; the item is not named."
+      "The page says to return the Empty Bag once filled and combined, and the hand-in names the Bag of Ice Necklaces; it does not say whether the Empty Bag itself is handed in",
+      "The reward is '3-5 gold' and 'a minor item'; the minor item is not named",
+      "The kill step names four mob types and no single NPC"
     ],
     "steps": [
       {
@@ -123,17 +140,12 @@
         "receives": [
           "Empty Bag"
         ],
-        "text": "Agree to protect the pass for Lysbith McNaff",
+        "say": "I will protect the pass.",
+        "text": "Talk through Lysbith McNaff's dialogue and say 'I will protect the pass.'",
         "zone": "Halas"
       },
       {
-        "kind": "loot",
-        "part": "Walkthrough",
-        "text": "Kill ice goblins in Everfrost Peaks and loot Goblin Ice Necklaces",
-        "zone": "Everfrost Peaks"
-      },
-      {
-        "kind": "craft",
+        "kind": "kill",
         "needs": [
           {
             "count": 6,
@@ -141,10 +153,22 @@
           }
         ],
         "part": "Walkthrough",
+        "text": "Kill ice goblin whelps, scouts, divers and casters in Everfrost Peaks and loot Goblin Ice Necklaces into the bag",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "gives": [
+          {
+            "count": 6,
+            "item": "Goblin Ice Necklace"
+          }
+        ],
+        "kind": "craft",
+        "part": "Walkthrough",
         "receives": [
           "Bag of Ice Necklaces"
         ],
-        "text": "Combine six Goblin Ice Necklace in the Empty Bag to craft a Bag of Ice Necklaces"
+        "text": "Combine six Goblin Ice Necklaces in the bag to make a Bag of Ice Necklaces"
       },
       {
         "factions": [
@@ -182,13 +206,20 @@
         "kind": "give",
         "npc": "Lysbith McNaff",
         "part": "Walkthrough",
-        "text": "Hand the Bag of Ice Necklaces to Lysbith McNaff"
+        "text": "Hand the Bag of Ice Necklaces in to Lysbith McNaff",
+        "zone": "Halas"
+      },
+      {
+        "kind": "other",
+        "part": "Walkthrough",
+        "role": "advice",
+        "text": "Leads to the Gnoll Bounty quest"
       }
     ],
-    "wikiFix": "Add a Checklist section: talk to Lysbith (receive Empty Bag); kill ice goblins in Everfrost Peaks and loot 6 Goblin Ice Necklace; combine into a Bag of Ice Necklaces; hand it to Lysbith McNaff."
+    "wikiFix": "Make the hand-in line name one item: the combined Bag of Ice Necklaces, or the Empty Bag if that is what Lysbith takes."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "0b7e31998cd2",
   "signals": [
     "uncoveredHandIn",
@@ -201,5 +232,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section: talk to Lysbith (receive Empty Bag); kill ice goblins in Everfrost Peaks and loot 6 Goblin Ice Necklace; combine into a Bag of Ice Necklaces; hand it to Lysbith McNaff."
+  "wikiFix": "Make the hand-in line name one item: the combined Bag of Ice Necklaces, or the Empty Bag if that is what Lysbith takes."
 }

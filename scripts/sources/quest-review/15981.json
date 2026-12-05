@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The hand-in line says 'bring me black shadow tunic' with no number; the 3 appears only in the sentence about how the tunics are obtained. The kill names no NPC and no zone; 'young members of Greenblood shadowknights' is plain text, not a link. The page links the Guild Summons and Greenblood Shadowknight Tunic quests as the way to get the tunics; it does not say whether they are prerequisites or steps of this quest. The infobox names Innothule Swamp as a related zone, but the walkthrough names no zone for the Greenblood kills.",
+  "note": "The secret mission is named but never described; Treskar's last line ('Maybe Treskar give you [secret mission]') leaves the next step unknown Treskar's last line has a doubled quote ('Treskar says 'Treskar says ...') and no closing quote The hunt step and the Ogre quest step give no zone The one-sentence route to 3 Black Shadow Tunic does not say whether the 3 tunics are one turn-in or several",
   "override": {
     "handIns": [
       {
@@ -17,38 +17,35 @@
     ],
     "steps": [
       {
-        "id": "75f0fea0",
+        "id": "bcb2f0ef",
         "kind": "talk",
         "npc": "Treskar",
         "order": 0,
         "part": "Walkthrough",
         "say": "I sent by Hukulk",
-        "text": "Hail Treskar and say you were sent by Hukulk",
+        "text": "Talk to Treskar and say 'I sent by Hukulk'",
         "zone": "Grobb"
       },
       {
-        "id": "25164262",
+        "id": "277e2883",
         "kind": "kill",
         "order": 1,
         "part": "Walkthrough",
-        "text": "Hunt young members of the Greenblood shadowknights"
+        "role": "action",
+        "text": "Hunt young members of Greenblood shadowknights"
       },
       {
-        "id": "edbe433e",
-        "kind": "other",
+        "id": "a5e418ec",
+        "kind": "get",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Black Shadow Tunic"
+          }
+        ],
         "order": 2,
         "part": "Walkthrough",
-        "text": "Complete Guild Summons - Murdunk's Palace on 3 different ogres"
-      },
-      {
-        "id": "f11acdcd",
-        "kind": "other",
-        "order": 3,
-        "part": "Walkthrough",
-        "receives": [
-          "Black Shadow Tunic"
-        ],
-        "text": "Complete Greenblood Shadowknight Tunic 3 times, for 3 Black Shadow Tunic"
+        "text": "Get 3 Black Shadow Tunic: do Guild Summons - Murdunk's Palace on 3 different Ogres, then complete Greenblood Shadowknight Tunic 3 times"
       },
       {
         "factions": [
@@ -75,12 +72,12 @@
             "item": "Black Shadow Tunic"
           }
         ],
-        "id": "da7cc75a",
+        "id": "d3d7988c",
         "kind": "give",
         "npc": "Treskar",
-        "order": 4,
+        "order": 3,
         "part": "Walkthrough",
-        "text": "Bring Black Shadow Tunic to Treskar",
+        "text": "Bring Treskar the Black Shadow Tunics",
         "zone": "Grobb"
       }
     ]
@@ -103,10 +100,10 @@
       "Greenblood Shadowknight Tunic"
     ],
     "problems": [
-      "The hand-in line says 'bring me black shadow tunic' with no number; the 3 appears only in the sentence about how the tunics are obtained.",
-      "The kill names no NPC and no zone; 'young members of Greenblood shadowknights' is plain text, not a link.",
-      "The page links the Guild Summons and Greenblood Shadowknight Tunic quests as the way to get the tunics; it does not say whether they are prerequisites or steps of this quest.",
-      "The infobox names Innothule Swamp as a related zone, but the walkthrough names no zone for the Greenblood kills."
+      "The secret mission is named but never described; Treskar's last line ('Maybe Treskar give you [secret mission]') leaves the next step unknown",
+      "Treskar's last line has a doubled quote ('Treskar says 'Treskar says ...') and no closing quote",
+      "The hunt step and the Ogre quest step give no zone",
+      "The one-sentence route to 3 Black Shadow Tunic does not say whether the 3 tunics are one turn-in or several"
     ],
     "steps": [
       {
@@ -114,26 +111,25 @@
         "npc": "Treskar",
         "part": "Walkthrough",
         "say": "I sent by Hukulk",
-        "text": "Hail Treskar and say you were sent by Hukulk",
+        "text": "Talk to Treskar and say 'I sent by Hukulk'",
         "zone": "Grobb"
       },
       {
         "kind": "kill",
         "part": "Walkthrough",
-        "text": "Hunt young members of the Greenblood shadowknights"
+        "role": "action",
+        "text": "Hunt young members of Greenblood shadowknights"
       },
       {
-        "kind": "other",
-        "part": "Walkthrough",
-        "text": "Complete Guild Summons - Murdunk's Palace on 3 different ogres"
-      },
-      {
-        "kind": "other",
-        "part": "Walkthrough",
-        "receives": [
-          "Black Shadow Tunic"
+        "kind": "get",
+        "needs": [
+          {
+            "count": 3,
+            "item": "Black Shadow Tunic"
+          }
         ],
-        "text": "Complete Greenblood Shadowknight Tunic 3 times, for 3 Black Shadow Tunic"
+        "part": "Walkthrough",
+        "text": "Get 3 Black Shadow Tunic: do Guild Summons - Murdunk's Palace on 3 different Ogres, then complete Greenblood Shadowknight Tunic 3 times"
       },
       {
         "factions": [
@@ -163,14 +159,14 @@
         "kind": "give",
         "npc": "Treskar",
         "part": "Walkthrough",
-        "text": "Bring Black Shadow Tunic to Treskar",
+        "text": "Bring Treskar the Black Shadow Tunics",
         "zone": "Grobb"
       }
     ],
-    "wikiFix": "Add a Checklist section: talk to Treskar, complete Guild Summons on 3 ogres, complete Greenblood Shadowknight Tunic 3 times, then hand in 3 Black Shadow Tunic to Treskar."
+    "wikiFix": "Add a Checklist section: 3 x Guild Summons - Murdunk's Palace on Ogres, 3 x Greenblood Shadowknight Tunic, then turn in 3 Black Shadow Tunic to Treskar."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "0da7e30bb994",
   "validation": {
     "ok": true,
@@ -178,5 +174,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section: talk to Treskar, complete Guild Summons on 3 ogres, complete Greenblood Shadowknight Tunic 3 times, then hand in 3 Black Shadow Tunic to Treskar."
+  "wikiFix": "Add a Checklist section: 3 x Guild Summons - Murdunk's Palace on Ogres, 3 x Greenblood Shadowknight Tunic, then turn in 3 Black Shadow Tunic to Treskar."
 }

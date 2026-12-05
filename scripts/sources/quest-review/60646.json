@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The walkthrough says the Cargo Clockwork appears to depart at 7am, may not leave on the same day in every difficulty, and is marked 'Needs further verification'. The Notes say each bandit always drops a Fine Steel Dagger, and Hector, Jerald and Renaldo wield the Katana, Rapier and Spear respectively; no walkthrough step lists these drops. The Notes describe a Highway Protector's Mask as a past reward; the walkthrough says Jarah is out of masks. The Notes describe the escort failing and the clockwork walking back; no failure step is written. Minimum Level and Required Faction are '?' in the infobox.",
+  "note": "The Cargo Clockwork departs at 7am per the walkthrough, which says it needs further verification; Jarah Reskan says the shipment runs at eight in the morning. The Fine Steel items are listed as bandit drops in the Notes section, not in the Walkthrough; they are read on the kill steps from there. The Notes describe the Highway Protector's Mask and faction hits as part of a past release and not in the current walkthrough, so none are read.",
   "override": {
     "handIns": [
       {
@@ -18,52 +18,45 @@
     ],
     "steps": [
       {
-        "id": "6a51ffbd",
+        "id": "4efbbc1a",
         "kind": "talk",
         "npc": "Jarah Reskan",
         "order": 0,
         "part": "Walkthrough",
-        "say": "Hail, Jarah Reskan",
-        "text": "Speak with Jarah Reskan",
+        "say": "warrior",
+        "text": "Hail Jarah Reskan and say you are a warrior",
         "zone": "Ak'Anon"
       },
       {
-        "id": "aae04df7",
+        "id": "4f611b48",
         "kind": "talk",
         "npc": "Jarah Reskan",
         "order": 1,
         "part": "Walkthrough",
-        "say": "warrior",
-        "text": "Say warrior to Jarah Reskan",
+        "say": "bandit",
+        "text": "Ask Jarah Reskan about the bandits",
         "zone": "Ak'Anon"
       },
       {
-        "id": "eccdb40a",
-        "kind": "talk",
-        "npc": "Jarah Reskan",
+        "id": "32c6291e",
+        "kind": "travel",
+        "npc": "Cargo Clockwork",
         "order": 2,
         "part": "Walkthrough",
-        "say": "bandit",
-        "text": "Say bandit to Jarah Reskan to learn of the highwaymen",
-        "zone": "Ak'Anon"
-      },
-      {
-        "id": "17a5a3d4",
-        "kind": "other",
-        "order": 3,
-        "part": "Walkthrough",
-        "text": "Escort the Cargo Clockwork to the windmills and back",
-        "warn": "This trio of bandits is very strong.",
+        "text": "Escort the Cargo Clockwork from Ak'Anon to the windmills and back",
+        "warn": "The bandits will ambush the Cargo Clockwork as it returns from the windmills",
         "zone": "Steamfont Mountains"
       },
       {
         "id": "ec8f7a2e",
         "kind": "kill",
         "npc": "Hector the highway bandit",
-        "order": 4,
+        "order": 3,
         "part": "Walkthrough",
         "receives": [
-          "Hector's Severed Head"
+          "Hector's Severed Head",
+          "Fine Steel Dagger",
+          "Fine Steel Katana"
         ],
         "text": "Kill Hector the highway bandit",
         "zone": "Steamfont Mountains"
@@ -72,10 +65,12 @@
         "id": "1882b7b2",
         "kind": "kill",
         "npc": "Renaldo the highway bandit",
-        "order": 5,
+        "order": 4,
         "part": "Walkthrough",
         "receives": [
-          "Renaldo's Severed Head"
+          "Renaldo's Severed Head",
+          "Fine Steel Dagger",
+          "Fine Steel Spear"
         ],
         "text": "Kill Renaldo the highway bandit",
         "zone": "Steamfont Mountains"
@@ -84,10 +79,12 @@
         "id": "1228077f",
         "kind": "kill",
         "npc": "Jerald the highway bandit",
-        "order": 6,
+        "order": 5,
         "part": "Walkthrough",
         "receives": [
-          "Jerald's Severed Head"
+          "Jerald's Severed Head",
+          "Fine Steel Dagger",
+          "Fine Steel Rapier"
         ],
         "text": "Kill Jerald the highway bandit",
         "zone": "Steamfont Mountains"
@@ -104,12 +101,12 @@
             "item": "Jerald's Severed Head"
           }
         ],
-        "id": "bea08d50",
+        "id": "2cdca1ed",
         "kind": "give",
         "npc": "Jarah Reskan",
-        "order": 7,
+        "order": 6,
         "part": "Walkthrough",
-        "text": "Hand all three heads to Jarah Reskan",
+        "text": "Hand all three severed heads to Jarah Reskan",
         "zone": "Ak'Anon"
       }
     ]
@@ -134,27 +131,17 @@
     "pageRev": 178069,
     "prereqQuests": [],
     "problems": [
-      "The walkthrough says the Cargo Clockwork appears to depart at 7am, may not leave on the same day in every difficulty, and is marked 'Needs further verification'.",
-      "The Notes say each bandit always drops a Fine Steel Dagger, and Hector, Jerald and Renaldo wield the Katana, Rapier and Spear respectively; no walkthrough step lists these drops.",
-      "The Notes describe a Highway Protector's Mask as a past reward; the walkthrough says Jarah is out of masks.",
-      "The Notes describe the escort failing and the clockwork walking back; no failure step is written.",
-      "Minimum Level and Required Faction are '?' in the infobox."
+      "The Cargo Clockwork departs at 7am per the walkthrough, which says it needs further verification; Jarah Reskan says the shipment runs at eight in the morning.",
+      "The Fine Steel items are listed as bandit drops in the Notes section, not in the Walkthrough; they are read on the kill steps from there.",
+      "The Notes describe the Highway Protector's Mask and faction hits as part of a past release and not in the current walkthrough, so none are read."
     ],
     "steps": [
       {
         "kind": "talk",
         "npc": "Jarah Reskan",
         "part": "Walkthrough",
-        "say": "Hail, Jarah Reskan",
-        "text": "Speak with Jarah Reskan",
-        "zone": "Ak'Anon"
-      },
-      {
-        "kind": "talk",
-        "npc": "Jarah Reskan",
-        "part": "Walkthrough",
         "say": "warrior",
-        "text": "Say warrior to Jarah Reskan",
+        "text": "Hail Jarah Reskan and say you are a warrior",
         "zone": "Ak'Anon"
       },
       {
@@ -162,14 +149,15 @@
         "npc": "Jarah Reskan",
         "part": "Walkthrough",
         "say": "bandit",
-        "text": "Say bandit to Jarah Reskan to learn of the highwaymen",
+        "text": "Ask Jarah Reskan about the bandits",
         "zone": "Ak'Anon"
       },
       {
-        "kind": "other",
+        "kind": "travel",
+        "npc": "Cargo Clockwork",
         "part": "Walkthrough",
-        "text": "Escort the Cargo Clockwork to the windmills and back",
-        "warn": "This trio of bandits is very strong.",
+        "text": "Escort the Cargo Clockwork from Ak'Anon to the windmills and back",
+        "warn": "The bandits will ambush the Cargo Clockwork as it returns from the windmills",
         "zone": "Steamfont Mountains"
       },
       {
@@ -177,7 +165,9 @@
         "npc": "Hector the highway bandit",
         "part": "Walkthrough",
         "receives": [
-          "Hector's Severed Head"
+          "Hector's Severed Head",
+          "Fine Steel Dagger",
+          "Fine Steel Katana"
         ],
         "text": "Kill Hector the highway bandit",
         "zone": "Steamfont Mountains"
@@ -187,7 +177,9 @@
         "npc": "Renaldo the highway bandit",
         "part": "Walkthrough",
         "receives": [
-          "Renaldo's Severed Head"
+          "Renaldo's Severed Head",
+          "Fine Steel Dagger",
+          "Fine Steel Spear"
         ],
         "text": "Kill Renaldo the highway bandit",
         "zone": "Steamfont Mountains"
@@ -197,7 +189,9 @@
         "npc": "Jerald the highway bandit",
         "part": "Walkthrough",
         "receives": [
-          "Jerald's Severed Head"
+          "Jerald's Severed Head",
+          "Fine Steel Dagger",
+          "Fine Steel Rapier"
         ],
         "text": "Kill Jerald the highway bandit",
         "zone": "Steamfont Mountains"
@@ -217,14 +211,14 @@
         "kind": "give",
         "npc": "Jarah Reskan",
         "part": "Walkthrough",
-        "text": "Hand all three heads to Jarah Reskan",
+        "text": "Hand all three severed heads to Jarah Reskan",
         "zone": "Ak'Anon"
       }
     ],
-    "wikiFix": "Add a Checklist section (speak, escort, three kills, head turn-in) and move the Fine Steel drop lines into the kill steps."
+    "wikiFix": "Give the departure time one value with its source, or mark it unverified in the Walkthrough."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "980c073a7d14",
   "signals": [
     "unaccountedItems"
@@ -235,5 +229,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section (speak, escort, three kills, head turn-in) and move the Fine Steel drop lines into the kill steps."
+  "wikiFix": "Give the departure time one value with its source, or mark it unverified in the Walkthrough."
 }

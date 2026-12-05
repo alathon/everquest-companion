@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The infobox reward says Blackburrow Stout; the receipt line and required items say Black Burrow Stout. The page's note that the other guard hits are probably 1 is the author's estimate, not a receipt, so it is not entered. The preparation advice (Scale or SoW, STR, an illusion, Faction Tricks) is not entered as steps. The page says Guard Shilster sometimes wanders to the South Karana bridge; no zone is given for that spot.",
+  "note": "Description says the Corrupt guards faction hit is 1 'and most likely for the others too', but the receipt lines show +5 for Corrupt Qeynos Guards Description's 'Apprehensive' and 'Indifferent' range figures are an anecdote, not a standing requirement Step 1 and Step 2 are advice on bank and gear; the page states no required item for them Faction Tricks is linked but not identified as an NPC or a guide",
   "override": {
     "giverLoc": {
       "x": -2764,
@@ -11,20 +11,38 @@
     },
     "steps": [
       {
-        "id": "fe4bd2f7",
+        "id": "771181d9",
         "kind": "other",
         "order": 0,
         "part": "Walkthrough",
-        "text": "Exchange platinum into as much gold as you are willing to spend at a bank in the Karanas"
+        "role": "action",
+        "text": "Exchange platinum at a bank for as much gold as you will spend, and clear your bags to reduce weight"
       },
       {
-        "id": "56ea78cb",
-        "kind": "talk",
-        "npc": "Guard Shilster",
+        "id": "f4fb6065",
+        "kind": "other",
         "order": 1,
         "part": "Walkthrough",
+        "role": "action",
+        "text": "Request SoW/Scale and STR, and an Illusion if KOS; consult Faction Tricks for help"
+      },
+      {
+        "id": "1266bb6d",
+        "kind": "travel",
+        "npc": "Guard Shilster",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Find Guard Shilster at loc 1380, -2764 in the NorthEast corner of the Northern Plains of Karana",
+        "zone": "Northern Plains of Karana"
+      },
+      {
+        "id": "077c727e",
+        "kind": "talk",
+        "npc": "Guard Shilster",
+        "order": 3,
+        "part": "Walkthrough",
         "say": "Hail, Guard Shilster",
-        "text": "Find Guard Shilster in the NorthEast corner of Northern Plains of Karana (loc 1380, -2764) and say hail",
+        "text": "Say hail to Guard Shilster",
         "zone": "Northern Plains of Karana"
       },
       {
@@ -59,13 +77,11 @@
         "id": "799465c4",
         "kind": "give",
         "npc": "Guard Shilster",
-        "order": 2,
+        "order": 4,
         "receives": [
           "Black Burrow Stout"
         ],
-        "text": "Give 5 gold to Guard Shilster",
-        "warn": "Don't get caught though because it is considered contraband",
-        "zone": "Northern Plains of Karana"
+        "text": "Give 5 gold to Guard Shilster"
       }
     ]
   },
@@ -83,23 +99,37 @@
     "pageRev": 173223,
     "prereqQuests": [],
     "problems": [
-      "The infobox reward says Blackburrow Stout; the receipt line and required items say Black Burrow Stout.",
-      "The page's note that the other guard hits are probably 1 is the author's estimate, not a receipt, so it is not entered.",
-      "The preparation advice (Scale or SoW, STR, an illusion, Faction Tricks) is not entered as steps.",
-      "The page says Guard Shilster sometimes wanders to the South Karana bridge; no zone is given for that spot."
+      "Description says the Corrupt guards faction hit is 1 'and most likely for the others too', but the receipt lines show +5 for Corrupt Qeynos Guards",
+      "Description's 'Apprehensive' and 'Indifferent' range figures are an anecdote, not a standing requirement",
+      "Step 1 and Step 2 are advice on bank and gear; the page states no required item for them",
+      "Faction Tricks is linked but not identified as an NPC or a guide"
     ],
     "steps": [
       {
         "kind": "other",
         "part": "Walkthrough",
-        "text": "Exchange platinum into as much gold as you are willing to spend at a bank in the Karanas"
+        "role": "action",
+        "text": "Exchange platinum at a bank for as much gold as you will spend, and clear your bags to reduce weight"
+      },
+      {
+        "kind": "other",
+        "part": "Walkthrough",
+        "role": "action",
+        "text": "Request SoW/Scale and STR, and an Illusion if KOS; consult Faction Tricks for help"
+      },
+      {
+        "kind": "travel",
+        "npc": "Guard Shilster",
+        "part": "Walkthrough",
+        "text": "Find Guard Shilster at loc 1380, -2764 in the NorthEast corner of the Northern Plains of Karana",
+        "zone": "Northern Plains of Karana"
       },
       {
         "kind": "talk",
         "npc": "Guard Shilster",
         "part": "Walkthrough",
         "say": "Hail, Guard Shilster",
-        "text": "Find Guard Shilster in the NorthEast corner of Northern Plains of Karana (loc 1380, -2764) and say hail",
+        "text": "Say hail to Guard Shilster",
         "zone": "Northern Plains of Karana"
       },
       {
@@ -137,15 +167,13 @@
         "receives": [
           "Black Burrow Stout"
         ],
-        "text": "Hand Guard Shilster 5 gold to receive a Black Burrow Stout",
-        "warn": "Don't get caught though because it is considered contraband",
-        "zone": "Northern Plains of Karana"
+        "text": "Hand Guard Shilster 5 gold for a bottle of Black Burrow Stout"
       }
     ],
-    "wikiFix": "Name the reward as Black Burrow Stout in the infobox, and keep the gold hand-in as a single checklist line with its receipt lines."
+    "wikiFix": "Correct the description's faction figure to match the receipt lines (+5 Corrupt Qeynos Guards) and make the 'Hand Guard Shilster 5gold' line a numbered step"
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "4f42db53aa50",
   "signals": [
     "unaccountedItems"
@@ -156,5 +184,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Name the reward as Black Burrow Stout in the infobox, and keep the gold hand-in as a single checklist line with its receipt lines."
+  "wikiFix": "Correct the description's faction figure to match the receipt lines (+5 Corrupt Qeynos Guards) and make the 'Hand Guard Shilster 5gold' line a numbered step"
 }

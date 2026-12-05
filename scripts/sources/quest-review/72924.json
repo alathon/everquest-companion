@@ -4,16 +4,24 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The numbered Walkthrough has 14 steps (sisters one by one, keys, secret basement, Juggernaut, Lord, Plimptos); the parser kept the short Summary, which mixes up Plimptos's lines (say end) and drops the sisters' faction, keys and rewards. The Reward list is empty.",
+  "note": "The Summary lists only the main route; the Walkthrough adds the basement/Juggernaut leg and the House Everling finish, and the Dialogue pastes a receipt for each reward. The Alexa Everling kill is left without a receive: the Walkthrough says it yields the Nektropos Private Chamber Key, the pasted receipt says You receive Fractured Malice. The Summary's six sisters are six kills, each -2 Host of Nektropos.",
   "override": {
+    "giverLoc": {
+      "x": -132,
+      "y": 552
+    },
+    "prereqQuests": [
+      "The Tragic Tale of House Everling"
+    ],
     "steps": [
       {
-        "id": "f1367d5e",
+        "id": "7c7877f6",
         "kind": "talk",
         "npc": "Lady Sileniu Everling",
         "order": 0,
+        "part": "Walkthrough",
         "say": "swear",
-        "text": "Hail Lady Sileniu Everling, ask about He, then say swear",
+        "text": "Find Lady Sileniu Everling in the northeast of the second floor, hail her, ask about \"He\", then say \"swear\" that you will kill Plimptos",
         "zone": "Nektropos Castle"
       },
       {
@@ -24,7 +32,7 @@
         "receives": [
           "sword hilt"
         ],
-        "say": "crimes, then brought back",
+        "say": "brought back",
         "text": "Say 'end' to Plimptos.",
         "zone": "Nektropos Castle"
       },
@@ -59,11 +67,12 @@
             "up": false
           }
         ],
-        "id": "2355efa1",
+        "id": "a993d45e",
         "kind": "kill",
         "npc": "Melanie Everling",
         "order": 4,
-        "text": "Kill Melanie Everling",
+        "part": "Walkthrough",
+        "text": "Kill the spirit of sister Melanie Everling",
         "zone": "Nektropos Castle"
       },
       {
@@ -74,11 +83,12 @@
             "up": false
           }
         ],
-        "id": "b0d7cd2f",
+        "id": "76fd0b51",
         "kind": "kill",
         "npc": "Crysta Everling",
         "order": 5,
-        "text": "Kill Crysta Everling",
+        "part": "Walkthrough",
+        "text": "Kill the spirit of sister Crysta Everling",
         "zone": "Nektropos Castle"
       },
       {
@@ -89,11 +99,12 @@
             "up": false
           }
         ],
-        "id": "4ee325a3",
+        "id": "1d1e8172",
         "kind": "kill",
         "npc": "Shelia Everling",
         "order": 6,
-        "text": "Kill Shelia Everling",
+        "part": "Walkthrough",
+        "text": "Kill the spirit of sister Shelia Everling",
         "zone": "Nektropos Castle"
       },
       {
@@ -104,11 +115,12 @@
             "up": false
           }
         ],
-        "id": "dcd950d7",
+        "id": "98f0fd89",
         "kind": "kill",
         "npc": "Elise Everling",
         "order": 7,
-        "text": "Kill Elise Everling",
+        "part": "Walkthrough",
+        "text": "Kill the spirit of sister Elise Everling",
         "zone": "Nektropos Castle"
       },
       {
@@ -119,11 +131,12 @@
             "up": false
           }
         ],
-        "id": "3cefb4e3",
+        "id": "5f3779c5",
         "kind": "kill",
         "npc": "Deirdre Everling",
         "order": 8,
-        "text": "Kill Deirdre Everling",
+        "part": "Walkthrough",
+        "text": "Kill the spirit of sister Deirdre Everling",
         "zone": "Nektropos Castle"
       },
       {
@@ -142,29 +155,28 @@
         "kind": "kill",
         "npc": "Alexa Everling",
         "order": 10,
-        "receives": [
-          "Nektropos Private Chamber Key",
-          "Fractured Malice"
-        ],
         "text": "Kill Alexa Everling in the great room.",
         "zone": "Nektropos Castle"
       },
       {
-        "id": "644d08fb",
+        "id": "b01959b9",
         "kind": "travel",
         "order": 11,
-        "text": "Use the secret entrance behind the bookshelf in the Guard Captain's room to descend into the basement",
+        "part": "Walkthrough",
+        "role": "action",
+        "text": "Go to the northwest area of the second floor and, in the Guard Captain's room, use the secret entrance behind the bookshelf to descend into the basement",
         "zone": "Nektropos Castle"
       },
       {
-        "id": "89e4e6b9",
+        "id": "3cb10ee4",
         "kind": "kill",
         "npc": "The Juggernaught",
         "order": 12,
+        "part": "Walkthrough",
         "receives": [
           "Nektropos Basement Key"
         ],
-        "text": "Kill the Juggernaut in the basement corridor to obtain the Nektropos Basement Key",
+        "text": "Follow the basement corridor southwest and kill the Juggernaut to obtain the Nektropos Basement Key",
         "zone": "Nektropos Castle"
       },
       {
@@ -180,7 +192,6 @@
         "npc": "Lord Rikantus Everling",
         "order": 13,
         "text": "Kill Lord Rikantus Everling.",
-        "warn": "While the golem is present, the lord takes greatly reduced damage.",
         "zone": "Nektropos Castle"
       },
       {
@@ -194,6 +205,41 @@
         "say": "end",
         "text": "Find Plimptos, hear his 'crimes', and take the sword hilt ('brought back').",
         "zone": "Nektropos Castle"
+      },
+      {
+        "id": "68376a33",
+        "kind": "talk",
+        "npc": "Lady Sileniu Everling",
+        "order": 15,
+        "part": "Walkthrough",
+        "say": "dead",
+        "text": "In the House Everling quest, tell Lady Everling \"dead\""
+      },
+      {
+        "id": "24af0746",
+        "kind": "talk",
+        "npc": "Lady Sileniu Everling",
+        "order": 16,
+        "part": "Walkthrough",
+        "say": "Confess",
+        "text": "Tell Lady Everling \"Confess\""
+      },
+      {
+        "id": "949a43a9",
+        "kind": "kill",
+        "npc": "Lady Sileniu Everling",
+        "order": 17,
+        "part": "Walkthrough",
+        "text": "Kill Lady Sileniu Everling"
+      },
+      {
+        "id": "defe5c82",
+        "kind": "talk",
+        "npc": "Lord Ollix",
+        "order": 18,
+        "part": "Walkthrough",
+        "say": "tragic",
+        "text": "Return to Lord Ollix and say \"tragic\""
       }
     ]
   },
@@ -202,6 +248,10 @@
   "pageid": 72924,
   "reading": {
     "factionGates": [],
+    "giverLoc": {
+      "x": -132,
+      "y": 552
+    },
     "handIns": [],
     "page": "The Betrayer",
     "pageRev": 200014,
@@ -209,37 +259,36 @@
       "The Tragic Tale of House Everling"
     ],
     "problems": [
-      "The walkthrough says Alexa Everling drops the Nektropos Private Chamber Key; the dialogue says 'You receive Fractured Malice' after her kill. The step lists both.",
-      "The text calls it the Juggernaut and the link target is The Juggernaught; the link target is used.",
-      "The page says this quest is given during The Tragic Tale of House Everling; prereqQuests lists it, which the page does not state as a requirement.",
-      "The Notes describe extra sword hilts and blade upgrades that no step carries.",
-      "The Reward list is empty ('<li></li>')."
+      "The Alexa kill: the walkthrough says it yields the Nektropos Private Chamber Key, but the game receipt says You receive Fractured Malice. The receipt is written here; the key has no receipt on the page.",
+      "The Juggernaut is spelled The Juggernaught in the link and the Juggernaut in the text.",
+      "Minimum level is ? and the Reward section is empty.",
+      "The Notes describe extra sword hilts that upgrade per kill; those repeat runs are not steps."
     ],
     "steps": [
       {
         "kind": "talk",
         "npc": "Lady Sileniu Everling",
-        "part": "Castle Route and Door Keys",
+        "part": "Summary",
         "say": "swear",
-        "text": "Ask Lady Sileniu Everling about He, then say swear",
+        "text": "'swear' to Lady Sileniu Everling that you will kill Plimptos",
         "zone": "Nektropos Castle"
       },
       {
         "kind": "talk",
         "npc": "Plimptos",
-        "part": "Castle Route and Door Keys",
+        "part": "Summary",
         "receives": [
           "sword hilt"
         ],
-        "say": "crimes, then brought back",
-        "text": "Hail Plimptos, say crimes, then brought back to receive the sword hilt",
+        "say": "brought back",
+        "text": "Find Plimptos, hear his 'crimes', and take the sword hilt ('brought back')",
         "zone": "Nektropos Castle"
       },
       {
         "kind": "talk",
         "npc": "Alexa`s Handmaiden",
-        "part": "Castle Route and Door Keys",
-        "text": "Speak to Alexa's Handmaiden on the second floor",
+        "part": "Summary",
+        "text": "Hail Alexa`s Handmaiden: Alexa is visiting her sisters",
         "zone": "Nektropos Castle"
       },
       {
@@ -252,8 +301,8 @@
         ],
         "kind": "kill",
         "npc": "Jenni Everling",
-        "part": "Castle Route and Door Keys",
-        "text": "Kill Jenni Everling",
+        "part": "Summary",
+        "text": "Kill the spirit of sister Jenni Everling",
         "zone": "Nektropos Castle"
       },
       {
@@ -266,8 +315,8 @@
         ],
         "kind": "kill",
         "npc": "Melanie Everling",
-        "part": "Castle Route and Door Keys",
-        "text": "Kill Melanie Everling",
+        "part": "Summary",
+        "text": "Kill the spirit of sister Melanie Everling",
         "zone": "Nektropos Castle"
       },
       {
@@ -280,8 +329,8 @@
         ],
         "kind": "kill",
         "npc": "Crysta Everling",
-        "part": "Castle Route and Door Keys",
-        "text": "Kill Crysta Everling",
+        "part": "Summary",
+        "text": "Kill the spirit of sister Crysta Everling",
         "zone": "Nektropos Castle"
       },
       {
@@ -294,8 +343,8 @@
         ],
         "kind": "kill",
         "npc": "Shelia Everling",
-        "part": "Castle Route and Door Keys",
-        "text": "Kill Shelia Everling",
+        "part": "Summary",
+        "text": "Kill the spirit of sister Shelia Everling",
         "zone": "Nektropos Castle"
       },
       {
@@ -308,8 +357,8 @@
         ],
         "kind": "kill",
         "npc": "Elise Everling",
-        "part": "Castle Route and Door Keys",
-        "text": "Kill Elise Everling",
+        "part": "Summary",
+        "text": "Kill the spirit of sister Elise Everling",
         "zone": "Nektropos Castle"
       },
       {
@@ -322,45 +371,28 @@
         ],
         "kind": "kill",
         "npc": "Deirdre Everling",
-        "part": "Castle Route and Door Keys",
-        "text": "Kill Deirdre Everling",
+        "part": "Summary",
+        "text": "Kill the spirit of sister Deirdre Everling",
         "zone": "Nektropos Castle"
       },
       {
         "kind": "talk",
         "npc": "Alexa`s Handmaiden",
-        "part": "Castle Route and Door Keys",
+        "part": "Summary",
         "receives": [
           "Nektropos Great Room Key"
         ],
-        "text": "Hail Alexa's Handmaiden again for the Nektropos Great Room Key",
+        "text": "Hail Alexa`s Handmaiden again for the Nektropos Great Room Key",
         "zone": "Nektropos Castle"
       },
       {
         "kind": "kill",
         "npc": "Alexa Everling",
-        "part": "Castle Route and Door Keys",
+        "part": "Summary",
         "receives": [
-          "Nektropos Private Chamber Key",
           "Fractured Malice"
         ],
-        "text": "Kill Alexa Everling in the southwest great room",
-        "zone": "Nektropos Castle"
-      },
-      {
-        "kind": "travel",
-        "part": "Castle Route and Door Keys",
-        "text": "Use the secret entrance behind the bookshelf in the Guard Captain's room to reach the basement",
-        "zone": "Nektropos Castle"
-      },
-      {
-        "kind": "kill",
-        "npc": "The Juggernaught",
-        "part": "Castle Route and Door Keys",
-        "receives": [
-          "Nektropos Basement Key"
-        ],
-        "text": "Kill The Juggernaut in the basement corridor to get the basement key",
+        "text": "Kill Alexa Everling in the great room",
         "zone": "Nektropos Castle"
       },
       {
@@ -373,27 +405,63 @@
         ],
         "kind": "kill",
         "npc": "Lord Rikantus Everling",
-        "part": "Castle Route and Door Keys",
-        "text": "Kill Lord Rikantus Everling in the room beside the Juggernaut",
-        "warn": "While the golem is present, the lord takes greatly reduced damage.",
+        "part": "Summary",
+        "text": "Kill Lord Rikantus Everling",
         "zone": "Nektropos Castle"
       },
       {
         "kind": "talk",
         "npc": "Plimptos",
-        "part": "Castle Route and Door Keys",
+        "part": "Summary",
         "receives": [
           "Blood's Unity"
         ],
         "say": "end",
-        "text": "Say end to Plimptos",
+        "text": "Say 'end' to Plimptos",
         "zone": "Nektropos Castle"
+      },
+      {
+        "kind": "travel",
+        "part": "Walkthrough",
+        "role": "action",
+        "text": "Go to the northwest of the second floor, and in the Guard Captain's room use the secret entrance behind the bookshelf to descend to the basement",
+        "zone": "Nektropos Castle"
+      },
+      {
+        "kind": "kill",
+        "npc": "The Juggernaught",
+        "part": "Walkthrough",
+        "receives": [
+          "Nektropos Basement Key"
+        ],
+        "text": "Follow the basement corridor southwest and kill the Juggernaut to obtain the Nektropos Basement Key",
+        "zone": "Nektropos Castle"
+      },
+      {
+        "kind": "talk",
+        "npc": "Lady Sileniu Everling",
+        "part": "Walkthrough",
+        "say": "dead",
+        "text": "Tell Lady Sileniu Everling 'dead' and 'Confess' in the House Everling quest"
+      },
+      {
+        "kind": "kill",
+        "npc": "Lady Sileniu Everling",
+        "part": "Walkthrough",
+        "text": "Kill Lady Sileniu Everling"
+      },
+      {
+        "kind": "talk",
+        "npc": "Lord Ollix",
+        "part": "Walkthrough",
+        "say": "tragic",
+        "text": "Return to Lord Ollix and say 'tragic' in the House Everling quest"
       }
     ],
-    "wikiFix": "Make the Alexa kill line name the item the dialogue gives (Fractured Malice) or the Private Chamber Key, and fill the empty Reward list."
+    "wikiFix": "Name one reward for the Alexa kill (the receipt or the walkthrough key), and add the Juggernaut key to the Summary checklist."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reason": "contradiction",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "6d6e5afd6f32",
   "signals": [
     "proseSteps",
@@ -405,9 +473,10 @@
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "item \"sword hilt\": not in our data"
+      "item \"sword hilt\": not in our data",
+      "npc \"Lord Ollix\": not in our data"
     ]
   },
   "verdict": "override",
-  "wikiFix": "Fill the empty Reward list with Blood's Unity, and make the Summary match the numbered Walkthrough (Plimptos says crimes then brought back for the sword hilt; end comes last)."
+  "wikiFix": "Alexa Everling kill: Walkthrough step 6 says Nektropos Private Chamber Key, the Dialogue receipt says Fractured Malice; state which (or both). Add the basement key leg and the House Everling finish to the Summary checklist, and fill the empty Reward section (Blood's Unity)."
 }

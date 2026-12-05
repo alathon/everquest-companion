@@ -3,52 +3,48 @@
   "models": [
     "haiku"
   ],
-  "note": "The Apprehensive note ends with '(Will dubious work?)', so it is not clear whether Dubious is enough for hand-ins. The valley spiritling bullet lists [[Mountain Spiritling Stone]], but the dialogue names a Valley Spiritling Stone; the plainer reading (valley gives a valley stone) is written. The reward is 'between 1 - 4' Kejek Spirit Powder, so no count is written. The page names no faction for the Apprehensive gate.",
+  "note": "The valley spiritling line names a Mountain Spiritling Stone, but the dialogue asks for a Valley Spiritling Stone, which the page does not link. The hand-in line says 'the three Spiritling Stones' without naming them or giving a count for each stone. The Apprehensive note ends with the open question '(Will dubious work?)'; the reader did not decide it.",
   "override": {
-    "handIns": [
+    "factionGates": [
       {
-        "item": "Jungle Spiritling Stone"
-      },
-      {
-        "item": "Mountain Spiritling Stone"
-      },
-      {
-        "item": "Valley Spiritling Stone"
+        "standing": "Apprehensive",
+        "text": "Apprehensive is high enough for hand-ins. (Will dubious work?)"
       }
     ],
     "steps": [
       {
-        "id": "40aa4e2f",
+        "id": "8a0d936c",
         "kind": "travel",
+        "npc": "Saemey Wirewhisker",
         "order": 0,
         "part": "Walkthrough",
-        "text": "Travel to Kejek Village through the Warrens",
+        "text": "Travel through the Warrens to Kejek Village and locate Saemey Wirewhisker",
         "zone": "Stonebrunt Mountains"
       },
       {
-        "id": "9d979c51",
+        "id": "df28e2c3",
         "kind": "talk",
         "npc": "Saemey Wirewhisker",
         "order": 1,
         "part": "Walkthrough",
-        "say": "Hail, Saemey Wirewhisker",
-        "text": "Talk to Saemey Wirewhisker",
+        "say": "What is kejek spirit powder?",
+        "text": "Ask Saemey Wirewhisker what kejek spirit powder is",
         "zone": "Stonebrunt Mountains"
       },
       {
-        "id": "70e4cd59",
+        "id": "11f402ee",
         "kind": "kill",
-        "npc": "A jungle spiritling",
+        "npc": "a jungle spiritling",
         "order": 2,
         "part": "Walkthrough",
         "receives": [
           "Jungle Spiritling Stone"
         ],
-        "text": "Kill a jungle spiritling (green) for a Jungle Spiritling Stone",
+        "text": "Kill a jungle spiritling (green, mostly the southern third) and collect its stone",
         "zone": "Stonebrunt Mountains"
       },
       {
-        "id": "82140e5d",
+        "id": "a0a901a2",
         "kind": "kill",
         "npc": "A mountain spiritling",
         "order": 3,
@@ -56,19 +52,19 @@
         "receives": [
           "Mountain Spiritling Stone"
         ],
-        "text": "Kill a mountain spiritling (pink) for a Mountain Spiritling Stone",
+        "text": "Kill a mountain spiritling (pink, mostly the northern third) and collect its stone",
         "zone": "Stonebrunt Mountains"
       },
       {
-        "id": "ec583383",
+        "id": "84c826f6",
         "kind": "kill",
         "npc": "A valley spiritling",
         "order": 4,
         "part": "Walkthrough",
         "receives": [
-          "Valley Spiritling Stone"
+          "Mountain Spiritling Stone"
         ],
-        "text": "Kill a valley spiritling (yellow) for a Valley Spiritling Stone",
+        "text": "Kill a valley spiritling (yellow, mostly the middle third) and collect its stone",
         "zone": "Stonebrunt Mountains"
       },
       {
@@ -84,19 +80,12 @@
             "up": true
           }
         ],
-        "gate": {
-          "standing": "Apprehensive",
-          "text": "Apprehensive is high enough for hand-ins. (Will dubious work?)"
-        },
         "gives": [
           {
             "item": "Jungle Spiritling Stone"
           },
           {
             "item": "Mountain Spiritling Stone"
-          },
-          {
-            "item": "Valley Spiritling Stone"
           }
         ],
         "id": "1da73f35",
@@ -116,50 +105,52 @@
   "pageRev": 168227,
   "pageid": 59340,
   "reading": {
-    "factionGates": [],
+    "factionGates": [
+      {
+        "standing": "Apprehensive",
+        "text": "Apprehensive is high enough for hand-ins. (Will dubious work?)"
+      }
+    ],
     "handIns": [
       {
         "item": "Jungle Spiritling Stone"
       },
       {
         "item": "Mountain Spiritling Stone"
-      },
-      {
-        "item": "Valley Spiritling Stone"
       }
     ],
     "page": "Spirit Powder",
     "pageRev": 168227,
     "prereqQuests": [],
     "problems": [
-      "The Apprehensive note ends with '(Will dubious work?)', so it is not clear whether Dubious is enough for hand-ins.",
-      "The valley spiritling bullet lists [[Mountain Spiritling Stone]], but the dialogue names a Valley Spiritling Stone; the plainer reading (valley gives a valley stone) is written.",
-      "The reward is 'between 1 - 4' Kejek Spirit Powder, so no count is written.",
-      "The page names no faction for the Apprehensive gate."
+      "The valley spiritling line names a Mountain Spiritling Stone, but the dialogue asks for a Valley Spiritling Stone, which the page does not link.",
+      "The hand-in line says 'the three Spiritling Stones' without naming them or giving a count for each stone.",
+      "The Apprehensive note ends with the open question '(Will dubious work?)'; the reader did not decide it."
     ],
     "steps": [
       {
         "kind": "travel",
+        "npc": "Saemey Wirewhisker",
         "part": "Walkthrough",
-        "text": "Travel to Kejek Village through the Warrens",
+        "text": "Travel through the Warrens to Kejek Village and locate Saemey Wirewhisker",
         "zone": "Stonebrunt Mountains"
       },
       {
         "kind": "talk",
         "npc": "Saemey Wirewhisker",
         "part": "Walkthrough",
-        "say": "Hail, Saemey Wirewhisker",
-        "text": "Talk to Saemey Wirewhisker",
+        "say": "What is kejek spirit powder?",
+        "text": "Ask Saemey Wirewhisker what kejek spirit powder is",
         "zone": "Stonebrunt Mountains"
       },
       {
         "kind": "kill",
-        "npc": "A jungle spiritling",
+        "npc": "a jungle spiritling",
         "part": "Walkthrough",
         "receives": [
           "Jungle Spiritling Stone"
         ],
-        "text": "Kill a jungle spiritling (green) for a Jungle Spiritling Stone",
+        "text": "Kill a jungle spiritling (green, mostly the southern third) and collect its stone",
         "zone": "Stonebrunt Mountains"
       },
       {
@@ -169,7 +160,7 @@
         "receives": [
           "Mountain Spiritling Stone"
         ],
-        "text": "Kill a mountain spiritling (pink) for a Mountain Spiritling Stone",
+        "text": "Kill a mountain spiritling (pink, mostly the northern third) and collect its stone",
         "zone": "Stonebrunt Mountains"
       },
       {
@@ -177,9 +168,9 @@
         "npc": "A valley spiritling",
         "part": "Walkthrough",
         "receives": [
-          "Valley Spiritling Stone"
+          "Mountain Spiritling Stone"
         ],
-        "text": "Kill a valley spiritling (yellow) for a Valley Spiritling Stone",
+        "text": "Kill a valley spiritling (yellow, mostly the middle third) and collect its stone",
         "zone": "Stonebrunt Mountains"
       },
       {
@@ -195,19 +186,12 @@
             "up": true
           }
         ],
-        "gate": {
-          "standing": "Apprehensive",
-          "text": "Apprehensive is high enough for hand-ins. (Will dubious work?)"
-        },
         "gives": [
           {
             "item": "Jungle Spiritling Stone"
           },
           {
             "item": "Mountain Spiritling Stone"
-          },
-          {
-            "item": "Valley Spiritling Stone"
           }
         ],
         "kind": "give",
@@ -220,10 +204,10 @@
         "zone": "Stonebrunt Mountains"
       }
     ],
-    "wikiFix": "Change the valley spiritling bullet to [[Valley Spiritling Stone]] to match the dialogue."
+    "wikiFix": "Change the valley spiritling line to Valley Spiritling Stone and link it; name each stone in the hand-in line."
   },
-  "reason": "ambiguous",
-  "reviewedAt": "2026-12-03",
+  "reason": "prose",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "3b79619a2aaf",
   "validation": {
     "ok": true,
@@ -231,5 +215,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Change the valley spiritling bullet to [[Valley Spiritling Stone]] to match the dialogue."
+  "wikiFix": "Change the valley spiritling line to Valley Spiritling Stone and link it; name each stone in the hand-in line."
 }

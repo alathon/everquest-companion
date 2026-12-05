@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "'Hand in one:' and 'If you hand in all four:' do not say whether a single card is enough; the step is written as all four. The page says he may not drop all four cards on one escort and that the author had to escort him twice; the drops are not guaranteed. The zone for Chesgard Sydwen is not stated; the infobox start zone is South Qeynos and it is recorded as Qeynos.",
+  "note": "'Hand in one:' gives a Cheslin reply with no reward; the page does not say what handing in one card does, so only the all-four hand-in is read as a step. Cards drop at random and the page says he may not drop all four on a single escort, so the loot step may take more than one escort.",
   "override": {
     "handIns": [
       {
@@ -24,29 +24,39 @@
     ],
     "steps": [
       {
-        "id": "186be3d5",
+        "id": "dc63a20d",
         "kind": "talk",
         "npc": "Chesgard Sydwen",
         "order": 0,
         "part": "Walkthrough",
         "say": "Who is Cheslin?",
-        "text": "Ask Chesgard Sydwen who Cheslin is",
-        "zone": "Qeynos"
+        "text": "Hail Chesgard Sydwen and ask about his son Cheslin",
+        "zone": "South Qeynos"
       },
       {
-        "id": "23db4969",
-        "kind": "other",
+        "id": "1a82916e",
+        "kind": "talk",
         "npc": "Guard Cheslin",
         "order": 1,
         "part": "Walkthrough",
-        "text": "Escort Guard Cheslin on his patrol in the Qeynos Hills, keeping him alive",
+        "say": "Your father sent me.",
+        "text": "Find Guard Cheslin in a guard tower in the Qeynos Hills at +1035, -875 and say your father sent you",
         "zone": "Qeynos Hills"
       },
       {
-        "id": "9c895bca",
-        "kind": "loot",
+        "id": "e709f14c",
+        "kind": "travel",
         "npc": "Guard Cheslin",
         "order": 2,
+        "part": "Walkthrough",
+        "text": "Escort Guard Cheslin on his patrol and keep him alive",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "id": "898f20ba",
+        "kind": "loot",
+        "npc": "Guard Cheslin",
+        "order": 3,
         "part": "Walkthrough",
         "receives": [
           "Chrono Cyclone",
@@ -54,7 +64,17 @@
           "Ebon Lotus (Item)",
           "Library of Erudin"
         ],
-        "text": "Loot the four illusion cards Guard Cheslin drops on patrol",
+        "text": "Loot the Illusion cards Guard Cheslin drops on patrol",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "id": "18620a09",
+        "kind": "talk",
+        "npc": "Guard Cheslin",
+        "order": 4,
+        "part": "Walkthrough",
+        "say": "You dropped an Illusion card.",
+        "text": "Tell Guard Cheslin he dropped an Illusion card",
         "zone": "Qeynos Hills"
       },
       {
@@ -94,15 +114,15 @@
             "item": "Library of Erudin"
           }
         ],
-        "id": "72c36766",
+        "id": "ae204498",
         "kind": "give",
         "npc": "Guard Cheslin",
-        "order": 3,
+        "order": 5,
         "part": "Walkthrough",
         "receives": [
           "A Sealed Letter"
         ],
-        "text": "Hand all four illusion cards to Guard Cheslin",
+        "text": "Hand the four Illusion cards to Guard Cheslin; he gives A Sealed Letter",
         "zone": "Qeynos Hills"
       },
       {
@@ -129,16 +149,16 @@
             "item": "A Sealed Letter"
           }
         ],
-        "id": "61b32233",
+        "id": "c926be68",
         "kind": "give",
         "npc": "Chesgard Sydwen",
-        "order": 4,
+        "order": 6,
         "part": "Walkthrough",
         "receives": [
           "Raw Hide armor"
         ],
-        "text": "Return the Sealed Letter to Chesgard Sydwen",
-        "zone": "Qeynos"
+        "text": "Return A Sealed Letter to Chesgard Sydwen; he gives a piece of Raw Hide armor",
+        "zone": "South Qeynos"
       }
     ]
   },
@@ -172,9 +192,8 @@
     "pageRev": 30921,
     "prereqQuests": [],
     "problems": [
-      "'Hand in one:' and 'If you hand in all four:' do not say whether a single card is enough; the step is written as all four.",
-      "The page says he may not drop all four cards on one escort and that the author had to escort him twice; the drops are not guaranteed.",
-      "The zone for Chesgard Sydwen is not stated; the infobox start zone is South Qeynos and it is recorded as Qeynos."
+      "'Hand in one:' gives a Cheslin reply with no reward; the page does not say what handing in one card does, so only the all-four hand-in is read as a step.",
+      "Cards drop at random and the page says he may not drop all four on a single escort, so the loot step may take more than one escort."
     ],
     "steps": [
       {
@@ -182,14 +201,22 @@
         "npc": "Chesgard Sydwen",
         "part": "Walkthrough",
         "say": "Who is Cheslin?",
-        "text": "Ask Chesgard Sydwen who Cheslin is",
-        "zone": "Qeynos"
+        "text": "Hail Chesgard Sydwen and ask about his son Cheslin",
+        "zone": "South Qeynos"
       },
       {
-        "kind": "other",
+        "kind": "talk",
         "npc": "Guard Cheslin",
         "part": "Walkthrough",
-        "text": "Escort Guard Cheslin on his patrol in the Qeynos Hills, keeping him alive",
+        "say": "Your father sent me.",
+        "text": "Find Guard Cheslin in a guard tower in the Qeynos Hills at +1035, -875 and say your father sent you",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "kind": "travel",
+        "npc": "Guard Cheslin",
+        "part": "Walkthrough",
+        "text": "Escort Guard Cheslin on his patrol and keep him alive",
         "zone": "Qeynos Hills"
       },
       {
@@ -202,7 +229,15 @@
           "Ebon Lotus (Item)",
           "Library of Erudin"
         ],
-        "text": "Loot the four illusion cards Guard Cheslin drops on patrol",
+        "text": "Loot the Illusion cards Guard Cheslin drops on patrol",
+        "zone": "Qeynos Hills"
+      },
+      {
+        "kind": "talk",
+        "npc": "Guard Cheslin",
+        "part": "Walkthrough",
+        "say": "You dropped an Illusion card.",
+        "text": "Tell Guard Cheslin he dropped an Illusion card",
         "zone": "Qeynos Hills"
       },
       {
@@ -248,7 +283,7 @@
         "receives": [
           "A Sealed Letter"
         ],
-        "text": "Hand all four illusion cards to Guard Cheslin",
+        "text": "Hand the four Illusion cards to Guard Cheslin; he gives A Sealed Letter",
         "zone": "Qeynos Hills"
       },
       {
@@ -281,14 +316,13 @@
         "receives": [
           "Raw Hide armor"
         ],
-        "text": "Return the Sealed Letter to Chesgard Sydwen",
-        "zone": "Qeynos"
+        "text": "Return A Sealed Letter to Chesgard Sydwen; he gives a piece of Raw Hide armor",
+        "zone": "South Qeynos"
       }
-    ],
-    "wikiFix": "Add a Checklist: escort Guard Cheslin in Qeynos Hills, loot the four cards, hand all four to him, then take the Sealed Letter to Chesgard Sydwen."
+    ]
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "7eebec33cbe4",
   "signals": [
     "unaccountedItems",
@@ -302,5 +336,5 @@
     ]
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist: escort Guard Cheslin in Qeynos Hills, loot the four cards, hand all four to him, then take the Sealed Letter to Chesgard Sydwen."
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

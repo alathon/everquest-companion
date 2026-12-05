@@ -3,17 +3,26 @@
   "models": [
     "haiku"
   ],
-  "note": "The page does not say where to get a Polar Bear Skin; polar bears and cubs are the related NPCs, and the narrator says he had one in his bags. Karg's position is given only as wandering a big circle outside the Permafrost gates; no /loc is given for him. 'Tracking Karg's Whereabouts' is a narrative of three loops, not quest steps; it is one optional step here.",
+  "note": "Related Zones says None, but the quest is in Everfrost Peaks and lists polar bears as related NPCs The Tracking Karg's Whereabouts section is a long route story; only the first spawn point has a /loc, and the loops are not quest steps The page does not say which mob the Polar Bear Skin drops from The talk step's say lines and the give step are inside one blockquote run, so the order of the hail and the pelts question is only implied",
   "override": {
     "steps": [
       {
-        "id": "6ab21052",
-        "kind": "talk",
+        "id": "01e571a6",
+        "kind": "travel",
         "npc": "Karg IceBear",
         "order": 0,
+        "part": "Spawn Point & Loop #1 (Orange trail markers on map)",
+        "text": "Find Karg IceBear's spawn point: next to a lonely, desiccated tree west of the gates of Permafrost (approximate /loc 1615, -5744)",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "id": "f57bffa6",
+        "kind": "talk",
+        "npc": "Karg IceBear",
+        "order": 1,
         "part": "Walkthrough",
         "say": "Pelts?",
-        "text": "Ask Karg IceBear about pelts",
+        "text": "Talk to Karg IceBear and say 'Pelts?'",
         "zone": "Everfrost Peaks"
       },
       {
@@ -23,25 +32,15 @@
             "item": "Polar Bear Skin"
           }
         ],
-        "id": "4c949fd5",
+        "id": "af1bc4c4",
         "kind": "give",
         "npc": "Karg IceBear",
-        "order": 1,
+        "order": 2,
         "part": "Walkthrough",
         "receives": [
           "Polar Bear Cloak"
         ],
-        "text": "Give Karg IceBear a Polar Bear Skin and 5 platinum for a Polar Bear Cloak",
-        "zone": "Everfrost Peaks"
-      },
-      {
-        "id": "f8a17fa5",
-        "kind": "other",
-        "optional": true,
-        "order": 2,
-        "part": "Tracking Karg's Whereabouts",
-        "text": "Track Karg's loops across the tundra (narrative, not required)",
-        "warn": "that temple is base camp to the fierce Redwind and his band of icy orcs",
+        "text": "Give Karg IceBear a Polar Bear Skin and 5 platinum to receive the Polar Bear Cloak",
         "zone": "Everfrost Peaks"
       }
     ]
@@ -60,17 +59,25 @@
     "pageRev": 129338,
     "prereqQuests": [],
     "problems": [
-      "The page does not say where to get a Polar Bear Skin; polar bears and cubs are the related NPCs, and the narrator says he had one in his bags.",
-      "Karg's position is given only as wandering a big circle outside the Permafrost gates; no /loc is given for him.",
-      "'Tracking Karg's Whereabouts' is a narrative of three loops, not quest steps; it is one optional step here."
+      "Related Zones says None, but the quest is in Everfrost Peaks and lists polar bears as related NPCs",
+      "The Tracking Karg's Whereabouts section is a long route story; only the first spawn point has a /loc, and the loops are not quest steps",
+      "The page does not say which mob the Polar Bear Skin drops from",
+      "The talk step's say lines and the give step are inside one blockquote run, so the order of the hail and the pelts question is only implied"
     ],
     "steps": [
+      {
+        "kind": "travel",
+        "npc": "Karg IceBear",
+        "part": "Spawn Point & Loop #1 (Orange trail markers on map)",
+        "text": "Find Karg IceBear's spawn point: next to a lonely, desiccated tree west of the gates of Permafrost (approximate /loc 1615, -5744)",
+        "zone": "Everfrost Peaks"
+      },
       {
         "kind": "talk",
         "npc": "Karg IceBear",
         "part": "Walkthrough",
         "say": "Pelts?",
-        "text": "Ask Karg IceBear about pelts",
+        "text": "Talk to Karg IceBear and say 'Pelts?'",
         "zone": "Everfrost Peaks"
       },
       {
@@ -86,22 +93,14 @@
         "receives": [
           "Polar Bear Cloak"
         ],
-        "text": "Give Karg IceBear a Polar Bear Skin and 5 platinum for a Polar Bear Cloak",
-        "zone": "Everfrost Peaks"
-      },
-      {
-        "kind": "other",
-        "optional": true,
-        "part": "Tracking Karg's Whereabouts",
-        "text": "Track Karg's loops across the tundra (narrative, not required)",
-        "warn": "that temple is base camp to the fierce Redwind and his band of icy orcs",
+        "text": "Give Karg IceBear a Polar Bear Skin and 5 platinum to receive the Polar Bear Cloak",
         "zone": "Everfrost Peaks"
       }
     ],
-    "wikiFix": "Add a Checklist section: obtain a Polar Bear Skin, give it with 5 platinum to Karg IceBear; move the tracking story under a Notes heading."
+    "wikiFix": "Put the hail, Pelts and Give steps in a Checklist with the 5 platinum in the line, and mark the tracking route as optional."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "2bc9ac6ebd3c",
   "signals": [
     "walkthroughNoSteps"
@@ -112,5 +111,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section: obtain a Polar Bear Skin, give it with 5 platinum to Karg IceBear; move the tracking story under a Notes heading."
+  "wikiFix": "Put the hail, Pelts and Give steps in a Checklist with the 5 platinum in the line, and mark the tracking route as optional."
 }
