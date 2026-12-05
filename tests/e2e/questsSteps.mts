@@ -130,8 +130,8 @@ export async function stepNote(page: Page): Promise<void> {
   await page.mouse.move(0, 0)
   await shoot(page, 'node-note-mark', '[data-testid="quest-steps"]')
   await page.click(nodeSel(key ?? ''))
-  const line = await page.waitForSelector('[data-testid="quest-node-note-line"]', { timeout: 10_000 }).then(() => true, () => false)
-  check(`the step's panel has a "Note" line`, line)
+  const line = await page.waitForSelector('[data-testid="quest-focus-note"]', { timeout: 10_000 }).then(() => true, () => false)
+  check(`the step's focus block says the note as secondary text`, line)
   await shoot(page, 'node-note-panel', '[data-testid="quests-view"]')
   await page.keyboard.press('Escape')
 }

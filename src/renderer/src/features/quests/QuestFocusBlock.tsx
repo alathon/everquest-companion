@@ -3,8 +3,11 @@
 // hard to focus on what i need to do"): what the step takes, each with have / need and a tick, what it
 // gives, where to go (with the copyable spot when the data has one), one status line (Ready, or the first
 // thing it lacks), the spawn lines ("Spawn first: …" / "Spawns: Miragul", questSpawn.ts), and the step's
-// danger, which is never folded away. The words are shared/quests/
-// questFocus.ts; this file only draws them. The Done switch sits at its top right (`done`).
+// danger, which is never folded away. Then the page's cautions as quiet secondary text (owner, 2026-12-04: "we
+// should show information to the person so that they can make educated decisions"): the step's note and the
+// losses on a faction the plan needs; and on a step a faction gate holds back, "How to raise" it, folded
+// (QuestRaiseFold.tsx). The words are shared/quests/questFocus.ts; this file only draws them. The Done switch
+// sits at its top right (`done`).
 
 import type { JSX, ReactNode } from 'react'
 import { Box, Typography } from '@mui/material'
@@ -18,6 +21,7 @@ import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import type { QuestTabData } from './questData'
 import type { QuestLinks } from './questPlaces'
 import { QuestMarkIcon } from './QuestMarkIcons'
+import { QuestRaiseFold } from './QuestRaiseFold'
 import { useQuestMarkColors } from './questMarkColors'
 import { NameLink, QuestWikiLink } from './questUi'
 
@@ -206,6 +210,29 @@ function FactionLines({ f }: { f: QuestFocus }): JSX.Element | null {
   )
 }
 
+/** The page's caution for the step (its note: a despawn timer, "he attacks", "the one with charges") and the
+ *  losses on a faction a gate of the plan needs: secondary text, never a step. */
+function CautionLines({ f }: { f: QuestFocus }): JSX.Element | null {
+  const m = useQuestMarkColors()
+  if (f.note === undefined && f.factionCost === undefined) return null
+  return (
+    <>
+      {(f.factionCost ?? []).map((c) => (
+        <Box key={c} data-testid="quest-focus-faction-cost" sx={{ mt: 0.75, fontSize: 13, color: m.hurts, display: 'flex', gap: 0.75, alignItems: 'baseline' }}>
+          <QuestMarkIcon kind="hurts" color={m.hurts} size={12} />
+          <span>{c}</span>
+        </Box>
+      ))}
+      {f.note !== undefined && (
+        <Box data-testid="quest-focus-note" sx={{ ...dim, mt: 0.75, fontSize: 12, display: 'flex', gap: 0.75, alignItems: 'baseline' }}>
+          <QuestMarkIcon kind="note" color={m.note} size={12} />
+          <span>{f.note}</span>
+        </Box>
+      )}
+    </>
+  )
+}
+
 /** The step's danger in the page's words, with the danger mark: never folded, never hidden. */
 function DangerLine({ warn }: { warn: string | undefined }): JSX.Element | null {
   const m = useQuestMarkColors()
@@ -251,6 +278,10 @@ export function QuestFocusBlock({ n, graph, standings, data, links, done }: Ques
       <SpawnLines f={f} />
       <FactionLines f={f} />
       <DangerLine warn={n.warn} />
+      <CautionLines f={f} />
+      {(f.raise ?? []).map((faction) => (
+        <QuestRaiseFold key={faction} faction={faction} byKey={graph.byKey} standings={standings} links={links} />
+      ))}
     </Box>
   )
 }

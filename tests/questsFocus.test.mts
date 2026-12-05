@@ -198,3 +198,40 @@ test('a met standing is no "Can\'t yet" and no needs mark; one short still is', 
   assert.deepEqual(focusOf(NOBILITY, build({ soulfire: 1 }, done, WARM), WARM).status, { tone: 'unknown', text: 'Ready if: your /con of Inte Akera shows Warmly or better (Deepwater Knights: Warmly)', all: ['your /con of Inte Akera shows Warmly or better (Deepwater Knights: Warmly)'] })
   assert.equal(focusOf(NOBILITY, build({ soulfire: 1 }, done, KINDLY), KINDLY).status.text, "Can't yet: needs Deepwater Knights Warmly (you: Kindly)")
 })
+
+test("the page's cautions (owner 2026-12-04): the step's note, and a loss on a faction a gate of the graph needs, while the step is open", () => {
+  const T = 'Torrid F'
+  const kill = step({
+    id: 'inte',
+    part: 'V',
+    kind: 'kill',
+    text: 'Kill Inte Akera and loot the soul - be quick, he will eventually despawn .',
+    npc: 'Inte Akera',
+    receives: ['Soul of the Virtuous'],
+    factions: [
+      { faction: 'Deepwater Knights', up: false, amount: -750, from: 'mob' },
+      { faction: 'High Council of Erudin', up: false, amount: -112, from: 'mob' },
+      { faction: 'Heretics', up: true, amount: 112, from: 'mob' }
+    ]
+  })
+  const final = step({ id: 'luxio', part: 'F', kind: 'give', text: 'Give Luxio the soul', npc: 'Luxio Nulsis', gives: [{ item: 'Soul of the Virtuous' }], receives: ['Torrid Corruptor'], gate: { faction: 'Deepwater Knights', standing: 'Warmly', text: 'Warmly' } })
+  const d: QuestDetailIndex = { ...details, [T]: detailWith([kill, final]) }
+  const g = (held: Record<string, number> = {}) => buildQuestGraph(input([entry(T, { rewards: [{ name: 'Torrid Corruptor' }] })], { details: d, evidence: { ...EMPTY_QUEST_EVIDENCE, held } }))
+  const open = g()
+  const f = questFocus(must(open.byKey, 'i:soul of the virtuous'), { byKey: open.byKey, standings: {}, details: d })
+  assert.equal(f.note, 'Be quick, he will eventually despawn.')
+  // only the loss the graph's gate cares about; High Council is in the marks, not here
+  assert.deepEqual(f.factionCost, ["Lowers Deepwater Knights (-750) (the mob's faction); Warmly with it is needed at another step"])
+  // the step done: the cost is history, the note stays the page's words
+  const done = g({ 'soul of the virtuous': 1 })
+  const after = questFocus(must(done.byKey, 'i:soul of the virtuous'), { byKey: done.byKey, standings: {}, details: d })
+  assert.equal(after.factionCost, undefined)
+  assert.equal(after.note, 'Be quick, he will eventually despawn.')
+})
+
+test('"How to raise" is offered for each faction a gate of the step still needs, never for a met one or a done step', () => {
+  assert.deepEqual(focusOf(NOBILITY).raise, ['Deepwater Knights'])
+  assert.deepEqual(focusOf(NOBILITY, build(), {}).raise, ['Deepwater Knights'], 'no faction dump: unknown is not met')
+  assert.equal(focusOf(NOBILITY, build({}, {}, WARM), WARM).raise, undefined)
+  assert.equal(focusOf('s:Avenger F:dason').raise, undefined, 'no gate, no fold')
+})
