@@ -33,6 +33,17 @@ export interface CharacterSnap {
    * Maps tab's player marker and heading arrow.
    */
   locs?: LoggedLoc[]
+  /**
+   * The newest `/pet inventory check` in the log (engine `pet_gear.rs`): the pet's equipped items
+   * as the game printed them, at the check's LOG time. Absent until a check is seen.
+   */
+  petGear?: PetGearRead
+}
+
+/** One `/pet inventory check`: rows in printed order, `name` verbatim with its ` +N`. */
+export interface PetGearRead {
+  ts: number
+  items: { slot: string; name: string }[]
 }
 
 /** One logged `/loc`, in its own order (north/south, west/east, elevation), at its LOG time. */

@@ -6047,3 +6047,36 @@ test that failed before the fix.
   wiki delta).
 - **Do not edit sources while an e2e run is going:** the harness rebuilds `out-e2e/` for every spec
   that finds it stale, so a spec starting mid-edit runs half-changed code (three false reds here).
+
+## Pets tab (2026-12-04, branch `pets-tab-1204`; plans/2026-12-04-pets-tab.md, fork #18)
+
+- **The pet's gear comes only from `/pet inventory check`** (eqstr 10029 header, 10028 `Slot: Item +N`
+  rows stamped the same second, 10032 the empty reply). `/outputfile inventory` has no pet location.
+  Engine `fold/src/modules/pet_gear.rs` reads the block (it ends at the first line that is not such a
+  row; a chat line never passes: a slot is letters and spaces only) and the `character` module publishes
+  the newest as `petGear`. The renderer keeps it per character (`eq.pets.gear.<server>.<name>`), newer
+  wins, so a check survives the log moving to an archive. It lists only the player's own pet.
+- **Storage is the active character's own dump only** (owner: one character per server, never alts):
+  carry-all lanes worn, bags, bank (shared bank included), keyring. Depot and other sections stay out.
+- **The class rule, settled by the owner's Pet window test:** a pet uses an item its own pair (WAR plus
+  one) OR the player's CURRENT loadout classes can wear; else the item sits unused and the Pet window
+  draws it red. Sode of Empowerment +6 (MNK only): STR/STA/AGI/DEX exactly 13 lower on the pet once
+  MNK left the loadout. Several pets (Kunark, one shared inventory): an item must suit every pet.
+  The old Garduk proc sighting (an SHM-only proc on a WAR/SHD pet) is an open oddity, not the rule.
+- **Scores are the pet's, never the player's role weights** (`PET_WEIGHTS`, shared/pets/petScore.ts).
+  Damage = damage per pet round over a bare pet: (fist x (1 + rank/10) + ratio x 28 one hand or x 42.5
+  two hand + dual wield x off-hand ratio x 28) x (1 + STR/ATK/DEX percent) x (1 + highest haste). Pure
+  armor scores 0 there, so the plan never picks it "for damage"; a spare slot takes the best Tank item,
+  marked Filler, outside the damage total. Mana stats count only for a pet that casts.
+- **Pet slots are any slot:** N = 4 + MAG 3, BST 3, NEC 2, ENC/DRU/SHM 1 (max 12) items; each wear slot
+  holds one (two for ear, wrist, finger: the guide's "two earrings, two wrist items"); a two-hander takes
+  both hands; one-hand weapons pair. Dual wield start levels per pet: `DUAL_WIELD_FROM` (rev 201842).
+- **A proc is per copy and swappable** (owner, 2026-12-04): the item's own proc is its
+  "<Item> (Exaltation)"; the live one is the gem in the copy's Proc socket, which the dump lists as
+  `<host location>-Slot10` (index 10 = Proc, `SOCKET_TYPE_OF_INDEX`). For the player's copies the live
+  proc is read from that row; a copy on the pet (the check names no gems) keeps its base proc, worded
+  "a swapped proc may differ". The warning sits on the proc's own line, never on the item, and no score
+  counts a proc. A proc too high for the pet lists owned Proc Exaltations the pet can fire.
+- **Pet level** = the spell's pet level + rank, capped at the player's (patch 2026-10-13); rank from the
+  observed spell ranks (`X` = 10, no suffix = 0). Frenzied Spirit X at 50 = 46, as the Pet window shows.
+- **No pet picked** (no pet class seen): the rule falls back to WAR (every summoned pet is a Warrior).

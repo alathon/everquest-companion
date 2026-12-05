@@ -1,0 +1,170 @@
+// pets/petFacts.ts: what the Pets tab knows about pets, from the eqlwiki Pet Guide (page 50581,
+// revision 201842, cached at scripts/sources/cache/pages/page-50581.wikitext). Hand-copied tables;
+// the wiki is the source.
+//
+// Every summoned pet is a Warrior plus one class (the guide's "Multiclass Pets" table). The class
+// pair decides which items the pet can wear. Delay is fixed per pet; only haste lowers it. The
+// tables are the Classic era's; Kunark pets are added when the wiki has them.
+
+import type { ClassAbbr } from '../classCombo'
+
+/** One pet spell tier: the guide's row. `dw` is the dual wield measure in percent, null when unknown. */
+export interface PetTier {
+  /** character level the spell is cast at */
+  at: number
+  spell: string
+  /** the summoned pet's level at rank 0 */
+  petLevel: number
+  /** base melee damage, before the mote modifier */
+  dmg: number
+  /** fixed attack delay in tenths of a second */
+  delay: number
+  dw: number | null
+}
+
+export type PetFamilyId = 'bst' | 'shm' | 'enc' | 'magAir' | 'magEarth' | 'magFire' | 'magWater' | 'magMonster' | 'nec' | 'shd'
+
+export interface PetFamily {
+  id: PetFamilyId
+  name: string
+  /** the class that summons it */
+  who: ClassAbbr
+  /** the pet's own classes: always WAR plus one */
+  pair: readonly ClassAbbr[]
+  /** the pet casts spells, so INT, WIS and mana count for it (guide: "INT/WIS can increase their mana, if they cast spells") */
+  casts: boolean
+  /** the PET level it starts dual wielding (the guide's "Dual Wielding" list); null where the guide says "?" */
+  dualWieldFrom: number | null
+  tiers: readonly PetTier[]
+}
+
+/**
+ * Dual wield start levels (pet level, not yours), Pet Guide rev 201842, "Dual Wielding": Beastlord
+ * 5, Enchanter ?, Air 8, Earth 9, Fire ?, Water 6, Necromancer 8, Shadow Knight ?, Shaman ?. Only
+ * one-hand weapons pair; a two-hander takes both hands.
+ */
+const DUAL_WIELD_FROM: Readonly<Record<PetFamilyId, number | null>> = {
+  bst: 5, enc: null, magAir: 8, magEarth: 9, magFire: null, magWater: 6, magMonster: null, nec: 8, shd: null, shm: null
+}
+
+type Row = [number, string, number, number, number, number | null]
+const tiers = (rows: readonly Row[]): PetTier[] => rows.map(([at, spell, petLevel, dmg, delay, dw]) => ({ at, spell, petLevel, dmg, delay, dw }))
+
+/** The magician's eleven elemental tiers: pet level, damage, delay, dual wield; one cast level per element. */
+const ELEMENTAL_TIERS: readonly [string, number, number, number, number | null, Record<'Water' | 'Fire' | 'Air' | 'Earth', number>][] = [
+  ['Elementalkin', 5, 6, 30, 8, { Water: 2, Fire: 3, Air: 4, Earth: 5 }],
+  ['Elementaling', 9, 8, 30, 13, { Water: 6, Fire: 7, Air: 8, Earth: 9 }],
+  ['Elemental', 12, 9, 30, 17, { Water: 10, Fire: 11, Air: 12, Earth: 13 }],
+  ['Minor Summoning', 17, 10, 30, 20, { Water: 14, Fire: 15, Air: 16, Earth: 17 }],
+  ['Lesser Summoning', 20, 11, 30, 24, { Water: 18, Fire: 19, Air: 20, Earth: 21 }],
+  ['Summoning', 23, 12, 30, 28, { Water: 22, Fire: 23, Air: 24, Earth: 25 }],
+  ['Greater Summoning', 26, 14, 30, 31, { Water: 26, Fire: 27, Air: 28, Earth: 29 }],
+  ['Minor Conjuration', 29, 15, 29, 34, { Water: 31, Fire: 32, Air: 33, Earth: 34 }],
+  ['Lesser Conjuration', 33, 17, 29, 50, { Water: 36, Fire: 37, Air: 38, Earth: 39 }],
+  ['Conjuration', 37, 19, 28, 58, { Water: 41, Fire: 42, Air: 43, Earth: 44 }],
+  ['Greater Conjuration', 41, 21, 28, 69, { Earth: 46, Fire: 47, Air: 48, Water: 49 }]
+]
+const elemental = (el: 'Water' | 'Fire' | 'Air' | 'Earth'): PetTier[] =>
+  ELEMENTAL_TIERS.map(([line, petLevel, dmg, delay, dw, at]) => ({ at: at[el], spell: `${line}: ${el}`, petLevel, dmg, delay, dw }))
+
+const UNDEAD: readonly Row[] = [
+  [1, 'Cavorting Bones', 1, 4, 30, null],
+  [4, 'Leering Corpse', 5, 7, 30, 8],
+  [8, 'Bone Walk', 9, 8, 30, 14],
+  [12, 'Convoke Shadow', 11, 9, 30, 17],
+  [16, 'Restless Bones', 16, 10, 30, 19],
+  [20, 'Animate Dead', 19, 11, 30, 22],
+  [24, 'Haunting Corpse', 22, 13, 30, 26],
+  [29, 'Summon Dead', 25, 14, 30, 30],
+  [34, 'Invoke Shadow', 29, 16, 29, 35],
+  [39, 'Malignant Dead', 33, 17, 29, 49],
+  [44, 'Cackling Bones', 37, 19, 28, 57],
+  [49, 'Invoke Death', 41, 21, 28, 68]
+]
+
+const FAMILIES: readonly Omit<PetFamily, 'dualWieldFrom'>[] = [
+  {
+    id: 'shm', name: 'Shaman spirit', who: 'SHM', pair: ['WAR', 'BST'], casts: true,
+    tiers: tiers([[32, 'Companion Spirit', 26, 15, 30, 10], [37, 'Vigilant Spirit', 29, 16, 29, 15], [41, 'Guardian Spirit', 32, 18, 28, 20], [45, 'Frenzied Spirit', 36, 20, 28, 55]])
+  },
+  {
+    id: 'bst', name: 'Beastlord warder', who: 'BST', pair: ['WAR', 'BST'], casts: true,
+    tiers: tiers([
+      [1, 'Wild Spirit', 1, 4, 30, null], [4, 'Tame Spirit', 5, 4, 38, 8], [8, 'Spirit of Sharik', 9, 5, 38, 14], [15, 'Spirit of Khaliz', 16, 9, 30, 19],
+      [23, 'Spirit of Keshuval', 22, 12, 30, 25], [30, 'Spirit of Herikol', 26, 14, 30, 31], [39, 'Spirit of Yekan', 31, 17, 28, 47], [46, 'Spirit of Kashek', 39, 21, 28, 69]
+    ])
+  },
+  {
+    id: 'enc', name: 'Enchanter animation', who: 'ENC', pair: ['WAR', 'PAL'], casts: true,
+    tiers: tiers([
+      [1, "Pendril's Animation", 1, 4, 30, null], [2, "Juli's Animation", 5, 7, 30, 7], [7, "Mircyl's Animation", 9, 8, 30, 10], [9, "Kilan's Animation", 11, 9, 30, 17],
+      [14, "Shalee's Animation", 16, 10, 30, 20], [17, "Sisna's Animation", 19, 11, 30, 23], [22, "Sagar's Animation", 22, 13, 30, 25], [29, "Uleen's Animation", 25, 14, 30, 30],
+      [31, "Boltran's Animation", 28, 16, 30, 33], [37, "Aanya's Animation", 31, 17, 28, 49], [41, "Yegoreff's Animation", 34, 19, 28, 57], [48, "Kintaz's Animation", 39, 21, 28, 65]
+    ])
+  },
+  { id: 'magAir', name: 'Magician air', who: 'MAG', pair: ['WAR', 'MNK'], casts: false, tiers: elemental('Air') },
+  { id: 'magEarth', name: 'Magician earth', who: 'MAG', pair: ['WAR', 'RNG'], casts: true, tiers: elemental('Earth') },
+  { id: 'magFire', name: 'Magician fire', who: 'MAG', pair: ['WAR', 'WIZ'], casts: true, tiers: elemental('Fire') },
+  { id: 'magWater', name: 'Magician water', who: 'MAG', pair: ['WAR', 'ROG'], casts: false, tiers: elemental('Water') },
+  {
+    id: 'magMonster', name: 'Magician monster', who: 'MAG', pair: ['WAR', 'BER'], casts: false,
+    tiers: tiers([[30, 'Monster Summoning I', 29, 15, 30, 33], [50, 'Monster Summoning II', 41, 21, 28, 65]])
+  },
+  { id: 'nec', name: 'Necromancer undead', who: 'NEC', pair: ['WAR', 'SHD'], casts: true, tiers: tiers(UNDEAD) },
+  // The guide: "identical to the Necromancer pets, Shadowknights just get them at a later level".
+  {
+    id: 'shd', name: 'Shadow Knight undead', who: 'SHD', pair: ['WAR', 'SHD'], casts: true,
+    tiers: tiers([[9, 'Leering Corpse', 5, 7, 30, 8], [15, 'Bone Walk', 9, 8, 30, 14], [22, 'Convoke Shadow', 11, 9, 30, 17], [30, 'Restless Bones', 16, 10, 30, 19], [39, 'Animate Dead', 19, 11, 30, 22], [49, 'Summon Dead', 25, 14, 30, 30]])
+  }
+]
+
+export const PET_FAMILIES: readonly PetFamily[] = FAMILIES.map((f) => ({ ...f, dualWieldFrom: DUAL_WIELD_FROM[f.id] }))
+
+/** Off-hand swings per main-hand swing at this pet level: 0 below a known start level, else the tier's measure. */
+export function petDualWield(family: PetFamily, tier: PetTier, petLevel: number): number {
+  if (family.dualWieldFrom !== null && petLevel < family.dualWieldFrom) return 0
+  return (tier.dw ?? 0) / 100
+}
+
+export function petFamily(id: string): PetFamily | undefined {
+  return PET_FAMILIES.find((f) => f.id === id)
+}
+
+/** The newest tier a character of `level` can cast, or the first tier when the level is unknown or too low. */
+export function petTierAt(family: PetFamily, level: number | null): PetTier {
+  if (level === null) return family.tiers[family.tiers.length - 1]
+  let best = family.tiers[0]
+  for (const t of family.tiers) if (t.at <= level && t.at >= best.at) best = t
+  return best
+}
+
+/** Pet inventory slots: 4, plus MAG 3, BST 3, NEC 2, ENC, DRU, SHM 1; SHD none; at most 12 (the guide's "Pet Inventory Slots"). */
+export const PET_SLOT_BONUS: Readonly<Partial<Record<ClassAbbr, number>>> = { MAG: 3, BST: 3, NEC: 2, ENC: 1, DRU: 1, SHM: 1 }
+export const PET_SLOTS_BASE = 4
+export const PET_SLOTS_MAX = 12
+
+export function petSlotCount(classes: readonly ClassAbbr[]): number {
+  let n = PET_SLOTS_BASE
+  for (const c of new Set(classes)) n += PET_SLOT_BONUS[c] ?? 0
+  return Math.min(PET_SLOTS_MAX, n)
+}
+
+/** Kunark's pet count: the Summoner Arte gives one pet per pet class, up to three (sources.md, "artes feature").
+ *  A player in chat, unverified (2026-12-04): "3 without a stance, 2 with a stance, both with no invocation". */
+export const MAX_PETS = 3
+
+/** The mote modifier's rank from the observed rank number: `X` is rank 10; no suffix is rank 0. */
+export function petRankOf(observed: number | undefined): number {
+  return observed !== undefined && observed >= 2 ? observed : 0
+}
+
+/** Pet level: the spell's pet level plus one per rank, never above the caster (patch 2026-10-13). */
+export function petLevelOf(tier: PetTier, rank: number, playerLevel: number | null): number {
+  const lvl = tier.petLevel + rank
+  return playerLevel === null ? lvl : Math.min(playerLevel, lvl)
+}
+
+/** The pet's fist damage after motes: base x (1 + rank/10) (the guide's "Mote Modifier"). */
+export function petBaseHit(tier: PetTier, rank: number): number {
+  return tier.dmg * (1 + rank / 10)
+}
