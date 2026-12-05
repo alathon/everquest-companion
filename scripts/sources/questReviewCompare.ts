@@ -4,23 +4,46 @@
  * only between steps both sides have. Each difference is ADDITIVE (the reading has a step,
  * hand-in, gate, prereq, count or NPC the rules lack, or drops a rule step that carried no fact)
  * or CONTRADICTING (a different NPC, item, count or order, or the reading drops something the
- * rules state). Only a contradiction goes to the Sonnet judge. An absent field is no claim.
+ * rules state). An absent field is no claim.
  * A misspelling claim (`spellings`) the rules lack is additive; one the rules read as another record
  * contradicts; a rule-found spelling the reading leaves out is no claim.
+ *
+ * Each difference also has its weight on THE BAR (audit 2026-12-05 section D; owner, the same day: "the AI
+ * review override only if it finds serious issues in our attempted step/node extraction"):
+ * - SERIOUS: a step the player needs missing or extra; a wrong NPC, handed item, count, coin or zone; acts in
+ *   another order; a kind change between hand-in, kill and combine; where the rules read no step that states
+ *   anything, a reading the no-step fallback (`sparseTemplate`) does not draw; on a step no rule step pairs with,
+ *   words to say, a standing or a danger the rules state nowhere (it would have no step to ride on). Only these keep
+ *   an AI override's steps.
+ * - FACT: a quest-wide gate, a prereq, a misspelling, a hand-in no rule step carries; on a paired step its gate,
+ *   faction hits, say, optional, a danger, a source NPC, an item it yields that a later step uses. They ride as field
+ *   patches over the rule steps (`factPatch`, questReviewStore.ts), never replacing one.
+ * - MINOR: a hail to an NPC the rules already name; a step that only says where a handed item comes from; a
+ *   split or a merge; a reward named; a warn that is no danger, the giver's position, say lines. No reason for an
+ *   override.
+ * Only a SERIOUS or FACT contradiction goes to the Sonnet judge (questReviewDecide.ts).
  * Also `rulesHash`, the key that sends a page back for review when the parser changes (D11). PURE.
  */
 import { createHash } from 'node:crypto'
-import type { QuestDetail, QuestFactionGate, QuestItemNeed, QuestSpelling, QuestStep } from '../../src/shared/quests/types'
+import type { QuestDetail, QuestFactionGate, QuestItemNeed, QuestSpelling, QuestStep, QuestStepKind } from '../../src/shared/quests/types'
+import type { QuestEntry } from '../../src/shared/types'
 import type { ReaderStep, ReadingFields } from './questReviewSchema'
+import { giverName, sparseGives } from '../../src/shared/quests/questTemplate'
 import { zoneEntryFromCatalog } from '../../src/shared/zones'
 import { nameCore } from './questReviewText'
+import { dangerShape } from './questWarnTriage'
 
 export type DiffField = 'steps' | 'handIns' | 'factionGates' | 'prereqQuests' | 'giverLoc' | 'sayLines' | 'spellings'
+export type Severity = 'serious' | 'fact' | 'minor'
 
 export interface Difference {
   field: DiffField
   change: 'missing' | 'extra' | 'different' | 'order'
   additive: boolean
+  /** its weight on the bar (header) */
+  severity: Severity
+  /** the bar's rule, a few words ("a hail to a known NPC"): MINOR ones feed "Patterns worth a parser rule" */
+  rule: string
   what: string
 }
 
@@ -30,24 +53,43 @@ export interface Comparison {
   pairs: Map<number, number>
 }
 
+/** What the bar reads of the page beyond its rule-read detail: the giver and the catalog's items (the no-step hand-in). */
+export type ComparePage = Pick<QuestEntry, 'giver' | 'requiredItems'>
+
 type Step = ReaderStep | QuestStep
 type Out = Difference[]
+type Weight = readonly [Severity, string]
+/** A list difference's weight from its change, the item's key and the reading's count. */
+type Weigh = (change: Difference['change'], key: string, count?: number) => Weight
 interface Where {
   field: DiffField
   label: string
+  weigh: Weigh
+}
+/** One value of a paired step: its label and its weight. */
+interface Mark {
+  label: string
+  weight: Weight
 }
 
 const k = (s: string | undefined): string => (s === undefined ? '' : nameCore(s))
 /** A faction's key: spaces and punctuation ignored, so the pack's spelling (`Temple of Solusek Ro`,
  *  questResolve.ts) meets a reading's run-together one (`TempleofSolusekRo`). */
 const fk = (s: string | undefined): string => k(s).replace(/[^a-z0-9]/g, '')
-const add = (out: Out, d: Difference): void => {
-  out.push(d)
+const add = (out: Out, d: Omit<Difference, 'severity' | 'rule'>, [severity, rule]: Weight): void => {
+  out.push({ ...d, severity, rule })
 }
+const always =
+  (w: Weight): Weigh =>
+  () =>
+    w
 
 export function describeDiff(d: Difference): string {
   return `${d.additive ? 'adds' : 'CONTRADICTS'} ${d.field}: ${d.what}`
 }
+
+/** A difference as the store lists a MINOR one: the bar's rule, then what differs. */
+export const barLine = (d: Difference): string => `${d.rule}: ${d.what}`
 
 // ---- named lists ------------------------------------------------------------------------------
 
@@ -61,44 +103,50 @@ function needMap(list: readonly QuestItemNeed[]): Map<string, { item: string; co
   return m
 }
 
+const sameNeeds = (a: ReadonlyMap<string, { count?: number }>, b: ReadonlyMap<string, { count?: number }>): boolean => a.size === b.size && [...a].every(([key, n]) => b.get(key)?.count === n.count && b.has(key))
+
 /** Item lists with counts (`handIns`, a step's `gives` / `needs`). */
 function compareNeeds(at: Where, read: readonly QuestItemNeed[], rules: readonly QuestItemNeed[], out: Out): void {
-  const { field, label } = at
+  const { field, label, weigh } = at
   const a = needMap(read)
   const b = needMap(rules)
   for (const [key, n] of a) {
     const r = b.get(key)
-    if (!r) add(out, { field, change: 'extra', additive: true, what: `${label}${n.item}${n.count ? ` x${String(n.count)}` : ''} the rules lack` })
+    if (!r) add(out, { field, change: 'extra', additive: true, what: `${label}${n.item}${n.count ? ` x${String(n.count)}` : ''} the rules lack` }, weigh('extra', key, n.count))
     else if (n.count !== r.count) {
       const additive = r.count === undefined
-      add(out, { field, change: 'different', additive, what: `${label}${n.item}: count ${String(n.count ?? 'unstated')} against the rules' ${String(r.count ?? 'unstated')}` })
+      add(out, { field, change: 'different', additive, what: `${label}${n.item}: count ${String(n.count ?? 'unstated')} against the rules' ${String(r.count ?? 'unstated')}` }, weigh('different', key, n.count))
     }
   }
-  for (const [key, r] of b) if (!a.has(key)) add(out, { field, change: 'missing', additive: false, what: `${label}drops ${r.item}` })
+  for (const [key, r] of b) if (!a.has(key)) add(out, { field, change: 'missing', additive: false, what: `${label}drops ${r.item}` }, weigh('missing', key))
 }
 
 function compareNames(at: Where, read: readonly string[], rules: readonly string[], out: Out): void {
-  const { field, label } = at
+  const { field, label, weigh } = at
   const a = new Map(read.map((n) => [k(n), n]))
   const b = new Map(rules.map((n) => [k(n), n]))
-  for (const [key, n] of a) if (!b.has(key)) add(out, { field, change: 'extra', additive: true, what: `${label}${n} the rules lack` })
-  for (const [key, n] of b) if (!a.has(key)) add(out, { field, change: 'missing', additive: false, what: `${label}drops ${n}` })
+  for (const [key, n] of a) if (!b.has(key)) add(out, { field, change: 'extra', additive: true, what: `${label}${n} the rules lack` }, weigh('extra', key))
+  for (const [key, n] of b) if (!a.has(key)) add(out, { field, change: 'missing', additive: false, what: `${label}drops ${n}` }, weigh('missing', key))
 }
 
 const gateText = (g: QuestFactionGate): string => `${g.standing}${g.faction ? ` with ${g.faction}` : ''}`
 /** A gate as compareValue sees it: the faction by its key, so a spelling alone is no difference. */
 const gateKey = (g: QuestFactionGate): string => `${g.standing}${g.faction ? ` with ${fk(g.faction)}` : ''}`
 
+const GATE: Weight = ['fact', 'a quest gate']
+
 function compareGates(read: readonly QuestFactionGate[], rules: readonly QuestFactionGate[], out: Out): void {
   const a = new Map(read.map((g) => [fk(g.faction), g]))
   const b = new Map(rules.map((g) => [fk(g.faction), g]))
   for (const [key, g] of a) {
     const r = b.get(key)
-    if (!r) add(out, { field: 'factionGates', change: 'extra', additive: true, what: `gate ${gateText(g)} the rules lack` })
-    else if (g.standing.toLowerCase() !== r.standing.toLowerCase()) add(out, { field: 'factionGates', change: 'different', additive: false, what: `gate ${gateText(g)} against the rules' ${gateText(r)}` })
+    if (!r) add(out, { field: 'factionGates', change: 'extra', additive: true, what: `gate ${gateText(g)} the rules lack` }, GATE)
+    else if (g.standing.toLowerCase() !== r.standing.toLowerCase()) add(out, { field: 'factionGates', change: 'different', additive: false, what: `gate ${gateText(g)} against the rules' ${gateText(r)}` }, GATE)
   }
-  for (const [key, r] of b) if (!a.has(key)) add(out, { field: 'factionGates', change: 'missing', additive: false, what: `drops gate ${gateText(r)}` })
+  for (const [key, r] of b) if (!a.has(key)) add(out, { field: 'factionGates', change: 'missing', additive: false, what: `drops gate ${gateText(r)}` }, GATE)
 }
+
+const SPELLING: Weight = ['fact', 'a misspelling']
 
 /** Misspelling claims, by kind and the page's spelling: the rules' (questResolve.ts spelling step) against the reading's. */
 function compareSpellings(read: readonly QuestSpelling[], rules: readonly QuestSpelling[], out: Out): void {
@@ -106,15 +154,17 @@ function compareSpellings(read: readonly QuestSpelling[], rules: readonly QuestS
   const b = new Map(rules.map((x) => [key(x), x]))
   for (const x of read) {
     const r = b.get(key(x))
-    if (!r) add(out, { field: 'spellings', change: 'extra', additive: true, what: `${x.kind} "${x.page}" is a misspelling of ${x.means}, which the rules lack` })
-    else if (k(r.means) !== k(x.means)) add(out, { field: 'spellings', change: 'different', additive: false, what: `${x.kind} "${x.page}" means ${x.means} against the rules' ${r.means}` })
+    if (!r) add(out, { field: 'spellings', change: 'extra', additive: true, what: `${x.kind} "${x.page}" is a misspelling of ${x.means}, which the rules lack` }, SPELLING)
+    else if (k(r.means) !== k(x.means)) add(out, { field: 'spellings', change: 'different', additive: false, what: `${x.kind} "${x.page}" means ${x.means} against the rules' ${r.means}` }, SPELLING)
   }
 }
 
+const LOC: Weight = ['minor', 'the giver position']
+
 function compareLoc(read: ReadingFields['giverLoc'], rules: QuestDetail['giverLoc'], out: Out): void {
   if (!read) return
-  if (!rules) add(out, { field: 'giverLoc', change: 'extra', additive: true, what: `giver at ${String(read.y)}, ${String(read.x)} the rules lack` })
-  else if (Math.abs(read.y - rules.y) > 1 || Math.abs(read.x - rules.x) > 1) add(out, { field: 'giverLoc', change: 'different', additive: false, what: `giver at ${String(read.y)}, ${String(read.x)} against the rules' ${String(rules.y)}, ${String(rules.x)}` })
+  if (!rules) add(out, { field: 'giverLoc', change: 'extra', additive: true, what: `giver at ${String(read.y)}, ${String(read.x)} the rules lack` }, LOC)
+  else if (Math.abs(read.y - rules.y) > 1 || Math.abs(read.x - rules.x) > 1) add(out, { field: 'giverLoc', change: 'different', additive: false, what: `giver at ${String(read.y)}, ${String(read.x)} against the rules' ${String(rules.y)}, ${String(rules.x)}` }, LOC)
 }
 
 // ---- steps ------------------------------------------------------------------------------------
@@ -139,6 +189,17 @@ export function pageFactions(s: Step): StepFaction[] {
 
 const hitText = (f: StepFaction): string => `${f.faction} ${f.up ? 'up' : 'down'}${f.amount === undefined ? '' : ` ${String(f.amount)}`}`
 
+/** The reading's faction changes that the rule step lacks or states otherwise (an amount the rules leave unstated counts). */
+export function newHits(s: Step, r: Step): StepFaction[] {
+  const rules = new Map(pageFactions(r).map((f) => [fk(f.faction), f]))
+  return pageFactions(s).filter((f) => {
+    const g = rules.get(fk(f.faction))
+    return g?.up !== f.up || (f.amount !== undefined && f.amount !== g.amount)
+  })
+}
+
+const HIT: Weight = ['fact', 'a faction hit']
+
 /**
  * A paired step's faction changes (plan D20). A reading that states none makes no claim. One it
  * states that the rules lack, or an amount the rules leave unstated, is additive; the other
@@ -150,12 +211,12 @@ function compareFactions(label: string, s: Step, r: Step, out: Out): void {
   const rules = new Map(pageFactions(r).map((f) => [fk(f.faction), f]))
   for (const f of read) {
     const g = rules.get(fk(f.faction))
-    if (!g) add(out, { field: 'steps', change: 'extra', additive: true, what: `${label}faction ${hitText(f)} the rules lack` })
-    else if (f.up !== g.up || (f.amount !== undefined && g.amount !== undefined && f.amount !== g.amount)) add(out, { field: 'steps', change: 'different', additive: false, what: `${label}faction ${hitText(f)} against the rules' ${hitText(g)}` })
-    else if (f.amount !== undefined && g.amount === undefined) add(out, { field: 'steps', change: 'different', additive: true, what: `${label}faction ${hitText(f)}: an amount the rules lack` })
+    if (!g) add(out, { field: 'steps', change: 'extra', additive: true, what: `${label}faction ${hitText(f)} the rules lack` }, HIT)
+    else if (f.up !== g.up || (f.amount !== undefined && g.amount !== undefined && f.amount !== g.amount)) add(out, { field: 'steps', change: 'different', additive: false, what: `${label}faction ${hitText(f)} against the rules' ${hitText(g)}` }, HIT)
+    else if (f.amount !== undefined && g.amount === undefined) add(out, { field: 'steps', change: 'different', additive: true, what: `${label}faction ${hitText(f)}: an amount the rules lack` }, HIT)
   }
   const stated = new Set(read.map((f) => fk(f.faction)))
-  for (const [key, g] of rules) if (!stated.has(key)) add(out, { field: 'steps', change: 'missing', additive: false, what: `${label}drops faction ${hitText(g)}` })
+  for (const [key, g] of rules) if (!stated.has(key)) add(out, { field: 'steps', change: 'missing', additive: false, what: `${label}drops faction ${hitText(g)}` }, HIT)
 }
 
 function stepLabel(s: Step): string {
@@ -201,10 +262,10 @@ function pairSteps(read: readonly Step[], rules: readonly Step[]): Map<number, n
 }
 
 /** One optional value of a paired step: added, changed or dropped. */
-function compareValue(label: string, read: string | undefined, rules: string | undefined, out: Out): void {
+function compareValue(at: Mark, read: string | undefined, rules: string | undefined, out: Out): void {
   if (k(read) === k(rules)) return
   const change = rules === undefined ? 'extra' : read === undefined ? 'missing' : 'different'
-  add(out, { field: 'steps', change, additive: rules === undefined, what: `${label}${read ?? '(none)'} against the rules' ${rules ?? '(none)'}` })
+  add(out, { field: 'steps', change, additive: rules === undefined, what: `${at.label}${read ?? '(none)'} against the rules' ${rules ?? '(none)'}` }, at.weight)
 }
 
 const LOOSE_KINDS = new Set(['get', 'other'])
@@ -219,69 +280,277 @@ function zonesDiffer(a: string | undefined, b: string | undefined): boolean {
   return !x.includes(y) && !y.includes(x)
 }
 
-function compareStepItems(label: string, s: Step, r: Step, out: Out): void {
-  compareNeeds({ field: 'steps', label: `${label}gives ` }, s.gives ?? [], r.gives ?? [], out)
-  compareNeeds({ field: 'steps', label: `${label}needs ` }, s.needs ?? [], r.needs ?? [], out)
-  compareNames({ field: 'steps', label: `${label}receives ` }, s.receives ?? [], r.receives ?? [], out)
+// ---- the bar: what the page already knows -------------------------------------------------------
+
+/** The rules read no step that states anything: the app draws one hand-in to the giver (`sparseTemplate`). */
+interface Sparse {
+  items: Map<string, { item: string; count?: number }>
+  /** the reading steps that say the quest is more than, or other than, that hand-in */
+  beyond: Set<number>
+}
+
+interface Bar {
+  rules: readonly Step[]
+  read: readonly Step[]
+  /** items on rule steps or in the rules' hand-ins */
+  ruleItems: Set<string>
+  ruleStepItems: Set<string>
+  ruleGives: Map<string, { item: string; count?: number }>
+  ruleReceives: Set<string>
+  /** NPCs a rule step, a say line or the giver names */
+  known: Set<string>
+  /** what the rules' say lines and steps tell the player to say */
+  ruleSays: Set<string>
+  /** the standings the rules' steps and quest gates require (`gateKey`, lower case) */
+  ruleGates: Set<string>
+  readItems: Set<string>
+  /** items a reading step hands over or needs */
+  readConsumed: Set<string>
+  giver: string
+  sparse?: Sparse
+}
+
+const SOURCE_KINDS: ReadonlySet<QuestStepKind> = new Set(['get', 'buy', 'loot', 'kill'])
+const ACTS: ReadonlySet<QuestStepKind> = new Set(['give', 'kill', 'talk', 'craft'])
+
+/** Words to say that no rule say line or step states: the player needs them to go on, on whatever step they stand. */
+const newSay = (s: Step, bar: Bar): boolean => k(s.say) !== '' && !bar.ruleSays.has(k(s.say))
+/** A standing no rule step or quest gate requires: on a step no rule step pairs with it has nowhere to ride. */
+const newGate = (s: Step, bar: Bar): boolean => s.gate !== undefined && !bar.ruleGates.has(gateKey(s.gate).toLowerCase())
+/** A danger (questWarnTriage.ts's shapes) no rule step warns of: the danger mark is something that can hurt the player. */
+function newDanger(s: Step, bar: Bar): boolean {
+  const shape = s.warn === undefined ? undefined : dangerShape(s.warn)
+  return shape !== undefined && !bar.rules.some((r) => r.warn !== undefined && dangerShape(r.warn) === shape)
+}
+/** What a step says the player must know whatever step it stands on: words to say, a standing, a danger. */
+const ownFacts = (s: Step, bar: Bar): boolean => newSay(s, bar) || newGate(s, bar) || newDanger(s, bar)
+
+/** A talk that counts: it yields an item no rule step yields, or it is to an NPC the page's rules never name. */
+function talkCounts(s: Step, bar: Bar): boolean {
+  return (s.receives ?? []).some((x) => !bar.ruleReceives.has(k(x))) || (k(s.npc) !== '' && !bar.known.has(k(s.npc)))
+}
+
+/** A reading step the no-step fallback's one hand-in does not stand for. */
+function beyondFallback(s: Step, items: ReadonlyMap<string, unknown>, bar: Bar): boolean {
+  if (isBareStep(s)) return false
+  if (ownFacts(s, bar)) return true
+  if (s.kind === 'talk') return talkCounts(s, bar)
+  if (s.kind === 'travel') return k(s.npc) !== ''
+  if (!SOURCE_KINDS.has(s.kind)) return true
+  const its = itemsOf(s)
+  return its.length === 0 || its.some((i) => !items.has(i))
+}
+
+/** The fallback draws this step: one hand-in to the giver of exactly its items and counts, no coin, no words or standing of its own. */
+function drawnByFallback(s: Step, items: Sparse['items'], bar: Bar): boolean {
+  const plain = !s.coin && !ownFacts(s, bar)
+  return plain && s.kind === 'give' && bar.giver !== '' && k(s.npc) === bar.giver && (s.gives ?? []).length > 0 && sameNeeds(needMap(s.gives ?? []), items)
+}
+
+function sparseOf(rules: QuestDetail, page: ComparePage | undefined, bar: Bar): Sparse {
+  const items = needMap(sparseGives(page ?? {}, rules))
+  const beyond = bar.read.flatMap((s, i) => (beyondFallback(s, items, bar) ? [i] : []))
+  if (beyond.length === 1 && drawnByFallback(bar.read[beyond[0]], items, bar)) return { items, beyond: new Set() }
+  // no step stands out: every step that states anything says the quest is other than the fallback's hand-in
+  return { items, beyond: new Set(beyond.length > 0 ? beyond : bar.read.flatMap((s, i) => (isBareStep(s) ? [] : [i]))) }
+}
+
+function barOf(f: ReadingFields, rules: QuestDetail, page: ComparePage | undefined): Bar {
+  const R = rules.steps ?? []
+  const A = f.steps ?? []
+  const ruleStepItems = new Set(R.flatMap(itemsOf))
+  const giver = k(giverName(page?.giver))
+  const bar: Bar = {
+    rules: R,
+    read: A,
+    ruleStepItems,
+    ruleItems: new Set([...ruleStepItems, ...(rules.handIns ?? []).map((n) => k(n.item))]),
+    ruleGives: needMap(R.flatMap((s) => s.gives ?? [])),
+    ruleReceives: new Set(R.flatMap((s) => (s.receives ?? []).map(k))),
+    known: new Set([...R.map((s) => k(s.npc)), ...(rules.sayLines ?? []).map((l) => k(l.npc)), giver].filter((n) => n !== '')),
+    ruleSays: new Set([...R.map((s) => k(s.say)), ...(rules.sayLines ?? []).map((l) => k(l.say))].filter((n) => n !== '')),
+    ruleGates: new Set([...R.flatMap((s) => (s.gate ? [s.gate] : [])), ...(rules.factionGates ?? [])].map((g) => gateKey(g).toLowerCase())),
+    readItems: new Set(A.flatMap(itemsOf)),
+    readConsumed: new Set(A.flatMap((s) => [...(s.gives ?? []), ...(s.needs ?? [])].map((n) => k(n.item)))),
+    giver
+  }
+  if (R.every(isBareStep)) bar.sparse = sparseOf(rules, page, bar)
+  return bar
+}
+
+// ---- the bar: what one difference weighs ----------------------------------------------------------
+
+const SPLIT: Weight = ['minor', 'a split of a rule step']
+const SOURCE: Weight = ['minor', 'where a handed item comes from']
+
+const sourceWeight = (s: Step, bar: Bar, what: string): Weight => {
+  const its = itemsOf(s)
+  return its.length > 0 && its.every((i) => bar.ruleItems.has(i)) ? SOURCE : ['serious', what]
+}
+
+/** A hand-in a rule step with the same NPC already makes. */
+const splitGive = (s: Step, bar: Bar): boolean => (s.gives ?? []).length > 0 && bar.rules.some((r) => k(r.npc) !== '' && k(r.npc) === k(s.npc) && (s.gives ?? []).every((g) => (r.gives ?? []).some((h) => k(h.item) === k(g.item))))
+const splitCraft = (s: Step, bar: Bar): boolean => (s.receives ?? []).some((x) => bar.rules.some((r) => r.kind === 'craft' && (r.receives ?? []).some((y) => k(y) === k(x))))
+
+/** A reading step the rules lack, by its kind (audit D rule 2). */
+const EXTRA: Partial<Record<QuestStepKind, (s: Step, bar: Bar) => Weight>> = {
+  give: (s, bar) => (splitGive(s, bar) ? SPLIT : ['serious', 'a hand-in the rules lack']),
+  talk: (s, bar) => (talkCounts(s, bar) ? ['serious', 'a talk the rules lack'] : ['minor', 'a hail to a known NPC']),
+  kill: (s, bar) => (bar.rules.some((r) => r.kind === 'kill' && k(r.npc) === k(s.npc)) ? SPLIT : sourceWeight(s, bar, 'a kill the rules lack')),
+  craft: (s, bar) => (splitCraft(s, bar) ? SPLIT : ['serious', 'a combine the rules lack']),
+  get: (s, bar) => sourceWeight(s, bar, 'an item the rules lack'),
+  loot: (s, bar) => sourceWeight(s, bar, 'an item the rules lack'),
+  buy: (s, bar) => sourceWeight(s, bar, 'an item the rules lack'),
+  travel: () => ['serious', 'a travel the rules lack'],
+  // its standing is one the rules state already (a new one counts before the kind: `newGate`)
+  faction: () => ['minor', 'a gate step the rules state']
+}
+
+function extraWeight(s: Step, i: number, bar: Bar): Weight {
+  if (bar.sparse) return bar.sparse.beyond.has(i) ? ['serious', 'no rule steps, and the fallback does not draw it'] : ['minor', 'the no-step fallback draws it']
+  if (isBareStep(s)) return ['minor', 'a bare line']
+  if (newSay(s, bar)) return ['serious', 'words to say the rules lack']
+  if (newGate(s, bar)) return ['serious', 'a standing the rules lack']
+  if (newDanger(s, bar)) return ['serious', 'a danger the rules lack']
+  const byKind = EXTRA[s.kind]
+  if (byKind) return byKind(s, bar)
+  return (k(s.npc) === '' || bar.known.has(k(s.npc))) && itemsOf(s).every((x) => bar.ruleItems.has(x)) ? ['minor', 'a plain line'] : ['serious', 'a plain step the rules lack']
+}
+
+/** A rule step no reading step pairs with (audit D rule 3). */
+function droppedWeight(r: Step, bar: Bar): Weight {
+  if (isBareStep(r)) return ['minor', 'a bare line']
+  const its = itemsOf(r)
+  const merged = bar.read.some((s) => (k(r.npc) === '' || k(s.npc) === k(r.npc)) && (its.length > 0 || k(r.npc) !== '') && its.every((x) => itemsOf(s).includes(x)))
+  if (merged) return ['minor', 'merged into another step']
+  return its.length > 0 && its.every((x) => bar.readItems.has(x)) ? ['minor', 'its items on other steps'] : ['serious', 'a rule step dropped']
+}
+
+/** What a kind is for: a change within one, or to or from a plain step, refines it (audit D rule 4). */
+const CLASS: Record<QuestStepKind, string> = { give: 'hand', kill: 'fight', get: 'get', loot: 'get', buy: 'get', craft: 'combine', talk: 'speak', travel: 'move', faction: 'stand', other: 'other' }
+
+function kindWeight(read: QuestStepKind, rule: QuestStepKind): Weight {
+  const both = new Set([CLASS[read], CLASS[rule]])
+  const refine = both.size === 1 || both.has('other') || (both.has('speak') && both.has('move'))
+  return refine ? ['minor', 'a kind refined'] : ['serious', 'another kind']
+}
+
+function npcWeight(s: Step, r: Step): Weight {
+  if (s.npc && r.npc) return ['serious', 'another NPC']
+  if (!s.npc) return ['serious', 'an NPC dropped']
+  return ACTS.has(s.kind) && s.kind !== 'craft' ? ['serious', 'an NPC added'] : ['fact', 'a source NPC']
+}
+
+/** Out-of-order pairs: SERIOUS when two acts (give, kill, talk, combine) swap (audit D rule 5). */
+function orderWeight(read: readonly Step[], pairs: ReadonlyMap<number, number>): Weight {
+  const entries = [...pairs.entries()].sort((a, b) => a[0] - b[0])
+  const acts = (i: number): boolean => ACTS.has(read[i].kind)
+  const swapped = entries.some(([i, j], x) => acts(i) && entries.slice(x + 1).some(([i2, j2]) => j2 < j && acts(i2)))
+  return swapped ? ['serious', 'acts in another order'] : ['minor', 'another order']
+}
+
+function handInWeigh(f: ReadingFields, bar: Bar): Weigh {
+  if (bar.sparse) return always(sameNeeds(needMap(f.handIns ?? []), bar.sparse.items) ? ['minor', 'the hand-ins the fallback draws'] : ['serious', 'no rule steps, and the fallback hands in other items'])
+  return (change, key, count) => {
+    if (change === 'missing') return ['fact', 'a hand-in dropped']
+    if (change === 'extra') return bar.ruleStepItems.has(key) ? ['minor', 'a hand-in a rule step carries'] : ['fact', 'a hand-in no rule step carries']
+    return bar.ruleGives.get(key)?.count === count && bar.ruleGives.has(key) ? ['minor', 'a hand-in a rule step carries'] : ['fact', 'a hand-in count']
+  }
+}
+
+// ---- paired steps -------------------------------------------------------------------------------
+
+interface Cx {
+  out: Out
+  bar: Bar
+}
+
+function compareStepItems(cx: Cx, label: string, s: Step, r: Step): void {
+  const { bar, out } = cx
+  const needs: Weigh = (change, key) => {
+    if (change === 'extra') return bar.ruleItems.has(key) ? ['minor', 'a need a rule step names'] : ['serious', 'a need the rules lack']
+    if (change === 'missing') return bar.readItems.has(key) ? ['minor', 'a need on another step'] : ['serious', 'a need dropped']
+    return ['serious', 'a count']
+  }
+  const receives: Weigh = (change, key) => {
+    if (change === 'missing') return ['fact', 'a yield dropped']
+    if (bar.ruleReceives.has(key)) return ['minor', 'a yield a rule step names']
+    return bar.readConsumed.has(key) ? ['fact', 'a yield a later step uses'] : ['minor', 'a reward on a step']
+  }
+  compareNeeds({ field: 'steps', label: `${label}gives `, weigh: always(['serious', 'a handed item']) }, s.gives ?? [], r.gives ?? [], out)
+  compareNeeds({ field: 'steps', label: `${label}needs `, weigh: needs }, s.needs ?? [], r.needs ?? [], out)
+  compareNames({ field: 'steps', label: `${label}receives `, weigh: receives }, s.receives ?? [], r.receives ?? [], out)
 }
 
 /** A paired step's gate: the faction by its key, so a spelling alone is no difference. */
 function compareGate(label: string, s: Step, r: Step, out: Out): void {
   if ((s.gate ? gateKey(s.gate) : undefined)?.toLowerCase() === (r.gate ? gateKey(r.gate) : undefined)?.toLowerCase()) return
-  compareValue(`${label}gate `, s.gate ? gateText(s.gate) : undefined, r.gate ? gateText(r.gate) : undefined, out)
+  compareValue({ label: `${label}gate `, weight: ['fact', 'a step gate'] }, s.gate ? gateText(s.gate) : undefined, r.gate ? gateText(r.gate) : undefined, out)
 }
 
-/** A danger's words are text: only a warn the rules lack counts (additive); a rule step's `note` is a warn the triage moved. */
+/** A danger's words are text: only a warn the rules lack counts (additive); a rule step's `note` is a warn the triage moved.
+ *  One the triage keeps as a danger (questWarnTriage.ts) is FACT: it rides onto the rule step; a tip is MINOR. */
 function compareWarn(label: string, s: Step, r: Step, out: Out): void {
   if (s.warn === undefined || r.warn !== undefined || ('note' in r && r.note !== undefined)) return
-  add(out, { field: 'steps', change: 'extra', additive: true, what: `${label}warn "${s.warn}" the rules lack` })
+  add(out, { field: 'steps', change: 'extra', additive: true, what: `${label}warn "${s.warn}" the rules lack` }, dangerShape(s.warn) ? ['fact', 'a danger'] : ['minor', 'a warn'])
 }
 
-function comparePair(s: Step, r: Step, out: Out): void {
+function comparePair(cx: Cx, s: Step, r: Step): void {
+  const { out } = cx
   const label = `step "${r.text.slice(0, 50)}": `
-  if (s.kind !== r.kind) add(out, { field: 'steps', change: 'different', additive: LOOSE_KINDS.has(r.kind), what: `${label}kind ${s.kind} against the rules' ${r.kind}` })
-  compareValue(`${label}npc `, s.npc, r.npc, out)
+  if (s.kind !== r.kind) add(out, { field: 'steps', change: 'different', additive: LOOSE_KINDS.has(r.kind), what: `${label}kind ${s.kind} against the rules' ${r.kind}` }, kindWeight(s.kind, r.kind))
+  compareValue({ label: `${label}npc `, weight: npcWeight(s, r) }, s.npc, r.npc, out)
   compareGate(label, s, r, out)
-  compareValue(`${label}say `, s.say, r.say, out)
-  compareValue(`${label}coin `, s.coin, r.coin, out)
-  compareStepItems(label, s, r, out)
-  if (zonesDiffer(s.zone, r.zone)) compareValue(`${label}zone `, s.zone, r.zone, out)
+  compareValue({ label: `${label}say `, weight: ['fact', 'a say'] }, s.say, r.say, out)
+  compareValue({ label: `${label}coin `, weight: ['serious', 'a coin cost'] }, s.coin, r.coin, out)
+  compareStepItems(cx, label, s, r)
+  if (zonesDiffer(s.zone, r.zone)) compareValue({ label: `${label}zone `, weight: ['serious', 'another zone'] }, s.zone, r.zone, out)
   compareFactions(label, s, r, out)
   compareWarn(label, s, r, out)
   const opt = s.optional === true
-  if (opt !== (r.optional === true)) add(out, { field: 'steps', change: 'different', additive: opt, what: `${label}optional ${String(opt)}` })
+  if (opt !== (r.optional === true)) add(out, { field: 'steps', change: 'different', additive: opt, what: `${label}optional ${String(opt)}` }, ['fact', 'optional'])
 }
 
-function compareSteps(read: readonly Step[], rules: readonly Step[], out: Out): Map<number, number> {
+function compareSteps(cx: Cx, read: readonly Step[], rules: readonly Step[]): Map<number, number> {
+  const { bar, out } = cx
   const pairs = pairSteps(read, rules)
   const paired = new Set(pairs.values())
   read.forEach((s, i) => {
     const j = pairs.get(i)
-    if (j === undefined) add(out, { field: 'steps', change: 'extra', additive: true, what: `a step the rules lack: ${stepLabel(s)}` })
-    else comparePair(s, rules[j], out)
+    if (j === undefined) add(out, { field: 'steps', change: 'extra', additive: true, what: `a step the rules lack: ${stepLabel(s)}` }, extraWeight(s, i, bar))
+    else comparePair(cx, s, rules[j])
   })
   rules.forEach((r, j) => {
-    if (!paired.has(j)) add(out, { field: 'steps', change: 'missing', additive: isBareStep(r), what: `drops the rule step ${stepLabel(r)}` })
+    if (!paired.has(j)) add(out, { field: 'steps', change: 'missing', additive: isBareStep(r), what: `drops the rule step ${stepLabel(r)}` }, droppedWeight(r, bar))
   })
   const order = [...pairs.entries()].sort((a, b) => a[0] - b[0]).map(([, j]) => j)
-  if (order.some((j, n) => n > 0 && j < order[n - 1])) add(out, { field: 'steps', change: 'order', additive: false, what: 'the steps both sides have stand in a different order' })
+  if (order.some((j, n) => n > 0 && j < order[n - 1])) add(out, { field: 'steps', change: 'order', additive: false, what: 'the steps both sides have stand in a different order' }, orderWeight(read, pairs))
   return pairs
 }
 
-/** Every real difference between a reading and the rules; none means the reading agrees. */
-export function compareReading(f: ReadingFields, rules: QuestDetail): Comparison {
+/**
+ * Every real difference between a reading and the rules, each weighed on the bar; none means the reading
+ * agrees. `page` (the catalog's giver and items) lets the bar see the no-step fallback and the giver;
+ * without it (a pairing or a retire check) the weights are rougher, the differences the same.
+ */
+export function compareReading(f: ReadingFields, rules: QuestDetail, page?: ComparePage): Comparison {
   const out: Out = []
-  const pairs = f.steps ? compareSteps(f.steps, rules.steps ?? [], out) : new Map<number, number>()
-  if (f.handIns) compareNeeds({ field: 'handIns', label: 'hand-in ' }, f.handIns, rules.handIns ?? [], out)
+  const bar = barOf(f, rules, page)
+  const pairs = f.steps ? compareSteps({ out, bar }, f.steps, rules.steps ?? []) : new Map<number, number>()
+  if (f.handIns) compareNeeds({ field: 'handIns', label: 'hand-in ', weigh: handInWeigh(f, bar) }, f.handIns, rules.handIns ?? [], out)
   if (f.factionGates) compareGates(f.factionGates, rules.factionGates ?? [], out)
-  if (f.prereqQuests) compareNames({ field: 'prereqQuests', label: 'prereq ' }, f.prereqQuests, rules.prereqQuests ?? [], out)
+  if (f.prereqQuests) compareNames({ field: 'prereqQuests', label: 'prereq ', weigh: always(['fact', 'a prereq']) }, f.prereqQuests, rules.prereqQuests ?? [], out)
   compareLoc(f.giverLoc, rules.giverLoc, out)
-  if (f.sayLines) compareNames({ field: 'sayLines', label: 'say ' }, f.sayLines.map((l) => l.say), (rules.sayLines ?? []).map((l) => l.say), out)
+  if (f.sayLines) compareNames({ field: 'sayLines', label: 'say ', weigh: always(['minor', 'a say line']) }, f.sayLines.map((l) => l.say), (rules.sayLines ?? []).map((l) => l.say), out)
   if (f.spellings) compareSpellings(f.spellings, rules.spellings ?? [], out)
   return { differences: out, pairs }
 }
 
 export const allAdditive = (c: Comparison): boolean => c.differences.every((d) => d.additive)
+
+/** The differences the bar counts: a MINOR one is no reason for an override, nor for a judge. */
+export const countedDiffs = (c: Comparison): Difference[] => c.differences.filter((d) => d.severity !== 'minor')
+export const hasSerious = (c: Comparison): boolean => c.differences.some((d) => d.severity === 'serious')
 
 /** The fields a difference touches: an override holds only these (D10). */
 export function differingFields(c: Comparison): DiffField[] {

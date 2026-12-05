@@ -161,3 +161,32 @@ test("a stored reading's notes ride onto the steps they pair with, joined to the
   assert.equal(withReadingRoles(same, [agrees], REVS)[PAGE].steps?.[paired].note, 'She waits on the docks')
   assert.equal(DETAILS[PAGE].steps?.[paired].note, undefined, 'the input is not modified')
 })
+
+test('FACT patches ride on the rule steps by id, never replacing one; the override retires once they change nothing', () => {
+  const rule = LENKA_RULES.steps![0]
+  const details: QuestDetailIndex = { [PAGE]: { ...LENKA_RULES, steps: [{ ...rule, factions: [{ faction: 'Freeport Militia', up: true }] }] } }
+  const stepFacts = [{ id: rule.id, say: 'Toala sent me', factions: [{ faction: 'Freeport Militia', up: true, amount: 5 }, { faction: 'Steel Warriors', up: false }] }]
+  const r = override({ override: { stepFacts }, rulesHash: rulesHash(details[PAGE]) })
+  const res = applyQuestReviews(details, [r], REVS)
+  assert.deepEqual(res.applied, [PAGE])
+  const d = res.details[PAGE]
+  assert.deepEqual([d.steps?.length, d.steps?.[0].id, d.steps?.[0].text, d.steps?.[0].say, d.stepsFrom], [1, rule.id, rule.text, 'Toala sent me', 'walkthrough'])
+  assert.deepEqual(d.steps?.[0].factions, [{ faction: 'Freeport Militia', up: true, amount: 5 }, { faction: 'Steel Warriors', up: false }], 'joined by faction, the patch winning')
+  const caught: QuestDetailIndex = { [PAGE]: d }
+  assert.deepEqual(applyQuestReviews(caught, [{ ...r, rulesHash: rulesHash(d) }], REVS).retired, [PAGE])
+})
+
+test("a stored reading's warn rides onto a rule step that has none, triaged, only where the rule-read steps are final", () => {
+  const reading = lenkaReading()
+  reading.steps = reading.steps.map((s, i) => (i === 2 ? { ...s, warn: 'She will attack you if you are invisible' } : i === 0 ? { ...s, warn: 'The basement is dark' } : s))
+  const agrees: QuestReview = { ...override(), verdict: 'agrees', override: undefined, reading }
+  const paired = compareReading(reading, LENKA_RULES).pairs.get(2)
+  assert.ok(paired !== undefined)
+  assert.equal(withReadingRoles(DETAILS, [agrees], REVS)[PAGE].steps?.[paired].warn, 'She will attack you if you are invisible', 'a danger keeps its mark')
+  const tip = lenkaReading()
+  tip.steps = tip.steps.map((s, i) => (i === 2 ? { ...s, warn: 'Olunea stands on the docks' } : s))
+  const tipped = withReadingRoles(DETAILS, [{ ...agrees, reading: tip }], REVS)[PAGE].steps?.[paired]
+  assert.deepEqual([tipped?.warn, tipped?.note], [undefined, 'Olunea stands on the docks'], 'a tip is a quiet note')
+  const overridden: QuestDetailIndex = { [PAGE]: { ...DETAILS[PAGE], stepsFrom: 'ai' } }
+  assert.equal(withReadingRoles(overridden, [agrees], REVS)[PAGE].steps?.[paired].warn, undefined, "an override's own steps keep their own")
+})

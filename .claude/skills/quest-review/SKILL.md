@@ -49,6 +49,12 @@ bash scripts/community/quest-review.sh prepare                # or --era=kunark 
   `prepare --audit=0 --pages=...` line that reads their pages. A dropped claim (`not close by the
   spelling rule`) is listed like any `unresolved` line.
 
+## After a change to the bar or the decide rules
+
+`bash scripts/community/quest-review.sh redecide` once (no model; only changed decisions are written), then
+`npm run build:quest-pack` and commit the changed review files and the pack. The bar (QUEST_REVIEW.md "THE BAR"): an
+AI override keeps its steps only on a SERIOUS difference; FACT only is field patches; MINOR only is `agrees`.
+
 ## After a change to `rulesHash`'s definition
 
 `bash scripts/community/quest-review.sh rehash` once, commit the re-stamped review files; read the

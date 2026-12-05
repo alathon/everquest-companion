@@ -6,8 +6,8 @@
  * ledger line, prints the report (every live override with its wiki edit link) and clears the
  * scratch folders.
  */
-import { rulesHash } from './questReviewCompare'
-import { decideJudge, decideOwner, keepOwner } from './questReviewDecide'
+import { rulesHash, sortedJson } from './questReviewCompare'
+import { decideJudge, decideOwner, keepOwner, redecided } from './questReviewDecide'
 import type { Decision, OwnerResult, PageContext } from './questReviewDecide'
 import type { ReaderOutput } from './questReviewSchema'
 import { erasAt, reviewEraOf } from './questReviewSelect'
@@ -89,13 +89,20 @@ function overrideBlock(r: QuestReview): string[] {
   ]
 }
 
-function patterns(live: readonly QuestReview[]): string[] {
-  const group = (key: (r: QuestReview) => string): string[] => {
-    const m = new Map<string, string[]>()
-    for (const r of live) m.set(key(r), [...(m.get(key(r)) ?? []), r.page])
-    return [...m].sort((a, b) => b[1].length - a[1].length).map(([k, pages]) => `   ${String(pages.length)}  ${k}: ${pages.slice(0, 4).join(' | ')}${pages.length > 4 ? ' ...' : ''}`)
-  }
-  return ['Patterns worth a parser rule', ' by need signal:', ...group((r) => (r.audit ? 'audit (no signal)' : (r.signals ?? []).join(' + ') || 'none recorded')), ' by reason:', ...group((r) => r.reason ?? 'none')]
+function grouped(rows: readonly (readonly [string, string])[]): string[] {
+  const m = new Map<string, Set<string>>()
+  for (const [key, page] of rows) m.set(key, (m.get(key) ?? new Set()).add(page))
+  return [...m].sort((a, b) => b[1].size - a[1].size).map(([k, set]) => {
+    const pages = [...set]
+    return `   ${String(pages.length)}  ${k}: ${pages.slice(0, 4).join(' | ')}${pages.length > 4 ? ' ...' : ''}`
+  })
+}
+
+/** Live overrides by signal and reason; and what the bar left out (an `agrees` or FACT-only review's MINOR differences), by its rule. */
+function patterns(live: readonly QuestReview[], all: readonly QuestReview[]): string[] {
+  const group = (key: (r: QuestReview) => string): string[] => grouped(live.map((r) => [key(r), r.page] as const))
+  const minor = grouped(all.flatMap((r) => (r.minor ?? []).map((line) => [line.split(':')[0], r.page] as const)))
+  return ['Patterns worth a parser rule', ' by need signal:', ...group((r) => (r.audit ? 'audit (no signal)' : (r.signals ?? []).join(' + ') || 'none recorded')), ' by reason:', ...group((r) => r.reason ?? 'none'), ' MINOR differences the bar left to the rules (pages):', ...minor]
 }
 
 function auditLines(run: RunState): string[] {
@@ -143,7 +150,7 @@ export function collect(root: string, corpus?: Corpus): void {
     ...live.flatMap(overrideBlock),
     '',
     ...recheckList(c, all).flatMap((r) => ['owner overrides to re-check (the page moved):', ...overrideBlock(r)]),
-    ...patterns(live)
+    ...patterns(live, all)
   ]
   console.log(lines.join('\n'))
   clearScratch(work)
@@ -184,6 +191,7 @@ export function status(root: string, now: Date): void {
   const staleAi = all.filter((r) => r.verdict === 'override' && !isHandOrLog(r) && !isLive(c, r))
   console.log(`store: ${String(all.length)} review files; agrees ${String(by('agrees'))}, rules stamps ${String(by('rules'))}, overrides ${String(by('override'))}, flagged ${String(by('flagged'))}`)
   console.log(`live overrides ${String(live.length)} (ai ${String(live.filter((r) => !isHandOrLog(r)).length)}, owner ${String(live.filter((r) => r.by === 'owner').length)}, log ${String(live.filter((r) => r.by === 'log').length)}); stale AI overrides waiting on a review ${String(staleAi.length)}`)
+  console.log(`the bar: live AI overrides with steps ${String(live.filter((r) => !isHandOrLog(r) && r.override?.steps).length)}, FACT patches only ${String(live.filter((r) => !isHandOrLog(r) && r.override && !r.override.steps).length)}; agrees with MINOR differences ${String(all.filter((r) => r.verdict === 'agrees' && r.minor?.length).length)}`)
   for (const r of recheckList(c, all)) console.log(`owner override to re-check: ${r.page} (read at ${String(r.pageRev)}, page now ${String(revOf(c, r.pageid) ?? '?')})`)
   console.log(eraLine(c, 'current eras', erasAt(now), reviews))
   if (!erasAt(now).includes('kunark')) console.log(eraLine(c, 'Kunark pre-analysis', ['kunark'], reviews))
@@ -217,6 +225,62 @@ export function rehash(root: string, corpus?: Corpus): string[] {
   console.log(`rehash: re-stamped ${String(restamped)}, already current ${String(same)}, page moved (left for prepare) ${String(moved)}, flagged with no stored reading (left for a reader) ${String(toRead.length)}`)
   if (toRead.length > 0) console.log(`read them again: bash scripts/community/quest-review.sh prepare --pages="${toRead.join(',')}"`)
   return toRead
+}
+
+// ---- redecide ---------------------------------------------------------------------------------
+
+export interface Redecided {
+  /** pages whose stored review changed, with the verdict before and after */
+  changed: { page: string; from: string; to: string }[]
+  same: number
+  /** the page or its rules moved: `prepare` re-compares those */
+  moved: number
+  /** decided again into a contradiction (none expected: the rules did not move) */
+  judge: string[]
+}
+
+/** What a review says, without the day it was written: a re-decision that changes nothing leaves the file alone. */
+const substance = (r: QuestReview): string => sortedJson({ ...r, reviewedAt: '' })
+const verdictOf = (r: QuestReview): string => (r.verdict === 'override' && r.override && !r.override.steps ? 'override (FACT patches)' : r.verdict)
+
+/** One stored review decided again, or why it is left: moved (prepare's), same, or a contradiction for a judge. */
+function redecideOne(c: Corpus, r: QuestReview): QuestReview | 'moved' | 'same' | 'judge' {
+  if (r.pageRev !== revOf(c, r.pageid) || r.rulesHash !== rulesHash(c.rules[r.page] ?? {})) return 'moved'
+  const ctx = pageContext(c, r.page, { signals: r.signals ?? [], audit: r.audit === true, today: today() })
+  const d = typeof ctx === 'string' ? undefined : redecided(r, ctx)
+  if (d?.kind === 'judge') return 'judge'
+  return d?.kind !== 'done' || substance(d.review) === substance(r) ? 'same' : d.review
+}
+
+function printRedecided(res: Redecided): void {
+  const tally = new Map<string, number>()
+  for (const x of res.changed) tally.set(`${x.from} -> ${x.to}`, (tally.get(`${x.from} -> ${x.to}`) ?? 0) + 1)
+  console.log(`redecide: changed ${String(res.changed.length)} (${[...tally].map(([k, v]) => `${k} ${String(v)}`).join(', ') || 'none'}), unchanged ${String(res.same)}, page or rules moved (left for prepare) ${String(res.moved)}`)
+  for (const x of res.changed) console.log(`   ${x.page}: ${x.from} -> ${x.to}`)
+  if (res.judge.length > 0) console.log(`contradicts its rules, needs a judge: bash scripts/community/quest-review.sh prepare --pages="${res.judge.join(',')}"`)
+}
+
+/**
+ * After a change to the bar or the decide rules (questReviewCompare.ts weights, questReviewDecide.ts), never after a
+ * change to what the rules read: every AI review at the page's current revision AND rules is decided again from
+ * what the store holds (`redecided`: a ruling as it stands, a Haiku reading from the stored reading), no model.
+ * Only a review whose decision changed is written. A page whose revision or rules moved is `prepare`'s.
+ */
+export function redecide(root: string, corpus?: Corpus): Redecided {
+  const c = corpus ?? loadCorpus(root)
+  const res: Redecided = { changed: [], same: 0, moved: 0, judge: [] }
+  for (const r of readQuestReviews(c.work)) {
+    const next = redecideOne(c, r)
+    if (next === 'moved') res.moved++
+    else if (next === 'same') res.same++
+    else if (next === 'judge') res.judge.push(r.page)
+    else {
+      writeReview(c.work, next)
+      res.changed.push({ page: r.page, from: verdictOf(r), to: verdictOf(next) })
+    }
+  }
+  printRedecided(res)
+  return res
 }
 
 // ---- owner ------------------------------------------------------------------------------------

@@ -152,19 +152,24 @@ Greedy, rule-realistic patterns only, after the 87 the bar alone retires (B1). C
 These are upper bounds. At the hit rates in B (56 to 76%), the first three would retire about 110 to 130 rather
 than 178. B2 and B10 (free prose, 74 pages alone) stay with the AI.
 
-## F. Open owner questions
+## F. Owner questions
 
-- F1 (open). A hail before a hand-in to the same NPC (150 overrides carry one) is MINOR here. The owner's SERIOUS
+Answered 2026-12-05 (via the coordinator): F1 MINOR; F2 MINOR (a source step); F3 yes, gates and prereqs kept; F4
+yes; F5 after the combine rule: action sentences (B4), NPC asks (B3), say-then-receive (B7); F6 yes. Section D is
+built ([../agent/QUEST_REVIEW.md](../agent/QUEST_REVIEW.md) "THE BAR"), with three SERIOUS cases the proof found:
+words to say, a standing or a danger on a step that has no rule step to ride on.
+
+- F1. A hail before a hand-in to the same NPC (150 overrides carry one) is MINOR here. The owner's SERIOUS
   list names "talk". Which?
-- F2 (open). A kill, loot or buy step that only says where a handed item comes from (92 overrides; the item card
+- F2. A kill, loot or buy step that only says where a handed item comes from (92 overrides; the item card
   already shows its sources) is MINOR here. Agree? And kill<-get (30 steps, counted SERIOUS here): the same?
-- F3 (open). The 87 no-step pages the fallback already draws right: drop their overrides, keeping gates and
+- F3. The 87 no-step pages the fallback already draws right: drop their overrides, keeping gates and
   prereqs as fields?
-- F4 (open). Keep FACT fields (gates, prereqs, step faction hits) as field patches over rule steps? This needs a
+- F4. Keep FACT fields (gates, prereqs, step faction hits) as field patches over rule steps? This needs a
   small code change (the `withReadingRoles` route).
-- F5 (open). Which parser rule first: the sentence-opening act (B4), the NPC ask (B3) or the say-then-receive
+- F5. Which parser rule first: the sentence-opening act (B4), the NPC ask (B3) or the say-then-receive
   (B7)?
-- F6 (open). Combine: should the rule write the ingredients (the combine line, else the items.json recipe), and the
+- F6. Combine: should the rule write the ingredients (the combine line, else the items.json recipe), and the
   briefs gain one line: "a combine stays its own step; its ingredients are its needs"?
 
 ## Scripts
@@ -179,6 +184,12 @@ code under `scripts/`.
 - `realism.mts.txt`: how closed each family's lines are.
 - `combine.mts.txt`: the combine numbers.
 - `inspect.mts.txt`: examples for one category.
+- The bar's proof (2026-12-05, QUEST_REVIEW.md "THE BAR"), run after `redecide` and the pack build, with the pack
+  from before saved in a folder: `bar-dry.mts.txt <out.json>` (what `redecide` would do, no writes),
+  `bar-beforeafter.mts.txt <before dir> <out.json>` (every page that changed: lost steps and why each is not needed),
+  then on that output `bar-facts.mts.txt <before dir> <out.json>` (gates, says, faction hits, optional),
+  `bar-handins.mts.txt <out.json>` (a hand-in dropped from `handIns` still drawn) and `bar-warns.mts.txt <before
+  dir>` (danger marks and notes).
 
 To re-run:
 1. Copy them to a scratch folder and drop `.txt`.

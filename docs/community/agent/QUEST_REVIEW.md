@@ -23,7 +23,39 @@ Checklist form: the `quest-review` skill (`.claude/skills/quest-review/SKILL.md`
     measured that bar. Of 700 live overrides, 591 fix something SERIOUS. 376 of those are on pages where the rules
     read no steps, and 87 of the 376 the no-step fallback already draws right. 109 overrides are MINOR or FACT
     only. The audit gives a proposed SERIOUS-only bar, the parser rules that would retire the most overrides, and
-    owner questions F1 to F6 (open).
+    owner questions F1 to F6.
+- THE BAR (built 2026-12-05, branch `quest-serious-bar-1205`; owner: "rely on scripting and repeatable code
+  first, and the AI review override only if it finds serious issues in our attempted step/node extraction"). Every
+  difference `compareReading` finds has a `severity` and a `rule` (questReviewCompare.ts header, audit section D):
+  - SERIOUS keeps an AI override's steps (as before). FACT only: the override is field patches that never replace a
+    rule step (`factPatch`, questReviewStore.ts): quest gates, prereqs, misspellings, a hand-in no rule step carries
+    as fields; a paired step's gate, faction hits, say, optional, danger, source NPC and a yield a later step uses
+    as `override.stepFacts`, keyed by the rule step's id (an AI override applies only at its `rulesHash`, so the ids
+    hold), with that step's note and label. MINOR only: `agrees`, the differences in the review's `minor` list
+    ("<rule>: <what>"), which `collect` groups under "Patterns worth a parser rule".
+  - Only a SERIOUS or FACT contradiction goes to a judge; a MINOR one leaves the rules standing (and stays out of
+    the override). An override retires once nothing SERIOUS or FACT is left. Owner and log overrides are not held
+    to it. `compareReading` takes the catalog's giver and items (`compareFor`): without them the bar cannot see the
+    no-step fallback (`sparseGives`, questTemplate.ts, the same items `sparseTemplate` draws).
+  - Owner rulings that set it: a hail to a known NPC is MINOR (F1); a step that only says where a handed item comes
+    from is MINOR (F2); the no-step pages the fallback draws right drop their override, gates and prereqs kept (F3);
+    FACT fields ride as patches (F4). Found while proving it, all SERIOUS: words to say, a standing or a danger
+    (questWarnTriage.ts's shapes) on a step no rule step pairs with and that the rules state nowhere (Bread
+    Shipment's "I am here to pick up some bread loaves", 9 standings on no-step hand-ins, 17 danger marks such as
+    Become PvP's "you can now be harmed"). A reading's warn rides onto the rule steps where they are final
+    (`withReadingRoles`, triaged on the step), as its notes and labels already did.
+  - First run (2026-12-05, `redecide`, no model): 753 reviews; 205 changed: 113 overrides retired to `agrees`
+    (108 with steps, 5 field-only), 43 cut to FACT patches (7 of them judged rulings), 47 SERIOUS overrides and 1
+    flagged review only re-validated (the newer name folds settle `unresolved` lines), 1 field-only override lost
+    a MINOR giverLoc. Store before: agrees 51, overrides 700, flagged 2; after: agrees 164, overrides 587 (539 with
+    steps, 47 FACT patches only, 1 owner), flagged 2. In the pack 152 pages changed. The before / after check of
+    every one: no hand-in, quest gate, prereq, standing, say or danger mark lost; the steps that went are hails to
+    a known NPC (114), sources of an item the page hands in (111, its item card shows them), hand-ins a rule step
+    or the no-step fallback makes (82), one plain line; The Sword of Nobility's combine stays, without naming the
+    quest's reward on it. What went: faction hits placed on a dropped step (199 on 52 pages, all on the quest's
+    catalog line, shown "at some step"), optional marks of dropped alternatives (5 pages) and 5 tip notes on
+    dropped steps (Kobold Molars Good and Evil, Paladin Message). The checks' scripts are kept as text beside the
+    audit (`bar-*.mts.txt`; how to run: the audit's "Scripts").
 - Validation (D14, amended after the trial): a name NOT ON THE PAGE is an invention and rejects
   the reading. A name on the page that our data lacks is kept as the page writes it and listed as
   `unresolved`; a count the page does not state with the item is dropped and listed there too.
@@ -361,6 +393,15 @@ all 913 pages, the stored reviews re-compared by `prepare` with no model):
     kill yielding the Full Pack, where the earlier judge had a separate combine step taking the Sarnak Head
     Pack.
 
+## When the bar or the decide rules change
+
+`bash scripts/community/quest-review.sh redecide` once (no model): every AI review at the page's current revision and
+rules is decided again from what the store holds (`redecided`, questReviewDecide.ts: a Sonnet ruling or a reading-less
+override compared as it stands, its contradictions kept as rulings because the rules did not move; a Haiku review from
+its stored reading). Only a review whose decision changed is written; a second run changes nothing. A page whose
+revision or rules moved is left for `prepare`. Then `npm run build:quest-pack`, validate-data, and commit the changed
+review files and the pack by name. Never instead of `prepare` after a change to what the rules read.
+
 ## When `rulesHash`'s definition changes
 
 `rulesHash` is a hash of what the rules READ (no `pageId`, `pageRev`, `reviewRev`, `wikiDeleted`, step `id`
@@ -384,7 +425,7 @@ overrides are skipped and counted.
 - `scripts/sources/questReviewSchema.ts`: reader / judge / owner / witness shapes and checkers.
 - `scripts/sources/questReviewValidate.ts`: D14 names on the page (hard) and in our data (advisory), dropped counts, log evidence filter.
 - `scripts/sources/questReviewText.ts`: the page as searchable text; where a count is stated.
-- `scripts/sources/questReviewCompare.ts`: field-by-field compare, additive vs contradicting, `rulesHash`.
+- `scripts/sources/questReviewCompare.ts`: field-by-field compare, additive vs contradicting, the bar's weight of each difference, `rulesHash`.
 - `scripts/sources/questReviewSignals.ts`: the ten need signals (2026-12-02: `getNeverHandedIn`, a get /
   needs step whose item no step hands in or combines; `factionHitNoStep`, catalog changes, two or
   more give / kill steps, none carrying one from the page; 2026-12-05: `pageChanged`, new or changed).
@@ -395,7 +436,7 @@ overrides are skipped and counted.
 - `scripts/sources/questReviewTrim.ts`: the reader's cut of the page.
 - `scripts/sources/questReviewSelect.ts`: era scope, page plan, audit shuffle, batches.
 - `scripts/sources/questReviewDecide.ts`: what one output makes of a page.
-- `scripts/sources/questReviewRun.ts`: `prepare`, `compare`. `questReviewCollect.ts`: `collect`, `status`, `rehash`, `owner`.
+- `scripts/sources/questReviewRun.ts`: `prepare`, `compare`. `questReviewCollect.ts`: `collect`, `status`, `rehash`, `redecide`, `owner`.
 - `scripts/sources/questReviewWork.ts`: scratch paths, run state, corpus, ledger.
 - `scripts/sources/questReviewStore.ts`: the review files, `applyQuestReviews`.
 - `scripts/sources/questResolve.ts`: a name as the page spells it, found in our data; the spelling step, `spellingClose`, `NameIndex.near`; `scripts/quest-unresolved.mts`: what is left and the likely misspellings.
