@@ -739,6 +739,10 @@ Traps
   (pane, kind, tier, compare key, Left out open, linesOnly, Saved pane file). A new pick on this tab
   goes there, not in `useState`. Typed level and Undead stay in `spellLinesPicks.ts` (in memory,
   the overlay reads them).
+- Linking INTO a Spell sets pane or chip (2026-12-04, the Buffs tab's pointer, fork #19): write the
+  pick with `setSpellSetsView({ pane, kind })`, then switch with the app's `selectView` (passed as
+  `onGo`, as AaView does); the tab reads the picks as it mounts. No opener in `appRouting.ts`: Spell
+  sets has no Back, so the link is unanchored, like `openGearSearch`.
 - Spell sets panes (owner 2026-12-01): Suggested (`lines`), Saved Set Workbench (`sets`), Spell
   Lines (`ref`, the reference list); the words are the owner's, the ids stay. `SpellLinesView.tsx
   usePanePicks` draws the classes and level on `lines` and `ref` only (the palette shows them in one
