@@ -35,6 +35,7 @@ import {
   type RowSort,
   type SortKey
 } from './factionDerive'
+import { careReader } from '@shared/factionKills'
 import { filtersActive, onlyCleanActive, type SlotFilter, type WorkFilters } from './factionFilters'
 import { raisedFactionKeys } from './factionQuests'
 import { useDontCareFactions } from './useDontCareFactions'
@@ -132,15 +133,15 @@ function useRowFilterState(): {
  */
 function useTableRows(
   all: FactionRowVm[] | null,
-  f: { rows: RowFilters; sort: RowSort; work: WorkFilters },
+  f: { rows: RowFilters; sort: RowSort; work: WorkFilters; marks: ReadonlySet<string> },
   joins: DeriveJoins,
   killCounts: ReadonlyMap<number, number> | null
 ): { rows: FactionRowVm[]; derivedById: ReadonlyMap<number, RowDerived> } {
-  const { rows: rowFilters, sort, work: workFilters } = f
+  const { rows: rowFilters, sort, work: workFilters, marks } = f
   const base = useMemo(() => deriveRows(all, workFilters, joins), [all, workFilters, joins])
   const visible = useMemo(
-    () => (all === null ? [] : visibleRows(all, rowFilters, sort, workFilters.dontCare)),
-    [all, rowFilters, sort, workFilters.dontCare]
+    () => (all === null ? [] : visibleRows(all, rowFilters, sort, marks)),
+    [all, rowFilters, sort, marks]
   )
   const derivedById = useMemo(
     () => narrowDerived(visible, base, { query: rowFilters.query, rewardsOnly: rowFilters.rewardsOnly }, joins),
@@ -240,6 +241,8 @@ export function useFactionsController(props: FactionsViewProps): FactionsControl
   const [repeatableOnly, setRepeatableOnly] = useState(false)
   const [cleanOnly, setCleanOnly] = useState(false)
   const dontCare = useDontCareFactions()
+  // THE ONE "No loss I care about" predicate (shared/factionKills.ts careReader): quests, receipts and kills
+  const care = useMemo(() => careReader(all ?? [], dontCare.keys), [all, dontCare.keys])
   // Remembered across tab switches and restarts (the shared table-sort store).
   const [sort, setSort] = useSortPref<RowSort>(TABLE_SORT_KEYS.factions, sanitizeFactionSort)
   // A SET, not a single id: comparing two factions' work side by side is the ordinary reading
@@ -280,9 +283,10 @@ export function useFactionsController(props: FactionsViewProps): FactionsControl
       dontCare: dontCare.keys,
       onToggleDontCare: dontCare.toggle,
       dontCareBlocked: dontCare.blocked,
+      care,
       raisable: raisedFactionKeys()
     }),
-    [onOpenLoot, onOpenMob, onOpenZone, held, wishKeys, dontCare.keys, dontCare.toggle, dontCare.blocked]
+    [onOpenLoot, onOpenMob, onOpenZone, held, wishKeys, dontCare.keys, dontCare.toggle, dontCare.blocked, care]
   )
   const joins = useMemo<DeriveJoins>(
     () => ({ maps: kept(GEAR_MAPS, [gearIndex.rows], () => gearMaps(gearIndex.rows)), wishKeys }),
@@ -291,11 +295,11 @@ export function useFactionsController(props: FactionsViewProps): FactionsControl
   // The work filters WITHOUT the search: the query narrows per keystroke in `useTableRows`, on
   // top of this base, never inside the whole-dump derivation (factionDerive.ts's header).
   const workFilters = useMemo<WorkFilters>(
-    () => ({ classes: classSel, slot, coinOnly, repeatableOnly, query: '', rewardsOnly: false, cleanOnly, dontCare: dontCare.keys }),
-    [classSel, slot, coinOnly, repeatableOnly, cleanOnly, dontCare.keys]
+    () => ({ classes: classSel, slot, coinOnly, repeatableOnly, query: '', rewardsOnly: false, cleanOnly, care }),
+    [classSel, slot, coinOnly, repeatableOnly, cleanOnly, care]
   )
-  const tableFilters = useMemo(() => ({ rows: rowFilters, sort, work: workFilters }), [rowFilters, sort, workFilters])
-  const kills = useFactionKills(all, dontCare.keys, cleanOnly)
+  const tableFilters = useMemo(() => ({ rows: rowFilters, sort, work: workFilters, marks: dontCare.keys }), [rowFilters, sort, workFilters, dontCare.keys])
+  const kills = useFactionKills(all, care, cleanOnly)
   const { rows, derivedById } = useTableRows(all, tableFilters, joins, kills.counts)
   // The race picker's closed list is the rulebook's race list, in the game's order — the same
   // names the row chips wear, so a pick and a chip agree by plain equality. The dump used to be

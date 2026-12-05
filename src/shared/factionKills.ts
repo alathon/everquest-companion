@@ -7,7 +7,9 @@
 // ranked by the same rule as the Quests tab's "How to raise" fold (`byRaiseBest`: costing nothing first, then
 // the biggest gain, then the lowest level). What differs is what a COST is. There it is a faction the plan
 // needs; here it is a faction the player CARES about: one the faction dump lists, not marked Ignore, and not
-// already at the bottom (-2000), because a loss on any other one changes nothing the player can feel.
+// already at the bottom (-2000), because a loss on any other one changes nothing the player can feel. That
+// rule (`careReader`) is the ONE "No loss I care about" predicate on the tab: the quests' receipts and the
+// switch read it too (features/factions/factionCare.ts, owner via the coordinator, 2026-12-04).
 //
 // THE FAMILY is the mob page's `|race` (data/eqlegends/mobRaces.json, scripts/gen-mob-races.mts). Measured on
 // 2026-12-04 over the in-era mobs whose kill raises a faction: 3,383 of the 3,427 mobs with a faction line
@@ -20,9 +22,8 @@
 // kobold", "a kobold scout", "Sentinel Adrial"), and a guessed family would put mobs together on a word.
 
 import type { MobFactionHit } from './mobFactionAmounts'
-import { factionNameKey } from './outputs/factions'
 import { byRaiseBest, levelSpan, onePerName, type RaiseKill } from './quests/questFactionRaise'
-import { factionSquash } from './quests/questMarks'
+import { factionSquash, isIgnored } from './quests/questMarks'
 import type { SortValue } from './tableSort'
 
 /** The bottom of the scale: a faction there cannot fall further, so a loss on it costs nothing. */
@@ -42,12 +43,16 @@ export interface Care {
   why: string
 }
 
-/** The care reading over the dump and the Ignore marks: a function of a faction name in any spelling. */
-export function careReader(rows: readonly CareRow[], ignored: ReadonlySet<string>): (faction: string) => Care {
+/** What a loss on a faction (any spelling) means to the player: `careReader`'s answer. */
+export type CareOf = (faction: string) => Care
+
+/** The care reading over the dump and the Ignore marks: a function of a faction name in any spelling. A mark
+ *  counts past spelling (the Quests tab's `isIgnored`) and under the dump row's own key. */
+export function careReader(rows: readonly CareRow[], ignored: ReadonlySet<string>): CareOf {
   const bySquash = new Map(rows.map((r) => [factionSquash(r.name), r]))
   return (faction) => {
     const row = bySquash.get(factionSquash(faction))
-    if (ignored.has(row?.key ?? factionNameKey(faction))) return { tone: 'mute', why: 'marked Ignore' }
+    if (isIgnored(ignored, faction) || (row !== undefined && ignored.has(row.key))) return { tone: 'mute', why: 'marked Ignore' }
     if (row === undefined) return { tone: 'mute', why: 'not in your faction dump' }
     if (row.standing <= FLOOR) return { tone: 'mute', why: 'already at the bottom (-2000)' }
     return { tone: 'loss', why: `you: ${String(row.standing)}` }
@@ -102,6 +107,14 @@ export function sidesShown<T extends { tone: KillSide['tone'] }>(sides: readonly
   const loud = sides.filter((s) => s.tone === 'loss')
   const others = sides.filter((s) => s.tone !== 'loss')
   return { shown: [...loud, ...others.slice(0, quiet)], rest: others.slice(quiet) }
+}
+
+/** Where the "Around my level" switch is remembered (a promise to every install: never rename). */
+export const AROUND_LEVEL_KEY = 'eq.factions.aroundLevel'
+
+/** The stored switch read back: on only when it was stored on; anything else (nothing, junk) is the default, off. */
+export function aroundOnOf(raw: string | null): boolean {
+  return raw === 'on'
 }
 
 /** What narrows the list: the "No loss I care about" switch and the "Around my level" range. */

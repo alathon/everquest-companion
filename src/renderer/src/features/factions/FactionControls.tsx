@@ -136,7 +136,7 @@ export function WorkFilterControls({
       {/* THE EASY-RAISE HUNT (owner ask, 2026-10-12): only quests whose every stated loss lands
           on a faction marked don't-care. Marks are made by clicking a faction on any quest's
           receipt, or on an expanded faction's own line. */}
-      <Box title="Only quests whose stated faction losses all land on factions you marked don't care. Click a faction on a quest's receipt to mark it.">
+      <Box title="Only quests and kills whose losses all cost you nothing: factions you marked don't care, factions not in your faction dump, and factions already at -2000. Click a faction on a quest's receipt to mark it.">
         <FilterSwitch
           label={`No loss I care about (${String(dontCareCount)} don't care)`}
           checked={cleanOnly}

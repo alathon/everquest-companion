@@ -859,8 +859,11 @@ Traps
   separator sits INSIDE each span has no break point at all; inside the faction table's expanded cell it widened
   the whole table to 1,780 px in a 1,092 px pane. Keep the separator outside the nowrap span (FactionReceipt and
   the kill side cells do).
-- Factions: open (2026-12-04): the quests' "No loss I care about" still reads the Ignore marks only, while kills
-  also mute losses on factions not in the dump or at -2000; aligning the quests to the kills' rule waits on the owner.
+- Factions, "No loss I care about" (2026-12-04, owner via the coordinator): ONE predicate, `careReader`
+  (shared/factionKills.ts), built once in the controller and handed to the quest filter (`WorkFilters.care`),
+  the receipts (`ReceiptLinks.care`) and the kills. Free = marked Ignore (past spelling, `isIgnored`), not in the
+  dump, or at -2000. Never test `dontCare.has` for a cost again; the marks set stays for the Ignore column, its
+  sort and the toggles. "Around my level" is remembered (`eq.factions.aroundLevel`, `aroundOnOf`).
 - Achievements: the view id stays `slayer`. `achievements:book` is read on demand and never stored. Mob race
   from the wiki `|race` field (`scripts/gen-mob-races.mts`), mob factions likewise
   (`gen-mob-factions.mts`). Open: `Obtain <Item>` lines link nowhere; picks are per machine, not
