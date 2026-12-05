@@ -16,6 +16,11 @@ export function loadoutClasses(combo: ComboSnap | null | undefined): ClassAbbr[]
   return out
 }
 
+/** When the loadout those classes come from began (the class detection's current interval), or null. */
+export function loadoutSince(combo: ComboSnap | null | undefined): number | null {
+  return combo?.current?.startTs ?? null
+}
+
 /** The pets a loadout summons by default: one per pet class, the magician's earth from 46 (the guide: water to 45, earth after). */
 export function defaultPetTypes(classes: readonly ClassAbbr[], level: number | null): PetFamilyId[] {
   const out: PetFamilyId[] = []

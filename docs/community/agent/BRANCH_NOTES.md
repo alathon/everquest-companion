@@ -1213,6 +1213,26 @@ Traps
 
 ## Gaps tab (was gaps-tab, gaps-item-facts, gaps-all-characters, gaps-overlay)
 
+- 2026-12-04 An item an NPC hands over for a keyword (owner, of Librarian Kesler's books; MEASURED.md
+  "Items an NPC hands over for a keyword"). The game prints no give line, so `shared/gapNpcGifts.ts`
+  `withNpcGifts` pairs, in the renderer (`useGapsData.ts joinedSnap`, every live visit, before forced
+  quests take theirs): an Items row whose FIRST kind is `appraised` or `offered` and no `questFacts.givenBy`,
+  with the snapshot's `talks` (gaps_exchanges.rs), by the words its name shares with a say answered
+  within 5 s, GIFT_MS (10 min) or less before `row.first`; then by time to a hand-over answer. No engine
+  change. Laws: a say to the NPC the item was later handed to is no gift of it (turn-ins), unless the
+  answer names the item as a hand-over; the lead-in is each earlier say whose answer holds the next one's
+  words. Served as `npcGift` (read through `npcGiftOf`; `GapRow` is at its size bar). The page writes
+  it under `|dropsfrom` (`zoneBlocks` given lines, after the zone's droppers): `* [[NPC]] - Gives it to
+  you when you say "lead-in", then "keyword"`; its zone dates the page and adds no zone category (the
+  wiki's Sealed Sack page). Filled in, never behind a confirm (owner); the details say "From your log,
+  check before saving" with Remove / Put back (`NpcGiftNote.tsx`, `GapEdit.noGiver`, kept by Reset).
+  Traps: `visits` hold only the newest 200 and not the ones a task step claimed (a quest's give line
+  names the giver anyway); a `held` row (inventory export) gets nothing, the export's time is not the
+  item's; All characters pairs only the attached character's visits. Not sent to the drop database (no
+  field for it). Lines: `tests/npcGiftLines.mts` (the scrub drops every quoted line, so no `.log`
+  fixture); e2e `npc-gifts`. Open, on the owner's word: a KNOWN item page that lacks its giver (an
+  Update row, as `dropsFromUpdate` does for loot); the older `You have been given:` giver still writes
+  `|notes` (itemQuestFacts.ts, the 2026-10-22 format), not `|dropsfrom`.
 - 2026-11-29 Publish to wiki (plans/2026-11-29-gaps-publish.md): `shared/wikiPublish.ts planPublish` decides from a fresh read; `main/wikiEdit/` sends. Laws: nothing written without the Publish click on a current review (one publish per review, its exact text, same account, under 30 min); createonly or nocreate + baserevid, never both; a refusal stops, never retried; a lost answer re-reads the page. Updates only fill EMPTY mob template fields (`mergeMobPage`); a page that exists is refused for every other row until P3. The Bot password is read from `wiki-observations.json` and never written by Publish. Tests send zero requests (fake fetch).
 - 2026-11-29 (audit 2026-11-29 #10, #12): a fight tier joined across logs or characters
   (`mergeGaps.ts joinFight`) keeps one side's median HP, the side whose median rests on more whole
@@ -6410,8 +6430,8 @@ test that failed before the fix.
 - **Scores are the pet's, never the player's role weights** (`PET_WEIGHTS`, shared/pets/petScore.ts).
   Damage = damage per pet round over a bare pet: (fist x (1 + rank/10) + ratio x 28 one hand or x 42.5
   two hand + dual wield x off-hand ratio x 28) x (1 + STR/ATK/DEX percent) x (1 + highest haste). Pure
-  armor scores 0 there, so the plan never picks it "for damage"; a spare slot takes the best Tank item,
-  marked Filler, outside the damage total. Mana stats count only for a pet that casts.
+  armor scores 0 there, so the plan never picks it "for damage"; a spare slot is left as it is (no tank
+  filler since 2026-12-04). Mana stats count only for a pet that casts.
 - **Pet slots are any slot:** N = 4 + MAG 3, BST 3, NEC 2, ENC/DRU/SHM 1 (max 12) items; each wear slot
   holds one (two for ear, wrist, finger: the guide's "two earrings, two wrist items"); a two-hander takes
   both hands; one-hand weapons pair. Dual wield start levels per pet: `DUAL_WIELD_FROM` (rev 201842).
@@ -6437,6 +6457,13 @@ test that failed before the fix.
   only once it is claimed (`/pet leader`, a Master tell, a pet buff landing). `combat/mod.rs` sits at
   its factoring ceiling, so the snapshot field is put by `ownpets::put_own_pets` in one line.
 - **Pets is "(beta)"** in the nav (`BETA_VIEWS`, owner 2026-12-04).
+- **TRAP, fixed 2026-12-04 (owner: "WORSE pet damage"): never pick an item alone before the set.** Worn
+  haste does not stack, so a weapon's haste is worth nothing beside a hastier belt; the first plan chose
+  the weapon alone (Monsoon +10, 46% haste, over Fangol +10) and the set lost 23. `petPlan` now climbs
+  from the pet's current gear (`currentPicks`) and from a greedy guess, scoring the whole set on every
+  move, and keeps the better, so it never scores below the pet's gear. A swap must add `MIN_SWAP_SHARE`
+  (1%) at least; an add into an empty pet slot takes any real gain. Damage mode adds no tank filler.
+  The card's Score and vs now are each pick's share of the set, never its value alone.
 
 ## Dungeon Crawl kill tracker (2026-12-04, branch `dc-kill-tracker-1204`; requirements/dungeon-crawl-kills.md)
 

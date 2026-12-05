@@ -6,9 +6,9 @@ import { useMemo, type JSX } from 'react'
 import { Box, FormControlLabel, Paper, Stack, Switch, Table, TableBody, TableCell, TableHead, TableRow, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { petSlotCount } from '@shared/pets/petFacts'
 import { goodBadVar } from '@shared/goodBad'
-import { setValue, type PetMode } from '@shared/pets/petScore'
-import { petPlan, placedOf, planPool, planValue, wornCandidates } from '@shared/pets/petPlan'
-import { planRows, procSwaps, takeOuts, type PlanRow, type ProcSwap } from '@shared/pets/petPlanView'
+import type { PetMode } from '@shared/pets/petScore'
+import { currentPicks, petPlan, planPool, planValue, wornCandidates } from '@shared/pets/petPlan'
+import { planIsCurrent, planRows, procSwaps, takeOuts, type PlanRow, type ProcSwap } from '@shared/pets/petPlanView'
 import { placeText } from '@shared/pets/petPlan'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
@@ -39,7 +39,7 @@ function Big({ label, value, color, testid }: { label: string; value: string; co
 const signed = (n: number): string => `${n >= 0 ? '+' : ''}${String(Math.round(n))}`
 /** Gains and losses in the good / bad colours (blue / orange with Colorblind-friendly colours on). */
 const LOSS = goodBadVar('bad', '#f2665c')
-const TODO_COLOR: Record<PlanRow['todo'], string> = { Keep: 'text.secondary', 'Swap in': 'success.main', Add: 'success.main', Filler: 'text.secondary' }
+const TODO_COLOR: Record<PlanRow['todo'], string> = { Keep: 'text.secondary', 'Swap in': 'success.main', Add: 'success.main' }
 
 function PlanTable({ rows, outs, petLevel }: { rows: PlanRow[]; outs: ReturnType<typeof takeOuts>; petLevel: number | null }): JSX.Element {
   const sort = useColumnSort(TABLE_SORT_KEYS.petsPlan, PLAN_SORT)
@@ -62,9 +62,7 @@ function PlanTable({ rows, outs, petLevel }: { rows: PlanRow[]; outs: ReturnType
               <TableCell>{r.pick.cand.onPet ? <Typography variant="body2" color="text.secondary">On pet</Typography> : <CopyPlace label={r.pick.cand.label} where={r.pick.cand.where} />}</TableCell>
               <TableCell align="right">{Math.round(r.score)}</TableCell>
               <TableCell align="right" sx={{ color: r.vsNow === null ? undefined : r.vsNow >= 0 ? 'success.main' : LOSS }}>{r.vsNow === null ? '' : signed(r.vsNow)}</TableCell>
-              <TableCell sx={{ color: TODO_COLOR[r.todo] }}>
-                {r.todo === 'Filler' ? <Tooltip title="Adds no damage; the best tank item fills the spare slot"><span>Filler</span></Tooltip> : r.todo}
-              </TableCell>
+              <TableCell sx={{ color: TODO_COLOR[r.todo] }}>{r.todo}</TableCell>
             </TableRow>
           ))}
           {outs.map((w) => (
@@ -113,11 +111,15 @@ export function PetsPlan({ d }: { d: PetsData }): JSX.Element {
   const n = petSlotCount(d.mine)
   const view = useMemo(() => {
     const pool = planPool(wornCandidates(d.worn), d.storage, rule, d.includeWorn)
-    const picks = petPlan({ pool, slots: n, mode: d.mode, ctx })
+    const current = currentPicks(d.worn, rule, n)
+    const picks = petPlan({ pool, slots: n, mode: d.mode, ctx, current })
+    const rows = planRows(picks, d.worn, { mode: d.mode, ctx, rule })
+    const outs = d.gear ? takeOuts(picks, d.worn) : []
     return {
-      rows: planRows(picks, d.worn, { mode: d.mode, ctx, rule }),
-      outs: d.gear ? takeOuts(picks, d.worn) : [],
-      now: setValue(placedOf(d.worn, rule), d.mode, ctx),
+      rows,
+      outs,
+      same: d.gear !== null && planIsCurrent(rows, outs),
+      now: planValue(current, d.mode, ctx),
       plan: planValue(picks, d.mode, ctx),
       swaps: procSwaps(picks, d.gems, petLevel)
     }
@@ -139,7 +141,11 @@ export function PetsPlan({ d }: { d: PetsData }): JSX.Element {
           <Big label="Change" value={signed(view.plan - view.now)} color="#d9b25f" testid="pets-score-change" />
         </Stack>
       </Tooltip>
-      <PlanTable rows={view.rows} outs={view.outs} petLevel={petLevel} />
+      {view.same ? (
+        <Typography variant="body2" sx={{ color: 'success.main' }} data-testid="pets-plan-best">Your pet&apos;s gear is already the best from your storage.</Typography>
+      ) : (
+        <PlanTable rows={view.rows} outs={view.outs} petLevel={petLevel} />
+      )}
       <ProcSwaps swaps={view.swaps} />
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1.5 }}>
         Give the Primary weapon first, then the Secondary, or the pet will not dual wield. One item per slot: with two, the pet wears the higher AC. Then type /pet inventory check.

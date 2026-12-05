@@ -11,7 +11,7 @@
  *   - the check survives a reload;
  *   - the gear index reaches the pet wishlist;
  *   - an out-link opens its tab (Pet buffs to Buffs) and the nav brings the Pet Den back;
- *   - the Pet facts section draws;
+ *   - the Pet facts section draws, and its level slider changes the pet spell;
  *   - a claimed pet (`/pet leader`) is named under Your pets, and the nav row carries "(beta)".
  *
  * Run: `npm run test:e2e -- pets-tab`.
@@ -68,10 +68,14 @@ async function stepPlanAndPicker(p: Page): Promise<void> {
   await p.click('[data-testid="pets-type-magWater"]')
   const listed = await settle(() => p.$eval('[data-testid="pets-list"]', (el) => (el as HTMLElement).innerText).catch(() => ''), (t) => t.includes('Magician water'), { timeoutMs: 8_000 })
   check('a picked pet type is listed under Your pets', listed.includes('Magician water'), listed)
-  const plan = await settle(() => countOf(p, PLAN_ROW), (c) => c > 0, { timeoutMs: 15_000 })
-  check('the plan card lists picks', plan > 0, `rows ${String(plan)}`)
+  // Picks, or the plain word that the pet's gear is already the best (never a worse set).
+  const planOrBest = async (): Promise<number> => (await countOf(p, PLAN_ROW)) + (await countOf(p, '[data-testid="pets-plan-best"]'))
+  const plan = await settle(planOrBest, (c) => c > 0, { timeoutMs: 15_000 })
+  check('the plan card lists picks or says the gear is the best', plan > 0, `rows ${String(plan)}`)
+  const change = await p.$eval('[data-testid="pets-score-change"]', (el) => (el as HTMLElement).innerText).catch(() => '')
+  check('the change is never negative', !change.startsWith('-'), change)
   await p.click('[data-testid="pets-mode-tank"]')
-  check('Tank mode still draws the plan', (await settle(() => countOf(p, PLAN_ROW), (c) => c > 0, { timeoutMs: 8_000 })) > 0)
+  check('Tank mode still draws the plan', (await settle(planOrBest, (c) => c > 0, { timeoutMs: 8_000 })) > 0)
 }
 
 async function stepSurvivesReload(p: Page): Promise<void> {
@@ -90,6 +94,14 @@ async function stepWishAndLinks(p: Page): Promise<void> {
   check('the nav brings the Pet Den back', await appears(p, VIEW, 15_000))
   await p.click('[data-testid="pets-section-facts"]')
   check('the Pet facts section draws the pet table', await appears(p, '[data-testid="pets-facts"]', 10_000))
+  const shamanSpell = (): Promise<string> =>
+    p.$$eval('[data-testid="pets-facts-row"]', (rows) => rows.map((r) => (r as HTMLElement).innerText).find((t) => t.startsWith('Shaman spirit')) ?? '').catch(() => '')
+  await p.focus('[data-testid="pets-facts-level"] input')
+  await p.keyboard.press('End')
+  const high = await settle(shamanSpell, (t) => t.includes('Frenzied Spirit'), { timeoutMs: 8_000 })
+  await p.keyboard.press('Home')
+  const low = await settle(shamanSpell, (t) => t.includes('Companion Spirit'), { timeoutMs: 8_000 })
+  check('the level slider moves the table to another pet spell', high.includes('Frenzied Spirit') && low.includes('Companion Spirit'), `${high} / ${low}`)
   await p.click('[data-testid="pets-section-gear"]')
   check('Gear comes back', await appears(p, '[data-testid="pets-your"]', 10_000))
 }
