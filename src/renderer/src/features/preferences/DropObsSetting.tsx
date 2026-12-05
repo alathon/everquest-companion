@@ -2,7 +2,8 @@
 // (docs/community/requirements/drop-db-submit.md; main/dropObs/service.ts; words in dropObsView.ts).
 //
 // OFF FOR EVERY PLAYER. While it is Off nothing goes to the wiki; the card still shows how much loot
-// is ready, so the player knows what choosing a way to send would send.
+// is ready, so the player knows what choosing a way to send would send, and above the ways to send
+// it lists every field that can go and what never does (DropObsSentList.tsx, 2026-12-05).
 //
 // THE FLOW: until a sign-in has worked, the card is two numbered steps (make a Bot password on the
 // wiki; paste its user name and password, one button saves and signs in). After that the steps fold
@@ -23,6 +24,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import { BOT_PASSWORDS_URL, DROP_DATABASE_URL, type DropObsMode, type DropObsReply, type DropObsStatus } from '@shared/dropObs'
 import { fmtCount, keptLabel, keptReason, progressView, sendBar, setupStage, type ProgressTone } from './dropObsView'
 import { publishDropObsStatus, useDropObsInTitleBar } from './dropObsLive'
+import { DropObsSentList } from './DropObsSentList'
 
 const POLL_MS = 5000
 const GRANT = 'Submit attributed gameplay observations'
@@ -342,10 +344,9 @@ export function DropObsSetting(): JSX.Element {
   return (
     <Stack spacing={1.5} data-testid="pref-drop-obs">
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-        Sends the loot you take off corpses (zone, corpse, item, count, time) and the kills the log credits to you (zone,
-        mob, time) to the wiki, so its loot lists show real drop rates. No character name, chat or log lines are sent. What
-        is already in your log is sent too, newest first. See the
-        results on the wiki&apos;s{' '}
+        Sends the loot you take off corpses and the kills the log credits to you to the wiki, so its loot lists show real
+        drop rates. What is already in your log is sent too, newest first. Every field that can be sent is listed below,
+        above How to send. See the results on the wiki&apos;s{' '}
         <Link href={DROP_DATABASE_URL} {...ext}>
           drop list
         </Link>
@@ -381,6 +382,7 @@ export function DropObsSetting(): JSX.Element {
         </Stack>
       )}
 
+      <DropObsSentList />
       <ModeChoice st={st} run={run} locked={stage === 'no-sign-in'} />
 
       <StatusBox st={st} run={run} />

@@ -5935,6 +5935,10 @@ what a later change must know. Each fix has a unit test that failed before it.
   its third-person `Someone is enveloped in flame.` (also Shield of Flame, Inferno Shield) against
   9,342 owner-log lines of `<T> is enveloped by flame.` and 0 of `in flame`; Boon of Immolation's
   `in lava` (Kunark).
+- The pointer to Spells > Spell sets > Buffs (fork #19) is a chip in the header row since
+  2026-12-05 (`SpellSetsPointer`, testid `buffs-spellsets-link`; owner: "more obvious, maybe put it
+  as a chip"), not a caption under it. The row wraps (`flexWrap`) so the chip and the two switches
+  fit a narrow window. Spell-sets e2e step 7 reads its text and that it sits beside the count chip.
 
 ### Plane of Sky counts
 

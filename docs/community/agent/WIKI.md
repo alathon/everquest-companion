@@ -51,7 +51,7 @@ long gap. How to refresh the app's copy of the wiki: `DATA_REFRESH.md`.
       gave one, else the raw name, first letter upper-cased (`a gnoll pup` is stored and asked as
       `A gnoll pup`). The app reads it on mob pages, behind a switch (since 2026-11-29,
       `requirements/drop-db-submit.md`, `src/main/wikiDrops.ts`).
-    - Audit 2026-12-04 (10 ledgered reads; `ObservationPayload.php`, `DropObservationSummary.php`
+    - Audit 2026-12-04 (11 reads, back-filled into the ledger 2026-12-05; `ObservationPayload.php`, `DropObservationSummary.php`
       read as data): all 42,432 rows were `instance: unknown` (0 normal, 0 raid: no tool sent
       either); since then the app sends `raid` for a raid boss's instance and `normal` otherwise
       (owner). City quarters are reported as themselves (`East Freeport`: 127 rows, `Freeport`: 0;
