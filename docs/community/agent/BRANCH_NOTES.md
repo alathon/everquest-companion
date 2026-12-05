@@ -3052,6 +3052,24 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
   and is 518 over his own 14 s. A group-mate who shot and missed to the end keeps the full 17 s:
   a miss is a swing.
 
+## Procs: an area proc counts by firing, not by mob hit (fork PR #22; requirements/combat-procs.md)
+
+- `procdetect.rs` `AreaFirings`, only for a catalog area spell (`spellfacts::is_area_spell`). A
+  hit joins the oldest firing opened within the last second (`AREA_FIRING_MS`) that has not hit
+  that target yet, else opens one. So a repeat target is a new firing, a firing printed across a
+  second boundary counts once, and within one second the count is the most hits on one target.
+  Every line still moves its amount; only the count and `by_state` are grouped.
+- The area list is `AE_TARGET_TYPES` in `spellfacts.rs`, the twin of `shared/aoeSpells.ts`;
+  `tests/aoeSpells.test.mts` reads the Rust list and holds the two equal. Change both or neither.
+- Sides (damage, heal, landing) group separately, so the lane count stays `max`, never the sum.
+  A non-area lane carries `area: None` and pays one catalog lookup when the lane is made.
+- Limits, by design (the log has no cast id): same-named mobs share a target key (overcount);
+  firings on disjoint targets within one second merge (undercount).
+- Open, not changed by #22: the cast ledger (`RecentCasts::origin`) explains one instant only, so a
+  hand-cast area spell whose lines straddle a second boundary sends its later-second hits to the
+  proc lane as cast-less. A `Group`-targeted heal proc is not in the area list, so each member's
+  heal line counts as a firing (not measured on a log).
+
 ## Respawn timers: agreeing kills lower the wiki floor (fork #8, requirements/respawn-first-sight.md)
 
 - Agreeing kills lower the wiki floor (fork #8, 2026-11-19; beside the 2026-11-07 and 2026-11-09
