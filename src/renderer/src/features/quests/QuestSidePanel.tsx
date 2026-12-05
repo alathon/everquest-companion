@@ -2,7 +2,8 @@
 // an item (tags, sources grouped, the recipe with its door to the Tradeskills tab, the quests that reward or need it, the full item
 // card), an NPC (zone, level, class, loc, factions, map and Mobs doors; the map door rings the NPC's
 // own pin where the Maps tab draws one: questNpcPin.ts), a zone (level band, Maps
-// door) or a graph step (QuestNodePanel.tsx). Esc closes it.
+// door), a graph step (QuestNodePanel.tsx) or the quest's Wiki guide (QuestWikiGuide.tsx: secondary, opened
+// from the quiet link beside "Wiki page ↗", so the graph stays beside it; owner 2026-12-05). Esc closes it.
 
 import { type JSX, type ReactNode, type RefObject, useEffect, useRef } from 'react'
 import { Box, Button, IconButton, Paper, Stack, Typography } from '@mui/material'
@@ -10,10 +11,14 @@ import CloseIcon from '@mui/icons-material/Close'
 import { formatQuestLoc, questItemSourceGroups, questLocNumbers, type QuestSourceGroup } from '@shared/quests/questPageView'
 import { CopyLoc } from '../../components/CopyLoc'
 import { questItemTags } from '@shared/quests/questItemTags'
+import { questItemShownName } from '@shared/quests/questItemCard'
+import { scrollSpellName } from '@shared/scrollSpell'
+import { SpellName } from '../../lib/SpellName'
 import type { QuestItemSourceRow, QuestNpcInfo } from '@shared/quests/types'
 import type { QuestTabData } from './questData'
 import { QuestNodeBody, type QuestNodePanelCtx } from './QuestNodePanel'
 import { QuestRecipeDoor } from './QuestRecipeDoor'
+import { QuestWikiGuide } from './QuestWikiGuide'
 import { QuestFactionName } from './QuestFactCards'
 import { useTravelEra } from '../maps/useMapData'
 import { useQuestStepView } from './questStepContext'
@@ -22,8 +27,8 @@ import { zoneBandFor, zoneShortFor, type QuestLinks } from './questPlaces'
 import { ItemTag, NameLink } from './questUi'
 
 export interface QuestPanelTarget {
-  kind: 'item' | 'npc' | 'zone' | 'node'
-  /** the item, NPC or zone name; a node's graph key */
+  kind: 'item' | 'npc' | 'zone' | 'node' | 'guide'
+  /** the item, NPC or zone name; a node's graph key; the guide's quest page */
   name: string
 }
 
@@ -38,7 +43,7 @@ export interface QuestSidePanelProps {
   nodeCtx?: QuestNodePanelCtx
 }
 
-const KIND_LABEL: Record<QuestPanelTarget['kind'], string> = { item: 'Item', npc: 'NPC', zone: 'Zone', node: 'Step' }
+const KIND_LABEL: Record<QuestPanelTarget['kind'], string> = { item: 'Item', npc: 'NPC', zone: 'Zone', node: 'Step', guide: 'Wiki guide' }
 
 const dim = { color: 'text.secondary' }
 
@@ -120,11 +125,23 @@ function RecipeLines({ name, p }: { name: string; p: QuestSidePanelProps }): JSX
   )
 }
 
+/** A scroll ("Spell: Gather Shadows"): the spell it teaches, THE spell card and its page (lib/SpellName). */
+function ScrollSpell({ name }: { name: string }): JSX.Element | null {
+  const spell = scrollSpellName(name)
+  if (spell === undefined) return null
+  return (
+    <Section title="Spell">
+      <SpellName name={spell} testId="quests-item-spell" />
+    </Section>
+  )
+}
+
 function ItemBody({ name, p }: { name: string; p: QuestSidePanelProps }): JSX.Element {
   const info = p.data.items[name]
   const groups = questItemSourceGroups(info)
   return (
     <>
+      <ScrollSpell name={name} />
       <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
         {questItemTags(info).map((t) => (
           <ItemTag key={t} tag={t} />
@@ -274,6 +291,16 @@ function useDialogFocus(ref: RefObject<HTMLDivElement | null>): void {
   }, [ref])
 }
 
+/** The panel's heading: a step's name line, an item by the words it is shown by (a misspelling: our
+ *  record's name), the guide's quest by its name, else the name. */
+function panelTitle(p: QuestSidePanelProps): string {
+  const { kind, name } = p.target
+  if (kind === 'node') return p.nodeCtx?.graph.byKey.get(name)?.lines[1] ?? 'Step'
+  if (kind === 'item') return questItemShownName(name, p.data.items[name])
+  if (kind === 'guide') return p.data.byPage.get(name)?.name ?? name
+  return name
+}
+
 export function QuestSidePanel(p: QuestSidePanelProps): JSX.Element {
   const { onClose } = p
   const paper = useRef<HTMLDivElement>(null)
@@ -286,7 +313,7 @@ export function QuestSidePanel(p: QuestSidePanelProps): JSX.Element {
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
   const { kind, name } = p.target
-  const title = kind === 'node' ? (p.nodeCtx?.graph.byKey.get(name)?.lines[1] ?? 'Step') : name
+  const title = panelTitle(p)
   return (
     <Paper
       ref={paper}
@@ -326,6 +353,7 @@ export function QuestSidePanel(p: QuestSidePanelProps): JSX.Element {
       {kind === 'npc' && <NpcBody name={name} p={p} />}
       {kind === 'zone' && <ZoneBody name={name} p={p} />}
       {kind === 'node' && p.nodeCtx !== undefined && <QuestNodeBody nodeKey={name} ctx={p.nodeCtx} data={p.data} links={p.links} />}
+      {kind === 'guide' && <QuestWikiGuide page={name} data={p.data} onOpenQuest={p.links.onOpenQuest} />}
     </Paper>
   )
 }

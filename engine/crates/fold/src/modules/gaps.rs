@@ -337,7 +337,7 @@ impl GapsModule {
         let (at, standing) = (stamp_of(ev.raw()).unwrap_or_default(), self.standings.of(o.merchant));
         let row = self.rows.get_mut(&(Domain::Item, item_gap_key(o.item)));
         // A known item's offer filed only its Given proof (gaps_quests.rs `handed_over`): a change all the same.
-        row.map_or(true, |r| r.details.offer(&o, standing, self.zone.as_deref(), &at))
+        row.is_none_or(|r| r.details.offer(&o, standing, self.zone.as_deref(), &at))
     }
 
     /// An unparsed line the parser has no family for: a forage, a hail, or a player's chat.

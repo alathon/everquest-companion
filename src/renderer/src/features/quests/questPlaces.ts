@@ -18,6 +18,8 @@ export interface QuestLinks {
   onOpenZone: (zone: string) => void
   /** another quest's page, in this tab (it joins Back / Forward) */
   onOpenQuest: (page: string) => void
+  /** the quest's Wiki guide in the side panel (secondary to the steps; owner 2026-12-05) */
+  onOpenGuide?: (page: string) => void
   /** the Maps tab at a zone; absent when the zone has no map */
   onOpenMap?: (zone: string) => void
   /** the Maps tab's Zone map with one NPC's pin ringed (the NPC panel's "Show on map": questNpcPin.ts) */

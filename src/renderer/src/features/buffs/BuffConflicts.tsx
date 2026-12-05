@@ -23,6 +23,7 @@ import type { BuffConflictRow, BuffConflictsSnap } from '@shared/buffConflicts'
 import { conflictKey, conflictOutcome, conflictTarget } from '@shared/buffConflicts'
 import { useModule } from '../../lib/useModule'
 import { formatTime } from '../../lib/formatDate'
+import { SpellName } from '../../lib/SpellName'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
@@ -40,7 +41,9 @@ function conflictValue(r: BuffConflictRow, k: ConflictCol): SortValue {
 function ConflictRow({ row }: { row: BuffConflictRow }): JSX.Element {
   return (
     <TableRow hover data-testid="buff-conflict-row">
-      <TableCell>{row.spell}</TableCell>
+      <TableCell>
+        <SpellName name={row.spell} testId="buff-conflict-spell" />
+      </TableCell>
       <TableCell sx={{ color: row.kind === 'overwritten' ? 'text.secondary' : 'warning.main' }}>
         {conflictOutcome(row)}
       </TableCell>

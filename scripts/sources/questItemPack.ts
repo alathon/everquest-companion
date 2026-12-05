@@ -279,11 +279,11 @@ export function killDrop(mobs: readonly Pick<MobEntry, 'drops'>[], name: string)
  * accepted misspelling claim (`fixed`), else the one drop of the mob a step loots it off (`killDrop`).
  * `loose` is the page to link then.
  */
-function recordFor(l: Lookups, name: string, lootedOff: ReadonlySet<string> | undefined): { rec?: ItemRecord; loose?: string } {
+function recordFor(l: Lookups, name: string, lootedOff: ReadonlySet<string> | undefined): { rec?: ItemRecord; loose?: string; misspelt?: true } {
   const rec = findItem(l.src.items, l.src.names, name)
   if (rec) return { rec }
   const r = l.byName.resolve(name)
-  if (r?.value !== undefined && LOOSE_STEPS.has(r.step)) return { rec: l.src.items[r.value], loose: itemRecordName(l.src.items, r.value) }
+  if (r?.value !== undefined && LOOSE_STEPS.has(r.step)) return { rec: l.src.items[r.value], loose: itemRecordName(l.src.items, r.value), ...(r.step === 'spelling' ? { misspelt: true as const } : {}) }
   const claimed = r?.value === undefined ? claimedRecord(l, name) : undefined
   if (claimed) return claimed
   return r === undefined && lootedOff !== undefined ? droppedRecord(l, name, lootedOff) : {}
@@ -298,11 +298,11 @@ function droppedRecord(l: Lookups, name: string, lootedOff: ReadonlySet<string>)
 }
 
 /** A reader's accepted claim for a name no step finds (`fixed`): the record it means, linked by its page. */
-function claimedRecord(l: Lookups, name: string): { rec?: ItemRecord; loose: string } | undefined {
+function claimedRecord(l: Lookups, name: string): { rec?: ItemRecord; loose: string; misspelt: true } | undefined {
   const claimed = l.src.fixed?.get(titleKey(name))
   if (claimed === undefined) return undefined
   const fix = findItem(l.src.items, l.src.names, claimed)
-  return { rec: fix, loose: fix?.page ?? fix?.name ?? claimed }
+  return { rec: fix, loose: fix?.page ?? fix?.name ?? claimed, misspelt: true }
 }
 
 /** The rows, at most `cap` a kind in the fixed order, and a kind's real total where rows were left out. */
@@ -319,14 +319,22 @@ function sourcesOf(byKind: Record<QuestItemSourceKind, Rows>, cap: number): Ques
 
 function infoFor(l: Lookups, name: string, named: Named, cap: number): QuestItemInfo {
   const usedBy = named.usedBy.get(name) ?? new Set<string>()
-  const { rec, loose } = recordFor(l, name, named.lootedOff.get(name))
+  const { rec, loose, misspelt } = recordFor(l, name, named.lootedOff.get(name))
   // The rows are the record's: an item found by a loose spelling is looked up under its own name.
   const info = sourcesOf(rowsByKind(l, loose ?? name, rec), cap)
   if (usedBy.size > 0) info.usedBy = [...usedBy].sort(byCodeUnit)
   if (!rec && !l.src.names.isItem(name) && !(loose !== undefined && l.src.names.isItem(loose))) info.noPage = true
-  const page = info.noPage ? undefined : (loose ?? linkPage(l, name, rec))
-  if (page !== undefined && page !== name) info.page = page
+  notePage(info, name, info.noPage ? undefined : (loose ?? linkPage(l, name, rec)), misspelt)
   return rec ? { ...info, ...pageFacts(rec) } : info
+}
+
+/** The page to link when the name is no page title; a misspelling (the spelling step, a reader's claim) is
+ *  also SHOWN by it, while a plural, an article or a bare word keeps the page's words (owner, 2026-12-05;
+ *  questItemShownName). */
+function notePage(info: QuestItemInfo, name: string, page: string | undefined, misspelt: true | undefined): void {
+  if (page === undefined || page === name) return
+  info.page = page
+  if (misspelt === true) info.misspelt = true
 }
 
 /** A link with a #fragment is no page title: the page it lands on, for the link. Undefined for a page title. */

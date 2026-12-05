@@ -2,6 +2,9 @@
 // requirements/drop-db-submit.md, 2026-11-24 row): a count and a rough time left while sending,
 // plain reasons instead of wiki codes, and the setup stage that decides what the card asks for.
 // 2026-11-28 row: the progress bar (sent / total, time left) and the optional title-bar item.
+// 2026-12-05 row: main reckons the time left (`msLeft`, bursts up to the wiki's hourly allowance,
+// then as the hour frees; drain.ts `sendMsLeft`, pinned in tests/dropObsPacing.test.mts); the card
+// formats it and says why the bar sits still while the hour is full.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -9,6 +12,7 @@ import { ago, errorWords, keptLabel, keptReason, progressView, sendBar, setupSta
 import type { DropObsStatus } from '../src/shared/dropObs'
 
 const NOW = Date.UTC(2026, 10, 24, 15, 0, 0)
+const MIN = 60_000
 
 function st(over: Partial<DropObsStatus> = {}): DropObsStatus {
   return {
@@ -27,8 +31,7 @@ function st(over: Partial<DropObsStatus> = {}): DropObsStatus {
     stopped: null,
     nextAttemptAt: 0,
     lastSuccessAt: 0,
-    batchSpacingMs: 30_000,
-    batchEvents: 100,
+    msLeft: 0,
     signedInAs: 'Kal',
     keptItems: [],
     ...over
@@ -80,41 +83,57 @@ test('error and refusal codes become words', () => {
   assert.equal(errorWords('eqc-network'), 'Could not reach the wiki')
   assert.equal(errorWords('eqc-http-503'), 'The wiki is busy')
   assert.equal(errorWords('eoz-capacity'), 'The wiki is busy')
+  assert.equal(errorWords('maxlag'), 'The wiki is busy', 'the database lags: the maxlag=5 courtesy')
   assert.equal(errorWords('eqc-http-429'), 'The wiki asked the app to slow down')
   assert.match(errorWords('eqc-bad-receipt'), /eqc-bad-receipt/)
   assert.equal(keptReason('conflict'), 'already reported with different details')
   assert.match(keptReason('eoz-invalid-batch'), /with its batch/)
 })
 
-test('time left rounds up to whole minutes at 100 reports per 30 s', () => {
+test('time left rounds up to whole minutes', () => {
   assert.equal(timeLeft(1), 'about a minute')
-  assert.equal(timeLeft(200), 'about a minute')
-  assert.equal(timeLeft(201), 'about 2 minutes')
-  assert.equal(timeLeft(5000), 'about 25 minutes')
+  assert.equal(timeLeft(0), 'about a minute')
+  assert.equal(timeLeft(MIN), 'about a minute')
+  assert.equal(timeLeft(MIN + 1), 'about 2 minutes')
+  assert.equal(timeLeft(25 * MIN), 'about 25 minutes')
 })
 
 test('time left past an hour reads in hours and minutes, long and short', () => {
   // The owner's screen: 37,106 left was "about 186 minutes".
-  assert.equal(timeLeft(37_106), 'about 3 hours 6 minutes')
-  assert.equal(timeLeft(12_000), 'about 1 hour')
-  assert.equal(timeLeft(12_100), 'about 1 hour 1 minute')
-  assert.equal(shortTimeLeft(37_106), '3h 6m')
-  assert.equal(shortTimeLeft(24_000), '2h')
-  assert.equal(shortTimeLeft(5000), '25m')
+  assert.equal(timeLeft(186 * MIN), 'about 3 hours 6 minutes')
+  assert.equal(timeLeft(60 * MIN), 'about 1 hour')
+  assert.equal(timeLeft(61 * MIN), 'about 1 hour 1 minute')
+  assert.equal(shortTimeLeft(186 * MIN), '3h 6m')
+  assert.equal(shortTimeLeft(120 * MIN), '2h')
+  assert.equal(shortTimeLeft(25 * MIN), '25m')
   assert.equal(shortTimeLeft(1), '1m')
+  assert.equal(shortTimeLeft(0), '1m')
 })
 
-test('time left follows the pace main reports: a wiki announcing 60 batches an hour doubles it', () => {
-  assert.equal(timeLeft(37_106, { perBatch: 100, spacingMs: 60_000 }), 'about 6 hours 12 minutes')
-  assert.equal(sendBar(st({ mode: 'background', ready: 37_106, batchSpacingMs: 60_000 }))?.timeLeft, 'about 6 hours 12 minutes')
-  assert.equal(titleChipView(st({ mode: 'background', ready: 37_106, batchSpacingMs: 60_000 }))?.text, '0% · 6h 12m')
-  // Smaller batches, more of them.
-  assert.equal(sendBar(st({ mode: 'background', ready: 1000, batchEvents: 50 }))?.timeLeft, 'about 10 minutes')
+test('the bar and the title bar show the time main reckoned, whatever the count: a burst is quick, an hour wait is not', () => {
+  assert.equal(sendBar(st({ mode: 'background', ready: 37_106, msLeft: 372 * MIN }))?.timeLeft, 'about 6 hours 12 minutes')
+  assert.equal(titleChipView(st({ mode: 'background', ready: 37_106, msLeft: 372 * MIN }))?.text, '0% · 6h 12m')
+  assert.equal(sendBar(st({ mode: 'background', ready: 5000, msLeft: 100_000 }))?.timeLeft, 'about 2 minutes', '50 batches in a burst')
+  assert.equal(sendBar(st({ mode: 'background', ready: 50, msLeft: null }))?.timeLeft, null, 'no reckoning, no time')
+})
+
+test('THE HOUR IS FULL (2026-12-05): still sending, not a retry, and the card says when the next batch goes', () => {
+  const at = NOW + 40 * MIN
+  const v = progressView(st({ mode: 'background', ready: 5000, delivered: 12_000, nextAttemptAt: at, msLeft: 41 * MIN }), NOW)
+  assert.equal(v.tone, 'busy')
+  assert.equal(v.headline, 'Sending… 5,000 to go.')
+  const when = new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+  assert.equal(v.detail, `The wiki takes a set number of batches an hour; the next goes at ${when} · 12,000 reports sent so far`)
+  const b = sendBar(st({ mode: 'background', ready: 5000, delivered: 12_000, nextAttemptAt: at, msLeft: 41 * MIN }))
+  assert.equal(b?.state, 'sending')
+  assert.equal(b?.timeLeft, 'about 41 minutes')
+  // The next batch of a burst is a second away: nothing to explain.
+  assert.equal(progressView(st({ mode: 'background', ready: 5000, nextAttemptAt: NOW + 1000 }), NOW).detail, null)
 })
 
 test('bar: sent against sent plus left, the count at its end, the time left while sending', () => {
   // The owner's numbers: 1,800 sent, 37,106 left (the batch in flight counted).
-  const b = sendBar(st({ mode: 'background', ready: 37_006, inFlight: 100, delivered: 1800 }))
+  const b = sendBar(st({ mode: 'background', ready: 37_006, inFlight: 100, delivered: 1800, msLeft: 186 * MIN }))
   assert.ok(b)
   assert.equal(b.state, 'sending')
   assert.equal(b.tone, 'busy')
@@ -132,7 +151,7 @@ test('bar: the other states, and no bar when there is nothing to show', () => {
   assert.equal(off?.timeLeft, null)
   assert.equal(sendBar(st({ mode: 'manual', ready: 50 }))?.state, 'idle')
   assert.equal(sendBar(st({ mode: 'manual', sendingNow: true, ready: 50 }))?.state, 'sending')
-  const paused = sendBar(st({ mode: 'background', ready: 50, lastError: 'eqc-network', nextAttemptAt: NOW + 60_000 }))
+  const paused = sendBar(st({ mode: 'background', ready: 50, lastError: 'eqc-network', nextAttemptAt: NOW + 60_000, msLeft: 60_000 }))
   assert.equal(paused?.state, 'paused')
   assert.equal(paused?.tone, 'warn')
   assert.equal(paused?.timeLeft, 'about a minute')
@@ -150,11 +169,11 @@ test('title-bar item: only while loot is going and some is left', () => {
   assert.equal(titleChipView(st({ mode: 'manual', ready: 50 })), null)
   assert.equal(titleChipView(st({ mode: 'background', ready: 0, delivered: 40 })), null)
   assert.equal(titleChipView(st({ mode: 'background', ready: null })), null)
-  const going = titleChipView(st({ mode: 'background', ready: 37_006, inFlight: 100, delivered: 1800 }))
+  const going = titleChipView(st({ mode: 'background', ready: 37_006, inFlight: 100, delivered: 1800, msLeft: 186 * MIN }))
   assert.equal(going?.text, '4% · 3h 6m')
   assert.equal(going?.tone, 'busy')
   assert.match(going?.title ?? '', /1,800 \/ 38,906 sent\. About 3 hours 6 minutes left\./)
-  assert.equal(titleChipView(st({ mode: 'manual', sendingNow: true, ready: 150, delivered: 50 }))?.text, '25% · 1m')
+  assert.equal(titleChipView(st({ mode: 'manual', sendingNow: true, ready: 150, delivered: 50, msLeft: 2000 }))?.text, '25% · 1m')
   assert.equal(titleChipView(st({ mode: 'background', ready: 50, lastError: 'eqc-network', nextAttemptAt: NOW + 60_000 }))?.text, '0% · retrying')
   const stopped = titleChipView(st({ mode: 'background', ready: 50, stopped: 'Signed out.' }))
   assert.equal(stopped?.text, '0% · stopped')

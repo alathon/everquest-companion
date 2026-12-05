@@ -65,6 +65,9 @@ pub mod crafting_spans;
 #[cfg(test)]
 mod crafting_tests;
 pub mod event_feed;
+/// `factionLog`: every faction standing line and Factions dump receipt, so main never reads the log
+/// for them (fork #20).
+pub mod faction_log;
 pub mod gaps;
 pub mod gaps_coin;
 pub mod gaps_cons;

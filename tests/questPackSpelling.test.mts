@@ -21,6 +21,8 @@ import type { QuestDetail } from '../src/shared/quests/types'
 import { EMPTY_QUEST_PROGRESS } from '../src/shared/quests/types'
 import type { QuestEntry } from '../src/shared/types'
 import { buildQuestGraph, must } from '../src/shared/quests/questGraph'
+import type { QuestGraph } from '../src/shared/quests/questGraphTypes'
+import { questItemShownName, questShownNames, questTextParts } from '../src/shared/quests/questItemCard'
 import { questOldSteps } from '../src/shared/quests/questGraphView'
 import { questTickKey } from '../src/shared/quests/questProgressStore'
 import type { QuestPackIndexes } from '../src/shared/quests/questPackCodec'
@@ -131,8 +133,21 @@ test("an item's misspelling takes the record's sources and page; a reader's clai
     names,
     fixed: new Map([['shinny pebble', 'Shiny Pebble']])
   })
-  assert.deepEqual(out['Sleepers Key'], { sources: [{ kind: 'foraged', zone: 'Kael Drakkel' }], usedBy: ['Q'], page: "Sleeper's Key" })
-  assert.deepEqual(out['Shinny Pebble'], { sources: [{ kind: 'foraged', zone: 'Qeynos Hills' }], usedBy: ['Q'], page: 'Shiny Pebble' })
+  assert.deepEqual(out['Sleepers Key'], { sources: [{ kind: 'foraged', zone: 'Kael Drakkel' }], usedBy: ['Q'], page: "Sleeper's Key", misspelt: true })
+  assert.deepEqual(out['Shinny Pebble'], { sources: [{ kind: 'foraged', zone: 'Qeynos Hills' }], usedBy: ['Q'], page: 'Shiny Pebble', misspelt: true })
+})
+
+test('only a misspelling is shown by the record: a plural or an article keeps the page words', () => {
+  const items = { bandages: { page: 'Bandages', name: 'Bandages' }, "sleeper's key": { page: "Sleeper's Key", name: "Sleeper's Key" } }
+  const names = buildQuestNames({ itemTitles: [], items, mobs: [], redirects: [], questPages: [] })
+  const out = buildQuestItems({ quests: [{ name: 'Q', page: 'Q', requiredItems: ['bandage', 'Sleepers Key'] }], details: {}, items, mobs: [], where: { note: '', pages: 0, soldBy: {}, ground: {} }, names })
+  assert.equal(out.bandage.page, 'Bandages')
+  assert.equal(out.bandage.misspelt, undefined)
+  assert.equal(questItemShownName('bandage', out.bandage), 'bandage')
+  assert.equal(questItemShownName('Sleepers Key', out['Sleepers Key']), "Sleeper's Key")
+  // the shown words still find the item's key in a line, so its card opens
+  const shown = questShownNames(['Sleepers Key'], out)
+  assert.deepEqual(questTextParts("Give Sleeper's Key to Shamus", ['Sleepers Key'], shown), [{ text: 'Give ' }, { text: "Sleeper's Key", item: 'Sleepers Key' }, { text: ' to Shamus' }])
 })
 
 test("the pack writes our NPC and zone name in the page's place; an item keeps the page's spelling (its node key)", () => {
@@ -169,11 +184,19 @@ function nodeKeys(pack: { details: QuestPackIndexes['details']; items: QuestPack
   )
 }
 
-test('real files: the rename moves no step id and no node key, and a tick saved before still lands on its step', () => {
+/** The real pack as shipped, built once for the tests below. */
+let real: { inputs: ReturnType<typeof readQuestPackInputs>; where: Parameters<typeof buildQuestPack>[1]; reviews: QuestReview[]; shown: ReturnType<typeof buildQuestPack> } | undefined
+function realPack(): NonNullable<typeof real> {
+  if (real !== undefined) return real
   const inputs = readQuestPackInputs(ROOT)
   const where = JSON.parse(readFileSync(join(ROOT, ITEM_WHERE_FILE), 'utf8')) as Parameters<typeof buildQuestPack>[1]
   const reviews = readQuestReviews(ROOT)
-  const shown = buildQuestPack(inputs, where, reviews)
+  real = { inputs, where, reviews, shown: buildQuestPack(inputs, where, reviews) }
+  return real
+}
+
+test('real files: the rename moves no step id and no node key, and a tick saved before still lands on its step', () => {
+  const { inputs, where, reviews, shown } = realPack()
   const asPage = buildQuestPack(inputs, where, reviews, { fixSpellings: false })
   const pages = Object.keys(shown.details).filter((p) => JSON.stringify(shown.details[p].steps) !== JSON.stringify(asPage.details[p].steps))
   // a property, not a count: the files change at every refresh; only that some page is renamed at all
@@ -191,6 +214,42 @@ test('real files: the rename moves no step id and no node key, and a tick saved 
     const g = buildQuestGraph({ quests: [must(byPage, page)], catalog: (p) => byPage.get(p), details: shown.details, items: shown.items, npcs: shown.npcs })
     assert.deepEqual(questOldSteps({ ...EMPTY_QUEST_PROGRESS, ticks }, g, [page]), [], page)
   }
+})
+
+test("real files: a misspelt item is SHOWN by our record's name, and no step id, node key or saved tick moves", () => {
+  // owner, 2026-12-05: a name the page misspells shows our record's name in the step text and the node title
+  const { inputs, shown } = realPack()
+  const spelt = Object.keys(shown.items).filter((name) => shown.items[name].misspelt === true)
+  // a property, not a count: the files change at every refresh
+  assert.ok(spelt.length > 0)
+  const plain: typeof shown.items = Object.fromEntries(Object.entries(shown.items).map(([name, { misspelt: _m, ...info }]) => [name, info]))
+  const byPage = new Map(inputs.quests.map((q) => [q.page, q]))
+  const names = spelt.map((n) => JSON.stringify(n))
+  const pages = inputs.quests.filter((q) => names.some((n) => JSON.stringify(shown.details[q.page] ?? {}).includes(n) || JSON.stringify(q).includes(n))).map((q) => q.page)
+  assert.ok(pages.length > 0)
+  let renamed = 0
+  for (const page of pages) {
+    const graph = (items: typeof shown.items): QuestGraph => buildQuestGraph({ quests: [must(byPage, page)], catalog: (p) => byPage.get(p), details: shown.details, items, npcs: shown.npcs })
+    const before = graph(plain)
+    const after = graph(shown.items)
+    assert.deepEqual(after.nodes.map((n) => n.key).sort(), before.nodes.map((n) => n.key).sort(), page)
+    const stepIds = (g: QuestGraph): string[] => g.nodes.map((n) => (n.step === undefined ? '' : `${n.step.page}|${n.step.id}`)).sort()
+    assert.deepEqual(stepIds(after), stepIds(before), page)
+    const ticks = Object.fromEntries(before.nodes.map((n) => [questTickKey(page, n.key), true]))
+    assert.deepEqual(questOldSteps({ ...EMPTY_QUEST_PROGRESS, ticks }, after, [page]), [], page)
+    for (const n of after.nodes) {
+      const was = must(before.byKey, n.key)
+      if (n.lines[1] === was.lines[1] && n.verb === was.verb) continue
+      renamed++
+      // what changed is the item's words, to our record's: nothing else on the line
+      const item = spelt.find((s) => was.lines[1].includes(s) || was.verb.includes(s))
+      assert.ok(item !== undefined, `${page}: ${was.lines[1]} -> ${n.lines[1]}`)
+      const record = questItemShownName(item, shown.items[item])
+      assert.equal(n.lines[1], was.lines[1].split(item).join(record), page)
+      assert.equal(n.verb, was.verb.split(item).join(record), page)
+    }
+  }
+  assert.ok(renamed > 0)
 })
 
 // ---- a reader's claim ---------------------------------------------------------------------------

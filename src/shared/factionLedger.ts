@@ -16,16 +16,17 @@
 // compression: a run of identical cap lines for one faction ("could not possibly get any better",
 // printed on every kill while maxed) is one entry at the run's LAST time, with its count. A run has no adjustment for
 // that faction inside it, so one pin at its last time says everything the run said about any
-// window that reaches it. The line reading is `shared/factionLog.ts parseFactionLogLine`'s, restated
-// because `log-archive` does not have that file; the faction-tab test holds the two together.
+// window that reaches it. The line reading is `shared/factionLog.ts parseFactionLogLine` itself (the
+// two branches are retired, so the copy that stood here is gone: one parser, RULES.md rule 21).
 //
-// THE WINDOW RULE, so nothing is counted twice. The reader already reads the live log's tail. Ledgers
-// are taken newest first, and each gives only the lines OLDER than everything already covered (the
+// THE WINDOW RULE, so nothing is counted twice. The live lines come first (the engine's since
+// 2026-12-05). Ledgers are taken newest first, and each gives only the lines OLDER than everything already covered (the
 // live read, then each newer ledger). Two ledgers of the same log (a backup and a later archive of
 // it) therefore count once, and a backup of a log that is still live gives only what the live read
 // no longer reaches. A line in the very second the coverage starts is left out: it may be in both,
 // and leaving it out is the safe direction.
 
+import { parseFactionLogLine } from './factionLog'
 import { parseEqTimestamp } from './spellKey'
 
 /** The archive folder beside the game's logs: `main/logArchive/liveHistory.ts logArchiveDir`. */
@@ -61,18 +62,14 @@ export interface FactionLedger {
 }
 
 const STAMP_RE = /^\[([^\]]+)\]/
-const ADJUST_RE = /Your faction standing with (.+?) has been adjusted by \(?\s*([+-]?\d+)\s*\)?\./
-const CAP_RE = /Your faction standing with (.+?) could not possibly get any (better|worse)\./
 const MARKER = 'faction standing with'
 
-/** One line's faction event, or null. Same reading as `factionLog.ts parseFactionLogLine`. */
+/** One line's faction event, or null: `factionLog.ts parseFactionLogLine` with its time. */
 export function ledgerEventOf(line: string, ts: number): LedgerEvent | null {
   if (!line.includes(MARKER)) return null
-  const adj = ADJUST_RE.exec(line)
-  if (adj !== null) return { ts, name: adj[1].trim(), kind: 'adjust', amount: Number(adj[2]) }
-  const cap = CAP_RE.exec(line)
-  if (cap !== null) return { ts, name: cap[1].trim(), kind: 'cap', cap: cap[2] === 'better' ? 'high' : 'low', n: 1 }
-  return null
+  const ev = parseFactionLogLine(line)
+  if (ev === null) return null
+  return ev.kind === 'adjust' ? { ts, name: ev.name, kind: 'adjust', amount: ev.amount } : { ts, name: ev.name, kind: 'cap', cap: ev.cap, n: 1 }
 }
 
 /** Builds a ledger one line at a time, so a writer can stream a large log through it. */

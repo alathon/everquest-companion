@@ -320,6 +320,9 @@ pub const WIRING_ORDER: &[&str] = &[
     "hails",
     // The Dungeon Crawl kill counter and its completed runs (`crawl_kills.rs`).
     "crawlKills",
+    // Every faction standing line and Factions dump receipt, so main never opens the log for the
+    // Factions tab's evidence (`faction_log.rs`, fork #20).
+    "factionLog",
     "eventFeed",
 ];
 
@@ -938,6 +941,7 @@ pub fn registered(deps: ClusterDeps) -> Registry {
     r.register(Box::new(modules::met::MetModule::new(met)));
     r.register(Box::new(modules::hails::HailsModule::new()));
     r.register(Box::new(modules::crawl_kills::CrawlKillsModule::new(log_name)));
+    r.register(Box::new(modules::faction_log::FactionLogModule::new()));
     r.register(Box::new(modules::event_feed::EventFeedModule::sharing(con_marks)));
     r
 }

@@ -17,7 +17,7 @@
 //                   resist/spellsUsParse.ts, resist/world.ts
 //   idKey         — ipc/roster.ts, resist/fold.ts, resist/world.ts
 //   spellRank     — resist/fold.ts
-//   parseEqTimestamp — feedback/slice.ts
+//   parseEqTimestamp — shared/factionLedger.ts
 //
 // The resist tree is the reason this is not a one-line move: `src/main/resist/` is NOT doomed (only
 // `resist/module.ts`, the fold plug, is), and six of its files key by canonical spell name. Deleting

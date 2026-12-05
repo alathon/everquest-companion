@@ -16,8 +16,9 @@ an AI agent: stop and report it (rule 6).
 
 **Outward-facing steps need the owner's word first**, each time: a push (`pr-<N>-review`, the
 merge of the head into it, `main_community`), retargeting the PR (`gh pr edit --base`), any
-comment, label, review or close on GitHub, and deleting a remote branch. Everything else here is
-local.
+comment, label, review or close on GitHub, and deleting any other remote branch. The owner's go
+to adopt a PR covers its whole run through stage 4, deleting its own `pr-<N>-review` once merged
+included (owner, 2026-12-05: "The branch should close on merge"). Everything else here is local.
 
 `gh` needs `--repo kaltinril/everquest-companion` on every call: with `origin` and `upstream`
 both present it has no default, and a bare `gh pr view <N>` has read the original repo's PR <N>.
@@ -106,8 +107,9 @@ contributor's commits stay as they are, credited; never amend or rebase them.
 3. From the main clone: `git merge --no-ff pr-<N>-review` into `main_community`; push with the
    next work, on the owner's word.
 4. Remove (rule 18): the junction by handle, `git worktree remove`, `git worktree prune`,
-   `git branch -d pr-<N>-review`; the remote branch (`git push origin --delete pr-<N>-review`)
-   on the owner's word; `git update-ref -d refs/pr-scan/<N>`.
+   `git branch -d pr-<N>-review`; the remote branch too (`git push origin --delete
+   pr-<N>-review`, after `git merge-base --is-ancestor origin/pr-<N>-review main_community`
+   says it is fully merged); `git update-ref -d refs/pr-scan/<N>`.
 
 ## 5. Thank the contributor (once released; outward-facing)
 

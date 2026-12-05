@@ -15,8 +15,10 @@
  * Nobility panel opens on the Turn in -> Reward focus block (questFocusSteps.mts), the Plan page's
  * folds and its Graph / List row directly on the graph (questPlanTidySteps.mts), and the item card on
  * next-in-chain names (questNextHoverSteps.mts), the list's Level header sorting and the Monk Epic
- * Quest row naming its final reward (questSortSteps.mts), and the quest page's Wiki guide chip showing the
- * page's text under its credit line, its quest links and Back (questWikiGuideSteps.mts). What
+ * Quest row naming its final reward (questSortSteps.mts), the quest page's quiet Wiki guide link opening the
+ * page's text under its credit line in the side panel beside the graph, its quest links and Back
+ * (questWikiGuideSteps.mts), a misspelt item's node showing our record's name under its old key and a
+ * "Spell: X" name carrying the spell card (questShownNameSteps.mts). What
  * the folds compute (browse order, graph layout, step states) is unit-tested in tests/*.test.mts.
  *
  * Quest and item names come from the committed quest data (Zimel's Blades (SoulFire)); the loot
@@ -40,6 +42,7 @@ import { stepHandInFactions } from './questLogHitsSteps.mjs'
 import { stepGateName } from './questGateNameSteps.mjs'
 import { stepFocusBlock } from './questFocusSteps.mjs'
 import { stepWikiGuide } from './questWikiGuideSteps.mjs'
+import { stepScrollSpell, stepShownName } from './questShownNameSteps.mjs'
 
 const ROW = '[data-testid="quests-row"]'
 const TICK_KEY = 'i:spider venom sac'
@@ -417,6 +420,8 @@ async function main(): Promise<void> {
       await stepFocusBlock(page)
       await stepNote(page)
       await stepWikiGuide(page)
+      await stepShownName(page)
+      await stepScrollSpell(page)
       await stepFold(page)
       await shootNarrow(first.app, page)
       await stepNotInGame(page)
