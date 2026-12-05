@@ -428,15 +428,18 @@ Where things are
   as the "World" tab. The canvas underlay (`underPaint.ts`, `underInk.ts`, `underBasic.ts`) is drawn
   once per layout and style (Ink also per zoom tier) and moved by CSS with the view; the SVG layer
   (`WorldLines`, `WorldZones`, `WorldSheet`) redraws on zoom, a pan moves two transforms.
-- Tests: `tests/worldMap{Data,Route,Steps,Prefs,Filters}.test.mts`; e2e `tests/e2e/world-map.e2e.mts`.
+- Tests: `tests/worldMap{Data,Route,Steps,Prefs,Filters}.test.mts`, `tests/zoneLinkOpener.test.mts` (the zone
+  arrival and its bypass scan); e2e `tests/e2e/world-map.e2e.mts`, `tests/e2e/zone-links.e2e.mts`.
 
 Laws
 - Back from another tab returns to the Maps view it left: `MapsTabs` parks {tab, fromWorld} in
   `lib/navReturn` on unmount and takes it on a noted Back. A mob page's Back (`MobsView` MobDrill) notes
   `maps` only (other origins unchanged); Loot, Quests, Factions and Tradeskills already note theirs.
-- World is the landing view; every arrival naming a zone parks `'map'` (`mapsSubView.ts`) in
-  `appRouting` (`openMapZone`, `openMapZoneBack`, `openMapAt`) so it lands on that zone's map. The Zone
-  view always shows "World map"; the mouse Back returns to World only after a jump from it.
+- World is the landing view; every arrival naming a zone goes through ONE arrival,
+  `features/maps/zoneArrival.ts` `arriveAtZone` (the zone as a pick, the mob to ring if any, `'map'` parked in
+  `mapsSubView.ts`), behind the router's `openMapZone` and `openMapAt`, both anchored ("Back to <tab>",
+  `MapBack.tsx`). Only the nav row and `openWorldMap` land on World. The Zone view always shows "World map";
+  the mouse Back returns to World only after a jump from it, else to the tab the link came from.
 - A step on the map opens the Quests plan with its panel (`openQuestStep` -> `questStepPark.ts`,
   anchored). `useQuestPanel` keeps a panel when the same page is re-arrived under a new trail
   (`sameRoute`, not identity), or that arrival closed the panel it had just opened.
@@ -461,6 +464,13 @@ Laws
   `electron-builder.yml` entry, which needs a real `npm run dist` (RULES.md rule 11): not done.
 
 Traps
+- Zone links open the Zone view (owner, 2026-12-04: "I clicked on Northern Karana from a faction item in the
+  factions tab and it took me to the world map"). A zone link takes the router's `openMapZone` (or `openMapAt`
+  with a mob) as a prop; it never writes `saveZoneSelection` and switches with `selectView('maps')`, which parks
+  no view and lands on World. Factions and Achievements did that until 2026-12-04. `tests/zoneLinkOpener.test.mts`
+  lists every renderer caller of `saveZoneSelection` / `parkMapFocus` / `parkMapsView` and every `(…'maps'` call;
+  a new one fails it. Links whose intent IS the World map (the plan page's "World map", the Zone view's
+  "World map") stay as they are.
 - `src/renderer/src/features/maps/mapsView.ts` would clash with `MapsView.tsx` on Windows (case-blind
   file system, TS1149): the slot is `mapsSubView.ts`.
 - The boot entry grew by 473 bytes (the two openers and their park slots in `appRouting.ts`); no map
@@ -3942,8 +3952,8 @@ only: no engine, parser, protocol, network or dependency change.
 - Back: `openLoot(item)` and `openMob(...)` are anchored links, so their Back returns to the
   Tradeskills view, which reopens the workbench and the picked recipe from storage. Only the
   Loot page's Back calls `noteBack`, so the exact scroll position is restored after Loot and the
-  table opens on the picked recipe after Mobs. Maps has no Back for a zone link (`openMapZone`): the
-  nav row reopens the workbench. A merchant's "Show on map" (`openMapAt`, slice 4 below) does.
+  table opens on the picked recipe after Mobs. Since 2026-12-04 a zone link (`openMapZone`) is anchored too:
+  Maps shows "Back to Tradeskills", like a merchant's "Show on map" (`openMapAt`, slice 4 below).
 - e2e: `tests/e2e/tradeskills.e2e.mts`. Its claims are properties of what is on screen (the line
   marked next is the first above the level), never a name or count from the wiki data.
 - Left menu: with this row the menu's blocks take 774 px of the 820 px drawer (MEASURED.md). One
