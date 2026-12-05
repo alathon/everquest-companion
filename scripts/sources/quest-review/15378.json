@@ -3,41 +3,60 @@
   "models": [
     "haiku"
   ],
-  "note": "The walkthrough never names the reward item. Ged moves between five coordinate spots and the page gives no single position for him.",
+  "note": "The hand-in line does not name the item Ged gives back, so the step has no receives. Five wander points are given as coordinates with no names or order for the spots.",
   "override": {
     "steps": [
       {
-        "id": "bf2afccb",
+        "id": "4cc7f045",
         "kind": "travel",
         "npc": "Ged Twigborn",
         "order": 0,
         "part": "Walkthrough",
-        "text": "Find Ged Twigborn, who wanders between five spots in Kithicor Forest",
+        "text": "Find Ged Twigborn, who stops at five spots in Kithicor Forest (coordinates on the page)",
         "zone": "Kithicor Forest"
       },
       {
-        "id": "e9453371",
+        "id": "8e5aaf88",
         "kind": "talk",
         "npc": "Ged Twigborn",
         "order": 1,
         "part": "Walkthrough",
         "say": "What ratskin gloves?",
-        "text": "Hail Ged Twigborn and ask about ratskin gloves",
+        "text": "Ask Ged Twigborn about ratskin gloves",
         "zone": "Kithicor Forest"
       },
       {
-        "coin": "6 gold",
+        "coin": "6 gold pieces",
+        "factions": [
+          {
+            "faction": "Kithicor Residents",
+            "up": true
+          },
+          {
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "faction": "Unkempt Druids",
+            "up": false
+          }
+        ],
         "gives": [
           {
             "item": "Giant Rat Pelt"
           }
         ],
-        "id": "92aa4fc2",
+        "id": "692ecf96",
         "kind": "give",
         "npc": "Ged Twigborn",
         "order": 2,
         "part": "Walkthrough",
-        "text": "Hand Ged Twigborn a Giant Rat Pelt and 6 gold"
+        "text": "Hand Ged Twigborn a giant rat pelt and 6 gold pieces",
+        "zone": "Kithicor Forest"
       }
     ]
   },
@@ -55,15 +74,15 @@
     "pageRev": 159809,
     "prereqQuests": [],
     "problems": [
-      "The walkthrough never names the reward item.",
-      "Ged moves between five coordinate spots and the page gives no single position for him."
+      "The hand-in line does not name the item Ged gives back, so the step has no receives.",
+      "Five wander points are given as coordinates with no names or order for the spots."
     ],
     "steps": [
       {
         "kind": "travel",
         "npc": "Ged Twigborn",
         "part": "Walkthrough",
-        "text": "Find Ged Twigborn, who wanders between five spots in Kithicor Forest",
+        "text": "Find Ged Twigborn, who stops at five spots in Kithicor Forest (coordinates on the page)",
         "zone": "Kithicor Forest"
       },
       {
@@ -71,11 +90,29 @@
         "npc": "Ged Twigborn",
         "part": "Walkthrough",
         "say": "What ratskin gloves?",
-        "text": "Hail Ged Twigborn and ask about ratskin gloves",
+        "text": "Ask Ged Twigborn about ratskin gloves",
         "zone": "Kithicor Forest"
       },
       {
-        "coin": "6 gold",
+        "coin": "6 gold pieces",
+        "factions": [
+          {
+            "faction": "Kithicor Residents",
+            "up": true
+          },
+          {
+            "faction": "Protectors of Pine",
+            "up": true
+          },
+          {
+            "faction": "Jaggedpine Treefolk",
+            "up": true
+          },
+          {
+            "faction": "Unkempt Druids",
+            "up": false
+          }
+        ],
         "gives": [
           {
             "item": "Giant Rat Pelt"
@@ -84,21 +121,23 @@
         "kind": "give",
         "npc": "Ged Twigborn",
         "part": "Walkthrough",
-        "text": "Hand Ged Twigborn a Giant Rat Pelt and 6 gold"
+        "text": "Hand Ged Twigborn a giant rat pelt and 6 gold pieces",
+        "zone": "Kithicor Forest"
       }
     ],
-    "wikiFix": "Add a Checklist section: find Ged Twigborn, hand him a Giant Rat Pelt and 6 gold, and name the reward item."
+    "wikiFix": "Name the gloves Ged gives back on hand-in in the 'Upon hand-in' line."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-02",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "c5964661b932",
   "signals": [
     "walkthroughNoSteps"
   ],
   "validation": {
     "ok": true,
-    "unmatched": []
+    "unmatched": [],
+    "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section: find Ged Twigborn, hand him a Giant Rat Pelt and 6 gold, and name the reward item."
+  "wikiFix": "Name the gloves Ged gives back on hand-in in the 'Upon hand-in' line."
 }

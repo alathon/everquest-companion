@@ -4,7 +4,7 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The page is lists of items plus prose for Leggings and Bar of Ronium; the parser kept only the Gandari item lists. The combined quiver has three names (full, plain, closed); read as one item, Quiver of Kithicor - full. Leaf Falldim's Boots, Gauntlets and Leggings hand-ins are stated only as list headings. Leaf's faction note (Indifferent) conflicts with the EDIT line (worked at Apprehensive).",
+  "note": "The page lists each armor set's items under 'Turn in these items to her/him' with no turn-in step, so the parser kept only the item gets; the reader added the hand-ins and the Bar of Ronium section. For Leaf Falldim the faction note says at least Indifferent but a page comment says Apprehensive worked, so the standing (gate and warn) is left off his steps; Gandari's Indifferent note is uncontradicted and kept. Sands of Ro lists three zones (Northern/Southern Desert of Ro, Oasis of Marr), so the step has no single zone. The quiver is named open, full and closed for one item.",
   "override": {
     "handIns": [
       {
@@ -46,6 +46,10 @@
         "item": "Star Ruby"
       },
       {
+        "count": 4,
+        "item": "Fairy Dust"
+      },
+      {
         "item": "A Bar of Ronium"
       },
       {
@@ -61,33 +65,29 @@
         "item": "Star of Odus"
       },
       {
-        "item": "Quiver of Kithicor - full"
+        "item": "Quiver of Kithicor"
       }
     ],
     "steps": [
       {
         "id": "c545088c",
         "kind": "get",
-        "needs": [
-          {
-            "item": "Skull of Meldrath"
-          }
-        ],
         "npc": "Meldrath The Malignant",
         "order": 0,
+        "receives": [
+          "Skull of Meldrath"
+        ],
         "text": "Skull of Meldrath (from Meldrath The Malignant in Steamfont Mountains)",
         "zone": "Steamfont Mountains"
       },
       {
         "id": "bf5eb3e7",
         "kind": "get",
-        "needs": [
-          {
-            "item": "Rune of Ivy"
-          }
-        ],
         "npc": "Thistle Underbrush",
         "order": 1,
+        "receives": [
+          "Rune of Ivy"
+        ],
         "text": "Right Rune of Ivy (from the named Brownie, Thistle Underbrush, in Lesser Faydark)",
         "zone": "Lesser Faydark"
       },
@@ -104,30 +104,51 @@
         "text": "Two Rubies"
       },
       {
-        "id": "b7c15d1d",
-        "kind": "get",
-        "needs": [
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Please be at least Indifferent and when you hail her, she should give you the quest information. If below Indifferent she will eat your quest items."
+        },
+        "gives": [
           {
-            "item": "Cyclops Charm"
+            "item": "Skull of Meldrath"
+          },
+          {
+            "item": "Rune of Ivy"
+          },
+          {
+            "count": 2,
+            "item": "Ruby"
           }
         ],
-        "npc": "Tarskuk",
+        "id": "d2220be2",
+        "kind": "give",
+        "npc": "Gandari",
         "order": 3,
+        "part": "Ivy Etched Tunic",
+        "text": "Turn in the Tunic items to Gandari",
+        "warn": "If below Indifferent she will eat your quest items."
+      },
+      {
+        "id": "b7c15d1d",
+        "kind": "get",
+        "npc": "Tarskuk",
+        "order": 4,
         "part": "Ivy Etched Helm",
+        "receives": [
+          "Cyclops Charm"
+        ],
         "text": "Cyclops Charm (from the named Cyclops, Tarskuk, in Rathe Mountains)",
         "zone": "Rathe Mountains"
       },
       {
         "id": "261aa494",
         "kind": "get",
-        "needs": [
-          {
-            "item": "Rune of Ivy"
-          }
-        ],
         "npc": "A deathly usher",
-        "order": 4,
+        "order": 5,
         "part": "Ivy Etched Helm",
+        "receives": [
+          "Rune of Ivy"
+        ],
         "text": "Top Rune of Ivy (from deathly ushers in Mistmoore Castle)",
         "zone": "Mistmoore Castle"
       },
@@ -139,35 +160,55 @@
             "item": "Sapphire"
           }
         ],
-        "order": 5,
+        "order": 6,
         "part": "Ivy Etched Helm",
         "text": "One Sapphire"
       },
       {
-        "id": "d847b91c",
-        "kind": "get",
-        "needs": [
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Please be at least Indifferent and when you hail her, she should give you the quest information. If below Indifferent she will eat your quest items."
+        },
+        "gives": [
+          {
+            "item": "Cyclops Charm"
+          },
           {
             "item": "Rune of Ivy"
+          },
+          {
+            "item": "Sapphire"
           }
         ],
+        "id": "4614243a",
+        "kind": "give",
+        "npc": "Gandari",
+        "order": 7,
+        "part": "Ivy Etched Helm",
+        "text": "Turn in the Helm items to Gandari",
+        "warn": "If below Indifferent she will eat your quest items."
+      },
+      {
+        "id": "d847b91c",
+        "kind": "get",
         "npc": "Redwind",
-        "order": 6,
+        "order": 8,
         "part": "Ivy Etched Bracer",
+        "receives": [
+          "Rune of Ivy"
+        ],
         "text": "Bottom Rune of Ivy (from the named Orc, Redwind, in Everfrost Peaks)",
         "zone": "Everfrost Peaks"
       },
       {
         "id": "bcba49b0",
         "kind": "get",
-        "needs": [
-          {
-            "item": "Water Ring"
-          }
-        ],
         "npc": "aqua goblin tidal lord",
-        "order": 7,
+        "order": 9,
         "part": "Ivy Etched Bracer",
+        "receives": [
+          "Water Ring"
+        ],
         "text": "Water Ring (from an aqua goblin tidal lord in Dagnor's Cauldron)",
         "zone": "Dagnor's Cauldron"
       },
@@ -179,35 +220,55 @@
             "item": "Fire Emerald"
           }
         ],
-        "order": 8,
+        "order": 10,
         "part": "Ivy Etched Bracer",
         "text": "One Fire Emerald"
       },
       {
-        "id": "8d570304",
-        "kind": "get",
-        "needs": [
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Please be at least Indifferent and when you hail her, she should give you the quest information. If below Indifferent she will eat your quest items."
+        },
+        "gives": [
           {
-            "item": "Heart of Fire"
+            "item": "Rune of Ivy"
+          },
+          {
+            "item": "Water Ring"
+          },
+          {
+            "item": "Fire Emerald"
           }
         ],
+        "id": "d4379553",
+        "kind": "give",
+        "npc": "Gandari",
+        "order": 11,
+        "part": "Ivy Etched Bracer",
+        "text": "Turn in the Bracer items to Gandari",
+        "warn": "If below Indifferent she will eat your quest items."
+      },
+      {
+        "id": "8d570304",
+        "kind": "get",
         "npc": "inferno goblin wizard",
-        "order": 9,
+        "order": 12,
         "part": "Ivy Etched Sleeves",
+        "receives": [
+          "Heart of Fire"
+        ],
         "text": "Heart of Fire (from an inferno goblin wizard in Solusek's Eye)",
         "zone": "Solusek's Eye"
       },
       {
         "id": "c8b4dfd8",
         "kind": "get",
-        "needs": [
-          {
-            "item": "Rune of Ivy"
-          }
-        ],
         "npc": "GrimFeather",
-        "order": 10,
+        "order": 13,
         "part": "Ivy Etched Sleeves",
+        "receives": [
+          "Rune of Ivy"
+        ],
         "text": "Left Rune of Ivy (from the named Griffon, GrimFeather, in Northern Karana)",
         "zone": "Northern Karana"
       },
@@ -220,151 +281,43 @@
             "item": "Star Ruby"
           }
         ],
-        "order": 11,
+        "order": 14,
         "part": "Ivy Etched Sleeves",
         "text": "Two Star Rubies"
       },
       {
-        "id": "96139f10",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Mistmoore Granite"
-          }
-        ],
-        "order": 12,
-        "part": "Ivy Etched Boots",
-        "text": "Mistmoore Granite from the different gargoyles in Mistmoore Castle",
-        "zone": "Mistmoore Castle"
-      },
-      {
-        "id": "0b4e4207",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Broken Bow Part A"
-          }
-        ],
-        "npc": "Maldyn the Unkempt",
-        "order": 13,
-        "part": "Ivy Etched Gauntlets",
-        "text": "Broken Bow Part A from Maldyn the Unkempt, a wayward master archer",
-        "zone": "Rathe Mountains"
-      },
-      {
-        "id": "ea0b6fba",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Broken Bow Part B"
-          }
-        ],
-        "npc": "Slaythe the Slayer",
-        "order": 14,
-        "part": "Ivy Etched Gauntlets",
-        "text": "Broken Bow Part B from the named, live Froglok Slaythe the Slayer",
-        "zone": "Lower Guk"
-      },
-      {
-        "id": "2f7fa237",
-        "kind": "kill",
-        "npc": "A Brownie Outcast",
-        "order": 15,
-        "part": "Ivy Etched Leggings",
-        "receives": [
-          "Arrow of Acknowledgment",
-          "Arrow of Bravery",
-          "Arrow of Defiance",
-          "Arrow of Fortitude",
-          "Arrow of Gallantry",
-          "Arrow of Recognition"
-        ],
-        "text": "Kill Brownie Outcasts for one each of six arrows",
-        "zone": "Lesser Faydark"
-      },
-      {
-        "id": "5ef53183",
-        "kind": "kill",
-        "npc": "Wiltin Windwalker",
-        "order": 16,
-        "part": "Ivy Etched Leggings",
-        "receives": [
-          "Quiver of Kithicor - open"
-        ],
-        "text": "Kill Wiltin Windwalker on Seafury Island in the Ocean of Tears for the Quiver of Kithicor - open",
-        "zone": "Ocean of Tears"
-      },
-      {
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Please be at least Indifferent and when you hail her, she should give you the quest information. If below Indifferent she will eat your quest items."
+        },
         "gives": [
           {
-            "item": "Arrow of Acknowledgment"
+            "item": "Heart of Fire"
           },
           {
-            "item": "Arrow of Bravery"
+            "item": "Rune of Ivy"
           },
           {
-            "item": "Arrow of Defiance"
-          },
-          {
-            "item": "Arrow of Fortitude"
-          },
-          {
-            "item": "Arrow of Gallantry"
-          },
-          {
-            "item": "Arrow of Recognition"
-          },
-          {
-            "item": "Quiver of Kithicor - open"
+            "count": 2,
+            "item": "Star Ruby"
           }
         ],
-        "id": "3f94230b",
-        "kind": "craft",
-        "order": 17,
-        "part": "Ivy Etched Leggings",
-        "receives": [
-          "Quiver of Kithicor - full"
-        ],
-        "text": "Place one each of the six arrows into the open quiver and click Combine"
-      },
-      {
-        "coin": "100 platinum",
-        "id": "af3abadc",
-        "kind": "buy",
-        "npc": "Anite Gemcutter",
-        "order": 18,
-        "part": "Ivy Etched Leggings",
-        "receives": [
-          "Star of Odus"
-        ],
-        "text": "Buy one Star of Odus (100p) from Anite Gemcutter in Erudin Palace",
-        "zone": "Erudin"
-      },
-      {
-        "gives": [
-          {
-            "item": "Star of Odus"
-          },
-          {
-            "item": "Quiver of Kithicor - full"
-          }
-        ],
-        "id": "b87cb92d",
+        "id": "609a176e",
         "kind": "give",
-        "npc": "Leaf Falldim",
-        "order": 19,
-        "part": "Ivy Etched Leggings",
-        "text": "Return to Leaf Falldim in Kithicor Forest and give him the Star of Odus and the closed Quiver of Kithicor",
-        "zone": "Kithicor Forest"
+        "npc": "Gandari",
+        "order": 15,
+        "part": "Ivy Etched Sleeves",
+        "text": "Turn in the Sleeves items to Gandari",
+        "warn": "If below Indifferent she will eat your quest items."
       },
       {
         "coin": "30 gold",
-        "id": "f1fdb831",
+        "id": "f4eefd62",
         "kind": "faction",
         "npc": "Rathmana Allin",
-        "order": 20,
+        "order": 16,
         "part": "Bar of Ronium",
-        "text": "Raise faction with Lord Searfire by hunting Shadowed Men, or by giving 30 gold at a time to Rathmana Allin until he cons Amiable",
+        "text": "Raise faction by giving 30gp at a time to Rathmana Allin in the Southern Desert of Ro until he cons Amiable (or hunt Shadowed Men)",
         "zone": "Southern Desert of Ro"
       },
       {
@@ -372,53 +325,60 @@
           "standing": "Amiable",
           "text": "He must consider you Amiably before he will deal with you."
         },
-        "id": "b54f9de3",
+        "id": "517fb50a",
         "kind": "talk",
         "npc": "Lord Searfire",
-        "order": 21,
+        "order": 17,
         "part": "Bar of Ronium",
         "receives": [
           "Sol Cauldron"
         ],
         "say": "What Ronium",
-        "text": "Hail Lord Searfire in the Temple of Solusek Ro and say \"What Ronium\"; he gives the Sol Cauldron and tells you the ingredients",
+        "text": "Hail Lord Searfire in The Temple of Solusek Ro, say What Ronium, and get the Sol Cauldron",
         "zone": "The Temple of Solusek Ro"
       },
       {
-        "id": "104fbed8",
+        "id": "d118e354",
         "kind": "get",
         "needs": [
           {
             "item": "Melatite"
           }
         ],
-        "order": 22,
+        "order": 18,
         "part": "Bar of Ronium",
-        "text": "Melatite, dropped by various CWG Model Clockworks in Solusek's Eye (merchants there sometimes sell it)",
+        "text": "Melatite, dropped by various CWG Model Clockworks in Solusek's Eye (sometimes bought from merchants there)",
         "zone": "Solusek's Eye"
       },
       {
-        "id": "b542e0e0",
+        "id": "89542ecd",
         "kind": "craft",
-        "order": 23,
+        "needs": [
+          {
+            "count": 2,
+            "item": "Platinum Bar"
+          }
+        ],
+        "order": 19,
         "part": "Bar of Ronium",
         "receives": [
           "Enchanted Platinum Bar"
         ],
-        "text": "Two Enchanted Platinum Bars, enchanted from Platinum Bars with the Enchant Platinum spell by an enchanter of level 34 or higher"
+        "text": "Enchant two Platinum Bars with the Enchant Platinum spell (Enchanters level 34 and higher) to get two Enchanted Platinum Bars"
       },
       {
-        "id": "af1cbfd6",
+        "id": "087d7c54",
         "kind": "get",
         "needs": [
           {
+            "count": 2,
             "item": "Mistmoore Granite"
           }
         ],
-        "order": 24,
+        "order": 20,
         "part": "Bar of Ronium",
-        "text": "One Mistmoore Granite from the gargoyles in Castle Mistmoore (a second one is needed for the Leaf Falldim hand-in)",
-        "zone": "Mistmoore Castle"
+        "text": "Two Mistmoore Granite (one for the Bar, one for Leaf Falldim), from gargoyles in Castle Mistmoore",
+        "zone": "Castle Mistmoore"
       },
       {
         "id": "d4cf0087",
@@ -428,9 +388,9 @@
             "item": "Sands of Ro"
           }
         ],
-        "order": 25,
+        "order": 21,
         "part": "Bar of Ronium",
-        "text": "One Sands of Ro from Sand Giants in the Northern or Southern Desert of Ro or the Oasis of Marr"
+        "text": "One Sands of Ro, from Sand Giants in the Northern or Southern Desert of Ro or the Oasis of Marr"
       },
       {
         "gate": {
@@ -443,28 +403,41 @@
             "item": "Fairy Dust"
           }
         ],
-        "id": "5a12f611",
+        "id": "fbd82059",
         "kind": "give",
         "npc": "Priestess Ghalea",
-        "order": 26,
+        "order": 22,
         "part": "Bar of Ronium",
         "receives": [
           "Soil of Underfoot"
         ],
-        "text": "One Soil of Underfoot from Priestess Ghalea for four Fairy Dusts",
+        "text": "Give four Fairy Dust to Priestess Ghalea in the North Kaladim cleric's guild for one Soil of Underfoot",
         "zone": "North Kaladim"
       },
       {
-        "id": "47b7d7f5",
+        "id": "9da87db3",
         "kind": "faction",
         "npc": "Gunlok Jure",
-        "order": 27,
+        "order": 23,
         "part": "Bar of Ronium",
-        "text": "Raise faction with Priestess Ghalea by turning in skeleton bones to Gunlok Jure in the North Kaladim Paladin's guild",
+        "text": "Raise faction with Priestess Ghalea by turning in skeleton bones to Gunlok Jure in the North Kaladim Paladin's guild (see the quest Bone Chips Kaladim)",
         "zone": "North Kaladim"
       },
       {
-        "gives": [
+        "id": "5f845b65",
+        "kind": "other",
+        "order": 24,
+        "part": "Bar of Ronium",
+        "role": "advice",
+        "text": "Do not kill faeries; buy the Fairy Dust or use an alt, because good faction with the faeries is needed later for the Raincaller epic"
+      },
+      {
+        "id": "13ff0c13",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Sol Cauldron"
+          },
           {
             "item": "Melatite"
           },
@@ -482,14 +455,12 @@
             "item": "Soil of Underfoot"
           }
         ],
-        "id": "eca16433",
-        "kind": "craft",
-        "order": 28,
+        "order": 25,
         "part": "Bar of Ronium",
         "receives": [
           "A Bar of Ronium"
         ],
-        "text": "Place all the ingredients in the Sol Cauldron and combine for one Bar of Ronium"
+        "text": "Place the ingredients in the Sol Cauldron and combine to make one Bar of Ronium (no blacksmithing needed)"
       },
       {
         "coin": "2000 gold",
@@ -501,12 +472,36 @@
             "item": "Mistmoore Granite"
           }
         ],
-        "id": "755ac40a",
+        "id": "321338a3",
         "kind": "give",
         "npc": "Leaf Falldim",
-        "order": 29,
+        "order": 26,
         "part": "Ivy Etched Boots",
-        "text": "Turn in A Bar of Ronium, Mistmoore Granite and 2000gp (gold, not platinum) to Leaf Falldim"
+        "text": "Turn in A Bar of Ronium, Mistmoore Granite and 2000 gold to Leaf Falldim"
+      },
+      {
+        "id": "02fd0af9",
+        "kind": "get",
+        "npc": "Maldyn the Unkempt",
+        "order": 27,
+        "part": "Ivy Etched Gauntlets",
+        "receives": [
+          "Broken Bow Part A"
+        ],
+        "text": "Broken Bow Part A from Maldyn the Unkempt, a wayward master archer, in the Rathe Mountains",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "id": "ee3d672f",
+        "kind": "kill",
+        "npc": "Slaythe the Slayer",
+        "order": 28,
+        "part": "Ivy Etched Gauntlets",
+        "receives": [
+          "Broken Bow Part B"
+        ],
+        "text": "Broken Bow Part B from the named, live Froglok Slaythe the Slayer in Lower Guk",
+        "zone": "Lower Guk"
       },
       {
         "gives": [
@@ -517,12 +512,104 @@
             "item": "Broken Bow Part B"
           }
         ],
-        "id": "8c932a4d",
+        "id": "c35c1ca7",
         "kind": "give",
         "npc": "Leaf Falldim",
-        "order": 30,
+        "order": 29,
         "part": "Ivy Etched Gauntlets",
-        "text": "Turn in Broken Bow Part A and Broken Bow Part B to Leaf Falldim"
+        "text": "Turn in the Gauntlets items to Leaf Falldim"
+      },
+      {
+        "id": "ba2b2d05",
+        "kind": "kill",
+        "npc": "A Brownie Outcast",
+        "order": 30,
+        "part": "Ivy Etched Leggings",
+        "receives": [
+          "Arrow of Acknowledgment",
+          "Arrow of Bravery",
+          "Arrow of Defiance",
+          "Arrow of Fortitude",
+          "Arrow of Gallantry",
+          "Arrow of Recognition"
+        ],
+        "text": "Kill Brownie Outcasts in Lesser Faydark for one each of the arrows Acknowledgment, Bravery, Defiance, Fortitude, Gallantry, and Recognition",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "id": "028759c3",
+        "kind": "kill",
+        "npc": "Wiltin Windwalker",
+        "order": 31,
+        "part": "Ivy Etched Leggings",
+        "receives": [
+          "Quiver of Kithicor - open"
+        ],
+        "text": "Kill Wiltin Windwalker on Seafury Island in the Ocean of Tears for the Quiver of Kithicor - open (a 6-slot container)",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "id": "14762096",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Quiver of Kithicor - open"
+          },
+          {
+            "item": "Arrow of Acknowledgment"
+          },
+          {
+            "item": "Arrow of Bravery"
+          },
+          {
+            "item": "Arrow of Defiance"
+          },
+          {
+            "item": "Arrow of Fortitude"
+          },
+          {
+            "item": "Arrow of Gallantry"
+          },
+          {
+            "item": "Arrow of Recognition"
+          }
+        ],
+        "order": 32,
+        "part": "Ivy Etched Leggings",
+        "receives": [
+          "Quiver of Kithicor - full"
+        ],
+        "text": "Place one of each of the six arrows into the open quiver and click Combine"
+      },
+      {
+        "coin": "100 platinum",
+        "id": "d008af99",
+        "kind": "buy",
+        "npc": "Anite Gemcutter",
+        "order": 33,
+        "part": "Ivy Etched Leggings",
+        "receives": [
+          "Star of Odus"
+        ],
+        "text": "Buy one Star of Odus from Anite Gemcutter in Erudin Palace",
+        "zone": "Erudin"
+      },
+      {
+        "gives": [
+          {
+            "item": "Star of Odus"
+          },
+          {
+            "item": "Quiver of Kithicor"
+          }
+        ],
+        "id": "a78cd0fc",
+        "kind": "give",
+        "npc": "Leaf Falldim",
+        "order": 34,
+        "part": "Ivy Etched Leggings",
+        "text": "Head back to Kithicor Forest and return to Leaf Falldim with the Star of Odus and the closed Quiver of Kithicor",
+        "zone": "Kithicor Forest"
       }
     ]
   },
@@ -530,16 +617,7 @@
   "pageRev": 157154,
   "pageid": 15103,
   "reading": {
-    "factionGates": [
-      {
-        "standing": "Indifferent",
-        "text": "Please be at least Indifferent and when you hail her, she should give you the quest information. If below Indifferent she will eat your quest items."
-      },
-      {
-        "standing": "Indifferent",
-        "text": "Please be at least Indifferent and when you hail him, he should give you the quest information. If below Indifferent he will eat your quest items."
-      }
-    ],
+    "factionGates": [],
     "handIns": [
       {
         "item": "Skull of Meldrath"
@@ -580,6 +658,10 @@
         "item": "Star Ruby"
       },
       {
+        "count": 4,
+        "item": "Fairy Dust"
+      },
+      {
         "item": "A Bar of Ronium"
       },
       {
@@ -602,33 +684,32 @@
     "pageRev": 157154,
     "prereqQuests": [],
     "problems": [
-      "The Leaf Falldim faction note says Indifferent is needed, but its EDIT line says he gave the quest text at Apprehensive.",
-      "The combined quiver is 'Quiver of Kithicor - full' in the combine sentence, 'Quiver of Kithicor' in the list, and 'the closed Quiver of Kithicor' in the hand-in; the open one is 'Quiver of Kithicor - open'.",
-      "Melatite names no NPC, only 'various CWG Model Clockworks' in Solusek's Eye."
+      "Four different runes (Right, Top, Bottom, Left) share the one item name Rune of Ivy; the turn-in lines do not say how each set's items are handed in.",
+      "The Gandari and Leaf Falldim turn-ins say 'turn these items in' but not whether a set goes in at once or item by item, and no set names what it returns.",
+      "The Rathmana step says 'until he cons Amiable' without saying whether he is Rathmana Allin or Lord Searfire.",
+      "The quiver is called 'Quiver of Kithicor - open', 'Quiver of Kithicor - full' and 'closed Quiver of Kithicor' for what is one item.",
+      "Sands of Ro can come from three zones (Northern Desert of Ro, Southern Desert of Ro, Oasis of Marr); the step names the Northern Desert only.",
+      "A comment on the page says Apprehensive worked for Leaf Falldim; the page's own faction note says Indifferent, which is the gate written here."
     ],
     "steps": [
       {
         "kind": "get",
-        "needs": [
-          {
-            "item": "Skull of Meldrath"
-          }
-        ],
         "npc": "Meldrath The Malignant",
         "part": "Ivy Etched Tunic",
-        "text": "Skull of Meldrath from Meldrath The Malignant",
+        "receives": [
+          "Skull of Meldrath"
+        ],
+        "text": "Skull of Meldrath from Meldrath The Malignant in Steamfont Mountains",
         "zone": "Steamfont Mountains"
       },
       {
         "kind": "get",
-        "needs": [
-          {
-            "item": "Rune of Ivy"
-          }
-        ],
         "npc": "Thistle Underbrush",
         "part": "Ivy Etched Tunic",
-        "text": "Right Rune of Ivy from the named Brownie, Thistle Underbrush",
+        "receives": [
+          "Rune of Ivy"
+        ],
+        "text": "Right Rune of Ivy from the named Brownie Thistle Underbrush in Lesser Faydark",
         "zone": "Lesser Faydark"
       },
       {
@@ -643,27 +724,46 @@
         "text": "Two Rubies"
       },
       {
-        "kind": "get",
-        "needs": [
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Please be at least Indifferent and when you hail her, she should give you the quest information. If below Indifferent she will eat your quest items."
+        },
+        "gives": [
           {
-            "item": "Cyclops Charm"
+            "item": "Skull of Meldrath"
+          },
+          {
+            "item": "Rune of Ivy"
+          },
+          {
+            "count": 2,
+            "item": "Ruby"
           }
         ],
+        "kind": "give",
+        "npc": "Gandari",
+        "part": "Ivy Etched Tunic",
+        "text": "Turn in the Tunic items to Gandari",
+        "warn": "If below Indifferent she will eat your quest items."
+      },
+      {
+        "kind": "get",
         "npc": "Tarskuk",
         "part": "Ivy Etched Helm",
-        "text": "Cyclops Charm from the named Cyclops, Tarskuk",
+        "receives": [
+          "Cyclops Charm"
+        ],
+        "text": "Cyclops Charm from the named Cyclops Tarskuk in Rathe Mountains",
         "zone": "Rathe Mountains"
       },
       {
         "kind": "get",
-        "needs": [
-          {
-            "item": "Rune of Ivy"
-          }
-        ],
         "npc": "A deathly usher",
         "part": "Ivy Etched Helm",
-        "text": "Top Rune of Ivy from deathly ushers",
+        "receives": [
+          "Rune of Ivy"
+        ],
+        "text": "Top Rune of Ivy from deathly ushers in Mistmoore Castle",
         "zone": "Mistmoore Castle"
       },
       {
@@ -677,27 +777,45 @@
         "text": "One Sapphire"
       },
       {
-        "kind": "get",
-        "needs": [
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Please be at least Indifferent and when you hail her, she should give you the quest information. If below Indifferent she will eat your quest items."
+        },
+        "gives": [
+          {
+            "item": "Cyclops Charm"
+          },
           {
             "item": "Rune of Ivy"
+          },
+          {
+            "item": "Sapphire"
           }
         ],
+        "kind": "give",
+        "npc": "Gandari",
+        "part": "Ivy Etched Helm",
+        "text": "Turn in the Helm items to Gandari",
+        "warn": "If below Indifferent she will eat your quest items."
+      },
+      {
+        "kind": "get",
         "npc": "Redwind",
         "part": "Ivy Etched Bracer",
-        "text": "Bottom Rune of Ivy from the named Orc, Redwind",
+        "receives": [
+          "Rune of Ivy"
+        ],
+        "text": "Bottom Rune of Ivy from the named Orc Redwind in Everfrost Peaks",
         "zone": "Everfrost Peaks"
       },
       {
         "kind": "get",
-        "needs": [
-          {
-            "item": "Water Ring"
-          }
-        ],
         "npc": "aqua goblin tidal lord",
         "part": "Ivy Etched Bracer",
-        "text": "Water Ring from an aqua goblin tidal lord",
+        "receives": [
+          "Water Ring"
+        ],
+        "text": "Water Ring from an aqua goblin tidal lord in Dagnor's Cauldron",
         "zone": "Dagnor's Cauldron"
       },
       {
@@ -711,27 +829,45 @@
         "text": "One Fire Emerald"
       },
       {
-        "kind": "get",
-        "needs": [
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Please be at least Indifferent and when you hail her, she should give you the quest information. If below Indifferent she will eat your quest items."
+        },
+        "gives": [
           {
-            "item": "Heart of Fire"
+            "item": "Rune of Ivy"
+          },
+          {
+            "item": "Water Ring"
+          },
+          {
+            "item": "Fire Emerald"
           }
         ],
+        "kind": "give",
+        "npc": "Gandari",
+        "part": "Ivy Etched Bracer",
+        "text": "Turn in the Bracer items to Gandari",
+        "warn": "If below Indifferent she will eat your quest items."
+      },
+      {
+        "kind": "get",
         "npc": "inferno goblin wizard",
         "part": "Ivy Etched Sleeves",
-        "text": "Heart of Fire from an inferno goblin wizard",
+        "receives": [
+          "Heart of Fire"
+        ],
+        "text": "Heart of Fire from an inferno goblin wizard in Solusek's Eye",
         "zone": "Solusek's Eye"
       },
       {
         "kind": "get",
-        "needs": [
-          {
-            "item": "Rune of Ivy"
-          }
-        ],
         "npc": "GrimFeather",
         "part": "Ivy Etched Sleeves",
-        "text": "Left Rune of Ivy from the named Griffon, GrimFeather",
+        "receives": [
+          "Rune of Ivy"
+        ],
+        "text": "Left Rune of Ivy from the named Griffon GrimFeather in Northern Karana",
         "zone": "Northern Karana"
       },
       {
@@ -746,137 +882,34 @@
         "text": "Two Star Rubies"
       },
       {
-        "coin": "2000 gold",
-        "kind": "give",
-        "npc": "Leaf Falldim",
-        "part": "Ivy Etched Boots",
-        "text": "Turn in 2000 gold (must be gold, not platinum) to Leaf Falldim"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Mistmoore Granite"
-          }
-        ],
-        "part": "Ivy Etched Boots",
-        "text": "Mistmoore Granite from the different gargoyles in Mistmoore Castle",
-        "zone": "Mistmoore Castle"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Broken Bow Part A"
-          }
-        ],
-        "npc": "Maldyn the Unkempt",
-        "part": "Ivy Etched Gauntlets",
-        "text": "Broken Bow Part A from Maldyn the Unkempt, a wayward master archer",
-        "zone": "Rathe Mountains"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Broken Bow Part B"
-          }
-        ],
-        "npc": "Slaythe the Slayer",
-        "part": "Ivy Etched Gauntlets",
-        "text": "Broken Bow Part B from the named, live Froglok Slaythe the Slayer",
-        "zone": "Lower Guk"
-      },
-      {
-        "kind": "kill",
-        "npc": "A Brownie Outcast",
-        "part": "Ivy Etched Leggings",
-        "receives": [
-          "Arrow of Acknowledgment",
-          "Arrow of Bravery",
-          "Arrow of Defiance",
-          "Arrow of Fortitude",
-          "Arrow of Gallantry",
-          "Arrow of Recognition"
-        ],
-        "text": "Kill Brownie Outcasts for one each of six arrows",
-        "zone": "Lesser Faydark"
-      },
-      {
-        "kind": "kill",
-        "npc": "Wiltin Windwalker",
-        "part": "Ivy Etched Leggings",
-        "receives": [
-          "Quiver of Kithicor - open"
-        ],
-        "text": "Kill Wiltin Windwalker on Seafury Island in the Ocean of Tears for the Quiver of Kithicor - open",
-        "zone": "Ocean of Tears"
-      },
-      {
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Please be at least Indifferent and when you hail her, she should give you the quest information. If below Indifferent she will eat your quest items."
+        },
         "gives": [
           {
-            "item": "Arrow of Acknowledgment"
+            "item": "Heart of Fire"
           },
           {
-            "item": "Arrow of Bravery"
+            "item": "Rune of Ivy"
           },
           {
-            "item": "Arrow of Defiance"
-          },
-          {
-            "item": "Arrow of Fortitude"
-          },
-          {
-            "item": "Arrow of Gallantry"
-          },
-          {
-            "item": "Arrow of Recognition"
-          },
-          {
-            "item": "Quiver of Kithicor - open"
-          }
-        ],
-        "kind": "craft",
-        "part": "Ivy Etched Leggings",
-        "receives": [
-          "Quiver of Kithicor - full"
-        ],
-        "text": "Place one each of the six arrows into the open quiver and click Combine"
-      },
-      {
-        "coin": "100 platinum",
-        "kind": "buy",
-        "needs": [
-          {
-            "item": "Star of Odus"
-          }
-        ],
-        "npc": "Anite Gemcutter",
-        "part": "Ivy Etched Leggings",
-        "text": "Buy one Star of Odus (100p)",
-        "zone": "Erudin"
-      },
-      {
-        "gives": [
-          {
-            "item": "Star of Odus"
-          },
-          {
-            "item": "Quiver of Kithicor"
+            "count": 2,
+            "item": "Star Ruby"
           }
         ],
         "kind": "give",
-        "npc": "Leaf Falldim",
-        "part": "Ivy Etched Leggings",
-        "text": "Return to Leaf Falldim in Kithicor Forest and give him the Star of Odus and the closed Quiver of Kithicor",
-        "zone": "Kithicor Forest"
+        "npc": "Gandari",
+        "part": "Ivy Etched Sleeves",
+        "text": "Turn in the Sleeves items to Gandari",
+        "warn": "If below Indifferent she will eat your quest items."
       },
       {
         "coin": "30 gold",
         "kind": "faction",
         "npc": "Rathmana Allin",
         "part": "Bar of Ronium",
-        "text": "Raise faction with Lord Searfire by hunting Shadowed Men, or by giving 30 gold at a time to Rathmana Allin until he cons Amiable",
+        "text": "Raise faction by giving 30gp at a time to Rathmana Allin in the Southern Desert of Ro until he cons Amiable (or hunt Shadowed Men)",
         "zone": "Southern Desert of Ro"
       },
       {
@@ -891,7 +924,7 @@
           "Sol Cauldron"
         ],
         "say": "What Ronium",
-        "text": "Hail Lord Searfire in the Temple of Solusek Ro; he gives the Sol Cauldron and tells you the ingredients",
+        "text": "Hail Lord Searfire in The Temple of Solusek Ro, say What Ronium, and get the Sol Cauldron",
         "zone": "The Temple of Solusek Ro"
       },
       {
@@ -902,27 +935,34 @@
           }
         ],
         "part": "Bar of Ronium",
-        "text": "Melatite, dropped by various CWG Model Clockworks in Solusek's Eye (merchants there sometimes sell it)",
+        "text": "Melatite, dropped by various CWG Model Clockworks in Solusek's Eye (sometimes bought from merchants there)",
         "zone": "Solusek's Eye"
       },
       {
         "kind": "craft",
+        "needs": [
+          {
+            "count": 2,
+            "item": "Platinum Bar"
+          }
+        ],
         "part": "Bar of Ronium",
         "receives": [
           "Enchanted Platinum Bar"
         ],
-        "text": "Two Enchanted Platinum Bars, enchanted from Platinum Bars with the Enchant Platinum spell by an enchanter of level 34 or higher"
+        "text": "Enchant two Platinum Bars with the Enchant Platinum spell (Enchanters level 34 and higher) to get two Enchanted Platinum Bars"
       },
       {
         "kind": "get",
         "needs": [
           {
+            "count": 2,
             "item": "Mistmoore Granite"
           }
         ],
         "part": "Bar of Ronium",
-        "text": "One Mistmoore Granite from the gargoyles in Castle Mistmoore (a second one is needed for the Leaf Falldim hand-in)",
-        "zone": "Mistmoore Castle"
+        "text": "Two Mistmoore Granite (one for the Bar, one for Leaf Falldim), from gargoyles in Castle Mistmoore",
+        "zone": "Castle Mistmoore"
       },
       {
         "kind": "get",
@@ -932,7 +972,8 @@
           }
         ],
         "part": "Bar of Ronium",
-        "text": "One Sands of Ro from Sand Giants in the Northern or Southern Desert of Ro or the Oasis of Marr"
+        "text": "One Sands of Ro, from Sand Giants in the Northern or Southern Desert of Ro or the Oasis of Marr",
+        "zone": "Northern Desert of Ro"
       },
       {
         "gate": {
@@ -951,18 +992,28 @@
         "receives": [
           "Soil of Underfoot"
         ],
-        "text": "One Soil of Underfoot from Priestess Ghalea for four Fairy Dusts",
+        "text": "Give four Fairy Dust to Priestess Ghalea in the North Kaladim cleric's guild for one Soil of Underfoot",
         "zone": "North Kaladim"
       },
       {
         "kind": "faction",
         "npc": "Gunlok Jure",
         "part": "Bar of Ronium",
-        "text": "Raise faction with Priestess Ghalea by turning in skeleton bones to Gunlok Jure in the North Kaladim Paladin's guild",
+        "text": "Raise faction with Priestess Ghalea by turning in skeleton bones to Gunlok Jure in the North Kaladim Paladin's guild (see the quest Bone Chips Kaladim)",
         "zone": "North Kaladim"
       },
       {
-        "gives": [
+        "kind": "other",
+        "part": "Bar of Ronium",
+        "role": "advice",
+        "text": "Do not kill faeries; buy the Fairy Dust or use an alt, because good faction with the faeries is needed later for the Raincaller epic"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Sol Cauldron"
+          },
           {
             "item": "Melatite"
           },
@@ -980,18 +1031,145 @@
             "item": "Soil of Underfoot"
           }
         ],
-        "kind": "craft",
         "part": "Bar of Ronium",
         "receives": [
           "A Bar of Ronium"
         ],
-        "text": "Place all the ingredients in the Sol Cauldron and combine for one Bar of Ronium"
+        "text": "Place the ingredients in the Sol Cauldron and combine to make one Bar of Ronium (no blacksmithing needed)"
+      },
+      {
+        "coin": "2000 gold",
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Please be at least Indifferent and when you hail him, he should give you the quest information. If below Indifferent he will eat your quest items."
+        },
+        "gives": [
+          {
+            "item": "A Bar of Ronium"
+          },
+          {
+            "item": "Mistmoore Granite"
+          }
+        ],
+        "kind": "give",
+        "npc": "Leaf Falldim",
+        "part": "Ivy Etched Boots",
+        "text": "Turn in A Bar of Ronium, Mistmoore Granite and 2000 gold to Leaf Falldim",
+        "warn": "If below Indifferent he will eat your quest items."
+      },
+      {
+        "kind": "get",
+        "npc": "Maldyn the Unkempt",
+        "part": "Ivy Etched Gauntlets",
+        "receives": [
+          "Broken Bow Part A"
+        ],
+        "text": "Broken Bow Part A from Maldyn the Unkempt, a wayward master archer, in the Rathe Mountains",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "kind": "kill",
+        "npc": "Slaythe the Slayer",
+        "part": "Ivy Etched Gauntlets",
+        "receives": [
+          "Broken Bow Part B"
+        ],
+        "text": "Broken Bow Part B from the named, live Froglok Slaythe the Slayer in Lower Guk",
+        "zone": "Lower Guk"
+      },
+      {
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Please be at least Indifferent and when you hail him, he should give you the quest information. If below Indifferent he will eat your quest items."
+        },
+        "gives": [
+          {
+            "item": "Broken Bow Part A"
+          },
+          {
+            "item": "Broken Bow Part B"
+          }
+        ],
+        "kind": "give",
+        "npc": "Leaf Falldim",
+        "part": "Ivy Etched Gauntlets",
+        "text": "Turn in the Gauntlets items to Leaf Falldim",
+        "warn": "If below Indifferent he will eat your quest items."
+      },
+      {
+        "kind": "kill",
+        "npc": "A Brownie Outcast",
+        "part": "Ivy Etched Leggings",
+        "receives": [
+          "Arrow of Acknowledgment",
+          "Arrow of Bravery",
+          "Arrow of Defiance",
+          "Arrow of Fortitude",
+          "Arrow of Gallantry",
+          "Arrow of Recognition"
+        ],
+        "text": "Kill Brownie Outcasts in Lesser Faydark for one each of the arrows Acknowledgment, Bravery, Defiance, Fortitude, Gallantry, and Recognition",
+        "zone": "Lesser Faydark"
+      },
+      {
+        "kind": "kill",
+        "npc": "Wiltin Windwalker",
+        "part": "Ivy Etched Leggings",
+        "receives": [
+          "Quiver of Kithicor - open"
+        ],
+        "text": "Kill Wiltin Windwalker on Seafury Island in the Ocean of Tears for the Quiver of Kithicor - open (a 6-slot container)",
+        "zone": "Ocean of Tears"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Quiver of Kithicor - open"
+          }
+        ],
+        "part": "Ivy Etched Leggings",
+        "receives": [
+          "Quiver of Kithicor - full"
+        ],
+        "text": "Place one of each of the six arrows into the open quiver and click Combine"
+      },
+      {
+        "coin": "100 platinum",
+        "kind": "buy",
+        "npc": "Anite Gemcutter",
+        "part": "Ivy Etched Leggings",
+        "receives": [
+          "Star of Odus"
+        ],
+        "text": "Buy one Star of Odus from Anite Gemcutter in Erudin Palace",
+        "zone": "Erudin"
+      },
+      {
+        "gate": {
+          "standing": "Indifferent",
+          "text": "Please be at least Indifferent and when you hail him, he should give you the quest information. If below Indifferent he will eat your quest items."
+        },
+        "gives": [
+          {
+            "item": "Star of Odus"
+          },
+          {
+            "item": "Quiver of Kithicor"
+          }
+        ],
+        "kind": "give",
+        "npc": "Leaf Falldim",
+        "part": "Ivy Etched Leggings",
+        "text": "Head back to Kithicor Forest and return to Leaf Falldim with the Star of Odus and the closed Quiver of Kithicor",
+        "warn": "If below Indifferent he will eat your quest items.",
+        "zone": "Kithicor Forest"
       }
     ],
-    "wikiFix": "Name the combined quiver once, as the hand-in names it, and use that name in the combine sentence and the list."
+    "wikiFix": "Give each armor set one turn-in line naming the NPC, the items and what the set returns, and use one name for the quiver."
   },
-  "reason": "format",
-  "reviewedAt": "2026-12-03",
+  "reason": "contradiction",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "ed34aaf3b4f1",
   "signals": [
     "uncoveredHandIn",
@@ -1003,10 +1181,11 @@
     "ok": true,
     "unmatched": [],
     "unresolved": [
+      "item \"Soil of Underfoot\": not in our data",
       "item \"Quiver of Kithicor - full\": not in our data",
-      "item \"Soil of Underfoot\": not in our data"
+      "item \"Quiver of Kithicor\": not in our data"
     ]
   },
   "verdict": "override",
-  "wikiFix": "Name the combined quiver once, 'Quiver of Kithicor - full', in the combine sentence, list and hand-in; add Give lines for Gandari and Leaf Falldim to each section; state one faction standing for Leaf Falldim."
+  "wikiFix": "Give each armor set a turn-in line naming the NPC, the items and what the set returns (e.g. Give [[Skull of Meldrath]], [[Rune of Ivy]] and 2 [[Ruby|Rubies]] to [[Gandari]]). State one standing for Leaf Falldim (Indifferent in the note, Apprehensive in the comment). Use one name for the quiver."
 }

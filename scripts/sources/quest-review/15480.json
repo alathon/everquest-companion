@@ -1,10 +1,9 @@
 {
   "by": "ai",
   "models": [
-    "haiku",
-    "sonnet"
+    "haiku"
   ],
-  "note": "The page's hunts and three turn-ins (crest, parchment, scalps) are in prose; the parser kept only the scalp kill and gave it a single NPC though two owners are named. The scalp count is not stated as a number, so none is set.",
+  "note": "The Tattered Parchment drop is credited to nobles in general; the page names no noble as its source. The large bronze weapon received at the first turn-in is not named on the page. Guntrik's dialogue says to give found meat to Clurg's cook for coins; no step or link covers it. The eight nobles listed under Walkthrough have no kill or loot line; they read as the hunt, so the hunt is one step.",
   "override": {
     "handIns": [
       {
@@ -14,23 +13,28 @@
         "item": "Tattered Parchment"
       },
       {
+        "count": 2,
         "item": "Human Scalp"
       }
     ],
     "steps": [
       {
-        "id": "1effbe35",
+        "id": "b5f2ec19",
         "kind": "talk",
         "npc": "Guntrik",
         "order": 0,
-        "text": "Hail Guntrik and agree to hunt the noble hunters",
+        "part": "Walkthrough",
+        "say": "Me wanna help Crakneks",
+        "text": "Say Hail, Guntrik, then say Me wanna help Crakneks",
         "zone": "Oggok"
       },
       {
-        "id": "b69fc76a",
+        "id": "ef87f5c8",
         "kind": "kill",
         "order": 1,
-        "text": "Kill the noble hunters in Innothule Swamp: Bunk Odon, Gwynn Marthank, Hogus Durmas, Jars Legola, Rell Ostodl, Tann Cellus, Tal Godin, Zepin Winsle",
+        "part": "Walkthrough",
+        "role": "action",
+        "text": "Seek out the noble hunters in Innothule Swamp, in front of Upper Guk (levels 14 to 17)",
         "warn": "You receive negative faction hits with various good races for killing the nobles",
         "zone": "Innothule Swamp"
       },
@@ -54,13 +58,11 @@
             "item": "A Noble's Crest"
           }
         ],
-        "id": "f616136b",
+        "id": "481e2368",
         "kind": "give",
         "npc": "Guntrik",
         "order": 2,
-        "receives": [
-          "large bronze weapon"
-        ],
+        "part": "Walkthrough",
         "text": "Turn in A Noble's Crest to Guntrik",
         "zone": "Oggok"
       },
@@ -84,21 +86,44 @@
             "item": "Tattered Parchment"
           }
         ],
-        "id": "a486267a",
+        "id": "253161a7",
         "kind": "give",
         "npc": "Guntrik",
         "order": 3,
-        "text": "Turn in a Tattered Parchment to Guntrik",
+        "part": "Walkthrough",
+        "text": "Turn in Tattered Parchment (a noble can sometimes drop it) to Guntrik",
         "zone": "Oggok"
+      },
+      {
+        "id": "d6eeb34e",
+        "kind": "travel",
+        "order": 4,
+        "part": "Walkthrough",
+        "role": "action",
+        "text": "Travel to Rathe Mountains and look for the Drinns' Inn (#13 on the map)",
+        "zone": "Rathe Mountains"
       },
       {
         "id": "70c65034",
         "kind": "kill",
-        "order": 4,
+        "npc": "Sven Drinn",
+        "order": 5,
         "receives": [
           "Human Scalp"
         ],
         "text": "Kill Sven Drinn and loot Human Scalp",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "id": "78fb0748",
+        "kind": "kill",
+        "npc": "Philicia Drinn",
+        "order": 6,
+        "part": "Walkthrough",
+        "receives": [
+          "Human Scalp"
+        ],
+        "text": "Kill Philicia Drinn and loot a Human Scalp",
         "zone": "Rathe Mountains"
       },
       {
@@ -118,17 +143,19 @@
         ],
         "gives": [
           {
+            "count": 2,
             "item": "Human Scalp"
           }
         ],
-        "id": "0db3b62c",
+        "id": "7d51413f",
         "kind": "give",
         "npc": "Guntrik",
-        "order": 5,
+        "order": 7,
+        "part": "Walkthrough",
         "receives": [
           "Ogre War Maul"
         ],
-        "text": "Return the Human Scalps to Guntrik",
+        "text": "Return both Human Scalps to Guntrik in Oggok",
         "zone": "Oggok"
       }
     ]
@@ -159,23 +186,25 @@
     "pageRev": 178149,
     "prereqQuests": [],
     "problems": [
-      "The infobox requires Amiable or better but names no faction, so the gate has no faction.",
-      "The page does not say where A Noble's Crest comes from; it says nobles 'can sometimes drop' a Tattered Parchment and gives no source for the crest.",
-      "The scalp count: the text says kill both and return them, but Guntrik answers 'This just one' before the second owner; the page does not say whether one or two scalps are turned in, so count 2 follows 'both'.",
-      "The first reward is only 'a large bronze weapon'; the Ogre War Maul is named only at the end."
+      "The Tattered Parchment drop is credited to nobles in general; the page names no noble as its source.",
+      "The large bronze weapon received at the first turn-in is not named on the page.",
+      "Guntrik's dialogue says to give found meat to Clurg's cook for coins; no step or link covers it.",
+      "The eight nobles listed under Walkthrough have no kill or loot line; they read as the hunt, so the hunt is one step."
     ],
     "steps": [
       {
         "kind": "talk",
         "npc": "Guntrik",
         "part": "Walkthrough",
-        "text": "Hail Guntrik and agree to hunt the noble hunters",
+        "say": "Me wanna help Crakneks",
+        "text": "Say Hail, Guntrik, then say Me wanna help Crakneks",
         "zone": "Oggok"
       },
       {
         "kind": "kill",
         "part": "Walkthrough",
-        "text": "Kill the noble hunters in Innothule Swamp: Bunk Odon, Gwynn Marthank, Hogus Durmas, Jars Legola, Rell Ostodl, Tann Cellus, Tal Godin, Zepin Winsle",
+        "role": "action",
+        "text": "Seek out the noble hunters in Innothule Swamp, in front of Upper Guk (levels 14 to 17)",
         "warn": "You receive negative faction hits with various good races for killing the nobles",
         "zone": "Innothule Swamp"
       },
@@ -202,9 +231,6 @@
         "kind": "give",
         "npc": "Guntrik",
         "part": "Walkthrough",
-        "receives": [
-          "large bronze weapon"
-        ],
         "text": "Turn in A Noble's Crest to Guntrik",
         "zone": "Oggok"
       },
@@ -231,16 +257,34 @@
         "kind": "give",
         "npc": "Guntrik",
         "part": "Walkthrough",
-        "text": "Turn in a Tattered Parchment to Guntrik",
+        "text": "Turn in Tattered Parchment (a noble can sometimes drop it) to Guntrik",
         "zone": "Oggok"
       },
       {
+        "kind": "travel",
+        "part": "Walkthrough",
+        "role": "action",
+        "text": "Travel to Rathe Mountains and look for the Drinns' Inn (#13 on the map)",
+        "zone": "Rathe Mountains"
+      },
+      {
         "kind": "kill",
+        "npc": "Sven Drinn",
         "part": "Walkthrough",
         "receives": [
           "Human Scalp"
         ],
-        "text": "Kill Sven Drinn and Philicia Drinn in Rathe Mountains and loot their Human Scalps",
+        "text": "Kill Sven Drinn and loot a Human Scalp",
+        "zone": "Rathe Mountains"
+      },
+      {
+        "kind": "kill",
+        "npc": "Philicia Drinn",
+        "part": "Walkthrough",
+        "receives": [
+          "Human Scalp"
+        ],
+        "text": "Kill Philicia Drinn and loot a Human Scalp",
         "zone": "Rathe Mountains"
       },
       {
@@ -270,14 +314,14 @@
         "receives": [
           "Ogre War Maul"
         ],
-        "text": "Return the Human Scalps to Guntrik",
+        "text": "Return both Human Scalps to Guntrik in Oggok",
         "zone": "Oggok"
       }
     ],
-    "wikiFix": "Name the faction in the Required Faction line, add the crest and parchment sources to the noble-kill line, and state in one turn-in line how many scalps Guntrik wants."
+    "wikiFix": "Add a Checklist section with one line per noble hunt and name the bronze weapon the first turn-in gives."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "6dbd88e3c947",
   "signals": [
     "unaccountedItems",
@@ -286,10 +330,8 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "item \"large bronze weapon\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Name the faction in the Required Faction line, add the crest source to the noble-kill line, and state in one turn-in line how many scalps Guntrik wants."
+  "wikiFix": "Add a Checklist section with one line per noble hunt and name the bronze weapon the first turn-in gives."
 }

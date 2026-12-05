@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The final Grahan Rothkar line says 'Take this. It is the mark of a Steel Warrior' and names no item, so the reward is not in the walkthrough. The arena is named only as 'the arena in Qeynos' and 'the Qeynos Arena'; South Qeynos is used as the zone (the start zone). The same five faction lines repeat after six steps with no amounts; each is read as belonging to the step it sits under. The faction gate names no faction.",
+  "note": "The Steel Warrior mark Grahan gives at the end is not named on the page, and no receipt line names it. The amiable start note does not name a faction.",
   "override": {
     "factionGates": [
       {
@@ -16,24 +16,21 @@
         "item": "Full Arena Sack"
       },
       {
-        "item": "A Sealed Letter"
-      },
-      {
         "item": "Axe's Skeleton Skull"
       },
       {
-        "item": "Letter of Recommendation From Axe"
+        "item": "Letter of Recommendation"
       },
       {
         "item": "A Sealed Letter"
       },
       {
-        "item": "Grahan's Lion Skin"
+        "item": "Arena Lion Skin"
       }
     ],
     "steps": [
       {
-        "id": "aa1ddf22",
+        "id": "1aa5f078",
         "kind": "talk",
         "npc": "Brin Stolunger",
         "order": 0,
@@ -42,11 +39,11 @@
           "Empty Arena Sack"
         ],
         "say": "I am a young steel warrior.",
-        "text": "Hail Brin Stolunger and say you are a young steel warrior",
+        "text": "Say 'I am a young steel warrior.' to Brin Stolunger and take the Empty Arena Sack",
         "zone": "South Qeynos"
       },
       {
-        "id": "d56b00c5",
+        "id": "37a3b7f5",
         "kind": "craft",
         "needs": [
           {
@@ -63,7 +60,7 @@
         "receives": [
           "Full Arena Sack"
         ],
-        "text": "Fill the Empty Arena Sack with the items and combine it"
+        "text": "Fill the Empty Arena Sack with the items and combine them"
       },
       {
         "factions": [
@@ -109,6 +106,7 @@
         "kind": "travel",
         "order": 3,
         "part": "Walkthrough",
+        "role": "action",
         "text": "Head to Qeynos Hills",
         "zone": "Qeynos Hills"
       },
@@ -140,16 +138,16 @@
             "item": "A Sealed Letter"
           }
         ],
-        "id": "c52b2e3a",
+        "id": "9ea3ced5",
         "kind": "give",
         "npc": "Axe Broadsmith",
         "order": 4,
         "part": "Walkthrough",
-        "text": "Hail Axe Broadsmith and give him the letter",
+        "text": "Give the Sealed Letter to Axe Broadsmith",
         "zone": "Qeynos Hills"
       },
       {
-        "id": "faae16ee",
+        "id": "bd1d697f",
         "kind": "kill",
         "npc": "a strange skeleton",
         "order": 5,
@@ -157,7 +155,7 @@
         "receives": [
           "Axe's Skeleton Skull"
         ],
-        "text": "Kill the strange skeleton across the pond",
+        "text": "Kill the strange skeleton across the pond (light blue con to level 10)",
         "zone": "Qeynos Hills"
       },
       {
@@ -188,15 +186,15 @@
             "item": "Axe's Skeleton Skull"
           }
         ],
-        "id": "e241c17c",
+        "id": "53299b60",
         "kind": "give",
         "npc": "Axe Broadsmith",
         "order": 6,
         "part": "Walkthrough",
         "receives": [
-          "Letter of Recommendation From Axe"
+          "Letter of Recommendation"
         ],
-        "text": "Give Axe Broadsmith the skull",
+        "text": "Give Axe's Skeleton Skull to Axe Broadsmith",
         "zone": "Qeynos Hills"
       },
       {
@@ -224,10 +222,10 @@
         ],
         "gives": [
           {
-            "item": "Letter of Recommendation From Axe"
+            "item": "Letter of Recommendation"
           }
         ],
-        "id": "7a1402db",
+        "id": "78d8bbf9",
         "kind": "give",
         "npc": "Brin Stolunger",
         "order": 7,
@@ -235,7 +233,16 @@
         "receives": [
           "A Sealed Letter"
         ],
-        "text": "Give the letter of recommendation to Brin Stolunger",
+        "text": "Return to Brin Stolunger and give him the Letter of Recommendation",
+        "zone": "South Qeynos"
+      },
+      {
+        "id": "5e709dc6",
+        "kind": "travel",
+        "npc": "Grahan Rothkar",
+        "order": 8,
+        "part": "Walkthrough",
+        "text": "Find Grahan Rothkar at the bottom of the arena",
         "zone": "South Qeynos"
       },
       {
@@ -266,27 +273,27 @@
             "item": "A Sealed Letter"
           }
         ],
-        "id": "8528331d",
+        "id": "6fe712cc",
         "kind": "give",
         "npc": "Grahan Rothkar",
-        "order": 8,
+        "order": 9,
         "part": "Walkthrough",
         "receives": [
           "Pen Key # 5"
         ],
-        "text": "Give the letter to Grahan Rothkar and take the pen key",
+        "text": "Give the Sealed Letter to Grahan Rothkar",
         "zone": "South Qeynos"
       },
       {
-        "id": "1294ce15",
+        "id": "3dfbc3a6",
         "kind": "kill",
         "npc": "a young lion",
-        "order": 9,
+        "order": 10,
         "part": "Walkthrough",
         "receives": [
-          "Grahan's Lion Skin"
+          "Arena Lion Skin"
         ],
-        "text": "Unlock the pen with Pen Key # 5 and kill a young lion",
+        "text": "Use Pen Key # 5 to unlock the pen and kill a young lion (light blue con to level 10)",
         "zone": "South Qeynos"
       },
       {
@@ -314,15 +321,15 @@
         ],
         "gives": [
           {
-            "item": "Grahan's Lion Skin"
+            "item": "Arena Lion Skin"
           }
         ],
-        "id": "680c420c",
+        "id": "f87ffa4a",
         "kind": "give",
         "npc": "Grahan Rothkar",
-        "order": 10,
+        "order": 11,
         "part": "Walkthrough",
-        "text": "Give the lion skin to Grahan Rothkar",
+        "text": "Give the Arena Lion Skin to Grahan Rothkar",
         "zone": "South Qeynos"
       }
     ]
@@ -346,29 +353,24 @@
         "item": "Full Arena Sack"
       },
       {
-        "item": "A Sealed Letter"
-      },
-      {
         "item": "Axe's Skeleton Skull"
       },
       {
-        "item": "Letter of Recommendation From Axe"
+        "item": "Letter of Recommendation"
       },
       {
         "item": "A Sealed Letter"
       },
       {
-        "item": "Grahan's Lion Skin"
+        "item": "Arena Lion Skin"
       }
     ],
     "page": "Steel Warrior Initiation",
     "pageRev": 30615,
     "prereqQuests": [],
     "problems": [
-      "The final Grahan Rothkar line says 'Take this. It is the mark of a Steel Warrior' and names no item, so the reward is not in the walkthrough.",
-      "The arena is named only as 'the arena in Qeynos' and 'the Qeynos Arena'; South Qeynos is used as the zone (the start zone).",
-      "The same five faction lines repeat after six steps with no amounts; each is read as belonging to the step it sits under.",
-      "The faction gate names no faction."
+      "The Steel Warrior mark Grahan gives at the end is not named on the page, and no receipt line names it.",
+      "The amiable start note does not name a faction."
     ],
     "steps": [
       {
@@ -379,7 +381,7 @@
           "Empty Arena Sack"
         ],
         "say": "I am a young steel warrior.",
-        "text": "Hail Brin Stolunger and say you are a young steel warrior",
+        "text": "Say 'I am a young steel warrior.' to Brin Stolunger and take the Empty Arena Sack",
         "zone": "South Qeynos"
       },
       {
@@ -398,7 +400,7 @@
         "receives": [
           "Full Arena Sack"
         ],
-        "text": "Fill the Empty Arena Sack with the items and combine it"
+        "text": "Fill the Empty Arena Sack with the items and combine them"
       },
       {
         "factions": [
@@ -440,6 +442,7 @@
       {
         "kind": "travel",
         "part": "Walkthrough",
+        "role": "action",
         "text": "Head to Qeynos Hills",
         "zone": "Qeynos Hills"
       },
@@ -474,7 +477,7 @@
         "kind": "give",
         "npc": "Axe Broadsmith",
         "part": "Walkthrough",
-        "text": "Hail Axe Broadsmith and give him the letter",
+        "text": "Give the Sealed Letter to Axe Broadsmith",
         "zone": "Qeynos Hills"
       },
       {
@@ -484,7 +487,7 @@
         "receives": [
           "Axe's Skeleton Skull"
         ],
-        "text": "Kill the strange skeleton across the pond",
+        "text": "Kill the strange skeleton across the pond (light blue con to level 10)",
         "zone": "Qeynos Hills"
       },
       {
@@ -519,9 +522,9 @@
         "npc": "Axe Broadsmith",
         "part": "Walkthrough",
         "receives": [
-          "Letter of Recommendation From Axe"
+          "Letter of Recommendation"
         ],
-        "text": "Give Axe Broadsmith the skull",
+        "text": "Give Axe's Skeleton Skull to Axe Broadsmith",
         "zone": "Qeynos Hills"
       },
       {
@@ -549,7 +552,7 @@
         ],
         "gives": [
           {
-            "item": "Letter of Recommendation From Axe"
+            "item": "Letter of Recommendation"
           }
         ],
         "kind": "give",
@@ -558,7 +561,14 @@
         "receives": [
           "A Sealed Letter"
         ],
-        "text": "Give the letter of recommendation to Brin Stolunger",
+        "text": "Return to Brin Stolunger and give him the Letter of Recommendation",
+        "zone": "South Qeynos"
+      },
+      {
+        "kind": "travel",
+        "npc": "Grahan Rothkar",
+        "part": "Walkthrough",
+        "text": "Find Grahan Rothkar at the bottom of the arena",
         "zone": "South Qeynos"
       },
       {
@@ -595,7 +605,7 @@
         "receives": [
           "Pen Key # 5"
         ],
-        "text": "Give the letter to Grahan Rothkar and take the pen key",
+        "text": "Give the Sealed Letter to Grahan Rothkar",
         "zone": "South Qeynos"
       },
       {
@@ -603,9 +613,9 @@
         "npc": "a young lion",
         "part": "Walkthrough",
         "receives": [
-          "Grahan's Lion Skin"
+          "Arena Lion Skin"
         ],
-        "text": "Unlock the pen with Pen Key # 5 and kill a young lion",
+        "text": "Use Pen Key # 5 to unlock the pen and kill a young lion (light blue con to level 10)",
         "zone": "South Qeynos"
       },
       {
@@ -633,20 +643,20 @@
         ],
         "gives": [
           {
-            "item": "Grahan's Lion Skin"
+            "item": "Arena Lion Skin"
           }
         ],
         "kind": "give",
         "npc": "Grahan Rothkar",
         "part": "Walkthrough",
-        "text": "Give the lion skin to Grahan Rothkar",
+        "text": "Give the Arena Lion Skin to Grahan Rothkar",
         "zone": "South Qeynos"
       }
     ],
-    "wikiFix": "Name the item in the final Grahan Rothkar line, which says only 'Take this'."
+    "wikiFix": "Name the Steel Warrior mark in Grahan's final line and add a receipt line for it."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "13bb6824a414",
   "signals": [
     "factionWordNoGate"
@@ -658,11 +668,11 @@
       "item \"Empty Arena Sack\": not in our data",
       "item \"Full Arena Sack\": not in our data",
       "item \"Axe's Skeleton Skull\": not in our data",
-      "item \"Letter of Recommendation From Axe\": not in our data",
-      "item \"Grahan's Lion Skin\": not in our data",
+      "item \"Letter of Recommendation\": not in our data",
+      "item \"Arena Lion Skin\": not in our data",
       "npc \"a strange skeleton\": not in our data"
     ]
   },
   "verdict": "override",
-  "wikiFix": "Name the item in the final Grahan Rothkar line, which says only 'Take this'."
+  "wikiFix": "Name the Steel Warrior mark in Grahan's final line and add a receipt line for it."
 }

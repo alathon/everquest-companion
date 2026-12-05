@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The coordinates for Antus Shelbra (762, 829) and Kirran Mirrah (389, -652) carry no order label; read here as y, x like the other coordinate lines.",
+  "note": "The rules miss 4 thing(s) the page states: a step the rules lack: talk Antus Shelbra [A Smelly Sealed Bag] (\"Hail Antus Shelbra and say you are an experienced heretic; h\"); a step the rules lack: travel Kirran Mirrah (\"Travel to Kerra Island and find Kirran Mirrah (389, -652) in\"); step \"Give A Smelly Sealed Bag to Kirran Mirrah\": receives Karran's Head the rules lack",
   "override": {
     "giverLoc": {
       "x": 829,
@@ -11,7 +11,7 @@
     },
     "steps": [
       {
-        "id": "9dd2d5fe",
+        "id": "09472b41",
         "kind": "talk",
         "npc": "Antus Shelbra",
         "order": 0,
@@ -20,16 +20,16 @@
           "A Smelly Sealed Bag"
         ],
         "say": "I am an experienced heretic",
-        "text": "Say you are an experienced heretic to Antus Shelbra",
+        "text": "Hail Antus Shelbra and say you are an experienced heretic; he gives you A Smelly Sealed Bag",
         "zone": "Paineel"
       },
       {
-        "id": "29012234",
+        "id": "818d5f75",
         "kind": "travel",
         "npc": "Kirran Mirrah",
         "order": 1,
         "part": "Walkthrough",
-        "text": "Travel to Kerra Island to find Kirran Mirrah at (389, -652), first hut to the left of the entrance",
+        "text": "Travel to Kerra Island and find Kirran Mirrah (389, -652) in the first hut to the left of the entrance (placeholder a kerran awrat, respawn about 18 minutes)",
         "zone": "Kerra Island"
       },
       {
@@ -105,9 +105,7 @@
     "page": "Cat Courier",
     "pageRev": 170598,
     "prereqQuests": [],
-    "problems": [
-      "The coordinates for Antus Shelbra (762, 829) and Kirran Mirrah (389, -652) carry no order label; read here as y, x like the other coordinate lines."
-    ],
+    "problems": [],
     "steps": [
       {
         "kind": "talk",
@@ -117,14 +115,14 @@
           "A Smelly Sealed Bag"
         ],
         "say": "I am an experienced heretic",
-        "text": "Say you are an experienced heretic to Antus Shelbra",
+        "text": "Hail Antus Shelbra and say you are an experienced heretic; he gives you A Smelly Sealed Bag",
         "zone": "Paineel"
       },
       {
         "kind": "travel",
         "npc": "Kirran Mirrah",
         "part": "Walkthrough",
-        "text": "Travel to Kerra Island to find Kirran Mirrah at (389, -652), first hut to the left of the entrance",
+        "text": "Travel to Kerra Island and find Kirran Mirrah (389, -652) in the first hut to the left of the entrance (placeholder a kerran awrat, respawn about 18 minutes)",
         "zone": "Kerra Island"
       },
       {
@@ -139,7 +137,7 @@
         "receives": [
           "Karran's Head"
         ],
-        "text": "Hand Kirran Mirrah the A Smelly Sealed Bag",
+        "text": "Hand Kirran Mirrah the A Smelly Sealed Bag; you get Karran's Head from the hand-in",
         "zone": "Kerra Island"
       },
       {
@@ -173,14 +171,13 @@
         "kind": "give",
         "npc": "Antus Shelbra",
         "part": "Walkthrough",
-        "text": "Return Karran's Head to Antus Shelbra",
+        "text": "Return to Antus Shelbra and give him Karran's Head",
         "zone": "Paineel"
       }
-    ],
-    "wikiFix": "Write the Antus and Kirran locations as /loc lines (y, x, z) in the walkthrough, with the order labelled."
+    ]
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "d791ec9d3c3b",
   "validation": {
     "ok": true,
@@ -188,5 +185,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Write the Antus and Kirran locations as /loc lines (y, x, z) in the walkthrough, with the order labelled."
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

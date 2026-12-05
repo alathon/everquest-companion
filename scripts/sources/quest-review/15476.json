@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The closing line reads 'He will reward you with a .' with no item name; the dialogue only says Buford grabs a tambourine. The Star of Odus price is 'about 115pp', an approximate figure; the coin cost is entered as 115 platinum. The coins are all called Ancient Coin and are told apart only by the quoted names; the steps name each coin by its quoted name. The coin list says 'Put these gems in the box' but the items are coins, not gems.",
+  "note": "The reward line is blank ('He will reward you with a .'); the page names only a tambourine, so the reward is written as tambourine The Star of Odus vendor is not named; the page gives only the jewel shop under the Erudin palace and an approximate price (about 115pp) The step says 'Put these gems in the box' but the list is of coins, all called Ancient Coin; the coins are used The Bloodgill goblin is 'A Bloodgill Goblin' in the checkbox, 'a bloodgill goblin' in Related NPCs and 'A Bloodgill Goblins' in the text; the checkbox form is used Faction names are written without spaces (FirionaVie, EmeraldWarriors, StormGuard, LegionofCabilis, PiratesofGunthak) and are kept as the page writes them The page does not say which coin is the Ancient Coin for each entry beyond the quoted names; the identified names are kept in the step text",
   "override": {
     "handIns": [
       {
@@ -15,12 +15,28 @@
     ],
     "steps": [
       {
-        "coin": "115 platinum",
-        "id": "1a1ae415",
-        "kind": "buy",
+        "id": "7aaa1304",
+        "kind": "talk",
+        "npc": "Assistant Buford",
         "order": 0,
         "part": "Walkthrough",
-        "text": "Purchase a Star of Odus (about 115pp) in the jewel shop under the Erudin palace"
+        "say": "I will collect rare coins",
+        "text": "Talk to Assistant Buford in the Firiona Vie bank and say 'I will collect rare coins'",
+        "zone": "Firiona Vie"
+      },
+      {
+        "coin": "115 platinum",
+        "id": "e686e2b4",
+        "kind": "buy",
+        "needs": [
+          {
+            "item": "Star of Odus"
+          }
+        ],
+        "order": 1,
+        "part": "Walkthrough",
+        "text": "Purchase a Star of Odus for about 115pp in the jewel shop under the Erudin palace",
+        "zone": "Erudin"
       },
       {
         "gives": [
@@ -28,105 +44,108 @@
             "item": "Star of Odus"
           }
         ],
-        "id": "910cc082",
+        "id": "e8b1eae4",
         "kind": "give",
         "npc": "Assistant Buford",
-        "order": 1,
+        "order": 2,
         "part": "Walkthrough",
         "receives": [
           "Tin Box"
         ],
-        "text": "Give Star of Odus to Buford, receiving a Tin Box"
+        "text": "Give Star of Odus to Buford (receive Tin Box)"
       },
       {
-        "id": "c3c0c089",
+        "id": "26aa8264",
         "kind": "get",
         "needs": [
           {
-            "item": "Torsis Ton"
+            "item": "Ancient Coin"
           }
         ],
-        "order": 2,
+        "order": 3,
         "part": "Walkthrough",
-        "text": "Forage the Torsis Ton coin in the Emerald Jungle",
+        "text": "'Torsis Ton' (foraged in the Emerald Jungle)",
         "zone": "Emerald Jungle"
       },
       {
-        "id": "4a20c9bc",
+        "id": "ab117b91",
         "kind": "loot",
         "needs": [
           {
-            "item": "Royal Crown of Dalnir"
+            "item": "Ancient Coin"
           }
         ],
         "npc": "A Kly Imprecator",
-        "order": 3,
+        "order": 4,
         "part": "Walkthrough",
-        "text": "Loot the Royal Crown of Dalnir coin from A Kly Imprecator in Dalnir",
+        "text": "'Royal Crown of Dalnir' (dropped by A Kly Imprecator in Dalnir)",
         "zone": "Dalnir"
       },
       {
-        "id": "993a4fee",
+        "id": "f910dde5",
         "kind": "loot",
         "needs": [
           {
-            "item": "Terraz Ton"
+            "item": "Ancient Coin"
           }
         ],
         "npc": "Failed crypt raider",
-        "order": 4,
+        "order": 5,
         "part": "Walkthrough",
-        "text": "Loot the Terraz Ton coin from Failed crypt raider in Kaesora",
+        "text": "'Terraz Ton' (dropped by Failed crypt raider in Kaesora)",
         "zone": "Kaesora"
       },
       {
-        "id": "fc485328",
+        "id": "b406b078",
         "kind": "loot",
         "needs": [
           {
-            "item": "Veksar Gran"
+            "item": "Ancient Coin"
           }
         ],
         "npc": "A Bloodgill Goblin",
-        "order": 5,
+        "order": 6,
         "part": "Walkthrough",
-        "text": "Loot the Veksar Gran coin from A Bloodgill Goblin in Lake of Ill Omen",
+        "text": "'Veksar Gran' (dropped by A Bloodgill Goblin in Lake of Ill Omen)",
         "zone": "Lake of Ill Omen"
       },
       {
-        "id": "7871c483",
+        "id": "5a215a3e",
         "kind": "loot",
         "needs": [
           {
-            "item": "Danak Gran"
+            "item": "Ancient Coin"
           }
         ],
         "npc": "a scorpikis scrounger",
-        "order": 6,
+        "order": 7,
         "part": "Walkthrough",
-        "text": "Loot the Danak Gran coin from a scorpikis scrounger in The Overthere",
+        "text": "'Danak Gran' (dropped by a scorpikis scrounger in The Overthere)",
         "zone": "The Overthere"
       },
       {
-        "id": "9a6410c3",
+        "id": "b1fb9f62",
         "kind": "loot",
         "needs": [
           {
-            "item": "Ik Gran"
+            "item": "Ancient Coin"
           }
         ],
         "npc": "Captain of the Guard",
-        "order": 7,
+        "order": 8,
         "part": "Walkthrough",
-        "text": "Loot the Ik Gran coin from Captain of the Guard in City of Mist",
+        "text": "'Ik Gran' (dropped by Captain of the Guard in the City of Mist)",
         "zone": "City of Mist"
       },
       {
-        "id": "9a25d1d2",
+        "id": "f99f545a",
         "kind": "craft",
-        "order": 8,
+        "order": 9,
         "part": "Walkthrough",
-        "text": "Put the six coins in the Tin Box and combine it"
+        "receives": [
+          "Tin Box"
+        ],
+        "text": "Put these coins in the Tin Box, combine it"
       },
       {
         "factions": [
@@ -156,12 +175,15 @@
             "item": "Tin Box"
           }
         ],
-        "id": "40097d78",
+        "id": "de737f8f",
         "kind": "give",
         "npc": "Assistant Buford",
-        "order": 9,
+        "order": 10,
         "part": "Walkthrough",
-        "text": "Return the combined Tin Box to Buford; he gives you a tambourine"
+        "receives": [
+          "tambourine"
+        ],
+        "text": "Return the full Tin Box to Assistant Buford"
       }
     ]
   },
@@ -182,17 +204,33 @@
     "pageRev": 31001,
     "prereqQuests": [],
     "problems": [
-      "The closing line reads 'He will reward you with a .' with no item name; the dialogue only says Buford grabs a tambourine.",
-      "The Star of Odus price is 'about 115pp', an approximate figure; the coin cost is entered as 115 platinum.",
-      "The coins are all called Ancient Coin and are told apart only by the quoted names; the steps name each coin by its quoted name.",
-      "The coin list says 'Put these gems in the box' but the items are coins, not gems."
+      "The reward line is blank ('He will reward you with a .'); the page names only a tambourine, so the reward is written as tambourine",
+      "The Star of Odus vendor is not named; the page gives only the jewel shop under the Erudin palace and an approximate price (about 115pp)",
+      "The step says 'Put these gems in the box' but the list is of coins, all called Ancient Coin; the coins are used",
+      "The Bloodgill goblin is 'A Bloodgill Goblin' in the checkbox, 'a bloodgill goblin' in Related NPCs and 'A Bloodgill Goblins' in the text; the checkbox form is used",
+      "Faction names are written without spaces (FirionaVie, EmeraldWarriors, StormGuard, LegionofCabilis, PiratesofGunthak) and are kept as the page writes them",
+      "The page does not say which coin is the Ancient Coin for each entry beyond the quoted names; the identified names are kept in the step text"
     ],
     "steps": [
       {
+        "kind": "talk",
+        "npc": "Assistant Buford",
+        "part": "Walkthrough",
+        "say": "I will collect rare coins",
+        "text": "Talk to Assistant Buford in the Firiona Vie bank and say 'I will collect rare coins'",
+        "zone": "Firiona Vie"
+      },
+      {
         "coin": "115 platinum",
         "kind": "buy",
+        "needs": [
+          {
+            "item": "Star of Odus"
+          }
+        ],
         "part": "Walkthrough",
-        "text": "Purchase a Star of Odus (about 115pp) in the jewel shop under the Erudin palace"
+        "text": "Purchase a Star of Odus for about 115pp in the jewel shop under the Erudin palace",
+        "zone": "Erudin"
       },
       {
         "gives": [
@@ -206,83 +244,86 @@
         "receives": [
           "Tin Box"
         ],
-        "text": "Give Star of Odus to Buford, receiving a Tin Box"
+        "text": "Give Star of Odus to Buford (receive Tin Box)"
       },
       {
         "kind": "get",
         "needs": [
           {
-            "item": "Torsis Ton"
+            "item": "Ancient Coin"
           }
         ],
         "part": "Walkthrough",
-        "text": "Forage the Torsis Ton coin in the Emerald Jungle",
+        "text": "'Torsis Ton' (foraged in the Emerald Jungle)",
         "zone": "Emerald Jungle"
       },
       {
         "kind": "loot",
         "needs": [
           {
-            "item": "Royal Crown of Dalnir"
+            "item": "Ancient Coin"
           }
         ],
         "npc": "A Kly Imprecator",
         "part": "Walkthrough",
-        "text": "Loot the Royal Crown of Dalnir coin from A Kly Imprecator in Dalnir",
+        "text": "'Royal Crown of Dalnir' (dropped by A Kly Imprecator in Dalnir)",
         "zone": "Dalnir"
       },
       {
         "kind": "loot",
         "needs": [
           {
-            "item": "Terraz Ton"
+            "item": "Ancient Coin"
           }
         ],
         "npc": "Failed crypt raider",
         "part": "Walkthrough",
-        "text": "Loot the Terraz Ton coin from Failed crypt raider in Kaesora",
+        "text": "'Terraz Ton' (dropped by Failed crypt raider in Kaesora)",
         "zone": "Kaesora"
       },
       {
         "kind": "loot",
         "needs": [
           {
-            "item": "Veksar Gran"
+            "item": "Ancient Coin"
           }
         ],
         "npc": "A Bloodgill Goblin",
         "part": "Walkthrough",
-        "text": "Loot the Veksar Gran coin from A Bloodgill Goblin in Lake of Ill Omen",
+        "text": "'Veksar Gran' (dropped by A Bloodgill Goblin in Lake of Ill Omen)",
         "zone": "Lake of Ill Omen"
       },
       {
         "kind": "loot",
         "needs": [
           {
-            "item": "Danak Gran"
+            "item": "Ancient Coin"
           }
         ],
         "npc": "a scorpikis scrounger",
         "part": "Walkthrough",
-        "text": "Loot the Danak Gran coin from a scorpikis scrounger in The Overthere",
+        "text": "'Danak Gran' (dropped by a scorpikis scrounger in The Overthere)",
         "zone": "The Overthere"
       },
       {
         "kind": "loot",
         "needs": [
           {
-            "item": "Ik Gran"
+            "item": "Ancient Coin"
           }
         ],
         "npc": "Captain of the Guard",
         "part": "Walkthrough",
-        "text": "Loot the Ik Gran coin from Captain of the Guard in City of Mist",
+        "text": "'Ik Gran' (dropped by Captain of the Guard in the City of Mist)",
         "zone": "City of Mist"
       },
       {
         "kind": "craft",
         "part": "Walkthrough",
-        "text": "Put the six coins in the Tin Box and combine it"
+        "receives": [
+          "Tin Box"
+        ],
+        "text": "Put these coins in the Tin Box, combine it"
       },
       {
         "factions": [
@@ -315,13 +356,16 @@
         "kind": "give",
         "npc": "Assistant Buford",
         "part": "Walkthrough",
-        "text": "Return the combined Tin Box to Buford; he gives you a tambourine"
+        "receives": [
+          "tambourine"
+        ],
+        "text": "Return the full Tin Box to Assistant Buford"
       }
     ],
-    "wikiFix": "Name the reward in the closing line (for example 'He will reward you with a tambourine.') and change 'these gems' to 'these coins'."
+    "wikiFix": "Fill the blank reward line ('He will reward you with a .') with the reward's name, and name the jewel-shop vendor who sells the Star of Odus."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reason": "missing",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "fb9de9065914",
   "signals": [
     "proseSteps",
@@ -332,16 +376,11 @@
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "item \"Torsis Ton\": not in our data",
-      "item \"Royal Crown of Dalnir\": not in our data",
-      "item \"Terraz Ton\": not in our data",
-      "item \"Veksar Gran\": not in our data",
-      "item \"Danak Gran\": not in our data",
-      "item \"Ik Gran\": not in our data",
+      "item \"tambourine\": not in our data",
       "faction \"StormGuard\": not in our data",
       "faction \"PiratesofGunthak\": not in our data"
     ]
   },
   "verdict": "override",
-  "wikiFix": "Name the reward in the closing line (for example 'He will reward you with a tambourine.') and change 'these gems' to 'these coins'."
+  "wikiFix": "Fill the blank reward line ('He will reward you with a .') with the reward's name, and name the jewel-shop vendor who sells the Star of Odus."
 }

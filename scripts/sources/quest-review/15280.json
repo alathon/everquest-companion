@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The letter is 'Letter to Behroe' (identifies as \"Aenia's Love Letter to Behroe\") and 'Aenia's letter' in the hand-in line. The final reward is not named: 'Please, take this' gives no item name and no receipt line names one. The 'Your Location' line near Behroe (-192.19, -129.81, 3.26) is not labelled as the giver's position, so no giverLoc is given.",
+  "note": "The letter is 'a Letter to Behroe' in the receipt line and 'Aenia's Love Letter to Behroe' in its identifies-as text; the step uses the receipt name.",
   "override": {
     "handIns": [
       {
@@ -12,58 +12,37 @@
     ],
     "steps": [
       {
-        "id": "d511aea6",
+        "id": "67d26511",
         "kind": "talk",
         "npc": "Behroe Dlexon",
         "order": 0,
         "part": "Walkthrough",
-        "say": "Hail, Behroe Dlexon",
-        "text": "Hail Behroe Dlexon",
-        "zone": "South Qeynos"
-      },
-      {
-        "id": "910daaa4",
-        "kind": "talk",
-        "npc": "Behroe Dlexon",
-        "order": 1,
-        "part": "Walkthrough",
         "receives": [
           "The Thornless Rose"
         ],
-        "say": "What ballad?",
-        "text": "Ask Behroe Dlexon about the ballad and receive The Thornless Rose",
+        "text": "Ask Behroe Dlexon about Aenia and the ballad; he gives The Thornless Rose",
         "zone": "South Qeynos"
       },
       {
-        "id": "83f085ba",
-        "kind": "travel",
-        "order": 2,
-        "part": "Walkthrough",
-        "text": "Head to North Qeynos",
-        "zone": "North Qeynos"
-      },
-      {
-        "id": "7d401460",
+        "id": "0fe5d873",
         "kind": "talk",
         "npc": "Aenia Ghenson",
-        "order": 3,
+        "order": 1,
         "part": "Walkthrough",
         "receives": [
           "Letter to Behroe"
         ],
         "say": "Oh beautiful thornless rose, growing in the briar patch. Oh glistening crimson rose, you would be such a catch. Oh beautiful thornless rose, your essence has no match. Oh glistening crimson rose, your love I must snatch.",
-        "text": "Sing the ballad to Aenia Ghenson and receive the letter",
-        "warn": "Just make sure you don't sing to Aenia when her father's around",
+        "text": "Sing the ballad to Aenia Ghenson; she gives the letter",
         "zone": "North Qeynos"
       },
       {
-        "id": "813dd4e9",
+        "id": "bc5917ac",
         "kind": "talk",
         "npc": "Dranom Ghenson",
-        "order": 4,
+        "order": 2,
         "part": "Walkthrough",
-        "say": "Hail, Dranom Ghenson",
-        "text": "Hail Dranom Ghenson",
+        "text": "Hail Dranom Ghenson, the father, who is standing there",
         "zone": "North Qeynos"
       },
       {
@@ -97,7 +76,7 @@
         "id": "5c27003a",
         "kind": "give",
         "npc": "Behroe Dlexon",
-        "order": 5,
+        "order": 3,
         "part": "Walkthrough",
         "text": "Give Aenia's letter to Behroe Dlexon",
         "zone": "South Qeynos"
@@ -109,6 +88,10 @@
   "pageid": 15280,
   "reading": {
     "factionGates": [],
+    "giverLoc": {
+      "x": -129.81,
+      "y": -192.19
+    },
     "handIns": [
       {
         "item": "Letter to Behroe"
@@ -118,19 +101,9 @@
     "pageRev": 30609,
     "prereqQuests": [],
     "problems": [
-      "The letter is 'Letter to Behroe' (identifies as \"Aenia's Love Letter to Behroe\") and 'Aenia's letter' in the hand-in line.",
-      "The final reward is not named: 'Please, take this' gives no item name and no receipt line names one.",
-      "The 'Your Location' line near Behroe (-192.19, -129.81, 3.26) is not labelled as the giver's position, so no giverLoc is given."
+      "The letter is 'a Letter to Behroe' in the receipt line and 'Aenia's Love Letter to Behroe' in its identifies-as text; the step uses the receipt name."
     ],
     "steps": [
-      {
-        "kind": "talk",
-        "npc": "Behroe Dlexon",
-        "part": "Walkthrough",
-        "say": "Hail, Behroe Dlexon",
-        "text": "Hail Behroe Dlexon",
-        "zone": "South Qeynos"
-      },
       {
         "kind": "talk",
         "npc": "Behroe Dlexon",
@@ -138,15 +111,8 @@
         "receives": [
           "The Thornless Rose"
         ],
-        "say": "What ballad?",
-        "text": "Ask Behroe Dlexon about the ballad and receive The Thornless Rose",
+        "text": "Ask Behroe Dlexon about Aenia and the ballad; he gives The Thornless Rose",
         "zone": "South Qeynos"
-      },
-      {
-        "kind": "travel",
-        "part": "Walkthrough",
-        "text": "Head to North Qeynos",
-        "zone": "North Qeynos"
       },
       {
         "kind": "talk",
@@ -156,16 +122,14 @@
           "Letter to Behroe"
         ],
         "say": "Oh beautiful thornless rose, growing in the briar patch. Oh glistening crimson rose, you would be such a catch. Oh beautiful thornless rose, your essence has no match. Oh glistening crimson rose, your love I must snatch.",
-        "text": "Sing the ballad to Aenia Ghenson and receive the letter",
-        "warn": "Just make sure you don't sing to Aenia when her father's around",
+        "text": "Sing the ballad to Aenia Ghenson; she gives the letter",
         "zone": "North Qeynos"
       },
       {
         "kind": "talk",
         "npc": "Dranom Ghenson",
         "part": "Walkthrough",
-        "say": "Hail, Dranom Ghenson",
-        "text": "Hail Dranom Ghenson",
+        "text": "Hail Dranom Ghenson, the father, who is standing there",
         "zone": "North Qeynos"
       },
       {
@@ -202,11 +166,10 @@
         "text": "Give Aenia's letter to Behroe Dlexon",
         "zone": "South Qeynos"
       }
-    ],
-    "wikiFix": "Name the reward item in Behroe's final line, the way the letter is named on receipt."
+    ]
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "643d6fde8d06",
   "validation": {
     "ok": true,
@@ -216,5 +179,5 @@
     ]
   },
   "verdict": "override",
-  "wikiFix": "Name the reward item in Behroe's final line, the way the letter is named on receipt."
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

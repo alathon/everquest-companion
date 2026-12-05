@@ -29,7 +29,7 @@ Checklist form: the `quest-review` skill (`.claude/skills/quest-review/SKILL.md`
   shown only what the page states, the compare and `rulesHash` see the rule-read gates, and no stored hash
   moved. An owner or AI override that states a gate's faction wins (a named gate is never renamed); that
   is the route for a gate the rule leaves unnamed or names wrong, never a hand edit of the data.
-- A step's `role` (2026-12-03, prepared, no reader run for it yet): on a line that names no NPC or item,
+- A step's `role` (2026-12-03; first run 2026-12-04, below): on a line that names no NPC or item,
   `action` or `advice` (READER.md; owner: "the app only needs to show ACTION items"). Never compared, so
   it makes no override and sends no page to a judge; outside `rulesHash` (no rule step states one, so
   no stored hash moved and nothing became due: `status` unchanged). The pack carries a stored reading's
@@ -39,6 +39,24 @@ Checklist form: the `quest-review` skill (`.claude/skills/quest-review/SKILL.md`
   of the pages with such lines (49 pages, ~200k tokens of wikitext, measured 2026-12-03; every in-era
   page ~770k), and a new reading replaces the stored one and is decided again (47 of the 49 carry a
   live AI override), so it is the owner's call.
+- The role run (2026-12-04, owner's go). Scope: the in-era pages (current eras and Kunark) whose FINAL
+  pack steps hold a step `isUnlinkedStep` (questStepRole.ts) is true for: 63 of 746 that day (53 current,
+  10 Kunark), 106 such lines. A page with none gains nothing from a label (the app reads `role` only on
+  those steps), so the rest were not read. Pick them with a scratch loop over `loadQuestPack` and pass
+  the page ids to `prepare --pages=` (one run reads any era); no selector flag exists.
+- What it gave: 68 pages read in two runs (5 retries of flagged outputs), 62 overrides re-decided, 0 left
+  flagged. On the final steps: 116 lines that link nothing, 64 labelled (42 action, 22 advice), 44 left
+  unlabelled because the step names an NPC or item (a `travel` / `other` step with an `npc` still draws a
+  plain node; the reader leaves `role` off by the brief, the rules decide), 8 unlabelled with no name.
+  11 labels differ from the rules: 10 advice where the rules said action ("Leads to the Thex Mallet
+  Quest", "Optional side quest: ...", a judge's duplicate "Obtain Shackle of Dust" checkbox lines beside
+  the real get steps), 1 action where the rules said advice (The Torrid Corruptor's "Quest for the
+  Soulfire first, ending with..."). One label is doubtful: Spirit Aid's "Complete the Spirit Powder
+  quest before the next step" read advice, so it rides as a note.
+- Traps seen in the run: a Haiku reader left out the required `handIns` / `factionGates` on 4 pages and a
+  judge wrote a gate with no `standing` (malformed, the stored review stands); telling the retry's
+  subagents so in the prompt fixed all 5. Tokens (subagent totals, input and output, every turn):
+  Haiku 1.56M, Sonnet 0.79M for the 68 pages; `prepare` estimated 248k of reader wikitext.
 - Story lines (owner 2026-12-04: "filter them out, but make sure our AI agents extract anything important from
   it"). App side built (`src/shared/quests/questStoryNote.ts`, BRANCH_NOTES "STORY IS NO NOTE"): a closed-shape
   filter drops a note sentence that only tells the story and says nothing a later step does not. READER.md is

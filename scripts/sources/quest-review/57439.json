@@ -4,816 +4,816 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The checklist is nested lists of zones and named targets; the page says to defeat the guardians, so each target is a kill (the parser read Rikfeer the Arcane as an item to get and the rest as unlabelled steps). Plane of Sky islands are plain text.",
+  "note": "The checklist is bare lists of names under each zone; the page's prose says to defeat the guardians in each land, so each named entry is a kill (the parser left them as other/get, and read Rikfeer the Arcane as an item). Plane of Sky entries (Complete Island 1 to 7) name no NPC. The page states no hand-in, item or reward.",
   "override": {
     "steps": [
       {
-        "id": "8bc1bd57",
+        "id": "2660a734",
         "kind": "kill",
         "npc": "Orc Trainer",
         "order": 0,
-        "part": "Crushbone",
+        "part": "Part 1: Crushbone",
         "text": "Defeat Orc Trainer",
         "zone": "Crushbone"
       },
       {
-        "id": "cf1e7114",
+        "id": "a36a097a",
         "kind": "kill",
         "npc": "Orc Taskmaster",
         "order": 1,
-        "part": "Crushbone",
+        "part": "Part 1: Crushbone",
         "text": "Defeat Orc Taskmaster",
         "zone": "Crushbone"
       },
       {
-        "id": "13e438f8",
+        "id": "880e20a4",
         "kind": "kill",
         "npc": "Orc Warlord",
         "order": 2,
-        "part": "Crushbone",
+        "part": "Part 1: Crushbone",
         "text": "Defeat Orc Warlord",
         "zone": "Crushbone"
       },
       {
-        "id": "41ed1098",
+        "id": "651f2285",
         "kind": "kill",
         "npc": "Ambassador DVinn",
         "order": 3,
-        "part": "Crushbone",
+        "part": "Part 1: Crushbone",
         "text": "Defeat Ambassador Dvinn",
         "zone": "Crushbone"
       },
       {
-        "id": "a85f75a8",
+        "id": "84b7c842",
         "kind": "kill",
         "npc": "Lord Darish",
         "order": 4,
-        "part": "Crushbone",
+        "part": "Part 1: Crushbone",
         "text": "Defeat Lord Darish",
         "zone": "Crushbone"
       },
       {
-        "id": "31a8e2b9",
+        "id": "aa90f855",
         "kind": "kill",
         "npc": "Emperor Crush",
         "order": 5,
-        "part": "Crushbone",
+        "part": "Part 1: Crushbone",
         "text": "Defeat Emperor Crush",
         "zone": "Crushbone"
       },
       {
-        "id": "813c34da",
+        "id": "f54a115f",
         "kind": "kill",
         "npc": "The Prophet",
         "order": 6,
-        "part": "Crushbone",
+        "part": "Part 1: Crushbone",
         "text": "Defeat The Prophet",
         "zone": "Crushbone"
       },
       {
-        "id": "d243a389",
+        "id": "6cc2108d",
         "kind": "kill",
         "npc": "Rikfeer the Arcane",
         "order": 7,
-        "part": "The Warrens",
+        "part": "Part 1: The Warrens",
         "text": "Defeat Rikfeer the Arcane",
         "zone": "The Warrens"
       },
       {
-        "id": "bd35eefc",
+        "id": "659a4df3",
         "kind": "kill",
         "npc": "Jailer Mkrarrg",
         "order": 8,
-        "part": "The Warrens",
+        "part": "Part 1: The Warrens",
         "text": "Defeat Jailer Mkrarrg",
         "zone": "The Warrens"
       },
       {
-        "id": "e641b850",
+        "id": "dbfd3fea",
         "kind": "kill",
         "npc": "Prince Bragnar",
         "order": 9,
-        "part": "The Warrens",
+        "part": "Part 1: The Warrens",
         "text": "Defeat Prince Bragnar",
         "zone": "The Warrens"
       },
       {
-        "id": "16624527",
+        "id": "e9639544",
         "kind": "kill",
-        "npc": "Krode_the_Diviner",
+        "npc": "Krode the Diviner",
         "order": 10,
-        "part": "The Warrens",
+        "part": "Part 1: The Warrens",
         "text": "Defeat Khrode the Diviner",
         "zone": "The Warrens"
       },
       {
-        "id": "d3f2f17c",
+        "id": "6473cd21",
         "kind": "kill",
         "npc": "High Shaman Drogik",
         "order": 11,
-        "part": "The Warrens",
+        "part": "Part 1: The Warrens",
         "text": "Defeat High Shaman Drogik",
         "zone": "The Warrens"
       },
       {
-        "id": "7be22de7",
+        "id": "1db9c79b",
         "kind": "kill",
         "npc": "King Gragnar",
         "order": 12,
-        "part": "The Warrens",
+        "part": "Part 1: The Warrens",
         "text": "Defeat King Gragnar",
         "zone": "The Warrens"
       },
       {
-        "id": "5e519dce",
+        "id": "d4a99870",
         "kind": "kill",
         "npc": "Cave Bat Lord",
         "order": 13,
-        "part": "The Warrens",
+        "part": "Part 1: The Warrens",
         "text": "Defeat Cave Bat Lord",
         "zone": "The Warrens"
       },
       {
-        "id": "0a1aac18",
+        "id": "51bd19b2",
         "kind": "kill",
         "npc": "Master Brewer",
         "order": 14,
-        "part": "Blackburrow",
+        "part": "Part 1: Blackburrow",
         "text": "Defeat Master Brewer",
         "zone": "Blackburrow"
       },
       {
-        "id": "4160724c",
+        "id": "8bd958fd",
         "kind": "kill",
         "npc": "Refugee Splitpaw",
         "order": 15,
-        "part": "Blackburrow",
+        "part": "Part 1: Blackburrow",
         "text": "Defeat Refugee Splitpaw",
         "zone": "Blackburrow"
       },
       {
-        "id": "400d99a0",
+        "id": "ec4f1f70",
         "kind": "kill",
         "npc": "Splitpaw Commander",
         "order": 16,
-        "part": "Blackburrow",
+        "part": "Part 1: Blackburrow",
         "text": "Defeat Splitpaw Commander",
         "zone": "Blackburrow"
       },
       {
-        "id": "cdb26496",
+        "id": "1370f589",
         "kind": "kill",
         "npc": "Lord Elgnub",
         "order": 17,
-        "part": "Blackburrow",
+        "part": "Part 1: Blackburrow",
         "text": "Defeat Lord Elgnub",
         "zone": "Blackburrow"
       },
       {
-        "id": "938a767a",
+        "id": "6abc59ee",
         "kind": "kill",
         "npc": "Splitpaw Explorer",
         "order": 18,
-        "part": "Blackburrow",
+        "part": "Part 1: Blackburrow",
         "text": "Defeat Splitpaw Explorer",
         "zone": "Blackburrow"
       },
       {
-        "id": "3d473371",
+        "id": "4d6d581c",
         "kind": "kill",
         "npc": "Asaka L`Rei",
         "order": 19,
-        "part": "Befallen",
+        "part": "Part 1: Befallen",
         "text": "Defeat Asaka L`Rei",
         "zone": "Befallen"
       },
       {
-        "id": "9bdc2600",
+        "id": "2d76a569",
         "kind": "kill",
         "npc": "The Thaumaturgist",
         "order": 20,
-        "part": "Befallen",
+        "part": "Part 1: Befallen",
         "text": "Defeat The Thaumaturgist",
         "zone": "Befallen"
       },
       {
-        "id": "051fb0a8",
+        "id": "16fc5d98",
         "kind": "kill",
-        "npc": "A_shadowknight_(Dark_Elf_Female)",
+        "npc": "A shadowknight (Dark Elf Female)",
         "order": 21,
-        "part": "Befallen",
+        "part": "Part 1: Befallen",
         "text": "Defeat Dark Elf Female Shadow Knight",
         "zone": "Befallen"
       },
       {
-        "id": "dca2e917",
+        "id": "6cd8664a",
         "kind": "kill",
         "npc": "Baron Telyx V`Zher",
         "order": 22,
-        "part": "Befallen",
+        "part": "Part 1: Befallen",
         "text": "Defeat Baron Telyx V`Zher",
         "zone": "Befallen"
       },
       {
-        "id": "3f6371ba",
+        "id": "fd8d5d58",
         "kind": "kill",
         "npc": "An Ancient Croc",
         "order": 23,
-        "part": "Upper Guk",
+        "part": "Part 1: Upper Guk",
         "text": "Defeat Ancient Croc",
         "zone": "Upper Guk"
       },
       {
-        "id": "b45b8d5c",
+        "id": "46bdf073",
         "kind": "kill",
         "npc": "The froglok shin lord",
         "order": 24,
-        "part": "Upper Guk",
+        "part": "Part 1: Upper Guk",
         "text": "Defeat froglok shin lord",
         "zone": "Upper Guk"
       },
       {
-        "id": "5bd82b3a",
+        "id": "83de4a02",
         "kind": "kill",
         "npc": "a giant heart spider",
         "order": 25,
-        "part": "Upper Guk",
+        "part": "Part 1: Upper Guk",
         "text": "Defeat a giant heart spider",
         "zone": "Upper Guk"
       },
       {
-        "id": "19b5b57e",
+        "id": "e72fcbbd",
         "kind": "kill",
         "npc": "the froglok warden",
         "order": 26,
-        "part": "Upper Guk",
+        "part": "Part 1: Upper Guk",
         "text": "Defeat the froglok warden",
         "zone": "Upper Guk"
       },
       {
-        "id": "20387950",
+        "id": "a6efa411",
         "kind": "kill",
         "npc": "reclusive ghoul magus",
         "order": 27,
-        "part": "The Estate of Unrest",
+        "part": "Part 1: The Estate of Unrest",
         "text": "Defeat reclusive ghoul magus",
         "zone": "The Estate of Unrest"
       },
       {
-        "id": "abdd1e1f",
+        "id": "4cf86fee",
         "kind": "kill",
         "npc": "an undead barkeep",
         "order": 28,
-        "part": "The Estate of Unrest",
+        "part": "Part 1: The Estate of Unrest",
         "text": "Defeat an undead barkeep",
         "zone": "The Estate of Unrest"
       },
       {
-        "id": "54b4fbf5",
+        "id": "2a67e8f8",
         "kind": "kill",
         "npc": "An undead knight of Unrest",
         "order": 29,
-        "part": "The Estate of Unrest",
+        "part": "Part 1: The Estate of Unrest",
         "text": "Defeat undead knight of Unrest",
         "zone": "The Estate of Unrest"
       },
       {
-        "id": "32261d53",
+        "id": "44ac528e",
         "kind": "kill",
         "npc": "Garanel Rucksif",
         "order": 30,
-        "part": "The Estate of Unrest",
+        "part": "Part 1: The Estate of Unrest",
         "text": "Defeat Garanel Rucksif",
         "zone": "The Estate of Unrest"
       },
       {
-        "id": "e71f7c7f",
+        "id": "34e27067",
         "kind": "kill",
         "npc": "Goblin Preacher",
         "order": 31,
-        "part": "Permafrost",
+        "part": "Part 1: Permafrost",
         "text": "Defeat Goblin Preacher",
         "zone": "Permafrost"
       },
       {
-        "id": "2c211339",
+        "id": "6c706211",
         "kind": "kill",
         "npc": "Goblin Scryer",
         "order": 32,
-        "part": "Permafrost",
+        "part": "Part 1: Permafrost",
         "text": "Defeat Goblin Scryer",
         "zone": "Permafrost"
       },
       {
-        "id": "71eeb829",
+        "id": "7cd6df31",
         "kind": "kill",
         "npc": "King Thex'Ka IV",
         "order": 33,
-        "part": "Permafrost",
+        "part": "Part 1: Permafrost",
         "text": "Defeat King Thex'Ka IV",
         "zone": "Permafrost"
       },
       {
-        "id": "5848a3cc",
+        "id": "9bab5363",
         "kind": "kill",
         "npc": "Slime Elemental",
         "order": 34,
-        "part": "Runnyeye Citadel",
+        "part": "Part 1: Runnyeye Citadel",
         "text": "Defeat Slime Elemental",
         "zone": "Runnyeye Citadel"
       },
       {
-        "id": "871c0df6",
+        "id": "7bd07705",
         "kind": "kill",
         "npc": "a Goblin Knight",
         "order": 35,
-        "part": "Runnyeye Citadel",
+        "part": "Part 1: Runnyeye Citadel",
         "text": "Defeat a Goblin Knight",
         "zone": "Runnyeye Citadel"
       },
       {
-        "id": "fcf2e19b",
+        "id": "ea0edf77",
         "kind": "kill",
         "npc": "Lord Pickclaw",
         "order": 36,
-        "part": "Runnyeye Citadel",
+        "part": "Part 1: Runnyeye Citadel",
         "text": "Defeat Lord Pickclaw",
         "zone": "Runnyeye Citadel"
       },
       {
-        "id": "40d7bfa1",
+        "id": "9c08b4c4",
         "kind": "kill",
         "npc": "The Goblin King",
         "order": 37,
-        "part": "Runnyeye Citadel",
+        "part": "Part 1: Runnyeye Citadel",
         "text": "Defeat The Goblin King",
         "zone": "Runnyeye Citadel"
       },
       {
-        "id": "744c6f38",
+        "id": "a3dc81fd",
         "kind": "kill",
         "npc": "Goblin Warlord (Clan Runnyeye)",
         "order": 38,
-        "part": "Runnyeye Citadel",
+        "part": "Part 1: Runnyeye Citadel",
         "text": "Defeat Goblin Warlord",
         "zone": "Runnyeye Citadel"
       },
       {
-        "id": "8e0c8f1b",
+        "id": "b3f81820",
         "kind": "kill",
         "npc": "Najena (NPC)",
         "order": 39,
-        "part": "Najena",
+        "part": "Part 1: Najena",
         "text": "Defeat Najena",
         "zone": "Najena"
       },
       {
-        "id": "5570484c",
+        "id": "5a5765e8",
         "kind": "kill",
         "npc": "Garton Viswin",
         "order": 40,
-        "part": "Mistmoore Castle",
+        "part": "Part 2: Mistmoore Castle",
         "text": "Defeat Garton Viswin",
         "zone": "Mistmoore Castle"
       },
       {
-        "id": "cba9ea8c",
+        "id": "854faa6c",
         "kind": "kill",
         "npc": "Mynthi Davissi",
         "order": 41,
-        "part": "Mistmoore Castle",
+        "part": "Part 2: Mistmoore Castle",
         "text": "Defeat Mynthi Davissi",
         "zone": "Mistmoore Castle"
       },
       {
-        "id": "7588014d",
+        "id": "c889c00f",
         "kind": "kill",
         "npc": "Butler Syncall",
         "order": 42,
-        "part": "Mistmoore Castle",
+        "part": "Part 2: Mistmoore Castle",
         "text": "Defeat Butler Syncall",
         "zone": "Mistmoore Castle"
       },
       {
-        "id": "cc490438",
+        "id": "f55d9fa0",
         "kind": "kill",
         "npc": "Princess Cherista",
         "order": 43,
-        "part": "Mistmoore Castle",
+        "part": "Part 2: Mistmoore Castle",
         "text": "Defeat Princess Cherista",
         "zone": "Mistmoore Castle"
       },
       {
-        "id": "ec61f9b8",
+        "id": "4bf4dd71",
         "kind": "kill",
         "npc": "Xicotl",
         "order": 44,
-        "part": "Mistmoore Castle",
+        "part": "Part 2: Mistmoore Castle",
         "text": "Defeat Xicotl",
         "zone": "Mistmoore Castle"
       },
       {
-        "id": "6d5c19ae",
+        "id": "98e7849c",
         "kind": "kill",
         "npc": "A Lizard Crusader",
         "order": 45,
-        "part": "Cazic Thule",
+        "part": "Part 2: Cazic Thule",
         "text": "Defeat A Lizard Crusader",
         "zone": "Cazic Thule"
       },
       {
-        "id": "f37720ac",
+        "id": "097b5bb7",
         "kind": "kill",
         "npc": "Tae Ew Archon",
         "order": 46,
-        "part": "Cazic Thule",
+        "part": "Part 2: Cazic Thule",
         "text": "Defeat Tae Ew Archon",
         "zone": "Cazic Thule"
       },
       {
-        "id": "b2c82a78",
+        "id": "478c491e",
         "kind": "kill",
         "npc": "Avatar of Fear",
         "order": 47,
-        "part": "Cazic Thule",
+        "part": "Part 2: Cazic Thule",
         "text": "Defeat Avatar of Fear",
         "zone": "Cazic Thule"
       },
       {
-        "id": "4dc15c38",
+        "id": "fd1a4f9e",
         "kind": "kill",
         "npc": "Tae Ew Templar",
         "order": 48,
-        "part": "Cazic Thule",
+        "part": "Part 2: Cazic Thule",
         "text": "Defeat Tae Ew Templar",
         "zone": "Cazic Thule"
       },
       {
-        "id": "0a8f78fa",
+        "id": "680cb4c2",
         "kind": "kill",
         "npc": "Tesch Val Kadvem",
         "order": 49,
-        "part": "Splitpaw Lair",
+        "part": "Part 2: Splitpaw Lair",
         "text": "Defeat Tesch Val Kadvem",
         "zone": "Splitpaw Lair"
       },
       {
-        "id": "c05d716c",
+        "id": "42ad867b",
         "kind": "kill",
         "npc": "The Ishva Mal",
         "order": 50,
-        "part": "Splitpaw Lair",
+        "part": "Part 2: Splitpaw Lair",
         "text": "Defeat The Ishva Mal",
         "zone": "Splitpaw Lair"
       },
       {
-        "id": "e4e0eb6d",
+        "id": "3a425239",
         "kind": "kill",
-        "npc": "Rosch_Val_L'Vlor",
+        "npc": "Rosch Val L'Vlor",
         "order": 51,
-        "part": "Splitpaw Lair",
+        "part": "Part 2: Splitpaw Lair",
         "text": "Defeat Rosch Val L'Vlor",
         "zone": "Splitpaw Lair"
       },
       {
-        "id": "19dc0411",
+        "id": "99288c26",
         "kind": "kill",
-        "npc": "Tesch_Val_Deval`Nmak",
+        "npc": "Tesch Val Deval`Nmak",
         "order": 52,
-        "part": "Splitpaw Lair",
-        "text": "Defeat Tesch Val Deval'Nmak",
+        "part": "Part 2: Splitpaw Lair",
+        "text": "Defeat Tesch Val Deval`Nmak",
         "zone": "Splitpaw Lair"
       },
       {
-        "id": "b7e8b9fd",
+        "id": "3f488285",
         "kind": "kill",
         "npc": "Inferno Goblin Captain",
         "order": 53,
-        "part": "Solusek's Eye",
+        "part": "Part 2: Solusek's Eye",
         "text": "Defeat Inferno Goblin Captain",
         "zone": "Solusek's Eye"
       },
       {
-        "id": "126fd7fe",
+        "id": "7f320138",
         "kind": "kill",
         "npc": "lava elemental",
         "order": 54,
-        "part": "Solusek's Eye",
+        "part": "Part 2: Solusek's Eye",
         "text": "Defeat lava elemental",
         "zone": "Solusek's Eye"
       },
       {
-        "id": "2a9fcfe2",
+        "id": "aae0cdd3",
         "kind": "kill",
         "npc": "Singe",
         "order": 55,
-        "part": "Solusek's Eye",
+        "part": "Part 2: Solusek's Eye",
         "text": "Defeat Singe",
         "zone": "Solusek's Eye"
       },
       {
-        "id": "34969cd6",
+        "id": "8e057838",
         "kind": "kill",
         "npc": "Fire Goblin Bartender",
         "order": 56,
-        "part": "Solusek's Eye",
+        "part": "Part 2: Solusek's Eye",
         "text": "Defeat Fire Goblin Bartender",
         "zone": "Solusek's Eye"
       },
       {
-        "id": "941b9798",
+        "id": "eb522de3",
         "kind": "kill",
         "npc": "Solusek Goblin King",
         "order": 57,
-        "part": "Solusek's Eye",
+        "part": "Part 2: Solusek's Eye",
         "text": "Defeat Solusek Goblin King",
         "zone": "Solusek's Eye"
       },
       {
-        "id": "87d2dc23",
+        "id": "a5574fe7",
         "kind": "kill",
         "npc": "Seahorse Matriarch",
         "order": 58,
-        "part": "Kedge Keep",
+        "part": "Part 3: Kedge Keep",
         "text": "Defeat Seahorse Matriarch",
         "zone": "Kedge Keep"
       },
       {
-        "id": "47b4f01b",
+        "id": "5cca5502",
         "kind": "kill",
         "npc": "Seahorse Patriarch",
         "order": 59,
-        "part": "Kedge Keep",
+        "part": "Part 3: Kedge Keep",
         "text": "Defeat Seahorse Patriarch",
         "zone": "Kedge Keep"
       },
       {
-        "id": "2441ce95",
+        "id": "08307e8f",
         "kind": "kill",
         "npc": "Cauldronbubble",
         "order": 60,
-        "part": "Kedge Keep",
+        "part": "Part 3: Kedge Keep",
         "text": "Defeat Cauldronbubble",
         "zone": "Kedge Keep"
       },
       {
-        "id": "da147bfd",
+        "id": "6729a99b",
         "kind": "kill",
         "npc": "Cauldronboil",
         "order": 61,
-        "part": "Kedge Keep",
+        "part": "Part 3: Kedge Keep",
         "text": "Defeat Cauldronboil",
         "zone": "Kedge Keep"
       },
       {
-        "id": "784728bb",
+        "id": "95979069",
         "kind": "kill",
         "npc": "Solusek kobold king",
         "order": 62,
-        "part": "Nagafen's Lair",
+        "part": "Part 3: Nagafen's Lair",
         "text": "Defeat Solusek kobold king",
         "zone": "Nagafen's Lair"
       },
       {
-        "id": "66728d1a",
+        "id": "322cdb68",
         "kind": "kill",
         "npc": "kobold champion",
         "order": 63,
-        "part": "Nagafen's Lair",
+        "part": "Part 3: Nagafen's Lair",
         "text": "Defeat kobold champion",
         "zone": "Nagafen's Lair"
       },
       {
-        "id": "ce71f791",
+        "id": "782d8af4",
         "kind": "kill",
         "npc": "Efreeti Lord Djarn",
         "order": 64,
-        "part": "Nagafen's Lair",
+        "part": "Part 3: Nagafen's Lair",
         "text": "Defeat Efreeti Lord Djarn",
         "zone": "Nagafen's Lair"
       },
       {
-        "id": "523c8b4d",
+        "id": "15b54a73",
         "kind": "kill",
         "npc": "a minotaur elder",
         "order": 65,
-        "part": "Lower Guk",
+        "part": "Part 3: Lower Guk",
         "text": "Defeat a minotaur elder",
         "zone": "Lower Guk"
       },
       {
-        "id": "012880fa",
+        "id": "875b02ed",
         "kind": "kill",
         "npc": "a minotaur patriarch",
         "order": 66,
-        "part": "Lower Guk",
+        "part": "Part 3: Lower Guk",
         "text": "Defeat a minotaur patriarch",
         "zone": "Lower Guk"
       },
       {
-        "id": "ca2194e9",
+        "id": "cc68ecd9",
         "kind": "kill",
         "npc": "an evil eye",
         "order": 67,
-        "part": "Lower Guk",
+        "part": "Part 3: Lower Guk",
         "text": "Defeat an evil eye",
         "zone": "Lower Guk"
       },
       {
-        "id": "bcde1bc6",
+        "id": "00e1a3ff",
         "kind": "kill",
         "npc": "a froglok noble",
         "order": 68,
-        "part": "Lower Guk",
+        "part": "Part 3: Lower Guk",
         "text": "Defeat a froglok noble",
         "zone": "Lower Guk"
       },
       {
-        "id": "b132b36d",
+        "id": "45fb4cda",
         "kind": "kill",
         "npc": "the froglok king",
         "order": 69,
-        "part": "Lower Guk",
+        "part": "Part 3: Lower Guk",
         "text": "Defeat the froglok king",
         "zone": "Lower Guk"
       },
       {
-        "id": "6dd0713f",
+        "id": "d6e30810",
         "kind": "kill",
         "npc": "the ghoul lord",
         "order": 70,
-        "part": "Lower Guk",
+        "part": "Part 3: Lower Guk",
         "text": "Defeat the ghoul lord",
         "zone": "Lower Guk"
       },
       {
-        "id": "6c165e99",
+        "id": "11a405a7",
         "kind": "kill",
         "npc": "the ghoul arch magus",
         "order": 71,
-        "part": "Lower Guk",
+        "part": "Part 3: Lower Guk",
         "text": "Defeat the ghoul arch magus",
         "zone": "Lower Guk"
       },
       {
-        "id": "6bfad607",
+        "id": "04ac1869",
         "kind": "kill",
         "npc": "a frenzied ghoul",
         "order": 72,
-        "part": "Lower Guk",
+        "part": "Part 3: Lower Guk",
         "text": "Defeat a frenzied ghoul",
         "zone": "Lower Guk"
       },
       {
-        "id": "0a390ba0",
+        "id": "190bbdbe",
         "kind": "kill",
         "npc": "a ghoul savant",
         "order": 73,
-        "part": "Lower Guk",
+        "part": "Part 3: Lower Guk",
         "text": "Defeat a ghoul savant",
         "zone": "Lower Guk"
       },
       {
-        "id": "265f9d82",
+        "id": "1ccc9e5c",
         "kind": "kill",
         "npc": "a ghoul executioner",
         "order": 74,
-        "part": "Lower Guk",
+        "part": "Part 3: Lower Guk",
         "text": "Defeat a ghoul executioner",
         "zone": "Lower Guk"
       },
       {
-        "id": "1e713343",
+        "id": "4ca11d67",
         "kind": "kill",
         "npc": "a ghoul supplier",
         "order": 75,
-        "part": "Lower Guk",
+        "part": "Part 3: Lower Guk",
         "text": "Defeat a ghoul supplier",
         "zone": "Lower Guk"
       },
       {
-        "id": "a1b48c08",
+        "id": "2273c117",
         "kind": "kill",
         "npc": "Phinigel Autropos",
         "order": 76,
-        "part": "Kedge Keep",
+        "part": "Part 4: Kedge Keep",
         "text": "Defeat Phinigel Autropos",
         "zone": "Kedge Keep"
       },
       {
-        "id": "2e292661",
+        "id": "eaf4bfd9",
         "kind": "kill",
         "npc": "King Tranix",
         "order": 77,
-        "part": "Nagafen's Lair",
+        "part": "Part 4: Nagafen's Lair",
         "text": "Defeat King Tranix",
         "zone": "Nagafen's Lair"
       },
       {
-        "id": "ce9eabd7",
+        "id": "9358a041",
         "kind": "kill",
         "npc": "Warlord Skarlon",
         "order": 78,
-        "part": "Nagafen's Lair",
+        "part": "Part 4: Nagafen's Lair",
         "text": "Defeat Warlord Skarlon",
         "zone": "Nagafen's Lair"
       },
       {
-        "id": "3de5e7d6",
+        "id": "759c943e",
         "kind": "kill",
         "npc": "Lord Nagafen",
         "order": 79,
-        "part": "Nagafen's Lair",
+        "part": "Part 4: Nagafen's Lair",
         "text": "Defeat Lord Nagafen",
         "zone": "Nagafen's Lair"
       },
       {
-        "id": "6b4e520a",
+        "id": "af273cc9",
         "kind": "kill",
         "npc": "Lady Vox",
         "order": 80,
-        "part": "Permafrost",
+        "part": "Part 4: Permafrost",
         "text": "Defeat Lady Vox",
         "zone": "Permafrost"
       },
       {
-        "id": "c1526659",
+        "id": "0d88b03a",
         "kind": "kill",
         "npc": "Slizik the Mighty",
         "order": 81,
-        "part": "The Hole",
+        "part": "Part 4: The Hole",
         "text": "Defeat Slizik the Mighty",
         "zone": "The Hole"
       },
       {
-        "id": "d64d25ae",
+        "id": "81164905",
         "kind": "kill",
         "npc": "Master Yael",
         "order": 82,
-        "part": "The Hole",
+        "part": "Part 4: The Hole",
         "text": "Defeat Master Yael",
         "zone": "The Hole"
       },
       {
-        "id": "deeaef5e",
+        "id": "8bda7238",
         "kind": "kill",
         "npc": "Fright",
         "order": 83,
-        "part": "Plane of Fear",
+        "part": "Part 4: Plane of Fear",
         "text": "Defeat Fright",
         "zone": "Plane of Fear"
       },
       {
-        "id": "0559d965",
+        "id": "ad967396",
         "kind": "kill",
         "npc": "Dread",
         "order": 84,
-        "part": "Plane of Fear",
+        "part": "Part 4: Plane of Fear",
         "text": "Defeat Dread",
         "zone": "Plane of Fear"
       },
       {
-        "id": "986913a4",
+        "id": "961aecbc",
         "kind": "kill",
         "npc": "Terror",
         "order": 85,
-        "part": "Plane of Fear",
+        "part": "Part 4: Plane of Fear",
         "text": "Defeat Terror",
         "zone": "Plane of Fear"
       },
       {
-        "id": "681bdfe8",
+        "id": "5ef97b5a",
         "kind": "kill",
         "npc": "Dracoliche",
         "order": 86,
-        "part": "Plane of Fear",
+        "part": "Part 4: Plane of Fear",
         "text": "Defeat Dracoliche",
         "zone": "Plane of Fear"
       },
       {
-        "id": "5af5c8c0",
+        "id": "bcd8da58",
         "kind": "kill",
         "npc": "Cazic Thule",
         "order": 87,
-        "part": "Plane of Fear",
+        "part": "Part 4: Plane of Fear",
         "text": "Defeat Cazic Thule",
         "zone": "Plane of Fear"
       },
       {
-        "id": "370882f4",
+        "id": "8e43c58e",
         "kind": "kill",
         "npc": "Maestro of Rancor",
         "order": 88,
-        "part": "Plane of Hate",
+        "part": "Part 4: Plane of Hate",
         "text": "Defeat Maestro of Rancor",
         "zone": "Plane of Hate"
       },
       {
-        "id": "8993d148",
+        "id": "d55ca220",
         "kind": "kill",
         "npc": "Innoruuk",
         "order": 89,
-        "part": "Plane of Hate",
+        "part": "Part 4: Plane of Hate",
         "text": "Defeat Innoruuk",
         "zone": "Plane of Hate"
       },
@@ -822,6 +822,7 @@
         "kind": "other",
         "order": 90,
         "part": "Crushbone",
+        "role": "action",
         "text": "Orc Trainer",
         "zone": "Plane of Sky"
       },
@@ -830,6 +831,7 @@
         "kind": "other",
         "order": 91,
         "part": "Crushbone",
+        "role": "action",
         "text": "Orc Taskmaster",
         "zone": "Plane of Sky"
       },
@@ -838,6 +840,7 @@
         "kind": "other",
         "order": 92,
         "part": "Crushbone",
+        "role": "action",
         "text": "Orc Warlord",
         "zone": "Plane of Sky"
       },
@@ -846,6 +849,7 @@
         "kind": "other",
         "order": 93,
         "part": "Crushbone",
+        "role": "action",
         "text": "Ambassador Dvinn",
         "zone": "Plane of Sky"
       },
@@ -854,6 +858,7 @@
         "kind": "other",
         "order": 94,
         "part": "Crushbone",
+        "role": "action",
         "text": "Lord Darish",
         "zone": "Plane of Sky"
       },
@@ -862,6 +867,7 @@
         "kind": "other",
         "order": 95,
         "part": "Crushbone",
+        "role": "action",
         "text": "Emperor Crush",
         "zone": "Plane of Sky"
       },
@@ -870,6 +876,7 @@
         "kind": "other",
         "order": 96,
         "part": "Crushbone",
+        "role": "action",
         "text": "The Prophet",
         "zone": "Plane of Sky"
       }
@@ -885,690 +892,697 @@
     "pageRev": 175584,
     "prereqQuests": [],
     "problems": [
-      "The checklist gives named targets with no drop, location or hand-in; each is read as a kill because the page says to defeat the guardians.",
-      "The Plane of Sky islands 1 to 7 are plain text, not links, and the page does not say what completing an island means.",
-      "Khrode the Diviner's label differs from its link target Krode_the_Diviner; the step text uses the label and the npc uses the target.",
-      "Several link targets use underscores or parentheses (Krode_the_Diviner, A_shadowknight_(Dark_Elf_Female), Rosch_Val_L'Vlor, Tesch_Val_Deval`Nmak).",
-      "The page names no hand-in, so no handIns are read; the quest is a list of kills and island completions."
+      "The giver is a wiki user (User:Jaruden) and the start zone is None (a custom quest); no giver location is given.",
+      "The checklist lists 97 named targets. The page gives no hand-in, item or reward for any of them, so there are no hand-ins and no reward.",
+      "Rikfeer the Arcane is a checklist entry with no description; the page does not say whether it is an NPC or an item, so it is written as a kill.",
+      "The Plane of Sky entries (Complete Island 1 to 7) name no NPC and the page does not say what completing an island means.",
+      "The walkthrough says to defeat the guardians but gives no kill verb for each entry; each is written as Defeat."
     ],
     "steps": [
       {
         "kind": "kill",
         "npc": "Orc Trainer",
-        "part": "Crushbone",
+        "part": "Part 1: Crushbone",
         "text": "Defeat Orc Trainer",
         "zone": "Crushbone"
       },
       {
         "kind": "kill",
         "npc": "Orc Taskmaster",
-        "part": "Crushbone",
+        "part": "Part 1: Crushbone",
         "text": "Defeat Orc Taskmaster",
         "zone": "Crushbone"
       },
       {
         "kind": "kill",
         "npc": "Orc Warlord",
-        "part": "Crushbone",
+        "part": "Part 1: Crushbone",
         "text": "Defeat Orc Warlord",
         "zone": "Crushbone"
       },
       {
         "kind": "kill",
         "npc": "Ambassador DVinn",
-        "part": "Crushbone",
-        "text": "Defeat Ambassador Dvinn",
+        "part": "Part 1: Crushbone",
+        "text": "Defeat Ambassador DVinn",
         "zone": "Crushbone"
       },
       {
         "kind": "kill",
         "npc": "Lord Darish",
-        "part": "Crushbone",
+        "part": "Part 1: Crushbone",
         "text": "Defeat Lord Darish",
         "zone": "Crushbone"
       },
       {
         "kind": "kill",
         "npc": "Emperor Crush",
-        "part": "Crushbone",
+        "part": "Part 1: Crushbone",
         "text": "Defeat Emperor Crush",
         "zone": "Crushbone"
       },
       {
         "kind": "kill",
         "npc": "The Prophet",
-        "part": "Crushbone",
+        "part": "Part 1: Crushbone",
         "text": "Defeat The Prophet",
         "zone": "Crushbone"
       },
       {
         "kind": "kill",
         "npc": "Rikfeer the Arcane",
-        "part": "The Warrens",
+        "part": "Part 1: The Warrens",
         "text": "Defeat Rikfeer the Arcane",
         "zone": "The Warrens"
       },
       {
         "kind": "kill",
         "npc": "Jailer Mkrarrg",
-        "part": "The Warrens",
+        "part": "Part 1: The Warrens",
         "text": "Defeat Jailer Mkrarrg",
         "zone": "The Warrens"
       },
       {
         "kind": "kill",
         "npc": "Prince Bragnar",
-        "part": "The Warrens",
+        "part": "Part 1: The Warrens",
         "text": "Defeat Prince Bragnar",
         "zone": "The Warrens"
       },
       {
         "kind": "kill",
-        "npc": "Krode_the_Diviner",
-        "part": "The Warrens",
+        "npc": "Krode the Diviner",
+        "part": "Part 1: The Warrens",
         "text": "Defeat Khrode the Diviner",
         "zone": "The Warrens"
       },
       {
         "kind": "kill",
         "npc": "High Shaman Drogik",
-        "part": "The Warrens",
+        "part": "Part 1: The Warrens",
         "text": "Defeat High Shaman Drogik",
         "zone": "The Warrens"
       },
       {
         "kind": "kill",
         "npc": "King Gragnar",
-        "part": "The Warrens",
+        "part": "Part 1: The Warrens",
         "text": "Defeat King Gragnar",
         "zone": "The Warrens"
       },
       {
         "kind": "kill",
         "npc": "Cave Bat Lord",
-        "part": "The Warrens",
+        "part": "Part 1: The Warrens",
         "text": "Defeat Cave Bat Lord",
         "zone": "The Warrens"
       },
       {
         "kind": "kill",
         "npc": "Master Brewer",
-        "part": "Blackburrow",
+        "part": "Part 1: Blackburrow",
         "text": "Defeat Master Brewer",
         "zone": "Blackburrow"
       },
       {
         "kind": "kill",
         "npc": "Refugee Splitpaw",
-        "part": "Blackburrow",
+        "part": "Part 1: Blackburrow",
         "text": "Defeat Refugee Splitpaw",
         "zone": "Blackburrow"
       },
       {
         "kind": "kill",
         "npc": "Splitpaw Commander",
-        "part": "Blackburrow",
+        "part": "Part 1: Blackburrow",
         "text": "Defeat Splitpaw Commander",
         "zone": "Blackburrow"
       },
       {
         "kind": "kill",
         "npc": "Lord Elgnub",
-        "part": "Blackburrow",
+        "part": "Part 1: Blackburrow",
         "text": "Defeat Lord Elgnub",
         "zone": "Blackburrow"
       },
       {
         "kind": "kill",
         "npc": "Splitpaw Explorer",
-        "part": "Blackburrow",
+        "part": "Part 1: Blackburrow",
         "text": "Defeat Splitpaw Explorer",
         "zone": "Blackburrow"
       },
       {
         "kind": "kill",
         "npc": "Asaka L`Rei",
-        "part": "Befallen",
+        "part": "Part 1: Befallen",
         "text": "Defeat Asaka L`Rei",
         "zone": "Befallen"
       },
       {
         "kind": "kill",
         "npc": "The Thaumaturgist",
-        "part": "Befallen",
+        "part": "Part 1: Befallen",
         "text": "Defeat The Thaumaturgist",
         "zone": "Befallen"
       },
       {
         "kind": "kill",
-        "npc": "A_shadowknight_(Dark_Elf_Female)",
-        "part": "Befallen",
+        "npc": "A shadowknight (Dark Elf Female)",
+        "part": "Part 1: Befallen",
         "text": "Defeat Dark Elf Female Shadow Knight",
         "zone": "Befallen"
       },
       {
         "kind": "kill",
         "npc": "Baron Telyx V`Zher",
-        "part": "Befallen",
+        "part": "Part 1: Befallen",
         "text": "Defeat Baron Telyx V`Zher",
         "zone": "Befallen"
       },
       {
         "kind": "kill",
         "npc": "An Ancient Croc",
-        "part": "Upper Guk",
+        "part": "Part 1: Upper Guk",
         "text": "Defeat Ancient Croc",
         "zone": "Upper Guk"
       },
       {
         "kind": "kill",
         "npc": "The froglok shin lord",
-        "part": "Upper Guk",
+        "part": "Part 1: Upper Guk",
         "text": "Defeat froglok shin lord",
         "zone": "Upper Guk"
       },
       {
         "kind": "kill",
         "npc": "a giant heart spider",
-        "part": "Upper Guk",
+        "part": "Part 1: Upper Guk",
         "text": "Defeat a giant heart spider",
         "zone": "Upper Guk"
       },
       {
         "kind": "kill",
         "npc": "the froglok warden",
-        "part": "Upper Guk",
+        "part": "Part 1: Upper Guk",
         "text": "Defeat the froglok warden",
         "zone": "Upper Guk"
       },
       {
         "kind": "kill",
         "npc": "reclusive ghoul magus",
-        "part": "The Estate of Unrest",
+        "part": "Part 1: The Estate of Unrest",
         "text": "Defeat reclusive ghoul magus",
         "zone": "The Estate of Unrest"
       },
       {
         "kind": "kill",
         "npc": "an undead barkeep",
-        "part": "The Estate of Unrest",
+        "part": "Part 1: The Estate of Unrest",
         "text": "Defeat an undead barkeep",
         "zone": "The Estate of Unrest"
       },
       {
         "kind": "kill",
         "npc": "An undead knight of Unrest",
-        "part": "The Estate of Unrest",
+        "part": "Part 1: The Estate of Unrest",
         "text": "Defeat undead knight of Unrest",
         "zone": "The Estate of Unrest"
       },
       {
         "kind": "kill",
         "npc": "Garanel Rucksif",
-        "part": "The Estate of Unrest",
+        "part": "Part 1: The Estate of Unrest",
         "text": "Defeat Garanel Rucksif",
         "zone": "The Estate of Unrest"
       },
       {
         "kind": "kill",
         "npc": "Goblin Preacher",
-        "part": "Permafrost",
+        "part": "Part 1: Permafrost",
         "text": "Defeat Goblin Preacher",
         "zone": "Permafrost"
       },
       {
         "kind": "kill",
         "npc": "Goblin Scryer",
-        "part": "Permafrost",
+        "part": "Part 1: Permafrost",
         "text": "Defeat Goblin Scryer",
         "zone": "Permafrost"
       },
       {
         "kind": "kill",
         "npc": "King Thex'Ka IV",
-        "part": "Permafrost",
+        "part": "Part 1: Permafrost",
         "text": "Defeat King Thex'Ka IV",
         "zone": "Permafrost"
       },
       {
         "kind": "kill",
         "npc": "Slime Elemental",
-        "part": "Runnyeye Citadel",
+        "part": "Part 1: Runnyeye Citadel",
         "text": "Defeat Slime Elemental",
         "zone": "Runnyeye Citadel"
       },
       {
         "kind": "kill",
         "npc": "a Goblin Knight",
-        "part": "Runnyeye Citadel",
+        "part": "Part 1: Runnyeye Citadel",
         "text": "Defeat a Goblin Knight",
         "zone": "Runnyeye Citadel"
       },
       {
         "kind": "kill",
         "npc": "Lord Pickclaw",
-        "part": "Runnyeye Citadel",
+        "part": "Part 1: Runnyeye Citadel",
         "text": "Defeat Lord Pickclaw",
         "zone": "Runnyeye Citadel"
       },
       {
         "kind": "kill",
         "npc": "The Goblin King",
-        "part": "Runnyeye Citadel",
+        "part": "Part 1: Runnyeye Citadel",
         "text": "Defeat The Goblin King",
         "zone": "Runnyeye Citadel"
       },
       {
         "kind": "kill",
         "npc": "Goblin Warlord (Clan Runnyeye)",
-        "part": "Runnyeye Citadel",
+        "part": "Part 1: Runnyeye Citadel",
         "text": "Defeat Goblin Warlord",
         "zone": "Runnyeye Citadel"
       },
       {
         "kind": "kill",
         "npc": "Najena (NPC)",
-        "part": "Najena",
+        "part": "Part 1: Najena",
         "text": "Defeat Najena",
         "zone": "Najena"
       },
       {
         "kind": "kill",
         "npc": "Garton Viswin",
-        "part": "Mistmoore Castle",
+        "part": "Part 2: Mistmoore Castle",
         "text": "Defeat Garton Viswin",
         "zone": "Mistmoore Castle"
       },
       {
         "kind": "kill",
         "npc": "Mynthi Davissi",
-        "part": "Mistmoore Castle",
+        "part": "Part 2: Mistmoore Castle",
         "text": "Defeat Mynthi Davissi",
         "zone": "Mistmoore Castle"
       },
       {
         "kind": "kill",
         "npc": "Butler Syncall",
-        "part": "Mistmoore Castle",
+        "part": "Part 2: Mistmoore Castle",
         "text": "Defeat Butler Syncall",
         "zone": "Mistmoore Castle"
       },
       {
         "kind": "kill",
         "npc": "Princess Cherista",
-        "part": "Mistmoore Castle",
+        "part": "Part 2: Mistmoore Castle",
         "text": "Defeat Princess Cherista",
         "zone": "Mistmoore Castle"
       },
       {
         "kind": "kill",
         "npc": "Xicotl",
-        "part": "Mistmoore Castle",
+        "part": "Part 2: Mistmoore Castle",
         "text": "Defeat Xicotl",
         "zone": "Mistmoore Castle"
       },
       {
         "kind": "kill",
         "npc": "A Lizard Crusader",
-        "part": "Cazic Thule",
+        "part": "Part 2: Cazic Thule",
         "text": "Defeat A Lizard Crusader",
         "zone": "Cazic Thule"
       },
       {
         "kind": "kill",
         "npc": "Tae Ew Archon",
-        "part": "Cazic Thule",
+        "part": "Part 2: Cazic Thule",
         "text": "Defeat Tae Ew Archon",
         "zone": "Cazic Thule"
       },
       {
         "kind": "kill",
         "npc": "Avatar of Fear",
-        "part": "Cazic Thule",
+        "part": "Part 2: Cazic Thule",
         "text": "Defeat Avatar of Fear",
         "zone": "Cazic Thule"
       },
       {
         "kind": "kill",
         "npc": "Tae Ew Templar",
-        "part": "Cazic Thule",
+        "part": "Part 2: Cazic Thule",
         "text": "Defeat Tae Ew Templar",
         "zone": "Cazic Thule"
       },
       {
         "kind": "kill",
         "npc": "Tesch Val Kadvem",
-        "part": "Splitpaw Lair",
+        "part": "Part 2: Splitpaw Lair",
         "text": "Defeat Tesch Val Kadvem",
         "zone": "Splitpaw Lair"
       },
       {
         "kind": "kill",
         "npc": "The Ishva Mal",
-        "part": "Splitpaw Lair",
+        "part": "Part 2: Splitpaw Lair",
         "text": "Defeat The Ishva Mal",
         "zone": "Splitpaw Lair"
       },
       {
         "kind": "kill",
-        "npc": "Rosch_Val_L'Vlor",
-        "part": "Splitpaw Lair",
+        "npc": "Rosch Val L'Vlor",
+        "part": "Part 2: Splitpaw Lair",
         "text": "Defeat Rosch Val L'Vlor",
         "zone": "Splitpaw Lair"
       },
       {
         "kind": "kill",
-        "npc": "Tesch_Val_Deval`Nmak",
-        "part": "Splitpaw Lair",
-        "text": "Defeat Tesch Val Deval'Nmak",
+        "npc": "Tesch Val Deval`Nmak",
+        "part": "Part 2: Splitpaw Lair",
+        "text": "Defeat Tesch Val Deval`Nmak",
         "zone": "Splitpaw Lair"
       },
       {
         "kind": "kill",
         "npc": "Inferno Goblin Captain",
-        "part": "Solusek's Eye",
+        "part": "Part 2: Solusek's Eye",
         "text": "Defeat Inferno Goblin Captain",
         "zone": "Solusek's Eye"
       },
       {
         "kind": "kill",
         "npc": "lava elemental",
-        "part": "Solusek's Eye",
+        "part": "Part 2: Solusek's Eye",
         "text": "Defeat lava elemental",
         "zone": "Solusek's Eye"
       },
       {
         "kind": "kill",
         "npc": "Singe",
-        "part": "Solusek's Eye",
+        "part": "Part 2: Solusek's Eye",
         "text": "Defeat Singe",
         "zone": "Solusek's Eye"
       },
       {
         "kind": "kill",
         "npc": "Fire Goblin Bartender",
-        "part": "Solusek's Eye",
+        "part": "Part 2: Solusek's Eye",
         "text": "Defeat Fire Goblin Bartender",
         "zone": "Solusek's Eye"
       },
       {
         "kind": "kill",
         "npc": "Solusek Goblin King",
-        "part": "Solusek's Eye",
+        "part": "Part 2: Solusek's Eye",
         "text": "Defeat Solusek Goblin King",
         "zone": "Solusek's Eye"
       },
       {
         "kind": "kill",
         "npc": "Seahorse Matriarch",
-        "part": "Kedge Keep",
+        "part": "Part 3: Kedge Keep",
         "text": "Defeat Seahorse Matriarch",
         "zone": "Kedge Keep"
       },
       {
         "kind": "kill",
         "npc": "Seahorse Patriarch",
-        "part": "Kedge Keep",
+        "part": "Part 3: Kedge Keep",
         "text": "Defeat Seahorse Patriarch",
         "zone": "Kedge Keep"
       },
       {
         "kind": "kill",
         "npc": "Cauldronbubble",
-        "part": "Kedge Keep",
+        "part": "Part 3: Kedge Keep",
         "text": "Defeat Cauldronbubble",
         "zone": "Kedge Keep"
       },
       {
         "kind": "kill",
         "npc": "Cauldronboil",
-        "part": "Kedge Keep",
+        "part": "Part 3: Kedge Keep",
         "text": "Defeat Cauldronboil",
         "zone": "Kedge Keep"
       },
       {
         "kind": "kill",
         "npc": "Solusek kobold king",
-        "part": "Nagafen's Lair",
+        "part": "Part 3: Nagafen's Lair",
         "text": "Defeat Solusek kobold king",
         "zone": "Nagafen's Lair"
       },
       {
         "kind": "kill",
         "npc": "kobold champion",
-        "part": "Nagafen's Lair",
+        "part": "Part 3: Nagafen's Lair",
         "text": "Defeat kobold champion",
         "zone": "Nagafen's Lair"
       },
       {
         "kind": "kill",
         "npc": "Efreeti Lord Djarn",
-        "part": "Nagafen's Lair",
+        "part": "Part 3: Nagafen's Lair",
         "text": "Defeat Efreeti Lord Djarn",
         "zone": "Nagafen's Lair"
       },
       {
         "kind": "kill",
         "npc": "a minotaur elder",
-        "part": "Lower Guk",
+        "part": "Part 3: Lower Guk",
         "text": "Defeat a minotaur elder",
         "zone": "Lower Guk"
       },
       {
         "kind": "kill",
         "npc": "a minotaur patriarch",
-        "part": "Lower Guk",
+        "part": "Part 3: Lower Guk",
         "text": "Defeat a minotaur patriarch",
         "zone": "Lower Guk"
       },
       {
         "kind": "kill",
         "npc": "an evil eye",
-        "part": "Lower Guk",
+        "part": "Part 3: Lower Guk",
         "text": "Defeat an evil eye",
         "zone": "Lower Guk"
       },
       {
         "kind": "kill",
         "npc": "a froglok noble",
-        "part": "Lower Guk",
+        "part": "Part 3: Lower Guk",
         "text": "Defeat a froglok noble",
         "zone": "Lower Guk"
       },
       {
         "kind": "kill",
         "npc": "the froglok king",
-        "part": "Lower Guk",
+        "part": "Part 3: Lower Guk",
         "text": "Defeat the froglok king",
         "zone": "Lower Guk"
       },
       {
         "kind": "kill",
         "npc": "the ghoul lord",
-        "part": "Lower Guk",
+        "part": "Part 3: Lower Guk",
         "text": "Defeat the ghoul lord",
         "zone": "Lower Guk"
       },
       {
         "kind": "kill",
         "npc": "the ghoul arch magus",
-        "part": "Lower Guk",
+        "part": "Part 3: Lower Guk",
         "text": "Defeat the ghoul arch magus",
         "zone": "Lower Guk"
       },
       {
         "kind": "kill",
         "npc": "a frenzied ghoul",
-        "part": "Lower Guk",
+        "part": "Part 3: Lower Guk",
         "text": "Defeat a frenzied ghoul",
         "zone": "Lower Guk"
       },
       {
         "kind": "kill",
         "npc": "a ghoul savant",
-        "part": "Lower Guk",
+        "part": "Part 3: Lower Guk",
         "text": "Defeat a ghoul savant",
         "zone": "Lower Guk"
       },
       {
         "kind": "kill",
         "npc": "a ghoul executioner",
-        "part": "Lower Guk",
+        "part": "Part 3: Lower Guk",
         "text": "Defeat a ghoul executioner",
         "zone": "Lower Guk"
       },
       {
         "kind": "kill",
         "npc": "a ghoul supplier",
-        "part": "Lower Guk",
+        "part": "Part 3: Lower Guk",
         "text": "Defeat a ghoul supplier",
         "zone": "Lower Guk"
       },
       {
         "kind": "kill",
         "npc": "Phinigel Autropos",
-        "part": "Kedge Keep",
+        "part": "Part 4: Kedge Keep",
         "text": "Defeat Phinigel Autropos",
         "zone": "Kedge Keep"
       },
       {
         "kind": "kill",
         "npc": "King Tranix",
-        "part": "Nagafen's Lair",
+        "part": "Part 4: Nagafen's Lair",
         "text": "Defeat King Tranix",
         "zone": "Nagafen's Lair"
       },
       {
         "kind": "kill",
         "npc": "Warlord Skarlon",
-        "part": "Nagafen's Lair",
+        "part": "Part 4: Nagafen's Lair",
         "text": "Defeat Warlord Skarlon",
         "zone": "Nagafen's Lair"
       },
       {
         "kind": "kill",
         "npc": "Lord Nagafen",
-        "part": "Nagafen's Lair",
+        "part": "Part 4: Nagafen's Lair",
         "text": "Defeat Lord Nagafen",
         "zone": "Nagafen's Lair"
       },
       {
         "kind": "kill",
         "npc": "Lady Vox",
-        "part": "Permafrost",
+        "part": "Part 4: Permafrost",
         "text": "Defeat Lady Vox",
         "zone": "Permafrost"
       },
       {
         "kind": "kill",
         "npc": "Slizik the Mighty",
-        "part": "The Hole",
+        "part": "Part 4: The Hole",
         "text": "Defeat Slizik the Mighty",
         "zone": "The Hole"
       },
       {
         "kind": "kill",
         "npc": "Master Yael",
-        "part": "The Hole",
+        "part": "Part 4: The Hole",
         "text": "Defeat Master Yael",
         "zone": "The Hole"
       },
       {
         "kind": "kill",
         "npc": "Fright",
-        "part": "Plane of Fear",
+        "part": "Part 4: Plane of Fear",
         "text": "Defeat Fright",
         "zone": "Plane of Fear"
       },
       {
         "kind": "kill",
         "npc": "Dread",
-        "part": "Plane of Fear",
+        "part": "Part 4: Plane of Fear",
         "text": "Defeat Dread",
         "zone": "Plane of Fear"
       },
       {
         "kind": "kill",
         "npc": "Terror",
-        "part": "Plane of Fear",
+        "part": "Part 4: Plane of Fear",
         "text": "Defeat Terror",
         "zone": "Plane of Fear"
       },
       {
         "kind": "kill",
         "npc": "Dracoliche",
-        "part": "Plane of Fear",
+        "part": "Part 4: Plane of Fear",
         "text": "Defeat Dracoliche",
         "zone": "Plane of Fear"
       },
       {
         "kind": "kill",
         "npc": "Cazic Thule",
-        "part": "Plane of Fear",
+        "part": "Part 4: Plane of Fear",
         "text": "Defeat Cazic Thule",
         "zone": "Plane of Fear"
       },
       {
         "kind": "kill",
         "npc": "Maestro of Rancor",
-        "part": "Plane of Hate",
+        "part": "Part 4: Plane of Hate",
         "text": "Defeat Maestro of Rancor",
         "zone": "Plane of Hate"
       },
       {
         "kind": "kill",
         "npc": "Innoruuk",
-        "part": "Plane of Hate",
+        "part": "Part 4: Plane of Hate",
         "text": "Defeat Innoruuk",
         "zone": "Plane of Hate"
       },
       {
         "kind": "other",
-        "part": "Plane of Sky",
+        "part": "Part 4: Plane of Sky",
+        "role": "action",
         "text": "Complete Island 1",
         "zone": "Plane of Sky"
       },
       {
         "kind": "other",
-        "part": "Plane of Sky",
+        "part": "Part 4: Plane of Sky",
+        "role": "action",
         "text": "Complete Island 2",
         "zone": "Plane of Sky"
       },
       {
         "kind": "other",
-        "part": "Plane of Sky",
+        "part": "Part 4: Plane of Sky",
+        "role": "action",
         "text": "Complete Island 3",
         "zone": "Plane of Sky"
       },
       {
         "kind": "other",
-        "part": "Plane of Sky",
+        "part": "Part 4: Plane of Sky",
+        "role": "action",
         "text": "Complete Island 4",
         "zone": "Plane of Sky"
       },
       {
         "kind": "other",
-        "part": "Plane of Sky",
+        "part": "Part 4: Plane of Sky",
+        "role": "action",
         "text": "Complete Island 5",
         "zone": "Plane of Sky"
       },
       {
         "kind": "other",
-        "part": "Plane of Sky",
+        "part": "Part 4: Plane of Sky",
+        "role": "action",
         "text": "Complete Island 6",
         "zone": "Plane of Sky"
       },
       {
         "kind": "other",
-        "part": "Plane of Sky",
+        "part": "Part 4: Plane of Sky",
+        "role": "action",
         "text": "Complete Island 7",
         "zone": "Plane of Sky"
       }
     ],
-    "wikiFix": "Write the Plane of Sky islands as named targets and say what completing an island means; write the link targets without underscores where the label has spaces."
+    "wikiFix": "State that each named entry is a kill, say whether Rikfeer the Arcane is an NPC or an item, and say what completing a Plane of Sky island means."
   },
   "reason": "format",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "4432103bc981",
   "signals": [
     "proseSteps",
@@ -1582,5 +1596,5 @@
     ]
   },
   "verdict": "override",
-  "wikiFix": "Write 'Defeat [[Name]]' on each target line, link targets without underscores where the label has spaces, and say what completing a Plane of Sky island means."
+  "wikiFix": "State in each list that every entry is a kill (e.g. Defeat [[Orc Trainer]]), say whether Rikfeer the Arcane is an NPC, and say what completing a Plane of Sky island means."
 }

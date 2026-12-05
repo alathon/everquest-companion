@@ -2179,7 +2179,10 @@ Laws
   NPC's hand-back ("He gives you a Sealed Note": the Reward says it); (2) `withProseAdvice`: a line questProse.ts
   folded away (a travel line, a "Note:" line) says its advice on the step it came before (a gate passes it to the
   next step of its part: gates are shared), and its words stay in "The page says". `joinNotes` puts a sentence end
-  between two notes and never says words twice. New rules in `clauseRole`: "must be", "only to/for/if/when ...",
+  between two notes and never says words twice, nor one fact in other words (`restates`, questStoryNote.ts: every
+  name and number said, at least two words said and at most one not, the same no; the fuller note stays: a reader's
+  "only the character that turned in the Phylactery can receive the Head and Robe" over the page's tail "Only to
+  whoever turned in the Phylactery!"; 2 of 170 notes on 2026-12-04). New rules in `clauseRole`: "must be", "only to/for/if/when ...",
   "<standing> faction needed" are conditions; past the first clause, a tail that only describes a thing ("the one
   with charges") is advice; a hyphen glued to a word then a capital cuts a clause ("Miragul- Only to whoever").
   Measured 2026-12-04 on the real files: 61 steps gained or changed a note, 0 quests' graph edges moved. Display:

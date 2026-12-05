@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The page says the bottle named One Quarter of Elixir is actually 3/4 full; the name is wrong on the page. The final reward is a minor item and 1-3 silver, neither named, so no receives is set for it. The page names no zone for the Bryndin McMill, Arnis McLish and Megan O`Reilly steps; Everfrost Peaks is the related zone used here. Megan may be missing (the page says orcs attacked her): the page says wait for her return or respawn, with no other route.",
+  "note": "One Quarter of Elixir is handed in twice (to Bryndin McMill and to Megan O`Reilly); the handIns list it once The page says the One Quarter of Elixir is really a 3/4 full bottle, misnamed Talin's name is written Talin O'Donal in dialogue and Talin O`Donal in links Arnis McLish's location '-1600, -170' has no z value and the page does not say which order the numbers use Talin is placed in Everfrost while the other steps use Everfrost Peaks The Dargon reward is 'a minor item and 1-3 silver'; the minor item is not named",
   "override": {
     "giverLoc": {
       "x": -450,
@@ -25,17 +25,35 @@
     ],
     "steps": [
       {
-        "id": "4202423c",
-        "kind": "talk",
+        "id": "e1f68ada",
+        "kind": "travel",
         "npc": "Dargon McPherson",
         "order": 0,
+        "part": "Walkthrough",
+        "text": "Find Dargon McPherson in northeast Halas at (470, -450, 4)",
+        "zone": "Halas"
+      },
+      {
+        "id": "c46e5121",
+        "kind": "talk",
+        "npc": "Dargon McPherson",
+        "order": 1,
         "part": "Walkthrough",
         "receives": [
           "Full Bottle of Elixir"
         ],
         "say": "deliver an elixir to young warriors",
-        "text": "Ask Dargon McPherson to deliver an elixir to young warriors",
+        "text": "Talk to Dargon McPherson: say 'warrior o' the Wolves', then say 'deliver an elixir to young warriors'",
         "zone": "Halas"
+      },
+      {
+        "id": "5eb2c2f9",
+        "kind": "travel",
+        "npc": "Talin O`Donal",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Find Talin O`Donal at (3620, 670, 4) in the tunnel just outside Halas, near the Tailoring and Smithing merchants",
+        "zone": "Everfrost"
       },
       {
         "factions": [
@@ -70,15 +88,24 @@
             "item": "Full Bottle of Elixir"
           }
         ],
-        "id": "b50650b2",
+        "id": "f04dedd4",
         "kind": "give",
         "npc": "Talin O`Donal",
-        "order": 1,
+        "order": 3,
         "part": "Walkthrough",
         "receives": [
           "One Quarter of Elixir"
         ],
-        "text": "Give the Full Bottle of Elixir to Talin O`Donal",
+        "text": "Give Talin O`Donal the Full Bottle of Elixir",
+        "zone": "Everfrost"
+      },
+      {
+        "id": "f89a7092",
+        "kind": "travel",
+        "npc": "Bryndin McMill",
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Find Bryndin McMill: go down the ramp, then east, next to a tree and Snowflake at (2040, -1150, -60)",
         "zone": "Everfrost Peaks"
       },
       {
@@ -114,15 +141,24 @@
             "item": "One Quarter of Elixir"
           }
         ],
-        "id": "7227da59",
+        "id": "40afdd6f",
         "kind": "give",
         "npc": "Bryndin McMill",
-        "order": 2,
+        "order": 5,
         "part": "Walkthrough",
         "receives": [
           "One Half of Elixir"
         ],
-        "text": "Give the One Quarter of Elixir to Bryndin McMill",
+        "text": "Give Bryndin McMill the One Quarter of Elixir",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "id": "16163a24",
+        "kind": "travel",
+        "npc": "Arnis McLish",
+        "order": 6,
+        "part": "Walkthrough",
+        "text": "Find Arnis McLish in the southwest corner near the Blackburrow zone line at -1600, -170; if he is not there, wait for him to respawn or come back",
         "zone": "Everfrost Peaks"
       },
       {
@@ -158,35 +194,35 @@
             "item": "One Half of Elixir"
           }
         ],
-        "id": "295e57d8",
+        "id": "16838f9f",
         "kind": "give",
         "npc": "Arnis McLish",
-        "order": 3,
+        "order": 7,
         "part": "Walkthrough",
         "receives": [
           "One Quarter of Elixir"
         ],
-        "text": "Give the One Half of Elixir to Arnis McLish",
+        "text": "Give Arnis McLish the One Half of Elixir",
         "zone": "Everfrost Peaks"
       },
       {
-        "id": "191446b5",
+        "id": "edb791ab",
         "kind": "talk",
         "npc": "Snowflake",
         "optional": true,
-        "order": 4,
+        "order": 8,
         "part": "Walkthrough",
         "say": "Where is Megan?",
-        "text": "Optional: go back to Snowflake and ask where Megan is",
+        "text": "Optional: go to Snowflake at (2020, -1160, -60) and say 'Where is Megan?'",
         "zone": "Everfrost Peaks"
       },
       {
-        "id": "f6cadf59",
+        "id": "e990c81c",
         "kind": "travel",
-        "npc": "Snowflake",
-        "order": 5,
+        "npc": "Megan O`Reilly",
+        "order": 9,
         "part": "Walkthrough",
-        "text": "Follow Snowflake east to the North Tower",
+        "text": "Follow Snowflake east across the tundra to the North Tower at (2060, -3890, -60); if Megan O`Reilly is not there, wait for her return or respawn",
         "zone": "Everfrost Peaks"
       },
       {
@@ -222,15 +258,15 @@
             "item": "One Quarter of Elixir"
           }
         ],
-        "id": "faeac3e3",
+        "id": "d46093ae",
         "kind": "give",
         "npc": "Megan O`Reilly",
-        "order": 6,
+        "order": 10,
         "part": "Walkthrough",
         "receives": [
           "Empty Bottle of Elixir"
         ],
-        "text": "Give the One Quarter of Elixir to Megan O`Reilly",
+        "text": "Give Megan O`Reilly the One Quarter of Elixir",
         "zone": "Everfrost Peaks"
       },
       {
@@ -266,12 +302,12 @@
             "item": "Empty Bottle of Elixir"
           }
         ],
-        "id": "3ea4efb9",
+        "id": "1bc261cf",
         "kind": "give",
         "npc": "Dargon McPherson",
-        "order": 7,
+        "order": 11,
         "part": "Walkthrough",
-        "text": "Return the Empty Bottle of Elixir to Dargon McPherson",
+        "text": "Return to Dargon McPherson in Halas and give him the empty bottle",
         "zone": "Halas"
       }
     ]
@@ -303,12 +339,21 @@
     "pageRev": 174920,
     "prereqQuests": [],
     "problems": [
-      "The page says the bottle named One Quarter of Elixir is actually 3/4 full; the name is wrong on the page.",
-      "The final reward is a minor item and 1-3 silver, neither named, so no receives is set for it.",
-      "The page names no zone for the Bryndin McMill, Arnis McLish and Megan O`Reilly steps; Everfrost Peaks is the related zone used here.",
-      "Megan may be missing (the page says orcs attacked her): the page says wait for her return or respawn, with no other route."
+      "One Quarter of Elixir is handed in twice (to Bryndin McMill and to Megan O`Reilly); the handIns list it once",
+      "The page says the One Quarter of Elixir is really a 3/4 full bottle, misnamed",
+      "Talin's name is written Talin O'Donal in dialogue and Talin O`Donal in links",
+      "Arnis McLish's location '-1600, -170' has no z value and the page does not say which order the numbers use",
+      "Talin is placed in Everfrost while the other steps use Everfrost Peaks",
+      "The Dargon reward is 'a minor item and 1-3 silver'; the minor item is not named"
     ],
     "steps": [
+      {
+        "kind": "travel",
+        "npc": "Dargon McPherson",
+        "part": "Walkthrough",
+        "text": "Find Dargon McPherson in northeast Halas at (470, -450, 4)",
+        "zone": "Halas"
+      },
       {
         "kind": "talk",
         "npc": "Dargon McPherson",
@@ -317,8 +362,15 @@
           "Full Bottle of Elixir"
         ],
         "say": "deliver an elixir to young warriors",
-        "text": "Ask Dargon McPherson to deliver an elixir to young warriors",
+        "text": "Talk to Dargon McPherson: say 'warrior o' the Wolves', then say 'deliver an elixir to young warriors'",
         "zone": "Halas"
+      },
+      {
+        "kind": "travel",
+        "npc": "Talin O`Donal",
+        "part": "Walkthrough",
+        "text": "Find Talin O`Donal at (3620, 670, 4) in the tunnel just outside Halas, near the Tailoring and Smithing merchants",
+        "zone": "Everfrost"
       },
       {
         "factions": [
@@ -359,7 +411,14 @@
         "receives": [
           "One Quarter of Elixir"
         ],
-        "text": "Give the Full Bottle of Elixir to Talin O`Donal",
+        "text": "Give Talin O`Donal the Full Bottle of Elixir",
+        "zone": "Everfrost"
+      },
+      {
+        "kind": "travel",
+        "npc": "Bryndin McMill",
+        "part": "Walkthrough",
+        "text": "Find Bryndin McMill: go down the ramp, then east, next to a tree and Snowflake at (2040, -1150, -60)",
         "zone": "Everfrost Peaks"
       },
       {
@@ -401,7 +460,14 @@
         "receives": [
           "One Half of Elixir"
         ],
-        "text": "Give the One Quarter of Elixir to Bryndin McMill",
+        "text": "Give Bryndin McMill the One Quarter of Elixir",
+        "zone": "Everfrost Peaks"
+      },
+      {
+        "kind": "travel",
+        "npc": "Arnis McLish",
+        "part": "Walkthrough",
+        "text": "Find Arnis McLish in the southwest corner near the Blackburrow zone line at -1600, -170; if he is not there, wait for him to respawn or come back",
         "zone": "Everfrost Peaks"
       },
       {
@@ -443,7 +509,7 @@
         "receives": [
           "One Quarter of Elixir"
         ],
-        "text": "Give the One Half of Elixir to Arnis McLish",
+        "text": "Give Arnis McLish the One Half of Elixir",
         "zone": "Everfrost Peaks"
       },
       {
@@ -452,14 +518,14 @@
         "optional": true,
         "part": "Walkthrough",
         "say": "Where is Megan?",
-        "text": "Optional: go back to Snowflake and ask where Megan is",
+        "text": "Optional: go to Snowflake at (2020, -1160, -60) and say 'Where is Megan?'",
         "zone": "Everfrost Peaks"
       },
       {
         "kind": "travel",
-        "npc": "Snowflake",
+        "npc": "Megan O`Reilly",
         "part": "Walkthrough",
-        "text": "Follow Snowflake east to the North Tower",
+        "text": "Follow Snowflake east across the tundra to the North Tower at (2060, -3890, -60); if Megan O`Reilly is not there, wait for her return or respawn",
         "zone": "Everfrost Peaks"
       },
       {
@@ -501,7 +567,7 @@
         "receives": [
           "Empty Bottle of Elixir"
         ],
-        "text": "Give the One Quarter of Elixir to Megan O`Reilly",
+        "text": "Give Megan O`Reilly the One Quarter of Elixir",
         "zone": "Everfrost Peaks"
       },
       {
@@ -540,14 +606,14 @@
         "kind": "give",
         "npc": "Dargon McPherson",
         "part": "Walkthrough",
-        "text": "Return the Empty Bottle of Elixir to Dargon McPherson",
+        "text": "Return to Dargon McPherson in Halas and give him the empty bottle",
         "zone": "Halas"
       }
     ],
-    "wikiFix": "Add a Checklist section listing Talin O`Donal, Bryndin McMill, Arnis McLish, Megan O`Reilly and Dargon McPherson in order, with the zone for each."
+    "wikiFix": "Name the minor item in Dargon's reward line, and write Arnis's location in /loc order with a z value."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "24c42b4bac16",
   "signals": [
     "uncoveredHandIn",
@@ -557,8 +623,10 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": []
+    "unresolved": [
+      "zone \"Everfrost\": not in our data"
+    ]
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section listing Talin O`Donal, Bryndin McMill, Arnis McLish, Megan O`Reilly and Dargon McPherson in order, with the zone for each."
+  "wikiFix": "Name the minor item in Dargon's reward line, and write Arnis's location in /loc order with a z value."
 }

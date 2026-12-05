@@ -94,6 +94,34 @@ function askedWords(clause: string): string[] {
 
 const uncovered = (words: readonly string[], cover: StoryCover): string[] => words.filter((w) => !cover.includes(w))
 
+const NEGATION = /\b(?:not|no|never|none|nothing|cannot|can'?t|won'?t|don'?t|doesn'?t|didn'?t|isn'?t|without)\b/i
+
+/** A note's words that carry something: four letters or more, or a number; filler off. */
+const contentWords = (s: string): string[] =>
+  s
+    .split(/[^\w`']+/)
+    .map(bareWord)
+    .filter((w) => (w.length >= 4 || /^\d+$/.test(w)) && !FILLER.has(w))
+
+/**
+ * `note` says nothing `known` does not: the same fact in other words. A reader's note beside the page's own
+ * tail on one step ("only the character that turned in the Phylactery can receive the Head and Robe from
+ * Miragul" and "Only to whoever turned in the Phylactery!"; "The turn-in requires the living version." and
+ * "MUST BE THE LIVING VERSION!"). Every name and number of `note` is in `known` (a shouted line has none),
+ * at least two of its words are and at most one is not (a word swapped: "whoever" for "the character that",
+ * "must" for "requires"; "including your raid" left out is news), and both or neither say no.
+ */
+export function restates(known: string, note: string): boolean {
+  if (NEGATION.test(known) !== NEGATION.test(note)) return false
+  const knownWords = new Set(known.split(/\s+/).map(bareWord))
+  const names = /[a-z]/.test(note) ? namesOf(note) : []
+  if (names.some((n) => !knownWords.has(n))) return false
+  const has = new Set(contentWords(known))
+  const words = contentWords(note)
+  const said = words.filter((w) => has.has(w)).length
+  return said >= 2 && words.length - said <= 1
+}
+
 /** Why a clause is story or not: `story`, `fact` (a word of the fact list), `news` (a name or asked word no
  *  later step says), or `plain` (no story shape: kept). `why` names the word or shape. */
 export interface StoryVerdict {

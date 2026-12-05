@@ -3,26 +3,33 @@
   "models": [
     "haiku"
   ],
-  "note": "The page is incomplete: it gives the start and the loom but no rewards, hand-ins or next step; the page itself asks for the rest of the quest. Dionin's dialogue points to an 'ancient and ruined library' with no name or zone, so the next step cannot be read. Classes is '?' and the related zones and NPCs are blank in the infobox.",
+  "note": "Walkthrough is a stub: the page itself says it needs all dialogues, faction hits, quest reward(s), mob and object locations and the rest of the quest No hand-ins, required items, reward or faction gates are stated The NPC's dialogue says the old loom is in an 'ancient and ruined library' but names no library or zone, and says 'I am not sure where it goes from here' Related Zones and Related NPCs are blank in the infobox",
   "override": {
     "steps": [
       {
-        "id": "87e88bd9",
+        "id": "ecade758",
         "kind": "talk",
         "npc": "Dionin Needlespin",
         "order": 0,
         "part": "Walkthrough",
-        "say": "How do you mend very large items?",
-        "text": "Hail Dionin Needlespin and ask how to mend very large items",
-        "zone": "Firiona Vie"
+        "say": "hail Dionin Needlespin",
+        "text": "Say hail to Dionin Needlespin"
       },
       {
-        "id": "5555f7bc",
-        "kind": "other",
+        "id": "d607a9ed",
+        "kind": "talk",
+        "npc": "Dionin Needlespin",
         "order": 1,
         "part": "Walkthrough",
-        "text": "Open the loom in Dionin Needlespin's house (it opens into a 12-slot Sewing Kit with a Combine button)",
-        "zone": "Firiona Vie"
+        "say": "How do you mend very large items?",
+        "text": "Ask Dionin Needlespin how to mend very large items"
+      },
+      {
+        "id": "caab71cd",
+        "kind": "other",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Open the loom in Dionin Needlespin's house, which opens into a 12-slot Sewing Kit with Combine button"
       }
     ]
   },
@@ -36,30 +43,36 @@
     "pageRev": 31213,
     "prereqQuests": [],
     "problems": [
-      "The page is incomplete: it gives the start and the loom but no rewards, hand-ins or next step; the page itself asks for the rest of the quest.",
-      "Dionin's dialogue points to an 'ancient and ruined library' with no name or zone, so the next step cannot be read.",
-      "Classes is '?' and the related zones and NPCs are blank in the infobox."
+      "Walkthrough is a stub: the page itself says it needs all dialogues, faction hits, quest reward(s), mob and object locations and the rest of the quest",
+      "No hand-ins, required items, reward or faction gates are stated",
+      "The NPC's dialogue says the old loom is in an 'ancient and ruined library' but names no library or zone, and says 'I am not sure where it goes from here'",
+      "Related Zones and Related NPCs are blank in the infobox"
     ],
     "steps": [
       {
         "kind": "talk",
         "npc": "Dionin Needlespin",
         "part": "Walkthrough",
+        "say": "hail Dionin Needlespin",
+        "text": "Say hail to Dionin Needlespin"
+      },
+      {
+        "kind": "talk",
+        "npc": "Dionin Needlespin",
+        "part": "Walkthrough",
         "say": "How do you mend very large items?",
-        "text": "Hail Dionin Needlespin and ask how to mend very large items",
-        "zone": "Firiona Vie"
+        "text": "Ask Dionin Needlespin how to mend very large items"
       },
       {
         "kind": "other",
         "part": "Walkthrough",
-        "text": "Open the loom in Dionin Needlespin's house (it opens into a 12-slot Sewing Kit with a Combine button)",
-        "zone": "Firiona Vie"
+        "text": "Open the loom in Dionin Needlespin's house, which opens into a 12-slot Sewing Kit with Combine button"
       }
     ],
-    "wikiFix": "Add the rest of the quest (rewards, hand-ins, the library, the Sewing Kit step) as a Checklist section."
+    "wikiFix": "Add a Walkthrough with the full steps, hand-ins, reward and the location of the ruined library the NPC mentions"
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "0499590c50f4",
   "signals": [
     "walkthroughNoSteps"
@@ -70,5 +83,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add the rest of the quest (rewards, hand-ins, the library, the Sewing Kit step) as a Checklist section."
+  "wikiFix": "Add a Walkthrough with the full steps, hand-ins, reward and the location of the ruined library the NPC mentions"
 }
