@@ -90,6 +90,14 @@ export function petSetup(ids: readonly PetFamilyId[], mine: readonly ClassAbbr[]
   return { pets, ctx, rule: { pairs, mine }, petLevel }
 }
 
+/** A `/pet inventory check` older than this wears a warning chip (owner, 2026-12-05: "last checked 1 week ago"). */
+export const PET_CHECK_STALE_MS = 7 * 24 * 3600 * 1000
+
+/** Is the check over a week old? False when there is none (that state has its own words). */
+export function petCheckStale(gear: PetGearRead | null, now: number): boolean {
+  return gear !== null && now - gear.ts > PET_CHECK_STALE_MS
+}
+
 /** The newer of the stored check and the log's: the log can lose an old check to an archive. */
 export function newerPetGear(stored: PetGearRead | null, live: PetGearRead | null | undefined): PetGearRead | null {
   if (live == null) return stored

@@ -6761,7 +6761,10 @@ test that failed before the fix.
   The old Garduk proc sighting (an SHM-only proc on a WAR/SHD pet) is an open oddity, not the rule.
 - **Scores are the pet's, never the player's role weights** (`PET_WEIGHTS`, shared/pets/petScore.ts).
   Damage = damage per pet round over a bare pet: (fist x (1 + rank/10) + ratio x 28 one hand or x 42.5
-  two hand + dual wield x off-hand ratio x 28) x (1 + STR/ATK/DEX percent) x (1 + highest haste). Pure
+  two hand + dual wield x (fist + off-hand ratio x 28)) x (1 + STR/ATK/DEX percent) x (1 + highest
+  haste). The off-hand term exists only with one-hand weapons in BOTH hands (MEASURED.md "Pet melee":
+  the fist rides on a weapon hit, max 231 with Fangol +10; no off-hand swing beside a two-hander).
+  Until 2026-12-05 the off hand dropped the fist, and two Wu's Fist of Mastery +10 lost to Fangol. Pure
   armor scores 0 there, so the plan never picks it "for damage"; a spare slot is left as it is (no tank
   filler since 2026-12-04). Mana stats count only for a pet that casts.
 - **Pet slots are any slot:** N = 4 + MAG 3, BST 3, NEC 2, ENC/DRU/SHM 1 (max 12) items; each wear slot
@@ -6796,6 +6799,19 @@ test that failed before the fix.
   move, and keeps the better, so it never scores below the pet's gear. A swap must add `MIN_SWAP_SHARE`
   (1%) at least; an add into an empty pet slot takes any real gain. Damage mode adds no tank filler.
   The card's Score and vs now are each pick's share of the set, never its value alone.
+- **TRAP, fixed 2026-12-05 (owner: "wouldn't giving my 2 wu fists be better??"): one item at a time
+  cannot leave a two-hander for a pair.** One fist alone in the main hand scores below Fangol, so
+  every single move from Fangol lost and the climb stopped there. `bestMove` also tries both hands at
+  once (`pairMoves`: each one-hand main with each other one-hand off hand, dropping what held the
+  hands and, past the slot count, one or two other picks). Lore Equipped items: one copy on the pet
+  (`canPlace`, patch 2026-09-15). Tests: petPlan "BOTH HANDS AT ONCE", petBestGear "THE WU FISTS".
+- **The Gear section's words (owner, 2026-12-05, less on the face):** "Your loadout: WAR/MNK/SHM  To
+  update type /who" (seen time in the hover), "Pets Gear:  type /pet inventory check to update"
+  (checked time in the hover; a warning `TagChip` "last checked N days ago" past 7 days,
+  `petSetup` `petCheckStale`), no "any item in any slot". Every game command on the tab is
+  `lib/GameCommand.tsx`, the app's one command look (monospace `TagChip`, hover "Type this in game.
+  Click to copy it.", click copies through `copyText`). No in-game test instructions on the player's
+  screen: they live in the plan's "Open tests" (the Exaltations "Tests to run" card is gone).
 - **Exaltations section** (`shared/pets/petExalt.ts`, `petExaltAdvice.ts`, `PetExaltations*.tsx`).
   The pet items are Best gear's picks (`exaltPicks`, the same call PetsPlan makes) or the pet's
   current used items. Each has four sockets, opened by its +N (Focus +1, Click +2, Worn +3, Proc +4,
@@ -6839,7 +6855,8 @@ test that failed before the fix.
     the socket is empty. Class narrowing must leave the item usable by the pets
     (`gemKeepsItemUsable`, the item's other known gems narrowing first).
   - Unverified kinds (owner's ruling): worn shown as helping, focus "likely helps you, not the pet
-    (unverified)", click "no use on a pet (unless proven)"; `EXALT_TESTS` says how to test each.
+    (unverified)", click "no use on a pet (unless proven)"; how to test each is in the plan's "Open
+    tests" (the `EXALT_TESTS` card left the screen 2026-12-05).
   - A Worn Exaltation gives its donor's worn EFFECT (a spell), never the donor's stats: Razing Sword
     of Skarlon's is Serpent Sight. `petExaltWorn.ts` reads the spell's lines (`spellStatGrants`, the
     pool reader's `per tick` regen, and `Increase HP regen by N` / `MP regen`, which neither reads)

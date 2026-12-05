@@ -5,7 +5,8 @@
  * the plan, procs, the search) and engine `pet_gear.rs` (the `/pet inventory check` block). This
  * spec proves only the WIRING a real app adds:
  *   - the nav row opens the tab (a lazy chunk);
- *   - a `/pet inventory check` block appended to the log reaches "Wearing now" with its stamp;
+ *   - a `/pet inventory check` block appended to the log reaches "Pets Gear" (the command as a chip,
+ *     the stamp in the hover), and the loadout line names the loadout with /who as a chip;
  *   - the `/outputfile inventory` dump reaches the storage table, and the search narrows it;
  *   - the plan card draws, and the pet picker reaches it;
  *   - the check survives a reload;
@@ -13,19 +14,19 @@
  *   - an out-link opens its tab (Pet buffs to Buffs) and the nav brings the Pet Den back;
  *   - the Pet facts section draws, and its level slider changes the pet spell;
  *   - the Exaltations section draws the pet items' sockets (the dump's socket rows reach it), the
- *     proc, to-go-get and worn cards and the tests to run, its view switch reaches the pet's own
+ *     proc, to-go-get and worn cards (no "Tests to run": owner, 2026-12-05), its view switch reaches the pet's own
  *     items, and its link opens Best gear (and Best gear's proc swap link opens it, when shown);
  *   - a claimed pet (`/pet leader`) is named under Your pets, and the nav row carries "(beta)";
  *   - "Read my pet's sockets" (owner, 2026-12-05): a rewritten inventory export with the pet's items
  *     in one bag reaches the readout, Read the bag records their sockets (Exaltations and Best gear's
  *     proc line stop saying unknown), a note by hand is marked "noted by you", both survive a reload.
  *
- * Run: `npm run test:e2e -- pets-tab`.
+ * Run: `npm run test:e2e -- pets-tab`. Set `EQ_E2E_SHOTS=<folder>` for pictures.
  */
-import { readFileSync, utimesSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, utimesSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { Page } from 'playwright-core'
+import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { mainWindow } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
@@ -36,6 +37,28 @@ const WORN_ROW = '[data-testid="pets-worn-row"]'
 const STORAGE_ROW = '[data-testid="pets-storage-row"]'
 const PLAN_ROW = '[data-testid="pets-plan-row"]'
 const SEARCH = '[data-testid="pets-search"]'
+
+let APP: ElectronApplication | null = null
+
+/** A picture of the hidden window (capturePage, as collections-tab.e2e.mts takes them). */
+async function shoot(p: Page, name: string): Promise<void> {
+  const dir = process.env.EQ_E2E_SHOTS
+  if (dir === undefined || dir === '' || APP === null) return
+  try {
+    const win = await APP.browserWindow(p)
+    const b64 = await win.evaluate(async (w) => {
+      const b = w.getContentBounds()
+      const rect = { x: 0, y: 0, width: b.width, height: b.height }
+      w.webContents.invalidate()
+      await new Promise((r) => setTimeout(r, 300))
+      return (await w.webContents.capturePage(rect, { stayHidden: true })).toPNG().toString('base64')
+    })
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(join(dir, `${name}.png`), Buffer.from(b64, 'base64'))
+  } catch (err) {
+    console.log(`shot ${name}: ${String(err)}`)
+  }
+}
 
 const appears = (p: Page, sel: string, ms = 30_000): Promise<boolean> =>
   p.waitForSelector(sel, { timeout: ms }).then(
@@ -56,9 +79,19 @@ async function stepCheckReachesWearing(p: Page, log: FixtureLog): Promise<void> 
   log.appendAt(at, 'Your pet has the following items equipped:', 'Primary: Fangol +10', 'Chest: Red Dragonscale Armor +6', 'Shoulders: Sode of Empowerment +6')
   log.appendAt(new Date(at.getTime() + 2_000), 'You say, \'done\'')
   const rows = await settle(() => countOf(p, WORN_ROW), (n) => n === 3, { timeoutMs: 30_000 })
-  check('the /pet inventory check block reaches Wearing now', rows === 3, `rows ${String(rows)}`)
-  const stampText = await p.$eval('[data-testid="pets-checked"]', (el) => (el as HTMLElement).innerText).catch(() => '')
-  check('Wearing now says when it was checked', stampText.startsWith('checked '), stampText)
+  check('the /pet inventory check block reaches Pets Gear', rows === 3, `rows ${String(rows)}`)
+  const head = await p.$eval('[data-testid="pets-checked"]', (el) => (el as HTMLElement).innerText).catch(() => '')
+  check('Pets Gear says how to update, the command as a chip', head.includes('/pet inventory check') && (await countOf(p, '[data-testid="pets-checked"] [data-testid="game-command"]')) === 1, head)
+  check('a fresh check wears no stale chip', (await countOf(p, '[data-testid="pets-check-stale"]')) === 0)
+  await p.hover('[data-testid="pets-gear-head"]')
+  const tip = await settle(() => p.$eval('[role="tooltip"]', (el) => (el as HTMLElement).innerText).catch(() => ''), (t) => t.startsWith('Last checked '), { timeoutMs: 5_000 })
+  check("Pets Gear's hover says when it was checked", tip.startsWith('Last checked '), tip)
+  const loadout = await p.$eval('[data-testid="pets-classes"]', (el) => (el as HTMLElement).innerText).catch(() => '')
+  check('the loadout line: Your loadout, To update type /who (a chip)', loadout.includes('Your loadout:') && loadout.includes('To update type') && (await countOf(p, '[data-testid="pets-classes"] [data-testid="game-command"]')) === 1, loadout)
+  const slots = await p.$eval('[data-testid="pets-slots"]', (el) => (el as HTMLElement).innerText).catch(() => '')
+  check('the slot line no longer says "any item in any slot"', !slots.includes('any item'), slots)
+  await p.mouse.move(0, 0)
+  await shoot(p, 'pets-gear-your-pets')
   const named = await settle(() => p.$eval('[data-testid="pets-names"]', (el) => (el as HTMLElement).innerText).catch(() => ''), (t) => t.includes('Zenektik'), { timeoutMs: 15_000 })
   check('the claimed pet is named under Your pets', named.includes('Zenektik'), named)
   check('the nav row carries the beta mark', (await countOf(p, '[data-testid="nav-pets-beta"]')) === 1)
@@ -122,7 +155,11 @@ async function stepExaltations(p: Page): Promise<void> {
   check('the proc card draws', await appears(p, '[data-testid="pets-exalt-procs"]', 5_000))
   check('the worn card draws (the worn effects looked up)', await appears(p, '[data-testid="pets-exalt-worn"]', 5_000))
   check('the Proc Exaltations to go get card draws (the gear index reaches it)', await appears(p, '[data-testid="pets-exalt-wish"]', 5_000))
-  check('the tests to run draw', await appears(p, '[data-testid="pets-exalt-tests"]', 5_000))
+  check("no 'Tests to run' on the player's screen", (await countOf(p, '[data-testid="pets-exalt-tests"]')) === 0)
+  const wornCap = await p.$eval('[data-testid="pets-exalt-worn"]', (el) => (el as HTMLElement).innerText).catch(() => '')
+  check('the worn card sends nobody to a tests list', !/tests to run/i.test(wornCap), wornCap.slice(0, 160))
+  await p.$eval('[data-testid="pets-exalt-worn"]', (el) => el.scrollIntoView({ block: 'end' })).catch(() => undefined)
+  await shoot(p, 'pets-exaltations-bottom')
   await p.click('[data-testid="pets-exalt-view-now"]')
   // The check of stepCheckReachesWearing is on the pet: its items' sockets are unknown.
   const unknown = await settle(() => p.$$eval('[data-testid="pets-exalt-row"]', (els) => els.map((e) => (e as HTMLElement).innerText).join(' ')).catch(() => ''), (t) => t.includes('unknown'), { timeoutMs: 8_000 })
@@ -204,6 +241,7 @@ async function main(): Promise<void> {
   const log = stageFixture('e2e-copy.log', { inventory: 'Primitive_freeport-Inventory.txt' })
   try {
     const launched = await launchOnFixture(log, { inventory: 'Primitive_freeport-Inventory.txt' })
+    APP = launched.app
     try {
       const page = await mainWindow(launched.app)
       const errors: string[] = []

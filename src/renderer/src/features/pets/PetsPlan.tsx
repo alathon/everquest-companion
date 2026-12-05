@@ -16,6 +16,7 @@ import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } fro
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { Tooltip } from '../../lib/Tooltip'
+import { GameCommand } from '../../lib/GameCommand'
 import { CopyPlace, ItemCell } from './petsBits'
 import { ExaltLink } from './PetExaltationsProcs'
 import { usePetProcScale, useProcWorth } from './PetExaltationsData'
@@ -157,7 +158,7 @@ export function PetsPlan({ d }: { d: PetsData }): JSX.Element {
       )}
       <ProcSwaps swaps={swaps} worthOf={worthOf} />
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1.5 }}>
-        Give the Primary weapon first, then the Secondary, or the pet will not dual wield. One item per slot: with two, the pet wears the higher AC. Then type /pet inventory check.
+        Give the Primary weapon first, then the Secondary, or the pet will not dual wield. One item per slot: with two, the pet wears the higher AC. Then type <GameCommand cmd="/pet inventory check" />.
       </Typography>
     </Paper>
   )
