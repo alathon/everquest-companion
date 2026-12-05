@@ -36,11 +36,19 @@ export type ItemKey = (name: string) => string
  * the turn-in ledger keep `itemCountKey`, and the evidence is re-keyed here (`heldFromRows` `fold`).
  * Measured 2026-12-03: no two distinct items share a key (`items.json`'s 20 shared keys are each one
  * item's two page spellings; the owner's 2,952 game spellings share none).
+ *
+ * A scroll's `Spell: ` / `Song: ` is folded away too (2026-12-04, the epic keep list): pages write
+ * the scroll by its spell's name ("Give ... the Resurrection spell scroll", "1 Gather Shadows scroll"),
+ * the game and the inventory as `Spell: Resurrection`. Measured over `items.json`'s 11,877 item pages:
+ * the fold joins no two distinct items (no page is named both `X` and `Spell: X`). A leading a / an /
+ * the is NOT folded here: 22 page pairs are distinct items (`A Ruby` and `Ruby`, `A note` and `Note`);
+ * the pack's own resolution (`QuestItemInfo.page`, `questItemAliases`) answers those per name.
  */
 export function questCountKey(name: string): string {
   return name
     .replace(/ \+\d+$/, '')
     .toLowerCase()
+    .replace(/^(?:spell|song):\s*/, '')
     .replace(/[`'’´]/g, '')
     .replace(/[-,.]/g, ' ')
     .replace(/\s+/g, ' ')
