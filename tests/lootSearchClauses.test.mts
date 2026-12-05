@@ -1,11 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import React, { createElement } from 'react'
+import { createElement } from 'react'
 import { EMPTY_TERM_SEARCH, MAX_SEARCH_TERMS, addTerms, matchWords, searchWords, type MatchMode, type TermSearch } from '../src/shared/searchTerms'
 import { lootSearchFromTab, lootSearchLabel, lootSearchView, lootTermSearch, normalizeLootSavedSearch, withTermSearch } from '../src/shared/lootSavedSearch'
 import { buildOwnedRows, showsInvOnly } from '../src/renderer/src/features/loot/ownedItems'
 import { filterKeyedLoot } from '../src/renderer/src/features/loot/lootFilter'
 import type { InventoryRow } from '../src/renderer/src/features/inventory/reconcile'
+import { withReactGlobal } from './reactGlobal.mts'
 
 const names = ['Mote of Fire', 'Fragment of Fire', 'Fire Mote Fragment', 'Bone Chips']
 const history = names.map((item, ts) => ({ item, ts, count: ts + 1, zone: 'Befallen' }))
@@ -111,12 +112,7 @@ test('the chip box: Enter or a comma makes a chip, x or Backspace takes one off,
 })
 
 test('the chip box draws: one word is a plain box; chips, then Any / All from the second word', async (t) => {
-  const before = Object.getOwnPropertyDescriptor(globalThis, 'React')
-  Object.defineProperty(globalThis, 'React', { configurable: true, value: React })
-  t.after(() => {
-    if (before) Object.defineProperty(globalThis, 'React', before)
-    else Reflect.deleteProperty(globalThis, 'React')
-  })
+  withReactGlobal(t)
   const { renderToStaticMarkup } = await import('react-dom/server')
   const { ChipTermSearch } = await import('../src/renderer/src/components/ChipTermSearch')
   const draw = (value: TermSearch, placeholder?: string): string =>
