@@ -6375,8 +6375,8 @@ test that failed before the fix.
 - **Scores are the pet's, never the player's role weights** (`PET_WEIGHTS`, shared/pets/petScore.ts).
   Damage = damage per pet round over a bare pet: (fist x (1 + rank/10) + ratio x 28 one hand or x 42.5
   two hand + dual wield x off-hand ratio x 28) x (1 + STR/ATK/DEX percent) x (1 + highest haste). Pure
-  armor scores 0 there, so the plan never picks it "for damage"; a spare slot takes the best Tank item,
-  marked Filler, outside the damage total. Mana stats count only for a pet that casts.
+  armor scores 0 there, so the plan never picks it "for damage"; a spare slot is left as it is (no tank
+  filler since 2026-12-04). Mana stats count only for a pet that casts.
 - **Pet slots are any slot:** N = 4 + MAG 3, BST 3, NEC 2, ENC/DRU/SHM 1 (max 12) items; each wear slot
   holds one (two for ear, wrist, finger: the guide's "two earrings, two wrist items"); a two-hander takes
   both hands; one-hand weapons pair. Dual wield start levels per pet: `DUAL_WIELD_FROM` (rev 201842).
@@ -6402,6 +6402,13 @@ test that failed before the fix.
   only once it is claimed (`/pet leader`, a Master tell, a pet buff landing). `combat/mod.rs` sits at
   its factoring ceiling, so the snapshot field is put by `ownpets::put_own_pets` in one line.
 - **Pets is "(beta)"** in the nav (`BETA_VIEWS`, owner 2026-12-04).
+- **TRAP, fixed 2026-12-04 (owner: "WORSE pet damage"): never pick an item alone before the set.** Worn
+  haste does not stack, so a weapon's haste is worth nothing beside a hastier belt; the first plan chose
+  the weapon alone (Monsoon +10, 46% haste, over Fangol +10) and the set lost 23. `petPlan` now climbs
+  from the pet's current gear (`currentPicks`) and from a greedy guess, scoring the whole set on every
+  move, and keeps the better, so it never scores below the pet's gear. A swap must add `MIN_SWAP_SHARE`
+  (1%) at least; an add into an empty pet slot takes any real gain. Damage mode adds no tank filler.
+  The card's Score and vs now are each pick's share of the set, never its value alone.
 
 ## Dungeon Crawl kill tracker (2026-12-04, branch `dc-kill-tracker-1204`; requirements/dungeon-crawl-kills.md)
 

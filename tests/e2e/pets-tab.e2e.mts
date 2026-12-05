@@ -68,10 +68,14 @@ async function stepPlanAndPicker(p: Page): Promise<void> {
   await p.click('[data-testid="pets-type-magWater"]')
   const listed = await settle(() => p.$eval('[data-testid="pets-list"]', (el) => (el as HTMLElement).innerText).catch(() => ''), (t) => t.includes('Magician water'), { timeoutMs: 8_000 })
   check('a picked pet type is listed under Your pets', listed.includes('Magician water'), listed)
-  const plan = await settle(() => countOf(p, PLAN_ROW), (c) => c > 0, { timeoutMs: 15_000 })
-  check('the plan card lists picks', plan > 0, `rows ${String(plan)}`)
+  // Picks, or the plain word that the pet's gear is already the best (never a worse set).
+  const planOrBest = async (): Promise<number> => (await countOf(p, PLAN_ROW)) + (await countOf(p, '[data-testid="pets-plan-best"]'))
+  const plan = await settle(planOrBest, (c) => c > 0, { timeoutMs: 15_000 })
+  check('the plan card lists picks or says the gear is the best', plan > 0, `rows ${String(plan)}`)
+  const change = await p.$eval('[data-testid="pets-score-change"]', (el) => (el as HTMLElement).innerText).catch(() => '')
+  check('the change is never negative', !change.startsWith('-'), change)
   await p.click('[data-testid="pets-mode-tank"]')
-  check('Tank mode still draws the plan', (await settle(() => countOf(p, PLAN_ROW), (c) => c > 0, { timeoutMs: 8_000 })) > 0)
+  check('Tank mode still draws the plan', (await settle(planOrBest, (c) => c > 0, { timeoutMs: 8_000 })) > 0)
 }
 
 async function stepSurvivesReload(p: Page): Promise<void> {

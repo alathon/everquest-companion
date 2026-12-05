@@ -10,7 +10,7 @@ import type { ClassAbbr } from '@shared/classCombo'
 import { observedRankRow } from '@shared/spellRanks'
 import type { PetFamilyId } from '@shared/pets/petFacts'
 import type { PetMode } from '@shared/pets/petScore'
-import { defaultPetTypes, loadoutClasses, newerPetGear, petSetup, sanitizePetGear, sanitizePetTypes, type PetSetup } from '@shared/pets/petSetup'
+import { defaultPetTypes, loadoutClasses, loadoutSince, newerPetGear, petSetup, sanitizePetGear, sanitizePetTypes, type PetSetup } from '@shared/pets/petSetup'
 import { gearByKey, petWornRows, storageCandidates, type PetCandidate, type PetWornRow } from '@shared/pets/petPlan'
 import { ownedProcGems, type OwnedProcGem } from '@shared/pets/petProcs'
 import { useModule } from '../../lib/useModule'
@@ -41,6 +41,8 @@ export interface PetsData {
   pets: OwnPet[]
   level: number | null
   mine: ClassAbbr[]
+  /** when the loadout those classes come from began (the class detection's current interval), or null */
+  mineSince: number | null
   gear: PetGearRead | null
   worn: PetWornRow[]
   storage: PetCandidate[]
@@ -133,6 +135,7 @@ export function usePets(): PetsData {
     pets,
     level,
     mine,
+    mineSince: loadoutSince(combo),
     gear,
     worn,
     storage,

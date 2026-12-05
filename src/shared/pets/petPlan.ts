@@ -158,13 +158,6 @@ export function petWornRows(gear: PetGearRead | null, byKey: ReadonlyMap<string,
   })
 }
 
-/** The pet's current gear the pets actually use, as placed items, for the "Now" score. */
-export function placedOf(rows: readonly PetWornRow[], rule: PetWearRule): Placed[] {
-  const out: Placed[] = []
-  for (const r of rows) if (r.slot !== null && r.candidate !== null && petUse(r.candidate.row, rule) !== null) out.push({ slot: r.slot, row: r.candidate.row })
-  return out
-}
-
 /** The pet's current copies, for the plan's pool. */
 export function wornCandidates(rows: readonly PetWornRow[]): PetCandidate[] {
   const out: PetCandidate[] = []
@@ -184,12 +177,10 @@ function slotFree(slot: EquipSlot, picks: readonly Placed[]): boolean {
   return true
 }
 
-/** One pick: the item, its slot, what it adds, and whether it only fills a slot Damage had no use for. */
+/** One pick: the copy and the wear slot it goes in. */
 export interface PetPick {
   cand: PetCandidate
   slot: EquipSlot
-  gain: number
-  filler: boolean
 }
 
 export interface PetPlanInput {
@@ -197,84 +188,131 @@ export interface PetPlanInput {
   slots: number
   mode: PetMode
   ctx: PetScoreContext
+  /** what the pet wears now and uses (`currentPicks`): always a candidate answer, so the plan never scores below it */
+  current?: readonly PetPick[]
 }
 
-function place(cand: PetCandidate, slot: EquipSlot): Placed {
-  return { slot, row: cand.row }
+const placedOfPicks = (picks: readonly PetPick[]): Placed[] => picks.map((p) => ({ slot: p.slot, row: p.cand.row }))
+const valueOfPicks = (picks: readonly PetPick[], input: PetPlanInput): number => setValue(placedOfPicks(picks), input.mode, input.ctx)
+const EPS = 1e-9
+/** A ceiling on improving moves; each one raises the score, so a plan settles long before it. */
+const MAX_STEPS = 40
+/**
+ * A swap must raise the set's score by this share at least: trading Sode of Empowerment (13 STA,
+ * AGI, AC 16) for a pendant worth 0.7 damage a round (0.5%) is no advice (the owner's set,
+ * 2026-12-04). Adding into an empty pet slot loses nothing, so any real gain counts there.
+ */
+const MIN_SWAP_SHARE = 0.01
+
+function canPlace(picks: readonly PetPick[], cand: PetCandidate, slot: EquipSlot): boolean {
+  const placed = placedOfPicks(picks)
+  if (!slotFree(slot, placed)) return false
+  // A two-hander needs the off hand empty.
+  return !(slot === 'PRIMARY' && isTwoHand(cand.row) && placed.some((p) => p.slot === 'SECONDARY'))
 }
 
-/** The best next item in `mode`, or null when nothing adds anything. */
-function bestNext(input: PetPlanInput, picks: readonly PetPick[], mode: PetMode, used: ReadonlySet<string>): PetPick | null {
-  const placed = picks.map((p) => place(p.cand, p.slot))
-  const base = setValue(placed, mode, input.ctx)
-  let best: PetPick | null = null
+/** A set one move away, and whether the move takes something out (a swap) or only adds. */
+interface Move {
+  set: PetPick[]
+  swap: boolean
+}
+
+/** The sets one move away that put `cand` in `slot`: into a free pet slot, or in place of one pick (a two-hander also frees the off hand). */
+function movesFor(picks: readonly PetPick[], cand: PetCandidate, slot: EquipSlot, slots: number): Move[] {
+  const out: Move[] = []
+  const pick: PetPick = { cand, slot }
+  if (picks.length < slots && canPlace(picks, cand, slot)) out.push({ set: [...picks, pick], swap: false })
+  const twoHand = slot === 'PRIMARY' && isTwoHand(cand.row)
+  for (let i = 0; i < picks.length; i++) {
+    const rest = picks.filter((p, j) => j !== i && !(twoHand && p.slot === 'SECONDARY'))
+    if (canPlace(rest, cand, slot)) out.push({ set: [...rest, pick], swap: true })
+  }
+  return out
+}
+
+/** The best improving move from `picks`, or null when none raises the score. */
+function bestMove(picks: readonly PetPick[], value: number, input: PetPlanInput): { picks: PetPick[]; value: number } | null {
+  let best: { picks: PetPick[]; value: number } | null = null
+  const used = new Set(picks.map((p) => p.cand.id))
+  const swapBar = value + Math.max(EPS, MIN_SWAP_SHARE * value)
+  for (const cand of input.pool) {
+    if (used.has(cand.id)) continue
+    for (const m of cand.row.slots.flatMap((slot) => movesFor(picks, cand, slot, input.slots))) {
+      const v = valueOfPicks(m.set, input)
+      if (v > (m.swap ? swapBar : value + EPS) && v > (best?.value ?? -Infinity)) best = { picks: m.set, value: v }
+    }
+  }
+  return best
+}
+
+/** Climb from a starting set by the best move until none helps. The whole set is scored each time, so haste that does not stack is never counted twice. */
+function climb(seed: readonly PetPick[], input: PetPlanInput): { picks: PetPick[]; value: number } {
+  let at = { picks: [...seed], value: valueOfPicks(seed, input) }
+  for (let step = 0; step < MAX_STEPS; step++) {
+    const next = bestMove(at.picks, at.value, input)
+    if (next === null) break
+    at = next
+  }
+  return at
+}
+
+/** The one item that adds most to `picks` in a free pet slot, or null when none adds anything. */
+function bestAdd(picks: readonly PetPick[], input: PetPlanInput): PetPick | null {
+  const base = valueOfPicks(picks, input)
+  const used = new Set(picks.map((p) => p.cand.id))
+  let best: { pick: PetPick; value: number } | null = null
   for (const cand of input.pool) {
     if (used.has(cand.id)) continue
     for (const slot of cand.row.slots) {
-      if (!slotFree(slot, placed)) continue
-      // A two-hander needs the off hand empty; an off-hand weapon needs a one-hand main.
-      if (slot === 'PRIMARY' && isTwoHand(cand.row) && placed.some((p) => p.slot === 'SECONDARY')) continue
-      const gain = setValue([...placed, place(cand, slot)], mode, input.ctx) - base
-      if (gain > 1e-9 && (best === null || gain > best.gain)) best = { cand, slot, gain, filler: false }
+      const v = canPlace(picks, cand, slot) ? valueOfPicks([...picks, { cand, slot }], input) : -Infinity
+      if (v > (best?.value ?? base) + EPS) best = { pick: { cand, slot }, value: v }
     }
   }
-  return best
+  return best?.pick ?? null
 }
 
-/** The best off hand for a one-hand main: its picks and the pair's value (the main alone when nothing adds). */
-function bestPairFor(c: PetCandidate, input: PetPlanInput): { picks: PetPick[]; value: number } {
-  const v = setValue([place(c, 'PRIMARY')], 'damage', input.ctx)
-  let best = { picks: [{ cand: c, slot: 'PRIMARY' as EquipSlot, gain: v, filler: false }], value: v }
-  for (const o of input.pool) {
-    if (o.id === c.id || !o.row.slots.includes('SECONDARY') || isTwoHand(o.row)) continue
-    const both = setValue([place(c, 'PRIMARY'), place(o, 'SECONDARY')], 'damage', input.ctx)
-    if (both > best.value) best = { picks: [best.picks[0], { cand: o, slot: 'SECONDARY', gain: both - v, filler: false }], value: both }
+/** A first guess to climb from: the best single item each time, until nothing adds. */
+function greedySeed(input: PetPlanInput): PetPick[] {
+  const picks: PetPick[] = []
+  while (picks.length < input.slots) {
+    const next = bestAdd(picks, input)
+    if (next === null) break
+    picks.push(next)
   }
-  return best
-}
-
-/** In Damage mode, the better of the best two-hander and the best one-hand pair, given first. */
-function damageWeapons(input: PetPlanInput): PetPick[] {
-  let two: PetPick | null = null
-  let pair: { picks: PetPick[]; value: number } = { picks: [], value: 0 }
-  for (const c of input.pool) {
-    if (!c.row.slots.includes('PRIMARY')) continue
-    if (isTwoHand(c.row)) {
-      const v = setValue([place(c, 'PRIMARY')], 'damage', input.ctx)
-      if (v > 0 && (two === null || v > two.gain)) two = { cand: c, slot: 'PRIMARY', gain: v, filler: false }
-      continue
-    }
-    const p = bestPairFor(c, input)
-    if (p.value > pair.value) pair = p
-  }
-  if (two !== null && two.gain >= pair.value) return [two]
-  return pair.picks.slice(0, input.slots)
-}
-
-/**
- * The plan: up to `slots` items, best first. Damage gives the weapons first, then items that add
- * damage; a slot left over takes the best Tank item, marked as filler, so pure armor never wins a
- * slot "for damage" (owner, 2026-12-04).
- */
-export function petPlan(input: PetPlanInput): PetPick[] {
-  const picks: PetPick[] = input.mode === 'damage' ? damageWeapons(input) : []
-  const used = new Set(picks.map((p) => p.cand.id))
-  const fill = (mode: PetMode, filler: boolean): void => {
-    while (picks.length < input.slots) {
-      const next = bestNext(input, picks, mode, used)
-      if (next === null) return
-      picks.push({ ...next, filler })
-      used.add(next.cand.id)
-    }
-  }
-  fill(input.mode, false)
-  if (input.mode === 'damage') fill('tank', true)
   return picks
 }
 
-/** The plan's score in `mode`, filler included only in its own mode. */
+const GIVE_ORDER: Partial<Record<EquipSlot, number>> = { PRIMARY: 0, SECONDARY: 1 }
+
+/**
+ * The plan: the best set of up to `slots` items for the mode, from the pet's gear and your storage.
+ * It climbs from the pet's current gear and from a greedy guess and keeps the better, so it never
+ * scores below what the pet wears now (owner, 2026-12-04: "why is it recommending gear that gives
+ * me WORSE pet damage"). Items that add nothing are never added; a pet slot with nothing better is
+ * left as it is. Weapons come first in the list: the pet must get its Primary first.
+ */
+export function petPlan(input: PetPlanInput): PetPick[] {
+  const pool = input.pool.filter((c) => itemValue(c.row, input.mode, input.ctx) > EPS || c.onPet)
+  const scoped = { ...input, pool }
+  const current = climb((input.current ?? []).slice(0, input.slots), scoped)
+  const guess = climb(greedySeed(scoped), scoped)
+  const best = guess.value > current.value + Math.max(EPS, MIN_SWAP_SHARE * current.value) ? guess : current
+  return [...best.picks].sort((a, b) => (GIVE_ORDER[a.slot] ?? 2) - (GIVE_ORDER[b.slot] ?? 2))
+}
+
+/** The plan's score in `mode`. */
 export function planValue(picks: readonly PetPick[], mode: PetMode, ctx: PetScoreContext): number {
-  return setValue(picks.filter((p) => !p.filler).map((p) => place(p.cand, p.slot)), mode, ctx)
+  return setValue(placedOfPicks(picks), mode, ctx)
+}
+
+/** What the pet wears now and uses, as picks, in check order and within your slot count. */
+export function currentPicks(rows: readonly PetWornRow[], rule: PetWearRule, slots: number): PetPick[] {
+  const out: PetPick[] = []
+  for (const r of rows) {
+    if (out.length >= slots || r.slot === null || r.candidate === null || petUse(r.candidate.row, rule) === null) continue
+    if (canPlace(out, r.candidate, r.slot)) out.push({ cand: r.candidate, slot: r.slot })
+  }
+  return out
 }
 
 // ---- notes on a copy ----------------------------------------------------------------------
