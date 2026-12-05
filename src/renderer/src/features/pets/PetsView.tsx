@@ -16,7 +16,8 @@ import { PetsYour } from './PetsYour'
 import { PetsPlan } from './PetsPlan'
 import { PetsStorage } from './PetsStorage'
 import { PetsWish } from './PetsWish'
-import { PetsExaltations, PetsFacts } from './PetsFacts'
+import { PetsFacts } from './PetsFacts'
+import { PetExaltations } from './PetExaltations'
 import { useRawPref } from '../combat/useCombatPrefs'
 import { usePets } from './usePets'
 
@@ -60,7 +61,7 @@ function SearchBar({ f, setF }: { f: PetsFilter; setF: (f: PetsFilter) => void }
 }
 
 type Section = 'gear' | 'facts' | 'exalt'
-const SECTIONS: readonly [Section, string][] = [['gear', 'Gear'], ['facts', 'Pet facts'], ['exalt', 'Exaltations (later)']]
+const SECTIONS: readonly [Section, string][] = [['gear', 'Gear'], ['facts', 'Pet facts'], ['exalt', 'Exaltations']]
 
 /** The section in view, remembered; anything unknown reads as Gear. */
 function useSection(): [Section, (s: Section) => void] {
@@ -111,7 +112,7 @@ export default function PetsView({ routing }: { routing?: AppRouting }): JSX.Ele
           </>
         )}
         {section === 'facts' && <PetsFacts d={d} />}
-        {section === 'exalt' && <PetsExaltations />}
+        {section === 'exalt' && <PetExaltations d={d} onOpenGear={() => setSection('gear')} />}
       </Box>
     </PetsNavContext.Provider>
   )

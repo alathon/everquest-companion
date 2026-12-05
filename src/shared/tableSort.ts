@@ -63,6 +63,8 @@ export const TABLE_SORT_KEYS = {
   petsWish: 'eq.pets.wish.sort',
   petsFacts: 'eq.pets.facts.sort',
   petsRules: 'eq.pets.rules.sort',
+  // the Pets tab's Exaltations sockets (2026-12-04)
+  petsExalt: 'eq.pets.exalt.sort',
   // the Quests Plan page's epic keep list (2026-12-04)
   questEpicKeep: 'eq.quests.epicKeep.sort',
   // the Dungeon Crawl past runs (2026-12-04)
