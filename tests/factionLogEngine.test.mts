@@ -17,7 +17,7 @@ import { FACTION_LEDGER_DIR, LedgerBuilder, ledgerFileName, type FactionLedger }
 import { foldFactionEvidence, joinEvidence, parseFactionLogLine, type FactionLogEvent } from '../src/shared/factionLog'
 import { liveEvidence, parseFactionLogState } from '../src/shared/factionLogEngine'
 import { factionNameKey } from '../src/shared/outputs/factions'
-import { FactionLogModel, fullRead } from './factionLogFixture.mts'
+import { FactionLogModel, fullRead, relativeFactionLogState } from './factionLogFixture.mts'
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -340,4 +340,12 @@ test('the engine folds under the same four faction aliases as factionNameKey', (
   assert.ok(tsTable, 'the TS alias table')
   const tsPairs = [...tsTable[1].matchAll(/\['([^']+)', '([^']+)'\]/g)].map((m) => [m[1], m[2].toLowerCase()])
   assert.deepEqual(pairs, tsPairs)
+})
+
+// ---- the model is the engine ---------------------------------------------------------------------
+
+test('the TS model gives the golden the engine is held to (engine/crates/fold/tests/faction_log_fixture.rs)', () => {
+  const lines = readFileSync(new URL('./fixtures/faction-log.log', import.meta.url), 'utf8').split(/\r?\n/)
+  const golden: unknown = JSON.parse(readFileSync(new URL('./fixtures/faction-log.state.json', import.meta.url), 'utf8'))
+  assert.deepEqual(relativeFactionLogState(new FactionLogModel().addAll(lines).state()), golden)
 })

@@ -99,6 +99,18 @@ export class FactionLogModel {
   }
 }
 
+/** The state with every absolute time made relative to `firstTs`, so a golden holds on any host zone
+ *  (the tail's rows are already gaps). `tests/fixtures/faction-log.state.json` is this form. */
+export function relativeFactionLogState(s: FactionLogState): FactionLogState {
+  const t0 = s.firstTs
+  return {
+    ...s,
+    firstTs: 0,
+    tail: { ...s.tail, baseTs: s.tail.baseTs - t0, receipts: s.tail.receipts.map(([ts, at]) => [ts - t0, at]) },
+    sinceDump: s.sinceDump.map((d) => ({ ...d, at: d.at - t0 }))
+  }
+}
+
 const asLogEvent = (e: LedgerEvent): FactionLogEvent =>
   e.kind === 'adjust' ? { name: e.name, kind: 'adjust', amount: e.amount } : { name: e.name, kind: 'cap', cap: e.cap }
 
