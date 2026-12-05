@@ -11,6 +11,11 @@
 // "a message in the Event log"; shared/quests/questItemLog.ts) and its alert, silent unless the player
 // turns a sound on. "Don't warn on every loot": a loot the plan already had enough of raises nothing.
 //
+// THE EPIC KEEP LIST (owner, 2026-12-04: "any epic, configurable ... show all and they can remove what
+// they don't want"; questEpicKeep.ts) raises the same three moments for an epic's item outside the
+// plan, worded as the epic list's ("Keep (epic): ...", "for Necromancer Epic Quest (epic keep list)")
+// and carrying the epic's page for a link. An item the plan's open steps need is the plan's alone.
+//
 // THE PLAN'S SUMMED NEED AGAINST WHAT IS HELD (plan D25's counts): the need is every open step's
 // count of the item across the plan (`questItemsNeeded`, steps already done left out); the held count
 // is the evidence's (the Sky reconcile less hand-ins and, now, sales). A fifth when four are needed is
@@ -28,8 +33,10 @@ export interface QuestItemNeed {
   /** summed over the plan's open steps */
   need: number
   have: number
-  /** plan quests it serves, in plan order */
+  /** plan quests it serves, in plan order (the epic list: the kept epics that take it) */
   quests: string[]
+  /** absent: the plan's need; 'epic': the epic keep list's (questEpicKeep.ts) */
+  from?: 'epic'
 }
 
 /** Every item the plan's open steps still take, by counting key. */
@@ -44,6 +51,47 @@ export function questPlanItemNeeds(g: QuestGraph, plan: readonly string[], items
     else out.set(k, { ...prev, need: prev.need + r.need, have: Math.max(prev.have, r.have), quests: [...new Set([...prev.quests, ...r.for])] })
   }
   return out
+}
+
+/**
+ * The quest's own key for the game's spelling of an item the pack found under another page
+ * (`QuestItemInfo.page`: the page writes `Head`, the game loots `Head of Sir Edwin Motte`): the page's
+ * key to the quest spellings' keys. Built once per item index.
+ */
+const ALIASES = new WeakMap<QuestItemIndex, WeakMap<ItemKey, ReadonlyMap<string, readonly string[]>>>()
+export function questItemAliases(items: QuestItemIndex, itemKey: ItemKey): ReadonlyMap<string, readonly string[]> {
+  const byKey = ALIASES.get(items) ?? new WeakMap<ItemKey, ReadonlyMap<string, readonly string[]>>()
+  ALIASES.set(items, byKey)
+  const known = byKey.get(itemKey)
+  if (known !== undefined) return known
+  const out = new Map<string, string[]>()
+  for (const [name, info] of Object.entries(items)) {
+    if (info.page === undefined) continue
+    const from = itemKey(info.page)
+    const to = itemKey(name)
+    if (from !== to) out.set(from, [...(out.get(from) ?? []), to])
+  }
+  byKey.set(itemKey, out)
+  return out
+}
+
+/**
+ * The plan's need for an item as the log names it: under its own key, else under a quest spelling the
+ * pack resolved to that name (`questItemAliases`), with what is held under the game's name counted.
+ */
+export function questNeedOf(
+  needs: ReadonlyMap<string, QuestItemNeed>,
+  item: string,
+  o: { itemKey: ItemKey; aliases?: ReadonlyMap<string, readonly string[]>; held?: Readonly<Record<string, number>> }
+): QuestItemNeed | undefined {
+  const key = o.itemKey(item)
+  const own = needs.get(key)
+  if (own !== undefined) return own
+  for (const k of o.aliases?.get(key) ?? []) {
+    const n = needs.get(k)
+    if (n !== undefined) return { ...n, have: Math.max(n.have, o.held?.[key] ?? 0) }
+  }
+  return undefined
 }
 
 /**
@@ -75,6 +123,8 @@ export interface QuestItemWarning {
   quest: string
   /** the banner's and the voice's `{captures}` */
   captures: Record<string, string>
+  /** the epic list's warning: the first epic's quest page, for a link */
+  page?: string
 }
 
 /** "Zimel's Blades (SoulFire)", or "X and 2 more". */
@@ -87,29 +137,38 @@ export function questNames(quests: readonly string[]): string {
 const LOST_VERB: Record<'sold' | 'autosold' | 'destroyed', string> = { sold: 'sold', autosold: 'sold on loot', destroyed: 'destroyed' }
 const LOST_WORD: Record<'sold' | 'autosold' | 'destroyed', string> = { sold: 'Sold', autosold: 'Sold on loot', destroyed: 'Destroyed' }
 
+/** The words that tell the plan's warning from the epic list's. */
+const WORDS = {
+  plan: { keep: 'Keep', offer: 'Needed', lost: LOST_WORD, tail: '' },
+  epic: { keep: 'Keep (epic)', offer: 'Epic item', lost: { sold: 'Sold (epic)', autosold: 'Sold on loot (epic)', destroyed: 'Destroyed (epic)' }, tail: ' (epic keep list)' }
+} as const
+
 /**
- * The warning an event raises, or null. `need` is the plan's need for the item with `have` read
- * AFTER the event (a loot is counted, a sale or a destroy taken off); an offer changes nothing yet.
+ * The warning an event raises, or null. `need` is the plan's (or the epic list's) need for the item
+ * with `have` read AFTER the event (a loot is counted, a sale or a destroy taken off); an offer
+ * changes nothing yet.
  */
 export function questItemWarning(ev: QuestItemEvent, need: QuestItemNeed | undefined): QuestItemWarning | null {
   if (need === undefined || need.need <= 0) return null
-  const quest = questNames(need.quests)
+  const w = WORDS[need.from ?? 'plan']
+  const quest = `${questNames(need.quests)}${w.tail}`
+  const page = need.from === 'epic' && need.quests[0] !== undefined ? { page: need.quests[0] } : {}
   const base = { item: need.item, quest, have: String(need.have), need: String(need.need) }
   if (ev.kind === 'looted') {
     // the loot was needed only when the count before it was short
     if (need.have - ev.count >= need.need) return null
-    const short = `Keep: ${need.item}, ${String(need.have)} of ${String(need.need)}`
-    return { signal: 'questItemKeep', text: `${short} for ${quest}`, short, quest, captures: base }
+    const short = `${w.keep}: ${need.item}, ${String(need.have)} of ${String(need.need)}`
+    return { signal: 'questItemKeep', text: `${short} for ${quest}`, short, quest, captures: base, ...page }
   }
   if (ev.kind === 'offered') {
     // selling one would leave the plan short
     if (need.have > need.need) return null
-    return { signal: 'questItemOffer', text: `${need.item} is needed for ${quest} (you have ${String(need.have)} of ${String(need.need)})`, short: `Needed: ${need.item} offered to a merchant`, quest, captures: { ...base, merchant: ev.merchant } }
+    return { signal: 'questItemOffer', text: `${need.item} is needed for ${quest} (you have ${String(need.have)} of ${String(need.need)})`, short: `${w.offer}: ${need.item} offered to a merchant`, quest, captures: { ...base, merchant: ev.merchant }, ...page }
   }
   if (need.have >= need.need) return null
   const verb = LOST_VERB[ev.kind]
-  const short = `${LOST_WORD[ev.kind]}: ${need.item}, now ${String(need.have)} of ${String(need.need)}`
-  return { signal: 'questItemLost', text: `You ${verb} ${ev.count > 1 ? String(ev.count) : 'a'} ${need.item} you need for ${quest} (now ${String(need.have)} of ${String(need.need)})`, short, quest, captures: { ...base, verb, count: String(ev.count) } }
+  const short = `${w.lost[ev.kind]}: ${need.item}, now ${String(need.have)} of ${String(need.need)}`
+  return { signal: 'questItemLost', text: `You ${verb} ${ev.count > 1 ? String(ev.count) : 'a'} ${need.item} you need for ${quest} (now ${String(need.have)} of ${String(need.need)})`, short, quest, captures: { ...base, verb, count: String(ev.count) }, ...page }
 }
 
 // ---- new rows since the last look -------------------------------------------------------------

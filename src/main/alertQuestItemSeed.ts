@@ -21,7 +21,9 @@ import type { AlertDef } from '../shared/types'
 
 export const QUEST_ITEM_ALERT_IDS = ['quest-item-keep', 'quest-item-offer', 'quest-item-lost'] as const
 
-const NOTE = 'Seeded default - items the Quests tab plan still needs (tracked quests only). A line in the Event log; no sound until you raise its volume.'
+// The epic keep list (2026-12-04) fires these same three; its switch and list are on the Quests Plan
+// page. A note already stored keeps its old words (a seed writes once).
+const NOTE = 'Seeded default - items the Quests tab plan still needs, and epic items (the epic keep list: Quests > Plan, where it is turned off or trimmed). A line in the Event log; no sound until you raise its volume.'
 
 const QUEST_ITEM_ALERTS: AlertDef[] = [
   {

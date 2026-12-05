@@ -56,7 +56,9 @@ export const TABLE_SORT_KEYS = {
   tradeskillShopping: 'eq.tradeskills.shopping.sort',
   // the Factions tab's Kills way to raise: the families, and the mobs inside one (2026-12-04)
   factionKills: 'eq.factions.kills.sort',
-  factionKillMobs: 'eq.factions.killMobs.sort'
+  factionKillMobs: 'eq.factions.killMobs.sort',
+  // the Quests Plan page's epic keep list (2026-12-04)
+  questEpicKeep: 'eq.quests.epicKeep.sort'
 } as const
 
 /** The natural first direction: the named (text) columns ascending, everything else descending. */
