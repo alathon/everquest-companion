@@ -115,7 +115,8 @@ export function ItemPlan({ recipe, recipes, deps, facts, levels, plan, setPlan, 
       <Stack spacing={1.5} data-testid="tradeskill-plan">
         <Paper variant="outlined" sx={{ p: 1.5 }} data-testid="tradeskill-plan-head">
           <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 0.5 }}>
-            <ItemLabel name={recipe.item} bold />
+            {/* The plan open on screen: no recipe button, it is this recipe. */}
+            <ItemLabel name={recipe.item} bold recipe={false} />
             {/* Everything on the gather list is held: the same mark a recipe wears on the workbench. */}
             {gatherHeld(gather) && (
               <Tooltip title={planCanMakeTip(gather.count, recipe.item)}>

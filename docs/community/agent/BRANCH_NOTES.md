@@ -929,11 +929,19 @@ Traps
   the receipts (`ReceiptLinks.care`) and the kills. Free = marked Ignore (past spelling, `isIgnored`), not in the
   dump, or at -2000. Never test `dontCare.has` for a cost again; the marks set stays for the Ignore column, its
   sort and the toggles. "Around my level" is remembered (`eq.factions.aroundLevel`, `aroundOnOf`).
+- Factions, favorite quests (2026-12-04, owner: "make it so i can make a quest favorite"): every quest line
+  (raises, home-zone candidates, the costs fold) starts with the Quests tab's star (`QuestFavoriteStar`,
+  `links.favorites`, built once in the controller by `useQuestFavorites`). Each list is `favoritesFirst` before
+  the cap. "Favorites only" is `WorkFilters.favorites`, a set present only while the switch is on AND the
+  favorites have loaded, so a star clicked with it off re-derives nothing; it narrows raise, lower and nearby.
+  The row predicate is unchanged (raise or nearby non-empty), so a faction a favorite only costs hides under it.
+  The quest details (page ids) load only once a row opens or the switch is on (`useQuestIdDataWhen`).
 - Factions, faction-change lines (2026-12-04, owner: list every faction "like quests do"; "stick to red/green"):
   quest receipts, a kill's side effects and a family's all draw through `FactionReceipt.tsx` `HitList` (gains
   `success.main`, costing losses `error.main`, free losses dimmed, marks struck, click = Ignore). Law: no "+N
   more", no third colour, no second chip component. Kill sides come in receipt order (gains, then losses) with a
-  `key`; family sides (`FamilySide`) carry `words` and `mobs`. The app has no colorblind mode (2026-12-04).
+  `key`; family sides (`FamilySide`) carry `words` and `mobs`. With Colorblind-friendly colours on they draw blue /
+  orange (section "Colorblind-friendly colours").
 - Trap (measured 2026-12-04): the kills tables fit a 900 px window only with tight cells (px 0.5), wrapping
   Family, Zones and Spot cells and headers, and a breakable space before a family's share; re-measure
   `scrollWidth` of `factions-scroll` with every family open after any column change.
@@ -1993,6 +2001,14 @@ Laws
   names are shared between quests.
 - A hand tick belongs to a quest: `<page>|<node key>`; a node counts as ticked when any quest it
   serves ticked it; true beats false. A tick of false is a log-made mark taken back and it stays back.
+- FAVORITE = PIN (owner 2026-12-04, "make it so i can make a quest favorite"; the pin was Malkil's "keep them at
+  the top of the list"): ONE list, `QuestProgressState.pins`, called favorite on every screen
+  (`shared/quests/questFavorites.ts`, the one star `QuestFavoriteStar.tsx`: list rows, quest page header, the
+  Factions tab's quest lines). Law: never a second favorites store; another tab reads and writes it through
+  `useQuestFavorites` (questProgressSeam.ts: titles in and out, encoded there, no evidence read). The Quests list's
+  "Favorites only" chip is `QuestFilters.favorites`. Trap: starring a line that then moves UP keeps the focus
+  because React moves the other lines; un-starring one that moves down moves its own node and drops the focus.
+  Keep quest lines keyed by name or page, never by index.
 - Stored progress is keyed by the wiki page id (`#<pageId>`, `questProgressKeys.ts`), so a renamed
   page keeps a player's plan, pins, ticks and start-over time. Everything above
   `questProgressSeam.ts` works in page titles; `main` stores the strings it is given. Items, NPCs
@@ -2790,6 +2806,70 @@ Applies to every hover card, popup, popover and menu in the main window and the 
   `tests/e2e/popup-bounds.e2e.mts` (a Quests row's item card near the window's bottom opens above it,
   at the default window and at 900 x 600, and a mid-window card at 150% text stays inside; red on the
   code before the rule, green after).
+
+## Colorblind-friendly colours (owner, 2026-12-04, standing; requirements/colorblind-mode.md)
+
+Owner, 2026-12-04: "lets stick to red/green and they can click colorblind mode instead", then "i like
+your orange for red instead for colorblind mode but no idea what the standards are". Built on branch
+`colorblind-1204`, proven in e2e (`tests/e2e/colorblind.e2e.mts`), not yet seen on the owner's screen.
+
+- THE LAW: a good / bad colour (gain / loss, better / worse, up / down, pass / fail, added / removed,
+  ready / late, safe / deadly) is drawn ONLY through the theme tokens `success.*` / `error.*` /
+  `warning.*` (or `color="success|error|warning"`). A site that keeps a shade of its own, or cannot
+  reach the theme (every overlay; an inline style; a hover card's constants), draws through
+  `goodBadVar(role, ownShade)` / `goodBadTint` (`shared/goodBad.ts`), never a bare hex. No new literal
+  red or green for a verdict. `tests/goodBad.test.mts` pins the converted sites and fails MUI's error
+  red (`#f44336`, `rgba(244, 67, 54`) written as a literal anywhere in the renderer.
+- The switch: Preferences > Appearance > Colorblind-friendly colours, the section's second item
+  (`preferences/ColorblindSetting.tsx`, with a Gain / Loss / Caution sample in the live tokens).
+  localStorage `eq.colorblind` ('1' on), read through `useBoolPref` (`lib/useColorblind.ts`), off by
+  default. Not in the share whitelist (`UI_PREF_SPECS`): a per-machine look, like the left menu's sizes
+  and the overlay font.
+- The palettes (Okabe-Ito, the standard for deuteranopia / protanopia): good sky blue `#56b4e9`, bad
+  orange `#e69f00`, caution yellow `#f0e442` (caution moves because the standard amber `#e0a94a` sits on
+  the new orange). Good is never green in this look: green beside orange is not safe for
+  deuteranopia. Contrast on `#171a21` / `#0f1115`: 7.55 / 8.19, 7.73 / 8.39, 13.17 / 14.29 (the
+  standard error red is 4.73 / 5.13).
+- Main window: `theme/AppThemeProvider.tsx` gives MUI `themeFor(colorblind)` (theme.ts, one theme per
+  look, cached; `theme` is still exported as the standard look). The standard palette is the old one
+  exactly: `error` stays MUI's own dark default (red 500, 300, 700), and the test compares it with a
+  theme built from the old options. The colorblind palette swaps success / error / warning and its
+  CssBaseline puts `--eqc-good`, `--eqc-bad`, `--eqc-warn` on `:root`.
+- Overlays (MUI-free): `overlay/goodBadColors.ts` `installGoodBadColors()` (overlay/main.tsx, beside
+  the font) sets or removes the three properties on the window root from localStorage, again on every
+  storage event. Off means no property, so every `goodBadVar` falls back to its own shade and the
+  standard look is unchanged.
+- TRAP: a `goodBadVar` is CSS only. Not in a canvas, not in an SVG presentation attribute, and never
+  with an appended alpha suffix (`${c}66` is invalid CSS on a `var()`): use `withAlphaHex(c, '66')`
+  (keeps the suffix on a plain hex) or `goodBadTint`. The World map's SVG takes plain hex:
+  `worldTheme(style, colorblind)` (`WORLD_THEMES_COLORBLIND`); the light styles (Parchment, Ink) take
+  `GOOD_BAD_COLORBLIND_LIGHT` (`#0072b2`, `#d55e00`, `#e69f00`), never worse than their standard marks.
+- TRAP: a token used as an IDENTITY colour follows the swap too (map pins: mob `warning`, wish lane
+  `success`, timer `error`; quest item tags dropped `error` / purchased `warning`; Void motes raid /
+  quest). Accepted: they stay apart. Where the swap would collapse an identity palette, pin the hue:
+  `quests/questColors.ts` plan and zone tints use fixed `TINT_GREEN` / `TINT_AMBER`.
+- Open (owner's call): in the colorblind look success (sky blue) sits near `info` `#29b6f6` and
+  `secondary` `#6fb3d2` (the map's wish lane next to the /loc crosshair; a success Alert next to an
+  info one). Left as is: the Okabe-Ito blue is the standard, and `info` turning another colour would
+  be a look change nobody asked for.
+- Converted (2026-12-04): the Gear compare card's gain / lose lines; Pets plan "vs now" +/-, "Take
+  out", Swap in / Add, the plan score, the wish list gain, the copy-done link; the Publish to wiki diff's
+  added / removed tints; the Quest copy dialog's added-line tint; the BiS next-best worn row's tint (its
+  outline was already `success.main`); the character sheet's red card tint; the World map's ready arc,
+  Where to level rings (on level, a reach, deadly) and best-zone badge; the Respawn overlay's due and
+  UP (the Respawn tab's success / error); the Sky quests overlay's READY; the Swing overlay's due; the
+  overlays' live dot (the main window's is `success.main`).
+- Left on purpose (identity, not good / bad): class and role colours (meters, heal panel, processing
+  log), damage types and resists (`combatShared`, `resistColors`), heal colours (heal meter, death
+  recap, heals received, enemy heal), the DPS chart's series and markers, the spell card's beneficial /
+  detrimental header (spell kind), tier and lane palettes (BiS lanes, tier chips, zone loot tiers), con
+  colours (the game's), the faction ladder (`CONSIDER_FACTION_COLOR`, already cool to warm), leveling
+  hero hues and zone bands, collection place stripes and chapter bars, item-name green, buff / debuff /
+  mez kinds, map terrain, region, route and line colours, confetti, the alert banner's named colours (the
+  player picks "red"), the Quests legend's mark colours (the player picks them; defaults done green,
+  hurts red, helps lime, and the Done tick and the quest overlay's tick follow the mark), the Wiki Gaps
+  copy lead tints (found / new page / left for you, shown one at a time), the crash page
+  (`ErrorBoundary`, drawn outside the theme).
 
 ## Open items with no feature area yet
 
@@ -4717,6 +4797,40 @@ only: no engine, parser, protocol, network or dependency change.
   link out. A new item starts folded. "What to gather" reads the tree, not what is unfolded.
 - `materialGrid.ts` is the one material table. Nesting goes in `nameCell(depth)` only; do not wrap
   nested rows in a margin, which is what pushed Need and Have out of line.
+
+### Name = item page, anvil = recipe (2026-12-04, branch `tradeskill-recipe-icon-1204`; requirements/skills-tab.md)
+
+- Owner: "Sometimes I want to go to the tradeskill for an item, not to the item page". An item's
+  name still opens its Loot page; a craftable item's name is followed by a small tradeskill icon
+  (`ConstructionIcon`, the Tradeskills nav row's own) that opens THAT item's recipe in Make an item.
+  Tooltip "Open recipe"; a real `IconButton` with `aria-label`, so it is keyboard reachable.
+  **Tradeskills only until the owner reviews it** ("I want to see how it looks before we expand it
+  everywhere"). Do not copy it to other tabs before that word.
+- Where: `tradeskillLinks.tsx` `RecipeButton`, drawn by `ItemLink` (so by `ItemLabel`) whenever the
+  name has no `act` and `doors.canPlan(key)` (`BookIndex.byItem`, era-hidden recipes included: a
+  material's recipe opens whatever its era). No call site lists it: every Loot-opening name on the
+  tab gets it (plan tree, gather list, recipe panel materials, recipe table materials, routes,
+  guides, history, shopping list, gear panel). `recipe={false}` turns it off where the recipe is
+  already the one open or the line has its own door: the plan's head, the picked recipe's head
+  ("Plan this item"), a planner search result ("Plan"). A name with `act` never gets one (the "A
+  name does the line's own action" rule above still holds: the anvil is a different action).
+- Which recipe: `recipe={{ key, id? }}`. A material passes the book's key (`ingredient.key`,
+  `PlanNode.key`, which `wornKey` resolved); the plan tree passes the recipe under the material's
+  arrow (`node.made.recipe`), so the plan opened is the one its "Made with" line names. Absent, the
+  key is `sourceItemKey(name)` and the planner picks its first recipe (`planOrder`).
+- "Made with: <skill> · trivial N · <container>" (plan tree `MadeWhere`, workbench `SubRecipe`) is
+  `RecipeTextLink`: the same door as the anvil.
+- Back: outside the planner the anvil is "Plan this item"'s door (`openPlan`), so the planner's Back
+  names the workbench as before. Inside the planner, `Planner.tsx` `usePlanTrailNav` takes the door
+  (a nested `DoorsProvider`): the plan on screen goes on the planner's way back
+  (`eq.tradeskills.planTrail`, sessionStorage, 20 steps, `shared/tradeskillPlanMemory.ts`
+  `parsePlanTrail`/`pushPlanTrail`), the Back button reads "Back to <item>" and restores that
+  plan whole (recipe, count, unfolded materials) and its scroll; empty, Back leaves the planner as
+  before. The mouse's Back walks it too (`useBackTarget`, falls through when empty). Every move in
+  `useScreens` (Home, a workbench, opening or closing the planner) and a search pick clear it.
+- Tests: `tests/tradeskillPlanTrail.test.mts` (the trail's parse and cap). e2e:
+  `tradeskillPlanSteps.mts` `stepRecipeButton` (spec `tradeskills-log`): the head has no button;
+  the tree's first one opens that material's plan; Back names and returns to the plan.
 
 ## Tradeskill guides as data (fork #6, requirements/skills-tab.md)
 

@@ -38,6 +38,7 @@ import { recordPref, usePrefsSeed } from './prefsHydration'
 // the card they landed on.
 import { OverlaysAppearanceSetting } from './OverlaysAppearanceSetting'
 import { navMenuItem } from './NavMenuSetting'
+import { colorblindItem } from './ColorblindSetting'
 import type { PrefItem, PrefSection } from './PreferencesView'
 
 /**
@@ -108,8 +109,9 @@ export const overlaysAppearanceItem: PrefItem = {
  * unchanged: it is what the rail's testid, the deep link and every existing e2e step address it by,
  * and renaming an id to match a label is how a working route breaks for a cosmetic reason.
  *
- * THREE ITEMS, in this order, which is the hierarchy the owner asked for: what the APP draws at, its
- * left menu (fork #10), then what the floating windows draw at.
+ * FOUR ITEMS, in this order, which is the hierarchy the owner asked for: what the APP draws at, the
+ * colours it draws good and bad in (owner, 2026-12-04; they reach the overlays too), its left menu
+ * (fork #10), then what the floating windows draw at.
  */
 export function appearanceSection(): PrefSection {
   return {
@@ -123,6 +125,7 @@ export function appearanceSection(): PrefSection {
         keywords: `${SIZE_WORDS} window app main`,
         content: <TextSizeSetting />
       },
+      colorblindItem,
       navMenuItem(SIZE_WORDS),
       overlaysAppearanceItem
     ]

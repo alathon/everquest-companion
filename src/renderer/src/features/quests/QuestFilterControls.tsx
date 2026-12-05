@@ -1,5 +1,5 @@
 // quests/QuestFilterControls.tsx — the browse screen's filter row (start zone, class, faction, era,
-// level) and its chips (My classes, Epic quests, Repeatable, Gives exp, Has steps).
+// level) and its chips (Favorites only, My classes, Epic quests, Repeatable, Gives exp, Has steps).
 
 import { type JSX, memo } from 'react'
 import { Box, Button, Chip, MenuItem, Stack, TextField, Typography } from '@mui/material'
@@ -111,6 +111,7 @@ export const QuestFlagChips = memo(function QuestFlagChips({ f, set, myClasses, 
   const mineTitle = myClasses.length > 0 ? `Quests for ${myClasses.join(' / ')}, the classes this character runs` : 'No classes seen in your log yet: play a while and this turns on'
   return (
     <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
+      <FlagChip label="Favorites only" on={f.favorites} onClick={() => set({ favorites: !f.favorites })} title="Only the quests you starred as favorites" testId="quests-chip-favorites" />
       <FlagChip label="My classes" on={f.mine} onClick={() => set({ mine: !f.mine })} title={mineTitle} testId="quests-chip-mine" disabled={myClasses.length === 0 && !f.mine} />
       <FlagChip label="Epic quests" on={f.epic} onClick={() => set({ epic: !f.epic })} testId="quests-chip-epic" />
       <FlagChip label="Repeatable" on={f.repeatable} onClick={() => set({ repeatable: !f.repeatable })} testId="quests-chip-repeatable" />

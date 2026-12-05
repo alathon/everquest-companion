@@ -25,12 +25,14 @@ import { FOOTER_ROW, OverlayContent } from './overlayScale'
 import { TextScaleStepper } from './TextScaleStepper'
 import { type OverlayChrome, useOverlayChrome } from './useOverlayChrome'
 import { OVERLAY_FONT } from '../../../shared/overlayFont'
+import { goodBadVar, withAlphaHex } from '../../../shared/goodBad'
 
 /** A sky teal, none of the other windows' accents (gold, green, red, blue, amber). */
 const ACCENT = '#6fd6d0'
 const ACCENT_BG = 'rgba(111,214,208,0.2)'
-/** Ready to hand in, and an item you hold: the green the respawn window uses for "go look". */
-const READY = '#7fd18b'
+/** Ready to hand in, and an item you hold: the green the respawn window uses for "go look" (blue
+ *  with Colorblind-friendly colours on). */
+const READY = goodBadVar('good', '#7fd18b')
 const DIM = 'rgba(255,255,255,0.45)'
 
 function readStored(): SkyOverlayPayload {
@@ -71,7 +73,7 @@ function ItemChip({ item, icon }: { item: SkyOverlayItem; icon: boolean }): JSX.
         borderRadius: 3,
         whiteSpace: 'nowrap',
         color: held ? READY : DIM,
-        border: `1px solid ${held ? `${READY}55` : 'rgba(255,255,255,0.14)'}`
+        border: `1px solid ${held ? withAlphaHex(READY, '55') : 'rgba(255,255,255,0.14)'}`
       }}
     >
       {icon && item.iconId !== undefined && (

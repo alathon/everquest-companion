@@ -35,6 +35,7 @@ export interface QuestBrowseProps {
   onFilters: (f: QuestFilters) => void
   limit: number
   onLimit: (n: number) => void
+  /** the favorite (pinned) quest pages */
   pins: readonly string[]
   /** the plan's quest pages (the row's plan button) */
   plan: readonly string[]
@@ -86,8 +87,15 @@ function Header({ planCount, planBusy, onOpenPlan }: { planCount: number; planBu
   )
 }
 
-function EmptyLine({ total, here }: { total: number; here: string | undefined }): JSX.Element {
-  const words = total === 0 ? 'This build carries no quest data.' : here !== undefined ? `No quest in the list has anything in ${here}.` : 'No quest matches. Clear a filter or try another word.'
+function EmptyLine({ total, here, noFavorites }: { total: number; here: string | undefined; /** Favorites only is on and nothing is starred */ noFavorites: boolean }): JSX.Element {
+  const words =
+    total === 0
+      ? 'This build carries no quest data.'
+      : noFavorites
+        ? 'No favorite quests yet. Star a quest to make it a favorite.'
+        : here !== undefined
+          ? `No quest in the list has anything in ${here}.`
+          : 'No quest matches. Clear a filter or try another word.'
   return (
     <Typography variant="body2" data-testid="quests-no-match" sx={{ color: 'text.secondary', py: 3, textAlign: 'center' }}>
       {words}
@@ -181,7 +189,7 @@ export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
       </Typography>
       {result.later !== undefined && <LaterLine later={result.later} onShowEpics={() => set({ epic: true })} />}
       {result.rows.length === 0 ? (
-        <EmptyLine total={p.data.quests.length} here={filters.hereOnly ? here : undefined} />
+        <EmptyLine total={p.data.quests.length} here={filters.hereOnly ? here : undefined} noFavorites={filters.favorites && pins.length === 0} />
       ) : (
         <QuestBrowseList rows={rows} sort={sort} limit={p.limit} onShowMore={() => onLimit(p.limit + 60)} onOpen={p.onOpenQuest} onTogglePin={p.onTogglePin} plan={planSet} planBusy={p.planBusy} onTogglePlan={p.onTogglePlan} />
       )}

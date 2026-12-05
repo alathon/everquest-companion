@@ -26,7 +26,7 @@ import { Tooltip } from '../../lib/Tooltip'
 import type { TradeskillFocus } from '../../lib/tradeskillLink'
 import { currentEraLabel, useEraOnly } from '../planner/plannerData'
 import { Planner, PlannerHomePanel, isPlanReturn, type PlanReturn } from './Planner'
-import { usePlanMemory, usePlannerOpen } from './plannerMemory'
+import { clearPlanTrail, usePlanMemory, usePlannerOpen } from './plannerMemory'
 import { TradeskillsHome } from './TradeskillsHome'
 import { Workbench, type BenchReturn } from './Workbench'
 import { useBookIndex } from './tradeskillData'
@@ -34,8 +34,8 @@ import { DoorsProvider, type TradeskillDoors } from './tradeskillLinks'
 import { rememberLinkedPick, useOpenTradeskill } from './tradeskillMemory'
 import { EraWarning } from '../../components/EraWarning'
 
-/** The doors the app's router hands the section; the section adds its own (the planner's). */
-export type RouterDoors = Omit<TradeskillDoors, 'onPlanRecipe'>
+/** The doors the app's router hands the section; the section adds its own (the planner's, and which items it can plan). */
+export type RouterDoors = Omit<TradeskillDoors, 'onPlanRecipe' | 'canPlan'>
 
 /** The shared Current era toggle (`eq.planner.era`), drawn the Wish list's way, and what it hides here. */
 function EraBar({ eraOnly, setEraOnly, hidden }: { eraOnly: boolean; setEraOnly: (v: boolean) => void; hidden: number }): JSX.Element {
@@ -140,6 +140,7 @@ interface Screens {
 /**
  * The section's remembered screen state. The Back note is taken in the state initializer,
  * MobsView's way: a Back from a link out restores where the recipe table (or the plan) stood.
+ * Every move here starts the planner's own way back afresh (Planner.tsx walks it while it is up).
  */
 function useScreens(): Screens {
   const [open, setOpen] = useOpenTradeskill()
@@ -149,6 +150,7 @@ function useScreens(): Screens {
   const show = useCallback(
     (next: Tradeskill | null): void => {
       setReturned(null)
+      clearPlanTrail()
       setPlanOpen(false)
       setOpen(next)
     },
@@ -157,6 +159,7 @@ function useScreens(): Screens {
   const openPlan = useCallback(
     (item?: string, recipe?: string): void => {
       setReturned(null)
+      clearPlanTrail()
       if (item !== undefined) setPlan(withItem(plan, item, recipe ?? null))
       setPlanOpen(true)
     },
@@ -164,6 +167,7 @@ function useScreens(): Screens {
   )
   const closePlan = useCallback((): void => {
     setReturned(null)
+    clearPlanTrail()
     setPlanOpen(false)
   }, [setPlanOpen])
   return { open, planOpen, plan, setPlan, returned, show, openPlan, closePlan }
@@ -205,15 +209,17 @@ function TradeskillsView({ doors, nav, arrival }: { doors: RouterDoors; nav: Nav
   const screens = useScreens()
   const { open, planOpen, openPlan } = screens
   useArrival(arrival, index, screens)
-  // "Plan this item" on a workbench's recipe is the section's own door, added to the router's.
+  // "Plan this item" on a workbench's recipe, and the recipe button after a craftable item's name,
+  // are the section's own door, added to the router's. Inside the planner, Planner.tsx takes the button.
   const allDoors = useMemo(
     (): TradeskillDoors => ({
       ...doors,
       onPlanRecipe: (recipe) => {
         openPlan(recipe.key, recipe.id)
-      }
+      },
+      canPlan: (key) => index?.byItem.has(key) === true
     }),
-    [doors, openPlan]
+    [doors, openPlan, index]
   )
   // While a link in waits to be applied no screen is drawn: not the workbench it is about to replace.
   const ready = index !== null && arrival.focus === null

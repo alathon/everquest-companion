@@ -10,6 +10,11 @@
 // ZONE stays TEXT: the app has no zone deep link yet (factionQuests.ts's header), and a fake link
 // would be worse than a plain word.
 //
+// EVERY QUEST LINE WEARS THE FAVORITE STAR (owner, 2026-12-04: "make it so i can make a quest favorite"),
+// the Quests tab's own star and stored list (shared/quests/questFavorites.ts), first on the line so the stars
+// stand in one column. Favorites come first in each list (raises, home-zone candidates, costs), the rest in
+// the list's own order, so a starred quest is inside the best 8.
+//
 // LONG LISTS ARE CAPPED IN PLACE, the hover carrying the rest (the JOS-106 idiom — the long form
 // lives in the hover, never in the row): a Kaladim newbie quest lists eighteen reward items, and
 // eighteen chips would bury the one fact this panel exists to say.
@@ -30,6 +35,9 @@ import { mainMobLookup } from '../timers/mobLookup'
 // The reward-name fold (`*` off, corpus key) — the same one the filters and the wishlist use.
 import { rewardKey as rewardKeyOf } from './factionFilters'
 import { unlocksNeedingQuest } from '@shared/unlocks/unlockGraph'
+import { favoritesFirst } from '@shared/quests/questFavorites'
+import { QuestFavoriteStar } from '../quests/QuestFavoriteStar'
+import type { QuestFavorites } from '../quests/questProgressSeam'
 import UnlockChips from '../unlocks/UnlockChips'
 import type { FactionQuestRef, FactionWork } from './factionQuests'
 import FactionReceipt, { type ReceiptLinks } from './FactionReceipt'
@@ -42,6 +50,8 @@ export interface WorkPanelLinks extends ReceiptLinks {
   onOpenZone?: (zone: ZoneShort) => void
   /** wishlist item keys (`rewardKey` fold) — a wished reward name wears the heart */
   wished?: ReadonlySet<string>
+  /** the favorite quests and their toggle; absent = no stars (a reader with no store) */
+  favorites?: QuestFavorites
 }
 
 /**
@@ -246,9 +256,20 @@ function QuestLine({
 }): JSX.Element {
   // The name opens the quest in the Quests tab when the app published that door; the arrow keeps the wiki.
   const openPage = useQuestPageLink()
+  const fav = links.favorites
   return (
-    <Box sx={{ py: 0.5 }} data-testid="factions-quest">
+    <Box sx={{ py: 0.5 }} data-testid="factions-quest" data-page={quest.page}>
       <Typography variant="body2" component="div">
+        {fav !== undefined && (
+          <QuestFavoriteStar
+            name={quest.name}
+            on={fav.pages.has(quest.page)}
+            busy={fav.loading}
+            onToggle={() => fav.toggle(quest.page)}
+            testId="factions-quest-favorite"
+            size="inline"
+          />
+        )}
         <Box
           component="span"
           sx={{
@@ -376,9 +397,14 @@ export interface QuestListProps {
  * factionQuests.ts), "Show all N", then the home zone's silent candidates. `work` is null when no quest
  * page names the faction at all: the section says so instead of rendering an empty region.
  */
+/** A list with the favorites first (the rest in its own order); the list itself without favorites. */
+function favoredFirst(list: readonly FactionQuestRef[], links: WorkPanelLinks): readonly FactionQuestRef[] {
+  return links.favorites === undefined ? list : favoritesFirst(list, links.favorites.pages)
+}
+
 export default function FactionWorkPanel({ work, held, selfKey, links }: QuestListProps): JSX.Element {
   const [all, setAll] = useState(false)
-  const raise = work?.raise ?? []
+  const raise = favoredFirst(work?.raise ?? [], links)
   if (work === null || (raise.length === 0 && work.nearby.length === 0)) {
     return (
       <Typography variant="caption" data-testid="factions-no-work" sx={{ color: 'text.secondary', py: 0.5, display: 'block' }}>
@@ -403,7 +429,7 @@ export default function FactionWorkPanel({ work, held, selfKey, links }: QuestLi
           <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
             Also in {work.homeZone} (faction effect unstated on the wiki):
           </Typography>
-          {work.nearby.map((q) => (
+          {favoredFirst(work.nearby, links).map((q) => (
             <QuestLine key={q.name} quest={q} tone="plain" held={held} selfKey={selfKey} links={links} />
           ))}
         </Box>
@@ -416,7 +442,7 @@ export default function FactionWorkPanel({ work, held, selfKey, links }: QuestLi
  *  when farming the other one, and stays out of the way otherwise. Nothing when no quest lowers it. */
 export function FactionCostsFold({ work, held, selfKey, links }: QuestListProps): JSX.Element | null {
   const [open, setOpen] = useState(false)
-  const lower = work?.lower ?? []
+  const lower = favoredFirst(work?.lower ?? [], links)
   if (lower.length === 0) return null
   return (
     <Box sx={{ pt: 1 }} data-testid="factions-costs">

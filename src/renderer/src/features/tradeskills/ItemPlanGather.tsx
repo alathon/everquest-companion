@@ -126,7 +126,7 @@ function LeafRow({ line }: { line: GatherLine }): JSX.Element {
   const { node } = line
   return (
     <Box sx={GRID_SX} data-testid="tradeskill-plan-gather-line">
-      {node.linked ? <ItemLabel name={node.name} /> : <Typography variant="body2">{node.name}</Typography>}
+      {node.linked ? <ItemLabel name={node.name} recipe={{ key: node.key }} /> : <Typography variant="body2">{node.name}</Typography>}
       <Typography {...NUM} data-testid="tradeskill-plan-gather-need">
         {line.need}
       </Typography>
@@ -149,7 +149,7 @@ function LeafRow({ line }: { line: GatherLine }): JSX.Element {
 function MadeRow({ line }: { line: MakeLine }): JSX.Element {
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'center', py: 0.25, flexWrap: 'wrap' }} data-testid="tradeskill-plan-make-line">
-      <ItemLabel name={line.node.name} />
+      <ItemLabel name={line.node.name} recipe={{ key: line.recipe.key, id: line.recipe.id }} />
       <Typography variant="body2">
         {line.need} needed, {makeText(line)}
       </Typography>

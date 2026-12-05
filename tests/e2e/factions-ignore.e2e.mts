@@ -20,6 +20,14 @@
  * (a spot there copies `/waypoint`); and the choice carries to the next row opened. Which kills, their order,
  * families and costs are unit-tested in tests/factionKills.test.mts, the switch in tests/factionRaiseWays.test.mts.
  *
+ * FAVORITE QUESTS (owner, 2026-12-04: "make it so i can make a quest favorite"), wiring only: every quest line
+ * of an opened row wears a star, off to start; Enter on one stars it, it moves to the top of its list and keeps
+ * the focus, and the row stays open; "Favorites only" shrinks the table and leaves that one line; the star is
+ * still on after a reload (main's store); the Quests tab shows the same favorite (one list) alone under its
+ * "Favorites only" chip, the quest page's header star reads on, and taking it off there takes it off the
+ * Factions tab. Which quests a filter keeps, the store's encoding and the order are unit-tested in
+ * tests/questsFavorites.test.mts.
+ *
  * Both characters get the committed faction dump (`<char>_<server>-<CLASS>-Factions.txt`); the two
  * factions used are ones that dump has touched and not maxed, so the default view lists them.
  *
@@ -31,6 +39,7 @@ import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { makeUserData, mainWindow, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
+import { shoot } from './questsSteps.mjs'
 
 const OTHER = 'Alterna'
 /** Marked on the machine before the change: every character starts with it. */
@@ -156,6 +165,104 @@ async function stepWaysToRaise(page: Page): Promise<void> {
   await page.fill(SEARCH, '')
 }
 
+const FAV = '[data-testid="factions-quest-favorite"]'
+const RAISE_LIST = '[data-testid="factions-raise-section-quests"] [data-testid="factions-work"]'
+const css = (s: string): string => s.replace(/\\/g, '\\\\').replace(/"/g, '\\"')
+
+/** The open panel's raising quest lines, in order: page, the star's pressed state, whether it still waits. */
+const questLines = (page: Page): Promise<{ page: string; on: string | null; busy: boolean }[]> =>
+  page.evaluate(
+    ([list, fav]) =>
+      [...document.querySelectorAll(`${list} [data-testid="factions-quest"]`)].map((q) => ({
+        page: q.getAttribute('data-page') ?? '',
+        on: q.querySelector(fav)?.getAttribute('aria-pressed') ?? null,
+        busy: q.querySelector(fav)?.getAttribute('aria-disabled') === 'true'
+      })),
+    [RAISE_LIST, FAV] as const
+  )
+
+/** The shown half of the table's "N of M" count. */
+const shownCount = async (page: Page): Promise<number> => Number.parseInt((await page.textContent('[data-testid="factions-count"]')) ?? '', 10)
+
+/** Open the faction's row on the Quests way, once its stars have answered; the lines, or [] when it never did. */
+async function openQuestLines(page: Page, name: string): Promise<{ id: string; lines: Awaited<ReturnType<typeof questLines>> }> {
+  const id = (await rowId(page, name)) ?? ''
+  if (id === '') return { id, lines: [] }
+  if ((await page.$('[data-testid="factions-raise"]')) === null) await page.click(`[data-testid="${id}"]`)
+  await page.click('[data-testid="factions-raise-quests"]', { timeout: 30_000 })
+  const lines = await settle(() => questLines(page), (l) => l.length >= 2 && l.every((x) => x.on !== null && !x.busy), { timeoutMs: 60_000 })
+  return { id, lines }
+}
+
+/** Star a quest on the Factions tab by keyboard and filter by it; the starred page, or null. */
+async function stepFavoriteOnFactions(page: Page): Promise<string | null> {
+  const first = await openQuestLines(page, 'Heretics')
+  if (!check('an opened row lists its quests, each with a star, all off', first.lines.length >= 2 && first.lines.every((l) => l.on === 'false'), JSON.stringify(first.lines.slice(0, 3)))) return null
+  const target = first.lines[1].page
+  const star = `${RAISE_LIST} [data-testid="factions-quest"][data-page="${css(target)}"] ${FAV}`
+  await page.focus(star)
+  await page.keyboard.press('Enter')
+  const on = await settle(() => questLines(page), (l) => l[0]?.page === target && l[0].on === 'true', { timeoutMs: 15_000 })
+  check('Enter on a star makes the quest a favorite and moves it to the top of its list', on[0]?.page === target && on[0].on === 'true', JSON.stringify(on.slice(0, 3)))
+  const focus = await page.evaluate((s) => document.activeElement === document.querySelector(s), star)
+  check('the star keeps the focus after the move', focus)
+  check('the row stays open (the click stops at the star)', (await page.$('[data-testid="factions-raise"]')) !== null)
+  await page.mouse.move(0, 0)
+  await shoot(page, 'factions-favorite-star', '[data-testid="factions-raise-section-quests"]')
+  await page.fill(SEARCH, '')
+  const before = await settle(() => shownCount(page), (n) => n > 1, { timeoutMs: 15_000 })
+  await page.click('[data-testid="factions-favorites-only"] input')
+  const after = await settle(() => shownCount(page), (n) => n < before, { timeoutMs: 15_000 })
+  check('Favorites only shrinks the table to the factions a favorite moves', after >= 1 && after < before, `${String(before)} -> ${String(after)}`)
+  const only = await settle(() => questLines(page), (l) => l.length === 1, { timeoutMs: 15_000 })
+  check('and the open row lists the favorite alone', only.length === 1 && only[0].page === target, JSON.stringify(only))
+  await page.click('[data-testid="factions-favorites-only"] input')
+  return target
+}
+
+/** The favorite survives a reload, shows on the Quests tab (list, chip, page header), and comes off there. */
+async function stepFavorites(page: Page): Promise<void> {
+  const target = await stepFavoriteOnFactions(page)
+  if (target === null) return
+  await page.reload()
+  await page.waitForSelector('[data-testid="nav-overview"]', { timeout: 60_000 })
+  await openFactions(page)
+  const kept = await openQuestLines(page, 'Heretics')
+  check('the star is still on after a reload', kept.lines[0]?.page === target && kept.lines[0].on === 'true', JSON.stringify(kept.lines.slice(0, 2)))
+
+  await page.click('[data-testid="nav-quests"]')
+  await page.waitForSelector('[data-testid="quests-browse"], [data-testid="quests-page"]', { timeout: 60_000 })
+  if (await page.$('[data-testid="quests-to-list"]')) await page.click('[data-testid="quests-to-list"]')
+  await page.click('[data-testid="quests-chip-favorites"]')
+  const rows = await settle(
+    () => page.evaluate(() => [...document.querySelectorAll('[data-testid="quests-row"]')].map((r) => ({ page: r.getAttribute('data-page') ?? '', on: r.querySelector('[data-testid="quests-pin"]')?.getAttribute('aria-pressed') ?? null }))),
+    (r) => r.length === 1 && r[0].on === 'true',
+    { timeoutMs: 60_000 }
+  )
+  check("the Quests tab's Favorites only lists the same favorite alone, its star on", rows.length === 1 && rows[0].page === target && rows[0].on === 'true', JSON.stringify(rows))
+  await shoot(page, 'quests-favorites-only', '[data-testid="quests-browse"]')
+  await page.evaluate((p) => {
+    const row = document.querySelector(`[data-testid="quests-row"][data-page="${p}"]`)
+    ;(row?.querySelector('button.MuiButtonBase-root:not([data-testid])') as HTMLElement | null)?.click()
+  }, css(target))
+  const header = await settle(() => page.evaluate(() => document.querySelector('[data-testid="quests-favorite"]')?.getAttribute('aria-pressed') ?? null), (v) => v === 'true', { timeoutMs: 15_000 })
+  check("the quest page's header star reads on", header === 'true', String(header))
+  await shoot(page, 'quests-favorite-header', '[data-testid="quests-page"]')
+  await page.click('[data-testid="quests-favorite"]')
+  const off = await settle(() => page.evaluate(() => document.querySelector('[data-testid="quests-favorite"]')?.getAttribute('aria-pressed') ?? null), (v) => v === 'false', { timeoutMs: 15_000 })
+  check('a click there takes it off favorites', off === 'false', String(off))
+  await page.click('[data-testid="quests-to-list"]')
+  const none = await settle(() => page.evaluate(() => document.querySelector('[data-testid="quests-no-match"]')?.textContent ?? ''), (t) => t.includes('No favorite quests yet'), { timeoutMs: 15_000 })
+  check('Favorites only with none says how to add one', none.includes('No favorite quests yet'), none)
+  await page.click('[data-testid="quests-chip-favorites"]')
+
+  await openFactions(page)
+  const gone = await openQuestLines(page, 'Heretics')
+  check('the Factions tab reads it off too (one list)', gone.lines.length >= 2 && gone.lines.every((l) => l.on === 'false'), JSON.stringify(gone.lines.slice(0, 2)))
+  if (gone.id !== '') await page.click(`[data-testid="${gone.id}"]`)
+  await page.fill(SEARCH, '')
+}
+
 async function openFactions(page: Page): Promise<void> {
   await page.click('[data-testid="nav-factions"]', { timeout: 30_000 })
   await page.waitForSelector(SEARCH, { timeout: 60_000 })
@@ -267,6 +374,7 @@ async function main(): Promise<void> {
       page = await mainWindow(second.app)
       await stepPerCharacter(page, log)
       await stepWaysToRaise(page)
+      await stepFavorites(page)
       await stepNoCharacter(second.app, page)
       if (failures.length) await dumpArtifacts(page, 'factions-ignore-FAIL')
     } finally {

@@ -4,18 +4,21 @@
 //   restart (localStorage)    whether the planner is the open screen, and the plan: the item, the
 //                             recipe picked for it, how many to gather for, and the made
 //                             materials marked "get it instead"
-//   session (sessionStorage)  the search text
+//   session (sessionStorage)  the search text, and the way back through the recipes the recipe
+//                             button beside a name in the plan opened (Planner.tsx); every other
+//                             way into the planner starts it empty (`clearPlanTrail`)
 //
 // The parse and the transitions are shared/tradeskillPlanMemory.ts. A stored value degrades,
 // never errors.
 
 import { useCallback, useMemo, useState } from 'react'
-import { parsePlanMemory, type PlanMemory } from '@shared/tradeskillPlanMemory'
+import { parsePlanMemory, parsePlanTrail, type PlanMemory, type PlanTrailEntry } from '@shared/tradeskillPlanMemory'
 import { useBoolPref, useRawPref } from '../combat/useCombatPrefs'
 
 const PLAN_OPEN_KEY = 'eq.tradeskills.planOpen'
 const PLAN_KEY = 'eq.tradeskills.plan'
 const PLAN_SEARCH_KEY = 'eq.tradeskills.planSearch'
+const PLAN_TRAIL_KEY = 'eq.tradeskills.planTrail'
 const MAX_SEARCH = 80
 
 /** Whether the planner is the section's open screen (over Home or a workbench). */
@@ -36,25 +39,46 @@ export function usePlanMemory(): [PlanMemory, (next: PlanMemory) => void] {
   return [plan, set]
 }
 
-function readSearch(): string {
+function readSession(key: string): string | null {
   try {
-    return (window.sessionStorage.getItem(PLAN_SEARCH_KEY) ?? '').slice(0, MAX_SEARCH)
+    return window.sessionStorage.getItem(key)
   } catch {
-    return ''
+    return null
+  }
+}
+
+/** Writes a session value; null removes it. A window without storage forgets, and the screen still works. */
+function writeSession(key: string, value: string | null): void {
+  try {
+    if (value === null) window.sessionStorage.removeItem(key)
+    else window.sessionStorage.setItem(key, value)
+  } catch {
+    // Nothing to do: the value lives in the component's state for this visit.
   }
 }
 
 /** The planner's search text: read on mount, written through on every change. */
 export function usePlanSearch(): [string, (next: string) => void] {
-  const [value, setValue] = useState<string>(readSearch)
+  const [value, setValue] = useState<string>(() => (readSession(PLAN_SEARCH_KEY) ?? '').slice(0, MAX_SEARCH))
   const set = useCallback((next: string) => {
     const kept = next.slice(0, MAX_SEARCH)
     setValue(kept)
-    try {
-      window.sessionStorage.setItem(PLAN_SEARCH_KEY, kept)
-    } catch {
-      // A window without storage forgets; the search still works.
-    }
+    writeSession(PLAN_SEARCH_KEY, kept)
   }, [])
   return [value, set]
+}
+
+/** The planner's way back (oldest first): read on mount, so a Back from a link out keeps it; written through. */
+export function usePlanTrail(): [readonly PlanTrailEntry[], (next: readonly PlanTrailEntry[]) => void] {
+  const [trail, setTrail] = useState<readonly PlanTrailEntry[]>(() => parsePlanTrail(readSession(PLAN_TRAIL_KEY)))
+  const set = useCallback((next: readonly PlanTrailEntry[]) => {
+    setTrail(next)
+    writeSession(PLAN_TRAIL_KEY, next.length === 0 ? null : JSON.stringify(next))
+  }, [])
+  return [trail, set]
+}
+
+/** Forgets the planner's way back: the planner was left, or opened afresh from outside it. */
+export function clearPlanTrail(): void {
+  writeSession(PLAN_TRAIL_KEY, null)
 }

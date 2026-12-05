@@ -110,6 +110,7 @@ import { type JSX, type ReactElement } from 'react'
 import type { GearRow } from '@shared/planner/gear'
 import { ITEM_MERGE_MAX_TIER, PLUS11_STATS_NOTE, statsHeldAtKnownMax } from '@shared/itemStats'
 import { percentLabel } from '@shared/itemUpgrade'
+import { goodBadVar } from '@shared/goodBad'
 import { outputKind } from '@shared/outputs/kinds'
 import { CARD_LABEL, CARD_MONO, CARD_TEXT, LABEL_STYLE, MoreLine, TEXT_STYLE } from '../../lib/hoverCards'
 import { Tooltip } from '../../lib/Tooltip'
@@ -229,9 +230,10 @@ function ItemStats({ row }: { row: GearRow }): JSX.Element | null {
 
 /** The swap's two verdict colors — semantic, not accents: green is what equipping the hovered item
  *  GAINS you, red what it COSTS you. Distinct from the two card accents on purpose; the card
- *  borders say whose card it is, these say which way a number moves. */
-const GAIN_COLOR = '#6ee89a'
-const LOSS_COLOR = '#e8776a'
+ *  borders say whose card it is, these say which way a number moves. Blue and orange with
+ *  Colorblind-friendly colours on (shared/goodBad.ts). */
+const GAIN_COLOR = goodBadVar('good', '#6ee89a')
+const LOSS_COLOR = goodBadVar('bad', '#e8776a')
 
 /**
  * THE SWAP, GROUPED (fork, kaltinril 2026-09-05, replacing the sentence form): one green line of

@@ -3,6 +3,9 @@
 // what stays here is each style's casing behind them, so a line reads on every ground.
 
 import type { WorldStyle } from '@shared/worldMap/linePrefs'
+import type { ZoneFit } from '@shared/zoneLevels'
+// Relative, not `@shared/*`: a node test imports this file (tests/goodBad.test.mts).
+import { GOOD_BAD_COLORBLIND, GOOD_BAD_COLORBLIND_LIGHT } from '../../../../../shared/goodBad'
 
 export interface WorldTheme {
   /** the figure's background (the sea round the underlay) */
@@ -49,6 +52,10 @@ export interface WorldTheme {
   /** Ink draws towns and dungeons as little pictures */
   icons: boolean
   light: boolean
+  /** the Where to level ring per fit (the Leveling tab's chip colours) */
+  fit: Readonly<Record<ZoneFit, string>>
+  /** the best-zone badge behind its dark star text */
+  best: string
 }
 
 const UI = 'Inter, "Segoe UI", Roboto, system-ui, sans-serif'
@@ -59,7 +66,8 @@ const dark: WorldTheme = {
   bg: '#0b0e13', halo: '#0f1115', ink: '#e8e6e1', dim: '#9aa0ab', track: '#2f3542', ready: '#5fbf72', bub: '#171a21', mix: 22, shine: true,
   count: '#f4f1ea', minor: '#5a6170', minorLit: '#c9ccd3', minorTxt: '#8a909c', badge: '#d9b25f', badgeTxt: '#15130d', badgeStroke: '#0f1115',
   routeCase: '#0b0d10', routeCaseOp: 0.85, linkCase: '#0b0d10', linkCaseOp: 0.5, linkOp: 0.75, font: UI, labelSize: 13, seaFont: UI,
-  seaFill: '#7d90a3', contFont: UI, contFill: '#d8dccf', contOp: 0.13, bubbleScale: 1, icons: false, light: false
+  seaFill: '#7d90a3', contFont: UI, contFill: '#d8dccf', contOp: 0.13, bubbleScale: 1, icons: false, light: false,
+  fit: { even: '#5fbf72', hard: '#e0a94a', green: '#9aa0ab', deadly: '#e07a6a' }, best: '#5fbf72'
 }
 
 export const WORLD_THEMES: Readonly<Record<WorldStyle, WorldTheme>> = {
@@ -84,4 +92,27 @@ export const WORLD_THEMES: Readonly<Record<WorldStyle, WorldTheme>> = {
     badgeStroke: '#1d1a16', routeCase: '#f7f4ec', routeCaseOp: 1, linkCase: '#f7f4ec', linkCaseOp: 1, linkOp: 1, font: HAND, labelSize: 16,
     seaFont: HAND, seaFill: '#1d1a16', contFont: HAND, contFill: '#1d1a16', contOp: 1, bubbleScale: 0.8, dotRing: '#f7f4ec', icons: true, light: true
   }
+}
+
+/**
+ * COLORBLIND-FRIENDLY COLOURS (Preferences > Appearance; shared/goodBad.ts): the good / bad marks of
+ * every style in the Okabe-Ito set. The ready arc and the on-level ring are blue, a reach is the
+ * caution colour, deadly is the bad one; a light ground (Parchment, Ink) takes the set made for paper.
+ * Everything else about a style is unchanged, and so is every style with the switch off.
+ */
+function colorblindTheme(t: WorldTheme): WorldTheme {
+  const p = t.light ? GOOD_BAD_COLORBLIND_LIGHT : GOOD_BAD_COLORBLIND
+  return { ...t, ready: p.good, fit: { ...t.fit, even: p.good, hard: p.warn, deadly: p.bad }, best: GOOD_BAD_COLORBLIND.good }
+}
+
+export const WORLD_THEMES_COLORBLIND: Readonly<Record<WorldStyle, WorldTheme>> = {
+  dark: colorblindTheme(WORLD_THEMES.dark),
+  paint: colorblindTheme(WORLD_THEMES.paint),
+  parch: colorblindTheme(WORLD_THEMES.parch),
+  ink: colorblindTheme(WORLD_THEMES.ink)
+}
+
+/** A style's palette in the player's look. */
+export function worldTheme(style: WorldStyle, colorblind: boolean): WorldTheme {
+  return (colorblind ? WORLD_THEMES_COLORBLIND : WORLD_THEMES)[style]
 }

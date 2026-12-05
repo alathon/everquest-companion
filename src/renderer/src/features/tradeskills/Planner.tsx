@@ -8,22 +8,29 @@
 // marked "get it instead" are remembered across restarts, the search text for the session
 // (plannerMemory.ts), so Back from a link out (an item's Loot page, a mob, the Maps tab) returns
 // to the same plan; the scroll position rides lib/navReturn, the recipe table's way.
+//
+// The recipe button after a craftable item's name (tradeskillLinks.tsx `RecipeButton`) opens that
+// item's plan HERE, in place of the plan on screen, and the plan it left goes on the planner's own
+// way back (the session's, plannerMemory.ts `usePlanTrail`): the Back button then names that item
+// and returns to it as it stood (its recipe, count, unfolded materials and scroll). With nothing on
+// the way back, Back leaves the planner as before. The mouse's Back button walks it too.
 
-import { type JSX, type RefObject, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { type JSX, type RefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { Box, Button, Paper, Stack, Typography } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import type { BookIndex } from '@shared/tradeskillBook'
 import { PLAN_HOME_TIP, itemRecipes, pickRecipe, type PlanChoice, type PlanDeps } from '@shared/tradeskillPlan'
-import { withItem, type PlanMemory } from '@shared/tradeskillPlanMemory'
+import { pushPlanTrail, withItem, type PlanMemory } from '@shared/tradeskillPlanMemory'
+import { useBackTarget } from '../../appBack'
 import { parkReturn } from '../../lib/navReturn'
 import { Tooltip } from '../../lib/Tooltip'
 import type { BenchFacts } from './benchFacts'
 import { ItemPlan } from './ItemPlan'
 import type { OpenBench } from './ItemPlanSkills'
 import { PlanSearchBox, PlanSearchResults, usePlanSearchState } from './PlannerSearch'
-import { usePlanSearch } from './plannerMemory'
+import { usePlanSearch, usePlanTrail } from './plannerMemory'
 import { useCrafting, useGuides, useHeld, useSkillLevels } from './tradeskillData'
-import { ItemLabel } from './tradeskillLinks'
+import { DoorsProvider, ItemLabel, useDoors, type PlanTarget, type TradeskillDoors } from './tradeskillLinks'
 
 /** What Back restores (lib/navReturn) when the reader left from the planner: where it was scrolled. */
 export interface PlanReturn {
@@ -45,16 +52,34 @@ function usePlanFacts(index: BookIndex, eraOnly: boolean): { facts: BenchFacts; 
   return { facts, deps }
 }
 
+interface PlanScroll {
+  ref: RefObject<HTMLDivElement | null>
+  onScroll: () => void
+  /** Where the scroller stands now. */
+  top: () => number
+  /** Puts the scroller at `top` once the plan on screen is `item`'s (the render after a jump). */
+  jump: (item: string | null, top: number) => void
+}
+
 /**
  * The scroller's place: put back once where Back left it, and parked when the screen unmounts.
- * The parked value is kept from the last scroll, since the node is gone when a cleanup runs.
+ * The parked value is kept from the last scroll, since the node is gone when a cleanup runs. A
+ * jump (the recipe button, the planner's own Back) waits for the plan it is for to be drawn.
  */
-function usePlanScroll(restoreTop: number | null): { ref: RefObject<HTMLDivElement | null>; onScroll: () => void } {
+function usePlanScroll(restoreTop: number | null, item: string | null): PlanScroll {
   const ref = useRef<HTMLDivElement>(null)
   const top = useRef(restoreTop ?? 0)
+  const want = useRef<{ item: string | null; top: number } | null>(null)
   useLayoutEffect(() => {
     if (restoreTop !== null && ref.current !== null) ref.current.scrollTop = restoreTop
   }, [restoreTop])
+  useLayoutEffect(() => {
+    const wanted = want.current
+    if (wanted?.item !== item || ref.current === null) return
+    ref.current.scrollTop = wanted.top
+    top.current = wanted.top
+    want.current = null
+  })
   useEffect(
     () => () => {
       const parked: PlanReturn = { planner: true, scrollTop: top.current }
@@ -62,10 +87,64 @@ function usePlanScroll(restoreTop: number | null): { ref: RefObject<HTMLDivEleme
     },
     []
   )
-  const onScroll = (): void => {
+  const onScroll = useCallback((): void => {
     if (ref.current !== null) top.current = ref.current.scrollTop
+  }, [])
+  const at = useCallback((): number => ref.current?.scrollTop ?? top.current, [])
+  const jump = useCallback((next: string | null, place: number): void => {
+    want.current = { item: next, top: place }
+  }, [])
+  return useMemo(() => ({ ref, onScroll, top: at, jump }), [onScroll, at, jump])
+}
+
+interface TrailArgs {
+  plan: PlanMemory
+  setPlan: (next: PlanMemory) => void
+  /** The planned item's name as drawn, for the Back button of the plan that replaces it. */
+  name: string | null
+  back: { label: string; go: () => void }
+  scroll: PlanScroll
+}
+
+interface PlanTrailNav {
+  /** The Back button: to the plan the recipe button left, else out of the planner. */
+  back: { label: string; go: () => void }
+  /** The section's doors with the recipe button taken here; null outside the provider (plain names). */
+  doors: TradeskillDoors | null
+  /** A fresh choice from the search: the way back starts again. */
+  reset: () => void
+}
+
+/** The planner's own way back through the plans the recipe button opened (the header says why). */
+function usePlanTrailNav({ plan, setPlan, name, back, scroll }: TrailArgs): PlanTrailNav {
+  const outer = useDoors()
+  const [trail, setTrail] = usePlanTrail()
+  const prev = trail.at(-1) ?? null
+  const stepBack = (): boolean => {
+    if (prev === null) return false
+    setTrail(trail.slice(0, -1))
+    setPlan(prev.plan)
+    scroll.jump(prev.plan.item, prev.top)
+    return true
   }
-  return { ref, onScroll }
+  useBackTarget(stepBack)
+  const doors = useMemo((): TradeskillDoors | null => {
+    if (outer === null) return null
+    const open = (target: PlanTarget): void => {
+      // The item on screen (a material made from itself): only its recipe changes, nothing to come back to.
+      if (plan.item !== null && name !== null && target.key !== plan.item) {
+        setTrail(pushPlanTrail(trail, { plan, name, top: scroll.top() }))
+        scroll.jump(target.key, 0)
+      }
+      setPlan(withItem(plan, target.key, target.id ?? null))
+    }
+    return { ...outer, onPlanRecipe: open }
+  }, [outer, plan, setPlan, name, trail, setTrail, scroll])
+  const reset = (): void => {
+    if (trail.length > 0) setTrail([])
+  }
+  const button = prev === null ? back : { label: `Back to ${prev.name}`, go: () => void stepBack() }
+  return { back: button, doors, reset }
 }
 
 export interface PlannerProps {
@@ -85,28 +164,33 @@ export function Planner({ index, eraOnly, plan, setPlan, back, onOpenBench, rest
   const { facts, deps } = usePlanFacts(index, eraOnly)
   const [query, setQuery] = usePlanSearch()
   const search = usePlanSearchState(deps, eraOnly, query)
-  const scroll = usePlanScroll(restoreTop)
+  const scroll = usePlanScroll(restoreTop, plan.item)
   const recipes = useMemo(() => (plan.item === null ? [] : itemRecipes(deps, plan.item)), [deps, plan.item])
   const recipe = pickRecipe(recipes, plan.recipe)
+  const trail = usePlanTrailNav({ plan, setPlan, name: recipe?.item ?? null, back, scroll })
   const onPlan = (choice: PlanChoice): void => {
     setQuery('')
+    trail.reset()
     setPlan(withItem(plan, choice.key))
   }
+  const body = (
+    <Box ref={scroll.ref} onScroll={scroll.onScroll} sx={{ flexGrow: 1, minHeight: 0, overflow: 'auto', overscrollBehavior: 'contain' }} data-testid="tradeskill-plan-scroll">
+      <PlanSearchResults state={search} eraOnly={eraOnly} onPlan={onPlan} hint={recipe === null} />
+      {!search.typed && recipe !== null && (
+        <ItemPlan recipe={recipe} recipes={recipes} deps={deps} facts={facts} levels={levels} plan={plan} setPlan={setPlan} onOpenBench={onOpenBench} />
+      )}
+    </Box>
+  )
   return (
     <Stack spacing={1} sx={{ flexGrow: 1, minHeight: 0 }} data-testid="tradeskill-planner">
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 0.5, flexShrink: 0 }}>
-        <Button size="small" startIcon={<ArrowBackIcon />} onClick={back.go} data-testid="tradeskill-plan-back">
-          {back.label}
+        <Button size="small" startIcon={<ArrowBackIcon />} onClick={trail.back.go} data-testid="tradeskill-plan-back">
+          {trail.back.label}
         </Button>
         <Typography variant="h6">Make an item</Typography>
         <PlanSearchBox query={query} onQuery={setQuery} state={search} />
       </Stack>
-      <Box ref={scroll.ref} onScroll={scroll.onScroll} sx={{ flexGrow: 1, minHeight: 0, overflow: 'auto', overscrollBehavior: 'contain' }} data-testid="tradeskill-plan-scroll">
-        <PlanSearchResults state={search} eraOnly={eraOnly} onPlan={onPlan} hint={recipe === null} />
-        {!search.typed && recipe !== null && (
-          <ItemPlan recipe={recipe} recipes={recipes} deps={deps} facts={facts} levels={levels} plan={plan} setPlan={setPlan} onOpenBench={onOpenBench} />
-        )}
-      </Box>
+      <DoorsProvider value={trail.doors}>{body}</DoorsProvider>
     </Stack>
   )
 }

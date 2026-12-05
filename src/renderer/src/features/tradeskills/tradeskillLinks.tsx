@@ -6,6 +6,13 @@
 //          about that item (Home's "Your plan", a tile's "Next", a recipe table row), the click
 //          does that instead (`act`), and the hover card stays (owner, 2026-11-20: "clicking the
 //          item next to Your plan should take me to the plan").
+//   recipe A craftable item's name (one the recipe book makes, whatever its era) is followed by a
+//          small tradeskill icon that opens that item's recipe in Make an item (owner, 2026-12-04:
+//          "Sometimes I want to go to the tradeskill for an item, not to the item page"). The name
+//          still opens the item page. Not drawn beside a name that has an action of its own
+//          (`act`), nor where the caller says the recipe is already the one open (`recipe={false}`:
+//          the plan's head, the picked recipe's head with its "Plan this item", a search result
+//          with its Plan button). This section only, until the owner has seen it.
 //   mob    `CellLink` to the mob's page, resolved by `gear/dropLinks.dropMobTarget`.
 //   zone   `CellLink` to the Maps tab when `dropZoneTarget` resolves the spelling; plain text when
 //          it refuses (`Various`), never a nearest guess.
@@ -15,10 +22,11 @@
 //
 // The doors are the app router's own openers, handed down once through a context.
 
-import { createContext, useContext, type JSX } from 'react'
-import { Box } from '@mui/material'
+import { createContext, useContext, type JSX, type MouseEvent } from 'react'
+import { Box, IconButton } from '@mui/material'
+import ConstructionIcon from '@mui/icons-material/Construction'
 import type { ZoneShort } from '@shared/maps'
-import type { ItemSource } from '@shared/itemSources'
+import { sourceItemKey, type ItemSource } from '@shared/itemSources'
 import { merchantEntry, merchantIndex, type MerchantIndex } from '@shared/tradeskillMerchant'
 import { CellLink } from '../../lib/CellLink'
 import { ItemIcon } from '../../lib/ItemIcon'
@@ -41,9 +49,23 @@ export interface TradeskillDoors {
   onOpenGearSearch: (text: string) => void
   /** The Maps tab at a mob's pin, with a Back to this section (App's `openMapAt`). */
   onOpenMapAt: (focus: MapFocus) => void
-  /** The section's own "Make an item" screen on a recipe's item (TradeskillsView). */
-  onPlanRecipe: (recipe: { key: string; id: string }) => void
+  /** The section's own "Make an item" screen on an item (TradeskillsView); on that recipe of it when `id` names one. */
+  onPlanRecipe: (recipe: PlanTarget) => void
+  /** Whether the recipe book holds a recipe that makes the item (by its key): its name then wears the recipe button. */
+  canPlan: (key: string) => boolean
 }
+
+/** An item to plan: its key (`BookRecipe.key`), and which of its recipes when the caller knows. */
+export interface PlanTarget {
+  key: string
+  id?: string
+}
+
+/**
+ * Which recipe the button after an item's name opens: absent, the item's own, found by its name;
+ * a target to name the key (a material's, which the book resolved) or the recipe; `false` for none.
+ */
+export type RecipeAsk = PlanTarget | false
 
 const DoorsContext = createContext<TradeskillDoors | null>(null)
 
@@ -54,13 +76,77 @@ export function useDoors(): TradeskillDoors | null {
   return useContext(DoorsContext)
 }
 
+const RECIPE_TIP = 'Open recipe'
+
+const RECIPE_BUTTON_SX = {
+  p: 0.25,
+  flexShrink: 0,
+  color: 'text.secondary',
+  '&:hover': { color: 'primary.main' },
+  '& .MuiSvgIcon-root': { fontSize: 14 }
+} as const
+
+/**
+ * The small tradeskill icon after a craftable item's name: Make an item on that item. Nothing
+ * outside the section's provider, or for an item no recipe makes. The click stops here, so a row
+ * the name sits in (a recipe table line, a route step) does not also take it.
+ */
+export function RecipeButton({ name, ask }: { name: string; ask?: PlanTarget }): JSX.Element | null {
+  const doors = useContext(DoorsContext)
+  const target: PlanTarget = ask ?? { key: sourceItemKey(name) }
+  if (doors?.canPlan(target.key) !== true) return null
+  return (
+    <Tooltip title={RECIPE_TIP}>
+      <IconButton
+        size="small"
+        aria-label={`Open the recipe for ${name}`}
+        data-testid="tradeskill-recipe-open"
+        onClick={(e: MouseEvent) => {
+          e.stopPropagation()
+          doors.onPlanRecipe(target)
+        }}
+        sx={RECIPE_BUTTON_SX}
+      >
+        <ConstructionIcon />
+      </IconButton>
+    </Tooltip>
+  )
+}
+
+/**
+ * Words that open a recipe in Make an item: the "Made with: <skill> · trivial N · <container>"
+ * line under a made material. Plain words outside the section's provider.
+ */
+export function RecipeTextLink({ text, target }: { text: string; target: PlanTarget }): JSX.Element {
+  const doors = useContext(DoorsContext)
+  if (doors === null) return <>{text}</>
+  return (
+    <Tooltip title={RECIPE_TIP}>
+      <span data-testid="tradeskill-recipe-text-link">
+        <CellLink
+          text={text}
+          onOpen={() => {
+            doors.onPlanRecipe(target)
+          }}
+        />
+      </span>
+    </Tooltip>
+  )
+}
+
 /**
  * An item name. Outside a provider it is the same name with its card and no click. With `act`
- * the click does that instead of opening the item's Loot page.
+ * the click does that instead of opening the item's Loot page. Without one, a craftable item's
+ * name is followed by its recipe button (`recipe`, above).
  */
-export function ItemLink({ name, bold, act }: { name: string; bold?: boolean; act?: () => void }): JSX.Element {
+export function ItemLink({ name, bold, act, recipe }: { name: string; bold?: boolean; act?: () => void; recipe?: RecipeAsk }): JSX.Element {
   const doors = useContext(DoorsContext)
-  return <DonorName name={name} bold={bold} card onOpen={act ?? doors?.onOpenLoot} />
+  return (
+    <>
+      <DonorName name={name} bold={bold} card onOpen={act ?? doors?.onOpenLoot} />
+      {act === undefined && recipe !== false && <RecipeButton name={name} ask={recipe} />}
+    </>
+  )
 }
 
 const LABEL_SX = { display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 } as const
@@ -76,12 +162,20 @@ const WRAP_SX = {
   '& [data-testid="planner-donor-name"]': { whiteSpace: 'normal', overflow: 'visible', textOverflow: 'clip', overflowWrap: 'anywhere' }
 } as const
 
+interface ItemLabelProps {
+  name: string
+  bold?: boolean
+  wrap?: boolean
+  act?: () => void
+  recipe?: RecipeAsk
+}
+
 /** An item's icon and name on one line; with `wrap`, on as many lines as the name takes. */
-export function ItemLabel({ name, bold, wrap, act }: { name: string; bold?: boolean; wrap?: boolean; act?: () => void }): JSX.Element {
+export function ItemLabel({ name, bold, wrap, act, recipe }: ItemLabelProps): JSX.Element {
   return (
     <Box sx={wrap === true ? WRAP_SX : LABEL_SX}>
       <ItemIcon name={name} />
-      <ItemLink name={name} bold={bold} act={act} />
+      <ItemLink name={name} bold={bold} act={act} recipe={recipe} />
     </Box>
   )
 }

@@ -8,7 +8,6 @@
 
 import { memo, type JSX } from 'react'
 import { zoneMark, type ZoneMark } from '@shared/worldMap/layout'
-import type { LevelHere } from '@shared/worldMap/layers'
 import { PORT_CLASSES, type PortClass, type PortsHere } from '@shared/worldMap/ports'
 import { ITEM_PORT_KINDS, type ItemPortKind, type ItemPortsHere } from '@shared/worldMap/itemPorts'
 import type { ZoneDraw } from '@shared/worldMap/scene'
@@ -21,9 +20,6 @@ const arc = (r: number, frac: number): string => {
   const C = 2 * Math.PI * r
   return `${f(C * frac)} ${f(C)}`
 }
-
-/** The Where to level ring's colour per fit (the Leveling tab's chip colours). */
-const FIT_RING: Readonly<Record<LevelHere['fit'], string>> = { even: '#5fbf72', hard: '#e0a94a', green: '#9aa0ab', deadly: '#e07a6a' }
 
 interface Ctx {
   k: number
@@ -153,8 +149,8 @@ function LayerMarks({ z, ctx }: { z: ZoneDraw; ctx: Ctx }): JSX.Element | null {
   const sk = Math.sqrt(ctx.k)
   return (
     <>
-      {z.level !== undefined && <circle r={r + 11 / sk} fill="none" stroke={FIT_RING[z.level.fit]} strokeWidth={2.4 / sk} strokeOpacity={0.85} strokeDasharray={z.level.best === undefined ? undefined : `${f(5 / sk)} ${f(3 / sk)}`} data-testid="world-level-ring" data-fit={z.level.fit} />}
-      {z.level?.best !== undefined && <Badge text={`★${String(z.level.best)}`} x={0} y={r + 18 / sk} fill="#5fbf72" txt="#0f1115" ctx={ctx} />}
+      {z.level !== undefined && <circle r={r + 11 / sk} fill="none" stroke={ctx.theme.fit[z.level.fit]} strokeWidth={2.4 / sk} strokeOpacity={0.85} strokeDasharray={z.level.best === undefined ? undefined : `${f(5 / sk)} ${f(3 / sk)}`} data-testid="world-level-ring" data-fit={z.level.fit} />}
+      {z.level?.best !== undefined && <Badge text={`★${String(z.level.best)}`} x={0} y={r + 18 / sk} fill={ctx.theme.best} txt="#0f1115" ctx={ctx} />}
       {z.ports !== undefined && <PortMarks ports={z.ports} r={r} ctx={ctx} />}
       {z.items !== undefined && <ItemMarks items={z.items} r={r} ctx={ctx} />}
       {z.wish !== undefined && z.wish.length > 0 && <Badge text={`♥${String(z.wish.length)}`} x={-(big ? z.p.r * 0.72 : 7)} y={-(big ? z.p.r * 0.72 : 7)} fill="#b39ddb" txt="#15130d" ctx={ctx} />}

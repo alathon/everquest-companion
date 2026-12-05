@@ -13,6 +13,8 @@
 // Every item is the section's standard item link. A leaf says where it comes from with the recipe
 // panel's own lines (`RecipePanel.WhereCell`): the wiki's source words, drop mobs and zones,
 // forage zones, the player's last merchant and price, the guide's merchant with zone and loc.
+// A material some recipe makes has the recipe button after its name, and its "Made with" line is
+// a link too: both open that recipe as the plan (Planner.tsx keeps the way back).
 
 import type { JSX } from 'react'
 import { Box, Paper, Typography } from '@mui/material'
@@ -21,7 +23,7 @@ import { closedText, madeWithText, type PlanNode, type PlanRecipe } from '@share
 import { DEPTH_INDENT, GRID_SX, NAME_INDENT, NUMBER_SX, OPEN_COL, ROW_SX, WHERE_SX, nameCell } from './materialGrid'
 import { GuideSourceLine, Have, MATERIAL_LINE } from './MaterialWhere'
 import { OpenToggle, WhereCell } from './RecipePanel'
-import { ItemLabel } from './tradeskillLinks'
+import { ItemLabel, RecipeTextLink, type PlanTarget } from './tradeskillLinks'
 import { WikiGapLine } from './WikiGap'
 
 /** What the reader can change in the tree. */
@@ -31,12 +33,17 @@ export interface TreeControls {
   setExpanded: (key: string, open: boolean) => void
 }
 
+/** The recipe a material's button opens: the one under its arrow when the tree opened one, else the item's first. */
+function nodeRecipe(node: PlanNode): PlanTarget {
+  return node.made === null ? { key: node.key } : { key: node.made.recipe.key, id: node.made.recipe.id }
+}
+
 /** A material's name: the standard item link, or the guide's own words when they name no wiki item. */
 function NodeName({ node }: { node: PlanNode }): JSX.Element {
   const tail = node.guide !== null ? guideMaterialTail(node.guide) : node.returned ? ' (returned)' : ''
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
-      {node.linked ? <ItemLabel name={node.name} /> : <Typography variant="body2">{node.name}</Typography>}
+      {node.linked ? <ItemLabel name={node.name} recipe={nodeRecipe(node)} /> : <Typography variant="body2">{node.name}</Typography>}
       {tail !== '' && (
         <Typography variant="caption" sx={{ color: 'text.secondary', ml: 0.5, flexShrink: 0 }}>
           {tail}
@@ -68,7 +75,7 @@ function MadeWhere({ node }: { node: PlanNode }): JSX.Element {
     <Box sx={{ minWidth: 0 }}>
       {node.bought && <WhereCell ingredient={node.ingredient} own={node.guide ?? undefined} />}
       <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', minWidth: 0 }} data-testid="tradeskill-plan-made-with">
-        {madeWithText(node)}
+        <RecipeTextLink text={madeWithText(node)} target={nodeRecipe(node)} />
       </Typography>
     </Box>
   )

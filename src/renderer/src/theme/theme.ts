@@ -1,5 +1,7 @@
-import { createTheme, alpha } from '@mui/material/styles'
+import { createTheme, alpha, type PaletteOptions, type Theme } from '@mui/material/styles'
 import { POPUP_MODIFIERS } from '../lib/popupBounds'
+// Relative, not `@shared/*`: a node test imports this file (tests/goodBad.test.mts).
+import { GOOD_BAD_COLORBLIND, GOOD_BAD_STANDARD, goodBadVars } from '../../../shared/goodBad'
 
 // Dark theme with an EQ-ish parchment/gold accent.
 //
@@ -7,21 +9,40 @@ import { POPUP_MODIFIERS } from '../lib/popupBounds'
 // PALETTE TOKENS (primary.main, common.white), so the palette has to exist as a
 // resolved object before the components block can read it. `base` is that
 // palette; `theme` is `base` + component overrides.
-const base = createTheme({
-  palette: {
-    mode: 'dark',
-    background: { default: '#0f1115', paper: '#171a21' },
-    primary: { main: '#d9b25f' }, // muted gold
-    secondary: { main: '#6fb3d2' },
-    success: { main: '#5fbf72' },
-    warning: { main: '#e0a94a' }
-  },
-  shape: { borderRadius: 8 },
-  typography: {
-    fontFamily: 'Inter, Segoe UI, Roboto, system-ui, sans-serif',
-    h6: { fontWeight: 700 }
-  }
-})
+//
+// TWO PALETTES, ONE SWITCH (Preferences > Appearance > Colorblind-friendly colours, owner
+// 2026-12-04; shared/goodBad.ts). The standard palette is exactly the one this theme always had:
+// `error` is left to MUI's own dark default (red 500, with its red 300 / red 700 variants), so a
+// player who never touches the switch sees no change. The colorblind palette swaps the three
+// good / bad tokens for Okabe-Ito blue, orange and yellow, and every `success.*`, `error.*`,
+// `warning.*` and `color="success|error|warning"` in the app follows with no edit of its own.
+const STANDARD_PALETTE: PaletteOptions = {
+  success: { main: GOOD_BAD_STANDARD.good },
+  warning: { main: GOOD_BAD_STANDARD.warn }
+}
+const COLORBLIND_PALETTE: PaletteOptions = {
+  success: { main: GOOD_BAD_COLORBLIND.good },
+  error: { main: GOOD_BAD_COLORBLIND.bad },
+  warning: { main: GOOD_BAD_COLORBLIND.warn }
+}
+
+function basePalette(colorblind: boolean): Theme {
+  return createTheme({
+    palette: {
+      mode: 'dark',
+      background: { default: '#0f1115', paper: '#171a21' },
+      primary: { main: '#d9b25f' }, // muted gold
+      secondary: { main: '#6fb3d2' },
+      ...(colorblind ? COLORBLIND_PALETTE : STANDARD_PALETTE)
+    },
+    shape: { borderRadius: 8 },
+    typography: {
+      fontFamily: 'Inter, Segoe UI, Roboto, system-ui, sans-serif',
+      h6: { fontWeight: 700 }
+    }
+  })
+}
+const base = basePalette(false)
 
 /**
  * App-wide scrollbars. Applied through CssBaseline (mounted in main.tsx).
@@ -136,11 +157,31 @@ const popupBounds = {
   MuiPopper: { defaultProps: { modifiers: POPUP_MODIFIERS } }
 }
 
-export const theme = createTheme(base, {
-  components: {
-    MuiCssBaseline: {
-      styleOverrides: { ...scrollbars, ...tooltipAnchors }
-    },
-    ...popupBounds
+/** The whole theme for one look. The colorblind look also puts shared/goodBad.ts's custom
+ *  properties on `:root`, so a `goodBadVar` colour outside the tokens follows it too. */
+function makeTheme(colorblind: boolean): Theme {
+  const vars = goodBadVars(colorblind)
+  return createTheme(colorblind ? basePalette(true) : base, {
+    components: {
+      MuiCssBaseline: {
+        styleOverrides: { ...scrollbars, ...tooltipAnchors, ...(colorblind ? { ':root': vars } : {}) }
+      },
+      ...popupBounds
+    }
+  })
+}
+
+const themes = new Map<boolean, Theme>()
+
+/** The theme for the player's look, built once per look (main.tsx's AppThemeProvider asks). */
+export function themeFor(colorblind: boolean): Theme {
+  let t = themes.get(colorblind)
+  if (t === undefined) {
+    t = makeTheme(colorblind)
+    themes.set(colorblind, t)
   }
-})
+  return t
+}
+
+/** The standard look. */
+export const theme = themeFor(false)

@@ -39,16 +39,20 @@ function withList(memory: PlanMemory, expanded: readonly string[]): PlanMemory {
   return expanded.length > 0 ? { ...rest, expanded } : rest
 }
 
+/** A parsed stored plan, or `NO_PLAN` for anything that is not an object. */
+function planOf(stored: unknown): PlanMemory {
+  if (typeof stored !== 'object' || stored === null) return NO_PLAN
+  const { item, recipe, count, expanded } = stored as Record<string, unknown>
+  const key = asKey(item)
+  if (key === null) return { ...NO_PLAN, count: clampCount(count) }
+  return withList({ item: key, recipe: asKey(recipe), count: clampCount(count) }, asKeys(expanded))
+}
+
 /** The stored plan, or `NO_PLAN` for anything unreadable. Fields of older builds are dropped. */
 export function parsePlanMemory(raw: string | null): PlanMemory {
   if (raw === null) return NO_PLAN
   try {
-    const stored: unknown = JSON.parse(raw)
-    if (typeof stored !== 'object' || stored === null) return NO_PLAN
-    const { item, recipe, count, expanded } = stored as Record<string, unknown>
-    const key = asKey(item)
-    if (key === null) return { ...NO_PLAN, count: clampCount(count) }
-    return withList({ item: key, recipe: asKey(recipe), count: clampCount(count) }, asKeys(expanded))
+    return planOf(JSON.parse(raw))
   } catch {
     return NO_PLAN
   }
@@ -72,4 +76,51 @@ export function withCount(memory: PlanMemory, raw: unknown): PlanMemory {
 export function withExpanded(memory: PlanMemory, key: string, open: boolean): PlanMemory {
   const others = (memory.expanded ?? []).filter((k) => k !== key)
   return withList(memory, open ? [...others, key].slice(-MAX_EXPANDED) : others)
+}
+
+// ---- the way back through recipes opened from a plan -------------------------------------------
+
+/**
+ * One step back in Make an item: the plan as it stood when the recipe button beside a name in it
+ * opened another item (owner, 2026-12-04: "Sometimes I want to go to the tradeskill for an item"),
+ * the item's name for the Back button, and where the plan was scrolled.
+ */
+export interface PlanTrailEntry {
+  plan: PlanMemory
+  name: string
+  top: number
+}
+
+/** How many steps back are kept; the oldest goes first. */
+export const MAX_PLAN_TRAIL = 20
+
+function trailEntryOf(stored: unknown): PlanTrailEntry | null {
+  if (typeof stored !== 'object' || stored === null) return null
+  const { plan, name, top } = stored as Record<string, unknown>
+  const memory = planOf(plan)
+  const label = asKey(name)
+  if (memory.item === null || label === null) return null
+  return { plan: memory, name: label, top: typeof top === 'number' && Number.isFinite(top) && top > 0 ? top : 0 }
+}
+
+/** The stored trail, oldest first; anything unreadable is dropped, and a store that is not a list is no trail. */
+export function parsePlanTrail(raw: string | null): PlanTrailEntry[] {
+  if (raw === null) return []
+  try {
+    const stored: unknown = JSON.parse(raw)
+    if (!Array.isArray(stored)) return []
+    const out: PlanTrailEntry[] = []
+    for (const entry of stored.slice(-MAX_PLAN_TRAIL)) {
+      const kept = trailEntryOf(entry)
+      if (kept !== null) out.push(kept)
+    }
+    return out
+  } catch {
+    return []
+  }
+}
+
+/** The trail with one more step on its end, the oldest dropped past `MAX_PLAN_TRAIL`. */
+export function pushPlanTrail(trail: readonly PlanTrailEntry[], entry: PlanTrailEntry): PlanTrailEntry[] {
+  return [...trail, entry].slice(-MAX_PLAN_TRAIL)
 }

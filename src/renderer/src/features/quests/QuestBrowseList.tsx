@@ -1,22 +1,23 @@
-// quests/QuestBrowseList.tsx — the result rows under sortable headers: pin star, name with its mini
+// quests/QuestBrowseList.tsx — the result rows under sortable headers: favorite star, name with its mini
 // labels and a subtitle (rewards, the last always named, or "Item: X" when the search hit an item), start zone and giver, level, classes, and the
 // plan button. On a narrow window a row keeps the name, the level and the plan button, as the
 // mockup's phone layout does.
 //
-// TWO CONTROLS, TWO JOBS. The star PINS a quest to the top of this list (Malkil's ask); it is not the
+// TWO CONTROLS, TWO JOBS. The star makes a quest a FAVORITE, which keeps it at the top of this list
+// (Malkil's ask, built as the "pin"; the owner's word for it, 2026-12-04, is favorite: one stored list,
+// shared/quests/questFavorites.ts, the same star on the quest page and the Factions tab); it is not the
 // plan. The plan button at the row's end (owner, relayed 2026-12-02: add a quest to "my quests I'm
 // working on" straight from the row) is the quest page's own "＋ Add to plan" / "✓ In plan" button in
 // the same words: the same explicit add / remove, held back while progress is still loading.
 
 import { type JSX, memo } from 'react'
-import { Box, Button, ButtonBase, IconButton, Typography } from '@mui/material'
-import StarIcon from '@mui/icons-material/Star'
-import StarBorderIcon from '@mui/icons-material/StarBorder'
+import { Box, Button, ButtonBase, Typography } from '@mui/material'
 import { questClassesLabel, type QuestBrowseRow } from '@shared/quests/questBrowse'
 import { questRewardLine, type QuestSortKey } from '@shared/quests/questBrowseSort'
 import { SortLabel } from '../../lib/SortHeadCell'
 import type { ColumnSortState } from '../../lib/useTableSort'
 import { questHereWhy } from '@shared/quests/questHere'
+import { QuestFavoriteStar } from './QuestFavoriteStar'
 import { QuestItemText } from './QuestItemText'
 import { MiniLabel } from './questUi'
 import { QuestPlanButton, QUEST_PLAN_BUTTON_WIDTH } from './QuestPlanButton'
@@ -102,6 +103,7 @@ interface RowProps {
   /** progress has not arrived: a click now could be lost or inverted */
   busy: boolean
   onOpen: (page: string) => void
+  /** favorite the quest, or take it off favorites (the stored pin) */
   onTogglePin: (page: string) => void
   onTogglePlan: (page: string, planned: boolean) => void
 }
@@ -111,17 +113,7 @@ const Row = memo(function Row({ row, planned, busy, onOpen, onTogglePin, onToggl
   const dim = { fontSize: 12, color: 'text.secondary' }
   return (
     <Box data-testid="quests-row" data-page={q.page} sx={{ display: 'grid', gridTemplateColumns: OUTER, gap: 1.5, alignItems: 'center', px: 1.5, borderBottom: 1, borderColor: 'divider', opacity: row.lock === undefined ? 1 : 0.55, '&:hover': { bgcolor: 'background.paper' } }}>
-      <IconButton
-        size="small"
-        onClick={() => onTogglePin(q.page)}
-        aria-label={row.pinned ? `Unpin ${q.name} from the top of the list` : `Pin ${q.name}: keep it at the top of the list`}
-        aria-pressed={row.pinned}
-        title={row.pinned ? 'Pinned: click to unpin it from the top of the list' : 'Pin: keep this quest at the top of the list (not the plan)'}
-        data-testid="quests-pin"
-        sx={{ color: row.pinned ? 'primary.main' : 'text.disabled' }}
-      >
-        {row.pinned ? <StarIcon fontSize="small" /> : <StarBorderIcon fontSize="small" />}
-      </IconButton>
+      <QuestFavoriteStar name={q.name} on={row.pinned} busy={busy} onToggle={() => onTogglePin(q.page)} testId="quests-pin" />
       <ButtonBase onClick={() => onOpen(q.page)} sx={{ display: 'block', textAlign: 'left', py: 1, minWidth: 0 }}>
         <Box sx={{ display: 'grid', gridTemplateColumns: COLUMNS, gap: 1.5, alignItems: 'center' }}>
           <Box sx={{ minWidth: 0 }}>
