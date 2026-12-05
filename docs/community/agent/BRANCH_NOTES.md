@@ -5143,6 +5143,20 @@ what a later change must know. Each fix has a unit test that failed before it.
   "past estimate" with time still on the bar. Not changed; needs an owner yes.
 - Tests over the committed catalog must not pin a wiki duration: `duration_choice.rs` reads the
   row's own number and asserts the source.
+- A landing with no cast line still opens nothing (`buff_landing.rs admit_landing` rule 4,
+  `buffTrust.ts` "THE DEFAULT IS YOU AND NOBODY ELSE"; pinned by `apostrophe_anchor.rs`
+  `without_a_cast_line_the_same_landing_still_opens_nothing`). So an instant item click (Ro's
+  Breath gives Shield of Lava with no cast line) shows no row. Fork PR #23's second half would
+  draw a unique beneficial self landing as caster `Unknown source` that never teaches a duration;
+  HELD for the owner's decision (2026-12-04), not on the trunk. To bring it back: `git diff
+  91ecfb2b7^ 91ecfb2b7 -- engine/crates/fold src/shared/buffTrust.ts src/shared/buffTypes.ts
+  tests/fixtures/shield-lava-potion.log` (the PR's one commit, kept in history by the
+  intake merge) applies on top of the Shield of Lava correction.
+- Shield of Lava's self landing is `by lava` (correction in `spellCorrectionsList.ts`, PR #23;
+  `tests/fixtures/shield-lava-cast.log`). Open, not corrected for want of a cast-anchored sample:
+  its third-person `Someone is enveloped in flame.` (also Shield of Flame, Inferno Shield) against
+  9,342 owner-log lines of `<T> is enveloped by flame.` and 0 of `in flame`; Boon of Immolation's
+  `in lava` (Kunark).
 
 ### Plane of Sky counts
 
