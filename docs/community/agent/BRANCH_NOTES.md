@@ -859,8 +859,11 @@ Traps
   separator sits INSIDE each span has no break point at all; inside the faction table's expanded cell it widened
   the whole table to 1,780 px in a 1,092 px pane. Keep the separator outside the nowrap span (FactionReceipt and
   the kill side cells do).
-- Factions: open (2026-12-04): the quests' "No loss I care about" still reads the Ignore marks only, while kills
-  also mute losses on factions not in the dump or at -2000; aligning the quests to the kills' rule waits on the owner.
+- Factions, "No loss I care about" (2026-12-04, owner via the coordinator): ONE predicate, `careReader`
+  (shared/factionKills.ts), built once in the controller and handed to the quest filter (`WorkFilters.care`),
+  the receipts (`ReceiptLinks.care`) and the kills. Free = marked Ignore (past spelling, `isIgnored`), not in the
+  dump, or at -2000. Never test `dontCare.has` for a cost again; the marks set stays for the Ignore column, its
+  sort and the toggles. "Around my level" is remembered (`eq.factions.aroundLevel`, `aroundOnOf`).
 - Achievements: the view id stays `slayer`. `achievements:book` is read on demand and never stored. Mob race
   from the wiki `|race` field (`scripts/gen-mob-races.mts`), mob factions likewise
   (`gen-mob-factions.mts`). Open: `Obtain <Item>` lines link nowhere; picks are per machine, not
@@ -2221,12 +2224,13 @@ Laws
   every word of X). Unsure is kept: an unknown shape is a note. Dropped words are never lost: a linked step keeps its
   whole line as its words; an advice line or an act's tail that only told the story joins the step's folded page
   lines (`FoldedAdvice.notes`, "The page says"). `storyVerdict` says why (story / fact / news / plain), for
-  measuring. AI label: `questStepLineRole` takes a stated `'story'` (`QuestStatedRole`) and drops the whole line
-  before the rules; `QuestStep.role` itself stays action / advice, because the review's `ReaderStep` shares it and
-  its schema takes only those two (widening it alone breaks `tsc` in scripts/sources); both widen together when
-  READER.md gains `story`. A reader's `advice` does NOT beat the filter today,
-  because READER.md files narrative lines under `advice`; once READER.md has `story`, `advice` should win over the
-  filter (QUEST_REVIEW.md "Story lines"). Measured 2026-12-04: 76 fold-made notes, 15 dropped (Nomsoe, Rodgar,
+  measuring. AI label (since 2026-12-04, READER.md tells story from advice): `questStepLineRole` takes a stated
+  `'story'` and drops the whole line before the rules; a stated `'advice'` keeps its whole line as its note,
+  UNSIFTED (`heldWords`, `stated`): the reader's judgement wins on a line it labelled. `QuestStep.role` and the
+  review's `ReaderStep.role` are one type (`STEP_ROLES`). A reader's `note` (a fact it took out of the story) is
+  shown as written, never sifted. Readers now keep `text` to the act, but an override's paired steps keep the
+  RULES' text (`toOverrideSteps`), so the filter still serves those and rule-read pages (QUEST_REVIEW.md "Story
+  lines": after the re-read of the 12 pages it cuts 34 sentences on other pages, 0 on them). Measured 2026-12-04: 76 fold-made notes, 15 dropped (Nomsoe, Rodgar,
   Flynn, Bidl, Filthy Towel, stolen, two Drolvarg replies, wanted poster, dust, the author, the Frayed Amulet
   hand-back, the Potion of Sorrow ask, Karg's "(narrative", Ranger's "LOTS of running around"), 0 graph edges moved
   (only notes and page lines change). Tests: `tests/questsStoryNote.test.mts`.

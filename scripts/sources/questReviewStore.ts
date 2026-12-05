@@ -7,6 +7,7 @@
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { joinNotes } from '../../src/shared/quests/questStepRole'
 import type { QuestDetail, QuestDetailIndex, QuestStep } from '../../src/shared/quests/types'
 import { compareReading, rulesHash, sortedJson } from './questReviewCompare'
 import type { Comparison, DiffField } from './questReviewCompare'
@@ -220,24 +221,33 @@ export function applyQuestReviews(details: QuestDetailIndex, reviews: readonly Q
   return res
 }
 
+/** One reading step's label and note onto its paired pack step: the step's own `role` stands, the notes join. */
+function withReadingLabel(s: QuestStep, read: ReaderStep): QuestStep {
+  const withRole = read.role === undefined || s.role !== undefined ? s : { ...s, role: read.role }
+  const note = read.note === undefined ? withRole.note : joinNotes(withRole.note, read.note)
+  return note === withRole.note ? withRole : { ...withRole, note }
+}
+
 /**
- * A stored reading's `role` labels (READER.md: a line with nothing to link is an action or advice) onto
- * the final steps it pairs with (the same pairing an override's ids use), read at the page's current
- * revision only. A step's own `role` stands. Never an override and never compared: the app reads the
- * label before its own rules (src/shared/quests/questStepRole.ts). PURE: `details` is not modified.
+ * A stored reading's `role` labels (READER.md: a line with nothing to link is an action, advice or story)
+ * and `note`s (a fact the reader took out of the page's story, validated like a warn) onto the final steps
+ * it pairs with (the same pairing an override's ids use), read at the page's current revision only. A
+ * step's own `role` stands; a note joins the step's own (`joinNotes`: one fact said once). Never an
+ * override and never compared: the app reads the label before its own rules and shows the note as written
+ * (src/shared/quests/questStepRole.ts). PURE: `details` is not modified.
  */
 export function withReadingRoles(details: QuestDetailIndex, reviews: readonly QuestReview[], revs: Readonly<Record<string, number>>): QuestDetailIndex {
   const out: QuestDetailIndex = { ...details }
   for (const r of reviews) {
     const read = r.reading?.steps
     const d = out[r.page] as QuestDetail | undefined
-    if (!read?.some((s) => s.role !== undefined) || !d?.steps || r.pageRev !== revs[String(r.pageid)]) continue
+    if (!read?.some((s) => s.role !== undefined || s.note !== undefined) || !d?.steps || r.pageRev !== revs[String(r.pageid)]) continue
     const steps = [...d.steps]
     let changed = false
     for (const [i, j] of compareReading({ steps: read }, d).pairs) {
-      const role = read[i].role
-      if (role === undefined || steps[j].role !== undefined) continue
-      steps[j] = { ...steps[j], role }
+      const next = withReadingLabel(steps[j], read[i])
+      if (next === steps[j]) continue
+      steps[j] = next
       changed = true
     }
     if (changed) out[r.page] = { ...d, steps }

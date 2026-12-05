@@ -144,3 +144,20 @@ test("a stored reading's action / advice labels ride onto the steps they pair wi
   // another revision: no label
   assert.equal(withReadingRoles(DETAILS, [{ ...agrees, pageRev: 1 }], REVS)[PAGE].steps?.[paired].role, undefined)
 })
+
+test("a stored reading's notes ride onto the steps they pair with, joined to the step's own, never as an override", () => {
+  const base = override()
+  const reading = lenkaReading()
+  reading.steps = reading.steps.map((s, i) => (i === 2 ? { ...s, note: 'on the docks' } : s))
+  const agrees: QuestReview = { ...base, verdict: 'agrees', override: undefined, reading }
+  assert.deepEqual(compareReading(reading, LENKA_RULES).differences, compareReading(lenkaReading(), LENKA_RULES).differences, 'a note is no reading of the rules')
+  const paired = compareReading(reading, LENKA_RULES).pairs.get(2)
+  assert.ok(paired !== undefined)
+  assert.equal(withReadingRoles(DETAILS, [agrees], REVS)[PAGE].steps?.[paired].note, 'on the docks')
+  // the step's own note stays first; the same fact is said once
+  const noted = { ...DETAILS, [PAGE]: { ...DETAILS[PAGE], steps: DETAILS[PAGE].steps?.map((s, i) => (i === paired ? { ...s, note: 'Be quick' } : s)) } }
+  assert.equal(withReadingRoles(noted, [agrees], REVS)[PAGE].steps?.[paired].note, 'Be quick. on the docks')
+  const same = { ...DETAILS, [PAGE]: { ...DETAILS[PAGE], steps: DETAILS[PAGE].steps?.map((s, i) => (i === paired ? { ...s, note: 'She waits on the docks' } : s)) } }
+  assert.equal(withReadingRoles(same, [agrees], REVS)[PAGE].steps?.[paired].note, 'She waits on the docks')
+  assert.equal(DETAILS[PAGE].steps?.[paired].note, undefined, 'the input is not modified')
+})

@@ -7,6 +7,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  AROUND_LEVEL_KEY,
+  aroundOnOf,
   careReader,
   factionKillCount,
   factionKillRows,
@@ -70,6 +72,14 @@ test('a loss costs you only on a faction in your dump, not marked Ignore, and no
   assert.deepEqual(care('Clan Kolbok'), { tone: 'mute', why: 'already at the bottom (-2000)' })
   assert.deepEqual(care('Splitpaw Clan'), { tone: 'mute', why: 'not in your faction dump' })
   assert.equal(care('HighCouncilofErudin').tone, 'loss', 'matched past spelling')
+  const receiptMark = careReader(DUMP, new Set([factionNameKey('HighCouncilofErudin')]))
+  assert.equal(receiptMark('High Council of Erudin').tone, 'mute', "a mark made on a receipt's spelling counts for the dump row")
+})
+
+test('"Around my level" is remembered under its own key, off unless it was stored on', () => {
+  assert.equal(AROUND_LEVEL_KEY, 'eq.factions.aroundLevel')
+  assert.equal(aroundOnOf('on'), true)
+  for (const raw of [null, '', 'off', 'true', '1']) assert.equal(aroundOnOf(raw), false, String(raw))
 })
 
 test('the kills: no loss you care about first, then the biggest gain, then the lowest level; out of era and lowering never', () => {

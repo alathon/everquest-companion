@@ -39,10 +39,11 @@ sometimes `witness`: lines from the player's own game log for this quest.
   reader's (READER.md, same folder): `kind`, `part`, `text`, `npc`, `zone`, `gives`, `receives`,
   `needs`, `gate`, `coin`, `say`, `optional`, `factions` (`faction`, `up`, `amount` when the receipt
   line states it), `warn` (a danger the page states for the step, in its own words, at most 100
-  characters, never advice), `role` (`action` or `advice`, only on a step naming no NPC or item; as
-  READER.md says). `sayLines` items: `npc`, `say`, `reply`.
+  characters, never advice), `note` (a fact for the step that is no danger, in its own words, at most
+  120 characters, never story), `role` (`action`, `advice` or `story`, only on a step naming no NPC or
+  item; as READER.md says). `text` is the act only (READER.md). `sayLines` items: `npc`, `say`, `reply`.
 - A faction change belongs on the step whose receipt lines the page pastes under it; one you cannot
-  tie to a step stays off every step. A warn made of words not on the page is dropped.
+  tie to a step stays off every step. A warn or note made of words not on the page is dropped.
 - `reason`: `prose` the facts are in sentences, not a fixed shape; `ambiguous` a line reads two
   ways; `contradiction` two lines disagree; `missing` the page leaves out a fact the steps need;
   `format` a template or list is broken. Required for `override` and `flagged`.

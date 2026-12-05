@@ -108,7 +108,8 @@ export interface QuestStep {
    *  (scripts/sources/questWarnTriage.ts) */
   warn?: string
   /** a plain tip the page states for this step that is no danger ("Duggin Scumber is a fast runner.",
-   *  "large Qeynos faction hits"): shown quietly, never with the danger mark */
+   *  "large Qeynos faction hits"), or a fact an AI reading took out of the page's story ("inside the Lion's
+   *  Mane", "at night only"): shown quietly, never with the danger mark */
   note?: string
   /** what to say at this step, without quotes */
   say?: string
@@ -116,10 +117,11 @@ export interface QuestStep {
   coin?: string
   /** a container the combine happens in, for `craft` */
   container?: string
-  /** a line with nothing to link: something the player does (`action`) or a caution or tip (`advice`,
-   *  shown as a step's quiet note, never a step). Stated only by an AI reading (plan Q4); absent, the
-   *  app's rules decide (questStepRole.ts). Outside `rulesHash`, like `note`. */
-  role?: 'action' | 'advice'
+  /** a line with nothing to link: something the player does (`action`), a caution or tip (`advice`,
+   *  shown as a step's quiet note, never a step), or only the page's story (`story`: no step, no note).
+   *  Stated only by an AI reading (plan Q4); absent, the app's rules decide (questStepRole.ts). Outside
+   *  `rulesHash`, like `note`. */
+  role?: 'action' | 'advice' | 'story'
 }
 
 /** One exchange of the start conversation. */

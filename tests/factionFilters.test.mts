@@ -65,7 +65,7 @@ const WORK: FactionWork = {
 
 const NO_SLOTS = new Map<string, never[]>()
 const f = (query: string, coinOnly = false, rewardsOnly = false): WorkFilters =>
-  ({ classes: [], slot: 'ANY', coinOnly, repeatableOnly: false, rewardsOnly, query, cleanOnly: false, dontCare: new Set() })
+  ({ classes: [], slot: 'ANY', coinOnly, repeatableOnly: false, rewardsOnly, query, cleanOnly: false, care: () => ({ tone: 'loss', why: '' }) })
 
 test('repeatable only keeps the marked raises and costs, and drops the unstated candidates', () => {
   const row = (name: string, repeatable: boolean): FactionQuestRef => ({

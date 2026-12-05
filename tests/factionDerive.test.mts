@@ -167,7 +167,7 @@ const NO_WORK_FILTERS = {
   rewardsOnly: false,
   repeatableOnly: false,
   cleanOnly: false,
-  dontCare: new Set<string>()
+  care: () => ({ tone: 'loss' as const, why: '' })
 } as const
 
 test('narrowDerived: an empty query is the base map itself', () => {
