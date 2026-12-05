@@ -29,6 +29,7 @@ import { socketTypeOf } from '../planner/normalize'
 import type { GearEffect, GearRow } from '../planner/gear'
 import type { EquipSlot } from '../planner/types'
 import { currentPicks, petPlan, planPool, placeText, wornCandidates, type PetCandidate, type PetPick, type PetWearRule, type PetWornRow } from './petPlan'
+import { socketSeats, type SocketSeat } from './petProcs'
 import type { PetMode, PetScoreContext } from './petScore'
 
 export type PetSocketKind = 'Focus' | 'Click' | 'Worn' | 'Proc'
@@ -77,40 +78,16 @@ export interface OwnedGem {
   host: GemHost | null
 }
 
-const SOCKET_ROW = /^(.*)-Slot(\d+)$/
 const BAG_ROW = /^(General |Bank|SharedBank)(\d+)-Slot(\d+)$/
 const BAG_WORD: Readonly<Record<string, string>> = { 'General ': 'Bag', Bank: 'Bank', SharedBank: 'Shared bank' }
 /** The lanes that are the character's own storage (petPlan's storage lanes). */
 const OWN_LANES = new Set(['worn', 'bags', 'bank', 'keyring'])
 
-/**
- * The rows that can carry sockets, by location: an item the gear index places in a slot. A bag is
- * not one, so a loose gem in bag slot 7 to 10 (`Bank1-Slot8`) is not read as that bag's socket,
- * which a bare `-SlotN` test would do. A location can name two cells (the dump writes `Ear`,
- * `Wrist`, `Fingers` and `Any Slot` twice), so each keeps its rows in dump order.
- */
-function hostRows(carry: readonly CarryRow[], byKey: ReadonlyMap<string, GearRow>): Map<string, CarryRow[]> {
-  const out = new Map<string, CarryRow[]>()
-  for (const c of carry) {
-    if (parseItemName(c.name).exaltation || (rowOf(c.name, byKey)?.slots.length ?? 0) === 0) continue
-    out.set(c.location, [...(out.get(c.location) ?? []), c])
-  }
-  return out
-}
-
-/** A socket row follows its host in the dump: the nearest host row above it with that location. */
-function hostAbove(rows: readonly CarryRow[] | undefined, line: number): CarryRow | undefined {
-  let best: CarryRow | undefined
-  for (const r of rows ?? []) if (r.line < line && (best === undefined || r.line > best.line)) best = r
-  return best
-}
-
-function gemHost(c: CarryRow, hosts: ReadonlyMap<string, readonly CarryRow[]>): GemHost | null {
-  const m = SOCKET_ROW.exec(c.location)
-  const kind = m ? KIND_OF_INDEX.get(Number(m[2])) : undefined
-  const host = m ? hostAbove(hosts.get(m[1]), c.line) : undefined
-  if (m === null || kind === undefined || host === undefined) return null
-  return { location: m[1], line: host.line, item: host.name, kind, worn: host.lane === 'worn' }
+/** The item a gem sits in (petProcs `socketSeats`: a bag is no host), or null when it is loose. */
+function gemHost(seat: SocketSeat | null): GemHost | null {
+  const kind = seat ? KIND_OF_INDEX.get(seat.index) : undefined
+  if (seat === null || kind === undefined) return null
+  return { location: seat.location, line: seat.host.line, item: seat.host.name, kind, worn: seat.host.lane === 'worn' }
 }
 
 function gemWhere(c: CarryRow, host: GemHost | null): string {
@@ -121,12 +98,12 @@ function gemWhere(c: CarryRow, host: GemHost | null): string {
 
 /** Every `(Exaltation)` copy in the character's own storage, socketed or loose. */
 export function ownedGems(carry: readonly CarryRow[], byKey: ReadonlyMap<string, GearRow>): OwnedGem[] {
-  const hosts = hostRows(carry, byKey)
+  const seatOf = socketSeats(carry, byKey)
   const out: OwnedGem[] = []
   for (const c of carry) {
     const p = parseItemName(c.name)
     if (!p.exaltation || !OWN_LANES.has(c.lane)) continue
-    const host = gemHost(c, hosts)
+    const host = gemHost(seatOf(c))
     out.push({ id: `gem:${String(c.line)}`, name: p.base, row: rowOf(c.name, byKey), where: gemWhere(c, host), host })
   }
   return out

@@ -7,6 +7,7 @@ import type { EquipSlot } from '../planner/types'
 import type { PetMode, PetScoreContext } from './petScore'
 import { petUse, planValue, type PetPick, type PetWearRule, type PetWornRow } from './petPlan'
 import { procSwapsFor, procTooHigh, type OwnedProcGem } from './petProcs'
+import type { ProcWorthOf } from './petProcWorth'
 
 export type PetDo = 'Keep' | 'Swap in' | 'Add'
 
@@ -67,13 +68,13 @@ export interface ProcSwap {
   gems: OwnedProcGem[]
 }
 
-export function procSwaps(picks: readonly PetPick[], gems: readonly OwnedProcGem[], petLevel: number | null): ProcSwap[] {
+export function procSwaps(picks: readonly PetPick[], gems: readonly OwnedProcGem[], petLevel: number | null, worthOf: ProcWorthOf): ProcSwap[] {
   if (petLevel === null) return []
   const out: ProcSwap[] = []
   for (const p of picks) {
     const proc = p.cand.proc
     if (proc === null || !procTooHigh(proc, petLevel) || (p.slot !== 'PRIMARY' && p.slot !== 'SECONDARY')) continue
-    out.push({ weapon: p.cand.label, proc: proc.effect, needs: proc.reqLevel ?? 0, gems: procSwapsFor(gems, petLevel).slice(0, 5) })
+    out.push({ weapon: p.cand.label, proc: proc.effect, needs: proc.reqLevel ?? 0, gems: procSwapsFor(gems, petLevel, worthOf).slice(0, 5) })
   }
   return out
 }

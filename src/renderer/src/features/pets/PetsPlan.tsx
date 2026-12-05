@@ -1,21 +1,24 @@
 // pets/PetsPlan.tsx: "Best gear from your storage": your slot count filled by the pet's own
 // score (Damage or Tank, shared/pets/petScore.ts), each pick against what the pet wears now, what
-// to take out, the give order, and the proc swaps a pet weapon needs.
+// to take out, the give order, and the proc swaps a pet weapon needs (best for the pet first,
+// shared/pets/petProcWorth.ts, the same order as the Exaltations proc card).
 
 import { useMemo, type JSX } from 'react'
 import { Box, FormControlLabel, Paper, Stack, Switch, Table, TableBody, TableCell, TableHead, TableRow, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { petSlotCount } from '@shared/pets/petFacts'
 import { goodBadVar } from '@shared/goodBad'
 import type { PetMode } from '@shared/pets/petScore'
-import { currentPicks, petPlan, planPool, planValue, wornCandidates } from '@shared/pets/petPlan'
+import { currentPicks, petPlan, placedOfPicks, planPool, planValue, wornCandidates } from '@shared/pets/petPlan'
 import { planIsCurrent, planRows, procSwaps, takeOuts, type PlanRow, type ProcSwap } from '@shared/pets/petPlanView'
 import { placeText } from '@shared/pets/petPlan'
+import { worthWords, type ProcWorthOf } from '@shared/pets/petProcWorth'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { Tooltip } from '../../lib/Tooltip'
 import { CopyPlace, ItemCell } from './petsBits'
 import { ExaltLink } from './PetExaltationsProcs'
+import { usePetProcScale, useProcWorth } from './PetExaltationsData'
 import type { PetsData } from './usePets'
 
 type PlanCol = 'order' | 'slot' | 'item' | 'from' | 'score' | 'vs' | 'todo'
@@ -83,19 +86,19 @@ function PlanTable({ rows, outs, petLevel }: { rows: PlanRow[]; outs: ReturnType
   )
 }
 
-function ProcSwaps({ swaps }: { swaps: ProcSwap[] }): JSX.Element | null {
+function ProcSwaps({ swaps, worthOf }: { swaps: ProcSwap[]; worthOf: ProcWorthOf }): JSX.Element | null {
   if (swaps.length === 0) return null
   return (
     <Box sx={{ mt: 1.5, border: '1px solid rgba(224,169,74,.5)', borderRadius: 2, p: 1.25 }} data-testid="pets-proc-swaps">
       {swaps.map((s) => (
         <Box key={s.weapon} sx={{ mb: 0.5 }}>
-          <Typography variant="body2">{`${s.weapon}: its proc ${s.proc} needs level ${String(s.needs)}. Proc Exaltations you own that the pet can fire:`}</Typography>
+          <Typography variant="body2">{`${s.weapon}: its proc ${s.proc} needs level ${String(s.needs)}. Proc Exaltations you own that the pet can fire, best for the pet first:`}</Typography>
           {s.gems.length === 0 ? (
             <Typography variant="caption" color="text.secondary">None in your storage.</Typography>
           ) : (
             s.gems.map((g) => (
               <Typography key={`${g.name}:${g.location}`} variant="caption" sx={{ display: 'block' }}>
-                {`${g.name} (${g.effect}${g.reqLevel === undefined ? '' : `, level ${String(g.reqLevel)}`}) `}
+                {`${g.name} (${g.effect}${worthWords(worthOf(g.effect))}${g.reqLevel === undefined ? '' : `, level ${String(g.reqLevel)}`}) `}
                 <CopyPlace label={`${g.name} (Exaltation)`} where={placeText(g)} />
                 {g.inUse ? '  in use there' : ''}
               </Typography>
@@ -123,9 +126,13 @@ export function PetsPlan({ d }: { d: PetsData }): JSX.Element {
       same: d.gear !== null && planIsCurrent(rows, outs),
       now: planValue(current, d.mode, ctx),
       plan: planValue(picks, d.mode, ctx),
-      swaps: procSwaps(picks, d.gems, petLevel)
+      picks,
+      placed: placedOfPicks(picks)
     }
-  }, [d.worn, d.storage, d.includeWorn, d.mode, d.gear, d.gems, n, ctx, rule, petLevel])
+  }, [d.worn, d.storage, d.includeWorn, d.mode, d.gear, n, ctx, rule])
+  const gemNames = useMemo(() => [...new Set(d.gems.map((g) => g.effect))].sort(), [d.gems])
+  const worthOf = useProcWorth(gemNames, usePetProcScale(d, view.placed))
+  const swaps = useMemo(() => procSwaps(view.picks, d.gems, petLevel, worthOf), [view.picks, d.gems, petLevel, worthOf])
   return (
     <Paper variant="outlined" sx={{ p: 2 }} data-testid="pets-best">
       <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Best gear from your storage</Typography>
@@ -148,7 +155,7 @@ export function PetsPlan({ d }: { d: PetsData }): JSX.Element {
       ) : (
         <PlanTable rows={view.rows} outs={view.outs} petLevel={petLevel} />
       )}
-      <ProcSwaps swaps={view.swaps} />
+      <ProcSwaps swaps={swaps} worthOf={worthOf} />
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1.5 }}>
         Give the Primary weapon first, then the Secondary, or the pet will not dual wield. One item per slot: with two, the pet wears the higher AC. Then type /pet inventory check.
       </Typography>

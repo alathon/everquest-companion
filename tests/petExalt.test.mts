@@ -11,7 +11,9 @@ import type { GearRow } from '../src/shared/planner/gear'
 import { CLASS_ABBRS } from '../src/shared/classCombo'
 import { EXALT_TESTS, ownedGems, petExaltItems, socketEffect, socketOpensAt, socketText, socketVerdict, type PetExaltItem, type PetSocketKind } from '../src/shared/pets/petExalt'
 import { gemKeepsItemUsable, procAdvice } from '../src/shared/pets/petExaltAdvice'
-import { ownedItemText, procWish } from '../src/shared/pets/petExaltWish'
+import { ownedItemText, procSpellNames, procWish, procWishCandidates, type ProcWishInput } from '../src/shared/pets/petExaltWish'
+import { procWorthOf } from '../src/shared/pets/petProcWorth'
+import { PROC_SPELLS, SCALE_46 } from './petProcSpells.mts'
 import type { PetWishSource } from '../src/shared/pets/petWish'
 import type { PetCandidate, PetPick } from '../src/shared/pets/petPlan'
 import { petFamily } from '../src/shared/pets/petFacts'
@@ -80,6 +82,7 @@ const gem = (c: CarryRow) => GEMS.find((g) => g.id === `gem:${String(c.line)}`)
 const SHM = petFamily('shm')!
 const RULE = { pairs: [SHM.pair], mine: ['WAR', 'MNK', 'SHM'] as never[] }
 const AC46 = { petLevel: 46, rule: RULE, dualWield: false }
+const WORTH = procWorthOf((n) => PROC_SPELLS[n], SCALE_46)
 
 const fromCarry = (c: CarryRow, r: GearRow): PetCandidate => ({ id: `inv:${String(c.line)}`, label: c.name, row: r, where: c.location, onPet: false, worn: false, proc: null })
 const onPet = (label: string, r: GearRow, slotWord: string, i = 0): PetCandidate => ({ id: `pet:${String(i)}`, label, row: r, where: `On pet: ${slotWord}`, onPet: true, worn: false, proc: null })
@@ -137,18 +140,30 @@ test('Sode of Empowerment +6: Click holds Refugee Shroud and the other 3 sockets
   assert.equal(socketVerdict('Worn', { name: 'Serpent Sight', kind: 'worn' }, 46)?.tone, 'good')
 })
 
-test("proc advice for the pet's Fangol +10: Blood Fire (46) first; Fangol's own (50) and the gems whose classes would leave a WAR item unusable are never offered", () => {
+test("proc advice for the pet's Fangol +10, best for the pet first: Boil Blood (469), the two Haste gems (32% for 3 ticks, the loose one first), Earthquake (246), then Soul Leech; Fangol's own (50) and the gems whose classes would leave a WAR item unusable are never offered", () => {
   const items = petExaltItems([pick(onPet('Fangol +10', FANGOL, 'Primary'), 'PRIMARY')], CARRY, GEMS)
-  const [a] = procAdvice(items, GEMS, AC46)
+  const [a] = procAdvice(items, GEMS, AC46, WORTH)
   assert.equal(a.best?.gem.name, 'Blood Fire')
-  assert.deepEqual(a.offers.map((o) => o.gem.name), ['Blood Fire', 'Soul Leech, Dark Sword of Blood', 'Earthshaker', 'Short Sword of the Ykesha', 'Ashenwood Short Spear'])
+  assert.deepEqual(a.offers.map((o) => o.gem.name), ['Blood Fire', 'Ashenwood Short Spear', 'Earthen Blade', 'Earthshaker', 'Soul Leech, Dark Sword of Blood'])
   assert.ok(!a.offers.some((o) => ['Fangol', 'Orb of Tishan', 'Shrieking Ahlspiess'].includes(o.gem.name)))
-  assert.equal(a.offers[2].gem.host?.worn, true, 'at the same level, the Earthshaker gem you wear comes after the loose Soul Leech')
+  assert.equal(a.offers[1].gem.host, null, 'the Haste gem loose in the bank bag is a free move')
+  assert.equal(a.offers[2].gem.host?.item, 'Fangol +10', 'the same Haste in another item comes after it')
 })
 
-test('a proc that fires stays: Earthen Blade (25) is not swapped for a higher level; the gems that fit are still listed', () => {
+test('the worth decides, the level only breaks a tie: Haste (25) ranks above a level 30 gem that only hits summoned mobs', () => {
+  const WAND = row('Wand of Dismissal', ['PRIMARY'], ['WAR'], { effects: [{ name: 'Dismiss Summoned', kind: 'combat', reqLevel: 30 }], skill: '1H Blunt' })
+  const wandGem = at('KeyRing / Augmentation', 'Wand of Dismissal (Exaltation)', 'keyring')
+  const keyed = new Map([...BY_KEY, [WAND.key, WAND]])
+  const carry = [C.bag, C.looseInBag, wandGem]
+  const gems = ownedGems(carry, keyed)
+  const items = petExaltItems([pick(fromCarry(C.gladius, GLADIUS), 'PRIMARY')], [...carry, C.gladius], gems)
+  const [a] = procAdvice(items, gems, AC46, WORTH)
+  assert.deepEqual(a.offers.map((o) => o.effect.name), ['Haste', 'Dismiss Summoned'])
+})
+
+test('a proc that fires stays: Earthen Blade (Haste) is not swapped out; the gems that fit are still listed, best first', () => {
   const items = petExaltItems([pick(fromCarry(C.fangol10, FANGOL), 'PRIMARY')], CARRY, GEMS)
-  const [a] = procAdvice(items, GEMS, AC46)
+  const [a] = procAdvice(items, GEMS, AC46, WORTH)
   assert.equal(a.best, null)
   assert.equal(a.others[0].gem.name, 'Blood Fire')
   assert.ok(!a.others.some((o) => o.gem.name === 'Earthen Blade'), 'the gem already in the socket is not offered again')
@@ -157,7 +172,7 @@ test('a proc that fires stays: Earthen Blade (25) is not swapped for a higher le
 test('one gem is the best move once: two empty weapon sockets, one Blood Fire; the off hand takes Ykesha (Soul Leech is a Primary gem)', () => {
   const items = petExaltItems([pick(fromCarry(C.gladius, GLADIUS), 'PRIMARY'), pick(fromCarry(C.pugius, PUGIUS), 'SECONDARY')], CARRY, GEMS)
   assert.equal(sock(items[1], 'Proc').content.state, 'empty')
-  const [main, off] = procAdvice(items, GEMS, AC46)
+  const [main, off] = procAdvice(items, GEMS, AC46, WORTH)
   assert.equal(main.best?.gem.name, 'Blood Fire')
   assert.equal(off.best?.gem.name, 'Short Sword of the Ykesha')
   assert.equal(off.note, 'offhand', 'the pet does not dual wield yet')
@@ -165,7 +180,7 @@ test('one gem is the best move once: two empty weapon sockets, one Blood Fire; t
 
 test('a proc only swings in a weapon hand, and below +4 it is built in', () => {
   const items = petExaltItems([pick(fromCarry(C.sode, SODE), 'SHOULDERS'), pick(fromCarry(C.razing, RAZING), 'PRIMARY')], CARRY, GEMS)
-  const advice = procAdvice(items, GEMS, AC46)
+  const advice = procAdvice(items, GEMS, AC46, WORTH)
   assert.equal(advice.length, 1, 'no proc advice for the shoulders')
   assert.equal(advice[0].note, 'closed')
 })
@@ -189,15 +204,32 @@ const BLACK_BLADE = drops(row('Black Blade of Tormenting', ['PRIMARY', 'SECONDAR
 const BRELLS = drops(row("Brell's Keg Popper", ['PRIMARY'], CLASS_ABBRS, { effects: [{ name: 'Yaulp II', kind: 'combat', reqLevel: 46 }], skill: '1H Blunt' }), 'skeletal baron', 'Old Sebilis')
 const ANKLESMASHER = drops(row('Anklesmasher', ['PRIMARY', 'SECONDARY'], ['WAR', 'PAL', 'RNG', 'SHD', 'MNK', 'BRD', 'ROG'], { effects: [{ name: 'Snare', kind: 'combat', reqLevel: 49 }], skill: '1H Blunt' }), 'Loremaster Piza`tak', 'Chardok')
 
-test("Proc Exaltations to go get for the pet's Fangol +10 at 46: unowned procs at the level of the best you own (Blood Fire, 46), not above the pet, era-gated", () => {
+const wishOf = (input: ProcWishInput) => procWish(procWishCandidates(input), input, WORTH)
+
+test("Proc Exaltations to go get for the pet's Fangol +10 at 46: unowned procs at least as good as the best you own (Blood Fire, Boil Blood 469), not above the pet, era-gated", () => {
   const items = petExaltItems([pick(onPet('Fangol +10', FANGOL, 'Primary'), 'PRIMARY')], CARRY, GEMS)
-  const index = [BLOOD_FIRE, BLACK_BLADE, BRELLS, ANKLESMASHER, EARTHSHAKER, ORB] as PetWishSource[]
+  const BIG = drops(row('Bonebreaker', ['PRIMARY'], ['WAR'], { effects: [{ name: 'Boil Blood', kind: 'combat', reqLevel: 40 }], skill: '1H Blunt' }), 'a ghoul', 'Lower Guk')
+  const index = [BLOOD_FIRE, BLACK_BLADE, BRELLS, ANKLESMASHER, EARTHSHAKER, ORB, BIG] as PetWishSource[]
+  const input = { index, gems: GEMS, storage: [], items, ac: AC46, hidden: () => false }
+  const cands = procWishCandidates(input)
+  assert.deepEqual(cands.map((c) => c.row.name).sort(), ['Black Blade of Tormenting', 'Bonebreaker', "Brell's Keg Popper"], 'Blood Fire and Earthshaker are owned, Anklesmasher needs 49, Orb shares no class')
+  assert.ok(procSpellNames(cands, GEMS).includes('Haste'), 'the owned gems` procs are looked up too, for the floor')
+  const all = wishOf(input)
+  assert.equal(all.bestOwned?.gem, 'Blood Fire')
+  assert.equal(all.bestOwned?.worth.text, '469 damage over 42 s')
+  assert.deepEqual(all.rows.map((r) => r.row.name), ['Bonebreaker'], 'Torment (50) and Yaulp II do less than Boil Blood; the same Boil Blood at 40 is listed')
+  assert.equal(all.rows[0].worth.kind, 'damage')
+})
+
+test('to go get with nothing owned that fits: every proc the pet fires, best for the pet first, era-gated, the owned item noted', () => {
+  const items = petExaltItems([pick(onPet('Fangol +10', FANGOL, 'Primary'), 'PRIMARY')], CARRY, [])
+  const index = [BLACK_BLADE, BRELLS, ANKLESMASHER, EARTHSHAKER] as PetWishSource[]
   const bladeCopy: PetCandidate = { id: 'inv:999', label: 'Black Blade of Tormenting +2', row: BLACK_BLADE, where: 'Bank 3, slot 2', onPet: false, worn: false, proc: null }
-  const all = procWish({ index, gems: GEMS, storage: [bladeCopy], items, ac: AC46, hidden: () => false })
-  assert.equal(all.bestOwned, 46)
-  assert.deepEqual(all.rows.map((r) => r.row.name), ['Black Blade of Tormenting', "Brell's Keg Popper"], 'Blood Fire is owned, Anklesmasher needs 49, Earthshaker is below what you own, Orb shares no class')
-  assert.deepEqual(all.rows[0].fits, [1])
-  assert.equal(ownedItemText(all.rows[0].ownedItem!), 'You own the item (Bank 3, slot 2) at +2: its proc comes out as an exaltation from +4')
-  const gated = procWish({ index, gems: GEMS, storage: [], items, ac: AC46, hidden: (r) => r.name === "Brell's Keg Popper" })
-  assert.deepEqual(gated.rows.map((r) => r.row.name), ['Black Blade of Tormenting'])
+  const all = wishOf({ index, gems: [], storage: [bladeCopy], items, ac: AC46, hidden: () => false })
+  assert.equal(all.bestOwned, null)
+  assert.deepEqual(all.rows.map((r) => r.row.name), ['Earthshaker', "Brell's Keg Popper", 'Black Blade of Tormenting'], 'Earthquake 246, Yaulp II 180, Torment 50')
+  assert.deepEqual(all.rows[2].fits, [1])
+  assert.equal(ownedItemText(all.rows[2].ownedItem!), 'You own the item (Bank 3, slot 2) at +2: its proc comes out as an exaltation from +4')
+  const gated = wishOf({ index, gems: [], storage: [], items, ac: AC46, hidden: (r) => r.name === "Brell's Keg Popper" })
+  assert.deepEqual(gated.rows.map((r) => r.row.name), ['Earthshaker', 'Black Blade of Tormenting'])
 })

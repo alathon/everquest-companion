@@ -13,6 +13,7 @@ import { itemBaseName } from '../itemStats'
 import { parseItemName } from '../outputs/inventory'
 import { SOCKET_TYPE_OF_INDEX } from '../planner/inventorySlots'
 import type { GearRow } from '../planner/gear'
+import { compareProcs, type ProcWorthOf } from './petProcWorth'
 
 /** A copy's proc: the effect, its level, and whether it is the socketed (known) one. */
 export interface PetProc {
@@ -33,12 +34,58 @@ function combatEffect(row: GearRow | undefined): { effect: string; reqLevel: num
 
 const rowOfGem = (name: string, byKey: ReadonlyMap<string, GearRow>): GearRow | undefined => byKey.get(itemBaseName(parseItemName(name).base).toLowerCase())
 
-/** Host location -> the proc gem socketed in it, from the dump's `-Slot10` rows. */
-export function socketedProcGems(carry: readonly CarryRow[]): Map<string, string> {
-  const out = new Map<string, string>()
+// ---- which item a gem row sits in --------------------------------------------------------------
+
+/** A socketed gem's seat: the host item's dump row, its location token and the socket index. */
+export interface SocketSeat {
+  location: string
+  index: number
+  host: CarryRow
+}
+
+/**
+ * The rows that can carry sockets, by location: an item the gear index places in a slot. A bag is
+ * not one, so a loose gem in bag slot 7 to 10 (`Bank1-Slot8`) is not read as that bag's socket,
+ * which a bare `-SlotN` test would do. A location can name two cells (the dump writes `Ear`,
+ * `Wrist`, `Fingers` and `Any Slot` twice), so each keeps its rows in dump order.
+ */
+function hostRows(carry: readonly CarryRow[], byKey: ReadonlyMap<string, GearRow>): Map<string, CarryRow[]> {
+  const out = new Map<string, CarryRow[]>()
   for (const c of carry) {
+    if (parseItemName(c.name).exaltation || (rowOfGem(c.name, byKey)?.slots.length ?? 0) === 0) continue
+    out.set(c.location, [...(out.get(c.location) ?? []), c])
+  }
+  return out
+}
+
+/** A socket row follows its host in the dump: the nearest host row above it with that location. */
+function hostAbove(rows: readonly CarryRow[] | undefined, line: number): CarryRow | undefined {
+  let best: CarryRow | undefined
+  for (const r of rows ?? []) if (r.line < line && (best === undefined || r.line > best.line)) best = r
+  return best
+}
+
+/**
+ * The seat finder for one dump: a row's host item and socket, or null when the row sits in no item
+ * (loose in a bag slot, the bank, Exaltations storage). Only a gem nested under an item is socketed.
+ */
+export function socketSeats(carry: readonly CarryRow[], byKey: ReadonlyMap<string, GearRow>): (c: CarryRow) => SocketSeat | null {
+  const hosts = hostRows(carry, byKey)
+  return (c) => {
     const m = SOCKET_RE.exec(c.location)
-    if (m && Number(m[2]) === PROC_SOCKET && parseItemName(c.name).exaltation) out.set(m[1], parseItemName(c.name).base)
+    const host = m ? hostAbove(hosts.get(m[1]), c.line) : undefined
+    return m && host ? { location: m[1], index: Number(m[2]), host } : null
+  }
+}
+
+/** Host dump line -> the proc gem socketed in it, from the dump's `-Slot10` rows under an item. */
+export function socketedProcGems(carry: readonly CarryRow[], byKey: ReadonlyMap<string, GearRow>): Map<number, string> {
+  const seatOf = socketSeats(carry, byKey)
+  const out = new Map<number, string>()
+  for (const c of carry) {
+    const p = parseItemName(c.name)
+    const seat = p.exaltation ? seatOf(c) : null
+    if (seat !== null && seat.index === PROC_SOCKET) out.set(seat.host.line, p.base)
   }
   return out
 }
@@ -60,28 +107,32 @@ export interface OwnedProcGem {
   reqLevel: number | undefined
   location: string
   lane: string
-  /** socketed in another item (moving it means taking it out there) */
+  /** socketed in another item (moving it means taking it out there); a loose gem in a bag slot is free */
   inUse: boolean
 }
 
 /** Every `(Exaltation)` copy in storage whose donor item has a combat proc. */
 export function ownedProcGems(carry: readonly CarryRow[], byKey: ReadonlyMap<string, GearRow>): OwnedProcGem[] {
+  const seatOf = socketSeats(carry, byKey)
   const out: OwnedProcGem[] = []
   for (const c of carry) {
     const p = parseItemName(c.name)
     if (!p.exaltation) continue
     const e = combatEffect(rowOfGem(c.name, byKey))
     if (e === null) continue
-    out.push({ name: p.base, ...e, location: c.location, lane: c.lane, inUse: SOCKET_RE.test(c.location) })
+    out.push({ name: p.base, ...e, location: c.location, lane: c.lane, inUse: seatOf(c) !== null })
   }
   return out
 }
 
-/** The gems the pet can fire (required level at or under the pet's), best first: highest level, then spare before in use, then name. */
-export function procSwapsFor(gems: readonly OwnedProcGem[], petLevel: number): OwnedProcGem[] {
+/**
+ * The gems the pet can fire (required level at or under the pet's), best first: by what the proc
+ * does for the pet (petProcWorth.ts), then the higher required level, then spare before in use, then name.
+ */
+export function procSwapsFor(gems: readonly OwnedProcGem[], petLevel: number, worthOf: ProcWorthOf): OwnedProcGem[] {
   return gems
     .filter((g) => (g.reqLevel ?? 0) <= petLevel)
-    .sort((a, b) => (b.reqLevel ?? 0) - (a.reqLevel ?? 0) || Number(a.inUse) - Number(b.inUse) || a.name.localeCompare(b.name))
+    .sort((a, b) => compareProcs(worthOf, { name: a.effect, reqLevel: a.reqLevel }, { name: b.effect, reqLevel: b.reqLevel }) || Number(a.inUse) - Number(b.inUse) || a.name.localeCompare(b.name))
 }
 
 /** A proc the pet is too low for. */
