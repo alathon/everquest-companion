@@ -1303,7 +1303,7 @@
     },
     "BuffTrustPrefs": {
       "title": "BuffTrustPrefs",
-      "description": "`src/shared/buffTrust.ts BuffTrustPrefs` plus what the app derives for the engine at push time. Typed because it is cheap to type: one list of display spellings, in the order the user added them; the proc gate's switch; and the display names of every combat effect on an item the latest inventory dump says the player holds, which is the evidence the gate reads and is never persisted (upstream issue #69).",
+      "description": "`src/shared/buffTrust.ts BuffTrustPrefs` plus what the app derives for the engine at push time. Typed because it is cheap to type: one list of display spellings, in the order the user added them; the proc gate's switch; the unknown-source switch; and the display names of every combat effect on an item the latest inventory dump says the player holds, which is the evidence the gate reads and is never persisted (upstream issue #69).",
       "type": "object",
       "properties": {
         "externals": {
@@ -1321,6 +1321,10 @@
             "type": "string"
           }
         },
+        "unknownSource": {
+          "description": "Draw a landing on the player that no cast line anchors, whose sentence names one beneficial spell (a potion, an instant click, a stranger's buff), as caster `Unknown source` (fork PR #23). On by default; false refuses it, as before.",
+          "type": "boolean"
+        },
         "durations": {
           "description": "The player's per-spell duration choices (fork issue #4), keyed by the Buffs tab's spell line key. Absent or empty means every spell uses the automatic estimate.",
           "type": "object",
@@ -1332,7 +1336,8 @@
       "required": [
         "externals",
         "procDebuffs",
-        "procSpells"
+        "procSpells",
+        "unknownSource"
       ],
       "additionalProperties": true
     },

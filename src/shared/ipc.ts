@@ -928,6 +928,10 @@ export const IPC = {
   // stored prefs on main, so the Preferences card and the Buffs tab can never overwrite each
   // other's half. Returns what was stored.
   buffDurationSet: 'buffTrust:setDuration',
+  // renderer -> main: the Buffs tab's unknown-source switch (fork PR #23), a boolean. Merged on main
+  // like the duration choices, so the Preferences card's copy never turns it back. Returns what was
+  // stored.
+  buffUnknownSourceSet: 'buffTrust:setUnknownSource',
 
   // ---- the local buff conflict map (fork #13 - shared/buffConflictsSeen.ts) ---------------
   //
