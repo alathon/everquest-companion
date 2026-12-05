@@ -1,57 +1,13 @@
 {
   "by": "ai",
+  "minor": [
+    "the no-step fallback draws it: a step the rules lack: talk Soonog (\"Hail Soonog and answer that you are Greenblood\")",
+    "the no-step fallback draws it: a step the rules lack: get [Lizard Meat] (\"Get 4 Lizard Meat from lizardmen in The Feerrott, Rathe Moun\")",
+    "the no-step fallback draws it: a step the rules lack: give Soonog [Lizard Meat, Rusty Two Handed Sword] (\"Give 4 Lizard Meat to Soonog for a Rusty Two Handed Sword\")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The faction behind 'requires at least Amiable' is not named. The page says a stack of any multiple of 4 can be handed in, but not whether a larger stack gives more than one sword. Lizard Meat is named from three zones (The Feerrott, Rathe Mountains, Cazic Thule) and the page ties it to none of them. The page does not name the zone of the Greenblood guild where Soonog stands; only the infobox start zone Oggok is given.",
-  "override": {
-    "steps": [
-      {
-        "id": "55c1ff2f",
-        "kind": "talk",
-        "npc": "Soonog",
-        "optional": false,
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "Me Greenblood",
-        "text": "Hail Soonog and answer that you are Greenblood"
-      },
-      {
-        "id": "87bcfed5",
-        "kind": "get",
-        "needs": [
-          {
-            "count": 4,
-            "item": "Lizard Meat"
-          }
-        ],
-        "order": 1,
-        "part": "Walkthrough",
-        "text": "Get 4 Lizard Meat from lizardmen in The Feerrott, Rathe Mountains or Cazic Thule"
-      },
-      {
-        "gate": {
-          "standing": "Amiable",
-          "text": "This requires at least Amiable faction."
-        },
-        "gives": [
-          {
-            "count": 4,
-            "item": "Lizard Meat"
-          }
-        ],
-        "id": "b55e795f",
-        "kind": "give",
-        "npc": "Soonog",
-        "order": 2,
-        "part": "Walkthrough",
-        "receives": [
-          "Rusty Two Handed Sword"
-        ],
-        "text": "Give 4 Lizard Meat to Soonog for a Rusty Two Handed Sword"
-      }
-    ]
-  },
   "page": "Lizard Meat No 2",
   "pageRev": 200741,
   "pageid": 15387,
@@ -119,17 +75,10 @@
     ],
     "wikiFix": "Name the faction in the Amiable requirement line and the zone of the Greenblood guild in the walkthrough."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "aea07a796e8c",
   "signals": [
     "walkthroughNoSteps"
   ],
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Name the faction in the Amiable requirement line and the zone of the Greenblood guild in the walkthrough."
+  "verdict": "agrees"
 }

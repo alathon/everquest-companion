@@ -1,32 +1,19 @@
 {
   "by": "ai",
+  "minor": [
+    "a reward on a step: step \"Give Goblin Ice Necklace, Fire Goblin Skin, Holida\": receives Chapter VI, The First Frost the rules lack"
+  ],
   "models": [
     "haiku"
   ],
   "note": "The three offerings are listed as things to get (a goblin in Everfrost Peaks, a goblin in Solusek's Eye, a Holiday Gift from any turn in), but no step says to obtain them. Classes and Related NPCs are ?? on the page.",
   "override": {
-    "steps": [
+    "stepFacts": [
       {
-        "gives": [
-          {
-            "item": "Goblin Ice Necklace"
-          },
-          {
-            "item": "Fire Goblin Skin"
-          },
-          {
-            "item": "Holiday Gift"
-          }
-        ],
         "id": "d9fb13ab",
-        "kind": "give",
-        "npc": "Dreamspeaker Lyssiara",
-        "order": 0,
         "receives": [
-          "Chapter VI, The First Frost",
           "Holiday Gift"
-        ],
-        "text": "Give Goblin Ice Necklace, Fire Goblin Skin, Holiday Gift to Dreamspeaker Lyssiara"
+        ]
       }
     ]
   },
@@ -79,7 +66,7 @@
     "wikiFix": "Add a Checklist section with one line per offering: the item, the zone and the NPC that gives it, then the hand-in line."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "a75b5590bce8",
   "validation": {
     "ok": true,

@@ -1,28 +1,17 @@
 {
   "by": "ai",
+  "minor": [
+    "the giver position: giver at 152, -55 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
   "note": "Page carries a 'No longer in game' delete template; the walkthrough is dialogue, not a checklist. The Walkthrough has a hand-in but no reward item; the result is a player-kill flag, stated only in the page's red text.",
   "override": {
-    "giverLoc": {
-      "x": -55,
-      "y": 152
-    },
-    "steps": [
+    "stepFacts": [
       {
-        "gives": [
-          {
-            "item": "Tome of Order and Discord"
-          }
-        ],
         "id": "d8269796",
-        "kind": "give",
-        "npc": "Priest of Discord",
-        "order": 0,
-        "text": "Give Tome of Order and Discord to Priest of Discord",
-        "warn": "Remember that you can now be harmed by those who have also heard the call of Discord",
-        "zone": "Halas"
+        "warn": "Remember that you can now be harmed by those who have also heard the call of Discord"
       }
     ]
   },
@@ -65,7 +54,7 @@
     "wikiFix": "Add a Checklist section: '* Hand [[Tome of Order and Discord]] to [[Priest of Discord]] (in [[Halas]])'"
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "a1c9919885f2",
   "validation": {
     "ok": true,

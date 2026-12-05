@@ -343,6 +343,9 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Give Old Blue Tunic*, A tattered note to Bait Mast\": gives drops A tattered note"
+  ],
   "rulesHash": "b888bc3b17e9",
   "validation": {
     "ok": true,

@@ -237,14 +237,13 @@
         "text": "Get Summoned: Globe of Water"
       },
       {
-        "id": "63a74c4c",
+        "id": "0b79bde2",
         "kind": "craft",
         "order": 14,
-        "part": "Disciple Symbol of Brell Serilis",
         "receives": [
           "Keg of Brells Blessed Stout"
         ],
-        "text": "Combine the above items in the Holy Cask"
+        "text": "Make Keg of Brells Blessed Stout in Holy Cask"
       },
       {
         "id": "10a263bd",
@@ -549,10 +548,8 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-05",
-  "rulesHash": "a3d0d4d2f919",
+  "rulesHash": "4baadba2fa04",
   "signals": [
-    "uncoveredHandIn",
-    "unaccountedItems",
     "stepsPartial"
   ],
   "validation": {

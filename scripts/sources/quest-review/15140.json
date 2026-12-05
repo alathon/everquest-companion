@@ -260,7 +260,11 @@
     "wikiFix": "Name the bottle and the smoke items in the Walkthrough, and reconcile the Ryla KoS line with the 'VS faction, not necessarily KoS' note."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: drops the rule step other (\"Mardon, a human skeleton, is located in the City of Mist at \")",
+    "steps: drops the rule step other (\"Ryla, a human skeleton, is located in a jail cell in Karnor'\")"
+  ],
   "rulesHash": "43ef337ab0ea",
   "signals": [
     "proseSteps",

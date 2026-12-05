@@ -217,7 +217,11 @@
     "wikiFix": "Put the jar's faction requirement on its own line with the standing named, and list the Tara Neklene quests and the Rat Ear Pie Quest under a Prerequisites heading with the links as titles."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Give A Jar of Liquid to a minnow\": drops faction Arcane Scientists up",
+    "steps: step \"Give A Jar of Liquid to a minnow\": drops faction Opal Dark Briar down"
+  ],
   "rulesHash": "514d84724f88",
   "signals": [
     "uncoveredHandIn",

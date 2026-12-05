@@ -1,57 +1,13 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Pietro Zarn (\"Say hail to Pietro Zarn\")",
+    "a reward on a step: step \"Give a tattered note to Pietro Zarn\": receives this tunic the rules lack",
+    "the giver position: giver at -207, -303 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The rules miss 3 thing(s) the page states: a step the rules lack: talk Pietro Zarn (\"Say hail to Pietro Zarn\"); step \"Give a tattered note to Pietro Zarn\": receives this tunic the rules lack; giver at -207, -303 the rules lack",
-  "override": {
-    "giverLoc": {
-      "x": -303,
-      "y": -207
-    },
-    "steps": [
-      {
-        "id": "9282a92e",
-        "kind": "talk",
-        "npc": "Pietro Zarn",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "Hail, Pietro Zarn",
-        "text": "Say hail to Pietro Zarn",
-        "zone": "East Freeport"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Dismal Rage",
-            "up": true
-          },
-          {
-            "faction": "Knights of Truth",
-            "up": false
-          },
-          {
-            "faction": "Opal Dark Briar",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "a tattered note"
-          }
-        ],
-        "id": "ef9435a8",
-        "kind": "give",
-        "npc": "Pietro Zarn",
-        "order": 1,
-        "receives": [
-          "this tunic"
-        ],
-        "text": "Give a tattered note to Pietro Zarn",
-        "zone": "East Freeport"
-      }
-    ]
-  },
   "page": "Guild Summons - Dismal Rage Shadowknight",
   "pageRev": 31997,
   "pageid": 15974,
@@ -110,8 +66,7 @@
       }
     ]
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "8fe2db47e8aa",
   "validation": {
     "ok": true,
@@ -120,6 +75,5 @@
       "item \"this tunic\": not in our data"
     ]
   },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+  "verdict": "agrees"
 }

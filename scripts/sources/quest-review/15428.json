@@ -1,73 +1,14 @@
 {
   "by": "ai",
+  "minor": [
+    "the no-step fallback draws it: a step the rules lack: talk Shondo Billin (\"Hail Shondo Billin in the Erudin jail\")",
+    "the no-step fallback draws it: a step the rules lack: give Shondo Billin [Vasty Deep Ale] (\"Give Shondo Billin a Vasty Deep Ale\")",
+    "the hand-ins the fallback draws: hand-in Vasty Deep Ale the rules lack",
+    "the giver position: giver at 600.04, 809.14 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The page does not say where to get a Vasty Deep Ale. The giver's position line spells the name 'Shando's Location'; the rest of the page says Shondo.",
-  "override": {
-    "giverLoc": {
-      "x": 809.14,
-      "y": 600.04
-    },
-    "handIns": [
-      {
-        "item": "Vasty Deep Ale"
-      }
-    ],
-    "steps": [
-      {
-        "id": "5f4aa2e2",
-        "kind": "talk",
-        "npc": "Shondo Billin",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "Hail, Shondo Billin",
-        "text": "Hail Shondo Billin in the Erudin jail",
-        "zone": "Erudin"
-      },
-      {
-        "factions": [
-          {
-            "amount": 10,
-            "faction": "Gem Choppers",
-            "up": true
-          },
-          {
-            "amount": 4,
-            "faction": "Merchants of AkAnon",
-            "up": true
-          },
-          {
-            "amount": 4,
-            "faction": "King AkAnon",
-            "up": true
-          },
-          {
-            "amount": -2,
-            "faction": "Dark Reflection",
-            "up": false
-          },
-          {
-            "amount": -1,
-            "faction": "Clan Grikbar",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "item": "Vasty Deep Ale"
-          }
-        ],
-        "id": "d60c01bc",
-        "kind": "give",
-        "npc": "Shondo Billin",
-        "order": 1,
-        "part": "Walkthrough",
-        "text": "Give Shondo Billin a Vasty Deep Ale",
-        "zone": "Erudin"
-      }
-    ]
-  },
   "page": "Shondo and the Tonic",
   "pageRev": 180185,
   "pageid": 15428,
@@ -140,18 +81,11 @@
     ],
     "wikiFix": "Add a Checklist section: talk to Shondo Billin in the Erudin jail, then hand him one Vasty Deep Ale, and say where to get the ale."
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "c52af1cca916",
   "signals": [
     "unaccountedItems",
     "walkthroughNoSteps"
   ],
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section: talk to Shondo Billin in the Erudin jail, then hand him one Vasty Deep Ale, and say where to get the ale."
+  "verdict": "agrees"
 }

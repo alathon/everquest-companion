@@ -1,58 +1,11 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Hanns Krieghor (\"Hail Hanns Krieghor\")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The rules miss 1 thing(s) the page states: a step the rules lack: talk Hanns Krieghor (\"Hail Hanns Krieghor\")",
-  "override": {
-    "steps": [
-      {
-        "id": "f9399ef3",
-        "kind": "talk",
-        "npc": "Hanns Krieghor",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "Hail, Hanns Krieghor",
-        "text": "Hail Hanns Krieghor",
-        "zone": "North Qeynos"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Circle of Unseen Hands",
-            "up": true
-          },
-          {
-            "faction": "Merchants of Qeynos",
-            "up": true
-          },
-          {
-            "faction": "Corrupt Qeynos Guards",
-            "up": true
-          },
-          {
-            "faction": "Guards of Qeynos",
-            "up": false
-          },
-          {
-            "faction": "Kane Bayle",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Napkin from Crow's"
-          }
-        ],
-        "id": "6b9b7b38",
-        "kind": "give",
-        "npc": "Hanns Krieghor",
-        "order": 1,
-        "text": "Give Napkin from Crow's to Hanns Krieghor",
-        "zone": "North Qeynos"
-      }
-    ]
-  },
   "page": "Guild Summons - Circle of Unseen Hands",
   "pageRev": 31977,
   "pageid": 15964,
@@ -116,14 +69,7 @@
       }
     ]
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "0a01a0fba935",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+  "verdict": "agrees"
 }

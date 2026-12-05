@@ -1,80 +1,15 @@
 {
   "by": "ai",
+  "minor": [
+    "a warn: step \"Obtain Miragul's Robe and Miragul's Head by killin\": warn \"only the character that turned in the Phylactery can receive the Head and Robe from Miragul\" the rules lack",
+    "a warn: step \"In the Plane of Sky Efreeti room, give Dason Goldb\": warn \"will unleash the Oceanlord's fury upon those deemed 'evil' in their eyes, including your raid\" the rules lack"
+  ],
   "models": [
     "haiku"
   ],
   "note": "The blessing turn-ins: the checklist says Warmly Faction Needed, but a line confirmed 10/05/2026 says Amiable with Deepwater Knights is enough; an older note says kindly eats the items. Warmly is written as the checklist has it. The Book of Scale turn-in names Rysva To`Biath or Rineval Talyas; the zone Neriak Commons is from the walkthrough, and Rineval's location is not in the step. Oracle of Marud is written as plain text, not a link. The final walkthrough line reads 'for the .', so the reward name is missing there (the checklist names the Fiery Avenger). The Miragul zone (Everfrost) is from the walkthrough, not the checklist.",
   "override": {
-    "steps": [
-      {
-        "id": "98943d58",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Ghoulbane"
-          }
-        ],
-        "order": 0,
-        "part": "Swords",
-        "text": "Obtain a Ghoulbane"
-      },
-      {
-        "id": "5d0f9a91",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "SoulFire"
-          }
-        ],
-        "order": 1,
-        "part": "Swords",
-        "text": "Obtain a SoulFire"
-      },
-      {
-        "id": "45b78400",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Torn, burnt book"
-          }
-        ],
-        "order": 2,
-        "part": "Tome of Ages",
-        "text": "Obtain the Torn, burnt book"
-      },
-      {
-        "id": "815a8270",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Torn, Frost covered book"
-          }
-        ],
-        "order": 3,
-        "part": "Tome of Ages",
-        "text": "Obtain the Torn, Frost covered book"
-      },
-      {
-        "coin": "1000 platinum",
-        "gives": [
-          {
-            "item": "Torn, burnt book"
-          },
-          {
-            "item": "Torn, Frost covered book"
-          }
-        ],
-        "id": "f289a69c",
-        "kind": "give",
-        "npc": "Rysva To`Biath",
-        "order": 4,
-        "part": "Tome of Ages",
-        "receives": [
-          "Book of Scale"
-        ],
-        "text": "Turn in 1000pp and the books to Rysva To`Biath or Rineval Talyas to obtain Book of Scale",
-        "zone": "Neriak Commons"
-      },
+    "stepFacts": [
       {
         "factions": [
           {
@@ -88,138 +23,19 @@
             "up": false
           }
         ],
-        "gives": [
-          {
-            "item": "Book of Scale"
-          }
-        ],
-        "id": "f2a14b94",
-        "kind": "give",
-        "npc": "Oracle of K`Arnon",
-        "order": 5,
-        "part": "Miragul's Robe and Head",
-        "receives": [
-          "Miragul's Phylactery"
-        ],
-        "text": "Turn in Book of Scale to Oracle of K`Arnon to obtain Miragul's Phylactery"
-      },
-      {
-        "gives": [
-          {
-            "item": "Miragul's Phylactery"
-          }
-        ],
-        "id": "96e05374",
-        "kind": "give",
-        "npc": "Lich of Miragul",
-        "order": 6,
-        "part": "Miragul's Robe and Head",
-        "text": "Hand Miragul's Phylactery to the Lich of Miragul to spawn Miragul",
-        "zone": "Everfrost"
+        "id": "f2a14b94"
       },
       {
         "id": "33f2cfc4",
-        "kind": "kill",
-        "npc": "Miragul",
-        "order": 7,
-        "part": "Miragul's Robe and Head",
-        "receives": [
-          "Miragul's Robe",
-          "Miragul's Head"
-        ],
-        "text": "Obtain Miragul's Robe and Miragul's Head by killing Miragul- Only to whoever turned in the Phylactery!",
-        "warn": "only the character that turned in the Phylactery can receive the Head and Robe from Miragul",
-        "zone": "Everfrost"
+        "warn": "only the character that turned in the Phylactery can receive the Head and Robe from Miragul"
       },
       {
         "id": "eeb7778d",
-        "kind": "other",
-        "order": 8,
-        "part": "Final hand-in to Inte Akera",
-        "role": "action",
-        "text": "Obtain access to Island 4 (Pegasus Island) of Plane of Sky, this requires several keys.",
-        "zone": "Plane of Sky"
+        "role": "action"
       },
       {
-        "coin": "500 platinum",
         "id": "43046c87",
-        "kind": "give",
-        "npc": "Dason Goldblade",
-        "order": 9,
-        "part": "Final hand-in to Inte Akera",
-        "text": "In the Plane of Sky Efreeti room, give Dason Goldblade 500pp to spawn Inte Akera -- Doing so will spawn Inte Akera in the Windmill on Island 4. Inte is a Deepwater Knight of Prexus and will unleash the Oceanlord's fury upon those deemed 'evil' in their eyes -…",
-        "warn": "will unleash the Oceanlord's fury upon those deemed 'evil' in their eyes, including your raid",
-        "zone": "Plane of Sky"
-      },
-      {
-        "gate": {
-          "standing": "Warmly",
-          "text": "Warmly Faction Needed"
-        },
-        "gives": [
-          {
-            "item": "SoulFire"
-          }
-        ],
-        "id": "63025ff6",
-        "kind": "give",
-        "npc": "Inte Akera",
-        "order": 10,
-        "part": "Final hand-in to Inte Akera",
-        "receives": [
-          "Blessing of Nobility"
-        ],
-        "text": "Give Inte Akera the Soulfire ALONE for the Blessing of Nobility. Warmly Faction Needed"
-      },
-      {
-        "gate": {
-          "standing": "Warmly",
-          "text": "Warmly Faction Needed"
-        },
-        "gives": [
-          {
-            "item": "Ghoulbane"
-          }
-        ],
-        "id": "b15cb5ca",
-        "kind": "give",
-        "npc": "Inte Akera",
-        "order": 11,
-        "part": "Final hand-in to Inte Akera",
-        "receives": [
-          "Blessing of Sacrifice"
-        ],
-        "text": "Give Inte Akera the Ghoulbane ALONE for the Blessing of Sacrifice. Warmly Faction Needed"
-      },
-      {
-        "gate": {
-          "faction": "Deepwater Knights",
-          "standing": "Warmly",
-          "text": "Warmly Faction Needed with Deepwater Knights"
-        },
-        "gives": [
-          {
-            "item": "Miragul's Head"
-          },
-          {
-            "item": "Miragul's Robe"
-          },
-          {
-            "item": "Blessing of Nobility"
-          },
-          {
-            "item": "Blessing of Sacrifice"
-          }
-        ],
-        "id": "0537d6e6",
-        "kind": "give",
-        "npc": "Inte Akera",
-        "order": 12,
-        "part": "Final hand-in to Inte Akera",
-        "receives": [
-          "Fiery Avenger"
-        ],
-        "text": "Give Inte Akera the head, robe, and both blessings (TOGETHER) for the Fiery Avenger. Warmly Faction Needed with Deepwater Knights (Highly recommend going to Kerra Isle and killing all mobs on the island in the far south. All mobs will give a +5 faction per ki…"
+        "warn": "will unleash the Oceanlord's fury upon those deemed 'evil' in their eyes, including your raid"
       }
     ]
   },
@@ -479,9 +295,7 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "zone \"Everfrost\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Make the blessing turn-in faction one value (Amiable or Warmly), and fill in the missing reward name in the line that reads 'for the .'."

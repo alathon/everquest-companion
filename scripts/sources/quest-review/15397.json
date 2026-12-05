@@ -1,5 +1,10 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Beno Targnarle (\"Ask Beno Targnarle about the metal rat\")",
+    "where a handed item comes from: a step the rules lack: loot Cleaner VII [Scrap Metal] (\"Loot Scrap Metal from Cleaner VII\")",
+    "the giver position: giver at 84, 404 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
@@ -9,69 +14,6 @@
       {
         "standing": "Amiable",
         "text": "Requires Amiable or better faction, is multiquestable."
-      }
-    ],
-    "giverLoc": {
-      "x": 404,
-      "y": 84
-    },
-    "steps": [
-      {
-        "id": "cca18076",
-        "kind": "talk",
-        "npc": "Beno Targnarle",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "What metal rat",
-        "text": "Ask Beno Targnarle about the metal rat",
-        "zone": "South Kaladim"
-      },
-      {
-        "id": "5849db68",
-        "kind": "loot",
-        "npc": "Cleaner VII",
-        "order": 1,
-        "part": "Walkthrough",
-        "receives": [
-          "Scrap Metal"
-        ],
-        "text": "Loot Scrap Metal from Cleaner VII",
-        "zone": "North Kaladim"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Storm Guard",
-            "up": true
-          },
-          {
-            "faction": "Kazon Stormhammer",
-            "up": true
-          },
-          {
-            "faction": "Miners Guild 249",
-            "up": true
-          },
-          {
-            "faction": "Merchants of Kaladim",
-            "up": true
-          },
-          {
-            "faction": "Craknek Warriors",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "item": "Scrap Metal"
-          }
-        ],
-        "id": "fe8b66ca",
-        "kind": "give",
-        "npc": "Beno Targnarle",
-        "order": 2,
-        "text": "Give Scrap Metal to Beno Targnarle",
-        "zone": "South Kaladim"
       }
     ]
   },
@@ -160,7 +102,7 @@
     "wikiFix": "Name the card and add a step for taking it to Doran Vargnus, if that is a step of the quest."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "85f957d0a264",
   "signals": [
     "factionWordNoGate"

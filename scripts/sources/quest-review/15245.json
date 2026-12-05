@@ -143,7 +143,11 @@
     "wikiFix": "Link the reward as [[Scouts Cape]] in Geeda's final line."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "handIns: hand-in drops Geeda's Scout Coin",
+    "steps: step \"Give Useless Token to Kelynn\": gives drops Geeda's Scout Coin"
+  ],
   "rulesHash": "24e9522b9ddc",
   "signals": [
     "uncoveredHandIn"

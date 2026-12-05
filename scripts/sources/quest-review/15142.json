@@ -657,8 +657,8 @@
     "wikiFix": "Name the standing Perrir Zexus requires in the Initiate section, and add the note of recommendation route to the checklist."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
-  "rulesHash": "bb3c72e44ff6",
+  "reviewedAt": "2026-12-05",
+  "rulesHash": "d15ed524c7dc",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",

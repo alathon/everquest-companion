@@ -85,16 +85,14 @@
     "wikiFix": "Add the Incandescent Mask reward and its receipt lines under the Sultin hand-in, and link the caverns of Guk to a zone."
   },
   "reason": "format",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "bf21a9e8fbc5",
   "validation": {
     "ok": false,
     "unmatched": [
       "item \"Rune of Fortune\": not on the page"
     ],
-    "unresolved": [
-      "count 3 of \"Rune of Fortune\": not stated with it on the page, dropped"
-    ]
+    "unresolved": []
   },
   "verdict": "flagged"
 }

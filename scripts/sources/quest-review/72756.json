@@ -178,7 +178,10 @@
     "wikiFix": "Add a checklist line for the Rickety Fishing Pole and Fishing Bait, and put the Nerius Trade Association receipt under the Step 3 handover."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Hail Nikko Canti in Lake Nerius and say \"not\", \"ha\": say not, haven't seen, feed, help against the rules' not"
+  ],
   "rulesHash": "44ab65c5e575",
   "signals": [
     "uncoveredHandIn",

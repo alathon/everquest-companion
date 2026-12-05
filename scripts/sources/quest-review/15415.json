@@ -283,7 +283,10 @@
     "wikiFix": "Name the note from Bryn as an item in the Glidara step and give the ghoul boss's zone."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Give Glidara's Ring to Glidara Myllar\": gives drops Glidara's Ring"
+  ],
   "rulesHash": "5afe63a36141",
   "signals": [
     "uncoveredHandIn",

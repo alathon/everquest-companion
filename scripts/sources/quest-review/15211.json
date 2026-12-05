@@ -1,15 +1,11 @@
 {
   "by": "ai",
+  "minor": [
+    "the giver position: giver at 173.41, -650.93 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "No step says where to get the Red Wine or the White Wine. The dialogue says the lady in room two gets mail from a dark elf, held by the innkeeper; that mail is not named as a step. Lady Shae wanders to different rooms, so the position given may not hold.",
-  "override": {
-    "giverLoc": {
-      "x": -650.93,
-      "y": 173.41
-    }
-  },
   "page": "Red Wine to Lady Shae",
   "pageRev": 155095,
   "pageid": 15211,
@@ -109,14 +105,7 @@
     ],
     "wikiFix": "Add a Checklist section that names where to get Red Wine and White Wine, and a line for the room two mail."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "620277bc4b9c",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section that names where to get Red Wine and White Wine, and a line for the room two mail."
+  "verdict": "agrees"
 }

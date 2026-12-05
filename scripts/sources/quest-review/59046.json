@@ -1,58 +1,13 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk The Kerran Sha`rr (\"Hail The Kerran Sha`rr and ask him to explore the island\")",
+    "where a handed item comes from: a step the rules lack: kill a kerran `amir [Desecrated Kejaar Totem] (\"Kill a kerran `amir on the north side of the island for a De\")",
+    "a reward on a step: step \"Give Desecrated Kejaar Totem to The Kerran Sha`rr\": receives Hamed's Ring of Tears the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The follow-on task This Means Warrr is only linked ('This leads to'); its steps are not on this page.",
-  "override": {
-    "steps": [
-      {
-        "id": "e864c98c",
-        "kind": "talk",
-        "npc": "The Kerran Sha`rr",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "explorrre the island",
-        "text": "Hail The Kerran Sha`rr and ask him to explore the island",
-        "zone": "Kerra Island"
-      },
-      {
-        "id": "7d8ae3c2",
-        "kind": "kill",
-        "npc": "a kerran `amir",
-        "order": 1,
-        "part": "Step 1",
-        "receives": [
-          "Desecrated Kejaar Totem"
-        ],
-        "text": "Kill a kerran `amir on the north side of the island for a Desecrated Kejaar Totem",
-        "zone": "Kerra Island"
-      },
-      {
-        "factions": [
-          {
-            "amount": 20,
-            "faction": "Kerra Isle",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Desecrated Kejaar Totem"
-          }
-        ],
-        "id": "14fcbabc",
-        "kind": "give",
-        "npc": "The Kerran Sha`rr",
-        "order": 2,
-        "receives": [
-          "Hamed's Ring of Tears"
-        ],
-        "text": "Give Desecrated Kejaar Totem to The Kerran Sha`rr",
-        "zone": "Kerra Island"
-      }
-    ]
-  },
   "page": "Something is Wrrrong",
   "pageRev": 175399,
   "pageid": 59046,
@@ -117,14 +72,7 @@
     ],
     "wikiFix": "Add the This Means Warrr steps to this page, or a Checklist line that says where they are."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "b5e45745d94b",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add the This Means Warrr steps to this page, or a Checklist line that says where they are."
+  "verdict": "agrees"
 }

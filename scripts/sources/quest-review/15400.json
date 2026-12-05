@@ -1,5 +1,8 @@
 {
   "by": "ai",
+  "minor": [
+    "the giver position: giver at 84, 404 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
@@ -10,11 +13,7 @@
         "standing": "Amiable",
         "text": "Requires Amiable or better faction, is multiquestable."
       }
-    ],
-    "giverLoc": {
-      "x": 404,
-      "y": 84
-    }
+    ]
   },
   "page": "Knight Card Quest",
   "pageRev": 200743,
@@ -82,7 +81,7 @@
     "wikiFix": "Add a Checklist section that names the Knight Card hand-in and its faction receipts in one place."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "d647784d3097",
   "signals": [
     "factionWordNoGate"

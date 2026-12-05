@@ -1,38 +1,11 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Emissary of Zebuxoruk (\"Speak with Emissary of Zebuxoruk in Oasis of Marr\")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The start dialogue's keywords (voices diminished, faint of heart, follow this path) are not listed as steps. The page gives no hand-in, item or reward for the two kills.",
-  "override": {
-    "steps": [
-      {
-        "id": "adb177ad",
-        "kind": "talk",
-        "npc": "Emissary of Zebuxoruk",
-        "order": 0,
-        "part": "Walkthrough",
-        "text": "Speak with Emissary of Zebuxoruk in Oasis of Marr",
-        "zone": "Oasis of Marr"
-      },
-      {
-        "id": "de29dfca",
-        "kind": "kill",
-        "npc": "Cazic Thule (God)",
-        "order": 1,
-        "text": "Kill Cazic Thule (God)",
-        "zone": "Plane of Fear"
-      },
-      {
-        "id": "8220ca39",
-        "kind": "kill",
-        "npc": "Innoruuk (God)",
-        "order": 2,
-        "text": "Kill Innoruuk (God)",
-        "zone": "Plane of Hate"
-      }
-    ]
-  },
   "page": "Renouncing Your Faith",
   "pageRev": 171954,
   "pageid": 59688,
@@ -70,14 +43,7 @@
       }
     ]
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "5a13b7e2c5f0",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+  "verdict": "agrees"
 }

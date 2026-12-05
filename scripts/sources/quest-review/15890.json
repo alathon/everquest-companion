@@ -125,7 +125,7 @@
     "wikiFix": "Add a Checklist section: '* Catch a Kerra Catfish (Kerra Isle or Tox Forest)' and '* Give a Kerra Catfish to [[Wislen Mamluk]]'."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "4fe36a3e6caf",
   "signals": [
     "walkthroughNoSteps"
@@ -133,9 +133,7 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "faction \"KerraIsle\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Add a Checklist section: '* Catch a Kerra Catfish (Kerra Isle or Tox Forest)' and '* Give a Kerra Catfish to [[Wislen Mamluk]]'."

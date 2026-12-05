@@ -1,0 +1,22 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { loadQuestPack } from 'REPO/src/shared/quests/questPackCodec'
+import { sparseGives } from 'REPO/src/shared/quests/questTemplate'
+import { nameCore } from 'REPO/scripts/sources/questReviewText'
+const root = process.cwd()
+const quests = JSON.parse(readFileSync(join(root, 'src/renderer/src/data/eqlegends/quests.json'), 'utf8'))
+const qlist = Array.isArray(quests) ? quests : quests.quests
+const dir = join(root, 'src/renderer/src/data/eqlegends')
+const B = loadQuestPack({ details: JSON.parse(readFileSync(join(dir, 'questDetails.json'), 'utf8')), items: JSON.parse(readFileSync(join(dir, 'questItems.json'), 'utf8')), npcs: JSON.parse(readFileSync(join(dir, 'questNpcs.json'), 'utf8')), quests: qlist }).details
+const ba = JSON.parse(readFileSync(process.argv[2], 'utf8'))
+const k = (s?: string) => (s ? nameCore(s) : '')
+const qBy = new Map(qlist.map((q: any) => [q.page, q]))
+console.log('Sword of Nobility rewards:', JSON.stringify(qBy.get('The Sword of Nobility')?.rewards))
+for (const x of ba) {
+  if (!x.lostHand.length) continue
+  const d = B[x.page] ?? {}
+  const real = (d.steps ?? []).filter((s: any) => !(s.kind === 'other' && !s.npc && !s.gives && !s.needs && !s.receives))
+  const drawn = new Set(real.length ? [...real.flatMap((s: any) => (s.gives ?? []).map((g: any) => k(g.item))), ...(d.handIns ?? []).map((n: any) => k(n.item))] : sparseGives(qBy.get(x.page) ?? {}, d).map((n: any) => k(n.item)))
+  const missing = x.lostHand.filter((n: any) => !drawn.has(k(n.item)))
+  console.log((missing.length ? 'MISSING ' : 'ok      ') + x.page + (real.length ? ' (rule steps give it)' : ' (the no-step hand-in draws it)') + (missing.length ? ': ' + missing.map((n: any) => n.item).join(', ') : ''))
+}

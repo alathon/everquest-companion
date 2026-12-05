@@ -1,37 +1,12 @@
 {
   "by": "ai",
+  "minor": [
+    "the no-step fallback draws it: a step the rules lack: talk Waltor Felligan (\"Ask Waltor Felligan to cure your poison\")",
+    "the no-step fallback draws it: a step the rules lack: give Waltor Felligan [Mammoth Steaks] (\"Hand Mammoth Steaks to Waltor Felligan\")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The say line reads 'curse disease' while the topics he offers are cure disease and cure poison. The page does not say where to get mammoth steaks. The Related Zones row is malformed ('|- [[Halas]]') and Related NPCs is empty.",
-  "override": {
-    "steps": [
-      {
-        "id": "fe9b02b8",
-        "kind": "talk",
-        "npc": "Waltor Felligan",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "Please curse disease.",
-        "text": "Ask Waltor Felligan to cure your poison",
-        "zone": "Halas"
-      },
-      {
-        "gives": [
-          {
-            "item": "Mammoth Steaks"
-          }
-        ],
-        "id": "f89f9183",
-        "kind": "give",
-        "npc": "Waltor Felligan",
-        "order": 1,
-        "part": "Walkthrough",
-        "text": "Hand Mammoth Steaks to Waltor Felligan",
-        "zone": "Halas"
-      }
-    ]
-  },
   "page": "Poison Cures",
   "pageRev": 172789,
   "pageid": 15597,
@@ -74,14 +49,7 @@
     ],
     "wikiFix": "Fill the Related Zones and Related NPCs rows; the Related Zones row currently reads '|- [[Halas]]'."
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "8f55ba722e33",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Fill the Related Zones and Related NPCs rows; the Related Zones row currently reads '|- [[Halas]]'."
+  "verdict": "agrees"
 }

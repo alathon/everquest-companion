@@ -587,7 +587,12 @@
     "wikiFix": "Fill in the two 'You receive the .' lines with Incandescent Gloves and Incandescent Mask, and state one tip rule each for Ezmirella and Raine."
   },
   "reason": "format",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Rune of Fortune (bottom) by giving 5 pp to Mizr N`\": zone Qeynos against the rules' Neriak",
+    "steps: step \"Rune of Fortune (middle) by giving 5 pp to Madame \": zone Neriak against the rules' Qeynos",
+    "steps: the steps both sides have stand in a different order"
+  ],
   "rulesHash": "c199ad2f1d38",
   "signals": [
     "unaccountedItems",

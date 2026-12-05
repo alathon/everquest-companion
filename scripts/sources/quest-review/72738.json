@@ -5,53 +5,7 @@
   ],
   "note": "Minimum level is shown as '?' on the page. The Nerius Trade Association +150 receipt sits after the last hand-in and has no step of its own; it is attached to the Lord Lyfyx step. The walkthrough says the three hand-ins after the first step can be done in any order; the steps follow the page's listing. The Dorian dialogue asks four say-lines (who, Half Dark Elf, jeopardized, alleviate the threat); the step records the first only.",
   "override": {
-    "steps": [
-      {
-        "id": "8ea58aaf",
-        "kind": "talk",
-        "npc": "Dorian G`Wyn",
-        "order": 0,
-        "receives": [
-          "Plea to Freeport",
-          "Appeal of Neriak",
-          "Solusek Petition"
-        ],
-        "say": "who",
-        "text": "Say \"who\", \"Half Dark Elf\", \"Jeopardized\", and \"alleviate the threat\" to Dorian G`Wyn in Lake Nerius to receive Plea to Freeport, Appeal of Neriak, and Solusek Petition",
-        "zone": "Lake Nerius"
-      },
-      {
-        "gives": [
-          {
-            "item": "Plea to Freeport"
-          }
-        ],
-        "id": "9df2e452",
-        "kind": "give",
-        "npc": "Sir Mollin",
-        "order": 1,
-        "receives": [
-          "A Curt Dismissal"
-        ],
-        "text": "Give the Plea to Freeport to Sir Mollin in North Freeport to get A Curt Dismissal",
-        "zone": "North Freeport"
-      },
-      {
-        "gives": [
-          {
-            "item": "Appeal of Neriak"
-          }
-        ],
-        "id": "38f406c4",
-        "kind": "give",
-        "npc": "Pishtian F`Lok",
-        "order": 2,
-        "receives": [
-          "Exorbitant Commission"
-        ],
-        "text": "Give the Appeal of Neriak to Pishtian F`Lok in Neriak - Commons to get Exorbitant Commission",
-        "zone": "Neriak - Commons"
-      },
+    "stepFacts": [
       {
         "factions": [
           {
@@ -60,20 +14,7 @@
             "up": true
           }
         ],
-        "gives": [
-          {
-            "item": "Solusek Petition"
-          }
-        ],
-        "id": "b7bcadad",
-        "kind": "give",
-        "npc": "Lord Lyfyx of Burwood",
-        "order": 3,
-        "receives": [
-          "Ordination of Might"
-        ],
-        "text": "Give the Solusek Petition to Lord Lyfyx of Burwood in The Temple of Solusek Ro to get Ordination of Might",
-        "zone": "The Temple of Solusek Ro"
+        "id": "b7bcadad"
       }
     ]
   },
@@ -179,7 +120,7 @@
     "wikiFix": "Put the Nerius Trade Association receipt under a named step, or say which hand-in earns it."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "1a740b13fd63",
   "signals": [
     "factionHitNoStep"

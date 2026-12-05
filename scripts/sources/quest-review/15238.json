@@ -1,84 +1,14 @@
 {
   "by": "ai",
+  "minor": [
+    "the no-step fallback draws it: a step the rules lack: talk Brona Frugrin (\"Ask Brona Frugrin about evil eyes\")",
+    "the no-step fallback draws it: a step the rules lack: kill Borxx [Evil Eye Lens] (\"Kill Borxx for the Evil Eye Lens\")",
+    "the no-step fallback draws it: a step the rules lack: give Brona Frugrin [Evil Eye Lens, Staff of the Observers] (\"Give the Evil Eye Lens to Brona Frugrin\")",
+    "the hand-ins the fallback draws: hand-in Evil Eye Lens the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "Borxx's location is given as the fourth floor of Clan Runnyeye with '(loc?)'; no coordinates are on the page. The summary says Borxx may be found in Runnyeye or Beholder at certain times; the dialogue names only the fourth floor of Clan Runnyeye. The Staff of the Observers is named only in Brona's speech; there is no 'You receive' line for it.",
-  "override": {
-    "handIns": [
-      {
-        "item": "Evil Eye Lens"
-      }
-    ],
-    "steps": [
-      {
-        "id": "bbaae25e",
-        "kind": "talk",
-        "npc": "Brona Frugrin",
-        "order": 0,
-        "part": "Dialogue",
-        "say": "What are evil eyes?",
-        "text": "Ask Brona Frugrin about evil eyes",
-        "zone": "Steamfont Mountains"
-      },
-      {
-        "id": "1cbf8ee5",
-        "kind": "kill",
-        "npc": "Borxx",
-        "order": 1,
-        "part": "Dialogue",
-        "receives": [
-          "Evil Eye Lens"
-        ],
-        "text": "Kill Borxx for the Evil Eye Lens",
-        "zone": "Clan Runnyeye"
-      },
-      {
-        "factions": [
-          {
-            "amount": 15,
-            "faction": "Eldritch Collective",
-            "up": true
-          },
-          {
-            "amount": -2,
-            "faction": "Dark Reflection",
-            "up": false
-          },
-          {
-            "amount": -1,
-            "faction": "The Dead",
-            "up": false
-          },
-          {
-            "amount": 5,
-            "faction": "Gem Choppers",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "King Ak`Anon",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Evil Eye Lens"
-          }
-        ],
-        "id": "aefb45e8",
-        "kind": "give",
-        "npc": "Brona Frugrin",
-        "order": 2,
-        "part": "Dialogue",
-        "receives": [
-          "Staff of the Observers"
-        ],
-        "text": "Give the Evil Eye Lens to Brona Frugrin",
-        "zone": "Steamfont Mountains"
-      }
-    ]
-  },
   "page": "The Telescope",
   "pageRev": 175500,
   "pageid": 15238,
@@ -170,18 +100,11 @@
     ],
     "wikiFix": "Give Borxx's spawn location with coordinates and one zone, and reconcile the summary with the dialogue."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "b5058bb15ab9",
   "signals": [
     "unaccountedItems",
     "walkthroughNoSteps"
   ],
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Give Borxx's spawn location with coordinates and one zone, and reconcile the summary with the dialogue."
+  "verdict": "agrees"
 }

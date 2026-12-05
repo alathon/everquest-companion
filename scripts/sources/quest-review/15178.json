@@ -257,7 +257,11 @@
     "wikiFix": "Give the Hampton step its own spawn location, resolve the struck-through Mardon note, and name the reward scroll."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: drops the rule step other (\"Mardon, a human skeleton, is located in the City of Mist rea\")",
+    "steps: drops the rule step travel (\"Head to Trakanon's Teeth. Your Location is 275.07, -3801.88,\")"
+  ],
   "rulesHash": "42070f798304",
   "signals": [
     "proseSteps",

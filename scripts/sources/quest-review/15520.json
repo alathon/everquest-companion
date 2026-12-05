@@ -164,7 +164,10 @@
     "wikiFix": "Name and link the item in the blank 'Turn in  to Josper' line."
   },
   "reason": "format",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "handIns: hand-in drops Half of a Spell"
+  ],
   "rulesHash": "b9a235168501",
   "validation": {
     "ok": true,

@@ -191,7 +191,7 @@
     "wikiFix": "Use one spelling of Firiona Vie in the infobox, the note line and the faction lines, and say in the hand-in line that the Scribbled Note is the formula."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "329f56c2f030",
   "signals": [
     "unaccountedItems",
@@ -201,9 +201,7 @@
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "zone \"Fironia Vie\": not in our data",
-      "faction \"StormGuard\": not in our data",
-      "faction \"PiratesofGunthak\": not in our data"
+      "zone \"Fironia Vie\": not in our data"
     ]
   },
   "verdict": "override",

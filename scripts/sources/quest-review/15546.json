@@ -127,7 +127,7 @@
     "wikiFix": "Write the five faction names with spaces and as links, for example [[Steel Warriors]], and name the reward item."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "cabffa2083b8",
   "signals": [
     "uncoveredHandIn",
@@ -136,9 +136,7 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "faction \"SteelWarriors\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Write the five faction names with spaces and as links, for example [[Steel Warriors]], and name the reward item."

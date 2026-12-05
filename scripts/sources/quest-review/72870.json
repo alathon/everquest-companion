@@ -241,7 +241,10 @@
     "wikiFix": "Fill in the minimum level and Lord Ollix Everling's coordinates, and list Hate, Betrayal, and Trust and The Betrayer as prerequisites in the infobox."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Tell Lady Sileniu Everling he is 'dead', then 'con\": say swear against the rules' dead"
+  ],
   "rulesHash": "2ba5614400b1",
   "signals": [
     "proseSteps",

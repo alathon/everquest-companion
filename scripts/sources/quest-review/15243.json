@@ -1,70 +1,13 @@
 {
   "by": "ai",
+  "minor": [
+    "the no-step fallback draws it: a step the rules lack: talk Bilrio Surecut (\"Talk to Bilrio Surecut in Kelethin and ask him to craft the \")",
+    "the no-step fallback draws it: a step the rules lack: kill Sandgiant Husam [Kilij Plans] (\"Kill Sandgiant Husam in South Ro and loot the Kilij Plans\")",
+    "the no-step fallback draws it: a step the rules lack: give Bilrio Surecut [Kilij Plans, Enchanted Gold Bar, Brazen Brass Kilij] (\"Hand Bilrio Surecut the kilij plans and 3 enchanted gold bar\")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The hand-in line has its item names blank ('Hand Bilrio Surecut the  and 3 x .'); the items are taken from the dialogue (kilij plans, three enchanted gold bars). The reward is named only in the dialogue (the brazen brass kilij); the page has no reward line. The kill step lists South Ro as the zone; Husam is said to spawn there, and the walkthrough gives no other zone for it.",
-  "override": {
-    "steps": [
-      {
-        "id": "4ee681d7",
-        "kind": "talk",
-        "npc": "Bilrio Surecut",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "You can craft the kilij?",
-        "text": "Talk to Bilrio Surecut in Kelethin and ask him to craft the kilij",
-        "zone": "Greater Faydark"
-      },
-      {
-        "id": "c943c472",
-        "kind": "kill",
-        "npc": "Sandgiant Husam",
-        "order": 1,
-        "part": "Walkthrough",
-        "receives": [
-          "Kilij Plans"
-        ],
-        "text": "Kill Sandgiant Husam in South Ro and loot the Kilij Plans",
-        "zone": "South Ro"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Kelethin Merchants",
-            "up": true
-          },
-          {
-            "faction": "Faydarks Champions",
-            "up": true
-          },
-          {
-            "faction": "Emerald Warriors",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Kilij Plans"
-          },
-          {
-            "count": 3,
-            "item": "Enchanted Gold Bar"
-          }
-        ],
-        "id": "78cb912b",
-        "kind": "give",
-        "npc": "Bilrio Surecut",
-        "order": 2,
-        "part": "Walkthrough",
-        "receives": [
-          "Brazen Brass Kilij"
-        ],
-        "text": "Hand Bilrio Surecut the kilij plans and 3 enchanted gold bars",
-        "zone": "Greater Faydark"
-      }
-    ]
-  },
   "page": "Kilij's Plans",
   "pageRev": 172122,
   "pageid": 15243,
@@ -146,14 +89,7 @@
     ],
     "wikiFix": "Write the hand-in line with names: Hand [[Bilrio Surecut]] the [[Kilij Plans]] and 3 [[Enchanted Gold Bar]]."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "45d07805c317",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Write the hand-in line with names: Hand [[Bilrio Surecut]] the [[Kilij Plans]] and 3 [[Enchanted Gold Bar]]."
+  "verdict": "agrees"
 }

@@ -78,7 +78,7 @@
     "wikiFix": "Add a Checklist section: give Grevak the lizardmen (name the item) in the Greenblood guild for the minor item, and name the reward item."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "bf21a9e8fbc5",
   "signals": [
     "unaccountedItems",
@@ -87,11 +87,7 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "faction \"GreenBloodKnights\": not in our data",
-      "faction \"KazonStormhammer\": not in our data",
-      "faction \"ShadowknightsofNightKeep\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Add a Checklist section: give Grevak the lizardmen (name the item) in the Greenblood guild for the minor item, and name the reward item."

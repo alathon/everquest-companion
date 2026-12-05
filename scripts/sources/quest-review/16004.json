@@ -911,6 +911,13 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: drops the rule step travel (\"Go to Thurgadin. Go to the bar in northeast Thurgadin and ha\")",
+    "steps: drops the rule step travel (\"Go to a loom (or use a sewing kit) to sew up all SIX CHAPTER\")",
+    "steps: drops the rule step travel (\"Go to the Dreadlands and head for the Yeti Caves (#1 on the \")",
+    "steps: drops the rule step travel (\"Run to EW. Tell Isolde Winterveil at @NEG4500, NEG4400 \"I wi\")",
+    "steps: drops the rule step travel (\"Run to Permafrost. On the way kill any Mammoths and Goblins \")"
+  ],
   "rulesHash": "b008b7cc19fe",
   "signals": [
     "proseSteps",

@@ -427,7 +427,7 @@
     "wikiFix": "Name the skull item in the Urako section, for example as a checklist line 'Give 4 [[skull item]] to Urako'."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "a2d2e66c4550",
   "signals": [
     "uncoveredHandIn",
@@ -437,9 +437,7 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "count 4 of \"Lizardman Scout Fife\": not stated with it on the page, dropped"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Name the skull item in the Urako section, for example as a checklist line 'Give 4 [[skull item]] to Urako'."

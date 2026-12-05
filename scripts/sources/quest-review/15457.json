@@ -173,7 +173,10 @@
     "wikiFix": "Add a step for the enchanted platinum turn-in to Vilissia with its count, and name the item as the page does ('enchanted platinum')."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "handIns: hand-in drops Enchanted Platinum Bar"
+  ],
   "rulesHash": "c6aac52dbcc0",
   "signals": [
     "uncoveredHandIn",

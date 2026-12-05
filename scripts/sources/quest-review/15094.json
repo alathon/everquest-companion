@@ -1,108 +1,17 @@
 {
   "audit": true,
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Vira (\"Ask Vira about the shovel of Ponz and say you are interested\")",
+    "a kind refined: step \"A Ruby may be purchased from a jewelry merchant.\": kind buy against the rules' get",
+    "a kind refined: step \"A Gargoyle Eye drops from various gargoyles around\": kind loot against the rules' get",
+    "a kind refined: step \"A Shovel (identifies as \"Shovel of Earth\") drops f\": kind loot against the rules' get",
+    "a kind refined: step \"Hill Giant Toes drop from various hill giants arou\": kind loot against the rules' get",
+    "the giver position: giver at 411, 90 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "A Shovel also drops from alligators in Cazic Thule (Zone); the step names Najena only. The reward line reads 'You receive the .' with no item name; the item is the Shovel of Ponz by Vira's words.",
-  "override": {
-    "giverLoc": {
-      "x": 90,
-      "y": 411
-    },
-    "steps": [
-      {
-        "id": "d5f3bf74",
-        "kind": "talk",
-        "npc": "Vira",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "I am interested in the shovel.",
-        "text": "Ask Vira about the shovel of Ponz and say you are interested",
-        "zone": "Temple of Solusek Ro"
-      },
-      {
-        "id": "819a6219",
-        "kind": "buy",
-        "needs": [
-          {
-            "item": "Ruby"
-          }
-        ],
-        "order": 1,
-        "text": "A Ruby may be purchased from a jewelry merchant."
-      },
-      {
-        "id": "e7ffa3ce",
-        "kind": "loot",
-        "needs": [
-          {
-            "item": "Gargoyle Eye"
-          }
-        ],
-        "order": 2,
-        "text": "A Gargoyle Eye drops from various gargoyles around the world."
-      },
-      {
-        "id": "6a5e3400",
-        "kind": "loot",
-        "needs": [
-          {
-            "item": "A Shovel"
-          }
-        ],
-        "order": 3,
-        "text": "A Shovel (identifies as \"Shovel of Earth\") drops from magicians in Najena or alligators in Cazic Thule (Zone).",
-        "zone": "Najena"
-      },
-      {
-        "id": "e2f0d99a",
-        "kind": "loot",
-        "needs": [
-          {
-            "item": "Hill Giant Toes"
-          }
-        ],
-        "order": 4,
-        "text": "Hill Giant Toes drop from various hill giants around the world."
-      },
-      {
-        "factions": [
-          {
-            "faction": "Temple Of Sol Ro",
-            "up": true
-          },
-          {
-            "faction": "Shadowed Men",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "item": "Ruby"
-          },
-          {
-            "item": "Gargoyle Eye"
-          },
-          {
-            "item": "A Shovel"
-          },
-          {
-            "item": "Hill Giant Toes"
-          }
-        ],
-        "id": "091d53bd",
-        "kind": "give",
-        "npc": "Vira",
-        "order": 5,
-        "receives": [
-          "Shovel of Ponz"
-        ],
-        "text": "Give Ruby, Gargoyle Eye, A Shovel, Hill Giant Toes to Vira",
-        "zone": "Temple of Solusek Ro"
-      }
-    ]
-  },
   "page": "Shovel Of Ponz Quest",
   "pageRev": 200871,
   "pageid": 15094,
@@ -219,14 +128,7 @@
       }
     ]
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "94a80f035072",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+  "verdict": "agrees"
 }

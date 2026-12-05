@@ -160,7 +160,12 @@
     "wikiFix": "Split the hand-in into two Checklist lines, one per set, each with its own zone and receipts, and name the faction the gate needs."
   },
   "reason": "ambiguous",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Give 2x Crushbone Shoulderpads, Crushbone Belt, Si\": coin (none) against the rules' 10 gold",
+    "steps: step \"Give 2x Crushbone Shoulderpads, Crushbone Belt, Si\": gives drops Deathfist Shoulderpads",
+    "steps: step \"Give 2x Crushbone Shoulderpads, Crushbone Belt, Si\": gives drops Deathfist Slashed Belt"
+  ],
   "rulesHash": "6371ceb2539c",
   "validation": {
     "ok": true,

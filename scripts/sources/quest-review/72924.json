@@ -462,6 +462,10 @@
   },
   "reason": "contradiction",
   "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Say 'end' to Plimptos.\": say brought back against the rules' end",
+    "steps: the steps both sides have stand in a different order"
+  ],
   "rulesHash": "6d6e5afd6f32",
   "signals": [
     "proseSteps",

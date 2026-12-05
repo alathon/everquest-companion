@@ -1,71 +1,14 @@
 {
   "by": "ai",
+  "minor": [
+    "the no-step fallback draws it: a step the rules lack: talk Leraena Shelyrak (\"Ask Leraena Shelyrak to slay the kobold shaman\")",
+    "the no-step fallback draws it: a step the rules lack: kill kobold shamans [Odd Kobold Paw] (\"Kill kobold shamans in Toxxulia Forest and cut off their paw\")",
+    "the no-step fallback draws it: a step the rules lack: give Leraena Shelyrak [Odd Kobold Paw] (\"Hand in three Odd Kobold Paws to Leraena Shelyrak\")",
+    "the giver position: giver at -651, -84 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The Amiable gate names no faction. The kill step names kobold shamans in Toxxulia Forest; the page says these are underlings of stronger shamen in the Kobold Warrens, which no step covers. The page gives a low-level spell scroll as the reward and says more rewards are needed; no other reward is listed.",
-  "override": {
-    "giverLoc": {
-      "x": -84,
-      "y": -651
-    },
-    "steps": [
-      {
-        "id": "1ddc5758",
-        "kind": "talk",
-        "npc": "Leraena Shelyrak",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "I will slay the kobold shaman.",
-        "text": "Ask Leraena Shelyrak to slay the kobold shaman",
-        "zone": "Erudin"
-      },
-      {
-        "id": "cdd64505",
-        "kind": "kill",
-        "npc": "kobold shamans",
-        "order": 1,
-        "part": "Walkthrough",
-        "receives": [
-          "Odd Kobold Paw"
-        ],
-        "text": "Kill kobold shamans in Toxxulia Forest and cut off their paws",
-        "zone": "Toxxulia Forest"
-      },
-      {
-        "factions": [
-          {
-            "amount": 20,
-            "faction": "Peace Keepers",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "High Council of Erudin",
-            "up": true
-          },
-          {
-            "amount": -5,
-            "faction": "Heretics",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "count": 3,
-            "item": "Odd Kobold Paw"
-          }
-        ],
-        "id": "dbb1c3dc",
-        "kind": "give",
-        "npc": "Leraena Shelyrak",
-        "order": 2,
-        "part": "Walkthrough",
-        "text": "Hand in three Odd Kobold Paws to Leraena Shelyrak",
-        "zone": "Erudin"
-      }
-    ]
-  },
   "page": "Kobold Shaman Paws",
   "pageRev": 175461,
   "pageid": 15521,
@@ -146,8 +89,7 @@
     ],
     "wikiFix": "Add a Checklist section: ask Leraena Shelyrak to slay the kobold shaman (Amiable required); kill kobold shamans in Toxxulia Forest for three Odd Kobold Paws; hand the paws to Leraena Shelyrak."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "c50e5e3b4a2a",
   "signals": [
     "unaccountedItems",
@@ -160,6 +102,5 @@
       "npc \"kobold shamans\": not in our data"
     ]
   },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section: ask Leraena Shelyrak to slay the kobold shaman (Amiable required); kill kobold shamans in Toxxulia Forest for three Odd Kobold Paws; hand the paws to Leraena Shelyrak."
+  "verdict": "agrees"
 }

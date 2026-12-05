@@ -151,7 +151,7 @@
     "wikiFix": "Add a Checklist section: Talk to Narex T`Vem; get four Leatherfoot Raider Skullcap (drop) in Nektulos Forest; turn in four to Narex T`Vem (Indifferent)."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "491463482afc",
   "signals": [
     "unaccountedItems",
@@ -161,8 +161,7 @@
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "npc \"Leatherfoot halflings\": not in our data",
-      "count 4 of \"Leatherfoot Raider Skullcap (drop)\": not stated with it on the page, dropped"
+      "npc \"Leatherfoot halflings\": not in our data"
     ]
   },
   "verdict": "override",

@@ -1,28 +1,17 @@
 {
   "by": "ai",
+  "minor": [
+    "the giver position: giver at 497, -101 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
   "note": "The page is tagged {{Delete|No longer in game}}. The page does not say where to get the Tome of Order and Discord.",
   "override": {
-    "giverLoc": {
-      "x": -101,
-      "y": 497
-    },
-    "steps": [
+    "stepFacts": [
       {
-        "gives": [
-          {
-            "item": "Tome of Order and Discord"
-          }
-        ],
         "id": "d8269796",
-        "kind": "give",
-        "npc": "Priest of Discord",
-        "order": 0,
-        "text": "Give Tome of Order and Discord to Priest of Discord",
-        "warn": "Remember that you can now be harmed by those who have also heard the call of Discord.",
-        "zone": "Ak'Anon"
+        "warn": "Remember that you can now be harmed by those who have also heard the call of Discord."
       }
     ]
   },
@@ -64,7 +53,7 @@
     ]
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "a1c9919885f2",
   "validation": {
     "ok": true,

@@ -266,7 +266,10 @@
     "wikiFix": "Add a Checklist line for the hand-in to Luminare Pasinia (the four items listed in the walkthrough), and name the scroll the hand-in gives, which the page leaves blank."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: drops the rule step get [Powder of Nok] (\"Shaman Powder - This should identify as \"Powder of Nok\". Thi\")"
+  ],
   "rulesHash": "7f1f7d28f02e",
   "signals": [
     "getNeverHandedIn"

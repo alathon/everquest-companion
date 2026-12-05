@@ -376,9 +376,7 @@
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "item \"tambourine\": not in our data",
-      "faction \"StormGuard\": not in our data",
-      "faction \"PiratesofGunthak\": not in our data"
+      "item \"tambourine\": not in our data"
     ]
   },
   "verdict": "override",

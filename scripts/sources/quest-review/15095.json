@@ -1,90 +1,49 @@
 {
   "by": "ai",
+  "minor": [
+    "a kind refined: step \"A Sapphire may be purchased from a jewelry merchan\": kind buy against the rules' get",
+    "a need on another step: step \"A Sapphire may be purchased from a jewelry merchan\": needs drops Sapphire",
+    "a kind refined: step \"A Mermaid Scale drops from various mermaids around\": kind loot against the rules' get",
+    "a need on another step: step \"A Mermaid Scale drops from various mermaids around\": needs drops Mermaid Scale",
+    "a kind refined: step \"A Stein (of Water) drops from magicians in Najena \": kind loot against the rules' get",
+    "a need on another step: step \"A Stein (of Water) drops from magicians in Najena \": needs drops Stein (of Water)",
+    "a kind refined: step \"Ice Giant Toes drop from various ice giants around\": kind loot against the rules' get",
+    "a need on another step: step \"Ice Giant Toes drop from various ice giants around\": needs drops Ice Giant Toes",
+    "the giver position: giver at 410, 85 the rules lack"
+  ],
   "models": [
     "haiku",
     "sonnet"
   ],
   "note": "The four checklist lines are sources (buy or drop) for the four items, which Vira then receives; the parser read them as needs only. The reward name is blank on the page.",
   "override": {
-    "giverLoc": {
-      "x": 85,
-      "y": 410
-    },
-    "steps": [
+    "stepFacts": [
       {
         "id": "858927f8",
-        "kind": "buy",
-        "order": 0,
         "receives": [
           "Sapphire"
-        ],
-        "text": "A Sapphire may be purchased from a jewelry merchant."
+        ]
       },
       {
         "id": "8b1221ff",
-        "kind": "loot",
         "npc": "various mermaids",
-        "order": 1,
         "receives": [
           "Mermaid Scale"
-        ],
-        "text": "A Mermaid Scale drops from various mermaids around the world."
+        ]
       },
       {
         "id": "48beaaaf",
-        "kind": "loot",
         "npc": "magicians",
-        "order": 2,
         "receives": [
           "Stein (of Water)"
-        ],
-        "text": "A Stein (of Water) drops from magicians in Najena or alligators in Cazic Thule or Lake Rathetear.",
-        "zone": "Najena"
+        ]
       },
       {
         "id": "18d5f217",
-        "kind": "loot",
         "npc": "various ice giants",
-        "order": 3,
         "receives": [
           "Ice Giant Toes"
-        ],
-        "text": "Ice Giant Toes drop from various ice giants around the old world (everfrost, permafrost, Gornit in ocean of tears). These are not to be confused with Frost Giant Toes which drop from Velious giants."
-      },
-      {
-        "factions": [
-          {
-            "faction": "Temple Of Sol Ro",
-            "up": true
-          },
-          {
-            "faction": "Shadowed Men",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "item": "Sapphire"
-          },
-          {
-            "item": "Mermaid Scale"
-          },
-          {
-            "item": "Stein (of Water)"
-          },
-          {
-            "item": "Ice Giant Toes"
-          }
-        ],
-        "id": "316acf7a",
-        "kind": "give",
-        "npc": "Vira",
-        "order": 4,
-        "receives": [
-          "Stein of Ulissa"
-        ],
-        "text": "Give Sapphire, Mermaid Scale, Stein (of Water), Ice Giant Toes to Vira",
-        "zone": "Temple of Solusek Ro"
+        ]
       }
     ]
   },
@@ -195,7 +154,7 @@
     "wikiFix": "Name the zones for the Mermaid Scale and Ice Giant Toes steps, and fill the blank in 'You receive the .' with Stein of Ulissa."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "4761651d1907",
   "signals": [
     "unaccountedItems"

@@ -133,14 +133,12 @@
     "wikiFix": "Add a Checklist section: Tell Suuspa Clanim (North Qeynos) that Brother Trintle attacked Brother Estle; kill Brother Trintle in West Karanas; get the Busted Prayer Beads from him (if so); turn them in to Suuspa Clanim."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "077c008018bb",
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "zone \"West Karanas\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Add a Checklist section: Tell Suuspa Clanim (North Qeynos) that Brother Trintle attacked Brother Estle; kill Brother Trintle in West Karanas; get the Busted Prayer Beads from him (if so); turn them in to Suuspa Clanim."

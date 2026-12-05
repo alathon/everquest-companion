@@ -219,9 +219,7 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "count 4 of \"a canine\": not stated with it on the page, dropped"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Name the zones where the drolvarg teeth drop and state the wages reward."

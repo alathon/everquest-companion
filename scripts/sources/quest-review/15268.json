@@ -1,48 +1,12 @@
 {
   "by": "ai",
+  "minor": [
+    "where a handed item comes from: a step the rules lack: buy Geoard Bluehawk [Innoruuk's Kiss of Death] (\"Buy an Innoruuk's Kiss of Death from Geoard Bluehawk\")",
+    "a reward on a step: step \"Give Innoruuk's Kiss of Death to Sinnkin Highbrow\": receives Erud's Tonic the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The quest giver is written 'Geoard BlueHawk' in the walkthrough and 'Geoard Bluehawk' in the infobox. Sinnkin says 'take this tonic' and names no item; Erud's Tonic is taken from the page title. The page does not state the price of the Innoruuk's Kiss of Death.",
-  "override": {
-    "steps": [
-      {
-        "id": "2cc8a6c7",
-        "kind": "buy",
-        "npc": "Geoard Bluehawk",
-        "order": 0,
-        "part": "Walkthrough",
-        "receives": [
-          "Innoruuk's Kiss of Death"
-        ],
-        "text": "Buy an Innoruuk's Kiss of Death from Geoard Bluehawk",
-        "zone": "Erudin"
-      },
-      {
-        "factions": [
-          {
-            "amount": 5,
-            "faction": "Erudite Citizen",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Innoruuk's Kiss of Death"
-          }
-        ],
-        "id": "17f9c8b5",
-        "kind": "give",
-        "npc": "Sinnkin Highbrow",
-        "order": 1,
-        "receives": [
-          "Erud's Tonic"
-        ],
-        "text": "Give Innoruuk's Kiss of Death to Sinnkin Highbrow",
-        "zone": "Erudin"
-      }
-    ]
-  },
   "page": "Erud's Tonic Quest",
   "pageRev": 171931,
   "pageid": 15268,
@@ -101,14 +65,7 @@
     ],
     "wikiFix": "Add a Checklist section: buy Innoruuk's Kiss of Death from Geoard Bluehawk (Erudin); give it to Sinnkin Highbrow at (-1045, -255) in the Erudin City Library for Erud's Tonic, and name the item Sinnkin hands over."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "d11c2c1a5a6d",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section: buy Innoruuk's Kiss of Death from Geoard Bluehawk (Erudin); give it to Sinnkin Highbrow at (-1045, -255) in the Erudin City Library for Erud's Tonic, and name the item Sinnkin hands over."
+  "verdict": "agrees"
 }
