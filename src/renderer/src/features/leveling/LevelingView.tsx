@@ -59,6 +59,7 @@ import { LedgerColumn, type FeedItem } from './LedgerColumn'
 // which one it got. The Overview card keeps its hour — that surface has no timescale to follow.
 import { AaPacePanel } from './AaPacePanel'
 import { ReincarnationPanel } from './ReincarnationPanel'
+import { LevelingJourneyPanel } from './LevelingJourneyPanel'
 import { useCreditedProgression } from './useCreditedProgression'
 import { useThrottled } from '../../lib/useThrottled'
 
@@ -411,6 +412,7 @@ function ChartsColumn(p: {
       {/* The one panel in this column that follows no scope: a climb is a fixed stretch of history.
           It draws nothing for a character with no reincarnation. */}
       <ReincarnationPanel levels={p.levels} spends={p.spends} snap={p.prog} />
+      <LevelingJourneyPanel levels={p.levels} snap={p.prog} />
     </Stack>
   )
 }
