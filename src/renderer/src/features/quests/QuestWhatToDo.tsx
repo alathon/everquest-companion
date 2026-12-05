@@ -4,14 +4,16 @@
 // Next / Then tiles, the graph or the list, the legend, and the old-steps fold.
 //
 // ORDER (owner, relayed 2026-12-02, on the Plan page: "These buttons need to be DIRECTLY ABOVE the
-// graph/list, not above all that noise."): the notes, the faction line (folded on the plan), the Next /
+// graph/list, not above all that noise."): the notes, the Factions panel (the Plan only: the quest page has
+// it in its top row, owner 2026-12-05), the Next /
 // Then tiles, then the Graph / List row with the heading and the hidden-steps line, then the graph or
 // the list with nothing between. The same on a quest page.
 //
 // WIKI GUIDE (owner, 2026-12-05; a quest page only, `onOpenGuide`): SECONDARY ("Guide needs to be
 // optional they can read, I like my graph and tree list and map options"). Graph / List are the only
-// views; a quiet "Wiki guide" link after "Wiki page ↗" in the header opens the page's own text, credited,
-// in the tab's side panel (QuestWikiGuide.tsx), so the graph or the list stays on screen beside it.
+// views; a quiet "Read full Wiki guide" link in the header, then "View on wiki" (owner, 2026-12-05; were "Wiki
+// guide" after "Wiki page ↗"), opens the page's own text, credited, in the tab's side panel (QuestWikiGuide.tsx),
+// so the graph or the list stays on screen beside it.
 //
 // PAGE STATE (Back / Forward restores it): `open` (expanded sub-quests and recipes), `mode` (absent
 // = the width decides: the graph at normal width, the list when narrow, the only view on a phone) and
@@ -34,11 +36,12 @@ import { useHideComplete } from './useHideComplete'
 import { setQuestViewPrefs, useQuestViewPrefs } from './questViewPrefs'
 import { useElementWidth } from './questGraphHooks'
 import { QuestPlanFactions } from './QuestFactionCare'
-import { QuestFactionLine } from './QuestFactionLine'
+import { QuestFactionsCard } from './QuestFactCards'
 import { QuestGraphChart } from './QuestGraphChart'
 import { QuestStepList } from './QuestStepList'
 import { QuestGraphLegend } from './QuestGraphLegend'
 import { QuestModeToggles, QuestNextTiles, QuestOldSteps } from './QuestStepsParts'
+import { QuestWikiDoors } from './questUi'
 
 export interface QuestWhatToDoProps {
   title: string
@@ -171,7 +174,12 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
   return (
     <Box component="section" ref={ref} data-testid="quest-steps" sx={{ my: 2 }}>
       <Notes p={p} />
-      {p.quests !== undefined && <QuestFactionLine graph={p.graph} quests={p.quests} details={data.details} who={p.plan === undefined ? 'This quest' : 'This plan'} {...(p.plan === undefined ? {} : { fold: true })} />}
+      {/* the Plan's Factions panel is the quest page's (QuestFactCards.tsx); the quest page draws it in its top row */}
+      {p.plan !== undefined && p.quests !== undefined && (
+        <Box sx={{ my: 0.75 }}>
+          <QuestFactionsCard quests={p.quests} details={data.details} graph={p.graph} plan questName={usedByName} />
+        </Box>
+      )}
       <QuestNextTiles tiles={tiles} plan={p.plan} colors={colors} onNode={p.onOpenNode} />
       <Box data-testid="quest-steps-bar" sx={{ display: 'flex', flexWrap: 'wrap', gap: '8px 14px', alignItems: 'center', justifyContent: 'flex-start', mb: 1 }}>
         <QuestModeToggles
@@ -193,30 +201,8 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
                 {p.caution}
               </Box>
             )}
-            {p.wikiLink !== undefined && (
-              <>
-                {' · '}
-                <Link href={p.wikiLink} target="_blank" rel="noreferrer" color="secondary" data-testid="quest-steps-wiki">
-                  Wiki page ↗
-                </Link>
-              </>
-            )}
-            {p.onOpenGuide !== undefined && (
-              <>
-                {' · '}
-                <Link
-                  component="button"
-                  type="button"
-                  color="secondary"
-                  onClick={p.onOpenGuide}
-                  title="Read the quest's wiki page beside the steps, credited to eqlwiki"
-                  data-testid="quest-steps-guide"
-                  sx={{ fontSize: 'inherit', verticalAlign: 'baseline' }}
-                >
-                  Wiki guide
-                </Link>
-              </>
-            )}
+            {/* owner, 2026-12-05: "the button on the quest page needs to say "Read full Wiki guide" and next to it "View on wiki"" */}
+            <QuestWikiDoors onOpenGuide={p.onOpenGuide} wikiUrl={p.wikiLink} testId="quest-steps" lead />
           </Box>
         </Typography>
         <HiddenLine hidden={hidden} />

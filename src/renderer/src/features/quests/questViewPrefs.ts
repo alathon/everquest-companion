@@ -3,7 +3,8 @@
 // plan page, now and after a restart (owner, relayed 2026-12-02, of Hide complete).
 
 import { useSyncExternalStore } from 'react'
-import { QUEST_VIEW_PREFS_KEY, readQuestViewPrefs, writeQuestViewPrefs, type QuestFactPanel, type QuestViewPrefs } from '../../../../shared/quests/questViewPrefs'
+import { QUEST_VIEW_PREFS_KEY, readQuestViewPrefs, writeQuestViewPrefs, type QuestDockKind, type QuestFactPanel, type QuestViewPrefs } from '../../../../shared/quests/questViewPrefs'
+import type { DockLayout } from '@shared/dockPanel'
 import type { EpicKeepPrefs } from '@shared/quests/questEpicKeepPrefs'
 
 function load(): QuestViewPrefs {
@@ -42,6 +43,11 @@ export function useQuestViewPrefs(): QuestViewPrefs {
 /** Open or fold one of the quest page's fact panels, for every quest page. */
 export function setQuestPanelOpen(panel: QuestFactPanel, open: boolean): void {
   setQuestViewPrefs({ open: { ...snapshot().open, [panel]: open } })
+}
+
+/** Where the side panel sits and its size (the guide's, or the other panels'), for every quest page. */
+export function setQuestDock(kind: QuestDockKind, layout: DockLayout): void {
+  setQuestViewPrefs({ dock: { ...snapshot().dock, [kind]: layout } })
 }
 
 /** Replace the epic keep list's choice (on/off, epics and items taken off), app-wide. */

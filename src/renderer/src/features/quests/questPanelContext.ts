@@ -7,14 +7,14 @@ import { createContext, useContext } from 'react'
 export interface QuestPanelView {
   /** the node the panel is open on, or null */
   nodeKey: string | null
-  /** the panel is open (any target): the graph pane leaves room for it */
+  /** the panel is open (any target) */
   open: boolean
+  /** px the graph pane leaves on its right for the panel: its width and margin while docked on the right, else
+   *  0 (docked below or full width, or a narrow window's bottom sheet: shared/dockPanel.ts `dockRoom`) */
+  room: number
 }
 
-/** The side panel's width plus its right margin (QuestSidePanel.tsx), the room the pane leaves for it. */
-export const QUEST_PANEL_ROOM = 392
-
-export const QuestPanelContext = createContext<QuestPanelView>({ nodeKey: null, open: false })
+export const QuestPanelContext = createContext<QuestPanelView>({ nodeKey: null, open: false, room: 0 })
 
 export function useQuestPanelView(): QuestPanelView {
   return useContext(QuestPanelContext)

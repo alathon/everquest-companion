@@ -121,6 +121,12 @@ function needWhere(g: NeedGraph | undefined, n: QuestNeedMark, name: (page: stri
   return parts.length === 0 ? '' : `for ${parts.join(', ')}`
 }
 
+/** "for The Torrid Corruptor (Final: Luxio Nulsis)" for one faction gate of a plan's graph ('' when it does not say). */
+export function questGateWhere(g: NeedGraph | undefined, gate: { faction?: string; standing: string }, name: (page: string) => string): string {
+  const mark: QuestNeedMark = { ...(gate.faction === undefined ? {} : { faction: gate.faction }), standing: gate.standing, state: 'unknown' }
+  return needWhere(g, mark, name)
+}
+
 const STATE_ORDER = { unmet: 0, unknown: 1 } as const
 
 /** The needs the player does not meet, not met first then unknown, each with who needs it. */
