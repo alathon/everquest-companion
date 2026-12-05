@@ -440,7 +440,7 @@ Where things are
   as the "World" tab. The canvas underlay (`underPaint.ts`, `underInk.ts`, `underBasic.ts`) is drawn
   once per layout and style (Ink also per zoom tier) and moved by CSS with the view; the SVG layer
   (`WorldLines`, `WorldZones`, `WorldSheet`) redraws on zoom, a pan moves two transforms.
-- Tests: `tests/worldMap{Data,Route,Steps,Prefs,Filters,Ports,ItemPorts,RoutePorts}.test.mts`, `tests/outputsSpellbook.test.mts`, `tests/zoneLinkOpener.test.mts` (the zone
+- Tests: `tests/worldMap{Data,Route,Steps,Prefs,Filters,Ports,ItemPorts,RoutePorts}.test.mts`, `tests/outputsSpellbook.test.mts`, `tests/logArchiveCarryOver.test.mts` and `engine/crates/fold/tests/bind_point_fixture.rs` (the bind), `tests/zoneLinkOpener.test.mts` (the zone
   arrival and its bypass scan); e2e `tests/e2e/world-map.e2e.mts`, `tests/e2e/zone-links.e2e.mts`.
 
 Laws
@@ -481,9 +481,25 @@ Laws
   the D/W/C mark at the middle, `<title>` in the stop list's words); the stop list's travel line is
   `panel.ts stopTravel` ("Port: Ring of Lavastorm (ritual) to The Lavastorm Mountains, then 1 hop"); the
   route panel names the source (`ritualSourceText`: the export's date, or the guess and the command to make it
-  exact). Not built: Gate (the bind point is not known; the log's `You feel yourself bind to the area.` is not
-  read), a port seen cast in the log as evidence (`You begin casting Nektulos Gate.` is not kept by the engine:
-  unsuffixed casts are not evidence in `observed_spell_ranks`).
+  exact). Not built: a port seen cast in the log as evidence (`You begin casting Nektulos Gate.` is not kept by
+  the engine: unsuffixed casts are not evidence in `observed_spell_ranks`).
+- Gate and the bind point (owner 2026-12-04, M3: "does it not have that info anywhere?"). The engine's `character`
+  module keeps `bind` {zone, ts}: the zone the log stood in at the last `You feel yourself bind to the area.`
+  (a `buffApply` with the spell DB, a `spellEmote` without; both arms match the message text), zone absent when
+  no zone line came first; cleared on reset and epoch. Only that line moves it: an EQ Legends death returns you
+  to the zone's safe point (MEASURED.md, "A death says nothing about the bind"). Kept across a rotation by
+  `CARRY_OVER.character` (`logArchive/carryOver.ts`), so per character and persisted the way zone and level are;
+  archives captured before 2026-12-04 hold no bind (the live log's binds still count). `useWorldData` places it
+  (`WorldBind`: stem by `zoneEntryFor`, the name to print, ts). `routePorts.ts myPorts` takes `bind` and adds ONE
+  Gate hop (mark G, violet, `bind: true`) when the spellbook export lists Gate and the bind is a zone the route may
+  enter; Gate takes that landing from a ring (the cheapest cast). No export (the classes guess) = no Gate;
+  `MyPorts.gate` says why there is none (`no-bind`, `off-map`). Words: `portLegText` "Port: Gate (ritual) to
+  Dagnor's Cauldron (your bind)", `gateText` under the route's port source, `bindLine` "Bind: Dagnor's Cauldron,
+  set Nov 28" in the plain and route panels (`world-bind`, Show picks it), "Your bind point, set ..." in that
+  zone's panel. The Closest port card is unchanged: its rows are ports whose spell names a zone, and Gate names
+  none. Tests: `character.rs` unit test, `fold/tests/bind_point_fixture.rs` over `tests/fixtures/bind-point.log`
+  (the owner's two November binds, a refused bind, a death; verbatim, no chat), `worldMapRoutePorts`,
+  `logArchiveCarryOver`; e2e `world-map` stages a bind before launch.
 - Clickables and Consumables layers, OFF by default, remembered (`clicks`, `consumables`; owner 2026-12-04 K2:
   "their own mark/chip maybe? (Ports) (clickables) (consumables)?"). The same table's item rows
   (`itemPorts.ts worldItemPorts`): a consumable is `ZonePort.consumable` (EXPENDABLE), every other item port a
@@ -6509,6 +6525,48 @@ test that failed before the fix.
   move, and keeps the better, so it never scores below the pet's gear. A swap must add `MIN_SWAP_SHARE`
   (1%) at least; an add into an empty pet slot takes any real gain. Damage mode adds no tank filler.
   The card's Score and vs now are each pick's share of the set, never its value alone.
+- **Exaltations section** (`shared/pets/petExalt.ts`, `petExaltAdvice.ts`, `PetExaltations*.tsx`).
+  The pet items are Best gear's picks (`exaltPicks`, the same call PetsPlan makes) or the pet's
+  current used items. Each has four sockets, opened by its +N (Focus +1, Click +2, Worn +3, Proc +4,
+  `EXALTATION_SLOT_TYPES`); below that the item's own effect is built in ("opens at +N").
+  - Contents: a player's copy reads its gem rows from the dump; no gem row under an open socket is
+    empty (the dump writes `Empty`, carryAll drops it). The pet's copy and a key ring copy are
+    "unknown (its own X, unless swapped)": the check names no gems and the Equipment key ring lists
+    no sockets.
+  - TRAP: a socket row's host is the nearest item row ABOVE it with that location, by dump line. The
+    dump writes `Ear`, `Wrist`, `Fingers` and `Any Slot` twice; keyed by location alone the owner's
+    Bladestopper gem read as Blood's Unity's when it sits in Shield of Rainbow Hues +10.
+  - TRAP: a bag is no host. `Bank1-Slot8` holding an `(Exaltation)` is a loose gem in a bag, not the
+    bag's Click socket; a host must be an item the gear index places in a slot. (`petProcs`
+    `ownedProcGems` still marks any `-SlotN` gem "in use", so Best gear calls a loose bank-bag gem in
+    use.)
+  - Proc advice: per weapon hand (`procSeatSwings`), gems whose proc fires at the pet's level, highest
+    required level first, loose before socketed, gear you wear last, one copy per name, one physical
+    copy as the best move once. A proc that fires stays (a higher level is no proof of a better proc:
+    Dismiss Summoned 30 against Haste 25); the swap is advised when it does not fire or the socket is
+    empty. Class narrowing must leave the item usable by the pets (`gemKeepsItemUsable`, the item's
+    other known gems narrowing first).
+  - Unverified kinds (owner's ruling): worn shown as helping, focus "likely helps you, not the pet
+    (unverified)", click "no use on a pet (unless proven)"; `EXALT_TESTS` says how to test each.
+  - A Worn Exaltation gives its donor's worn EFFECT (a spell), never the donor's stats: Razing Sword
+    of Skarlon's is Serpent Sight. `petExaltWorn.ts` reads the spell's lines (`spellStatGrants`, the
+    pool reader's `per tick` regen, and `Increase HP regen by N` / `MP regen`, which neither reads)
+    and weighs them as a stats-only item added to the pet's set (`setValue`), so worn haste is worth
+    nothing beside a hastier belt and resists a gem costs lower Tank. Ramps read at the pet's level.
+    The renderer looks each worn effect up once per session (`window.eq.lookupSpell`); a spell the
+    list lacks (Scalp of the Ghoul Lord) reads as no stats. Measured on the owner's dump: of his worn
+    gems only Heritage of Mistmoore adds anything a pet counts (mana regen); the rest are sight and
+    breath effects.
+  - Proc Exaltations to go get (`petExaltWish.ts`): unowned donors whose proc fires at the pet's
+    level and fits a pet weapon by the same `gemFits`, at or above the best owned one for those
+    weapons (ties listed), era-gated with `eraHidden`, 20 at most; with no pet weapon, any proc the
+    pets could use in a weapon hand. A donor owned as an item says so (its proc comes out from +4,
+    `extractionTier('proc')`). On the owner's dump the best owned proc for a 46 pet is Blood Fire
+    (Boil Blood, 46), so the list holds the other level-46 procs.
+  - Best gear's proc swap list links here through `PetsOpenExaltContext` (PetExaltationsProcs.tsx),
+    provided around PetsPlan only; the proc card's "Best gear lists the swap too" goes back.
+  - Not built: ranking procs by effect (Dismiss Summoned ranks with Haste by level), a way to note
+    the pet's socket contents.
 
 ## Dungeon Crawl kill tracker (2026-12-04, branch `dc-kill-tracker-1204`; requirements/dungeon-crawl-kills.md)
 

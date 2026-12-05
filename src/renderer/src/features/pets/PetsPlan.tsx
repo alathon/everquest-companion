@@ -15,6 +15,7 @@ import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { Tooltip } from '../../lib/Tooltip'
 import { CopyPlace, ItemCell } from './petsBits'
+import { ExaltLink } from './PetExaltationsProcs'
 import type { PetsData } from './usePets'
 
 type PlanCol = 'order' | 'slot' | 'item' | 'from' | 'score' | 'vs' | 'todo'
@@ -102,6 +103,7 @@ function ProcSwaps({ swaps }: { swaps: ProcSwap[] }): JSX.Element | null {
           )}
         </Box>
       ))}
+      <ExaltLink />
     </Box>
   )
 }

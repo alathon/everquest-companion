@@ -9,7 +9,9 @@
  * route and hides the quest filters; the Ports chip (off by default) marks druid and wizard landings with a
  * hover naming the spells, a zone's panel lists them, and the Druid port filter dims the other zones; the
  * Clickables and Consumables chips (off by default) each mark only their own kind of item port, the hover
- * naming the items; with a spellbook dump staged, Use my ports reads it and a port leg is drawn and worded; with the map packs junctioned in (`maps: true`) the zone
+ * naming the items; with a spellbook dump staged, Use my ports reads it and a port leg is drawn and worded; the log's bind line (staged
+ * before launch, the owner's Dagnor's Cauldron bind of tests/fixtures/bind-point.log) reaches the side panel, and with Gate in the
+ * staged book the route panel says Gate takes you there; with the map packs junctioned in (`maps: true`) the zone
  * links and the route draw with numbered stops; each of the four styles draws its underlay (Painted
  * first, the default); the line settings change the route live and reset; a step opens its panel on the
  * Quests tab and "Back to Maps" returns to the World map; a zone's "Zone map" jumps to the Zone view and
@@ -24,7 +26,7 @@ import { join } from 'node:path'
 import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, dumpArtifacts, failures, note, reportRun, settle } from './appHarness.mjs'
 import { mainWindow } from './appWindow.mjs'
-import { launchOnFixture } from './logFixture.mjs'
+import { launchOnFixture, stageFixture } from './logFixture.mjs'
 import { openQuest } from './questsSteps.mjs'
 
 const QUEST = 'The Fiery Avenger'
@@ -74,6 +76,13 @@ async function stepPlain(page: Page): Promise<void> {
   await page.keyboard.press('Escape')
 }
 
+/** The bind point (owner 2026-12-04, M3): the bind line staged before launch reaches the plain side panel. */
+async function stepBind(page: Page): Promise<void> {
+  const zone = await settle(() => attr(page, sel('world-bind'), 'data-zone'), (v) => v === 'cauldron', { timeoutMs: 15_000 })
+  const text = await page.evaluate(() => document.querySelector('[data-testid="world-bind"]')?.textContent ?? '')
+  check('the log`s bind line reaches the side panel', zone === 'cauldron' && text.includes("Bind: Dagnor's Cauldron, set "), `zone=${String(zone)} text=${text}`)
+}
+
 async function stepOpen(page: Page): Promise<boolean> {
   await page.click(sel('quest-plan-world'))
   const shown = await page.waitForSelector(sel('world-map'), { timeout: 30_000 }).then(
@@ -113,6 +122,7 @@ async function stepRoutePorts(page: Page, installDir: string): Promise<void> {
   const source = await settle(() => attr(page, sel('world-route-ports-source'), 'data-source'), (v) => v === 'book', { timeoutMs: 15_000 })
   const pressed = await settle(() => attr(page, sel('world-route-ports'), 'aria-pressed'), (v) => v === 'true', { timeoutMs: 10_000 })
   check('with a spellbook export the route takes its ports and the panel says where they come from', source === 'book' && pressed === 'true', `source=${String(source)} pressed=${String(pressed)}`)
+  check('with Gate in the book and the bind known, the route may take Gate to the bind', (await attr(page, sel('world-route-gate'), 'data-gate')) === 'leg')
   const legs = await count(page, sel('world-port-leg'))
   const worded = await page.evaluate(() => [...document.querySelectorAll('[data-testid="world-stop-travel"]')].filter((e) => e.getAttribute('data-ports') !== '0').map((e) => e.textContent ?? ''))
   if (legs === 0) note('the route took no port on this plan (every stop is a short walk), so the port leg drawing was not checked')
@@ -322,7 +332,10 @@ async function stepZoneJump(page: Page, routed: boolean): Promise<void> {
 
 async function main(): Promise<void> {
   buildIfStale()
-  const { app, close, log } = await launchOnFixture('e2e-maps.log', { maps: true })
+  const log = stageFixture('e2e-maps.log', { maps: true })
+  // the owner's bind of Nov 28 (tests/fixtures/bind-point.log), after the fixture's last line, then back where it ends
+  log.appendAt(new Date(2026, 7, 5, 20, 53, 30), "You have entered Dagnor's Cauldron.", 'You feel yourself bind to the area.', 'You have entered The Southern Desert of Ro.')
+  const { app, close } = await launchOnFixture(log)
   let page: Page | null = null
   try {
     page = await mainWindow(app)
@@ -334,6 +347,7 @@ async function main(): Promise<void> {
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().forEach((w) => w.setContentSize(1500, 950)))
     await page.waitForSelector(sel('nav-overview'), { timeout: 60_000 })
     await stepPlain(page)
+    await stepBind(page)
     if (!check('a quest is planned and the plan page shows World map', await planQuest(page))) throw new Error('no plan page')
     if (await stepOpen(page)) {
       const routed = await stepRoute(page)
@@ -352,6 +366,7 @@ async function main(): Promise<void> {
     if (failures.length) await dumpArtifacts(page, 'world-map-FAIL')
   } finally {
     await close()
+    await log.dispose()
   }
   reportRun()
 }

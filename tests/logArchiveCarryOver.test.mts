@@ -39,8 +39,19 @@ test('THE NEWEST ARCHIVE THAT STATES A FIELD GIVES IT; NOTHING IS INVENTED', () 
   assert.equal(carryOverRule('character')('not an object', { character: ref }), null)
 })
 
+test('THE BIND POINT CARRIES ACROSS A ROTATION UNTIL THE LIVE LOG SHOWS A NEW BIND (M3)', () => {
+  const bound = { ...ARCHIVED, bind: { zone: "Dagnor's Cauldron", ts: 1795914331000 } }
+  const fresh = mergeModule('character', [bound], { character: ref, zone: 'Lake Nerius' }).state as Record<string, unknown>
+  assert.deepEqual(fresh.bind, bound.bind, 'a zone line in the fresh log does not move it')
+  const rebound = { zone: 'North Kaladim', ts: 1796000000000 }
+  const live = mergeModule('character', [bound], { character: ref, bind: rebound }).state as Record<string, unknown>
+  assert.deepEqual(live.bind, rebound)
+  const none = mergeModule('character', [ARCHIVED], { character: ref }).state as Record<string, unknown>
+  assert.equal(Object.hasOwn(none, 'bind'), false, 'no bind seen anywhere: none invented')
+})
+
 test('ONE TABLE NAMES THE CARRIED FIELDS, AND THE TIMERS HEADER USES THE SAME RULE', () => {
-  assert.deepEqual(CARRY_OVER.character, ['zone', 'level'])
+  assert.deepEqual(CARRY_OVER.character, ['zone', 'level', 'bind'])
   assert.deepEqual(CARRY_OVER.respawn, ['zone'])
   assert.equal(carriedValue('Nektropos Castle', ''), 'Nektropos Castle')
   assert.equal(carriedValue('Nektropos Castle', 'Lake Nerius'), 'Lake Nerius')

@@ -3,7 +3,7 @@
 // a dock or a portal is dashed short. The route is primary: a dark casing, a glow, its own colour and type,
 // a moving dash when the type is "Moving dash". Colours, glow, width and type are the player's
 // (linePrefs.ts), per style; nothing here touches the canvas underlay, so a change applies live. A port leg of
-// the route (owner 2026-12-04, K1) is drawn apart: dotted in the route's colour, with the port's D, W or C mark
+// the route (owner 2026-12-04, K1) is drawn apart: dotted in the route's colour, with the port's D, W, C or G mark
 // at its middle and the stop list's words as its hover.
 
 import { memo, type JSX } from 'react'
@@ -87,8 +87,9 @@ export const WorldRoute = memo(function WorldRoute({ d, k, line, theme, dim }: R
   )
 })
 
-/** The port marks' colours: the Ports layer's druid green and wizard blue, the Clickables layer's amber. */
-const LEG_MARK: Readonly<Record<PortMark, { fill: string; square: boolean }>> = { D: { fill: '#3f9d58', square: false }, W: { fill: '#4f7fd6', square: false }, C: { fill: '#b9771f', square: true } }
+/** The port marks' colours: the Ports layer's druid green and wizard blue, the Clickables layer's amber, Gate's
+ *  violet. */
+const LEG_MARK: Readonly<Record<PortMark, { fill: string; square: boolean }>> = { D: { fill: '#3f9d58', square: false }, W: { fill: '#4f7fd6', square: false }, C: { fill: '#b9771f', square: true }, G: { fill: '#8a5cc7', square: false } }
 
 export const WorldPortLegs = memo(function WorldPortLegs({ legs, k, line, theme, dim }: { legs: readonly PortLegDraw[]; k: number; line: LineStyle; theme: WorldTheme; dim: boolean }): JSX.Element | null {
   if (legs.length === 0) return null

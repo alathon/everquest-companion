@@ -1,12 +1,12 @@
 // The World map route's ports (shared/worldMap/routePorts.ts; owner 2026-12-04, K1: "sure, and with EQL any
 // port spell you can use on all your class combination loadouts from the Rituals tab"): which ports are the
-// character's (the spellbook dump, else its classes at its level), owned clickables, one hop per landing,
-// and the words the panel and the stop list use.
+// character's (the spellbook dump, else its classes at its level), owned clickables, Gate to the bind the log saw
+// (M3), one hop per landing, and the words the panel and the stop list use.
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import type { ZonePort } from '../src/shared/zoneTravel'
-import { PORT_COST, classesPlayed, myPorts, portLegText, ritualSourceText, type MyPortsInput } from '../src/shared/worldMap/routePorts'
+import { PORT_COST, bindLine, classesPlayed, gateText, myPorts, portLegText, ritualSourceText, type MyPortsInput } from '../src/shared/worldMap/routePorts'
 
 const cast = (zone: string, via: 'druid' | 'wizard', spell: string, level: number): ZonePort => ({ zone, zoneName: zone, via, spell, level, group: spell.startsWith('Circle') || spell.startsWith('Evacuate') })
 const item = (zone: string, name: string, spell: string, consumable = false): ZonePort => ({ zone, zoneName: zone, via: 'item', spell, item: name, group: false, ...(consumable ? { consumable: true } : {}) })
@@ -23,7 +23,7 @@ const TABLE: ZonePort[] = [
   item('commons', 'Leatherfoot Raider Skullcap', 'Ring of Commons')
 ]
 
-const base: MyPortsInput = { book: null, classes: [], level: null, owned: () => false, open: (z) => z !== 'dreadlands' }
+const base: MyPortsInput = { book: null, classes: [], level: null, owned: () => false, open: (z) => z !== 'dreadlands', bind: null }
 
 test('the spellbook dump decides: its port spells, joined on the client`s spelling, one hop per landing', () => {
   const m = myPorts(TABLE, { ...base, book: { names: ['ring of lavastorm', "Circle of Lavastorm", 'Ring of Misty Thicket', 'Gate', 'Shrink', 'Ring of the Combines'], at: '2026-09-10T18:42:00.000Z' } })
@@ -78,4 +78,44 @@ test('the classes the log has seen: every slot resolved to one class, in any loa
   const iv = (...slots: string[][]): { slots: { candidates: string[] }[] } => ({ slots: slots.map((candidates) => ({ candidates })) })
   assert.deepEqual(classesPlayed([iv(['WAR'], ['SHM'], ['MNK', 'BRD']), iv(['DRU'], ['WAR'])]), ['DRU', 'SHM', 'WAR'])
   assert.deepEqual(classesPlayed([]), [])
+})
+
+// The owner's book of 2026-12-04 lists `5 <TAB> Gate`; the log's last bind is Dagnor's Cauldron (Nov 28).
+const BOOK = { names: ['Gate', 'Ring of Lavastorm', 'Ring of Misty Thicket'], at: '2026-12-05T07:46:00.000Z' }
+
+test('Gate (M3): with Gate in the book and a bind the map has, a Gate leg lands at the bind', () => {
+  const m = myPorts(TABLE, { ...base, book: BOOK, bind: { zone: 'cauldron' } })
+  assert.deepEqual(m.gate, { kind: 'leg', to: 'cauldron' })
+  const leg = m.hops.find((h) => h.to === 'cauldron')
+  assert.deepEqual(leg, { to: 'cauldron', cost: PORT_COST, port: { spell: 'Gate', how: 'ritual', mark: 'G', to: 'cauldron', group: false, bind: true } })
+  assert.deepEqual(m.rituals, ['Gate', 'Ring of Lavastorm', 'Ring of Misty Thicket'])
+  assert.deepEqual(m.hops.map((h) => h.to), ['cauldron', 'lavastorm', 'misty'], 'one hop per landing, by zone')
+  const there = myPorts(TABLE, { ...base, book: BOOK, bind: { zone: 'lavastorm' } })
+  assert.deepEqual(there.hops.map((h) => [h.to, h.port.spell]), [['lavastorm', 'Gate'], ['misty', 'Ring of Misty Thicket']], 'Gate takes a landing a ring also reaches: the cheapest cast')
+})
+
+test('Gate (M3): no bind, a bind the route may not enter, no Gate in the book, or no book: no Gate leg', () => {
+  const none = myPorts(TABLE, { ...base, book: BOOK })
+  assert.deepEqual(none.gate, { kind: 'no-bind' })
+  assert.equal(none.hops.some((h) => h.port.spell === 'Gate'), false)
+  assert.deepEqual(none.rituals, ['Ring of Lavastorm', 'Ring of Misty Thicket'], 'Gate counts only with a leg')
+  assert.deepEqual(myPorts(TABLE, { ...base, book: BOOK, bind: { zone: null } }).gate, { kind: 'off-map' }, 'bound before the log named a zone')
+  assert.deepEqual(myPorts(TABLE, { ...base, book: BOOK, bind: { zone: 'dreadlands' } }).gate, { kind: 'off-map' })
+  assert.equal(myPorts(TABLE, { ...base, book: { names: ['Ring of Lavastorm'], at: 'x' }, bind: { zone: 'cauldron' } }).gate, null)
+  const guess = myPorts(TABLE, { ...base, classes: ['DRU', 'WIZ'], level: 50, bind: { zone: 'cauldron' } })
+  assert.equal(guess.gate, null, 'the classes guess offers no Gate')
+  assert.equal(guess.hops.some((h) => h.to === 'cauldron'), false)
+})
+
+test('Gate (M3): the words of the stop list, the route panel and the side panel', () => {
+  const name = (z: string): string => (z === 'cauldron' ? "Dagnor's Cauldron" : z)
+  const leg = myPorts(TABLE, { ...base, book: BOOK, bind: { zone: 'cauldron' } })
+  const gate = leg.hops.find((h) => h.port.bind === true)?.port
+  assert.ok(gate)
+  assert.equal(portLegText(gate, name), "Port: Gate (ritual) to Dagnor's Cauldron (your bind)", 'the owner`s wording')
+  assert.equal(gateText(leg.gate, name), "Gate takes you to your bind, Dagnor's Cauldron.")
+  assert.equal(gateText(myPorts(TABLE, { ...base, book: BOOK }).gate, name), 'Gate is in your book, but the log has not seen you bind yet.')
+  assert.equal(gateText(null, name), '')
+  assert.equal(bindLine("Dagnor's Cauldron", 'Nov 28'), "Bind: Dagnor's Cauldron, set Nov 28", 'the owner`s wording')
+  assert.equal(bindLine(null, 'Dec 4'), 'Bind: zone not in the log, set Dec 4')
 })

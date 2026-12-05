@@ -1,0 +1,203 @@
+// The Pets tab's Exaltations section (src/shared/pets/petExalt.ts, petExaltAdvice.ts): each pet
+// item's sockets from the inventory dump, the gems you own and where, and the proc advice. Rows are
+// the owner's real items as items.json states them, and the dump rows are the owner's own
+// (Drywrought, 2026-12-04): Fangol +10 holding Earthen Blade (Exaltation) in Proc and Razing Sword
+// of Skarlon (Exaltation) in Worn, Sode of Empowerment +6 holding Refugee Shroud in Click.
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import type { CarryRow } from '../src/shared/carryAll'
+import type { GearRow } from '../src/shared/planner/gear'
+import { CLASS_ABBRS } from '../src/shared/classCombo'
+import { EXALT_TESTS, ownedGems, petExaltItems, socketEffect, socketOpensAt, socketText, socketVerdict, type PetExaltItem, type PetSocketKind } from '../src/shared/pets/petExalt'
+import { gemKeepsItemUsable, procAdvice } from '../src/shared/pets/petExaltAdvice'
+import { ownedItemText, procWish } from '../src/shared/pets/petExaltWish'
+import type { PetWishSource } from '../src/shared/pets/petWish'
+import type { PetCandidate, PetPick } from '../src/shared/pets/petPlan'
+import { petFamily } from '../src/shared/pets/petFacts'
+
+interface Eff {
+  name: string
+  kind: string
+  reqLevel?: number
+}
+/** A row as items.json states it; `effects` and `skill` in one bag to keep four parameters. */
+function row(name: string, slots: string[], classes: readonly string[], more: { effects?: Eff[]; skill?: string } = {}): GearRow {
+  return { key: name.toLowerCase(), name, searchKey: name.toLowerCase(), slots, classes: [...classes], races: ['ALL'], flags: [], quest: false, playerCrafted: false, stats: {}, effects: more.effects ?? [], skill: more.skill } as unknown as GearRow
+}
+
+// items.json, 2026-12-03 scrape.
+const FANGOL = row('Fangol', ['PRIMARY'], ['WAR'], { effects: [{ name: "Fangol's Breath", kind: 'combat', reqLevel: 50 }], skill: '2H Slashing' })
+const EARTHEN = row('Earthen Blade', ['PRIMARY'], ['WAR', 'BER'], { effects: [{ name: 'Haste', kind: 'combat', reqLevel: 25 }], skill: '2H Slashing' })
+const RAZING = row('Razing Sword of Skarlon', ['PRIMARY'], ['WAR', 'PAL', 'SHD', 'BER'], { effects: [{ name: 'Serpent Sight', kind: 'worn' }], skill: '2H Slashing' })
+const SODE = row('Sode of Empowerment', ['SHOULDERS'], ['MNK'])
+const REFUGEE = row('Refugee Shroud', ['SHOULDERS'], CLASS_ABBRS, { effects: [{ name: 'Shrink', kind: 'click' }] })
+const EARTHSHAKER = row('Earthshaker', ['PRIMARY'], ['WAR', 'PAL', 'RNG', 'SHD', 'BER'], { effects: [{ name: 'Earthquake', kind: 'combat', reqLevel: 45 }], skill: '2H Blunt' })
+const BLOOD_FIRE = row('Blood Fire', ['PRIMARY', 'SECONDARY'], ['WAR'], { effects: [{ name: 'Boil Blood', kind: 'combat', reqLevel: 46 }], skill: '1H Slashing' })
+const SOUL_LEECH = row('Soul Leech, Dark Sword of Blood', ['PRIMARY'], ['WAR', 'SHD', 'BER'], { effects: [{ name: 'Soul Leech', kind: 'combat', reqLevel: 45 }], skill: '2H Slashing' })
+const ASHENWOOD = row('Ashenwood Short Spear', ['PRIMARY'], ['WAR', 'RNG', 'SHD', 'BRD', 'ROG', 'BST'], { effects: [{ name: 'Haste', kind: 'combat', reqLevel: 25 }], skill: '1H Piercing' })
+const ORB = row('Orb of Tishan', ['PRIMARY', 'SECONDARY'], ['BRD', 'NEC', 'WIZ', 'MAG', 'ENC'], { effects: [{ name: 'Tashania', kind: 'combat', reqLevel: 40 }], skill: '1H Blunt' })
+const AHLSPIESS = row('Shrieking Ahlspiess', ['RANGE', 'PRIMARY', 'SECONDARY'], ['ROG'], { effects: [{ name: 'Yaulp II', kind: 'combat', reqLevel: 45 }], skill: '1H Piercing' })
+const YKESHA = row('Short Sword of the Ykesha', ['PRIMARY', 'SECONDARY'], ['WAR', 'PAL', 'RNG', 'SHD', 'BRD', 'ROG'], { effects: [{ name: 'Ykesha', kind: 'combat', reqLevel: 37 }], skill: '1H Slashing' })
+const GLADIUS = row('Gladius', ['PRIMARY', 'SECONDARY'], ['WAR', 'PAL', 'RNG', 'SHD', 'BRD', 'ROG'], { effects: [{ name: 'Laceration', kind: 'combat', reqLevel: 15 }], skill: '1H Slashing' })
+const PUGIUS = row('Pugius', ['PRIMARY', 'SECONDARY'], ['WAR', 'RNG', 'SHD', 'BRD', 'ROG', 'NEC', 'WIZ', 'MAG', 'ENC', 'BST'], { effects: [{ name: 'Rising Dexterity', kind: 'combat', reqLevel: 15 }], skill: '1H Piercing' })
+const LARGE_BAG = row('Large Bag', [], ['WAR'])
+const ALL_ROWS = [FANGOL, EARTHEN, RAZING, SODE, REFUGEE, EARTHSHAKER, BLOOD_FIRE, SOUL_LEECH, ASHENWOOD, ORB, AHLSPIESS, YKESHA, GLADIUS, PUGIUS, LARGE_BAG]
+const BY_KEY = new Map(ALL_ROWS.map((r) => [r.key, r]))
+
+let line = 0
+const at = (location: string, name: string, lane = 'bank'): CarryRow => ({ name, searchKey: name.toLowerCase(), location, count: 1, lane, line: ++line })
+
+// The owner's dump rows (Drywrought_oggok-Inventory.txt), plus the owner's Fangol +10 set-up as a
+// storage copy, and the Sode +6 with its click gem.
+const C = {
+  earthshaker: at('General 11-Slot22', 'Earthshaker +6', 'bags'),
+  fangolInEarthshaker: at('General 11-Slot22-Slot10', 'Fangol (Exaltation)', 'bags'),
+  razing: at('Bank15-Slot8', 'Razing Sword of Skarlon +3'),
+  razingGem: at('Bank15-Slot8-Slot9', 'Razing Sword of Skarlon (Exaltation)'),
+  fangol10: at('General 12-Slot1', 'Fangol +10', 'bags'),
+  earthenInFangol: at('General 12-Slot1-Slot10', 'Earthen Blade (Exaltation)', 'bags'),
+  razingInFangol: at('General 12-Slot1-Slot9', 'Razing Sword of Skarlon (Exaltation)', 'bags'),
+  sode: at('Bank2-Slot4', 'Sode of Empowerment +6'),
+  refugeeInSode: at('Bank2-Slot4-Slot8', 'Refugee Shroud (Exaltation)'),
+  bag: at('Bank1', 'Large Bag'),
+  looseInBag: at('Bank1-Slot8', 'Ashenwood Short Spear (Exaltation)'),
+  bloodFire: at('KeyRing / Augmentation', 'Blood Fire (Exaltation)', 'keyring'),
+  soulLeech: at('KeyRing / Augmentation', 'Soul Leech, Dark Sword of Blood (Exaltation)', 'keyring'),
+  fangolGem: at('KeyRing / Augmentation', 'Fangol (Exaltation)', 'keyring'),
+  orb: at('Bank15-Slot48-Slot10', 'Orb of Tishan (Exaltation)'),
+  ahlspiess: at('KeyRing / Augmentation', 'Shrieking Ahlspiess (Exaltation)', 'keyring'),
+  ykesha: at('KeyRing / Augmentation', 'Short Sword of the Ykesha (Exaltation)', 'keyring'),
+  gladius: at('Bank5-Slot32', 'Gladius +5'),
+  pugius: at('Bank5-Slot33', 'Pugius +5'),
+  primary: at('Primary', 'Earthshaker +8', 'worn'),
+  earthquakeOnYou: at('Primary-Slot10', 'Earthshaker (Exaltation)', 'worn')
+}
+const CARRY = Object.values(C)
+const GEMS = ownedGems(CARRY, BY_KEY)
+const gem = (c: CarryRow) => GEMS.find((g) => g.id === `gem:${String(c.line)}`)
+
+const SHM = petFamily('shm')!
+const RULE = { pairs: [SHM.pair], mine: ['WAR', 'MNK', 'SHM'] as never[] }
+const AC46 = { petLevel: 46, rule: RULE, dualWield: false }
+
+const fromCarry = (c: CarryRow, r: GearRow): PetCandidate => ({ id: `inv:${String(c.line)}`, label: c.name, row: r, where: c.location, onPet: false, worn: false, proc: null })
+const onPet = (label: string, r: GearRow, slotWord: string, i = 0): PetCandidate => ({ id: `pet:${String(i)}`, label, row: r, where: `On pet: ${slotWord}`, onPet: true, worn: false, proc: null })
+const pick = (cand: PetCandidate, slot: string): PetPick => ({ cand, slot } as PetPick)
+const sock = (it: PetExaltItem, k: PetSocketKind) => it.sockets.find((s) => s.kind === k)!
+
+test('sockets open with the +N: Focus +1, Click +2, Worn +3, Proc +4', () => {
+  assert.deepEqual((['Focus', 'Click', 'Worn', 'Proc'] as const).map(socketOpensAt), [1, 2, 3, 4])
+})
+
+test('the gems you own: socketed (with the host and its socket), loose in a bag slot 7 to 10, Exaltations storage, in your own worn gear', () => {
+  const inEarthshaker = gem(C.fangolInEarthshaker)!
+  assert.deepEqual(inEarthshaker.host, { location: 'General 11-Slot22', line: C.earthshaker.line, item: 'Earthshaker +6', kind: 'Proc', worn: false })
+  assert.equal(inEarthshaker.where, 'Bag 11, slot 22, proc socket of Earthshaker +6')
+  const loose = gem(C.looseInBag)!
+  assert.equal(loose.host, null, 'a bag is no host: Bank1-Slot8 is bag contents, not a Click socket')
+  assert.equal(loose.where, 'Bank 1, slot 8')
+  assert.equal(gem(C.bloodFire)!.where, 'Exaltations storage')
+  assert.equal(gem(C.earthquakeOnYou)!.host?.worn, true)
+  assert.equal(GEMS.length, 13)
+})
+
+test("the owner's Fangol +10 ON THE PET: the check names no gems, so every socket is unknown; its own proc needs 50, pet 46", () => {
+  const [it] = petExaltItems([pick(onPet('Fangol +10', FANGOL, 'Primary'), 'PRIMARY')], CARRY, GEMS)
+  assert.equal(it.known, false)
+  assert.equal(it.tier, 10)
+  assert.deepEqual(it.sockets.map((s) => s.content.state), ['unknown', 'unknown', 'unknown', 'unknown'])
+  assert.equal(socketText(sock(it, 'Proc')), "unknown (its own Fangol's Breath, unless swapped)")
+  assert.deepEqual(socketEffect(sock(it, 'Proc')), { effect: FANGOL.effects[0], sure: false })
+  assert.equal(socketVerdict('Proc', socketEffect(sock(it, 'Proc')).effect, 46)?.text, 'needs 50, pet 46: does not fire')
+})
+
+test("the owner's swap as a storage copy: Earthen Blade in Proc fires at 46, Razing Sword of Skarlon in Worn", () => {
+  const [it] = petExaltItems([pick(fromCarry(C.fangol10, FANGOL), 'PRIMARY')], CARRY, GEMS)
+  assert.equal(it.known, true)
+  assert.equal(socketText(sock(it, 'Proc')), 'Earthen Blade: Haste')
+  assert.equal(socketVerdict('Proc', socketEffect(sock(it, 'Proc')).effect, 46)?.text, 'fires (needs 25, pet 46)')
+  assert.equal(socketText(sock(it, 'Worn')), 'Razing Sword of Skarlon: Serpent Sight')
+  assert.equal(sock(it, 'Focus').content.state, 'empty', 'no gem row under an unlocked socket: the dump listed it Empty')
+})
+
+test('Razing Sword of Skarlon +3 holds its own gem in Worn; its Proc socket opens at +4', () => {
+  const [it] = petExaltItems([pick(fromCarry(C.razing, RAZING), 'PRIMARY')], CARRY, GEMS)
+  assert.equal(socketText(sock(it, 'Worn')), 'Razing Sword of Skarlon: Serpent Sight')
+  assert.deepEqual(sock(it, 'Proc').content, { state: 'closed', opensAt: 4 })
+  assert.equal(socketText(sock(it, 'Proc')), 'opens at +4')
+})
+
+test('Sode of Empowerment +6: Click holds Refugee Shroud and the other 3 sockets are empty; a click is no use on a pet', () => {
+  const [it] = petExaltItems([pick(fromCarry(C.sode, SODE), 'SHOULDERS')], CARRY, GEMS)
+  assert.equal(socketText(sock(it, 'Click')), 'Refugee Shroud: Shrink')
+  assert.deepEqual(it.sockets.filter((s) => s.content.state === 'empty').map((s) => s.kind), ['Focus', 'Worn', 'Proc'])
+  assert.deepEqual(socketVerdict('Click', socketEffect(sock(it, 'Click')).effect, 46), { tone: 'muted', text: 'no use on a pet (unless proven)', tip: 'A pet does not click items. Not verified: see Tests to run' })
+  assert.equal(socketVerdict('Focus', { name: 'Improved Damage I', kind: 'focus' }, 46)?.text, 'likely helps you, not the pet (unverified)')
+  assert.equal(socketVerdict('Worn', { name: 'Serpent Sight', kind: 'worn' }, 46)?.tone, 'good')
+})
+
+test("proc advice for the pet's Fangol +10: Blood Fire (46) first; Fangol's own (50) and the gems whose classes would leave a WAR item unusable are never offered", () => {
+  const items = petExaltItems([pick(onPet('Fangol +10', FANGOL, 'Primary'), 'PRIMARY')], CARRY, GEMS)
+  const [a] = procAdvice(items, GEMS, AC46)
+  assert.equal(a.best?.gem.name, 'Blood Fire')
+  assert.deepEqual(a.offers.map((o) => o.gem.name), ['Blood Fire', 'Soul Leech, Dark Sword of Blood', 'Earthshaker', 'Short Sword of the Ykesha', 'Ashenwood Short Spear'])
+  assert.ok(!a.offers.some((o) => ['Fangol', 'Orb of Tishan', 'Shrieking Ahlspiess'].includes(o.gem.name)))
+  assert.equal(a.offers[2].gem.host?.worn, true, 'at the same level, the Earthshaker gem you wear comes after the loose Soul Leech')
+})
+
+test('a proc that fires stays: Earthen Blade (25) is not swapped for a higher level; the gems that fit are still listed', () => {
+  const items = petExaltItems([pick(fromCarry(C.fangol10, FANGOL), 'PRIMARY')], CARRY, GEMS)
+  const [a] = procAdvice(items, GEMS, AC46)
+  assert.equal(a.best, null)
+  assert.equal(a.others[0].gem.name, 'Blood Fire')
+  assert.ok(!a.others.some((o) => o.gem.name === 'Earthen Blade'), 'the gem already in the socket is not offered again')
+})
+
+test('one gem is the best move once: two empty weapon sockets, one Blood Fire; the off hand takes Ykesha (Soul Leech is a Primary gem)', () => {
+  const items = petExaltItems([pick(fromCarry(C.gladius, GLADIUS), 'PRIMARY'), pick(fromCarry(C.pugius, PUGIUS), 'SECONDARY')], CARRY, GEMS)
+  assert.equal(sock(items[1], 'Proc').content.state, 'empty')
+  const [main, off] = procAdvice(items, GEMS, AC46)
+  assert.equal(main.best?.gem.name, 'Blood Fire')
+  assert.equal(off.best?.gem.name, 'Short Sword of the Ykesha')
+  assert.equal(off.note, 'offhand', 'the pet does not dual wield yet')
+})
+
+test('a proc only swings in a weapon hand, and below +4 it is built in', () => {
+  const items = petExaltItems([pick(fromCarry(C.sode, SODE), 'SHOULDERS'), pick(fromCarry(C.razing, RAZING), 'PRIMARY')], CARRY, GEMS)
+  const advice = procAdvice(items, GEMS, AC46)
+  assert.equal(advice.length, 1, 'no proc advice for the shoulders')
+  assert.equal(advice[0].note, 'closed')
+})
+
+test('socketing narrows the item to the shared classes, and the pets must still use it', () => {
+  const [sode] = petExaltItems([pick(fromCarry(C.sode, SODE), 'SHOULDERS')], CARRY, GEMS)
+  assert.equal(gemKeepsItemUsable(sode, REFUGEE, 'Click', RULE), true, 'MNK in your loadout: the Sode stays used')
+  const [fangol] = petExaltItems([pick(onPet('Fangol +10', FANGOL, 'Primary'), 'PRIMARY')], CARRY, GEMS)
+  assert.equal(gemKeepsItemUsable(fangol, ORB, 'Proc', RULE), false, 'Orb of Tishan shares no class with Fangol')
+  assert.equal(gemKeepsItemUsable(fangol, EARTHEN, 'Proc', RULE), true)
+})
+
+test('every unverified rule has a test to run', () => {
+  assert.equal(EXALT_TESTS.length, 4)
+  for (const t of EXALT_TESTS) assert.ok(t.how.length > 40, t.rule)
+})
+
+// The wishlist hook: real donors with where items.json says they drop.
+const drops = (r: GearRow, mob: string, zone: string): PetWishSource => ({ ...r, dropMobs: [mob], dropZones: [zone] })
+const BLACK_BLADE = drops(row('Black Blade of Tormenting', ['PRIMARY', 'SECONDARY'], ['WAR', 'RNG', 'SHD', 'BRD', 'ROG'], { effects: [{ name: 'Torment', kind: 'combat', reqLevel: 46 }], skill: '1H Slashing' }), 'Kallis Stormcaller', 'Kael Drakkel')
+const BRELLS = drops(row("Brell's Keg Popper", ['PRIMARY'], CLASS_ABBRS, { effects: [{ name: 'Yaulp II', kind: 'combat', reqLevel: 46 }], skill: '1H Blunt' }), 'skeletal baron', 'Old Sebilis')
+const ANKLESMASHER = drops(row('Anklesmasher', ['PRIMARY', 'SECONDARY'], ['WAR', 'PAL', 'RNG', 'SHD', 'MNK', 'BRD', 'ROG'], { effects: [{ name: 'Snare', kind: 'combat', reqLevel: 49 }], skill: '1H Blunt' }), 'Loremaster Piza`tak', 'Chardok')
+
+test("Proc Exaltations to go get for the pet's Fangol +10 at 46: unowned procs at the level of the best you own (Blood Fire, 46), not above the pet, era-gated", () => {
+  const items = petExaltItems([pick(onPet('Fangol +10', FANGOL, 'Primary'), 'PRIMARY')], CARRY, GEMS)
+  const index = [BLOOD_FIRE, BLACK_BLADE, BRELLS, ANKLESMASHER, EARTHSHAKER, ORB] as PetWishSource[]
+  const bladeCopy: PetCandidate = { id: 'inv:999', label: 'Black Blade of Tormenting +2', row: BLACK_BLADE, where: 'Bank 3, slot 2', onPet: false, worn: false, proc: null }
+  const all = procWish({ index, gems: GEMS, storage: [bladeCopy], items, ac: AC46, hidden: () => false })
+  assert.equal(all.bestOwned, 46)
+  assert.deepEqual(all.rows.map((r) => r.row.name), ['Black Blade of Tormenting', "Brell's Keg Popper"], 'Blood Fire is owned, Anklesmasher needs 49, Earthshaker is below what you own, Orb shares no class')
+  assert.deepEqual(all.rows[0].fits, [1])
+  assert.equal(ownedItemText(all.rows[0].ownedItem!), 'You own the item (Bank 3, slot 2) at +2: its proc comes out as an exaltation from +4')
+  const gated = procWish({ index, gems: GEMS, storage: [], items, ac: AC46, hidden: (r) => r.name === "Brell's Keg Popper" })
+  assert.deepEqual(gated.rows.map((r) => r.row.name), ['Black Blade of Tormenting'])
+})

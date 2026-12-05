@@ -16,7 +16,9 @@ import { PetsYour } from './PetsYour'
 import { PetsPlan } from './PetsPlan'
 import { PetsStorage } from './PetsStorage'
 import { PetsWish } from './PetsWish'
-import { PetsExaltations, PetsFacts } from './PetsFacts'
+import { PetsFacts } from './PetsFacts'
+import { PetExaltations } from './PetExaltations'
+import { PetsOpenExaltContext } from './PetExaltationsProcs'
 import { useRawPref } from '../combat/useCombatPrefs'
 import { usePets } from './usePets'
 
@@ -60,7 +62,7 @@ function SearchBar({ f, setF }: { f: PetsFilter; setF: (f: PetsFilter) => void }
 }
 
 type Section = 'gear' | 'facts' | 'exalt'
-const SECTIONS: readonly [Section, string][] = [['gear', 'Gear'], ['facts', 'Pet facts'], ['exalt', 'Exaltations (later)']]
+const SECTIONS: readonly [Section, string][] = [['gear', 'Gear'], ['facts', 'Pet facts'], ['exalt', 'Exaltations']]
 
 /** The section in view, remembered; anything unknown reads as Gear. */
 function useSection(): [Section, (s: Section) => void] {
@@ -103,7 +105,10 @@ export default function PetsView({ routing }: { routing?: AppRouting }): JSX.Ele
           <>
             <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 460px), 1fr))', gap: 2, alignItems: 'start' }}>
               <PetsYour d={d} />
-              <PetsPlan d={d} />
+              {/* Best gear's proc swap list links to the Exaltations section. */}
+              <PetsOpenExaltContext.Provider value={() => setSection('exalt')}>
+                <PetsPlan d={d} />
+              </PetsOpenExaltContext.Provider>
             </Box>
             <SearchBar f={filter} setF={setFilter} />
             <PetsStorage d={d} filter={filter} />
@@ -111,7 +116,7 @@ export default function PetsView({ routing }: { routing?: AppRouting }): JSX.Ele
           </>
         )}
         {section === 'facts' && <PetsFacts d={d} />}
-        {section === 'exalt' && <PetsExaltations />}
+        {section === 'exalt' && <PetExaltations d={d} onOpenGear={() => setSection('gear')} />}
       </Box>
     </PetsNavContext.Provider>
   )

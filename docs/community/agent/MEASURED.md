@@ -231,6 +231,22 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
 - Same-name effects do not stack: one per family, highest tier (roman numeral) applies.
   Exception: PROCS are per weapon; the same proc in Primary and Secondary both fire.
 - Unknown: whether un-socketing is lossy. Never claim it either way.
+- An item's proc lives in its Proc socket and is itself an item (owner, 2026-12-04, item window):
+  "Fangol (Exaltation)", Combat Effect Fangol's Breath, Req Level 50. From the +N a socket opens at,
+  the item's own effect sits in that socket as its gem: the owner's dump has Razing Sword of Skarlon
+  +3 holding its own gem in Worn (`-Slot9`), Eye of Innoruuk +7 its own in Click (`-Slot8`),
+  Bladestopper +6 its own in Click. Below that +N the effect is built in (a base Fangol lists only
+  `-Slot2`).
+- HASTE PROCS DO TRAVEL (owner, 2026-12-04): "Earthen Blade (Exaltation)" (Combat Effect Haste, Req
+  Level 25) sits in the Proc socket of the owner's Fangol +10, and the dump holds Ashenwood Short
+  Spear and Executioner's Axe exaltations (Haste procs) in Exaltations storage. So the haste lock
+  (`planner/normalize.ts HASTE_EFFECTS`, R3, wiki FAQ "haste cannot travel") is wrong at least for
+  combat Haste; whether worn or click haste travels is not seen.
+- Item window on a socketed +6: Sode of Empowerment +6 shows "Click Exaltation: Refugee Shroud" and
+  "3 empty slots" (Focus, Worn, Proc). `/pet inventory check` prints names and +N only: the pet's
+  sockets are seen only in the item window.
+- The inventory dump writes `Ear`, `Wrist`, `Fingers` and `Any Slot` twice; a socket row
+  (`Ear-Slot9`) follows its own host row, so the host is the nearest one above it.
 
 ## Stats, combat, procs
 
@@ -684,8 +700,23 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
 - **What the log says about ports (owner's log, 2026-11-20 to 2026-12-04):** a cast names the spell
   (`You begin casting Nektulos Gate.`, `You begin casting Ring of Feerrott.`), so a port the log saw you
   cast is one you have. Scribing does not: `Your spellbook has been updated!` names nothing. A bind:
-  `You feel yourself bind to the area.` (the zone is wherever the log stood then). None of the three is
-  read by the engine yet.
+  `You feel yourself bind to the area.` (the zone is wherever the log stood then). The casts are not
+  read by the engine; the bind is (next bullet).
+- **The bind line (owner's log and archives, Oct 6 to Dec 4, 2026; read since 2026-12-04 by engine
+  `character.rs`):** `You feel yourself bind to the area.` is the only bind sentence: Bind Affinity's
+  cast-on-you text (spells.json), so the parser makes it a `buffApply` with the client spell DB and a
+  `spellEmote` without. The bind zone is the last `You have entered X.` before it (an instance name such as
+  `Lake Nerius 4 (Refined)` folds to its zone). The owner's binds: Oct 6 Stonebrunt, Oct 10 South Karana,
+  Oct 16 Qeynos Hills 1 (Awakened), Oct 22 Lake Nerius, Nov 3 and Nov 9 Lake Nerius 4 (Refined), Nov 18
+  Oasis then Estate of Unrest, Nov 21 North Kaladim, Nov 28 17:05:31 Dagnor's Cauldron (the last; the game's
+  Rituals window reads "Gate · Bind: Dagnor's Cauldron"). A refused bind prints `You cannot seem to develop
+  an affinity for this place. Try a city.` and moves nothing. `You have entered an area where Bind Affinity
+  is allowed.` / `You have exited the area ...` are area notices, not zone lines and not binds.
+- **A death says nothing about the bind (EQ Legends):** every death in the live log (25, Nov 20 to Dec 4) is
+  followed by `Returning to Zone Safe Point. Please wait...`: you go back to the safe point of the zone you died
+  in, never to the bind (Nov 29: died in New Sebilis Expedition 4 (Refined), then removed from the instance and
+  `You have entered New Sebilis Expedition.`; Dec 2 the same in The Plane of Fear 4 (Refined); bound in Dagnor's
+  Cauldron both times). A zone line after a death is not proof of the bind; only the bind line is.
 
 ## Analysis methods
 

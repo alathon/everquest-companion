@@ -38,6 +38,19 @@ export interface CharacterSnap {
    * as the game printed them, at the check's LOG time. Absent until a check is seen.
    */
   petGear?: PetGearRead
+  /**
+   * The last `You feel yourself bind to the area.` in the log (engine `character.rs`): the zone the log
+   * stood in at that line, raw like `zone`, and the line's LOG time. Absent until a bind is seen; carried
+   * across a log rotation (logArchive/carryOver.ts). A death never moves it (EQ Legends returns you to
+   * the zone's safe point).
+   */
+  bind?: BindPoint
+}
+
+/** Where the character is bound: `zone` absent when the bind came before the log's first zone line. */
+export interface BindPoint {
+  zone?: string
+  ts: number
 }
 
 /** One `/pet inventory check`: rows in printed order, `name` verbatim with its ` +N`. */

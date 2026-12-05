@@ -1,6 +1,7 @@
 // maps/world/WorldSide.tsx — which side panel the World map shows: the route, or the zone picked. With a
 // filter on, both say how many steps it keeps, with a Clear. With Plan quests off there are no steps and no
-// route: the panel says where you are, the layers' best zones, and the zone picked without its steps.
+// route: the panel says where you are, the layers' best zones, and the zone picked without its steps. Both say
+// where you are bound once the log has shown a bind (owner 2026-12-04, M3).
 
 import { useMemo, type JSX } from 'react'
 import { Box, Button, Link, Typography } from '@mui/material'
@@ -12,10 +13,11 @@ import { KnownItemTooltip } from '../../../lib/KnownItemTooltip'
 import type { WorldNet } from '@shared/worldMap/net'
 import { worldFurther, worldNeighbours, worldPlainRows, worldStopRows, worldTotals } from '@shared/worldMap/panel'
 import type { Route, RouteMode } from '@shared/worldMap/route'
-import { ritualSourceText, type MyPorts } from '@shared/worldMap/routePorts'
+import { bindLine, gateText, ritualSourceText, type MyPorts } from '@shared/worldMap/routePorts'
 import { formatDate } from '../../../lib/formatDate'
 import { worldLeftovers, worldZoneSteps, type WorldStep } from '@shared/worldMap/steps'
 import { Heading, LevelHereLine, PLAN_COLORS, StepRows, StopCards, WishList, ZoneHeader, ZoneLists } from './WorldPanel'
+import type { WorldBind } from './useWorldData'
 
 export interface SideProps {
   net: WorldNet
@@ -24,6 +26,8 @@ export interface SideProps {
   planOn: boolean
   /** where the log says you are (a map stem) */
   here: string | null
+  /** where the log says you are bound */
+  bind: WorldBind | null
   steps: readonly WorldStep[]
   counts: ReadonlyMap<string, { n: number; ready: number }>
   regions: ReadonlyMap<string, number>
@@ -60,6 +64,9 @@ const RULE: Readonly<Record<RouteMode, string>> = {
 }
 
 const dim = { color: 'text.secondary', fontSize: 12 } as const
+
+/** "Nov 28": the day a bind was set. */
+const bindDay = (ts: number): string => formatDate(ts, { month: 'short', day: 'numeric' })
 
 function Totals({ p }: { p: SideProps }): JSX.Element {
   const t = worldTotals(p.steps)
@@ -129,6 +136,7 @@ function RouteSide({ p }: { p: SideProps }): JSX.Element {
       {p.plan.length === 0 && <Typography sx={{ ...dim, fontSize: 13, mt: 1 }}>Your plan is empty. Add quests to it on the Quests tab and their steps show here.</Typography>}
       <FilterNote p={p} />
       <Totals p={p} />
+      {p.bind !== null && <BindLine p={p} bind={p.bind} />}
       {!p.linked && <Typography sx={{ ...dim, fontSize: 13 }} data-testid="world-no-links">No zone lines yet: the route reads the map files in your EverQuest folder.</Typography>}
       {p.route !== null && (
         <>
@@ -139,6 +147,11 @@ function RouteSide({ p }: { p: SideProps }): JSX.Element {
           {p.myPorts !== undefined && (
             <Box sx={{ ...dim, mt: 0.75 }} data-testid="world-route-ports-source" data-source={p.myPorts.source.kind} title={[...p.myPorts.rituals, ...p.myPorts.items].join(', ')}>
               {ritualSourceText(p.myPorts, (iso) => formatDate(Date.parse(iso)))}
+            </Box>
+          )}
+          {p.myPorts?.gate != null && (
+            <Box sx={{ ...dim, mt: 0.5 }} data-testid="world-route-gate" data-gate={p.myPorts.gate.kind}>
+              {gateText(p.myPorts.gate, (z) => p.net.byId.get(z)?.name ?? z)}
             </Box>
           )}
           <StopCards rows={stops} onZone={p.onSel} plan={p.plan} questName={p.questName} unlockedBy={p.route.unlockedBy} onOpenStep={p.onOpenStep} />
@@ -180,6 +193,32 @@ function HereLine({ p, zone }: { p: SideProps; zone: string }): JSX.Element {
   )
 }
 
+/** Where you are bound, with its map when the map has the zone: the plain and route panels' line. */
+function BindLine({ p, bind }: { p: SideProps; bind: WorldBind }): JSX.Element {
+  const zone = bind.zone !== null && p.net.byId.has(bind.zone) ? bind.zone : null
+  const name = zone === null ? bind.name : (p.net.byId.get(zone)?.name ?? bind.name)
+  return (
+    <Box data-testid="world-bind" data-zone={bind.zone ?? ''} sx={{ mt: 1, display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', fontSize: 13 }}>
+      <span title="The zone you were in at your last bind in the log; Gate takes you there">{bindLine(name, bindDay(bind.ts))}</span>
+      {zone !== null && zone !== p.sel && zone !== p.here && (
+        <Button size="small" variant="outlined" color="secondary" onClick={() => p.onSel(zone)} data-testid="world-bind-pick">
+          Show
+        </Button>
+      )}
+    </Box>
+  )
+}
+
+/** A zone panel's word when the zone is where you are bound. */
+function BindHere({ bind, zone }: { bind: WorldBind | null; zone: string }): JSX.Element | null {
+  if (bind?.zone !== zone) return null
+  return (
+    <Box sx={{ ...dim, mt: 0.5 }} data-testid="world-bind-here">
+      Your bind point, set {bindDay(bind.ts)}.
+    </Box>
+  )
+}
+
 /** A short list of zones to pick, each with a word on the right. */
 function PickRows({ title, rows, onZone, testId }: { title: string; rows: readonly { id: string; name: string; right: string }[]; onZone: (z: string) => void; testId: string }): JSX.Element | null {
   if (rows.length === 0) return null
@@ -211,6 +250,7 @@ function PlainSide({ p }: { p: SideProps }): JSX.Element {
         World map
       </Typography>
       {p.here !== null && p.net.byId.has(p.here) && <HereLine p={p} zone={p.here} />}
+      {p.bind !== null && <BindLine p={p} bind={p.bind} />}
       <FilterNote p={p} zones={rows.shown} />
       {!p.linked && <Typography sx={{ ...dim, fontSize: 13, mt: 1 }} data-testid="world-no-links">No zone lines yet: they come from the map files in your EverQuest folder.</Typography>}
       <PickRows title="Best for your level" rows={rows.picks.map((r) => ({ id: r.id, name: r.name, right: `pick ${String(r.best)}` }))} onZone={p.onSel} testId="world-plain-picks" />
@@ -265,6 +305,7 @@ function ZoneTop({ p, zone }: { p: SideProps; zone: string }): JSX.Element {
     <>
       <ZoneHeader name={z?.name ?? zone} sub={sub} onJump={() => p.onJump(zone)} onBack={() => p.onSel(null)} back={p.planOn ? 'Route' : 'Close'} />
       {p.planOn ? <ZoneCount p={p} zone={zone} /> : zone === p.here && <HereLine p={p} zone={zone} />}
+      <BindHere bind={p.bind} zone={zone} />
       {p.planOn && <FilterNote p={p} />}
       {level !== undefined && <LevelHereLine level={level} onOpenLeveling={p.onOpenLeveling} />}
     </>
