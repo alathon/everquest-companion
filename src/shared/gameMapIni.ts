@@ -6,6 +6,8 @@
 // section (ten toggles watched, every one written; zoom and pan are never saved). Pure, so the
 // tests hold the parse and the file pick without touching a disk.
 
+import { characterStem } from './characterFileName'
+
 /** The map window's `Show=` in the file's text: true open, false closed, null when it is not there. */
 export function parseMapShown(text: string): boolean | null {
   let inMap = false
@@ -28,7 +30,7 @@ export function parseMapShown(text: string): boolean | null {
  * `newest` ranks first (the caller passes mtimes). Null when there is none.
  */
 export function pickUiIni(files: readonly { name: string; mtime: number }[], name: string, server: string): string | null {
-  const prefix = `ui_${name}_${server}`.toLowerCase()
+  const prefix = `ui_${characterStem({ name, server })}`.toLowerCase()
   let best: { name: string; mtime: number } | null = null
   for (const f of files) {
     const lower = f.name.toLowerCase()
