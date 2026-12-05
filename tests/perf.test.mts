@@ -46,6 +46,9 @@ import {
   replayDutyOf,
   pushSample,
   sparklinePoints,
+  stallCause,
+  stallLine,
+  stallOf,
   totalsOf,
   type PerfHudSample,
   type StartupMark,
@@ -162,6 +165,42 @@ test('the chip colours on lag alone, at exactly the documented thresholds', () =
   // CPU is NOT an input. A full-log replay pins a core and is not a malfunction; colouring that
   // red would train the user to ignore the chip exactly when it finally means something.
   assert.equal(at(0, 0), lagSeverity({ samples: 1, p95Ms: 0, maxMs: 0 }))
+})
+
+// ------------------------------------------------------------------- who held the loop (fork #20)
+
+test('the worst tick is split into main CPU and the GC pause time that overlaps it', () => {
+  const ticks = [
+    { driftMs: 3, atMs: 1_000, spanMs: 503, cpuMs: 2 },
+    { driftMs: 770, atMs: 2_270, spanMs: 1_270, cpuMs: 790 },
+    { driftMs: 1, atMs: 2_771, spanMs: 501, cpuMs: 1 }
+  ]
+  // One pause inside the worst span, one straddling its start (only the overlap counts), one after it.
+  const gc = [
+    { startMs: 1_500, durationMs: 40 },
+    { startMs: 980, durationMs: 50 },
+    { startMs: 2_400, durationMs: 100 }
+  ]
+  assert.deepEqual(stallOf(ticks, gc), { spanMs: 1_270, cpuMs: 790, gcMs: 70 })
+  assert.equal(stallOf([], gc), null, 'no tick, no split: nothing measured is not a calm loop')
+})
+
+test('the stall is blamed on GC, on main, or on waiting, by half the stall', () => {
+  const lag = { samples: 4, p95Ms: 770, maxMs: 770 }
+  assert.equal(stallCause(lag, { spanMs: 1_270, cpuMs: 790, gcMs: 600 }), 'gc')
+  assert.equal(stallCause(lag, { spanMs: 1_270, cpuMs: 790, gcMs: 20 }), 'busy')
+  assert.equal(stallCause(lag, { spanMs: 1_270, cpuMs: 60, gcMs: 0 }), 'waiting')
+  assert.equal(stallCause(lag, undefined), 'unknown')
+  assert.equal(stallCause({ samples: 0, p95Ms: 0, maxMs: 0 }, { spanMs: 0, cpuMs: 0, gcMs: 0 }), 'unknown')
+})
+
+test('the stall line says how long, and the split when it was measured', () => {
+  const lag = { samples: 4, p95Ms: 770, maxMs: 770 }
+  assert.equal(
+    stallLine(lag, { spanMs: 1_270, cpuMs: 790, gcMs: 20 }),
+    'main event loop held 770 ms (main process CPU 790 ms and garbage collection 20 ms in that 1270 ms: busy)'
+  )
+  assert.equal(stallLine(lag, undefined), 'main event loop held 770 ms')
 })
 
 // ------------------------------------------------------------------------------- the ring

@@ -35,6 +35,7 @@
 // today's standing, not a history.
 
 import { readdirSync, readFileSync } from 'node:fs'
+import { stat } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { lineTs, readLinesBefore, readTail } from './feedback/slice'
 import {
@@ -205,6 +206,77 @@ async function readLive(
   return { ...c.out, liveComplete, liveWhole: liveWhole && !headFailed }
 }
 
+// ---- one read per log state (fork #20) --------------------------------------------------------
+//
+// Each read turns up to 32 MB of the tail into one string and walks every line on main's thread:
+// 50 to 80 ms of held loop on the owner's 98 MB log, about 100 MB of garbage each time, and asks
+// arriving together (several windows on one activity ping, the minute tick) ran back to back, 200
+// ms for four on a fast PC. With the game closed nothing changes between two asks, yet the minute
+// tick read the whole tail again. So the live read is kept for the log's size and mtime: a quiet
+// log is answered from it (only the recent window moves forward, which is a filter), and an ask
+// that arrives while the same read is in flight waits for it. A log that grew is read again.
+
+interface LiveMemo {
+  key: string
+  /** The recent window's start this read collected from; a later start is a filter of it. */
+  recentFromMs: number
+  live: Promise<LiveRead | null>
+}
+
+let liveMemo: LiveMemo | null = null
+
+/** What a read depends on: the file's state, the dump's instant and the caps. */
+function memoKey(logPath: string, st: { size: number; mtimeMs: number }, sinceMs: number, caps: { tail: number; head: number }): string {
+  return [logPath, st.size, st.mtimeMs, sinceMs, caps.tail, caps.head].join('\n')
+}
+
+/** A kept read narrowed to a later recent window: the events stand, older recent hits drop out. */
+function narrowed(live: LiveRead, recentFromMs: number): LiveRead {
+  return { ...live, recent: live.recent.filter((r) => r.ts >= recentFromMs) }
+}
+
+/** The live log's side, read once per log state; null when the log cannot be read or is empty. */
+async function liveSide(
+  logPath: string,
+  window: { sinceMs: number; recentFromMs: number },
+  caps: { tail: number; head: number }
+): Promise<LiveRead | null> {
+  let key: string | null = null
+  try {
+    const st = await stat(logPath)
+    key = memoKey(logPath, st, window.sinceMs, caps)
+  } catch {
+    // Unstattable: read as before (the read below fails the same way and answers null), unkept.
+  }
+  const kept = liveMemo
+  if (key !== null && kept !== null && kept.key === key && kept.recentFromMs <= window.recentFromMs) {
+    const live = await kept.live
+    return live === null ? null : narrowed(live, window.recentFromMs)
+  }
+  const read = (async (): Promise<LiveRead | null> => {
+    let tail: { text: string; truncated: boolean; start: number } | null
+    try {
+      tail = await readTail(logPath, caps.tail)
+    } catch {
+      tail = null
+    }
+    return tail === null ? null : readLive(logPath, tail, window, caps.head)
+  })()
+  if (key !== null) liveMemo = { key, recentFromMs: window.recentFromMs, live: read }
+  try {
+    return await read
+  } catch (err) {
+    // A failed read is not kept: the next ask tries again.
+    if (liveMemo?.live === read) liveMemo = null
+    throw err
+  }
+}
+
+/** Forget the kept read (tests). */
+export function resetFactionEvidenceMemo(): void {
+  liveMemo = null
+}
+
 /**
  * Fold the log's faction lines newer than `sinceMs`, and an archive's ledgers before them. Null
  * when neither the log nor a ledger can be read — the tab then simply shows the dump as-is, which
@@ -217,13 +289,8 @@ export async function readFactionEvidence(
   recentFromMs?: number,
   caps: { tail: number; head: number } = { tail: TAIL_CAP_BYTES, head: HEAD_CAP_BYTES }
 ): Promise<FactionEvidenceReport | null> {
-  let tail: { text: string; truncated: boolean; start: number } | null
-  try {
-    tail = await readTail(logPath, caps.tail)
-  } catch {
-    tail = null
-  }
-  if (tail === null) {
+  const live = await liveSide(logPath, { sinceMs, recentFromMs: recentFromMs ?? Infinity }, caps)
+  if (live === null) {
     // A log just archived is empty or not yet recreated, yet every line since the dump is in the
     // ledgers beside it — read them over an empty live window rather than fall back to the dump.
     const ledgers = readLedgers(logPath)
@@ -233,7 +300,6 @@ export async function readFactionEvidence(
     return { ...report, recent: recentWithLedgers(ledgers, { recent: [], windowStartTs: 0 }, recentFromMs), recentFromMs }
   }
 
-  const live = await readLive(logPath, tail, { sinceMs, recentFromMs: recentFromMs ?? Infinity }, caps.head)
   const ledgers = readLedgers(logPath)
   const report = withLedgers(ledgers, live, sinceMs)
   if (recentFromMs === undefined) return report
