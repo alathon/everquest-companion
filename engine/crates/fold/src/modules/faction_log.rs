@@ -303,9 +303,16 @@ impl EqModule for FactionLogModule {
             .filter(|(_, at)| *at >= from)
             .map(|(ts, at)| json!([ts, at]))
             .collect();
-        // The newest receipt seconds before the tail, each folded once, at its first receipt.
+        // The newest receipt seconds before the tail, each folded once, at its first receipt. Older
+        // by TIME (stamped before the tail's floor), which is how main picks the tail or a fold: a
+        // receipt with no faction line between it and the tail (a dump at the end of a session,
+        // play resumed days later) sits at index `from` and is still older than the tail.
         let mut seconds: Vec<(i64, usize)> = Vec::new();
-        for &(ts, at) in self.receipts.iter().filter(|(_, at)| *at < from) {
+        for &(ts, at) in self
+            .receipts
+            .iter()
+            .filter(|(ts, _)| from > 0 && *ts < floor)
+        {
             if !seconds.iter().any(|(s, _)| *s == ts) {
                 seconds.push((ts, at));
             }

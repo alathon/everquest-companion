@@ -206,6 +206,68 @@ test('a dump file stamped in the second before its receipt counts that whole sec
   assert.deepEqual(own?.pre, [[0, 11]])
 })
 
+// ---- a dump right at the tail's edge (review 2026-12-05) ------------------------------------------
+// The tail starts 25 h before the newest faction line. A dump taken as the last thing of a session
+// has no faction line between its receipt and the tail once play resumes a day or more later: the
+// receipt is older than the tail by its stamp, and the engine folds it like any older one.
+
+test('a dump at the end of a session, play resumed two days later: complete, as the full read', async () => {
+  const lines = [
+    at(T0, adj('Heretics', 1)),
+    at(T0 + H, adj('Heretics', 2)),
+    at(T0 + 2 * H, DUMP_DONE),
+    at(T0 + 50 * H, adj('Heretics', 5)),
+    at(T0 + 51 * H, adj('Kerra Isle', 3))
+  ]
+  const model = new FactionLogModel().addAll(lines)
+  const s = model.state()
+  assert.ok(s.tail.from > 0 && T0 + 2 * H < s.tail.baseTs, 'the dump is older than the tail')
+  const since = T0 + 2 * H + 400
+  const live = liveEvidence(s, since, Infinity)
+  assert.equal(live.liveComplete, true)
+  assert.deepEqual(live.rows, [
+    { name: 'Heretics', cap: null, sum: 5, hits: 1 },
+    { name: 'Kerra Isle', cap: null, sum: 3, hits: 1 }
+  ])
+  assert.equal((await assertSame(model, lines, [], [since])).size, 0)
+})
+
+test('the same dump with its file stamped the second before the receipt counts that whole second', async () => {
+  const lines = [
+    at(T0, adj('Heretics', 1)),
+    at(T0 + 2 * H, adj('Heretics', 2)),
+    at(T0 + 2 * H, DUMP_DONE),
+    at(T0 + 50 * H, adj('Heretics', 5))
+  ]
+  const model = new FactionLogModel().addAll(lines)
+  const since = T0 + 2 * H - 100
+  const live = liveEvidence(model.state(), since, Infinity)
+  assert.equal(live.liveComplete, true)
+  assert.deepEqual(live.rows, [{ name: 'Heretics', cap: null, sum: 7, hits: 2 }])
+  assert.equal((await assertSame(model, lines, [], [since])).size, 0)
+})
+
+test('a dump in the second before the tail starts, with no receipt of its own: every later line is in the tail', async () => {
+  // The newest line is exactly 25 h after the receipt's second, so that second is the tail's first.
+  const edge = T0 + 2 * H
+  const lines = [
+    at(T0, adj('Heretics', 1)),
+    at(edge, adj('Heretics', 2)),
+    at(edge, DUMP_DONE),
+    at(edge, adj('Heretics', 4)),
+    at(edge + 25 * H, adj('Heretics', 5))
+  ]
+  const model = new FactionLogModel().addAll(lines)
+  const s = model.state()
+  assert.equal(s.tail.baseTs, edge)
+  assert.equal(s.tail.from, 1)
+  const since = edge - 100
+  const live = liveEvidence(s, since, Infinity)
+  assert.equal(live.liveComplete, true)
+  assert.deepEqual(live.rows, [{ name: 'Heretics', cap: null, sum: 11, hits: 3 }])
+  assert.equal((await assertSame(model, lines, [], [since, edge + 300])).size, 0)
+})
+
 test('a dump with no receipt older than the tail is an undercount, said as not complete', () => {
   const lines = playLog(72, [3, 20])
   const s = new FactionLogModel().addAll(lines).state()

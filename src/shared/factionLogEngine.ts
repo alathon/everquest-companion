@@ -24,8 +24,11 @@
 //
 // WHERE EACH DUMP IS ANSWERED FROM, exact in the first three:
 //   1. a dump inside the tail (the usual: the dump on disk is today's) — this file walks the tail's
-//      lines and receipts, line by line, as the file reader walked the file;
-//   2. an older dump whose receipt second the engine folded — that fold; or a dump whose file time
+//      lines and receipts, line by line, as the file reader walked the file (also a dump in the
+//      second before the tail's first with no receipt of its own: every later line is a tail line);
+//   2. an older dump whose receipt second the engine folded — that fold (older by the receipt's
+//      STAMP: a dump at the end of a session has no line between it and the tail a day later, and
+//      is still an older one); or a dump whose file time
 //      fell in the second BEFORE its receipt (the write crossed a second) — that fold with the
 //      receipt second's earlier lines joined ahead, since the whole second is then after the dump;
 //   3. a dump older than the log's first line — `all`;
@@ -167,6 +170,8 @@ export function liveEvidence(state: FactionLogState, sinceMs: number, recentFrom
   const folded = state.sinceDump.find((d) => d.at === dumpSecond)
   if (folded !== undefined) return live(folded.rows)
   // No receipt in the dump's second: every line stamped after it counts, the next second whole.
+  // When that next second is the tail's first, all of them are tail lines.
+  if (dumpSecond + 1000 >= state.tail.baseTs) return live(foldFactionEvidence(countedInTail(lines, state.tail.receipts, sinceMs)))
   const crossed = state.sinceDump.find((d) => d.at === dumpSecond + 1000)
   if (crossed !== undefined) {
     return live(joinEvidence(foldFactionEvidence(crossed.pre.map(([n, said]) => eventOf(state.names[n], said))), crossed.rows))

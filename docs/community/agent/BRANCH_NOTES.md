@@ -2877,6 +2877,13 @@ Traps
 - Trap: a dump with no receipt in its second or the next, older than the 25 h tail (written with
   logging off), has no exact fold: the answer is the next fold's, said `complete: false` (an
   undercount, "at least").
+- Trap (review 2026-12-05): a receipt is older than the tail by its STAMP, not by its place among
+  the lines. A dump taken as the last thing of a session has no faction line between it and the
+  tail once play resumes a day later (the owner's log has one, 2026-12-03 23:10:56), so
+  `sinceDump` takes receipts stamped before the tail's floor; picked by index, that dump had no
+  fold and its window was called not complete. A dump in the second before the tail's first, with
+  no receipt of its own, is read from the tail. `tests/factionLogFixture.mts` is a hand copy of the
+  Rust module: a change to what the snapshot serves is made in both.
 - Trap: the faction alias table lives twice (TS `ACHIEVEMENT_FACTION_ALIASES`, Rust
   `FACTION_ALIASES`); `tests/factionLogEngine.test.mts` reads both sources.
 - Trap: after an archive in the same session the engine still holds the archived lines (it folds on

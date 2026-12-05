@@ -198,6 +198,57 @@ fn an_old_dump_is_folded_with_mains_rule_and_the_tail_keeps_a_day() {
     assert_eq!(s["sinceDump"].as_array().map(Vec::len), Some(1));
 }
 
+/// A dump taken as the last thing of a session, play resumed two days later: no faction line lies
+/// between the receipt and the tail, so the receipt sits at the tail's first index. It is still
+/// older than the tail by its stamp, which is how main chooses, so it gets its fold (review
+/// 2026-12-05: it got none, and main called that dump's window not complete).
+#[test]
+fn a_dump_with_no_line_between_it_and_the_tail_is_still_folded() {
+    let mut m = FactionLogModule::new();
+    let r = 10_000_000;
+    line(
+        &mut m,
+        1,
+        r - 1_000,
+        "Your faction standing with A has been adjusted by 1.",
+    );
+    line(
+        &mut m,
+        2,
+        r,
+        "Your faction standing with A has been adjusted by 10.",
+    );
+    receipt(&mut m, 3, r);
+    let late = r + 2 * TAIL_SPAN_MS;
+    line(
+        &mut m,
+        4,
+        late,
+        "Your faction standing with A has been adjusted by 1000.",
+    );
+    let s = state(&m);
+    assert_eq!(s["tail"]["from"], 2);
+    assert_eq!(
+        s["sinceDump"],
+        json!([{ "at": r, "rows": [
+            { "name": "A", "cap": null, "sum": 1000, "hits": 1 },
+        ], "pre": [[0, 10]] }])
+    );
+    // A short log is all tail: main reads its lines and receipts, and no fold is served.
+    let mut short = FactionLogModule::new();
+    receipt(&mut short, 1, r);
+    line(
+        &mut short,
+        2,
+        late,
+        "Your faction standing with A has been adjusted by 1.",
+    );
+    let s = state(&short);
+    assert_eq!(s["tail"]["from"], 0);
+    assert_eq!(s["tail"]["receipts"], json!([[r, 0]]));
+    assert_eq!(s["sinceDump"], json!([]));
+}
+
 #[test]
 fn the_cursor_moves_on_a_faction_line_or_receipt_and_not_on_other_lines() {
     let mut m = FactionLogModule::new();

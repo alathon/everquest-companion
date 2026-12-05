@@ -75,7 +75,8 @@ export class FactionLogModel {
       return [dt, l.name, l.ev.kind === 'adjust' ? l.ev.amount : l.ev.cap]
     })
     const seconds: [number, number][] = []
-    for (const [ts, at] of this.receipts) if (at < from && !seconds.some(([s]) => s === ts)) seconds.push([ts, at])
+    // Older than the tail by its stamp (a receipt with no line between it and the tail sits at `from`).
+    for (const [ts, at] of this.receipts) if (from > 0 && ts < floor && !seconds.some(([s]) => s === ts)) seconds.push([ts, at])
     const sinceDump = seconds
       .reverse()
       .slice(0, DUMP_FOLDS)
