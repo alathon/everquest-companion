@@ -291,12 +291,15 @@ all 913 pages, the stored reviews re-compared by `prepare` with no model):
   59 of them an override had read, 58 agree and one (The Seax) has the AI's x and y swapped against
   the page's `(553, -414)` in `/loc` order.
 - 2026-12-05 (Malkil, Magician Epic): a kill with its drops listed under it yields them and the list
-  lines are no steps (`yieldLists`, BRANCH_NOTES "Quests tab data"); READER.md says the same. The
-  readers of Crusader's Tests and Monk Shackle Quests had already read it so; Magician Epic's had not
-  (a kill with no `receives` beside four `get` steps). The rule moved those two pages' hashes, and both
-  are judged rulings that still contradict the rules elsewhere, so both wait on a judge (`prepare
-  --audit=0`, and again with `--era=kunark`; `compare`; one Sonnet batch each; `finish`). Until then the
-  pack shows their rule-read steps.
+  lines are no steps (`yieldLists`, BRANCH_NOTES "Quests tab data"); READER.md and JUDGE.md say so,
+  and that a kill's drops are never its `needs`. The readers of Crusader's Tests and Monk Shackle
+  Quests had already read it so. Magician Epic's two readings had not: rev 201774 kept a kill with no
+  `receives` beside four `get` steps, and the judged re-read at rev 201913 put the four pages in the
+  kill's `needs`, which draws them as inputs of the kill. The rule moved all three pages' hashes, and
+  all three are judged rulings that contradict the new rules (Magician Epic only on the kill's
+  `receives`; the other two on older fields), so all three wait on a judge: `prepare --audit=0` (Crusader's
+  Tests) and `prepare --audit=0 --era=kunark` (Magician Epic, Monk Shackle Quests), each with no
+  `--pages`, then `compare`, one Sonnet batch, `finish`. Until then the pack shows their rule-read steps.
 
 ## When `rulesHash`'s definition changes
 
