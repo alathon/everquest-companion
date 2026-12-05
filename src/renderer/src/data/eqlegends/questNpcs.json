@@ -1261,6 +1261,7 @@
 "Nilham the Chef": {"zones":["Iceclad Ocean"],"level":"26","loc":{"y":4550,"x":1369},"class":"Rogue","factions":["Pirates of Iceclad"]},
 "Nilit Druzlit": {"zones":["Steamfont Mountains"],"level":"35","loc":{"y":1890,"x":-309},"class":"Warrior"},
 "Nilit's contraption": {"zones":["Steamfont Mountains"],"level":"20-21","loc":{"y":1675,"x":-1600},"class":"Warrior","factions":["Defective Clockwork"]},
+"Nillipus": {"zones":["Rivervale"],"level":"17","loc":{"y":417,"x":-431},"class":"Ranger"},
 "Nillipuss": {"zones":["Rivervale"],"level":"17","loc":{"y":417,"x":-431},"class":"Ranger"},
 "Niola Impholder": {"zones":["Southern Felwithe"],"level":"61","loc":{"y":795,"x":-599},"class":"GM Magician","factions":["Faydark's Champions","Keepers of the Art","King Tearis Thex","The Dead"]},
 "Nivold Predd": {"zones":["Paineel"],"level":"70","loc":{"y":1116,"x":519},"class":"GM Cleric"},
