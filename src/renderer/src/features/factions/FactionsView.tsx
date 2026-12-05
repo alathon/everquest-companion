@@ -105,6 +105,8 @@ export default function FactionsView(props: FactionsViewProps): JSX.Element {
                     expanded={c.expanded.has(row.id)}
                     onToggle={c.toggleRow}
                     links={c.links}
+                    raise={c.kills}
+                    killCount={c.killCounts === null ? null : (c.killCounts.get(row.id) ?? 0)}
                   />
                 ))}
                 <FactionPadRow height={slice.bottomPad} />

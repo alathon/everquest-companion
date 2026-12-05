@@ -14,6 +14,12 @@
  * title-bar picker calls; character-switch.e2e.mts does the same). The migration and no-character
  * rules are unit-tested in tests/factionDontCareStore.test.mts.
  *
+ * THE WAYS TO RAISE (owner, 2026-12-04: "B with a BOTH or ALL option", kills grouped by family), wiring only:
+ * a closed row says "N kills" once the mob catalog is in; an opened row has the All | Quests | Kills switch
+ * with All pressed and both sections drawn; Kills draws only the kill families, a family opens to its mobs
+ * (a spot there copies `/waypoint`); and the choice carries to the next row opened. Which kills, their order,
+ * families and costs are unit-tested in tests/factionKills.test.mts, the switch in tests/factionRaiseWays.test.mts.
+ *
  * Both characters get the committed faction dump (`<char>_<server>-<CLASS>-Factions.txt`); the two
  * factions used are ones that dump has touched and not maxed, so the default view lists them.
  *
@@ -37,6 +43,7 @@ const MIGRATED_KEY = 'eq.factionsDontCare.migrated'
 const CELL = '[data-testid="factions-dont-care-cell"]'
 const SEARCH = 'input[data-testid="factions-search"]'
 const TOGGLE = '[data-testid="factions-dont-care-toggle"]'
+const RAISE_VIEW_KEY = 'eq.factions.raiseView'
 
 /** The committed faction dump, staged as `name`'s. */
 function stageFactionDump(log: FixtureLog, name: string): void {
@@ -89,6 +96,64 @@ async function boxReads(page: Page, name: string, on: boolean): Promise<boolean 
 async function flip(page: Page, name: string): Promise<void> {
   const b = await ignoreBox(page, name)
   if (b !== null) await page.click(`[data-testid="${b.id}"] ${TOGGLE} input`)
+}
+
+/** The test id of the row whose name is `name` (searched), or null. */
+async function rowId(page: Page, name: string): Promise<string | null> {
+  await page.fill(SEARCH, name)
+  return settle(
+    () =>
+      page.evaluate((n) => {
+        for (const r of document.querySelectorAll('[data-testid^="factions-row-"]')) {
+          if ((r.querySelector('td span')?.textContent?.trim().toLowerCase() ?? '') === n) return r.getAttribute('data-testid')
+        }
+        return null
+      }, name.toLowerCase()),
+    (id) => id !== null,
+    { timeoutMs: 30_000 }
+  )
+}
+
+/** What the one opened panel on screen shows: which switch button is pressed and which sections are drawn. */
+const panelState = (page: Page, row = ''): Promise<{ pressed: string[]; sections: string[]; groups: number; kills: string | null }> =>
+  page.evaluate((id) => ({
+    pressed: [...document.querySelectorAll('[data-testid^="factions-raise-"][aria-pressed="true"]')].map((b) => b.getAttribute('data-testid') ?? ''),
+    sections: [...document.querySelectorAll('[data-testid^="factions-raise-section-"]')].map((b) => b.getAttribute('data-testid') ?? ''),
+    groups: document.querySelectorAll('[data-testid="factions-kill-group"]').length,
+    kills: document.querySelector(`[data-testid="${id}"] [data-testid="factions-kill-count"]`)?.textContent ?? null
+  }), row)
+
+/** Heretics (touched, 90 kills on record), then Deepwater Knights: the switch, the families, the carry-over. */
+async function stepWaysToRaise(page: Page): Promise<void> {
+  await page.evaluate((k) => localStorage.removeItem(k), RAISE_VIEW_KEY)
+  const id = await rowId(page, 'Heretics')
+  if (!check('Heretics is on the table', id !== null)) return
+  const closed = await settle(() => panelState(page, id ?? ''), (p) => p.kills !== null, { timeoutMs: 60_000 })
+  check('the closed row says how many kills raise it', /^\d+ kills?$/.test(closed.kills ?? ''), String(closed.kills))
+  await page.click(`[data-testid="${id ?? ''}"]`)
+  const opened = await settle(() => panelState(page), (p) => p.sections.length > 0, { timeoutMs: 30_000 })
+  check('an opened row starts on All', opened.pressed.includes('factions-raise-all'), JSON.stringify(opened))
+  check('All draws both ways, quests first', opened.sections.join() === 'factions-raise-section-quests,factions-raise-section-kills', JSON.stringify(opened.sections))
+  await page.click('[data-testid="factions-raise-kills"]')
+  const kills = await settle(() => panelState(page), (p) => p.sections.join() === 'factions-raise-section-kills' && p.groups > 0, { timeoutMs: 30_000 })
+  check('Kills draws only the kill families', kills.sections.join() === 'factions-raise-section-kills' && kills.groups > 0, JSON.stringify(kills))
+  await page.click('[data-testid="factions-kill-group"][data-group="race:kobold"]')
+  const mobs = await settle(
+    () => page.evaluate(() => ({ rows: document.querySelectorAll('[data-testid="factions-kill-mob"]').length, spot: document.querySelector('[data-testid="factions-kill-loc"]')?.getAttribute('title') ?? null })),
+    (m) => m.rows > 0,
+    { timeoutMs: 30_000 }
+  )
+  check('a family opens to its mobs', mobs.rows > 0, JSON.stringify(mobs))
+  check("a mob's spot copies a /waypoint", mobs.spot === 'Copy /waypoint', String(mobs.spot))
+  // shut Heretics, so the next panel on screen is the only one
+  await page.click(`[data-testid="${id ?? ''}"]`)
+  const next = await rowId(page, 'Deepwater Knights')
+  if (!check('Deepwater Knights is on the table', next !== null)) return
+  await page.click(`[data-testid="${next ?? ''}"]`)
+  const carried = await settle(() => panelState(page), (p) => p.sections.length > 0, { timeoutMs: 30_000 })
+  check('the choice carries to the next row opened', carried.pressed.includes('factions-raise-kills') && carried.sections.join() === 'factions-raise-section-kills', JSON.stringify(carried))
+  await page.evaluate((k) => localStorage.removeItem(k), RAISE_VIEW_KEY)
+  await page.fill(SEARCH, '')
 }
 
 async function openFactions(page: Page): Promise<void> {
@@ -201,6 +266,7 @@ async function main(): Promise<void> {
     try {
       page = await mainWindow(second.app)
       await stepPerCharacter(page, log)
+      await stepWaysToRaise(page)
       await stepNoCharacter(second.app, page)
       if (failures.length) await dumpArtifacts(page, 'factions-ignore-FAIL')
     } finally {

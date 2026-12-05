@@ -842,6 +842,25 @@ Traps
   shared list (owner 2026-12-02). Trap: the old machine key `eq.factionsDontCare` is FROZEN: read
   only by the one-time migration (to the characters known at the first run, stamped in
   `eq.factionsDontCare.migrated`), never written, never deleted; do not bring back a fallback to it.
+- Factions, ways to raise (2026-12-04, owner chose the mockup's B "with a BOTH or ALL option"): an opened row
+  is `FactionRaisePanel.tsx`: the switch All | Quests N | Kills N (All first, default; one choice for the tab,
+  localStorage `eq.factions.raiseView`) over `shared/factionRaiseWays.ts` `RAISE_WAYS`. Law: a new way (shop
+  items) is one entry in `RAISE_WAYS` plus one in the panel's `SECTIONS`; never a second switch or a per-way flag.
+  The quests that cost the faction are `FactionCostsFold` (shut by default) under the Quests section.
+- Factions, kills: ONE kill reading, shared with the Quests tab's "How to raise" fold
+  (`shared/quests/questFactionRaise.ts` `raiseKillsOf` / `raiseKillIndex` / `byRaiseBest` / `onePerName`); each
+  reader only says what a cost is (fold: a faction the plan needs; Factions tab: `factionKills.ts careReader`:
+  in the dump, not Ignored, above -2000). Never copy the ranking into a third reader. Families are the mob page's
+  `|race` (`mobRaces.json`, folded by `raceFamilyKey`; no race = a family of one under the mob's name, never a
+  name-word guess). The tab loads the mob catalog on open (`useFactionKills.ts`); the index is kept per catalog
+  and `metVersion()`; closed rows count with `factionKillCount` (no sort), which a unit test pins equal to the
+  table's row count. Sort keys `eq.factions.kills.sort`, `eq.factions.killMobs.sort` (null = best order).
+- Trap (2026-12-04, measured 2026-12-04 in the hidden window): a list of `whiteSpace: nowrap` spans whose ", "
+  separator sits INSIDE each span has no break point at all; inside the faction table's expanded cell it widened
+  the whole table to 1,780 px in a 1,092 px pane. Keep the separator outside the nowrap span (FactionReceipt and
+  the kill side cells do).
+- Factions: open (2026-12-04): the quests' "No loss I care about" still reads the Ignore marks only, while kills
+  also mute losses on factions not in the dump or at -2000; aligning the quests to the kills' rule waits on the owner.
 - Achievements: the view id stays `slayer`. `achievements:book` is read on demand and never stored. Mob race
   from the wiki `|race` field (`scripts/gen-mob-races.mts`), mob factions likewise
   (`gen-mob-factions.mts`). Open: `Obtain <Item>` lines link nowhere; picks are per machine, not

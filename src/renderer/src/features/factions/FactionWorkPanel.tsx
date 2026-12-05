@@ -1,6 +1,7 @@
-// factions/FactionWorkPanel.tsx — the FACTION WORK an expanded row reveals: the quests that raise
-// this faction (the point of the whole tab — "save your Bone Chips, Kaladim wants them"), and the
-// ones that cost it, so a player farming one side knows what the other side charges.
+// factions/FactionWorkPanel.tsx — the QUESTS way to raise an expanded row's faction: the quests that raise
+// it (the point of the whole tab — "save your Bone Chips, Kaladim wants them"), the best 8 then "Show all N"
+// (2026-12-04), and, folded shut, the ones that cost it, so a player farming one side knows what the other
+// side charges. FactionRaisePanel.tsx holds the switch over the ways to raise and draws this as one section.
 //
 // EVERY NAME THAT HAS A DESTINATION IS A LINK, the app's standing idiom: item names (turn-ins AND
 // rewards) open that item's Loot drill-down through `onOpenLoot` — the same `DonorName` the
@@ -13,8 +14,8 @@
 // lives in the hover, never in the row): a Kaladim newbie quest lists eighteen reward items, and
 // eighteen chips would bury the one fact this panel exists to say.
 
-import { type JSX } from 'react'
-import { Box, Chip, Stack, Typography } from '@mui/material'
+import { type JSX, useState } from 'react'
+import { Box, Button, Chip, Stack, Typography } from '@mui/material'
 import type { HeldCounts } from '@shared/types'
 import type { ZoneShort } from '@shared/maps'
 import { wikiPageUrl } from '@shared/wiki'
@@ -88,7 +89,7 @@ function ItemName({
  * not. A fake link would be worse than a plain word; an unresolved zone is simply a zone this
  * install has no map name for.
  */
-function ZoneLink({ zone, onOpenZone }: { zone: string; onOpenZone?: (z: ZoneShort) => void }): JSX.Element {
+export function ZoneLink({ zone, onOpenZone }: { zone: string; onOpenZone?: (z: ZoneShort) => void }): JSX.Element {
   const stem = zoneShortName(zone) ?? zoneShortNameFromCatalog(zone)
   if (stem === null || onOpenZone === undefined) return <>{zone}</>
   return (
@@ -325,42 +326,80 @@ function QuestLine({
   )
 }
 
-/**
- * The expanded panel: every quest on record that raises this faction, then the ones that lower
- * it. `work` is null when no quest page names the faction at all — the panel says so instead of
- * rendering an empty region, because "no work on record" is the answer, not an absence.
- */
-export default function FactionWorkPanel({
-  work,
-  held,
-  selfKey,
-  links
+/** How many raising quests the section shows before "Show all N" (owner, 2026-12-04: the best 8). */
+export const QUEST_CAP = 8
+
+/** The cap's toggle under a list: "Show all N <noun>" / "Show the best N". */
+export function ShowAllButton({
+  all,
+  total,
+  cap,
+  noun,
+  onToggle,
+  testId
 }: {
+  all: boolean
+  total: number
+  cap: number
+  noun: string
+  onToggle: () => void
+  testId: string
+}): JSX.Element | null {
+  if (total <= cap) return null
+  return (
+    <Button
+      size="small"
+      variant="text"
+      data-testid={testId}
+      onClick={(e) => {
+        e.stopPropagation()
+        onToggle()
+      }}
+      sx={{ alignSelf: 'flex-start', textTransform: 'none', px: 0, minWidth: 0 }}
+    >
+      {all ? `Show the best ${String(cap)}` : `Show all ${String(total)} ${noun}`}
+    </Button>
+  )
+}
+
+/** What a quest list in the panel reads. */
+export interface QuestListProps {
   work: FactionWork | null
   held?: HeldCounts
   /** the expanded faction's `factionNameKey` */
   selfKey?: string
   links: WorkPanelLinks
-}): JSX.Element {
-  if (work === null) {
+}
+
+/**
+ * The Quests way to raise: the best 8 quests that raise this faction (repeatable first, then by payout,
+ * factionQuests.ts), "Show all N", then the home zone's silent candidates. `work` is null when no quest
+ * page names the faction at all: the section says so instead of rendering an empty region.
+ */
+export default function FactionWorkPanel({ work, held, selfKey, links }: QuestListProps): JSX.Element {
+  const [all, setAll] = useState(false)
+  const raise = work?.raise ?? []
+  if (work === null || (raise.length === 0 && work.nearby.length === 0)) {
     return (
-      <Typography variant="caption" data-testid="factions-no-work" sx={{ color: 'text.secondary', py: 1, display: 'block' }}>
-        No quest on record names this faction. The catalog knows what the wiki's quest pages state;
-        kills and unlisted turn-ins still move it in game.
+      <Typography variant="caption" data-testid="factions-no-work" sx={{ color: 'text.secondary', py: 0.5, display: 'block' }}>
+        {work === null
+          ? "No quest on record names this faction. The catalog knows what the wiki's quest pages state; unlisted turn-ins still move it in game."
+          : 'No quest on record raises it with these filters.'}
       </Typography>
     )
   }
   return (
-    <Stack spacing={0.5} sx={{ py: 1 }} data-testid="factions-work">
-      {work.raise.map((q) => (
+    <Stack spacing={0.5} sx={{ py: 0.5 }} data-testid="factions-work">
+      {(all ? raise : raise.slice(0, QUEST_CAP)).map((q) => (
         <QuestLine key={q.name} quest={q} tone="up" held={held} selfKey={selfKey} links={links} />
       ))}
+      <ShowAllButton all={all} total={raise.length} cap={QUEST_CAP} noun="quests" onToggle={() => setAll((v) => !v)} testId="factions-quests-all" />
       {/* THE SILENT HOME-ZONE QUESTS — candidates, said as exactly that. The wiki attributes a
           fraction of a zone's quests (Kerra Island: 2 of 16), and the ones it misses include the
           rewards a player remembers the zone FOR; hiding them made the tab look wrong about the
           user's own necklace. The label keeps the claim honest: same neighborhood, no receipt. */}
       {work.nearby.length > 0 && work.homeZone !== undefined && (
-        <Box sx={{ pt: work.raise.length > 0 ? 1 : 0 }} data-testid="factions-nearby">
+        <Box sx={{ pt: raise.length > 0 ? 1 : 0 }} data-testid="factions-nearby">
           <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
             Also in {work.homeZone} (faction effect unstated on the wiki):
           </Typography>
@@ -369,16 +408,33 @@ export default function FactionWorkPanel({
           ))}
         </Box>
       )}
-      {work.lower.length > 0 && (
-        <Box sx={{ pt: 1 }}>
-          <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
-            Costs this faction:
-          </Typography>
-          {work.lower.map((q) => (
-            <QuestLine key={q.name} quest={q} tone="down" held={held} selfKey={selfKey} links={links} />
-          ))}
-        </Box>
-      )}
     </Stack>
+  )
+}
+
+/** The quests that COST this faction, folded shut under one line (owner, 2026-12-04): the cost side matters
+ *  when farming the other one, and stays out of the way otherwise. Nothing when no quest lowers it. */
+export function FactionCostsFold({ work, held, selfKey, links }: QuestListProps): JSX.Element | null {
+  const [open, setOpen] = useState(false)
+  const lower = work?.lower ?? []
+  if (lower.length === 0) return null
+  return (
+    <Box sx={{ pt: 1 }} data-testid="factions-costs">
+      <Button
+        size="small"
+        variant="text"
+        data-testid="factions-costs-toggle"
+        aria-expanded={open}
+        onClick={(e) => {
+          e.stopPropagation()
+          setOpen((v) => !v)
+        }}
+        sx={{ textTransform: 'none', px: 0, minWidth: 0, color: 'text.secondary', fontWeight: 600 }}
+      >
+        {`${open ? '▾' : '▸'} Costs this faction: ${String(lower.length)} quest${lower.length === 1 ? '' : 's'}`}
+      </Button>
+      {open &&
+        lower.map((q) => <QuestLine key={q.name} quest={q} tone="down" held={held} selfKey={selfKey} links={links} />)}
+    </Box>
   )
 }

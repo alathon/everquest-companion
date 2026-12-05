@@ -140,6 +140,11 @@ export function filtersActive(f: WorkFilters): boolean {
   return f.classes.length > 0 || f.slot !== 'ANY' || f.coinOnly || f.repeatableOnly || f.cleanOnly
 }
 
+/** "No loss I care about" is the only narrowing on: the one filter that also reads the kills. */
+export function onlyCleanActive(f: WorkFilters): boolean {
+  return f.cleanOnly && !filtersActive({ ...f, cleanOnly: false })
+}
+
 /** The gold-only reading: money changes hands and nothing has to be farmed first. */
 function matchesCoinOnly(ref: FactionQuestRef, on: boolean): boolean {
   return !on || (ref.coin !== undefined && ref.items.length === 0)

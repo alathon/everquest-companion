@@ -84,7 +84,9 @@ test('each table keeps its sort under its own fixed key (a rename forgets every 
     tradeskillHistory: 'eq.tradeskills.history.sort',
     tradeskillRecipes: 'eq.tradeskills.recipes.sort',
     tradeskillGather: 'eq.tradeskills.gather.sort',
-    tradeskillShopping: 'eq.tradeskills.shopping.sort'
+    tradeskillShopping: 'eq.tradeskills.shopping.sort',
+    factionKills: 'eq.factions.kills.sort',
+    factionKillMobs: 'eq.factions.killMobs.sort'
   })
   const all = [...Object.values(TABLE_SORT_KEYS), 'eq.gear.sort', 'eq.achievements.sort']
   assert.equal(new Set(all).size, all.length, 'no two tables share a key, nor Gear or Achievements')

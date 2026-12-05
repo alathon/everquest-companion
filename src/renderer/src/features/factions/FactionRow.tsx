@@ -21,9 +21,11 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp'
 import type { HeldCounts } from '@shared/types'
 import { LadderBar, ladderTitle } from './FactionLadder'
-import FactionWorkPanel, { type WorkPanelLinks } from './FactionWorkPanel'
+import FactionRaisePanel from './FactionRaisePanel'
+import type { WorkPanelLinks } from './FactionWorkPanel'
 import type { RowDerived } from './factionDerive'
 import type { FactionRowVm, RaceGate } from './useFactionRows'
+import type { RaiseContext } from './useFactionKills'
 
 /** The work panel's link handlers plus the held counts its turn-in lists draw with. */
 export interface WorkLinks extends WorkPanelLinks {
@@ -82,19 +84,29 @@ function driftTitle(row: FactionRowVm): string {
   return row.exact ? base : `${base} (log window did not reach the dump - at least this much)`
 }
 
-/** The quest tallies: the attributed count, and the home zone's silent count beside it. Its own
- *  component to keep `NameSignals` inside the measured complexity ceiling. */
-function QuestCounts({ work }: { work: RowDerived['work'] }): JSX.Element | null {
+/** "3 quests", "1 kill"; nothing for none. */
+function Tally({ n, noun, testId }: { n: number; noun: string; testId?: string }): JSX.Element | null {
+  if (n <= 0) return null
+  return (
+    <Typography component="span" variant="caption" data-testid={testId} sx={{ color: 'text.secondary', ml: 1 }}>
+      {n} {noun}
+      {n === 1 ? '' : 's'}
+    </Typography>
+  )
+}
+
+/** The ways-to-raise tallies: the attributed quest count, the home zone's silent count, and the kill count
+ *  (owner, 2026-12-04: "N kills" beside "N quests"). Its own component to keep `NameSignals` inside the
+ *  measured complexity ceiling. */
+function QuestCounts({ work, kills }: { work: RowDerived['work']; kills: number | null }): JSX.Element | null {
   const raiseCount = work?.raise.length ?? 0
   const nearbyCount = work?.nearby.length ?? 0
-  if (raiseCount === 0 && nearbyCount === 0) return null
+  const killCount = kills ?? 0
+  if (raiseCount === 0 && nearbyCount === 0 && killCount === 0) return null
   return (
     <>
-      {raiseCount > 0 && (
-        <Typography component="span" variant="caption" sx={{ color: 'text.secondary', ml: 1 }}>
-          {raiseCount} quest{raiseCount === 1 ? '' : 's'}
-        </Typography>
-      )}
+      <Tally n={raiseCount} noun="quest" />
+      <Tally n={killCount} noun="kill" testId="factions-kill-count" />
       {nearbyCount > 0 && (
         <Typography
           component="span"
@@ -117,10 +129,10 @@ function gateText(u: RaceGate): string {
 }
 
 /** The name cell's trailing signals: quest tallies, the race gate, gear value, the wishlist chip. */
-function NameSignals({ derived, unlocks }: { derived: RowDerived; unlocks: readonly RaceGate[] }): JSX.Element {
+function NameSignals({ derived, unlocks, kills }: { derived: RowDerived; unlocks: readonly RaceGate[]; kills: number | null }): JSX.Element {
   return (
     <>
-      <QuestCounts work={derived.work} />
+      <QuestCounts work={derived.work} kills={kills} />
       {/* THE RACE GATE: this faction must reach maximum before these races open. A gate you have
           already settled stays on the row wearing its check — a friend's Kerran still runs
           through Kerra Isle — and only a row with something PENDING keeps the loud color. */}
@@ -204,7 +216,9 @@ function FactionRow({
   derived,
   expanded,
   onToggle,
-  links
+  links,
+  raise,
+  killCount
 }: {
   row: FactionRowVm
   /** the filtered work plus everything the row states about it (factionDerive.ts) */
@@ -213,6 +227,10 @@ function FactionRow({
   /** toggles the row by its id; one callback for every row, so the memo holds */
   onToggle: (id: number) => void
   links: WorkLinks
+  /** the ways-to-raise state, one object for every row */
+  raise: RaiseContext
+  /** this faction's kills after the filters; null while the mob catalog loads */
+  killCount: number | null
 }): JSX.Element {
   const dontCare = links.dontCare?.has(row.key) === true
   return (
@@ -241,7 +259,7 @@ function FactionRow({
             {row.name}
           </Box>
           <RecentChip recent={row.recent} />
-          <NameSignals derived={derived} unlocks={row.unlocks} />
+          <NameSignals derived={derived} unlocks={row.unlocks} kills={killCount} />
         </TableCell>
         <IgnoreBox factionKey={row.key} marked={dontCare} links={links} />
         <TableCell sx={{ py: 0.5, width: 130, whiteSpace: 'nowrap' }}>
@@ -279,7 +297,15 @@ function FactionRow({
         <TableRow>
           <TableCell colSpan={COLUMNS} sx={{ py: 0 }}>
             <Box sx={{ pl: 3, pt: 1 }}>
-              <FactionWorkPanel work={derived.work} held={links.held} selfKey={row.key} links={links} />
+              <FactionRaisePanel
+                name={row.name}
+                work={derived.work}
+                held={links.held}
+                selfKey={row.key}
+                links={links}
+                raise={raise}
+                killCount={killCount}
+              />
             </Box>
           </TableCell>
         </TableRow>
