@@ -25,7 +25,8 @@ export interface ChipTermSearchProps {
   value: TermSearch
   onChange: (next: TermSearch) => void
   label: string
-  /** Shown in the empty box while it has no chips; with chips the box says how to add another. */
+  /** Shown in the empty box before the first chip (default: how to make one). With chips there is
+   *  no placeholder: beside them it would only show cut off, and the chips already show the way. */
   placeholder?: string
   /** The longest one word may be (a stored search keeps 80). */
   maxLength?: number
@@ -39,7 +40,7 @@ export interface ChipTermSearchProps {
 
 const NO_OPTIONS: string[] = []
 const FIRST_HINT = 'Enter adds a condition'
-const ADD_HINT = 'Enter adds another condition'
+/** At the cap Enter does nothing, so the box says why when hovered. */
 const FULL_HINT = `${String(MAX_SEARCH_TERMS)} conditions at most`
 
 /** The box after typing `text`: a comma makes the words before it chips and the rest stays typed;
@@ -78,7 +79,8 @@ function MatchToggle({ mode, onMode, testId }: { mode: MatchMode; onMode: (m: Ma
 }
 
 export function ChipTermSearch({ value, onChange, label, placeholder, maxLength, minWidth = 260, fullWidth, testId }: ChipTermSearchProps): JSX.Element {
-  const hint = value.terms.length >= MAX_SEARCH_TERMS ? FULL_HINT : value.terms.length > 0 ? ADD_HINT : (placeholder ?? FIRST_HINT)
+  const chipped = value.terms.length > 0
+  const full = value.terms.length >= MAX_SEARCH_TERMS
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
       <Autocomplete
@@ -106,8 +108,11 @@ export function ChipTermSearch({ value, onChange, label, placeholder, maxLength,
           <TextField
             {...params}
             label={label}
-            placeholder={hint}
-            slotProps={{ ...params.slotProps, htmlInput: { ...params.slotProps.htmlInput, maxLength, 'data-testid': testId } }}
+            placeholder={chipped ? undefined : (placeholder ?? FIRST_HINT)}
+            slotProps={{
+              ...params.slotProps,
+              htmlInput: { ...params.slotProps.htmlInput, maxLength, title: full ? FULL_HINT : undefined, 'data-testid': testId }
+            }}
           />
         )}
       />
