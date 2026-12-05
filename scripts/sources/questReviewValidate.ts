@@ -135,13 +135,14 @@ function stepCounts(s: ReaderStep, lines: readonly PageLine[], dropped: Set<stri
   if (s.needs) out.needs = keptCounts(s.needs, lines, dropped)
   if (s.factions) out.factions = s.factions.map((x) => keptAmount(x, lines, dropped))
   // a note is held to the warn's bar: the page's own words, at most WARN_MAX characters
-  for (const key of ['warn', 'note'] as const) {
+  const faulty = (key: 'warn' | 'note'): boolean => {
     const text = s[key]
     const fault = text === undefined ? undefined : warnFault(text, words)
-    if (fault === undefined) continue
-    dropped.add(`${key} "${String(text).slice(0, 60)}": ${fault}, dropped`)
-    delete out[key]
+    if (fault !== undefined) dropped.add(`${key} "${String(text).slice(0, 60)}": ${fault}, dropped`)
+    return fault !== undefined
   }
+  if (faulty('warn')) delete out.warn
+  if (faulty('note')) delete out.note
   return out
 }
 

@@ -221,6 +221,13 @@ export function applyQuestReviews(details: QuestDetailIndex, reviews: readonly Q
   return res
 }
 
+/** One reading step's label and note onto its paired pack step: the step's own `role` stands, the notes join. */
+function withReadingLabel(s: QuestStep, read: ReaderStep): QuestStep {
+  const withRole = read.role === undefined || s.role !== undefined ? s : { ...s, role: read.role }
+  const note = read.note === undefined ? withRole.note : joinNotes(withRole.note, read.note)
+  return note === withRole.note ? withRole : { ...withRole, note }
+}
+
 /**
  * A stored reading's `role` labels (READER.md: a line with nothing to link is an action, advice or story)
  * and `note`s (a fact the reader took out of the page's story, validated like a warn) onto the final steps
@@ -238,12 +245,8 @@ export function withReadingRoles(details: QuestDetailIndex, reviews: readonly Qu
     const steps = [...d.steps]
     let changed = false
     for (const [i, j] of compareReading({ steps: read }, d).pairs) {
-      const { role, note } = read[i]
-      const s = steps[j]
-      const withRole = role === undefined || s.role !== undefined ? s : { ...s, role }
-      const joined = note === undefined ? withRole.note : joinNotes(withRole.note, note)
-      const next = joined === withRole.note ? withRole : { ...withRole, note: joined }
-      if (next === s) continue
+      const next = withReadingLabel(steps[j], read[i])
+      if (next === steps[j]) continue
       steps[j] = next
       changed = true
     }

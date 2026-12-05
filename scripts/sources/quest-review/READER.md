@@ -61,7 +61,10 @@ You are given a list of work files (`.../quest-review/todo/<pageid>.json`). Each
   - an item asked for goes on the step that hands it over (`gives`) or a `get` step (`needs`);
   - a danger is `warn`;
   - a time, a spawn or despawn, a condition or a place detail ("inside the tavern", "at night
-    only", "he runs west and drops a bag") is `note`.
+    only", "he runs west and drops a bag") is `note`;
+  - where an NPC roams or paths (a route, a loop, a patrol) is a `note` on the step that meets him,
+    never steps of its own: the player goes to him, not along his path. A page writer's own tale of
+    how they did it is story: take its facts, write no step for the tale.
 - `factionGates` are quest-wide requirements; a requirement for one step goes in that step's `gate`.
   `faction` may be left out when the page names none ("requires Amiable").
 - `giverLoc` only when the page gives the giver's position; the wiki writes `/loc` order (y, x).
