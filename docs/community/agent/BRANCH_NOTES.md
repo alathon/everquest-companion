@@ -5241,15 +5241,33 @@ what a later change must know. Each fix has a unit test that failed before it.
   "past estimate" with time still on the bar. Not changed; needs an owner yes.
 - Tests over the committed catalog must not pin a wiki duration: `duration_choice.rs` reads the
   row's own number and asserts the source.
-- A landing with no cast line still opens nothing (`buff_landing.rs admit_landing` rule 4,
-  `buffTrust.ts` "THE DEFAULT IS YOU AND NOBODY ELSE"; pinned by `apostrophe_anchor.rs`
-  `without_a_cast_line_the_same_landing_still_opens_nothing`). So an instant item click (Ro's
-  Breath gives Shield of Lava with no cast line) shows no row. Fork PR #23's second half would
-  draw a unique beneficial self landing as caster `Unknown source` that never teaches a duration;
-  HELD for the owner's decision (2026-12-04), not on the trunk. To bring it back: `git diff
-  91ecfb2b7^ 91ecfb2b7 -- engine/crates/fold src/shared/buffTrust.ts src/shared/buffTypes.ts
-  tests/fixtures/shield-lava-potion.log` (the PR's one commit, kept in history by the
-  intake merge) applies on top of the Shield of Lava correction.
+- Unknown source (fork PR #23 part b, owner 2026-12-04; requirements/buff-tracking.md). A landing
+  on YOU that nothing anchors, whose sentence names ONE spell the catalog calls beneficial, draws as
+  caster `Unknown source` (`buff_landing.rs` case 4, `unknown_source_landing`): potions, instant
+  clicks (Ro's Breath's Shield of Lava), strangers' and group members' buffs. Landings on others,
+  debuffs and shared sentences still need an anchor. `buffTrust.ts` "UNKNOWN SOURCE" is the law.
+- `Unknown source` never learns: `SpellStats::push_sample` refuses it, the one door every buff and
+  hold sample goes through. Do not add a second guard elsewhere. Its row counts down from the
+  catalog's number (tier 0) or the player's typed choice, never your learned duration or rank.
+- A different caster's landing recreates the open record (`open_record`), so an unknown landing
+  over your own row cuts your cycle and its fade is not your sample; your cast over an unknown row
+  starts a clean one (`potion_buffs.rs your_learned_duration_is_yours_alone`).
+- The switch is `buffTrust.unknownSource` (default true; only a literal false turns it off), an
+  ENGINE input on `CastAnchors` like `procDebuffs`, not a renderer filter: an unknown landing
+  replaces your own row in the engine, so a filter could not give the old rule back. Buffs tab
+  switch `UnknownSourceSwitch.tsx`; saved through `buffTrust:setUnknownSource`; a Preferences card
+  save keeps the stored value (`applyCardWrite`). It decides the NEXT landing only. TRAP: do not
+  retire live rows when it turns off: the buffs window's drop flash announces any row that
+  vanishes in a delta as "X dropped" (tried and dropped 2026-12-04).
+- Measured 2026-12-04, 5 days of the owner's log (400,000 lines): 574 unknown landings over 16
+  spells, mostly group buffs (Valor 100, Spirit of Bih`Li 78, Symbol of Pinzarn 70, Resist Disease
+  60, Shield of Lava 45); 53 replaced the owner's own row, the ones read all a group member's
+  Quick Buff overwriting his buff.
+- An allowlisted caster's landing drew only for a spell you had cast yourself (`named_landing`'s
+  tiebreak reads the self-only ever-cast map); fixed 2026-12-04, the first named candidate stands.
+- Open, unmeasured (no bard log here): a bard holding one song whose pulses land past the 10 s
+  anchor window (`OWN_CAST_WINDOW_MS`) would see his own song row redrawn as `Unknown source`
+  (right timer, wrong label). Measure on a bard log before changing the window.
 - Shield of Lava's self landing is `by lava` (correction in `spellCorrectionsList.ts`, PR #23;
   `tests/fixtures/shield-lava-cast.log`). Open, not corrected for want of a cast-anchored sample:
   its third-person `Someone is enveloped in flame.` (also Shield of Flame, Inferno Shield) against
@@ -6092,3 +6110,10 @@ test that failed before the fix.
 - **Pet level** = the spell's pet level + rank, capped at the player's (patch 2026-10-13); rank from the
   observed spell ranks (`X` = 10, no suffix = 0). Frenzied Spirit X at 50 = 46, as the Pet window shows.
 - **No pet picked** (no pet class seen): the rule falls back to WAR (every summoned pet is a Warrior).
+- **Links into the Pet Den go through `lib/petsLink.tsx`** (`PetsLink`, a span so it can sit in the
+  PET row's clickable bar; its click stops there). Published once in `lib/appLinks.tsx` with
+  `AppRouting.openViewBack('pets')`, anchored, so Back returns. The Buffs group shows it when a buff in
+  the group has `disposition: 'summoned'`.
+- **The pet wishlist** (`shared/pets/petWish.ts`) scores each gear-index row at +0 the same way as the
+  plan and lists only gains over the best owned copy for the same wear slot; era-gated with the Gear
+  tab's `eraHidden`; Add goes to the app's own Wish list (`useWishlist`, `wishFromGear`).

@@ -11,6 +11,8 @@ import { sortByColumn, namesUpNumbersDown, TABLE_SORT_KEYS, type SortValue } fro
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { Tooltip } from '../../lib/Tooltip'
+import { useSpellLink } from '../../lib/spellLink'
+import { CellLink } from '../../lib/CellLink'
 import { GOLD, ItemCell, NoteChips, num, stamp } from './petsBits'
 import type { PetsData } from './usePets'
 
@@ -75,13 +77,15 @@ function SlotLine({ d }: { d: PetsData }): JSX.Element {
 }
 
 function PetLines({ d }: { d: PetsData }): JSX.Element {
+  const openSpell = useSpellLink()
   return (
     <Stack spacing={0.5} sx={{ mb: 1.5 }} data-testid="pets-list">
       {d.setup.pets.map((p) => (
         <Typography key={p.family.id} variant="body2">
-          <b>{p.family.name}</b>
+          <b>{p.family.name}</b>{'  '}
+          {openSpell ? <CellLink text={p.tier.spell} onOpen={() => openSpell(p.tier.spell)} /> : p.tier.spell}
           <Box component="span" sx={{ color: 'text.secondary' }}>
-            {`  ${p.tier.spell}${p.rank ? ` rank ${String(p.rank)}` : ''}, ${p.family.pair.join('/')}, level ${String(p.level)}`}
+            {`${p.rank ? ` rank ${String(p.rank)}` : ''}, ${p.family.pair.join('/')}, level ${String(p.level)}`}
           </Box>
           {!p.rankSeen && (
             <Tooltip title="Cast the pet spell once and the app reads its rank from the log">

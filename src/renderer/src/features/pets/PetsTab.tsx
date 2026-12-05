@@ -4,8 +4,9 @@
 
 import { type JSX } from 'react'
 import type { View } from '../../appViews'
+import type { AppRouting } from '../../appRouting'
 import PetsView from './PetsView'
 
-export function PetsTab({ view, viewKey, onOpenLoot }: { view: View; viewKey: string; onOpenLoot?: (item: string) => void }): JSX.Element | null {
-  return view === 'pets' ? <PetsView key={viewKey} onOpenLoot={onOpenLoot} /> : null
+export function PetsTab({ view, viewKey, routing }: { view: View; viewKey: string; routing: AppRouting }): JSX.Element | null {
+  return view === 'pets' ? <PetsView key={viewKey} routing={routing} /> : null
 }

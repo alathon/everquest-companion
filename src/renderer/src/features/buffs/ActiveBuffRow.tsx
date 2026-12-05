@@ -189,6 +189,13 @@ export const ActiveRow = memo(function ActiveRow({ buff, elapsedSec }: { buff: A
             {rank}
           </Typography>
         )}
+        {/* Whose spell, when it is not yours: an allowlisted caster, or `Unknown source` for a buff
+            no cast line anchored (a potion, a click, a stranger's buff). The timer windows say the same. */}
+        {buff.caster != null && (
+          <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="active-buff-caster">
+            {buff.caster}
+          </Typography>
+        )}
         {/* The chip's own word IS the disclosure — a tooltip re-explaining `inferred` is the
             defensive footnoting the UI conventions ban (AGENTS.md tooltip and caveat diet). */}
         {inferred ? (

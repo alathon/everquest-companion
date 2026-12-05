@@ -1,17 +1,15 @@
 // pets/PetsStorage.tsx: "Everything in storage the pet can wear": your own storage's copies the
-// pets can use, at their +N, with a search box (name, slot, stat words) and a slot filter. Every
-// column sorts; a click on a place copies it.
+// pets can use, at their +N, narrowed by the tab's search box (name, slot, stat words) and slot
+// filter. Every column sorts; a click on a place copies it.
 
-import { useMemo, useState, type JSX } from 'react'
-import { Box, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material'
-import { EQUIP_SLOTS, type EquipSlot } from '@shared/planner/types'
+import { useMemo, type JSX } from 'react'
+import { Box, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import { gearRatio } from '@shared/planner/gearScale'
 import { filterPetTable, petNotes, petTableRows, type PetTableRow } from '@shared/pets/petPlan'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
-import { SearchField } from '../../lib/SearchField'
-import { CopyPlace, ItemCell, NoteChips, num } from './petsBits'
+import { CopyPlace, ItemCell, NoteChips, num, type PetsFilter } from './petsBits'
 import type { PetsData } from './usePets'
 
 type Col = 'item' | 'slots' | 'ac' | 'hp' | 'str' | 'sta' | 'agi' | 'dex' | 'haste' | 'ratio' | 'tank' | 'damage' | 'where'
@@ -38,9 +36,7 @@ function cell(r: PetTableRow, k: Col): string {
   return typeof v === 'number' ? num(v) : (v ?? '')
 }
 
-export function PetsStorage({ d }: { d: PetsData }): JSX.Element {
-  const [query, setQuery] = useState('')
-  const [slot, setSlot] = useState<EquipSlot | 'ALL'>('ALL')
+export function PetsStorage({ d, filter: { query, slot } }: { d: PetsData; filter: PetsFilter }): JSX.Element {
   const sort = useColumnSort(TABLE_SORT_KEYS.petsStorage, SORT)
   const all = useMemo(() => petTableRows(d.storage, d.setup.rule, d.setup.ctx), [d.storage, d.setup])
   const rows = useMemo(
@@ -52,23 +48,6 @@ export function PetsStorage({ d }: { d: PetsData }): JSX.Element {
       <Stack direction="row" sx={{ gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 1 }}>
         <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Everything in storage the pet can wear</Typography>
         <Typography variant="caption" color="text.secondary" data-testid="pets-storage-count">{`${String(rows.length)} items`}</Typography>
-        <Box sx={{ flex: 1 }} />
-        <SearchField
-          query={query}
-          onChange={setQuery}
-          placeholder="Search name, slot, stat (haste, str)"
-          testid="pets-search"
-          clearTestid="pets-search-clear"
-          ariaLabel="Search the pet's storage"
-          clearLabel="Clear the search"
-          sx={{ width: 280 }}
-        />
-        <TextField select size="small" label="Slot" value={slot} onChange={(e) => setSlot(e.target.value as EquipSlot | 'ALL')} sx={{ minWidth: 130 }} slotProps={{ htmlInput: { 'data-testid': 'pets-slot' } }}>
-          <MenuItem value="ALL">All slots</MenuItem>
-          {EQUIP_SLOTS.map((s) => (
-            <MenuItem key={s} value={s}>{s}</MenuItem>
-          ))}
-        </TextField>
       </Stack>
       {d.dumpAt === null ? (
         <Typography variant="body2" color="text.secondary" data-testid="pets-no-dump">

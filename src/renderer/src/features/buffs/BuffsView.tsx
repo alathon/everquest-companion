@@ -29,12 +29,14 @@ import { LogReadInline } from '../../components/LogReadInline'
 import { useBoolPref } from '../combat/useCombatPrefs'
 import { ActiveRow } from './ActiveBuffRow'
 import { groupKey, groupLabel } from './format'
+import { PetsLink } from '../../lib/petsLink'
 import { Tooltip } from '../../lib/Tooltip'
 // The durations tables, their search and the allow-list box on every row (JOS-168) — split into
 // their own file because this one is at the 400-code-line factoring ceiling.
 import { BuffStats } from './BuffStats'
 import { BuffConflicts } from './BuffConflicts'
 import { useBuffAllow } from './useBuffAllow'
+import { UnknownSourceSwitch } from './UnknownSourceSwitch'
 import type { View } from '../../appViews'
 import { setSpellSetsView } from '../spells/spellSetsViewPicks'
 
@@ -219,6 +221,8 @@ function ActiveGroup({
         <Typography variant="caption" sx={{ fontWeight: 600 }}>
           {label}
         </Typography>
+        {/* A summoned pet's group links to the Pet Den (owner, 2026-12-04). */}
+        {buffs.some((b) => b.disposition === 'summoned') && <PetsLink text="Pet Den" testid="buffs-pets-link" />}
         <Chip
           size="small"
           variant="outlined"
@@ -389,7 +393,9 @@ export default function BuffsView({ onGo }: { onGo: (v: View) => void }): JSX.El
             label={`${snap.active.length} active · ${minedCount} tracked`}
           />
           <Box sx={{ flexGrow: 1 }} />
-          {/* THE MODE, at the top of the tab (JOS-168) — what every checkbox below it means. */}
+          {/* THE MODE, at the top of the tab (JOS-168) — what every checkbox below it means. Beside it
+              the engine's own switch for buffs no cast line anchored (fork PR #23). */}
+          <UnknownSourceSwitch />
           <AllowModeSwitch optIn={allow.optIn} onChange={setOptIn} />
         </Stack>
         <SpellSetsPointer onGo={onGo} />
