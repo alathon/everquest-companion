@@ -15,7 +15,7 @@ import { hydrateQuestPack } from '../src/shared/quests/questPackCodec'
 import type { QuestPackFiles } from '../src/shared/quests/questPackCodec'
 import { knownClass } from './sources/questNpcPack'
 import { triageWarn } from './sources/questWarnTriage'
-import type { QuestDetail, QuestItemInfo, QuestStep } from '../src/shared/quests/types'
+import type { QuestDetail, QuestItemInfo, QuestStep, QuestStepsFrom } from '../src/shared/quests/types'
 import type { SpellDbFile } from '../src/shared/types'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -82,7 +82,8 @@ function checkQuests(): void {
 }
 
 const STEP_KINDS = new Set(['talk', 'give', 'kill', 'loot', 'get', 'buy', 'craft', 'faction', 'travel', 'other'])
-const STEPS_FROM = new Set(['checklist', 'walkthrough', 'ai'])
+/** Every `QuestStepsFrom`: an owner override (D15) and a log one (D17) set the steps like an AI one. */
+const STEPS_FROM = new Set<QuestStepsFrom>(['checklist', 'walkthrough', 'ai', 'owner', 'log'])
 const STANDINGS = new Set(['Ally', 'Warmly', 'Kindly', 'Amiable', 'Indifferent', 'Apprehensive', 'Dubious', 'Threatening', 'Scowls'])
 
 /** One quest's detail record: its steps' ids, kinds and gates. The problems found, as text. */
