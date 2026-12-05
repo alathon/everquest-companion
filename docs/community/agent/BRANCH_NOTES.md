@@ -864,6 +864,14 @@ Traps
   the receipts (`ReceiptLinks.care`) and the kills. Free = marked Ignore (past spelling, `isIgnored`), not in the
   dump, or at -2000. Never test `dontCare.has` for a cost again; the marks set stays for the Ignore column, its
   sort and the toggles. "Around my level" is remembered (`eq.factions.aroundLevel`, `aroundOnOf`).
+- Factions, faction-change lines (2026-12-04, owner: list every faction "like quests do"; "stick to red/green"):
+  quest receipts, a kill's side effects and a family's all draw through `FactionReceipt.tsx` `HitList` (gains
+  `success.main`, costing losses `error.main`, free losses dimmed, marks struck, click = Ignore). Law: no "+N
+  more", no third colour, no second chip component. Kill sides come in receipt order (gains, then losses) with a
+  `key`; family sides (`FamilySide`) carry `words` and `mobs`. The app has no colorblind mode (2026-12-04).
+- Trap (measured 2026-12-04): the kills tables fit a 900 px window only with tight cells (px 0.5), wrapping
+  Family, Zones and Spot cells and headers, and a breakable space before a family's share; re-measure
+  `scrollWidth` of `factions-scroll` with every family open after any column change.
 - Achievements: the view id stays `slayer`. `achievements:book` is read on demand and never stored. Mob race
   from the wiki `|race` field (`scripts/gen-mob-races.mts`), mob factions likewise
   (`gen-mob-factions.mts`). Open: `Obtain <Item>` lines link nowhere; picks are per machine, not
