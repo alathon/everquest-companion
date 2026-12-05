@@ -169,7 +169,11 @@ test('A NEW PAGE: the review reads the exact title (no redirect follow), then Pu
   assert.equal(edits().length, 1)
 })
 
-test('AN UPDATE is pinned to the reviewed revision: nocreate + baserevid + basetimestamp + starttimestamp, never createonly', async () => {
+// The wiki's API_Documentation: "Update: nocreate=1&baserevid=REVIEWED_REVISION, plus the query's
+// starttimestamp". Never basetimestamp: with it MediaWiki ignores a conflict with the same account's own
+// later edit (paraminfo, basetimestamp: "Self-conflicts are ignored"), so a change the player made in
+// the browser after the review would be overwritten by the reviewed text.
+test('AN UPDATE is pinned to the reviewed revision: nocreate + baserevid + starttimestamp, never basetimestamp or createonly', async () => {
   wikiText = MOB_PAGE
   const p = publisher()
   await p.signIn()
@@ -179,9 +183,11 @@ test('AN UPDATE is pinned to the reviewed revision: nocreate + baserevid + baset
   const e = edits()[0].params
   assert.equal(e.nocreate, '1')
   assert.equal(e.baserevid, '100')
-  assert.equal(e.basetimestamp, '2026-11-01T00:00:00Z')
   assert.equal(e.starttimestamp, '2026-11-29T10:00:00Z')
+  assert.equal(e.basetimestamp, undefined, 'a self-conflict must stay a conflict')
   assert.equal(e.createonly, undefined)
+  const keys = Object.keys(e)
+  assert.ok(keys.indexOf('token') > keys.indexOf('text'), 'the token goes after the text (paraminfo, edit token)')
 })
 
 test('ANY CHANGE SINCE THE REVIEW stops the publish: the text, the saved account, or an old review', async () => {
