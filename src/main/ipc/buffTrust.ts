@@ -27,7 +27,12 @@
 import { ipcMain } from 'electron'
 import { IPC } from '../../shared/ipc'
 import { getBuffTrustPrefs, setBuffTrustPrefs } from '../store'
-import { normalizeBuffTrustPrefs, setDurationOverride, type BuffDurationOverride } from '../../shared/buffTrust'
+import {
+  applyCardWrite,
+  setDurationOverride,
+  setUnknownSource,
+  type BuffDurationOverride
+} from '../../shared/buffTrust'
 // The engine's copy of the same allowlist (JOS-482, boundary verdict 3) — additive, and a no-op
 // unless this launch asked for an engine. Its `CastAnchors` obeys the same "a name added mid-session
 // anchors the very next cast, and retro-admits nothing" rule this setter's header states.
@@ -36,9 +41,16 @@ import { pushAppKnowledge } from '../dataServer/definePush'
 export function registerBuffTrustIpc(): void {
   ipcMain.handle(IPC.buffTrustGet, () => getBuffTrustPrefs())
   ipcMain.handle(IPC.buffTrustSet, (_e, value: unknown) => {
-    // The duration choices are edited only through `buffDurationSet`. The Preferences card sends
-    // whatever copy it was opened with, so the STORED choices always win here.
-    const next = setBuffTrustPrefs({ ...normalizeBuffTrustPrefs(value), durations: getBuffTrustPrefs().durations })
+    // The duration choices and the unknown-source switch are edited only on the Buffs tab, through
+    // their own channels, so the STORED values always win here (`applyCardWrite`).
+    const next = setBuffTrustPrefs(applyCardWrite(getBuffTrustPrefs(), value))
+    pushAppKnowledge('buffTrust.define')
+    return next
+  })
+  // The Buffs tab's unknown-source switch (fork PR #23). Anything but a boolean changes nothing.
+  ipcMain.handle(IPC.buffUnknownSourceSet, (_e, on: unknown) => {
+    if (typeof on !== 'boolean') return getBuffTrustPrefs()
+    const next = setBuffTrustPrefs(setUnknownSource(getBuffTrustPrefs(), on))
     pushAppKnowledge('buffTrust.define')
     return next
   })

@@ -8,7 +8,7 @@
 //! and a schema edit that lands without regenerating turns the protocol-codegen staleness
 //! test red on this side and tests/protocolSchema.test.mts red on the other.
 //!
-//! schema-digest: sha256:c65ea041e03b93797514d13578994dcd4530dffcacfffe46023132b675324dd0
+//! schema-digest: sha256:7db52e7db40285306a9691bd220bb7894313ff66b081e962cefa474fc88b88df
 #![allow(missing_docs, clippy::all, clippy::pedantic)]
 
 ///One alert, EXACTLY AS THE STORE HOLDS IT — `src/shared/alertTypes.ts AlertDef`. The protocol states nothing about its shape, and that is the `ModuleState`/`Cells` argument at full strength rather than a shortcut. Two reasons, and the second is the load-bearing one. (1) The field set is the STORE's contract: a def carries an id, a name, an enabled flag, a trigger grammar and a sound reference that the engine's evaluator reads, plus volume, audio channel, speech phrase, banner colour, notes and the early-warning offset that belong entirely to the app — and an alert growing a field must not be a protocol change or turn a whole push into `badParams`. (2) A DEFINITION ROUND-TRIPS: the fold republishes the pushed list as the `alerts` module's own `defs`, which is what the app's alert list is drawn from, so a typed protocol shape that quietly dropped an unlisted field would REWRITE THE USER'S ALERTS as they passed through the engine. Typed-where-cheap is not cheap here. The engine reads what it needs with its own reader (`fold::modules::alerts_rules::Rule::compile`), exactly as the fold reads an event.
@@ -225,7 +225,7 @@ impl ::std::convert::TryFrom<::std::string::String> for BuffTrustDefineRequestOp
         value.parse()
     }
 }
-///`src/shared/buffTrust.ts BuffTrustPrefs` plus what the app derives for the engine at push time. Typed because it is cheap to type: one list of display spellings, in the order the user added them; the proc gate's switch; and the display names of every combat effect on an item the latest inventory dump says the player holds, which is the evidence the gate reads and is never persisted (upstream issue #69).
+///`src/shared/buffTrust.ts BuffTrustPrefs` plus what the app derives for the engine at push time. Typed because it is cheap to type: one list of display spellings, in the order the user added them; the proc gate's switch; the unknown-source switch; and the display names of every combat effect on an item the latest inventory dump says the player holds, which is the evidence the gate reads and is never persisted (upstream issue #69).
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 pub struct BuffTrustPrefs {
     ///The player's per-spell duration choices (fork issue #4), keyed by the Buffs tab's spell line key. Absent or empty means every spell uses the automatic estimate.
@@ -239,6 +239,9 @@ pub struct BuffTrustPrefs {
     pub proc_debuffs: bool,
     #[serde(rename = "procSpells")]
     pub proc_spells: ::std::vec::Vec<::std::string::String>,
+    ///Draw a landing on the player that no cast line anchors, whose sentence names one beneficial spell (a potion, an instant click, a stranger's buff), as caster `Unknown source` (fork PR #23). On by default; false refuses it, as before.
+    #[serde(rename = "unknownSource")]
+    pub unknown_source: bool,
 }
 ///A row's fields by name. Open by design — the field set is the VIEW's contract, not the protocol's, so a new column is not a protocol change.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]

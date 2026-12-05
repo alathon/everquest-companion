@@ -1,0 +1,200 @@
+// pets/PetsYour.tsx: "Your pets": the pets you run (1 now, up to 3 from Kunark, all wearing the
+// one shared pet inventory), your slots, and what the pet wears from the newest
+// `/pet inventory check`, with when it was checked.
+
+import { useMemo, type JSX } from 'react'
+import { Box, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
+import { PET_FAMILIES, PET_SLOT_BONUS, PET_SLOTS_MAX, petSlotCount } from '@shared/pets/petFacts'
+import { petNotes, petUse, type PetWornRow } from '@shared/pets/petPlan'
+import { togglePetType } from '@shared/pets/petSetup'
+import { sortByColumn, namesUpNumbersDown, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
+import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
+import { SortHeadCell } from '../../lib/SortHeadCell'
+import { Tooltip } from '../../lib/Tooltip'
+import { useSpellLink } from '../../lib/spellLink'
+import { CellLink } from '../../lib/CellLink'
+import { GOLD, ItemCell, NoteChips, num, stamp } from './petsBits'
+import type { PetsData } from './usePets'
+
+function PetPicker({ d }: { d: PetsData }): JSX.Element {
+  return (
+    <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 0.75, mb: 1.5 }} data-testid="pets-picker">
+      {PET_FAMILIES.map((f) => {
+        const on = d.types.includes(f.id)
+        const can = d.mine.includes(f.who)
+        return (
+          <Tooltip key={f.id} title={on ? 'Click to stop gearing for this pet' : 'Click to gear for this pet too (up to 3 from Kunark)'}>
+            <Box
+              component="button"
+              type="button"
+              aria-pressed={on}
+              data-testid={`pets-type-${f.id}`}
+              onClick={() => d.setTypes(togglePetType(d.types, f.id))}
+              sx={{
+                textAlign: 'left', p: '6px 10px', borderRadius: '8px', cursor: 'pointer', font: 'inherit', minHeight: 44,
+                color: on ? 'text.primary' : 'text.secondary', background: on ? 'rgba(255,255,255,.05)' : 'transparent',
+                border: `1px solid ${on ? GOLD : 'rgba(255,255,255,.12)'}`, opacity: can || on ? 1 : 0.6
+              }}
+            >
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>{f.name}</Typography>
+              <Typography variant="caption" color="text.secondary">{`${f.pair.join('/')}${can ? '' : `  needs ${f.who}`}`}</Typography>
+            </Box>
+          </Tooltip>
+        )
+      })}
+    </Box>
+  )
+}
+
+/** The pet's slots: any slot takes any item; numbered, filled from the check, dim past your count. */
+function SlotBoxes({ n, filled }: { n: number; filled: number }): JSX.Element {
+  return (
+    <Stack direction="row" sx={{ gap: 0.5, flexWrap: 'wrap', mb: 0.75 }} data-testid="pets-slot-boxes">
+      {Array.from({ length: PET_SLOTS_MAX }, (_, i) => (
+        <Box key={i} sx={{
+          width: 28, height: 28, borderRadius: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 11,
+          border: `1px solid ${i < filled && i < n ? GOLD : 'rgba(255,255,255,.15)'}`, color: i < filled && i < n ? GOLD : 'text.disabled', opacity: i < n ? 1 : 0.3
+        }}>
+          {i + 1}
+        </Box>
+      ))}
+    </Stack>
+  )
+}
+
+function SlotLine({ d }: { d: PetsData }): JSX.Element {
+  const n = petSlotCount(d.mine)
+  const bonus = d.mine.flatMap((c) => (PET_SLOT_BONUS[c] ? [`${c} +${String(PET_SLOT_BONUS[c])}`] : []))
+  return (
+    <>
+    <SlotBoxes n={n} filled={d.gear?.items.length ?? 0} />
+    <Typography variant="body2" sx={{ mb: 1 }} data-testid="pets-slots">
+      <b>{`${String(n)} pet slots`}</b>
+      <Box component="span" sx={{ color: 'text.secondary', ml: 1 }}>{`4 base${bonus.length ? ` + ${bonus.join(' + ')}` : ''}; any item in any slot; your classes: ${d.mine.join(' ') || 'not seen yet (type /who)'}`}</Box>
+    </Typography>
+    </>
+  )
+}
+
+function PetLines({ d }: { d: PetsData }): JSX.Element {
+  const openSpell = useSpellLink()
+  return (
+    <Stack spacing={0.5} sx={{ mb: 1.5 }} data-testid="pets-list">
+      {d.setup.pets.map((p) => (
+        <Typography key={p.family.id} variant="body2">
+          <b>{p.family.name}</b>{'  '}
+          {openSpell ? <CellLink text={p.tier.spell} onOpen={() => openSpell(p.tier.spell)} /> : p.tier.spell}
+          <Box component="span" sx={{ color: 'text.secondary' }}>
+            {`${p.rank ? ` rank ${String(p.rank)}` : ''}, ${p.family.pair.join('/')}, level ${String(p.level)}`}
+          </Box>
+          {!p.rankSeen && (
+            <Tooltip title="Cast the pet spell once and the app reads its rank from the log">
+              <Box component="span" sx={{ color: 'warning.main', ml: 1 }}>rank not seen</Box>
+            </Tooltip>
+          )}
+        </Typography>
+      ))}
+    </Stack>
+  )
+}
+
+type WornCol = 'n' | 'slot' | 'item' | 'ac' | 'hp' | 'str' | 'sta' | 'haste' | 'notes'
+const WORN_SORT: ColumnSortSpec<WornCol> = { keys: ['n', 'slot', 'item', 'ac', 'hp', 'str', 'sta', 'haste', 'notes'], initial: null, natural: namesUpNumbersDown<WornCol>(['slot', 'item', 'notes']) }
+
+interface WornLine {
+  /** the pet slot it fills: the check lists them in order */
+  n: number
+  r: PetWornRow
+  notes: ReturnType<typeof petNotes>
+}
+
+const wornValue = (w: WornLine, k: WornCol): SortValue => {
+  const s = w.r.candidate?.row.stats
+  if (k === 'n') return w.n
+  if (k === 'slot') return w.r.slotWord
+  if (k === 'item') return w.r.label
+  if (k === 'notes') return w.notes[0]?.text ?? null
+  const key = ({ ac: 'AC', hp: 'HP', str: 'STR', sta: 'STA', haste: 'HASTE' } as const)[k]
+  return s?.[key] ?? null
+}
+
+function WornTable({ d }: { d: PetsData }): JSX.Element {
+  const sort = useColumnSort(TABLE_SORT_KEYS.petsWorn, WORN_SORT)
+  const lines = useMemo(
+    () => d.worn.map((r, i) => ({ n: i + 1, r, notes: r.candidate ? petNotes(r.candidate, petUse(r.candidate.row, d.setup.rule)) : [] })),
+    [d.worn, d.setup]
+  )
+  const rows = useMemo(() => sortByColumn(lines, sort.sort, wornValue, (w) => w.r.label), [lines, sort.sort])
+  const head = (col: WornCol, label: string, right = false): JSX.Element => (
+    <SortHeadCell col={col} state={sort} align={right ? 'right' : 'left'} testid={`pets-worn-sort-${col}`}>{label}</SortHeadCell>
+  )
+  return (
+    <Box sx={{ overflowX: 'auto' }}>
+      <Table size="small" data-testid="pets-worn">
+        <TableHead>
+          <TableRow>
+            {head('n', 'Pet slot', true)}{head('slot', 'Wears')}{head('item', 'Item')}{head('ac', 'AC', true)}{head('hp', 'HP', true)}{head('str', 'STR', true)}{head('sta', 'STA', true)}{head('haste', 'Haste', true)}{head('notes', 'Notes')}
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {rows.map(({ n, r, notes }) => {
+            const s = r.candidate?.row.stats
+            return (
+              <TableRow key={`${r.slotWord}:${r.label}`} data-testid="pets-worn-row">
+                <TableCell align="right" sx={{ color: 'text.secondary' }}>{n}</TableCell>
+                <TableCell sx={{ color: 'text.secondary' }}>{r.slotWord}</TableCell>
+                <TableCell><ItemCell cand={r.candidate} label={r.label} petLevel={d.setup.petLevel} /></TableCell>
+                <TableCell align="right">{num(s?.AC)}</TableCell>
+                <TableCell align="right">{num(s?.HP)}</TableCell>
+                <TableCell align="right">{num(s?.STR)}</TableCell>
+                <TableCell align="right">{num(s?.STA)}</TableCell>
+                <TableCell align="right">{s?.HASTE ? `${String(s.HASTE)}%` : ''}</TableCell>
+                <TableCell>{r.candidate === null ? <Typography variant="caption" color="text.secondary">not in the item data</Typography> : <NoteChips notes={notes} />}</TableCell>
+              </TableRow>
+            )
+          })}
+        </TableBody>
+      </Table>
+    </Box>
+  )
+}
+
+function Wearing({ d }: { d: PetsData }): JSX.Element {
+  if (d.gear === null) {
+    return (
+      <Box sx={{ border: '1px dashed rgba(255,255,255,.2)', borderRadius: 2, p: 1.5, color: 'text.secondary' }} data-testid="pets-no-check">
+        <Typography variant="body2">
+          {'No pet gear read yet. Summon your pet, then type '}
+          <Box component="span" sx={{ fontFamily: 'monospace', color: 'text.primary' }}>/pet inventory check</Box>
+          {' in game. Best gear below still works against empty slots.'}
+        </Typography>
+      </Box>
+    )
+  }
+  return d.gear.items.length === 0 ? (
+    <Typography variant="body2" color="text.secondary" data-testid="pets-worn-empty">Your pet wears nothing.</Typography>
+  ) : (
+    <WornTable d={d} />
+  )
+}
+
+export function PetsYour({ d }: { d: PetsData }): JSX.Element {
+  return (
+    <Paper variant="outlined" sx={{ p: 2 }} data-testid="pets-your">
+      <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Your pets</Typography>
+      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+        Pick the pets you run. From Kunark every pet wears the same pet inventory, so gear must suit all of them.
+      </Typography>
+      <PetPicker d={d} />
+      <PetLines d={d} />
+      <SlotLine d={d} />
+      <Stack direction="row" sx={{ alignItems: 'baseline', gap: 1, flexWrap: 'wrap', mt: 1 }}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>Wearing now</Typography>
+        <Typography variant="caption" color="text.secondary" data-testid="pets-checked">
+          {d.gear ? `checked ${stamp(d.gear.ts)}; type /pet inventory check after any change` : 'never checked'}
+        </Typography>
+      </Stack>
+      <Wearing d={d} />
+    </Paper>
+  )
+}

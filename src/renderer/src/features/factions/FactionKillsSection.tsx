@@ -3,8 +3,8 @@
 // that further into which specific ones but who wants to see 89-200 mobs at once and get overwhelmed?").
 //
 // One row per family (shared/factionKills.ts `groupKills`, keyed by the mob pages' race): its best gain, the
-// level range, how many mobs, the zones, and what else the family moves, a loss on a faction you care about in
-// the warning colour. A click opens the family's mobs (FactionKillMobs.tsx). Best first until a header is
+// level range, how many mobs, the zones, and EVERY other faction the family moves with its share of the mobs,
+// on the quest receipt's line (red/green, free losses dimmed; owner, 2026-12-04). A click opens the family's mobs (FactionKillMobs.tsx). Best first until a header is
 // clicked (costing nothing you care about, then gain, then level: the Quests tab fold's order); the best 10
 // families, then "Show all N". "No loss I care about" filters these too; "Around my level" (off by default)
 // keeps the mobs within 5 levels of the level the log last stated.
@@ -13,11 +13,12 @@ import { type JSX, useMemo, useState } from 'react'
 import { Box, FormControlLabel, Switch, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp'
-import { factionKillRows, groupKills, killGroupSortValue, sidesShown, type KillGroup, type KillGroupColumn } from '@shared/factionKills'
+import { factionKillRows, groupKills, killGroupSortValue, type KillGroup, type KillGroupColumn } from '@shared/factionKills'
 import { sortByColumn, TABLE_SORT_KEYS, type SortDir } from '@shared/tableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import FactionKillMobs, { levelText } from './FactionKillMobs'
+import { HitList } from './FactionReceipt'
 import { ShowAllButton, type WorkPanelLinks } from './FactionWorkPanel'
 import { killsOf, type RaiseContext } from './useFactionKills'
 
@@ -32,36 +33,17 @@ const GROUP_SORT: ColumnSortSpec<KillGroupColumn> = {
   natural: (k): SortDir => (NATURAL_UP.has(k) ? 'asc' : 'desc')
 }
 
-const CELL = { py: 0.25, px: 0.75, fontSize: 13, verticalAlign: 'top' } as const
+const CELL = { py: 0.25, px: 0.5, fontSize: 13, verticalAlign: 'top' } as const
 
-/** The family's side effects: each faction you care about it lowers, with how many of its mobs do, then the rest. */
-function GroupSides({ g }: { g: KillGroup }): JSX.Element {
-  const { shown, rest } = sidesShown(g.sides, 1)
-  if (shown.length === 0) return <Box component="span" sx={{ color: 'text.disabled' }}>none</Box>
-  const of = (n: number): string => (g.kills.length === 1 ? '' : ` (${String(n)} of ${String(g.kills.length)})`)
+/** Every other faction the family moves, each with its share of the mobs, on the quest receipt's own line. */
+function GroupSides({ g, links }: { g: KillGroup; links: WorkPanelLinks }): JSX.Element {
+  if (g.sides.length === 0) return <Box component="span" sx={{ color: 'text.disabled' }}>none</Box>
+  const of = (n: number): string | undefined => (g.kills.length === 1 ? undefined : `(${String(n)} of ${String(g.kills.length)})`)
   return (
-    <>
-      {shown.map((s, i) => (
-        <Box component="span" key={`${s.tone}:${s.faction}`}>
-          {i > 0 && ', '}
-          <Box
-            component="span"
-            data-testid={s.tone === 'loss' ? 'factions-kill-group-loss' : undefined}
-            title={s.tone === 'loss' ? 'lowers a faction you care about' : s.tone === 'gain' ? 'also raised' : 'a loss that costs you nothing (ignored, not in your dump, or at the bottom)'}
-            sx={{ whiteSpace: 'nowrap', color: s.tone === 'loss' ? 'warning.main' : s.tone === 'gain' ? 'success.main' : 'text.disabled' }}
-          >
-            {s.tone === 'gain' ? '+' : '−'}
-            {s.faction}
-            {of(s.mobs)}
-          </Box>
-        </Box>
-      ))}
-      {rest.length > 0 && (
-        <Box component="span" title={rest.map((s) => `${s.tone === 'gain' ? '+' : '−'}${s.faction}${of(s.mobs)}`).join(', ')} sx={{ color: 'text.disabled', cursor: 'help' }}>
-          {`, +${String(rest.length)} more`}
-        </Box>
-      )}
-    </>
+    <HitList
+      hits={g.sides.map((s) => ({ name: s.faction, key: s.key, up: s.tone === 'gain', words: s.words, ...(of(s.mobs) === undefined ? {} : { note: of(s.mobs) }) }))}
+      links={links}
+    />
   )
 }
 
@@ -69,7 +51,7 @@ function GroupSides({ g }: { g: KillGroup }): JSX.Element {
 function ZonesCell({ zones }: { zones: readonly string[] }): JSX.Element {
   const rest = zones.length - 1
   return (
-    <Box component="span" title={rest > 0 ? zones.join(', ') : undefined} sx={{ whiteSpace: 'nowrap' }}>
+    <Box component="span" title={rest > 0 ? zones.join(', ') : undefined}>
       {zones[0] ?? ''}
       {rest > 0 && <Box component="span" sx={{ color: 'text.disabled' }}>{` +${String(rest)}`}</Box>}
     </Box>
@@ -92,7 +74,7 @@ function GroupRow({ g, open, onToggle, links }: { g: KillGroup; open: boolean; o
         sx={{ cursor: 'pointer', '& > td': { borderBottom: open ? 'none' : undefined } }}
       >
         <TableCell sx={{ ...CELL, color: g.clean ? 'success.main' : 'text.secondary', fontWeight: 600, whiteSpace: 'nowrap', textAlign: 'right' }}>{g.gain}</TableCell>
-        <TableCell sx={{ ...CELL, whiteSpace: 'nowrap' }}>
+        <TableCell sx={CELL}>
           <Chevron sx={{ fontSize: 16, verticalAlign: 'text-bottom', mr: 0.5, opacity: open ? 1 : 0.5 }} />
           <Box component="span" title={g.byRace ? undefined : 'no race on its wiki page: a family of one'}>
             {g.label}
@@ -104,7 +86,7 @@ function GroupRow({ g, open, onToggle, links }: { g: KillGroup; open: boolean; o
           <ZonesCell zones={g.zones} />
         </TableCell>
         <TableCell sx={{ ...CELL, fontSize: 12 }}>
-          <GroupSides g={g} />
+          <GroupSides g={g} links={links} />
         </TableCell>
       </TableRow>
       {open && (
@@ -157,7 +139,7 @@ export default function FactionKillsSection({ faction, ctx, links }: { faction: 
       if (!next.delete(key)) next.add(key)
       return next
     })
-  const head = { py: 0.25, px: 0.75, fontSize: 12, whiteSpace: 'nowrap' } as const
+  const head = { py: 0.25, px: 0.5, fontSize: 12 } as const
   if (ctx.index === null) {
     return <Typography variant="caption" sx={{ color: 'text.secondary' }}>Reading the mob pages…</Typography>
   }

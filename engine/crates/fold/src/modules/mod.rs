@@ -46,6 +46,8 @@ pub mod buffs_shapes;
 pub mod buffs_stats;
 pub mod buffs_view;
 pub mod character;
+/// `/pet inventory check`: the pet's equipped items, published on `character`.
+pub mod pet_gear;
 pub mod class_unlocks;
 pub mod combo;
 pub mod consider;

@@ -17,7 +17,6 @@ import {
   killGroupSortValue,
   killSortValue,
   raceFamilyKey,
-  sidesShown,
   type KillFilters
 } from '../src/shared/factionKills'
 import { raiseKillsOf } from '../src/shared/quests/questFactionRaise'
@@ -91,9 +90,11 @@ test('the kills: no loss you care about first, then the biggest gain, then the l
   const shaman = rows.find((k) => k.mob === 'a kobold shaman')
   assert.deepEqual(
     shaman?.sides.map((s) => `${s.tone} ${s.words} ${s.faction}`),
-    ['mute −10 Clan Kolbok', 'gain +5 High Guard of Erudin'],
-    'muted losses before gains; the minus sign the receipts use'
+    ['gain +5 High Guard of Erudin', 'mute −10 Clan Kolbok'],
+    "every faction, in a quest receipt's order (gains, then losses); the minus sign the receipts use"
   )
+  assert.equal(shaman?.sides[1]?.key, factionNameKey('Clan Kolbok'), 'the key an Ignore click flips')
+  assert.deepEqual(shaman?.sides[1]?.span, { lo: -10, hi: -10 })
   assert.equal(rows.find((k) => k.mob === 'Inte Akera')?.sides[0]?.why, 'you: 535')
 })
 
@@ -131,9 +132,9 @@ test('families are the race: Kobolds together, a mob with no race a family of on
   assert.deepEqual([kobolds?.lo, kobolds?.hi], [2, 12])
   assert.deepEqual(kobolds?.zones, ['Toxxulia Forest'])
   assert.deepEqual(kobolds?.sides, [
-    { faction: 'Clan Kolbok', tone: 'mute', mobs: 3 },
-    { faction: 'High Guard of Erudin', tone: 'gain', mobs: 1 }
-  ])
+    { faction: 'High Guard of Erudin', key: factionNameKey('High Guard of Erudin'), tone: 'gain', words: '+5', mobs: 1 },
+    { faction: 'Clan Kolbok', key: factionNameKey('Clan Kolbok'), tone: 'mute', words: '−10..−5', mobs: 3 }
+  ], 'every faction the family moves: gains first, the amount range across its mobs')
   assert.equal(groups[1]?.byRace, false, '"?" is no race')
   assert.equal(groups[2]?.losses, 1)
 })
@@ -141,7 +142,7 @@ test('families are the race: Kobolds together, a mob with no race a family of on
 test('a faction listed twice on one page counts that mob once in its family', () => {
   const twice = [mob('a dark elf', '10', [['Heretics', '5'], ['Deepwater Knights', '-5'], ['Deepwater Knights', '-5']])]
   const g = groupKills(factionKillRows(raiseKillsOf('Heretics', twice, inEra), careReader(DUMP, new Set()), ALL), new Map([['a dark elf', 'Dark Elf']]))
-  assert.deepEqual(g[0]?.sides, [{ faction: 'Deepwater Knights', tone: 'loss', mobs: 1 }])
+  assert.deepEqual(g[0]?.sides, [{ faction: 'Deepwater Knights', key: factionNameKey('Deepwater Knights'), tone: 'loss', words: '−5', mobs: 1 }])
 })
 
 test('race spellings the wiki varies fold to one family, and the label is plural', () => {
@@ -189,15 +190,19 @@ test('every column sorts: families and mobs give the value the header names', ()
   assert.equal(killSortValue(gorehorn, 'spot'), null)
 })
 
-test('a side cell shows every loss you care about and a few others; the rest go to the hover', () => {
-  const s = [
-    { tone: 'loss' as const, n: 1 },
-    { tone: 'mute' as const, n: 2 },
-    { tone: 'loss' as const, n: 3 },
-    { tone: 'gain' as const, n: 4 },
-    { tone: 'gain' as const, n: 5 }
+test('a family states one amount when its mobs agree, else the range, else the sign and "?"', () => {
+  const fam = [
+    mob('a gnoll pup', '1', [['Guards of Qeynos', '5'], ['Splitpaw Clan', '-5']]),
+    mob('a gnoll', '3', [['Guards of Qeynos', '5'], ['Splitpaw Clan', '-5']]),
+    mob('a gnoll scout', '5', [['Guards of Qeynos', '5'], ['Splitpaw Clan', '-'], ['Sabertooths of Blackburrow', '-10']])
   ]
-  const { shown, rest } = sidesShown(s, 2)
-  assert.deepEqual(shown.map((x) => x.n), [1, 3, 2, 4])
-  assert.deepEqual(rest.map((x) => x.n), [5])
+  const kills = factionKillRows(raiseKillsOf('Guards of Qeynos', fam, inEra), careReader([], new Set()), ALL)
+  const races = new Map(fam.map((m) => [m.page, 'Gnoll']))
+  assert.deepEqual(
+    groupKills(kills, races)[0]?.sides.map((s) => `${s.words} ${s.faction} ${String(s.mobs)}`),
+    ['−? Splitpaw Clan 3', '−10 Sabertooths of Blackburrow 1'],
+    'one page states no amount, so the family says "−?"; nothing is left out'
+  )
+  const two = factionKillRows(raiseKillsOf('Guards of Qeynos', fam.slice(0, 2), inEra), careReader([], new Set()), ALL)
+  assert.equal(groupKills(two, races)[0]?.sides[0]?.words, '−5')
 })

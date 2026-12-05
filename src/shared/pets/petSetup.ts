@@ -1,0 +1,106 @@
+// pets/petSetup.ts: the Pets tab's inputs put together: your loadout's classes, the pets you run
+// (1 now, up to 3 from Kunark), each pet's tier, rank and level, and the one scoring context the
+// shared pet inventory is judged with (from Kunark one inventory is copied to every pet, so gear
+// has to suit all of them).
+
+import type { ClassAbbr, ComboSnap } from '../classCombo'
+import type { PetGearRead } from '../characterTypes'
+import { MAX_PETS, PET_FAMILIES, petBaseHit, petDualWield, petFamily, petLevelOf, petRankOf, petTierAt, type PetFamily, type PetFamilyId, type PetTier } from './petFacts'
+import type { PetScoreContext } from './petScore'
+import type { PetWearRule } from './petPlan'
+
+/** The loadout's resolved classes (a slot the log has not settled is left out). */
+export function loadoutClasses(combo: ComboSnap | null | undefined): ClassAbbr[] {
+  const out: ClassAbbr[] = []
+  for (const s of combo?.current?.slots ?? []) if (s.candidates.length === 1) out.push(s.candidates[0])
+  return out
+}
+
+/** The pets a loadout summons by default: one per pet class, the magician's earth from 46 (the guide: water to 45, earth after). */
+export function defaultPetTypes(classes: readonly ClassAbbr[], level: number | null): PetFamilyId[] {
+  const out: PetFamilyId[] = []
+  for (const c of classes) {
+    const id: PetFamilyId | null =
+      c === 'MAG' ? ((level ?? 0) >= 46 ? 'magEarth' : 'magWater') : (PET_FAMILIES.find((f) => f.who === c && !f.id.startsWith('mag'))?.id ?? null)
+    if (id !== null && !out.includes(id)) out.push(id)
+  }
+  return out.slice(0, MAX_PETS)
+}
+
+/** A stored pick list read back: known ids only, no repeats, at most `MAX_PETS`. */
+export function sanitizePetTypes(raw: unknown): PetFamilyId[] | null {
+  if (!Array.isArray(raw)) return null
+  const out: PetFamilyId[] = []
+  for (const v of raw) {
+    const f = typeof v === 'string' ? petFamily(v) : undefined
+    if (f !== undefined && !out.includes(f.id)) out.push(f.id)
+  }
+  return out.length ? out.slice(0, MAX_PETS) : null
+}
+
+/** Toggle one pet type in a pick list, keeping at least one and at most `MAX_PETS` (the oldest pick drops). */
+export function togglePetType(list: readonly PetFamilyId[], id: PetFamilyId): PetFamilyId[] {
+  if (list.includes(id)) return list.length > 1 ? list.filter((x) => x !== id) : [...list]
+  return [...list, id].slice(-MAX_PETS)
+}
+
+/** One pet you run: its family, the tier your level casts, the rank the log saw, its level. */
+export interface PetRun {
+  family: PetFamily
+  tier: PetTier
+  rank: number
+  /** true when the log has seen the spell cast at a rank */
+  rankSeen: boolean
+  level: number
+}
+
+export interface PetSetup {
+  pets: PetRun[]
+  ctx: PetScoreContext
+  rule: PetWearRule
+  /** the lowest pet level: a proc must fire on every pet */
+  petLevel: number | null
+}
+
+/** Put the picks together. `rankOf` answers the observed rank number of a spell line, or undefined. */
+export function petSetup(ids: readonly PetFamilyId[], mine: readonly ClassAbbr[], level: number | null, rankOf: (spell: string) => number | undefined): PetSetup {
+  const pets: PetRun[] = []
+  for (const id of ids) {
+    const family = petFamily(id)
+    if (family === undefined) continue
+    const tier = petTierAt(family, level)
+    const seen = rankOf(tier.spell)
+    const rank = petRankOf(seen)
+    pets.push({ family, tier, rank, rankSeen: seen !== undefined, level: petLevelOf(tier, rank, level) })
+  }
+  const n = Math.max(1, pets.length)
+  const ctx: PetScoreContext = {
+    baseHit: pets.reduce((a, p) => a + petBaseHit(p.tier, p.rank), 0) / n,
+    dw: pets.reduce((a, p) => a + petDualWield(p.family, p.tier, p.level), 0) / n,
+    casts: pets.some((p) => p.family.casts)
+  }
+  const petLevel = pets.length ? Math.min(...pets.map((p) => p.level)) : null
+  // No pet picked yet: every summoned pet is a Warrior (the guide), so WAR gear still lists.
+  const pairs = pets.length ? pets.map((p) => p.family.pair) : [['WAR'] as const]
+  return { pets, ctx, rule: { pairs, mine }, petLevel }
+}
+
+/** The newer of the stored check and the log's: the log can lose an old check to an archive. */
+export function newerPetGear(stored: PetGearRead | null, live: PetGearRead | null | undefined): PetGearRead | null {
+  if (live == null) return stored
+  if (stored === null || live.ts >= stored.ts) return live
+  return stored
+}
+
+/** A stored check read back, or null when it is not one. */
+export function sanitizePetGear(raw: unknown): PetGearRead | null {
+  if (raw === null || typeof raw !== 'object') return null
+  const o = raw as { ts?: unknown; items?: unknown }
+  if (typeof o.ts !== 'number' || !Array.isArray(o.items)) return null
+  const items: PetGearRead['items'] = []
+  for (const it of o.items as unknown[]) {
+    const r = it as { slot?: unknown; name?: unknown }
+    if (typeof r.slot === 'string' && typeof r.name === 'string') items.push({ slot: r.slot, name: r.name })
+  }
+  return { ts: o.ts, items }
+}

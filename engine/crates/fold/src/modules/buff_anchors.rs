@@ -1,9 +1,11 @@
 //! Cast-anchored attribution — the one cast history both the buffs and the crowd-control modules
 //! share. Pure apart from the times it is told about; no events, no clock.
 //!
-//! No bar without a cast line: EQ prints every landing sentence as a broadcast naming no caster
-//! (`<mob> has been mesmerized.` alone is four spells in the committed DB), so the cast line is the
-//! only thing separating your work from a stranger's.
+//! No bar of YOURS without a cast line: EQ prints every landing sentence as a broadcast naming no
+//! caster (`<mob> has been mesmerized.` alone is four spells in the committed DB), so the cast line
+//! is the only thing separating your work from a stranger's. A landing on you that nothing here
+//! anchors may still draw, under `Unknown source` (the `unknownSource` switch, kept below with the
+//! other preferences; the rule is `buff_landing.rs` case 4).
 //!
 //! Three anchor forms. `You begin casting <S>.` and `<Name> begins casting <S>.` name the spell —
 //! only the first carries a RANK. `You activate Quick Buff.` names a window rather than a spell, so
@@ -130,6 +132,10 @@ pub struct CastAnchors {
     externals: std::collections::HashSet<String>,
     /// The proc gate's switch. A preference like `externals`, so `reset` keeps it.
     proc_debuffs: bool,
+    /// The player turned `unknownSource` OFF: a landing on you that nothing anchored is refused
+    /// again (`buff_landing.rs` case 4). Stored as the refusal so the derived default, false, is the
+    /// shipped answer: drawn. A preference, so `reset` keeps it.
+    unknown_source_off: bool,
     /// Spell keys of every combat effect on an item the player holds, from the app's read of the
     /// latest inventory dump. Empty without a dump, and an empty set is the gate closed: the
     /// catalog is never consulted on its own (`itemClickies.ts` measured why — absence from an
@@ -171,6 +177,16 @@ impl CastAnchors {
     pub fn set_proc_trust(&mut self, enabled: bool, spells: impl IntoIterator<Item = String>) {
         self.proc_debuffs = enabled;
         self.proc_spells = spells.into_iter().map(|s| spell_key(&s)).collect();
+    }
+
+    /// The `unknownSource` switch: may a landing on you with no anchor draw as `Unknown source`?
+    pub fn set_unknown_source(&mut self, enabled: bool) {
+        self.unknown_source_off = !enabled;
+    }
+
+    /// [`CastAnchors::set_unknown_source`]'s answer. On unless the player turned it off.
+    pub fn admits_unknown_source(&self) -> bool {
+        !self.unknown_source_off
     }
 
     /// A swing YOU made at `target` — the swing a proc rides on. The key is copied only for a

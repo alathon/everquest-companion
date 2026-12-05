@@ -250,9 +250,10 @@ export interface ActiveBuff {
   count?: number
   /**
    * WHOSE cast this is: absent for your own (the overwhelming case), else the allowlisted external
-   * caster's name (shared/buffTrust.ts). It is what the row's countdown is keyed on — a duration
-   * is a fact about a caster's AAs and focus, so their estimate is theirs and never pooled with
-   * yours (JOS-140 ruling 4).
+   * caster's name, or `Unknown source` for a buff on you that no cast line anchored (a potion, a
+   * click, a stranger's buff; shared/buffTrust.ts). It is what the row's countdown is keyed on — a
+   * duration is a fact about a caster's AAs and focus, so their estimate is theirs and never pooled
+   * with yours (JOS-140 ruling 4); an `Unknown source` row teaches no duration at all.
    */
   caster?: string
   /**

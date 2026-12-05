@@ -56,7 +56,13 @@ export const TABLE_SORT_KEYS = {
   tradeskillShopping: 'eq.tradeskills.shopping.sort',
   // the Factions tab's Kills way to raise: the families, and the mobs inside one (2026-12-04)
   factionKills: 'eq.factions.kills.sort',
-  factionKillMobs: 'eq.factions.killMobs.sort'
+  factionKillMobs: 'eq.factions.killMobs.sort',
+  petsWorn: 'eq.pets.worn.sort',
+  petsPlan: 'eq.pets.plan.sort',
+  petsStorage: 'eq.pets.storage.sort',
+  petsWish: 'eq.pets.wish.sort',
+  petsFacts: 'eq.pets.facts.sort',
+  petsRules: 'eq.pets.rules.sort'
 } as const
 
 /** The natural first direction: the named (text) columns ascending, everything else descending. */

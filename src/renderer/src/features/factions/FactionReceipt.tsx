@@ -11,6 +11,13 @@
 // "Cares about" is the tab's one rule (shared/factionKills.ts `careReader`, 2026-12-04): a loss on a faction
 // not in the dump, or already at -2000, costs nothing either, so it is dimmed (not struck: no mark was made)
 // and its hover says why.
+//
+// THE SAME LINE FOR KILLS (owner, 2026-12-04: "the kills section in factions doesn't list all affected
+// factions for killing the mob like quests do"; "lets stick to red/green and they can click colorblind mode
+// instead"): `HitList` is exported and draws every faction a kill or a kill family moves too, the same chips,
+// colours (gains `success.main`, losses that cost you `error.main`, free losses dimmed, marks struck), the same
+// Ignore click, wrapping, never a "+N more". `words` carries a kill's own amount ("−30..−10"), `note` a
+// family's share ("(32 of 65)").
 
 import { type JSX } from 'react'
 import { Box, Typography } from '@mui/material'
@@ -36,7 +43,16 @@ function marksOnly(marks: ReadonlySet<string> | undefined): CareOf {
   return (f) => (marks?.has(factionNameKey(f)) === true ? { tone: 'mute', why: 'marked Ignore' } : { tone: 'loss', why: '' })
 }
 
-function signed(h: ReceiptHit): string {
+/** One faction on a line: a quest receipt's hit, or a kill's with its amount already in words. */
+export interface LineHit extends ReceiptHit {
+  /** the amount as words, in place of `amount` ("−30..−10", "+5?") */
+  words?: string
+  /** after the name: a family's share of mobs ("(32 of 65)") */
+  note?: string
+}
+
+function signed(h: LineHit): string {
+  if (h.words !== undefined) return h.words
   if (h.amount === undefined) return h.up ? '+?' : '−?'
   return h.amount > 0 ? `+${String(h.amount)}` : `−${String(Math.abs(h.amount))}`
 }
@@ -63,7 +79,7 @@ function HitChip({
   self,
   links
 }: {
-  hit: ReceiptHit
+  hit: LineHit
   /** the expanded faction's own hit — bold, since the panel is about it */
   self: boolean
   links: ReceiptLinks
@@ -94,7 +110,30 @@ function HitChip({
       }}
     >
       {signed(hit)} {hit.name}
+      {/* the share may drop to the next line in a narrow window: its leading space is a break point */}
+      {hit.note !== undefined && (
+        <Box component="span" sx={{ whiteSpace: 'normal' }}>
+          {' '}
+          <Box component="span" sx={{ whiteSpace: 'nowrap' }}>
+            {hit.note}
+          </Box>
+        </Box>
+      )}
     </Box>
+  )
+}
+
+/** Every hit, comma-joined: the separators sit outside the nowrap chips, so a long line wraps between them. */
+export function HitList({ hits, selfKey, links }: { hits: readonly LineHit[]; selfKey?: string; links: ReceiptLinks }): JSX.Element {
+  return (
+    <>
+      {hits.map((h, i) => (
+        <Box component="span" key={`${h.key}:${String(i)}`}>
+          {i > 0 && ', '}
+          <HitChip hit={h} self={h.key === selfKey} links={links} />
+        </Box>
+      ))}
+    </>
   )
 }
 
@@ -126,12 +165,7 @@ export default function FactionReceipt({
           factions:
         </Box>
       )}
-      {quest.hits.map((h, i) => (
-        <Box component="span" key={`${h.key}:${String(i)}`}>
-          {i > 0 && ', '}
-          <HitChip hit={h} self={h.key === selfKey} links={links} />
-        </Box>
-      ))}
+      <HitList hits={quest.hits} selfKey={selfKey} links={links} />
     </Typography>
   )
 }

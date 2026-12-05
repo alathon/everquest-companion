@@ -15,7 +15,11 @@
 //!      admits anything the burst has not already: a candidate you have ever cast, then one you
 //!      already have up. Failing both the row stays a FAMILY, stating a duration only when every
 //!      candidate agrees on one and on its nature. A family mints nothing into the learner.
-//!   4. Nothing else. An unanchored landing produces nothing.
+//!   4. No anchor at all (fork PR #23, on by default; the player's `unknownSource` switch turns it
+//!      off). A landing on YOU whose sentence names exactly one spell, beneficial in the catalog,
+//!      proves the buff is up but not who cast it: a potion, an instant click, a stranger's buff.
+//!      It draws under `UNKNOWN_CASTER`, which states no rank, never reads your learned duration
+//!      and never teaches one. Every other unanchored landing produces nothing.
 //!
 //! The identity is the DB name and not the cast line's: the anchor and the candidate were matched
 //! under `spell_key`, so they are the same spell by construction and differ only in how the log
@@ -23,7 +27,7 @@
 
 use crate::event::{Event, Key};
 use crate::modules::buff_anchors::{anchor_key_of, CastAnchors};
-use crate::modules::buffs_shapes::{spell_key, SELF_CASTER};
+use crate::modules::buffs_shapes::{spell_key, SELF_CASTER, UNKNOWN_CASTER};
 use crate::spell_facts::{Nature, SpellFacts};
 use eqlog::names::id_key_ref;
 use std::borrow::Cow;
@@ -119,6 +123,8 @@ impl<'a> Keyed<'a> {
 
 /// Cases 1 and 2: the candidate with a named anchor in window, most recently cast first. The
 /// recency tiebreak reads `last_cast_ts` — the self-only ever-cast map — not the anchor's own ts.
+/// An allowlisted caster's anchor has no entry there, so it is a tiebreak loser, never refused:
+/// the first named candidate stands until a more recent one of yours beats it.
 fn named_landing(keyed: &Keyed, ts: i64, anchors: &CastAnchors) -> Option<AdmittedLanding> {
     let mut best: Option<AdmittedLanding> = None;
     let mut best_ts = -1i64;
@@ -128,7 +134,7 @@ fn named_landing(keyed: &Keyed, ts: i64, anchors: &CastAnchors) -> Option<Admitt
             continue;
         };
         let t = anchors.last_cast_ts_key(&key).unwrap_or(-1);
-        if t <= best_ts {
+        if best.is_some() && t <= best_ts {
             continue;
         }
         best = Some(resolved(c, &at.caster, at.display.as_deref()));
@@ -228,6 +234,25 @@ fn family_landing(keyed: &Keyed, caster: &str, facts: &SpellFacts) -> Option<Adm
     })
 }
 
+/// Case 4: a landing nothing anchored, drawn without a caster when the switch is on, it lands on
+/// you and its one candidate is beneficial. A sentence two spells share stays refused: the anchor
+/// is what narrows a family, and this landing has none.
+fn unknown_source_landing(
+    keyed: &Keyed,
+    target: &str,
+    anchors: &CastAnchors,
+    facts: &SpellFacts,
+) -> Option<AdmittedLanding> {
+    let [only] = keyed.cands else {
+        return None;
+    };
+    let beneficial = facts
+        .get(&keyed.spell_keys[0])
+        .is_some_and(|s| s.nature == Nature::Beneficial);
+    (target == "self" && beneficial && anchors.admits_unknown_source())
+        .then(|| resolved(only, UNKNOWN_CASTER, None))
+}
+
 /// Locale-style ordering over spell names, which are the ASCII strings spells.json holds — NOT
 /// codepoint order, which would sort every capitalized name ahead of every lowercase one. Spelled
 /// out as the case-insensitive-then-case-sensitive ordering ICU's default collation gives for the
@@ -270,7 +295,9 @@ pub fn admit_landing(
     }
     // `attribute` reports `unnamed` for every candidate under a burst, so asking with the first one
     // is asking about the burst.
-    let burst = anchors.attribute_key(&keyed.anchor_key(0), ts)?;
+    let Some(burst) = anchors.attribute_key(&keyed.anchor_key(0), ts) else {
+        return unknown_source_landing(&keyed, target, anchors, facts);
+    };
     if !burst.unnamed {
         return None;
     }

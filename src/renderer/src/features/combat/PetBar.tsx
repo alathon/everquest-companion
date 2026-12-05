@@ -14,6 +14,8 @@ import { Bar, KIND_COLOR } from './combatShared'
 import { formatNum, formatRate } from '../../lib/formatRate'
 import type { PetRow } from './petRows'
 import { isPetPackId } from '@shared/combatPetGroups'
+// The quiet link to the Pet Den (owner, 2026-12-04: a link from where the pets already show).
+import { PetsLink } from '../../lib/petsLink'
 
 export function PetBar({
   pet,
@@ -41,6 +43,7 @@ export function PetBar({
           {onDrill && (
             <ChevronRightIcon sx={{ fontSize: 13, ml: 0.25, mb: '-2px', color: 'text.disabled' }} />
           )}
+          <PetsLink testid="pet-bar-pets-link" />
         </>
       }
       // `rate · total`, the SAME right end every other row of a drill now carries (JOS-35): the

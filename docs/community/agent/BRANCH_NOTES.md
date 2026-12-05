@@ -864,6 +864,14 @@ Traps
   the receipts (`ReceiptLinks.care`) and the kills. Free = marked Ignore (past spelling, `isIgnored`), not in the
   dump, or at -2000. Never test `dontCare.has` for a cost again; the marks set stays for the Ignore column, its
   sort and the toggles. "Around my level" is remembered (`eq.factions.aroundLevel`, `aroundOnOf`).
+- Factions, faction-change lines (2026-12-04, owner: list every faction "like quests do"; "stick to red/green"):
+  quest receipts, a kill's side effects and a family's all draw through `FactionReceipt.tsx` `HitList` (gains
+  `success.main`, costing losses `error.main`, free losses dimmed, marks struck, click = Ignore). Law: no "+N
+  more", no third colour, no second chip component. Kill sides come in receipt order (gains, then losses) with a
+  `key`; family sides (`FamilySide`) carry `words` and `mobs`. The app has no colorblind mode (2026-12-04).
+- Trap (measured 2026-12-04): the kills tables fit a 900 px window only with tight cells (px 0.5), wrapping
+  Family, Zones and Spot cells and headers, and a breakable space before a family's share; re-measure
+  `scrollWidth` of `factions-scroll` with every family open after any column change.
 - Achievements: the view id stays `slayer`. `achievements:book` is read on demand and never stored. Mob race
   from the wiki `|race` field (`scripts/gen-mob-races.mts`), mob factions likewise
   (`gen-mob-factions.mts`). Open: `Obtain <Item>` lines link nowhere; picks are per machine, not
@@ -5234,15 +5242,33 @@ what a later change must know. Each fix has a unit test that failed before it.
   "past estimate" with time still on the bar. Not changed; needs an owner yes.
 - Tests over the committed catalog must not pin a wiki duration: `duration_choice.rs` reads the
   row's own number and asserts the source.
-- A landing with no cast line still opens nothing (`buff_landing.rs admit_landing` rule 4,
-  `buffTrust.ts` "THE DEFAULT IS YOU AND NOBODY ELSE"; pinned by `apostrophe_anchor.rs`
-  `without_a_cast_line_the_same_landing_still_opens_nothing`). So an instant item click (Ro's
-  Breath gives Shield of Lava with no cast line) shows no row. Fork PR #23's second half would
-  draw a unique beneficial self landing as caster `Unknown source` that never teaches a duration;
-  HELD for the owner's decision (2026-12-04), not on the trunk. To bring it back: `git diff
-  91ecfb2b7^ 91ecfb2b7 -- engine/crates/fold src/shared/buffTrust.ts src/shared/buffTypes.ts
-  tests/fixtures/shield-lava-potion.log` (the PR's one commit, kept in history by the
-  intake merge) applies on top of the Shield of Lava correction.
+- Unknown source (fork PR #23 part b, owner 2026-12-04; requirements/buff-tracking.md). A landing
+  on YOU that nothing anchors, whose sentence names ONE spell the catalog calls beneficial, draws as
+  caster `Unknown source` (`buff_landing.rs` case 4, `unknown_source_landing`): potions, instant
+  clicks (Ro's Breath's Shield of Lava), strangers' and group members' buffs. Landings on others,
+  debuffs and shared sentences still need an anchor. `buffTrust.ts` "UNKNOWN SOURCE" is the law.
+- `Unknown source` never learns: `SpellStats::push_sample` refuses it, the one door every buff and
+  hold sample goes through. Do not add a second guard elsewhere. Its row counts down from the
+  catalog's number (tier 0) or the player's typed choice, never your learned duration or rank.
+- A different caster's landing recreates the open record (`open_record`), so an unknown landing
+  over your own row cuts your cycle and its fade is not your sample; your cast over an unknown row
+  starts a clean one (`potion_buffs.rs your_learned_duration_is_yours_alone`).
+- The switch is `buffTrust.unknownSource` (default true; only a literal false turns it off), an
+  ENGINE input on `CastAnchors` like `procDebuffs`, not a renderer filter: an unknown landing
+  replaces your own row in the engine, so a filter could not give the old rule back. Buffs tab
+  switch `UnknownSourceSwitch.tsx`; saved through `buffTrust:setUnknownSource`; a Preferences card
+  save keeps the stored value (`applyCardWrite`). It decides the NEXT landing only. TRAP: do not
+  retire live rows when it turns off: the buffs window's drop flash announces any row that
+  vanishes in a delta as "X dropped" (tried and dropped 2026-12-04).
+- Measured 2026-12-04, 5 days of the owner's log (400,000 lines): 574 unknown landings over 16
+  spells, mostly group buffs (Valor 100, Spirit of Bih`Li 78, Symbol of Pinzarn 70, Resist Disease
+  60, Shield of Lava 45); 53 replaced the owner's own row, the ones read all a group member's
+  Quick Buff overwriting his buff.
+- An allowlisted caster's landing drew only for a spell you had cast yourself (`named_landing`'s
+  tiebreak reads the self-only ever-cast map); fixed 2026-12-04, the first named candidate stands.
+- Open, unmeasured (no bard log here): a bard holding one song whose pulses land past the 10 s
+  anchor window (`OWN_CAST_WINDOW_MS`) would see his own song row redrawn as `Unknown source`
+  (right timer, wrong label). Measure on a bard log before changing the window.
 - Shield of Lava's self landing is `by lava` (correction in `spellCorrectionsList.ts`, PR #23;
   `tests/fixtures/shield-lava-cast.log`). Open, not corrected for want of a cast-anchored sample:
   its third-person `Someone is enveloped in flame.` (also Shield of Flame, Inferno Shield) against
@@ -6052,3 +6078,43 @@ test that failed before the fix.
   wiki delta).
 - **Do not edit sources while an e2e run is going:** the harness rebuilds `out-e2e/` for every spec
   that finds it stale, so a spec starting mid-edit runs half-changed code (three false reds here).
+
+## Pets tab (2026-12-04, branch `pets-tab-1204`; plans/2026-12-04-pets-tab.md, fork #18)
+
+- **The pet's gear comes only from `/pet inventory check`** (eqstr 10029 header, 10028 `Slot: Item +N`
+  rows stamped the same second, 10032 the empty reply). `/outputfile inventory` has no pet location.
+  Engine `fold/src/modules/pet_gear.rs` reads the block (it ends at the first line that is not such a
+  row; a chat line never passes: a slot is letters and spaces only) and the `character` module publishes
+  the newest as `petGear`. The renderer keeps it per character (`eq.pets.gear.<server>.<name>`), newer
+  wins, so a check survives the log moving to an archive. It lists only the player's own pet.
+- **Storage is the active character's own dump only** (owner: one character per server, never alts):
+  carry-all lanes worn, bags, bank (shared bank included), keyring. Depot and other sections stay out.
+- **The class rule, settled by the owner's Pet window test:** a pet uses an item its own pair (WAR plus
+  one) OR the player's CURRENT loadout classes can wear; else the item sits unused and the Pet window
+  draws it red. Sode of Empowerment +6 (MNK only): STR/STA/AGI/DEX exactly 13 lower on the pet once
+  MNK left the loadout. Several pets (Kunark, one shared inventory): an item must suit every pet.
+  The old Garduk proc sighting (an SHM-only proc on a WAR/SHD pet) is an open oddity, not the rule.
+- **Scores are the pet's, never the player's role weights** (`PET_WEIGHTS`, shared/pets/petScore.ts).
+  Damage = damage per pet round over a bare pet: (fist x (1 + rank/10) + ratio x 28 one hand or x 42.5
+  two hand + dual wield x off-hand ratio x 28) x (1 + STR/ATK/DEX percent) x (1 + highest haste). Pure
+  armor scores 0 there, so the plan never picks it "for damage"; a spare slot takes the best Tank item,
+  marked Filler, outside the damage total. Mana stats count only for a pet that casts.
+- **Pet slots are any slot:** N = 4 + MAG 3, BST 3, NEC 2, ENC/DRU/SHM 1 (max 12) items; each wear slot
+  holds one (two for ear, wrist, finger: the guide's "two earrings, two wrist items"); a two-hander takes
+  both hands; one-hand weapons pair. Dual wield start levels per pet: `DUAL_WIELD_FROM` (rev 201842).
+- **A proc is per copy and swappable** (owner, 2026-12-04): the item's own proc is its
+  "<Item> (Exaltation)"; the live one is the gem in the copy's Proc socket, which the dump lists as
+  `<host location>-Slot10` (index 10 = Proc, `SOCKET_TYPE_OF_INDEX`). For the player's copies the live
+  proc is read from that row; a copy on the pet (the check names no gems) keeps its base proc, worded
+  "a swapped proc may differ". The warning sits on the proc's own line, never on the item, and no score
+  counts a proc. A proc too high for the pet lists owned Proc Exaltations the pet can fire.
+- **Pet level** = the spell's pet level + rank, capped at the player's (patch 2026-10-13); rank from the
+  observed spell ranks (`X` = 10, no suffix = 0). Frenzied Spirit X at 50 = 46, as the Pet window shows.
+- **No pet picked** (no pet class seen): the rule falls back to WAR (every summoned pet is a Warrior).
+- **Links into the Pet Den go through `lib/petsLink.tsx`** (`PetsLink`, a span so it can sit in the
+  PET row's clickable bar; its click stops there). Published once in `lib/appLinks.tsx` with
+  `AppRouting.openViewBack('pets')`, anchored, so Back returns. The Buffs group shows it when a buff in
+  the group has `disposition: 'summoned'`.
+- **The pet wishlist** (`shared/pets/petWish.ts`) scores each gear-index row at +0 the same way as the
+  plan and lists only gains over the best owned copy for the same wear slot; era-gated with the Gear
+  tab's `eraHidden`; Add goes to the app's own Wish list (`useWishlist`, `wishFromGear`).
