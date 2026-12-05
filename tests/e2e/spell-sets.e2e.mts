@@ -20,6 +20,7 @@
  *      the long game-written name kept, the other sections unchanged).
  *   5. Copies > Restore this copy on the first copy: the file is the original again.
  *   6. The Spell set overlay opens and its footer's Rank button is the tab's Show ranks setting.
+ *   7. The Buffs tab's pointer line opens Spells > Spell sets on the Suggested pane with Buffs picked.
  *
  * THE GAME CHECK IS REAL: the send and the restore ask main's own process scan (macros/gameRunning.ts)
  * whether EverQuest runs; there is no test seam. With the game open on this PC they refuse, and
@@ -35,7 +36,7 @@ import { buildIfStale, check, dumpArtifacts, failures, note, reportRun } from '.
 import { mainWindow } from './appWindow.mjs'
 import { launchOnFixture, stageFixture } from './logFixture.mjs'
 import { writeCharacterFile, writeSpellTable } from './spellSetsFixture.mjs'
-import { shots, stepLinesTab, stepSavedSets, stepSuggested } from './spellSetsSteps.mjs'
+import { shots, stepBuffsPointer, stepLinesTab, stepSavedSets, stepSuggested } from './spellSetsSteps.mjs'
 import { guardFolder, stepEditAndSend, stepOverlay, stepRestore } from './spellSetsWriteSteps.mjs'
 
 /** The Loadout pin the Spell sets tab reads (LoadoutClasses.tsx, the single pin it falls back to). */
@@ -72,6 +73,7 @@ async function main(): Promise<void> {
       const sent = safe && (await stepEditAndSend(app, page, { installDir: staged.installDir, path: charFile.path }, heals))
       if (sent) await stepRestore(app, page, charFile.path, charFile.bytes)
       await stepOverlay(app, page)
+      await stepBuffsPointer(page)
     }
     check('no renderer console errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '))
   } catch (err) {

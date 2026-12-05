@@ -6,6 +6,7 @@ import {
   Collapse,
   FormControlLabel,
   IconButton,
+  Link,
   Paper,
   Stack,
   Switch,
@@ -34,6 +35,8 @@ import { Tooltip } from '../../lib/Tooltip'
 import { BuffStats } from './BuffStats'
 import { BuffConflicts } from './BuffConflicts'
 import { useBuffAllow } from './useBuffAllow'
+import type { View } from '../../appViews'
+import { setSpellSetsView } from '../spells/spellSetsViewPicks'
 
 // Stable empty reference so hooks don't churn before hydration.
 const EMPTY_BUFFS: BuffsSnap = { active: [], stats: {} }
@@ -306,7 +309,27 @@ function AllowModeSwitch({ optIn, onChange }: { optIn: boolean; onChange: (v: bo
   )
 }
 
-export default function BuffsView(): JSX.Element {
+/**
+ * The pointer to the buff stacking recommender (fork #19; owner, 2026-12-04: "yes put that pointer on
+ * there to redirect them"). It lives on Spells > Spell sets, so the link writes that tab's remembered
+ * picks (the Suggested pane, the Buffs chip) and switches to it; the tab reads them back as it mounts.
+ */
+function SpellSetsPointer({ onGo }: { onGo: (v: View) => void }): JSX.Element {
+  const open = (): void => {
+    setSpellSetsView({ pane: 'lines', kind: 'buff' })
+    onGo('spellLines')
+  }
+  return (
+    <Typography variant="caption" component="div" sx={{ color: 'text.secondary' }} data-testid="buffs-spellsets-pointer">
+      {'Best buffs that stack for your class and level: '}
+      <Link component="button" variant="caption" onClick={open} data-testid="buffs-spellsets-link" sx={{ verticalAlign: 'baseline' }}>
+        Spells &gt; Spell sets &gt; Buffs
+      </Link>
+    </Typography>
+  )
+}
+
+export default function BuffsView({ onGo }: { onGo: (v: View) => void }): JSX.Element {
   const served = useModule<BuffsSnap>('buffs')
   const snap = served ?? EMPTY_BUFFS
   // The countdown clock lives in ActiveSection, with the cards that read it.
@@ -369,6 +392,7 @@ export default function BuffsView(): JSX.Element {
           {/* THE MODE, at the top of the tab (JOS-168) — what every checkbox below it means. */}
           <AllowModeSwitch optIn={allow.optIn} onChange={setOptIn} />
         </Stack>
+        <SpellSetsPointer onGo={onGo} />
       </Box>
 
       <Box>

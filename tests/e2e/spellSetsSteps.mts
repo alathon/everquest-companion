@@ -298,3 +298,26 @@ export async function stepSavedSets(app: ElectronApplication, page: Page): Promi
   await settle(() => countOf(page, '[data-testid="spell-sets-copies-dialog"]'), (n) => n === 0, { timeoutMs: 5_000 })
   return listed.length === want.length
 }
+
+/**
+ * STEP 7: the Buffs tab's pointer (fork #19; owner, 2026-12-04: "yes put that pointer on there to
+ * redirect them"). The tab is left on another pane and another chip first, so the link has to set both.
+ */
+export async function stepBuffsPointer(page: Page): Promise<void> {
+  await page.click('[data-testid="nav-spells"]')
+  await page.click('[data-testid="tab-spellLines"]')
+  await settle(() => countOf(page, '[data-testid="spell-lines-view"]'), (n) => n === 1, { timeoutMs: 15_000 })
+  await page.click('[data-testid="spell-lines-pane-lines"]')
+  await suggested(page, 'heal')
+  await page.click('[data-testid="spell-lines-pane-ref"]')
+  await settle(() => countOf(page, '[data-testid="spell-suggest"]'), (n) => n === 0, { timeoutMs: 15_000 })
+  await page.click('[data-testid="nav-buffs"]')
+  const line = await settle(() => page.$eval('[data-testid="buffs-spellsets-pointer"]', (el) => el.textContent ?? '').catch(() => ''), (t) => t !== '', { timeoutMs: 15_000 })
+  check('7. the Buffs tab points to the buff stacking set', line === 'Best buffs that stack for your class and level: Spells > Spell sets > Buffs', line)
+  await page.click('[data-testid="buffs-spellsets-link"]')
+  const view = await settle(() => countOf(page, '[data-testid="spell-suggest"]'), (n) => n === 1, { timeoutMs: 15_000 })
+  check('7. …its link opens Spells > Spell sets on the Suggested pane', view === 1 && (await countOf(page, '[data-testid="spell-lines-view"]')) === 1)
+  const on = await page.$eval('[data-testid="spell-suggest-buff"]', (el) => el.classList.contains('MuiChip-filled')).catch(() => false)
+  const kinds = await settle(() => attrs(page, '[data-testid="spell-suggest-list"]', 'data-kind'), (k) => k[0] === 'buff', { timeoutMs: 15_000 })
+  check('7. …with the Buffs chip picked and its list drawn', on && kinds[0] === 'buff', `chip filled: ${String(on)}, list: ${kinds.join(',')}`)
+}

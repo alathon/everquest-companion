@@ -191,7 +191,7 @@ function PlainView({
       {view === 'voidMotes' && <VoidMoteView key={viewKey} onOpenLoot={routing.openLoot} />}
       <BisTab view={view} viewKey={viewKey} onOpenLoot={routing.openLoot} />
 
-      {view === 'buffs' && <BuffsView key={viewKey} />}
+      {view === 'buffs' && <BuffsView key={viewKey} onGo={routing.selectView} />}
       {/* SKILLS (fork #6). Its view check lives in its own file for the SpellDrill's reason. */}
       <SkillsTab view={view} viewKey={viewKey} />
       <AaTab view={view} viewKey={viewKey} onGo={routing.selectView} onOpenTradeskill={routing.openTradeskills} />
