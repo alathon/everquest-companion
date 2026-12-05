@@ -74,6 +74,7 @@ import { effectiveRange, ledgerSpan, sliceLedger, type LedgerSpan } from '@share
 import { kept, type Kept } from '../../lib/kept'
 import { characterEpoch } from '../../lib/characterEpoch'
 import { lootSearchFromTab } from '@shared/lootSavedSearch'
+import { EMPTY_TERM_SEARCH, searchWords, type TermSearch } from '@shared/searchTerms'
 import { PinToOverview } from '../overview/PinToOverview'
 
 // THE SLICE CUT OUTLIVES THE VIEW (lib/kept.ts; shared/lootSlice.ts has the argument). The range
@@ -365,11 +366,11 @@ function engineLedger(p: {
 
 /** "Pin to Overview": the search box and the slice's zone, as a Loot search widget. A native
  *  title, no popper: this toolbar mounts none (the header's JOS-127 rule). */
-function LootPin({ query, zoneName }: { query: string; zoneName: string | null }): JSX.Element {
+function LootPin({ search, zoneName }: { search: TermSearch; zoneName: string | null }): JSX.Element {
   return (
     <PinToOverview
       type="loot"
-      settings={() => lootSearchFromTab({ query, zoneName })}
+      settings={() => lootSearchFromTab({ query: search.text, terms: search.terms, mode: search.mode, zoneName })}
       hint="Add this search and the slice's zone as a Loot search widget on Overview."
       testId="loot-pin-overview"
       plainTitle
@@ -390,7 +391,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
     reloadInventory,
     inventoryInfo
   } = useInventoryRows()
-  const [query, setQuery] = useState('')
+  const [search, setSearch] = useState<TermSearch>(EMPTY_TERM_SEARCH)
   const [groupByItem, setGroupByItem] = useGroupByItem()
   const [questOnly, setQuestOnly] = useState(false)
   const [sort, onSort] = useLootSort()
@@ -425,7 +426,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
   const rows = useLootRows({
     history: sliced,
     inventoryRows,
-    query,
+    search,
     questOnly,
     showInventoryOnly,
     sort
@@ -461,8 +462,8 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
       {engineClient !== null && <LootSourceToggle source={source} setSource={setSource} />}
 
       <LootToolbar
-        query={query}
-        setQuery={setQuery}
+        search={search}
+        setSearch={setSearch}
         groupByItem={groupByItem}
         setGroupByItem={setGroupByItem}
         questOnly={questOnly}
@@ -473,7 +474,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
         countSource={countSource}
         setCountSource={setCountSource}
         onReload={() => void onReload()}
-        pin={<LootPin query={query} zoneName={slice.zoneName} />}
+        pin={<LootPin search={search} zoneName={slice.zoneName} />}
       />
 
       <LootSummary
@@ -494,7 +495,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
         historyCount={history.length}
         slicedCount={sliced.length}
         slice={slice}
-        owned={!groupByItem && query.trim() !== '' ? invOnlyRows : []}
+        owned={!groupByItem && searchWords(search).length > 0 ? invOnlyRows : []}
         onSelect={detail.open}
       />
 

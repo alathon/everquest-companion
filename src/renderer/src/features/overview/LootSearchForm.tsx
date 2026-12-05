@@ -1,12 +1,13 @@
-// LootSearchForm — a "Loot search" widget's settings: its name, part of an item name, part of a
-// mob name, a zone (picked from the zones your loot history names, or typed), and how many drops
-// it lists.
+// LootSearchForm — a "Loot search" widget's settings: its name, part of an item name (or several,
+// as chips, the Loot tab's own search box), part of a mob name, a zone (picked from the zones your
+// loot history names, or typed), and how many drops it lists.
 
 import type { JSX } from 'react'
 import { useState } from 'react'
 import { Autocomplete, MenuItem, Stack, TextField } from '@mui/material'
 import type { LootSnap } from '@shared/types'
-import { LOOT_SEARCH_ROW_CHOICES, lootSearchLabel, lootZonesOf, type LootSavedSearch } from '@shared/lootSavedSearch'
+import { LOOT_SEARCH_ROW_CHOICES, lootSearchLabel, lootTermSearch, lootZonesOf, withTermSearch, type LootSavedSearch } from '@shared/lootSavedSearch'
+import { ChipTermSearch } from '../../components/ChipTermSearch'
 import { useModule } from '../../lib/useModule'
 
 interface Props {
@@ -60,13 +61,14 @@ export function LootSearchForm({ value, onChange }: Props): JSX.Element {
           ))}
         </TextField>
       </Stack>
-      <TextField
-        size="small"
+      <ChipTermSearch
         label="Item"
         placeholder="Part of an item name, or blank for any"
-        value={value.item}
-        onChange={(e) => set({ item: e.target.value })}
-        slotProps={{ htmlInput: { 'data-testid': 'overview-loot-item', maxLength: 80 } }}
+        value={lootTermSearch(value)}
+        onChange={(t) => onChange(withTermSearch(value, t))}
+        maxLength={80}
+        fullWidth
+        testId="overview-loot-item"
       />
       <TextField
         size="small"

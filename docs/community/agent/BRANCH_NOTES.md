@@ -5436,6 +5436,14 @@ what a later change must know. Each fix has a unit test that failed before it.
 
 ### Loot
 
+- Search words (fork PR #24, 2026-12-05; requirements/loot-search.md): `shared/searchTerms.ts` is
+  the one any/all matcher (`matchWords` takes an ALREADY-lowercased name; null means no search and
+  no filtering pass) and `components/ChipTermSearch.tsx` the one box (Enter or a comma makes a
+  chip, the text left in the box is a word too, Any / All shows from the second word). A saved Loot
+  search keeps chips in `terms` and `mode`, both absent with no chips, so older searches keep their
+  shape. Trap: a module a node test loads (`ownedItems.ts`, `lootFilter.ts`, `ChipTermSearch.tsx`)
+  imports shared VALUES by relative path; a `@shared/` value import does not resolve under tsx
+  (type-only ones are erased and fine).
 - lib/itemMarks.ts: a null in `marks` means two things, "asked, answer on its way" and "answered,
   unknown". The `unsettled` set tells them apart. Write the placeholder only through `hold(name)`,
   and let only `settle()` clear it: a null written any other way reads as "unknown" to a probe.
