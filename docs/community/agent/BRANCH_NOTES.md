@@ -692,8 +692,14 @@ Traps
   click-to-spell-page, keeps the card: workbench palette and gems); `note` for one line about the
   spell in that place (`spell-card-note`), in place of a `title`. A disabled button fires no pointer
   events: anchor the card on a wrapper, give the button `pointer-events: none` (`SpellSetPalette.tsx`).
-  Spell names still without the card: Pets tab pet spell (`PetsYour.tsx`, a `CellLink`), the Spell
-  set overlay and every overlay (no MUI, no `lookupSpell`), the send dialog's change lines.
+  A spell NAME printed in text or a table cell is `lib/SpellName.tsx` (2026-12-05): the card, the link
+  look (CellLink's) only where the app publishes the opener, and the click kept from the host row or
+  node; `link={false}` keeps the card and leaves the click to the host. On it: Tradeskills' "Made by
+  spell", the Pets tab's pet spell (Your pets, Pet facts), Buff conflicts' Spell column, the death
+  recap's heal spell, a quest's `Spell: X` scroll name (`shared/scrollSpell.ts`). Spell names still
+  without the card: the Spell set overlay and every overlay (owner ruling: no hover cards on overlays;
+  no MUI, no `lookupSpell`), the send dialog's change lines, the death recap's attacker abilities (melee
+  words and spells mixed).
 - Two copies of the spell load pipeline: `buildLevelUnlocks` (levelUnlocks.ts) runs its own pass
   over spells.json, separate from `loadSpellDb`. A new load pass goes in both.
 - `spells_us.txt` is parsed into a versioned disk cache (`SPELL_RESIST_CACHE_VERSION`,
@@ -2375,6 +2381,13 @@ Laws
   counts as the plain one (itemCountKey / questCountKey strip it, the Sky reconcile's rule): splitting it is the
   owner's call. The Fiery Avenger's Blessing of Nobility also needs Dason's 500 pp step (page place), which
   Sacrifice does not: a coin-only give the log cannot prove, so a tick.
+- A SCROLL WHERE AN ITEM GOES (owner 2026-12-05: "Spell: Gather Shadows" links to the spell with the standard card):
+  `scrollSpellName` (shared/scrollSpell.ts, `Spell: ` / `Song: `; gapItemsSold's `soldLink` reads it too). In item text
+  (`QuestItemText`: nodes, list rows, Next tiles) the name is `lib/SpellName` (card, click opens the spell page and
+  stops there, `title=""` against the node's words hover). Where the anchor's click opens the item panel or a quest
+  (`QuestItemCard`: `QuestItemButton`, the focus block's names, `QuestItemCardOn`) it is `SpellTooltip link={false}`;
+  the item panel of a scroll has a "Spell" line with the link. Every item-name card in the tab goes through
+  `QuestItemCard` / `QuestItemText`, never a bare `KnownItemTooltip`.
 - Wiki doors on the step panel (owner 2026-12-03: "need optional wiki links"): `QuestWikiLink` (questUi.tsx)
   is a dim ↗ beside the Serves quest names, the NPC (`QuestNpcInfo.page` else the name) and each item
   (`QuestItemButton wiki`: the pack's `page` else the name); a "No source data" chip becomes the link
@@ -2435,10 +2448,16 @@ Laws
   QUESTS only; the kill list exists only here. Tests: `tests/questFactionRaise.test.mts`, e2e
   `questFocusSteps.mts` (the fold on Blessing of Nobility, folded, opens to rows and the Factions link).
 - Cross-tab doors (audit `audits/2026-12-03-new-tabs-cross-links.md`): a faction a quest names is `QuestFactionName` (QuestFactCards.tsx: `FactionLink` searching `factionSearchName`, the dump's own spelling). A quest named on another tab opens the Quests tab through `useQuestPageLink` only when the catalog holds the page (`source: 'quests'` on item uses, or `catalog` from `markCatalogUses` in shared/questCatalogUses.ts for an item page's own link; `catalog` on mob uses from main's `markCatalogQuests`), with a ↗ for the wiki; anything else keeps the wiki. `tests/e2e/quests-crosslinks.e2e.mts` drives the doors and their Back.
-- WIKI GUIDE (owner 2026-12-05, "a user can see the wiki guide"; Malkil: "as long as it's attributed"; amends D24): a
-  third chip "Wiki guide" beside Graph / List, quest page only (`QuestWhatToDo guidePage`, page state `mode: 'guide'`,
-  so Back / Forward restore it; `questViewMode(saved, width, guide)`: any width, a saved `guide` elsewhere is no pick).
-  Group by zone, Hide complete, the hidden line and the legend step aside while it shows. The steps stay the default.
+- WIKI GUIDE (owner 2026-12-05, "a user can see the wiki guide"; Malkil: "as long as it's attributed"; amends D24).
+  SECONDARY (owner, the same day: "Guide needs to be optional they can read, I like my graph and tree list and map
+  options ... just not the primary thing"): no chip; Graph / List stay the only views (`QuestViewMode` is
+  `'graph' | 'list'`; a `mode: 'guide'` saved by the first build reads as no pick). A quiet "Wiki guide" link after
+  "Wiki page ↗" in the What to do header (`QuestWhatToDo onOpenGuide`, quest page only, `QuestLinks.onOpenGuide`)
+  opens it in the tab's side panel (`QuestSidePanel` kind `guide`, body `QuestWikiGuide`), so the graph stays on screen
+  (the pane already leaves `QUEST_PANEL_ROOM`). LAW: the guide's open state is PAGE STATE (`guide: true`,
+  `useQuestSidePanel` in useQuestPanel.ts), never the panel's own state, so Back / Forward and a return to the tab bring
+  it back with its page; every other target stays panel state, and opening either closes the other. A quest link in
+  the text goes to that page (its own page state: no guide); Back reopens it.
   Text: the committed quest cache, shipped by `scripts/vite/questGuidePlugin.ts` as 16 lazy chunks
   (`virtual:eq-quest-guides`, `questGuideBucket` = FNV-1a of the title), the first pass already applied; zero requests;
   nothing at startup. Measured 2026-12-05: 911 pages, 3.85 MB of chunks (156-336 KB each, 1.2 MB gzipped), built in
@@ -2455,7 +2474,8 @@ Laws
   are decoded only by the inline reader. Trap: editing `questGuidePlugin.ts` alone leaves `out-e2e` fresh: delete it.
   Trap: the tool that writes files may decode `\uXXXX` in what it is given; write private-use stand-ins and dashes as
   escapes and check for invisible characters. Tests: `tests/wikiText.test.mts` (real page shapes, every cached page),
-  `tests/questGuide.test.mts`, e2e `questWikiGuideSteps.mts`. Trap: `quests.e2e.mts` with `EQ_E2E_SHOTS` set hit the
+  `tests/questGuide.test.mts`, e2e `questWikiGuideSteps.mts` (the link, the panel beside the graph, the credit above,
+  a quest link and Back, Esc); the shown name and the scroll card: e2e `questShownNameSteps.mts`. Trap: `quests.e2e.mts` with `EQ_E2E_SHOTS` set hit the
   runner's 300 s cap (2026-12-05, other work on the PC); without it the spec took 56 s.
 
 Traps
@@ -2602,7 +2622,15 @@ Laws
   sources, held count): LAW, a step id or a graph node key never moves for a spelling (node keys are item
   names; a renamed item turned saved ticks into Old steps; coordinator 2026-12-05). The test builds the real
   pack with and without the rename and compares ids, node keys and saved ticks. No "corrected" look, no
-  second resolver. The page's words stay in the step's `text` ("The page says"). `QuestDetail.spellings`
+  second resolver. SHOWN BY OUR NAME (owner 2026-12-05, UI batch): the pack marks such an item
+  `QuestItemInfo.misspelt` (item tuple slot 6; `extras` moved to slot 7), set only for the spelling step and a
+  reader's claim (`questItemPack.ts` `recordFor` / `notePage`), never for an article, a plural, a `#fragment` or a
+  kill's bare word (`Empty Jars`, `Head` keep the page's words). Every display goes through `questItemShownName`
+  (questItemCard.ts): `questText` (node lines, list verb: so the overlay and the Next tiles too), questNext, the panel
+  title, the focus block, `QuestItemButton`. `questTextParts(text, items, shown)` matches the shown words back to the
+  item's key so the card opens. The test builds the graph with and without the flag over every quest naming one:
+  2026-12-05, 5 items in 5 quests, 5 nodes reworded, 0 ids, 0 keys, 0 ticks moved. The page's words stay in the step's
+  `text` ("The page says"). `QuestDetail.spellings`
   is build time only (never in the files, no codec slot); the review's corpus keeps it, with the page's
   spelling on its steps (`fixSpellings: false`). QUEST_REVIEW.md "Names our data spells otherwise".
 - A wrong or missing value that comes from the wiki page is a wiki fix or a review override

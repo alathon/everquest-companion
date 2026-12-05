@@ -20,6 +20,8 @@
 // formula converts one standing's price to another's. Prices are written only when every item has
 // an ally quote, and the block then says so (`Prices at Ally.`); otherwise no item carries one.
 
+import { scrollSpellName } from './scrollSpell'
+
 /** One item the merchant sold, as served: its page title, and its latest price at ally in copper. */
 export interface SoldSeen {
   item: string
@@ -70,8 +72,8 @@ export const PRICES_AT = 'Prices at Ally.'
 
 /** `{{:Item}}` for an item; a scroll (`Spell: X`, `Song: X`) links its spell page under the scroll's name, as the wiki does. */
 export function soldLink(item: string): string {
-  const scroll = /^(Spell|Song): (.+)$/.exec(item)
-  return scroll === null ? `{{:${item}}}` : `[[${scroll[2]}|${item}]]`
+  const spell = scrollSpellName(item)
+  return spell === undefined ? `{{:${item}}}` : `[[${spell}|${item}]]`
 }
 
 /** The `items_sold` block, or '' for a merchant the log saw sell nothing. */

@@ -38,7 +38,7 @@ export interface PackedNpcs {
 }
 
 const SOURCE = enumOf<QuestItemSourceKind>(QUEST_ITEM_SOURCE_ORDER)
-const ITEM_KEYS = new Set(['sources', 'counts', 'recipe', 'usedBy', 'noPage', 'flags', 'page'])
+const ITEM_KEYS = new Set(['sources', 'counts', 'recipe', 'usedBy', 'noPage', 'flags', 'page', 'misspelt'])
 const NPC_KEYS = new Set(['zones', 'level', 'loc', 'class', 'factions', 'noPage', 'page'])
 
 interface ItemTables {
@@ -76,9 +76,9 @@ function packCounts(counts: QuestItemInfo['counts']): Cell {
   return QUEST_ITEM_SOURCE_ORDER.flatMap((kind) => (counts[kind] === undefined ? [] : [SOURCE.id(kind), counts[kind]]))
 }
 
-/** `[sources, counts, recipe, flags, noPage, page, extras]`. */
+/** `[sources, counts, recipe, flags, noPage, page, misspelt, extras]`. */
 function packItem(info: QuestItemInfo, t: ItemTables): Cell[] {
-  return trimmed([info.sources.map((r) => packRow(r, t)), packCounts(info.counts), packRecipe(info.recipe, t), t.words.idsOf(info.flags), info.noPage ? 1 : 0, info.page ?? 0, extrasOf(info, ITEM_KEYS)])
+  return trimmed([info.sources.map((r) => packRow(r, t)), packCounts(info.counts), packRecipe(info.recipe, t), t.words.idsOf(info.flags), info.noPage ? 1 : 0, info.page ?? 0, info.misspelt ? 1 : 0, extrasOf(info, ITEM_KEYS)])
 }
 
 /** questItems.json, with or without `usedBy`, as its shipped form. */
@@ -135,9 +135,10 @@ function unpackItem(r: readonly Cell[], n: ItemNames): QuestItemInfo {
       ['recipe', unpackRecipe(r[2], n)],
       ['noPage', r[4] === 1 ? true : undefined],
       ['flags', namesOf(n.words, r[3])],
-      ['page', str(r[5])]
+      ['page', str(r[5])],
+      ['misspelt', r[6] === 1 ? true : undefined]
     ]),
-    ...extrasIn(r[6])
+    ...extrasIn(r[7])
   }
 }
 

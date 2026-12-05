@@ -3,7 +3,7 @@
 // crafted"). Under the wiki's words, a material's Where cell (RecipePanel.tsx `WhereCell`) says:
 //
 //   spell     "Made by spell: Distill Mana (Enchanter, level 38)": every material a player spell
-//             summons. The spell's name is the app's spell name (lib/SpellCard `SpellTooltip`):
+//             summons. The spell's name is the app's spell name (lib/SpellName, the `SpellTooltip` card):
 //             its card on hover, its own page on click.
 //   merchant  "Bought from <merchant> (<zone>)": a material the wiki calls Crafted that no recipe
 //             makes, which a merchant page lists as sold. Cut and era-filtered like its drops.
@@ -20,8 +20,7 @@ import { sellerIndex, type SellerIndex } from '@shared/tradeskillMerchant'
 import { castersText, spellMadeLabel } from '@shared/tradeskillSpells'
 import { CRAFTED_NO_RECIPE_TEXT, materialOrigin, type MaterialOrigin } from '@shared/tradeskillWiki'
 import { mergeItemSources, sourcesFor } from '../../lib/itemSources'
-import { SpellTooltip } from '../../lib/SpellCard'
-import { useSpellLink } from '../../lib/spellLink'
+import { SpellName } from '../../lib/SpellName'
 import { useMetVersion } from '../../lib/useMetInLog'
 import { MOB_CATALOG } from '../mobs/mobSearch'
 import { useFacts } from './benchFacts'
@@ -30,13 +29,6 @@ import { WikiPageLink } from './WikiGap'
 
 const LINE_SX = { color: 'text.secondary', display: 'block' } as const
 
-/** The look of a link (lib/CellLink), on the span the spell card makes clickable. */
-const SPELL_LINK_SX = {
-  textDecoration: 'underline dotted',
-  textUnderlineOffset: 2,
-  '&:hover': { color: 'primary.main' },
-  '&:focus-visible': { outline: '1px solid', outlineColor: 'primary.main', borderRadius: 0.5 }
-} as const
 
 // Built once per window, off the catalog the Mobs tab already loaded (tradeskillLinks' arrangement).
 let SELLERS: SellerIndex | null = null
@@ -54,18 +46,6 @@ export function useMaterialOrigin(ingredient: BookIngredient): MaterialOrigin {
   }, [index, ingredient, eraOnly, met])
 }
 
-/** A spell's name: its card on hover and its page on click where the app publishes the opener; plain text elsewhere. */
-function SpellName({ name }: { name: string }): JSX.Element {
-  const linked = useSpellLink() !== null
-  return (
-    <SpellTooltip name={name}>
-      <Box component="span" sx={linked ? SPELL_LINK_SX : undefined} data-testid="tradeskill-spell-link">
-        {name}
-      </Box>
-    </SpellTooltip>
-  )
-}
-
 /** "Made by spell: Distill Mana (Enchanter, level 38)"; nothing when no player spell summons it. */
 export function SpellMadeLine({ spells }: { spells: readonly BookSpell[] }): JSX.Element | null {
   if (spells.length === 0) return null
@@ -75,7 +55,7 @@ export function SpellMadeLine({ spells }: { spells: readonly BookSpell[] }): JSX
       {spells.map((spell, i) => (
         <Fragment key={spell.name}>
           {i > 0 && ', '}
-          <SpellName name={spell.name} /> {castersText(spell)}
+          <SpellName name={spell.name} testId="tradeskill-spell-link" /> {castersText(spell)}
         </Fragment>
       ))}
     </Typography>

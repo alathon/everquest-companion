@@ -8,6 +8,7 @@ import { levelCapNow } from '@shared/eraScope'
 import { romanRank } from '@shared/spellLines'
 import { SPELL_MAX_RANK } from '@shared/spellScale'
 import { Tooltip } from '../../lib/Tooltip'
+import { SpellName } from '../../lib/SpellName'
 import { petFactRows, PET_RULES, type PetFactRow, type PetRule, type RuleStatus } from '@shared/pets/petRules'
 import { wikiPageUrl } from '@shared/wiki'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
@@ -76,7 +77,9 @@ function FactsTable({ d }: { d: PetsData }): JSX.Element {
               <TableRow key={r.family.id} selected={d.types.includes(r.family.id)} sx={{ opacity: r.yours ? 1 : 0.7 }} data-testid="pets-facts-row">
                 <TableCell>{r.family.name}</TableCell>
                 <TableCell>{r.family.pair.join('/')}</TableCell>
-                <TableCell sx={{ color: 'text.secondary' }}>{`${r.tier.spell}${r.rank > 0 ? ` ${romanRank(r.rank)}` : ''}`}</TableCell>
+                <TableCell sx={{ color: 'text.secondary' }}>
+                  <SpellName name={`${r.tier.spell}${r.rank > 0 ? ` ${romanRank(r.rank)}` : ''}`} testId="pets-facts-spell" />
+                </TableCell>
                 <TableCell>{r.ownRank === null ? <Typography variant="caption" color="text.secondary">not seen</Typography> : rankWord(r.ownRank)}</TableCell>
                 <TableCell align="right">{r.tier.at}</TableCell>
                 <Tooltip title={`Spell pet level ${String(r.tier.petLevel)} + rank ${String(r.rank)}, never above your level`}>

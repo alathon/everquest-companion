@@ -357,7 +357,7 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
     n.col = maxDepth - n.depth
     const kids = n.kids.map((k) => must(byKey, k))
     n.lines = nodeLines(n, textCtx, kids)
-    n.verb = nodeVerb(n, kids, n.parents.map((k) => must(byKey, k)))
+    n.verb = nodeVerb(n, kids, n.parents.map((k) => must(byKey, k)), input.items)
     const takes = questTakes(n, byKey)
     if (takes.length > 1) n.takes = takes
   }

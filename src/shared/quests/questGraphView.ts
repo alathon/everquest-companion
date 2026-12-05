@@ -12,8 +12,8 @@ import { shortTitle } from './questText'
 import { questHiddenByDefault } from './questWikiDeleted'
 import type { QuestDetailIndex, QuestItemIndex, QuestProgressState } from './types'
 
-/** `guide`: the quest page's own wiki text (QuestWikiGuide.tsx), offered on a quest page only. */
-export type QuestViewMode = 'graph' | 'list' | 'guide'
+/** Graph or List: the only views (the Wiki guide opens in the side panel, secondary; owner 2026-12-05). */
+export type QuestViewMode = 'graph' | 'list'
 
 /** Below this the graph is not offered (a phone); below the narrow width the list is the default. */
 export const QUEST_PHONE_WIDTH = 600
@@ -37,7 +37,7 @@ function readOpen(raw: unknown): Record<string, boolean> {
 
 /** The page state read back: anything malformed is the default. */
 export function readQuestGraphState(ps: Readonly<Record<string, unknown>>): QuestGraphPageState {
-  const mode = ps.mode === 'graph' || ps.mode === 'list' || ps.mode === 'guide' ? ps.mode : undefined
+  const mode = ps.mode === 'graph' || ps.mode === 'list' ? ps.mode : undefined
   return { open: readOpen(ps.open), zones: ps.zones === true, ...(mode === undefined ? {} : { mode }) }
 }
 
@@ -48,16 +48,11 @@ export function toggledOpen(open: Readonly<Record<string, boolean>>, key: string
   return next
 }
 
-/** The view a width shows: the saved pick, else list when narrow; only the list on a phone. 0 = not measured
- *  yet. The wiki guide is text, so it shows at any width, but only where it is offered (`guide`: a quest
- *  page); a saved `guide` anywhere else reads as no pick. */
-export function questViewMode(saved: QuestViewMode | undefined, width: number, guide = false): { mode: QuestViewMode; graphAllowed: boolean } {
+/** The view a width shows: the saved pick, else list when narrow; only the list on a phone. 0 = not measured yet. */
+export function questViewMode(saved: QuestViewMode | undefined, width: number): { mode: QuestViewMode; graphAllowed: boolean } {
   const w = width > 0 ? width : QUEST_NARROW_WIDTH
-  const graphAllowed = w >= QUEST_PHONE_WIDTH
-  if (saved === 'guide' && guide) return { mode: 'guide', graphAllowed }
-  if (!graphAllowed) return { mode: 'list', graphAllowed }
-  const pick = saved === 'guide' ? undefined : saved
-  return { mode: pick ?? (w < QUEST_NARROW_WIDTH ? 'list' : 'graph'), graphAllowed }
+  if (w < QUEST_PHONE_WIDTH) return { mode: 'list', graphAllowed: false }
+  return { mode: saved ?? (w < QUEST_NARROW_WIDTH ? 'list' : 'graph'), graphAllowed: true }
 }
 
 const OPEN_STATES = new Set<QuestNodeState>(['todo', 'ready'])

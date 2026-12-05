@@ -33,7 +33,7 @@ import { zoneShortFor, type QuestLinks } from './questPlaces'
 import { QuestPanelContext } from './questPanelContext'
 import { useQuestTabProgress, type QuestTabProgress } from './questProgressSeam'
 import { QuestStepContext } from './questStepContext'
-import { useQuestPanel } from './useQuestPanel'
+import { useQuestSidePanel } from './useQuestPanel'
 import { takeQuestStep } from './questStepPark'
 import { QuestPlanContext, type QuestPlanActions } from './QuestPlanButton'
 import { useQuestTabState, type QuestTabState } from './useQuestTabState'
@@ -71,6 +71,7 @@ function useQuestLinks(props: QuestsViewProps, tab: QuestTabState, setPanel: (t:
       onOpenNpc: (name: string) => setPanel({ kind: 'npc', name }),
       onOpenZone: (name: string) => setPanel({ kind: 'zone', name }),
       onOpenQuest: (page: string) => go({ kind: 'quest', page }),
+      onOpenGuide: (page: string) => setPanel({ kind: 'guide', name: page }),
       ...(onOpenMapZone === undefined
         ? {}
         : {
@@ -237,7 +238,7 @@ export default function QuestsView(props: QuestsViewProps): JSX.Element {
   const tab = useQuestTabState(rootRef, !data.loading)
   const prog = useQuestTabProgress(data)
   const myClasses = useMyClasses()
-  const [panel, setPanel] = useQuestPanel(tab.nav.route)
+  const [panel, setPanel] = useQuestSidePanel(tab.nav.route, tab.pageState, tab.patchPageState)
   const [fullItem, setFullItem] = useState<string | null>(null)
   const links = useQuestLinks(props, tab, setPanel)
   const appNav = props.nav

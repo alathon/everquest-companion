@@ -52,17 +52,11 @@ test('view mode: list only on a phone, list by default when narrow, the saved pi
   assert.equal(questViewMode(undefined, 0).graphAllowed, true)
 })
 
-test('view mode: the wiki guide shows at any width where it is offered, and reads as no pick anywhere else', () => {
-  assert.deepEqual(readQuestGraphState({ mode: 'guide' }), { open: {}, zones: false, mode: 'guide' })
-  assert.deepEqual(questViewMode('guide', 1200, true), { mode: 'guide', graphAllowed: true })
-  assert.deepEqual(questViewMode('guide', 480, true), { mode: 'guide', graphAllowed: false }, 'text: a phone shows it too')
-  // the plan page offers no guide: a saved pick falls back to the width's default
-  assert.deepEqual(questViewMode('guide', 1200), { mode: 'graph', graphAllowed: true })
-  assert.deepEqual(questViewMode('guide', 700), { mode: 'list', graphAllowed: true })
-  assert.deepEqual(questViewMode('guide', 480), { mode: 'list', graphAllowed: false })
-  // offering the guide changes nothing for the other picks
-  assert.deepEqual(questViewMode('list', 1200, true), { mode: 'list', graphAllowed: true })
-  assert.deepEqual(questViewMode(undefined, 1200, true), { mode: 'graph', graphAllowed: true })
+test('view mode: Graph and List are the only views; a guide pick saved before the guide moved to the side panel is no pick', () => {
+  // owner, 2026-12-05: "Guide needs to be optional ... just not the primary thing" (it opens in the side panel)
+  assert.deepEqual(readQuestGraphState({ mode: 'guide' }), { open: {}, zones: false })
+  assert.deepEqual(questViewMode(readQuestGraphState({ mode: 'guide' }).mode, 1200), { mode: 'graph', graphAllowed: true })
+  assert.deepEqual(questViewMode(readQuestGraphState({ mode: 'guide' }).mode, 700), { mode: 'list', graphAllowed: true })
 })
 
 test('steps done counts every node neither todo nor ready', () => {
