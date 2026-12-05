@@ -161,8 +161,16 @@ export function socketTypeOf(kind: ItemEffectKind): SocketType | null {
 
 // ---- R3: the haste lock ---------------------------------------------------------
 //
-// "Haste cannot travel as an exaltation" (wiki FAQ). Which effects ARE haste is knowledge, not a
-// substring test, so the set below is hand-authored from EVIDENCE and nothing else:
+// "Haste cannot travel as an exaltation" (wiki FAQ). TRUE FOR WORN AND CLICK HASTE ONLY: a haste
+// PROC travels. Measured 2026-12-04 (MEASURED.md "Exaltations"): "Earthen Blade (Exaltation)", a
+// Combat Effect Haste, sits in the Proc socket of the owner's Fangol +10, and his dump holds the
+// Ashenwood Short Spear and Executioner's Axe exaltations (Haste procs) in Exaltations storage. So
+// the lock is `isHasteLocked` below, which lets a proc through; worn and click haste stay locked,
+// because the FAQ is the only evidence for them and nobody has seen one move. (Worn haste NOT
+// STACKING is a different rule, owned by the scorers: `pets/petScore.ts`, the BiS sheet's cap.)
+//
+// Which effects ARE haste is knowledge, not a substring test, so the set below is hand-authored
+// from EVIDENCE and nothing else:
 //
 //   * spells.json wear-off family "Your speed returns to normal." — the shared remover for the
 //     attack-haste line (AGENTS.md law 3). Its ten members: Aanya's Quickening, Alacrity,
@@ -284,8 +292,8 @@ export function parseFocusEffect(name: string): FocusRank {
 }
 
 /**
- * R3 — is this effect attack HASTE, and therefore non-transferable? The planner flags such donors
- * rather than hiding them: the item is still best-in-slot as a WORN item, it just cannot be moved.
+ * R3's fact half: is this effect attack HASTE? Whether that keeps it from moving depends on the
+ * socket, which is `isHasteLocked` below.
  *
  * Note that worn melee haste mostly isn't an effect at all — 64 pages carry it as a stat line
  * (`HASTE: +41%`), which never becomes a donor row in the first place.
@@ -298,4 +306,14 @@ export function isHasteEffect(name: string, detail?: string): boolean {
     if (HASTE_EFFECTS.has(family)) return true
   }
   return false
+}
+
+/**
+ * R3 — is this effect non-transferable for its haste? A haste PROC is not: it travels in a Proc
+ * socket (measured, see the R3 header). Worn and click haste are. The planner flags locked donors
+ * rather than hiding them: the item is still best-in-slot as a WORN item, it just cannot be moved.
+ * A socketless line (`socket` null, a bare `Effect:`) is never donated anyway and stays flagged.
+ */
+export function isHasteLocked(socket: SocketType | null, name: string, detail?: string): boolean {
+  return socket !== 'proc' && isHasteEffect(name, detail)
 }

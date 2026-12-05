@@ -15,6 +15,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   isHasteEffect,
+  isHasteLocked,
   normalizeClasses,
   normalizeSlotTokens,
   socketTypeOf
@@ -285,6 +286,18 @@ test('the haste family is locked — every attack-haste effect in the corpus', (
   }
   assert.equal(isHasteEffect('Haste', 'Combat, Casting Time: Instant'), true)
   assert.equal(isHasteEffect('Haste', 'Req Level 30'), true)
+})
+
+test('A HASTE PROC TRAVELS (measured 2026-12-04: Earthen Blade (Exaltation), Combat Effect Haste, in Fangol +10`s Proc socket); worn and click haste stay locked', () => {
+  assert.equal(isHasteLocked('proc', 'Haste', 'Combat, Casting Time: Instant'), false)
+  assert.equal(isHasteLocked('proc', 'Brittle Haste IV'), false)
+  assert.equal(isHasteLocked('worn', 'Swift Spirit'), true)
+  assert.equal(isHasteLocked('worn', 'Blessing of the Grove'), true)
+  assert.equal(isHasteLocked('click', 'Flurry'), true)
+  assert.equal(isHasteLocked('click', 'Alacrity'), true)
+  assert.equal(isHasteLocked(null, 'Haste'), true, 'a socketless line is never donated; it stays flagged')
+  assert.equal(isHasteLocked('worn', 'Improved Healing III'), false)
+  assert.equal(isHasteLocked('focus', 'Spell Haste II'), false)
 })
 
 test('cast-time focus families are NOT haste, despite the word', () => {

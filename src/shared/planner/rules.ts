@@ -10,7 +10,8 @@
 //       SAME threshold is the extraction threshold on the donor side.
 //   R2  a transfer needs a shared equipment SLOT and at least one shared CLASS; socketing then
 //       NARROWS the host's class list to the overlap. Wide-class donors are the valuable ones.
-//   R3  haste never travels (../normalize.ts isHasteEffect owns which effects are haste).
+//   R3  worn and click haste never travel; a haste proc does (../normalize.ts isHasteLocked owns
+//       which effects are locked, measured 2026-12-04).
 //   R4  cost is merge XP: reaching tier T costs 2^T − 1 cumulative, and a difficulty-tier drop
 //       is worth 2^n (D0=1 … D4=16) AND arrives pre-plussed at +n.
 
@@ -46,7 +47,7 @@ export function extractionTier(socket: SocketType): ExtractTier {
 
 // ---- R2: compatibility ----------------------------------------------------------
 
-/** Why a donor cannot be socketed here. `haste` first — it is a property of the effect itself. */
+/** Why a donor cannot be socketed here. `haste` first — it is a property of the effect itself (worn or click haste; a proc is never locked). */
 export type IncompatibleReason = 'haste' | 'slot' | 'class'
 
 export type SocketCompatibility = { ok: true } | { ok: false; reason: IncompatibleReason }

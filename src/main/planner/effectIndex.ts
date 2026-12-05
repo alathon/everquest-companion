@@ -82,7 +82,7 @@ import {
   type ResearchedKnowledge
 } from '../itemsResearch'
 import {
-  isHasteEffect,
+  isHasteLocked,
   normalizeClasses,
   normalizeSlotTokens,
   parseFocusEffect,
@@ -368,7 +368,7 @@ function donorRow(
     familyTier: rank?.tier,
     socket,
     tierRequired: extractionTier(socket),
-    hasteLocked: isHasteEffect(effect.name, effect.detail),
+    hasteLocked: isHasteLocked(socket, effect.name, effect.detail),
     quest: ctx.quest,
     playerCrafted: ctx.playerCrafted,
     reqLevel: effect.reqLevel,

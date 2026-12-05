@@ -199,6 +199,16 @@ test('the anchor row: Improved Healing is a FOCUS donor extractable at +1', () =
   assert.ok(donors.some((d) => d.hasteLocked), 'no haste-locked donors — R3 is not being applied')
 })
 
+test('R3 on the corpus: a haste PROC is never locked (Earthen Blade, Ashenwood Short Spear); worn and click haste are', () => {
+  // Measured 2026-12-04 (MEASURED.md "Exaltations"): Earthen Blade (Exaltation) sits in a Proc socket.
+  const hasteProcs = donors.filter((d) => d.socket === 'proc' && /^haste$/i.test(d.effect))
+  assert.ok(hasteProcs.some((d) => d.name === 'Earthen Blade'), 'Earthen Blade carries no Haste proc row')
+  assert.ok(hasteProcs.some((d) => d.name === 'Ashenwood Short Spear'), 'Ashenwood Short Spear carries no Haste proc row')
+  for (const d of donors.filter((x) => x.socket === 'proc')) assert.equal(d.hasteLocked, false, `${d.name}: ${d.effect} proc is locked`)
+  for (const d of donors.filter((x) => x.hasteLocked)) assert.ok(d.socket === 'worn' || d.socket === 'click', `${d.name}: ${d.effect} (${d.socket}) locked`)
+  assert.ok(donors.some((d) => d.hasteLocked && d.socket === 'click' && /^flurry$/i.test(d.effect)), 'click Flurry is no longer locked')
+})
+
 test('donors carry the item page’s OWN drop sources (`|dropsfrom`)', () => {
   const withWiki = donors.filter((d) => (d.wikiSources?.length ?? 0) > 0)
   const withZone = withWiki.filter((d) => d.wikiSources?.some((s) => s.zone !== undefined))
