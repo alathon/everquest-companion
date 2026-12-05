@@ -29,7 +29,6 @@
 // means. What the hover used to say is not lost — clicking a row (or a pickup chip) opens the
 // drill-down, which is where the item window and its quest/recipe knowledge live anyway.
 
-import { hasLootSearch, type LootSearchClauses as SearchClauses, type LootSearchMode } from '@shared/lootSearch'
 import { type JSX, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Box, Snackbar, Stack } from '@mui/material'
 import type { ItemKnowledge, LootEvent } from '@shared/types'
@@ -75,6 +74,7 @@ import { effectiveRange, ledgerSpan, sliceLedger, type LedgerSpan } from '@share
 import { kept, type Kept } from '../../lib/kept'
 import { characterEpoch } from '../../lib/characterEpoch'
 import { lootSearchFromTab } from '@shared/lootSavedSearch'
+import { EMPTY_TERM_SEARCH, searchWords, type TermSearch } from '@shared/searchTerms'
 import { PinToOverview } from '../overview/PinToOverview'
 
 // THE SLICE CUT OUTLIVES THE VIEW (lib/kept.ts; shared/lootSlice.ts has the argument). The range
@@ -366,11 +366,11 @@ function engineLedger(p: {
 
 /** "Pin to Overview": the search box and the slice's zone, as a Loot search widget. A native
  *  title, no popper: this toolbar mounts none (the header's JOS-127 rule). */
-function LootPin({ query, zoneName, clauses, mode }: { query: string; zoneName: string | null } & SearchClauses): JSX.Element {
+function LootPin({ search, zoneName }: { search: TermSearch; zoneName: string | null }): JSX.Element {
   return (
     <PinToOverview
       type="loot"
-      settings={() => lootSearchFromTab({ query, zoneName, terms: clauses, mode })}
+      settings={() => lootSearchFromTab({ query: search.text, terms: search.terms, mode: search.mode, zoneName })}
       hint="Add this search and the slice's zone as a Loot search widget on Overview."
       testId="loot-pin-overview"
       plainTitle
@@ -391,9 +391,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
     reloadInventory,
     inventoryInfo
   } = useInventoryRows()
-  const [query, setQuery] = useState('')
-  const [clauses, setClauses] = useState<string[]>([])
-  const [mode, setMode] = useState<LootSearchMode>('any')
+  const [search, setSearch] = useState<TermSearch>(EMPTY_TERM_SEARCH)
   const [groupByItem, setGroupByItem] = useGroupByItem()
   const [questOnly, setQuestOnly] = useState(false)
   const [sort, onSort] = useLootSort()
@@ -428,7 +426,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
   const rows = useLootRows({
     history: sliced,
     inventoryRows,
-    search: { terms: clauses, text: query, mode },
+    search,
     questOnly,
     showInventoryOnly,
     sort
@@ -464,9 +462,8 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
       {engineClient !== null && <LootSourceToggle source={source} setSource={setSource} />}
 
       <LootToolbar
-        query={query}
-        {...{ clauses, setClauses, mode, setMode }}
-        setQuery={setQuery}
+        search={search}
+        setSearch={setSearch}
         groupByItem={groupByItem}
         setGroupByItem={setGroupByItem}
         questOnly={questOnly}
@@ -477,7 +474,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
         countSource={countSource}
         setCountSource={setCountSource}
         onReload={() => void onReload()}
-        pin={<LootPin query={query} clauses={clauses} mode={mode} zoneName={slice.zoneName} />}
+        pin={<LootPin search={search} zoneName={slice.zoneName} />}
       />
 
       <LootSummary
@@ -498,7 +495,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
         historyCount={history.length}
         slicedCount={sliced.length}
         slice={slice}
-        owned={!groupByItem && hasLootSearch(query, clauses) ? invOnlyRows : []}
+        owned={!groupByItem && searchWords(search).length > 0 ? invOnlyRows : []}
         onSelect={detail.open}
       />
 

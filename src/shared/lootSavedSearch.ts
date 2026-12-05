@@ -14,7 +14,7 @@
 
 import type { LootEvent } from './types'
 import { isDestroyed } from './lootDisposition'
-import { matchWords, readMatchMode, readTerms, searchWords, type MatchMode, type NameMatch } from './searchTerms'
+import { matchWords, readMatchMode, readTerms, searchWords, type MatchMode, type NameMatch, type TermSearch } from './searchTerms'
 
 export interface LootSavedSearch {
   /** The name the player gave the widget; '' names it from the search. */
@@ -60,6 +60,19 @@ export function normalizeLootSavedSearch(raw: unknown): LootSavedSearch {
  */
 export function lootSearchFromTab(tab: { query: string; zoneName: string | null; terms?: readonly string[]; mode?: MatchMode }): LootSavedSearch {
   return normalizeLootSavedSearch({ ...defaultLootSavedSearch(), item: tab.query.trim(), terms: tab.terms, mode: tab.mode, zone: (tab.zoneName ?? '').trim() })
+}
+
+const NO_CHIPS: string[] = []
+
+/** The widget's item words as the search box holds them (components/ChipTermSearch.tsx). */
+export function lootTermSearch(s: LootSavedSearch): TermSearch {
+  return { terms: s.terms ?? NO_CHIPS, text: s.item, mode: s.mode ?? 'any' }
+}
+
+/** The box's words back into the settings; with no chips the search keeps its old shape. */
+export function withTermSearch(s: LootSavedSearch, t: TermSearch): LootSavedSearch {
+  const { terms: _terms, mode: _mode, ...rest } = s
+  return t.terms.length === 0 ? { ...rest, item: t.text } : { ...rest, item: t.text, terms: t.terms, mode: t.mode }
 }
 
 /** The item words: the chips, then the item text. */

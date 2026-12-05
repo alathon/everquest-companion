@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { MAX_SEARCH_TERMS, addTerms, matchWords, searchWords, type MatchMode } from '../src/shared/searchTerms'
-import { lootSearchFromTab, lootSearchLabel, lootSearchView, normalizeLootSavedSearch } from '../src/shared/lootSavedSearch'
+import React, { createElement } from 'react'
+import { EMPTY_TERM_SEARCH, MAX_SEARCH_TERMS, addTerms, matchWords, searchWords, type MatchMode, type TermSearch } from '../src/shared/searchTerms'
+import { lootSearchFromTab, lootSearchLabel, lootSearchView, lootTermSearch, normalizeLootSavedSearch, withTermSearch } from '../src/shared/lootSavedSearch'
 import { buildOwnedRows, showsInvOnly } from '../src/renderer/src/features/loot/ownedItems'
 import type { InventoryRow } from '../src/renderer/src/features/inventory/reconcile'
 
@@ -71,24 +72,56 @@ test('a stored search keeps at most 8 chips, each a string cut to 80 characters,
   assert.equal(normalizeLootSavedSearch({ terms: 'mote', mode: 'all' }).terms, undefined, 'not a list: no chips, and no mode with them')
 })
 
-test('shared editor exposes add/remove clauses, matching mode, and saved-field limits', async (t) => {
-  const React = await import('react')
-  const { renderToStaticMarkup } = await import('react-dom/server')
-  const { LootSearchClauses } = await import('../src/renderer/src/features/loot/LootSearchClauses')
+test('the widget form: its item words as the box holds them, and back; no chips keeps the old shape', () => {
+  const legacy = normalizeLootSavedSearch({ item: 'mote', zone: 'Befallen' })
+  assert.deepEqual(lootTermSearch(legacy), { terms: [], text: 'mote', mode: 'any' })
+  const chipped = withTermSearch(legacy, { terms: ['fragment'], text: 'mote', mode: 'all' })
+  assert.deepEqual(chipped, { ...legacy, terms: ['fragment'], mode: 'all' })
+  assert.deepEqual(lootTermSearch(chipped), { terms: ['fragment'], text: 'mote', mode: 'all' })
+  assert.deepEqual(withTermSearch(chipped, { terms: [], text: 'mote', mode: 'all' }), legacy, 'the last chip removed: no terms, no mode')
+})
+
+test('the chip box: Enter or a comma makes a chip, x or Backspace takes one off, clear empties it; 8 at most', async () => {
+  const { chipsChanged, typedInto } = await import('../src/renderer/src/components/ChipTermSearch')
+  const box = (terms: string[], text: string): TermSearch => ({ terms, text, mode: 'all' })
+  assert.deepEqual(typedInto(box([], ''), 'mote'), box([], 'mote'), 'typing alone makes no chip')
+  assert.deepEqual(typedInto(box([], 'mote'), 'mote,'), box(['mote'], ''))
+  assert.deepEqual(typedInto(box(['mote'], ''), 'fragment, shard, gem'), box(['mote', 'fragment', 'shard'], 'gem'), 'a paste: the last word stays typed')
+  assert.deepEqual(chipsChanged(box(['mote'], ' fragment '), ['mote', ' fragment '], 'createOption'), box(['mote', 'fragment'], ''))
+  assert.deepEqual(chipsChanged(box(['mote'], 'MOTE'), ['mote', 'MOTE'], 'createOption'), box(['mote'], ''), 'a repeat only empties the box')
+  assert.deepEqual(chipsChanged(box(['mote', 'shard'], 'gem'), ['shard'], 'removeOption'), box(['shard'], 'gem'), 'the typed text stays')
+  assert.deepEqual(chipsChanged(box(['mote'], 'gem'), [], 'clear'), box([], ''))
+  const full = box(Array.from({ length: MAX_SEARCH_TERMS }, (_v, i) => `w${String(i)}`), 'gem')
+  assert.equal(chipsChanged(full, [...full.terms, 'gem'], 'createOption'), full, 'at the cap Enter keeps the text typed')
+  assert.deepEqual(typedInto(full, 'gem,'), { ...full, text: 'gem,' }, 'and a comma is only a character')
+})
+
+test('the chip box draws: one word is a plain box; chips, then Any / All from the second word', async (t) => {
   const before = Object.getOwnPropertyDescriptor(globalThis, 'React')
   Object.defineProperty(globalThis, 'React', { configurable: true, value: React })
   t.after(() => {
     if (before) Object.defineProperty(globalThis, 'React', before)
     else Reflect.deleteProperty(globalThis, 'React')
   })
-  const html = renderToStaticMarkup(React.createElement(LootSearchClauses, {
-    query: 'mote', clauses: ['fragment'], mode: 'all', maxLength: 80,
-    onQuery: () => undefined, onClauses: () => undefined, onMode: () => undefined
-  }))
-  assert.match(html, /Search looted item/)
-  assert.match(html, /Add clause/)
-  assert.match(html, /Remove item clause 2/)
-  assert.match(html, /Match all \(AND\)/)
-  assert.match(html, /maxLength="80"/i)
-  assert.match(html, /value="fragment"/)
+  const { renderToStaticMarkup } = await import('react-dom/server')
+  const { ChipTermSearch } = await import('../src/renderer/src/components/ChipTermSearch')
+  const draw = (value: TermSearch, placeholder?: string): string =>
+    renderToStaticMarkup(createElement(ChipTermSearch, { value, onChange: () => undefined, label: 'Search looted item', placeholder, maxLength: 80, testId: 'loot-search' }))
+  const one = draw({ terms: [], text: 'mote', mode: 'any' })
+  assert.match(one, /Search looted item/)
+  assert.match(one, /value="mote"/)
+  assert.match(one, /maxLength="80"/)
+  assert.match(one, /data-testid="loot-search"/)
+  assert.match(draw(EMPTY_TERM_SEARCH), /placeholder="Enter adds a condition"/)
+  assert.doesNotMatch(one, /MuiChip-label/, 'one word: no chip')
+  assert.doesNotMatch(one, /loot-search-mode/, 'and no switch')
+  assert.doesNotMatch(draw({ terms: ['fragment'], text: ' ', mode: 'any' }), /loot-search-mode/, 'a chip and a blank box is still one word')
+  const two = draw({ terms: ['fragment'], text: 'mote', mode: 'all' })
+  assert.match(two, /MuiChip-label[^>]*>fragment</)
+  assert.match(two, /data-testid="loot-search-mode"/)
+  assert.match(two, /value="any" aria-pressed="false" title="Match any condition">Any</)
+  assert.match(two, /value="all" aria-pressed="true" title="Match all conditions">All</)
+  assert.match(draw(EMPTY_TERM_SEARCH, 'Part of an item name, or blank for any'), /placeholder="Part of an item name, or blank for any"/)
+  assert.match(draw({ terms: ['fragment'], text: '', mode: 'any' }, 'Part of an item name'), /placeholder="Enter adds another condition"/)
+  assert.match(draw({ terms: Array.from({ length: MAX_SEARCH_TERMS }, (_v, i) => `w${String(i)}`), text: '', mode: 'any' }), /placeholder="8 conditions at most"/)
 })

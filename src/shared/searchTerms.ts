@@ -19,7 +19,7 @@ export type MatchMode = 'any' | 'all'
 /** What a search box holds. */
 export interface TermSearch {
   /** The words made chips (Enter or a comma), in the order they were added. */
-  terms: readonly string[]
+  terms: string[]
   /** The text still in the box. It searches too, so a single word needs no Enter. */
   text: string
   /** How two or more words combine. */
@@ -27,7 +27,7 @@ export interface TermSearch {
 }
 
 export const NO_TERMS: readonly string[] = []
-export const EMPTY_TERM_SEARCH: TermSearch = { terms: NO_TERMS, text: '', mode: 'any' }
+export const EMPTY_TERM_SEARCH: TermSearch = { terms: [], text: '', mode: 'any' }
 
 /** How many chips one search holds, in the box and in a stored search. */
 export const MAX_SEARCH_TERMS = 8
