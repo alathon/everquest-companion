@@ -66,6 +66,8 @@ test('the remembered choices: Painted, Fewest hops, route on, every layer (Plan 
   assert.equal(readWorldViewPrefs(JSON.stringify({ clicks: true })).clicks, true, 'Clickables is remembered')
   assert.equal(readWorldViewPrefs(JSON.stringify({ consumables: true })).consumables, true, 'Consumables is remembered')
   assert.equal(readWorldViewPrefs(JSON.stringify({ clicks: 1 })).clicks, false)
+  assert.equal(DEFAULT_WORLD_VIEW.myPorts, true, 'owner 2026-12-04 K1: Use my ports is on once some are known')
+  assert.equal(readWorldViewPrefs(JSON.stringify({ myPorts: false })).myPorts, false, 'Use my ports is remembered')
   assert.equal(readWorldViewPrefs(JSON.stringify({ plan: true })).plan, true, 'Plan quests is remembered')
   assert.equal(readWorldViewPrefs(JSON.stringify({ plan: 'yes' })).plan, false)
   assert.deepEqual(readWorldViewPrefs('{not json'), DEFAULT_WORLD_VIEW)

@@ -2,7 +2,8 @@
 // (WorldFilters.tsx), the map style (Painted, Dark, Parchment, Ink; remembered), the optional layers (off by
 // default, remembered: Plan quests, Ports, Clickables, Consumables, Wish list, Where to level), the line settings
 // (WorldLineSettings.tsx),
-// and, while Plan quests is on, where the route starts, its order and whether it shows. The plan's controls
+// and, while Plan quests is on, where the route starts, its order, whether it shows and whether it may take the
+// character's ports (Use my ports: on by default, in use once some are known). The plan's controls
 // come last, so turning the layer on or off never moves a chip under the pointer.
 
 import { useState, type JSX } from 'react'
@@ -26,6 +27,8 @@ export interface ControlsProps {
   start: string | null
   here: string | null
   onStart: (zone: string) => void
+  /** how many ports the route may take (routePorts.ts); null while Use my ports is off or not answered yet */
+  known: number | null
   filters: FiltersProps
 }
 
@@ -34,7 +37,13 @@ function Toggle({ label, on, onClick, testId, title }: { label: string; on: bool
 }
 
 /** Where the route starts, its order and whether it shows: only while Plan quests is on. */
-function PlanControls({ options, start, here, onStart }: Omit<ControlsProps, 'filters'>): JSX.Element {
+function portsHint(known: number | null): string {
+  if (known === null) return 'Let the route take your ports: your rituals (from your spellbook export) and the clickable items you hold'
+  if (known === 0) return 'No ports known yet: type /outputfile spellbook in game so the route knows your rituals'
+  return `The route may take ${String(known)} of your ports (a port leg is dotted, with its mark); the side panel says where they come from`
+}
+
+function PlanControls({ options, start, here, onStart, known }: Omit<ControlsProps, 'filters'>): JSX.Element {
   const prefs = useWorldPrefs()
   return (
     <Stack direction="row" useFlexGap spacing={1.25} sx={{ flexWrap: 'wrap', alignItems: 'center', rowGap: 1 }} data-testid="world-plan-controls">
@@ -63,6 +72,9 @@ function PlanControls({ options, start, here, onStart }: Omit<ControlsProps, 'fi
         ))}
       </ToggleButtonGroup>
       <Toggle label="Route" on={prefs.route} onClick={() => setWorldPrefs({ route: !prefs.route })} testId="world-route-toggle" title="Show the suggested route" />
+      {prefs.route && (
+        <Toggle label="Use my ports" on={prefs.myPorts && known !== null && known > 0} onClick={() => setWorldPrefs({ myPorts: !prefs.myPorts })} testId="world-route-ports" title={portsHint(prefs.myPorts ? known : null)} />
+      )}
     </Stack>
   )
 }

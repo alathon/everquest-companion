@@ -16,6 +16,7 @@
 import type { InventoryDump } from '../../shared/outputs/inventory'
 import { parseAchievementsDump, type AchievementsDump } from '../../shared/outputs/achievements'
 import { parseFactionsDump, type FactionStanding } from '../../shared/outputs/factions'
+import { parseSpellbookDump, type SpellbookEntry } from '../../shared/outputs/spellbook'
 import { outputKind, type OutputKindId } from '../../shared/outputs/kinds'
 import { parseInventoryDump } from './inventoryParse'
 
@@ -58,8 +59,17 @@ export interface FactionsOutput {
   standings: FactionStanding[]
 }
 
+/**
+ * The spellbook kind's payload (the fourth graduated kind, 2026-12-04). Shared parse, the factions
+ * argument: the World map reads the names (shared/outputs/spellbook.ts carries the measurement).
+ */
+export interface SpellbookOutput {
+  kind: 'spellbook'
+  spells: SpellbookEntry[]
+}
+
 /** The parsed payload of each supported kind: a union with one member per graduated kind. */
-export type OutputData = InventoryOutput | AchievementsOutput | FactionsOutput
+export type OutputData = InventoryOutput | AchievementsOutput | FactionsOutput | SpellbookOutput
 
 /** A parse either produced a typed payload, or explicitly refused and said why. */
 export type OutputParseResult =
@@ -80,6 +90,9 @@ export function parseOutput(id: OutputKindId, text: string): OutputParseResult {
   }
   if (def.id === 'faction') {
     return { ok: true, kind: id, data: { kind: 'faction', standings: parseFactionsDump(text) } }
+  }
+  if (def.id === 'spellbook') {
+    return { ok: true, kind: id, data: { kind: 'spellbook', spells: parseSpellbookDump(text) } }
   }
   return {
     ok: false,

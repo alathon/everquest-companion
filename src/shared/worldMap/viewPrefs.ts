@@ -15,6 +15,8 @@ export interface WorldViewPrefs {
   plan: boolean
   mode: RouteMode
   route: boolean
+  /** the route may take the character's ports (routePorts.ts); on by default, used once some are known */
+  myPorts: boolean
   wish: boolean
   level: boolean
   /** druid and wizard ports marked on their zones */
@@ -29,7 +31,7 @@ export interface WorldViewPrefs {
 
 export const WORLD_VIEW_KEY = 'eq.maps.world'
 
-export const DEFAULT_WORLD_VIEW: WorldViewPrefs = { style: 'paint', plan: false, mode: 'short', route: true, wish: false, level: false, ports: false, clicks: false, consumables: false, lines: {}, filter: NO_WORLD_FILTER }
+export const DEFAULT_WORLD_VIEW: WorldViewPrefs = { style: 'paint', plan: false, mode: 'short', route: true, myPorts: true, wish: false, level: false, ports: false, clicks: false, consumables: false, lines: {}, filter: NO_WORLD_FILTER }
 
 /** The stored text read back; anything that does not read is the default. */
 export function readWorldViewPrefs(raw: string | null): WorldViewPrefs {
@@ -47,6 +49,7 @@ export function readWorldViewPrefs(raw: string | null): WorldViewPrefs {
     plan: r.plan === true,
     mode: (ROUTE_MODES as readonly unknown[]).includes(r.mode) ? (r.mode as RouteMode) : d.mode,
     route: typeof r.route === 'boolean' ? r.route : d.route,
+    myPorts: typeof r.myPorts === 'boolean' ? r.myPorts : d.myPorts,
     wish: r.wish === true,
     level: r.level === true,
     ports: r.ports === true,

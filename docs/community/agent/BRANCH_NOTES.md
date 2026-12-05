@@ -432,7 +432,7 @@ Where things are
   are open steps; `hard` = a known lack no walking clears), `scene.ts` / `panel.ts` (render-ready
   rows: the renderer only projects, `eqc/no-domain-munging` covers every shared type), `linePrefs.ts`,
   `viewPrefs.ts` (`eq.maps.world`), `layers.ts` (Wish list, Where to level), `ports.ts` (the Ports layer),
-  `itemPorts.ts` (the Clickables and Consumables layers),
+  `itemPorts.ts` (the Clickables and Consumables layers), `routePorts.ts` (the ports the route may take),
   `filters.ts` (search and the
   Filters popover: zone filters, then the quest filters; `WorldStep.kind` from the node kind; zone types come
   from `net.ts zoneTypeOf`).
@@ -440,7 +440,7 @@ Where things are
   as the "World" tab. The canvas underlay (`underPaint.ts`, `underInk.ts`, `underBasic.ts`) is drawn
   once per layout and style (Ink also per zoom tier) and moved by CSS with the view; the SVG layer
   (`WorldLines`, `WorldZones`, `WorldSheet`) redraws on zoom, a pan moves two transforms.
-- Tests: `tests/worldMap{Data,Route,Steps,Prefs,Filters,Ports,ItemPorts}.test.mts`, `tests/zoneLinkOpener.test.mts` (the zone
+- Tests: `tests/worldMap{Data,Route,Steps,Prefs,Filters,Ports,ItemPorts,RoutePorts}.test.mts`, `tests/outputsSpellbook.test.mts`, `tests/zoneLinkOpener.test.mts` (the zone
   arrival and its bypass scan); e2e `tests/e2e/world-map.e2e.mts`, `tests/e2e/zone-links.e2e.mts`.
 
 Laws
@@ -466,8 +466,24 @@ Laws
   `zonePortsPull.watchZonePorts`, asked for only while the chip or a port filter is on (`useWorldPorts`).
   `worldPorts` keeps druid and wizard casts (items out), per drawn zone, cheapest first, each spell once. Marks:
   a green D left, a blue W right, an SVG `<title>` naming every spell (native hover, never off screen); the zone
-  panel's "Ports here" lists them per class. The route ignores ports (asked of the owner: class and scribed
-  spell unknown).
+  panel's "Ports here" lists them per class. The route takes ports only through Use my ports (next bullet).
+- Use my ports (owner 2026-12-04 K1: "with EQL any port spell you can use on all your class combination
+  loadouts from the Rituals tab"): a route chip beside Route, `myPorts` in `eq.maps.world`, ON by default, in
+  use once some port is known (the chip reads pressed only then). Which ports (`routePorts.ts myPorts`): the
+  spellbook dump (`window.eq.getSpellbook`, `maps:spellbook`, read fresh each time the route asks; the book is
+  the character's across loadouts, MEASURED.md "Spellbook"), joined on `spellCanonKey`; with no dump, the druid
+  and wizard ports the classes the combo module has resolved in any interval (`classesPlayed`) can cast at the
+  stated level, said to be a guess; plus owned clickables (not consumables). One hop per landing, from any
+  zone, at `PORT_COST` 2.5 (two walks or fewer stay walks: at 2 the Dijkstra tie went to whichever it found
+  first, the port). A port leg enters only its landing; `RouteStop.legs[i]` says how via[i] -> via[i+1] is made
+  (present only when ports were given); `Route.ports` counts them; the orders compare cost, not hops. Drawn by
+  `scene.ts routeDrawing` (the walk path breaks at a port leg) and `WorldPortLegs` (dotted in the route colour,
+  the D/W/C mark at the middle, `<title>` in the stop list's words); the stop list's travel line is
+  `panel.ts stopTravel` ("Port: Ring of Lavastorm (ritual) to The Lavastorm Mountains, then 1 hop"); the
+  route panel names the source (`ritualSourceText`: the export's date, or the guess and the command to make it
+  exact). Not built: Gate (the bind point is not known; the log's `You feel yourself bind to the area.` is not
+  read), a port seen cast in the log as evidence (`You begin casting Nektulos Gate.` is not kept by the engine:
+  unsuffixed casts are not evidence in `observed_spell_ranks`).
 - Clickables and Consumables layers, OFF by default, remembered (`clicks`, `consumables`; owner 2026-12-04 K2:
   "their own mark/chip maybe? (Ports) (clickables) (consumables)?"). The same table's item rows
   (`itemPorts.ts worldItemPorts`): a consumable is `ZonePort.consumable` (EXPENDABLE), every other item port a
@@ -524,7 +540,9 @@ Traps
   it sits in a chunk Factions loads: never import `layout.ts` or `data.ts` (the poster tables) from it. Nor
   grow `ports.ts` or `layers.ts` (filters imports both): new port code goes in its own module (`itemPorts.ts`).
   Measured 2026-12-04 (item port chips): World chunk 94,043 -> 98,085 bytes; the boot entry (478,485) and
-  FactionsView (48,178) the same size, differing only in hashed chunk names; `filters` byte-identical.
+  FactionsView (48,178) the same size, differing only in hashed chunk names; `filters` byte-identical. Use my
+  ports: World 98,433 -> 105,205; boot, FactionsView, `filters` unchanged; the outputs registry chunk (`kinds`,
+  which Factions loads for its dump line) 2,160 -> 2,156 once the spellbook entry's strings were kept short.
 - A base build for a size check is of the branch's merge-base (`git merge-base HEAD origin/main_community`),
   never of `origin/main_community`: other sessions push to it while a branch is open, and a build of the moved
   trunk reads their changes as yours (2026-12-04: a colour switch and quest favourites looked like a re-split

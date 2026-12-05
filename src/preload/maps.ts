@@ -18,6 +18,7 @@ import type {
   ZoneShort
 } from '../shared/maps'
 import type { ZoneExit, ZonePort } from '../shared/zoneTravel'
+import type { SpellbookSnapshot } from '../shared/outputs/spellbook'
 
 export const mapsBridge = {
   /** The installed map packs. Empty list + `error` prose on a machine with no EQ maps dir. */
@@ -38,6 +39,8 @@ export const mapsBridge = {
 
   /** Every druid, wizard and item port the corpora state — a static table, fetched once. */
   getZonePorts: (): Promise<ZonePort[]> => ipcRenderer.invoke(IPC.mapsPorts),
+  /** The active character's spellbook dump: its spell names and when it was written, or null. Asked fresh. */
+  getSpellbook: (): Promise<SpellbookSnapshot | null> => ipcRenderer.invoke(IPC.mapsSpellbook),
   /** Every zone's stated exits, as entries (a Map does not cross IPC) — fetched once, kept. */
   getZoneGraph: (): Promise<[ZoneShort, ZoneExit[]][]> => ipcRenderer.invoke(IPC.mapsGraph),
   /** Look at the map files on disk; true when they changed and the answers above are stale. */

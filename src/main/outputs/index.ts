@@ -28,6 +28,7 @@ import {
   type RaceUnlockClaim
 } from '../../shared/outputs/achievements'
 import type { FactionStanding, FactionsSource } from '../../shared/outputs/factions'
+import type { SpellbookSnapshot } from '../../shared/outputs/spellbook'
 import { isOwnOutputFile } from '../../shared/outputs/kinds'
 import type { OutputFileStatus, OutputKindId } from '../../shared/outputs/kinds'
 import { logWarn } from '../errorLog'
@@ -240,4 +241,18 @@ export function loadFactions(
     standings: result.data.standings,
     source: { path: loaded.path, loadedAt: loaded.loadedAt, readAt: now() }
   }
+}
+
+/**
+ * The character's spellbook dump as the World map route reads it (the fourth graduated kind,
+ * 2026-12-04): every spell name in the book, and the file's mtime, which a surface must say (the dump is
+ * as fresh as the last `/outputfile spellbook`). Null when there is no dump of THIS character's.
+ */
+export function loadSpellbook(characterName?: string, server?: string): SpellbookSnapshot | null {
+  const loaded = loadOutput('spellbook', characterName, server)
+  if (!loaded) return null
+  if (!isOwnOutputFile(loaded.path, 'spellbook', characterName, server)) return null
+  const { result } = loaded
+  if (!result.ok || result.data.kind !== 'spellbook') return null
+  return { names: result.data.spells.map((s) => s.name), at: loaded.loadedAt }
 }
