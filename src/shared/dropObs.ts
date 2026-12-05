@@ -34,8 +34,8 @@ export interface DropObsStatus {
   nextAttemptAt: number
   lastSuccessAt: number
   /** How long what is left takes at the drain's pace, in ms from now: a wait for a retry, then a
-   *  batch a second or two while the wiki's hourly allowance holds, then as the hour frees
-   *  (main/dropObs/drain.ts `sendMsLeft`). 0 when nothing is left; null with `ready`. */
+   *  batch every 30 s (wider when the wiki announces fewer than 120 an hour), within the wiki's
+   *  hourly allowance (main/dropObs/drain.ts `sendMsLeft`). 0 when nothing is left; null with `ready`. */
   msLeft: number | null
   /** The wiki account the saved sign-in last worked for; '' until one has. */
   signedInAs: string

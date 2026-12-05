@@ -1,9 +1,10 @@
 // dropObs/state.ts — what the drop-database submission keeps on this machine, in one userData file
 // (`wiki-observations.json`): the switch, the Bot password's user name and its encrypted password,
 // the IDs the wiki took, the events it refused or found in conflict (kept for review with their
-// codes), the batch in flight, the retry schedule, and the batches the wiki's hourly allowance may
-// still count (drain.ts `allowanceAt`). Electron-free: the encryption is the
-// caller's (safeStorage), this file only holds its output as base64.
+// codes), the batch in flight, the retry schedule, when the last batch went out (so a restart or a
+// Sign in again never sends the next sooner than the spacing), and the batches the wiki's hourly
+// allowance may still count (drain.ts, PACING). Electron-free: the encryption is the caller's
+// (safeStorage), this file only holds its output as base64.
 //
 // Written atomically (temp file, then rename), so a crash mid-write leaves the last good file. A file
 // that cannot be read or parsed starts the default state: nothing is sent until the player turns the
@@ -29,7 +30,8 @@ export interface BatchStamp {
   at: number
 }
 
-/** More stamps than this are never kept: the wiki's hour holds 120 by default, a second apart at most. */
+/** More stamps than this are never kept: the wiki's hour holds 120 by default, 30 s apart (a bound
+ *  far above any real hour, so a hand-edited or foreign file cannot grow without end). */
 const MAX_STAMPS = 3600
 
 export interface ObsState {
@@ -58,6 +60,10 @@ export interface ObsState {
   /** The batches sent in the last hour or so, oldest first: the wiki allows `hourlyBatches` new ones
    *  an account an hour, counted over a rolling hour. Files from before this existed read none. */
   recentBatches: BatchStamp[]
+  /** When the newest submit went out (epoch ms; 0 before the first): written before the POST and
+   *  again once it has gone, so the next batch waits the spacing from it even across a restart, a
+   *  crash mid-submit or a Sign in again. Files from before this existed read 0. */
+  lastSubmitAt: number
 }
 
 export function defaultState(): ObsState {
@@ -76,7 +82,8 @@ export function defaultState(): ObsState {
     stopped: null,
     signedInAs: '',
     manual: false,
-    recentBatches: []
+    recentBatches: [],
+    lastSubmitAt: 0
   }
 }
 
@@ -108,7 +115,8 @@ export function asState(raw: unknown): ObsState {
     stopped,
     signedInAs: s(raw.signedInAs),
     manual: raw.manual === true,
-    recentBatches: stamps.map((b) => ({ id: b.id, at: b.at }))
+    recentBatches: stamps.map((b) => ({ id: b.id, at: b.at })),
+    lastSubmitAt: num(raw.lastSubmitAt, 0)
   }
 }
 
