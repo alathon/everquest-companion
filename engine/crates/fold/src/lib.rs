@@ -84,6 +84,16 @@ pub trait EqModule {
     /// Full current state for hydration, plus the last seq folded in: `{ "seq": n, "state": … }`.
     fn snapshot(&self) -> Value;
 
+    /// A named part of what the module keeps, beyond what its snapshot serves, in the snapshot's
+    /// `{ "seq": n, "state": … }` shape; asked as `module.snapshot` of `<id>/<part>`
+    /// ([`Registry::snapshot_of`]). For a reader asked rarely that needs more than the served
+    /// state, so the snapshot itself stays sized for its frequent readers: `factionLog/lines`,
+    /// every faction line, which an archive's faction ledger is built from (main otherwise read
+    /// the whole log again for it). `None`, the default, for a part this module does not have.
+    fn snapshot_part(&self, _part: &str) -> Option<Value> {
+        None
+    }
+
     /// Everything since the last flush, or `None`. Nothing calls it yet and no module overrides it;
     /// it is here so the contract does not have to change later.
     fn flush_delta(&mut self) -> Option<Value> {
@@ -563,11 +573,20 @@ impl Registry {
     /// name this build did not register answers `None` too.
     ///
     /// A linear scan over at most twenty entries, made once per request rather than once per event.
+    ///
+    /// `<id>/<part>` asks a module for a named part of what it keeps
+    /// ([`EqModule::snapshot_part`]); `None` when the module or the part does not exist. A part
+    /// states no cursor of its own, so the engine's kept answers never hold one: each ask builds it.
     pub fn snapshot_of(&self, id: &str) -> Option<Value> {
-        self.mods
-            .iter()
-            .find(|m| m.id() == id)
-            .map(|m| m.snapshot())
+        let (id, part) = match id.split_once('/') {
+            Some((id, part)) => (id, Some(part)),
+            None => (id, None),
+        };
+        let module = self.mods.iter().find(|m| m.id() == id)?;
+        match part {
+            Some(part) => module.snapshot_part(part),
+            None => Some(module.snapshot()),
+        }
     }
 
     /// Push one family of app knowledge into the module that owns it.

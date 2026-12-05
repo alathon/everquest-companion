@@ -30,6 +30,7 @@ import { historyKeys, readRespawnHistory } from './respawnHistory'
 import { writeFactionLedger, type LedgerSource } from './factionLedgerFile'
 import { liveLogName } from './refold'
 import { ledgerFileName } from '../../shared/factionLedger'
+import { FACTION_LINES_PART, parseFactionLines, type FactionLines } from '../../shared/factionLogEngine'
 import { logInfo } from '../errorLog'
 import { readDefine } from '../dataServer/appKnowledge'
 import { pushAppKnowledge } from '../dataServer/definePush'
@@ -84,6 +85,8 @@ const captureDeps: CaptureDeps = {
   // `snapshot` and `fights`: a read that fails REJECTS (fork #9, captureReads.ts, where it is tested).
   ...engineCaptureReads(engineRequest),
   respawnHistory: liveRespawnHistory,
+  // Every faction line the engine read, so the archive's ledger is not a second read of the log.
+  factionLines: async () => parseFactionLines((await engineRequest('module.snapshot', { module: FACTION_LINES_PART })).state),
   readPrefix: readLogPrefix,
   producedBy: () => ({ app: app.getVersion(), engine: app.getVersion() })
 }
@@ -92,7 +95,8 @@ const captureDeps: CaptureDeps = {
 async function keepFactionLedger(dir: string, segmentId: string, source: LedgerSource): Promise<void> {
   try {
     const n = await writeFactionLedger(dir, segmentId, source)
-    logInfo(`[everquest-companion] log archive: kept ${n} faction line(s) of ${segmentId}`)
+    const how = n.fromEngine ? "from the engine's lines" : 'read from the log'
+    logInfo(`[everquest-companion] log archive: kept ${n.events} faction line(s) of ${segmentId} (${how})`)
   } catch (err) {
     logInfo(`[everquest-companion] log archive: the faction lines of ${segmentId} were not kept: ${(err as Error).message}`)
   }
@@ -103,6 +107,13 @@ const rotateDeps: RotateDeps = {
   factionLedger: keepFactionLedger,
   writeSegment,
   readSegment: (dir, id) => listSegments(dir).segments.find((s) => s.id === id) ?? null
+}
+
+/** One archive's deps: its ledger from the engine's lines for the captured bytes, when it has them. */
+function rotateDepsFor(segment: Segment, part: FactionLines | null): RotateDeps {
+  if (part === null) return rotateDeps
+  const engine = { bytes: segment.log.bytes, part }
+  return { ...rotateDeps, factionLedger: (dir, id, source) => keepFactionLedger(dir, id, { ...source, engine }) }
 }
 
 function freeBytes(dir: string): number | null {
@@ -380,7 +391,7 @@ export function rotateNow(): Promise<LogArchiveReply> {
     const dir = logArchiveDir()
     // No await from the capture's last check to the rename inside rotateLog: keep it that way.
     buckets.take()
-    const r = await rotateLog(a.logPath, dir, cap.segment, rotateDeps)
+    const r = await rotateLog(a.logPath, dir, cap.segment, rotateDepsFor(cap.segment, cap.factionLines))
     buckets.keep(dir, cap.segment.id, r.ok || r.logTouched)
     if (!r.ok && r.logTouched) notFinished = r.reason
     if (!r.ok) return reply(false, r.logTouched ? `Interrupted: ${r.reason}` : `Not archived: ${r.reason}`)

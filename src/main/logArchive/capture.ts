@@ -22,6 +22,7 @@
 
 import { CAPTURED_MODULES } from '../../shared/logArchive/modules'
 import type { SegmentSummary } from '../../shared/combat'
+import type { FactionLines } from '../../shared/factionLogEngine'
 import type { RespawnRow } from '../../shared/respawn'
 import { SEGMENT_VERSION, type Segment, type SegmentLog, type SegmentModule } from '../../shared/logArchive/segment'
 import { captureRead, readFailure } from './captureReads'
@@ -45,13 +46,21 @@ export interface CaptureDeps {
   snapshot: (module: string) => Promise<SegmentModule | null>
   /** Every fight's summary, uncapped (`capturedFights`), or null when the engine has none to give. */
   fights: () => Promise<SegmentSummary[] | null>
+  /**
+   * Every faction line the engine read (`factionLog/lines`), for the archive's faction ledger
+   * (factionLedgerFile.ts). Taken inside the pair, so it stands for the captured bytes; null, or a
+   * read that fails, only means the ledger is read from the log as before: never a refusal.
+   */
+  factionLines?: () => Promise<FactionLines | null>
   /** Every remembered mob's learned respawn rows, given the modules just taken; null when unread. */
   respawnHistory?: (modules: Record<string, SegmentModule>) => Promise<RespawnRow[] | null>
   readPrefix: (path: string, bytes: number) => Promise<SegmentLog>
   producedBy: () => { app: string; engine: string }
 }
 
-export type CaptureResult = { ok: true; segment: Segment } | { ok: false; reason: string }
+/** `factionLines`: the engine's faction lines for the segment's bytes, kept out of the segment (the
+ *  archive builds its ledger from them); null when the engine gave none. */
+export type CaptureResult = { ok: true; segment: Segment; factionLines: FactionLines | null } | { ok: false; reason: string }
 
 const TRIES = 4
 
@@ -86,13 +95,15 @@ interface Taken {
   modules: Record<string, SegmentModule>
   fights: SegmentSummary[] | null
   respawnHistory: RespawnRow[] | null
+  factionLines: FactionLines | null
 }
 
 /** The modules and the fights, inside the before/after pair. */
 async function takeAll(deps: CaptureDeps): Promise<Taken> {
   const modules = await snapshotAll(deps)
   const fights = await captureRead('the fight list', deps.fights())
-  return { modules, fights, respawnHistory: null }
+  const factionLines = (await deps.factionLines?.().catch(() => null)) ?? null
+  return { modules, fights, respawnHistory: null, factionLines }
 }
 
 /** The engine read nothing between the two health answers. */
@@ -156,7 +167,7 @@ export async function captureSegment(deps: CaptureDeps, expected?: Attached): Pr
     const log = await deps.readPrefix(a.logPath, before.mark?.offset ?? 0)
     const respawnHistory = await historyIfStill(deps, before, taken.modules)
     if (!stillAttached(deps, expected)) return CHANGED
-    return { ok: true, segment: toSegment(deps, a.character, log, { ...taken, respawnHistory }) }
+    return { ok: true, segment: toSegment(deps, a.character, log, { ...taken, respawnHistory }), factionLines: taken.factionLines }
   }
   return { ok: false, reason: 'the log kept growing while it was being read; try again in a quiet moment' }
 }

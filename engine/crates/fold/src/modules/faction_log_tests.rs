@@ -267,3 +267,41 @@ fn the_cursor_moves_on_a_faction_line_or_receipt_and_not_on_other_lines() {
     receipt(&mut m, 4, 4_000);
     assert!(m.published_seq() > before);
 }
+
+#[test]
+fn the_lines_part_is_every_line_kept_and_nothing_else_is_a_part() {
+    let mut m = FactionLogModule::new();
+    line(&mut m, 1, 1_000, "You have slain a rat!");
+    line(
+        &mut m,
+        2,
+        2_000,
+        "Your faction standing with Heretics has been adjusted by -5.",
+    );
+    receipt(&mut m, 3, 2_000);
+    line(
+        &mut m,
+        4,
+        3_000,
+        "Your faction standing with Ring of Scale could not possibly get any better.",
+    );
+    line(
+        &mut m,
+        5,
+        4_000,
+        "Your faction standing with heretics has been adjusted by (+12).",
+    );
+    let part = m.snapshot_part("lines").expect("the lines part");
+    assert_eq!(part["seq"], 5);
+    assert_eq!(
+        part["state"],
+        json!({
+            "firstTs": 1_000,
+            "names": ["Heretics", "Ring of Scale", "heretics"],
+            "lines": [[2_000, 0, -5], [3_000, 1, "high"], [4_000, 2, 12]],
+        })
+    );
+    assert_eq!(state(&m)["count"], 3, "the snapshot keeps its own shape");
+    assert!(m.snapshot_part("tail").is_none());
+    assert!(m.snapshot_part("").is_none());
+}
