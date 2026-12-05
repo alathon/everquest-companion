@@ -28,6 +28,7 @@ pub mod lifecycle;
 pub mod liverows;
 pub mod others;
 pub mod ownclock;
+pub mod ownpets;
 pub mod petcap;
 pub mod petnudge;
 pub mod poisons;
@@ -341,6 +342,8 @@ impl CombatEngine {
         if let Some(nudge) = st.pet_nudge.view(now) {
             out["petNudge"] = serde_json::to_value(nudge).unwrap_or(Value::Null);
         }
+        // Your live pets by name, for the Pets tab's "Your pets"; absent when you have none.
+        ownpets::put_own_pets(&mut out, &st.world);
         out
     }
 
