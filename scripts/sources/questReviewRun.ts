@@ -92,7 +92,7 @@ function countSignals(pages: readonly RunPage[]): Record<string, number> {
   return Object.fromEntries(Object.entries(out).sort((a, b) => b[1] - a[1]))
 }
 
-function readerTodo(c: Corpus, p: RunPage, outPath: string): Record<string, unknown> {
+function readerTodo(c: Corpus, p: RunPage, outPath: string, prior?: QuestReview): Record<string, unknown> {
   const ctx = pageContext(c, p.page, { signals: p.signals, audit: p.audit, today: today() }) as PageContext
   return {
     task: 'read',
@@ -107,7 +107,7 @@ function readerTodo(c: Corpus, p: RunPage, outPath: string): Record<string, unkn
     catalog: catalogView(ctx.catalog),
     rules: rulesView(ctx.rules),
     links: dedupe(linkTargets(ctx.wikitext)),
-    near: nearView(c, ctx.rules, ctx.wikitext),
+    near: nearView(c, ctx, prior),
     wikitextBytes: { trimmed: p.trimmedBytes, full: p.fullBytes },
     wikitext: trimForReader(ctx.wikitext, p.inNotes).text
   }
@@ -117,7 +117,7 @@ function writeReaderFiles(c: Corpus, read: readonly RunPage[], reuse: readonly R
   const w = workPaths(c.work)
   const items: BatchItem[] = read.map((p) => {
     const file = pageFile(w.todo, p.pageid)
-    const fileBytes = writeWorkFile(file, readerTodo(c, p, pageFile(w.out, p.pageid)))
+    const fileBytes = writeWorkFile(file, readerTodo(c, p, pageFile(w.out, p.pageid), reviews.get(p.pageid)))
     return { file, page: p.page, bytes: p.trimmedBytes, fullBytes: p.fullBytes, fileBytes }
   })
   for (const p of reuse) {

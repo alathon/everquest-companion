@@ -18,7 +18,8 @@ import { rulesHash } from './questReviewCompare'
 import type { Difference } from './questReviewCompare'
 import type { PageContext } from './questReviewDecide'
 import { checkWitness } from './questReviewSchema'
-import type { Witness } from './questReviewSchema'
+import type { ReadingFields, Witness } from './questReviewSchema'
+import { namesIn } from './questReviewValidate'
 import type { ReviewEra } from './questReviewSelect'
 import type { QuestReview } from './questReviewStore'
 import { linkTargets } from './questPage'
@@ -227,12 +228,20 @@ export function corpusIndexes(c: Corpus): NameIndexes {
 }
 
 /**
- * The work file's `near` (READER.md `spellings`): the names the rules read and the page links that our
- * data does not know, each with the records questResolve.ts `NameIndex.near` finds close to it. Absent
- * when there are none.
+ * The work file's `near` (READER.md `spellings`): the names the rules read, the infobox's, the page links and the names
+ * the page's stored review wrote (a reader copies a slip from the page's prose: "Seamus Felligan") that
+ * our data does not know, each with the records questResolve.ts `NameIndex.near` finds close to it.
+ * Absent when there are none.
  */
-export function nearView(c: Corpus, rules: QuestDetail, wikitext: string): NearName[] | undefined {
-  const near = nearNames(corpusIndexes(c), c.inputs, [...detailNames(rules), ...linkTargets(wikitext).map((name) => ({ name }))])
+export function nearView(c: Corpus, ctx: Pick<PageContext, 'rules' | 'wikitext' | 'catalog'>, prior?: QuestReview): NearName[] | undefined {
+  const { rules, wikitext, catalog: q } = ctx
+  const infobox = [
+    ...[q.giver, ...(q.relatedNpcs ?? [])].map((name) => ({ kind: 'npc' as const, name })),
+    ...[q.startZone, ...(q.relatedZones ?? [])].map((name) => ({ kind: 'zone' as const, name })),
+    ...[...(q.requiredItems ?? []), ...(q.rewards ?? []).map((r) => r.name)].map((name) => ({ kind: 'item' as const, name }))
+  ].filter((n): n is { kind: NearName['kind']; name: string } => n.name !== undefined && n.name.trim() !== '')
+  const stored = [prior?.override, prior?.reading].flatMap((f) => (f ? namesIn(f as ReadingFields) : [])).filter((n): n is { kind: NearName['kind']; name: string } => n.kind === 'item' || n.kind === 'npc' || n.kind === 'zone')
+  const near = nearNames(corpusIndexes(c), c.inputs, [...detailNames(rules), ...infobox, ...stored, ...linkTargets(wikitext).map((name) => ({ name }))])
   return near.length > 0 ? near : undefined
 }
 

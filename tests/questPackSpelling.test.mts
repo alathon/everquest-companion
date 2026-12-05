@@ -10,7 +10,7 @@ import { NameIndex, spellingClose, spellingKey, spellingWords, wordOrderKey, zon
 import { buildQuestItems, itemNameIndex, itemSpellingFix } from '../scripts/sources/questItemPack'
 import { buildQuestNpcs, npcSpellingFixes } from '../scripts/sources/questNpcPack'
 import { buildQuestNames } from '../scripts/sources/questNames'
-import { nameFold, withFixedNames } from '../scripts/sources/questPack'
+import { nameFold, nameIndexes, nearNames, withFixedNames } from '../scripts/sources/questPack'
 import { compareReading, rulesHash } from '../scripts/sources/questReviewCompare'
 import { applyQuestReviews, overrideFrom } from '../scripts/sources/questReviewStore'
 import type { QuestReview } from '../scripts/sources/questReviewStore'
@@ -225,4 +225,20 @@ test('in-our-data checks fold as the pack does: a faction by its squash, a zone 
   const ix = { item: new NameIndex<string>((v) => v), npc: new NameIndex<string>((v) => v), zone: zoneNameIndex([{ name: 'North Qeynos' }]) }
   assert.equal(recordsOf(names).zone('Qeynos North'), false)
   assert.equal(recordsOf(names, ix).zone('Qeynos North'), true)
+})
+
+test("near names: a name no step finds gets its close records; a known name or a group gets none", () => {
+  const items = { "sleeper's key": { page: "Sleeper's Key", name: "Sleeper's Key" } }
+  const mobs = [mob('Shamus Felligan'), mob('A gnoll (Blackburrow)', { name: 'a gnoll' }), mob('A gnoll (Qeynos Hills)', { name: 'a gnoll' })]
+  const names = buildQuestNames({ itemTitles: [], items, mobs, redirects: [], questPages: ['Goblin Caster Necklace'] })
+  const ix = nameIndexes({ items, mobs, names })
+  const near = nearNames(ix, { names }, [
+    { kind: 'npc', name: 'Seamus Felligan' },
+    { kind: 'npc', name: 'Shamus Felligan' },
+    { kind: 'npc', name: 'gnolls' },
+    { kind: 'item', name: 'Sleepers Key' },
+    { name: 'Seamus Felligan' },
+    { name: 'Goblin Caster Necklace' }
+  ])
+  assert.deepEqual(near, [{ kind: 'npc', page: 'Seamus Felligan', records: ['Shamus Felligan'] }])
 })

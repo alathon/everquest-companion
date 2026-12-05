@@ -172,7 +172,9 @@ export function nearMisses(inp: QuestPackInputs, list: readonly Unresolved[]): N
   return list.flatMap((u): NearMiss[] => {
     if (u.kind === 'faction' || NOT_MISSPELT.has(u.why)) return []
     const records = ix[u.kind].near(u.name).map((r) => r.name)
-    return records.length === 0 ? [] : [{ kind: u.kind, name: u.name, records, quests: u.quests }]
+    // a name only the infobox writes (giver, related NPCs) is the catalog's: its page is the quest to read
+    const quests = u.quests.length > 0 ? u.quests : inp.quests.filter((q) => [q.giver, ...(q.relatedNpcs ?? []), q.startZone, ...(q.relatedZones ?? []), ...(q.requiredItems ?? [])].includes(u.name)).map((q) => q.page)
+    return records.length === 0 ? [] : [{ kind: u.kind, name: u.name, records, quests }]
   })
 }
 
