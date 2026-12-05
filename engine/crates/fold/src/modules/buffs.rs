@@ -199,8 +199,8 @@ impl BuffsModule {
         }
     }
 
-    /// Anchors attribute a landing to its caster. A unique beneficial self landing can also prove
-    /// the buff without a known source; third-party broadcasts still require an anchor.
+    /// Cast-anchored attribution: a landing emote is a broadcast naming no caster, so without an
+    /// anchor a stranger's buff would bind as ours. A refusal means the landing produces nothing.
     fn on_buff_apply(&mut self, ev: &Event, core: &mut BuffsCore) {
         let cands = candidates_of(ev);
         let target = ev.str(Key::Target).unwrap_or_default();

@@ -211,8 +211,6 @@ pub const PERMANENT_ILLUSION: &str = "permanent illusion";
 pub const SELF_KEY: &str = "self";
 /// The sentinel caster key for your own cast.
 pub const SELF_CASTER: &str = "self";
-/// An observed self buff without evidence of its caster. Spaces cannot name an EQ character.
-pub const UNKNOWN_CASTER: &str = "Unknown source";
 
 /// Instance-key separator: a NUL, which can never appear in a spell or entity name.
 const SEP: char = '\0';

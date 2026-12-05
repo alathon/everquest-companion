@@ -250,8 +250,7 @@ export interface ActiveBuff {
   count?: number
   /**
    * WHOSE cast this is: absent for your own (the overwhelming case), else the allowlisted external
-   * caster's name, or `Unknown source` for a confirmed self buff with no cast anchor
-   * (shared/buffTrust.ts). Unknown-source rows do not teach duration samples. Countdowns are keyed by caster: a duration
+   * caster's name (shared/buffTrust.ts). It is what the row's countdown is keyed on — a duration
    * is a fact about a caster's AAs and focus, so their estimate is theirs and never pooled with
    * yours (JOS-140 ruling 4).
    */
