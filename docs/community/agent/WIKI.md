@@ -51,6 +51,15 @@ long gap. How to refresh the app's copy of the wiki: `DATA_REFRESH.md`.
       gave one, else the raw name, first letter upper-cased (`a gnoll pup` is stored and asked as
       `A gnoll pup`). The app reads it on mob pages, behind a switch (since 2026-11-29,
       `requirements/drop-db-submit.md`, `src/main/wikiDrops.ts`).
+    - Audit 2026-12-04 (9 ledgered reads; `ObservationPayload.php`, `DropObservationSummary.php`
+      read as data): all 42,432 rows were `instance: unknown` (0 normal, 0 raid: no tool sent
+      either). The subject is never tier-stripped by the wiki: an untitled `X +2` is its own
+      entry (red link), hence the app's base-name `item` since then. A title holding any of
+      `[]{}<>|#~:` or a leading `.` rejects the whole event (`invalid-title`); `clientVersion` is
+      at most 40 characters. Public detail rows hold observedAt, receivedAt, quantity, source and
+      a consented characterName only: no client, account or version, so a row cannot be tied to
+      a tool, except that a report observed weeks before it was received is a Companion backlog
+      (Eye of Zomm sends live lines only).
     - Our app (2026-11-28, measured on the owner's install): one submit every 60 s, not 30 s
       (`drain.ts` books `nextAttemptAt` 30 s after the send ends, so the next 30 s tick is a few
       ms early and waits), so 60 batches an hour, half the limit; the card's "minutes to go"

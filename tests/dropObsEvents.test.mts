@@ -4,7 +4,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { batchIdFor, itemTier, KILL_ID_PREFIX, killEvent, nextBatch, obsEvent, obsEvents, type LootRowIn } from '../src/main/dropObs/events'
+import { batchIdFor, instanceOf, itemBaseName, itemTier, KILL_ID_PREFIX, killEvent, nextBatch, obsEvent, obsEvents, type LootRowIn } from '../src/main/dropObs/events'
 
 const NOW = Date.parse('2026-11-23T12:00:00.000Z')
 const TS = Date.parse('2026-11-20T03:04:05.000Z')
@@ -42,12 +42,55 @@ test('A ROW BECOMES THIS EVENT: keys in order, ms-precision UTC, the item as the
   assert.ok(!JSON.stringify(e).includes('Primitive'), 'no character name, ever')
 })
 
-test('a tiered item carries its tier beside its own name; a stack carries its count', () => {
+test('itemBaseName drops the +N tail (with or without (Exaltation)), keeps the case, and leaves every other name alone', () => {
+  assert.equal(itemBaseName('Fine Steel Rapier +2'), 'Fine Steel Rapier')
+  assert.equal(itemBaseName('Thick Banded Belt +10'), 'Thick Banded Belt')
+  assert.equal(itemBaseName('Thick Banded Belt +3 (Exaltation)'), 'Thick Banded Belt')
+  assert.equal(itemBaseName('Thick Banded Belt +11'), 'Thick Banded Belt +11', 'not a tier: the name as it is')
+  assert.equal(itemBaseName('Bone Chips'), 'Bone Chips')
+  assert.equal(itemBaseName('+2'), '+2')
+})
+
+test('A TIERED ITEM GOES AS ITS BASE NAME, the tier beside it (2026-12-04): the wiki files an untitled report under the raw name', () => {
   const e = obsEvent(row({ item: 'Shin Greaves +2', count: 4, disposition: 'sold' }), ctx, 0)
-  assert.equal(e?.item, 'Shin Greaves +2')
+  assert.equal(e?.item, 'Shin Greaves')
   assert.equal(e?.tier, 2)
   assert.equal(e?.quantity, 4)
   assert.deepEqual(Object.keys(e ?? {}).slice(7, 9), ['quantity', 'tier'])
+  // Every tier of an item with no certain page is one entry on the wiki, as tier 0 already was.
+  const tiers = ['Fine Steel Rapier', 'Fine Steel Rapier +1', 'Fine Steel Rapier +4'].map((item) => obsEvent(row({ item }), ctx, 0))
+  assert.deepEqual(tiers.map((t) => t?.item), ['Fine Steel Rapier', 'Fine Steel Rapier', 'Fine Steel Rapier'])
+  assert.deepEqual(tiers.map((t) => t?.tier), [undefined, 1, 4])
+  assert.equal(new Set(tiers.map((t) => t?.id)).size, 3, 'still three reports: the ID hashes the row as the log spelled it')
+})
+
+test('INSTANCE (2026-12-04): raid only for a - Group / - Solo line in the six raid-instance zones; unknown otherwise, never normal', () => {
+  for (const zone of [
+    'The Plane of Hate - Group 4 (Refined)',
+    'The Plane of Hate - Group',
+    'The Plane of Fear - Solo 4 (Refined)',
+    'The Plane of Fear - Group 1 (Awakened)',
+    "Nagafen's Lair - Group 3 (Fused)",
+    'The Permafrost Caverns - Group 2 (Adaptive)',
+    'The Ruins of Old Paineel - Group',
+    'Kedge Keep - Group 1 (Awakened)'
+  ]) assert.equal(instanceOf(zone), 'raid', zone)
+  for (const zone of [
+    'The Plane of Hate 4 (Refined)',
+    "Nagafen's Lair",
+    'Permafrost Keep',
+    'Kedge Keep 4 (Refined)',
+    'Befallen - Group 4 (Refined)',
+    'The Ruins of Old Guk',
+    'New Sebilis Expedition',
+    'Neriak - Commons',
+    'Befallen',
+    ''
+  ]) assert.equal(instanceOf(zone), 'unknown', zone)
+  assert.equal(obsEvent(row({ zone: 'The Plane of Hate - Group 4 (Refined)' }), ctx, 0)?.instance, 'raid')
+  assert.equal(obsEvent(row({ zone: 'The Plane of Hate 4 (Refined)' }), ctx, 0)?.instance, 'unknown')
+  assert.equal(killEvent({ ts: TS, npc: 'Innoruuk', zone: 'The Plane of Hate - Group 4 (Refined)' }, ctx, 0)?.instance, 'raid')
+  assert.equal(killEvent({ ts: TS, npc: 'a forsaken revenant', zone: 'The Plane of Hate 4 (Refined)' }, ctx, 0)?.instance, 'unknown')
 })
 
 test('NOT SENT: destroyed, Reward Chest, no source, a player corpse, no zone, a count out of range, a future stamp', () => {
@@ -112,6 +155,7 @@ test('a batch holds at most 100 events and fits the byte limit; its ID is a hash
 test('the zone is the place, never the instance tier: every tier reports under the wiki zone', () => {
   for (const zone of ['Befallen 4 (Refined)', 'Befallen (Awakened)', 'Befallen']) assert.equal(obsEvent(row({ zone }), ctx, 0)?.zone, 'Befallen', zone)
   assert.equal(obsEvent(row({ zone: 'The Plane of Hate - Group 4 (Refined)' }), ctx, 0)?.zone, 'The Plane of Hate')
+  assert.equal(obsEvent(row({ zone: 'The Plane of Hate - Group 4 (Refined)' }), ctx, 0)?.instance, 'raid', 'the raid instance is said in instance')
 })
 
 // ---- 2026-11-29: kill events, wiki titles, the catalog version (requirements row of that date) ----

@@ -9,6 +9,12 @@
 // corpse or a player slain (the player's own characters and the group's members), a row folded before
 // the log reached a zone line. No `characterName`, ever.
 //
+// WHAT EACH FIELD SAYS (2026-12-04 audit, requirements row of that date): the zone without its
+// instance tail; `instance` is `raid` only where the zone line names a raid instance for certain
+// (`instanceOf`), else `unknown`, never `normal`; a tiered item goes as its base name with the tier
+// in `tier` (`itemBaseName`), because the wiki files a report with no `itemTitle` under the raw name
+// and would give every tier its own entry.
+//
 // IDS ARE DETERMINISTIC, so a resend after a reinstall is the same report on the wiki's side, never a
 // second one: `eqc-` (loot) or `eqck-` (kill) + the first 40 hex of sha256 over the row's own facts
 // and its place among identical rows at the same instant (EQ stamps to the second; three bone chips
@@ -20,6 +26,7 @@
 import { createHash } from 'node:crypto'
 import type { LootEvent } from '../../shared/types'
 import { zoneBaseName } from '../../shared/gapWikiZone'
+import { zoneShortName } from '../../shared/zones'
 import type { TitleResolver } from './titles'
 
 /** One `loot` module row as the engine serves it (engine/crates/fold/src/modules/loot.rs). */
@@ -31,6 +38,9 @@ export interface KillRowIn {
   npc: string
   zone: string
 }
+
+/** Schema 1's instance: the wiki keeps each apart. The app sends `raid` or `unknown` (instanceOf). */
+export type ObsInstance = 'normal' | 'raid' | 'unknown'
 
 /** A schema 1 loot event, keys in the order they are sent. The `*Title` fields and
  *  `catalogVersion` are omitted (never null) when there is none. */
@@ -47,7 +57,7 @@ export interface LootObsEvent {
   itemTitle?: string
   quantity: number
   tier?: number
-  instance: 'unknown'
+  instance: ObsInstance
   sourceKind: 'explicit-corpse'
   catalogVersion?: string
 }
@@ -63,7 +73,7 @@ export interface KillObsEvent {
   npc: string
   npcTitle?: string
   quantity: 1
-  instance: 'unknown'
+  instance: ObsInstance
   sourceKind: 'kill-line'
   catalogVersion?: string
 }
@@ -102,10 +112,45 @@ const FUTURE_SLACK_MS = 60_000
 
 const REWARD_CHEST = 'reward chest'
 
+/** The name, then a ` +N` tier tail (0..10), with or without ` (Exaltation)`. */
+const TIER_TAIL = /^(.+?)\s*\+(10|[0-9])(?:\s*\(Exaltation\))?$/i
+
 /** `Shin Greaves +2` → 2; `Shin Greaves +3 (Exaltation)` → 3; anything else → null. Tiers run 0..10. */
 export function itemTier(item: string): number | null {
-  const m = /^(.+?)\s*\+(10|[0-9])(?:\s*\(Exaltation\))?$/i.exec(item.trim())
+  const m = TIER_TAIL.exec(item.trim())
   return m !== null && m[1].trim() !== '' ? Number(m[2]) : null
+}
+
+/** `Shin Greaves +2` → `Shin Greaves`: the name every tier shares, case kept; the name itself when it
+ *  has no tier. The wiki keeps a report with no `itemTitle` under this raw name and never strips a
+ *  tier, so a ` +N` here would file each tier as an item of its own (a red link). No item page title
+ *  ends in ` +N` (items.json, 2026-12-04). */
+export function itemBaseName(item: string): string {
+  const m = TIER_TAIL.exec(item.trim())
+  return m !== null && m[1].trim() !== '' ? m[1].trim() : item.trim()
+}
+
+/** ` - Group` / ` - Solo` in a zone line: instance selection (`The Plane of Hate - Group 4 (Refined)`). */
+const SOLO_GROUP = /\s-\s*(?:Solo|Group)\b/i
+
+/**
+ * The zones whose ` - Group` / ` - Solo` line is the RAID instance, by the zone table's map stem
+ * (shared/zones.ts): Permafrost (`The Permafrost Caverns`), Nagafen's Lair, the Planes of Fear and
+ * Hate, Old Paineel, Kedge Keep. MEASURED.md "Places of a zone" (correction of 2026-11-29): Vox,
+ * Nagafen, Cazic-Thule and Innoruuk died there in 92 of 99 stays and never in a plain version, and
+ * none of the 99 printed a crawl completion; every ` - Group` / ` - Solo` line in the owner's logs
+ * (Aug 12 to Dec 4) is in one of these six. Elsewhere the same tail may be a Dungeon Crawl.
+ */
+const RAID_INSTANCE_ZONES: ReadonlySet<string> = new Set(['permafrost', 'soldungb', 'fearplane', 'hateplane', 'hole', 'kedge'])
+
+/**
+ * The report's `instance` from the zone line it was made in: `raid` when the line names one of the
+ * raid instances above, else `unknown`. Never `normal`: the wiki keeps normal, raid and unknown apart,
+ * so calling the open world `normal` would split every mob's reports from the `unknown` ones already
+ * there (requirements, 2026-12-04: the owner's call).
+ */
+export function instanceOf(zoneLine: string): ObsInstance {
+  return SOLO_GROUP.test(zoneLine) && RAID_INSTANCE_ZONES.has(zoneShortName(zoneLine) ?? '') ? 'raid' : 'unknown'
 }
 
 const sha = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex')
@@ -135,8 +180,10 @@ function quantityOf(row: LootRowIn): number | null {
 export function obsEvent(row: LootRowIn, ctx: EventContext, occurrence: number): LootObsEvent | null {
   const npc = corpseOf(row, ctx.players)
   // The place, never the instance: the log's `Befallen 4 (Refined)` is the wiki's `Befallen`, so
-  // every tier's reports land on the one zone the mob's page names (shared/gapWikiZone.ts).
-  const zone = zoneBaseName(clean(row.zone ?? ''))
+  // every tier's reports land on the one zone the mob's page names (shared/gapWikiZone.ts). A raid
+  // instance is said in `instance` instead.
+  const zoneLine = clean(row.zone ?? '')
+  const zone = zoneBaseName(zoneLine)
   const item = clean(row.item)
   const quantity = quantityOf(row)
   const server = clean(ctx.server)
@@ -156,12 +203,13 @@ export function obsEvent(row: LootRowIn, ctx: EventContext, occurrence: number):
     ...optional('zoneTitle', t.zone(zone)),
     npc,
     ...optional('npcTitle', t.npc(npc, zone)),
-    item,
+    // The tier rides in `tier`; the ID above still hashes the row's own spelling.
+    item: itemBaseName(item),
     ...optional('itemTitle', t.item(item)),
     quantity,
     // Omitted, never null, when the name carries no tier (the spec: a default null changes hashes).
     ...(tier !== null ? { tier } : {}),
-    instance: 'unknown',
+    instance: instanceOf(zoneLine),
     sourceKind: 'explicit-corpse',
     ...optional('catalogVersion', catalogVersionOf(ctx))
   }
@@ -184,7 +232,8 @@ function catalogVersionOf(ctx: EventContext): string | undefined {
 /** The kill's event, or null when it is not sent. `occurrence`: identical kills before it at its ts. */
 export function killEvent(row: KillRowIn, ctx: EventContext, occurrence: number): KillObsEvent | null {
   const npc = clean(row.npc)
-  const zone = zoneBaseName(clean(row.zone))
+  const zoneLine = clean(row.zone)
+  const zone = zoneBaseName(zoneLine)
   const server = clean(ctx.server)
   if (npc === '' || zone === '' || server === '') return null
   if (ctx.players.has(npc.toLowerCase())) return null
@@ -203,7 +252,7 @@ export function killEvent(row: KillRowIn, ctx: EventContext, occurrence: number)
     npc,
     ...optional('npcTitle', t.npc(npc, zone)),
     quantity: 1,
-    instance: 'unknown',
+    instance: instanceOf(zoneLine),
     sourceKind: 'kill-line',
     ...optional('catalogVersion', catalogVersionOf(ctx))
   }
