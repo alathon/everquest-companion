@@ -23,6 +23,7 @@
 
 import type { MobFactionHit } from './mobFactionAmounts'
 import { byRaiseBest, levelSpan, onePerName, type RaiseKill } from './quests/questFactionRaise'
+import { factionNameKey } from './outputs/factions'
 import { factionSquash, isIgnored } from './quests/questMarks'
 import type { SortValue } from './tableSort'
 
@@ -59,21 +60,35 @@ export function careReader(rows: readonly CareRow[], ignored: ReadonlySet<string
   }
 }
 
-/** One other faction a kill moves, coloured: a gain, a loss you care about, or a muted loss. */
+/** One other faction a kill moves: a gain, a loss you care about, or a loss that costs you nothing. */
 export interface KillSide {
   faction: string
+  /** `factionNameKey(faction)`: what an Ignore click on it flips (the receipts' key) */
+  key: string
   /** "+10", "−30..−10", "−?", a trailing "?" when the page marks it a guess */
   words: string
+  /** the amounts the page states, low to high (signed); absent when it states none */
+  span?: { lo: number; hi: number }
   tone: 'gain' | 'loss' | 'mute'
   /** the hover: why a loss is muted, or your standing on one that is not */
   why: string
+}
+
+/** One faction a family moves: how many of its mobs move it, and the amounts across them. */
+export interface FamilySide {
+  faction: string
+  key: string
+  tone: KillSide['tone']
+  /** the one amount every mob states ("−30"), the range across them ("−30..−5"), or the sign and "?" */
+  words: string
+  mobs: number
 }
 
 /** One mob on the Kills table. */
 export interface FactionKill extends Omit<RaiseKill, 'hits'> {
   /** the highest level the page states; null when it states none */
   hi: number | null
-  /** every other faction it moves: the losses you care about first, then the muted ones, then the gains */
+  /** EVERY other faction it moves, in a quest receipt's order: the gains, then the losses, each in page order */
   sides: KillSide[]
   /** how many of its losses land on a faction you care about */
   losses: number
@@ -90,23 +105,23 @@ function hitWords(hit: MobFactionHit): string {
   return (lo === hi ? signed(lo) : `${signed(lo)}..${signed(hi)}`) + guess
 }
 
-const TONE_ORDER = { loss: 0, mute: 1, gain: 2 } as const
+/** A receipt's order (owner, 2026-12-04: list every faction "like quests do"): gains first, then losses. */
+const gainsFirst = (a: { tone: KillSide['tone'] }, b: { tone: KillSide['tone'] }): number => Number(a.tone !== 'gain') - Number(b.tone !== 'gain')
 
 function sidesOf(k: RaiseKill, care: (faction: string) => Care): KillSide[] {
   return k.hits
     .map(({ faction, hit }): KillSide => {
-      if (hit.side === 'raises') return { faction, words: hitWords(hit), tone: 'gain', why: 'also raised' }
+      const base = {
+        faction,
+        key: factionNameKey(faction),
+        words: hitWords(hit),
+        ...(hit.min === undefined || hit.max === undefined ? {} : { span: { lo: Math.min(hit.min, hit.max), hi: Math.max(hit.min, hit.max) } })
+      }
+      if (hit.side === 'raises') return { ...base, tone: 'gain', why: 'also raised' }
       const c = care(faction)
-      return { faction, words: hitWords(hit), tone: c.tone, why: c.why }
+      return { ...base, tone: c.tone, why: c.why }
     })
-    .sort((a, b) => TONE_ORDER[a.tone] - TONE_ORDER[b.tone])
-}
-
-/** A side list as a cell draws it: every loss you care about, then the first `quiet` others; the rest for a hover. */
-export function sidesShown<T extends { tone: KillSide['tone'] }>(sides: readonly T[], quiet = 2): { shown: T[]; rest: T[] } {
-  const loud = sides.filter((s) => s.tone === 'loss')
-  const others = sides.filter((s) => s.tone !== 'loss')
-  return { shown: [...loud, ...others.slice(0, quiet)], rest: others.slice(quiet) }
+    .sort(gainsFirst)
 }
 
 /** Where the "Around my level" switch is remembered (a promise to every install: never rename). */
@@ -173,8 +188,9 @@ export interface KillGroup {
   hi: number | null
   /** the zones, in best-first order, each once */
   zones: string[]
-  /** every other faction the family moves, with how many of its mobs move it: losses you care about first */
-  sides: { faction: string; tone: KillSide['tone']; mobs: number }[]
+  /** EVERY other faction the family moves, with how many of its mobs move it: the gains, then the losses,
+   *  each most mobs first */
+  sides: FamilySide[]
   /** how many factions you care about the family lowers */
   losses: number
 }
@@ -240,16 +256,32 @@ function levelRange(kills: readonly FactionKill[]): { lo: number | null; hi: num
 }
 
 /** Every other faction a family moves, with how many of its mobs move it: losses you care about first. */
-function familySides(kills: readonly FactionKill[]): KillGroup['sides'] {
-  const counts = new Map<string, { faction: string; tone: KillSide['tone']; mobs: number }>()
+/** The amount a family moves one faction by: the one every mob states, the range across them, or the sign and "?". */
+function familyWords(sides: readonly KillSide[]): string {
+  const words = new Set(sides.map((s) => s.words))
+  const [only] = words
+  if (words.size === 1 && only !== undefined) return only
+  const spans = sides.flatMap((s) => (s.span === undefined ? [] : [s.span]))
+  const up = sides[0]?.tone === 'gain'
+  if (spans.length < sides.length) return up ? '+?' : '−?'
+  return hitWords({ side: up ? 'raises' : 'lowers', min: Math.min(...spans.map((x) => x.lo)), max: Math.max(...spans.map((x) => x.hi)) })
+}
+
+function familySides(kills: readonly FactionKill[]): FamilySide[] {
+  const by = new Map<string, KillSide[]>()
   // each faction once per mob: a page that lists one faction twice is still one mob that moves it
   for (const s of kills.flatMap((k) => [...new Map(k.sides.map((x) => [`${x.tone}:${factionSquash(x.faction)}`, x])).values()])) {
     const at = `${s.tone}:${factionSquash(s.faction)}`
-    const c = counts.get(at)
-    if (c === undefined) counts.set(at, { faction: s.faction, tone: s.tone, mobs: 1 })
-    else c.mobs++
+    const list = by.get(at)
+    if (list === undefined) by.set(at, [s])
+    else list.push(s)
   }
-  return [...counts.values()].sort((a, b) => TONE_ORDER[a.tone] - TONE_ORDER[b.tone] || b.mobs - a.mobs || a.faction.localeCompare(b.faction))
+  return [...by.values()]
+    .flatMap((list): FamilySide[] => {
+      const first = list[0]
+      return first === undefined ? [] : [{ faction: first.faction, key: first.key, tone: first.tone, words: familyWords(list), mobs: list.length }]
+    })
+    .sort((a, b) => gainsFirst(a, b) || b.mobs - a.mobs || a.faction.localeCompare(b.faction))
 }
 
 function finishGroup(d: Draft): KillGroup {

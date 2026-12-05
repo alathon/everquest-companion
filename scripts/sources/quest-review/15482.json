@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The Human Head identifies as 'Lyda's Head' (misspelled on the page); the step uses the item name. The page's required-faction line names no faction. The page spells the NPC two ways: 'Tani N'Mar' in the hail line and 'Tani N`Mar' everywhere else.",
+  "note": "The Required Faction line names no faction, so the Amiable requirement is not tied to one.",
   "override": {
     "factionGates": [
       {
@@ -18,56 +18,56 @@
     ],
     "steps": [
       {
-        "id": "f9f7fc96",
+        "id": "4b173e90",
         "kind": "talk",
         "npc": "Tani N`Mar",
         "order": 0,
         "part": "Walkthrough",
-        "say": "I am new to the Hall.",
-        "text": "Hail Tani N`Mar and say you are new to the Hall",
-        "zone": "Neriak"
-      },
-      {
-        "id": "04381e0f",
-        "kind": "talk",
-        "npc": "Tani N`Mar",
-        "order": 1,
-        "part": "Walkthrough",
-        "say": "I am ready to venture to Freeport.",
-        "text": "Tell Tani N`Mar you are ready to venture to Freeport",
-        "zone": "Neriak"
+        "say": "I am new to the Hall. I am ready to venture to Freeport.",
+        "text": "Talk to Tani N`Mar and say you are new to the Hall",
+        "zone": "Neriak Third Gate"
       },
       {
         "id": "3817d066",
         "kind": "travel",
-        "order": 2,
+        "order": 1,
         "part": "Walkthrough",
         "role": "action",
         "text": "Find a way to the port of Freeport",
         "zone": "East Freeport"
       },
       {
-        "id": "119b5af5",
+        "id": "44185fc8",
         "kind": "talk",
+        "note": "around the corner from the Seafarer's Roost on the south side of the East Freeport harbor, between 9 PM and 5 AM.",
         "npc": "Giz Dinree",
-        "order": 3,
+        "order": 2,
         "part": "Walkthrough",
-        "say": "I was sent by Tani",
-        "text": "Find Giz Dinree around the corner from the Seafarer's Roost between 9 PM and 5 AM and say Tani sent you",
+        "say": "Tani sent me. I was sent by Tani.",
+        "text": "Find Giz Dinree and say you were sent by Tani",
         "zone": "East Freeport"
       },
       {
-        "id": "3bf375d5",
+        "id": "00e50ca4",
         "kind": "kill",
+        "note": "spawns at 9pm in front of the bar on the second floor of the Seafarer's Roost",
         "npc": "Lyda Nasin",
-        "order": 4,
+        "order": 3,
         "part": "Walkthrough",
         "receives": [
           "Human Head"
         ],
-        "text": "Kill Lyda Nasin at 9pm in front of the bar on the second floor of the Seafarer's Roost",
+        "text": "Kill Lyda Nasin",
         "warn": "there is a high level Ogre right inside during the day that is KOS to Dark Elves",
         "zone": "East Freeport"
+      },
+      {
+        "id": "d0041c09",
+        "kind": "travel",
+        "order": 4,
+        "part": "Walkthrough",
+        "text": "Take the Human Head to Neriak Third Gate",
+        "zone": "Neriak Third Gate"
       },
       {
         "factions": [
@@ -102,16 +102,17 @@
             "item": "Human Head"
           }
         ],
-        "id": "a048ef40",
+        "id": "566f463b",
         "kind": "give",
+        "note": "You receive the Cinctured Whip and 7-10 silver.",
         "npc": "Tani N`Mar",
         "order": 5,
         "part": "Walkthrough",
         "receives": [
           "Cinctured Whip"
         ],
-        "text": "Take the Human Head to Tani N`Mar in Neriak Third Gate; she gives the Cinctured Whip",
-        "zone": "Neriak"
+        "text": "Hand the Human Head to Tani N`Mar",
+        "zone": "Neriak Third Gate"
       }
     ]
   },
@@ -134,26 +135,16 @@
     "pageRev": 174581,
     "prereqQuests": [],
     "problems": [
-      "The Human Head identifies as 'Lyda's Head' (misspelled on the page); the step uses the item name.",
-      "The page's required-faction line names no faction.",
-      "The page spells the NPC two ways: 'Tani N'Mar' in the hail line and 'Tani N`Mar' everywhere else."
+      "The Required Faction line names no faction, so the Amiable requirement is not tied to one."
     ],
     "steps": [
       {
         "kind": "talk",
         "npc": "Tani N`Mar",
         "part": "Walkthrough",
-        "say": "I am new to the Hall.",
-        "text": "Hail Tani N`Mar and say you are new to the Hall",
-        "zone": "Neriak"
-      },
-      {
-        "kind": "talk",
-        "npc": "Tani N`Mar",
-        "part": "Walkthrough",
-        "say": "I am ready to venture to Freeport.",
-        "text": "Tell Tani N`Mar you are ready to venture to Freeport",
-        "zone": "Neriak"
+        "say": "I am new to the Hall. I am ready to venture to Freeport.",
+        "text": "Talk to Tani N`Mar and say you are new to the Hall",
+        "zone": "Neriak Third Gate"
       },
       {
         "kind": "travel",
@@ -164,22 +155,30 @@
       },
       {
         "kind": "talk",
+        "note": "around the corner from the Seafarer's Roost on the south side of the East Freeport harbor, between 9 PM and 5 AM.",
         "npc": "Giz Dinree",
         "part": "Walkthrough",
-        "say": "I was sent by Tani",
-        "text": "Find Giz Dinree around the corner from the Seafarer's Roost between 9 PM and 5 AM and say Tani sent you",
+        "say": "Tani sent me. I was sent by Tani.",
+        "text": "Find Giz Dinree and say you were sent by Tani",
         "zone": "East Freeport"
       },
       {
         "kind": "kill",
+        "note": "spawns at 9pm in front of the bar on the second floor of the Seafarer's Roost",
         "npc": "Lyda Nasin",
         "part": "Walkthrough",
         "receives": [
           "Human Head"
         ],
-        "text": "Kill Lyda Nasin at 9pm in front of the bar on the second floor of the Seafarer's Roost",
+        "text": "Kill Lyda Nasin",
         "warn": "there is a high level Ogre right inside during the day that is KOS to Dark Elves",
         "zone": "East Freeport"
+      },
+      {
+        "kind": "travel",
+        "part": "Walkthrough",
+        "text": "Take the Human Head to Neriak Third Gate",
+        "zone": "Neriak Third Gate"
       },
       {
         "factions": [
@@ -215,13 +214,14 @@
           }
         ],
         "kind": "give",
+        "note": "You receive the Cinctured Whip and 7-10 silver.",
         "npc": "Tani N`Mar",
         "part": "Walkthrough",
         "receives": [
           "Cinctured Whip"
         ],
-        "text": "Take the Human Head to Tani N`Mar in Neriak Third Gate; she gives the Cinctured Whip",
-        "zone": "Neriak"
+        "text": "Hand the Human Head to Tani N`Mar",
+        "zone": "Neriak Third Gate"
       }
     ]
   },

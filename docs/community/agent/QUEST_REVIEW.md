@@ -90,6 +90,23 @@ Checklist form: the `quest-review` skill (`.claude/skills/quest-review/SKILL.md`
     `finish` failed validate-data on four 121 to 148 character notes (a reader note joined to a triaged tip), the
     reason for `NOTE_MAX`. Tokens (subagent totals, input and output, every turn): Haiku 386k (two batches 179k and
     157k, the Polar Bear retry 50k), Sonnet 140k (one batch of 3); `prepare` estimated 42k of reader wikitext.
+  - Owner rulings on that run (2026-12-04, via the coordinator): /loc and place lines stay as notes; a note of two
+    facts up to `NOTE_MAX` is fine; Blessed Oil's Whysia Flock step stays; read again the pages the filter still cut.
+  - The follow-up run (2026-12-04, branch `quest-story-reread-1204`): the 21 pages where the filter still cut story
+    (Aenia and Behroe, Bard Mail, Bard Reports, Blessed Oil, Cat Courier, Chalice of Conquest Quest, Cheslin's
+    Illusion Cards, Coldain Ring Quests, Collier's Weapon Treatment, Death of Lyda Nasin, Eye of Stormhammer,
+    Mechanical Net Delivery, Neonate Cowardice, Piranha Hunting, both Pixie Dust (Kelethin) pages, Putrid
+    Skeletons, Reebo's Carrots, Rogue Redemption, Series C Black Boxes, The Lottery Ticket): 21 overrides (17
+    additive, 4 judged), 0 flagged, only these pages changed. The filter now cuts 3 sentences in the whole pack (34
+    before), all hand-backs on the two checklist pages (Coldain Ring Quests, Mechanical Net Delivery), whose paired
+    steps keep the rules' text. Notes 12 -> 163 on the 21 (rewards "You receive 11 copper", places, spawn times).
+    Lost: Eye of Stormhammer's "Kill some Crushbone Orcs to prove your worth to Tylfon" (the page has it only as
+    Tylfon's words; the reader named the doubt in `problems` and wrote no step). Tokens: Haiku 545k (batches 165k,
+    276k, 104k), Sonnet 207k (one batch of 4); `prepare` estimated 64k of reader wikitext.
+  - The owner put that step back (2026-12-04, "it's a real act"): an owner override of Eye of Stormhammer, that
+    reading's steps plus "Kill some Crushbone Orcs to prove your worth to Tylfon" before the Gem of Tunare ask (the
+    store's first owner override). validate-data's `stepsFrom` list then gained `owner` and `log` (it had only
+    checklist / walkthrough / ai, though `QuestStepsFrom` and the screen already took them).
 - The danger mark means something that can hurt the player (owner, 2026-12-02). Every `warn`, rule or
   reading, is triaged on the final steps (`questWarnTriage.ts`, run by `withPageFacts`): it stays only
   in a shape of a closed list (an attack, aggro, KOS, being killed, guards that assist; items lost,

@@ -5,12 +5,13 @@
 
 import { type JSX, useMemo, useState } from 'react'
 import { Box, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material'
-import { killSortValue, sidesShown, type FactionKill, type KillColumn, type KillSide } from '@shared/factionKills'
+import { killSortValue, type FactionKill, type KillColumn, type KillSide } from '@shared/factionKills'
 import { sortByColumn, TABLE_SORT_KEYS, type SortDir } from '@shared/tableSort'
 import { CopyLoc } from '../../components/CopyLoc'
 import { CellLink } from '../../lib/CellLink'
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
+import { HitList } from './FactionReceipt'
 import { ShowAllButton, ZoneLink, type WorkPanelLinks } from './FactionWorkPanel'
 
 /** How many mobs a family shows before "Show all N". */
@@ -23,36 +24,11 @@ const MOB_SORT: ColumnSortSpec<KillColumn> = {
   natural: (k): SortDir => (NATURAL_UP.has(k) ? 'asc' : 'desc')
 }
 
-const SIDE_COLOR: Readonly<Record<KillSide['tone'], string>> = {
-  loss: 'warning.main',
-  mute: 'text.disabled',
-  gain: 'success.main'
-}
-
-/** How many muted losses and gains a cell names before "+N more". */
-const SIDE_SHOWN = 2
-
-/** What else a kill moves: every loss you care about (warning colour), then a few muted losses and gains. */
-export function SideCell({ sides }: { sides: readonly KillSide[] }): JSX.Element {
-  const { shown, rest } = sidesShown(sides, SIDE_SHOWN)
-  if (shown.length === 0) return <Box component="span" sx={{ color: 'text.disabled' }}>none</Box>
-  return (
-    <>
-      {shown.map((s, i) => (
-        <Box component="span" key={`${s.faction}:${String(i)}`}>
-          {i > 0 && ', '}
-          <Box component="span" data-testid={s.tone === 'loss' ? 'factions-kill-loss' : undefined} title={s.why} sx={{ whiteSpace: 'nowrap', color: SIDE_COLOR[s.tone] }}>
-            {s.words} {s.faction}
-          </Box>
-        </Box>
-      ))}
-      {rest.length > 0 && (
-        <Box component="span" title={rest.map((s) => `${s.words} ${s.faction} (${s.why})`).join(', ')} sx={{ color: 'text.disabled', cursor: 'help' }}>
-          {`, +${String(rest.length)} more`}
-        </Box>
-      )}
-    </>
-  )
+/** Every other faction a kill moves, on the quest receipt's own line (FactionReceipt.tsx `HitList`): gains
+ *  green, losses that cost you red, free ones dimmed, a click marks Ignore; all of them, wrapping. */
+export function SideCell({ sides, links }: { sides: readonly KillSide[]; links: WorkPanelLinks }): JSX.Element {
+  if (sides.length === 0) return <Box component="span" sx={{ color: 'text.disabled' }}>none</Box>
+  return <HitList hits={sides.map((s) => ({ name: s.faction, key: s.key, up: s.tone === 'gain', words: s.words }))} links={links} />
 }
 
 /** A level as the pages state it: "36-40", "12", or "?". */
@@ -61,7 +37,7 @@ export function levelText(lo: number | null, hi: number | null): string {
   return hi === null || hi === lo ? String(lo) : `${String(lo)}-${String(hi)}`
 }
 
-const CELL = { py: 0.25, px: 0.75, fontSize: 13, verticalAlign: 'top' } as const
+const CELL = { py: 0.25, px: 0.5, fontSize: 13, verticalAlign: 'top' } as const
 
 function MobRow({ k, links }: { k: FactionKill; links: WorkPanelLinks }): JSX.Element {
   const open = links.onOpenMob
@@ -76,7 +52,7 @@ function MobRow({ k, links }: { k: FactionKill; links: WorkPanelLinks }): JSX.El
         {levelText(k.lo === Number.MAX_SAFE_INTEGER ? null : k.lo, k.hi)}
       </TableCell>
       <TableCell sx={{ ...CELL, color: 'text.secondary' }}>{zone === undefined ? '' : <ZoneLink zone={zone} onOpenZone={links.onOpenZone} />}</TableCell>
-      <TableCell sx={{ ...CELL, whiteSpace: 'nowrap' }}>
+      <TableCell sx={CELL}>
         {k.loc === undefined ? (
           <Box component="span" title="the mob page states no spot" sx={{ color: 'text.disabled' }}>
             none
@@ -86,7 +62,7 @@ function MobRow({ k, links }: { k: FactionKill; links: WorkPanelLinks }): JSX.El
         )}
       </TableCell>
       <TableCell sx={{ ...CELL, fontSize: 12 }}>
-        <SideCell sides={k.sides} />
+        <SideCell sides={k.sides} links={links} />
       </TableCell>
     </TableRow>
   )
@@ -97,9 +73,9 @@ export default function FactionKillMobs({ kills, links }: { kills: readonly Fact
   const state = useColumnSort(TABLE_SORT_KEYS.factionKillMobs, MOB_SORT)
   const [all, setAll] = useState(false)
   const sorted = useMemo(() => sortByColumn(kills, state.sort, killSortValue, (k) => k.mob), [kills, state.sort])
-  const head = { py: 0.25, px: 0.75, fontSize: 12, whiteSpace: 'nowrap' } as const
+  const head = { py: 0.25, px: 0.5, fontSize: 12 } as const
   return (
-    <Box sx={{ pl: 3, pb: 1 }} data-testid="factions-kill-mobs" onClick={(e) => e.stopPropagation()}>
+    <Box sx={{ pl: 0.5, pb: 1 }} data-testid="factions-kill-mobs" onClick={(e) => e.stopPropagation()}>
       <Table size="small" sx={{ width: 'auto', minWidth: '60%' }}>
         <TableHead>
           <TableRow>

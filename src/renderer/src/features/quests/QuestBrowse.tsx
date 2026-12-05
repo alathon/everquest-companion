@@ -18,6 +18,7 @@ import { QUEST_SORT_KEYS, questSortNatural, sortQuestRows, type QuestSortKey } f
 import { TABLE_SORT_KEYS } from '@shared/tableSort'
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import { QuestFilterRow, QuestFlagChips } from './QuestFilterControls'
+import { setQuestPanelOpen } from './questViewPrefs'
 import type { QuestTabData } from './questData'
 
 /** The line the Epic chip shows while the epics' era is not in (Malkil, relayed by the owner, 2026-12-01). */
@@ -47,7 +48,10 @@ export interface QuestBrowseProps {
   onOpenPlan: () => void
 }
 
-function Header({ planCount, onOpenPlan }: { planCount: number; onOpenPlan: () => void }): JSX.Element {
+/** With an empty plan the Plan door is the epic keep list's (its one place to configure, the Plan
+ *  page's foot; owner, 2026-12-04): it opens that page with the list's fold open. None while the
+ *  progress is still unknown, so the door does not change its mind. */
+function Header({ planCount, planBusy, onOpenPlan }: { planCount: number; planBusy: boolean; onOpenPlan: () => void }): JSX.Element {
   return (
     <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', mb: 1.25 }}>
       <Box>
@@ -61,6 +65,21 @@ function Header({ planCount, onOpenPlan }: { planCount: number; onOpenPlan: () =
       {planCount > 0 && (
         <Button variant="outlined" onClick={onOpenPlan} data-testid="quests-open-plan" sx={{ borderRadius: 4 }}>
           Plan ({planCount}) →
+        </Button>
+      )}
+      {planCount === 0 && !planBusy && (
+        <Button
+          color="inherit"
+          size="small"
+          onClick={() => {
+            setQuestPanelOpen('planEpics', true)
+            onOpenPlan()
+          }}
+          data-testid="quests-open-epics"
+          title="The epic items the app warns you to keep: turn it off or untick what you don't need"
+          sx={{ borderRadius: 4, color: 'text.secondary' }}
+        >
+          Epic keep list →
         </Button>
       )}
     </Stack>
@@ -139,7 +158,7 @@ export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
   const clear = useCallback(() => set({ ...EMPTY_QUEST_FILTERS, query: filters.query, showWikiDeleted: filters.showWikiDeleted === true }), [set, filters.query, filters.showWikiDeleted])
   return (
     <Box data-testid="quests-browse">
-      <Header planCount={p.planCount} onOpenPlan={p.onOpenPlan} />
+      <Header planCount={p.planCount} planBusy={p.planBusy} onOpenPlan={p.onOpenPlan} />
       <SearchField
         query={filters.query}
         onChange={(query) => set({ query })}

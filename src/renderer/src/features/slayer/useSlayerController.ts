@@ -32,12 +32,8 @@ import {
   type PlanZone,
   type ZoneOrder
 } from '@shared/slayer/slayerPlan'
-import type { View } from '../../appViews'
 import { kept, type Kept } from '../../lib/kept'
 import { useModule } from '../../lib/useModule'
-// The Maps tab's own pin is the zone deep link: write the selection it persists, then switch
-// tabs. MapsView reads it on mount, exactly as if the zone had been picked in its selector.
-import { onPick, saveZoneSelection } from '../maps/zoneFollow'
 import type { MobTarget } from '../mobs/mobTarget'
 import { slayerCatalog, useSlayerData } from './slayerData'
 import {
@@ -60,8 +56,8 @@ import {
 /** What the app hands the tab: the two drill-downs its names link out to. */
 export interface SlayerViewProps {
   onOpenMob?: (t: MobTarget) => void
-  /** the app's MANUAL navigator, which is how a zone link becomes the Maps tab */
-  onSelectView?: (v: View) => void
+  /** a zone's map (appRouting `openMapZone`): the Maps tab on the Zone view, with a Back to this tab */
+  onOpenMapZone?: (zone: ZoneShort) => void
 }
 
 export interface PickBundle {
@@ -206,7 +202,7 @@ export function useSlayerController(
   props: SlayerViewProps,
   finished: readonly SlayerCounter[] = []
 ): SlayerController {
-  const { onOpenMob, onSelectView } = props
+  const { onOpenMob, onOpenMapZone } = props
   const [picks, setPicks] = usePicks()
   const { opts, onMaxLevel, onOutOfEra, onNoFactionHits } = usePlanOptions()
   const all = useAllCounters(opts)
@@ -226,10 +222,9 @@ export function useSlayerController(
   const rows = useMemo(() => new Map(every.map((r) => [r.id, r])), [every])
   const onOpenZone = useCallback(
     (zone: ZoneShort) => {
-      saveZoneSelection(onPick(zone))
-      onSelectView?.('maps')
+      onOpenMapZone?.(zone)
     },
-    [onSelectView]
+    [onOpenMapZone]
   )
 
   // One bundle for as long as the picks and the counters stand: the achievement rows are memoized

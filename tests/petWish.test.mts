@@ -57,3 +57,18 @@ test('no pet picked: the rule falls back to WAR, every summoned pet being a Warr
   assert.deepEqual(s.rule.pairs, [['WAR']])
   assert.equal(s.petLevel, null)
 })
+
+test('Pet facts: one row per pet type at your level, dual wield start levels from the Pet Guide with "?" as unknown', async () => {
+  const { petFactRows, PET_RULES } = await import('../src/shared/pets/petRules')
+  const { PET_FAMILIES, petDualWield, petFamily, petTierAt } = await import('../src/shared/pets/petFacts')
+  const rows = petFactRows(['SHM'] as never[], 50)
+  assert.equal(rows.length, PET_FAMILIES.length)
+  const shm = rows.find((r) => r.family.id === 'shm')
+  assert.equal(shm?.tier.spell, 'Frenzied Spirit')
+  assert.equal(shm?.yours, true)
+  assert.equal(petFamily('bst')?.dualWieldFrom, 5)
+  assert.equal(petFamily('shm')?.dualWieldFrom, null)
+  const bst = petFamily('bst')!
+  assert.equal(petDualWield(bst, petTierAt(bst, 4), 4), 0, 'below its dual wield level the pet uses one hand')
+  assert.ok(PET_RULES.some((r) => r.status === 'Verified' && /current loadout/.test(r.rule)))
+})

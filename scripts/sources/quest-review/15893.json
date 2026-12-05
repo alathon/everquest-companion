@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The rules miss 4 thing(s) the page states: a step the rules lack: talk Antus Shelbra [A Smelly Sealed Bag] (\"Hail Antus Shelbra and say you are an experienced heretic; h\"); a step the rules lack: travel Kirran Mirrah (\"Travel to Kerra Island and find Kirran Mirrah (389, -652) in\"); step \"Give A Smelly Sealed Bag to Kirran Mirrah\": receives Karran's Head the rules lack",
+  "note": "Antus offers two replies; the step takes 'I am an experienced heretic'. The page does not say what the other reply ('much to learn') leads to.",
   "override": {
     "giverLoc": {
       "x": 829,
@@ -11,25 +11,27 @@
     },
     "steps": [
       {
-        "id": "09472b41",
+        "id": "78421578",
         "kind": "talk",
+        "note": "on the third floor of the Abattoir at (762, 829)",
         "npc": "Antus Shelbra",
         "order": 0,
         "part": "Walkthrough",
         "receives": [
           "A Smelly Sealed Bag"
         ],
-        "say": "I am an experienced heretic",
-        "text": "Hail Antus Shelbra and say you are an experienced heretic; he gives you A Smelly Sealed Bag",
+        "say": "I am an experienced heretic.",
+        "text": "Say 'I am an experienced heretic.' to Antus Shelbra",
         "zone": "Paineel"
       },
       {
-        "id": "818d5f75",
+        "id": "2c926f23",
         "kind": "travel",
+        "note": "at location (389, -652) in the first hut to the left of the entrance. Placeholder is a kerran awrat",
         "npc": "Kirran Mirrah",
         "order": 1,
         "part": "Walkthrough",
-        "text": "Travel to Kerra Island and find Kirran Mirrah (389, -652) in the first hut to the left of the entrance (placeholder a kerran awrat, respawn about 18 minutes)",
+        "text": "Travel to Kerra Island to find Kirran Mirrah",
         "zone": "Kerra Island"
       },
       {
@@ -40,6 +42,7 @@
         ],
         "id": "b4fc3fd7",
         "kind": "give",
+        "note": "you don't actually have to kill Kirran, even if he attacks you",
         "npc": "Kirran Mirrah",
         "order": 2,
         "receives": [
@@ -105,24 +108,28 @@
     "page": "Cat Courier",
     "pageRev": 170598,
     "prereqQuests": [],
-    "problems": [],
+    "problems": [
+      "Antus offers two replies; the step takes 'I am an experienced heretic'. The page does not say what the other reply ('much to learn') leads to."
+    ],
     "steps": [
       {
         "kind": "talk",
+        "note": "on the third floor of the Abattoir at (762, 829)",
         "npc": "Antus Shelbra",
         "part": "Walkthrough",
         "receives": [
           "A Smelly Sealed Bag"
         ],
-        "say": "I am an experienced heretic",
-        "text": "Hail Antus Shelbra and say you are an experienced heretic; he gives you A Smelly Sealed Bag",
+        "say": "I am an experienced heretic.",
+        "text": "Say 'I am an experienced heretic.' to Antus Shelbra",
         "zone": "Paineel"
       },
       {
         "kind": "travel",
+        "note": "at location (389, -652) in the first hut to the left of the entrance. Placeholder is a kerran awrat",
         "npc": "Kirran Mirrah",
         "part": "Walkthrough",
-        "text": "Travel to Kerra Island and find Kirran Mirrah (389, -652) in the first hut to the left of the entrance (placeholder a kerran awrat, respawn about 18 minutes)",
+        "text": "Travel to Kerra Island to find Kirran Mirrah",
         "zone": "Kerra Island"
       },
       {
@@ -132,12 +139,13 @@
           }
         ],
         "kind": "give",
+        "note": "you don't actually have to kill Kirran, even if he attacks you",
         "npc": "Kirran Mirrah",
         "part": "Walkthrough",
         "receives": [
           "Karran's Head"
         ],
-        "text": "Hand Kirran Mirrah the A Smelly Sealed Bag; you get Karran's Head from the hand-in",
+        "text": "Hand the A Smelly Sealed Bag to Kirran Mirrah",
         "zone": "Kerra Island"
       },
       {
@@ -171,12 +179,12 @@
         "kind": "give",
         "npc": "Antus Shelbra",
         "part": "Walkthrough",
-        "text": "Return to Antus Shelbra and give him Karran's Head",
+        "text": "Give Karran's Head to Antus Shelbra",
         "zone": "Paineel"
       }
     ]
   },
-  "reason": "prose",
+  "reason": "missing",
   "reviewedAt": "2026-12-05",
   "rulesHash": "d791ec9d3c3b",
   "validation": {

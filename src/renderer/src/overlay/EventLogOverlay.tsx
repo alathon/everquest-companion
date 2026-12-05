@@ -463,7 +463,7 @@ export default function EventLogOverlay(): JSX.Element {
             Watching for alerts, notable loot, considers and quest completions…
           </div>
         ) : (
-          feed.map((r) => (r.kind === 'quest' ? <QuestItemFeedRow key={`q:${r.q.id}`} q={r.q} /> : <Row key={r.e.id} e={r.e} interactive={!locked} />))
+          feed.map((r) => (r.kind === 'quest' ? <QuestItemFeedRow key={`q:${r.q.id}`} q={r.q} interactive={!locked} /> : <Row key={r.e.id} e={r.e} interactive={!locked} />))
         )}
       </OverlayContent>
 
