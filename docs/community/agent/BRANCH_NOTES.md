@@ -4879,7 +4879,8 @@ only: no engine, parser, protocol, network or dependency change.
   (several are merchant-sold: Empty Vial, Cork, High Quality Firing Sheet, Neriak Nectar, Coldain
   Velium Temper), 5 made by a spell (four Vials of Mana, Enchanted Platinum Bar), 3 whose page has
   a recipe the item parser does not read (below).
-- Item parser misses, NOT fixed here (a re-parse of `items.json`, an engine input): 23 cached item
+- Item parser misses (fixed 2026-12-04 on `tradeskill-sources-1204`, next sections but one: 17 of the
+  23 read; the 6 heading-only no-skill pages stay notes): 23 cached item
   pages have a non-empty `|playercrafted =` and no `craftedBy`. 11 are tradeskill recipes written
   as `[[:Tailoring]] (108)` or `[[Skill Brewing|Brewing]] (135)` followed by `:'''Yield:'''` lines
   (Crystalline Silk Cloak, Collar, Mantle, Pantaloons, Sash, Sleeves, Slippers, Wristbands; Cured
@@ -4923,13 +4924,57 @@ only: no engine, parser, protocol, network or dependency change.
 - Measured 2026-12-04 (`tests/tradeskillWiki.test.mts` prints both lists): of 36 materials called
   Crafted with no recipe, 5 spell-made, 7 bought (Coldain Velium Temper, Cork, Empty Vial, High
   Quality Firing Sheet, Neriak Nectar, Small Brick of Adamantite, Small Piece of Ore), 3 dropped
-  (Large and Small Brick of Velium, Small Piece of High Quality Ore), 21 keep the gap line.
+  (Large and Small Brick of Velium, Small Piece of High Quality Ore), 21 keep the gap line; 18 after
+  the parser fix below (Vodka, Dark Green Dye, Words of Wealth gained recipes): the 16 with no page,
+  Etched Rune and Assembled Naginata.
 - Wiki data seen, not fixed (owner ruling: reported, not patched): the Mass Imbue Ivory page's effect
   summons Imbued Amber, so Imbued Amber lists it and Imbued Ivory does not; Imbue Sapphire's page
   states Shaman twice.
 - e2e: `tradeskillPlanSteps.mts` `checkSpellMade` (spec `tradeskills-log`, Fleeting Quiver's tree):
   the spell row has a spell link, no gap line, no recipe button; the link opens `spell-page` for
   that spell and its Back returns to the plan.
+
+### The item parser reads the recipes it dropped (2026-12-04, branch `tradeskill-sources-1204`; requirements/skills-tab.md)
+
+- Owner: "fix missing things? yes". `|playercrafted` is read in `src/main/itemCraftParse.ts` now
+  (split out of `itemLookupParse.ts`, at its line ceiling; `parseCraftRecipes` stays the wrapper;
+  the shared `firstLink`/`bulletLines`/`TRIVIAL_RE`/`EXCLUDED_NS` live in the leaf
+  `itemWikiLines.ts`, `EXCLUDED_NS` re-exported for `mobLookupParse.ts`).
+- New shapes: the bulletless layout (`[[:Tailoring]] (108)` alone on a line, trivial in bare
+  parentheses, then `:'''Yield:'''`, `:In: [[A]], [[B]]`, `:*1 x [[Item]]` or `::` rows); a bare
+  line opens a recipe only when its link folds to a tradeskill (`tradeskillOf`), so a bare
+  `[[Fletching]]` is an empty Fletching recipe and `[[Patchwork Armor]]` stays prose. A `*` bullet
+  naming a no-skill combine in words (`Non-Tradeskill`, `No Skill Combine`, `Intermediate Quest
+  Result`) is a recipe of that word ONLY when a yield, container or material follows it: the
+  parser's law (Coin of Tash's `* Non-Tradeskill (Quest)` alone is prose, `tests/itemLookup.test.mts`)
+  still holds. Yield lines: markup off (`'''`, `[[...]]`, `{{SmIcon}}`), a count inside the bold
+  (`'''Yield: X x3'''`), a name after it, a count alone (`'''Yield: ''' x 10`: no yieldItem, the
+  item itself). `In: [[X]]` (colon) is a container. The old `'''Yield: X''' xN` reading is tried first.
+- Data: re-parsed offline (DATA_REFRESH.md's rule, zero requests) from the main clone's item cache
+  with the old and new parser side by side: a record's craft fields (`playerCrafted`, `craftedBy`,
+  `craftedNote`) replaced only where the OLD parse reproduced the stored ones (all 74 did; no other
+  field of any page moved). `data-diff`: 74 changed, 17 gained a recipe (the 8 Crystalline Silk
+  pieces, Cured Silk Cloak, Halfling Stouters, Vodka, Blessed and Steel Guardian Arrows, Dark Green
+  Dye, Words of Wealth, Greenmist Khukri Blade, Keg of Brells Blessed Stout), 57 existing recipes
+  changed: 17 gained a container from an `In:` line, 44 yield names lost markup (`'''Apprentice
+  Rune (Azia)` and `[[Meat Pie]]` cleaned, ` ` junk dropped on the Forged throwing weapons),
+  Halas Heater and Small Brick of Ore gained their yields. Not read (nothing to read): Air Tight
+  Box, Bag of Snake Parts, Crusader's Coffin, Jeweled Skull, Pack of Meat, Peacekeeper Staff.
+- Knock-on, the quest pack (`npm run build:quest-pack`, committed with the data): Greenmist Khukri
+  Blade, Keg of Brells Blessed Stout and Words of Wealth gained crafted sources, 5 ingredient items
+  joined `questItems.json`; 3 NPCs (Clomen Walker, Jaleel Hoglomp, Taldrik) and the Freeport Stout
+  entry left the pack, which only that page's now-stale override named.
+  The AI review override of Brell Serilis Symbol Quests (page 15256) went STALE: the Keg's
+  materials now read as ingredients, the rules' reading moved, so its `rulesHash` no longer matches
+  and the page shows the rules' walkthrough reading. Re-read it with the `quest-review` skill
+  (`prepare --pages=15256`); never `rehash` it (QUEST_REVIEW.md).
+- The 3 guide spellings stay unlinked: the guides' name join is exact on purpose (slice 3, "Nothing
+  looser"), and an alias table is a departure for the owner. Their wiki items: `Feir'dal fletching
+  kit` = Feir`Dal Fletching Kit (backtick), `Halas 10 lb Meat Pie` = Halas 10lb Meat Pie, `Bundled
+  Steel Arrowshafts` = Bundled Steel Arrow Shafts.
+- Engine: `items.json` is an engine input; `cargo test -p knowledge` (the crate that embeds it)
+  green. Tests: `tests/itemCraftParse.test.mts` (shapes, and the 17 pages in the committed data
+  with their recipe in the book).
 
 ## Tradeskill guides as data (fork #6, requirements/skills-tab.md)
 
