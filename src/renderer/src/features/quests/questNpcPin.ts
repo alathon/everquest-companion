@@ -46,6 +46,13 @@ function nameIndex(catalog: readonly MobEntry[]): NameIndex {
   return ix
 }
 
+/** Every catalog row the NPC's name may be: the page the pack named, then the name as any title or in-game name. */
+function rowsFor(name: string, info: QuestNpcInfo, catalog: readonly MobEntry[]): Set<MobEntry> {
+  const ix = nameIndex(catalog)
+  const named = info.page === undefined ? [] : (ix.get(mobKey(info.page)) ?? [])
+  return new Set([...named, ...(ix.get(mobKey(name)) ?? [])])
+}
+
 /**
  * The Zone map ask for a quest NPC's pin, or null when the Maps tab would draw no pin for it on the
  * NPC's (first) zone. `eraOnly` is the Maps tab's "Current era only" switch; `catalog` is injectable
@@ -54,8 +61,7 @@ function nameIndex(catalog: readonly MobEntry[]): NameIndex {
 export function questNpcPin(name: string, info: QuestNpcInfo | undefined, eraOnly: boolean, catalog: readonly MobEntry[] = MOB_CATALOG): MapFocus | null {
   const zone = info?.zones?.[0]
   if (info === undefined || info.noPage === true || zone === undefined) return null
-  const ix = nameIndex(catalog)
-  const rows = new Set([...(info.page === undefined ? [] : (ix.get(mobKey(info.page)) ?? [])), ...(ix.get(mobKey(name)) ?? [])])
+  const rows = rowsFor(name, info, catalog)
   const found = new Map<string, MapFocus>()
   for (const row of rows) {
     const target = pinTarget(row, zone, eraOnly)
