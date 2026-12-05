@@ -270,6 +270,66 @@ export async function stepSuggested(app: ElectronApplication, page: Page): Promi
   return heals
 }
 
+const PALETTE_CELL = '[data-testid="spell-sets-palette-cell"]'
+
+/** The open spell card for one name: '' when none is open, else its note line ('-' with no note). */
+function cardNote(page: Page, name: string): Promise<string> {
+  return page
+    .evaluate((n) => {
+      const card = [...document.querySelectorAll('[data-testid="spell-hover-card"]')].find((e) => e.getAttribute('data-spell') === n)
+      if (card === undefined) return ''
+      return card.querySelector('[data-testid="spell-card-note"]')?.textContent ?? '-'
+    }, name)
+    .catch(() => '')
+}
+
+/** Hover the palette cell at `at`; the card's note for its spell once it opens. */
+async function hoverCell(page: Page, at: number, name: string): Promise<string> {
+  await page.mouse.move(1, 1)
+  await settle(() => countOf(page, '[data-testid="spell-hover-card"]'), (n) => n === 0, { timeoutMs: 3_000 })
+  await page.locator(PALETTE_CELL).nth(at).hover()
+  return settle(() => cardNote(page, name), (t) => t !== '', { timeoutMs: 5_000 })
+}
+
+/** The palette's spells: names in order, and which buttons are greyed (disabled). */
+async function paletteNow(page: Page): Promise<{ names: string[]; off: boolean[] }> {
+  const names = await attrs(page, PALETTE_CELL, 'data-spell')
+  const off = await page.$$eval('[data-testid="spell-sets-palette-spell"]', (els) => els.map((e) => (e as HTMLButtonElement).disabled)).catch(() => [])
+  return { names, off }
+}
+
+/**
+ * STEP 3, the palette's spell card (fork #13, 2026-12-05: the reporter asked for the gems' hover on the
+ * palette too): a greyed spell (Buffs: not in the fixture's spell file; a disabled button, so the card
+ * hangs on its wrapper) and a usable one (Heals, whose names the spec wrote into the file) each open the
+ * app's spell card, no palette button keeps a native `title`, and a click on a filled gem's name picks
+ * the gem rather than opening the spell page (`link={false}`). The palette is left on Buffs.
+ */
+async function stepPaletteCard(page: Page): Promise<void> {
+  const buffs = await paletteNow(page)
+  const titles = await countOf(page, '[data-testid="spell-sets-palette-spell"][title]')
+  check('3. no palette spell keeps a native title (the card is the one tip)', titles === 0, `${String(titles)} with a title`)
+  const grey = buffs.off.indexOf(true)
+  if (grey >= 0) {
+    const said = await hoverCell(page, grey, buffs.names[grey] ?? '')
+    check('3. hovering a greyed palette spell opens the spell card, saying why', said === 'Not in your EverQuest spell file', `${buffs.names[grey] ?? ''}: ${said}`)
+  } else note('3. no greyed palette spell to hover')
+  await page.mouse.move(1, 1)
+  await page.click('[data-testid="spell-sets-palette-heal"]')
+  const heals = await settle(() => paletteNow(page), (p) => p.off.includes(false), { timeoutMs: 10_000 })
+  const on = heals.off.indexOf(false)
+  if (on >= 0) {
+    const said = await hoverCell(page, on, heals.names[on] ?? '')
+    check('3. …and a usable one (Heals) opens it too, with no note', said === '-', `${heals.names[on] ?? ''}: ${said}`)
+  } else check('3. the Heals palette has a usable spell to hover', false, heals.names.join(', '))
+  await page.mouse.move(1, 1)
+  await page.click('[data-testid="spell-sets-palette-buff"]')
+  await page.locator('[data-testid="spell-sets-slot"][data-gem="1"]').getByText('Center', { exact: true }).click()
+  const picked = await settle(() => attrs(page, '[data-testid="spell-sets-slot"][data-selected="1"]', 'data-gem'), (g) => g[0] === '1', { timeoutMs: 5_000 })
+  const spellPages = await countOf(page, '[data-testid="spell-page"]')
+  check('3. a click on a filled gem\'s name picks that gem, no spell page', picked[0] === '1' && spellPages === 0, `picked ${picked.join(',')}, spell page ${String(spellPages)}`)
+}
+
 /** STEP 3: the Saved Set Workbench: the file's sets listed, the first one's gems, the Save Set line, Copies with Back up sets. */
 export async function stepSavedSets(app: ElectronApplication, page: Page): Promise<boolean> {
   await page.click('[data-testid="spell-lines-pane-sets"]')
@@ -283,7 +343,8 @@ export async function stepSavedSets(app: ElectronApplication, page: Page): Promi
   check('3. the bar says the sets match the game file', status === 'All sets match the game file.', status)
   const palette = await settle(() => countOf(page, '[data-testid="spell-sets-palette-spell"]'), (n) => n > 0, { timeoutMs: 20_000 })
   check('3. the palette holds the suggested Buffs for Cleric 50', palette > 0, `${String(palette)} spells`)
-  const line = await page.$eval('[data-testid="spell-sets-save-confirm"]', (el) => el.textContent ?? '').catch(() => '')
+  if (palette > 0) await stepPaletteCard(page)
+  const line =await page.$eval('[data-testid="spell-sets-save-confirm"]', (el) => el.textContent ?? '').catch(() => '')
   check('3. the grey line names Options > Automations > "Save Set"', line.includes('Options > Automations > "Save Set"'), line)
   await shoot(app, page, '3-workbench')
   await page.click('[data-testid="spell-sets-copies"]')

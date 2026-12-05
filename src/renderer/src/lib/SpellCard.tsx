@@ -446,6 +446,20 @@ function CardHeader({
 }
 
 /**
+ * THE CALLER'S NOTE (fork #13, 2026-12-05): one line about this spell IN THIS PLACE ("Already in
+ * this set", "Not in your EverQuest spell file"), under the name. It is what a native `title` on
+ * the anchor used to say; drawn here instead, so a spell name never shows two tips at once.
+ */
+function CardNote({ note }: { note: string | undefined }): JSX.Element | null {
+  if (note === undefined || note === '') return null
+  return (
+    <div style={{ ...TEXT_STYLE, marginTop: 2 }} data-testid="spell-card-note">
+      {note}
+    </div>
+  )
+}
+
+/**
  * The card body over a record SOMEBODY ELSE fetched (JOS-508).
  *
  * Split out of `SpellCard` so the drilldown page can draw the card and its own three sections off
@@ -455,11 +469,14 @@ function CardHeader({
 export function SpellCardBody({
   name,
   data,
-  loading
+  loading,
+  note
 }: {
   name: string
   data: SpellDetail | null
   loading: boolean
+  /** a line about this spell where it is shown (`CardNote`) */
+  note?: string
 }): JSX.Element {
   const accent = data ? NATURE_COLOR[data.nature] : CARD_TEXT
   const classLine = data ? spellClassLine(data) : null
@@ -478,6 +495,7 @@ export function SpellCardBody({
       }}
     >
       <CardHeader name={name} accent={accent} detail={data} />
+      <CardNote note={note} />
       {classLine !== null && (
         <div style={LABEL_STYLE} data-testid="spell-card-classes-levels">
           {classLine}
@@ -496,9 +514,9 @@ export function SpellCardBody({
 
 /** The card, fetching its own record. Exported for the surfaces that draw it somewhere other than
  *  a Tooltip — the drilldown page (features/spells) is the one that does. */
-export function SpellCard({ name }: { name: string }): JSX.Element {
+export function SpellCard({ name, note }: { name: string; note?: string }): JSX.Element {
   const { data, loading } = useSpellDetail(name)
-  return <SpellCardBody name={name} data={data} loading={loading} />
+  return <SpellCardBody name={name} data={data} loading={loading} note={note} />
 }
 
 /**
@@ -534,6 +552,14 @@ export interface SpellTooltipProps {
   placement?: 'top' | 'right' | 'bottom' | 'left' | 'right-start' | 'bottom-start'
   /** the anchor: any single element that can hold a ref */
   children: ReactElement<SpellAnchorProps>
+  /**
+   * `false` keeps the card and drops the click-to-open-the-spell-page: for an anchor whose own
+   * click already has a job (a palette spell that places itself in a gem, a gem that picks itself).
+   * Default `true`.
+   */
+  link?: boolean
+  /** One line about this spell where it is shown, drawn on the card. Use it instead of a `title`. */
+  note?: string
 }
 
 /**
@@ -618,13 +644,17 @@ function useAnchorProps(open: OpenSpell | null, name: string): SpellAnchorProps 
  * and a deliberate hover still opens in a quarter second. It is deliberately SHORTER than the gear
  * table's 350: these anchors are names inside prose and table cells rather than whole dense rows,
  * so the pointer is aimed at one when it is on one.
+ *
+ * A DISABLED BUTTON FIRES NO POINTER EVENTS: anchor the card on a wrapper around it and give the
+ * disabled button `pointer-events: none`, as `SpellSetPalette.tsx` does (the theme's
+ * `.eq-tip-anchor:has(:disabled)` rule then shows `not-allowed` on the wrapper).
  */
-export function SpellTooltip({ name, placement = 'right', children }: SpellTooltipProps): JSX.Element {
+export function SpellTooltip({ name, placement = 'right', children, link = true, note }: SpellTooltipProps): JSX.Element {
   const open = useSpellLink()
   const anchorProps = useAnchorProps(open, name)
   return (
     <Tooltip
-      title={<SpellCard name={name} />}
+      title={<SpellCard name={name} note={note} />}
       placement={placement}
       disableInteractive
       enterDelay={250}
@@ -632,7 +662,7 @@ export function SpellTooltip({ name, placement = 'right', children }: SpellToolt
       leaveDelay={60}
       slotProps={SPELL_CARD_SLOT_PROPS}
     >
-      {anchorFor(children, open, name, anchorProps)}
+      {anchorFor(children, link ? open : null, name, anchorProps)}
     </Tooltip>
   )
 }

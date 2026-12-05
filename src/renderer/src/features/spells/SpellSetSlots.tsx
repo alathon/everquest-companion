@@ -154,7 +154,8 @@ export default function SpellSetSlots(p: SlotsProps): JSX.Element {
                 </Typography>
               ) : (
                 <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-                  <SpellTooltip name={name} placement="right">
+                  {/* link={false}: a click on the gem picks it (owner 2026-12-01), never opens the spell page. */}
+                  <SpellTooltip name={name} placement="right" link={false}>
                     <Typography variant="body2" noWrap>
                       {name}
                     </Typography>

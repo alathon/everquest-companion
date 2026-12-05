@@ -686,6 +686,14 @@ Traps
 ## Spells, upgrades and Loadout (was spell-upgrades)
 
 - The Spells views are drawn in every build. `tests/e2e/spells-area.e2e.mts` checks the area opens.
+- THE spell hover card is `SpellTooltip` (`lib/SpellCard.tsx`, card body `SpellCardBody`); never a
+  second spell card or a native `title` on a spell name (owner 2026-12-05, "standards for the hover
+  card"). Options (2026-12-05): `link={false}` where the anchor's click has its own job (it drops
+  click-to-spell-page, keeps the card: workbench palette and gems); `note` for one line about the
+  spell in that place (`spell-card-note`), in place of a `title`. A disabled button fires no pointer
+  events: anchor the card on a wrapper, give the button `pointer-events: none` (`SpellSetPalette.tsx`).
+  Spell names still without the card: Pets tab pet spell (`PetsYour.tsx`, a `CellLink`), the Spell
+  set overlay and every overlay (no MUI, no `lookupSpell`), the send dialog's change lines.
 - Two copies of the spell load pipeline: `buildLevelUnlocks` (levelUnlocks.ts) runs its own pass
   over spells.json, separate from `loadSpellDb`. A new load pass goes in both.
 - `spells_us.txt` is parsed into a versioned disk cache (`SPELL_RESIST_CACHE_VERSION`,
@@ -870,6 +878,13 @@ Traps
     workbench yet (as before).
   - Gone: `SpellSetEditor.tsx`, `SpellSetGems.tsx`, `SpellSetFill.tsx`, the side by side compare in
     `SuggestedSpellSet.tsx`. Kept: Copy in (`copySources`), a menu under + New.
+  - Spell card on palette spells and gems (fork #13, 2026-12-05, branch `spell-palette-hover-1205`):
+    `SpellTooltip link={false}` on both (a click places or picks, never opens the spell page; before,
+    a click on a filled gem's name left for the spell page). Palette: the card is on the cell wrapper
+    (`spell-sets-palette-cell`), the disabled button has `pointer-events: none`, the old `title` is
+    the card's `note`. e2e step 3 (`stepPaletteCard`).
+  - Live changes: none possible. The game reads `[SpellLoadouts]` only at startup; a camp does not
+    re-read it (plan, in-game test 1; owner again 2026-12-05). A send needs the game fully quit.
   - Suggested diff as swaps (owner 2026-12-01: "highlight the spell that's being recommended to
     change"; branch `spell-sets-diff-swaps`): `shared/spellSetSwaps.ts swapsFromPairs` over
     `pairSavedWithSuggested`'s rows: upgrades (older rung → newer), then yours-only paired with
