@@ -52,6 +52,19 @@ test('view mode: list only on a phone, list by default when narrow, the saved pi
   assert.equal(questViewMode(undefined, 0).graphAllowed, true)
 })
 
+test('view mode: the wiki guide shows at any width where it is offered, and reads as no pick anywhere else', () => {
+  assert.deepEqual(readQuestGraphState({ mode: 'guide' }), { open: {}, zones: false, mode: 'guide' })
+  assert.deepEqual(questViewMode('guide', 1200, true), { mode: 'guide', graphAllowed: true })
+  assert.deepEqual(questViewMode('guide', 480, true), { mode: 'guide', graphAllowed: false }, 'text: a phone shows it too')
+  // the plan page offers no guide: a saved pick falls back to the width's default
+  assert.deepEqual(questViewMode('guide', 1200), { mode: 'graph', graphAllowed: true })
+  assert.deepEqual(questViewMode('guide', 700), { mode: 'list', graphAllowed: true })
+  assert.deepEqual(questViewMode('guide', 480), { mode: 'list', graphAllowed: false })
+  // offering the guide changes nothing for the other picks
+  assert.deepEqual(questViewMode('list', 1200, true), { mode: 'list', graphAllowed: true })
+  assert.deepEqual(questViewMode(undefined, 1200, true), { mode: 'graph', graphAllowed: true })
+})
+
 test('steps done counts every node neither todo nor ready', () => {
   const g = buildQuestGraph(input([zimel], { evidence: ev({ handIns: [{ ts: 1, npc: 'tykar renlin', item: "drom's champagne", count: 4 }], held: { 'bog juice': 1 } }) }))
   const c = questStepCount(g)

@@ -96,6 +96,7 @@ export function QuestStepsSection(p: QuestStepsSectionProps): JSX.Element {
         onOpenQuest={p.onOpenQuest}
         oldSteps={oldSteps}
         onClearOld={(key) => setTick([key], null)}
+        guidePage={quest.page}
       />
       <QuestStillToGet rows={needed} data={data} colors={colors} onOpenItem={p.onOpenItem} title="Items needed" empty="The page names no items for this quest." testId="quest-items-needed" />
       <QuestAlsoMentioned names={mentioned} data={data} onOpenItem={p.onOpenItem} />

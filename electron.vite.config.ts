@@ -2,6 +2,7 @@ import { resolve } from 'path'
 import { defineConfig } from 'electron-vite'
 import react from '@vitejs/plugin-react'
 import { questPackPlugin } from './scripts/vite/questPackPlugin'
+import { questGuidePlugin } from './scripts/vite/questGuidePlugin'
 
 export default defineConfig({
   main: {
@@ -145,7 +146,9 @@ export default defineConfig({
     },
     // The Quests tab's three data files ship PACKED (name tables and tuples), not as the readable
     // JSON the repo holds: scripts/vite/questPackPlugin.ts swaps the text as the file is imported.
-    plugins: [questPackPlugin(), react()],
+    // Its "Wiki guide" text is built from the committed quest cache into lazily loaded chunks
+    // (scripts/vite/questGuidePlugin.ts, `virtual:eq-quest-guides`): nothing of it loads at startup.
+    plugins: [questPackPlugin(), questGuidePlugin(__dirname), react()],
     build: {
       // Sourcemaps, as above — and the renderer's are the ones that matter most, because its is
       // the bundle a minifier renames and re-lines most aggressively.

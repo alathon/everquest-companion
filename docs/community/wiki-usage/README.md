@@ -40,7 +40,8 @@ the lookup)"; `../requirements/wiki-traffic.md`). Pinned by `tests/wikiTraffic.t
 
 The one write is the drop-database submission (owner, 2026-11-23, `../requirements/drop-db-submit.md`):
 the player's own corpse loot, sent only while the player's switch is on. Nothing else asks the wiki. Hover cards, the item dialog, the mob page, the con card and the loot
-toast answer from the committed data and what a Copy cached. The engine's miss announcements are
+toast answer from the committed data and what a Copy cached. The Quests tab's Wiki guide shows the
+committed quest cache, bundled at build (`scripts/vite/questGuidePlugin.ts`): no request. The engine's miss announcements are
 answered from that local data or left unanswered. Images come from the bundle or the image cache;
 a missing one shows the placeholder. The app asks no GitHub pack either: new item icons are pulled
 at build time by the delta scrape (`scripts/fetch-wiki-images.mts`) and bundled. Links the player
