@@ -12,6 +12,8 @@
  *   - Have reads the dump's tradeskill depot;
  *   - links IN: a tradeskill's name on the Skills tab opens its workbench with a Back to Skills,
  *     and the Loot page's crafted note opens the workbench on that item's own recipe;
+ *   - the item page's recipe icon by a craftable item's name opens Make an item on it, and the
+ *     section's Back returns to that item page (owner, 2026-12-05);
  *   - "Gear that raises this skill" lists items, each the standard item link, with whether the dump holds it, and
  *     its last link opens the Gear tab with the search box filled;
  *   - the player's own log, the routes, the planner and the rest: tradeskills-log.e2e.mts, the
@@ -264,6 +266,28 @@ async function stepFromSkills(page: Page): Promise<void> {
 }
 
 /**
+ * The item page's recipe icon (owner, 2026-12-05: "put it on the item page, but lets not put it
+ * everywhere yet"): a craftable item's title is followed by the Tradeskills icon, which opens Make
+ * an item on that item, and the section's Back returns to the same item page. Which items wear it
+ * is tests/tradeskillItemDoor.test.mts.
+ */
+async function stepLootRecipeIcon(page: Page, item: string): Promise<void> {
+  const icon = `${sel('loot-detail')} ${sel('loot-recipe-open')}`
+  const drawn = await settle(() => countOf(page, icon), (n) => n === 1, { timeoutMs: 20_000 })
+  check("a craftable item's page shows the recipe icon by its name", drawn === 1, item)
+  if (drawn !== 1) return
+  await page.click(icon)
+  const planHead = `${sel('tradeskill-plan-head')} ${sel('planner-donor-name')}`
+  const planned = await settle(() => textOf(page, planHead), (t) => t === item, { timeoutMs: 20_000 })
+  check("…which opens Make an item on that item's recipe", planned === item, `${planned} / ${item}`)
+  const label = await textOf(page, BACK)
+  check('…with a Back to the Loot tab', /^back to loot$/i.test(label), label)
+  await page.click(BACK)
+  const back = await settle(() => textOf(page, sel('loot-detail-title')), (t) => t === item, { timeoutMs: 20_000 })
+  check('…and Back returns to the item page', back === item, `${back} / ${item}`)
+}
+
+/**
  * The Loot page's crafted note: each way of making the item that names a tradeskill is a door to
  * that workbench, on the item's own recipe. The recipe is one above the table's opening line, so
  * normally a trivial one: Hide trivial then proves the panel keeps what a link opened even when
@@ -278,6 +302,7 @@ async function stepFromLoot(page: Page): Promise<void> {
   const item = await settle(() => textOf(page, `${PICKED} ${sel('planner-donor-name')}`), (t) => t === first?.item, { timeoutMs: 10_000 })
   await page.click(`${PICKED} ${sel('planner-donor-name')}`)
   await settle(() => countOf(page, sel('loot-detail')), (n) => n === 1, { timeoutMs: 20_000 })
+  await stepLootRecipeIcon(page, item)
   const made = `${sel('loot-crafted')} [role="button"]`
   const linked = await settle(() => countOf(page, made), (n) => n > 0, { timeoutMs: 20_000 })
   if (linked === 0) {

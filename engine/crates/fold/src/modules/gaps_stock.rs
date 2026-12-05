@@ -6,7 +6,11 @@
 //!
 //! What the merchant SOLD the player, or offered to: a price quote (`Kaelin K`Toz told you, 'That'll
 //! be 104 platinum 9 gold 9 silver 9 copper per Platinum Bar.'`, `... for the Jeweler's Kit.'`) and a
-//! purchase from it. Never what the player sold TO it (a vendor's coin, an `I'll give you` offer).
+//! purchase from it. Never what the player sold TO it (a vendor's coin, an `I'll give you` offer),
+//! and never an upgraded copy (`Rusty Shan`Tok +1`, `Braided Cinch Cord +2`: quotes in the owner's
+//! log): a merchant stocks no `+N` item of its own, so one in its window is a player's resell (owner,
+//! 2026-12-05: "i doubt merchants would have + items by default"). Before, a known item's resell was
+//! listed under its base page with the resell's price, and an unknown one as `{{:X +1}}`.
 //!
 //! THE PRICE. A quote depends on the player's faction standing with the merchant and on Charisma,
 //! which the log never shows, so no formula turns one standing's price into another's. An item keeps
@@ -33,6 +37,7 @@
 //!
 //! A child of `gaps.rs`, apart so that file keeps its size.
 
+use crate::jsfn::item_base_name;
 use crate::modules::gaps_details::coin_of;
 use crate::modules::gaps_players::{hail_of, ANSWER_MS};
 use crate::modules::gaps_keys::{item_gap_key, scroll_spell, ItemIndex};
@@ -180,8 +185,11 @@ impl Stock {
     }
 
     /// The merchant sold or quoted `item`, at `ally_copper` when the player stood at ally. True when
-    /// the stock changed.
+    /// the stock changed. A `+N` item is a player's resell, never the merchant's stock (module header).
     fn sold(&mut self, merchant: &str, item: &str, ally_copper: Option<i64>) -> bool {
+        if item_base_name(item) != item.trim() {
+            return false;
+        }
         let items = self.sold.entry(mob_key(merchant)).or_default();
         if let Some(s) = items.iter_mut().find(|s| s.item.eq_ignore_ascii_case(item)) {
             let was = s.ally_copper;
@@ -302,6 +310,26 @@ mod tests {
             "A to Z, under the catalog's title"
         );
         assert_eq!(s.sold_of("kaelin k'toz", &items), None);
+    }
+
+    /// Owner, 2026-12-05: "i doubt merchants would have + items by default". The owner's quotes of
+    /// 2026-11-21: an upgraded copy in a merchant's window is a player's resell and stays off its stock,
+    /// whether the catalog knows the base item (it would be listed under the base page at the resell's
+    /// price) or not (`{{:Rusty Shan`Tok +1}}`); the base items quoted beside them stay.
+    #[test]
+    fn an_upgraded_copy_is_a_players_resell_and_never_the_merchants_stock() {
+        let mut s = Stock::default();
+        let items = ItemIndex::new(&[("braided cinch cord".to_string(), "Braided Cinch Cord".to_string())]);
+        let (merchant, item, copper) = quote_of("Klok Walrot told you, 'That'll be 2 gold 6 silver 2 copper for the Rusty Shan`Tok +1.'").unwrap();
+        assert_eq!(item, "Rusty Shan`Tok +1");
+        assert!(!s.sold(merchant, item, Some(copper)), "an unknown item's resell");
+        let (merchant, item, copper) = quote_of("Svinal Wyspin told you, 'That'll be 70 platinum 5 gold 5 silver 9 copper for the Braided Cinch Cord +2.'").unwrap();
+        assert!(!s.sold(merchant, item, Some(copper)), "a known item's resell");
+        assert!(!s.sold("Klok Walrot", "Rusty Sheer Blade +10", None), "a purchase of one");
+        assert!(s.sold("Klok Walrot", "Rusty Shan`Tok", Some(250)));
+        assert!(s.sold("Svinal Wyspin", "Braided Cinch Cord", None));
+        assert_eq!(s.sold_of("klok walrot", &items), Some(json!([{ "item": "Rusty Shan`Tok", "copper": 250 }])));
+        assert_eq!(s.sold_of("svinal wyspin", &items), Some(json!([{ "item": "Braided Cinch Cord" }])));
     }
 
     /// Owner, 2026-11-10: Scribe Noglleg's page wrote `{{:Improved Invis vs Undead}}`, the spell page as

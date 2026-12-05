@@ -12,7 +12,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { TradeskillGuidesFile } from '../src/shared/guideData'
+import type { GuideLadder, GuideStep, TradeskillGuidesFile } from '../src/shared/guideData'
 import { parsePull, type Parsed } from '../scripts/community/guides/build'
 import { compare, rederive, runPull, unknownNames, type PullResult } from '../scripts/community/guides/pull'
 import { formatData, readSnapshot } from '../scripts/community/guides/snapshot'
@@ -293,6 +293,15 @@ test('names the item data does not hold are listed once each, never refused', as
   assert.ok(unknown.leveling.includes('Gold jade'), 'the guide writes loose names')
   assert.equal(unknown.leveling.filter((n) => n.toLowerCase() === 'spices').length, 1)
   assert.ok(!unknown.recipes.includes('Gold Malachite Bracelet') && unknown.recipes.includes('Fleeting Quiver'))
+})
+
+test("a guide spelling the app links through its alias table is not listed as unknown (owner, via the coordinator, 2026-12-05)", () => {
+  const step = (item: string): GuideStep => ({ from: 1, to: 2, item, materials: [] })
+  const ladder: GuideLadder = { notes: [], steps: [step("Feir'dal fletching kit"), step('Halas 10 lb Meat Pie'), step('Feir dal fletching kit')], alternates: [] }
+  const file = { leveling: { tradeskills: { Fletching: ladder } }, recipes: { tradeskills: {} } } as unknown as TradeskillGuidesFile
+  // The alias resolves only when items.json holds its item: Halas 10lb Meat Pie is not known here.
+  const unknown = unknownNames(file, new Set(['feir`dal fletching kit']))
+  assert.deepEqual(unknown.leveling, ['Halas 10 lb Meat Pie', 'Feir dal fletching kit'])
 })
 
 test('--offline writes the data file again from the last good copy, byte for byte', async () => {

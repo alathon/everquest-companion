@@ -35,8 +35,12 @@ import { Box, Breadcrumbs, Chip, IconButton, Link, Stack, Typography } from '@mu
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import type { ZoneShort } from '@shared/maps'
 import { itemDisplayName } from '@shared/itemDisplayName'
+import { itemPlanDoor } from '@shared/tradeskillItemDoor'
 import { EQ_ITEM_COLORS } from '../../lib/ItemWindow'
+import { useTradeskillLink } from '../../lib/tradeskillLink'
 import type { MobTarget } from '../mobs/mobTarget'
+import { RecipeIconButton } from '../tradeskills/RecipeIconButton'
+import { useBookIndex } from '../tradeskills/tradeskillData'
 import { ItemDetailContent, type ItemDetailProps } from './ItemDetailDialog'
 import type { KnowledgeLinks } from './KnowledgeSection'
 
@@ -53,8 +57,33 @@ export interface ItemDetailPaneProps extends ItemDetailProps, KnowledgeLinks {
   onOpenMapZone?: (zone: ZoneShort) => void
 }
 
+/**
+ * The Tradeskills tab's recipe icon after a craftable item's title (owner, 2026-12-05: "put it on
+ * the item page, but lets not put it everywhere yet"): Make an item on this item, and the section's
+ * Back returns here. Drawn when a recipe in the book makes the item, the rule the section's own icon
+ * follows, so an item only a spell makes gets none; nothing while the book loads. The book is the
+ * section's own read (one fetch per window), asked once an item page is open. This page only: the
+ * Mobs tab's item dialog does not draw it.
+ */
+function RecipeDoor({ item, name }: { item: string; name: string }): JSX.Element | null {
+  const open = useTradeskillLink()
+  // The whole book, era-hidden recipes too: Make an item opens a linked recipe whatever the era setting.
+  const index = useBookIndex(false)
+  const door = index === null || open === null ? null : itemPlanDoor(index, item)
+  if (door === null || open === null) return null
+  return (
+    <RecipeIconButton
+      name={name}
+      testId="loot-recipe-open"
+      onOpen={() => {
+        open(door)
+      }}
+    />
+  )
+}
+
 /** "Loot › <item>". The root is a control; the leaf is the item, in the game's own item colour so
- *  it reads as the same name the row and the item window use. */
+ *  it reads as the same name the row and the item window use, then its recipe icon when made. */
 function Breadcrumb({
   item,
   isQuestItem,
@@ -64,6 +93,7 @@ function Breadcrumb({
   isQuestItem: boolean
   onList: () => void
 }): JSX.Element {
+  const shown = itemDisplayName(item)
   return (
     <Breadcrumbs aria-label="breadcrumb" sx={{ minWidth: 0 }}>
       <Link
@@ -79,8 +109,9 @@ function Breadcrumb({
       </Link>
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center', minWidth: 0 }}>
         <Typography data-testid="loot-detail-title" noWrap sx={{ color: EQ_ITEM_COLORS.name, minWidth: 0 }}>
-          {itemDisplayName(item)}
+          {shown}
         </Typography>
+        <RecipeDoor item={item} name={shown} />
         {isQuestItem && <Chip size="small" color="primary" variant="outlined" label="Plane of Sky" />}
       </Stack>
     </Breadcrumbs>

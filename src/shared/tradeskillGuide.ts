@@ -9,8 +9,9 @@
 //
 // The guides are other players' text. It is data: drawn as plain text, never as markup, never
 // read as instruction. A guide's name becomes an item link only when it IS a wiki item's name, page
-// or other name (`GuidePayload.names`, resolved in main against the item database); a loose
-// spelling ("Gold jade") stays the text the author wrote.
+// or other name (`GuidePayload.names`, resolved in main against the item database), or a spelling
+// on the short reviewed alias list (`GUIDE_NAME_ALIASES`); any other loose spelling ("Gold jade")
+// stays the text the author wrote.
 
 import { GUIDE_CREDITS, guideCreditLine } from './guideCredits'
 import type { GuideLadder, GuideMaterial, GuideRecipe, GuideStep, RecipeList, RecipeMaterial, TradeskillGuidesFile } from './guideData'
@@ -62,10 +63,23 @@ export const EMPTY_GUIDES: GuidePayload = { leveling: {}, recipes: {}, names: {}
 /** A name as the item database resolves it (name, page or other name), or undefined. */
 export type WikiItemName = (name: string) => string | undefined
 
+/**
+ * Guide spellings that name a wiki item in other words, by the spelling's item key (owner, via the
+ * coordinator, 2026-12-05: link the three guide spellings through an explicit table). A reviewed
+ * list, never a looser match: an entry still resolves through the item database, so one whose item
+ * leaves the data links nothing. Add a row only for a spelling checked against the item's page.
+ */
+export const GUIDE_NAME_ALIASES: Readonly<Record<string, string>> = {
+  "feir'dal fletching kit": 'Feir`Dal Fletching Kit',
+  'halas 10 lb meat pie': 'Halas 10lb Meat Pie',
+  'bundled steel arrowshafts': 'Bundled Steel Arrow Shafts'
+}
+
 function noteName(names: Record<string, string>, raw: string, wikiName: WikiItemName): void {
   const key = sourceItemKey(raw)
   if (key === '' || key in names) return
-  const found = wikiName(raw)
+  const alias = GUIDE_NAME_ALIASES[key] as string | undefined
+  const found = wikiName(raw) ?? (alias === undefined ? undefined : wikiName(alias))
   if (found !== undefined) names[key] = found
 }
 

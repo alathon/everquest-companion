@@ -1,34 +1,24 @@
 {
   "by": "ai",
   "models": [
-    "haiku"
+    "haiku",
+    "sonnet"
   ],
-  "note": "The page does not say which shardwurm mobs drop the claw. Relik's position (-4900, -3510) is given without labels.",
+  "note": "The page says to hail Relik, loot 4 Shardwurm Claws from various Shardwurm mobs and give them to Relik for a Coldain Velium-Pick, all in one prose sentence; the parser kept only the loot step.",
   "override": {
-    "giverLoc": {
-      "x": -3510,
-      "y": -4900
-    },
     "steps": [
       {
-        "id": "83b23cc7",
+        "id": "42c0d2e3",
         "kind": "talk",
         "npc": "Relik",
         "order": 0,
-        "part": "Walkthrough",
-        "say": "I am here to help.",
-        "text": "Hail Relik and say you are here to help",
+        "say": "Hail, Relik",
+        "text": "Talk to Relik",
         "zone": "Great Divide"
       },
       {
         "id": "be95b2e9",
         "kind": "loot",
-        "needs": [
-          {
-            "count": 4,
-            "item": "Shardwurm Claw"
-          }
-        ],
         "order": 1,
         "receives": [
           "Shardwurm Claw"
@@ -42,15 +32,15 @@
             "item": "Shardwurm Claw"
           }
         ],
-        "id": "81eec143",
+        "id": "fd6eb9cb",
         "kind": "give",
         "npc": "Relik",
         "order": 2,
-        "part": "Walkthrough",
         "receives": [
           "Coldain Velium-Pick"
         ],
-        "text": "Give 4 Shardwurm Claws to Relik"
+        "text": "Give the Shardwurm Claws to Relik",
+        "zone": "Great Divide"
       }
     ]
   },
@@ -73,16 +63,18 @@
     "pageRev": 31617,
     "prereqQuests": [],
     "problems": [
-      "The page does not say which shardwurm mobs drop the claw.",
-      "Relik's position (-4900, -3510) is given without labels."
+      "The loot line and the hand-in are one sentence: 'Loot 4 Shardwurm Claws ... and give them to Relik.'",
+      "The page does not say which shardwurm mobs drop the claw; the infobox lists a young, an elder and an ancient shardwurm, plus other shardwurms.",
+      "The player lines 'Hail, Relik' and 'I am here to help.' are written as speech; the page does not say whether the second line is needed to continue."
     ],
     "steps": [
       {
         "kind": "talk",
+        "note": "Relik may be found at -4900, -3510",
         "npc": "Relik",
         "part": "Walkthrough",
-        "say": "I am here to help.",
-        "text": "Hail Relik and say you are here to help",
+        "say": "Hail, Relik",
+        "text": "Talk to Relik",
         "zone": "Great Divide"
       },
       {
@@ -94,10 +86,7 @@
           }
         ],
         "part": "Walkthrough",
-        "receives": [
-          "Shardwurm Claw"
-        ],
-        "text": "Loot 4 Shardwurm Claws from various shardwurm mobs"
+        "text": "Loot Shardwurm Claws from shardwurm mobs"
       },
       {
         "gives": [
@@ -112,21 +101,23 @@
         "receives": [
           "Coldain Velium-Pick"
         ],
-        "text": "Give 4 Shardwurm Claws to Relik"
+        "text": "Hand Shardwurm Claws to Relik",
+        "zone": "Great Divide"
       }
     ],
-    "wikiFix": "Add a Checklist section: loot 4 Shardwurm Claw, hand them to Relik for the Coldain Velium-Pick, and name the mobs that drop the claw."
+    "wikiFix": "Split the loot line into 'Loot 4 Shardwurm Claws from shardwurm mobs' and 'Give 4 Shardwurm Claws to Relik', each as its own line."
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-02",
-  "rulesHash": "5486b07aa264",
+  "reason": "prose",
+  "reviewedAt": "2026-12-05",
+  "rulesHash": "ce55543af2bc",
   "signals": [
     "stepsPartial"
   ],
   "validation": {
     "ok": true,
-    "unmatched": []
+    "unmatched": [],
+    "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section: loot 4 Shardwurm Claw, hand them to Relik for the Coldain Velium-Pick, and name the mobs that drop the claw."
+  "wikiFix": "Split the bold line into two Checklist lines: Loot 4 [[Shardwurm Claw]]s from various Shardwurm mobs; Give 4 [[Shardwurm Claw]]s to [[Relik]] (to receive [[Coldain Velium-Pick]])."
 }

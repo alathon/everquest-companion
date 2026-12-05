@@ -1382,6 +1382,7 @@
 "Fractured Femur": {"sources":[{"kind":"dropped","from":"A Goblin Captain","zone":"RunnyEye Citadel","level":"25"},{"kind":"dropped","from":"A Pickclaw bonemender","zone":"RunnyEye Citadel","level":"17"},{"kind":"questReward","from":"Mining Caps"}],"flags":["Lore Item","No Trade"]},
 "Frakadar's Talisman": {"sources":[{"kind":"dropped","from":"Zlandicar","zone":"Dragon Necropolis","level":"70","outOfEra":true}],"flags":["Lore Item","No Drop"]},
 "Frayed Braided Grass Amulet": {"sources":[],"noPage":true},
+"Freeport Stout": {"sources":[{"kind":"purchased","from":"Jaleel Hoglomp","zone":"East Freeport","loc":{"y":44,"x":-746}}]},
 "Freeport stout": {"sources":[{"kind":"purchased","from":"Jaleel Hoglomp","zone":"East Freeport","loc":{"y":44,"x":-746}}]},
 "Frenzied Gnawer Tail": {"sources":[{"kind":"dropped","from":"A frenzied gnawer","zone":"Kaesora","level":"37","outOfEra":true}],"flags":["Lore Item","No Drop"]},
 "Fresh Chunk of Wooly Rhino": {"sources":[{"kind":"dropped","from":"A Wooly Rhino","zone":"Eastern Wastes","level":"35 - 42","outOfEra":true}]},
