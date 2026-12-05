@@ -26,7 +26,7 @@ export default function UnreleasedSlayerView({
   if (view !== 'slayer') return null
   return (
     <Suspense fallback={<CircularProgress size={20} />}>
-      <LazySlayerView key={viewKey} onOpenMob={routing.openMob} onSelectView={routing.selectView} />
+      <LazySlayerView key={viewKey} onOpenMob={routing.openMob} onOpenMapZone={routing.openMapZone} />
     </Suspense>
   )
 }

@@ -9,11 +9,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'rea
 import type { ClassAbbr } from '@shared/classCombo'
 import type { ZoneShort } from '@shared/maps'
 import type { NavBack } from '../../appRouting'
-import type { View } from '../../appViews'
 import { kept, type Kept } from '../../lib/kept'
-// The Maps tab's own pin is the zone deep link: write the selection it persists, then switch
-// tabs — MapsView reads it on mount, exactly as if the zone had been picked in its selector.
-import { onPick, saveZoneSelection } from '../maps/zoneFollow'
 import { useGearIndex } from '../gear/gearData'
 // THE LOUD WISHLIST JOIN: a faction whose quests reward something you have DECIDED you want is
 // the most valuable row on the table, and it says so before anyone expands anything.
@@ -184,8 +180,8 @@ function useTallies(all: FactionRowVm[] | null): {
 export interface FactionsViewProps {
   onOpenLoot?: (item?: string) => void
   onOpenMob?: (t: { mob: string }) => void
-  /** the app's MANUAL navigator — how a zone link becomes the Maps tab */
-  onSelectView?: (v: View) => void
+  /** a zone's map (appRouting `openMapZone`): the Maps tab on the Zone view, with a Back to this tab */
+  onOpenMapZone?: (zone: ZoneShort) => void
   /** a link in from another tab (appRouting `openFactions`): the faction to find, by a name the
    *  search matches */
   focus?: string | null
@@ -231,7 +227,7 @@ export interface FactionsController {
 }
 
 export function useFactionsController(props: FactionsViewProps): FactionsController {
-  const { onOpenLoot, onOpenMob, onSelectView } = props
+  const { onOpenLoot, onOpenMob, onOpenMapZone: onOpenZone } = props
   const { query, rowFilters, onQuery, toggles, reveal, recentMinutes } = useRowFilterState()
   useFocusArrival(props, reveal)
   const { rows: all, readAt, held, raceUnlocks } = useFactionData(recentMinutes)
@@ -259,13 +255,6 @@ export function useFactionsController(props: FactionsViewProps): FactionsControl
       setSort(nextSort(sort, key))
     },
     [sort, setSort]
-  )
-  const onOpenZone = useCallback(
-    (stem: ZoneShort) => {
-      saveZoneSelection(onPick(stem))
-      onSelectView?.('maps')
-    },
-    [onSelectView]
   )
   const gearIndex = useGearIndex()
   const wishlist = useWishlist()
