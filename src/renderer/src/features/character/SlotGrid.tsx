@@ -44,6 +44,7 @@
 
 import type { JSX } from 'react'
 import { Box, Chip, Paper, Stack, Typography } from '@mui/material'
+import { alpha, type Theme } from '@mui/material/styles'
 import Tooltip from '../../lib/Tooltip'
 import type { SheetCellView, SheetColumn } from '@shared/characterSheet'
 import type { EquipSlot } from '@shared/planner/types'
@@ -309,7 +310,7 @@ function SlotCell({
         // The red card (fork ask 2026-09-09): a cell whose socketed gem has a strictly better
         // loose copy wears the warning on the CARD, and the chip's hover carries the sentence.
         ...(flagged !== undefined && flagged.size > 0
-          ? { borderColor: 'error.main', bgcolor: 'rgba(244,67,54,0.08)' }
+          ? { borderColor: 'error.main', bgcolor: (t: Theme) => alpha(t.palette.error.main, 0.08) }
           : {})
       }}
     >

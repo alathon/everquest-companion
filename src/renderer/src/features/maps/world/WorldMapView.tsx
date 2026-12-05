@@ -36,7 +36,8 @@ import { useWorldFilter } from './useWorldFilter'
 import { useFigureSize, useWorldView, type ViewApi } from './useWorldView'
 import { setWorldPrefs, useWorldPrefs } from './worldPrefs'
 import { takeWorldPlan } from './worldPlanPark'
-import { WORLD_THEMES, type WorldTheme } from './worldTheme'
+import { worldTheme, type WorldTheme } from './worldTheme'
+import { useColorblind } from '../../../lib/useColorblind'
 import { placeLabels, type Box as LabelBox } from './worldLabels'
 import { paperUrl } from './underBasic'
 import { WorldUnderlay } from './WorldUnderlay'
@@ -138,7 +139,7 @@ export default function WorldMapView(p: WorldMapProps): JSX.Element {
   const planOn = prefs.plan
   const d = useWorldData()
   const { levelOf, data, marks } = useLayerMarks(prefs, d.net)
-  const theme = WORLD_THEMES[prefs.style]
+  const theme = worldTheme(prefs.style, useColorblind())
   const lines = worldLines(prefs.lines, prefs.style)
   const fig = useRef<HTMLDivElement>(null)
   const size = useFigureSize(fig)

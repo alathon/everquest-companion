@@ -77,7 +77,7 @@ export function CopyPlace({ label, where }: { label: string; where: string }): J
         type="button"
         data-testid="pets-copy-place"
         onClick={() => void copyText(`${label} - ${where}`).then(setDone)}
-        sx={{ background: 'none', border: 0, p: 0, font: 'inherit', color: done ? '#5fbf72' : 'text.primary', cursor: 'pointer', whiteSpace: 'nowrap', textDecoration: 'underline dotted', textUnderlineOffset: '3px' }}
+        sx={{ background: 'none', border: 0, p: 0, font: 'inherit', color: done ? 'success.main' : 'text.primary', cursor: 'pointer', whiteSpace: 'nowrap', textDecoration: 'underline dotted', textUnderlineOffset: '3px' }}
       >
         {where}
       </Box>

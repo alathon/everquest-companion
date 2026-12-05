@@ -10,6 +10,11 @@ export const QUEST_VIOLET = '#b39ddb'
 export const QUEST_TEAL = '#5fc4b8'
 const SLATE = '#96aac8'
 const RED = '#e07a6a'
+/** The plan and zone palettes' green and amber: the standard tokens' hues, fixed, because those are
+ *  names for a quest or a zone, not good or bad, and Colorblind-friendly colours (which swaps the
+ *  tokens) would otherwise turn the green into a second blue beside `blue`. */
+const TINT_GREEN = '#5fbf72'
+const TINT_AMBER = '#e0a94a'
 
 export interface QuestColors {
   gold: string
@@ -66,8 +71,8 @@ export function useQuestColors(): QuestColors {
       rootFill: mixHex(paper, gold, 0.1),
       doneFill: mixHex(paper, green, 0.1),
       doneText: mixHex(p.common.white, green, 0.4),
-      plan: [gold, blue, RED, QUEST_VIOLET, QUEST_TEAL, amber],
-      zone: [blue, green, amber, QUEST_VIOLET, QUEST_TEAL, RED, gold, SLATE],
+      plan: [gold, blue, RED, QUEST_VIOLET, QUEST_TEAL, TINT_AMBER],
+      zone: [blue, TINT_GREEN, TINT_AMBER, QUEST_VIOLET, QUEST_TEAL, RED, gold, SLATE],
       noZone: mixHex(ground, p.common.white, 0.35)
     }
   }, [t])

@@ -133,13 +133,20 @@ export interface WorkFilters {
   /** which losses cost the player (shared/factionKills.ts `careReader`: the marks, the dump, the floor) —
    *  read only while `cleanOnly` */
   care: CareOf
+  /**
+   * "Favorites only" (owner, 2026-12-04): only the quests whose page is in this set, the player's favorite
+   * quests (shared/quests/questFavorites.ts). Narrows the raises, the costs and the home-zone candidates
+   * alike: a favorite is the player's own mark, whatever the page states. Absent = no narrowing (the
+   * switch is off, or the favorites have not loaded yet).
+   */
+  favorites?: ReadonlySet<string>
 }
 
 /** Is any narrowing actually selected? The QUERY is deliberately not counted: it already decides
  *  row visibility through the search haystack, and a name-matched faction with no work must not
  *  vanish for having none. */
 export function filtersActive(f: WorkFilters): boolean {
-  return f.classes.length > 0 || f.slot !== 'ANY' || f.coinOnly || f.repeatableOnly || f.cleanOnly
+  return f.classes.length > 0 || f.slot !== 'ANY' || f.coinOnly || f.repeatableOnly || f.cleanOnly || f.favorites !== undefined
 }
 
 /** "No loss I care about" is the only narrowing on: the one filter that also reads the kills. */
@@ -154,6 +161,10 @@ function matchesCoinOnly(ref: FactionQuestRef, on: boolean): boolean {
 
 function matchesRepeatable(ref: FactionQuestRef, on: boolean): boolean {
   return !on || ref.repeatable === true
+}
+
+function matchesFavorites(ref: FactionQuestRef, favorites: ReadonlySet<string> | undefined): boolean {
+  return favorites === undefined || favorites.has(ref.page)
 }
 
 /** Does one quest carry the search — everywhere, or (rewards-only) in what it GRANTS? */
@@ -207,7 +218,8 @@ export function filterWork(
     matchesClasses(q, f.classes) &&
     matchesSlot(q, f.slot, slotsByKey) &&
     matchesCoinOnly(q, f.coinOnly) &&
-    matchesRepeatable(q, f.repeatableOnly)
+    matchesRepeatable(q, f.repeatableOnly) &&
+    matchesFavorites(q, f.favorites)
   return {
     raise: work.raise.filter((q) => hunts(q) && (!f.cleanOnly || isCleanQuest(q, f.care))),
     // The LOWER list takes the query, the class filter and the gold-only reading, never the
@@ -219,7 +231,8 @@ export function filterWork(
         matchesQuery(q, f.query, f.rewardsOnly) &&
         matchesClasses(q, f.classes) &&
         matchesCoinOnly(q, f.coinOnly) &&
-        matchesRepeatable(q, f.repeatableOnly)
+        matchesRepeatable(q, f.repeatableOnly) &&
+        matchesFavorites(q, f.favorites)
     ),
     ...(work.homeZone === undefined ? {} : { homeZone: work.homeZone }),
     // Silence is not a receipt: neither reading has anything to judge a candidate by.

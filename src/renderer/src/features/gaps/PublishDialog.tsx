@@ -5,7 +5,9 @@
 
 import { useCallback, useEffect, useRef, useState, type JSX } from 'react'
 import { Alert, Box, Button, Checkbox, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Link, Stack, Typography } from '@mui/material'
+import { alpha, type Theme } from '@mui/material/styles'
 import { wikiPageUrl } from '@shared/gapUrls'
+import { goodBadTint } from '@shared/goodBad'
 import { BOT_PASSWORDS_URL, foldDiff, GRANT_CREATE, GRANT_EDIT, lineDiff, type ShownLine, type PublishMode, type WikiPublishReply, type WikiReviewReply } from '@shared/wikiPublish'
 
 type Step =
@@ -17,7 +19,8 @@ type Step =
   | { at: 'done'; reply: WikiPublishReply }
   | { at: 'failed'; message: string }
 
-const LINE_SX = { add: { bgcolor: 'rgba(76, 175, 80, 0.18)' }, del: { bgcolor: 'rgba(244, 67, 54, 0.18)', textDecoration: 'line-through' }, same: {}, fold: { color: 'text.secondary', fontStyle: 'italic' } } as const
+// The diff's added / removed lines are good / bad colours, so Colorblind-friendly colours tints them blue / orange.
+const LINE_SX = { add: { bgcolor: goodBadTint('good', 'rgb(76, 175, 80)', 18) }, del: { bgcolor: (t: Theme) => alpha(t.palette.error.main, 0.18), textDecoration: 'line-through' }, same: {}, fold: { color: 'text.secondary', fontStyle: 'italic' } } as const
 const MARK = { add: '+ ', del: '- ', same: '  ', fold: '' } as const
 
 function DiffBox({ lines }: { lines: ShownLine[] }): JSX.Element {

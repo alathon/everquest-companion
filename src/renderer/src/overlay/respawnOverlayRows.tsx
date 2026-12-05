@@ -26,6 +26,7 @@ import type { RespawnOverlaySort } from '@shared/respawnOverlayConfig'
 import { respawnRowPlan, type RespawnHereState, type RespawnTierEntry, type RespawnTierGroup } from '@shared/respawnTiers'
 import { fmtDuration } from '../features/buffs/format'
 import { DIM, DUE, HERE, OVERRIDDEN, SEEN, STALE, toneOf } from './respawnOverlayTone'
+import { withAlphaHex } from '../../../shared/goodBad'
 
 const SMALL_BUTTON: React.CSSProperties = {
   flexShrink: 0,
@@ -61,7 +62,7 @@ function SeenLine({
           onClick={() => {
             onConfirm(row.id)
           }}
-          style={{ ...SMALL_BUTTON, color: SEEN, border: `1px solid ${SEEN}66` }}
+          style={{ ...SMALL_BUTTON, color: SEEN, border: `1px solid ${withAlphaHex(SEEN, '66')}` }}
         >
           start clock here
         </button>
@@ -222,7 +223,7 @@ function ClockRow({
       data-respawn-overridden={respawnOverridden(row) ? 'true' : 'false'}
       data-respawn-basis={row.basis}
       data-respawn-place={entry.place.tag}
-      style={{ padding: '2px 2px 3px', borderLeft: `2px solid ${tone}66`, paddingLeft: 5 }}
+      style={{ padding: '2px 2px 3px', borderLeft: `2px solid ${withAlphaHex(tone, '66')}`, paddingLeft: 5 }}
     >
       <ClockLine
         display={row.display}
@@ -272,7 +273,7 @@ function StateRow({
       data-testid="respawn-overlay-row"
       data-respawn-mob={group.key}
       data-respawn-state={state}
-      style={{ padding: '2px 2px 3px', borderLeft: `2px solid ${tone}66`, paddingLeft: 5 }}
+      style={{ padding: '2px 2px 3px', borderLeft: `2px solid ${withAlphaHex(tone, '66')}`, paddingLeft: 5 }}
     >
       <ClockLine
         display={group.display}
