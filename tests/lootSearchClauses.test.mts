@@ -4,6 +4,7 @@ import React, { createElement } from 'react'
 import { EMPTY_TERM_SEARCH, MAX_SEARCH_TERMS, addTerms, matchWords, searchWords, type MatchMode, type TermSearch } from '../src/shared/searchTerms'
 import { lootSearchFromTab, lootSearchLabel, lootSearchView, lootTermSearch, normalizeLootSavedSearch, withTermSearch } from '../src/shared/lootSavedSearch'
 import { buildOwnedRows, showsInvOnly } from '../src/renderer/src/features/loot/ownedItems'
+import { filterKeyedLoot } from '../src/renderer/src/features/loot/lootFilter'
 import type { InventoryRow } from '../src/renderer/src/features/inventory/reconcile'
 
 const names = ['Mote of Fire', 'Fragment of Fire', 'Fire Mote Fragment', 'Bone Chips']
@@ -61,6 +62,19 @@ test('stored malformed clauses are ignored safely and only extra clauses activat
   assert.deepEqual(buildOwnedRows({ ...search, match: matchWords(['fragment', 'mote'], 'all') }).map((r) => r.item), [names[2]])
   assert.deepEqual(buildOwnedRows({ ...search, questOnly: true }).map((r) => r.item), [])
   assert.deepEqual(buildOwnedRows({ ...search, match: null }).map((r) => r.item), names, 'no search: every row, no pass')
+})
+
+test('the flat ledger (filterLootEvents): any or all on the lowercased itemKey, beside the Sky switch, newest first', () => {
+  const keyed = names.map((item, ts) => ({ item, ts, itemKey: item.toLowerCase(), countKey: item.toLowerCase() }))
+  const isQuestItem = (k: string): boolean => k === 'bone chips' || k === 'mote of fire'
+  const filter = (words: string[], mode: MatchMode, questOnly = false): string[] =>
+    filterKeyedLoot({ keyed, questOnly, match: matchWords(words, mode), isQuestItem }).map((e) => e.item)
+  assert.deepEqual(filter(['MOTE', 'fragment'], 'any'), [names[2], names[1], names[0]])
+  assert.deepEqual(filter(['mote', 'Fragment'], 'all'), [names[2]])
+  assert.deepEqual(filter([], 'all'), [...names].reverse(), 'no search: every row')
+  assert.deepEqual(filter(['bone', 'mote'], 'any', true), ['Bone Chips', 'Mote of Fire'], 'the Sky switch still applies')
+  const row = { item: 'Mote of Fire', ts: 9, itemKey: 'a key, not the name', countKey: 'k' }
+  assert.equal(filterKeyedLoot({ keyed: [row], questOnly: false, match: matchWords(['KEY, NOT'], 'any'), isQuestItem }).length, 1, 'it reads the precomputed key')
 })
 
 test('a stored search keeps at most 8 chips, each a string cut to 80 characters, no repeats', () => {

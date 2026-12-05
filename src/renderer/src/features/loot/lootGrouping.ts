@@ -3,7 +3,8 @@ import { isAcquisition } from '@shared/lootDisposition'
 import type { NameMatch } from '@shared/searchTerms'
 import type { InventoryRow } from '../inventory/reconcile'
 import { questItemNames } from './lootItemData'
-import { DEFAULT_LOOT_SORT, naturalDir, newestFirst, sortLootRows, type InvOf, type LootSort } from './lootSort'
+import { filterKeyedLoot } from './lootFilter'
+import { DEFAULT_LOOT_SORT, naturalDir, sortLootRows, type InvOf, type LootSort } from './lootSort'
 import { buildOwnedRows } from './ownedItems'
 
 // A loot event with two precomputed keys — computed ONCE per history change so the
@@ -33,8 +34,8 @@ export interface GroupRow {
   owned?: number
 }
 
-/** The active filters, most recent first. `match` is the search's test (shared/searchTerms.ts),
- *  run on the already-lowercased `itemKey`; null, no search, skips the pass. */
+/** The active filters, most recent first: the rule is `lootFilter.ts` (node-loadable, so tested);
+ *  this binds the Sky quest-item set. */
 export function filterLootEvents({
   keyed,
   questOnly,
@@ -44,12 +45,7 @@ export function filterLootEvents({
   questOnly: boolean
   match: NameMatch | null
 }): KeyedLoot[] {
-  let list: KeyedLoot[] = keyed
-  // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3: no served view source answers this yet, so the renderer still derives KeyedLoot. Becomes a view descriptor when the source lands.
-  if (questOnly) list = list.filter((e) => questItemNames.has(e.countKey))
-  // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3: no served view source answers this yet, so the renderer still derives KeyedLoot. Becomes a view descriptor when the source lands.
-  if (match !== null) list = list.filter((e) => match(e.itemKey))
-  return newestFirst(list)
+  return filterKeyedLoot({ keyed, questOnly, match, isQuestItem: (k) => questItemNames.has(k) })
 }
 
 interface Group {
