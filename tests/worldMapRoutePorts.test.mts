@@ -1,0 +1,81 @@
+// The World map route's ports (shared/worldMap/routePorts.ts; owner 2026-12-04, K1: "sure, and with EQL any
+// port spell you can use on all your class combination loadouts from the Rituals tab"): which ports are the
+// character's (the spellbook dump, else its classes at its level), owned clickables, one hop per landing,
+// and the words the panel and the stop list use.
+
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import type { ZonePort } from '../src/shared/zoneTravel'
+import { PORT_COST, classesPlayed, myPorts, portLegText, ritualSourceText, type MyPortsInput } from '../src/shared/worldMap/routePorts'
+
+const cast = (zone: string, via: 'druid' | 'wizard', spell: string, level: number): ZonePort => ({ zone, zoneName: zone, via, spell, level, group: spell.startsWith('Circle') || spell.startsWith('Evacuate') })
+const item = (zone: string, name: string, spell: string, consumable = false): ZonePort => ({ zone, zoneName: zone, via: 'item', spell, item: name, group: false, ...(consumable ? { consumable: true } : {}) })
+
+const TABLE: ZonePort[] = [
+  cast('lavastorm', 'druid', 'Ring of Lavastorm', 22),
+  cast('lavastorm', 'druid', 'Circle of Lavastorm', 30),
+  cast('misty', 'druid', 'Ring of Misty Thicket', 25),
+  cast('nektulos', 'wizard', 'Nektulos Gate', 24),
+  cast('northkarana', 'wizard', 'Evacuate: North Karana', 26),
+  cast('dreadlands', 'druid', 'Ring of the Combines', 24),
+  item('cazicthule', 'Thulian Wand', 'Cazic Portal'),
+  item('innothule', 'Potion of the Swamp', 'Swamp Port', true),
+  item('commons', 'Leatherfoot Raider Skullcap', 'Ring of Commons')
+]
+
+const base: MyPortsInput = { book: null, classes: [], level: null, owned: () => false, open: (z) => z !== 'dreadlands' }
+
+test('the spellbook dump decides: its port spells, joined on the client`s spelling, one hop per landing', () => {
+  const m = myPorts(TABLE, { ...base, book: { names: ['ring of lavastorm', "Circle of Lavastorm", 'Ring of Misty Thicket', 'Gate', 'Shrink', 'Ring of the Combines'], at: '2026-09-10T18:42:00.000Z' } })
+  assert.deepEqual(m.source, { kind: 'book', at: '2026-09-10T18:42:00.000Z' })
+  assert.deepEqual(m.rituals, ['Circle of Lavastorm', 'Ring of Lavastorm', 'Ring of Misty Thicket'], 'a landing the map does not draw is left out')
+  assert.deepEqual(
+    m.hops.map((h) => [h.to, h.port.spell, h.port.mark, h.cost]),
+    [
+      ['lavastorm', 'Ring of Lavastorm', 'D', PORT_COST],
+      ['misty', 'Ring of Misty Thicket', 'D', PORT_COST]
+    ],
+    'the cheaper of two rituals to one landing'
+  )
+  assert.equal(m.hops[0].port.how, 'ritual')
+})
+
+test('no dump: the druid and wizard ports the classes the log has seen can cast at the level, said to be a guess', () => {
+  const m = myPorts(TABLE, { ...base, classes: ['WAR', 'DRU', 'SHM', 'DRU'], level: 24 })
+  assert.deepEqual(m.source, { kind: 'classes', classes: ['DRU'], level: 24 })
+  assert.deepEqual(m.rituals, ['Ring of Lavastorm'], 'Ring of Misty Thicket is level 25; no wizard class')
+  const both = myPorts(TABLE, { ...base, classes: ['DRU', 'WIZ'], level: 50 })
+  assert.deepEqual(both.rituals, ['Circle of Lavastorm', 'Evacuate: North Karana', 'Nektulos Gate', 'Ring of Lavastorm', 'Ring of Misty Thicket'])
+  assert.equal(both.hops.find((h) => h.to === 'northkarana')?.port.mark, 'W', 'an Evacuate lands in its named zone')
+  assert.deepEqual(myPorts(TABLE, { ...base, classes: ['DRU'], level: null }).source, { kind: 'none' }, 'no level: no guess')
+  assert.deepEqual(myPorts(TABLE, { ...base, classes: ['WAR'], level: 50 }).hops, [])
+})
+
+test('owned clickables join either way; potions and items not held do not', () => {
+  const owned = (n: string): boolean => n === 'Thulian Wand' || n === 'Potion of the Swamp'
+  const m = myPorts(TABLE, { ...base, owned })
+  assert.deepEqual(m.items, ['Thulian Wand'])
+  assert.deepEqual(
+    m.hops.map((h) => [h.to, h.port.how, h.port.mark, h.port.item]),
+    [['cazicthule', 'item', 'C', 'Thulian Wand']]
+  )
+  assert.deepEqual(m.source, { kind: 'none' })
+})
+
+test('the words: a port leg in the stop list, and what the ports rest on', () => {
+  const name = (z: string): string => (z === 'lavastorm' ? 'The Lavastorm Mountains' : z)
+  const ring = myPorts(TABLE, { ...base, book: { names: ['Ring of Lavastorm'], at: 'x' } }).hops[0].port
+  assert.equal(portLegText(ring, name), 'Port: Ring of Lavastorm (ritual) to The Lavastorm Mountains', 'the owner`s wording')
+  const wand = myPorts(TABLE, { ...base, owned: (n) => n === 'Thulian Wand' }).hops[0].port
+  assert.equal(portLegText(wand, (z) => z), 'Port: Cazic Portal (your Thulian Wand) to cazicthule')
+  const when = (): string => '9/10/2026'
+  assert.match(ritualSourceText(myPorts(TABLE, { ...base, book: { names: ['Ring of Lavastorm'], at: 'x' } }), when), /^Your ports: 1 ritual in your spellbook export of 9\/10\/2026\. Type \/outputfile spellbook/)
+  assert.match(ritualSourceText(myPorts(TABLE, { ...base, classes: ['DRU'], level: 30 }), when), /a guess: the DRU ports a level 30 character can cast \(3\)/)
+  assert.match(ritualSourceText(myPorts(TABLE, base), when), /^No ports known yet: type \/outputfile spellbook/)
+})
+
+test('the classes the log has seen: every slot resolved to one class, in any loadout', () => {
+  const iv = (...slots: string[][]): { slots: { candidates: string[] }[] } => ({ slots: slots.map((candidates) => ({ candidates })) })
+  assert.deepEqual(classesPlayed([iv(['WAR'], ['SHM'], ['MNK', 'BRD']), iv(['DRU'], ['WAR'])]), ['DRU', 'SHM', 'WAR'])
+  assert.deepEqual(classesPlayed([]), [])
+})

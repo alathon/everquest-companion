@@ -472,13 +472,14 @@ test('looksLikeContainer separates bags from socketed items across the whole dum
 // THE REGISTRY
 // ---------------------------------------------------------------------------
 
-test('registry: inventory, faction and achievements are the graduated kinds; the rest refuse typed', () => {
-  // THREE KINDS SINCE 2026-09-05, and the list is asserted rather than counted so a kind cannot
+test('registry: inventory, faction, achievements and spellbook are the graduated kinds; the rest refuse typed', () => {
+  // FOUR KINDS SINCE 2026-12-04 (spellbook, tests/outputsSpellbook.test.mts), three since 2026-09-05, and the
+  // list is asserted rather than counted so a kind cannot
   // graduate without somebody editing this line. Each earned it the same way: a real dump read,
   // its format written down, a fixture committed (tests/outputsAchievements.test.mts and
   // tests/outputsFactions.test.mts own those kinds' claims).
   const supported = OUTPUT_KINDS.filter((k) => k.status === 'supported').map((k) => k.id)
-  assert.deepEqual(supported, ['inventory', 'faction', 'achievements'])
+  assert.deepEqual(supported, ['inventory', 'spellbook', 'faction', 'achievements'])
 
   const res = parseOutput('inventory', REAL_DUMP)
   assert.equal(res.ok, true)

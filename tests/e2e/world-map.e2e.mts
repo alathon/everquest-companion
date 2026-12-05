@@ -9,7 +9,7 @@
  * route and hides the quest filters; the Ports chip (off by default) marks druid and wizard landings with a
  * hover naming the spells, a zone's panel lists them, and the Druid port filter dims the other zones; the
  * Clickables and Consumables chips (off by default) each mark only their own kind of item port, the hover
- * naming the items; with the map packs junctioned in (`maps: true`) the zone
+ * naming the items; with a spellbook dump staged, Use my ports reads it and a port leg is drawn and worded; with the map packs junctioned in (`maps: true`) the zone
  * links and the route draw with numbered stops; each of the four styles draws its underlay (Painted
  * first, the default); the line settings change the route live and reset; a step opens its panel on the
  * Quests tab and "Back to Maps" returns to the World map; a zone's "Zone map" jumps to the Zone view and
@@ -19,7 +19,7 @@
  *
  * Run: `npm run test:e2e -- world-map`. Set `EQ_E2E_SHOTS=<folder>` for a capture of each style.
  */
-import { writeFileSync } from 'node:fs'
+import { copyFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, dumpArtifacts, failures, note, reportRun, settle } from './appHarness.mjs'
@@ -98,6 +98,29 @@ async function stepRoute(page: Page): Promise<boolean> {
   const stops = await count(page, sel('world-stop'))
   check('with the map packs, the zone links and the route draw, with numbered stops in the panel', route > 0 && stops > 0, `links=${String(links)} stops=${String(stops)}`)
   return true
+}
+
+/** Use my ports (owner 2026-12-04, K1): with a spellbook dump staged beside the executable, the route reads
+ *  it (the chip in use, the panel naming the export); a port leg, when the route takes one, is drawn and worded. */
+async function stepRoutePorts(page: Page, installDir: string): Promise<void> {
+  check('Use my ports sits with the route controls', (await count(page, sel('world-route-ports'))) === 1)
+  copyFileSync(join(import.meta.dirname, '..', 'fixtures', 'Drywrought_oggok-WAR-Spellbook.txt'), join(installDir, 'Primitive_freeport-WAR-Spellbook.txt'))
+  // the dump is read fresh each time the route asks: turn the option off and on, as a player who just typed it would.
+  // The chip shows unpressed while no port is known even with the option on, so the stored choice decides.
+  const stored = await page.evaluate(() => (JSON.parse(localStorage.getItem('eq.maps.world') ?? '{}') as { myPorts?: boolean }).myPorts)
+  if (stored !== false) await page.click(sel('world-route-ports'))
+  await page.click(sel('world-route-ports'))
+  const source = await settle(() => attr(page, sel('world-route-ports-source'), 'data-source'), (v) => v === 'book', { timeoutMs: 15_000 })
+  const pressed = await settle(() => attr(page, sel('world-route-ports'), 'aria-pressed'), (v) => v === 'true', { timeoutMs: 10_000 })
+  check('with a spellbook export the route takes its ports and the panel says where they come from', source === 'book' && pressed === 'true', `source=${String(source)} pressed=${String(pressed)}`)
+  const legs = await count(page, sel('world-port-leg'))
+  const worded = await page.evaluate(() => [...document.querySelectorAll('[data-testid="world-stop-travel"]')].filter((e) => e.getAttribute('data-ports') !== '0').map((e) => e.textContent ?? ''))
+  if (legs === 0) note('the route took no port on this plan (every stop is a short walk), so the port leg drawing was not checked')
+  else check('a port leg is drawn with its mark and worded in the stop list', worded.length > 0 && worded.every((t) => t.includes('Port: ')), `legs=${String(legs)} words=${worded[0] ?? ''}`)
+  await page.click(sel('world-route-ports'))
+  const off = await settle(() => count(page, sel('world-port-leg')), (n) => n === 0, { timeoutMs: 10_000 })
+  check('turning Use my ports off walks the whole route again', off === 0 && (await attr(page, sel('world-route-ports'), 'aria-pressed')) === 'false')
+  await page.click(sel('world-route-ports'))
 }
 
 async function shot(app: ElectronApplication, name: string): Promise<void> {
@@ -299,7 +322,7 @@ async function stepZoneJump(page: Page, routed: boolean): Promise<void> {
 
 async function main(): Promise<void> {
   buildIfStale()
-  const { app, close } = await launchOnFixture('e2e-maps.log', { maps: true })
+  const { app, close, log } = await launchOnFixture('e2e-maps.log', { maps: true })
   let page: Page | null = null
   try {
     page = await mainWindow(app)
@@ -316,6 +339,7 @@ async function main(): Promise<void> {
       const routed = await stepRoute(page)
       await stepStyles(app, page)
       if (routed) await stepSettings(page)
+      if (routed) await stepRoutePorts(page, log.installDir)
       await stepLayers(app, page)
       await stepPorts(page)
       await stepItemPorts(page)

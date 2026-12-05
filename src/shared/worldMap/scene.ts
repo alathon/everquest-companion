@@ -9,7 +9,8 @@ import type { LevelHere, WishHere } from './layers'
 import type { PortsHere } from './ports'
 import type { ItemPortsHere } from './itemPorts'
 import type { WorldLink, WorldNet, WorldZone } from './net'
-import type { Route } from './route'
+import type { Route, RouteStop } from './route'
+import { portLegText, type PortMark, type RoutePort } from './routePorts'
 
 /** The land for the era: Kunark's coast, isles and lakes only once Kunark is in. */
 export function worldLand(kunark: boolean): { continents: Land[]; isles: Isle[]; lakes: Lake[]; patches: typeof PATCHES } {
@@ -149,6 +150,47 @@ export function worldScene(inp: SceneInput): Scene {
     .map((z) => ({ id: z.zone.id, name: z.zone.name, lit: z.lit, hot: z.zone.id === inp.hover || z.sel }))
     .sort((a, b) => Number(b.hot) - Number(a.hot) || Number(b.lit) - Number(a.lit))
   return { zones, bigs, minors, near }
+}
+
+/** A port leg of the route as the map draws it: a dotted line from where it is cast to its landing, its mark
+ *  (D, W, C) at the middle, the hover in the stop list's words. */
+export interface PortLegDraw {
+  key: string
+  x1: number
+  y1: number
+  x2: number
+  y2: number
+  mark: PortMark
+  title: string
+}
+
+/** The route's drawing: the walked hops as one path (a port leg breaks it), and the port legs apart. */
+export function routeDrawing(stops: readonly RouteStop[], pos: Readonly<Record<string, Placed>>, name: (zone: string) => string): { d: string; ports: PortLegDraw[] } {
+  const f = (v: number): string => v.toFixed(1)
+  const ports: PortLegDraw[] = []
+  let d = ''
+  let pen: string | null = null
+  const hop = (a: string, b: string, leg: RoutePort | null): void => {
+    const p = pos[a]
+    const q = pos[b]
+    if (p === undefined || q === undefined) return
+    if (leg !== null) {
+      ports.push({ key: `${String(ports.length)}|${a}|${b}`, x1: p.x, y1: p.y, x2: q.x, y2: q.y, mark: leg.mark, title: portLegText(leg, name) })
+      return
+    }
+    if (pen !== a) d += `M${f(p.x)} ${f(p.y)}`
+    d += `L${f(q.x)} ${f(q.y)}`
+    pen = b
+  }
+  for (const s of stops) {
+    const via = s.via ?? [s.zone]
+    if (d === '' && ports.length === 0 && via.length === 1 && pos[via[0]] !== undefined) {
+      d = `M${f(pos[via[0]].x)} ${f(pos[via[0]].y)}`
+      pen = via[0]
+    }
+    for (let i = 1; i < via.length; i++) hop(via[i - 1], via[i], s.legs?.[i - 1] ?? null)
+  }
+  return { d, ports }
 }
 
 /** Each drawn zone's ground at its poster spot (the Painted and Ink terrain). */

@@ -25,6 +25,9 @@ import { portsInClient, portsInEra, zonePorts } from '../zonePorts'
 import { spellTable } from '../resist/spellTable'
 import { logError } from '../errorLog'
 import { zoneGraph } from '../zoneGraph'
+import { loadSpellbook } from '../outputs'
+import { getActiveCharacter } from '../session'
+import type { SpellbookSnapshot } from '../../shared/outputs/spellbook'
 import { mobPlaces } from '../mobLookupLocal'
 import { setOverlayMarkZones } from '../overlayHover'
 import { gameMapShown } from '../gameMapWatch'
@@ -93,6 +96,13 @@ export function registerMapsIpc(): void {
   // `portsInClient`). The promise settles once per run; every later await is immediate. An item port
   // waits for its item's expansion (`portsInEra`), read per ask: the era flips on its date.
   ipcMain.handle(IPC.mapsPorts, async () => portsInEra(portsInClient(zonePorts(), await spellTable())))
+
+  // No argument: the active character's spellbook dump, read fresh per ask (the player rewrites it on
+  // purpose to refresh it). The World map route's ritual ports (shared/worldMap/routePorts.ts).
+  ipcMain.handle(IPC.mapsSpellbook, (): SpellbookSnapshot | null => {
+    const who = getActiveCharacter()
+    return loadSpellbook(who?.name, who?.server)
+  })
 
   // Likewise no argument. The first call parses every map in the default pack once (`zoneGraph`
   // memoizes); a Map cannot cross IPC, so it goes as entries and the renderer rebuilds it.

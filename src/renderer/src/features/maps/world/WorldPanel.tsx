@@ -65,10 +65,9 @@ export function StopCards({ rows, onZone, ...rest }: { rows: readonly StopRow[];
     <>
       {rows.map((r) => (
         <Box key={r.no}>
-          {r.hops > 0 && (
-            <Box sx={{ ...dim, pl: 3.75, pt: 0.5 }}>
-              {r.hops} {r.hops === 1 ? 'hop' : 'hops'}
-              {r.via.length > 0 ? ` via ${r.via.join(', ')}` : ''}
+          {r.travel !== '' && (
+            <Box sx={{ ...dim, pl: 3.75, pt: 0.5 }} data-testid="world-stop-travel" data-ports={r.ports.length}>
+              {r.travel}
             </Box>
           )}
           <Box data-testid="world-stop" data-zone={r.zone} sx={{ border: 1, borderColor: 'divider', borderRadius: 2, mt: 0.75, bgcolor: 'action.hover' }}>

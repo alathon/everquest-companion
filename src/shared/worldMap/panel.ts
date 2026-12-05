@@ -3,7 +3,8 @@
 // zones further on with something ready, the start picker's list. Pure.
 
 import type { LinkKind, WorldNet } from './net'
-import { hopPath, hopsFrom, type Route } from './route'
+import { hopPath, hopsFrom, type Route, type RouteStop } from './route'
+import { portLegText } from './routePorts'
 import type { WorldStep } from './steps'
 
 type Counts = ReadonlyMap<string, { n: number; ready: number }>
@@ -18,6 +19,35 @@ export interface StopRow {
   /** the walk from the last stop: zone lines crossed and the zones passed on the way (names) */
   hops: number
   via: string[]
+  /** the way from the last stop in words: "2 hops via Najena", "Port: Ring of Lavastorm (ritual) to The
+   *  Lavastorm Mountains, then 1 hop"; empty for the first stop at the start */
+  travel: string
+  /** the port legs taken on the way, in order (the e2e and the drawing read them) */
+  ports: string[]
+}
+
+const hopWord = (n: number): string => `${String(n)} ${n === 1 ? 'hop' : 'hops'}`
+
+/** The way from the last stop in words: walks as hops with the zones passed, port legs by name. */
+export function stopTravel(st: RouteStop, name: (zone: string) => string): string {
+  const via = st.via
+  if (via === null) return ''
+  const legs = st.legs ?? via.slice(1).map(() => null)
+  const parts: string[] = []
+  let walkFrom = 0
+  const flushWalk = (to: number): void => {
+    if (to === walkFrom) return
+    const passed = via.slice(walkFrom + 1, to).map(name)
+    parts.push(`${hopWord(to - walkFrom)}${passed.length > 0 ? ` via ${passed.join(', ')}` : ''}`)
+  }
+  legs.forEach((port, i) => {
+    if (port === null) return
+    flushWalk(i)
+    parts.push(portLegText(port, name))
+    walkFrom = i + 1
+  })
+  flushWalk(via.length - 1)
+  return parts.join(', then ')
 }
 
 export function worldStopRows(route: Route, steps: readonly WorldStep[], net: WorldNet): StopRow[] {
@@ -33,7 +63,9 @@ export function worldStopRows(route: Route, steps: readonly WorldStep[], net: Wo
     }),
     unlocked: st.steps.filter((k) => route.unlockedBy.has(k)).length,
     hops: st.via === null ? 0 : st.via.length - 1,
-    via: st.via === null ? [] : st.via.slice(1, -1).map(name)
+    via: st.via === null ? [] : st.via.slice(1, -1).map(name),
+    travel: stopTravel(st, name),
+    ports: (st.legs ?? []).flatMap((l) => (l === null ? [] : [l.spell]))
   }))
 }
 

@@ -10,8 +10,15 @@
 //          the order of stops until nothing shorter turns up, the better one kept;
 //   near   Nearest next;
 //   gain   Most per hop: whatever unlocks is picked by most ready steps per zone line crossed.
+//
+// PORTS (owner 2026-12-04, K1: "sure, and with EQL any port spell you can use on all your class combination
+// loadouts from the Rituals tab"). With `ports` given (routePorts.ts: the character's ritual ports and owned
+// clickables), every zone also has a hop to each port's landing at the port's cost, so a long walk is
+// replaced by a port when that is cheaper. A port leg enters only its landing (nothing is passed on the
+// way), is kept per hop (`RouteStop.legs`), and the orders are compared by cost, not by hops.
 
 import type { WorldHop } from './net'
+import { PORT_COST, type PortHop, type RoutePort } from './routePorts'
 
 export type RouteMode = 'short' | 'near' | 'gain'
 
@@ -34,14 +41,19 @@ export interface RouteStop {
   steps: string[]
   /** the zones walked from the last stop to here, both ends included; null for the first stop at the start */
   via: string[] | null
+  /** how each hop of `via` is made: legs[i] takes via[i] to via[i+1], a port or null (a walk, a dock, a
+   *  portal); present only when the route had ports to take */
+  legs?: (RoutePort | null)[]
 }
 
 export interface Route {
   stops: RouteStop[]
   /** step key -> its stop number (1-based) */
   at: ReadonlyMap<string, number>
-  /** zone lines crossed */
+  /** zone lines crossed, a port leg counted as one */
   hops: number
+  /** port legs taken */
+  ports: number
   done: number
   /** step key -> the stop whose steps it waited on (only for steps not doable at the start) */
   unlockedBy: ReadonlyMap<string, number>
@@ -54,36 +66,54 @@ export interface RouteInput {
   mode: RouteMode
   /** may the route enter this zone (in era, drawn) */
   open: (zone: string) => boolean
+  /** ports the route may take from any zone: a hop to the landing at its cost (routePorts.ts) */
+  ports?: readonly PortHop[]
+}
+
+interface Prev {
+  from: string
+  /** the port taken to get here; absent for a walk */
+  port?: RoutePort
 }
 
 interface Paths {
   dist: Map<string, number>
-  prev: Map<string, string>
+  prev: Map<string, Prev>
 }
 
-/** Cheapest ways out of `src` (Dijkstra; a dock costs two). */
-function pathsFrom(src: string, adj: RouteInput['adj'], open: (z: string) => boolean): Paths {
+const NO_PORTS: readonly PortHop[] = []
+
+/** Cheapest ways out of `src` (Dijkstra; a dock costs two, a port its own cost from any zone). */
+function pathsFrom(src: string, inp: Pick<RouteInput, 'adj' | 'open' | 'ports'>): Paths {
   const dist = new Map<string, number>([[src, 0]])
-  const prev = new Map<string, string>()
+  const prev = new Map<string, Prev>()
   const done = new Set<string>()
   const q = [src]
+  const relax = (u: string, to: string, cost: number, port?: RoutePort): void => {
+    if (!inp.open(to)) return
+    const w = (dist.get(u) ?? 0) + cost
+    const held = dist.get(to)
+    if (held !== undefined && w >= held) return
+    dist.set(to, w)
+    prev.set(to, port === undefined ? { from: u } : { from: u, port })
+    q.push(to)
+  }
   while (q.length > 0) {
     q.sort((a, b) => (dist.get(a) ?? 0) - (dist.get(b) ?? 0))
     const u = q.shift()
     if (u === undefined) break
     if (done.has(u)) continue
     done.add(u)
-    for (const hop of adj.get(u) ?? []) {
-      if (!open(hop.to)) continue
-      const w = (dist.get(u) ?? 0) + hop.cost
-      const held = dist.get(hop.to)
-      if (held !== undefined && w >= held) continue
-      dist.set(hop.to, w)
-      prev.set(hop.to, u)
-      q.push(hop.to)
-    }
+    for (const hop of inp.adj.get(u) ?? []) relax(u, hop.to, hop.cost)
+    for (const p of inp.ports ?? NO_PORTS) relax(u, p.to, p.cost, p.port)
   }
   return { dist, prev }
+}
+
+/** A way from one zone to another: the zones entered, both ends included, and how each hop is made. */
+interface Way {
+  zones: string[]
+  legs: (RoutePort | null)[]
 }
 
 class Router {
@@ -98,22 +128,24 @@ class Router {
 
   paths(src: string): Paths {
     let p = this.cache.get(src)
-    if (p === undefined) this.cache.set(src, (p = pathsFrom(src, this.inp.adj, this.inp.open)))
+    if (p === undefined) this.cache.set(src, (p = pathsFrom(src, this.inp)))
     return p
   }
 
-  /** The zones from `a` to `b`, both included; null when `b` cannot be reached. */
-  pathOf(a: string, b: string): string[] | null {
+  /** The way from `a` to `b`; null when `b` cannot be reached. */
+  pathOf(a: string, b: string): Way | null {
     const { prev } = this.paths(a)
-    const out = [b]
+    const zones = [b]
+    const legs: (RoutePort | null)[] = []
     let c = b
     while (c !== a) {
       const p = prev.get(c)
       if (p === undefined) return null
-      out.unshift(p)
-      c = p
+      zones.unshift(p.from)
+      legs.unshift(p.port ?? null)
+      c = p.from
     }
-    return out
+    return { zones, legs }
   }
 
   /** Do everything doable in `zone` given `done` (mutated), cascades included; the keys done, in order. */
@@ -139,6 +171,9 @@ interface Sim {
   stops: RouteStop[]
   at: Map<string, number>
   hops: number
+  ports: number
+  /** hops plus each port leg's extra cost: what the orders are compared by */
+  cost: number
   done: number
 }
 
@@ -160,22 +195,29 @@ function simulate(r: Router, order: readonly string[], pick: 'near' | 'gain'): S
   const done = new Set<string>()
   const at = new Map<string, number>()
   const stops: RouteStop[] = []
+  const porting = (r.inp.ports?.length ?? 0) > 0
   let cur = r.inp.start
-  let hops = 0
+  const tally = { hops: 0, ports: 0, cost: 0 }
   let seg = [cur]
+  let legs: (RoutePort | null)[] = []
   const visit = (z: string): void => {
     const got = r.work(z, done)
     if (got.length === 0) return
-    stops.push({ zone: z, steps: got, via: seg.length > 1 ? seg : null })
+    stops.push({ zone: z, steps: got, via: seg.length > 1 ? seg : null, ...(porting && seg.length > 1 ? { legs } : {}) })
     for (const k of got) at.set(k, stops.length)
-    hops += seg.length - 1
+    tally.hops += seg.length - 1
     seg = [z]
+    legs = []
   }
   const go = (z: string): void => {
     const p = r.pathOf(cur, z)
     if (p === null) return
-    for (const y of p.slice(1)) {
+    for (const [i, y] of p.zones.slice(1).entries()) {
+      const port = p.legs[i]
+      tally.cost += port === null ? 1 : PORT_COST
+      if (port !== null) tally.ports++
       seg.push(y)
+      legs.push(port)
       visit(y)
     }
     cur = z
@@ -187,10 +229,10 @@ function simulate(r: Router, order: readonly string[], pick: 'near' | 'gain'): S
     if (z === null) break
     go(z)
   }
-  return { stops, at, hops, done: done.size }
+  return { stops, at, hops: tally.hops, ports: tally.ports, cost: tally.cost, done: done.size }
 }
 
-const better = (a: Sim, b: Sim): boolean => a.done > b.done || (a.done === b.done && a.hops < b.hops)
+const better = (a: Sim, b: Sim): boolean => a.done > b.done || (a.done === b.done && a.cost < b.cost)
 
 function orderOf(r: Router, s: Sim): string[] {
   return s.stops.slice(s.stops[0]?.zone === r.inp.start ? 1 : 0).map((x) => x.zone)
@@ -246,7 +288,7 @@ export function buildRoute(inp: RouteInput): Route {
     if (bl.length === 0) continue
     unlockedBy.set(key, Math.max(0, ...bl.map((b) => sim.at.get(b) ?? 0)))
   }
-  return { stops: sim.stops, at: sim.at, hops: sim.hops, done: sim.done, unlockedBy }
+  return { stops: sim.stops, at: sim.at, hops: sim.hops, ports: sim.ports, done: sim.done, unlockedBy }
 }
 
 /** Fewest zone lines from `start` to every zone it reaches (the panel's "N hops"). */

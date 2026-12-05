@@ -4,7 +4,8 @@
 // panel, four styles (Painted by default). The optional layers are off by default (owner 2026-12-04: "the
 // world map should not show quests in the plan; it should be a chip/button they can turn on"): Plan quests
 // (bubbles sized by the plan's open steps with a green arc for the ready ones, the suggested route with
-// numbered stops), Ports (druid and wizard landings), Clickables and Consumables (item ports), Wish list, Where
+// numbered stops, and the character's ports when Use my ports is on: a port leg dotted with its mark), Ports
+// (druid and wizard landings), Clickables and Consumables (item ports), Wish list, Where
 // to level. Lazily loaded: its own chunk.
 //
 // Doors: a zone's header in the panel (or a double click on its bubble) jumps to the Zone view on that
@@ -18,8 +19,11 @@ import CropFreeIcon from '@mui/icons-material/CropFree'
 import { fitWorld, layoutWorld, worldRegions } from '@shared/worldMap/layout'
 import { worldLines } from '@shared/worldMap/linePrefs'
 import { worldStartOptions } from '@shared/worldMap/panel'
-import { buildRoute } from '@shared/worldMap/route'
-import { worldKeepClear, worldScene, worldSites, worldWords } from '@shared/worldMap/scene'
+import { buildRoute, type Route, type RouteMode } from '@shared/worldMap/route'
+import { routeDrawing, worldKeepClear, worldScene, worldSites, worldWords } from '@shared/worldMap/scene'
+import type { MyPorts } from '@shared/worldMap/routePorts'
+import type { WorldStep } from '@shared/worldMap/steps'
+import type { ZonePort } from '@shared/zoneTravel'
 import type { Sheet, View } from '@shared/worldMap/layout'
 import { NO_WORLD_FILTER } from '@shared/worldMap/filters'
 import type { WorldViewPrefs } from '@shared/worldMap/viewPrefs'
@@ -28,7 +32,8 @@ import handUrl from '../../../assets/fonts/PatrickHandSC-Regular-latin.woff2'
 // the fonts' OFL licence texts travel in the build beside them (the bundler emits each as an asset)
 import fellLicence from '../../../assets/fonts/OFL-IMFellEnglish.txt?url'
 import handLicence from '../../../assets/fonts/OFL-PatrickHandSC.txt?url'
-import { useWorldData } from './useWorldData'
+import { useWorldData, type WorldData } from './useWorldData'
+import { useMyPorts } from './useMyPorts'
 import { useWorldLayers, type WorldLayers } from './useWorldLayers'
 import { useWorldPorts } from './useWorldPorts'
 import type { PortsHere } from '@shared/worldMap/ports'
@@ -43,7 +48,7 @@ import { useColorblind } from '../../../lib/useColorblind'
 import { placeLabels, type Box as LabelBox } from './worldLabels'
 import { paperUrl } from './underBasic'
 import { WorldUnderlay } from './WorldUnderlay'
-import { WorldLinks, WorldRoute, routePoints } from './WorldLines'
+import { WorldLinks, WorldPortLegs, WorldRoute } from './WorldLines'
 import { WorldZones } from './WorldZones'
 import { WorldSheetWords, WorldZoneWords } from './WorldSheet'
 import { WorldControls } from './WorldControls'
@@ -83,12 +88,13 @@ function useParkedPlan(): void {
 }
 
 /** The figure's corner furniture: the caption (bottom left) and the zoom buttons (bottom right). */
-function FigureUi({ theme, vp, fit, legend }: { theme: WorldTheme; vp: ViewApi; fit: View; legend: { ringsAt: number | null; ports: boolean; items: boolean } }): JSX.Element {
+function FigureUi({ theme, vp, fit, legend }: { theme: WorldTheme; vp: ViewApi; fit: View; legend: { ringsAt: number | null; ports: boolean; items: boolean; portLegs: boolean } }): JSX.Element {
   return (
     <>
       <Typography variant="caption" data-world-ui sx={{ position: 'absolute', left: 10, bottom: 8, px: 1, py: 0.25, borderRadius: 1, bgcolor: theme.light ? 'rgba(247,240,224,.85)' : 'rgba(15,17,21,.75)', color: theme.light ? '#4a3b26' : 'text.secondary' }}>
         Approximate map, not to scale · dashed: dock or portal{legend.ports ? ' · D: druid port, W: wizard port' : ''}
         {legend.items ? ' · C: clickable item, P: potion or other used-up item, gold ring: you have it' : ''}
+        {legend.portLegs ? ' · dotted with a mark: the route takes a port' : ''}
         {legend.ringsAt !== null ? ` · rings: your level ${String(legend.ringsAt)}` : ''}
       </Typography>
       <Box data-world-ui sx={{ position: 'absolute', right: 10, bottom: 10, display: 'flex', flexDirection: 'column', gap: 0.75 }}>
@@ -124,10 +130,11 @@ interface LayerData {
 
 /** The layers' data, worked out while the layer or its filter is on (`data`: the filters and the side panel
  *  read it), and the marks the map draws (`marks`: the layer on). */
-function useLayerMarks(prefs: WorldViewPrefs, net: WorldNet, owned: (item: string) => boolean): { levelOf: number | null; data: LayerData; marks: LayerData } {
+function useLayerMarks(prefs: WorldViewPrefs, net: WorldNet, owned: (item: string) => boolean): { levelOf: number | null; data: LayerData; marks: LayerData; rows?: readonly ZonePort[] } {
   const f = prefs.filter
   const layers = useWorldLayers({ wish: prefs.wish || f.wish, level: prefs.level || f.good })
-  const { spells: ports, items } = useWorldPorts(prefs.ports || prefs.clicks || prefs.consumables || f.ports.length > 0, net, owned)
+  const routePorts = prefs.plan && prefs.route && prefs.myPorts
+  const { spells: ports, items, rows } = useWorldPorts(prefs.ports || prefs.clicks || prefs.consumables || f.ports.length > 0 || routePorts, net, owned)
   const { wish, level } = layers
   const data = useMemo(
     () => ({ ...(wish === undefined ? {} : { wish }), ...(level === undefined ? {} : { level }), ...(ports === undefined ? {} : { ports }), ...(items === undefined ? {} : { items }) }),
@@ -137,7 +144,33 @@ function useLayerMarks(prefs: WorldViewPrefs, net: WorldNet, owned: (item: strin
     const shown = shownItemPorts(items, { click: prefs.clicks, consumable: prefs.consumables })
     return { ...(prefs.wish && wish !== undefined ? { wish } : {}), ...(prefs.level && level !== undefined ? { level } : {}), ...(prefs.ports && ports !== undefined ? { ports } : {}), ...(shown === undefined ? {} : { items: shown }) }
   }, [prefs.wish, prefs.level, prefs.ports, prefs.clicks, prefs.consumables, wish, level, ports, items])
-  return { levelOf: layers.levelOf, data, marks }
+  return { levelOf: layers.levelOf, data, marks, ...(rows === undefined ? {} : { rows }) }
+}
+
+interface RouteAsk {
+  on: boolean
+  d: WorldData
+  steps: readonly WorldStep[]
+  start: string | null
+  mode: RouteMode
+  /** Use my ports */
+  myPorts: boolean
+  rows: readonly ZonePort[] | undefined
+  level: number | null
+}
+
+/** The suggested route, taking the character's ports when Use my ports is on and some are known
+ *  (routePorts.ts); `mine` is what the ports rest on, for the chip and the panel. */
+function useWorldRoute(a: RouteAsk): { route: Route | null; mine: MyPorts | undefined } {
+  const { d, steps, start, mode } = a
+  const mine = useMyPorts(a.on && a.myPorts, { rows: a.rows, net: d.net, owned: d.owned, level: a.level })
+  const hops = a.myPorts ? mine?.hops : undefined
+  const using = hops !== undefined && hops.length > 0
+  const route = useMemo(() => {
+    if (!a.on || !d.linked || start === null) return null
+    return buildRoute({ steps, adj: d.net.adj, start, mode, open: (z) => d.net.byId.has(z), ...(using ? { ports: hops } : {}) })
+  }, [a.on, d.linked, d.net, steps, start, mode, using, hops])
+  return { route, mine }
 }
 
 export default function WorldMapView(p: WorldMapProps): JSX.Element {
@@ -145,7 +178,7 @@ export default function WorldMapView(p: WorldMapProps): JSX.Element {
   const prefs = useWorldPrefs()
   const planOn = prefs.plan
   const d = useWorldData()
-  const { levelOf, data, marks } = useLayerMarks(prefs, d.net, d.owned)
+  const { levelOf, data, marks, rows } = useLayerMarks(prefs, d.net, d.owned)
   const theme = worldTheme(prefs.style, useColorblind())
   const lines = worldLines(prefs.lines, prefs.style)
   const fig = useRef<HTMLDivElement>(null)
@@ -164,7 +197,7 @@ export default function WorldMapView(p: WorldMapProps): JSX.Element {
   const k = vp.view.k
   const regions = useMemo(() => worldRegions(ids, d.net.adj, (id) => d.net.byId.get(id)?.kunark === true), [ids, d.net])
   const routed = planOn && prefs.route
-  const route = useMemo(() => (routed && d.linked && start !== null ? buildRoute({ steps: fl.steps, adj: d.net.adj, start, mode: prefs.mode, open: has }) : null), [routed, prefs.mode, d.linked, fl.steps, d.net, start, has])
+  const { route, mine } = useWorldRoute({ on: routed, d, steps: fl.steps, start, mode: prefs.mode, myPorts: prefs.myPorts, rows, level: levelOf })
   const scene = useMemo(() => worldScene({ net: d.net, layout, counts, regions, route, sel, hover, start, k, dim: fl.dim, ...marks }), [d.net, layout, counts, regions, route, sel, hover, start, k, fl.dim, marks])
   const reserved = useMemo(() => continentBoxes(layout.sheet, kunark), [layout, kunark])
   const labels = useMemo(() => placeLabels(layout.pos, { bigs: scene.bigs, minors: scene.minors, fs: (theme.labelSize * Math.min(Math.max(k, 0.6), 1.25)) / k, k, reserved }), [layout, scene, theme.labelSize, k, reserved])
@@ -172,7 +205,7 @@ export default function WorldMapView(p: WorldMapProps): JSX.Element {
   const clear = useMemo(() => worldKeepClear(d.net, layout, all), [d.net, layout, all])
   const shown = useMemo(() => new Set(ids), [ids])
   const options = useMemo(() => worldStartOptions(d.net, counts), [d.net, counts])
-  const routeD = useMemo(() => (route === null ? '' : routePoints(route.stops, layout.pos)), [route, layout])
+  const drawn = useMemo(() => (route === null ? { d: '', ports: [] } : routeDrawing(route.stops, layout.pos, (z) => d.net.byId.get(z)?.name ?? z)), [route, layout, d.net])
   const sizeKey = `${String(Math.round(size.w))}x${String(Math.round(size.h))}`
   const underKeys = useMemo(() => ({ land: `${String(ids.length)}|${String(kunark)}`, size: sizeKey, bubbles: [...all].map(([z, c]) => `${z}${String(c.n)}`).join(',') }), [ids, kunark, sizeKey, all])
   const onHover = (e: React.PointerEvent): void => {
@@ -184,7 +217,7 @@ export default function WorldMapView(p: WorldMapProps): JSX.Element {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, flexGrow: 1, minHeight: 0 }} data-testid="world-map" data-font-licences={`${fellLicence} ${handLicence}`}>
       {FONTS}
-      <WorldControls options={options} start={start} here={d.here} onStart={setStart} filters={{ plan: d.plan, questName: d.questName, kinds, zoneKinds, levelOf }} />
+      <WorldControls options={options} start={start} here={d.here} onStart={setStart} known={mine === undefined ? null : mine.hops.length} filters={{ plan: d.plan, questName: d.questName, kinds, zoneKinds, levelOf }} />
       <Box sx={{ flexGrow: 1, minHeight: 360, display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) 360px' }, gap: 1 }}>
         <Paper
           variant="outlined"
@@ -206,12 +239,13 @@ export default function WorldMapView(p: WorldMapProps): JSX.Element {
             <g transform={`translate(${v.x.toFixed(1)},${v.y.toFixed(1)}) scale(${k.toFixed(4)})`}>
               <WorldSheetWords sheet={layout.sheet} theme={theme} kunark={kunark} shown={shown} />
               <WorldLinks links={d.net.links} pos={layout.pos} k={k} line={lines.links} theme={theme} hover={hover} />
-              {routed && <WorldRoute d={routeD} k={k} line={lines.route} theme={theme} dim={hover !== null} />}
+              {routed && <WorldRoute d={drawn.d} k={k} line={lines.route} theme={theme} dim={hover !== null} />}
+              {routed && <WorldPortLegs legs={drawn.ports} k={k} line={lines.route} theme={theme} dim={hover !== null} />}
               <WorldZones zones={scene.zones} k={k} theme={theme} routeColor={lines.route.color} />
               <WorldZoneWords texts={labels.texts} leaders={labels.leaders} theme={theme} k={k} hovering={hover !== null} />
             </g>
           </svg>
-          <FigureUi theme={theme} vp={vp} fit={fit} legend={{ ringsAt: marks.level !== undefined ? levelOf : null, ports: marks.ports !== undefined, items: marks.items !== undefined }} />
+          <FigureUi theme={theme} vp={vp} fit={fit} legend={{ ringsAt: marks.level !== undefined ? levelOf : null, ports: marks.ports !== undefined, items: marks.items !== undefined, portLegs: drawn.ports.length > 0 }} />
         </Paper>
         <Paper variant="outlined" sx={{ overflow: 'auto', p: 1.75, minHeight: 0, maxHeight: { md: '100%' } }} aria-live="polite">
           <WorldSide
@@ -227,6 +261,7 @@ export default function WorldMapView(p: WorldMapProps): JSX.Element {
             plan={d.plan}
             questName={d.questName}
             route={route}
+            {...(prefs.myPorts && mine !== undefined ? { myPorts: mine } : {})}
             mode={prefs.mode}
             start={start}
             sel={sel}

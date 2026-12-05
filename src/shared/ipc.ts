@@ -774,6 +774,9 @@ export const IPC = {
   /** The static port table (owner ask 2026-09-11) — derived from the committed spell and item
    *  corpora, which main owns. Takes no argument, so it opens no validation surface. */
   mapsPorts: 'maps:ports',
+  /** The active character's spellbook dump (`/outputfile spellbook`): its spell names and the file's
+   *  time, or null. The World map route's ritual ports. No argument: main knows the character. */
+  mapsSpellbook: 'maps:spellbook',
   /** Every zone's stated exits, read once off every map in the default pack (owner ask
    *  2026-09-12: the closest port, not the closest within one hop). No argument. */
   mapsGraph: 'maps:graph',

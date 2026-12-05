@@ -267,7 +267,7 @@ test('parseOutput routes the achievements kind to the real parser', () => {
 
 test('the kinds that have NOT graduated still refuse in a typed way', () => {
   const waiting = OUTPUT_KINDS.filter((k) => k.status === 'awaiting-sample')
-  assert.equal(waiting.length, 3, 'inventory, achievements and faction are the graduated three; guild, raid and spellbook wait')
+  assert.equal(waiting.length, 2, 'inventory, achievements, faction and spellbook are graduated; guild and raid wait')
   for (const def of waiting) {
     assert.equal(def.fileKindVerified, false, `${def.id} has no observed file`)
     const res = parseOutput(def.id, 'anything at all')

@@ -1,0 +1,352 @@
+1	Burst of Flame
+1	Cure Disease
+1	Dexterous Aura
+1	Endure Cold
+1	Flash of Light
+1	Inner Fire
+1	Minor Healing
+1	Strengthen
+1	True North
+2	Cure Poison
+2	Spirit Pouch
+2	Summon Drink
+3	Feet like Cat
+3	Scale Skin
+4	Fleeting Fury
+4	Frost Rift
+4	Sicken
+5	Drowsy
+5	Endure Fire
+5	Gate
+6	Serpent Sight
+6	Spirit of Bear
+6	Summon Food
+7	Cure Blindness
+7	Sense Animals
+7	Spirit Sight
+8	Endure Disease
+8	Tainted Breath
+8	Talisman of the Beast
+9	Light Healing
+9	Remove Minor Curse
+9	Spirit of Wolf
+10	Invisibility Versus Animals
+10	Levitate
+10	Spirit of Snake
+11	Burst of Strength
+11	Endure Poison
+11	Turtle Skin
+12	Disempower
+12	Enduring Breath
+12	Root
+13	Walking Sleep
+14	Bind Affinity
+14	Snails Healing
+14	Spirit Strike
+15	Infectious Cloud
+15	Shrink
+16	Frenzy
+16	Grow
+16	Impassivity
+16	Tiny Companion
+17	Insidious Fever
+17	Vision
+18	Malaise
+18	Spirit Strength
+18	Spirit of Cat
+19	Affliction
+19	Cancel Magic
+19	Endure Magic
+19	Healing
+20	Creeping Vision
+20	Protect
+21	Spirit of Cheetah
+21	Spirit of Monkey
+21	Spirit of Ox
+22	Counteract Disease
+22	Poison Storm
+22	Scale of Wolf
+23	Cannibalize
+23	Frost Strike
+23	Regeneration
+24	Envenomed Breath
+24	Remove Lesser Curse
+24	Resist Cold
+25	Befriend Animal
+25	Form of the Bear
+25	Rising Dexterity
+26	Counteract Poison
+26	Quickness
+26	Ultravision
+27	Invisibility
+27	Resist Fire
+27	Tagar's Insects
+28	Alluring Aura
+28	Raging Strength
+28	Tortoises Healing
+29	Greater Healing
+29	Imbue Amber
+29	Listless Power
+29	Mass Imbue Amber
+29	Spirit of the Shrew
+30	Fury
+30	Health
+30	Nonchalance
+30	Resist Disease
+31	Nimble
+31	Scourge
+31	Shifting Shield
+32	Charm Animals
+32	Companion Spirit
+32	Malaisement
+32	Talisman of Tnarg
+33	Instill
+33	Winter's Roar
+34	Curse
+34	Pack Shrew
+34	Shock of the Tainted
+35	Resist Poison
+35	Tumultuous Strength
+36	Assiduous Vision
+36	Gale of Poison
+36	Spirit of Bih`Li
+37	Glamour
+37	Venom of the Snake
+37	Vigilant Spirit
+38	Insidious Malady
+38	Remove Curse
+38	Togor's Insects
+39	Blinding Luminance
+39	Chloroplast
+39	Deftness
+39	Furious Strength
+40	Spirit Salve
+40	Summon Companion
+40	Talisman of Altuna
+41	Agility
+41	Guardian Spirit
+41	Incapacitate
+42	Alacrity
+42	Blast of Poison
+42	Guardian
+42	Slugs Healing
+43	Odium
+43	Resist Magic
+43	Stamina
+44	Blizzard Blast
+44	Nullify Magic
+44	Stoicism
+45	Frenzied Spirit
+45	Rage
+45	Superior Healing
+46	Harnessing of Spirit
+46	Strength
+47	Charisma
+47	Shock of Venom
+48	Abolish Disease
+48	Dexterity
+48	Malosi
+49	Envenomed Bolt
+49	Infusion of Spirit
+49	Plague
+50	Kragg's Salve
+50	Spirit Quickening
+50	Spirit of the Puma
+50	Talisman of Jasinth
+255	Animate Dead
+255	Asp Venom
+255	Barbcoat
+255	Befuddling Poison
+255	Beguile Plants
+255	Blood Siphon Venom
+255	Blood of Pain
+255	Blooming Heal
+255	Bone Walk
+255	Bramblecoat
+255	Breath of the Dead
+255	Breeze
+255	Budding Heal
+255	Burst of Fire
+255	Calm Animal
+255	Camouflage
+255	Cancelling of Life
+255	Careless Lightning
+255	Cascade of Hail
+255	Cease
+255	Center
+255	Chaotic Feedback
+255	Charm
+255	Choke
+255	Circle of Butcherblock
+255	Circle of Lavastorm
+255	Circle of North Karana
+255	Circle of Stonebrunt
+255	Circle of Surefall Glade
+255	Circle of Toxxulia
+255	Circle of West Commons
+255	Clinging Darkness
+255	Color Flux
+255	Combust
+255	Concussive Poison
+255	Convoke Shadow
+255	Courage
+255	Creeping Crud
+255	Dance of the Fireflies
+255	Dark Empathy
+255	Dark Temptation
+255	Deadeye
+255	Desist
+255	Despair
+255	Disease Cloud
+255	Dismiss Summoned
+255	Dismiss Undead
+255	Divine Vigor
+255	Dizzying Wind
+255	Dooming Darkness
+255	Drain Spirit
+255	Enchant Clay
+255	Enchant Electrum
+255	Enchant Gold
+255	Enchant Platinum
+255	Enchant Silver
+255	Engulfing Darkness
+255	Ensnare
+255	Ensnaring Roots
+255	Enthrall
+255	Expulse Summoned
+255	Expulse Undead
+255	Fear
+255	Feign Death
+255	Feral Spirit
+255	Firefist
+255	Flame Lick
+255	Flowering Heal
+255	Furor
+255	Fury of Air
+255	Gather Shadows
+255	Grasping Roots
+255	Greater Wolf Form
+255	Grim Aura
+255	Halo of Light
+255	Hammer of Striking
+255	Hammer of Wrath
+255	Harmony
+255	Harmony of Nature
+255	Harmshield
+255	Heart Flutter
+255	Heat Blood
+255	Hobbling Poison
+255	Holy Armor
+255	Ignite
+255	Illusion: Dark Elf
+255	Illusion: Halfling
+255	Immolate
+255	Instrument of Nife
+255	Invisibility Versus Undead
+255	Invoke Fear
+255	Invoke Lightning
+255	Juli's Animation
+255	Kilan's Animation
+255	Languid Pace
+255	Leering Corpse
+255	Lesser Succor
+255	Lifebite
+255	Lifedraw
+255	Lifespike
+255	Lifetap
+255	Lull
+255	Lull Animal
+255	Mesmerization
+255	Mesmerize
+255	Mircyl's Animation
+255	Negation of Life
+255	Numb the Dead
+255	Panic Animal
+255	Pendril's Animation
+255	Pogonip
+255	Protection of Rock
+255	Protection of Steel
+255	Protection of Wood
+255	Reanimation
+255	Reckless Strength
+255	Reconstitution
+255	Reparation
+255	Restless Bones
+255	Ring of Butcherblock
+255	Ring of Feerrott
+255	Ring of Lavastorm
+255	Ring of Misty Thicket
+255	Ring of North Karana
+255	Ring of South Ro
+255	Ring of Steamfont
+255	Ring of Stonebrunt
+255	Ring of Surefall Glade
+255	Ring of Toxxulia
+255	Ring of West Commons
+255	Scream of Death
+255	Scream of Hate
+255	Scream of Pain
+255	Scythe of Darkness
+255	See Invisible
+255	Sense the Dead
+255	Shadow Sight
+255	Shadow Step
+255	Shadow Vortex
+255	Shalee's Animation
+255	Shallow Breath
+255	Shield of Barbs
+255	Shield of Brambles
+255	Shield of Thistles
+255	Shieldskin
+255	Shroud of Hate
+255	Shroud of Pain
+255	Siphon Life
+255	Siphon Strength
+255	Sisna's Animation
+255	Skin like Rock
+255	Skin like Steel
+255	Skin like Wood
+255	Skull Bash
+255	Smite
+255	Snare
+255	Soothe
+255	Spear of Disease
+255	Spear of Pain
+255	Spike of Disease
+255	Spirit Armor
+255	Spirit Tap
+255	Spook the Dead
+255	Sprouting Heal
+255	Starshine
+255	Stinging Swarm
+255	Strength of Earth
+255	Strengthen Death
+255	Strike
+255	Stun
+255	Succor: East Karana
+255	Suffocating Sphere
+255	Summon Dead
+255	Sunbeam
+255	Superior Camouflage
+255	Symbol of Ryltan
+255	Symbol of Transal
+255	Tangling Weeds
+255	Tendon Slice
+255	Terror of Darkness
+255	Terror of Shadows
+255	Terrorize Animal
+255	Thistlecoat
+255	Treeform
+255	Tremor
+255	Vampiric Embrace
+255	Voice of Darkness
+255	Voice of Shadows
+255	Ward Summoned
+255	Ward Undead
+255	Wave of Enfeeblement
+255	Weakening Poison
+255	Whirling Wind
+255	Wolf Form
+255	Word of Spirit
+255	Wrath
+255	Yaulp

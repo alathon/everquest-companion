@@ -48,7 +48,9 @@
 // and the same sample's usage line says the server also knows `guildbank`, `guildhall`,
 // `missingspells`, `realestate` and `recipes`, and does NOT list `alternateadv`: the owner typed it on
 // 2026-11-25 and got the usage line, so that kind is gone. AAs print to the LOG with `/alt list`
-// (agent/MEASURED.md, "Alternate advancement").
+// (agent/MEASURED.md, "Alternate advancement"). `spellbook` graduated on 2026-12-04 the same way
+// (shared/outputs/spellbook.ts: one level-and-name row per spell in the book across loadouts, 255 for a
+// spell no class of the current loadout casts), for the World map route's ritual ports.
 
 /** Every `/outputfile` kind this app knows the name of. */
 export type OutputKindId =
@@ -143,11 +145,14 @@ export const OUTPUT_KINDS: readonly OutputKindDef[] = [
   {
     id: 'spellbook',
     command: '/outputfile spellbook',
-    why: 'Dumps every spell in your book, as scribed.',
+    why: 'Type it in game so the World map route knows the ports your Rituals tab holds.',
     fileKind: 'Spellbook',
-    fileKindVerified: false,
-    status: 'awaiting-sample',
-    note: 'Spellbook dump - no verified sample; run /outputfile spellbook and commit a fixture.',
+    // MEASURED 2026-12-04 (the owner's 2026-09-10 dump, `Drywrought_oggok-WAR-Spellbook.txt`): the class
+    // token rides the name as it does on the factions dump. Format: shared/outputs/spellbook.ts.
+    fileKindVerified: true,
+    status: 'supported',
+    note: 'Every spell in the book across all loadouts, 255 for one the current loadout cannot cast.',
+    // No preconditions, the factions argument: the book is the server's, no window has to be open.
     steps: []
   },
   {

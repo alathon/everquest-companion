@@ -12,6 +12,8 @@ import { KnownItemTooltip } from '../../../lib/KnownItemTooltip'
 import type { WorldNet } from '@shared/worldMap/net'
 import { worldFurther, worldNeighbours, worldPlainRows, worldStopRows, worldTotals } from '@shared/worldMap/panel'
 import type { Route, RouteMode } from '@shared/worldMap/route'
+import { ritualSourceText, type MyPorts } from '@shared/worldMap/routePorts'
+import { formatDate } from '../../../lib/formatDate'
 import { worldLeftovers, worldZoneSteps, type WorldStep } from '@shared/worldMap/steps'
 import { Heading, LevelHereLine, PLAN_COLORS, StepRows, StopCards, WishList, ZoneHeader, ZoneLists } from './WorldPanel'
 
@@ -28,6 +30,8 @@ export interface SideProps {
   plan: readonly string[]
   questName: (page: string) => string
   route: Route | null
+  /** Use my ports is on: the ports the route may take and what they rest on */
+  myPorts?: MyPorts
   mode: RouteMode
   start: string | null
   sel: string | null
@@ -129,9 +133,14 @@ function RouteSide({ p }: { p: SideProps }): JSX.Element {
       {p.route !== null && (
         <>
           <Heading>Suggested route from {startName}</Heading>
-          <Box sx={dim} data-testid="world-route-summary">
-            {stops.length} stops · {p.route.hops} zone lines crossed · {p.route.done} steps done. Finish what is ready where you stand, {RULE[p.mode]}; a zone you pass with something ready is a stop.
+          <Box sx={dim} data-testid="world-route-summary" data-ports={p.route.ports}>
+            {stops.length} stops · {p.route.hops} zone lines crossed{p.route.ports > 0 ? ` (${String(p.route.ports)} by port)` : ''} · {p.route.done} steps done. Finish what is ready where you stand, {RULE[p.mode]}; a zone you pass with something ready is a stop.
           </Box>
+          {p.myPorts !== undefined && (
+            <Box sx={{ ...dim, mt: 0.75 }} data-testid="world-route-ports-source" data-source={p.myPorts.source.kind} title={[...p.myPorts.rituals, ...p.myPorts.items].join(', ')}>
+              {ritualSourceText(p.myPorts, (iso) => formatDate(Date.parse(iso)))}
+            </Box>
+          )}
           <StopCards rows={stops} onZone={p.onSel} plan={p.plan} questName={p.questName} unlockedBy={p.route.unlockedBy} onOpenStep={p.onOpenStep} />
         </>
       )}
