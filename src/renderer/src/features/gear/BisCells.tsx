@@ -11,6 +11,7 @@ import { Box, Chip, IconButton, Link, Stack, Tooltip, Typography, type Theme } f
 import AddIcon from '@mui/icons-material/Add'
 import CheckIcon from '@mui/icons-material/Check'
 import type { ClassAbbr } from '@shared/classCombo'
+import { goodBadTint } from '@shared/goodBad'
 import type { BisCell, BisSheet } from '@shared/planner/bisSheet'
 import type { ObtainNote } from '@shared/planner/bisObtainable'
 import { isLoreRow } from '@shared/planner/bisSheet'
@@ -166,7 +167,7 @@ function NextBest({ cell, worn, props, onInner }: { cell: BisCell; worn: WornCel
             spacing={0.75}
             data-testid="bis-next-row"
             data-worn={on ? 'true' : undefined}
-            sx={{ alignItems: 'center', px: 0.5, mx: -0.5, borderRadius: 0.5, bgcolor: on ? 'rgba(102, 187, 106, 0.18)' : undefined, outline: on ? '1px solid' : 'none', outlineColor: 'success.main' }}
+            sx={{ alignItems: 'center', px: 0.5, mx: -0.5, borderRadius: 0.5, bgcolor: on ? goodBadTint('good', 'rgb(102, 187, 106)', 18) : undefined, outline: on ? '1px solid' : 'none', outlineColor: 'success.main' }}
           >
             <ItemIcon name={r.row.name} />
             <Typography variant="caption" sx={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>

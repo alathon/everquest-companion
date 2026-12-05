@@ -5,6 +5,7 @@
 import { useMemo, type JSX } from 'react'
 import { Box, FormControlLabel, Paper, Stack, Switch, Table, TableBody, TableCell, TableHead, TableRow, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { petSlotCount } from '@shared/pets/petFacts'
+import { goodBadVar } from '@shared/goodBad'
 import { setValue, type PetMode } from '@shared/pets/petScore'
 import { petPlan, placedOf, planPool, planValue, wornCandidates } from '@shared/pets/petPlan'
 import { planRows, procSwaps, takeOuts, type PlanRow, type ProcSwap } from '@shared/pets/petPlanView'
@@ -36,7 +37,9 @@ function Big({ label, value, color, testid }: { label: string; value: string; co
 }
 
 const signed = (n: number): string => `${n >= 0 ? '+' : ''}${String(Math.round(n))}`
-const TODO_COLOR: Record<PlanRow['todo'], string> = { Keep: 'text.secondary', 'Swap in': '#5fbf72', Add: '#5fbf72', Filler: 'text.secondary' }
+/** Gains and losses in the good / bad colours (blue / orange with Colorblind-friendly colours on). */
+const LOSS = goodBadVar('bad', '#f2665c')
+const TODO_COLOR: Record<PlanRow['todo'], string> = { Keep: 'text.secondary', 'Swap in': 'success.main', Add: 'success.main', Filler: 'text.secondary' }
 
 function PlanTable({ rows, outs, petLevel }: { rows: PlanRow[]; outs: ReturnType<typeof takeOuts>; petLevel: number | null }): JSX.Element {
   const sort = useColumnSort(TABLE_SORT_KEYS.petsPlan, PLAN_SORT)
@@ -58,7 +61,7 @@ function PlanTable({ rows, outs, petLevel }: { rows: PlanRow[]; outs: ReturnType
               <TableCell><ItemCell cand={r.pick.cand} label={r.pick.cand.label} petLevel={petLevel} /></TableCell>
               <TableCell>{r.pick.cand.onPet ? <Typography variant="body2" color="text.secondary">On pet</Typography> : <CopyPlace label={r.pick.cand.label} where={r.pick.cand.where} />}</TableCell>
               <TableCell align="right">{Math.round(r.score)}</TableCell>
-              <TableCell align="right" sx={{ color: r.vsNow === null ? undefined : r.vsNow >= 0 ? '#5fbf72' : '#f2665c' }}>{r.vsNow === null ? '' : signed(r.vsNow)}</TableCell>
+              <TableCell align="right" sx={{ color: r.vsNow === null ? undefined : r.vsNow >= 0 ? 'success.main' : LOSS }}>{r.vsNow === null ? '' : signed(r.vsNow)}</TableCell>
               <TableCell sx={{ color: TODO_COLOR[r.todo] }}>
                 {r.todo === 'Filler' ? <Tooltip title="Adds no damage; the best tank item fills the spare slot"><span>Filler</span></Tooltip> : r.todo}
               </TableCell>
@@ -72,7 +75,7 @@ function PlanTable({ rows, outs, petLevel }: { rows: PlanRow[]; outs: ReturnType
               <TableCell sx={{ color: 'text.secondary' }}>On pet</TableCell>
               <TableCell />
               <TableCell />
-              <TableCell sx={{ color: '#f2665c' }}>Take out</TableCell>
+              <TableCell sx={{ color: LOSS }}>Take out</TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -132,7 +135,7 @@ export function PetsPlan({ d }: { d: PetsData }): JSX.Element {
       <Tooltip title={SCORE_TIP[d.mode]}>
         <Stack direction="row" sx={{ gap: 4, flexWrap: 'wrap', mb: 1, width: 'fit-content' }}>
           <Big label="Now" value={String(Math.round(view.now))} testid="pets-score-now" />
-          <Big label={`With these ${String(n)}`} value={String(Math.round(view.plan))} color="#5fbf72" testid="pets-score-plan" />
+          <Big label={`With these ${String(n)}`} value={String(Math.round(view.plan))} color="success.main" testid="pets-score-plan" />
           <Big label="Change" value={signed(view.plan - view.now)} color="#d9b25f" testid="pets-score-change" />
         </Stack>
       </Tooltip>

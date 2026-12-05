@@ -78,7 +78,7 @@ export function PetsWish({ d, filter }: { d: PetsData; filter: PetsFilter }): JS
                 <TableCell><ItemName label={r.row.name} /></TableCell>
                 <TableCell sx={{ color: 'text.secondary' }}>{r.slot}</TableCell>
                 <TableCell align="right">{Math.round(r.score)}</TableCell>
-                <TableCell align="right" sx={{ color: '#5fbf72' }}>{`+${String(Math.round(r.gain))}`}</TableCell>
+                <TableCell align="right" sx={{ color: 'success.main' }}>{`+${String(Math.round(r.gain))}`}</TableCell>
                 <DropCells r={r} />
                 <TableCell>
                   <WishToggle

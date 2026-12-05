@@ -7,6 +7,7 @@ import {
 } from './OverlaySelect'
 import { IconButton, ICON_ACCENT_GOLD } from './IconButton'
 import type { CaptureReason, OverlayChrome } from './useOverlayChrome'
+import { goodBadVar } from '../../../shared/goodBad'
 
 /**
  * OverlayHeader — the ONE header row every overlay kind renders, and (in interactive mode) the
@@ -259,6 +260,9 @@ function HeaderBody({
   )
 }
 
+/** In combat: the main window's live dot is `success.main`, so blue with Colorblind-friendly colours on. */
+const LIVE = goodBadVar('good', '#5fbf72')
+
 /** The live/idle dot (kinds without a combat state — the event log — pass no `live` at all). */
 function LiveDot({ live }: { live: boolean }): JSX.Element {
   return (
@@ -269,8 +273,8 @@ function LiveDot({ live }: { live: boolean }): JSX.Element {
         height: 8,
         borderRadius: '50%',
         flexShrink: 0,
-        background: live ? '#5fbf72' : 'rgba(255,255,255,0.25)',
-        boxShadow: live ? '0 0 5px #5fbf72' : 'none'
+        background: live ? LIVE : 'rgba(255,255,255,0.25)',
+        boxShadow: live ? `0 0 5px ${LIVE}` : 'none'
       }}
     />
   )
