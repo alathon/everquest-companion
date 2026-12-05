@@ -540,7 +540,9 @@ Traps
   it sits in a chunk Factions loads: never import `layout.ts` or `data.ts` (the poster tables) from it. Nor
   grow `ports.ts` or `layers.ts` (filters imports both): new port code goes in its own module (`itemPorts.ts`).
   Measured 2026-12-04 (item port chips): World chunk 94,043 -> 98,085 bytes; the boot entry (478,485) and
-  FactionsView (48,178) the same size, differing only in hashed chunk names; `filters` byte-identical.
+  FactionsView (48,178) the same size, differing only in hashed chunk names; `filters` byte-identical. Use my
+  ports: World 98,433 -> 105,205; boot, FactionsView, `filters` unchanged; the outputs registry chunk (`kinds`,
+  which Factions loads for its dump line) 2,160 -> 2,156 once the spellbook entry's strings were kept short.
 - A base build for a size check is of the branch's merge-base (`git merge-base HEAD origin/main_community`),
   never of `origin/main_community`: other sessions push to it while a branch is open, and a build of the moved
   trunk reads their changes as yours (2026-12-04: a colour switch and quest favourites looked like a re-split

@@ -145,13 +145,13 @@ export const OUTPUT_KINDS: readonly OutputKindDef[] = [
   {
     id: 'spellbook',
     command: '/outputfile spellbook',
-    why: 'Type it in game so the World map route knows the ports your Rituals tab holds.',
+    why: 'So the World map route knows your ritual ports.',
     fileKind: 'Spellbook',
     // MEASURED 2026-12-04 (the owner's 2026-09-10 dump, `Drywrought_oggok-WAR-Spellbook.txt`): the class
     // token rides the name as it does on the factions dump. Format: shared/outputs/spellbook.ts.
     fileKindVerified: true,
     status: 'supported',
-    note: 'Every spell in the book across all loadouts, 255 for one the current loadout cannot cast.',
+    note: 'The whole book across loadouts; 255 marks a spell the current loadout cannot cast.',
     // No preconditions, the factions argument: the book is the server's, no window has to be open.
     steps: []
   },
