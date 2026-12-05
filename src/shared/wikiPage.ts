@@ -49,6 +49,7 @@ import { spellFigureText } from './gapSpellFigures'
 import { pageOrAdd, withDescription, withoutStated, type MerchantExtras, type PageStated } from './gapMerchantDescription'
 import { pageFieldDraft, pageFieldNeeds, type FieldBlock } from './gapLevelUpdates'
 import { dropsFromText, zoneBlocks } from './gapDropsFromUpdates'
+import { giftFacts, type GiftSeen } from './gapNpcGifts'
 
 /** A log zone name as the wiki spells it (shared/gapWikiZone.ts); as printed when none is given. */
 export type ZoneNamer = (raw: string) => string
@@ -150,6 +151,8 @@ export interface ItemFacts {
   /** The quest sentences for `|notes` and the `|relatedquests` list (shared/itemQuestFacts.ts). */
   questNote?: string
   relatedQuests?: string
+  /** An NPC that handed it over for a keyword, as the log suggests (shared/gapNpcGifts.ts): `dropsfrom` lines. */
+  gifts?: GiftSeen[]
 }
 
 /** A faction a kill moved: the amount most lines stated, and whether the kill raised it. */
@@ -270,7 +273,7 @@ export function itemFacts(row: GapRow, loot: readonly LootEvent[], zoneName: Zon
   // A merchant's offer heard at ally wins over the instant-sale estimate; any other never stands in
   // for it (shared/gapOffers.ts `merchantValueOf`, owner ask 2026-10-20).
   const merchantValue = merchantValueOf(row.details, derivedPrices(row.details)?.vendorValue)
-  return { name: row.name, drops, soldBy, ...madeAndForaged(row, zoneName), ...(merchantValue === undefined ? {} : { merchantValue }) }
+  return { name: row.name, drops, soldBy, ...madeAndForaged(row, zoneName), ...(merchantValue === undefined ? {} : { merchantValue }), ...giftFacts(row, zoneName) }
 }
 
 /**
@@ -399,7 +402,7 @@ export function itemPage(f: ItemFacts, shot: ItemPageShot = {}): string {
   const fields: [string, string][] = [['itemname', f.name], ...shotFields(shot, f.merchantValue)]
   const tradeskills = f.tradeskills ?? []
   const foragedIn = f.foragedIn ?? []
-  if (byZone.size > 0) fields.push(['dropsfrom', zoneBlocks(byZone)])
+  if (byZone.size > 0 || f.gifts !== undefined) fields.push(['dropsfrom', zoneBlocks(byZone, f.gifts)])
   // The tradeskill only: trivial, container and components are the player's to type (a skill-up
   // stops at trivial, so the log cannot state it). The wiki's order: playercrafted, soldby, foraged.
   // Unless the player stated the recipe (shared/gapRecipe.ts): then the field is the whole of it.
@@ -410,7 +413,8 @@ export function itemPage(f: ItemFacts, shot: ItemPageShot = {}): string {
   if (foragedIn.length > 0) fields.push(['foraged', bullets(foragedIn.map(wikiZoneLink))])
   // The blueprint's groups: classes, slots, skill, kinds, zones (itemCategories.ts).
   const groups = itemCategoryGroups(baseStatsblock(shot), categoryFacts(f, shot, [...byZone.keys(), ...foragedIn]))
-  const zones = [...byZone.keys(), ...foragedIn, ...f.soldBy.map((v) => v.zone)]
+  // A giver's zone dates the page but adds no zone category (the wiki's Sealed Sack page has none).
+  const zones = [...byZone.keys(), ...foragedIn, ...f.soldBy.map((v) => v.zone), ...(f.gifts ?? []).map((g) => g.zone)]
   return pageGroups(templateBlock('Itempage', withQuestFields(fields, f)), groups, zones)
 }
 

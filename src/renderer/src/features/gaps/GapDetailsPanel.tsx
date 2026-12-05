@@ -14,6 +14,7 @@ import { RowMapLinks } from './ZoneMapLinks'
 import { updateWhy } from '@shared/gapUpdateWhy'
 import { PAGE_EXTRAS } from './useGapsData'
 import { useRowSamples } from './useRowSamples'
+import NpcGiftNote from './NpcGiftNote'
 
 /** Under the sale-on-loot chips: what the sale implies (shared/gaps.ts `derivedPrices`). */
 function SalesCaveat({ details }: { details: GapDetails }): JSX.Element | null {
@@ -89,6 +90,8 @@ export default function GapDetailsPanel({ row }: { row: GapRow }): JSX.Element {
       )}
       {/* Where to go: the zones it was seen in, on the Maps tab (review C7). */}
       <RowMapLinks row={row} />
+      {/* An NPC that handed it over for a keyword, from the log (owner, 2026-12-04). */}
+      <NpcGiftNote row={row} />
       {/* Who gave it, who took it, its quest (owner, 2026-10-22: who it is turned in to). */}
       {lines.map((l) => (
         <Typography key={l} variant="body2" sx={{ color: 'info.main' }} data-testid="gaps-quest-line">

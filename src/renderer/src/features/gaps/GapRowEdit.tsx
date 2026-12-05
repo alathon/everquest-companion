@@ -6,7 +6,7 @@ import { type JSX, type ReactNode, useState } from 'react'
 import { Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Stack, TextField } from '@mui/material'
 import { TagChip } from '../../lib/TagChip'
 import EditIcon from '@mui/icons-material/Edit'
-import { EDIT_FIELDS, editable, handEdited, type GapEdit } from '@shared/gapEdits'
+import { EDIT_FIELDS, editable, handEdited, resetEdit, type GapEdit } from '@shared/gapEdits'
 import type { GapRow } from '@shared/gaps'
 import { Tooltip } from '../../lib/Tooltip'
 import { saveGapEdit } from './gapEditsStore'
@@ -53,7 +53,7 @@ function EditForm({ row, onClose }: { row: GapRow; onClose: () => void }): JSX.E
       </DialogContent>
       <DialogActions>
         {handEdited(row.edit) && (
-          <Button color="warning" onClick={() => save(row.edit?.recipe === undefined ? null : { recipe: row.edit.recipe })} data-testid="gaps-edit-reset">
+          <Button color="warning" onClick={() => save(resetEdit(row.edit))} data-testid="gaps-edit-reset">
             Reset
           </Button>
         )}
