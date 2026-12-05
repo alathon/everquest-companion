@@ -287,9 +287,8 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-05",
-  "rulesHash": "6f574935e1f8",
+  "rulesHash": "d017c7949c35",
   "signals": [
-    "uncoveredHandIn",
     "unaccountedItems"
   ],
   "validation": {

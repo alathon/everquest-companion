@@ -965,17 +965,14 @@
   },
   "reason": "missing",
   "reviewedAt": "2026-12-05",
-  "rulesHash": "2a9a367a8575",
+  "rulesHash": "62443fc606d6",
   "signals": [
     "proseSteps"
   ],
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "item \"Spell: Gather Shadows\": not in our data",
-      "item \"Song: Jonthan's Whistling Warsong\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Give mad and sane Kaiaren distinct NPC names and reconcile the sane Kaiaren spawn spot (p305, p2470 vs +300, +2400)"

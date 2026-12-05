@@ -77,7 +77,7 @@
     "wikiFix": "Change Jondin's line 'three piles of bone chips' to two, to match the Combine line (or change the Combine line to three)."
   },
   "reviewedAt": "2026-12-05",
-  "rulesHash": "c7666c2247f1",
+  "rulesHash": "d8a4d69177a7",
   "validation": {
     "ok": true,
     "unmatched": [],

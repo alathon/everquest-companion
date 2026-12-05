@@ -46,14 +46,13 @@
         "text": "Obtain the items to combine into the pack: scout beads from a goblin scout, a sabertooth kitten canine, a giant blood sac from the giant leech, and 3 bone chips from skeletons"
       },
       {
-        "id": "86ed6b98",
+        "id": "cb241b1b",
         "kind": "craft",
         "order": 2,
-        "part": "Walkthrough",
         "receives": [
           "Full Partisan Pack"
         ],
-        "text": "Combine the items in the Partisan Pack to craft a Full Partisan Pack"
+        "text": "Make Full Partisan Pack"
       },
       {
         "gives": [
@@ -154,12 +153,12 @@
     "wikiFix": "Add a Checklist section: Partisan Pack from Drill Master Dal; Goblin Scout Beads, Sabertooth Kitten Canine, Giant Blood Sac, 3 Bone Chips; combine into Full Partisan Pack; give it to Drill Master Dal for the Curscale Buckler."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
-  "rulesHash": "e3ae2cd24255",
+  "reviewedAt": "2026-12-05",
+  "rulesHash": "38cb149d1ba9",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",
-    "walkthroughNoSteps"
+    "stepsPartial"
   ],
   "validation": {
     "ok": true,

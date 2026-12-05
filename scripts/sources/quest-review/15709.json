@@ -1,5 +1,10 @@
 {
   "by": "ai",
+  "minor": [
+    "a count left unstated: hand-in Fire Emerald: count unstated against the rules' 4",
+    "a count left unstated: hand-in Sapphire: count unstated against the rules' 3",
+    "a count left unstated: hand-in Star Ruby: count unstated against the rules' 6"
+  ],
   "models": [
     "haiku",
     "sonnet"
@@ -872,7 +877,7 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-05",
-  "rulesHash": "6cdcba129f38",
+  "rulesHash": "c6753e2404de",
   "signals": [
     "proseSteps",
     "uncoveredHandIn",
