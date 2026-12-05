@@ -422,12 +422,13 @@ Where things are
   plan's open steps: Ready is `questStepReady`, the overlay's test; `blockers` = unfinished kids that
   are open steps; `hard` = a known lack no walking clears), `scene.ts` / `panel.ts` (render-ready
   rows: the renderer only projects, `eqc/no-domain-munging` covers every shared type), `linePrefs.ts`,
-  `viewPrefs.ts` (`eq.maps.world`), `layers.ts` (Wish list, Where to level).
+  `viewPrefs.ts` (`eq.maps.world`), `layers.ts` (Wish list, Where to level), `filters.ts` (search and the
+  Filters popover: ready, step kind, plan quests, zone level range; `WorldStep.kind` from the node kind).
 - UI: `src/renderer/src/features/maps/world/` (lazy chunk `WorldMapView`), mounted by `MapsTabs.tsx`
   as the "World" tab. The canvas underlay (`underPaint.ts`, `underInk.ts`, `underBasic.ts`) is drawn
   once per layout and style (Ink also per zoom tier) and moved by CSS with the view; the SVG layer
   (`WorldLines`, `WorldZones`, `WorldSheet`) redraws on zoom, a pan moves two transforms.
-- Tests: `tests/worldMap{Data,Route,Steps,Prefs}.test.mts`; e2e `tests/e2e/world-map.e2e.mts`.
+- Tests: `tests/worldMap{Data,Route,Steps,Prefs,Filters}.test.mts`; e2e `tests/e2e/world-map.e2e.mts`.
 
 Laws
 - Back from another tab returns to the Maps view it left: `MapsTabs` parks {tab, fromWorld} in
@@ -442,7 +443,16 @@ Laws
 - A click on a bubble PICKS the zone (the panel shows its steps); the panel's zone name / "Zone map"
   and a double click JUMP to its map. (The owner said "jump ... by clicking its bubble"; a single click
   jumping would lose the zone panel, so the jump is the panel's header and a double click. Flip
-  `useWorldView`'s `pick` to `jump` if the owner wants the single click.)
+  `useWorldView`'s `pick` to `jump` if the owner wants the single click.) Owner 2026-12-04: "A single
+  click showing the side panel is fine": keep it.
+- Filters (`useWorldFilter`): they narrow the plan's steps, and the route, the side panel and each
+  bubble's count and ready arc read the kept steps. The LAYOUT, the Ink keep-clear and the underlay keys
+  read every open step (`all`), so bubbles keep their size and spot and typing never re-rasters the
+  underlay; a bubble whose steps are all filtered out draws as a dot at its spot. Search and level range
+  also dim zones (`ZoneDraw.dim`, no label). The search is `useDeferredValue`d; the zone bands are read only
+  while a level range is set. A quest filter naming a quest no longer in the plan narrows nothing. Not
+  built, on purpose: era (zones out of era are not drawn at all), hide done (only open steps are drawn),
+  travel (no such step kind in the quest data).
 - Lines: the route is primary, links secondary, per style, set by the player (`linePrefs.ts`); line
   settings never redraw the underlay. Flow animation moves four dash periods per loop (no jump).
 - Era: `zoneInEra` decides which zones exist; Kunark's land, lakes and sheet extent appear with it.
