@@ -9,11 +9,12 @@
 // corpse or a player slain (the player's own characters and the group's members), a row folded before
 // the log reached a zone line. No `characterName`, ever.
 //
-// WHAT EACH FIELD SAYS (2026-12-04 audit, requirements row of that date): the zone without its
-// instance tail; `instance` is `raid` only where the zone line names a raid instance for certain
-// (`instanceOf`), else `unknown`, never `normal`; a tiered item goes as its base name with the tier
-// in `tier` (`itemBaseName`), because the wiki files a report with no `itemTitle` under the raw name
-// and would give every tier its own entry.
+// WHAT EACH FIELD SAYS (2026-12-04 audit and the owner's answers, requirements rows of that date):
+// the zone as the log names it without its instance tail (a city's quarter stays itself, `East
+// Freeport`, as the database's rows and Eye of Zomm's pack name it); `instance` is `raid` for a raid
+// boss's instance and `normal` for everything else (`instanceOf`); a tiered item goes as its base
+// name with the tier in `tier` (`itemBaseName`), because the wiki files a report with no `itemTitle`
+// under the raw name and would give every tier its own entry.
 //
 // IDS ARE DETERMINISTIC, so a resend after a reinstall is the same report on the wiki's side, never a
 // second one: `eqc-` (loot) or `eqck-` (kill) + the first 40 hex of sha256 over the row's own facts
@@ -39,7 +40,7 @@ export interface KillRowIn {
   zone: string
 }
 
-/** Schema 1's instance: the wiki keeps each apart. The app sends `raid` or `unknown` (instanceOf). */
+/** Schema 1's instance: the wiki keeps each apart. The app sends `raid` or `normal` (instanceOf). */
 export type ObsInstance = 'normal' | 'raid' | 'unknown'
 
 /** A schema 1 loot event, keys in the order they are sent. The `*Title` fields and
@@ -139,18 +140,20 @@ const SOLO_GROUP = /\s-\s*(?:Solo|Group)\b/i
  * Hate, Old Paineel, Kedge Keep. MEASURED.md "Places of a zone" (correction of 2026-11-29): Vox,
  * Nagafen, Cazic-Thule and Innoruuk died there in 92 of 99 stays and never in a plain version, and
  * none of the 99 printed a crawl completion; every ` - Group` / ` - Solo` line in the owner's logs
- * (Aug 12 to Dec 4) is in one of these six. Elsewhere the same tail may be a Dungeon Crawl.
+ * (Aug 12 to Dec 4) is in one of these six. Elsewhere the same tail may be a Dungeon Crawl. A new
+ * raid zone (Kunark) is `normal` until it is measured and added here.
  */
 const RAID_INSTANCE_ZONES: ReadonlySet<string> = new Set(['permafrost', 'soldungb', 'fearplane', 'hateplane', 'hole', 'kedge'])
 
 /**
  * The report's `instance` from the zone line it was made in: `raid` when the line names one of the
- * raid instances above, else `unknown`. Never `normal`: the wiki keeps normal, raid and unknown apart,
- * so calling the open world `normal` would split every mob's reports from the `unknown` ones already
- * there (requirements, 2026-12-04: the owner's call).
+ * raid instances above, else `normal` (the open world, a tier, a private instance, a Dungeon Crawl).
+ * Owner, 2026-12-04: "raid is only when we've created a raid instance to kill one of the raid
+ * bosses"; everything else is normal. `unknown` only for no zone line at all (never sent).
  */
 export function instanceOf(zoneLine: string): ObsInstance {
-  return SOLO_GROUP.test(zoneLine) && RAID_INSTANCE_ZONES.has(zoneShortName(zoneLine) ?? '') ? 'raid' : 'unknown'
+  if (zoneLine.trim() === '') return 'unknown'
+  return SOLO_GROUP.test(zoneLine) && RAID_INSTANCE_ZONES.has(zoneShortName(zoneLine) ?? '') ? 'raid' : 'normal'
 }
 
 const sha = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex')

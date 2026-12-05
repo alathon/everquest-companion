@@ -36,7 +36,7 @@ test('A ROW BECOMES THIS EVENT: keys in order, ms-precision UTC, the item as the
     npc: 'a rat',
     item: 'Bone Chips',
     quantity: 1,
-    instance: 'unknown',
+    instance: 'normal',
     sourceKind: 'explicit-corpse'
   })
   assert.ok(!JSON.stringify(e).includes('Primitive'), 'no character name, ever')
@@ -64,7 +64,7 @@ test('A TIERED ITEM GOES AS ITS BASE NAME, the tier beside it (2026-12-04): the 
   assert.equal(new Set(tiers.map((t) => t?.id)).size, 3, 'still three reports: the ID hashes the row as the log spelled it')
 })
 
-test('INSTANCE (2026-12-04): raid only for a - Group / - Solo line in the six raid-instance zones; unknown otherwise, never normal', () => {
+test('INSTANCE (owner 2026-12-04): raid only for a - Group / - Solo line in the six raid-instance zones; normal for everything else', () => {
   for (const zone of [
     'The Plane of Hate - Group 4 (Refined)',
     'The Plane of Hate - Group',
@@ -84,13 +84,20 @@ test('INSTANCE (2026-12-04): raid only for a - Group / - Solo line in the six ra
     'The Ruins of Old Guk',
     'New Sebilis Expedition',
     'Neriak - Commons',
-    'Befallen',
-    ''
-  ]) assert.equal(instanceOf(zone), 'unknown', zone)
+    'East Freeport',
+    'Befallen'
+  ]) assert.equal(instanceOf(zone), 'normal', zone)
+  assert.equal(instanceOf(''), 'unknown', 'no zone line: no claim (such a row is never sent)')
   assert.equal(obsEvent(row({ zone: 'The Plane of Hate - Group 4 (Refined)' }), ctx, 0)?.instance, 'raid')
-  assert.equal(obsEvent(row({ zone: 'The Plane of Hate 4 (Refined)' }), ctx, 0)?.instance, 'unknown')
+  assert.equal(obsEvent(row({ zone: 'The Plane of Hate 4 (Refined)' }), ctx, 0)?.instance, 'normal')
   assert.equal(killEvent({ ts: TS, npc: 'Innoruuk', zone: 'The Plane of Hate - Group 4 (Refined)' }, ctx, 0)?.instance, 'raid')
-  assert.equal(killEvent({ ts: TS, npc: 'a forsaken revenant', zone: 'The Plane of Hate 4 (Refined)' }, ctx, 0)?.instance, 'unknown')
+  assert.equal(killEvent({ ts: TS, npc: 'a forsaken revenant', zone: 'The Plane of Hate 4 (Refined)' }, ctx, 0)?.instance, 'normal')
+})
+
+test('A CITY QUARTER STAYS ITSELF (owner Q3, 2026-12-04): the zone is East Freeport, as the database rows and Eye of Zomm name it', () => {
+  const e = obsEvent(row({ zone: 'East Freeport', source: 'a Deathfist pawn', item: 'Deathfist Pawn Scalp' }), ctx, 0)
+  assert.equal(e?.zone, 'East Freeport')
+  assert.equal(e?.instance, 'normal')
 })
 
 test('NOT SENT: destroyed, Reward Chest, no source, a player corpse, no zone, a count out of range, a future stamp', () => {
@@ -184,7 +191,7 @@ test('A KILL BECOMES THIS EVENT: kind kill, the npc, no item, quantity 1, kill-l
     zone: 'The Eastern Plains of Karana',
     npc: 'a bandit',
     quantity: 1,
-    instance: 'unknown',
+    instance: 'normal',
     sourceKind: 'kill-line'
   })
   assert.ok(!('item' in e), 'a kill has no item')
