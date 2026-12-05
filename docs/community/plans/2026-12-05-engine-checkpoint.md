@@ -1,0 +1,207 @@
+# Engine checkpoint: resume the log read instead of reading the whole log at every launch (2026-12-05)
+
+Status 2026-12-05: plan only, nothing built. Measured on a copy of the owner's live log (deleted
+after). Rules first: `docs/community/RULES.md`, then `agent/INDEX.md`. Related:
+[2026-11-19-reading-log-robustness.md](2026-11-19-reading-log-robustness.md) ("Deferred": the read
+checkpoint), [../audits/2026-12-03-efficiency-review.md](../audits/2026-12-03-efficiency-review.md)
+(engine: "Full re-fold at every launch"), BRANCH_NOTES "Log archive", `AGENTS.md` "The fold
+checkpoint, and why there isn't one".
+
+## The ask
+
+- Proposal (2026-12-05): the engine resumes where it left off instead of reading the whole
+  99-480 MB log at every launch.
+- Owner, 2026-12-05: "As long as there is no negative wouldn't this require us to keep our own log
+  or summary on disk? And what about things that need to do a 1 time te analyze like new features?"
+- Background, owner the same day (BRANCH_NOTES "The log: one reader, the engine", branch
+  `log-read-once-1205` at the time of writing): "we shouldn't be rereading the entire log if we can
+  help it, for anything, ever."
+
+## Today
+
+- Every attach reads the log from byte 0 (`engined/src/ingest.rs` `run`: `TailCore::at(0)`, 1 MiB
+  reads), folds every line into every module, then tails from the landing
+  (`TailStart::At(landed.checkpoint)`). An attach is: launch, a character switched back to, engine
+  respawn, Try again, R4 read recovery.
+- The tail already names the coordinate a checkpoint needs: `TailCore::checkpoint_offset`, the end
+  of the last complete line folded (`eqlog/src/tail.rs`, "The mark law").
+- The engine already saves two of its own states in the app's data folder (`engined/src/state.rs`):
+  `resist-ledger.json` and `message-overlay.json`, one bucket per source, temp + fsync + rename, at
+  most once a minute, only when the revision moved. Nothing else of the fold is saved.
+- The log archive (switch on: a log over 100 MB is archived once the launch read is done, then
+  daily) keeps the live log near 100 MB. It bounds the read; it does not make it cheap.
+
+## Measured (2026-12-05, trunk `01d297bf2`, release `parity`)
+
+| What | Value | How |
+| --- | --- | --- |
+| Log | 99,123,261 bytes, 1,145,930 lines, 1,145,380 events | copy of the live log, renamed `eqlog_Drywrought_oggok.full.txt` for `parity` |
+| Full fold | 6.8, 7.1, 10.4, 11.0 s (four runs; the PC was busy with other work) | `parity <copy> --snapshots` (`meta.ms`), `--stages` |
+| Where it goes | parse 1.1 s; modules + combat 9.8 s (89%); reading and splitting lines 58 ms | `--stages` |
+| Per module | combat 49%, buffs 12%, resist 12%, respawn 5%, the other 27 under 1.5% each | `--stages` attribution pass |
+| In the app | live in 8.8-9.5 s on the 96.7 MB log | 12-03 efficiency review |
+| A 480 MB log | about 50-60 s at the same rate (the owner's first archived log was 334 MB) | extrapolated; 2 GB took 208-242 s (robustness plan) |
+| Fold state in memory | about 170 MB (parity private bytes 123 MB after reading the file and tables, ~295 MB at the end of the fold); engine 169 MB on a tiny log, 354 MB after the 97 MB log | sampled every 250 ms; 12-03 review |
+| What the modules publish | 3.71 MB JSON: loot 1.08, messageOverlay 1.00, progression 0.67, killFactionSamples 0.31, kills 0.18, turnins 0.14, every other module under 0.07 | `--snapshots` |
+| Combat | fight list 0.66 MB; every fight's full view 33.3 MB (2,723 fights, ~12 KB each); 25 zone stays 0.5 MB | `--snapshots` `scopes` |
+| Compression | the whole 38.7 MB snapshot gzips to 4.3 MB (9:1); modules alone 3.7 to 0.41 MB | node zlib, level 6 |
+| Already on disk for this log | resist bucket 2.48 MB, overlay bucket 0.53 MB (the files are 19.1 and 4.0 MB with three archive buckets) | userData of the installed build |
+| Identity check | sampled (first 64 KB, the 64 KB before B, 16 blocks of 4 KB) 1.6 ms; full SHA-256 of 99 MB 65 ms warm, 0.29 s with `sha256sum` | node crypto |
+| Growth | ~6.6 MB a day (99 MB since the 2026-11-20 archive) | file dates and sizes |
+| Release churn | of 12 releases (test.53 to 0.1.64, 2026-11-20 to 12-05), 10 changed `fold` or `eqlog` code; all 12 changed embedded wiki data | `git diff --name-only` between tags |
+| The 2026-08 TS checkpoint | 6.04 MB on a 128.2 MB log, restore 175 ms; combo 3.1, buffs 1.1, loot 0.8 MB; the combat engine was left out at first | commit `bc2199a02` |
+| Fold crate | 164 source files without `*_tests.rs`, 492 structs, 53 enums, 60,442 lines; 151 `Serialize` derives, all output shapes; no module's state serializes | grep |
+
+`parity` folds without the knowledge corpus, so `gaps` publishes 0.3 KB there against ~1.25 MB in
+the app.
+
+## A. "keep our own log or summary on disk?"
+
+- Yes: a summary, never a copy of the log. One file per character log in the app's data folder
+  (`<userData>/fold-checkpoint/<name>_<server>.json`), beside the two engine files already there.
+- What it holds:
+  - The whole fold state at byte B: all 31 modules, the combat engine (open fight, every finished
+    fight, zone stays), the epoch and offline-gap detectors, the event count. Leaving one out makes
+    the restored world wrong (2026-08: the combat engine was left out and the meter came up empty).
+  - B: the end of the last complete line folded (the tail's mark).
+  - The file's fingerprint: size at write, file id, SHA-256 of the first 64 KB (the archive's
+    `HEAD_BYTES` rule), of the 64 KB before B, and of 16 blocks at offsets fixed by B.
+  - The key: engine fold stamp, character and server, time zone, and a hash of every app input the
+    fold reads (the five `*.define` families, session marks, knowledge answers pushed so far).
+  - A SHA-256 over the body, for a torn or damaged file.
+- How big: not measurable today, because no module's state can be serialized. Estimate for the
+  99 MB log: 25-50 MB as JSON, 3-6 MB compressed.
+  - Modules: what they publish (3.7 MB) plus inner state they do not publish (buff instances, combo
+    evidence, learned respawns, gaps evidence): ~6-10 MB, in line with the TS checkpoint's 6 MB
+    without combat.
+  - Resist and overlay buckets: 3 MB, already on disk today in the two engine files.
+  - Combat: the per-fight detail behind the Combat tab's old fights, ~20-35 MB (33 MB as served):
+    most of the file.
+  - It grows with play like engine memory (4.3-5.9 MB per MB of log): a 480 MB log would be about
+    120-250 MB as JSON, 15-30 MB compressed (estimate; Q4 and Q5).
+  - P1 measures the real number.
+- Against the archive segments (`<Logs>/companion-archive`):
+  - A segment (5.9-11.1 MB each, plus a 3.9-12.1 MB `.buckets.json`) holds what the modules
+    PUBLISHED from an archived log, the fight summaries and the respawn history. It is an end
+    result, merged with the live fold by hand-written rules (`shared/logArchive/merge*.ts`) and
+    lossy by design (medians do not add: audit 2026-11-29 #11, #12). A fold cannot continue from it.
+  - A checkpoint holds the fold's INNER state, so the next line folds exactly as if the log had been
+    read whole. Different file, different job; the two never hold the same bytes' counts.
+  - Reused from the archive: the log identity (64 KB head SHA-256), the producer stamp with
+    "refresh once per version" (`refresh.ts`), the write order, and the per-source buckets of the
+    two engine files (`archive:<id>` keys).
+
+## B. "1 time analyze like new features?"
+
+- Each checkpoint carries the engine's fold stamp: one hash, made at build time, over the `fold` and
+  `eqlog` sources and the data the engine embeds (the input-hash idea of `scripts/engineStamp.mts`).
+  No hand-kept version number to forget.
+- A different stamp: the checkpoint is ignored, the log is read whole once, a new checkpoint is
+  written. A new feature or a fix always sees the whole log, on the first launch after the update.
+- The one-time cost is today's cost, once: ~9 s on the 99 MB log, ~50-60 s on 480 MB.
+- In practice that is one full read per update: 10 of the last 12 releases changed fold code, all
+  12 changed the embedded wiki data, and `gaps`, `kills` and `consider` read that data while folding
+  (`install_knowledge`, read in `on_event`). The saving is on the launches between updates and on
+  every re-attach. The owner's dev app rebuilds the engine on merges, so a dev relaunch after an
+  engine change is a full read too.
+- One module rebuilding alone is possible later (P4), not first:
+  - it still reads and parses the whole log (1.2 s of the 9 s), so the best case saves ~7 s, once
+    per update;
+  - modules feed each other: the detectors' derived events reach every module, combat reads the
+    roster, `met` reads `kills`, one buffs core is shared by buffs, buffTimers, buffConflicts and
+    messageOverlay. A rebuild unit is a dependency group, not a module;
+  - `gaps`, `kills` and `consider` must read wiki data at serve time first, or every wiki delta
+    still invalidates them.
+- Settings: a change to alerts, buff trust, respawn watches, combo or roster edits since the
+  checkpoint means one full read on the next launch (default, Q2), because a full read today folds
+  the whole log under the new settings.
+- Precedent: the archive already does this for archived logs. `refresh.ts` folds a segment's
+  archive again once per app version, so a parser fix reaches archived history.
+
+## C. Negatives and guards
+
+Rule over all of them: any doubt is a full read, which is exactly today's launch. The worst case
+costs the 2 ms check on top of today.
+
+| Negative | Guard |
+| --- | --- |
+| Disk: 25-50 MB per 99 MB log, more for bigger logs (estimate) | one file per character log; swept when its log is gone or unused 30 days; compression if a new crate is taken (Q5); summaries-only old fights would cut most of it (Q4) |
+| SSD wear | reading does not wear an SSD, writing does. The checkpoint adds one write per launch, small beside the 19 MB resist ledger the engine rewrites up to once a minute during play |
+| File replaced, rotated, archived, put back | file id + first-64 KB hash + size >= B, else full read |
+| File cut shorter | size < B: full read |
+| File edited in place, same length | the sampled hashes catch an edit in the head, before B or in a sampled block; an edit between samples is missed. A full SHA-256 of [0, B) catches every edit (65 ms warm to ~0.3 s on 99 MB) but reads the whole file once, without parsing (Q1). "Read the whole log again" ignores the checkpoint (Q8) |
+| Character switch, two logs | one file per `<name>_<server>`; the stored character and path are checked |
+| Crash while writing | temp + fsync + rename (the `state.rs` writer); body SHA-256; a torn file is a full read |
+| App or engine killed during play | the next launch resumes from the last good checkpoint and folds the rest |
+| Engine update, a fold change | build-time fold stamp: a mismatch is one full read |
+| Settings, time zone, knowledge answers changed | in the key: a mismatch is one full read. A setting changed DURING the read: no write that time |
+| State aged by the wall clock | P2 writes only at the landing, before the first heartbeat: the fold of [0, B) with no tick, the state a full read reaches. Writes during play (P3) need their own proof |
+| Archive during a session (the engine folds on across the cut) | no write from a read whose tail restarted or whose file changed identity |
+| Double count from the seeds | the two engine files also hold this log's bucket: the restore takes this log's bucket from the checkpoint and only other sources' from the files. The creator's law; in 2026-08 the overlay counted 22, 44, 88 over three launches when seeded with what it re-derived |
+| A field left out of the checkpoint | the differential test in the engine gate; dev builds fold the whole log in the background after each resume and print any difference (2026-08 lesson: a check that never runs never opens the gate) |
+| Complexity | serde derives on ~490 structs and 53 enums in 164 fold files (mostly one line each); 4 shared cores (`Rc<RefCell>`/`Rc<Cell>`: buffs core, overlay mining, `met`, gaps con marks) saved once and re-linked; interned keys in resist; insertion order kept (`JsMap`); knowledge handles re-installed, not saved |
+| Ongoing tax on fold changes | a new field must serialize, and the derive makes that a compile error, not a review item; no hand version (build stamp); the differential test runs with `cargo test` |
+| Test burden | one differential cargo test (committed fixtures x split points: session edge, zone line, mid-fight, mid-buff, deciles; every module snapshot and every fight deep-equal), a `parity` flag for the owner's log, one refusal test per guard (~10) |
+| Privacy | the file holds data derived from the log (names, NPC lines, spell messages), like the ledger beside it; never attached to a bug report |
+| A line that panics after B | same as today (it re-reads that line); R4's caps apply |
+| Memory | the file's size, for a moment, at restore |
+
+## D. Why the original author removed it, and whether that holds
+
+The TS app restored its world from a checkpoint for two days (JOS-208, 2026-08-10 to 12: ~5,000
+lines, 20 units, a schema grammar, a differential matrix, goldens, a census, a fleet shadow
+verifier). It worked; the owner of the day removed it (JOS-230, merge `d40c7e58d`;
+`docs/agents-archive.md` "The fold checkpoint post-mortem").
+
+| Reason (2026-08) | Now |
+| --- | --- |
+| It aimed at a disk or antivirus stall that measurement did not find: time to first MB 10-25 ms at p95 over 585 launches. The real cost was fold CPU under the TS slicer's fixed 0.6 duty | No longer applies. The fold moved to the Rust engine at full speed, and what is left is fold CPU: 89% of the 9 s is modules + combat, reading is 58 ms. A checkpoint skips exactly that. The cost grows with the log, and players meet it: 33-36 reads refused "engine is still folding" at each start (12-03 review) |
+| It shipped OFF behind "on once the fleet's divergence count holds at zero", and the count of checks was zero on every build | A process fault, avoidable: ship it on with the full read as the fallback, and verify every resume in dev builds, where the owner plays |
+| It taxed every fold change: a persistence seam in every module, a schema edit, a semantics bump, goldens, a census row, a differential run | Still true, smaller: Rust derives replace the hand schema, the build stamp replaces the bump; the differential test and the shared cores remain. The fork changes fold code in most releases (10 of 12), so the tax is paid often |
+
+- Also on record, 2026-08-24, the same day: "the winner still folds from byte zero (no caching,
+  owner ruling)" (JOS-457), and ruling 18 in `docs/plans/data-server.md` ("Cache transparency"):
+  "The parse-once cache is a stated later goal, not a maybe": determinism is cacheability, state is
+  addressed by (log identity, byte offset), impure inputs are part of the key, a cache invalidates
+  by version, never by patching. The engine was built to allow this plan.
+- The 12-03 review skipped it: "No checkpoint, by design: the creator removed it, and the log
+  archive is the planned answer."
+
+## Phases
+
+| Phase | What | Size | Saves per launch |
+| --- | --- | --- | --- |
+| P0 | Inputs audit: every fold-time read that is not the log's bytes (five define families, session marks, sighting confirmations, knowledge answers, the two seeds, embedded data, time zone, `attached_at_ms`, the launch epoch), each put in the key or moved to serve time; the file layout and fingerprint written down | S-M | nothing |
+| P1 | Save and restore, proven, not wired: serde on the fold state, `Fold::save`/`restore`, shared cores re-linked; the file (header, JSON body, SHA-256: `serde_json` and `sha2` are already in `Cargo.lock`); the differential test; `parity --resume-at <B>` on the owner's log. Measures the real size and restore time | L (several days) | nothing |
+| P2 | Wired at the landing: serialize the state before the first heartbeat (est. 0.1-0.5 s more before live, once per attach), write it off the ingest thread, only when no setting changed during the read; at attach, restore when key and fingerprint match and scan from B. Only with a `stateDir`, so `parity`, the goldens and the archive's second engine stay file-free. stderr and `perf.snapshot` say "resumed at B" or "full read: <reason>". Dev builds verify each resume in the background | M | ~8 s on the 99 MB log: reads a day's play (~7 MB, ~0.7 s) plus the checkpoint (est. restore 0.1-0.5 s) instead of 99 MB; ~50 s on 480 MB. Each re-attach (switch back, Try again, R4, respawn) reads only what came since the last landing |
+| P3 | Writes at quit and when idle, from live state: the heartbeat's effects, the archive-in-session refusal, its own differential cases | M | the remaining ~0.7 s; reads ~0 MB of log |
+| P4 | Narrower invalidation: wiki data read at serve time, then a stamp per dependency group and a partial rebuild | L-XL | ~7 s once per update, when only some groups changed |
+
+- Suggested: P0, P1, P2. P2 takes the owner's launch from ~9 s to about 1 s and a 480 MB player's
+  from ~50 s to a few seconds; the first launch after an update stays a full read.
+- Not chosen: keeping the last character's world in engine memory for switch-back (~170 MB per
+  big log, helps no launch); checkpointing only combat, buffs and resist (their derived events feed
+  the rest, so the cheap modules cannot re-fold alone; the 2026-08 lesson: uniform state, no tiers).
+
+## Open questions for the owner
+
+- Q1. Fingerprint: sampled hashes (1.6 ms; misses a same-length edit between samples) or a full
+  SHA-256 of [0, B) (65 ms to ~0.3 s on 99 MB; reads the whole file once, without parsing)?
+  Default: sampled, plus file id and size.
+- Q2. A setting changed since the checkpoint (alerts, buff trust, respawn watches, combo or roster
+  edits): one full read on the next launch (default, exact), or apply it from the change onward
+  (faster; what a change during play does today)?
+- Q3. One full read on the first launch after every update (most updates change the fold): agreed?
+  Default: yes.
+- Q4. Keep every fight's full detail in the checkpoint (old fights open as today after a restart;
+  most of the file) or fight summaries only (much smaller; an old fight's breakdown would need a
+  full read)? Default: full detail.
+- Q5. JSON with the crates already in the build (default), or a new crate for a binary format or
+  compression (smaller file, faster restore; a new dependency)? Default: JSON in P1, decide on the
+  measured size.
+- Q6. Writes at quit and when idle (P3), or the landing write only? Default: landing only.
+- Q7. Dev builds verify every resume with a background full fold (~9 s of CPU after launch)?
+  Default: on in dev, off in releases.
+- Q8. Show it to the player ("Read 6 MB of new log", and a "Read the whole log again" action), or
+  only in the performance panel and the engine's own lines? Default: performance panel, plus the
+  action in the log-read box.
