@@ -152,6 +152,9 @@ git add scripts/sources/quest-review docs/community/ai-usage/ledger.jsonl src/re
   tagged pages carry an AI override from the first review; they were left alone.
 - A page whose revision is unchanged but whose rules moved is compared again against its stored
   `reading` inside `prepare` (its out file is written from the store): no model, no todo file.
+  Trap: not when `--pages` names it. A named page is always sent to a reader (`planPage` `forced`).
+  To compare a page again with no model, run `prepare --audit=0` on its era with no `--pages`. A page
+  of that run left with no reader output is only flagged in the run, and its review file is not touched.
 - Except a Sonnet ruling (2026-12-02): a judged review's `reading` is the READER's, so `compare`
   compares the stored override itself with the new rules (`carriedRuling`, questReviewDecide.ts):
   nothing left to differ retires it, only additive differences keep it re-stamped (cut to the
@@ -274,6 +277,13 @@ all 913 pages, the stored reviews re-compared by `prepare` with no model):
   found at 981.29, -101.52`, `located at (201,-243)` (`questInfo.ts`): 180 pages gain `giverLoc`; on the
   59 of them an override had read, 58 agree and one (The Seax) has the AI's x and y swapped against
   the page's `(553, -414)` in `/loc` order.
+- 2026-12-05 (Malkil, Magician Epic): a kill with its drops listed under it yields them and the list
+  lines are no steps (`yieldLists`, BRANCH_NOTES "Quests tab data"); READER.md says the same. The
+  readers of Crusader's Tests and Monk Shackle Quests had already read it so; Magician Epic's had not
+  (a kill with no `receives` beside four `get` steps). The rule moved those two pages' hashes, and both
+  are judged rulings that still contradict the rules elsewhere, so both wait on a judge (`prepare
+  --audit=0`, and again with `--era=kunark`; `compare`; one Sonnet batch each; `finish`). Until then the
+  pack shows their rule-read steps.
 
 ## When `rulesHash`'s definition changes
 

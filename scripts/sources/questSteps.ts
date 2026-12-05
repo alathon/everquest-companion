@@ -27,6 +27,7 @@ import type { ChecklistLine } from './questChecklist'
 import type { QuestNames } from './questNames'
 import { readStepLine } from './questStepLine'
 import type { StepDraft } from './questStepLine'
+import { M, re } from './questStepShared'
 import { StepMemory } from './questStepMemory'
 import { stepId } from '../../src/shared/quests/questStepId'
 import { rewardOfPart, setParts, turnInStep } from './questTurnIn'
@@ -318,6 +319,48 @@ function yieldTitles(nodes: readonly Node[]): number {
   return n
 }
 
+/** A line that is one item and nothing else: `[[Torn Page of Mastery Wind]].`, `A [[Withered 3 Inch Finger]]`. */
+const ITEM_ONLY_RE = re(String.raw`^[\s\W]*(?:(?:an?|the|some)\s+)?${M}[^\w]*$`)
+
+/** The one item a `get` draft names, once and with no one to get it from, else undefined. */
+function soleItem(draft: StepDraft): string | undefined {
+  const needs = draft.needs ?? []
+  if (draft.kind !== 'get' || needs.length !== 1 || (needs[0].count ?? 1) > 1) return undefined
+  return draft.npc === undefined && !draft.gives?.length && !draft.receives?.length ? needs[0].item : undefined
+}
+
+function isItemOnly(nodes: readonly Node[], at: number, depth: number): boolean {
+  const { line, draft, end } = nodes[at]
+  const item = soleItem(draft)
+  if (line.depth !== depth || end !== at || item === undefined) return false
+  const tok = tokenize(normalizeLine(line.raw))
+  const one = ITEM_ONLY_RE.exec(tok.t)
+  return one !== null && tok.links[Number(one[1])]?.target === item
+}
+
+/**
+ * A kill whose drops are the lines under it: `Kill [[A Magician]] ... until you have the:` over four
+ * torn pages, `Kill [[a goblin penkeeper]] ... and loot` over three keys. The items are what the kill
+ * yields and the lines under it are no steps of their own (Malkil 2026-12-05, on the Magician Epic: the
+ * lead-in drew a kill step beside four item steps it duplicated). Only when the kill names
+ * no yield itself, no line is under a turn-in lead-in, and every line under it is one item, once, with
+ * nothing under it. Returns the lines folded into a kill.
+ */
+function yieldLists(nodes: readonly Node[]): Set<number> {
+  const folded = new Set<number>()
+  nodes.forEach((node, at) => {
+    if (node.draft.kind !== 'kill' || node.draft.npc === undefined || node.draft.receives?.length || node.end === at) return
+    const under = nodes.slice(at + 1, node.end + 1)
+    if (node.line.turnIn || under.some((c) => c.line.turnIn)) return
+    if (!under.every((_c, i) => isItemOnly(nodes, at + 1 + i, node.line.depth + 1))) return
+    const items = under.map((c) => (c.draft.needs ?? [])[0].item)
+    if (new Set(items).size !== items.length) return
+    node.draft.receives = items
+    for (let i = at + 1; i <= node.end; i++) folded.add(i)
+  })
+  return folded
+}
+
 /** The same for a part named by a heading that is an item's name (`'''Orb of Frozen Water'''`). */
 function yieldHeadings(steps: QuestStep[], isItem: (name: string) => boolean): number {
   let n = 0
@@ -334,10 +377,12 @@ function yieldHeadings(steps: QuestStep[], isItem: (name: string) => boolean): n
 }
 
 /** Pass 2: titles become parts, `Receive` lines fold, the rest are steps. */
-function buildSteps(nodes: readonly Node[], seeds: StepSeeds): { steps: QuestStep[]; left: QuestItemNeed[] } {
+function buildSteps(nodes: readonly Node[], seeds: StepSeeds, folded: ReadonlySet<number>): { steps: QuestStep[]; left: QuestItemNeed[] } {
   const rewards = new Set((seeds.rewards ?? []).map((r) => r.toLowerCase()))
   const b: Build = { steps: [], ids: new Map(), groups: [], rewards: seeds.rewards ?? [] }
-  nodes.forEach((_n, i) => placeLine(b, nodes, i, rewards))
+  nodes.forEach((_n, i) => {
+    if (!folded.has(i)) placeLine(b, nodes, i, rewards)
+  })
   return { steps: b.steps, left: addTurnIns(b, seeds) }
 }
 
@@ -345,10 +390,11 @@ function buildSteps(nodes: readonly Node[], seeds: StepSeeds): { steps: QuestSte
 export function stepsFromChecklist(all: readonly ChecklistLine[], seeds: StepSeeds): StepsResult {
   const lines = withoutRepeats(all)
   const nodes = readLines(lines, seeds)
+  const folded = yieldLists(nodes)
   yieldTitles(nodes)
   const checklist = lines.map((l): [number, string] => [l.depth, clipText(shown(l.raw))])
   const prereq = [...new Set(nodes.flatMap((n) => n.draft.prereq ?? []))]
-  const built = buildSteps(nodes, seeds)
+  const built = buildSteps(nodes, seeds, folded)
   const setPage = crownSetParts(built.steps, seeds)
   const pageItems = new Set((seeds.items ?? []).map((i) => i.toLowerCase()))
   yieldHeadings(built.steps, (name) => pageItems.has(name.toLowerCase()))
