@@ -19,10 +19,18 @@ export interface GapEdit {
   distinct?: true
   /** A crafted item's recipe, as the player stated it (shared/gapRecipe.ts). */
   recipe?: GapRecipe
+  /** The player left the giver the log suggests out of the page (shared/gapNpcGifts.ts). */
+  noGiver?: true
 }
 
-/** The row's values were corrected by hand; a recipe alone is no correction of what the log says. */
+/** The row's values were corrected by hand; a recipe or a left-out giver alone is no correction of what the log says. */
 export const handEdited = (e: GapEdit | undefined): boolean => e !== undefined && (e.name !== undefined || e.fields !== undefined || e.kind !== undefined || e.distinct !== undefined)
+
+/** What Reset keeps: the recipe and a left-out giver, which have their own controls; null when neither. */
+export function resetEdit(e: GapEdit | undefined): GapEdit | null {
+  const kept: GapEdit = { ...(e?.recipe === undefined ? {} : { recipe: e.recipe }), ...(e?.noGiver === true ? { noGiver: true as const } : {}) }
+  return Object.keys(kept).length === 0 ? null : kept
+}
 
 /** Every edit of one character, by `doneKey`. */
 export type GapEditMap = Readonly<Record<string, GapEdit>>
@@ -72,7 +80,8 @@ export function tidyEdit(e: GapEdit): GapEdit | null {
     ...(Object.keys(fields).length === 0 ? {} : { fields }),
     ...(e.kind === undefined ? {} : { kind: e.kind }),
     ...(e.distinct === true ? { distinct: true as const } : {}),
-    ...(recipe === undefined ? {} : { recipe })
+    ...(recipe === undefined ? {} : { recipe }),
+    ...(e.noGiver === true ? { noGiver: true as const } : {})
   }
   return Object.keys(out).length === 0 ? null : out
 }
@@ -95,7 +104,8 @@ export function readEdit(raw: unknown): GapEdit | undefined {
     ...(fields.length === 0 ? {} : { fields: Object.fromEntries(fields) }),
     ...(raw.kind === 'mob' ? { kind: 'mob' as const } : {}),
     ...(raw.distinct === true ? { distinct: true as const } : {}),
-    ...(recipe === undefined ? {} : { recipe })
+    ...(recipe === undefined ? {} : { recipe }),
+    ...(raw.noGiver === true ? { noGiver: true as const } : {})
   }
   return Object.keys(out).length === 0 ? undefined : out
 }

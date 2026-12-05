@@ -1079,3 +1079,48 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   part of the reference stretch paid about 14% more per kill for a reason the log does not state.
   Count on the +10% steps; never take the clearest ratio. XP per kill is CAPPED: level 11 in
   Befallen 4 paid exactly 9.36% for five different mobs.
+
+## Items an NPC hands over for a keyword (2026-12-04, the owner's log)
+
+- **The game prints no give line.** Librarian Kesler, Paineel, 2026-12-04 (zone line
+  `[Fri Dec 04 22:58:44 2026] You have entered Paineel.`), the owner's lines word for word:
+  ```text
+  [Fri Dec 04 23:20:26 2026] You say, 'Hail, Librarian Kesler'
+  [Fri Dec 04 23:20:27 2026] Librarian Kesler says, 'Hello, researcher!  There are many things to be found here.  Our selection grows daily.  Would you [care for any books]?'
+  [Fri Dec 04 23:20:29 2026] You say, 'care for any books'
+  [Fri Dec 04 23:20:29 2026] Librarian Kesler says, 'Excellent!  I love to see the young so interested in knowledge.  What subject would you like to research? My most interesting topics today would have to be the Hole, old Paineel, the Underfoot, and the history of Paineel.'
+  [Fri Dec 04 23:20:36 2026] You say, 'the hole'
+  [Fri Dec 04 23:20:36 2026] Librarian Kesler says, 'Here you are, Drywrought.  The book has old bindings and is worthless to most, but the value of knowledge is priceless.'
+  [Fri Dec 04 23:20:47 2026] You say, 'old paineel'
+  [Fri Dec 04 23:20:47 2026] Librarian Kesler says, 'Take this book, Drywrought.  It contains the history of the ancient city from which we came.'
+  [Fri Dec 04 23:20:56 2026] You say, 'the underfoot'
+  [Fri Dec 04 23:20:56 2026] Librarian Kesler says, 'Excellent choice, Drywrought.  The Underfoot is a mysterious place.  I hope you get as much from the book as I did.'
+  [Fri Dec 04 23:21:02 2026] You say, 'history of paineel'
+  [Fri Dec 04 23:21:03 2026] Librarian Kesler says, 'Tis an excellent topic, Drywrought.  Much can be learned of a civilization if one first understands its history.  I hope you enjoy the book.'
+  [Fri Dec 04 23:21:54 2026] Dannis Faleet told you, 'I'll give you 1 copper for the History of the Hole.'
+  [Fri Dec 04 23:21:56 2026] Dannis Faleet told you, 'I'll give you 1 copper for the Old Paineel.'
+  [Fri Dec 04 23:21:56 2026] Dannis Faleet told you, 'I'll give you 1 copper for the History of Paineel.'
+  [Fri Dec 04 23:21:57 2026] Dannis Faleet told you, 'I'll give you 1 copper for the Underfoot Musings.'
+  ```
+  No `gives you`, `You receive`, `added to your inventory` or trade line between them; each book's name
+  first shows in the merchant's offer 54 to 78 s after its say. The whole log's receive-like lines are
+  `You have been given: <item>` (task rewards: 6 Void-Touched Potential), the parcel pair (`You have
+  received a new parcel delivery containing ...`, `Klok Koglin hands you the ... that was sent from ...`)
+  and one key ring line. The topics in the answer are not `[bracketed]`.
+- **Pairing rule, replayed over the whole history** (4 archives + live log, 2026-08-12 to 2026-12-04:
+  1,191 NPC visits, 126 items first named by a sell offer or a hand-in, every item, not only the ones the
+  wiki lacks): an item first named by an offer or a hand-in, GIFT_MS (10 min) or less after a say the
+  NPC answered, takes the say whose words its name shares most (`the hole` -> History of the Hole,
+  `the underfoot` -> Underfoot Musings), then by time the says whose answer hands over (`Here you are`,
+  `Take this`, `I hope you enjoy/get`). Pairs 5, all right: Kesler's four books and Sealed Sack
+  (`Metallurgist Mirakzin says, 'Bah!  Don't worry.  You'll be rewarded well.  Take this Sealed Sack and
+  get three samples.  ...'` after `You say, 'favor'`; the wiki's own page reads `* [[Metallurgist
+  Mirakzin]] - Gives it to you when you say "favor" (hail, then "help", then "favor")`).
+- **Two near misses the rule refuses: a turn-in.** Karam Dragonforge (2026-09-12 17:01:42, `You say,
+  'wedding ring'` -> `I need a Platinum Diamond Wedding Ring.`, then `You offered 1 Platinum Diamond
+  Wedding Ring to Karam Dragonforge.` 34 s on; the ring came from a player, `Rodrigo has offered you 1
+  Platinum Diamond Wedding Ring.`) and Trantor Everhot (2026-11-23 00:26:55, `You say, 'Tumpy Tonics'`,
+  then `You offered 400 Tumpy Tonic to Trantor Everhot.`). A say to the NPC the item is later handed to
+  is no gift of it, unless that answer hands the item over by name (the Sealed Sack, handed back).
+- An item first seen in the inventory export cannot be placed: the export's time is when
+  `/outputfile` ran, not when the item came. Such rows get no giver.

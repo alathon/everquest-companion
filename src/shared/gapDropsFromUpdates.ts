@@ -20,6 +20,7 @@ import { mobSourceOf } from './rewardChest'
 import { spanStamps, widen, type Span } from './gapTimes'
 import type { LootEvent } from './types'
 import type { DropSeen } from './wikiPage'
+import type { GiftSeen } from './gapNpcGifts'
 import { wikiZoneLink } from './gapWikiZone'
 
 /** Mobs an item was looted from before it reads as a server-wide drop (gapDrops.ts uses the same bar). */
@@ -94,11 +95,15 @@ export function dropsFromWhy(row: GapRow): string {
   return `The page for ${row.name} names no mob under dropsfrom. You looted it from ${mobs === 1 ? (row.details.sources?.entries[0]?.name ?? 'a mob') : `${String(mobs)} mobs`}: Copy gives the field from your own loot lines; if the field holds words, add the lines under them.`
 }
 
-/** `dropsfrom`: `[[Zone]]`, a blank line and its mobs, per zone, zones and mobs A to Z (wikiPage.ts `itemPage` too). */
-export function zoneBlocks(byZone: ReadonlyMap<string, readonly string[]>): string {
-  const zones = [...byZone].sort((a, b) => a[0].localeCompare(b[0]))
-  const blocks = zones.map(([zone, mobs]) => {
-    const list = [...new Set(mobs)].filter((m) => m !== '').sort((a, b) => a.localeCompare(b)).map((m) => `* [[${m}]]`).join('\n')
+/**
+ * `dropsfrom`: `[[Zone]]`, a blank line and its mobs, per zone, zones and mobs A to Z (wikiPage.ts `itemPage` too).
+ * An NPC that hands it over follows its zone's mobs, with its words (gapNpcGifts.ts; WIKI.md, "Item handed out by an NPC").
+ */
+export function zoneBlocks(byZone: ReadonlyMap<string, readonly string[]>, given: readonly GiftSeen[] = []): string {
+  const zones = [...new Set([...byZone.keys(), ...given.map((g) => g.zone)])].sort((a, b) => a.localeCompare(b))
+  const blocks = zones.map((zone) => {
+    const mobs = [...new Set(byZone.get(zone) ?? [])].filter((m) => m !== '').sort((a, b) => a.localeCompare(b)).map((m) => `* [[${m}]]`)
+    const list = [...mobs, ...given.filter((g) => g.zone === zone).map((g) => `* [[${g.npc}]] - ${g.words}`)].join('\n')
     // A zone with no mob (a Reward Chest payout) stands alone, as the wiki's own zone-only blocks do (Tasty Candy).
     return zone === '' ? list : list === '' ? wikiZoneLink(zone) : `${wikiZoneLink(zone)}\n\n${list}`
   })

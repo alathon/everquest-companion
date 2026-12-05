@@ -42,6 +42,7 @@ import { questNameClash, withForcedQuests, withQuestLinks, type ForcedQuestMap, 
 import type { QuestThread } from '@shared/gapQuestThreads'
 import { popupLinksOfRows } from '@shared/questPopup'
 import { withZoneRedirects } from '@shared/gapZoneRedirects'
+import { withNpcGifts } from '@shared/gapNpcGifts'
 import { zoneKey } from '@shared/zones'
 import { useForcedQuests, type ForcedQuests } from './useForcedQuests'
 import type { ForcedScope } from './ForcedQuests'
@@ -246,7 +247,7 @@ interface JoinInputs {
 }
 
 /**
- * After the derivation: the named quests (and the visits left to pick from), each quest's popup rewards
+ * After the derivation: the named quests (and the visits left to pick from), each NPC's gifts, each quest's popup rewards
  * on their item rows (questPopup.ts `popupLinksOfRows`), quest pages and Zones (a zone's redirect to
  * copy), in their own slot so a remount hits; the overlay's one-domain copy apart.
  */
@@ -254,7 +255,9 @@ function joinedSnap(derived: GapsSnap, x: JoinInputs): GapsSnap {
   return (x.only === undefined ? lastJoined : lastJoinedOnly)([derived, x.live?.talks, x.live?.questThreads, x.forced, x.livePages, x.journals], () => {
     // The live snapshot's talks and chains: a joined or day-cut snapshot is rebuilt without them.
     const named = withForcedQuests({ ...derived, talks: x.live?.talks ?? [], questThreads: x.live?.questThreads ?? [] }, x.forced)
-    const linked = { ...named, rows: withQuestLinks(named.rows, popupLinksOfRows(named.rows, (q) => x.journals[questTitleKey(q)]?.popups)) }
+    // An item an NPC handed over for a keyword: its giver from every visit, picked for a quest or not (gapNpcGifts.ts).
+    const gifted = withNpcGifts(named.rows, x.live?.talks)
+    const linked = { ...named, rows: withQuestLinks(gifted, popupLinksOfRows(gifted, (q) => x.journals[questTitleKey(q)]?.popups)) }
     return withZoneRedirects(withQuestPages(linked, questPageOf(x.livePages)), catalogZonesOf())
   })
 }
