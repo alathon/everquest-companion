@@ -11,6 +11,7 @@ import { ownedProcGems, procOfCopy, procSwapsFor, socketedProcGems } from '../sr
 import { procWorthOf } from '../src/shared/pets/petProcWorth'
 import { PROC_SPELLS, SCALE_46 } from './petProcSpells.mts'
 import { petBaseHit, petFamily, petLevelOf, petSlotCount, petTierAt, petRankOf } from '../src/shared/pets/petFacts'
+import { petCheckStale, PET_CHECK_STALE_MS } from '../src/shared/pets/petSetup'
 
 function row(name: string, slots: string[], classes: string[], stats: Record<string, number>): GearRow {
   return { key: name.toLowerCase(), name, searchKey: name.toLowerCase(), slots, classes, races: ['ALL'], flags: [], quest: false, playerCrafted: false, stats, effects: [] } as unknown as GearRow
@@ -64,6 +65,43 @@ test('weapon damage is ratio x 28 one-hand, x 42.5 two-hand; delay comes from th
   assert.equal(two, PET_WEIGHTS.twoHand)
   const one = damageValue([{ slot: 'PRIMARY', row: withExtra(row('1h', ['PRIMARY'], ['WAR'], { DMG: 20, DELAY: 20 }), { skill: '1H Blunt' }) }], { baseHit: 40, dw: 0, casts: false })
   assert.equal(one, PET_WEIGHTS.oneHand)
+})
+
+test('THE OFF HAND IS A FULL HIT: fist + ratio x 28, dual wield times a main-hand swing; no off hand beside a two-hander or an empty one', () => {
+  const oneH = (n: string): GearRow => withExtra(row(n, ['PRIMARY', 'SECONDARY'], ['WAR'], { DMG: 20, DELAY: 20 }), { skill: 'Hand to Hand' })
+  const c = { baseHit: 40, dw: 0.5, casts: false }
+  const pair = damageValue([{ slot: 'PRIMARY', row: oneH('a') }, { slot: 'SECONDARY', row: oneH('b') }], c)
+  assert.equal(pair, PET_WEIGHTS.oneHand + 0.5 * (40 + PET_WEIGHTS.oneHand), 'the off hand carries the fist part too (owner, 2026-12-05: two Wu fists)')
+  assert.equal(damageValue([{ slot: 'PRIMARY', row: oneH('a') }], c), PET_WEIGHTS.oneHand, 'one weapon: no off-hand swing')
+  assert.equal(damageValue([{ slot: 'SECONDARY', row: oneH('b') }], c), 0, 'an off hand alone does not swing')
+  assert.equal(damageValue([{ slot: 'PRIMARY', row: oneH('a') }, { slot: 'SECONDARY', row: oneH('b') }], { ...c, dw: 0 }), PET_WEIGHTS.oneHand, 'a pet that does not dual wield yet')
+})
+
+test('BOTH HANDS AT ONCE: the plan trades a two-hander for a better one-hand pair even when one fist alone scores less', () => {
+  const FIST = withExtra(row("Wu's Fist of Mastery", ['PRIMARY', 'SECONDARY'], ['MNK'], { DMG: 32, DELAY: 22 }), { skill: 'Hand to Hand' })
+  assert.ok(itemValue(FIST, 'damage', ctx) < itemValue(FANGOL, 'damage', ctx), 'one fist alone is worth less than Fangol')
+  const pool = [cand(FANGOL, 'On pet: Primary'), cand(BELT, 'On pet: Waist'), cand(FIST, 'Worn: Primary', true), cand(FIST, 'Worn: Secondary', true)]
+  const current = [{ cand: pool[0], slot: 'PRIMARY' as const }, { cand: pool[1], slot: 'WAIST' as const }]
+  const picks = petPlan({ pool, slots: 3, mode: 'damage', ctx, current })
+  assert.deepEqual(picks.map((p) => `${p.slot} ${p.cand.row.name}`), ["PRIMARY Wu's Fist of Mastery", "SECONDARY Wu's Fist of Mastery", 'WAIST Belt of the Four Winds'])
+  const two = petPlan({ pool, slots: 2, mode: 'damage', ctx, current })
+  assert.deepEqual(two.map((p) => p.cand.row.name), ['Fangol', 'Belt of the Four Winds'], 'with two slots the belt and Fangol beat two fists')
+})
+
+test('a Secondary-only weapon scores nothing alone but still joins a one-hand main hand', () => {
+  const MAIN = withExtra(row('Main Blade', ['PRIMARY'], ['WAR'], { DMG: 30, DELAY: 20 }), { skill: '1H Slashing' })
+  const OFF = withExtra(row('Off Dirk', ['SECONDARY'], ['WAR'], { DMG: 20, DELAY: 20 }), { skill: 'Piercing' })
+  assert.equal(itemValue(OFF, 'damage', ctx), 0)
+  const picks = petPlan({ pool: [cand(MAIN), cand(OFF)], slots: 4, mode: 'damage', ctx })
+  assert.deepEqual(picks.map((p) => `${p.slot} ${p.cand.row.name}`), ['PRIMARY Main Blade', 'SECONDARY Off Dirk'])
+})
+
+test('Lore Equipped: the pet wears one copy, so two copies never fill both hands', () => {
+  const LORE = withExtra(row('Lore Blade', ['PRIMARY', 'SECONDARY'], ['WAR'], { DMG: 30, DELAY: 20 }), { skill: '1H Slashing', flags: ['Lore Equipped'] })
+  const pool = [cand(LORE, 'Bank 1, slot 1'), cand(LORE, 'Bank 1, slot 2'), cand(DAGAS)]
+  const picks = petPlan({ pool, slots: 5, mode: 'damage', ctx })
+  assert.equal(picks.filter((p) => p.cand.row.name === 'Lore Blade').length, 1)
+  assert.deepEqual(picks.map((p) => p.slot).sort(), ['PRIMARY', 'SECONDARY'])
 })
 
 test('haste does not add up: the highest worn haste counts', () => {
@@ -176,4 +214,11 @@ test('place text and the storage search', () => {
   assert.deepEqual(filterPetTable(rows, 'ALL', 'haste', false).map((r) => r.cand.row.name), [], 'what you wear stays out unless asked')
   assert.deepEqual(filterPetTable(rows, 'PRIMARY', '', true).map((r) => r.cand.row.name), ['Fangol'])
   assert.deepEqual(filterPetTable(rows, 'ALL', 'dex str', true).map((r) => r.cand.row.name).sort(), ['Belt of the Four Winds', 'Fangol', 'Sode of Empowerment'])
+})
+
+test('a pet check over a week old is stale (owner, 2026-12-05: "last checked 1 week ago"); none is not', () => {
+  const now = Date.UTC(2026, 11, 5)
+  assert.equal(petCheckStale(null, now), false)
+  assert.equal(petCheckStale({ ts: now - PET_CHECK_STALE_MS + 1000, items: [] }, now), false)
+  assert.equal(petCheckStale({ ts: now - PET_CHECK_STALE_MS - 1000, items: [] }, now), true)
 })
