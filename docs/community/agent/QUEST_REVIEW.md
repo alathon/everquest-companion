@@ -19,6 +19,11 @@ Checklist form: the `quest-review` skill (`.claude/skills/quest-review/SKILL.md`
     77k); `prepare` estimated 14k of reader work files.
 - Haiku reads; a reading that only ADDS to the rules (and names only what the page states)
   becomes an override at once. Sonnet judges only a reading that CONTRADICTS the rules.
+  - The 2026-12-05 override audit ([../audits/2026-12-05-quest-override-audit.md](../audits/2026-12-05-quest-override-audit.md))
+    measured that bar. Of 700 live overrides, 591 fix something SERIOUS. 376 of those are on pages where the rules
+    read no steps, and 87 of the 376 the no-step fallback already draws right. 109 overrides are MINOR or FACT
+    only. The audit gives a proposed SERIOUS-only bar, the parser rules that would retire the most overrides, and
+    owner questions F1 to F6 (open).
 - Validation (D14, amended after the trial): a name NOT ON THE PAGE is an invention and rejects
   the reading. A name on the page that our data lacks is kept as the page writes it and listed as
   `unresolved`; a count the page does not state with the item is dropped and listed there too.

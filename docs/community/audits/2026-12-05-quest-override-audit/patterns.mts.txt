@@ -1,0 +1,103 @@
+// Read-only: the page patterns behind the SERIOUS differences (classified.json), ranked by the pages a parser rule
+// for that pattern would retire under a SERIOUS-only bar (the pattern is the page's only serious one).
+// node --import tsx patterns.mts <dir>
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { locate, pageText, patternOf, plainLine } from './locate.mts'
+import type { PageText, StepLike } from './locate.mts'
+
+const dir = process.argv[2]
+const pages = JSON.parse(readFileSync(join(dir, 'classified.json'), 'utf8')) as any[]
+const root = process.cwd()
+const fold = (s: string): string => s.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim()
+
+/** The page line a rule step was read from: its text is the line, markup off. */
+function ruleLine(t: PageText, r: StepLike): number | undefined {
+  const want = fold(String(r.text).replace(/…$/, '')).slice(0, 50)
+  if (want.length < 8) return undefined
+  const i = t.lines.findIndex((l) => fold(plainLine(l).replace(/\[\[[^\]|]*\|/g, '')).includes(want) || fold(plainLine(l)).includes(want))
+  return i < 0 ? undefined : i
+}
+
+interface Act {
+  page: string
+  cat: string
+  pattern: string
+  line?: string
+  ai?: any
+  rule?: any
+}
+
+const acts: Act[] = []
+const pagePatterns = new Map<string, Set<string>>()
+const note = (a: Act): void => {
+  acts.push(a)
+  pagePatterns.set(a.page, (pagePatterns.get(a.page) ?? new Set()).add(a.pattern))
+}
+
+const consumed = (steps: any[]): Set<string> => new Set(steps.flatMap((s) => (s.gives ?? []).map((g: any) => fold(g.item))))
+for (const p of pages.filter((x) => x.cls === 'SERIOUS')) {
+  const t = pageText(root, p.pageid)
+  if (p.noRuleSteps) {
+    if (p.sparseCovered) {
+      note({ page: p.page, cat: 'no-rule-steps', pattern: 'NO STEPS, but one hand-in to the giver the no-step fallback already draws' })
+      continue
+    }
+    const given = consumed(p.aiSteps)
+    const giver = undefined
+    for (const s of p.aiSteps) {
+      const recv = (s.receives ?? []).map(fold)
+      const isAct = s.kind === 'give' || s.kind === 'craft' || (s.kind === 'talk' && recv.length > 0) || (s.kind === 'travel' && s.npc) || (['kill', 'loot', 'get', 'buy'].includes(s.kind) && recv.length + (s.needs ?? []).length > 0 && ![...recv, ...(s.needs ?? []).map((n: any) => fold(n.item))].every((x) => given.has(x)) && s.kind === 'kill')
+      if (!isAct) continue
+      const loc = locate(t, s)
+      note({ page: p.page, cat: `no-rule-steps:${s.kind}`, pattern: `NO STEPS: ${patternOf(t, s, loc)}`, line: loc?.raw, ai: s })
+    }
+    if (!pagePatterns.has(p.page)) note({ page: p.page, cat: 'no-rule-steps', pattern: 'NO STEPS: no act located' })
+    continue
+  }
+  for (const e of p.entries.filter((x: any) => x.cls === 'SERIOUS')) {
+    let pattern: string
+    let line: string | undefined
+    const ri = e.rule ? ruleLine(t, e.rule) : undefined
+    if (ri !== undefined) {
+      const fake = { line: ri, raw: t.lines[ri], shape: '', hits: 1, verb: false, pronoun: false }
+      fake.shape = (await import('./locate.mts')).lineShape(t, ri)
+      pattern = `${patternOf(t, e.ai ?? e.rule, fake)}`
+      line = t.lines[ri]
+    } else if (e.ai || e.rule) {
+      const loc = locate(t, e.ai ?? e.rule)
+      pattern = patternOf(t, e.ai ?? e.rule, loc)
+      line = loc?.raw
+    } else pattern = `field:${e.field}`
+    note({ page: p.page, cat: e.cat, pattern, line, ai: e.ai, rule: e.rule })
+  }
+}
+
+const seriousPages = pages.filter((x) => x.cls === 'SERIOUS')
+const rank = new Map<string, { sole: string[]; any: string[]; acts: number; cats: Map<string, number> }>()
+for (const p of seriousPages) {
+  const set = pagePatterns.get(p.page) ?? new Set(['(none)'])
+  for (const pat of set) {
+    const r = rank.get(pat) ?? { sole: [], any: [], acts: 0, cats: new Map() }
+    r.any.push(p.page)
+    if (set.size === 1) r.sole.push(p.page)
+    rank.set(pat, r)
+  }
+}
+for (const a of acts) {
+  const r = rank.get(a.pattern)
+  if (r) {
+    r.acts++
+    r.cats.set(a.cat, (r.cats.get(a.cat) ?? 0) + 1)
+  }
+}
+console.log(`serious pages ${seriousPages.length}; acts ${acts.length}`)
+for (const [pat, r] of [...rank].sort((a, b) => b[1].sole.length - a[1].sole.length || b[1].any.length - a[1].any.length)) {
+  console.log(`${String(r.sole.length).padStart(4)} sole ${String(r.any.length).padStart(4)} any ${String(r.acts).padStart(5)} acts  ${pat}`)
+  console.log(`         cats: ${[...r.cats].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([c, n]) => `${c} ${n}`).join(', ')}`)
+}
+const sizes = new Map<number, number>()
+for (const p of seriousPages) sizes.set((pagePatterns.get(p.page) ?? new Set()).size, (sizes.get((pagePatterns.get(p.page) ?? new Set()).size) ?? 0) + 1)
+console.log('patterns per serious page', Object.fromEntries(sizes))
+writeFileSync(join(dir, 'acts.json'), JSON.stringify(acts, null, 1))
+writeFileSync(join(dir, 'pagePatterns.json'), JSON.stringify(Object.fromEntries([...pagePatterns].map(([k, v]) => [k, [...v]])), null, 1))

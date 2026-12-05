@@ -1,0 +1,160 @@
+// Read-only helpers: find the wikitext line an AI step comes from, and name the line's shape.
+import { readFileSync } from 'node:fs'
+
+export interface StepLike {
+  kind: string
+  text: string
+  npc?: string
+  zone?: string
+  gives?: { item: string; count?: number }[]
+  needs?: { item: string; count?: number }[]
+  receives?: string[]
+  say?: string
+  coin?: string
+}
+
+export interface PageText {
+  lines: string[]
+  plain: string[]
+  /** line index -> inside a {{CheckboxList}} block */
+  inChecklist: boolean[]
+  /** line index -> the == section == it sits under */
+  section: string[]
+}
+
+const fold = (s: string): string =>
+  s
+    .toLowerCase()
+    .replace(/[`’']/g, "'")
+    .replace(/[^a-z0-9' ]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+export function plainLine(raw: string): string {
+  return raw
+    .replace(/\{\{:([^}|]+)[^}]*\}\}/g, ' $1 ')
+    .replace(/\[\[([^\]|]+)\|([^\]]*)\]\]/g, ' $1 $2 ')
+    .replace(/\[\[([^\]]+)\]\]/g, ' $1 ')
+    .replace(/'''?/g, '')
+    .replace(/<[^>]+>/g, ' ')
+}
+
+export function pageText(root: string, pageid: number): PageText {
+  const w = readFileSync(`${root}/scripts/sources/cache/quests/page-${String(pageid)}.wikitext`, 'utf8').replace(/\r\n/g, '\n')
+  const lines = w.split('\n')
+  const inChecklist: boolean[] = []
+  const section: string[] = []
+  let open = false
+  let sec = ''
+  for (const l of lines) {
+    const h = /^\s*(={2,6})\s*(.+?)\s*\1\s*$/.exec(l)
+    if (h) {
+      sec = h[2]
+      if (h[1].length === 2) open = false
+    }
+    if (/\{\{\s*CheckboxList\s*\}\}/i.test(l)) open = true
+    inChecklist.push(open)
+    if (/\{\{\s*End\s*\}\}/i.test(l)) open = false
+    section.push(sec)
+  }
+  return { lines, plain: lines.map((l) => fold(plainLine(l))), inChecklist, section }
+}
+
+const VERB: Record<string, RegExp> = {
+  give: /\b(give|gives|giving|hand|hands|handing|turn(ed|ing)? ?in|turn (it|them|these|this|those|everything|all)|bring|bringing|return|deliver|trade|offer|pay)\b/,
+  kill: /\b(kill|killing|slay|defeat|hunt|camp)\b/,
+  talk: /\b(say|says|hail|tell|ask|speak|talk)\b/,
+  craft: /\b(combine|combining|brew|bake|make|forge|sew|smith|tailor|fletch|jewel|craft)\w*/,
+  buy: /\b(buy|purchase|sold|sells|vendor|merchant)\b/,
+  loot: /\b(loot|drops?|pick ?up|forage|fish|ground spawn)\b/,
+  get: /\b(get|obtain|collect|gather|acquire|find|loot|drops?|buy|purchase)\b/,
+  travel: /\b(go|travel|head|run|return|zone|port|find|locate)\b/
+}
+
+const tokOf = (n: string | undefined): string | undefined => {
+  if (!n) return undefined
+  const f = fold(n.replace(/\s*\([^)]*\)\s*$/, '')).replace(/^(a|an|the) /, '')
+  return f.length < 3 ? undefined : f.replace(/s$/, '')
+}
+
+export interface Located {
+  line: number
+  raw: string
+  shape: string
+  hits: number
+  verb: boolean
+  pronoun: boolean
+}
+
+export function lineShape(t: PageText, i: number): string {
+  const l = t.lines[i]
+  if (t.inChecklist[i]) return 'checklist'
+  if (/^\s*[|!]|^\s*\{\|/.test(l)) return 'table'
+  if (/^\s*you say\b/i.test(l.replace(/^[\s:;*'"]+/, '').replace(/'''/g, ''))) return 'you-say'
+  if (/^[\s:*;]*(?:'''|'')?(?:\[\[)?[^\]'":]{2,60}?(?:\]\])?(?:'''|'')?\s+(?:says?|shouts?|replies|responds|exclaims|whispers)\b/i.test(l)) return 'npc-dialogue'
+  if (/^\s*'''\s*you receive\b/i.test(l) || /^\s*you receive\b/i.test(l)) return 'you-receive'
+  if (/^\s*(?:#(?![#:*])|\d{1,2}[.)]\s)/.test(l)) return 'numbered'
+  if (/^\s*\*/.test(l) || /^\s*<li/i.test(l)) return 'bullet'
+  if (/^\s*:/.test(l)) return 'indented'
+  if (/^\s*;/.test(l)) return 'deflist'
+  if (/^\s*'''[^']+(?:'{1,2}[^']+)*'''\s*(?:\([^)]*\))?\s*(?:<br\s*\/?>)?\s*$/.test(l)) return 'bold-line'
+  if (/^\s*\{\{/.test(l)) return 'template'
+  if (/^\s*=/.test(l)) return 'heading'
+  return 'prose'
+}
+
+/** The page line an AI step most likely comes from: the most of its names, its verb breaking ties. */
+export function locate(t: PageText, s: StepLike): Located | undefined {
+  const items = [...(s.gives ?? []), ...(s.needs ?? [])].map((n) => tokOf(n.item)).concat((s.receives ?? []).map(tokOf))
+  const npc = tokOf(s.npc)
+  const say = s.say ? fold(s.say) : undefined
+  const toks = [npc, ...items].filter((x): x is string => x !== undefined)
+  const verb = VERB[s.kind]
+  let best: Located | undefined
+  let bestScore = 0
+  t.plain.forEach((p, i) => {
+    if (!p || /^\s*\[\[category:/i.test(t.lines[i])) return
+    const shape = lineShape(t, i)
+    if (shape === 'table' && i < 40) return // the infobox
+    let hits = toks.filter((x) => p.includes(x)).length
+    if (say && say.length >= 3 && p.includes(say)) hits += 2
+    if (s.coin && p.includes(fold(s.coin).split(' ')[0]) && /\b(gold|plat|silver|copper|pp|gp)\b/.test(p)) hits += 0.5
+    const v = verb ? verb.test(p) : false
+    const itemHit = items.some((x) => x && p.includes(x))
+    const score = hits + (v ? 0.75 : 0) - (shape === 'npc-dialogue' ? 0.25 : 0) - (shape === 'you-say' && s.kind !== 'talk' ? 0.5 : 0)
+    if (score > bestScore) {
+      bestScore = score
+      best = { line: i, raw: t.lines[i], shape, hits, verb: v, pronoun: v && s.kind === 'give' && items.length > 0 && !itemHit && /\b(it|them|these|those|this|everything|all|items?)\b/.test(p) }
+    }
+  })
+  return bestScore >= 1 ? best : undefined
+}
+
+/** A pattern name for a located line: its shape and, for prose, how the act is worded. */
+export function patternOf(t: PageText, s: StepLike, loc: Located | undefined): string {
+  if (!loc) return 'not-located'
+  const p = t.plain[loc.line]
+  const raw = loc.raw
+  const shape = loc.shape
+  if (shape === 'checklist') return 'checklist-line-misread'
+  if (shape === 'numbered') return 'numbered-line-misread'
+  if (shape === 'bold-line') return 'bold-line-misread'
+  if (shape === 'you-say') return 'you-say-line (talk)'
+  if (shape === 'you-receive') return "'''You receive [[X]]''' line"
+  if (shape === 'npc-dialogue') return 'npc-dialogue-only (the NPC asks / hands over)'
+  if (shape === 'table') return 'table-row'
+  if (shape === 'bullet' || shape === 'indented' || shape === 'deflist') {
+    const prev = t.lines.slice(Math.max(0, loc.line - 6), loc.line).reverse().find((l) => !/^\s*[*:;]/.test(l) && l.trim() !== '')
+    if (prev && /:\s*(?:'''|'')?\s*$/.test(prev.trim())) return `${shape}-under-lead-in ("...:")`
+    if (/^\s*[*:;]*\s*(?:'''|'')?\s*(give|hand|turn|bring|return|deliver|kill|slay|loot|buy|purchase|combine|say|hail|talk|speak|ask|travel|go|head|obtain|get|collect|find|forage)\b/i.test(raw.replace(/\[\[[^\]]*\]\]/g, 'X'))) return `${shape}-imperative-line`
+    return `${shape}-line-other`
+  }
+  if (shape === 'prose' || shape === 'template' || shape === 'heading') {
+    const lead = raw.replace(/^[\s'"]+/, '').replace(/\[\[([^\]|]+)(\|[^\]]*)?\]\]/g, '$1')
+    if (/^(give|hand|turn in|turn|bring|return|deliver|kill|slay|loot|buy|purchase|combine|say|hail|talk|speak|ask|travel|go|head|obtain|get|collect|find|forage|then|now|next|once|after|when)\b/i.test(lead)) return loc.pronoun ? 'prose-imperative-line, items named elsewhere ("give him these")' : 'prose-imperative-line'
+    if (/\bcombine|\bbrew|\bbake/i.test(p) && s.kind === 'craft') return 'prose-sentence: combine'
+    if (/\b(you|player)\b.*\b(must|need to|will need|should|have to)\b/i.test(p)) return 'prose-sentence: "you need to / must"'
+    return loc.pronoun ? 'prose-sentence, items named elsewhere' : 'prose-sentence (mid-paragraph)'
+  }
+  return shape
+}

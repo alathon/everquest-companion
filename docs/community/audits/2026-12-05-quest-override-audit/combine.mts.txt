@@ -1,0 +1,93 @@
+// Read-only: combine steps and their ingredients in the live overrides vs the rules, and whether a deterministic
+// source (the combine line's own links, or items.json's recipe for the result) states the same ingredients.
+// Run from the repo root: node --import tsx <this>
+import { loadCorpus } from 'REPO/scripts/sources/questReviewWork'
+import { readQuestReviews } from 'REPO/scripts/sources/questReviewStore'
+import { isLive } from 'REPO/scripts/sources/questReviewCollect'
+import { compareReading } from 'REPO/scripts/sources/questReviewCompare'
+import { nameCore } from 'REPO/scripts/sources/questReviewText'
+import type { QuestStep } from 'REPO/src/shared/quests/types'
+import { locate, pageText } from './locate.mts'
+
+const root = process.cwd()
+const c = loadCorpus(root)
+const live = readQuestReviews(root).filter((r) => isLive(c, r))
+const k = (s: string): string => nameCore(s).replace(/s$/, '')
+const LINK = /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]/g
+
+let pagesWithCraft = 0
+let aiCraft = 0
+let aiCraftWithNeeds = 0
+let ruleCraftAll = 0
+const t = { pagesCraftDiff: new Set<string>(), unpairedCraft: 0, unpairedCraftPages: new Set<string>(), pairedNeedsAdded: 0, pairedNeedsAddedPages: new Set<string>(), kindToCraft: 0, kindToCraftPages: new Set<string>(), craftNoNeeds: 0, craftNoNeedsPages: new Set<string>() }
+const src = { stepsWithNeeds: 0, lineCoversAll: 0, recipeCoversAll: 0, eitherCoversAll: 0, neither: 0, lineOrRecipeSome: 0 }
+const ex: string[] = []
+const noNeedsEx: string[] = []
+const craftOnlyPages = new Set<string>()
+for (const r of live) {
+  const rules = c.rules[r.page] ?? {}
+  const A = (r.override?.steps ?? []) as QuestStep[]
+  const R = rules.steps ?? []
+  ruleCraftAll += R.filter((s) => s.kind === 'craft').length
+  const crafts = A.map((s, i) => [s, i] as const).filter(([s]) => s.kind === 'craft')
+  if (crafts.length === 0) continue
+  pagesWithCraft++
+  const cmp = compareReading(r.override ?? {}, rules)
+  const tx = pageText(root, r.pageid)
+  for (const [s, i] of crafts) {
+    aiCraft++
+    const j = cmp.pairs.get(i)
+    const rs = j === undefined ? undefined : R[j]
+    const needs = (s.needs ?? []).map((n) => k(n.item))
+    if (needs.length > 0) aiCraftWithNeeds++
+    else {
+      t.craftNoNeeds++
+      t.craftNoNeedsPages.add(r.page)
+      if (noNeedsEx.length < 8) noNeedsEx.push(`${r.page}: "${s.text.slice(0, 90)}" recv=[${(s.receives ?? []).join(', ')}]`)
+    }
+    if (!rs) {
+      t.unpairedCraft++
+      t.unpairedCraftPages.add(r.page)
+      t.pagesCraftDiff.add(r.page)
+    } else {
+      if (rs.kind !== 'craft') {
+        t.kindToCraft++
+        t.kindToCraftPages.add(r.page)
+        t.pagesCraftDiff.add(r.page)
+      }
+      const rn = new Set((rs.needs ?? []).map((n) => k(n.item)))
+      if (needs.some((n) => !rn.has(n))) {
+        t.pairedNeedsAdded++
+        t.pairedNeedsAddedPages.add(r.page)
+        t.pagesCraftDiff.add(r.page)
+      }
+    }
+    if (needs.length === 0) continue
+    src.stepsWithNeeds++
+    // the combine line on the page: its linked items (the container and ingredients)
+    const loc = locate(tx, s)
+    const lineItems = new Set<string>()
+    if (loc) for (const m of loc.raw.matchAll(LINK)) lineItems.add(k(m[1].trim()))
+    // the next lines too when the combine line is a lead-in ("Combine the following:")
+    if (loc && /:\s*(?:'''|'')?\s*$/.test(loc.raw.trim())) for (const l of tx.lines.slice(loc.line + 1, loc.line + 12)) {
+      if (!/^\s*[*:#]/.test(l)) break
+      for (const m of l.matchAll(LINK)) lineItems.add(k(m[1].trim()))
+    }
+    const recipe = new Set((s.receives ?? []).flatMap((x) => c.ingredientsOf(x)).map(k))
+    const lineAll = needs.every((n) => lineItems.has(n))
+    const recAll = recipe.size > 0 && needs.every((n) => recipe.has(n) || (s.container !== undefined && k(s.container) === n))
+    if (lineAll) src.lineCoversAll++
+    if (recAll) src.recipeCoversAll++
+    if (lineAll || recAll) src.eitherCoversAll++
+    else if (needs.some((n) => lineItems.has(n) || recipe.has(n))) src.lineOrRecipeSome++
+    else src.neither++
+    if (ex.length < 14 && !(rs?.kind === 'craft' && needs.every((n) => (rs.needs ?? []).some((x) => k(x.item) === n)))) ex.push(`${r.page}${rs ? ` [rule ${rs.kind} needs=${(rs.needs ?? []).map((x) => x.item).join(',')}]` : ' [no rule step]'}: AI needs=${(s.needs ?? []).map((x) => x.item + (x.count ? 'x' + String(x.count) : '')).join(', ')} -> ${(s.receives ?? []).join(',')}; line=${lineAll ? 'all' : 'no'} recipe=${recAll ? 'all' : recipe.size ? 'partial/other' : 'none'} :: ${loc ? loc.raw.slice(0, 140) : '-'}`)
+  }
+}
+// pages whose override would retire if the rules wrote every combine step with its ingredients: the page's serious differences are all about crafts
+console.log({ livePages: live.length, pagesWithCraft, aiCraft, aiCraftWithNeeds, ruleCraftStepsOnAllPages: ruleCraftAll })
+console.log({ pagesWhereCraftDiffers: t.pagesCraftDiff.size, unpairedCraft: t.unpairedCraft, unpairedCraftPages: t.unpairedCraftPages.size, kindChangedToCraft: t.kindToCraft, kindChangedToCraftPages: t.kindToCraftPages.size, pairedCraftNeedsAdded: t.pairedNeedsAdded, pairedCraftNeedsAddedPages: t.pairedNeedsAddedPages.size, aiCraftNoNeeds: t.craftNoNeeds, aiCraftNoNeedsPages: t.craftNoNeedsPages.size })
+console.log('deterministic source of the AI craft ingredients (steps with needs):', src)
+console.log('examples:\n ' + ex.join('\n '))
+console.log('AI combine steps with no ingredients:\n ' + noNeedsEx.join('\n '))
+void craftOnlyPages
