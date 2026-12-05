@@ -8,7 +8,9 @@
  *   - a `/pet inventory check` block appended to the log reaches "Wearing now" with its stamp;
  *   - the `/outputfile inventory` dump reaches the storage table, and the search narrows it;
  *   - the plan card draws, and the pet picker reaches it;
- *   - the check survives a reload.
+ *   - the check survives a reload;
+ *   - the gear index reaches the pet wishlist;
+ *   - an out-link opens its tab (Pet buffs to Buffs) and the nav brings the Pet Den back.
  *
  * Run: `npm run test:e2e -- pets-tab`.
  */
@@ -73,6 +75,15 @@ async function stepSurvivesReload(p: Page): Promise<void> {
   check('the check survives a reload', rows === 3, `rows ${String(rows)}`)
 }
 
+async function stepWishAndLinks(p: Page): Promise<void> {
+  const wish = await settle(() => countOf(p, '[data-testid="pets-wish-row"]'), (c) => c > 0, { timeoutMs: 30_000 })
+  check('the gear index reaches the pet wishlist', wish > 0, `rows ${String(wish)}`)
+  await p.click('[data-testid="pets-out-links"] >> text=Pet buffs')
+  check('Pet buffs opens the Buffs tab', await appears(p, '[data-testid="buffs-allow-mode"]', 15_000))
+  await p.click(NAV)
+  check('the nav brings the Pet Den back', await appears(p, VIEW, 15_000))
+}
+
 async function main(): Promise<void> {
   buildIfStale()
   const log = stageFixture('e2e-copy.log', { inventory: 'Primitive_freeport-Inventory.txt' })
@@ -90,6 +101,7 @@ async function main(): Promise<void> {
         await stepDumpReachesStorage(page)
         await stepPlanAndPicker(page)
         await stepSurvivesReload(page)
+        await stepWishAndLinks(page)
       }
       check('no renderer console errors', errors.length === 0, errors.slice(0, 3).join(' | '))
       await dumpArtifacts(page, failures.length ? 'pets-tab-FAIL' : 'pets-tab-pass')

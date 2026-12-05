@@ -254,6 +254,8 @@ export interface AppRouting {
   /** Bare is the Quests tab as it stands; with a page, that quest's page, with a Back to the tab the link was on. */
   openQuestPage: (page?: string) => void
   clearQuestPageFocus: () => void
+  /** Any tab, with a Back to the tab the link was on (the Pet Den's links in and out, 2026-12-04). */
+  openViewBack: (v: View) => void
 }
 
 /**
@@ -372,6 +374,7 @@ export function useAppRouting(view: View, setView: (v: View) => void): AppRoutin
     parkMapsView('world')
     linkTo('maps', true)
   }, [linkTo])
+  const openViewBack = useCallback((v: View) => linkTo(v, true), [linkTo])
   const openQuestStep = useCallback(
     (key: string) => {
       parkQuestStep(key)
@@ -427,9 +430,10 @@ export function useAppRouting(view: View, setView: (v: View) => void): AppRoutin
       openMapAt,
       openMapZoneBack,
       openWorldMap,
-      openQuestStep
+      openQuestStep,
+      openViewBack
     }),
-    [selectView, nav, spell, mob, quest, level, combat, loot, tradeskill, faction, questPage, openGearSearch, openMapZone, openMapAt, openMapZoneBack, openWorldMap, openQuestStep]
+    [selectView, nav, spell, mob, quest, level, combat, loot, tradeskill, faction, questPage, openGearSearch, openMapZone, openMapAt, openMapZoneBack, openWorldMap, openQuestStep, openViewBack]
   )
 }
 

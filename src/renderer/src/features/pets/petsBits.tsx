@@ -4,17 +4,34 @@
 import { createContext, useContext, useEffect, useState, type JSX } from 'react'
 import { Box, Chip } from '@mui/material'
 import { procLine, type PetCandidate, type PetNote } from '@shared/pets/petPlan'
+import type { ZoneShort } from '@shared/maps'
+import type { EquipSlot } from '@shared/planner/types'
+import type { View } from '../../appViews'
+import type { MobTarget } from '../mobs/mobTarget'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { Tooltip } from '../../lib/Tooltip'
 import { copyText } from '../../lib/clipboard'
 
-/** Opens an item in the Loot tab; null in a test with no router. */
-export const PetItemOpenContext = createContext<((item: string) => void) | null>(null)
+/** The Pet Den's doors out (owner, 2026-12-04: cross links in and out); each absent in a harness with no router. */
+export interface PetsNav {
+  openLoot?: (item: string) => void
+  /** a tab, with a Back to the Pet Den */
+  openView?: (v: View) => void
+  openMob?: (t: MobTarget) => void
+  openZone?: (z: ZoneShort) => void
+}
+export const PetsNavContext = createContext<PetsNav>({})
+
+/** The tab's one search and slot filter, shared by the storage table and the wishlist. */
+export interface PetsFilter {
+  query: string
+  slot: EquipSlot | 'ALL'
+}
 
 export const GOLD = '#d9b25f'
 
 export function ItemName({ label }: { label: string }): JSX.Element {
-  const open = useContext(PetItemOpenContext)
+  const open = useContext(PetsNavContext).openLoot ?? null
   return (
     <KnownItemTooltip name={label}>
       <Box
