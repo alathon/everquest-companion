@@ -54,7 +54,6 @@ async function captured(logPath: string): Promise<Segment> {
 
 const deps = (over: Partial<RotateDeps> = {}): RotateDeps => ({
   backup: backupLog,
-  readPrefix: readLogPrefix,
   writeSegment,
   readSegment: (dir, id) => listSegments(dir).segments.find((s) => s.id === id) ?? null,
   factionLedger: async (dir, id, source) => {

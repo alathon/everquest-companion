@@ -100,7 +100,6 @@ async function keepFactionLedger(dir: string, segmentId: string, source: LedgerS
 
 const rotateDeps: RotateDeps = {
   backup: backupLog,
-  readPrefix: readLogPrefix,
   factionLedger: keepFactionLedger,
   writeSegment,
   readSegment: (dir, id) => listSegments(dir).segments.find((s) => s.id === id) ?? null

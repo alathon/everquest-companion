@@ -61,7 +61,6 @@ function captureDeps(logPath: string, over: Partial<CaptureDeps> = {}): CaptureD
 
 const rotateDeps = (over: Partial<RotateDeps> = {}): RotateDeps => ({
   backup: backupLog,
-  readPrefix: readLogPrefix,
   writeSegment,
   readSegment: (dir, id) => listSegments(dir).segments.find((s) => s.id === id) ?? null,
   ...over
@@ -229,6 +228,26 @@ test('backup: bytes that do not match the capture leave nothing behind', async (
   const b = await backupLog({ source: f.logPath, bytes: 20, expectSha256: sha('something else'), dir: f.dir, name: 'x.log.gz' })
   assert.equal(b.ok, false)
   assert.deepEqual(readdirSync(f.dir), [])
+})
+
+// The archive used to read the moved log twice: `readLogPrefix` to check it began with the captured
+// bytes, then the copy. The copy now checks them itself (`expectPrefix`, 2026-12-05). EQUALITY: at
+// every prefix length (a chunk edge, mid-chunk, the whole file) the copy agrees with the old read on
+// the bytes the old read accepted, and refuses, leaving nothing, the bytes it refused.
+test('backup: the captured prefix is checked in the copying pass, exactly as readLogPrefix read it', async () => {
+  const f = fixture()
+  const big = Buffer.from(Array.from({ length: 9000 }, (_, i) => `[Sun Aug 02 15:12:05 2026] line ${i}\r\n`).join(''))
+  writeFileSync(f.logPath, big)
+  const K = 64 * 1024
+  for (const n of [1, K - 1, K, K + 1, 2 * K + 7, big.length - 1, big.length]) {
+    const old = await readLogPrefix(f.logPath, n)
+    const ok = await backupLog({ source: f.logPath, bytes: big.length, expectSha256: null, expectPrefix: { bytes: n, sha256: old.sha256 }, dir: f.dir, name: `p${n}.log.gz` })
+    assert.ok(ok.ok, `prefix ${n}: the old read's hash is accepted`)
+    assert.ok(ok.ok && gunzipSync(readFileSync(ok.path)).equals(big), 'the copy is the whole file')
+    const bad = await backupLog({ source: f.logPath, bytes: big.length, expectSha256: null, expectPrefix: { bytes: n, sha256: sha(big.subarray(0, n - 1)) }, dir: f.dir, name: `q${n}.log.gz` })
+    assert.deepEqual(bad, { ok: false, reason: 'the copy does not begin with the captured bytes', prefixMismatch: true }, `prefix ${n}: other bytes are refused`)
+  }
+  assert.deepEqual(readdirSync(f.dir).filter((x) => x.startsWith('q') || x.endsWith('.partial')), [], 'a refused copy leaves nothing behind')
 })
 
 test('backup: a temporary file left by a crash is swept', () => {
