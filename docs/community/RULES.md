@@ -38,6 +38,12 @@ and 4).
    `main_community` like any other change, never merged from the contributor's ref directly. If
    the owner asks for `main` to be brought up to the original's, it is a fast-forward
    (`git merge --ff-only`), never a commit.
+   Each outside pull request is first sorted as a fix of existing behaviour or new functionality
+   (or both), and nothing is adopted before that review is reported to the owner. New
+   functionality, and code that does not meet the repo's standard, is discussed with the owner
+   before any adoption, never merged on the review alone (owner, 2026-12-04: "do not accept PR's
+   without us reviewing what they are (fix vs implementing new functionality) new functionality
+   or bad code we need to instead discuss").
 
 ## Trust
 
