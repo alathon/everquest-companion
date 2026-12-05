@@ -5,7 +5,8 @@
 // The arrival itself (the pick, the mob to ring, the Zone view parked), then the scans that keep every zone link
 // on it: no tab writes a zone pick or switches to Maps by hand (the Factions and Achievements tabs did, parked no
 // view, and landed on the World map), and the router's every door onto Maps either arrives at a zone or asks for
-// the World map out loud. Pure modules and source text only, so this suite never skips.
+// the World map out loud. Last, the Quests NPC panel's "Show on map": the NPC's own pin, else the zone.
+// Pure modules and source text only, so this suite never skips.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -16,6 +17,10 @@ import { arriveAtZone } from '../src/renderer/src/features/maps/zoneArrival'
 import { resetMapFocus, takeMapFocus } from '../src/renderer/src/features/maps/mapFocus'
 import { parkMapsView, takeMapsView } from '../src/renderer/src/features/maps/mapsSubView'
 import { loadZoneSelection, type ZoneStore } from '../src/renderer/src/features/maps/zoneFollow'
+import { questNpcPin } from '../src/renderer/src/features/quests/questNpcPin'
+import questNpcs from '../src/renderer/src/data/eqlegends/questNpcs.json' with { type: 'json' }
+import type { QuestNpcIndex } from '../src/shared/quests/types'
+import type { MobEntry } from '../src/shared/types'
 
 function store(): ZoneStore {
   const m = new Map<string, string>()
@@ -126,4 +131,22 @@ test('the tabs that switched to Maps by hand now take the zone opener from the r
   assert.match(read('unreleasedSlayer.tsx'), /onOpenMapZone=\{routing\.openMapZone\}/)
   assert.match(read('features/pets/PetsView.tsx'), /openZone: routing\.openMapZone\b/)
   assert.match(read('features/quests/QuestsTab.tsx'), /onOpenMapZone=\{routing\.openMapZone\}/)
+})
+
+// ---- the Quests tab's NPC panel (owner, 2026-12-04: "sure why not", on ringing the NPC's pin) -------
+
+test("the Quests NPC panel's Show on map rings the NPC's own pin, else opens the zone alone", () => {
+  // The committed data: Zimel's Blades' giver has a mob page in North Freeport with a stated loc.
+  const npcs = questNpcs as QuestNpcIndex
+  assert.deepEqual(questNpcPin('Kalatrina Plossen', npcs['Kalatrina Plossen'], true), { zone: 'freportn', page: 'Kalatrina Plossen' })
+  // No page, or two pinned pages for one in-game name: no pin, the zone link stands.
+  const row = (page: string): MobEntry => ({ page, name: 'Guard Ext', zones: ['North Freeport'], loc: [{ ns: -176, ew: 207 }] })
+  const info = { zones: ['North Freeport'] }
+  assert.equal(questNpcPin('Guard Ext', { ...info, noPage: true }, true, [row('Guard Ext')]), null)
+  assert.equal(questNpcPin('Guard Ext', info, true, [row('Guard Ext (North)'), row('Guard Ext (South)')]), null)
+  assert.deepEqual(questNpcPin('Guard Ext', info, true, [row('Guard Ext (North)'), { ...row('Guard Ext (South)'), loc: undefined }]), { zone: 'freportn', page: 'Guard Ext (North)' })
+  // Through the router's anchored openMapAt (Back returns to Quests), the zone opener when there is no pin.
+  assert.match(readFileSync(join(RENDERER, 'features/quests/QuestsTab.tsx'), 'utf8'), /onOpenMapAt=\{routing\.openMapAt\}/)
+  const panel = code(readFileSync(join(RENDERER, 'features/quests/QuestSidePanel.tsx'), 'utf8'))
+  assert.match(panel, /if \(pin !== null\) links\.onOpenMapAt\?\.\(pin\)\s+else links\.onOpenMap\?\.\(/)
 })

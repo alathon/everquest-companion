@@ -18,6 +18,7 @@ import type { NavBack } from '../../appRouting'
 import { useBackTarget } from '../../appBack'
 import { noteBack } from '../../lib/navReturn'
 import type { MobTarget } from '../mobs/mobTarget'
+import type { MapFocus } from '../maps/mapFocus'
 import { ItemDrillDown } from '../mobs/MobDropRow'
 import { useComboSnap } from '../profiles/ClassComboData'
 import { QuestBrowse } from './QuestBrowse'
@@ -46,6 +47,8 @@ export interface QuestsViewProps {
   onFocusConsumed?: () => void
   onOpenMob?: (t: MobTarget) => void
   onOpenMapZone?: (zone: ZoneShort) => void
+  /** the Zone map with one mob's pin ringed (`appRouting.openMapAt`): the NPC panel's "Show on map" */
+  onOpenMapAt?: (focus: MapFocus) => void
   onOpenLoot?: (item: string) => void
   onOpenTradeskills?: (door: TradeskillItemDoor) => void
   /** the Maps tab's World map (the plan page's "World map") */
@@ -60,7 +63,7 @@ function useMyClasses(): readonly ClassAbbr[] {
 
 /** The doors a name opens: the panel, another quest in this tab, the Maps, Mobs and Tradeskills tabs. */
 function useQuestLinks(props: QuestsViewProps, tab: QuestTabState, setPanel: (t: QuestPanelTarget | null) => void): QuestLinks {
-  const { onOpenMapZone, onOpenMob, onOpenTradeskills, onOpenWorldMap } = props
+  const { onOpenMapZone, onOpenMapAt, onOpenMob, onOpenTradeskills, onOpenWorldMap } = props
   const { go } = tab
   return useMemo(
     () => ({
@@ -76,11 +79,12 @@ function useQuestLinks(props: QuestsViewProps, tab: QuestTabState, setPanel: (t:
               if (short !== null) onOpenMapZone(short)
             }
           }),
+      ...(onOpenMapAt === undefined ? {} : { onOpenMapAt }),
       ...(onOpenMob === undefined ? {} : { onOpenMob: (mob: string) => onOpenMob({ mob }) }),
       ...(onOpenTradeskills === undefined ? {} : { onOpenTradeskills }),
       ...(onOpenWorldMap === undefined ? {} : { onOpenWorldMap })
     }),
-    [go, setPanel, onOpenMapZone, onOpenMob, onOpenTradeskills, onOpenWorldMap]
+    [go, setPanel, onOpenMapZone, onOpenMapAt, onOpenMob, onOpenTradeskills, onOpenWorldMap]
   )
 }
 
