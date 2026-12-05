@@ -39,6 +39,10 @@ import { useLogGuide } from './useLogGuide'
 import { useGuideWishes } from './useGuideWishes'
 import { formatDate } from '../../../lib/formatDate'
 import { getBossData } from '../../../data'
+import { useGuideJourney } from './useGuideJourney'
+import GuideJourneyControls from './GuideJourneyControls'
+import GuideJourneyTime from './GuideJourneyTime'
+import { guideJourneyTimeColumn } from '@shared/guideJourneyTime'
 
 const SUBTITLE: Record<GuidePrefs['view'], string> = {
   levels: 'Levels per hour of active killing, by zone and level range.',
@@ -52,6 +56,7 @@ type SetPrefs = (patch: Partial<GuidePrefs>) => void
 const RAID_ZONES = guideRaidZones(getBossData().targets)
 
 interface TablesProps {
+  journey: boolean
   /** the source's rows, unfiltered */
   source: GuideData
   /** the settings as picked: the controls */
@@ -64,7 +69,7 @@ interface TablesProps {
   reincarnated: Reincarnated
 }
 
-function GuideTables({ source, prefs, shown, set, mine, wishes, reincarnated }: TablesProps): JSX.Element {
+function GuideTables({ source, prefs, shown, set, mine, wishes, reincarnated, journey }: TablesProps): JSX.Element {
   const { view, pick, by, kept, minMinutes, minLevels, minDrops, hidden, wishOnly, merge, excludeRaid, bestOnly, alternates } = shown
   // Best visit / Typical / Every visit over My log; the developer's route has final rates only
   const rateMode = mine ? shown.rateMode : 'all'
@@ -81,7 +86,7 @@ function GuideTables({ source, prefs, shown, set, mine, wishes, reincarnated }: 
     // eslint-disable-next-line react-hooks/exhaustive-deps -- capCol: buildGuide reads the cap itself
     [data, view, pick, by, kept, minMinutes, minLevels, minDrops, bestOnly, alternates, rateMode, capCol]
   )
-  const col = pickColumn(table, shown.col)
+  const col = journey ? guideJourneyTimeColumn(data, table.columns, by, shown.col) : pickColumn(table, shown.col)
   const onSelect = useCallback(
     (next: string) => {
       set({ col: next })
@@ -134,6 +139,7 @@ function GuideTables({ source, prefs, shown, set, mine, wishes, reincarnated }: 
         onHide={onHide}
       />
       {col !== null && <GuideRangeDetail table={table} view={view} col={col} marks={alternates} />}
+      {journey && col !== null && <GuideJourneyTime data={data} col={col} by={by} pick={pick} />}
     </Paper>
   )
 }
@@ -158,7 +164,7 @@ function SourceNote({ mine, log, days }: { mine: boolean; log: GuideLog; days: S
     <>
       <Typography variant="body2" sx={{ color: 'text.secondary' }} data-testid="guide-log-span">
         {log.since === null
-          ? 'Your log has no experience lines yet.'
+          ? 'No experience lines in the selected scope yet.'
           : `From your log ${spanWords(log, days)}: ${String(log.levelsMeasured)} levels measured, ${log.activeHours.toFixed(1)} active hours${log.levelsUnstated > 0 ? `, ${String(log.levelsUnstated)} levels not enough data (no experience line stated a percent)` : ''}. Archived logs are included.`}
       </Typography>
       {unknownBonus.lines > 0 && (
@@ -171,15 +177,20 @@ function SourceNote({ mine, log, days }: { mine: boolean; log: GuideLog; days: S
   )
 }
 
+function showOwnLog(source: GuidePrefs['source'], hasLog: boolean, journey: boolean): boolean {
+  return journey || source === 'log' || (source === 'auto' && hasLog)
+}
+
 export default function LevelingGuide(): JSX.Element {
   const [prefs, set] = useGuidePrefs()
+  const journey = useGuideJourney()
   // the tables, the log's rows and the cards below follow this one: see SPEED in the header
   const shown = useDeferredValue(prefs)
-  const own = useLogGuide(shown)
+  const own = useLogGuide(shown, journey.enabled ? journey.run?.startTs ?? null : undefined)
   const wishes = useGuideWishes()
   const hasLog = guideLogHasData(own.log)
-  const mine = shown.source === 'log' || (shown.source === 'auto' && hasLog)
-  const mineNow = prefs.source === 'log' || (prefs.source === 'auto' && hasLog)
+  const mine = showOwnLog(shown.source, hasLog, journey.enabled)
+  const mineNow = showOwnLog(prefs.source, hasLog, journey.enabled)
   return (
     <Stack spacing={2} sx={{ minWidth: 0 }} data-testid="leveling-guide">
       <GuideTips />
@@ -190,7 +201,10 @@ export default function LevelingGuide(): JSX.Element {
           color="primary"
           value={mineNow ? 'log' : 'dev'}
           onChange={(_e, next: 'log' | 'dev' | null) => {
-            if (next !== null) set({ source: next })
+            if (next !== null) {
+              if (next === 'dev') journey.setEnabled(false)
+              set({ source: next })
+            }
           }}
           sx={{ justifySelf: 'start' }}
         >
@@ -201,6 +215,13 @@ export default function LevelingGuide(): JSX.Element {
             Developer&apos;s route
           </ToggleButton>
         </ToggleButtonGroup>
+        <GuideJourneyControls journey={journey} onEnable={(enabled) => {
+          journey.setEnabled(enabled)
+          if (enabled) set({ source: 'log', by: 10, rateMode: 'all', col: null })
+        }} onStart={() => {
+          journey.start()
+          set({ source: 'log', by: 10, rateMode: 'all', col: null })
+        }} />
         <SourceNote mine={mine} log={own.log} days={shown.since} />
         {mine && !hasLog && (
           <Typography variant="body2" sx={{ color: 'text.disabled' }}>
@@ -209,6 +230,7 @@ export default function LevelingGuide(): JSX.Element {
         )}
       </Paper>
       <GuideTables
+        journey={journey.enabled}
         source={mine ? own.log.data : DEV_ROUTE}
         prefs={prefs}
         shown={shown}
@@ -217,8 +239,8 @@ export default function LevelingGuide(): JSX.Element {
         wishes={wishes}
         reincarnated={own.reincarnated}
       />
-      <GuideTokenCard dc={mine ? own.crawls.rows : DEV_ROUTE.dc} mine={mine ? own.crawls : null} hidden={shown.hidden} />
-      {mine && <GuideClimbs climbs={own.climbs} ranks={shown.climbRanks} set={set} />}
+      {!journey.enabled && <GuideTokenCard dc={mine ? own.crawls.rows : DEV_ROUTE.dc} mine={mine ? own.crawls : null} hidden={shown.hidden} />}
+      {mine && !journey.enabled && <GuideClimbs climbs={own.climbs} ranks={shown.climbRanks} set={set} />}
     </Stack>
   )
 }

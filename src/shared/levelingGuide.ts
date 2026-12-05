@@ -27,11 +27,11 @@ export type GuideMode = 'S' | 'G'
 /** Solo, group, or both summed. */
 export type GuidePick = 'A' | GuideMode
 export type GuideView = 'levels' | 'gold' | 'potential'
-export type GroupBy = 1 | 2 | 3 | 5
+export type GroupBy = 1 | 2 | 3 | 5 | 10
 
 export const GUIDE_VIEWS: readonly GuideView[] = ['levels', 'gold', 'potential']
 export const GUIDE_PICKS: readonly GuidePick[] = ['S', 'G', 'A']
-export const GROUP_BYS: readonly GroupBy[] = [1, 2, 3, 5]
+export const GROUP_BYS: readonly GroupBy[] = [1, 2, 3, 5, 10]
 
 /** The level cap the ranges stop at, today's (`eraScope.levelCapNow`); was `LEVEL_CAP = 50`. */
 export const guideLevelCap = (): number => levelCapNow()

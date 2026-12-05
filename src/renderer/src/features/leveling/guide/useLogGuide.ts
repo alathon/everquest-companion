@@ -32,7 +32,8 @@ export interface LogGuide {
   crawls: PlayerCrawls
 }
 
-export function useLogGuide(prefs: Pick<GuidePrefs, 'rate' | 'climbRanks' | 'next' | 'since'>): LogGuide {
+/** undefined = all journeys; null = journey filter on but no run found (an empty result). */
+export function useLogGuide(prefs: Pick<GuidePrefs, 'rate' | 'climbRanks' | 'next' | 'since'>, journeyFrom?: number | null): LogGuide {
   const snap = useModule<ProgressionSnap>('progression') ?? EMPTY_PROGRESSION
   const leveling = useModule<LevelingSnap>('leveling') ?? EMPTY_LEVELING
   const loot = useLootHistory()
@@ -45,7 +46,8 @@ export function useLogGuide(prefs: Pick<GuidePrefs, 'rate' | 'climbRanks' | 'nex
   // "Since" (owner, 2026-11-29: "perhaps also include some sort of last 30 days calculation to
   // exclude OLD data as an option?"): local midnight N days back, moving on with the day
   const today = new Date().toDateString()
-  const from = useMemo(() => sinceFrom(since, new Date(today).getTime()), [since, today])
+  const sinceStart = useMemo(() => sinceFrom(since, new Date(today).getTime()), [since, today])
+  const from = journeyFrom === undefined ? sinceStart : journeyFrom === null ? Infinity : Math.max(journeyFrom, sinceStart ?? -Infinity)
   const log = useMemo(
     () =>
       guideFromLog({

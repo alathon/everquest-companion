@@ -1,0 +1,36 @@
+import { farmRange, type GroupBy, type GuideData, type GuidePick } from './levelingGuide'
+
+export interface GuideJourneyTimeRow {
+  zone: string
+  hours: number
+  soloHours: number
+  groupHours: number
+}
+
+/** Actual active duration, including unfinished levels; rate minimums never discard time. */
+export function guideJourneyTime(data: GuideData, col: string, by: GroupBy, pick: GuidePick): {
+  hours: number
+  rows: GuideJourneyTimeRow[]
+} {
+  const zones = new Map<string, GuideJourneyTimeRow>()
+  for (const [zone, level, mode, hours] of data.gold) {
+    if (farmRange(level, by) !== col) continue
+    const row = zones.get(zone) ?? { zone, hours: 0, soloHours: 0, groupHours: 0 }
+    if (mode === 'S') row.soloHours += hours
+    else row.groupHours += hours
+    zones.set(zone, row)
+  }
+  const rows = [...zones.values()]
+  for (const row of rows) {
+    row.hours = pick === 'S' ? row.soloHours : pick === 'G' ? row.groupHours : row.soloHours + row.groupHours
+  }
+  const selected = rows.filter((row) => row.hours > 0).sort((a, b) => a.zone.localeCompare(b.zone))
+  return { hours: selected.reduce((sum, row) => sum + row.hours, 0), rows: selected }
+}
+
+/** A new run can have active time before its first completed level supplies a rate row. */
+export function guideJourneyTimeColumn(data: GuideData, columns: readonly string[], by: GroupBy, stored: string | null): string | null {
+  if (stored !== null && columns.includes(stored)) return stored
+  const active = new Set(data.gold.filter((row) => row[3] > 0).map((row) => farmRange(row[1], by)))
+  return columns.find((column) => active.has(column)) ?? columns[0] ?? null
+}
