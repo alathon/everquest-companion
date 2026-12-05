@@ -239,9 +239,9 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
   `-Slot2`).
 - HASTE PROCS DO TRAVEL (owner, 2026-12-04): "Earthen Blade (Exaltation)" (Combat Effect Haste, Req
   Level 25) sits in the Proc socket of the owner's Fangol +10, and the dump holds Ashenwood Short
-  Spear and Executioner's Axe exaltations (Haste procs) in Exaltations storage. So the haste lock
-  (`planner/normalize.ts HASTE_EFFECTS`, R3, wiki FAQ "haste cannot travel") is wrong at least for
-  combat Haste; whether worn or click haste travels is not seen.
+  Spear and Executioner's Axe exaltations (Haste procs) in Exaltations storage. So the wiki FAQ's
+  "haste cannot travel" is wrong for combat Haste; the lock (`planner/normalize.ts isHasteLocked`)
+  lets a haste proc through since 2026-12-05. Whether worn or click haste travels is not seen.
 - Item window on a socketed +6: Sode of Empowerment +6 shows "Click Exaltation: Refugee Shroud" and
   "3 empty slots" (Focus, Worn, Proc). `/pet inventory check` prints names and +N only: the pet's
   sockets are seen only in the item window.

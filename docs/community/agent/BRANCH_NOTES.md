@@ -4889,8 +4889,11 @@ only: no engine, parser, protocol, network or dependency change.
   name still opens its Loot page; a craftable item's name is followed by a small tradeskill icon
   (`ConstructionIcon`, the Tradeskills nav row's own) that opens THAT item's recipe in Make an item.
   Tooltip "Open recipe"; a real `IconButton` with `aria-label`, so it is keyboard reachable.
-  **Tradeskills only until the owner reviews it** ("I want to see how it looks before we expand it
-  everywhere"). Do not copy it to other tabs before that word.
+  **Tradeskills and the item page only** ("I want to see how it looks before we expand it
+  everywhere"; 2026-12-05, after seeing it: "put it on the item page, but lets not put it
+  everywhere yet"). Do not copy it to any other tab or surface before the owner's word. The button
+  itself is `RecipeIconButton.tsx` (icon, tooltip, sx, click stopped); callers decide where and what
+  it opens.
 - Where: `tradeskillLinks.tsx` `RecipeButton`, drawn by `ItemLink` (so by `ItemLabel`) whenever the
   name has no `act` and `doors.canPlan(key)` (`BookIndex.byItem`, era-hidden recipes included: a
   material's recipe opens whatever its era). No call site lists it: every Loot-opening name on the
@@ -4913,6 +4916,17 @@ only: no engine, parser, protocol, network or dependency change.
   plan whole (recipe, count, unfolded materials) and its scroll; empty, Back leaves the planner as
   before. The mouse's Back walks it too (`useBackTarget`, falls through when empty). Every move in
   `useScreens` (Home, a workbench, opening or closing the planner) and a search pick clear it.
+- The item page (2026-12-05, branch `item-page-recipe-icon-1205`): `loot/ItemDetailPane.tsx`
+  `RecipeDoor`, after the title in the Loot pane's breadcrumb (testid `loot-recipe-open`). Not the
+  Mobs tab's `ItemDetailDialog`, not item cards, not other tabs. Rule: `shared/tradeskillItemDoor.ts`
+  `itemPlanDoor` = any recipe in `byItem` by the book key (the section's `canPlan`), whole book
+  (`useBookIndex(false)`, read once an item page opens), so a spell-made material gets none and a
+  no-skill combine gets one. Opens through the app router (`useTradeskillLink`, the Loot page's
+  "Plan this item" route): `{ tradeskill, item, plan: true }` puts Make an item over the workbench
+  `tradeskillItemDoor` names; a no-skill combine has no tradeskill (`TradeskillFocus.tradeskill` is
+  optional for that case only) and opens over Home. `TradeskillsView` `useArrival` resolves both
+  with `linkedRecipe`. Back: the section header's "Back to Loot" (and the mouse's Back) returns to
+  the item page; the planner's own Back still names the workbench (or "All tradeskills").
 - No icon on a material the wiki calls Crafted (owner, 2026-12-04: "why does Vial of Distilled Mana
   not show the craft icon?"): the icon follows the recipe BOOK, and no recipe in it makes the
   item. The recipe line's source words ("Crafted, Summoned") come from the recipe's page; the
@@ -4938,12 +4952,15 @@ only: no engine, parser, protocol, network or dependency change.
 - Other places a made item showed no icon, fixed: the recipe table's Materials cell and the
   shopping list now pass the book's key (2 materials resolve to another record name: Blade
   core-1st fold, Shaped Ashwood Recurve Bow (hemp)); route, faction and shopping-head rows pass
-  their own recipe (`recipeAskOf`). Not fixed: 3 guide spellings name no wiki item exactly and so
-  are plain text with no link (Feir'dal fletching kit, Halas 10 lb Meat Pie, Bundled Steel
-  Arrowshafts); the guide's name matching is exact on purpose (slice 3 above).
+  their own recipe (`recipeAskOf`). 3 guide spellings name no wiki item exactly (Feir'dal
+  fletching kit, Halas 10 lb Meat Pie, Bundled Steel Arrowshafts); linked since 2026-12-05 through
+  the reviewed alias table (`GUIDE_NAME_ALIASES`, "Tradeskill guides as data" below).
 - Tests: `tests/tradeskillPlanTrail.test.mts` (the trail's parse and cap). e2e:
   `tradeskillPlanSteps.mts` `stepRecipeButton` (spec `tradeskills-log`): the head has no button;
-  the tree's first one opens that material's plan; Back names and returns to the plan.
+  the tree's first one opens that material's plan; Back names and returns to the plan. The item
+  page: `tests/tradeskillItemDoor.test.mts` (`itemPlanDoor`, `linkedRecipe`); e2e
+  `tradeskills.e2e.mts` `stepLootRecipeIcon` (the icon on a craftable item's page opens Make an
+  item on it; "Back to Loot" returns to that item page).
 
 ### A spell, a merchant or nothing: materials no recipe makes (2026-12-04, branch `tradeskill-sources-1204`; requirements/skills-tab.md)
 
@@ -5011,14 +5028,18 @@ only: no engine, parser, protocol, network or dependency change.
   Blade, Keg of Brells Blessed Stout and Words of Wealth gained crafted sources, 5 ingredient items
   joined `questItems.json`; 3 NPCs (Clomen Walker, Jaleel Hoglomp, Taldrik) and the Freeport Stout
   entry left the pack, which only that page's now-stale override named.
-  The AI review override of Brell Serilis Symbol Quests (page 15256) went STALE: the Keg's
-  materials now read as ingredients, the rules' reading moved, so its `rulesHash` no longer matches
-  and the page shows the rules' walkthrough reading. Re-read it with the `quest-review` skill
-  (`prepare --pages=15256`); never `rehash` it (QUEST_REVIEW.md).
-- The 3 guide spellings stay unlinked: the guides' name join is exact on purpose (slice 3, "Nothing
-  looser"), and an alias table is a departure for the owner. Their wiki items: `Feir'dal fletching
-  kit` = Feir`Dal Fletching Kit (backtick), `Halas 10 lb Meat Pie` = Halas 10lb Meat Pie, `Bundled
-  Steel Arrowshafts` = Bundled Steel Arrow Shafts.
+  The AI review override of Brell Serilis Symbol Quests (page 15256) went stale: the Keg's
+  materials now read as ingredients, the rules' reading moved, so its `rulesHash` no longer
+  matched. Re-read 2026-12-05 (branch `quest-alias-1205`, `quest-review` skill, `prepare
+  --pages=15256`, one Haiku reader, additive, no judge): the override is live again at revision
+  130730, validation clean. TRAP worth knowing: an items.json change that gives a quest item a
+  recipe can move a quest's rule reading (ingredients are not hand-ins) and stale its override;
+  `quest-review.sh status` after `build:quest-pack` shows it ("stale AI overrides waiting on a review").
+  The other stale one, Mining Picks (page 15784, stale since before this branch), was re-read the
+  same day (branch `quest-mining-1205`: a Haiku reader, a contradiction, a Sonnet judge, override):
+  stale AI overrides 0.
+- The 3 guide spellings were left unlinked here (the guides' name join is exact on purpose) and
+  linked on 2026-12-05 by the owner's ruling, through an explicit alias table (next section).
 - Engine: `items.json` is an engine input; `cargo test -p knowledge` (the crate that embeds it)
   green. Tests: `tests/itemCraftParse.test.mts` (shapes, and the 17 pages in the committed data
   with their recipe in the book).
@@ -5037,6 +5058,15 @@ only: no engine, parser, protocol, network or dependency change.
   the guide gives coordinates, else `sourceText`. Keys are `tradeskillOf` spellings.
 - Names are the guides' own, loose spellings (`Gold jade`, `HQ cat pelt`, `Fresh Fresh`): join to
   `items.json` by a fold and expect misses; the pull lists them.
+- Alias table (owner's ruling via the coordinator, 2026-12-05): `shared/tradeskillGuide.ts`
+  `GUIDE_NAME_ALIASES`, keyed by the spelling's item key, consulted by `guidePayload` only when the
+  exact lookup misses and resolved through the item database like the spelling itself (an alias
+  whose item is gone links nothing). Three rows: `Feir'dal fletching kit` = Feir`Dal Fletching Kit,
+  `Halas 10 lb Meat Pie` = Halas 10lb Meat Pie, `Bundled Steel Arrowshafts` = Bundled Steel Arrow
+  Shafts. A row is added only for a spelling checked against the item's page; no fuzzy matching.
+  Older guide pulls get the same table, and so does the pull script's unknown-name list
+  (`scripts/community/guides/pull.ts` `unknownNames`, 2026-12-05): an aliased spelling whose item
+  items.json holds is not listed.
 - `returned: true` is a tool the combine gives back (the sheet writes `(returned)`, the recipe book
   `(Reusable)`).
 - Trap: the leveling guide's ranges overlap and skip (`179 - 196` then `192 - 202`); a recipe-book
@@ -6568,15 +6598,36 @@ test that failed before the fix.
     dump writes `Ear`, `Wrist`, `Fingers` and `Any Slot` twice; keyed by location alone the owner's
     Bladestopper gem read as Blood's Unity's when it sits in Shield of Rainbow Hues +10.
   - TRAP: a bag is no host. `Bank1-Slot8` holding an `(Exaltation)` is a loose gem in a bag, not the
-    bag's Click socket; a host must be an item the gear index places in a slot. (`petProcs`
-    `ownedProcGems` still marks any `-SlotN` gem "in use", so Best gear calls a loose bank-bag gem in
-    use.)
-  - Proc advice: per weapon hand (`procSeatSwings`), gems whose proc fires at the pet's level, highest
-    required level first, loose before socketed, gear you wear last, one copy per name, one physical
-    copy as the best move once. A proc that fires stays (a higher level is no proof of a better proc:
-    Dismiss Summoned 30 against Haste 25); the swap is advised when it does not fire or the socket is
-    empty. Class narrowing must leave the item usable by the pets (`gemKeepsItemUsable`, the item's
-    other known gems narrowing first).
+    bag's Click socket; a host must be an item the gear index places in a slot. One reader for every
+    section: `petProcs` `socketSeats` (the host row above, by dump line). `ownedGems`, Best gear's
+    `ownedProcGems` "in use" and the storage copies' live proc (`socketedProcGems`, keyed by host
+    line) all use it, so a loose bank-bag gem reads free everywhere (fixed 2026-12-05).
+  - HASTE PROCS TRAVEL (measured 2026-12-04, MEASURED.md "Exaltations"). R3's lock is
+    `planner/normalize.ts isHasteLocked`: worn and click haste stay locked (the wiki FAQ, unseen
+    either way), a haste proc never is. It feeds `hasteLocked` on donor and gear rows, so the
+    Exaltations tab's "haste - can't move" chip and `socketCompatibility` no longer refuse a haste
+    proc; the Character tab's socket advice never read the lock. Worn haste NOT STACKING is the
+    scorers' rule (`petScore`), not the lock's.
+  - PROC ORDER, every list (owner's choice via the coordinator, 2026-12-05: rank by what the proc
+    does, not by required level): `pets/petProcWorth.ts`. Required level at or under the pet's is
+    the gate and only a tie-break. Damage and boosts first on one scale (damage per proc): damage is
+    `spellMetricsAt` at the pet's level, DoT ticks in; a boost (a beneficial proc on the pet: haste %,
+    STR/ATK/DEX at `PET_WEIGHTS.damagePct`) is that percent of the pet's melee damage per second
+    (`procScale`: base hit plus the set's damage, over the tier delay) for its length, capped at
+    `BOOST_SEC_CAP` (150 s, about one proc per weapon from MEASURED's 0.81 a minute; a permanent buff
+    counts the cap). Then debuffs (lowers AC, a stat, a resist, or slows), then utility (a damage
+    proc that hits one mob kind is utility: Dismiss Summoned "only hits Construct/Elemental"), then
+    unknown (not in the spell list, or the lookup pending). Worn haste is not subtracted from a haste
+    proc: whether they stack on a pet is not measured. The renderer looks each proc spell up once per
+    session (`PetExaltationsData` `useSpellFacts`, one cache with the worn effects); Best gear's
+    `procSwaps`, the proc card's `procAdvice` and `procWish` take the same `ProcWorthOf`, and each
+    offer says what the proc does ("Boil Blood (469 damage over 42 s)").
+  - Proc advice: per weapon hand (`procSeatSwings`), gems whose proc fires at the pet's level, best
+    for the pet first (the order above), loose before socketed, gear you wear last, one copy per
+    name, one physical copy as the best move once. A proc that fires stays (the owner swaps for the
+    pet's level); the better ones are listed beside it. The swap is advised when it does not fire or
+    the socket is empty. Class narrowing must leave the item usable by the pets
+    (`gemKeepsItemUsable`, the item's other known gems narrowing first).
   - Unverified kinds (owner's ruling): worn shown as helping, focus "likely helps you, not the pet
     (unverified)", click "no use on a pet (unless proven)"; `EXALT_TESTS` says how to test each.
   - A Worn Exaltation gives its donor's worn EFFECT (a spell), never the donor's stats: Razing Sword
@@ -6588,16 +6639,54 @@ test that failed before the fix.
     list lacks (Scalp of the Ghoul Lord) reads as no stats. Measured on the owner's dump: of his worn
     gems only Heritage of Mistmoore adds anything a pet counts (mana regen); the rest are sight and
     breath effects.
-  - Proc Exaltations to go get (`petExaltWish.ts`): unowned donors whose proc fires at the pet's
-    level and fits a pet weapon by the same `gemFits`, at or above the best owned one for those
-    weapons (ties listed), era-gated with `eraHidden`, 20 at most; with no pet weapon, any proc the
-    pets could use in a weapon hand. A donor owned as an item says so (its proc comes out from +4,
-    `extractionTier('proc')`). On the owner's dump the best owned proc for a 46 pet is Blood Fire
-    (Boil Blood, 46), so the list holds the other level-46 procs.
+  - Proc Exaltations to go get (`petExaltWish.ts`), two steps because the order needs each spell:
+    `procWishCandidates` (unowned donors whose proc fires at the pet's level and fits a pet weapon by
+    the same `gemFits`, era-gated with `eraHidden`; with no pet weapon, any proc the pets could use in
+    a weapon hand), then `procWish` (at least as good as the best owned one for those weapons by
+    `compareProcWorth`, ties listed, best first, 20 at most). A donor owned as an item says so (its
+    proc comes out from +4, `extractionTier('proc')`). On the owner's dump the best owned proc for a
+    46 pet is Blood Fire (Boil Blood, 469 damage), so the list holds what does at least that.
   - Best gear's proc swap list links here through `PetsOpenExaltContext` (PetExaltationsProcs.tsx),
     provided around PetsPlan only; the proc card's "Best gear lists the swap too" goes back.
-  - Not built: ranking procs by effect (Dismiss Summoned ranks with Haste by level), a way to note
-    the pet's socket contents.
+- **The pet's sockets** (`shared/pets/petSockets.ts`, owner 2026-12-05: "Let the app note them, or
+  ask them to put them in the same bag"). The check names no gems and the dump has no pet location,
+  so two ways in: a bag readout ("Read my pet's sockets", `PetSocketsRead.tsx`) and a note by hand
+  per socket ("Set what's in it", `PetSocketNote.tsx`). Kept per character in
+  `eq.pets.sockets.<server>.<name>` (`usePetSockets.ts`): `{ readAt, bag, missing, entries }`, one
+  entry per socket `{ item, nth, kind, gem | null (empty), by: 'bag' | 'you', at }`.
+  - The bag: the `General N` / `BankN` / `SharedBankN` holding most of the check's items by name and
+    +N (`copyKey`, the `*` and case ignored); a tie goes to the one with fewer other items (the steps
+    say "one empty bag"), then the first. Other items in it are ignored; a check item not in it
+    stays unknown and is listed in `missing`.
+  - A bag copy's sockets are exactly the rows `<its location>-Slot7..10` (one bag slot is one
+    location, so no nearest-host-above search is needed); no row means empty (carryAll drops the
+    Empty rows). Only sockets open at its +N are recorded. Stamped with the export's mtime
+    (`sheet.loadedAt`), shown as "sockets read <time>".
+  - A readout replaces the WHOLE record, notes by hand included (owner: "Re-reading replaces the old
+    record", a note is "replaced by a later bag readout"). A note replaces one socket; the
+    `(Exaltation)` suffix is dropped; free text is kept, and a name our data lacks reads as its
+    name with no known effect (`socketEffect` sure false; as a proc, "not in the item data").
+    Forget makes the socket unknown again.
+  - Two copies of one name on the pet: the n-th in the check takes the n-th of that name in the bag
+    (`nth`); `petWornRows` numbers the pet's copies the same way.
+  - Where it lands: `petWornRows(gear, byKey, record)` puts `sockets: { nth, noted }` on each pet copy
+    and the noted Proc as its `proc` (an empty socket: no proc), so Best gear's proc line (with
+    "sockets read <time>" or "noted by you", `petsBits` `ItemCell`) and proc swap list use it;
+    `petExaltItems` turns the copy's unknown sockets into `noted`, and the proc and worn advice read
+    them through `socketEffect`. Not used: `gemKeepsItemUsable` narrows classes by `gem` states only,
+    so a noted gem does not narrow.
+  - TRAP: until the next export, the readout's own export still shows the pet's items in the bag. The
+    proc card then offered the pet's own Earthen Blade back to it ("take it out of Fangol +10") and
+    storage counted the items twice (seen in the e2e screenshot). `withoutPetCopies` (usePets
+    `carry`, read by storage, the owned gems and the Exaltations section) drops the matched bag copies
+    (`took`) and their socket rows while the newest export IS the readout's (`exportAt === readAt`)
+    and the pet's check still names them. The readout panel's preview reads the raw rows.
+  - TRAP: petSockets.ts must not import petExalt.ts at runtime (petExalt -> petPlan -> petSockets
+    would cycle): it takes `PetSocketKind` as a type and the open-at levels from
+    `EXALTATION_SLOT_TYPES`.
+  - Not seen in game: the readout assumes an item taken off the pet keeps its gems (they sit in the
+    item). Proven in unit tests (`tests/petSockets.test.mts`, through the real dump parser) and e2e
+    (`pets-tab`, a rewritten export read through the panel).
 
 ## Dungeon Crawl kill tracker (2026-12-04, branch `dc-kill-tracker-1204`; requirements/dungeon-crawl-kills.md)
 

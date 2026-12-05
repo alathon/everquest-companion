@@ -1,7 +1,6 @@
-// pets/PetsFacts.tsx: the Pet Den's Pet facts and Exaltations sections. Facts: each pet type at
-// the tier your level casts (the Pet Guide, rev 201842), and the rules the tab leans on with their
-// evidence. Exaltations is "later" (owner, 2026-12-04); its first part, the proc swap list, is in
-// Best gear already.
+// pets/PetsFacts.tsx: the Pet Den's Pet facts section: each pet type at the tier your level casts
+// (the Pet Guide, rev 201842), and the rules the tab leans on with their evidence. The Exaltations
+// section is PetExaltations.tsx.
 
 import { useMemo, useState, type JSX } from 'react'
 import { Box, Chip, Link, Paper, Slider, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
@@ -148,19 +147,5 @@ export function PetsFacts({ d }: { d: PetsData }): JSX.Element {
         <RulesTable />
       </Paper>
     </Box>
-  )
-}
-
-export function PetsExaltations(): JSX.Element {
-  return (
-    <Paper variant="outlined" sx={{ p: 2, maxWidth: 900 }} data-testid="pets-exaltations">
-      <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Exaltations for pet gear (later)</Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-        The best exaltations for each pet item come later, from the socket code the Exaltations tab already has. First part already built: when a pet weapon&apos;s proc needs a higher level than the pet, Best gear lists the Proc Exaltations you own that the pet can fire, and where each is.
-      </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-        Missing for the rest: /pet inventory check prints names and +N only, so what sits in each socket of the pet&apos;s items is not known.
-      </Typography>
-    </Paper>
   )
 }

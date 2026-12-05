@@ -52,7 +52,7 @@ export interface ItemFocus {
  * CAN THIS DONOR'S EFFECT MOVE INTO THIS ITEM? — R2 and R3, asked as a FILTER.
  *
  * The rule itself is `socketCompatibility` (shared/planner/rules.ts) and is not restated here: it
- * owns R3's flat no on haste and R2's slot half, and passing it an EMPTY class list is how this
+ * owns R3's no on worn and click haste (a haste proc travels) and R2's slot half, and passing it an EMPTY class list is how this
  * file asks for those two alone. The class half is then `classesMismatch`, which is the one rule
  * the browser filter and the Board's mismatch chip already share.
  *

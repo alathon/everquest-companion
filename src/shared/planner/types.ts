@@ -347,7 +347,7 @@ export interface PlannerDonor extends EffectFacts {
   socket: SocketType
   /** merge tier required to extract it (R1: focus +1, click +2, worn +3, proc +4) */
   tierRequired: ExtractTier
-  /** R3 — haste never travels as an exaltation. Flagged, never hidden. */
+  /** R3 — worn or click haste never travels as an exaltation (a haste proc does). Flagged, never hidden. */
   hasteLocked: boolean
   quest: boolean
   playerCrafted: boolean

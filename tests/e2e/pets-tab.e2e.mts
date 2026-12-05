@@ -15,10 +15,16 @@
  *   - the Exaltations section draws the pet items' sockets (the dump's socket rows reach it), the
  *     proc, to-go-get and worn cards and the tests to run, its view switch reaches the pet's own
  *     items, and its link opens Best gear (and Best gear's proc swap link opens it, when shown);
- *   - a claimed pet (`/pet leader`) is named under Your pets, and the nav row carries "(beta)".
+ *   - a claimed pet (`/pet leader`) is named under Your pets, and the nav row carries "(beta)";
+ *   - "Read my pet's sockets" (owner, 2026-12-05): a rewritten inventory export with the pet's items
+ *     in one bag reaches the readout, Read the bag records their sockets (Exaltations and Best gear's
+ *     proc line stop saying unknown), a note by hand is marked "noted by you", both survive a reload.
  *
  * Run: `npm run test:e2e -- pets-tab`.
  */
+import { readFileSync, utimesSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import type { Page } from 'playwright-core'
 import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { mainWindow } from './appWindow.mjs'
@@ -132,6 +138,67 @@ async function stepExaltations(p: Page): Promise<void> {
   }
 }
 
+const FIXTURE_DUMP = join(dirname(fileURLToPath(import.meta.url)), '..', 'fixtures', 'Primitive_freeport-Inventory.txt')
+
+/**
+ * Step 2 of "Read my pet's sockets", as the game would write it: the staged export with the pet's
+ * Fangol +10 (Razing Sword of Skarlon in Worn, Earthen Blade in Proc) and Sode of Empowerment +6 in
+ * the empty General 9, beside a Rusty Short Sword that is not the pet's. Stamped now, as the
+ * player typing the command would.
+ */
+function writeBagDump(installDir: string): void {
+  const bag = [
+    'General 9\tLarge Bag\t17003\t1\t8',
+    'General 9-Slot1\tFangol +10\t11621\t1\t10',
+    'General 9-Slot1-Slot7\tEmpty\t0\t0\t0',
+    'General 9-Slot1-Slot8\tEmpty\t0\t0\t0',
+    'General 9-Slot1-Slot9\tRazing Sword of Skarlon (Exaltation)\t11634\t1\t10',
+    'General 9-Slot1-Slot10\tEarthen Blade (Exaltation)\t11602\t1\t10',
+    'General 9-Slot2\tSode of Empowerment +6\t4930\t1\t10',
+    'General 9-Slot2-Slot8\tRefugee Shroud (Exaltation)\t4909\t1\t10',
+    'General 9-Slot3\tRusty Short Sword\t5013\t1\t10'
+  ].join('\n')
+  const text = readFileSync(FIXTURE_DUMP, 'utf8').replace(/^General 9\tEmpty\t0\t0\t0\r?$/m, bag)
+  const at = join(installDir, 'Primitive_freeport-Inventory.txt')
+  writeFileSync(at, text)
+  const now = new Date()
+  utimesSync(at, now, now)
+}
+
+const FANGOL_ROW = '[data-testid="pets-exalt-row"]:has-text("Fangol +10")'
+const cellText = (p: Page, sel: string): Promise<string> => p.$eval(sel, (el) => (el as HTMLElement).innerText).catch(() => '')
+
+async function stepPetSockets(p: Page, log: FixtureLog): Promise<void> {
+  await p.click('[data-testid="pets-section-exalt"]')
+  const before = await settle(() => cellText(p, '[data-testid="pets-sockets-status"]'), (t) => t.length > 0, { timeoutMs: 10_000 })
+  check("before a readout the pet's sockets are unknown", before.includes('unknown'), before)
+  await p.click('[data-testid="pets-sockets-read-open"]')
+  check('the four steps show', (await countOf(p, '[data-testid="pets-sockets-steps"] li')) === 4)
+  writeBagDump(log.installDir)
+  const preview = await settle(() => cellText(p, '[data-testid="pets-sockets-preview"]'), (t) => t.includes('Bag 9'), { timeoutMs: 30_000 })
+  check("the rewritten export reaches the readout: the bag with the pet's items is found", preview.includes("Bag 9 holds 2 of your pet's 3 items"), preview)
+  await p.click('[data-testid="pets-sockets-read-bag"]')
+  const status = await settle(() => cellText(p, '[data-testid="pets-sockets-status"]'), (t) => t.startsWith('Sockets read'), { timeoutMs: 8_000 })
+  check('Read the bag records the sockets, with the bag and what it did not hold', status.startsWith('Sockets read') && status.includes('Bag 9') && status.includes('Red Dragonscale Armor +6'), status)
+  const proc = await settle(() => cellText(p, `${FANGOL_ROW} [data-testid="pets-exalt-socket-Proc"]`), (t) => t.includes('Earthen Blade'), { timeoutMs: 8_000 })
+  check("the pet's Fangol +10 reads Earthen Blade in its Proc socket, not unknown", proc.includes('Earthen Blade: Haste') && proc.includes('sockets read') && !proc.includes('unknown'), proc)
+  // Until the next export the bag copies are the pet's own: never storage, never a gem to offer it.
+  const procCard = await cellText(p, '[data-testid="pets-exalt-procs"]')
+  check("the pet's own gems are not offered back to it", procCard.includes('Fangol +10') && !procCard.includes('Bag 9'), procCard.slice(0, 200))
+  await p.click(`${FANGOL_ROW} [data-testid="pets-socket-note-Focus"]`)
+  await p.fill('[data-testid="pets-socket-note-input"]', 'Test Gem')
+  await p.click('[data-testid="pets-socket-note-save"]')
+  const focus = await settle(() => cellText(p, `${FANGOL_ROW} [data-testid="pets-exalt-socket-Focus"]`), (t) => t.includes('Test Gem'), { timeoutMs: 8_000 })
+  check('a note by hand fills the socket, marked noted by you', focus.includes('Test Gem') && focus.includes('noted by you'), focus)
+  await p.reload()
+  if (!(await openTab(p))) return
+  const kept = await settle(() => cellText(p, `${FANGOL_ROW} [data-testid="pets-exalt-socket-Focus"]`), (t) => t.includes('Test Gem'), { timeoutMs: 30_000 })
+  check('the readout and the note survive a reload', kept.includes('noted by you') && (await cellText(p, '[data-testid="pets-sockets-status"]')).startsWith('Sockets read'), kept)
+  await p.click('[data-testid="pets-section-gear"]')
+  const line = await settle(() => cellText(p, `${WORN_ROW}:has-text("Fangol +10") [data-testid="pets-proc"]`), (t) => t.includes('Earthen Blade'), { timeoutMs: 15_000 })
+  check("Wearing now's proc line uses the readout", line.includes('Haste (Earthen Blade)') && line.includes('sockets read'), line)
+}
+
 async function main(): Promise<void> {
   buildIfStale()
   const log = stageFixture('e2e-copy.log', { inventory: 'Primitive_freeport-Inventory.txt' })
@@ -151,6 +218,7 @@ async function main(): Promise<void> {
         await stepSurvivesReload(page)
         await stepWishAndLinks(page)
         await stepExaltations(page)
+        await stepPetSockets(page, log)
       }
       check('no renderer console errors', errors.length === 0, errors.slice(0, 3).join(' | '))
       await dumpArtifacts(page, failures.length ? 'pets-tab-FAIL' : 'pets-tab-pass')

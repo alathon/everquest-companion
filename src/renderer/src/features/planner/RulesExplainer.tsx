@@ -89,8 +89,8 @@ export default function RulesExplainer({ onDismiss }: { onDismiss: () => void })
         <Rule title="An effect only moves between items that match">
           {`The donor and the destination must share an equipment slot and a class. Socketing then narrows the destination to the overlap - plan a Ranger-only proc into a six-class sword and it becomes a Ranger sword. Wide-class donors are the valuable ones, and the classes on this set are a FILTER on what you are shown, never a rule about what you may keep.`}
         </Rule>
-        <Rule title="Haste never travels">
-          {'A haste effect cannot be moved. Haste gear is still worth wearing - it is just worth wearing as itself.'}
+        <Rule title="Worn and click haste never travel">
+          {'A worn or click haste effect cannot be moved; a haste proc can (it moves into a Proc socket like any proc). Haste gear is still worth wearing - it is just worth wearing as itself.'}
         </Rule>
         <Rule title="What it costs is merges, not money">{costLine()}</Rule>
         <Rule title="What you are being shown">

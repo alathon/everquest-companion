@@ -4,6 +4,7 @@
 import { createContext, useContext, useEffect, useState, type JSX } from 'react'
 import { Box, Chip } from '@mui/material'
 import { procLine, type PetCandidate, type PetNote } from '@shared/pets/petPlan'
+import { procEmptied } from '@shared/pets/petSockets'
 import type { ZoneShort } from '@shared/maps'
 import type { EquipSlot } from '@shared/planner/types'
 import type { View } from '../../appViews'
@@ -47,9 +48,18 @@ export function ItemName({ label }: { label: string }): JSX.Element {
   )
 }
 
+/** A pet copy's proc line text: the line, and where the app learned the socket (a bag readout or your note). */
+function procText(cand: PetCandidate | null, petLevel: number | null): { text: string; tooHigh: boolean } | null {
+  const proc = cand ? procLine(cand.proc, petLevel) : null
+  const seen = cand?.sockets?.noted.Proc
+  const from = seen === undefined ? '' : seen.by === 'you' ? '; noted by you' : `; sockets read ${stamp(seen.at)}`
+  if (proc) return { text: `${proc.text}${from}`, tooHigh: proc.tooHigh }
+  return cand && procEmptied(cand) ? { text: `Proc: none, the socket is empty${from}`, tooHigh: false } : null
+}
+
 /** The item, and under it its proc's own line (the warning sits on the proc, never the item). */
 export function ItemCell({ cand, label, petLevel }: { cand: PetCandidate | null; label: string; petLevel: number | null }): JSX.Element {
-  const proc = cand ? procLine(cand.proc, petLevel) : null
+  const proc = procText(cand, petLevel)
   return (
     <>
       <ItemName label={label} />

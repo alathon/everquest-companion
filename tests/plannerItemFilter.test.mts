@@ -82,7 +82,7 @@ test('an item whose slots are UNKNOWN narrows nothing rather than matching nothi
   assert.equal(itemFits(RING, unknown), true)
 })
 
-test('R3: haste never travels, whatever else lines up', () => {
+test('R3: a locked (worn or click) haste never travels, whatever else lines up', () => {
   assert.equal(itemFits(HASTE, item({ slots: ['PRIMARY'], classes: ['WAR'] })), false)
 })
 

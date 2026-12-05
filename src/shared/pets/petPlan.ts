@@ -22,6 +22,7 @@ import { upgradeStateForTier } from '../itemUpgrade'
 import type { PetGearRead } from '../characterTypes'
 import { isTwoHand, itemValue, setValue, type PetMode, type PetScoreContext, type Placed } from './petScore'
 import { procOfCopy, procTooHigh, socketedProcGems, type PetProc } from './petProcs'
+import { copyKey, notedProc, notedSocketsFor, type PetCopySockets, type PetSocketRecord } from './petSockets'
 
 /** One copy of an item the pet could be given: on the pet now, or somewhere in storage. */
 export interface PetCandidate {
@@ -38,6 +39,8 @@ export interface PetCandidate {
   worn: boolean
   /** the proc this copy fires: the socketed gem's when the dump shows one, else the item's own */
   proc: PetProc | null
+  /** a pet copy's sockets as a bag readout or a note by hand recorded them (petSockets.ts) */
+  sockets?: PetCopySockets
 }
 
 export type PetUse = 'pet' | 'you' | null
@@ -115,13 +118,13 @@ function scaledCopy(name: string, byKey: ReadonlyMap<string, GearRow>): GearRow 
 /** Every equippable copy in the character's storage, at its +N. */
 export function storageCandidates(carry: readonly CarryRow[], byKey: ReadonlyMap<string, GearRow>): PetCandidate[] {
   const out: PetCandidate[] = []
-  const gems = socketedProcGems(carry)
+  const gems = socketedProcGems(carry, byKey)
   for (const c of carry) {
     if (!STORAGE_LANES.has(c.lane) || c.name.endsWith(' (Ornamentation)') || /-Slot\d+-Slot\d+$/.test(c.location)) continue
     if (c.lane === 'worn' && c.location.includes('-Slot')) continue
     const row = scaledCopy(c.name, byKey)
     if (row === null) continue
-    const proc = procOfCopy(row, gems.get(c.location), byKey)
+    const proc = procOfCopy(row, gems.get(c.line), byKey)
     out.push({ id: `inv:${String(c.line)}`, label: c.name, row, where: placeText(c), onPet: false, worn: c.lane === 'worn', proc })
   }
   return out
@@ -148,12 +151,21 @@ export interface PetWornRow {
   candidate: PetCandidate | null
 }
 
-export function petWornRows(gear: PetGearRead | null, byKey: ReadonlyMap<string, GearRow>): PetWornRow[] {
+/**
+ * The check's rows joined to the item data. The check names no gems, so a copy on the pet carries its
+ * base proc unless the socket record (a bag readout or a note, petSockets.ts) says what is in it.
+ */
+export function petWornRows(gear: PetGearRead | null, byKey: ReadonlyMap<string, GearRow>, sockets: PetSocketRecord | null = null): PetWornRow[] {
   if (gear === null) return []
+  const copies = new Map<string, number>()
   return gear.items.map((it, i) => {
     const row = scaledCopy(it.name, byKey)
-    // The check names no gems, so a copy on the pet carries its base proc only.
-    const candidate = row === null ? null : { id: `pet:${String(i)}`, label: it.name, row, where: `On pet: ${it.slot}`, onPet: true, worn: false, proc: procOfCopy(row, undefined, byKey) }
+    const key = copyKey(it.name)
+    const nth = copies.get(key) ?? 0
+    copies.set(key, nth + 1)
+    const noted = notedSocketsFor(sockets, it.name, nth, byKey)
+    const proc = row === null ? null : notedProc(row, noted, byKey)
+    const candidate = row === null ? null : { id: `pet:${String(i)}`, label: it.name, row, where: `On pet: ${it.slot}`, onPet: true, worn: false, proc: proc === undefined ? procOfCopy(row, undefined, byKey) : proc, sockets: { nth, noted } }
     return { slotWord: it.slot, slot: petSlotOfWord(it.slot), label: it.name, candidate }
   })
 }
@@ -192,7 +204,8 @@ export interface PetPlanInput {
   current?: readonly PetPick[]
 }
 
-const placedOfPicks = (picks: readonly PetPick[]): Placed[] => picks.map((p) => ({ slot: p.slot, row: p.cand.row }))
+/** The picks as items placed in pet slots: what the scorers take. */
+export const placedOfPicks = (picks: readonly PetPick[]): Placed[] => picks.map((p) => ({ slot: p.slot, row: p.cand.row }))
 const valueOfPicks = (picks: readonly PetPick[], input: PetPlanInput): number => setValue(placedOfPicks(picks), input.mode, input.ctx)
 const EPS = 1e-9
 /** A ceiling on improving moves; each one raises the score, so a plan settles long before it. */

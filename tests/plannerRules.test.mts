@@ -85,7 +85,7 @@ test('a transfer needs a shared slot and a shared class', () => {
   assert.deepEqual(socketCompatibility(d, ['PRIMARY', 'SECONDARY'], ['WAR', 'CLR']), { ok: true })
 })
 
-test('haste never travels, whatever the slot and class say (R3)', () => {
+test('a locked (worn or click) haste never travels, whatever the slot and class say (R3)', () => {
   const hasted = donor({ effect: 'Haste', hasteLocked: true })
   assert.deepEqual(socketCompatibility(hasted, ['PRIMARY'], ['PAL']), { ok: false, reason: 'haste' })
 })

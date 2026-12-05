@@ -26,7 +26,7 @@
 //
 // …AND SINCE JOS-210 THE OTHER DIRECTION IS A FILTER TOO: name an ITEM and the list becomes the
 // effects that can legally be socketed into it (`itemFits`, plannerPreset.ts — R2's slot and class
-// halves plus R3's flat no on haste). Two doors, one narrowing: the Inventory tab's socket click
+// halves plus R3's no on worn and click haste). Two doors, one narrowing: the Inventory tab's socket click
 // (V8's preset, which also names the cell an add writes to) and the filter bar's own item picker,
 // which reaches ANY item the DB carries rather than only the ones your set already hosts. It
 // SURVIVES A KIND SWITCH — the four socket tabs move the preset's socket instead of clearing it,
@@ -130,7 +130,7 @@ interface RowsInput {
   /**
    * The ITEM the browser is narrowed to (V8's preset host, or one picked by hand since JOS-210),
    * or null for the free browser. It is R2 and R3 in one object: only effects that can legally be
-   * socketed into that item survive, which is also why haste-locked donors are OUT under it (owner
+   * socketed into that item survive, which is also why haste-locked (worn or click) donors are OUT under it (owner
    * verdict 2026-08-05) while the free browser keeps them chipped, where R3 is taught.
    */
   focus: ItemFocus | null
@@ -166,7 +166,7 @@ function useVisibleRows(input: RowsInput): { rows: BrowserRow[]; hidden: HiddenB
   const filtered = useMemo(() => {
     void met
     const rows = filterDonors(donors, { ...filters, text }, planClasses, view)
-    // ONE pass, ONE rule — `itemFits` (plannerPreset.ts), which is R3's flat no on haste plus R2's
+    // ONE pass, ONE rule — `itemFits` (plannerPreset.ts), which is R3's no on worn and click haste plus R2's
     // two halves asked about the HOST rather than the set: an effect can only move into an item it
     // shares a slot AND a class with — and, under the trio-only toggle, into an item the set can
     // still wear once the socket has narrowed it. Nothing about it is restated here.

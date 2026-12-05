@@ -247,3 +247,18 @@ test('the diff names what comes out and what goes in, seat by seat', () => {
   assert.equal(pulled?.target, null)
   assert.equal(pulled?.why, 'It only helps BRD.')
 })
+
+// ---- a haste PROC travels (measured 2026-12-04, MEASURED.md "Exaltations") ----------------------
+
+test('a haste proc is offered like any proc: the real Earthen Blade row carries no haste lock, and both engines seat it in an empty Proc socket', () => {
+  const rows = buildGearIndex(itemsJson as unknown as ItemDbFile).rows
+  const earthen = rows.find((r) => r.name === 'Earthen Blade')
+  assert.ok(earthen !== undefined)
+  const haste = earthen.effects.find((e) => e.kind === 'combat')
+  assert.equal(haste?.name, 'Haste')
+  assert.equal(haste?.hasteLocked, undefined, 'a haste proc is not locked (R3 locks worn and click haste only)')
+  const board: SocketHostCell[] = [{ ...seat({ cellId: 'primary', slot: 'PRIMARY' }), type: 'Proc' }]
+  const owned = [gem(earthen.key)]
+  assert.deepEqual(recommendSockets(owned, [earthen], DRYWROUGHT, board).fills.map((f) => f.gemName), ['Earthen Blade'])
+  assert.equal(planBoard(owned, [earthen], DRYWROUGHT, board).placements.length, 1)
+})
