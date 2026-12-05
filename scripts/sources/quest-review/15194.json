@@ -4,7 +4,7 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The checklist lists the pages and Elements, but the hand-ins (three Magi'kot pages, four Powers, four Mastery pages, Staff/Dirt/Shovel/Broom, Water items, Wind items) and Vira's subquests are in the walkthrough prose; the parser dropped them. Spellings follow the links (Erollisi, Tarbul); the prose says Erolisi and Trabul. Faction needs for Vira (good) and Jinalis (high enough) give no usable standing, so no gate is written.",
+  "note": "The checklist is terse; the walkthrough prose names the torn pages, the four Powers, and the Fire/Earth/Water hand-ins the parser dropped. The Najena torn pages are drops (receives) of the kill step. Vira's Shovel/Broom subquests need good Temple of Solusek Ro faction and Jinalis needs enough faction, neither with a standing word, so no gate is written.",
   "override": {
     "giverLoc": {
       "x": -665.27,
@@ -220,7 +220,7 @@
       {
         "id": "bb7346df",
         "kind": "kill",
-        "note": "Blazing Elementals spawn near the Reckless Efreeti",
+        "note": "They spawn near the Reckless Efreeti",
         "npc": "Lava elemental",
         "order": 7,
         "part": "Power of the Elements",
@@ -273,7 +273,7 @@
         ],
         "id": "9ef55496",
         "kind": "give",
-        "note": "Walnan is a rare spawn; she typically roams just outside of Kaladim",
+        "note": "Walnan is a rare spawn. She typically roams just outside of Kaladim",
         "npc": "Walnan",
         "order": 10,
         "part": "Power of the Elements",
@@ -286,24 +286,16 @@
       {
         "id": "6124ef55",
         "kind": "kill",
-        "needs": [
-          {
-            "item": "Torn Page of Mastery Earth"
-          },
-          {
-            "item": "Torn Page of Mastery Fire"
-          },
-          {
-            "item": "Torn Page of Mastery Water"
-          },
-          {
-            "item": "Torn Page of Mastery Wind"
-          }
-        ],
         "note": "Alternatively they can be found on gators in the Temple of Cazic-Thule",
         "npc": "A Magician",
         "order": 11,
         "part": "Words of Mastery",
+        "receives": [
+          "Torn Page of Mastery Earth",
+          "Torn Page of Mastery Fire",
+          "Torn Page of Mastery Water",
+          "Torn Page of Mastery Wind"
+        ],
         "text": "Kill A Magician and A Goblin Magician in Najena or an alligator in Cazic Thule until you have the:",
         "warn": "Najena's followers guard her treasures carefully, and delight in punishing trespassers",
         "zone": "Najena"
@@ -384,13 +376,12 @@
           "Torch of the Elements"
         ],
         "text": "Kill Neh'Ashiir in the City of Mist. Loot the Torch of the Elements.",
-        "warn": "Be careful if you're killing him with less than a solid group",
+        "warn": "be careful if you're killing him with less than a solid group",
         "zone": "City of Mist"
       },
       {
         "id": "90446aa0",
         "kind": "kill",
-        "note": "If you go to Phurzikon's spawn location (about -450, -2550 in Burning Woods)",
         "npc": "Gylton",
         "order": 16,
         "part": "Element of Fire",
@@ -467,7 +458,7 @@
       {
         "id": "aa20b4fd",
         "kind": "talk",
-        "note": "Good faction with the Temple of Solusek Ro can be obtained by killing Shadow-Men",
+        "note": "good faction with the Temple of Solusek Ro which can be obtained by killing Shadow-Men",
         "npc": "Vira",
         "order": 21,
         "part": "Element of Earth",
@@ -477,17 +468,19 @@
       {
         "id": "efa0b426",
         "kind": "other",
-        "note": "A shovel dropped from level 25-32 alligators within Feerrott",
+        "note": "a shovel dropped from level 25-32 alligators within Feerrott",
         "order": 22,
         "part": "Element of Earth",
+        "role": "action",
         "text": "Quest for Shovel of Ponz."
       },
       {
         "id": "0353d6ab",
         "kind": "other",
-        "note": "A broom from alligators in Feerrott",
+        "note": "a broom from alligators in Feerrott",
         "order": 23,
         "part": "Element of Earth",
+        "role": "action",
         "text": "Quest for Broom of Trilon."
       },
       {
@@ -507,7 +500,7 @@
         ],
         "id": "9977daa7",
         "kind": "give",
-        "note": "He has been seen wandering the cliff; look for a High Elf Male wearing a brown robe",
+        "note": "Look for a High Elf Male wearing a brown robe",
         "npc": "Tiblner Milnik",
         "order": 24,
         "part": "Element of Earth",
@@ -533,7 +526,7 @@
       {
         "id": "fd8ae740",
         "kind": "kill",
-        "note": "He spawns every 5 minutes at (+2471, +2138), near the outpost",
+        "note": "spawns every 5 minutes at (+2471, +2138), near the outpost",
         "npc": "Captain Rottgrime",
         "order": 26,
         "part": "Element of Water",
@@ -547,7 +540,7 @@
       {
         "id": "a010346e",
         "kind": "kill",
-        "note": "A named hill giant that spawns very frequently on Crag Hill",
+        "note": "a level 48 named hill giant that spawns very frequently on Crag Hill",
         "npc": "Tarbul Earthstrider",
         "order": 27,
         "part": "Element of Water",
@@ -597,7 +590,7 @@
       {
         "id": "6dc61f1d",
         "kind": "loot",
-        "note": "Elemental Warriors spawn near the entrance and are level 38-42",
+        "note": "They spawn near the entrance and are level 38-42",
         "order": 30,
         "part": "Element of Wind",
         "receives": [
@@ -676,6 +669,7 @@
         "kind": "other",
         "order": 34,
         "part": "Spell Summon Orb",
+        "role": "action",
         "text": "Scribe your spell and summon the Orb of Mastery!"
       }
     ]
@@ -1307,12 +1301,10 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-05",
-  "rulesHash": "cae13a5e6235",
+  "rulesHash": "24b6185af131",
   "signals": [
     "proseSteps",
-    "unaccountedItems",
-    "getNeverHandedIn",
-    "pageChanged"
+    "unaccountedItems"
   ],
   "validation": {
     "ok": true,
@@ -1323,5 +1315,5 @@
     ]
   },
   "verdict": "override",
-  "wikiFix": "Add Vira and the Shovel of Ponz and Broom of Trilon subquests as checklist steps with the Temple of Solusek Ro standing named; list the items handed in at each give step; state Jinalis Andir's required standing; use one spelling for Tears of Erollisi (Erolisi) and Tarbul Earthstrider (Trabul); fix Plane of Air vs Plane of Sky."
+  "wikiFix": "Add checklist lines for Vira's Shovel of Ponz and Broom of Trilon subquests (with the faction standing named), list the items handed to Walnan, Jahsohn Aksot and Tiblner Milnik, state the Jinalis Andir faction standing, and use one spelling each for Erollisi/Erolisi and Tarbul/Trabul Earthstrider."
 }

@@ -52,6 +52,10 @@ You are given a list of work files (`.../quest-review/todo/<pageid>.json`). Each
   (use `[]` when the page states none). Every other key is optional: leave it out, never `null`.
 - No other keys. `kind` and `standing` take only the values listed.
 - Steps in page order. `count` only when the page states a number above 1 (`4x`, `three`).
+- A kill with the items it drops listed under it (`Kill [[A Magician]] ... until you have the:`, or
+  `... and loot`, over a list of item lines) is ONE step: the kill, with every listed item in its
+  `receives`. The list lines are no steps of their own. What a kill drops is never its `needs`: on a
+  kill, `needs` would say the player must bring those items before the kill.
 - `text`: the act only, what the player does ("Hand the Rusty Key to Old Tobin"). Never append what the NPC says or does in reply, what it hands back (`receives` says
   it), or the page writer's own tale ("; she sends you to ...", "; he thanks you", "the author got no
   reward").

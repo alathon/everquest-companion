@@ -2571,6 +2571,14 @@ Laws
 - A combine whose result the page says to hand in makes the result the hand-in (`questCombine.ts`,
   `questHandIns.ts withCombines`); a hand-in's `(made via ...)` bracket is no hand-in. Not on checklist
   pages, pages whose steps give, or `... Quests` pages (several quests share them).
+- A kill with its drops listed under it yields them (Malkil 2026-12-05, Magician Epic: `Kill [[A Magician]]
+  ... until you have the:` drew a kill step beside four item steps it duplicated). `yieldLists`
+  (questSteps.ts) puts the items in the kill's `receives`; the list lines are no steps. Only a kill that
+  names an NPC and no yield of its own, outside a turn-in lead-in, every line under it one item (an article
+  and a full stop at most), once, no count, nothing under it. Measured 2026-12-05: 3 pages (Magician Epic,
+  Crusader's Tests, Monk Shackle Quests), 11 item steps folded, no other page moved. The kill keeps its text
+  and id; its graph node is keyed by its first item (`i:`, one step several items), so a tick on that item's
+  old node now lands on the kill and ticks on the other items are Old steps.
 
 Traps
 - Tuple slots are positions. Add a field at the END of its tuple (before `extras`), add its key to

@@ -42,6 +42,8 @@ sometimes `witness`: lines from the player's own game log for this quest.
   characters, never advice), `note` (a fact for the step that is no danger, in its own words, at most
   120 characters, never story), `role` (`action`, `advice` or `story`, only on a step naming no NPC or
   item; as READER.md says). `text` is the act only (READER.md). `sayLines` items: `npc`, `say`, `reply`.
+  What a kill drops is its `receives`, never its `needs` (that is what a step takes in); a kill with its
+  drops listed under it is one step and the list lines are no steps (READER.md).
 - A faction change belongs on the step whose receipt lines the page pastes under it; one you cannot
   tie to a step stays off every step. A warn or note made of words not on the page is dropped.
 - `reason`: `prose` the facts are in sentences, not a fixed shape; `ambiguous` a line reads two

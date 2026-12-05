@@ -164,6 +164,9 @@ git add scripts/sources/quest-review docs/community/ai-usage/ledger.jsonl src/re
   tagged pages carry an AI override from the first review; they were left alone.
 - A page whose revision is unchanged but whose rules moved is compared again against its stored
   `reading` inside `prepare` (its out file is written from the store): no model, no todo file.
+  Trap: not when `--pages` names it. A named page is always sent to a reader (`planPage` `forced`).
+  To compare a page again with no model, run `prepare --audit=0` on its era with no `--pages`. A page
+  of that run left with no reader output is only flagged in the run, and its review file is not touched.
 - Except a Sonnet ruling (2026-12-02): a judged review's `reading` is the READER's, so `compare`
   compares the stored override itself with the new rules (`carriedRuling`, questReviewDecide.ts):
   nothing left to differ retires it, only additive differences keep it re-stamped (cut to the
@@ -287,6 +290,24 @@ all 913 pages, the stored reviews re-compared by `prepare` with no model):
   found at 981.29, -101.52`, `located at (201,-243)` (`questInfo.ts`): 180 pages gain `giverLoc`; on the
   59 of them an override had read, 58 agree and one (The Seax) has the AI's x and y swapped against
   the page's `(553, -414)` in `/loc` order.
+- 2026-12-05 (Malkil, Magician Epic): a kill with its drops listed under it yields them and the list
+  lines are no steps (`yieldLists`, BRANCH_NOTES "Quests tab data"); READER.md and JUDGE.md say so,
+  and that a kill's drops are never its `needs`. The readers of Crusader's Tests and Monk Shackle
+  Quests had already read it so. Magician Epic's two readings had not: rev 201774 kept a kill with no
+  `receives` beside four `get` steps, and the judged re-read at rev 201913 put the four pages in the
+  kill's `needs`, which draws them as inputs of the kill. The rule moved all three pages' hashes, and
+  all three were judged rulings that contradicted the new rules (Magician Epic only on the kill's
+  `receives`; the other two on older fields), so each went to a judge again: `prepare --audit=0 --era=kunark`
+  (Magician Epic, Monk Shackle Quests) and `prepare --audit=0` (Crusader's Tests), each with no `--pages`,
+  then `compare`, one Sonnet batch, `finish`. All three came back as overrides (branch
+  `mage-epic-step-1205`). Tokens (subagent totals): Sonnet 134k (2 pages) and 103k (1 page), no reader.
+  - Gap the run showed: the briefs say nothing about a combine's ingredients. The rules read none on Monk
+    Shackle Quests' five combines, and neither did its stored reading, so the new judge wrote them with
+    `receives` only. The earlier judge had added the ingredients as `needs`; with them gone, the fingers
+    kill no longer feeds the Iksar Left Hand combine (both hang on the final hand-in). On Crusader's Tests
+    the judge wrote the one checklist line "MAKE SURE TO COMBINE FIRST!!! 4 Sarnak Whelp Head ..." as one
+    kill yielding the Full Pack, where the earlier judge had a separate combine step taking the Sarnak Head
+    Pack.
 
 ## When `rulesHash`'s definition changes
 
