@@ -10,7 +10,8 @@
  *   - the plan card draws, and the pet picker reaches it;
  *   - the check survives a reload;
  *   - the gear index reaches the pet wishlist;
- *   - an out-link opens its tab (Pet buffs to Buffs) and the nav brings the Pet Den back.
+ *   - an out-link opens its tab (Pet buffs to Buffs) and the nav brings the Pet Den back;
+ *   - the Pet facts section draws.
  *
  * Run: `npm run test:e2e -- pets-tab`.
  */
@@ -82,6 +83,10 @@ async function stepWishAndLinks(p: Page): Promise<void> {
   check('Pet buffs opens the Buffs tab', await appears(p, '[data-testid="buffs-allow-mode"]', 15_000))
   await p.click(NAV)
   check('the nav brings the Pet Den back', await appears(p, VIEW, 15_000))
+  await p.click('[data-testid="pets-section-facts"]')
+  check('the Pet facts section draws the pet table', await appears(p, '[data-testid="pets-facts"]', 10_000))
+  await p.click('[data-testid="pets-section-gear"]')
+  check('Gear comes back', await appears(p, '[data-testid="pets-your"]', 10_000))
 }
 
 async function main(): Promise<void> {

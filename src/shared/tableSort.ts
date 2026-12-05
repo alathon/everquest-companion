@@ -60,7 +60,9 @@ export const TABLE_SORT_KEYS = {
   petsWorn: 'eq.pets.worn.sort',
   petsPlan: 'eq.pets.plan.sort',
   petsStorage: 'eq.pets.storage.sort',
-  petsWish: 'eq.pets.wish.sort'
+  petsWish: 'eq.pets.wish.sort',
+  petsFacts: 'eq.pets.facts.sort',
+  petsRules: 'eq.pets.rules.sort'
 } as const
 
 /** The natural first direction: the named (text) columns ascending, everything else descending. */
