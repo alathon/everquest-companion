@@ -1,7 +1,7 @@
 // Fork issue #2 — the `handins` count source, "Log only (loot minus hand-ins)": loot adds (the
 // currency tab included), every completed hand-over to an NPC removes whether or not it completes a
 // known quest, a destroy removes, and the `/outputfile inventory` export is ignored. A cancelled or
-// refused offer is already out of the engine's `given` (turnins.rs pins that half).
+// refused offer is already out of the engine's `given` (turnins_tests.rs pins that half).
 //
 // Run: `node --import tsx --test tests/skyLogOnlyCount.test.mts`.
 

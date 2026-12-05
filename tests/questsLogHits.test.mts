@@ -2,7 +2,7 @@
 // turned this thing in"): carried from the turn-in row to the step's "From your log" line, and a quest's
 // unpinned catalog hit the hand-in moved the same way is pinned to that step for this player only.
 // The trade window itself (a kill's line 5 s later or just before a death line is not the trade's) is
-// the engine's: turnins.rs tests.
+// the engine's: turnins_tests.rs.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
