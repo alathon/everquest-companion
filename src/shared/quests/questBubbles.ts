@@ -1,10 +1,11 @@
 // shared/quests/questBubbles.ts — zone bubbles for the grouped graph (the mockup's v4 rules). Pure.
 //
 // A bubble is the union of its nodes' padded boxes plus bridges across the gap between two adjacent
-// nodes of the same zone (next column over, or the next row in the same column). A bridge is laid only
-// when it crosses no other node and no other zone's bubble, so bubbles never overlap each other or a
-// foreign node; padded boxes cannot either, because the layout spaces rows and columns wider than two
-// paddings. Each label sits in the top band of its bubble's topmost box, which nothing foreign covers.
+// nodes of the same zone (next column over, or the same column at most two rows apart). A bridge is
+// laid only when it crosses no other node and no other zone's bubble, so bubbles never overlap each
+// other or a foreign node; padded boxes cannot either, because the layout spaces rows and columns
+// wider than two paddings. Each label sits in the top band of its bubble's topmost box, which nothing
+// foreign covers.
 
 export interface Rect {
   x1: number
@@ -69,7 +70,9 @@ const padded = (b: Box, m: BubbleMetrics): QuestBubbleRect => ({
 function bridgeOf(a: Box, b: Box, m: BubbleMetrics): [number, QuestBubbleRect] | undefined {
   const A = padded(a, m)
   const B = padded(b, m)
-  if (a.col === b.col && Math.abs(a.row - b.row) <= 1.01) {
+  // the same column up to two rows apart (one empty slot between): the guards refuse it across
+  // anything foreign; a longer one would draw a tall empty stripe through unrelated steps
+  if (a.col === b.col && Math.abs(a.row - b.row) <= 2.01) {
     const [T, U] = A.y1 < B.y1 ? [A, B] : [B, A]
     return [Math.abs(a.row - b.row), { x1: T.x1, x2: T.x2, y1: T.y2 - 12, y2: U.y1 + 12, node: false }]
   }

@@ -3,13 +3,23 @@
 // Pins: do-first on the left and the reward on the right; parents at their kids' mean row; the used-by
 // column; and, over many random DAGs, the v4 bubble rules: no two nodes overlap, no two bubbles
 // intersect, no bubble covers a foreign node, every zoned node sits in exactly one bubble, each label in
-// its own band.
+// its own band. Grouped mode keeps a zone's run in one bubble where the dependency order allows (owner
+// 2026-12-04, the Tenal Redblade chain of the Warrior Epic Quest): the real-file cases below, and the
+// same laws over every quest page.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { buildQuestGraph } from '../src/shared/quests/questGraph'
 import { layoutQuestGraph, type LayoutGraph, type QuestLayout, type Rect } from '../src/shared/quests/questLayout'
 import { rectsHit, zoneBubbles } from '../src/shared/quests/questBubbles'
+import { questHideGraph } from '../src/shared/quests/questHide'
+import { hydrateQuestPack, type QuestPackFiles } from '../src/shared/quests/questPackCodec'
+import type { QuestGraph } from '../src/shared/quests/questGraphTypes'
+import type { QuestEntry } from '../src/shared/types'
+import questDetailsJson from '../src/renderer/src/data/eqlegends/questDetails.json'
+import questItemsJson from '../src/renderer/src/data/eqlegends/questItems.json'
+import questNpcsJson from '../src/renderer/src/data/eqlegends/questNpcs.json'
+import questsJson from '../src/renderer/src/data/eqlegends/quests.json'
 import { RZ, input, zimel } from './questsGraphFixtures.mts'
 
 const box = (n: { x: number; y: number; w: number; h: number }): Rect => ({ x1: n.x, y1: n.y, x2: n.x + n.w, y2: n.y + n.h })
@@ -71,6 +81,58 @@ test('the bridge guards: no bridge across a foreign node or a foreign bubble', (
   const below = { key: 'y', x: 20, y: 121, w: 176, h: 66, col: 0, row: 1 }
   const out = zoneBubbles([A, B, below], z({ a: 'Z', b: 'Z', y: 'Y' }), [], m)
   assert.equal(out.filter((b) => b.zone === 'Z').length, 2)
+})
+
+test('the same column bridges up to two rows apart, never across a foreign node, never three rows', () => {
+  const m = { NW: 176, NH: 66, BP: 8, BT: 22 }
+  const at = (key: string, row: number) => ({ key, x: 14, y: 30 + row * 102, w: 176, h: 66, col: 0, row })
+  const z = (o: Record<string, string>) => new Map(Object.entries(o))
+  assert.equal(zoneBubbles([at('a', 0), at('b', 2)], z({ a: 'Z', b: 'Z' }), [], m).length, 1, 'one empty slot between: one bubble')
+  assert.equal(zoneBubbles([at('a', 0), at('b', 1.5)], z({ a: 'Z', b: 'Z' }), [], m).length, 1)
+  assert.equal(zoneBubbles([at('a', 0), at('f', 1), at('b', 2)], z({ a: 'Z', b: 'Z' }), [], m).filter((b) => b.zone === 'Z').length, 2, 'a zoneless node between')
+  assert.equal(zoneBubbles([at('a', 0), at('y', 1), at('b', 2)], z({ a: 'Z', y: 'Y', b: 'Z' }), [], m).filter((b) => b.zone === 'Z').length, 2, 'another zone between')
+  assert.equal(zoneBubbles([at('a', 0), at('b', 3)], z({ a: 'Z', b: 'Z' }), [], m).length, 2, 'no tall empty stripe')
+})
+
+test('grouped: a same-zone feeder sits on the row of the step it feeds, even when its column is taken above', () => {
+  // Acquire a Mark of Karana's shape: the root takes a zoneless gate and a Surefall step, which takes
+  // another Surefall step. The old layout laid the gate first, the leaf on row 0 and its parent on row 1:
+  // the zone broke in two. Now the zone's kids go first and the chain stays level.
+  const g: LayoutGraph = {
+    nodes: [
+      { key: 'r', kids: ['gate', 's1'], col: 2, zone: 'Surefall Glade' },
+      { key: 'gate', kids: [], col: 1 },
+      { key: 's1', kids: ['s0'], col: 1, zone: 'Surefall Glade' },
+      { key: 's0', kids: [], col: 0, zone: 'Surefall Glade' }
+    ],
+    roots: ['r'],
+    maxDepth: 2
+  }
+  const l = layoutQuestGraph(g, { grouped: true })
+  const row = (k: string) => l.byKey.get(k)!.row
+  assert.equal(row('s0'), row('s1'))
+  assert.equal(row('s1'), row('r'))
+  assert.equal(l.bubbles.length, 1)
+  checkLayout(l, new Map(g.nodes.map((n) => [n.key, n.zone])))
+  // a parent pushed down by its column's next free row takes its own zone's feeder with it: x and y
+  // fill rows 0 and 1 of column 1, so p lands on row 2 while q was laid level with y on row 1
+  const pushed: LayoutGraph = {
+    nodes: [
+      { key: 'r', kids: ['x', 'y', 'p'], col: 2, zone: 'A' },
+      { key: 'x', kids: ['x0'], col: 1, zone: 'B' },
+      { key: 'x0', kids: [], col: 0, zone: 'B' },
+      { key: 'y', kids: [], col: 1, zone: 'D' },
+      { key: 'p', kids: ['q'], col: 1, zone: 'Z' },
+      { key: 'q', kids: [], col: 0, zone: 'Z' }
+    ],
+    roots: ['r'],
+    maxDepth: 2
+  }
+  const lp = layoutQuestGraph(pushed, { grouped: true })
+  assert.equal(lp.byKey.get('p')!.row, lp.byKey.get('q')!.row)
+  assert.equal(lp.byKey.get('p')!.row, 2)
+  assert.deepEqual(lp.bubbles.map((b) => b.zone).sort(), ['A', 'B', 'D', 'Z'])
+  checkLayout(lp, new Map(pushed.nodes.map((n) => [n.key, n.zone])))
 })
 
 test('rows are as many as the tallest column, not the leaf count; the top row is 0', () => {
@@ -188,4 +250,74 @@ test('property: over 400 random DAGs, nodes never overlap and bubbles never inte
     checkLayout(flat, new Map())
   }
   assert.ok(bridged > 50, 'the generator exercises merged bubbles')
+})
+
+const REAL: QuestPackFiles = {
+  details: questDetailsJson as unknown as QuestPackFiles['details'],
+  items: questItemsJson as unknown as QuestPackFiles['items'],
+  npcs: questNpcsJson as unknown as QuestPackFiles['npcs'],
+  quests: questsJson.quests
+}
+const full = hydrateQuestPack(REAL)
+const catalog = new Map<string, QuestEntry>(REAL.quests.map((x) => [x.page, x as QuestEntry]))
+const realGraph = (page: string): QuestGraph => {
+  const quest = catalog.get(page)
+  assert.ok(quest, page)
+  return buildQuestGraph({ quests: [quest], catalog: (p) => catalog.get(p), details: full.details, items: full.items, npcs: full.npcs })
+}
+/** a node and everything under it, as a finished sub-tree that Hide complete takes away */
+const subTree = (g: QuestGraph, key: string): Set<string> => {
+  const out = new Set<string>()
+  const walk = (k: string): void => {
+    if (out.has(k)) return
+    out.add(k)
+    for (const c of g.byKey.get(k)?.kids ?? []) walk(c)
+  }
+  walk(key)
+  return out
+}
+const piecesOf = (l: QuestLayout, zone: string): QuestLayout['bubbles'] => l.bubbles.filter((b) => b.zone === zone)
+
+test('the real Warrior Epic Quest: the Tenal Redblade chain is one East Karana bubble, done steps hidden or not', () => {
+  const EK = 'The Eastern Plains of Karana'
+  const tenal = ['i:totem of the freezing war', 'i:totem of fiery war', 'i:mark of the sword', 'i:tenal`s note to kargek']
+  const g = realGraph('Warrior Epic Quest')
+  for (const k of tenal) assert.equal(g.byKey.get(k)?.zone, EK, k)
+  // Before 2026-12-04, hiding Heart of Frost or Red Dragon Scales (Hide complete) broke the chain in two:
+  // the freezing-war hand-in a row (or six) off the fiery-war one.
+  for (const hidden of [[], ['i:heart of frost'], ['i:red dragon scales'], ['i:green dragon scales', 'i:hand of the maestro']]) {
+    const shown = hidden.length ? questHideGraph(g, new Set(hidden.flatMap((k) => [...subTree(g, k)]))) : g
+    const l = layoutQuestGraph(shown, { grouped: true, availWidth: 1000 })
+    const ek = piecesOf(l, EK)
+    assert.equal(ek.length, 1, `hidden ${hidden.join(', ') || 'nothing'}: one East Karana bubble`)
+    assert.deepEqual([...ek[0].keys].sort(), [...tenal].sort())
+    assert.equal(new Set(tenal.map((k) => l.byKey.get(k)!.row)).size, 1, 'the chain is level')
+    checkLayout(l, new Map(shown.nodes.map((n) => [n.key, n.zone])))
+  }
+  // The Kargek Redblade hail feeds the Jeweled Dragon Head Hilt hand-in to Wenden, both East Freeport: one
+  // bubble now (before: the hail a row below, two pieces). East Freeport still shows several pieces,
+  // each a separate visit between other zones' steps.
+  const l = layoutQuestGraph(g, { grouped: true, availWidth: 1000 })
+  const hail = g.nodes.find((n) => n.text?.startsWith('Hail Kargek Redblade and Wenden'))
+  assert.ok(hail)
+  const ef = piecesOf(l, 'East Freeport').find((b) => b.keys.includes('i:jeweled dragon head hilt'))
+  assert.ok(ef?.keys.includes(hail.key), 'the hail sits in the hilt hand-in\'s bubble')
+})
+
+test('the real files: every quest page keeps the bubble laws, and most zones draw as one bubble', () => {
+  let zones = 0
+  let extra = 0
+  for (const page of catalog.keys()) {
+    const g = realGraph(page)
+    const l = layoutQuestGraph(g, { grouped: true, availWidth: 1000 })
+    checkLayout(l, new Map(g.nodes.map((n) => [n.key, n.zone])))
+    const per = new Map<string, number>()
+    for (const b of l.bubbles) per.set(b.zone, (per.get(b.zone) ?? 0) + 1)
+    zones += per.size
+    for (const v of per.values()) extra += v - 1
+  }
+  // 2026-12-04: 2213 zones, 998 extra pieces before, 418 after; what is left is mostly a zone visited
+  // twice with another zone's step between (same colour and name on each piece)
+  assert.ok(zones > 1000)
+  assert.ok(extra / zones < 0.25, `extra pieces ${String(extra)} of ${String(zones)} zones`)
 })
