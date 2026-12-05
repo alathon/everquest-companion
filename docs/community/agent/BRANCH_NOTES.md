@@ -2930,6 +2930,18 @@ Traps
 - Equality: `tests/factionLogEngine.test.mts` (a log growing in steps, a dump mid-tail, an archive
   truncation, against the old uncapped read in `tests/factionLogFixture.mts`); on the real log the
   TS model's state equals the engine's and every receipt-based dump instant answers as the old read.
+- The model is pinned to the engine by ONE golden: `tests/fixtures/faction-log.log` (synthetic, three
+  days) and `faction-log.state.json` (times relative to `firstTs`, so any zone). The Rust test
+  `fold/tests/faction_log_fixture.rs` folds the log through the whole registry, the last test of
+  `factionLogEngine.test.mts` builds the model from it; both must equal the file. A change to what
+  the module serves regenerates the golden from the model and must pass the Rust test unchanged.
+- One parser per side (rule 21): the engine reads faction lines only through
+  `gaps_trade.rs faction_of` (`faction_log.rs parse_line` is a wrapper: name trimmed, an unparsed
+  amount dropped); TS only through `factionLog.ts parseFactionLogLine` (the archive ledger's
+  `ledgerEventOf` calls it). Known difference: `faction_of` reads any pin word but "better" as the
+  bottom where the TS regex wants "worse" (the log prints only those two).
+- e2e: `tests/e2e/factions-log-evidence.e2e.mts` (the real engine's answer through main to the
+  Factions tab: a dump with lines on both sides, a live tailed line, a new dump mid-session).
 - Trap: a dump with no receipt in its second or the next, older than the 25 h tail (written with
   logging off), has no exact fold: the answer is the next fold's, said `complete: false` (an
   undercount, "at least").
