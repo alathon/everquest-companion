@@ -56,11 +56,15 @@
 //               → craftedBy[] = {tradeskill, trivial, container, yieldItem, yieldQty,
 //                 ingredients[{name, qty, sources}]}; `{{SmIcon|nnn}}` is dropped.
 //
-// A bullet WITHOUT a [[link]] is the freeform shape and is never structured — Coin of Tash
-// writes `|playercrafted = * Non-Tradeskill (Quest)`, which means "not a tradeskill at all".
-// Those fall through to the `cleanSummary` prose fallback (`recipesNote`/`craftedNote`) and
-// deliberately leave `playerCrafted` unset: claiming a craft we didn't read would be
-// inventing (world-model law 1).
+// A bullet WITHOUT a [[link]] is the freeform shape and is not structured — Coin of Tash writes
+// `|playercrafted = * Non-Tradeskill (Quest)`, which means "not a tradeskill at all". Those fall
+// through to the `cleanSummary` prose fallback (`recipesNote`/`craftedNote`) and leave
+// `playerCrafted` unset: claiming a craft we didn't read would be inventing (world-model law 1).
+// One exception (owner, 2026-12-04: "fix missing things? yes"): such a bullet naming a no-skill
+// combine (`* Non-Tradeskill (Trivial: No-Fail)`, `* No Skill Combine`) with a yield, container or
+// material under it IS a recipe we can read (Dark Green Dye, Words of Wealth), of that word, like
+// the 122 pages that link `[[Non-Tradeskill]]`.
+// The bulletless layout of eleven pages is read too (itemCraftParse.ts).
 // NOT present anywhere on item pages: tier/item-level state, exaltation socket contents,
 // or upgrade progress. Those are per-INSTANCE and the wiki only documents base items.
 // (One stray exception: Boots of the Long Road hand-writes `Slot: Ornamentation: empty`
@@ -178,6 +182,11 @@ import { namesEra } from '../shared/planner/era'
 import { stripFormatChars } from '../shared/wikiTitle'
 import { isUnfilledItemBlueprint } from './itemBlueprint'
 import { itemPageMarkers } from './itemPageCategories'
+import { readCraftRecipes } from './itemCraftParse'
+import { EXCLUDED_NS, TRIVIAL_RE, bulletLines, firstLink } from './itemWikiLines'
+
+// The namespace skip list lives in the shared leaf; its readers still import it from here.
+export { EXCLUDED_NS }
 
 /** Strip a trailing ` +N` upgrade suffix. Applied before lookup + as the cache key. ONE
  *  definition of the rule for every main-side caller — see shared/itemStats.itemBaseName. */
@@ -268,30 +277,6 @@ export function parseQuestLinks(block: string): ItemQuestUse[] {
 
 // ---- tradeskill fields (`|recipes` / `|playercrafted`) -------------------------
 
-/** First `[[Page]]` / `[[Page|Label]]` in a line, split into page + display label. */
-function firstLink(s: string): { page: string; label: string } | null {
-  // A Category:/File:/Special: link is page furniture, never a recipe or tradeskill.
-  const m = [...s.matchAll(/\[\[([^\]]+?)\]\]/g)].find((x) => !EXCLUDED_NS.test(x[1].trim()))
-  if (!m) return null
-  const inner = m[1].trim()
-  const pipe = inner.indexOf('|')
-  const page = (pipe >= 0 ? inner.slice(0, pipe) : inner).trim()
-  const label = (pipe >= 0 ? inner.slice(pipe + 1) : inner).trim()
-  return label ? { page, label } : null
-}
-
-/** `(Trivial: 56)` — stated on the recipe line in `|recipes`, on the tradeskill line in
- *  `|playercrafted`. Absent on plenty of pages, so it stays optional everywhere. */
-const TRIVIAL_RE = /\(\s*Trivial:\s*(\d+)\s*\)/i
-
-/** Split a field into trimmed, non-empty lines (the bullet lists are line-oriented). */
-function bulletLines(block: string): string[] {
-  return block
-    .split('\n')
-    .map((l) => l.trim())
-    .filter(Boolean)
-}
-
 /** The shared tail of both tradeskill parsers: the prose fallback fires ONLY when nothing
  *  structured was read, and `note` is left OFF the object rather than set to undefined. */
 function withNote<T>(recipes: T[], leftovers: string[]): { recipes: T[]; note?: string } {
@@ -359,95 +344,14 @@ export function parseRecipeUses(block: string): { recipes: ItemRecipeUse[]; note
   return withNote(recipes, leftovers)
 }
 
-/** One `::` ingredient row's item, quantity and source list. Null when the row names no
- *  item — we never invent an ingredient. */
-function parseIngredientRow(body: string): { name: string; qty?: number; sources?: string[] } | null {
-  const link = firstLink(body)
-  if (!link) return null
-  const ing: { name: string; qty?: number; sources?: string[] } = { name: link.label }
-  const qty = /(\d+)\s*x\s*\[\[/.exec(body)
-  if (qty) ing.qty = Number(qty[1])
-  // " - Bought, Dropped" trails the link; read it only AFTER the link so an item name
-  // containing a dash can't be mistaken for the source list.
-  const close = body.indexOf(']]')
-  const tail = close >= 0 ? /^\s*-\s*(.+)$/.exec(body.slice(close + 2)) : null
-  const sources = tail ? tail[1].split(',').map((s) => s.trim()).filter(Boolean) : []
-  if (sources.length > 0) ing.sources = sources
-  return ing
-}
-
-/** Attach an ingredient row to the open recipe. Its lead is `::` (Gnome Kabobs) or, on some
- *  forty pages of the 2026-11-20 cache, `**:` (Fleeting Quiver: `**: {{SmIcon|1006}} 1 x [[Aviak
- *  Egg Oil]] - Crafted`), `***` (Ethira's Poison Antidote) or a bare `**1 x [[Item]]` (Shadow
- *  Silk). A starred lead is an ingredient only when a quantity follows it: `:*See [[Patchwork
- *  Armor]]` is a pointer to another page, not a material. With no recipe open the row's text is
- *  kept as prose instead (it is not an ingredient of anything we read). */
-function readIngredientRow(line: string, cur: ItemCraftRecipe | null, leftovers: string[]): void {
-  const body = line.replace(/^[*:]+\s*/, '').replace(/\{\{[^}]*\}\}/g, '').trim()
-  if (!cur) {
-    if (body) leftovers.push(body)
-    return
-  }
-  const ing = parseIngredientRow(body)
-  if (ing) cur.ingredients.push(ing)
-}
-
-/** A `**` detail line of the open recipe: `'''Yield: X''' xN` or `In [[Container]]:`.
- *  Anything else — or any such line with no recipe open — is prose. */
-function readCraftDetail(body: string, cur: ItemCraftRecipe | null, leftovers: string[]): void {
-  const y = /^'''\s*Yield:\s*(.+?)\s*'''(?:\s*x\s*(\d+))?/i.exec(body)
-  if (y && cur) {
-    cur.yieldItem = y[1]
-    if (y[2]) cur.yieldQty = Number(y[2])
-    return
-  }
-  const inCont = /^In\s+(.+?):?\s*$/i.exec(body)
-  if (inCont && cur) {
-    cur.container = firstLink(inCont[1])?.label ?? inCont[1].replace(/:$/, '').trim()
-    return
-  }
-  if (!cur && body) leftovers.push(body)
-}
-
 /**
- * Parse `|playercrafted` — how this item is itself made. One `*` block per recipe (the
- * tradeskill + its trivial), `** '''Yield: X''' xN`, `** In [[Container]]:`, then `::`
- * ingredient rows (`{{SmIcon|nnn}} 1 x [[Item]] - Bought, Dropped`). A `*` bullet with no
- * link is NOT a tradeskill (Coin of Tash's `Non-Tradeskill (Quest)`) — it becomes `note`.
+ * Parse `|playercrafted` — how this item is itself made (itemCraftParse.ts reads the lines). One
+ * `*` block per recipe (the tradeskill + its trivial), `** '''Yield: X''' xN`, `** In
+ * [[Container]]:`, then `::` ingredient rows (`{{SmIcon|nnn}} 1 x [[Item]] - Bought, Dropped`), or
+ * the bulletless layout. What no recipe took becomes `note` when no recipe was read at all.
  */
 export function parseCraftRecipes(block: string): { recipes: ItemCraftRecipe[]; note?: string } {
-  const recipes: ItemCraftRecipe[] = []
-  const leftovers: string[] = []
-  let cur: ItemCraftRecipe | null = null
-
-  for (const line of bulletLines(block)) {
-    // Ingredient row.
-    if (line.startsWith('::') || /^\*{2,}:?\s*(?:\{\{[^}]*\}\}\s*)?\d+\s*x\s*\[\[/.test(line)) {
-      readIngredientRow(line, cur, leftovers)
-      continue
-    }
-    if (!line.startsWith('*')) {
-      leftovers.push(line)
-      continue
-    }
-    const body = line.replace(/^\*+\s*/, '')
-    if (line.startsWith('**')) {
-      readCraftDetail(body, cur, leftovers)
-      continue
-    }
-    // Top-level bullet = a new recipe, but ONLY when it names a tradeskill by link.
-    const link = firstLink(body)
-    if (!link) {
-      cur = null
-      if (body) leftovers.push(body)
-      continue
-    }
-    cur = { tradeskill: link.label, ingredients: [] }
-    const tm = TRIVIAL_RE.exec(body)
-    if (tm) cur.trivial = Number(tm[1])
-    recipes.push(cur)
-  }
-
+  const { recipes, leftovers } = readCraftRecipes(block)
   return withNote(recipes, leftovers)
 }
 
@@ -814,8 +718,6 @@ export function parsePageEraTag(wikitext: string): string | undefined {
  * `File:`/`Category:`/`Template:`/`Special:` skip list the skin module documents. Order is the
  * page's, duplicates removed.
  */
-/** The namespaces eqlwiki's own `eraFilter` skips before it asks about a link target. */
-export const EXCLUDED_NS = /^(File|Image|Category|Template|Special|Help|MediaWiki|User|Talk|Media|Portal)\s*:/i
 
 export function notesLinkTargets(wikitext: string): string[] {
   const notes = templateField(wikitext, 'notes')

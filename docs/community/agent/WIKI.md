@@ -134,7 +134,7 @@ long gap. How to refresh the app's copy of the wiki: `DATA_REFRESH.md`.
 | --- | --- | --- | --- | --- |
 | NPC / named mob | `{{Namedmobpage` | imagefilename, name, race, class, level, zone, location, respawn_time, special, description, known_loot, common_loot, factions, opposing_factions, related_quests | `scripts/sources/mobPage.ts`, `src/main/mobLookupParse.ts` | `mobs.json` |
 | Merchant | `{{MerchantPage` | as NPC, plus items_sold (no loot fields) | same | `mobs.json` (`merchant: true`) |
-| Item | `<onlyinclude>{{Itempage` | itemname, lucy_img_ID, statsblock, merchant_value, dropsfrom, relatedquests, playercrafted, recipes, soldby, foraged, notes | `src/main/itemLookupParse.ts` via `scripts/scrape-items.ts` | `items.json` |
+| Item | `<onlyinclude>{{Itempage` | itemname, lucy_img_ID, statsblock, merchant_value, dropsfrom, relatedquests, playercrafted, recipes, soldby, foraged, notes | `src/main/itemLookupParse.ts` (`|playercrafted`: `itemCraftParse.ts`) via `scripts/scrape-items.ts` | `items.json` |
 | Spell | `{{Spellpage\|` or `{{Spellpagesmart\|` | spellname, spellicon, description, classes, mana, range, casting_time, recast_time, duration, target_type, spell_type, resist, msg_cast_on_you/other, msg_wears_off, where_to_obtain | `scripts/sources/spellCache.ts` and the spell scraper | `spells.json` |
 | Quest | quest templates | | `scripts/sources/questPage.ts` (faction-tab) | `quests.json` |
 
