@@ -14,7 +14,12 @@
 // Only rows newer than the last look and at most two minutes old are news: a replay never warns. An
 // item the plan already has enough of is no news at all: no line, no alert (questItemWarning).
 //
-// AppCelebrations mounts it lazily only while the plan holds a quest; with an empty plan nothing loads.
+// THE EPIC KEEP LIST (owner, 2026-12-04: "yes, any epic, configurable"; shared/quests/questEpicKeep.ts)
+// warns the same way for an epic's item outside the plan, in the epic list's words. An item the plan's
+// open steps need is the plan's alone (one warning, never two); an epic in the plan is the plan's.
+//
+// AppCelebrations mounts it lazily while the plan holds a quest or the epic keep list is on (the
+// default); with an empty plan and the list off nothing loads.
 //
 // NOTHING IS BUILT UNTIL THERE IS NEWS (efficiency review 2026-12-03, #4). It used to build the Sky
 // reconcile, the evidence and the plan graph on every loot push, on any tab, and copy and sort the
@@ -31,10 +36,12 @@ import { type JSX, useEffect, useRef, useState } from 'react'
 import type { CharacterSnap, LootSnap, TurnInSnap } from '@shared/types'
 import { questItemAlertFor, questItemLogEntry } from '@shared/quests/questItemLog'
 import { questCountKey } from '@shared/quests/questEvidence'
+import { itemNeedOf, type EpicKeepIndex } from '@shared/quests/questEpicKeep'
 import {
   freshTail,
   lootItemEvent,
   NO_TAIL,
+  questItemAliases,
   questItemWarning,
   questPlanItemNeeds,
   saleItemEvent,
@@ -50,21 +57,32 @@ import { useHeldProgress } from '../posky/progressStore'
 import { useCountSource } from '../posky/useCountSource'
 import { resetQuestItemLogFor, writeQuestItemLine } from './questItemLogStore'
 import { loadQuestData, questDataNow, type QuestTabData } from './questData'
+import { epicIndexOf } from './questEpicKeepData'
 import { questEvidenceOf } from './questEvidenceStore'
 import { planItemKeys, planRouteGraph } from './questGraphHooks'
 import { questTabProgressOf } from './questProgressSeam'
 import { useQuestProgress } from './useQuestProgress'
 import { useQuestSales } from './useQuestSales'
+import { useQuestViewPrefs } from './questViewPrefs'
 
 const NO_LOOT: LootSnap = []
 const NO_NEEDS: ReadonlyMap<string, QuestItemNeed> = new Map()
+const NO_KEYS: ReadonlySet<string> = new Set()
+
+/** What the moments are judged against: the plan's needs, the epic list, and what is held. */
+interface Needs {
+  plan: ReadonlyMap<string, QuestItemNeed>
+  epic: EpicKeepIndex
+  held: Readonly<Record<string, number>>
+  aliases: ReadonlyMap<string, readonly string[]>
+}
 
 /** The character the lines belong to (`name|server`), read when a line is written. */
 let who: string | undefined
 let seq = 0
 
-function warn(ev: QuestItemEvent, needs: ReadonlyMap<string, QuestItemNeed>): void {
-  const w = questItemWarning(ev, needs.get(questCountKey(ev.item)))
+function warn(ev: QuestItemEvent, needs: Needs): void {
+  const w = questItemWarning(ev, itemNeedOf(ev.item, needs.plan, needs.epic, needs))
   if (w === null) return
   // The Alerts tab's switch is the warning's off switch: with no enabled alert, no line either.
   const alert = questItemAlertFor(currentDefs(), w.signal)
@@ -92,6 +110,7 @@ interface NeedsInputs {
   countSource: ReturnType<typeof useCountSource>
   turnIns: TurnInSnap | null
   sales: ReturnType<typeof useQuestSales>
+  epicKeep: ReturnType<typeof useQuestViewPrefs>['epicKeep']
 }
 
 /** A moment waiting for the needs, with the time that makes it news. */
@@ -100,15 +119,23 @@ interface Pending {
   ts: number
 }
 
-/** What the plan still needs right now, built only for these events' items; null when none can matter. */
-function needsFor(events: readonly QuestItemEvent[], data: QuestTabData, x: NeedsInputs): ReadonlyMap<string, QuestItemNeed> | null {
+/**
+ * What the plan still needs and what the epic list keeps right now, built only for these events'
+ * items; null when none can matter. The plan's graph is built only when an item is one it can need.
+ */
+function needsFor(events: readonly QuestItemEvent[], data: QuestTabData, x: NeedsInputs): Needs | null {
   if (x.stored === null) return null
   const progress = questTabProgressOf(x.stored, { loading: false, details: data.details })
-  const keys = planItemKeys(data, progress)
-  if (!events.some((ev) => keys.has(questCountKey(ev.item)))) return null
+  const planKeys = progress.plan.length > 0 ? planItemKeys(data, progress) : NO_KEYS
+  const aliases = questItemAliases(data.items, questCountKey)
+  const epic = epicIndexOf(data, x.epicKeep, progress.plan)
+  const inPlan = (k: string): boolean => planKeys.has(k) || (aliases.get(k) ?? []).some((a) => planKeys.has(a))
+  const keys = events.map((ev) => questCountKey(ev.item))
+  if (!keys.some((k) => inPlan(k) || epic.has(k))) return null
   const evidence = questEvidenceOf({ loot: x.loot ?? NO_LOOT, progress: x.progress, countSource: x.countSource, turnIns: x.turnIns, sales: x.sales, factionRows: factionRowsNow() })
-  const rg = planRouteGraph(data, progress, evidence)
-  return rg === null ? NO_NEEDS : questPlanItemNeeds(rg.graph, rg.plan ?? [], data.items, questCountKey)
+  const rg = keys.some(inPlan) ? planRouteGraph(data, progress, evidence) : null
+  const plan = rg === null ? NO_NEEDS : questPlanItemNeeds(rg.graph, rg.plan ?? [], data.items, questCountKey)
+  return { plan, epic, held: evidence.held, aliases }
 }
 
 /** New rows of a list, each handed on once, read from where the last look stopped. */
@@ -135,11 +162,12 @@ function QuestItemWatcher(): null {
   const [progress] = useHeldProgress()
   const countSource = useCountSource()
   const turnIns = useModule<TurnInSnap>('turnins')
+  const epicKeep = useQuestViewPrefs().epicKeep
   const [data, setData] = useState<QuestTabData | null>(questDataNow)
-  const latest = useRef<NeedsInputs>({ stored, loot, progress, countSource, turnIns, sales })
+  const latest = useRef<NeedsInputs>({ stored, loot, progress, countSource, turnIns, sales, epicKeep })
   // Declared before the readers below: an effect run sees the inputs of its own render.
   useEffect(() => {
-    latest.current = { stored, loot, progress, countSource, turnIns, sales }
+    latest.current = { stored, loot, progress, countSource, turnIns, sales, epicKeep }
   })
   const pending = useRef<Pending[]>([])
   // Stable for the component's life: the readers' effects must not re-run for it.

@@ -1,0 +1,2661 @@
+{
+  "by": "ai",
+  "models": [
+    "haiku",
+    "sonnet"
+  ],
+  "note": "The Checklist lines lost their item links (e.g. 'Craft a  (2x ...)'), so the parser read few steps; the full steps are in the quest sections. Left out as contradicted: whether turning in Chief Ry`Gorr's Head despawns Garadain (the 9/14/2015 note) or is safe after CHARGE; the spelling Sentry Badain (checklist) vs Badian (dialogue).",
+  "override": {
+    "giverLoc": {
+      "x": -390,
+      "y": -2714
+    },
+    "handIns": [
+      {
+        "item": "Coldain Hunting Blanket"
+      },
+      {
+        "item": "Dull Bladed Axe"
+      },
+      {
+        "item": "Rabid Kodiak Skin"
+      },
+      {
+        "item": "Broken Axe"
+      },
+      {
+        "item": "Copper Coldain Insignia Ring"
+      },
+      {
+        "item": "Coldain Hunting Knife"
+      },
+      {
+        "item": "Silver Coldain Insignia Ring"
+      },
+      {
+        "item": "Frozen Elixir"
+      },
+      {
+        "item": "Coldain Smithing Hammer"
+      },
+      {
+        "item": "Gold Coldain Insignia Ring"
+      },
+      {
+        "item": "Ry'Gorr Invasion Plans"
+      },
+      {
+        "item": "Head of Scarbrow"
+      },
+      {
+        "item": "Platinum Coldain Insignia Ring"
+      },
+      {
+        "item": "Obsidian Coldain Insignia Ring"
+      },
+      {
+        "item": "Note from Kromrif"
+      },
+      {
+        "item": "Rodrick's Head"
+      },
+      {
+        "item": "Shackle Key"
+      },
+      {
+        "item": "Mithril Coldain Insignia Ring"
+      },
+      {
+        "item": "Note from Corbin"
+      },
+      {
+        "item": "Adamantium Coldain Insignia Ring"
+      },
+      {
+        "item": "Marching Orders"
+      },
+      {
+        "item": "Chief Ry`Gorr's Head"
+      },
+      {
+        "item": "Letter to Peffin"
+      },
+      {
+        "item": "Letter to Doldigun"
+      },
+      {
+        "item": "Ring of the Coldain Council"
+      },
+      {
+        "item": "Box of the Guilty"
+      },
+      {
+        "item": "Velium Coldain Insignia Ring"
+      },
+      {
+        "item": "Dirk of the Dain"
+      },
+      {
+        "item": "Declaration of War"
+      },
+      {
+        "item": "Coldain Hero's Insignia Ring"
+      },
+      {
+        "item": "Orders of engagement"
+      },
+      {
+        "item": "Narandi's head"
+      }
+    ],
+    "steps": [
+      {
+        "id": "94833aa9",
+        "kind": "talk",
+        "npc": "Garadain Glacierbane",
+        "order": 0,
+        "part": "Ring 1: Copper Coldain Insignia Ring",
+        "say": "What blanket?",
+        "text": "Say 'What blanket?' to Garadain Glacierbane",
+        "zone": "Eastern Wastes"
+      },
+      {
+        "id": "d4f44a14",
+        "kind": "loot",
+        "needs": [
+          {
+            "count": 2,
+            "item": "High Quality Cougarskin"
+          }
+        ],
+        "note": "Rare drop, 5% chance",
+        "npc": "a snow cougar",
+        "order": 1,
+        "part": "Ring 1: Copper Coldain Insignia Ring",
+        "text": "Loot 2 High Quality Cougarskin from a snow cougar"
+      },
+      {
+        "id": "d1e6ac64",
+        "kind": "loot",
+        "needs": [
+          {
+            "count": 2,
+            "item": "High Quality Tundra Kodiak Pelt"
+          }
+        ],
+        "note": "Rare drop, 2% chance",
+        "npc": "a tundra kodiak",
+        "order": 2,
+        "part": "Ring 1: Copper Coldain Insignia Ring",
+        "text": "Loot 2 High Quality Tundra Kodiak Pelt from a tundra kodiak"
+      },
+      {
+        "id": "230443a1",
+        "kind": "craft",
+        "note": "Tailoring, Trivial 41",
+        "order": 3,
+        "part": "Ring 1: Copper Coldain Insignia Ring",
+        "receives": [
+          "Coldain Hunting Blanket"
+        ],
+        "text": "Craft a Coldain Hunting Blanket (2x HQ Cougar Skins and 2x HQ Tundra Kodiak Pelts)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "faction": "Dain Frostreaver IV",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Coldain Hunting Blanket"
+          }
+        ],
+        "id": "272b65e8",
+        "kind": "give",
+        "npc": "Garadain Glacierbane",
+        "order": 4,
+        "part": "Ring 1: Copper Coldain Insignia Ring",
+        "receives": [
+          "Copper Coldain Insignia Ring"
+        ],
+        "text": "Turn Blanket in to Garadain Glacierbane (-2714, -390) to receive Ring",
+        "zone": "Eastern Wastes"
+      },
+      {
+        "id": "1c642dd9",
+        "kind": "talk",
+        "npc": "Garadain Glacierbane",
+        "order": 5,
+        "part": "Ring 2: Silver Coldain Insignia Ring",
+        "receives": [
+          "Dull Bladed Axe"
+        ],
+        "say": "I will give assistance.",
+        "text": "Say 'I will give assistance.' to Garadain Glacierbane to get Dull Bladed Axe"
+      },
+      {
+        "gives": [
+          {
+            "item": "Dull Bladed Axe"
+          }
+        ],
+        "id": "0dbf826a",
+        "kind": "give",
+        "note": "spawns at -2450, +1550",
+        "npc": "Boridain Glacierbane",
+        "order": 6,
+        "part": "Ring 2: Silver Coldain Insignia Ring",
+        "text": "Turn in Axe to Boridain Glacierbane (-2450, +1550)"
+      },
+      {
+        "id": "6a1ca774",
+        "kind": "kill",
+        "note": "He will go to certain dangerous locations such as the giant fort, the prison camp, and the Ry'gorr fort",
+        "npc": "Rabid Tundra Kodiak",
+        "order": 7,
+        "part": "Ring 2: Silver Coldain Insignia Ring",
+        "receives": [
+          "Rabid Kodiak Skin"
+        ],
+        "text": "Loot Rabid Kodiak Skin and immediately give to Boridain (to receive Broken Axe)",
+        "warn": "Make sure you are the one to kill the Rabid Tundra Kodiak and not Boridain Glacierbane"
+      },
+      {
+        "gives": [
+          {
+            "item": "Rabid Kodiak Skin"
+          }
+        ],
+        "id": "cc25a2b2",
+        "kind": "give",
+        "npc": "Boridain Glacierbane",
+        "order": 8,
+        "part": "Ring 2: Silver Coldain Insignia Ring",
+        "receives": [
+          "Broken Axe"
+        ],
+        "text": "Give the Rabid Kodiak Skin to Boridain Glacierbane"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "faction": "Dain Frostreaver IV",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Broken Axe"
+          },
+          {
+            "item": "Copper Coldain Insignia Ring"
+          }
+        ],
+        "id": "4a78773b",
+        "kind": "give",
+        "npc": "Garadain Glacierbane",
+        "order": 9,
+        "part": "Ring 2: Silver Coldain Insignia Ring",
+        "receives": [
+          "Silver Coldain Insignia Ring"
+        ],
+        "text": "Hand in Broken Axe and Copper Coldain Insignia Ring to his uncle Garadain Glacierbane to receive Ring"
+      },
+      {
+        "id": "061cb242",
+        "kind": "talk",
+        "npc": "Garadain Glacierbane",
+        "order": 10,
+        "part": "Ring 3: Gold Coldain Insignia Ring",
+        "say": "What knife?",
+        "text": "Say 'What knife?' to Garadain Glacierbane"
+      },
+      {
+        "id": "44d3658d",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Skinning Rock"
+          }
+        ],
+        "note": "a random ground spawn throughout the zone",
+        "order": 11,
+        "part": "Ring 3: Gold Coldain Insignia Ring",
+        "text": "Get a Skinning Rock",
+        "zone": "Eastern Wastes"
+      },
+      {
+        "id": "fd901460",
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Wooly Rhino Horn"
+          }
+        ],
+        "note": "Rare drop",
+        "npc": "A Wooly Rhino",
+        "order": 12,
+        "part": "Ring 3: Gold Coldain Insignia Ring",
+        "text": "Loot a Wooly Rhino Horn from A Wooly Rhino"
+      },
+      {
+        "id": "39bb9a73",
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "High Quality Walrus Hide"
+          }
+        ],
+        "note": "Rare drop",
+        "npc": "a walrus",
+        "order": 13,
+        "part": "Ring 3: Gold Coldain Insignia Ring",
+        "text": "Loot a High Quality Walrus Hide from a walrus"
+      },
+      {
+        "id": "ee1611c6",
+        "kind": "craft",
+        "note": "Blacksmithing, Trivial 41",
+        "order": 14,
+        "part": "Ring 3: Gold Coldain Insignia Ring",
+        "receives": [
+          "Coldain Hunting Knife"
+        ],
+        "text": "Smith a Coldain Hunting Knife (from a High Quality Walrus Hide, Skinning Rock, and a Wooly Rhino Horn)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "faction": "Dain Frostreaver IV",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Coldain Hunting Knife"
+          },
+          {
+            "item": "Silver Coldain Insignia Ring"
+          }
+        ],
+        "id": "c50aad4d",
+        "kind": "give",
+        "npc": "Garadain Glacierbane",
+        "order": 15,
+        "part": "Ring 3: Gold Coldain Insignia Ring",
+        "receives": [
+          "Gold Coldain Insignia Ring"
+        ],
+        "text": "Hand the Coldain Hunting Knife and your Silver Coldain Insignia Ring into Garadain Glacierbane to receive Ring"
+      },
+      {
+        "id": "8eca0ed3",
+        "kind": "talk",
+        "npc": "Garadain Glacierbane",
+        "optional": true,
+        "order": 16,
+        "part": "Ring 4: Platinum Coldain Insignia Ring",
+        "receives": [
+          "Note to Tain"
+        ],
+        "say": "What smithing hammer?",
+        "text": "Say 'What smithing hammer?' to Garadain Glacierbane"
+      },
+      {
+        "id": "a972c44d",
+        "kind": "talk",
+        "note": "a wounded dwarf lying on the ground at -4950, -2650, a bit west of the bridge to Iceclad Ocean",
+        "npc": "Tain Hammerfrost",
+        "order": 17,
+        "part": "Ring 4: Platinum Coldain Insignia Ring",
+        "say": "I will help.",
+        "text": "Say \"I will help\" to Tain Hammerfrost (-4950, -2650)and save him from giant ambush",
+        "zone": "Eastern Wastes"
+      },
+      {
+        "id": "4e2aa967",
+        "kind": "kill",
+        "note": "Three frost giants and a named leader spawn on a hill a bit east of Tain's location",
+        "npc": "Ghrek Squatnot",
+        "order": 18,
+        "part": "Ring 4: Platinum Coldain Insignia Ring",
+        "receives": [
+          "Frozen Elixir"
+        ],
+        "text": "Loot Frozen Elixir and give to Tain to receive Coldain Smithing Hammer",
+        "warn": "They will kill Tain (forcing you to wait for him to respawn)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "faction": "Dain Frostreaver IV",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Frozen Elixir"
+          }
+        ],
+        "id": "338ac191",
+        "kind": "give",
+        "npc": "Tain Hammerfrost",
+        "order": 19,
+        "part": "Ring 4: Platinum Coldain Insignia Ring",
+        "receives": [
+          "Coldain Smithing Hammer"
+        ],
+        "text": "Give the Frozen Elixir to Tain Hammerfrost",
+        "warn": "be sure to say 'I will help.' again BEFORE handing him the vial to prevent him from eating it"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "faction": "Dain Frostreaver IV",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Coldain Smithing Hammer"
+          },
+          {
+            "item": "Gold Coldain Insignia Ring"
+          }
+        ],
+        "id": "eec5365e",
+        "kind": "give",
+        "npc": "Garadain Glacierbane",
+        "order": 20,
+        "part": "Ring 4: Platinum Coldain Insignia Ring",
+        "receives": [
+          "Platinum Coldain Insignia Ring"
+        ],
+        "text": "Hand the Coldain Smithing Hammer and your Gold Coldain Insignia Ring into Garadain Glacierbane"
+      },
+      {
+        "id": "feb785aa",
+        "kind": "talk",
+        "npc": "Garadain Glacierbane",
+        "order": 21,
+        "part": "Ring 5: Obsidian Coldain Insignia Ring",
+        "say": "What orders?",
+        "text": "Say 'What orders?' to Garadain Glacierbane"
+      },
+      {
+        "id": "9e827ee7",
+        "kind": "kill",
+        "note": "generally makes a beeline from the north toward the Ry'Gorr fort",
+        "npc": "Ry'Gorr Messenger",
+        "order": 22,
+        "part": "Ring 5: Obsidian Coldain Insignia Ring",
+        "receives": [
+          "Ry'Gorr Invasion Plans"
+        ],
+        "text": "Find and kill Ry'Gorr Messenger loot Ry'Gorr Invasion Plans"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "amount": 10,
+            "faction": "Dain Frostreaver IV",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Ry'Gorr Invasion Plans"
+          }
+        ],
+        "id": "aef63cb4",
+        "kind": "give",
+        "note": "near Garadain Glacierbane's hut",
+        "npc": "a coldain lookout",
+        "order": 23,
+        "part": "Ring 5: Obsidian Coldain Insignia Ring",
+        "text": "Hand Ry'Gorr Invasion Plans to a coldain lookout to start invasion",
+        "warn": "This will start the orc invasion so be ready!"
+      },
+      {
+        "id": "267f66f7",
+        "kind": "kill",
+        "note": "intercept him while he is still some distance away from the huts",
+        "npc": "Scarbrow Ga`Hruk",
+        "order": 24,
+        "part": "Ring 5: Obsidian Coldain Insignia Ring",
+        "receives": [
+          "Head of Scarbrow"
+        ],
+        "text": "Kill Scarbrow Ga`Hruk and loot Head of Scarbrow",
+        "warn": "his corpse will disappear if one of them gets the kill shot"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "faction": "Dain Frostreaver IV",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Head of Scarbrow"
+          },
+          {
+            "item": "Platinum Coldain Insignia Ring"
+          }
+        ],
+        "id": "6bcfb376",
+        "kind": "give",
+        "npc": "Garadain Glacierbane",
+        "order": 25,
+        "part": "Ring 5: Obsidian Coldain Insignia Ring",
+        "receives": [
+          "Obsidian Coldain Insignia Ring"
+        ],
+        "text": "Hand the Head of Scarbrow and your Platinum Coldain Insignia Ring into Garadain Glacierbane"
+      },
+      {
+        "id": "4cdbe500",
+        "kind": "talk",
+        "npc": "Garadain Glacierbane",
+        "order": 26,
+        "part": "Ring 6: Mithril Coldain Insignia Ring",
+        "say": "What favor?",
+        "text": "Say 'What favor?' to Garadain Glacierbane"
+      },
+      {
+        "gives": [
+          {
+            "item": "Obsidian Coldain Insignia Ring"
+          }
+        ],
+        "id": "4bb99279",
+        "kind": "give",
+        "note": "generally spawns around 9 p.m. game time at the dwarven hut near Icefang",
+        "npc": "Korrigain",
+        "order": 27,
+        "part": "Ring 6: Mithril Coldain Insignia Ring",
+        "text": "Find Korrigain (9PM - 6AM) and give him your Obsidian Coldain Insignia Ring, follow Icefang"
+      },
+      {
+        "id": "18460bd8",
+        "kind": "other",
+        "note": "His route is not direct and his speed is around Spirit of Wolf speed",
+        "npc": "Icefang",
+        "order": 28,
+        "part": "Ring 6: Mithril Coldain Insignia Ring",
+        "text": "Follow Icefang at running speed to the orc hut near the bridge to Iceclad Ocean",
+        "warn": "Wandering orcs and giants will aggro on him"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Rygorr Clan Snow Orcs",
+            "up": false
+          },
+          {
+            "faction": "Citizens of Froststone",
+            "up": true
+          }
+        ],
+        "id": "f4684793",
+        "kind": "kill",
+        "note": "level 46-47 orc shaman, with 2 to 4 Oracle of Ry`Gorr level 45-47 orc shamans",
+        "npc": "Poxbreath Yellowfang",
+        "order": 29,
+        "part": "Ring 6: Mithril Coldain Insignia Ring",
+        "receives": [
+          "Note from Kromrif"
+        ],
+        "text": "Kill Poxbreath Yellowfang and loot Note from Kromrif"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Rygorr Clan Snow Orcs",
+            "up": false
+          },
+          {
+            "faction": "Citizens of Froststone",
+            "up": true
+          }
+        ],
+        "id": "947e4afb",
+        "kind": "kill",
+        "note": "spawns in the small tower outside the northwest corner of the Ry`Gorr Keep",
+        "npc": "Rodrick Tardok",
+        "order": 30,
+        "part": "Ring 6: Mithril Coldain Insignia Ring",
+        "receives": [
+          "Rodrick's Head",
+          "Dirk of the Traitor"
+        ],
+        "text": "Find and kill Rodrick Tardok loot Rodrick's Head"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "faction": "Dain Frostreaver IV",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Note from Kromrif"
+          },
+          {
+            "item": "Rodrick's Head"
+          },
+          {
+            "item": "Obsidian Coldain Insignia Ring"
+          }
+        ],
+        "id": "1524096a",
+        "kind": "give",
+        "note": "This turn-in is MQable",
+        "npc": "Garadain Glacierbane",
+        "order": 31,
+        "part": "Ring 6: Mithril Coldain Insignia Ring",
+        "receives": [
+          "Mithril Coldain Insignia Ring"
+        ],
+        "text": "Hand the Note from Kromrif , Rodrick's Head and your Obsidian Coldain Insignia Ring into Garadain Glacierbane"
+      },
+      {
+        "id": "c32e5faa",
+        "kind": "talk",
+        "npc": "Garadain Glacierbane",
+        "order": 32,
+        "part": "Ring 7: Adamantium Coldain Insignia Ring",
+        "say": "What mission?",
+        "text": "Say 'What mission?' to Garadain Glacierbane"
+      },
+      {
+        "id": "2b1e96b9",
+        "kind": "kill",
+        "note": "can spawn in the east most building in the camp where Corbin Blackwell is located",
+        "npc": "Warden Bruke",
+        "order": 33,
+        "part": "Ring 7: Adamantium Coldain Insignia Ring",
+        "receives": [
+          "Shackle Key"
+        ],
+        "text": "Loot Shackle Key from Warden Bruke",
+        "warn": "He is immune to magic and spawns 3 frost giant warrior guards when engaged"
+      },
+      {
+        "gives": [
+          {
+            "item": "Shackle Key"
+          },
+          {
+            "item": "Mithril Coldain Insignia Ring"
+          }
+        ],
+        "id": "2d8ac353",
+        "kind": "give",
+        "npc": "Corbin Blackwell",
+        "order": 34,
+        "part": "Ring 7: Adamantium Coldain Insignia Ring",
+        "receives": [
+          "Mithril Coldain Insignia Ring"
+        ],
+        "text": "Find Corbin Blackwell, Hand him the Shackle Key and your Mithril Coldain Insignia Ring"
+      },
+      {
+        "id": "34fead49",
+        "kind": "other",
+        "note": "Ulthorks and walrus do not agro him while he walks east of the pit",
+        "npc": "Corbin Blackwell",
+        "order": 35,
+        "part": "Ring 7: Adamantium Coldain Insignia Ring",
+        "text": "Escort Corbin Blackwell to Dobbin Crossaxe and keep him alive"
+      },
+      {
+        "id": "71a9baf0",
+        "kind": "other",
+        "note": "When Corbin Blackwell reaches (-551, -1890) he will be ambushed",
+        "npc": "Corbin Blackwell",
+        "order": 36,
+        "part": "Ring 7: Adamantium Coldain Insignia Ring",
+        "text": "Keep Corbin Blackwell alive through the ambush at (-551, -1890)",
+        "warn": "Commander Bahreck, a named giant, will attack Corbin at the same time"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Rygorr Clan Snow Orcs",
+            "up": false
+          },
+          {
+            "faction": "Citizens of Froststone",
+            "up": true
+          }
+        ],
+        "id": "2bf57532",
+        "kind": "kill",
+        "npc": "Ry`Gorr Basher",
+        "order": 37,
+        "part": "Ring 7: Adamantium Coldain Insignia Ring",
+        "text": "Kill a Ry`Gorr Basher during the ambush"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "faction": "Claws of Veeshan",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": false
+          }
+        ],
+        "id": "fd7df156",
+        "kind": "kill",
+        "npc": "Kromrif Soldier",
+        "order": 38,
+        "part": "Ring 7: Adamantium Coldain Insignia Ring",
+        "text": "Kill a Kromrif Soldier during the ambush"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "faction": "Claws of Veeshan",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": false
+          }
+        ],
+        "id": "8313f653",
+        "kind": "kill",
+        "npc": "Commander Bahreck",
+        "order": 39,
+        "part": "Ring 7: Adamantium Coldain Insignia Ring",
+        "text": "Kill Commander Bahreck"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "faction": "Dain Frostreaver IV",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Mithril Coldain Insignia Ring"
+          }
+        ],
+        "id": "108f1a5c",
+        "kind": "give",
+        "note": "The version of Dobbin you have to give the ring to has a dark gray/black beard",
+        "npc": "Dobbin Crossaxe",
+        "order": 40,
+        "part": "Ring 7: Adamantium Coldain Insignia Ring",
+        "receives": [
+          "Note from Corbin"
+        ],
+        "text": "Hand your Mithril Coldain Insignia Ring into Dobbin Crossaxe (Black Beard), receive Note from Corbin",
+        "warn": "Giving the ring to the red-bearded version will result in losing your ring"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "faction": "Dain Frostreaver IV",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Note from Corbin"
+          }
+        ],
+        "id": "ff242a17",
+        "kind": "give",
+        "npc": "Garadain Glacierbane",
+        "order": 41,
+        "part": "Ring 7: Adamantium Coldain Insignia Ring",
+        "receives": [
+          "Adamantium Coldain Insignia Ring"
+        ],
+        "text": "Hand Note into Garadain Glacierbane"
+      },
+      {
+        "id": "38b11a62",
+        "kind": "other",
+        "note": "See the Ring 8 Server Roll for the current Ring 8 Server Roll times",
+        "order": 42,
+        "part": "Ring 2: Silver Coldain Insignia Ring",
+        "role": "action",
+        "text": "Escort and protect Boridain and kill Rabid Tundra Kodiak"
+      },
+      {
+        "id": "cea6e2d0",
+        "kind": "talk",
+        "npc": "Garadain Glacierbane",
+        "order": 43,
+        "part": "Ring 8: Velium Coldain Insignia Ring *CAN FAIL AND LOSE RING*",
+        "say": "I am ready.",
+        "text": "Say 'I am ready.' to Garadain Glacierbane"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "faction": "Dain Frostreaver IV",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Adamantium Coldain Insignia Ring"
+          }
+        ],
+        "id": "715250e3",
+        "kind": "give",
+        "npc": "Garadain Glacierbane",
+        "order": 44,
+        "part": "Ring 8: Velium Coldain Insignia Ring *CAN FAIL AND LOSE RING*",
+        "receives": [
+          "Marching Orders"
+        ],
+        "text": "Give Garadain Glacierbane your Adamantium Coldain Insignia Ring and receive Marching Orders",
+        "warn": "you only get ONE chance to complete it successfully"
+      },
+      {
+        "gives": [
+          {
+            "item": "Marching Orders"
+          }
+        ],
+        "id": "df957acc",
+        "kind": "give",
+        "note": "a 24 hour spawn; she eats any more marching orders given to her after she respawns and starts walking",
+        "npc": "Gloradin Coldheart",
+        "order": 45,
+        "part": "Ring 8: Velium Coldain Insignia Ring *CAN FAIL AND LOSE RING*",
+        "text": "Hand Gloradin Coldheart the Marching Orders to start the war",
+        "warn": "Once the Marching Orders are handed in, the event starts, and there is no way to stop it"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Rygorr Clan Snow Orcs",
+            "up": false
+          },
+          {
+            "faction": "Citizens of Froststone",
+            "up": true
+          }
+        ],
+        "id": "29981f22",
+        "kind": "kill",
+        "note": "a minute or two after you hand in the Marching Orders, the special version spawns near the fort's entrance",
+        "npc": "Chief Ry`Gorr",
+        "order": 46,
+        "part": "Ring 8: Velium Coldain Insignia Ring *CAN FAIL AND LOSE RING*",
+        "receives": [
+          "Chief Ry`Gorr's Head"
+        ],
+        "text": "Kill Chief Ry`Gorr and loot Chief Ry`Gorr's Head"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "faction": "Dain Frostreaver IV",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Chief Ry`Gorr's Head"
+          }
+        ],
+        "id": "dc259c20",
+        "kind": "give",
+        "npc": "Garadain Glacierbane",
+        "order": 47,
+        "part": "Ring 8: Velium Coldain Insignia Ring *CAN FAIL AND LOSE RING*",
+        "receives": [
+          "Velium Coldain Insignia Ring"
+        ],
+        "text": "Wait for Garadain Glacierbane to shout CHARGE!, then give him Chief Ry`Gorr's Head",
+        "warn": "If you do, you'll lose the head and fail the quest"
+      },
+      {
+        "id": "36ef03f7",
+        "kind": "talk",
+        "note": "The Royal Court must be in session; starts around 8 AM",
+        "npc": "Seneschal Aldikar",
+        "order": 48,
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "receives": [
+          "Traitor's Bane Box"
+        ],
+        "say": "I will accept this task",
+        "text": "Wait until the Royal Court starts (around 8 AM) then say 'I will accept this task' to Seneschal Aldikar and receive a Traitor's Bane Box"
+      },
+      {
+        "id": "ce8bbcb7",
+        "kind": "kill",
+        "note": "spawns in the small tower outside the northwest corner of the Ry`Gorr Keep",
+        "npc": "Rodrick Tardok",
+        "order": 49,
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "receives": [
+          "Dirk of the Traitor"
+        ],
+        "text": "Collect the Dirk of the Traitor: kill Rodrick Tardok (in a small tower in the northwest corner of the Ry`Gorr Keep in the Eastern Wastes)",
+        "zone": "Eastern Wastes"
+      },
+      {
+        "id": "6b7f52d0",
+        "kind": "kill",
+        "note": "(-5900, +3700), in a cave almost due south of the druid/wizard ring",
+        "npc": "Murdrick Tardok",
+        "order": 50,
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "receives": [
+          "Murdrick's head",
+          "Murdrick's Plan"
+        ],
+        "text": "Collect Murdrick's head: kill Murdrick Tardok in the Great Divide (-5900, +3700)",
+        "warn": "If you attack him before he finishes the dialogue, he'll despawn",
+        "zone": "Great Divide"
+      },
+      {
+        "id": "8e5f76b7",
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Bottle"
+          },
+          {
+            "item": "Iceball"
+          },
+          {
+            "item": "Ice Wyvern Stinger"
+          },
+          {
+            "item": "Arctic Mussels"
+          },
+          {
+            "item": "Seahorse Scales"
+          },
+          {
+            "item": "Runed Sea Shell"
+          },
+          {
+            "item": "Mind Melt"
+          }
+        ],
+        "order": 51,
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "receives": [
+          "Tainted Avalanche Ale"
+        ],
+        "text": "Make a Tainted Avalanche Ale (brewing trivial 248)"
+      },
+      {
+        "id": "482bccb8",
+        "kind": "kill",
+        "note": "the person doing the quest does not need to hand in the Ale",
+        "npc": "Captain Berradin",
+        "order": 52,
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "receives": [
+          "Berradin's head",
+          "Letter to Peffin"
+        ],
+        "text": "Collect Berradin's head: kill Captain Berradin in the Eastern Wastes after giving him a Tainted Avalanche Ale",
+        "warn": "Bodyguard Nergan, Bodyguard Persevil, and Bodyguard Stoneberg WILL help him",
+        "zone": "Eastern Wastes"
+      },
+      {
+        "gives": [
+          {
+            "item": "Letter to Peffin"
+          }
+        ],
+        "id": "84e9bedc",
+        "kind": "give",
+        "note": "in the giant fort; she is invisible",
+        "npc": "Peffin Ambersnow",
+        "order": 53,
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "text": "Hand the Letter to Peffin to Peffin Ambersnow",
+        "warn": "Three Kromrif Elite giants spawn inside the hut and will attack you immediately",
+        "zone": "Eastern Wastes"
+      },
+      {
+        "id": "e337d234",
+        "kind": "kill",
+        "npc": "Peffin Ambersnow",
+        "order": 54,
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "receives": [
+          "Peffin's head",
+          "Letter to Doldigun"
+        ],
+        "text": "Collect Peffin's head: kill Peffin Ambersnow in the giant fort in the Eastern Wastes",
+        "warn": "Getting into Melee range is not advised",
+        "zone": "Eastern Wastes"
+      },
+      {
+        "id": "656449fa",
+        "kind": "talk",
+        "note": "in Iceshard Manor at (-850, +1150)",
+        "npc": "Doldigun Steinwielder",
+        "order": 55,
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "say": "The Dain shall be slain for the peace we must obtain",
+        "text": "Stand on the throne in Iceshard Manor and say the phrase to spawn Doldigun Steinwielder",
+        "zone": "Kael Drakkel"
+      },
+      {
+        "gives": [
+          {
+            "item": "Letter to Doldigun"
+          }
+        ],
+        "id": "cd0f91c9",
+        "kind": "give",
+        "npc": "Doldigun Steinwielder",
+        "order": 56,
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "receives": [
+          "Ring of the Coldain Council"
+        ],
+        "text": "Hand the Letter to Doldigun to Doldigun Steinwielder",
+        "zone": "Kael Drakkel"
+      },
+      {
+        "id": "617f18de",
+        "kind": "kill",
+        "note": "Doldigun respawns when the giant named Valorankt Zekkin dies",
+        "npc": "Valorankt Zekkin",
+        "order": 57,
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "text": "Kill Valorankt Zekkin so Doldigun Steinwielder respawns",
+        "zone": "Kael Drakkel"
+      },
+      {
+        "id": "6c599f65",
+        "kind": "kill",
+        "note": "He does not seem to spawn if the giants are up",
+        "npc": "Doldigun Steinwielder",
+        "order": 58,
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "receives": [
+          "Doldigun's head"
+        ],
+        "text": "Collect Doldigun's head: kill Doldigun Steinwielder after spawning him in Iceshard Manor (in Kael Drakkel -850, +1150)",
+        "warn": "If you attack him, he runs and two guards show up",
+        "zone": "Kael Drakkel"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ring of the Coldain Council"
+          }
+        ],
+        "id": "9beae86f",
+        "kind": "give",
+        "note": "at approximate location +540, -25, 65 in Dain Frostreaver IV's room",
+        "npc": "Councilor Juliash Lockhear",
+        "order": 59,
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "text": "Hand the Ring of the Coldain Council to Councilor Juliash Lockhear",
+        "zone": "Icewell Keep"
+      },
+      {
+        "id": "85011908",
+        "kind": "kill",
+        "npc": "Councilor Juliash Lockhear",
+        "order": 60,
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "receives": [
+          "Juliah's Head"
+        ],
+        "text": "Collect Juliah's Head: kill Councilor Juliash Lockhear in Icewell Keep (+540, -25) after giving her the Ring of the Coldain Council from Doldigun Steinwielder",
+        "warn": "You must kill her within 10 minutes or she will despawn and you must start Ring 9 over",
+        "zone": "Icewell Keep"
+      },
+      {
+        "id": "7e1bf6b5",
+        "kind": "craft",
+        "order": 61,
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "receives": [
+          "Box of the Guilty"
+        ],
+        "text": "Create a Box of the Guilty by combining the five heads and the dirk in the Traitor's Bane Box"
+      },
+      {
+        "gives": [
+          {
+            "item": "Box of the Guilty"
+          },
+          {
+            "item": "Velium Coldain Insignia Ring"
+          }
+        ],
+        "id": "cb61ad67",
+        "kind": "give",
+        "note": "(Confirmed dubious faction turn in works)",
+        "npc": "Dain Frostreaver IV",
+        "order": 62,
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "receives": [
+          "Coldain Hero's Insignia Ring",
+          "Dirk of the Dain"
+        ],
+        "text": "Give the Box of the Guilty and your Velium Coldain Insignia Ring to the Dain Frostreaver IV in Icewell Keep to receive a Coldain Hero's Insignia Ring and a Dirk of the Dain",
+        "zone": "Icewell Keep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Dirk of the Dain"
+          }
+        ],
+        "id": "a7d57474",
+        "kind": "give",
+        "note": "he will give it back",
+        "npc": "Dain Frostreaver IV",
+        "order": 63,
+        "part": "Ring 10: Ring of Dain Frostreaver IV",
+        "text": "Give the Dirk of the Dain to Dain Frostreaver IV"
+      },
+      {
+        "id": "b614bfe9",
+        "kind": "talk",
+        "note": "You MUST say the phrase AFTER Dain says, Can I count on your help, outlander?",
+        "npc": "Dain Frostreaver IV",
+        "order": 64,
+        "part": "Ring 10: Ring of Dain Frostreaver IV",
+        "receives": [
+          "Declaration of War"
+        ],
+        "say": "You can count on my help.",
+        "text": "Say 'You can count on my help.' to Dain Frostreaver IV to receive the Declaration of War",
+        "warn": "DO NOT HAND DAIN YOUR RING 9!! AT NO POINT IS RING 9 EVER HANDED TO DAIN!!"
+      },
+      {
+        "gives": [
+          {
+            "item": "Declaration of War"
+          },
+          {
+            "item": "Coldain Hero's Insignia Ring"
+          }
+        ],
+        "id": "ae82072d",
+        "kind": "give",
+        "note": "in a guard tower at -1080, +140; he returns the ring",
+        "npc": "Sentry Badain",
+        "order": 65,
+        "part": "Ring 10: Ring of Dain Frostreaver IV",
+        "text": "Hand Sentry Badain (in a guard tower in Great Divide at -1080, +140) the Declaration of War and your (Coldain Hero's Insignia Ring); he returns the ring",
+        "zone": "Great Divide"
+      },
+      {
+        "id": "8c876fb3",
+        "kind": "other",
+        "npc": "Sentry Badain",
+        "order": 66,
+        "part": "Ring 10: Ring of Dain Frostreaver IV",
+        "text": "Follow Sentry Badain to a circle of dwarves and wait until he walks off towards Thurgadin and despawns",
+        "zone": "Great Divide"
+      },
+      {
+        "gives": [
+          {
+            "item": "Coldain Hero's Insignia Ring"
+          }
+        ],
+        "id": "cc2ae0c3",
+        "kind": "give",
+        "npc": "Seneschal Aldikar",
+        "order": 67,
+        "part": "Ring 10: Ring of Dain Frostreaver IV",
+        "receives": [
+          "Coldain Hero's Insignia Ring",
+          "Orders of engagement"
+        ],
+        "text": "Wait for Seneschal Aldikar to finish speaking then give him your Coldain Hero's Insignia Ring; he returns it and the Orders of engagement"
+      },
+      {
+        "gives": [
+          {
+            "item": "Orders of engagement"
+          }
+        ],
+        "id": "a857c3ee",
+        "kind": "give",
+        "note": "the non-Thurgadin version",
+        "npc": "Zrelik the Scout",
+        "order": 68,
+        "part": "Ring 10: Ring of Dain Frostreaver IV",
+        "text": "Give the Orders of engagement to Zrelik the Scout (the non-Thurgadin version)"
+      },
+      {
+        "id": "640b9797",
+        "kind": "other",
+        "order": 69,
+        "part": "Ring 7: Adamantium Coldain Insignia Ring",
+        "role": "action",
+        "text": "Escort him to safety. Wait for Corbin Blackwell to talk to Dobbin Crossaxe"
+      },
+      {
+        "gives": [
+          {
+            "item": "Coldain Hero's Insignia Ring"
+          },
+          {
+            "item": "Narandi's head"
+          }
+        ],
+        "id": "2d9b6949",
+        "kind": "give",
+        "npc": "Seneschal Aldikar",
+        "order": 70,
+        "part": "Ring 10: Ring of Dain Frostreaver IV",
+        "receives": [
+          "Ring of Dain Frostreaver IV"
+        ],
+        "text": "Turn in Coldain Hero's Insignia Ring and Narandi's head to Seneschal Aldikar to receive the Ring of Dain Frostreaver IV"
+      }
+    ]
+  },
+  "page": "Coldain Ring Quests",
+  "pageRev": 149679,
+  "pageid": 15722,
+  "reading": {
+    "factionGates": [],
+    "giverLoc": {
+      "x": -390,
+      "y": -2714
+    },
+    "handIns": [
+      {
+        "item": "Coldain Hunting Blanket"
+      },
+      {
+        "item": "Dull Bladed Axe"
+      },
+      {
+        "item": "Rabid Kodiak Skin"
+      },
+      {
+        "item": "Broken Axe"
+      },
+      {
+        "item": "Copper Coldain Insignia Ring"
+      },
+      {
+        "item": "Coldain Hunting Knife"
+      },
+      {
+        "item": "Silver Coldain Insignia Ring"
+      },
+      {
+        "item": "Note to Tain"
+      },
+      {
+        "item": "Frozen Elixir"
+      },
+      {
+        "item": "Coldain Smithing Hammer"
+      },
+      {
+        "item": "Gold Coldain Insignia Ring"
+      },
+      {
+        "item": "Ry'Gorr Invasion Plans"
+      },
+      {
+        "item": "Head of Scarbrow"
+      },
+      {
+        "item": "Platinum Coldain Insignia Ring"
+      },
+      {
+        "item": "Obsidian Coldain Insignia Ring"
+      },
+      {
+        "item": "Note from Kromrif"
+      },
+      {
+        "item": "Rodrick's Head"
+      },
+      {
+        "item": "Shackle Key"
+      },
+      {
+        "item": "Mithril Coldain Insignia Ring"
+      },
+      {
+        "item": "Note from Corbin"
+      },
+      {
+        "item": "Adamantium Coldain Insignia Ring"
+      },
+      {
+        "item": "Marching Orders"
+      },
+      {
+        "item": "Chief Ry`Gorr's Head"
+      },
+      {
+        "item": "Letter to Peffin"
+      },
+      {
+        "item": "Letter to Doldigun"
+      },
+      {
+        "item": "Ring of the Coldain Council"
+      },
+      {
+        "item": "Box of the Guilty"
+      },
+      {
+        "item": "Velium Coldain Insignia Ring"
+      },
+      {
+        "item": "Dirk of the Dain"
+      },
+      {
+        "item": "Declaration of War"
+      },
+      {
+        "item": "Coldain Hero's Insignia Ring"
+      },
+      {
+        "item": "Orders of engagement"
+      },
+      {
+        "item": "Narandi's head"
+      }
+    ],
+    "page": "Coldain Ring Quests",
+    "pageRev": 149679,
+    "prereqQuests": [],
+    "problems": [
+      "The NOTE on the Ring 8 step says turning in Chief Ry`Gorr's Head despawns Garadain (9/14/2015); the event text says the head is handed in at CHARGE. The page does not say which holds, so the event text is followed.",
+      "Narandi's head has no source on the page; no step names where it is got.",
+      "Scarbrow Ga`Hruk occasionally drops a Frozen Orb; no step uses it.",
+      "The Tainted Avalanche Ale: the page says to hand it to Captain Berradin, and also that the person doing the quest does not need to hand it in. The kill step follows the first reading and notes the second.",
+      "Sentry Badain is the page's name for the guard; the dialogue calls him Sentry Badian. The step uses Badain.",
+      "The Dirk of the Traitor is looted in Ring 6 and again in Ring 9; both steps are written as the page gives them.",
+      "Ring 7's Shackle Key is marked '(no drop)' in the Warden Bruke line, yet the page says to loot it from him; the kill step follows the loot line.",
+      "The Note to Tain is given to Tain ('doesn't do much') with no step that names a result; it is listed in handIns only.",
+      "The Ring 8 roll is a link to an outside page; no times are on this page.",
+      "Korrigain 'will return' the Obsidian ring; the page does not say whether the player receives a second ring from that step.",
+      "The NOTE on Ry'Gorr Invasion Plans describes a tested repeat that grants +10 per turn-in; repeats are not written as steps."
+    ],
+    "steps": [
+      {
+        "kind": "talk",
+        "npc": "Garadain Glacierbane",
+        "part": "Ring 1: Copper Coldain Insignia Ring",
+        "say": "What blanket?",
+        "text": "Say 'What blanket?' to Garadain Glacierbane",
+        "zone": "Eastern Wastes"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "count": 2,
+            "item": "High Quality Cougarskin"
+          }
+        ],
+        "note": "Rare drop, 5% chance",
+        "npc": "a snow cougar",
+        "part": "Ring 1: Copper Coldain Insignia Ring",
+        "text": "Loot 2 High Quality Cougarskin from a snow cougar"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "count": 2,
+            "item": "High Quality Tundra Kodiak Pelt"
+          }
+        ],
+        "note": "Rare drop, 2% chance",
+        "npc": "a tundra kodiak",
+        "part": "Ring 1: Copper Coldain Insignia Ring",
+        "text": "Loot 2 High Quality Tundra Kodiak Pelt from a tundra kodiak"
+      },
+      {
+        "kind": "craft",
+        "note": "Tailoring, Trivial 41",
+        "part": "Ring 1: Copper Coldain Insignia Ring",
+        "receives": [
+          "Coldain Hunting Blanket"
+        ],
+        "text": "Tailor a Coldain Hunting Blanket from 2 High Quality Cougarskin and 2 High Quality Tundra Kodiak Pelt"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "faction": "Dain Frostreaver IV",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Coldain Hunting Blanket"
+          }
+        ],
+        "kind": "give",
+        "npc": "Garadain Glacierbane",
+        "part": "Ring 1: Copper Coldain Insignia Ring",
+        "receives": [
+          "Copper Coldain Insignia Ring"
+        ],
+        "text": "Hand the Coldain Hunting Blanket to Garadain Glacierbane",
+        "zone": "Eastern Wastes"
+      },
+      {
+        "kind": "talk",
+        "npc": "Garadain Glacierbane",
+        "part": "Ring 2: Silver Coldain Insignia Ring",
+        "receives": [
+          "Dull Bladed Axe"
+        ],
+        "say": "I will give assistance",
+        "text": "Say 'I will give assistance.' to Garadain Glacierbane"
+      },
+      {
+        "gives": [
+          {
+            "item": "Dull Bladed Axe"
+          }
+        ],
+        "kind": "give",
+        "note": "spawns at -2450, +1550",
+        "npc": "Boridain Glacierbane",
+        "part": "Ring 2: Silver Coldain Insignia Ring",
+        "text": "Hand the Dull Bladed Axe to Boridain Glacierbane"
+      },
+      {
+        "kind": "kill",
+        "note": "He will go to certain dangerous locations such as the giant fort, the prison camp, and the Ry'gorr fort",
+        "npc": "Rabid Tundra Kodiak",
+        "part": "Ring 2: Silver Coldain Insignia Ring",
+        "receives": [
+          "Rabid Kodiak Skin"
+        ],
+        "text": "Escort and protect Boridain and kill the Rabid Tundra Kodiak",
+        "warn": "Make sure you are the one to kill the Rabid Tundra Kodiak and not Boridain Glacierbane"
+      },
+      {
+        "gives": [
+          {
+            "item": "Rabid Kodiak Skin"
+          }
+        ],
+        "kind": "give",
+        "npc": "Boridain Glacierbane",
+        "part": "Ring 2: Silver Coldain Insignia Ring",
+        "receives": [
+          "Broken Axe"
+        ],
+        "text": "Give the Rabid Kodiak Skin to Boridain Glacierbane"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "faction": "Dain Frostreaver IV",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Broken Axe"
+          },
+          {
+            "item": "Copper Coldain Insignia Ring"
+          }
+        ],
+        "kind": "give",
+        "npc": "Garadain Glacierbane",
+        "part": "Ring 2: Silver Coldain Insignia Ring",
+        "receives": [
+          "Silver Coldain Insignia Ring"
+        ],
+        "text": "Hand the Broken Axe and the Copper Coldain Insignia Ring to Garadain Glacierbane"
+      },
+      {
+        "kind": "talk",
+        "npc": "Garadain Glacierbane",
+        "part": "Ring 3: Gold Coldain Insignia Ring",
+        "say": "What knife?",
+        "text": "Say 'What knife?' to Garadain Glacierbane"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Skinning Rock"
+          }
+        ],
+        "note": "a random ground spawn throughout the zone",
+        "part": "Ring 3: Gold Coldain Insignia Ring",
+        "text": "Get a Skinning Rock",
+        "zone": "Eastern Wastes"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "Wooly Rhino Horn"
+          }
+        ],
+        "note": "Rare drop",
+        "npc": "A Wooly Rhino",
+        "part": "Ring 3: Gold Coldain Insignia Ring",
+        "text": "Loot a Wooly Rhino Horn from A Wooly Rhino"
+      },
+      {
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "High Quality Walrus Hide"
+          }
+        ],
+        "note": "Rare drop",
+        "npc": "a walrus",
+        "part": "Ring 3: Gold Coldain Insignia Ring",
+        "text": "Loot a High Quality Walrus Hide from a walrus"
+      },
+      {
+        "kind": "craft",
+        "note": "Blacksmithing, Trivial 41",
+        "part": "Ring 3: Gold Coldain Insignia Ring",
+        "receives": [
+          "Coldain Hunting Knife"
+        ],
+        "text": "Smith a Coldain Hunting Knife in a Forge from the Skinning Rock, Wooly Rhino Horn and High Quality Walrus Hide"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "faction": "Dain Frostreaver IV",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": true
+          }
+        ],
+        "gives": [
+          {
+            "item": "Coldain Hunting Knife"
+          },
+          {
+            "item": "Silver Coldain Insignia Ring"
+          }
+        ],
+        "kind": "give",
+        "npc": "Garadain Glacierbane",
+        "part": "Ring 3: Gold Coldain Insignia Ring",
+        "receives": [
+          "Gold Coldain Insignia Ring"
+        ],
+        "text": "Hand the Coldain Hunting Knife and the Silver Coldain Insignia Ring to Garadain Glacierbane"
+      },
+      {
+        "kind": "talk",
+        "npc": "Garadain Glacierbane",
+        "optional": true,
+        "part": "Ring 4: Platinum Coldain Insignia Ring",
+        "receives": [
+          "Note to Tain"
+        ],
+        "say": "What smithing hammer?",
+        "text": "Say 'What smithing hammer?' to Garadain Glacierbane"
+      },
+      {
+        "kind": "talk",
+        "note": "a wounded dwarf lying on the ground at -4950, -2650, a bit west of the bridge to Iceclad Ocean",
+        "npc": "Tain Hammerfrost",
+        "part": "Ring 4: Platinum Coldain Insignia Ring",
+        "say": "I will help",
+        "text": "Say 'I will help' to Tain Hammerfrost and save him from the giant ambush",
+        "zone": "Eastern Wastes"
+      },
+      {
+        "kind": "kill",
+        "note": "Three frost giants and a named leader spawn on a hill a bit east of Tain's location",
+        "npc": "Ghrek Squatnot",
+        "part": "Ring 4: Platinum Coldain Insignia Ring",
+        "receives": [
+          "Frozen Elixir"
+        ],
+        "text": "Kill Ghrek Squatnot and loot the Frozen Elixir",
+        "warn": "They will kill Tain (forcing you to wait for him to respawn)"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "faction": "Dain Frostreaver IV",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Frozen Elixir"
+          }
+        ],
+        "kind": "give",
+        "npc": "Tain Hammerfrost",
+        "part": "Ring 4: Platinum Coldain Insignia Ring",
+        "receives": [
+          "Coldain Smithing Hammer"
+        ],
+        "text": "Give the Frozen Elixir to Tain Hammerfrost",
+        "warn": "be sure to say 'I will help.' again BEFORE handing him the vial to prevent him from eating it"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "faction": "Dain Frostreaver IV",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Coldain Smithing Hammer"
+          },
+          {
+            "item": "Gold Coldain Insignia Ring"
+          }
+        ],
+        "kind": "give",
+        "npc": "Garadain Glacierbane",
+        "part": "Ring 4: Platinum Coldain Insignia Ring",
+        "receives": [
+          "Platinum Coldain Insignia Ring"
+        ],
+        "text": "Hand the Coldain Smithing Hammer and the Gold Coldain Insignia Ring to Garadain Glacierbane"
+      },
+      {
+        "kind": "talk",
+        "npc": "Garadain Glacierbane",
+        "part": "Ring 5: Obsidian Coldain Insignia Ring",
+        "say": "What orders?",
+        "text": "Say 'What orders?' to Garadain Glacierbane"
+      },
+      {
+        "kind": "kill",
+        "note": "generally makes a beeline from the north toward the Ry'Gorr fort",
+        "npc": "Ry'Gorr Messenger",
+        "part": "Ring 5: Obsidian Coldain Insignia Ring",
+        "receives": [
+          "Ry'Gorr Invasion Plans"
+        ],
+        "text": "Find and kill the Ry'Gorr Messenger and loot the Ry'Gorr Invasion Plans"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "amount": 10,
+            "faction": "Dain Frostreaver IV",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Ry'Gorr Invasion Plans"
+          }
+        ],
+        "kind": "give",
+        "note": "near Garadain Glacierbane's hut",
+        "npc": "a coldain lookout",
+        "part": "Ring 5: Obsidian Coldain Insignia Ring",
+        "text": "Give the Ry'Gorr Invasion Plans to a coldain lookout",
+        "warn": "This will start the orc invasion so be ready!"
+      },
+      {
+        "kind": "kill",
+        "note": "intercept him while he is still some distance away from the huts",
+        "npc": "Scarbrow Ga`Hruk",
+        "part": "Ring 5: Obsidian Coldain Insignia Ring",
+        "receives": [
+          "Head of Scarbrow"
+        ],
+        "text": "Kill Scarbrow Ga`Hruk and loot the Head of Scarbrow",
+        "warn": "his corpse will disappear if one of them gets the kill shot"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "faction": "Dain Frostreaver IV",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Head of Scarbrow"
+          },
+          {
+            "item": "Platinum Coldain Insignia Ring"
+          }
+        ],
+        "kind": "give",
+        "npc": "Garadain Glacierbane",
+        "part": "Ring 5: Obsidian Coldain Insignia Ring",
+        "receives": [
+          "Obsidian Coldain Insignia Ring"
+        ],
+        "text": "Hand the Head of Scarbrow and the Platinum Coldain Insignia Ring to Garadain Glacierbane"
+      },
+      {
+        "kind": "talk",
+        "npc": "Garadain Glacierbane",
+        "part": "Ring 6: Mithril Coldain Insignia Ring",
+        "say": "What favor?",
+        "text": "Say 'What favor?' to Garadain Glacierbane"
+      },
+      {
+        "gives": [
+          {
+            "item": "Obsidian Coldain Insignia Ring"
+          }
+        ],
+        "kind": "give",
+        "note": "generally spawns around 9 p.m. game time at the dwarven hut near Icefang",
+        "npc": "Korrigain",
+        "part": "Ring 6: Mithril Coldain Insignia Ring",
+        "text": "Give the Obsidian Coldain Insignia Ring to Korrigain"
+      },
+      {
+        "kind": "other",
+        "note": "His route is not direct and his speed is around Spirit of Wolf speed",
+        "npc": "Icefang",
+        "part": "Ring 6: Mithril Coldain Insignia Ring",
+        "text": "Follow Icefang at running speed to the orc hut near the bridge to Iceclad Ocean",
+        "warn": "Wandering orcs and giants will aggro on him"
+      },
+      {
+        "kind": "kill",
+        "note": "level 46-47 orc shaman, with 2 to 4 Oracle of Ry`Gorr level 45-47 orc shamans",
+        "npc": "Poxbreath Yellowfang",
+        "part": "Ring 6: Mithril Coldain Insignia Ring",
+        "receives": [
+          "Note from Kromrif"
+        ],
+        "text": "Kill Poxbreath Yellowfang and loot the Note from Kromrif"
+      },
+      {
+        "kind": "kill",
+        "note": "spawns in the small tower outside the northwest corner of the Ry`Gorr Keep",
+        "npc": "Rodrick Tardok",
+        "part": "Ring 6: Mithril Coldain Insignia Ring",
+        "receives": [
+          "Rodrick's Head",
+          "Dirk of the Traitor"
+        ],
+        "text": "Find and kill Rodrick Tardok and loot Rodrick's Head and the Dirk of the Traitor"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "faction": "Dain Frostreaver IV",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Note from Kromrif"
+          },
+          {
+            "item": "Rodrick's Head"
+          },
+          {
+            "item": "Obsidian Coldain Insignia Ring"
+          }
+        ],
+        "kind": "give",
+        "note": "This turn-in is MQable",
+        "npc": "Garadain Glacierbane",
+        "part": "Ring 6: Mithril Coldain Insignia Ring",
+        "receives": [
+          "Mithril Coldain Insignia Ring"
+        ],
+        "text": "Hand the Note from Kromrif, Rodrick's Head and the Obsidian Coldain Insignia Ring to Garadain Glacierbane"
+      },
+      {
+        "kind": "talk",
+        "npc": "Garadain Glacierbane",
+        "part": "Ring 7: Adamantium Coldain Insignia Ring",
+        "say": "What mission?",
+        "text": "Say 'What mission?' to Garadain Glacierbane"
+      },
+      {
+        "kind": "kill",
+        "note": "can spawn in the east most building in the camp where Corbin Blackwell is located",
+        "npc": "Warden Bruke",
+        "part": "Ring 7: Adamantium Coldain Insignia Ring",
+        "receives": [
+          "Shackle Key"
+        ],
+        "text": "Kill Warden Bruke and loot the Shackle Key",
+        "warn": "He is immune to magic and spawns 3 frost giant warrior guards when engaged"
+      },
+      {
+        "gives": [
+          {
+            "item": "Shackle Key"
+          },
+          {
+            "item": "Mithril Coldain Insignia Ring"
+          }
+        ],
+        "kind": "give",
+        "npc": "Corbin Blackwell",
+        "part": "Ring 7: Adamantium Coldain Insignia Ring",
+        "receives": [
+          "Mithril Coldain Insignia Ring"
+        ],
+        "text": "Give the Shackle Key and the Mithril Coldain Insignia Ring to Corbin Blackwell"
+      },
+      {
+        "kind": "other",
+        "note": "Ulthorks and walrus do not agro him while he walks east of the pit",
+        "npc": "Corbin Blackwell",
+        "part": "Ring 7: Adamantium Coldain Insignia Ring",
+        "text": "Escort Corbin Blackwell to Dobbin Crossaxe and keep him alive"
+      },
+      {
+        "kind": "other",
+        "note": "When Corbin Blackwell reaches (-551, -1890) he will be ambushed",
+        "npc": "Corbin Blackwell",
+        "part": "Ring 7: Adamantium Coldain Insignia Ring",
+        "text": "Keep Corbin Blackwell alive through the ambush at (-551, -1890)",
+        "warn": "Commander Bahreck, a named giant, will attack Corbin at the same time"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Rygorr Clan Snow Orcs",
+            "up": false
+          },
+          {
+            "faction": "Citizens of Froststone",
+            "up": true
+          }
+        ],
+        "kind": "kill",
+        "npc": "Ry`Gorr Basher",
+        "part": "Ring 7: Adamantium Coldain Insignia Ring",
+        "text": "Kill a Ry`Gorr Basher during the ambush"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "faction": "Claws of Veeshan",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": false
+          }
+        ],
+        "kind": "kill",
+        "npc": "Kromrif Soldier",
+        "part": "Ring 7: Adamantium Coldain Insignia Ring",
+        "text": "Kill a Kromrif Soldier during the ambush"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "faction": "Claws of Veeshan",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": false
+          }
+        ],
+        "kind": "kill",
+        "npc": "Commander Bahreck",
+        "part": "Ring 7: Adamantium Coldain Insignia Ring",
+        "text": "Kill Commander Bahreck"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "faction": "Dain Frostreaver IV",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Mithril Coldain Insignia Ring"
+          }
+        ],
+        "kind": "give",
+        "note": "The version of Dobbin you have to give the ring to has a dark gray/black beard",
+        "npc": "Dobbin Crossaxe",
+        "part": "Ring 7: Adamantium Coldain Insignia Ring",
+        "receives": [
+          "Note from Corbin"
+        ],
+        "text": "Hand the Mithril Coldain Insignia Ring to Dobbin Crossaxe",
+        "warn": "Giving the ring to the red-bearded version will result in losing your ring"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "faction": "Dain Frostreaver IV",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Note from Corbin"
+          }
+        ],
+        "kind": "give",
+        "npc": "Garadain Glacierbane",
+        "part": "Ring 7: Adamantium Coldain Insignia Ring",
+        "receives": [
+          "Adamantium Coldain Insignia Ring"
+        ],
+        "text": "Give the Note from Corbin to Garadain Glacierbane"
+      },
+      {
+        "kind": "other",
+        "note": "See the Ring 8 Server Roll for the current Ring 8 Server Roll times",
+        "part": "Ring 8: Velium Coldain Insignia Ring *CAN FAIL AND LOSE RING*",
+        "role": "action",
+        "text": "Win the daily /random 1000 roll for Ring 8"
+      },
+      {
+        "kind": "talk",
+        "npc": "Garadain Glacierbane",
+        "part": "Ring 8: Velium Coldain Insignia Ring *CAN FAIL AND LOSE RING*",
+        "say": "I am ready.",
+        "text": "Say 'I am ready.' to Garadain Glacierbane"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "faction": "Dain Frostreaver IV",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Adamantium Coldain Insignia Ring"
+          }
+        ],
+        "kind": "give",
+        "npc": "Garadain Glacierbane",
+        "part": "Ring 8: Velium Coldain Insignia Ring *CAN FAIL AND LOSE RING*",
+        "receives": [
+          "Marching Orders"
+        ],
+        "text": "Give Garadain Glacierbane your Adamantium Coldain Insignia Ring and receive the Marching Orders",
+        "warn": "you only get ONE chance to complete it successfully"
+      },
+      {
+        "gives": [
+          {
+            "item": "Marching Orders"
+          }
+        ],
+        "kind": "give",
+        "note": "a 24 hour spawn; she eats any more marching orders given to her after she respawns and starts walking",
+        "npc": "Gloradin Coldheart",
+        "part": "Ring 8: Velium Coldain Insignia Ring *CAN FAIL AND LOSE RING*",
+        "text": "Hand Gloradin Coldheart the Marching Orders to start the war",
+        "warn": "Once the Marching Orders are handed in, the event starts, and there is no way to stop it"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Rygorr Clan Snow Orcs",
+            "up": false
+          },
+          {
+            "faction": "Citizens of Froststone",
+            "up": true
+          }
+        ],
+        "kind": "kill",
+        "note": "a minute or two after you hand in the Marching Orders, the special version spawns near the fort's entrance",
+        "npc": "Chief Ry`Gorr",
+        "part": "Ring 8: Velium Coldain Insignia Ring *CAN FAIL AND LOSE RING*",
+        "receives": [
+          "Chief Ry`Gorr's Head"
+        ],
+        "text": "Kill Chief Ry`Gorr and loot Chief Ry`Gorr's Head"
+      },
+      {
+        "factions": [
+          {
+            "faction": "Coldain",
+            "up": true
+          },
+          {
+            "faction": "Dain Frostreaver IV",
+            "up": true
+          },
+          {
+            "faction": "Kromzek",
+            "up": false
+          },
+          {
+            "faction": "Kromrif",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "item": "Chief Ry`Gorr's Head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Garadain Glacierbane",
+        "part": "Ring 8: Velium Coldain Insignia Ring *CAN FAIL AND LOSE RING*",
+        "receives": [
+          "Velium Coldain Insignia Ring"
+        ],
+        "text": "Wait for Garadain Glacierbane to shout CHARGE!, then give him Chief Ry`Gorr's Head",
+        "warn": "If you do, you'll lose the head and fail the quest"
+      },
+      {
+        "kind": "talk",
+        "note": "The Royal Court must be in session; starts around 8 AM",
+        "npc": "Seneschal Aldikar",
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "receives": [
+          "Traitor's Bane Box"
+        ],
+        "say": "I will accept this task",
+        "text": "Say 'I will accept this task' to Seneschal Aldikar"
+      },
+      {
+        "kind": "kill",
+        "note": "spawns in the small tower outside the northwest corner of the Ry`Gorr Keep",
+        "npc": "Rodrick Tardok",
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "receives": [
+          "Dirk of the Traitor"
+        ],
+        "text": "Kill Rodrick Tardok for the Dirk of the Traitor",
+        "zone": "Eastern Wastes"
+      },
+      {
+        "kind": "kill",
+        "note": "(-5900, +3700), in a cave almost due south of the druid/wizard ring",
+        "npc": "Murdrick Tardok",
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "receives": [
+          "Murdrick's head",
+          "Murdrick's Plan"
+        ],
+        "text": "Kill Murdrick Tardok for Murdrick's head",
+        "warn": "If you attack him before he finishes the dialogue, he'll despawn",
+        "zone": "Great Divide"
+      },
+      {
+        "kind": "craft",
+        "needs": [
+          {
+            "item": "Bottle"
+          },
+          {
+            "item": "Iceball"
+          },
+          {
+            "item": "Ice Wyvern Stinger"
+          },
+          {
+            "item": "Arctic Mussels"
+          },
+          {
+            "item": "Seahorse Scales"
+          },
+          {
+            "item": "Runed Sea Shell"
+          },
+          {
+            "item": "Mind Melt"
+          }
+        ],
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "receives": [
+          "Tainted Avalanche Ale"
+        ],
+        "text": "Make a Tainted Avalanche Ale (brewing trivial 248)"
+      },
+      {
+        "kind": "kill",
+        "note": "the person doing the quest does not need to hand in the Ale",
+        "npc": "Captain Berradin",
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "receives": [
+          "Berradin's head",
+          "Letter to Peffin"
+        ],
+        "text": "Kill Captain Berradin after handing him the Tainted Avalanche Ale; loot Berradin's head",
+        "warn": "Bodyguard Nergan, Bodyguard Persevil, and Bodyguard Stoneberg WILL help him",
+        "zone": "Eastern Wastes"
+      },
+      {
+        "gives": [
+          {
+            "item": "Letter to Peffin"
+          }
+        ],
+        "kind": "give",
+        "note": "in the giant fort; she is invisible",
+        "npc": "Peffin Ambersnow",
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "text": "Hand the Letter to Peffin to Peffin Ambersnow",
+        "warn": "Three Kromrif Elite giants spawn inside the hut and will attack you immediately",
+        "zone": "Eastern Wastes"
+      },
+      {
+        "kind": "kill",
+        "npc": "Peffin Ambersnow",
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "receives": [
+          "Peffin's head",
+          "Letter to Doldigun"
+        ],
+        "text": "Kill Peffin Ambersnow and loot her head and a Letter to Doldigun",
+        "warn": "Getting into Melee range is not advised",
+        "zone": "Eastern Wastes"
+      },
+      {
+        "kind": "talk",
+        "note": "in Iceshard Manor at (-850, +1150)",
+        "npc": "Doldigun Steinwielder",
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "say": "The Dain shall be slain for the peace we must obtain",
+        "text": "Stand on the throne in Iceshard Manor and say the phrase to spawn Doldigun Steinwielder",
+        "zone": "Kael Drakkel"
+      },
+      {
+        "gives": [
+          {
+            "item": "Letter to Doldigun"
+          }
+        ],
+        "kind": "give",
+        "npc": "Doldigun Steinwielder",
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "receives": [
+          "Ring of the Coldain Council"
+        ],
+        "text": "Hand the Letter to Doldigun to Doldigun Steinwielder",
+        "zone": "Kael Drakkel"
+      },
+      {
+        "kind": "kill",
+        "note": "Doldigun respawns when the giant named Valorankt Zekkin dies",
+        "npc": "Valorankt Zekkin",
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "text": "Kill Valorankt Zekkin so Doldigun Steinwielder respawns",
+        "zone": "Kael Drakkel"
+      },
+      {
+        "kind": "kill",
+        "note": "He does not seem to spawn if the giants are up",
+        "npc": "Doldigun Steinwielder",
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "receives": [
+          "Doldigun's head"
+        ],
+        "text": "Aggro Doldigun Steinwielder quickly, kill him and loot Doldigun's head",
+        "warn": "If you attack him, he runs and two guards show up",
+        "zone": "Kael Drakkel"
+      },
+      {
+        "gives": [
+          {
+            "item": "Ring of the Coldain Council"
+          }
+        ],
+        "kind": "give",
+        "note": "at approximate location +540, -25, 65 in Dain Frostreaver IV's room",
+        "npc": "Councilor Juliash Lockhear",
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "text": "Hand the Ring of the Coldain Council to Councilor Juliash Lockhear",
+        "zone": "Icewell Keep"
+      },
+      {
+        "kind": "kill",
+        "npc": "Councilor Juliash Lockhear",
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "receives": [
+          "Juliah's Head"
+        ],
+        "text": "Kill Councilor Juliash Lockhear and loot Juliah's Head",
+        "warn": "You must kill her within 10 minutes or she will despawn and you must start Ring 9 over",
+        "zone": "Icewell Keep"
+      },
+      {
+        "kind": "craft",
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "receives": [
+          "Box of the Guilty"
+        ],
+        "text": "In the Traitor's Bane Box, combine the five heads and the Dirk of the Traitor"
+      },
+      {
+        "gate": {
+          "faction": "Dain Frostreaver IV",
+          "standing": "Dubious",
+          "text": "(Confirmed dubious faction turn in works)"
+        },
+        "gives": [
+          {
+            "item": "Box of the Guilty"
+          },
+          {
+            "item": "Velium Coldain Insignia Ring"
+          }
+        ],
+        "kind": "give",
+        "npc": "Dain Frostreaver IV",
+        "part": "Ring 9: Coldain Hero's Insignia Ring",
+        "receives": [
+          "Coldain Hero's Insignia Ring",
+          "Dirk of the Dain"
+        ],
+        "text": "Give the Box of the Guilty and the Velium Coldain Insignia Ring to Dain Frostreaver IV",
+        "zone": "Icewell Keep"
+      },
+      {
+        "gives": [
+          {
+            "item": "Dirk of the Dain"
+          }
+        ],
+        "kind": "give",
+        "note": "he will give it back",
+        "npc": "Dain Frostreaver IV",
+        "part": "Ring 10: Ring of Dain Frostreaver IV",
+        "text": "Give the Dirk of the Dain to Dain Frostreaver IV"
+      },
+      {
+        "kind": "talk",
+        "note": "You MUST say the phrase AFTER Dain says, Can I count on your help, outlander?",
+        "npc": "Dain Frostreaver IV",
+        "part": "Ring 10: Ring of Dain Frostreaver IV",
+        "receives": [
+          "Declaration of War"
+        ],
+        "say": "You can count on my help",
+        "text": "Say 'You can count on my help.' to Dain Frostreaver IV",
+        "warn": "DO NOT HAND DAIN YOUR RING 9!! AT NO POINT IS RING 9 EVER HANDED TO DAIN!!"
+      },
+      {
+        "gives": [
+          {
+            "item": "Declaration of War"
+          },
+          {
+            "item": "Coldain Hero's Insignia Ring"
+          }
+        ],
+        "kind": "give",
+        "note": "in a guard tower at -1080, +140; he returns the ring",
+        "npc": "Sentry Badain",
+        "part": "Ring 10: Ring of Dain Frostreaver IV",
+        "text": "Hand the Declaration of War and the Coldain Hero's Insignia Ring to Sentry Badain",
+        "zone": "Great Divide"
+      },
+      {
+        "kind": "other",
+        "npc": "Sentry Badain",
+        "part": "Ring 10: Ring of Dain Frostreaver IV",
+        "text": "Follow Sentry Badain to a circle of dwarves and wait until he walks off towards Thurgadin and despawns",
+        "zone": "Great Divide"
+      },
+      {
+        "gives": [
+          {
+            "item": "Coldain Hero's Insignia Ring"
+          }
+        ],
+        "kind": "give",
+        "npc": "Seneschal Aldikar",
+        "part": "Ring 10: Ring of Dain Frostreaver IV",
+        "receives": [
+          "Coldain Hero's Insignia Ring",
+          "Orders of engagement"
+        ],
+        "text": "Wait for Seneschal Aldikar to finish speaking, then give him your Coldain Hero's Insignia Ring"
+      },
+      {
+        "gives": [
+          {
+            "item": "Orders of engagement"
+          }
+        ],
+        "kind": "give",
+        "note": "the non-Thurgadin version",
+        "npc": "Zrelik the Scout",
+        "part": "Ring 10: Ring of Dain Frostreaver IV",
+        "text": "Give the Orders of engagement to Zrelik the Scout"
+      },
+      {
+        "kind": "other",
+        "part": "Ring 10: Ring of Dain Frostreaver IV",
+        "role": "action",
+        "text": "Win the war"
+      },
+      {
+        "gives": [
+          {
+            "item": "Coldain Hero's Insignia Ring"
+          },
+          {
+            "item": "Narandi's head"
+          }
+        ],
+        "kind": "give",
+        "npc": "Seneschal Aldikar",
+        "part": "Ring 10: Ring of Dain Frostreaver IV",
+        "receives": [
+          "Ring of Dain Frostreaver IV"
+        ],
+        "text": "Turn in the Coldain Hero's Insignia Ring and Narandi's head to Seneschal Aldikar"
+      }
+    ]
+  },
+  "reason": "format",
+  "reviewedAt": "2026-12-05",
+  "rulesHash": "d4398b0d7693",
+  "signals": [
+    "proseSteps",
+    "uncoveredHandIn",
+    "unaccountedItems",
+    "factionWordNoGate"
+  ],
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Restore the item links in the Checklist lines (e.g. 'Craft a [[Coldain Hunting Blanket]]'). State whether handing in [[Chief Ry`Gorr's Head]] despawns Garadain (9/14/2015 note) or is safe after CHARGE. Spell Sentry Badain or Badian one way. Say where Narandi's head comes from."
+}

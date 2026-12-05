@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The page says you get one of six tickets but not how one is picked. Jail Clerk is spelled Maryl in dialogue and Meryl in the prose; the prose form is used. The page says Highpass Hold lottery in one line and Highkeep lottery elsewhere. The gold amounts are not stated. The page calls this a sub-quest of Princess Lenya but does not say it is required first. The page says turn-ins can be done at dubious faction; no minimum is written as a gate.",
+  "note": "A turn-in of four Orc Pawn Pick yields one of six Lottery Tickets; the page does not say which one, so receives lists all six. The lead-in names Jail Clerk Meryl; the dialogue names Jail Clerk Maryl. The step uses Maryl. Treasurer Lynn hands back tickets 14001, 14350, 15601 and 15602 ('you can have it back'); the page lists them as alternatives in one line and does not say what the hand-in gives. The dubious line names no faction, so the gate names none.",
   "override": {
     "giverLoc": {
       "x": -456,
@@ -35,6 +35,17 @@
     ],
     "steps": [
       {
+        "id": "6c0f7d5e",
+        "kind": "talk",
+        "note": "in Hallard's Resales, located on the left at the top of the ramp down to the \"bad\" part of East Freeport",
+        "npc": "Tohsan Hallard",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "What special offer?",
+        "text": "Say 'What special offer?' to Tohsan Hallard",
+        "zone": "Freeport"
+      },
+      {
         "factions": [
           {
             "faction": "Coalition of Tradefolk Ill",
@@ -59,10 +70,10 @@
             "item": "Orc Pawn Pick"
           }
         ],
-        "id": "92b97995",
+        "id": "b60adfa1",
         "kind": "give",
         "npc": "Tohsan Hallard",
-        "order": 0,
+        "order": 1,
         "part": "Walkthrough",
         "receives": [
           "Lottery Ticket # 14001",
@@ -72,28 +83,24 @@
           "Lottery Ticket # 15602",
           "Lottery Ticket # 16568"
         ],
-        "text": "Turn in four Orc Pawn Picks to Tohsan Hallard",
-        "zone": "East Freeport"
+        "text": "Turn in four Orc Pawn Pick to Tohsan Hallard"
       },
       {
-        "id": "8dd0f1cf",
+        "id": "80d2938f",
         "kind": "talk",
-        "npc": "Jail Clerk Meryl",
-        "order": 1,
-        "part": "Walkthrough",
-        "text": "Ask Jail Clerk Meryl about the Highkeep lottery",
-        "zone": "High Keep"
-      },
-      {
-        "id": "205614fe",
-        "kind": "talk",
-        "npc": "Treasurer Lynn",
+        "npc": "Jail Clerk Maryl",
+        "optional": true,
         "order": 2,
         "part": "Walkthrough",
-        "text": "Ask Treasurer Lynn about the Highkeep lottery (on hold)",
+        "say": "What highkeep lottery?",
+        "text": "Say 'What highkeep lottery?' to Jail Clerk Maryl",
         "zone": "High Keep"
       },
       {
+        "gate": {
+          "standing": "Dubious",
+          "text": "The turn-in of lottery tickets can be done with dubious faction."
+        },
         "gives": [
           {
             "item": "Lottery Ticket # 14001"
@@ -108,35 +115,44 @@
             "item": "Lottery Ticket # 15602"
           }
         ],
-        "id": "6ae700e2",
+        "id": "e8b9e908",
         "kind": "give",
+        "note": "Treasurer Lynn is found nearby",
         "npc": "Treasurer Lynn",
         "order": 3,
         "part": "Walkthrough",
-        "text": "Turn in the losing tickets to Treasurer Lynn; she returns them",
+        "text": "Hand Treasurer Lynn one of Lottery Ticket # 14001, 14350, 15601 or 15602",
         "zone": "High Keep"
       },
       {
+        "gate": {
+          "standing": "Dubious",
+          "text": "The turn-in of lottery tickets can be done with dubious faction."
+        },
         "gives": [
           {
             "item": "Lottery Ticket # 15600"
           }
         ],
-        "id": "0c400c2f",
+        "id": "718de281",
         "kind": "give",
         "npc": "Treasurer Lynn",
         "order": 4,
         "part": "Walkthrough",
-        "text": "Turn in Lottery Ticket # 15600 (the runner-up ticket) to Treasurer Lynn for the reward",
+        "text": "Hand Treasurer Lynn Lottery Ticket # 15600",
         "zone": "High Keep"
       },
       {
+        "gate": {
+          "standing": "Dubious",
+          "text": "The turn-in of lottery tickets can be done with dubious faction."
+        },
         "gives": [
           {
             "item": "Lottery Ticket # 16568"
           }
         ],
-        "id": "a968187c",
+        "id": "d573c7bb",
         "kind": "give",
         "npc": "Treasurer Lynn",
         "order": 5,
@@ -144,7 +160,7 @@
         "receives": [
           "Highkeep Royal Suite"
         ],
-        "text": "Turn in Lottery Ticket # 16568 (the winning ticket) to Treasurer Lynn for the royal suite key",
+        "text": "Hand Treasurer Lynn Lottery Ticket # 16568",
         "zone": "High Keep"
       }
     ]
@@ -186,14 +202,21 @@
     "pageRev": 124374,
     "prereqQuests": [],
     "problems": [
-      "The page says you get one of six tickets but not how one is picked.",
-      "Jail Clerk is spelled Maryl in dialogue and Meryl in the prose; the prose form is used.",
-      "The page says Highpass Hold lottery in one line and Highkeep lottery elsewhere.",
-      "The gold amounts are not stated.",
-      "The page calls this a sub-quest of Princess Lenya but does not say it is required first.",
-      "The page says turn-ins can be done at dubious faction; no minimum is written as a gate."
+      "A turn-in of four Orc Pawn Pick yields one of six Lottery Tickets; the page does not say which one, so receives lists all six.",
+      "The lead-in names Jail Clerk Meryl; the dialogue names Jail Clerk Maryl. The step uses Maryl.",
+      "Treasurer Lynn hands back tickets 14001, 14350, 15601 and 15602 ('you can have it back'); the page lists them as alternatives in one line and does not say what the hand-in gives.",
+      "The dubious line names no faction, so the gate names none."
     ],
     "steps": [
+      {
+        "kind": "talk",
+        "note": "in Hallard's Resales, located on the left at the top of the ramp down to the \"bad\" part of East Freeport",
+        "npc": "Tohsan Hallard",
+        "part": "Walkthrough",
+        "say": "What special offer?",
+        "text": "Say 'What special offer?' to Tohsan Hallard",
+        "zone": "Freeport"
+      },
       {
         "factions": [
           {
@@ -230,24 +253,22 @@
           "Lottery Ticket # 15602",
           "Lottery Ticket # 16568"
         ],
-        "text": "Turn in four Orc Pawn Picks to Tohsan Hallard",
-        "zone": "East Freeport"
+        "text": "Turn in four Orc Pawn Pick to Tohsan Hallard"
       },
       {
         "kind": "talk",
-        "npc": "Jail Clerk Meryl",
+        "npc": "Jail Clerk Maryl",
+        "optional": true,
         "part": "Walkthrough",
-        "text": "Ask Jail Clerk Meryl about the Highkeep lottery",
+        "say": "What highkeep lottery?",
+        "text": "Say 'What highkeep lottery?' to Jail Clerk Maryl",
         "zone": "High Keep"
       },
       {
-        "kind": "talk",
-        "npc": "Treasurer Lynn",
-        "part": "Walkthrough",
-        "text": "Ask Treasurer Lynn about the Highkeep lottery (on hold)",
-        "zone": "High Keep"
-      },
-      {
+        "gate": {
+          "standing": "Dubious",
+          "text": "The turn-in of lottery tickets can be done with dubious faction."
+        },
         "gives": [
           {
             "item": "Lottery Ticket # 14001"
@@ -263,12 +284,17 @@
           }
         ],
         "kind": "give",
+        "note": "Treasurer Lynn is found nearby",
         "npc": "Treasurer Lynn",
         "part": "Walkthrough",
-        "text": "Turn in the losing tickets to Treasurer Lynn; she returns them",
+        "text": "Hand Treasurer Lynn one of Lottery Ticket # 14001, 14350, 15601 or 15602",
         "zone": "High Keep"
       },
       {
+        "gate": {
+          "standing": "Dubious",
+          "text": "The turn-in of lottery tickets can be done with dubious faction."
+        },
         "gives": [
           {
             "item": "Lottery Ticket # 15600"
@@ -277,10 +303,14 @@
         "kind": "give",
         "npc": "Treasurer Lynn",
         "part": "Walkthrough",
-        "text": "Turn in Lottery Ticket # 15600 (the runner-up ticket) to Treasurer Lynn for the reward",
+        "text": "Hand Treasurer Lynn Lottery Ticket # 15600",
         "zone": "High Keep"
       },
       {
+        "gate": {
+          "standing": "Dubious",
+          "text": "The turn-in of lottery tickets can be done with dubious faction."
+        },
         "gives": [
           {
             "item": "Lottery Ticket # 16568"
@@ -292,14 +322,13 @@
         "receives": [
           "Highkeep Royal Suite"
         ],
-        "text": "Turn in Lottery Ticket # 16568 (the winning ticket) to Treasurer Lynn for the royal suite key",
+        "text": "Hand Treasurer Lynn Lottery Ticket # 16568",
         "zone": "High Keep"
       }
-    ],
-    "wikiFix": "Add a Checklist section: the four-pick turn-in, the ticket turn-ins to Treasurer Lynn with High Keep as zone, and the winning-ticket hand-in."
+    ]
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "25d6d9645b70",
   "signals": [
     "uncoveredHandIn",
@@ -316,10 +345,9 @@
       "item \"Lottery Ticket # 15600\": not in our data",
       "item \"Lottery Ticket # 15601\": not in our data",
       "item \"Lottery Ticket # 15602\": not in our data",
-      "item \"Lottery Ticket # 16568\": not in our data",
-      "npc \"Jail Clerk Meryl\": not in our data"
+      "item \"Lottery Ticket # 16568\": not in our data"
     ]
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section: the four-pick turn-in, the ticket turn-ins to Treasurer Lynn with High Keep as zone, and the winning-ticket hand-in."
+  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
 }

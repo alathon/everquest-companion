@@ -4,7 +4,7 @@
 // Plan: docs/community/plans/2026-12-04-pets-tab.md. Fork issue #18.
 
 import { useMemo, useState, type JSX } from 'react'
-import { Box, Button, CircularProgress, Link, MenuItem, Stack, TextField, Typography } from '@mui/material'
+import { Box, Button, CircularProgress, Link, MenuItem, Stack, Tab, Tabs, TextField, Typography } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { EQUIP_SLOTS, type EquipSlot } from '@shared/planner/types'
 import { wikiPageUrl } from '@shared/wiki'
@@ -16,6 +16,8 @@ import { PetsYour } from './PetsYour'
 import { PetsPlan } from './PetsPlan'
 import { PetsStorage } from './PetsStorage'
 import { PetsWish } from './PetsWish'
+import { PetsExaltations, PetsFacts } from './PetsFacts'
+import { useRawPref } from '../combat/useCombatPrefs'
 import { usePets } from './usePets'
 
 /** The tab's doors out: pet buffs, the pet's damage on Combat, the Pet Guide. */
@@ -57,8 +59,19 @@ function SearchBar({ f, setF }: { f: PetsFilter; setF: (f: PetsFilter) => void }
   )
 }
 
+type Section = 'gear' | 'facts' | 'exalt'
+const SECTIONS: readonly [Section, string][] = [['gear', 'Gear'], ['facts', 'Pet facts'], ['exalt', 'Exaltations (later)']]
+
+/** The section in view, remembered; anything unknown reads as Gear. */
+function useSection(): [Section, (s: Section) => void] {
+  const [raw, setRaw] = useRawPref('eq.pets.section')
+  const s: Section = raw === 'facts' || raw === 'exalt' ? raw : 'gear'
+  return [s, (v) => setRaw(v)]
+}
+
 export default function PetsView({ routing }: { routing?: AppRouting }): JSX.Element {
   const d = usePets()
+  const [section, setSection] = useSection()
   const [filter, setFilter] = useState<PetsFilter>({ query: '', slot: 'ALL' })
   const nav = useMemo<PetsNav>(
     () => (routing ? { openLoot: routing.openLoot, openView: routing.openViewBack, openMob: routing.openMob, openZone: routing.openMapZone } : {}),
@@ -81,13 +94,24 @@ export default function PetsView({ routing }: { routing?: AppRouting }): JSX.Ele
           {!d.ready && <CircularProgress size={14} />}
           <OutLinks nav={nav} />
         </Stack>
-        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 460px), 1fr))', gap: 2, alignItems: 'start' }}>
-          <PetsYour d={d} />
-          <PetsPlan d={d} />
-        </Box>
-        <SearchBar f={filter} setF={setFilter} />
-        <PetsStorage d={d} filter={filter} />
-        <PetsWish d={d} filter={filter} />
+        <Tabs value={section} onChange={(_, v: Section) => setSection(v)} sx={{ minHeight: 36, borderBottom: 1, borderColor: 'divider' }}>
+          {SECTIONS.map(([id, label]) => (
+            <Tab key={id} value={id} label={label} data-testid={`pets-section-${id}`} sx={{ minHeight: 36, py: 0.5 }} />
+          ))}
+        </Tabs>
+        {section === 'gear' && (
+          <>
+            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 460px), 1fr))', gap: 2, alignItems: 'start' }}>
+              <PetsYour d={d} />
+              <PetsPlan d={d} />
+            </Box>
+            <SearchBar f={filter} setF={setFilter} />
+            <PetsStorage d={d} filter={filter} />
+            <PetsWish d={d} filter={filter} />
+          </>
+        )}
+        {section === 'facts' && <PetsFacts d={d} />}
+        {section === 'exalt' && <PetsExaltations />}
       </Box>
     </PetsNavContext.Provider>
   )

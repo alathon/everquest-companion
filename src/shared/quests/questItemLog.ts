@@ -41,6 +41,8 @@ export interface QuestItemLogEntry {
   quest: string
   /** `#rrggbb`: the alert's banner colour */
   color: string
+  /** an epic keep list line (2026-12-04): the epic's quest page, which the Event log links */
+  page?: string
 }
 
 export interface QuestItemLog {
@@ -61,9 +63,9 @@ export function questItemAlertFor(defs: readonly Pick<AlertDef, 'enabled' | 'tri
 }
 
 /** The line a warning writes, in its alert's colour. `seq` keeps two lines of one millisecond apart. */
-export function questItemLogEntry(w: Pick<QuestItemWarning, 'signal' | 'short' | 'quest'>, alert: Pick<AlertDef, 'bannerColor'>, ts: number, seq: number): QuestItemLogEntry {
+export function questItemLogEntry(w: Pick<QuestItemWarning, 'signal' | 'short' | 'quest' | 'page'>, alert: Pick<AlertDef, 'bannerColor'>, ts: number, seq: number): QuestItemLogEntry {
   const named = alert.bannerColor !== undefined && alert.bannerColor !== 'default' ? alert.bannerColor : SIGNAL_COLOR[w.signal]
-  return { id: `${String(ts)}:${String(seq)}`, ts, signal: w.signal, line: w.short, quest: w.quest, color: ALERT_BANNER_COLOR_HEX[named] }
+  return { id: `${String(ts)}:${String(seq)}`, ts, signal: w.signal, line: w.short, quest: w.quest, color: ALERT_BANNER_COLOR_HEX[named], ...(w.page === undefined ? {} : { page: w.page }) }
 }
 
 /** The list with one more line, the oldest dropped past the cap; another character's lines go first. */
@@ -78,6 +80,9 @@ export const freshQuestItemLog = (character: string | undefined): QuestItemLog =
 const SIGNALS = new Set<string>(['questItemKeep', 'questItemOffer', 'questItemLost'])
 const HEX = /^#[0-9a-f]{6}$/i
 
+/** An epic line's page, when the stored line has one. */
+const pageOf = (v: unknown): { page?: string } => (typeof v === 'string' && v !== '' ? { page: v } : {})
+
 function readEntry(v: unknown): QuestItemLogEntry | null {
   if (typeof v !== 'object' || v === null) return null
   const o = v as Record<string, unknown>
@@ -85,7 +90,7 @@ function readEntry(v: unknown): QuestItemLogEntry | null {
   if (typeof o.signal !== 'string' || !SIGNALS.has(o.signal)) return null
   const signal = o.signal as QuestItemSignal
   const color = typeof o.color === 'string' && HEX.test(o.color) ? o.color : ALERT_BANNER_COLOR_HEX[SIGNAL_COLOR[signal]]
-  return { id: o.id, ts: o.ts, signal, line: o.line, quest: typeof o.quest === 'string' ? o.quest : '', color }
+  return { id: o.id, ts: o.ts, signal, line: o.line, quest: typeof o.quest === 'string' ? o.quest : '', color, ...pageOf(o.page) }
 }
 
 /** What the main window last wrote; anything unreadable is the empty list. */

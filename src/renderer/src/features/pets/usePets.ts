@@ -3,7 +3,7 @@
 // loadout, the level, the pet spell ranks the log saw, and the tab's saved choices. The
 // derivations are in shared/pets/.
 
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { CharacterSnap } from '@shared/types'
 import type { PetGearRead } from '@shared/characterTypes'
 import type { ClassAbbr } from '@shared/classCombo'
@@ -29,8 +29,16 @@ function parse(raw: string | null): unknown {
   }
 }
 
+/** One live pet of yours, as the combat engine names it. */
+export interface OwnPet {
+  name: string
+  kind: 'summoned' | 'charmed'
+}
+
 export interface PetsData {
   character: string | null
+  /** your live claimed pets by name; empty when none is claimed yet */
+  pets: OwnPet[]
   level: number | null
   mine: ClassAbbr[]
   gear: PetGearRead | null
@@ -65,9 +73,40 @@ function useKeptGear(who: CharacterSnap | null): PetGearRead | null {
   return gear
 }
 
+/**
+ * Your live pets' names, read once from the combat snapshot when the tab opens, again when a new
+ * check lands and when the window gets focus: pet names change only on a summon, so the tab does
+ * not poll the meter.
+ */
+function useOwnPets(again: number | undefined): OwnPet[] {
+  const [pets, setPets] = useState<OwnPet[]>([])
+  const [focus, setFocus] = useState(0)
+  useEffect(() => {
+    const onFocus = (): void => setFocus((n) => n + 1)
+    window.addEventListener('focus', onFocus)
+    return () => window.removeEventListener('focus', onFocus)
+  }, [])
+  useEffect(() => {
+    let alive = true
+    window.eq
+      .getCombatSnapshot({ maxSegments: 1 })
+      .then((s) => {
+        if (alive) setPets(s.ownPets ?? [])
+      })
+      .catch(() => {
+        /* no engine yet: no names, the list says so */
+      })
+    return () => {
+      alive = false
+    }
+  }, [again, focus])
+  return pets
+}
+
 export function usePets(): PetsData {
   const who = useModule<CharacterSnap>('character')
   const gear = useKeptGear(who)
+  const pets = useOwnPets(gear?.ts)
   const combo = useComboSnap()
   const ranks = useObservedSpellRanks()
   const { sheet, ready: sheetReady } = useCharacterSheet()
@@ -91,6 +130,7 @@ export function usePets(): PetsData {
   const [includeWorn, setIncludeWorn] = useBoolPref('eq.pets.includeWorn', false)
   return {
     character: who?.character?.name ?? null,
+    pets,
     level,
     mine,
     gear,

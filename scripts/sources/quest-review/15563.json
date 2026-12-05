@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The Anehan run hands in Jusean's Report Request, which step 3 already gave to Behroe; the page does not say whether Jusean gives a second request. Quinon has no steps: the page ends 'Need dialogues, faction hits, and quest items for Quinon.'",
+  "note": "Anehan's section says to give Jusean's Report Request, but no step says where the player gets a second request (the first went to Behroe). Quinon's dialogue, faction hits and quest items are missing; the page says 'Need dialogues, faction hits, and quest items for Quinon.' The two requests identify differently (Dock Watch Report Request, North Gate Watch Report Request); read as one item name.",
   "override": {
     "handIns": [
       {
@@ -21,7 +21,7 @@
     ],
     "steps": [
       {
-        "id": "39fc0110",
+        "id": "f2653da0",
         "kind": "talk",
         "npc": "Jusean Evanesque",
         "order": 0,
@@ -29,16 +29,7 @@
         "receives": [
           "Jusean's Report Request"
         ],
-        "text": "Hail Jusean Evanesque and ask about the watch reports; he gives Jusean's Report Request",
-        "zone": "South Qeynos"
-      },
-      {
-        "id": "2d230997",
-        "kind": "talk",
-        "npc": "Behroe Dlexon",
-        "order": 1,
-        "part": "Walkthrough",
-        "text": "Hail Behroe Dlexon at the docks",
+        "text": "Talk to Jusean Evanesque about the watch reports",
         "zone": "South Qeynos"
       },
       {
@@ -69,15 +60,15 @@
             "item": "Jusean's Report Request"
           }
         ],
-        "id": "82f35b5e",
+        "id": "1daba8f0",
         "kind": "give",
         "npc": "Behroe Dlexon",
-        "order": 2,
+        "order": 1,
         "part": "Walkthrough",
         "receives": [
           "Behroe's Report"
         ],
-        "text": "Give Jusean's Report Request to Behroe Dlexon; he gives Behroe's Report",
+        "text": "Give Jusean's Report Request to Behroe Dlexon",
         "zone": "South Qeynos"
       },
       {
@@ -108,21 +99,13 @@
             "item": "Behroe's Report"
           }
         ],
-        "id": "76d72904",
+        "id": "80366b1d",
         "kind": "give",
+        "note": "You receive 11 copper from Jusean Evanesque.",
         "npc": "Jusean Evanesque",
-        "order": 3,
+        "order": 2,
         "part": "Walkthrough",
-        "text": "Give Behroe's Report to Jusean Evanesque",
-        "zone": "South Qeynos"
-      },
-      {
-        "id": "f76b70ff",
-        "kind": "talk",
-        "npc": "Anehan Treol",
-        "order": 4,
-        "part": "Walkthrough",
-        "text": "Hail Anehan Treol, who wanders between the docks and the Lion's Mane Inn",
+        "text": "Bring Behroe's Report back to Jusean Evanesque",
         "zone": "South Qeynos"
       },
       {
@@ -149,15 +132,16 @@
             "item": "Jusean's Report Request"
           }
         ],
-        "id": "54b0d062",
+        "id": "0fc81d50",
         "kind": "give",
+        "note": "Anehan Treol wanders between the docks and the Lion's Mane Inn.",
         "npc": "Anehan Treol",
-        "order": 5,
+        "order": 3,
         "part": "Walkthrough",
         "receives": [
           "Anehan's Report"
         ],
-        "text": "Give Jusean's Report Request to Anehan Treol; he gives Anehan's Report",
+        "text": "Give Jusean's Report Request to Anehan Treol",
         "zone": "South Qeynos"
       },
       {
@@ -188,34 +172,26 @@
             "item": "Anehan's Report"
           }
         ],
-        "id": "fee589ff",
+        "id": "645ea0d3",
         "kind": "give",
+        "note": "You receive 10 copper from Jusean Evanesque.",
         "npc": "Jusean Evanesque",
-        "order": 6,
+        "order": 4,
         "part": "Walkthrough",
-        "text": "Give Anehan's Report to Jusean Evanesque",
+        "text": "Bring Anehan's Report back to Jusean Evanesque",
         "zone": "South Qeynos"
       },
       {
-        "id": "b09545f1",
+        "id": "6e390c15",
         "kind": "talk",
         "npc": "Jusean Evanesque",
-        "order": 7,
+        "order": 5,
         "part": "Walkthrough",
         "receives": [
           "Jusean's Report Request"
         ],
-        "text": "Hail Jusean Evanesque again and ask about Leanon and Quinon; he gives Jusean's Report Request for the North Gate",
+        "text": "Talk to Jusean Evanesque about the North Gate reports",
         "zone": "South Qeynos"
-      },
-      {
-        "id": "7ac2c8cb",
-        "kind": "talk",
-        "npc": "Leanon Ruksey",
-        "order": 8,
-        "part": "Walkthrough",
-        "text": "Go up the stairs on the North Gate wall and hail Leanon Ruksey",
-        "zone": "North Qeynos"
       },
       {
         "factions": [
@@ -245,15 +221,16 @@
             "item": "Jusean's Report Request"
           }
         ],
-        "id": "7fa6f89b",
+        "id": "7a1ca5d3",
         "kind": "give",
+        "note": "Leanon is on top of the wall, looking out over the gate. You have to go up the stairs.",
         "npc": "Leanon Ruksey",
-        "order": 9,
+        "order": 6,
         "part": "Walkthrough",
         "receives": [
           "Leanon's Report"
         ],
-        "text": "Give Jusean's Report Request to Leanon Ruksey; he gives Leanon's Report",
+        "text": "Give Jusean's Report Request to Leanon Ruksey",
         "zone": "North Qeynos"
       },
       {
@@ -284,12 +261,13 @@
             "item": "Leanon's Report"
           }
         ],
-        "id": "7edbfcb3",
+        "id": "ed19c953",
         "kind": "give",
+        "note": "You receive 10 copper from Jusean Evanesque.",
         "npc": "Jusean Evanesque",
-        "order": 10,
+        "order": 7,
         "part": "Walkthrough",
-        "text": "Give Leanon's Report to Jusean Evanesque",
+        "text": "Bring Leanon's Report back to Jusean Evanesque",
         "zone": "South Qeynos"
       }
     ]
@@ -321,8 +299,9 @@
     "pageRev": 31175,
     "prereqQuests": [],
     "problems": [
-      "The Anehan run hands in Jusean's Report Request, which step 3 already gave to Behroe; the page does not say whether Jusean gives a second request.",
-      "Quinon has no steps: the page ends 'Need dialogues, faction hits, and quest items for Quinon.'"
+      "Anehan's section says to give Jusean's Report Request, but no step says where the player gets a second request (the first went to Behroe).",
+      "Quinon's dialogue, faction hits and quest items are missing; the page says 'Need dialogues, faction hits, and quest items for Quinon.'",
+      "The two requests identify differently (Dock Watch Report Request, North Gate Watch Report Request); read as one item name."
     ],
     "steps": [
       {
@@ -332,14 +311,7 @@
         "receives": [
           "Jusean's Report Request"
         ],
-        "text": "Hail Jusean Evanesque and ask about the watch reports; he gives Jusean's Report Request",
-        "zone": "South Qeynos"
-      },
-      {
-        "kind": "talk",
-        "npc": "Behroe Dlexon",
-        "part": "Walkthrough",
-        "text": "Hail Behroe Dlexon at the docks",
+        "text": "Talk to Jusean Evanesque about the watch reports",
         "zone": "South Qeynos"
       },
       {
@@ -376,7 +348,7 @@
         "receives": [
           "Behroe's Report"
         ],
-        "text": "Give Jusean's Report Request to Behroe Dlexon; he gives Behroe's Report",
+        "text": "Give Jusean's Report Request to Behroe Dlexon",
         "zone": "South Qeynos"
       },
       {
@@ -408,16 +380,10 @@
           }
         ],
         "kind": "give",
+        "note": "You receive 11 copper from Jusean Evanesque.",
         "npc": "Jusean Evanesque",
         "part": "Walkthrough",
-        "text": "Give Behroe's Report to Jusean Evanesque",
-        "zone": "South Qeynos"
-      },
-      {
-        "kind": "talk",
-        "npc": "Anehan Treol",
-        "part": "Walkthrough",
-        "text": "Hail Anehan Treol, who wanders between the docks and the Lion's Mane Inn",
+        "text": "Bring Behroe's Report back to Jusean Evanesque",
         "zone": "South Qeynos"
       },
       {
@@ -445,12 +411,13 @@
           }
         ],
         "kind": "give",
+        "note": "Anehan Treol wanders between the docks and the Lion's Mane Inn.",
         "npc": "Anehan Treol",
         "part": "Walkthrough",
         "receives": [
           "Anehan's Report"
         ],
-        "text": "Give Jusean's Report Request to Anehan Treol; he gives Anehan's Report",
+        "text": "Give Jusean's Report Request to Anehan Treol",
         "zone": "South Qeynos"
       },
       {
@@ -482,9 +449,10 @@
           }
         ],
         "kind": "give",
+        "note": "You receive 10 copper from Jusean Evanesque.",
         "npc": "Jusean Evanesque",
         "part": "Walkthrough",
-        "text": "Give Anehan's Report to Jusean Evanesque",
+        "text": "Bring Anehan's Report back to Jusean Evanesque",
         "zone": "South Qeynos"
       },
       {
@@ -494,15 +462,8 @@
         "receives": [
           "Jusean's Report Request"
         ],
-        "text": "Hail Jusean Evanesque again and ask about Leanon and Quinon; he gives Jusean's Report Request for the North Gate",
+        "text": "Talk to Jusean Evanesque about the North Gate reports",
         "zone": "South Qeynos"
-      },
-      {
-        "kind": "talk",
-        "npc": "Leanon Ruksey",
-        "part": "Walkthrough",
-        "text": "Go up the stairs on the North Gate wall and hail Leanon Ruksey",
-        "zone": "North Qeynos"
       },
       {
         "factions": [
@@ -533,12 +494,13 @@
           }
         ],
         "kind": "give",
+        "note": "Leanon is on top of the wall, looking out over the gate. You have to go up the stairs.",
         "npc": "Leanon Ruksey",
         "part": "Walkthrough",
         "receives": [
           "Leanon's Report"
         ],
-        "text": "Give Jusean's Report Request to Leanon Ruksey; he gives Leanon's Report",
+        "text": "Give Jusean's Report Request to Leanon Ruksey",
         "zone": "North Qeynos"
       },
       {
@@ -570,13 +532,14 @@
           }
         ],
         "kind": "give",
+        "note": "You receive 10 copper from Jusean Evanesque.",
         "npc": "Jusean Evanesque",
         "part": "Walkthrough",
-        "text": "Give Leanon's Report to Jusean Evanesque",
+        "text": "Bring Leanon's Report back to Jusean Evanesque",
         "zone": "South Qeynos"
       }
     ],
-    "wikiFix": "Write Quinon's steps (dialogue, faction hits and quest items) in the Walkthrough, as the page's last line asks."
+    "wikiFix": "Add where the second Dock Watch request comes from, and a section for Quinon."
   },
   "reason": "missing",
   "reviewedAt": "2026-12-05",
@@ -592,5 +555,5 @@
     ]
   },
   "verdict": "override",
-  "wikiFix": "Write Quinon's steps (dialogue, faction hits and quest items) in the Walkthrough, as the page's last line asks."
+  "wikiFix": "Add where the second Dock Watch request comes from, and a section for Quinon."
 }
