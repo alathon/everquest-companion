@@ -254,6 +254,11 @@ A page is a mob page only if its OWN text opens the template (indirect transclus
   combine's second), Tradeskill Ingredient (a loot line stored it in the tradeskill depot), factions with their amounts and direction, merchant status (a quote,
   a purchase, a sale), forage zones, Rampage and Flurry (`special`), the vendor value from an
   instant sale on loot (sale x 1.4 / 1.05, MEASURED.md).
+- From the log by inference: an item an NPC handed over for a keyword, the giver line under
+  `|dropsfrom` (`shared/gapNpcGifts.ts`). The game prints no give line; the say, the NPC's answer and
+  the item's first mention in a merchant's offer a minute later are what the log has (MEASURED.md,
+  "Items an NPC hands over for a keyword"), so the app fills it in marked "from your log, check before
+  saving".
 - From the game's own files at runtime (owner, 2026-10-19, for spell pages only): classes and
   levels, mana, range, cast and recast time, resist, the three messages
   (`src/main/gapSpellFacts.ts`; field map in `src/main/resist/spellsUsParse.ts`).

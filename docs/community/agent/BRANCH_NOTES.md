@@ -1213,6 +1213,26 @@ Traps
 
 ## Gaps tab (was gaps-tab, gaps-item-facts, gaps-all-characters, gaps-overlay)
 
+- 2026-12-04 An item an NPC hands over for a keyword (owner, of Librarian Kesler's books; MEASURED.md
+  "Items an NPC hands over for a keyword"). The game prints no give line, so `shared/gapNpcGifts.ts`
+  `withNpcGifts` pairs, in the renderer (`useGapsData.ts joinedSnap`, every live visit, before forced
+  quests take theirs): an Items row whose FIRST kind is `appraised` or `offered` and no `questFacts.givenBy`,
+  with the snapshot's `talks` (gaps_exchanges.rs), by the words its name shares with a say answered
+  within 5 s, GIFT_MS (10 min) or less before `row.first`; then by time to a hand-over answer. No engine
+  change. Laws: a say to the NPC the item was later handed to is no gift of it (turn-ins), unless the
+  answer names the item as a hand-over; the lead-in is each earlier say whose answer holds the next one's
+  words. Served as `npcGift` (read through `npcGiftOf`; `GapRow` is at its size bar). The page writes
+  it under `|dropsfrom` (`zoneBlocks` given lines, after the zone's droppers): `* [[NPC]] - Gives it to
+  you when you say "lead-in", then "keyword"`; its zone dates the page and adds no zone category (the
+  wiki's Sealed Sack page). Filled in, never behind a confirm (owner); the details say "From your log,
+  check before saving" with Remove / Put back (`NpcGiftNote.tsx`, `GapEdit.noGiver`, kept by Reset).
+  Traps: `visits` hold only the newest 200 and not the ones a task step claimed (a quest's give line
+  names the giver anyway); a `held` row (inventory export) gets nothing, the export's time is not the
+  item's; All characters pairs only the attached character's visits. Not sent to the drop database (no
+  field for it). Lines: `tests/npcGiftLines.mts` (the scrub drops every quoted line, so no `.log`
+  fixture); e2e `npc-gifts`. Open, on the owner's word: a KNOWN item page that lacks its giver (an
+  Update row, as `dropsFromUpdate` does for loot); the older `You have been given:` giver still writes
+  `|notes` (itemQuestFacts.ts, the 2026-10-22 format), not `|dropsfrom`.
 - 2026-11-29 Publish to wiki (plans/2026-11-29-gaps-publish.md): `shared/wikiPublish.ts planPublish` decides from a fresh read; `main/wikiEdit/` sends. Laws: nothing written without the Publish click on a current review (one publish per review, its exact text, same account, under 30 min); createonly or nocreate + baserevid, never both; a refusal stops, never retried; a lost answer re-reads the page. Updates only fill EMPTY mob template fields (`mergeMobPage`); a page that exists is refused for every other row until P3. The Bot password is read from `wiki-observations.json` and never written by Publish. Tests send zero requests (fake fetch).
 - 2026-11-29 (audit 2026-11-29 #10, #12): a fight tier joined across logs or characters
   (`mergeGaps.ts joinFight`) keeps one side's median HP, the side whose median rests on more whole
