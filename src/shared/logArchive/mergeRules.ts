@@ -54,7 +54,7 @@ export const MERGE_RULES: Readonly<Record<string, MergeRule>> = {
   met: mergeMet,
   hails: mergeHails,
   crawlKills: mergeCrawlKills,
-  // No history of its own, only the present: zone and level carry across a rotation (carryOver.ts).
+  // No history of its own, only the present: zone, level and bind carry across a rotation (carryOver.ts).
   character: carryOverRule('character')
 }
 

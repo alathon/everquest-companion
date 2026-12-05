@@ -14,8 +14,10 @@
 // Owned CLICKABLES (an item port that is not used up, held by the player) join either way: the item is the
 // proof. Consumables are left out: the route should not spend a potion without being asked.
 //
-// GATE AND BIND are not here: Gate lands at the bind point, which the app does not know (the log's
-// `You feel yourself bind to the area.` is not read yet). Evacuate spells name their zone and are ordinary rows.
+// GATE (owner 2026-12-04, M3) lands at the bind point, the zone the log stood in at its last `You feel yourself
+// bind to the area.` (engine `character.rs`; a death never moves it). A Gate leg needs both halves: Gate in the
+// spellbook export, and a bind the map can place. The classes guess offers no Gate. Evacuate spells name their
+// zone and are ordinary rows.
 
 import type { ZonePort } from '../zoneTravel'
 import type { SpellbookSnapshot } from '../outputs/spellbook'
@@ -26,8 +28,8 @@ import { spellCanonKey } from '../spellKey'
  *  the tie the route would otherwise give to whichever it found first); three or more become a port. */
 export const PORT_COST = 2.5
 
-/** The mark a port leg wears on the map: the Ports layer's D and W, the Clickables layer's C. */
-export type PortMark = 'D' | 'W' | 'C'
+/** The mark a port leg wears on the map: the Ports layer's D and W, the Clickables layer's C, G for Gate. */
+export type PortMark = 'D' | 'W' | 'C' | 'G'
 
 /** One port the route can take. */
 export interface RoutePort {
@@ -40,6 +42,8 @@ export interface RoutePort {
   /** the landing zone (a map stem) */
   to: string
   group: boolean
+  /** Gate: the landing is the character's bind point */
+  bind?: true
 }
 
 /** A hop the route may take from any zone. */
@@ -57,13 +61,19 @@ export type RitualSource =
   /** neither: no dump, and the log has not said a druid or wizard class and a level */
   | { kind: 'none' }
 
+/** Gate in the spellbook export, and what the route makes of it: a leg to the bind (`to`), or none because the
+ *  log has seen no bind (`no-bind`) or the bind is not a zone the route may enter (`off-map`). */
+export type GateUse = { kind: 'leg'; to: string } | { kind: 'no-bind' } | { kind: 'off-map' }
+
 export interface MyPorts {
   hops: PortHop[]
   source: RitualSource
-  /** the ritual spells found, A to Z (the panel's list) */
+  /** the ritual spells found, A to Z (the panel's list); Gate only when it has a leg */
   rituals: string[]
   /** the owned clickables found, A to Z */
   items: string[]
+  /** null: Gate is not in the spellbook export (or there is none) */
+  gate: GateUse | null
 }
 
 export interface MyPortsInput {
@@ -74,6 +84,9 @@ export interface MyPortsInput {
   owned: (item: string) => boolean
   /** may the route enter this zone */
   open: (zone: string) => boolean
+  /** the bind the log saw, its zone as a map stem (null: no zone line before it, or not a zone the app
+   *  can place); null when the log has seen no bind */
+  bind: { zone: string | null } | null
 }
 
 const MARK: Readonly<Record<'druid' | 'wizard', PortMark>> = { druid: 'D', wizard: 'W' }
@@ -102,7 +115,18 @@ function rank(a: ZonePort, b: ZonePort): number {
   return Number(a.via === 'item') - Number(b.via === 'item') || (a.level ?? 99) - (b.level ?? 99) || a.spell.localeCompare(b.spell)
 }
 
-/** The ports the route may take, one per landing it may enter, and what they rest on. */
+const GATE = 'Gate'
+
+/** Gate: in the export, and whether the bind gives it a landing. */
+function gateOf(inp: MyPortsInput): GateUse | null {
+  if (inp.book?.names.some((n) => spellCanonKey(n) === spellCanonKey(GATE)) !== true) return null
+  if (inp.bind === null) return { kind: 'no-bind' }
+  const to = inp.bind.zone
+  return to !== null && inp.open(to) ? { kind: 'leg', to } : { kind: 'off-map' }
+}
+
+/** The ports the route may take, one per landing it may enter, and what they rest on. Gate takes its landing
+ *  from any other port: at level 4 or 5 it is the cheapest cast, the rank's own rule. */
 export function myPorts(rows: readonly ZonePort[], inp: MyPortsInput): MyPorts {
   const casts = rows.filter((p) => p.via !== 'item' && inp.open(p.zone))
   const { kept, source } = ritualsOf(casts, inp)
@@ -112,8 +136,12 @@ export function myPorts(rows: readonly ZonePort[], inp: MyPortsInput): MyPorts {
     const held = best.get(p.zone)
     if (held === undefined || rank(p, held) < 0) best.set(p.zone, p)
   }
-  const hops = [...best.values()].sort((a, b) => a.zone.localeCompare(b.zone)).map((p) => ({ to: p.zone, cost: PORT_COST, port: portOf(p) }))
-  return { hops, source, rituals: [...new Set(kept.map((p) => p.spell))].sort(), items: [...new Set(clicks.map((p) => p.item ?? p.spell))].sort() }
+  const gate = gateOf(inp)
+  const ports = new Map([...best].map(([z, p]) => [z, portOf(p)]))
+  if (gate?.kind === 'leg') ports.set(gate.to, { spell: GATE, how: 'ritual', mark: 'G', to: gate.to, group: false, bind: true })
+  const hops = [...ports.values()].sort((a, b) => a.to.localeCompare(b.to)).map((port) => ({ to: port.to, cost: PORT_COST, port }))
+  const rituals = [...new Set([...kept.map((p) => p.spell), ...(gate?.kind === 'leg' ? [GATE] : [])])].sort()
+  return { hops, source, rituals, items: [...new Set(clicks.map((p) => p.item ?? p.spell))].sort(), gate }
 }
 
 /** Every class the combo module has resolved in any loadout interval: the classes the log has seen the
@@ -124,10 +152,24 @@ export function classesPlayed(intervals: readonly { slots: readonly { candidates
   return [...out].sort()
 }
 
-/** "Port: Ring of Lavastorm (ritual) to The Lavastorm Mountains" — the stop list's line for a port leg. */
+/** "Port: Ring of Lavastorm (ritual) to The Lavastorm Mountains", "Port: Gate (ritual) to Dagnor's Cauldron (your
+ *  bind)" — the stop list's line for a port leg. */
 export function portLegText(p: RoutePort, zoneName: (zone: string) => string): string {
   const how = p.how === 'ritual' ? 'ritual' : `your ${p.item ?? 'item'}`
-  return `Port: ${p.spell} (${how}) to ${zoneName(p.to)}`
+  return `Port: ${p.spell} (${how}) to ${zoneName(p.to)}${p.bind === true ? ' (your bind)' : ''}`
+}
+
+/** "Bind: Dagnor's Cauldron, set Nov 28" — the side panel's line. `zone` is the bind's name to print, null when
+ *  the bind came before the log named a zone. */
+export function bindLine(zone: string | null, setOn: string): string {
+  return `Bind: ${zone ?? 'zone not in the log'}, set ${setOn}`
+}
+
+/** What the route makes of Gate, for the route panel; '' when Gate is not in the export. */
+export function gateText(gate: GateUse | null, zoneName: (zone: string) => string): string {
+  if (gate === null) return ''
+  if (gate.kind === 'leg') return `Gate takes you to your bind, ${zoneName(gate.to)}.`
+  return gate.kind === 'no-bind' ? 'Gate is in your book, but the log has not seen you bind yet.' : 'Gate is in your book, but your bind is not a zone on this map.'
 }
 
 /** What the route's ports rest on, in the panel's words. */

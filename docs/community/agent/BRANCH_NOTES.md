@@ -440,7 +440,7 @@ Where things are
   as the "World" tab. The canvas underlay (`underPaint.ts`, `underInk.ts`, `underBasic.ts`) is drawn
   once per layout and style (Ink also per zoom tier) and moved by CSS with the view; the SVG layer
   (`WorldLines`, `WorldZones`, `WorldSheet`) redraws on zoom, a pan moves two transforms.
-- Tests: `tests/worldMap{Data,Route,Steps,Prefs,Filters,Ports,ItemPorts,RoutePorts}.test.mts`, `tests/outputsSpellbook.test.mts`, `tests/zoneLinkOpener.test.mts` (the zone
+- Tests: `tests/worldMap{Data,Route,Steps,Prefs,Filters,Ports,ItemPorts,RoutePorts}.test.mts`, `tests/outputsSpellbook.test.mts`, `tests/logArchiveCarryOver.test.mts` and `engine/crates/fold/tests/bind_point_fixture.rs` (the bind), `tests/zoneLinkOpener.test.mts` (the zone
   arrival and its bypass scan); e2e `tests/e2e/world-map.e2e.mts`, `tests/e2e/zone-links.e2e.mts`.
 
 Laws
@@ -481,9 +481,25 @@ Laws
   the D/W/C mark at the middle, `<title>` in the stop list's words); the stop list's travel line is
   `panel.ts stopTravel` ("Port: Ring of Lavastorm (ritual) to The Lavastorm Mountains, then 1 hop"); the
   route panel names the source (`ritualSourceText`: the export's date, or the guess and the command to make it
-  exact). Not built: Gate (the bind point is not known; the log's `You feel yourself bind to the area.` is not
-  read), a port seen cast in the log as evidence (`You begin casting Nektulos Gate.` is not kept by the engine:
-  unsuffixed casts are not evidence in `observed_spell_ranks`).
+  exact). Not built: a port seen cast in the log as evidence (`You begin casting Nektulos Gate.` is not kept by
+  the engine: unsuffixed casts are not evidence in `observed_spell_ranks`).
+- Gate and the bind point (owner 2026-12-04, M3: "does it not have that info anywhere?"). The engine's `character`
+  module keeps `bind` {zone, ts}: the zone the log stood in at the last `You feel yourself bind to the area.`
+  (a `buffApply` with the spell DB, a `spellEmote` without; both arms match the message text), zone absent when
+  no zone line came first; cleared on reset and epoch. Only that line moves it: an EQ Legends death returns you
+  to the zone's safe point (MEASURED.md, "A death says nothing about the bind"). Kept across a rotation by
+  `CARRY_OVER.character` (`logArchive/carryOver.ts`), so per character and persisted the way zone and level are;
+  archives captured before 2026-12-04 hold no bind (the live log's binds still count). `useWorldData` places it
+  (`WorldBind`: stem by `zoneEntryFor`, the name to print, ts). `routePorts.ts myPorts` takes `bind` and adds ONE
+  Gate hop (mark G, violet, `bind: true`) when the spellbook export lists Gate and the bind is a zone the route may
+  enter; Gate takes that landing from a ring (the cheapest cast). No export (the classes guess) = no Gate;
+  `MyPorts.gate` says why there is none (`no-bind`, `off-map`). Words: `portLegText` "Port: Gate (ritual) to
+  Dagnor's Cauldron (your bind)", `gateText` under the route's port source, `bindLine` "Bind: Dagnor's Cauldron,
+  set Nov 28" in the plain and route panels (`world-bind`, Show picks it), "Your bind point, set ..." in that
+  zone's panel. The Closest port card is unchanged: its rows are ports whose spell names a zone, and Gate names
+  none. Tests: `character.rs` unit test, `fold/tests/bind_point_fixture.rs` over `tests/fixtures/bind-point.log`
+  (the owner's two November binds, a refused bind, a death; verbatim, no chat), `worldMapRoutePorts`,
+  `logArchiveCarryOver`; e2e `world-map` stages a bind before launch.
 - Clickables and Consumables layers, OFF by default, remembered (`clicks`, `consumables`; owner 2026-12-04 K2:
   "their own mark/chip maybe? (Ports) (clickables) (consumables)?"). The same table's item rows
   (`itemPorts.ts worldItemPorts`): a consumable is `ZonePort.consumable` (EXPENDABLE), every other item port a

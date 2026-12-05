@@ -163,7 +163,7 @@ interface RouteAsk {
  *  (routePorts.ts); `mine` is what the ports rest on, for the chip and the panel. */
 function useWorldRoute(a: RouteAsk): { route: Route | null; mine: MyPorts | undefined } {
   const { d, steps, start, mode } = a
-  const mine = useMyPorts(a.on && a.myPorts, { rows: a.rows, net: d.net, owned: d.owned, level: a.level })
+  const mine = useMyPorts(a.on && a.myPorts, { rows: a.rows, net: d.net, owned: d.owned, level: a.level, bind: d.bind })
   const hops = a.myPorts ? mine?.hops : undefined
   const using = hops !== undefined && hops.length > 0
   const route = useMemo(() => {
@@ -253,6 +253,7 @@ export default function WorldMapView(p: WorldMapProps): JSX.Element {
             linked={d.linked}
             planOn={planOn}
             here={d.here}
+            bind={d.bind}
             steps={fl.steps}
             {...(fl.on ? { filtered: { of: d.steps.length, onClear: () => setWorldPrefs({ filter: NO_WORLD_FILTER }) } } : {})}
             dim={fl.dim}

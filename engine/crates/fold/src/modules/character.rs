@@ -55,6 +55,20 @@ pub struct LoggedLoc {
 /// How many logged positions are kept: the Maps tab's marker and the one before it (its heading).
 const LOCS_KEPT: usize = 2;
 
+/// The game's one bind line (agent/MEASURED.md, "What the log says about ports"): Bind Affinity's
+/// cast-on-you text, so a `buffApply` with the spell DB and a `spellEmote` without it. A death proves
+/// nothing (EQ Legends returns you to the zone's safe point), so only this line moves the bind.
+const BIND_LINE: &str = "You feel yourself bind to the area.";
+
+/// `shared/characterTypes.ts BindPoint` — the last bind the log saw: the zone the log stood in at that
+/// line (absent when no zone line had come yet) and the line's LOG timestamp.
+#[derive(Debug, Clone, Serialize)]
+pub struct BindPoint {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    zone: Option<String>,
+    ts: i64,
+}
+
 #[derive(Default)]
 pub struct CharacterModule {
     /// The `CharacterRef` as JSON, or `None` for the null the snapshot publishes.
@@ -63,6 +77,8 @@ pub struct CharacterModule {
     /// The current zone's last logged positions, oldest first; a zone line empties it.
     locs: Vec<LoggedLoc>,
     level: Option<LevelStatement>,
+    /// The last `You feel yourself bind to the area.` and where it was.
+    bind: Option<BindPoint>,
     /// The module's own revision, monotonic for the life of the process. See the header.
     rev: i64,
     /// The ref waiting for the first reset. The double option is the point: the outer is "has
@@ -81,6 +97,7 @@ impl CharacterModule {
             zone: None,
             locs: Vec::new(),
             level: None,
+            bind: None,
             rev: 0,
             pending: Some(character),
             pet_gear: PetGearReader::default(),
@@ -121,6 +138,18 @@ impl CharacterModule {
         }
         self.rev += 1;
     }
+
+    /// The bind line: you are bound in the zone the log stands in now.
+    fn bound(&mut self, ev: &Event) {
+        if message_text_of(ev.raw()) != BIND_LINE {
+            return;
+        }
+        self.bind = Some(BindPoint {
+            zone: self.zone.clone(),
+            ts: ev.ts(),
+        });
+        self.rev += 1;
+    }
 }
 
 impl EqModule for CharacterModule {
@@ -133,6 +162,7 @@ impl EqModule for CharacterModule {
         self.zone = None;
         self.locs.clear();
         self.level = None;
+        self.bind = None;
         self.pet_gear.clear();
         self.rev += 1;
         // The construction ref lands here, once: `rev` IS the published `seq`, so the ORDER of the
@@ -149,11 +179,12 @@ impl EqModule for CharacterModule {
         }
         match ev.kind_of() {
             Kind::Epoch => {
-                // Character rebirth: the wiped character's level and zone say nothing about this
-                // one. The ref is pushed in and stays.
+                // Character rebirth: the wiped character's level, zone and bind say nothing about
+                // this one. The ref is pushed in and stays.
                 self.zone = None;
                 self.locs.clear();
                 self.level = None;
+                self.bind = None;
                 self.rev += 1;
             }
             Kind::Zone => {
@@ -168,6 +199,7 @@ impl EqModule for CharacterModule {
                 }
             }
             Kind::Unknown => self.logged_loc(ev),
+            Kind::BuffApply | Kind::SpellEmote => self.bound(ev),
             Kind::Level => self.state_level(LevelStatement {
                 level: ev.int("level").unwrap_or(0),
                 ts: ev.ts(),
@@ -201,6 +233,10 @@ impl EqModule for CharacterModule {
         }
         if let Some(level) = &self.level {
             state.insert("level".to_string(), serde_json::to_value(level).expect("a"));
+        }
+        // Absent until the first bind line.
+        if let Some(bind) = &self.bind {
+            state.insert("bind".to_string(), serde_json::to_value(bind).expect("a"));
         }
         // Absent, like `zone`, until a `/loc` line in this zone.
         if !self.locs.is_empty() {
@@ -270,6 +306,58 @@ mod tests {
         assert!(
             m.snapshot()["state"].get("locs").is_none(),
             "any zone line, the same zone too, forgets them"
+        );
+    }
+
+    fn landed(kind: &str, text: &str, ts: i64) -> Event<'static> {
+        ev(&format!(
+            r#"{{"kind":"{kind}","ts":{ts},"seq":1,"raw":"[Sat Nov 28 17:05:31 2026] {text}"}}"#
+        ))
+    }
+
+    #[test]
+    fn the_bind_line_binds_you_in_the_zone_the_log_stands_in() {
+        let mut m = CharacterModule::new(None);
+        m.reset();
+        let bind = "You feel yourself bind to the area.";
+        m.on_event(&landed("spellEmote", bind, 500), false);
+        assert_eq!(
+            m.snapshot()["state"]["bind"],
+            serde_json::json!({ "ts": 500 }),
+            "before any zone line the bind has no zone"
+        );
+        m.on_event(&zone("North Kaladim", 1_000), false);
+        m.on_event(&landed("spellEmote", bind, 2_000), false);
+        m.on_event(&zone("South Kaladim", 3_000), false);
+        assert_eq!(
+            m.snapshot()["state"]["bind"],
+            serde_json::json!({ "zone": "North Kaladim", "ts": 2_000 }),
+            "a later zone line leaves the bind where it was"
+        );
+        m.on_event(&zone("Dagnor's Cauldron", 4_000), false);
+        let seq = m.snapshot()["seq"].clone();
+        // With the spell DB the same line is Bind Affinity's buffApply.
+        m.on_event(&landed("buffApply", bind, 5_000), false);
+        let snap = m.snapshot();
+        assert_ne!(snap["seq"], seq, "a bind moves the revision");
+        assert_eq!(
+            snap["state"]["bind"],
+            serde_json::json!({ "zone": "Dagnor's Cauldron", "ts": 5_000 })
+        );
+        m.on_event(
+            &landed(
+                "spellEmote",
+                "You cannot seem to develop an affinity for this place. Try a city.",
+                6_000,
+            ),
+            false,
+        );
+        m.on_event(&landed("buffApply", "You feel quick.", 6_500), false);
+        assert_eq!(snap["state"]["bind"], m.snapshot()["state"]["bind"]);
+        m.reset();
+        assert!(
+            m.snapshot()["state"].get("bind").is_none(),
+            "a reset forgets it"
         );
     }
 
