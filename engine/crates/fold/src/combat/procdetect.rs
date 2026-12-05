@@ -25,8 +25,9 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
+use crate::combat::spellfacts::is_area_spell;
 use crate::jsmap::JsMap;
-use eqlog::names::spell_canon_key;
+use eqlog::names::{id_key_ref, spell_canon_key};
 
 /// The cast-attribution window, fixed at 12 s by a partition sweep over the real log. Do not change
 /// it without re-running that sweep.
@@ -359,7 +360,51 @@ pub fn sides_count(s: Option<&LaneSides>) -> i64 {
     s.map_or(0, |s| s.damage().max(s.heal()).max(s.landing()))
 }
 
-/// One accumulated proc lane: exact counts and the damage/healing those lines carried. Keyed by
+/// How long one area firing keeps taking hits after its first. EQ stamps to the second, so one
+/// firing's lines span at most two adjacent stamps.
+const AREA_FIRING_MS: i64 = 1_000;
+
+/// One firing of an area proc: the stamp of its first hit and the targets it has hit since.
+#[derive(Debug, Clone)]
+struct AreaFiring {
+    start: i64,
+    targets: Vec<String>,
+}
+
+/// The firings of one side of an area lane still open to more hits.
+///
+/// The log has no cast id, so firings are inferred, as few as the hits allow: a hit joins the oldest
+/// open firing that has not hit that target yet, else it opens one. A repeat hit on a target is a
+/// second firing; a firing whose lines straddle a second boundary still counts once. Limits:
+/// same-named mobs share a key (overcount); firings on disjoint targets within a second merge
+/// (undercount).
+#[derive(Debug, Clone, Default)]
+struct AreaFirings(Vec<AreaFiring>);
+
+impl AreaFirings {
+    /// True when this hit opens a new firing.
+    fn observe(&mut self, ts: i64, target: &str) -> bool {
+        // Closed at both ends, as the cast window is: an out-of-order stamp opens afresh.
+        self.0
+            .retain(|f| (0..=AREA_FIRING_MS).contains(&(ts - f.start)));
+        let key = id_key_ref(target);
+        let open = self
+            .0
+            .iter_mut()
+            .find(|f| !f.targets.iter().any(|t| *t == *key));
+        if let Some(f) = open {
+            f.targets.push(key.into_owned());
+            return false;
+        }
+        self.0.push(AreaFiring {
+            start: ts,
+            targets: vec![key.into_owned()],
+        });
+        true
+    }
+}
+
+/// One accumulated proc lane: inferred firings and the damage/healing those lines carried. Keyed by
 /// `spell_canon_key`, displayed by the raw name first seen.
 #[derive(Debug, Clone)]
 pub struct SpellProcLane {
@@ -377,6 +422,9 @@ pub struct SpellProcLane {
     /// States overlap, so these never sum to the lane count: each entry answers only "how many of
     /// this lane's firings happened with X on".
     pub by_state: JsMap<LaneSides>,
+    /// Open firings per side for a catalog area spell; `None` for any other, whose every line is a
+    /// firing of its own.
+    area: Option<[AreaFirings; 3]>,
 }
 
 /// One lane's firings, the number every rate and every link is built from.
@@ -389,6 +437,9 @@ pub fn lane_count(l: &SpellProcLane) -> i64 {
 /// did nothing" when nothing was measured.
 pub struct SpellProcFold<'a> {
     pub spell: &'a str,
+    /// The line's stamp and target, which group an area spell's hits into firings.
+    pub ts: i64,
+    pub target: &'a str,
     pub side: ProcSide,
     /// `Some` on a measured (damage/heal) fold, `None` on a landing.
     pub amount: Option<i64>,
@@ -398,33 +449,31 @@ pub struct SpellProcFold<'a> {
     pub click: bool,
 }
 
-/// Fold one detected proc into a lane map. Every fold bumps its own side of the count; only a
-/// measured one moves an amount, and no fold moves a damage total the meter already owns.
+/// Fold one detected proc line into a lane map. Every measured line moves an amount; only a new
+/// firing bumps its side (an area spell's hits group into firings, `AreaFirings`). No fold moves a
+/// damage total the meter already owns.
 pub fn add_spell_proc(lanes: &mut JsMap<SpellProcLane>, f: &SpellProcFold) {
-    let key = spell_canon_key(f.spell);
-    if !lanes.contains_key(&key) {
-        lanes.insert(
-            key.clone(),
-            SpellProcLane {
-                name: f.spell.to_string(),
-                hits: LaneSides::default(),
-                damage: 0,
-                heal: 0,
-                click: false,
-                by_state: JsMap::new(),
-            },
-        );
-    }
-    let lane = lanes.get_mut(&key).expect("just inserted");
-    if f.click {
-        lane.click = true;
-    }
-    lane.hits.bump(f.side);
+    let lane = lanes.get_or_insert_with(&spell_canon_key(f.spell), || SpellProcLane {
+        name: f.spell.to_string(),
+        hits: LaneSides::default(),
+        damage: 0,
+        heal: 0,
+        click: false,
+        by_state: JsMap::new(),
+        area: is_area_spell(f.spell).then(Default::default),
+    });
+    lane.click |= f.click;
     match f.side {
         ProcSide::Damage => lane.damage += f.amount.unwrap_or(0),
         ProcSide::Heal => lane.heal += f.amount.unwrap_or(0),
         ProcSide::Landing => {}
     }
+    if let Some(sides) = lane.area.as_mut() {
+        if !sides[f.side.slot()].observe(f.ts, f.target) {
+            return;
+        }
+    }
+    lane.hits.bump(f.side);
     for state_key in f.active {
         if !lane.by_state.contains_key(state_key) {
             lane.by_state
@@ -529,6 +578,8 @@ mod tests {
                 &mut lanes,
                 &SpellProcFold {
                     spell: "Lifetap Strike",
+                    ts: 1_000,
+                    target: "a target",
                     side: ProcSide::Damage,
                     amount: Some(10),
                     active: &active,
@@ -539,6 +590,8 @@ mod tests {
                 &mut lanes,
                 &SpellProcFold {
                     spell: "Lifetap Strike",
+                    ts: 1_000,
+                    target: "a target",
                     side: ProcSide::Heal,
                     amount: Some(9),
                     active: &active,
@@ -562,6 +615,8 @@ mod tests {
             &mut lanes,
             &SpellProcFold {
                 spell: "Blessing of the Theurgist",
+                ts: 1_000,
+                target: "self",
                 side: ProcSide::Landing,
                 amount: None,
                 active: &active,

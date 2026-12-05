@@ -5,6 +5,7 @@
 //!   durations      longest raw `durationMs` per key — the provisional-bind horizon. Raw on purpose:
 //!                  the parser's derived-durations pass rewrites the field and this table ignores it.
 //!   pet targets    `targetType === 'Pet'` — the pet-only gate.
+//!   area targets   an area `targetType` (`AE_TARGET_TYPES`) — proc hits grouped into firings.
 //!   charm messages charms whose cast-on-other sentence is not a charm broadcast, so they can never
 //!                  be what a broadcast resolved.
 //!
@@ -72,6 +73,7 @@ struct Tables {
     cast_ms: HashMap<String, i64>,
     duration_ms: HashMap<String, i64>,
     pet_target: HashSet<String>,
+    area_target: HashSet<String>,
     charm_other_message: HashSet<String>,
     pet_summon: HashSet<String>,
     charm_roster: HashSet<String>,
@@ -129,10 +131,16 @@ fn build() -> Tables {
     let cast_ms = longest_by_key(&raw, |s| s.cast_time_ms);
     let duration_ms = longest_by_key(&raw, |s| s.duration_ms);
 
+    // One pass over the target types: the pet-only gate, and the area roster under both spellings.
     let mut pet_target = HashSet::new();
-    for s in &raw {
-        if s.target_type.as_deref() == Some("Pet") {
+    let mut area_target = HashSet::new();
+    for (i, s) in raw.iter().enumerate() {
+        let shape = s.target_type.as_deref().unwrap_or("");
+        if shape == "Pet" {
             pet_target.insert(spell_canon_key(&s.name));
+        } else if is_ae_target_type(shape) {
+            area_target.insert(spell_canon_key(&s.name));
+            area_target.insert(spell_canon_key(&corrected_names[i]));
         }
     }
 
@@ -206,6 +214,7 @@ fn build() -> Tables {
         cast_ms,
         duration_ms,
         pet_target,
+        area_target,
         charm_other_message,
         pet_summon,
         charm_roster,
@@ -329,6 +338,23 @@ pub const PROMOTE_MS: i64 = 600_000;
 /// A single capitalized word with no space in it. One definition, in `eqlog::names`, re-exported
 /// here so the ally and others folds keep their path.
 pub use eqlog::names::is_player_shaped_name;
+
+/// The catalog `target_type`s that hit more than one thing, lowercased. The twin of
+/// `src/shared/aoeSpells.ts` `AE_TARGET_TYPES`; `tests/aoeSpells.test.mts` holds the two equal.
+const AE_TARGET_TYPES: [&str; 4] = ["targeted ae", "pb ae", "pbaoe", "ae"];
+
+/// `isAeTargetType`: trimmed, case-blind.
+fn is_ae_target_type(shape: &str) -> bool {
+    let shape = js_trim(shape);
+    AE_TARGET_TYPES
+        .iter()
+        .any(|t| t.eq_ignore_ascii_case(shape))
+}
+
+/// True for a catalog area spell (any rank, either spelling): its proc hits group into firings.
+pub fn is_area_spell(spell: &str) -> bool {
+    tables().area_target.contains(&spell_canon_key(spell))
+}
 
 #[cfg(test)]
 mod tests {
