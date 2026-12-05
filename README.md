@@ -245,7 +245,9 @@ app. The same credit is in the app itself, under **Preferences**, then **Thanks*
 The text of the **EverQuest Legends Wiki** (eqlwiki.com) is licensed
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), as its
 [About page](https://eqlwiki.com/index.php?title=Project:About) states; the item, mob, spell
-and quest data this app builds from it is credited to that wiki.
+and quest data this app builds from it is credited to that wiki. The Quests tab's **Wiki guide** shows
+quest pages' own text under that license, with the page, its revision, its contributors and the
+license named on every page shown.
 
 The **Tradeskills** section builds on two guides written by players, copied into the app at
 build time and checked again at every release (`scripts/community/guides-pull.mts`):

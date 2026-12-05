@@ -2436,6 +2436,28 @@ Laws
   QUESTS only; the kill list exists only here. Tests: `tests/questFactionRaise.test.mts`, e2e
   `questFocusSteps.mts` (the fold on Blessing of Nobility, folded, opens to rows and the Factions link).
 - Cross-tab doors (audit `audits/2026-12-03-new-tabs-cross-links.md`): a faction a quest names is `QuestFactionName` (QuestFactCards.tsx: `FactionLink` searching `factionSearchName`, the dump's own spelling). A quest named on another tab opens the Quests tab through `useQuestPageLink` only when the catalog holds the page (`source: 'quests'` on item uses, or `catalog` from `markCatalogUses` in shared/questCatalogUses.ts for an item page's own link; `catalog` on mob uses from main's `markCatalogQuests`), with a ↗ for the wiki; anything else keeps the wiki. `tests/e2e/quests-crosslinks.e2e.mts` drives the doors and their Back.
+- WIKI GUIDE (owner 2026-12-05, "a user can see the wiki guide"; Malkil: "as long as it's attributed"; amends D24): a
+  third chip "Wiki guide" beside Graph / List, quest page only (`QuestWhatToDo guidePage`, page state `mode: 'guide'`,
+  so Back / Forward restore it; `questViewMode(saved, width, guide)`: any width, a saved `guide` elsewhere is no pick).
+  Group by zone, Hide complete, the hidden line and the legend step aside while it shows. The steps stay the default.
+  Text: the committed quest cache, shipped by `scripts/vite/questGuidePlugin.ts` as 16 lazy chunks
+  (`virtual:eq-quest-guides`, `questGuideBucket` = FNV-1a of the title), the first pass already applied; zero requests;
+  nothing at startup. Measured 2026-12-05: 911 pages, 3.85 MB of chunks (156-336 KB each, 1.2 MB gzipped), built in
+  ~0.2 s. LAW: the text is never shown without `WikiCredit` (page, revision, contributors -> history, licence -> deed,
+  the change note); the licence is CC BY-SA 4.0 and the shown text stays under it (`EQLWIKI_TEXT_LICENCE`, shared/wiki.ts;
+  licenses/LICENSING.md "Bundled wiki text").
+  LAW (owner 2026-12-05, "reusable classes, methods, and modules"): wiki text anywhere goes through the shared pieces,
+  `shared/wikiText/` (`wikiTextBlocks`, `wikiTextSource`, `wikiTextCredit`, `wikiTextOpenUrl`) and `lib/WikiTextView.tsx` +
+  `lib/WikiCredit.tsx`; a tab adds only its own links (`renderLink`; Quests: catalog quest -> `NameLink`, known item ->
+  `KnownItemTooltip` with `QUEST_ITEM_NAME_SX`). A template the app should say something for goes in `MAKERS`
+  (wikiTextTemplates.ts); any other template says nothing, never `{{...}}`. An outside link opens only where main's
+  allowlist would (`wikiTextOpenUrl`, tied to `allowedExternalUrl` by test), else its words and site.
+  Trap: `wikiTextSource` must stay idempotent (the shipped text is its output and the screen runs it again); entities
+  are decoded only by the inline reader. Trap: editing `questGuidePlugin.ts` alone leaves `out-e2e` fresh: delete it.
+  Trap: the tool that writes files may decode `\uXXXX` in what it is given; write private-use stand-ins and dashes as
+  escapes and check for invisible characters. Tests: `tests/wikiText.test.mts` (real page shapes, every cached page),
+  `tests/questGuide.test.mts`, e2e `questWikiGuideSteps.mts`. Trap: `quests.e2e.mts` with `EQ_E2E_SHOTS` set hit the
+  runner's 300 s cap (2026-12-05, other work on the PC); without it the spec took 56 s.
 
 Traps
 - The quest tab's tests are `tests/quests*.test.mts`; `tests/questSearch.test.mts` and

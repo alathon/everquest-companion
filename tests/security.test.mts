@@ -115,6 +115,18 @@ test('the github.com entry is scoped to THIS repo, not to the host (JOS-263)', (
   assert.equal(allowedExternalUrl('https://evil.com/jmoyers/everquest-companion/releases'), null)
 })
 
+test('the creativecommons.org entry is the wiki text licence deed only (owner and Malkil, 2026-12-05)', () => {
+  // Every credit line under wiki text links the licence it is under (shared/wiki.ts EQLWIKI_TEXT_LICENCE).
+  assert.equal(allowedExternalUrl('https://creativecommons.org/licenses/by-sa/4.0/'), 'https://creativecommons.org/licenses/by-sa/4.0/')
+  assert.equal(allowedExternalUrl('https://creativecommons.org/licenses/by-sa/4.0/deed.en'), 'https://creativecommons.org/licenses/by-sa/4.0/deed.en')
+  // nothing else on the host: not its front page, not another licence, not a look-alike path
+  assert.equal(allowedExternalUrl('https://creativecommons.org/'), null)
+  assert.equal(allowedExternalUrl('https://creativecommons.org/licenses/by/4.0/'), null)
+  assert.equal(allowedExternalUrl('https://creativecommons.org/licenses/by-sa/4.0-evil/'), null)
+  assert.equal(allowedExternalUrl('https://creativecommons.org.evil.com/licenses/by-sa/4.0/'), null)
+  assert.equal(allowedExternalUrl('http://creativecommons.org/licenses/by-sa/4.0/'), null)
+})
+
 test('widening the allowlist for github.com widened nothing else (JOS-254)', () => {
   // The host is EXACT, so every neighbour of the new entry stays shut — the same guarantee the
   // wiki hosts get, restated for the entry that let renderer text name github at all.

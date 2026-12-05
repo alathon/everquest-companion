@@ -27,6 +27,7 @@ import type { JSX } from 'react'
 import { Link, Stack, Typography } from '@mui/material'
 import FavoriteIcon from '@mui/icons-material/Favorite'
 import { GUIDE_CREDITS, guideCreditLine } from '@shared/guideCredits'
+import { EQLWIKI_TEXT_LICENCE } from '@shared/wiki'
 import type { PrefSection } from './PreferencesView'
 
 /** One credited source: who they are, what of theirs is in the app, and where to find them. */
@@ -58,12 +59,13 @@ export const IMAGE_CREDITS: readonly Credit[] = [
   {
     host: 'eqlwiki.com',
     url: 'https://eqlwiki.com/',
-    what: 'the item icons throughout loot, inventory and the planner - and the item, spell and quest knowledge behind them',
+    what: "the item icons throughout loot, inventory and the planner - and the item, spell and quest knowledge behind them, and the quest pages' own text in the Quests tab's Wiki guide",
     // The wiki's About page: "all original text on EQL Wiki is licensed under Creative Commons
-    // Attribution-ShareAlike 4.0 International", reused "with credit and attribution".
+    // Attribution-ShareAlike 4.0 International", reused "with credit and attribution". One
+    // constant for every credit of the wiki's text (shared/wiki.ts; the Wiki guide's credit line too).
     licence: {
-      text: 'EverQuest Legends Wiki text is licensed CC BY-SA 4.0 (Creative Commons Attribution-ShareAlike 4.0)',
-      url: 'https://eqlwiki.com/index.php?title=Project:About'
+      text: `${EQLWIKI_TEXT_LICENCE.credit} text is licensed ${EQLWIKI_TEXT_LICENCE.short} (${EQLWIKI_TEXT_LICENCE.name})`,
+      url: EQLWIKI_TEXT_LICENCE.about
     }
   }
 ]

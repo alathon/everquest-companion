@@ -18,7 +18,8 @@ export interface QuestItemTextProps {
   items: readonly string[]
 }
 
-const NAME = { textDecorationLine: 'underline', textDecorationStyle: 'dotted', textDecorationColor: 'rgba(255,255,255,0.35)', textUnderlineOffset: '2px' } as const
+/** An item name's look in quest text (a dotted underline: it has a card on hover); the Wiki guide's item names too. */
+export const QUEST_ITEM_NAME_SX = { textDecorationLine: 'underline', textDecorationStyle: 'dotted', textDecorationColor: 'rgba(255,255,255,0.35)', textUnderlineOffset: '2px' } as const
 
 export const QuestItemText = memo(function QuestItemText({ text, items }: QuestItemTextProps): JSX.Element {
   const index = useQuestStepView().items
@@ -30,7 +31,7 @@ export const QuestItemText = memo(function QuestItemText({ text, items }: QuestI
           <span key={`${String(i)}:${p.text}`}>{p.text}</span>
         ) : (
           <KnownItemTooltip key={`${String(i)}:${p.text}`} name={questItemCardName(p.item, index[p.item])} clickThrough>
-            <Box component="span" title="" data-testid="quest-item-name" data-item={p.item} sx={NAME}>
+            <Box component="span" title="" data-testid="quest-item-name" data-item={p.item} sx={QUEST_ITEM_NAME_SX}>
               {p.text}
             </Box>
           </KnownItemTooltip>

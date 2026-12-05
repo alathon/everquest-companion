@@ -83,15 +83,20 @@ export interface QuestModeTogglesProps {
   onMode: (m: QuestViewMode) => void
   onZones: (on: boolean) => void
   onHideDone: (on: boolean) => void
+  /** offer "Wiki guide" (a quest page; owner 2026-12-05): the page's own text in place of the steps */
+  guide?: boolean
 }
 
 export function QuestModeToggles(p: QuestModeTogglesProps): JSX.Element {
+  const guide = p.guide === true
+  const steps = p.mode !== 'guide'
   return (
     <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
       {p.graphAllowed && <Toggle label="Graph" on={p.mode === 'graph'} onClick={() => p.onMode('graph')} title="Show the steps as a chart, first steps on the left" testId="quest-mode-graph" />}
-      {p.graphAllowed && <Toggle label="List" on={p.mode === 'list'} onClick={() => p.onMode('list')} title="Show the steps as an indented list from the reward down" testId="quest-mode-list" />}
-      <Toggle label="Group by zone" on={p.zones} onClick={() => p.onZones(!p.zones)} title="Draw a bubble around steps in the same zone" testId="quest-zones" />
-      <Toggle label="Hide complete" on={p.hideDone} onClick={() => p.onHideDone(!p.hideDone)} title="Finished steps leave the graph and the list, a few seconds after you finish them" testId="quest-hide-done" />
+      {(p.graphAllowed || guide) && <Toggle label="List" on={p.mode === 'list'} onClick={() => p.onMode('list')} title="Show the steps as an indented list from the reward down" testId="quest-mode-list" />}
+      {guide && <Toggle label="Wiki guide" on={!steps} onClick={() => p.onMode('guide')} title="Read the quest's wiki page as its writers set it out, credited to eqlwiki" testId="quest-mode-guide" />}
+      {steps && <Toggle label="Group by zone" on={p.zones} onClick={() => p.onZones(!p.zones)} title="Draw a bubble around steps in the same zone" testId="quest-zones" />}
+      {steps && <Toggle label="Hide complete" on={p.hideDone} onClick={() => p.onHideDone(!p.hideDone)} title="Finished steps leave the graph and the list, a few seconds after you finish them" testId="quest-hide-done" />}
     </Stack>
   )
 }
