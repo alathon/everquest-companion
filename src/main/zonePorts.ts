@@ -21,9 +21,12 @@
 //
 // ── WHAT IS DELIBERATELY EXCLUDED ─────────────────────────────────────────────────────────────
 //
-// NPC-ONLY SPELLS. `BurningTouch2` teleports to `burningwood` and its class line reads "This spell
-// is cast by NPCs only" - it is a mob's ability, not travel, and offering it would be a lie about
-// what the player can do.
+// NPC-ONLY SPELLS AS CASTS. `BurningTouch2` teleports to `burningwood` and its class line reads
+// "This spell is cast by NPCs only" - it is a mob's ability, not travel, and offering it as a cast
+// would be a lie about what the player can do. The same class line sits on every PORT POTION's spell
+// (`Field of Bone Port`, `Frost Port`, `Swamp Port`, `Thurgadin Gate`; measured 2026-12-04), so such
+// a spell is kept for the item join and never offered as a cast: an item that clicks it is a real
+// port, and a spell no item clicks (BurningTouch2) still contributes nothing.
 //
 // EVACUATES AND GATES THAT NAME NO ZONE. A spell whose effect states no destination states no
 // destination (law 1); `Gate` sends you to your bind point, which is a fact about the player and
@@ -43,6 +46,7 @@ import type { SpellEntry } from '../shared/buffTypes'
 import type { SpellResistTable } from '../shared/resistTypes'
 import { spellCanonKey } from '../shared/spellKey'
 import type { ZoneShort } from '../shared/maps'
+import { currentEra, eraBadgeOverrides, type Era } from '../shared/planner/era'
 
 /**
  * `Teleport to 478,1427,-48 in commons` and `Teleport to in Cazic Thule` — coords optional — and
@@ -99,10 +103,10 @@ function castablePorts(): Map<string, ZonePort> {
   const out = new Map<string, ZonePort>()
   for (const spell of spellRows()) {
     const name = spell.name
-    if (name === undefined || NPC_ONLY.test(spell.classes ?? '')) continue
+    if (name === undefined) continue
     const where = destinationOf(spell)
     if (where === null) continue
-    const caster = CASTER.exec(spell.classes ?? '')
+    const caster = NPC_ONLY.test(spell.classes ?? '') ? null : CASTER.exec(spell.classes ?? '')
     const group = /group/i.test(spell.targetType ?? '')
     if (caster === null) {
       // A destination with no player class line is the ITEM half's spell: kept under its name so
@@ -121,6 +125,29 @@ interface RawItemEffect {
   name?: string
 }
 
+interface RawItem {
+  page?: string
+  eraTag?: string
+  statsBlock?: string
+  stats?: { effects?: RawItemEffect[] }
+}
+
+/**
+ * The click's spell name as the join needs it. The wiki writes a click cast at a fixed level with the
+ * level after the name (`Cazic Gate  as Level 35` on Lizard Blood Potion, `Gate  as Level 10` on Vial
+ * of Swirling Smoke; measured 2026-12-04), and the suffix is not part of the spell's name.
+ */
+export function clickSpellName(name: string): string {
+  return name.replace(/\s+(?:as|at) Level \d+$/i, '').trim()
+}
+
+/**
+ * A CONSUMABLE: the item is used up (`EXPENDABLE Charges: 10` in the item window, every port potion and
+ * vial; measured 2026-12-04). A charged item that is not expendable (Crazy Cleric Greaves, 3 charges)
+ * is a clickable: the stats block is the item window's own text, so the word is the game's.
+ */
+const EXPENDABLE = /\bEXPENDABLE\b/
+
 /**
  * ITEM PORTS: every item whose CLICK effect is one of the spells above.
  *
@@ -132,15 +159,12 @@ interface RawItemEffect {
 function itemPorts(castable: ReadonlyMap<string, ZonePort>): ZonePort[] {
   const out: ZonePort[] = []
   const seen = new Set<string>()
-  const items = (
-    readCorpus('items') as {
-      items: Record<string, { page?: string; stats?: { effects?: RawItemEffect[] } }>
-    }
-  ).items
+  const items = (readCorpus('items') as { items: Record<string, RawItem> }).items
   for (const [key, entry] of Object.entries(items)) {
     for (const effect of entry.stats?.effects ?? []) {
       if (effect.kind !== 'click' || effect.name === undefined) continue
-      const port = castable.get(effect.name.toLowerCase())
+      const spell = clickSpellName(effect.name)
+      const port = castable.get(spell.toLowerCase())
       if (port === undefined) continue
       // One row per (item, destination): the dose variants of a potion are different items and the
       // reader wants the one he owns named, but the same item twice is noise.
@@ -149,7 +173,15 @@ function itemPorts(castable: ReadonlyMap<string, ZonePort>): ZonePort[] {
       seen.add(dedupe)
       // The PAGE TITLE, not the corpus key: the key is lowercased for joining and the reader
       // wants the item's own name, which is also what `KnownItemTooltip` looks itself up by.
-      out.push({ ...port, via: 'item', spell: effect.name, item: entry.page ?? key, level: undefined })
+      out.push({
+        ...port,
+        via: 'item',
+        spell,
+        item: entry.page ?? key,
+        level: undefined,
+        ...(EXPENDABLE.test(entry.statsBlock ?? '') ? { consumable: true } : {}),
+        ...(entry.eraTag === undefined ? {} : { eraTag: entry.eraTag })
+      })
     }
   }
   return out
@@ -194,6 +226,19 @@ export function zonePorts(): ZonePort[] {
 export function portsInClient(ports: readonly ZonePort[], table: SpellResistTable | null): ZonePort[] {
   if (table === null) return [...ports]
   return ports.filter((p) => p.via === 'item' || table[spellCanonKey(p.spell)] !== undefined)
+}
+
+/**
+ * NOT BEFORE ITS EXPANSION (owner 2026-10-17: out-of-era wiki content is never offered as if it were in
+ * the game). An item port whose item page wears an out-of-era banner for an expansion not yet in play
+ * is dropped, by the app's one banner rule (`eraBadgeOverrides`, the quests' rule): Tolan's Darkwood
+ * Breastplate (Kunark), the Velious-banner greaves that click Ring of Misty and Circle of Misty, and
+ * Emerald Cloak of the Faydark (Luclin; measured 2026-12-04: 16 of 31 item ports wait). A landing out
+ * of era is the zone rules' business. Run per ask, not in the memoized table: the era flips on its date
+ * while the app runs.
+ */
+export function portsInEra(ports: readonly ZonePort[], era: Era = currentEra()): ZonePort[] {
+  return ports.filter((p) => !eraBadgeOverrides(p.eraTag, era))
 }
 
 /** The ports that land in one zone, cheapest caster level first, items last. */

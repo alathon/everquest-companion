@@ -665,6 +665,28 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
 - **Achievements:** the dump holds what the window shows, following its Show/Complete checkboxes.
   `General: Keys` and `EverQuest: Keys` are printed twice.
 
+- **Spellbook (2026-12-04, the owner's `Drywrought_oggok-WAR-Spellbook.txt` of 2026-09-10, 352 rows):**
+  `<Character>_<server>-<CLASS>-Spellbook.txt`, one spell per line, `<level>	<name>`, no header.
+  The level is the current loadout's (lowest of its classes'); `255` marks a spell in the book that no
+  class of the current loadout casts (197 rows: the druid rings and circles in a WAR loadout). So the
+  dump is the CHARACTER's whole book across loadouts, not the current class's slice. A spell learned
+  after the dump is missing from it (the 2026-09-10 file has none of the wizard gates the owner cast in
+  late November): it is as fresh as the last `/outputfile spellbook`.
+- **Rituals (EQ Legends, owner 2026-12-04, from the game window):** the Actions window has a Rituals tab
+  listing every port and utility spell the character has across ALL its class loadouts (Gem / Name /
+  Location columns), castable whatever the current loadout. The owner's list: Bind Affinity; Cazic Temple
+  Gate and Portal; Circle of Butcherblock, North Karana, Surefall Glade, Toxxulia; Evacuate: Greater
+  Faydark and North Karana; Gate (its Location column reads "Bind: Dagnor's Cauldron"); Greater Faydark,
+  Nektulos and North Karana Gate and Portal; North Ro Gate; Ring of Butcherblock, Feerrott, Lavastorm,
+  Misty Thicket, North Karana, South Ro, Steamfont, Stonebrunt, Surefall Glade, Toxxulia, West Commons;
+  Shrink; Stonebrunt Gate; and more below the fold. Players in General (2026-11-21): "Shrink is also a
+  ritual spell", "ritual drains all your mana and end".
+- **What the log says about ports (owner's log, 2026-11-20 to 2026-12-04):** a cast names the spell
+  (`You begin casting Nektulos Gate.`, `You begin casting Ring of Feerrott.`), so a port the log saw you
+  cast is one you have. Scribing does not: `Your spellbook has been updated!` names nothing. A bind:
+  `You feel yourself bind to the area.` (the zone is wherever the log stood then). None of the three is
+  read by the engine yet.
+
 ## Analysis methods
 
 - **Parity replay** (offline fold of a log): `cd engine && cargo build --release -p parity`, then

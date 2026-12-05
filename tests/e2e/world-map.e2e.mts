@@ -7,7 +7,9 @@
  * zone type filter dims zones); the Quests plan page's "World map" opens Maps on the World view with Plan
  * quests turned on and the plan's steps as bubbles; turning Plan quests off empties the bubbles and the
  * route and hides the quest filters; the Ports chip (off by default) marks druid and wizard landings with a
- * hover naming the spells, a zone's panel lists them, and the Druid port filter dims the other zones; with the map packs junctioned in (`maps: true`) the zone
+ * hover naming the spells, a zone's panel lists them, and the Druid port filter dims the other zones; the
+ * Clickables and Consumables chips (off by default) each mark only their own kind of item port, the hover
+ * naming the items; with the map packs junctioned in (`maps: true`) the zone
  * links and the route draw with numbered stops; each of the four styles draws its underlay (Painted
  * first, the default); the line settings change the route live and reset; a step opens its panel on the
  * Quests tab and "Back to Maps" returns to the World map; a zone's "Zone map" jumps to the Zone view and
@@ -185,6 +187,30 @@ async function stepPorts(page: Page): Promise<void> {
   check('the Ports layer switches off again', gone === 0)
 }
 
+/** The Clickables and Consumables layers: off by default; each marks its own kind (C, P), the hover naming the
+ *  items, and switches off again. */
+async function stepItemPorts(page: Page): Promise<void> {
+  for (const [chip, kind, letter] of [
+    ['world-layer-clicks', 'click', 'C'],
+    ['world-layer-consumables', 'consumable', 'P']
+  ] as const) {
+    check(`the ${kind} item port layer starts off`, (await attr(page, sel(chip), 'aria-pressed')) === 'false')
+    await page.click(sel(chip))
+    const mark = `[data-testid="world-item-mark"][data-port="${kind}"]`
+    const marks = await settle(() => count(page, mark), (n) => n > 0, { timeoutMs: 15_000 })
+    if (marks === 0) {
+      note(`no ${kind} item port marks: the port table is empty on this machine, so the check is skipped`)
+    } else {
+      const title = await page.evaluate((q) => document.querySelector(`${q} title`)?.textContent ?? '', mark)
+      const other = await count(page, `[data-testid="world-item-mark"]:not([data-port="${kind}"])`)
+      check(`the ${kind} layer marks its landings (${letter}), the hover naming the items, and only its own kind`, title.includes('(') && other === 0, `marks=${String(marks)} other=${String(other)} title=${title.slice(0, 80)}`)
+    }
+    await page.click(sel(chip))
+    const gone = await settle(() => count(page, mark), (n) => n === 0, { timeoutMs: 10_000 })
+    check(`the ${kind} layer switches off again`, gone === 0)
+  }
+}
+
 async function stepFilters(page: Page): Promise<void> {
   const bubbles = (): Promise<number> => count(page, '[data-testid="world-zone"]:not([data-steps="0"])')
   const before = await bubbles()
@@ -292,6 +318,7 @@ async function main(): Promise<void> {
       if (routed) await stepSettings(page)
       await stepLayers(app, page)
       await stepPorts(page)
+      await stepItemPorts(page)
       await stepFilters(page)
       await stepPlanToggle(page)
       await stepStepDoor(page)

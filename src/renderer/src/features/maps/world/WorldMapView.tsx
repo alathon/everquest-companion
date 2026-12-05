@@ -4,7 +4,8 @@
 // panel, four styles (Painted by default). The optional layers are off by default (owner 2026-12-04: "the
 // world map should not show quests in the plan; it should be a chip/button they can turn on"): Plan quests
 // (bubbles sized by the plan's open steps with a green arc for the ready ones, the suggested route with
-// numbered stops), Ports (druid and wizard landings), Wish list, Where to level. Lazily loaded: its own chunk.
+// numbered stops), Ports (druid and wizard landings), Clickables and Consumables (item ports), Wish list, Where
+// to level. Lazily loaded: its own chunk.
 //
 // Doors: a zone's header in the panel (or a double click on its bubble) jumps to the Zone view on that
 // zone; a step opens its panel on the Quests tab, with Back to here.
@@ -31,6 +32,7 @@ import { useWorldData } from './useWorldData'
 import { useWorldLayers, type WorldLayers } from './useWorldLayers'
 import { useWorldPorts } from './useWorldPorts'
 import type { PortsHere } from '@shared/worldMap/ports'
+import { shownItemPorts, type ItemPortsHere } from '@shared/worldMap/itemPorts'
 import type { WorldNet } from '@shared/worldMap/net'
 import { useWorldFilter } from './useWorldFilter'
 import { useFigureSize, useWorldView, type ViewApi } from './useWorldView'
@@ -80,11 +82,12 @@ function useParkedPlan(): void {
 }
 
 /** The figure's corner furniture: the caption (bottom left) and the zoom buttons (bottom right). */
-function FigureUi({ theme, vp, fit, legend }: { theme: WorldTheme; vp: ViewApi; fit: View; legend: { ringsAt: number | null; ports: boolean } }): JSX.Element {
+function FigureUi({ theme, vp, fit, legend }: { theme: WorldTheme; vp: ViewApi; fit: View; legend: { ringsAt: number | null; ports: boolean; items: boolean } }): JSX.Element {
   return (
     <>
       <Typography variant="caption" data-world-ui sx={{ position: 'absolute', left: 10, bottom: 8, px: 1, py: 0.25, borderRadius: 1, bgcolor: theme.light ? 'rgba(247,240,224,.85)' : 'rgba(15,17,21,.75)', color: theme.light ? '#4a3b26' : 'text.secondary' }}>
         Approximate map, not to scale · dashed: dock or portal{legend.ports ? ' · D: druid port, W: wizard port' : ''}
+        {legend.items ? ' · C: clickable item, P: potion or other used-up item, gold ring: you have it' : ''}
         {legend.ringsAt !== null ? ` · rings: your level ${String(legend.ringsAt)}` : ''}
       </Typography>
       <Box data-world-ui sx={{ position: 'absolute', right: 10, bottom: 10, display: 'flex', flexDirection: 'column', gap: 0.75 }}>
@@ -115,20 +118,24 @@ interface LayerData {
   wish?: WorldLayers['wish']
   level?: WorldLayers['level']
   ports?: ReadonlyMap<string, PortsHere>
+  items?: ReadonlyMap<string, ItemPortsHere>
 }
 
 /** The layers' data, worked out while the layer or its filter is on (`data`: the filters and the side panel
  *  read it), and the marks the map draws (`marks`: the layer on). */
-function useLayerMarks(prefs: WorldViewPrefs, net: WorldNet): { levelOf: number | null; data: LayerData; marks: LayerData } {
+function useLayerMarks(prefs: WorldViewPrefs, net: WorldNet, owned: (item: string) => boolean): { levelOf: number | null; data: LayerData; marks: LayerData } {
   const f = prefs.filter
   const layers = useWorldLayers({ wish: prefs.wish || f.wish, level: prefs.level || f.good })
-  const ports = useWorldPorts(prefs.ports || f.ports.length > 0, net)
+  const { spells: ports, items } = useWorldPorts(prefs.ports || prefs.clicks || prefs.consumables || f.ports.length > 0, net, owned)
   const { wish, level } = layers
-  const data = useMemo(() => ({ ...(wish === undefined ? {} : { wish }), ...(level === undefined ? {} : { level }), ...(ports === undefined ? {} : { ports }) }), [wish, level, ports])
-  const marks = useMemo(
-    () => ({ ...(prefs.wish && wish !== undefined ? { wish } : {}), ...(prefs.level && level !== undefined ? { level } : {}), ...(prefs.ports && ports !== undefined ? { ports } : {}) }),
-    [prefs.wish, prefs.level, prefs.ports, wish, level, ports]
+  const data = useMemo(
+    () => ({ ...(wish === undefined ? {} : { wish }), ...(level === undefined ? {} : { level }), ...(ports === undefined ? {} : { ports }), ...(items === undefined ? {} : { items }) }),
+    [wish, level, ports, items]
   )
+  const marks = useMemo(() => {
+    const shown = shownItemPorts(items, { click: prefs.clicks, consumable: prefs.consumables })
+    return { ...(prefs.wish && wish !== undefined ? { wish } : {}), ...(prefs.level && level !== undefined ? { level } : {}), ...(prefs.ports && ports !== undefined ? { ports } : {}), ...(shown === undefined ? {} : { items: shown }) }
+  }, [prefs.wish, prefs.level, prefs.ports, prefs.clicks, prefs.consumables, wish, level, ports, items])
   return { levelOf: layers.levelOf, data, marks }
 }
 
@@ -137,7 +144,7 @@ export default function WorldMapView(p: WorldMapProps): JSX.Element {
   const prefs = useWorldPrefs()
   const planOn = prefs.plan
   const d = useWorldData()
-  const { levelOf, data, marks } = useLayerMarks(prefs, d.net)
+  const { levelOf, data, marks } = useLayerMarks(prefs, d.net, d.owned)
   const theme = WORLD_THEMES[prefs.style]
   const lines = worldLines(prefs.lines, prefs.style)
   const fig = useRef<HTMLDivElement>(null)
@@ -203,7 +210,7 @@ export default function WorldMapView(p: WorldMapProps): JSX.Element {
               <WorldZoneWords texts={labels.texts} leaders={labels.leaders} theme={theme} k={k} hovering={hover !== null} />
             </g>
           </svg>
-          <FigureUi theme={theme} vp={vp} fit={fit} legend={{ ringsAt: marks.level !== undefined ? levelOf : null, ports: marks.ports !== undefined }} />
+          <FigureUi theme={theme} vp={vp} fit={fit} legend={{ ringsAt: marks.level !== undefined ? levelOf : null, ports: marks.ports !== undefined, items: marks.items !== undefined }} />
         </Paper>
         <Paper variant="outlined" sx={{ overflow: 'auto', p: 1.75, minHeight: 0, maxHeight: { md: '100%' } }} aria-live="polite">
           <WorldSide

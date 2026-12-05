@@ -3,12 +3,14 @@
 // city, a ring for a dungeon; Ink draws little towers and gates), a dashed ring where the route starts (with
 // Plan quests off: where you stand), the route's stop numbers, and the optional layers' marks (a wish count
 // badge, a ring in the Where to level words, a D and a W for a druid and a wizard port, whose hover names the
-// spells). A zone the filters set aside is drawn faint.
+// spells, a C and a P for a clickable and a used-up item port, whose hover names the items, ringed in gold when
+// the player holds one). A zone the filters set aside is drawn faint.
 
 import { memo, type JSX } from 'react'
 import { zoneMark, type ZoneMark } from '@shared/worldMap/layout'
 import type { LevelHere } from '@shared/worldMap/layers'
 import { PORT_CLASSES, type PortClass, type PortsHere } from '@shared/worldMap/ports'
+import { ITEM_PORT_KINDS, type ItemPortKind, type ItemPortsHere } from '@shared/worldMap/itemPorts'
 import type { ZoneDraw } from '@shared/worldMap/scene'
 import type { WorldTheme } from './worldTheme'
 
@@ -118,6 +120,33 @@ function PortMarks({ ports, r, ctx }: { ports: PortsHere; r: number; ctx: Ctx })
   )
 }
 
+/** The item layers' marks, outside the D and W in the same row: a clickable's amber C on the left, a used-up
+ *  item's rose P on the right; rounded squares, so they never read as a spell's circle. */
+const ITEM_MARK: Readonly<Record<ItemPortKind, { letter: string; fill: string; side: number }>> = { click: { letter: 'C', fill: '#b9771f', side: -1 }, consumable: { letter: 'P', fill: '#b0457f', side: 1 } }
+
+function ItemMarks({ items, r, ctx }: { items: ItemPortsHere; r: number; ctx: Ctx }): JSX.Element {
+  const sk = Math.sqrt(ctx.k)
+  const h = 6.5 / sk
+  return (
+    <>
+      {ITEM_PORT_KINDS.filter((c) => items[c].length > 0).map((c) => {
+        const m = ITEM_MARK[c]
+        const owned = items.owned[c]
+        return (
+          <g key={c} transform={`translate(${f(m.side * (r + 17 / sk))},${f(r * 0.55 + 4 / sk)})`} data-testid="world-item-mark" data-port={c} data-owned={owned ? '1' : undefined} style={{ cursor: 'help' }}>
+            <title>{items.title[c]}</title>
+            {owned && <rect x={-h - 2.2 / sk} y={-h - 2.2 / sk} width={2 * h + 4.4 / sk} height={2 * h + 4.4 / sk} rx={3.5 / sk} fill="none" stroke="#f2c94c" strokeWidth={1.8 / sk} />}
+            <rect x={-h} y={-h} width={2 * h} height={2 * h} rx={2.5 / sk} fill={m.fill} stroke={ctx.theme.badgeStroke} strokeWidth={1.2 / sk} />
+            <text y={h * 0.36} textAnchor="middle" fontSize={9 / sk} fontWeight={700} fill="#fff" style={{ stroke: 'none' }}>
+              {m.letter}
+            </text>
+          </g>
+        )
+      })}
+    </>
+  )
+}
+
 function LayerMarks({ z, ctx }: { z: ZoneDraw; ctx: Ctx }): JSX.Element | null {
   const big = z.n > 0
   const r = big ? z.p.r + 4 : 5
@@ -127,6 +156,7 @@ function LayerMarks({ z, ctx }: { z: ZoneDraw; ctx: Ctx }): JSX.Element | null {
       {z.level !== undefined && <circle r={r + 11 / sk} fill="none" stroke={FIT_RING[z.level.fit]} strokeWidth={2.4 / sk} strokeOpacity={0.85} strokeDasharray={z.level.best === undefined ? undefined : `${f(5 / sk)} ${f(3 / sk)}`} data-testid="world-level-ring" data-fit={z.level.fit} />}
       {z.level?.best !== undefined && <Badge text={`★${String(z.level.best)}`} x={0} y={r + 18 / sk} fill="#5fbf72" txt="#0f1115" ctx={ctx} />}
       {z.ports !== undefined && <PortMarks ports={z.ports} r={r} ctx={ctx} />}
+      {z.items !== undefined && <ItemMarks items={z.items} r={r} ctx={ctx} />}
       {z.wish !== undefined && z.wish.length > 0 && <Badge text={`♥${String(z.wish.length)}`} x={-(big ? z.p.r * 0.72 : 7)} y={-(big ? z.p.r * 0.72 : 7)} fill="#b39ddb" txt="#15130d" ctx={ctx} />}
     </>
   )

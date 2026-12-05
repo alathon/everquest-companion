@@ -2,7 +2,8 @@
 // plan's graph exactly as the Quests tab's plan page builds it (the tab's data, the progress seam, the
 // evidence, `useRouteGraph`: held items, standings, ticks, spawns), its open steps with the overlay's
 // Ready (shared/worldMap/steps.ts), the zone graph main builds from the map packs (`useZoneGraph`, one
-// fetch per window), and where the character stands (the `character` module's zone).
+// fetch per window), where the character stands (the `character` module's zone), and which items it holds
+// (the Quests tab's held count, for the item port layers' owned marks).
 
 import { useMemo } from 'react'
 import type { CharacterSnap } from '@shared/types'
@@ -10,6 +11,7 @@ import { zoneShortName } from '@shared/zones'
 import { zoneInEra } from '@shared/zoneTravel'
 import { worldNet, type WorldNet } from '@shared/worldMap/net'
 import { worldSteps, type WorldStep } from '@shared/worldMap/steps'
+import { questCountKey } from '@shared/quests/questEvidence'
 import { useModule } from '../../../lib/useModule'
 import { useDontCareFactions } from '../../factions/useDontCareFactions'
 import { useQuestData } from '../../quests/questData'
@@ -33,6 +35,8 @@ export interface WorldData {
   questName: (page: string) => string
   /** the log's zone as a map stem, null until it says one or when it cannot be placed */
   here: string | null
+  /** the character holds this item (by name): the Quests tab's held count */
+  owned: (item: string) => boolean
   loading: boolean
 }
 
@@ -50,5 +54,7 @@ export function useWorldData(): WorldData {
   const byPage = data.byPage
   const questName = useMemo(() => (page: string): string => byPage.get(page)?.name ?? page, [byPage])
   const here = zoneShortName(zone)
-  return { net, linked: graph !== null, steps, plan, questName, here, loading: data.loading || prog.loading }
+  const held = prog.evidence.held
+  const owned = useMemo(() => (item: string): boolean => (held[questCountKey(item)] ?? 0) > 0, [held])
+  return { net, linked: graph !== null, steps, plan, questName, here, owned, loading: data.loading || prog.loading }
 }

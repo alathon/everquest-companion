@@ -106,6 +106,10 @@ export interface ZonePort {
   item?: string
   /** true when the spell takes the whole group rather than only the caster */
   group: boolean
+  /** an item port whose item is used up (a potion, a vial: `EXPENDABLE` in the item window) */
+  consumable?: boolean
+  /** an item port's item page era banner, verbatim (`Velious`); absent = no banner */
+  eraTag?: string
 }
 
 /**

@@ -7,6 +7,7 @@ import { CONTINENT_LABELS, ISLES, LAKES, LAND, PATCHES, REGIONS, SEAS, type Isle
 import { terrainOf, type Placed, type WorldLayout } from './layout'
 import type { LevelHere, WishHere } from './layers'
 import type { PortsHere } from './ports'
+import type { ItemPortsHere } from './itemPorts'
 import type { WorldLink, WorldNet, WorldZone } from './net'
 import type { Route } from './route'
 
@@ -48,6 +49,8 @@ export interface ZoneDraw {
   level?: LevelHere
   /** the Ports layer: the druid and wizard ports that land here */
   ports?: PortsHere
+  /** the Clickables and Consumables layers: the item ports that land here (the kinds whose chip is on) */
+  items?: ItemPortsHere
 }
 
 export interface BigLabel {
@@ -80,6 +83,7 @@ export interface SceneInput {
   wish?: ReadonlyMap<string, readonly WishHere[]>
   level?: ReadonlyMap<string, LevelHere>
   ports?: ReadonlyMap<string, PortsHere>
+  items?: ReadonlyMap<string, ItemPortsHere>
 }
 
 export interface Scene {
@@ -105,11 +109,12 @@ function routeZones(route: Route | null): { on: Set<string>; stops: Map<string, 
 }
 
 /** The optional layers' marks a zone wears. */
-function marksOf(id: string, inp: SceneInput): Pick<ZoneDraw, 'wish' | 'level' | 'ports'> {
+function marksOf(id: string, inp: SceneInput): Pick<ZoneDraw, 'wish' | 'level' | 'ports' | 'items'> {
   const wish = inp.wish?.get(id)
   const level = inp.level?.get(id)
   const ports = inp.ports?.get(id)
-  return { ...(wish === undefined ? {} : { wish }), ...(level === undefined ? {} : { level }), ...(ports === undefined ? {} : { ports }) }
+  const items = inp.items?.get(id)
+  return { ...(wish === undefined ? {} : { wish }), ...(level === undefined ? {} : { level }), ...(ports === undefined ? {} : { ports }), ...(items === undefined ? {} : { items }) }
 }
 
 function draw(z: WorldZone, inp: SceneInput, x: { on: ReadonlySet<string>; stops: ReadonlyMap<string, number[]>; near: ReadonlySet<string> }): ZoneDraw {

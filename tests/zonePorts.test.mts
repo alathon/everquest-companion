@@ -7,7 +7,7 @@
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { portsInClient, portsTo, zonePorts } from '../src/main/zonePorts'
+import { clickSpellName, portsInClient, portsInEra, portsTo, zonePorts } from '../src/main/zonePorts'
 import type { SpellResistTable } from '../src/shared/resistTypes'
 
 test('the corpora state a usable port table', () => {
@@ -115,4 +115,44 @@ test('the wizard`s own port to the Dreadlands is offered: Combine Gate at 24 (20
   assert.equal(gate?.level, 24)
   assert.equal(gate?.group, false, 'a self port')
   assert.equal(portsTo('dreadlands').find((p) => p.via === 'wizard')?.level, 24, 'the cheapest wizard cast leads')
+})
+
+test('the port potions are item ports, used up: their spells are NPC-only, the potions are real (2026-12-04)', () => {
+  // `Field of Bone Port`, `Frost Port`, `Swamp Port` and `Thurgadin Gate` carry the class line "cast by NPCs
+  // only", which once dropped every potion that clicks them (the owner named "the cazic thule potion port").
+  const items = zonePorts().filter((p) => p.via === 'item')
+  const bone = items.find((p) => p.item === '10 Dose Potion of the Bone Field')
+  assert.equal(bone?.zone, 'fieldofbone')
+  assert.equal(bone?.spell, 'Field of Bone Port')
+  assert.equal(bone?.consumable, true, 'EXPENDABLE in the item window: used up')
+  assert.equal(items.find((p) => p.item === 'Potion of the Swamp')?.zone, 'innothule')
+  assert.ok(!zonePorts().some((p) => p.via !== 'item' && p.spell === 'Field of Bone Port'), 'never offered as a cast')
+  // A charged item that is not expendable is a clickable: Crazy Cleric Greaves has 3 charges.
+  assert.equal(items.find((p) => p.item === 'Crazy Cleric Greaves')?.consumable, undefined)
+  assert.equal(items.find((p) => p.item === 'Thulian Wand')?.consumable, undefined)
+})
+
+test('a click cast at a fixed level joins on the spell name: Lizard Blood Potion clicks Cazic Gate (2026-12-04)', () => {
+  // The wiki writes `Cazic Gate  as Level 35`; the suffix is not part of the spell's name.
+  assert.equal(clickSpellName('Cazic Gate  as Level 35'), 'Cazic Gate')
+  assert.equal(clickSpellName('Ring of Faydark at Level 45'), 'Ring of Faydark')
+  assert.equal(clickSpellName('Ring of Misty'), 'Ring of Misty')
+  const lizard = zonePorts().find((p) => p.item === 'Lizard Blood Potion')
+  assert.equal(lizard?.zone, 'cazicthule')
+  assert.equal(lizard?.consumable, true)
+})
+
+test('an item port waits for its item page`s expansion (owner 2026-10-17: out of era is never offered)', () => {
+  const items = zonePorts().filter((p) => p.via === 'item')
+  const tolan = items.find((p) => p.item === "Tolan's Darkwood Breastplate")
+  assert.equal(tolan?.eraTag, 'Kunark')
+  assert.equal(tolan?.zone, 'lfaydark', 'a classic landing: only the item waits')
+  assert.ok(!portsInEra(items, 'classic').includes(tolan), 'not offered before Kunark')
+  assert.ok(portsInEra(items, 'kunark').includes(tolan), 'offered once Kunark is in play')
+  const skull = items.find((p) => p.item === 'Leatherfoot Raider Skullcap')
+  assert.ok(skull !== undefined && portsInEra(items, 'classic').includes(skull), 'a Classic banner is in era')
+  const noTag = items.find((p) => p.eraTag === undefined)
+  assert.ok(noTag !== undefined && portsInEra([noTag], 'classic').length === 1, 'no banner: kept (law 1)')
+  const casts = zonePorts().filter((p) => p.via !== 'item')
+  assert.equal(portsInEra(casts, 'classic').length, casts.length, 'casts carry no item banner')
 })
