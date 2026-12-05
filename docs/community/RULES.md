@@ -141,6 +141,14 @@ and 4).
     `ISSUES.md` the same way, whether it was opened on this repo or, when the owner asks for a
     sweep, on the original's: fixed where, covered by what, answered how, or characterized and
     waiting on the owner's ruling.
+    Work the owner puts off ("later") becomes a GitHub issue on this repo, opened by us on that
+    word: one issue per item, short and friendly, since an issue is public. If that would bring
+    the day's new issues to about 10 or more, ours stay in `ISSUES.md` and only players' reports
+    go on GitHub, so the tracker is not flooded. Otherwise `ISSUES.md` is for offline issues
+    (those not on GitHub), beside its rows for the GitHub issues, which go on as above (owner,
+    2026-12-05: "ISSUES.md is mainly for any offline issues, we should start putting all issues
+    into github that are not being worked/fixed ... I don't wnat to flood the issues and scare
+    people"; the full words are in `ISSUES.md`).
 
 ## Files left as the original wrote them, and the wiki
 
