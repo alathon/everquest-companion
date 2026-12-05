@@ -1,7 +1,8 @@
 // dropObs/state.ts — what the drop-database submission keeps on this machine, in one userData file
 // (`wiki-observations.json`): the switch, the Bot password's user name and its encrypted password,
 // the IDs the wiki took, the events it refused or found in conflict (kept for review with their
-// codes), the batch in flight, and the retry schedule. Electron-free: the encryption is the
+// codes), the batch in flight, the retry schedule, and the batches the wiki's hourly allowance may
+// still count (drain.ts `allowanceAt`). Electron-free: the encryption is the
 // caller's (safeStorage), this file only holds its output as base64.
 //
 // Written atomically (temp file, then rename), so a crash mid-write leaves the last good file. A file
@@ -21,6 +22,15 @@ export interface KeptEvent {
   /** A kill report; absent for loot (and in every file written before kills were sent). */
   kill?: true
 }
+
+/** A batch the wiki may have stored: its ID and when its answer came back (or the try ended). */
+export interface BatchStamp {
+  id: string
+  at: number
+}
+
+/** More stamps than this are never kept: the wiki's hour holds 120 by default, a second apart at most. */
+const MAX_STAMPS = 3600
 
 export interface ObsState {
   version: 1
@@ -45,6 +55,9 @@ export interface ObsState {
   /** With `enabled`: send only when the player presses Send, never by itself. Files from before
    *  this existed read false, so a switch that was on stays the background trickle it was. */
   manual: boolean
+  /** The batches sent in the last hour or so, oldest first: the wiki allows `hourlyBatches` new ones
+   *  an account an hour, counted over a rolling hour. Files from before this existed read none. */
+  recentBatches: BatchStamp[]
 }
 
 export function defaultState(): ObsState {
@@ -62,7 +75,8 @@ export function defaultState(): ObsState {
     lastSuccessAt: 0,
     stopped: null,
     signedInAs: '',
-    manual: false
+    manual: false,
+    recentBatches: []
   }
 }
 
@@ -76,6 +90,9 @@ export function asState(raw: unknown): ObsState {
   const s = (v: unknown): string => (typeof v === 'string' ? v : '')
   const batch = isObj(raw.inFlight) && typeof raw.inFlight.batchId === 'string' && Array.isArray(raw.inFlight.events) ? (raw.inFlight as unknown as ObservationBatch) : null
   const stopped = isObj(raw.stopped) && typeof raw.stopped.code === 'string' ? { code: raw.stopped.code, message: s(raw.stopped.message) } : null
+  const stamps = Array.isArray(raw.recentBatches)
+    ? raw.recentBatches.filter((b): b is BatchStamp => isObj(b) && typeof b.id === 'string' && typeof b.at === 'number' && Number.isFinite(b.at)).slice(-MAX_STAMPS)
+    : []
   return {
     version: 1,
     enabled: raw.enabled === true,
@@ -90,7 +107,8 @@ export function asState(raw: unknown): ObsState {
     lastSuccessAt: num(raw.lastSuccessAt, 0),
     stopped,
     signedInAs: s(raw.signedInAs),
-    manual: raw.manual === true
+    manual: raw.manual === true,
+    recentBatches: stamps.map((b) => ({ id: b.id, at: b.at }))
   }
 }
 

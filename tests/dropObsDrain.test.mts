@@ -1,11 +1,13 @@
 // The drop-database client and drain (src/main/dropObs/client.ts, drain.ts) against a scripted fake
 // wiki: sign-in, status, the receipt's bookkeeping, a stale token, backoff, and the batch in flight
 // resent exactly. `fetch` is a stub; nothing here reaches a network.
+// 2026-12-05: the contract check's missing cases (a receipt for another batch or account,
+// Retry-After, eoz-capacity, maxlag) and the hourly allowance (requirements/drop-db-submit.md).
 
 import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { createObsClient, type FetchLike } from '../src/main/dropObs/client'
-import { drainOnce, newStatusCache, type DrainDeps } from '../src/main/dropObs/drain'
+import { WINDOW_SLACK_MS, drainOnce, newStatusCache, type DrainDeps } from '../src/main/dropObs/drain'
 import { obsEvents, type ObsEvent } from '../src/main/dropObs/events'
 import { defaultState, loadState, saveState, type ObsState } from '../src/main/dropObs/state'
 import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -23,7 +25,7 @@ interface Seen {
   params: Record<string, string>
   headers: Record<string, string>
 }
-type Answer = { status?: number; body?: unknown; cookie?: string } | 'network'
+type Answer = { status?: number; body?: unknown; cookie?: string; headers?: Record<string, string> } | 'network'
 type Handler = (p: Record<string, string>, n: number) => Answer | undefined
 
 let seen: Seen[] = []
@@ -53,6 +55,7 @@ const fakeFetch: FetchLike = (url, init) => {
   if (a === 'network') return Promise.reject(new Error('socket hang up'))
   const headers = new Headers({ 'content-type': 'application/json' })
   if (a.cookie !== undefined) headers.append('set-cookie', a.cookie)
+  for (const [k, v] of Object.entries(a.headers ?? {})) headers.set(k, v)
   return Promise.resolve(new Response(JSON.stringify(a.body ?? {}), { status: a.status ?? 200, headers }))
 }
 
@@ -104,6 +107,7 @@ test('THE HAPPY PATH: login token, login, userinfo, csrf, status, submit; cookie
     ['GET query/tokens', 'POST login/', 'GET query/userinfo', 'GET query/tokens', 'POST eozobservations/status', 'POST eozobservations/submit']
   )
   for (const s of seen) assert.equal(s.headers['User-Agent'], WIKI_UA)
+  for (const s of seen) assert.equal(s.params.maxlag, '5', `${s.params.action} carries maxlag=5`)
   assert.equal(seen[1].headers.Cookie, 'eqlwiki_session=abc', 'the login POST carries the session cookie')
   assert.match(seen[2].headers.Cookie, /eqlwikiUserID=42/)
   assert.equal(seen[1].params.lgtoken, 'LT+\\')
@@ -116,12 +120,13 @@ test('THE HAPPY PATH: login token, login, userinfo, csrf, status, submit; cookie
   assert.equal(submit.formatversion, '2')
   assert.equal(state.delivered.length, 3)
   assert.equal(state.inFlight, null)
-  assert.equal(state.nextAttemptAt, t + 30_000 - (t - state.lastSuccessAt))
+  assert.equal(state.nextAttemptAt, deps.client.lastRequestAt() + 1000, 'the next batch a second after this one went out, not 30 s')
+  assert.deepEqual(state.recentBatches, [{ id: JSON.parse(submits()[0].params.batch).batchId, at: state.lastSuccessAt }], 'the batch counts against the hour')
   assert.match(wikiUsageSummary() ?? '', /drop observations 6/)
   assert.ok(!(wikiUsageSummary() ?? '').includes('s3cret'))
   // Requests are spaced a second apart.
   assert.ok(t - T0 >= 5000)
-  assert.equal(await drainOnce(deps), 'waiting', 'one batch per 30 s')
+  assert.equal(await drainOnce(deps), 'waiting', 'not before the second is up')
   t = state.nextAttemptAt
   assert.equal(await drainOnce(deps), 'idle', 'nothing left: no request')
   assert.equal(seen.length, 6)
@@ -207,6 +212,7 @@ test('RATE LIMIT BACKS OFF 1, 2, 4 minutes and keeps the batch; a batch refused 
   assert.equal(state.nextAttemptAt - t, 240_000)
   assert.equal(state.inFlight?.batchId, first)
   assert.equal(state.stopped, null)
+  assert.deepEqual(state.recentBatches, [], 'a refused submit stored nothing: the hour does not count it')
   handler = (p) => (p.operation === 'submit' ? { body: { error: { code: 'eoz-invalid-batch', info: 'bad' } } } : undefined)
   t = state.nextAttemptAt
   assert.equal(await drainOnce(deps), 'kept')
@@ -259,6 +265,13 @@ test('THE STATE FILE round-trips, leaves no temp file, and a torn or foreign fil
     assert.equal(loadState(file).signedInAs, '')
     assert.equal(loadState(file).enabled, true)
     assert.equal(loadState(file).manual, false, 'a switch that was on stays the background trickle it was')
+    assert.deepEqual(loadState(file).recentBatches, [], 'a file from before the hourly stamps: none')
+    // The hour's stamps survive a restart; junk entries are dropped.
+    const stamped: ObsState = { ...defaultState(), recentBatches: [{ id: 'eqcb-1', at: T0 }, { id: 'eqcb-2', at: T0 + 1000 }] }
+    saveState(file, stamped)
+    assert.deepEqual(loadState(file).recentBatches, stamped.recentBatches)
+    writeFileSync(file, JSON.stringify({ version: 1, recentBatches: [{ id: 'eqcb-1', at: T0 }, { id: 7, at: 1 }, { id: 'x' }, null] }))
+    assert.deepEqual(loadState(file).recentBatches, [{ id: 'eqcb-1', at: T0 }])
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
@@ -301,4 +314,132 @@ test('KILLS go in the same batches; a refused kill is kept as a kill', async () 
   const kept = Object.values(state.kept)
   assert.equal(kept.length, 1)
   assert.deepEqual({ ...kept[0] }, { code: 'eoz-unknown-npc', observedAt: kills[0].observedAt, npc: 'a gnoll', item: '', kill: true })
+})
+
+// ---- 2026-12-05: the contract check's missing cases, maxlag, and the hourly allowance ----
+
+const submitError = (code: string, extra: { status?: number; headers?: Record<string, string> } = {}): Handler => (p) =>
+  p.operation === 'submit' ? { status: extra.status ?? 200, headers: extra.headers, body: { error: { code, info: code } } } : undefined
+
+test('A RECEIPT FOR ANOTHER BATCH OR ANOTHER ACCOUNT IS NOT BOOKED: nothing delivered, the batch stays in flight for an exact resend', async () => {
+  for (const [wrong, code] of [
+    [{ batchId: 'eqcb-someone-elses-batch' }, 'eqc-receipt-batch'],
+    [{ account: { id: 7, name: 'Someone' } }, 'eqc-receipt-account']
+  ] as const) {
+    seen = []
+    handler = (p) => {
+      if (p.operation !== 'submit') return undefined
+      const b = JSON.parse(p.batch) as { batchId: string; events: { id: string }[] }
+      return { body: { eozobservations: { schemaVersion: 1, batchId: b.batchId, account: ACCOUNT, accepted: b.events.map((e) => e.id), duplicates: [], conflicts: [], rejected: [], ...wrong } } }
+    }
+    const { deps, state } = setup(events(3))
+    assert.equal(await drainOnce(deps), 'retry', code)
+    assert.equal(state.lastError, code)
+    assert.deepEqual(state.delivered, [])
+    assert.deepEqual(state.kept, {})
+    assert.equal(state.inFlight?.events.length, 3)
+    assert.equal(state.recentBatches.length, 1, 'the wiki answered: it may hold the batch, so the hour counts it')
+    handler = () => undefined
+    t = state.nextAttemptAt
+    assert.equal(await drainOnce(deps), 'sent')
+    const [a, b] = submits()
+    assert.equal(a.params.batch, b.params.batch, 'the same batch, byte for byte')
+    assert.equal(state.recentBatches.length, 1, 'one batch, counted once')
+  }
+})
+
+test("RETRY-AFTER LENGTHENS THE BACKOFF, never shortens it, and is kept past the backoff's hour", async () => {
+  handler = submitError('ratelimited', { status: 429, headers: { 'retry-after': '600' } })
+  const a = setup(events(2))
+  assert.equal(await drainOnce(a.deps), 'retry')
+  assert.equal(a.state.lastError, 'eqc-http-429')
+  assert.equal(a.state.nextAttemptAt - t, 600_000, 'ten minutes, as the wiki said, not the one-minute backoff')
+  assert.ok(a.state.inFlight !== null)
+  handler = submitError('x', { status: 503, headers: { 'retry-after': '10' } })
+  const b = setup(events(2))
+  assert.equal(await drainOnce(b.deps), 'retry')
+  assert.equal(b.state.nextAttemptAt - t, 60_000, 'a shorter Retry-After does not cut the backoff')
+  handler = submitError('x', { status: 503, headers: { 'retry-after': '7200' } })
+  const c = setup(events(2))
+  assert.equal(await drainOnce(c.deps), 'retry')
+  assert.equal(c.state.nextAttemptAt - t, 7_200_000, 'two hours when the wiki says two hours')
+})
+
+test('EOZ-CAPACITY BACKS OFF AND KEEPS THE BATCH: no stop, nothing refused, the same batch later', async () => {
+  handler = submitError('eoz-capacity')
+  const { deps, state } = setup(events(3))
+  assert.equal(await drainOnce(deps), 'retry')
+  assert.equal(state.lastError, 'eoz-capacity')
+  assert.equal(state.stopped, null)
+  assert.deepEqual(state.kept, {})
+  assert.equal(state.failures, 1)
+  assert.equal(state.nextAttemptAt - t, 60_000)
+  assert.deepEqual(state.recentBatches, [], 'refused before it was stored: not counted')
+  t = state.nextAttemptAt
+  assert.equal(await drainOnce(deps), 'retry')
+  assert.equal(state.nextAttemptAt - t, 120_000, 'then two minutes')
+  handler = () => undefined
+  t = state.nextAttemptAt
+  assert.equal(await drainOnce(deps), 'sent')
+  assert.equal(new Set(submits().map((x) => x.params.batch)).size, 1, 'three tries of one batch')
+  assert.equal(state.delivered.length, 3)
+})
+
+test('MAXLAG (the database lags past 5 s): a backoff, the Retry-After when longer, and the exact batch again; at sign-in it is no stop', async () => {
+  handler = submitError('maxlag', { headers: { 'retry-after': '5' } })
+  const { deps, state } = setup(events(3))
+  assert.equal(await drainOnce(deps), 'retry')
+  assert.equal(state.lastError, 'maxlag')
+  assert.equal(state.stopped, null)
+  assert.equal(state.nextAttemptAt - t, 60_000, "MediaWiki's 5 s Retry-After is shorter than the minute")
+  handler = submitError('maxlag', { headers: { 'retry-after': '900' } })
+  t = state.nextAttemptAt
+  assert.equal(await drainOnce(deps), 'retry')
+  assert.equal(state.nextAttemptAt - t, 900_000)
+  handler = () => undefined
+  t = state.nextAttemptAt
+  assert.equal(await drainOnce(deps), 'sent')
+  const sent = submits().map((x) => x.params.batch)
+  assert.equal(sent.length, 3)
+  assert.equal(new Set(sent).size, 1, 'never rebuilt')
+  // The login token read lagging is the same: try later, no stop.
+  handler = (p) => (p.meta === 'tokens' && p.type === 'login' ? { headers: { 'retry-after': '5' }, body: { error: { code: 'maxlag', info: 'Waiting for a database server: 6 seconds lagged.' } } } : undefined)
+  const b = setup(events(1))
+  assert.equal(await drainOnce(b.deps), 'retry')
+  assert.equal(b.state.stopped, null)
+  assert.equal(b.state.lastError, 'maxlag')
+})
+
+const HOUR = 3_600_000
+const stamps = (n: number, from: number, every: number): { id: string; at: number }[] => Array.from({ length: n }, (_, i) => ({ id: `eqcb-old-${String(i).padStart(4, '0')}`, at: from + i * every }))
+
+test('THE HOUR IS FULL: no submit until its oldest batch leaves, then the next goes at once', async () => {
+  const { deps, state } = setup(events(3))
+  state.recentBatches = stamps(120, T0 - 50 * 60_000, 1000)
+  assert.equal(await drainOnce(deps), 'waiting')
+  assert.equal(submits().length, 0)
+  assert.equal(state.inFlight, null, 'no batch built while it cannot go')
+  assert.equal(state.nextAttemptAt, T0 - 50 * 60_000 + HOUR + WINDOW_SLACK_MS)
+  assert.equal(state.failures, 0, 'a full hour is no failure')
+  assert.equal(state.lastError, null)
+  t = state.nextAttemptAt
+  assert.equal(await drainOnce(deps), 'sent')
+  assert.equal(state.recentBatches.length, 120, 'the oldest left, this one came in')
+  assert.ok(!state.recentBatches.some((b) => b.id === 'eqcb-old-0000'))
+})
+
+test('AN UNCERTAIN SUBMIT COUNTS AGAINST THE HOUR (the wiki may hold it), and its exact resend goes even when the hour is otherwise full', async () => {
+  handler = (p, n) => (p.operation === 'submit' && n === 1 ? 'network' : undefined)
+  const { deps, state } = setup(events(3))
+  assert.equal(await drainOnce(deps), 'retry')
+  const id = state.inFlight?.batchId ?? ''
+  assert.deepEqual(state.recentBatches.map((b) => b.id), [id])
+  // 119 more fill the hour: a NEW batch could not go, but this one is already counted.
+  state.recentBatches = [...stamps(119, T0 - 30 * 60_000, 1000), ...state.recentBatches]
+  t = state.nextAttemptAt
+  assert.equal(await drainOnce(deps), 'sent')
+  assert.equal(state.recentBatches.filter((b) => b.id === id).length, 1, 'stamped once, at its later time')
+  assert.equal(state.recentBatches.find((b) => b.id === id)?.at, state.lastSuccessAt, 'the later of its two tries')
+  assert.equal(state.recentBatches.length, 120)
+  assert.ok(state.nextAttemptAt >= T0 - 30 * 60_000 + HOUR + WINDOW_SLACK_MS, 'the next new batch waits for the hour')
 })

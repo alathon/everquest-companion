@@ -33,10 +33,10 @@ export interface DropObsStatus {
   /** Epoch ms of the next try after a failure; 0 when none is waiting. */
   nextAttemptAt: number
   lastSuccessAt: number
-  /** The pace the drain keeps: ms between two batches (30 000, or wider when the wiki announces
-   *  fewer than 120 an hour) and the most reports in one batch. The time left is reckoned from these. */
-  batchSpacingMs: number
-  batchEvents: number
+  /** How long what is left takes at the drain's pace, in ms from now: a wait for a retry, then a
+   *  batch a second or two while the wiki's hourly allowance holds, then as the hour frees
+   *  (main/dropObs/drain.ts `sendMsLeft`). 0 when nothing is left; null with `ready`. */
+  msLeft: number | null
   /** The wiki account the saved sign-in last worked for; '' until one has. */
   signedInAs: string
   /** The newest reports the wiki did not take (at most KEPT_SHOWN), newest first, with its code. */
