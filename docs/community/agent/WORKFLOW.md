@@ -715,6 +715,12 @@ disagree, RULES.md wins; fix this file.
   `electron-vite dev`: only main stops relaunching. A merge or checkout in the main clone while the
   owner uses that window swaps the screens under them (2026-10-20). Do the work in worktrees and
   merge into `main_community` only when the owner is not using the dev app, or after telling them.
+  The other half (2026-12-04): main and preload are NOT rebuilt, so after a merge that touches `src/main`,
+  `src/preload` or `src/shared` code main runs, the window shows the new screens talking to the OLD main.
+  The World map's new Consumables chip drew nothing for the owner: main (started 21:22, before the merge at
+  22:39) still served the old port table, with no potions and no `consumable` flag. Check
+  `out/main/index.js`'s time against the merge (or grep it for a new function name) before calling a bug,
+  and ask the owner before restarting the app.
 
 ## Bug hunts that worked
 
