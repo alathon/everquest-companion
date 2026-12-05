@@ -23,13 +23,14 @@
 //! - `all`: the evidence folded over every line, for a dump older than the log's first line.
 //! - `firstTs`: the first line's time, where main's coverage starts (the archive ledgers before it).
 //!
-//! THE RULES ARE MAIN'S, restated where the engine must fold: the line shapes are
-//! `factionLog.ts parseFactionLogLine`'s (anchored at the message, as `gaps_trade.rs faction_of`
-//! reads them), the fold is `foldFactionEvidence`'s (a pin restarts the sum), and the grouping key
+//! THE RULES ARE MAIN'S, restated where the engine must fold: the lines are read by the engine's one
+//! faction line reader (`gaps_trade.rs faction_of`, anchored at the message; the two shapes
+//! `factionLog.ts parseFactionLogLine` reads), the fold is `foldFactionEvidence`'s (a pin restarts the sum), and the grouping key
 //! is `outputs/factions.ts factionNameKey`'s (trimmed, case folded, four aliases). A TS test reads
 //! the alias table below against the TS one. Epochs are not handled: main never knew them, and a
 //! dump is always newer than launch.
 
+use super::gaps_trade::faction_of;
 use crate::event::{Event, Kind};
 use crate::message_overlay::message_text_of;
 use crate::EqModule;
@@ -54,7 +55,6 @@ const FACTION_ALIASES: [(&str, &str); 4] = [
     ("da bashers", "dabashers"),
 ];
 
-const LINE_PREFIX: &str = "Your faction standing with ";
 const RECEIPT_PREFIX: &str = "outputfile complete: ";
 const RECEIPT_SUFFIX: &str = "-factions.txt";
 
@@ -75,39 +75,19 @@ pub enum Said {
     Low,
 }
 
-/// `\(?\s*([+-]?\d+)\s*\)?\.` at the start of `rest`: the amount, or `None`.
-fn amount_of(rest: &str) -> Option<i64> {
-    let s = rest.strip_prefix('(').unwrap_or(rest).trim_start();
-    let sign = usize::from(s.starts_with('+') || s.starts_with('-'));
-    let digits = s[sign..].bytes().take_while(u8::is_ascii_digit).count();
-    if digits == 0 {
-        return None;
-    }
-    let after = s[sign + digits..].trim_start();
-    let after = after.strip_prefix(')').unwrap_or(after);
-    if !after.starts_with('.') {
-        return None;
-    }
-    s[..sign + digits].parse().ok()
-}
-
-/// One faction line's (faction, what it said), or `None`. `parseFactionLogLine`'s two shapes, the
-/// adjustment tried first, the name trimmed.
+/// One faction line's (faction, what it said), or `None`: the engine's one faction line reader,
+/// `gaps_trade.rs faction_of`, with the name trimmed and an adjustment whose amount does not parse
+/// dropped (`parseFactionLogLine` matches neither). A pin reads as `faction_of` reads it: "better"
+/// is the top, any other word the bottom (the log has only "better" and "worse").
 pub fn parse_line(text: &str) -> Option<(&str, Said)> {
-    let rest = text.strip_prefix(LINE_PREFIX)?;
-    if let Some((name, by)) = rest.split_once(" has been adjusted by ") {
-        if let Some(n) = amount_of(by) {
-            return Some((name.trim(), Said::Adjust(n)));
-        }
-    }
-    let (name, way) = rest.split_once(" could not possibly get any ")?;
-    if way.starts_with("better.") {
-        Some((name.trim(), Said::High))
-    } else if way.starts_with("worse.") {
-        Some((name.trim(), Said::Low))
-    } else {
-        None
-    }
+    let (name, amount, raised) = faction_of(text)?;
+    let said = match (amount, raised) {
+        (Some(n), _) => Said::Adjust(n),
+        (None, Some(true)) => Said::High,
+        (None, Some(false)) => Said::Low,
+        (None, None) => return None,
+    };
+    Some((name.trim(), said))
 }
 
 /// `^\[…\] Outputfile Complete: .*-Factions\.txt$`, case-insensitive, on the message text.
