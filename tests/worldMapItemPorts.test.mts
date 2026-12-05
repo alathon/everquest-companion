@@ -61,6 +61,25 @@ test('owned is marked per item and per kind, and the hover names the items', () 
   assert.equal(itemPortText({ item: 'X', spell: 'Y', group: false, owned: false }), 'X (Y)')
 })
 
+test('real data: the Consumables layer draws Cazic Thule`s P, Lizard Blood Potion, and the port potions (owner 2026-12-04)', async () => {
+  // The owner saw nothing under Consumables (2026-12-04): the dev app's MAIN was from before the merge (it ran
+  // without --watch), so the renderer's new chips read the old table, which had no potions and no consumable
+  // flag. This pins the table and the fold together, from the committed corpora.
+  const { portsInEra, zonePorts } = await import('../src/main/zonePorts')
+  const rows = portsInEra(zonePorts(), 'classic')
+  const shown = shownItemPorts(
+    worldItemPorts(rows, () => true, () => false),
+    { click: false, consumable: true }
+  )
+  const cazic = shown?.get('cazicthule')
+  assert.deepEqual(
+    cazic?.consumable.map((x) => x.item),
+    ['Lizard Blood Potion']
+  )
+  assert.deepEqual(cazic?.click, [], 'the Thulian Wand is a clickable, not drawn by this chip')
+  assert.deepEqual([...(shown?.keys() ?? [])].sort(), ['cazicthule', 'everfrost', 'fieldofbone', 'innothule', 'thurgadina'])
+})
+
 test('each chip shows only its own kind; zones left with none drop out; both off draws nothing', () => {
   const all = worldItemPorts(TABLE, drawn, owned)
   const clicks = shownItemPorts(all, { click: true, consumable: false })
