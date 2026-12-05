@@ -18,6 +18,26 @@ export function questItemCardName(name: string, info: Pick<QuestItemInfo, 'page'
 }
 
 /**
+ * The words an item is SHOWN by (owner, 2026-12-05: a name the page misspells shows our record's name):
+ * the record's name for a misspelling (`QuestItemInfo.misspelt`: `Sleepers Key` shows `Sleeper's Key`),
+ * else the name as the page writes it (a plural, an article, a `#fragment` keep the page's words). Display
+ * only: the item's KEY stays the page's spelling, so no step id, graph node key or saved tick moves.
+ */
+export function questItemShownName(name: string, info: Pick<QuestItemInfo, 'page' | 'misspelt'> | undefined): string {
+  return info?.misspelt === true ? questItemCardName(name, info) : name
+}
+
+/** Every item a list of names shows otherwise, as name -> shown words (empty when none does). */
+export function questShownNames(names: readonly string[], items: Readonly<Record<string, Pick<QuestItemInfo, 'page' | 'misspelt'>>>): ReadonlyMap<string, string> {
+  const out = new Map<string, string>()
+  for (const n of names) {
+    const shown = questItemShownName(n, items[n])
+    if (shown !== n) out.set(n, shown)
+  }
+  return out
+}
+
+/**
  * The item a quest name's card shows (owner, relayed 2026-12-02, of the "used by" names: "Hovering over
  * these should maybe show the item?"): the quest's first reward in the catalog, the one its final step
  * hands over first. A quest with no reward item gets none, so no empty card opens.
@@ -60,23 +80,28 @@ const findAt = (text: string, item: string, from: number): number => text.toLowe
  * A line split into the item names it shows and the plain text between them, so each visible item
  * name is its own hover target ("Give Note + Testimony to Brother Hayle", "Jagged Blade of War +2
  * more"). Longer names are tried first, so "Token of Truth" is not taken for "Token". A line cut short
- * with an ellipsis whose start is an item's name start is that item, whole.
+ * with an ellipsis whose start is an item's name start is that item, whole. `shown`: the words a
+ * misspelt item is shown by (questShownNames); the text may hold either, the part names the item's key.
  */
-export function questTextParts(text: string, items: readonly string[]): QuestTextPart[] {
-  const named = [...new Set(items.filter((i) => i.trim() !== ''))].sort((a, b) => b.length - a.length)
+export function questTextParts(text: string, items: readonly string[], shown?: ReadonlyMap<string, string>): QuestTextPart[] {
+  const words = [...new Set(items.filter((i) => i.trim() !== ''))].flatMap((item) => {
+    const alt = shown?.get(item)
+    return alt === undefined || alt === item ? [{ item, word: item }] : [{ item, word: alt }, { item, word: item }]
+  })
+  const named = words.sort((a, b) => b.word.length - a.word.length)
   const hits: { at: number; end: number; item: string }[] = []
-  for (const item of named) {
-    let at = findAt(text, item, 0)
+  for (const { item, word } of named) {
+    let at = findAt(text, word, 0)
     while (at >= 0) {
-      const end = at + item.length
+      const end = at + word.length
       if (!hits.some((h) => at < h.end && end > h.at)) hits.push({ at, end, item })
-      at = findAt(text, item, end)
+      at = findAt(text, word, end)
     }
   }
   if (hits.length === 0 && text.endsWith('…')) {
     const stem = text.slice(0, -1).trim().toLowerCase()
-    const item = named.find((i) => stem.length >= 8 && i.toLowerCase().startsWith(stem))
-    if (item !== undefined) return [{ text, item }]
+    const hit = named.find((w) => stem.length >= 8 && w.word.toLowerCase().startsWith(stem))
+    if (hit !== undefined) return [{ text, item: hit.item }]
   }
   hits.sort((a, b) => a.at - b.at)
   const out: QuestTextPart[] = []

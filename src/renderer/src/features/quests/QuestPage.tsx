@@ -173,6 +173,7 @@ export function QuestPage(props: QuestPageProps): JSX.Element {
         onOpenNpc={links.onOpenNpc}
         onOpenZone={links.onOpenZone}
         onOpenQuest={links.onOpenQuest}
+        {...(links.onOpenGuide === undefined ? {} : { onOpenGuide: links.onOpenGuide })}
         pageState={props.pageState}
         onPageState={props.onPageState}
         onOpenNode={props.onOpenNode}

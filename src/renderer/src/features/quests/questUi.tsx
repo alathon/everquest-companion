@@ -7,12 +7,12 @@
 import type { JSX, ReactNode } from 'react'
 import { Box, ButtonBase, Typography } from '@mui/material'
 import type { QuestItemInfo } from '@shared/quests/types'
-import { questItemCardName } from '@shared/quests/questItemCard'
+import { questItemCardName, questItemShownName } from '@shared/quests/questItemCard'
 import { itemDisplayName } from '@shared/itemDisplayName'
 import { QUEST_ITEM_TAG_LABEL, questItemTags, type QuestItemTag } from '@shared/quests/questItemTags'
 import { wikiPageUrl } from '@shared/wiki'
-import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { CellLink } from '../../lib/CellLink'
+import { QuestItemCard } from './QuestItemText'
 
 export type MiniTone = 'epic' | 'lock' | 'plain'
 
@@ -145,11 +145,11 @@ function ItemButton({ name, count, info, fromThisQuest = false, onOpen, hide }: 
       data-testid="quests-item"
       sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, mr: 0.75, my: 0.25, textAlign: 'left', justifyContent: 'flex-start', borderRadius: 0.5, '&:hover .qname': { textDecoration: 'underline' } }}
     >
-      <KnownItemTooltip name={questItemCardName(name, info)} clickThrough>
+      <QuestItemCard item={name} info={info}>
         <Typography component="span" variant="body2" className="qname">
-          {itemDisplayName(name, count)}
+          {itemDisplayName(questItemShownName(name, info), count)}
         </Typography>
-      </KnownItemTooltip>
+      </QuestItemCard>
       {count !== undefined && count > 1 && (
         <Typography component="span" variant="caption" sx={{ color: 'text.secondary' }}>
           ×{count}

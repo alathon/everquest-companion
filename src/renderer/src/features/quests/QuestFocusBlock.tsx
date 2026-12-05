@@ -13,13 +13,13 @@ import type { JSX, ReactNode } from 'react'
 import { Box, Typography } from '@mui/material'
 import type { QuestGraphNode } from '@shared/quests/questGraphTypes'
 import { questFocus, type QuestFocus, type QuestFocusInput, type QuestFocusTone } from '@shared/quests/questFocus'
-import { questItemCardName } from '@shared/quests/questItemCard'
+import { questItemCardName, questItemShownName } from '@shared/quests/questItemCard'
 import { formatQuestLoc } from '@shared/quests/questPageView'
 import { questNodeWay } from '@shared/quests/questWay'
 import { CopyLoc } from '../../components/CopyLoc'
-import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import type { QuestTabData } from './questData'
 import type { QuestLinks } from './questPlaces'
+import { QuestItemCard } from './QuestItemText'
 import { QuestMarkIcon } from './QuestMarkIcons'
 import { QuestRaiseFold } from './QuestRaiseFold'
 import { useQuestMarkColors } from './questMarkColors'
@@ -38,7 +38,7 @@ const TONE: Record<QuestFocusTone, { color: string; mark: string }> = {
 /** An item's name: its card on hover, a click opens it in the side panel. */
 function ItemName({ item, data, links }: { item: string; data: QuestTabData; links: QuestLinks }): JSX.Element {
   return (
-    <KnownItemTooltip name={questItemCardName(item, data.items[item])} clickThrough>
+    <QuestItemCard item={item} info={data.items[item]}>
       <Box
         component="span"
         role="button"
@@ -53,9 +53,9 @@ function ItemName({ item, data, links }: { item: string; data: QuestTabData; lin
         }}
         sx={{ cursor: 'pointer', '&:hover, &:focus-visible': { textDecoration: 'underline' }, outline: 'none' }}
       >
-        {item}
+        {questItemShownName(item, data.items[item])}
       </Box>
-    </KnownItemTooltip>
+    </QuestItemCard>
   )
 }
 

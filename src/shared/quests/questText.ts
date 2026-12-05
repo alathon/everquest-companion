@@ -1,6 +1,8 @@
 // shared/quests/questText.ts — a graph node's three display lines and its list verb (the mockup's
-// `nodeText` and `stepVerb`). Pure.
+// `nodeText` and `stepVerb`). Pure. An item is printed by the words it is SHOWN by (questItemShownName:
+// a misspelling shows our record's name, owner 2026-12-05); its key, and so the node's, never changes.
 
+import { questItemShownName } from './questItemCard'
 import { questItemSourceCount, questItemSourceLine } from './questItemTags'
 import { zoneDisplay } from './questZone'
 import type { QuestGraphNode, QuestNodeKind } from './questGraphTypes'
@@ -16,6 +18,11 @@ export interface TextCtx {
 type Lines = [string, string, string]
 
 const times = (n: number): string => (n > 1 ? ` ×${n}` : '')
+
+/** An item name as it is shown: the record's name for a misspelling, else as written. */
+const shownIn = (items: QuestItemIndex | undefined, name: string): string => (items === undefined ? name : questItemShownName(name, items[name]))
+/** The same for a name that may be absent. */
+const shownOr = (items: QuestItemIndex | undefined, name: string | undefined): string | undefined => (name === undefined ? undefined : shownIn(items, name))
 
 /** A long line cut at a word to at most `max` characters, with an ellipsis; short lines as they are. */
 export function shortTitle(text: string, max = 48): string {
@@ -52,19 +59,19 @@ export function itemSourceLine(n: QuestGraphNode, items: QuestItemIndex): string
 function itemLines(n: QuestGraphNode, ctx: TextCtx): Lines {
   const parts = itemSourceLine(n, ctx.items).split(' · ')
   const recipe = n.expandable ? (n.open ? '  ▾ recipe' : '  ▸ recipe') : ''
-  return [parts[0] + recipe, (n.item ?? '') + times(n.need), parts.slice(1).join(' · ')]
+  return [parts[0] + recipe, shownIn(ctx.items, n.item ?? '') + times(n.need), parts.slice(1).join(' · ')]
 }
 
 /** A quest root's name: its reward, "+N more" when the quest gives several. */
-export function rewardName(n: Pick<QuestGraphNode, 'rewards' | 'item'>): string | undefined {
+export function rewardName(n: Pick<QuestGraphNode, 'rewards' | 'item'>, items?: QuestItemIndex): string | undefined {
   const r = n.rewards ?? []
-  if (!r.length) return n.item
-  return r[0] + (r.length > 1 ? ` +${String(r.length - 1)} more` : '')
+  if (!r.length) return shownOr(items, n.item)
+  return shownIn(items, r[0]) + (r.length > 1 ? ` +${String(r.length - 1)} more` : '')
 }
 
 /** What the step hands over, by the step's own `gives` (its other kids are things to do first). */
-export function givenLabel(n: Pick<QuestGraphNode, 'gives'>, withCounts: boolean): string {
-  return (n.gives ?? []).map((g) => g.item + (withCounts ? times(g.count ?? 1) : '')).join(' + ')
+export function givenLabel(n: Pick<QuestGraphNode, 'gives'>, withCounts: boolean, items?: QuestItemIndex): string {
+  return (n.gives ?? []).map((g) => shownIn(items, g.item) + (withCounts ? times(g.count ?? 1) : '')).join(' + ')
 }
 
 const FINAL_MAX = 26
@@ -78,24 +85,24 @@ function rootFallback(n: QuestGraphNode): string {
 function handLines(n: QuestGraphNode, ctx: TextCtx): Lines {
   const final = n.depth === 0 || n.rewards !== undefined
   const head = final ? (n.npc && n.npc.length <= FINAL_MAX - 7 ? 'Final: ' + n.npc : 'Final hand-in') : n.npc ? 'Give to ' + n.npc : 'Hand in'
-  const name = (final ? rewardName(n) : undefined) ?? n.item ?? (givenLabel(n, false) || n.text) ?? rootFallback(n)
+  const name = (final ? rewardName(n, ctx.items) : undefined) ?? shownOr(ctx.items, n.item) ?? (givenLabel(n, false, ctx.items) || n.text) ?? rootFallback(n)
   return [head, shortTitle(name) + times(n.need), place(n, ctx, false)]
 }
 
 /** A kill's name line: every item it drops ("Miragul's Robe + Miragul's Head"), else the step's line. */
-const killName = (n: QuestGraphNode): string =>
-  n.yields && n.yields.length > 1 ? shortTitle(n.yields.join(' + ')) + times(n.need) : nameOf(n)
+const killName = (n: QuestGraphNode, items: QuestItemIndex): string =>
+  n.yields && n.yields.length > 1 ? shortTitle(n.yields.map((y) => shownIn(items, y)).join(' + ')) + times(n.need) : nameOf(n, items)
 
-const nameOf = (n: QuestGraphNode): string => shortTitle(n.item ?? n.text ?? '') + times(n.need)
+const nameOf = (n: QuestGraphNode, items: QuestItemIndex): string => shortTitle(shownOr(items, n.item) ?? n.text ?? '') + times(n.need)
 
 const LINES: Record<QuestNodeKind, (n: QuestGraphNode, ctx: TextCtx, kids: readonly QuestGraphNode[]) => Lines> = {
   hand: handLines,
-  kill: (n, ctx) => [n.npc ? 'Kill ' + n.npc : 'Kill', killName(n), place(n, ctx, true)],
-  combine: (n) => ['Combine' + (n.container ? ' in ' + n.container : ''), nameOf(n), n.zone ?? ''],
+  kill: (n, ctx) => [n.npc ? 'Kill ' + n.npc : 'Kill', killName(n, ctx.items), place(n, ctx, true)],
+  combine: (n, ctx) => ['Combine' + (n.container ? ' in ' + n.container : ''), nameOf(n, ctx.items), n.zone ?? ''],
   gate: (n, ctx) => ['Faction', (n.faction ?? 'Standing') + ': ' + (n.standing ?? ''), 'You: ' + (ctx.standingOf(n.faction) ?? '?')],
-  quest: (n) => ['Quest · ' + (n.open ? 'click to fold' : 'click to expand'), n.quest ?? '', n.item ? 'gives ' + n.item : 'do it first'],
+  quest: (n, ctx) => ['Quest · ' + (n.open ? 'click to fold' : 'click to expand'), n.quest ?? '', n.item ? 'gives ' + shownIn(ctx.items, n.item) : 'do it first'],
   coin: (n) => ['Coin', n.coin ?? '', ''],
-  talk: (n, ctx) => ['Talk to ' + (n.npc ?? ''), n.say ? '"' + n.say + '"' : nameOf(n), place(n, ctx, false)],
+  talk: (n, ctx) => ['Talk to ' + (n.npc ?? ''), n.say ? '"' + n.say + '"' : nameOf(n, ctx.items), place(n, ctx, false)],
   other: (n) => ['Step', shortTitle(n.text ?? ''), n.zone ?? ''],
   item: itemLines
 }
@@ -111,38 +118,41 @@ const talkVerb = (n: QuestGraphNode): string => 'Talk to ' + (n.npc ?? 'the NPC'
 const coinsOf = (kids: readonly QuestGraphNode[]): string[] => kids.flatMap((k) => (k.kind === 'coin' && k.coin ? [k.coin] : []))
 
 /** "Give 1000 platinum + Torn, burnt book to Rysva To`Biath": the coin first, then the step's own `gives`. */
-function giveVerb(n: QuestGraphNode, kids: readonly QuestGraphNode[]): string {
-  const items = givenLabel(n, true)
-  const given = [...coinsOf(kids), ...(items ? [items] : [])].join(' + ')
-  const reward = !items && n.rewards !== undefined && n.item ? ' for ' + n.item : ''
+function giveVerb(n: QuestGraphNode, kids: readonly QuestGraphNode[], _parents: readonly QuestGraphNode[], items?: QuestItemIndex): string {
+  const given_ = givenLabel(n, true, items)
+  const given = [...coinsOf(kids), ...(given_ ? [given_] : [])].join(' + ')
+  const reward = !given_ && n.rewards !== undefined && n.item ? ' for ' + shownIn(items, n.item) : ''
   if (given) return 'Give ' + given + ' to ' + (n.npc ?? 'the NPC') + reward
-  if (n.rewards !== undefined && n.npc) return 'Hand in to ' + n.npc + (n.item ? ' for ' + n.item : '')
+  if (n.rewards !== undefined && n.npc) return 'Hand in to ' + n.npc + (n.item ? ' for ' + shownIn(items, n.item) : '')
   return talkVerb(n)
 }
 
 /** Who a coin is for: the NPC of the step it feeds (else that step's item), "+N more" past the first; a bare line names none. */
-function coinFor(parents: readonly QuestGraphNode[]): string {
-  const names = [...new Set(parents.flatMap((p) => p.npc ?? p.item ?? []))]
+function coinFor(parents: readonly QuestGraphNode[], items?: QuestItemIndex): string {
+  const names = [...new Set(parents.flatMap((p) => p.npc ?? shownOr(items, p.item) ?? []))]
   if (!names.length) return ''
   return ' for ' + names[0] + (names.length > 1 ? ` +${String(names.length - 1)} more` : '')
 }
 
-const VERBS: Record<QuestNodeKind, (n: QuestGraphNode, kids: readonly QuestGraphNode[], parents: readonly QuestGraphNode[]) => string> = {
+type Verb = (n: QuestGraphNode, kids: readonly QuestGraphNode[], parents: readonly QuestGraphNode[], items?: QuestItemIndex) => string
+
+const VERBS: Record<QuestNodeKind, Verb> = {
   hand: giveVerb,
   talk: talkVerb,
-  kill: (n) => (n.npc ? 'Kill ' + n.npc : shortTitle(n.text ?? 'Kill', 90)) + (n.yields?.length ? ' for ' + n.yields.join(' + ') : n.item ? ' for ' + n.item : ''),
-  combine: (n) => 'Combine' + (n.container ? ' in ' + n.container : '') + ' → ' + (n.item ?? ''),
+  kill: (n, _k, _p, items) => (n.npc ? 'Kill ' + n.npc : shortTitle(n.text ?? 'Kill', 90)) + (n.yields?.length ? ' for ' + n.yields.map((y) => shownIn(items, y)).join(' + ') : n.item ? ' for ' + shownIn(items, n.item) : ''),
+  combine: (n, _k, _p, items) => 'Combine' + (n.container ? ' in ' + n.container : '') + ' → ' + shownIn(items, n.item ?? ''),
   gate: (n) => 'Raise ' + (n.faction ?? 'the faction') + ' to ' + (n.standing ?? ''),
-  coin: (n, _kids, parents) => 'Bring ' + (n.coin ?? '') + coinFor(parents),
+  coin: (n, _kids, parents, items) => 'Bring ' + (n.coin ?? '') + coinFor(parents, items),
   quest: (n) => 'Quest: ' + (n.quest ?? ''),
   other: (n) => shortTitle(n.text ?? '', 90),
-  item: (n) => (n.how ?? 'Get') + ' ' + (n.item ?? '') + times(n.need) + (n.from ? ' from ' + n.from : '')
+  item: (n, _k, _p, items) => (n.how ?? 'Get') + ' ' + shownIn(items, n.item ?? '') + times(n.need) + (n.from ? ' from ' + n.from : '')
 }
 
 /**
  * The list view's one line for a node ("Give Note + Testimony to Brother Hayle", "Buy Cloth Shirt from X").
  * A hand-in names the coin it takes; a coin names the step it is for (`parents`: the nodes it feeds).
+ * `items`: the quest items, so a misspelt item is shown by our record's name.
  */
-export function nodeVerb(n: QuestGraphNode, kids: readonly QuestGraphNode[], parents: readonly QuestGraphNode[] = []): string {
-  return VERBS[n.kind](n, kids, parents)
+export function nodeVerb(n: QuestGraphNode, kids: readonly QuestGraphNode[], parents: readonly QuestGraphNode[] = [], items?: QuestItemIndex): string {
+  return VERBS[n.kind](n, kids, parents, items)
 }

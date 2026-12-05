@@ -277,7 +277,9 @@ way for rule-read and override steps:
   - an ITEM keeps the page's spelling on the step: a graph node is keyed by its item's name, and a
     rename would move a player's saved tick to an Old step (coordinator, 2026-12-05: no loss of
     progress). Its info carries `page` (the record), so the item card, the wiki link, the sources and a
-    held count by the game's name are the record's (`recordFor`, `questItemAliases`);
+    held count by the game's name are the record's (`recordFor`, `questItemAliases`), and `misspelt`, so
+    the tab SHOWS the record's name in the step words and the node title (`questItemShownName`; owner
+    2026-12-05) while the key stays the page's spelling;
   - no step id moves (an id hashes part + text) and no node key moves: `tests/questPackSpelling.test.mts`
     builds the real pack with and without the rename and checks ids, node keys and saved ticks.
   The page's words stay in the step's `text` ("The page says"). A name only the catalog writes (giver,

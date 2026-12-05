@@ -8,10 +8,10 @@
 // Then tiles, then the Graph / List row with the heading and the hidden-steps line, then the graph or
 // the list with nothing between. The same on a quest page.
 //
-// WIKI GUIDE (owner, 2026-12-05; a quest page only, `guidePage`): a third chip, "Wiki guide", puts the
-// page's own text (QuestWikiGuide.tsx, credited) where the graph or the list was; the steps stay the
-// default (plan D24, amended). Group by zone, Hide complete, the hidden-steps line and the legend are
-// about steps, so they step aside while it shows.
+// WIKI GUIDE (owner, 2026-12-05; a quest page only, `onOpenGuide`): SECONDARY ("Guide needs to be
+// optional they can read, I like my graph and tree list and map options"). Graph / List are the only
+// views; a quiet "Wiki guide" link after "Wiki page ↗" in the header opens the page's own text, credited,
+// in the tab's side panel (QuestWikiGuide.tsx), so the graph or the list stays on screen beside it.
 //
 // PAGE STATE (Back / Forward restores it): `open` (expanded sub-quests and recipes), `mode` (absent
 // = the width decides: the graph at normal width, the list when narrow, the only view on a phone) and
@@ -39,7 +39,6 @@ import { QuestGraphChart } from './QuestGraphChart'
 import { QuestStepList } from './QuestStepList'
 import { QuestGraphLegend } from './QuestGraphLegend'
 import { QuestModeToggles, QuestNextTiles, QuestOldSteps } from './QuestStepsParts'
-import { QuestWikiGuide } from './QuestWikiGuide'
 
 export interface QuestWhatToDoProps {
   title: string
@@ -64,8 +63,8 @@ export interface QuestWhatToDoProps {
   onOpenQuest: (page: string) => void
   oldSteps?: readonly string[]
   onClearOld?: (key: string) => void
-  /** a quest page's wiki page title: offers the "Wiki guide" view (owner, 2026-12-05); undefined on the plan */
-  guidePage?: string
+  /** a quest page: open its Wiki guide in the side panel (owner, 2026-12-05: secondary); undefined on the plan */
+  onOpenGuide?: () => void
 }
 
 const dim = { color: 'text.secondary', fontSize: 12 }
@@ -160,7 +159,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
   const colors = useQuestColors()
   const st = useMemo(() => readQuestGraphState(p.pageState), [p.pageState])
   const hideDone = useQuestViewPrefs().hideComplete
-  const { mode, graphAllowed } = questViewMode(st.mode, width, p.guidePage !== undefined)
+  const { mode, graphAllowed } = questViewMode(st.mode, width)
   const count = questStepCount(p.graph)
   const tiles = useMemo(() => questNextSteps(p.graph, { items: p.data.items, npcs: p.data.npcs }, p.plan === undefined ? 3 : 4), [p.graph, p.data, p.plan])
   const onNode = useNodeClick(p, st.open)
@@ -183,7 +182,6 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
           onMode={(m: QuestViewMode) => onPageState({ mode: m })}
           onZones={(on) => onPageState({ zones: on })}
           onHideDone={(on) => setQuestViewPrefs({ hideComplete: on })}
-          guide={p.guidePage !== undefined}
         />
         <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 600 }}>
           {p.title}{' '}
@@ -203,18 +201,28 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
                 </Link>
               </>
             )}
+            {p.onOpenGuide !== undefined && (
+              <>
+                {' · '}
+                <Link
+                  component="button"
+                  type="button"
+                  color="secondary"
+                  onClick={p.onOpenGuide}
+                  title="Read the quest's wiki page beside the steps, credited to eqlwiki"
+                  data-testid="quest-steps-guide"
+                  sx={{ fontSize: 'inherit', verticalAlign: 'baseline' }}
+                >
+                  Wiki guide
+                </Link>
+              </>
+            )}
           </Box>
         </Typography>
-        {mode !== 'guide' && <HiddenLine hidden={hidden} />}
+        <HiddenLine hidden={hidden} />
       </Box>
-      {mode === 'guide' && p.guidePage !== undefined ? (
-        <QuestWikiGuide page={p.guidePage} data={data} onOpenQuest={p.onOpenQuest} />
-      ) : (
-        <>
-          <StepsPane p={p} shown={shown} grouped={st.zones} mode={mode} width={width} colors={colors} onNode={onNode} usedByName={usedByName} usedByReward={usedByReward} next={next.links} onExpandNext={next.expand} />
-          <QuestGraphLegend zones={st.zones && mode === 'graph'} colors={colors} />
-        </>
-      )}
+      <StepsPane p={p} shown={shown} grouped={st.zones} mode={mode} width={width} colors={colors} onNode={onNode} usedByName={usedByName} usedByReward={usedByReward} next={next.links} onExpandNext={next.expand} />
+      <QuestGraphLegend zones={st.zones && mode === 'graph'} colors={colors} />
       <QuestPlanFactions graph={p.graph} quests={p.quests} />
       {p.onClearOld !== undefined && <QuestOldSteps keys={p.oldSteps ?? NO_PAGES} details={p.data.details} onClear={p.onClearOld} />}
     </Box>

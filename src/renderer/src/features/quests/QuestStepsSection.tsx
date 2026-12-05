@@ -28,6 +28,8 @@ export interface QuestStepsSectionProps {
   onOpenNpc: (name: string) => void
   onOpenZone: (zone: string) => void
   onOpenQuest: (page: string) => void
+  /** the quest's Wiki guide in the side panel (secondary: a quiet link in the header, owner 2026-12-05) */
+  onOpenGuide?: (page: string) => void
   /** the page's own state (open nodes, view mode, group by zone), restored by Back / Forward */
   pageState: Readonly<Record<string, unknown>>
   onPageState: (patch: Record<string, unknown>) => void
@@ -96,7 +98,7 @@ export function QuestStepsSection(p: QuestStepsSectionProps): JSX.Element {
         onOpenQuest={p.onOpenQuest}
         oldSteps={oldSteps}
         onClearOld={(key) => setTick([key], null)}
-        guidePage={quest.page}
+        {...(p.onOpenGuide === undefined ? {} : { onOpenGuide: () => p.onOpenGuide?.(quest.page) })}
       />
       <QuestStillToGet rows={needed} data={data} colors={colors} onOpenItem={p.onOpenItem} title="Items needed" empty="The page names no items for this quest." testId="quest-items-needed" />
       <QuestAlsoMentioned names={mentioned} data={data} onOpenItem={p.onOpenItem} />

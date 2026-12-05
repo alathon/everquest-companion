@@ -236,6 +236,10 @@ export interface QuestItemInfo {
    *  `#fragment` (`Bunker Cell #1` is page `Bunker Cell`, a redirect to `Bunker Cell No 1`), or a
    *  looser spelling (`bandage` is `Bandages`: scripts/sources/questResolve.ts). Link to this. */
   page?: string
+  /** the quest's spelling is a slip of `page` (questResolve.ts's spelling step, or a review reader's
+   *  accepted claim): the tab SHOWS `page` in its place (questItemShownName). The key stays the page's
+   *  spelling, so no step id, graph node key or saved tick moves (owner, 2026-12-05). */
+  misspelt?: true
 }
 
 /** questItems.json: keyed by the item name as quest pages write it. */
