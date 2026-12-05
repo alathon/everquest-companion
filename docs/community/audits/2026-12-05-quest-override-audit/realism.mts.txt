@@ -1,0 +1,53 @@
+// Read-only: how closed each top family's lines are. F1: does the NPC's ask line name every item the AI hands in
+// (link or the item's words)? F5: does a "You receive"/"hands you" line within 6 lines of the say line name the item
+// the AI's talk yields? RA: does the act sentence itself name every item and the NPC (or a him/her)?
+// node --import tsx realism.mts <dir>
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { pageText, plainLine } from './locate.mts'
+
+const dir = process.argv[2]
+const acts = JSON.parse(readFileSync(join(dir, 'acts.json'), 'utf8')) as any[]
+const root = process.cwd()
+const classified = JSON.parse(readFileSync(join(dir, 'classified.json'), 'utf8')) as any[]
+const idOf = new Map<string, number>(classified.map((p) => [p.page, p.pageid]))
+const live = JSON.parse(readFileSync(join(dir, 'live.json'), 'utf8')) as any[]
+const sayOf = new Map<string, Set<string>>(live.map((p) => [p.page, new Set((p.rules.sayLines ?? []).map((l: any) => String(l.say).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim()))]))
+const fold = (s: string): string => s.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim()
+const core = (s: string): string => fold(s.replace(/\s*\([^)]*\)\s*$/, '')).replace(/^(a|an|the) /, '').replace(/s$/, '')
+const has = (line: string, name: string): boolean => fold(plainLine(line)).includes(core(name))
+
+const out: Record<string, { n: number; closed: number }> = {}
+const bump = (k: string, ok: boolean): void => {
+  out[k] ??= { n: 0, closed: 0 }
+  out[k].n++
+  if (ok) out[k].closed++
+}
+const ACT_OPEN = /^(?:then\s+|now\s+|next,?\s+|and\s+)?(give|hand|turn in|turn|take|return|bring|deliver|kill|slay|loot|combine|brew|say|hail|talk to|speak to|ask|go to|head to|travel to|buy|purchase|forage|collect|obtain|get)\b/i
+for (const a of acts) {
+  if (!a.line || !a.ai) continue
+  const p: string = a.pattern.replace(/^NO STEPS: /, '')
+  const s = a.ai
+  if (p.startsWith('npc-dialogue-only') && s.kind === 'give') {
+    const items = (s.gives ?? []).map((g: any) => g.item)
+    bump('F1 ask line names every handed item', items.length > 0 && items.every((i: string) => has(a.line, i)))
+    bump('F1 ask line is the hand-in NPC speaking', fold(a.line).includes(core(s.npc ?? '#')))
+  }
+  if ((p.startsWith('you-say-line') || p.startsWith("'''You receive")) && (s.receives ?? []).length > 0 && s.kind === 'talk') {
+    const t = pageText(root, idOf.get(a.page))
+    const i = t.lines.indexOf(a.line)
+    const near = t.lines.slice(Math.max(0, i - 1), i + 7).filter((l) => /you receive|gives you|hands you|you are given|you get/i.test(l))
+    bump('F5 a receipt line near the say names the item', i >= 0 && (s.receives ?? []).every((x: string) => near.some((l) => has(l, x))))
+    bump('F5 the say is already a rule say line', !!sayOf.get(a.page)?.has(fold(s.say ?? '#')))
+  }
+  if (/^(prose-imperative-line|bold-line-misread|prose-sentence)/.test(p)) {
+    const sents = plainLine(a.line).split(/(?<=[.!?])\s+|;\s+/)
+    const act = sents.find((x) => ACT_OPEN.test(x.replace(/^[\s:*#;'"]+/, '')))
+    if (!act) continue
+    const items = [...(s.gives ?? []), ...(s.needs ?? [])].map((g: any) => g.item).concat(s.receives ?? [])
+    const npcOk = !s.npc || fold(act).includes(core(s.npc)) || /\b(him|her|them)\b/i.test(act)
+    bump('RA act sentence names its items', items.length === 0 || items.some((i: string) => fold(act).includes(core(i))))
+    bump('RA act sentence names its NPC or him/her', npcOk)
+  }
+}
+console.log(out)

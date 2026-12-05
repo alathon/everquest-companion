@@ -1,0 +1,89 @@
+// Read-only: like rank.mts, but a sentence that opens with the act verb (anywhere: an unlisted line, a bold paragraph,
+// a prose paragraph) is one closed-shape family (RA). REALISTIC=1 limits the greedy order to rule-realistic families.
+// node --import tsx rank2.mts <dir> [family] [n]
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+const dir = process.argv[2]
+const acts = JSON.parse(readFileSync(join(dir, 'acts.json'), 'utf8')) as any[]
+const pages = JSON.parse(readFileSync(join(dir, 'classified.json'), 'utf8')) as any[]
+
+const ACT_OPEN = /^(?:then\s+|now\s+|next,?\s+|and\s+)?(give|hand|turn in|turn|take|return|bring|deliver|kill|slay|loot|combine|brew|say|hail|talk to|speak to|ask|go to|head to|travel to|buy|purchase|forage|collect|obtain|get)\b/i
+function sentences(raw: string): string[] {
+  const plain = raw
+    .replace(/\[\[([^\]|]+)\|([^\]]*)\]\]/g, '$2')
+    .replace(/\[\[([^\]]+)\]\]/g, '$1')
+    .replace(/'''?/g, '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/^[\s:*#;]+/, '')
+  return plain
+    .split(/(?<=[.!?])\s+|;\s+|,\s+then\s+/)
+    .map((x) => x.trim())
+    .filter(Boolean)
+}
+
+function family0(a: any): string {
+  const p: string = a.pattern.replace(/^NO STEPS: /, '')
+  const craft = a.ai?.kind === 'craft' || a.rule?.kind === 'craft' || /combine/.test(a.cat)
+  if (a.pattern.startsWith('NO STEPS, but')) return 'F0 no steps, the no-step fallback already draws the one hand-in'
+  if (craft) return 'F9 combine step and its ingredients'
+  if (p.startsWith('npc-dialogue-only')) return 'F1 the NPC asks in dialogue ("bring me X, Y and Z")'
+  if (p.includes('items named elsewhere')) return 'F7 items named on other lines'
+  if (p.startsWith('prose-imperative-line')) return 'F2'
+  if (p.startsWith('bold-line-misread')) return 'F3'
+  if (p.startsWith('checklist-line-misread')) return 'F4 checklist line the step reader misreads'
+  if (p.startsWith('you-say-line') || p.startsWith("'''You receive")) return "F5 say line, then '''You receive [[X]]''' (a talk that yields an item)"
+  if (/^(bullet|indented|deflist|numbered)/.test(p)) return 'F6 list line outside a checklist (bullet, lead-in list, indented, numbered)'
+  if (p.startsWith('prose-sentence')) return 'F8'
+  return 'F10 other (order only, table, not located)'
+}
+function family(a: any): string {
+  const f = family0(a)
+  if (/^F(2|3|8)$/.test(f) && a.line && sentences(a.line).some((x) => ACT_OPEN.test(x))) return 'RA a sentence that opens with the act (unlisted line, bold paragraph, prose)'
+  if (/^F(2|3|8)$/.test(f) || /^F7 /.test(f)) return 'F8 free prose: no sentence opens with the act'
+  return f
+}
+const RULE_OK = (f: string): boolean => !/^F8 |^F10 /.test(f)
+
+const famOf = new Map<string, Set<string>>()
+const actsOf = new Map<string, any[]>()
+for (const a of acts) {
+  const f = family(a)
+  famOf.set(a.page, (famOf.get(a.page) ?? new Set()).add(f))
+  actsOf.set(f, [...(actsOf.get(f) ?? []), a])
+}
+const serious = pages.filter((p) => p.cls === 'SERIOUS')
+const fams = [...new Set([...famOf.values()].flatMap((s) => [...s]))].sort()
+console.log(`serious pages ${serious.length}`)
+for (const f of fams) {
+  const any = serious.filter((p) => famOf.get(p.page)?.has(f))
+  const sole = any.filter((p) => famOf.get(p.page)?.size === 1)
+  const noSteps = any.filter((p) => p.noRuleSteps)
+  console.log(`${String(sole.length).padStart(4)} retire ${String(any.length).padStart(4)} touch (${String(noSteps.length)} no-step) ${String(actsOf.get(f)?.length ?? 0).padStart(5)} acts  ${f}`)
+}
+const chosen = new Set<string>()
+let retired = 0
+console.log(`\ngreedy build order${process.env.REALISTIC ? ' (rule-realistic families only)' : ''} (pages retired, cumulative):`)
+for (let round = 0; round < 12; round++) {
+  let best = ''
+  let bestN = -1
+  for (const f of fams.filter((x) => !chosen.has(x) && (process.env.REALISTIC ? RULE_OK(x) : true))) {
+    const n = serious.filter((p) => [...(famOf.get(p.page) ?? [])].every((x) => chosen.has(x) || x === f)).length
+    if (n > bestN) {
+      bestN = n
+      best = f
+    }
+  }
+  if (!best) break
+  chosen.add(best)
+  console.log(`  +${String(bestN - retired).padStart(3)} = ${String(bestN).padStart(3)}  ${best}`)
+  retired = bestN
+}
+const fam = process.argv[3]
+if (fam) {
+  const list = (actsOf.get(fam) ?? []).filter((a) => a.line)
+  let seed = 7
+  const rnd = (): number => ((seed = (seed * 9301 + 49297) % 233280) / 233280)
+  const pick = [...list].sort(() => rnd() - 0.5).slice(0, Number(process.argv[4] ?? 6))
+  for (const a of pick) console.log(`\n${a.page} [${a.cat}] ${a.pattern}\n  LINE: ${String(a.line).slice(0, 260)}\n  AI: ${a.ai ? `${a.ai.kind} ${a.ai.npc ?? ''} gives=[${(a.ai.gives ?? []).map((g: any) => g.item + (g.count ? 'x' + g.count : '')).join(', ')}] needs=[${(a.ai.needs ?? []).map((g: any) => g.item + (g.count ? 'x' + g.count : '')).join(', ')}] recv=[${(a.ai.receives ?? []).join(', ')}] "${String(a.ai.text).slice(0, 100)}"` : '-'}\n  RULE: ${a.rule ? `${a.rule.kind} ${a.rule.npc ?? ''} gives=[${(a.rule.gives ?? []).map((g: any) => g.item).join(', ')}] needs=[${(a.rule.needs ?? []).map((g: any) => g.item).join(', ')}] recv=[${(a.rule.receives ?? []).join(', ')}] "${String(a.rule.text).slice(0, 100)}"` : '(none)'}`)
+}

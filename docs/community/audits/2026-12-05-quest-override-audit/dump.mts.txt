@@ -1,0 +1,44 @@
+// Read-only: every live override compared with the rules' output (the repo's own compare), dumped to JSON.
+// Run from the repo root: node --import tsx <this> <outfile>
+import { writeFileSync } from 'node:fs'
+import { loadCorpus, revOf } from 'REPO/scripts/sources/questReviewWork'
+import { readQuestReviews } from 'REPO/scripts/sources/questReviewStore'
+import { isLive } from 'REPO/scripts/sources/questReviewCollect'
+import { compareReading } from 'REPO/scripts/sources/questReviewCompare'
+import { questWikitext } from 'REPO/scripts/sources/questPackInputs'
+import { reviewEraOf } from 'REPO/scripts/sources/questReviewSelect'
+
+const root = process.cwd()
+const c = loadCorpus(root)
+const all = readQuestReviews(root)
+const counts: Record<string, number> = {}
+for (const r of all) counts[r.verdict] = (counts[r.verdict] ?? 0) + 1
+const overrides = all.filter((r) => r.verdict === 'override')
+const live = overrides.filter((r) => isLive(c, r))
+console.log('store', all.length, counts, 'overrides', overrides.length, 'live', live.length)
+const out = live.map((r) => {
+  const rules = c.rules[r.page] ?? {}
+  const cmp = compareReading(r.override ?? {}, rules)
+  const q = c.quests.get(r.page)
+  return {
+    page: r.page,
+    pageid: r.pageid,
+    pageRev: r.pageRev,
+    era: q ? reviewEraOf(q) : '?',
+    by: r.by,
+    models: r.models,
+    reason: r.reason,
+    signals: r.signals,
+    audit: r.audit,
+    note: r.note,
+    fields: Object.keys(r.override ?? {}),
+    override: r.override,
+    rules: { stepsFrom: rules.stepsFrom, steps: rules.steps, handIns: rules.handIns, factionGates: rules.factionGates, prereqQuests: rules.prereqQuests, giverLoc: rules.giverLoc, sayLines: rules.sayLines, checklist: rules.checklist, stepsPartial: rules.stepsPartial },
+    differences: cmp.differences,
+    pairs: [...cmp.pairs.entries()],
+    wikitextLen: questWikitext(root, r.pageid)?.length ?? 0,
+    rev: revOf(c, r.pageid)
+  }
+})
+writeFileSync(process.argv[2], JSON.stringify(out, null, 1))
+console.log('wrote', out.length)
