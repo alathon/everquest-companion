@@ -24,6 +24,12 @@ export interface BackupRequest {
   bytes: number
   /** The SHA-256 those bytes must have, or null to take whatever they are (a moved, final file). */
   expectSha256: string | null
+  /**
+   * The SHA-256 the copy's first `bytes` must have: the archive's capture, taken before the log was
+   * moved. Checked in the pass that copies them, by a copy of the running hash at that byte, so the
+   * moved log is read once, not once to check and again to copy (2026-12-05, "The log: one reader").
+   */
+  expectPrefix?: { bytes: number; sha256: string }
   dir: string
   /** The file name, ending `.log.gz`. A number is added when it is taken. */
   name: string
@@ -31,7 +37,10 @@ export interface BackupRequest {
 
 export type BackupResult =
   | { ok: true; path: string; bytes: number; sha256: string; gzBytes: number }
-  | { ok: false; reason: string }
+  | { ok: false; reason: string; prefixMismatch?: true }
+
+/** Why a copy whose first bytes are not the capture's is refused (`expectPrefix`). */
+const PREFIX_MISMATCH = 'the copy does not begin with the captured bytes'
 
 function freeBytes(dir: string): number | null {
   try {
@@ -61,12 +70,32 @@ async function hashGz(path: string): Promise<{ sha256: string; bytes: number }> 
   return { sha256: h.digest('hex'), bytes }
 }
 
-async function writeGz(req: BackupRequest, tmp: string): Promise<string> {
+interface Written {
+  sha256: string
+  /** The hash of the first `expectPrefix.bytes`, or null when none was asked or the copy is shorter. */
+  prefixSha256: string | null
+}
+
+async function writeGz(req: BackupRequest, tmp: string): Promise<Written> {
   const h = createHash('sha256')
+  const at = req.expectPrefix?.bytes
+  let seen = 0
+  let prefixSha256: string | null = null
   const src = createReadStream(req.source, { start: 0, end: req.bytes - 1 })
-  src.on('data', (chunk) => h.update(chunk as Buffer))
+  src.on('data', (chunk) => {
+    const b = chunk as Buffer
+    if (at !== undefined && prefixSha256 === null && seen + b.length >= at) {
+      // The running hash copied at byte `at`: the prefix's digest without hashing it twice.
+      h.update(b.subarray(0, at - seen))
+      prefixSha256 = h.copy().digest('hex')
+      h.update(b.subarray(at - seen))
+    } else {
+      h.update(b)
+    }
+    seen += b.length
+  })
   await pipeline(src, createGzip({ level: 6 }), createWriteStream(tmp))
-  return h.digest('hex')
+  return { sha256: h.digest('hex'), prefixSha256 }
 }
 
 /** Copy, verify, then name. Never touches the source beyond reading it. */
@@ -77,11 +106,15 @@ export async function backupLog(req: BackupRequest): Promise<BackupResult> {
   const tmp = join(req.dir, `${req.name}${TEMP_SUFFIX}`)
   try {
     const read = await writeGz(req, tmp)
-    if (req.expectSha256 !== null && read !== req.expectSha256) {
+    if (req.expectSha256 !== null && read.sha256 !== req.expectSha256) {
       throw new Error('the log changed while it was being copied')
     }
+    if (req.expectPrefix !== undefined && read.prefixSha256 !== req.expectPrefix.sha256) {
+      rmSync(tmp, { force: true })
+      return { ok: false, reason: PREFIX_MISMATCH, prefixMismatch: true }
+    }
     const back = await hashGz(tmp)
-    if (back.sha256 !== read || back.bytes !== req.bytes) throw new Error('the copy did not read back the same')
+    if (back.sha256 !== read.sha256 || back.bytes !== req.bytes) throw new Error('the copy did not read back the same')
     const final = join(req.dir, freeName(req.dir, req.name))
     renameSync(tmp, final)
     return { ok: true, path: final, bytes: back.bytes, sha256: back.sha256, gzBytes: statSync(final).size }

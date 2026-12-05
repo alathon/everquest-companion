@@ -29,6 +29,8 @@ import { createHash } from 'node:crypto'
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
+import { buildFactionLedger } from '../../src/main/logArchive/factionLedgerFile'
 import { buildIfStale } from './build.mjs'
 import { check, note, reportRun } from './appHarness.mjs'
 import { launchApp, mainWindow, makeUserData, removeUserData } from './appWindow.mjs'
@@ -147,15 +149,29 @@ function compare(label: string, a0: Snaps, b0: Snaps): void {
   }
 }
 
-async function open(installDir: string, userData: string): Promise<{ app: ElectronApplication; page: Page; close: () => Promise<void> }> {
+async function open(installDir: string, userData: string): Promise<{ app: ElectronApplication; page: Page; close: () => Promise<void>; said: () => string }> {
   const env: Record<string, string> = {}
   if (process.env.EQ_ENGINE_BIN !== undefined) env.EQ_ENGINE_BIN = process.env.EQ_ENGINE_BIN
   const began = Date.now()
   const launched = await launchApp({ installDir, userData, env })
+  // Main's own lines (logInfo goes to stdout), for checks on how a step was done.
+  const out: string[] = []
+  launched.app.process().stdout?.on('data', (d: Buffer) => out.push(d.toString()))
   const page = await mainWindow(launched.app)
   const served = await settleEngineServing(launched.app, 600_000)
   note(`engine ${served ? 'serving' : 'NOT serving'} after ${((Date.now() - began) / 1000).toFixed(0)} s`)
-  return { app: launched.app, page, close: launched.close }
+  return { app: launched.app, page, close: launched.close, said: () => out.join('') }
+}
+
+/** 2026-12-05: the ledger is built from the engine's own faction lines, not a second read of the
+ *  log (main's line says so), and equals the ledger the whole archived log gives, as Refresh reads it. */
+async function checkLedgerFromEngine(said: string, dir: string, segmentId: string, archive: { path: string; logName: string } | null): Promise<void> {
+  const kept = /log archive: kept \d+ faction line\(s\) of \S+ \(([^)]+)\)/.exec(said)
+  check("the ledger is built from the engine's lines", kept?.[1] === "from the engine's lines", kept?.[0] ?? 'no ledger line from main')
+  if (archive === null) return
+  const written = JSON.parse(readFileSync(join(dir, `${segmentId}.factions.json`), 'utf8')) as { events?: unknown[] }
+  const streamed = await buildFactionLedger({ ...archive, gz: true }, segmentId)
+  check('the ledger equals the one the whole archived log gives', isDeepStrictEqual(written, streamed), `${written.events?.length ?? 0} vs ${streamed.events.length} events`)
 }
 
 function call<T>(page: Page, fn: string, arg?: string | boolean): Promise<T> {
@@ -210,6 +226,8 @@ async function main(): Promise<void> {
   check('the segment keeps every fight summary', Array.isArray(segment.fights), `${segment.fights?.length ?? 'none'}`)
   check('the segment keeps the respawn history (step 4.14)', Array.isArray(segment.respawnHistory), `${segment.respawnHistory?.length ?? 'none'} mobs`)
   check('a faction ledger sits beside it (step 4.16)', existsSync(join(dir, `${segment.id}.factions.json`)))
+  const archive = archives.length === 1 ? { path: join(dir, archives[0]), logName: basename(logPath) } : null
+  await checkLedgerFromEngine(run.said(), dir, segment.id, archive)
   check('the watch list is the player\'s again after the history read', canon(watchKeys(await snaps(run.page))) === canon([firstMob]), watchKeys(await snaps(run.page)).join(', '))
   await new Promise((r) => setTimeout(r, 3000))
   compare('same session after archiving', before, await snaps(run.page))
