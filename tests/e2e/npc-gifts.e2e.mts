@@ -4,9 +4,9 @@
  * from my log and my SAY messages").
  *
  * WIRING ONLY. Which say each book pairs with, the lead-in and the page's dropsfrom text are pinned in
- * tests/gapNpcGifts.test.mts over the same lines. This proves what only the real app can: the engine's
- * NPC visits and its item rows, read from Librarian Kesler's lines appended live, reach the Gaps tab's
- * details as the giver, and its one-click Remove round-trips through the edits store.
+ * tests/gapNpcGifts.test.mts over the owner's real lines. This proves what only the real app can: the
+ * engine's NPC visits and its item rows, read from a visit in Librarian Kesler's shape appended live,
+ * reach the Gaps tab's details as the giver, and its one-click Remove round-trips through the edits store.
  *
  * And a KNOWN item handed over by a give line (owner, 2026-12-05: "sure"): the engine's `given` proof
  * row and main's answer of what the item's page names under dropsfrom meet in the tab as a Drops
@@ -19,7 +19,6 @@ import type { Page } from 'playwright-core'
 import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle, waitHydrated } from './appHarness.mjs'
 import { mainWindow } from './appWindow.mjs'
 import { launchOnFixture, stageFixture } from './logFixture.mjs'
-import { KESLER_LINES, unstamped } from '../npcGiftLines.mjs'
 
 const GIFT = '[data-testid="gaps-npc-gift"]'
 
@@ -41,9 +40,26 @@ const MISSIVE_LINES = [
 ] as const
 const textOf = (p: Page, sel: string): Promise<string> => p.$eval(sel, (el) => el.textContent ?? '').catch(() => '')
 
+/** An invented book in the shape of Librarian Kesler's visit (tests/npcGiftLines.mts): the step needs
+ *  an item the wiki has no page for, and all four of the owner's real books gained theirs on
+ *  2026-12-05, so their lines would show no Items row at all. The pairing over the real lines is pinned
+ *  in tests/gapNpcGifts.test.mts. */
+const BOOK = 'Folio of the Testing Halls'
+const SAID = 'the testing halls'
+const FOLIO_LINES = [
+  'You have entered Paineel.',
+  "You say, 'Hail, Librarian Kesler'",
+  "Librarian Kesler says, 'Hello, researcher!  Would you [care for any books]?'",
+  "You say, 'care for any books'",
+  "Librarian Kesler says, 'What subject would you like to research? My most interesting topic today would have to be the testing halls.'",
+  `You say, '${SAID}'`,
+  "Librarian Kesler says, 'Here you are, Primitive.  The book has old bindings and is worthless to most, but the value of knowledge is priceless.'",
+  `Dannis Faleet told you, 'I'll give you 1 copper for the ${BOOK}.'`
+] as const
+
 async function openBook(page: Page): Promise<boolean> {
   await page.click('[data-testid="nav-gaps"]', { timeout: 15_000 })
-  await page.fill('[data-testid="gaps-search"]', 'Underfoot Musings')
+  await page.fill('[data-testid="gaps-search"]', BOOK)
   const rows = await settle(() => countOf(page, '[data-testid="gaps-row"]'), (n) => n === 1, { timeoutMs: 60_000 })
   if (!check('the book the log only saw in an offer is an Items row', rows === 1, `${String(rows)} rows`)) return false
   await page.click('[data-testid="gaps-row"]')
@@ -52,7 +68,7 @@ async function openBook(page: Page): Promise<boolean> {
 
 async function stepGiver(page: Page): Promise<void> {
   const line = await settle(() => textOf(page, GIFT), (t) => t.includes('Librarian Kesler'), { timeoutMs: 30_000 })
-  check('engine data reaches the details: the giver, its zone and the says that got it', line.includes('Given by Librarian Kesler in Paineel when you said "care for any books", then "the underfoot"'), line)
+  check('engine data reaches the details: the giver, its zone and the says that got it', line.includes(`Given by Librarian Kesler in Paineel when you said "care for any books", then "${SAID}"`), line)
   check('…marked as read from the log', line.includes('From your log, check before saving.'), line)
   await page.click('[data-testid="gaps-npc-gift-remove"]')
   const left = await settle(() => countOf(page, '[data-testid="gaps-npc-gift-restore"]'), (n) => n === 1, { timeoutMs: 10_000 })
@@ -87,11 +103,11 @@ async function main(): Promise<void> {
   try {
     await waitHydrated(page)
     // The give line first: the engine takes the player's says of the minute before it as its words,
-    // whoever they were said to, so Kesler's topics must come after.
+    // whoever they were said to, so the book's topics must come after.
     const given = log.append(...MISSIVE_LINES)
     check('the append driver wrote the give line', given === MISSIVE_LINES.length)
-    const wrote = log.append(...unstamped(KESLER_LINES))
-    check('the append driver wrote the conversation and the offers', wrote === KESLER_LINES.length)
+    const wrote = log.append(...FOLIO_LINES)
+    check('the append driver wrote the conversation and the offers', wrote === FOLIO_LINES.length)
     if (await openBook(page)) await stepGiver(page)
     await stepKnownGiver(page)
     check('no renderer console errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '))
