@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The page does not name the faction for the Dubious standing. The zones where canines drop are not named ('various zones'). The catalog lists Elven Trail Mix as a reward; the walkthrough text does not name it. Captain Nealith's location (-3900, +2600) has no zone; Firiona Vie, the start zone, is used.",
+  "note": "The page does not name the zones where the drolvargs are; it says 'various zones'. The page does not say what the wages are.",
   "override": {
     "factionGates": [
       {
@@ -13,24 +13,41 @@
     ],
     "steps": [
       {
-        "id": "1b4ba6f7",
+        "gate": {
+          "standing": "Dubious",
+          "text": "He will respond to hails and give rewards at dubious faction."
+        },
+        "id": "d4323fcd",
         "kind": "talk",
+        "note": "may be found at -3900, +2600",
         "npc": "Captain Nealith",
         "order": 0,
         "part": "Walkthrough",
-        "say": "I will join the defense of the outpost.",
-        "text": "Hail Captain Nealith (found at -3900, +2600) and say you will join the defense of the outpost",
+        "text": "Hail Captain Nealith",
         "zone": "Firiona Vie"
       },
       {
-        "id": "05c2823c",
-        "kind": "loot",
+        "id": "f8115257",
+        "kind": "talk",
+        "npc": "Captain Nealith",
         "order": 1,
         "part": "Walkthrough",
-        "receives": [
-          "a canine"
+        "say": "I will join the defense of the outpost.",
+        "text": "Join the defense of the outpost",
+        "zone": "Firiona Vie"
+      },
+      {
+        "id": "bfbc5aba",
+        "kind": "loot",
+        "needs": [
+          {
+            "item": "a canine"
+          }
         ],
-        "text": "Collect a canine (identifies as Drolvarg Tooth) from drolvargs in various zones; four are needed"
+        "note": "identifies as 'Drolvarg Tooth'",
+        "order": 2,
+        "part": "Walkthrough",
+        "text": "Collect a canine from drolvargs"
       },
       {
         "gives": [
@@ -39,12 +56,12 @@
             "item": "a canine"
           }
         ],
-        "id": "4d293527",
+        "id": "7b54a378",
         "kind": "give",
         "npc": "Captain Nealith",
-        "order": 2,
+        "order": 3,
         "part": "Walkthrough",
-        "text": "Turn in the first three canines to Captain Nealith, one at a time; he says more slaying is needed",
+        "text": "Turn in the first three canines to Captain Nealith",
         "zone": "Firiona Vie"
       },
       {
@@ -75,12 +92,12 @@
             "item": "a canine"
           }
         ],
-        "id": "2e0238af",
+        "id": "420e0357",
         "kind": "give",
         "npc": "Captain Nealith",
-        "order": 3,
+        "order": 4,
         "part": "Walkthrough",
-        "text": "Turn in the fourth canine to Captain Nealith; he tosses the teeth into a cask and gives his thanks",
+        "text": "Turn in your fourth canine to Captain Nealith",
         "zone": "Firiona Vie"
       }
     ]
@@ -95,6 +112,10 @@
         "text": "He will respond to hails and give rewards at dubious faction."
       }
     ],
+    "giverLoc": {
+      "x": 2600,
+      "y": -3900
+    },
     "handIns": [
       {
         "item": "a canine"
@@ -104,27 +125,40 @@
     "pageRev": 124301,
     "prereqQuests": [],
     "problems": [
-      "The page does not name the faction for the Dubious standing.",
-      "The zones where canines drop are not named ('various zones').",
-      "The catalog lists Elven Trail Mix as a reward; the walkthrough text does not name it.",
-      "Captain Nealith's location (-3900, +2600) has no zone; Firiona Vie, the start zone, is used."
+      "The page does not name the zones where the drolvargs are; it says 'various zones'.",
+      "The page does not say what the wages are."
     ],
     "steps": [
+      {
+        "gate": {
+          "standing": "Dubious",
+          "text": "He will respond to hails and give rewards at dubious faction."
+        },
+        "kind": "talk",
+        "note": "may be found at -3900, +2600",
+        "npc": "Captain Nealith",
+        "part": "Walkthrough",
+        "text": "Hail Captain Nealith",
+        "zone": "Firiona Vie"
+      },
       {
         "kind": "talk",
         "npc": "Captain Nealith",
         "part": "Walkthrough",
         "say": "I will join the defense of the outpost.",
-        "text": "Hail Captain Nealith (found at -3900, +2600) and say you will join the defense of the outpost",
+        "text": "Join the defense of the outpost",
         "zone": "Firiona Vie"
       },
       {
         "kind": "loot",
-        "part": "Walkthrough",
-        "receives": [
-          "a canine"
+        "needs": [
+          {
+            "item": "a canine"
+          }
         ],
-        "text": "Collect a canine (identifies as Drolvarg Tooth) from drolvargs in various zones; four are needed"
+        "note": "identifies as 'Drolvarg Tooth'",
+        "part": "Walkthrough",
+        "text": "Collect a canine from drolvargs"
       },
       {
         "gives": [
@@ -136,7 +170,7 @@
         "kind": "give",
         "npc": "Captain Nealith",
         "part": "Walkthrough",
-        "text": "Turn in the first three canines to Captain Nealith, one at a time; he says more slaying is needed",
+        "text": "Turn in the first three canines to Captain Nealith",
         "zone": "Firiona Vie"
       },
       {
@@ -170,14 +204,14 @@
         "kind": "give",
         "npc": "Captain Nealith",
         "part": "Walkthrough",
-        "text": "Turn in the fourth canine to Captain Nealith; he tosses the teeth into a cask and gives his thanks",
+        "text": "Turn in your fourth canine to Captain Nealith",
         "zone": "Firiona Vie"
       }
     ],
-    "wikiFix": "Name the faction for the Dubious standing and the zones where canines drop, and name the reward in the walkthrough if one is given."
+    "wikiFix": "Name the zones where the drolvarg teeth drop and state the wages reward."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reason": "missing",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "4f78dbfb7e49",
   "signals": [
     "factionWordNoGate"
@@ -185,8 +219,10 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": []
+    "unresolved": [
+      "count 4 of \"a canine\": not stated with it on the page, dropped"
+    ]
   },
   "verdict": "override",
-  "wikiFix": "Name the faction for the Dubious standing and the zones where canines drop, and name the reward in the walkthrough if one is given."
+  "wikiFix": "Name the zones where the drolvarg teeth drop and state the wages reward."
 }

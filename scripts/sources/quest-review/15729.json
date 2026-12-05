@@ -3,36 +3,40 @@
   "models": [
     "haiku"
   ],
-  "note": "The page is marked Unsolved and asks for all dialogues and faction hits; it gives neither. The dark elf spy and the spider-like critter are described but not given exact names. The prose spells the giver Dorn B'Dynn while the infobox link is Dorn B`Dynn; the infobox spelling is used. The Charasis Tome is named as a reward of the critter kill; the page gives no hand-in for it.",
+  "note": "'You should have sow on at this point' is unclear; the tip for catching the spy is not readable as written. The page says the spy is a Dorn imposter but does not say how the quest starts or whether Dorn must die first every time. The page says the spy appears only 'on occasion' and gives no rate. The page's own note asks for dialogues, faction hits and item and mob names that it does not give.",
   "override": {
     "steps": [
       {
-        "id": "1eb275fa",
+        "id": "f889ee22",
         "kind": "kill",
+        "note": "on occasion a dark elf spy will appear and head towards the zone",
         "npc": "Dorn B`Dynn",
         "order": 0,
         "part": "Walkthrough",
-        "text": "Kill Dorn B`Dynn; on occasion a dark elf spy appears and runs for the zone",
+        "text": "Kill Dorn B`Dynn",
         "zone": "Northern Desert of Ro"
       },
       {
-        "id": "e088e923",
+        "id": "5ac1090d",
         "kind": "kill",
-        "npc": "dark elf spy",
+        "note": "he runs pretty fast",
+        "npc": "a dark elf spy",
         "order": 1,
         "part": "Walkthrough",
-        "text": "Catch and kill the dark elf spy (the Dorn imposter); its body turns to dust",
+        "text": "Catch and kill the dark elf spy",
         "zone": "Northern Desert of Ro"
       },
       {
-        "id": "efae4c87",
+        "id": "9f6d08b9",
         "kind": "kill",
+        "note": "background on the dungeon Charisis (Howling Stones) and some clues on how to get the key to enter",
+        "npc": "a spider-like critter",
         "order": 2,
         "part": "Walkthrough",
         "receives": [
           "Charasis Tome"
         ],
-        "text": "Kill the spider-like critter that springs forth",
+        "text": "Kill the spider-like critter that springs from the spy's body",
         "zone": "Northern Desert of Ro"
       }
     ]
@@ -47,40 +51,44 @@
     "pageRev": 173470,
     "prereqQuests": [],
     "problems": [
-      "The page is marked Unsolved and asks for all dialogues and faction hits; it gives neither.",
-      "The dark elf spy and the spider-like critter are described but not given exact names.",
-      "The prose spells the giver Dorn B'Dynn while the infobox link is Dorn B`Dynn; the infobox spelling is used.",
-      "The Charasis Tome is named as a reward of the critter kill; the page gives no hand-in for it."
+      "'You should have sow on at this point' is unclear; the tip for catching the spy is not readable as written.",
+      "The page says the spy is a Dorn imposter but does not say how the quest starts or whether Dorn must die first every time.",
+      "The page says the spy appears only 'on occasion' and gives no rate.",
+      "The page's own note asks for dialogues, faction hits and item and mob names that it does not give."
     ],
     "steps": [
       {
         "kind": "kill",
+        "note": "on occasion a dark elf spy will appear and head towards the zone",
         "npc": "Dorn B`Dynn",
         "part": "Walkthrough",
-        "text": "Kill Dorn B`Dynn; on occasion a dark elf spy appears and runs for the zone",
+        "text": "Kill Dorn B`Dynn",
         "zone": "Northern Desert of Ro"
       },
       {
         "kind": "kill",
-        "npc": "dark elf spy",
+        "note": "he runs pretty fast",
+        "npc": "a dark elf spy",
         "part": "Walkthrough",
-        "text": "Catch and kill the dark elf spy (the Dorn imposter); its body turns to dust",
+        "text": "Catch and kill the dark elf spy",
         "zone": "Northern Desert of Ro"
       },
       {
         "kind": "kill",
+        "note": "background on the dungeon Charisis (Howling Stones) and some clues on how to get the key to enter",
+        "npc": "a spider-like critter",
         "part": "Walkthrough",
         "receives": [
           "Charasis Tome"
         ],
-        "text": "Kill the spider-like critter that springs forth",
+        "text": "Kill the spider-like critter that springs from the spy's body",
         "zone": "Northern Desert of Ro"
       }
     ],
-    "wikiFix": "Name the dark elf spy and the spider-like critter as the game names them, and add the Dorn death line and the faction hits."
+    "wikiFix": "Rewrite the walkthrough as numbered steps: how to start, kill Dorn, catch the spy, kill the critter, and state the spy tip clearly."
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reason": "ambiguous",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "8ce8ee5914ff",
   "signals": [
     "unsolved"
@@ -89,9 +97,10 @@
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "npc \"dark elf spy\": not in our data"
+      "npc \"a dark elf spy\": not in our data",
+      "npc \"a spider-like critter\": not in our data"
     ]
   },
   "verdict": "override",
-  "wikiFix": "Name the dark elf spy and the spider-like critter as the game names them, and add the Dorn death line and the faction hits."
+  "wikiFix": "Rewrite the walkthrough as numbered steps: how to start, kill Dorn, catch the spy, kill the critter, and state the spy tip clearly."
 }

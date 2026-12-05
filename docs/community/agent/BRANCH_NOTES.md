@@ -2202,12 +2202,13 @@ Laws
   every word of X). Unsure is kept: an unknown shape is a note. Dropped words are never lost: a linked step keeps its
   whole line as its words; an advice line or an act's tail that only told the story joins the step's folded page
   lines (`FoldedAdvice.notes`, "The page says"). `storyVerdict` says why (story / fact / news / plain), for
-  measuring. AI label: `questStepLineRole` takes a stated `'story'` (`QuestStatedRole`) and drops the whole line
-  before the rules; `QuestStep.role` itself stays action / advice, because the review's `ReaderStep` shares it and
-  its schema takes only those two (widening it alone breaks `tsc` in scripts/sources); both widen together when
-  READER.md gains `story`. A reader's `advice` does NOT beat the filter today,
-  because READER.md files narrative lines under `advice`; once READER.md has `story`, `advice` should win over the
-  filter (QUEST_REVIEW.md "Story lines"). Measured 2026-12-04: 76 fold-made notes, 15 dropped (Nomsoe, Rodgar,
+  measuring. AI label (since 2026-12-04, READER.md tells story from advice): `questStepLineRole` takes a stated
+  `'story'` and drops the whole line before the rules; a stated `'advice'` keeps its whole line as its note,
+  UNSIFTED (`heldWords`, `stated`): the reader's judgement wins on a line it labelled. `QuestStep.role` and the
+  review's `ReaderStep.role` are one type (`STEP_ROLES`). A reader's `note` (a fact it took out of the story) is
+  shown as written, never sifted. Readers now keep `text` to the act, but an override's paired steps keep the
+  RULES' text (`toOverrideSteps`), so the filter still serves those and rule-read pages (QUEST_REVIEW.md "Story
+  lines": after the re-read of the 12 pages it cuts 34 sentences on other pages, 0 on them). Measured 2026-12-04: 76 fold-made notes, 15 dropped (Nomsoe, Rodgar,
   Flynn, Bidl, Filthy Towel, stolen, two Drolvarg replies, wanted poster, dust, the author, the Frayed Amulet
   hand-back, the Potion of Sorrow ask, Karg's "(narrative", Ranger's "LOTS of running around"), 0 graph edges moved
   (only notes and page lines change). Tests: `tests/questsStoryNote.test.mts`.
