@@ -5,6 +5,18 @@ Checklist form: the `quest-review` skill (`.claude/skills/quest-review/SKILL.md`
 
 - Rules first. A quest page goes to an AI reader only when a deterministic need signal says the
   rules may have misread it (D18); every other in-era page gets a `rules` stamp, no model.
+- New or changed is a signal of its own (owner, 2026-12-05: "we need to ai review any new quests that
+  come in or changes to quest pages"): `pageChanged` (`pageChangedWhy`, questReviewSignals.ts), from the
+  store, not the page: no stored review, or the page's revision moved since its stored review (AI
+  review, agree or rules stamp). `sortPages` adds it, so `prepare` and `status` count it. An owner or log
+  override never takes it: a moved page still lists it for a re-check. A rules-only move at the same
+  revision is no change (the stored reading is compared again, no model). The review runs after every
+  delta (wiki-delta skill, "After").
+  - First run (2026-12-05, branch `quest-review-1205`, after the 0.1.64 delta): 4 moved pages, each with
+    another signal too (current: Kobold Molars (Good), Cutthroat Rings, Robe of the Elements Quest;
+    Kunark: Magician Epic Quest): 4 overrides re-decided (2 additive, 2 judged), 0 retired, 0 flagged;
+    only these 4 changed in the pack. Tokens (subagent totals): Haiku 161k (68k, 93k), Sonnet 122k (45k,
+    77k); `prepare` estimated 14k of reader work files.
 - Haiku reads; a reading that only ADDS to the rules (and names only what the page states)
   becomes an override at once. Sonnet judges only a reading that CONTRADICTS the rules.
 - Validation (D14, amended after the trial): a name NOT ON THE PAGE is an invention and rejects
@@ -183,7 +195,8 @@ git add scripts/sources/quest-review docs/community/ai-usage/ledger.jsonl src/re
 
 - `compare` and `collect` never throw a run away: a missing or malformed output flags the page
   and the rules stand; a flagged page with no stored review is picked again by the next `prepare`.
-- The step is optional for a release: skipped, a changed page shows its rule-read version.
+- Runs after every delta (2026-12-05), before any release cut from it. Only if it cannot run does a
+  release ship without it: a changed page then shows its rule-read version.
 
 ## The report (`collect` / `finish`)
 
@@ -309,10 +322,12 @@ overrides are skipped and counted.
 - `scripts/sources/questReviewValidate.ts`: D14 names on the page (hard) and in our data (advisory), dropped counts, log evidence filter.
 - `scripts/sources/questReviewText.ts`: the page as searchable text; where a count is stated.
 - `scripts/sources/questReviewCompare.ts`: field-by-field compare, additive vs contradicting, `rulesHash`.
-- `scripts/sources/questReviewSignals.ts`: the nine need signals (2026-12-02: `getNeverHandedIn`, a get /
+- `scripts/sources/questReviewSignals.ts`: the ten need signals (2026-12-02: `getNeverHandedIn`, a get /
   needs step whose item no step hands in or combines; `factionHitNoStep`, catalog changes, two or
-  more give / kill steps, none carrying one from the page). `status` prints what each of the two adds
-  on its own (measured that day: current eras 11 and 4 pages, Kunark 3 and 1).
+  more give / kill steps, none carrying one from the page; 2026-12-05: `pageChanged`, new or changed).
+  `status` prints what each of the three adds on its own (measured: current eras 11 and 4 pages,
+  Kunark 3 and 1, on 2026-12-02; `pageChanged` 0 and 0 on 2026-12-05, the four moved pages carried
+  another signal).
 - `scripts/sources/questStepFacts.ts`: the rules for a step's `factions` and `warn` (D20).
 - `scripts/sources/questReviewTrim.ts`: the reader's cut of the page.
 - `scripts/sources/questReviewSelect.ts`: era scope, page plan, audit shuffle, batches.

@@ -231,7 +231,7 @@ full scrapers). A 3-week window was ~1,200 pages in ~25 batched requests.
 
 ## The quest pack (since 2026-12-02)
 
-After `npm run build:quest-pack`: the quest AI review, optional for a release: the `quest-review` skill / `QUEST_REVIEW.md` (`bash scripts/community/quest-review.sh prepare`, Haiku readers, `compare`, Sonnet judges for contradictions only, `finish`); commit `scripts/sources/quest-review/` and `docs/community/ai-usage/ledger.jsonl` with the data. Cache only: the review sends the wiki nothing.
+After `npm run build:quest-pack`: the quest AI review of the new and changed quest pages, after every delta (owner, 2026-12-05; only if it cannot run does a release ship without it): the `quest-review` skill / `QUEST_REVIEW.md` (`bash scripts/community/quest-review.sh prepare`, Haiku readers, `compare`, Sonnet judges for contradictions only, `finish`); commit `scripts/sources/quest-review/` and `docs/community/ai-usage/ledger.jsonl` with the data. Cache only: the review sends the wiki nothing.
 
 The Quests tab's data beyond `quests.json`: `src/renderer/src/data/eqlegends/questDetails.json`
 (steps, say lines, faction gates, hand-ins, per quest page), `questItems.json` (where each item a

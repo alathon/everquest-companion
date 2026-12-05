@@ -155,8 +155,8 @@ function addedBy(read: readonly RunPage[], sig: NeedSignal): number {
   return read.filter((p) => p.signals.length === 1 && p.signals[0] === sig).length
 }
 
-/** The signals added 2026-12-02 (D20, D26): what each adds to the due list on its own. */
-const NEW_SIGNALS: readonly NeedSignal[] = ['getNeverHandedIn', 'factionHitNoStep']
+/** The signals added 2026-12-02 (D20, D26) and 2026-12-05 (new or changed): what each adds to the due list on its own. */
+const NEW_SIGNALS: readonly NeedSignal[] = ['getNeverHandedIn', 'factionHitNoStep', 'pageChanged']
 
 function eraLine(c: Corpus, label: string, eras: readonly ReviewEra[], reviews: ReadonlyMap<number, QuestReview>): string {
   const pages = [...c.quests.values()].filter((q) => eras.includes(reviewEraOf(q))).map((q) => q.page)

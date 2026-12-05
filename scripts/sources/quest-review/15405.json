@@ -1,9 +1,10 @@
 {
   "by": "ai",
   "models": [
-    "haiku"
+    "haiku",
+    "sonnet"
   ],
-  "note": "The Coalition of Tradefolk Underground receipt reads 'adjusted by ?': no amount and no direction, so it is left out. The turn-in names 'the result' and no item; the Bag is the container and is not named as handed in. The 4 Orc Pawn Pick hand-in is the lead line of the Orc Picks quest and the page does not name the NPC it goes to; Guard Valon is taken from the dialogue that follows. North and South Ro are named as ring drop zones, but the infobox says Related Zones: None.",
+  "note": "The walkthrough is prose: 4 Orc Pawn Pick to Valon, the say line gives the Bag, rings drop from dervish cutthroats, combine and turn in the result for the Militia Armory Token. The page does not name the item turned in, so the turn-in step lists no gives; the kill zone is left out (West Commonlands, North Ro and South Ro).",
   "override": {
     "prereqQuests": [
       "Orc Picks"
@@ -16,39 +17,46 @@
             "item": "Orc Pawn Pick"
           }
         ],
-        "id": "f4f93556",
+        "id": "1f0a2539",
         "kind": "give",
         "npc": "Guard Valon",
         "order": 0,
-        "part": "Walkthrough",
-        "text": "Hand in 4 Orc Pawn Pick (Orc Picks quest)"
+        "text": "Hand 4 Orc Pawn Pick to Guard Valon"
       },
       {
-        "id": "67cb600a",
+        "id": "a29da683",
         "kind": "talk",
         "npc": "Guard Valon",
         "order": 1,
-        "part": "Walkthrough",
         "receives": [
           "Bag for Cutthroat Rings"
         ],
         "say": "I want to hunt dervish cutthroats",
-        "text": "Accept the hunt for dervish cutthroats from Guard Valon"
+        "text": "Say you want to hunt dervish cutthroats to Guard Valon"
       },
       {
         "id": "1f88a07a",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Cutthroat Insignia Ring"
-          }
-        ],
+        "kind": "kill",
+        "npc": "a Dervish Cutthroat",
         "order": 2,
-        "text": "Obtain Cutthroat Insignia Ring",
-        "zone": "West Commonlands"
+        "receives": [
+          "Cutthroat Insignia Ring"
+        ],
+        "text": "Obtain Cutthroat Insignia Ring"
+      },
+      {
+        "id": "ffd9c7a2",
+        "kind": "craft",
+        "order": 3,
+        "text": "Combine the Cutthroat Insignia Rings in the Bag for Cutthroat Rings"
       },
       {
         "factions": [
+          {
+            "amount": 5,
+            "faction": "Coalition of Tradefolk Underground",
+            "up": true
+          },
           {
             "amount": 10,
             "faction": "Freeport Militia",
@@ -65,20 +73,19 @@
             "up": false
           }
         ],
-        "id": "1d4f0cf9",
+        "id": "cd78af28",
         "kind": "give",
         "npc": "Guard Valon",
-        "order": 3,
-        "part": "Walkthrough",
+        "order": 4,
         "receives": [
           "Militia Armory Token"
         ],
-        "text": "Combine the rings in the Bag for Cutthroat Rings and turn in the result to Guard Valon"
+        "text": "Turn in the combined result to Guard Valon"
       }
     ]
   },
   "page": "Cutthroat Rings",
-  "pageRev": 171075,
+  "pageRev": 201890,
   "pageid": 15405,
   "reading": {
     "factionGates": [
@@ -95,17 +102,26 @@
       }
     ],
     "page": "Cutthroat Rings",
-    "pageRev": 171075,
+    "pageRev": 201890,
     "prereqQuests": [
       "Orc Picks"
     ],
     "problems": [
-      "The Coalition of Tradefolk Underground receipt reads 'adjusted by ?': no amount and no direction, so it is left out.",
-      "The turn-in names 'the result' and no item; the Bag is the container and is not named as handed in.",
-      "The 4 Orc Pawn Pick hand-in is the lead line of the Orc Picks quest and the page does not name the NPC it goes to; Guard Valon is taken from the dialogue that follows.",
-      "North and South Ro are named as ring drop zones, but the infobox says Related Zones: None."
+      "The turn-in names no item: 'Turn in the result' does not say what the combined container yields",
+      "Insignia Rings drop in West Commonlands, North Ro and South Ro; the step names West Commonlands only, and Related Zones reads None",
+      "The Orc Pawn Pick hand-in line names no NPC; Guard Valon is taken from the dialogue that follows",
+      "Disambiguation banner points to Ortallius' Cutthroat Rings",
+      "Text says dervish cutthroats; Related NPCs lists a Dervish Cutthroat and a Dervish Thug, and the Thug is not used anywhere"
     ],
     "steps": [
+      {
+        "kind": "talk",
+        "note": "at the toll booth in the Commonlands",
+        "npc": "Guard Valon",
+        "part": "Walkthrough",
+        "text": "Talk to Guard Valon",
+        "zone": "West Commonlands"
+      },
       {
         "gives": [
           {
@@ -116,31 +132,42 @@
         "kind": "give",
         "npc": "Guard Valon",
         "part": "Walkthrough",
-        "text": "Hand in 4 Orc Pawn Pick (Orc Picks quest)"
+        "text": "Hand 4 Orc Pawn Pick to Guard Valon"
       },
       {
         "kind": "talk",
+        "note": "You'll receive an 8-slot container",
         "npc": "Guard Valon",
         "part": "Walkthrough",
         "receives": [
           "Bag for Cutthroat Rings"
         ],
         "say": "I want to hunt dervish cutthroats",
-        "text": "Accept the hunt for dervish cutthroats from Guard Valon"
+        "text": "Say you want to hunt dervish cutthroats to Guard Valon"
       },
       {
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Cutthroat Insignia Ring"
-          }
-        ],
+        "kind": "kill",
+        "note": "Cutthroat Insignia Rings are dropped pretty commonly from dervish cutthroats",
+        "npc": "a Dervish Cutthroat",
         "part": "Walkthrough",
-        "text": "Obtain Cutthroat Insignia Rings from dervish cutthroats",
+        "receives": [
+          "Cutthroat Insignia Ring"
+        ],
+        "text": "Kill dervish cutthroats",
         "zone": "West Commonlands"
       },
       {
+        "kind": "craft",
+        "part": "Walkthrough",
+        "text": "Combine Cutthroat Insignia Rings in the Bag for Cutthroat Rings"
+      },
+      {
         "factions": [
+          {
+            "amount": 5,
+            "faction": "Coalition of Tradefolk Underground",
+            "up": true
+          },
           {
             "amount": 10,
             "faction": "Freeport Militia",
@@ -163,19 +190,20 @@
         "receives": [
           "Militia Armory Token"
         ],
-        "text": "Combine the rings in the Bag for Cutthroat Rings and turn in the result to Guard Valon"
+        "text": "Turn in the combined result to Guard Valon"
       }
     ],
-    "wikiFix": "Name the item turned in (the combined rings) and give the Coalition adjustment amount in its receipt."
+    "wikiFix": "Name the item turned in after combining, in the sentence that says Turn in the result to Guard Valon."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "91eb021acc45",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",
     "stepsPartial",
-    "getNeverHandedIn"
+    "getNeverHandedIn",
+    "pageChanged"
   ],
   "validation": {
     "ok": true,
@@ -183,5 +211,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Name the item turned in (the combined rings) and give the Coalition adjustment amount in its receipt."
+  "wikiFix": "Name the item turned in after combining in the sentence 'turn in the result to Guard Valon'. Add a Checklist section: Give 4 [[Orc Pawn Pick]] to [[Guard Valon]]; Say 'I want to hunt dervish cutthroats' (to receive [[Bag for Cutthroat Rings]]); Kill [[a Dervish Cutthroat]] for [[Cutthroat Insignia Ring]]; combine; turn in to [[Guard Valon]] (to receive [[Militia Armory Token]]). Related Zones reads None but the rings drop in West Commonlands, North Ro and South Ro."
 }
