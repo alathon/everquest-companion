@@ -4693,6 +4693,40 @@ only: no engine, parser, protocol, network or dependency change.
 - `materialGrid.ts` is the one material table. Nesting goes in `nameCell(depth)` only; do not wrap
   nested rows in a margin, which is what pushed Need and Have out of line.
 
+### Name = item page, anvil = recipe (2026-12-04, branch `tradeskill-recipe-icon-1204`; requirements/skills-tab.md)
+
+- Owner: "Sometimes I want to go to the tradeskill for an item, not to the item page". An item's
+  name still opens its Loot page; a craftable item's name is followed by a small tradeskill icon
+  (`ConstructionIcon`, the Tradeskills nav row's own) that opens THAT item's recipe in Make an item.
+  Tooltip "Open recipe"; a real `IconButton` with `aria-label`, so it is keyboard reachable.
+  **Tradeskills only until the owner reviews it** ("I want to see how it looks before we expand it
+  everywhere"). Do not copy it to other tabs before that word.
+- Where: `tradeskillLinks.tsx` `RecipeButton`, drawn by `ItemLink` (so by `ItemLabel`) whenever the
+  name has no `act` and `doors.canPlan(key)` (`BookIndex.byItem`, era-hidden recipes included: a
+  material's recipe opens whatever its era). No call site lists it: every Loot-opening name on the
+  tab gets it (plan tree, gather list, recipe panel materials, recipe table materials, routes,
+  guides, history, shopping list, gear panel). `recipe={false}` turns it off where the recipe is
+  already the one open or the line has its own door: the plan's head, the picked recipe's head
+  ("Plan this item"), a planner search result ("Plan"). A name with `act` never gets one (the "A
+  name does the line's own action" rule above still holds: the anvil is a different action).
+- Which recipe: `recipe={{ key, id? }}`. A material passes the book's key (`ingredient.key`,
+  `PlanNode.key`, which `wornKey` resolved); the plan tree passes the recipe under the material's
+  arrow (`node.made.recipe`), so the plan opened is the one its "Made with" line names. Absent, the
+  key is `sourceItemKey(name)` and the planner picks its first recipe (`planOrder`).
+- "Made with: <skill> · trivial N · <container>" (plan tree `MadeWhere`, workbench `SubRecipe`) is
+  `RecipeTextLink`: the same door as the anvil.
+- Back: outside the planner the anvil is "Plan this item"'s door (`openPlan`), so the planner's Back
+  names the workbench as before. Inside the planner, `Planner.tsx` `usePlanTrailNav` takes the door
+  (a nested `DoorsProvider`): the plan on screen goes on the planner's way back
+  (`eq.tradeskills.planTrail`, sessionStorage, 20 steps, `shared/tradeskillPlanMemory.ts`
+  `parsePlanTrail`/`pushPlanTrail`), the Back button reads "Back to <item>" and restores that
+  plan whole (recipe, count, unfolded materials) and its scroll; empty, Back leaves the planner as
+  before. The mouse's Back walks it too (`useBackTarget`, falls through when empty). Every move in
+  `useScreens` (Home, a workbench, opening or closing the planner) and a search pick clear it.
+- Tests: `tests/tradeskillPlanTrail.test.mts` (the trail's parse and cap). e2e:
+  `tradeskillPlanSteps.mts` `stepRecipeButton` (spec `tradeskills-log`): the head has no button;
+  the tree's first one opens that material's plan; Back names and returns to the plan.
+
 ## Tradeskill guides as data (fork #6, requirements/skills-tab.md)
 
 - Two community guides are pulled at release time by `scripts/community/guides-pull.mts` and

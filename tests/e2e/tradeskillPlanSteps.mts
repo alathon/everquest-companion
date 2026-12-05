@@ -15,7 +15,9 @@
  *   - "Plan this item" on a workbench's picked recipe opens the planner on that recipe's item,
  *     and its Back returns to that workbench;
  *   - where a "Show on map" link is drawn, it opens the Maps tab with a Back to Tradeskills, rings
- *     a pin when the zone's map is installed, and Back returns to the plan.
+ *     a pin when the zone's map is installed, and Back returns to the plan;
+ *   - the recipe button after a made material's name opens that material's recipe as the plan, the
+ *     plan's own head has none, and the planner's Back names the plan it came from and returns to it.
  *
  * What the plan COMPUTES is the unit suite's (owner, 2026-11-27: e2e proves wiring): the search's
  * ranking and its empty state, where each skill stands and the way there, the multiplied needs,
@@ -219,7 +221,39 @@ async function stepQuiverAndMap(page: Page): Promise<void> {
   await settle(() => countOf(page, PLANNER), (n) => n === 1, { timeoutMs: 20_000 })
 }
 
-/** Make an item, from Home's search through the plan, the workbench's door and the map link. */
+/** The name in the plan row the first recipe button of the tree sits in. */
+function firstButtonMaterial(page: Page, button: string): Promise<string> {
+  return page.evaluate(
+    ([b, row, name]) => document.querySelector(b)?.closest(row)?.querySelector(name)?.textContent ?? '',
+    [button, sel('tradeskill-plan-node'), NAME] as const
+  )
+}
+
+/**
+ * The recipe button after a craftable item's name (owner, 2026-12-04: "Sometimes I want to go to the
+ * tradeskill for an item, not to the item page"). Runs on whatever plan the steps before left open
+ * (Fleeting Quiver when the data holds it: Aviak Egg Oil is made by Brewing).
+ */
+async function stepRecipeButton(page: Page): Promise<void> {
+  const from = await textOf(page, `${HEAD} ${NAME}`)
+  check("the plan's own head has no recipe button: it is that recipe", from !== '' && (await countOf(page, `${HEAD} ${sel('tradeskill-recipe-open')}`)) === 0, from)
+  const button = `${sel('tradeskill-plan-tree')} ${sel('tradeskill-recipe-open')}`
+  if ((await countOf(page, button)) === 0) {
+    note(`no material of ${from} is made by a recipe: the recipe button was not clicked`)
+    return
+  }
+  const material = await firstButtonMaterial(page, button)
+  await page.click(`${button} >> nth=0`)
+  const landed = await settle(() => textOf(page, `${HEAD} ${NAME}`), (t) => t.toLowerCase() === material.toLowerCase(), { timeoutMs: 20_000 })
+  check("a material's recipe button opens that material's recipe as the plan", material !== '' && landed.toLowerCase() === material.toLowerCase() && (await countOf(page, PLANNER)) === 1, `${landed} / ${material}`)
+  const label = await textOf(page, sel('tradeskill-plan-back'))
+  check('…whose Back names the plan it came from', label.toLowerCase() === `back to ${from}`.toLowerCase(), label)
+  await page.click(sel('tradeskill-plan-back'))
+  const back = await settle(() => textOf(page, `${HEAD} ${NAME}`), (t) => t === from, { timeoutMs: 20_000 })
+  check('…and Back returns to that plan', back === from && (await countOf(page, PLANNER)) === 1, back)
+}
+
+/** Make an item, from Home's search through the plan, the workbench's door, the map link and the recipe button. */
 export async function stepPlanner(page: Page): Promise<void> {
   const item = await stepHomeSearch(page)
   await stepPlanPanels(page)
@@ -227,4 +261,5 @@ export async function stepPlanner(page: Page): Promise<void> {
   await stepRemembered(page, item)
   await stepFromWorkbench(page)
   await stepQuiverAndMap(page)
+  await stepRecipeButton(page)
 }

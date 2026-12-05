@@ -4,7 +4,8 @@
 //
 // Which items there are, which match and in what order are shared/tradeskillPlan.ts
 // (`planChoices`, `searchChoices`). A result's name is the section's standard item link (the item
-// window on hover, the Loot page on click); "Plan" beside it is what opens the plan.
+// window on hover, the Loot page on click); "Plan" beside it is what opens the plan, so the name
+// wears no recipe button of its own (tradeskillLinks.tsx `RecipeButton`).
 
 import { type JSX, useDeferredValue, useMemo } from 'react'
 import { Box, Button, Stack, Typography } from '@mui/material'
@@ -86,7 +87,7 @@ function ResultRow({ choice, onPlan }: { choice: PlanChoice; onPlan: (choice: Pl
       >
         Plan
       </Button>
-      <ItemLabel name={choice.item} />
+      <ItemLabel name={choice.item} recipe={false} />
       <Typography variant="caption" sx={{ color: 'text.secondary' }} noWrap data-testid="tradeskill-plan-result-facts">
         {choiceFacts(choice)}
       </Typography>

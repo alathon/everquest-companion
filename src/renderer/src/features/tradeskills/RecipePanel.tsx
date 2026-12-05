@@ -45,7 +45,7 @@ import { DEPTH_INDENT, GRID_SX, NAME_INDENT, NUMBER_SX, OPEN_COL, ROW_SX, WHERE_
 import { GuideSourceLine, GuideTipLines, Have, MATERIAL_LINE, PaidLine } from './MaterialWhere'
 import { CanMakeChip, StateChip } from './RecipeTable'
 import { NoticeChip, RecipeYou } from './RecipeYou'
-import { ItemLabel, MobLink, ZoneList, useDoors } from './tradeskillLinks'
+import { ItemLabel, MobLink, RecipeTextLink, ZoneList, useDoors } from './tradeskillLinks'
 import { RecipeWish } from './RecipeWish'
 import { GuideDifferences, WikiGapLine, WikiPageLink } from './WikiGap'
 
@@ -176,7 +176,7 @@ function MaterialRow({ ingredient, trail, own }: { ingredient: BookIngredient; t
           ) : (
             <Box sx={{ width: OPEN_COL, flexShrink: 0 }} />
           )}
-          <ItemLabel name={ingredient.name} />
+          <ItemLabel name={ingredient.name} recipe={{ key: ingredient.key }} />
           <GuideTail line={own} />
         </Box>
         <Typography variant="body2" align="right" sx={NUMBER_SX} data-testid="tradeskill-material-need">
@@ -285,7 +285,8 @@ function SubRecipe({ recipe, trail }: { recipe: BookRecipe; trail: readonly stri
   return (
     <Box data-testid="tradeskill-subrecipe">
       <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', pl: `${String((trail.length - 1) * DEPTH_INDENT + OPEN_COL)}px` }}>
-        Made with: {recipeFacts(recipe, true)}
+        {/* The line opens this recipe in Make an item, as the recipe button after the material's name does. */}
+        <RecipeTextLink text={`Made with: ${recipeFacts(recipe, true)}`} target={{ key: recipe.key, id: recipe.id }} />
       </Typography>
       <MaterialList recipe={recipe} trail={trail} />
     </Box>
@@ -388,7 +389,8 @@ export function RecipePanel({ recipe, state, facts, unlisted }: RecipePanelProps
     <FactsProvider value={facts}>
       <Paper variant="outlined" sx={{ p: 1.5, maxHeight: '40vh', overflow: 'auto', flexShrink: 0 }} data-testid="tradeskill-picked">
         <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 0.5, mb: 0.5 }}>
-          <ItemLabel name={recipe.item} bold />
+          {/* The picked recipe itself: no recipe button, "Plan this item" is its door to Make an item. */}
+          <ItemLabel name={recipe.item} bold recipe={false} />
           {state !== null && <StateChip state={state} />}
           <PickedCanMake recipe={recipe} />
           <NoticeChip row={recipeHistory(facts.craft, recipe)} />
