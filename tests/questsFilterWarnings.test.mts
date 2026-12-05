@@ -7,17 +7,15 @@ import { buildQuestGraph } from '../src/shared/quests/questGraph'
 import { EMPTY_QUEST_EVIDENCE, EMPTY_QUEST_PROGRESS } from '../src/shared/quests/types'
 import { input, zimel, torrid } from './questsGraphFixtures.mts'
 
-const filter = (name: string, filterId = 4) => ({ name, filterId, itemId: 1 })
-
-test('Sell joins punctuation and merged-item spellings, once per needed item, even when held', () => {
+test('Sell names join punctuation and merged-item spellings, once per needed item, even when held', () => {
   const needs = new Map([[questCountKey('Torn, Frost-Covered Book'), {
     item: 'Torn, Frost-Covered Book', need: 1, have: 2, quests: ['Quest A', 'Quest B']
   }]])
-  assert.deepEqual(questFilterWarnings(needs, [filter('Torn, Frost covered book +2'), filter('Torn, Frost-Covered Book')]), [
+  assert.deepEqual(questFilterWarnings(needs, ['Torn, Frost covered book +2', 'Torn, Frost-Covered Book']), [
     { item: 'Torn, Frost-Covered Book', quests: ['Quest A', 'Quest B'] }
   ])
-  for (const id of [1, 2, 3, 5]) assert.deepEqual(questFilterWarnings(needs, [filter('Torn, Frost-Covered Book', id)]), [])
-  assert.deepEqual(questFilterWarnings(needs, [filter('Unrelated Item')]), [])
+  assert.deepEqual(questFilterWarnings(needs, []), [])
+  assert.deepEqual(questFilterWarnings(needs, ['Unrelated Item']), [])
 })
 
 test('the existing plan needs exclude finished steps and unplanned quests, but retain held requirements', () => {
@@ -26,7 +24,7 @@ test('the existing plan needs exclude finished steps and unplanned quests, but r
     evidence: { ...EMPTY_QUEST_EVIDENCE, held: { [questCountKey("Drom's Champagne")]: 4 } },
     options: { countKey: questCountKey }
   }))
-  const entries = [filter('Drom’s Champagne +1'), filter('Burning Soul of the Pious')]
+  const entries = ['Drom’s Champagne +1', 'Burning Soul of the Pious']
   const needs = questPlanItemNeeds(graph, [zimel.page], {}, questCountKey)
   assert.deepEqual(questFilterWarnings(needs, entries), [{ item: "Drom's Champagne", quests: [zimel.page] }])
   const done = buildQuestGraph(input([zimel], {

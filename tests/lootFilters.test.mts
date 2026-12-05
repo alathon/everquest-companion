@@ -1,16 +1,20 @@
-// Synthetic format fixture based on the EQL tooling's parser (not a game-log fixture):
-// https://github.com/terry-wilkerson/EQL-Loot-Filter-Manager/blob/59a3e906084b841a247bb8ada62b1f483579d5c3/src-tauri/src/lib.rs#L483-L501
+// The /advl loot filter file's parse (shared/lootFilters.ts). Rows in the shape of the owner's own
+// LF_Drywrought_oggok.ini (2026-12-04): header, then ITEM_ID^FILTER_ID^ICON_ID^ITEM_NAME, CRLF.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { LOOT_FILTER_MAX_BYTES, LOOT_FILTER_SELL, parseLootFilters } from '../src/shared/lootFilters'
+import { LOOT_FILTER_SELL, lootFilterResultKey, parseLootFilters, sellNames } from '../src/shared/lootFilters'
 
 const header = '#ITEM_ID^FILTER_ID^ICON_ID^ITEM_NAME'
 
-test('EQL scalar 4 means Sell; 1 Store, 2 Loot and 3 Merge do not', () => {
-  const result = parseLootFilters(`${header}\n1^1^0^Store\n2^2^0^Loot\n3^3^0^Merge\n4^4^0^Sell\n5^5^0^Unknown`)
-  assert.deepEqual(result?.entries.filter((entry) => entry.filterId === LOOT_FILTER_SELL).map((entry) => entry.name), ['Sell'])
-  assert.equal(result?.entries.length, 4)
-  assert.equal(result?.skippedRows, 1)
+test('only FILTER_ID 4 counts as Sell; 1 to 3 are read but not interpreted; others are unread', () => {
+  assert.equal(LOOT_FILTER_SELL, 4)
+  const result = parseLootFilters(
+    `${header}\r\n148591^1^10254^Mote of Minor Potential\r\n10^2^0^Jade\r\n11^3^0^Lizardscale Mantle\r\n12^4^0^Froglok Meat\r\n13^5^0^Unknown\r\n`
+  )
+  assert.ok(result)
+  assert.equal(result.entries.length, 4)
+  assert.equal(result.skippedRows, 1)
+  assert.deepEqual(sellNames(result.entries), ['Froglok Meat'])
 })
 
 test('accepts BOM, CRLF and an empty rules file, but rejects other formats', () => {
@@ -37,8 +41,15 @@ test('conflicting duplicate rules retain any Sell action regardless of row order
   assert.equal(parseLootFilters(`${header}\n1^4^0^Item\n1^4^0^Item`)?.skippedRows, 0)
 })
 
-test('bounds text size, row count and item-name length', () => {
-  assert.equal(parseLootFilters('x'.repeat(LOOT_FILTER_MAX_BYTES + 1)), null)
+test('bounds row count and item-name length', () => {
   assert.equal(parseLootFilters(`${header}\n${'1^4^0^X\n'.repeat(50_001)}`), null)
   assert.equal(parseLootFilters(`${header}\n1^4^0^${'x'.repeat(513)}`)?.skippedRows, 1)
+})
+
+test('the result key changes with the file stamp and the character, not with an identical re-read', () => {
+  const ready = { status: 'ready' as const, character: 'A@s', file: 'LF_A_s.ini', stamp: '1:10', sell: ['X'], skippedRows: 0 }
+  assert.equal(lootFilterResultKey(ready), lootFilterResultKey({ ...ready, sell: ['X'] }))
+  assert.notEqual(lootFilterResultKey(ready), lootFilterResultKey({ ...ready, stamp: '2:10' }))
+  assert.notEqual(lootFilterResultKey(ready), lootFilterResultKey({ ...ready, character: 'B@s' }))
+  assert.notEqual(lootFilterResultKey(ready), lootFilterResultKey({ status: 'unavailable', reason: 'missing', character: 'A@s' }))
 })

@@ -1,64 +1,68 @@
-import { open, readdir } from 'node:fs/promises'
-import { join } from 'node:path'
-import { LOOT_FILTER_MAX_BYTES, parseLootFilters, type LootFilterResult } from '../shared/lootFilters'
+// lootFilters.ts - the active character's saved /advl loot filters, read for the Quests Plan
+// (shared/lootFilters.ts holds the format). Read only: nothing here writes to the game folder.
+//
+// CHEAP BY DESIGN (owner, 2026-12-04: "I don't want no flickering or wasted CPU cycles, we also
+// don't need to be checking it constantly"): the Plan page asks once each time it is shown. Each
+// ask is one stat; the file is read and parsed only when its mtime or size changed since the last
+// read (the memo below), so an unchanged file answers with the very same result. Chosen over an
+// fs.watch: a watch holds a handle on the userdata folder for the whole session, wakes on every
+// other file the game writes there, and works while the Plan page is not even open; loot settings
+// change rarely and only matter when the page is looked at.
+
+import { characterFileName } from '../shared/characterFileName'
+import { parseLootFilters, sellNames, type LootFilterResult } from '../shared/lootFilters'
 import type { CharacterRef } from '../shared/types'
+import { findGameFile, readGameText, sameStamp, type GameFileProblem, type GameFileStamp } from './gameTextFile'
 
-function reasonFor(error: unknown): 'missing' | 'unreadable' {
-  return error instanceof Error && 'code' in error && error.code === 'ENOENT' ? 'missing' : 'unreadable'
+/** The last read: the file it came from, that file's stamp, and the answer it gave. */
+export interface LootFilterMemo {
+  current: { path: string; stamp: GameFileStamp; result: LootFilterResult } | null
 }
 
-async function matchingName(dir: string, wanted: string): Promise<string> {
-  const matches = (await readdir(dir)).filter((name) => name.toLowerCase() === wanted.toLowerCase())
-  // Refuse ambiguous case variants rather than reading a different character's rules.
-  if (matches.length > 1) throw new Error('Ambiguous filename')
-  return matches[0] ?? wanted
+function unavailableFor(problem: GameFileProblem): 'missing' | 'unreadable' | 'invalid' {
+  if (problem === 'missing') return 'missing'
+  return problem === 'too-large' ? 'invalid' : 'unreadable'
 }
 
-async function readBounded(path: string): Promise<string | null> {
-  const handle = await open(path, 'r')
-  try {
-    const stat = await handle.stat()
-    if (!stat.isFile() || stat.size > LOOT_FILTER_MAX_BYTES) return null
-    const bytes = Buffer.alloc(LOOT_FILTER_MAX_BYTES + 1)
-    let used = 0
-    while (used < bytes.length) {
-      const { bytesRead } = await handle.read(bytes, used, bytes.length - used, null)
-      if (bytesRead === 0) break
-      used += bytesRead
-    }
-    if (used > LOOT_FILTER_MAX_BYTES) return null
-    // Game text files use Latin-1 (as the saved spell-set reader does); honor a UTF-8 BOM.
-    const encoding = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf ? 'utf8' : 'latin1'
-    return bytes.subarray(0, used).toString(encoding)
-  } finally {
-    await handle.close()
-  }
-}
-
-/** Paths come only from the host's install and active session, never from renderer input. */
-export async function readLootFilters(root: string, active: CharacterRef | null): Promise<LootFilterResult> {
+/**
+ * The character's filters. Paths come only from the host's install and the active session, never
+ * from the renderer. An unchanged file returns the memo's result object itself.
+ */
+export async function readLootFilters(root: string, active: CharacterRef | null, memo: LootFilterMemo): Promise<LootFilterResult> {
   if (!active) return { status: 'unavailable', reason: 'no-character' }
   const character = `${active.name}@${active.server}`
-  if (![active.name, active.server].every((part) => /^[a-z0-9][a-z0-9_-]{0,63}$/i.test(part))) {
-    return { status: 'unavailable', reason: 'invalid', character }
-  }
-  let file = `LF_${active.name}_${active.server}.ini`
-  try {
-    const dir = join(root, await matchingName(root, 'userdata'))
-    file = await matchingName(dir, file)
-    const text = await readBounded(join(dir, file))
-    const parsed = text === null ? null : parseLootFilters(text)
-    return parsed === null
-      ? { status: 'unavailable', reason: 'invalid', character, file }
-      : { status: 'ready', character, file, ...parsed }
-  } catch (error) {
-    return { status: 'unavailable', reason: reasonFor(error), character, file }
-  }
+  const wanted = characterFileName(active, 'LF_', '.ini')
+  if (wanted === null) return { status: 'unavailable', reason: 'invalid', character }
+  const found = await findGameFile(root, 'userdata', wanted)
+  if (!found.ok) return { status: 'unavailable', reason: unavailableFor(found.problem), character, file: wanted }
+  const last = memo.current
+  if (last !== null && last.path === found.path && sameStamp(last.stamp, found.stamp)) return last.result
+  const read = await readGameText(found.path)
+  if (!read.ok) return { status: 'unavailable', reason: unavailableFor(read.problem), character, file: found.name }
+  const parsed = parseLootFilters(read.text)
+  const result: LootFilterResult =
+    parsed === null
+      ? { status: 'unavailable', reason: 'invalid', character, file: found.name }
+      : {
+          status: 'ready',
+          character,
+          file: found.name,
+          stamp: `${String(read.stamp.mtimeMs)}:${String(read.stamp.size)}`,
+          sell: sellNames(parsed.entries),
+          skippedRows: parsed.skippedRows
+        }
+  memo.current = { path: found.path, stamp: read.stamp, result }
+  return result
 }
 
 /** Discard an in-flight reply if a different session now owns the app. */
-export async function readActiveLootFilters(root: string, getActive: () => CharacterRef | null): Promise<LootFilterResult> {
+export async function readActiveLootFilters(
+  root: string,
+  getActive: () => CharacterRef | null,
+  memo: LootFilterMemo
+): Promise<LootFilterResult> {
   const active = getActive()
-  const result = await readLootFilters(root, active)
+  const result = await readLootFilters(root, active, memo)
   return getActive() === active ? result : { status: 'unavailable', reason: 'no-character' }
 }
+

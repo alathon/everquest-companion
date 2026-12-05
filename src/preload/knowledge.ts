@@ -27,8 +27,6 @@ import type { StackSource } from '../shared/spellStack'
 import type { GapVerdicts } from '../shared/gaps'
 
 export const knowledgeBridge = {
-  /** The active character's saved /advl rules, read only. */
-  lootFilters: (): Promise<import('../shared/lootFilters').LootFilterResult> => ipcRenderer.invoke(IPC.lootFilters),
   /** Suggested-alerts wizard (Task #38): the searchable spell catalog + live usage. */
   getSpellCatalog: (): Promise<SpellCatalog> => ipcRenderer.invoke(IPC.spellsCatalog),
   /**
@@ -55,6 +53,8 @@ export const knowledgeBridge = {
     ipcRenderer.invoke(IPC.spellIdLookup, ask),
   /** The game's saved spell sets, per character file, read only (fork #13). Never rejects. */
   spellSetFiles: (): Promise<import('../shared/spellSetsFile').SpellSetFiles> => ipcRenderer.invoke(IPC.spellSetFiles),
+  /** The active character's saved /advl loot filters: the names set to Sell, read only (PR #21). Never rejects. */
+  lootFilters: (): Promise<import('../shared/lootFilters').LootFilterResult> => ipcRenderer.invoke(IPC.lootFilters),
   /** Keep a copy of a character file in the app's folder now, when its sets changed. Never rejects. */
   spellSetBackupNow: (file: string): Promise<import('../shared/spellSetBackups').SpellSetBackupResult> =>
     ipcRenderer.invoke(IPC.spellSetBackupNow, file),
