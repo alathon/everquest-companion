@@ -2183,6 +2183,26 @@ Laws
   separate "Note" section is gone (one place). `spawnsNote` is set only when the note does not already carry the
   caution, so the Spawns line and the overlay card never say it twice. The overlay card's mark lines and the node's
   "i" read the same `note`.
+- STORY IS NO NOTE (owner 2026-12-04, requirements quests.md: "filter them out, but make sure our AI agents extract
+  anything important from it"). `questStoryNote.ts` sifts every note `foldAdvice` makes (a linked step's tail in
+  `withOwnTail`, an act's tail, an advice line, a folded page line's advice); a step's data `note` (questWarnTriage)
+  is not sifted (none matched a story shape on 2026-12-04). A sentence is dropped only when EVERY clause (cut at
+  `;`, and at a comma or "and" before a new subject) is story: a closed shape (an NPC's reply told, "sends you to",
+  "has none / his brother X holds it", "wants / asks for", an event: tosses, prepares, stolen, turns to dust; a
+  hand-back, the author's tale, "(narrative" / "flavor text", "lots of running around") AND no `FACT` word AND every
+  capitalised word and number is said by a later step or the step's own NPC / items (`storyCover`; for "wants X",
+  every word of X). Unsure is kept: an unknown shape is a note. Dropped words are never lost: a linked step keeps its
+  whole line as its words; an advice line or an act's tail that only told the story joins the step's folded page
+  lines (`FoldedAdvice.notes`, "The page says"). `storyVerdict` says why (story / fact / news / plain), for
+  measuring. AI label: `questStepLineRole` takes a stated `'story'` (`QuestStatedRole`) and drops the whole line
+  before the rules; `QuestStep.role` itself stays action / advice, because the review's `ReaderStep` shares it and
+  its schema takes only those two (widening it alone breaks `tsc` in scripts/sources); both widen together when
+  READER.md gains `story`. A reader's `advice` does NOT beat the filter today,
+  because READER.md files narrative lines under `advice`; once READER.md has `story`, `advice` should win over the
+  filter (QUEST_REVIEW.md "Story lines"). Measured 2026-12-04: 76 fold-made notes, 15 dropped (Nomsoe, Rodgar,
+  Flynn, Bidl, Filthy Towel, stolen, two Drolvarg replies, wanted poster, dust, the author, the Frayed Amulet
+  hand-back, the Potion of Sorrow ask, Karg's "(narrative", Ranger's "LOTS of running around"), 0 graph edges moved
+  (only notes and page lines change). Tests: `tests/questsStoryNote.test.mts`.
 - HOW TO RAISE (owner 2026-12-04: "maybe a drop down ... we don't want to overwhelm them. They can always go to that
   page"): `QuestRaiseFold.tsx` in the focus block, one per faction a step's own gate or gate kid still needs
   (`gateNeedState` not met), folded by default (`questViewPrefs` panel `stepRaise`); its body (mounted only while
