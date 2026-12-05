@@ -1,8 +1,7 @@
-import { EMPTY_LOOT_CLAUSES, type LootSearchClauses } from '@shared/lootSearch'
 import { useDeferredValue, useMemo } from 'react'
 import type { LootEvent } from '@shared/types'
+import { matchWords, searchWords, type NameMatch, type TermSearch } from '@shared/searchTerms'
 import { itemCountKey } from '../../lib/itemName'
-import { normalizeQuery } from '../../lib/search'
 import { kept, type Kept } from '../../lib/kept'
 import { characterEpoch } from '../../lib/characterEpoch'
 import type { InventoryRow } from '../inventory/reconcile'
@@ -10,11 +9,12 @@ import { buildInvOnlyRows, filterLootEvents, groupLootRows, type GroupRow, type 
 import { selectInvOnly, showsInvOnly } from './ownedItems'
 import type { LootSort, SortableLootRow } from './lootSort'
 
-export interface LootRowsInput extends LootSearchClauses {
+export interface LootRowsInput {
   history: LootEvent[]
   inventoryRows: InventoryRow[]
-  /** The raw search box value — deferred in here, so typing never blocks on the filter. */
-  query: string
+  /** The raw search box value (its chips, its text, Any / All) — deferred in here, so typing
+   *  never blocks on the filter. */
+  search: TermSearch
   questOnly: boolean
   showInventoryOnly: boolean
   /** Which order the GROUPED table is in (lootSort.ts). The flat ledger is a chronological
@@ -46,6 +46,7 @@ export interface LootRows {
 // identity (held across visits by useModule) and the character epoch, and on PRIMITIVES for the
 // per-mount inputs (the sort is read back from storage as a fresh object each mount). One Loot
 // view exists at a time, so one slot per question is the whole cache.
+const matchSlot: Kept<NameMatch | null> = { last: null }
 const keyedSlot: Kept<KeyedLoot[]> = { last: null }
 const countKeysSlot: Kept<Set<string>> = { last: null }
 const invByKeySlot: Kept<Map<string, InventoryRow>> = { last: null }
@@ -61,19 +62,20 @@ const groupedSlot: Kept<GroupRow[]> = { last: null }
 export function useLootRows({
   history,
   inventoryRows,
-  query,
-  clauses = EMPTY_LOOT_CLAUSES,
-  mode = 'any',
+  search,
   questOnly,
   showInventoryOnly,
   sort
 }: LootRowsInput): LootRows {
-  // Typing echoes IMMEDIATELY (the caller's local `query` state); the filter consumes a
+  // Typing echoes IMMEDIATELY (the caller's local `search` state); the filter consumes a
   // DEFERRED copy so a keystroke never blocks on the filter + re-render (Task #41).
-  const deferredQuery = useDeferredValue(query)
-  const q = normalizeQuery(deferredQuery)
-  const deferredClauses = useDeferredValue(clauses)
-  const clauseKey = JSON.stringify(deferredClauses)
+  const deferred = useDeferredValue(search)
+  const words = searchWords(deferred)
+  const mode = words.length > 1 ? deferred.mode : 'any'
+  // The search as a PRIMITIVE ('' for none), so the slots below hit across visits as the plain
+  // query string did; its test is built once per search, not per row (shared/searchTerms.ts).
+  const searchKey = words.length === 0 ? '' : `${mode}\n${words.join('\n').toLowerCase()}`
+  const match = kept(matchSlot, [searchKey], () => matchWords(words, mode))
 
   const epoch = characterEpoch()
   // Precompute the lowercase + counting keys ONCE per history change (not per keystroke).
@@ -97,7 +99,7 @@ export function useLootRows({
     selectInvOnly(inventoryRows, lootCountKeys)
   )
 
-  const events = kept(eventsSlot, [keyed, q, clauseKey, mode, questOnly], () => filterLootEvents({ keyed, questOnly, q, clauses: deferredClauses, mode }))
+  const events = kept(eventsSlot, [keyed, searchKey, questOnly], () => filterLootEvents({ keyed, questOnly, match }))
   // Re-sorting is the ONLY thing a sort change costs: the filter above it is memoized on the
   // query, so switching to "last looted" never re-runs the per-keystroke work.
   // The In-inventory column sorts on the same `net` its cell draws, joined by counting key.
@@ -111,10 +113,10 @@ export function useLootRows({
   // search asks whether the app knows this item at all (JOS-160, `showsInvOnly`).
   const invOnlyRows = useMemo<GroupRow[]>(
     () =>
-      showsInvOnly(showInventoryOnly, q, deferredClauses)
-        ? buildInvOnlyRows({ source: invOnlySource, questOnly, q, clauses: deferredClauses, mode })
+      showsInvOnly(showInventoryOnly, match)
+        ? buildInvOnlyRows({ source: invOnlySource, questOnly, match })
         : [],
-    [showInventoryOnly, invOnlySource, questOnly, q, deferredClauses, mode]
+    [showInventoryOnly, invOnlySource, questOnly, match]
   )
 
   const groupRows = useMemo(

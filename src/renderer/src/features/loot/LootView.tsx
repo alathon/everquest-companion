@@ -370,7 +370,7 @@ function LootPin({ query, zoneName, clauses, mode }: { query: string; zoneName: 
   return (
     <PinToOverview
       type="loot"
-      settings={() => lootSearchFromTab({ query, zoneName, clauses, mode })}
+      settings={() => lootSearchFromTab({ query, zoneName, terms: clauses, mode })}
       hint="Add this search and the slice's zone as a Loot search widget on Overview."
       testId="loot-pin-overview"
       plainTitle
@@ -428,9 +428,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
   const rows = useLootRows({
     history: sliced,
     inventoryRows,
-    query,
-    clauses,
-    mode,
+    search: { terms: clauses, text: query, mode },
     questOnly,
     showInventoryOnly,
     sort

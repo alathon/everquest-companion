@@ -64,10 +64,10 @@ export function LootSearchForm({ value, onChange }: Props): JSX.Element {
       </Stack>
       <LootSearchClauses
         query={value.item}
-        clauses={value.clauses ?? EMPTY_LOOT_CLAUSES}
+        clauses={value.terms ?? EMPTY_LOOT_CLAUSES}
         mode={value.mode ?? 'any'}
         onQuery={(item) => set({ item })}
-        onClauses={(clauses) => set({ clauses })}
+        onClauses={(terms) => set({ terms })}
         onMode={(mode) => set({ mode })}
         maxLength={80}
         firstLabel="Item"

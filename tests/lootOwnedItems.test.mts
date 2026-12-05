@@ -44,6 +44,7 @@ import { heldCountsFromDump } from '../src/shared/outputs/inventory'
 import { reconcile, type InventoryRow } from '../src/renderer/src/features/inventory/reconcile'
 import { buildOwnedRows, selectInvOnly, showsInvOnly } from '../src/renderer/src/features/loot/ownedItems'
 import { itemCountKey } from '../src/renderer/src/lib/itemName'
+import { matchWords } from '../src/shared/searchTerms'
 import poskyRaw from '../src/renderer/src/data/eqlegends/posky.json' with { type: 'json' }
 import type { CountSource, HeldCounts, PoskyQuest } from '../src/shared/types'
 
@@ -154,10 +155,10 @@ test('the owned-but-never-looted selection keys off the export, not the active s
 })
 
 test('a SEARCH shows the tail whatever the chip says; an empty box still obeys it', () => {
-  assert.equal(showsInvOnly(false, ''), false, 'browsing stays opt-in — the ledger is a loot table')
-  assert.equal(showsInvOnly(true, ''), true, 'the chip still works')
-  assert.equal(showsInvOnly(false, 'ivory sky diamond'), true, 'a search asks a different question')
-  assert.equal(showsInvOnly(true, 'ivory'), true)
+  assert.equal(showsInvOnly(false, null), false, 'browsing stays opt-in — the ledger is a loot table')
+  assert.equal(showsInvOnly(true, null), true, 'the chip still works')
+  assert.equal(showsInvOnly(false, matchWords(['ivory sky diamond'], 'any')), true, 'a search asks a different question')
+  assert.equal(showsInvOnly(true, matchWords(['ivory'], 'any')), true)
 })
 
 test('JOS-160 acceptance: searching the item name returns it, spelled the way the game spells it', () => {
@@ -166,7 +167,7 @@ test('JOS-160 acceptance: searching the item name returns it, spelled the way th
   for (const source of SOURCES) {
     const owned = selectInvOnly(rowsFor(source).rows, new Set<string>())
     for (const q of ['ivory sky diamond', 'ivory', 'sky diamond']) {
-      const hits = buildOwnedRows({ source: owned, questOnly: false, q, isQuestItem })
+      const hits = buildOwnedRows({ source: owned, questOnly: false, match: matchWords([q], 'any'), isQuestItem })
       const row = hits.find((r) => r.countKey === KEY)
       assert.ok(row, `query "${q}" finds it, source=${source}`)
       // The export's key is LOWERCASED by `heldCountsFromDump`, so without reconcile's quest-name
@@ -181,7 +182,7 @@ test('JOS-160 acceptance: searching the item name returns it, spelled the way th
     const questFiltered = buildOwnedRows({
       source: owned,
       questOnly: true,
-      q: 'ivory sky diamond',
+      match: matchWords(['ivory sky diamond'], 'any'),
       isQuestItem
     })
     assert.equal(questFiltered.length, 1)
@@ -194,7 +195,7 @@ test('the search does not go fishing: a name nobody holds still returns nothing'
   const hits = buildOwnedRows({
     source: owned,
     questOnly: false,
-    q: 'large sky diamond',
+    match: matchWords(['large sky diamond'], 'any'),
     isQuestItem
   })
   assert.deepEqual(hits, [], 'an item the player does not have is absent, not a zero row')

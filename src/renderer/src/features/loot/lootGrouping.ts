@@ -1,6 +1,6 @@
-import { hasLootSearch, lootItemMatcher, type LootSearchClauses } from '../../../../shared/lootSearch'
 import type { LootDisposition, LootEvent } from '@shared/types'
 import { isAcquisition } from '@shared/lootDisposition'
+import type { NameMatch } from '@shared/searchTerms'
 import type { InventoryRow } from '../inventory/reconcile'
 import { questItemNames } from './lootItemData'
 import { DEFAULT_LOOT_SORT, naturalDir, newestFirst, sortLootRows, type InvOf, type LootSort } from './lootSort'
@@ -33,24 +33,22 @@ export interface GroupRow {
   owned?: number
 }
 
-/** The active filters, most recent first. */
+/** The active filters, most recent first. `match` is the search's test (shared/searchTerms.ts),
+ *  run on the already-lowercased `itemKey`; null, no search, skips the pass. */
 export function filterLootEvents({
   keyed,
   questOnly,
-  q,
-  clauses,
-  mode
+  match
 }: {
   keyed: KeyedLoot[]
   questOnly: boolean
-  q: string
-} & LootSearchClauses): KeyedLoot[] {
-  const matchesItem = lootItemMatcher(q, { clauses, mode })
+  match: NameMatch | null
+}): KeyedLoot[] {
   let list: KeyedLoot[] = keyed
   // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3: no served view source answers this yet, so the renderer still derives KeyedLoot. Becomes a view descriptor when the source lands.
   if (questOnly) list = list.filter((e) => questItemNames.has(e.countKey))
   // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3: no served view source answers this yet, so the renderer still derives KeyedLoot. Becomes a view descriptor when the source lands.
-  if (hasLootSearch(q, clauses)) list = list.filter((e) => matchesItem(e.itemKey))
+  if (match !== null) list = list.filter((e) => match(e.itemKey))
   return newestFirst(list)
 }
 
@@ -148,13 +146,11 @@ export function groupLootRows(
 export function buildInvOnlyRows({
   source,
   questOnly,
-  q,
-  clauses,
-  mode
+  match
 }: {
   source: InventoryRow[]
   questOnly: boolean
-  q: string
-} & LootSearchClauses): GroupRow[] {
-  return buildOwnedRows({ source, questOnly, q, clauses, mode, isQuestItem: (k) => questItemNames.has(k) })
+  match: NameMatch | null
+}): GroupRow[] {
+  return buildOwnedRows({ source, questOnly, match, isQuestItem: (k) => questItemNames.has(k) })
 }

@@ -22,7 +22,7 @@
 // lives apart). A rule nobody can unit-test is a rule that drifts; `tests/lootOwnedItems.test.mts`
 // drives these directly.
 
-import { hasLootSearch, lootItemMatcher, type LootSearchClauses } from '../../../../shared/lootSearch'
+import type { NameMatch } from '@shared/searchTerms'
 import type { InventoryRow } from '../inventory/reconcile'
 import type { GroupRow } from './lootGrouping'
 
@@ -50,16 +50,16 @@ export function selectInvOnly(
  * contradiction this ticket is about. The chip still governs the unfiltered list, so the default
  * view is unchanged.
  */
-export function showsInvOnly(showInventoryOnly: boolean, q: string, clauses?: readonly string[]): boolean {
-  return showInventoryOnly || hasLootSearch(q, clauses)
+export function showsInvOnly(showInventoryOnly: boolean, match: NameMatch | null): boolean {
+  return showInventoryOnly || match !== null
 }
 
-export interface OwnedRowsInput extends LootSearchClauses {
+export interface OwnedRowsInput {
   source: readonly InventoryRow[]
   /** Restrict to Plane of Sky quest items (the toolbar switch). */
   questOnly: boolean
-  /** Already normalized (trimmed + lowercased) by `normalizeQuery`. */
-  q: string
+  /** The search's test over a lowercased name (shared/searchTerms.ts); null when there is none. */
+  match: NameMatch | null
   /** Is this COUNTING KEY required by a Sky quest? Injected so this module stays node-loadable. */
   isQuestItem: (countKey: string) => boolean
 }
@@ -80,15 +80,12 @@ export interface OwnedRowsInput extends LootSearchClauses {
 export function buildOwnedRows({
   source,
   questOnly,
-  q,
-  clauses,
-  mode,
+  match,
   isQuestItem
 }: OwnedRowsInput): GroupRow[] {
   let list: readonly InventoryRow[] = source
   if (questOnly) list = list.filter((r) => isQuestItem(r.key))
-  const matchesItem = lootItemMatcher(q, { clauses, mode })
-  list = list.filter((r) => matchesItem(r.name))
+  if (match !== null) list = list.filter((r) => match(r.name.toLowerCase()))
   return list.map((r) => ({
     key: `inv:${r.key}`,
     countKey: r.key,
