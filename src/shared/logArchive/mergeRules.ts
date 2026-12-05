@@ -14,6 +14,7 @@ import { mergeBuffStats } from './mergeBuffStats'
 import { mergeCombo } from './mergeCombo'
 import { mergeConsider } from './mergeConsider'
 import { mergeCrafting } from './mergeCrafting'
+import { mergeCrawlKills } from './mergeCrawlKills'
 import { mergeGaps } from './mergeGaps'
 import { mergeHails } from './mergeHails'
 import { mergeItemTiers } from './mergeItemTiers'
@@ -52,6 +53,7 @@ export const MERGE_RULES: Readonly<Record<string, MergeRule>> = {
   // Rebuilt per segment from the modules it captured (history.ts): a segment holds no `met`.
   met: mergeMet,
   hails: mergeHails,
+  crawlKills: mergeCrawlKills,
   // No history of its own, only the present: zone and level carry across a rotation (carryOver.ts).
   character: carryOverRule('character')
 }

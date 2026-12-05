@@ -6402,3 +6402,38 @@ test that failed before the fix.
   only once it is claimed (`/pet leader`, a Master tell, a pet buff landing). `combat/mod.rs` sits at
   its factoring ceiling, so the snapshot field is put by `ownpets::put_own_pets` in one line.
 - **Pets is "(beta)"** in the nav (`BETA_VIEWS`, owner 2026-12-04).
+
+## Dungeon Crawl kill tracker (2026-12-04, branch `dc-kill-tracker-1204`; requirements/dungeon-crawl-kills.md)
+
+- Engine module `crawlKills` (`fold/src/modules/crawl_kills.rs` the runs, `crawl_kills_rules.rs`
+  which kills count). Snapshot `{ live: Run & { inside } | null, runs: Run[] }`; a run is
+  `{ zone (the zone line), instance?, evidence, startTs, doneTs?, lastKillTs?, count, you, pet,
+  group, guards, other, petsExcluded }`. Captured and merged across archives (`mergeCrawlKills`).
+- Law: the game prints no progress, so the needed count is LEARNED: the count a zone line's
+  completed runs most often finished at, ties to the lower (`shared/crawlKills.ts crawlNeed`). Seed:
+  `MEASURED_CRAWLS` (the owner's 95 runs, MEASURED.md "Dungeon Crawl kill counts"); a player's own
+  runs before `MEASURED_CRAWLS_THROUGH_MS` are not added again for a seeded zone. A zone with
+  neither is "? (learning)".
+- Law: count you, your pet (pet-claim tell or charm, as `progression` binds), the group (any
+  player-shaped killer) and the guards (`Trooper <Name>` / `Crusader <Name>` and `<guard> pet`).
+  Never count a slain NPC pet (`... pet`, `<Name>`s warder`, `<Name>'s familiar`; shown as
+  `petsExcluded`) or a friend slain (a guard, a known player, a summoned pet's name, your pet, a
+  one-word name an enemy killed). `X has been slain by You` is the twin of `You have slain X`.
+- TRAP: the completion line comes BEFORE the slain line of the kill that finished it, same second.
+  Kills of the completion's own second join the finished run (and its copy in `runs`); later ones
+  do not.
+- TRAP: `warder` alone is a mob word (`a decrepit warder`, Plane of Fear): only the possessive
+  `'s warder` is a pet. A bare-suffix rule lost 3 kills a Fear run.
+- TRAP: the hub and the instance share a base name (`New Sebilis Expedition` vs `New Sebilis
+  Expedition 4 (Refined)`): a run resumes only on the EXACT zone line, within `RESUME_MS` (1 h).
+  A plain private-instance line (`Kedge Keep`) is also the open world's; only a creating-instance
+  notice, an invite or a `- Group` / `- Solo` line starts a run. A completion in a stay with no
+  evidence makes that stay the run (`evidence: completion`).
+- Overlay `crawl` (CrawlOverlay.tsx, off by default, Overlays settings > world): the count, a bar,
+  the zone and tier, done time, and the breakdown as two lines. Overlays carry NO tooltip (JOS-358,
+  `overlayTooltipPolicy.test.mts`), so the breakdown is on the face; the hover belongs to the main
+  window's line.
+- Fixture `tests/fixtures/dc-sebilis-guard-kills.log`: one real run (2026-11-29, instance 2404),
+  scrubbed by `shared/logScrub.ts`, the character renamed `Primitive`: 35 yours + 2 Trooper Axyl
+  = 37, one NPC pet left out (`fold/tests/crawl_kills_fixture.rs`).
+- Open: the Overview line with the hover, the past-runs table, e2e.

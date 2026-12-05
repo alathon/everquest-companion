@@ -51,6 +51,9 @@ pub mod pet_gear;
 pub mod class_unlocks;
 pub mod combo;
 pub mod consider;
+/// `crawlKills`: the Dungeon Crawl kill counter, its runs and the rules for which kills count.
+pub mod crawl_kills;
+pub mod crawl_kills_rules;
 /// `crafting`: combines per item, crafting spans, merchant money, depot stock, and fishing and
 /// forage outcomes (fork #6).
 pub mod crafting;

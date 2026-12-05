@@ -1029,6 +1029,43 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   `has been updated` line, and the Quest Journal task should list the zones.
   Run time, zone line to completion: Nagafen's 14 min, Permafrost 17, Kedge 20, Old Guk 33,
   Fear D4 44, Hate 52, Old Paineel 54, Nektropos D4 258.
+- **Dungeon Crawl kill counts** (2026-12-04, the engine's `crawlKills` folded over the owner's log
+  and archives by `parity --snapshots`, 2026-08-12 to 2026-12-03: 95 completed crawls; owner's ask
+  "how many kills out of how many required"):
+  - The game prints no progress. `You have completed the Dungeon Crawl and earned reward loot!`
+    comes BEFORE the slain line of the kill that finished it, in the same second (`You gain
+    experience` → the completion → `You gained reward experience ...` → `You earned a refund of your
+    instance charge.` → `You have slain X!`). Count that second's slain lines into the run.
+  - What counts: kills by you, your pet, the group and the entrance guards (`X has been slain by
+    Trooper Axyl!`; the New Sebilis guards are Trooper Axyl, Trooper Kraer, Trooper Loxra, Crusader
+    Graez, each with a `<guard> pet`). New Sebilis Expedition 4 (Refined): 37 in 32 of 39 runs (36
+    twice, 38 three times, 39 twice). Guard runs, you + guards: 36+1, 36+1, 34+3, 35+2 = 37, 35+1 =
+    36, 33+6 = 39; without the guards none of the six reaches 37.
+  - NPC pets (`a spiderling pet`, `Flaming Wraith pet`, `A Vitrified Skeleton pet`) do not count:
+    21 of them in 17 of the 39 runs, and the completion still came at the 37th other kill.
+  - Off 37: four of the five runs over 37 end on `A Vitrified Skeleton`, a named that is not always
+    up (no line of it in 5 runs); the two 36s and the guard-run 39 follow a death of yours inside
+    (kills while you are dead or away may be missed or not credited). So the count is near-fixed
+    per zone line, not exact: the app shows the most common completion count and the spread.
+  - Most common count (runs, range) per zone line: New Sebilis Expedition 4 (Refined) 37 (39,
+    36-39); Kedge Keep 55 (20, 54-71: often ends on a seahorse matriarch); Nagafen's Lair 59 (2,
+    59-60); Permafrost Keep 119 (1); The Plane of Fear 78 (6, 77-78); The Plane of Fear 4 (Refined)
+    75 (2); The Plane of Hate 153 (2, 153-156); The Plane of Hate 4 (Refined) 155 (6, 154-181); The
+    Plane of Sky 66 (5, 66-83); The Ruins of Old Guk 136 (1); The Ruins of Old Guk 4 (Refined) 131
+    (1); The Ruins of Old Paineel 179 (5, 178-215); The Ruins of Old Paineel 4 (Refined) 178 (2,
+    178-192); Nektropos Castle 4 (Refined) 149 (1); The Castle of Mistmoore 4 (Refined) 136 (1); The
+    Lair of the Splitpaw 135 (1). Shipped as `MEASURED_CRAWLS` (`shared/crawlKills.ts`). Median New
+    Sebilis 4 run 8.2 min.
+  - An instance in the log: `Player <You> creating instance <Zone> <Id>.` before the zone line (the
+    id), `<Name> has asked you to join the instance: <Zone line>.` (accepting prints the line
+    without ` 0 (Normal)`), or a `- Group` / `- Solo` line. A plain zone line is the Normal
+    difficulty. The ids also show in `/who` (`ZONE: New Sebilis Expedition 954 (newsebexp_954)`).
+  - The owner's own analysis named "instances" 773, 775, 784, 785, 952, 953, 954, 957. None is a
+    crawl instance in this log (its New Sebilis instances run 1546 to 2404, and nothing since
+    2026-11-29); all eight are depot counts of 2026-11-22 (`Consumed 1 x Kiola Nut (leaving 773)
+    from your personal depot.` 19:47, Water Flask 957 to 952 at 19:55). 954 and 957 are also
+    Malkil's instances in today's `/who`, so those runs may be from Malkil's log, which is not on
+    this PC. The rule (guards count, NPC pets do not, 37 for New Sebilis 4) holds on the owner's 39.
 - **Leveling rate per zone (method behind the Leveling-zones mockup):** active time = gaps of 10
   minutes or less between combat lines; each ding's level is split across zones by the XP percent
   earned in each. The owner's fastest zone per level, at base rate, merged where neighbours share

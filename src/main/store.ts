@@ -500,6 +500,8 @@ export const DEFAULT_OVERLAY_CONFIG: Record<OverlayKind, OverlayConfig> = {
   spellSet: { open: false, locked: false, bgAlpha: 0.84, bounds: undefined, drill: null },
   // The quest overlay (owner, 2026-12-02, plan D30). Default off, no migration, as above.
   quests: { open: false, locked: false, bgAlpha: 0.84, bounds: undefined, drill: null },
+  // The Dungeon Crawl kill tracker (owner, 2026-12-04). Default off, no migration, as above.
+  crawl: { open: false, locked: false, bgAlpha: 0.72, bounds: undefined, drill: null },
   // THE ALERT BANNER (JOS-378). `locked: true` is the resting state that makes it a notifier
   // rather than a window — the celebration toast's arrangement, and for the same reason: locked
   // is click-through, and the overlay flips capture on only while a line is actually on screen.
