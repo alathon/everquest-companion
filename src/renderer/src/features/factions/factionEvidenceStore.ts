@@ -3,15 +3,17 @@
 //
 // Every `useFactionData` reader used to run its own `factionsEvidence` ask: the Factions tab, the
 // Overview's faction card, the Unlocks and Tradeskills tabs, and the Quests tab with its overlay feed,
-// each on mount, each on the engine's activity ping, each once a minute. Every ask makes main read the
-// log tail back to the dump (main/factionsEvidence.ts: 77–272 ms, blocking main for up to 34 ms). Here
-// the readers share one report per recent window, with one ask in flight at a time:
+// each on mount, each on the engine's activity ping, each once a minute. Every ask made main read the
+// log tail back to the dump (77–272 ms, blocking main for up to 34 ms); since 2026-12-05 main answers
+// from the engine's `factionLog` module and reads no log (main/factionsEvidence.ts). Here the readers
+// share one report per recent window, with one ask in flight at a time:
 //
 //   mount          asks, unless an ask is already out or an answer landed in the last few seconds
 //                  (readers mounting together, or a tab switch straight after, share it)
 //   a new dump     asks again (the dump's `loadedAt` resets the window); the readers that report the
 //                  same new dump after the first one share that ask
-//   the live log   the activity ping, the window's focus and a minute's tick, coalesced into one
+//   the live log   the `factionLog` module's cursor (a faction line or a dump receipt was folded, or
+//                  the engine went live), the window's focus and a minute's tick, coalesced into one
 //                  trailing ask (evidenceRefresh.ts), attached once while anyone reads, and only while
 //                  the window can be seen
 //
@@ -21,6 +23,8 @@
 // memoized on it hold. PURE of React; the bridge is structural so a test can fake it.
 
 import type { FactionEvidenceReport } from '@shared/factionLog'
+import { FACTION_LOG_MODULE } from '../../../../shared/factionLogEngine'
+import { MODULE_WORLD_CHANGED, type ModuleChanged } from '../../../../shared/types'
 import { EVIDENCE_QUIET_MS, trailingRefresh, type TrailingRefresh } from './evidenceRefresh'
 
 /** The calls the store makes: the ask, and the live nudges (returns the detach). */
@@ -146,14 +150,22 @@ export function createFactionEvidenceStore(
   }
 }
 
-/** The live nudges as the Factions tab always took them: the activity ping and the minute's tick only
- *  while the window can be seen (each ask reads the log tail on main), the focus at once. */
+/** A cursor that says the evidence may have moved: the faction log's own, or another world serving. */
+export function movesEvidence(c: ModuleChanged): boolean {
+  return c.moduleId === FACTION_LOG_MODULE || c.moduleId === MODULE_WORLD_CHANGED
+}
+
+/** The live nudges: the faction log's cursor and the minute's tick only while the window can be seen,
+ *  the focus at once. */
 function watchWindow(nudge: () => void): () => void {
   const visible = (): void => {
     if (document.visibilityState === 'visible') nudge()
   }
-  // The engine's "a module moved" ping is the existing signal that the log has new lines.
-  const off = window.eq.onCombatActivity(visible)
+  // The engine's own cursor for the faction lines, not every combat line: an ask follows a faction
+  // line or a dump receipt, and the engine going live (every cursor is announced then).
+  const off = window.eq.onModuleChanged((c) => {
+    if (movesEvidence(c)) visible()
+  })
   window.addEventListener('focus', nudge)
   // A quiet log still ages the recent window: re-ask once a minute so old moves drop out.
   const tick = setInterval(visible, 60_000)

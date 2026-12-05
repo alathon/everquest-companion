@@ -58,9 +58,9 @@ export const IPC = {
   outputsStatus: 'outputs:status',
   // renderer -> main: the LOG's faction receipts since the active character's factions dump was
   // written, folded per faction (shared/factionLog.ts). Returns FactionEvidenceReport | null —
-  // null means no log/dump to fold from, which the Factions tab renders as the dump alone. A
-  // bounded read-only tail read on demand (main/factionsEvidence.ts); the engine's tail is
-  // untouched.
+  // null means no dump, or an engine that cannot answer, which the Factions tab renders as the dump
+  // alone. Answered from the engine's `factionLog` module (main/factionsEvidence.ts): main never
+  // reads the log.
   factionsEvidence: 'factions:evidence',
 
   // ---- character selection ----

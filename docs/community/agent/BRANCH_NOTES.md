@@ -944,11 +944,10 @@ Traps
   anyone reads. An ask overtaken while out is dropped and the newest question asked. Trap: never call
   `window.eq.factionsEvidence` from a component; read `useFactionData` (or `factionRowsNow` to read
   without asking).
-- Main keeps the last live read per (log path, size, mtime, dump instant, caps) and shares an ask in
-  flight (`factionsEvidence.ts liveSide`, fork #20): a quiet log's minute tick and asks from several
-  windows cost one read. A later recent window is a filter of the kept read; an earlier one reads
-  again. A log that grew reads again (the read is not incremental). Measured on the owner's 98 MB
-  log: first ask 116 ms (98 ms held loop), a quiet re-ask 9 ms.
+- Main reads no log for the evidence (2026-12-05, fork #20; "The log: one reader, the engine"
+  below): it asks the engine's `factionLog` module and keeps the state per (log path, the module's
+  cursor count); the renderer store is nudged by that cursor, the focus and the minute tick. The
+  ledgers are read only when a window reaches before the engine's first line, kept per file stamp.
 - Factions don't-care (Ignore) marks: per character + server (owner 2026-12-02), localStorage
   `eq.factionsDontCare.byCharacter` (`{ "<name>_<server>" lowercased: [factionNameKey] }`,
   `dontCareStore.ts`). Law: every reader goes through `useDontCareFactions`, never storage; with
@@ -2904,6 +2903,79 @@ Traps
   `gameFolder()` is duplicated in `ipc/macros.ts`, `ipc/spellSetFiles.ts` and `gameMapWatch.ts`;
   `pickCharacterFiles` and `parseLogName` parse names with their own patterns; an INI section
   reader shared by `parseMapShown`, `parseSocials`, `parseSpellSets` and `parseHotbarSlots`.
+
+## The log: one reader, the engine (owner 2026-12-05, standing; fork #20; requirements/perf-main-stall.md)
+
+- LAW: one reader of the log: the engine; every other part consumes from it. The engine reads the
+  live log once from byte 0 at attach and then tails it from its kept offset (`eqlog/src/tail.rs`;
+  40 ms polls while lines flow, 400 ms quiet). Main, the renderer, overlays and workers never open
+  the live log for its lines: a feature that needs log data gets an engine module (or a field of
+  one) and reads it with `module.snapshot`. Any reader keeps its offset and state: a consumer keeps
+  what it took and asks again only when the module's cursor moved (`gapSourceMoves.ts moveCount`).
+- Owner, 2026-12-05: "we shouldn't be rereading the entire log if we can help it, for anything,
+  ever. We have to be smarter about this re-reading 480MB is just destroying performance and SDD.
+  Why would we need to re-read, are we "forgetting" what we loaded from disk? we should only be
+  "tailing" the log after we've read it, right ? I do not understand." Then: "we should only have
+  1 thing read the log file, and then the parts of the app all consume that, we do NOT want 2, 3,
+  5, 10, 100 things reading/tailing the log file".
+- Faction evidence, the first move: engine module `factionLog` (`fold/src/modules/faction_log.rs`)
+  keeps every faction line and Factions dump receipt (about 30 bytes a line) and serves a 25 h raw
+  tail, the folds at the newest 8 receipt seconds older than it (each with `pre`, that second's
+  lines before the receipt), and the whole-log fold. Main (`factionsEvidence.ts`,
+  `shared/factionLogEngine.ts`) answers from it; `feedback/slice.ts` (the 32 MB tail plus up to
+  480 MB head read, redone on every growth) is deleted. Measured on the owner's 99 MB log
+  (11,196 lines, payload 68 KB): per refresh after growth the old read took 33.6 MB / 96 ms (fresh
+  dump) to 99.8 MB / 310 ms (dump older than the log); the new one reads 0 bytes, 0.9 to 2.7 ms;
+  an unmoved cursor 0.27 ms with no engine ask.
+- Equality: `tests/factionLogEngine.test.mts` (a log growing in steps, a dump mid-tail, an archive
+  truncation, against the old uncapped read in `tests/factionLogFixture.mts`); on the real log the
+  TS model's state equals the engine's and every receipt-based dump instant answers as the old read.
+- The model is pinned to the engine by ONE golden: `tests/fixtures/faction-log.log` (synthetic, three
+  days) and `faction-log.state.json` (times relative to `firstTs`, so any zone). The Rust test
+  `fold/tests/faction_log_fixture.rs` folds the log through the whole registry, the last test of
+  `factionLogEngine.test.mts` builds the model from it; both must equal the file. A change to what
+  the module serves regenerates the golden from the model and must pass the Rust test unchanged.
+- One parser per side (rule 21): the engine reads faction lines only through
+  `gaps_trade.rs faction_of` (`faction_log.rs parse_line` is a wrapper: name trimmed, an unparsed
+  amount dropped); TS only through `factionLog.ts parseFactionLogLine` (the archive ledger's
+  `ledgerEventOf` calls it). Known difference: `faction_of` reads any pin word but "better" as the
+  bottom where the TS regex wants "worse" (the log prints only those two).
+- e2e: `tests/e2e/factions-log-evidence.e2e.mts` (the real engine's answer through main to the
+  Factions tab: a dump with lines on both sides, a live tailed line, a new dump mid-session).
+- Trap: a dump with no receipt in its second or the next, older than the 25 h tail (written with
+  logging off), has no exact fold: the answer is the next fold's, said `complete: false` (an
+  undercount, "at least").
+- Trap (review 2026-12-05): a receipt is older than the tail by its STAMP, not by its place among
+  the lines. A dump taken as the last thing of a session has no faction line between it and the
+  tail once play resumes a day later (the owner's log has one, 2026-12-03 23:10:56), so
+  `sinceDump` takes receipts stamped before the tail's floor; picked by index, that dump had no
+  fold and its window was called not complete. A dump in the second before the tail's first, with
+  no receipt of its own, is read from the tail. `tests/factionLogFixture.mts` is a hand copy of the
+  Rust module: a change to what the snapshot serves is made in both.
+- Trap: the faction alias table lives twice (TS `ACHIEVEMENT_FACTION_ALIASES`, Rust
+  `FACTION_ALIASES`); `tests/factionLogEngine.test.mts` reads both sources.
+- Trap: after an archive in the same session the engine still holds the archived lines (it folds on
+  across the truncation), so a capped faction's `hits` counts each cap line where the ledger counts a
+  run as one; after a restart the ledger answers.
+- `buffConflictsSeen.ts` (60 s): asks the engine (never the log), and now only when its module's
+  cursor moved or the log changed.
+- Not one reader yet (2026-12-05 inventory), with the fix and size:
+  - The engine re-reads the whole log at every attach (launch, a character switched back to, engine
+    respawn, Try again, read recovery): no checkpoint. L: save the fold state with its byte offset and
+    resume from it when the file is the same and not shorter.
+  - `switchNudge.ts`: other characters' logs, new bytes only (the last 64 KB on first sight), every
+    15 s while the attached log is quiet. M: the engine's `logs.list` returns each log's world-entry
+    time.
+  - `logArchive/history.ts logWasPutBack`: the log's 64 KB head on every archive status (card mount,
+    each action). S: keep it per file identity; M: the engine reports the head digest and first stamp.
+  - Archive capture (`capture.ts` via `logPrefix.ts`): SHA-256 of [0, engine mark), a second full pass
+    over bytes the engine read; Back up then copies them (a third). M: the engine keeps a running
+    digest of what it read. The copy itself is a file copy, not a consumer.
+  - `rotate.ts` + `factionLedgerFile.ts`: an archive streams the moved log again to build its faction
+    ledger. M: build the ledger from the engine's `factionLog` lines.
+  - `log/characterLogs.ts`: main lists and stats the Logs folder itself beside the engine's
+    `logs.list`. S-M.
+  - `tooLargeLog.ts`: a 64 KB head, only with a too-large refusal on record. S.
 
 ## Popups stay inside the window (owner rule, 2026-12-03, standing; requirements/item-hover-cards.md)
 
