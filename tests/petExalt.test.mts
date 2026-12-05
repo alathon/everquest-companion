@@ -11,6 +11,8 @@ import type { GearRow } from '../src/shared/planner/gear'
 import { CLASS_ABBRS } from '../src/shared/classCombo'
 import { EXALT_TESTS, ownedGems, petExaltItems, socketEffect, socketOpensAt, socketText, socketVerdict, type PetExaltItem, type PetSocketKind } from '../src/shared/pets/petExalt'
 import { gemKeepsItemUsable, procAdvice } from '../src/shared/pets/petExaltAdvice'
+import { ownedItemText, procWish } from '../src/shared/pets/petExaltWish'
+import type { PetWishSource } from '../src/shared/pets/petWish'
 import type { PetCandidate, PetPick } from '../src/shared/pets/petPlan'
 import { petFamily } from '../src/shared/pets/petFacts'
 
@@ -179,4 +181,23 @@ test('socketing narrows the item to the shared classes, and the pets must still 
 test('every unverified rule has a test to run', () => {
   assert.equal(EXALT_TESTS.length, 4)
   for (const t of EXALT_TESTS) assert.ok(t.how.length > 40, t.rule)
+})
+
+// The wishlist hook: real donors with where items.json says they drop.
+const drops = (r: GearRow, mob: string, zone: string): PetWishSource => ({ ...r, dropMobs: [mob], dropZones: [zone] })
+const BLACK_BLADE = drops(row('Black Blade of Tormenting', ['PRIMARY', 'SECONDARY'], ['WAR', 'RNG', 'SHD', 'BRD', 'ROG'], { effects: [{ name: 'Torment', kind: 'combat', reqLevel: 46 }], skill: '1H Slashing' }), 'Kallis Stormcaller', 'Kael Drakkel')
+const BRELLS = drops(row("Brell's Keg Popper", ['PRIMARY'], CLASS_ABBRS, { effects: [{ name: 'Yaulp II', kind: 'combat', reqLevel: 46 }], skill: '1H Blunt' }), 'skeletal baron', 'Old Sebilis')
+const ANKLESMASHER = drops(row('Anklesmasher', ['PRIMARY', 'SECONDARY'], ['WAR', 'PAL', 'RNG', 'SHD', 'MNK', 'BRD', 'ROG'], { effects: [{ name: 'Snare', kind: 'combat', reqLevel: 49 }], skill: '1H Blunt' }), 'Loremaster Piza`tak', 'Chardok')
+
+test("Proc Exaltations to go get for the pet's Fangol +10 at 46: unowned procs at the level of the best you own (Blood Fire, 46), not above the pet, era-gated", () => {
+  const items = petExaltItems([pick(onPet('Fangol +10', FANGOL, 'Primary'), 'PRIMARY')], CARRY, GEMS)
+  const index = [BLOOD_FIRE, BLACK_BLADE, BRELLS, ANKLESMASHER, EARTHSHAKER, ORB] as PetWishSource[]
+  const bladeCopy: PetCandidate = { id: 'inv:999', label: 'Black Blade of Tormenting +2', row: BLACK_BLADE, where: 'Bank 3, slot 2', onPet: false, worn: false, proc: null }
+  const all = procWish({ index, gems: GEMS, storage: [bladeCopy], items, ac: AC46, hidden: () => false })
+  assert.equal(all.bestOwned, 46)
+  assert.deepEqual(all.rows.map((r) => r.row.name), ['Black Blade of Tormenting', "Brell's Keg Popper"], 'Blood Fire is owned, Anklesmasher needs 49, Earthshaker is below what you own, Orb shares no class')
+  assert.deepEqual(all.rows[0].fits, [1])
+  assert.equal(ownedItemText(all.rows[0].ownedItem!), 'You own the item (Bank 3, slot 2) at +2: its proc comes out as an exaltation from +4')
+  const gated = procWish({ index, gems: GEMS, storage: [], items, ac: AC46, hidden: (r) => r.name === "Brell's Keg Popper" })
+  assert.deepEqual(gated.rows.map((r) => r.row.name), ['Black Blade of Tormenting'])
 })

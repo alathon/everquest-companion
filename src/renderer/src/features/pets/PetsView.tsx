@@ -18,6 +18,7 @@ import { PetsStorage } from './PetsStorage'
 import { PetsWish } from './PetsWish'
 import { PetsFacts } from './PetsFacts'
 import { PetExaltations } from './PetExaltations'
+import { PetsOpenExaltContext } from './PetExaltationsProcs'
 import { useRawPref } from '../combat/useCombatPrefs'
 import { usePets } from './usePets'
 
@@ -104,7 +105,10 @@ export default function PetsView({ routing }: { routing?: AppRouting }): JSX.Ele
           <>
             <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 460px), 1fr))', gap: 2, alignItems: 'start' }}>
               <PetsYour d={d} />
-              <PetsPlan d={d} />
+              {/* Best gear's proc swap list links to the Exaltations section. */}
+              <PetsOpenExaltContext.Provider value={() => setSection('exalt')}>
+                <PetsPlan d={d} />
+              </PetsOpenExaltContext.Provider>
             </Box>
             <SearchBar f={filter} setF={setFilter} />
             <PetsStorage d={d} filter={filter} />

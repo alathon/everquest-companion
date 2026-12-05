@@ -1,6 +1,7 @@
 // pets/PetExaltationsData.ts: the Exaltations section's inputs: the pet items (Best gear's picks or
 // what the pet wears), their sockets from your inventory dump, the exaltations you own, the worn
-// effects' spell lines (one lookup per name, kept for the session) and the advice. Every derivation
+// effects' spell lines (one lookup per name, kept for the session), the advice and the Proc
+// Exaltations to go get. Every derivation
 // is in shared/pets/petExalt*.ts.
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -10,9 +11,10 @@ import { gearByKey } from '@shared/pets/petPlan'
 import { exaltPicks, ownedGems, petExaltItems, type ExaltView, type OwnedGem, type PetExaltItem } from '@shared/pets/petExalt'
 import { procAdvice, type AdviceContext, type ProcAdvice } from '@shared/pets/petExaltAdvice'
 import { placedOfItems, wornAdvice, wornGemRows, wornSpellNames, type WornAdvice, type WornContext, type WornGemRow } from '@shared/pets/petExaltWorn'
+import { procWish, type ProcWish } from '@shared/pets/petExaltWish'
 import { useRawPref } from '../combat/useCombatPrefs'
 import { useCharacterSheet } from '../character/useCharacterSheet'
-import { useGearIndex } from '../gear/gearData'
+import { useEraHidden, useGearIndex } from '../gear/gearData'
 import type { PetsData } from './usePets'
 
 const NO_ROWS: readonly CarryRow[] = []
@@ -25,6 +27,8 @@ export interface PetExaltData {
   procs: ProcAdvice[]
   worn: WornAdvice[]
   wornGems: WornGemRow[]
+  /** Proc Exaltations to go get */
+  wish: ProcWish
   ac: AdviceContext
 }
 
@@ -83,5 +87,7 @@ export function usePetExalt(d: PetsData): PetExaltData {
   const wc = useMemo<WornContext>(() => ({ ...ac, effectsOf, mode: d.mode, ctx, placed: placedOfItems(items) }), [ac, effectsOf, d.mode, ctx, items])
   const worn = useMemo(() => wornAdvice(items, gems, wc), [items, gems, wc])
   const wornGems = useMemo(() => wornGemRows(items, gems, wc), [items, gems, wc])
-  return { view, setView, items, gems, procs, worn, wornGems, ac }
+  const { eraHidden } = useEraHidden()
+  const wish = useMemo(() => procWish({ index: index.rows, gems, storage: d.storage, items, ac, hidden: eraHidden }), [index.rows, gems, d.storage, items, ac, eraHidden])
+  return { view, setView, items, gems, procs, worn, wornGems, wish, ac }
 }

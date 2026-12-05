@@ -13,7 +13,8 @@
  *   - an out-link opens its tab (Pet buffs to Buffs) and the nav brings the Pet Den back;
  *   - the Pet facts section draws, and its level slider changes the pet spell;
  *   - the Exaltations section draws the pet items' sockets (the dump's socket rows reach it), the
- *     proc and worn cards and the tests to run, and its view switch reaches the pet's own items;
+ *     proc, to-go-get and worn cards and the tests to run, its view switch reaches the pet's own
+ *     items, and its link opens Best gear (and Best gear's proc swap link opens it, when shown);
  *   - a claimed pet (`/pet leader`) is named under Your pets, and the nav row carries "(beta)".
  *
  * Run: `npm run test:e2e -- pets-tab`.
@@ -114,13 +115,21 @@ async function stepExaltations(p: Page): Promise<void> {
   check("the Exaltations section lists Best gear's items with their sockets", rows > 0, `rows ${String(rows)}`)
   check('the proc card draws', await appears(p, '[data-testid="pets-exalt-procs"]', 5_000))
   check('the worn card draws (the worn effects looked up)', await appears(p, '[data-testid="pets-exalt-worn"]', 5_000))
+  check('the Proc Exaltations to go get card draws (the gear index reaches it)', await appears(p, '[data-testid="pets-exalt-wish"]', 5_000))
   check('the tests to run draw', await appears(p, '[data-testid="pets-exalt-tests"]', 5_000))
   await p.click('[data-testid="pets-exalt-view-now"]')
   // The check of stepCheckReachesWearing is on the pet: its items' sockets are unknown.
   const unknown = await settle(() => p.$$eval('[data-testid="pets-exalt-row"]', (els) => els.map((e) => (e as HTMLElement).innerText).join(' ')).catch(() => ''), (t) => t.includes('unknown'), { timeoutMs: 8_000 })
   check("What the pet wears lists the pet's items, their sockets unknown", unknown.includes('On your pet') && unknown.includes('unknown'), unknown.slice(0, 120))
-  await p.click('[data-testid="pets-exalt-view-best"]')
-  await p.click('[data-testid="pets-section-gear"]')
+  // The pet's Fangol +10 is a weapon, so the proc card carries its link to Best gear.
+  await p.click('[data-testid="pets-exalt-procs"] >> text=Best gear lists the swap too')
+  check("the proc card's link opens Best gear", await appears(p, '[data-testid="pets-best"]', 5_000))
+  // Best gear's proc swap list shows only when a picked weapon's proc is above the pet; its link goes back.
+  if ((await countOf(p, '[data-testid="pets-open-exalt"]')) > 0) {
+    await p.click('[data-testid="pets-open-exalt"] >> text=Exaltations')
+    check("Best gear's proc swap link opens Exaltations", await appears(p, '[data-testid="pets-exaltations"]', 5_000))
+    await p.click('[data-testid="pets-section-gear"]')
+  }
 }
 
 async function main(): Promise<void> {

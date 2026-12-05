@@ -6512,6 +6512,16 @@ test that failed before the fix.
     list lacks (Scalp of the Ghoul Lord) reads as no stats. Measured on the owner's dump: of his worn
     gems only Heritage of Mistmoore adds anything a pet counts (mana regen); the rest are sight and
     breath effects.
+  - Proc Exaltations to go get (`petExaltWish.ts`): unowned donors whose proc fires at the pet's
+    level and fits a pet weapon by the same `gemFits`, at or above the best owned one for those
+    weapons (ties listed), era-gated with `eraHidden`, 20 at most; with no pet weapon, any proc the
+    pets could use in a weapon hand. A donor owned as an item says so (its proc comes out from +4,
+    `extractionTier('proc')`). On the owner's dump the best owned proc for a 46 pet is Blood Fire
+    (Boil Blood, 46), so the list holds the other level-46 procs.
+  - Best gear's proc swap list links here through `PetsOpenExaltContext` (PetExaltationsProcs.tsx),
+    provided around PetsPlan only; the proc card's "Best gear lists the swap too" goes back.
+  - Not built: ranking procs by effect (Dismiss Summoned ranks with Haste by level), a way to note
+    the pet's socket contents.
 
 ## Dungeon Crawl kill tracker (2026-12-04, branch `dc-kill-tracker-1204`; requirements/dungeon-crawl-kills.md)
 
