@@ -1,3 +1,4 @@
+import { hasLootSearch, lootItemMatcher, type LootSearchClauses } from '../../../../shared/lootSearch'
 import type { LootDisposition, LootEvent } from '@shared/types'
 import { isAcquisition } from '@shared/lootDisposition'
 import type { InventoryRow } from '../inventory/reconcile'
@@ -36,17 +37,20 @@ export interface GroupRow {
 export function filterLootEvents({
   keyed,
   questOnly,
-  q
+  q,
+  clauses,
+  mode
 }: {
   keyed: KeyedLoot[]
   questOnly: boolean
   q: string
-}): KeyedLoot[] {
+} & LootSearchClauses): KeyedLoot[] {
+  const matchesItem = lootItemMatcher(q, { clauses, mode })
   let list: KeyedLoot[] = keyed
   // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3: no served view source answers this yet, so the renderer still derives KeyedLoot. Becomes a view descriptor when the source lands.
   if (questOnly) list = list.filter((e) => questItemNames.has(e.countKey))
   // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3: no served view source answers this yet, so the renderer still derives KeyedLoot. Becomes a view descriptor when the source lands.
-  if (q) list = list.filter((e) => e.itemKey.includes(q))
+  if (hasLootSearch(q, clauses)) list = list.filter((e) => matchesItem(e.itemKey))
   return newestFirst(list)
 }
 
@@ -144,11 +148,13 @@ export function groupLootRows(
 export function buildInvOnlyRows({
   source,
   questOnly,
-  q
+  q,
+  clauses,
+  mode
 }: {
   source: InventoryRow[]
   questOnly: boolean
   q: string
-}): GroupRow[] {
-  return buildOwnedRows({ source, questOnly, q, isQuestItem: (k) => questItemNames.has(k) })
+} & LootSearchClauses): GroupRow[] {
+  return buildOwnedRows({ source, questOnly, q, clauses, mode, isQuestItem: (k) => questItemNames.has(k) })
 }

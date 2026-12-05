@@ -1,3 +1,4 @@
+import { EMPTY_LOOT_CLAUSES, type LootSearchClauses } from '@shared/lootSearch'
 import { useDeferredValue, useMemo } from 'react'
 import type { LootEvent } from '@shared/types'
 import { itemCountKey } from '../../lib/itemName'
@@ -9,7 +10,7 @@ import { buildInvOnlyRows, filterLootEvents, groupLootRows, type GroupRow, type 
 import { selectInvOnly, showsInvOnly } from './ownedItems'
 import type { LootSort, SortableLootRow } from './lootSort'
 
-export interface LootRowsInput {
+export interface LootRowsInput extends LootSearchClauses {
   history: LootEvent[]
   inventoryRows: InventoryRow[]
   /** The raw search box value — deferred in here, so typing never blocks on the filter. */
@@ -61,6 +62,8 @@ export function useLootRows({
   history,
   inventoryRows,
   query,
+  clauses = EMPTY_LOOT_CLAUSES,
+  mode = 'any',
   questOnly,
   showInventoryOnly,
   sort
@@ -69,6 +72,8 @@ export function useLootRows({
   // DEFERRED copy so a keystroke never blocks on the filter + re-render (Task #41).
   const deferredQuery = useDeferredValue(query)
   const q = normalizeQuery(deferredQuery)
+  const deferredClauses = useDeferredValue(clauses)
+  const clauseKey = JSON.stringify(deferredClauses)
 
   const epoch = characterEpoch()
   // Precompute the lowercase + counting keys ONCE per history change (not per keystroke).
@@ -92,7 +97,7 @@ export function useLootRows({
     selectInvOnly(inventoryRows, lootCountKeys)
   )
 
-  const events = kept(eventsSlot, [keyed, q, questOnly], () => filterLootEvents({ keyed, questOnly, q }))
+  const events = kept(eventsSlot, [keyed, q, clauseKey, mode, questOnly], () => filterLootEvents({ keyed, questOnly, q, clauses: deferredClauses, mode }))
   // Re-sorting is the ONLY thing a sort change costs: the filter above it is memoized on the
   // query, so switching to "last looted" never re-runs the per-keystroke work.
   // The In-inventory column sorts on the same `net` its cell draws, joined by counting key.
@@ -106,10 +111,10 @@ export function useLootRows({
   // search asks whether the app knows this item at all (JOS-160, `showsInvOnly`).
   const invOnlyRows = useMemo<GroupRow[]>(
     () =>
-      showsInvOnly(showInventoryOnly, q)
-        ? buildInvOnlyRows({ source: invOnlySource, questOnly, q })
+      showsInvOnly(showInventoryOnly, q, deferredClauses)
+        ? buildInvOnlyRows({ source: invOnlySource, questOnly, q, clauses: deferredClauses, mode })
         : [],
-    [showInventoryOnly, invOnlySource, questOnly, q]
+    [showInventoryOnly, invOnlySource, questOnly, q, deferredClauses, mode]
   )
 
   const groupRows = useMemo(

@@ -29,6 +29,7 @@
 // means. What the hover used to say is not lost — clicking a row (or a pickup chip) opens the
 // drill-down, which is where the item window and its quest/recipe knowledge live anyway.
 
+import { hasLootSearch, type LootSearchClauses as SearchClauses, type LootSearchMode } from '@shared/lootSearch'
 import { type JSX, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Box, Snackbar, Stack } from '@mui/material'
 import type { ItemKnowledge, LootEvent } from '@shared/types'
@@ -365,11 +366,11 @@ function engineLedger(p: {
 
 /** "Pin to Overview": the search box and the slice's zone, as a Loot search widget. A native
  *  title, no popper: this toolbar mounts none (the header's JOS-127 rule). */
-function LootPin({ query, zoneName }: { query: string; zoneName: string | null }): JSX.Element {
+function LootPin({ query, zoneName, clauses, mode }: { query: string; zoneName: string | null } & SearchClauses): JSX.Element {
   return (
     <PinToOverview
       type="loot"
-      settings={() => lootSearchFromTab({ query, zoneName })}
+      settings={() => lootSearchFromTab({ query, zoneName, clauses, mode })}
       hint="Add this search and the slice's zone as a Loot search widget on Overview."
       testId="loot-pin-overview"
       plainTitle
@@ -391,6 +392,8 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
     inventoryInfo
   } = useInventoryRows()
   const [query, setQuery] = useState('')
+  const [clauses, setClauses] = useState<string[]>([])
+  const [mode, setMode] = useState<LootSearchMode>('any')
   const [groupByItem, setGroupByItem] = useGroupByItem()
   const [questOnly, setQuestOnly] = useState(false)
   const [sort, onSort] = useLootSort()
@@ -426,6 +429,8 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
     history: sliced,
     inventoryRows,
     query,
+    clauses,
+    mode,
     questOnly,
     showInventoryOnly,
     sort
@@ -462,6 +467,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
 
       <LootToolbar
         query={query}
+        {...{ clauses, setClauses, mode, setMode }}
         setQuery={setQuery}
         groupByItem={groupByItem}
         setGroupByItem={setGroupByItem}
@@ -473,7 +479,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
         countSource={countSource}
         setCountSource={setCountSource}
         onReload={() => void onReload()}
-        pin={<LootPin query={query} zoneName={slice.zoneName} />}
+        pin={<LootPin query={query} clauses={clauses} mode={mode} zoneName={slice.zoneName} />}
       />
 
       <LootSummary
@@ -494,7 +500,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
         historyCount={history.length}
         slicedCount={sliced.length}
         slice={slice}
-        owned={!groupByItem && query.trim() !== '' ? invOnlyRows : []}
+        owned={!groupByItem && hasLootSearch(query, clauses) ? invOnlyRows : []}
         onSelect={detail.open}
       />
 

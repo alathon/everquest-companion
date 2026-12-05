@@ -22,6 +22,7 @@
 // lives apart). A rule nobody can unit-test is a rule that drifts; `tests/lootOwnedItems.test.mts`
 // drives these directly.
 
+import { hasLootSearch, lootItemMatcher, type LootSearchClauses } from '../../../../shared/lootSearch'
 import type { InventoryRow } from '../inventory/reconcile'
 import type { GroupRow } from './lootGrouping'
 
@@ -49,11 +50,11 @@ export function selectInvOnly(
  * contradiction this ticket is about. The chip still governs the unfiltered list, so the default
  * view is unchanged.
  */
-export function showsInvOnly(showInventoryOnly: boolean, q: string): boolean {
-  return showInventoryOnly || q !== ''
+export function showsInvOnly(showInventoryOnly: boolean, q: string, clauses?: readonly string[]): boolean {
+  return showInventoryOnly || hasLootSearch(q, clauses)
 }
 
-export interface OwnedRowsInput {
+export interface OwnedRowsInput extends LootSearchClauses {
   source: readonly InventoryRow[]
   /** Restrict to Plane of Sky quest items (the toolbar switch). */
   questOnly: boolean
@@ -80,11 +81,14 @@ export function buildOwnedRows({
   source,
   questOnly,
   q,
+  clauses,
+  mode,
   isQuestItem
 }: OwnedRowsInput): GroupRow[] {
   let list: readonly InventoryRow[] = source
   if (questOnly) list = list.filter((r) => isQuestItem(r.key))
-  if (q) list = list.filter((r) => r.name.toLowerCase().includes(q))
+  const matchesItem = lootItemMatcher(q, { clauses, mode })
+  list = list.filter((r) => matchesItem(r.name))
   return list.map((r) => ({
     key: `inv:${r.key}`,
     countKey: r.key,

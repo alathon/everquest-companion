@@ -7,10 +7,11 @@
 // keep "Bone Chips" or "everything in Crushbone" in view. A destroy is not a drop (as on Recent
 // drops), and stacks count by their size.
 
+import { lootItemMatcher, lootSearchTerms, type LootSearchClauses } from './lootSearch'
 import type { LootEvent } from './types'
 import { isDestroyed } from './lootDisposition'
 
-export interface LootSavedSearch {
+export interface LootSavedSearch extends LootSearchClauses {
   /** The name the player gave the widget; '' names it from the search. */
   title: string
   /** Part of an item name, any case; '' is any item. */
@@ -38,7 +39,9 @@ const textOf = (v: unknown, max: number): string => (typeof v === 'string' ? v.s
 export function normalizeLootSavedSearch(raw: unknown): LootSavedSearch {
   const r = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {}
   const rows = typeof r.rows === 'number' && Number.isFinite(r.rows) ? Math.min(12, Math.max(1, Math.round(r.rows))) : DEFAULT_ROWS
-  return { title: textOf(r.title, MAX_TITLE), item: textOf(r.item, MAX_TEXT), zone: textOf(r.zone, MAX_TEXT), mob: textOf(r.mob, MAX_TEXT), rows }
+  const clauses = Array.isArray(r.clauses) ? r.clauses.filter((v): v is string => typeof v === 'string').map((v) => textOf(v, MAX_TEXT)) : undefined
+  const search = clauses === undefined ? {} : { clauses, mode: r.mode === 'all' ? 'all' as const : 'any' as const }
+  return { ...search, title: textOf(r.title, MAX_TITLE), item: textOf(r.item, MAX_TEXT), zone: textOf(r.zone, MAX_TEXT), mob: textOf(r.mob, MAX_TEXT), rows }
 }
 
 /**
@@ -46,14 +49,14 @@ export function normalizeLootSavedSearch(raw: unknown): LootSavedSearch {
  * its search box as the item, and the zone its slice is cut to (null: any zone). The slice's time
  * range has no field here, so the widget counts the whole log, as every Loot search does.
  */
-export function lootSearchFromTab(tab: { query: string; zoneName: string | null }): LootSavedSearch {
-  return normalizeLootSavedSearch({ ...defaultLootSavedSearch(), item: tab.query.trim(), zone: (tab.zoneName ?? '').trim() })
+export function lootSearchFromTab(tab: { query: string; zoneName: string | null } & LootSearchClauses): LootSavedSearch {
+  return normalizeLootSavedSearch({ ...defaultLootSavedSearch(), item: tab.query.trim(), clauses: tab.clauses, mode: tab.mode, zone: (tab.zoneName ?? '').trim() })
 }
 
 /** The widget's name: the player's own, else the words of the search ("Loot: bone chips in Crushbone"). */
 export function lootSearchLabel(s: LootSavedSearch): string {
   if (s.title.trim() !== '') return s.title.trim()
-  const item = s.item.trim()
+  const item = lootSearchTerms(s.item, s.clauses).join(s.mode === 'all' ? ' AND ' : ' OR ')
   const parts: string[] = [item === '' ? 'all items' : item]
   if (s.mob.trim() !== '') parts.push(`from ${s.mob.trim()}`)
   if (s.zone.trim() !== '') parts.push(`in ${s.zone.trim()}`)
@@ -81,7 +84,7 @@ export interface LootSearchView {
  * and mob match; destroys left out. One pass from the newest.
  */
 export function lootSearchView(history: readonly LootEvent[], s: LootSavedSearch): LootSearchView {
-  const item = s.item.trim().toLowerCase()
+  const matchesItem = lootItemMatcher(s.item, s)
   const zone = s.zone.trim().toLowerCase()
   const mob = s.mob.trim().toLowerCase()
   const rows: LootSearchRow[] = []
@@ -89,7 +92,7 @@ export function lootSearchView(history: readonly LootEvent[], s: LootSavedSearch
   for (let i = history.length - 1; i >= 0; i--) {
     const e = history[i]
     if (isDestroyed(e)) continue
-    if (item !== '' && !e.item.toLowerCase().includes(item)) continue
+    if (!matchesItem(e.item)) continue
     if (zone !== '' && (e.zone ?? '').toLowerCase() !== zone) continue
     if (mob !== '' && !(e.source ?? '').toLowerCase().includes(mob)) continue
     const count = e.count ?? 1
