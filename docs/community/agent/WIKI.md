@@ -258,7 +258,10 @@ A page is a mob page only if its OWN text opens the template (indirect transclus
   `|dropsfrom` (`shared/gapNpcGifts.ts`). The game prints no give line; the say, the NPC's answer and
   the item's first mention in a merchant's offer a minute later are what the log has (MEASURED.md,
   "Items an NPC hands over for a keyword"), so the app fills it in marked "from your log, check before
-  saving".
+  saving". A give line (`You have been given: X` after the NPC's words) names its giver outright: the
+  same `|dropsfrom` line, with the words said before it (since 2026-12-05; it was a `|notes` sentence
+  before). A KNOWN item's page that lacks either giver is a Drops Update row whose Copy reads the page
+  and shows the line added (`shared/gapGiftUpdates.ts`, `gapDropsFromMerge.ts`).
 - From the game's own files at runtime (owner, 2026-10-19, for spell pages only): classes and
   levels, mana, range, cast and recast time, resist, the three messages
   (`src/main/gapSpellFacts.ts`; field map in `src/main/resist/spellsUsParse.ts`).

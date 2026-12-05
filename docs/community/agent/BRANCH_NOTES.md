@@ -1246,9 +1246,40 @@ Traps
   names the giver anyway); a `held` row (inventory export) gets nothing, the export's time is not the
   item's; All characters pairs only the attached character's visits. Not sent to the drop database (no
   field for it). Lines: `tests/npcGiftLines.mts` (the scrub drops every quoted line, so no `.log`
-  fixture); e2e `npc-gifts`. Open, on the owner's word: a KNOWN item page that lacks its giver (an
-  Update row, as `dropsFromUpdate` does for loot); the older `You have been given:` giver still writes
-  `|notes` (itemQuestFacts.ts, the 2026-10-22 format), not `|dropsfrom`.
+  fixture); e2e `npc-gifts`. The two open items it left are built (next entry).
+- 2026-12-05 A KNOWN item an NPC handed over whose page lacks the giver (owner: "sure"), and the give
+  line's giver moved from `|notes` to `|dropsfrom` (owner: "sure? your thoughts?"; requirements row
+  2026-12-05). Branch `npc-gifts-2-1205`; not seen on screen.
+  - ENGINE: `gaps_quests.rs handed_over` files a known item under `Domain::Given` ("given", a proof
+    row like forage and depot, no total) when its FIRST mention is `appraised` or `offered`
+    (`note()` now knows a name's first sight: `seen` insert), or a give line names its giver (`received`
+    with `via: given`); later mentions keep it current. `questFacts` are served on it. Saved Gaps files
+    `SAVED_ROWS` 4. TRAP fixed with it: `item_named` returns true for a known item that filed a proof or
+    notice, and `foraged` read that as "unknown" and skipped the Forage proof; it now asks for the
+    Items row itself. `offered()` reports the change when only the proof was filed.
+  - TAB: `withNpcGifts` pairs `given` rows as it pairs Items rows; `joinedSnap` then runs
+    `gapGiftUpdates.ts withGiftUpdates`: the proof rows go; a giver (`rowGift`: the pairing, else
+    `lineGift` from `questFacts.givenBy`, never a guess) that the page's `|dropsfrom` names neither by
+    name nor by catalog page title (main's `gapItemMobs` answer, asked for the proof names too) makes a
+    Drops row, `dropsFromUpdate: { page, giftOnly: true }`, `npcGift`, filed under the giver's zone and
+    the giver, counted in Drops; a loot dropsfrom row for the item takes the giver instead. Main not
+    answered or no page: no row. Chip "Add giver to page"; left out: "Giver left out", nothing to add.
+  - COPY: `GiftCopyDialog.tsx` reads the item page through the Mobs row's door (`gapMobPageRead` with
+    the page title: one fetch, kept 30 min, ledgered as `mob copy`; no new network door), merges the
+    row's Copy lines (`gapDropsFromMerge.ts`: `draftDropsLines` parses them, `mergeDropsFrom` only adds:
+    a subject the field links is skipped, a zone it heads takes the bullet at its block's end, else a new
+    zone block at the field's end, no field: one before `}}`; no item box: refused) and shows
+    `foldDiff(lineDiff())` (PublishDialog's `DiffBox`), the whole page on the clipboard. Offline, no
+    page, no item box: the lines alone, said so. No Publish for these rows (P3 not built).
+  - O2: `questNote` writes only the turn-in (with the quest) or `Part of the [[Q]] quest.`; the giver
+    is a `|dropsfrom` line from `lineGift` (`Gives it to you when you say "a", then "b"`; none said:
+    `during the [[Q]] quest`, else `Gives it to you`). `giftFacts` reads `rowGift`, so a draft built
+    off any path carries it. The NPC's `/loc` (the old sentence's `at /loc`) is no longer on the item
+    page. `NpcGiftNote` shows a give-line giver with Remove too; `questFactLines(f, giverShown)` drops
+    the duplicate "Given by" line then.
+  - TRAP: the engine's give-line keywords are every short say of the 60 s before the give
+    (`KEYWORDS_MS`), whoever they were said to; a say to another NPC in that minute is quoted too
+    (the e2e appends the give line before Kesler's topics for that reason). The note says check it.
 - 2026-11-29 Publish to wiki (plans/2026-11-29-gaps-publish.md): `shared/wikiPublish.ts planPublish` decides from a fresh read; `main/wikiEdit/` sends. Laws: nothing written without the Publish click on a current review (one publish per review, its exact text, same account, under 30 min); createonly or nocreate + baserevid, never both; a refusal stops, never retried; a lost answer re-reads the page. Updates only fill EMPTY mob template fields (`mergeMobPage`); a page that exists is refused for every other row until P3. The Bot password is read from `wiki-observations.json` and never written by Publish. Tests send zero requests (fake fetch).
 - 2026-11-29 (audit 2026-11-29 #10, #12): a fight tier joined across logs or characters
   (`mergeGaps.ts joinFight`) keeps one side's median HP, the side whose median rests on more whole
