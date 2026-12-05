@@ -4858,8 +4858,11 @@ only: no engine, parser, protocol, network or dependency change.
   name still opens its Loot page; a craftable item's name is followed by a small tradeskill icon
   (`ConstructionIcon`, the Tradeskills nav row's own) that opens THAT item's recipe in Make an item.
   Tooltip "Open recipe"; a real `IconButton` with `aria-label`, so it is keyboard reachable.
-  **Tradeskills only until the owner reviews it** ("I want to see how it looks before we expand it
-  everywhere"). Do not copy it to other tabs before that word.
+  **Tradeskills and the item page only** ("I want to see how it looks before we expand it
+  everywhere"; 2026-12-05, after seeing it: "put it on the item page, but lets not put it
+  everywhere yet"). Do not copy it to any other tab or surface before the owner's word. The button
+  itself is `RecipeIconButton.tsx` (icon, tooltip, sx, click stopped); callers decide where and what
+  it opens.
 - Where: `tradeskillLinks.tsx` `RecipeButton`, drawn by `ItemLink` (so by `ItemLabel`) whenever the
   name has no `act` and `doors.canPlan(key)` (`BookIndex.byItem`, era-hidden recipes included: a
   material's recipe opens whatever its era). No call site lists it: every Loot-opening name on the
@@ -4882,6 +4885,17 @@ only: no engine, parser, protocol, network or dependency change.
   plan whole (recipe, count, unfolded materials) and its scroll; empty, Back leaves the planner as
   before. The mouse's Back walks it too (`useBackTarget`, falls through when empty). Every move in
   `useScreens` (Home, a workbench, opening or closing the planner) and a search pick clear it.
+- The item page (2026-12-05, branch `item-page-recipe-icon-1205`): `loot/ItemDetailPane.tsx`
+  `RecipeDoor`, after the title in the Loot pane's breadcrumb (testid `loot-recipe-open`). Not the
+  Mobs tab's `ItemDetailDialog`, not item cards, not other tabs. Rule: `shared/tradeskillItemDoor.ts`
+  `itemPlanDoor` = any recipe in `byItem` by the book key (the section's `canPlan`), whole book
+  (`useBookIndex(false)`, read once an item page opens), so a spell-made material gets none and a
+  no-skill combine gets one. Opens through the app router (`useTradeskillLink`, the Loot page's
+  "Plan this item" route): `{ tradeskill, item, plan: true }` puts Make an item over the workbench
+  `tradeskillItemDoor` names; a no-skill combine has no tradeskill (`TradeskillFocus.tradeskill` is
+  optional for that case only) and opens over Home. `TradeskillsView` `useArrival` resolves both
+  with `linkedRecipe`. Back: the section header's "Back to Loot" (and the mouse's Back) returns to
+  the item page; the planner's own Back still names the workbench (or "All tradeskills").
 - No icon on a material the wiki calls Crafted (owner, 2026-12-04: "why does Vial of Distilled Mana
   not show the craft icon?"): the icon follows the recipe BOOK, and no recipe in it makes the
   item. The recipe line's source words ("Crafted, Summoned") come from the recipe's page; the
@@ -4912,7 +4926,10 @@ only: no engine, parser, protocol, network or dependency change.
   the reviewed alias table (`GUIDE_NAME_ALIASES`, "Tradeskill guides as data" below).
 - Tests: `tests/tradeskillPlanTrail.test.mts` (the trail's parse and cap). e2e:
   `tradeskillPlanSteps.mts` `stepRecipeButton` (spec `tradeskills-log`): the head has no button;
-  the tree's first one opens that material's plan; Back names and returns to the plan.
+  the tree's first one opens that material's plan; Back names and returns to the plan. The item
+  page: `tests/tradeskillItemDoor.test.mts` (`itemPlanDoor`, `linkedRecipe`); e2e
+  `tradeskills.e2e.mts` `stepLootRecipeIcon` (the icon on a craftable item's page opens Make an
+  item on it; "Back to Loot" returns to that item page).
 
 ### A spell, a merchant or nothing: materials no recipe makes (2026-12-04, branch `tradeskill-sources-1204`; requirements/skills-tab.md)
 

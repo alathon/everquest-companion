@@ -8,14 +8,16 @@
 // shared/tradeskillBook.ts. Links out go through the app router, so Back comes home here.
 //
 // Links IN (appRouting `openTradeskills`, from the Loot page, the Bazaar, the Skills tab, the wish
-// list, the Gear table and the item card) arrive as a focus: the tradeskill's workbench is opened
-// on the recipe the link's item names, and the header shows a Back to the tab the link was on.
+// list, the Gear table, the item card and the item page's recipe icon) arrive as a focus: the
+// tradeskill's workbench is opened on the recipe the link's item names, and the header shows a Back
+// to the tab the link was on.
 
 import { type JSX, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import { Box, Button, Chip, CircularProgress, Stack, Typography } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
-import { recipeForItem, type BookIndex } from '@shared/tradeskillBook'
+import type { BookIndex } from '@shared/tradeskillBook'
 import { HOME_SUBTITLE } from '@shared/tradeskillHome'
+import { linkedRecipe } from '@shared/tradeskillItemDoor'
 import { withItem, type PlanMemory } from '@shared/tradeskillPlanMemory'
 import type { Tradeskill } from '@shared/tradeskills'
 import { useBackTarget } from '../../appBack'
@@ -111,10 +113,12 @@ function useArrival(arrival: TradeskillArrival, index: BookIndex | null, screens
   const { show, openPlan } = screens
   useEffect(() => {
     if (focus === null || index === null) return
-    const recipe = focus.item === undefined ? null : recipeForItem(index, focus.tradeskill, focus.item)
-    if (recipe !== null) rememberLinkedPick(focus.tradeskill, recipe.id)
-    show(focus.tradeskill)
-    // "Plan this item": the planner over that workbench, so its Back lands on the recipe.
+    const { tradeskill, item } = focus
+    const recipe = item === undefined ? null : linkedRecipe(index, item, tradeskill)
+    if (recipe !== null && tradeskill !== undefined) rememberLinkedPick(tradeskill, recipe.id)
+    show(tradeskill ?? null)
+    // "Plan this item" and the item page's recipe icon: the planner over that workbench, so its
+    // Back lands on the recipe; over Home for a no-skill combine, which no workbench lists.
     if (focus.plan === true && recipe !== null) openPlan(recipe.key, recipe.id)
     onConsumed()
   }, [focus, index, show, openPlan, onConsumed])
