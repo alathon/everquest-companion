@@ -48,7 +48,8 @@ import {
   type IdleMark
 } from './drain'
 import { moveCount } from '../gapSourceMoves'
-import { KILL_ID_PREFIX, LIMITS, obsEvents, type ObsEvent, type LootRowIn } from './events'
+import { KILL_ID_PREFIX, LIMITS, type ObsEvent, type LootRowIn } from './events'
+import { createEventCache } from './eventCache'
 import { killedMobKeys, killRows } from './killRows'
 import { createTitleResolver, type TitleResolver } from './titles'
 import { loadState, saveState, type ObsState } from './state'
@@ -139,6 +140,10 @@ async function readKills(): Promise<ReturnType<typeof killRows>> {
   return killRows(progression?.state ?? null, killedMobKeys(kills?.state ?? null))
 }
 
+/** The events built so far, extended only by the rows a read adds (eventCache.ts): a full build of
+ *  the owner's history held main about 1.2 s, once per batch (2026-12-05). */
+const eventCache = createEventCache()
+
 /** Every sendable event in the loot and kills the engine serves, newest first; null when the loot
  *  cannot be read (kills that cannot be read are simply none this time). */
 async function readEvents(): Promise<ObsEvent[] | null> {
@@ -149,7 +154,7 @@ async function readEvents(): Promise<ObsEvent[] | null> {
   const rows = (snap.state as unknown[]).filter(isRow)
   const kills = await readKills()
   const ctx = { server: ch.server, character: ch.name, players: await playerNames(), now: Date.now(), titles: titleResolver(), catalogVersion: catalogVersion() }
-  return obsEvents(rows, ctx, kills)
+  return eventCache.events(rows, ctx, kills)
 }
 
 /** The card asks for its status every few seconds while it is open; the loot is read once per window. */
