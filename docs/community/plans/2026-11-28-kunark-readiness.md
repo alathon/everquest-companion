@@ -300,6 +300,10 @@ the same until launch and changes over by itself.
     reward loot!` is measured (`docs/community/agent/MEASURED.md:301`) and **not parsed**. With
     the zone line before it, it gives which crawls were done and when. Needed by 13, and by the
     fragment source in 15.
+    - Since 2026-12-04 the engine's `crawlKills` module keeps each completed crawl (zone line,
+      instance id, kills by who, start and finish; requirements `dungeon-crawl-kills.md`), so 13 and
+      15 can read runs from it. On Dec 8: the Kunark crawls' zone lines and kill counts are learned
+      from the first completion of each (no seed for them).
 13. **Add: reincarnation token tracker** (Overview card and/or Leveling panel).
     - Dungeon Crawler's: 5 of 8. Before Dec 8: Permafrost Keep, Ruins of Old Guk, Nagafen's
       Lair, Kedge Keep, Ruins of Old Paineel (The Hole), Plane of Hate, Plane of Fear,

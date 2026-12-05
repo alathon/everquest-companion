@@ -109,9 +109,10 @@ test('past runs: completed only, newest first, each with its zone need; sorted b
       ['New Sebilis Expedition', 'Refined', 2404, 37, 37]
     ]
   )
-  assert.deepEqual(sortCrawlRunRows(rows, 'kills', 'asc').map((r) => r.kills), [37, 55])
-  assert.deepEqual(sortCrawlRunRows(rows, 'zone', 'desc').map((r) => r.zone), ['New Sebilis Expedition', 'Kedge Keep'])
-  assert.deepEqual(sortCrawlRunRows(rows, 'durationMs', 'asc').map((r) => r.durationMs), [434_000, 434_000])
+  assert.deepEqual(sortCrawlRunRows(rows, { key: 'kills', dir: 'asc' }).map((r) => r.kills), [37, 55])
+  assert.deepEqual(sortCrawlRunRows(rows, { key: 'zone', dir: 'desc' }).map((r) => r.zone), ['New Sebilis Expedition', 'Kedge Keep'])
+  assert.deepEqual(sortCrawlRunRows(rows, { key: 'durationMs', dir: 'asc' }).map((r) => r.doneTs), [20_000, 10_000], 'a tie goes newest first')
+  assert.deepEqual(sortCrawlRunRows(rows, null).map((r) => r.doneTs), [20_000, 10_000])
 })
 
 test('the archive merge keeps the older runs before the newer, once each, and the newer live run', () => {

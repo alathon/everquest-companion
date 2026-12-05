@@ -93,7 +93,8 @@ test('each table keeps its sort under its own fixed key (a rename forgets every 
     petsWish: 'eq.pets.wish.sort',
     petsFacts: 'eq.pets.facts.sort',
     petsRules: 'eq.pets.rules.sort',
-    questEpicKeep: 'eq.quests.epicKeep.sort'
+    questEpicKeep: 'eq.quests.epicKeep.sort',
+    crawlRuns: 'eq.overview.crawlRuns.sort'
   })
   const all = [...Object.values(TABLE_SORT_KEYS), 'eq.gear.sort', 'eq.achievements.sort']
   assert.equal(new Set(all).size, all.length, 'no two tables share a key, nor Gear or Achievements')

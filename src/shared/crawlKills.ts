@@ -11,6 +11,7 @@
 //
 // Pure, relative imports; tests/crawlKills.test.mts.
 
+import { sortByColumn, type ColumnSort } from './tableSort'
 import { zoneBaseName } from './zones'
 
 export const CRAWL_KILLS_MODULE = 'crawlKills'
@@ -266,16 +267,12 @@ export function crawlRunRows(runs: readonly CrawlRun[]): CrawlRunRow[] {
 
 export type CrawlRunSortKey = 'zone' | 'tier' | 'instance' | 'kills' | 'durationMs' | 'doneTs'
 
-/** The past-runs table's sort: one column, either way; ties newest first. */
-export function sortCrawlRunRows(rows: readonly CrawlRunRow[], key: CrawlRunSortKey, dir: 'asc' | 'desc'): CrawlRunRow[] {
-  const sign = dir === 'asc' ? 1 : -1
-  const value = (r: CrawlRunRow): string | number => (key === 'instance' ? (r.instance ?? -1) : r[key])
-  return [...rows].sort((a, b) => {
-    const va = value(a)
-    const vb = value(b)
-    const c = typeof va === 'string' && typeof vb === 'string' ? va.localeCompare(vb) : Number(va) - Number(vb)
-    return c !== 0 ? c * sign : b.doneTs - a.doneTs
-  })
+export const CRAWL_RUN_SORT_KEYS: readonly CrawlRunSortKey[] = ['zone', 'tier', 'instance', 'kills', 'durationMs', 'doneTs']
+
+/** The past-runs table's sort (`tableSort.ts` rule): one column, either way; ties newest first;
+ *  no sort keeps the rows newest first. */
+export function sortCrawlRunRows(rows: readonly CrawlRunRow[], sort: ColumnSort<CrawlRunSortKey> | null): CrawlRunRow[] {
+  return sortByColumn(rows, sort, (r, key) => (key === 'instance' ? r.instance : r[key]), (r) => -r.doneTs)
 }
 
 /** A snapshot this module can read, or the empty one. */

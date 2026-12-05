@@ -27,8 +27,9 @@ import type { CharacterRef, ModuleChanged, OverlayKind } from '../shared/types'
 // 'xp' (JOS-195) reads TWO of them — `progression` for the pace and the projection, `loot` for
 // the mote rates — and needs the rebuild signal below at least as much as the timer windows do:
 // its whole subject is a fold over months of log, and a window open at launch hydrates part-way
-// through one.
-export const MODULE_READING_OVERLAYS: OverlayKind[] = ['events', 'buffs', 'debuffs', 'xp', 'respawn', 'mapPins', 'statLine', 'zoneLoot']
+// through one. 'crawl' (2026-12-04) reads `crawlKills`; without this list it hydrated once and never moved
+// (caught by tests/e2e/dungeon-crawl.e2e.mts).
+export const MODULE_READING_OVERLAYS: OverlayKind[] = ['events', 'buffs', 'debuffs', 'xp', 'respawn', 'mapPins', 'statLine', 'zoneLoot', 'crawl']
 
 /**
  * Overlays that need the "character switched — re-hydrate" signal but NOT the ~10x/s module delta

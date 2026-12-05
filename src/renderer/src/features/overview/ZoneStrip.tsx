@@ -25,6 +25,7 @@ import PlaceIcon from '@mui/icons-material/Place'
 import type { CharacterSnap } from '@shared/types'
 import { useModule } from '../../lib/useModule'
 import { FriendsOnline } from './FriendsOnline'
+import { CrawlStrip } from './CrawlStrip'
 
 /** `right`: a control at the strip's far end (the Overview's Customize). */
 export function ZoneStrip({ right }: { right?: ReactNode } = {}): JSX.Element {
@@ -43,6 +44,8 @@ export function ZoneStrip({ right }: { right?: ReactNode } = {}): JSX.Element {
           </Typography>
         )}
         <FriendsOnline />
+        {/* The Dungeon Crawl kill count inside a crawl, else its past runs (owner, 2026-12-04). */}
+        <CrawlStrip />
         {right !== undefined && <Box sx={{ flexGrow: 1 }} />}
         {right}
       </Stack>

@@ -6436,4 +6436,11 @@ test that failed before the fix.
 - Fixture `tests/fixtures/dc-sebilis-guard-kills.log`: one real run (2026-11-29, instance 2404),
   scrubbed by `shared/logScrub.ts`, the character renamed `Primitive`: 35 yours + 2 Trooper Axyl
   = 37, one NPC pet left out (`fold/tests/crawl_kills_fixture.rs`).
-- Open: the Overview line with the hover, the past-runs table, e2e.
+- Overview: `CrawlStrip` on the zone strip (features/overview/CrawlStrip.tsx): inside a crawl the
+  count line with a hover breakdown; outside, a Crawl runs button only once a crawl is finished
+  (only action items). Both open the past-runs dialog (sort key `TABLE_SORT_KEYS.crawlRuns`).
+- TRAP: a new overlay that reads a module through `useOverlayModule` must be in
+  `worldRebuilt.ts MODULE_READING_OVERLAYS`, or it hydrates once and never hears a cursor (the
+  first e2e run of the crawl overlay sat at 37 / 37 while the main window read 2 / 37).
+- e2e `dungeon-crawl.e2e.mts`: the fixture's run reaches the overlay (37 / 37) and the runs dialog;
+  a crawl appended live moves the overlay and the strip (2 / 37).
