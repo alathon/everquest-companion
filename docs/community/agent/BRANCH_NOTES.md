@@ -6084,3 +6084,10 @@ test that failed before the fix.
 - **Pet level** = the spell's pet level + rank, capped at the player's (patch 2026-10-13); rank from the
   observed spell ranks (`X` = 10, no suffix = 0). Frenzied Spirit X at 50 = 46, as the Pet window shows.
 - **No pet picked** (no pet class seen): the rule falls back to WAR (every summoned pet is a Warrior).
+- **Links into the Pet Den go through `lib/petsLink.tsx`** (`PetsLink`, a span so it can sit in the
+  PET row's clickable bar; its click stops there). Published once in `lib/appLinks.tsx` with
+  `AppRouting.openViewBack('pets')`, anchored, so Back returns. The Buffs group shows it when a buff in
+  the group has `disposition: 'summoned'`.
+- **The pet wishlist** (`shared/pets/petWish.ts`) scores each gear-index row at +0 the same way as the
+  plan and lists only gains over the best owned copy for the same wear slot; era-gated with the Gear
+  tab's `eraHidden`; Add goes to the app's own Wish list (`useWishlist`, `wishFromGear`).

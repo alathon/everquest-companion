@@ -52,6 +52,7 @@ import { useLoadoutGroup } from './useLoadoutGroup'
 import { casterChipSx, paintOf } from './partyPaint'
 import SuggestedSave, { SuggestedSaveBar } from './SuggestedSave'
 import { useSpellSetSuggestInputs } from './useSpellSetSuggestInputs'
+import { PetsLink } from '../../lib/petsLink'
 
 /** One gem: its number, icon, name, level, why it is here, its line, and a cast gem's figures. */
 function GemRow({ g, n, paint }: { g: SuggestedGem; n: number; paint?: (caster: string) => string }): JSX.Element {
@@ -230,6 +231,7 @@ export default function SuggestedSpellSet({ classes }: { classes: readonly Class
             {...(k.kind === 'permanent' ? { title: 'The buffs that last until you die or zone (Yaulp, Shielding, the coats ...), kept out of Buffs so its gems go to timed buffs.' } : {})}
           />
         ))}
+        {hasPet && <PetsLink text="Pet Den" testid="spell-suggest-pets-link" />}
         <FormControlLabel
           data-testid="spell-suggest-undead"
           title="For a trip to an undead zone: let undead-only spells (Banish Undead and the like) compete for damage gems. Off, they are left out. The Spell set overlay follows this box."

@@ -1,0 +1,99 @@
+// pets/PetsWish.tsx: the pet wishlist (owner F4, 2026-12-04): what the pets could use that the
+// character does not own, biggest gain over the best owned copy first, with where it drops (the
+// mob opens on Mobs, the zone on Maps, both with a Back). Add puts it on the app's own Wish list,
+// so it shows on the Wish list tab and the World map's Wish list layer.
+
+import { useContext, useMemo, type JSX } from 'react'
+import { Box, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
+import { petWishRows, filterPetWish, type PetWishRow } from '@shared/pets/petWish'
+import { wornCandidates } from '@shared/pets/petPlan'
+import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
+import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
+import { SortHeadCell } from '../../lib/SortHeadCell'
+import { CellLink } from '../../lib/CellLink'
+import { useEraHidden, useGearIndex } from '../gear/gearData'
+import { dropMobTarget, dropZoneTarget } from '../gear/dropLinks'
+import { useWishlist } from '../wishlist/useWishlist'
+import WishToggle from '../wishlist/WishToggle'
+import { wishFromGear } from '../wishlist/wishSearch'
+import { CopyButton } from '../combat/CopyButton'
+import { ItemName, PetsNavContext, type PetsFilter } from './petsBits'
+import type { PetsData } from './usePets'
+
+type Col = 'item' | 'wears' | 'score' | 'gain' | 'mob' | 'zone' | 'wish'
+const SORT: ColumnSortSpec<Col> = { keys: ['item', 'wears', 'score', 'gain', 'mob', 'zone', 'wish'], initial: null, natural: namesUpNumbersDown<Col>(['item', 'wears', 'mob', 'zone']) }
+
+function DropCells({ r }: { r: PetWishRow }): JSX.Element {
+  const nav = useContext(PetsNavContext)
+  const mob = r.row.dropMobs?.[0]
+  const zone = r.row.dropZones?.[0]
+  const zoneTarget = zone ? dropZoneTarget(zone) : null
+  const where = [mob, zone].filter(Boolean).join(', ')
+  return (
+    <>
+      <TableCell>
+        {mob ? (nav.openMob ? <CellLink text={mob} onOpen={() => nav.openMob?.(dropMobTarget(mob, r.row.dropPages?.[0] ?? ''))} /> : mob) : <Typography variant="caption" color="text.secondary">not on a mob page</Typography>}
+      </TableCell>
+      <TableCell sx={{ whiteSpace: 'nowrap' }}>
+        {zone && zoneTarget && nav.openZone ? <CellLink text={zone} onOpen={() => nav.openZone?.(zoneTarget)} /> : (zone ?? '')}
+        {where && <CopyButton getText={() => `${r.row.name} - ${where}`} title="Copy where it drops" />}
+      </TableCell>
+    </>
+  )
+}
+
+export function PetsWish({ d, filter }: { d: PetsData; filter: PetsFilter }): JSX.Element {
+  const index = useGearIndex()
+  const { eraHidden } = useEraHidden()
+  const wishes = useWishlist()
+  const wished = useMemo(() => new Set(wishes.list.entries.map((e) => e.itemKey)), [wishes.list])
+  const owned = useMemo(() => [...d.storage, ...wornCandidates(d.worn)], [d.storage, d.worn])
+  const all = useMemo(
+    () => petWishRows({ index: index.rows, owned, rule: d.setup.rule, ctx: d.setup.ctx, mode: d.mode, hidden: eraHidden }),
+    [index.rows, owned, d.setup, d.mode, eraHidden]
+  )
+  const sort = useColumnSort(TABLE_SORT_KEYS.petsWish, SORT)
+  const rows = useMemo(() => {
+    const valueOf = (r: PetWishRow, k: Col): SortValue =>
+      k === 'item' ? r.row.name : k === 'wears' ? r.slot : k === 'score' ? r.score : k === 'gain' ? r.gain : k === 'mob' ? (r.row.dropMobs?.[0] ?? null) : k === 'zone' ? (r.row.dropZones?.[0] ?? null) : wished.has(r.row.key) ? 1 : 0
+    return sortByColumn(filterPetWish(all, filter.slot, filter.query), sort.sort, valueOf, (r) => r.row.name)
+  }, [all, filter, sort.sort, wished])
+  const head = (c: Col, label: string, right = false): JSX.Element => (
+    <SortHeadCell col={c} state={sort} align={right ? 'right' : 'left'} testid={`pets-wish-sort-${c}`}>{label}</SortHeadCell>
+  )
+  return (
+    <Paper variant="outlined" sx={{ p: 2 }} data-testid="pets-wish">
+      <Stack direction="row" sx={{ gap: 1.5, alignItems: 'baseline', flexWrap: 'wrap', mb: 1 }}>
+        <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Pet wishlist</Typography>
+        <Typography variant="caption" color="text.secondary">{`Go get these: better for the pet than anything you own for that slot (${d.mode === 'tank' ? 'Tank' : 'Damage'}), ${String(rows.length)} shown`}</Typography>
+      </Stack>
+      <Box sx={{ overflow: 'auto', maxHeight: 480 }}>
+        <Table size="small" stickyHeader data-testid="pets-wish-table">
+          <TableHead>
+            <TableRow>{head('item', 'Item')}{head('wears', 'Wears')}{head('score', 'Score', true)}{head('gain', 'Gain', true)}{head('mob', 'Drops from')}{head('zone', 'Zone')}{head('wish', 'Wish list')}</TableRow>
+          </TableHead>
+          <TableBody>
+            {rows.map((r) => (
+              <TableRow key={r.row.key} data-testid="pets-wish-row">
+                <TableCell><ItemName label={r.row.name} /></TableCell>
+                <TableCell sx={{ color: 'text.secondary' }}>{r.slot}</TableCell>
+                <TableCell align="right">{Math.round(r.score)}</TableCell>
+                <TableCell align="right" sx={{ color: '#5fbf72' }}>{`+${String(Math.round(r.gain))}`}</TableCell>
+                <DropCells r={r} />
+                <TableCell>
+                  <WishToggle
+                    name={r.row.name}
+                    wished={wished.has(r.row.key)}
+                    compact
+                    testId="pets-wish-toggle"
+                    onToggle={() => (wished.has(r.row.key) ? wishes.remove(r.row.key) : wishes.add(wishFromGear(r.row, Date.now())))}
+                  />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Box>
+    </Paper>
+  )
+}
