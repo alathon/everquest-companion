@@ -79,7 +79,7 @@ You are given a list of work files (`.../quest-review/todo/<pageid>.json`). Each
 - `spellings`: only when the work file has `near`. A name the page misspells, and the record of our
   data it means, copied from that name's `records`: the same NPC, item or zone written with a slip (a
   letter dropped, added, doubled or swapped: "Seamus Felligan" for Shamus Felligan). The steps still
-  write the page's spelling (rule 2); the app shows the record's name. Leave a name out when the page
+  write the page's spelling (rule 2); the app shows the record. Leave a name out when the page
   could mean another NPC, item or place, when it names a group ("gnolls", "kobolds"), or when you are
   not sure: say so in `problems`. A `means` that is no record of ours of that kind rejects the whole
   reading, like a name not on the page; one not close to the page's spelling is dropped.

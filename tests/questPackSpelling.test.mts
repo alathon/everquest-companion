@@ -1,8 +1,8 @@
 // Names a quest page misspells (owner, 2026-12-05: "correct typo's ... the users put into the guide"):
 // questResolve.ts's spelling step and closeness rule, the NPC and item packs' use of them, the pack's
-// rename to the record's name (questPack.ts `withFixedNames`), and a reader's `spellings` claim through
-// validation, compare and the store. Names from the wiki's quest pages (not game log); hand-written
-// readings, no model.
+// NPC and zone rename to the record's name (questPack.ts `withFixedNames`: no step id or node key moves,
+// so a saved tick stays), and a reader's `spellings` claim through validation, compare and the store.
+// Names from the wiki's quest pages (not game log); hand-written readings, no model.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -10,7 +10,7 @@ import { NameIndex, spellingClose, spellingKey, spellingWords, wordOrderKey, zon
 import { buildQuestItems, itemNameIndex, itemSpellingFix } from '../scripts/sources/questItemPack'
 import { buildQuestNpcs, npcSpellingFixes } from '../scripts/sources/questNpcPack'
 import { buildQuestNames } from '../scripts/sources/questNames'
-import { nameFold, nameIndexes, nearNames, withFixedNames } from '../scripts/sources/questPack'
+import { buildQuestPack, ITEM_WHERE_FILE, nameFold, nameIndexes, nearNames, withFixedNames } from '../scripts/sources/questPack'
 import { compareReading, rulesHash } from '../scripts/sources/questReviewCompare'
 import { applyQuestReviews, overrideFrom } from '../scripts/sources/questReviewStore'
 import type { QuestReview } from '../scripts/sources/questReviewStore'
@@ -18,6 +18,19 @@ import { recordsOf, resolverFor, validateReading } from '../scripts/sources/ques
 import { checkReaderOutput } from '../scripts/sources/questReviewSchema'
 import type { MobEntry } from '../src/shared/mobTypes'
 import type { QuestDetail } from '../src/shared/quests/types'
+import { EMPTY_QUEST_PROGRESS } from '../src/shared/quests/types'
+import type { QuestEntry } from '../src/shared/types'
+import { buildQuestGraph, must } from '../src/shared/quests/questGraph'
+import { questOldSteps } from '../src/shared/quests/questGraphView'
+import { questTickKey } from '../src/shared/quests/questProgressStore'
+import type { QuestPackIndexes } from '../src/shared/quests/questPackCodec'
+import { readQuestPackInputs } from '../scripts/sources/questPackInputs'
+import { readQuestReviews } from '../scripts/sources/questReviewStore'
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 import { LENKA_QUEST, LENKA_RULES, LENKA_WIKI, NAMES, lenkaReading } from './questReviewFixtures.mts'
 
 test('the spelling key: possessive, quotes, articles anywhere, every word singular, ordinals, spaces', () => {
@@ -122,7 +135,7 @@ test("an item's misspelling takes the record's sources and page; a reader's clai
   assert.deepEqual(out['Shinny Pebble'], { sources: [{ kind: 'foraged', zone: 'Qeynos Hills' }], usedBy: ['Q'], page: 'Shiny Pebble' })
 })
 
-test("the pack writes the record's name in the page's place, and drops the list", () => {
+test("the pack writes our NPC and zone name in the page's place; an item keeps the page's spelling (its node key)", () => {
   const items = { "sleeper's key": { page: "Sleeper's Key", name: "Sleeper's Key" } }
   const mobs = [mob('Shamus Felligan')]
   const names = buildQuestNames({ itemTitles: [], items, mobs, redirects: [], questPages: [] })
@@ -130,6 +143,7 @@ test("the pack writes the record's name in the page's place, and drops the list"
   const detail: QuestDetail = {
     steps: [{ id: 'a', order: 0, kind: 'give', text: 'Give Sleepers Key to Seamus Felligan', npc: 'Seamus Felligan', zone: 'Qeynos North', gives: [{ item: 'Sleepers Key', count: 2 }] }],
     handIns: [{ item: 'Sleepers Key' }],
+    sayLines: [{ npc: 'Seamus Felligan', say: 'hail' }],
     spellings: [
       { kind: 'item', page: 'Sleepers Key', means: "sleeper's key" },
       { kind: 'npc', page: 'Seamus Felligan', means: 'shamus felligan' },
@@ -138,9 +152,45 @@ test("the pack writes the record's name in the page's place, and drops the list"
   }
   const out = withFixedNames({ Q: detail }, inp, nameFold(inp)).Q
   assert.equal(out.spellings, undefined)
-  assert.deepEqual(out.steps?.[0], { id: 'a', order: 0, kind: 'give', text: 'Give Sleepers Key to Seamus Felligan', npc: 'Shamus Felligan', zone: 'North Qeynos', gives: [{ item: "Sleeper's Key", count: 2 }] })
-  assert.deepEqual(out.handIns, [{ item: "Sleeper's Key" }])
+  assert.deepEqual(out.steps?.[0], { id: 'a', order: 0, kind: 'give', text: 'Give Sleepers Key to Seamus Felligan', npc: 'Shamus Felligan', zone: 'North Qeynos', gives: [{ item: 'Sleepers Key', count: 2 }] })
+  assert.deepEqual(out.handIns, [{ item: 'Sleepers Key' }])
+  assert.deepEqual(out.sayLines, [{ npc: 'Shamus Felligan', say: 'hail' }])
   assert.equal(rulesHash(detail), rulesHash({ ...detail, spellings: undefined }))
+})
+
+/** Every node key of each page's own graph (sub-quests and recipes closed), by page. */
+function nodeKeys(pack: { details: QuestPackIndexes['details']; items: QuestPackIndexes['items']; npcs: QuestPackIndexes['npcs'] }, quests: readonly QuestEntry[], pages: readonly string[]): Map<string, string[]> {
+  const byPage = new Map(quests.map((q) => [q.page, q]))
+  return new Map(
+    pages.map((page) => {
+      const g = buildQuestGraph({ quests: [must(byPage, page)], catalog: (p) => byPage.get(p), details: pack.details, items: pack.items, npcs: pack.npcs })
+      return [page, g.nodes.map((n) => n.key).sort()]
+    })
+  )
+}
+
+test('real files: the rename moves no step id and no node key, and a tick saved before still lands on its step', () => {
+  const inputs = readQuestPackInputs(ROOT)
+  const where = JSON.parse(readFileSync(join(ROOT, ITEM_WHERE_FILE), 'utf8')) as Parameters<typeof buildQuestPack>[1]
+  const reviews = readQuestReviews(ROOT)
+  const shown = buildQuestPack(inputs, where, reviews)
+  const asPage = buildQuestPack(inputs, where, reviews, { fixSpellings: false })
+  const pages = Object.keys(shown.details).filter((p) => JSON.stringify(shown.details[p].steps) !== JSON.stringify(asPage.details[p].steps))
+  // a property, not a count: the files change at every refresh; only that some page is renamed at all
+  assert.ok(pages.length > 0)
+  for (const page of pages) {
+    assert.deepEqual(shown.details[page].steps?.map((s) => s.id), asPage.details[page].steps?.map((s) => s.id), page)
+    assert.deepEqual(shown.details[page].steps?.map((s) => s.gives ?? s.receives ?? s.needs), asPage.details[page].steps?.map((s) => s.gives ?? s.receives ?? s.needs), page)
+  }
+  const before = nodeKeys(asPage, inputs.quests, pages)
+  const after = nodeKeys(shown, inputs.quests, pages)
+  const byPage = new Map(inputs.quests.map((q) => [q.page, q]))
+  for (const page of pages) {
+    assert.deepEqual(after.get(page), before.get(page), page)
+    const ticks = Object.fromEntries((before.get(page) ?? []).map((key) => [questTickKey(page, key), true]))
+    const g = buildQuestGraph({ quests: [must(byPage, page)], catalog: (p) => byPage.get(p), details: shown.details, items: shown.items, npcs: shown.npcs })
+    assert.deepEqual(questOldSteps({ ...EMPTY_QUEST_PROGRESS, ticks }, g, [page]), [], page)
+  }
 })
 
 // ---- a reader's claim ---------------------------------------------------------------------------

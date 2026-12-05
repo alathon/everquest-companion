@@ -9,7 +9,7 @@
  */
 import type { SlimQuestDetailIndex, SlimQuestStep } from '../../src/shared/quests/questPackCodec'
 import { stepIdsOf } from '../../src/shared/quests/questStepId'
-import type { QuestDetail, QuestDetailIndex, QuestItemIndex, QuestItemNeed, QuestNpcIndex, QuestSpelling, QuestStep } from '../../src/shared/quests/types'
+import type { QuestDetail, QuestDetailIndex, QuestItemIndex, QuestNpcIndex, QuestSpelling, QuestStep } from '../../src/shared/quests/types'
 import { buildQuestDetail } from './questDetail'
 import { pageGateFactions, withGateFactions } from './questGateFaction'
 import { buildQuestItems, findItem, itemNameIndex, itemSpellingFix } from './questItemPack'
@@ -278,41 +278,32 @@ function spellingTables(details: QuestDetailIndex): Record<QuestSpelling['kind']
 }
 
 /**
- * Each page's misspelt names replaced by the record's own name, so every screen shows our data's name
- * through the components it already uses (the item card, the NPC and zone links); the page's spelling
- * stays in the step's `text`, which "The page says" quotes. The list goes: it is never shipped.
+ * Each page's misspelt NPC and zone names replaced by the record's own name, so every screen shows our
+ * data's name through the components it already uses (the NPC and zone links, the map pin); the page's
+ * spelling stays in the step's `text`, which "The page says" quotes. ITEM names stay as the page writes
+ * them: a graph node is keyed by its item's name (`i:<item>`, questStepTree.ts), so renaming one would
+ * move a player's saved tick to an Old step. A misspelt item shows the record through its info's `page`
+ * (the item card, the wiki link, the sources, a held count by the game's name: questItemPack.ts
+ * `recordFor`, `questItemAliases`). NPC and zone names are in no node key and no step id (an id hashes
+ * part + text). The list goes: it is never shipped.
  */
 export function withFixedNames(details: QuestDetailIndex, inp: Pick<QuestPackInputs, 'items' | 'mobs' | 'names'>, fold: NameFold): QuestDetailIndex {
   const mobTitle = new Map(inp.mobs.flatMap((m) => [m.page, m.name, ...(m.otherNames ?? [])].map((n) => [titleKey(n), m.page] as const)))
   const shown = (x: QuestSpelling): string => {
     if (x.kind === 'zone') return fold.zone(x.means)
-    if (x.kind === 'npc') return mobTitle.get(titleKey(x.means)) ?? mobTitle.get(titleKey(inp.names.redirect(x.means))) ?? x.means
-    const rec = findItem(inp.items, inp.names, x.means)
-    return rec?.page ?? rec?.name ?? x.means
+    return mobTitle.get(titleKey(x.means)) ?? mobTitle.get(titleKey(inp.names.redirect(x.means))) ?? x.means
   }
   const out: QuestDetailIndex = {}
   for (const [page, { spellings, ...d }] of Object.entries(details)) {
-    if (!spellings?.length) {
+    const renamed = (spellings ?? []).filter((x) => x.kind !== 'item')
+    if (renamed.length === 0) {
       out[page] = d
       continue
     }
-    const to = new Map(spellings.map((x) => [spellKey(x), shown(x)]))
-    const as = (kind: QuestSpelling['kind'], name: string): string => to.get(spellKey({ kind, page: name })) ?? name
-    const need = (n: QuestItemNeed): QuestItemNeed => ({ ...n, item: as('item', n.item) })
-    const step = (s: QuestStep): QuestStep => {
-      const o: QuestStep = { ...s }
-      if (s.npc !== undefined) o.npc = as('npc', s.npc)
-      if (s.zone !== undefined) o.zone = as('zone', s.zone)
-      if (s.gives) o.gives = s.gives.map(need)
-      if (s.needs) o.needs = s.needs.map(need)
-      if (s.receives) o.receives = s.receives.map((r) => as('item', r))
-      if (s.container !== undefined) o.container = as('item', s.container)
-      return o
-    }
+    const to = new Map(renamed.map((x) => [spellKey(x), shown(x)]))
+    const as = (kind: 'npc' | 'zone', name: string): string => to.get(spellKey({ kind, page: name })) ?? name
     const f: QuestDetail = { ...d }
-    if (d.steps) f.steps = d.steps.map(step)
-    if (d.handIns) f.handIns = d.handIns.map(need)
-    if (d.mentioned) f.mentioned = d.mentioned.map((m) => as('item', m))
+    if (d.steps) f.steps = d.steps.map((s) => ({ ...s, ...(s.npc === undefined ? {} : { npc: as('npc', s.npc) }), ...(s.zone === undefined ? {} : { zone: as('zone', s.zone) }) }))
     if (d.sayLines) f.sayLines = d.sayLines.map((l) => (l.npc === undefined ? l : { ...l, npc: as('npc', l.npc) }))
     out[page] = f
   }
@@ -323,8 +314,9 @@ export interface QuestPackOptions {
   /** name the gates whose line names no faction (questGateFaction.ts); default true. The review's corpus
    *  passes false: a reader is shown what the page states, and nothing it would have to repeat. */
   nameGates?: boolean
-  /** write a misspelt name as the record's (`withFixedNames`); default true. The review's corpus passes
-   *  false: its steps keep the page's spelling (a reading writes it so) and carry `spellings` to compare. */
+  /** write a misspelt NPC or zone name as the record's (`withFixedNames`; an item keeps the page's spelling
+   *  and shows the record through its info's `page`); default true. The review's corpus passes false: its
+   *  steps keep the page's spelling (a reading writes it so) and carry `spellings` to compare. */
   fixSpellings?: boolean
 }
 

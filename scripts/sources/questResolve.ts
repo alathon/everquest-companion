@@ -23,8 +23,8 @@
  *              (`Ytyrs the Reborn`), EVERY word singular (`Small Pieces of Ore`, `Scout Cape` /
  *              `Scouts Cape`), `3rd` read as `third`, spaces ignored (`Will O Wisp` / `Willowisp`);
  *              zones also in any word order (`Qeynos North`). Items, NPCs and zones. A name found
- *              here is a MISSPELLING: the pack shows the record's own name (questPack.ts
- *              `withFixedNames`); the steps before it keep the page's spelling
+ *              here is a MISSPELLING: the app shows the record (questPack.ts `withFixedNames`: an
+ *              NPC or zone by its name; an item by its info's `page`, its name keys the graph node)
  *
  * A step that finds two different records is AMBIGUOUS and stops: nothing is guessed, the name
  * stays unresolved. "Different" is the caller's `id`: two spellings of one record are one record.

@@ -125,7 +125,7 @@ const mobZoneKeys = (m: MobEntry): string[] => [...(m.zones ?? []), ...(m.catego
  */
 interface Found {
   pages: MobEntry[]
-  /** `spelling`: questResolve.ts's spelling step, a misspelling (the pack shows the page's own title) */
+  /** `spelling`: questResolve.ts's spelling step, a misspelling (the pack writes the mob page's title in its place) */
   how: 'name' | 'loose' | 'resolve' | 'spelling'
 }
 
@@ -297,7 +297,7 @@ export function questNpcMobs(src: NpcPackSources): Map<string, MobEntry> {
 
 /**
  * The NPC names questResolve.ts's spelling step settles (a misspelling, one page by the quests' zones):
- * name as the quests write it -> the mob page's title. questPack.ts shows the page's title in its place.
+ * name as the quests write it -> the mob page's title. questPack.ts writes the page's title in its place (an NPC is in no step id or node key).
  */
 export function npcSpellingFixes(src: NpcPackSources): Map<string, string> {
   const ix = indexMobs(src)
