@@ -1,5 +1,6 @@
 // shared/worldMap/viewPrefs.ts — the World map's remembered choices (plan D3, D9, D10, D13): the style
 // (Painted by default), the Plan quests layer (off by default: the plan's steps, the route and its order),
+// the Ports layer (D15, off by default),
 // the route's order and whether it shows, the other optional layers (off by default), the line settings and
 // the filters (filters.ts; all off by default). One localStorage document under the Maps tab's `eq.maps.`
 // prefix. Pure.
@@ -16,13 +17,15 @@ export interface WorldViewPrefs {
   route: boolean
   wish: boolean
   level: boolean
+  /** druid and wizard ports marked on their zones */
+  ports: boolean
   lines: WorldLinePrefs
   filter: WorldFilter
 }
 
 export const WORLD_VIEW_KEY = 'eq.maps.world'
 
-export const DEFAULT_WORLD_VIEW: WorldViewPrefs = { style: 'paint', plan: false, mode: 'short', route: true, wish: false, level: false, lines: {}, filter: NO_WORLD_FILTER }
+export const DEFAULT_WORLD_VIEW: WorldViewPrefs = { style: 'paint', plan: false, mode: 'short', route: true, wish: false, level: false, ports: false, lines: {}, filter: NO_WORLD_FILTER }
 
 /** The stored text read back; anything that does not read is the default. */
 export function readWorldViewPrefs(raw: string | null): WorldViewPrefs {
@@ -42,6 +45,7 @@ export function readWorldViewPrefs(raw: string | null): WorldViewPrefs {
     route: typeof r.route === 'boolean' ? r.route : d.route,
     wish: r.wish === true,
     level: r.level === true,
+    ports: r.ports === true,
     lines: readWorldLinePrefs(r.lines),
     filter: readWorldFilter(r.filter)
   }

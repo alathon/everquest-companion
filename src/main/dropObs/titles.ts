@@ -58,15 +58,19 @@ export interface TitleResolver {
   item(item: string): string | undefined
 }
 
-/** The wiki's own namespaces: a title under one is no main-namespace page. */
-const OTHER_NAMESPACE = /^(Talk|User|User talk|Project|File|Image|MediaWiki|Template|Help|Category|Special|Module|Media)\s*:/i
+/** What the wiki's title check refuses (`ObservationPayload::optionalTitle`, EQLClientData, read
+ *  2026-12-04): any of `[ ] { } < > | # ~ :`, or a leading `.`. It rejects the WHOLE event for such a
+ *  title (`invalid-title`), and a rejected event is never resent, so the title is left off and the
+ *  event goes without it. The colon also keeps out every other namespace (`Template:Thing`); 155
+ *  item pages carry one (`Spell: Aegolism`, `Coldain History: Volume I`). */
+const WIKI_REFUSES = /[[\]{}<>|#~:]|^\./
 
 /** The schema's name limit; a longer title is left off, the event still goes. */
 const MAX_TITLE = 230
 
 const sendable = (title: string): string | undefined => {
   const t = stripFormatChars(title)
-  return t !== '' && t.length <= MAX_TITLE && !OTHER_NAMESPACE.test(t) ? t : undefined
+  return t !== '' && t.length <= MAX_TITLE && !WIKI_REFUSES.test(t) ? t : undefined
 }
 
 /** `Shin Greaves +3 (Exaltation)` → `shin greaves`: the name every tier of an item shares. */

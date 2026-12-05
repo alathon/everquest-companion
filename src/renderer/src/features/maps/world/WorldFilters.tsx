@@ -1,7 +1,7 @@
 // maps/world/WorldFilters.tsx — the World map's search box and Filters popover (owner, 2026-12-04: "we need
 // more filter options to display stuff on the overlay map"; then "the world map filters appear to relate
 // mainly to plan/quests, which are useless if they are not planning a quest"). Two groups: Zones (level
-// range, type, expansion, on my wish list, good to level now) always; Plan quests (ready now, step kind,
+// range, type, expansion, on my wish list, good to level now, druid or wizard port) always; Plan quests (ready now, step kind,
 // plan quests) only while that layer is on. Remembered with the map's other choices; the rules are
 // shared/worldMap/filters.ts.
 
@@ -11,6 +11,7 @@ import SearchIcon from '@mui/icons-material/Search'
 import ClearIcon from '@mui/icons-material/Clear'
 import FilterListIcon from '@mui/icons-material/FilterList'
 import { NO_WORLD_FILTER, STEP_KIND_LABEL, ZONE_ERA_LABEL, ZONE_TYPE_LABEL, aroundLevel, levelEnd, worldFilterCount, type WorldFilter, type ZoneType } from '@shared/worldMap/filters'
+import { PORT_CLASSES, PORT_CLASS_LABEL } from '@shared/worldMap/ports'
 import type { WorldStepKind } from '@shared/worldMap/steps'
 import type { ZoneEra } from '@shared/zones'
 import { setWorldPrefs, useWorldPrefs } from './worldPrefs'
@@ -85,6 +86,9 @@ function ZoneGroup({ f, p }: { f: WorldFilter; p: FiltersProps }): JSX.Element {
       <Box sx={chips}>
         <Pick label="On my wish list" on={f.wish} onClick={() => setFilter(f, { wish: !f.wish })} testId="world-filter-wish" title="Only zones where an item on your wish list drops" />
         {p.levelOf !== null && <Pick label="Good to level now" on={f.good} onClick={() => setFilter(f, { good: !f.good })} testId="world-filter-good" title={`Zones on your level (${String(p.levelOf)}), and the Where to level tab's top picks`} />}
+        {PORT_CLASSES.map((c) => (
+          <Pick key={c} label={`${PORT_CLASS_LABEL[c]} port`} on={f.ports.includes(c)} onClick={() => setFilter(f, { ports: flip(f.ports, c) })} testId={`world-filter-port-${c}`} title={`Only zones a ${PORT_CLASS_LABEL[c].toLowerCase()} port lands in`} />
+        ))}
       </Box>
       <Typography variant="caption" sx={caption}>
         Zone level
@@ -214,7 +218,7 @@ export function WorldFilters(p: FiltersProps): JSX.Element {
         onClick={(e) => setAnchor(e.currentTarget)}
         startIcon={<FilterListIcon fontSize="small" />}
         data-testid="world-filters"
-        title={prefs.plan ? 'Zones by level, type, wish list and leveling; plan steps by kind, quest and ready now' : 'Zones by level, type, wish list and leveling'}
+        title={prefs.plan ? 'Zones by level, type, wish list, leveling and ports; plan steps by kind, quest and ready now' : 'Zones by level, type, wish list, leveling and ports'}
         sx={{ textTransform: 'none' }}
       >
         <Badge badgeContent={n} color="primary" invisible={n === 0} sx={{ '& .MuiBadge-badge': { right: -10 } }}>

@@ -15,7 +15,10 @@ const FIXTURE: TitleData = {
     'bone chips': { page: 'Bone Chips' },
     // Another page whose in-game name is also `Bone Chips`: the loot line cannot tell them apart.
     "bone chips (golin's)": { page: "Bone Chips (Golin's)", name: 'Bone Chips' },
-    'template thing': { page: 'Template:Thing' }
+    'template thing': { page: 'Template:Thing' },
+    // Real item pages the wiki's title check refuses (a colon): the event goes without the title.
+    'spell: aegolism': { page: 'Spell: Aegolism' },
+    'coldain history: volume i': { page: 'Coldain History: Volume I' }
   },
   mobs: [
     { page: 'A bandit (Eastern Karana)', name: 'a bandit', zones: ['Eastern Karana'] },
@@ -42,6 +45,19 @@ test('ITEM: the one page the name, a tier or a redirect names; two pages for one
   assert.equal(r.item('Bone Chips'), undefined, 'two pages answer to Bone Chips: no title')
   assert.equal(r.item('Rat Whiskers'), undefined, 'not in our data: no title')
   assert.equal(r.item('Template Thing'), undefined, 'never a page outside the main namespace')
+})
+
+test('A TITLE THE WIKI REFUSES IS LEFT OFF (2026-12-04): any of [ ] { } < > | # ~ : or a leading dot rejects the whole event', () => {
+  const r = createTitleResolver(FIXTURE)
+  assert.equal(r.item('Spell: Aegolism'), undefined, 'the wiki answers invalid-title for a colon, and a rejected event is never resent')
+  assert.equal(r.item('Coldain History: Volume I'), undefined)
+  const odd = createTitleResolver({
+    items: { a: { page: 'A [B]' }, b: { page: 'B #2' }, c: { page: '.C' }, d: { page: 'D|E' }, e: { page: 'E~F' }, f: { page: 'F {G}' }, g: { page: 'G <H>' }, h: { page: 'Plain Page' } },
+    mobs: [],
+    zonePages: []
+  })
+  for (const name of ['a', 'b', 'c', 'd', 'e', 'f', 'g']) assert.equal(odd.item(name), undefined, name)
+  assert.equal(odd.item('h'), 'Plain Page')
 })
 
 test('NPC: one page in the zone; a shared name told apart only by a zone exactly one page lists', () => {

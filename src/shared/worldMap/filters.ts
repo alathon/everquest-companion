@@ -14,6 +14,7 @@
 //   eras        the expansion a zone shipped in (none picked: every era the map draws)
 //   wish        only zones where an item on the wish list drops
 //   good        only zones good to level in now: on your level, or a Where to level top pick
+//   ports       only zones a druid or a wizard port lands in (ports.ts; the classes picked)
 //   kinds       hand in, kill, loot or buy, talk, combine, other (none picked: every kind)
 //   ready       only the steps ready now
 //   quests      only these plan quests (none picked, or none still in the plan: every quest)
@@ -21,6 +22,7 @@
 import type { ZoneLevelBand } from '../zoneLevels'
 import { zoneEntryFromCatalog, type ZoneEra } from '../zones'
 import { WORLD_MIN_EVIDENCE, type LevelHere, type WishHere } from './layers'
+import { PORT_CLASSES, hasPort, type PortClass, type PortsHere } from './ports'
 import type { WorldStep, WorldStepKind } from './steps'
 
 export const WORLD_STEP_KINDS: readonly WorldStepKind[] = ['hand', 'kill', 'item', 'talk', 'combine', 'other']
@@ -52,9 +54,11 @@ export interface WorldFilter {
   eras: ZoneEra[]
   wish: boolean
   good: boolean
+  /** zones a port of these classes lands in */
+  ports: PortClass[]
 }
 
-export const NO_WORLD_FILTER: WorldFilter = { q: '', kinds: [], ready: false, quests: [], lo: null, hi: null, types: [], eras: [], wish: false, good: false }
+export const NO_WORLD_FILTER: WorldFilter = { q: '', kinds: [], ready: false, quests: [], lo: null, hi: null, types: [], eras: [], wish: false, good: false, ports: [] }
 
 function level(v: unknown): number | null {
   if (typeof v !== 'number' || !Number.isFinite(v)) return null
@@ -80,7 +84,8 @@ export function readWorldFilter(v: unknown): WorldFilter {
     types: known(r.types, ZONE_TYPES),
     eras: known(r.eras, ZONE_ERAS),
     wish: r.wish === true,
-    good: r.good === true
+    good: r.good === true,
+    ports: known(r.ports, PORT_CLASSES)
   }
 }
 
@@ -120,7 +125,7 @@ function questsIn(f: WorldFilter, plan: readonly string[]): Set<string> {
 
 /** How many zone filters are on (the search box shows itself). */
 function zoneFilterCount(f: WorldFilter): number {
-  return Number(range(f) !== null) + Number(f.types.length > 0) + Number(f.eras.length > 0) + Number(f.wish) + Number(f.good)
+  return Number(range(f) !== null) + Number(f.types.length > 0) + Number(f.eras.length > 0) + Number(f.wish) + Number(f.good) + Number(f.ports.length > 0)
 }
 
 /** How many quest filters are on, counting a plan quest only while it is in the plan. */
@@ -171,6 +176,8 @@ export interface FilterCtx {
   wish?: ReadonlyMap<string, readonly WishHere[]>
   /** the Where to level verdict per zone; "Good to level now" narrows nothing without it (no level yet) */
   levels?: ReadonlyMap<string, LevelHere>
+  /** the druid and wizard ports per zone; a port filter narrows nothing until the table arrives */
+  ports?: ReadonlyMap<string, PortsHere>
 }
 
 export interface WorldFiltered {
@@ -197,21 +204,28 @@ interface ZoneRules {
   eras: ReadonlySet<ZoneEra>
   wish: boolean
   good: boolean
+  ports: readonly PortClass[]
 }
 
-/** A drawn zone against the type, era, wish list and leveling filters. */
+/** A drawn zone against the wish list, port and leveling filters (the layers' data). */
+function layerFits(id: string, x: ZoneRules, ctx: FilterCtx): boolean {
+  if (x.wish && (ctx.wish?.get(id)?.length ?? 0) === 0) return false
+  if (x.ports.length > 0 && !hasPort(ctx.ports?.get(id), x.ports)) return false
+  return !x.good || goodToLevel(ctx.levels?.get(id))
+}
+
+/** A drawn zone against the type and era filters, then the layers'. */
 function zoneFits(z: FilterZone, x: ZoneRules, ctx: FilterCtx): boolean {
   if (x.types.size > 0 && !x.types.has(z.type)) return false
   if (x.eras.size > 0 && (z.era === undefined || !x.eras.has(z.era))) return false
-  if (x.wish && (ctx.wish?.get(z.id)?.length ?? 0) === 0) return false
-  return !x.good || goodToLevel(ctx.levels?.get(z.id))
+  return layerFits(z.id, x, ctx)
 }
 
 /** The zone filters as one test of a zone stem. A zone the map does not draw is tested on its level only. */
 function zoneRule(f: WorldFilter, ctx: FilterCtx): ((zone: string) => boolean) | null {
   const r = range(f)
-  const x: ZoneRules = { types: new Set(f.types), eras: new Set(f.eras), wish: f.wish, good: f.good && ctx.levels !== undefined }
-  if (r === null && x.types.size === 0 && x.eras.size === 0 && !x.wish && !x.good) return null
+  const x: ZoneRules = { types: new Set(f.types), eras: new Set(f.eras), wish: f.wish, good: f.good && ctx.levels !== undefined, ports: ctx.ports === undefined ? [] : f.ports }
+  if (r === null && x.types.size === 0 && x.eras.size === 0 && !x.wish && !x.good && x.ports.length === 0) return null
   const byId = new Map(ctx.zones.map((z) => [z.id, z]))
   return (zone) => {
     const z = byId.get(zone)

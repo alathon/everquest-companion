@@ -59,6 +59,8 @@ test('the remembered choices: Painted, Fewest hops, route on, every layer (Plan 
   assert.equal(DEFAULT_WORLD_VIEW.plan, false, 'owner 2026-12-04: the plan is a chip they turn on')
   assert.equal(DEFAULT_WORLD_VIEW.wish, false)
   assert.equal(DEFAULT_WORLD_VIEW.level, false)
+  assert.equal(DEFAULT_WORLD_VIEW.ports, false, 'owner 2026-12-04: a Show Ports chip')
+  assert.equal(readWorldViewPrefs(JSON.stringify({ ports: true })).ports, true, 'Ports is remembered')
   assert.equal(readWorldViewPrefs(JSON.stringify({ plan: true })).plan, true, 'Plan quests is remembered')
   assert.equal(readWorldViewPrefs(JSON.stringify({ plan: 'yes' })).plan, false)
   assert.deepEqual(readWorldViewPrefs('{not json'), DEFAULT_WORLD_VIEW)

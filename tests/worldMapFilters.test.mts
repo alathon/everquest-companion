@@ -1,13 +1,15 @@
 // The World map's filters (shared/worldMap/filters.ts; owner 2026-12-04: "we need more filter options to
 // display stuff on the overlay map", then "the world map filters appear to relate mainly to plan/quests,
 // which are useless if they are not planning a quest"): search, zone level range, zone type, expansion, on
-// my wish list, good to level now; and with Plan quests on, ready only, step kind, plan quests.
+// my wish list, good to level now, druid or wizard port; and with Plan quests on, ready only, step kind, plan
+// quests.
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { NO_WORLD_FILTER, aroundLevel, filterWorld, goodToLevel, levelEnd, readWorldFilter, worldBandsByStem, worldFilterCount, worldFilterOn, worldKindsPresent, worldZoneKinds, type FilterCtx, type WorldFilter } from '../src/shared/worldMap/filters'
 import type { LevelHere } from '../src/shared/worldMap/layers'
 import { zoneTypeOf } from '../src/shared/worldMap/net'
+import { worldPorts } from '../src/shared/worldMap/ports'
 import type { WorldStep } from '../src/shared/worldMap/steps'
 import { readWorldViewPrefs } from '../src/shared/worldMap/viewPrefs'
 
@@ -101,9 +103,9 @@ test('level range: zones whose typical band meets it; unknown zones and zoneless
 
 test('the badge counts the popover`s filters; the search shows itself; quest filters count only with Plan quests on', () => {
   assert.equal(worldFilterCount(NO_WORLD_FILTER, ['QA'], true), 0)
-  const all: WorldFilter = { ...NO_WORLD_FILTER, q: 'x', ready: true, kinds: ['kill'], quests: ['QA'], lo: 5, hi: null, types: ['city'], eras: ['classic'], wish: true, good: true }
-  assert.equal(worldFilterCount(all, ['QA'], true), 8)
-  assert.equal(worldFilterCount(all, ['QA'], false), 5, 'Plan quests off: the zone filters only')
+  const all: WorldFilter = { ...NO_WORLD_FILTER, q: 'x', ready: true, kinds: ['kill'], quests: ['QA'], lo: 5, hi: null, types: ['city'], eras: ['classic'], wish: true, good: true, ports: ['druid'] }
+  assert.equal(worldFilterCount(all, ['QA'], true), 9)
+  assert.equal(worldFilterCount(all, ['QA'], false), 6, 'Plan quests off: the zone filters only')
   assert.equal(worldFilterCount({ ...NO_WORLD_FILTER, quests: ['Gone'] }, ['QA'], true), 0)
   assert.equal(worldFilterOn({ ...NO_WORLD_FILTER, q: '  ' }, [], true), false)
   assert.equal(worldFilterOn({ ...NO_WORLD_FILTER, q: 'x' }, [], false), true)
@@ -145,6 +147,26 @@ test('on my wish list: only zones where a wished item drops', () => {
   assert.deepEqual(r.steps.map((s) => s.key), ['anywhere'])
 })
 
+test('druid or wizard port: only zones such a port lands in; until the port table arrives it narrows nothing', () => {
+  const ports = worldPorts(
+    [
+      { zone: 'qeytoqrg', zoneName: 'Qeynos Hills', via: 'druid', spell: 'Ring of Karana', level: 15, group: false },
+      { zone: 'lavastorm', zoneName: 'Lavastorm Mountains', via: 'wizard', spell: 'Lava Gate', level: 22, group: false },
+      { zone: 'highpass', zoneName: 'Highpass Hold', via: 'item', spell: 'Pass Port', group: false }
+    ],
+    () => true
+  )
+  const kept = (f: Partial<WorldFilter>): string[] => {
+    const r = run(f, { ...CTX, ports })
+    return ZONES.map((z) => z.id).filter((z) => !r.dim.has(z))
+  }
+  assert.deepEqual(kept({ ports: ['druid'] }), ['qeytoqrg'])
+  assert.deepEqual(kept({ ports: ['wizard'] }), ['lavastorm'])
+  assert.deepEqual(kept({ ports: ['druid', 'wizard'] }), ['qeytoqrg', 'lavastorm'], 'either class picked; an item port is no druid or wizard port')
+  assert.deepEqual(run({ ports: ['druid'] }, { ...CTX, ports }).steps.map((s) => s.key), ['kill', 'anywhere'])
+  assert.equal(run({ ports: ['druid'] }).dim.size, 0, 'no table yet: nothing set aside')
+})
+
 test('good to level now: on your level or a top pick; with no level known it narrows nothing', () => {
   const band = { n: 30, typical: [10, 20] as const, min: 10, max: 20 }
   const lv = (fit: LevelHere['fit'], best?: number): LevelHere => ({ band, fit, ...(best === undefined ? {} : { best }) })
@@ -178,8 +200,8 @@ test('bands fold to map stems and skip zones with too little data', () => {
 test('read back: junk is off; unknown kinds drop; levels clamp; remembered with the map`s other choices', () => {
   assert.deepEqual(readWorldFilter(null), NO_WORLD_FILTER)
   assert.deepEqual(readWorldFilter('x'), NO_WORLD_FILTER)
-  const f = readWorldFilter({ q: 'gnoll', kinds: ['kill', 'fly', 'kill'], ready: 'yes', quests: ['QA', 3], lo: -4, hi: 120.6, types: ['city', 'moon', 'city'], eras: ['kunark', 'luclin'], wish: true, good: 1 })
-  assert.deepEqual(f, { q: 'gnoll', kinds: ['kill'], ready: false, quests: ['QA'], lo: 1, hi: 70, types: ['city'], eras: ['kunark'], wish: true, good: false })
+  const f = readWorldFilter({ q: 'gnoll', kinds: ['kill', 'fly', 'kill'], ready: 'yes', quests: ['QA', 3], lo: -4, hi: 120.6, types: ['city', 'moon', 'city'], eras: ['kunark', 'luclin'], wish: true, good: 1, ports: ['wizard', 'cleric'] })
+  assert.deepEqual(f, { q: 'gnoll', kinds: ['kill'], ready: false, quests: ['QA'], lo: 1, hi: 70, types: ['city'], eras: ['kunark'], wish: true, good: false, ports: ['wizard'] })
   assert.deepEqual(readWorldViewPrefs(null).filter, NO_WORLD_FILTER)
   assert.deepEqual(readWorldViewPrefs(JSON.stringify({ style: 'ink', filter: { ready: true } })).filter, { ...NO_WORLD_FILTER, ready: true })
 })

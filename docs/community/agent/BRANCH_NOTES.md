@@ -422,7 +422,8 @@ Where things are
   plan's open steps: Ready is `questStepReady`, the overlay's test; `blockers` = unfinished kids that
   are open steps; `hard` = a known lack no walking clears), `scene.ts` / `panel.ts` (render-ready
   rows: the renderer only projects, `eqc/no-domain-munging` covers every shared type), `linePrefs.ts`,
-  `viewPrefs.ts` (`eq.maps.world`), `layers.ts` (Wish list, Where to level), `filters.ts` (search and the
+  `viewPrefs.ts` (`eq.maps.world`), `layers.ts` (Wish list, Where to level), `ports.ts` (the Ports layer),
+  `filters.ts` (search and the
   Filters popover: zone filters, then the quest filters; `WorldStep.kind` from the node kind; zone types come
   from `net.ts zoneTypeOf`).
 - UI: `src/renderer/src/features/maps/world/` (lazy chunk `WorldMapView`), mounted by `MapsTabs.tsx`
@@ -450,6 +451,13 @@ Laws
   counts them only then. A zone filter dims zones and drops the steps there (zoneless steps stay). The Wish
   list and Where to level data are worked out while the layer OR its filter is on (`useLayerMarks`); the
   marks on the map follow the layer only; the side panel shows the data whenever it exists.
+- Ports layer, OFF by default, remembered (`ports`; owner 2026-12-04: "DRU and WIZ ports"). Data: the Closest
+  port card's table (`window.eq.getZonePorts` = `portsInClient(zonePorts(), spellTable())`), through
+  `zonePortsPull.watchZonePorts`, asked for only while the chip or a port filter is on (`useWorldPorts`).
+  `worldPorts` keeps druid and wizard casts (items out), per drawn zone, cheapest first, each spell once. Marks:
+  a green D left, a blue W right, an SVG `<title>` naming every spell (native hover, never off screen); the zone
+  panel's "Ports here" lists them per class. The route ignores ports (asked of the owner: class and scribed
+  spell unknown).
 - Back from another tab returns to the Maps view it left: `MapsTabs` parks {tab, fromWorld} in
   `lib/navReturn` on unmount and takes it on a noted Back. A mob page's Back (`MobsView` MobDrill) notes
   `maps` only (other origins unchanged); Loot, Quests, Factions and Tradeskills already note theirs.

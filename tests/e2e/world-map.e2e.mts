@@ -6,7 +6,8 @@
  * off by default, no route controls, the plain side panel, the Filters popover with the zone group only, a
  * zone type filter dims zones); the Quests plan page's "World map" opens Maps on the World view with Plan
  * quests turned on and the plan's steps as bubbles; turning Plan quests off empties the bubbles and the
- * route and hides the quest filters; with the map packs junctioned in (`maps: true`) the zone
+ * route and hides the quest filters; the Ports chip (off by default) marks druid and wizard landings with a
+ * hover naming the spells, a zone's panel lists them, and the Druid port filter dims the other zones; with the map packs junctioned in (`maps: true`) the zone
  * links and the route draw with numbered stops; each of the four styles draws its underlay (Painted
  * first, the default); the line settings change the route live and reset; a step opens its panel on the
  * Quests tab and "Back to Maps" returns to the World map; a zone's "Zone map" jumps to the Zone view and
@@ -153,6 +154,37 @@ async function stepLayers(app: ElectronApplication, page: Page): Promise<void> {
   check('the layers switch off again', gone === 0)
 }
 
+/** The Ports layer: off by default; on marks the landings (hover names the spells) and the zone panel lists them. */
+async function stepPorts(page: Page): Promise<void> {
+  check('the Ports layer starts off', (await attr(page, sel('world-layer-ports'), 'aria-pressed')) === 'false')
+  await page.click(sel('world-layer-ports'))
+  const marks = await settle(() => count(page, sel('world-port-mark')), (n) => n > 0, { timeoutMs: 15_000 })
+  if (marks === 0) {
+    note('no port marks: the port table is empty on this machine, so the Ports checks are skipped')
+    await page.click(sel('world-layer-ports'))
+    return
+  }
+  const title = await page.evaluate(() => document.querySelector('[data-testid="world-port-mark"] title')?.textContent ?? '')
+  check('Ports marks the druid and wizard landings, the hover naming the spells', /^(Druid|Wizard): /.test(title), `marks=${String(marks)} title=${title.slice(0, 80)}`)
+  await page.click('[data-testid="world-zone"]:has([data-testid="world-port-mark"])', { force: true })
+  const listed = await page.waitForSelector(sel('world-ports-here'), { timeout: 10_000 }).then(
+    () => true,
+    () => false
+  )
+  check('a zone with a port lists its ports in the zone panel', listed)
+  if (listed) await page.click(sel('world-zone-back'))
+  await page.click(sel('world-filters'))
+  await page.waitForSelector(sel('world-filter-panel'), { timeout: 10_000 })
+  await page.click(sel('world-filter-port-druid'))
+  const dimmed = await settle(() => count(page, '[data-testid="world-zone"][data-dim="1"]'), (n) => n > 0, { timeoutMs: 10_000 })
+  check('the Druid port filter dims the zones no druid port lands in', dimmed > 0, `dimmed=${String(dimmed)}`)
+  await page.click(sel('world-filter-clear'))
+  await page.keyboard.press('Escape')
+  await page.click(sel('world-layer-ports'))
+  const gone = await settle(() => count(page, sel('world-port-mark')), (n) => n === 0, { timeoutMs: 10_000 })
+  check('the Ports layer switches off again', gone === 0)
+}
+
 async function stepFilters(page: Page): Promise<void> {
   const bubbles = (): Promise<number> => count(page, '[data-testid="world-zone"]:not([data-steps="0"])')
   const before = await bubbles()
@@ -259,6 +291,7 @@ async function main(): Promise<void> {
       await stepStyles(app, page)
       if (routed) await stepSettings(page)
       await stepLayers(app, page)
+      await stepPorts(page)
       await stepFilters(page)
       await stepPlanToggle(page)
       await stepStepDoor(page)

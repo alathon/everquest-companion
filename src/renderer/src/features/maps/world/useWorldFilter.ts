@@ -6,6 +6,7 @@ import { useDeferredValue, useMemo } from 'react'
 import { metVersion } from '@shared/metInLog'
 import { filterWorld, worldBandsByStem, worldFilterOn, worldKindsPresent, worldZoneKinds, type WorldFilter, type WorldFiltered, type ZoneType } from '@shared/worldMap/filters'
 import type { LevelHere, WishHere } from '@shared/worldMap/layers'
+import type { PortsHere } from '@shared/worldMap/ports'
 import { worldStepCounts, type WorldStep, type WorldStepKind } from '@shared/worldMap/steps'
 import type { ZoneEra } from '@shared/zones'
 import { useTravelEra } from '../useMapData'
@@ -28,6 +29,7 @@ export interface WorldFilterView extends WorldFiltered {
 export interface FilterLayers {
   wish?: ReadonlyMap<string, readonly WishHere[]>
   level?: ReadonlyMap<string, LevelHere>
+  ports?: ReadonlyMap<string, PortsHere>
 }
 
 export function useWorldFilter(d: WorldData, filter: WorldFilter, layers: FilterLayers, planOn: boolean): WorldFilterView {
@@ -42,10 +44,10 @@ export function useWorldFilter(d: WorldData, filter: WorldFilter, layers: Filter
   )
   const steps = planOn ? d.steps : NO_STEPS
   const f = useMemo(() => ({ ...filter, q }), [filter, q])
-  const { wish, level } = layers
+  const { wish, level, ports } = layers
   const out = useMemo(
-    () => filterWorld(steps, f, { plan: d.plan, questName: d.questName, zones: d.net.zones, ...(bands === undefined ? {} : { bands }), ...(wish === undefined ? {} : { wish }), ...(level === undefined ? {} : { levels: level }) }),
-    [steps, d.plan, d.questName, d.net, f, bands, wish, level]
+    () => filterWorld(steps, f, { plan: d.plan, questName: d.questName, zones: d.net.zones, ...(bands === undefined ? {} : { bands }), ...(wish === undefined ? {} : { wish }), ...(level === undefined ? {} : { levels: level }), ...(ports === undefined ? {} : { ports }) }),
+    [steps, d.plan, d.questName, d.net, f, bands, wish, level, ports]
   )
   const counts = useMemo(() => worldStepCounts(out.steps), [out.steps])
   const all = useMemo(() => worldStepCounts(steps), [steps])
