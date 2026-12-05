@@ -37,6 +37,10 @@ ids did not"). Never tidy them.
    in one day"): when a delta (`Delta scrape <date>` on `main_community`) already ran the same day,
    the release skips this step and the guides pull. A release ships the wiki as it stands today,
    owner's and testers' edits included.
+   Then the quest review of the delta's new and changed quest pages (the `quest-review` skill, a
+   work branch, merged before the tag; owner, 2026-12-05: it runs after every delta). A same-day
+   delta's review counts. Only if it cannot run does the release ship without it: a changed page
+   then shows its rule-read version.
 3. **The two tradeskill guides, after the delta has merged** (owner, 2026-11-20: "as part of the
    delta refresh we do from the wiki every time we release can we do a fresh pull from the google
    sheets"). `npx tsx scripts/community/guides-pull.mts` in a work tree off `main_community`

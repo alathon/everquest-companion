@@ -1,6 +1,6 @@
 ---
 name: quest-review
-description: Run the AI review of the Quests tab's data (Haiku readers, Sonnet judges, overrides keyed to the wiki revision) with scripts/community/quest-review.sh. Use after a wiki delta, when the owner asks to review quests with AI, to pre-analyse an era (Kunark), to write or re-check an owner override, or to see which overrides can retire.
+description: Run the AI review of the Quests tab's data (Haiku readers, Sonnet judges, overrides keyed to the wiki revision) with scripts/community/quest-review.sh. Use after every wiki delta (new and changed quest pages), when the owner asks to review quests with AI, to pre-analyse an era (Kunark), to write or re-check an owner override, or to see which overrides can retire.
 ---
 
 # The quest review
@@ -10,6 +10,8 @@ Plan: `docs/community/plans/2026-12-01-quests.md`, Q4 revised (D9 to D18).
 
 ## Before
 
+- Runs after every delta (owner, 2026-12-05): every new or changed in-era page is read (`pageChanged`:
+  no stored review, or its revision moved), plus the pages another need signal names.
 - The delta is merged and `npm run build:quest-pack` has run. Work on a branch off `main_community`.
 - Cache only: zero wiki requests, no network. No script calls a model; you spawn the subagents.
 
@@ -66,4 +68,5 @@ pages it lists again with the `prepare --pages=...` line it prints. Never to pap
 - Never apply or hand-edit a stale override (another revision); never edit a review file by hand
   except an owner override the owner asked for.
 - Never drop an owner or log override silently: list it for a re-check.
-- Optional for a release: skipped, a changed page shows its rule-read version.
+- Never skip it after a delta. Only if it cannot run does a release ship without it: a changed page
+  then shows its rule-read version.
