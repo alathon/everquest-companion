@@ -112,6 +112,19 @@ test('advice that checks before acting, or leads in with "...", looks ahead to t
   assert.equal(questLineRole('Kill the boss and loot the tho…').role, 'action')
 })
 
+test("a line an AI reading labelled is not sifted for story: advice keeps its whole words, story drops them", () => {
+  const steps = [
+    step({ id: 'tale', part: 'P', kind: 'other', text: 'He thanks you', role: 'advice' }),
+    step({ id: 'give', part: 'P', kind: 'give', text: 'Give Gus the box', npc: 'Gus', gives: [{ item: 'Box' }] })
+  ]
+  // the rules alone would read "He thanks you" as story and drop it; the reader said advice: it stays the note
+  assert.equal(foldAdvice(steps.map((s) => ({ ...s, role: undefined }))).steps.find((s) => s.id === 'give')?.note, undefined)
+  assert.equal(foldAdvice(steps).steps.find((s) => s.id === 'give')?.note, 'He thanks you')
+  const story = foldAdvice([{ ...steps[0], role: 'story' }, steps[1]])
+  assert.equal(story.steps.find((s) => s.id === 'give')?.note, undefined)
+  assert.deepEqual(story.notes.get('give'), ['He thanks you'], "the story's words stay on the page lines")
+})
+
 test("a step's own role (an AI reading) wins over the rules", () => {
   assert.equal(questStepLineRole({ text: 'Orc Trainer', role: 'advice' }).role, 'advice')
   assert.equal(questStepLineRole({ text: 'A Forged Warhammer does not work with the treatment', role: 'action' }).role, 'action')

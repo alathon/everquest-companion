@@ -11,9 +11,9 @@
  *   - A zone is one place: a comma list ("The Feerrott, Rathe Mountains") is checked part by part.
  *   - A step's faction change (D20) names a faction ON THE PAGE (hard, like any name); its amount
  *     must carry the direction's sign and be stated in a line naming the faction, else it is dropped
- *     and listed. A step's `warn` is the page's own words (`warnFault`: every word of four or more
- *     letters is on the page) of at most WARN_MAX characters; one that is not is dropped and listed,
- *     never a rejection.
+ *     and listed. A step's `warn` and `note` are the page's own words (`warnFault`: every word of four
+ *     or more letters is on the page) of at most WARN_MAX characters; one that is not is dropped and
+ *     listed, never a rejection.
  *
  * Also the evidence filter for a log override: only NPC dialogue, the player's own says, trade,
  * loot, task and faction lines may be quoted, never another player's chat. PURE.
@@ -134,10 +134,13 @@ function stepCounts(s: ReaderStep, lines: readonly PageLine[], dropped: Set<stri
   if (s.gives) out.gives = keptCounts(s.gives, lines, dropped)
   if (s.needs) out.needs = keptCounts(s.needs, lines, dropped)
   if (s.factions) out.factions = s.factions.map((x) => keptAmount(x, lines, dropped))
-  const fault = s.warn === undefined ? undefined : warnFault(s.warn, words)
-  if (fault !== undefined) {
-    dropped.add(`warn "${String(s.warn).slice(0, 60)}": ${fault}, dropped`)
-    delete out.warn
+  // a note is held to the warn's bar: the page's own words, at most WARN_MAX characters
+  for (const key of ['warn', 'note'] as const) {
+    const text = s[key]
+    const fault = text === undefined ? undefined : warnFault(text, words)
+    if (fault === undefined) continue
+    dropped.add(`${key} "${String(text).slice(0, 60)}": ${fault}, dropped`)
+    delete out[key]
   }
   return out
 }

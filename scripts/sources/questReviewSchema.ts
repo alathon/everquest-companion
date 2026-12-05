@@ -5,11 +5,13 @@
  * library): unknown keys, wrong types and values outside a closed list are each one fault line.
  * PURE. The briefs the subagents read: scripts/sources/quest-review/READER.md, JUDGE.md.
  */
-import type { QuestFactionGate, QuestItemNeed, QuestLoc, QuestSayLine, QuestStepKind } from '../../src/shared/quests/types'
+import type { QuestFactionGate, QuestItemNeed, QuestLoc, QuestSayLine, QuestStep, QuestStepKind } from '../../src/shared/quests/types'
 
 export const STEP_KINDS: readonly QuestStepKind[] = ['talk', 'give', 'kill', 'loot', 'get', 'buy', 'craft', 'faction', 'travel', 'other']
 export const STANDINGS = ['Ally', 'Warmly', 'Kindly', 'Amiable', 'Indifferent', 'Apprehensive', 'Dubious', 'Threatening', 'Scowls'] as const
 export const REASONS = ['prose', 'ambiguous', 'contradiction', 'missing', 'format'] as const
+/** READER.md's `role` values: the same list as `QuestStep.role` (the two types are assigned to each other). */
+export const STEP_ROLES: readonly NonNullable<QuestStep['role']>[] = ['action', 'advice', 'story']
 export type ReviewReason = (typeof REASONS)[number]
 
 /** One step as a reader or a judge writes it: a `QuestStep` without the ids and positions we compute. */
@@ -30,10 +32,15 @@ export interface ReaderStep {
   factions?: { faction: string; up: boolean; amount?: number }[]
   /** a danger the page states for this step, in a few of its own words (at most 120 characters); never advice */
   warn?: string
-  /** a line naming no NPC or item to link: something the player does, or a caution / tip / condition
-   *  (the app shows advice as a step's quiet note, never as a step). Never compared with the rules; the
-   *  pack carries it onto the paired step (`withReadingRoles`, questReviewStore.ts). */
-  role?: 'action' | 'advice'
+  /** a fact for this step that is no danger, often taken out of the page's story (a time, a spawn, a
+   *  condition, a place detail: "inside the Lion's Mane"), in the page's own words, at most 120 characters
+   *  (checked like `warn`). Never compared with the rules; the pack carries it onto the paired step. */
+  note?: string
+  /** a line naming no NPC or item to link: something the player does, a caution / tip / condition (the
+   *  app shows advice as a step's quiet note, never as a step), or only the page's story (no step, no
+   *  note). Never compared with the rules; the pack carries it onto the paired step (`withReadingRoles`,
+   *  questReviewStore.ts). */
+  role?: QuestStep['role']
 }
 
 /** The fields a review may state; an absent field is no claim, an empty list is "none". */
@@ -183,7 +190,8 @@ const step = obj({
   optional: [bool, 'opt'],
   factions: [arr(stepFaction), 'opt'],
   warn: [str, 'opt'],
-  role: [oneOf(['action', 'advice']), 'opt']
+  note: [str, 'opt'],
+  role: [oneOf(STEP_ROLES), 'opt']
 })
 const fields = obj({
   steps: [arr(step), 'opt'],

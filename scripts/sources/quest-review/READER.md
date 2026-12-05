@@ -27,7 +27,7 @@ You are given a list of work files (`.../quest-review/todo/<pageid>.json`). Each
   "steps": [ {
       "kind": "talk|give|kill|loot|get|buy|craft|faction|travel|other",
       "part": "<the page's section or checklist heading the step sits under>",
-      "text": "<the step in a few words>",
+      "text": "<the act only, in a few words>",
       "npc": "<NPC talked to, handed to or killed>", "zone": "<one zone>",
       "gives": [ { "item": "<item>", "count": <number> } ],
       "receives": [ "<item the step yields>" ],
@@ -36,7 +36,8 @@ You are given a list of work files (`.../quest-review/todo/<pageid>.json`). Each
       "coin": "<coin cost as words, e.g. 50 platinum>", "say": "<what to say, no quotes>",
       "factions": [ { "faction": "<faction>", "up": true, "amount": <signed number> } ],
       "warn": "<a danger the page states for this step, in its own words>",
-      "role": "action|advice",
+      "note": "<a fact for this step that is no danger, in the page's own words>",
+      "role": "action|advice|story",
       "optional": true } ],
   "handIns": [ { "item": "<item really handed to an NPC>", "count": <number> } ],
   "factionGates": [ { "faction": "...", "standing": "...", "text": "..." } ],
@@ -51,6 +52,16 @@ You are given a list of work files (`.../quest-review/todo/<pageid>.json`). Each
   (use `[]` when the page states none). Every other key is optional: leave it out, never `null`.
 - No other keys. `kind` and `standing` take only the values listed.
 - Steps in page order. `count` only when the page states a number above 1 (`4x`, `three`).
+- `text`: the act only, what the player does ("Hand the Rusty Key to Old Tobin"). Never append what the NPC says or does in reply, what it hands back (`receives` says
+  it), or the page writer's own tale ("; she sends you to ...", "; he thanks you", "the author got no
+  reward").
+- Story is left out of `text`, but take every fact it carries first:
+  - an NPC or place the player must go to that no step names becomes its own step (`talk` or `travel`
+    with `npc` / `zone`): "he sends you to Mira Vell" when no other step names her;
+  - an item asked for goes on the step that hands it over (`gives`) or a `get` step (`needs`);
+  - a danger is `warn`;
+  - a time, a spawn or despawn, a condition or a place detail ("inside the tavern", "at night
+    only", "he runs west and drops a bag") is `note`.
 - `factionGates` are quest-wide requirements; a requirement for one step goes in that step's `gate`.
   `faction` may be left out when the page names none ("requires Amiable").
 - `giverLoc` only when the page gives the giver's position; the wiki writes `/loc` order (y, x).
@@ -62,13 +73,19 @@ You are given a list of work files (`.../quest-review/todo/<pageid>.json`). Each
 - `warn`: a danger the page states for this step, at most 100 characters, copied from the page's
   own words: "The pirate will attack you if in wolf form". A danger only in the page's own words, never
   advice ("bring a group", "use sneak"); leave it out when the page states none.
+- `note`: a fact for this step that is no danger, at most 120 characters, copied from the page's own
+  words: "inside the tavern", "at night only". Never story (what an NPC says back, a thank-you, the
+  page writer's tale) and never a danger (that is `warn`); leave it out when the page states none.
 - `role`: only on a step that names no NPC and no item (usually `kind` `other`, or `travel` with no
   NPC). `action` when the line tells the player to DO something ("Right-click the Burning Soul of the
   Pious to get the text", "Invis and run up to the Windmill on Island 4", "Escort Guard Cheslin").
   `advice` when it is a caution, tip, condition or explanation and asks for no act of its own ("Make
   sure you are keyed up to Island 4", "A Forged Warhammer does not work with the treatment", "See
-  Ring 8 Server Roll for the times", "(narrative, not required)"). Not sure: `action` (a player must
-  never miss something to do). Leave it out on every step that names an NPC or an item.
+  Ring 8 Server Roll for the times"). `story` when it only tells the story and holds no fact a player
+  needs ("(narrative, not required)", "LOTS of running around and giving people stuff", "The author
+  got no reward"); a fact in it goes out first, as the story bullet above says. Not sure between
+  `action` and the others: `action` (a player must never miss something to do). Leave it out on every
+  step that names an NPC or an item.
 
 ## Worked example (Zimel's Blades (SoulFire), part of its checklist)
 
@@ -115,6 +132,22 @@ A turn-in with its receipt lines, and a danger the page states for a step:
 { "kind": "talk", "text": "Say map to the bloody gnome captive", "say": "map", "warn": "The pirate will attack you if in wolf form" }
 ``` `Fabian's Strings` is only a tip
 ("see ..."), not a quest that must be done first, so it is not in `prereqQuests`.
+
+Story with facts in it:
+
+```
+'''Hand [[Old Tobin]] the [[Rusty Key]].''' He thanks you and sends you to [[Mira Vell]], who waits in the inn at night only.
+* Tobin tells you of his lost youth (narrative, not required)
+```
+
+```
+{ "kind": "give", "text": "Hand the Rusty Key to Old Tobin", "npc": "Old Tobin", "gives": [ { "item": "Rusty Key" } ] },
+{ "kind": "talk", "text": "Find Mira Vell", "npc": "Mira Vell", "note": "who waits in the inn at night only" },
+{ "kind": "other", "text": "Tobin tells you of his lost youth", "role": "story" }
+```
+
+The thank-you is left out; the pointer to Mira Vell becomes her own step, and when and where she is
+becomes its `note`.
 
 ## Rules
 

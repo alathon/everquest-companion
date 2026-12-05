@@ -63,11 +63,22 @@ test("a reader step may state faction changes and a warn; an amount is a whole n
   assert.deepEqual(faults(checkReaderOutput(bad)), ['steps[1].factions[0].amount: expected a whole number other than 0, got number', 'steps[1].factions[1].from: unknown key'])
 })
 
-test('a reader step may label a line with nothing to link action or advice; nothing else', () => {
+test('a reader step may label a line with nothing to link action, advice or story; nothing else', () => {
   const r = lenkaReading()
   r.steps[0].role = 'advice'
   assert.equal(checkReaderOutput(r).ok, true)
+  r.steps[0].role = 'story'
+  assert.equal(checkReaderOutput(r).ok, true)
   const bad = lenkaReading() as unknown as { steps: Record<string, unknown>[] }
   bad.steps[0].role = 'tip'
-  assert.deepEqual(faults(checkReaderOutput(bad)), ['steps[0].role: "tip" is not one of action|advice'])
+  assert.deepEqual(faults(checkReaderOutput(bad)), ['steps[0].role: "tip" is not one of action|advice|story'])
+})
+
+test('a reader step may carry a note (a fact out of the story), a string', () => {
+  const r = lenkaReading()
+  r.steps[1].note = 'at night only'
+  assert.equal(checkReaderOutput(r).ok, true)
+  const bad = lenkaReading() as unknown as { steps: Record<string, unknown>[] }
+  bad.steps[1].note = ['at night only']
+  assert.equal(checkReaderOutput(bad).ok, false)
 })

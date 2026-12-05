@@ -176,7 +176,7 @@ export function buildQuestPack(inp: QuestPackInputs, where: ItemWhereFile, revie
   // Folded before the overrides are applied, so the rules an override is checked against (`rulesHash`)
   // are the rules `prepare` and `status` see: the same names on both sides.
   const applied = applyQuestReviews(withResolvedNames(detailsOf(inp, missing, facts), fold), reviews, inp.revs)
-  // a reading's action / advice labels ride onto the steps they pair with (never an override: outside `rulesHash`)
+  // a reading's action / advice / story labels and its notes ride onto the steps they pair with (never an override: outside `rulesHash`)
   const labelled = withReadingRoles(applied.details, reviews, inp.revs)
   const settled = withResolvedNames(settleOverridden(labelled, applied.applied, new Set(inp.quests.map((q) => q.page)), facts), fold)
   const npcSrc = { quests: inp.quests, details: settled, mobs: inp.mobs, redirects: inp.redirects }
