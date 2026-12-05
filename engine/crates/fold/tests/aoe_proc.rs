@@ -51,18 +51,11 @@ fn lightning_fixture_counts_firings_in_both_scopes_and_keeps_all_damage() {
     }
 }
 
-fn effects(spell: &str, sides: &[ProcSide]) -> SpellProcLane {
+fn fold_hits(spell: &str, sides: &[ProcSide], hits: &[(i64, &str)]) -> SpellProcLane {
     let mut lanes = JsMap::new();
     let active: HashSet<_> = ["invocation:spellblade".to_string()].into_iter().collect();
     for side in sides {
-        for (ts, target) in [
-            (1000, "a"),
-            (1000, "b"),
-            (1000, "c"),
-            (1000, "A"),
-            (1000, "c"),
-            (2000, "b"),
-        ] {
+        for &(ts, target) in hits {
             add_spell_proc(
                 &mut lanes,
                 &SpellProcFold {
@@ -77,8 +70,46 @@ fn effects(spell: &str, sides: &[ProcSide]) -> SpellProcLane {
             );
         }
     }
-    let lane = lanes.values().next().unwrap().clone();
-    lane
+    lanes.into_values().pop().expect("one lane")
+}
+
+/// Two firings in one second (`a` and `c` hit twice, `A` is `a`), then a third two seconds on.
+fn effects(spell: &str, sides: &[ProcSide]) -> SpellProcLane {
+    let hits = [
+        (1000, "a"),
+        (1000, "b"),
+        (1000, "c"),
+        (1000, "A"),
+        (1000, "c"),
+        (3000, "b"),
+    ];
+    fold_hits(spell, sides, &hits)
+}
+
+/// EQ stamps to the second, so one firing's lines can straddle two stamps: they count once. A
+/// repeat target in the next second is still a firing of its own, and a firing stays open one
+/// second after its first hit, no longer.
+#[test]
+fn an_area_firing_straddling_a_second_counts_once() {
+    let count = |hits: &[(i64, &str)]| {
+        lane_count(&fold_hits("Lightning Strike", &[ProcSide::Damage], hits))
+    };
+    assert_eq!(count(&[(1000, "a"), (1000, "b"), (2000, "c")]), 1);
+    assert_eq!(
+        count(&[(1000, "a"), (1000, "b"), (2000, "a"), (2000, "b")]),
+        2
+    );
+    assert_eq!(count(&[(1000, "a"), (1000, "b"), (3000, "c")]), 2);
+    // The oldest open firing takes the hit, so a later one is not held open by it.
+    assert_eq!(
+        count(&[(1000, "a"), (2000, "a"), (2000, "b"), (3000, "b")]),
+        2
+    );
+    // The second firing's tail joins it, where per-second buckets would count 3.
+    assert_eq!(
+        count(&[(1000, "a"), (1000, "b"), (1000, "a"), (2000, "b")]),
+        2
+    );
 }
 
 #[test]

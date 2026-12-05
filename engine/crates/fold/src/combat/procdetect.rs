@@ -25,8 +25,9 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
+use crate::combat::spellfacts::is_area_spell;
 use crate::jsmap::JsMap;
-use eqlog::names::spell_canon_key;
+use eqlog::names::{id_key_ref, spell_canon_key};
 
 /// The cast-attribution window, fixed at 12 s by a partition sweep over the real log. Do not change
 /// it without re-running that sweep.
@@ -359,35 +360,47 @@ pub fn sides_count(s: Option<&LaneSides>) -> i64 {
     s.map_or(0, |s| s.damage().max(s.heal()).max(s.landing()))
 }
 
-/// EQ timestamps have one-second precision. For a known area spell, the largest per-target
-/// frequency within that second is the minimum number of firings evidenced by the log. This
-/// preserves repeated procs in one second without counting each victim as a separate firing.
-/// Same-named NPCs and disjoint target sets remain ambiguous; there is no cast ID in the log.
-/// Retain only the current timestamp's targets per lane and side, never encounter history.
-#[derive(Debug, Clone, Default)]
-struct AreaProcBurst {
-    ts: Option<i64>,
-    targets: HashMap<String, i64>,
-    firings: i64,
+/// How long one area firing keeps taking hits after its first. EQ stamps to the second, so one
+/// firing's lines span at most two adjacent stamps.
+const AREA_FIRING_MS: i64 = 1_000;
+
+/// One firing of an area proc: the stamp of its first hit and the targets it has hit since.
+#[derive(Debug, Clone)]
+struct AreaFiring {
+    start: i64,
+    targets: Vec<String>,
 }
 
-impl AreaProcBurst {
+/// The firings of one side of an area lane still open to more hits.
+///
+/// The log has no cast id, so firings are inferred, as few as the hits allow: a hit joins the oldest
+/// open firing that has not hit that target yet, else it opens one. A repeat hit on a target is a
+/// second firing; a firing whose lines straddle a second boundary still counts once. Limits:
+/// same-named mobs share a key (overcount); firings on disjoint targets within a second merge
+/// (undercount).
+#[derive(Debug, Clone, Default)]
+struct AreaFirings(Vec<AreaFiring>);
+
+impl AreaFirings {
+    /// True when this hit opens a new firing.
     fn observe(&mut self, ts: i64, target: &str) -> bool {
-        if self.ts != Some(ts) {
-            self.ts = Some(ts);
-            self.targets.clear();
-            self.firings = 0;
+        // Closed at both ends, as the cast window is: an out-of-order stamp opens afresh.
+        self.0
+            .retain(|f| (0..=AREA_FIRING_MS).contains(&(ts - f.start)));
+        let key = id_key_ref(target);
+        let open = self
+            .0
+            .iter_mut()
+            .find(|f| !f.targets.iter().any(|t| *t == *key));
+        if let Some(f) = open {
+            f.targets.push(key.into_owned());
+            return false;
         }
-        let count = self
-            .targets
-            .entry(eqlog::names::id_key(target))
-            .or_default();
-        *count += 1;
-        if *count > self.firings {
-            self.firings = *count;
-            return true;
-        }
-        false
+        self.0.push(AreaFiring {
+            start: ts,
+            targets: vec![key.into_owned()],
+        });
+        true
     }
 }
 
@@ -409,8 +422,9 @@ pub struct SpellProcLane {
     /// States overlap, so these never sum to the lane count: each entry answers only "how many of
     /// this lane's firings happened with X on".
     pub by_state: JsMap<LaneSides>,
-    area: bool,
-    bursts: [AreaProcBurst; 3],
+    /// Open firings per side for a catalog area spell; `None` for any other, whose every line is a
+    /// firing of its own.
+    area: Option<[AreaFirings; 3]>,
 }
 
 /// One lane's firings, the number every rate and every link is built from.
@@ -423,6 +437,7 @@ pub fn lane_count(l: &SpellProcLane) -> i64 {
 /// did nothing" when nothing was measured.
 pub struct SpellProcFold<'a> {
     pub spell: &'a str,
+    /// The line's stamp and target, which group an area spell's hits into firings.
     pub ts: i64,
     pub target: &'a str,
     pub side: ProcSide,
@@ -434,39 +449,31 @@ pub struct SpellProcFold<'a> {
     pub click: bool,
 }
 
-/// Fold one detected proc effect into a lane map. Only a new firing bumps its side; every
-/// measured one moves an amount, and no fold moves a damage total the meter already owns.
+/// Fold one detected proc line into a lane map. Every measured line moves an amount; only a new
+/// firing bumps its side (an area spell's hits group into firings, `AreaFirings`). No fold moves a
+/// damage total the meter already owns.
 pub fn add_spell_proc(lanes: &mut JsMap<SpellProcLane>, f: &SpellProcFold) {
-    let key = spell_canon_key(f.spell);
-    if !lanes.contains_key(&key) {
-        lanes.insert(
-            key.clone(),
-            SpellProcLane {
-                name: f.spell.to_string(),
-                hits: LaneSides::default(),
-                damage: 0,
-                heal: 0,
-                click: false,
-                by_state: JsMap::new(),
-                area: crate::combat::spellfacts::is_area_spell(f.spell),
-                bursts: std::array::from_fn(|_| AreaProcBurst::default()),
-            },
-        );
-    }
-    let lane = lanes.get_mut(&key).expect("just inserted");
+    let lane = lanes.get_or_insert_with(&spell_canon_key(f.spell), || SpellProcLane {
+        name: f.spell.to_string(),
+        hits: LaneSides::default(),
+        damage: 0,
+        heal: 0,
+        click: false,
+        by_state: JsMap::new(),
+        area: is_area_spell(f.spell).then(Default::default),
+    });
     lane.click |= f.click;
-    let firing = !lane.area || lane.bursts[f.side.slot()].observe(f.ts, f.target);
-    if firing {
-        lane.hits.bump(f.side);
-    }
     match f.side {
         ProcSide::Damage => lane.damage += f.amount.unwrap_or(0),
         ProcSide::Heal => lane.heal += f.amount.unwrap_or(0),
         ProcSide::Landing => {}
     }
-    if !firing {
-        return;
+    if let Some(sides) = lane.area.as_mut() {
+        if !sides[f.side.slot()].observe(f.ts, f.target) {
+            return;
+        }
     }
+    lane.hits.bump(f.side);
     for state_key in f.active {
         if !lane.by_state.contains_key(state_key) {
             lane.by_state
