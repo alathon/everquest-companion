@@ -50,7 +50,7 @@ use crate::jsmap::JsMap;
 use crate::modules::buffs_overrides::{window_median_ms, DurationOverride};
 use crate::modules::buffs_shapes::{
     corroborated_max, learn_key, percentile, scaled_floor_ms, tier_of, BuffClass, DurationSample,
-    EstimatorSource, RECENT_SAMPLE_WINDOW, SELF_CASTER,
+    EstimatorSource, RECENT_SAMPLE_WINDOW, SELF_CASTER, UNKNOWN_CASTER,
 };
 use crate::spell_facts::{DurationCategory, Nature, SpellFacts, SpellRow};
 use eqlog::jsstr::js_trim;
@@ -360,6 +360,10 @@ impl SpellStats {
     /// Append a mined duration sample for one caster. The display name is re-read on every sample,
     /// not written once at mint.
     pub fn push_sample(&mut self, key: &str, caster: &str, spell: &str, sample: DurationSample) {
+        // Unknown sources can have different modifiers; never pool them into a learner.
+        if caster == UNKNOWN_CASTER {
+            return;
+        }
         self.touched();
         self.row(key, caster, spell).samples.push(sample);
     }

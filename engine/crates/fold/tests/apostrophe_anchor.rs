@@ -6,7 +6,13 @@ use fold::{registered, ClusterDeps, Fold};
 use serde_json::Value;
 
 fn active_after(lines: &[&str]) -> Value {
-    let mut fold = Fold::new(registered(ClusterDeps::default()), 1000);
+    let mut fold = Fold::new(
+        registered(ClusterDeps {
+            facts: fold::spell_facts::SpellFacts::project(&eqlog::spelldb::shared()),
+            ..ClusterDeps::default()
+        }),
+        1000,
+    );
     for line in lines {
         fold.on_primary(&Event::from_json(line).expect("a JSON object"), false);
     }
@@ -33,9 +39,11 @@ fn a_backtick_cast_line_anchors_the_straight_apostrophe_db_candidate() {
 }
 
 #[test]
-fn without_a_cast_line_the_same_landing_still_opens_nothing() {
+fn without_a_cast_line_the_unique_self_buff_has_an_unknown_source() {
     let active = active_after(&[
         r#"{"kind":"buffApply","seq":1,"ts":4000,"raw":"a","target":"self","spell":"Jaxan's Jig o' Vigor","illusion":false,"durationMs":18000,"candidates":[{"name":"Jaxan's Jig o' Vigor","durationMs":18000,"illusion":false}]}"#,
     ]);
-    assert_eq!(active.as_array().map(Vec::len), Some(0), "{active}");
+    assert_eq!(active.as_array().map(Vec::len), Some(1), "{active}");
+    assert_eq!(active[0]["caster"], "Unknown source");
+    assert!(active[0].get("castName").is_none());
 }

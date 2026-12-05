@@ -183,6 +183,15 @@ import { COLUMN_CORRECTIONS } from './spellCorrectionsColumns'
  * are followed by the replacement shape within 12 s.
  */
 const HAND_DERIVED_CORRECTIONS: readonly SpellCorrection[] = [
+  {
+    spells: ['Shield of Lava'],
+    field: 'msgCastOnYou',
+    from: 'You are enveloped in lava.',
+    to: 'You are enveloped by lava.',
+    attribution: 'cast',
+    evidence:
+      'Nullywully log, 2026-11-06: 12:45:49 You begin casting Shield of Lava V.; 12:45:51 You are enveloped by lava. The catalog text You are enveloped in lava. occurs zero times in the log. Preposition drift (in -> by), attributed by the preceding own cast; no duration or other message changes.'
+  },
   // --- the reported defect, and its family: `in a swarm` -> `by a swarm` -------------------------
   {
     spells: ['Creeping Crud', 'Drifting Death', 'Drones of Doom', 'Stinging Swarm'],
