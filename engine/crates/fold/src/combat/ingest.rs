@@ -833,6 +833,8 @@ fn fold_damage_analytics(
         if proc {
             agg.procs.add_spell_proc(&SpellProcFold {
                 spell: &spell,
+                ts: ev.ts,
+                target: ev.target,
                 side: ProcSide::Damage,
                 amount: Some(ev.amount),
                 active,
@@ -874,6 +876,8 @@ fn fold_heal_analytics(st: &mut EngineState, ev: &HealLine<'_>, over_time: bool)
     fold_both(st, ev.ts, |agg, active| {
         agg.procs.add_spell_proc(&SpellProcFold {
             spell,
+            ts: ev.ts,
+            target: ev.target,
             side: ProcSide::Heal,
             amount: Some(amount),
             active,
