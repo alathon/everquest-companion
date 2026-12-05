@@ -2,6 +2,7 @@
 // in the game folder are character files. Pure: the caller does the disk work. The format is in
 // docs/community/plans/2026-11-20-macro-editor.md, "What the game stores".
 
+import { characterStem } from '../characterFileName'
 import type { CharacterFile, GameMacro, MacroBody } from './types'
 
 /** A `LineN` past this is not a macro line; it guards the array a stray number would make. */
@@ -129,5 +130,5 @@ export function pickCharacterFiles(names: readonly string[]): CharacterFile[] {
 
 /** The key a character file's chosen set is remembered under. */
 export function characterFileKey(f: Pick<CharacterFile, 'character' | 'server' | 'loadout'>): string {
-  return `${f.character}_${f.server}_lo${String(f.loadout)}`.toLowerCase()
+  return `${characterStem({ name: f.character, server: f.server })}_lo${String(f.loadout)}`.toLowerCase()
 }

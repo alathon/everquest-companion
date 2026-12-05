@@ -6,19 +6,27 @@
 // of the catalog's 601 faction quests do both), so "no loss at all" finds almost nothing. What
 // the player can answer, and the catalog cannot, is which losses they do not mind: Riptide
 // Goblins, Butcherblock Bandits, a rival city's rogue guild. The player marks those factions
-// DON'T CARE, and a quest is CLEAN when every loss its page states lands on one of them.
+// DON'T CARE, and a quest is CLEAN when every loss its page states lands on one of them (or, below,
+// on a faction that cannot cost them anything).
 //
 // A quest whose page states NO faction effect is never clean: silence is not a receipt (the
 // home-zone candidates' rule in factionQuests.ts), so the clean filter leaves them out.
 
+//
+// SINCE 2026-12-04 THE RULE IS THE KILLS' ONE (owner via the coordinator: "quests' 'No loss I care about' uses
+// the kills' rule too"): a loss is free when the faction is marked don't care, is not in the faction dump, or
+// already sits at the bottom (-2000), because none of those can cost the player anything. The predicate is
+// shared/factionKills.ts `careReader`, one for quests and kills alike; this file only applies it to a receipt.
+
+import type { CareOf } from '@shared/factionKills'
 import type { FactionQuestRef, ReceiptHit } from './factionQuests'
 
-/** The losses on a quest's receipt that land on a faction the player has NOT marked don't-care. */
-export function caredLosses(ref: FactionQuestRef, dontCare: ReadonlySet<string>): ReceiptHit[] {
-  return ref.hits.filter((h) => !h.up && !dontCare.has(h.key))
+/** The losses on a quest's receipt that cost the player something (`careReader`: tone 'loss'). */
+export function caredLosses(ref: FactionQuestRef, care: CareOf): ReceiptHit[] {
+  return ref.hits.filter((h) => !h.up && care(h.name).tone === 'loss')
 }
 
 /** Clean: the page states a receipt, and nothing on it costs a faction the player cares about. */
-export function isCleanQuest(ref: FactionQuestRef, dontCare: ReadonlySet<string>): boolean {
-  return ref.hits.length > 0 && caredLosses(ref, dontCare).length === 0
+export function isCleanQuest(ref: FactionQuestRef, care: CareOf): boolean {
+  return ref.hits.length > 0 && caredLosses(ref, care).length === 0
 }

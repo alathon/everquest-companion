@@ -1,6 +1,7 @@
 import { existsSync } from 'fs'
 import { join } from 'path'
 import type { CharacterRef } from '../../shared/types'
+import { characterStem } from '../../shared/characterFileName'
 import { charactersIn, newestCharacterIn, parseLogName } from './characterLogs'
 import { clearEqDiscoveredRoot, getEqDiscoveredRoot, getEqInstallDir, setEqDiscoveredRoot } from '../store'
 import {
@@ -300,7 +301,7 @@ export { parseLogName }
 
 /** Stable id for a character (used to key per-character progress). */
 export function characterId(c: CharacterRef): string {
-  return `${c.name}_${c.server}`.toLowerCase()
+  return characterStem(c).toLowerCase()
 }
 
 /** All detected character logs, most-recently-played first. */

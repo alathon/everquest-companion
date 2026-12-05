@@ -19,6 +19,7 @@ import type { QuestPageActions } from './QuestPage'
 import type { QuestLinks } from './questPlaces'
 import { QuestPlanChips, QuestPlanConflicts, QuestPlanStatCards, QuestStillToGet } from './QuestPlanParts'
 import { QuestWhatToDo } from './QuestWhatToDo'
+import { QuestPlanSellWarnings } from './QuestPlanSellWarnings'
 
 export interface QuestPlanPageProps {
   data: QuestTabData
@@ -117,6 +118,7 @@ export function QuestPlanPage(p: QuestPlanPageProps): JSX.Element {
         <>
           <QuestPlanStatCards stats={summary.stats} />
           <QuestPlanConflicts conflicts={summary.conflicts} name={(page) => data.byPage.get(page)?.name ?? page} />
+          <QuestPlanSellWarnings graph={rg.graph} plan={plan} data={data} onOpenItem={p.links.onOpenItem} />
           <QuestWhatToDo
             title={PLAN_TITLE}
             graph={rg.graph}

@@ -17,11 +17,12 @@
 // the moment the game writes it. A missed notification (a network drive, an editor's rename),
 // the case that once argued against `fs.watch` alone, is caught by the slow poll instead.
 
-import { readFile, readdir, stat } from 'node:fs/promises'
+import { readdir, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { watch, type FSWatcher } from 'chokidar'
 import { IPC } from '../shared/ipc'
 import { parseMapShown, pickUiIni } from '../shared/gameMapIni'
+import { readGameText } from './gameTextFile'
 import { resolveActiveCharacter } from './log/config'
 import { getOverlayWindow } from './windows'
 
@@ -95,10 +96,12 @@ async function read(live: () => boolean): Promise<void> {
   }
   const m = (await stat(file)).mtimeMs
   if (m === known) return
-  const text = await readFile(file, 'latin1')
+  const read = await readGameText(file)
+  // A failed read throws as readFile did: the look's catch keeps the last answer.
+  if (!read.ok) throw new Error(`UI file: ${read.problem}`)
   if (!live()) return
   mtime = m
-  shown = parseMapShown(text)
+  shown = parseMapShown(read.text)
 }
 
 /** Settles with `p`, or after LOOK_TIMEOUT_MS having called `giveUp`. */

@@ -842,6 +842,28 @@ Traps
   shared list (owner 2026-12-02). Trap: the old machine key `eq.factionsDontCare` is FROZEN: read
   only by the one-time migration (to the characters known at the first run, stamped in
   `eq.factionsDontCare.migrated`), never written, never deleted; do not bring back a fallback to it.
+- Factions, ways to raise (2026-12-04, owner chose the mockup's B "with a BOTH or ALL option"): an opened row
+  is `FactionRaisePanel.tsx`: the switch All | Quests N | Kills N (All first, default; one choice for the tab,
+  localStorage `eq.factions.raiseView`) over `shared/factionRaiseWays.ts` `RAISE_WAYS`. Law: a new way (shop
+  items) is one entry in `RAISE_WAYS` plus one in the panel's `SECTIONS`; never a second switch or a per-way flag.
+  The quests that cost the faction are `FactionCostsFold` (shut by default) under the Quests section.
+- Factions, kills: ONE kill reading, shared with the Quests tab's "How to raise" fold
+  (`shared/quests/questFactionRaise.ts` `raiseKillsOf` / `raiseKillIndex` / `byRaiseBest` / `onePerName`); each
+  reader only says what a cost is (fold: a faction the plan needs; Factions tab: `factionKills.ts careReader`:
+  in the dump, not Ignored, above -2000). Never copy the ranking into a third reader. Families are the mob page's
+  `|race` (`mobRaces.json`, folded by `raceFamilyKey`; no race = a family of one under the mob's name, never a
+  name-word guess). The tab loads the mob catalog on open (`useFactionKills.ts`); the index is kept per catalog
+  and `metVersion()`; closed rows count with `factionKillCount` (no sort), which a unit test pins equal to the
+  table's row count. Sort keys `eq.factions.kills.sort`, `eq.factions.killMobs.sort` (null = best order).
+- Trap (2026-12-04, measured 2026-12-04 in the hidden window): a list of `whiteSpace: nowrap` spans whose ", "
+  separator sits INSIDE each span has no break point at all; inside the faction table's expanded cell it widened
+  the whole table to 1,780 px in a 1,092 px pane. Keep the separator outside the nowrap span (FactionReceipt and
+  the kill side cells do).
+- Factions, "No loss I care about" (2026-12-04, owner via the coordinator): ONE predicate, `careReader`
+  (shared/factionKills.ts), built once in the controller and handed to the quest filter (`WorkFilters.care`),
+  the receipts (`ReceiptLinks.care`) and the kills. Free = marked Ignore (past spelling, `isIgnored`), not in the
+  dump, or at -2000. Never test `dontCare.has` for a cost again; the marks set stays for the Ignore column, its
+  sort and the toggles. "Around my level" is remembered (`eq.factions.aroundLevel`, `aroundOnOf`).
 - Achievements: the view id stays `slayer`. `achievements:book` is read on demand and never stored. Mob race
   from the wiki `|race` field (`scripts/gen-mob-races.mts`), mob factions likewise
   (`gen-mob-factions.mts`). Open: `Obtain <Item>` lines link nowhere; picks are per machine, not
@@ -2550,6 +2572,52 @@ Traps
 - e2e: the three moments, the overlay's count, the Status section, the Event log lines and the
   silent seed are steps of `tests/e2e/quest-overlay.e2e.mts`.
 - A main window reload clears the quest item lines while the engine's Event log rows stay (dev only).
+
+## Quest Plan Sell warning (outside PR #21; requirements/quests.md) — built 2026-12-04, not seen in game
+
+- What: the Plan page warns when an item an unfinished step needs (held ones included) is set to
+  Sell in the active character's saved /advl filters, `<EQ root>/userdata/LF_<Character>_<server>.ini`.
+  Read only; the app never writes this file (an auto fix is the owner's call, not built).
+- The file (owner's `LF_Drywrought_oggok.ini`, 2026-12-04): no sections despite `.ini`; header
+  `#ITEM_ID^FILTER_ID^ICON_ID^ITEM_NAME`, `^`-separated rows, CRLF. FILTER_ID 4 = Sell is INFERRED
+  (its 123 rows are vendor trash), not confirmed in game: `LOOT_FILTER_SELL` in `shared/lootFilters.ts`
+  is the one place it lives. 1, 2, 3 are seen there and not interpreted; never state their meanings.
+- LAW (owner: "Don't show if nothing to warn"): the box exists only when there is a warning. No
+  all-clear line, no "checking" line, no box for a missing/unreadable/invalid file (main logs
+  those once per key in `ipc/lootFilters.ts`). Unread rows are a note inside a shown box only.
+- LAW (owner: "no flickering or wasted CPU cycles ... don't need to be checking it constantly"):
+  no focus listener, no timer, no watch. `useLootFilters` asks on mount (the Plan page shown) and
+  on an `onCharacter` push; keeps the last answer module-wide so a re-shown page draws at once;
+  sets nothing when `lootFilterResultKey` is unchanged; a failed ask keeps what is shown. An
+  `onCharacter` push for the same character (a rebuild) does not hide the box.
+- Main: one stat per ask (`findGameFile`), read and parse only when mtime or size changed
+  (`LootFilterMemo`); sends only the Sell names. A stat on show was chosen over `fs.watch`: no
+  handle held all session, no wake-ups for the game's other `userdata` writes, nothing while the
+  page is closed.
+- Names join by `questCountKey` (`questFilterWarnings.ts`), so `+N` merged names and punctuation
+  variants meet the plan's spelling. Needs come from the existing `questPlanItemNeeds`.
+
+## Game files: one name helper, one reader (2026-12-04, owner on PR #21)
+
+- Owner: "we should have a shared function for identifying filenames for characters on servers
+  already. Also we need a standard way to read INI files; we shouldn't be rolling our own reader
+  code every new file."
+- Names: `shared/characterFileName.ts`. `characterStem` (`<Character>_<server>`),
+  `characterFileName(c, prefix, suffix)` (null when a part holds a dot, separator or is empty:
+  read nothing), `matchFileName` (case folded; two spellings = 'ambiguous', never guessed). On it:
+  `characterId` (log/config.ts), `characterFileKey` (macros/socials.ts), `pickUiIni` (gameMapIni.ts),
+  the loot filter reader.
+- Reading: `main/gameTextFile.ts`. `findGameFile(root, ...segments)` (exact path first, a
+  case-folded `readdir` walk only when missing; returns an mtime/size stamp), `readGameText(path, max)`
+  (4 MiB default cap checked before and during the read; Latin-1, UTF-8 behind a BOM), `sameStamp`.
+  No Electron import (tests use a temp folder). On it: the loot filter reader, `gameMapWatch.ts`.
+- Not moved yet (follow-ups, each needs its own care): the macro and spell set readers
+  (`ipc/macros.ts`, `ipc/spellSetFiles.ts`) need the raw bytes for their sha256 stamps and
+  backups (a `readGameBytes` beside `readGameText`); `spellIds.ts` and `gapSpellFacts.ts` read
+  client files that may pass 4 MiB (measure first); the "game folder = two up from the log"
+  `gameFolder()` is duplicated in `ipc/macros.ts`, `ipc/spellSetFiles.ts` and `gameMapWatch.ts`;
+  `pickCharacterFiles` and `parseLogName` parse names with their own patterns; an INI section
+  reader shared by `parseMapShown`, `parseSocials`, `parseSpellSets` and `parseHotbarSlots`.
 
 ## Popups stay inside the window (owner rule, 2026-12-03, standing; requirements/item-hover-cards.md)
 
