@@ -1229,6 +1229,26 @@ Traps
 
 ## Gaps tab (was gaps-tab, gaps-item-facts, gaps-all-characters, gaps-overlay)
 
+- 2026-12-04 An item an NPC hands over for a keyword (owner, of Librarian Kesler's books; MEASURED.md
+  "Items an NPC hands over for a keyword"). The game prints no give line, so `shared/gapNpcGifts.ts`
+  `withNpcGifts` pairs, in the renderer (`useGapsData.ts joinedSnap`, every live visit, before forced
+  quests take theirs): an Items row whose FIRST kind is `appraised` or `offered` and no `questFacts.givenBy`,
+  with the snapshot's `talks` (gaps_exchanges.rs), by the words its name shares with a say answered
+  within 5 s, GIFT_MS (10 min) or less before `row.first`; then by time to a hand-over answer. No engine
+  change. Laws: a say to the NPC the item was later handed to is no gift of it (turn-ins), unless the
+  answer names the item as a hand-over; the lead-in is each earlier say whose answer holds the next one's
+  words. Served as `npcGift` (read through `npcGiftOf`; `GapRow` is at its size bar). The page writes
+  it under `|dropsfrom` (`zoneBlocks` given lines, after the zone's droppers): `* [[NPC]] - Gives it to
+  you when you say "lead-in", then "keyword"`; its zone dates the page and adds no zone category (the
+  wiki's Sealed Sack page). Filled in, never behind a confirm (owner); the details say "From your log,
+  check before saving" with Remove / Put back (`NpcGiftNote.tsx`, `GapEdit.noGiver`, kept by Reset).
+  Traps: `visits` hold only the newest 200 and not the ones a task step claimed (a quest's give line
+  names the giver anyway); a `held` row (inventory export) gets nothing, the export's time is not the
+  item's; All characters pairs only the attached character's visits. Not sent to the drop database (no
+  field for it). Lines: `tests/npcGiftLines.mts` (the scrub drops every quoted line, so no `.log`
+  fixture); e2e `npc-gifts`. Open, on the owner's word: a KNOWN item page that lacks its giver (an
+  Update row, as `dropsFromUpdate` does for loot); the older `You have been given:` giver still writes
+  `|notes` (itemQuestFacts.ts, the 2026-10-22 format), not `|dropsfrom`.
 - 2026-11-29 Publish to wiki (plans/2026-11-29-gaps-publish.md): `shared/wikiPublish.ts planPublish` decides from a fresh read; `main/wikiEdit/` sends. Laws: nothing written without the Publish click on a current review (one publish per review, its exact text, same account, under 30 min); createonly or nocreate + baserevid, never both; a refusal stops, never retried; a lost answer re-reads the page. Updates only fill EMPTY mob template fields (`mergeMobPage`); a page that exists is refused for every other row until P3. The Bot password is read from `wiki-observations.json` and never written by Publish. Tests send zero requests (fake fetch).
 - 2026-11-29 (audit 2026-11-29 #10, #12): a fight tier joined across logs or characters
   (`mergeGaps.ts joinFight`) keeps one side's median HP, the side whose median rests on more whole
@@ -4868,7 +4888,8 @@ only: no engine, parser, protocol, network or dependency change.
   vial's own page states no recipe (an Enchanter spell makes it). Its Where cell now says
   `CRAFTED_NO_RECIPE_TEXT` with its wiki page (`RecipePanel.CraftedGapLine`, by
   `shared/tradeskillWiki.craftedWithoutRecipe`: a source word holding "crafted" and no
-  `byItem` entry). Measured 2026-12-04 (`tests/tradeskillWiki.test.mts` prints the list): 36 of
+  `byItem` entry; since `tradeskill-sources-1204` only when nothing else accounts for it, next
+  section). Measured 2026-12-04 (`tests/tradeskillWiki.test.mts` prints the list): 36 of
   the 349 materials some recipe line calls Crafted, in 165 lines of 144 recipes: 16 with no wiki
   page in our data (15 Unfired Idols, Hardened Lizard Hide), 12 whose page lists no recipe
   (several are merchant-sold: Empty Vial, Cork, High Quality Firing Sheet, Neriak Nectar, Coldain
@@ -4891,6 +4912,40 @@ only: no engine, parser, protocol, network or dependency change.
 - Tests: `tests/tradeskillPlanTrail.test.mts` (the trail's parse and cap). e2e:
   `tradeskillPlanSteps.mts` `stepRecipeButton` (spec `tradeskills-log`): the head has no button;
   the tree's first one opens that material's plan; Back names and returns to the plan.
+
+### A spell, a merchant or nothing: materials no recipe makes (2026-12-04, branch `tradeskill-sources-1204`; requirements/skills-tab.md)
+
+- Owner: "you still haven't fixed the Vial of Distilled Mana, but you tell me it's crafted". The
+  recipe page's "Crafted" is that page's word, not a fact about the material: when no recipe in
+  the book makes it and something else accounts for it, the Where cell leaves Crafted out of the
+  words and says the other thing. Order under the words: spell line, Bought from line, gap line,
+  then drops, forage, paid, guide, tips (`RecipePanel.WhereCell`, lines in `MaterialOrigin.tsx`).
+- Spells: main joins `appSpellDb().spells` (corrections and removals applied) into the book
+  (`main/tradeskillBook.ts` third argument, `shared/tradeskillSpells.ts` `summonIndex`): an effect
+  `Summon Item: <item>( x N)?`, keyed by `wornKey` like the materials, casters from
+  `parseSpellClasses`; a spell no class states a level for (NPC only) is left out; one name once;
+  lowest level first. `BookMaterial.spells`; 29 materials on the committed data. Shown for EVERY
+  summoned material, called Crafted or not ("Made by spell(s): <name> (<Class>, level N), ...").
+  The name is `SpellTooltip` (card on hover, the spell page on click, Back returns).
+- Merchants: only for a material called Crafted that no recipe makes (`craftedWithoutRecipe`), the
+  mob catalog's `sells` (`shared/tradeskillMerchant.ts` `sellerIndex`/`itemSellers`, by the item's
+  name and book key), cut to 4 and era-filtered by `materialDrops` like drops. All out of era: "Bought
+  from a merchant: N out of era, hidden". Not shown for ordinary Bought materials (not asked).
+- The verdict is `shared/tradeskillWiki.ts` `materialOrigin` / `craftedVerdict`: elsewhere = spells,
+  merchants (any era), drops (the Loot page's join, any era) or forage. Elsewhere: words without any
+  word holding "crafted", no gap line. Nothing: the wiki's words and the gap line. A material a
+  recipe makes keeps its words untouched.
+- Shopping list: a `spell` Where kind after the guide's merchant, before drops; sorts third.
+- Measured 2026-12-04 (`tests/tradeskillWiki.test.mts` prints both lists): of 36 materials called
+  Crafted with no recipe, 5 spell-made, 7 bought (Coldain Velium Temper, Cork, Empty Vial, High
+  Quality Firing Sheet, Neriak Nectar, Small Brick of Adamantite, Small Piece of Ore), 3 dropped
+  (Large and Small Brick of Velium, Small Piece of High Quality Ore), 21 keep the gap line.
+- Wiki data seen, not fixed (owner ruling: reported, not patched): the Mass Imbue Ivory page's effect
+  summons Imbued Amber, so Imbued Amber lists it and Imbued Ivory does not; Imbue Sapphire's page
+  states Shaman twice.
+- e2e: `tradeskillPlanSteps.mts` `checkSpellMade` (spec `tradeskills-log`, Fleeting Quiver's tree):
+  the spell row has a spell link, no gap line, no recipe button; the link opens `spell-page` for
+  that spell and its Back returns to the plan.
 
 ## Tradeskill guides as data (fork #6, requirements/skills-tab.md)
 
@@ -6391,8 +6446,8 @@ test that failed before the fix.
 - **Scores are the pet's, never the player's role weights** (`PET_WEIGHTS`, shared/pets/petScore.ts).
   Damage = damage per pet round over a bare pet: (fist x (1 + rank/10) + ratio x 28 one hand or x 42.5
   two hand + dual wield x off-hand ratio x 28) x (1 + STR/ATK/DEX percent) x (1 + highest haste). Pure
-  armor scores 0 there, so the plan never picks it "for damage"; a spare slot takes the best Tank item,
-  marked Filler, outside the damage total. Mana stats count only for a pet that casts.
+  armor scores 0 there, so the plan never picks it "for damage"; a spare slot is left as it is (no tank
+  filler since 2026-12-04). Mana stats count only for a pet that casts.
 - **Pet slots are any slot:** N = 4 + MAG 3, BST 3, NEC 2, ENC/DRU/SHM 1 (max 12) items; each wear slot
   holds one (two for ear, wrist, finger: the guide's "two earrings, two wrist items"); a two-hander takes
   both hands; one-hand weapons pair. Dual wield start levels per pet: `DUAL_WIELD_FROM` (rev 201842).
@@ -6418,6 +6473,13 @@ test that failed before the fix.
   only once it is claimed (`/pet leader`, a Master tell, a pet buff landing). `combat/mod.rs` sits at
   its factoring ceiling, so the snapshot field is put by `ownpets::put_own_pets` in one line.
 - **Pets is "(beta)"** in the nav (`BETA_VIEWS`, owner 2026-12-04).
+- **TRAP, fixed 2026-12-04 (owner: "WORSE pet damage"): never pick an item alone before the set.** Worn
+  haste does not stack, so a weapon's haste is worth nothing beside a hastier belt; the first plan chose
+  the weapon alone (Monsoon +10, 46% haste, over Fangol +10) and the set lost 23. `petPlan` now climbs
+  from the pet's current gear (`currentPicks`) and from a greedy guess, scoring the whole set on every
+  move, and keeps the better, so it never scores below the pet's gear. A swap must add `MIN_SWAP_SHARE`
+  (1%) at least; an add into an empty pet slot takes any real gain. Damage mode adds no tank filler.
+  The card's Score and vs now are each pick's share of the set, never its value alone.
 
 ## Dungeon Crawl kill tracker (2026-12-04, branch `dc-kill-tracker-1204`; requirements/dungeon-crawl-kills.md)
 

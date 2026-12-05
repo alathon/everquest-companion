@@ -34,6 +34,7 @@ import { formatDate } from '../../lib/formatDate'
 import { mergeItemSources, sourcesFor } from '../../lib/itemSources'
 import { useMetVersion } from '../../lib/useMetInLog'
 import { useFacts } from './benchFacts'
+import { SpellMadeLine } from './MaterialOrigin'
 import { GuideSourceLine, PaidLine } from './MaterialWhere'
 import { useCombines } from './routeMemory'
 import { ItemLabel, MobLink, ZoneList, recipeAskOf } from './tradeskillLinks'
@@ -101,6 +102,7 @@ function WhereCell({ line }: { line: ShoppingLine }): JSX.Element {
   const { where } = line
   if (where.kind === 'paid') return <PaidLine ingredient={{ name: line.name, key: line.key }} />
   if (where.kind === 'guide') return <GuideSourceLine source={where.source} />
+  if (where.kind === 'spell') return <SpellMadeLine spells={where.spells} />
   if (where.kind === 'found') return <FoundLine where={where} />
   return (
     <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }} data-testid="tradeskill-shopping-where">
@@ -147,8 +149,8 @@ const SHOP_SORT: ColumnSortSpec<ShopCol> = {
   natural: namesUpNumbersDown<ShopCol>(['material', 'where'])
 }
 
-/** The Where column by the kind of fact it shows, strongest first: bought, the guide, drops, then the rest. */
-const WHERE_ORDER: Readonly<Record<ShoppingWhere['kind'], number>> = { paid: 0, guide: 1, found: 2, made: 3, enchant: 4, words: 5, none: 6 }
+/** The Where column by the kind of fact it shows, strongest first: bought, the guide, a spell, drops, then the rest. */
+const WHERE_ORDER: Readonly<Record<ShoppingWhere['kind'], number>> = { paid: 0, guide: 1, spell: 2, found: 3, made: 4, enchant: 5, words: 6, none: 7 }
 
 function shopValue(line: ShoppingLine, key: ShopCol): SortValue {
   if (key === 'material') return line.name

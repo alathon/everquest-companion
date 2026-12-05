@@ -20,7 +20,7 @@ import { type JSX, useMemo, useState } from 'react'
 import { Box, Button, IconButton, Paper, Stack, Typography } from '@mui/material'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import { dropCap, materialDrops, recipeFacts, sourceWords, type BookIngredient, type BookRecipe, type LadderState } from '@shared/tradeskillBook'
+import { dropCap, materialDrops, recipeFacts, type BookIngredient, type BookRecipe, type LadderState } from '@shared/tradeskillBook'
 import {
   guideMaterialTail,
   guideMaterialsFor,
@@ -35,7 +35,6 @@ import { combinesHeld, heldKnown } from '@shared/tradeskillHeld'
 import { bareRecipeText, madeBy, needQty } from '@shared/tradeskillPicked'
 import { haveSourceText, logCountsInUse, recipeHistory } from '@shared/tradeskillHistory'
 import { haveLookup } from '@shared/tradeskillMaterials'
-import { CRAFTED_NO_RECIPE_TEXT, craftedWithoutRecipe } from '@shared/tradeskillWiki'
 import { formatDate } from '../../lib/formatDate'
 import { mergeItemSources, sourcesFor } from '../../lib/itemSources'
 import { Tooltip } from '../../lib/Tooltip'
@@ -43,6 +42,7 @@ import { useMetVersion } from '../../lib/useMetInLog'
 import { EraChip } from '../planner/PlannerChips'
 import { FactsProvider, useFacts, type BenchFacts } from './benchFacts'
 import { DEPTH_INDENT, GRID_SX, NAME_INDENT, NUMBER_SX, OPEN_COL, ROW_SX, WHERE_SX, nameCell } from './materialGrid'
+import { CraftedGapLine, SellersLine, SpellMadeLine, useMaterialOrigin } from './MaterialOrigin'
 import { GuideSourceLine, GuideTipLines, Have, MATERIAL_LINE, PaidLine } from './MaterialWhere'
 import { CanMakeChip, StateChip } from './RecipeTable'
 import { NoticeChip, RecipeYou } from './RecipeYou'
@@ -113,33 +113,23 @@ export function OpenToggle({ open, name, onToggle }: { open: boolean; name: stri
 }
 
 /**
- * The wiki calls the material Crafted but no recipe in the book makes it (a spell makes it, its
- * page lists none, or there is no page): said under the source words, with its wiki page, so the
- * missing recipe button has its reason and a player who knows can add the recipe.
- */
-function CraftedGapLine({ ingredient }: { ingredient: BookIngredient }): JSX.Element | null {
-  const { index } = useFacts()
-  if (!craftedWithoutRecipe(index, ingredient)) return null
-  return (
-    <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }} data-testid="tradeskill-crafted-no-recipe">
-      {CRAFTED_NO_RECIPE_TEXT} <WikiPageLink recipe={{ item: ingredient.name }} />
-    </Typography>
-  )
-}
-
-/**
- * Where a material comes from: the wiki's words, drops and forage, the player's last purchase,
- * the recipe guide's merchant, and the leveling guide's tips. `own` is the guide's line for this very recipe, when the
- * materials themselves are the guide's; otherwise the guide's merchant for the item, if it has one.
+ * Where a material comes from: the wiki's words, the spells that summon it, the merchants that
+ * stock a material called Crafted that no recipe makes (MaterialOrigin.tsx), drops and forage, the
+ * player's last purchase, the recipe guide's merchant, and the leveling guide's tips. `own` is the
+ * guide's line for this very recipe, when the materials themselves are the guide's; otherwise the
+ * guide's merchant for the item, if it has one.
  */
 export function WhereCell({ ingredient, own }: { ingredient: BookIngredient; own?: GuideMaterialLine }): JSX.Element {
   const { guides } = useFacts()
-  const words = sourceWords(ingredient)
+  const origin = useMaterialOrigin(ingredient)
+  const words = origin.verdict.words
   const guide = own?.source ?? locatedSource(guides, ingredient.key)
   return (
     <Box sx={{ minWidth: 0 }}>
       {words !== '' && <Typography variant="body2">{words}</Typography>}
-      <CraftedGapLine ingredient={ingredient} />
+      <SpellMadeLine spells={origin.spells} />
+      <SellersLine sellers={origin.sellers} />
+      <CraftedGapLine ingredient={ingredient} gap={origin.verdict.gap} />
       <DropsLine ingredient={ingredient} />
       <ForageLine ingredient={ingredient} />
       <PaidLine ingredient={ingredient} />

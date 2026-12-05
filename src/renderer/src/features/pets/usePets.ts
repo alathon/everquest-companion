@@ -3,14 +3,14 @@
 // loadout, the level, the pet spell ranks the log saw, and the tab's saved choices. The
 // derivations are in shared/pets/.
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { CharacterSnap } from '@shared/types'
 import type { PetGearRead } from '@shared/characterTypes'
 import type { ClassAbbr } from '@shared/classCombo'
 import { observedRankRow } from '@shared/spellRanks'
 import type { PetFamilyId } from '@shared/pets/petFacts'
 import type { PetMode } from '@shared/pets/petScore'
-import { defaultPetTypes, loadoutClasses, newerPetGear, petSetup, sanitizePetGear, sanitizePetTypes, type PetSetup } from '@shared/pets/petSetup'
+import { defaultPetTypes, loadoutClasses, loadoutSince, newerPetGear, petSetup, sanitizePetGear, sanitizePetTypes, type PetSetup } from '@shared/pets/petSetup'
 import { gearByKey, petWornRows, storageCandidates, type PetCandidate, type PetWornRow } from '@shared/pets/petPlan'
 import { ownedProcGems, type OwnedProcGem } from '@shared/pets/petProcs'
 import { useModule } from '../../lib/useModule'
@@ -41,6 +41,10 @@ export interface PetsData {
   pets: OwnPet[]
   level: number | null
   mine: ClassAbbr[]
+  /** when the loadout those classes come from began (the class detection's current interval), or null */
+  mineSince: number | null
+  /** your observed rank number of a spell line (the cast line's suffix), or undefined */
+  rankOf: (spell: string) => number | undefined
   gear: PetGearRead | null
   worn: PetWornRow[]
   storage: PetCandidate[]
@@ -122,10 +126,8 @@ export function usePets(): PetsData {
   const picked = useMemo(() => sanitizePetTypes(parse(typesRaw)), [typesRaw])
   const types = picked ?? defaultPetTypes(mine, level)
   const typesKey = types.join(',')
-  const setup = useMemo(
-    () => petSetup(typesKey ? (typesKey.split(',') as PetFamilyId[]) : [], mine, level, (spell) => observedRankRow(ranks, spell)?.rank),
-    [typesKey, mine, level, ranks]
-  )
+  const rankOf = useCallback((spell: string) => observedRankRow(ranks, spell)?.rank, [ranks])
+  const setup = useMemo(() => petSetup(typesKey ? (typesKey.split(',') as PetFamilyId[]) : [], mine, level, rankOf), [typesKey, mine, level, rankOf])
   const [tank, setTank] = useBoolPref('eq.pets.tankMode', false)
   const [includeWorn, setIncludeWorn] = useBoolPref('eq.pets.includeWorn', false)
   return {
@@ -133,6 +135,8 @@ export function usePets(): PetsData {
     pets,
     level,
     mine,
+    mineSince: loadoutSince(combo),
+    rankOf,
     gear,
     worn,
     storage,

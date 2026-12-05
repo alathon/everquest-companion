@@ -5,16 +5,18 @@
 // - The expansion is tradeskillMaterials.ts: a made or enchanted material the player lacks rolls
 //   up to what it takes in turn, and one held stock serves every place a material is used.
 // - Where, strongest first: the player's last merchant and price (the log), else the recipe
-//   guide's merchant with zone and loc, else where it drops or is foraged, else the wiki's words.
+//   guide's merchant with zone and loc, else the player spells that summon it, else where it drops
+//   or is foraged, else the wiki's words.
 // - The total is stated only when every material still to buy has a price in the log. One missing
 //   price and there is no total: the list names what has none.
 // - The copied text is plain text, one material per line.
 
 import type { ItemSource } from './itemSources'
-import { materialDrops, type BookRecipe, type MaterialDrops } from './tradeskillBook'
+import { materialDrops, type BookRecipe, type BookSpell, type MaterialDrops } from './tradeskillBook'
 import { locatedSource, type GuideSource } from './tradeskillGuide'
 import { expandMaterials, type MaterialFacts, type NeedLine } from './tradeskillMaterials'
 import { lastPaid, ppText, type LastPaid } from './tradeskillMoney'
+import { spellMadeText } from './tradeskillSpells'
 
 export interface ShoppingFacts extends MaterialFacts {
   /** A material's drop sources, by its key: the Loot page's own join, handed in by the screen. */
@@ -27,6 +29,7 @@ export interface ShoppingFacts extends MaterialFacts {
 export type ShoppingWhere =
   | { kind: 'paid'; paid: LastPaid }
   | { kind: 'guide'; source: GuideSource }
+  | { kind: 'spell'; spells: readonly BookSpell[] }
   | { kind: 'found'; drops: MaterialDrops; forage: readonly string[]; forageNote?: string }
   | { kind: 'made'; recipe: BookRecipe; combines: number }
   | { kind: 'enchant'; bar: string }
@@ -81,6 +84,8 @@ function boughtWhere(facts: ShoppingFacts, line: NeedLine): ShoppingWhere {
   if (paid !== null) return { kind: 'paid', paid }
   const guide = line.guide ?? locatedSource(facts.guides, line.key)
   if (guide !== null) return { kind: 'guide', source: guide }
+  const spells = facts.index.materials.get(line.key)?.spells ?? []
+  if (spells.length > 0) return { kind: 'spell', spells }
   const found = foundWhere(facts, line)
   if (found !== null) return found
   return line.sources.length === 0 ? { kind: 'none' } : { kind: 'words', text: line.sources.join(', ') }
@@ -167,6 +172,8 @@ export function whereText(where: ShoppingWhere): string {
       return paidWords(where.paid)
     case 'guide':
       return `Guide: ${guideWords(where.source)}.`
+    case 'spell':
+      return `${spellMadeText(where.spells)}.`
     case 'found':
       return foundWords(where)
     case 'made':

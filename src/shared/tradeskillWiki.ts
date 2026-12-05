@@ -12,14 +12,20 @@
 //               line that repeats "the wiki lists no materials" (seen on Fleeting Quiver).
 //   crafted     a material a recipe's wiki page calls Crafted (its source words) that no recipe
 //               in the book makes (owner, 2026-12-04: "why does Vial of Distilled Mana not show
-//               the craft icon?"). Its name then has no recipe button, and its Where cell says
-//               the recipe is not in our data, with its wiki page. Measured 2026-12-04: 36 of the
-//               349 materials some recipe line calls Crafted (165 lines in 144 recipes): 16 have
-//               no wiki page in our data (15 Unfired Idols, Hardened Lizard Hide), 12 have a page
-//               that lists no recipe (Empty Vial, Cork, Small Piece of Ore ...; several are sold
-//               by merchants), 5 are made by a spell (the four Vials of Mana, Enchanted Platinum
-//               Bar: "Crafted, Summoned"), and 3 have a recipe on their page in a layout the item
-//               parser does not read (Vodka, Dark Green Dye, Words of Wealth).
+//               the craft icon?"). Its name then has no recipe button. Where something else says
+//               where it comes from, the cell says that and leaves the word Crafted out (owner,
+//               2026-12-04: "you still haven't fixed the Vial of Distilled Mana, but you tell me
+//               it's crafted"): "Made by spell: Distill Mana (Enchanter, level 38)"
+//               (tradeskillSpells.ts), "Bought from <merchant>" (tradeskillMerchant.ts
+//               `itemSellers`), or its drops and forage. Only a material nothing else accounts
+//               for says the recipe is not in our data, with its wiki page (`craftedVerdict`).
+//               Measured 2026-12-04: 36 of the 349 materials some recipe line calls Crafted:
+//               16 have no wiki page in our data (15 Unfired Idols, Hardened Lizard Hide), 12
+//               have a page that lists no recipe (7 sold by merchants: Empty Vial, Cork, Small
+//               Piece of Ore ...; 3 dropped; Etched Rune and Assembled Naginata nothing), 5 are
+//               made by a spell (the four Vials of Mana, Enchanted Platinum Bar), and 3 have a
+//               recipe on their page the item parser did not read until 2026-12-04 (Vodka, Dark
+//               Green Dye, Words of Wealth).
 //   the guides  where a guide lists a recipe the wiki also lists, the wiki's is what every screen
 //               shows and counts with (`tradeskillMaterials.recipeMaterials`,
 //               `tradeskillPlan.planTree`, the cost). A guide that lists it differently is said
@@ -38,7 +44,9 @@
 // No link to a guide is built here or anywhere in the app: the credit is text (owner, 2026-11-20).
 
 import type { GuideMaterial } from './guideData'
-import type { BookIndex, BookIngredient, BookRecipe, LadderFilter } from './tradeskillBook'
+import type { ItemSource } from './itemSources'
+import { materialDrops, type BookIndex, type BookIngredient, type BookRecipe, type BookSpell, type LadderFilter, type MaterialDrops } from './tradeskillBook'
+import { itemSellers, type SellerIndex } from './tradeskillMerchant'
 import { LEVELING_GUIDE_ID, RECIPE_GUIDE_ID, guideCreditOf, guideKey, guideMaterialsFor, guideRecipeFor, wikiNameOf, type GuideIndex } from './tradeskillGuide'
 import { wikiPageUrl } from './wiki'
 
@@ -74,6 +82,57 @@ export function craftedWithoutRecipe(index: Pick<BookIndex, 'byItem'>, ingredien
 
 /** Said under the material's source words, before its wiki page's link. */
 export const CRAFTED_NO_RECIPE_TEXT = 'Crafted, but its recipe is not in our data.'
+
+/** What a material's Where cell says of the wiki's words, and whether it draws the gap line. */
+export interface CraftedVerdict {
+  /** The wiki's source words as the cell shows them. */
+  words: string
+  /** Called Crafted, no recipe makes it, and nothing else says where it comes from. */
+  gap: boolean
+}
+
+/**
+ * `elsewhere`: something other than a recipe says where the material comes from (a spell that
+ * summons it, a merchant that stocks it, its drops or forage). For a material called Crafted that
+ * no recipe makes, the word Crafted is then left out of its words, and the gap line is drawn only
+ * when nothing does. Any other material keeps the wiki's words as they are.
+ */
+export function craftedVerdict(index: Pick<BookIndex, 'byItem'>, ingredient: Pick<BookIngredient, 'key' | 'sources'>, elsewhere: boolean): CraftedVerdict {
+  const words = ingredient.sources ?? []
+  if (!craftedWithoutRecipe(index, ingredient)) return { words: words.join(', '), gap: false }
+  if (!elsewhere) return { words: words.join(', '), gap: true }
+  return { words: words.filter((word) => !/crafted/i.test(word)).join(', '), gap: false }
+}
+
+/** Where a material comes from besides a recipe, as its Where cell draws it. */
+export interface MaterialOrigin {
+  verdict: CraftedVerdict
+  /** The player spells that summon it, lowest level first. */
+  spells: readonly BookSpell[]
+  /** The merchants that stock it, cut and era-filtered like drops; null unless it is called Crafted and no recipe makes it. */
+  sellers: MaterialDrops | null
+}
+
+/** What `materialOrigin` reads beside the book: the merchant table, the era setting, and the material's drop sources (the Loot page's join). */
+export interface OriginAsk {
+  sellers: SellerIndex
+  eraOnly: boolean
+  drops: readonly ItemSource[]
+}
+
+/**
+ * The spells, the merchants and the verdict for one material. The merchants are asked only for a
+ * material called Crafted that no recipe makes (owner, 2026-12-04: say "Bought from <merchant>"
+ * instead of the gap line); the spells for every material, so any summoned one says so.
+ */
+export function materialOrigin(index: Pick<BookIndex, 'byItem' | 'materials'>, ingredient: Pick<BookIngredient, 'key' | 'name' | 'sources'>, ask: OriginAsk): MaterialOrigin {
+  const material = index.materials.get(ingredient.key)
+  const spells = material?.spells ?? []
+  const asked = craftedWithoutRecipe(index, ingredient) ? itemSellers(ask.sellers, [ingredient.name, ingredient.key]) : null
+  const found = ask.drops.length > 0 || (material?.foraged ?? []).length > 0 || material?.foragedNote !== undefined
+  const elsewhere = spells.length > 0 || (asked ?? []).length > 0 || found
+  return { verdict: craftedVerdict(index, ingredient, elsewhere), spells, sellers: asked === null ? null : materialDrops(asked, ask.eraOnly) }
+}
 
 // ---- the gap ----------------------------------------------------------------------------------
 

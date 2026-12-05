@@ -8,6 +8,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import itemsJson from '../src/main/data/items.json' with { type: 'json' }
 import guidesJson from '../src/main/data/tradeskillGuides.json' with { type: 'json' }
+import mobsJson from '../src/renderer/src/data/eqlegends/mobs.json' with { type: 'json' }
+import spellsJson from '../src/main/data/spells.json' with { type: 'json' }
 import { buildItemDbIndex, type ItemDbFile } from '../src/main/itemsDb'
 import { buildTradeskillBook, wikiItemName } from '../src/main/tradeskillBook'
 import { GUIDE_CREDITS, guideCreditLine } from '../src/shared/guideCredits'
@@ -17,17 +19,22 @@ import { LEVELING_GUIDE_ID, RECIPE_GUIDE_ID, guideMaterialsFor, guidePayload, in
 import { benchFilters } from '../src/shared/tradeskillHeld'
 import { indexCrafting } from '../src/shared/tradeskillHistory'
 import { expandMaterials, recipeMaterials } from '../src/shared/tradeskillMaterials'
+import { sellerIndex } from '../src/shared/tradeskillMerchant'
+import type { MobEntry } from '../src/shared/mobTypes'
+import type { SummonSpellRow } from '../src/shared/tradeskillSpells'
 import { moneyBook } from '../src/shared/tradeskillMoney'
 import { planTree } from '../src/shared/tradeskillPlan'
 import { TRADESKILLS } from '../src/shared/tradeskills'
 import {
   WIKI_CELL_LINK,
   WIKI_GAP_FILTER,
+  craftedVerdict,
   craftedWithoutRecipe,
   gapNote,
   guideDifferenceText,
   guideDifferences,
   guideTrivialText,
+  materialOrigin,
   recipeWikiPage,
   recipeWikiUrl,
   wikiGap,
@@ -316,12 +323,61 @@ test('a material the wiki calls Crafted that no recipe makes is told apart from 
   assert.equal(craftedWithoutRecipe(index, ing('Malt', 1)), false)
 })
 
+test("a material called Crafted that no recipe makes leaves Crafted out when something else says where it comes from, and only one nothing accounts for draws the gap line (owner, 2026-12-04: \"you tell me it's crafted\")", () => {
+  const index = indexBook({ version: TRADESKILL_BOOK_VERSION, recipes: [brew('Water Flask', { trivial: 21 })], materials: {} })
+  const vial = ing('Vial of Distilled Mana', 1, ['Crafted', 'Summoned'])
+  assert.deepEqual(craftedVerdict(index, vial, true), { words: 'Summoned', gap: false })
+  assert.deepEqual(craftedVerdict(index, vial, false), { words: 'Crafted, Summoned', gap: true })
+  assert.deepEqual(craftedVerdict(index, ing('Assembled Naginata', 1, ['Player Crafted']), true), { words: '', gap: false })
+  // A recipe makes it: the wiki's words stand, whatever else is known.
+  assert.deepEqual(craftedVerdict(index, ing('Water Flask', 1, ['Crafted', 'Bought']), true), { words: 'Crafted, Bought', gap: false })
+  // Not called Crafted: the words stand and no gap is claimed.
+  assert.deepEqual(craftedVerdict(index, ing('Malt', 1, ['Bought']), false), { words: 'Bought', gap: false })
+})
+
+test('where a material comes from besides a recipe: its spells always, its merchants only when it is called Crafted and no recipe makes it, cut and era-filtered', () => {
+  const spell = { name: 'Distill Mana', casters: [{ cls: 'ENC' as const, level: 38 }] }
+  const index = indexBook({
+    version: TRADESKILL_BOOK_VERSION,
+    recipes: [brew('Water Flask', { trivial: 21 })],
+    materials: { 'vial of distilled mana': { spells: [spell] }, 'enchanted gold bar': { spells: [spell] }, 'large brick of velium': { foraged: ['Somewhere'] } }
+  })
+  const catalog: MobEntry[] = [
+    { page: 'Merchant A', name: 'Merchant A', zones: ['North Qeynos'], merchant: true, sells: ['Empty Vial', 'Water Flask'] },
+    { page: 'Merchant B', name: 'Merchant B', zones: ['Thurgadin'], merchant: true, outOfEra: true, sells: ['empty vial'] }
+  ]
+  const ask = { sellers: sellerIndex(catalog), eraOnly: false, drops: [] }
+  const vial = materialOrigin(index, ing('Vial of Distilled Mana', 1, ['Crafted', 'Summoned']), ask)
+  assert.deepEqual(vial.spells, [spell])
+  assert.deepEqual(vial.verdict, { words: 'Summoned', gap: false })
+  // Summoned but not called Crafted: the spell line still, no merchants asked.
+  const bar = materialOrigin(index, ing('Enchanted Gold Bar', 1, ['Bought + Enchanted', 'Summoned']), ask)
+  assert.equal(bar.spells.length, 1)
+  assert.equal(bar.sellers, null)
+  assert.equal(bar.verdict.words, 'Bought + Enchanted, Summoned')
+
+  const emptyVial = ing('Empty Vial', 1, ['Crafted', 'Bought', 'Returned on Failure'])
+  const sold = materialOrigin(index, emptyVial, ask)
+  assert.deepEqual(sold.sellers?.shown.map((s) => `${s.mob} (${s.zones.join(', ')})`), ['Merchant A (North Qeynos)', 'Merchant B (Thurgadin)'])
+  assert.deepEqual(sold.verdict, { words: 'Bought, Returned on Failure', gap: false })
+  const inEra = materialOrigin(index, emptyVial, { ...ask, eraOnly: true })
+  assert.deepEqual([inEra.sellers?.shown.map((s) => s.mob), inEra.sellers?.outOfEra], [['Merchant A'], 1])
+  // A recipe makes it: no merchants asked, the words stand.
+  assert.equal(materialOrigin(index, ing('Water Flask', 1, ['Crafted', 'Bought']), ask).sellers, null)
+
+  // Forage or drops account for it too; nothing at all leaves the gap line.
+  assert.deepEqual(materialOrigin(index, ing('Large Brick of Velium', 1, ['Crafted', 'Dropped']), ask).verdict, { words: 'Dropped', gap: false })
+  assert.deepEqual(materialOrigin(index, ing('Small Brick of Velium', 1, ['Crafted', 'Dropped']), { ...ask, drops: [{ mob: 'a mob', zones: [] }] }).verdict.gap, false)
+  assert.deepEqual(materialOrigin(index, ing('Etched Rune', 1, ['Crafted']), ask).verdict, { words: 'Crafted', gap: true })
+})
+
 // ---- the committed data -----------------------------------------------------------------------
 
 function committed(): { index: BookIndex; guides: GuideIndex } {
   const items = buildItemDbIndex(itemsJson as unknown as ItemDbFile)
   const guides = guidePayload(guidesJson as unknown as TradeskillGuidesFile, wikiItemName(items))
-  return { index: indexBook(buildTradeskillBook(items, new Map())), guides: indexGuides(guides) }
+  const spells = (spellsJson as unknown as { spells: SummonSpellRow[] }).spells
+  return { index: indexBook(buildTradeskillBook(items, new Map(), spells)), guides: indexGuides(guides) }
 }
 
 test('COMMITTED DATA: every recipe has a wiki page link, the gaps are counted per tradeskill, and the wiki list is the one used wherever a guide differs', (t) => {
@@ -379,4 +435,46 @@ test("COMMITTED DATA: the materials a recipe page calls Crafted that no recipe m
   assertCorpusFloor(crafted.size - gaps.length, 313, 'materials called Crafted that a recipe makes')
   assert.ok(gaps.length < crafted.size / 5, `${String(gaps.length)} of ${String(crafted.size)} called Crafted have no recipe`)
   t.diagnostic(`called Crafted with no recipe in the book: ${String(gaps.length)} of ${String(crafted.size)}: ${gaps.map((m) => m.name).sort().join(', ')}`)
+})
+
+type Origin = ReturnType<typeof materialOrigin>
+
+/** Each material called Crafted that no recipe makes, once, with what its Where cell says, off the committed data. */
+function craftedOrigins(index: BookIndex): { quiverVial: Origin | undefined; all: { name: string; origin: Origin }[] } {
+  const ask = { sellers: sellerIndex((mobsJson as unknown as { mobs: MobEntry[] }).mobs), eraOnly: false }
+  const originOf = (ingredient: BookRecipe['ingredients'][number]): Origin =>
+    materialOrigin(index, ingredient, { ...ask, drops: (index.materials.get(ingredient.key)?.dropsFrom ?? []).map((d) => ({ mob: d.mob, zones: [] })) })
+  const vial = index.byItem.get('fleeting quiver')?.[0]?.ingredients.find((i) => i.key === 'vial of distilled mana')
+  const seen = new Map<string, { name: string; origin: Origin }>()
+  for (const made of index.byId.values()) {
+    for (const ingredient of made.ingredients) {
+      if (!seen.has(ingredient.key) && craftedWithoutRecipe(index, ingredient)) seen.set(ingredient.key, { name: ingredient.name, origin: originOf(ingredient) })
+    }
+  }
+  return { quiverVial: vial === undefined ? undefined : originOf(vial), all: [...seen.values()] }
+}
+
+/** Never both a line that says where it comes from and the line that says nothing does; and no Crafted beside either. */
+function assertOneAnswer(m: { name: string; origin: Origin }): void {
+  const elsewhere = m.origin.spells.length > 0 || (m.origin.sellers?.shown.length ?? 0) > 0
+  assert.ok(!(elsewhere && m.origin.verdict.gap), m.name)
+  if (!m.origin.verdict.gap) assert.doesNotMatch(m.origin.verdict.words, /crafted/i, m.name)
+}
+
+test("COMMITTED DATA: Fleeting Quiver's vial says the spell that makes it and not Crafted; a material called Crafted with no recipe keeps the gap line only when nothing else accounts for it", (t) => {
+  const { quiverVial, all } = craftedOrigins(committed().index)
+  // The owner's case, in the owner's tree.
+  assert.ok(quiverVial !== undefined, 'Fleeting Quiver takes a Vial of Distilled Mana')
+  assert.equal(quiverVial.spells[0]?.name, 'Distill Mana')
+  assert.doesNotMatch(quiverVial.verdict.words, /crafted/i)
+  assert.equal(quiverVial.verdict.gap, false)
+
+  const gaps = all.filter((m) => m.origin.verdict.gap).map((m) => m.name)
+  const sold = all.filter((m) => (m.origin.sellers?.shown.length ?? 0) > 0).map((m) => m.name)
+  // Measured 2026-12-04: 7 of the 12 whose page lists no recipe are sold (Empty Vial, Cork ...).
+  for (const name of ['Empty Vial', 'Cork', 'Small Piece of Ore']) assert.ok(sold.includes(name), `${name} is bought from a merchant`)
+  for (const m of all) assertOneAnswer(m)
+  assert.ok(!gaps.includes('Vial of Distilled Mana') && !gaps.includes('Empty Vial'))
+  t.diagnostic(`gap line kept for ${String(gaps.length)} of ${String(all.length)}: ${gaps.sort().join(', ')}`)
+  t.diagnostic(`bought from a merchant instead: ${sold.sort().join(', ')}`)
 })

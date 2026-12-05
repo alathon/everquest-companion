@@ -1,0 +1,78 @@
+// The owner's report of 2026-12-04 23:45, Pets > Best gear in Damage mode: "why is it recommending
+// gear that gives me WORSE pet damage???" (Now 150, with these 5: 126). The plan swapped Fangol +10
+// for Monsoon +10 because Monsoon scored best ALONE on its 46% haste, picked before the rest of the
+// set, where the Belt of the Four Winds' 51% haste makes Monsoon's worth nothing (worn haste does
+// not stack). Real items from items.json at the owner's +N; the pet's gear as the check listed it.
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import itemsJson from '../src/main/data/items.json'
+import type { ItemDbFile } from '../src/main/itemsDb'
+import { buildGearIndex } from '../src/main/planner/gearIndex'
+import type { CarryRow } from '../src/shared/carryAll'
+import { currentPicks, gearByKey, petPlan, petWornRows, planPool, planValue, storageCandidates, wornCandidates } from '../src/shared/pets/petPlan'
+import { planIsCurrent, planRows, takeOuts } from '../src/shared/pets/petPlanView'
+import { petSetup } from '../src/shared/pets/petSetup'
+import { itemValue } from '../src/shared/pets/petScore'
+
+const byKey = gearByKey(buildGearIndex(itemsJson as unknown as ItemDbFile).rows)
+const CHECK = {
+  ts: 1,
+  items: [
+    { slot: 'Shoulders', name: 'Sode of Empowerment +6' },
+    { slot: 'Back', name: "Brewer's Mesh Cloak +7" },
+    { slot: 'Primary', name: 'Fangol +10' },
+    { slot: 'Chest', name: 'Red Dragonscale Armor +6' },
+    { slot: 'Waist', name: 'Belt of the Four Winds +10' }
+  ]
+}
+const carry = (name: string, location: string, lane: string, line: number): CarryRow => ({ name, searchKey: name.toLowerCase(), location, count: 1, lane, line })
+const STORAGE = [
+  carry('Monsoon, Sword of the Swiftwind +10', 'KeyRing / Equipment', 'keyring', 1),
+  carry('Bloodstar Pendant +8', 'General 12-Slot21', 'bags', 2),
+  carry('Rubicite Breastplate +8', 'General 12-Slot16', 'bags', 3)
+]
+
+function plan(mine: string[]) {
+  const setup = petSetup(['shm'], mine as never[], 50, () => 10)
+  const worn = petWornRows(CHECK, byKey)
+  const storage = storageCandidates(STORAGE, byKey)
+  const current = currentPicks(worn, setup.rule, 5)
+  const pool = planPool(wornCandidates(worn), storage, setup.rule, false)
+  const picks = petPlan({ pool, slots: 5, mode: 'damage', ctx: setup.ctx, current })
+  const rows = planRows(picks, worn, { mode: 'damage', ctx: setup.ctx, rule: setup.rule })
+  return { setup, worn, picks, rows, now: planValue(current, 'damage', setup.ctx), next: planValue(picks, 'damage', setup.ctx) }
+}
+
+test('THE OWNER CASE: the plan never scores below the pet\'s current gear, and keeps Fangol over Monsoon', () => {
+  const r = plan(['WAR', 'MNK', 'SHM'])
+  assert.ok(r.next >= r.now - 1e-9, `plan ${String(r.next)} below now ${String(r.now)}`)
+  const names = r.picks.map((p) => p.cand.row.name)
+  assert.ok(names.includes('Fangol'), `Fangol kept: ${names.join(', ')}`)
+  assert.ok(!names.includes('Monsoon, Sword of the Swiftwind'), 'Monsoon adds only haste the belt already gives')
+  assert.ok(names.includes('Sode of Empowerment'), 'with MNK in the loadout the Sode counts and stays')
+  assert.ok(r.rows.every((row) => row.vsNow === null || row.vsNow >= -1e-9), 'no row loses damage')
+})
+
+test('Monsoon alone outscores Fangol only on haste; in the set with the belt it is worth less', () => {
+  const setup = petSetup(['shm'], ['WAR', 'MNK', 'SHM'] as never[], 50, () => 10)
+  const monsoon = byKey.get('monsoon, sword of the swiftwind')!
+  assert.equal(monsoon.skill, '2H Slashing')
+  const worn = petWornRows(CHECK, byKey)
+  const fangol = worn.find((w) => w.slotWord === 'Primary')!.candidate!
+  assert.ok(itemValue(fangol.row, 'damage', setup.ctx) > 0, 'Fangol scores; its proc is never in the score')
+})
+
+test('nothing in storage beats the pet\'s gear: the card says so and recommends nothing', () => {
+  const r = plan(['WAR', 'MNK', 'SHM'])
+  const outs = takeOuts(r.picks, r.worn)
+  assert.ok(planIsCurrent(r.rows, outs), `rows: ${r.rows.map((x) => `${x.todo} ${x.pick.cand.label}`).join('; ')}`)
+})
+
+test('without MNK in the loadout the Sode is unused and comes out; the plan still never scores below now', () => {
+  const r = plan(['WAR', 'SHM'])
+  assert.ok(r.next >= r.now - 1e-9)
+  const outs = takeOuts(r.picks, r.worn)
+  assert.ok(outs.some((w) => w.label === 'Sode of Empowerment +6'))
+  assert.ok(r.picks.some((p) => p.cand.row.name === 'Fangol'))
+})

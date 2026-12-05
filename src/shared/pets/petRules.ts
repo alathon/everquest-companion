@@ -3,17 +3,58 @@
 // leans on", updated with the owner's test of 2026-12-04).
 
 import type { ClassAbbr } from '../classCombo'
-import { PET_FAMILIES, petTierAt, type PetFamily, type PetTier } from './petFacts'
+import { PET_FAMILIES, petBaseHit, petDualWield, petLevelOf, petRankOf, petTierAt, type PetFamily, type PetTier } from './petFacts'
+
+/** Does the pet dual wield yet at its level: from the Pet Guide's start levels, "unknown" where it says "?". */
+export type DualsYet = 'yes' | 'no' | 'unknown'
 
 export interface PetFactRow {
   family: PetFamily
+  /** the spell a character of the chosen level casts */
   tier: PetTier
   /** you have the class that summons it */
   yours: boolean
+  /** your own rank of that spell from the log ("You begin casting Frenzied Spirit X."), or null */
+  ownRank: number | null
+  /** the rank the row is read at (the slider) */
+  rank: number
+  /** spell pet level + rank, capped at the chosen level */
+  petLevel: number
+  /** fist damage after the mote modifier, base x (1 + rank/10) */
+  damage: number
+  dualsYet: DualsYet
 }
 
-export function petFactRows(mine: readonly ClassAbbr[], level: number | null): PetFactRow[] {
-  return PET_FAMILIES.map((family) => ({ family, tier: petTierAt(family, level), yours: mine.includes(family.who) }))
+/** What the Pet facts table reads: the chosen level and rank, your classes, your observed ranks. */
+export interface PetFactInput {
+  mine: readonly ClassAbbr[]
+  level: number
+  rank: number
+  /** the observed rank number of a spell line, or undefined */
+  rankOf: (spell: string) => number | undefined
+}
+
+function dualsYet(family: PetFamily, tier: PetTier, petLevel: number): DualsYet {
+  if (family.dualWieldFrom === null) return 'unknown'
+  return petDualWield(family, tier, petLevel) > 0 ? 'yes' : 'no'
+}
+
+export function petFactRows({ mine, level, rank, rankOf }: PetFactInput): PetFactRow[] {
+  return PET_FAMILIES.map((family) => {
+    const tier = petTierAt(family, level)
+    const seen = rankOf(tier.spell)
+    const petLevel = petLevelOf(tier, rank, level)
+    return {
+      family,
+      tier,
+      yours: mine.includes(family.who),
+      ownRank: seen === undefined ? null : petRankOf(seen),
+      rank,
+      petLevel,
+      damage: petBaseHit(tier, rank),
+      dualsYet: dualsYet(family, tier, petLevel)
+    }
+  })
 }
 
 export type RuleStatus = 'Verified' | 'Seen' | 'Wiki' | 'Game news' | 'Unknown'

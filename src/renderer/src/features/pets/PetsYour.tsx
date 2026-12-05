@@ -70,7 +70,13 @@ function SlotLine({ d }: { d: PetsData }): JSX.Element {
     <SlotBoxes n={n} filled={d.gear?.items.length ?? 0} />
     <Typography variant="body2" sx={{ mb: 1 }} data-testid="pets-slots">
       <b>{`${String(n)} pet slots`}</b>
-      <Box component="span" sx={{ color: 'text.secondary', ml: 1 }}>{`4 base${bonus.length ? ` + ${bonus.join(' + ')}` : ''}; any item in any slot; your classes: ${d.mine.join(' ') || 'not seen yet (type /who)'}`}</Box>
+      <Box component="span" sx={{ color: 'text.secondary', ml: 1 }}>{`4 base${bonus.length ? ` + ${bonus.join(' + ')}` : ''}; any item in any slot`}</Box>
+    </Typography>
+    {/* Which classes the class rule used, and since when, so a stale read is plain (owner, 2026-12-04). */}
+    <Typography variant="body2" sx={{ mb: 1, color: 'text.secondary' }} data-testid="pets-classes">
+      {d.mine.length
+        ? `Your classes: ${d.mine.join('/')}${d.mineSince !== null ? `, loadout seen ${stamp(d.mineSince)}` : ''}. Swapped since? Type /who.`
+        : 'Your classes: not seen yet. Type /who so items your classes wear count for the pet.'}
     </Typography>
     </>
   )

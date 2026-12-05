@@ -40,9 +40,9 @@ test('RUBICITE NEVER WINS DAMAGE: pure armor adds no pet damage, so it scores 0 
   assert.ok(itemValue(RED_DRAGONSCALE, 'damage', ctx) > 0, 'STR adds a little damage')
   const pool = [RUBICITE_BP, RED_DRAGONSCALE, FANGOL, BELT, DAGAS].map((r) => cand(r))
   const picks = petPlan({ pool, slots: 5, mode: 'damage', ctx })
-  const chest = picks.find((p) => p.slot === 'CHEST' && !p.filler)
+  const chest = picks.find((p) => p.slot === 'CHEST')
   assert.equal(chest?.cand.row.name, 'Red Dragonscale Armor', 'the chest that adds damage, not the bigger AC')
-  assert.ok(!picks.some((p) => p.cand.row.name === 'Rubicite Breastplate' && !p.filler))
+  assert.ok(!picks.some((p) => p.cand.row.name === 'Rubicite Breastplate'))
 })
 
 test('Damage gives the weapon first; with few slots pure armor never takes a damage slot', () => {
@@ -51,11 +51,10 @@ test('Damage gives the weapon first; with few slots pure armor never takes a dam
   assert.deepEqual(picks.map((p) => p.cand.row.name), ['Fangol', 'Belt of the Four Winds'])
 })
 
-test('a spare slot in Damage takes the best tank item, marked filler, and the damage total ignores it', () => {
+test('a spare slot in Damage stays as it is: pure armor is never added for damage', () => {
   const pool = [RUBICITE_BP, FANGOL].map((r) => cand(r))
   const picks = petPlan({ pool, slots: 4, mode: 'damage', ctx })
-  const filler = picks.find((p) => p.cand.row.name === 'Rubicite Breastplate')
-  assert.equal(filler?.filler, true)
+  assert.deepEqual(picks.map((p) => p.cand.row.name), ['Fangol'])
 })
 
 test('weapon damage is ratio x 28 one-hand, x 42.5 two-hand; delay comes from the pet, not the weapon', () => {

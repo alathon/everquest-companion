@@ -42,11 +42,12 @@ export function mobPageFinder(catalog: readonly TitledMob[]): (name: string) => 
 }
 
 /**
- * The facts' mob and vendor names as their pages title them, so a link never leans on a redirect
+ * The facts' mob, vendor and giver names as their pages title them, so a link never leans on a redirect
  * (owner, 2026-10-22: `[[a fire drake]]` for the page `A Fire Drake`). Unknown names stay as read.
  */
 export function withPageTitles(f: ItemFacts, mobPage?: (name: string) => string | undefined): ItemFacts {
   if (mobPage === undefined) return f
   const title = (n: string): string => mobPage(n) ?? n
-  return { ...f, drops: f.drops.map((d) => ({ ...d, mob: title(d.mob) })), soldBy: f.soldBy.map((v) => ({ ...v, vendor: title(v.vendor) })) }
+  const gifts = f.gifts?.map((g) => ({ ...g, npc: title(g.npc) }))
+  return { ...f, drops: f.drops.map((d) => ({ ...d, mob: title(d.mob) })), soldBy: f.soldBy.map((v) => ({ ...v, vendor: title(v.vendor) })), ...(gifts === undefined ? {} : { gifts }) }
 }
