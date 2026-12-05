@@ -28,6 +28,202 @@ export interface CommunityRelease {
 
 export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
   {
+    "version": "0.1.64",
+    "date": "2026-12-05",
+    "title": "Pets tab (beta), Factions kills, a World map with ports and Gate, a Dungeon Crawl kill tracker, colorblind-friendly colours",
+    "groups": [
+      {
+        "heading": "Research > Pets (beta, new)",
+        "items": [
+          {
+            "text": "The Pet Den: your pets out now by name, and the best gear for your pet from what you own, read from your inventory export. It never suggests a set worse than what the pet wears."
+          },
+          {
+            "text": "A pet wishlist: what to go get for your pet and where it drops."
+          },
+          {
+            "text": "Pet facts: each pet spell with its rank, with level and rank sliders."
+          },
+          {
+            "text": "Exaltations: each pet item's sockets, worn exaltations ranked by what they add to your pet, and the Proc Exaltations still to get, with where they drop."
+          },
+          {
+            "text": "Tell the app what sits in your pet's sockets with a guided bag readout, or note it by hand."
+          }
+        ]
+      },
+      {
+        "heading": "Factions",
+        "items": [
+          {
+            "text": "Open a faction for the ways to raise it: All, Quests or Kills, with kills grouped by mob family."
+          },
+          {
+            "text": "Every faction a quest or a kill changes is listed on its line, in red or green."
+          },
+          {
+            "text": "Favorite a quest with its star, here and on the Quests tab, and show Favorites only."
+          }
+        ]
+      },
+      {
+        "heading": "Maps",
+        "items": [
+          {
+            "text": "Maps opens on a World map of Norrath. The plain map is the default; Plan quests is a layer you turn on."
+          },
+          {
+            "text": "Search for a zone, quest, NPC or item. The filters work without a plan."
+          },
+          {
+            "text": "Show ports: Druid and Wizard ports, Clickables and Consumables (port items and potions)."
+          },
+          {
+            "text": "Use my ports: your plan's route takes your ritual ports (from your spellbook export), the port items you hold, and Gate to your bind point."
+          },
+          {
+            "text": "A zone name anywhere in the app opens that zone's map, with a Back."
+          }
+        ]
+      },
+      {
+        "heading": "Dungeon Crawl",
+        "items": [
+          {
+            "text": "A kill tracker: the crawl's kills out of the count needed, on the Overview zone line and on a Dungeon Crawl overlay (off until you turn it on)."
+          },
+          {
+            "text": "Your past runs in a sortable table."
+          }
+        ]
+      },
+      {
+        "heading": "Quests",
+        "items": [
+          {
+            "text": "Epic keep list: a warning when an item an epic needs is about to be sold or destroyed."
+          },
+          {
+            "text": "A page's cautions show as step notes, and a faction gate says how to raise it."
+          },
+          {
+            "text": "Story text stays out of the steps. 96 quest pages were reviewed again with AI help."
+          },
+          {
+            "text": "Show on map rings the NPC's own pin on the Zone map."
+          },
+          {
+            "text": "A zone's steps stay together in one bubble where the order allows."
+          },
+          {
+            "text": "Plan: a warning when an item your plan needs is set to Sell in /advl. Thanks alathon (PR #21)."
+          }
+        ]
+      },
+      {
+        "heading": "Tradeskills",
+        "items": [
+          {
+            "text": "A recipe icon after a craftable item's name opens its recipe, on Tradeskills and on the item page."
+          },
+          {
+            "text": "A material a spell makes names the spell; one a merchant sells names the merchant."
+          },
+          {
+            "text": "17 more recipes read from the wiki."
+          }
+        ]
+      },
+      {
+        "heading": "Wiki Gaps",
+        "items": [
+          {
+            "text": "An item an NPC hands you for a keyword fills the page's dropsfrom from your log."
+          },
+          {
+            "text": "A known item whose page lacks that NPC gets an \"Add giver to page\" row with a diff to review."
+          },
+          {
+            "text": "Merchant pages leave out +N items: those are player resells."
+          }
+        ]
+      },
+      {
+        "heading": "Buffs",
+        "items": [
+          {
+            "text": "Buffs with no cast line show as \"Unknown source\", on by default, with a switch to turn them off."
+          },
+          {
+            "text": "Shield of Lava and instant-click self buffs are tracked right. Thanks alathon (PR #23)."
+          },
+          {
+            "text": "A line on the Buffs tab points to Spells > Spell sets > Buffs for what stacks."
+          }
+        ]
+      },
+      {
+        "heading": "Combat",
+        "items": [
+          {
+            "text": "Area procs count once per firing, so procs per minute read right. Thanks alathon (PR #22)."
+          }
+        ]
+      },
+      {
+        "heading": "Appearance",
+        "items": [
+          {
+            "text": "Colorblind-friendly colours: Preferences > Appearance. Good and bad are blue and orange, in the app and the overlays."
+          }
+        ]
+      },
+      {
+        "heading": "Also",
+        "items": [
+          {
+            "text": "Every table sorts on every column."
+          },
+          {
+            "text": "Raid Targets: Classic and Rulers of Kunark tabs; Kunark waits until its targets are added."
+          },
+          {
+            "text": "The performance panel says when the app itself stalled, and logs each stall to slow-reads.log."
+          },
+          {
+            "text": "Faster to start and lighter while it runs: tabs load on first use."
+          },
+          {
+            "text": "Drop database reports send raid or normal instance, and an item's base name with its tier."
+          },
+          {
+            "text": "Popups stay inside the window."
+          },
+          {
+            "text": "The wiki data and the developer's route are refreshed to today. The two tradeskill guides were not refreshed this time; they are the same as in 0.1.63."
+          }
+        ]
+      },
+      {
+        "heading": "Known issues",
+        "items": [
+          {
+            "text": "Pets, Quests and Collections are beta. Quest steps come from wiki text: check a step against the wiki before you hand in something you cannot get back."
+          },
+          {
+            "text": "Use my ports needs a spellbook export (/outputfile spellbook) to know your rituals; without one it guesses from your class and level, and Gate is left out."
+          },
+          {
+            "text": "Pet buff timers still follow one pet."
+          },
+          {
+            "text": "The spell set editor is still beta: keep a backup before Send, and Send needs EverQuest fully closed."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.1.63",
     "date": "2026-12-03",
     "title": "Quests and Collections tabs (beta), a Quests overlay, a collapsible sidebar, a Permanent spell set, New session on the XP overlay",
