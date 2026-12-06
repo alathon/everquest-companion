@@ -145,7 +145,8 @@ export function heldItemsOf(x: {
   // "as dumped" on its own label and `log` never opens the file, so neither pays for this pass, and
   // neither does an install whose dump cannot be dated.
   const rebaselineAt = rebaselineInstant(progress?.inventorySource)
-  const readsDumpForward = countSource === 'rebaseline' || countSource === 'both'
+  // `inventory` too, for its currency-tab rows only (reconcile.ts `witnessesFor`, 2026-12-06)
+  const readsDumpForward = countSource === 'rebaseline' || countSource === 'both' || countSource === 'inventory'
   const lootSinceRebaseline = kept(HELD.sinceRebaseline, [lootHistory, readsDumpForward, rebaselineAt], () =>
     readsDumpForward && rebaselineAt !== null ? computeHeldCountsAfter(lootHistory, rebaselineAt) : {}
   )

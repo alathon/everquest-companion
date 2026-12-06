@@ -7,6 +7,8 @@
 // number: it names the witness behind the one number (`heldFrom`), the export's date, and the export's
 // own count only when the shown number is not it (the log holds more, or hand-ins came after it).
 
+import { INVENTORY_EXPORT_COMMAND, INVENTORY_EXPORT_WINDOWS, lootedSinceExport } from '../outputs/heldExport'
+import type { LootEvent } from '../types'
 import type { QuestEvidence, QuestInventoryExport } from './types'
 
 export type QuestHeldWitness =
@@ -30,13 +32,21 @@ export interface QuestHeldSource {
   bank?: boolean
   /** an export is loaded but the count source ignores it */
   ignored: boolean
+  /** the count source reads the export alone (the default since 2026-12-06) */
+  only?: boolean
+}
+
+/** The fields every source carries: the count, and what the export record says of itself. */
+function heldBase(have: number, inv: QuestInventoryExport | undefined): Pick<QuestHeldSource, 'have' | 'lessSince' | 'bank' | 'ignored' | 'only'> {
+  if (inv === undefined) return { have, lessSince: 0, ignored: false }
+  return { have, lessSince: 0, ...(inv.bank === undefined ? {} : { bank: inv.bank }), ignored: !inv.counted, ...(inv.only === true ? { only: true } : {}) }
 }
 
 /** The source behind `have` for one item key. */
 export function questHeldSource(key: string, have: number, ev: Pick<QuestEvidence, 'heldFrom' | 'inventory'>): QuestHeldSource {
   const inv: QuestInventoryExport | undefined = ev.inventory
   const from = ev.heldFrom?.[key]
-  const base = { have, lessSince: 0, ...(inv?.bank === undefined ? {} : { bank: inv.bank }), ignored: inv !== undefined && !inv.counted }
+  const base = heldBase(have, inv)
   const exp = inv === undefined ? {} : { exportCount: inv.counts[key] ?? 0, ...(inv.at === undefined ? {} : { exportAt: inv.at }) }
   if (from === 'inventory' && inv !== undefined) {
     const own = inv.counts[key] ?? have
@@ -46,12 +56,28 @@ export function questHeldSource(key: string, have: number, ev: Pick<QuestEvidenc
   return { ...base, ...exp, witness: 'none' }
 }
 
+/**
+ * The items a quest still needs (rows with some left to get) that the log shows looted after the export:
+ * under the export-only source they count once the player exports again (owner, 2026-12-06).
+ */
+export function questLootedSince(
+  rows: readonly { item: string; left: number; settled: boolean }[],
+  loot: readonly LootEvent[],
+  at: number | undefined,
+  key: (item: string) => string
+): string[] {
+  const open = new Set(rows.filter((r) => !r.settled && r.left > 0).map((r) => key(r.item)))
+  return open.size === 0 ? [] : lootedSinceExport(loot, at, (item) => open.has(key(item)))
+}
+
 /** "inventory export, Dec 1" style words for a source; `date` formats an epoch ms (the renderer's locale). */
 export function questHeldCaption(s: QuestHeldSource, date: (ms: number) => string): string {
   const when = s.exportAt === undefined ? '' : ` of ${date(s.exportAt)}`
   if (s.witness === 'export') return `inventory export${s.exportAt === undefined ? '' : ', ' + date(s.exportAt)}${s.lessSince > 0 ? `, less ${String(s.lessSince)} handed in since` : ''}`
   if (s.exportCount === undefined) return s.witness === 'log' ? 'from your log' : ''
   if (s.ignored) return `from your log (the export${when} is not counted: see Count items from)`
+  // export only: the log answers just for what no export holds (a currency-tab Wind Rune)
+  if (s.only === true && s.witness === 'log') return 'from your log: currency-tab items are never in an export'
   if (s.witness === 'log') return s.exportCount > 0 ? `from your log; the export${when} counted ${String(s.exportCount)}` : `from your log; not in the export${when}`
   return `none in the export${when}`
 }
@@ -64,10 +90,11 @@ export function questHeldTag(s: QuestHeldSource, date: (ms: number) => string): 
 
 /** The page's one line about the export (said once, never per row): none loaded, or which one counts. */
 export function questExportLine(inv: QuestInventoryExport | undefined, date: (ms: number) => string): string {
-  if (inv === undefined) return 'No inventory export yet: type /outputfile inventory in game (at a banker with the bank open, to count the bank too).'
+  if (inv === undefined) return `No inventory export yet: type ${INVENTORY_EXPORT_COMMAND} in game with ${INVENTORY_EXPORT_WINDOWS} open.`
   const when = inv.at === undefined ? '' : ` of ${date(inv.at)}`
   if (!inv.counted) return `Your inventory export${when} is not counted under your Count items from pick (Plane of Sky tab).`
   const what = inv.bank === undefined ? '' : inv.bank ? ' (bags and bank)' : ' (bags; the bank was closed)'
+  if (inv.only === true) return `Have counts only your inventory export${when}${what}: what you loot after it counts once you type ${INVENTORY_EXPORT_COMMAND} again.`
   return `Have counts your inventory export${when}${what} and your log.`
 }
 

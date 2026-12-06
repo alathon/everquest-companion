@@ -1,0 +1,140 @@
+// Held items count from the inventory export only (owner, 2026-12-06, on a tester's report: "I think we
+// need to only show what's in the outputfile inventory", and "make sure it's obvious they need to run
+// that command (with the bank open, and with the dragon hoard and tradeskill depot open)").
+//
+// Pins: the export-only count source (the default) ignores loot after the export and reads the export
+// less what the log shows handed in after it; a currency-tab Wind Rune, which no export holds, still
+// counts from the log; the Quests tab files an export-only count under the export; the prompt's state
+// and words (shared/outputs/heldExport.ts); the Quests tab's one export line.
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { reconcile } from '../src/renderer/src/features/inventory/reconcile'
+import { computeHeldCounts, computeHeldCountsAfter } from '../src/renderer/src/features/posky/heldCounts'
+import { questKey } from '../src/renderer/src/features/posky/keys'
+import { heldFromRows } from '../src/shared/quests/questEvidence'
+import { questExportLine, questHeldCaption, questHeldSource, questLootedSince } from '../src/shared/quests/questHeld'
+import { heldExportState, heldExportWords, lootedSinceExport, namesLine } from '../src/shared/outputs/heldExport'
+import type { CountSource, LootEvent, PoskyQuest } from '../src/shared/types'
+
+const T = 1_700_000_000_000
+const DUMP_AT = T + 100
+const RUNE = 'Wind Rune Kala'
+const QUEST: PoskyQuest = {
+  className: 'Druid',
+  name: 'Test of Wind',
+  giver: 'Kizdean Gix',
+  items: [
+    { name: RUNE, count: 1, who: [], where: 'Island 1' },
+    { name: 'Sphinx Claw', count: 1, who: [], where: 'Island 4' }
+  ]
+}
+
+function net(countSource: CountSource, loot: LootEvent[], inv: Record<string, number>, turnInAt?: number): Record<string, number> {
+  const key = questKey(QUEST)
+  return reconcile({
+    log: computeHeldCounts(loot),
+    inv,
+    lootNames: {},
+    countSource,
+    turnIns: turnInAt === undefined ? {} : { [key]: 1 },
+    turnInInstants: turnInAt === undefined ? {} : { [key]: [turnInAt] },
+    detectedTurnInInstants: turnInAt === undefined ? {} : { [key]: [turnInAt] },
+    quests: [QUEST],
+    rebaselineAt: DUMP_AT,
+    lootSinceRebaseline: computeHeldCountsAfter(loot, DUMP_AT)
+  }).net
+}
+
+test('export only: a claw looted (and gone) before the export is not held; one looted after it waits for the next export', () => {
+  const before: LootEvent[] = [{ ts: T + 1, item: 'Sphinx Claw' }]
+  assert.equal(net('inventory', before, {})['sphinx claw'] ?? 0, 0, 'the log saw it, the export does not hold it: traded, dropped or sold')
+  assert.equal(net('both', before, {})['sphinx claw'], 1, 'Both still takes the higher witness')
+  const after: LootEvent[] = [{ ts: DUMP_AT + 1, item: 'Sphinx Claw' }]
+  assert.equal(net('inventory', after, {})['sphinx claw'] ?? 0, 0)
+  assert.equal(net('inventory', after, { 'Sphinx Claw': 2 })['sphinx claw'], 2, 'the export as written')
+})
+
+test('export only: a hand-in the log shows after the export takes it off the export', () => {
+  const loot: LootEvent[] = [{ ts: T + 1, item: 'Sphinx Claw' }]
+  assert.equal(net('inventory', loot, { 'Sphinx Claw': 1 }, DUMP_AT + 5)['sphinx claw'] ?? 0, 0)
+  assert.equal(net('inventory', loot, { 'Sphinx Claw': 1 }, T + 50)['sphinx claw'], 1, 'a hand-in before the export is already in it')
+})
+
+test('export only: a Wind Rune (currency tab, never in an export) still counts from the log', () => {
+  const loot: LootEvent[] = [{ ts: T + 1, item: RUNE, disposition: 'currency' }]
+  assert.equal(net('inventory', loot, {})['wind rune kala'], 1)
+  // the JOS-409 refarm, as under Both: an older rune the log never saw was handed in before the export,
+  // and one more dropped after it
+  const refarm: LootEvent[] = [{ ts: DUMP_AT + 10, item: RUNE, disposition: 'currency' }]
+  assert.equal(net('inventory', refarm, {}, T + 50)['wind rune kala'], 1)
+  assert.equal(net('both', refarm, {}, T + 50)['wind rune kala'], 1)
+})
+
+test('the Quests tab files an export-only count under the export, even where the log saw more', () => {
+  const rows = [{ key: 'sphinx claw', log: 3, inv: 1, net: 1 }, { key: 'wind rune kala', log: 2, inv: 0, net: 2 }]
+  const out = heldFromRows(rows, 'only')
+  assert.deepEqual(out.held, { 'sphinx claw': 1, 'wind rune kala': 2 })
+  assert.deepEqual(out.heldFrom, { 'sphinx claw': 'inventory', 'wind rune kala': 'loot' })
+  assert.equal(heldFromRows(rows, true).heldFrom['sphinx claw'], 'loot', 'under Both the log holds more, so the log is the witness')
+})
+
+const day = (ms: number): string => `D${String(ms)}`
+
+test('the captions and the one export line say the export alone counts', () => {
+  const inv = { at: 100, bank: true, counted: true, only: true, counts: { 'sphinx claw': 1 } }
+  const ev = { heldFrom: { 'wind rune kala': 'loot' as const }, inventory: inv }
+  assert.equal(questHeldCaption(questHeldSource('wind rune kala', 2, ev), day), 'from your log: currency-tab items are never in an export')
+  assert.equal(questHeldCaption(questHeldSource('bat wing', 0, ev), day), 'none in the export of D100')
+  assert.match(questExportLine(inv, day), /^Have counts only your inventory export of D100 \(bags and bank\): what you loot after it counts once you type \/outputfile inventory again\.$/)
+  assert.match(questExportLine(undefined, day), /with your Bank, Dragon’s Hoard and Tradeskill Depot open\.$/)
+})
+
+test('the prompt: none loaded, looted since, or nothing to warn about', () => {
+  assert.equal(heldExportState(false, 0), 'none')
+  assert.equal(heldExportState(false, 3), 'none')
+  assert.equal(heldExportState(true, 2), 'looted-since')
+  assert.equal(heldExportState(true, 0), 'fresh')
+  const none = heldExportWords('none', [], '')
+  assert.ok(none)
+  assert.match(none.title, /\/outputfile inventory/)
+  assert.match(none.body, /Bank, Dragon’s Hoard and Tradeskill Depot/)
+  const since = heldExportWords('looted-since', ['Bat Wing'], '3 hours ago')
+  assert.deepEqual(since, {
+    title: 'Looted since your inventory export (3 hours ago): not counted yet',
+    body: 'Bat Wing counts once you type /outputfile inventory again, with your Bank, Dragon’s Hoard and Tradeskill Depot open.'
+  })
+  assert.equal(heldExportWords('fresh', [], ''), null)
+  assert.equal(namesLine(['A', 'B', 'C', 'D', 'E', 'F']), 'A, B, C, D and 2 more')
+  assert.equal(namesLine(['A', 'B']), 'A and B')
+})
+
+test('looted since the export: kept loot after it only, distinct, newest first, as the screen counts', () => {
+  const loot: LootEvent[] = [
+    { ts: T, item: 'Bat Wing' },
+    { ts: DUMP_AT + 1, item: 'Bat Wing' },
+    { ts: DUMP_AT + 2, item: 'Blazing Wand', disposition: 'sold' },
+    { ts: DUMP_AT + 3, item: RUNE, disposition: 'currency' },
+    { ts: DUMP_AT + 4, item: 'Small Mammoth Tusks', disposition: 'hoard' },
+    { ts: DUMP_AT + 5, item: 'bat wing' },
+    { ts: DUMP_AT + 6, item: 'Rusty Dagger' }
+  ]
+  assert.deepEqual(lootedSinceExport(loot, DUMP_AT, (i) => i !== 'Rusty Dagger'), ['bat wing', 'Small Mammoth Tusks'])
+  assert.deepEqual(lootedSinceExport(loot, undefined), [], 'no export date, nothing to compare')
+})
+
+test('a quest page warns only for items it still needs', () => {
+  const rows = [
+    { item: 'Bat Wing', left: 2, settled: false },
+    { item: 'Froglok Head', left: 0, settled: true },
+    { item: 'Gnoll Fang', left: 1, settled: false }
+  ]
+  const loot: LootEvent[] = [
+    { ts: DUMP_AT + 1, item: 'Froglok Head' },
+    { ts: DUMP_AT + 2, item: 'Bat Wings' },
+    { ts: T, item: 'Gnoll Fang' }
+  ]
+  const key = (i: string): string => i.toLowerCase().replace(/s$/, '')
+  assert.deepEqual(questLootedSince(rows, loot, DUMP_AT, key), ['Bat Wings'])
+  assert.deepEqual(questLootedSince([], loot, DUMP_AT, key), [])
+})

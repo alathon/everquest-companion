@@ -19,7 +19,7 @@ import { useQuestColors } from './questColors'
 import type { RouteGraph } from './questGraphHooks'
 import type { QuestPageActions } from './QuestPage'
 import type { QuestLinks } from './questPlaces'
-import { QuestPlanChips, QuestPlanConflicts, QuestPlanStatCards, QuestStillToGet } from './QuestPlanParts'
+import { QuestHeldExportNotice, QuestPlanChips, QuestPlanConflicts, QuestPlanStatCards, QuestStillToGet } from './QuestPlanParts'
 import { QuestWhatToDo } from './QuestWhatToDo'
 import { QuestPlanSellWarnings } from './QuestPlanSellWarnings'
 import { QuestEpicKeepFold } from './QuestEpicKeepFold'
@@ -146,6 +146,7 @@ export function QuestPlanPage(p: QuestPlanPageProps): JSX.Element {
           <QuestPlanStatCards stats={summary.stats} />
           <QuestPlanConflicts conflicts={summary.conflicts} name={(page) => data.byPage.get(page)?.name ?? page} />
           <QuestPlanSellWarnings graph={rg.graph} plan={plan} data={data} onOpenItem={p.links.onOpenItem} onOpenQuest={p.links.onOpenQuest} />
+          <QuestHeldExportNotice rows={summary.stillToGet} />
           <QuestWhatToDo
             title={PLAN_TITLE}
             graph={rg.graph}
