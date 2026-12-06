@@ -13,7 +13,8 @@ import type { GearRow } from '../src/shared/planner/gear'
 import type { PetGearRead } from '../src/shared/characterTypes'
 import { ownedGems, petExaltItems, socketEffect, socketText, socketVerdict, type PetExaltItem, type PetSocketKind } from '../src/shared/pets/petExalt'
 import { procLine, petWornRows, type PetPick } from '../src/shared/pets/petPlan'
-import { bagReadout, bagWords, exaltNamesFor, forgetSocket, noteSocket, notedProc, notedSocketsFor, procEmptied, recordOfReadout, sanitizePetSockets, withoutPetCopies, type PetSocketRecord } from '../src/shared/pets/petSockets'
+import { refusedProcIds } from '../src/shared/pets/petProcs'
+import { autoReadoutDue, bagReadout, bagWords, exaltNamesFor, forgetSocket, noteSocket, notedProc, notedSocketsFor, procEmptied, recordOfReadout, sanitizePetSockets, withoutPetCopies, type PetSocketRecord } from '../src/shared/pets/petSockets'
 
 interface Eff {
   name: string
@@ -161,7 +162,7 @@ test('the bag chosen: the one holding most of the pet\'s items, then the emptier
   const withCloak = twoBags + '\n' + item('General 2-Slot4', "Brewer's Mesh Cloak +7", 3001)
   assert.equal(bagReadout(CHECK, rowsOf(withCloak), 1).bag, 'General 2', 'two of the pet\'s items beat one')
   const none = bagReadout(CHECK, rowsOf([HEAD, item('General 1', 'Backpack', 17005, 8), item('General 1-Slot1', 'Rusty Short Sword', 5013)].join('\n')), 1)
-  assert.deepEqual(none, { bag: null, found: [], missing: ['Fangol +10', "Brewer's Mesh Cloak +7"], took: [], entries: [] })
+  assert.deepEqual(none, { bag: null, found: [], missing: ['Fangol +10', "Brewer's Mesh Cloak +7"], took: [], entries: [], others: 0 })
   assert.equal(bagReadout(null, CARRY, 1).bag, null, 'no check: nothing to match')
   // A loose gem in the bag is no pet item, and an item at +2 has only its Focus and Click sockets open.
   const low = rowsOf([HEAD, item('Bank4', 'Large Bag', 17003, 8), item('Bank4-Slot1', 'Fangol +2', 11621), item('Bank4-Slot2', 'Fangol (Exaltation)', 11621)].join('\n'))
@@ -229,4 +230,59 @@ test("UNTIL THE NEXT EXPORT the readout's bag copies are the pet's: out of stora
   assert.equal(withoutPetCopies(CARRY, null, EXPORT_AT, CHECK), CARRY)
   assert.equal(withoutPetCopies(CARRY, rec, EXPORT_AT, { ts: 1, items: [{ slot: 'Back', name: "Brewer's Mesh Cloak +7" }] }), CARRY)
   assert.deepEqual(sanitizePetSockets(JSON.parse(JSON.stringify(rec)) as unknown)?.took, r.took)
+})
+
+/** The owner's trick of 2026-12-06 as the game wrote it: the pet's two items alone in General 10, a Darkwood Trunk. */
+const TRICK_EXPORT = [
+  HEAD,
+  item('General 1', 'Backpack', 17005, 8),
+  item('General 1-Slot1', 'Fangol +10', 11621),
+  item('General 10', 'Darkwood Trunk', 17703, 10),
+  item('General 10-Slot1', 'Fangol +10', 11621),
+  empty('General 10-Slot1-Slot2'),
+  empty('General 10-Slot1-Slot7'),
+  empty('General 10-Slot1-Slot8'),
+  item('General 10-Slot1-Slot9', 'Razing Sword of Skarlon (Exaltation)', 11634),
+  item('General 10-Slot1-Slot10', 'Earthen Blade (Exaltation)', 11602),
+  item('General 10-Slot2', "Brewer's Mesh Cloak +7", 1535),
+  empty('General 10-Slot2-Slot7'),
+  empty('General 10-Slot3')
+].join('\r\n')
+
+test('THE TRICK IS READ BY ITSELF (owner, 2026-12-06: "If the user does the trick ... use it"): one bag holding every pet item and nothing else', () => {
+  const rows = rowsOf(TRICK_EXPORT)
+  const r = bagReadout(CHECK, rows, EXPORT_AT)
+  assert.equal(r.bag, 'General 10', 'the bag with both items, not the backpack with a spare Fangol')
+  assert.equal(r.others, 0)
+  assert.equal(autoReadoutDue(null, r, EXPORT_AT), true, 'no record yet: keep it')
+  const kept = recordOfReadout(r, EXPORT_AT, true)
+  assert.equal(kept.auto, true)
+  assert.equal(sanitizePetSockets(JSON.parse(JSON.stringify(kept)) as unknown)?.auto, true)
+  assert.equal(autoReadoutDue(kept, r, EXPORT_AT), false, 'already read')
+  assert.equal(petWornRows(CHECK, BY_KEY, kept)[0].candidate?.proc?.gem, 'Earthen Blade', "his Fangol's proc is the gem in it")
+  assert.equal(autoReadoutDue(kept, r, EXPORT_AT + 60_000), true, 'a newer export is read again')
+  const note = noteSocket(kept, { item: 'Fangol +10', nth: 0, kind: 'Proc' }, 'Fangol', EXPORT_AT + 90_000)
+  assert.equal(autoReadoutDue(note, r, EXPORT_AT + 60_000), false, 'a note made after the export is never overwritten')
+})
+
+test('NOT THE TRICK: a bag missing a pet item, or holding other things too, is left for the button', () => {
+  const r = bagReadout(CHECK, CARRY, EXPORT_AT)
+  assert.deepEqual([r.missing.length, r.others], [1, 1], 'the cloak is missing and a Rusty Short Sword sits beside Fangol')
+  assert.equal(autoReadoutDue(null, r, EXPORT_AT), false)
+  assert.equal(autoReadoutDue(null, bagReadout({ ts: 1, items: [] }, CARRY, EXPORT_AT), EXPORT_AT), false, 'an empty check reads nothing')
+  assert.equal(autoReadoutDue(null, bagReadout(CHECK, rowsOf(TRICK_EXPORT), EXPORT_AT), null), false, 'no export time')
+})
+
+test('THE GAME REFUSED THE PROC: the line under the weapon is definite, without a count', () => {
+  const worn = petWornRows(CHECK, BY_KEY, null)
+  const fangol = worn[0].candidate!
+  assert.deepEqual([...refusedProcIds(worn, 46, CHECK.ts + 5_000, CHECK.ts)], [fangol.id], "Fangol's Breath needs 50 on a 46 pet")
+  assert.equal(refusedProcIds(worn, 46, CHECK.ts - 5_000, CHECK.ts).size, 0, 'said before the newest check: not about this gear')
+  assert.equal(refusedProcIds(worn, 46, undefined, CHECK.ts).size, 0)
+  assert.deepEqual(procLine(fangol.proc, 46, true), { text: "Proc: Fangol's Breath (base) needs 50, pet 46. Your pet cannot fire it: the game says so.", tooHigh: true })
+  // Our data says the swapped Earthen Blade fires at 25, yet the game refuses: the weapon is still the one it means.
+  const read = petWornRows(CHECK, BY_KEY, recordOfReadout(bagReadout(CHECK, rowsOf(TRICK_EXPORT), EXPORT_AT), EXPORT_AT))
+  assert.deepEqual([...refusedProcIds(read, 20, CHECK.ts, CHECK.ts)], [read[0].candidate!.id], 'needs 25 on a 20 pet')
+  assert.deepEqual([...refusedProcIds(read, 46, CHECK.ts, CHECK.ts)], [read[0].candidate!.id], 'no weapon too high by our data: every pet weapon with a proc')
+  assert.equal(procLine(read[0].candidate!.proc, 46, true)?.text, 'Proc: Haste (Earthen Blade) needs 25, pet 46. Your pet cannot fire it: the game says so.')
 })

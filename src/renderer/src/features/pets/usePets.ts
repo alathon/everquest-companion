@@ -12,8 +12,8 @@ import type { PetFamilyId } from '@shared/pets/petFacts'
 import type { PetMode } from '@shared/pets/petScore'
 import { defaultPetTypes, loadoutClasses, loadoutSince, newerPetGear, petSetup, sanitizePetGear, sanitizePetTypes, type PetSetup } from '@shared/pets/petSetup'
 import { gearByKey, petWornRows, storageCandidates, type PetCandidate, type PetWornRow } from '@shared/pets/petPlan'
-import { ownedProcGems, type OwnedProcGem } from '@shared/pets/petProcs'
-import { withoutPetCopies, type PetSocketRecord } from '@shared/pets/petSockets'
+import { ownedProcGems, refusedProcIds, type OwnedProcGem } from '@shared/pets/petProcs'
+import { withoutPetCopies } from '@shared/pets/petSockets'
 import type { CarryRow } from '@shared/carryAll'
 import type { CharacterSheet } from '@shared/characterSheet'
 import { useModule } from '../../lib/useModule'
@@ -22,7 +22,7 @@ import { useBoolPref, useRawPref } from '../combat/useCombatPrefs'
 import { useComboSnap } from '../profiles/ClassComboData'
 import { useCharacterSheet } from '../character/useCharacterSheet'
 import { useGearIndex } from '../gear/gearData'
-import { usePetSockets, type PetSocketsApi } from './usePetSockets'
+import { useAutoReadout, usePetSockets, type PetSocketsApi } from './usePetSockets'
 
 function parse(raw: string | null): unknown {
   if (raw === null) return null
@@ -68,6 +68,9 @@ export interface PetsData {
   setMode: (m: PetMode) => void
   includeWorn: boolean
   setIncludeWorn: (v: boolean) => void
+  /** read off-hand swings from the logs' measures where they have one, else the guide's (owner, 2026-12-06: the guide is the default) */
+  measuredDw: boolean
+  setMeasuredDw: (v: boolean) => void
 }
 
 /** The kept check for one character: `eq.pets.gear.<server>.<name>`. */
@@ -121,10 +124,37 @@ const NO_CASTS: readonly PetSpellCast[] = []
 /** Your pet summon casts, newest first (engine `pet_summons.rs`): the pet you run and its rank. */
 const petCastsOf = (who: CharacterSnap | null): readonly PetSpellCast[] => who?.petSpells ?? NO_CASTS
 
-/** The dump's rows, the pet's own items left out while the newest dump is a socket readout's (petSockets `withoutPetCopies`). */
-function usePetCarry(sheet: CharacterSheet | null, rec: PetSocketRecord | null, gear: PetGearRead | null): readonly CarryRow[] {
-  const exportAt = sheet ? Date.parse(sheet.loadedAt) : null
-  return useMemo(() => withoutPetCopies(sheet?.carry.rows ?? NO_ROWS, rec, exportAt, gear), [sheet, rec, exportAt, gear])
+/** The export's time, or null when there is none or it does not parse. */
+function exportTime(sheet: CharacterSheet | null): number | null {
+  const t = sheet ? Date.parse(sheet.loadedAt) : NaN
+  return Number.isFinite(t) ? t : null
+}
+
+/**
+ * The dump's rows, the pet's own items left out while the newest dump is a socket readout's (petSockets
+ * `withoutPetCopies`). The guided bag readout is kept here by itself when the export is one
+ * (usePetSockets `useAutoReadout`), read from the export's own rows.
+ */
+function usePetCarry(sheet: CharacterSheet | null, sockets: PetSocketsApi, gear: PetGearRead | null): readonly CarryRow[] {
+  const exportAt = exportTime(sheet)
+  const rows = sheet?.carry.rows ?? NO_ROWS
+  useAutoReadout(sockets, gear, rows, exportAt)
+  const rec = sockets.record
+  return useMemo(() => withoutPetCopies(rows, rec, exportAt, gear), [rows, rec, exportAt, gear])
+}
+
+/** The pet's rows, its weapons marked where the game refused their proc since the check (petProcs `refusedProcIds`). */
+function markRefused(rows: PetWornRow[], petLevel: number | null, refusedAt: number | undefined, checkAt: number | null): PetWornRow[] {
+  const ids = refusedProcIds(rows, petLevel, refusedAt, checkAt)
+  if (ids.size === 0) return rows
+  return rows.map((r) => (r.candidate !== null && ids.has(r.candidate.id) ? { ...r, candidate: { ...r.candidate, refused: true } } : r))
+}
+
+/** The pet's check joined to the item data with its socket record, the refused weapons marked. */
+function useWorn(rows: PetWornRow[], petLevel: number | null, who: CharacterSnap | null, gear: PetGearRead | null): PetWornRow[] {
+  const refusedAt = who?.petProcRefusedAt
+  const checkAt = gear?.ts ?? null
+  return useMemo(() => markRefused(rows, petLevel, refusedAt, checkAt), [rows, petLevel, refusedAt, checkAt])
 }
 
 export function usePets(): PetsData {
@@ -139,8 +169,8 @@ export function usePets(): PetsData {
   const level = who?.level?.level ?? null
   const mine = useMemo(() => loadoutClasses(combo), [combo])
   const byKey = useMemo(() => gearByKey(index.rows), [index.rows])
-  const worn = useMemo(() => petWornRows(gear, byKey, sockets.record), [gear, byKey, sockets.record])
-  const carry = usePetCarry(sheet, sockets.record, gear)
+  const rows = useMemo(() => petWornRows(gear, byKey, sockets.record), [gear, byKey, sockets.record])
+  const carry = usePetCarry(sheet, sockets, gear)
   const storage = useMemo(() => storageCandidates(carry, byKey), [carry, byKey])
   const gems = useMemo(() => ownedProcGems(carry, byKey), [carry, byKey])
 
@@ -150,7 +180,9 @@ export function usePets(): PetsData {
   const types = picked ?? defaultPetTypes(mine, level, casts)
   const typesKey = types.join(',')
   const rankOf = useCallback((spell: string) => observedRankRow(ranks, spell)?.rank, [ranks])
-  const setup = useMemo(() => petSetup(typesKey ? (typesKey.split(',') as PetFamilyId[]) : [], mine, level, { rankOf, casts }), [typesKey, mine, level, rankOf, casts])
+  const [measuredDw, setMeasuredDw] = useBoolPref('eq.pets.measuredDw', false)
+  const setup = useMemo(() => petSetup(typesKey ? (typesKey.split(',') as PetFamilyId[]) : [], mine, level, { rankOf, casts, measuredDw }), [typesKey, mine, level, rankOf, casts, measuredDw])
+  const worn = useWorn(rows, setup.petLevel, who, gear)
   const [tank, setTank] = useBoolPref('eq.pets.tankMode', false)
   const [includeWorn, setIncludeWorn] = useBoolPref('eq.pets.includeWorn', false)
   return {
@@ -174,6 +206,8 @@ export function usePets(): PetsData {
     mode: tank ? 'tank' : 'damage',
     setMode: (m) => setTank(m === 'tank'),
     includeWorn,
-    setIncludeWorn
+    setIncludeWorn,
+    measuredDw,
+    setMeasuredDw
   }
 }

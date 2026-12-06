@@ -187,6 +187,9 @@ impl EqModule for CharacterModule {
     fn on_event(&mut self, ev: &Event, _live: bool) {
         let gear = self.pet_gear.observe(ev);
         let summons = self.pet_summons.observe(ev);
+        if summons {
+            self.pet_gear.new_pet();
+        }
         if gear || summons {
             self.rev += 1;
         }
@@ -265,6 +268,10 @@ impl EqModule for CharacterModule {
                 "petGear".to_string(),
                 serde_json::to_value(gear).expect("a"),
             );
+        }
+        // Absent until the game refuses your pet its weapon's proc after the newest check or summon.
+        if let Some(ts) = self.pet_gear.refused_at() {
+            state.insert("petProcRefusedAt".to_string(), json!(ts));
         }
         // Absent until your first pet summon cast; newest first.
         if !self.pet_summons.casts().is_empty() {

@@ -46,6 +46,12 @@ export interface CharacterSnap {
    */
   petSpells?: PetSpellCast[]
   /**
+   * The LOG time of the first `Your pet's will is not sufficient to command its weapon.` since the
+   * newest pet check or summon (engine `pet_gear.rs`): the game refused the pet a weapon proc above
+   * its level. Absent when the game has said nothing since.
+   */
+  petProcRefusedAt?: number
+  /**
    * The last `You feel yourself bind to the area.` in the log (engine `character.rs`): the zone the log
    * stood in at that line, raw like `zone`, and the line's LOG time. Absent until a bind is seen; carried
    * across a log rotation (logArchive/carryOver.ts). A death never moves it (EQ Legends returns you to

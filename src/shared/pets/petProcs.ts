@@ -139,3 +139,25 @@ export function procSwapsFor(gems: readonly OwnedProcGem[], petLevel: number, wo
 export function procTooHigh(proc: PetProc | null, petLevel: number | null): boolean {
   return proc?.reqLevel !== undefined && petLevel !== null && proc.reqLevel > petLevel
 }
+
+/** A pet copy as the refusal reader needs it: where it is worn, its proc. */
+interface WornWeapon {
+  slot: string | null
+  candidate: { id: string; proc: PetProc | null } | null
+}
+
+/**
+ * The pet's weapons the game's `Your pet's will is not sufficient to command its weapon.` is about
+ * (engine `pet_gear.rs`, `refusedAt`: its first such line since the newest check or summon), or none
+ * when the game said nothing since the check (`checkAt`). The line names no weapon: a weapon whose
+ * proc our data says is too high is the one; when none is, every pet weapon with a proc is (a swapped
+ * proc, or data the game does not agree with).
+ */
+export function refusedProcIds(worn: readonly WornWeapon[], petLevel: number | null, refusedAt: number | undefined, checkAt: number | null): Set<string> {
+  const out = new Set<string>()
+  if (refusedAt === undefined || checkAt === null || refusedAt < checkAt) return out
+  const weapons = worn.flatMap((w) => (w.candidate !== null && w.candidate.proc !== null && (w.slot === 'PRIMARY' || w.slot === 'SECONDARY') ? [w.candidate] : []))
+  const high = weapons.filter((c) => procTooHigh(c.proc, petLevel))
+  for (const c of high.length > 0 ? high : weapons) out.add(c.id)
+  return out
+}
