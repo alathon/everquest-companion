@@ -111,7 +111,7 @@ trap 'rm -f "$notes"' EXIT
   cat <<EOF
 **EQ Legends Companion CE (Community Edition) $version**, a community build of [EQ Legends Companion](https://github.com/jmoyers/everquest-companion) with the fork's changes on top.
 
-**To install:** download \`$exe\` below and run it. The installer is not code-signed, so Windows shows "Windows protected your PC" the first time: click **More info**, then **Run anyway**. It installs beside the official app, not over it, and keeps its own settings.
+**To install:** download \`$exe\` below, keep it and run it. The app is new and not code-signed yet, so your browser and Windows warn about it the first time. In Edge's Downloads panel, click **...** beside the file, then **Keep**, then the arrow next to **Delete** and **Keep anyway**. If Windows then says "Windows protected your PC", click **More info**, then **Run anyway**. Step by step, with pictures: [Installing on Windows](https://github.com/$repo_slug/blob/main_community/docs/INSTALL.md). It installs beside the official app, not over it, and keeps its own settings.
 
 **Updates come from this page.** Once installed, the app checks this page every few hours, downloads a newer build quietly, and applies it when you close the app. It never installs the official app over itself, and the official app never replaces it.
 

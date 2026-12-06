@@ -157,6 +157,18 @@ const popupBounds = {
   MuiPopper: { defaultProps: { modifiers: POPUP_MODIFIERS } }
 }
 
+/**
+ * EVERY SPINNER ONLY TURNS (resource diet, 2026-12-05; audits/2026-12-05-resource-diet.md). MUI's
+ * indeterminate spinner runs two animations: a turn (`transform`, which the compositor draws on its
+ * own) and an arc that grows and shrinks (`stroke-dasharray`, which makes the page repaint on the
+ * main thread every frame). Measured on the Overview in a busy fight: the "Looking up this mob…"
+ * spinner was painted 658 times in 4 s and was the main window's whole paint load. With the arc
+ * held at one length the spinner still turns, at the same speed, and the page paints nothing for it.
+ */
+const spinners = {
+  MuiCircularProgress: { defaultProps: { disableShrink: true } }
+}
+
 /** The whole theme for one look. The colorblind look also puts shared/goodBad.ts's custom
  *  properties on `:root`, so a `goodBadVar` colour outside the tokens follows it too. */
 function makeTheme(colorblind: boolean): Theme {
@@ -166,7 +178,8 @@ function makeTheme(colorblind: boolean): Theme {
       MuiCssBaseline: {
         styleOverrides: { ...scrollbars, ...tooltipAnchors, ...(colorblind ? { ':root': vars } : {}) }
       },
-      ...popupBounds
+      ...popupBounds,
+      ...spinners
     }
   })
 }

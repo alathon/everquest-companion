@@ -220,7 +220,7 @@ function QuestList(p: ListProps): JSX.Element {
         </div>
       )}
       {tree !== null ? (
-        <QuestTreeList lines={tree.lines} m={m} interactive={interactive} onTick={requestTick} onToggleQuest={p.onToggleQuest} onRevealQuest={p.onRevealQuest} onWay={p.onWay} />
+        <QuestTreeList lines={tree.lines} {...(tree.next === undefined ? {} : { next: tree.next })} m={m} interactive={interactive} onTick={requestTick} onToggleQuest={p.onToggleQuest} onRevealQuest={p.onRevealQuest} onWay={p.onWay} />
       ) : (
         view.groups.map((g) => (
           <div key={g.label} data-testid="quest-overlay-group" data-zone={g.zone ?? ''}>

@@ -12,6 +12,9 @@
 // `<a target="_blank">` and main's `setWindowOpenHandler` turns that into `shell.openExternal`
 // + `{action:'deny'}` (index.ts — both the main window and each overlay window).
 
+/** The wiki's front page (a link to the site itself: the Quests tab's foot, owner 2026-12-05). */
+export const EQLWIKI_HOME = 'https://eqlwiki.com/'
+
 /** Absolute URL for a wiki page title (spaces → underscores). Empty title ⇒ undefined. */
 export function wikiPageUrl(title: string | undefined | null): string | undefined {
   const t = (title ?? '').trim()

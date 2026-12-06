@@ -69,7 +69,7 @@ const tile = (n: QuestGraphNode, label: QuestNextLabel, rank: number, lines: [st
 
 const times = (n: number): string => (n > 1 ? ` ×${n}` : '')
 
-/** An item as it is shown (questItemShownName: a misspelling shows our record's name). */
+/** An item as it is shown (questItemShownName: its real name, our record's). */
 const shown = (items: QuestItemIndex, name: string): string => questItemShownName(name, items[name])
 
 /** A todo leaf's tile; `r` is its closeness rank. */

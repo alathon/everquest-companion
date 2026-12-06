@@ -19,7 +19,9 @@ test('the Quests tab opens Maps through the anchored zone opener', () => {
 test('the side panel takes focus on open and gives it back on close', () => {
   const panel = read('src/renderer/src/features/quests/QuestSidePanel.tsx')
   assert.match(panel, /useDialogFocus\(paper\)/)
-  assert.match(panel, /ref=\{paper\}/)
+  // the paper is the shared dock panel's (lib/DockPanel.tsx), which hangs the ref on its dialog paper
+  assert.match(panel, /paperRef=\{paper\}/)
+  assert.match(read('src/renderer/src/lib/DockPanel.tsx'), /ref=\{paperRef\}/)
   assert.match(panel, /before\.focus\(\)/)
 })
 

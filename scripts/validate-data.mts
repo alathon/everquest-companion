@@ -15,6 +15,7 @@ import { hydrateQuestPack } from '../src/shared/quests/questPackCodec'
 import type { QuestPackFiles } from '../src/shared/quests/questPackCodec'
 import { knownClass } from './sources/questNpcPack'
 import { triageWarn } from './sources/questWarnTriage'
+import { NOTE_MAX } from './sources/questSpawnNotes'
 import type { QuestDetail, QuestItemInfo, QuestStep, QuestStepsFrom } from '../src/shared/quests/types'
 import type { SpellDbFile } from '../src/shared/types'
 
@@ -130,9 +131,8 @@ function stepHitProblems(s: QuestStep): string[] {
 const lineProblem = (what: string, text: string | undefined, max = 120): string[] =>
   text !== undefined && (text.trim() === '' || text.length > max || text.includes('\n')) ? [`a ${what} that is empty, longer than ${String(max)} characters or more than one line`] : []
 
-/** A note holds at most two short facts: an AI reading's own `note` and a tip the triage moved out of its
- *  `warn` (questWarnTriage.ts `withTriagedWarn` joins them), each at most 120 characters, and the sentence end between. */
-const NOTE_MAX = 2 * 120 + 2
+// A note holds at most two short facts (NOTE_MAX, questSpawnNotes.ts): an AI reading's own `note` and a tip the triage
+// moved out of its `warn` (questWarnTriage.ts `withTriagedWarn` joins them), or a spawn tip the page states.
 
 /** A warn is a danger of questWarnTriage.ts' closed list; warn and note are short single lines. */
 function stepTextProblems(s: QuestStep): string[] {

@@ -239,6 +239,47 @@ export function questStepLineRole(s: Pick<QuestStep, 'text' | 'role'>): QuestLin
 /** A step with nothing to link: it would draw a plain "Step" node. */
 export const isUnlinkedStep = (s: QuestStep): boolean => stepNodeKind(s) === 'other'
 
+/** "Right-click the Burning Soul of the Pious to get the text.": the act of a line that reads an item, and the item. */
+const READ_ACT = /^(?:right[- ]?click|click on|click|read|examine|inspect)\s+(?:the\s+|your\s+)?(.+?)(?=\s+(?:to\s+(?:get|see|read|receive)\b|(?:he|she|they)\s+(?:hands?|gives?)\s+you\s+back\b)|\s+-\s|[.;!]|$)/i
+/** The line is about the item's words: "to get the text", "make sure it does not have any text", "read". */
+const READ_WORDS = /\b(?:text|message|read)\b/i
+
+/** The item a line reads ("Right-click the Burning Soul of the Pious to get the text" -> "Burning Soul of the Pious";
+ *  "... he hands you back - make sure it does not have any text" -> the same), or undefined: the line is not a read. */
+export function questReadItem(text: string): string | undefined {
+  const line = unmarked(text.trim())
+  if (!READ_WORDS.test(line)) return undefined
+  const item = READ_ACT.exec(line)?.[1]?.trim()
+  return item === undefined || item === '' ? undefined : item
+}
+
+const escaped = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+/** "must", "required", "in order to progress": the line itself says the read is needed. */
+const READ_NEEDED = /\b(?:must|required|needed|in order to)\b/i
+
+/** The page makes reading `item` required: the line says so, or a later step hands over "the clicked <item>" (The
+ *  Torrid Corruptor: "Give Lord Grimrot Dark Reaver and the clicked Burning Soul of the Pious"; its walkthrough: "you
+ *  must right-click the soul in order to progress the quest"). Clicking it changes the item the next NPC takes. */
+export function questReadRequired(s: Pick<QuestStep, 'text' | 'order'>, item: string, steps: readonly Pick<QuestStep, 'text' | 'order' | 'gives'>[]): boolean {
+  if (READ_NEEDED.test(s.text)) return true
+  const clicked = new RegExp(`\\b(?:right[- ]?)?clicked\\s+(?:the\\s+)?${escaped(item)}`, 'i')
+  return steps.some((t) => t.order > s.order && (t.gives ?? []).some((g) => g.item.toLowerCase() === item.toLowerCase()) && clicked.test(t.text))
+}
+
+/**
+ * A line that only reads an item is no step of its own (owner, 2026-12-05, on the Quests overlay: "is it obvious what
+ * i need to do next from this?" — three "Right-click X" rows among the real acts): it is ADVICE, its words the note of
+ * the step before it in its part (the one that got the item, or the hand-in that handed it back). Unless the page
+ * makes the read required (`questReadRequired`): then it stays a step, an act the player must not skip. An AI
+ * reading's own `role` wins, as everywhere in this file. undefined: not a read line, or a required one.
+ */
+export function questReadFold(s: Pick<QuestStep, 'text' | 'order' | 'role'>, steps: readonly Pick<QuestStep, 'text' | 'order' | 'gives'>[]): QuestLineSplit | undefined {
+  if (s.role !== undefined) return undefined
+  const item = questReadItem(s.text)
+  if (item === undefined || questReadRequired(s, item, steps)) return undefined
+  return { role: 'advice', advice: adviceWords(s.text), ahead: false, stated: true }
+}
+
 /** A step a note can ride on: it draws its own node, and not a faction gate (gates are shared across quests). */
 function carriesNote(s: QuestStep): boolean {
   const kind = stepNodeKind(s)
@@ -394,7 +435,8 @@ export function foldAdvice(steps: readonly QuestStep[], notes: ReadonlyMap<strin
       kept.push(withOwnTail(s, cover))
       return
     }
-    const r = questStepLineRole(s)
+    // a line that only reads an item is advice unless the page makes the read required (questReadFold)
+    const r = questReadFold(s, steps) ?? questStepLineRole(s)
     if (r.role === 'advice') held.push({ at, part: s.part, ...heldWords(s, r, cover), ahead: r.ahead === true })
     else if (r.advice !== undefined && r.action !== undefined) {
       // the act is the step's words; a story tail leaves the note and stays on its page lines

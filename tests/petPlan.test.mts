@@ -12,6 +12,8 @@ import { procWorthOf } from '../src/shared/pets/petProcWorth'
 import { PROC_SPELLS, SCALE_46 } from './petProcSpells.mts'
 import { petBaseHit, petFamily, petLevelOf, petSlotCount, petTierAt, petRankOf } from '../src/shared/pets/petFacts'
 import { petCheckStale, PET_CHECK_STALE_MS } from '../src/shared/pets/petSetup'
+import { gemsByPlace, procSwaps } from '../src/shared/pets/petPlanView'
+import type { CarryRow } from '../src/shared/carryAll'
 
 function row(name: string, slots: string[], classes: string[], stats: Record<string, number>): GearRow {
   return { key: name.toLowerCase(), name, searchKey: name.toLowerCase(), slots, classes, races: ['ALL'], flags: [], quest: false, playerCrafted: false, stats, effects: [] } as unknown as GearRow
@@ -32,10 +34,12 @@ const MONSOON = withExtra(row('Monsoon, Sword of the Swiftwind', ['PRIMARY'], ['
 const SODE = row('Sode of Empowerment', ['SHOULDERS'], ['MNK'], { AC: 16, STR: 13, STA: 13, AGI: 13, DEX: 13 })
 const CHA_RING = row('Charm Ring', ['FINGER'], ['WAR'], { CHA: 30 })
 const MANA_EAR = row('Mana Earring', ['EAR'], ['WAR'], { INT: 10, WIS: 10, MP: 50 })
+// Talisman of Kejaar Kerrath +10 as items.json scales it: three regens and a void save, no melee stat.
+const TALISMAN = row('Talisman of Kejaar Kerrath', ['NECK'], ['ALL'], { HP_REGEN: 12, MANA_REGEN: 12, END_REGEN: 12, SV_VOID: 10 })
 
 const SHM = petFamily('shm')!
 const tier = petTierAt(SHM, 50)
-const ctx = { baseHit: petBaseHit(tier, 10), dw: (tier.dw ?? 0) / 100, casts: SHM.casts }
+const ctx = { baseHit: petBaseHit(tier, 10), dw: (tier.dw ?? 0) / 100 }
 const rule = { pairs: [SHM.pair], mine: ['WAR', 'MNK', 'SHM'] as never[] }
 
 test('RUBICITE NEVER WINS DAMAGE: pure armor adds no pet damage, so it scores 0 and is never picked for it', () => {
@@ -61,15 +65,15 @@ test('a spare slot in Damage stays as it is: pure armor is never added for damag
 })
 
 test('weapon damage is ratio x 28 one-hand, x 42.5 two-hand; delay comes from the pet, not the weapon', () => {
-  const two = damageValue([{ slot: 'PRIMARY', row: withExtra(row('2h', ['PRIMARY'], ['WAR'], { DMG: 20, DELAY: 20 }), { skill: '2H Blunt' }) }], { baseHit: 40, dw: 0, casts: false })
+  const two = damageValue([{ slot: 'PRIMARY', row: withExtra(row('2h', ['PRIMARY'], ['WAR'], { DMG: 20, DELAY: 20 }), { skill: '2H Blunt' }) }], { baseHit: 40, dw: 0 })
   assert.equal(two, PET_WEIGHTS.twoHand)
-  const one = damageValue([{ slot: 'PRIMARY', row: withExtra(row('1h', ['PRIMARY'], ['WAR'], { DMG: 20, DELAY: 20 }), { skill: '1H Blunt' }) }], { baseHit: 40, dw: 0, casts: false })
+  const one = damageValue([{ slot: 'PRIMARY', row: withExtra(row('1h', ['PRIMARY'], ['WAR'], { DMG: 20, DELAY: 20 }), { skill: '1H Blunt' }) }], { baseHit: 40, dw: 0 })
   assert.equal(one, PET_WEIGHTS.oneHand)
 })
 
 test('THE OFF HAND IS A FULL HIT: fist + ratio x 28, dual wield times a main-hand swing; no off hand beside a two-hander or an empty one', () => {
   const oneH = (n: string): GearRow => withExtra(row(n, ['PRIMARY', 'SECONDARY'], ['WAR'], { DMG: 20, DELAY: 20 }), { skill: 'Hand to Hand' })
-  const c = { baseHit: 40, dw: 0.5, casts: false }
+  const c = { baseHit: 40, dw: 0.5 }
   const pair = damageValue([{ slot: 'PRIMARY', row: oneH('a') }, { slot: 'SECONDARY', row: oneH('b') }], c)
   assert.equal(pair, PET_WEIGHTS.oneHand + 0.5 * (40 + PET_WEIGHTS.oneHand), 'the off hand carries the fist part too (owner, 2026-12-05: two Wu fists)')
   assert.equal(damageValue([{ slot: 'PRIMARY', row: oneH('a') }], c), PET_WEIGHTS.oneHand, 'one weapon: no off-hand swing')
@@ -111,11 +115,22 @@ test('haste does not add up: the highest worn haste counts', () => {
   assert.ok(both < a + monsoonAlone, 'the second haste item adds only its weapon and STR')
 })
 
-test('CHA counts for nothing; mana stats only for a pet that casts', () => {
+test('CHA counts for nothing; INT, WIS, mana and mana regen add no damage, even for a pet that casts (Frenzied Spirit)', () => {
+  assert.ok(SHM.casts, 'the shaman spirit casts')
   assert.equal(itemValue(CHA_RING, 'damage', ctx), 0)
   assert.equal(itemValue(CHA_RING, 'tank', ctx), 0)
-  assert.ok(itemValue(MANA_EAR, 'damage', { ...ctx, casts: true }) > 0)
-  assert.equal(itemValue(MANA_EAR, 'damage', { ...ctx, casts: false }), 0)
+  assert.equal(itemValue(MANA_EAR, 'damage', ctx), 0)
+  assert.equal(itemValue(MANA_EAR, 'tank', ctx), 0)
+  assert.ok(!('casterPct' in PET_WEIGHTS), 'no mana weight left anywhere')
+})
+
+test("TALISMAN OF KEJAAR KERRATH (owner, 2026-12-05: 6% pet damage from mana regen, \"nah that's silly\"): 0 damage, its HP regen counts for Tank", () => {
+  assert.equal(itemValue(TALISMAN, 'damage', ctx), 0)
+  const set = [{ slot: 'PRIMARY' as const, row: FANGOL }, { slot: 'WAIST' as const, row: BELT }]
+  assert.equal(damageValue([...set, { slot: 'NECK', row: TALISMAN }], ctx), damageValue(set, ctx), 'it adds nothing to a set either')
+  assert.equal(itemValue(TALISMAN, 'tank', ctx), 12 * PET_WEIGHTS.tank.HP_REGEN!)
+  const picks = petPlan({ pool: [FANGOL, BELT, TALISMAN].map((r) => cand(r)), slots: 5, mode: 'damage', ctx })
+  assert.deepEqual(picks.map((p) => p.cand.row.name), ['Fangol', 'Belt of the Four Winds'], 'a spare slot stays empty rather than take the talisman for damage')
 })
 
 test('tank counts AC, HP, STA, AGI and resists', () => {
@@ -190,6 +205,20 @@ test('BEST GEAR`S SWAP LIST RANKS BY WHAT THE PROC DOES: Haste (25) above Dismis
   const keyed = new Map([EARTHEN, DISMISS, BLOOD].map((r) => [r.key, r]))
   const carry = ['Wand of Dismissal', 'Earthen Blade', 'Blood Fire'].map((n, i) => ({ name: `${n} (Exaltation)`, searchKey: '', location: 'KeyRing / Augmentation', count: 1, lane: 'keyring', line: i + 1 }))
   assert.deepEqual(procSwapsFor(ownedProcGems(carry, keyed), 46, WORTH).map((g) => g.effect), ['Boil Blood', 'Haste', 'Dismiss Summoned'])
+})
+
+test("BEST GEAR'S SWAP LIST: two copies of one gem in one place are one line x2 (owner's errors.log 2026-12-05: two Earthshaker in Exaltations storage, one React key twice); one weapon in both hands is a swap per hand", () => {
+  const ring = (n: string, line: number): CarryRow => ({ name: `${n} (Exaltation)`, searchKey: '', location: 'KeyRing / Augmentation', count: 1, lane: 'keyring', line })
+  const carry = [ring('Earthen Blade', 1), ring('Earthen Blade', 2), { ...ring('Earthen Blade', 3), location: 'Bank1-Slot8', lane: 'bank' }]
+  const owned = ownedProcGems(carry, BY_KEY)
+  assert.equal(owned.length, 3)
+  const grouped = gemsByPlace(procSwapsFor(owned, 46, WORTH))
+  assert.deepEqual(grouped.map((g) => [g.location, g.copies]).sort(), [['Bank1-Slot8', 1], ['KeyRing / Augmentation', 2]])
+  const keys = grouped.map((g) => `${g.name}:${g.location}`)
+  assert.equal(new Set(keys).size, keys.length, "PetsPlan's key is unique per line")
+  const fangol = { ...cand(FANGOL), proc: procOfCopy(FANGOL, undefined, BY_KEY) }
+  const swaps = procSwaps([{ cand: fangol, slot: 'PRIMARY' }, { cand: { ...fangol, id: 'second' }, slot: 'SECONDARY' }], owned, 46, WORTH)
+  assert.deepEqual(swaps.map((s) => [s.slot, s.weapon, s.gems.map((g) => g.copies)]), [['PRIMARY', 'Fangol', [2, 1]], ['SECONDARY', 'Fangol', [2, 1]]])
 })
 
 test('slots: 4 plus MAG 3, BST 3, NEC 2, ENC/DRU/SHM 1, SHD none, at most 12', () => {

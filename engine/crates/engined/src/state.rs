@@ -321,7 +321,11 @@ impl StateDir {
     ///
     /// A file whose owner's revision has not moved since the last planned write is not even looked
     /// at (module header), unless the generation still owes the attached character's restatement.
-    pub fn write(&mut self, registry: &fold::Registry) {
+    ///
+    /// Answers the bytes handed to the writer (none when nothing changed), for a slow tick's line in
+    /// slow-reads.log (`ingest/turns.rs`): a record's or the whole file's, before framing.
+    pub fn write(&mut self, registry: &fold::Registry) -> u64 {
+        let mut wrote = 0;
         if let Some(resist) = registry.resist().filter(|_| self.ledger_writable) {
             let at = resist.ledger_revision();
             let whole =
@@ -335,10 +339,12 @@ impl StateDir {
                 match plan {
                     Plan::Nothing => {}
                     Plan::Record { json, start } => {
-                        self.send_record(&self.ledger_file, json, start)
+                        wrote += byte_count(&json);
+                        self.send_record(&self.ledger_file, json, start);
                     }
                     Plan::Whole => {
                         if let Ok(text) = serde_json::to_string(&resist.user_ledger_file()) {
+                            wrote += byte_count(&text);
                             self.send_whole(&self.ledger_file, text);
                             self.ledger.whole_written(resist.ledger());
                         }
@@ -360,11 +366,13 @@ impl StateDir {
                 match plan {
                     Plan::Nothing => {}
                     Plan::Record { json, start } => {
+                        wrote += byte_count(&json);
                         self.send_record(&self.overlay_file, json, start);
                     }
                     Plan::Whole => {
                         let file = fold::overlay_file::register_file_of(buffs.overlay_register());
                         if let Ok(text) = serde_json::to_string(&file) {
+                            wrote += byte_count(&text);
                             self.send_whole(&self.overlay_file, text);
                             buffs.with_overlay_miner(|miner| self.overlay.whole_written(miner));
                         }
@@ -373,6 +381,7 @@ impl StateDir {
                 self.overlay_at = Some(at);
             }
         }
+        wrote
     }
 
     fn send_record(&self, file: &Arc<StateFile>, json: String, start: bool) {
@@ -389,6 +398,10 @@ impl StateDir {
             text,
         });
     }
+}
+
+fn byte_count(text: &str) -> u64 {
+    u64::try_from(text.len()).unwrap_or(u64::MAX)
 }
 
 /// Wait for every write handed to the writer so far: for the tests and the measurement, which read

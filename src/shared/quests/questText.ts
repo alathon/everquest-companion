@@ -1,6 +1,6 @@
 // shared/quests/questText.ts — a graph node's three display lines and its list verb (the mockup's
 // `nodeText` and `stepVerb`). Pure. An item is printed by the words it is SHOWN by (questItemShownName:
-// a misspelling shows our record's name, owner 2026-12-05); its key, and so the node's, never changes.
+// its real name, our record's, owner 2026-12-05); its key, and so the node's, never changes.
 
 import { questItemShownName } from './questItemCard'
 import { questItemSourceCount, questItemSourceLine } from './questItemTags'
@@ -19,7 +19,7 @@ type Lines = [string, string, string]
 
 const times = (n: number): string => (n > 1 ? ` ×${n}` : '')
 
-/** An item name as it is shown: the record's name for a misspelling, else as written. */
+/** An item name as it is shown: its real name (the record's) where the pack found one, else as written. */
 const shownIn = (items: QuestItemIndex | undefined, name: string): string => (items === undefined ? name : questItemShownName(name, items[name]))
 /** The same for a name that may be absent. */
 const shownOr = (items: QuestItemIndex | undefined, name: string | undefined): string | undefined => (name === undefined ? undefined : shownIn(items, name))
@@ -69,9 +69,18 @@ export function rewardName(n: Pick<QuestGraphNode, 'rewards' | 'item'>, items?: 
   return shownIn(items, r[0]) + (r.length > 1 ? ` +${String(r.length - 1)} more` : '')
 }
 
-/** What the step hands over, by the step's own `gives` (its other kids are things to do first). */
+/** What the step hands over, by the step's own `gives` (its other kids are things to do first). Two names the
+ *  page wrote for ONE item (shown by the same real name: `A Froglok Head` and `Froglok Head`) are said once, their
+ *  counts summed: "Froglok Head ×2" (owner, 2026-12-05). */
 export function givenLabel(n: Pick<QuestGraphNode, 'gives'>, withCounts: boolean, items?: QuestItemIndex): string {
-  return (n.gives ?? []).map((g) => shownIn(items, g.item) + (withCounts ? times(g.count ?? 1) : '')).join(' + ')
+  const merged: { name: string; count: number }[] = []
+  for (const g of n.gives ?? []) {
+    const name = shownIn(items, g.item)
+    const had = merged.find((m) => m.name.toLowerCase() === name.toLowerCase())
+    if (had === undefined) merged.push({ name, count: g.count ?? 1 })
+    else had.count += g.count ?? 1
+  }
+  return merged.map((m) => m.name + (withCounts ? times(m.count) : '')).join(' + ')
 }
 
 const FINAL_MAX = 26
@@ -151,7 +160,7 @@ const VERBS: Record<QuestNodeKind, Verb> = {
 /**
  * The list view's one line for a node ("Give Note + Testimony to Brother Hayle", "Buy Cloth Shirt from X").
  * A hand-in names the coin it takes; a coin names the step it is for (`parents`: the nodes it feeds).
- * `items`: the quest items, so a misspelt item is shown by our record's name.
+ * `items`: the quest items, so an item is shown by its real name (our record's).
  */
 export function nodeVerb(n: QuestGraphNode, kids: readonly QuestGraphNode[], parents: readonly QuestGraphNode[] = [], items?: QuestItemIndex): string {
   return VERBS[n.kind](n, kids, parents, items)

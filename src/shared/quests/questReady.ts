@@ -27,6 +27,9 @@ export interface QuestLack {
   unknown?: true
   /** a standing met by the export's points only (no /con yet): likely, `unknown` too */
   likely?: true
+  /** a step to do first that is no item of its own (a hand-in, an action line): its verb, "Give Dark Reaver + Burning
+   *  Soul of the Pious to Lord Grimrot" (the overlay's "first: ..." tag; `label` stays the node's short line) */
+  first?: string
 }
 
 const SATISFIED = new Set(['done', 'held', 'met'])
@@ -46,9 +49,15 @@ export function questKidLack(kid: QuestGraphNode, standings: Readonly<Record<str
   }
   if (kid.kind === 'coin') return { kind: 'coin', label: kid.coin ?? 'coin', unknown: true }
   if (kid.kind === 'quest') return { kind: 'step', label: kid.quest ?? kid.lines[1] }
-  // the kid's own have / need (summed over every step taking it, as its node shows): one edge's count
-  // read "Bone Chips 1 / 1" as the reason a step was not ready when two steps take one each
-  return { kind: 'item', label: kid.item === undefined ? kid.lines[1] : `${kid.item} ${String(Math.min(kid.have, kid.need))} / ${String(kid.need)}` }
+  return itemLack(kid)
+}
+
+/** An item kid's lack: its own have / need (summed over every step taking it, as its node shows: one edge's count
+ *  read "Bone Chips 1 / 1" as the reason a step was not ready when two steps take one each). A step with no item
+ *  of its own (a hand-in, an action line) keeps its short line as the label and carries its verb as `first`. */
+function itemLack(kid: QuestGraphNode): QuestLack {
+  if (kid.item === undefined) return { kind: 'item', label: kid.lines[1], ...(kid.verb === '' ? {} : { first: kid.verb }) }
+  return { kind: 'item', label: `${kid.item} ${String(Math.min(kid.have, kid.need))} / ${String(kid.need)}` }
 }
 
 /** "Deepwater Knights Warmly (you: 760 points (≈ Warmly before race/deity))", "... (your /con: indifferent)". */

@@ -234,9 +234,40 @@ impl BuffsModule {
             .apply_message_buff(&landing.spell, &spec, &mut core.stats, &mut self.pets);
     }
 
-    /// Every line no arm above claims: a swing of YOURS is the proc gate's evidence
-    /// (`buff_procs.rs`), and the landings it was holding for that swing are applied now. Published
-    /// only when one was replayed; a swing on its own moves nothing a client can read.
+    /// Every line no arm above claims. A ding or your own `/who` row states your level, which a
+    /// level-formula floor is read at; anything else may be a swing.
+    fn on_other(&mut self, ev: &Event, core: &mut BuffsCore) -> bool {
+        if matches!(ev.kind_of(), Kind::Level | Kind::SelfWho) {
+            return self.on_level(ev.int(Key::Level), core);
+        }
+        self.on_swing(ev, core)
+    }
+
+    /// The log stated your level: every live row whose floor is a level formula counts down from a
+    /// number that may just have moved, so every row is restated, as a duration choice restates
+    /// them (`buffs_restat.rs`). Published only when the level changed; a level the line did not
+    /// state (no number, or 0) changes nothing.
+    fn on_level(&mut self, level: Option<i64>, core: &mut BuffsCore) -> bool {
+        let Some(level) = level.filter(|&l| l > 0) else {
+            return false;
+        };
+        if !core.stats.set_level(Some(level)) {
+            return false;
+        }
+        self.inst.restat_all(&core.stats, &self.pets);
+        true
+    }
+
+    /// A rebirth: the live rows, the pet bindings and your level go; game knowledge stays.
+    fn clear_for_rebirth(&mut self, core: &mut BuffsCore) {
+        self.inst.clear_for_gap();
+        self.pets.clear_for_gap();
+        core.stats.set_level(None);
+    }
+
+    /// A swing of YOURS is the proc gate's evidence (`buff_procs.rs`), and the landings it was
+    /// holding for that swing are applied now. Published only when one was replayed; a swing on its
+    /// own moves nothing a client can read.
     fn on_swing(&mut self, ev: &Event, core: &mut BuffsCore) -> bool {
         let held = self.stash.note_swing(&mut core.anchors, ev);
         for p in &held {
@@ -580,8 +611,7 @@ impl EqModule for BuffsModule {
         let mut core = core_rc.borrow_mut();
         if ev.kind_of() == Kind::Epoch {
             self.frame.close_hole();
-            self.inst.clear_for_gap();
-            self.pets.clear_for_gap();
+            self.clear_for_rebirth(&mut core);
             self.announce.changed(self.seq);
             return;
         }
@@ -738,7 +768,7 @@ impl EqModule for BuffsModule {
                 self.inst.on_zone(&core.stats, &mut self.pets);
                 true
             }
-            _ => self.on_swing(ev, &mut core),
+            _ => self.on_other(ev, &mut core),
         };
         drop(core);
         if published {

@@ -86,7 +86,9 @@ test('the plan line sums what the plan lowers and needs', () => {
   const g = graph({ 'Knights of Truth': 'Amiable' }, [zimel, torrid])
   const s = questFactionSummary({ g, quests: [zimel, torrid], details, standings: { 'Knights of Truth': 'Amiable' }, who: 'This plan' })
   assert.deepEqual(s.lowers, ['Knights of Truth', 'Priests of Life'])
-  assert.match(s.text, /^This plan lowers these factions: Knights of Truth, Priests of Life\. Needs: .*Knights of Truth Warmly \(you: Amiable\)/)
+  assert.match(s.text, /^This plan lowers these factions: Knights of Truth, Priests of Life\.\nNeeds: .*Knights of Truth Warmly \(you: Amiable\)/)
+  // owner, 2026-12-05: "i've asked over and over to move the "Needs:" to a fresh line": never on the lowers' line
+  for (const line of s.text.split('\n')) assert.ok(!(line.includes('lowers these factions') && line.includes('Needs:')), line)
   assert.equal(s.unpinned.length, 1)
   assert.equal(questFactionSummary({ g: buildQuestGraph(input([zimel])), quests: [], details: {}, standings: {}, who: 'This quest' }).text.startsWith('Needs:'), true)
 })

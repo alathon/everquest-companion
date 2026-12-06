@@ -47,7 +47,7 @@ export function useOverlayCombat(selectedId: string | undefined, enabled = true)
     // Hidden or idle, it asks less (combatPoll.ts); in a fight, up to four times a second (owner,
     // 2026-10-28), on main's 4 Hz activity ping.
     const stop = pollCombat(
-      () => window.eqOverlay.getCombatSnapshot({ selectedId, maxSegments: 30 }),
+      () => window.eqOverlay.getCombatSnapshot({ selectedId, maxSegments: 30, recent: false }),
       accept,
       (cb) => window.eqOverlay.onCombatActivity(cb),
       { pingGapMs: OVERLAY_PING_GAP_MS }

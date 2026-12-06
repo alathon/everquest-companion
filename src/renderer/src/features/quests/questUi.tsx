@@ -5,7 +5,7 @@
 // never a request of the app's own.
 
 import type { JSX, ReactNode } from 'react'
-import { Box, ButtonBase, Typography } from '@mui/material'
+import { Box, ButtonBase, Link, Typography } from '@mui/material'
 import type { QuestItemInfo } from '@shared/quests/types'
 import { questItemCardName, questItemShownName } from '@shared/quests/questItemCard'
 import { itemDisplayName } from '@shared/itemDisplayName'
@@ -87,6 +87,36 @@ function NoSourceLink({ href }: { href: string }): JSX.Element {
     >
       {QUEST_ITEM_TAG_LABEL.none} ↗
     </Box>
+  )
+}
+
+/** The two wiki doors of a quest (owner, 2026-12-05: "the button on the quest page needs to say "Read full Wiki
+ *  guide" and next to it "View on wiki""; were "Wiki guide" and "Wiki page ↗"). */
+export const QUEST_GUIDE_OPEN_LABEL = 'Read full Wiki guide'
+export const QUEST_VIEW_ON_WIKI = 'View on wiki'
+
+/** "Read full Wiki guide · View on wiki", quiet links in the line they sit in (the quest page's header and the steps
+ *  header): the first opens the guide in the side panel, the second the page in the browser. `lead`: a " · " first. */
+export function QuestWikiDoors({ onOpenGuide, wikiUrl, testId, lead = false }: { onOpenGuide?: (() => void) | undefined; wikiUrl?: string | undefined; testId: string; lead?: boolean }): JSX.Element {
+  return (
+    <>
+      {onOpenGuide !== undefined && (
+        <>
+          {lead && ' · '}
+          <Link component="button" type="button" color="secondary" onClick={onOpenGuide} title="Read the quest's wiki page beside the steps, credited to eqlwiki" data-testid={`${testId}-guide`} sx={{ fontSize: 'inherit', verticalAlign: 'baseline' }}>
+            {QUEST_GUIDE_OPEN_LABEL}
+          </Link>
+        </>
+      )}
+      {wikiUrl !== undefined && (
+        <>
+          {(lead || onOpenGuide !== undefined) && ' · '}
+          <Link href={wikiUrl} target="_blank" rel="noreferrer" color="secondary" data-testid={`${testId}-wiki`}>
+            {QUEST_VIEW_ON_WIKI}
+          </Link>
+        </>
+      )}
+    </>
   )
 }
 
