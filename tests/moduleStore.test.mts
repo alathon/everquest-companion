@@ -305,7 +305,7 @@ test('A NULL REPLY IS ASKED AGAIN BY THE NEXT READER: reopening the tab is a way
   const off = store.subscribe('leveling', () => undefined)
   await spy.replyNone('leveling')
   assert.equal(spy.fetchesOf('leveling'), 1, 'a null reply was asked again with nobody new reading')
-  assert.equal(spy.frames(), 0, 'a null reply armed a fetch by itself')
+  assert.equal(spy.frames(), 0, 'a null reply was asked again at once (its one re-ask waits: moduleStoreReask)')
   off()
 
   let told = 0

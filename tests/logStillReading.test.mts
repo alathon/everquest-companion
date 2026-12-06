@@ -24,6 +24,7 @@ import {
 import type { LogReadFacts, LogReadReport, LogReadWait } from '../src/shared/logReadReport'
 import { buildQuestOverlayPayload, parseQuestOverlay } from '../src/shared/quests/questOverlay'
 import { NOW, error, health, report } from './logReadFactsHarness.mts'
+import { READ_REASK_MS } from '../src/shared/readReask'
 
 const ROOT = join(import.meta.dirname, '..')
 const LIVE: Partial<LogReadFacts> = { readiness: 'ok', health: health('live'), fold: null }
@@ -88,9 +89,17 @@ test('THE NOTE ONCE LANDED: while the go-live reads are out, then the plain "no 
   assert.equal(stillReadingLine(ok, false, FRESH), null)
   assert.equal(stillReadingLine(ok, false, { ...FRESH, carried: true }), LOG_STILL_READING)
   assert.equal(stillReadingLine(ok, false, { ...FRESH, liveGapMs: LOG_READ_INLINE_AFTER_MS }), LOG_STILL_READING)
-  // Past main's 10 s read deadline the reads have answered or timed out: never "still reading" for ever.
+  // Past main's read deadline, twice, with the one re-ask between, the reads have answered or timed
+  // out: never "still reading" for ever.
   assert.equal(stillReadingLine(ok, false, { underWayMs: 0, liveGapMs: LOG_FILL_DEADLINE_MS, carried: true }), LOG_READ_WORDS.ok)
-  assert.ok(LOG_FILL_DEADLINE_MS > 10_000)
+})
+
+test('THE NOTE OUTLASTS THE ONE RE-ASK: a timed-out read, the wait, and the re-ask-s own 10 s', () => {
+  const shim = readFileSync(join(ROOT, 'src/main/dataServer/serveShim.ts'), 'utf8')
+  const timeout = /const MODULE_TIMEOUT_MS = ([\d_]+)/.exec(shim)?.[1]
+  assert.ok(timeout, 'serveShim.ts MODULE_TIMEOUT_MS not found')
+  const readMs = Number(timeout.replaceAll('_', ''))
+  assert.ok(LOG_FILL_DEADLINE_MS > readMs + READ_REASK_MS + readMs, `${String(LOG_FILL_DEADLINE_MS)} ms is over before the re-ask can answer`)
 })
 
 test('THE NOTE NEVER SPEAKS FOR A FAILED READ OR NO CHARACTER: the band under the title bar does', () => {
