@@ -7632,6 +7632,34 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
 - **Pet level** = the spell's pet level + rank, capped at the player's (patch 2026-10-13); rank from the
   observed spell ranks (`X` = 10, no suffix = 0). Frenzied Spirit X at 50 = 46, as the Pet window shows.
 - **No pet picked** (no pet class seen): the rule falls back to WAR (every summoned pet is a Warrior).
+- **The pet you run comes from your own summon cast, not your level** (2026-12-05, Malkil's log).
+  Engine `fold/src/modules/pet_summons.rs`: your newest `You begin casting <a pet summon>.` per spell
+  line (`is_pet_summon_spell`, rank tail kept, 12 lines, newest first), published on `character` as
+  `petSpells` and carried across a log rotation (`logArchive/carryOver.ts`). `petFacts`
+  `petCastOf` / `newestPetCasts` read a cast back to family, tier and rank; `petSetup(ids, mine,
+  level, { rankOf, casts })` gives each picked family it has seen its newest summon's tier and rank
+  (`rankSeen` true, an unranked spell is rank 0, so "rank not seen" goes once you summon), level
+  capped at the higher of the log's level and the spell's own level; unseen families keep the level
+  rule. `defaultPetTypes` takes the magician's element from the newest magician summon (Malkil runs
+  air; the old rule said water below 46, earth from 46). A saved pick (`eq.pets.types`, one key for
+  every character) still wins.
+  TRAP: the log's level is the LOADOUT's lowest class. A level rule read a magician's Greater
+  Conjuration VII pets (which fired a level 37 proc) as tiers for 17 to 30, and a shaman at 50 with
+  another class at 23 as a level 23 Companion Spirit. The cast names the spell and rank.
+  TRAP: Necromancer and Shadow Knight share their pet spell names (`petCastOf` takes the class in
+  your loadout); Monster Summoning I and II keep their numeral (an exact name match comes first).
+- **A `/pet inventory check` lists what THAT pet wears** (Malkil's log, MEASURED.md "Malkil's pets"):
+  EQ Legends puts the stored items on every new pet at each summon and zone-in (a charmed pet too),
+  printing `Neither you nor your pet has an eligible class to equip <item>.` or `Your pet prefers what
+  it already has equipped and declined <item>.` for each it will not wear. His newest check came from a
+  level 5 undead pet and lacks what his air pet would wear; the age chip cannot tell. Open owner
+  question (plan, "Malkil audit"): a chip when a different kind of pet was summoned since the check.
+- **What the score leaves out, measured on Malkil's pets** (MEASURED.md "Malkil's pets"): class skills
+  (water backstab 15 to 21% of its damage, earth kick 8 to 14%, air monk strikes 4.5%), the pet's
+  spells (0 to 13% by kind; mana stays at weight 0), procs and damage shields. Magician pets cleave
+  0.21 at the target a main-hand swing (the score's 0.25 is the owner's shaman spirits'); air pets'
+  off hand matches the guide's Dual Wield % at rank 0 and runs 0.89 at Greater Conjuration X (guide
+  69%). Both are owner questions, not changed.
 - **Links into the Pet Den go through `lib/petsLink.tsx`** (`PetsLink`, a span so it can sit in the
   PET row's clickable bar; its click stops there). Published once in `lib/appLinks.tsx` with
   `AppRouting.openViewBack('pets')`, anchored, so Back returns. The Buffs group shows it when a buff in

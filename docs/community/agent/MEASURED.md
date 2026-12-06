@@ -1333,6 +1333,73 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   median 20, 21, 20 s); a full pool gives at most about 9% more casts in a first minute; at worst mana
   is worth about 0 to 1% of a pet's damage for the whole pool. So mana stays out of every pet score
   (weight 0, `petScore.ts`), now on the logs as well as the owner's word.
+- Malkil's own log (Aug 7 to Dec 5) agrees: his pets cast often and hit little with it. Below,
+  "Malkil's pets".
+
+## Malkil's pets (2026-12-05, his log Aug 7 to Dec 5: the live log and two archives, about 4.3M lines)
+
+Froglok RNG/WIZ/MAG (and other loadouts); levels several classes at once and reincarnates, so his
+pets run every tier. Method: a pet "life" is one successful summon cast up to the next, its pet the
+name bound by `My leader is Malkil` or a `Master.` tell in that window; combat minutes as in "Pet
+spells and mana". Scripts were scratch (Python over the logs, the release `parity` for the engine view).
+
+- **Pets summoned** (lives with a bound pet): water 142, earth 147, air 111, beastlord warders 98
+  (named `Malkil`s warder`, one fixed name), necromancer and shadow knight undead 43, enchanter
+  animations 27. The Nov 12 to Dec 5 log is nearly all air: Elementalkin to Greater Conjuration X as
+  the magician class levelled again. Died: water 36, earth 52, air 47, warders 68.
+- **Damage by source** (melee / cast spells / procs / damage shield), combat minutes:
+  water 91.2 / 3.1 / 5.2 / 0.6 (1,925 min); earth 88.3 / 4.3 / 1.8 / 5.6 (2,127); air 95.7 / 0.0 / 3.8
+  / 0.5 (1,001); warder 83.0 / 5.7 / 11.1 / 0.2 (650); undead 84.8 / 13.3 / 1.8 / 0.1 (208); animation
+  93.1 / 6.6 / 0 / 0.3 (371). The owner's Frenzied Spirit X, Oct 25 to Dec 5: 83.4 / 3.5 / 12.7 / 0.3
+  (864 min).
+- **Casts a minute:** water 7.3 (Water Elemental Attack, mean 38 a hit, n 10,744); earth 11.0 (Earth
+  Elemental Attack 3.3, Ensnaring Roots 2.6, Tangling Weeds 1.5, then Careless Lightning, Immolate,
+  Call of Flame: ranger spells, the pet being WAR/RNG); air 0.5 (Air Elemental Attack, a stun);
+  warder 6.5 (Tainted Breath, Frost Dagger, Drowsy, Sicken, Ice Spear); undead 6.6 (Lifedraw 3.9 a
+  minute, mean 104); animation 6.4 (Furor 2.9). The owner's spirit 4.8 (Ice Spear 1.7, mean 181).
+- **Class skills, not in the score:** water pets (WAR/ROG) backstab 0.19 to 0.23 times a main-hand
+  swing at Greater Conjuration, 15 to 21% of their damage; Greater Conjuration Water X backstabs top at
+  336 = 8 x 42 (Pet Guide: 8 x the pet's base hit), rank VII at 234. Earth
+  pets kick 0.36 and bash 0.37 a main-hand swing (kick 8 to 14% of damage). Air pets (WAR/MNK) kick
+  0.31, bash 0.32 and strike (a monk skill, top 22 at Lesser Conjuration) 0.44 a main-hand swing.
+- **Cleave at the target**, every magician pet together: 0.207 a main-hand swing (224,040 main-hand
+  swings), 0.033 more at other mobs; Greater Conjuration earth VII 0.226, water VII 0.204, water X
+  0.213, air X 0.196; lower tiers 0.15 to 0.27. The owner's shaman spirits: 0.25 (the score's).
+- **Dual wield.** Air pets with Dagas +10 and Wu's Fist of Mastery +10 (the Nov 24 check): off-hand
+  swings (`hits`) per main-hand swing (`slashes`) 0.320 at Minor Conjuration (6,002 main-hand
+  swings; guide 34%), 0.512 Lesser (3,661; 50%), 0.574 Conjuration (4,145; 58%), 0.273 Summoning
+  (1,884; 28%), and 0.887 at Greater Conjuration X (10,567; guide 69%). The off hand is a full hit:
+  Lesser Conjuration air, main hand top 100, off hand top 125 (fist 17 + 29.3 and + 40.7 doubled, plus
+  about 5); a weapon-only off hand would top near 86. No off-hand swing beside a two-hander: water
+  and earth pets on Earthshaker's ladder (Aug 26 to Oct 7), 82,501 main-hand swings over 113 pets.
+- **A hit's size.** The Sep 2 check put Earthshaker +9 on a Greater Conjuration Water VII pet; its
+  slashes top at 154 on a step of 7 (fist + weapon about 70 after a bonus near 14), where the score
+  reads 35.7 + 42.5 = 78.2 (Earthshaker +9 at the scaled DMG 70). Either the game's +9 damage is
+  lower (about 58) or the rank's mote multiplier is not all on the fist; one weapon, not settled.
+  The bonus above the doubled hit grows with pet level: about 5 at pet 33, 11 at 46, 18 to 21 at 50
+  (air X, Dagas top 160 to 164, Wu off hand 184).
+- **Procs need the pet's level, and the game says so.** Short Sword of the Ykesha's proc (level 37)
+  fired from Conjuration: Water pets (pet 37: 8 to 42 procs a life) and never from Lesser
+  Conjuration: Water pets (pet 33) the same evening (Aug 10 to 11), which printed `Your pet's will is
+  not sufficient to command its weapon.` instead (23 to 67 a life). 3,271 such lines in his logs, the
+  owner's archives 1,972. The engine claims the line as nothing (`unknown`).
+- **The log's level is not the pet's cap.** Greater Conjuration VII pets fired that level 37 proc
+  while his log stated 17 to 30 (a lower class in the loadout dinging). The Pets tab reads your pet
+  from your newest summon cast (BRANCH_NOTES "Pets tab").
+- **Stored pet gear goes on every new pet.** At each summon and zone-in (and a charm) the game puts
+  the stored items on the pet and prints one line per item it will not wear: `Neither you nor your
+  pet has an eligible class to equip <item>.` (the class rule: Wu's Fist of Mastery, MNK only, refused
+  by earth, water, warder, undead and animation pets in loadouts without MNK, worn by an air pet,
+  WAR/MNK) or `Your pet prefers what it already has equipped and declined <item>.` (a second item
+  for a filled slot). So `/pet inventory check`
+  lists what THAT pet wears: the Dec 3 check came from a level 5 undead pet and lacks items an air pet
+  would wear. Checks: 3 in all his logs (Sep 2, Nov 24, Dec 3).
+- **Kill credit and loot**, Nov 12 to Dec 5: `<mob> has been slain by <pet>!` 1,063 against 12,131
+  `You have slain`; 130 loot lines from corpses his pet killed, 1,755 from his own kills.
+- **How a pet's damage reads:** melee `<pet> slashes <mob> for N points of damage.` with `(Critical)`,
+  `(Flurry)`, `(Riposte)`; misses `<pet> tries to slash <mob>, but misses!` (or the mob dodges,
+  parries, blocks); spells and procs `<pet> hit <mob> for N points of <kind> damage by <spell>.`; its
+  damage shield `<mob> is burned by <pet>'s flames for N points of non-melee damage.`
 
 ## Loot and coin in a second player's log (2026-12-05, Malkil's live log, Nov 12 to Dec 5, 1,219,032 lines)
 
