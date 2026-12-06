@@ -185,6 +185,9 @@ disagree, RULES.md wins; fix this file.
     Run them with `node --import tsx --test --test-concurrency=4 <files>`.
   - Cargo only when `bash scripts/community/engine-changed.sh` prints yes, and then only the cargo
     tests of the crates the change touches ("Cargo tests only when an engine input changed", below).
+    Any change to an engine `.rs` file also runs `tests/rustFactoring.test.mts` (or `npm run
+    check:rust-factoring`, which names each violation), added files or not: a file or function
+    that only grew crosses the bar too (2026-12-05: five merged branches left it red with 16).
   - No `known-reds.sh`, no `cargo test --workspace`, no e2e for an ordinary merge. A merge whose
     tree equals the gated tree is not gated again.
   - The FULL suite runs before a release (RELEASING.md) or on the owner's word:
