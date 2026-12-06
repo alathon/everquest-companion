@@ -139,9 +139,30 @@ pub fn parse_spell_class_string(classes: Option<&str>) -> Vec<ClassAbbr> {
 /// parser already loaded, with removals and corrections applied.
 pub type SpellClassIndex = HashMap<String, Vec<ClassAbbr>>;
 
+/// A spell that moves its caster to another zone: its one effect is `Teleport group to <x,y,z> in
+/// <zone>` (the Druid rings and circles, the Wizard gates and portals, Alter Plane).
+///
+/// Such a cast says nothing about the loadout in force: on EQ Legends a port any of the
+/// character's loadouts learned is cast from the Rituals tab on every loadout (owner, 2026-12-04,
+/// K1 in requirements/map-improvements.md), and the Port Ring casts them too. Measured 2026-12-05:
+/// a Warrior/Monk/Shaman log casts North Ro Gate, Toxxulia Gate, North Karana Portal, Ring of South
+/// Ro and seven more ports; a Ranger/Wizard/Magician log casts Ring of Lavastorm right after "You
+/// must be in a resting state to use the Port Ring." and twelve Druid circles, and those casts
+/// alone opened a Wizard/Magician/Druid loadout an hour after a /who said Ranger/Wizard/Magician.
+/// Alter Plane goes with them, since a withheld observation can only leave a slot less certain.
+fn is_zone_port(spell: &eqlog::spelldb::SpellEntry) -> bool {
+    match spell.effects.as_deref() {
+        Some([only]) => only.starts_with("Teleport group to ") && !only.ends_with(" in same zone"),
+        _ => false,
+    }
+}
+
 pub fn spell_class_index(db: &eqlog::spelldb::SpellDb) -> SpellClassIndex {
     let mut index: HashMap<String, HashSet<ClassAbbr>> = HashMap::new();
     for spell in &db.spells {
+        if is_zone_port(spell) {
+            continue;
+        }
         let classes = parse_spell_class_string(spell.classes.as_deref());
         if classes.is_empty() {
             continue;
@@ -174,7 +195,10 @@ const AA_SPELL_CAST_TOPS: [(&str, i64); 3] = [("divine aura", 1), ("rampage", 2)
 fn aa_may_have_cast(spell: &str) -> bool {
     let rank = spell_rank(spell);
     let key = spell_canon_key(spell);
-    rank >= 1 && AA_SPELL_CAST_TOPS.iter().any(|(name, top)| *name == key && rank <= *top)
+    rank >= 1
+        && AA_SPELL_CAST_TOPS
+            .iter()
+            .any(|(name, top)| *name == key && rank <= *top)
 }
 
 /// The classes that can cast `spell`. spells.json first — it is the authority on anything with a
@@ -294,7 +318,12 @@ mod tests {
             ("alacrity", vec!["ENC"]),
         ]
         .into_iter()
-        .map(|(k, v)| (k.to_string(), v.into_iter().filter_map(as_class_abbr).collect()))
+        .map(|(k, v)| {
+            (
+                k.to_string(),
+                v.into_iter().filter_map(as_class_abbr).collect(),
+            )
+        })
         .collect()
     }
 
@@ -318,5 +347,21 @@ mod tests {
         assert_eq!(classes("Stoicism I").map(|c| c.len()), Some(1));
         // A name no AA shares is untouched.
         assert_eq!(classes("Alacrity II"), Some(enc));
+    }
+
+    #[test]
+    fn a_zone_port_the_port_ring_casts_is_no_class_evidence() {
+        let index = spell_class_index(&eqlog::spelldb::shared());
+        let of = |spell: &str| class_observation(&index, &cast(spell)).map(|o| o.candidates);
+        // The Druid ring and circle and the Wizard gate and portal every character can cast.
+        assert_eq!(of("Ring of Lavastorm"), None);
+        assert_eq!(of("Circle of West Commons"), None);
+        assert_eq!(of("North Ro Gate"), None);
+        assert_eq!(of("Toxxulia Portal"), None);
+        // The bind gate and an in-zone evacuate are not zone ports; a nuke is still its class.
+        assert!(of("Gate").is_some_and(|c| c.len() > 1));
+        assert!(of("Lesser Evacuate").is_some());
+        let wiz = as_class_abbr("WIZ").into_iter().collect::<Vec<_>>();
+        assert_eq!(of("Garrison's Mighty Mana Shock X"), Some(wiz));
     }
 }

@@ -2,7 +2,7 @@
 // (owner, 2026-10-21), so it is neither a mob nor `unknown`; a line naming no source stays `unknown`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { chestOnlyNote, rewardChestNote, tallyDroppedBy } from '../src/shared/droppedBy'
+import { chestOnlyNote, rewardChestNote, stackedItemsNote, tallyDroppedBy } from '../src/shared/droppedBy'
 
 const chest = { source: 'Reward Chest' }
 
@@ -30,4 +30,11 @@ test('no chest payout, no note', () => {
   assert.equal(tallyDroppedBy([{ source: 'a skeleton' }]).chest, 0)
   assert.equal(rewardChestNote(0), undefined)
   assert.equal(chestOnlyNote(0), undefined, 'never looted: the column keeps its own line')
+})
+
+test('Times looted: stacks that make more items than loot lines say the items too, as the Loot table counts them', () => {
+  // Three lines: a single, a stack of 2, a stack of 4. The card says 3 times looted; the table's 7.
+  assert.equal(stackedItemsNote([{}, { count: 2 }, { count: 4 }]), '7 items, stacks counted')
+  assert.equal(stackedItemsNote([{}, { count: 1 }]), undefined, 'no stacks: one number is enough')
+  assert.equal(stackedItemsNote([]), undefined)
 })

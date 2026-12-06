@@ -1064,6 +1064,33 @@ Traps
 - `MobFacts.race` is now '' for a yielded mob, so nothing downstream can show "Dragon" for it;
   matchMob, hitsOf, strictMatcher and the map shading read the facts and needed no change.
 
+## Class detection: what is not class evidence (2026-12-05, branch `malkil-audit-messages-1205`; requirements/class-detection.md)
+
+- Not evidence (engine `combo/evidence.rs`): a cast an AA may have printed (`aa_may_have_cast`), and a zone
+  port (`is_zone_port`: one effect, `Teleport group to ... in <zone>`; Druid rings and circles, Wizard gates
+  and portals, Alter Plane). Ports are cast from the Rituals tab on every loadout (owner 2026-12-04, K1) and
+  by the Port Ring. Left out of `spell_class_index` itself, so `cast_candidates` finds nothing for them.
+- Measured: Malkil (RNG/WIZ/MAG) cast Ring of Lavastorm right after "You must be in a resting state to use
+  the Port Ring." and 12 Druid circles; those alone opened a WIZ/MAG/DRU stretch after a RNG/WIZ/MAG /who.
+  The owner (WAR/MNK/SHM) casts gates, rings and North Karana Portal; they made 4 stretches over-determined.
+- TRAP, open: other Rituals-tab utility spells (illusions, invisibility, levitation) still count. With the
+  ports gone, one of Malkil's low-level stretches between /who rows reads MAG/ENC from Illusion: Dark Elf and
+  Invisibility Versus Undead where the /who rows say WIZ/MAG. Which spells the tab carries is the owner's to say.
+
+## Observed-messages miner: what is never a spell message (2026-12-05, branch `malkil-audit-messages-1205`; requirements/buff-tracking.md)
+
+- `spell_facts.rs never_a_spell_message`: faction standing lines, the client's item focus family (eqstr
+  1230-1238 and 12444, `Your <item> flickers with a pale light.` ...; not 422 `begins to glow`, which spells
+  print), weapon will, a rune absorbing a damage shield, forage, eating, expedition and adventure notices,
+  stance change, stun resists, and a fade naming its own spell. Read by `looks_landing_message` (intake) and
+  `MessageOverlayMiner::aggregate` (the served view), so the committed baseline's rows and saved buckets are
+  hidden without being removed: a bucket is only replaced whole (the state writer's premise, "No rewrite at
+  launch"). `buffFade` (`Your X spell has worn off[ of Y].`) is no longer fed to the miner.
+- Why the anchor rule did not keep them out: it needs one distinct spell in the 6 s window, and a nuker
+  repeating one spell always has one. Malkil's six faction lines read as Mana Shock's landing 447 times each.
+- Open: a landing the catalog already names for another spell (a group-mate's "<mob> is rent by a savage
+  maw.") is still filed under your nuke and served "contradicts wiki" (~1,260 rows on Malkil's log).
+
 ## Roster classes from /who (was roster-who-classes)
 
 - `roster_who.rs` reads `/who` rows from `unknown` events via `ev.raw()` and joins them to
@@ -1155,6 +1182,14 @@ Traps
   at most once and writes it at most once (2026-12-03). A sealed stash whose `archive:<id>` key both
   files already hold is not read; the id is taken from the stash's FILE NAME, so a stash must stay
   named `<segment id>.buckets.json` (`stashPath`). A withdrawn stash is deleted after the write.
+- Loot across a cut (2026-12-05, branch `malkil-audit-loot-1205`): a loot row from before a
+  stretch's first zone line names no zone (a login prints its zone line, so only an app cut makes
+  them). `history.ts mergeLoot` gives them the zone the stretch before ended in, its progression's
+  LAST `zoneName` (`carryZone.ts carryZoneIntoLoot`, `lootWithZone`), never the archive's last loot
+  row's zone (the player may have zoned after it). The archived side is carried once per context
+  (`Context.lootCarry`), the live rows per seq; the loot frames compare rows by value, so a carried
+  row must come out the same on every read (it does: the carry is deterministic per context).
+  Carried rows reach the drop reports too, as carried kills already did (mergeProgression.ts).
 
 ## Sidebar groups (was sidebar-groups)
 
@@ -2165,7 +2200,7 @@ quests, progress), the quest pack, the AI review pipeline. Plane of Sky is a sep
 
 Where things are
 - Contract: `src/shared/quests/types.ts`. Pure logic: `src/shared/quests/` (graph `questGraph.ts` +
-  `questStepTree.ts` / `questTemplate.ts` / `questState.ts` / `questZone.ts` / `questText.ts`; layout
+  `questStepTree.ts` / `questSubQuest.ts` / `questTemplate.ts` / `questState.ts` / `questZone.ts` / `questText.ts`; layout
   `questLayout.ts` + `questBubbles.ts`; `questNext.ts`, `questPlan.ts`, `questBrowse.ts`,
   `questPageView.ts`, `questGraphView.ts`, `questNodeLog.ts`, `questItemTags.ts`, `questHeld.ts`,
   `questMarks.ts`, `questReady.ts`, `questLegend.ts`; progress
@@ -2234,6 +2269,33 @@ Laws
   Spirit of Flame, the crown's dropper; one crown does it, while the crown node and its hand-in still count their need
   of 3) as a trigger kill; no trigger kill in the pack has
   a drop after it from anyone else.
+- SUB-QUESTS IN A QUEST'S TREE (Malkil 2026-12-05 via the owner, Magician Epic Quest: "should check as complete if you
+  have the Broom of Trilon in your inventory", "should include a link to the sub quests", "the 'Talk to Vira' steps are
+  optional"; owner 2026-12-03: "a sub-quest input is satisfied when the item it gives is held or when the sub-quest is
+  done"). `questSubQuest.ts` + questStepTree.ts: (1) a plain "Quest for [[X]]" line (`questForName`: also "Complete
+  quest for X, which ...", "Quest for the Soulfire first, ...") whose X a step takes and another quest's reward is the
+  only way to (`rewardQuestOf`) IS that sub-quest's node `q:<page>` (`subQuestStep`); its page place stays an order,
+  count 0 (`orderSubQuests`: Torrid's Kill Hayle still waits on the SoulFire sub-quest); a tick on the old `s:` node is
+  an Old step. (2) A needs-only line's item a sub-quest in the tree takes (catalog `requiredItems`) is no input of the
+  next hand-in; the line joins that node's `notes` (`toSubQuest`: "Keep the broom and shovel"). (3) A talk getting and
+  giving nothing that says quest and names a sub-quest whose giver is its NPC is `optional` (`startsSubQuest`). STATE:
+  `subQuestVerdict` (questState.ts) = ticked on its own page, or its final hand-in (the sub-quest tree's root piece,
+  `Walker.finalHandIn` via `StateCtx.subQuestFinal`) in the log after that quest's Start over, why `handIn`, "Handed
+  in to Vira". A quest reward prints no loot line: without this the node waited for the next inventory export.
+  HAND-IN NAMES: `handInVerdict` matches past a leading a / an / the (`handKey`): the pages' A Broom / A Shovel are the
+  game's "Broom +4" / "Shovel" (Malkil's log), and the NPC took the item in a completed trade. Held counts keep the full
+  key. READY: an `optional` kid does not hold a required step back (`readyPass`), unless it yields or hands over and gets
+  back an item that step hands over (`feedsHandIn`: Blessed Oil's key, Monk Epic's Trunt's Head); inside an optional
+  run every kid counts. `optional` is still drawn nowhere. Measured 2026-12-05 (every page, no evidence, against
+  main_community): 6 pages move (Magician Epic, Paladin Epic, The Torrid Corruptor: the merge; Bard Epic, Ranger Epic,
+  Iksar Prisoner: Ready behind a page-optional kid); 0 step ids; node keys gone: the 3 "Quest for" lines' `s:` nodes and
+  Magician Epic's `i:a broom` / `i:a shovel` leaves. Malkil's log (archives + live, `parity --snapshots` through
+  `questEvidenceOf`): both sub-quest nodes and both sub-quest pages' Vira hand-ins read done. Unit `tests/questsSubQuest.test.mts`.
+- Open, owner (Malkil's report 2026-12-05, requirements rows): a kill step that YIELDS its own item reads done by
+  `killVerdict` from the kill alone, the loot not held (his "Kill Undertow for Blazing Wand", all wands auto-sold); and
+  item steps follow the count source (`both` never lets an export lower the log's count). An NPC's reply line as talk
+  evidence ("I will construct a replica of the broom of Trilon for you") needs a new engine reader (598 talk steps
+  carry a `say`).
 - Cost (measured shape, 2026-12-05): `useQuestEvidence` reads `progression` through `useHeldModule` at most
   every 15 s (`KILLS_HOLD_MS`): the snapshot is 0.6-3.2 MB and its cursor moves on every experience, loot,
   kill and witnessed death line. The index is kept on the kill columns' identity (a clock tick copies the

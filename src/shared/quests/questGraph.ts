@@ -40,6 +40,13 @@ interface Acc {
 
 const rich = (t: TNode): boolean => t.kind !== 'item' || t.kids.length > 0
 
+/** Of a quest's roots (an armour set has one per piece), the one yielding `item`, else the first. */
+function pieceOf(root: TNode, item: string | undefined): TNode {
+  if (item === undefined) return root
+  const want = item.toLowerCase()
+  return [root, ...(root.alsoRoots ?? [])].find((r) => r.item?.toLowerCase() === want) ?? root
+}
+
 class Walker {
   readonly map = new Map<string, Acc>()
   readonly stack = new Set<string>()
@@ -101,9 +108,14 @@ class Walker {
   /** The root of an in-plan quest a quest node stands for: the piece yielding its item, else the first. */
   mergedRoot(t: TNode): TNode | undefined {
     const root = t.kind === 'quest' && t.quest && this.inPlan.has(t.quest) ? this.template(t.quest) : undefined
-    if (!root || !t.item) return root
-    const want = t.item.toLowerCase()
-    return [root, ...(root.alsoRoots ?? [])].find((r) => r.item?.toLowerCase() === want) ?? root
+    return root && pieceOf(root, t.item)
+  }
+
+  /** A quest's final hand-in (its tree's root, the piece yielding `item`): what a sub-quest node's log check reads. */
+  finalHandIn(page: string, item: string | undefined): Pick<TNode, 'npc' | 'gives'> | undefined {
+    const root = this.template(page)
+    const r = root && pieceOf(root, item)
+    return r?.kind === 'hand' ? { npc: r.npc, gives: r.gives } : undefined
   }
 
   walk(t: TNode, sub: number): Acc | null {
@@ -348,7 +360,8 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
     countKey: input.options?.countKey ?? defaultCountKey,
     items: input.items,
     rootOf: new Map(Object.entries(questRootKeys).flatMap(([page, keys]) => keys.map((key) => [key, page] as const))),
-    since: progress.since ?? {}
+    since: progress.since ?? {},
+    subQuestFinal: (page, item) => w.finalHandIn(page, item)
   })
   const maxDepth = settle(nodes, byKey, w, sc)
   pinLogHits(nodes, (page) => input.quests.find((q) => q.page === page) ?? input.catalog(page), input.details)

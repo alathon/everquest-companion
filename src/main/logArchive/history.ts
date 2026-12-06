@@ -28,6 +28,10 @@
 // `noteLiveProgression` before the kills merge. Once the line is known it is kept for the context:
 // it cannot move, so the snapshot is not asked for again.
 //
+// LOOT TAKES THE ZONE EACH ARCHIVE ENDED IN (`carryZone.ts carryZoneIntoLoot`): a row looted before
+// a stretch's first zone line names no zone, and read as one log it was in the zone the stretch
+// before it ended in. The archived side is carried once per context; the live rows per seq.
+//
 // COMBO ALSO NEEDS TODAY'S CORRECTIONS (step 4.12, `mergeCombo.ts withCorrections`): the engine
 // applies a correction only to its own log, so the archived intervals take it here. A correction
 // moves the engine's combo revision, so the cache below is never stale on one. RESPAWN ALSO TAKES
@@ -40,7 +44,7 @@
 import { createHash } from 'node:crypto'
 import { closeSync, openSync, readSync } from 'node:fs'
 import { eligibleSegments, putBackInLive, type Held } from '../../shared/logArchive/eligible'
-import { carryZoneIntoKills, firstZoneLine } from '../../shared/logArchive/carryZone'
+import { carryZoneIntoKills, carryZoneIntoLoot, firstZoneLine, lootWithZone } from '../../shared/logArchive/carryZone'
 import type { SegmentSummary } from '../../shared/combat'
 import { archivedFightRows } from '../../shared/logArchive/mergeFights'
 import { foldArchived, hasMergeRule, joinArchived, mergeModule, shapeKey, type FoldedArchive } from '../../shared/logArchive/mergeRules'
@@ -78,6 +82,8 @@ interface Context {
   firstZone?: number | null
   /** `archivedFights`, built on first ask. */
   fights?: SegmentSummary[]
+  /** The archived loot with each stretch's zone carried, and the zone the newest ended in; built on first ask. */
+  lootCarry?: ReturnType<typeof carryZoneIntoLoot>
 }
 
 export interface HistoryStatus {
@@ -159,10 +165,20 @@ function archivedFor(shown: readonly Segment[], moduleId: string, live: unknown,
 
 type Folds = ReturnType<typeof createFolds>
 
+const stateOf = (s: Segment, id: string): unknown => (Object.hasOwn(s.modules, id) ? s.modules[id].state : undefined)
+
+/** The loot merge: each stretch's rows from before its first zone line given the zone the stretch
+ *  before it ended in (`carryZoneIntoLoot`). The archived carry is built once per context. */
+function mergeLoot(c: Context, state: unknown, folds: Folds): unknown {
+  c.lootCarry ??= carryZoneIntoLoot(c.shown.map((s) => ({ loot: stateOf(s, 'loot'), progression: stateOf(s, 'progression') })))
+  const archived = c.lootCarry.archived.filter((l) => l !== undefined)
+  const live = lootWithZone(state, c.lootCarry.endZone)
+  return joinArchived('loot', folds.foldedFor('loot', live, () => archived), live).state
+}
+
 /** The kills merge: each stretch's runs from before its first zone line carried (step 3.8). The
  *  archived stretches' carry reads nothing of the live side, so their fold is kept. */
 function mergeKills(c: Context, state: unknown, folds: Folds): unknown {
-  const stateOf = (s: Segment, id: string): unknown => (Object.hasOwn(s.modules, id) ? s.modules[id].state : undefined)
   const stretches = c.shown.map((s) => ({ kills: stateOf(s, 'kills'), progression: stateOf(s, 'progression') }))
   const carried = carryZoneIntoKills(stretches, { kills: state, firstZone: c.firstZone })
   const folded = folds.foldedFor('kills', carried.live, () => carried.archived.filter((k) => k !== undefined))
@@ -283,7 +299,8 @@ export function createHistoryMerge(deps: HistoryDeps): HistoryMerge {
     if (c === null) return state
     const hit = cache.get(moduleId)
     if (hit?.seq === seq) return hit.state
-    const merged = moduleId === 'kills' ? mergeKills(c, state, folds) : mergeOne(c, moduleId, state, { folds, deps })
+    const merged =
+      moduleId === 'kills' ? mergeKills(c, state, folds) : moduleId === 'loot' ? mergeLoot(c, state, folds) : mergeOne(c, moduleId, state, { folds, deps })
     cache.set(moduleId, { seq, state: merged })
     return merged
   }
