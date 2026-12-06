@@ -17,9 +17,28 @@ import {
 } from '@shared/reincarnationPenalty'
 import { classDisplayName } from '@shared/spellLevels'
 import { levelCapNow } from '@shared/eraScope'
+import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
 import { formatDate } from '../../lib/formatDate'
+import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
+import { SortHeadCell } from '../../lib/SortHeadCell'
 import { useCurrentComboClasses } from './useLevelUnlocks'
 import { REINC_CELL_SX, REINC_HEAD_SX, REINC_NUM_SX } from './reincarnationTable'
+
+type PenaltySort = 'name' | 'count' | 'lines' | 'penalty'
+// Every table sorts (owner, 2026-12-03). The rows arrive races first, each kind by count then name
+// (penaltyMembers): that order is the table's own until a header is clicked.
+const PENALTY_SORT: ColumnSortSpec<PenaltySort> = {
+  keys: ['name', 'count', 'lines', 'penalty'],
+  initial: null,
+  natural: namesUpNumbersDown<PenaltySort>(['name'])
+}
+
+/** The penalty is 10% per reincarnation, so it sorts as the count; the log column by its newest line. */
+function penaltyValue(r: PenaltyMemberRow, key: PenaltySort): SortValue {
+  if (key === 'name') return r.name
+  if (key === 'lines') return r.lines.at(-1)?.ts
+  return r.count
+}
 
 const times = (n: number): string => (n === 1 ? 'once' : `${String(n)} times`)
 
@@ -51,7 +70,9 @@ function MemberRow({ row, inLoadout }: { row: PenaltyMemberRow; inLoadout: boole
 
 export function ReincarnationPenaltySection({ found, book }: { found: readonly PenaltyReincarnation[]; book: PenaltyBook }): JSX.Element | null {
   const combo = useCurrentComboClasses()
-  const rows = useMemo(() => penaltyMembers(found), [found])
+  const members = useMemo(() => penaltyMembers(found), [found])
+  const sortState = useColumnSort(TABLE_SORT_KEYS.reincarnationPenalty, PENALTY_SORT)
+  const rows = useMemo(() => sortByColumn(members, sortState.sort, penaltyValue, (r) => r.name), [members, sortState.sort])
   // the classes in play when class detection knows every slot, else the latest reincarnation's
   const detected = useMemo(() => (combo.ambiguous ? null : combo.resolved.map(classDisplayName)), [combo])
   const loadout = useMemo(() => currentLoadout(found, detected), [found, detected])
@@ -92,14 +113,18 @@ export function ReincarnationPenaltySection({ found, book }: { found: readonly P
         <Table size="small">
           <TableHead>
             <TableRow>
-              <TableCell sx={REINC_HEAD_SX}>Race or class</TableCell>
-              <TableCell align="right" sx={REINC_HEAD_SX}>
+              <SortHeadCell col="name" state={sortState} testid="reincarnation-penalty-sort-name" sx={REINC_HEAD_SX}>
+                Race or class
+              </SortHeadCell>
+              <SortHeadCell col="count" state={sortState} testid="reincarnation-penalty-sort-count" align="right" sx={REINC_HEAD_SX}>
                 Reincarnated
-              </TableCell>
-              <TableCell sx={REINC_HEAD_SX}>From the log (rank stated)</TableCell>
-              <TableCell align="right" sx={REINC_HEAD_SX}>
+              </SortHeadCell>
+              <SortHeadCell col="lines" state={sortState} testid="reincarnation-penalty-sort-lines" sx={REINC_HEAD_SX}>
+                From the log (rank stated)
+              </SortHeadCell>
+              <SortHeadCell col="penalty" state={sortState} testid="reincarnation-penalty-sort-penalty" align="right" sx={REINC_HEAD_SX}>
                 Penalty
-              </TableCell>
+              </SortHeadCell>
             </TableRow>
           </TableHead>
           <TableBody>

@@ -37,6 +37,7 @@ export const TABLE_SORT_KEYS = {
   bisTotals: 'eq.gear.bisTotals.sort',
   voidMotes: 'eq.gear.motes.sort',
   reincarnations: 'eq.leveling.reincarnations.sort',
+  reincarnationPenalty: 'eq.leveling.reincarnationPenalty.sort',
   guideClimbs: 'eq.leveling.guideClimbs.sort',
   guideTokens: 'eq.leveling.guideTokens.sort',
   guideHeatmap: 'eq.leveling.guideHeatmap.sort',
