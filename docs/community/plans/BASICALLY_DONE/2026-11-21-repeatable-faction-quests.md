@@ -59,3 +59,30 @@ Wiki notes do not fix this: the Factions tab reads neither a mob's description n
 ## Measured on the owner's log (2026-11-21)
 
 In `agent/MEASURED.md`, "The Painting's repeatable hand-in".
+
+## 2026-12-05: the hand-in's own words, the NPC's bounty, and "you can do N now"
+
+Owner, 2026-12-05, on the Factions tab's Dismal Rage row: "why do we not show this as the recommended and REPEATABLE
+option for getting dismal faction up?" Assist the Great Xelha states the repeat on the hand-in line ("Give her 4 x
+[[Bone Chips]]. (Can be stacked and can be multiple turn-ins as long as its in multiples of 4)"), names no faction
+there and has no category, so the three signals above missed it; the row was the whole quest's (three hand-ins
+merged) and ranked by payout under The Torrid Corruptor (+100, the quest that needs Dismal Rage) and Message
+Intercept (+20).
+
+- Two more signals (`questRepeat.ts readStatedHandIn`), each marking a page only with its one hand-in read DOWN (the
+  item and count, the NPC who answers, the receipt right below): the page's words ("multiple turn-ins", "(a stack of)
+  any multiple of 4", "stacks in multiples of 3", "hand in more than one", "keep giving", "four at a time" with a
+  hand-in verb; "one at a time" and "cannot hand in multiples" are not) and the NPC's bounty ("I shall reward you for
+  every four giant rat pelts returned to me"), tied to the hand-in by a shared item word, so Styria Fearnon's "for each
+  earring" never reads her Bracers of Erollisi hand-in.
+- Measured on the cache: 22 to 42 quests marked, 2 to 23 with the step read (Xelha, Bandit Spectacles, Clurg's New
+  Creation, Corrupt Guards (Paladin Version), Gnoll Bounty, Halfling Raider Helms, Kobold Molars (Evil), four Oggok
+  lizard quests, Orc Hatchets, Orc Picks, Pirate Earrings, Protect the Shipyard, Rain Caller Quest (Jyle Windshot's
+  lanterns only), Rat Pelts, Sarnak Hatchling Brains, Scorpion Pincers, Scrap Metal Quest, The Lottery Ticket). Each
+  read by hand: every one is a standing bounty or a stated multi-turn-in. Factions with a sure repeatable raise: 39 to 58.
+- The Factions tab ranks a repeat the player can do NOW with held items first (`factionRepeatRank.ts`), and its line
+  says "+5 each · you can do 421 now = +2105 · −421 Knights of Truth". The Quests tab's Factions panel puts "Raise it:"
+  under a need not met, from the same ranking (`FactionRepeatPointer.tsx`).
+- Still not marked: the four Bone Chips pages the hub lists (Field of Bone, Felwithe, Grobb, Qeynos) state the repeat
+  only on the hub ("will reward you for every four (unstacked) bone chips"), a cross-page signal the delta (one page at
+  a time) cannot carry yet; and the plan's looser six above (an epic's step, no clean hand-in read).
