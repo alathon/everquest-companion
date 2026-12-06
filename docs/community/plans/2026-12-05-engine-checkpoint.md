@@ -290,7 +290,31 @@ without a format break. Written temp + fsync + rename off the ingest thread (the
   landing, group line and cast (10 to 16 cuts per log). At every cut: the full read against a fold
   restored from the checkpoint and handed the rest, deep-equal on every module snapshot, every
   announce cursor, the combat snapshot and every fight's view, then again after the go-live tick;
-  and every restored checkpoint saves again to the same length part by part. All pass.
+  and every restored checkpoint saves again to the same length part by part. All pass. A 14th log,
+  `kilva-skin-level.log`, cuts between a ding and a level-formula buff: the buffs core's `level`
+  (trunk's `SpellStats.level`, merged 2026-12-05) is saved by the derive, and with it skipped the
+  law fails (588,000 vs 780,000 ms, checked by hand).
+- That law runs the parity world: no knowledge corpus (so the gaps module checks nothing), no
+  define pushed, no bucket seeded. `engined/src/foldsink_checkpoint_tests.rs` is the same law in
+  the production world: a `FoldSink` with the corpus, the five define families made from a first
+  read (watches, trusted mates, two alerts, a roster edit, a class correction), and both files
+  seeded with another character's bucket and a stale one of the log's own. Four committed logs
+  chosen for what gaps files from them (a con pair run, a crawl, the faction log, a quest's kill
+  credit), cut at the start, the middle and the end; compared on everything served, after the
+  go-live tick, and on the whole saved state (canonical: a set's order is its hash's). About 35 s
+  in a debug build (a sink with the corpus takes about a second to build). With the gaps rows
+  skipped it fails (checked by hand). The reviewer's run of the same law over all 147 committed
+  logs (about 13 minutes) passed and stays a dev check.
+- The review's fix (`4b586bbac`): a quest step's line count skipped at one or less in the published
+  row was skipped in a checkpoint too and read back as 0; the predicate now skips only outside a
+  checkpoint. The trap is any `skip_serializing_if` on fold state whose skipped value is not the
+  type's default; it must skip only outside a checkpoint (`persist::persisting()`). Audited the
+  same day: of the 194 in fold, the custom predicates are `one_or_less` (that fix), `is_zero`
+  (skips the default, 0) and `is_one_or_less` (on a type built only when served); the rest are
+  `Option::is_none`, empty collections and `Not::not`, which skip the default.
+- The law's steps are written once, beside `first_difference` in `fold/src/checkpoint.rs`:
+  `feed` (the engine's scan: `TailCore`'s split, seq going on), `everything` (what a reader is
+  served, the `factionLog/lines` part included) and `go_live`, used by both tests and by parity.
 - `parity <log> --resume-check 10,25,50,75,95,100 [--checkpoint-dir <dir>]`: the same law on a
   real log, with sizes and timings (below).
 
@@ -316,6 +340,26 @@ after the go-live tick.
   shrank by 11 MB over the last 5%; why is not traced yet).
 - What P2 would save on this log: a launch restores in ~0.4 s and folds only what came since the
   last landing, instead of the 9-14 s whole read.
+
+## P2: what the wiring must handle (not started)
+
+- The seeds: the checkpoint holds every resist and overlay bucket as they were at the write. After
+  a restore, every bucket but this log's is replaced from the two files as they are now (another
+  character may have played); or the checkpoint saves this log's bucket alone. One seam either way.
+- A refused or failed restore leaves the fold half-restored: throw it away, build a fresh one,
+  read the whole log. Never fold on from a partial restore.
+- The key (P0) and the fingerprint are checked before a byte of state is read; the body's SHA-256
+  in the file's header is checked before the restore. A define during the read: no write.
+- The write: once, at the landing, before the first tick (A7), off the ingest thread, temp + fsync
+  + rename; only with a `stateDir`. The resumed scan starts at B (`TailStart::At`) with the event
+  seq going on from the checkpoint's event count.
+- The file is deleted when its log is archived (A4) and swept when its log is gone.
+- Dev builds fold the whole log in the background after a resume and report any difference
+  (A8); anything shown goes in the performance panel only (A9).
+- The reader holds the whole body (50 MB on the owner's log) for the length of the restore.
+- The independent review of P1 (2026-12-05) listed what P2 must handle (E1 to E9) and notes for a
+  postcard + zstd codec (F1 to F7); they belong in this section and were not in the material this
+  branch was handed: add them from the review report.
 
 ## Open questions for the owner
 
