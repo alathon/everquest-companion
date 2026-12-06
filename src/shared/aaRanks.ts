@@ -111,7 +111,7 @@ function heldByList(ev: AaEvidence): Held | null {
   return after > ev.list ? { rank: after, source: 'log', listed: true } : { rank: ev.list, source: 'list', listed: true }
 }
 
-/** THE LOG WINS on the top rank: the wiki's count, or a purchase's or a cast's numeral above it. */
+/** THE LOG WINS on the top rank: the wiki's count, or a purchase's or a cast's numeral above it (never a spell's tier: aaList.ts `aaUseCounts`). */
 const topRank = (row: AaRow, logRank: number | null, ev: AaEvidence): number => Math.max(row.ranks, logRank ?? 0, ev.activated ?? 0)
 
 export interface RankAaOptions {

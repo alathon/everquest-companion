@@ -266,7 +266,7 @@ where one exists.
   `tests/fixtures/aa-mnemonic-respec.log`). No zone-in seen before the run (`zoneBefore` null, e.g. the
   zone was in an older archive segment): every purchase counts. Loadout swaps are not detected.
   2. the player's own use lines for a table name: the rank a cast's numeral names, else at least 1
-  (a numeral above the wiki's count raises the top rank).
+  (a numeral above the wiki's count raises the top rank; never a spell's tier, `aaUseCounts` below).
   3. the pick. 4. purchase lines (`aaLedger`), then grants (`withGranted` never moves a list or pick
   rank). A one-rank row the list printed with none of 2-4 is `unknown`: not buyable, out of
   `aaLeft` and the tab counts, listed in the "Can't tell from the log" card ("I have it" = pick).
@@ -364,6 +364,13 @@ where one exists.
   (`AaPointsWatcher` in AppCelebrations) once per upward crossing; the first count and the first after a
   character switch are a baseline. Nav badge `AaNavBadge.tsx`: amber "!" 45-49, red at 50. The game's
   cap line is not parsed (engine change); reaching 50 covers it. At 50 the game also stops experience.
+- A SPELL'S TIER IS NO AA RANK (a player's "missing 6th Stoicism", 2026-12-05): spells cast with their
+  tier numeral, II to X (`You begin casting Stoicism IV.`, the owner's Shaman; `Stoicism VIII`, another
+  player's). `aaList.ts aaUseCounts`: for a name a spell shares (`AA_SPELL_NAMES`), a use line counts only
+  for an activated row (`aaLinks.aaActivation` not null) and only up to the row's rank count. Stoicism is
+  passive: no use line ever counts. Divine Aura IV (Cleric spell) and Rampage V (Enchanter spell) say
+  nothing; Divine Aura I and Rampage II (the AA casts) still count. A record that mixed both (the engine
+  keeps only the highest numeral per name) is dropped whole: never guessed held.
 - Labels: the nav says "Alt. Adv." (`VIEW_LABELS`), the page "Alternate Advancement". The description
   has no hover (it is shown in full); a hotkey row's hover holds the hotkey text only.
 ## Maps (was map-improvements)
