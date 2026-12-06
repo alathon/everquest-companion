@@ -234,12 +234,21 @@ class StepTree {
       const node = this.nodes.get(s.id)
       if (!node || node === root || this.parented.has(s.id)) continue
       this.parented.add(s.id)
-      // a page-order place that would close a loop is not taken (the old place stands: the data's own loops are drawn as before)
-      const placed = (node.kind === 'other' ? this.actionTargets(s, root) : [this.actionAfter(s) ?? this.lootAfterKill(s)]).filter((t): t is TNode => !!t && !reaches(node, t))
+      const { placed, loots } = this.pagePlace(s, node, root)
       const at = placed.length ? placed : [this.nextInPart(s, (t) => linked(s, t)) ?? this.nextInPart(s, consumes) ?? root]
-      for (const t of at) addEdge(t, node)
+      // one kill for the whole run of loots: the loots after the first wait on it with a count of 0 (no "Kill ×2")
+      for (const t of at) addEdge(t, node, loots.indexOf(t) > 0 ? 0 : 1)
       this.placedAt.set(node, at)
     }
+  }
+
+  /** A loose step's page-order place (an action line's, the action line after it, the loots after a kill); a place
+   *  that would close a loop is not taken (the old place stands: the data's own loops are drawn as before). */
+  pagePlace(s: QuestStep, node: TNode, root: TNode): { placed: TNode[]; loots: TNode[] } {
+    const after = node.kind === 'other' ? undefined : this.actionAfter(s)
+    const loots = node.kind === 'other' || after ? [] : this.lootAfterKill(s)
+    const places = node.kind === 'other' ? this.actionTargets(s, root) : after ? [after] : loots
+    return { placed: places.filter((t) => !reaches(node, t)), loots }
   }
 
   /**
@@ -260,6 +269,27 @@ class StepTree {
     for (const from of fed) for (const p of this.placedAt.get(from) ?? []) dropIfLed(p, from)
   }
 
+  /**
+   * "Give Lord Grimrot Dark Reaver and the clicked Burning Soul of the Pious", then "Kill Lord Grimrot" in the same
+   * part: the kill waits on that hand-in (owner, 2026-12-05, on the Quests overlay: the kill read as doable before the
+   * turn-in that needs him alive). The latest earlier hand-in to the kill's NPC in its part; an edge unless a path
+   * already leads there or it would close a loop. A line offered as one choice ("OPTIONAL: Give ...", "OR Kill ...")
+   * orders nothing. Measured 2026-12-05: 12 such pairs in the pack; only 2 kills gained the wait (Lord Grimrot in
+   * The Torrid Corruptor, Doldigun Steinwielder in Coldain Ring Quests), the others already waited through page order.
+   */
+  linkGiveThenKill(): void {
+    const choice = (s: QuestStep): boolean => /^\s*(?:optional\b|or\b)/i.test(s.text)
+    const drawn = this.steps.filter((s) => this.real(s) && !choice(s))
+    for (const k of drawn) {
+      if (k.kind !== 'kill' || !k.npc) continue
+      const gave = drawn.filter((g) => g.order < k.order && g.part === k.part && g.kind === 'give' && lower(g.npc ?? '') === lower(k.npc ?? ''))
+      const from = gave.length ? this.nodes.get(gave[gave.length - 1].id) : undefined
+      const to = this.nodes.get(k.id)
+      // an order, not an input: a count of 0, so the hand-in's need (and its items') is not doubled
+      if (from && to && from !== to && !reaches(to, from) && !reaches(from, to)) addEdge(to, from, 0, false)
+    }
+  }
+
   /** The next step in page order that draws a node, when it is of the same part (nothing of another part between). */
   adjacent(s: QuestStep): QuestStep | undefined {
     const t = this.steps.slice(this.steps.indexOf(s) + 1).find((x) => this.nodes.has(x.id))
@@ -277,10 +307,18 @@ class StepTree {
   }
 
   /** "Kill Lord Grimrot", then "Loot Pestilence Scythe" naming no NPC: the loot is that kill's. */
-  lootAfterKill(s: QuestStep): TNode | undefined {
-    if (s.kind !== 'kill' || (s.receives?.length ?? 0) > 0) return undefined
-    const t = this.adjacent(s)
-    return t?.kind === 'loot' && !t.npc && (t.receives?.length ?? 0) > 0 ? this.nodes.get(t.id) : undefined
+  /** A run of such lines each saying "Loot" ("Loot Pestilence Scythe", "Loot Burning Soul of the Pestilent") is all that
+   *  kill's (owner, 2026-12-05: the second loot read as doable before the kill). Measured 2026-12-05: one such run in
+   *  the pack, The Torrid Corruptor's. */
+  lootAfterKill(s: QuestStep): TNode[] {
+    if (s.kind !== 'kill' || (s.receives?.length ?? 0) > 0) return []
+    const loot = (t: QuestStep | undefined): t is QuestStep => t?.kind === 'loot' && !t.npc && (t.receives?.length ?? 0) > 0
+    const saysLoot = (t: QuestStep): boolean => /^\s*loot\b/i.test(t.text)
+    const first = this.adjacent(s)
+    if (!loot(first)) return []
+    const run = [first]
+    if (saysLoot(first)) for (let t = this.adjacent(first); loot(t) && saysLoot(t); t = this.adjacent(t)) run.push(t)
+    return run.flatMap((t) => this.nodes.get(t.id) ?? [])
   }
 
   /** A real step of the part: drawn, not a faction gate (gates are shared across quests), not another action line. */
@@ -410,6 +448,7 @@ export function questTemplate(q: QuestEntry, detail: QuestDetail | undefined, ct
   tree.forwardNeeds(first)
   tree.chainLoose(first)
   tree.linkSpawns()
+  tree.linkGiveThenKill()
   const x: QuestIn = { q, detail, ctx }
   const root = multi ? first : finalRoot(first, x)
   addQuestExtras(root, q, detail, ctx)

@@ -97,7 +97,8 @@ async function stepAddToPlan(page: Page): Promise<boolean> {
 const todoKey = (overlay: Page): Promise<string | null> =>
   overlay.evaluate(
     ([row, done]) => {
-      for (const r of document.querySelectorAll(row)) if (r.getAttribute('data-state') === 'todo' && r.querySelector(done)) return r.getAttribute('data-key')
+      // a list row, not the Next box's (ticking the Next moves it into the list, by design)
+      for (const r of document.querySelectorAll(row)) if (r.getAttribute('data-state') === 'todo' && r.querySelector(done) && r.closest('[data-testid="quest-overlay-next"]') === null) return r.getAttribute('data-key')
       return null
     },
     [ROW, DONE] as const
