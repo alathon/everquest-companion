@@ -280,6 +280,378 @@ fn state_replay() {
     );
 }
 
+/// What one launch and the play after it cost, as [`state_two_launches`] reports it.
+#[derive(Default)]
+struct Session {
+    /// `FoldSink::new`: the files and journals read, replayed and seeded, on the ingest thread.
+    attach_ms: f64,
+    /// What the writer did for the attach before the first beat (a fold-in, or nothing).
+    attach_bytes: u64,
+    attach_writer_ms: f64,
+    hours: f64,
+    write_beats: usize,
+    /// The ingest thread held per write beat, in order.
+    held: Vec<f64>,
+    /// Bytes the first write beat put on the disk, and every later one.
+    first_beat_bytes: u64,
+    /// The first write beat's bytes by file.
+    first_beat_files: Vec<(String, u64)>,
+    later_bytes: u64,
+    /// Whole writes of either file after the attach (fold-ins and whole writes from memory).
+    whole_writes: u64,
+}
+
+/// One launch: attach (read, seed), fold every line before `live_from` as the launch read, then
+/// play from there to `stop_before` (or the end) with a beat per second of log time.
+fn launch(
+    log: &Path,
+    out: &Path,
+    lines: &[String],
+    live_from: &str,
+    stop_before: Option<&str>,
+) -> (FoldSink, Session) {
+    let mut s = Session::default();
+    let db = eqlog::spelldb::shared();
+    let character = crate::ingest::character_of(log);
+    let parser = eqlog::parse::Parser::new(
+        eqlog::Clock::new(eqlog::host_timezone()),
+        Some(std::sync::Arc::clone(&db)),
+        character.clone(),
+    );
+    let before = census(out);
+    let attach = Instant::now();
+    let mut sink = FoldSink::new(&SinkInputs {
+        log,
+        character: character.as_deref(),
+        db: Some(&db),
+        clock: parser.clock(),
+        attached_at_ms: 1_800_000_000_000,
+        state_dir: Some(out),
+    });
+    s.attach_ms = attach.elapsed().as_secs_f64() * 1000.0;
+    let writer = Instant::now();
+    settle_writes();
+    s.attach_writer_ms = writer.elapsed().as_secs_f64() * 1000.0;
+    let mut attach_tally = BTreeMap::new();
+    tally(&before, &census(out), &mut attach_tally);
+    s.attach_bytes = attach_tally.values().map(|t| t.bytes).sum();
+
+    let mut ev = eqlog::event::Ev::new();
+    let mut seq: i64 = 0;
+    let mut live = false;
+    let mut next_tick: i64 = 0;
+    let mut beats: u64 = 0;
+    let mut ticked_ms: i64 = 0;
+    for line in lines {
+        if stop_before.is_some_and(|stop| line.starts_with(stop)) {
+            break;
+        }
+        if !live && line.starts_with(live_from) {
+            live = true;
+        }
+        if !parser.parse_event(line, seq, &mut ev) {
+            continue;
+        }
+        let (json, payload) = ev.done();
+        let ts = payload.ts();
+        if live {
+            if next_tick == 0 || ts - next_tick > IDLE_JUMP_MS {
+                next_tick = ts;
+            }
+            while next_tick <= ts {
+                beats += 1;
+                ticked_ms += 1000;
+                let write_beat = beats.is_multiple_of(crate::state::WRITE_EVERY_BEATS);
+                let before = if write_beat {
+                    census(out)
+                } else {
+                    BTreeMap::new()
+                };
+                let started = Instant::now();
+                sink.tick(next_tick);
+                let held = started.elapsed().as_secs_f64() * 1000.0;
+                if write_beat {
+                    s.held.push(held);
+                    settle_writes();
+                    let after = census(out);
+                    let mut t = BTreeMap::new();
+                    tally(&before, &after, &mut t);
+                    let bytes: u64 = t.values().map(|t| t.bytes).sum();
+                    s.whole_writes += t
+                        .keys()
+                        .filter(|name| name.ends_with(".json") && before.contains_key(*name))
+                        .count() as u64;
+                    if s.write_beats == 0 {
+                        s.first_beat_bytes = bytes;
+                        s.first_beat_files =
+                            t.iter().map(|(name, t)| (name.clone(), t.bytes)).collect();
+                    } else {
+                        s.later_bytes += bytes;
+                    }
+                    s.write_beats += 1;
+                }
+                next_tick += 1000;
+            }
+        }
+        sink.event(&Event {
+            json,
+            payload,
+            seq,
+            live,
+        });
+        seq += 1;
+    }
+    s.hours = ticked_ms as f64 / 3_600_000.0;
+    (sink, s)
+}
+
+fn report(name: &str, s: &Session) {
+    let mut sorted = s.held.clone();
+    sorted.sort_by(f64::total_cmp);
+    let pick = |q: f64| -> f64 {
+        if sorted.is_empty() {
+            return 0.0;
+        }
+        sorted[((sorted.len() - 1) as f64 * q).round() as usize]
+    };
+    eprintln!(
+        "two_launches[{name}]: attach {:.0} ms on the ingest thread; the writer then wrote {:.2} MB in {:.0} ms",
+        s.attach_ms,
+        s.attach_bytes as f64 / 1e6,
+        s.attach_writer_ms
+    );
+    eprintln!(
+        "two_launches[{name}]: first write beat {:.3} MB (held {:.1} ms); play {:.2} h, {} write beats, later beats {:.3} MB ({:.3} MB/h), {} whole write(s)",
+        s.first_beat_bytes as f64 / 1e6,
+        s.held.first().copied().unwrap_or(0.0),
+        s.hours,
+        s.write_beats,
+        s.later_bytes as f64 / 1e6,
+        s.later_bytes as f64 / 1e6 / s.hours.max(1e-9),
+        s.whole_writes
+    );
+    eprintln!(
+        "two_launches[{name}]: the first write beat by file: {:?}",
+        s.first_beat_files
+    );
+    eprintln!(
+        "two_launches[{name}]: per launch {:.3} MB (attach + first beat); ingest held per write beat p50 {:.1} ms, p90 {:.1} ms, max {:.1} ms",
+        (s.attach_bytes + s.first_beat_bytes) as f64 / 1e6,
+        pick(0.5),
+        pick(0.9),
+        pick(1.0)
+    );
+}
+
+/// Several launches on the same profile copy, the way a player has them: the first on the profile
+/// as it was copied (files and their journals), each next one after the play before it. What each
+/// launch writes, what play writes, and whether the next read is the whole write's state. Ignored
+/// for [`state_replay`]'s reason; run by hand against COPIES:
+///
+/// ```text
+/// EQC_STATE_LOG=<copy of eqlog_<Name>_<server>.txt> /// EQC_STATE_SEED=<dir: copies of both files, and their .journal files if any> /// EQC_STATE_OUT=<scratch dir, emptied first> /// EQC_STATE_LAUNCHES="[Tue Dec 01|[Wed Dec 02|[Thu Dec 03|[Sat Dec 05" /// cargo test --release -p engined --bin engined state_two_launches -- --ignored --nocapture
+/// ```
+///
+/// Each launch folds every line before its own start as the launch read and plays until the next
+/// launch's start (the last to the end of the log). A launch on a profile whose attached bucket
+/// holds rows the log has not reached yet (a copy taken later than the first start) restates that
+/// bucket, which is right but not a launch a player has: the re-launches are the real ones.
+///
+/// With `EQC_STATE_WHOLE=<dir>`, the whole files a write from memory would give at the end are
+/// written there, and each launch's starting profile is kept beside `EQC_STATE_OUT` as
+/// `<out>.before-<n>`, for the app's reader to be timed and compared on (`readEngineState`).
+#[test]
+#[ignore = "needs a log copy and a profile copy: see the doc comment"]
+fn state_two_launches() {
+    let (Some(log), Some(seed), Some(out)) = (
+        env_path("EQC_STATE_LOG"),
+        env_path("EQC_STATE_SEED"),
+        env_path("EQC_STATE_OUT"),
+    ) else {
+        eprintln!(
+            "state_two_launches: EQC_STATE_LOG, EQC_STATE_SEED and EQC_STATE_OUT are required"
+        );
+        return;
+    };
+    let starts: Vec<String> = std::env::var("EQC_STATE_LAUNCHES")
+        .expect("EQC_STATE_LAUNCHES")
+        .split('|')
+        .map(str::to_owned)
+        .collect();
+    let keep = env_path("EQC_STATE_WHOLE").is_some();
+    let _ = std::fs::remove_dir_all(&out);
+    std::fs::create_dir_all(&out).expect("the scratch profile");
+    for name in [
+        "resist-ledger.json",
+        "message-overlay.json",
+        "resist-ledger.json.journal",
+        "message-overlay.json.journal",
+    ] {
+        if seed.join(name).exists() {
+            std::fs::copy(seed.join(name), out.join(name)).expect("a seed copy");
+        }
+    }
+    let mut text = Vec::new();
+    std::fs::File::open(&log)
+        .expect("the log copy")
+        .read_to_end(&mut text)
+        .expect("readable");
+    let mut core = eqlog::tail::TailCore::at(0);
+    let mut lines: Vec<String> = Vec::new();
+    core.consume(&text, |line| lines.push(line.to_owned()));
+    drop(text);
+
+    let mut sessions = Vec::new();
+    let mut sink = None;
+    for (n, start) in starts.iter().enumerate() {
+        drop(sink.take());
+        let label = format!("launch {} at {start}", n + 1);
+        for (name, (len, _)) in census(&out) {
+            eprintln!("two_launches: before {label} {name} is {len} bytes");
+        }
+        if keep {
+            copy_dir(&out, &out.with_extension(format!("before-{}", n + 1)));
+        }
+        probe_read(&out, &label);
+        let (s, session) = launch(
+            &log,
+            &out,
+            &lines,
+            start,
+            starts.get(n + 1).map(String::as_str),
+        );
+        report(&label, &session);
+        sink = Some(s);
+        sessions.push(session);
+    }
+    let sink = sink.expect("one launch at least");
+    let hours: f64 = sessions.iter().map(|s| s.hours).sum();
+    let play: u64 = sessions.iter().map(|s| s.later_bytes).sum();
+    let relaunch: Vec<u64> = sessions
+        .iter()
+        .skip(1)
+        .map(|s| s.attach_bytes + s.first_beat_bytes)
+        .collect();
+    eprintln!(
+        "two_launches: all sessions {hours:.2} h of play, later beats {:.3} MB/h; the re-launches wrote {:?} bytes each (attach + first beat)",
+        play as f64 / 1e6 / hours.max(1e-9),
+        relaunch
+    );
+    settle_writes();
+    for (name, (len, _)) in census(&out) {
+        eprintln!("two_launches: at the end {name} is {len} bytes");
+    }
+
+    // The proof, as `state_replay`'s: the next attach loads what the whole files would give.
+    let resist = sink.fold.registry.resist().expect("resist");
+    let whole_ledger = serde_json::to_string(&resist.user_ledger_file()).expect("serializes");
+    let buffs = sink.fold.registry.buffs().expect("buffs");
+    let whole_overlay = serde_json::to_string(&fold::overlay_file::register_file_of(
+        buffs.overlay_register(),
+    ))
+    .expect("serializes");
+    if let Some(dir) = env_path("EQC_STATE_WHOLE") {
+        let _ = std::fs::create_dir_all(&dir);
+        std::fs::write(dir.join("resist-ledger.json"), &whole_ledger).expect("written");
+        std::fs::write(dir.join("message-overlay.json"), &whole_overlay).expect("written");
+    }
+    // The file amended by its journal, byte for byte, as the writer would fold it in now.
+    let read = |name: &str| std::fs::read_to_string(out.join(name)).unwrap_or_default();
+    let ledger_on_disk = match crate::state_journal::compact_ledger(
+        &read("resist-ledger.json"),
+        &read("resist-ledger.json.journal"),
+    ) {
+        (Some(text), _) => text,
+        (None, _) => read("resist-ledger.json"),
+    };
+    let overlay_on_disk = match crate::state_journal::compact_overlay(
+        &read("message-overlay.json"),
+        &read("message-overlay.json.journal"),
+    ) {
+        (Some(text), _) => text,
+        (None, _) => read("message-overlay.json"),
+    };
+    eprintln!(
+        "two_launches: ledger on disk (file + journal) {} the whole write ({} and {} bytes)",
+        if ledger_on_disk == whole_ledger {
+            "is byte for byte"
+        } else {
+            "is NOT byte for byte"
+        },
+        ledger_on_disk.len(),
+        whole_ledger.len()
+    );
+    eprintln!(
+        "two_launches: overlay on disk (file + journal) {} the whole write ({} and {} bytes)",
+        if overlay_on_disk == whole_overlay {
+            "is byte for byte"
+        } else {
+            "is NOT byte for byte"
+        },
+        overlay_on_disk.len(),
+        whole_overlay.len()
+    );
+    let read_at = Instant::now();
+    let back = crate::state::StateDir::new(&out).read();
+    let read_ms = read_at.elapsed().as_secs_f64() * 1000.0;
+    let today = fold::modules::resist::ledger_file::read_ledger(&whole_ledger).sources;
+    assert_eq!(
+        loaded_rows(back.resist),
+        loaded_rows(today),
+        "the ledger read back is not the whole write's"
+    );
+    let today = fold::overlay_file::seeds_of(fold::overlay_file::read_register(&whole_overlay));
+    assert_eq!(
+        format!("{:?}", back.overlay),
+        format!("{today:?}"),
+        "the overlay read back is not the whole write's"
+    );
+    settle_writes();
+    eprintln!("two_launches: the next attach reads the whole write's state (read {read_ms:.0} ms)");
+}
+
+/// A directory's files copied into another, emptied first.
+fn copy_dir(from: &Path, to: &Path) {
+    let _ = std::fs::remove_dir_all(to);
+    std::fs::create_dir_all(to).expect("a copy");
+    for entry in std::fs::read_dir(from).expect("the profile").flatten() {
+        std::fs::copy(entry.path(), to.join(entry.file_name())).expect("copied");
+    }
+}
+
+/// An attach's read of the state files alone (`StateDir::read`, what the ingest thread waits for
+/// before the first byte is folded), and what the writer then does for it, on fresh copies of
+/// `dir`: the median of five.
+fn probe_read(dir: &Path, label: &str) {
+    let probe = dir.with_extension("probe");
+    let (mut read, mut writer, mut bytes) = (Vec::new(), Vec::new(), 0u64);
+    for _ in 0..5 {
+        copy_dir(dir, &probe);
+        let before = census(&probe);
+        let at = Instant::now();
+        let state = crate::state::StateDir::new(&probe).read();
+        read.push(at.elapsed().as_secs_f64() * 1000.0);
+        drop(state);
+        let at = Instant::now();
+        settle_writes();
+        writer.push(at.elapsed().as_secs_f64() * 1000.0);
+        let mut t = BTreeMap::new();
+        tally(&before, &census(&probe), &mut t);
+        bytes = t.values().map(|t| t.bytes).sum();
+    }
+    let median = |mut v: Vec<f64>| {
+        v.sort_by(f64::total_cmp);
+        v[v.len() / 2]
+    };
+    eprintln!(
+        "two_launches: read probe, {label}: the attach's read {:.0} ms (median of 5); the writer then {:.0} ms, {:.2} MB",
+        median(read),
+        median(writer),
+        bytes as f64 / 1e6
+    );
+    let _ = std::fs::remove_dir_all(&probe);
+}
+
 /// Every bucket seeded into a fresh ledger, then its rows in memory order: the state an attach
 /// loads, not the bytes it loaded it from.
 fn loaded_rows(sources: Vec<fold::modules::resist::ledger_file::LedgerSource>) -> Vec<String> {
