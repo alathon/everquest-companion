@@ -2343,6 +2343,20 @@ Laws
   the Plan, the quest's unsettled items only (`questLootedSince`), under `inventory` only. Sky: `SkyHeldExportNotice`
   in flow under the Quests and Ready headers (never above the bar: sky-inventory-autoload pins that the counts row does
   not move), `freshLine={false}` (the quiet line already hangs under Count items from).
+- THE CURRENCY LEDGER (owner 2026-12-06: "currency items that don't show up need to be LEDGER counted (INCOMING vs
+  OUTGOING)"). `shared/currencyLedger.ts` `currencyLedger(loot, trades, keyOf)`: per currency key `in`, `out`, `held`
+  (time order, floored at 0, a loot row before a trade at the same instant), `short`. Currency = `isCurrencyWindowItem`
+  (Wind Rune X, Mote/Fragment of X Potential) or any item the log stored "in your currency". In: loot rows (destroy =
+  out, sold/combined skipped). Out: every completed trade's `given` (any NPC). THE CONDENSER: a trade to `Constructed
+  Potential` of N of a tier adds floor(N/2) of the next (`condensedInto`; tiers Infinitesimal, Minor, Lesser, (plain),
+  Major, Greater, Superior, Grand, Ascendant, Infinite), since its return prints no line; modelling it took the
+  hand-ins the ledger could not cover from 23 to 1 (owner) and 40 to 4 (Malkil, all Aug 11, his log began Aug 7).
+  Readers: `progressFolds.heldItemsOf` folds it (`currencyHeld`) into the reconcile's `currencyHeld`; under
+  `inventory` a currency row (`isDumpBlindItem`, now the same predicate) is `max(export reading, ledger)` and marked
+  `ledger: true`, which `heldFromRows` reads as already net of hand-ins; `computeLogOnlyCounts` (`handins`) takes the
+  ledger's number for currency keys. Without `currencyHeld` (old tests) a currency row counts as under `both`. TRAP: no
+  line states a currency total, and a silent spend (an upgrade's mote cost, if any) is not in the log; the owner can
+  compare the ledger with his currency window. e2e `sky-currency-ledger`.
 - GAME NAMES (owner 2026-12-06: "make sure the quest says Shovel in our tool"). `questItemGameName` (questItemCard.ts)
   maps a wiki page whose title has an article the game does not print to the game's name (`A Broom` -> Broom, `A
   Shovel` -> Shovel; Malkil's log), inside `questItemShownName`, so every shown name takes it. A map, not a rule: 111

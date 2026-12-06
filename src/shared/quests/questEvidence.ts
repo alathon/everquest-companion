@@ -158,6 +158,8 @@ export interface HeldRow {
   net: number
   /** what the Sky ledger's turn-ins already took off this row (`InventoryRow.consumed`) */
   consumed?: number
+  /** the number is the currency ledger's, which already took every hand-in off (`InventoryRow.ledger`) */
+  ledger?: boolean
 }
 
 /** The hand-ins the log holds, for taking off what the Sky ledger did not already discount. */
@@ -263,7 +265,7 @@ export function heldFromRows(
   const dumpKnown = readsDump !== false && h.dumpAt !== undefined
   for (const r of rows) {
     const from = readsDump !== false && r.inv > 0 && (readsDump === 'only' || r.inv >= r.log) ? 'inventory' : 'loot'
-    const net = heldAfterHandIns(r, from, { ...rowGiven(r.key, h.given, h.sold, h.dumpAt), counted: h.counted, dumpKnown })
+    const net = heldAfterHandIns(r, from, { ...rowGiven(r.key, h.given, h.sold, h.dumpAt), counted: h.counted || r.ledger === true, dumpKnown })
     if (net > 0) fileHeld(out, h.fold(r.key), net, from)
   }
   return out

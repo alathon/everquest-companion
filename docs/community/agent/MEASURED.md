@@ -745,6 +745,17 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   the currency tab (motes "stored it in your currency" Dec 5, none in the dump; no coin row) and the
   pet's gear (`/pet inventory check` in the log is the only reader). The parser counts `Hoard N` rows
   as held but does not record the hoard in `storagesCovered` (the token is unknown to `parsePlace`).
+- **Currency in the log (2026-12-06; the owner's archives Aug 12 to Dec 6 and live log, Malkil's Aug 7 to Dec 5;
+  counted lines, owner / Malkil).** In: `You looted a Mote of Major Potential from a gnoll's corpse and stored it in
+  your currency` 2,347 / 3,082; from a Reward Chest (often a stack, `You looted 4 Fragment of ...`) 163 / 303; the older
+  `--You have looted a Wind Rune Kala from ...--` 29 / 75. Out: a completed hand-in (`You offered 2 Wind Rune Ozah to
+  Holwin.` then `You complete the trade with Holwin.`) to a quest NPC 109 / 165, to the mote condenser Constructed
+  Potential 86 / 167 (each one tier in one trade; 1,012 / 1,674 items). Silent in: the condenser's return ("Give two motes, be ... Given
+  one", no line). Not seen in either: a currency reward line, a destroy of a currency item, a merchant price in
+  currency, a trade to a player, any line stating a currency total. Coin, for comparison: in `You receive ... from
+  the corpse.` 31,605 / 34,271, a merchant sale 2,084 / 2,129, an NPC's coin reward 1,533 / 3,572, `You receive <coin>.`
+  with no source 11 / 7; out `You purchased N X from M for ...` 968 / 1,705 and `You give N silver to the merchant.` 0 / 1.
+  Coin handed over in a trade prints nothing, and no line states a coin balance.
 - **Achievements:** the dump holds what the window shows, following its Show/Complete checkboxes.
   `General: Keys` and `EverQuest: Keys` are printed twice.
 

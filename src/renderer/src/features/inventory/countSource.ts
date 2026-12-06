@@ -69,9 +69,9 @@ export const COUNT_SOURCE_KEY = 'eq.countSource'
  * "I think we need to only show what's in the outputfile inventory", and "we just need to make sure
  * it's obvious they need to run that command (with the bank open, and with the dragon hoard and
  * tradeskill depot open)": the screens that count say so (components/HeldExportNotice.tsx).
- * Currency-tab items (Wind Runes) are never in an export, so under this source they still count from
- * the log (reconcile.ts `witnessBase`); every other item reads the export, less what the log shows
- * handed in, destroyed or sold after it.
+ * Currency-window items (Wind Runes, Motes and Fragments of Potential) are never in an export, so under
+ * this source they read the currency ledger, log in less out (shared/currencyLedger.ts, owner 2026-12-06);
+ * every other item reads the export, less what the log shows handed in, destroyed or sold after it.
  */
 export const DEFAULT_COUNT_SOURCE: CountSource = 'inventory'
 
@@ -126,7 +126,7 @@ export const COUNT_SOURCE_OPTIONS: readonly CountSourceOption[] = [
     value: 'inventory',
     label: 'Export only (as dumped)',
     // no longer than the old phrase: the Sky counts line must not wrap (sky-inventory-autoload)
-    phrase: 'the inventory export only (Wind Runes from the log)'
+    phrase: 'the inventory export only (currency from the log)'
   },
   {
     value: 'both',

@@ -37,6 +37,9 @@ export interface InventoryRow {
    * Absent is the ordinary case: nobody has stated anything about this item.
    */
   override?: ItemCountOverride
+  /** the number is the currency ledger's (log in less out: shared/currencyLedger.ts), so a reader must not take
+   *  hand-ins off it again. Set on a currency row under `inventory`. */
+  ledger?: true
 }
 
 export interface ReconcileInput {
@@ -128,6 +131,13 @@ export interface ReconcileInput {
    * and destroy, in time order. Read only under `handins`; absent there, it answers as `log`.
    */
   logOnly?: LogOnlyCounts
+  /**
+   * THE CURRENCY LEDGER's held count per key (owner, 2026-12-06: "currency items that don't show up need to be
+   * LEDGER counted (INCOMING vs OUTGOING)"; shared/currencyLedger.ts). Read under `inventory` for the items no
+   * export holds (`isDumpBlindItem`): the row is `max(the export's reading, the ledger)`, and the export never
+   * holds one. Absent (a caller that passes none): such a row counts as under `both`, as before.
+   */
+  currencyHeld?: Record<string, number>
 }
 
 export interface ReconcileResult {
@@ -218,6 +228,8 @@ interface Witnesses {
   rebaseline?: { base: number; consumed: number }
   /** the hand-stated baseline, present only where the user has stated this item's count */
   override?: { statement: ItemCountOverride; base: number; consumed: number }
+  /** the currency ledger's held count, set on a currency row under `inventory` when the caller passed the ledger */
+  ledger?: number
 }
 
 /**
@@ -350,8 +362,9 @@ function witnessBase(w: Witnesses, countSource: CountSource): number {
   // `handins` starts where `log` does; its hand-overs are the row's `consumed`.
   if (countSource === 'log' || countSource === 'handins') return w.log
   const dump = dumpBase(w)
-  // export only (the default since 2026-12-06); a currency-tab item no export holds counts as `both`
+  // export only (the default since 2026-12-06); a currency item no export holds reads the ledger (else as `both`)
   if (countSource === 'inventory' && !w.blind) return dump
+  if (countSource === 'inventory' && w.ledger !== undefined) return Math.max(dump, w.ledger)
   if (countSource === 'rebaseline' && w.rebaseline) return w.rebaseline.base
   return Math.max(w.log, dump)
 }
@@ -602,6 +615,7 @@ function witnessNet(w: Witnesses, countSource: CountSource): number {
   }
   const dump = dumpNet(w)
   if (countSource === 'inventory' && !w.blind) return dump
+  if (countSource === 'inventory' && w.ledger !== undefined) return Math.max(dump, w.ledger)
   return Math.max(dump, fromLog)
 }
 
@@ -657,6 +671,8 @@ interface RowInputs {
   windowed: (at: number) => Consumption
   /** the `handins` fold, null under every other source */
   logOnly: LogOnlyCounts | null
+  /** the currency ledger's held counts, read under `inventory` only; null when the caller passed none */
+  currency: Record<string, number> | null
 }
 
 /**
@@ -689,9 +705,9 @@ function logOnlyNet(k: string, fold: LogOnlyCounts | null): number | undefined {
   return fold ? (fold.held[k] ?? 0) : undefined
 }
 
-/** The post-dump loot one row earns: under `inventory` only a currency-tab row (it counts as `both` there). */
+/** The post-dump loot one row earns: under `inventory` only a currency row with no ledger (it counts as `both`). */
 function invSinceFor(k: string, blind: boolean, x: RowInputs): number {
-  return blind || x.countSource !== 'inventory' ? (x.lootSinceDump[k] ?? 0) : 0
+  return (blind && x.currency === null) || x.countSource !== 'inventory' ? (x.lootSinceDump[k] ?? 0) : 0
 }
 
 /** Gather one key's witnesses, building only the windows that actually apply to it. */
@@ -713,9 +729,15 @@ function witnessesFor(k: string, x: RowInputs): Witnesses {
       consumed: x.rebaseline.consumption.consumed[k] ?? 0
     }
   }
+  addStatedWitnesses(k, w, x)
+  return w
+}
+
+/** The witnesses only some rows have: a hand statement, and the currency ledger (a currency row under `inventory`). */
+function addStatedWitnesses(k: string, w: Witnesses, x: RowInputs): void {
   const statement = x.overrides[k]
   if (statement) w.override = overrideWitness(k, statement, x)
-  return w
+  if (w.blind && x.currency !== null) w.ledger = x.currency[k] ?? 0
 }
 
 /** Which pass of `questConsumption` explains THIS row's subtraction — the one its base came from. */
@@ -742,7 +764,8 @@ function buildRows(x: RowInputs): ReconcileResult {
     // A statement about an item nobody has ever looted or dumped is still a statement, and the
     // quest counting reads `net` — so its key has to be in this set or the count it states would
     // simply never be computed.
-    ...Object.keys(x.overrides)
+    ...Object.keys(x.overrides),
+    ...Object.keys(x.currency ?? {})
   ])
   for (const k of keys) {
     const w = witnessesFor(k, x)
@@ -774,7 +797,8 @@ function buildRows(x: RowInputs): ReconcileResult {
     // A HAND STATEMENT IS A WITNESS TOO (JOS-186), so a row the user has spoken about is drawn
     // whatever the log and the dump say — including the "I have none of these" that is the whole
     // point of the feature, which every other witness reports as silence.
-    if (l === 0 && i === 0 && spent === 0 && !w.override) continue
+    // …and the currency ledger is a witness too: a tier only the condenser gave you is a row (2026-12-06)
+    if (l === 0 && i === 0 && spent === 0 && !w.override && !w.ledger) continue
     rows.push({
       key: k,
       name: x.nameByKey[k] ?? k,
@@ -784,7 +808,8 @@ function buildRows(x: RowInputs): ReconcileResult {
       consumed: spent,
       net: n,
       consumedBy: spent > 0 ? blameFor(k, w, x) : [],
-      ...(w.override ? { override: w.override.statement } : {})
+      ...(w.override ? { override: w.override.statement } : {}),
+      ...(w.ledger !== undefined && !w.override ? { ledger: true as const } : {})
     })
   }
   rows.sort((a, b) => b.net - a.net || a.name.localeCompare(b.name))
@@ -894,6 +919,7 @@ export function reconcile(input: ReconcileInput): ReconcileResult {
     lootSinceDump: dump.lootSinceDump,
     dumpWindow: dump.dumpWindow,
     windowed,
-    logOnly: countSource === 'handins' ? (input.logOnly ?? null) : null
+    logOnly: countSource === 'handins' ? (input.logOnly ?? null) : null,
+    currency: countSource === 'inventory' ? (input.currencyHeld ?? null) : null
   })
 }
