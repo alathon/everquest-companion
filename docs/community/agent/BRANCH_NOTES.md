@@ -1576,6 +1576,10 @@ Traps
   time it was made and clears when the wiki data's `scrapedAt` is later (owner, 2026-10-25: "it
   should go off TIME"; a bare-day mark from before compares by day); never on the row's absence.
   `useDoneMarks(GAPS_DATA_STAMP)`: the call is in `useGapsList.ts`. A faction, drop or image chip opens the catalog page title picked by zone (`shared/gapMobPage.ts`).
+- Images: one row per NAME (2026-12-05, `gapImages.ts ownPages`/`onePerName`): a met name with a plain
+  page titled by it never also takes another plain page whose `|name` says it (A cave bat says `a giant
+  cave bat`; Guard Ezrothe says Guard Notzxatl). Before, both made a row of one name: the Wiki Gaps
+  overlay drew it twice (duplicate React key `image:<mob>`) and the tab hid it behind `uniqueKeys`.
 - Held now (C6, `shared/gapHeld.ts`): the last `/outputfile inventory` export through
   `useGearOwnership`, plus kept loot since (`computeHeldCountsAfter`), less destroys since; no
   export, no claim (a loot line cannot tell a copy held from one sold). Items domain only.
@@ -6695,6 +6699,11 @@ test that failed before the fix.
   minute with slow reads also appends the engine's `perf.snapshot turns` (busy stretches of the
   ingest thread, slow ones by phase; the minute's state save counts as `tick`). The perf panel does
   not draw `turns` yet.
+- Each engine stretch of 1 s or more is its own slow-reads.log line at its own time (2026-12-05,
+  `ingest/turns.rs Noted`, `perf.snapshot turns.noted`, the newest 8): the widest phase, each phase's
+  ms, lines the drain read, bytes the state save wrote (`savedWeight`; the schema forbids a `bytes`
+  name), asks answered and the slowest named (`module.snapshot (gaps)`). Main asks `perf.snapshot`
+  every minute now (`startSlowReadLog`) and writes only stretches newer than the last written.
 - Perf HUD CPU% is a share of the WHOLE PC: Electron divides `percentCPUUsage` by the logical core
   count (measured 2026-12-04: a 770 ms main block in 2.6 s read 1.8% on 16 cores). Main's row can
   never pass 100 / cores, so a low figure never clears the app. Who held the loop is the panel's
