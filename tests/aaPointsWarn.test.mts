@@ -62,6 +62,14 @@ test("the nav row's warning: nothing at 44, a nudge at 45, the cap at 50", () =>
   }
 })
 
+test('at the cap only AA points stop: the logs show level experience going on (2026-12-05), so no tip says experience stops', () => {
+  for (const n of [45, 49, 50, 60]) {
+    const tip = aaPointsWarnOf(n)?.tip ?? ''
+    assert.match(tip, /AA points/)
+    assert.doesNotMatch(tip, /experience/i, tip)
+  }
+})
+
 test('THE SWITCH (owner, 2026-12-05: "it should be a toggle he can turn off ... only he knows that"): on shows the warning, off hides it at any count', () => {
   assert.equal(aaPointsWarnFor(44, true), null)
   assert.equal(aaPointsWarnFor(44, false), null)

@@ -11,7 +11,7 @@ import { aaOnePerKey, type AaBoardRow } from './aaBoard'
 import { aaEffectValue } from './aaEffects'
 import { aaRankCosts } from './aaRanks'
 
-/** The game stops experience at this many unspent points (the mockup's "points bank up to 50"). */
+/** No more AA points are earned at this many unspent points (the mockup's "points bank up to 50"). */
 export const AA_BANK_CAP = AA_POINT_CAP
 
 export interface AaRecItem {
