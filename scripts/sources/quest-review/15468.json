@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The zone is spelled Firiona Vie in the infobox, Fironia Vie on the Scribbled Note line, and FirionaVie in the faction lines; copied as each is written. Gearin Gaxx's dialogue calls the hand-in 'my ik formula' while the checklist names it the Scribbled Note; read as the same item. The Classes row reads '?'. The closing note says the reward is mediocre and the quest may have been broken; it is not a step.",
+  "note": "The Scribbled Note is marked '(game typo)' on the page; the item name is kept as written. 'Hand in the two shields' does not name Trooper Shield; it is read as the two Trooper Shields from the Captain line above (count 2). The NPC calls them 'ik shields'. The formula ('my ik formula') is not named as an item, so it is not in gives or handIns. The five receipt faction names are written without spaces (FirionaVie, EmeraldWarriors, StormGuard, LegionofCabilis, PiratesofGunthak) and may not match our records; kept as written. The infobox Classes field reads '?'.",
   "override": {
     "handIns": [
       {
@@ -14,40 +14,47 @@
         "item": "Scribbled Note"
       }
     ],
+    "spellings": [
+      {
+        "kind": "zone",
+        "means": "Firiona Vie",
+        "page": "Fironia Vie"
+      }
+    ],
     "steps": [
       {
-        "id": "9712df64",
-        "kind": "talk",
-        "npc": "Gearin Gaxx",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "what is the guard of ik",
-        "text": "Ask Gearin Gaxx what the Guard of Ik is",
-        "zone": "Firiona Vie"
-      },
-      {
-        "id": "ddf17633",
+        "id": "e2a69b4b",
         "kind": "kill",
         "npc": "Captain of the Guard",
-        "order": 1,
+        "order": 0,
         "part": "Quest items",
         "receives": [
           "Trooper Shield"
         ],
-        "text": "Kill the Captain of the Guard twice for two Trooper Shields",
+        "text": "Kill the Captain of the Guard twice",
         "zone": "City of Mist"
       },
       {
-        "id": "1936aab8",
-        "kind": "kill",
+        "id": "f3fc3d8b",
+        "kind": "loot",
         "npc": "A Pirate Cartographer",
-        "order": 2,
+        "order": 1,
         "part": "Quest items",
         "receives": [
           "Scribbled Note"
         ],
-        "text": "Get the Scribbled Note from A Pirate Cartographer",
+        "text": "Loot the Scribbled Note from A Pirate Cartographer",
         "zone": "Fironia Vie"
+      },
+      {
+        "id": "342eb012",
+        "kind": "talk",
+        "npc": "Gearin Gaxx",
+        "order": 2,
+        "part": "Walkthrough",
+        "say": "what rare armor; what is the guard of ik",
+        "text": "Hail Gearin Gaxx and ask what rare armor, then what is the guard of ik",
+        "zone": "Firiona Vie"
       },
       {
         "factions": [
@@ -112,20 +119,20 @@
     "pageRev": 30985,
     "prereqQuests": [],
     "problems": [
-      "The zone is spelled Firiona Vie in the infobox, Fironia Vie on the Scribbled Note line, and FirionaVie in the faction lines; copied as each is written.",
-      "Gearin Gaxx's dialogue calls the hand-in 'my ik formula' while the checklist names it the Scribbled Note; read as the same item.",
-      "The Classes row reads '?'.",
-      "The closing note says the reward is mediocre and the quest may have been broken; it is not a step."
+      "The Scribbled Note is marked '(game typo)' on the page; the item name is kept as written.",
+      "'Hand in the two shields' does not name Trooper Shield; it is read as the two Trooper Shields from the Captain line above (count 2). The NPC calls them 'ik shields'.",
+      "The formula ('my ik formula') is not named as an item, so it is not in gives or handIns.",
+      "The five receipt faction names are written without spaces (FirionaVie, EmeraldWarriors, StormGuard, LegionofCabilis, PiratesofGunthak) and may not match our records; kept as written.",
+      "The infobox Classes field reads '?'."
+    ],
+    "spellings": [
+      {
+        "kind": "zone",
+        "means": "Firiona Vie",
+        "page": "Fironia Vie"
+      }
     ],
     "steps": [
-      {
-        "kind": "talk",
-        "npc": "Gearin Gaxx",
-        "part": "Walkthrough",
-        "say": "what is the guard of ik",
-        "text": "Ask Gearin Gaxx what the Guard of Ik is",
-        "zone": "Firiona Vie"
-      },
       {
         "kind": "kill",
         "npc": "Captain of the Guard",
@@ -133,18 +140,26 @@
         "receives": [
           "Trooper Shield"
         ],
-        "text": "Kill the Captain of the Guard twice for two Trooper Shields",
+        "text": "Kill the Captain of the Guard twice",
         "zone": "City of Mist"
       },
       {
-        "kind": "kill",
+        "kind": "loot",
         "npc": "A Pirate Cartographer",
         "part": "Quest items",
         "receives": [
           "Scribbled Note"
         ],
-        "text": "Get the Scribbled Note from A Pirate Cartographer",
+        "text": "Loot the Scribbled Note from A Pirate Cartographer",
         "zone": "Fironia Vie"
+      },
+      {
+        "kind": "talk",
+        "npc": "Gearin Gaxx",
+        "part": "Walkthrough",
+        "say": "what rare armor; what is the guard of ik",
+        "text": "Hail Gearin Gaxx and ask what rare armor, then what is the guard of ik",
+        "zone": "Firiona Vie"
       },
       {
         "factions": [
@@ -188,7 +203,7 @@
         "zone": "Firiona Vie"
       }
     ],
-    "wikiFix": "Use one spelling of Firiona Vie in the infobox, the note line and the faction lines, and say in the hand-in line that the Scribbled Note is the formula."
+    "wikiFix": "Write the five receipt faction names with spaces and links, as the game shows them, so the receipt lines can be matched."
   },
   "reason": "prose",
   "reviewedAt": "2026-12-05",
@@ -205,5 +220,5 @@
     ]
   },
   "verdict": "override",
-  "wikiFix": "Use one spelling of Firiona Vie in the infobox, the note line and the faction lines, and say in the hand-in line that the Scribbled Note is the formula."
+  "wikiFix": "Write the five receipt faction names with spaces and links, as the game shows them, so the receipt lines can be matched."
 }

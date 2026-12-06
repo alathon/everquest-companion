@@ -12,6 +12,8 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isMain } from './sources/isMain'
 import { questLoss } from './sources/questReviewLoss'
+import { pageNeeds } from './sources/questReviewNeeded'
+import { questWikitext } from './sources/questPackInputs'
 import { loadQuestPack } from '../src/shared/quests/questPackCodec'
 import type { QuestEntry } from '../src/shared/types'
 
@@ -32,7 +34,12 @@ function main(): void {
   const quests = (JSON.parse(readFileSync(join(ROOT, DATA, 'quests.json'), 'utf8')) as { quests: QuestEntry[] }).quests
   const before = packAt((file) => execFileSync('git', ['show', `${base}:${file}`], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }), quests)
   const after = packAt((file) => readFileSync(join(ROOT, file), 'utf8'), quests)
-  const r = questLoss(before.details, after.details, new Map(quests.map((q) => [q.page, q])))
+  // the steps the page ties a task, a spawn or the only working source to, read from the committed quest cache
+  const needsOf = (_page: string, d: { pageId?: number }): ReturnType<typeof pageNeeds> | undefined => {
+    const text = d.pageId === undefined ? null : questWikitext(ROOT, d.pageId)
+    return text === null ? undefined : pageNeeds(text)
+  }
+  const r = questLoss(before.details, after.details, new Map(quests.map((q) => [q.page, q])), needsOf)
   console.log(`against ${base}: ${String(r.changed)} pages changed; lost ${String(r.lost)}; step ids gone ${String(r.idsGone)} (a tick on one becomes an Old step)`)
   console.log(`steps that went, the page still carrying what they said: ${Object.entries(r.kept).sort((a, b) => b[1] - a[1]).map(([why, n]) => `${why} ${String(n)}`).join('; ') || 'none'}`)
   const noted = r.pages.flatMap((p) => p.noted.map((line) => line.split(':')[0]))
