@@ -56,6 +56,8 @@ type SetPrefs = (patch: Partial<GuidePrefs>) => void
 const RAID_ZONES = guideRaidZones(getBossData().targets)
 
 interface TablesProps {
+  timeSource?: GuideData
+  timeLabel: 'active' | 'real'
   journey: boolean
   /** the source's rows, unfiltered */
   source: GuideData
@@ -69,11 +71,11 @@ interface TablesProps {
   reincarnated: Reincarnated
 }
 
-function GuideTables({ source, prefs, shown, set, mine, wishes, reincarnated, journey }: TablesProps): JSX.Element {
+function GuideTables({ source, timeSource, timeLabel, prefs, shown, set, mine, wishes, reincarnated, journey }: TablesProps): JSX.Element {
   const { view, pick, by, kept, minMinutes, minLevels, minDrops, hidden, wishOnly, merge, excludeRaid, bestOnly, alternates } = shown
   // Best visit / Typical / Every visit over My log; the developer's route has final rates only
   const rateMode = mine ? shown.rateMode : 'all'
-  const names = useMemo(() => guideZoneNames(source), [source])
+  const names = useMemo(() => guideZoneNames(timeSource === undefined ? source : { ...source, gold: [...source.gold, ...timeSource.gold] }), [source, timeSource])
   const data = useMemo(
     () => filterGuideData(source, { hidden, wishOnly, wishes, merge, excludeRaid, raidZones: RAID_ZONES }),
     [source, hidden, wishOnly, wishes, merge, excludeRaid]
@@ -86,9 +88,11 @@ function GuideTables({ source, prefs, shown, set, mine, wishes, reincarnated, jo
     // eslint-disable-next-line react-hooks/exhaustive-deps -- capCol: buildGuide reads the cap itself
     [data, view, pick, by, kept, minMinutes, minLevels, minDrops, bestOnly, alternates, rateMode, capCol]
   )
-  const col = journey ? guideJourneyTimeColumn(data, table.columns, by, shown.col) : pickColumn(table, shown.col)
-  const runHours = useMemo(() => journey ? guideJourneyHours(data, by, pick) : undefined, [journey, data, by, pick])
-  const runTime = useMemo(() => journey && col !== null ? guideJourneyTime(data, col, by, pick) : undefined, [journey, data, col, by, pick])
+  const timeData = useMemo(() => timeSource === undefined ? data : filterGuideData(timeSource,
+    { hidden, wishOnly, wishes, merge, excludeRaid, raidZones: RAID_ZONES }), [timeSource, data, hidden, wishOnly, wishes, merge, excludeRaid])
+  const col = journey ? guideJourneyTimeColumn(timeData, table.columns, by, shown.col) : pickColumn(table, shown.col)
+  const runHours = useMemo(() => journey ? guideJourneyHours(timeData, by, pick) : undefined, [journey, timeData, by, pick])
+  const runTime = useMemo(() => journey && col !== null ? guideJourneyTime(timeData, col, by, pick) : undefined, [journey, timeData, col, by, pick])
   const onSelect = useCallback(
     (next: string) => {
       set({ col: toggleGuideColumn(col, next) })
@@ -132,6 +136,7 @@ function GuideTables({ source, prefs, shown, set, mine, wishes, reincarnated, jo
       <GuideHeatmap
         table={table}
         runHours={runHours}
+        timeLabel={timeLabel}
         view={view}
         pick={pick}
         sel={col}
@@ -141,8 +146,8 @@ function GuideTables({ source, prefs, shown, set, mine, wishes, reincarnated, jo
         wishesFor={zoneWishes}
         onHide={onHide}
       />
-      {col !== null && <GuideRangeDetail table={table} view={view} col={col} marks={alternates} runTime={runTime} />}
-      {journey && col !== null && <GuideJourneyTime data={data} col={col} by={by} pick={pick} />}
+      {col !== null && <GuideRangeDetail table={table} view={view} col={col} marks={alternates} runTime={runTime} timeLabel={timeLabel} />}
+      {journey && col !== null && <GuideJourneyTime timeLabel={timeLabel} data={timeData} col={col} by={by} pick={pick} />}
     </Paper>
   )
 }
@@ -189,7 +194,7 @@ export default function LevelingGuide(): JSX.Element {
   const journey = useGuideJourney()
   // the tables, the log's rows and the cards below follow this one: see SPEED in the header
   const shown = useDeferredValue(prefs)
-  const own = useLogGuide(shown, journey.enabled ? journey.run?.startTs ?? null : undefined)
+  const own = useLogGuide(shown, journey.enabled ? journey.run?.startTs ?? null : undefined, journey.timeMode)
   const wishes = useGuideWishes()
   const hasLog = guideLogHasData(own.log)
   const mine = showOwnLog(shown.source, hasLog, journey.enabled)
@@ -234,6 +239,8 @@ export default function LevelingGuide(): JSX.Element {
       </Paper>
       <GuideTables
         journey={journey.enabled}
+        timeLabel={journey.timeMode}
+        timeSource={own.elapsed}
         source={mine ? own.log.data : DEV_ROUTE}
         prefs={prefs}
         shown={shown}

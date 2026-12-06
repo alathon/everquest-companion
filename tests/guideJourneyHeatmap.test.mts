@@ -23,8 +23,8 @@ test('run time is visible in the grid, including a zone with no ranked rate, and
     ['Ranked', 2, 'S', 0.75, 0, 0], ['Unfinished', 4, 'G', 0.25, 0, 0]
   ], motes: [], dc: [] }
   const table = buildGuide(data, { view: 'levels', pick: 'A', by: 10, kept: false, minHours: 0, minLevels: 0, minDrops: 0, bestOnly: false, alternates: false, rateMode: 'all' })
-  const render = (enabled: boolean): string => renderToStaticMarkup(createElement(GuideHeatmap, {
-    table, view: 'levels', pick: 'A', sel: '1-10', onSelect: () => undefined,
+  const render = (enabled: boolean, timeLabel: 'active' | 'real' = 'active'): string => renderToStaticMarkup(createElement(GuideHeatmap, {
+    timeLabel, table, view: 'levels', pick: 'A', sel: '1-10', onSelect: () => undefined,
     merged: false, wishesFor: (zone) => zone === 'Unfinished' ? [{ item: 'Wanted item', mob: 'Wanted mob' }] : [], onHide: () => undefined, alternates: false,
     runHours: enabled ? guideJourneyHours(data, 10, 'A') : undefined
   }))
@@ -37,6 +37,10 @@ test('run time is visible in the grid, including a zone with no ranked rate, and
   assert.match(on, /15m/)
   assert.match(on, /data-testid="guide-band-total"[^>]*>1h 0m total/)
   assert.match(on, /aria-pressed="true"/)
+  const real = render(true, 'real')
+  assert.match(real, /45m real/)
+  assert.match(real, /15m real/)
+  assert.doesNotMatch(real, /45m active/)
   const off = render(false)
   assert.doesNotMatch(off, /guide-cell-run-time|guide-band-total|Unfinished/)
 })

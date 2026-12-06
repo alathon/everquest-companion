@@ -58,10 +58,10 @@ function PlaceMark({ place }: { place: number | null }): JSX.Element | null {
   )
 }
 
-function amountOf(view: GuideView, s: GuideSide, activeHours?: number): string {
+function amountOf(view: GuideView, s: GuideSide, activeHours?: number, timeLabel = 'active'): string {
   const amount = view === 'levels' ? `${s.amount.toFixed(1)} lv` : view === 'potential' ? String(s.amount) : `${Math.round(s.amount).toLocaleString('en-US')} pp`
   // Best visit or Typical: which visit, or how many were averaged (the Rate pick)
-  const active = activeHours === undefined ? '' : `${fmtDuration(activeHours * 3_600_000)} active this run · `
+  const active = activeHours === undefined ? '' : `${fmtDuration(activeHours * 3_600_000)} ${timeLabel} this run · `
   return `${active}${amount} in ${formatGuideHours(s.hours)}${s.note ? `, ${noteWords(s.note)}` : ''}`
 }
 
@@ -73,13 +73,15 @@ function GuideRangeDetail({
   view,
   col,
   marks,
-  runTime
+  runTime,
+  timeLabel = 'active'
 }: {
   table: GuideTable
   view: GuideView
   col: string
   /** "Show 2nd and 3rd best" is on: each zone on the podium says its place */
   marks: boolean
+  timeLabel?: 'active' | 'real'
   runTime?: ReturnType<typeof guideJourneyTime>
 }): JSX.Element {
   const list = useMemo(() => rankColumn(table, col, view), [table, col, view])
@@ -109,10 +111,10 @@ function GuideRangeDetail({
                 ) : (
                   <>
                     {c.soloRate !== null && (
-                      <Bar rate={c.soloRate} top={top} color={SOLO_COLOR} text={`${formatGuideRate(view, c.soloRate)} ${unit} solo`} amount={amountOf(view, c.solo, runTime?.rows.find((row) => row.zone === c.zone)?.soloHours)} />
+                      <Bar rate={c.soloRate} top={top} color={SOLO_COLOR} text={`${formatGuideRate(view, c.soloRate)} ${unit} solo`} amount={amountOf(view, c.solo, runTime?.rows.find((row) => row.zone === c.zone)?.soloHours, timeLabel)} />
                     )}
                     {c.groupRate !== null && (
-                      <Bar rate={c.groupRate} top={top} color={GROUP_COLOR} text={`${formatGuideRate(view, c.groupRate)} ${unit} group`} amount={amountOf(view, c.group, runTime?.rows.find((row) => row.zone === c.zone)?.groupHours)} />
+                      <Bar rate={c.groupRate} top={top} color={GROUP_COLOR} text={`${formatGuideRate(view, c.groupRate)} ${unit} group`} amount={amountOf(view, c.group, runTime?.rows.find((row) => row.zone === c.zone)?.groupHours, timeLabel)} />
                     )}
                   </>
                 )}

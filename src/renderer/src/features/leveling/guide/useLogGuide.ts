@@ -6,8 +6,9 @@
 
 import { useMemo } from 'react'
 import type { LevelingSnap, ProgressionSnap } from '@shared/types'
+import { guideJourneyElapsed } from '@shared/guideJourneyElapsed'
 import { guideFromLog, type GuideLog } from '@shared/levelingGuideLog'
-import type { GuidePrefs } from '@shared/levelingGuide'
+import type { GuideData, GuidePrefs } from '@shared/levelingGuide'
 import { sinceFrom } from '@shared/levelingGuideRate'
 import {
   climbEdits,
@@ -25,6 +26,7 @@ import { EMPTY_PROGRESSION } from '../progressionDelta'
 import { EMPTY_LEVELING } from '../levelingModule'
 
 export interface LogGuide {
+  elapsed: GuideData | undefined
   log: GuideLog
   climbs: GuideClimb[]
   reincarnated: Reincarnated
@@ -34,7 +36,7 @@ export interface LogGuide {
 }
 
 /** undefined = all journeys; null = journey filter on but no run found (an empty result). */
-export function useLogGuide(prefs: Pick<GuidePrefs, 'rate' | 'climbRanks' | 'next' | 'since'>, journeyFrom?: number | null): LogGuide {
+export function useLogGuide(prefs: Pick<GuidePrefs, 'rate' | 'climbRanks' | 'next' | 'since'>, journeyFrom?: number | null, timeMode: 'active' | 'real' = 'active'): LogGuide {
   const snap = useModule<ProgressionSnap>('progression') ?? EMPTY_PROGRESSION
   const leveling = useModule<LevelingSnap>('leveling') ?? EMPTY_LEVELING
   const loot = useLootHistory()
@@ -64,6 +66,9 @@ export function useLogGuide(prefs: Pick<GuidePrefs, 'rate' | 'climbRanks' | 'nex
       }),
     [snap, levels, spends, loot, rate, nextMultiplier, climbs, from]
   )
+  const elapsed = useMemo(() => timeMode === 'real' && journeyFrom !== undefined
+    ? guideJourneyElapsed({ snap, dings: levels, spends, from: from ?? Infinity }) : undefined,
+  [timeMode, journeyFrom, snap, levels, spends, from])
   const crawls = useMemo(() => playerCrawls(snap, loot), [snap, loot])
-  return { log, climbs, reincarnated, nextMultiplier, crawls }
+  return { log, elapsed, climbs, reincarnated, nextMultiplier, crawls }
 }

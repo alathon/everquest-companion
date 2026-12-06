@@ -45,6 +45,7 @@ export const colLabel = (col: string): string => (col === atCapColumn() ? `At ${
 
 
 interface HeatProps {
+  timeLabel?: 'active' | 'real'
   table: GuideTable
   runHours?: ReturnType<typeof guideJourneyHours>
   view: GuideView
@@ -229,6 +230,7 @@ function cellLook({ place, share }: CellView, pick: GuidePick): Look {
 }
 
 interface CellProps {
+  timeLabel: 'active' | 'real'
   v: CellView
   hours?: number
   view: GuideView
@@ -237,7 +239,7 @@ interface CellProps {
   onPick: (col: string) => void
 }
 
-function HeatCell({ v, hours, view, pick, last, onPick }: CellProps): JSX.Element {
+function HeatCell({ v, hours, timeLabel, view, pick, last, onPick }: CellProps): JSX.Element {
   const { cell, place } = v
   const isBest = place === 1
   const look = cellLook(v, pick)
@@ -246,7 +248,7 @@ function HeatCell({ v, hours, view, pick, last, onPick }: CellProps): JSX.Elemen
       className={`gc cell${look.cls}${last ? ' last' : ''}`}
       style={look.style}
       tabIndex={0}
-      title={`${cellTitle(cell, view, place)}${hours === undefined ? '' : `\nRun active time: ${fmtDuration(hours * 3_600_000)}`}`}
+      title={`${cellTitle(cell, view, place)}${hours === undefined ? '' : `\nRun ${timeLabel} time: ${fmtDuration(hours * 3_600_000)}`}`}
       onClick={() => {
         onPick(cell.col)
       }}
@@ -271,16 +273,17 @@ function HeatCell({ v, hours, view, pick, last, onPick }: CellProps): JSX.Elemen
           {cell.side}
         </span>
       )}
-      <RunTime hours={hours} />
+      <RunTime hours={hours} timeLabel={timeLabel} />
     </td>
   )
 }
 
-function RunTime({ hours }: { hours?: number }): JSX.Element | null {
-  return hours === undefined ? null : <span style={{ display: 'block', fontSize: 11, whiteSpace: 'nowrap', fontWeight: 400 }} data-testid="guide-cell-run-time">{fmtDuration(hours * 3_600_000)} active</span>
+function RunTime({ hours, timeLabel }: { hours?: number; timeLabel: 'active' | 'real' }): JSX.Element | null {
+  return hours === undefined ? null : <span style={{ display: 'block', fontSize: 11, whiteSpace: 'nowrap', fontWeight: 400 }} data-testid="guide-cell-run-time">{fmtDuration(hours * 3_600_000)} {timeLabel}</span>
 }
 
 interface RowProps {
+  timeLabel: 'active' | 'real'
   row: RowData
   columns: readonly string[]
   view: GuideView
@@ -295,7 +298,7 @@ interface RowProps {
 }
 
 /** One zone's row; memoized, so lighting a row redraws only it and the row it left. */
-const HeatRow = memo(function HeatRow({ row, columns, view, pick, merged, wishes, lit, onSelect, onHide, onFlash }: RowProps): JSX.Element {
+const HeatRow = memo(function HeatRow({ row, columns, timeLabel, view, pick, merged, wishes, lit, onSelect, onHide, onFlash }: RowProps): JSX.Element {
   const { zone } = row
   const flashRow = (): void => {
     onFlash(zone)
@@ -310,9 +313,9 @@ const HeatRow = memo(function HeatRow({ row, columns, view, pick, merged, wishes
       <GuideZoneHead zone={zone} winner={row.winner} merged={merged} wishes={wishes} onHide={onHide} flashed={lit} onFlash={onFlash} />
       {row.cells.map((v, i) =>
         v === null ? (
-          <td key={columns[i]} className={`gc empty${i === lastAt ? ' last' : ''}`} onClick={flashRow}><RunTime hours={row.hours?.get(columns[i])} /></td>
+          <td key={columns[i]} className={`gc empty${i === lastAt ? ' last' : ''}`} onClick={flashRow}><RunTime hours={row.hours?.get(columns[i])} timeLabel={timeLabel} /></td>
         ) : (
-          <HeatCell key={columns[i]} hours={row.hours?.get(columns[i])} v={v} view={view} pick={pick} last={i === lastAt} onPick={pickCol} />
+          <HeatCell timeLabel={timeLabel} key={columns[i]} hours={row.hours?.get(columns[i])} v={v} view={view} pick={pick} last={i === lastAt} onPick={pickCol} />
         )
       )}
     </TableRow>
@@ -384,6 +387,7 @@ function GuideHeatmap(props: HeatProps): JSX.Element {
               <HeatRow
                 key={row.zone}
                 row={row}
+                timeLabel={props.timeLabel ?? 'active'}
                 columns={table.columns}
                 view={props.view}
                 pick={props.pick}
@@ -399,7 +403,7 @@ function GuideHeatmap(props: HeatProps): JSX.Element {
         </Table>
       </Box>
       <Typography variant="caption" sx={{ color: 'text.disabled' }}>
-        {props.runHours !== undefined && 'Active time beneath each rate is your recorded time in that zone and level band, including unfinished levels. Either totals solo and group time; the rate still shows the better side. ' }
+        {props.runHours !== undefined && `${props.timeLabel === 'real' ? 'Real' : 'Active'} time beneath each rate is your recorded time in that zone and level band, including unfinished levels. Either totals solo and group time; the rate still shows the better side. ` }
         Shade: against the best zone in that range. {'★'} Solid gold: the best in the range, its zone name in gold.
         D0 to D4 is the difficulty (D0 the default, open world or instance), DC a Dungeon Crawl; all rank together. S / G
         badge: the side the number is (gold = solo, blue = group, as in the switch); under Either each cell shows its better

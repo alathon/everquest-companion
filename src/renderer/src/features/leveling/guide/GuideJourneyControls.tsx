@@ -1,5 +1,5 @@
 import type { JSX } from 'react'
-import { Button, Checkbox, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, FormControlLabel, Stack, Typography } from '@mui/material'
+import { Button, Checkbox, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, FormControlLabel, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import type { GuideJourneyState } from './useGuideJourney'
 import { useJourneyRestart } from './useJourneyRestart'
 import { formatDateTime } from '../../../lib/formatDate'
@@ -29,8 +29,15 @@ export default function GuideJourneyControls({ journey, onEnable, onStart }: {
             `${run.source === 'manual' ? 'Started' : 'Recorded'} from ${formatDateTime(run.startTs)}${run.startLevel === null ? '' : ` at level ${String(run.startLevel)}`}.`}
         </Typography>
       )}
+      {journey.enabled && <ToggleButtonGroup size="small" exclusive value={journey.timeMode}
+        aria-label="Run time display" sx={{ alignSelf: 'flex-start' }}
+        onChange={(_e, mode: 'active' | 'real' | null) => { if (mode !== null) journey.setTimeMode(mode) }}>
+        <ToggleButton value="active">Active time</ToggleButton>
+        <ToggleButton value="real">Real time</ToggleButton>
+      </ToggleButtonGroup>}
       {journey.enabled && <Typography variant="caption" color="text.secondary">
-        Guide results are limited to this run. Other filters still apply. Select a level range to see active time by zone, split into solo and group.
+        Guide results are limited to this run. Other filters still apply. Rates always use active time.
+        {journey.timeMode === 'real' ? ' Real time includes pauses in each zone, excludes recorded offline gaps, and ends at the latest log timestamp.' : ' Active time counts gaps of up to 10 minutes between kills or local XP.'}
       </Typography>}
       <Dialog open={restart.confirming} onClose={restart.cancel} aria-labelledby="guide-restart-title">
         <DialogTitle id="guide-restart-title">Start this run over from now?</DialogTitle>
