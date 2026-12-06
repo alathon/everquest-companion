@@ -339,6 +339,12 @@ export async function launchApp(
      * Defaults to ROOT, which is every other spec in the suite.
      */
     cwd?: string
+    /**
+     * THE FRAME SWITCHES, replaced whole (2026-12-05, the cursor ring's resource probe). Defaults
+     * to FRAME_ARGS, every spec's. A probe that counts a SHOWN window's real frames passes its own:
+     * `--disable-frame-rate-limit` would let that window draw past the display's rate.
+     */
+    frameArgs?: string[]
   } = {}
 ): Promise<LaunchedApp> {
   const owned = opts.userData === undefined
@@ -375,7 +381,7 @@ export async function launchApp(
   Object.assign(env, opts.env ?? {})
   const app = await electron.launch({
     executablePath: electronBinary(),
-    args: [MAIN_ENTRY, ...MUTE_ARGS, ...FRAME_ARGS],
+    args: [MAIN_ENTRY, ...MUTE_ARGS, ...(opts.frameArgs ?? FRAME_ARGS)],
     cwd: opts.cwd ?? ROOT,
     env,
     timeout: 60_000

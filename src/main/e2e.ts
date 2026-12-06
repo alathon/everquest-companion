@@ -22,5 +22,9 @@
  * now lives in `channel.ts`, which owns that decision for all three channels (prod / dev
  * / e2e). This module is a pure flag: zero side effects, zero footprint when the env var
  * is absent, and safe to import from anywhere.
+ *
+ * The sixth is a probe's (2026-12-05): presence facts can be written through
+ * `globalThis.__eqPresence` (src/main/presence.ts), so the cursor ring's resource probe can put the
+ * ring in its running state without a real EverQuest. Nothing in the product reads it.
  */
 export const E2E = process.env.EQ_E2E === '1'
