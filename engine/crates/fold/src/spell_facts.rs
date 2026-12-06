@@ -22,10 +22,9 @@
 //! `by_key` is keyed by the one spell key (`spell_canon_key`, since 2026-11-30 also the DB's) and
 //! looked up with keys the modules built through the same function.
 
-use crate::landing_owners::LandingOwners;
 use crate::level_duration::{parse_level_duration, LevelDuration};
 use eqlog::names::spell_canon_key;
-use eqlog::spelldb::{cast_on_other_suffix, SpellDb};
+use eqlog::spelldb::{cast_on_other_suffix, LandingIndex, SpellDb};
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
@@ -214,8 +213,8 @@ pub struct SpellRow {
 #[derive(Debug, Clone, Default)]
 pub struct SpellFacts {
     by_key: HashMap<String, SpellRow>,
-    /// Which spells print a line, from every row (`crate::landing_owners`).
-    owners: LandingOwners,
+    /// Which spells print a line: the parser's own landing tables (`crate::landing_owners`).
+    owners: LandingIndex,
 }
 
 /// A construction input, never fold state: a checkpoint writes `null` where state holds the catalog
@@ -271,14 +270,14 @@ impl SpellFacts {
         }
         SpellFacts {
             by_key,
-            owners: LandingOwners::project(db),
+            owners: db.landing_index(),
         }
     }
 
     /// The spells the catalog says print `text` in `role` (`landing` or `wearsOff`), by family key;
     /// empty when it names none. See [`crate::landing_owners`].
-    pub fn message_owners(&self, text: &str, role: &str) -> Vec<&str> {
-        self.owners.of(text, role)
+    pub fn message_owners(&self, text: &str, role: &str) -> Vec<String> {
+        self.owners.owners(text, role)
     }
 
     /// `db.byKey.get(key)`.
