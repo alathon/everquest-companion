@@ -21,8 +21,11 @@
 //   corpses   the loot history's corpse names, the newest loot from each NPC's corpse (a kill step's proof)
 //   kills     the progression module's credited kills (your blow, a bound pet's), the newest per NPC, kept
 //             while the kill columns stand still; a caller that does not pass the snapshot gets the last one
+//   reads     the engine's `questReads` rows, each time the log showed a read item's text (owner 2026-12-05,
+//             "sure tick it"); passed as it is, and like cons, absent keeps the last one passed
 
 import type { ConsiderSnap, CountSource, LootEvent, ProgressionSnap, ProgressState, TurnInSnap } from '@shared/types'
+import type { QuestReadsSnap } from '@shared/questReads'
 import type { QuestSale } from '@shared/quests/questLootLines'
 import type { QuestCon, QuestEvidence, QuestKillEvidence } from '../../../../shared/quests/types'
 import { questConsFrom } from '../../../../shared/quests/questFactionCon'
@@ -43,6 +46,8 @@ export interface QuestEvidenceInputs {
   factionRows: readonly FactionRowVm[] | null
   /** the consider ring; undefined keeps the last one passed */
   cons?: ConsiderSnap | null
+  /** the `questReads` rows; undefined keeps the last ones passed */
+  reads?: QuestReadsSnap | null
   /** the progression snapshot (its credited-kill columns); undefined keeps the last one passed */
   progression?: ProgressionSnap | null
 }
@@ -77,6 +82,14 @@ function questConsOf(ring: ConsiderSnap | null | undefined): Record<string, Ques
   if (ring !== undefined) lastRing = ring
   const r = lastRing
   return kept(SLOT.cons, [r], () => questConsFrom(r ?? []))
+}
+
+let lastReads: QuestReadsSnap | null = null
+
+/** The `questReads` rows a window reader last passed (the item warning passes none). */
+function questReadsOf(rows: QuestReadsSnap | null | undefined): QuestReadsSnap | null {
+  if (rows !== undefined) lastReads = rows
+  return lastReads
 }
 
 let lastProgression: ProgressionSnap | null = null
@@ -118,7 +131,8 @@ export function questEvidenceOf(x: QuestEvidenceInputs): QuestEvidence {
   const standingPoints = questPointsOf(x.factionRows)
   const cons = questConsOf(x.cons)
   const kills = questKillsOf(x.progression)
-  return kept(SLOT.evidence, [held, trades, handIns, lootHistory, standings, inventory, standingPoints, cons, kills], () =>
+  const reads = questReadsOf(x.reads)
+  return kept(SLOT.evidence, [held, trades, handIns, lootHistory, standings, inventory, standingPoints, cons, kills, reads], () =>
     buildQuestEvidence({
       held: held.held,
       heldFrom: held.heldFrom,
@@ -131,7 +145,8 @@ export function questEvidenceOf(x: QuestEvidenceInputs): QuestEvidence {
       kills,
       // the tab's evidence is filed under its own key: the wiki's and the game's spellings join
       itemKey: questCountKey,
-      ...(inventory === undefined ? {} : { inventory })
+      ...(inventory === undefined ? {} : { inventory }),
+      ...(reads === null ? {} : { reads })
     })
   )
 }

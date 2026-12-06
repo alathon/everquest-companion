@@ -2125,7 +2125,8 @@ Laws
 - Evidence comes from what the app already folds (`useQuestEvidence.ts`): held counts are the Sky
   tab's reconcile (so both tabs show one number) minus hand-ins the Sky ledger did not count;
   hand-ins are the served turn-ins; standings are the Factions tab's. The log cannot prove coin, a
-  talk or travel: those are hand ticks and the panel says so. A kill it can (below).
+  talk or travel: those are hand ticks and the panel says so. A kill it can (below), and a read: the text an
+  item prints when right-clicked ("A READ STEP TICKS ITSELF FROM THE LOG", below).
 - A KILL STEP IS DONE FROM THE LOG (owner 2026-12-05, The Torrid Corruptor: "why does my kill not register
   in the quest for lord?"; ruling: "it should show i looted stuff from the corpse.. only way i can do that is
   if i was in the group that killed the guy"). `killVerdict` (questState.ts), after the hand-in and held
@@ -2355,6 +2356,40 @@ Laws
   the data is never written. Rows folded before the field (archived months) carry none. Trap: never push
   to a node's `factions`: it is the quest data's own array (replace it). The review's log witness could
   take these rows (QUEST_REVIEW.md, D17).
+- A READ STEP TICKS ITSELF FROM THE LOG (owner 2026-12-05, branch `quest-read-autotick-1205`, asked whether the
+  app should tick required "right-click to read" steps from the item's text in the log, for every player: "sure
+  tick it"). THE LINE: the game prints the item's text as a plain line, no prefix, no speaker (`[ts] As you stare
+  into the fading embers within your palm, ...`); it parses as `unknown`, and no module kept such lines before.
+  So only a KNOWN text says a line is a read. DATA: the quest pack builder writes `questReads.json`
+  (`scripts/sources/questReads.ts`): for every item a step reads (`questReadItem`), the item page's
+  `|bookcontents =` when the quest cache holds that page (the Burning Souls are in the Quests category), else the
+  quest pages' `:` quote right after a line that links the item and says click (never "the clicked version",
+  never NPC speech); one paragraph only (the log prints one line), a label line ("After right-clicking:")
+  dropped; quotes that disagree give no text, two items sharing a text give neither, a page quote that disagrees
+  with the item page is reported and the item page kept. ENGINE (one reader): `quest_reads.rs`, module
+  `questReads`, embeds the file (an ENGINE INPUT, `engine-inputs.txt`) and files `{ ts, item }` when an unknown
+  line's WHOLE text equals a known one after `read_key` (curly quotes straightened, whitespace folded, case);
+  never a prefix or a likeness (the three Souls share their first 54 characters); lines far off every text's
+  length cost a compare. Newest 500 kept (`QUEST_READS_CAP`, both sides), a rebirth clears, captured and merged
+  across archives (`mergeQuestReads.ts`: older then newer, capped). APP: `useQuestEvidence` reads the module
+  (`QuestEvidence.reads`; the item warning passes none, the store keeps the last, as with cons);
+  `questNodeReads(n)` (questStepRole.ts) = the item of a plain `other` node whose line is a read (a required one:
+  the others fold to advice and draw no node); `readVerdict` (questState.ts, after the hand-in, before held)
+  marks it done, `why: 'read'`, evidence `{ ts, item }` of the newest read after the quest's last Start over and
+  matching by `countKey`; a tick of false still wins (checked first). Panel: "Read: <item>'s text seen in your
+  log" with the date; not yet read, "Ticks itself when your log shows the item's text: right-click it in game"
+  (other plain steps keep "Not tracked"). Graph reuse compares `reads` by identity. Measured on the owner's log
+  (1,148,131 lines to 2026-12-05 15:46): 5 reads, Pious 4 (2026-12-03 23:15:48, 2026-12-05 14:46:11, 15:16:29,
+  15:20:38, two seconds before the hand-in to Lord Grimrot) and Virtuous 1 (14:46:13), every one equal to the
+  committed text; 63 log lines are 300+ characters, none else matched. Shipped data: 3 read lines, 1 required
+  (Torrid's Pious), 2 items with a text (Pious, Virtuous; the Pestilent's read sits inside a loot line, so no
+  read step names it). Limit: an item page only in the gitignored item cache (214 item pages carry
+  bookcontents there, most of them books; whether a book window prints to the log is not measured) is not
+  read; the quest cache and quotes are. Tests: `tests/questReads.test.mts` (builder on real pages, committed file current, the
+  owner's Torrid state: the read ticks and the overlay's Next moves to Lord Grimrot, Start over, untick, panel,
+  reuse), `tests/mergeQuestReads.test.mts`, cargo `quest_reads_tests.rs` and `fold/tests/quest_reads_fixture.rs`
+  over `tests/fixtures/quest-reads.log` (the owner's lines scrubbed, `Primitive`); e2e
+  `quest-overlay-next.e2e.mts` appends the text and the real engine's row moves the Next.
 - A gate whose line names no faction (owner 2026-12-03, The Fiery Avenger: "uh, what faction?") is named
   by the PACK (Quests tab data, below) and carries `factionFrom`; the graph keys it like any named gate
   (`g:<faction>:<standing>`), so it MERGES with the page's own named gate (one node, "needed ×N" summed,
@@ -2861,8 +2896,9 @@ THE NEXT STEP (owner 2026-12-05, Torrid 8/17: "is it obvious what i need to do n
   (Luxio's four: "2 of 4 in hand").
 - Trap: an order edge must be count 0 (`addEdge(to, from, 0, false)`): needs multiply down parent edges
   (`multiplyNeeds`), and a count-1 edge made "Dark Reaver 1 / 2" and "Kill Lord Grimrot ×2".
-- Not seen by the app: a right-click. The log does show the item's text ("As you stare into the fading
-  embers within your palm, ..."); reading it to tick a required read is open (owner question, 2026-12-05).
+- A right-click: the log shows the item's text ("As you stare into the fading embers within your palm, ...")
+  and the read step ticks itself from it (owner 2026-12-05: "sure tick it"; Quests tab laws, "A READ STEP TICKS
+  ITSELF FROM THE LOG"), so the Next moves on with no hand tick.
 - Tests: `tests/questsOverlayNext.test.mts` (shipped data, the owner's state; ids and ticks moved: 0);
   e2e `tests/e2e/quest-overlay-next.e2e.mts` (pictures with `EQ_E2E_SHOTS`).
 

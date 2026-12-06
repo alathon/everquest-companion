@@ -1229,3 +1229,23 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   `punches`, so a search for those found no fist swing; the owner's pet per day is also named by its
   `<pet> told you, 'Attacking <mob> Master.'` tells. Of 264 (day, pet) pairs of the owner's across
   every archive, only Garer on Dec 05 swings a fist.
+
+## An item's right-click text in the log (2026-12-05, the owner's log, 1,148,131 lines to 2026-12-05 15:46)
+
+- **A quest item's right-click text is a plain line**: `[Sat Dec 05 14:46:11 2026] As you stare into the
+  fading embers within your palm, ...`, no prefix, no speaker, the whole text on one line (694 and 666
+  characters for the Burning Souls of the Pious and the Virtuous). The engine's parser claims it as
+  nothing (`unknown`). So a line is a read only when its whole text is a known one (`questReads.json`;
+  BRANCH_NOTES "A READ STEP TICKS ITSELF FROM THE LOG").
+- **The wiki copies it word for word**: the item pages' `|bookcontents =` and The Torrid Corruptor's
+  quotes equal the log's lines after straightening quotes and folding whitespace. The three Souls share
+  their first 54 characters ("As you stare into the fading embers within your palm, "), so a prefix
+  would not tell them apart.
+- Counted: Pious read 4 times (2026-12-03 23:15:48, 2026-12-05 14:46:11, 15:16:29, 15:20:38), Virtuous
+  once (14:46:13), Pestilent not yet (looted 15:21:43). 63 lines of the log have 300+ characters of text
+  (AA descriptions, the map's Find mode notice, a Warrior berserk notice); none matches a read text.
+- Not measured: whether a book the game shows in its book window prints anything to the log (214 item
+  pages carry `bookcontents` in the gitignored item cache, most of them books; none is a step's read
+  item today).
+- Method: `grep -n "fading embers"`, and every line's text keyed as `readKey` (scripts/sources/questReads.ts)
+  against the committed texts.

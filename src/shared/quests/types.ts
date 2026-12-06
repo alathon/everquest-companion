@@ -8,6 +8,7 @@
 // Types only: no value import, so the node runner, main and the renderer can all load it.
 
 import type { ConsiderFaction } from '../considerFaction'
+import type { QuestReadRow } from '../questReads'
 
 /** A position as the wiki writes it, in the game's `/loc` order (y, x). */
 export interface QuestLoc {
@@ -353,6 +354,9 @@ export interface QuestEvidence {
   cons?: Record<string, QuestCon>
   /** the last `/outputfile inventory` export, when one is loaded (plan D25) */
   inventory?: QuestInventoryExport
+  /** each time the log showed the whole text of an item a quest step says to read (the engine's
+   *  `questReads`, oldest first): a right-click, so the read step ticks itself (questState.ts `readVerdict`) */
+  reads?: readonly QuestReadRow[]
 }
 
 /** One /con of an NPC from the log (the consider ring, one row per NPC, the newest con wins). */

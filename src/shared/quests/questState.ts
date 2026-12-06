@@ -3,7 +3,8 @@
 // Order: a tick (true = done, false = forced todo, a detected mark taken back; scoped per quest page,
 // questProgressStore.ts `nodeTickOf`); every parent done (or a
 // held producer) = done; a gate whose standing is reached = met; a give step whose hand-ins the log
-// shows = done; an item held at its need = held; a kill the log credits to you or your bound pet, or one
+// shows = done; a read step whose item's text the log shows = done (a right-click, owner 2026-12-05);
+// an item held at its need = held; a kill the log credits to you or your bound pet, or one
 // whose NPC's corpse it shows looted = done.
 // Then, kids first: a hand / kill / combine / talk whose every kid is done, held or met = ready.
 
@@ -13,6 +14,7 @@ import type { QuestGraphNode, QuestNodeEvidence, QuestNodeState, QuestNodeWhy } 
 import { rewardProvesQuest } from './questItemTags'
 import { questConFor, questConMeets, questConWord, questGateNpcs } from './questFactionCon'
 import { standingFor, standingPointsFor } from './questPageView'
+import { questNodeReads } from './questStepRole'
 import { nodeTickOf, questTickKey } from './questProgressStore'
 import type { QuestEvidence, QuestHandInEvidence, QuestItemIndex, QuestItemNeed } from './types'
 
@@ -112,6 +114,22 @@ export function handInVerdict(n: Pick<QuestGraphNode, 'npc' | 'own' | 'need'>, g
 }
 
 /**
+ * A read step (`questNodeReads`: "Right-click the Burning Soul of the Pious to get the text.") whose item's whole
+ * text the log showed after the quest's last Start over: the engine's `questReads` rows (owner, 2026-12-05, asked
+ * whether the app should tick it: "sure tick it"). The newest read is the evidence. A tick of false, the player's
+ * own untick, is checked before this and stays.
+ */
+export function readVerdict(n: Pick<QuestGraphNode, 'kind' | 'text' | 'own'>, ctx: StateCtx): Verdict | undefined {
+  const item = questNodeReads(n)
+  if (item === undefined) return undefined
+  const key = ctx.countKey(item)
+  const after = sinceOf(n.own, ctx)
+  let ts = 0
+  for (const r of ctx.evidence.reads ?? []) if (r.ts > after && r.ts > ts && ctx.countKey(r.item) === key) ts = r.ts
+  return ts === 0 ? undefined : { state: 'done', why: 'read', evidence: { ts, item } }
+}
+
+/**
  * A kill step the log shows done, after the quest's last Start over: the newest kill of its NPC credited
  * to the player (their blow or their bound pet's: the progression module's credit, the Leveling tab's),
  * else the newest loot from its corpse (owner 2026-12-05: "it should show i looted stuff from the corpse..
@@ -191,7 +209,7 @@ export function nodeVerdict(
   if (parents.length && parents.every(settles)) return parentVerdict(parents)
   if (n.kind === 'gate') return gateVerdict(n, parents, ctx) ?? { state: 'todo' }
   const handIn = n.kind === 'hand' ? handInVerdict(n, gives, ctx) : undefined
-  return handIn ?? heldVerdict(n, parents, ctx) ?? killVerdict(n, ctx) ?? { state: 'todo' }
+  return handIn ?? readVerdict(n, ctx) ?? heldVerdict(n, parents, ctx) ?? killVerdict(n, ctx) ?? { state: 'todo' }
 }
 
 const READY_KINDS = new Set(['hand', 'kill', 'combine', 'talk'])

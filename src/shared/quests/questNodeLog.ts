@@ -6,6 +6,7 @@ import type { QuestGraphNode, QuestNodeKind, QuestNodeWhy } from './questGraphTy
 import { nodeTickKeys, nodeTickOf } from './questProgressStore'
 import type { QuestLogFaction } from './types'
 import { questConLine, questPointsWords } from './questFactionCon'
+import { questNodeReads } from './questStepRole'
 
 export interface QuestNodeLogLine {
   /** ok = a mark stands on it; dim = nothing, or a note */
@@ -29,7 +30,7 @@ function heldLine(n: Pick<QuestGraphNode, 'evidence' | 'have'>): QuestNodeLogLin
   return { tone: 'ok', text: head + 'seen in your log' + mob, ...(e.ts ? { ts: e.ts } : {}) }
 }
 
-type LogNode = Pick<QuestGraphNode, 'kind' | 'item' | 'why' | 'evidence' | 'have' | 'state'> & { faction?: string; standing?: string }
+type LogNode = Pick<QuestGraphNode, 'kind' | 'item' | 'why' | 'evidence' | 'have' | 'state'> & { faction?: string; standing?: string; text?: string }
 
 const BY_WHY: Record<QuestNodeWhy, (n: LogNode) => QuestNodeLogLine> = {
   tick: () => ({ tone: 'ok', text: 'Ticked by hand' }),
@@ -39,6 +40,7 @@ const BY_WHY: Record<QuestNodeWhy, (n: LogNode) => QuestNodeLogLine> = {
     ...(n.evidence?.ts ? { ts: n.evidence.ts } : {}),
     ...(n.evidence?.factions !== undefined && n.evidence.factions.length > 0 ? { factions: n.evidence.factions } : {})
   }),
+  read: (n) => ({ tone: 'ok', text: `Read: ${n.evidence?.item ?? 'the item'}'s text seen in your log`, ...(n.evidence?.ts ? { ts: n.evidence.ts } : {}) }),
   held: heldLine,
   standing: (n) =>
     n.evidence?.con !== undefined
@@ -69,6 +71,7 @@ export function questNodeLog(n: LogNode, tick: boolean | undefined): QuestNodeLo
   if (n.kind === 'gate' && n.faction === undefined) return { tone: 'dim', text: 'The page names no faction: tick it when you have the standing' }
   if (n.kind === 'gate' && n.evidence?.con !== undefined) return { tone: 'dim', text: questConLine(n.evidence.con, n.standing) }
   if (n.kind === 'gate') return { tone: 'dim', text: 'Read from your faction dump (type /outputfile faction in game), or tick it yourself' }
+  if (questNodeReads(n) !== undefined) return { tone: 'dim', text: "Ticks itself when your log shows the item's text: right-click it in game" }
   if (n.kind === 'kill') return { tone: 'dim', text: 'Your kill, your pet\'s, or loot from its corpse marks it done (seen in your log); or tick it yourself' }
   if (UNTRACKED.has(n.kind)) return { tone: 'dim', text: 'Not tracked from the log: tick it yourself' }
   return { tone: 'dim', text: 'Nothing yet' }

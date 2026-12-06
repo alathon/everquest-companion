@@ -16,6 +16,8 @@
 //   kills     the served `progression` module's credited kills (your blow, a bound pet's: the Leveling
 //             tab's), read at most every KILLS_HOLD_MS: the snapshot is 0.6-3.2 MB and moves on every
 //             experience, loot and kill line. A looted corpse ticks a kill step at once, from the loot history.
+//   reads     the served `questReads` rows: each time the log showed a read item's text, a right-click
+//             (owner 2026-12-05, "sure tick it"); a read step ticks itself from them.
 //   standings the Factions tab's own rows (`useFactionData`: dump + log receipts), each standing
 //             number resolved to its /con rung word by `factionTier`.
 // The pure folds are shared/quests/questEvidence.ts.
@@ -25,6 +27,7 @@
 // This hook only reads the inputs, each a window-wide snapshot.
 
 import type { ConsiderSnap, LootSnap, ProgressionSnap, TurnInSnap } from '@shared/types'
+import { QUEST_READS_MODULE, type QuestReadsSnap } from '@shared/questReads'
 import type { QuestEvidence } from '../../../../shared/quests/types'
 import { useHeldModule, useModule } from '../../lib/useModule'
 import { useFactionData } from '../factions/useFactionRows'
@@ -48,5 +51,6 @@ export function useQuestEvidence(): QuestEvidence {
   const sales = useQuestSales()
   const cons = useModule<ConsiderSnap>('consider')
   const progression = useHeldModule<ProgressionSnap>('progression', KILLS_HOLD_MS)
-  return questEvidenceOf({ loot, progress, countSource, turnIns, sales, factionRows: factions.rows, cons, progression })
+  const reads = useModule<QuestReadsSnap>(QUEST_READS_MODULE)
+  return questEvidenceOf({ loot, progress, countSource, turnIns, sales, factionRows: factions.rows, cons, progression, reads })
 }

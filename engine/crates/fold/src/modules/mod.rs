@@ -100,6 +100,8 @@ pub mod output_files;
 pub mod progression;
 pub mod progression_crawls;
 pub mod progression_ledger;
+/// `questReads`: each time the log shows a quest item's text (a right-click), for the Quests tab.
+pub mod quest_reads;
 pub mod resist;
 pub mod respawn;
 pub mod respawn_learned;

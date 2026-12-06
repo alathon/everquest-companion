@@ -234,9 +234,9 @@ disagree, RULES.md wins; fix this file.
   `main_community`, plus uncommitted and untracked files, touches none of the paths in
   `scripts/community/engine-inputs.txt`) skips `cargo test` entirely. `yes` runs the cargo tests
   of the crates the change touches (a data file: the crates that embed it), in that tree's own
-  `engine/target`. The list is `engine/`, the nine data files the binary `include_str!`s
+  `engine/target`. The list is `engine/`, the ten data files the binary `include_str!`s
   (`src/main/data/{spells,messageOverlay.baseline,classes,respawns,items}.json`,
-  `src/renderer/src/data/eqlegends/{bosses,mobs,posky,quests}.json`), `protocol/` and
+  `src/renderer/src/data/eqlegends/{bosses,mobs,posky,quests,questReads}.json`), `protocol/` and
   `tests/fixtures/` (read by the cargo tests). `tests/engineStamp.test.mts` fails when an
   `include_str!` names a file the list misses. Do not guess from the file names: run the script.
 - **Engine binary reuse** (2026-11-27, `scripts/engineStamp.mts`): `tests/e2e/build.mts`
