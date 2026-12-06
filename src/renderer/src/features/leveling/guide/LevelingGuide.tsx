@@ -42,7 +42,7 @@ import { getBossData } from '../../../data'
 import { useGuideJourney } from './useGuideJourney'
 import GuideJourneyControls from './GuideJourneyControls'
 import GuideJourneyTime from './GuideJourneyTime'
-import { guideJourneyTime, guideJourneyTimeColumn } from '@shared/guideJourneyTime'
+import { guideJourneyHours, guideJourneyTime, guideJourneyTimeColumn } from '@shared/guideJourneyTime'
 
 const SUBTITLE: Record<GuidePrefs['view'], string> = {
   levels: 'Levels per hour of active killing, by zone and level range.',
@@ -87,6 +87,7 @@ function GuideTables({ source, prefs, shown, set, mine, wishes, reincarnated, jo
     [data, view, pick, by, kept, minMinutes, minLevels, minDrops, bestOnly, alternates, rateMode, capCol]
   )
   const col = journey ? guideJourneyTimeColumn(data, table.columns, by, shown.col) : pickColumn(table, shown.col)
+  const runHours = useMemo(() => journey ? guideJourneyHours(data, by, pick) : undefined, [journey, data, by, pick])
   const runTime = useMemo(() => journey && col !== null ? guideJourneyTime(data, col, by, pick) : undefined, [journey, data, col, by, pick])
   const onSelect = useCallback(
     (next: string) => {
@@ -130,6 +131,7 @@ function GuideTables({ source, prefs, shown, set, mine, wishes, reincarnated, jo
       {view === 'levels' && <GuideRoute data={data} pick={pick} alternates={alternates} rateMode={rateMode} minHours={minMinutes / 60} />}
       <GuideHeatmap
         table={table}
+        runHours={runHours}
         view={view}
         pick={pick}
         sel={col}

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { guideJourneyTime, guideJourneyTimeColumn } from '../src/shared/guideJourneyTime.ts'
+import { guideJourneyHours, guideJourneyTime, guideJourneyTimeColumn } from '../src/shared/guideJourneyTime.ts'
 import { atCapColumn, guideLevelCap, type GuideData } from '../src/shared/levelingGuide.ts'
 
 const data: GuideData = {
@@ -74,4 +74,15 @@ test('column defaults obey supplied columns and ignore zero time', () => {
   assert.equal(guideJourneyTimeColumn(cap, ['1-10', atCapColumn()], 10, null), atCapColumn())
   assert.equal(guideJourneyTimeColumn(data, [], 10, null), null)
   assert.equal(guideJourneyTimeColumn({ ...data, gold: [] }, ['20-30', '1-10'], 10, null), '20-30')
+})
+
+
+test('heatmap hours include unranked zones and preserve every band and mode', () => {
+  const all = guideJourneyHours(data, 10, 'A')
+  assert.equal(all.get('Zone A')?.get('1-10'), 3)
+  assert.equal(all.get('Zone A')?.get('10-20'), 4)
+  assert.equal(all.get('Zone B')?.get('1-10'), 0.75)
+  assert.equal(guideJourneyHours(data, 10, 'S').get('Zone A')?.get('1-10'), 1)
+  assert.equal(guideJourneyHours(data, 10, 'G').get('Zone A')?.get('1-10'), 2)
+  assert.equal(guideJourneyHours(data, 10, 'G').get('Zone A')?.has('10-20'), false)
 })

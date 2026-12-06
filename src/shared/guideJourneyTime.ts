@@ -34,3 +34,16 @@ export function guideJourneyTimeColumn(data: GuideData, columns: readonly string
   const active = new Set(data.gold.filter((row) => row[3] > 0).map((row) => farmRange(row[1], by)))
   return columns.find((column) => active.has(column)) ?? columns[0] ?? null
 }
+
+/** Per-zone, per-band active hours, independent of whether a rate can be ranked. */
+export function guideJourneyHours(data: GuideData, by: GroupBy, pick: GuidePick): ReadonlyMap<string, ReadonlyMap<string, number>> {
+  const zones = new Map<string, Map<string, number>>()
+  for (const [zone, level, mode, hours] of data.gold) {
+    if (hours <= 0 || (pick !== 'A' && mode !== pick)) continue
+    const col = farmRange(level, by)
+    const bands = zones.get(zone) ?? new Map<string, number>()
+    bands.set(col, (bands.get(col) ?? 0) + hours)
+    zones.set(zone, bands)
+  }
+  return zones
+}

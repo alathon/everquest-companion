@@ -16,6 +16,8 @@
 // The row light is a class on the row and each row is memoized, so a click redraws the lit row and
 // the row it left, not the table.
 
+import { fmtDuration } from '@shared/durationText'
+import type { guideJourneyHours } from '@shared/guideJourneyTime'
 import { memo, useCallback, useMemo, type JSX, type KeyboardEvent } from 'react'
 import { Box, ButtonBase, Stack, Table, TableBody, TableCell, TableHead, TableRow, TableSortLabel, Typography } from '@mui/material'
 import {
@@ -44,6 +46,7 @@ export const colLabel = (col: string): string => (col === atCapColumn() ? `At ${
 
 interface HeatProps {
   table: GuideTable
+  runHours?: ReturnType<typeof guideJourneyHours>
   view: GuideView
   /** the Solo / Group / All pick: the shading's hue, every view */
   pick: GuidePick
@@ -172,6 +175,7 @@ interface CellView {
 interface RowData {
   zone: string
   winner: boolean
+  hours?: ReadonlyMap<string, number>
   cells: (CellView | null)[]
 }
 
@@ -194,9 +198,11 @@ function sortRows(rows: readonly RowData[], columns: readonly string[], sort: Co
   return sortByColumn(rows, sort, (r) => (at < 0 ? r.zone : r.cells[at]?.cell.rate), (r) => r.zone)
 }
 
-function rowsOf(table: GuideTable): RowData[] {
+function rowsOf(table: GuideTable, runHours?: ReturnType<typeof guideJourneyHours>): RowData[] {
   const byKey = new Map(table.shown.map((c) => [`${c.zone}|${c.col}`, c]))
-  return table.zones.map((zone) => ({
+  const zones = [...new Set([...table.zones, ...runHours?.keys() ?? []])]
+  return zones.map((zone) => ({
+    hours: runHours?.get(zone),
     zone,
     winner: table.winners.has(zone),
     cells: table.columns.map((col) => {
@@ -224,13 +230,14 @@ function cellLook({ place, share }: CellView, pick: GuidePick): Look {
 
 interface CellProps {
   v: CellView
+  hours?: number
   view: GuideView
   pick: GuidePick
   last: boolean
   onPick: (col: string) => void
 }
 
-function HeatCell({ v, view, pick, last, onPick }: CellProps): JSX.Element {
+function HeatCell({ v, hours, view, pick, last, onPick }: CellProps): JSX.Element {
   const { cell, place } = v
   const isBest = place === 1
   const look = cellLook(v, pick)
@@ -239,7 +246,7 @@ function HeatCell({ v, view, pick, last, onPick }: CellProps): JSX.Element {
       className={`gc cell${look.cls}${last ? ' last' : ''}`}
       style={look.style}
       tabIndex={0}
-      title={cellTitle(cell, view, place)}
+      title={`${cellTitle(cell, view, place)}${hours === undefined ? '' : `\nRun active time: ${fmtDuration(hours * 3_600_000)}`}`}
       onClick={() => {
         onPick(cell.col)
       }}
@@ -264,8 +271,13 @@ function HeatCell({ v, view, pick, last, onPick }: CellProps): JSX.Element {
           {cell.side}
         </span>
       )}
+      <RunTime hours={hours} />
     </td>
   )
+}
+
+function RunTime({ hours }: { hours?: number }): JSX.Element | null {
+  return hours === undefined ? null : <span style={{ display: 'block', fontSize: 11, whiteSpace: 'nowrap', fontWeight: 400 }} data-testid="guide-cell-run-time">{fmtDuration(hours * 3_600_000)} active</span>
 }
 
 interface RowProps {
@@ -298,9 +310,9 @@ const HeatRow = memo(function HeatRow({ row, columns, view, pick, merged, wishes
       <GuideZoneHead zone={zone} winner={row.winner} merged={merged} wishes={wishes} onHide={onHide} flashed={lit} onFlash={onFlash} />
       {row.cells.map((v, i) =>
         v === null ? (
-          <td key={columns[i]} className={`gc empty${i === lastAt ? ' last' : ''}`} onClick={flashRow} />
+          <td key={columns[i]} className={`gc empty${i === lastAt ? ' last' : ''}`} onClick={flashRow}><RunTime hours={row.hours?.get(columns[i])} /></td>
         ) : (
-          <HeatCell key={columns[i]} v={v} view={view} pick={pick} last={i === lastAt} onPick={pickCol} />
+          <HeatCell key={columns[i]} hours={row.hours?.get(columns[i])} v={v} view={view} pick={pick} last={i === lastAt} onPick={pickCol} />
         )
       )}
     </TableRow>
@@ -351,7 +363,7 @@ function GuideHeatmap(props: HeatProps): JSX.Element {
   const { flashed, flash } = useRowFlash()
   const [sort, setSort] = useSortPref<ColumnSort<string> | null>(TABLE_SORT_KEYS.guideHeatmap, sanitizeHeatSort)
   const onSort = useCallback((col: string): void => setSort(nextColumnSort(sort, col, heatNatural, null)), [sort, setSort])
-  const rows = useMemo(() => sortRows(rowsOf(table), table.columns, sort), [table, sort])
+  const rows = useMemo(() => sortRows(rowsOf(table, props.runHours), table.columns, sort), [table, props.runHours, sort])
   // per zone, one list for the table's life: an empty list from the index is new on each call
   const wishes = useMemo(() => new Map(table.zones.map((z) => [z, wishesFor(z)])), [table, wishesFor])
   return (
@@ -381,6 +393,7 @@ function GuideHeatmap(props: HeatProps): JSX.Element {
         </Table>
       </Box>
       <Typography variant="caption" sx={{ color: 'text.disabled' }}>
+        {props.runHours !== undefined && 'Active time beneath each rate is your recorded time in that zone and level band, including unfinished levels. Either totals solo and group time; the rate still shows the better side. ' }
         Shade: against the best zone in that range. {'★'} Solid gold: the best in the range, its zone name in gold.
         D0 to D4 is the difficulty (D0 the default, open world or instance), DC a Dungeon Crawl; all rank together. S / G
         badge: the side the number is (gold = solo, blue = group, as in the switch); under Either each cell shows its better
