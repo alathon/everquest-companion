@@ -40,6 +40,9 @@ export function useQuestViewPrefs(): QuestViewPrefs {
   return useSyncExternalStore(subscribe, snapshot)
 }
 
+/** The choices as they stand, for a reader outside a render (the item warning's plan graph). */
+export const questViewPrefsNow = (): QuestViewPrefs => snapshot()
+
 /** Open or fold one of the quest page's fact panels, for every quest page. */
 export function setQuestPanelOpen(panel: QuestFactPanel, open: boolean): void {
   setQuestViewPrefs({ open: { ...snapshot().open, [panel]: open } })

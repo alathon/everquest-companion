@@ -2,6 +2,7 @@
 // Types only; the builder is questGraph.ts, the geometry questLayout.ts.
 
 import type { QuestEntry } from '../types'
+import type { QuestKillSources } from './questKillSources'
 import type {
   QuestCon,
   QuestDetailIndex,
@@ -104,6 +105,15 @@ export interface QuestGraphNode {
   yields?: string[]
   /** held count of each of `yields`, parallel to it */
   yieldsHave?: number[]
+  /** combined mode ("One step per source"): the keys of the item nodes split mode draws apart; their ticks are this
+   *  node's too, read as all of them and written to each (questYieldSplit.ts, questProgressStore.ts `nodeTickOf`) */
+  tickWith?: string[]
+  /** split mode: an item's own node, cut from the step node with this key (questYieldSplit.ts) */
+  splitOf?: string
+  /** split mode: the step node whose items were drawn apart, those nodes' keys (questYieldSplit.ts) */
+  splitInto?: string[]
+  /** a kill yielding one item: the mobs that drop it, the page's own first, capped (questKillSources.ts) */
+  sources?: QuestKillSources
   /** the standing changes the step causes (plan D20): marks via questMarks.ts; a catalog hit this
    *  player's log tied to the step is added with `from: 'log'` (questLogHits.ts) */
   factions?: QuestNodeFaction[]
@@ -186,6 +196,8 @@ export interface QuestGraph {
    * depth: a tick made while a recipe was open is no Old step once it is folded.
    */
   recipeTicks?: ReadonlySet<string>
+  /** steps yielding several items that the "One step per source" switch draws as one node or one per item */
+  combinable: number
 }
 
 export interface QuestGraphOptions {
@@ -195,6 +207,8 @@ export interface QuestGraphOptions {
   fanOut?: number
   /** the held / hand-in key for an item name; pass the renderer's `itemCountKey` (the default matches it) */
   countKey?: (name: string) => string
+  /** one node for a step's several items (the "One step per source" switch, owner 2026-12-06); default one per item */
+  combineYields?: boolean
 }
 
 export interface QuestGraphInput {

@@ -17,6 +17,16 @@ test('Hide complete: off by default, kept as one value, junk reads as the defaul
   assert.equal(readQuestViewPrefs('[true]').hideComplete, false)
 })
 
+test('One step per source: off by default (one node per item), kept across restarts, junk and older stores read off', () => {
+  // owner, 2026-12-06: "show it split, and have a toggle where someone can combine items from single npc/source"
+  assert.equal(readQuestViewPrefs(null).combineYields, false)
+  assert.equal(readQuestViewPrefs(writeQuestViewPrefs({ ...DEFAULT_QUEST_VIEW_PREFS, combineYields: true })).combineYields, true)
+  assert.equal(readQuestViewPrefs('{"combineYields":"yes"}').combineYields, false)
+  assert.equal(readQuestViewPrefs('{"hideComplete":true}').combineYields, false, 'an older store: split')
+  const both = readQuestViewPrefs(writeQuestViewPrefs({ ...DEFAULT_QUEST_VIEW_PREFS, combineYields: true, hideComplete: true }))
+  assert.deepEqual([both.combineYields, both.hideComplete], [true, true], 'the two switches are separate')
+})
+
 test('a page\'s own state no longer carries it, so Back / Forward cannot switch it per page', () => {
   assert.equal('hideDone' in readQuestGraphState({ hideDone: true }), false)
 })

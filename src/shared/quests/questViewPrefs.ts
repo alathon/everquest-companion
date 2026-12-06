@@ -29,6 +29,10 @@ export type QuestDockKind = 'guide' | 'detail'
 export interface QuestViewPrefs {
   /** finished steps leave the graph and the list (plan: "Hide complete"); off by default */
   hideComplete: boolean
+  /** "One step per source": a step yielding several items is one node (on), else one node per item (off, the default;
+   *  owner 2026-12-06: "show it split, and have a toggle where someone can combine items from single npc/source");
+   *  a display choice, never cleared with a search (lib/searchReset.ts) */
+  combineYields: boolean
   /** each fold open (true) or folded; folded by default, one choice per fold for every quest / plan */
   open: Record<QuestFactPanel, boolean>
   /** the epic keep list: on by default, every epic kept; the player takes off what they don't want */
@@ -40,6 +44,7 @@ export interface QuestViewPrefs {
 
 export const DEFAULT_QUEST_VIEW_PREFS: QuestViewPrefs = {
   hideComplete: false,
+  combineYields: false,
   open: { factions: false, zones: false, npcs: false, planOrder: false, planFactions: false, stepBefore: false, stepPage: false, stepRaise: false, planEpics: false },
   epicKeep: DEFAULT_EPIC_KEEP_PREFS,
   dock: { guide: DOCK_DEFAULT, detail: DOCK_DEFAULT }
@@ -61,6 +66,7 @@ export function readQuestViewPrefs(raw: string | null): QuestViewPrefs {
   const dock = typeof r.dock === 'object' && r.dock !== null ? (r.dock as Record<string, unknown>) : {}
   return {
     hideComplete: typeof r.hideComplete === 'boolean' ? r.hideComplete : DEFAULT_QUEST_VIEW_PREFS.hideComplete,
+    combineYields: typeof r.combineYields === 'boolean' ? r.combineYields : DEFAULT_QUEST_VIEW_PREFS.combineYields,
     open: Object.fromEntries(PANELS.map((k) => [k, flag(k)])) as Record<QuestFactPanel, boolean>,
     epicKeep: readEpicKeepPrefs(r.epicKeep),
     dock: { guide: readDockLayout(dock.guide), detail: readDockLayout(dock.detail) }

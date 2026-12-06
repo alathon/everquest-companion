@@ -25,6 +25,7 @@ import { foldProse } from './questProse'
 import { questSpawnPairs } from './questSpawn'
 import { foldAdvice } from './questStepRole'
 import { questForName, startedSubQuests, subQuestOf, subQuestTakes, takenSpelling } from './questSubQuest'
+import { noteYieldEdge, splitYields } from './questYieldSplit'
 import type { QuestDetail, QuestFactionGate, QuestItemNeed, QuestStep } from './types'
 
 const lower = (s: string): string => s.toLowerCase()
@@ -225,6 +226,7 @@ class StepTree {
       const src = this.source(item, s)
       // a step yielding two items (a kill dropping both) is one kid, not one per item
       addEdge(node, src, n, !(src.yields && src.yields.length > 1))
+      noteYieldEdge(node, src, item, n)
     }
     for (const g of s.gives ?? []) link(g.item, g.count ?? 1)
     for (const g of s.needs ?? []) if (!given.has(lower(g.item))) link(g.item, g.count ?? 1)
@@ -284,7 +286,11 @@ class StepTree {
       const loose = (s.needs ?? []).filter((g) => !given.has(lower(g.item)) && !this.toSubQuest(g.item, s))
       if (!loose.length) continue
       const target = this.nextInPart(s, consumes) ?? root
-      for (const g of loose) addEdge(target, this.source(g.item, s), g.count ?? 1)
+      for (const g of loose) {
+        const src = this.source(g.item, s)
+        addEdge(target, src, g.count ?? 1)
+        noteYieldEdge(target, src, g.item, g.count ?? 1)
+      }
     }
   }
 
@@ -524,6 +530,8 @@ export function questTemplate(q: QuestEntry, detail: QuestDetail | undefined, ct
   // Keyed by page only now the tree is wired (edges hold the node itself, not its key).
   markRoot(root, q)
   if (multi) markPieces(root, pieces.slice(0, -1).flatMap((p) => tree.nodes.get(p.id) ?? []), x)
+  // a step yielding several items: one node per item, or one for all with the switch on (owner 2026-12-06)
+  splitYields(root, ctx.combine === true)
   return root
 }
 

@@ -2369,6 +2369,36 @@ Laws
   Iksar Prisoner: Ready behind a page-optional kid); 0 step ids; node keys gone: the 3 "Quest for" lines' `s:` nodes and
   Magician Epic's `i:a broom` / `i:a shovel` leaves. Malkil's log (archives + live, `parity --snapshots` through
   `questEvidenceOf`): both sub-quest nodes and both sub-quest pages' Vira hand-ins read done. Unit `tests/questsSubQuest.test.mts`.
+- ONE STEP, SEVERAL ITEMS: SPLIT BY DEFAULT, "One step per source" COMBINES (owner 2026-12-06, Magician Epic: "when a
+  single mob can drop more than 1 item, we need to track those separately ... show it split, and have a toggle where
+  someone can combine items from single npc/source"; amends the 2026-12-03 Miragul rule, now the switch's "on").
+  `questYieldSplit.ts`, run by `questTemplate` on the finished tree (`TemplateCtx.combine` from
+  `QuestGraphOptions.combineYields`). SPLIT: each item of `yields` a later step takes gets its own node `i:<item>`, a
+  copy of the step for that item (kind, NPC, zone, text, step id; `splitOf` = the step node's key), its kids the
+  step's own at count 0 (nothing below needed twice, ready when the step is); consumer edges move per item (edges carry
+  `TEdge.items`, noted by `noteYieldEdge` in `wireKids` / `forwardNeeds`); the step node keeps its key, its first item
+  and any untaken item (`splitInto`). NOT split: a root (`r:`), an item another step node is keyed by, an untaken item,
+  a step whose node would be left with no edge (first item untaken, no order edge). COMBINED: the node carries
+  `tickWith` (the item node keys). TICKS: `nodeTickKeys` writes the node's key and each `tickWith` key per page;
+  `nodeTickOf` reads a `tickWith` node ticked only when its own and every item key are (taken back when its own is
+  false), so one page ticked in split mode never shows the step done; `questOldSteps` honours `tickWith` keys. Trade-off,
+  owner to see: a hand tick made on a combined node BEFORE this build (only its own key stored) reads in split mode on
+  the first item's node and not on the combined node (none in the owner's store, 2026-12-06). SWITCH: the chip in
+  `QuestModeToggles` (`quest-combine-yields`), shown where `QuestGraph.combinable` > 0; `questViewPrefs.combineYields`
+  (display choice, not in searchReset's list); every build passes it (`useRouteGraph` / `planRouteGraph` /
+  `planItemKeys` via `questViewPrefsNow`, `QuestStepsSection`'s own build), so tiles, counts, overlay rows, item
+  warning and World map follow. A talk node that is part of a split is named by its item, not its `say`. Measured
+  2026-12-06: 47 steps on 41 pages split, 73 more nodes. Tests `tests/questsYieldSplit.test.mts`, e2e
+  `questYieldSplitSteps.mts`.
+- KILL SOURCES (owner 2026-12-06 via the coordinator: the guide names a few mobs, the item page "MANY"; "we don't want
+  to see 500 ways to get an item in that little node or the side panel"). `questKillSources.ts`, set on every kill node
+  yielding ONE item (`QuestGraphNode.sources`, in `buildQuestGraph` after `assignZones`): the step's NPC, the item's drop
+  rows its line names (in line order), then the other rows, the step's zone first then the closest level
+  (`levelMid`); at most `QUEST_SOURCES_MAX` (5); `total` = the pack's `counts.dropped` (or rows) plus the NPC when no row
+  names it. Node kind line "Kill A Magician +7 more" (`questSourcesMore`), hover line `questSourcesLine`, panel
+  `QuestDropSources.tsx` (the Kill section; the NPC's loc kept) with "+N more sources" on the item card
+  (`QuestItemCardOn`, click opens the item). No new list of all droppers: the item card is it. Measured 2026-12-06:
+  163 of 516 one-item kill nodes, 91 pages.
 - Open, owner (Malkil's report 2026-12-05, requirements rows): a kill step that YIELDS its own item reads done by
   `killVerdict` from the kill alone, the loot not held (his "Kill Undertow for Blazing Wand", all wands auto-sold); and
   item steps follow the count source (`both` never lets an export lower the log's count). An NPC's reply line as talk
@@ -3074,7 +3104,9 @@ Laws
   and a full stop at most), once, no count, nothing under it. Measured 2026-12-05: 3 pages (Magician Epic,
   Crusader's Tests, Monk Shackle Quests), 11 item steps folded, no other page moved. The kill keeps its text
   and id; its graph node is keyed by its first item (`i:`, one step several items), so a tick on that item's
-  old node now lands on the kill and ticks on the other items are Old steps.
+  old node now lands on the kill and ticks on the other items are Old steps. Since 2026-12-06 split mode (the default,
+  questYieldSplit.ts) draws the other items as `i:<item>` nodes again, so those ticks come back; combined mode keeps
+  them (no Old step).
 
 Traps
 - Tuple slots are positions. Add a field at the END of its tuple (before `extras`), add its key to
