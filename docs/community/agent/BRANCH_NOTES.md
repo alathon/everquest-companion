@@ -7214,13 +7214,18 @@ test that failed before the fix.
   that is not one above (down, up or level) with no reincarnation between. Bounds: the forward sum of
   stated percents from the first ding reaching 100 is past the swap, the backward sum from the second
   passing 100 is before it; inside, the swap is the longest pause between experience lines, the second
-  loadout from the first line after it. Null (left out, as before) when the bounds cross, with no line,
-  or with ANY no-percent line (the cap's shape: a third loadout at 50 in between). TRAP, measured on
-  the owner's live log: Nov 29 ding 9 to Dec 1 ding 47 and Dec 1 ding 48 to Dec 5 ding 27 hold Plane
-  of Hate 4 party lines with no percent; without that guard they filed 9.6 active hours of cap play at
-  9, 46 and 48. With it the live log gains 0.9 h (Dec 5 night 0.56 h at 25, three New Sebilis 1-10
-  swaps). Ding rows are unchanged (`measuredDings` still needs one above). Tests:
-  `levelingGuideSwapDown.test.mts`.
+  loadout from the first line after it, and only when the best split of the percents per kill into
+  two groups (`percentShift`, least squares on their logs) lands within one line of it. Null (left
+  out, as before) when the two disagree, the bounds cross, there is no line, or ANY line states no
+  percent (the cap's shape: a third loadout at 50 in between). TRAPS, measured on the owner's logs:
+  Nov 29 ding 9 to Dec 1 ding 47 and Dec 1 ding 48 to Dec 5 ding 27 hold Plane of Hate 4 party lines
+  with no percent (9.6 active hours of cap play filed at 9, 46 and 48 without that guard); Aug 16
+  ding 24 to Aug 17 ding 45: the longest pause is a night's logout, the percents change 1.5 h before
+  it (Befallen 1.9% a kill to The Estate of Unrest 0.05%), which the pause alone filed at 24. With both
+  guards: live log +0.9 active h (the Dec 5 night 0.56 h at 25, three New Sebilis 1-10 swaps), the Aug
+  12 - Oct 6 archive +10.3 h (Aug 15-16 44 then 10, Aug 20-22 47 then 10), the later archives none; a
+  second player's live log +1.4 h over 8 swaps. Ding rows are unchanged (`measuredDings` still needs
+  one above). Tests: `levelingGuideSwapDown.test.mts`.
 - **TRAP: party XP arrives across zones** (branch `guide-party-xp`, 2026-11-28). A group fighting
   elsewhere pays the player party XP wherever they stand (the New Sebilis hub, banking: 71
   no-percent party lines in two minutes, no kill). Only kills seen in the player's own zone place
