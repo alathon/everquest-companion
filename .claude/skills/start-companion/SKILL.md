@@ -45,6 +45,11 @@ and the dev Electron caches, then runs `npm run dev`. A person runs it from the 
    `soundpacks` (`robocopy <prod>\<dir> <dev>\<dir> /E`). Leave `Local Storage` and every other
    Chromium folder alone: prod holds a live lock on its own, and the dev server's remembered view
    choices live under a different page origin (the trap below). One-way only, never dev to prod.
+   **The two engine files go with their journals** (since 2026-12-05): copy
+   `message-overlay.json.journal` and `resist-ledger.json.journal` too when prod has them, and
+   delete dev's when prod has none, so a copied file is never paired with dev's old journal. (A
+   journal that does not match its file is ignored, so this is tidiness, not safety; BRANCH_NOTES,
+   "Engine state files: a journal beside each".)
 
 3. **Launch it in the background** (PowerShell tool, `run_in_background: true`), sending the
    output to a log in the session scratchpad:

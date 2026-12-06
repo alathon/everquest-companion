@@ -411,6 +411,78 @@ fn the_overlay_read_back_is_the_whole_write_after_every_record() {
     }
 }
 
+// ----------------------------------------------------------------- a fold-in mid-session
+
+/// The writer folds a journal into its file on its own once the journal passes half the file
+/// (`state_writer.rs compact_from_disk`), and the ingest thread is not told: its next records are
+/// ops against positions it last wrote. So the fold-in must leave every followed bucket where the
+/// replay put it. After it, every record is ops only, and the new file amended by the new journal
+/// must be, byte for byte, the whole write from memory: both files, a few seeds.
+#[test]
+fn records_after_a_fold_in_mid_session_still_land_byte_for_byte() {
+    for seed in 1..=3u64 {
+        let mut d = Dice(0x00c5_00c5 ^ seed);
+        let (mut store, base) = attached_store(&mut d);
+        let mut ledger = LedgerTrack::new();
+        ledger.settle(&store, Some(ME));
+        let (mut miner, overlay_base) = attached_miner(&mut d);
+        let mut overlay = OverlayTrack::new();
+        overlay.settle(&miner, Some(ME), None);
+        let mut files = [
+            (base.clone(), header_line(&fingerprint(&base))),
+            (
+                overlay_base.clone(),
+                header_line(&fingerprint(&overlay_base)),
+            ),
+        ];
+        let mut ts = 2_000;
+        for minute in 0..60 {
+            if minute == 30 {
+                // The fold-in: each file rewritten from itself and its journal, a fresh journal
+                // started against the new bytes. The trackers carry on as they were.
+                let (text, _) = compact_ledger(&files[0].0, &files[0].1);
+                let text = text.expect("the ledger compacts");
+                files[0] = (text.clone(), header_line(&fingerprint(&text)));
+                let (text, _) = compact_overlay(&files[1].0, &files[1].1);
+                let text = text.expect("the overlay compacts");
+                files[1] = (text.clone(), header_line(&fingerprint(&text)));
+            }
+            ts += 60_000;
+            play(&mut store, &mut d, ts);
+            for _ in 0..d.below(4) {
+                ts += 7_000;
+                miner.observe_cast(SPELLS[d.below(5) as usize], ts);
+                miner.observe_message(TEXTS[d.below(7) as usize], ts + 10, "landing");
+            }
+            for (i, plan) in [ledger.plan(&store), overlay.plan(&miner)]
+                .into_iter()
+                .enumerate()
+            {
+                match plan {
+                    Plan::Record { json, .. } => {
+                        if minute >= 30 {
+                            assert!(!json.contains(r#""all":"#), "seed {seed}: {json}");
+                        }
+                        files[i].1.push_str(&frame(&json));
+                    }
+                    Plan::Nothing => {}
+                    Plan::Whole => panic!("nothing here needs a whole write"),
+                }
+            }
+            assert_eq!(
+                ledger_replayed(&files[0].0, &files[0].1).0,
+                ledger_now(&store),
+                "seed {seed}, minute {minute}: the ledger"
+            );
+            assert_eq!(
+                overlay_replayed(&files[1].0, &files[1].1),
+                overlay_now(&miner),
+                "seed {seed}, minute {minute}: the overlay"
+            );
+        }
+    }
+}
+
 // ------------------------------------------------------------------------- the shared fixture
 
 /// `tests/fixtures/engine-state-journal/`, which the app's reader is tested against

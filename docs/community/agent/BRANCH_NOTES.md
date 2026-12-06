@@ -6973,9 +6973,12 @@ performance or functionality loss".
   writes held the ingest thread 4.9 s/h, per write beat p50 45 ms, p90 222 ms, max 683 ms. After:
   3.25 MB, 0.50 MB/h, of which 2.97 MB is the generation's first record (the restated bucket) and the
   rest 0.04 MB/h; 75 ms/h on the ingest thread, per write beat p50 1.1 ms, p90 3.8 ms, max 24 ms (the
-  first record). Plus, once per launch, the next attach folds the journal back in: 23 MB written on
-  the writer thread in 0.5-0.9 s. The attach's read on the ingest thread grew 30-45 ms (fingerprint
-  of the file + replay), and the old full write at beat 60 (~260 ms on the ingest thread) is gone.
+  first record). Plus the fold-in: every attach that finds a journal writes both files whole on the
+  writer thread (23 MB, 0.5-0.9 s), which is each launch and each character switch made a minute or
+  more after the last attach (the generation's first record is at beat 60), not strictly once per
+  launch. The attach's read on the ingest thread grew 45-240 ms (fingerprint of the file + replay;
+  the review measured up to 240 ms, my replay 30-45), and the old full write at beat 60 (~260 ms on
+  the ingest thread) is gone.
 - **Safety.** A journal names the exact file it amends by fingerprint (the app's own `fingerprint`,
   both sides), so a file written whole by anyone else (an older build, the app's archive step, this
   engine's own compaction) makes it stale and it is ignored. Each line carries its own fingerprint and
@@ -7008,6 +7011,13 @@ performance or functionality loss".
   file and no journal, a journal's worth behind (review, 2026-12-05: 32 of 54 whole writes of a 15 MB
   file by a release engine; 0 of 80 journal-first). Keep both orders: writer file-then-journal, reader
   journal-then-file.
+- **Leftovers.** An engine killed mid-write (quit during a write, a crash) can leave
+  `<file>.tmp` or `<file>.journal.tmp`; the next whole write of that file (or the next fresh
+  journal) replaces it, nothing reads it. A stale journal is ignored by every reader and removed at
+  the next attach.
+- **For the checkpoint's P2** (review C6): `StateDir::seeded` settles the trackers at the seed. A
+  restore that later replaces the resist or buffs state must settle them again (or force a whole
+  write), or the next record amends positions the disk no longer has.
 - **Older builds.** They read the file alone and never open the journal: a downgrade misses what is
   in it (the attached character's next fold re-derives it); an upgrade after an older build wrote the
   file finds the journal stale and drops it. No migration.
