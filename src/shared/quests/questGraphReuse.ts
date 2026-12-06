@@ -8,8 +8,8 @@
 // runs before the states). So a graph built from evidence A is the graph evidence B would build when
 // B agrees with A on that sliver: a loot of an item no node takes moves nothing on the plan.
 //
-// THE HAND-INS, STANDINGS, POINTS AND CONS ARE COMPARED BY IDENTITY: the caller keeps them stable while their
-// sources do not move (quests/questEvidenceStore.ts). PURE.
+// THE HAND-INS, READS, STANDINGS, POINTS AND CONS ARE COMPARED BY IDENTITY: the caller keeps them stable while
+// their sources do not move (quests/questEvidenceStore.ts; the reads are the `questReads` module's snapshot). PURE.
 
 import type { QuestGraph } from './questGraphTypes'
 import type { QuestEvidence, QuestLootEvidence } from './types'
@@ -17,6 +17,8 @@ import type { QuestEvidence, QuestLootEvidence } from './types'
 /** What a built graph read of its evidence, to compare new evidence against. */
 export interface GraphEvidenceRead {
   handIns: QuestEvidence['handIns']
+  /** the log's reads of item texts (`readVerdict`), by identity */
+  reads: QuestEvidence['reads']
   standings: QuestEvidence['standings']
   /** the raw points and the /con ring a gate reads (`gateVerdict`, 2026-12-04), by identity */
   standingPoints: QuestEvidence['standingPoints']
@@ -42,6 +44,7 @@ export function graphEvidenceRead(g: QuestGraph, ev: QuestEvidence, countKey: (n
   const keys = graphItemKeys(g, countKey)
   return {
     handIns: ev.handIns,
+    reads: ev.reads,
     standings: ev.standings,
     standingPoints: ev.standingPoints,
     cons: ev.cons,
@@ -59,6 +62,6 @@ function sameLoot(a: QuestLootEvidence | undefined, b: QuestLootEvidence | undef
 
 /** True when `ev` agrees with what the graph read: building again from it would give the same graph. */
 export function sameGraphEvidence(read: GraphEvidenceRead, ev: QuestEvidence): boolean {
-  if (read.handIns !== ev.handIns || read.standings !== ev.standings || read.standingPoints !== ev.standingPoints || read.cons !== ev.cons) return false
+  if (read.handIns !== ev.handIns || read.reads !== ev.reads || read.standings !== ev.standings || read.standingPoints !== ev.standingPoints || read.cons !== ev.cons) return false
   return read.keys.every((k, i) => ev.held[k] === read.held[i] && ev.heldFrom?.[k] === read.from[i] && sameLoot(ev.looted[k], read.looted[i]))
 }

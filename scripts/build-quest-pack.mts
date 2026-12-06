@@ -16,6 +16,9 @@
 // (no step id or order, no item `usedBy`: src/shared/quests/questPackCodec.ts derives them at load;
 // the renderer build ships a packed form, scripts/vite/questPackPlugin.ts). Types:
 // src/shared/quests/types.ts. quests.json and items.json are engine inputs and are never written.
+// Also writes questReads.json, the text each item a step says to read prints when right-clicked
+// (scripts/sources/questReads.ts): an ENGINE INPUT (quest_reads.rs embeds it), so a change to it
+// runs the cargo tests.
 // Run it after anything rewrites quests.json, items.json or mobs.json (docs/community/agent/DATA_REFRESH.md).
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -27,6 +30,7 @@ import type { ItemWhereFile } from './sources/questItemWhere'
 import { buildQuestPack, ITEM_WHERE_FILE, PACK_FILES, packJson, slimQuestPack } from './sources/questPack'
 import type { QuestPack } from './sources/questPack'
 import { readQuestPackInputs } from './sources/questPackInputs'
+import { buildQuestReads, QUEST_READS_FILE, questReadsJson } from './sources/questReads'
 import { readQuestReviews } from './sources/questReviewStore'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -104,13 +108,18 @@ function main(): void {
   const opts = options(process.argv.slice(2))
   const writes = new Map<string, string>()
   const where = itemWhere(opts, writes)
-  const pack = buildQuestPack(readQuestPackInputs(ROOT), where, readQuestReviews(ROOT))
+  const packInputs = readQuestPackInputs(ROOT)
+  const pack = buildQuestPack(packInputs, where, readQuestReviews(ROOT))
   // The files hold the slim form: no step id or order, no `usedBy` (the loader derives them).
   const slim = slimQuestPack(pack)
   writes.set(PACK_FILES.details, packJson(slim.details))
   writes.set(PACK_FILES.items, packJson(slim.items))
   writes.set(PACK_FILES.npcs, packJson(slim.npcs))
+  const reads = buildQuestReads({ root: ROOT, members: packInputs.members, details: pack.details })
+  writes.set(QUEST_READS_FILE, questReadsJson(reads.reads))
   summary(pack)
+  console.log(`read texts: ${String(Object.keys(reads.reads).length)} items; no text for ${String(reads.noText.length)}${reads.noText.length > 0 ? ` (${reads.noText.join(' | ')})` : ''}`)
+  for (const n of reads.notes) console.log(`read text: ${n}`)
   const changed = [...writes].filter(([file, text]) => differs(join(ROOT, file), text))
   for (const [file, text] of changed) {
     console.log(`${opts.check ? 'would change' : 'wrote'} ${file} (${String(Buffer.byteLength(text))} bytes)`)

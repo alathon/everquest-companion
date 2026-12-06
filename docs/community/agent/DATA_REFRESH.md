@@ -37,7 +37,7 @@ nowhere, and closes with any wiki-derived file it left stale and the command tha
 | `bosses.json` | always | `scrape-bosses.ts`: every portrait it has is kept; only a target with none is looked up, through the render cache; a changed boss page is also named |
 | `cache/files/files.json`, `mobs.json` `noImage` | always | `scrape-wiki-files.ts --fresh <changed File: titles>` (50 a request), else `--offline`; re-marks every mob whose page names no image or one the wiki lacks |
 | `cache/pages/`, `src/main/data/wikiPages.json` | always | every read page no DB takes is kept raw; the index is rebuilt from the caches, zero requests (next section) |
-| `questDetails.json`, `questItems.json`, `questNpcs.json` (Quests tab), `cache/quest-pack/item-where.json` | always | `build-quest-pack.mts`, zero requests ("The quest pack" below); `wiki-delta.sh` runs it once more after the second pack import |
+| `questDetails.json`, `questItems.json`, `questNpcs.json` (Quests tab), `questReads.json` (engine input), `cache/quest-pack/item-where.json` | always | `build-quest-pack.mts`, zero requests ("The quest pack" below); `wiki-delta.sh` runs it once more after the second pack import |
 
 A script missing from the checkout it runs in is named stale.
 
@@ -238,6 +238,9 @@ The Quests tab's data beyond `quests.json`: `src/renderer/src/data/eqlegends/que
 quest names comes from), `questNpcs.json` (zone, level, position of each NPC a quest names). Types:
 `src/shared/quests/types.ts`. Three files because `quests.json` and `items.json` are engine inputs
 and must not change shape. Audit of what they hold: `../audits/2026-12-02-quest-data.md`.
+A fourth, `questReads.json`, holds the text each item a step says to read prints when right-clicked
+(`scripts/sources/questReads.ts`; BRANCH_NOTES "A READ STEP TICKS ITSELF FROM THE LOG"). It IS an engine
+input (`quest_reads.rs` embeds it): a refresh that changes it runs the fold crate's cargo tests.
 
 - `npm run build:quest-pack` (`scripts/build-quest-pack.mts`, parsers `scripts/sources/quest*.ts`).
   Zero requests: it imports no network code. Deterministic: unchanged inputs write nothing.

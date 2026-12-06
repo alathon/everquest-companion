@@ -277,6 +277,8 @@ export interface QuestEvidenceInput {
   cons?: Record<string, QuestCon>
   itemKey: ItemKey
   inventory?: QuestInventoryExport
+  /** the engine's `questReads` rows: each time the log showed a read item's text (shared/questReads.ts) */
+  reads?: QuestEvidence['reads']
 }
 
 export function buildQuestEvidence(x: QuestEvidenceInput): QuestEvidence {
@@ -288,6 +290,7 @@ export function buildQuestEvidence(x: QuestEvidenceInput): QuestEvidence {
     standings: x.standings,
     ...(x.standingPoints === undefined ? {} : { standingPoints: x.standingPoints }),
     ...(x.cons === undefined ? {} : { cons: x.cons }),
-    ...(x.inventory === undefined ? {} : { inventory: x.inventory })
+    ...(x.inventory === undefined ? {} : { inventory: x.inventory }),
+    ...(x.reads === undefined ? {} : { reads: x.reads })
   }
 }

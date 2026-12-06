@@ -253,6 +253,12 @@ export function questReadItem(text: string): string | undefined {
   return item === undefined || item === '' ? undefined : item
 }
 
+/** The item a graph node reads: a plain step whose line is a read (a required one: the others fold to advice and draw
+ *  no node). The log ticks it once the item's text is seen (questState.ts `readVerdict`, the engine's `questReads`). */
+export function questNodeReads(n: { kind: string; text?: string }): string | undefined {
+  return n.kind === 'other' && n.text !== undefined ? questReadItem(n.text) : undefined
+}
+
 const escaped = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 /** "must", "required", "in order to progress": the line itself says the read is needed. */
 const READ_NEEDED = /\b(?:must|required|needed|in order to)\b/i

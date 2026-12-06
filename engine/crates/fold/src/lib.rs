@@ -334,6 +334,9 @@ pub const WIRING_ORDER: &[&str] = &[
     // Every faction standing line and Factions dump receipt, so main never opens the log for the
     // Factions tab's evidence (`faction_log.rs`, fork #20).
     "factionLog",
+    // Each time the log shows a quest item's text (a right-click), for the Quests tab's read steps
+    // (`quest_reads.rs`).
+    "questReads",
     "eventFeed",
 ];
 
@@ -962,6 +965,7 @@ pub fn registered(deps: ClusterDeps) -> Registry {
     r.register(Box::new(modules::hails::HailsModule::new()));
     r.register(Box::new(modules::crawl_kills::CrawlKillsModule::new(log_name)));
     r.register(Box::new(modules::faction_log::FactionLogModule::new()));
+    r.register(Box::new(modules::quest_reads::QuestReadsModule::new()));
     r.register(Box::new(modules::event_feed::EventFeedModule::sharing(con_marks)));
     r
 }
