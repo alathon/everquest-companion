@@ -57,6 +57,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | gear-tab-improvements.md | Gear tab columns, filters and sockets | `gear` |
 | healing-meter.md | Healing on the meter | `combat` |
 | installer-size.md | Installer and download size | - (build) |
+| install-help.md | Player guide to the browser and Windows warnings at install (`docs/INSTALL.md`, the README step, the release body) | - (documentation) |
 | item-hover-cards.md | Item hover cards | `loot` (shared item card) |
 | item-icons-pack.md | Item icons pack | - (shared, main) |
 | leveling-zones.md | Leveling guide and zones | `leveling` |
