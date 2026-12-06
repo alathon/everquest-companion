@@ -16,10 +16,13 @@
 //!     a re-scrape that adds a rank joins the family for free.
 //!   * duration category — which rate an upgrade tier grows this spell's duration at, read off the
 //!     effect list rather than the type column.
+//!   * level formula — the two points of a `1.2 minutes @L1 to 13 minutes @L60` duration, so a
+//!     caster's level can be read off the line instead of the top (`crate::level_duration`).
 //!
 //! `by_key` is keyed by the one spell key (`spell_canon_key`, since 2026-11-30 also the DB's) and
 //! looked up with keys the modules built through the same function.
 
+use crate::level_duration::{parse_level_duration, LevelDuration};
 use eqlog::names::spell_canon_key;
 use eqlog::spelldb::{cast_on_other_suffix, SpellDb};
 use std::collections::HashMap;
@@ -191,6 +194,8 @@ pub struct SpellRow {
     /// same question: hundreds of rows carry a null duration and are instant nukes, while the
     /// permanents state the word.
     pub duration_text: Option<String>,
+    /// The level formula the duration text states, when it states one. `duration_ms` is its top.
+    pub level_duration: Option<LevelDuration>,
     pub illusion: bool,
     pub nature: Nature,
     /// Which rate this spell's duration grows at per upgrade tier — see [`category_of`].
@@ -222,6 +227,9 @@ impl SpellFacts {
                     name: s.name.clone(),
                     duration_ms: s.duration_ms,
                     duration_text: s.duration_text.clone(),
+                    level_duration: s
+                        .duration_ms
+                        .and_then(|_| parse_level_duration(s.duration_text.as_deref())),
                     illusion: s.illusion,
                     nature,
                     category: category_of(

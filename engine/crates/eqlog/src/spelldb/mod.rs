@@ -20,6 +20,8 @@ mod overlay;
 mod passes;
 
 pub use overlay::BASELINE_JSON as MESSAGE_OVERLAY_BASELINE_JSON;
+/// The one reader of a wiki duration string, for the fold's level-formula reading of the same text.
+pub use passes::parse_duration_ms;
 pub use passes::SIDECAR_JSON as SPELL_OVERLAY_JSON;
 
 pub use overlay::derive_landing_corrections;
