@@ -144,6 +144,18 @@ function pagesMet(met: Met, pages: readonly CatalogMob[]): { met: Met; page: Cat
   return plain === undefined ? [] : [{ met, page: plain }]
 }
 
+/**
+ * A met name with a plain page titled by it is that page's, never also another plain page whose
+ * `|name` says it (the page A cave bat says `|name = a giant cave bat`; Guard Ezrothe says Guard
+ * Notzxatl): met as `a giant cave bat`, the row is A giant cave bat's, in its zone or placed
+ * nowhere (owner's errors.log, 2026-12-05: both pages made a row of that one name). Zone-titled
+ * pages stay, each its own row; a name no page is titled by keeps every page that names it.
+ */
+function ownPages(key: string, pages: readonly CatalogMob[]): readonly CatalogMob[] {
+  const own = pages.filter((p) => !QUALIFIED.test(p.page) && mobKey(p.page) === key)
+  return own.length === 0 ? pages : pages.filter((p) => QUALIFIED.test(p.page) || own.includes(p))
+}
+
 /** One met spelling's row for a page, before it is named: its tallies, its times, its zones. */
 function metRow(met: Met, page: string, n: number): GapRow {
   return {
@@ -170,7 +182,7 @@ export function imageGaps(kills: KillMap, loot: readonly LootEvent[], catalog: r
   const byPage = new Map<string, { row: GapRow; page: CatalogMob }>()
   const named = new Map<string, string>()
   for (const [key, seen] of metMobs(kills, loot, cons)) {
-    for (const { met, page } of pagesMet(seen, imageless.get(key) ?? [])) {
+    for (const { met, page } of pagesMet(seen, ownPages(key, imageless.get(key) ?? []))) {
       if ([page.page, page.name].map(mobKey).includes(key)) named.set(page.page, met.name)
       const n = Math.max(met.kills, met.loots, met.cons)
       if ((byPage.get(page.page)?.row.count ?? -1) >= n) continue
@@ -178,7 +190,27 @@ export function imageGaps(kills: KillMap, loot: readonly LootEvent[], catalog: r
     }
   }
   const rows = [...byPage].map(([title, { row, page }]) => ({ ...row, ...imageNames(named.get(title) ?? row.name, page) }))
-  return rows.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+  return onePerName(rows).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+}
+
+/**
+ * One row per NAME as well, the table's and the Wiki Gaps overlay's key (the owner's errors.log,
+ * 2026-12-05: `a giant cave bat`, `Guard Notzxatl`, `an ice goblin scout` twice each in the
+ * overlay's top ten). `ownPages` keeps a met name off another mob's page; what is left is two pages
+ * titled alike (`Innoruuk's Chosen` and `Innoruuk`s Chosen`) or two that only name it. The page
+ * titled by the name stands, then the one spelled as the name, then the busier, then A to Z.
+ */
+function onePerName(rows: readonly GapRow[]): GapRow[] {
+  const titled = (r: GapRow): boolean => r.page !== undefined && mobKey(r.page) === mobKey(r.name)
+  const spelled = (r: GapRow): boolean => r.page?.toLowerCase() === r.name.toLowerCase()
+  const before = (a: GapRow, b: GapRow): boolean =>
+    (Number(titled(b)) - Number(titled(a)) || Number(spelled(b)) - Number(spelled(a)) || b.count - a.count || (a.page ?? '').localeCompare(b.page ?? '')) < 0
+  const best = new Map<string, GapRow>()
+  for (const r of rows) {
+    const had = best.get(mobKey(r.name))
+    if (had === undefined || before(r, had)) best.set(mobKey(r.name), r)
+  }
+  return [...best.values()]
 }
 
 /** An image row's page title when the row is named otherwise (`A lizard man scout` beside `a lizardman scout`). */
