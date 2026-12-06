@@ -7,7 +7,7 @@ Node on PATH (`export PATH="/c/Program Files/nodejs:$PATH"` on this machine).
 
 | Script | `npm run` | What it does |
 | --- | --- | --- |
-| `gen-icon.mts` | `gen:icon` | Generates `build/icon.png` + `build/icon.ico` (dark panel + gold "EQ" mark) with zero deps. Re-run after editing the glyph. |
+| `gen-icon.mts` | `gen:icon` | Draws every icon file from the logo's SVGs in `build/logo/` (the Waypoint Compass; the Wayfinder Lantern kept beside it): `build/icon.png`, `build/icon.ico` (exe, installer, main window), `build/tray.ico` (one frame per display scale), `site/assets/icon.png` and `favicon.ico`. Rasterised by Chromium through Electron (`gen-icon.electron.mjs`), no new dependency. Swapping the mark is its one `MARK` line plus a re-run. |
 | `fetch-packs.mts` | `fetch:packs` | Downloads the shipped voice pack (`alan-rickman`, pinned tag — see `src/main/data/defaultPacks.ts`) into `resources/soundpacks/`, converting the source `openpeon.json` to our `manifest.json` shape. **The audio is gitignored** (it stays out of the public repo) — run this after a fresh clone before `npm run dist`. Idempotent: only missing/empty files are re-downloaded. |
 | `scrape-posky.ts` / `scrape-bosses.ts` | `scrape:posky` / `scrape:bosses` | Refresh quest / raid-target data (offline, committed output). |
 | `scrape-spells.ts --offline` | `scrape:spells -- --offline` | Re-parse the committed spell page cache into `spells.json` with zero wiki requests, after a parser change. Needs the page titles a real run records in `sources/cache/spells/index.json`. |

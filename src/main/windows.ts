@@ -21,6 +21,9 @@
 
 import { BrowserWindow, shell } from 'electron'
 import { join } from 'path'
+// The logo (scripts/gen-icon.mts) as an .ico PATH: Windows takes the frame the title, Alt+Tab and the
+// taskbar each need. A packaged exe carries the same file; this also gives the dev app the mark.
+import appIconAsset from '../../build/icon.ico?asset'
 import { IPC } from '../shared/ipc'
 // The mouse's Back button (JOS-201). Its own module, and never installed per-overlay — the
 // scope argument (window-scoped, focused-only, no forward, no global hook) lives in its header.
@@ -392,6 +395,7 @@ export function createMainWindow(): void {
     // backgroundColor + min sizes + bounds so the rest of the window UX is intact.
     frame: false,
     title: 'EQ Legends Companion CE',
+    icon: appIconAsset,
     backgroundColor: '#0f1115',
     webPreferences: {
       ...WEB_PREFERENCES(join(__dirname, '../preload/index.js')),

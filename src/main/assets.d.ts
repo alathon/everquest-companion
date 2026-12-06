@@ -16,6 +16,13 @@ declare module '*.png?asset' {
   export default src
 }
 
+// The logo's .ico files (build/icon.ico for the main window, build/tray.ico for the tray): handed
+// to Electron as a PATH, so Windows picks the frame for the display's scale (scripts/gen-icon.mts).
+declare module '*.ico?asset' {
+  const src: string
+  export default src
+}
+
 // The big committed corpora (data/corpusAssets.ts, efficiency review 2026-12-03): emitted beside
 // the bundle the same way and read as files on first use (data/corpusFiles.ts).
 declare module '*.json?asset' {

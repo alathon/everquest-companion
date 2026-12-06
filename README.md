@@ -1,3 +1,5 @@
+<p align="center"><img src="build/icon.png" width="112" height="112" alt="The Community Edition's logo: a gold compass rose on a round navy badge"></p>
+
 # EQ Legends Companion: Community Edition
 
 [![Latest release](https://img.shields.io/github/v/release/kaltinril/everquest-companion?label=release&color=d4a017)](https://github.com/kaltinril/everquest-companion/releases/latest)
@@ -36,9 +38,10 @@ file unless you ask it to, in one of two ways:
 If you turned off logging, the app simply has nothing to show.
 
 This project began as a fork of [**EQ Legends Companion**](https://github.com/jmoyers/everquest-companion)
-by **Josh Moyers**. He built the app and its engine, and the credit for that is his. He is no
-longer active on it, so this repo runs the app as its own project, with its own releases, its own
-issue tracker and its own direction.
+by **Josh Moyers**. He built the app and its engine, the credit for that is his, and so is the
+copyright on the original app (© 2026 Josh Moyers). He is no longer active on it, so this repo
+runs the app as its own project, with its own releases, its own issue tracker and its own
+direction.
 
 ## What it does
 
@@ -231,14 +234,19 @@ taken in. Read these in order:
 
 The fork's own work is MIT: see [`licenses/LICENSE-MIT`](licenses/LICENSE-MIT). The original code by Josh Moyers
 stays under his FSL-1.1-MIT (Functional Source License, converting to MIT two years after each
-version, about August-September 2028): see [`LICENSE`](LICENSE), Copyright (c) 2026 Josh Moyers.
+version, about August-September 2028): see [`LICENSE`](LICENSE), Copyright © 2026 Josh Moyers.
 [`licenses/LICENSING.md`](licenses/LICENSING.md) explains which code is under which, and how to tell.
 
 ## Thanks
 
-**Josh Moyers** wrote the original app, EQ Legends Companion, and its engine:
+EQ Legends Companion was created by **Josh Moyers**. The original app and its code, engine
+included, are his work, and he holds the copyright on them (© 2026 Josh Moyers, FSL-1.1-MIT):
 [jmoyers/everquest-companion](https://github.com/jmoyers/everquest-companion). That repo is no
-longer updated (its last release is v1.16.0).
+longer updated (its last release is v1.16.0). This Community Edition builds on his work and is
+maintained by Kaltinril and contributors. It would not exist without him. Thank you, Josh.
+
+The compass logo is the Community Edition's own; it took the place of the original app's "EQC"
+tile.
 
 The item icons and raid-boss portraits this app draws come from two volunteer-run EverQuest wikis:
 [**wiki.project1999.com**](https://wiki.project1999.com/) (boss portraits) and
