@@ -1576,6 +1576,10 @@ Traps
   time it was made and clears when the wiki data's `scrapedAt` is later (owner, 2026-10-25: "it
   should go off TIME"; a bare-day mark from before compares by day); never on the row's absence.
   `useDoneMarks(GAPS_DATA_STAMP)`: the call is in `useGapsList.ts`. A faction, drop or image chip opens the catalog page title picked by zone (`shared/gapMobPage.ts`).
+- Images: one row per NAME (2026-12-05, `gapImages.ts ownPages`/`onePerName`): a met name with a plain
+  page titled by it never also takes another plain page whose `|name` says it (A cave bat says `a giant
+  cave bat`; Guard Ezrothe says Guard Notzxatl). Before, both made a row of one name: the Wiki Gaps
+  overlay drew it twice (duplicate React key `image:<mob>`) and the tab hid it behind `uniqueKeys`.
 - Held now (C6, `shared/gapHeld.ts`): the last `/outputfile inventory` export through
   `useGearOwnership`, plus kept loot since (`computeHeldCountsAfter`), less destroys since; no
   export, no claim (a loot line cannot tell a copy held from one sold). Items domain only.
@@ -2619,6 +2623,24 @@ Laws
   no danger shape. A kill's
   mob hits are `from: 'mob'` and are never compared with a reading. A change no rule ties to one step
   stays on `QuestEntry.factions` only. `up` is the contract's direction, not a flag: `false` is written.
+- A spawn tip the page states for an NPC a step meets is that step's `note` (2026-12-05, owner via the coordinator:
+  Lord Grimrot's "3.2-hour spawn ... non-respawning instance during daytime between 6am and 6pm ... /time" reached no
+  step). `questSpawnNotes.ts`, by rule, on the FINAL steps (rule-read and overridden), before misspelt names are
+  written as our record's; skipped for the review's corpus (`spawnNotes: false`, so no reading is compared against
+  it). A spawn fact is a prose sentence (no dialogue, receipt, table or "You say" line; no first person; none that
+  opens with an act a step makes; no lead-in) holding a closed list: spawn / respawn / despawn / repop, placeholder /
+  PH, instance, `/time`, day or night, a clock time, rare spawn, timer. It is about the NPC that is the FIRST step NPC
+  (or linked NPC page) the sentence names (a possessive before a capitalised name is an item, "Zordak Ragefire's
+  Heart"; three step NPCs or more is a list), or a follow-on in the same line (he / she / it / they, or no name
+  right after a taken sentence) that names no other party (a capitalised name neither the NPC's, a zone's nor a
+  linked item's) and keeps the pronoun's gender. Joined with `joinNotes` on the FIRST step whose NPC it is; a fact
+  a step's text or note on the page already says (seven in ten of its longer words) is left out; the whole note
+  stays within `NOTE_MAX` (questSpawnNotes.ts, read by validate-data), cut only at a clause end that keeps the fact.
+  Never a step; ids and `rulesHash` untouched. Measured 2026-12-05: 241 steps gain a note on 118 pages (214 on AI
+  override steps, 14 checklist, 13 walkthrough; 47 joined to a note already there); `loss` against main_community:
+  128 pages changed, lost 0, step ids gone 0; review `status` and `redecide` unchanged. Spot-check of 15: 14 right,
+  1 a nearby ground spawn's tip on the NPC's step (Solusek's Flower). Known misses: a follow-on whose "he" is someone
+  else with no name to tell (Inert Potion's "before he spawned").
 - A gate whose line names no faction is named on the FINAL details, after any override and the kill hits
   (`questGateFaction.ts`, `withNamedGates` in questPack.ts), each rule only when it gives ONE faction:
   a. the page: a named gate elsewhere on it (a step's or a quest-wide one) or a requirement sentence that
@@ -2786,6 +2808,39 @@ Traps
   the MAIN window while it is open (the tab's own cost, paid once).
 - e2e: `tests/e2e/quest-overlay.e2e.mts` (`EQ_E2E_SHOTS=<dir>` for pictures, via capturePage: a
   hidden overlay window never answers `page.screenshot`).
+
+THE NEXT STEP (owner 2026-12-05, Torrid 8/17: "is it obvious what i need to do next from this?"; branch
+`quest-overlay-next-1205`)
+- `questOverlayTreeView` returns `next` (row, its quest's name when the plan has 2+ quests, `then` when the
+  step it leads to is not drawn): the first row in doing order with no KNOWN lack (Ready's rule: coin and a
+  standing with no dump do not block), This zone applied; Ready and Focus never change which one. It is
+  drawn in a gold box above the quest headers (`NextBox`, questOverlayTreeList.tsx: the same row line with
+  `whole` words, its note on its face, 3 lines) and left out of its quest's list.
+- The list is flat (`level` 0 everywhere; the stepped-in indent said "levels of feeders", which the numbers
+  now carry) and numbered per quest (`num`, testid `quest-overlay-num`; a row ticked here a moment ago stays
+  struck and unnumbered). A "then" line stays only when the
+  step it names is not drawn (held back by Ready / Focus / This zone); a repeat only when the step is drawn
+  under ANOTHER quest. The loud stripe stays: it is a faction loss or a danger.
+- Tags: `questOverlayLackTag` ("first: <verb>" from `QuestLack.first`, "need: <item>", "spawn first", "needs
+  <faction> <standing>", " +N") replaces "lacks N", on its own small line under the step's words (in the
+  right end it cut the words to "Give Dark..."); nothing while a SHORT "x of N in hand" / count already says it.
+  `questOverlayUnknownWord` ("faction?" / "coin?") replaces the bare "?". The in-hand count is in the short
+  colour while x < N.
+- `QuestLack.first`: a kid with no item of its own (a hand-in, an action line) carries its verb
+  (questReady.ts `questKidLack`); `label` is unchanged (the tab's focus block reads it).
+- Data side (the tab too): questStepRole.ts `questReadFold` (a read line is advice unless `questReadRequired`:
+  the line says must / required / in order to, or a later step that hands the item over says "clicked
+  <item>"); questStepTree.ts `linkGiveThenKill` (a kill waits on the latest earlier hand-in to its NPC in its
+  part; "OPTIONAL" / "OR" lines order nothing; an order edge of count 0, so no need is doubled) and
+  `lootAfterKill` returning the run of "Loot ..." lines (the loots after the first wait with count 0);
+  questGraphView.ts `questBringSplit` counts a hand-in that handed an item back as that item's producer
+  (Luxio's four: "2 of 4 in hand").
+- Trap: an order edge must be count 0 (`addEdge(to, from, 0, false)`): needs multiply down parent edges
+  (`multiplyNeeds`), and a count-1 edge made "Dark Reaver 1 / 2" and "Kill Lord Grimrot ×2".
+- Not seen by the app: a right-click. The log does show the item's text ("As you stare into the fading
+  embers within your palm, ..."); reading it to tick a required read is open (owner question, 2026-12-05).
+- Tests: `tests/questsOverlayNext.test.mts` (shipped data, the owner's state; ids and ticks moved: 0);
+  e2e `tests/e2e/quest-overlay-next.e2e.mts` (pictures with `EQ_E2E_SHOTS`).
 
 Copy a waypoint (owner 2026-12-03, branch `quest-way-1203`; requirements/quests.md)
 - The publisher sets each row's `way` (`shared/quests/questWay.ts withQuestOverlayWays`, after the hops):
@@ -6735,6 +6790,11 @@ test that failed before the fix.
   minute with slow reads also appends the engine's `perf.snapshot turns` (busy stretches of the
   ingest thread, slow ones by phase; the minute's state save counts as `tick`). The perf panel does
   not draw `turns` yet.
+- Each engine stretch of 1 s or more is its own slow-reads.log line at its own time (2026-12-05,
+  `ingest/turns.rs Noted`, `perf.snapshot turns.noted`, the newest 8): the widest phase, each phase's
+  ms, lines the drain read, bytes the state save wrote (`savedWeight`; the schema forbids a `bytes`
+  name), asks answered and the slowest named (`module.snapshot (gaps)`). Main asks `perf.snapshot`
+  every minute now (`startSlowReadLog`) and writes only stretches newer than the last written.
 - Perf HUD CPU% is a share of the WHOLE PC: Electron divides `percentCPUUsage` by the logical core
   count (measured 2026-12-04: a 770 ms main block in 2.6 s read 1.8% on 16 cores). Main's row can
   never pass 100 / cores, so a low figure never clears the app. Who held the loop is the panel's

@@ -60,12 +60,33 @@ export function takeOuts(picks: readonly PetPick[], worn: readonly PetWornRow[])
   return worn.filter((w) => w.candidate === null || !kept.has(w.candidate.id))
 }
 
+/** An owned gem offered for a swap: `copies` of it sit in that one place. */
+export type ProcSwapGem = OwnedProcGem & { copies: number }
+
 /** A weapon whose proc the pet cannot fire, and the owned gems it can, best first. */
 export interface ProcSwap {
+  /** the hand: one weapon in both hands is two swaps */
+  slot: EquipSlot
   weapon: string
   proc: string
   needs: number
-  gems: OwnedProcGem[]
+  gems: ProcSwapGem[]
+}
+
+/**
+ * Copies of one gem in one place are one line, `x2` (the owner's errors.log, 2026-12-05: two
+ * Earthshaker in Exaltations storage drew two identical lines under one key). Kept in the order
+ * given, so the first copy (a spare before one in use) speaks for the place.
+ */
+export function gemsByPlace(gems: readonly OwnedProcGem[]): ProcSwapGem[] {
+  const byPlace = new Map<string, ProcSwapGem>()
+  for (const g of gems) {
+    const key = `${g.name}\n${g.location}`
+    const had = byPlace.get(key)
+    if (had === undefined) byPlace.set(key, { ...g, copies: 1 })
+    else had.copies++
+  }
+  return [...byPlace.values()]
 }
 
 export function procSwaps(picks: readonly PetPick[], gems: readonly OwnedProcGem[], petLevel: number | null, worthOf: ProcWorthOf): ProcSwap[] {
@@ -74,7 +95,7 @@ export function procSwaps(picks: readonly PetPick[], gems: readonly OwnedProcGem
   for (const p of picks) {
     const proc = p.cand.proc
     if (proc === null || !procTooHigh(proc, petLevel) || (p.slot !== 'PRIMARY' && p.slot !== 'SECONDARY')) continue
-    out.push({ weapon: p.cand.label, proc: proc.effect, needs: proc.reqLevel ?? 0, gems: procSwapsFor(gems, petLevel, worthOf).slice(0, 5) })
+    out.push({ slot: p.slot, weapon: p.cand.label, proc: proc.effect, needs: proc.reqLevel ?? 0, gems: gemsByPlace(procSwapsFor(gems, petLevel, worthOf)).slice(0, 5) })
   }
   return out
 }

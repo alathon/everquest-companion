@@ -37,6 +37,7 @@ import {
   batchSpacingMs,
   drainOnce,
   hourlyOf,
+  IDLE_RECHECK_MS,
   newStatusCache,
   readyEvents,
   sendMsLeft,
@@ -48,10 +49,11 @@ import {
   type IdleMark
 } from './drain'
 import { moveCount } from '../gapSourceMoves'
-import { KILL_ID_PREFIX, LIMITS, obsEvents, type ObsEvent, type LootRowIn } from './events'
+import { KILL_ID_PREFIX, LIMITS, type ObsEvent, type LootRowIn } from './events'
+import { createEventCache } from './eventCache'
 import { killedMobKeys, killRows } from './killRows'
 import { createTitleResolver, type TitleResolver } from './titles'
-import { loadState, saveState, type ObsState } from './state'
+import { loadStateAndMark, saveState, saveStep, type DiskMark, type ObsState } from './state'
 
 /** Sessions that stopped on an assertion start fresh at the next launch: a lapsed session, not a fault. */
 const LAUNCH_CLEARS = new Set(['assertuserfailed', 'assertnameduserfailed'])
@@ -60,6 +62,8 @@ const client = createObsClient({ fetch: (url, init) => globalThis.fetch(url, ini
 const cache = newStatusCache()
 let file: string | null = null
 let state: ObsState | null = null
+/** What the files on disk hold of `state` (state.ts `DiskMark`). */
+let onDisk: DiskMark | null = null
 let loop: DrainLoop | null = null
 let running = false
 /** Manual mode: a Send press is working through what was waiting. */
@@ -68,16 +72,30 @@ let pushing = false
 function st(): ObsState {
   if (state === null) {
     file = join(app.getPath('userData'), 'wiki-observations.json')
-    state = loadState(file)
+    const loaded = loadStateAndMark(file)
+    state = loaded.state
+    onDisk = loaded.mark
     if (state.stopped !== null && LAUNCH_CLEARS.has(state.stopped.code)) state.stopped = null
   }
   return state
 }
 
+/** The whole state written: a player's action (sign-in, mode, forget) or a newly proved name. */
 function save(): void {
   if (file === null || state === null) return
   try {
-    saveState(file, state)
+    onDisk = saveState(file, state)
+  } catch (err) {
+    logWarn('[drop observations] could not save wiki-observations.json:', err instanceof Error ? err.message : String(err))
+  }
+}
+
+/** The drain's saves, twice a batch: the new delivered IDs appended and the small step file
+ *  (state.ts, THREE FILES), not the whole multi-megabyte file each time. */
+function saveDrainStep(): void {
+  if (file === null || state === null) return
+  try {
+    onDisk = onDisk === null ? saveState(file, state) : saveStep(file, state, onDisk)
   } catch (err) {
     logWarn('[drop observations] could not save wiki-observations.json:', err instanceof Error ? err.message : String(err))
   }
@@ -139,6 +157,10 @@ async function readKills(): Promise<ReturnType<typeof killRows>> {
   return killRows(progression?.state ?? null, killedMobKeys(kills?.state ?? null))
 }
 
+/** The events built so far, extended only by the rows a read adds (eventCache.ts): a full build of
+ *  the owner's history held main about 1.2 s, once per batch (2026-12-05). */
+const eventCache = createEventCache()
+
 /** Every sendable event in the loot and kills the engine serves, newest first; null when the loot
  *  cannot be read (kills that cannot be read are simply none this time). */
 async function readEvents(): Promise<ObsEvent[] | null> {
@@ -149,17 +171,35 @@ async function readEvents(): Promise<ObsEvent[] | null> {
   const rows = (snap.state as unknown[]).filter(isRow)
   const kills = await readKills()
   const ctx = { server: ch.server, character: ch.name, players: await playerNames(), now: Date.now(), titles: titleResolver(), catalogVersion: catalogVersion() }
-  return obsEvents(rows, ctx, kills)
+  return eventCache.events(rows, ctx, kills)
 }
 
-/** The card asks for its status every few seconds while it is open; the loot is read once per window. */
-const EVENTS_TTL_MS = 10_000
-let eventsMemo: { at: number; events: ObsEvent[] | null } | null = null
+/** The modules a new event can come from without its cursor moving nothing else would (drain.ts
+ *  `IdleMark`): the loot rows, the kills list a credited kill is checked against, and the roster
+ *  whose members are never named. `progression` moves every second of play and is left out. */
+const EVENT_CURSORS = [LOOT_MODULE, 'kills', 'roster']
 
-async function currentEvents(maxAgeMs = 0): Promise<ObsEvent[] | null> {
-  if (eventsMemo !== null && Date.now() - eventsMemo.at < maxAgeMs) return eventsMemo.events
+/** What the events depend on that a cursor tells: the event cursors and the attached character. */
+function readKey(): string {
+  const ch = getActiveCharacter()
+  return `${String(moveCount(EVENT_CURSORS))}\n${ch === null ? '' : `${ch.name}\t${ch.server}`}`
+}
+
+/**
+ * The last events read and the cursors they were read at. The drain's step and the card's status
+ * (the title-bar item asks every 30 s, the open card every 5 s) answer from it while no event cursor
+ * has moved; until 2026-12-05 the status read the ledger again on a 10 s memo, with nothing waiting
+ * too. Read again every IDLE_RECHECK_MS regardless, for drain.ts `IdleMark`'s reasons (a cursor
+ * missed while the engine restarts, a credited kill a beat after its cursor, the history switch).
+ */
+let eventsMemo: { at: number; key: string; events: ObsEvent[] } | null = null
+
+async function currentEvents(): Promise<ObsEvent[] | null> {
+  // Taken BEFORE the read: a cursor that moves during it makes the next key differ, never hides.
+  const key = readKey()
+  if (eventsMemo !== null && eventsMemo.key === key && Date.now() - eventsMemo.at < IDLE_RECHECK_MS) return eventsMemo.events
   const events = await readEvents()
-  eventsMemo = { at: Date.now(), events }
+  eventsMemo = events === null ? null : { at: Date.now(), key, events }
   return events
 }
 
@@ -200,17 +240,12 @@ const RUN_ENDS = new Set<DrainOutcome>(['idle', 'stopped', 'no-data', 'off'])
 
 const modeOf = (s: ObsState): DropObsMode => (!s.enabled ? 'off' : s.manual ? 'manual' : 'background')
 
-/** The modules a new event can come from without its cursor moving nothing else would (drain.ts
- *  `IdleMark`): the loot rows, the kills list a credited kill is checked against, and the roster
- *  whose members are never named. `progression` moves every second of play and is left out. */
-const EVENT_CURSORS = [LOOT_MODULE, 'kills', 'roster']
 /** The last step that found nothing ready (drain.ts `stillIdle`). */
 let idleMark: IdleMark | null = null
 
 /** What an idle step read, as one string: the cursors, the character and what is booked. */
 function idleKey(s: ObsState): string {
-  const ch = getActiveCharacter()
-  return [moveCount(EVENT_CURSORS), ch === null ? '' : `${ch.name}\t${ch.server}`, s.delivered.length, Object.keys(s.kept).length].join('\n')
+  return [readKey(), s.delivered.length, Object.keys(s.kept).length].join('\n')
 }
 
 async function tick(): Promise<void> {
@@ -236,7 +271,7 @@ async function tick(): Promise<void> {
 async function step(s: ObsState, key: string | null): Promise<void> {
   const events = s.inFlight === null ? await currentEvents() : []
   const nothingReady = key !== null && events !== null && readyEvents(s, events).length === 0
-  const deps: DrainDeps = { state: s, save, client, events: () => events, credentials, clientVersion: clientVersion(), now: Date.now, cache }
+  const deps: DrainDeps = { state: s, save: saveDrainStep, client, events: () => events, credentials, clientVersion: clientVersion(), now: Date.now, cache }
   const before = { delivered: s.delivered.length, kept: Object.keys(s.kept).length }
   const outcome = await drainOnce(deps)
   idleMark = nothingReady && outcome === 'idle' ? { key, at: Date.now() } : null
@@ -281,7 +316,7 @@ function counts(s: ObsState, events: ObsEvent[] | null): Pick<DropObsStatus, 're
 
 export async function dropObsStatus(): Promise<DropObsStatus> {
   const s = st()
-  const events = await currentEvents(EVENTS_TTL_MS)
+  const events = await currentEvents()
   const counted = counts(s, events)
   return {
     mode: modeOf(s),

@@ -23,7 +23,8 @@ const steps = [
   step({ id: 'lead', part: 'Pious', kind: 'other', text: 'Quest for the Soulfire first, ending with...' }),
   step({ id: 'hayle', part: 'Pious', kind: 'kill', text: 'Kill Hayle for the Soul', npc: 'Brother Hayle', receives: ['Soul of the Pious'] }),
   step({ id: 'click', part: 'Pious', kind: 'other', text: 'Right-click the Soul of the Pious to get the text.' }),
-  step({ id: 'grim', part: 'Scythe', kind: 'give', text: 'Give Lord Grimrot the Soul', npc: 'Lord Grimrot', gives: [{ item: 'Soul of the Pious' }] }),
+  // "the clicked Soul": the page makes the read above required, so it stays an action line (questReadFold)
+  step({ id: 'grim', part: 'Scythe', kind: 'give', text: 'Give Lord Grimrot the clicked Soul of the Pious', npc: 'Lord Grimrot', gives: [{ item: 'Soul of the Pious' }] }),
   step({ id: 'back', part: 'Scythe', kind: 'other', text: 'Right-click the Soul he hands you back - make sure it has no text; if it does, your turn-in did not work !' }),
   step({ id: 'kgrim', part: 'Scythe', kind: 'kill', text: 'Kill Lord Grimrot', npc: 'Lord Grimrot' }),
   step({ id: 'scythe', part: 'Scythe', kind: 'loot', text: 'Loot Pestilence Scythe', receives: ['Pestilence Scythe'] }),
@@ -32,7 +33,7 @@ const steps = [
   step({ id: 'invis', part: 'Virtuous', kind: 'other', text: 'Invis and run up to the Windmill on Island 4' }),
   step({ id: 'inte', part: 'Virtuous', kind: 'kill', text: 'Kill Inte Akera', npc: 'Inte Akera', receives: ['Soul of the Virtuous'] }),
   step({ id: 'clickv', part: 'Virtuous', kind: 'other', text: 'Right-click the Soul of the Virtuous to get the text.' }),
-  step({ id: 'luxio', part: 'Final', kind: 'give', text: 'Give Luxio the souls', npc: 'Luxio Nulsis', gives: [{ item: 'Soul of the Pious' }, { item: 'Soul of the Virtuous' }, { item: 'Pestilence Scythe' }], receives: ['Torrid Corruptor'] })
+  step({ id: 'luxio', part: 'Final', kind: 'give', text: 'Give Luxio the souls, the clicked Soul of the Virtuous too', npc: 'Luxio Nulsis', gives: [{ item: 'Soul of the Pious' }, { item: 'Soul of the Virtuous' }, { item: 'Pestilence Scythe' }], receives: ['Torrid Corruptor'] })
 ]
 const q = entry(Q, { giver: 'Luxio Nulsis', rewards: [{ name: 'Torrid Corruptor' }] })
 const graph = (s = steps) => buildQuestGraph(input([q], { details: { [Q]: detailWith(s) } }))
@@ -56,8 +57,9 @@ test('an action line sits after the step before it and before the next one of it
   assert.deepEqual(parentsOf(g, key('click')), [key('grim')])
   assert.ok(must(g.byKey, key('grim')).kids.includes('i:soul of the pious'))
   // "Kill Lord Grimrot", then "Loot Pestilence Scythe" naming no NPC: the loot is that kill's
-  assert.deepEqual(parentsOf(g, key('back')), [key('kgrim')])
   assert.deepEqual(parentsOf(g, key('kgrim')), ['i:pestilence scythe'])
+  // the kill waits on the hand-in to the same NPC just before it (owner 2026-12-05, linkGiveThenKill)
+  assert.ok(must(g.byKey, key('kgrim')).kids.includes(key('grim')))
 })
 
 test('an advice line is no step: its words are the quiet note of a step beside it, and the counts follow', () => {
@@ -66,14 +68,12 @@ test('an advice line is no step: its words are the quiet note of a step beside i
   assert.equal(g.byKey.has(key('lead')), false)
   assert.equal(must(g.byKey, key('dason')).note, 'Make sure you are keyed up to Island 4')
   assert.equal(must(g.byKey, 'i:soul of the pious').note, 'Quest for the Soulfire first, ending with...')
-  // the split line keeps its node key (the tick key), its words are the act, the advice its note
-  const back = must(g.byKey, key('back'))
-  assert.equal(back.text, 'Right-click the Soul he hands you back')
-  assert.equal(back.note, 'Make sure it has no text; if it does, your turn-in did not work!')
-  assert.deepEqual(back.step, { page: Q, id: 'back' })
-  // "N of M steps done" counts nodes: the two advice lines are not among them
+  // the hand-back check only reads the item: the note of the hand-in that handed it back (owner 2026-12-05)
+  assert.equal(g.byKey.has(key('back')), false)
+  assert.equal(must(g.byKey, key('grim')).note, 'Right-click the Soul he hands you back - make sure it has no text; if it does, your turn-in did not work!')
+  // "N of M steps done" counts nodes: the three advice lines are not among them
   assert.equal(questStepCount(g).total, g.nodes.length)
-  assert.equal(g.nodes.filter((n) => n.kind === 'other').length, 4)
+  assert.equal(g.nodes.filter((n) => n.kind === 'other').length, 3)
   assert.ok(!g.nodes.some((n) => n.text?.startsWith('Make sure')))
 })
 

@@ -60,3 +60,11 @@ test('the same says joined another way, and the same page line with its NPC as o
   const moved: QuestDetail = { steps: [{ ...talk, say: 'what doll; I will find it' }, { ...fixed, id: 'g2', npc: 'Guard Willia' }] }
   assert.ok(questLoss({ [PAGE]: base }, { [PAGE]: moved }, QUESTS).pages[0].lost.some((l) => l.startsWith('a step: give Indarra')), 'another line to another NPC still counts')
 })
+
+test('a bare line still on the page (its id) is no step that went, whatever its note now says', () => {
+  const bare = step('b', { kind: 'other', text: 'Wait for the boat', note: 'at night' })
+  const r = questLoss({ [PAGE]: { steps: [bare, give] } }, { [PAGE]: { steps: [{ ...bare, note: 'at night. It spawns every 3 hours.' }, give] } }, QUESTS)
+  assert.equal(r.changed, 1)
+  assert.deepEqual(r.kept, {})
+  assert.deepEqual(r.pages, [])
+})
