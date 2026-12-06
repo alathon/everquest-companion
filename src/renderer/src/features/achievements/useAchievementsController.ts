@@ -8,6 +8,7 @@
 // box that does nothing.
 
 import { useCallback, useDeferredValue, useMemo, useState } from 'react'
+import { useHistoryState } from '../../lib/useViewHistory'
 import {
   EVERYTHING,
   bookIndex,
@@ -139,7 +140,8 @@ function useChoices(): Pick<
   | 'onZoneOnly'
 > & { scope: Scope; onScope: (scope: Scope) => void } {
   const [scope, setScope] = useState(() => loadScope())
-  const [query, setQuery] = useState('')
+  // the search rides the history entry a link leaves (lib/viewHistory.ts); the choices beside it are stored
+  const [query, setQuery] = useHistoryState('slayer', 'query', '')
   const [open, setOpen] = useState(() => loadShown(SHOW_OPEN_KEY))
   const [complete, setComplete] = useState(() => loadShown(SHOW_COMPLETE_KEY))
   const [sort, setSort] = useState(() => loadSort())
@@ -192,7 +194,7 @@ export function useAchievementsController(props: SlayerViewProps): AchievementsC
   const choices = useChoices()
   const { open, complete, sort, zoneOnly } = choices
   // Not stored: a list that opens on "only what is checked" would read as empty next session.
-  const [pickedOnly, setPickedOnly] = useState(false)
+  const [pickedOnly, setPickedOnly] = useHistoryState('slayer', 'pickedOnly', false)
   // THE QUERY IS DEFERRED (owner ask, 2026-10-11: no lag): the box echoes the keystroke at once,
   // and the list follows on the render React fits in after it.
   const query = useDeferredValue(choices.query)

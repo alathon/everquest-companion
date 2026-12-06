@@ -16,7 +16,7 @@
 // shared/tradeskillHistory.ts, the guide's route shared/tradeskillGuide.ts; this file holds the
 // controls and passes their values in.
 
-import { type JSX, useCallback, useDeferredValue, useMemo, useRef, useState } from 'react'
+import { type JSX, useCallback, useDeferredValue, useMemo, useState } from 'react'
 import { Box, Button, FormControlLabel, Stack, Switch, Tab, Tabs, Typography } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { SKILLS_MODULE } from '@shared/skills'
@@ -54,7 +54,7 @@ import { SkillGearPanel } from './SkillGearPanel'
 import { useCrafting, useGuides, useHeld, useSkillLevels, type SkillLevels } from './tradeskillData'
 import { useBenchMemory, useHideTrivial, type BenchMemory, type BenchTab } from './tradeskillMemory'
 
-/** What Back restores (lib/navReturn): the workbench that was open and where its table stood. */
+/** What Back restores (the history part `return`, lib/viewHistory.ts): the workbench that was open and where its table stood. */
 export interface BenchReturn {
   tradeskill: Tradeskill
   scrollTop: number
@@ -202,11 +202,10 @@ interface RecipesProps {
   memory: BenchMemory
   setMemory: (next: BenchMemory) => void
   restoreTop: number | null
-  parkOnLeave: () => boolean
 }
 
 /** The recipes tab: the search and the switch, the picked recipe in full, and the recipe book under it. */
-function RecipesTab({ tradeskill, level, ready, facts, memory, setMemory, restoreTop, parkOnLeave }: RecipesProps): JSX.Element {
+function RecipesTab({ tradeskill, level, ready, facts, memory, setMemory, restoreTop }: RecipesProps): JSX.Element {
   const { index, held, eraOnly, craft, money } = facts
   const [hideTrivial, setHideTrivial] = useHideTrivial()
   // The search text is deferred, the Bazaar's way, so typing never waits on the list.
@@ -259,7 +258,6 @@ function RecipesTab({ tradeskill, level, ready, facts, memory, setMemory, restor
           ready={ready}
           restoreTop={restoreTop}
           parkAs={parkAs}
-          parkOnLeave={parkOnLeave}
           log={log}
           makeable={filters.makeable}
         />
@@ -286,13 +284,9 @@ export function Workbench({ tradeskill, index, eraOnly, onHome, restoreTop }: Wo
   const level = tradeskillLevel(levels.rows, tradeskill)
   const facts = useMemo((): BenchFacts => ({ index, held, eraOnly, craft, money, guides }), [index, held, eraOnly, craft, money, guides])
   const history = useMemo(() => skillHistory(craft, index, tradeskill), [craft, index, tradeskill])
-  // Back's scroll position belongs to the table as the reader left it: a change of tab drops it,
-  // and the table's unmount then parks nothing over what another tab left in the one Back slot.
+  // Back's scroll position belongs to the table as the reader left it: a change of tab drops it.
   const [restore, setRestore] = useState(restoreTop)
-  const awayFromRecipes = useRef(false)
-  const parkOnLeave = useCallback(() => !awayFromRecipes.current, [])
   const show = (next: BenchMemory): void => {
-    awayFromRecipes.current = next.tab !== 'recipes'
     setRestore(null)
     setMemory(next)
   }
@@ -321,7 +315,6 @@ export function Workbench({ tradeskill, index, eraOnly, onHome, restoreTop }: Wo
           memory={memory}
           setMemory={setMemory}
           restoreTop={restore}
-          parkOnLeave={parkOnLeave}
         />
       )}
       {memory.tab === 'route' && <RoutePanel tradeskill={tradeskill} level={level} ready={levels.served} facts={facts} onOpenRecipe={openRecipe} />}

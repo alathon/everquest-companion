@@ -18,6 +18,7 @@
 // once when the tab mounts and the row it names is scrolled to and marked.
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useHistoryState } from '../../lib/useViewHistory'
 import { factionNameKey } from '@shared/outputs/factions'
 import type { QuestData } from '@shared/types'
 import type { UnlockRef } from '@shared/unlocks/unlockGraph'
@@ -161,13 +162,14 @@ export function useUnlocksController(props: UnlocksViewProps): UnlocksController
   const { book: achievements, readAt, ready } = useAchievementBook()
   const { rows } = useFactionData()
   const [hideOpen, setHideOpen] = useState(() => loadFlag(HIDE_OPEN_KEY))
-  const [focus, setFocus] = useState<UnlockRef | null>(null)
+  // the row a chip asked for rides the history entry a link leaves (lib/viewHistory.ts)
+  const [focus, setFocus] = useHistoryState<UnlockRef | null>('unlocks', 'focus', null)
   // The parked ref is taken once, and StrictMode runs this effect twice in dev: the second run
   // finds the slot empty and must not clear the focus the first run took.
   useEffect(() => {
     const ref = takeUnlockFocus()
     if (ref !== null) setFocus(ref)
-  }, [])
+  }, [setFocus])
 
   const book = useMemo(
     () => (achievements === null ? RULES_BOOK : overlayUnlockBook(RULES_BOOK, unlockBook(achievements))),

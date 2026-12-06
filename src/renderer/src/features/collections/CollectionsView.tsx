@@ -4,7 +4,7 @@
 // not (remembered, for all and per case), with one search over items, pages and chapter rewards.
 // Every count and filter comes from shared/collections/view.ts; this file draws.
 
-import { type JSX, useEffect, useMemo, useState } from 'react'
+import { type JSX, useEffect, useMemo, useRef, useState } from 'react'
 import { Box, Button, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { searchCollections, type CollectionHit } from '@shared/collections/search'
 import { chapterPages, collectionsSummary, type CollectionFilter, type PageView } from '@shared/collections/view'
@@ -14,6 +14,8 @@ import { ChapterList, Legend, PageList, RewardBox, SearchBox } from './Collectio
 import { isCompact, loadCompact, loadLook, saveCompact, saveLook, type CollectionsLook, type CompactPrefs } from './collectionsPrefs'
 import { useCollections } from './useCollections'
 import { CollectionItemOpenContext } from './collectionsOpen'
+// The chapter, the filter, the search and the scroll ride the history entry a link leaves (lib/viewHistory.ts).
+import { useHistoryScroll, useHistoryState } from '../../lib/useViewHistory'
 
 const FILTERS: readonly [CollectionFilter, string][] = [['all', 'All'], ['miss', 'Missing'], ['have', 'Have it'], ['spare', 'Spare copy']]
 const gridSx = { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(318px, 1fr))', gap: 1.75, alignItems: 'start' } as const
@@ -31,11 +33,11 @@ function PageCase({ pv, prefs, onFold }: { pv: PageView; prefs: CompactPrefs; on
 }
 
 function useTabState() {
-  const [chapterId, setChapterId] = useState<number | null>(null)
+  const [chapterId, setChapterId] = useHistoryState<number | null>('collections', 'chapter', null)
   const [look, setLookState] = useState<CollectionsLook>(loadLook)
   const [prefs, setPrefs] = useState<CompactPrefs>(loadCompact)
-  const [filter, setFilter] = useState<CollectionFilter>('all')
-  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useHistoryState<CollectionFilter>('collections', 'filter', 'all')
+  const [query, setQuery] = useHistoryState('collections', 'query', '')
   const [target, setTarget] = useState<CollectionHit | null>(null)
   const setLook = (l: CollectionsLook): void => {
     setLookState(l)
@@ -97,9 +99,11 @@ export default function CollectionsView({ onOpenLoot }: { onOpenLoot?: (item: st
   const pages = useMemo(() => (chapter ? chapterPages(catalogue, chapter.chapter.id, d.held, s.filter) : []), [catalogue, chapter, d.held, s.filter])
   const hits = useMemo(() => searchCollections(catalogue, s.query), [catalogue, s.query])
   useJump(s.target)
+  const scrollRef = useRef<HTMLDivElement>(null)
+  useHistoryScroll('collections', 'scroll', scrollRef, d.ready)
   return (
     <CollectionItemOpenContext.Provider value={onOpenLoot ?? null}>
-    <Box data-testid="collections-view" sx={{ height: '100%', overflow: 'auto', p: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+    <Box ref={scrollRef} data-testid="collections-view" sx={{ height: '100%', overflow: 'auto', p: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'baseline', justifyContent: 'space-between' }}>
         <OutputKindLine kind="inventory" why="Type it in game to mark where you hold each collection item." loadedAt={d.dumpedAt} testId="collections-freshness" />
         <Typography variant="body2" data-testid="collections-figures" sx={{ color: 'text.secondary' }}>

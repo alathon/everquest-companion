@@ -130,6 +130,7 @@ import type { ZoneShort } from '@shared/maps'
 import OutputKindLine from '../../components/OutputKindLine'
 import { type Kept, kept } from '../../lib/kept'
 import { useWindowedRows } from '../../lib/useWindowedRows'
+import { useHistoryScroll } from '../../lib/useViewHistory'
 import GearFilterBar from './GearFilterBar'
 import GearPicker from './GearPickers'
 import GearTable, { ROW_HEIGHT } from './GearTable'
@@ -644,6 +645,9 @@ export default function GearView({ onOpenLoot, onOpenMob, onOpenMapZone }: GearV
   const marks = useSortMarks(wishes.wished, ownership.map)
   const table = useTableRows(rows, state, filters, { sort, deps, chosen: prefs.columns, showDrops: prefs.dropCols, marks })
   const win = useWindowedRows({ count: table.rows.length, rowHeight: ROW_HEIGHT, scrollRef })
+  // The form is remembered for the session (useAreaMemory); where the table stood rides the history
+  // entry a link leaves (lib/viewHistory.ts), so Back from an item's Loot page finds the same row.
+  useHistoryScroll('gear', 'scroll', scrollRef, table.settled)
   const hint = useOwnedHint(ownership)
   // STABLE while the sort is, so `GearHead`'s memo holds across scroll ticks — an inline arrow
   // would hand the header a fresh identity every frame. The base is the sort IN FORCE, not the

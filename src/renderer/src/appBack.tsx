@@ -19,15 +19,23 @@
 // page you arrived at, and popping it would make the Back button undo a layout rather than a
 // journey. If that judgement is ever revisited, it is one `useBackTarget` call — the mechanism is
 // not the argument.
+//
+// THE FORWARD BUTTON (owner, 2026-12-05, requirements/back-navigation.md) is the same arrangement in
+// the other direction: `browser-forward` arrives as its own message, an in-tab trail ahead registers
+// first (the Quests tab's own Forward), and App's `nav.forward` is the slot behind it: the tab the
+// last Back left, as it was left.
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { addTarget, removeTarget, runBack, type BackTarget } from './backTargets'
 
+/** Which of the mouse's two buttons. Forward (2026-12-05) walks the trail ahead a Back leaves (navOrigin.ts). */
+type Direction = 'back' | 'forward'
+
 interface BackRegistry {
-  /** Register a visible Back affordance. Returns its unregister. */
-  push: (run: () => boolean) => () => void
-  /** Fill the "nothing on screen handled it" slot. Returns a reset. */
-  setFallback: (run: () => boolean) => () => void
+  /** Register a visible affordance for one direction. Returns its unregister. */
+  push: (dir: Direction, run: () => boolean) => () => void
+  /** Fill one direction's "nothing on screen handled it" slot. Returns a reset. */
+  setFallback: (dir: Direction, run: () => boolean) => () => void
 }
 
 const NOOP_REGISTRY: BackRegistry = {
@@ -42,40 +50,70 @@ const NOOP_REGISTRY: BackRegistry = {
  */
 const BackContext = createContext<BackRegistry>(NOOP_REGISTRY)
 
+const NOTHING = (): boolean => false
+
 /**
- * Hosts the registry and owns the ONE subscription to the button.
+ * Hosts the registry and owns the ONE subscription to each button.
  *
- * The subscription is MOUNT-ONLY and reads the stack through a ref: the set of registered targets
+ * The subscriptions are MOUNT-ONLY and read the stacks through a ref: the set of registered targets
  * changes on every drill open, and a subscription that tore itself down and re-registered each
  * time would be re-entering the preload bridge for no reason (the same argument that keeps
  * `linkTo` memoized in appRouting.ts).
  */
 export function AppBackProvider({ children }: { children: ReactNode }): React.JSX.Element {
-  const stack = useRef<BackTarget[]>([])
+  const stacks = useRef<Record<Direction, BackTarget[]>>({ back: [], forward: [] })
   const nextId = useRef(0)
-  const fallback = useRef<() => boolean>(() => false)
+  const fallbacks = useRef<Record<Direction, () => boolean>>({ back: NOTHING, forward: NOTHING })
 
-  const push = useCallback((run: () => boolean): (() => void) => {
+  const push = useCallback((dir: Direction, run: () => boolean): (() => void) => {
     const id = ++nextId.current
-    stack.current = addTarget(stack.current, { id, run })
+    stacks.current[dir] = addTarget(stacks.current[dir], { id, run })
     return () => {
-      stack.current = removeTarget(stack.current, id)
+      stacks.current[dir] = removeTarget(stacks.current[dir], id)
     }
   }, [])
 
-  const setFallback = useCallback((run: () => boolean): (() => void) => {
-    fallback.current = run
+  const setFallback = useCallback((dir: Direction, run: () => boolean): (() => void) => {
+    fallbacks.current[dir] = run
     return () => {
-      fallback.current = () => false
+      fallbacks.current[dir] = NOTHING
     }
   }, [])
 
-  useEffect(() => window.eq.onAppBack(() => void runBack(stack.current, () => fallback.current())), [])
+  useEffect(() => {
+    const press = (dir: Direction) => (): void => void runBack(stacks.current[dir], () => fallbacks.current[dir]())
+    const offBack = window.eq.onAppBack(press('back'))
+    const offForward = window.eq.onAppForward(press('forward'))
+    return () => {
+      offBack()
+      offForward()
+    }
+  }, [])
 
   // A stable value: both members are `useCallback`s with no dependencies, so every consumer's
   // registration effect runs exactly once per mount rather than once per render of this provider.
   const registry = useMemo<BackRegistry>(() => ({ push, setFallback }), [push, setFallback])
   return <BackContext.Provider value={registry}>{children}</BackContext.Provider>
+}
+
+/** Register `run` for one direction for as long as the caller is on screen, through a ref. */
+function useTarget(dir: Direction, run: () => boolean): void {
+  const { push } = useContext(BackContext)
+  const latest = useRef(run)
+  useEffect(() => {
+    latest.current = run
+  })
+  useEffect(() => push(dir, () => latest.current()), [push, dir])
+}
+
+/** Fill one direction's app-level slot, through a ref. */
+function useFallback(dir: Direction, run: () => boolean): void {
+  const { setFallback } = useContext(BackContext)
+  const latest = useRef(run)
+  useEffect(() => {
+    latest.current = run
+  })
+  useEffect(() => setFallback(dir, () => latest.current()), [setFallback, dir])
 }
 
 /**
@@ -85,12 +123,12 @@ export function AppBackProvider({ children }: { children: ReactNode }): React.JS
  * otherwise every keystroke in a drill would churn the stack and reorder it.
  */
 export function useBackTarget(run: () => boolean): void {
-  const { push } = useContext(BackContext)
-  const latest = useRef(run)
-  useEffect(() => {
-    latest.current = run
-  })
-  useEffect(() => push(() => latest.current()), [push])
+  useTarget('back', run)
+}
+
+/** The same for the mouse's Forward button: an in-tab trail ahead (the Quests tab's) is walked first. */
+export function useForwardTarget(run: () => boolean): void {
+  useTarget('forward', run)
 }
 
 /**
@@ -99,10 +137,10 @@ export function useBackTarget(run: () => boolean): void {
  * see the header.
  */
 export function useBackFallback(run: () => boolean): void {
-  const { setFallback } = useContext(BackContext)
-  const latest = useRef(run)
-  useEffect(() => {
-    latest.current = run
-  })
-  useEffect(() => setFallback(() => latest.current()), [setFallback])
+  useFallback('back', run)
+}
+
+/** What Forward means when nothing on screen claimed it: App's `nav.forward`, the trail ahead. */
+export function useForwardFallback(run: () => boolean): void {
+  useFallback('forward', run)
 }

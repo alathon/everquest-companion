@@ -47,6 +47,7 @@
 //     hover intent rather than on mount.
 
 import { type JSX, memo, startTransition, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { useHistoryScroll, useHistoryState } from '../../lib/useViewHistory'
 import {
   Box,
   Stack,
@@ -341,8 +342,9 @@ export default function SpellbookView(): JSX.Element {
   // Mounted HERE and passed down, never inside the toolbar: two mounts of one storage key would
   // each hold their own copy and only one would re-read after the other wrote.
   const classes = useSpellClasses()
-  const [query, setQuery] = useState<SpellbookQuery>({ sort: 'level' })
-  const [tier, setTier] = useState(0)
+  // The form and the scroll ride the history entry a spell link leaves (lib/viewHistory.ts).
+  const [query, setQuery] = useHistoryState<SpellbookQuery>('spells', 'query', { sort: 'level' })
+  const [tier, setTier] = useHistoryState('spells', 'tier', 0)
   // THE STANDING SEARCH LAW: the controls echo instantly and the LIST follows. The gear tab's own
   // slider header states the same rule - the thumb is never waiting on a re-sort of a corpus.
   // THE CLASS FILTER IS PART OF THE QUERY, and it lives outside `query` because it is remembered
@@ -372,6 +374,7 @@ export default function SpellbookView(): JSX.Element {
   }, [])
   const shown = settled ? rows : NO_ROWS
   const scrollRef = useRef<HTMLDivElement>(null)
+  useHistoryScroll('spells', 'scroll', scrollRef, settled)
   const win = useWindowedRows({ count: shown.length, rowHeight: ROW_HEIGHT, scrollRef })
   return (
     <Stack sx={{ height: '100%', minHeight: 0 }} data-testid="spellbook-view">

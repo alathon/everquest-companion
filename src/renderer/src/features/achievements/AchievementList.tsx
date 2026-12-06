@@ -10,7 +10,8 @@
 // without the group they are in. Which rows are open is the list's to keep, not the row's, so a
 // row that scrolls out of the window and back is still open.
 
-import { type JSX, useCallback, useMemo, useRef, useState } from 'react'
+import { type JSX, useCallback, useMemo, useRef } from 'react'
+import { useHistoryScroll, useHistoryState } from '../../lib/useViewHistory'
 import {
   Box,
   Checkbox,
@@ -175,8 +176,9 @@ function useOpenRows(): {
   onToggle: (id: string) => void
   onMeasure: (id: string, height: number) => void
 } {
-  const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set())
-  const [measured, setMeasured] = useState<ReadonlyMap<string, number>>(() => new Map())
+  // Which rows are open (and their heights) ride the history entry a link leaves (lib/viewHistory.ts).
+  const [opened, setOpened] = useHistoryState<ReadonlySet<string>>('slayer', 'opened', () => new Set())
+  const [measured, setMeasured] = useHistoryState<ReadonlyMap<string, number>>('slayer', 'heights', () => new Map())
   const onToggle = useCallback((id: string) => {
     setOpened((prev) => {
       const next = new Set(prev)
@@ -190,10 +192,13 @@ function useOpenRows(): {
       next.delete(id)
       return next
     })
-  }, [])
-  const onMeasure = useCallback((id: string, height: number) => {
-    setMeasured((prev) => (prev.get(id) === height ? prev : new Map(prev).set(id, height)))
-  }, [])
+  }, [setOpened, setMeasured])
+  const onMeasure = useCallback(
+    (id: string, height: number) => {
+      setMeasured((prev) => (prev.get(id) === height ? prev : new Map(prev).set(id, height)))
+    },
+    [setMeasured]
+  )
   return { opened, measured, onToggle, onMeasure }
 }
 
@@ -213,6 +218,7 @@ function Rows({ rows, ctx }: { rows: ListRow[]; ctx: RowContext }): JSX.Element 
     [rows, measured]
   )
   const win = useListWindow(rows, heights, scrollRef)
+  useHistoryScroll('slayer', 'scroll', scrollRef)
   const pinned = pinnedCategory(rows, win)
   return (
     <Box

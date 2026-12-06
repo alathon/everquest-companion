@@ -28,7 +28,8 @@ import { Box, Stack, Table, TableBody, Typography } from '@mui/material'
 import HandshakeIcon from '@mui/icons-material/Handshake'
 import OutputKindLine from '../../components/OutputKindLine'
 import { useWindowedRows, type WindowedRows } from '../../lib/useWindowedRows'
-import { FactionBack } from './FactionBack'
+import { OriginBack } from '../../lib/OriginBack'
+import { useHistoryScroll } from '../../lib/useViewHistory'
 import { FactionTableHead, FilterBar, WorkFilterControls } from './FactionControls'
 import { LadderLegend } from './FactionLadder'
 import FactionRow, { FactionPadRow, ROW_HEIGHT } from './FactionRow'
@@ -60,6 +61,8 @@ function NoDump(): JSX.Element {
 export default function FactionsView(props: FactionsViewProps): JSX.Element {
   const c = useFactionsController(props)
   const scrollRef = useRef<HTMLDivElement>(null)
+  // Where the list stood rides the history entry with the search and the open rows (lib/viewHistory.ts).
+  useHistoryScroll('factions', 'scroll', scrollRef, c.all !== null)
   const win = useWindowedRows({ count: c.rows.length, rowHeight: ROW_HEIGHT, scrollRef })
   const slice = c.expanded.size === 0 ? win : wholeList(win, c.rows.length)
   return (
@@ -68,7 +71,7 @@ export default function FactionsView(props: FactionsViewProps): JSX.Element {
       sx={{ height: '100%', display: 'flex', flexDirection: 'column', p: 2, minHeight: 0 }}
     >
       {/* Only a link in from another tab parks an origin (appRouting `openFactions`); else nothing is drawn. */}
-      {props.nav !== undefined && <FactionBack nav={props.nav} />}
+      {props.nav !== undefined && <OriginBack nav={props.nav} testId="factions-back" gapBelow />}
       <OutputKindLine kind="faction" loadedAt={c.readAt} testId="factions-freshness" />
       {/* THE SECOND EXPORT THIS TAB EATS, taught in place: race unlocks come from the
           achievements dump, and until one exists the tab SAYS SO where the player is looking —

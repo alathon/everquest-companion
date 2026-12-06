@@ -8,7 +8,9 @@
  * returns; the NPC panel's Show on map opens the Zone map with the NPC's pin ringed and its Back returns
  * (owner, 2026-12-04: "sure why not"); the NPC panel's Open in Mobs opens the mob and its Back returns; a quest chip on a mob page
  * opens the Quests tab on that quest with a Back to Mobs; a quest line in the item card (hovered on a
- * mob page's drop) opens the Quests tab; no renderer console error on the way. Which spelling the
+ * mob page's drop) opens the Quests tab; the owner's walk (2026-12-05: a quest -> a faction -> an item
+ * reward -> Back) finds the Factions search and the open faction again, and the mouse's Forward
+ * returns to the item; a mob page's search comes back the same way; no renderer console error on the way. Which spelling the
  * Factions search gets and which mob quests count as catalog are unit-tested
  * (tests/questsFactionLink.test.mts, tests/mobQuestCatalog.test.mts).
  *
@@ -19,12 +21,13 @@
  */
 import { copyFileSync, utimesSync } from 'node:fs'
 import { join } from 'node:path'
-import type { Page } from 'playwright-core'
+import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, countOf, dumpArtifacts, failures, note, reportRun, settle } from './appHarness.mjs'
 import { makeUserData, mainWindow, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
 import { hoverAt } from './settle.mjs'
 import { QUEST, openQuest } from './questsSteps.mjs'
+import { pressMouseButton } from './mouseButtons.mjs'
 
 const MOB = 'Xicotl'
 /** a mob the quest catalog itself names (Aegis of Life Quest lists it under Related NPCs) */
@@ -171,6 +174,84 @@ async function stepItemCard(page: Page): Promise<void> {
   check("the item card's quest opens the Quests tab on a quest page", await appears(page, '[data-testid="quests-page"]', 15_000))
 }
 
+const FACTIONS_SEARCH = 'input[data-testid="factions-search"]'
+const searchValue = (page: Page): Promise<string | null> =>
+  page.evaluate((sel) => (document.querySelector(sel) as HTMLInputElement | null)?.value ?? null, FACTIONS_SEARCH)
+
+/** Opens Factions rows one by one until one's quests name an item reward; that row's test id, or null. */
+async function openRowWithReward(page: Page): Promise<string | null> {
+  const ids = await page.evaluate(() => [...document.querySelectorAll('[data-testid^="factions-row-"]')].map((r) => r.getAttribute('data-testid') ?? '').slice(0, 8))
+  for (const id of ids) {
+    await page.click(`[data-testid="${id}"]`)
+    if (!(await appears(page, `[data-testid="${id}"][data-open="true"]`, 5_000))) continue
+    const found = await settle(() => countOf(page, '[data-testid="factions-work"] [data-testid="factions-item-name"]'), (n) => n > 0, { timeoutMs: 8_000 })
+    if (found > 0) return id
+    await page.click(`[data-testid="${id}"]`)
+  }
+  return null
+}
+
+/** Factions as the owner left it: the same search, the same faction open. */
+async function factionsAsLeft(page: Page, query: string, rowId: string, what: string): Promise<void> {
+  const back = await settle(() => searchValue(page), (v) => v !== null, { timeoutMs: 20_000 })
+  check(`${what}: the Factions search is back`, back === query, `${String(back)} (left "${query}")`)
+  check(`${what}: the faction the owner had open is open again`, await appears(page, `[data-testid="${rowId}"][data-open="true"]`, 10_000))
+}
+
+/** The owner's walk (2026-12-05): "i went from a quest to a faction to an item reward and when i pressed back to the factions, my query filter was gone". */
+async function stepOwnerWalk(page: Page, app: ElectronApplication): Promise<void> {
+  await page.click('[data-testid="nav-quests"]')
+  if (!check('the quest page opens for the walk', await openQuest(page, QUEST))) return
+  if ((await page.getAttribute('[data-testid="quests-factions"]', 'data-open')) !== 'true') await page.click('[data-testid="quests-factions-toggle"]')
+  await page.click('[data-testid="quests-receipt"] [data-testid="faction-link"] [role="button"]')
+  const linked = await settle(() => searchValue(page), (v) => v !== null && v !== '', { timeoutMs: 20_000 })
+  if (!check('walk: the faction link opens Factions', linked !== null && linked !== '')) return
+  // the owner's own query: narrowed by hand, so what comes back is not the link's
+  const query = linked.slice(0, Math.max(4, linked.length - 2))
+  await page.fill(FACTIONS_SEARCH, query)
+  const rowId = await openRowWithReward(page)
+  if (rowId === null) {
+    note(`walk: no faction matching "${query}" names an item reward in this data; the item leg was not driven`)
+    return
+  }
+  const item = (await page.textContent(`[data-testid="factions-work"] [data-testid="factions-item-name"]`)) ?? ''
+  await page.click('[data-testid="factions-work"] [data-testid="factions-item-name"]')
+  if (!check('walk: an item reward opens its Loot page', await appears(page, '[data-testid="loot-detail"]', 20_000), item)) return
+  await page.click('[data-testid="loot-back"]')
+  await factionsAsLeft(page, query, rowId, 'Back from the item')
+  check('walk: Factions still offers Back to Quests', /quests/i.test((await page.textContent('[data-testid="factions-back"]').catch(() => null)) ?? ''))
+  check("walk: the mouse's Forward is accepted", await pressMouseButton(app, 'forward'))
+  const title = await settle(() => page.textContent('[data-testid="loot-detail-title"]').catch(() => null), (t) => t !== null, { timeoutMs: 20_000 })
+  check('walk: Forward returns to the item page the Back left', title !== null && item.replace(/\*+$/, '').trim().length > 0 && title.includes(item.replace(/\*+$/, '').trim()), `${String(title)} / ${item}`)
+  await pressMouseButton(app, 'back')
+  await factionsAsLeft(page, query, rowId, "the mouse's Back after Forward")
+  await page.click('[data-testid="factions-back"]')
+  check('walk: Back from Factions returns to the same quest page', await appears(page, QUEST_PAGE, 15_000))
+}
+
+/** A mob page's search and page come back after a trip to Loot and Back (the same mechanism, another tab). */
+async function stepMobsRoundTrip(page: Page): Promise<void> {
+  if (!check(`round trip: the Mobs tab opens ${MOB}`, await openMob(page, MOB))) return
+  await page.click('[data-testid="mob-drop-row"] [role="button"]')
+  const opened = await settle(
+    () =>
+      page.evaluate(() => {
+        const b = [...document.querySelectorAll('.MuiDialog-root button')].find((x) => x.textContent === 'Open in Loot') as HTMLElement | undefined
+        b?.click()
+        return b !== undefined
+      }),
+    (v) => v,
+    { timeoutMs: 10_000 }
+  )
+  if (!check("round trip: a drop's item card offers Open in Loot", opened)) return
+  if (!check('round trip: it opens the Loot page', await appears(page, '[data-testid="loot-detail"]', 20_000))) return
+  await page.click('[data-testid="loot-back"]')
+  check('round trip: Back returns to the mob page', await appears(page, '[data-testid="mob-drop-row"]', 15_000))
+  await page.click('[data-testid="mobs-back"]')
+  const q = await settle(() => page.evaluate(() => (document.querySelector('[data-testid="mobs-search"]') as HTMLInputElement | null)?.value ?? null), (v) => v !== null, { timeoutMs: 10_000 })
+  check("round trip: the mob page's own Back finds the Mobs search as it was typed", q === MOB, String(q))
+}
+
 /** The committed faction dump, staged as this character's (quests.e2e.mts does the same). */
 function stageFactionDump(log: FixtureLog): void {
   const at = join(log.installDir, 'Primitive_freeport-WAR-Factions.txt')
@@ -204,6 +285,8 @@ async function main(): Promise<void> {
       await stepMobQuestChip(page)
       await stepItemCard(page)
       await stepNpcFaction(page)
+      await stepOwnerWalk(page, run.app)
+      await stepMobsRoundTrip(page)
       check('no renderer console errors on the way', errors.length === 0, errors.slice(0, 3).join(' | '))
       if (failures.length) await dumpArtifacts(page, 'quests-crosslinks-FAIL')
     } finally {

@@ -9,8 +9,8 @@
 //   1. the command list stays CLOSED — `app-command` carries dozens of shell/media verbs and this
 //      app answers one of them, so a substring test or a widened set is a regression, not a
 //      convenience;
-//   2. `browser-forward` is NOT handled, which is a decision (the app has no forward stack) rather
-//      than an omission;
+//   2. `browser-forward` is the FORWARD button and nothing else (since 2026-12-05 the app has a
+//      trail ahead: a Back leaves its entry there, navOrigin.ts), and it is never read as Back;
 //   3. the innermost registered affordance wins, because that is what a reader means by "back";
 //   4. a target that reports it did nothing FALLS THROUGH instead of swallowing the press — the
 //      same boolean contract JOS-43's `NavBack.back()` owes its callers;
@@ -20,7 +20,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { isBackCommand } from '../src/main/appBack'
+import { isBackCommand, isForwardCommand } from '../src/main/appBack'
 import { addTarget, removeTarget, runBack, type BackTarget } from '../src/renderer/src/backTargets'
 
 test('only browser-backward is the Back button', () => {
@@ -41,6 +41,14 @@ test('only browser-backward is the Back button', () => {
     ''
   ]) {
     assert.equal(isBackCommand(cmd), false, cmd)
+  }
+})
+
+test('only browser-forward is the Forward button, and it is never Back', () => {
+  assert.equal(isForwardCommand('browser-forward'), true)
+  assert.equal(isBackCommand('browser-forward'), false)
+  for (const cmd of ['browser-backward', 'browser-refresh', 'browser-home', 'media-nexttrack', 'Browser-Forward', 'browser-forwards', '']) {
+    assert.equal(isForwardCommand(cmd), false, cmd)
   }
 })
 

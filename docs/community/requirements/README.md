@@ -26,6 +26,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | --- | --- | --- |
 | alt-advancement.md | Alt. Advancement tab | `aa` |
 | auto-update-toggle.md | "Update automatically" switch in Preferences | `preferences` |
+| back-navigation.md | Back and Forward across tabs: each tab put back as it was left (search, filters, open row, sub-tab, scroll) | - (shell: `appRouting.ts`, `navOrigin.ts`, `lib/viewHistory.ts`) |
 | bazaar-tab.md | Bazaar tab and watchlist | `bazaar` |
 | bis-sheet.md | Best in slot tab (tier board) | `gear` (Bis*.tsx) |
 | buff-conflicts.md | Buffs tab: conflicting buffs | `buffs` |
