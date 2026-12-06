@@ -17,6 +17,15 @@
 //! observations. A genuine stray item cast is rejected by the admission ranking in `score.rs`, not
 //! by an intake rule, and `itemActivate` is simply not evidence about the player's classes.
 //!
+//! WHAT IS WITHHELD BY NAME INSTEAD (2026-12-06, owner: "illusion can be cast by MANY classes, and
+//! there are ITEMS that can cast things"): a family is no class evidence when any item's catalog row
+//! clicks it, when it is a zone port, an illusion, an invisibility or a levitation, or when four or
+//! more classes share it ([`spell_class_index`], [`withhold_item_clicks`]). Not every cast: EQ
+//! Legends prints no line when a loadout is swapped, so between two /who rows a class's own spells
+//! are the only witness of a swap (the owner's Lifedraw and Vampiric Embrace on Warrior/Shadow
+//! Knight/Monk); casts within 5 minutes of a /who row agree with it 99% of the time once these are
+//! withheld (requirements/class-detection.md has the numbers).
+//!
 //! The spell → class table involves no scrape: `spells.json` already carries a `classes` field per
 //! spell, straight from Template:Spellpage, so this is a pure parse of committed data. It is keyed
 //! by `spellCanonKey` because casts print a Roman rank, and two spells canonicalizing to one key
@@ -157,30 +166,84 @@ fn is_zone_port(spell: &eqlog::spelldb::SpellEntry) -> bool {
     }
 }
 
+/// An illusion, an invisibility or a levitation: the catalog's `illusion` flag or an `Illusion:`
+/// name, an effect that IS invisibility (`Invisibility`, `Improved Invisibility versus Undead`; not
+/// `See Invisible`), or one that is `Levitate`.
+///
+/// Owner, 2026-12-06: "illusion can be cast by MANY classes, and there are ITEMS that can cast
+/// things. So we should not assume someone is a specific class based on the spells cast." These are
+/// cast from the Rituals tab on any loadout, like the ports. Measured on both players' histories
+/// (casts within 5 minutes of a /who row): Illusion: Dark Elf disagreed with the /who on 7 of 21
+/// of the owner's casts and 2 of 12 of Malkil's; one of Malkil's stretches read Magician/Enchanter
+/// from Illusion: Dark Elf and Invisibility Versus Undead where the /who rows say Wizard/Magician.
+fn is_utility_spell(spell: &eqlog::spelldb::SpellEntry) -> bool {
+    let effects = spell.effects.as_deref().unwrap_or(&[]);
+    spell.illusion
+        || spell.name.starts_with("Illusion:")
+        || spell.spell_type.as_deref() == Some("Invisibility")
+        || effects.iter().any(|e| {
+            e.starts_with("Invisibility")
+                || e.starts_with("Improved Invisibility")
+                || e.starts_with("Levitate")
+        })
+}
+
+/// How many classes a spell may share and still be class evidence: one that four or more classes
+/// cast says little about which three are in force (owner, 2026-12-06, "spells many classes
+/// share"). Measured: no such cast is ever exclusive, and 0 to 1 of the ~1,100 judged against a
+/// nearby /who row disagreed with it, so withholding them costs the inference nothing it decides by.
+const SHARED_BY_MANY: usize = 4;
+
+/// Built once from the DB the parser already loaded. A family withheld from class evidence keeps an
+/// EMPTY entry, which [`cast_candidates`] reads as "no classes" before it would ever fall back to
+/// the ability table: a zone port, an illusion, an invisibility or a levitation in it (any row), or
+/// a family four or more classes share. [`withhold_item_clicks`] adds the spells an item clicks.
 pub fn spell_class_index(db: &eqlog::spelldb::SpellDb) -> SpellClassIndex {
     let mut index: HashMap<String, HashSet<ClassAbbr>> = HashMap::new();
+    let mut withheld: HashSet<String> = HashSet::new();
     for spell in &db.spells {
-        if is_zone_port(spell) {
+        let key = spell_canon_key(&spell.name);
+        if is_zone_port(spell) || is_utility_spell(spell) {
+            withheld.insert(key);
             continue;
         }
         let classes = parse_spell_class_string(spell.classes.as_deref());
         if classes.is_empty() {
             continue;
         }
-        let set = index.entry(spell_canon_key(&spell.name)).or_default();
+        let set = index.entry(key).or_default();
         for abbr in classes {
             set.insert(abbr);
         }
     }
+    withheld.extend(
+        index
+            .iter()
+            .filter(|(_, set)| set.len() >= SHARED_BY_MANY)
+            .map(|(k, _)| k.clone()),
+    );
     // `classesForSpell` sorts on the way out, so the stored form is sorted once instead.
-    index
+    let mut out: SpellClassIndex = index
         .into_iter()
+        .filter(|(k, _)| !withheld.contains(k))
         .map(|(k, v)| {
             let mut out: Vec<ClassAbbr> = v.into_iter().collect();
             out.sort_unstable();
             (k, out)
         })
-        .collect()
+        .collect();
+    out.extend(withheld.into_iter().map(|k| (k, Vec::new())));
+    out
+}
+
+/// Withhold every spell an item clicks (the item catalog's `click` effects; `engined`'s foldsink and
+/// the parity runner hand them over from the knowledge corpus). A click prints `You begin casting
+/// <S>.` like a spell (Malkil's `Spirit Tap` off a Charge Clicky, `Shrink`, `Pillage Enchantment`),
+/// so such a cast proves no class. A proc or a worn effect prints no cast line and is not withheld.
+pub fn withhold_item_clicks<S: AsRef<str>>(index: &mut SpellClassIndex, spells: impl IntoIterator<Item = S>) {
+    for spell in spells {
+        index.insert(spell_canon_key(spell.as_ref()), Vec::new());
+    }
 }
 
 /// AA names a class spell also has, folded, with the highest numeral the AA's own cast prints (its rank
@@ -203,12 +266,11 @@ fn aa_may_have_cast(spell: &str) -> bool {
 
 /// The classes that can cast `spell`. spells.json first — it is the authority on anything with a
 /// spell page — then the ability table. Never a union: where the two disagree, the spell page wins.
+/// An empty entry is a withheld family ([`spell_class_index`]) and answers no classes.
 fn cast_candidates(index: &SpellClassIndex, spell: &str) -> Vec<ClassAbbr> {
     let key = spell_canon_key(spell);
     if let Some(from_db) = index.get(&key) {
-        if !from_db.is_empty() {
-            return from_db.clone();
-        }
+        return from_db.clone();
     }
     tables().abilities.get(&key).cloned().unwrap_or_default()
 }
@@ -358,10 +420,46 @@ mod tests {
         assert_eq!(of("Circle of West Commons"), None);
         assert_eq!(of("North Ro Gate"), None);
         assert_eq!(of("Toxxulia Portal"), None);
-        // The bind gate and an in-zone evacuate are not zone ports; a nuke is still its class.
-        assert!(of("Gate").is_some_and(|c| c.len() > 1));
+        // An in-zone evacuate is not a zone port; a nuke is still its class. (The bind gate is no
+        // port either, but seven classes cast it: the many-class rule withholds it, next test.)
         assert!(of("Lesser Evacuate").is_some());
         let wiz = as_class_abbr("WIZ").into_iter().collect::<Vec<_>>();
         assert_eq!(of("Garrison's Mighty Mana Shock X"), Some(wiz));
+    }
+
+    /// Owner, 2026-12-06: illusions and many-class spells are cast on any loadout, and items cast.
+    #[test]
+    fn an_illusion_invisibility_levitation_or_many_class_spell_is_no_class_evidence() {
+        let index = spell_class_index(&eqlog::spelldb::shared());
+        let of = |spell: &str| class_observation(&index, &cast(spell)).map(|o| o.candidates);
+        for spell in [
+            "Illusion: Dark Elf",
+            "Invisibility Versus Undead",
+            "Invisibility",
+            "Levitate",
+            // Gate is seven classes' spell, Minor Healing six.
+            "Gate",
+            "Minor Healing",
+        ] {
+            assert_eq!(of(spell), None, "{spell}");
+        }
+        // A class's own spells still count: two classes, one, and an upgraded name (`Burnout III X`).
+        assert_eq!(of("Lifedraw").map(|c| c.len()), Some(2));
+        assert_eq!(of("Burnout III X").map(|c| c.len()), Some(1));
+    }
+
+    #[test]
+    fn a_spell_an_item_clicks_is_no_class_evidence_and_no_ability_answers_for_it() {
+        let mut index = spell_class_index(&eqlog::spelldb::shared());
+        let of = |index: &SpellClassIndex, spell: &str| {
+            class_observation(index, &cast(spell)).map(|o| o.candidates)
+        };
+        assert!(of(&index, "Spirit Tap").is_some());
+        assert!(of(&index, "Lay on Hands").is_some(), "an ability-table name");
+        withhold_item_clicks(&mut index, ["Spirit Tap", "Lay on Hands"]);
+        assert_eq!(of(&index, "Spirit Tap"), None);
+        assert_eq!(of(&index, "Spirit Tap IV"), None, "any upgrade of it");
+        assert_eq!(of(&index, "Lay on Hands"), None, "withheld before the ability table");
+        assert!(of(&index, "Lifedraw").is_some(), "a proc prints no cast line, so it still counts");
     }
 }

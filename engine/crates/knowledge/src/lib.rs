@@ -110,6 +110,13 @@ impl Corpus {
         self.items.get_or_init(load_item_db)
     }
 
+    /// Every spell an item clicks, as the item records name it: class detection withholds them
+    /// (`fold::modules::combo::evidence::withhold_item_clicks`).
+    #[must_use]
+    pub fn item_click_spells(&self) -> Vec<String> {
+        items::item_click_spells(self.items())
+    }
+
     /// The database key a name answers under: its own, else the key of the record whose
     /// `otherNames` (the wiki redirects that land on its page) hold it, filling only free keys, as
     /// the mob index does (owner, 2026-10-22: `Halfling Blood` is `Vial of Halfling Blood`).
