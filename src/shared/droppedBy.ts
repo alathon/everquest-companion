@@ -31,6 +31,17 @@ export function tallyDroppedBy(events: readonly { source?: string }[]): DroppedB
 export const rewardChestNote = (chest: number): string | undefined =>
   chest > 0 ? `${chest} from a Reward Chest (no mob)` : undefined
 
+/**
+ * The Times looted card's note when stacks make more items than loot lines. The card counts lines
+ * (`2 Bone Chips` is one loot); the Loot table's Times looted column counts each stack's size, so the
+ * card says the table's number too, and the two never show one label with two numbers unexplained
+ * (Malkil's log, 2026-12-05: Spiderling Silk 706 lines, 990 items).
+ */
+export function stackedItemsNote(events: readonly { count?: number }[]): string | undefined {
+  const items = events.reduce((n, e) => n + (e.count ?? 1), 0)
+  return items > events.length ? `${String(items)} items, stacks counted` : undefined
+}
+
 /** The Dropped by column's line when no mob is listed but a chest paid out; else the column's own. */
 export const chestOnlyNote = (chest: number): string | undefined =>
   chest > 0 ? `Only from a Reward Chest so far (${chest} ${chest === 1 ? 'payout' : 'payouts'}).` : undefined
