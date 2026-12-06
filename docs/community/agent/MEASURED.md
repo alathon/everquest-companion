@@ -457,6 +457,14 @@ wiki.project1999.com refused the fetch (403).
 
 ## Alternate advancement: the game window and `/alternateadv list` (2026-11-25, owner's WAR/SHM/MNK)
 
+- **AA point cap stops AA points, not level experience** (2026-12-05, Malkil's log Nov 12 to Dec 5 and
+  the owner's Nov 20 to Dec 5): "You have reached the AA point cap, and cannot gain any further
+  experience until some of your stored AA point pool is used." is printed per kill, then the kill's
+  ordinary `You gain experience! (N%)` line in the same second: 7,275 of Malkil's 7,278 cap lines
+  below 50 (all 179 at a stated 50 too, which were loadout swaps down) and all 43 of the owner's.
+  Dings keep coming. AA points are also earned while levelling (Malkil 227 of 230 gains below 50,
+  the owner 204 of 228), so what the cap costs is those points.
+
 Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and the list's log text.
 
 - **`/outputfile` has no AA kind.** The game's usage line: achievements, faction, guild, guildbank,

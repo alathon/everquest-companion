@@ -11,7 +11,7 @@ import { useAaAlertAt, useAaPointsWarn, useAaUnspent } from './useAaUnspent'
 
 const UNSPENT_TIP = 'From your log: the last "You now have" count, less purchases since.'
 const ALERT_AT_TIP = "Turn on the Alerts tab's Unspent AA points alert to hear this."
-const SWITCH_TIP = `On: a "!" on the Alt. Adv. row from ${String(AA_POINTS_WARN_AT)} unspent points, red at ${String(AA_POINT_CAP)}, where the game stops your experience. Off: no "!" for this character until you switch it back on. The app cannot see your other loadouts, so only you know whether the points can still be spent. The sound alert is set on the Alerts tab.`
+const SWITCH_TIP = `On: a "!" on the Alt. Adv. row from ${String(AA_POINTS_WARN_AT)} unspent points, red at ${String(AA_POINT_CAP)}, where you stop earning AA points (level experience goes on). Off: no "!" for this character until you switch it back on. The app cannot see your other loadouts, so only you know whether the points can still be spent. The sound alert is set on the Alerts tab.`
 const NO_CHARACTER_TIP = 'Waits for your log to name the character.'
 
 function countColor(warn: AaPointsWarnFor | null): string {

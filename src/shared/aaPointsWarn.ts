@@ -6,6 +6,11 @@
 // ability points." and "You have reached the AA point cap, and cannot gain any further experience
 // until some of your stored AA point pool is used."
 //
+// ONLY AA POINTS STOP, NOT LEVEL EXPERIENCE (both players' logs, 2026-12-05): the cap line is printed
+// before an ordinary "You gain experience! (N%)" line for the same kill, 7,275 of Malkil's 7,278 cap
+// lines below 50 and all 43 of the owner's, and the levels keep coming. So the words say AA points
+// stop; they never say experience stops (the game's own line does, and players read the app's).
+//
 // ON OR OFF, PER CHARACTER (a player, relayed by the owner, 2026-12-05: "ignore on that exclamation
 // for AA's max 50 unspent; he can't spend more and he doesn't care"; the owner: "No, it should be a
 // toggle he can turn off. We don't know if he has other classes he could go spend them on; only he
@@ -39,8 +44,8 @@ export interface AaPointsWarn {
 /** The nav row's warning: none below 45, a nudge from 45, the cap at 50. */
 export function aaPointsWarnOf(unspent: number | null): AaPointsWarn | null {
   if (unspent === null || unspent < AA_POINTS_WARN_AT) return null
-  if (unspent >= AA_POINT_CAP) return { cap: true, tip: 'AA cap reached: spend points, you earn no experience until you do.' }
-  return { cap: false, tip: `${String(unspent)} unspent AA points: spend some before ${String(AA_POINT_CAP)} stops your experience.` }
+  if (unspent >= AA_POINT_CAP) return { cap: true, tip: 'AA cap reached: you earn no more AA points until you spend some.' }
+  return { cap: false, tip: `${String(unspent)} unspent AA points: at ${String(AA_POINT_CAP)} you stop earning AA points.` }
 }
 
 /** localStorage key of one character's switch for the warning: '1' on, '0' off, absent on (`useBoolPref`). */

@@ -14,6 +14,7 @@ import MilitaryTechIcon from '@mui/icons-material/MilitaryTech'
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
 import BoltIcon from '@mui/icons-material/Bolt'
 import { StatTile } from '../../lib/StatTile'
+import { levelCaption, type LevelBreaks } from './levelSeries'
 
 export interface LevelingHeroesProps {
   currentLevel: number | null
@@ -23,7 +24,8 @@ export interface LevelingHeroesProps {
   levelTitle: string
   levelCount: number
   peak: number | null
-  swaps: number
+  /** class swaps and reincarnations, apart (`levelSeries.ts` `breakCounts`) */
+  swaps: LevelBreaks
   aaEarned: number
   aaSpent: number
   aaUnspent: number | null
@@ -55,13 +57,7 @@ export function LevelingHeroes({
         // card's one-line name, and appending to it wrapped the tallest hero card by a line at
         // every width — which pushed the whole two-column band down and drew the timeslice
         // control under the panel above it (tests/e2e/leveling.e2e.mts caught exactly that).
-        sub={
-          (levelCue ? `${levelCue} · ` : '') +
-          (levelCount
-            ? `${levelCount} level-ups logged` +
-              (swaps > 0 ? ` · peak ${peak} · ${swaps} class swap${swaps === 1 ? '' : 's'}` : '')
-            : 'no level-ups in log')
-        }
+        sub={(levelCue ? `${levelCue} · ` : '') + levelCaption(levelCount, peak, swaps)}
         accent="#d9b25f"
         valueTestId="leveling-hero-level"
       />

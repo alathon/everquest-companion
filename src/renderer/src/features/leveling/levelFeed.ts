@@ -19,7 +19,7 @@ import type { FeedItem } from './LedgerColumn'
  *
  * A post-swap ding is the first level of a NEW loadout: the elapsed time back to the previous
  * ding spans the (unlogged) swap, so it is not a "time to level" — showing `+38.9h` there would
- * be fabricated. Label the swap instead.
+ * be fabricated. Label the swap instead, or the reincarnation when one lies inside the drop.
  *
  * UNCUT, and the view slices it AFTER scoping (JOS-75): a `.slice(0, 60)` here would take the
  * sixty NEWEST entries in the whole log and then filter, so a window that sits behind them
@@ -27,14 +27,20 @@ import type { FeedItem } from './LedgerColumn'
  * measured against the ding's true predecessor, in or out of scope — the elapsed time to reach
  * a level is a fact about the level, not about what you are looking at.
  */
-export function buildFeed(levels: readonly LevelPoint[], aas: readonly AAEvent[]): FeedItem[] {
+export function buildFeed(levels: readonly LevelPoint[], aas: readonly AAEvent[], reincarnationTs: readonly number[] = []): FeedItem[] {
   const items: FeedItem[] = []
-  for (const e of levelFeedEntries(levels)) {
+  for (const e of levelFeedEntries(levels, reincarnationTs)) {
     items.push({
       ts: e.ts,
       kind: e.afterSwap ? 'swap' : 'level',
-      label: e.afterSwap ? `Level ${e.level} (class swap)` : `Level ${e.level}`,
-      detail: e.afterSwap ? 'new loadout - level re-reported' : e.sinceMs != null ? `+${fmtDelta(e.sinceMs)}` : ''
+      label: e.reincarnated ? `Level ${e.level} (reincarnation)` : e.afterSwap ? `Level ${e.level} (class swap)` : `Level ${e.level}`,
+      detail: e.reincarnated
+        ? 'reincarnated - back to level 1'
+        : e.afterSwap
+          ? 'new loadout - level re-reported'
+          : e.sinceMs != null
+            ? `+${fmtDelta(e.sinceMs)}`
+            : ''
     })
   }
   for (const a of aas) {

@@ -363,7 +363,10 @@ where one exists.
   edited by the Points card's "Alert at" (the framework has no per-alert number). Fired renderer-side
   (`AaPointsWatcher` in AppCelebrations) once per upward crossing; the first count and the first after a
   character switch are a baseline. Nav badge `AaNavBadge.tsx`: amber "!" 45-49, red at 50. The game's
-  cap line is not parsed (engine change); reaching 50 covers it. At 50 the game also stops experience.
+  cap line is not parsed (engine change); reaching 50 covers it. At 50 the game stops AA POINTS, not
+  level experience: its cap line says "cannot gain any further experience", yet both logs print an
+  ordinary experience line for the same kill after it (MEASURED.md "AA point cap"). The tips say AA
+  points stop and never "experience" (test in `aaPointsWarn.test.mts`, 2026-12-05).
 - ON/OFF PER CHARACTER (a player, 2026-12-05: "ignore on that exclamation ... he can't spend more and he
   doesn't care"; the owner: "it should be a toggle he can turn off. We don't know if he has other classes
   he could go spend them on; only he knows that"): the Points card's "Warn at 45+" switch (`AaUnspentLine`
@@ -7202,6 +7205,28 @@ test that failed before the fix.
   owner's current log: 58 of 59 completions found, times as measured (Kedge 19.4 min).
 - `tokenZones(dc, hidden)`: a hidden zone is listed but never in the fastest five; crawl names
   match with " - Solo/Group" stripped too.
+
+- **A reincarnation's reset is not a class swap** (2026-12-05, branch `malkil-audit-progress-1205`):
+  `levelSeries.ts` `buildLevelSegments(sorted, reincarnationTs)` marks a segment `reincarnated` when a
+  reincarnation (`reincarnationClimbs.ts` `reincarnations`, read in `useLevelingSeries`) lies between
+  the previous segment's last ding and its first; `breakCounts` counts swaps and reincarnations apart
+  (level card, chart caption; `levelCaption`: with a reincarnation the card says "N level-ups · peak P · S swaps · R reincarnations", the long form wrapped a line taller at 1073 and 900 px), `buildFeed` labels "Level 2 (reincarnation)", `levelAt`'s gap carries
+  `reincarnated` (hover "Reincarnated"). `chartWindow.visibleSegments` keeps the flag. Before: every
+  drop was "class swap" (Malkil 21 = 16 swaps + 5 reincarnations; the owner 7 = 6 + 1). Not done:
+  `rangeStatsRows` "N class swap" in the range readout reads `stats.levelRuns` (shared stats, no
+  reincarnation times there) and still counts a reset as a swap.
+- **OPEN: kept loot sold at a merchant is valued only when the item was ever auto-sold** (found
+  2026-12-05 on Malkil's log, waits on the owner): `instantSales` prices kept loot from instant
+  (auto-sold) sales only, and `useLogGuide` reads the raw snapshot so merchant sales count as "the
+  kept loot it already valued". An item never auto-sold is valued at nothing, so its merchant sale is
+  counted nowhere: Malkil's 58,865 pp of merchant-sold loot (jewellery and gems from Refined zones)
+  gave 625 pp of kept value; his generated route reads 13 pp/hr kept against the developer's 119.
+  Candidate: value a sold loot at its own sale (the `coinAttribution.ts` FIFO pairing), an unsold one
+  at the instant price.
+- **OPEN: the Reincarnations panel's "<race> rank N" is the highest CLASS rank** (`ReincarnationClimb.rank`):
+  Malkil's Nov 24 climb reads "Froglok rank 3" while that line was Froglok's first (Ranger 3). Per-line
+  ranks are on `reincarnations()` `lines` since the per-race-and-class penalty merged; `toClimb` does
+  not carry them to the panel yet. What the label should say is the owner's pick.
 
 ## Collections tab (2026-12-02, branch `collections-tab`; plans/2026-12-02-collections.md)
 
