@@ -360,7 +360,43 @@ fn has_non_landing_marker(text: &str) -> bool {
     if text.contains(" spell ") || text.contains("attention") {
         return true;
     }
-    casting_system().is_match(text)
+    casting_system().is_match(text) || never_a_spell_message(text)
+}
+
+/// A line that is never a spell's landing or wear-off message, whatever cast it follows: game
+/// system, UI and item lines, and a wear-off that names its own spell.
+///
+/// The miner's anchor rule (one distinct spell in the window) does not keep them out for a caster
+/// who repeats one spell. Measured 2026-12-05 on a Ranger/Wizard/Magician's log, casting a nuke
+/// every few seconds: six "Your faction standing with ... could not possibly get any ..." lines
+/// read as Garrison's Mighty Mana Shock's landing, "contradicts wiki", 447 times each; an item's
+/// focus line (`Your <item> flickers with a pale light.`, eqstr 1230) 22,660 times across 104
+/// spells; and "Your Harmony of Nature VI spell has worn off of ..." verified as Conflagration's
+/// wear-off. The item lines are the client's focus family (eqstr 1230-1238 and 12444) bar 422,
+/// `begins to glow`, which real spells print ("Your hand begins to glow.").
+pub fn never_a_spell_message(text: &str) -> bool {
+    static RE: OnceLock<regex::Regex> = OnceLock::new();
+    RE.get_or_init(|| {
+        regex::Regex::new(concat!(
+            r"^Your faction standing with ",
+            r"|^Your .+ (?:flickers with a pale light|pulses with light as your vision sharpens",
+            r"|feeds you with power|seems drained of power|feels alive with power|sparkles",
+            r"|grows dim|begins to shine|shimmers briefly)\.$",
+            r"|will is not sufficient to command ",
+            r"|^You no longer have a target\.$",
+            r"|magical skin absorbs the damage of ",
+            r"|^You have scrounged up |^You fail to locate any food nearby\.$",
+            r"|^You take a bite out of ",
+            r"| is now available to you\.$",
+            r"|^You are not currently assigned to an adventure\.$",
+            r"|^You earned a refund of your instance charge\.$",
+            r"|^You begin to change your stance\.$",
+            r"|^You avoid the stunning blow\.$|, but (?:another stun|it) fails to take hold\.$",
+            r"|^Your (?:pet's )?.+ spell has worn off(?: of .+)?\.$"
+        ))
+        .unwrap()
+    })
+    .is_match(text)
 }
 
 #[cfg(test)]
@@ -388,6 +424,46 @@ mod tests {
         assert!(!looks_landing_message("You have entered the wastes."));
         // A `by`/`from` marker is a combat sentence however it is dressed.
         assert!(!looks_landing_message("You are healed by your pet."));
+    }
+
+    /// System, UI and item lines a repeated nuke pairs with (2026-12-05), and the real landings
+    /// beside them that must stay minable.
+    #[test]
+    fn a_system_ui_or_item_line_is_never_a_spell_message() {
+        for line in [
+            "Your faction standing with Ring of Scale could not possibly get any better.",
+            "Your Signet Ring of Fizzle (Exaltation) flickers with a pale light.",
+            "Your Moonstone Band (Exaltation) pulses with light as your vision sharpens.",
+            "Your Robe of Tests (Exaltation) begins to shine.",
+            "Your Lockjaw Hide Vest sparkles.",
+            "Your pet's will is not sufficient to command its weapon.",
+            "Your will is not sufficient to command this weapon.",
+            "You no longer have a target.",
+            "A sand golem's magical skin absorbs the damage of YOUR flames.",
+            "You have scrounged up Roots.",
+            "You take a bite out of your Berries.",
+            "Kedge Keep is now available to you.",
+            "You earned a refund of your instance charge.",
+            "You begin to change your stance.",
+            "You avoid the stunning blow.",
+            "You remain stunned, but another stun fails to take hold.",
+            "Your Harmony of Nature VI spell has worn off of a sand golem.",
+            "Your pet's Instill spell has worn off.",
+            "Your Shield of Lava spell has worn off.",
+        ] {
+            assert!(never_a_spell_message(line), "{line}");
+            assert!(!looks_landing_message(line), "{line}");
+        }
+        for line in [
+            "Your hand begins to glow.",
+            "Your technique becomes flawless.",
+            "You reel from a stunning blow.",
+            "Your skin shimmers.",
+            "You feel much faster.",
+            "Your skin stops tingling.",
+        ] {
+            assert!(!never_a_spell_message(line), "{line}");
+        }
     }
 
     /// The category is read off the effect list, so a DoT filed as `Detrimental` is still a DoT and
