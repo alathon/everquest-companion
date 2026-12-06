@@ -240,7 +240,10 @@ pub fn spell_class_index(db: &eqlog::spelldb::SpellDb) -> SpellClassIndex {
 /// the parity runner hand them over from the knowledge corpus). A click prints `You begin casting
 /// <S>.` like a spell (Malkil's `Spirit Tap` off a Charge Clicky, `Shrink`, `Pillage Enchantment`),
 /// so such a cast proves no class. A proc or a worn effect prints no cast line and is not withheld.
-pub fn withhold_item_clicks<S: AsRef<str>>(index: &mut SpellClassIndex, spells: impl IntoIterator<Item = S>) {
+pub fn withhold_item_clicks<S: AsRef<str>>(
+    index: &mut SpellClassIndex,
+    spells: impl IntoIterator<Item = S>,
+) {
     for spell in spells {
         index.insert(spell_canon_key(spell.as_ref()), Vec::new());
     }
@@ -455,11 +458,21 @@ mod tests {
             class_observation(index, &cast(spell)).map(|o| o.candidates)
         };
         assert!(of(&index, "Spirit Tap").is_some());
-        assert!(of(&index, "Lay on Hands").is_some(), "an ability-table name");
+        assert!(
+            of(&index, "Lay on Hands").is_some(),
+            "an ability-table name"
+        );
         withhold_item_clicks(&mut index, ["Spirit Tap", "Lay on Hands"]);
         assert_eq!(of(&index, "Spirit Tap"), None);
         assert_eq!(of(&index, "Spirit Tap IV"), None, "any upgrade of it");
-        assert_eq!(of(&index, "Lay on Hands"), None, "withheld before the ability table");
-        assert!(of(&index, "Lifedraw").is_some(), "a proc prints no cast line, so it still counts");
+        assert_eq!(
+            of(&index, "Lay on Hands"),
+            None,
+            "withheld before the ability table"
+        );
+        assert!(
+            of(&index, "Lifedraw").is_some(),
+            "a proc prints no cast line, so it still counts"
+        );
     }
 }

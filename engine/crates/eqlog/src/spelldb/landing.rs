@@ -76,7 +76,11 @@ impl LandingIndex {
         }
         let mut out = self.on_you.get(text).cloned().unwrap_or_default();
         let last_word = text.rsplit(' ').next().unwrap_or(text);
-        let keyed = self.on_other_by_last_word.get(last_word).into_iter().flatten();
+        let keyed = self
+            .on_other_by_last_word
+            .get(last_word)
+            .into_iter()
+            .flatten();
         for (tail, keys) in keyed.chain(self.on_other_unkeyed.iter()) {
             if tail_target(text, tail).is_none() {
                 continue;

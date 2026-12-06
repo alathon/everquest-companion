@@ -265,19 +265,31 @@ mod tests {
         let cast = |m: &mut ObservedSpellRanksModule, seq: i64, spell: &str| {
             fold(
                 m,
-                &format!(r#"{{"kind":"castBegin","seq":{seq},"ts":{seq}000,"raw":"c","spell":"{spell}"}}"#),
+                &format!(
+                    r#"{{"kind":"castBegin","seq":{seq},"ts":{seq}000,"raw":"c","spell":"{spell}"}}"#
+                ),
             );
         };
         let merge = |m: &mut ObservedSpellRanksModule, seq: i64, item: &str| {
             fold(
                 m,
-                &format!(r#"{{"kind":"itemMerge","seq":{seq},"ts":{seq}000,"raw":"m","item":"{item}"}}"#),
+                &format!(
+                    r#"{{"kind":"itemMerge","seq":{seq},"ts":{seq}000,"raw":"m","item":"{item}"}}"#
+                ),
             );
         };
         // Malkil: the spell Burnout III, merged and cast at X; its bare cast is the spell itself.
         cast(&mut m, 1, "Burnout III");
-        assert_eq!(rank_of(&m, "burnout"), None, "Burnout III is not Burnout at III");
-        assert_eq!(rank_of(&m, "burnout iii"), None, "a spell never upgraded mints nothing");
+        assert_eq!(
+            rank_of(&m, "burnout"),
+            None,
+            "Burnout III is not Burnout at III"
+        );
+        assert_eq!(
+            rank_of(&m, "burnout iii"),
+            None,
+            "a spell never upgraded mints nothing"
+        );
         merge(&mut m, 2, "Burnout III X");
         cast(&mut m, 3, "Burnout III X");
         assert_eq!(rank_of(&m, "burnout iii"), Some((10, Some(10))));
@@ -288,7 +300,11 @@ mod tests {
         merge(&mut m, 6, "Yaulp II");
         assert_eq!(rank_of(&m, "yaulp ii"), Some((1, Some(1))));
         assert_eq!(merged_rank_of(&m, "yaulp"), Some(2));
-        assert_eq!(rank_of(&m, "yaulp"), Some((2, None)), "the cast Yaulp II proved no Yaulp rank");
+        assert_eq!(
+            rank_of(&m, "yaulp"),
+            Some((2, None)),
+            "the cast Yaulp II proved no Yaulp rank"
+        );
         // Cannibalize merged to II, then cast at V: the catalog's Cannibalize II is not claimed.
         merge(&mut m, 7, "Cannibalize II");
         cast(&mut m, 8, "Cannibalize II");

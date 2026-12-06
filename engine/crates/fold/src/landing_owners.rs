@@ -42,7 +42,10 @@ mod tests {
         let maw = facts.message_owners("a gnoll is rent by a savage maw.", "landing");
         assert_eq!(maw, vec!["puma maw".to_owned()]);
         assert!(!landing_may_be(&maw, "Garrison's Mighty Mana Shock X"));
-        assert!(landing_may_be(&maw, "Puma Maw III"), "any upgrade of the catalog's spell");
+        assert!(
+            landing_may_be(&maw, "Puma Maw III"),
+            "any upgrade of the catalog's spell"
+        );
         let tap = facts.message_owners("You feel your life force drain away.", "landing");
         assert!(tap.iter().any(|k| k == "lifetap"), "{tap:?}");
         assert!(!landing_may_be(&tap, "Heroic Leap I"));
@@ -53,6 +56,8 @@ mod tests {
         // The wears-off role reads the wear-off sentences.
         let off = facts.message_owners("You can no longer levitate.", "wearsOff");
         assert!(off.iter().any(|k| k == "levitate"), "{off:?}");
-        assert!(facts.message_owners("You can no longer levitate.", "landing").is_empty());
+        assert!(facts
+            .message_owners("You can no longer levitate.", "landing")
+            .is_empty());
     }
 }

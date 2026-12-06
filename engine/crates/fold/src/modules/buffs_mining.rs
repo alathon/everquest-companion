@@ -13,8 +13,8 @@
 //! two and carries the overlay's own announce cursor.
 
 use crate::event::{Event, Key, Kind};
-use crate::modules::buff_landing::{candidates_of, wear_off_candidates};
 use crate::message_overlay::{message_text_of, MessageOverlayMiner, SeedMessage};
+use crate::modules::buff_landing::{candidates_of, wear_off_candidates};
 use crate::spell_facts::{looks_landing_message, SpellFacts};
 use serde_json::Value;
 use std::cell::RefCell;
@@ -271,16 +271,34 @@ mod tests {
         let mut m = OverlayMining::new(facts.clone(), &[]);
         for i in 0..3 {
             let t = 2_000_000 + i * 10_000;
-            m.observe(&ev("castBegin", t, "You begin casting Rend X.", r#","spell":"Rend X""#));
+            m.observe(&ev(
+                "castBegin",
+                t,
+                "You begin casting Rend X.",
+                r#","spell":"Rend X""#,
+            ));
             let maw = r#","spell":"Puma Maw","target":"Master Yael","candidates":[{"name":"Puma Maw","durationMs":null,"illusion":false}]"#;
-            m.observe(&ev("buffApply", t + 1, "Master Yael is rent by a savage maw.", maw));
+            m.observe(&ev(
+                "buffApply",
+                t + 1,
+                "Master Yael is rent by a savage maw.",
+                maw,
+            ));
         }
         assert!(texts(&m).is_empty(), "{:?}", texts(&m));
         // The same rows in a bucket saved before the fix (or the baseline) are not served either,
         // while a line the catalog names for no spell still is.
         let saved: Vec<SeedMessage> = vec![
-            ("Master Yael is rent by a savage maw.".to_owned(), "landing", vec![("Rend X".to_owned(), 5)]),
-            ("You feel a strange tingle.".to_owned(), "landing", vec![("Rend X".to_owned(), 5)]),
+            (
+                "Master Yael is rent by a savage maw.".to_owned(),
+                "landing",
+                vec![("Rend X".to_owned(), 5)],
+            ),
+            (
+                "You feel a strange tingle.".to_owned(),
+                "landing",
+                vec![("Rend X".to_owned(), 5)],
+            ),
         ];
         let old = OverlayMining::new(facts, &[("Malkil@oggok", saved)]);
         assert_eq!(texts(&old), vec!["You feel a strange tingle.".to_owned()]);
