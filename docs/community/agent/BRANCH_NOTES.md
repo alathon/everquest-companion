@@ -2589,6 +2589,24 @@ Laws
   no danger shape. A kill's
   mob hits are `from: 'mob'` and are never compared with a reading. A change no rule ties to one step
   stays on `QuestEntry.factions` only. `up` is the contract's direction, not a flag: `false` is written.
+- A spawn tip the page states for an NPC a step meets is that step's `note` (2026-12-05, owner via the coordinator:
+  Lord Grimrot's "3.2-hour spawn ... non-respawning instance during daytime between 6am and 6pm ... /time" reached no
+  step). `questSpawnNotes.ts`, by rule, on the FINAL steps (rule-read and overridden), before misspelt names are
+  written as our record's; skipped for the review's corpus (`spawnNotes: false`, so no reading is compared against
+  it). A spawn fact is a prose sentence (no dialogue, receipt, table or "You say" line; no first person; none that
+  opens with an act a step makes; no lead-in) holding a closed list: spawn / respawn / despawn / repop, placeholder /
+  PH, instance, `/time`, day or night, a clock time, rare spawn, timer. It is about the NPC that is the FIRST step NPC
+  (or linked NPC page) the sentence names (a possessive before a capitalised name is an item, "Zordak Ragefire's
+  Heart"; three step NPCs or more is a list), or a follow-on in the same line (he / she / it / they, or no name
+  right after a taken sentence) that names no other party (a capitalised name neither the NPC's, a zone's nor a
+  linked item's) and keeps the pronoun's gender. Joined with `joinNotes` on the FIRST step whose NPC it is; a fact
+  a step's text or note on the page already says (seven in ten of its longer words) is left out; the whole note
+  stays within `NOTE_MAX` (questSpawnNotes.ts, read by validate-data), cut only at a clause end that keeps the fact.
+  Never a step; ids and `rulesHash` untouched. Measured 2026-12-05: 241 steps gain a note on 118 pages (214 on AI
+  override steps, 14 checklist, 13 walkthrough; 47 joined to a note already there); `loss` against main_community:
+  128 pages changed, lost 0, step ids gone 0; review `status` and `redecide` unchanged. Spot-check of 15: 14 right,
+  1 a nearby ground spawn's tip on the NPC's step (Solusek's Flower). Known misses: a follow-on whose "he" is someone
+  else with no name to tell (Inert Potion's "before he spawned").
 - A gate whose line names no faction is named on the FINAL details, after any override and the kill hits
   (`questGateFaction.ts`, `withNamedGates` in questPack.ts), each rule only when it gives ONE faction:
   a. the page: a named gate elsewhere on it (a step's or a quest-wide one) or a requirement sentence that
