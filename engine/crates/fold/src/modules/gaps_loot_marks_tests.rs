@@ -2,7 +2,7 @@
 //! overlay never asks for a screenshot of an item the tab does not list, and the tab lists every item
 //! the overlay calls missing (owner, 2026-12-05: "event log tells me spell is missing but it doesn't
 //! show anywhere in the wiki gaps"). The lines are the owner's of that evening
-//! (eqlog_Drywrought_oggok.txt, Neriak): Xelha Nevagon's reward for Fire Beetle Eyes put the scroll in
+//! (eqlog_Drywrought_oggok.txt, East Freeport): Xelha Nevagon's reward for Fire Beetle Eyes put the scroll in
 //! the bags with no line, and the destroy was the first line naming it.
 
 use super::MarkSlot;
@@ -58,7 +58,7 @@ impl Pair {
         let mut feed = EventFeedModule::sharing(slot);
         feed.install_knowledge(&k);
         let mut p = Pair { gaps, feed, seq: 0 };
-        p.send(json!({ "kind": "zone", "zone": "Neriak - Third Gate" }));
+        p.send(json!({ "kind": "zone", "zone": "East Freeport" }));
         p
     }
 
@@ -133,7 +133,7 @@ fn an_unknown_item_only_destroyed_is_an_items_row_and_marked() {
     // Looted later, the same row, now placed; and the loot is marked too.
     p.loot("Glowing Widget");
     assert_eq!(p.item_rows(), ["Glowing Widget [destroyed,looted]"]);
-    assert_eq!(p.gaps.snapshot()["state"]["rows"][0]["details"]["zones"]["all"], json!(["Neriak - Third Gate"]));
+    assert_eq!(p.gaps.snapshot()["state"]["rows"][0]["details"]["zones"]["all"], json!(["East Freeport"]));
     assert_eq!(p.feed_rows()[1], "Glowing Widget · from a ghoul assassin · missing");
 }
 
