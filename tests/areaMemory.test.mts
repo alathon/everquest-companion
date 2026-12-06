@@ -159,6 +159,7 @@ test('WHAT YOU CHOSE IS RESTART-SCOPED — including the slider, whose old law s
 
 test('Clear filters keeps the Gear sort: a sort is a display choice, not a filter (owner, 2026-12-05)', () => {
   assert.equal(clearedByClearFilters('eq.gear.sort'), false, 'the sort survives Clear filters')
+  assert.equal(clearedByClearFilters('eq.planner.open'), false, 'so do the Exaltations groups a player opened')
   // ...while the filters beside it on the same tab are still cleared by it
   for (const key of ['eq.gear.filters', 'eq.gear.search'] as const) assert.equal(clearedByClearFilters(key), true, key)
   // and the one hook every remembered field goes through asks the key before it registers with the button

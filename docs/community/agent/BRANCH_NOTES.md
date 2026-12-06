@@ -3443,9 +3443,10 @@ where i came from always right?" Cause: a tab is unmounted on every tab switch; 
   its stored fields are plan inputs); `tests/viewHistoryTabs.test.mts` fails otherwise. Quests and the
   World map keep their own "Clear filters".
 - LAW: Clear filters clears filters only; a sort is a display choice it leaves alone, on Gear as on every
-  other tab (owner, 2026-12-05). A viewed `useRemembered` field registers with the button unless its key is
-  in `gear/areaMemory.ts` `AREA_DISPLAY_CHOICES` (`clearedByClearFilters`; today `eq.gear.sort`); such a
-  field still rides Back and Forward and never lights the button. Unit: `tests/areaMemory.test.mts`.
+  other tab (owner, 2026-12-05), and so are the Exaltations groups a player opened. A viewed `useRemembered`
+  field registers with the button unless its key is in `gear/areaMemory.ts` `AREA_DISPLAY_CHOICES`
+  (`clearedByClearFilters`; today `eq.gear.sort` and `eq.planner.open`); such a field still rides Back and
+  Forward and never lights the button. Unit: `tests/areaMemory.test.mts`.
 - LAW: a part is read while the tab is ON SCREEN (as the link, Back or Forward fires), never on unmount
   (filters are also remembered on unmount, for the next arrival). Values are in memory, any shape; the
   only reader of a part is the tab that wrote it.

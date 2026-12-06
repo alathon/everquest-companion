@@ -184,9 +184,9 @@ export function tierOf(key: AreaFormKey): MemoryTier {
  * The remembered fields that are DISPLAY CHOICES, not filters: they ride Back and Forward like the
  * rest, but the shared "Clear filters" button (lib/ClearFilters.tsx) neither resets them nor shows
  * for them. A sort is a display choice, as on every other tab (owner, 2026-12-05: Gear's Clear
- * filters keeps the sort).
+ * filters keeps the sort), and so are the Exaltations groups a player has opened.
  */
-export const AREA_DISPLAY_CHOICES: ReadonlySet<AreaFormKey> = new Set<AreaFormKey>(['eq.gear.sort'])
+export const AREA_DISPLAY_CHOICES: ReadonlySet<AreaFormKey> = new Set<AreaFormKey>(['eq.gear.sort', 'eq.planner.open'])
 
 /** Does the shared "Clear filters" button reset this field? Looked up from the key, like the tier. */
 export function clearedByClearFilters(key: AreaFormKey): boolean {
