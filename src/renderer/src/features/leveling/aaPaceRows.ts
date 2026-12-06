@@ -12,6 +12,7 @@
 import type { AaEta, AaEtaBlocked, AaPace, AaPotionState } from '@shared/aaPace'
 import type { RangeStats } from '@shared/progressionStats'
 import { AA_POTION_CHARGES } from '../../../../shared/aaPace'
+import { AA_POINT_CAP } from '../../../../shared/aaPointsWarn'
 import {
   RATE_BASIS_DEFAULT,
   basisRead,
@@ -85,7 +86,14 @@ export function aaEtaValue(eta: AaEta): string | null {
   return eta.overdue ? 'due' : `~${fmtDuration(eta.ms)}`
 }
 
-function etaTile(eta: AaPace['eta']): AaPaceTile {
+/** The rate tile's words at the AA point cap (owner, 2026-12-06: "too much text, change it to 'At AA
+ *  cap'"), in place of a measured 0.00 AA/hr; the hover that goes with it and with the estimate. */
+export const AA_AT_CAP = 'At AA cap'
+export const AA_AT_CAP_TITLE = `You have ${String(AA_POINT_CAP)} unspent AA points: spend some to earn more.`
+
+function etaTile(eta: AaPace['eta'], atCap: boolean): AaPaceTile {
+  // at the cap no completion comes, so no wait is projected
+  if (atCap) return { id: 'eta', value: NONE, unit: '', label: 'to next AA', inferred: true, title: AA_AT_CAP_TITLE }
   if (eta.blocked !== null) {
     return {
       id: 'eta',
@@ -136,14 +144,16 @@ export function aaPaceTiles(pace: AaPace, basis: RateBasis = RATE_BASIS_DEFAULT)
   const read = paceRead(pace, basis)
   const r = split(rate(pickRate(read, pace.perHourActive, pace.perHourWall), formatAaRate))
   const p = split(rate(pickRate(read, pace.pointsPerHourActive, pace.pointsPerHourWall), formatPointRate))
+  // a window with no completion at the cap says so, never a measured 0.00 AA/hr
+  const capped = pace.atCap && pace.events === 0
   return [
     {
       id: 'rate',
-      value: r.value,
-      unit: r.unit || 'AA/hr',
+      value: capped ? AA_AT_CAP : r.value,
+      unit: capped ? '' : r.unit || 'AA/hr',
       label: 'this window',
       inferred: false,
-      title: RATE_TITLE(read.word)
+      title: capped ? AA_AT_CAP_TITLE : RATE_TITLE(read.word)
     },
     {
       id: 'points',
@@ -153,7 +163,7 @@ export function aaPaceTiles(pace: AaPace, basis: RateBasis = RATE_BASIS_DEFAULT)
       inferred: false,
       title: POINTS_TITLE(read.word)
     },
-    etaTile(pace.eta),
+    etaTile(pace.eta, pace.atCap),
     ...potionTile(pace.potion)
   ]
 }

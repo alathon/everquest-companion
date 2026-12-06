@@ -26,6 +26,7 @@
 
 import type { ConsiderSnap, CountSource, LootEvent, ProgressionSnap, ProgressState, TurnInSnap } from '@shared/types'
 import type { QuestReadsSnap } from '@shared/questReads'
+import type { NpcTalkSnap } from '@shared/npcTalk'
 import type { QuestSale } from '@shared/quests/questLootLines'
 import type { QuestCon, QuestEvidence, QuestKillEvidence } from '../../../../shared/quests/types'
 import { questConsFrom } from '../../../../shared/quests/questFactionCon'
@@ -48,6 +49,8 @@ export interface QuestEvidenceInputs {
   cons?: ConsiderSnap | null
   /** the `questReads` rows; undefined keeps the last ones passed */
   reads?: QuestReadsSnap | null
+  /** the `npcTalk` rows; undefined keeps the last ones passed */
+  talks?: NpcTalkSnap | null
   /** the progression snapshot (its credited-kill columns); undefined keeps the last one passed */
   progression?: ProgressionSnap | null
 }
@@ -92,6 +95,14 @@ function questReadsOf(rows: QuestReadsSnap | null | undefined): QuestReadsSnap |
   return lastReads
 }
 
+let lastTalks: NpcTalkSnap | null = null
+
+/** The `npcTalk` rows a window reader last passed (the item warning passes none). */
+function questTalksOf(rows: NpcTalkSnap | null | undefined): NpcTalkSnap | null {
+  if (rows !== undefined) lastTalks = rows
+  return lastTalks
+}
+
 let lastProgression: ProgressionSnap | null = null
 
 /** The newest credited kill per NPC (kept while the kill columns stand still: a clock tick copies the
@@ -132,7 +143,8 @@ export function questEvidenceOf(x: QuestEvidenceInputs): QuestEvidence {
   const cons = questConsOf(x.cons)
   const kills = questKillsOf(x.progression)
   const reads = questReadsOf(x.reads)
-  return kept(SLOT.evidence, [held, trades, handIns, lootHistory, standings, inventory, standingPoints, cons, kills, reads], () =>
+  const talks = questTalksOf(x.talks)
+  return kept(SLOT.evidence, [held, trades, handIns, lootHistory, standings, inventory, standingPoints, cons, kills, reads, talks], () =>
     buildQuestEvidence({
       held: held.held,
       heldFrom: held.heldFrom,
@@ -146,7 +158,8 @@ export function questEvidenceOf(x: QuestEvidenceInputs): QuestEvidence {
       // the tab's evidence is filed under its own key: the wiki's and the game's spellings join
       itemKey: questCountKey,
       ...(inventory === undefined ? {} : { inventory }),
-      ...(reads === null ? {} : { reads })
+      ...(reads === null ? {} : { reads }),
+      ...(talks === null ? {} : { talks })
     })
   )
 }

@@ -7,12 +7,18 @@
 //
 // THE CAP IN THE WORDS is today's (`levelCapNow`: 50, 55 from Rulers of Kunark) in the caption and
 // header, and each row's own (`target`) in its cell, so a climb that ended at 50 before Kunark says so.
+//
+// EACH LINE'S OWN COUNT (owner, 2026-12-06): the race and every class carry the count that
+// reincarnation took them to ("Froglok 1", "Ranger 3 / Wizard 2 / Magician 2"), never the highest
+// class rank on the race ("Froglok rank 3" read wrong on Malkil's Froglok 1, then 2). The counts are
+// shared/reincarnationPenalty.ts's, as the races and classes penalty below them.
 
 import { type JSX, memo, useMemo } from 'react'
 import { Box, Paper, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import type { AASpendEvent, LevelEvent, ProgressionSnap } from '@shared/types'
 import { fmtDuration } from '@shared/durationText'
-import { reincarnationClimbs, type ReincarnationClimb } from '@shared/reincarnationClimbs'
+import { reincarnationClimbs, reincarnationsOldestFirst, type ReincarnationClimb } from '@shared/reincarnationClimbs'
+import { penaltyBook, type PenaltyMember } from '@shared/reincarnationPenalty'
 import { levelCapNow } from '@shared/eraScope'
 import { Tooltip } from '../../lib/Tooltip'
 import { formatDate } from '../../lib/formatDate'
@@ -20,10 +26,8 @@ import { ACTIVE_TIME_TITLE, ELAPSED_TIME_TITLE, NONE } from './rangeStatsRows'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
-
-const CELL_SX = { py: 0.5, px: 1, fontSize: 12, borderColor: 'divider' } as const
-const HEAD_SX = { ...CELL_SX, fontWeight: 700, whiteSpace: 'nowrap', color: 'text.secondary' } as const
-const NUM_SX = { ...CELL_SX, whiteSpace: 'nowrap' } as const
+import { ReincarnationPenaltySection } from './ReincarnationPenaltySection'
+import { REINC_CELL_SX as CELL_SX, REINC_HEAD_SX as HEAD_SX, REINC_NUM_SX as NUM_SX } from './reincarnationTable'
 
 type ClimbSort = 'name' | 'started' | 'reached' | 'active' | 'elapsed' | 'kills'
 // The climbs arrive oldest first: that order is the table's own until a header is clicked.
@@ -33,8 +37,18 @@ const CLIMB_SORT: ColumnSortSpec<ClimbSort> = {
   natural: namesUpNumbersDown<ClimbSort>(['name'])
 }
 
-function climbValue(r: ReincarnationClimb, key: ClimbSort): SortValue {
-  if (key === 'name') return `${r.race ?? 'Reincarnation'} ${r.rank === null ? '' : String(r.rank)}`
+/** A climb with the count each of its race and classes reached there. */
+type Climb = ReincarnationClimb & { members: readonly PenaltyMember[] }
+
+/** "Ranger 3": a race or class with the count this reincarnation took it to; the bare name when the
+ *  record has no count for it. */
+function counted(c: Climb, kind: PenaltyMember['kind'], name: string): string {
+  const n = c.members.find((m) => m.kind === kind && m.name === name)?.count
+  return n === undefined ? name : `${name} ${String(n)}`
+}
+
+function climbValue(r: Climb, key: ClimbSort): SortValue {
+  if (key === 'name') return r.race === null ? 'Reincarnation' : counted(r, 'Race', r.race)
   if (key === 'started') return r.ts
   if (key === 'reached') return r.reachedTs
   if (key === 'active') return r.partial ? null : r.play?.activeMs
@@ -47,7 +61,7 @@ const unfinishedTitle = (cap: number): string => `The log shows no level-${Strin
 const PARTIAL_TITLE = "Older history was trimmed, so this climb's play time cannot be stated."
 
 /** The Reached-the-cap cell: a date, or what stands in for one. */
-function ReachedCell({ row }: { row: ReincarnationClimb }): JSX.Element {
+function ReachedCell({ row }: { row: Climb }): JSX.Element {
   if (row.reachedTs !== null) return <>{formatDate(row.reachedTs)}</>
   const climbing = row.status === 'climbing'
   return (
@@ -60,7 +74,7 @@ function ReachedCell({ row }: { row: ReincarnationClimb }): JSX.Element {
 }
 
 /** The headline. A climb the record cannot fully answer says so instead of printing a number. */
-function ActiveCell({ row }: { row: ReincarnationClimb }): JSX.Element {
+function ActiveCell({ row }: { row: Climb }): JSX.Element {
   if (row.partial) {
     return (
       <Tooltip title={PARTIAL_TITLE}>
@@ -77,20 +91,15 @@ function ActiveCell({ row }: { row: ReincarnationClimb }): JSX.Element {
   )
 }
 
-function ClimbRow({ row }: { row: ReincarnationClimb }): JSX.Element {
+function ClimbRow({ row }: { row: Climb }): JSX.Element {
   return (
     <TableRow data-testid="reincarnation-row">
       <TableCell sx={CELL_SX}>
         <Typography variant="caption" sx={{ display: 'block', fontWeight: 600 }}>
-          {row.race ?? 'Reincarnation'}
-          {row.rank !== null && (
-            <Typography component="span" variant="caption" sx={{ color: 'text.secondary' }}>
-              {` rank ${String(row.rank)}`}
-            </Typography>
-          )}
+          {row.race === null ? 'Reincarnation' : counted(row, 'Race', row.race)}
         </Typography>
         <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary' }}>
-          {row.classes.join(' / ')}
+          {row.classes.map((c) => counted(row, 'Class', c)).join(' / ')}
         </Typography>
       </TableCell>
       <TableCell sx={NUM_SX}>{formatDate(row.ts)}</TableCell>
@@ -119,7 +128,13 @@ export const ReincarnationPanel = memo(function ReincarnationPanel({
   spends: readonly AASpendEvent[]
   snap: ProgressionSnap
 }): JSX.Element | null {
-  const climbs = useMemo(() => reincarnationClimbs({ levels, spends, snap }), [levels, spends, snap])
+  // oldest first, as the penalty rule reads them; each climb gets its race's and classes' counts
+  const found = useMemo(() => reincarnationsOldestFirst(levels, spends), [levels, spends])
+  const book = useMemo(() => penaltyBook(found), [found])
+  const climbs = useMemo((): Climb[] => {
+    const at = new Map(found.map((r, i) => [r.ts, book.members(i)]))
+    return reincarnationClimbs({ levels, spends, snap }).map((c) => ({ ...c, members: at.get(c.ts) ?? [] }))
+  }, [levels, spends, snap, found, book])
   const sortState = useColumnSort(TABLE_SORT_KEYS.reincarnations, CLIMB_SORT)
   const rows = useMemo(() => sortByColumn(climbs, sortState.sort, climbValue, (r) => r.ts), [climbs, sortState.sort])
   if (rows.length === 0) return null
@@ -160,6 +175,7 @@ export const ReincarnationPanel = memo(function ReincarnationPanel({
           </TableBody>
         </Table>
       </Box>
+      <ReincarnationPenaltySection found={found} book={book} />
     </Paper>
   )
 })

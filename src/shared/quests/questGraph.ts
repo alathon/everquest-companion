@@ -245,6 +245,7 @@ function toNode(a: Acc, w: Walker): QuestGraphNode {
     ...(t.note === undefined ? {} : { note: t.note }),
     ...(t.group === undefined ? {} : { group: t.group }),
     ...spawnFields(t),
+    ...(t.starts === undefined ? {} : { starts: t.starts }),
     step: t.stepId ? { page: t.page, id: t.stepId } : undefined,
     optional: t.optional,
     state: 'todo',
@@ -361,7 +362,8 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
     items: input.items,
     rootOf: new Map(Object.entries(questRootKeys).flatMap(([page, keys]) => keys.map((key) => [key, page] as const))),
     since: progress.since ?? {},
-    subQuestFinal: (page, item) => w.finalHandIn(page, item)
+    subQuestFinal: (page, item) => w.finalHandIn(page, item),
+    talkLines: (page) => input.details[page]?.sayLines
   })
   const maxDepth = settle(nodes, byKey, w, sc)
   pinLogHits(nodes, (page) => input.quests.find((q) => q.page === page) ?? input.catalog(page), input.details)

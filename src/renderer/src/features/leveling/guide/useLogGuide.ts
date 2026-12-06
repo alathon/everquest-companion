@@ -1,7 +1,8 @@
 // leveling/guide/useLogGuide.ts — the player's own guide rows, climbs and crawls, from the snapshots
 // the Leveling tab already reads. The RAW progression snapshot on purpose, not
 // `useCreditedProgression`: that one moves merchant sales onto their loot and blanks `coinSold`, and
-// the guide counts a merchant sale as the kept loot it already valued (shared/levelingGuideLog.ts).
+// the guide pairs each merchant sale with the kept loot it paid for itself, valuing that loot at the
+// sale (shared/levelingGuideCoin.ts `keptValue`).
 
 import { useMemo } from 'react'
 import type { LevelingSnap, ProgressionSnap } from '@shared/types'

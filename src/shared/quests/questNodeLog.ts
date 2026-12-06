@@ -7,6 +7,7 @@ import { nodeTickKeys, nodeTickOf } from './questProgressStore'
 import type { QuestLogFaction } from './types'
 import { questConLine, questPointsWords } from './questFactionCon'
 import { questNodeReads } from './questStepRole'
+import { questTalkTracked } from './questTalk'
 
 export interface QuestNodeLogLine {
   /** ok = a mark stands on it; dim = nothing, or a note */
@@ -18,7 +19,8 @@ export interface QuestNodeLogLine {
   factions?: readonly QuestLogFaction[]
 }
 
-/** Kinds no log line can prove: coin, talking, a free-text step. A kill is proved by its credit or its corpse's loot. */
+/** Kinds no log line can prove: coin, talking, a free-text step. A kill is proved by its credit or its corpse's loot; a
+ *  talk the log can tick (`questTalkTracked`) by the NPC's answer. */
 const UNTRACKED = new Set<QuestNodeKind>(['coin', 'talk', 'other'])
 
 function heldLine(n: Pick<QuestGraphNode, 'evidence' | 'have'>): QuestNodeLogLine {
@@ -30,7 +32,12 @@ function heldLine(n: Pick<QuestGraphNode, 'evidence' | 'have'>): QuestNodeLogLin
   return { tone: 'ok', text: head + 'seen in your log' + mob, ...(e.ts ? { ts: e.ts } : {}) }
 }
 
-type LogNode = Pick<QuestGraphNode, 'kind' | 'item' | 'why' | 'evidence' | 'have' | 'state'> & { faction?: string; standing?: string; text?: string }
+type LogNode = Pick<QuestGraphNode, 'kind' | 'item' | 'why' | 'evidence' | 'have' | 'state'> &
+  Partial<Pick<QuestGraphNode, 'npc' | 'say' | 'yields' | 'starts'>> & { faction?: string; standing?: string; text?: string }
+
+/** What an NPC said, cut to a line's length for the panel. */
+const REPLY_CAP = 90
+const shortReply = (s: string): string => (s.length <= REPLY_CAP ? s : s.slice(0, REPLY_CAP - 1).trimEnd() + '…')
 
 const BY_WHY: Record<QuestNodeWhy, (n: LogNode) => QuestNodeLogLine> = {
   tick: () => ({ tone: 'ok', text: 'Ticked by hand' }),
@@ -41,6 +48,12 @@ const BY_WHY: Record<QuestNodeWhy, (n: LogNode) => QuestNodeLogLine> = {
     ...(n.evidence?.factions !== undefined && n.evidence.factions.length > 0 ? { factions: n.evidence.factions } : {})
   }),
   read: (n) => ({ tone: 'ok', text: `Read: ${n.evidence?.item ?? 'the item'}'s text seen in your log`, ...(n.evidence?.ts ? { ts: n.evidence.ts } : {}) }),
+  // a talk the NPC's answer shows (questTalk.ts, owner 2026-12-06)
+  talk: (n) => ({
+    tone: 'ok',
+    text: `Talked: ${n.evidence?.npc ?? 'the NPC'} said "${shortReply(n.evidence?.reply ?? '')}" (seen in your log)`,
+    ...(n.evidence?.ts ? { ts: n.evidence.ts } : {})
+  }),
   held: heldLine,
   standing: (n) =>
     n.evidence?.con !== undefined
@@ -80,8 +93,14 @@ export function questNodeLog(n: LogNode, tick: boolean | undefined): QuestNodeLo
   if (n.kind === 'gate' && n.faction === undefined) return { tone: 'dim', text: 'The page names no faction: tick it when you have the standing' }
   if (n.kind === 'gate' && n.evidence?.con !== undefined) return { tone: 'dim', text: questConLine(n.evidence.con, n.standing) }
   if (n.kind === 'gate') return { tone: 'dim', text: 'Read from your faction dump (type /outputfile faction in game), or tick it yourself' }
+  return markHint(n)
+}
+
+/** A node the log has not marked: what would mark it, or that nothing can. */
+function markHint(n: LogNode): QuestNodeLogLine {
   if (questNodeReads(n) !== undefined) return { tone: 'dim', text: "Ticks itself when your log shows the item's text: right-click it in game" }
   if (n.kind === 'kill') return { tone: 'dim', text: 'Your kill, your pet\'s, or loot from its corpse marks it done (seen in your log); or tick it yourself' }
+  if (questTalkTracked(n)) return { tone: 'dim', text: `Ticks itself when ${n.npc ?? 'the NPC'} answers you in game (seen in your log); or tick it yourself` }
   if (UNTRACKED.has(n.kind)) return { tone: 'dim', text: 'Not tracked from the log: tick it yourself' }
   return { tone: 'dim', text: 'Nothing yet' }
 }
