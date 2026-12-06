@@ -15,7 +15,7 @@ use serde::Serialize;
 use std::collections::HashMap;
 
 /// What a quest-giver row carries beyond a row's own fields: the page and the quest pages it lacks.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 pub struct QuestGaps {
     page: String,
     quests: Vec<String>,
@@ -45,7 +45,7 @@ impl GapsModule {
         if domain != Domain::Mob {
             return false;
         }
-        let Some(gaps) = self.quest_givers.mobs.get(key).cloned() else {
+        let Some(gaps) = self.installed.quest_givers.mobs.get(key).cloned() else {
             return false;
         };
         let filed = self.note(Domain::Mob, key.to_string(), name, false, kind, ev);

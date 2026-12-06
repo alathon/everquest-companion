@@ -72,8 +72,9 @@
 /// The EQ tick, the quantum every buff duration is served in.
 const TICK_MS: i64 = 6_000;
 
-/// One spell's duration statement in the client's table.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// One spell's duration statement in the client's table. Saved with the learner in a fold
+/// checkpoint (`crate::checkpoint`), as the duration choices are.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ClientDuration {
     /// Field 11, the formula code.
     pub formula: i64,

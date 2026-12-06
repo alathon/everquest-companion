@@ -74,14 +74,15 @@ fn change_source(change: &str) -> Option<&'static str> {
     }
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RosterMember {
     /// Canonical (lowercased) identity key.
     key: String,
     /// Display name, spelled the way the log spelled it.
     name: String,
-    source: &'static str,
+    #[serde(with = "crate::persist::static_str")]
+    source: crate::persist::Static,
     since_ts: i64,
     last_confirmed_ts: i64,
     /// An offline gap has passed with no signal since. A stale member is rendered dimmed and
@@ -101,11 +102,12 @@ pub struct RosterMember {
 /// carries the identical timestamp, so a wider window could only merge casts the game kept apart.
 /// HoT ticks are excluded — a tick is cast-detached, so two unrelated single-target HoTs could tick
 /// in the same second and look exactly like one cast reaching both.
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 struct BuffFanOut {
     bucket: Option<Bucket>,
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
 struct Bucket {
     ts: i64,
     /// Canonical spell key — two casts of two different spells in one second are two casts.
@@ -166,7 +168,7 @@ impl BuffFanOut {
     }
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct RosterModule {
     /// The log-derived roster, keyed canonically. INSERTION ORDER IS JOIN ORDER, which is what the
     /// published `members` array carries — a `JsMap`, never a hash.
@@ -220,7 +222,7 @@ pub struct RosterModule {
 }
 
 /// One persisted user edit.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct RosterEdit {
     key: String,
     name: String,
@@ -471,6 +473,8 @@ impl RosterModule {
 }
 
 impl EqModule for RosterModule {
+    crate::persist_state!(keep: [], shared: []);
+
     fn id(&self) -> &'static str {
         "roster"
     }

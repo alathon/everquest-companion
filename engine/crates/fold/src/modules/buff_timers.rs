@@ -78,6 +78,7 @@ struct CcIdentity {
 
 /// The landings of one (spell line, mob name), plus the bookkeeping the snapshot does not carry.
 /// One of these is one row.
+#[derive(serde::Serialize, serde::Deserialize)]
 struct Held {
     /// Canonical mob key — the entity half of the identity.
     entity_key: String,
@@ -109,6 +110,7 @@ struct Held {
 /// `ends` entry is invented, and the projection sees what it saw before. All that survives the cull
 /// is the landing's start time and its `clean` flag. The join window is DB-floor-scale on purpose —
 /// remembering for the culled schedule would be circular, since that schedule is the underestimate.
+#[derive(serde::Serialize, serde::Deserialize)]
 struct LateJoin {
     entity_key: String,
     caster: String,
@@ -121,6 +123,7 @@ struct LateJoin {
 }
 
 /// One sample this module just minted, kept only long enough for a wake line to annotate it.
+#[derive(serde::Serialize, serde::Deserialize)]
 struct RecentMint {
     entity_key: String,
     line_key: String,
@@ -158,7 +161,7 @@ pub struct CcHold {
 }
 
 /// One recorded END of a hold.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CcEnd {
     /// The entity whose hold ended.
@@ -166,11 +169,13 @@ pub struct CcEnd {
     /// When, on the log's own clock.
     pub ts: i64,
     /// Which spell, when the break line named one.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub spell: Option<String>,
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
 pub struct BuffTimersModule {
+    #[serde(skip)]
     core: SharedCore,
     holds: JsMap<Held>,
     ends: Vec<CcEnd>,
@@ -913,6 +918,8 @@ fn sorted_names(cands: &[Candidate]) -> Vec<String> {
 }
 
 impl EqModule for BuffTimersModule {
+    crate::persist_state!(keep: [core], shared: []);
+
     fn id(&self) -> &'static str {
         "buffTimers"
     }

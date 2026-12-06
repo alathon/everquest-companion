@@ -17,7 +17,7 @@ pub const SPAN_GAP_MS: i64 = 5 * 60 * 1_000;
 /// Spans kept one by one, newest last.
 pub const SPAN_CAP: usize = 120;
 
-#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Span {
     pub start: i64,
@@ -31,7 +31,7 @@ pub struct Span {
 }
 
 /// What the folded spans holding a raise of one tradeskill add up to.
-#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SkillSpans {
     pub spans: i64,
@@ -41,7 +41,7 @@ pub struct SkillSpans {
 }
 
 /// The spans folded past the cap.
-#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct OlderSpans {
     pub spans: i64,
@@ -54,7 +54,7 @@ pub struct OlderSpans {
     pub by_skill: BTreeMap<String, SkillSpans>,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct Spans {
     recent: VecDeque<Span>,
     older: OlderSpans,

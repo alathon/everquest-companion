@@ -11,7 +11,7 @@
 // Factions one its unmet needs (with the needs mark), else what it lowers, else its count; the other
 // two their counts (the summary is the coordinator's idea, questFactionsSummary).
 
-import { type JSX, type ReactNode, useState } from 'react'
+import { Fragment, type JSX, type ReactNode, useMemo, useState } from 'react'
 import { Box, Button, Typography } from '@mui/material'
 import type { QuestFactPanel } from '@shared/quests/questViewPrefs'
 import { isIgnored, questUnpinnedLines } from '@shared/quests/questMarks'
@@ -27,6 +27,10 @@ import type { QuestDetail, QuestDetailIndex } from '@shared/quests/types'
 import { QUEST_RECEIPT_TOP, factionSearchName, questFactionsPanel, questMetNeedsLine, questRelatedNpcs, questRelatedZones, standingPointsFor, type QuestGateRow, type QuestReceiptRow } from '@shared/quests/questPageView'
 import { QUEST_FACTION_NOTE, questPointsWords } from '@shared/quests/questFactionCon'
 import { FactionLink } from '../../lib/factionLink'
+import { FactionRepeatPointer } from '../factions/FactionRepeatPointer'
+import type { HeldOf } from '../factions/factionRepeatRank'
+import type { CareOf } from '@shared/factionKills'
+import { questCountKey } from '@shared/quests/questEvidence'
 import type { QuestTabData } from './questData'
 import { zoneBandFor, type QuestLinks } from './questPlaces'
 import { NameLink, bandText } from './questUi'
@@ -195,6 +199,8 @@ export interface QuestFactionsCardProps {
   plan?: boolean
   /** a quest page to its name (a plan's needs and rows) */
   questName?: (page: string) => string
+  /** open another quest in this tab (a need's "Raise it:" quest); absent: the app's door */
+  onOpenQuest?: (page: string) => void
 }
 
 /**
@@ -206,10 +212,14 @@ export interface QuestFactionsCardProps {
  * step asks each need ("for The Torrid Corruptor (Final: Luxio Nulsis)"). A need not met stays drawn under the
  * folded header (owner, 2026-12-02: needs "VERY obvious"). The quest page's run-on line it repeated is gone.
  */
-export function QuestFactionsCard({ quests, details, graph, plan = false, questName = (p) => p }: QuestFactionsCardProps): JSX.Element {
-  const { standings, standingPoints: points } = useQuestStepView().evidence
+export function QuestFactionsCard({ quests, details, graph, plan = false, questName = (p) => p, onOpenQuest }: QuestFactionsCardProps): JSX.Element {
+  const { standings, standingPoints: points, held } = useQuestStepView().evidence
   const dontCare = useDontCareFactions().keys
   const ignored = (f: string): boolean => isIgnored(dontCare, f)
+  // a need not met points at its best repeatable turn-ins, counted against the tab's own held items (owner, 2026-12-05)
+  const heldOf = useMemo((): HeldOf => (item) => held[questCountKey(item)] ?? 0, [held])
+  const care = useMemo((): CareOf => (f) => (isIgnored(dontCare, f) ? { tone: 'mute', why: 'marked Ignore' } : { tone: 'loss', why: '' }), [dontCare])
+  const skip = useMemo(() => new Set(quests.map((q) => q.page)), [quests])
   const { receipt, gates, unmet, listed, met, summary } = questFactionsPanel(quests, details, standings, ignored)
   const where = (row: QuestGateRow): string | undefined => (plan ? questGateWhere(graph, row.gate, questName) : undefined)
   const line = (g: QuestGateRow, testId?: string): JSX.Element => (
@@ -240,7 +250,22 @@ export function QuestFactionsCard({ quests, details, graph, plan = false, questN
             <Typography variant="subtitle2" component="h3" data-testid="quest-faction-needs-label" sx={{ fontWeight: 600, mt: 1.5, mb: 0.5 }}>
               Needs
             </Typography>
-            {listed.map((g) => line(g))}
+            {listed.map((g) => (
+              <Fragment key={`${g.gate.faction ?? ''}|${g.gate.standing}`}>
+                {line(g)}
+                {g.gate.faction !== undefined && (
+                  <FactionRepeatPointer
+                    faction={g.gate.faction}
+                    standing={g.gate.standing}
+                    points={standingPointsFor(points, g.gate.faction)}
+                    held={heldOf}
+                    care={care}
+                    skip={skip}
+                    {...(onOpenQuest === undefined ? {} : { onOpenQuest })}
+                  />
+                )}
+              </Fragment>
+            ))}
             <MetNeeds met={met} listed={listed.length} points={points} />
             <Typography variant="caption" component="div" data-testid="quests-faction-note" sx={{ ...dim, mt: 0.5 }}>
               ⓘ {QUEST_FACTION_NOTE}

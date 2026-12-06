@@ -57,14 +57,16 @@ fn source_weight(source: &str) -> f64 {
 }
 
 /// One atomic piece of evidence, before it is folded into a slot.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ClassObservation {
     pub ts: i64,
     pub seq: i64,
-    pub source: &'static str,
+    #[serde(with = "crate::persist::static_str")]
+    pub source: crate::persist::Static,
     /// display key: `Frenzy`, `berserker`, `Mesmerization`.
     pub label: String,
     /// Classes consistent with this observation. Exactly one ⇒ exclusive ⇒ decisive.
+    #[serde(with = "crate::persist::static_str_vec")]
     pub candidates: Vec<ClassAbbr>,
     /// Source weight, precomputed so scoring is a pure sum.
     pub weight: f64,

@@ -16,17 +16,18 @@
 use super::ClassAbbr;
 
 /// A `/who` row, reduced to what interval construction needs.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct WhoRow {
     pub ts: i64,
     pub seq: i64,
+    #[serde(with = "crate::persist::static_str_vec")]
     pub classes: Vec<ClassAbbr>,
     /// The bracketed level — min over the loadout, so it is the interval's level too.
     pub level: i64,
 }
 
 /// A `You have gained a level!` ding.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize)]
 pub struct LevelPoint {
     pub ts: i64,
     pub level: i64,

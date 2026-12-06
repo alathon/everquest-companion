@@ -8,7 +8,7 @@
 
 use std::ops::{Deref, DerefMut};
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct Versioned<T> {
     inner: T,
     version: u64,

@@ -49,6 +49,7 @@ pub fn as_class_abbr(v: &str) -> Option<ClassAbbr> {
     CLASS_ABBRS.iter().copied().find(|c| *c == v)
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
 pub struct ComboModule {
     observations: Vec<ClassObservation>,
     who_rows: Vec<WhoRow>,
@@ -56,8 +57,10 @@ pub struct ComboModule {
     corrections: Vec<ComboCorrection>,
     /// `epochDetector.ts LAUNCH_MS` — a correction older than the launch describes the wiped beta
     /// character that shares this log file. A correction is the one combo state outliving a replay.
+    #[serde(skip)]
     launch_ms: i64,
     /// The spell → class table, built once from the parser's own DB (see `evidence.rs`).
+    #[serde(skip)]
     spell_classes: SpellClassIndex,
     /// The revision — see the header. Never a LogEvent seq.
     rev: i64,
@@ -65,6 +68,7 @@ pub struct ComboModule {
     /// intervals are a pure function of the four inputs and the revision moves with every one of
     /// them, so an equal revision is the same snapshot; what the memo saves is rebuilding the
     /// interval model from every observation on every serve beat that asks.
+    #[serde(skip)]
     snap: RefCell<Option<(i64, Value)>>,
 }
 
@@ -94,6 +98,8 @@ impl ComboModule {
 }
 
 impl EqModule for ComboModule {
+    crate::persist_state!(keep: [spell_classes, launch_ms], shared: []);
+
     fn id(&self) -> &'static str {
         "combo"
     }

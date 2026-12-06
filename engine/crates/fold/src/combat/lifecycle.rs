@@ -21,15 +21,16 @@ use serde::Serialize;
 use std::collections::VecDeque;
 
 /// One row of the snapshot's `segments` array.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SegmentSummary {
     pub id: String,
-    pub kind: &'static str,
+    #[serde(with = "crate::persist::static_str")]
+    pub kind: crate::persist::Static,
     pub name: String,
     /// The zone this segment happened in (raw display name). Absent — never null — for a session
     /// that started mid-zone, which is a question the log genuinely cannot answer.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zone: Option<String>,
     pub duration_sec: f64,
     pub total: i64,

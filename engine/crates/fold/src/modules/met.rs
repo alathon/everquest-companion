@@ -95,7 +95,7 @@ fn roster_keys() -> &'static HashSet<String> {
 }
 
 /// One kind of evidence: each spelling once.
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 struct Names(HashSet<String>);
 
 impl Names {
@@ -111,7 +111,9 @@ impl Names {
     }
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
 pub struct MetModule {
+    #[serde(skip)]
     slot: SharedMet,
     mobs: Names,
     items: Names,
@@ -187,6 +189,8 @@ impl MetModule {
 }
 
 impl EqModule for MetModule {
+    crate::persist_state!(keep: [slot], shared: []);
+
     fn id(&self) -> &'static str {
         "met"
     }

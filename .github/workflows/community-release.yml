@@ -9,7 +9,9 @@
 #   1. the tag must be exactly `community-<package.json version>` (a tag never ships another version);
 #   2. typecheck, lint, and the unit suite, where only the known reds may fail, by name
 #      (scripts/community/known-reds.sh);
-#   3. build the engine (release) and the installer, unsigned, publishing nothing;
+#   3. build the engine (release) and the installer, publishing nothing: signed with Azure Artifact
+#      Signing when the six AZURE_* secrets exist, unsigned until the owner adds them (RELEASING.md,
+#      "Code signing"); with the secrets, every signature in the installer is then checked;
 #   4. scripts/community/publish-release.sh --publish, which re-checks the installer, the update
 #      file, the blockmap and the identity every install depends on, that the tagged commit is on
 #      main_community and contains the version's notes commit, then creates the release with the
@@ -17,8 +19,9 @@
 #      marked Latest. No install takes it until the owner promotes it (RELEASING.md).
 #
 # Least privilege: the only token with write is this job's, and it is used only by `gh` in step 4.
-# Actions are pinned to the same commit SHAs build.yml uses. The tag reaches scripts as the env var
-# GITHUB_REF_NAME, never pasted into a `run:` body.
+# The signing secrets reach one step, the installer build. Actions are pinned to the same commit SHAs
+# build.yml uses. The tag reaches scripts as the env var GITHUB_REF_NAME, never pasted into a `run:`
+# body.
 
 name: community-release
 
@@ -99,11 +102,65 @@ jobs:
           rustup show active-toolchain
           npm run build:engine
 
-      - name: Build the installer (unsigned, publishes nothing)
+      # SIGNING IS SWITCHED BY THE SECRETS. With none of the six AZURE_* repository secrets this step
+      # builds exactly what it always did: GitHub passes an empty string for a secret that does not
+      # exist, scripts/azure-sign.cjs returns without touching a file, and the installer is unsigned.
+      # With all six it installs Microsoft's ArtifactSigning module at a pinned version, refuses it
+      # unless every one of its .psm1/.psd1 files carries a valid Microsoft signature, and the hook
+      # signs each file electron-builder hands it (electron-builder.yml `win`). Some but not all six
+      # is a mistake in the secrets and stops the release, naming the missing ones; a value is never
+      # printed (GitHub masks them in the log as well).
+      - name: Build the installer (signed once the AZURE_* secrets exist; publishes nothing)
         shell: pwsh
+        env:
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_SIGNING_ENDPOINT: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
+          AZURE_SIGNING_PROFILE: ${{ secrets.AZURE_SIGNING_PROFILE }}
         run: |
+          $names = 'AZURE_TENANT_ID', 'AZURE_CLIENT_ID', 'AZURE_CLIENT_SECRET', 'AZURE_SIGNING_ENDPOINT', 'AZURE_SIGNING_ACCOUNT', 'AZURE_SIGNING_PROFILE'
+          $missing = @($names | Where-Object { [string]::IsNullOrEmpty([Environment]::GetEnvironmentVariable($_)) })
+          if ($missing.Count -eq $names.Count) {
+            Write-Host 'Code signing: off (no AZURE_* secrets). Unsigned build.'
+          } elseif ($missing.Count -gt 0) {
+            throw "Code signing: $($names.Count - $missing.Count) of $($names.Count) AZURE_* secrets are set; missing: $($missing -join ', '). Add all six, or remove them all."
+          } else {
+            Install-Module -Name ArtifactSigning -RequiredVersion 0.1.24 -Repository PSGallery -Scope CurrentUser -Force
+            $module = Get-Module -ListAvailable -Name ArtifactSigning | Where-Object Version -eq '0.1.24' | Select-Object -First 1
+            if (-not $module) { throw 'Code signing: ArtifactSigning 0.1.24 did not install.' }
+            foreach ($file in Get-ChildItem -LiteralPath $module.ModuleBase -Recurse -File -Include *.psm1, *.psd1) {
+              $sig = Get-AuthenticodeSignature -LiteralPath $file.FullName
+              if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notlike 'CN=Microsoft Corporation,*') {
+                throw "Code signing: $($file.Name) in the ArtifactSigning module is $($sig.Status), signer '$($sig.SignerCertificate.Subject)'; not using it."
+              }
+            }
+            Write-Host "Code signing: on (Azure Artifact Signing, module ArtifactSigning $($module.Version))."
+          }
           npm run build
           npx electron-builder --win --publish never
+
+      # THE SIGNATURE CHECK. app-builder-lib counts every file the custom hook returns from as signed,
+      # so a release could come out unsigned and nothing would say so. With the secrets this opens the
+      # installer as shipped and requires the installer, the uninstaller, the app exe, engined.exe and
+      # elevate.exe to be Valid, timestamped and signed by one subject (printed here), and every other
+      # exe, DLL and .node in the app to be Valid; any miss stops the release before anything is
+      # published (scripts/community/verify-signatures.ps1). Without the secrets it says so and
+      # passes. It is told only WHETHER the endpoint secret exists, the same switch the hook uses
+      # (the build step has already refused a partial set), never a value.
+      - name: Check the signatures
+        shell: pwsh
+        env:
+          SIGNING_EXPECTED: ${{ secrets.AZURE_SIGNING_ENDPOINT != '' }}
+        run: |
+          if ($env:SIGNING_EXPECTED -ne 'true') {
+            Write-Host 'Code signing: unsigned build (no AZURE_* secrets); nothing to check.'
+            exit 0
+          }
+          $version = node -p "require('./package.json').version"
+          pwsh -NoProfile -File scripts/community/verify-signatures.ps1 -Installer "release/$version/everquest-companion-ce-Setup-$version.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Code signing: the signature check failed; nothing was published.' }
 
       - name: Publish the release
         shell: bash

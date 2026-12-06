@@ -26,11 +26,12 @@ what makes it safe to hand to strangers:
   is the same trust a manual download from this page has: the fork's GitHub account and HTTPS.
 - **Telemetry and feedback are off.** Both addresses are compiled in empty, so nothing is sent to
   the original author's servers or anywhere else.
-- **It is not code-signed.** The browser warns that the file "isn't commonly downloaded" (Edge:
-  **...**, **Keep**, then **Keep anyway**), and Windows SmartScreen says "Windows protected your PC"
-  on first run; the player clicks **More info**, then **Run anyway**. The release body says so and
-  links the player guide [docs/INSTALL.md](../INSTALL.md) (written by `publish-release.sh`, so every
-  release carries it; the README's install step links it too).
+- **It is not code-signed yet.** The pipeline signs as soon as the owner adds six secrets
+  ("Code signing", below); until then the browser warns that the file "isn't commonly downloaded"
+  (Edge: **...**, **Keep**, then **Keep anyway**), and Windows SmartScreen says "Windows protected
+  your PC" on first run; the player clicks **More info**, then **Run anyway**. The release body says
+  so and links the player guide [docs/INSTALL.md](../INSTALL.md) (written by `publish-release.sh`,
+  so every release carries it; the README's install step links it too).
 
 The licences permit this (see [licenses/LICENSING.md](../../licenses/LICENSING.md)): the fork's own work is MIT, and the original code's
 FSL-1.1-MIT allows redistribution for any purpose other than a competing commercial product.
@@ -130,7 +131,8 @@ step 4.
 5. **The workflow** checks the tag names the `package.json` version; runs typecheck, lint and the
    unit suite (only the known reds in `scripts/community/known-reds.txt` may fail, by name; none
    are listed since 2026-11-27); builds
-   the engine and the unsigned installer on a clean Windows runner; then runs
+   the engine and the installer on a clean Windows runner (signed, and every signature checked,
+   once the six `AZURE_*` secrets exist; unsigned until then, "Code signing" below); then runs
    `scripts/community/publish-release.sh --publish`, which checks the installer, its `test.yml` and
    `.blockmap`, the identity above, the asar (every runtime dependency `package.json` declares, and
    `node_modules/conf`), that the tagged commit is on `origin/main_community` and contains the
@@ -158,16 +160,123 @@ A release with a mistake is corrected by publishing the next 0.1.N, not by repla
 someone may already have downloaded. A staged release nobody was offered can simply be left
 unpromoted. Deleting a release is the owner's call.
 
+## Code signing
+
+**Wanted since 2026-12-05** (owner: "i dont' care about putting it on the store, i just want it
+signed"), through Azure Artifact Signing, Basic tier, US$9.99 a month, under the owner's legal name
+as an individual. The research, prices and what players see are in
+[plans/2026-12-05-code-signing.md](plans/2026-12-05-code-signing.md). It was shelved from
+2026-10-07 for the cost.
+
+**The pipeline is ready and switched by the secrets** (since 2026-12-05). Until the six
+secrets below exist, `community-release.yml` builds the same unsigned installer as before. Once they
+exist, every release:
+
+- installs Microsoft's `ArtifactSigning` PowerShell module (pinned, its signature checked), and
+  `scripts/azure-sign.cjs` signs every file electron-builder hands it: the installer, the
+  uninstaller, the app exe, `engined.exe`, `elevate.exe`, Electron's DLLs and koffi's `.node`, each
+  once, SHA256, timestamped (`electron-builder.yml` `win`);
+- then `scripts/community/verify-signatures.ps1` opens the installer as shipped and stops the
+  release, before anything is published, unless every one of those is Valid, timestamped and
+  signed by one subject (printed in the log);
+- stops at once if only some of the six secrets are set, naming the missing ones.
+
+Phase 1 adds no `publisherName`, so the updater keeps today's check (the sha512 in `test.yml` over
+HTTPS): installs from before signing take the signed releases normally, and signing can stop later
+without stranding anyone. Phase 2 (the updater also checks the signature) waits for the owner's
+word. A local `npm run dist` never signs.
+
+### The owner's checklist (only the owner can do these)
+
+About 1.5 to 2 hours, plus the wait for the identity check. Billing starts at step 3 and a month is
+charged in full whatever day it starts.
+
+1. **Azure subscription with an individual billing account.** Sign in to <https://portal.azure.com>
+   with your personal Microsoft account and create a **pay-as-you-go** subscription (free, trial
+   and sponsored ones are refused). In **Cost Management + Billing**, open the billing account and
+   check its **Account type is Individual**, and that its legal name and sold-to address match your
+   photo ID exactly: the identity check copies them from there and they cannot be edited in the form.
+2. **Register the provider.** **Subscriptions** > your subscription > **Settings** > **Resource
+   providers** > `Microsoft.CodeSigning` > **Register**.
+3. **Create the Artifact Signing account.** Search **Artifact Signing Accounts** > **Create**: your
+   subscription, a new resource group, a globally unique name (3 to 24 letters and digits, starting
+   with a letter), a US region (for example **West US 2**), **Pricing: Basic**. Note the region's
+   endpoint from the quickstart's table (West US 2 is `https://wus2.codesigning.azure.net`, East
+   US `https://eus.codesigning.azure.net`).
+4. **Give yourself the Identity Verifier role.** On the account: **Access control (IAM)** > **Add**
+   > **Add role assignment** > **Artifact Signing Identity Verifier** > assign to your own user. (The
+   **New identity** button stays grey without it.)
+5. **The identity check.** On the account: **Identity validations** > change **Organization** to
+   **Individual** > **New identity** > **Public** > pick the billing account; check the
+   **Certificate subject preview** (your name, city, state, country; email and street are not
+   included) > **Create**. When the status turns **Action Required**, click your name, follow
+   "Please complete your verification here", sign in with the same email, and go through AU10TIX
+   (email PIN, phone number, photo ID and a live selfie on the phone), then add the Verified ID to
+   Microsoft Authenticator and **Share** it. The portal shows **Completed** a few minutes after
+   "Verification Successful". A proof of address (a utility bill or bank statement from the last 3
+   months) may be asked for. If it fails, delete the request and start a new one.
+6. **The certificate profile.** On the account: **Certificate profiles** > **Create** > **Public
+   Trust**: a name (5 to 100 letters and digits), **Verified CN and O** = your completed
+   validation, leave **Include street address** and **Include postal code** unticked > **Create**.
+   Copy the **Certificate Subject Preview** text for the helper (it is what the release log will
+   print; it is your public name on every file, so it goes nowhere else).
+7. **The CI login.** **Microsoft Entra ID** > **App registrations** > **New registration** (any
+   name, for example `eqc-release-signing`, single tenant) > **Register**. From its **Overview** copy
+   the **Application (client) ID** and the **Directory (tenant) ID**. **Certificates & secrets** >
+   **New client secret** (choose the longest expiry offered) > copy the **Value** at once (it is
+   shown once) and **put the expiry date in your calendar**, a week early: when it lapses, every
+   release fails at signing until a new secret replaces it.
+8. **Let that login sign.** On the Artifact Signing account: **Access control (IAM)** > **Add** >
+   **Add role assignment** > **Artifact Signing Certificate Profile Signer** > **Members** > **User,
+   group, or service principal** > select the app registration by name > **Review + assign**.
+9. **The six GitHub secrets.** <https://github.com/kaltinril/everquest-companion/settings/secrets/actions>
+   > **New repository secret**, once for each (names exactly as written):
+
+   | Secret | Value |
+   |---|---|
+   | `AZURE_TENANT_ID` | Directory (tenant) ID (step 7) |
+   | `AZURE_CLIENT_ID` | Application (client) ID (step 7) |
+   | `AZURE_CLIENT_SECRET` | the client secret's Value (step 7) |
+   | `AZURE_SIGNING_ENDPOINT` | the region's endpoint (step 3), for example `https://wus2.codesigning.azure.net` |
+   | `AZURE_SIGNING_ACCOUNT` | the Artifact Signing account name (step 3) |
+   | `AZURE_SIGNING_PROFILE` | the certificate profile name (step 6) |
+
+10. Tell the helper it is done, and say "release" when you want the first signed one.
+
+### What a helper does next
+
+1. **Before the first signed release**, on a work branch: the sentences that say the installer is
+   not code-signed (`publish-release.sh`'s release body, `README.md`'s install step and update note,
+   `docs/INSTALL.md`'s "Why the warnings?") become "signed, and Windows may still warn while the
+   new signature builds reputation"; this section's "not code-signed yet" goes too.
+2. **A test release, not marked Latest**, on the owner's word to release (the Procedure above; the
+   workflow never marks a release Latest). In its run log: the build step prints "Code signing: on",
+   azure-sign prints one "signed" line per file, and "Check the signatures" prints every file Valid
+   with one signer, the owner's subject from step 6.
+3. **Checks on it, before promoting:** download the installer from the release page in a browser
+   and run `pwsh -NoProfile -File scripts/community/verify-signatures.ps1 -Installer <the download>`
+   (OK, the owner's subject); the owner checks Properties > **Digital Signatures** on the download,
+   and that SmartScreen's box names him instead of "Unknown publisher"; on a test install of the
+   previous release (never the owner's own), point `app-update.yml` at the new release (step 6 of
+   the Procedure) and let the updater take it: unsigned to signed must update normally.
+4. **Promote** on the owner's word (step 7 of the Procedure). From then on every release signs; the
+   SmartScreen box fades as reputation builds over weeks.
+5. **If a signed release fails at signing**: "N of 6 secrets" names what to add; an authentication or
+   permission error from the signing client is the client secret expired or the Signer role
+   missing (steps 7 and 8); a
+   ".NET 10 runtime" message means the runner image changed (add `actions/setup-dotnet`, pinned);
+   "not validly signed ... UnknownError" from the check means the runner did not trust the chain.
+
+**Turning it off:** delete the six secrets; the next release ships unsigned and installs keep
+updating (no `publisherName`). Then delete the Artifact Signing account in Azure (billing stops at
+the end of the month in progress). Files already signed stay valid (timestamped).
+
 ## Not done, and why
 
-- **Code signing: shelved (owner, 2026-10-07)**, because every publicly trusted certificate costs
-  money and this is a free project. A free route was suggested since: publish an MSIX on the
-  Microsoft Store, which Microsoft signs; the plan is [MS-STORE.md](MS-STORE.md). The build already supports Azure Artifact Signing
-  (US$9.99/month, individuals in the US and Canada): `scripts/azure-sign.cjs` signs whenever the
-  six `AZURE_*` variables are set, and `win.signtoolOptions.publisherName` must then be the
-  certificate's name exactly. Free signing services (SignPath Foundation) require an OSI licence,
-  which the original code's FSL is not (until it converts in 2028). A new certificate still meets
-  SmartScreen warnings until it builds reputation.
+- **The Microsoft Store**, which signs for free, was suggested while signing was shelved; the plan
+  is [MS-STORE.md](MS-STORE.md), parked: it signs only the Store's MSIX, never this installer, and the owner
+  wants the installer signed (2026-12-05). Free signing services (SignPath Foundation) require an
+  OSI licence, which the original code's FSL is not (until it converts in 2028).
 - **Auto-update: on since test.20**, without signing. What it took: the generic `publish` block
   above, `publisherName` dropped from the TEST build (with it every unsigned update is rejected),
   the `TEST_BUILD` early-out in `src/main/updater.ts` removed, and the publish script uploading

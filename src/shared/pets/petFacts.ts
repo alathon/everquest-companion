@@ -31,7 +31,7 @@ export interface PetFamily {
   who: ClassAbbr
   /** the pet's own classes: always WAR plus one */
   pair: readonly ClassAbbr[]
-  /** the pet casts spells, so INT, WIS and mana count for it (guide: "INT/WIS can increase their mana, if they cast spells") */
+  /** the pet casts spells (guide: "INT/WIS can increase their mana, if they cast spells"); no score counts mana (petScore.ts) */
   casts: boolean
   /** the PET level it starts dual wielding (the guide's "Dual Wielding" list); null where the guide says "?" */
   dualWieldFrom: number | null
@@ -124,6 +124,25 @@ export const PET_FAMILIES: readonly PetFamily[] = FAMILIES.map((f) => ({ ...f, d
 export function petDualWield(family: PetFamily, tier: PetTier, petLevel: number): number {
   if (family.dualWieldFrom !== null && petLevel < family.dualWieldFrom) return 0
   return (tier.dw ?? 0) / 100
+}
+
+/**
+ * Cleave: every summoned pet is a Warrior and cleaves (Pet Guide "General Pet Info"; Warriors get
+ * Cleave at level 5, the eqlwiki Skills page). Measured on the owner's log 2026-12-05 (MEASURED.md
+ * "Pet melee"): a pet cleaves about once every 4 of its own rounds (so haste speeds it like the
+ * rounds), each time swinging its MAIN-HAND weapon once or twice at its target (and once more at
+ * other mobs in front); a cleave hit is a main-hand hit (same mean, median and top). Two-handers,
+ * one-hand pairs, fists, the shaman spirits of every tier and other players' pets alike; the off
+ * hand does not join. Oct 6 to Dec 5, 78,252 main-hand swings with Fangol: 19,589 cleave swings at
+ * the target, 0.25 a main-hand swing (another 0.06 at other mobs, not counted: the score is one
+ * target); two Wu fists, Dec 5: 26 at the target per about 112 main-hand swings (0.23).
+ */
+export const PET_CLEAVE_FROM = 5
+export const PET_CLEAVE_PER_SWING = 0.25
+
+/** Cleave swings at the target per main-hand swing at this pet level: 0 below the Warrior's level for Cleave. */
+export function petCleave(petLevel: number): number {
+  return petLevel >= PET_CLEAVE_FROM ? PET_CLEAVE_PER_SWING : 0
 }
 
 export function petFamily(id: string): PetFamily | undefined {

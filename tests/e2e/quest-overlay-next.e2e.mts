@@ -10,16 +10,18 @@
  *   - the rest numbered in doing order, flat, with no "→ then:" line naming a step drawn below it;
  *   - the final hand-in counts all four things it takes ("2 of 4 in hand");
  *   - the kill says what it waits on ("first: ..."), not a bare "lacks 1";
- *   - ticking the Next from the overlay moves Next to the hand-in to Lord Grimrot.
+ *   - the item's text in the log (a right-click, owner 2026-12-05: "sure tick it") ticks the read with no
+ *     hand tick: the real engine's `questReads` module files the line, and Next moves to the hand-in to
+ *     Lord Grimrot (hand ticks from the overlay: quest-overlay.e2e.mts).
  *
  * Run: `npm run test:e2e -- quest-overlay-next`. `EQ_E2E_SHOTS=<folder>` for pictures of the overlay.
  */
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { mainWindow, overlayWindow } from './appWindow.mjs'
-import { launchOnFixture } from './logFixture.mjs'
+import { launchOnFixture, type FixtureLog } from './logFixture.mjs'
 
 const QUEST = 'The Torrid Corruptor'
 const OVERLAY = '[data-testid="quest-overlay"]'
@@ -107,14 +109,24 @@ async function stepNext(overlay: Page): Promise<void> {
   await new Promise((r) => setTimeout(r, 500))
 }
 
-async function stepTickNext(overlay: Page): Promise<void> {
-  await overlay.click(`${NEXT} [data-testid="quest-overlay-done"]`).catch(() => undefined)
-  const verb = await settle(() => nextVerb(overlay), (v) => v.startsWith('Give Dark Reaver'), { timeoutMs: 15_000 })
-  check('ticking the Next from the overlay makes the hand-in to Lord Grimrot the Next', verb.startsWith('Give Dark Reaver + Burning Soul of the Pious to Lord Grimrot'), verb)
+/** The text the Burning Soul of the Pious prints when right-clicked, as the quest pack ships it (questReads.json). */
+function piousText(): string {
+  const file = join(import.meta.dirname, '..', '..', 'src', 'renderer', 'src', 'data', 'eqlegends', 'questReads.json')
+  return (JSON.parse(readFileSync(file, 'utf8')) as { reads: Record<string, string> }).reads['Burning Soul of the Pious'] ?? ''
+}
+
+async function stepReadNext(overlay: Page, log: FixtureLog): Promise<void> {
+  const text = piousText()
+  check('the quest pack ships the Pious text', text.startsWith('As you stare into the fading embers'), text.slice(0, 60))
+  log.append(text)
+  const verb = await settle(() => nextVerb(overlay), (v) => v.startsWith('Give Dark Reaver'), { timeoutMs: 30_000 })
+  check("the item's text in the log ticks the read: the hand-in to Lord Grimrot is the Next", verb.startsWith('Give Dark Reaver + Burning Soul of the Pious to Lord Grimrot'), verb)
+  const lines = await listed(overlay)
+  check('the read is gone from the list, not struck there as a hand tick', !lines.some((l) => l.includes('Right-click the Burning Soul of the Pious')), lines.join(' | '))
   const box = await overlay.$eval(NEXT, (el) => el.textContent ?? '').catch(() => '')
   check('the Next says where and what is in hand', box.includes('The Southern Plains of Karana') && box.includes('2 of 2 in hand'), box)
   await new Promise((r) => setTimeout(r, 800))
-  await shoot(overlay, 'next-after-tick')
+  await shoot(overlay, 'next-after-read')
 }
 
 async function main(): Promise<void> {
@@ -143,7 +155,7 @@ async function main(): Promise<void> {
       await settle(() => countOf(overlay, OVERLAY), (n) => n === 1, { timeoutMs: 20_000 })
       if (await addToPlan(page)) {
         await stepNext(overlay)
-        await stepTickNext(overlay)
+        await stepReadNext(overlay, log)
       }
     }
     check('no renderer console errors in either window', errors.length === 0, errors.slice(0, 3).join(' | '))

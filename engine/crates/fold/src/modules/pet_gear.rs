@@ -15,14 +15,14 @@ const HEADER: &str = "Your pet has the following items equipped:";
 const EMPTY: &str = "Your pet does not have any items equipped currently.";
 
 /// One row of the block: the slot as the game names it, and the item name verbatim (keeps ` +N`).
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, serde::Deserialize)]
 pub struct PetGearItem {
     pub slot: String,
     pub name: String,
 }
 
 /// The newest check: its LOG timestamp and its rows in the order the game printed them.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, serde::Deserialize)]
 pub struct PetGear {
     pub ts: i64,
     pub items: Vec<PetGearItem>,
@@ -46,7 +46,7 @@ fn row_of(text: &str) -> Option<PetGearItem> {
     })
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct PetGearReader {
     /// The newest finished or open check.
     gear: Option<PetGear>,

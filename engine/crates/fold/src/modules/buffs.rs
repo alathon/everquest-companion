@@ -54,6 +54,9 @@ use std::rc::Rc;
 /// The borrow can never nest: the two modules are adjacent in the wiring order with nothing between
 /// them, neither reaches into the other during a delivery, and each takes the borrow once at the top
 /// of its own `on_event`.
+/// `Default`: an empty core over no catalog, the placeholder a checkpoint restore reads a skipped
+/// core into before the restoring module takes its own (`persist_state!`).
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct BuffsCore {
     pub anchors: CastAnchors,
     pub stats: SpellStats,
@@ -68,8 +71,10 @@ pub fn shared_core(facts: SpellFacts) -> SharedCore {
     }))
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
 pub struct BuffsModule {
     pub(crate) seq: i64,
+    #[serde(with = "crate::persist::shared")]
     pub(crate) core: SharedCore,
     /// The pet/charm/target identity slots (the who/what).
     pub(crate) pets: PetEntities,
@@ -84,17 +89,21 @@ pub struct BuffsModule {
     /// Last-seen clock + the log-hole question.
     frame: SessionFrame,
     /// The observed-message overlay: which lines the miner is fed. Served by `messageOverlay`.
+    #[serde(with = "crate::persist::shared")]
     mining: SharedMining,
     /// A read-only copy of the catalog for the landing gate, which asks it about NATURE. Taking a
     /// second copy rather than reaching through the shared borrow is what keeps `admit_landing` a
     /// plain function over immutable facts.
+    #[serde(skip)]
     facts: SpellFacts,
     /// `stats.build_stats()` at a store version, handed back while the version stands: every write
     /// to the store bumps it, so an equal reading is the same record, and what the memo saves is
     /// sorting every key's samples again for a snapshot asked between two writes.
+    #[serde(skip)]
     stats_at: RefCell<Option<(u64, serde_json::Map<String, Value>)>>,
     /// The `buffExpired` events synthesized while folding the current PRIMARY event, in emission
     /// order, waiting for the registry to take them.
+    #[serde(skip)]
     derived: Vec<Event<'static>>,
     /// The last primary event's identity, which is what an expiry is stamped with. It is a FIELD
     /// rather than a parameter because a wall-clock tick synthesizes expiries too and has no event
@@ -567,6 +576,8 @@ impl BuffsModule {
 }
 
 impl EqModule for BuffsModule {
+    crate::persist_state!(keep: [facts], shared: [core, mining]);
+
     fn id(&self) -> &'static str {
         "buffs"
     }

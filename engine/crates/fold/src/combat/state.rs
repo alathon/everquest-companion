@@ -35,7 +35,7 @@ use std::collections::{HashSet, VecDeque};
 /// One half of the combat-modifier pair — the last stance (or invocation) the player committed to,
 /// with the ts of that commit. Session-scoped: a stance is not tied to a zone, so it survives every
 /// zone line and the epoch boundary alike, and only `reset()` clears it.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Modifier {
     pub name: String,
     pub ts: i64,
@@ -48,7 +48,7 @@ pub struct Modifier {
 /// by the time the engine folds a line the roster has already advanced for it, and nothing on the
 /// engine's dispatch path can write it. The property the live pull exists for — a user edit between
 /// two log lines reaching the very next one — is untouched, because the refresh is per event.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct RosterFacts {
     /// Keys currently in the roster — the "never a hostile" test.
     pub members: HashSet<String>,
@@ -78,7 +78,7 @@ impl RosterFacts {
 /// `cat` and `role` are strings rather than enums: the call sites pass an event's own `dtype`
 /// straight through beside this file's own words, so an enum would enumerate a set the TS does not
 /// and turn a display label into a contract.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 pub struct ClassifiedLine {
     pub ts: i64,
     pub cat: String,
@@ -89,6 +89,7 @@ pub struct ClassifiedLine {
 }
 
 /// Everything the engine folds into.
+#[derive(serde::Serialize, serde::Deserialize)]
 pub struct EngineState {
     /// Canonical name keys of your live pets — charmed and summoned alike — kept in lockstep with
     /// the world model's pet instances so the pure `classify()` stays cheap. An ATTRIBUTION set, not

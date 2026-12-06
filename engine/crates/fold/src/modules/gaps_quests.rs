@@ -68,12 +68,12 @@ pub fn refused_here(said: &str, player: Option<&str>) -> bool {
 }
 
 /// Who handed an item over, where, and what the player said to get it.
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, PartialEq, serde::Deserialize)]
 pub struct GivenBy {
     npc: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     zone: Option<String>,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     keywords: Vec<String>,
 }
 
@@ -96,14 +96,14 @@ pub struct ItemQuestFacts {
     quests: Vec<String>,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 struct Facts {
     given_by: Option<GivenBy>,
     turned_in: BTreeMap<String, u32>,
     quests: BTreeSet<String>,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct QuestFacts {
     /// The last speaker taken for an NPC, and when.
     last_npc: Option<(String, i64)>,

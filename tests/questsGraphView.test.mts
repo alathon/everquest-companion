@@ -190,9 +190,12 @@ test('From your log: the mark and its source, or what the log cannot see', () =>
   assert.equal(questNodeLog(at(RZ), true).text, 'Ticked by hand')
   assert.equal(questNodeLog(at(RZ), false).tone, 'dim')
   assert.equal(questNodeLog(at('g:Priests of Life:Warmly'), undefined).text, 'Read from your faction dump (type /outputfile faction in game), or tick it yourself')
-  assert.equal(questNodeLog(at('i:glowing sword hilt'), undefined).text, 'Nothing yet')
+  assert.equal(questNodeLog({ kind: 'item', item: 'Glowing Sword Hilt', state: 'todo', have: 0 }, undefined).text, 'Nothing yet')
   assert.equal(questNodeLog({ kind: 'talk', state: 'todo', have: 0 }, undefined).text, 'Not tracked from the log: tick it yourself')
-  assert.equal(questNodeLog({ kind: 'kill', state: 'todo', have: 0 }, undefined).text, 'Not tracked from the log: tick it yourself')
+  // a kill (Xicotl's, which yields the hilt, too) is proved by its credit or its corpse's loot (questsKillEvidence.test.mts)
+  const kill = "Your kill, your pet's, or loot from its corpse marks it done (seen in your log); or tick it yourself"
+  assert.equal(questNodeLog(at('i:glowing sword hilt'), undefined).text, kill)
+  assert.equal(questNodeLog({ kind: 'kill', state: 'todo', have: 0 }, undefined).text, kill)
 })
 
 test('the Done switch: on ticks by hand, off clears a hand tick, off takes back a log mark; gates have none', () => {

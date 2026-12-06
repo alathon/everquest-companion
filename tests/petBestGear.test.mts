@@ -107,3 +107,40 @@ test('the Wu fists stay out when you keep what you wear, or when MNK leaves the 
     assert.ok(!r.picks.some((p) => p.cand.row.name === "Wu's Fist of Mastery"))
   }
 })
+
+// The owner, 2026-12-05, on the same plan: Talisman of Kejaar Kerrath +10 took the neck for "+6% pet damage"
+// from its 12 mana regen (a guessed 0.5% a point for a casting pet): "nah that's silly". Mana adds no melee
+// damage, so the talisman scores 0 there and the slot goes to an item that adds damage.
+const WORN_REST = [
+  carry('Talisman of Kejaar Kerrath +10', 'Neck', 'worn', 12),
+  carry('Cloak of Treason +8', 'Back', 'worn', 13),
+  carry('Indicolite Breastplate +10', 'Chest', 'worn', 14)
+]
+
+test('TALISMAN OF KEJAAR KERRATH: its mana regen adds no pet damage, so the Wu set leaves it out for a chest that adds some', () => {
+  const setup = petSetup(['shm'], ['WAR', 'MNK', 'SHM'] as never[], 50, () => 10)
+  const talisman = storageCandidates(WORN_REST, byKey).find((c) => c.label.startsWith('Talisman'))!
+  assert.equal(talisman.row.stats.MANA_REGEN, 12)
+  assert.equal(itemValue(talisman.row, 'damage', setup.ctx), 0)
+  assert.ok(itemValue(talisman.row, 'tank', setup.ctx) > 0, 'its HP regen still counts for a tanking pet')
+  const r = planWith(['WAR', 'MNK', 'SHM'], [...STORAGE, ...WU, ...WORN_REST], true)
+  const names = r.picks.map((p) => p.cand.label)
+  assert.ok(!names.includes('Talisman of Kejaar Kerrath +10'), names.join(', '))
+  assert.deepEqual(names.slice(0, 2), ["Wu's Fist of Mastery +10", "Wu's Fist of Mastery +10"])
+  assert.ok(names.includes('Cloak of Treason +8') && names.includes('Indicolite Breastplate +10'), names.join(', '))
+})
+
+// The owner, 2026-12-05, on counting the pet's cleave: "if we know true numbers sure". Every pet cleaves
+// with its main-hand weapon, 0.25 more main-hand hits per main-hand swing (MEASURED.md "Pet melee"), so a
+// two-hander gains on a pair, and the slot it frees still counts. Before cleave: Wu set 173.7, best Fangol
+// set 155.7, the pet's gear 147.8; with it 198.2, 194.6 and 184.8.
+test("CLEAVE (the owner's storage): the Wu set stays first, the best Fangol set now within 3% of it", () => {
+  const setup = petSetup(['shm'], ['WAR', 'MNK', 'SHM'] as never[], 50, () => 10)
+  assert.equal(setup.ctx.cleave, 0.25)
+  const wu = planWith(['WAR', 'MNK', 'SHM'], [...STORAGE, ...WU, ...WORN_REST], true)
+  const fangol = planWith(['WAR', 'MNK', 'SHM'], [...STORAGE, ...WORN_REST], true)
+  assert.deepEqual(wu.picks.slice(0, 2).map((p) => p.cand.label), ["Wu's Fist of Mastery +10", "Wu's Fist of Mastery +10"])
+  assert.ok(fangol.picks.some((p) => p.cand.row.name === 'Fangol') && fangol.picks.some((p) => p.cand.row.name === 'Sode of Empowerment'), 'Fangol keeps the freed slot for the Sode')
+  assert.ok(wu.next > fangol.next && wu.next < fangol.next * 1.03, `Wu set ${String(wu.next)}, Fangol set ${String(fangol.next)}`)
+  assert.ok(fangol.next > wu.now, "both beat the pet's gear")
+})

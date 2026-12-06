@@ -97,25 +97,29 @@ credentials, and are cached on disk after content sniffing.
 
 ## Code signing and the update trust chain
 
-**Release builds are code-signed** ("Joshua Moyers", via Azure Artifact Signing;
-CI injects the signing arguments on tagged releases — see `.github/workflows/`).
-Two consequences:
+**This fork's community builds are not code-signed yet.** The release workflow
+(`.github/workflows/community-release.yml`, on `community-*` tags) signs with
+Azure Artifact Signing as soon as the project's six signing secrets exist; the
+certificate will name the project owner as an individual (legal name, city,
+state, country; Artifact Signing allows no custom name). Once signed, the
+workflow checks every signature in the installer and refuses to publish a
+release where any is missing or invalid. (The original app's releases were
+signed this way under its author's name, with the updater check described
+below; this fork does not use that certificate.)
 
-1. SmartScreen: signed installers should not warn. If a warning appears while the
-   certificate's reputation is new, *More info → Run anyway* — and the signature
-   details on the exe are checkable either way (right-click → Properties →
-   Digital Signatures).
+1. SmartScreen: unsigned installers warn ("Windows protected your PC", *More
+   info → Run anyway*); a signed one shows the publisher's name, and may still
+   warn while its reputation is new. Signature details are on the exe
+   (right-click → Properties → Digital Signatures).
 
-2. The update path: `electron-updater` verifies more than transport integrity.
-   Every download is checked byte-for-byte against the sha512 in the release
-   feed, AND (because `publisherName` is set in electron-builder.yml) the
-   downloaded installer's Authenticode publisher must match "Joshua Moyers" or
-   the update fails with `ERR_UPDATER_INVALID_SIGNATURE` before anything runs.
-   A compromised GitHub account alone is therefore no longer sufficient to ship
-   a malicious update to existing installs: the attacker would also need the
-   Azure signing identity. (Historical note: builds before v0.1.8 were unsigned
-   and did not verify publisher identity; they will update to signed builds,
-   and from then on the verification applies.)
+2. The update path: `electron-updater` checks every download byte-for-byte
+   against the sha512 in the release feed (`test.yml`), over HTTPS from this
+   repo's Releases page. `publisherName` is NOT set (phase 1 of the signing
+   plan), so an installed app does not also check the update's Authenticode
+   publisher: an update is exactly as trustworthy as a manual download from the
+   Releases page, which rests on this repo's GitHub account. Adding the
+   publisher check is a later, separate decision; when set, a compromised
+   GitHub account alone could no longer ship an update to existing installs.
 
 - **Release-pipeline hardening.** CI publishes only from a pushed `v*` tag;
   only that one job holds a repository-write token (every other path runs read-only);

@@ -82,7 +82,7 @@ pub fn anchor_key_of(key: &str) -> Cow<'_, str> {
 /// keyed by the rank-STRIPPED line, so a rank upgrade replaces its predecessor. `rank_changed`
 /// records that two ranks of one line were cast in the same window — the landing cannot say which,
 /// so it is refused as a sample.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 struct CastAnchor {
     display: String,
     ts: i64,
@@ -115,7 +115,7 @@ fn is_rank_change(prev: Option<&CastAnchor>, display: &str, ts: i64, caster: &st
     }
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct CastAnchors {
     /// Newest anchor per rank-STRIPPED line key. Cleared by a fizzle/interrupt.
     by_line: JsMap<CastAnchor>,

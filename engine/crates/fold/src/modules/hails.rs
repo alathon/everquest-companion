@@ -23,16 +23,16 @@ use serde_json::{json, Value};
 /// How many hailed names are kept. `shared/hails.ts HAILS_CAP` is the same number.
 pub const HAILS_CAP: usize = 1_000;
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 struct HailRow {
     key: String,
     name: String,
     ts: i64,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     zone: Option<String>,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct HailsModule {
     /// Oldest hail first.
     rows: Vec<HailRow>,
@@ -88,6 +88,8 @@ impl HailsModule {
 }
 
 impl EqModule for HailsModule {
+    crate::persist_state!(keep: [], shared: []);
+
     fn id(&self) -> &'static str {
         "hails"
     }

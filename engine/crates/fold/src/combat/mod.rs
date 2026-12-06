@@ -19,6 +19,8 @@ pub mod aggregate;
 pub mod ally;
 pub mod ally_summon;
 pub mod charm;
+/// The engine's part of the fold checkpoint (`crate::checkpoint`).
+mod checkpoint;
 pub mod collate;
 pub mod deathrecap;
 pub mod encounter;
@@ -139,6 +141,8 @@ struct StanceState {
 }
 
 /// One engine owning one `EngineState`, plus snapshot assembly.
+/// `Default` is `new()`: `EngineState`'s default is its `new()`.
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct CombatEngine {
     /// `snapshot()` is a mutating read when live — it ages the model, and the deferred closure it
     /// evaluates finalizes the open fight, so the answer has to stick. The cell keeps that mutation
@@ -149,12 +153,6 @@ pub struct CombatEngine {
     /// Whose log this is, held so `reset()` can re-inject it the way every construction path does
     /// (`reset()` then `setPlayerName`).
     player_name: Option<String>,
-}
-
-impl Default for CombatEngine {
-    fn default() -> Self {
-        Self::new()
-    }
 }
 
 impl CombatEngine {

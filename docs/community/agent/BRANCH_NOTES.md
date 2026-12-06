@@ -990,6 +990,18 @@ Traps
   favorites have loaded, so a star clicked with it off re-derives nothing; it narrows raise, lower and nearby.
   The row predicate is unchanged (raise or nearby non-empty), so a faction a favorite only costs hides under it.
   The quest details (page ids) load only once a row opens or the switch is on (`useQuestIdDataWhen`).
+- Factions, the repeatable way up (2026-12-05, owner on Assist the Great Xelha: "why do we not show this as the
+  recommended and REPEATABLE option for getting dismal faction up?"). Data: `questRepeat.ts readStatedHandIn` adds two
+  signals, the hand-in's own words (MANY: "multiple turn-ins", "any multiple of 4", "four at a time" with a hand-in verb)
+  and the NPC's bounty (BOUNTY: "reward you for every four X", tied to the hand-in by a shared item word); LAW: they mark
+  a page ONLY with the step read down from the hand-in (item, count, NPC, the receipt right below), never plainly; a
+  page-wide mark over mixed receipts stays mixed. A step on a one-receipt page carries `wholeQuest` (its rewards are the
+  quest's). Ranking: ONE module, `factions/factionRepeatRank.ts` (`rankRaises`, `bestRepeats`, `repeatPlanOf`, the
+  words), read by the Factions tab's quest list (`FactionWorkPanel`, after the index order, before favorites) and by
+  `FactionRepeatPointer.tsx` ("Raise it:" under a need in `QuestFactionsCard` and atop `QuestRaiseFold`). Never a second
+  ranking. Counts only for a repeat STEP row (`stepOfPage`): a whole-quest row does not say what one turn-in takes.
+  Held counts are each page's own (`HeldOf`): the Factions tab's inventory export, the Quests tab's evidence `held`
+  (`questCountKey`). Trap: a hand-in line's figures can be a spot ("+780, -5440"): `LOC_RE` strips them before a count.
 - Factions, faction-change lines (2026-12-04, owner: list every faction "like quests do"; "stick to red/green"):
   quest receipts, a kill's side effects and a family's all draw through `FactionReceipt.tsx` `HitList` (gains
   `success.main`, costing losses `error.main`, free losses dimmed, marks struck, click = Ignore). Law: no "+N
@@ -2124,8 +2136,33 @@ Laws
   and factions stay matched by name: the log speaks in names.
 - Evidence comes from what the app already folds (`useQuestEvidence.ts`): held counts are the Sky
   tab's reconcile (so both tabs show one number) minus hand-ins the Sky ledger did not count;
-  hand-ins are the served turn-ins; standings are the Factions tab's. The log cannot prove a kill,
-  coin, a talk or travel: those are hand ticks and the panel says so.
+  hand-ins are the served turn-ins; standings are the Factions tab's. The log cannot prove coin, a
+  talk or travel: those are hand ticks and the panel says so. A kill it can (below), and a read: the text an
+  item prints when right-clicked ("A READ STEP TICKS ITSELF FROM THE LOG", below).
+- A KILL STEP IS DONE FROM THE LOG (owner 2026-12-05, The Torrid Corruptor: "why does my kill not register
+  in the quest for lord?"; ruling: "it should show i looted stuff from the corpse.. only way i can do that is
+  if i was in the group that killed the guy"). `killVerdict` (questState.ts), after the hand-in and held
+  verdicts, kill nodes only, after the quest's Start over, one kill does it (no count: a kill node's `need`
+  sums its parent edges, so the Torrid kill feeding two drops reads 2): (1) the newest kill the progression
+  module credits to the player, their blow or their bound pet's (`creditedKillsFrom` over `killTs` /
+  `killCredit` / `killName` / `killNames`: the Leveling tab's and dropObs/killRows.ts's credit; NO new pet
+  binding, the 2026-10-09 ruling stands), why `kill`, "Killed by your pet / by you (seen in your log)";
+  else (2) the newest loot from the NPC's corpse (`corpsesFrom` over the loot rows' `source`, any item, a
+  Reward Chest is no corpse), why `corpse`, "Killed: you looted X from <NPC>'s corpse (seen in your log)".
+  NPCs match by `mobKey` (the cons' key). A held loot node does NOT cover the kill under it (`settles`: a
+  held item can come from a trade), which is why the step stayed todo before. Evidence fields `kills`,
+  `corpses`; both are in `graphEvidenceRead` / `sameGraphEvidence` by the kill nodes' NPCs.
+- Cost (measured shape, 2026-12-05): `useQuestEvidence` reads `progression` through `useHeldModule` at most
+  every 15 s (`KILLS_HOLD_MS`): the snapshot is 0.6-3.2 MB and its cursor moves on every experience, loot,
+  kill and witnessed death line. The index is kept on the kill columns' identity (a clock tick copies the
+  snapshot, not its columns). A looted corpse ticks at once (the loot module is already read); a pure
+  credited kill can take up to 15 s. The item warning (QuestItemWatcher) passes no snapshot and gets the
+  last one a window reader passed, as with the cons.
+- Measured on the owner's log (2026-12-05): `parity` over the session slice credits Lord Grimrot as a pet
+  kill (credit 1) because "Garer told you, 'Attacking a druid Master.'" (14:48:06) bound Garer and a
+  summoned pet survives zone lines; the owner thought he needed /pet leader. `fold/tests/quest_kill_credit.rs`
+  pins both rows over his scrubbed lines, and that without the tell nothing is credited but the loot still
+  names the corpse.
 - "Start over" stores a since-time per quest: older hand-ins stop counting for it and its ticks
   clear. Repeatable quests depend on it.
 - The step line and the hand-in list come from the step's own `gives`; other kids are prerequisites.
@@ -2331,6 +2368,40 @@ Laws
   the data is never written. Rows folded before the field (archived months) carry none. Trap: never push
   to a node's `factions`: it is the quest data's own array (replace it). The review's log witness could
   take these rows (QUEST_REVIEW.md, D17).
+- A READ STEP TICKS ITSELF FROM THE LOG (owner 2026-12-05, branch `quest-read-autotick-1205`, asked whether the
+  app should tick required "right-click to read" steps from the item's text in the log, for every player: "sure
+  tick it"). THE LINE: the game prints the item's text as a plain line, no prefix, no speaker (`[ts] As you stare
+  into the fading embers within your palm, ...`); it parses as `unknown`, and no module kept such lines before.
+  So only a KNOWN text says a line is a read. DATA: the quest pack builder writes `questReads.json`
+  (`scripts/sources/questReads.ts`): for every item a step reads (`questReadItem`), the item page's
+  `|bookcontents =` when the quest cache holds that page (the Burning Souls are in the Quests category), else the
+  quest pages' `:` quote right after a line that links the item and says click (never "the clicked version",
+  never NPC speech); one paragraph only (the log prints one line), a label line ("After right-clicking:")
+  dropped; quotes that disagree give no text, two items sharing a text give neither, a page quote that disagrees
+  with the item page is reported and the item page kept. ENGINE (one reader): `quest_reads.rs`, module
+  `questReads`, embeds the file (an ENGINE INPUT, `engine-inputs.txt`) and files `{ ts, item }` when an unknown
+  line's WHOLE text equals a known one after `read_key` (curly quotes straightened, whitespace folded, case);
+  never a prefix or a likeness (the three Souls share their first 54 characters); lines far off every text's
+  length cost a compare. Newest 500 kept (`QUEST_READS_CAP`, both sides), a rebirth clears, captured and merged
+  across archives (`mergeQuestReads.ts`: older then newer, capped). APP: `useQuestEvidence` reads the module
+  (`QuestEvidence.reads`; the item warning passes none, the store keeps the last, as with cons);
+  `questNodeReads(n)` (questStepRole.ts) = the item of a plain `other` node whose line is a read (a required one:
+  the others fold to advice and draw no node); `readVerdict` (questState.ts, after the hand-in, before held)
+  marks it done, `why: 'read'`, evidence `{ ts, item }` of the newest read after the quest's last Start over and
+  matching by `countKey`; a tick of false still wins (checked first). Panel: "Read: <item>'s text seen in your
+  log" with the date; not yet read, "Ticks itself when your log shows the item's text: right-click it in game"
+  (other plain steps keep "Not tracked"). Graph reuse compares `reads` by identity. Measured on the owner's log
+  (1,148,131 lines to 2026-12-05 15:46): 5 reads, Pious 4 (2026-12-03 23:15:48, 2026-12-05 14:46:11, 15:16:29,
+  15:20:38, two seconds before the hand-in to Lord Grimrot) and Virtuous 1 (14:46:13), every one equal to the
+  committed text; 63 log lines are 300+ characters, none else matched. Shipped data: 3 read lines, 1 required
+  (Torrid's Pious), 2 items with a text (Pious, Virtuous; the Pestilent's read sits inside a loot line, so no
+  read step names it). Limit: an item page only in the gitignored item cache (214 item pages carry
+  bookcontents there, most of them books; whether a book window prints to the log is not measured) is not
+  read; the quest cache and quotes are. Tests: `tests/questReads.test.mts` (builder on real pages, committed file current, the
+  owner's Torrid state: the read ticks and the overlay's Next moves to Lord Grimrot, Start over, untick, panel,
+  reuse), `tests/mergeQuestReads.test.mts`, cargo `quest_reads_tests.rs` and `fold/tests/quest_reads_fixture.rs`
+  over `tests/fixtures/quest-reads.log` (the owner's lines scrubbed, `Primitive`); e2e
+  `quest-overlay-next.e2e.mts` appends the text and the real engine's row moves the Next.
 - A gate whose line names no faction (owner 2026-12-03, The Fiery Avenger: "uh, what faction?") is named
   by the PACK (Quests tab data, below) and carries `factionFrom`; the graph keys it like any named gate
   (`g:<faction>:<standing>`), so it MERGES with the page's own named gate (one node, "needed ×N" summed,
@@ -2837,8 +2908,9 @@ THE NEXT STEP (owner 2026-12-05, Torrid 8/17: "is it obvious what i need to do n
   (Luxio's four: "2 of 4 in hand").
 - Trap: an order edge must be count 0 (`addEdge(to, from, 0, false)`): needs multiply down parent edges
   (`multiplyNeeds`), and a count-1 edge made "Dark Reaver 1 / 2" and "Kill Lord Grimrot ×2".
-- Not seen by the app: a right-click. The log does show the item's text ("As you stare into the fading
-  embers within your palm, ..."); reading it to tick a required read is open (owner question, 2026-12-05).
+- A right-click: the log shows the item's text ("As you stare into the fading embers within your palm, ...")
+  and the read step ticks itself from it (owner 2026-12-05: "sure tick it"; Quests tab laws, "A READ STEP TICKS
+  ITSELF FROM THE LOG"), so the Next moves on with no hand tick.
 - Tests: `tests/questsOverlayNext.test.mts` (shipped data, the owner's state; ids and ticks moved: 0);
   e2e `tests/e2e/quest-overlay-next.e2e.mts` (pictures with `EQ_E2E_SHOTS`).
 
@@ -6908,13 +6980,24 @@ test that failed before the fix.
   MNK left the loadout. Several pets (Kunark, one shared inventory): an item must suit every pet.
   The old Garduk proc sighting (an SHM-only proc on a WAR/SHD pet) is an open oddity, not the rule.
 - **Scores are the pet's, never the player's role weights** (`PET_WEIGHTS`, shared/pets/petScore.ts).
-  Damage = damage per pet round over a bare pet: (fist x (1 + rank/10) + ratio x 28 one hand or x 42.5
-  two hand + dual wield x (fist + off-hand ratio x 28)) x (1 + STR/ATK/DEX percent) x (1 + highest
-  haste). The off-hand term exists only with one-hand weapons in BOTH hands (MEASURED.md "Pet melee":
+  Damage = damage per pet round over a bare pet: ((fist x (1 + rank/10) + ratio x 28 one hand or x 42.5
+  two hand) x (1 + cleave) + dual wield x (fist + off-hand ratio x 28)) x (1 + STR/ATK/DEX percent) x
+  (1 + highest haste), minus the bare pet's fist x (1 + cleave) (`bareRound`). The off-hand term
+  exists only with one-hand weapons in BOTH hands (MEASURED.md "Pet melee":
   the fist rides on a weapon hit, max 231 with Fangol +10; no off-hand swing beside a two-hander).
   Until 2026-12-05 the off hand dropped the fist, and two Wu's Fist of Mastery +10 lost to Fangol. Pure
   armor scores 0 there, so the plan never picks it "for damage"; a spare slot is left as it is (no tank
-  filler since 2026-12-04). Mana stats count only for a pet that casts.
+  filler since 2026-12-04). INT, WIS, mana and mana regen count nowhere, a casting pet's included
+  (owner, 2026-12-05: Talisman of Kejaar Kerrath's "+6% pet damage" from 12 mana regen at a guessed
+  0.5% a point, "nah that's silly"); `casterPct` and `PetScoreContext.casts` are gone, `PetFamily.casts`
+  stays as a fact. The off hand's full hit is measured (two Wu fists, 2026-12-05: off-hand top 173 =
+  11 + 2 x (40 + 41)). CLEAVE IS COUNTED since 2026-12-05 (owner: "if we know true numbers sure"):
+  `petFacts` `petCleave`, 0.25 main-hand hits per main-hand swing from pet level 5 (every pet is a
+  Warrior; any weapon; the off hand never joins; one cleave about every 4 rounds, so haste speeds it),
+  carried as `PetScoreContext.cleave`. The main hand counts 1.25 times, so a two-hander gains on a pair
+  and its freed slot counts: owner's storage, Wu set 198.2 against the best Fangol set 194.6 (Sode in
+  the freed slot), the pet's gear 184.8 (were 173.7, 155.7, 147.8). MEASURED.md "Pet melee".
+  TRAP: the shaman spirit's hand-to-hand verb is `claws`; search the log for it, not `hits`.
 - **Pet slots are any slot:** N = 4 + MAG 3, BST 3, NEC 2, ENC/DRU/SHM 1 (max 12) items; each wear slot
   holds one (two for ear, wrist, finger: the guide's "two earrings, two wrist items"); a two-hander takes
   both hands; one-hand weapons pair. Dual wield start levels per pet: `DUAL_WIELD_FROM` (rev 201842).
@@ -6984,19 +7067,19 @@ test that failed before the fix.
     proc; the Character tab's socket advice never read the lock. Worn haste NOT STACKING is the
     scorers' rule (`petScore`), not the lock's.
   - PROC ORDER, every list (owner's choice via the coordinator, 2026-12-05: rank by what the proc
-    does, not by required level): `pets/petProcWorth.ts`. Required level at or under the pet's is
-    the gate and only a tie-break. Damage and boosts first on one scale (damage per proc): damage is
+    does, not by required level): `pets/petProcWorth.ts`. Required level at or under the pet's is the
+    gate and only a tie-break. Damage and boosts first on one scale (damage per proc): damage is
     `spellMetricsAt` at the pet's level, DoT ticks in; a boost (a beneficial proc on the pet: haste %,
     STR/ATK/DEX at `PET_WEIGHTS.damagePct`) is that percent of the pet's melee damage per second
-    (`procScale`: base hit plus the set's damage, over the tier delay) for its length, capped at
-    `BOOST_SEC_CAP` (150 s, about one proc per weapon from MEASURED's 0.81 a minute; a permanent buff
-    counts the cap). Then debuffs (lowers AC, a stat, a resist, or slows), then utility (a damage
-    proc that hits one mob kind is utility: Dismiss Summoned "only hits Construct/Elemental"), then
-    unknown (not in the spell list, or the lookup pending). Worn haste is not subtracted from a haste
-    proc: whether they stack on a pet is not measured. The renderer looks each proc spell up once per
-    session (`PetExaltationsData` `useSpellFacts`, one cache with the worn effects); Best gear's
-    `procSwaps`, the proc card's `procAdvice` and `procWish` take the same `ProcWorthOf`, and each
-    offer says what the proc does ("Boil Blood (469 damage over 42 s)").
+    (`procScale`: the bare round, fist and its cleave, plus the set's damage, over the tier delay) for
+    its length, capped at `BOOST_SEC_CAP` (150 s, about one proc per weapon from MEASURED's 0.81 a
+    minute; a permanent buff counts the cap). Then debuffs (lowers AC, a stat, a resist, or slows),
+    then utility (a damage proc that hits one mob kind is utility: Dismiss Summoned "only hits
+    Construct/Elemental"), then unknown (not in the spell list, or the lookup pending). Worn haste is
+    not subtracted from a haste proc: whether they stack on a pet is not measured. The renderer looks
+    each proc spell up once per session (`PetExaltationsData` `useSpellFacts`, one cache with the worn
+    effects); Best gear's `procSwaps`, the proc card's `procAdvice` and `procWish` take the same
+    `ProcWorthOf`, and each offer says what the proc does ("Boil Blood (469 damage over 42 s)").
   - Proc advice: per weapon hand (`procSeatSwings`), gems whose proc fires at the pet's level, best
     for the pet first (the order above), loose before socketed, gear you wear last, one copy per
     name, one physical copy as the best move once. A proc that fires stays (the owner swaps for the
@@ -7012,9 +7095,9 @@ test that failed before the fix.
     and weighs them as a stats-only item added to the pet's set (`setValue`), so worn haste is worth
     nothing beside a hastier belt and resists a gem costs lower Tank. Ramps read at the pet's level.
     The renderer looks each worn effect up once per session (`window.eq.lookupSpell`); a spell the
-    list lacks (Scalp of the Ghoul Lord) reads as no stats. Measured on the owner's dump: of his worn
-    gems only Heritage of Mistmoore adds anything a pet counts (mana regen); the rest are sight and
-    breath effects.
+    list lacks (Scalp of the Ghoul Lord) reads as no stats. Measured on the owner's dump: none of his
+    worn gems adds pet damage (Heritage of Mistmoore's mana regen stopped counting 2026-12-05, and its
+    HP regen +1 is outweighed by its resist cost in Tank); the rest are sight and breath effects.
   - Proc Exaltations to go get (`petExaltWish.ts`), two steps because the order needs each spell:
     `procWishCandidates` (unowned donors whose proc fires at the pet's level and fits a pet weapon by
     the same `gemFits`, era-gated with `eraHidden`; with no pet weapon, any proc the pets could use in

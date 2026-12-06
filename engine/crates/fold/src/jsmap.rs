@@ -239,14 +239,57 @@ impl<V> JsMap<V> {
     }
 }
 
+/// Published, a map is an object in insertion order. In a checkpoint (`crate::persist`) it is the
+/// slot layout itself, `[head, [key, value] | null, ...]`, holes included: the resist row cache
+/// holds slot numbers (`index_of`), and a restored map must hand out the same ones.
 impl<V: serde::Serialize> serde::Serialize for JsMap<V> {
     fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        if crate::persist::persisting() {
+            use serde::ser::SerializeSeq;
+            let mut seq = s.serialize_seq(Some(self.entries.len() + 1))?;
+            seq.serialize_element(&self.head)?;
+            for slot in &self.entries {
+                seq.serialize_element(slot)?;
+            }
+            return seq.end();
+        }
         use serde::ser::SerializeMap;
         let mut m = s.serialize_map(Some(self.at.len()))?;
         for (k, v) in self.iter() {
             m.serialize_entry(k, v)?;
         }
         m.end()
+    }
+}
+
+/// The checkpoint's slot layout read back (see `Serialize`). Only the checkpoint reads a `JsMap`.
+impl<'de, V: serde::Deserialize<'de>> serde::Deserialize<'de> for JsMap<V> {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        struct Slots<V>(std::marker::PhantomData<V>);
+        impl<'de, V: serde::Deserialize<'de>> serde::de::Visitor<'de> for Slots<V> {
+            type Value = JsMap<V>;
+            fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+                f.write_str("a JsMap slot layout: [head, [key, value] | null, ...]")
+            }
+            fn visit_seq<A: serde::de::SeqAccess<'de>>(
+                self,
+                mut a: A,
+            ) -> Result<JsMap<V>, A::Error> {
+                let head: usize = a
+                    .next_element()?
+                    .ok_or_else(|| serde::de::Error::invalid_length(0, &self))?;
+                let mut map = JsMap::new();
+                while let Some(slot) = a.next_element::<Option<(String, V)>>()? {
+                    if let Some((key, _)) = &slot {
+                        map.at.insert(key.clone(), map.entries.len());
+                    }
+                    map.entries.push(slot);
+                }
+                map.head = head.min(map.entries.len());
+                Ok(map)
+            }
+        }
+        d.deserialize_seq(Slots(std::marker::PhantomData))
     }
 }
 

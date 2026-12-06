@@ -98,7 +98,7 @@ pub fn later_week(a: Option<&str>, b: Option<&str>) -> Option<String> {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum CasterKind {
     SelfCast,
     Pc,
@@ -115,7 +115,7 @@ impl CasterKind {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Family {
     Cast,
     Song,
@@ -132,7 +132,7 @@ impl Family {
 
 /// Everything a row is keyed by, plus the two things that ride along for the UI and are
 /// deliberately not in the key: `zone`, and the catalog range beside the midpoint.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct RowSpec {
     pub mob_key: String,
     pub zone: Option<String>,
@@ -183,7 +183,7 @@ pub fn row_key(row: &RowSpec) -> String {
 }
 
 /// The spec plus what accretes onto it.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ResistRow {
     pub spec: RowSpec,
     pub resist: i64,
@@ -204,7 +204,7 @@ pub struct ResistRow {
 
 /// One bucket, accreting. A `JsMap` so insertion order is kept: only the count is published today,
 /// but the app publishes the rows in that order and this must be able to.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct ResistBucket {
     by_key: JsMap<ResistRow>,
     newest: Option<String>,
@@ -360,7 +360,7 @@ pub fn add_damage(row: &mut ResistRow, amount: i64) {
 ///
 /// The bench constructs a private store with nothing seeded and one `begin_source` call under the
 /// default key, so the ledger the goldens are counted over is one bucket wide.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct ResistLedgerStore {
     buckets: JsMap<ResistBucket>,
     /// Moves when a bucket is replaced, which is the one way a row count can fall.
@@ -368,6 +368,7 @@ pub struct ResistLedgerStore {
     /// `counts` at a (generation, rows ever minted) reading. The published surface is asked on
     /// every serve beat and was a walk over every row; the pair above moves exactly when the row
     /// set does.
+    #[serde(skip)]
     counts_at: std::cell::RefCell<Option<CountsAt>>,
 }
 

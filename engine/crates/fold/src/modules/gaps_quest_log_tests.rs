@@ -412,3 +412,29 @@ fn a_visit_with_a_task_step_in_it_is_claimed_and_a_zone_change_ends_one() {
     let ids: Vec<String> = q.served_talks().iter().map(|e| serde_json::to_value(e).unwrap()["id"].as_str().unwrap_or("").to_string()).collect();
     assert_eq!(ids, vec![format!("a Nektulos ranger@{}", at(40)), format!("a Nektulos ranger@{}", at(60))]);
 }
+
+/// A fold checkpoint cut between two task lines of one second (three items handed in print three
+/// lines): the restored step keeps its count of one, so the second line makes it two, as in a full
+/// read. `lines` is left out of the published row at one, and was left out of the checkpoint too.
+#[test]
+fn a_checkpoint_between_two_task_lines_of_one_second_keeps_the_steps_line_count() {
+    let head: &[(i64, &str)] = &[
+        (0, "You have been assigned the task 'Alchemical Solution'."),
+        (300, "OFFER:Imp Blood|Dorian G`Wyn"),
+        (303, "Your task 'Alchemical Solution' has been updated."),
+    ];
+    let rest: &[(i64, &str)] = &[(303, "Your task 'Alchemical Solution' has been updated.")];
+    let mut whole = QuestLogs::default();
+    feed(&mut whole, head);
+    feed(&mut whole, rest);
+    let mut cut = QuestLogs::default();
+    feed(&mut cut, head);
+    let mut saved = Vec::new();
+    crate::persist::to_writer(&mut saved, &cut).expect("a checkpoint");
+    let mut resumed: QuestLogs = serde_json::from_slice(&saved).expect("the checkpoint reads back");
+    feed(&mut resumed, rest);
+    let key = quest_key("Alchemical Solution");
+    let full = whole.served(&key).expect("the quest");
+    assert_eq!(full["steps"][1]["lines"], json!(2), "{full}");
+    assert_eq!(resumed.served(&key).expect("the quest"), full);
+}
