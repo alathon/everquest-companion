@@ -40,20 +40,21 @@ const LINE_CAP: usize = 12;
 const BYTES_CAP: usize = 4 * 1024 * 1024;
 
 /// A keyword the player said and what the NPC answered.
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, PartialEq, Eq, serde::Deserialize)]
 struct Asked {
     said: String,
     lines: Vec<String>,
 }
 
 /// One NPC's conversation as served: `{ hail, asked }`.
-#[derive(Debug, Default, Serialize)]
+#[derive(Debug, Default, Serialize, serde::Deserialize)]
 struct Talked {
     hail: Vec<String>,
     asked: Vec<Asked>,
 }
 
 /// The exchange in progress: a hail (`said` none) or a keyword, and the lines answering it.
+#[derive(serde::Serialize, serde::Deserialize)]
 struct Open {
     key: String,
     npc: String,
@@ -71,7 +72,7 @@ impl Open {
     }
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct Dialogues {
     by: HashMap<String, Talked>,
     bytes: usize,

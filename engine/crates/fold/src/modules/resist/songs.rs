@@ -89,7 +89,7 @@ pub enum SongOut {
     Pulse(SongPulse),
 }
 
-#[derive(Debug, Default, Clone, Copy)]
+#[derive(Debug, Default, Clone, Copy, serde::Serialize, serde::Deserialize)]
 struct Run {
     /// The last witnessed pulse's instant, or `None` when no run is open.
     last_witness: Option<i64>,
@@ -97,7 +97,7 @@ struct Run {
     reanchor: Option<i64>,
 }
 
-#[derive(Debug)]
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
 struct Open {
     ts: i64,
     resisted: Vec<String>,
@@ -105,7 +105,7 @@ struct Open {
 
 /// Reconstructs song pulses from what the log printed. Feed it witnesses in timestamp order; it
 /// hands back every pulse it can justify, in order, once it is sure of them.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 struct SongPulses {
     runs: HashMap<String, Run>,
     open: JsMap<Open>,
@@ -336,7 +336,7 @@ fn resolve_song_emote(
 }
 
 /// Everything the fold does about songs, in one place.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct SongFold {
     pulses: SongPulses,
     /// Songs the log has named in a resist line, newest first. Resolves an ambiguous sentence.

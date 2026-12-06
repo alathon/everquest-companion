@@ -578,6 +578,8 @@ export interface QuestRepeatStep {
   count?: number
   coin?: string
   factions: QuestFactionHit[]
+  /** the page's only receipt: this hand-in is the whole quest, so the quest's rewards are its own */
+  wholeQuest?: boolean
 }
 
 export interface QuestData {

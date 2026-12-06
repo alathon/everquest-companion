@@ -157,7 +157,7 @@ export function QuestPage(props: QuestPageProps): JSX.Element {
       <Box sx={GRID}>
         <QuestStartCard quest={quest} detail={detail} data={data} links={links} />
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, minWidth: 0 }}>
-          <QuestFactionsCard quests={[quest]} details={data.details} {...(props.graph === undefined ? {} : { graph: props.graph })} />
+          <QuestFactionsCard quests={[quest]} details={data.details} {...(props.graph === undefined ? {} : { graph: props.graph })} onOpenQuest={links.onOpenQuest} />
           <QuestZonesCard quest={quest} detail={detail} links={links} />
           <QuestNpcsCard quest={quest} detail={detail} data={data} links={links} />
         </Box>

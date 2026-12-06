@@ -27,7 +27,7 @@ use std::collections::{HashMap, VecDeque};
 const CAPACITY: usize = 512;
 
 /// What one player's latest `/who` row stated.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WhoStated {
     /// The class codes in row order, e.g. `["WAR","NEC","ENC"]`.
@@ -39,8 +39,11 @@ pub struct WhoStated {
     pub classes_ts: i64,
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
 pub struct WhoSeen {
+    #[serde(with = "crate::persist::regex")]
     row: Regex,
+    #[serde(with = "crate::persist::regex")]
     corpse_suffix: Regex,
     stated: HashMap<String, WhoStated>,
     /// Keys in last-seen order, oldest first, for eviction.

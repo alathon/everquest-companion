@@ -29,7 +29,7 @@ use serde_json::{json, Value};
 const SPELL_CAST_CAP: usize = 400;
 
 /// The observation the slow-poison offer is made from.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct PoisonSlowRecency {
     last_at: i64,
@@ -37,7 +37,7 @@ struct PoisonSlowRecency {
     last_target: String,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct AlertsModule {
     seq: i64,
     /// Rank-preserving cast recency. See the header on why the iteration order matters.
@@ -45,6 +45,7 @@ pub struct AlertsModule {
     poison_slow_seen: Option<PoisonSlowRecency>,
     /// The user's own definitions and the clocks they fire under. Empty until `alerts.define`
     /// pushes a set.
+    #[serde(skip)]
     rules: RuleSet,
     /// The state machine holding a warning between the landing that armed it and the deadline it
     /// speaks at.
@@ -126,6 +127,8 @@ impl AlertsModule {
 }
 
 impl EqModule for AlertsModule {
+    crate::persist_state!(keep: [rules], shared: []);
+
     fn id(&self) -> &'static str {
         "alerts"
     }

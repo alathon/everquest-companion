@@ -40,11 +40,12 @@ const HOUR_MS: i64 = 3_600_000;
 
 /// A user correction — the only durable combo state (§ 7). Keyed by TIME, never by interval id: a
 /// correction recomputes every interval and ids are recompute-unstable by design.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ComboCorrection {
     pub start_ts: i64,
     /// `None` = "from `start_ts` onward", i.e. it applies to the open interval too.
     pub end_ts: Option<i64>,
+    #[serde(with = "crate::persist::static_str_vec")]
     pub classes: Vec<ClassAbbr>,
     /// When the user set it — later corrections win over earlier overlapping ones.
     pub set_at: i64,

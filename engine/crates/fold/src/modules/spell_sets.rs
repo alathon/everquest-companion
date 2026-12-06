@@ -35,23 +35,25 @@ const SETTLE_MS: i64 = 10_000;
 /// `SPELL_SETS_SHAPE_VERSION`.
 const SPELL_SETS_SHAPE_VERSION: i64 = 1;
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SpellSetDef {
     spells: Vec<String>,
     observed_at: i64,
     /// `'saved'` or `'loaded'` — which line defined it.
-    source: &'static str,
+    #[serde(with = "crate::persist::static_str")]
+    source: crate::persist::Static,
 }
 
 /// A `loaded` line whose burst has not finished yet.
+#[derive(serde::Serialize, serde::Deserialize)]
 struct PendingLoad {
     set: String,
     /// The last memorize/forget/begin line seen since the load — the settle clock's anchor.
     last_activity_ts: i64,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct SpellSetsModule {
     memorized: JsMap<String>,
     sets: JsMap<SpellSetDef>,
@@ -162,6 +164,8 @@ impl SpellSetsModule {
 }
 
 impl EqModule for SpellSetsModule {
+    crate::persist_state!(keep: [], shared: []);
+
     fn id(&self) -> &'static str {
         "spellSets"
     }

@@ -23,13 +23,19 @@ struct Corpus;
 impl Knowledge for Corpus {
     fn item(&self, name: &str) -> Answer {
         let known = name == "Bone Chips";
-        Answer { record: json!({ "name": name, "lore": false, "quest": known, "questUses": [] }), found: known }
+        Answer {
+            record: json!({ "name": name, "lore": false, "quest": known, "questUses": [] }),
+            found: known,
+        }
     }
     fn identity_keys(&self, mob: &str) -> Vec<String> {
         vec![mob_key(mob)]
     }
     fn mob(&self, name: &str, _loot: &dyn OwnLoot) -> Answer {
-        Answer { record: json!({ "name": name }), found: false }
+        Answer {
+            record: json!({ "name": name }),
+            found: false,
+        }
     }
     fn known_mob(&self, _name: &str) -> bool {
         false
@@ -38,7 +44,10 @@ impl Knowledge for Corpus {
         Vec::new()
     }
     fn gap_index(&self) -> GapIndex {
-        GapIndex { item_pages: vec![("bone chips".into(), "Bone Chips".into())], ..GapIndex::default() }
+        GapIndex {
+            item_pages: vec![("bone chips".into(), "Bone Chips".into())],
+            ..GapIndex::default()
+        }
     }
 }
 
@@ -74,7 +83,9 @@ impl Pair {
 
     /// `You successfully destroyed N X.`, as the parser emits it.
     fn destroy(&mut self, item: &str, count: i64) {
-        self.send(json!({ "kind": "loot", "item": item, "disposition": "destroyed", "count": count }));
+        self.send(
+            json!({ "kind": "loot", "item": item, "disposition": "destroyed", "count": count }),
+        );
     }
 
     fn loot(&mut self, item: &str) {
@@ -84,15 +95,45 @@ impl Pair {
     /// The feed's rows as `title · detail · mark`, oldest first.
     fn feed_rows(&self) -> Vec<String> {
         let ring = self.feed.snapshot()["state"].clone();
-        let mark = |r: &Value| if r["unknown"] == true { "missing" } else { "none" };
-        ring.as_array().expect("ring").iter().map(|r| format!("{} · {} · {}", r["title"].as_str().unwrap_or(""), r["detail"].as_str().unwrap_or(""), mark(r))).collect()
+        let mark = |r: &Value| {
+            if r["unknown"] == true {
+                "missing"
+            } else {
+                "none"
+            }
+        };
+        ring.as_array()
+            .expect("ring")
+            .iter()
+            .map(|r| {
+                format!(
+                    "{} · {} · {}",
+                    r["title"].as_str().unwrap_or(""),
+                    r["detail"].as_str().unwrap_or(""),
+                    mark(r)
+                )
+            })
+            .collect()
     }
 
     /// The Gaps tab's Items rows: `name [kinds]`.
     fn item_rows(&self) -> Vec<String> {
         let rows = self.gaps.snapshot()["state"]["rows"].clone();
-        let kinds = |r: &Value| r["kinds"].as_array().expect("kinds").iter().filter_map(Value::as_str).collect::<Vec<_>>().join(",");
-        rows.as_array().expect("rows").iter().filter(|r| r["domain"] == "item").map(|r| format!("{} [{}]", r["name"].as_str().unwrap_or(""), kinds(r))).collect()
+        let kinds = |r: &Value| {
+            r["kinds"]
+                .as_array()
+                .expect("kinds")
+                .iter()
+                .filter_map(Value::as_str)
+                .collect::<Vec<_>>()
+                .join(",")
+        };
+        rows.as_array()
+            .expect("rows")
+            .iter()
+            .filter(|r| r["domain"] == "item")
+            .map(|r| format!("{} [{}]", r["name"].as_str().unwrap_or(""), kinds(r)))
+            .collect()
     }
 }
 
@@ -116,7 +157,10 @@ fn a_scroll_of_an_unknown_spell_is_a_gap_on_both() {
     let mut p = Pair::new();
     p.loot("Spell: Zarvok's Unwritten Ward");
     assert_eq!(p.item_rows(), ["Spell: Zarvok's Unwritten Ward [looted]"]);
-    assert_eq!(p.feed_rows(), ["Spell: Zarvok's Unwritten Ward · from a ghoul assassin · missing"]);
+    assert_eq!(
+        p.feed_rows(),
+        ["Spell: Zarvok's Unwritten Ward · from a ghoul assassin · missing"]
+    );
 }
 
 /// An unknown item the log only ever destroyed was in the player's hands: the tab files it
@@ -127,14 +171,26 @@ fn an_unknown_item_only_destroyed_is_an_items_row_and_marked() {
     p.destroy("Glowing Widget +1", 1);
     assert_eq!(p.item_rows(), ["Glowing Widget [destroyed]"]);
     let row = p.gaps.snapshot()["state"]["rows"][0].clone();
-    assert!(row["details"].get("zones").is_none(), "a destroy places nothing");
-    assert_eq!(row["details"]["dispositions"]["entries"], json!([{ "name": "destroyed", "n": 1 }]));
+    assert!(
+        row["details"].get("zones").is_none(),
+        "a destroy places nothing"
+    );
+    assert_eq!(
+        row["details"]["dispositions"]["entries"],
+        json!([{ "name": "destroyed", "n": 1 }])
+    );
     assert_eq!(p.feed_rows(), ["Glowing Widget · destroyed · missing"]);
     // Looted later, the same row, now placed; and the loot is marked too.
     p.loot("Glowing Widget");
     assert_eq!(p.item_rows(), ["Glowing Widget [destroyed,looted]"]);
-    assert_eq!(p.gaps.snapshot()["state"]["rows"][0]["details"]["zones"]["all"], json!(["East Freeport"]));
-    assert_eq!(p.feed_rows()[1], "Glowing Widget · from a ghoul assassin · missing");
+    assert_eq!(
+        p.gaps.snapshot()["state"]["rows"][0]["details"]["zones"]["all"],
+        json!(["East Freeport"])
+    );
+    assert_eq!(
+        p.feed_rows()[1],
+        "Glowing Widget · from a ghoul assassin · missing"
+    );
 }
 
 /// Agreement, the owner's question: every item the feed marks missing is an Items row on the tab, and
@@ -149,11 +205,27 @@ fn the_items_the_feed_marks_are_exactly_the_items_rows() {
     p.loot("Bone Chips from Reward Chest");
     p.destroy("Glowing Widget", 1);
     p.loot("Black Lizard Talon");
-    let marked: Vec<String> = p.feed_rows().iter().filter(|r| r.ends_with(" · missing")).map(|r| r.split(" · ").next().unwrap_or("").to_string()).collect();
-    let mut rows: Vec<String> = p.item_rows().iter().map(|r| r.split(" [").next().unwrap_or("").to_string()).collect();
+    let marked: Vec<String> = p
+        .feed_rows()
+        .iter()
+        .filter(|r| r.ends_with(" · missing"))
+        .map(|r| r.split(" · ").next().unwrap_or("").to_string())
+        .collect();
+    let mut rows: Vec<String> = p
+        .item_rows()
+        .iter()
+        .map(|r| r.split(" [").next().unwrap_or("").to_string())
+        .collect();
     rows.sort();
     let mut marked_sorted = marked.clone();
     marked_sorted.sort();
     assert_eq!(marked_sorted, rows);
-    assert_eq!(marked, ["Song: Zarvok's Lost Verse", "Glowing Widget", "Black Lizard Talon"]);
+    assert_eq!(
+        marked,
+        [
+            "Song: Zarvok's Lost Verse",
+            "Glowing Widget",
+            "Black Lizard Talon"
+        ]
+    );
 }

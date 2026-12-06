@@ -71,7 +71,7 @@ const STEP_CAP: usize = 40;
 const TALK_CAP: usize = 12;
 
 /// One line of the talk: `You` or the NPC, what was said, and when (epoch ms, for log order).
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, PartialEq, serde::Deserialize)]
 pub struct Talk {
     who: String,
     text: String,
@@ -79,65 +79,69 @@ pub struct Talk {
 }
 
 /// One faction line: the faction, and the line as the log printed it.
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, PartialEq, serde::Deserialize)]
 pub struct FactionMoved {
     faction: String,
     line: String,
 }
 
 /// One task line of a quest, and what surrounded it.
-#[derive(Debug, Clone, Serialize, Default)]
+#[derive(Debug, Clone, Serialize, Default, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Step {
     /// The log's own stamp.
     at: String,
-    #[serde(skip)]
+    #[serde(skip_serializing_if = "crate::persist::output_only", default)]
     ts: i64,
-    kind: &'static str,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(with = "crate::persist::static_str")]
+    kind: crate::persist::Static,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     npc: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     zone: Option<String>,
     /// The NPC's answers after the line; served inside the talk (`StepOut`).
-    #[serde(skip)]
+    #[serde(skip_serializing_if = "crate::persist::output_only", default)]
     answers: Vec<Talk>,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     offered: Vec<String>,
     /// Epoch ms of each `offered` item, in step.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     offered_ms: Vec<i64>,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     given: Vec<String>,
     /// Epoch ms of each `given` item, in step.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     given_ms: Vec<i64>,
     /// Task lines of one second folded into this step, when more than one (three items, three lines).
-    #[serde(skip_serializing_if = "one_or_less")]
+    #[serde(default, skip_serializing_if = "one_or_less")]
     lines: u32,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     factions: Vec<FactionMoved>,
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     experience: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     next: Option<String>,
     /// `You have completed achievement: X` in the ACHIEVE_MS after.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     achievements: Vec<String>,
     /// The NPC came from its answer after the line, so its earlier lines join the talk at serve time.
-    #[serde(skip)]
+    #[serde(skip_serializing_if = "crate::persist::output_only", default)]
     heard: Vec<(i64, Option<String>, String)>,
     /// Other players' lines near the step: when, and the NPC hailed (none for any other say).
-    #[serde(skip)]
+    #[serde(skip_serializing_if = "crate::persist::output_only", default)]
     others: Vec<(i64, Option<String>)>,
     /// An assignment printed in the second of another quest's step: that step (quest key, index),
     /// which keeps the talk, the hand-in and what came after (Call for Aid's last hand-in assigns
     /// Unfortunate news).
-    #[serde(skip)]
+    #[serde(skip_serializing_if = "crate::persist::output_only", default)]
     from: Option<(String, usize)>,
 }
 
+/// The published row leaves `lines` out at one. A checkpoint (`crate::persist`) always writes it:
+/// an absent count reads back as 0, not the 1 a step starts at, and the next task line of the
+/// same second would then make it 1 where a full read makes it 2.
 fn one_or_less(n: &u32) -> bool {
-    *n <= 1
+    *n <= 1 && !crate::persist::persisting()
 }
 
 /// A step as served: its fields and its whole talk, borrowed rather than cloned.
@@ -150,7 +154,7 @@ struct StepOut<'a> {
 }
 
 /// One quest as the log saw it.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 struct Quest {
     /// The task's name as the log first spelled it.
     name: String,
@@ -161,7 +165,7 @@ struct Quest {
     reruns: u32,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct QuestLogs {
     quests: BTreeMap<String, Quest>,
     /// The last TALK_MS of `You say` lines (None) and NPC lines (Some), oldest first.
@@ -181,6 +185,7 @@ pub struct QuestLogs {
     zone: Option<String>,
     /// The character the log belongs to, kept across a clear, and its name as a word.
     player: Option<String>,
+    #[serde(with = "crate::persist::regex_opt", default)]
     player_word: Option<Regex>,
     /// Visits with an NPC, for the quests no task line names (`gaps_exchanges.rs`).
     talks: Exchanges,
@@ -495,7 +500,7 @@ impl GapsModule {
         let text = message_text_of(ev.raw());
         let zone = self.zone.clone();
         // A mob the log noted or the catalog has: whose emote a line opening with its name is.
-        let (seen, names, knowledge) = (self.seen.get(&Domain::Mob), &self.mob_names, self.knowledge.as_deref());
+        let (seen, names, knowledge) = (self.seen.get(&Domain::Mob), &self.installed.mob_names, self.installed.knowledge.as_deref());
         let known = |name: &str| seen.is_some_and(|s| s.contains(&mob_key(name))) || knowledge.is_some_and(|k| names.known(k, name));
         match self.quest_log.line(text, ev.ts(), zone.as_deref(), &at, &known) {
             Some((quest, kind)) => self.note(Domain::Quest, quest_key(&quest), &quest, false, kind, ev) | facts,

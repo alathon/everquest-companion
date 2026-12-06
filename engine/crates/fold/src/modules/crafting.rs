@@ -37,6 +37,7 @@ fn is_zero(n: &i64) -> bool {
 }
 
 /// Rows by name, in the order the log first named them.
+#[derive(serde::Serialize, serde::Deserialize)]
 pub(super) struct Rows<T> {
     list: Vec<T>,
     at: HashMap<String, usize>,
@@ -81,7 +82,7 @@ impl<T> Rows<T> {
 }
 
 /// One item the player combined, as the game names it.
-#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ItemRow {
     pub item: String,
@@ -89,22 +90,22 @@ pub struct ItemRow {
     pub failed: i64,
     /// By-product lines its combines printed (`... create an alternate product: Bottle.`);
     /// absent when none did.
-    #[serde(skip_serializing_if = "is_zero")]
+    #[serde(default, skip_serializing_if = "is_zero")]
     pub by_products: i64,
     /// Combines the game's trivial notice preceded; 0 when it was never printed for the item.
     pub trivial: i64,
     /// The newest such combine.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trivial_ts: Option<i64>,
     /// Raises paired with a combine of the item.
     pub raises: i64,
     /// The level its first and its newest raise stated.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub first_raise: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_raise: Option<i64>,
     /// The client's spelling, once a skill line named it; absent for an item that never raised.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tradeskill: Option<String>,
     pub first_ts: i64,
     pub last_ts: i64,
@@ -117,7 +118,7 @@ pub struct ItemRow {
 /// One tradeskill's level as this log stated it. The first line is kept apart because the fold
 /// counts it as a raise, having nothing to compare it with; only a join with an older log can
 /// tell it repeated that log's level (`mergeCrafting.ts`).
-#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct LevelRow {
     pub skill: String,
@@ -125,14 +126,15 @@ pub struct LevelRow {
     pub first_value: i64,
     pub first_ts: i64,
     /// The item that first line's raise was credited to, when it paired with a combine.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub first_item: Option<String>,
     /// No offline gap has followed the first line: the session columns still count it.
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub first_in_session: bool,
 }
 
 /// The newest tradeskill line, waiting for the combine of its second.
+#[derive(serde::Serialize, serde::Deserialize)]
 struct Tick {
     value: i64,
     /// False when it restated the stored level.
@@ -141,7 +143,7 @@ struct Tick {
     first: bool,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct CraftingModule {
     items: Rows<ItemRow>,
     levels: Rows<LevelRow>,
@@ -311,6 +313,8 @@ impl CraftingModule {
 }
 
 impl EqModule for CraftingModule {
+    crate::persist_state!(keep: [], shared: []);
+
     fn id(&self) -> &'static str {
         "crafting"
     }

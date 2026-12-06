@@ -33,9 +33,11 @@ pub(super) struct Observation<'a> {
 /// deferred filing carrying a different set of facts from an immediate one is a bug with nowhere to
 /// be caught. The family is always `cast`: a song pulse is never deferred, its sentence is the
 /// landing.
+#[derive(serde::Serialize, serde::Deserialize)]
 pub(super) struct Deferred {
     pub(super) mob: String,
     /// `mob` folded, kept so a cancelling damage line compares keys without re-folding.
+    #[serde(with = "crate::persist::rc_str")]
     pub(super) mob_key: Rc<str>,
     pub(super) spell_key: String,
     pub(super) ts: i64,

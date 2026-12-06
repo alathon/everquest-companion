@@ -170,7 +170,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
       {/* the Plan's Factions panel is the quest page's (QuestFactCards.tsx); the quest page draws it in its top row */}
       {p.plan !== undefined && p.quests !== undefined && (
         <Box sx={{ my: 0.75 }}>
-          <QuestFactionsCard quests={p.quests} details={data.details} graph={p.graph} plan questName={usedByName} />
+          <QuestFactionsCard quests={p.quests} details={data.details} graph={p.graph} plan questName={usedByName} onOpenQuest={p.onOpenQuest} />
         </Box>
       )}
       <QuestNextTiles tiles={tiles} plan={p.plan} colors={colors} onNode={p.onOpenNode} />

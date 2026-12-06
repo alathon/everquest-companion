@@ -49,7 +49,7 @@ pub const INSTANCE_STALE_MS: i64 = crate::combat::encounter::PRESENCE_GONE_MS;
 /// `Charmed` — bound by a `<mob> has been charmed.` line; cannot survive a zone.
 /// `Summoned` — a class pet (random proper name) bound by a petClaim. It persists across zone
 /// lines, verified in the real log.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum PetKind {
     Charmed,
     Summoned,
@@ -61,7 +61,7 @@ pub fn is_left_behind_on_zone(kind: Option<PetKind>) -> bool {
     kind != Some(PetKind::Summoned)
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Instance {
     pub instance_id: String,
     pub name_key: String,
@@ -105,7 +105,7 @@ impl Resolved {
 }
 
 /// The spawn-order handle and generation of the newest instance of one name.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize)]
 struct Newest {
     gen: u32,
     at: usize,
@@ -119,7 +119,7 @@ pub struct DeathResolution {
     pub reason: String,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct WorldModel {
     /// Every instance ever spawned, in spawn order; the indices below are handles into it.
     insts: Vec<Instance>,

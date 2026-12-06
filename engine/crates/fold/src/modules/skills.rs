@@ -11,7 +11,7 @@ use serde::Serialize;
 use serde_json::{json, Value};
 
 /// One skill, as the client spells it.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SkillRow {
     pub skill: String,
@@ -19,14 +19,14 @@ pub struct SkillRow {
     pub last_ts: i64,
     pub session_ups: i64,
     /// This session's first raise; absent when the session has none.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub session_first_ts: Option<i64>,
     /// This log's first line for the skill: only a join with an older log can tell it repeated.
     pub first_value: i64,
     pub first_ts: i64,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct SkillsModule {
     /// In the order the log first raised them.
     rows: Vec<SkillRow>,
@@ -78,6 +78,8 @@ impl SkillsModule {
 }
 
 impl EqModule for SkillsModule {
+    crate::persist_state!(keep: [], shared: []);
+
     fn id(&self) -> &'static str {
         "skills"
     }

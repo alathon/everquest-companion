@@ -26,6 +26,7 @@ const LOC_PAIR_MS: i64 = 10_000;
 const CLUSTER_UNITS: f64 = 20.0;
 
 /// One spot: the running mean of the `/loc` points read beside the mob there.
+#[derive(serde::Serialize, serde::Deserialize)]
 struct Cluster {
     sum: [f64; 3],
     n: f64,
@@ -59,6 +60,7 @@ fn hail_of(text: &str) -> Option<&str> {
     text.strip_prefix("You say, 'Hail, ")?.strip_suffix('\'')
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
 struct Spot {
     mob: String,
     zone: String,
@@ -66,7 +68,7 @@ struct Spot {
     clusters: Vec<Cluster>,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct MobLocs {
     last_loc: Option<(i64, [f64; 3])>,
     /// A con or hail waiting for the `/loc` after it.

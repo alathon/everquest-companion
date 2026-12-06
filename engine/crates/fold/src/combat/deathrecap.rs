@@ -21,7 +21,7 @@ pub const RECAP_WINDOW_MS: i64 = 15_000;
 pub const RECAP_CAP: usize = 40;
 
 /// One landed hit on you. `source` is the attacker as the log printed it, or `Environment`.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RecapHit {
     pub ts: i64,
@@ -32,32 +32,32 @@ pub struct RecapHit {
 }
 
 /// One heal on you. `spell` is absent when the line named none.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RecapHeal {
     pub ts: i64,
     pub source: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub spell: Option<String>,
     pub amount: i64,
 }
 
 /// One of your deaths and the window before it.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DeathRecap {
     pub ts: i64,
     /// Absent for the killerless `You died.` (a damage-over-time tick landed the blow).
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub killer: Option<String>,
     pub window_ms: i64,
     pub hits: Vec<RecapHit>,
     pub heals: Vec<RecapHeal>,
     /// The fight open at the death, which is how the Combat tab finds it.
-    #[serde(skip)]
+    #[serde(skip_serializing_if = "crate::persist::output_only", default)]
     pub fight_id: Option<String>,
     /// The zone stay's sequence number: the live stay is `zone_seq + 1`, a finalized one `zs<n>`.
-    #[serde(skip)]
+    #[serde(skip_serializing_if = "crate::persist::output_only", default)]
     pub zone_stay: u64,
 }
 
@@ -67,7 +67,7 @@ pub struct DeathPlace {
     pub zone_stay: u64,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct DeathRecaps {
     hits: VecDeque<RecapHit>,
     heals: VecDeque<RecapHeal>,

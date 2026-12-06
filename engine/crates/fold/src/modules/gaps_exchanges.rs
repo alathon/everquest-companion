@@ -25,24 +25,24 @@ const EXCHANGE_CAP: usize = 200;
 const LINE_CAP: usize = 40;
 
 /// One NPC, one visit.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Exchange {
     /// `<npc>@<start ms>`: what an association stores.
     id: String,
     npc: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     zone: Option<String>,
     /// The log's stamp of its first line.
     at: String,
     start_ms: i64,
     end_ms: i64,
     talk: Vec<Talk>,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     offered: Vec<String>,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     given: Vec<String>,
-    #[serde(skip)]
+    #[serde(skip_serializing_if = "crate::persist::output_only", default)]
     open: bool,
 }
 
@@ -60,7 +60,7 @@ impl Exchange {
     }
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct Exchanges {
     list: VecDeque<Exchange>,
 }

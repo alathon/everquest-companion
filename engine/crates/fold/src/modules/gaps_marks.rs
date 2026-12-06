@@ -47,19 +47,19 @@ use std::rc::Rc;
 
 /// A feed row's screenshot marks, flattened into the row as the overlay reads them
 /// (`src/renderer/src/overlay/feedGapTags.ts`). Absent rather than false when off.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, serde::Deserialize)]
 pub struct FeedMarks {
     /// The item or mob is in none of the app's data: a reminder to screenshot it for the wiki
     /// (owner ask, 2026-10-18). Exactly when the Gaps tab has a row for it with no page: a Mobs row
     /// on a con, an Items row on a loot or a destroy.
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub unknown: bool,
     /// Beside `unknown` on a con: the Gaps tab serves the row "may be a player" (owner, 2026-10-23).
-    #[serde(rename = "maybePlayer", skip_serializing_if = "std::ops::Not::not")]
+    #[serde(default, rename = "maybePlayer", skip_serializing_if = "std::ops::Not::not")]
     pub maybe_player: bool,
     /// The mob's wiki pages exist but none has a picture (the Gaps tab's Images row): screenshot
     /// it (owner, 2026-10-20). Never beside `unknown`, which wins.
-    #[serde(rename = "needsImage", skip_serializing_if = "std::ops::Not::not")]
+    #[serde(default, rename = "needsImage", skip_serializing_if = "std::ops::Not::not")]
     pub needs_image: bool,
 }
 
@@ -93,7 +93,7 @@ impl GapsModule {
     /// whole names (owner, 2026-10-23: "there is no 'a fragile'"). Elsewhere the shape is a mob's pet:
     /// the owner's log has 918 lines of `a dar ghoul knight pet`, 570 of `a worry wraith pet`.
     pub(super) fn filed_as<'a>(&self, k: &dyn Knowledge, name: &'a str) -> (bool, &'a str) {
-        let known = self.mob_names.known_in(k, name, self.zone.as_deref());
+        let known = self.installed.mob_names.known_in(k, name, self.zone.as_deref());
         let whole = self.zone.as_deref().is_some_and(is_tutorial_zone);
         (known, if known || whole { name } else { owner_of_pet(name) })
     }
@@ -107,7 +107,7 @@ impl GapsModule {
 
     /// The marks a con of `name` carries, read off the rows as they stand after the con was filed.
     pub(super) fn con_marks_of(&self, name: &str) -> FeedMarks {
-        let Some(k) = self.knowledge.as_deref() else {
+        let Some(k) = self.installed.knowledge.as_deref() else {
             return FeedMarks::default();
         };
         let (known, filed) = self.filed_as(k, name);
@@ -119,7 +119,7 @@ impl GapsModule {
                 needs_image: false,
             },
             _ => FeedMarks {
-                needs_image: known && !self.who.is_player(name) && self.mob_names.needs_image(k, name),
+                needs_image: known && !self.who.is_player(name) && self.installed.mob_names.needs_image(k, name),
                 ..FeedMarks::default()
             },
         }
@@ -129,13 +129,17 @@ impl GapsModule {
     /// event was filed: missing exactly when the tab has an Items row for it that is no redirect's.
     pub(super) fn item_marks_of(&self, item: &str) -> FeedMarks {
         let row = self.rows.get(&(Domain::Item, item_gap_key(item)));
-        FeedMarks { unknown: row.is_some_and(|r| r.via_redirect.is_none()), ..FeedMarks::default() }
+        FeedMarks {
+            unknown: row.is_some_and(|r| r.via_redirect.is_none()),
+            ..FeedMarks::default()
+        }
     }
 
     /// Hand the event feed the marks of a loot or destroy line, after it was filed.
     pub(super) fn mark_loot(&self, ev: &Event) {
         if let Some(item) = ev.str("item") {
-            self.mark_slot.set(Some((ev.seq(), self.item_marks_of(item))));
+            self.mark_slot
+                .set(Some((ev.seq(), self.item_marks_of(item))));
         }
     }
 

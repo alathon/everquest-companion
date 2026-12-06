@@ -141,7 +141,7 @@ struct RespawnCandidate {
 }
 
 /// One mob the user has chosen to watch, and the number they chose for it.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RespawnWatchPref {
     /// Canonical (lowercased) mob name — what a death line's name canonicalizes to.
@@ -149,17 +149,17 @@ pub struct RespawnWatchPref {
     /// The name as the log printed it, for display.
     pub display: String,
     /// The user's own respawn, in SECONDS. Rung 1; absent means "use what you learn".
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub custom_sec: Option<i64>,
     /// Several mobs share this name (owner, 2026-11-09): the estimate ignores gaps under
     /// `SHARED_NAME_FLOOR_MS` and takes the lowest above it. Absent on the wire when false.
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub shared_name: bool,
 }
 
 /// `DEFAULT_RESPAWN_PREFS` is an empty list and that is the shipped default: tracking is opt-in per
 /// mob, so a caller that passes nothing gets a module that clocks nothing.
-#[derive(Debug, Clone, Default, Serialize)]
+#[derive(Debug, Clone, Default, Serialize, serde::Deserialize)]
 pub struct RespawnPrefs {
     pub watches: Vec<RespawnWatchPref>,
 }
@@ -240,7 +240,7 @@ impl RespawnPrefs {
 }
 
 /// What the fold knows about one mob in one zone.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 struct MobHistory {
     key: String,
     display: String,
@@ -261,7 +261,8 @@ struct MobHistory {
     kills: i64,
     /// The last event that named this mob while the fold stood in this zone. Never a death.
     seen_ts: Option<i64>,
-    seen_via: Option<&'static str>,
+    #[serde(with = "crate::persist::static_str_opt", default)]
+    seen_via: Option<crate::persist::Static>,
     /// The last `seen_ts` a delta actually carried — see `SEEN_REFRESH_MS`.
     seen_pub_ts: Option<i64>,
     /// A sighting the user confirmed as the spawn. Competes with `last_ts` for the clock's base and
@@ -289,6 +290,7 @@ fn is_counted_kill(ev: &Event) -> bool {
     }
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
 pub struct RespawnModule {
     history: JsMap<MobHistory>,
     zone: String,
@@ -300,7 +302,9 @@ pub struct RespawnModule {
     rev: i64,
     /// The pinned construction instant (see the header). Re-read at `reset()` to the same value,
     /// because the fold advances no clock.
+    #[serde(skip)]
     construction_now_ms: i64,
+    #[serde(skip)]
     now_ms: i64,
     /// The watch list as a lookup. Not a micro-optimization: every damage and miss line asks this
     /// two questions, and a linear scan of up to 200 entries per name would be tens of millions of
@@ -730,6 +734,8 @@ impl RespawnModule {
 }
 
 impl EqModule for RespawnModule {
+    crate::persist_state!(keep: [construction_now_ms, now_ms], shared: []);
+
     fn id(&self) -> &'static str {
         "respawn"
     }

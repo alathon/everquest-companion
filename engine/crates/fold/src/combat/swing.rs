@@ -17,7 +17,7 @@ use std::collections::VecDeque;
 /// How many swing seconds are kept: enough for a stable cadence, recent enough to follow a haste.
 pub const SWING_CAP: usize = 32;
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct SwingTrack {
     rounds: VecDeque<i64>,
 }

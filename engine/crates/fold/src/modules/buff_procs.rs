@@ -28,14 +28,14 @@ pub const SAME_SECOND_MS: i64 = 1_000;
 pub const HOLD_MS: i64 = 2_000;
 
 /// One landing the gate refused, kept for the swing that may explain it.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct PendingLanding {
     pub target: String,
     pub ts: i64,
     pub cands: Vec<Candidate>,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct ProcStash {
     pending: Vec<PendingLanding>,
 }
