@@ -3651,7 +3651,7 @@ where i came from always right?" Cause: a tab is unmounted on every tab switch; 
   never an equality (owner, 2026-10-29). Use `assertCorpusFloor(actual, measured, what)` from
   `tests/corpusFloor.mts` (at least 90% of the measured count), a property (set equality, every
   record has X, A <= B), or a band when the number is an excluded population (dead-lands 1..50).
-  Rust: `got >= measured * 9 / 10` (`spell_facts.rs`).
+  Rust: `got >= measured * 9 / 10` (`spell_facts_tests.rs`).
 - Not counts, and kept: token censuses (an unknown slot, class or stat token must go into the
   hand table), named-record pins (Odium is Unstated), oracle lists compared name for name with
   hand research (the charm roster), and counts of fixtures or of a parser over a fixed input.
@@ -7377,7 +7377,8 @@ performance or functionality loss".
   is all or nothing. Before every append the writer compares the file's length and mtime with the ones
   it last wrote or read; anything else is a whole write at the next beat. Whole writes stay temp +
   fsync + rename, then the journal is removed (a crash between the two leaves a stale journal).
-- **Proof.** `state_track_tests.rs` drives a store and a register through 120 random writes per seed
+- **Proof.** `state_track_tests.rs` (with `state_track_ledger_tests.rs` and
+  `state_track_overlay_tests.rs`) drives a store and a register through 120 random writes per seed
   and asserts after every record that the file amended by the journal loads exactly what the whole
   write loads (same buckets, rows, order); then cuts the journal at every byte of its start and 300
   places after, and changes 100 random bytes: each read-back is the last whole record's state. The
@@ -7391,7 +7392,7 @@ performance or functionality loss".
   salvage still reads the file alone). `tests/fixtures/engine-state-journal/` is written by the
   engine (`EQC_WRITE_JOURNAL_FIXTURE=1 cargo test -p engined --bin engined the_shared_journal_fixture`)
   and pinned on both sides; it is `-text` in `.gitattributes` (each line's fingerprint covers its bytes).
-- **TRAPS.** A new field on `ResistRow`/`RowSpec` is a compile error in `state_track.rs digest_row`
+- **TRAPS.** A new field on `ResistRow`/`RowSpec` is a compile error in `state_track/ledger.rs digest_row`
   (destructured on purpose): add it to the digest. A new way to change an overlay message's text,
   role or a spell's display name inside a bucket breaks `digest_bucket`'s premise (it folds only
   counts and lengths for settled buckets): make it a `Plan::Whole` or digest the strings. A new way
@@ -7450,7 +7451,7 @@ i've made (performance and speed and correctness)".
   line (2 MB) is unchanged. A ledger fold-in comes every 4 MiB of journal, in play on the writer
   thread; at an attach only when the journal found is already past it (an older build's long
   session, a compaction that failed).
-- **Measured** (`state_replay_tests.rs state_two_launches`, run by hand on copies; four launches on
+- **Measured** (`state_launches_tests.rs state_two_launches`, run by hand on copies; four launches on
   the owner's dev profile copy and live log, Dec 01, 02, 03, 05, 26.5 h of play; medians of 5 per
   read, two runs each; this PC with the game running, about +-15%):
 
@@ -7491,6 +7492,28 @@ i've made (performance and speed and correctness)".
   wrong rows. Records carry `seq` from 1 per generation, so a journal's seqs restart; no reader
   checks them. `cargo fmt -p engined` also reformats three unrelated trunk files
   (`concard.rs`, `foldsink_checkpoint_tests.rs`, `tests/live_surfaces.rs`): format by file.
+
+### Where new state code goes (engine factoring ratchet, 2026-12-05, branch `fix-rust-factoring-1205`)
+
+The five engine merges of 2026-12-05 left `tests/rustFactoring.test.mts` red with 16 violations
+(files past 440 code lines, functions past 110 lines or complexity 13): no branch ran it, since
+none added or removed a file. Split with no behaviour change:
+
+- `state_track.rs` is the shared machinery (`Plan`, `OnDisk`, `Followed`, `Claim`, `Digest`, and
+  `take_disk`, `push_ops`, `restatement` that both plans use); the ledger's track is
+  `state_track/ledger.rs`, the register's `state_track/overlay.rs` (child modules, for the fields).
+  A plan walks its buckets through `plan_bucket`; a new bucket state is an arm there.
+- `state_track` tests: the kit (dice, attach helpers, read-back helpers, `state_before`) and the
+  tests that drive both files (fold-in mid-session, the shared fixture) are `state_track_tests.rs`
+  (406 of 440 code lines: put no new test there); the ledger's tests `state_track_ledger_tests.rs`,
+  the register's `state_track_overlay_tests.rs`. `state.rs`'s tests are `state_tests.rs`.
+- The `#[ignore]`d harnesses: `state_replay_tests.rs` is the kit (`attach`, `play`, `census`,
+  `tally`, `whole_files`, `assert_reads_back`) and `state_replay`; `state_two_launches` is
+  `state_launches_tests.rs`; `state_read_breakdown` and `state_write_cost` are `state_cost_tests.rs`.
+  A new harness plays the log through `play` (the beat a closure) rather than a loop of its own.
+- Elsewhere the same day: `spell_facts.rs`'s tests are `spell_facts_tests.rs`; `buffs.rs` (499 of a
+  574 ceiling) keeps the event surface, and your pet's identity (charm, claim, uncharm, death) is
+  `buffs_pet_events.rs`, a child module.
 
 ## Gaps save: only what changed (2026-12-05, branch `gaps-save-diet-1205`; audits/2026-12-05-resource-diet.md C4)
 
