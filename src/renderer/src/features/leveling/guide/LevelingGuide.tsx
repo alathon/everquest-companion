@@ -42,7 +42,7 @@ import { getBossData } from '../../../data'
 import { useGuideJourney } from './useGuideJourney'
 import GuideJourneyControls from './GuideJourneyControls'
 import GuideJourneyTime from './GuideJourneyTime'
-import { guideJourneyTimeColumn } from '@shared/guideJourneyTime'
+import { guideJourneyTime, guideJourneyTimeColumn } from '@shared/guideJourneyTime'
 
 const SUBTITLE: Record<GuidePrefs['view'], string> = {
   levels: 'Levels per hour of active killing, by zone and level range.',
@@ -87,6 +87,7 @@ function GuideTables({ source, prefs, shown, set, mine, wishes, reincarnated, jo
     [data, view, pick, by, kept, minMinutes, minLevels, minDrops, bestOnly, alternates, rateMode, capCol]
   )
   const col = journey ? guideJourneyTimeColumn(data, table.columns, by, shown.col) : pickColumn(table, shown.col)
+  const runTime = useMemo(() => journey && col !== null ? guideJourneyTime(data, col, by, pick) : undefined, [journey, data, col, by, pick])
   const onSelect = useCallback(
     (next: string) => {
       set({ col: next })
@@ -138,7 +139,7 @@ function GuideTables({ source, prefs, shown, set, mine, wishes, reincarnated, jo
         wishesFor={zoneWishes}
         onHide={onHide}
       />
-      {col !== null && <GuideRangeDetail table={table} view={view} col={col} marks={alternates} />}
+      {col !== null && <GuideRangeDetail table={table} view={view} col={col} marks={alternates} runTime={runTime} />}
       {journey && col !== null && <GuideJourneyTime data={data} col={col} by={by} pick={pick} />}
     </Paper>
   )
