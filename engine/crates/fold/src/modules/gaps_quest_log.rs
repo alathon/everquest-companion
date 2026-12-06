@@ -520,8 +520,8 @@ impl GapsModule {
 
     /// `sharing`, for the log's character (`ClusterDeps.character`): its name is no NPC's line to
     /// copy, and a refusal said to it is its own.
-    pub fn for_log(con_marks: super::marks::ConMarks, character: &Option<Value>) -> Self {
-        let mut m = Self::sharing(con_marks);
+    pub fn for_log(mark_slot: super::marks::MarkSlot, character: &Option<Value>) -> Self {
+        let mut m = Self::sharing(mark_slot);
         let name = character.as_ref().and_then(|c| c.get("name")?.as_str());
         m.quest_log.set_player(name);
         m.quests.set_player(name);

@@ -50,3 +50,14 @@ test("a merchant's con is quiet once its Merchants row is Done (owner, 2026-11-0
   const loot: FeedEvent = { id: 'f10', kind: 'loot', ts: 1, title: 'Jeim', unknown: true }
   assert.equal(screenshotLabel(loot, new Set(['merchant:jeim'])), 'missing · screenshot it', 'an item is not quieted by a merchant mark')
 })
+
+test("an item already gone says to keep the next one: sold on loot, or destroyed (owner, 2026-12-05: a destroyed item's row asked for a screenshot)", () => {
+  const none = new Set<string>()
+  const sold: FeedEvent = { id: 'f11', kind: 'loot', ts: 1, title: 'Glowing Widget', detail: 'auto-sold from a ghoul assassin', unknown: true }
+  assert.equal(screenshotLabel(sold, none), 'missing · auto-sold, keep the next one')
+  const destroyed: FeedEvent = { id: 'f12', kind: 'loot', ts: 1, title: 'Glowing Widget', detail: 'destroyed', unknown: true }
+  assert.equal(screenshotLabel(destroyed, none), 'missing · destroyed, keep the next one')
+  assert.equal(screenshotLabel(destroyed, new Set(['item:glowing widget'])), undefined, 'a Done mark quiets it')
+  // The engine flags only what the Gaps tab lists (gaps_marks.rs): the owner's destroyed scroll, known by its spell, comes unflagged.
+  assert.equal(screenshotLabel({ id: 'f13', kind: 'loot', ts: 1, title: 'Spell: Reclaim Energy', detail: 'destroyed' }, none), undefined)
+})

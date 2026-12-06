@@ -1249,6 +1249,30 @@ Traps
 
 ## Gaps tab (was gaps-tab, gaps-item-facts, gaps-all-characters, gaps-overlay)
 
+- 2026-12-05 The Event log's item mark IS the Gaps tab's Items row (owner: "event log tells me spell
+  is missing but it doesn't show anywhere in the wiki gaps"; `Spell: Reclaim Energy destroyed — missing
+  · screenshot it`). Branch `gaps-eventlog-1205`; not seen on screen.
+  - CAUSE: `event_feed.rs probe_loot` flagged `!knowledge.item(name).found` (items.json + the wiki
+    overlay), while the tab files by `gaps_keys.rs ItemIndex::known` (scroll known by its spell, loose
+    fold, article strip, `from Reward Chest` / `(Exaltation)` tails, redirect names). Every one of those
+    shapes was "missing" on the overlay and absent from the tab. And a destroy of an unknown item was
+    flagged while the tab filed no row from a destroy alone.
+  - NOW: one decision, as cons have had since 2026-10-23. The Gaps module files the loot or destroy,
+    then `gaps_marks.rs mark_loot` writes `item_marks_of` (an Items row exists and is no redirect's)
+    into the slot (renamed `ConMarks` to `MarkSlot`, it carries both); the feed reads it by seq. A
+    standalone feed (no Gaps module) flags nothing. A flagged loot row is titled `item_base_name`, the
+    row's name, so its Done mark matches (the KEEP row's rule).
+  - DESTROY-ONLY: `gaps.rs disposal` files an UNKNOWN name with no row as kind `destroyed`, no zone
+    (note()'s no-zone list), count 1 per line; a known name destroyed checks nothing (`seen` unchanged).
+    Measured on the owner's log: 3 unknown names only ever destroyed in ~100 destroyed names. The
+    scroll's own line pair: Xelha Nevagon's Fire Beetle Eye reward printed no receive line; the first
+    line naming the scroll was `You already have scribed the Spell: Reclaim Energy in your book.`.
+  - OVERLAY: `feedGapTags.ts goneBy`: auto-sold or destroyed reads `missing · <how>, keep the next one`.
+  - `SAVED_ROWS` not raised: a saved character file just lacks destroy-only rows until that character
+    is played again (question left with the owner). Tests: `gaps_loot_marks_tests.rs` (the owner's two
+    destroys, a scroll of an unknown spell, destroy-only, agreement), `tests/feedGapTags.test.mts`.
+    No e2e: no spec drives the Event log's loot marks, and e2e copies the main clone's `engined.exe`.
+
 - 2026-12-04 An item an NPC hands over for a keyword (owner, of Librarian Kesler's books; MEASURED.md
   "Items an NPC hands over for a keyword"). The game prints no give line, so `shared/gapNpcGifts.ts`
   `withNpcGifts` pairs, in the renderer (`useGapsData.ts joinedSnap`, every live visit, before forced
