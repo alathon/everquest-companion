@@ -50,6 +50,7 @@ test('the kept check: the newer of the stored one and the log\'s wins', () => {
   assert.equal(newerPetGear(a, b), b)
   assert.equal(newerPetGear(b, a), b)
   assert.equal(newerPetGear(b, null), b)
+  assert.equal(newerPetGear(b, { ...b, items: [...b.items] }), b, 'the same check: the stored copy, so its identity holds across snapshots')
 })
 
 test('no pet picked: the rule falls back to WAR, every summoned pet being a Warrior', () => {

@@ -4679,6 +4679,13 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
   without "(pet)". `tests/combatCopyScope.test.mts` pins the exact `formatDrillText` call in
   `SegmentPanel`: change both together. `SegmentBody` is at the complexity ceiling, which is why the
   pack is passed unconditionally (the Incoming list has no owned pets) rather than behind `out ? :`.
+- **Your summoned pet's row is its bare name** (owner, 2026-12-06: "Malkil`s warder", not "Malkil`s
+  warder (41)"): engine `combat/world.rs` `label_of(display, gen, pet_kind)` drops the ` (N)` for
+  `PetKind::Summoned` (at spawn, at a display refresh, and when `claim` adopts a hostile slot). A
+  fixed name (a warder's) respawns with every summon and zone, so the counter only grew. A charmed
+  pet keeps the number (its hostile twins share the room); a group mate's pet is labelled from the
+  broadcast (`routing.rs ally_pet_label`), bare already. Every meter, the overlay, Overview and Copy
+  read the label. Ids keep the generation (`<nameKey>#<gen>`), so each life is still its own row.
 - Engine fact (2026-12-02): before Rulers of Kunark your second summoned pet's claim retires the
   first (`world/succession.rs retire_prior_summoned`, called from `world.rs claim` through
   `retire_for_claim`; `ingest.rs` drops the name from the routing index via `sync_pet_names`). The
@@ -7768,6 +7775,13 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
   carried as `PetScoreContext.cleave`. The main hand counts 1.25 times, so a two-hander gains on a pair
   and its freed slot counts: owner's storage, Wu set 198.2 against the best Fangol set 194.6 (Sode in
   the freed slot), the pet's gear 184.8 (were 173.7, 155.7, 147.8). MEASURED.md "Pet melee".
+  PER PET KIND since 2026-12-06 (owner: "use the correct value that we know"): `PET_CLEAVE_BY_KIND`,
+  `petCleave(level, family)`: magician 0.21, shaman 0.25, warder 0.20, undead 0.20, animation 0.35
+  (MEASURED.md "Malkil's pets"); `PET_CLEAVE_PER_SWING` (0.25) only when no pet is picked.
+  The OFF HAND reads the guide's Dual Wield % unless Best gear's "Use measured off-hand swings
+  instead" is ticked (`eq.pets.measuredDw`, owner 2026-12-06: the guide by default "so if someone
+  updates the guide we stay in compliance"): then `MEASURED_DUAL_WIELD`, keyed by spell AND rank (a
+  rank no log measured keeps the guide), through `petDualWield(..., { rank, measured })`.
   TRAP: the shaman spirit's hand-to-hand verb is `claws`; search the log for it, not `hits`.
 - **Pet slots are any slot:** N = 4 + MAG 3, BST 3, NEC 2, ENC/DRU/SHM 1 (max 12) items; each wear slot
   holds one (two for ear, wrist, finger: the guide's "two earrings, two wrist items"); a two-hander takes
@@ -7778,18 +7792,22 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
   proc is read from that row; a copy on the pet (the check names no gems) keeps its base proc, worded
   "a swapped proc may differ". The warning sits on the proc's own line, never on the item, and no score
   counts a proc. A proc too high for the pet lists owned Proc Exaltations the pet can fire.
-- **Pet level** = the spell's pet level + rank, capped at the player's (patch 2026-10-13); rank from the
-  observed spell ranks (`X` = 10, no suffix = 0). Frenzied Spirit X at 50 = 46, as the Pet window shows.
+- **Pet level** = the spell's pet level + rank, capped at the GAME's level cap only (`levelCapNow`);
+  rank from the observed spell ranks (`X` = 10, no suffix = 0). Frenzied Spirit X = 46, as the Pet
+  window shows. Owner, 2026-12-06: "The pet's level cap is based on the spell it was summoned with;
+  other than the restriction on which spells I can summon at a particular level, it has no other
+  bearing." The wiki's Pet Guide says a rank stops at the caster's level; the owner's word stands, and
+  the log's level is the loadout's lowest class anyway. Pet facts' slider is "your level" for the
+  spell only.
 - **No pet picked** (no pet class seen): the rule falls back to WAR (every summoned pet is a Warrior).
 - **The pet you run comes from your own summon cast, not your level** (2026-12-05, Malkil's log).
   Engine `fold/src/modules/pet_summons.rs`: your newest `You begin casting <a pet summon>.` per spell
   line (`is_pet_summon_spell`, rank tail kept, 12 lines, newest first), published on `character` as
   `petSpells` and carried across a log rotation (`logArchive/carryOver.ts`). `petFacts`
   `petCastOf` / `newestPetCasts` read a cast back to family, tier and rank; `petSetup(ids, mine,
-  level, { rankOf, casts })` gives each picked family it has seen its newest summon's tier and rank
-  (`rankSeen` true, an unranked spell is rank 0, so "rank not seen" goes once you summon), level
-  capped at the higher of the log's level and the spell's own level; unseen families keep the level
-  rule. `defaultPetTypes` takes the magician's element from the newest magician summon (Malkil runs
+  level, { rankOf, casts, measuredDw })` gives each picked family it has seen its newest summon's tier and rank
+  (`rankSeen` true, an unranked spell is rank 0, so "rank not seen" goes once you summon); unseen families keep the level
+  rule (level: the spell's, see "Pet level"). `defaultPetTypes` takes the magician's element from the newest magician summon (Malkil runs
   air; the old rule said water below 46, earth from 46). A saved pick (`eq.pets.types`, one key for
   every character) still wins.
   TRAP: the log's level is the LOADOUT's lowest class. A level rule read a magician's Greater
@@ -7808,7 +7826,31 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
   spells (0 to 13% by kind; mana stays at weight 0), procs and damage shields. Magician pets cleave
   0.21 at the target a main-hand swing (the score's 0.25 is the owner's shaman spirits'); air pets'
   off hand matches the guide's Dual Wield % at rank 0 and runs 0.89 at Greater Conjuration X (guide
-  69%). Both are owner questions, not changed.
+  69%). Both settled 2026-12-06: cleave per kind, the measured off hand behind a checkbox (above).
+  Malkil's Earthshaker +9 hits (top 154 where the formula reads about 167) came before the
+  2026-10-13 pet weapon change; the app's item equals his item window (MEASURED.md "Malkil's pets"),
+  and the formula fits his later air pets, so neither the item nor the model changed.
+- **The game's proc refusal** (owner, 2026-12-06, "a more definite message (no statistics
+  breakdown)"): engine `pet_gear.rs` keeps the FIRST `Your pet's will is not sufficient to command its
+  weapon.` since the newest check (the header resets it) or summon (`character.rs` calls `new_pet`
+  when `pet_summons` sees one), published as `character.petProcRefusedAt`; the dozens a fight prints
+  move nothing. `petProcs.refusedProcIds` (only when it is at or after the check) marks the pet weapon
+  whose proc our data says is too high, else every pet weapon with a proc (the line names none);
+  `PetCandidate.refused` turns `procLine` into "Proc: X needs 50, pet 46. Your pet cannot fire it: the
+  game says so." (drawn as `pets-proc-high`, no hedge, no count).
+- **Switching sections is cheap** (owner, 2026-12-06: "RIDICULOUSLY slow switching between tabs";
+  `tests/e2e/petsSwitchProbe.mts`, a diagnostic, not a spec; `EQ_PROBE_INVENTORY=<a copy of an
+  export>` for a real player's size). Owner's export, 324 storage rows, medians of 5: to Gear 422 to
+  87 ms (script 339 to 9), to Exaltations 80 to 14, to Pet facts 54 to 25. Laws:
+  - PetsView `Kept`: a section mounts on first open and is then only hidden (`display: none`). Not
+    React `Activity`: it took the hidden storage rows' effects down and up each switch (about 80 ms of
+    script, measured). What is left on Gear is the browser's layout and style for the tables (~70 ms).
+  - `usePets` returns ONE memoized object (stable setters), and the three sections are `memo`, so a
+    switch renders only the section coming into view and a hidden one renders only when data changes.
+  - TRAP: every character snapshot (a zone, a /loc, a level line) is a fresh copy, so `petGear` and
+    `petSpells` change identity with nothing new in them. `newerPetGear` answers the stored copy when
+    the log's has the same stamp, and `useCasts` keys the casts by name and time; before that, any
+    zone with the tab open set up the pets again and climbed Best gear's plan.
 - **Links into the Pet Den go through `lib/petsLink.tsx`** (`PetsLink`, a span so it can sit in the
   PET row's clickable bar; its click stops there). Published once in `lib/appLinks.tsx` with
   `AppRouting.openViewBack('pets')`, anchored, so Back returns. The Buffs group shows it when a buff in
@@ -7837,15 +7879,21 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
   (`canPlace`, patch 2026-09-15). Tests: petPlan "BOTH HANDS AT ONCE", petBestGear "THE WU FISTS".
 - **The Gear section's words (owner, 2026-12-05, less on the face):** "Your loadout: WAR/MNK/SHM  To
   update type /who" (seen time in the hover), "Pets Gear:  type /pet inventory check to update"
-  (checked time in the hover; a warning `TagChip` "last checked N days ago" past 7 days,
+  (checked time in the hover; since 2026-12-06 every such hint is `petsBits` `PetCheck`, "/pet
+  inventory check or click Inventory in the pet window": the new in-game pet window's Inventory button
+  runs the same command; a warning `TagChip` "last checked N days ago" past 7 days,
   `petSetup` `petCheckStale`; the chip reads weeks, `formatAge(..., { weeks: true })`), no "any item
   in any slot". Every game command on the tab is
   `lib/GameCommand.tsx`, the app's one command look (monospace `TagChip`, hover "Type this in game.
   Click to copy it.", click copies through `copyText`). No in-game test instructions on the player's
   screen: they live in the plan's "Open tests" (the Exaltations "Tests to run" card is gone).
 - **Exaltations section** (`shared/pets/petExalt.ts`, `petExaltAdvice.ts`, `PetExaltations*.tsx`).
-  The pet items are Best gear's picks (`exaltPicks`, the same call PetsPlan makes) or the pet's
-  current used items. Each has four sockets, opened by its +N (Focus +1, Click +2, Worn +3, Proc +4,
+  The first table is what the PET wears (its check's used items), and the advice cards read it;
+  Best gear's picks not on the pet are their own card, "Recommended by Best gear, not on your pet"
+  (`picksToGive`). Owner, 2026-12-06: the section "seems to show the items that are RECOMMENDED and
+  not the items that are on the pet": it opened on Best gear's picks behind a view switch (gone, with
+  `eq.pets.exaltView`). With no check yet the advice reads Best gear's picks and says so. Best gear's
+  plan is one computation for Best gear and this section (`usePetPlan`, `bestGearPlan`). Each has four sockets, opened by its +N (Focus +1, Click +2, Worn +3, Proc +4,
   `EXALTATION_SLOT_TYPES`); below that the item's own effect is built in ("opens at +N").
   - Contents: a player's copy reads its gem rows from the dump; no gem row under an open socket is
     empty (the dump writes `Empty`, carryAll drops it). The pet's copy and a key ring copy are
@@ -7939,6 +7987,16 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
     `carry`, read by storage, the owned gems and the Exaltations section) drops the matched bag copies
     (`took`) and their socket rows while the newest export IS the readout's (`exportAt === readAt`)
     and the pet's check still names them. The readout panel's preview reads the raw rows.
+  - THE TRICK IS READ BY ITSELF (owner, 2026-12-06: "If the user does the trick ... use it (this
+    appears to be broken ...)"). His log had it right: the five items alone in General 10, exports at
+    00:12:21 and 00:12:33, the check at 00:12:46, and the export holds Earthen Blade in Fangol +10's
+    Proc socket; but the readout waited for a click on "Read the bag" behind "Read my pet's sockets",
+    so no record was ever saved and the bag copies even counted as storage. `useAutoReadout`
+    (usePets `usePetCarry`) keeps a readout when `autoReadoutDue`: one bag holds EVERY item of the
+    check and nothing else (`BagReadout.others` 0), and the export is newer than the record and every
+    note (a later note is never overwritten). The record carries `auto: true`; the status says "found
+    in your inventory export by itself". A bag with a stranger in it or a pet item missing still needs
+    the button.
   - TRAP: petSockets.ts must not import petExalt.ts at runtime (petExalt -> petPlan -> petSockets
     would cycle): it takes `PetSocketKind` as a type and the open-at levels from
     `EXALTATION_SLOT_TYPES`.

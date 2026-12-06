@@ -16,7 +16,7 @@ import { SpellName } from '../../lib/SpellName'
 import { GameCommand } from '../../lib/GameCommand'
 import { TagChip } from '../../lib/TagChip'
 import { formatAge } from '../../lib/formatDate'
-import { GOLD, ItemCell, NoteChips, num, stamp } from './petsBits'
+import { GOLD, ItemCell, NoteChips, PetCheck, num, stamp } from './petsBits'
 import type { PetsData } from './usePets'
 
 function PetPicker({ d }: { d: PetsData }): JSX.Element {
@@ -111,7 +111,7 @@ function GearHead({ d }: { d: PetsData }): JSX.Element {
         <Typography variant="subtitle2" sx={{ fontWeight: 700 }} data-testid="pets-gear-head">Pets Gear:</Typography>
       </Tooltip>
       <Typography variant="caption" color="text.secondary" data-testid="pets-checked">
-        type <GameCommand cmd="/pet inventory check" /> to update
+        type <PetCheck /> to update
       </Typography>
       {stale && ts !== null && (
         <Tooltip title={`Last checked ${stamp(ts)}. The pet's gear may have changed since.`}>
@@ -235,8 +235,8 @@ function Wearing({ d }: { d: PetsData }): JSX.Element {
       <Box sx={{ border: '1px dashed rgba(255,255,255,.2)', borderRadius: 2, p: 1.5, color: 'text.secondary' }} data-testid="pets-no-check">
         <Typography variant="body2">
           {'No pet gear read yet. Summon your pet, then type '}
-          <GameCommand cmd="/pet inventory check" />
-          {' in game. Best gear below still works against empty slots.'}
+          <PetCheck />
+          {'. Best gear below still works against empty slots.'}
         </Typography>
       </Box>
     )

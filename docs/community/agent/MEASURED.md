@@ -1485,6 +1485,12 @@ spells and mana". Scripts were scratch (Python over the logs, the release `parit
 - **Cleave at the target**, every magician pet together: 0.207 a main-hand swing (224,040 main-hand
   swings), 0.033 more at other mobs; Greater Conjuration earth VII 0.226, water VII 0.204, water X
   0.213, air X 0.196; lower tiers 0.15 to 0.27. The owner's shaman spirits: 0.25 (the score's).
+  Other kinds, re-read 2026-12-06 the same way (a `cleaves`/`tries to cleave` at the pet's last
+  `slashes` target per `slashes`/`tries to slash`, every slash being a main-hand swing: two-handers
+  like Earthshaker, no off hand): magician elementals 0.209 (274,411), beastlord warders 0.200
+  (31,012; `Malkil`s warder`), undead 0.196 (9,994), enchanter animations 0.349 (8,086 over 27
+  pets, the fewest). Cleave at other mobs: 0.045, 0.045, 0.030, 0.066. In the score per kind since
+  2026-12-06 (`PET_CLEAVE_BY_KIND`: 0.21, 0.20, 0.20, 0.35; shaman 0.25).
 - **Dual wield.** Air pets with Dagas +10 and Wu's Fist of Mastery +10 (the Nov 24 check): off-hand
   swings (`hits`) per main-hand swing (`slashes`) 0.320 at Minor Conjuration (6,002 main-hand
   swings; guide 34%), 0.512 Lesser (3,661; 50%), 0.574 Conjuration (4,145; 58%), 0.273 Summoning
@@ -1494,8 +1500,18 @@ spells and mana". Scripts were scratch (Python over the logs, the release `parit
   and earth pets on Earthshaker's ladder (Aug 26 to Oct 7), 82,501 main-hand swings over 113 pets.
 - **A hit's size.** The Sep 2 check put Earthshaker +9 on a Greater Conjuration Water VII pet; its
   slashes top at 154 on a step of 7 (fist + weapon about 70 after a bonus near 14), where the score
-  reads 35.7 + 42.5 = 78.2 (Earthshaker +9 at the scaled DMG 70). Either the game's +9 damage is
-  lower (about 58) or the rank's mote multiplier is not all on the fist; one weapon, not settled.
+  reads 35.7 + 42.5 = 78.2 (Earthshaker +9 at the scaled DMG 70). SETTLED 2026-12-06: not the item,
+  not the model. His item window (the owner's screenshot): Base Dmg 70, Delay 70, Ratio 1, Strength 15,
+  Stamina 15, SV Void 9, no DEX line, Weight 3.0, Tier 9 (11/512), Accuracy +22.5%, Dmg Bon 27; the
+  app's +9 is the same on every number the score reads (DMG 37 + floor(37 x 0.9), DEX -5 + 9 stops at
+  0; weight 3.1 against 3.0 is the window's 11/512 toward +10, 16 x (1 - 0.09 x log2 523) = 2.996;
+  Dmg Bon is the viewing character's, not the pet's). Every Earthshaker swing in his logs is from Aug
+  26 to Oct 7, BEFORE the 2026-10-13 change to how pets use weapons that the Pet Guide's formula
+  describes ("As of October 13th, 2026, how pets use weapons has changed once again"). After it the
+  formula fits his air pets (Greater Conjuration X, fist 21 x 2 = 42): Dagas +10 (22/21, ratio 1.048)
+  2 x (42 + 29.3) = 142.7, plus the bonus of 18 to 21, is 161 to 164 (seen 160 to 164); Wu's Fist +10
+  off hand 2 x (42 + 40.7) + 19 = 184 (seen 184). Test `petBestGear` "EARTHSHAKER +9 MATCHES ITS ITEM
+  WINDOW".
   The bonus above the doubled hit grows with pet level: about 5 at pet 33, 11 at 46, 18 to 21 at 50
   (air X, Dagas top 160 to 164, Wu off hand 184).
 - **Procs need the pet's level, and the game says so.** Short Sword of the Ykesha's proc (level 37)

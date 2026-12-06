@@ -207,7 +207,7 @@ impl WorldModel {
             instance_id: format!("{name_key}#{gen}"),
             name_key: name_key.to_string(),
             display: display.to_string(),
-            label: label_of(display, gen),
+            label: label_of(display, gen, pet_kind),
             charmed: pet_kind.is_some(),
             pet_kind,
             first_seen_ts: ts,
@@ -255,7 +255,7 @@ impl WorldModel {
         if incoming_lower || !current_lower {
             let inst = &mut self.insts[at];
             inst.display = name.to_string();
-            inst.label = label_of(name, inst.gen);
+            inst.label = label_of(name, inst.gen, inst.pet_kind);
         }
     }
 
@@ -422,9 +422,11 @@ impl WorldModel {
             .collect();
         let at = if hostiles.len() == 1 && act.len() == 1 {
             let at = hostiles[0];
-            self.insts[at].charmed = true;
-            self.insts[at].pet_kind = Some(PetKind::Summoned);
-            self.insts[at].last_seen_ts = ts;
+            let inst = &mut self.insts[at];
+            inst.charmed = true;
+            inst.pet_kind = Some(PetKind::Summoned);
+            inst.last_seen_ts = ts;
+            inst.label = label_of(&inst.display, inst.gen, inst.pet_kind);
             at
         } else {
             self.spawn(&key, name, ts, Some(PetKind::Summoned))
@@ -710,15 +712,19 @@ impl WorldModel {
 }
 
 /// Display label for an instance in encounter views: later gens get a ` (N)` suffix so twins are
-/// visually distinct, and the first gen keeps the bare name.
+/// visually distinct, and the first gen keeps the bare name. Your SUMMONED pet always keeps the bare
+/// name (owner, 2026-12-06: the meters read "Malkil`s warder", not "Malkil`s warder (41)"): a fixed
+/// name like a warder's comes back with every summon and zone, so its counter only grew, and no
+/// other summoned pet of yours shares its name. A charmed pet keeps the suffix: its hostile twins
+/// share the room. A group mate's pet is labelled from the broadcast (`routing.rs ally_pet_label`).
 ///
 /// The rule used to read "the bare name when the name has only ever spawned once OR this is gen 1",
 /// against the live gen counter. The first half is the second: the counter is the gen the newest
 /// spawn was given and only ever grows, so a name with one spawn has gen 1 and nothing else can.
 /// That makes the label a function of the display and the gen alone, fixed at spawn and refreshed
 /// only when the display is, so it is stored rather than formatted on every resolve.
-fn label_of(display: &str, gen: u32) -> String {
-    if gen == 1 {
+fn label_of(display: &str, gen: u32, pet_kind: Option<PetKind>) -> String {
+    if gen == 1 || pet_kind == Some(PetKind::Summoned) {
         display.to_string()
     } else {
         format!("{display} ({gen})")
@@ -792,6 +798,22 @@ mod tests {
         let charmed = w.charm("a rock golem", 2_000);
         w.claim("Vebarn", 3_000);
         assert!(w.is_live_pet(&charmed.instance_id));
+    }
+
+    /// Your summoned pet reads its bare name whatever its generation (owner, 2026-12-06: "Malkil`s
+    /// warder", not "Malkil`s warder (41)"); a charmed pet keeps the suffix beside its hostile twins.
+    #[test]
+    fn a_summoned_pet_keeps_its_bare_name_on_every_summon() {
+        let mut w = WorldModel::new();
+        assert_eq!(w.claim("Malkil`s warder", 0).label, "Malkil`s warder");
+        w.zone(1_000);
+        w.death("Malkil`s warder", 2_000, None);
+        let next = w.claim("Malkil`s warder", 3_000);
+        assert_eq!(next.instance_id, "malkil`s warder#2");
+        assert_eq!(next.label, "Malkil`s warder");
+        w.resolve("a rock golem", 4_000, false);
+        let charmed = w.charm("a rock golem", 4_000 + INSTANCE_STALE_MS);
+        assert_eq!(charmed.label, "a rock golem (2)");
     }
 
     /// A repeat tell from the SAME pet converges on one entity and never reaches the succession.

@@ -16,8 +16,8 @@ import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import type { PetsData } from './usePets'
 
-type FactCol = 'pet' | 'pair' | 'spell' | 'own' | 'at' | 'level' | 'dmg' | 'delay' | 'dw' | 'duals'
-const FACT_SORT: ColumnSortSpec<FactCol> = { keys: ['pet', 'pair', 'spell', 'own', 'at', 'level', 'dmg', 'delay', 'dw', 'duals'], initial: null, natural: namesUpNumbersDown<FactCol>(['pet', 'pair', 'spell', 'duals']) }
+type FactCol = 'pet' | 'pair' | 'spell' | 'own' | 'at' | 'level' | 'dmg' | 'delay' | 'dw' | 'duals' | 'cleave'
+const FACT_SORT: ColumnSortSpec<FactCol> = { keys: ['pet', 'pair', 'spell', 'own', 'at', 'level', 'dmg', 'delay', 'dw', 'duals', 'cleave'], initial: null, natural: namesUpNumbersDown<FactCol>(['pet', 'pair', 'spell', 'duals']) }
 const FACT_VALUE: Record<FactCol, (r: PetFactRow) => SortValue> = {
   pet: (r) => r.family.name,
   pair: (r) => r.family.pair.join('/'),
@@ -27,8 +27,9 @@ const FACT_VALUE: Record<FactCol, (r: PetFactRow) => SortValue> = {
   level: (r) => r.petLevel,
   dmg: (r) => r.damage,
   delay: (r) => r.tier.delay,
-  dw: (r) => r.tier.dw,
-  duals: (r) => r.dualsYet
+  dw: (r) => r.dw,
+  duals: (r) => r.dualsYet,
+  cleave: (r) => r.cleave
 }
 const factValue = (r: PetFactRow, k: FactCol): SortValue => FACT_VALUE[k](r)
 const rankWord = (rank: number): string => (rank > 0 ? romanRank(rank) : 'base')
@@ -49,14 +50,27 @@ function LevelRankSliders({ level, rank, cap, onLevel, onRank }: { level: number
   )
 }
 
+/** The off-hand rate the score reads: the guide's Dual Wield %, or the log's measure when that box is ticked; the other one in the hover. */
+function DwCell({ r, measured }: { r: PetFactRow; measured: boolean }): JSX.Element {
+  const guide = r.tier.dw === null ? 'unknown' : `${String(r.tier.dw)}%`
+  const seen = r.dwSeen
+  const text = r.dw === null ? 'unknown' : `${String(r.dw)}%${measured && seen ? ' (seen)' : ''}`
+  const tip = seen === undefined ? 'The Pet Guide\'s Dual Wield measure' : `Guide ${guide}; seen in a log ${String(Math.round(seen.dw * 100))}% over ${seen.swings.toLocaleString()} main-hand swings`
+  return (
+    <Tooltip title={tip}>
+      <TableCell align="right">{text}</TableCell>
+    </Tooltip>
+  )
+}
+
 function FactsTable({ d }: { d: PetsData }): JSX.Element {
   const cap = levelCapNow()
   const [level, setLevel] = useState(() => Math.min(cap, Math.max(1, d.level ?? cap)))
   const [rank, setRank] = useState(() => d.setup.pets[0]?.rank ?? 0)
   const sort = useColumnSort(TABLE_SORT_KEYS.petsFacts, FACT_SORT)
   const rows = useMemo(
-    () => sortByColumn(petFactRows({ mine: d.mine, level, rank, rankOf: d.rankOf }), sort.sort, factValue, (r) => r.family.name),
-    [d.mine, d.rankOf, level, rank, sort.sort]
+    () => sortByColumn(petFactRows({ mine: d.mine, level, rank, rankOf: d.rankOf, measuredDw: d.measuredDw }), sort.sort, factValue, (r) => r.family.name),
+    [d.mine, d.rankOf, d.measuredDw, level, rank, sort.sort]
   )
   const head = (c: FactCol, label: string, right = false): JSX.Element => (
     <SortHeadCell col={c} state={sort} align={right ? 'right' : 'left'} testid={`pets-facts-sort-${c}`}>{label}</SortHeadCell>
@@ -69,7 +83,7 @@ function FactsTable({ d }: { d: PetsData }): JSX.Element {
           <TableHead>
             <TableRow>
               {head('pet', 'Pet')}{head('pair', 'Classes')}{head('spell', 'Spell at this level')}{head('own', 'Your rank')}{head('at', 'Cast at', true)}{head('level', 'Pet level', true)}
-              {head('dmg', 'Damage', true)}{head('delay', 'Delay', true)}{head('dw', 'Dual wield', true)}{head('duals', 'Dual wields yet')}
+              {head('dmg', 'Damage', true)}{head('delay', 'Delay', true)}{head('dw', 'Dual wield', true)}{head('duals', 'Dual wields yet')}{head('cleave', 'Cleave', true)}
             </TableRow>
           </TableHead>
           <TableBody>
@@ -82,15 +96,18 @@ function FactsTable({ d }: { d: PetsData }): JSX.Element {
                 </TableCell>
                 <TableCell>{r.ownRank === null ? <Typography variant="caption" color="text.secondary">not seen</Typography> : rankWord(r.ownRank)}</TableCell>
                 <TableCell align="right">{r.tier.at}</TableCell>
-                <Tooltip title={`Spell pet level ${String(r.tier.petLevel)} + rank ${String(r.rank)}, never above your level`}>
+                <Tooltip title={`Spell pet level ${String(r.tier.petLevel)} + rank ${String(r.rank)}, never above the level cap`}>
                   <TableCell align="right">{r.petLevel}</TableCell>
                 </Tooltip>
                 <Tooltip title={`Base ${String(r.tier.dmg)} x (1 + ${String(r.rank)}/10), before the weapon`}>
                   <TableCell align="right">{Math.round(r.damage * 10) / 10}</TableCell>
                 </Tooltip>
                 <TableCell align="right">{`${(r.tier.delay / 10).toFixed(1)} s`}</TableCell>
-                <TableCell align="right">{r.tier.dw === null ? 'unknown' : `${String(r.tier.dw)}%`}</TableCell>
+                <DwCell r={r} measured={d.measuredDw} />
                 <TableCell>{r.dualsYet === 'unknown' ? 'unknown' : r.dualsYet === 'yes' ? 'yes' : `no (from pet level ${String(r.family.dualWieldFrom)})`}</TableCell>
+                <Tooltip title="Cleave hits at the target per main-hand swing, measured for this kind of pet">
+                  <TableCell align="right">{r.petLevel < 5 ? 'none yet' : r.cleave.toFixed(2)}</TableCell>
+                </Tooltip>
               </TableRow>
             ))}
           </TableBody>
@@ -141,7 +158,7 @@ export function PetsFacts({ d }: { d: PetsData }): JSX.Element {
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
           {'From the wiki '}
           {guide ? <Link href={guide} target="_blank" rel="noreferrer">Pet Guide</Link> : 'Pet Guide'}
-          {'. Move the sliders to see the pet at another level or rank. Each rank adds a pet level (never above yours) and 10% fist damage; delay is fixed per pet.'}
+          {'. Move the sliders to see the pet at another level or rank. Each rank adds a pet level (up to the level cap) and 10% fist damage; delay is fixed per pet.'}
         </Typography>
         <FactsTable d={d} />
       </Paper>
