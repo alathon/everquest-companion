@@ -26,8 +26,11 @@ what makes it safe to hand to strangers:
   is the same trust a manual download from this page has: the fork's GitHub account and HTTPS.
 - **Telemetry and feedback are off.** Both addresses are compiled in empty, so nothing is sent to
   the original author's servers or anywhere else.
-- **It is not code-signed.** Windows SmartScreen says "Windows protected your PC" on first run;
-  the player clicks **More info**, then **Run anyway**. The release notes say so.
+- **It is not code-signed.** The browser warns that the file "isn't commonly downloaded" (Edge:
+  **...**, **Keep**, then **Keep anyway**), and Windows SmartScreen says "Windows protected your PC"
+  on first run; the player clicks **More info**, then **Run anyway**. The release body says so and
+  links the player guide [docs/INSTALL.md](../INSTALL.md) (written by `publish-release.sh`, so every
+  release carries it; the README's install step links it too).
 
 The licences permit this (see [licenses/LICENSING.md](../../licenses/LICENSING.md)): the fork's own work is MIT, and the original code's
 FSL-1.1-MIT allows redistribution for any purpose other than a competing commercial product.

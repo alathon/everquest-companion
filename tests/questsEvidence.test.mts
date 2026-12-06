@@ -88,7 +88,7 @@ test('buildQuestEvidence passes standings and held through', () => {
     standings: { f: 'Ally' },
     itemKey: itemCountKey
   })
-  assert.deepEqual(ev, { held: { a: 1 }, heldFrom: { a: 'loot' }, handIns: [], looted: {}, standings: { f: 'Ally' } })
+  assert.deepEqual(ev, { held: { a: 1 }, heldFrom: { a: 'loot' }, handIns: [], looted: {}, corpses: {}, standings: { f: 'Ally' } })
 })
 
 test('held: a hand-in the Sky ledger did not see comes off a log count; a newer dump stands', () => {

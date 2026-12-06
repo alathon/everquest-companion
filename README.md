@@ -9,7 +9,8 @@
 <p align="center">
   <a href="https://github.com/kaltinril/everquest-companion/releases/latest"><img alt="Download for Windows" src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20DOWNLOAD%20FOR%20WINDOWS-latest%20release-2ea44f?style=for-the-badge&labelColor=1a7f37"></a>
 </p>
-<p align="center">On the release page, under <b>Assets</b>, click the file ending in <code>Setup-&lt;version&gt;.exe</code>.</p>
+<p align="center">On the release page, under <b>Assets</b>, click the file ending in <code>Setup-&lt;version&gt;.exe</code>.<br>
+Your browser or Windows warns about it? <a href="docs/INSTALL.md"><b>How to install, step by step</b></a>.</p>
 
 A Windows desktop companion for **EverQuest Legends**. It reads the log file the game already
 writes and turns it into live, useful views: a DPS meter, floating overlays, quest, loot and gear
@@ -17,7 +18,7 @@ tracking, trade-chat prices, tradeskills, maps and alerts.
 
 **[Download the latest release](https://github.com/kaltinril/everquest-companion/releases/latest)** ·
 [What it does](#what-it-does) · [A look around](#a-look-around) ·
-[First run](#download-and-first-run) ·
+[First run](#download-and-first-run) · [Install help](docs/INSTALL.md) ·
 [Report a problem](https://github.com/kaltinril/everquest-companion/issues)
 
 ![The Combat tab: a Nagafen's Lair fight with the group's damage meter, procs per minute and the combat log](docs/screenshots/combat.png)
@@ -136,9 +137,15 @@ and stops with a message.
 
 1. Download the newest `everquest-companion-ce-Setup-<version>.exe` from this repo's
    [**Releases**](https://github.com/kaltinril/everquest-companion/releases/latest) page.
-2. Run it. Windows SmartScreen will say "Windows protected your PC", because the installer is not
-   code-signed: click **More info**, then **Run anyway**. It is a one-click, per-user install with
-   no admin prompt. It adds a Start-menu and a desktop shortcut named **EQ Legends Companion CE**.
+2. Keep it and run it. The app is new and not code-signed yet, so your browser and Windows warn
+   about it the first time:
+   - **Edge:** in the Downloads panel, click **...** beside the file, then **Keep**, then the arrow
+     next to **Delete**, then **Keep anyway**.
+   - **"Windows protected your PC":** click **More info**, then **Run anyway**.
+
+   Step by step, with pictures (and Chrome): [**Installing on Windows**](docs/INSTALL.md). It is a
+   one-click, per-user install with no admin prompt. It adds a Start-menu and a desktop shortcut
+   named **EQ Legends Companion CE**.
 3. In EverQuest, type `/log on`.
 
 The app finds your log by itself, usually in

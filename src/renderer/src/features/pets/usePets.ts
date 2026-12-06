@@ -101,7 +101,7 @@ function useOwnPets(again: number | undefined): OwnPet[] {
   useEffect(() => {
     let alive = true
     window.eq
-      .getCombatSnapshot({ maxSegments: 1 })
+      .getCombatSnapshot({ maxSegments: 1, recent: false })
       .then((s) => {
         if (alive) setPets(s.ownPets ?? [])
       })

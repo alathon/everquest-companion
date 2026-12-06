@@ -21,7 +21,7 @@ export type QuestNodeKind = 'hand' | 'kill' | 'item' | 'gate' | 'quest' | 'coin'
 export type QuestNodeState = 'done' | 'held' | 'met' | 'ready' | 'todo'
 
 /** Why a node is not todo: a tick, a logged hand-in, a held count, a standing, a done parent, or (ready) its kids. */
-export type QuestNodeWhy = 'tick' | 'handIn' | 'read' | 'held' | 'standing' | 'parent' | 'kids'
+export type QuestNodeWhy = 'tick' | 'handIn' | 'read' | 'held' | 'standing' | 'parent' | 'kids' | 'kill' | 'corpse'
 
 /** A step's standing change on a graph node: the data's (`QuestStepFaction`), or `from: 'log'` for a
  *  catalog hit this player's logged hand-in tied to the step (questLogHits.ts). */
@@ -31,12 +31,13 @@ export type QuestNodeFaction = Omit<QuestStepFaction, 'from'> & { from?: QuestSt
 export interface QuestNodeEvidence {
   ts?: number
   npc?: string
-  /** a loot's mob, or 'inventory' / 'loot' for a held count, or 'faction' for a standing */
+  /** a loot's mob, or 'inventory' / 'loot' for a held count, or 'faction' for a standing, or 'you' / 'pet' for a kill's blow */
   source?: string
   zone?: string
   count?: number
   standing?: string
-  /** a held parent's item that covers this step (source 'held'); a read step's item (why 'read') */
+  /** a held parent's item that covers this step (source 'held'); a kill's: the item looted from the corpse; a read
+   *  step's item (why 'read') */
   item?: string
   /** a hand-in: the faction lines its trade printed (turnins.rs `factions`) */
   factions?: readonly QuestLogFaction[]

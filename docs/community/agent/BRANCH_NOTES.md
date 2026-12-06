@@ -2124,8 +2124,32 @@ Laws
   and factions stay matched by name: the log speaks in names.
 - Evidence comes from what the app already folds (`useQuestEvidence.ts`): held counts are the Sky
   tab's reconcile (so both tabs show one number) minus hand-ins the Sky ledger did not count;
-  hand-ins are the served turn-ins; standings are the Factions tab's. The log cannot prove a kill,
-  coin, a talk or travel: those are hand ticks and the panel says so.
+  hand-ins are the served turn-ins; standings are the Factions tab's. The log cannot prove coin, a
+  talk or travel: those are hand ticks and the panel says so. A kill it can (below).
+- A KILL STEP IS DONE FROM THE LOG (owner 2026-12-05, The Torrid Corruptor: "why does my kill not register
+  in the quest for lord?"; ruling: "it should show i looted stuff from the corpse.. only way i can do that is
+  if i was in the group that killed the guy"). `killVerdict` (questState.ts), after the hand-in and held
+  verdicts, kill nodes only, after the quest's Start over, one kill does it (no count: a kill node's `need`
+  sums its parent edges, so the Torrid kill feeding two drops reads 2): (1) the newest kill the progression
+  module credits to the player, their blow or their bound pet's (`creditedKillsFrom` over `killTs` /
+  `killCredit` / `killName` / `killNames`: the Leveling tab's and dropObs/killRows.ts's credit; NO new pet
+  binding, the 2026-10-09 ruling stands), why `kill`, "Killed by your pet / by you (seen in your log)";
+  else (2) the newest loot from the NPC's corpse (`corpsesFrom` over the loot rows' `source`, any item, a
+  Reward Chest is no corpse), why `corpse`, "Killed: you looted X from <NPC>'s corpse (seen in your log)".
+  NPCs match by `mobKey` (the cons' key). A held loot node does NOT cover the kill under it (`settles`: a
+  held item can come from a trade), which is why the step stayed todo before. Evidence fields `kills`,
+  `corpses`; both are in `graphEvidenceRead` / `sameGraphEvidence` by the kill nodes' NPCs.
+- Cost (measured shape, 2026-12-05): `useQuestEvidence` reads `progression` through `useHeldModule` at most
+  every 15 s (`KILLS_HOLD_MS`): the snapshot is 0.6-3.2 MB and its cursor moves on every experience, loot,
+  kill and witnessed death line. The index is kept on the kill columns' identity (a clock tick copies the
+  snapshot, not its columns). A looted corpse ticks at once (the loot module is already read); a pure
+  credited kill can take up to 15 s. The item warning (QuestItemWatcher) passes no snapshot and gets the
+  last one a window reader passed, as with the cons.
+- Measured on the owner's log (2026-12-05): `parity` over the session slice credits Lord Grimrot as a pet
+  kill (credit 1) because "Garer told you, 'Attacking a druid Master.'" (14:48:06) bound Garer and a
+  summoned pet survives zone lines; the owner thought he needed /pet leader. `fold/tests/quest_kill_credit.rs`
+  pins both rows over his scrubbed lines, and that without the tell nothing is credited but the loot still
+  names the corpse.
 - "Start over" stores a since-time per quest: older hand-ins stop counting for it and its ticks
   clear. Repeatable quests depend on it.
 - The step line and the hand-in list come from the step's own `gives`; other kids are prerequisites.
@@ -6795,6 +6819,22 @@ test that failed before the fix.
   compound their opacity, so the dense view would look lighter; canvas needs the SVG split in two to keep
   the guides behind the ticks).
 
+## Resource diet (2026-12-05, branch `resource-diet-1205`; audits/2026-12-05-resource-diet.md)
+
+- **Every spinner only turns.** The theme gives `MuiCircularProgress` `disableShrink` (`theme/theme.ts`
+  `spinners`): MUI's growing arc animates `stroke-dasharray`, a main-thread repaint every frame (the
+  Overview's mob-lookup spinner was 164 of the page's 179 paints a second in a fight). Do not pass
+  `disableShrink={false}` at a call site. Indeterminate `LinearProgress` (animates `left`/`right`, a layout
+  every frame) is still used on the Buffs tab's unknown-duration rows: the audit's C3, owner's word first.
+- **A combat caller that does not draw the processing log asks `recent: false`** (`SnapshotOpts`, app-side,
+  `shared/combatAsk.ts`, dropped in `serveShim.ts` after the shared engine read). `useOverlayCombat`, the
+  Overview and the Pets tab do; `tests/combatAsk.test.mts` pins them and that the Combat tab does not. A new
+  reader of `snap.recent` outside the Combat tab must not ask `recent: false`.
+- **Measuring**: `tests/e2e/resourceProbe.mts` (IDLE/BUSY phases on a copy of a real log; `--trace`,
+  `--main-profile`). Its GPU-process CPU is not a real-app number (the harness's unlimited frame rate);
+  compare style recalcs and paints. A process's "I/O write bytes" counts its pipes too: main's is mostly
+  IPC replies, not disk.
+
 ## Engine efficiency fixes (2026-12-03, branch `eff-engine-1203`; audits/2026-12-03-efficiency-review.md)
 
 - **The state save skips on revisions** (`engined/src/state.rs`). A minute whose owners' revisions
@@ -6923,7 +6963,12 @@ test that failed before the fix.
   the fist rides on a weapon hit, max 231 with Fangol +10; no off-hand swing beside a two-hander).
   Until 2026-12-05 the off hand dropped the fist, and two Wu's Fist of Mastery +10 lost to Fangol. Pure
   armor scores 0 there, so the plan never picks it "for damage"; a spare slot is left as it is (no tank
-  filler since 2026-12-04). Mana stats count only for a pet that casts.
+  filler since 2026-12-04). INT, WIS, mana and mana regen count nowhere, a casting pet's included
+  (owner, 2026-12-05: Talisman of Kejaar Kerrath's "+6% pet damage" from 12 mana regen at a guessed
+  0.5% a point, "nah that's silly"); `casterPct` and `PetScoreContext.casts` are gone, `PetFamily.casts`
+  stays as a fact. The off hand's full hit is measured (two Wu fists, 2026-12-05: off-hand top 173 =
+  11 + 2 x (40 + 41)); the pet's cleave (an extra main-hand hit, 0.33 a main-hand hit) is not counted.
+  TRAP: the shaman spirit's hand-to-hand verb is `claws`; search the log for it, not `hits`.
 - **Pet slots are any slot:** N = 4 + MAG 3, BST 3, NEC 2, ENC/DRU/SHM 1 (max 12) items; each wear slot
   holds one (two for ear, wrist, finger: the guide's "two earrings, two wrist items"); a two-hander takes
   both hands; one-hand weapons pair. Dual wield start levels per pet: `DUAL_WIELD_FROM` (rev 201842).
@@ -7021,9 +7066,9 @@ test that failed before the fix.
     and weighs them as a stats-only item added to the pet's set (`setValue`), so worn haste is worth
     nothing beside a hastier belt and resists a gem costs lower Tank. Ramps read at the pet's level.
     The renderer looks each worn effect up once per session (`window.eq.lookupSpell`); a spell the
-    list lacks (Scalp of the Ghoul Lord) reads as no stats. Measured on the owner's dump: of his worn
-    gems only Heritage of Mistmoore adds anything a pet counts (mana regen); the rest are sight and
-    breath effects.
+    list lacks (Scalp of the Ghoul Lord) reads as no stats. Measured on the owner's dump: none of his
+    worn gems adds pet damage (Heritage of Mistmoore's mana regen stopped counting 2026-12-05, and its
+    HP regen +1 is outweighed by its resist cost in Tank); the rest are sight and breath effects.
   - Proc Exaltations to go get (`petExaltWish.ts`), two steps because the order needs each spell:
     `procWishCandidates` (unowned donors whose proc fires at the pet's level and fits a pet weapon by
     the same `gemFits`, era-gated with `eraHidden`; with no pet weapon, any proc the pets could use in

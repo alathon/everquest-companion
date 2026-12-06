@@ -49,7 +49,7 @@ export function useOverviewCombat(world = ''): CombatSnapshot | null {
     // poll and the activity ping no longer stack up behind each other. Hidden or idle, it asks
     // less (combatPoll.ts).
     const stop = pollCombat(
-      () => window.eq.getCombatSnapshot({ timeline: true, maxSegments: 1 }),
+      () => window.eq.getCombatSnapshot({ timeline: true, maxSegments: 1, recent: false }),
       accept,
       (cb) => window.eq.onCombatActivity(cb)
     )

@@ -52,7 +52,7 @@ test('the order: damage and haste by size, then debuffs, then utility, then unkn
 })
 
 test('the scale: the pet`s level and its damage per main-hand round over its delay', () => {
-  const ctx = { baseHit: 40, dw: 0, casts: false }
+  const ctx = { baseHit: 40, dw: 0 }
   assert.deepEqual(procScale(46, ctx, [28], []), { level: 46, hitPerSec: 40 / 2.8 })
   assert.deepEqual(procScale(null, ctx, [], []), { level: 50, hitPerSec: 40 / 3 }, 'no pet picked: level 50, delay 3.0 s')
 })
