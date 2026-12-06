@@ -5,9 +5,10 @@
 //! the gaps state (about 45 types, a flattened field, the `Details` writer), the define-derived
 //! state and the seeded resist and overlay buckets.
 //!
-//! Small on purpose so the ordinary engine test run carries it: four committed logs chosen for
+//! Small on purpose so the ordinary engine test run carries it: five committed logs chosen for
 //! what the gaps module files from them (a con pair run, a crawl, the faction log, a quest's kill
-//! credit), three cuts each. A sink with the corpus costs about a second to build in a debug build
+//! credit, and items destroyed: an unknown one looted first, an unknown one only ever destroyed, a
+//! known one and a scroll known by its spell), three cuts each. A sink with the corpus costs about a second to build in a debug build
 //! and the law builds one per cut, so the reviewer's run over every committed log (147, about 13
 //! minutes) is a dev check, not this test.
 //!
@@ -23,11 +24,12 @@ use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 
 /// Each log and whose it is.
-const LOGS: [(&str, &str); 4] = [
+const LOGS: [(&str, &str); 5] = [
     ("w69-consider-pairs.log", "Primitive"),
     ("dc-sebilis-guard-kills.log", "Primitive"),
     ("faction-log.log", "Primitive"),
     ("quest-kill-credit.log", "Drywrought"),
+    ("gaps-destroy-sightings.log", "Drywrought"),
 ];
 
 /// Cuts per log: the middle line end, plus the empty start and the whole file (the landing).
@@ -172,7 +174,7 @@ fn seeded_profile() -> PathBuf {
 
 /// The law over one log in the production world. Failures are collected, not panicked, so one
 /// run names every log and cut that broke.
-fn law((name, character): (&str, &str), profile: &Path, failures: &mut Vec<String>) {
+fn law((name, character): (&str, &str), profile: &Path, failures: &mut Vec<String>) -> Value {
     let tz = eqlog::Tz::get("America/Los_Angeles").expect("a zone");
     let clock = eqlog::Clock::new(tz);
     let bytes = std::fs::read(
@@ -248,6 +250,35 @@ fn law((name, character): (&str, &str), profile: &Path, failures: &mut Vec<Strin
             failures.push(format!("{name} @{cut}: served after go-live: {d}"));
         }
     }
+    want
+}
+
+/// The destroy log's Items rows on the real corpus, `name [kinds]`: what its checkpoints must carry.
+fn item_rows(want: &Value) -> Vec<String> {
+    let modules = want["modules"]
+        .as_array()
+        .map(Vec::as_slice)
+        .unwrap_or_default();
+    let gaps = modules
+        .iter()
+        .find(|m| m["id"] == "gaps")
+        .map(|m| m["snapshot"]["state"]["rows"].clone());
+    let rows = gaps.and_then(|r| r.as_array().cloned()).unwrap_or_default();
+    let kinds = |r: &Value| {
+        r["kinds"]
+            .as_array()
+            .map(|k| {
+                k.iter()
+                    .filter_map(Value::as_str)
+                    .collect::<Vec<_>>()
+                    .join(",")
+            })
+            .unwrap_or_default()
+    };
+    rows.iter()
+        .filter(|r| r["domain"] == "item")
+        .map(|r| format!("{} [{}]", r["name"].as_str().unwrap_or(""), kinds(r)))
+        .collect()
 }
 
 #[test]
@@ -255,7 +286,21 @@ fn a_production_sink_resumes_exactly_with_knowledge_defines_and_seeds() {
     let profile = seeded_profile();
     let mut failures = Vec::new();
     for log in LOGS {
-        law(log, &profile, &mut failures);
+        let want = law(log, &profile, &mut failures);
+        // The owner's destroys (2026-12-05): an unknown item looted then destroyed, one only ever
+        // destroyed (filed `destroyed`), and none for Bone Chips or `Spell: Reclaim Energy`, known by
+        // its spell's page. The rows exist, so the law above carried them across every cut.
+        if log.0 == "gaps-destroy-sightings.log" {
+            let rows = item_rows(&want);
+            if rows
+                != [
+                    "Dirjadak's Chipped Stein [looted]",
+                    "Yulcabis' Axe [destroyed]",
+                ]
+            {
+                failures.push(format!("the destroy log's Items rows: {rows:?}"));
+            }
+        }
     }
     let _ = std::fs::remove_dir_all(&profile);
     assert!(failures.is_empty(), "{failures:#?}");

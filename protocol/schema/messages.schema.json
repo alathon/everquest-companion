@@ -1402,6 +1402,16 @@
           "additionalProperties": {
             "$ref": "#/$defs/BuffDurationOverride"
           }
+        },
+        "clientDurations": {
+          "description": "The game's own duration statement per catalog spell key, read at push time from the player's spells_us.txt (never shipped): `[formula, cap]`, the formula code (field 11) and its cap in ticks (field 12). The engine reads it at the player's level for the player's own casts. Absent or empty (no file, or not read yet) means the wiki's durations, as before.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
         }
       },
       "required": [

@@ -9,9 +9,11 @@
 //! the family because it owns the core's construction; `buffTimers` clones the same handle and
 //! needs no define of its own.
 
+use crate::client_duration::ClientDuration;
 use crate::modules::buffs::BuffsModule;
 use crate::modules::buffs_overrides::parse_overrides;
 use serde_json::Value;
+use std::collections::HashMap;
 
 /// The strings of a JSON array, skipping anything that is not one. A missing array is empty.
 fn strings_of(payload: &Value, key: &str) -> Vec<String> {
@@ -26,6 +28,23 @@ fn strings_of(payload: &Value, key: &str) -> Vec<String> {
         .unwrap_or_default()
 }
 
+/// `clientDurations`: catalog key to `[formula, cap]`, the two numbers the app read for that spell
+/// out of the player's own `spells_us.txt`. Absent (no file, or an app from before it) is empty, and
+/// an entry that is not two integers is skipped.
+fn client_durations_of(payload: &Value) -> HashMap<String, ClientDuration> {
+    let Some(map) = payload.get("clientDurations").and_then(Value::as_object) else {
+        return HashMap::new();
+    };
+    map.iter()
+        .filter_map(|(key, pair)| {
+            let pair = pair.as_array()?;
+            let formula = pair.first()?.as_i64()?;
+            let cap = pair.get(1)?.as_i64()?;
+            Some((key.clone(), ClientDuration { formula, cap }))
+        })
+        .collect()
+}
+
 impl crate::Defines for BuffsModule {
     fn family(&self) -> &'static str {
         "buffTrust"
@@ -33,10 +52,11 @@ impl crate::Defines for BuffsModule {
 
     /// The whole preference, replaced whole: the externals allowlist, the proc gate with the
     /// combat effects of the items the player holds (`procDebuffs`, `procSpells` — display names,
-    /// keyed by the anchors), and the `unknownSource` switch. A payload with no `externals` is the
-    /// malformed case the trait describes and leaves everything as it was; an absent field reads
-    /// as the shipped default (procs off and empty, unknown source on), because the app sends the
-    /// full set every time.
+    /// keyed by the anchors), the `unknownSource` switch, the duration choices, and the client's
+    /// duration formulas (`clientDurations`, read from the player's `spells_us.txt`). A payload
+    /// with no `externals` is the malformed case the trait describes and leaves everything as it
+    /// was; an absent field reads as the shipped default (procs off and empty, unknown source on,
+    /// no formulas), because the app sends the full set every time.
     fn define(&mut self, payload: &Value) {
         if payload.get("externals").and_then(Value::as_array).is_none() {
             return;
@@ -57,7 +77,12 @@ impl crate::Defines for BuffsModule {
         // every live buff bar with no log line behind it, so it is announced here. The table reads
         // the estimator on each snapshot; a live row holds the numbers it was projected with, so
         // the rows are restated here or they keep the old length until the next cast.
-        if core.stats.set_overrides(parse_overrides(payload)) {
+        // The client's formulas move a live row's floor the same way, with no log line either.
+        let chose = core.stats.set_overrides(parse_overrides(payload));
+        let formulas = core
+            .stats
+            .set_client_durations(client_durations_of(payload));
+        if chose || formulas {
             self.inst.restat_all(&core.stats, &self.pets);
             drop(core);
             self.announce.changed(self.seq);

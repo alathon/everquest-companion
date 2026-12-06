@@ -105,8 +105,8 @@ pub struct GapRow {
     domain: crate::persist::Static,
     /// As the log spelled it; for a spell, with the rank stripped.
     name: String,
-    /// `looted`, `dropped-by`, `received`, `bought`, `crafted`, `killed`, `considered`, `cast` — in
-    /// the order first seen.
+    /// `looted`, `dropped-by`, `received`, `bought`, `crafted`, `killed`, `considered`, `cast`,
+    /// `destroyed` (an unknown item only ever destroyed, `disposal`) — in the order first seen.
     #[serde(with = "crate::persist::static_str_vec")]
     kinds: Vec<&'static str>,
     count: u32,
@@ -176,9 +176,10 @@ pub struct GapsModule {
     combines: craft::Combines,
     /// What each merchant quoted or sold the player, for its page's `items_sold` (`gaps_stock.rs`).
     stock: stock::Stock,
-    /// The slot the event feed reads each con's marks from (`gaps_marks.rs`).
+    /// The slot the event feed reads each con's and each loot's marks from (`gaps_marks.rs`).
+    /// Transient: written and read within one event, so never saved.
     #[serde(skip)]
-    con_marks: ConMarks,
+    mark_slot: MarkSlot,
     seq: i64,
     announce: crate::announce::Announce,
 }
@@ -239,13 +240,21 @@ impl GapsModule {
         }
     }
 
-    /// The four events that name an item; a loot line names its corpse too.
+    /// The four events that name an item; a loot line names its corpse too. A loot or destroy line,
+    /// once filed, hands the Event log its mark (`gaps_marks.rs`).
     fn item_event(&mut self, ev: &Event) -> bool {
         match ev.kind_of() {
-            // A destroy line is the parser's one loot shape that is a later disposal rather than
-            // the loot itself: it says what became of the item, not where it came from.
-            Kind::Loot if ev.str("disposition") == Some("destroyed") => self.disposal(ev),
-            Kind::Loot => self.item(ev, "looted") | self.stored(ev) | self.mob(ev.str("source"), "dropped-by", ev),
+            Kind::Loot => {
+                // A destroy line is the parser's one loot shape that is a later disposal rather than
+                // the loot itself: it says what became of the item, not where it came from.
+                let filed = if ev.str("disposition") == Some("destroyed") {
+                    self.disposal(ev)
+                } else {
+                    self.item(ev, "looted") | self.stored(ev) | self.mob(ev.str("source"), "dropped-by", ev)
+                };
+                self.mark_loot(ev);
+                filed
+            }
             Kind::ItemReceived => self.quest_give(ev) | self.received(ev),
             Kind::Purchase => self.item(ev, "bought"),
             _ => self.merge(ev),
@@ -276,13 +285,22 @@ impl GapsModule {
 
     /// A later disposal of an item already filed: its disposition and its line go on the row,
     /// and nothing else — not the zone (the item is not from here), not the count, not a kind.
-    /// A name the log only ever destroyed has no row to carry it and is not filed.
+    /// An UNKNOWN name the log only ever destroyed is filed `destroyed`, placed nowhere: it was in
+    /// the player's hands, so the game has it and the wiki lacks it (owner, 2026-12-05: the Event log
+    /// called such an item missing and the tab had no row; a quest reward goes to the bags with no
+    /// line, so the destroy can be the only line naming it). A known name destroyed checks nothing.
     fn disposal(&mut self, ev: &Event) -> bool {
-        let Some(row) = ev.str("item").and_then(|name| self.rows.get_mut(&(Domain::Item, item_gap_key(name)))) else {
+        let Some(name) = ev.str("item") else {
             return false;
         };
-        row.details.disposal(ev);
-        true
+        let key = item_gap_key(name);
+        if let Some(row) = self.rows.get_mut(&(Domain::Item, key.clone())) {
+            row.details.disposal(ev);
+            return true;
+        }
+        let base = item_base_name(name);
+        !self.installed.items.known(name)
+            && self.note(Domain::Item, key, &base, false, "destroyed", ev)
     }
 
     fn mob(&mut self, name: Option<&str>, kind: &'static str, ev: &Event) -> bool {
@@ -488,7 +506,8 @@ impl GapsModule {
         });
         // No zone for an offer (where the item went), a fusion or a combine, failed or its by-product
         // too (where made): none says where it drops (owner, 2026-10-25: looted in the castle, fused at the lake).
-        let zone = if ["appraised", "fused", "crafted", "failed-combine", "by-product"].contains(&kind) { None } else { self.zone.as_deref() };
+        // Nor for a destroy, which says what became of it, not where it came from (owner, 2026-10-11).
+        let zone = if ["appraised", "fused", "crafted", "failed-combine", "by-product", "destroyed"].contains(&kind) { None } else { self.zone.as_deref() };
         row.details.record(domain.as_str(), ev, zone);
         row.count += 1;
         row.last = at;
@@ -559,7 +578,7 @@ impl GapsModule {
 }
 
 impl EqModule for GapsModule {
-    crate::persist_state!(keep: [installed, con_marks]);
+    crate::persist_state!(keep: [installed, mark_slot]);
 
     fn id(&self) -> &'static str {
         "gaps"
@@ -643,7 +662,7 @@ mod redirects;
 mod stock;
 #[path = "gaps_marks.rs"]
 pub mod marks;
-use marks::ConMarks;
+use marks::MarkSlot;
 use notices::Noticed;
 
 #[cfg(test)]

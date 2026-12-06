@@ -796,6 +796,14 @@ impl ResistModule {
         self.ledger.revision()
     }
 
+    /// The ledger itself, read-only, for the state writer: it looks at each bucket's revision and
+    /// rows to write only what changed (`engined::state_track`), where
+    /// [`ResistModule::user_ledger_file`] copies every row of every bucket.
+    #[must_use]
+    pub fn ledger(&self) -> &ResistLedgerStore {
+        &self.ledger
+    }
+
     /// The pull seam for one creature's level, since this module publishes only counts and has no
     /// cursor to mirror.
     ///

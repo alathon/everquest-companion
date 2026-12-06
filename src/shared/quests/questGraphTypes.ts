@@ -44,8 +44,10 @@ export interface QuestNodeEvidence {
   factions?: readonly QuestLogFaction[]
   /** a gate: the export's raw points (the word in `standing` is an estimate from them, source 'faction') */
   points?: number
-  /** a gate: the player's newest /con of the NPC the gate is for (source 'con' when it decided the state) */
+  /** a gate: the player's newest /con of the NPC the gate is for (set only when it decided the state, source 'con') */
   con?: QuestCon
+  /** a gate: a /con of its NPC set aside, taken before the log last showed the faction move (questFactionCon.ts) */
+  oldCon?: QuestCon
 }
 
 /** How a leaf item is got where the node's zone came from. */

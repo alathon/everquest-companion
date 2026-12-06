@@ -55,3 +55,21 @@ export function questFactionName(name: string): string {
   const bare = name.replace(SUFFIX_RE, '').trim()
   return BY_KEY.get(squashFactionName(bare)) ?? bare
 }
+
+/**
+ * A value kept by faction name, for a page's spelling of one: the join key first, then past spelling and through
+ * the alias table. `standingFor` and `standingPointsFor` (questPageView.ts) and the gate reading
+ * (questFactionCon.ts) all look a faction up through this one function.
+ */
+export function factionLookup<T>(byName: Readonly<Record<string, T>>, faction: string | undefined): T | undefined {
+  if (faction === undefined) return undefined
+  const key = factionNameKey(faction)
+  for (const [name, v] of Object.entries(byName)) if (factionNameKey(name) === key) return v
+  // past spelling, and through the committed aliases (`Temple Of Sol Ro` is `Temple of Solusek Ro`)
+  const squashed = squashFactionName(questFactionName(faction))
+  for (const [name, v] of Object.entries(byName)) if (squashFactionName(questFactionName(name)) === squashed) return v
+  return undefined
+}
+
+/** One faction under two spellings (a page's run-together name, an alias): the test `factionLookup` makes. */
+export const sameFaction = (a: string, b: string): boolean => factionNameKey(a) === factionNameKey(b) || squashFactionName(questFactionName(a)) === squashFactionName(questFactionName(b))

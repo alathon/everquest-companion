@@ -23,11 +23,10 @@
 //! (line, caster) — see `buffs_shapes::scaled_floor_ms`. Only that number changes; every rule the
 //! learner applies to it is untouched.
 //!
-//! And LEVEL-READ: a base the wiki states as a level formula (`1.2 minutes @L1 to 13 minutes @L60`)
-//! is read at the level the log last stated for you (a ding or your own `/who` row), for your own
-//! casts and for `Unknown source` landings, which are potions, clicks and group buffs whose caster
-//! the log does not name. A named other caster's level is not known, so it keeps the top, and so
-//! does every row while the log has stated no level yet. See `crate::level_duration`.
+//! And LEVEL-READ: your own cast's base is read at the level the log last stated for you (a ding or
+//! your own `/who` row) by the game's own formula from your `spells_us.txt`, else by the wiki's
+//! level range. Nobody else's level is in the log, so every other caster keeps the catalog's
+//! number, and so does every row while the log has stated no level yet. See `buffs_floor.rs`.
 //!
 //! The floor can lose exactly one way. Its assumption is a claim about the game the wiki describes,
 //! and this server re-tiered spells the scrape still describes the old way, so a below-floor
@@ -51,6 +50,7 @@
 //! unwitnessed grace then culls every full-length hold, and the number is frozen below the truth
 //! permanently. A real decrease still recovers, in five uncensored shorter cycles.
 
+use crate::client_duration::ClientDuration;
 use crate::jsfn::parse_spell_rank;
 use crate::jsmap::JsMap;
 use crate::modules::buffs_overrides::{window_median_ms, DurationOverride};
@@ -208,6 +208,10 @@ pub struct SpellStats {
     /// (`buffs_floor.rs`). CHARACTER state, unlike everything above it: a new log and a rebirth
     /// clear it.
     pub(super) level: Option<i64>,
+    /// The client's duration formula and cap per catalog key, from the player's own
+    /// `spells_us.txt` through `buffTrust.define` (`buffs_floor.rs`). App knowledge, like
+    /// `overrides`: `reset` keeps it; only a define replaces it. Empty without the file.
+    pub(super) client: HashMap<String, ClientDuration>,
     /// Moves on every write through this type's own methods — see [`SpellStats::version`].
     version: u64,
 }
@@ -224,6 +228,7 @@ impl SpellStats {
             cast_tiers: JsMap::new(),
             overrides: HashMap::new(),
             level: None,
+            client: HashMap::new(),
             version: 0,
         }
     }

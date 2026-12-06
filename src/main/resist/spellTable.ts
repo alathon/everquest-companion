@@ -186,8 +186,30 @@ async function load(path: string): Promise<SpellTableLoad<SpellResistTable>> {
   return { table: parsed, state: parsed ? 'ok' : 'unloadable', mtimeMs: stamp.mtimeMs }
 }
 
+/** Told after every load that produced a table (`onSpellTableLoaded`). */
+const loadedListeners: (() => void)[] = []
+
+/**
+ * Call `fn` after every load that produced a table: the first read of a launch, and a re-read when
+ * the EverQuest folder moves. The buff timers' formulas ride the `buffTrust` define, and the table
+ * is read after the engine has been told everything else, so the define goes out again then.
+ */
+export function onSpellTableLoaded(fn: () => void): void {
+  loadedListeners.push(fn)
+}
+
+/**
+ * `load`, then the listeners, on the next turn of the event loop: the memo stores the table when
+ * this promise settles, and a listener that reads `spellTableNow()` must find it stored.
+ */
+async function loadAndTell(path: string): Promise<SpellTableLoad<SpellResistTable>> {
+  const res = await load(path)
+  if (res.table) setImmediate(() => loadedListeners.forEach((fn) => fn()))
+  return res
+}
+
 // Loaded once per EverQuest folder, and again when that folder moves (spellTableMemo.ts).
-const memo = spellTableMemo(spellTablePath, load)
+const memo = spellTableMemo(spellTablePath, loadAndTell)
 
 /**
  * The table, loaded at most once per client file path. Null means the client file is unreadable — a

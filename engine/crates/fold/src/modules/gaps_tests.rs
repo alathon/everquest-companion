@@ -317,11 +317,7 @@ fn a_later_destroy_line_adds_its_disposition_and_line_but_no_zone_no_count_no_ki
     assert_eq!(m.snapshot()["state"]["rows"][1]["details"]["zones"]["distinct"], json!(1));
     assert_eq!(m.snapshot()["state"]["seen"]["item"], json!(1), "a disposal is not a name checked");
 
-    // A name the log only ever destroyed is not filed.
-    let mut only = module();
-    feed(&mut only, 1, json!({ "kind": "loot", "item": "Glowing Widget", "disposition": "destroyed", "count": 1 }));
-    assert!(rows(&only).is_empty());
-    assert_eq!(only.published_seq(), Some(0));
+    // A name the log only ever destroyed: gaps_loot_marks_tests.rs (filed when unknown, with its mark).
 }
 
 #[test]

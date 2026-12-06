@@ -10,7 +10,8 @@ import type { QuestEntry } from '../types'
 import type { QuestGraph, QuestGraphInput, QuestGraphNode, QuestNodeMore } from './questGraphTypes'
 import { pinLogHits } from './questLogHits'
 import { questTickKey } from './questProgressStore'
-import { heldCount, makeStateCtx, nodeVerdict, readyPass, standingOf, type StateCtx } from './questState'
+import { gateReading, heldCount, makeStateCtx, nodeVerdict, readyPass, type StateCtx } from './questState'
+import { questGateYouLine } from './questFactionCon'
 import { questTemplate } from './questStepTree'
 import { gateMerged, itemKey, leafNode, type TEdge, type TemplateCtx, type TNode } from './questTemplate'
 import { nodeLines, nodeVerb } from './questText'
@@ -352,7 +353,8 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
   const maxDepth = settle(nodes, byKey, w, sc)
   pinLogHits(nodes, (page) => input.quests.find((q) => q.page === page) ?? input.catalog(page), input.details)
   assignZones(nodes, input.items, input.npcs)
-  const textCtx = { items: input.items, npcs: input.npcs, standingOf: (f: string | undefined) => standingOf(f, sc) }
+  // a gate's "You:" line reads the same reading as its state (questFactionCon.ts, rule 21)
+  const textCtx = { items: input.items, npcs: input.npcs, gateYou: (n: QuestGraphNode) => questGateYouLine(gateReading(n, n.parents.map((k) => must(byKey, k)), sc)) }
   for (const n of nodes) {
     n.col = maxDepth - n.depth
     const kids = n.kids.map((k) => must(byKey, k))

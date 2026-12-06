@@ -86,17 +86,19 @@ fn with_no_level_stated_the_floor_is_the_formulas_top() {
     assert_eq!(kilva(&module).unwrap().estimated_ms, Some(TOP));
 }
 
+/// No cast line, so nobody's level is known (an instant click looks the same as a group member's
+/// buff): the floor keeps the top (owner, 2026-12-05: "do not guess").
 #[test]
-fn an_unknown_source_landing_reads_your_level_too() {
+fn an_unknown_source_landing_keeps_the_top() {
     let (mut module, _) = setup();
     let lines = fixture();
     feed(&mut module, &[lines[0], lines[2]]);
     let buff = kilva(&module).expect("drawn without a cast line");
     assert_eq!(buff.caster.as_deref(), Some(UNKNOWN_CASTER));
-    assert_eq!(buff.estimated_ms, Some(AT_44));
+    assert_eq!(buff.estimated_ms, Some(TOP));
 }
 
-/// Your `/who` row states the level as well as a ding does, and the newest statement wins.
+/// Your `/who` row states the level as well as a ding does; the highest statement is kept.
 #[test]
 fn your_who_row_states_the_level() {
     let (mut module, _) = setup();
@@ -143,18 +145,18 @@ fn a_rebirth_forgets_the_level() {
     assert_eq!(kilva(&module).unwrap().estimated_ms, Some(TOP));
 }
 
-/// A named caster's level is not yours, so the floor keeps the formula's top; a flat wiki duration
-/// has no formula to read and is untouched at any level.
+/// Nobody else's level is in the log, so a named or unknown caster keeps the formula's top; a flat
+/// wiki duration has no formula to read and, with no client file, is untouched at any level.
 #[test]
 fn only_your_level_and_a_formula_move_the_floor() {
     let (mut module, core) = setup();
     feed(&mut module, &fixture()[..1]);
     let stats = &core.borrow().stats;
     assert_eq!(stats.floor_for(KILVA, SELF_CASTER), Some(AT_44));
-    assert_eq!(stats.floor_for(KILVA, UNKNOWN_CASTER), Some(AT_44));
+    assert_eq!(stats.floor_for(KILVA, UNKNOWN_CASTER), Some(TOP));
     assert_eq!(stats.floor_for(KILVA, "kamas"), Some(TOP));
     assert_eq!(
-        stats.floor_for("shield of lava", UNKNOWN_CASTER),
+        stats.floor_for("shield of lava", SELF_CASTER),
         Some(900_000),
         "the wiki states 15 Min flat"
     );

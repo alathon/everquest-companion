@@ -141,7 +141,7 @@ costs the 2 ms check on top of today.
 | Archive during a session (the engine folds on across the cut) | no write from a read whose tail restarted or whose file changed identity |
 | Double count from the seeds | the two engine files also hold this log's bucket: the restore takes this log's bucket from the checkpoint and only other sources' from the files. The creator's law; in 2026-08 the overlay counted 22, 44, 88 over three launches when seeded with what it re-derived |
 | A field left out of the checkpoint | the differential test in the engine gate; dev builds fold the whole log in the background after each resume and print any difference (2026-08 lesson: a check that never runs never opens the gate) |
-| Complexity | serde derives on ~490 structs and 53 enums in 164 fold files (mostly one line each); 4 shared cores (`Rc<RefCell>`/`Rc<Cell>`: buffs core, overlay mining, `met`, gaps con marks) saved once and re-linked; interned keys in resist; insertion order kept (`JsMap`); knowledge handles re-installed, not saved |
+| Complexity | serde derives on ~490 structs and 53 enums in 164 fold files (mostly one line each); 4 shared cores (`Rc<RefCell>`/`Rc<Cell>`: buffs core, overlay mining, `met`, gaps con marks (`MarkSlot` since 2026-12-05: con and loot marks, transient, `#[serde(skip)]`)) saved once and re-linked; interned keys in resist; insertion order kept (`JsMap`); knowledge handles re-installed, not saved |
 | Ongoing tax on fold changes | a new field must serialize, and the derive makes that a compile error, not a review item; no hand version (build stamp); the differential test runs with `cargo test` |
 | Test burden | one differential cargo test (committed fixtures x split points: session edge, zone line, mid-fight, mid-buff, deciles; every module snapshot and every fight deep-equal), a `parity` flag for the owner's log, one refusal test per guard (~10) |
 | Privacy | the file holds data derived from the log (names, NPC lines, spell messages), like the ledger beside it; never attached to a bug report |
@@ -365,6 +365,12 @@ From the independent review of P1 (2026-12-05), E1 to E8, with this branch's own
   buckets over newer ones on disk. Replace them from the files after the restore (bump the ledger
   generation and the overlay announce), or strip them at save. Branch `engine-state-writes-1205`
   is moving these files to a journal: follow whichever lands.
+- E6b (review of `engine-state-writes-1205`, C6) The state files now take a journal: at attach
+  `StateDir::seeded` settles the trackers (`state_track.rs`) to what memory holds right after the
+  seed, and later records amend positions from there. A restore that replaces the resist or buffs
+  state after that must call `seeded` again (or force a whole write of both files), or the next
+  record amends rows the disk no longer has. BRANCH_NOTES, "Engine state files: a journal beside
+  each".
 - E7 `Fold` is not `Send`: the 230-290 ms serialize runs on the ingest thread; only the file write
   (temp + fsync + rename) moves off it. Memory: one 50-60 MB buffer at save; the file plus the state
   at restore.

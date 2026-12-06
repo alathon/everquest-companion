@@ -1,7 +1,7 @@
 //! The Event log's con marks against the Gaps tab's Mobs rows, on the owner's lines of 2026-10-22/23
 //! (eqlog_Drywrought_oggok.txt, Lake Nerius): one decision, so the two always agree.
 
-use super::ConMarks;
+use super::MarkSlot;
 use crate::event::Event;
 use crate::knowledge::{Answer, GapIndex, Knowledge, Miss, OwnLoot};
 use crate::modules::consider::mob_key;
@@ -56,7 +56,7 @@ const T0: i64 = 1_792_717_000_000;
 
 impl Pair {
     fn new() -> Self {
-        let slot = ConMarks::default();
+        let slot = MarkSlot::default();
         let k: Arc<dyn Knowledge> = Arc::new(Corpus);
         let mut gaps = GapsModule::sharing(slot.clone());
         gaps.install_knowledge(&k);

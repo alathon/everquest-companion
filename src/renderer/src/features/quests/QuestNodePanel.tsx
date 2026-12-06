@@ -20,7 +20,7 @@ import { questDoneSwitch, questNodeLog } from '@shared/quests/questNodeLog'
 import { logFactionLine, logFactionWords } from '@shared/quests/questLogHits'
 import { nodeTickKeys, nodeTickOf, ticksFull } from '@shared/quests/questProgressStore'
 import { formatQuestLoc, questLocNumbers, standingFor } from '@shared/quests/questPageView'
-import { questGateSure, questGateYou, questPointsWords } from '@shared/quests/questFactionCon'
+import { questConWord, questGateSure, questGateYou, questPointsWords } from '@shared/quests/questFactionCon'
 import type { QuestEvidence, QuestLogFaction, QuestProgressState } from '@shared/quests/types'
 import { questNodeWay } from '@shared/quests/questWay'
 import { questNpcPage } from '@shared/quests/questWikiPage'
@@ -103,12 +103,17 @@ function Gate({ n, ctx }: BodyProps): JSX.Element | null {
       Needs <b>{n.standing}</b> with {n.faction === undefined ? 'this faction' : <QuestFactionName name={n.faction} standings={ctx.evidence.standings} />}.{' '}
       {n.faction === undefined ? (
         <Box component="span" sx={dim}>The page names no faction: tick it when you have the standing.</Box>
+      ) : n.evidence?.con !== undefined ? (
+        // the /con read the gate (questFactionCon.ts): its word, as the node's line says it
+        <>
+          Your /con: <b>{questConWord(n.evidence.con)}</b>
+          {questGateSure(n) === 'confirmed' && <Box component="span" sx={{ color: 'success.main', ml: 0.5 }}>✓</Box>}
+        </>
       ) : mine === undefined ? (
         <Box component="span" sx={dim}>Load a faction dump to see your standing: type <GameCommand cmd="/outputfile faction" /> in game.</Box>
       ) : (
         <>
           You: <b>{questPointsWords(n.evidence?.points, mine)}</b>
-          {questGateSure(n) === 'confirmed' && <Box component="span" sx={{ color: 'success.main', ml: 0.5 }}>✓</Box>}
         </>
       )}
       {from !== undefined && (

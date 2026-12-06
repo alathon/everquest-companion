@@ -694,6 +694,7 @@ pub fn buff_trust_define(id: i64, externals: &[&str]) -> ClientMessage {
                 proc_spells: Vec::new(),
                 unknown_source: true,
                 durations: Default::default(),
+                client_durations: Default::default(),
             },
         },
     })

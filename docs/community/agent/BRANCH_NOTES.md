@@ -1260,6 +1260,39 @@ Traps
 
 ## Gaps tab (was gaps-tab, gaps-item-facts, gaps-all-characters, gaps-overlay)
 
+- 2026-12-05 The Event log's item mark IS the Gaps tab's Items row (owner: "event log tells me spell
+  is missing but it doesn't show anywhere in the wiki gaps"; `Spell: Reclaim Energy destroyed — missing
+  · screenshot it`). Branch `gaps-eventlog-1205`; not seen on screen.
+  - CAUSE: `event_feed.rs probe_loot` flagged `!knowledge.item(name).found` (items.json + the wiki
+    overlay), while the tab files by `gaps_keys.rs ItemIndex::known` (scroll known by its spell, loose
+    fold, article strip, `from Reward Chest` / `(Exaltation)` tails, redirect names). Every one of those
+    shapes was "missing" on the overlay and absent from the tab. And a destroy of an unknown item was
+    flagged while the tab filed no row from a destroy alone.
+  - NOW: one decision, as cons have had since 2026-10-23. The Gaps module files the loot or destroy,
+    then `gaps_marks.rs mark_loot` writes `item_marks_of` (an Items row exists and is no redirect's)
+    into the slot (renamed `ConMarks` to `MarkSlot`, it carries both); the feed reads it by seq. A
+    standalone feed (no Gaps module) flags nothing. A flagged loot row is titled `item_base_name`, the
+    row's name, so its Done mark matches (the KEEP row's rule).
+  - DESTROY-ONLY: `gaps.rs disposal` files an UNKNOWN name with no row as kind `destroyed`, no zone
+    (note()'s no-zone list), count 1 per line; a known name destroyed checks nothing (`seen` unchanged).
+    Measured on the owner's log: 3 unknown names only ever destroyed in ~100 destroyed names. The
+    scroll's own line pair: Xelha Nevagon's Fire Beetle Eye reward printed no receive line; the first
+    line naming the scroll was `You already have scribed the Spell: Reclaim Energy in your book.`.
+  - OVERLAY: `feedGapTags.ts goneBy`: auto-sold or destroyed reads `missing · <how>, keep the next one`.
+  - Owner's word (2026-12-05): destroy-only unknown items are listed; `SAVED_ROWS` is NOT raised (a
+    saved character file just lacks destroy-only rows until that character is played again); the
+    wording "missing · destroyed, keep the next one" stands.
+  - CHECKPOINT (P1): `MarkSlot` is `#[serde(skip)]` and in both modules' `persist_state!` keep lists
+    (transient: written and read within one event; the live `Rc` link survives a restore). A
+    destroy-only row is a plain `GapRow` (`kinds` via `persist::static_str_vec`, interned, so
+    `destroyed` round-trips). The production law (`engined foldsink_checkpoint_tests.rs`) folds
+    `tests/fixtures/gaps-destroy-sightings.log` (the owner's lines: Dirjadak's Chipped Stein looted
+    then destroyed, Yulcabis' Axe +1 only destroyed, Bone Chips, the Xelha turn-in and the scroll) and
+    checks its Items rows are exactly `Dirjadak's Chipped Stein [looted]`, `Yulcabis' Axe [destroyed]`.
+  - Tests: `gaps_loot_marks_tests.rs` (the owner's two destroys, a scroll of an unknown spell,
+    destroy-only, agreement), `tests/feedGapTags.test.mts`, the production checkpoint law above.
+    No e2e: no spec drives the Event log's loot marks, and e2e copies the main clone's `engined.exe`.
+
 - 2026-12-04 An item an NPC hands over for a keyword (owner, of Librarian Kesler's books; MEASURED.md
   "Items an NPC hands over for a keyword"). The game prints no give line, so `shared/gapNpcGifts.ts`
   `withNpcGifts` pairs, in the renderer (`useGapsData.ts joinedSnap`, every live visit, before forced
@@ -2679,6 +2712,20 @@ Traps
   race/deity)"); the note is `QUEST_FACTION_NOTE` (questFactionCon.ts). Trap: the ring holds 50 NPCs, so
   an old con can fall out; the illusion worn is not tracked (a con is read as printed). Trap: the graph
   reuse check compares `standingPoints` and `cons` by identity (questGraphReuse.ts); keep them kept slots.
+- ONE READING PER GATE (owner 2026-12-05, "why are these faction items not auto checked?", branch
+  `faction-node-met-1205`): `questGateReading` (questFactionCon.ts) is the rule; `gateVerdict` (state),
+  the node's third line (`questGateYouLine`: "You: Ally" or "Your /con: Dubious", via `TextCtx.gateYou`),
+  the Factions panel's rows (`questGateReadingOf(evidence, graph)`: the row's gate node decides, ✓ when a
+  /con, a tick or a finished step makes it sure) and the marks (`gateNeedState`: a met or done gate is met)
+  read it. Never look a gate's standing up a second way. Two limits on the /con: it counts only for its
+  NPC's OWN faction (`questGateNpcs` drops a parent whose step data names another: `questNpcFaction`, the
+  receipt's biggest raise, else the kill's biggest loss; the final hand-in hangs over every "do first" gate,
+  so Luxio Nulsis's Dismal Rage con once read Heretics and Bloodsabers), and only until a trade moves that
+  faction (`questFactionMovedAt` over `evidence.handIns`' faction lines, cap lines too; a con at or before
+  it is `oldCon`, said as "<faction> moved since: /con again"). Trap: kills move faction too and are not
+  read here (no per-faction last-move time in the evidence); after a con, a faction raised by kills keeps
+  the con until the player cons again. Trap: `questNpcFaction` ignores `from: 'log'` hits (pinned after the
+  states settle), or the line and the state would read different NPCs.
 
 ## Quests tab data (plan D19; DATA_REFRESH.md "The quest pack")
 
@@ -6202,22 +6249,32 @@ what a later change must know. Each fix has a unit test that failed before it.
   as a chip"), not a caption under it. The row wraps (`flexWrap`) so the chip and the two switches
   fit a narrow window. Spell-sets e2e step 7 reads its text and that it sits beside the count chip.
 - LEVEL-READ FLOOR (2026-12-05, a player's report: Kilva's Skin of Flame drawn 3m 15s long, Shield
-  of Lava a minute long). A catalog duration the wiki states as a level formula (`1.2 minutes @L1
-  to 13 minutes @L60`; 181 rows, 62 topping out past level 50) is read at your level for your own
-  casts and `Unknown source` rows (`level_duration.rs`, `buffs_floor.rs` `floor_for`); a named
-  other caster, and every row before the log states a level, keeps the top (the catalog's number,
-  `db_duration_for`, which still feeds the hygiene and death-bound caps). The level is the newest
-  ding or own `/who` row, held on `SpellStats` (cleared by `reset` and a rebirth); a change
-  restates every live row (`on_level`). Never below the first stated point, never above the
-  second, whole ticks between. `buffs_stats.rs` sits at the factoring bar (440 code lines): floor
-  code goes in `buffs_floor.rs`. Test: `fold/tests/level_formula_floor.rs`, fixture
-  `kilva-skin-level.log` (composed in the game's words).
-- Open, not built: 266 committed rows state a FLAT wiki duration while the game's spell table scales
-  it with the caster's level below its cap (Shield of Lava `15 Min`: 3 ticks a level + 10, capped
-  at 150, so 15:00 only from level 47; also Celerity, Feedback, Alacrity, the charms ...). The table
-  is the player's own file and may not be shipped, so the fix is either the wiki pages (Shield of
-  Lava: `14.5 minutes @L45 to 15 minutes @L47`, then a delta) or an engine input read from the
-  player's `spells_us.txt` at runtime. Owner's call.
+  of Lava a minute long; owner the same day: every spell scales with the CASTER's level, read from
+  the player's own `spells_us.txt` plus the level from the log, no other files). `buffs_floor.rs`
+  `floor_for`, first answer wins, for YOUR OWN casts at your level (the HIGHEST any ding or own
+  `/who` row has stated since the last rebirth, held on `SpellStats`, cleared by `reset` and a
+  rebirth, never lowered: no level-down line exists in the owner's log or the parser; a rise
+  restates every live row):
+  1. the game's formula and cap (`client_duration.rs`), pushed by the app in `buffTrust.define`
+     `clientDurations` (catalog key to `[formula, cap]`, `src/main/buffClientDurations.ts` off the
+     one TS reader, re-pushed when the table loads: `onSpellTableLoaded` in index.ts);
+  2. the wiki's level range (`level_duration.rs`, `1.2 minutes @L1 to 13 minutes @L60`);
+  3. the catalog's number (`db_duration_for`, which also feeds the hygiene and death-bound caps).
+  A named caster, an `Unknown source` row and your cast before any level statement keep 3: nobody
+  else's level is in the log, and an instant click prints no cast line, so it cannot be told from a
+  group member's buff (owner: "do not guess"). A click with a cast time prints `You begin casting`
+  and is your cast at your level; the item's own "at Level N" is not used, because the cast line
+  names the spell, not the item. Codes read: 1-4, 6-12; left to the page: 5 (songs, also skipped by
+  the app), 13-15, 50, 51, 200+. The formula has a TS twin (`spellMetrics.ts DURATION_FORMULAS`);
+  `tests/fixtures/client-duration-cases.json` pins both. `buffs_stats.rs` sits at the factoring bar
+  (440 code lines): floor code goes in `buffs_floor.rs`. Tests: `fold/tests/client_formula_floor.rs`,
+  `level_formula_floor.rs`, `tests/clientDurationCases.test.mts`, `tests/buffClientDurations.test.mts`.
+- Multiclass (owner "ok", 2026-12-05): the log's level is the LOADOUT's (the lowest class,
+  `currentLevel.ts`), and a spell of a higher class in it is cast at that class's level: the
+  owner's Alacrity at a stated 23 ran 692-829 s, the 110-tick cap (level 50+) with his focus, where
+  23 reads 336 s. Hence the highest level stated since the rebirth, not the newest. Its cost: a
+  loadout of low classes only reads the higher number (the catalog's old behaviour) until the next
+  rebirth. Test: `client_formula_floor.rs a_lower_class_dinging_does_not_lower_your_casts`.
 - NPC partial dispels (measured 2026-12-05, MEASURED.md, Spells, "NPC partial dispels"): some take
   time off a buff instead of removing it; the log names neither the buff nor the amount, so no
   timer follows them.
@@ -6966,6 +7023,80 @@ test that failed before the fix.
   handle; the gain is disk only and the installer's compression takes most of it.
 - **Attach reads move, never copy:** `read_ledger` and `read_register` take the `sources` array out
   of the parsed document, and `seed_persisted`/`seed_store` take the read by value.
+
+## Engine state files: a journal beside each (2026-12-05, branch `engine-state-writes-1205`)
+
+Owner, 2026-12-05: "lets reduce CPU, GPU, and SSD/HDD usage as much as possible without losing
+performance or functionality", and for this fix "as long as it doesn't corrupt the data or cause
+performance or functionality loss".
+
+- **What changed.** `resist-ledger.json` and `message-overlay.json` keep the app's format, but the
+  engine no longer rewrites them whole on every minute that changed something. It appends one
+  record per write beat to `<file>.journal` (`engined/src/state_journal.rs` is the format and its
+  safety argument): the attached character's bucket restated whole on the generation's first write,
+  then only the rows and messages whose content moved (`state_track.rs`, digests per in-memory slot).
+  A thread of its own (`state_writer.rs`) frames, appends, flushes and compacts, so the ingest thread
+  never waits for the disk. The file is written whole only at an attach that found a journal (in the
+  background, so the app's own readers, which read the file alone, see everything), when the journal
+  passes half the file, when there was no file to amend, after a failed write, and when a record cannot
+  say what happened (a bucket replaced or gone: `Plan::Whole`).
+- **Measured** on copies of the owner's 99 MB log and profile (19.1 MB ledger, 4.0 MB overlay), the
+  last 6.47 h of play replayed with a beat per second (`state_replay_tests.rs`, `#[ignore]`d, run by
+  hand against copies; the header says how). Before: 285 whole writes, 2,286 MB, 354 MB/h; the
+  writes held the ingest thread 4.9 s/h, per write beat p50 45 ms, p90 222 ms, max 683 ms. After:
+  3.25 MB, 0.50 MB/h, of which 2.97 MB is the generation's first record (the restated bucket) and the
+  rest 0.04 MB/h; 75 ms/h on the ingest thread, per write beat p50 1.1 ms, p90 3.8 ms, max 24 ms (the
+  first record). Plus the fold-in: every attach that finds a journal writes both files whole on the
+  writer thread (23 MB, 0.5-0.9 s), which is each launch and each character switch made a minute or
+  more after the last attach (the generation's first record is at beat 60), not strictly once per
+  launch. The attach's read on the ingest thread grew 45-240 ms (fingerprint of the file + replay;
+  the review measured up to 240 ms, my replay 30-45), and the old full write at beat 60 (~260 ms on
+  the ingest thread) is gone.
+- **Safety.** A journal names the exact file it amends by fingerprint (the app's own `fingerprint`,
+  both sides), so a file written whole by anyone else (an older build, the app's archive step, this
+  engine's own compaction) makes it stale and it is ignored. Each line carries its own fingerprint and
+  ends in a newline: a torn or damaged line ends the replay there and every record before it stands,
+  and each record holds whole values, so a prefix is exactly the state at an earlier write. A record
+  is all or nothing. Before every append the writer compares the file's length and mtime with the ones
+  it last wrote or read; anything else is a whole write at the next beat. Whole writes stay temp +
+  fsync + rename, then the journal is removed (a crash between the two leaves a stale journal).
+- **Proof.** `state_track_tests.rs` drives a store and a register through 120 random writes per seed
+  and asserts after every record that the file amended by the journal loads exactly what the whole
+  write loads (same buckets, rows, order); then cuts the journal at every byte of its start and 300
+  places after, and changes 100 random bytes: each read-back is the last whole record's state. The
+  replay harness asserts the same on the owner's data at the end of the session.
+- **The app reads journals in three places** (`dataServer/stateJournal.ts readEngineState`): the
+  archive's bucket capture (`engineBuckets.takeBuckets`, engine running; `waitForEngineWrite` also
+  watches the journals), its launch placement (which writes the amended file whole and drops the
+  journal), and the overlay seed at launch (`overlayPersistence.loadUserSources`, read before the
+  engine attaches). `resist/store.ts` still reads the file alone: it reads after the attach, by which
+  time the attach's compaction has landed. `tests/fixtures/engine-state-journal/` is written by the
+  engine (`EQC_WRITE_JOURNAL_FIXTURE=1 cargo test -p engined --bin engined the_shared_journal_fixture`)
+  and pinned on both sides; it is `-text` in `.gitattributes` (each line's fingerprint covers its bytes).
+- **TRAPS.** A new field on `ResistRow`/`RowSpec` is a compile error in `state_track.rs digest_row`
+  (destructured on purpose): add it to the digest. A new way to change an overlay message's text,
+  role or a spell's display name inside a bucket breaks `digest_bucket`'s premise (it folds only
+  counts and lengths for settled buckets): make it a `Plan::Whole` or digest the strings. A new way
+  to remove a row or message from a bucket must move the ledger's generation or be a whole write.
+  Do not change the line framing or the op shapes without the app's reader and the fixture.
+  The app reads the journal BEFORE the file (`stateJournal.ts readOnce`): the engine replaces the file
+  and then removes the journal, so a file-then-journal read that straddles a whole write gets the old
+  file and no journal, a journal's worth behind (review, 2026-12-05: 32 of 54 whole writes of a 15 MB
+  file by a release engine; 0 of 80 journal-first). Keep both orders: writer file-then-journal, reader
+  journal-then-file.
+- **Leftovers.** An engine killed mid-write (quit during a write, a crash) can leave
+  `<file>.tmp` or `<file>.journal.tmp`; the next whole write of that file (or the next fresh
+  journal) replaces it, nothing reads it. A stale journal is ignored by every reader and removed at
+  the next attach.
+- **For the checkpoint's P2** (review C6): `StateDir::seeded` settles the trackers at the seed. A
+  restore that later replaces the resist or buffs state must settle them again (or force a whole
+  write), or the next record amends positions the disk no longer has.
+- **Older builds.** They read the file alone and never open the journal: a downgrade misses what is
+  in it (the attached character's next fold re-derives it); an upgrade after an older build wrote the
+  file finds the journal stale and drops it. No migration.
+- **Fold touched, additively:** `ResistModule::ledger()`, `BuffsModule::with_overlay_miner`,
+  `OverlayMining::miner`, `MessageOverlayMiner::bucket_keys/bucket_messages` and `MessageView`
+  (`register()` now builds each message through `MessageView::counts`). No serialization changed.
 
 ## Engine-to-screen pipe (2026-12-03, branch `eff-pipe-1203`; audits/2026-12-03-efficiency-review.md)
 
