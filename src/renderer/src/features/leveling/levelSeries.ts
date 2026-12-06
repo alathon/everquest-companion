@@ -115,6 +115,21 @@ export function breakCounts(segments: readonly LevelSegment[]): LevelBreaks {
   return { swaps, reincarnations }
 }
 
+const plural = (n: number, word: string): string => `${String(n)} ${word}${n === 1 ? '' : 's'}`
+
+/**
+ * '349 level-ups logged · peak 50 · 16 class swaps', or with reincarnations the shorter
+ * '349 level-ups · peak 50 · 16 swaps · 5 reincarnations': measured in the app on a second player's
+ * log (2026-12-05), the long form wrapped the caption a line taller at 1073 and 900 px, and the
+ * short one keeps the old height at every width (LevelingHeroes: a taller caption pushes the tab's band down, JOS-192).
+ */
+export function levelCaption(levelCount: number, peak: number | null, { swaps, reincarnations }: LevelBreaks): string {
+  if (!levelCount) return 'no level-ups in log'
+  const top = `peak ${String(peak ?? '-')}`
+  if (reincarnations === 0) return `${String(levelCount)} level-ups logged` + (swaps > 0 ? ` · ${top} · ${plural(swaps, 'class swap')}` : '')
+  return [`${String(levelCount)} level-ups`, top, ...(swaps > 0 ? [plural(swaps, 'swap')] : []), plural(reincarnations, 'reincarnation')].join(' · ')
+}
+
 /**
  * Feed entries for the progress list. A post-swap ding carries NO elapsed-time delta: the
  * gap to the previous ding spans an unlogged loadout swap, so `+38.9h` there would be a

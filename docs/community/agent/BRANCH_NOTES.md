@@ -7134,7 +7134,7 @@ test that failed before the fix.
   `levelSeries.ts` `buildLevelSegments(sorted, reincarnationTs)` marks a segment `reincarnated` when a
   reincarnation (`reincarnationClimbs.ts` `reincarnations`, read in `useLevelingSeries`) lies between
   the previous segment's last ding and its first; `breakCounts` counts swaps and reincarnations apart
-  (level card, chart caption), `buildFeed` labels "Level 2 (reincarnation)", `levelAt`'s gap carries
+  (level card, chart caption; `levelCaption`: with a reincarnation the card says "N level-ups · peak P · S swaps · R reincarnations", the long form wrapped a line taller at 1073 and 900 px), `buildFeed` labels "Level 2 (reincarnation)", `levelAt`'s gap carries
   `reincarnated` (hover "Reincarnated"). `chartWindow.visibleSegments` keeps the flag. Before: every
   drop was "class swap" (Malkil 21 = 16 swaps + 5 reincarnations; the owner 7 = 6 + 1). Not done:
   `rangeStatsRows` "N class swap" in the range readout reads `stats.levelRuns` (shared stats, no

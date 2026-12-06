@@ -25,7 +25,7 @@ import {
   xOf,
   type ChartScale
 } from '../src/renderer/src/features/leveling/levelChartGeometry'
-import { breakCounts, buildLevelSegments, type LevelSegment } from '../src/renderer/src/features/leveling/levelSeries'
+import { breakCounts, buildLevelSegments, levelCaption, type LevelSegment } from '../src/renderer/src/features/leveling/levelSeries'
 
 const T0 = Date.parse('2026-07-28T12:00:00')
 const H = 3_600_000
@@ -238,4 +238,13 @@ test('fmtDelta keeps the leveling view’s existing duration shapes', () => {
   assert.equal(fmtDelta(3 * H), '3.0h')
   assert.equal(fmtDelta(47 * H), '47.0h')
   assert.equal(fmtDelta(72 * H), '3.0d')
+})
+
+test("the level card's caption: unchanged without a reincarnation, the short form with one (it keeps the card's height)", () => {
+  assert.equal(levelCaption(0, null, { swaps: 0, reincarnations: 0 }), 'no level-ups in log')
+  assert.equal(levelCaption(12, 30, { swaps: 0, reincarnations: 0 }), '12 level-ups logged')
+  assert.equal(levelCaption(349, 50, { swaps: 21, reincarnations: 0 }), '349 level-ups logged · peak 50 · 21 class swaps')
+  assert.equal(levelCaption(349, 50, { swaps: 16, reincarnations: 5 }), '349 level-ups · peak 50 · 16 swaps · 5 reincarnations')
+  assert.equal(levelCaption(60, 50, { swaps: 0, reincarnations: 1 }), '60 level-ups · peak 50 · 1 reincarnation')
+  assert.equal(levelCaption(60, 50, { swaps: 1, reincarnations: 0 }), '60 level-ups logged · peak 50 · 1 class swap')
 })
