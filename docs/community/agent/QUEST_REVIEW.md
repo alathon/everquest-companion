@@ -44,6 +44,35 @@ Checklist form: the `quest-review` skill (`.claude/skills/quest-review/SKILL.md`
     Shipment's "I am here to pick up some bread loaves", 9 standings on no-step hand-ins, 17 danger marks such as
     Become PvP's "you can now be harmed"). A reading's warn rides onto the rule steps where they are final
     (`withReadingRoles`, triaged on the step), as its notes and labels already did.
+  - A step the page needs (2026-12-05, owner: "are these 273 steps needed, do any of the hails require happening before
+    you can say your keywords or turn ins?"). Checked on the page text of every dropped step:
+    - Talks: 114 went (27 bare hails, 81 with words to say, 6 plain talks) on 100 pages. No page says a hail is needed
+      (no "must hail", "hail first", no reply that only comes after a hail; the 3 "hail" words outside the player's say
+      lines are a faction note, a dialogue lead-in and an NPC's "Hail Felwithe!"). The Start card's Say row keeps the
+      hail on 103 of them and every one of the 81 says, in page order. A Guild Summons hail is the plainest case: the note itself says "Give him this note".
+    - Talks the page ties an event to: 2. Grim's Tiger Revenge ("The three tigers spawn after you talk to Grim");
+      Something is Wrrrong ("You have been assigned the task" after "explorrre the island"; "you must use the task
+      system").
+    - Item sources: 111 went on 81 pages. The page makes the source matter on 5: Duster Models ("Duster X spawns 1 min
+      after handing Drekon Vebnebber a Daily Log", "the only trigger to spawn"), Grim's three tigers (spawned by the
+      talk), Nillipuss the Brownie ("a merchant also sells Jum jum that won't work for the quest"), Something is
+      Wrrrong ("the only ones that drop the correct item are the 2 spawns on the north side"), Bandit Sisters (the
+      necklace is "unique to each sister"). Edge, not taken: Paladin Message's Duggin Scumber "will run up and steal
+      the Note" (no spawn word; the Note's hand-in stays).
+    - The rule (`questReviewNeeded.ts`, closed, from the wikitext, no model): a step is SERIOUS when its words to say are
+      followed by "You have been assigned the task" before the next "You say" (a TASK); a talk or item source whose NPC a
+      sentence names that says something spawns or appears after, once or when the player hands, gives, talks, hails,
+      says, asks or tells, or calls an act the trigger of a spawn (a SPAWN; a spawn cycle, "until X spawns", is none); an
+      item source whose NPC a sentence names that says the item from elsewhere will not work, only these drop the
+      correct one, or each one's is unique (the ONLY SOURCE). The NPC counts by its whole name, or a proper name's first
+      word of 4 letters or more that no title is and no other step NPC shares (`Grim`; `Duster` names neither Duster V
+      nor Duster X). `compareFor` passes the page's wikitext (`ComparePage.wikitext`); no wikitext reads nothing.
+    - Run (`redecide`, no model): 5 pages agrees -> override (Grim's Tiger Revenge, Something is Wrrrong, Duster Models,
+      Nillipuss the Brownie, Bandit Sisters), 748 unchanged, a second run 0. In the pack 18 of the dropped steps came
+      back (5 talks, 11 sources, 2 hand-ins; step ids gone against d4cd4d128: 273 -> 256); against main_community: 5
+      pages, lost 0, step ids gone 0. Across every stored reading the rule matches 21 steps: 9 on these 5 pages, 12 on
+      6 pages already SERIOUS (Cleric, Druid and Monk Epic, Dragon Scales Quest, The Nitrates and the Assassin, What
+      Happened Here?).
   - First run (2026-12-05, `redecide`, no model): 753 reviews; 205 changed: 113 overrides retired to `agrees`
     (108 with steps, 5 field-only), 43 cut to FACT patches (7 of them judged rulings), 47 SERIOUS overrides and 1
     flagged review only re-validated (the newer name folds settle `unresolved` lines), 1 field-only override lost
@@ -365,6 +394,15 @@ way for rule-read and override steps:
   NPC / place), kept in `../audits/2026-12-02-quest-data.md` for the Wiki Gaps list. Its last section,
   "Likely misspellings", lists the names a record is `spellingClose` to and prints the
   `prepare --audit=0 --pages=...` line that reads their pages (5 names on 5 pages on 2026-12-05).
+- The re-read of those 5 (2026-12-05, owner's go, branch `quest-hails-1205`): one Haiku batch, one Sonnet judge (Regal
+  Band of Bathezid Quest). Accepted claims: Beguile Plants Quest `strathebone spider` -> Strathbone spider, Goblin
+  Caster Necklace `Seamus Felligan` -> Shamus Felligan (the two hand-ins now show Shamus, same step ids), Guard of Ik
+  Quest `Fironia Vie` -> Firiona Vie, Regal Band of Bathezid Quest `Warsilik Woods` -> Warslik's Woods. Bard Mail: no
+  claim (the page writes `Tascar Tissleplay` throughout, our record is `Tacar tissleplay`; the reader said the page
+  cannot show which is right), and its reading names no item for "the letter" the older reading drew as `letter`, so
+  `loss` listed the letter's yield and hand-in as LOST; its earlier review was kept (the file from main_community),
+  owner question. 4 overrides (3 additive, 1 judged), 13 step ids moved on the 4 pages (reworded lines). Tokens
+  (subagent totals): Haiku 115k, Sonnet 52k; `prepare` estimated 8k.
 
 ## Parser rules the first review's overrides asked for (2026-12-02 data pass)
 
@@ -435,14 +473,20 @@ revision moved is left for `prepare` (a reader). Then `npm run build:quest-pack`
 
 `bash scripts/community/quest-review.sh loss [--base=<ref>]` (scripts/quest-review-loss.mts, questReviewLoss.ts): the
 rebuilt pack against the one committed at a ref (default `main_community`), every page whose final details changed.
-It fails (exit 1, a LOST line each) on a step whose act the page no longer carries anywhere, a quest gate, a prereq,
-a hand-in no longer drawn, a standing, words to say or a danger mark no longer stated, a faction hit on no step and
-not on the catalog line; it notes the rest (steps that went by why, hits now only on the catalog line, notes and
+It fails (exit 1, a LOST line each) on a step whose act the page no longer carries anywhere, a step the page ties a
+task, a spawn or the only working source to (`questReviewNeeded.ts`, the page read from the quest cache) with no head
+step of its kind and NPC, a quest gate, a prereq, a hand-in no longer drawn, a standing, words to say or a danger mark
+no longer stated, a faction hit on no step and not on the catalog line; it notes the rest (steps that went by why, hits now only on the catalog line, notes and
 optional marks on steps that went, step ids gone). Run it after every `redecide`, parser rule or review run. First run
 (2026-12-05, this branch against main_community): 194 pages changed, lost 0; steps that went: hails to a known NPC
 114, sources of an item the page has 111, the same combine 53, the no-step hand-in 53, a hand-in to the same NPC 29,
 bare lines 19, plain lines 2; noted: 199 hits only on the catalog line, 16 notes and 8 optional marks on steps that
 went, 273 step ids gone (the steps the bar dropped).
+- Words to say are keyed without the joiner `then` ("what mail, then I am interested" is "what mail; I am interested");
+  a step whose id, kind, items and words are still drawn is the same step whatever its NPC is now written as (an accepted
+  misspelling renames it). Both were false LOST lines on the 2026-12-05 misspelling re-read.
+- The trunk's pack before branch `quest-hails-1205`, checked against `--base=d4cd4d128` (the pack before the bar), fails
+  the needed-step check with 9 LOST lines: the steps the bar had dropped on the 5 pages above.
 
 ## When `rulesHash`'s definition changes
 
@@ -480,6 +524,7 @@ overrides are skipped and counted.
 - `scripts/sources/questReviewDecide.ts`: what one output makes of a page.
 - `scripts/sources/questReviewRun.ts`: `prepare`, `compare`. `questReviewCollect.ts`: `collect`, `status`, `rehash`, `redecide`, `owner`.
 - `scripts/quest-review-loss.mts`, `scripts/sources/questReviewLoss.ts`: `loss`, the pack against a ref's, what a player loses.
+- `scripts/sources/questReviewNeeded.ts`: the steps a page ties a task, a spawn or the only working source to (the bar's SERIOUS, `loss`'s LOST).
 - `scripts/sources/questReviewWork.ts`: scratch paths, run state, corpus, ledger.
 - `scripts/sources/questReviewStore.ts`: the review files, `applyQuestReviews`.
 - `scripts/sources/questResolve.ts`: a name as the page spells it, found in our data; the spelling step, `spellingClose`, `NameIndex.near`; `scripts/quest-unresolved.mts`: what is left and the likely misspellings.
