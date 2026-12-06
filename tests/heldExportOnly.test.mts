@@ -84,7 +84,7 @@ const day = (ms: number): string => `D${String(ms)}`
 test('the captions and the one export line say the export alone counts', () => {
   const inv = { at: 100, bank: true, counted: true, only: true, counts: { 'sphinx claw': 1 } }
   const ev = { heldFrom: { 'wind rune kala': 'loot' as const }, inventory: inv }
-  assert.equal(questHeldCaption(questHeldSource('wind rune kala', 2, ev), day), 'from your log: currency-tab items are never in an export')
+  assert.equal(questHeldCaption(questHeldSource('wind rune kala', 2, ev), day), 'from your log, in less out: currency items are never in an export')
   assert.equal(questHeldCaption(questHeldSource('bat wing', 0, ev), day), 'none in the export of D100')
   assert.match(questExportLine(inv, day), /^Have counts only your inventory export of D100 \(bags and bank\): what you loot after it counts once you type \/outputfile inventory again\.$/)
   assert.match(questExportLine(undefined, day), /with your Bank, Dragon’s Hoard and Tradeskill Depot open\.$/)

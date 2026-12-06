@@ -77,7 +77,7 @@ export function questHeldCaption(s: QuestHeldSource, date: (ms: number) => strin
   if (s.exportCount === undefined) return s.witness === 'log' ? 'from your log' : ''
   if (s.ignored) return `from your log (the export${when} is not counted: see Count items from)`
   // export only: the log answers just for what no export holds (a currency-tab Wind Rune)
-  if (s.only === true && s.witness === 'log') return 'from your log: currency-tab items are never in an export'
+  if (s.only === true && s.witness === 'log') return 'from your log, in less out: currency items are never in an export'
   if (s.witness === 'log') return s.exportCount > 0 ? `from your log; the export${when} counted ${String(s.exportCount)}` : `from your log; not in the export${when}`
   return `none in the export${when}`
 }
