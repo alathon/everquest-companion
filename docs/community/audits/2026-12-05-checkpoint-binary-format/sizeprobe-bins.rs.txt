@@ -1,0 +1,28 @@
+// ---- src/bin/bincode2.rs
+fn main() { sizeprobe::frame(|b| { let s: sizeprobe::State = bincode::serde::decode_from_slice(b, bincode::config::standard()).unwrap().0; bincode::serde::encode_to_vec(&s, bincode::config::standard()).unwrap() }); }
+// ---- src/bin/bitcode_native.rs
+fn main() { sizeprobe::frame(|b| { let s: sizeprobe::State = bitcode::decode(b).unwrap(); bitcode::encode(&s) }); }
+// ---- src/bin/bitcode_serde.rs
+fn main() { sizeprobe::frame(|b| { let s: sizeprobe::State = bitcode::deserialize(b).unwrap(); bitcode::serialize(&s).unwrap() }); }
+// ---- src/bin/cbor.rs
+fn main() { sizeprobe::frame(|b| { let s: sizeprobe::State = ciborium::from_reader(b).unwrap(); let mut v = Vec::new(); ciborium::into_writer(&s, &mut v).unwrap(); v }); }
+// ---- src/bin/flate2.rs
+fn main() { sizeprobe::frame(|b| { let mut e = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::new(1)); std::io::Write::write_all(&mut e, b).unwrap(); let c = e.finish().unwrap(); let mut d = flate2::read::GzDecoder::new(&c[..]); let mut o = Vec::new(); std::io::Read::read_to_end(&mut d, &mut o).unwrap(); o }); }
+// ---- src/bin/json.rs
+fn main() { sizeprobe::frame(|b| { let s: sizeprobe::State = serde_json::from_slice(b).unwrap(); serde_json::to_vec(&s).unwrap() }); }
+// ---- src/bin/lz4.rs
+fn main() { sizeprobe::frame(|b| { let c = lz4_flex::compress_prepend_size(b); lz4_flex::decompress_size_prepended(&c).unwrap() }); }
+// ---- src/bin/none.rs
+fn main() { sizeprobe::frame(|b| { b.to_vec() }); }
+// ---- src/bin/postcard.rs
+fn main() { sizeprobe::frame(|b| { let s: sizeprobe::State = postcard::from_bytes(b).unwrap(); postcard::to_allocvec(&s).unwrap() }); }
+// ---- src/bin/rkyv.rs
+fn main() { sizeprobe::frame(|b| { let mut al = rkyv::util::AlignedVec::<16>::new(); al.extend_from_slice(b); let s: sizeprobe::State = rkyv::from_bytes::<sizeprobe::State, rkyv::rancor::Error>(&al).unwrap(); rkyv::to_bytes::<rkyv::rancor::Error>(&s).unwrap().into_vec() }); }
+// ---- src/bin/rmp.rs
+fn main() { sizeprobe::frame(|b| { let s: sizeprobe::State = rmp_serde::from_slice(b).unwrap(); rmp_serde::to_vec(&s).unwrap() }); }
+// ---- src/bin/ruzstd.rs
+fn main() { sizeprobe::frame(|b| { let c = ruzstd::encoding::compress_to_vec(b, ruzstd::encoding::CompressionLevel::Fastest); let mut s = &c[..]; let mut d = ruzstd::decoding::StreamingDecoder::new(&mut s).unwrap(); let mut o = Vec::new(); std::io::Read::read_to_end(&mut d, &mut o).unwrap(); o }); }
+// ---- src/bin/zstd.rs
+fn main() { sizeprobe::frame(|b| { let c = zstd::bulk::compress(b, 3).unwrap(); zstd::stream::decode_all(&c[..]).unwrap() }); }
+// ---- src/bin/zstd_stream.rs
+fn main() { sizeprobe::frame(|b| { let mut e = zstd::stream::Encoder::new(Vec::new(), 3).unwrap(); std::io::Write::write_all(&mut e, b).unwrap(); let c = e.finish().unwrap(); let mut d = zstd::stream::Decoder::new(&c[..]).unwrap(); let mut o = Vec::new(); std::io::Read::read_to_end(&mut d, &mut o).unwrap(); o }); }

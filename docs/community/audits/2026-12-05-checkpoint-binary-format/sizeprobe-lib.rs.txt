@@ -1,0 +1,13 @@
+//! Shared frame for the size probes: serde_json is linked in every probe (the engine already has
+//! it), and each probe adds one codec over the bench's State, or one compressor over bytes.
+pub use binfmt_bench::state::State;
+
+pub fn frame(dec: impl Fn(&[u8]) -> Vec<u8>) {
+    let args: Vec<String> = std::env::args().collect();
+    let bytes = std::fs::read(args.get(1).map(String::as_str).unwrap_or("in.bin")).unwrap_or_default();
+    // The engine's existing serde_json use, so its base code is in every probe.
+    let v: serde_json::Value = serde_json::from_slice(&bytes).unwrap_or(serde_json::Value::Null);
+    let out = dec(&bytes);
+    std::hint::black_box((&v, out.len()));
+    std::fs::write(args.get(2).map(String::as_str).unwrap_or("out.bin"), serde_json::to_vec(&v).unwrap()).ok();
+}

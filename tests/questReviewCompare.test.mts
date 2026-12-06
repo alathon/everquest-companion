@@ -287,3 +287,23 @@ test('the bar with no rule steps: a reading the no-step fallback draws is MINOR;
   assert.ok(hasSerious(compareReading({ steps: [gated] }, none, page)), 'a standing the fallback cannot draw')
   assert.deepEqual(countedDiffs(compareReading({ steps: [gated] }, { factionGates: [{ standing: 'Dubious', text: 'dubious' }] }, page)), [], 'unless the rules state it as a quest gate')
 })
+
+test('the bar: a hail or item source the page ties a task, a spawn or the only working source to is SERIOUS (questReviewNeeded.ts); with no wikitext MINOR', () => {
+  const hail = { kind: 'talk' as const, text: 'Say ready to Tykar', npc: 'Tykar Renlin', say: 'I am ready' }
+  const said: QuestDetail = { ...RULES, sayLines: [{ npc: 'Tykar Renlin', say: 'I am ready' }] }
+  const read = { steps: [hail, ...reading().steps] }
+  assert.deepEqual(weights(compareReading(read, said).differences), ['minor: a hail to a known NPC'])
+  const task = "You say, 'I am ready'\n'''You have been assigned the task 'Champagne Run'.'''"
+  assert.deepEqual(weights(compareReading(read, said, { wikitext: task }).differences), ['serious: a talk that assigns a task'])
+  const source = { kind: 'buy' as const, text: "Buy Drom's Champagne from Tykar", npc: 'Tykar Renlin', receives: ["Drom's Champagne"] }
+  const only = "Only Tykar Renlin's own champagne works: the tavern sells champagne that won't work for the quest."
+  assert.deepEqual(weights(compareReading({ steps: [source, ...reading().steps] }, RULES, { wikitext: only }).differences), ['serious: the only source that works'])
+  assert.deepEqual(weights(compareReading({ steps: [source, ...reading().steps] }, RULES, { wikitext: "Tykar Renlin's champagne is the best." }).differences), ['minor: where a handed item comes from'])
+  // no rule steps: the fallback's one hand-in does not stand for a talk the page ties a spawn to (Grim's Tiger Revenge)
+  const page = { giver: 'Grim Oakfist', requiredItems: ['Unusual Tiger Pelt'], wikitext: '* The three tigers spawn after you talk to Grim, so the easiest way to find these tigers is with a tracker.' }
+  const grim: ReadingFields = { steps: [{ kind: 'talk', text: "Say 'I am a fellow monk' to Grim Oakfist", npc: 'Grim Oakfist', say: 'I am a fellow monk' }, { kind: 'kill', text: 'Kill Eenot', npc: 'Eenot', receives: ['Unusual Tiger Pelt'] }, { kind: 'give', text: 'Hand the pelt to Grim Oakfist', npc: 'Grim Oakfist', gives: [{ item: 'Unusual Tiger Pelt' }] }] }
+  const { wikitext: _w, ...noText } = page
+  const says: QuestDetail = { sayLines: [{ npc: 'Grim Oakfist', say: 'I am a fellow monk' }] }
+  assert.deepEqual(countedDiffs(compareReading(grim, says, noText)), [], 'the fallback draws the hand-in; the say is a rule say line; the kill is MINOR')
+  assert.ok(hasSerious(compareReading(grim, says, page)), 'the talk spawns the tigers: the reading keeps its steps')
+})

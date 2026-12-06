@@ -26,6 +26,7 @@ import type { Recommendations } from './socketRecommend'
 import type { BoardPlan } from './socketOptimize'
 import type { BoardDiff } from './socketDiff'
 import type { ExaltView } from './exaltPrefs'
+import { GameCommand } from '../../lib/GameCommand'
 
 /** An item name that opens the same hover card every other item name in the app opens. */
 function Name({ children }: { children: string }): JSX.Element {
@@ -308,7 +309,7 @@ export default function ExaltationAuditPanel({
             a reader has no way to know that from the lists above. */}
         {deity === null && (
           <Typography variant="caption" sx={{ color: 'text.disabled' }} data-testid="exaltation-deity-unknown">
-            Deity is not checked yet: type /outputfile achievements in game and this list will stop
+            Deity is not checked yet: type <GameCommand cmd="/outputfile achievements" /> in game and this list will stop
             offering gems your deity cannot use.
           </Typography>
         )}

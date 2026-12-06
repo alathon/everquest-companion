@@ -27,7 +27,7 @@ import type { QuestWay } from './questWay'
 import { questFocus, questFocusInputWords, questFocusOutWords, type QuestFocus } from './questFocus'
 import { questInHand, type QuestHandOver } from './questTakes'
 import { npcZone } from './questZone'
-import type { QuestDetailIndex, QuestNpcIndex } from './types'
+import type { QuestDetailIndex, QuestItemIndex, QuestNpcIndex } from './types'
 import { questIsWikiDeleted } from './questWikiDeleted'
 
 export const QUEST_OVERLAY_KEY = 'eq.questOverlay.rows'
@@ -92,15 +92,15 @@ export interface QuestOverlayFocus {
   spawns?: string
 }
 
-/** The focus block's words as the overlay carries them. */
-export function questOverlayFocus(f: QuestFocus): QuestOverlayFocus {
+/** The focus block's words as the overlay carries them; `items`: an item by its real name (questItemShownName). */
+export function questOverlayFocus(f: QuestFocus, items?: QuestItemIndex): QuestOverlayFocus {
   return {
     inVerb: f.inVerb,
     inputs: f.inputs.map((i) => ({ label: questFocusInputWords(i), done: i.done })),
     ...(f.inHand === '' ? {} : { inHand: f.inHand }),
     ...(f.tail === undefined ? {} : { tail: f.tail }),
     // a kill dropping two items carries each with its own count: "Miragul's Robe (1 of 1)"
-    ...(f.outVerb === '' || f.outputs.length === 0 ? {} : { outVerb: f.outVerb, outputs: questFocusOutWords(f) }),
+    ...(f.outVerb === '' || f.outputs.length === 0 ? {} : { outVerb: f.outVerb, outputs: questFocusOutWords(f, items) }),
     ...(f.spawns === undefined ? {} : { spawns: f.spawnsNote === undefined ? f.spawns : `${f.spawns} · ${f.spawnsNote}` })
   }
 }
@@ -146,6 +146,8 @@ export interface QuestOverlayRowsInput {
   details?: QuestDetailIndex
   /** a quest page's name, when the catalog has it (a sub-quest input's "from:") */
   questName?: (page: string) => string | undefined
+  /** the quest items: the focus line names an item by its real name (questItemShownName) */
+  items?: QuestItemIndex
 }
 
 function npcLine(n: QuestGraphNode, npcs: QuestNpcIndex): string | undefined {
@@ -169,13 +171,19 @@ function forOf(n: QuestGraphNode, g: QuestGraph): Pick<QuestOverlayRow, 'for'> {
   return what === undefined || what === '' ? {} : { for: what }
 }
 
+/** The step's focus line in words (questFocus.ts), items by their real names. */
+function focusOf(n: QuestGraphNode, x: QuestOverlayRowsInput): QuestOverlayFocus {
+  const ctx = { byKey: x.graph.byKey, standings: x.standings, npcs: x.npcs, ...(x.details === undefined ? {} : { details: x.details }), ...(x.questName === undefined ? {} : { questName: x.questName }), ...(x.items === undefined ? {} : { items: x.items }) }
+  return questOverlayFocus(questFocus(n, ctx), x.items)
+}
+
 function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' | 'lacks'>, x: QuestOverlayRowsInput): QuestOverlayRow {
   const zone = n.zone ?? npcZone(n.npc, x.npcs)
   const count = questNodeHave(n)
   const npc = npcLine(n, x.npcs)
   const set = questConcurrentKey(n)
   const inHand = questInHand(n)
-  const focus = questOverlayFocus(questFocus(n, { byKey: x.graph.byKey, standings: x.standings, npcs: x.npcs, ...(x.details === undefined ? {} : { details: x.details }), ...(x.questName === undefined ? {} : { questName: x.questName }) }))
+  const focus = focusOf(n, x)
   return {
     key: n.key,
     verb: n.verb,

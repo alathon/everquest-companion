@@ -18,17 +18,18 @@ export function questItemCardName(name: string, info: Pick<QuestItemInfo, 'page'
 }
 
 /**
- * The words an item is SHOWN by (owner, 2026-12-05: a name the page misspells shows our record's name):
- * the record's name for a misspelling (`QuestItemInfo.misspelt`: `Sleepers Key` shows `Sleeper's Key`),
- * else the name as the page writes it (a plural, an article, a `#fragment` keep the page's words). Display
- * only: the item's KEY stays the page's spelling, so no step id, graph node key or saved tick moves.
+ * The words an item is SHOWN by (owner, 2026-12-05: "I prefer the REAL item names, and not shortcuts"): the
+ * record's name where the pack found the one record the quest's words stand for (`QuestItemInfo.realName`:
+ * `Sleepers Key` shows `Sleeper's Key`, `Head` shows `Head of Sir Edwin Motte`, `Empty Jars` shows `Empty
+ * Jar`), else the name as the page writes it (a `#fragment`, a name with no record or two). Display only:
+ * the item's KEY stays the page's words, so no step id, graph node key or saved tick moves.
  */
-export function questItemShownName(name: string, info: Pick<QuestItemInfo, 'page' | 'misspelt'> | undefined): string {
-  return info?.misspelt === true ? questItemCardName(name, info) : name
+export function questItemShownName(name: string, info: Pick<QuestItemInfo, 'page' | 'realName'> | undefined): string {
+  return info?.realName === true ? questItemCardName(name, info) : name
 }
 
 /** Every item a list of names shows otherwise, as name -> shown words (empty when none does). */
-export function questShownNames(names: readonly string[], items: Readonly<Record<string, Pick<QuestItemInfo, 'page' | 'misspelt'>>>): ReadonlyMap<string, string> {
+export function questShownNames(names: readonly string[], items: Readonly<Record<string, Pick<QuestItemInfo, 'page' | 'realName'>>>): ReadonlyMap<string, string> {
   const out = new Map<string, string>()
   for (const n of names) {
     const shown = questItemShownName(n, items[n])
@@ -80,8 +81,8 @@ const findAt = (text: string, item: string, from: number): number => text.toLowe
  * A line split into the item names it shows and the plain text between them, so each visible item
  * name is its own hover target ("Give Note + Testimony to Brother Hayle", "Jagged Blade of War +2
  * more"). Longer names are tried first, so "Token of Truth" is not taken for "Token". A line cut short
- * with an ellipsis whose start is an item's name start is that item, whole. `shown`: the words a
- * misspelt item is shown by (questShownNames); the text may hold either, the part names the item's key.
+ * with an ellipsis whose start is an item's name start is that item, whole. `shown`: the real names
+ * items are shown by (questShownNames); the text may hold either, the part names the item's key.
  */
 export function questTextParts(text: string, items: readonly string[], shown?: ReadonlyMap<string, string>): QuestTextPart[] {
   const words = [...new Set(items.filter((i) => i.trim() !== ''))].flatMap((item) => {

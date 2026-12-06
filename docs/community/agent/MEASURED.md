@@ -1155,3 +1155,26 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   is no gift of it, unless that answer hands the item over by name (the Sealed Sack, handed back).
 - An item first seen in the inventory export cannot be placed: the export's time is when
   `/outputfile` ran, not when the item came. Such rows get no giver.
+
+## Pet melee (2026-12-05, the owner's log, Nov 20 to Dec 5, and the Oct 25 to Nov 20 archive)
+
+- **A weapon hit carries the pet's fist.** Frenzied Spirit X (fist 20 x 2 = 40, bonus damage +11,
+  the Pet Guide's row) wearing Fangol +10 (2H Slashing, 58/35, ratio 1.657): its slashes run on an
+  11-point ladder up to 231 (Konektik 290 of 1,127 slashes at 231; Kabaner, Xtik, Jarartik, Garer the
+  same top). 231 = 11 + 20 x 11, and 2 x (40 + 1.657 x 42.5) = 220.9, so the hit is the guide's
+  (fist x mote) + (ratio x type), doubled at this level, plus the bonus. Without the fist it would top
+  out near 152.
+- **No off-hand swing beside a two-hander.** Every pet of the owner's in these logs (20 names in the
+  current log, about 40 in the archive, all on a slashing two-hander, Fangol in every pet gear check)
+  shows `slashes`, `bashes` and a few `kicks` / `backstabs` (plus `tries to` misses): about 13,000
+  and 25,000 swings, not one `hits`, `strikes` or `punches` from a bare hand. The owner's own
+  hand-to-hand swings print `You strike`, so a fist off hand would show.
+- **Not seen: a pet with two one-hand weapons.** The score takes each off-hand swing as a full hit
+  (fist + ratio x 28), `dw` of them per main-hand swing (the guide's Dual Wield column, 55% for
+  Frenzied Spirit); no log of the owner's has a dual-wielding pet. The plan's "Open tests" has the
+  check. Whether a pet with ONE one-hand weapon swings a bare off hand is also not seen (the score
+  says no).
+- Method: `grep -E "\] <pet> (hits|slashes|punches|strikes|crushes|pierces|kicks|bashes) "` per name
+  from `<pet> says, 'My leader is Drywrought.'`, damage values counted per name. A name can be a
+  group mate's pet another day (Xabantik, 2026-11-19, `strikes` and `hits` beside `slashes`: not the
+  owner's).

@@ -98,7 +98,7 @@ function Feed({ character, zone }: { character: string | undefined; zone: string
     if (rg === null) return []
     const gone = questWikiDeletedPages(progress.plan, data.details)
     const questName = (page: string): string | undefined => data.byPage.get(page)?.name
-    const built = questOverlayRows({ graph: rg.graph, standings: evidence.standings, ticks: progress.ticks, full: ticksFull(progress), loading, npcs: data.npcs, recent, ignored, gone, details: data.details, questName })
+    const built = questOverlayRows({ graph: rg.graph, standings: evidence.standings, ticks: progress.ticks, full: ticksFull(progress), loading, npcs: data.npcs, recent, ignored, gone, details: data.details, questName, items: data.items })
     // each row's spot for the copy-a-waypoint icon (questWay.ts): only what the quest data states
     const ways = { details: data.details, items: data.items, npcs: data.npcs, byPage: data.byPage }
     return withQuestOverlayWays(withQuestOverlayHops(built, here, graph), rg.graph, ways)

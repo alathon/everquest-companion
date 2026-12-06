@@ -1,5 +1,6 @@
-// quests/QuestFactCards.tsx — the quest page's Factions card (the page's receipt with amounts and
-// your standing, and the "Needs" gates checked against it) and its Related zones / NPCs cards.
+// quests/QuestFactCards.tsx — the Factions panel (the receipt with amounts and your standing, and the
+// "Needs" gates checked against it), ONE for the quest page and the Plan page (owner, 2026-12-05), and the
+// quest page's Related zones / NPCs cards.
 // The receipt is drawn here rather than through `factions/FactionReceipt.tsx`: that line carries
 // the don't-care toggle and has no column for the player's standing.
 //
@@ -10,27 +11,31 @@
 // Factions one its unmet needs (with the needs mark), else what it lowers, else its count; the other
 // two their counts (the summary is the coordinator's idea, questFactionsSummary).
 
-import type { JSX, ReactNode } from 'react'
-import { Box, Typography } from '@mui/material'
+import { type JSX, type ReactNode, useState } from 'react'
+import { Box, Button, Typography } from '@mui/material'
 import type { QuestFactPanel } from '@shared/quests/questViewPrefs'
-import { isIgnored } from '@shared/quests/questMarks'
+import { isIgnored, questUnpinnedLines } from '@shared/quests/questMarks'
+import { QUEST_UNPINNED_LABEL, questGateWhere } from '@shared/quests/questPlanFold'
+import type { QuestGraph } from '@shared/quests/questGraphTypes'
+import { useQuestStepView } from './questStepContext'
 import { useDontCareFactions } from '../factions/useDontCareFactions'
 import { QuestMarkIcon } from './QuestMarkIcons'
 import { useQuestMarkColors } from './questMarkColors'
 import { QuestFoldCard } from './QuestFoldCard'
 import type { QuestEntry } from '@shared/types'
-import type { QuestDetail } from '@shared/quests/types'
-import { factionSearchName, questFactionsSummary, questGateRows, questReceiptRows, questRelatedNpcs, questRelatedZones, standingPointsFor, type QuestGateRow } from '@shared/quests/questPageView'
+import type { QuestDetail, QuestDetailIndex } from '@shared/quests/types'
+import { QUEST_RECEIPT_TOP, factionSearchName, questFactionsPanel, questRelatedNpcs, questRelatedZones, standingPointsFor, type QuestGateRow, type QuestReceiptRow } from '@shared/quests/questPageView'
 import { QUEST_FACTION_NOTE, questPointsWords } from '@shared/quests/questFactionCon'
 import { FactionLink } from '../../lib/factionLink'
 import type { QuestTabData } from './questData'
 import { zoneBandFor, type QuestLinks } from './questPlaces'
 import { NameLink, bandText } from './questUi'
+import { GameCommand } from '../../lib/GameCommand'
 
 const dim = { color: 'text.secondary' }
 
 /** A fact panel that folds (QuestFoldCard): a header that says what matters while folded. */
-function FoldCard({ panel, title, aside, summary, unmet = false, testId, children }: { panel: QuestFactPanel; title: string; aside?: string; summary: string; unmet?: boolean; testId: string; children: ReactNode }): JSX.Element {
+function FoldCard({ panel, title, aside, summary, unmet = false, folded, testId, data, children }: { panel: QuestFactPanel; title: string; aside?: string; summary: string; unmet?: boolean; folded?: ReactNode; testId: string; data?: Record<string, string>; children: ReactNode }): JSX.Element {
   const m = useQuestMarkColors()
   const line = (
     <>
@@ -39,7 +44,7 @@ function FoldCard({ panel, title, aside, summary, unmet = false, testId, childre
     </>
   )
   return (
-    <QuestFoldCard panel={panel} title={title} {...(aside === undefined ? {} : { aside })} {...(summary === '' ? {} : { summary: line })} summaryColor={unmet ? m.needs : 'text.secondary'} testId={testId}>
+    <QuestFoldCard panel={panel} title={title} {...(aside === undefined ? {} : { aside })} {...(summary === '' ? {} : { summary: line })} summaryColor={unmet ? m.needs : 'text.secondary'} {...(folded === undefined ? {} : { folded })} {...(data === undefined ? {} : { data })} testId={testId}>
       {children}
     </QuestFoldCard>
   )
@@ -55,12 +60,14 @@ export function QuestFactionName({ name, standings }: { name: string; standings:
   return <FactionLink name={name} openAs={factionSearchName(standings, name)} />
 }
 
-function GateLine({ row, standings, points }: { row: QuestGateRow; standings: Readonly<Record<string, string>>; points?: Readonly<Record<string, number>> }): JSX.Element {
+/** One need on its own line: the mark (≈ likely met by points, ✗ not met, ? unknown), the faction, the standing,
+ *  the player's, and on a plan which quest and step asks it. */
+function GateLine({ row, standings, points, where, testId = 'quests-gate' }: { row: QuestGateRow; standings: Readonly<Record<string, string>>; points?: Readonly<Record<string, number>>; where?: string | undefined; testId?: string }): JSX.Element {
   // met by the export's points is likely, not confirmed: race, class, deity and illusion move the tier (2026-12-04)
   const mark = row.met === null ? '?' : row.met ? '≈' : '✗'
   const color = row.met === null ? 'text.secondary' : row.met ? 'info.main' : 'warning.main'
   return (
-    <Typography variant="body2" data-testid="quests-gate" title={row.gate.text} sx={{ fontSize: 13 }}>
+    <Typography variant="body2" data-testid={testId} data-met={row.met === null ? 'unknown' : String(row.met)} title={row.gate.text} sx={{ fontSize: 13 }}>
       <Box component="span" sx={{ color, fontWeight: 700, mr: 0.75 }}>
         {mark}
       </Box>
@@ -68,29 +75,39 @@ function GateLine({ row, standings, points }: { row: QuestGateRow; standings: Re
       <Box component="span" sx={dim}>
         (you: {questPointsWords(standingPointsFor(points, row.gate.faction), row.have)})
       </Box>
+      {where !== undefined && where !== '' && (
+        <Box component="span" sx={dim}>
+          {' '}
+          {where}
+        </Box>
+      )}
     </Typography>
   )
 }
 
-export function QuestFactionsCard({ quest, detail, standings, points }: { quest: QuestEntry; detail: QuestDetail | undefined; standings: Readonly<Record<string, string>>; points?: Readonly<Record<string, number>> }): JSX.Element {
-  const receipt = questReceiptRows(quest, standings)
-  const gates = questGateRows(detail, standings)
-  const noStandings = Object.keys(standings).length === 0
-  const ignored = useDontCareFactions().keys
-  const summary = questFactionsSummary(receipt, gates, (f) => isIgnored(ignored, f))
+/** "Zimel's Blades -15 · The Torrid Corruptor -10": a plan row's own amounts, for its hover. */
+function byWords(r: QuestReceiptRow, name: (page: string) => string): string | undefined {
+  if (r.by === undefined) return undefined
+  return r.by.map((b) => `${name(b.page)} ${b.amount === undefined ? (r.up ? 'up' : 'down') : amountText(r.up, b.amount)}`).join(' · ')
+}
+
+/** The receipt: a row per faction with its amount and the player's standing; a long list behind "Show all N". */
+function ReceiptRows({ rows, standings, name, ignored }: { rows: readonly QuestReceiptRow[]; standings: Readonly<Record<string, string>>; name: (page: string) => string; ignored: (faction: string) => boolean }): JSX.Element {
+  const [all, setAll] = useState(false)
+  const long = rows.length > QUEST_RECEIPT_TOP
+  const shown = long && !all ? rows.slice(0, QUEST_RECEIPT_TOP) : rows
   return (
-    <FoldCard panel="factions" title="Factions" aside="from the page's receipts" summary={summary.text} unmet={summary.unmet} testId="quests-factions">
-      {receipt.length === 0 ? (
-        <Typography variant="body2" sx={dim}>
-          The page lists no faction changes.
-        </Typography>
-      ) : (
-        <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto auto', gap: '3px 12px', fontSize: 13, alignItems: 'center' }}>
-          {receipt.map((r) => (
-            <Box key={`${r.name}:${String(r.up)}`} sx={{ display: 'contents' }} data-testid="quests-receipt">
-              <span>
+    <>
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto auto', gap: '3px 12px', fontSize: 13, alignItems: 'center' }}>
+        {shown.map((r) => {
+          const quiet = !r.up && ignored(r.name)
+          return (
+            <Box key={`${r.name}:${String(r.up)}`} sx={{ display: 'contents' }} data-testid="quests-receipt" title={byWords(r, name)}>
+              <Box component="span" sx={quiet ? { opacity: 0.6 } : undefined}>
                 <QuestFactionName name={r.name} standings={standings} />
-              </span>
+                {quiet && <Box component="span" sx={dim}> (ignored)</Box>}
+                {r.by !== undefined && r.by.length > 1 && <Box component="span" sx={{ ...dim, fontSize: 12 }}>{` · ${String(r.by.length)} quests`}</Box>}
+              </Box>
               <Box component="span" sx={{ color: r.up ? 'success.main' : 'error.main', fontVariantNumeric: 'tabular-nums' }}>
                 {amountText(r.up, r.amount)}
               </Box>
@@ -98,27 +115,112 @@ export function QuestFactionsCard({ quest, detail, standings, points }: { quest:
                 {r.have ?? '-'}
               </Box>
             </Box>
-          ))}
+          )
+        })}
+      </Box>
+      {long && (
+        <Button size="small" data-testid="quests-receipt-all" onClick={() => setAll(!all)} sx={{ minWidth: 0, py: 0, px: 0.5, mt: 0.25, fontSize: 12, textTransform: 'none' }}>
+          {all ? 'Show fewer' : `Show all ${String(rows.length)}`}
+        </Button>
+      )}
+    </>
+  )
+}
+
+/** The hits a quest's page states but ties to no step, one quest per line (they are on the final step's panel too). */
+function UnpinnedLines({ graph, quests, details, ignored }: { graph: QuestGraph | undefined; quests: readonly QuestEntry[]; details: QuestDetailIndex; ignored: ReadonlySet<string> }): JSX.Element | null {
+  if (graph === undefined) return null
+  const lines = questUnpinnedLines(graph, quests, details, ignored)
+  if (lines.length === 0) return null
+  return (
+    <Box data-testid="quest-faction-unpinned" sx={{ mt: 1.25, fontSize: 13 }}>
+      <Typography variant="subtitle2" component="h3" sx={{ fontWeight: 600, mb: 0.25 }}>
+        {QUEST_UNPINNED_LABEL}
+      </Typography>
+      {lines.map(({ page, name, words }) => (
+        <Box key={page} data-testid="quest-unpinned" sx={dim}>
+          {quests.length > 1 ? `${name}: ` : ''}
+          {words}.
         </Box>
-      )}
-      {gates.length > 0 && (
-        <>
-          <Typography variant="subtitle2" component="h3" sx={{ fontWeight: 600, mt: 1.5, mb: 0.5 }}>
-            Needs
+      ))}
+    </Box>
+  )
+}
+
+/** "Type /outputfile faction ..." while the app holds no standing at all. */
+function NoStandingsHint({ standings, any }: { standings: Readonly<Record<string, string>>; any: boolean }): JSX.Element | null {
+  if (!any || Object.keys(standings).length > 0) return null
+  return (
+    <Typography variant="caption" component="div" sx={{ ...dim, mt: 1 }}>
+      Type <GameCommand cmd="/outputfile faction" /> in game to see your standing here.
+    </Typography>
+  )
+}
+
+export interface QuestFactionsCardProps {
+  /** the quest (its page) or the plan's quests */
+  quests: readonly QuestEntry[]
+  details: QuestDetailIndex
+  /** the graph on screen: which quest and step asks each need (a plan), the hits tied to no step */
+  graph?: QuestGraph
+  /** the Plan page: its own remembered fold (`planFactions`), each need says which quest and step asks it */
+  plan?: boolean
+  /** a quest page to its name (a plan's needs and rows) */
+  questName?: (page: string) => string
+}
+
+/**
+ * THE FACTIONS PANEL, ONE FOR BOTH PAGES (owner, 2026-12-05, comparing the quest page with the Plan: "Can we
+ * somehow standardize the top section ...", then "uh i thought the quest one was better than factions myself?").
+ * The quest page's panel is the base: a row per faction with its amount and the player's standing, then
+ * "Needs", each on its own line with its mark (owner, 2026-12-05: "move the "Needs:" to a fresh line"), then the
+ * /con note. The Plan sums its quests' receipts (each quest's amount in the row's hover) and says which quest and
+ * step asks each need ("for The Torrid Corruptor (Final: Luxio Nulsis)"). A need not met stays drawn under the
+ * folded header (owner, 2026-12-02: needs "VERY obvious"). The quest page's run-on line it repeated is gone.
+ */
+export function QuestFactionsCard({ quests, details, graph, plan = false, questName = (p) => p }: QuestFactionsCardProps): JSX.Element {
+  const { standings, standingPoints: points } = useQuestStepView().evidence
+  const dontCare = useDontCareFactions().keys
+  const ignored = (f: string): boolean => isIgnored(dontCare, f)
+  const { receipt, gates, unmet, summary } = questFactionsPanel(quests, details, standings, ignored)
+  const where = (row: QuestGateRow): string | undefined => (plan ? questGateWhere(graph, row.gate, questName) : undefined)
+  const line = (g: QuestGateRow, testId?: string): JSX.Element => (
+    <GateLine key={`${g.gate.faction ?? ''}|${g.gate.standing}`} row={g} standings={standings} {...(points === undefined ? {} : { points })} where={where(g)} {...(testId === undefined ? {} : { testId })} />
+  )
+  const folded = unmet.length === 0 ? undefined : <Box sx={{ display: 'grid', gap: 0.25 }}>{unmet.map((g) => line(g, 'quest-faction-unmet'))}</Box>
+  return (
+    <FoldCard
+      panel={plan ? 'planFactions' : 'factions'}
+      title="Factions"
+      aside={plan ? "from the quests' receipts" : "from the page's receipts"}
+      summary={summary.text}
+      unmet={summary.unmet}
+      folded={folded}
+      testId={plan ? 'quest-faction-fold' : 'quests-factions'}
+      data={{ unmet: String(unmet.length), page: plan ? 'plan' : 'quest' }}
+    >
+      <Box data-testid="quest-factions-body">
+        {receipt.length === 0 ? (
+          <Typography variant="body2" sx={dim}>
+            {plan ? 'The pages list no faction changes.' : 'The page lists no faction changes.'}
           </Typography>
-          {gates.map((g) => (
-            <GateLine key={`${g.gate.faction ?? ''}|${g.gate.standing}`} row={g} standings={standings} {...(points === undefined ? {} : { points })} />
-          ))}
-          <Typography variant="caption" component="div" data-testid="quests-faction-note" sx={{ ...dim, mt: 0.5 }}>
-            ⓘ {QUEST_FACTION_NOTE}
-          </Typography>
-        </>
-      )}
-      {noStandings && (receipt.length > 0 || gates.length > 0) && (
-        <Typography variant="caption" component="div" sx={{ ...dim, mt: 1 }}>
-          Type /outputfile faction in game to see your standing here.
-        </Typography>
-      )}
+        ) : (
+          <ReceiptRows rows={receipt} standings={standings} name={questName} ignored={ignored} />
+        )}
+        {gates.length > 0 && (
+          <Box data-testid="quest-faction-needs-section">
+            <Typography variant="subtitle2" component="h3" data-testid="quest-faction-needs-label" sx={{ fontWeight: 600, mt: 1.5, mb: 0.5 }}>
+              Needs
+            </Typography>
+            {gates.map((g) => line(g))}
+            <Typography variant="caption" component="div" data-testid="quests-faction-note" sx={{ ...dim, mt: 0.5 }}>
+              ⓘ {QUEST_FACTION_NOTE}
+            </Typography>
+          </Box>
+        )}
+        <UnpinnedLines graph={graph} quests={quests} details={details} ignored={dontCare} />
+        <NoStandingsHint standings={standings} any={receipt.length > 0 || gates.length > 0} />
+      </Box>
     </FoldCard>
   )
 }

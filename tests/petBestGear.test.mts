@@ -76,3 +76,34 @@ test('without MNK in the loadout the Sode is unused and comes out; the plan stil
   assert.ok(outs.some((w) => w.label === 'Sode of Empowerment +6'))
   assert.ok(r.picks.some((p) => p.cand.row.name === 'Fangol'))
 })
+
+// The owner, 2026-12-05, same screen with "Include what I wear" on: "wouldn't giving my 2 wu fists be
+// better??" The score dropped the fist part of each off-hand hit, and the plan could only move one item
+// at a time, so it never left Fangol +10 for the pair (one fist alone scores less than Fangol).
+const WU = [carry("Wu's Fist of Mastery +10", 'Primary', 'worn', 10), carry("Wu's Fist of Mastery +10", 'Secondary', 'worn', 11)]
+
+function planWith(mine: string[], storage: CarryRow[], includeWorn: boolean) {
+  const setup = petSetup(['shm'], mine as never[], 50, () => 10)
+  const worn = petWornRows(CHECK, byKey)
+  const current = currentPicks(worn, setup.rule, 5)
+  const pool = planPool(wornCandidates(worn), storageCandidates(storage, byKey), setup.rule, includeWorn)
+  const picks = petPlan({ pool, slots: 5, mode: 'damage', ctx: setup.ctx, current })
+  return { picks, now: planValue(current, 'damage', setup.ctx), next: planValue(picks, 'damage', setup.ctx), worn }
+}
+
+test("THE WU FISTS: two Wu's Fist of Mastery +10 (MNK, the loadout's class) beat Fangol +10 for a dual wielding Frenzied Spirit X", () => {
+  const r = planWith(['WAR', 'MNK', 'SHM'], [...STORAGE, ...WU], true)
+  const hands = r.picks.filter((p) => p.slot === 'PRIMARY' || p.slot === 'SECONDARY').map((p) => p.cand.label)
+  assert.deepEqual(hands, ["Wu's Fist of Mastery +10", "Wu's Fist of Mastery +10"])
+  assert.ok(takeOuts(r.picks, r.worn).some((w) => w.label === 'Fangol +10'), 'Fangol comes out')
+  assert.ok(r.next > r.now, `${String(r.next)} over ${String(r.now)}`)
+  assert.equal(r.picks[0].slot, 'PRIMARY', 'Primary first, then Secondary')
+  assert.equal(r.picks[1].slot, 'SECONDARY')
+})
+
+test('the Wu fists stay out when you keep what you wear, or when MNK leaves the loadout (MNK only)', () => {
+  for (const r of [planWith(['WAR', 'MNK', 'SHM'], [...STORAGE, ...WU], false), planWith(['WAR', 'SHM'], [...STORAGE, ...WU], true)]) {
+    assert.ok(r.picks.some((p) => p.cand.row.name === 'Fangol'), 'Fangol kept')
+    assert.ok(!r.picks.some((p) => p.cand.row.name === "Wu's Fist of Mastery"))
+  }
+})
