@@ -36,14 +36,19 @@
 // registration seam windows.ts hands its close decision to — costs that file lines it does not
 // have (it sits exactly at the 400-code-line ceiling).
 
-import { app, BrowserWindow, Menu, nativeImage, screen, Tray, ipcMain } from 'electron'
+import { app, BrowserWindow, Menu, screen, Tray, ipcMain } from 'electron'
 import { join } from 'path'
-// THE ICON, THROUGH THE BUILD (not off the filesystem). `build/icon.png` is the installer's art
-// and electron-builder ships `out/**` plus the wiki images and nothing else, so a runtime
-// `readFile('build/icon.png')` would resolve in dev and find nothing in a packaged app. The
+// THE ICON, THROUGH THE BUILD (not off the filesystem). `build/` is the installer's art and
+// electron-builder ships `out/**` plus the wiki images and nothing else, so a runtime
+// `readFile('build/tray.ico')` would resolve in dev and find nothing in a packaged app. The
 // `?asset` import hands the file to electron-vite's asset pipeline, which emits it beside the main
 // bundle and rewrites this to the emitted path — so it ships with no electron-builder change.
-import trayIconAsset from '../../build/icon.png?asset'
+//
+// AN .ico PATH, NOT A RESIZED PICTURE (2026-12-05). Given the path of an .ico, Electron asks Windows
+// for the notification area's own size (16 px at 100%, 20 at 125%, 24 at 150%, 32 at 200%) and
+// Windows takes that frame from the file; `scripts/gen-icon.mts` draws one for each. The old
+// `createFromPath(png).resize(16)` handed it a 16 px picture to blur up on every scaled display.
+import trayIconAsset from '../../build/tray.ico?asset'
 import { IPC } from '../shared/ipc'
 import {
   TRAY_NOTICE_MS,
@@ -370,8 +375,7 @@ export function installCloseToTray(): void {
   })
   if (E2E) return
   try {
-    const icon = nativeImage.createFromPath(trayIconAsset).resize({ width: 16, height: 16 })
-    tray = new Tray(icon)
+    tray = new Tray(trayIconAsset)
     tray.setToolTip('EQ Legends Companion CE')
     tray.on('click', restoreMainWindow)
     syncTrayMenu(getCloseToTray())

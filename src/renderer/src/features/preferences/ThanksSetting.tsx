@@ -73,13 +73,19 @@ export const IMAGE_CREDITS: readonly Credit[] = [
 export function ThanksSetting(): JSX.Element {
   return (
     <Stack spacing={1.25} data-testid="prefs-thanks">
-      {/* TEST build (this branch only, never a PR): this build continues the original app, so its
-          author is thanked first, with his repo findable on purpose and labelled as the original. */}
+      {/* Whose work this is, first (owner, 2026-12-05: make plain, kindly, which parts are Josh's).
+          The original app and its code are his and keep his copyright line, which FSL-1.1-MIT
+          requires; the Community Edition builds on it; the compass logo is the edition's own. His
+          repo stays findable on purpose and labelled as the original. */}
       <Stack spacing={0.25} data-testid="prefs-thanks-original">
         <Typography variant="body2">
-          EQ Legends Companion CE (Community Edition) is a community continuation of EQ Companion,
-          built by jmoyers. Nearly everything you use here started as his work, and it would not
-          exist without it. Thank you.
+          EQ Legends Companion was created by Josh Moyers. The original app and its code are his
+          work, and he holds the copyright on them (© 2026 Josh Moyers, FSL-1.1-MIT). This
+          Community Edition builds on his work and is maintained by Kaltinril and contributors. It
+          would not exist without him. Thank you, Josh.
+        </Typography>
+        <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="prefs-thanks-logo">
+          The compass logo is the Community Edition&apos;s own.
         </Typography>
         <Link
           href="https://github.com/jmoyers/everquest-companion"
@@ -169,8 +175,9 @@ export function thanksSection(): PrefSection {
     items: [
       {
         id: 'image-credits',
-        label: 'Where the art comes from',
+        label: 'Who made it, and where the art comes from',
         keywords:
+          'about copyright author josh moyers original community edition logo kaltinril contributors ' +
           'thanks credit credits attribution wiki wikis eqlwiki project1999 p99 image images icon icons ' +
           'art portrait portraits picture source sources license attribution offline bundled shipped ' +
           'tradeskill tradeskills guide guides author authors zakarsis myztikal kornerstore',
