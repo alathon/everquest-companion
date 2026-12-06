@@ -343,23 +343,65 @@ after the go-live tick.
 
 ## P2: what the wiring must handle (not started)
 
-- The seeds: the checkpoint holds every resist and overlay bucket as they were at the write. After
-  a restore, every bucket but this log's is replaced from the two files as they are now (another
-  character may have played); or the checkpoint saves this log's bucket alone. One seam either way.
-- A refused or failed restore leaves the fold half-restored: throw it away, build a fresh one,
-  read the whole log. Never fold on from a partial restore.
-- The key (P0) and the fingerprint are checked before a byte of state is read; the body's SHA-256
-  in the file's header is checked before the restore. A define during the read: no write.
-- The write: once, at the landing, before the first tick (A7), off the ingest thread, temp + fsync
-  + rename; only with a `stateDir`. The resumed scan starts at B (`TailStart::At`) with the event
-  seq going on from the checkpoint's event count.
+From the independent review of P1 (2026-12-05), E1 to E8, with this branch's own items folded in.
+
+- E1 Failed restore: `restore_checkpoint` leaves the earlier modules and the shared cores replaced.
+  Build a new `FoldSink`, seeds included, read the whole log; never fold on.
+- E2 Check the key (P0), the fingerprint, then the body's SHA-256 (in the file's header) before a
+  byte is parsed. Index-carrying state (JsMap slots, world-model handles, `Rows.at`, the faction
+  log's name indexes) is not validated, so a body that parses but is wrong can panic later or
+  allocate large. Interned strings leak once per distinct string.
+- E3 After any panic or R4 recovery in a generation that began from a checkpoint, the next attach
+  reads in full and deletes the file, so a bad checkpoint cannot loop.
+- E4 The scan's seq starts at the restored `Fold::events()` and the tail at B (`TailStart::At`):
+  cursors and combo observations hold seq values.
+- E5 Save only at the landing, before the first tick (A7), only with a `stateDir`. The empty
+  derived-queue check in `save_checkpoint` is debug-only; in release a save after a tick drops
+  queued events silently. Never save after a session mark, a confirmed sighting, or a define
+  during the read.
+- E6 The resist and buffs parts hold every source's bucket (other characters, archives, the overlay
+  baseline): about 19 + 4 MB more in the owner's install than parity measured, and stale by the
+  next launch. The writer rewrites the whole store, so a restore that keeps them would write old
+  buckets over newer ones on disk. Replace them from the files after the restore (bump the ledger
+  generation and the overlay announce), or strip them at save. Branch `engine-state-writes-1205`
+  is moving these files to a journal: follow whichever lands.
+- E7 `Fold` is not `Send`: the 230-290 ms serialize runs on the ingest thread; only the file write
+  (temp + fsync + rename) moves off it. Memory: one 50-60 MB buffer at save; the file plus the state
+  at restore.
+- E8 The dev verifier (A8) compares the whole state (both saved, compared canonically), not only
+  the snapshots, and runs with knowledge, defines and seeds. A difference goes to stderr and the
+  performance panel only (A9).
 - The file is deleted when its log is archived (A4) and swept when its log is gone.
-- Dev builds fold the whole log in the background after a resume and report any difference
-  (A8); anything shown goes in the performance panel only (A9).
-- The reader holds the whole body (50 MB on the owner's log) for the length of the restore.
-- The independent review of P1 (2026-12-05) listed what P2 must handle (E1 to E9) and notes for a
-  postcard + zstd codec (F1 to F7); they belong in this section and were not in the material this
-  branch was handed: add them from the review report.
+- (E9, rebase onto trunk's `EventSink::take_written` and `StateDir::write`: done.)
+
+The reviewer's doubts, to keep in mind (C3 to C7): `Persisting` is a flag, not a counter (a nested
+`to_writer` would clear it); a non-finite f64 writes as `null` (no path found to one);
+`CharacterModule.pending` `Some(None)` collapses to `None` (unreachable); constant regexes are
+restored from their text (harmless while the key carries the engine stamp); the spell catalog is
+deep-cloned three times per restore (a cost only).
+
+### Later: postcard + zstd (B1)
+
+- F1 `skip_serializing_if` is the silent one: postcard reads by position, and about 175 attributes
+  on state structs still skip in a checkpoint (`Option::is_none` 140, `Vec::is_empty` 22,
+  `Not::not` 10, `is_zero`, `JsMap::is_empty`). Each must become checkpoint-aware, as
+  `output_only` and `one_or_less` are; a shared `persist::skip_*` helper set would do it.
+- F2 `#[serde(flatten)]` in state does not go through postcard: `GapRow.notice`, `FeedEvent.marks`,
+  progression `Snap.ledger` and `Snap.crawls`. Each needs a checkpoint-side struct, as `Details`
+  has.
+- F3 `serde_json::Value` fields need `deserialize_any`, which postcard lacks:
+  `CharacterModule.character` and `.pending`, `ConsiderRow.knowledge`. Store them as JSON text.
+- F4 Framing and signatures are JSON-shaped: newline-delimited parts (`Parts`, `write_part`),
+  `EqModule::save_state` returns `serde_json::Result`, `persist_state!` and
+  `CombatEngine::restore_state` call serde_json. A binary codec needs length-prefixed parts; the
+  change stays in `persist.rs`, `checkpoint.rs`, `combat/checkpoint.rs` and the trait.
+- F5 `Details` writes through `PersistedDetails` and reads through the derived struct: JSON matches
+  by name, postcard by field order, so the two field lists must stay in one order (they are).
+- F6 No obstacle from: externally tagged enums (none untagged), JsMap's slot sequence, `pairs`,
+  `rc_str_keys`, `shared`, `static_str*`, `regex*`, `SpellFacts` as unit, integer-keyed maps.
+  postcard carries non-finite floats.
+- F7 Before the switch: a postcard round trip of every module over the fixtures, knowledge
+  installed. F2 and F3 then fail loudly; F1 shows as garbage.
 
 ## Open questions for the owner
 
