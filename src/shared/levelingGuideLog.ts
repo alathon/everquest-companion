@@ -24,11 +24,12 @@
 // lower ding (levelingGuideSpans.ts `splitAt`: a swap prints nothing, and the cap can state a percent); any other such
 // stretch is at no known level and left out. Never zoneHistory's stated-level series (the Befallen-at-44 report).
 //
-// BASE RATE: a climb's levels times (1 + 0.1 x reincarnations before it), capped at x4, with each
-// XP sample inside an XP event divided by the event's boost. The penalty is assumed to apply to
-// every climb after a reincarnation; a loadout of never-reincarnated race and classes levels at
-// base (FAQ) and needs the per-climb override of Part B2. It stops at the level held: a reincarnation
-// made at 50 does not slow dings 51-55 after Rulers of Kunark (`reincarnationsBelowCap`, the FAQ).
+// BASE RATE: a climb's levels times its penalty's multiplier, with each XP sample inside an XP event
+// divided by the event's boost. The penalty is reincarnationPenalty.ts's rule: 10% x the highest
+// count among the race and classes the climb's reincarnation named (never the character's total),
+// capped at x4, and only up to the level each was reincarnated from (a reincarnation made at 50 does
+// not slow dings 51-55 after Rulers of Kunark). A climb the player leveled on another loadout takes
+// the per-climb override of Part B2.
 //
 // VISITS (owner, 2026-11-29: "we need to see the "best""; levelingGuideRate.ts): every row is also
 // kept visit by visit (`GuideData.visits`), a visit being one stay in one zone, a zone line to the
@@ -42,18 +43,17 @@ import type { FarmVisitRow, GoldRow, GuideData, GuideMode, LevelRate, LevelRow, 
 import { pricesFromSale } from './gaps'
 import { coinBySecond, instantSales } from './levelingGuideCoin'
 import { reincarnations } from './reincarnationClimbs'
+import { climbRankAt, penaltyBook, reincarnationMultiplier, type PenaltyBook } from './reincarnationPenalty'
 import { xpBoosts, type XpBoosts } from './levelingGuideXp'
 import { lastAtOrBefore, levelLookup, levelSpans, type LevelSpan } from './levelingGuideSpans'
 import { floorOf } from './progressionFloors'
-import { maxCharacterLevel } from './planner/statCaps'
 
 /** A gap longer than this between two activity samples is not active time. */
 export const ACTIVE_GAP_MS = 10 * 60_000
 /** A level that took longer than this is dropped (a log hole, not a level). */
 export const MAX_LEVEL_MS = 6 * 3_600_000
-/** +10% XP needed per reincarnation, counted for the whole character (MEASURED.md), capped at x4. */
-export const REINCARNATION_STEP = 0.1
-export const REINCARNATION_MAX = 4
+// the reincarnation penalty's rule: reincarnationPenalty.ts
+export { REINCARNATION_MAX, REINCARNATION_STEP, reincarnationMultiplier } from './reincarnationPenalty'
 
 // XP events: which lines are divided, and by how much, is levelingGuideXp.ts.
 export { XP_EVENTS, xpEventFactor } from './levelingGuideXp'
@@ -69,8 +69,9 @@ export interface GuideLogInput {
   spends: readonly AASpendEvent[]
   loot: readonly LootEvent[]
   rate: LevelRate
-  /** rate 'next': base rates are divided by the next climb's multiplier (`nextClimbMultiplier`) */
-  nextClimb?: number
+  /** rate 'next': base rates are divided by the next climb's multiplier at each ding's level
+   *  (`nextClimbMultiplier`: none past the level its race and classes were reincarnated from) */
+  nextClimb?: (level: number) => number
   /** per climb (`climbKey`), the reincarnations its penalty counts, where the player edited it */
   climbRanks?: Readonly<Record<string, number>>
   /** Only dings whose whole stretch lies inside this span are measured: a log read in pieces
@@ -105,50 +106,6 @@ export interface GuideLog {
 }
 
 const HOUR = 3_600_000
-
-
-/**
- * How many reincarnations the character had made at an instant. The record may start after some:
- * a reincarnation's lines state the rank reached (Warrior 3 is at least the third), so the count is
- * the latest one's rank (or its place in the record, when larger), and before the first one in the
- * record it is that one's rank minus one.
- */
-export function reincarnationsBefore(found: readonly { ts: number; rank: number | null }[]): (t: number) => number {
-  const counts: number[] = []
-  for (const r of found) counts.push(Math.max(r.rank ?? 1, (counts.at(-1) ?? 0) + 1))
-  const ts = found.map((r) => r.ts)
-  return (t) => {
-    // strictly before: a ding in the reincarnation's own second is the old climb's
-    const i = lastAtOrBefore(ts, t - 1)
-    return i >= 0 ? (counts[i] ?? 0) : Math.max(0, (counts[0] ?? 1) - 1)
-  }
-}
-
-/**
- * THE PENALTY STOPS AT THE LEVEL HELD (Kunark FAQ, plans/2026-11-28-kunark/sources.md: "Applies to any
- * class for any level previously held before reincarnating (e.g. reinc cleric at 50, cap -> 55:
- * modifier until 50)"). A reincarnation needs the level cap, so the level it was made at is the cap on
- * its day (50, 55 from Rulers of Kunark): of the reincarnations before `t`, how many were made at a cap
- * below `level`, which therefore do not slow that ding. Caps only rise, so those are a prefix of the
- * record, and the count is the reincarnation count at the last of them (the unrecorded ones before the
- * record's first came earlier still). Before Rulers of Kunark no ding passes 50 and every
- * reincarnation was made at 50, so this is 0 and nothing changes.
- */
-export function reincarnationsBelowCap(found: readonly { ts: number; rank: number | null }[]): (t: number, level: number) => number {
-  const counts: number[] = []
-  for (const r of found) counts.push(Math.max(r.rank ?? 1, (counts.at(-1) ?? 0) + 1))
-  return (t, level) => {
-    let n = 0
-    for (let i = 0; i < found.length && (found[i]?.ts ?? Infinity) < t; i++) {
-      if (maxCharacterLevel(new Date(found[i]?.ts ?? 0)) < level) n = counts[i] ?? 0
-    }
-    return n
-  }
-}
-
-export function reincarnationMultiplier(done: number): number {
-  return Math.min(REINCARNATION_MAX, 1 + REINCARNATION_STEP * done)
-}
 
 
 // ---- where, how and when ----------------------------------------------------------------------
@@ -396,7 +353,7 @@ function levelRows(
   input: GuideLogInput,
   w: Where,
   timed: Timed,
-  climbs: { reinc: readonly number[]; done: (t: number) => number; belowCap: (t: number, level: number) => number }
+  climbs: { reinc: readonly number[]; book: PenaltyBook }
 ): { rows: LevelRow[]; visits: LevelVisitRow[]; measured: number; unstated: number } {
   const { reinc } = climbs
   let unstated = 0
@@ -414,9 +371,9 @@ function levelRows(
     const parts = (split ?? []).filter((p) => p[0] !== ELSEWHERE)
     if (parts.length === 0) continue
     measured++
-    // a reincarnation made at a lower cap does not slow a ding past it (`reincarnationsBelowCap`)
-    const rank = Math.max(0, (input.climbRanks?.[climbAt(reinc, ding.ts)] ?? climbs.done(ding.ts)) - climbs.belowCap(ding.ts, ding.level))
-    const factor = reincarnationMultiplier(rank) / (input.rate === 'next' ? (input.nextClimb ?? 1) : 1)
+    // the climb's penalty at this ding's level: none past the level its loadout was reincarnated from
+    const rank = climbRankAt(climbs.book, lastAtOrBefore(reinc, ding.ts - 1), ding.level, input.climbRanks?.[climbAt(reinc, ding.ts)])
+    const factor = reincarnationMultiplier(rank) / (input.rate === 'next' ? (input.nextClimb?.(ding.level) ?? 1) : 1)
     const level = (raw: number, evBase: number): number => (input.rate === 'raw' ? raw : evBase * factor)
     addParts(acc, parts, ding.level, level)
     // the same level split over visits: the same stated percents, keyed by visit too
@@ -540,10 +497,8 @@ export function guideFromLog(input: GuideLogInput): GuideLog {
   const win = input.window
   // "Since": active time outside the window is left out (a log piece's window holds all of its own)
   const gaps = activeGaps(snap, own).filter((g) => win === undefined || (g.ts >= win.from && g.ts <= win.to))
-  const done = reincarnationsBefore(found)
   const boost = xpBoosts(snap)
-  const belowCap = reincarnationsBelowCap(found)
-  const lv = levelRows(input, w, { gaps, gapTs: gaps.map((g) => g.ts), boost, own }, { reinc, done, belowCap })
+  const lv = levelRows(input, w, { gaps, gapTs: gaps.map((g) => g.ts), boost, own }, { reinc, book: penaltyBook(found) })
   const { gold, motes, visits } = farmRows(input, w, gaps, levelSpans(input.dings, reinc, snap))
   const first = snap.expTs[0]
   const { rows: levels, measured, unstated } = lv

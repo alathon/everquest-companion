@@ -1,19 +1,20 @@
 // shared/levelingGuideClimbs.ts — the Leveling guide's climbs, next climb and crawls from the
 // player's own log (owner, 2026-11-28, Part B2; requirements/leveling-zones.md). Pure.
 //
-// THE PENALTY RULE (agent/MEASURED.md, "XP per kill"): +10% XP needed per reincarnation, counted
-// for the whole character, capped at +300%. It applies when the race or any loadout class has been
-// reincarnated; a race and classes never reincarnated level at base (the FAQ's half, not measured).
-// The log does not say which loadout a climb used, so each climb's default is the full count and
-// the player may edit it (a climb on never-reincarnated race and classes is +0%).
+// THE PENALTY RULE is reincarnationPenalty.ts (owner, 2026-12-05): +10% XP needed per reincarnation
+// of the loadout's most reincarnated race or class, never the character's total, capped at +300%,
+// and only up to the level it was reincarnated from. A climb's loadout is the race and classes its
+// reincarnation named; the log does not say when the player leveled another loadout inside it, so
+// the player may override a climb (a never-reincarnated race and classes is +0%).
 
 import type { ProgressionSnap } from './progressionTypes'
 import type { AASpendEvent, LevelEvent, LootEvent } from './types'
 import type { CrawlRow, NextClimb } from './levelingGuide'
 import { MAX_CLIMB_RANK } from './levelingGuide'
-import { climbKey, lastAtOrBefore, levelLookup, levelSpans, PRE_CLIMB, reincarnationMultiplier, reincarnationsBefore } from './levelingGuideLog'
+import { climbKey, lastAtOrBefore, levelLookup, levelSpans, PRE_CLIMB } from './levelingGuideLog'
 import { measureClimbs, type ClimbMeasure } from './levelingGuideMeasure'
 import { reincarnationClimbs, reincarnations, type ClimbStatus } from './reincarnationClimbs'
+import { memberCounts, penaltyBook, reincarnationMultiplier, type PenaltyBook, type PenaltyLoadout, type PenaltyMember } from './reincarnationPenalty'
 import { AA_EFFECT_DEFS } from './aaEffectTable'
 import { maxCharacterLevel } from './planner/statCaps'
 
@@ -41,7 +42,8 @@ export interface GuideClimb {
   reachedTs: number | null
   /** the reincarnations its penalty counts: the override, else the detected count */
   rank: number
-  /** the detected count (`detectClimbRank`) */
+  /** the detected count: the highest among the race and classes its reincarnation named
+   *  (reincarnationPenalty.ts), at the climb's lowest levels */
   defaultRank: number
   /** what the detected count rests on, in words */
   basis: string
@@ -60,28 +62,46 @@ export interface ClimbInput {
   snap: ProgressionSnap
 }
 
-const ORD = ['th', 'st', 'nd', 'rd']
-export function ordinal(n: number): string {
-  const teen = n % 100 >= 11 && n % 100 <= 13
-  return `${String(n)}${teen ? 'th' : (ORD[n % 10] ?? 'th')}`
-}
-
 /**
  * THE DETECTED PENALTY, from the log's reincarnation lines only. A climb's loadout is the race and
- * three classes its own reincarnation lines name, so they were reincarnated by definition, and the
- * measured rule (whole-character count when the race or any class was reincarnated) gives 10% x
- * the reincarnations done by then. The count reads the stated ranks (B1's `reincarnationsBefore`),
- * so reincarnations older than the log still count.
+ * three classes its own reincarnation lines name, each line stating the rank (the count) it reached,
+ * so the rule (reincarnationPenalty.ts) reads straight off them: 10% x the highest count among
+ * them, for the levels up to the one they were reincarnated from. The stated ranks count
+ * reincarnations older than the log.
  *
- * Not measured per climb: the rule itself was measured from XP per kill (MEASURED.md, "XP per
- * kill": x1.10 after one reincarnation, x1.30 after three, same mob at the same level), but the
- * snapshot keeps mob names only for its last 50 kills (`recentKills`), so the app cannot repeat
- * that measurement for each climb. A loadout swap the log does not show is the player's override.
+ * The words say whose count it is, the others' counts when they differ, and the levels it covers
+ * (Malkil, 2026-12-05: "Froglok, Ranger, Wizard, Magician" read +40% from his 4th reincarnation, where
+ * Ranger's 3rd is the count: +30%, as his XP per kill measured).
  */
-function detectedBasis(i: number, rank: number | null, done: number, names: readonly string[]): string {
-  const stated = rank !== null && rank > i + 1 ? ` (its lines state rank ${String(rank)})` : ''
-  const who = names.length > 0 ? `; ${names.join(', ')} reincarnated before this climb` : ''
-  return `${ordinal(done)} reincarnation${stated}${who}`
+function detectedBasis(members: readonly PenaltyMember[], levels: string): string {
+  const counted = members.filter(memberCounts)
+  if (counted.length === 0) return `reincarnation lines name no race or class; ${levels}`
+  const top = Math.max(...counted.map((m) => m.count))
+  const names = (ms: readonly PenaltyMember[]): string => ms.map((m) => m.name).join(', ')
+  const times = top === 1 ? 'once' : `${String(top)} times`
+  const who = members.every((m) => m.count === top)
+    ? `${names(members)} each reincarnated ${times}`
+    : `${names(counted.filter((m) => m.count === top))} reincarnated ${times}, the highest in this loadout (${members.map((m) => `${m.name} ${String(m.count)}`).join(', ')})`
+  return `${who}; ${levels}`
+}
+
+/** The levels a climb's penalty covers, up to the cap it climbs to: "levels 1-50", or after a
+ *  reincarnation from 50 on a climb to 55, "levels 1-50, none for 51-55" (rule 3). */
+function penaltyLevels(book: PenaltyBook, i: number, target: number): string {
+  const parts: { from: number; to: number; rank: number }[] = []
+  for (let level = 1; level <= target; level++) {
+    const rank = book.rank(i, level)
+    const last = parts.at(-1)
+    if (last?.rank === rank) last.to = level
+    else parts.push({ from: level, to: level, rank })
+  }
+  return parts
+    .map((p, k) => {
+      const span = p.from === p.to ? String(p.from) : `${String(p.from)}-${String(p.to)}`
+      if (k === 0) return `levels ${span}`
+      return p.rank === 0 ? `none for ${span}` : `${penaltyText(p.rank)} for ${span}`
+    })
+    .join(', ')
 }
 
 function beforeBasis(done: number, firstRank: number | null | undefined): string {
@@ -98,20 +118,21 @@ const lastAtCap = (dings: readonly LevelEvent[]): number | null =>
 /** One row per reincarnation climb, newest first, then the time before the first one. */
 export function guideClimbs(input: ClimbInput, edits: Readonly<Record<string, number>>): GuideClimb[] {
   const found = reincarnations(input.levels, input.spends).sort((a, b) => a.ts - b.ts)
-  const done = reincarnationsBefore(found)
+  const book = penaltyBook(found)
   const row = (o: Omit<GuideClimb, 'rank' | 'edited' | 'measuredRank'>): GuideClimb => {
     const edit = edits[o.key]
     return { ...o, rank: edit ?? o.defaultRank, edited: edit !== undefined && edit !== o.defaultRank, measuredRank: null }
   }
   const starts = found.map((r) => r.ts)
   // The reference is the time before the first reincarnation, at its own rank (detected or edited).
-  const refRank = edits[PRE_CLIMB] ?? done(found[0]?.ts ?? Infinity)
+  const refRank = edits[PRE_CLIMB] ?? book.before
   const levelAt = levelLookup(levelSpans(input.levels, starts, input.snap))
   const measured = measureClimbs(input.snap, starts, levelAt, reincarnationMultiplier(refRank))
   const out = reincarnationClimbs(input).map((c) => {
     const i = found.findIndex((r) => r.ts === c.ts)
-    const n = done(c.ts + 1)
-    const names = [c.race ?? '', ...c.classes].filter((x) => x !== '')
+    const n = book.rank(i)
+    // the race first, then the classes as the log listed them
+    const members = book.members(i).sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'Race' ? -1 : 1))
     return row({
       key: climbKey(c.ts),
       ts: c.ts,
@@ -121,7 +142,7 @@ export function guideClimbs(input: ClimbInput, edits: Readonly<Record<string, nu
       level: c.level,
       reachedTs: c.reachedTs,
       defaultRank: n,
-      basis: detectedBasis(i, found[i]?.rank ?? null, n, names),
+      basis: detectedBasis(members, penaltyLevels(book, i, c.target)),
       measured: measured.get(c.ts) ?? null
     })
   })
@@ -129,7 +150,7 @@ export function guideClimbs(input: ClimbInput, edits: Readonly<Record<string, nu
   const before = input.levels.filter((d) => first === undefined || d.ts < first.ts)
   if (before.length > 0) {
     const level = before.reduce((a, d) => (d.ts > a.ts ? d : a)).level
-    const n = done(first?.ts ?? Infinity)
+    const n = book.before
     out.push(
       row({ key: PRE_CLIMB, ts: null, race: null, classes: [], status: 'before', level, reachedTs: lastAtCap(before), defaultRank: n, basis: beforeBasis(n, first?.rank), measured: null })
     )
@@ -152,30 +173,28 @@ export const penaltyText = (rank: number): string => `+${String(Math.min(MAX_CLI
 // ---- the next climb ---------------------------------------------------------------------------
 
 export interface Reincarnated {
-  races: ReadonlySet<string>
-  classes: ReadonlySet<string>
-  /** reincarnations the character has made, the stated ranks counting ones older than the log */
-  total: number
+  /** each race the log shows reincarnated, with its count (the stated ranks count older ones) */
+  races: ReadonlyMap<string, number>
+  /** each class, likewise */
+  classes: ReadonlyMap<string, number>
+  /** a loadout's penalty count now, at a ding to `level` (reincarnationPenalty.ts) */
+  rankOf: (next: PenaltyLoadout, level?: number) => number
 }
 
 export function reincarnatedSoFar(input: ClimbInput): Reincarnated {
-  const climbs = reincarnationClimbs(input)
-  const found = reincarnations(input.levels, input.spends).sort((a, b) => a.ts - b.ts)
-  return {
-    races: new Set(climbs.flatMap((c) => (c.race === null ? [] : [c.race]))),
-    classes: new Set(climbs.flatMap((c) => c.classes)),
-    total: found.length === 0 ? 0 : reincarnationsBefore(found)(Infinity)
-  }
+  const book = penaltyBook(reincarnations(input.levels, input.spends).sort((a, b) => a.ts - b.ts))
+  return { races: book.now.races, classes: book.now.classes, rankOf: book.loadout }
 }
 
-/** The next climb's penalty: every reincarnation when its race or a class was reincarnated, else none. */
+/** The next climb's penalty: 10% x its most reincarnated race or class, at its lowest levels. */
 export function nextClimbRank(next: NextClimb, so: Reincarnated): number {
-  const hit = so.races.has(next.race) || next.classes.some((c) => so.classes.has(c))
-  return hit ? Math.min(MAX_CLIMB_RANK, so.total) : 0
+  return so.rankOf(next)
 }
 
-export function nextClimbMultiplier(next: NextClimb, so: Reincarnated): number {
-  return reincarnationMultiplier(nextClimbRank(next, so))
+/** The next climb's multiplier at a ding to `level`: none past the level its race and classes were
+ *  reincarnated from. */
+export function nextClimbMultiplier(next: NextClimb, so: Reincarnated): (level: number) => number {
+  return (level) => reincarnationMultiplier(so.rankOf(next, level))
 }
 
 // ---- the player's crawls ----------------------------------------------------------------------
