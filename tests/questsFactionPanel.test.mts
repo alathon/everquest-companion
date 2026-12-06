@@ -7,7 +7,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { questFactionsSummary, questPlanGateRows, questPlanReceiptRows, questReceiptRows } from '../src/shared/quests/questPageView'
+import { questFactionsPanel, questFactionsSummary, questMetNeedsLine, questPlanGateRows, questPlanReceiptRows, questReceiptRows } from '../src/shared/quests/questPageView'
 import type { QuestDetail } from '../src/shared/quests/types'
 import type { QuestEntry } from '../src/shared/types'
 
@@ -40,4 +40,17 @@ test("a plan's needs: each faction and standing once, with the quests asking it,
     ['Deepwater Knights', true, [zimel.page, torrid.page]]
   ])
   assert.deepEqual(questFactionsSummary(questPlanReceiptRows([zimel, torrid], standings), gates, () => false), { text: '1 need not met', unmet: true })
+})
+
+test('a need already met is not listed: one "and N met" line stands for them (its hover names each)', () => {
+  // owner, 2026-12-03: "don't show things we need that we already meet"; 2026-12-05: "lets try it your way"
+  const p = questFactionsPanel([zimel, torrid], details, standings, () => false)
+  assert.deepEqual(p.listed.map((g) => g.gate.faction), ['Dismal Rage'])
+  assert.deepEqual(p.met.map((g) => g.gate.faction), ['Deepwater Knights'])
+  assert.equal(questMetNeedsLine(p.met.length, p.listed.length), 'and 1 met')
+  assert.equal(questMetNeedsLine(2, 0), 'All 2 met')
+  assert.equal(questMetNeedsLine(0, 3), '')
+  // a standing the dump does not hold is no "met": it stays listed
+  const unknown = questFactionsPanel([zimel], details, {}, () => false)
+  assert.deepEqual([unknown.listed.length, unknown.met.length], [1, 0])
 })

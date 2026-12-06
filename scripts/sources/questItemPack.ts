@@ -36,7 +36,7 @@ import type { ItemWhereFile, SoldByRow } from './questItemWhere'
 import type { QuestNames } from './questNames'
 import type { ItemRecord } from './questPackInputs'
 import { titleKey } from './questPage'
-import { NameIndex } from './questResolve'
+import { NameIndex, spellingWords } from './questResolve'
 
 /** The most rows of one kind an item carries. */
 export const MAX_ROWS = 5
@@ -273,15 +273,39 @@ export function killDrop(mobs: readonly Pick<MobEntry, 'drops'>[], name: string)
   return hits.size === 1 ? [...hits][0] : undefined
 }
 
+/** The record keyed by this exact name (findItem's first look), or undefined. */
+const recordNamed = (items: Record<string, ItemRecord>, name: string): ItemRecord | undefined => items[sourceItemKey(name)] ?? items[titleKey(name)]
+
+/**
+ * The record's name when `name` reached it only through a wiki REDIRECT and is the same item spelled fuller
+ * (owner, 2026-12-05: `enchanted platinum` is shown as Enchanted Platinum Bar): every word of the name (as the
+ * spelling key reads words: no article, singular, no possessive) is in the record's name AND the record's name has
+ * more of them, and it is no page title with a bracket (`Jade Chokidai Prod (nerfed)`). A redirect that groups other
+ * items (`Large Bronze Bracers` -> Bronze Bracers: "large" is not in it) or only re-spells the name (`Copper Key` ->
+ * A Copper Key, `Visions of Sebilite` -> Vision of Sebilite) gives undefined: the name stays as the page writes it.
+ */
+export function fullerRedirect(items: Record<string, ItemRecord>, names: Pick<QuestNames, 'redirect'>, name: string, rec: ItemRecord): string | undefined {
+  const to = names.redirect(name)
+  if (name.includes('#') || to === name || recordNamed(items, name) !== undefined || recordNamed(items, to) !== rec) return undefined
+  const full = rec.page ?? rec.name ?? to
+  if (full === name || /\(.*\)\s*$/.test(full)) return undefined
+  const have = new Set(spellingWords(full))
+  const want = new Set(spellingWords(name))
+  return want.size > 0 && have.size > want.size && [...want].every((w) => have.has(w)) ? full : undefined
+}
+
 /**
  * The record a name stands for: `findItem`'s spellings, else the one record questResolve.ts's loose
  * steps find (a leading article, a plural: `bandage` is `Bandages`; a misspelling), else a reader's
  * accepted misspelling claim (`fixed`), else the one drop of the mob a step loots it off (`killDrop`).
  * `loose` is the page to link then, and the item's real name (`QuestItemInfo.realName`).
  */
-function recordFor(l: Lookups, name: string, lootedOff: ReadonlySet<string> | undefined): { rec?: ItemRecord; loose?: string } {
+function recordFor(l: Lookups, name: string, lootedOff: ReadonlySet<string> | undefined): { rec?: ItemRecord; loose?: string; fuller?: string } {
   const rec = findItem(l.src.items, l.src.names, name)
-  if (rec) return { rec }
+  if (rec) {
+    const fuller = fullerRedirect(l.src.items, l.src.names, name, rec)
+    return fuller === undefined ? { rec } : { rec, fuller }
+  }
   const r = l.byName.resolve(name)
   if (r?.value !== undefined && LOOSE_STEPS.has(r.step)) return { rec: l.src.items[r.value], loose: itemRecordName(l.src.items, r.value) }
   const claimed = r?.value === undefined ? claimedRecord(l, name) : undefined
@@ -319,12 +343,13 @@ function sourcesOf(byKind: Record<QuestItemSourceKind, Rows>, cap: number): Ques
 
 function infoFor(l: Lookups, name: string, named: Named, cap: number): QuestItemInfo {
   const usedBy = named.usedBy.get(name) ?? new Set<string>()
-  const { rec, loose } = recordFor(l, name, named.lootedOff.get(name))
+  const { rec, loose, fuller } = recordFor(l, name, named.lootedOff.get(name))
   // The rows are the record's: an item found by a loose spelling is looked up under its own name.
   const info = sourcesOf(rowsByKind(l, loose ?? name, rec), cap)
   if (usedBy.size > 0) info.usedBy = [...usedBy].sort(byCodeUnit)
   if (!rec && !l.src.names.isItem(name) && !(loose !== undefined && l.src.names.isItem(loose))) info.noPage = true
-  notePage(info, name, info.noPage ? undefined : (loose ?? linkPage(l, name, rec)), loose !== undefined)
+  // a fuller redirect only names and links the record: its rows stay looked up as before
+  notePage(info, name, info.noPage ? undefined : (loose ?? fuller ?? linkPage(l, name, rec)), loose !== undefined || fuller !== undefined)
   return rec ? { ...info, ...pageFacts(rec) } : info
 }
 

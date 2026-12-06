@@ -1,7 +1,7 @@
 // A step of tests/e2e/quests.e2e.mts (owner, 2026-12-05: "please add in a button or tab or section a user can
 // see the wiki guide"; Malkil: "as long as it's attributed"; then the owner: "Guide needs to be optional they
 // can read, I like my graph and tree list and map options ... just not the primary thing"). Graph / List stay
-// the only views; the quiet "Read full Wiki guide" link beside "View on wiki" opens the page's own text in the tab's side
+// the only views; the quiet "Read full Wiki guide" link beside "View on wiki" (the page header) opens the page's own text in the tab's side
 // panel, the graph still on screen beside it, under its credit line (page, revision, contributors, licence
 // deed); a catalog quest named in the text opens that quest, Back returns with the guide open again, and Esc
 // closes it with the graph untouched. WIRING ONLY: the converter is tests/wikiText.test.mts, the shipped
@@ -84,13 +84,13 @@ export async function stepWikiGuide(page: Page): Promise<void> {
   await settle(() => nodeCount(page), (n) => n > 0, { timeoutMs: 15_000 })
   const bar = await page.evaluate(() => ({
     chip: document.querySelector('[data-testid="quest-mode-guide"]') !== null,
-    link: document.querySelector('[data-testid="quest-steps-count"] [data-testid="quest-steps-guide"]') !== null,
-    wiki: document.querySelector('[data-testid="quest-steps-count"] [data-testid="quest-steps-wiki"]') !== null
+    link: document.querySelector('[data-testid="quests-page"] [data-testid="quests-guide"]') !== null,
+    wiki: document.querySelector('[data-testid="quests-page"] [data-testid="quests-wiki"]') !== null
   }))
-  check('no Wiki guide chip among the views; a quiet "Read full Wiki guide" link sits beside "View on wiki"', !bar.chip && bar.link && bar.wiki, JSON.stringify(bar))
+  check('no Wiki guide chip among the views; a quiet "Read full Wiki guide" link sits beside "View on wiki" in the page header', !bar.chip && bar.link && bar.wiki, JSON.stringify(bar))
   await page.mouse.move(0, 0)
   await shoot(page, 'quest-guide-link')
-  await page.click('[data-testid="quest-steps-guide"]')
+  await page.click('[data-testid="quests-guide"]')
   const shown = await page.waitForSelector(PANEL_TEXT, { timeout: 15_000 }).then(() => true).catch(() => false)
   if (!check('the link opens the page text in the side panel', shown)) return
   await checkGuideShown(page)

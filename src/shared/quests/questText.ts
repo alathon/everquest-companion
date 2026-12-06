@@ -69,9 +69,18 @@ export function rewardName(n: Pick<QuestGraphNode, 'rewards' | 'item'>, items?: 
   return shownIn(items, r[0]) + (r.length > 1 ? ` +${String(r.length - 1)} more` : '')
 }
 
-/** What the step hands over, by the step's own `gives` (its other kids are things to do first). */
+/** What the step hands over, by the step's own `gives` (its other kids are things to do first). Two names the
+ *  page wrote for ONE item (shown by the same real name: `A Froglok Head` and `Froglok Head`) are said once, their
+ *  counts summed: "Froglok Head ×2" (owner, 2026-12-05). */
 export function givenLabel(n: Pick<QuestGraphNode, 'gives'>, withCounts: boolean, items?: QuestItemIndex): string {
-  return (n.gives ?? []).map((g) => shownIn(items, g.item) + (withCounts ? times(g.count ?? 1) : '')).join(' + ')
+  const merged: { name: string; count: number }[] = []
+  for (const g of n.gives ?? []) {
+    const name = shownIn(items, g.item)
+    const had = merged.find((m) => m.name.toLowerCase() === name.toLowerCase())
+    if (had === undefined) merged.push({ name, count: g.count ?? 1 })
+    else had.count += g.count ?? 1
+  }
+  return merged.map((m) => m.name + (withCounts ? times(m.count) : '')).join(' + ')
 }
 
 const FINAL_MAX = 26

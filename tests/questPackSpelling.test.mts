@@ -10,7 +10,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { NameIndex, spellingClose, spellingKey, spellingWords, wordOrderKey, zoneNameIndex } from '../scripts/sources/questResolve'
-import { buildQuestItems, itemNameIndex, itemSpellingFix } from '../scripts/sources/questItemPack'
+import { buildQuestItems, fullerRedirect, itemNameIndex, itemSpellingFix } from '../scripts/sources/questItemPack'
 import { buildQuestNpcs, npcSpellingFixes } from '../scripts/sources/questNpcPack'
 import { buildQuestNames } from '../scripts/sources/questNames'
 import { buildQuestPack, ITEM_WHERE_FILE, nameFold, nameIndexes, nearNames, withFixedNames } from '../scripts/sources/questPack'
@@ -28,6 +28,7 @@ import type { QuestGraph } from '../src/shared/quests/questGraphTypes'
 import { questItemShownName, questNodeItems, questShownNames, questTextParts } from '../src/shared/quests/questItemCard'
 import { questOldSteps } from '../src/shared/quests/questGraphView'
 import { questFocus } from '../src/shared/quests/questFocus'
+import { givenLabel } from '../src/shared/quests/questText'
 import { questTickKey } from '../src/shared/quests/questProgressStore'
 import type { QuestPackIndexes } from '../src/shared/quests/questPackCodec'
 import { readQuestPackInputs } from '../scripts/sources/questPackInputs'
@@ -246,6 +247,56 @@ function withRealNames(line: string, named: readonly string[], items: QuestPackI
   return out.replace(/\uE000(\d+)\uE001/g, (_m, i: string) => marks[Number(i)] ?? '')
 }
 
+/** A "Give A + A ×2 + B to X" line with one item said twice written as givenLabel says it: "Give A ×3 + B to X". */
+function mergedGive(line: string): string {
+  const m = /^(Give )(.+)( to .+)$/.exec(line)
+  if (m === null) return line
+  const parts: { name: string; count: number }[] = []
+  for (const part of m[2].split(' + ')) {
+    const x = /^(.*?)(?: ×(\d+))?$/.exec(part)
+    const name = x?.[1] ?? part
+    const count = Number(x?.[2] ?? '1')
+    const had = parts.find((p) => p.name.toLowerCase() === name.toLowerCase())
+    if (had === undefined) parts.push({ name, count })
+    else had.count += count
+  }
+  return m[1] + parts.map((p) => p.name + (p.count > 1 ? ` ×${String(p.count)}` : '')).join(' + ') + m[3]
+}
+
+test('one item the page names twice in a give is said once, its counts summed', () => {
+  const items = { 'A Froglok Head': { sources: [], page: 'Froglok Head', realName: true as const }, 'Froglok Head': { sources: [] } }
+  const n = { gives: [{ item: 'A Froglok Head' }, { item: 'Froglok Head' }, { item: "Soldier's Pike" }] }
+  assert.equal(givenLabel(n, true, items), "Froglok Head ×2 + Soldier's Pike")
+  assert.equal(givenLabel(n, false, items), "Froglok Head + Soldier's Pike")
+  // two items that only look alike on the page stay two
+  assert.equal(givenLabel({ gives: [{ item: 'Froglok Head' }, { item: 'Froglok Head Plans' }] }, true, items), 'Froglok Head + Froglok Head Plans')
+})
+
+test('a redirect names its target only when it is the same item spelled fuller', () => {
+  // owner via the coordinator, 2026-12-05: "enchanted platinum" -> Enchanted Platinum Bar, never Large Bronze Bracers -> Bronze Bracers
+  const items = {
+    'enchanted platinum bar': { page: 'Enchanted Platinum Bar', name: 'Enchanted Platinum Bar' },
+    'bronze bracers': { page: 'Bronze Bracers', name: 'Bronze Bracers' },
+    'a copper key': { page: 'A Copper Key', name: 'A Copper Key' },
+    'jade chokidai prod (nerfed)': { page: 'Jade Chokidai Prod (nerfed)' }
+  }
+  const redirects = [
+    { from: 'enchanted platinum', to: 'Enchanted Platinum Bar' },
+    { from: 'Large Bronze Bracers', to: 'Bronze Bracers' },
+    { from: 'Copper Key', to: 'A Copper Key' },
+    { from: 'Jade Chokidai Prod', to: 'Jade Chokidai Prod (nerfed)' }
+  ]
+  const names = buildQuestNames({ itemTitles: [], items, mobs: [], redirects, questPages: [] })
+  const out = buildQuestItems({ quests: [{ name: 'Q', page: 'Q', requiredItems: redirects.map((r) => r.from) }], details: {}, items, mobs: [], where: { note: '', pages: 0, soldBy: {}, ground: {} }, names })
+  assert.equal(questItemShownName('enchanted platinum', out['enchanted platinum']), 'Enchanted Platinum Bar')
+  // another size, only re-spelt, a page title with a bracket: as the page writes it, and no page to show
+  for (const n of ['Large Bronze Bracers', 'Copper Key', 'Jade Chokidai Prod']) {
+    assert.equal(questItemShownName(n, out[n]), n, n)
+    assert.equal(out[n].realName, undefined, n)
+  }
+  assert.equal(fullerRedirect(items, names, 'Large Bronze Bracers', items['bronze bracers']), undefined)
+})
+
 test('real files: every item the pack found one record for is shown by it, never a #fragment link', () => {
   const { shown } = realPack()
   for (const [name, info] of Object.entries(shown.items)) {
@@ -285,10 +336,17 @@ test("real files: an item is SHOWN by its real name, and no step id, node key or
       const named = [...new Set([...questNodeItems(was), ...was.kids.flatMap((k) => questNodeItems(must(before.byKey, k)))])]
       assert.ok(named.some((s) => spelt.includes(s)), `${page}: ${was.lines[1]} -> ${n.lines[1]}`)
       assert.equal(n.lines[1], withRealNames(was.lines[1], named, shown.items), page)
-      assert.equal(n.verb, withRealNames(was.verb, named, shown.items), page)
+      // one item the page names twice in a give is said once, counted (owner via the coordinator, 2026-12-05)
+      assert.equal(n.verb, mergedGive(withRealNames(was.verb, named, shown.items)), page)
     }
     // the step panel's focus block and the overlay card's Turn in line name the item the same way
-    const inputs = after.nodes.flatMap((n) => questFocus(n, { byKey: after.byKey, standings: {}, items: shown.items }).inputs)
+    const focuses = after.nodes.map((n) => questFocus(n, { byKey: after.byKey, standings: {}, items: shown.items }))
+    // never one item listed twice in a Turn in (two of the page's names for it are one input, counted)
+    for (const f of focuses) {
+      const bare = f.inputs.filter((i) => i.item !== undefined).map((i) => i.name.replace(/ ×[0-9]+$/, '').toLowerCase())
+      assert.equal(new Set(bare).size, bare.length, `${page}: ${f.inputs.map((i) => i.name).join(', ')}`)
+    }
+    const inputs = focuses.flatMap((f) => f.inputs)
     for (const i of inputs.filter((x) => x.item !== undefined && shown.items[x.item]?.realName === true)) {
       focused++
       assert.ok(i.name.startsWith(questItemShownName(i.item ?? '', shown.items[i.item ?? ''])), `${page}: ${i.name}`)

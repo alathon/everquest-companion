@@ -9,11 +9,9 @@
 // Then tiles, then the Graph / List row with the heading and the hidden-steps line, then the graph or
 // the list with nothing between. The same on a quest page.
 //
-// WIKI GUIDE (owner, 2026-12-05; a quest page only, `onOpenGuide`): SECONDARY ("Guide needs to be
-// optional they can read, I like my graph and tree list and map options"). Graph / List are the only
-// views; a quiet "Read full Wiki guide" link in the header, then "View on wiki" (owner, 2026-12-05; were "Wiki
-// guide" after "Wiki page ↗"), opens the page's own text, credited, in the tab's side panel (QuestWikiGuide.tsx),
-// so the graph or the list stays on screen beside it.
+// WIKI GUIDE (owner, 2026-12-05): SECONDARY ("Guide needs to be optional they can read, I like my graph and
+// tree list and map options"). Graph / List are the only views; "Read full Wiki guide · View on wiki" sit ONCE,
+// in the quest page's header (QuestPage.tsx; this header's copy went, owner via the coordinator 2026-12-05).
 //
 // PAGE STATE (Back / Forward restores it): `open` (expanded sub-quests and recipes), `mode` (absent
 // = the width decides: the graph at normal width, the list when narrow, the only view on a phone) and
@@ -41,7 +39,6 @@ import { QuestGraphChart } from './QuestGraphChart'
 import { QuestStepList } from './QuestStepList'
 import { QuestGraphLegend } from './QuestGraphLegend'
 import { QuestModeToggles, QuestNextTiles, QuestOldSteps } from './QuestStepsParts'
-import { QuestWikiDoors } from './questUi'
 
 export interface QuestWhatToDoProps {
   title: string
@@ -54,8 +51,6 @@ export interface QuestWhatToDoProps {
   /** a short caution beside the step count ("May miss steps"), or '' (where the steps came from is
    *  said quietly at the foot of the quest page, plan D23) */
   caution?: string
-  /** the quest's wiki page, linked beside the step count */
-  wikiLink?: string
   /** a warning-tone note (the steps miss hand-ins the walkthrough names) */
   warnNote?: string
   /** said when steps were built from an item list only */
@@ -66,8 +61,6 @@ export interface QuestWhatToDoProps {
   onOpenQuest: (page: string) => void
   oldSteps?: readonly string[]
   onClearOld?: (key: string) => void
-  /** a quest page: open its Wiki guide in the side panel (owner, 2026-12-05: secondary); undefined on the plan */
-  onOpenGuide?: () => void
 }
 
 const dim = { color: 'text.secondary', fontSize: 12 }
@@ -201,8 +194,6 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
                 {p.caution}
               </Box>
             )}
-            {/* owner, 2026-12-05: "the button on the quest page needs to say "Read full Wiki guide" and next to it "View on wiki"" */}
-            <QuestWikiDoors onOpenGuide={p.onOpenGuide} wikiUrl={p.wikiLink} testId="quest-steps" lead />
           </Box>
         </Typography>
         <HiddenLine hidden={hidden} />

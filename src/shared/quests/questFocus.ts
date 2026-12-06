@@ -169,11 +169,30 @@ function inputOf(k: QuestGraphNode, count: number, item: string | undefined, ctx
   return { name, item, ...(count > 1 ? { count } : {}), tally: tallyOf(k, item), done, ...(from === undefined ? {} : { from }) }
 }
 
+/** Rows naming ONE item by two of the page's names (shown by the same real name: `A Froglok Head` and `Froglok
+ *  Head`) as one input: "Froglok Head ×2", their have / need summed, each "from" said once (owner, 2026-12-05). */
+function mergedInput(rows: readonly QuestBringRow[], ctx: QuestFocusCtx): QuestFocusInput {
+  const [k0, , item0] = rows[0]
+  if (rows.length === 1 || item0 === undefined) return inputOf(k0, rows[0][1], item0, ctx)
+  const count = rows.reduce((t, [, c]) => t + c, 0)
+  const need = rows.reduce((t, [k]) => t + k.need, 0)
+  const have = rows.reduce((t, [k, , item]) => t + Math.min(questYieldHave(k, item), k.need), 0)
+  const done = rows.every(([k, , item]) => questInputDone(k, item))
+  const from = [...new Set(done ? [] : rows.flatMap(([k, , item]) => (questInputDone(k, item) ? [] : (sourceOf(k, ctx) ?? []))))].join('; ')
+  return { name: shownItem(ctx.items, item0) + ` ×${String(count)}`, item: item0, count, tally: `${String(have)} of ${String(need)}`, done, ...(from === '' ? {} : { from }) }
+}
+
 /** What a step hands over (or a combine uses): its coin and `gives`; a combine with no `gives`, its item kids. */
 function handInputs(n: QuestGraphNode, ctx: QuestFocusCtx): QuestFocusInput[] {
   const { bring, first } = questBringSplit(n, ctx.byKey)
   const used = bring.length === 0 && n.kind === 'combine' ? first.filter(([k]) => k.item !== undefined) : bring
-  return used.map(([k, count, item]) => inputOf(k, count, item, ctx))
+  const groups = new Map<string, QuestBringRow[]>()
+  used.forEach((row, i) => {
+    const [k, , item] = row
+    const key = item === undefined || k.kind === 'coin' ? `#${String(i)}` : shownItem(ctx.items, item).toLowerCase()
+    groups.set(key, [...(groups.get(key) ?? []), row])
+  })
+  return [...groups.values()].map((rows) => mergedInput(rows, ctx))
 }
 
 /** Each output's "have of need" on an open step yielding several items (all of them its outputs). */

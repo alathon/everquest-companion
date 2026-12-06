@@ -141,7 +141,7 @@ async function dragEdge(page: Page, dx: number): Promise<void> {
 }
 
 async function openGuide(page: Page): Promise<boolean> {
-  await page.click('[data-testid="quest-steps-guide"]')
+  await page.click('[data-testid="quests-guide"]')
   return page.waitForSelector('[data-testid="quests-panel"] [data-testid="quest-wiki-text"]', { timeout: 15_000 }).then(() => true).catch(() => false)
 }
 
@@ -150,14 +150,19 @@ const NO_FRAME: Frame = { mode: '', width: -1, left: -1, right: -1, bottom: -1, 
 const near = (a: number, b: number, tol: number): boolean => Math.abs(a - b) <= tol
 const frameNow = async (page: Page, ok: (f: Frame) => boolean = () => true): Promise<Frame> => (await settle(() => frame(page), (f) => f !== null && ok(f), { timeoutMs: 5_000 })) ?? NO_FRAME
 
-/** The steps header: "Read full Wiki guide", then "View on wiki". */
+/** The quest page header: "Read full Wiki guide", then "View on wiki", once (the steps header has none). */
 async function checkDoors(page: Page): Promise<void> {
   const doors = await page.evaluate(() => {
-    const guide = document.querySelector('[data-testid="quest-steps-guide"]')
-    const wiki = document.querySelector('[data-testid="quest-steps-wiki"]')
-    return { guide: guide?.textContent, wiki: wiki?.textContent, order: guide !== null && wiki !== null && (guide.compareDocumentPosition(wiki) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0 }
+    const guide = document.querySelector('[data-testid="quests-guide"]')
+    const wiki = document.querySelector('[data-testid="quests-wiki"]')
+    return {
+      guide: guide?.textContent,
+      wiki: wiki?.textContent,
+      order: guide !== null && wiki !== null && (guide.compareDocumentPosition(wiki) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+      steps: document.querySelector('[data-testid="quest-steps-guide"], [data-testid="quest-steps-wiki"]') !== null
+    }
   })
-  check('the steps header reads "Read full Wiki guide" and next to it "View on wiki"', doors.guide === 'Read full Wiki guide' && doors.wiki === 'View on wiki' && doors.order, JSON.stringify(doors))
+  check('the quest page header reads "Read full Wiki guide" and next to it "View on wiki", once', doors.guide === 'Read full Wiki guide' && doors.wiki === 'View on wiki' && doors.order && !doors.steps, JSON.stringify(doors))
 }
 
 /** Default on the right at its old width; its edge dragged wider, and the width kept for the next opening. */
@@ -217,4 +222,62 @@ export async function stepRealNames(page: Page): Promise<void> {
   check("the step says Stald's Badge, never the bare word", text.includes("Stald's Badge") && !/\bbadge\b/.test(text), text)
   await page.mouse.move(0, 0)
   await shoot(page, 'real-names', '[data-testid="quest-graph"]')
+}
+
+/** Needs already met are one "and N met" line whose hover names them (Armor of Ro Quests meets some with the fixture). */
+export async function stepMetNeeds(page: Page): Promise<void> {
+  if (!check('Armor of Ro Quests opens', await openQuest(page, 'Armor of Ro Quests'))) return
+  await openFold(page, 'quests-factions')
+  const m = await page.evaluate(() => {
+    const root = document.querySelector('[data-testid="quests-factions"]')
+    return {
+      met: Number(root?.querySelector('[data-testid="quest-faction-met"]')?.getAttribute('data-count') ?? '0'),
+      text: root?.querySelector('[data-testid="quest-faction-met"]')?.textContent ?? '',
+      listedMet: root?.querySelectorAll('[data-testid="quest-faction-needs-section"] [data-testid="quests-gate"][data-met="true"]').length ?? -1,
+      listed: root?.querySelectorAll('[data-testid="quest-faction-needs-section"] [data-testid="quests-gate"]').length ?? -1
+    }
+  })
+  check('a need already met is not listed; one "and N met" line stands for them', m.met > 0 && m.listedMet === 0 && m.text.includes(`${String(m.met)} met`), JSON.stringify(m))
+  await page.hover('[data-testid="quest-faction-met"]')
+  const lines = await settle(() => page.evaluate(() => document.querySelectorAll('[data-testid="quest-faction-met-list"] > div').length), (n) => n > 0, { timeoutMs: 5_000 })
+  check('its hover names each met need', lines === m.met, `${String(lines)} of ${String(m.met)}`)
+  await shoot(page, 'met-needs', '[data-testid="quests-page"]')
+  await page.mouse.move(0, 0)
+}
+
+/** A redirect to the same item spelled fuller shows the fuller name (Shield of the Devout: Enchanted Platinum Bar). */
+export async function stepFullerRedirect(page: Page): Promise<void> {
+  if (!check('Shield of the Devout Quest opens', await openQuest(page, 'Shield of the Devout Quest'))) return
+  const text = await settle(() => page.evaluate((s) => [...document.querySelectorAll(s)].map((n) => n.textContent ?? '').join(' | '), NODE), (t) => t !== '', { timeoutMs: 15_000 })
+  check('the step says Enchanted Platinum Bar, never the short "enchanted platinum"', text.includes('Enchanted Platinum Bar') && !text.includes('enchanted platinum'), text)
+  await page.mouse.move(0, 0)
+  await shoot(page, 'fuller-redirect', '[data-testid="quest-graph"]')
+}
+
+/** Tick Kunark in Preferences > Expansions (the throwaway profile): the banner turns to its launch words, and the
+ *  Kunark quests list. Then Warrior Pike Quests: one item the page names twice in a give reads "Froglok Head ×2". */
+export async function stepKunarkGiveMerge(page: Page): Promise<void> {
+  await page.click('[data-testid="nav-preferences"]', { timeout: 30_000 })
+  await page.click('[data-testid="prefs-rail-expansions"]', { timeout: 20_000 })
+  const box = '[data-testid="pref-expansion-kunark"] input[type="checkbox"]'
+  await page.waitForSelector(box, { timeout: 20_000 })
+  if (!(await page.isChecked(box))) await page.click(box)
+  await page.click('[data-testid="nav-quests"]', { timeout: 30_000 })
+  await toList(page)
+  const phase = await settle(() => page.evaluate(() => document.querySelector('[data-testid="quests-epics-banner"]')?.getAttribute('data-phase') ?? ''), (p) => p !== '', { timeoutMs: 10_000 })
+  check('with Kunark in play the banner keeps the reminder, its own close not yet used', phase === 'after', phase)
+  await page.mouse.move(0, 0)
+  await shoot(page, 'epics-banner-after', '[data-testid="quests-browse"]')
+  if (!check('Warrior Pike Quests opens with Kunark in play', await openQuest(page, 'Warrior Pike Quests'))) return
+  // the turn-in to Warlord Hikyg (the List view's "Trooper Head Plans" row): its Turn in names the head once, counted
+  await page.click('[data-testid="quest-mode-list"]')
+  const row = page.locator('[data-testid="quest-list-row"]', { hasText: 'Trooper Head Plans' }).first()
+  if (!check('the turn-in to Warlord Hikyg is listed', await row.waitFor({ timeout: 15_000 }).then(() => true).catch(() => false))) return
+  await row.click()
+  const inputs = await settle(() => page.evaluate(() => [...document.querySelectorAll('[data-testid="quests-panel"] [data-testid="quest-focus-input"]')].map((e) => e.textContent ?? '')), (l) => l.length > 0, { timeoutMs: 5_000 })
+  check('the same item named twice in the give reads "Froglok Head ×2", listed once', inputs.filter((t) => t.includes('Froglok Head')).length === 1 && inputs.some((t) => t.includes('Froglok Head ×2')), inputs.join(' | '))
+  await page.mouse.move(0, 0)
+  await shoot(page, 'give-merge-panel', '[data-testid="quests-view"]')
+  await page.keyboard.press('Escape')
+  await page.click('[data-testid="quest-mode-graph"]')
 }
