@@ -118,6 +118,9 @@ function useOwnPets(again: number | undefined): OwnPet[] {
 const NO_ROWS: readonly CarryRow[] = []
 const NO_CASTS: readonly PetSpellCast[] = []
 
+/** Your pet summon casts, newest first (engine `pet_summons.rs`): the pet you run and its rank. */
+const petCastsOf = (who: CharacterSnap | null): readonly PetSpellCast[] => who?.petSpells ?? NO_CASTS
+
 /** The dump's rows, the pet's own items left out while the newest dump is a socket readout's (petSockets `withoutPetCopies`). */
 function usePetCarry(sheet: CharacterSheet | null, rec: PetSocketRecord | null, gear: PetGearRead | null): readonly CarryRow[] {
   const exportAt = sheet ? Date.parse(sheet.loadedAt) : null
@@ -143,11 +146,11 @@ export function usePets(): PetsData {
 
   const [typesRaw, setTypesRaw] = useRawPref('eq.pets.types')
   const picked = useMemo(() => sanitizePetTypes(parse(typesRaw)), [typesRaw])
-  const casts = who?.petSpells ?? NO_CASTS
+  const casts = petCastsOf(who)
   const types = picked ?? defaultPetTypes(mine, level, casts)
   const typesKey = types.join(',')
   const rankOf = useCallback((spell: string) => observedRankRow(ranks, spell)?.rank, [ranks])
-  const setup = useMemo(() => petSetup(typesKey ? (typesKey.split(',') as PetFamilyId[]) : [], mine, level, rankOf, casts), [typesKey, mine, level, rankOf, casts])
+  const setup = useMemo(() => petSetup(typesKey ? (typesKey.split(',') as PetFamilyId[]) : [], mine, level, { rankOf, casts }), [typesKey, mine, level, rankOf, casts])
   const [tank, setTank] = useBoolPref('eq.pets.tankMode', false)
   const [includeWorn, setIncludeWorn] = useBoolPref('eq.pets.includeWorn', false)
   return {

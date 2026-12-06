@@ -75,15 +75,22 @@ export interface PetSetup {
   petLevel: number | null
 }
 
+/** What the log saw of your pet spells: the observed rank number of a spell line (or undefined), and your pet summon casts. */
+export interface PetSpellsSeen {
+  rankOf: (spell: string) => number | undefined
+  casts?: readonly PetSpellCast[]
+}
+
 /**
- * Put the picks together. `rankOf` answers the observed rank number of a spell line, or undefined.
- * `casts` are your pet summon casts (engine `pet_summons.rs`): a picked pet you have summoned takes
+ * Put the picks together. `seen.rankOf` answers the observed rank number of a spell line, or
+ * undefined (a bare function is read as `rankOf`). `seen.casts` are your pet summon casts (engine `pet_summons.rs`): a picked pet you have summoned takes
  * the tier and rank of your newest summon of it, because the log's level is the loadout's LOWEST
  * class and says nothing of the pet class's (a shaman at 50 with another class at 23 read as a level
  * 23 Companion Spirit, not Frenzied Spirit X). Its level is capped at the higher of the log's
  * level and the spell's own level, since a class that casts the spell is at least that high.
  */
-export function petSetup(ids: readonly PetFamilyId[], mine: readonly ClassAbbr[], level: number | null, rankOf: (spell: string) => number | undefined, casts: readonly PetSpellCast[] = []): PetSetup {
+export function petSetup(ids: readonly PetFamilyId[], mine: readonly ClassAbbr[], level: number | null, seen: PetSpellsSeen | PetSpellsSeen['rankOf']): PetSetup {
+  const { rankOf, casts = [] } = typeof seen === 'function' ? { rankOf: seen } : seen
   const pets: PetRun[] = []
   const summoned = newestPetCasts(casts, mine)
   for (const id of ids) {

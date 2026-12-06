@@ -33,7 +33,7 @@ export interface PetFamily {
   who: ClassAbbr
   /** the pet's own classes: always WAR plus one */
   pair: readonly ClassAbbr[]
-  /** the pet casts spells (guide: "INT/WIS can increase their mana, if they cast spells"); no score counts mana (petScore.ts) */
+  /** the pet casts spells (guide: "INT/WIS can increase their mana, if they cast spells"; MEASURED.md "Pet spells and mana"); no score counts mana (petScore.ts) */
   casts: boolean
   /** the PET level it starts dual wielding (the guide's "Dual Wielding" list); null where the guide says "?" */
   dualWieldFrom: number | null
@@ -104,10 +104,12 @@ const FAMILIES: readonly Omit<PetFamily, 'dualWieldFrom'>[] = [
       [31, "Boltran's Animation", 28, 16, 30, 33], [37, "Aanya's Animation", 31, 17, 28, 49], [41, "Yegoreff's Animation", 34, 19, 28, 57], [48, "Kintaz's Animation", 39, 21, 28, 65]
     ])
   },
-  { id: 'magAir', name: 'Magician air', who: 'MAG', pair: ['WAR', 'MNK'], casts: false, tiers: elemental('Air') },
+  // Casting measured on Malkil's log, 2026-08 to 12 (MEASURED.md "Pet spells and mana"): air 0.5 casts a minute (Air Elemental
+  // Attack, a stun, no damage), earth 11 (3.3 Earth Elemental Attack plus ranger roots and fire), water 7.3 (Water Elemental Attack).
+  { id: 'magAir', name: 'Magician air', who: 'MAG', pair: ['WAR', 'MNK'], casts: true, tiers: elemental('Air') },
   { id: 'magEarth', name: 'Magician earth', who: 'MAG', pair: ['WAR', 'RNG'], casts: true, tiers: elemental('Earth') },
   { id: 'magFire', name: 'Magician fire', who: 'MAG', pair: ['WAR', 'WIZ'], casts: true, tiers: elemental('Fire') },
-  { id: 'magWater', name: 'Magician water', who: 'MAG', pair: ['WAR', 'ROG'], casts: false, tiers: elemental('Water') },
+  { id: 'magWater', name: 'Magician water', who: 'MAG', pair: ['WAR', 'ROG'], casts: true, tiers: elemental('Water') },
   {
     id: 'magMonster', name: 'Magician monster', who: 'MAG', pair: ['WAR', 'BER'], casts: false,
     tiers: tiers([[30, 'Monster Summoning I', 29, 15, 30, 33], [50, 'Monster Summoning II', 41, 21, 28, 65]])

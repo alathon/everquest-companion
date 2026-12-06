@@ -47,7 +47,7 @@ test('A SUMMON SETS THE TIER, RANK AND LEVEL WHEN THE LOG STATES A LOWER CLASS',
   const casts = [at('Frenzied Spirit X', 1)]
   const before = petSetup(['shm'], ['WAR', 'MNK', 'SHM'], 23, noRank)
   assert.equal(before.pets[0].tier.spell, 'Companion Spirit', 'the level rule alone: a level 23 guess')
-  const s = petSetup(['shm'], ['WAR', 'MNK', 'SHM'], 23, noRank, casts)
+  const s = petSetup(['shm'], ['WAR', 'MNK', 'SHM'], 23, { rankOf: noRank, casts })
   const p = s.pets[0]
   assert.equal(p.tier.spell, 'Frenzied Spirit')
   assert.equal(p.rank, 10)
@@ -56,11 +56,11 @@ test('A SUMMON SETS THE TIER, RANK AND LEVEL WHEN THE LOG STATES A LOWER CLASS',
   assert.equal(p.level, 45, 'capped at the spell level, the least the shaman can be')
   assert.equal(s.ctx.baseHit, 40, 'fist 20 x (1 + 10/10)')
   assert.equal(s.ctx.dw, 0.55)
-  assert.equal(petSetup(['shm'], ['WAR', 'MNK', 'SHM'], 50, noRank, casts).pets[0].level, 46, 'at 50: 36 + 10')
+  assert.equal(petSetup(['shm'], ['WAR', 'MNK', 'SHM'], 50, { rankOf: noRank, casts }).pets[0].level, 46, 'at 50: 36 + 10')
 })
 
 test('AN UNRANKED SUMMON IS SEEN AT RANK 0, SO "RANK NOT SEEN" GOES', () => {
-  const s = petSetup(['magAir'], ['WIZ', 'MAG', 'DRU'], 27, noRank, [at('Lesser Summoning: Air', 1)])
+  const s = petSetup(['magAir'], ['WIZ', 'MAG', 'DRU'], 27, { rankOf: noRank, casts: [at('Lesser Summoning: Air', 1)] })
   const p = s.pets[0]
   assert.equal(p.tier.spell, 'Lesser Summoning: Air', 'what was cast, not the level-27 tier')
   assert.equal(p.rank, 0)
