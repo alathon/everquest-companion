@@ -25,7 +25,10 @@ import { QuestBrowse } from './QuestBrowse'
 import { QuestNavRow } from './QuestNavRow'
 import { QuestPage } from './QuestPage'
 import { QuestPlanPage } from './QuestPlanPage'
-import { QuestSidePanel, type QuestPanelTarget } from './QuestSidePanel'
+import { QuestSidePanel, questDockKind, type QuestPanelTarget } from './QuestSidePanel'
+import { useQuestViewPrefs } from './questViewPrefs'
+import { useDockWide } from '../../lib/DockPanel'
+import { dockRoom } from '@shared/dockPanel'
 import { useQuestData, type QuestTabData } from './questData'
 import { useRouteGraph, type RouteGraph } from './questGraphHooks'
 import { BROWSE, type QuestSnapshot } from './questHistory'
@@ -276,7 +279,11 @@ export default function QuestsView(props: QuestsViewProps): JSX.Element {
     setFullItem(null)
   }, [route])
   const nameOf = (s: QuestSnapshot): string => (s.route.kind === 'quest' ? (data.byPage.get(s.route.page)?.name ?? s.route.page) : s.route.kind === 'plan' ? 'Plan' : 'Quests')
-  const panelView = useMemo(() => ({ nodeKey: panel?.kind === 'node' ? panel.name : null, open: panel !== null }), [panel])
+  // the room the graph leaves on its right: the panel's width as the player left it, docked on the right only
+  const dock = useQuestViewPrefs().dock
+  const wide = useDockWide()
+  const room = panel === null ? 0 : dockRoom(dock[questDockKind(panel.kind)], wide, window.innerWidth)
+  const panelView = useMemo(() => ({ nodeKey: panel?.kind === 'node' ? panel.name : null, open: panel !== null, room }), [panel, room])
   const { progress, setTick, loading, evidence } = prog
   const items = data.items
   const stepView = useMemo(() => ({ ticks: progress.ticks, full: ticksFull(progress), loading, setTick, evidence, items }), [progress, loading, setTick, evidence, items])

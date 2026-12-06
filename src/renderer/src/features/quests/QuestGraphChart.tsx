@@ -21,7 +21,7 @@ import { QuestGraphBubbles } from './QuestGraphBubbles'
 import { QuestGraphNodeBox } from './QuestGraphNode'
 import { useQuestMarkColors } from './questMarkColors'
 import { useGraphMarks } from './questMarksUi'
-import { QUEST_PANEL_ROOM, useQuestPanelView } from './questPanelContext'
+import { useQuestPanelView } from './questPanelContext'
 
 export interface QuestGraphChartProps {
   graph: QuestGraph
@@ -127,16 +127,16 @@ function MoreBox({ u, colors: c, onExpand }: { u: QuestLayoutUsed; colors: Quest
 }
 
 /** On a panel opening on a node, scroll the pane so that node sits left of the panel. */
-function useKeepInView(pane: RefObject<HTMLDivElement | null>, lay: QuestLayout, nodeKey: string | null): void {
+function useKeepInView(pane: RefObject<HTMLDivElement | null>, lay: QuestLayout, nodeKey: string | null, room: number): void {
   useEffect(() => {
     const el = pane.current
     const box = nodeKey === null ? undefined : lay.byKey.get(nodeKey)
     if (el === null || box === undefined) return
     const r = el.getBoundingClientRect()
-    const wide = window.innerWidth >= 600
-    const panelLeft = wide ? window.innerWidth - QUEST_PANEL_ROOM : Number.POSITIVE_INFINITY
+    // only a panel docked on the right covers the pane's right side (below or full width: room 0)
+    const panelLeft = room > 0 ? window.innerWidth - room : Number.POSITIVE_INFINITY
     el.scrollLeft = scrollToShow({ boxX: box.x, boxW: box.w, scrollLeft: el.scrollLeft, paneLeft: r.left, paneRight: r.right, panelLeft })
-  }, [pane, lay, nodeKey])
+  }, [pane, lay, nodeKey, room])
 }
 
 export const QuestGraphChart = memo(function QuestGraphChart(p: QuestGraphChartProps): JSX.Element {
@@ -147,9 +147,9 @@ export const QuestGraphChart = memo(function QuestGraphChart(p: QuestGraphChartP
   const panel = useQuestPanelView()
   const marks = useGraphMarks(graph)
   const markColors = useQuestMarkColors()
-  useKeepInView(pane, lay, panel.nodeKey)
-  // with the panel open, room on the right so the last column can scroll clear of it
-  const room = panel.open && lay.width > width - QUEST_PANEL_ROOM ? QUEST_PANEL_ROOM : 0
+  useKeepInView(pane, lay, panel.nodeKey, panel.room)
+  // with the panel open on the right, room so the last column can scroll clear of it (its width as dragged)
+  const room = panel.open && panel.room > 0 && lay.width > width - panel.room ? panel.room : 0
   return (
     <Box ref={pane} data-testid="quest-graph" sx={{ overflowX: 'auto', overflowY: 'hidden', border: 1, borderColor: 'divider', borderRadius: 2, bgcolor: c.ground }}>
       <Box sx={{ position: 'relative', width: lay.width + room, height: lay.height }}>

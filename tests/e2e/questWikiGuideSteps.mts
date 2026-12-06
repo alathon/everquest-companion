@@ -1,7 +1,7 @@
 // A step of tests/e2e/quests.e2e.mts (owner, 2026-12-05: "please add in a button or tab or section a user can
 // see the wiki guide"; Malkil: "as long as it's attributed"; then the owner: "Guide needs to be optional they
 // can read, I like my graph and tree list and map options ... just not the primary thing"). Graph / List stay
-// the only views; the quiet "Wiki guide" link beside "Wiki page ↗" opens the page's own text in the tab's side
+// the only views; the quiet "Read full Wiki guide" link beside "View on wiki" opens the page's own text in the tab's side
 // panel, the graph still on screen beside it, under its credit line (page, revision, contributors, licence
 // deed); a catalog quest named in the text opens that quest, Back returns with the guide open again, and Esc
 // closes it with the graph untouched. WIRING ONLY: the converter is tests/wikiText.test.mts, the shipped
@@ -87,7 +87,7 @@ export async function stepWikiGuide(page: Page): Promise<void> {
     link: document.querySelector('[data-testid="quest-steps-count"] [data-testid="quest-steps-guide"]') !== null,
     wiki: document.querySelector('[data-testid="quest-steps-count"] [data-testid="quest-steps-wiki"]') !== null
   }))
-  check('no Wiki guide chip among the views; a quiet "Wiki guide" link sits beside "Wiki page"', !bar.chip && bar.link && bar.wiki, JSON.stringify(bar))
+  check('no Wiki guide chip among the views; a quiet "Read full Wiki guide" link sits beside "View on wiki"', !bar.chip && bar.link && bar.wiki, JSON.stringify(bar))
   await page.mouse.move(0, 0)
   await shoot(page, 'quest-guide-link')
   await page.click('[data-testid="quest-steps-guide"]')

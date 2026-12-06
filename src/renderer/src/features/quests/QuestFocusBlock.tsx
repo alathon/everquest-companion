@@ -257,7 +257,7 @@ export interface QuestFocusBlockProps {
 
 export function QuestFocusBlock({ n, graph, standings, data, links, done }: QuestFocusBlockProps): JSX.Element {
   const m = useQuestMarkColors()
-  const f = questFocus(n, { byKey: graph.byKey, standings, npcs: data.npcs, details: data.details, questName: (page) => data.byPage.get(page)?.name })
+  const f = questFocus(n, { byKey: graph.byKey, standings, npcs: data.npcs, details: data.details, questName: (page) => data.byPage.get(page)?.name, items: data.items })
   const b: FocusProps = { f, n, data, links }
   return (
     <Box

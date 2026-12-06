@@ -277,13 +277,13 @@ export function killDrop(mobs: readonly Pick<MobEntry, 'drops'>[], name: string)
  * The record a name stands for: `findItem`'s spellings, else the one record questResolve.ts's loose
  * steps find (a leading article, a plural: `bandage` is `Bandages`; a misspelling), else a reader's
  * accepted misspelling claim (`fixed`), else the one drop of the mob a step loots it off (`killDrop`).
- * `loose` is the page to link then.
+ * `loose` is the page to link then, and the item's real name (`QuestItemInfo.realName`).
  */
-function recordFor(l: Lookups, name: string, lootedOff: ReadonlySet<string> | undefined): { rec?: ItemRecord; loose?: string; misspelt?: true } {
+function recordFor(l: Lookups, name: string, lootedOff: ReadonlySet<string> | undefined): { rec?: ItemRecord; loose?: string } {
   const rec = findItem(l.src.items, l.src.names, name)
   if (rec) return { rec }
   const r = l.byName.resolve(name)
-  if (r?.value !== undefined && LOOSE_STEPS.has(r.step)) return { rec: l.src.items[r.value], loose: itemRecordName(l.src.items, r.value), ...(r.step === 'spelling' ? { misspelt: true as const } : {}) }
+  if (r?.value !== undefined && LOOSE_STEPS.has(r.step)) return { rec: l.src.items[r.value], loose: itemRecordName(l.src.items, r.value) }
   const claimed = r?.value === undefined ? claimedRecord(l, name) : undefined
   if (claimed) return claimed
   return r === undefined && lootedOff !== undefined ? droppedRecord(l, name, lootedOff) : {}
@@ -298,11 +298,11 @@ function droppedRecord(l: Lookups, name: string, lootedOff: ReadonlySet<string>)
 }
 
 /** A reader's accepted claim for a name no step finds (`fixed`): the record it means, linked by its page. */
-function claimedRecord(l: Lookups, name: string): { rec?: ItemRecord; loose: string; misspelt: true } | undefined {
+function claimedRecord(l: Lookups, name: string): { rec?: ItemRecord; loose: string } | undefined {
   const claimed = l.src.fixed?.get(titleKey(name))
   if (claimed === undefined) return undefined
   const fix = findItem(l.src.items, l.src.names, claimed)
-  return { rec: fix, loose: fix?.page ?? fix?.name ?? claimed, misspelt: true }
+  return { rec: fix, loose: fix?.page ?? fix?.name ?? claimed }
 }
 
 /** The rows, at most `cap` a kind in the fixed order, and a kind's real total where rows were left out. */
@@ -319,22 +319,23 @@ function sourcesOf(byKind: Record<QuestItemSourceKind, Rows>, cap: number): Ques
 
 function infoFor(l: Lookups, name: string, named: Named, cap: number): QuestItemInfo {
   const usedBy = named.usedBy.get(name) ?? new Set<string>()
-  const { rec, loose, misspelt } = recordFor(l, name, named.lootedOff.get(name))
+  const { rec, loose } = recordFor(l, name, named.lootedOff.get(name))
   // The rows are the record's: an item found by a loose spelling is looked up under its own name.
   const info = sourcesOf(rowsByKind(l, loose ?? name, rec), cap)
   if (usedBy.size > 0) info.usedBy = [...usedBy].sort(byCodeUnit)
   if (!rec && !l.src.names.isItem(name) && !(loose !== undefined && l.src.names.isItem(loose))) info.noPage = true
-  notePage(info, name, info.noPage ? undefined : (loose ?? linkPage(l, name, rec)), misspelt)
+  notePage(info, name, info.noPage ? undefined : (loose ?? linkPage(l, name, rec)), loose !== undefined)
   return rec ? { ...info, ...pageFacts(rec) } : info
 }
 
-/** The page to link when the name is no page title; a misspelling (the spelling step, a reader's claim) is
- *  also SHOWN by it, while a plural, an article or a bare word keeps the page's words (owner, 2026-12-05;
- *  questItemShownName). */
-function notePage(info: QuestItemInfo, name: string, page: string | undefined, misspelt: true | undefined): void {
+/** The page to link when the name is no page title. One record found by `recordFor` (a misspelling, a
+ *  plural, an article, a bare kill-drop word, a reader's claim) is the item's REAL NAME and is SHOWN in the
+ *  quest's words' place (owner, 2026-12-05: "I prefer the REAL item names, and not shortcuts";
+ *  questItemShownName); a `#fragment` link only links (its page may be another item's). */
+function notePage(info: QuestItemInfo, name: string, page: string | undefined, real: boolean): void {
   if (page === undefined || page === name) return
   info.page = page
-  if (misspelt === true) info.misspelt = true
+  if (real) info.realName = true
 }
 
 /** A link with a #fragment is no page title: the page it lands on, for the link. Undefined for a page title. */
