@@ -137,8 +137,11 @@ pub struct Step {
     from: Option<(String, usize)>,
 }
 
+/// The published row leaves `lines` out at one. A checkpoint (`crate::persist`) always writes it:
+/// an absent count reads back as 0, not the 1 a step starts at, and the next task line of the
+/// same second would then make it 1 where a full read makes it 2.
 fn one_or_less(n: &u32) -> bool {
-    *n <= 1
+    *n <= 1 && !crate::persist::persisting()
 }
 
 /// A step as served: its fields and its whole talk, borrowed rather than cloned.
