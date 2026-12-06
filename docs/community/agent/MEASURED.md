@@ -1179,7 +1179,7 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
 - An item first seen in the inventory export cannot be placed: the export's time is when
   `/outputfile` ran, not when the item came. Such rows get no giver.
 
-## Pet melee (2026-12-05, the owner's log, Nov 20 to Dec 5, and the Oct 25 to Nov 20 archive)
+## Pet melee (2026-12-05, the owner's log, Nov 20 to Dec 5, the Oct 25 to Nov 20 archive, and his two Wu fists on the pet that afternoon)
 
 - **A weapon hit carries the pet's fist.** Frenzied Spirit X (fist 20 x 2 = 40, bonus damage +11,
   the Pet Guide's row) wearing Fangol +10 (2H Slashing, 58/35, ratio 1.657): its slashes run on an
@@ -1192,12 +1192,40 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   shows `slashes`, `bashes` and a few `kicks` / `backstabs` (plus `tries to` misses): about 13,000
   and 25,000 swings, not one `hits`, `strikes` or `punches` from a bare hand. The owner's own
   hand-to-hand swings print `You strike`, so a fist off hand would show.
-- **Not seen: a pet with two one-hand weapons.** The score takes each off-hand swing as a full hit
-  (fist + ratio x 28), `dw` of them per main-hand swing (the guide's Dual Wield column, 55% for
-  Frenzied Spirit); no log of the owner's has a dual-wielding pet. The plan's "Open tests" has the
-  check. Whether a pet with ONE one-hand weapon swings a bare off hand is also not seen (the score
-  says no).
+- **Each off-hand swing is a full hit, fist included (measured 2026-12-05).** The owner gave Garer
+  (Frenzied Spirit X, pet 46) his two Wu's Fist of Mastery +10 (Hand to Hand, 32/22, ratio 1.4545)
+  for about half an hour; no give line and no `/pet inventory check` in that window, so the stretch is
+  read off the swings: the last Fangol slash before it is Dec 05 00:23, the check at 00:44:20 still
+  lists Fangol +10, the first fist swing is 14:48:07, the last 15:15:18, and Fangol's 11-point ladder
+  is back from 15:15:58 (220 and 231 on Lord Grimrot at 15:21). Mobs: North and South Karana druids,
+  guards, skeletons, elephants, aviaks, Quillmane (low level, so most full hits land on the top rung).
+  - North Karana, 14:48:07 to 14:50:50: every round is main hand first, `slashes`, then off hand,
+    `claws` (14:48:07: slashes 173, slashes 173, claws 173). 28 main-hand swings (22 hits, top 173,
+    13 at 173) and 16 off-hand swings (15 hits; 10 not finishing blows, median 149, top 173, 4 at 173).
+    Off hand per main hand: 16 / 28 = 0.57 (the guide's Dual Wield 55%).
+  - Both hands' hits sit on one ladder, 11 + 8.1 k (43, 60, 84, 92, 100, 108, 116, 149, 165, 173),
+    which is the Wu's: 173 = bonus 11 + 2 x (40 fist + 41 weapon, 1.4545 x 28 = 40.7). Without the
+    fist an off-hand hit would top out at 11 + 2 x 41 = 93; Fangol's ladder (11 + 11 k, top 231) fits
+    none of them, so the main hand `slashes` were Wu hits too (the main hand kept the verb of the
+    weapon it held before, it seems, until the zone).
+  - South Karana, 14:52:31 to 15:15:18 (after zoning at 14:51): every hand swing prints `claws`.
+    132 swings (102 hits, 30 misses), top 173 (37 of 59 non-finishing hits at 173).
+  - Hand swings per round the target lived through: 2.37 with the fists (38 rounds, A and B), 1.48
+    with Fangol (Garer, Dec 04, 148 rounds): 1.60 times, where one main hand plus 55% off hand gives
+    1.55. A finishing blow prints only what the mob had left (`claws ... for 2`), so the tops and
+    medians leave them out.
+  - Whether a pet with ONE one-hand weapon swings a bare off hand is still not seen (the score says no).
+- **Cleave: an extra attack at the main hand's damage, not in the score.** The owner's pets `cleave`
+  (and `tries to cleave`) beside their weapon swings: with Fangol 6,147 cleave hits per 18,717 slash
+  hits (0.33, live log, Nov 20 to Dec 5), top 231 like the slashes; with the Wu fists 28 cleave hits
+  per about 90 main-hand hits (0.31), top 173 like the fists. So a cleave is worth one more main-hand
+  hit about a third of the time, which favours a big main hand: counted, Fangol's round would be
+  1.33 x (40 + 70.4) = 146.8 and the Wu pair's 1.33 x 80.7 + 0.55 x 80.7 = 151.7 (3% apart, not
+  the score's 13%). Seen from Oct 25 in the archive; earlier logs not checked.
 - Method: `grep -E "\] <pet> (hits|slashes|punches|strikes|crushes|pierces|kicks|bashes) "` per name
   from `<pet> says, 'My leader is Drywrought.'`, damage values counted per name. A name can be a
   group mate's pet another day (Xabantik, 2026-11-19, `strikes` and `hits` beside `slashes`: not the
-  owner's).
+  owner's). TRAP: the shaman spirit's hand-to-hand verb is `claws`, not `hits`, `strikes` or
+  `punches`, so a search for those found no fist swing; the owner's pet per day is also named by its
+  `<pet> told you, 'Attacking <mob> Master.'` tells. Of 264 (day, pet) pairs of the owner's across
+  every archive, only Garer on Dec 05 swings a fist.

@@ -31,7 +31,7 @@ export interface PetFamily {
   who: ClassAbbr
   /** the pet's own classes: always WAR plus one */
   pair: readonly ClassAbbr[]
-  /** the pet casts spells, so INT, WIS and mana count for it (guide: "INT/WIS can increase their mana, if they cast spells") */
+  /** the pet casts spells (guide: "INT/WIS can increase their mana, if they cast spells"); no score counts mana (petScore.ts) */
   casts: boolean
   /** the PET level it starts dual wielding (the guide's "Dual Wielding" list); null where the guide says "?" */
   dualWieldFrom: number | null
