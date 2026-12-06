@@ -19,6 +19,8 @@ src/renderer/src/data/eqlegends/mobs.json
 src/renderer/src/data/eqlegends/posky.json
 src/renderer/src/data/eqlegends/quests.json
 src/renderer/src/data/eqlegends/questReads.json
+# The spells whose own name ends in a numeral (eqlog names.rs; the app's spellKey.ts reads it too).
+src/shared/spellNumeralNames.json
 # Read by a cargo test only: the client spell file's column table, which the app's readers import.
 src/shared/spellsUsColumns.json
 # Read by the cargo tests only: the protocol schema and fixtures, and the shared log fixtures.

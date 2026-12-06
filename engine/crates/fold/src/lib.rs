@@ -32,6 +32,7 @@ pub use persisted_state::PersistedState;
 pub mod jsfn;
 pub mod jsmap;
 pub mod knowledge;
+pub mod landing_owners;
 pub mod level_duration;
 pub mod message_overlay;
 pub mod modules;

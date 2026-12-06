@@ -10,4 +10,6 @@ publish.workspace = true
 [dependencies]
 eqlog = { path = "../eqlog" }
 fold = { path = "../fold" }
+# The item catalog's click effects, which class detection withholds as production does (foldsink).
+knowledge = { path = "../knowledge" }
 serde_json.workspace = true

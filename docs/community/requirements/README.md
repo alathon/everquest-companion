@@ -24,6 +24,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 
 | File | Covers | Feature folder |
 | --- | --- | --- |
+| alert-presets.md | Alerts tab: the ready-made presets (Suggest alerts) and the migrations that move a stored copy | `alerts` |
 | alt-advancement.md | Alt. Advancement tab | `aa` |
 | auto-update-toggle.md | "Update automatically" switch in Preferences | `preferences` |
 | back-navigation.md | Back and Forward across tabs (mouse buttons, Alt+Left / Alt+Right): each tab put back as it was left; searches and filters kept by every door, with one Clear filters button | - (shell: `appRouting.ts`, `navOrigin.ts`, `lib/viewHistory.ts`) |

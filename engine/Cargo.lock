@@ -663,6 +663,7 @@ version = "0.1.0"
 dependencies = [
  "eqlog",
  "fold",
+ "knowledge",
  "serde_json",
 ]
 

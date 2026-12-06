@@ -94,7 +94,15 @@ fn oracle(log: &Path, bytes: &[u8], upto: Option<i64>) -> fold::Fold {
     let launch_ms = fold::epoch::launch_ms(parser.clock());
     let deps = fold::ClusterDeps {
         known_spell: db.keys().map(str::to_string).collect(),
-        spell_classes: fold::modules::combo::evidence::spell_class_index(db),
+        // foldsink's: the catalog's classes, less what an item clicks (class detection, 2026-12-06).
+        spell_classes: {
+            let mut index = fold::modules::combo::evidence::spell_class_index(db);
+            fold::modules::combo::evidence::withhold_item_clicks(
+                &mut index,
+                knowledge::shared().item_click_spells(),
+            );
+            index
+        },
         facts: fold::spell_facts::SpellFacts::project(db),
         launch_ms,
         construction_now_ms: now_ms(),

@@ -1081,9 +1081,23 @@ Traps
 - Measured: Malkil (RNG/WIZ/MAG) cast Ring of Lavastorm right after "You must be in a resting state to use
   the Port Ring." and 12 Druid circles; those alone opened a WIZ/MAG/DRU stretch after a RNG/WIZ/MAG /who.
   The owner (WAR/MNK/SHM) casts gates, rings and North Karana Portal; they made 4 stretches over-determined.
-- TRAP, open: other Rituals-tab utility spells (illusions, invisibility, levitation) still count. With the
-  ports gone, one of Malkil's low-level stretches between /who rows reads MAG/ENC from Illusion: Dark Elf and
-  Invisibility Versus Undead where the /who rows say WIZ/MAG. Which spells the tab carries is the owner's to say.
+- Since 2026-12-06 (owner: "illusion can be cast by MANY classes, and there are ITEMS that can cast things"),
+  branch `spells-classes-1205`: also withheld, by family (`spell_class_index`; an EMPTY index entry, which
+  `cast_candidates` reads before the ability table): an illusion (catalog `illusion` flag or an `Illusion:`
+  name), an invisibility (an effect starting `Invisibility` / `Improved Invisibility`, or type Invisibility;
+  not `See Invisible`), a levitation (`Levitate`), a family 4+ classes share (`SHARED_BY_MANY`), and a spell
+  an item CLICKS (`withhold_item_clicks`, fed by `knowledge::Corpus::item_click_spells` in `engined` foldsink
+  and in the parity runner; a proc or worn effect prints no cast line, so `Lifedraw` off a weapon still counts).
+- Why not every cast: EQ Legends prints no line on a loadout swap, so between two /who rows a class's own
+  spells (and stances, skills) are the only witness of one. The owner's history has 14 inferred stretches,
+  most of them real swaps (Lifedraw and Vampiric Embrace on WAR/SHD/MNK, Chaos Flux and Tashani on
+  WAR/MNK/ENC). Casts within 5 min of a /who row agree with it 98.4-99% of the time (owner 63 of 5,337,
+  Malkil 49 of 2,994 disagree); what is withheld now carries most of the disagreement (owner 34 of 1,158,
+  Malkil 41 of 1,051: Illusion: Dark Elf, Shrink, Pillage Enchantment, Bramblecoat), what is kept 29 of 4,179
+  and 8 of 1,943. Numbers per variant: requirements/class-detection.md, 2026-12-06 rows.
+- Measuring it: concatenate the archives and the live log into `eqlog_<Name>_<server>.all.txt` (the
+  parity runner reads the character from that name shape and refuses `eqlog_<Name>_<server>.txt` without the
+  middle part), `parity <file> --part combo`, and count stretches by slot provenance and `startAlso`.
 
 ## Observed-messages miner: what is never a spell message (2026-12-05, branch `malkil-audit-messages-1205`; requirements/buff-tracking.md)
 
@@ -1096,8 +1110,39 @@ Traps
   launch"). `buffFade` (`Your X spell has worn off[ of Y].`) is no longer fed to the miner.
 - Why the anchor rule did not keep them out: it needs one distinct spell in the 6 s window, and a nuker
   repeating one spell always has one. Malkil's six faction lines read as Mana Shock's landing 447 times each.
-- Open: a landing the catalog already names for another spell (a group-mate's "<mob> is rent by a savage
-  maw.") is still filed under your nuke and served "contradicts wiki" (~1,260 rows on Malkil's log).
+- Since 2026-12-06 (branch `spells-classes-1205`): a landing the catalog names for another spell is never
+  learned for your cast. `fold::landing_owners::landing_may_be` is the landing gate's join (a catalog
+  candidate equal to the cast's spell under `anchor_key`, or no catalog spell at all); the miner's intake
+  reads it over the event's candidates (`buff_landing::candidates_of`, `wear_off_candidates`), and
+  `aggregate` over `SpellFacts::message_owners`, the parser's own landing tables
+  (`eqlog::spelldb::LandingIndex`, built off the finished tables so the overlay's landing corrections are in
+  it, matched with the parser's `tail_target`). TRAP: do not build an owner table from the catalog ROWS;
+  `apply_overlay_corrections` writes the `cast_on_you` index only, so a row-built table disagrees with the
+  parser on every corrected message.
+
+## Spell names that end in a numeral (2026-12-06, branch `spells-classes-1205`; requirements/spell-upgrades.md)
+
+- The log's rules, from the owner's casts of 2026-12-05 and Malkil's history: a cast or merge prints the
+  spell's own name, plus the upgrade numeral once upgraded (`Cannibalize`, then `Cannibalize I` .. `V`); a
+  spell whose own name ends in a numeral gets a second one (`Yaulp II I`, `Burnout III X`, `Monster Summoning
+  II VI`); fade, block and memorize lines print the name alone (`Your Burnout III spell has worn off.`,
+  `(Blocked by Yaulp II.)`, Malkil memorizes `Burnout III` while holding it at X); an activated AA casts its
+  own numbered spell (`Cannibalization I`, `Frenzied Burnout I`; the client files `Cannibalization I` to
+  `XVIII` at class level 254).
+- `spellUpgrade` / `spell_upgrade` (shared/spellKey.ts, eqlog names.rs; fixture `upgrades` in
+  tests/fixtures/spell-key-parity.json): two numerals are spell + upgrade; one is the spell whole when
+  `src/shared/spellNumeralNames.json` holds the name (207: every spells.json name ending in I-X and every
+  `<X N>, when activated` AA text), else an upgrade. `spellUpgradeMerged`: a merge's last numeral is always the
+  upgrade (`create a new item: Yaulp II` is Yaulp at II). Observed ranks key by it (engine module and
+  `observedRankRow`); `normalizeObservedRanks` drops a saved cast half that may have been the numbered spell.
+- The family key (`spellCanonKey` / `spell_canon_key`) cuts every trailing rank word, so `Burnout III X` meets
+  its fade `Burnout III` and its class row. Names with fewer than two rank words key as before.
+- TRAP, stated not solved: a one-numeral cast where both readings are spells (`Yaulp II`: the spell Yaulp II,
+  or Yaulp at II; the owner cast both within a minute) reads as the catalog's spell and claims no upgrade.
+  Buff pairing is unaffected: the cast and either fade (`Your Yaulp spell ...`, `Your Yaulp II spell ...`)
+  share the family key `yaulp`.
+- The list is regenerated by `npx tsx scripts/gen-spell-numeral-names.mts` (the wiki delta runs it);
+  tests/spellNumeralNames.test.mts fails while it is stale. Rust reads it with `include_str!` (engine input).
 
 ## Roster classes from /who (was roster-who-classes)
 

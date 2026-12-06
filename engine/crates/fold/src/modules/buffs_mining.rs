@@ -14,6 +14,7 @@
 
 use crate::event::{Event, Key, Kind};
 use crate::message_overlay::{message_text_of, MessageOverlayMiner, SeedMessage};
+use crate::modules::buff_landing::{candidates_of, wear_off_candidates};
 use crate::spell_facts::{looks_landing_message, SpellFacts};
 use serde_json::Value;
 use std::cell::RefCell;
@@ -112,15 +113,26 @@ impl OverlayMining {
                 self.miner.observe_cast(spell, ev.ts());
                 true
             }
-            Kind::BuffApply | Kind::SpellEmote => {
-                self.note(ev, "landing");
+            // A line the parser matched to catalog spells is your cast's only when one of them is
+            // that cast's spell: the landing gate's own candidates and join (`landing_owners`).
+            Kind::BuffApply => {
+                let catalog: Vec<String> = candidates_of(ev).into_iter().map(|c| c.name).collect();
+                self.note(ev, "landing", &catalog);
+                true
+            }
+            Kind::SpellEmote => {
+                self.note(ev, "landing", &[]);
                 true
             }
             // Not `BuffFade`: `Your <Spell> spell has worn off[ of <target>].` names its own spell,
             // so filing it under whatever was cast in the last six seconds only ever mis-files it
             // (2026-12-05: Harmony of Nature's fade "verified" as Conflagration's wear-off).
-            Kind::BuffWearOff | Kind::IllusionFade => {
-                self.note(ev, "wearsOff");
+            Kind::BuffWearOff => {
+                self.note(ev, "wearsOff", &wear_off_candidates(ev));
+                true
+            }
+            Kind::IllusionFade => {
+                self.note(ev, "wearsOff", &[]);
                 true
             }
             // The AA potion quaff is a landing message the leveling analytics claim as their own
@@ -144,9 +156,9 @@ impl OverlayMining {
         }
     }
 
-    fn note(&mut self, ev: &Event, role: &'static str) {
+    fn note(&mut self, ev: &Event, role: &'static str, catalog: &[String]) {
         self.miner
-            .observe_message(message_text_of(ev.raw()), ev.ts(), role);
+            .observe_line(message_text_of(ev.raw()), ev.ts(), role, catalog);
     }
 
     /// Seed one persisted bucket, through the same `merge` the committed baseline arrives by.
@@ -247,5 +259,48 @@ mod tests {
             ));
         }
         assert_eq!(texts(&m), vec!["You feel your skin combust.".to_owned()]);
+    }
+
+    /// 2026-12-06, Malkil's log: `You begin casting Rend X.`, then a group-mate's
+    /// `Zobarn hit Master Yael for 181 points of prismatic damage by Puma Maw III.` and
+    /// `Master Yael is rent by a savage maw.` The landing is Puma Maw's in the catalog, so it is
+    /// never Rend's; the miner learned it as Rend's (served "contradicts wiki") until then.
+    #[test]
+    fn a_landing_the_catalog_names_for_another_spell_is_not_learned_for_your_cast() {
+        let facts = SpellFacts::project(&eqlog::spelldb::shared());
+        let mut m = OverlayMining::new(facts.clone(), &[]);
+        for i in 0..3 {
+            let t = 2_000_000 + i * 10_000;
+            m.observe(&ev(
+                "castBegin",
+                t,
+                "You begin casting Rend X.",
+                r#","spell":"Rend X""#,
+            ));
+            let maw = r#","spell":"Puma Maw","target":"Master Yael","candidates":[{"name":"Puma Maw","durationMs":null,"illusion":false}]"#;
+            m.observe(&ev(
+                "buffApply",
+                t + 1,
+                "Master Yael is rent by a savage maw.",
+                maw,
+            ));
+        }
+        assert!(texts(&m).is_empty(), "{:?}", texts(&m));
+        // The same rows in a bucket saved before the fix (or the baseline) are not served either,
+        // while a line the catalog names for no spell still is.
+        let saved: Vec<SeedMessage> = vec![
+            (
+                "Master Yael is rent by a savage maw.".to_owned(),
+                "landing",
+                vec![("Rend X".to_owned(), 5)],
+            ),
+            (
+                "You feel a strange tingle.".to_owned(),
+                "landing",
+                vec![("Rend X".to_owned(), 5)],
+            ),
+        ];
+        let old = OverlayMining::new(facts, &[("Malkil@oggok", saved)]);
+        assert_eq!(texts(&old), vec!["You feel a strange tingle.".to_owned()]);
     }
 }
