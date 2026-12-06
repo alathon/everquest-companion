@@ -2575,3 +2575,9 @@ Reckless_efreeti
 File:Npc_blazing_elemental.png
 Blazing_Elemental
 Power_of_Fire
+Beastlord_Enchanter_Magician_Guide
+Summoned:_Orb_of_Exploration
+Talk:Mote_Guide
+Rain_of_Karana
+Merko_Quetalis
+Dulled_Silver_Paineel_Earring

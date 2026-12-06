@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-05T10:13:06.208Z",
+  "scrapedAt": "2026-12-06T11:13:37.037Z",
   "source": "eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template + recentchanges delta (scripts/scrape-delta.mts)",
   "mobs": [
     {
@@ -41475,7 +41475,8 @@
       "image": "?",
       "commonDrops": [
         "Amanita Phalloide",
-        "Bloodstone"
+        "Bloodstone",
+        "Carnelian"
       ],
       "noImage": true
     },
@@ -60339,7 +60340,8 @@
         "Amber",
         "Ringmail Coat"
       ],
-      "noImage": true
+      "noImage": true,
+      "class": "Cleric"
     },
     {
       "page": "A Teir`Dal priestess",
@@ -91255,7 +91257,8 @@
       "image": "npc_blazing_elemental.png",
       "relatedQuests": [
         "Magician Epic Quest"
-      ]
+      ],
+      "class": "Warrior"
     },
     {
       "page": "Bled",
@@ -186794,7 +186797,8 @@
       "image": "npc_lava_elemental.png",
       "relatedQuests": [
         "Magician Epic Quest"
-      ]
+      ],
+      "class": "Warrior"
     },
     {
       "page": "Lava guardian",
@@ -223081,7 +223085,8 @@
           "ew": -760
         }
       ],
-      "image": "npc_reckless_efreeti.png"
+      "image": "npc_reckless_efreeti.png",
+      "class": "Warrior"
     },
     {
       "page": "Reclusive ghoul magus",
@@ -229833,7 +229838,8 @@
       "drops": [
         "Piece of Rat Fur",
         "Rat Whiskers",
-        "Rat Foot"
+        "Rat Foot",
+        "Rat Eye"
       ],
       "loc": [
         {
@@ -251358,7 +251364,6 @@
         "Eastern Plains of Karana"
       ],
       "drops": [
-        "Fine Steel Scimitar",
         "Rain of Karana"
       ],
       "loc": [
@@ -251374,8 +251379,7 @@
       "image": "npc_tarbul_earthstrider.jpg",
       "relatedQuests": [
         "Magician Epic Quest"
-      ],
-      "class": "Warrior"
+      ]
     },
     {
       "page": "Targin the Rock",
@@ -280197,7 +280201,8 @@
       "loc": [
         {
           "ns": -168,
-          "ew": -235
+          "ew": -235,
+          "z": -108
         }
       ],
       "factions": [
@@ -280214,8 +280219,7 @@
       "relatedQuests": [
         "Assist the Great Xelha",
         "Xelha's Cyclops Eye"
-      ],
-      "class": "GM Necromancer"
+      ]
     },
     {
       "page": "Xenevorash",
