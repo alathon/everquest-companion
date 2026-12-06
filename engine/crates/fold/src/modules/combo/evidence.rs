@@ -34,7 +34,7 @@
 
 use super::{as_class_abbr, ClassAbbr};
 use crate::event::{Event, Kind};
-use eqlog::names::{spell_canon_key, strip_rank_tail};
+use eqlog::names::{spell_canon_key, spell_rank, strip_rank_tail};
 use serde::Deserialize;
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
@@ -162,6 +162,21 @@ pub fn spell_class_index(db: &eqlog::spelldb::SpellDb) -> SpellClassIndex {
         .collect()
 }
 
+/// AA names a class spell also has, folded, with the highest numeral the AA's own cast prints (its rank
+/// count; 0 for a passive AA, never cast). The app's `src/shared/aaSpellNames.ts` `AA_SPELL_CAST_TOPS`,
+/// which `tests/aaList.test.mts` holds this copy to. `You begin casting Rampage II.` is the Warrior and
+/// Berserker AA at rank 2 as often as the Enchanter spell at tier 2, and Rampage's only spell class is
+/// Enchanter, so read as the spell every AA use was an Enchanter-only label (2026-12-05).
+const AA_SPELL_CAST_TOPS: [(&str, i64); 3] = [("divine aura", 1), ("rampage", 2), ("stoicism", 0)];
+
+/// Whether this cast may be an AA's own (a shared name, a numeral within the AA's count): then it says
+/// nothing about class. A bare cast (the spell's tier 1) or a numeral past the count is the spell.
+fn aa_may_have_cast(spell: &str) -> bool {
+    let rank = spell_rank(spell);
+    let key = spell_canon_key(spell);
+    rank >= 1 && AA_SPELL_CAST_TOPS.iter().any(|(name, top)| *name == key && rank <= *top)
+}
+
 /// The classes that can cast `spell`. spells.json first — it is the authority on anything with a
 /// spell page — then the ability table. Never a union: where the two disagree, the spell page wins.
 fn cast_candidates(index: &SpellClassIndex, spell: &str) -> Vec<ClassAbbr> {
@@ -247,6 +262,9 @@ pub fn class_observation(index: &SpellClassIndex, ev: &Event) -> Option<ClassObs
         }
         Kind::CastBegin => {
             let spell = ev.str("spell").unwrap_or_default();
+            if aa_may_have_cast(spell) {
+                return None;
+            }
             // The display label strips the Roman rank and trims; `spellCanonKey` does the same and
             // lowercases, which is why the two are separate calls.
             let label = eqlog::jsstr::js_trim(&strip_rank_tail(spell)).to_string();
@@ -254,5 +272,51 @@ pub fn class_observation(index: &SpellClassIndex, ev: &Event) -> Option<ClassObs
             make(ev, "cast", label, cands)
         }
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn cast(spell: &str) -> Event<'static> {
+        Event::from_json(&format!(
+            r#"{{"kind":"castBegin","seq":1,"ts":1000,"raw":"c","spell":"{spell}"}}"#
+        ))
+        .expect("event")
+    }
+
+    fn index() -> SpellClassIndex {
+        [
+            ("rampage", vec!["ENC"]),
+            ("divine aura", vec!["CLR", "PAL"]),
+            ("stoicism", vec!["SHM"]),
+            ("alacrity", vec!["ENC"]),
+        ]
+        .into_iter()
+        .map(|(k, v)| (k.to_string(), v.into_iter().filter_map(as_class_abbr).collect()))
+        .collect()
+    }
+
+    fn classes(spell: &str) -> Option<Vec<ClassAbbr>> {
+        class_observation(&index(), &cast(spell)).map(|o| o.candidates)
+    }
+
+    #[test]
+    fn an_aa_cast_a_spell_shares_the_name_of_is_no_class_evidence() {
+        // The Warrior and Berserker AA (2 ranks) and the Cleric AA (1 rank): not the spells' classes.
+        assert_eq!(classes("Rampage I"), None);
+        assert_eq!(classes("Rampage II"), None);
+        assert_eq!(classes("Divine Aura I"), None);
+        // A bare cast is the spell's tier 1; a numeral past the AA's count is the spell's tier.
+        let enc = as_class_abbr("ENC").into_iter().collect::<Vec<_>>();
+        assert_eq!(classes("Rampage"), Some(enc.clone()));
+        assert_eq!(classes("Rampage III"), Some(enc.clone()));
+        assert_eq!(classes("Divine Aura IV").map(|c| c.len()), Some(2));
+        // Stoicism's AA is passive: every cast is the Shaman spell.
+        assert_eq!(classes("Stoicism IV").map(|c| c.len()), Some(1));
+        assert_eq!(classes("Stoicism I").map(|c| c.len()), Some(1));
+        // A name no AA shares is untouched.
+        assert_eq!(classes("Alacrity II"), Some(enc));
     }
 }

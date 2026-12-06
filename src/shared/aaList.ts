@@ -17,6 +17,7 @@
 
 import { aaFold, aaLogMatch, type LogAa } from './aaLogMatch'
 import { aaActivation } from './aaLinks'
+import { AA_SPELL_NAMES } from './aaSpellNames'
 import type { AaTableRow } from './aaTable.generated'
 // A cycle with aaRanks.ts, which reads this module: both sides call each other only inside functions.
 import { aaRankCosts } from './aaRanks'
@@ -117,13 +118,14 @@ export function aaListRead(run: AaListRun, table: readonly AaTableRow[], keyOf: 
 }
 
 /**
- * Folded AA names that are also spell names (src/main/data/spells.json; a test pins the list). A cast
- * of one with no numeral is the spell (a Cleric's level-1 Divine Aura), not the AA: an AA's cast
- * carries its numeral (`Divine Aura I`, MEASURED.md). A numeral is no proof either: a spell's numeral
- * is its tier, II to X (Daybreak's spell ranks; the owner's log: `You begin casting Stoicism IV.`,
- * another Shaman's `Stoicism VIII`), so `aaUseCounts` reads one only as an activated AA's own rank.
+ * Folded AA names that are also spell names (shared/aaSpellNames.ts; a test pins the list to
+ * spells.json). A cast of one with no numeral is the spell (a Cleric's level-1 Divine Aura), not the
+ * AA: an AA's cast carries its numeral (`Divine Aura I`, MEASURED.md). A numeral is no proof either: a
+ * spell's numeral is its tier, II to X (Daybreak's spell ranks; the owner's log: `You begin casting
+ * Stoicism IV.`, another Shaman's `Stoicism VIII`), so `aaUseCounts` reads one only as an activated
+ * AA's own rank.
  */
-export const AA_SPELL_NAMES: ReadonlySet<string> = new Set(['divine aura', 'stoicism', 'rampage'])
+export { AA_SPELL_NAMES }
 
 /**
  * Whether a use line's rank can be the AA's own. Always, for a name no spell shares. For one a spell

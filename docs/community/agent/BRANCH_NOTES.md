@@ -374,13 +374,27 @@ where one exists.
   character's other loadouts (owner's ruling). Replaced the first build's Ignore-with-return and its
   "nothing left to buy" state (`aaOpenKeys`, gone). The nav badge reads only the count, the character and
   the key. The opt-in alert keeps its own on/off and N.
-- A SPELL'S TIER IS NO AA RANK (a player's "missing 6th Stoicism", 2026-12-05): spells cast with their
-  tier numeral, II to X (`You begin casting Stoicism IV.`, the owner's Shaman; `Stoicism VIII`, another
-  player's). `aaList.ts aaUseCounts`: for a name a spell shares (`AA_SPELL_NAMES`), a use line counts only
-  for an activated row (`aaLinks.aaActivation` not null) and only up to the row's rank count. Stoicism is
-  passive: no use line ever counts. Divine Aura IV (Cleric spell) and Rampage V (Enchanter spell) say
-  nothing; Divine Aura I and Rampage II (the AA casts) still count. A record that mixed both (the engine
-  keeps only the highest numeral per name) is dropped whole: never guessed held.
+- A SPELL'S TIER IS NO AA RANK, AND AN AA'S RANK IS NO SPELL TIER (a player's "missing 6th Stoicism",
+  2026-12-05; the owner's "any other issues ... because of this?"): spells cast with their tier numeral, II
+  to X (`You begin casting Stoicism IV.`, the owner's Shaman; `Stoicism VIII`, another player's), activated
+  AAs with their rank's (`Rampage II`, the WAR/BER AA). Shared names: `shared/aaSpellNames.ts`
+  `AA_SPELL_CAST_TOPS` (divine aura 1, rampage 2, stoicism 0 = passive), `aaMayHaveCast`. Three readers:
+  - AA ranks: `aaList.ts aaUseCounts` (from the row): a use line counts only for an activated row and only
+    up to its rank count; Stoicism never. A record that mixed both (the engine keeps the highest numeral
+    per name) is dropped whole: never guessed held.
+  - Observed spell tier: `spellRanks.ts normalizeObservedRanks` -> `withoutAaCasts` sets aside a
+    `castRank` within the AA's top (merge half kept; no merge = no row). The owner's archived segments
+    held `rampage` castRank 2 from the WAR AA; filtered on load, main's spell card included.
+  - Class evidence: engine `combo/evidence.rs` `aa_may_have_cast` (a copy of the table, pinned by
+    `tests/aaList.test.mts`): such a cast is no class evidence (each `Rampage I`/`II` was an ENC-only
+    label, sustained hourly). Archived combo intervals change at the next engine version's refold.
+  Bare casts (a spell's tier 1) and numerals past the AA's count are the spell everywhere. Not affected:
+  buffs (a pending cast opens nothing without a landing line), Gaps (AA names are known), resists, the drop
+  database (loot and kills only), Wiki publish (new pages and mob boxes only). Audit 2026-12-05: the app's
+  spells.json and item effects share only these three names with AA rows; the client's spells_us.txt adds
+  only the AAs' own activation spells (`Heroic Leap I` ...); in the owner's whole history no other AA name
+  is cast past its rank count (Harm Touch and Lay on Hands to X: 10 ranks). `Lifetap I` and `Spike of
+  Disease I` are spells, so a numeral I is no AA proof.
 - Labels: the nav says "Alt. Adv." (`VIEW_LABELS`), the page "Alternate Advancement". The description
   has no hover (it is shown in full); a hotkey row's hover holds the hotkey text only.
 ## Maps (was map-improvements)

@@ -12,6 +12,7 @@
 // exactly what a chip beside a DB name needs, since the catalog spells ~1,800 of its ~1,900 lines
 // with no numeral at all (shared/spellLines.ts states the measurement).
 
+import { aaMayHaveCast } from './aaSpellNames'
 import { parseSpellRank, romanRank, spellLineKey } from './spellLines'
 
 /** The module id, so the fold and the renderer subscription cannot disagree about the string. */
@@ -64,10 +65,32 @@ export interface ObservedSpellRanksDelta {
  * built before that day, which a dev or e2e run can still pick up (they reuse the main clone's
  * built `engined.exe`); it costs one map pass. Idempotent, so a reader can apply it without knowing
  * which side wrote the map. `row.key` itself is left as the engine spelled it.
+ *
+ * AND IT DROPS A CAST AN AA MAY HAVE PRINTED (2026-12-05, `withoutAaCasts`): the engine's cast lane
+ * takes every numeral, so the Warrior AA's `Rampage II` read as the Enchanter spell at tier 2 (the
+ * owner's archived segments hold exactly that row). Every reader goes through here, main's spell card
+ * included, so saved state is corrected on load.
  */
 export function normalizeObservedRanks(snap: ObservedSpellRanksSnap): ObservedSpellRanksSnap {
   const out: ObservedSpellRanksSnap = {}
-  for (const [key, row] of Object.entries(snap)) out[spellLineKey(key)] = row
+  for (const [key, row] of Object.entries(snap)) {
+    const line = spellLineKey(key)
+    const kept = withoutAaCasts(line, row)
+    if (kept !== null) out[line] = kept
+  }
+  return out
+}
+
+/**
+ * A row as it stands once a cast an AA of the same name may have printed is set aside (shared/
+ * aaSpellNames.ts `aaMayHaveCast`): the merge half stays and becomes the rank; a row with no merge is
+ * no row, since unknown is never rank 1. A cast past the AA's count is the spell's and stays.
+ */
+export function withoutAaCasts(line: string, row: ObservedSpellRankRow): ObservedSpellRankRow | null {
+  if (row.castRank === undefined || !aaMayHaveCast(line, row.castRank)) return row
+  if (row.mergedRank === undefined) return null
+  const out: ObservedSpellRankRow = { ...row, rank: row.mergedRank }
+  delete out.castRank
   return out
 }
 

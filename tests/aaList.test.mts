@@ -17,6 +17,8 @@ import { AA_TABLE } from '../src/shared/aaTable.generated'
 import { mergeLeveling } from '../src/shared/logArchive/mergeLeveling'
 import { aaFold } from '../src/shared/aaLogMatch'
 import { CLASS_ABBRS, type ClassAbbr } from '../src/shared/classCombo'
+import { aaActivation } from '../src/shared/aaLinks'
+import { AA_SPELL_CAST_TOPS, aaMayHaveCast } from '../src/shared/aaSpellNames'
 import type { AASpendEvent, LevelingSnap } from '../src/shared/types'
 
 const T = Date.parse('2026-11-25T16:02:11')
@@ -280,6 +282,27 @@ test('A SPELL TIER past the AA rank count is the spell (Divine Aura IV, Rampage 
   // A name no spell shares keeps THE LOG WINS: a numeral past the wiki's count raises the top.
   const fury = row(ranks({ activations: [tier('Combat Fury', 5)] }), 'Combat Fury')
   assert.deepEqual([fury.rank, fury.max, fury.source], [5, 5, 'activated'])
+})
+
+test("AA_SPELL_CAST_TOPS: each shared name's top is its row's (rank count, 0 passive), and the engine's copy is the same", () => {
+  for (const [name, top] of Object.entries(AA_SPELL_CAST_TOPS)) {
+    const r = AA_ROWS.find((x) => aaFold(x.name) === name)
+    assert.ok(r !== undefined, name)
+    assert.equal(top, aaActivation(r.text) === null ? 0 : r.ranks, name)
+  }
+  // engine/crates/fold/src/modules/combo/evidence.rs keeps a copy for the class evidence.
+  const rust = readFileSync(new URL('../engine/crates/fold/src/modules/combo/evidence.rs', import.meta.url), 'utf8')
+  const body = /const AA_SPELL_CAST_TOPS: \[\(&str, i64\); \d+\] = \[([^\]]*)\];/.exec(rust)?.[1] ?? ''
+  const copy = Object.fromEntries([...body.matchAll(/\("([^"]+)",\s*(\d+)\)/g)].map((m) => [m[1], Number(m[2])]))
+  assert.deepEqual(copy, AA_SPELL_CAST_TOPS)
+  assert.deepEqual([aaMayHaveCast('rampage', 0), aaMayHaveCast('rampage', 2), aaMayHaveCast('rampage', 3), aaMayHaveCast('stoicism', 1), aaMayHaveCast('combat fury', 1)], [false, true, false, false, false])
+})
+
+test('A STORED PICK from before the fix (Stoicism 6, picked while the top read 6) reads as 5 of 5', () => {
+  const r = row(ranks({}, { Stoicism: 6 }), 'Stoicism')
+  assert.deepEqual([r.rank, r.max, r.source], [5, 5, 'pick'])
+  // Under a list the pick is not read at all.
+  assert.deepEqual([row(ranks({ list: OWNER }, { Stoicism: 6 }), 'Stoicism').rank, row(ranks({ list: OWNER }, { Stoicism: 6 }), 'Stoicism').source], [5, 'list'])
 })
 
 test('aaUseCounts: a passive AA a spell shares the name with takes no use line; an activated one only up to its rank count', () => {
