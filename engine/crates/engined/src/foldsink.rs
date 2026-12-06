@@ -94,8 +94,11 @@ impl FoldSink {
         // rename, no write — which keeps the equivalence oracle's world reachable structurally.
         let state = inputs.state_dir.map(|dir| {
             let mut store = crate::state::StateDir::new(dir);
-            fold.registry
-                .seed_persisted(&source_key(inputs), store.read());
+            let own = source_key(inputs);
+            fold.registry.seed_persisted(&own, store.read());
+            // From here the disk holds every bucket as memory does, except this character's, which
+            // the generation's first write restates once the fold has re-derived it.
+            store.seeded(&fold.registry, &own);
             store
         });
         Self {
@@ -604,3 +607,7 @@ fn test_clock() -> eqlog::Clock {
 #[cfg(test)]
 #[path = "foldsink_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "state_replay_tests.rs"]
+mod state_replay;

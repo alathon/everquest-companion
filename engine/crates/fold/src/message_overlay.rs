@@ -102,6 +102,55 @@ struct SpellCount {
     count: i64,
 }
 
+/// One message of one bucket, borrowed: see [`MessageOverlayMiner::bucket_messages`].
+#[derive(Clone, Copy)]
+pub struct MessageView<'a> {
+    rec: &'a MessageRecord,
+}
+
+impl<'a> MessageView<'a> {
+    /// The message's text: its key within the bucket.
+    #[must_use]
+    pub fn text(&self) -> &'a str {
+        &self.rec.text
+    }
+
+    /// `'landing' | 'wearsOff'`.
+    #[must_use]
+    pub fn role(&self) -> &'static str {
+        self.rec.role
+    }
+
+    /// Every spell counted under it, `(canon key, display name, count)`, in insertion order.
+    pub fn spells(&self) -> impl Iterator<Item = (&'a str, &'a str, i64)> {
+        self.rec
+            .by_spell
+            .iter()
+            .map(|(key, s)| (key, s.display.as_str(), s.count))
+    }
+
+    /// The persisted form, spells by codepoint on the display name: the one shape
+    /// [`MessageOverlayMiner::register`] writes.
+    #[must_use]
+    pub fn counts(&self) -> OverlayMessageCounts {
+        let mut spells: Vec<OverlaySpellCount> = self
+            .rec
+            .by_spell
+            .values()
+            .map(|s| OverlaySpellCount {
+                spell: s.display.clone(),
+                count: s.count,
+            })
+            .collect();
+        spells.sort_by(|a, b| a.spell.as_str().cmp(b.spell.as_str()));
+        OverlayMessageCounts {
+            text: self.rec.text.clone(),
+            role: self.rec.role.to_owned(),
+            spells,
+        }
+    }
+}
+
 /// One message as `build()` publishes it. `wikiConflict` is omitted rather than null for all but
 /// the contradictions.
 #[derive(Debug, Clone, Serialize)]
@@ -324,22 +373,7 @@ impl MessageOverlayMiner {
         for (key, bucket) in self.sources.iter() {
             let mut messages: Vec<OverlayMessageCounts> = bucket
                 .values()
-                .map(|rec| {
-                    let mut spells: Vec<OverlaySpellCount> = rec
-                        .by_spell
-                        .values()
-                        .map(|s| OverlaySpellCount {
-                            spell: s.display.clone(),
-                            count: s.count,
-                        })
-                        .collect();
-                    spells.sort_by(|a, b| a.spell.as_str().cmp(b.spell.as_str()));
-                    OverlayMessageCounts {
-                        text: rec.text.clone(),
-                        role: rec.role.to_owned(),
-                        spells,
-                    }
-                })
+                .map(|rec| MessageView { rec }.counts())
                 .collect();
             messages.sort_by(|a, b| a.text.as_str().cmp(b.text.as_str()));
             sources.push(OverlaySourceCounts {
@@ -351,6 +385,23 @@ impl MessageOverlayMiner {
             updated_at: iso_utc(self.last_observed_ts),
             sources,
         }
+    }
+
+    /// Every bucket's key, in the register's own (insertion) order, the baseline's included.
+    pub fn bucket_keys(&self) -> impl Iterator<Item = &str> {
+        self.sources.keys()
+    }
+
+    /// One bucket's messages, borrowed, in insertion order: what [`MessageOverlayMiner::register`]
+    /// copies and sorts, for a reader that only needs to look (the state writer, which writes only
+    /// the messages that changed). `None` for a bucket never held.
+    ///
+    /// Insertion order is stable for a bucket's life: messages are only ever added to a bucket, and
+    /// a bucket is only ever replaced whole (`begin_source`).
+    pub fn bucket_messages(&self, key: &str) -> Option<impl Iterator<Item = MessageView<'_>>> {
+        self.sources
+            .get(key)
+            .map(|bucket| bucket.values().map(|rec| MessageView { rec }))
     }
 
     /// All buckets summed into one accumulator — the view every verdict is derived from.
