@@ -1,0 +1,26 @@
+import fs from 'node:fs';
+const dir = process.argv[2];
+const L = JSON.parse(fs.readFileSync(dir + '/resist-ledger.json', 'utf8'));
+// key-name overhead
+let withKeys=0, valsOnly=0;
+for (const s of L.sources) for (const r of s.rows) { withKeys += JSON.stringify(r).length; valsOnly += JSON.stringify(Object.values(r)).length; }
+console.log('rows with key names', (withKeys/1e6).toFixed(2), 'values-only arrays', (valsOnly/1e6).toFixed(2));
+const M = JSON.parse(fs.readFileSync(dir + '/message-overlay.json', 'utf8'));
+console.log('overlay keys', Object.keys(M), 'version', M.version, 'sources', M.sources.length);
+let msgs=0, spellRefs=0; const texts=new Map();
+for (const s of M.sources) {
+  const b = JSON.stringify(s).length; msgs += s.messages.length;
+  let sr=0; const roles={}; for (const m of s.messages) { sr += (m.spells||[]).length; roles[m.role]=(roles[m.role]||0)+1; texts.set(m.text,(texts.get(m.text)||0)+1); }
+  spellRefs+=sr;
+  console.log(s.key.padEnd(60), 'msgs', String(s.messages.length).padStart(6), 'spellRefs', sr, 'bytes', (b/1e6).toFixed(2), 'MB', JSON.stringify(roles), 'otherKeys', Object.keys(s).filter(k=>k!=='messages'&&k!=='key').join(','));
+}
+let multi=0; for (const v of texts.values()) if (v>1) multi++;
+console.log('total msgs', msgs, 'distinct texts', texts.size, 'texts in >1 source', multi, 'spellRefs', spellRefs);
+// mob-name-bearing texts: count texts starting with "A " or "an " capital etc
+const sample = M.sources[M.sources.length-1].messages.slice(0,5); console.log(JSON.stringify(sample).slice(0,800));
+// message fields
+const fk={}; for (const s of M.sources) for (const m of s.messages) for (const k of Object.keys(m)) fk[k]=(fk[k]||0)+1; console.log(fk);
+// distinct spell-name strings
+const sp=new Set(); for (const s of M.sources) for (const m of s.messages) for (const x of m.spells||[]) sp.add(x.spell); console.log('distinct spell names', sp.size);
+// how many texts contain a mob name (heuristic: same text with different leading name)
+const tails=new Set(); for (const t of texts.keys()) { const i=t.search(/ (is|has|looks|feels|staggers|combusts|begins|stops|was|screams|yawns|blinks|slows|appears)/); tails.add(i>0?t.slice(i):t); } console.log('distinct tails (mob name removed, heuristic)', tails.size);

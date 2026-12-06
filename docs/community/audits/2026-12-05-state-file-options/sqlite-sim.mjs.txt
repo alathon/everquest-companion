@@ -1,0 +1,79 @@
+// Replays the owner's real 21 minutes of journal records (dev profile, 2026-12-05 03:39-04:00 log
+// clock) against (a) the journal as built today and (e) SQLite in WAL mode, counting bytes written.
+import fs from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+const [dir, out] = process.argv.slice(2);
+const MIN = 21.4; // log-clock minutes the records span (first record 03:39:04, last 04:00:28)
+const recs = (f) => fs.readFileSync(`${dir}/${f}.journal`, 'utf8').split('\n').filter(Boolean).slice(1).map((l) => ({ bytes: Buffer.byteLength(l) + 1, rec: JSON.parse(l.slice(l.indexOf(' ') + 1)) }));
+const keyL = (r) => [r.mobKey, r.spellKey, r.family, r.casterKind, r.casterLevel ?? '', r.mobLevel ?? '', r.debuffs, r.rank, r.overchannel === null ? '?' : r.overchannel ? 'oc' : '-', r.overchannel === true ? (r.casterClasses ?? 0) : '', r.week ?? ''].join('\u0001');
+const mb = (n) => (n / 1e6).toFixed(3);
+const L = recs('resist-ledger.json'); const O = recs('message-overlay.json');
+const play = (rs) => rs.slice(1).reduce((a, r) => a + r.bytes, 0);
+console.log(`journal today: first record ledger ${mb(L[0].bytes)} MB + overlay ${mb(O[0].bytes)} MB; play records ${mb(play(L))} + ${mb(play(O))} MB over ${MIN} min = ${((play(L) + play(O)) / 1e6 / MIN * 60).toFixed(2)} MB/h (ledger ${(play(L) / 1e6 / MIN * 60).toFixed(2)}, overlay ${(play(O) / 1e6 / MIN * 60).toFixed(2)})`);
+
+for (const mode of ['WAL']) {
+  const path = `${out}/sim-${mode}.sqlite`;
+  for (const p of [path, path + '-wal', path + '-shm', path + '-journal']) fs.rmSync(p, { force: true });
+  const db = new DatabaseSync(path);
+  db.exec(`PRAGMA page_size=4096; PRAGMA journal_mode=${mode}; PRAGMA synchronous=NORMAL; PRAGMA wal_autocheckpoint=0;`);
+  db.exec('CREATE TABLE rows (src TEXT NOT NULL, k TEXT NOT NULL, row TEXT NOT NULL, PRIMARY KEY (src, k)) WITHOUT ROWID; CREATE TABLE msgs (src TEXT NOT NULL, text TEXT NOT NULL, role TEXT NOT NULL, spells TEXT NOT NULL, PRIMARY KEY (src, text)) WITHOUT ROWID;');
+  // Columns kept as one JSON text per row here (the smallest SQLite layout tried; a column per field is
+  // measured in Rust: 17.7 MB with its key index).
+  const ledger = JSON.parse(fs.readFileSync(`${dir}/resist-ledger.json`, 'utf8'));
+  const overlay = JSON.parse(fs.readFileSync(`${dir}/message-overlay.json`, 'utf8'));
+  const insR = db.prepare('INSERT OR REPLACE INTO rows VALUES (?, ?, ?)');
+  const insM = db.prepare('INSERT OR REPLACE INTO msgs VALUES (?, ?, ?, ?)');
+  let t = performance.now();
+  db.exec('BEGIN'); for (const s of ledger.sources) for (const r of s.rows) insR.run(s.key, keyL(r), JSON.stringify(r)); for (const s of overlay.sources) for (const m of s.messages) insM.run(s.key, m.text, m.role, JSON.stringify(m.spells)); db.exec('COMMIT');
+  if (mode === 'WAL') db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
+  const loadMs = performance.now() - t;
+  const size = fs.statSync(path).size;
+  const walSize = () => { try { return fs.statSync(path + '-wal').size; } catch { return 0; } };
+  // Each commit's bytes: WAL mode appends every dirty page to -wal (and a checkpoint copies each page
+  // into the file once more); DELETE mode writes each old page to -journal, then the new page in place.
+  const pageCount = () => db.prepare('PRAGMA page_count').get().page_count;
+  let written = 0;
+  const commit = (fn) => {
+    const w0 = walSize();
+    db.exec('BEGIN'); fn(); db.exec('COMMIT');
+    if (mode === 'WAL') written += walSize() - w0;
+  };
+  // Launch: the attached bucket restated (delete + insert every row), as the engine re-derives it.
+  const own = 'drywrought_oggok';
+  let w0 = walSize();
+  t = performance.now();
+  commit(() => {
+    db.prepare('DELETE FROM rows WHERE src = ?').run(own); db.prepare('DELETE FROM msgs WHERE src = ?').run(own);
+    for (const r of L[0].rec.sources[0].all) insR.run(own, keyL(r), JSON.stringify(r));
+    for (const m of O[0].rec.sources[0].all) insM.run(own, m.text, m.role, JSON.stringify(m.spells));
+  });
+  const restateMs = performance.now() - t;
+  const restateBytes = walSize() - w0;
+  if (mode === 'WAL') { db.exec('PRAGMA wal_checkpoint(TRUNCATE)'); }
+  // Launch, diff only: upsert just the rows whose content differs from the table.
+  const getR = db.prepare('SELECT row FROM rows WHERE src = ? AND k = ?');
+  // (the table now already holds the restated bucket, so re-run the diff against the dev base instead)
+  const base = new Map(ledger.sources.find((s) => s.key === own).rows.map((r) => [keyL(r), JSON.stringify(r)]));
+  const baseM = new Map(overlay.sources.find((s) => s.key === own).messages.map((m) => [m.text, JSON.stringify(m.spells) + m.role]));
+  const diffR = L[0].rec.sources[0].all.filter((r) => base.get(keyL(r)) !== JSON.stringify(r));
+  const diffM = O[0].rec.sources[0].all.filter((m) => baseM.get(m.text) !== JSON.stringify(m.spells) + m.role);
+  // Play: every later record, one transaction each (one write beat), rows and messages upserted by key.
+  written = 0;
+  t = performance.now();
+  const n = Math.max(L.length, O.length);
+  for (let i = 1; i < n; i++) {
+    commit(() => {
+      for (const ch of L[i]?.rec.sources ?? []) for (const [, , r] of ch.ops ?? []) insR.run(ch.key, keyL(r), JSON.stringify(r));
+      for (const ch of O[i]?.rec.sources ?? []) for (const [, , m] of ch.ops ?? []) insM.run(ch.key, m.text, m.role, JSON.stringify(m.spells));
+    });
+  }
+  const playMs = performance.now() - t;
+  const playWal = written;
+  let ckptPages = 0;
+  if (mode === 'WAL') { const c = db.prepare('PRAGMA wal_checkpoint(FULL)').get(); console.log('  checkpoint', JSON.stringify(c)); ckptPages = c.checkpointed; }
+  // Read every row back (what the app's two readers would do at launch).
+  t = performance.now(); const all = db.prepare('SELECT src, row FROM rows').all(); const rowsParsed = all.map((r) => JSON.parse(r.row)); const msgs = db.prepare('SELECT * FROM msgs').all(); const readMs = performance.now() - t;
+  db.close();
+  console.log(`sqlite ${mode}: file ${mb(size)} MB (load ${loadMs.toFixed(0)} ms); launch restate ${mb(restateBytes)} MB to -wal (+ the same again at checkpoint), ${restateMs.toFixed(0)} ms; diff-only launch would upsert ${diffR.length} rows + ${diffM.length} msgs; play: ${mb(playWal)} MB to -wal over ${MIN} min = ${(playWal / 1e6 / MIN * 60).toFixed(2)} MB/h, + checkpoint ${ckptPages} pages = ${mb(ckptPages * 4096)} MB (${((playWal + ckptPages * 4096) / 1e6 / MIN * 60).toFixed(2)} MB/h total), ${playMs.toFixed(0)} ms for ${n - 1} beats; read all ${rowsParsed.length} rows + ${msgs.length} msgs ${readMs.toFixed(0)} ms`);
+  if (mode === 'DELETE') console.log('  (DELETE mode bytes are not counted by this harness: each commit writes the old pages to -journal then the new pages in place, about 2x the dirty pages)');
+}
