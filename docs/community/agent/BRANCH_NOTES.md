@@ -1280,9 +1280,18 @@ Traps
     scroll's own line pair: Xelha Nevagon's Fire Beetle Eye reward printed no receive line; the first
     line naming the scroll was `You already have scribed the Spell: Reclaim Energy in your book.`.
   - OVERLAY: `feedGapTags.ts goneBy`: auto-sold or destroyed reads `missing · <how>, keep the next one`.
-  - `SAVED_ROWS` not raised: a saved character file just lacks destroy-only rows until that character
-    is played again (question left with the owner). Tests: `gaps_loot_marks_tests.rs` (the owner's two
-    destroys, a scroll of an unknown spell, destroy-only, agreement), `tests/feedGapTags.test.mts`.
+  - Owner's word (2026-12-05): destroy-only unknown items are listed; `SAVED_ROWS` is NOT raised (a
+    saved character file just lacks destroy-only rows until that character is played again); the
+    wording "missing · destroyed, keep the next one" stands.
+  - CHECKPOINT (P1): `MarkSlot` is `#[serde(skip)]` and in both modules' `persist_state!` keep lists
+    (transient: written and read within one event; the live `Rc` link survives a restore). A
+    destroy-only row is a plain `GapRow` (`kinds` via `persist::static_str_vec`, interned, so
+    `destroyed` round-trips). The production law (`engined foldsink_checkpoint_tests.rs`) folds
+    `tests/fixtures/gaps-destroy-sightings.log` (the owner's lines: Dirjadak's Chipped Stein looted
+    then destroyed, Yulcabis' Axe +1 only destroyed, Bone Chips, the Xelha turn-in and the scroll) and
+    checks its Items rows are exactly `Dirjadak's Chipped Stein [looted]`, `Yulcabis' Axe [destroyed]`.
+  - Tests: `gaps_loot_marks_tests.rs` (the owner's two destroys, a scroll of an unknown spell,
+    destroy-only, agreement), `tests/feedGapTags.test.mts`, the production checkpoint law above.
     No e2e: no spec drives the Event log's loot marks, and e2e copies the main clone's `engined.exe`.
 
 - 2026-12-04 An item an NPC hands over for a keyword (owner, of Librarian Kesler's books; MEASURED.md
