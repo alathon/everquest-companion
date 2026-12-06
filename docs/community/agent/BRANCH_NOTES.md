@@ -6662,6 +6662,33 @@ test that failed before the fix.
   EQ window, and stays inside the EQ window, so only an EQ window spanning two scales would cross a
   DPI boundary. Optional, not built: moving the window off main (a native `SetWindowPos` from the
   presence worker still lands its window messages on main's thread, so it may not save much).
+- **Moves per second (2026-12-05, branch `cursor-ring-rate-setting-1205`; owner: "let users set it
+  to 15, 30, 45, 60, or screen repeat rate?"):** `cursorRing.movesPerSecond` (`RingMoveRate`
+  15 | 30 | 45 | 60 | `'screen'`, `RING_MOVE_RATES`, default `DEFAULT_RING_MOVE_RATE` 60,
+  `normalizeRingMoveRate`; anything else is 60), no schema bump; the blob pins list it (grep
+  `movesPerSecond: 60`). Replaces the `RING_MOVES_PER_SECOND` constant.
+  `ringMovesPerSecond(prefs, screenHz)` (cursorRingFollow.ts) turns it into a number: a fixed rate
+  as is; `'screen'` = `screenHz` rounded, at most `MAX_SCREEN_HZ` 1000, or `FALLBACK_SCREEN_HZ` 60
+  when not a finite number >= 1 (Electron answers 0 when unknown).
+- **Where it is read:** `presenceEffects.ts paceRing`, right after `placeRingWindow` in `applyRing`
+  (every presence change and settings write), never per sample. `'screen'` asks
+  `screen.getDisplayMatching(eqArea).displayFrequency` there and only for that setting. A changed
+  rate makes a fresh `createMovePacer`; an unchanged one keeps its grid. Both window shapes share
+  the one pacer. Not re-read on a display-settings change alone (no `display-metrics-changed`
+  hook): the next presence change (focus, EQ window move) picks it up.
+- **Above the poll's rate:** `CURSOR_POLL_MS` stays 8 for every setting. A cap above the poll's own
+  rate (144/164/240 Hz screens) refuses no tick: one move per sample, ~125 a second with a 1 ms
+  system timer, ~64 with the 15.6 ms one, as before the cap; nothing spins. 120 Hz against the 8 ms
+  poll gets ~120 through the grid (a plain "period since the last move" gate would give 62).
+  TRAP: a cap EQUAL to the mean tick rate loses moves to jitter (a refused early tick can make the
+  next one a full period late, and the grid restarts): a strictly alternating 7.5/8.5 ms timer at a
+  cap of 125 gives 625 in 10 s, half; random 7.5-9.5 ms ticks lose up to ~4% at 110-125. So the
+  screen rate is never clamped to 1000 / CURSOR_POLL_MS. Pinned in `tests/cursorRingFollow.test.mts` (values, default, fallback,
+  each rate on 8 ms, 15.6 ms, 1 ms and wandering 7-9 ms ticks, fast screens); e2e
+  `cursor-ring-color` picks 30, relaunches, picks Match my screen.
+- **UI:** `CursorRateSetting.tsx` `RateRow` (caption over a small Select, the Trail row's look),
+  under Trail in the card; testids `pref-cursor-rate`, `pref-cursor-rate-select`,
+  `pref-cursor-rate-<rate>`. Measured costs per rate are the follow table above (60 and 30 only).
 
 ## Shared build cache and low-priority builds (2026-11-27, branch `shared-cargo`)
 

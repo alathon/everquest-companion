@@ -456,7 +456,8 @@ test('the shipped defaults are the zero-cost posture', () => {
     trail: 'off',
     trailLength: 5,
     imageDataUrl: '',
-    drawing: { n: 16, cells: new Array(256).fill('') }
+    drawing: { n: 16, cells: new Array(256).fill('') },
+    movesPerSecond: 60
   })
   assert.deepEqual(DEFAULT_OVERLAY_AUTO_HIDE, { hideWhenNotRunning: true, hideWhenUnfocused: false })
 })
@@ -491,7 +492,8 @@ test('ring prefs are clamped, rounded, and never silently re-intended', () => {
     trail: 'off',
     trailLength: 5,
     imageDataUrl: '',
-    drawing: { n: 16, cells: new Array(256).fill('') }
+    drawing: { n: 16, cells: new Array(256).fill('') },
+    movesPerSecond: 60
   })
   assert.equal(normalizeCursorRing({ sizePx: 5 }).sizePx, 20, 'below the floor clamps up')
   assert.equal(normalizeCursorRing({ sizePx: 5000 }).sizePx, 200, 'above the cap clamps down')

@@ -22,8 +22,14 @@
 //
 // THE CAP. Main reads the pointer every 8 ms (presenceProtocol.ts CURSOR_POLL_MS; measured 125 a
 // second on the owner's PC, 2026-12-05, against a 164 Hz display, so the ring drew 125 frames a
-// second). `createMovePacer` lets at most RING_MOVES_PER_SECOND of those samples move the ring, in
-// either mode.
+// second). `createMovePacer` lets at most `ringMovesPerSecond(prefs)` of those samples move the
+// ring, in either mode: the player's "Moves per second" (15, 30, 45, 60 by default, or "Match my
+// screen"; owner, 2026-12-05: "let users set it to 15, 30, 45, 60, or screen repeat rate?").
+//
+// A RATE ABOVE THE POLL'S OWN is the poll's rate. "Match my screen" on a 144, 164 or 240 Hz display
+// asks for more moves than the 8 ms poll has samples (about 125 a second with a 1 ms system timer,
+// about 64 with the 15.6 ms one); the pacer then refuses nothing and the overlay moves on every
+// sample, as it did before the cap. The poll is never made faster for it, so nothing spins.
 //
 // MEASURED 2026-12-05 (tests/e2e/cursorRingProbe.mts, the production build, the EQ window faked
 // 2560x1440 off screen, a synthetic pointer moving the whole time; added CPU while moving, % of one
@@ -46,7 +52,7 @@
 
 import { crosshairOf } from './cursorCrosshair'
 import { ringGeometry } from './cursorRingShape'
-import { normalizeTrailMode } from './presencePrefs'
+import { normalizeRingMoveRate, normalizeTrailMode } from './presencePrefs'
 import type { RingOffset } from './cursorRingShape'
 import type { CursorPoint, CursorRingPrefs, ScreenRect } from './presencePrefs'
 
@@ -95,8 +101,25 @@ export function followPlacement(cursor: CursorPoint, area: ScreenRect, side: num
   return { origin: { x, y }, point: { x: cursor.x - x, y: cursor.y - y } }
 }
 
-/** The owner's cap, 2026-12-05: at most this many ring moves (follow) or frames (cover) a second. */
-export const RING_MOVES_PER_SECOND = 60
+/** What "Match my screen" uses when the display's refresh rate is unknown (Electron answers 0). */
+export const FALLBACK_SCREEN_HZ = 60
+
+/** The highest screen rate taken at its word, so the pacer's period never drops under 1 ms. A rate
+ *  this high is the poll's rate anyway (the header, "A rate above the poll's own"). */
+export const MAX_SCREEN_HZ = 1000
+
+/**
+ * The cap, 2026-12-05: at most this many ring moves (follow) or frames (cover) a second. The
+ * player's setting (`movesPerSecond`, 60 when missing or unknown); for "Match my screen",
+ * `screenHz`, the refresh rate of the display the EverQuest window is on (Electron's
+ * `Display.displayFrequency`), whole, at most MAX_SCREEN_HZ, or 60 when it is not a rate at all.
+ */
+export function ringMovesPerSecond(prefs: Partial<Pick<CursorRingPrefs, 'movesPerSecond'>>, screenHz?: number): number {
+  const rate = normalizeRingMoveRate(prefs.movesPerSecond)
+  if (rate !== 'screen') return rate
+  if (screenHz === undefined || !Number.isFinite(screenHz) || screenHz < 1) return FALLBACK_SCREEN_HZ
+  return Math.min(MAX_SCREEN_HZ, Math.round(screenHz))
+}
 
 /** The cap as a gate on the sampler: ask `ready` before reading the pointer, `spend` when a move went out. */
 export interface MovePacer {

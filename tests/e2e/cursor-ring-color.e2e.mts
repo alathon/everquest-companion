@@ -12,6 +12,11 @@
  *   3. the choice OUTLIVES THE PROCESS. That is a second launch reading a file the first one
  *      wrote, so this spec runs two launches over one userData dir — the text-size pattern.
  *
+ * IT ALSO CARRIES "MOVES PER SECOND" (owner, 2026-12-05: "let users set it to 15, 30, 45, 60, or
+ * screen repeat rate?"): the picker is in the card on 60, offers the five rates, a pick is stored
+ * through main, and the second launch still has it. How the rate paces the ring is unit-tested
+ * (`tests/cursorRingFollow.test.mts`); the ring window itself is out of reach here, as below.
+ *
  * WHAT IT CANNOT SEE, stated rather than implied: the ring window itself. That window is created
  * only while EverQuest is the foreground window (presenceEffects.ts), and there is no EverQuest
  * in a headless test — so the drawing this spec reads is the Preferences SAMPLE, which is the
@@ -39,6 +44,8 @@ const RAIL = '[data-testid="prefs-rail-cursor"]'
 const PANE = '[data-testid="pref-cursor-ring"]'
 const COLOR = '[data-testid="pref-cursor-ring-color"]'
 const PREVIEW = '[data-testid="pref-cursor-ring-preview"]'
+const RATE = '[data-testid="pref-cursor-rate-select"] [role="combobox"]'
+const RATE_ROW = '[data-testid="pref-cursor-rate"]'
 
 /** The colour this spec picks. Not a primary and not a shade of white: it has to be unmistakable
  *  in a computed style, and it has to be a colour somebody might actually want over a dark
@@ -96,6 +103,24 @@ function storedColor(page: Page): Promise<string> {
   )
 }
 
+function storedRate(page: Page): Promise<unknown> {
+  return page.evaluate(() =>
+    (window as unknown as { eq: { getCursorRing: () => Promise<{ movesPerSecond: unknown }> } }).eq
+      .getCursorRing()
+      .then((r) => r.movesPerSecond)
+  )
+}
+
+function textOf(page: Page, sel: string): Promise<string> {
+  return page.$eval(sel, (el) => el.textContent ?? '').catch(() => '')
+}
+
+/** Choose a rate through the real select: open it, click the option. */
+async function pickRate(page: Page, value: string): Promise<void> {
+  await page.click(RATE, { timeout: 15_000 })
+  await page.click(`li[role="option"][data-value="${value}"]`, { timeout: 15_000 })
+}
+
 async function openCursorRing(page: Page): Promise<void> {
   await page.waitForSelector('[data-testid="nav-preferences"]', { timeout: 60_000 })
   await page.click('[data-testid="nav-preferences"]', { timeout: 30_000 })
@@ -142,6 +167,33 @@ async function stepPickAColor(page: Page): Promise<void> {
   )
   const stored = await settle(() => storedColor(page), (c) => c === CHOSEN, { timeoutMs: 15_000 })
   check('…and main stored what was picked', stored === CHOSEN, stored)
+}
+
+/** Moves per second on a fresh install: 60, the five rates offered, a pick stored through main. */
+async function stepPickARate(page: Page): Promise<void> {
+  check('the card has a Moves per second picker', (await countOf(page, RATE)) === 1)
+  const shown = await settle(() => textOf(page, RATE), (t) => t === '60 (default)', { timeoutMs: 15_000 })
+  check('…on 60 for a fresh install, the cap the overlay already had', shown === '60 (default)', shown)
+  await page.click(RATE, { timeout: 15_000 })
+  const offered = await page.$$eval('li[role="option"]', (els) => els.map((e) => e.textContent ?? ''))
+  const want = ['15', '30', '45', '60 (default)', 'Match my screen']
+  check('…offering 15, 30, 45, 60 and Match my screen', offered.join('|') === want.join('|'), offered.join(', '))
+  await page.click('li[role="option"][data-value="30"]', { timeout: 15_000 })
+  const stored = await settle(() => storedRate(page), (v) => v === 30, { timeoutMs: 15_000 })
+  check('picking 30 stores 30 in main', stored === 30, String(stored))
+  const help = await textOf(page, RATE_ROW)
+  check('…under a plain helper line', help.includes('Lower uses less CPU; higher looks smoother.'), help)
+}
+
+/** The second launch: the rate is still 30; Match my screen can be picked and says what it follows. */
+async function stepRateKept(page: Page): Promise<void> {
+  const shown = await settle(() => textOf(page, RATE), (t) => t === '30', { timeoutMs: 15_000 })
+  check('a relaunch still has 30 moves a second', shown === '30' && (await storedRate(page)) === 30, shown)
+  await pickRate(page, 'screen')
+  const stored = await settle(() => storedRate(page), (v) => v === 'screen', { timeoutMs: 15_000 })
+  check('Match my screen is stored as the screen rate', stored === 'screen', String(stored))
+  const help = await textOf(page, RATE_ROW)
+  check('…and says it follows the screen EverQuest is on', help.includes('the screen EverQuest is on'), help)
 }
 
 /**
@@ -218,6 +270,7 @@ async function main(): Promise<void> {
     await openCursorRing(page)
     await stepDefaultIsUnchanged(page)
     await stepPickAColor(page)
+    await stepPickARate(page)
     await stepHotkeyWiring(page)
     if (failures.length) await dumpArtifacts(page, 'cursor-ring-color-FAIL-first')
   } finally {
@@ -230,6 +283,7 @@ async function main(): Promise<void> {
     const page = await mainWindow(second.app)
     watch(page)
     await stepPersisted(page)
+    await stepRateKept(page)
     await stepBackToWhite(page)
     if (failures.length) await dumpArtifacts(page, 'cursor-ring-color-FAIL-restart')
   } finally {

@@ -53,11 +53,14 @@
 //      whole application is `cursorRingActive`, for a ring that does not exist. `setCursorWatch`
 //      below is that gate, and it is the reason a cursor tool like Yolomouse shares the cursor
 //      with nothing of ours unless the user asked for a ring.
-//   6. AT MOST 60 MOVES A SECOND (owner, 2026-12-05: "this isn't a FPS game so they don't need
-//      120FPS on a mouse overlay cursor ring"). The poll still asks for 8 ms (it measured 125 a
-//      second on the owner's PC, so the ring drew 125 frames a second on his 164 Hz display), and
-//      `pacer` lets at most RING_MOVES_PER_SECOND of those samples move the ring, in either window
-//      shape. It is asked BEFORE the pointer is read, so a refused tick costs one comparison.
+//   6. AT MOST THE PLAYER'S MOVES PER SECOND, 60 BY DEFAULT (owner, 2026-12-05: "this isn't a FPS
+//      game so they don't need 120FPS on a mouse overlay cursor ring"; then "let users set it to 15,
+//      30, 45, 60, or screen repeat rate?"). The poll still asks for 8 ms (it measured 125 a second
+//      on the owner's PC, so the ring drew 125 frames a second on his 164 Hz display), and `pacer`
+//      lets at most `ringMovesPerSecond` of those samples move the ring, in either window shape.
+//      It is asked BEFORE the pointer is read, so a refused tick costs one comparison. The rate is
+//      settled in `paceRing` on presence changes and settings writes, never per sample; "Match my
+//      screen" above the poll's own rate just stops refusing ticks, the poll is never sped up.
 //
 // The renderer's half of the contract (coalesce to rAF, compositor-only transform, never queue)
 // is in `src/renderer/src/overlay/cursorRing.ts`.
@@ -92,10 +95,10 @@ import { cursorWatchNeeded, presenceNeeded } from '../shared/presencePrefs'
 import type { CursorPoint, CursorRingPrefs, PresenceState, ScreenRect } from '../shared/presencePrefs'
 import { ringOffset, type RingOffset } from '../shared/cursorRingShape'
 import {
-  RING_MOVES_PER_SECOND,
   createMovePacer,
   followPlacement,
   followSide,
+  ringMovesPerSecond,
   ringWindowMode,
   type FollowPlacement
 } from '../shared/cursorRingFollow'
@@ -114,8 +117,9 @@ let follow: { side: number; offset: RingOffset } | null = null
 /** The ring window's rectangle as main last set it, so a follow move skips an unmoved window. */
 let windowRect: ScreenRect | null = null
 let lastSent: CursorPoint | null = null
-/** Rule 6: at most RING_MOVES_PER_SECOND samples a second move the ring. */
-const pacer = createMovePacer(RING_MOVES_PER_SECOND)
+/** Rule 6: at most `pacerRate` samples a second move the ring, the player's "Moves per second". */
+let pacerRate = ringMovesPerSecond({})
+let pacer = createMovePacer(pacerRate)
 let sends = 0
 let samples = 0
 let moves = 0
@@ -295,6 +299,7 @@ function applyRing(state: PresenceState): void {
     return
   }
   placeRingWindow(ring, bounds)
+  paceRing(ring, bounds)
   if (disposition === 'run') {
     setCursorRingVisible(true)
     startStream()
@@ -347,6 +352,21 @@ function placeRingWindow(ring: CursorRingPrefs, area: ScreenRect): void {
   follow = want
   windowRect = want === null ? area : keptFollowRect(prev, want.side, area)
   createCursorRingWindow(windowRect)
+}
+
+/**
+ * Rule 6's rate for this config over this EQ window: the player's setting, and for "Match my
+ * screen" the refresh rate of the display the game is on (`getDisplayMatching`, the display that
+ * holds most of it), asked only for that setting. Runs with `placeRingWindow`, so a settings write
+ * or the game moving to another screen takes effect at once, and a sample never asks. A changed
+ * rate gets a fresh pacer; an unchanged one keeps its grid.
+ */
+function paceRing(ring: CursorRingPrefs, area: ScreenRect): void {
+  const screenHz = ring.movesPerSecond === 'screen' ? screen.getDisplayMatching(area).displayFrequency : undefined
+  const hz = ringMovesPerSecond(ring, screenHz)
+  if (hz === pacerRate) return
+  pacerRate = hz
+  pacer = createMovePacer(hz)
 }
 
 /** Is `want` the follow shape the window already has (both covering counts as the same)? */
