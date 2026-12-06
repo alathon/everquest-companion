@@ -76,7 +76,7 @@ pub enum SpellOrigin {
 }
 
 /// One `You begin casting <Spell>.`, and the firing it has already explained (if any).
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize)]
 struct CastRecord {
     ts: i64,
     /// ts of the firing this cast explained; `None` until it explains one.
@@ -88,7 +88,7 @@ struct CastRecord {
 ///
 /// Only the player prints `You begin casting`, which is the gate this detector needs: a mob's or
 /// another player's cast of the same spell never enters here and so can never explain away a proc.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct RecentCasts {
     casts: HashMap<String, CastRecord>,
     /// The record `forget()` most recently dropped, held for a `resume()`.
@@ -337,7 +337,7 @@ impl ProcSide {
 /// So the sides are counted separately and a lane's count is `max` of them, never the sum. `max`
 /// rather than the damage side alone because a heal-only proc must still count, and because a tap
 /// can print a damage line with no heal line — the larger side is the number of firings observed.
-#[derive(Debug, Clone, Copy, Default)]
+#[derive(Debug, Clone, Copy, Default, serde::Serialize, serde::Deserialize)]
 pub struct LaneSides([i64; 3]);
 
 impl LaneSides {
@@ -365,7 +365,7 @@ pub fn sides_count(s: Option<&LaneSides>) -> i64 {
 const AREA_FIRING_MS: i64 = 1_000;
 
 /// One firing of an area proc: the stamp of its first hit and the targets it has hit since.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 struct AreaFiring {
     start: i64,
     targets: Vec<String>,
@@ -378,7 +378,7 @@ struct AreaFiring {
 /// second firing; a firing whose lines straddle a second boundary still counts once. Limits:
 /// same-named mobs share a key (overcount); firings on disjoint targets within a second merge
 /// (undercount).
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 struct AreaFirings(Vec<AreaFiring>);
 
 impl AreaFirings {
@@ -406,7 +406,7 @@ impl AreaFirings {
 
 /// One accumulated proc lane: inferred firings and the damage/healing those lines carried. Keyed by
 /// `spell_canon_key`, displayed by the raw name first seen.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SpellProcLane {
     pub name: String,
     pub hits: LaneSides,

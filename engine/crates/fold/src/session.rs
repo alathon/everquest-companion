@@ -120,7 +120,7 @@ pub fn in_world_evidence(ev: &Event) -> bool {
 }
 
 /// Stateful, single-character. Feed it every event in stream order, exactly as the bus does.
-#[derive(Default)]
+#[derive(Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SessionDetector {
     /// The anchor: the newest instant the character is known to have been in the world, or 0.
     evidence_ts: i64,

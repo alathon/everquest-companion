@@ -31,7 +31,7 @@ const AGREE_WITHIN_MS: i64 = 50_000;
 const AGREE_SUSPECT_UNDER_MS: i64 = 120_000;
 
 /// One mob's gaps.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 struct LearnedGaps {
     key: String,
     display: String,
@@ -78,7 +78,7 @@ pub fn least(a: Option<i64>, b: Option<i64>) -> Option<i64> {
 }
 
 /// The store, by row id (`<zone key>::<mob key>`), in order of last learning.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct LearnedStore {
     map: JsMap<LearnedGaps>,
 }

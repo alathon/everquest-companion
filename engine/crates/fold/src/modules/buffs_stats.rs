@@ -50,7 +50,7 @@ use crate::jsmap::JsMap;
 use crate::modules::buffs_overrides::{window_median_ms, DurationOverride};
 use crate::modules::buffs_shapes::{
     corroborated_max, learn_key, percentile, scaled_floor_ms, tier_of, BuffClass, DurationSample,
-    EstimatorSource, RECENT_SAMPLE_WINDOW, SELF_CASTER, UNKNOWN_CASTER,
+    EstimatorSource, SpellSamples, RECENT_SAMPLE_WINDOW, SELF_CASTER, UNKNOWN_CASTER,
 };
 use crate::spell_facts::{DurationCategory, Nature, SpellFacts, SpellRow};
 use eqlog::jsstr::js_trim;
@@ -137,12 +137,6 @@ pub fn preferred_display_name(prev: &str, next: &str) -> String {
     }
 }
 
-/// Per-(line, caster) accumulated duration samples + display name.
-struct SpellSamples {
-    spell: String,
-    samples: Vec<DurationSample>,
-}
-
 /// The snapshot's per-line stats record.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -175,6 +169,7 @@ pub struct Estimate {
     pub source: Option<EstimatorSource>,
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
 pub struct SpellStats {
     /// The projected spell catalog — the authoritative prior. An EMPTY one means no catalog at all.
     pub db: SpellFacts,

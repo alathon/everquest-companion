@@ -21,12 +21,13 @@ use serde::Serialize;
 use serde_json::{json, Value};
 
 /// `shared/currentLevel.ts LevelStatement`.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 pub struct LevelStatement {
     level: i64,
     /// LOG timestamp of the line that stated it (not a wall clock).
     ts: i64,
-    source: &'static str,
+    #[serde(with = "crate::persist::static_str")]
+    source: crate::persist::Static,
 }
 
 /// `laterStatement` — latest wins, `/who` breaks a tie. Total, so the winner is decided by the rule
@@ -43,7 +44,7 @@ fn next_wins(held: &LevelStatement, next: &LevelStatement) -> bool {
 
 /// `shared/characterTypes.ts LoggedLoc` — one `Your Location is` line (EQ Legends writes `/loc`
 /// to the log), in `/loc`'s own order: north/south, west/east, elevation.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 pub struct LoggedLoc {
     ns: f64,
     ew: f64,
@@ -62,14 +63,14 @@ const BIND_LINE: &str = "You feel yourself bind to the area.";
 
 /// `shared/characterTypes.ts BindPoint` — the last bind the log saw: the zone the log stood in at that
 /// line (absent when no zone line had come yet) and the line's LOG timestamp.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 pub struct BindPoint {
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     zone: Option<String>,
     ts: i64,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct CharacterModule {
     /// The `CharacterRef` as JSON, or `None` for the null the snapshot publishes.
     character: Option<Value>,
@@ -153,6 +154,8 @@ impl CharacterModule {
 }
 
 impl EqModule for CharacterModule {
+    crate::persist_state!(keep: [], shared: []);
+
     fn id(&self) -> &'static str {
         "character"
     }

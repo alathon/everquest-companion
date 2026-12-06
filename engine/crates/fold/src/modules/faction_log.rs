@@ -68,7 +68,7 @@ pub fn faction_key(name: &str) -> String {
 }
 
 /// What one line said: an exact adjustment, or a pin at the top or the bottom.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Said {
     Adjust(i64),
     High,
@@ -97,7 +97,7 @@ pub fn is_factions_receipt(text: &str) -> bool {
     lower.starts_with(RECEIPT_PREFIX) && lower.ends_with(RECEIPT_SUFFIX)
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, serde::Serialize, serde::Deserialize)]
 struct Line {
     ts: i64,
     /// Index into `names`.
@@ -114,7 +114,7 @@ struct Row {
     hits: i64,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct FactionLogModule {
     /// The first event's time: where the read began (0 before any).
     first_ts: i64,
@@ -227,6 +227,8 @@ fn counts_after(second: i64, receipt_at: usize) -> impl Fn(usize, &Line) -> bool
 }
 
 impl EqModule for FactionLogModule {
+    crate::persist_state!(keep: [], shared: []);
+
     fn id(&self) -> &'static str {
         "factionLog"
     }

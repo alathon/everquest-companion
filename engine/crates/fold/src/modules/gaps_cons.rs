@@ -16,6 +16,7 @@ use std::collections::HashMap;
 /// Pairs kept; the owner's whole history is 2,771.
 pub const CONS_CAP: usize = 4_096;
 
+#[derive(serde::Serialize, serde::Deserialize)]
 struct Range {
     mob: String,
     zone: String,
@@ -27,8 +28,9 @@ struct Range {
     last: u64,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct MobCons {
+    #[serde(with = "crate::persist::pairs")]
     ranges: HashMap<(String, String), Range>,
     tick: u64,
 }

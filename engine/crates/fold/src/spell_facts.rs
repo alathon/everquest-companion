@@ -210,6 +210,21 @@ pub struct SpellFacts {
     by_key: HashMap<String, SpellRow>,
 }
 
+/// A construction input, never fold state: a checkpoint writes `null` where state holds the catalog
+/// and the restore reads it back off the fold being restored into (`crate::persist::Context`).
+impl serde::Serialize for SpellFacts {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_unit()
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for SpellFacts {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        <()>::deserialize(d)?;
+        Ok(crate::persist::context_facts())
+    }
+}
+
 impl SpellFacts {
     /// Project `db.byKey` — the first row per canonical name, which is what `buildSpellDb` keeps.
     pub fn project(db: &SpellDb) -> Self {

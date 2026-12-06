@@ -22,11 +22,12 @@ use std::collections::{BTreeMap, HashSet, VecDeque};
 use std::sync::{Arc, OnceLock};
 
 /// One day's offers for one item, tier and direction.
-#[derive(Debug, Clone, Default, Serialize)]
+#[derive(Debug, Clone, Default, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BazaarRow {
     day: String,
-    dir: &'static str,
+    #[serde(with = "crate::persist::static_str")]
+    dir: crate::persist::Static,
     item: String,
     tier: u32,
     /// Offers that stated a price.
@@ -45,7 +46,7 @@ pub struct BazaarRow {
 }
 
 /// One counted offer as it was said: the "who's offering" list.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Quote {
     /// The log's time of day, `17:54:48`.
@@ -63,14 +64,15 @@ const QUOTES_KEPT: usize = 20;
 const QUOTE_CHARS: usize = 200;
 
 /// One offer heard live, newest last: what a watch alert is raised from.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct LiveOffer {
     seq: i64,
     /// The log's own stamp, `2026-09-23 17:54:48`.
     at: String,
     speaker: String,
-    dir: &'static str,
+    #[serde(with = "crate::persist::static_str")]
+    dir: crate::persist::Static,
     item: String,
     tier: u32,
     /// Platinum per unit, when the offer stated a price.
@@ -82,9 +84,11 @@ const LIVE_KEEP: usize = 100;
 
 type Key = (String, Dir, String, u32);
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct BazaarModule {
+    #[serde(skip)]
     index: Option<ItemIndex>,
+    #[serde(with = "crate::persist::pairs")]
     rows: BTreeMap<Key, BazaarRow>,
     /// Today's (speaker, direction, item, tier, price in hundredths of a platinum) already counted;
     /// an offer read through a guess carries its message instead of a price.
@@ -251,6 +255,8 @@ fn day_of(raw: &str) -> Option<String> {
 }
 
 impl EqModule for BazaarModule {
+    crate::persist_state!(keep: [index], shared: []);
+
     fn id(&self) -> &'static str {
         "bazaar"
     }

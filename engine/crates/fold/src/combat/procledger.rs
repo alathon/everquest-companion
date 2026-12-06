@@ -7,7 +7,7 @@ use std::collections::HashSet;
 
 /// A rogue-poison Strike lane. Keyed by the display name, ambiguity included — an emote shared by
 /// two Strikes keeps both in one ` / `-joined label. The count is exact, the name may not be.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct StrikeLane {
     pub name: String,
     /// The canon key of every Strike the label may name (`strike_keys`), fixed with the label.
@@ -28,7 +28,7 @@ pub fn strike_keys(label: &str) -> Vec<String> {
 
 /// A poison-typed damage lane. The game states the damage type on every typed spell line, so this
 /// is printed fact rather than a name-matched guess. An index over damage already counted.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct PoisonLane {
     pub name: String,
     pub count: i64,
@@ -37,14 +37,14 @@ pub struct PoisonLane {
 
 /// A dispel landing lane. Every one is ambiguous by construction — each message tier is shared by
 /// 2–3 spells.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DispelLane {
     pub name: String,
     pub count: i64,
 }
 
 /// One coat applied inside a segment, in order.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CoatMark {
     pub poison: String,
     pub ts: i64,
@@ -52,7 +52,7 @@ pub struct CoatMark {
 
 /// The per-segment proc accumulator. Pure counters, incremented on ingest from lines the game
 /// printed, so a downsampled or truncated timeline can never move a number here.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct ProcAccum {
     pub strikes: JsMap<StrikeLane>,
     /// Weakening-Strike landings — broken out because it is the one we time.
