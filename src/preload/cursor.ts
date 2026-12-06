@@ -77,10 +77,11 @@ const cursorApi = {
    * sends is a DIP offset from the window's origin, and it is a CSS pixel offset only while this
    * page is drawn at zoom 1 (JOS-154).
    *
-   * Samples arrive at ~8 ms and are meant to be COALESCED, not consumed one by one: the
-   * renderer keeps the latest and paints it on the next animation frame (see
+   * Samples arrive at most 60 times a second and are meant to be COALESCED, not consumed one by
+   * one: the renderer keeps the latest and paints it on the next animation frame (see
    * `renderer/src/overlay/cursorRing.ts`). Main sends nothing at all while the pointer is
-   * still, or while the ring is gated off.
+   * still, or while the ring is gated off, and almost nothing while the window follows the
+   * pointer (shared/cursorRingFollow.ts): it moves the window instead.
    */
   onPoint: (cb: (p: CursorPoint) => void): (() => void) => {
     const listener = (_e: unknown, p: CursorPoint): void => cb(p)

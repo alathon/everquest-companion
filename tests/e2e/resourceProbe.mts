@@ -26,7 +26,6 @@
  * The log is COPIED (its last `--tail-mb` megabytes, cut at a line) into a temp install; the
  * source file is only read.
  */
-import { execFileSync } from 'node:child_process'
 import { closeSync, mkdirSync, mkdtempSync, openSync, readSync, statSync, watch, writeFileSync, appendFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
@@ -41,7 +40,8 @@ import {
   stopMainProfile,
   takeMainTraffic,
   takePageSignals,
-  tracePaints
+  tracePaints,
+  treeCounters
 } from './resourceProbeSignals.mjs'
 
 const arg = (name: string, fallback: string): string => {
@@ -106,28 +106,6 @@ async function windowsOf(app: ElectronApplication): Promise<Win[]> {
       return { pid: w.webContents.getOSProcessId(), kind }
     })
   )
-}
-
-/** CPU seconds and bytes written for every process under the app's main pid (engine included). */
-function treeCounters(rootPid: number): Map<number, { name: string; cpu: number; wbytes: number; type: string }> {
-  const json = execFileSync('powershell', [
-    '-NoProfile',
-    '-Command',
-    'Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,CommandLine,KernelModeTime,UserModeTime,WriteTransferCount | ConvertTo-Json -Compress'
-  ], { encoding: 'utf8', maxBuffer: 64 * 1048576 })
-  const all = JSON.parse(json) as { ProcessId: number; ParentProcessId: number; Name: string; CommandLine: string | null; KernelModeTime: number; UserModeTime: number; WriteTransferCount: number }[]
-  const ids = new Set([rootPid])
-  for (let grew = true; grew; ) {
-    grew = false
-    for (const p of all) if (ids.has(p.ParentProcessId) && !ids.has(p.ProcessId)) { ids.add(p.ProcessId); grew = true }
-  }
-  const out = new Map<number, { name: string; cpu: number; wbytes: number; type: string }>()
-  for (const p of all) {
-    if (!ids.has(p.ProcessId)) continue
-    const type = p.Name === 'engined.exe' ? 'engine' : (/--type=([a-z-]+)/.exec(p.CommandLine ?? '')?.[1] ?? 'main')
-    out.set(p.ProcessId, { name: p.Name, cpu: (p.KernelModeTime + p.UserModeTime) / 1e7, wbytes: p.WriteTransferCount, type })
-  }
-  return out
 }
 
 type Metrics = Record<string, number>

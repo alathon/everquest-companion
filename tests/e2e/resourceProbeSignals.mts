@@ -7,6 +7,7 @@
  * NO NAMED FUNCTIONS INSIDE `evaluate`: tsx wraps them in an esbuild `__name` helper that exists
  * only in this process (buffTimerSteps.mts records the trap).
  */
+import { execFile, execFileSync } from 'node:child_process'
 import type { CDPSession, ElectronApplication, Page } from 'playwright-core'
 import { sleep } from './appHarness.mjs'
 
@@ -167,4 +168,51 @@ export async function tracePaints(cdp: CDPSession, kindOf: Map<number, string>, 
     `GPU process frames drawn: ${(draws / secs).toFixed(1)}/s`,
     ...[...paints].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n]) => `paints ${(n / secs).toFixed(1)}/s ${k}`)
   ]
+}
+
+/** CPU seconds and bytes written for every process under the app's main pid (engine included). */
+export function treeCounters(rootPid: number): Map<number, { name: string; cpu: number; wbytes: number; type: string }> {
+  const json = execFileSync('powershell', [
+    '-NoProfile',
+    '-Command',
+    'Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,CommandLine,KernelModeTime,UserModeTime,WriteTransferCount | ConvertTo-Json -Compress'
+  ], { encoding: 'utf8', maxBuffer: 64 * 1048576 })
+  const all = JSON.parse(json) as { ProcessId: number; ParentProcessId: number; Name: string; CommandLine: string | null; KernelModeTime: number; UserModeTime: number; WriteTransferCount: number }[]
+  const ids = new Set([rootPid])
+  for (let grew = true; grew; ) {
+    grew = false
+    for (const p of all) if (ids.has(p.ParentProcessId) && !ids.has(p.ProcessId)) { ids.add(p.ProcessId); grew = true }
+  }
+  const out = new Map<number, { name: string; cpu: number; wbytes: number; type: string }>()
+  for (const p of all) {
+    if (!ids.has(p.ProcessId)) continue
+    const type = p.Name === 'engined.exe' ? 'engine' : (/--type=([a-z-]+)/.exec(p.CommandLine ?? '')?.[1] ?? 'main')
+    out.set(p.ProcessId, { name: p.Name, cpu: (p.KernelModeTime + p.UserModeTime) / 1e7, wbytes: p.WriteTransferCount, type })
+  }
+  return out
+}
+
+/**
+ * Average GPU utilisation (%) per pid over about `samples` seconds, all engines summed, from Windows'
+ * own `\GPU Engine(*)\Utilization Percentage` counters (the audit's live-app instrument). Runs beside
+ * a phase: start it, do the phase, await it.
+ */
+export function gpuByPid(samples: number): Promise<Map<number, number>> {
+  const ps = [
+    `$s = @(Get-Counter '\\GPU Engine(*)\\Utilization Percentage' -SampleInterval 1 -MaxSamples ${String(samples)} -ErrorAction SilentlyContinue)`,
+    '$t = @{}',
+    "foreach ($set in $s) { foreach ($c in $set.CounterSamples) { if ($c.InstanceName -match 'pid_(\\d+)_') { $p = [int]$Matches[1]; $t[$p] = $t[$p] + $c.CookedValue } } }",
+    '$n = [math]::Max(1, $s.Count)',
+    '$t.GetEnumerator() | ForEach-Object { "$($_.Key) $([math]::Round($_.Value / $n, 3))" }'
+  ].join('; ')
+  return new Promise((resolve) => {
+    execFile('powershell', ['-NoProfile', '-Command', ps], { encoding: 'utf8', maxBuffer: 16 * 1048576 }, (_err, out) => {
+      const m = new Map<number, number>()
+      for (const line of String(out).split(/\r?\n/)) {
+        const [pid, pct] = line.trim().split(' ')
+        if (pid && pct) m.set(Number(pid), Number(pct))
+      }
+      resolve(m)
+    })
+  })
 }
