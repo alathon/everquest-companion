@@ -30,6 +30,7 @@ export function guideJourneyTime(data: GuideData, col: string, by: GroupBy, pick
 
 /** A new run can have active time before its first completed level supplies a rate row. */
 export function guideJourneyTimeColumn(data: GuideData, columns: readonly string[], by: GroupBy, stored: string | null): string | null {
+  if (stored === '') return null
   if (stored !== null && columns.includes(stored)) return stored
   const active = new Set(data.gold.filter((row) => row[3] > 0).map((row) => farmRange(row[1], by)))
   return columns.find((column) => active.has(column)) ?? columns[0] ?? null
@@ -46,4 +47,18 @@ export function guideJourneyHours(data: GuideData, by: GroupBy, pick: GuidePick)
     zones.set(zone, bands)
   }
   return zones
+}
+
+/** Sum the same mode-filtered zone hours shown in the grid, before duration formatting. */
+export function guideJourneyTotals(zones: ReturnType<typeof guideJourneyHours>): ReadonlyMap<string, number> {
+  const totals = new Map<string, number>()
+  for (const bands of zones.values()) {
+    for (const [col, hours] of bands) totals.set(col, (totals.get(col) ?? 0) + hours)
+  }
+  return totals
+}
+
+/** Empty string preserves an explicit deselection; null retains the automatic initial choice. */
+export function toggleGuideColumn(current: string | null, clicked: string): string {
+  return current === clicked ? '' : clicked
 }

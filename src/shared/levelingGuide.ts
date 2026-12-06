@@ -380,7 +380,7 @@ export function rankColumn(table: GuideTable, col: string, view: GuideView): Gui
 
 /** The range to show first: the stored pick while it still exists, else the first with a winner. */
 export function pickColumn(table: GuideTable, stored: string | null): string | null {
-  if (stored !== null && table.columns.includes(stored)) return stored
+  if (stored !== null && (stored === '' || table.columns.includes(stored))) return stored || null
   return table.columns.find((c) => table.best.has(c)) ?? table.columns[0] ?? null
 }
 
@@ -540,6 +540,7 @@ export interface GuidePrefs {
   minLevels: number
   /** Major Potential looted a cell needs to rank */
   minDrops: number
+  /** null: automatic initial choice; empty string: explicitly deselected */
   col: string | null
   /** zones hidden: a printed name, or a base name for all its versions */
   hidden: string[]

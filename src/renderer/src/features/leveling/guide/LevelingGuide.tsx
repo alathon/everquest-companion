@@ -42,7 +42,7 @@ import { getBossData } from '../../../data'
 import { useGuideJourney } from './useGuideJourney'
 import GuideJourneyControls from './GuideJourneyControls'
 import GuideJourneyTime from './GuideJourneyTime'
-import { guideJourneyHours, guideJourneyTime, guideJourneyTimeColumn } from '@shared/guideJourneyTime'
+import { guideJourneyHours, guideJourneyTime, guideJourneyTimeColumn, toggleGuideColumn } from '@shared/guideJourneyTime'
 
 const SUBTITLE: Record<GuidePrefs['view'], string> = {
   levels: 'Levels per hour of active killing, by zone and level range.',
@@ -91,9 +91,9 @@ function GuideTables({ source, prefs, shown, set, mine, wishes, reincarnated, jo
   const runTime = useMemo(() => journey && col !== null ? guideJourneyTime(data, col, by, pick) : undefined, [journey, data, col, by, pick])
   const onSelect = useCallback(
     (next: string) => {
-      set({ col: next })
+      set({ col: toggleGuideColumn(col, next) })
     },
-    [set]
+    [col, set]
   )
   const zoneWishes = useCallback((zone: string) => wishesFor(zone, wishes), [wishes])
   // the live list, not the deferred one: two quick hides must both stick

@@ -17,7 +17,7 @@
 // the row it left, not the table.
 
 import { fmtDuration } from '@shared/durationText'
-import type { guideJourneyHours } from '@shared/guideJourneyTime'
+import { guideJourneyTotals, type guideJourneyHours } from '@shared/guideJourneyTime'
 import { memo, useCallback, useMemo, type JSX, type KeyboardEvent } from 'react'
 import { Box, ButtonBase, Stack, Table, TableBody, TableCell, TableHead, TableRow, TableSortLabel, Typography } from '@mui/material'
 import {
@@ -320,6 +320,7 @@ const HeatRow = memo(function HeatRow({ row, columns, view, pick, merged, wishes
 })
 
 interface HeadProps {
+  totals?: ReadonlyMap<string, number>
   columns: readonly string[]
   sel: string | null
   onSelect: (col: string) => void
@@ -328,7 +329,7 @@ interface HeadProps {
 }
 
 /** The range heads; a click picks the range the ranked list below shows and sorts its zones. */
-const HeatHead = memo(function HeatHead({ columns, sel, onSelect, sort, onSort }: HeadProps): JSX.Element {
+const HeatHead = memo(function HeatHead({ columns, sel, onSelect, sort, onSort, totals }: HeadProps): JSX.Element {
   const arrow = (col: string): JSX.Element => (
     <TableSortLabel active={sort?.key === col} direction={sort?.key === col ? sort.dir : heatNatural(col)} onClick={() => onSort(col)} data-testid={col === ZONE_COL ? 'guide-sort-zone' : 'guide-sort-col'} sx={{ ml: 0.25 }}>
       {col === ZONE_COL ? 'Zone' : null}
@@ -342,14 +343,18 @@ const HeatHead = memo(function HeatHead({ columns, sel, onSelect, sort, onSort }
           <ButtonBase
             onClick={() => {
               onSelect(col)
-              if (sort?.key !== col) onSort(col)
+              if (sel !== col && sort?.key !== col) onSort(col)
             }}
+            aria-pressed={sel === col}
             data-testid="guide-col"
             sx={sel === col ? COL_BTN_SEL_SX : COL_BTN_SX}
           >
             {colLabel(col)}
           </ButtonBase>
           {sort?.key === col && arrow(col)}
+          {totals !== undefined && <Typography variant="caption" component="div" data-testid="guide-band-total" sx={{ whiteSpace: 'nowrap' }}>
+            {fmtDuration((totals.get(col) ?? 0) * 3_600_000)} total
+          </Typography>}
         </TableCell>
       ))}
     </TableRow>
@@ -361,6 +366,7 @@ const NO_WISHES: readonly WishDrop[] = []
 function GuideHeatmap(props: HeatProps): JSX.Element {
   const { table, sel, onSelect, wishesFor } = props
   const { flashed, flash } = useRowFlash()
+  const totals = useMemo(() => props.runHours === undefined ? undefined : guideJourneyTotals(props.runHours), [props.runHours])
   const [sort, setSort] = useSortPref<ColumnSort<string> | null>(TABLE_SORT_KEYS.guideHeatmap, sanitizeHeatSort)
   const onSort = useCallback((col: string): void => setSort(nextColumnSort(sort, col, heatNatural, null)), [sort, setSort])
   const rows = useMemo(() => sortRows(rowsOf(table, props.runHours), table.columns, sort), [table, props.runHours, sort])
@@ -371,7 +377,7 @@ function GuideHeatmap(props: HeatProps): JSX.Element {
       <Box sx={{ overflowX: 'auto', border: 1, borderColor: 'divider', borderRadius: 1 }}>
         <Table size="small" sx={HEAT_SX} data-testid="guide-heatmap">
           <TableHead>
-            <HeatHead columns={table.columns} sel={sel} onSelect={onSelect} sort={sort} onSort={onSort} />
+            <HeatHead totals={totals} columns={table.columns} sel={sel} onSelect={onSelect} sort={sort} onSort={onSort} />
           </TableHead>
           <TableBody>
             {rows.map((row) => (

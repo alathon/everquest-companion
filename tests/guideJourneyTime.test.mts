@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { guideJourneyHours, guideJourneyTime, guideJourneyTimeColumn } from '../src/shared/guideJourneyTime.ts'
-import { atCapColumn, guideLevelCap, type GuideData } from '../src/shared/levelingGuide.ts'
+import { guideJourneyHours, guideJourneyTotals, guideJourneyTime, guideJourneyTimeColumn, toggleGuideColumn } from '../src/shared/guideJourneyTime.ts'
+import { atCapColumn, buildGuide, pickColumn, guideLevelCap, type GuideData } from '../src/shared/levelingGuide.ts'
 
 const data: GuideData = {
   levels: [], motes: [], dc: [],
@@ -85,4 +85,27 @@ test('heatmap hours include unranked zones and preserve every band and mode', ()
   assert.equal(guideJourneyHours(data, 10, 'S').get('Zone A')?.get('1-10'), 1)
   assert.equal(guideJourneyHours(data, 10, 'G').get('Zone A')?.get('1-10'), 2)
   assert.equal(guideJourneyHours(data, 10, 'G').get('Zone A')?.has('10-20'), false)
+})
+
+
+test('clicking the selected band deselects in both guides, and a later click selects it again', () => {
+  const table = buildGuide(data, { view: 'levels', pick: 'A', by: 10, kept: false })
+  const initial = guideJourneyTimeColumn(data, table.columns, 10, null)
+  assert.equal(initial, '1-10')
+  const cleared = toggleGuideColumn(initial, '1-10')
+  assert.equal(pickColumn(table, cleared), null)
+  assert.equal(guideJourneyTimeColumn(data, table.columns, 10, cleared), null)
+  const selected = toggleGuideColumn(null, '1-10')
+  assert.equal(pickColumn(table, selected), '1-10')
+  assert.equal(guideJourneyTimeColumn(data, table.columns, 10, selected), '1-10')
+  assert.equal(toggleGuideColumn('1-10', '10-20'), '10-20')
+})
+
+test('band totals sum all included zones using the selected mode and raw durations', () => {
+  assert.deepEqual([...guideJourneyTotals(guideJourneyHours(data, 10, 'A'))], [['1-10', 3.75], ['10-20', 4]])
+  assert.equal(guideJourneyTotals(guideJourneyHours(data, 10, 'S')).get('1-10'), 1.5)
+  assert.equal(guideJourneyTotals(guideJourneyHours(data, 10, 'G')).get('1-10'), 2.25)
+  const filtered = { ...data, gold: data.gold.filter((row) => row[0] === 'Zone B') }
+  assert.equal(guideJourneyTotals(guideJourneyHours(filtered, 10, 'A')).get('1-10'), 0.75)
+  assert.equal(guideJourneyTotals(guideJourneyHours({ ...data, gold: [] }, 10, 'A')).size, 0)
 })
