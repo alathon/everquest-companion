@@ -11,6 +11,7 @@ import { useFactionData } from '../factions/useFactionRows'
 import { DashCard, QuietNote } from '../combat/combatShared'
 import { OpenTabButton } from './OpenTabButton'
 import { WidgetSettingsButton } from './WidgetSettingsButton'
+import { CommandText } from '../../lib/GameCommand'
 
 function Row({ row }: { row: FactionStandingRow }): JSX.Element {
   return (
@@ -64,7 +65,7 @@ export function FactionsPickCard({ id, settings, onOpenFactions, onEditSettings 
       }
     >
       {view.rows.length === 0 ? (
-        <QuietNote>{emptyNote(rows !== null, settings)}</QuietNote>
+        <QuietNote><CommandText text={emptyNote(rows !== null, settings)} cmds={['/outputfile faction']} /></QuietNote>
       ) : (
         <>
           {view.rows.map((row) => (

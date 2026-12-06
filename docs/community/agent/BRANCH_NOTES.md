@@ -6808,7 +6808,8 @@ test that failed before the fix.
 - **The Gear section's words (owner, 2026-12-05, less on the face):** "Your loadout: WAR/MNK/SHM  To
   update type /who" (seen time in the hover), "Pets Gear:  type /pet inventory check to update"
   (checked time in the hover; a warning `TagChip` "last checked N days ago" past 7 days,
-  `petSetup` `petCheckStale`), no "any item in any slot". Every game command on the tab is
+  `petSetup` `petCheckStale`; the chip reads weeks, `formatAge(..., { weeks: true })`), no "any item
+  in any slot". Every game command on the tab is
   `lib/GameCommand.tsx`, the app's one command look (monospace `TagChip`, hover "Type this in game.
   Click to copy it.", click copies through `copyText`). No in-game test instructions on the player's
   screen: they live in the plan's "Open tests" (the Exaltations "Tests to run" card is gone).

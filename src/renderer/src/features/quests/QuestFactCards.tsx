@@ -26,6 +26,7 @@ import { FactionLink } from '../../lib/factionLink'
 import type { QuestTabData } from './questData'
 import { zoneBandFor, type QuestLinks } from './questPlaces'
 import { NameLink, bandText } from './questUi'
+import { GameCommand } from '../../lib/GameCommand'
 
 const dim = { color: 'text.secondary' }
 
@@ -116,7 +117,7 @@ export function QuestFactionsCard({ quest, detail, standings, points }: { quest:
       )}
       {noStandings && (receipt.length > 0 || gates.length > 0) && (
         <Typography variant="caption" component="div" sx={{ ...dim, mt: 1 }}>
-          Type /outputfile faction in game to see your standing here.
+          Type <GameCommand cmd="/outputfile faction" /> in game to see your standing here.
         </Typography>
       )}
     </FoldCard>

@@ -20,6 +20,7 @@ import OutputKindLine from '../../components/OutputKindLine'
 import { unlockRowId } from '../../lib/unlockLink'
 import UnlockRow from './UnlockRow'
 import { useUnlocksController, type UnlocksController, type UnlocksViewProps } from './useUnlocksController'
+import { GameCommand } from '../../lib/GameCommand'
 
 /** What the file says about the character: created as, confirmed class, confirmed deity. */
 function Yours({ book }: { book: UnlockBook }): JSX.Element {
@@ -48,7 +49,7 @@ function Yours({ book }: { book: UnlockBook }): JSX.Element {
 function NoDumpNote(): JSX.Element {
   return (
     <Typography variant="caption" data-testid="unlocks-empty" sx={{ color: 'text.secondary', display: 'block', pb: 1 }}>
-      These are the game&apos;s requirements. Type <code>/outputfile achievements</code> in game and
+      These are the game&apos;s requirements. Type <GameCommand cmd="/outputfile achievements" /> in game and
       the tab marks which of them this character has done and which unlocks are open. The app
       notices the file by itself.
     </Typography>
