@@ -266,6 +266,8 @@ It is generally a bad idea to condense most motes into higher motes. Most motes 
 |}
 
 == Obtaining Motes ==
+Counted rates from one log and from the public dumps are in [[#Measured rates|Measured rates]]. The full writeup, including weeks and zones, is on [[Talk:Mote Guide]].
+
 Motes have a chance to drop from any monster killed that is high enough to give you experience.  The higher the difficulty of the zone will increase the minimum level of the mote that will drop.  Killing mobs of a higher level (yellow or red) will also increase the chance of motes dropping.  Additionally, the player's level will affect the level of the motes that drop - at level 15, typically the highest that will drop in a Difficulty 4 is a Tier 3 mote.  There is always a chance for motes to roll higher.
 
 Additionally, multiclass mobs get a bonus based on the number of their classes.  Rare or unique mobs double the chance of a mote dropping, and raid targets triple the chance.  It is possible for the chance to reach 100% when farming the right combination of mobs.
@@ -308,5 +310,147 @@ Additionally, multiclass mobs get a bonus based on the number of their classes. 
 |}
 
 *Note: Tiers 1-3 need confirmation on level drop. Seems to be Monster Level not Player Level, or it may be based on both the Player and Monster level. When under level 20, you can't get higher than a Tier 3 mote, even on D4. But once you hit 20, killing anything under 20 will still only give up to Tier 3 motes.  Needs more testing to confirm.
+
+
+== Measured rates ==
+
+Two counts. The first is one log on oggok. The second is every public dump read on 5 December 2026. Both are written up on [[Talk:Mote Guide]]. The log rows, all 8,901 of them, are on [[Mote corpse rows]].
+
+=== One log, by con ===
+
+Udar on oggok, 15 August 2026 through 5 December 2026. 2,089 looted corpses whose con could be read. The rate is the chance that corpse had at least one mote. The range is a 95% interval. [[Talk:Mote Guide#Rate by con|Con, rare, and zone breakdown.]]
+
+{| class="wikitable"
+|+ One log, Udar on oggok, 15 August 2026 through 5 December 2026, 08:42. 8,901 looted corpses, 2,089 with a con. The Corpses column is the sample for that row. The rows are on [[Mote corpse rows]].
+! Con
+! Motes
+! Corpses
+! Rate
+! 95% interval
+|-
+| Grey
+| 0
+| 203
+| 0%
+| 0–1.9%
+|-
+| Green
+| 0
+| 52
+| 0%
+| 0–6.9%
+|-
+| Light blue
+| 1
+| 128
+| 0.8%
+| 0.1–4.3%
+|-
+| Dark blue
+| 14
+| 202
+| 6.9%
+| 4.2–11.3%
+|-
+| White
+| 11
+| 65
+| 16.9%
+| 9.7–27.8%
+|-
+| Yellow
+| 65
+| 474
+| 13.7%
+| 10.9–17.1%
+|-
+| Red
+| 133
+| 965
+| 13.8%
+| 11.8–16.1%
+|}
+
+Grey and green had no motes. Dark blue was 6.9%. Yellow was 13.7% and red was 13.8%. On red cons, common corpses were 16.2% (91 of 563) and rares were 8.4% (26 of 309). [[Talk:Mote Guide#Common and rare|Rare and common.]] White is 65 corpses, so its range still covers yellow and red. Across the weeks, open red dipped for the week of 14 September and was back the next week. [[Talk:Mote Guide#Rates across the weeks|Week by week, with the chart.]]
+
+=== Which tier ===
+
+In this log, open zones paid Infinitesimal. Difficulty 4 paid Major. [[Talk:Mote Guide#Which mote|Full tier table.]]
+
+{| class="wikitable"
+|+ One log, Udar on oggok, 15 August 2026 through 5 December 2026, 08:42. 8,901 looted corpses, 2,089 with a con. The Corpses column is the sample for that row. The rows are on [[Mote corpse rows]].
+! Where
+! Corpses
+! Any mote
+! 95% interval
+! Infinitesimal
+! Major
+|-
+| Open dark blue
+| 140
+| 9 (6.4%)
+| 3.4–11.8%
+| 9
+| 0
+|-
+| Open yellow
+| 330
+| 34 (10.3%)
+| 7.5–14.1%
+| 29
+| 0
+|-
+| Open red
+| 766
+| 95 (12.4%)
+| 10.3–14.9%
+| 82
+| 0
+|-
+| Difficulty 4 yellow
+| 80
+| 22 (27.5%)
+| 18.9–38.1%
+| 0
+| 17 (21.2%)
+|-
+| Difficulty 4 red
+| 118
+| 28 (23.7%)
+| 17.0–32.2%
+| 0
+| 26 (22.0%)
+|}
+
+Open red had no Major in 766 corpses. Difficulty 4 red had a Major on 26 of 118.
+
+=== All dumps, 5 December 2026 ===
+
+43,366 drop rows, 464,440 loot reports, on 4,535 mob names. No con is stored. A mote is 21,270 of those reports, 4.58% of reported loot. The site counts submitted loot lines, not distinct kills. [[Talk:Mote Guide#Analysis of all EQL dumps that contain no con data on Dec 5 2026|Zones, tiers, and weeks.]]
+
+{| class="wikitable"
+|+ Public dumps read 5 December 2026. 43,366 drop rows, 464,440 loot reports. No con is stored. This is a share of submitted loot lines, not a chance per kill.
+! Tier
+! Loot reports
+! Share of 464,440
+|-
+| Any mote
+| 21,270
+| 4.58%
+|-
+| Infinitesimal
+| 5,192
+| 1.12%
+|-
+| Major
+| 8,081
+| 1.74%
+|-
+| All other tiers
+| 7,997
+| 1.72%
+|}
+
+Among zone names with at least 2,000 loot reports, Nektropos Castle is 12.91% (850 of 6,582). Plane of Hate is 8.62% and The Plane of Hate is 8.56%, kept separate because those are the submitted names. Several outdoor names with thousands of reports are under 0.1%. Dated mote reports run from 28 July through the afternoon of 5 December, 21,271 lines. [[Talk:Mote Guide#By week|Counts by week.]]
 
 [[Category:Guides]]
