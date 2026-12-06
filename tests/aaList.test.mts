@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs'
 import { AA_SPELL_NAMES, aaBlockRank, aaListRead, aaRowListRank, aaUseCounts, type AaActivation, type AaListBlock, type AaListRun } from '../src/shared/aaList'
 import { aaKey, aaPickHeard, rankAasFrom, type AaLogInput, type AaPicks, type AaRanked } from '../src/shared/aaRanks'
 import { withGranted } from '../src/shared/aaGranted'
-import { aaBoard, aaCantTell, aaLeft } from '../src/shared/aaBoard'
+import { aaBoard, aaCantTell, aaLeft, aaNextRankLevel, aaOpenKeys, type AaBoardRow } from '../src/shared/aaBoard'
 import { aaRecommend } from '../src/shared/aaRecommend'
 import { AA_CORRECTIONS, AA_ROWS, applyAaCorrections } from '../src/shared/aaOfficial'
 import { AA_TABLE } from '../src/shared/aaTable.generated'
@@ -103,6 +103,31 @@ test("OWNER'S MAXED LIST: nothing is left to buy and nothing is recommended", ()
   assert.equal(aaLeft(board).count, 0)
   const unsure = aaCantTell(board).map((b) => b.r.key)
   assert.ok(unsure.includes('Quick Buff') && unsure.includes('Improved Bash'), unsure.join(', '))
+})
+
+test("THE UNSPENT WARNING'S OPEN AAs (aaOpenKeys): the owner's maxed list leaves only what the log can't tell; 'I have it' on those leaves none", () => {
+  const board = aaBoard(ranks({ list: OWNER }), { classes: WSM, own: true })
+  const open = aaOpenKeys(board, 50)
+  assert.deepEqual(open, [...new Set(aaCantTell(board).map((b) => b.r.key))].sort())
+  assert.ok(open.includes('Quick Buff') && open.includes('Improved Bash'), open.join(', '))
+  // The Can't tell card's "I have it" picks a row's top rank.
+  const picks = Object.fromEntries(aaCantTell(board).map((b) => [b.r.key, b.max]))
+  assert.deepEqual(aaOpenKeys(aaBoard(ranks({ list: OWNER }, picks), { classes: WSM, own: true }), 50), [])
+})
+
+test('aaOpenKeys reads the level: Burst of Power (level 46) opens at 46; an Unbound rank 3 (12/30/50) waits for 50', () => {
+  const fresh = (level: number): string[] => aaOpenKeys(aaBoard(withGranted(rankAasFrom({ spends: [], list: FRESH }, {}), { level, classes: ['ENC', 'WAR'] }), { classes: ['ENC', 'WAR'], own: true }), level)
+  assert.ok(!fresh(45).includes('Burst of Power'))
+  assert.ok(fresh(46).includes('Burst of Power'))
+  assert.ok(fresh(1).includes('Combat Fury'), 'a level-1 AA is open at 1')
+  // Unbound Boon is free and granted rank by rank (12/30/50): at 40 ranks 1-2 are held and rank 3 waits.
+  const clr = (level: number): AaBoardRow | undefined => aaBoard(withGranted(rankAasFrom({ spends: [] }, {}), { level, classes: ['CLR'] }), { classes: ['CLR'], own: true }).find((b) => b.r.key === 'Unbound Boon')
+  const at40 = clr(40)
+  assert.ok(at40 !== undefined)
+  assert.deepEqual([at40.r.rank, at40.buyable, aaNextRankLevel(at40)], [2, true, 50])
+  assert.ok(!aaOpenKeys([at40], 40).includes('Unbound Boon'))
+  assert.ok(aaOpenKeys([at40], 50).includes('Unbound Boon'))
+  assert.ok(aaOpenKeys([at40], null).includes('Unbound Boon'), 'no level known rules nothing out')
 })
 
 test('FRESH CHARACTER: the list says Combat Fury 0, and it is for sale', () => {

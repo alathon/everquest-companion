@@ -364,6 +364,18 @@ where one exists.
   (`AaPointsWatcher` in AppCelebrations) once per upward crossing; the first count and the first after a
   character switch are a baseline. Nav badge `AaNavBadge.tsx`: amber "!" 45-49, red at 50. The game's
   cap line is not parsed (engine change); reaching 50 covers it. At 50 the game also stops experience.
+- NOTHING TO BUY, OR IGNORED (a player, 2026-12-05: "ignore on that exclamation ... he can't spend more
+  and he doesn't care"): `aaPointsWarnFor(unspent, open, ignored)` gives 'warn' / 'maxed' / 'ignored';
+  only 'warn' draws the nav "!". `open` = `aaBoard.ts aaOpenKeys(ownBoard, level)`: buyable rows whose
+  NEXT rank's stated level is reached (`aaNextRankLevel`: one level, or one a rank, `Level 12/30/50`) plus
+  can't-tell rows; an unclear level or an unchecked AA prerequisite never rules a row out, so it can only
+  say too much. 'maxed' needs the detected classes known (no classes: archetype and class rows are not
+  usable, so "nothing left" would be a guess). Ignore (Points card line, `AaUnspentLine`) stores the open
+  keys under localStorage `eq.aa.unspentWarnIgnored` `{ [character]: keys }` (`useRawPref`, live across
+  windows); hidden while open is a subset of them, back when a key outside them opens (level, loadout,
+  table change); Warn me again clears it. The nav badge builds the board only from 45 (`AaNavBadgeNear`).
+  The opt-in alert ignores both (its own on/off and N). The owner's maxed list still warns: its can't-tell
+  rows (Quick Buff, Improved Bash ...) may be unbought until "I have it".
 - A SPELL'S TIER IS NO AA RANK (a player's "missing 6th Stoicism", 2026-12-05): spells cast with their
   tier numeral, II to X (`You begin casting Stoicism IV.`, the owner's Shaman; `Stoicism VIII`, another
   player's). `aaList.ts aaUseCounts`: for a name a spell shares (`AA_SPELL_NAMES`), a use line counts only

@@ -270,6 +270,27 @@ export function aaLeft(board: readonly AaBoardRow[]): AaLeft {
   return { count: left.length, points: sum.total - sum.spent, unknown: sum.unknown }
 }
 
+/** The level a row's next rank asks for, as the text states it (one level for all ranks, or one a rank); null when it does not say clearly. */
+export function aaNextRankLevel(b: AaBoardRow): number | null {
+  const req = aaRequirements(b.r.row)
+  if (req === null) return null
+  if (req.levels.length === 1) return req.levels[0]
+  return req.levels.length === b.r.row.ranks ? (req.levels[b.r.rank] ?? null) : null
+}
+
+/**
+ * What points could buy now, one key an AA, sorted (the unspent warning's "anything left to spend
+ * on", shared/aaPointsWarn.ts): a buyable row whose next rank's stated level is reached, and a row the
+ * log cannot settle (it may be unbought). A level the text does not state clearly, or no level known,
+ * never rules a row out; another AA a rank asks for is not checked, so this can only say too much.
+ */
+export function aaOpenKeys(board: readonly AaBoardRow[], level: number | null): string[] {
+  const reached = (n: number | null): boolean => level === null || n === null || n <= level
+  const buy = board.filter((b) => b.buyable && reached(aaNextRankLevel(b)))
+  const unsure = aaCantTell(board).filter((b) => reached(aaStartLevel(b)))
+  return [...new Set([...buy, ...unsure].map((b) => b.r.key))].sort()
+}
+
 export interface AaPlanDelta {
   /** Rows another combo can use that the character's own cannot. */
   adds: number
