@@ -77,11 +77,15 @@ export interface ReincarnationInput {
   snap: ProgressionSnap
 }
 
-interface Line {
-  ts: number
+/** One line of a reincarnation: the race or a class, and the rank it stated (null: none, a first). */
+export interface ReincarnationLine {
   kind: 'Race' | 'Class'
   name: string
   rank: number | null
+}
+
+interface Line extends ReincarnationLine {
+  ts: number
 }
 
 interface Group {
@@ -223,17 +227,21 @@ export interface Reincarnation {
   race: string | null
   /** The highest rank its lines stated (race or class); null when none did (a first reincarnation). */
   rank: number | null
+  /** Its race and class lines, each with its stated rank: the penalty counts them one by one
+   *  (`reincarnationPenalty.ts`). */
+  lines: ReincarnationLine[]
 }
 
-/** Each reincarnation's time, race and stated rank, newest first: the same rows, without the play
- *  time (no progression snapshot). */
+/** Each reincarnation's time, race, stated rank and lines, newest first: the same rows, without the
+ *  play time (no progression snapshot). */
 export function reincarnations(levels: readonly LevelEvent[], spends: readonly AASpendEvent[]): Reincarnation[] {
   return found(levels, spends).map(({ g }) => {
     const ranks = g.lines.flatMap((l) => l.rank ?? [])
     return {
       ts: g.ts,
       race: g.lines.find((l) => l.kind === 'Race')?.name ?? null,
-      rank: ranks.length > 0 ? Math.max(...ranks) : null
+      rank: ranks.length > 0 ? Math.max(...ranks) : null,
+      lines: g.lines.map((l) => ({ kind: l.kind, name: l.name, rank: l.rank }))
     }
   })
 }

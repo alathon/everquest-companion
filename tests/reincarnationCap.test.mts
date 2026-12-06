@@ -69,9 +69,17 @@ test('the reincarnations come from the log with their race', () => {
     { ts: AFTER + 60_000, level: 2 }
   ]
   const found = reincarnations(levels, [...at(BEFORE, 'Human'), ...at(AFTER, 'Half Elf', 2)])
-  assert.deepEqual(found, [
-    { ts: AFTER, race: 'Half Elf', rank: 2 },
-    { ts: BEFORE, race: 'Human', rank: null }
+  assert.deepEqual(
+    found.map(({ ts, race, rank }) => ({ ts, race, rank })),
+    [
+      { ts: AFTER, race: 'Half Elf', rank: 2 },
+      { ts: BEFORE, race: 'Human', rank: null }
+    ]
+  )
+  // each line too, for the XP penalty (reincarnationPenalty.ts)
+  assert.deepEqual(found[0]?.lines, [
+    { kind: 'Race', name: 'Half Elf', rank: null },
+    { kind: 'Class', name: 'Monk', rank: 2 }
   ])
   const ranked = rankAas([], {}, found.map((r) => r.race))
   assert.equal(statCapOf(ranked, found.map((r) => r.ts)).value, 510 + 11 + 10 + 5 + 3)

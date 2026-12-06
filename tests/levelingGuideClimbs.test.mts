@@ -11,7 +11,6 @@ import {
   guideClimbs,
   nextClimbMultiplier,
   nextClimbRank,
-  ordinal,
   penaltyText,
   reincarnatedSoFar
 } from '../src/shared/levelingGuideClimbs'
@@ -60,7 +59,7 @@ const spends = [...reinc(100, 'Iksar', 2), ...reinc(300, 'Half Elf', 3)]
 const levels = [ding(10, 40), ding(20, 41), ding(110, 2), ding(120, 3), ding(310, 2)]
 const input = { levels, spends, snap: snapOf() }
 
-test('one row per climb, newest first, then the time before the first; default = reincarnations done', () => {
+test("one row per climb, newest first, then the time before the first; default = its loadout's highest count", () => {
   const rows = guideClimbs(input, {})
   assert.deepEqual(
     rows.map((r) => [r.key, r.status, r.level, r.rank, r.edited]),
@@ -89,15 +88,15 @@ test('an edit is marked and fed to the base rate; an edit back to the rule is no
   assert.equal(penaltyText(99), '+300%')
 })
 
-test('next climb: every reincarnation counts when its race or a class was reincarnated, else none', () => {
+test('next climb: its most reincarnated race or class counts, never the character total (owner, 2026-12-05)', () => {
   const so = reincarnatedSoFar(input)
-  assert.equal(so.total, 3)
-  assert.ok(so.races.has('Iksar') && so.races.has('Half Elf') && so.classes.has('Warrior'))
-  assert.equal(nextClimbRank({ race: 'Iksar', classes: ['', '', ''] }, so), 3)
+  assert.deepEqual([...so.races], [['Iksar', 1], ['Half Elf', 1]])
+  assert.deepEqual([...so.classes], [['Warrior', 3]])
+  assert.equal(nextClimbRank({ race: 'Iksar', classes: ['', '', ''] }, so), 1, 'Iksar once: +10%, not the 3 reincarnations in all')
   assert.equal(nextClimbRank({ race: 'Human', classes: ['Bard', 'Wizard', ''] }, so), 0)
   assert.equal(nextClimbRank({ race: 'Human', classes: ['Bard', 'Warrior', ''] }, so), 3)
-  assert.equal(nextClimbMultiplier({ race: 'Iksar', classes: ['', '', ''] }, so), 1.3)
-  assert.equal(reincarnatedSoFar({ levels: [], spends: [], snap: snapOf() }).total, 0)
+  assert.equal(nextClimbMultiplier({ race: 'Iksar', classes: ['', '', ''] }, so)(50), 1.1)
+  assert.equal(reincarnatedSoFar({ levels: [], spends: [], snap: snapOf() }).classes.size, 0)
   assert.ok(GUIDE_RACES.includes('Half Dark Elf') && GUIDE_RACES.includes('Kerran'))
   assert.equal(GUIDE_CLASSES.length, 16)
 })
@@ -137,14 +136,14 @@ test('the detected penalty says what it rests on; reached 50 is the climb first 
       ['pre', 1, at(5)]
     ]
   )
-  assert.equal(rows[0]?.basis, '3rd reincarnation (its lines state rank 3); Half Elf, Warrior reincarnated before this climb')
-  assert.equal(rows[1]?.basis, '2nd reincarnation (its lines state rank 2); Iksar, Warrior reincarnated before this climb')
+  assert.equal(rows[0]?.basis, 'Warrior reincarnated 3 times, the highest in this loadout (Half Elf 1, Warrior 3); levels 1-50')
+  assert.equal(rows[1]?.basis, 'Warrior reincarnated 2 times, the highest in this loadout (Iksar 1, Warrior 2); levels 1-50')
   assert.equal(rows[2]?.basis, "1 reincarnation before the log's first one, from the rank its lines state (2)")
   const first = guideClimbs({ levels: [ding(10, 20), ding(110, 2)], spends: [{ ts: at(100), ability: 'Race Reincarnation: Iksar', cost: 0 }, { ts: at(100), ability: 'Class Reincarnation: Monk', cost: 0 }], snap: snapOf() }, {})
   assert.deepEqual(
     first.map((r) => [r.defaultRank, r.basis]),
     [
-      [1, '1st reincarnation; Iksar, Monk reincarnated before this climb'],
+      [1, 'Iksar, Monk each reincarnated once; levels 1-50'],
       [0, "no reincarnation before the log's first one"]
     ]
   )
@@ -153,7 +152,6 @@ test('the detected penalty says what it rests on; reached 50 is the climb first 
     none.map((r) => [r.key, r.defaultRank, r.basis, r.reachedTs]),
     [['pre', 0, 'no reincarnation in the log', null]]
   )
-  assert.deepEqual([ordinal(1), ordinal(2), ordinal(3), ordinal(4), ordinal(11), ordinal(22)], ['1st', '2nd', '3rd', '4th', '11th', '22nd'])
 })
 
 test('reached the cap is judged by each ding\'s own day: a 50 ding before Rulers of Kunark, a 55 ding after it (owner, 2026-11-29)', () => {

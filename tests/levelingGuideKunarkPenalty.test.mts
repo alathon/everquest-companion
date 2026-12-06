@@ -1,12 +1,12 @@
-// The reincarnation penalty stops at the level held (src/shared/levelingGuideLog.ts
-// `reincarnationsBelowCap`; Kunark FAQ, plans/2026-11-28-kunark/sources.md: "Applies to any class for any
+// The reincarnation penalty stops at the level held (src/shared/reincarnationPenalty.ts, rule 3; Kunark FAQ, plans/2026-11-28-kunark/sources.md: "Applies to any class for any
 // level previously held before reincarnating (e.g. reinc cleric at 50, cap -> 55: modifier until 50)").
 // A reincarnation made at 50 does not slow dings 51-55 after Rulers of Kunark (2026-12-08 local
 // midnight); before launch no ding passes 50 and nothing changes. Both sides of the date.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { guideFromLog, reincarnationsBelowCap, type GuideLogInput } from '../src/shared/levelingGuideLog'
+import { guideFromLog, type GuideLogInput } from '../src/shared/levelingGuideLog'
+import { penaltyBook } from '../src/shared/reincarnationPenalty'
 import type { ProgressionSnap } from '../src/shared/progressionTypes'
 import type { AASpendEvent, LevelEvent } from '../src/shared/types'
 
@@ -17,19 +17,19 @@ const DEC_1 = day(11, 1)
 const DEC_9 = day(11, 9)
 const DEC_10 = day(11, 10)
 
-test('reincarnations made at a cap below the level are counted, a prefix of the record', () => {
-  const found = [
-    { ts: NOV_12, rank: 2 }, // made at 50; one earlier reincarnation before the record
-    { ts: DEC_10, rank: null } // made at 55
-  ]
-  const below = reincarnationsBelowCap(found)
-  assert.equal(below(DEC_1, 50), 0, 'before launch: a ding at 50 is a level held')
-  assert.equal(below(DEC_9, 50), 0, 'after launch: 50 is still a level held')
-  assert.equal(below(DEC_9, 51), 2, 'after launch: 51 was never held by the two made at 50')
-  assert.equal(below(DEC_9, 55), 2)
-  assert.equal(below(day(11, 11), 53), 2, 'the one made at 55 slows 53; the two at 50 do not')
-  assert.equal(below(NOV_12, 51), 0, "a reincarnation's own second is the old climb's")
-  assert.equal(reincarnationsBelowCap([])(DEC_9, 55), 0)
+test('reincarnations made at a cap below the level do not count at it', () => {
+  const warrior = (rank: number | null) => [{ kind: 'Class' as const, name: 'Warrior', rank }]
+  const book = penaltyBook([
+    { ts: NOV_12, lines: warrior(2) }, // made at 50; one earlier reincarnation before the record
+    { ts: DEC_10, lines: warrior(null) } // made at 55: Warrior's third
+  ])
+  assert.equal(book.rank(0, 50), 2, 'a ding at 50 is a level held')
+  assert.equal(book.rank(0, 51), 0, '51 was never held by the two made at 50')
+  assert.equal(book.rank(0, 55), 0)
+  assert.equal(book.rank(1, 50), 3, 'all three slow the levels up to 50')
+  assert.equal(book.rank(1, 53), 1, 'the one made at 55 slows 53; the two at 50 do not')
+  assert.equal(book.rank(-1, 51), 1, 'the time before the record is never cut')
+  assert.equal(penaltyBook([]).rank(0, 55), 0)
 })
 
 /** XP lines every 2 minutes stating 2%, one zone, over the hour before each ding pair's second ding. */
