@@ -14,7 +14,7 @@ import { MAX_CLIMB_RANK } from './levelingGuide'
 import { climbKey, lastAtOrBefore, levelLookup, levelSpans, PRE_CLIMB } from './levelingGuideLog'
 import { measureClimbs, type ClimbMeasure } from './levelingGuideMeasure'
 import { reincarnationClimbs, reincarnations, type ClimbStatus } from './reincarnationClimbs'
-import { memberCounts, penaltyBook, reincarnationMultiplier, type PenaltyBook, type PenaltyLoadout, type PenaltyMember } from './reincarnationPenalty'
+import { climbRankAt, memberCounts, penaltyBook, reincarnationMultiplier, type PenaltyBook, type PenaltyLoadout, type PenaltyMember } from './reincarnationPenalty'
 import { AA_EFFECT_DEFS } from './aaEffectTable'
 import { maxCharacterLevel } from './planner/statCaps'
 
@@ -49,8 +49,9 @@ export interface GuideClimb {
   basis: string
   /** the player overrode the detected count */
   edited: boolean
-  /** XP per kill against the time before the first reincarnation (`levelingGuideMeasure`); null for
-   *  that row itself and when the snapshot has no per-kill columns */
+  /** XP per kill against the time before the first reincarnation and the earlier climbs at their
+   *  known penalty (`levelingGuideMeasure`); null for that row itself and when the snapshot has no
+   *  per-kill columns */
   measured: ClimbMeasure | null
   /** the measured factor as a count of reincarnations, through the reference row's rank */
   measuredRank: number | null
@@ -124,10 +125,12 @@ export function guideClimbs(input: ClimbInput, edits: Readonly<Record<string, nu
     return { ...o, rank: edit ?? o.defaultRank, edited: edit !== undefined && edit !== o.defaultRank, measuredRank: null }
   }
   const starts = found.map((r) => r.ts)
-  // The reference is the time before the first reincarnation, at its own rank (detected or edited).
+  // The reference is the time before the first reincarnation, at its own rank (detected or edited),
+  // and each earlier climb at its measured, edited or detected rank, cut at a kill's level (R2).
   const refRank = edits[PRE_CLIMB] ?? book.before
   const levelAt = levelLookup(levelSpans(input.levels, starts, input.snap))
-  const measured = measureClimbs(input.snap, starts, levelAt, reincarnationMultiplier(refRank))
+  const rankAt = (i: number, level: number, measured?: number): number => climbRankAt(book, i, level, measured ?? edits[climbKey(starts[i] ?? null)])
+  const measured = measureClimbs(input.snap, starts, levelAt, { refMultiplier: reincarnationMultiplier(refRank), rankAt })
   const out = reincarnationClimbs(input).map((c) => {
     const i = found.findIndex((r) => r.ts === c.ts)
     const n = book.rank(i)

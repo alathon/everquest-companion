@@ -56,3 +56,36 @@ fn every_credited_kill_keeps_its_name_by_index_and_its_joined_experience() {
     assert_eq!(s["killExpFlag"], json!([0, -1, 6]));
     assert!(s.get("killNameAt").is_none());
 }
+
+/// R3 (owner, 2026-12-05: "match by the mob's level from /con"): a kill takes the level of the
+/// latest con of that mob (any case) in the same zone stay, within five minutes, else -1.
+#[test]
+fn a_kill_takes_the_level_of_its_mobs_latest_con_in_the_zone_stay() {
+    let con = |seq: u32, ts: i64, mob: &str, level: u32| {
+        format!(
+            r#"{{"kind":"consider","seq":{seq},"ts":{ts},"raw":"x","mob":"{mob}","rare":false,"level":{level},"faction":"scowls","difficulty":"looks like an even fight."}}"#
+        )
+    };
+    let slain = |seq: u32, ts: i64, name: &str| {
+        format!(r#"{{"kind":"death","seq":{seq},"ts":{ts},"raw":"x","name":"{name}","bySelf":true}}"#)
+    };
+    let zone = |seq: u32, ts: i64| {
+        format!(r#"{{"kind":"zone","seq":{seq},"ts":{ts},"raw":"x","zone":"The Lair of the Splitpaw"}}"#)
+    };
+    let lines = [
+        zone(0, 0),
+        con(1, 1_000, "A gnoll prisoner", 25),
+        con(2, 2_000, "a Tesch Mas Gnoll", 30),
+        slain(3, 60_000, "a gnoll prisoner"),       // its own con: 25
+        con(4, 61_000, "a Tesch Mas Gnoll", 31),
+        slain(5, 90_000, "a Tesch Mas Gnoll"),      // the latest con of that name: 31
+        slain(6, 500_000, "a gnoll prisoner"),      // the con is over five minutes old
+        slain(7, 500_001, "a Rosch Mas Gnoll"),     // never conned
+        con(8, 600_000, "a gnoll prisoner", 26),
+        zone(9, 601_000),
+        slain(10, 602_000, "a gnoll prisoner"),     // a zone line in between
+    ];
+    let refs: Vec<&str> = lines.iter().map(String::as_str).collect();
+    let s = fold(&refs);
+    assert_eq!(s["killConLevel"], json!([25, 31, -1, -1, -1]));
+}

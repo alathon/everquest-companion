@@ -76,6 +76,12 @@ const TRIM_BATCH: usize = 1024;
 /// `shared/kills.ts KILL_EXP_JOIN_MS` — how far BACK a kill may reach for its experience line.
 const KILL_EXP_JOIN_MS: i64 = 2500;
 
+/// How far back a credited kill takes the level the player's `/con` of that mob stated, in the same
+/// zone stay (owner, 2026-12-05: "match by the mob's level from /con"). Five minutes: on both
+/// players' logs the latest con of the same name within it keys XP per kill as well as the con
+/// printed just before the kill, with a third more kills (MEASURED.md, "XP per kill").
+const CON_KILL_JOIN_MS: i64 = 300_000;
+
 /// A named row for a credited kill — a display duplicate; no statistic reads it. Public because
 /// `kills.recent` is a view over this ring, and a view reads the module's own rows.
 #[derive(Debug, Clone, Serialize, serde::Deserialize)]
@@ -131,6 +137,10 @@ struct Snap {
     kill_exp_pct: Vec<f64>,
     /// The joined line's `expFlag` bits, or -1 when no experience line was joined.
     kill_exp_flag: Vec<i64>,
+    /// The mob's level from the latest `/con` of that name in the same zone stay, at most
+    /// `CON_KILL_JOIN_MS` before the kill, or -1: XP per kill can be keyed by the mob's level.
+    #[serde(default)]
+    kill_con_level: Vec<i64>,
     /// Every distinct credited-kill name, in first-seen order. Never trimmed: it is bounded by the
     /// game's mob names, and a trim would renumber every `killName`.
     kill_names: Vec<String>,
@@ -182,6 +192,10 @@ pub struct ProgressionModule {
     /// claim must never promote it to a zone-surviving summoned pet.
     ever_charmed: HashSet<String>,
     pending_exp: Option<PendingExp>,
+    /// The latest `/con` of each mob (`id_key`) in this zone stay: `(ts, level)`. A zone line clears
+    /// it; it appears in no snapshot.
+    #[serde(default)]
+    cons: HashMap<String, (i64, i64)>,
     /// The announce cursor — see [`crate::announce`]. It moves on every column push, trim and
     /// rebirth, and NOT on the `Snap::last_ts` advance (efficiency review 2026-12-03 #2). That
     /// advance is once per active log second, and announcing it made every reader re-fetch the
@@ -291,6 +305,14 @@ impl ProgressionModule {
         Some(p)
     }
 
+    /// A `/con`: the mob's level, kept for a kill of that mob in this zone stay.
+    fn on_consider(&mut self, ev: &Event) {
+        let level = ev.int("level").unwrap_or(0);
+        if level > 0 {
+            self.cons.insert(id_key(ev.str("mob").unwrap_or_default()), (ev.ts(), level));
+        }
+    }
+
     /// Self kill / bound-pet kill (credited) vs everybody else's (witnessed).
     fn on_death(&mut self, ev: &Event) {
         let ts = ev.ts();
@@ -326,6 +348,8 @@ impl ProgressionModule {
         self.s.kill_name.push(at);
         self.s.kill_exp_pct.push(exp.and_then(|e| e.pct).unwrap_or(-1.0));
         self.s.kill_exp_flag.push(exp.map_or(-1, |e| exp_flag(e.pct, e.party, e.bonus)));
+        let con = self.cons.get(&id_key(name)).filter(|(at, _)| ts >= *at && ts - at <= CON_KILL_JOIN_MS);
+        self.s.kill_con_level.push(con.map_or(-1, |&(_, level)| level));
         self.push_kill_row(ts, credit, name, exp);
         self.trim();
         self.columns_moved();
@@ -393,6 +417,8 @@ impl ProgressionModule {
         self.s.zone_name.push(zone.to_string());
         // Charm cannot survive a zone transition; a summoned pet does (law 4).
         self.charmed.clear();
+        // A con names a mob in this zone stay only.
+        self.cons.clear();
         self.trim();
         self.columns_moved();
     }
@@ -437,6 +463,7 @@ impl ProgressionModule {
             self.s.kill_name.drain(0..n);
             self.s.kill_exp_pct.drain(0..n);
             self.s.kill_exp_flag.drain(0..n);
+            self.s.kill_con_level.drain(0..n);
             self.dropped_by.kill += n as i64;
             self.s.dropped += n as i64;
         }
@@ -513,6 +540,7 @@ impl ProgressionModule {
         self.charmed.clear();
         self.ever_charmed.clear();
         self.pending_exp = None;
+        self.cons.clear();
     }
 
     fn fold(&mut self, ev: &Event) {
@@ -552,6 +580,8 @@ impl ProgressionModule {
             // The three pet arms publish nothing: they move the claimed/charmed/ever-charmed sets,
             // which decide whether a LATER kill is credited or witnessed and appear in no snapshot.
             Kind::PetClaim => self.on_claim(id_key(ev.str("name").unwrap_or_default())),
+            // Publishes nothing until a kill of that mob takes its level (`killConLevel`).
+            Kind::Consider => self.on_consider(ev),
             Kind::Charm => {
                 let key = id_key(ev.str("mob").unwrap_or_default());
                 self.charmed.insert(key.clone());

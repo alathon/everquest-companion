@@ -117,3 +117,77 @@ test('climbs: the measured penalty sits beside the detected one, from the per-ki
   const bare = guideClimbs({ levels, spends, snap: snap({ zoneStart: [OCT - MIN], zoneEnd: [0], zoneName: ['Befallen'] }) }, {})
   assert.equal(bare.find((r) => r.ts === R)?.measured, null)
 })
+
+// R3 (owner, 2026-12-05): "match by the mob's level from /con (+ player level + zone) instead of the
+// mob's name". A kill's `lv` is its con level, the player's level and the zone.
+const conned = (mob: string, con: number, level: number, pct: number) => ({ ...kill(mob, level, pct), lv: `${String(con)}|${String(level)}|Befallen` })
+
+test('measure by con level: two mobs of one level pair, one name at two levels does not, no pair counts twice', () => {
+  const many = <T>(list: T[], n: number): T[] => Array.from({ length: n }, () => list).flat()
+  // Never the same name on both sides: only the con level can pair them.
+  const ref = many([conned('a gnoll prisoner', 25, 25, 1.9)], 4)
+  const climb = many([conned('a Lteth Mal Gnoll', 25, 25, 1.727), conned('a Lteth Mas Gnoll', 25, 25, 1.727)], 2)
+  const m = measureFactor(ref, climb)
+  assert.equal(m.factor, 1.1) // 16 pairs: 1.9 / 1.727
+  assert.equal(m.byLevel, 16)
+  assert.equal(m.keys, 1)
+  // The same name conned at two levels: only the pairs at one level count.
+  const twoLevels = measureFactor(many([conned('a Tesch Mas Gnoll', 30, 25, 3.12)], 4), [...many([conned('a Tesch Mas Gnoll', 30, 25, 2.836)], 3), conned('a Tesch Mas Gnoll', 31, 25, 3.1)])
+  assert.equal(twoLevels.matches, 12, 'the level-31 kill does not pair with the level-30 reference')
+  assert.equal(twoLevels.factor, 1.1)
+  // A conned pair is counted on the con key only, never again on the name key.
+  const same = measureFactor(many([conned('a ghoul', 20, 11, 5.5)], 4), many([conned('a ghoul', 20, 11, 5)], 3))
+  assert.equal(same.matches, 12)
+  // An archive folded before the column still pairs by name with a conned climb.
+  const old = measureFactor(many([kill('a ghoul', 11, 5.5)], 4), many([conned('a ghoul', 20, 11, 5)], 3))
+  assert.deepEqual([old.factor, old.matches, old.byLevel], [1.1, 12, 0])
+})
+
+test('capped: two names at one con level paying one percent are XP following the level, not the cap', () => {
+  const kept = dropCapped([conned('a gnoll prisoner', 25, 25, 1.724), conned('a Lteth Mal Gnoll', 25, 25, 1.724), kill('a gnoll prisoner', 25, 1.724)])
+  assert.equal(kept.length, 3)
+  // Two con levels paying one percent are the cap; an unconned name beside them is a third mob.
+  assert.equal(dropCapped([conned('a ghoul', 14, 11, 9.36), conned('a rat', 16, 11, 9.36), conned('a bat', 14, 11, 5)]).length, 1)
+  assert.equal(dropCapped([conned('a ghoul', 14, 11, 9.36), kill('a rat', 11, 9.36)]).length, 0)
+})
+
+// R2 (owner, 2026-12-05): "also measure against the player's own earlier climbs whose penalty is known".
+test('climbs: an earlier climb joins the reference at its known penalty, measured first', () => {
+  const R1 = OCT + 1000 * MIN
+  const R2 = OCT + 3000 * MIN
+  const reinc = (ts: number, rank: number): AASpendEvent[] => [
+    { ts, ability: rank === 1 ? 'Race Reincarnation: Iksar' : `Race Reincarnation: Iksar ${String(rank)}`, cost: 0, ...(rank === 1 ? {} : { rank }) },
+    { ts, ability: rank === 1 ? 'Class Reincarnation: Warrior' : `Class Reincarnation: Warrior ${String(rank)}`, cost: 0, ...(rank === 1 ? {} : { rank }) }
+  ]
+  const spends = [...reinc(R1, 1), ...reinc(R2, 2)]
+  const levels: LevelEvent[] = [
+    { ts: OCT, level: 11 }, { ts: OCT + 900 * MIN, level: 12 },
+    { ts: R1 + MIN, level: 2 }, { ts: R1 + 2 * MIN, level: 11 }, { ts: R1 + 900 * MIN, level: 12 }, { ts: R1 + 1000 * MIN, level: 13 },
+    { ts: R2 + MIN, level: 2 }, { ts: R2 + 2 * MIN, level: 12 }, { ts: R2 + 900 * MIN, level: 13 }
+  ]
+  const at = (t0: number, n: number): number[] => Array.from({ length: n }, (_v, i) => t0 + (10 + i) * MIN)
+  // Before: a ghoul at 11 (5.5). Climb 1 (+10%): a ghoul at 11 (5) and a rat at 12 (2.2).
+  // Climb 2 (+20%): a rat at 12 only, which nobody killed before the first reincarnation.
+  const pre = at(OCT, 12)
+  const c1ghoul = at(R1, 12)
+  const c1rat = at(R1 + 900 * MIN, 12)
+  const c2rat = at(R2 + 2 * MIN, 12)
+  const ts = [...pre, ...c1ghoul, ...c1rat, ...c2rat]
+  const s = snap({
+    zoneStart: [OCT - MIN], zoneEnd: [0], zoneName: ['Befallen'],
+    killTs: ts, killZone: ts.map(() => 0), killCredit: ts.map(() => 0), killExpFlag: ts.map(() => 0),
+    killName: [...pre.map(() => 0), ...c1ghoul.map(() => 0), ...c1rat.map(() => 1), ...c2rat.map(() => 1)],
+    killNames: ['a ghoul', 'a rat'],
+    // climb 1's rat x1.1 = 2.42; climb 2 at +20% pays 2.42 / 1.2
+    killExpPct: [...pre.map(() => 5.5), ...c1ghoul.map(() => 5), ...c1rat.map(() => 2.2), ...c2rat.map(() => 2.42 / 1.2)],
+    lastTs: R2 + 2000 * MIN
+  })
+  const rows = guideClimbs({ levels, spends, snap: s }, {})
+  const c1 = rows.find((r) => r.ts === R1)
+  const c2 = rows.find((r) => r.ts === R2)
+  assert.deepEqual([c1?.measured?.factor, c1?.measured?.refClimbs], [1.1, 0])
+  assert.deepEqual([c2?.measured?.factor, c2?.measuredRank, c2?.measured?.refClimbs], [1.2, 2, 1])
+  // Climb 1's MEASURED x1.1 is what it joins at, even where an override says otherwise.
+  const edited = guideClimbs({ levels, spends, snap: s }, { [String(R1)]: 3 })
+  assert.equal(edited.find((r) => r.ts === R2)?.measured?.factor, 1.2)
+})
