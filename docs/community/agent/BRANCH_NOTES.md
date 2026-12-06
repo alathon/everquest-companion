@@ -6643,6 +6643,22 @@ test that failed before the fix.
   compound their opacity, so the dense view would look lighter; canvas needs the SVG split in two to keep
   the guides behind the ticks).
 
+## Resource diet (2026-12-05, branch `resource-diet-1205`; audits/2026-12-05-resource-diet.md)
+
+- **Every spinner only turns.** The theme gives `MuiCircularProgress` `disableShrink` (`theme/theme.ts`
+  `spinners`): MUI's growing arc animates `stroke-dasharray`, a main-thread repaint every frame (the
+  Overview's mob-lookup spinner was 164 of the page's 179 paints a second in a fight). Do not pass
+  `disableShrink={false}` at a call site. Indeterminate `LinearProgress` (animates `left`/`right`, a layout
+  every frame) is still used on the Buffs tab's unknown-duration rows: the audit's C3, owner's word first.
+- **A combat caller that does not draw the processing log asks `recent: false`** (`SnapshotOpts`, app-side,
+  `shared/combatAsk.ts`, dropped in `serveShim.ts` after the shared engine read). `useOverlayCombat`, the
+  Overview and the Pets tab do; `tests/combatAsk.test.mts` pins them and that the Combat tab does not. A new
+  reader of `snap.recent` outside the Combat tab must not ask `recent: false`.
+- **Measuring**: `tests/e2e/resourceProbe.mts` (IDLE/BUSY phases on a copy of a real log; `--trace`,
+  `--main-profile`). Its GPU-process CPU is not a real-app number (the harness's unlimited frame rate);
+  compare style recalcs and paints. A process's "I/O write bytes" counts its pipes too: main's is mostly
+  IPC replies, not disk.
+
 ## Engine efficiency fixes (2026-12-03, branch `eff-engine-1203`; audits/2026-12-03-efficiency-review.md)
 
 - **The state save skips on revisions** (`engined/src/state.rs`). A minute whose owners' revisions
