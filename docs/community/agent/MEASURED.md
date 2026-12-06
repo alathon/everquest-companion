@@ -1402,6 +1402,42 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
 - Method: `grep -n "fading embers"`, and every line's text keyed as `readKey` (scripts/sources/questReads.ts)
   against the committed texts.
 
+## NPC replies to the player's say (2026-12-06, the owner's log and archives Aug 12 to Dec 6, Malkil's Aug 7 to Dec 5)
+
+- **An NPC answers by `says` in the say's second or the next**, every line of a multi-line answer inside 3 s
+  (`gaps_dialogue.rs` measured 123 of 124 answers in the window). No quest NPC answered by a tell or a whisper: the
+  NPC tells in both logs are two `*Inte Akera tells you, 'I'm busy right now.'`, the one NPC whisper an emote
+  (`Lich of Miragul whispers, 'Ahhh, finally...' and vanishes.`).
+- **Volume** (`parity --part npcTalk` per file, files merged oldest first as the archive merge does): the owner 550
+  rows (280 NPCs; 28-68 KB of JSON a file), Malkil 292 rows (114 NPCs); a scratch replay of the same rule counted
+  1,370 and 3,415 answered lines. Repeats dominate: one farmed answer 1,539 times, a turn-in reply 473 and 290 times. Longest
+  answer 749 characters (p99 433).
+- **A faction's stock reply comes from many NPCs to any keyword**: `I didn't know Slime could speak common.  Go back
+  to the sewer before I lose my temper.` (7 NPCs), `I wonder how much I could get for the tongue of a blithering
+  fool?  Leave before I decide to find out for myself.` (4), `Oh look, a talking lump of refuse.  How novel!` (4),
+  `You need to prove your dedication to our cause before I can discuss such matters with you.` (3), `Is that your
+  BREATH, ...` (11). The Slime line goes on "common.", so the old `gaps_stock.rs` prefix (ending "speak.") never
+  matched it.
+- **A keyword is answered whatever the quest state**, refusals included, so the keyword alone is weak where the page
+  quotes the answer: in the two logs a quest keyword answered with something else than the page's quote was a refusal
+  each time (`The Clerics of Underfoot have yet to see your faith directed towards our wills.`, `Don't take this
+  personally, but I can't quite trust you with such matters.`, `There is much you must do to prove your loyalty to
+  the cause of the Greenbloods.`). And a hail is answered for any player: the owner hailed Bait Masterson (Fisherman
+  Convert) without being on the quest.
+- **The pages quote the game closely**: the misses are the player's name (`Soandso`, `______`, `[name]`), a
+  quote cut with "…" (111 of 3,454 quotes), and typos either side (the game's "secets" for "secrets", the wiki's
+  "withn", "Fairie", "Lucky" for "Luckily"). Two quotes of one NPC can share most words: Vira's broom and shovel
+  replies share 22 of 27 ("I will construct a replica of the broom of Trilon ..." / "I will create a replica of the
+  shovel of Ponz ..."), so a likeness bar must sit at 90%, not 80%.
+- **What ticks** (the shipped rule, every page's graph with and without the rows): the owner 57 talk steps on 27
+  pages and 209 of 3,500 Start card say lines; Malkil 37 steps on 17 pages and 140 lines (the Broom and Shovel pages'
+  four Vira lines each, Magician Epic's optional Vira talk). False ticks 0 (each step, and each line ticked by the
+  quote while the player said other words, read by hand). Before the no-cascade rule 28 more of the owner's graph nodes read
+  done through the parent rule (93 moved, 65 after), four of them Fisherman Convert steps he never did.
+- Method: `parity <copy> --part npcTalk` on decompressed copies of each archive and the live log (the owner's
+  `_2` archive and the `.bak` are duplicates, left out), `mergeNpcTalk`, then `buildQuestGraph` per catalog page
+  with `QuestEvidence.talks` against the same build without it, and `questSayLinesHeard` per page.
+
 ## Pet spells and mana (measured 2026-12-05 from the owner's logs, Aug 12 to Dec 5)
 
 - Method: combat minutes are runs of a pet's actions with gaps of 10 s or less; pets tied to their

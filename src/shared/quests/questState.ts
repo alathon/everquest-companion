@@ -17,8 +17,9 @@ import { rewardProvesQuest } from './questItemTags'
 import { questGateEvidence, questGateNpcs, questGateReading, type QuestGateReading } from './questFactionCon'
 import { questSameNpc } from './questSpawn'
 import { questNodeReads } from './questStepRole'
+import { talkVerdict } from './questTalk'
 import { nodeTickOf, questTickKey } from './questProgressStore'
-import type { QuestEvidence, QuestHandInEvidence, QuestItemIndex, QuestItemNeed } from './types'
+import type { QuestEvidence, QuestHandInEvidence, QuestItemIndex, QuestItemNeed, QuestSayLine } from './types'
 
 /** Rank of a standing word, 0 = Scowls .. 8 = Ally; -1 unknown. Takes the game's words ("Amiable", "Kindly"). */
 export function standingRank(word: string | undefined): number {
@@ -40,6 +41,8 @@ export interface StateCtx {
   since: Readonly<Record<string, number>>
   /** a sub-quest's final hand-in (its step tree's root: the NPC and what it takes), for the piece yielding `item` */
   subQuestFinal?: (page: string, item: string | undefined) => SubQuestFinal | undefined
+  /** a quest page's say lines (its Start card), which the talk rule reads (questTalk.ts) */
+  talkLines?: (page: string) => readonly QuestSayLine[] | undefined
 }
 
 /** The hand-in that finishes a quest: whom it goes to and what it takes. */
@@ -53,6 +56,7 @@ export interface StateInput {
   rootOf?: Map<string, string>
   since?: Readonly<Record<string, number>>
   subQuestFinal?: StateCtx['subQuestFinal']
+  talkLines?: StateCtx['talkLines']
 }
 
 export function makeStateCtx(x: StateInput): StateCtx {
@@ -63,7 +67,8 @@ export function makeStateCtx(x: StateInput): StateCtx {
     items: x.items ?? {},
     rootOf: x.rootOf ?? new Map<string, string>(),
     since: x.since ?? {},
-    ...(x.subQuestFinal === undefined ? {} : { subQuestFinal: x.subQuestFinal })
+    ...(x.subQuestFinal === undefined ? {} : { subQuestFinal: x.subQuestFinal }),
+    ...(x.talkLines === undefined ? {} : { talkLines: x.talkLines })
   }
 }
 
@@ -236,7 +241,10 @@ export function lootKillVerdict(
   return { state: 'done', why: 'loot', evidence: { item, ...(npc === '' ? {} : { npc, count: held.length }) } }
 }
 
-const settles = (p: QuestGraphNode): boolean => p.state === 'done' || (p.state === 'held' && p.kind !== 'item')
+/** A parent that covers the step under it. A talk the NPC's answer marked (why 'talk') does not: an NPC answers its
+ *  keywords whatever the player has done before (the owner's hail of Bait Masterson would have marked four Fisherman
+ *  Convert steps he never did; questTalk.ts). */
+const settles = (p: QuestGraphNode): boolean => (p.state === 'done' && p.why !== 'talk') || (p.state === 'held' && p.kind !== 'item')
 
 /** Every parent done or held: covered. A held parent is named, so the panel can say what covers it. */
 function parentVerdict(parents: readonly QuestGraphNode[]): Verdict {
@@ -287,7 +295,10 @@ export function nodeVerdict(
   if (parents.length && parents.every(settles)) return parentVerdict(parents)
   if (n.kind === 'gate') return gateVerdict(n, parents, ctx) ?? { state: 'todo' }
   const handIn = n.kind === 'hand' ? handInVerdict(n, gives, ctx) : undefined
-  return handIn ?? readVerdict(n, ctx) ?? heldVerdict(n, parents, ctx) ?? killStepVerdict(n, parents, ctx) ?? { state: 'todo' }
+  // a kill, or a talk the NPC's answer shows (questTalk.ts, owner 2026-12-06)
+  const logged = (): Verdict | undefined =>
+    killStepVerdict(n, parents, ctx) ?? talkVerdict(n, { talks: ctx.evidence.talks, linesOf: ctx.talkLines, after: sinceOf(n.own, ctx) })
+  return handIn ?? readVerdict(n, ctx) ?? heldVerdict(n, parents, ctx) ?? logged() ?? { state: 'todo' }
 }
 
 const READY_KINDS = new Set(['hand', 'kill', 'combine', 'talk'])

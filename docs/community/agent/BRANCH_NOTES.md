@@ -2243,9 +2243,10 @@ Laws
   and factions stay matched by name: the log speaks in names.
 - Evidence comes from what the app already folds (`useQuestEvidence.ts`): held counts are the Sky
   tab's reconcile (so both tabs show one number) minus hand-ins the Sky ledger did not count;
-  hand-ins are the served turn-ins; standings are the Factions tab's. The log cannot prove coin, a
-  talk or travel: those are hand ticks and the panel says so. A kill it can (below), and a read: the text an
-  item prints when right-clicked ("A READ STEP TICKS ITSELF FROM THE LOG", below).
+  hand-ins are the served turn-ins; standings are the Factions tab's. The log cannot prove coin or
+  travel: those are hand ticks and the panel says so. A kill it can (below), a read: the text an
+  item prints when right-clicked ("A READ STEP TICKS ITSELF FROM THE LOG", below), and a talk: the NPC's
+  answer ("A TALK TICKS ITSELF FROM THE NPC'S ANSWER", below).
 - A KILL STEP IS DONE FROM THE LOG (owner 2026-12-05, The Torrid Corruptor: "why does my kill not register
   in the quest for lord?"; ruling: "it should show i looted stuff from the corpse.. only way i can do that is
   if i was in the group that killed the guy"). `killVerdict` (questState.ts), after the hand-in and held
@@ -2302,8 +2303,8 @@ Laws
 - Open, owner (Malkil's report 2026-12-05, requirements rows): a kill step that YIELDS its own item reads done by
   `killVerdict` from the kill alone, the loot not held (his "Kill Undertow for Blazing Wand", all wands auto-sold); and
   item steps follow the count source (`both` never lets an export lower the log's count). An NPC's reply line as talk
-  evidence ("I will construct a replica of the broom of Trilon for you") needs a new engine reader (598 talk steps
-  carry a `say`).
+  evidence ("I will construct a replica of the broom of Trilon for you"): built 2026-12-06 ("A TALK TICKS ITSELF FROM
+  THE NPC'S ANSWER", below).
 - Cost (measured shape, 2026-12-05): `useQuestEvidence` reads `progression` through `useHeldModule` at most
   every 15 s (`KILLS_HOLD_MS`): the snapshot is 0.6-3.2 MB and its cursor moves on every experience, loot,
   kill and witnessed death line. The index is kept on the kill columns' identity (a clock tick copies the
@@ -2554,6 +2555,45 @@ Laws
   reuse), `tests/mergeQuestReads.test.mts`, cargo `quest_reads_tests.rs` and `fold/tests/quest_reads_fixture.rs`
   over `tests/fixtures/quest-reads.log` (the owner's lines scrubbed, `Primitive`); e2e
   `quest-overlay-next.e2e.mts` appends the text and the real engine's row moves the Next.
+- A TALK TICKS ITSELF FROM THE NPC'S ANSWER (owner 2026-12-06, MQ3, branch `quest-npc-replies-1205`: "Yes", to
+  "should quest talk steps tick from the NPC's reply line"; Malkil's item 12: Vira's "I will construct a replica of the
+  broom of Trilon for you", and for the shovel his real line says "create"). ENGINE (one reader): module `npcTalk`
+  (`npc_talk.rs`) files each `<NPC> says, '...'` line within ANSWER_MS (3 s) after the player's own `You say, '...'`,
+  every line in the window (a hand-in prints three): `{ key (mob_key), npc, said, text, ts, zone? }`. One row per NPC,
+  say and reply, a repeat moved to the end with its time (a farmed turn-in: 1,539 identical answers are one row);
+  newest NPC_TALK_CAP (2,000, both sides), text clipped to 1,024 bytes; a known player (`Players`, as `hails`), a
+  corpse's last words and a faction's stock reply (`gaps_players.rs faction_reply`, the one list `gaps_stock.rs`
+  greetings use too) are never filed; a rebirth clears; captured and merged across archives (`mergeNpcTalk.ts`).
+  Quest NPCs answer by `says` only: no NPC tell or whisper answer in either log. THE RULE (`quests/questTalk.ts`, one
+  place for steps and the Start card): the row's NPC is the talk's (`questNpcFold`, the page's "(North Felwithe)" off);
+  THE PAGE'S QUOTE DECIDES when the page quotes that NPC's reply to the same words (2 words at least, the player's
+  `Soandso` / `[name]` / underscores out, a cut "…" quote's last word dropped): the line holds it (5+ words) or opens
+  like it, 90% of its words in order, a misspelt word counting (`sameWord`: secrets / secets). 80% let the broom quote
+  match the shovel line (22 of 27 words shared). Without a quote: the player said one keyword of the say (all its words
+  but the question words, FILLER; a list "not, haven't seen, feed" is one keyword each, a hail one) and the NPC
+  answered. A keyword answered by anything but the quote is not the talk: the measured cases were refusals (Priestess
+  Ghalea, Diggins, Marda, Kogna, Lork). A talk with no words: one that starts sub-quests (`starts`, set by
+  questStepTree.ts `startsSubQuest` / questSubQuest.ts `startedSubQuests`) ticks when each sub-quest's own LAST quoted
+  reply from that NPC is heard (Magician Epic's Vira talk: the broom's "construct", the shovel's "create"; the menu line
+  naming both as [keywords] does not); another ticks when the NPC named its received item outside [brackets]. After
+  the quest's Start over; the newest line is the evidence (`why: 'talk'`, evidence `{ ts, npc, reply }`); a tick of
+  false wins. STATE: `talkVerdict` runs last in `nodeVerdict` (beside the kill verdict); the graph hands the state a
+  page's say lines (`StateCtx.talkLines`). NO CASCADE: a talk ticked this way never settles the steps under it
+  (`settles`, questState.ts): an NPC answers its keywords whatever came before, and the owner's hail of Bait Masterson
+  marked four Fisherman Convert steps before it done (Marlin Bizmite's two talks, two travel lines) until this rule;
+  the next step may still read Ready.
+  PANEL: "Talked: <NPC> said "<reply, 90 chars>" (seen in your log)" with the date; not yet, for a talk with an NPC and
+  words, sub-quests or an item: "Ticks itself when <NPC> answers you in game (seen in your log); or tick it yourself".
+  START CARD: each say chip shows ✓ (success border, the hover says who answered and when) by `questSayLinesHeard`
+  since the quest's Start over. Graph reuse compares `talks` by identity; `useQuestEvidenceServed` waits for it.
+  Measured 2026-12-06 with the real engine (`parity --part npcTalk` over every archive and the live log, merged as
+  the app merges, then every page's graph against a no-talk one): the owner 550 rows (280 NPCs), 57 talk steps on 27
+  pages and 209 of 3,500 say lines tick; Malkil 292 rows (114 NPCs), 37 on 17 pages and 140 (both sub-quest pages'
+  four Vira lines, the epic's Vira talk); false ticks 0, each step and each line ticked by the quote with other words
+  read by hand. Trap: a hail step ticks for any answered hail of that NPC, on the quest or not (it happened; the no-
+  cascade rule keeps it to the hail). Trap: another player's quest talk with the same NPC inside your 3 s window would
+  be filed as yours (none seen). Tests: `tests/questTalk.test.mts`, `tests/mergeNpcTalk.test.mts`, cargo
+  `npc_talk_tests.rs`.
 - A gate whose line names no faction (owner 2026-12-03, The Fiery Avenger: "uh, what faction?") is named
   by the PACK (Quests tab data, below) and carries `factionFrom`; the graph keys it like any named gate
   (`g:<faction>:<standing>`), so it MERGES with the page's own named gate (one node, "needed ×N" summed,
