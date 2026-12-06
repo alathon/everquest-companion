@@ -2165,7 +2165,7 @@ quests, progress), the quest pack, the AI review pipeline. Plane of Sky is a sep
 
 Where things are
 - Contract: `src/shared/quests/types.ts`. Pure logic: `src/shared/quests/` (graph `questGraph.ts` +
-  `questStepTree.ts` / `questTemplate.ts` / `questState.ts` / `questZone.ts` / `questText.ts`; layout
+  `questStepTree.ts` / `questSubQuest.ts` / `questTemplate.ts` / `questState.ts` / `questZone.ts` / `questText.ts`; layout
   `questLayout.ts` + `questBubbles.ts`; `questNext.ts`, `questPlan.ts`, `questBrowse.ts`,
   `questPageView.ts`, `questGraphView.ts`, `questNodeLog.ts`, `questItemTags.ts`, `questHeld.ts`,
   `questMarks.ts`, `questReady.ts`, `questLegend.ts`; progress
@@ -2234,6 +2234,33 @@ Laws
   Spirit of Flame, the crown's dropper; one crown does it, while the crown node and its hand-in still count their need
   of 3) as a trigger kill; no trigger kill in the pack has
   a drop after it from anyone else.
+- SUB-QUESTS IN A QUEST'S TREE (Malkil 2026-12-05 via the owner, Magician Epic Quest: "should check as complete if you
+  have the Broom of Trilon in your inventory", "should include a link to the sub quests", "the 'Talk to Vira' steps are
+  optional"; owner 2026-12-03: "a sub-quest input is satisfied when the item it gives is held or when the sub-quest is
+  done"). `questSubQuest.ts` + questStepTree.ts: (1) a plain "Quest for [[X]]" line (`questForName`: also "Complete
+  quest for X, which ...", "Quest for the Soulfire first, ...") whose X a step takes and another quest's reward is the
+  only way to (`rewardQuestOf`) IS that sub-quest's node `q:<page>` (`subQuestStep`); its page place stays an order,
+  count 0 (`orderSubQuests`: Torrid's Kill Hayle still waits on the SoulFire sub-quest); a tick on the old `s:` node is
+  an Old step. (2) A needs-only line's item a sub-quest in the tree takes (catalog `requiredItems`) is no input of the
+  next hand-in; the line joins that node's `notes` (`toSubQuest`: "Keep the broom and shovel"). (3) A talk getting and
+  giving nothing that says quest and names a sub-quest whose giver is its NPC is `optional` (`startsSubQuest`). STATE:
+  `subQuestVerdict` (questState.ts) = ticked on its own page, or its final hand-in (the sub-quest tree's root piece,
+  `Walker.finalHandIn` via `StateCtx.subQuestFinal`) in the log after that quest's Start over, why `handIn`, "Handed
+  in to Vira". A quest reward prints no loot line: without this the node waited for the next inventory export.
+  HAND-IN NAMES: `handInVerdict` matches past a leading a / an / the (`handKey`): the pages' A Broom / A Shovel are the
+  game's "Broom +4" / "Shovel" (Malkil's log), and the NPC took the item in a completed trade. Held counts keep the full
+  key. READY: an `optional` kid does not hold a required step back (`readyPass`), unless it yields or hands over and gets
+  back an item that step hands over (`feedsHandIn`: Blessed Oil's key, Monk Epic's Trunt's Head); inside an optional
+  run every kid counts. `optional` is still drawn nowhere. Measured 2026-12-05 (every page, no evidence, against
+  main_community): 6 pages move (Magician Epic, Paladin Epic, The Torrid Corruptor: the merge; Bard Epic, Ranger Epic,
+  Iksar Prisoner: Ready behind a page-optional kid); 0 step ids; node keys gone: the 3 "Quest for" lines' `s:` nodes and
+  Magician Epic's `i:a broom` / `i:a shovel` leaves. Malkil's log (archives + live, `parity --snapshots` through
+  `questEvidenceOf`): both sub-quest nodes and both sub-quest pages' Vira hand-ins read done. Unit `tests/questsSubQuest.test.mts`.
+- Open, owner (Malkil's report 2026-12-05, requirements rows): a kill step that YIELDS its own item reads done by
+  `killVerdict` from the kill alone, the loot not held (his "Kill Undertow for Blazing Wand", all wands auto-sold); and
+  item steps follow the count source (`both` never lets an export lower the log's count). An NPC's reply line as talk
+  evidence ("I will construct a replica of the broom of Trilon for you") needs a new engine reader (598 talk steps
+  carry a `say`).
 - Cost (measured shape, 2026-12-05): `useQuestEvidence` reads `progression` through `useHeldModule` at most
   every 15 s (`KILLS_HOLD_MS`): the snapshot is 0.6-3.2 MB and its cursor moves on every experience, loot,
   kill and witnessed death line. The index is kept on the kill columns' identity (a clock tick copies the
