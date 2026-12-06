@@ -5,12 +5,14 @@
 // held producer) = done; a gate whose standing is reached = met; a give step whose hand-ins the log
 // shows = done; a read step whose item's text the log shows = done (a right-click, owner 2026-12-05);
 // an item held at its need = held; a kill the log credits to you or your bound pet, or one
-// whose NPC's corpse it shows looted = done.
+// whose NPC's corpse it shows looted = done; a kill for its loot whose loot is had = done (owner
+// 2026-12-05), unless the kill triggers something.
 // Then, kids first: a hand / kill / combine / talk whose every kid is done, held or met = ready.
 
 import { CONSIDER_FACTION_RUNGS } from '../considerFaction'
 import { mobKey } from '../mobKey'
 import type { QuestGraphNode, QuestNodeEvidence, QuestNodeState, QuestNodeWhy } from './questGraphTypes'
+import { questItemShownName } from './questItemCard'
 import { rewardProvesQuest } from './questItemTags'
 import { questConFor, questConMeets, questConWord, questGateNpcs } from './questFactionCon'
 import { standingFor, standingPointsFor } from './questPageView'
@@ -180,6 +182,36 @@ function heldVerdict(n: QuestGraphNode, parents: readonly QuestGraphNode[], ctx:
   }
 }
 
+/**
+ * A kill that triggers something (owner 2026-12-05: "Exception would be if it required a kill to trigger something"):
+ * its words say it spawns an NPC a step of its quest acts on (`spawns`, questSpawn.ts: "Kill Shmendrik Lavawalker to
+ * spawn A Spirit of Flame", "Kill The Sister of the Spire; Sirran the Lunatic spawns on island seven"). The pack has no
+ * other trigger mark, and no kill step in it says it triggers or updates anything else (measured 2026-12-05).
+ */
+export const questKillTriggers = (n: Pick<QuestGraphNode, 'kind' | 'spawns'>): boolean => n.kind === 'kill' && (n.spawns?.length ?? 0) > 0
+
+/**
+ * A KILL FOR ITS LOOT is done once the loot is had, whatever the log shows of the kill (owner 2026-12-05: "if the point
+ * of a kill is for a loot, and they already have the loot, mark it complete, no?"; the loot could be from long ago).
+ * The kill yields nothing itself and every parent is a plain item the graph puts after it, its drops (Kill Lord
+ * Grimrot -> Pestilence Scythe + Burning Soul of the Pestilent), each held at its need or already used (done), one at
+ * least held (all used is `parentVerdict`'s). This overrules `settles` for these kills only (a held plain item does not
+ * cover the step under it elsewhere: it could have come from a trade). Not a kill that triggers something
+ * (`questKillTriggers`), nor a kill with no drop after it (the kill is the point): those still need the log's kill or
+ * corpse (`killVerdict`) or a tick. A kill yielding its own item is that item's node: `heldVerdict` reads it held.
+ */
+export function lootKillVerdict(
+  n: Pick<QuestGraphNode, 'kind' | 'item' | 'spawns'>,
+  parents: readonly Pick<QuestGraphNode, 'kind' | 'item' | 'state'>[],
+  items: QuestItemIndex = {}
+): Verdict | undefined {
+  if (n.kind !== 'kill' || n.item !== undefined || parents.length === 0 || questKillTriggers(n)) return undefined
+  if (!parents.every((p) => p.kind === 'item' && p.item !== undefined && (p.state === 'held' || p.state === 'done'))) return undefined
+  // each drop by its real name, as the panel names items (questItemShownName)
+  const have = parents.flatMap((p) => (p.state === 'held' && p.item !== undefined ? [questItemShownName(p.item, items[p.item])] : []))
+  return have.length === 0 ? undefined : { state: 'done', why: 'loot', evidence: { item: have.join(' and ') } }
+}
+
 const settles = (p: QuestGraphNode): boolean => p.state === 'done' || (p.state === 'held' && p.kind !== 'item')
 
 /** Every parent done or held: covered. A held parent is named, so the panel can say what covers it. */
@@ -195,6 +227,11 @@ function subQuestTicked(n: Pick<QuestGraphNode, 'kind' | 'quest'>, ctx: StateCtx
   return n.kind === 'quest' && n.quest !== undefined && ctx.ticks[questTickKey(n.quest, `r:${n.quest}`)] === true
 }
 
+/** A kill step's own verdict: the log's kill or corpse before the held loot (both mark a loot kill done; the log's is
+ *  the line with a time). */
+const killStepVerdict = (n: QuestGraphNode, parents: readonly QuestGraphNode[], ctx: StateCtx): Verdict | undefined =>
+  killVerdict(n, ctx) ?? lootKillVerdict(n, parents, ctx.items)
+
 /** A node's state before the ready pass; its parents are already decided. */
 export function nodeVerdict(
   n: QuestGraphNode,
@@ -209,7 +246,7 @@ export function nodeVerdict(
   if (parents.length && parents.every(settles)) return parentVerdict(parents)
   if (n.kind === 'gate') return gateVerdict(n, parents, ctx) ?? { state: 'todo' }
   const handIn = n.kind === 'hand' ? handInVerdict(n, gives, ctx) : undefined
-  return handIn ?? readVerdict(n, ctx) ?? heldVerdict(n, parents, ctx) ?? killVerdict(n, ctx) ?? { state: 'todo' }
+  return handIn ?? readVerdict(n, ctx) ?? heldVerdict(n, parents, ctx) ?? killStepVerdict(n, parents, ctx) ?? { state: 'todo' }
 }
 
 const READY_KINDS = new Set(['hand', 'kill', 'combine', 'talk'])

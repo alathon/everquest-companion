@@ -60,7 +60,9 @@ const BY_WHY: Record<QuestNodeWhy, (n: LogNode) => QuestNodeLogLine> = {
     tone: 'ok',
     text: `Killed: you looted ${n.evidence?.item ?? 'an item'} from ${n.evidence?.npc ?? 'its'}'s corpse (seen in your log)`,
     ...(n.evidence?.ts ? { ts: n.evidence.ts } : {})
-  })
+  }),
+  // a kill for its loot, the loot had (questState.ts `lootKillVerdict`, owner 2026-12-05)
+  loot: (n) => ({ tone: 'ok', text: `Done: you already have ${n.evidence?.item ?? 'what it drops'}` })
 }
 
 /** The "From your log" line for a node; `tick` is its stored tick, if any. */
