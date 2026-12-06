@@ -6,6 +6,7 @@
 // labels an overlay prints, the notes' sentences, and the line a tab draws for a missing snapshot.
 
 import type { LogReadReport, LogReadWait } from './logReadReport'
+import { READ_REASK_MS } from './readReask'
 
 /** What "Try again" does (`main/logReadActions.ts`). */
 export type LogReadAction =
@@ -246,12 +247,17 @@ export const LOG_READING_BAR = 'Reading your log…'
 /** What a screen of log evidence (quest ticks, standings, counts) says while its numbers are not in. */
 export const LOG_STILL_READING = 'Still reading your log. Ticks and numbers will fill in.'
 
+/** Main's wait for one module read (serveShim.ts MODULE_TIMEOUT_MS), restated: shared cannot import
+ *  main. `tests/logStillReading.test.mts` reads the two against each other. */
+const MODULE_READ_MS = 10_000
+
 /**
  * How long a screen whose log reads went out at go-live may say "still reading" before it says the
- * plainer thing. Main gives one module read 10 s (serveShim.ts MODULE_TIMEOUT_MS), so past this the read has
- * answered or timed out; a timed-out read is asked again at its module's next cursor.
+ * plainer thing. Main gives one module read 10 s, and a read that came back with nothing is asked
+ * once more `READ_REASK_MS` later (shared/readReask.ts), which gets its own 10 s; so past this both
+ * asks have answered or timed out, 2 s spare, and the read waits for its module's next cursor.
  */
-export const LOG_FILL_DEADLINE_MS = 12_000
+export const LOG_FILL_DEADLINE_MS = MODULE_READ_MS + READ_REASK_MS + MODULE_READ_MS + 2_000
 
 /** What a screen has seen of the read, timed by its own clock (lib/useTabLine.ts useStillReadingOf). */
 export interface StillReadingClock {

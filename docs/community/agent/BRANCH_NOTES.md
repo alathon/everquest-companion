@@ -4274,6 +4274,8 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
 - After review: Add: "moduleStore: a null reply leaves the entry stale, so the next READER of that
   module asks again (a tab reopened). No timer, and nothing is asked without a new reader. On a
   launch with no engine this costs one more IPC per module each time a tab is opened."
+  (Since 2026-12-05 the store also asks once more by itself: "Reading log: one more ask after an
+  empty reply".)
 - After review: Add to the tab-line note: "The hook's rule is lib/useTabLine.ts useTabLineOf(report,
   module, served); components/LogReadInline.tsx useTabLine only hands it the store's report.
   tests/tabLine.test.mts runs it on hookHost and pins the six views from source: a view must pass
@@ -4290,6 +4292,7 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
 - After review: Add: "Owner decision wanted: may the module store get a bounded re-ask of a null
   reply (one more try a few seconds later, or a refresh the tab line calls once)? Without it the 'no
   reply yet' sentence can outlive its 'yet' for a player who never leaves the tab."
+  (Answered 2026-12-05, "sure ask once more": built, "Reading log: one more ask after an empty reply".)
 - After review: Change the retry item for R5: "engineProvider's count now survives a taken
   connection; if R5 changes when the engine words move (engineCycling), check that onStatusWords
   still restarts a 'stopped' window."
@@ -4437,7 +4440,8 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
 - `logReadWords.ts`: `LOG_READ_UNDER_WAY` (engineStarting, connecting, opening, reading,
   finishing), `logReadUnderWay(report)` (false for an engine the app is stopping:
   `ENGINE_CLOSING_WORDS` must equal SUPERVISOR_WORDS' stopping/stopped), `stillReadingLine`,
-  `LOG_FILL_DEADLINE_MS` 12 s (above serveShim's `MODULE_TIMEOUT_MS` 10 s).
+  `LOG_FILL_DEADLINE_MS` 26 s since the one re-ask (10 s read + `READ_REASK_MS` 4 s + 10 s re-ask
+  + 2 s; was 12 s).
 - `bannerFor` takes a 4th argument `underWay` (this file imports types only) and returns `reading`
   for a read under way with no measurement and no shown status. `FoldBar` draws both `bar` and
   `reading`, one element so it fills in place: indeterminate with no number until the first
@@ -4454,8 +4458,37 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
   had their in-place line or panel; one line per screen, never both.
 - e2e `log-reading-indicator` writes a 60 MB log at run time (`tests/e2e/bigLogFixture.mts`; never
   a big file under tests/fixtures, an engine input).
-- Open, for the owner: a module read that timed out at go-live waits for its module's next cursor
-  (the R3 "bounded re-ask" question); on a quiet log the note then says "no reply yet" until then.
+- The R3 "bounded re-ask" question is answered and built: next section.
+
+## Reading log: one more ask after an empty reply (2026-12-05, requirements/fix-combat-reading-log.md)
+
+- Owner (R1): "sure ask once more" to: when a screen's read to the engine times out, should it ask
+  once more on its own a few seconds later instead of waiting for new log lines?
+- A timed-out read (serveShim `MODULE_TIMEOUT_MS` 10 s, `readShim` `timedOut`) reaches a window as a
+  null reply, the same shape as not live, no engine or another log; the window cannot tell them
+  apart. So the rule is on the shape: a read that came back null or threw asks once more
+  `READ_REASK_MS` 4 s later. An unserved null is answered by main at once, without the engine, so
+  the extra ask costs one IPC per watched module on a launch that is not live.
+- ONE piece, `shared/readReask.ts` (`createReadReask(ask, timer?)`: `sent(again)`, `settled(empty)`,
+  `cancel()`), used by both read layers: `lib/moduleStore.ts` (one per entry, made in `entryFor`;
+  armed in `absorb`/`abandon`, `startRead` says whether the read IS the re-ask) and
+  `overlay/useOverlayModule.ts` (one per effect). The one-off `getModuleSnapshot` calls in single
+  overlays and features (Buffs, Event log, Map pins, Zone loot, picture intake) do not use it.
+- Never loops, never stacks: the re-ask's own null asks nothing (then the next cursor, a new reader
+  or a world change, as before). Dropped by: any read that goes out first (`startRead`), a cursor
+  wanting a read (`wantRead`, held or not), a world change or character switch (`dropTimers`), the
+  module's last reader leaving (`leave`), the store's last reader (`release`), an overlay closing.
+  Fired only while someone reads the module and no read is out.
+- The note: `LOG_FILL_DEADLINE_MS` now covers both asks (above), so "Ticks and numbers will fill in"
+  holds while the app is still trying by itself and "no reply yet" means both asks came back empty.
+  The tab line (`useTabLineOf`) is unchanged: "no reply yet" while unserved is true during the
+  re-ask too. `tests/logStillReading.test.mts` reads serveShim's `MODULE_TIMEOUT_MS` from source and
+  fails if the deadline no longer outlasts read + re-ask wait + re-ask.
+- Trap: `createHeldStore` was at its 110-line `max-lines-per-function` ceiling; the re-ask lives in
+  module-scope helpers (`entryFor`, `absorb`, `abandon`, `startRead`, `dropTimers`, `leave`). Keep it
+  so. The source pin `if (entry.pendingSeq > entry.seq) want(id, entry)` (serveDeltaArm) is unchanged.
+- Tests: `tests/readReask.test.mts`, `tests/moduleStoreReask.test.mts` (fake clock),
+  `tests/overlayModuleReask.test.mts` (node fake timers). No e2e drives a timed-out read.
 
 ## DPS chart: the pet drawn apart (upstream #91, requirements/meter-pet-split.md)
 

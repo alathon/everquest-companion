@@ -158,8 +158,8 @@ function readShim(): ReadShim {
     },
     now: () => Date.now(),
     timeoutMs: SERVE_TIMEOUT_MS,
-    // A module read is asked once per cursor and its null answer is not asked again, so it waits
-    // longer (still under the client's own 15 s); the meter is polled and joined, so it keeps 2 s.
+    // A module read is asked once per cursor and its null answer only once more (shared/readReask.ts),
+    // so it waits longer (still under the client's own 15 s); the meter is polled and joined, so 2 s.
     timeoutFor: (op) => (op === 'module.snapshot' ? MODULE_TIMEOUT_MS : undefined),
     sizeGate: replySizes,
     noteEveryMs: NOTE_EVERY_MS,

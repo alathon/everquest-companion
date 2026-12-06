@@ -96,11 +96,20 @@
 // snapshot is handed out with the clock put back (`withLogClock`), one object per (snapshot, clock)
 // pair, so identity still means what the contract above says and every reader sees the same one.
 // It is a layer over the store (`withClocks`), so nothing above it had to change.
+//
+// ── ONE MORE ASK AFTER AN EMPTY REPLY (owner 2026-12-05: "sure ask once more") ────────────────
+//
+// A read main gave up on (10 s) answers null and moves no cursor, so a reader that stays on its tab
+// over a quiet log used to wait for that module's next line. Now a read that came back with no
+// snapshot, or threw, asks once more by itself `READ_REASK_MS` later (shared/readReask.ts has the
+// rule and the number). A cursor, a new reader, a world change or a character switch that asks first
+// answers it instead; the last reader leaving drops it; the re-ask's own empty answer asks nothing.
 
 import { MODULE_WORLD_CHANGED } from '../../../shared/types'
 import type { CharacterRef, ModuleChanged, ModuleSnapshot } from '../../../shared/types'
 import { createLootFrameReader, LOOT_MODULE, type LootFrame, type LootMark } from '../../../shared/lootFrame'
 import { clockOf, withLogClock } from '../../../shared/progressionSettle'
+import { createReadReask, type ReadReask } from '../../../shared/readReask'
 
 /**
  * The three bridge members this store needs. Declared structurally rather than as `typeof
@@ -151,6 +160,8 @@ interface Entry {
   readAt: number
   /** The held re-read's cancel, while one is armed. */
   heldTimer: (() => void) | null
+  /** The one more ask after an empty reply (the header, "One more ask"). */
+  reask: ReadReask
 }
 
 /**
@@ -214,7 +225,13 @@ const realClock: HeldClock = {
 
 /** The entry bookkeeping, at module scope so `createModuleStore` stays inside the measured
  *  `max-lines-per-function` ceiling — these five touch one entry and nothing else. */
-function entryFor(entries: Map<string, Entry>, id: string): Entry {
+function entryFor(
+  entries: Map<string, Entry>,
+  id: string,
+  clock: HeldClock,
+  /** The store's read, for the entry's one more ask (the header, "One more ask"). */
+  read: (id: string, again: boolean) => void
+): Entry {
   const held = entries.get(id)
   if (held) return held
   const fresh: Entry = {
@@ -226,7 +243,11 @@ function entryFor(entries: Map<string, Entry>, id: string): Entry {
     stale: false,
     subs: new Map(),
     readAt: Number.NEGATIVE_INFINITY,
-    heldTimer: null
+    heldTimer: null,
+    // Asked only while someone reads it and no read is out (one fetch for N readers).
+    reask: createReadReask(() => {
+      if (fresh.subs.size > 0 && !fresh.fetching) read(id, true)
+    }, clock.after)
   }
   entries.set(id, fresh)
   return fresh
@@ -250,18 +271,34 @@ function cancelHeld(entry: Entry): void {
   entry.heldTimer = null
 }
 
+/** Drop both timers: the held re-read and the one more ask after an empty reply. */
+function dropTimers(entry: Entry): void {
+  cancelHeld(entry)
+  entry.reask.cancel()
+}
+
+/** A reader leaves; false if it had already. Its module's last reader takes the one more ask. */
+function leave(entry: Entry, onChange: () => void): boolean {
+  if (!entry.subs.delete(onChange)) return false
+  if (entry.subs.size === 0) entry.reask.cancel()
+  return true
+}
+
 /** Take a reply. NO SNAPSHOT IS AN ANSWER, and it is the engine-absent one (contract 1): nothing
  *  is held and nothing is invented, and the cursor is left where it was — a null reply reports
  *  none. The view draws its loading/unavailable state until a cursor or a rebuild says to re-ask.
  *  AND IT IS LEFT STALE (fork #9), so the next READER asks again: a read that timed out after
  *  go-live answers null and moves no cursor, and a tab reopened over it would otherwise ask
- *  nothing until that module's next line in the log. No timer and no re-ask without a new reader. */
+ *  nothing until that module's next line in the log. The store itself asks once more, later
+ *  (the header, "One more ask"); after that, nothing without a cursor or a new reader. */
 function absorb(entry: Entry, snap: ModuleSnapshot | null): void {
   entry.fetching = false
   entry.hydrated = true
   entry.snapshot = snap ? snap.state : null
   entry.stale = snap === null
   if (snap) entry.seq = snap.seq
+  // Armed here, before the readers are told; a cursor heard meanwhile wants its own read and drops it.
+  entry.reask.settled(snap === null && entry.subs.size > 0)
 }
 
 /** A fetch that threw settles like an empty answer, marked stale, so a later cursor or reader
@@ -270,11 +307,14 @@ function abandon(entry: Entry): void {
   entry.fetching = false
   entry.hydrated = true
   entry.stale = true
+  entry.reask.settled(entry.subs.size > 0)
 }
 
-/** A read of this entry goes out at `now`: whatever was pending or held is answered by it. */
-function startRead(entry: Entry, now: number): void {
+/** A read of this entry goes out at `now`: whatever was pending or held is answered by it, the
+ *  one more ask included. `again`: this read IS that ask. */
+function startRead(entry: Entry, now: number, again: boolean): void {
   cancelHeld(entry)
+  entry.reask.sent(again)
   entry.fetching = true
   entry.stale = false
   entry.pendingSeq = -1
@@ -287,8 +327,10 @@ function noteCursor(entry: Entry, seq: number): void {
 }
 
 /** A moved cursor wants a re-read: `read` now, or once the readers' shortest hold has passed
- *  since the last read (the header, "A held reader"). One armed re-read answers every cursor. */
+ *  since the last read (the header, "A held reader"). One armed re-read answers every cursor, and
+ *  the one more ask after an empty reply waits on it no longer (the header, "One more ask"). */
 function wantRead(entry: Entry, clock: HeldClock, read: () => void): void {
+  entry.reask.cancel()
   const hold = holdOf(entry)
   const wait = entry.readAt + hold - clock.now()
   if (hold <= 0 || wait <= 0) {
@@ -314,7 +356,7 @@ function readsOnJoin(entry: Entry, holdMs: number): boolean {
 function rereadWatched(entries: Map<string, Entry>, read: (id: string) => void): void {
   for (const [id, entry] of entries) {
     entry.fetching = false
-    cancelHeld(entry)
+    dropTimers(entry)
     if (entry.subs.size > 0) read(id)
     else entry.stale = true
   }
@@ -337,7 +379,7 @@ function watched(entries: Map<string, Entry>): boolean {
 
 /** Everything held stops describing the world (a character switch). */
 function resetEntry(entry: Entry): void {
-  cancelHeld(entry)
+  dropTimers(entry)
   entry.snapshot = null
   entry.seq = -1
   entry.pendingSeq = -1
@@ -447,9 +489,10 @@ function createHeldStore(deps: {
     for (const id of ids) hydrate(id)
   }
 
-  function hydrate(id: string): void {
-    const entry = entryFor(entries, id)
-    startRead(entry, clock.now())
+  /** Read one module now. `again`: this read is the one more ask after an empty reply. */
+  function hydrate(id: string, again = false): void {
+    const entry = entryFor(entries, id, clock, hydrate)
+    startRead(entry, clock.now(), again)
     const born = generation
     void readModule(id).then((snap) => {
       // A reply taken from a world that has since been rebuilt describes a character nobody is
@@ -519,7 +562,7 @@ function createHeldStore(deps: {
   function release(): void {
     detach?.()
     detach = null
-    for (const entry of entries.values()) cancelHeld(entry)
+    for (const entry of entries.values()) dropTimers(entry)
     entries.clear()
     dirty.clear()
     generation += 1
@@ -529,7 +572,7 @@ function createHeldStore(deps: {
   return {
     subscribe(moduleId, onChange, holdMs = 0) {
       const idle = !watched(entries)
-      const entry = entryFor(entries, moduleId)
+      const entry = entryFor(entries, moduleId, clock, hydrate)
       // CONTRACT 2 — the callback is registered before anything is fetched.
       entry.subs.set(onChange, Math.max(0, holdMs))
       if (idle) attach()
@@ -537,7 +580,7 @@ function createHeldStore(deps: {
       if (readsOnJoin(entry, holdMs)) hydrate(moduleId)
       return () => {
         // Idempotent: a second call finds nothing to remove and must not close a live store.
-        if (!entry.subs.delete(onChange)) return
+        if (!leave(entry, onChange)) return
         if (!watched(entries)) release()
       }
     },
