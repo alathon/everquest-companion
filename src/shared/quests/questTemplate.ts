@@ -67,6 +67,8 @@ export interface TNode {
   spawns?: string[]
   /** the steps that spawn this step's NPC (questSpawn.ts): it waits on them, by an edge or a path */
   spawnedBy?: TNode[]
+  /** a talk that starts sub-quests: their pages (questSubQuest.ts `startedSubQuests`) */
+  starts?: string[]
   /** a quest root: the quest's other roots (each piece of an armour set) */
   alsoRoots?: TNode[]
   sparse?: boolean

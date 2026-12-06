@@ -22,7 +22,7 @@ export type QuestNodeKind = 'hand' | 'kill' | 'item' | 'gate' | 'quest' | 'coin'
 export type QuestNodeState = 'done' | 'held' | 'met' | 'ready' | 'todo'
 
 /** Why a node is not todo: a tick, a logged hand-in, a held count, a standing, a done parent, or (ready) its kids. */
-export type QuestNodeWhy = 'tick' | 'handIn' | 'read' | 'held' | 'standing' | 'parent' | 'kids' | 'kill' | 'corpse' | 'loot'
+export type QuestNodeWhy = 'tick' | 'handIn' | 'read' | 'talk' | 'held' | 'standing' | 'parent' | 'kids' | 'kill' | 'corpse' | 'loot'
 
 /** A step's standing change on a graph node: the data's (`QuestStepFaction`), or `from: 'log'` for a
  *  catalog hit this player's logged hand-in tied to the step (questLogHits.ts). */
@@ -41,6 +41,8 @@ export interface QuestNodeEvidence {
    *  step's item (why 'read'); a kill for its loot (why 'loot'): the drops held, "X and Y" (a trigger kill's: with the
    *  NPC it spawns that drops them in `npc`, and how many in `count`) */
   item?: string
+  /** a talk (why 'talk'): what the NPC said back, its line in the log (questTalk.ts) */
+  reply?: string
   /** a hand-in: the faction lines its trade printed (turnins.rs `factions`) */
   factions?: readonly QuestLogFaction[]
   /** a gate: the export's raw points (the word in `standing` is an estimate from them, source 'faction') */
@@ -49,6 +51,11 @@ export interface QuestNodeEvidence {
   con?: QuestCon
   /** a gate: a /con of its NPC set aside, taken before the log last showed the faction move (questFactionCon.ts) */
   oldCon?: QuestCon
+  /** a kill for an item, still to do: the log's kill ('kill': `source` says you or pet) or corpse loot ('corpse') that
+   *  was seen without the item (questState.ts `questKillWants`, owner 2026-12-06) */
+  killedBy?: 'kill' | 'corpse'
+  /** a kill for an item, still to do: the items it is for, not yet had, "X and Y" */
+  wants?: string
 }
 
 /** How a leaf item is got where the node's zone came from. */
@@ -120,6 +127,9 @@ export interface QuestGraphNode {
   spawns?: string[]
   /** keys of the steps that spawn this step's NPC: it is not ready until they are done (questSpawn.ts) */
   spawnedBy?: string[]
+  /** a talk that starts sub-quests (questSubQuest.ts `startedSubQuests`): their pages; it is heard when each one's
+   *  start talk is (questTalk.ts) */
+  starts?: string[]
   /** the quest step this node was built from (page + id), for the side card */
   step?: { page: string; id: string }
   optional?: boolean

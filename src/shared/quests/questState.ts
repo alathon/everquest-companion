@@ -17,8 +17,9 @@ import { rewardProvesQuest } from './questItemTags'
 import { questGateEvidence, questGateNpcs, questGateReading, type QuestGateReading } from './questFactionCon'
 import { questSameNpc } from './questSpawn'
 import { questNodeReads } from './questStepRole'
+import { talkVerdict } from './questTalk'
 import { nodeTickOf, questTickKey } from './questProgressStore'
-import type { QuestEvidence, QuestHandInEvidence, QuestItemIndex, QuestItemNeed } from './types'
+import type { QuestEvidence, QuestHandInEvidence, QuestItemIndex, QuestItemNeed, QuestSayLine } from './types'
 
 /** Rank of a standing word, 0 = Scowls .. 8 = Ally; -1 unknown. Takes the game's words ("Amiable", "Kindly"). */
 export function standingRank(word: string | undefined): number {
@@ -40,6 +41,8 @@ export interface StateCtx {
   since: Readonly<Record<string, number>>
   /** a sub-quest's final hand-in (its step tree's root: the NPC and what it takes), for the piece yielding `item` */
   subQuestFinal?: (page: string, item: string | undefined) => SubQuestFinal | undefined
+  /** a quest page's say lines (its Start card), which the talk rule reads (questTalk.ts) */
+  talkLines?: (page: string) => readonly QuestSayLine[] | undefined
 }
 
 /** The hand-in that finishes a quest: whom it goes to and what it takes. */
@@ -53,6 +56,7 @@ export interface StateInput {
   rootOf?: Map<string, string>
   since?: Readonly<Record<string, number>>
   subQuestFinal?: StateCtx['subQuestFinal']
+  talkLines?: StateCtx['talkLines']
 }
 
 export function makeStateCtx(x: StateInput): StateCtx {
@@ -63,7 +67,8 @@ export function makeStateCtx(x: StateInput): StateCtx {
     items: x.items ?? {},
     rootOf: x.rootOf ?? new Map<string, string>(),
     since: x.since ?? {},
-    ...(x.subQuestFinal === undefined ? {} : { subQuestFinal: x.subQuestFinal })
+    ...(x.subQuestFinal === undefined ? {} : { subQuestFinal: x.subQuestFinal }),
+    ...(x.talkLines === undefined ? {} : { talkLines: x.talkLines })
   }
 }
 
@@ -236,7 +241,10 @@ export function lootKillVerdict(
   return { state: 'done', why: 'loot', evidence: { item, ...(npc === '' ? {} : { npc, count: held.length }) } }
 }
 
-const settles = (p: QuestGraphNode): boolean => p.state === 'done' || (p.state === 'held' && p.kind !== 'item')
+/** A parent that covers the step under it. A talk the NPC's answer marked (why 'talk') does not: an NPC answers its
+ *  keywords whatever the player has done before (the owner's hail of Bait Masterson would have marked four Fisherman
+ *  Convert steps he never did; questTalk.ts). */
+const settles = (p: QuestGraphNode): boolean => (p.state === 'done' && p.why !== 'talk') || (p.state === 'held' && p.kind !== 'item')
 
 /** Every parent done or held: covered. A held parent is named, so the panel can say what covers it. */
 function parentVerdict(parents: readonly QuestGraphNode[]): Verdict {
@@ -267,10 +275,46 @@ function subQuestHandedIn(n: Pick<QuestGraphNode, 'kind' | 'quest' | 'item'>, ct
 const subQuestVerdict = (n: QuestGraphNode, ctx: StateCtx): Verdict | undefined =>
   subQuestTicked(n, ctx) ? { state: 'done', why: 'tick' } : subQuestHandedIn(n, ctx)
 
-/** A kill step's own verdict: the log's kill or corpse before the held loot (both mark a loot kill done; the log's is
- *  the line with a time). */
-const killStepVerdict = (n: QuestGraphNode, parents: readonly QuestGraphNode[], ctx: StateCtx): Verdict | undefined =>
-  killVerdict(n, ctx) ?? lootKillVerdict(n, parents, ctx.items)
+/**
+ * The items a kill is FOR, not yet had, or undefined when the kill itself is the point (owner, 2026-12-06, on Malkil's
+ * report: "Yes, you can't use an item you auto sold or auto destroyed"; his Blazing Wands were auto-sold and "Kill
+ * Undertow for Blazing Wand" read done from the kill alone). A kill yielding its own item (its yields not held at the
+ * need), and a kill for its loot (`lootKillVerdict`'s shape: every step after it a plain item it drops; those not held
+ * or used). A trigger kill (`questKillTriggers`) is for its spawn: the log's kill still does it. Each by its real name.
+ */
+export function questKillWants(
+  n: Pick<QuestGraphNode, 'kind' | 'item' | 'yields' | 'yieldsHave' | 'have' | 'need' | 'spawns'>,
+  parents: readonly Pick<QuestGraphNode, 'kind' | 'item' | 'state'>[],
+  items: QuestItemIndex = {}
+): string[] | undefined {
+  if (n.kind !== 'kill') return undefined
+  const shown = (item: string): string => questItemShownName(item, items[item])
+  if (n.item !== undefined) {
+    const all = n.yields ?? [n.item]
+    const short = all.filter((y, i) => (i === 0 ? n.have : (n.yieldsHave?.[i] ?? 0)) < n.need)
+    return (short.length > 0 ? short : [n.item]).map(shown)
+  }
+  if (questKillTriggers(n) || parents.length === 0 || !parents.every((p) => p.kind === 'item' && p.item !== undefined)) return undefined
+  return parents.flatMap((p) => (p.state === 'held' || p.state === 'done' || p.item === undefined ? [] : [shown(p.item)]))
+}
+
+/**
+ * A kill step's own verdict. A kill that is the point (or a trigger kill): the log's kill or corpse, else a held drop of
+ * the NPC it spawns. A kill for an item (`questKillWants`): done only when the item is had (held, or used by a later step:
+ * `heldVerdict`, `parentVerdict`, `lootKillVerdict`), then the log's line speaks first when there is one (it has a time);
+ * a kill the log shows without the item stays to do, the kill kept as evidence ("Killed by you ..., but X is not in your
+ * inventory export"), owner 2026-12-06.
+ */
+function killStepVerdict(n: QuestGraphNode, parents: readonly QuestGraphNode[], ctx: StateCtx): Verdict | undefined {
+  const kill = killVerdict(n, ctx)
+  const wants = questKillWants(n, parents, ctx.items)
+  if (wants === undefined) return kill ?? lootKillVerdict(n, parents, ctx.items)
+  const loot = lootKillVerdict(n, parents, ctx.items)
+  if (loot !== undefined) return kill ?? loot
+  if (kill === undefined) return { state: 'todo', evidence: { wants: wants.join(' and ') } }
+  const killedBy = kill.why === 'corpse' ? 'corpse' : 'kill'
+  return { state: 'todo', evidence: { ...kill.evidence, killedBy, wants: wants.join(' and ') } }
+}
 
 /** A node's state before the ready pass; its parents are already decided. */
 export function nodeVerdict(
@@ -287,7 +331,10 @@ export function nodeVerdict(
   if (parents.length && parents.every(settles)) return parentVerdict(parents)
   if (n.kind === 'gate') return gateVerdict(n, parents, ctx) ?? { state: 'todo' }
   const handIn = n.kind === 'hand' ? handInVerdict(n, gives, ctx) : undefined
-  return handIn ?? readVerdict(n, ctx) ?? heldVerdict(n, parents, ctx) ?? killStepVerdict(n, parents, ctx) ?? { state: 'todo' }
+  // a kill, or a talk the NPC's answer shows (questTalk.ts, owner 2026-12-06)
+  const logged = (): Verdict | undefined =>
+    killStepVerdict(n, parents, ctx) ?? talkVerdict(n, { talks: ctx.evidence.talks, linesOf: ctx.talkLines, after: sinceOf(n.own, ctx) })
+  return handIn ?? readVerdict(n, ctx) ?? heldVerdict(n, parents, ctx) ?? logged() ?? { state: 'todo' }
 }
 
 const READY_KINDS = new Set(['hand', 'kill', 'combine', 'talk'])

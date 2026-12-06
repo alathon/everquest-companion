@@ -22,10 +22,11 @@
 //      penalty from 1-55." FAQ: "Applies to any class for any level previously held before
 //      reincarnating (e.g. reinc cleric at 50, cap -> 55: modifier until 50)".
 //
-// OPEN, each one switch here:
-//   * whether the race joins the highest count: `RACE_COUNTS` (yes: the FAQ tracks "each class AND
-//     race", and Amonti answered "yes" to "max 1 reincarnate for each clas/race"). The owner's own
-//     example (Half Elf, first time, 10%) assumes a race never reincarnated before.
+// SETTLED 2026-12-06 (agent/MEASURED.md, "Reincarnation penalty proven on a 0/3-class loadout"): the
+// race joins the highest count (`RACE_COUNTS`): the owner's Half Elf (1) with three classes never
+// reincarnated paid x1.100 on every pair, and his Warrior / Monk / Shaman at 3 did not count.
+//
+// OPEN, one switch here:
 //   * rule 3 is read per reincarnation: at 51-55 after a reincarnation from 55, only the
 //     reincarnations made at 55 count, not the earlier ones made at 50 (`countAt`).
 //
@@ -42,7 +43,7 @@ import { maxCharacterLevel } from './planner/statCaps'
 export const REINCARNATION_STEP = 0.1
 /** The multiplier's cap: +300% (`MAX_CLIMB_RANK` reincarnations). */
 export const REINCARNATION_MAX = 4
-/** The race's count joins the loadout's highest (OPEN above). */
+/** The race's count joins the loadout's highest (settled above). */
 export const RACE_COUNTS = true
 
 export function reincarnationMultiplier(done: number): number {
@@ -159,4 +160,100 @@ export function penaltyBook(found: readonly PenaltyReincarnation[]): PenaltyBook
 export function climbRankAt(book: PenaltyBook, i: number, level: number, override?: number): number {
   const detected = book.rank(i)
   return Math.max(0, (override ?? detected) - (detected - book.rank(i, level)))
+}
+
+// ---- in words: the penalty, the levels it covers, each race and class, the loadout in play ----
+
+export const penaltyText = (rank: number): string => `+${String(Math.min(MAX_CLIMB_RANK, rank) * 10)}%`
+
+/** The levels a penalty covers up to `target`, from its count at each level (rule 3): "levels 1-50",
+ *  or after a reincarnation from 50 on a climb to 55, "levels 1-50, none for 51-55". */
+export function penaltyLevelsText(rankAt: (level: number) => number, target: number): string {
+  const parts: { from: number; to: number; rank: number }[] = []
+  for (let level = 1; level <= target; level++) {
+    const rank = rankAt(level)
+    const last = parts.at(-1)
+    if (last?.rank === rank) last.to = level
+    else parts.push({ from: level, to: level, rank })
+  }
+  return parts
+    .map((p, k) => {
+      const span = p.from === p.to ? String(p.from) : `${String(p.from)}-${String(p.to)}`
+      if (k === 0) return `levels ${span}`
+      return p.rank === 0 ? `none for ${span}` : `${penaltyText(p.rank)} for ${span}`
+    })
+    .join(', ')
+}
+
+/** One race or class over the record (owner, 2026-12-06: the "Races and classes penalty" section). */
+export interface PenaltyMemberRow {
+  kind: ReincarnationLine['kind']
+  name: string
+  /** its reincarnations now: the stated ranks count the ones older than the log */
+  count: number
+  /** each reincarnation that named it, oldest first: when, the rank its line stated (null: none,
+   *  a first) and the count it reached there */
+  lines: { ts: number; stated: number | null; count: number }[]
+}
+
+/** Every race and class the record's reincarnations name, races first, each kind by count (highest
+ *  first) then name. `found` oldest first, as `penaltyBook`. */
+export function penaltyMembers(found: readonly PenaltyReincarnation[]): PenaltyMemberRow[] {
+  const book = penaltyBook(found)
+  const rows = new Map<string, PenaltyMemberRow>()
+  found.forEach((r, i) => {
+    for (const m of book.members(i)) {
+      const k = memberKey(m.kind, m.name)
+      const stated = r.lines.filter((l) => l.kind === m.kind && l.name === m.name && l.rank !== null).map((l) => l.rank ?? 0)
+      const row = rows.get(k) ?? { kind: m.kind, name: m.name, count: 0, lines: [] }
+      row.count = m.count
+      row.lines.push({ ts: r.ts, stated: stated.length > 0 ? Math.max(...stated) : null, count: m.count })
+      rows.set(k, row)
+    }
+  })
+  return [...rows.values()].sort((a, b) => (a.kind === b.kind ? b.count - a.count || a.name.localeCompare(b.name) : a.kind === 'Race' ? -1 : 1))
+}
+
+/** The loadout in play: its classes, and the race a reincarnation of the same classes named. */
+export interface CurrentLoadout {
+  /** null: no reincarnation named these classes, so the log never stated the race */
+  race: string | null
+  classes: string[]
+  /** 'detected': the classes the log shows now (class detection); 'reincarnation': the latest
+   *  reincarnation's loadout, the classes not being known */
+  from: 'detected' | 'reincarnation'
+}
+
+const sameSet = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && a.every((x) => b.includes(x))
+
+/**
+ * The loadout in play. A loadout swap prints nothing, so its classes come from class detection
+ * (`detected`, display names) and its race from the latest reincarnation that named the same classes
+ * (each reincarnation names one race and three classes). With no classes detected, the latest
+ * reincarnation's loadout. Null with no reincarnation and no classes.
+ */
+export function currentLoadout(found: readonly PenaltyReincarnation[], detected: readonly string[] | null): CurrentLoadout | null {
+  const named = (r: PenaltyReincarnation): string[] => r.lines.filter((l) => l.kind === 'Class').map((l) => l.name)
+  const raceOf = (r: PenaltyReincarnation): string | null => r.lines.find((l) => l.kind === 'Race')?.name ?? null
+  if (detected !== null && detected.length > 0) {
+    const same = [...found].reverse().find((r) => sameSet(named(r), detected))
+    return { race: same === undefined ? null : raceOf(same), classes: [...detected], from: 'detected' }
+  }
+  const last = found.at(-1)
+  return last === undefined ? null : { race: raceOf(last), classes: named(last), from: 'reincarnation' }
+}
+
+/** The loadout's penalty now, its levels up to `cap` and whose count sets it. */
+export function loadoutPenalty(book: PenaltyBook, l: CurrentLoadout, cap: number): { rank: number; levels: string; who: string } {
+  const loadout: PenaltyLoadout = { race: l.race ?? '', classes: l.classes }
+  const rank = book.loadout(loadout)
+  const count = (kind: ReincarnationLine['kind'], name: string): number => (kind === 'Race' ? book.now.races : book.now.classes).get(name) ?? 0
+  const ms = [...(l.race === null ? [] : [{ kind: 'Race' as const, name: l.race }]), ...l.classes.map((name) => ({ kind: 'Class' as const, name }))].filter(memberCounts)
+  const top = ms.filter((m) => rank > 0 && Math.min(MAX_CLIMB_RANK, count(m.kind, m.name)) === rank).map((m) => m.name)
+  const times = rank === 1 ? 'once' : `${String(rank)} times`
+  return {
+    rank,
+    levels: penaltyLevelsText((level) => book.loadout(loadout, level), cap),
+    who: rank === 0 ? 'nothing in this loadout was reincarnated' : `${top.join(', ')} reincarnated ${times}, the highest in this loadout`
+  }
 }

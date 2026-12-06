@@ -11,9 +11,10 @@
 //
 // THIS FILE PINS THE THREE CLAIMS THE FIX RESTS ON.
 //
-//   1. THE DEFAULT IS `both`, and an EXPLICIT stored choice is returned untouched. The flip reaches
-//      an absent (or unreadable) key and nothing else, which is exactly the population that has
-//      never opened the dropdown — every reporter above.
+//   1. THE DEFAULT READS THE EXPORT (`both` from JOS-294, `inventory` since the owner's ruling of
+//      2026-12-06: held items count from the export alone), and an EXPLICIT stored choice is returned
+//      untouched. The flip reaches an absent (or unreadable) key, and once a stored `both` (the old
+//      default), and nothing else.
 //
 //   2. IT IS A PROVABLE NO-OP FOR AN INSTALL WITH NO DUMP. Not "we think nothing changes": with
 //      `inv = {}` the two sources reduce to the SAME arithmetic, so this asserts deep equality of
@@ -39,6 +40,7 @@ import {
   DEFAULT_COUNT_SOURCE,
   countSourcePhrase,
   countsFromInventory,
+  migrateStoredCountSource,
   resolveCountSource
 } from '../src/renderer/src/features/inventory/countSource'
 import { reconcile } from '../src/renderer/src/features/inventory/reconcile'
@@ -72,10 +74,20 @@ const HOUR = 3_600_000
 // =============================================================================
 
 test('an install that has never chosen a count source counts the export', () => {
-  assert.equal(DEFAULT_COUNT_SOURCE, 'both')
-  assert.equal(resolveCountSource(null), 'both', 'absent key = the new default')
-  assert.equal(resolveCountSource(''), 'both', 'unreadable = stated nothing')
-  assert.equal(resolveCountSource('inventory-ish'), 'both', 'junk = stated nothing')
+  // owner, 2026-12-06: "I think we need to only show what's in the outputfile inventory"
+  assert.equal(DEFAULT_COUNT_SOURCE, 'inventory')
+  assert.equal(resolveCountSource(null), 'inventory', 'absent key = the new default')
+  assert.equal(resolveCountSource(''), 'inventory', 'unreadable = stated nothing')
+  assert.equal(resolveCountSource('inventory-ish'), 'inventory', 'junk = stated nothing')
+})
+
+test('the one-time move: a stored `both` (the old default) takes the new default, nothing else moves', () => {
+  assert.equal(resolveCountSource(migrateStoredCountSource('both', false)), 'inventory')
+  assert.equal(migrateStoredCountSource(null, false), null)
+  for (const s of ['log', 'inventory', 'rebaseline', 'handins']) {
+    assert.equal(migrateStoredCountSource(s, false), s, `a deliberate ${s} stays`)
+  }
+  assert.equal(migrateStoredCountSource('both', true), 'both', 'once moved, a later pick of `both` is kept')
 })
 
 test('an EXPLICIT choice is returned verbatim — the flip reaches only an absent key', () => {

@@ -39,6 +39,8 @@ export interface PetCandidate {
   worn: boolean
   /** the proc this copy fires: the socketed gem's when the dump shows one, else the item's own */
   proc: PetProc | null
+  /** a pet weapon the game refused its proc since the newest check (petProcs `refusedProcIds`) */
+  refused?: boolean
   /** a pet copy's sockets as a bag readout or a note by hand recorded them (petSockets.ts) */
   sockets?: PetCopySockets
 }
@@ -392,12 +394,14 @@ export function petNotes(cand: PetCandidate, use: PetUse): PetNote[] {
  * The proc's own line under an item, never a mark on the item (owner, 2026-12-04: the mockup's
  * badge "was indicating the ITEM not the PROC"). The item's score never counts the proc.
  */
-export function procLine(proc: PetProc | null, petLevel: number | null): { text: string; tooHigh: boolean } | null {
+export function procLine(proc: PetProc | null, petLevel: number | null, refused = false): { text: string; tooHigh: boolean } | null {
   if (proc === null) return null
   const name = proc.socketed ? `${proc.effect} (${proc.gem})` : `${proc.effect} (base)`
   const lvl = proc.reqLevel === undefined ? '' : ` needs ${String(proc.reqLevel)}`
   const tooHigh = procTooHigh(proc, petLevel)
-  const pet = tooHigh && petLevel !== null ? `, pet ${String(petLevel)}` : ''
+  const pet = (tooHigh || refused) && petLevel !== null ? `, pet ${String(petLevel)}` : ''
+  // The game said so (owner, 2026-12-06: "change it to a more definite message"): no hedge, no count.
+  if (refused) return { text: `Proc: ${name}${lvl}${pet}. Your pet cannot fire it: the game says so.`, tooHigh: true }
   const maybe = proc.socketed ? '' : '; a swapped proc may differ'
   return { text: `Proc: ${name}${lvl}${pet}${maybe}`, tooHigh }
 }

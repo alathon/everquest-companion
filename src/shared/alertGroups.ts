@@ -49,6 +49,17 @@ export const POISON_SLOW_ALERT_ID = 'alert:poison-slow-landed'
 /** The mote group's one def id, named for the trigger migration that widened it (step 3). */
 export const MOTE_ALERT_ID = 'group:motes:looted'
 
+/** The Tell received preset's one def id, named for the trigger migration that narrowed it (step 4). */
+export const TELL_ALERT_ID = 'group:tells:received'
+
+/**
+ * The Tell received preset's raw pattern: a one-word sender right after the timestamp. A player's
+ * name is one word, so the AFK auto-reply echo (`You told Drywrought, 'Malkil tells you, 'I'm busy''`,
+ * Malkil's log, 2026-12-05) and the two-word NPC speech (`Merko Quetalis tells you, '...'`) never
+ * fire it. No lookaround: the engine's regex crate has none (alerts_rules.rs).
+ */
+export const TELL_RECEIVED_REGEX = "\\] [A-Za-z]+ tells you, '"
+
 /**
  * The mote def's item matcher: every `Mote of …`, and every `Fragment of <tier> Potential`
  * (Kunark readiness P0 #1, 2026-11-29). Until then it was `/^Mote of /` alone.
@@ -779,12 +790,19 @@ export const ALERT_GROUPS: AlertGroup[] = [
         // `X tells General:1, '…'`, `X tells the group, '…'`, `You told X, '…'` and `You tell
         // your party, '…'`. All four are pinned as negatives in the suite.
         //
+        // ONE WORD BEFORE ` tells you, '` (2026-12-06, owner: Malkil's log). The first pattern,
+        // `\] .+ tells you, '`, let `.+` run across a whole sentence, so the AFK auto-reply's echo
+        // `You told Drywrought, 'Malkil tells you, 'I'm busy...''` fired it on the player's own
+        // reply. A player's name is one word; across both players' logs and archives 1,713 tells
+        // have a one-word sender and the rest are that echo and two NPCs (`Merko Quetalis`,
+        // `*Inte Akera`). A stored copy of the old pattern is moved by alertDefMigrations step 4.
+        //
         // COOLDOWN 6s: a conversation arrives in bursts of two or three lines and one nudge per
         // exchange is the point — you are being told to go and read the window, not to hear
         // every sentence.
-        id: 'group:tells:received',
+        id: TELL_ALERT_ID,
         name: 'Tell received',
-        trigger: { type: 'raw', regex: "\\] .+ tells you, '" },
+        trigger: { type: 'raw', regex: TELL_RECEIVED_REGEX },
         soundId: SOUND.tellReceived,
         cooldownMs: 6000,
         // The SHAPE, with the message elided — the `resists` def's convention, and here it is

@@ -13,13 +13,17 @@
  *   - the gear index reaches the pet wishlist;
  *   - an out-link opens its tab (Pet buffs to Buffs) and the nav brings the Pet Den back;
  *   - the Pet facts section draws, and its level slider changes the pet spell;
- *   - the Exaltations section draws the pet items' sockets (the dump's socket rows reach it), the
- *     proc, to-go-get and worn cards (no "Tests to run": owner, 2026-12-05), its view switch reaches the pet's own
- *     items, and its link opens Best gear (and Best gear's proc swap link opens it, when shown);
+ *   - the Exaltations section draws what the PET wears first (owner, 2026-12-06: it showed Best
+ *     gear's picks), their sockets (the dump's socket rows reach it), Best gear's picks apart when
+ *     there are any, the proc, to-go-get and worn cards (no "Tests to run": owner, 2026-12-05), and
+ *     its link opens Best gear (and Best gear's proc swap link opens it, when shown);
  *   - a claimed pet (`/pet leader`) is named under Your pets, and the nav row carries "(beta)";
  *   - "Read my pet's sockets" (owner, 2026-12-05): a rewritten inventory export with the pet's items
  *     in one bag reaches the readout, Read the bag records their sockets (Exaltations and Best gear's
- *     proc line stop saying unknown), a note by hand is marked "noted by you", both survive a reload.
+ *     proc line stop saying unknown), a note by hand is marked "noted by you", both survive a reload;
+ *     an export with every pet item alone in one bag is read by itself (owner, 2026-12-06);
+ *   - the game's "Your pet's will is not sufficient to command its weapon." reaches the weapon's proc
+ *     line as a definite "the game says so" (engine `pet_gear.rs`, owner 2026-12-06).
  *
  * Run: `npm run test:e2e -- pets-tab`. Set `EQ_E2E_SHOTS=<folder>` for pictures.
  */
@@ -95,6 +99,15 @@ async function stepCheckReachesWearing(p: Page, log: FixtureLog): Promise<void> 
   const named = await settle(() => p.$eval('[data-testid="pets-names"]', (el) => (el as HTMLElement).innerText).catch(() => ''), (t) => t.includes('Zenektik'), { timeoutMs: 15_000 })
   check('the claimed pet is named under Your pets', named.includes('Zenektik'), named)
   check('the nav row carries the beta mark', (await countOf(p, '[data-testid="nav-pets-beta"]')) === 1)
+  log.appendAt(new Date(at.getTime() + 4_000), "Your pet's will is not sufficient to command its weapon.")
+  const refused = await settle(() => p.$eval(`${WORN_ROW}:has-text("Fangol +10") [data-testid="pets-proc-high"]`, (el) => (el as HTMLElement).innerText).catch(() => ''), (t) => t.includes('the game says so'), { timeoutMs: 15_000 })
+  check("the game's refusal reaches the weapon's proc line, definite", refused.includes('Your pet cannot fire it: the game says so.'), refused)
+  await shoot(p, 'pets-proc-refused')
+  // A new check starts over: what the game said was of the gear before it.
+  log.appendAt(new Date(at.getTime() + 6_000), 'Your pet has the following items equipped:', 'Primary: Fangol +10', 'Chest: Red Dragonscale Armor +6', 'Shoulders: Sode of Empowerment +6')
+  log.appendAt(new Date(at.getTime() + 8_000), "You say, 'again'")
+  const after = await settle(() => p.$eval(`${WORN_ROW}:has-text("Fangol +10")`, (el) => (el as HTMLElement).innerText).catch(() => 'the game says so'), (t) => !t.includes('the game says so'), { timeoutMs: 15_000 })
+  check('a new check clears it', !after.includes('the game says so'), after)
 }
 
 async function stepDumpReachesStorage(p: Page): Promise<void> {
@@ -144,14 +157,17 @@ async function stepWishAndLinks(p: Page): Promise<void> {
   await p.keyboard.press('Home')
   const low = await settle(shamanSpell, (t) => t.includes('Companion Spirit'), { timeoutMs: 8_000 })
   check('the level slider moves the table to another pet spell', high.includes('Frenzied Spirit') && low.includes('Companion Spirit'), `${high} / ${low}`)
+  await p.keyboard.press('End')
+  await shoot(p, 'pets-facts')
   await p.click('[data-testid="pets-section-gear"]')
   check('Gear comes back', await appears(p, '[data-testid="pets-your"]', 10_000))
 }
 
 async function stepExaltations(p: Page): Promise<void> {
   await p.click('[data-testid="pets-section-exalt"]')
-  const rows = await settle(() => countOf(p, '[data-testid="pets-exalt-row"]'), (c) => c > 0, { timeoutMs: 15_000 })
-  check("the Exaltations section lists Best gear's items with their sockets", rows > 0, `rows ${String(rows)}`)
+  const rows = await settle(() => countOf(p, '[data-testid="pets-exalt-sockets"] [data-testid="pets-exalt-row"]'), (c) => c > 0, { timeoutMs: 15_000 })
+  check("the Exaltations section lists the pet's own items with their sockets", rows > 0, `rows ${String(rows)}`)
+  check('no view switch hides them behind the recommendations', (await countOf(p, '[data-testid="pets-exalt-view-best"]')) === 0)
   check('the proc card draws', await appears(p, '[data-testid="pets-exalt-procs"]', 5_000))
   check('the worn card draws (the worn effects looked up)', await appears(p, '[data-testid="pets-exalt-worn"]', 5_000))
   check('the Proc Exaltations to go get card draws (the gear index reaches it)', await appears(p, '[data-testid="pets-exalt-wish"]', 5_000))
@@ -160,10 +176,13 @@ async function stepExaltations(p: Page): Promise<void> {
   check('the worn card sends nobody to a tests list', !/tests to run/i.test(wornCap), wornCap.slice(0, 160))
   await p.$eval('[data-testid="pets-exalt-worn"]', (el) => el.scrollIntoView({ block: 'end' })).catch(() => undefined)
   await shoot(p, 'pets-exaltations-bottom')
-  await p.click('[data-testid="pets-exalt-view-now"]')
   // The check of stepCheckReachesWearing is on the pet: its items' sockets are unknown.
-  const unknown = await settle(() => p.$$eval('[data-testid="pets-exalt-row"]', (els) => els.map((e) => (e as HTMLElement).innerText).join(' ')).catch(() => ''), (t) => t.includes('unknown'), { timeoutMs: 8_000 })
-  check("What the pet wears lists the pet's items, their sockets unknown", unknown.includes('On your pet') && unknown.includes('unknown'), unknown.slice(0, 120))
+  const unknown = await settle(() => p.$$eval('[data-testid="pets-exalt-sockets"] [data-testid="pets-exalt-row"]', (els) => els.map((e) => (e as HTMLElement).innerText).join(' ')).catch(() => ''), (t) => t.includes('unknown'), { timeoutMs: 8_000 })
+  check("the pet's items come first, their sockets unknown", unknown.includes('On your pet') && unknown.includes('unknown'), unknown.slice(0, 120))
+  const recs = await p.$$eval('[data-testid="pets-exalt-recommended-sockets"] [data-testid="pets-exalt-row"]', (els) => els.map((e) => (e as HTMLElement).innerText).join(' ')).catch(() => '')
+  check("Best gear's picks, when shown, are apart and none is on the pet", !recs.includes('On your pet'), recs.slice(0, 120))
+  await p.$eval('[data-testid="pets-exaltations"]', (el) => el.scrollIntoView({ block: 'start' })).catch(() => undefined)
+  await shoot(p, 'pets-exaltations-on-pet')
   // The pet's Fangol +10 is a weapon, so the proc card carries its link to Best gear.
   await p.click('[data-testid="pets-exalt-procs"] >> text=Best gear lists the swap too')
   check("the proc card's link opens Best gear", await appears(p, '[data-testid="pets-best"]', 5_000))
@@ -183,7 +202,8 @@ const FIXTURE_DUMP = join(dirname(fileURLToPath(import.meta.url)), '..', 'fixtur
  * the empty General 9, beside a Rusty Short Sword that is not the pet's. Stamped now, as the
  * player typing the command would.
  */
-function writeBagDump(installDir: string): void {
+function writeBagDump(installDir: string, alone = false): void {
+  // `alone`: the pet's three items and nothing else, the trick beyond doubt, which the app reads by itself.
   const bag = [
     'General 9\tLarge Bag\t17003\t1\t8',
     'General 9-Slot1\tFangol +10\t11621\t1\t10',
@@ -193,7 +213,7 @@ function writeBagDump(installDir: string): void {
     'General 9-Slot1-Slot10\tEarthen Blade (Exaltation)\t11602\t1\t10',
     'General 9-Slot2\tSode of Empowerment +6\t4930\t1\t10',
     'General 9-Slot2-Slot8\tRefugee Shroud (Exaltation)\t4909\t1\t10',
-    'General 9-Slot3\tRusty Short Sword\t5013\t1\t10'
+    alone ? 'General 9-Slot3\tRed Dragonscale Armor +6\t11623\t1\t10' : 'General 9-Slot3\tRusty Short Sword\t5013\t1\t10'
   ].join('\n')
   const text = readFileSync(FIXTURE_DUMP, 'utf8').replace(/^General 9\tEmpty\t0\t0\t0\r?$/m, bag)
   const at = join(installDir, 'Primitive_freeport-Inventory.txt')
@@ -234,6 +254,13 @@ async function stepPetSockets(p: Page, log: FixtureLog): Promise<void> {
   await p.click('[data-testid="pets-section-gear"]')
   const line = await settle(() => cellText(p, `${WORN_ROW}:has-text("Fangol +10") [data-testid="pets-proc"]`), (t) => t.includes('Earthen Blade'), { timeoutMs: 15_000 })
   check("Wearing now's proc line uses the readout", line.includes('Haste (Earthen Blade)') && line.includes('sockets read'), line)
+  // The trick beyond doubt: every pet item alone in one bag. No click: the app reads it by itself.
+  writeBagDump(log.installDir, true)
+  await p.click('[data-testid="pets-section-exalt"]')
+  const auto = await settle(() => cellText(p, '[data-testid="pets-sockets-status"]'), (t) => t.includes('by itself'), { timeoutMs: 30_000 })
+  check('an export with every pet item alone in one bag is read by itself', auto.includes('found in your inventory export by itself') && !auto.includes('left unknown'), auto)
+  await p.$eval('[data-testid="pets-exaltations"]', (el) => el.scrollIntoView({ block: 'start' })).catch(() => undefined)
+  await shoot(p, 'pets-exaltations-read-by-itself')
 }
 
 async function main(): Promise<void> {

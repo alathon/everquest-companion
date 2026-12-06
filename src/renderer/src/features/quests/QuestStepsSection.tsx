@@ -14,7 +14,7 @@ import { questOldSteps, readQuestGraphState } from '@shared/quests/questGraphVie
 import { questAlsoMentioned, questItemsNeeded } from '@shared/quests/questPlan'
 import type { QuestTabData } from './questData'
 import { useQuestColors } from './questColors'
-import { QuestAlsoMentioned, QuestStillToGet } from './QuestPlanParts'
+import { QuestAlsoMentioned, QuestHeldExportNotice, QuestStillToGet } from './QuestPlanParts'
 import { QuestWhatToDo } from './QuestWhatToDo'
 import { useQuestViewPrefs } from './questViewPrefs'
 
@@ -81,6 +81,7 @@ export function QuestStepsSection(p: QuestStepsSectionProps): JSX.Element {
   const prov = questStepsProvenance(p.detail)
   return (
     <>
+      <QuestHeldExportNotice rows={needed} />
       <QuestWhatToDo
         title="What to do"
         graph={graph}

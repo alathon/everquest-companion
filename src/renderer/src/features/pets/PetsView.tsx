@@ -3,7 +3,7 @@
 // the pet wishlist. One search box and slot filter serve the storage table and the wishlist.
 // Plan: docs/community/plans/2026-12-04-pets-tab.md. Fork issue #18.
 
-import { useMemo, type JSX } from 'react'
+import { memo, useCallback, useMemo, useState, type JSX, type ReactNode } from 'react'
 import { Box, CircularProgress, Link, MenuItem, Stack, Tab, Tabs, TextField, Typography } from '@mui/material'
 import { EQUIP_SLOTS, type EquipSlot } from '@shared/planner/types'
 import { wikiPageUrl } from '@shared/wiki'
@@ -21,7 +21,7 @@ import { PetsFacts } from './PetsFacts'
 import { PetExaltations } from './PetExaltations'
 import { PetsOpenExaltContext } from './PetExaltationsProcs'
 import { useRawPref } from '../combat/useCombatPrefs'
-import { usePets } from './usePets'
+import { usePets, type PetsData } from './usePets'
 import { ClearFilters } from '../../lib/ClearFilters'
 
 /** The tab's doors out: pet buffs, the pet's damage on Combat, the Pet Guide. */
@@ -67,12 +67,54 @@ function SearchBar({ f, setF }: { f: PetsFilter; setF: (f: PetsFilter) => void }
 type Section = 'gear' | 'facts' | 'exalt'
 const SECTIONS: readonly [Section, string][] = [['gear', 'Gear'], ['facts', 'Pet facts'], ['exalt', 'Exaltations']]
 
+/** A setter that writes one value to a pref, the same function every render. */
+function useRawSetter(key: string, value: string): () => void {
+  const [, setRaw] = useRawPref(key)
+  return useCallback(() => setRaw(value), [setRaw, value])
+}
+
 /** The section in view, remembered; anything unknown reads as Gear. */
 function useSection(): [Section, (s: Section) => void] {
   const [raw, setRaw] = useRawPref('eq.pets.section')
   const s: Section = raw === 'facts' || raw === 'exalt' ? raw : 'gear'
   return [s, (v) => setRaw(v)]
 }
+
+/**
+ * A section stays mounted once opened and is only hidden while another is in view, so a switch back
+ * shows it at once instead of building its tables and plans again (owner, 2026-12-06: "The pet den
+ * tab is RIDICULOUSLY slow switching between tabs"; tests/e2e/petsSwitchProbe.mts has the numbers).
+ * Plain `display: none`, not React's `Activity`: Activity takes a hidden section's effects down and
+ * puts them back on every switch, which cost about 80 ms of script for the storage table's rows. A
+ * section never opened is not built at all; the sections are memoized, so a hidden one renders only
+ * when its data changes.
+ */
+function Kept({ on, children }: { on: boolean; children: ReactNode }): JSX.Element | null {
+  const [seen, setSeen] = useState(on)
+  if (on && !seen) setSeen(true)
+  if (!seen && !on) return null
+  return <Box sx={{ display: on ? 'flex' : 'none', flexDirection: 'column', gap: 2 }}>{children}</Box>
+}
+
+/** The Gear section: your pets, Best gear, storage and the pet wishlist. Memoized: a section switch passes the same props. */
+const GearSection = memo(function GearSection({ d, filter, setFilter, openExalt }: { d: PetsData; filter: PetsFilter; setFilter: (f: PetsFilter) => void; openExalt: () => void }): JSX.Element {
+  return (
+    <>
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 460px), 1fr))', gap: 2, alignItems: 'start' }}>
+        <PetsYour d={d} />
+        {/* Best gear's proc swap list links to the Exaltations section. */}
+        <PetsOpenExaltContext.Provider value={openExalt}>
+          <PetsPlan d={d} />
+        </PetsOpenExaltContext.Provider>
+      </Box>
+      <SearchBar f={filter} setF={setFilter} />
+      <PetsStorage d={d} filter={filter} />
+      <PetsWish d={d} filter={filter} />
+    </>
+  )
+})
+const FactsSection = memo(PetsFacts)
+const ExaltSection = memo(PetExaltations)
 
 export default function PetsView({ routing }: { routing?: AppRouting }): JSX.Element {
   const d = usePets()
@@ -83,6 +125,9 @@ export default function PetsView({ routing }: { routing?: AppRouting }): JSX.Ele
     () => (routing ? { openLoot: routing.openLoot, openView: routing.openViewBack, openMob: routing.openMob, openZone: routing.openMapZone } : {}),
     [routing]
   )
+  // Stable, so the memoized sections see the same props across a switch.
+  const toExalt = useRawSetter('eq.pets.section', 'exalt')
+  const toGear = useRawSetter('eq.pets.section', 'gear')
   return (
     <PetsNavContext.Provider value={nav}>
       <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 2 }} data-testid="pets-view">
@@ -101,22 +146,15 @@ export default function PetsView({ routing }: { routing?: AppRouting }): JSX.Ele
             <Tab key={id} value={id} label={label} data-testid={`pets-section-${id}`} sx={{ minHeight: 36, py: 0.5 }} />
           ))}
         </Tabs>
-        {section === 'gear' && (
-          <>
-            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 460px), 1fr))', gap: 2, alignItems: 'start' }}>
-              <PetsYour d={d} />
-              {/* Best gear's proc swap list links to the Exaltations section. */}
-              <PetsOpenExaltContext.Provider value={() => setSection('exalt')}>
-                <PetsPlan d={d} />
-              </PetsOpenExaltContext.Provider>
-            </Box>
-            <SearchBar f={filter} setF={setFilter} />
-            <PetsStorage d={d} filter={filter} />
-            <PetsWish d={d} filter={filter} />
-          </>
-        )}
-        {section === 'facts' && <PetsFacts d={d} />}
-        {section === 'exalt' && <PetExaltations d={d} onOpenGear={() => setSection('gear')} />}
+        <Kept on={section === 'gear'}>
+          <GearSection d={d} filter={filter} setFilter={setFilter} openExalt={toExalt} />
+        </Kept>
+        <Kept on={section === 'facts'}>
+          <FactsSection d={d} />
+        </Kept>
+        <Kept on={section === 'exalt'}>
+          <ExaltSection d={d} onOpenGear={toGear} />
+        </Kept>
       </Box>
     </PetsNavContext.Provider>
   )

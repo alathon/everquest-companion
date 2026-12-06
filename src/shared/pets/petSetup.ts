@@ -5,6 +5,7 @@
 
 import type { ClassAbbr, ComboSnap } from '../classCombo'
 import type { PetGearRead, PetSpellCast } from '../characterTypes'
+import { levelCapNow } from '../eraScope'
 import { MAX_PETS, PET_CLEAVE_PER_SWING, PET_FAMILIES, newestPetCasts, petBaseHit, petCleave, petDualWield, petFamily, petLevelOf, petRankOf, petTierAt, type PetFamily, type PetFamilyId, type PetTier } from './petFacts'
 import type { PetScoreContext } from './petScore'
 import type { PetWearRule } from './petPlan'
@@ -79,6 +80,8 @@ export interface PetSetup {
 export interface PetSpellsSeen {
   rankOf: (spell: string) => number | undefined
   casts?: readonly PetSpellCast[]
+  /** read off-hand swings from the logs' measures where they have one (petFacts `MEASURED_DUAL_WIELD`), else the guide's */
+  measuredDw?: boolean
 }
 
 /**
@@ -86,33 +89,35 @@ export interface PetSpellsSeen {
  * undefined (a bare function is read as `rankOf`). `seen.casts` are your pet summon casts (engine `pet_summons.rs`): a picked pet you have summoned takes
  * the tier and rank of your newest summon of it, because the log's level is the loadout's LOWEST
  * class and says nothing of the pet class's (a shaman at 50 with another class at 23 read as a level
- * 23 Companion Spirit, not Frenzied Spirit X). Its level is capped at the higher of the log's
- * level and the spell's own level, since a class that casts the spell is at least that high.
+ * 23 Companion Spirit, not Frenzied Spirit X). Its level is the spell's pet level plus its rank, up
+ * to the game's level cap only: your level picks which spell you can cast and nothing else (owner,
+ * 2026-12-06; petFacts `petLevelOf`). Cleave is the pet kind's measured rate, and the off hand the
+ * guide's Dual Wield % unless `seen.measuredDw` asks for the logs' measure.
  */
 export function petSetup(ids: readonly PetFamilyId[], mine: readonly ClassAbbr[], level: number | null, seen: PetSpellsSeen | PetSpellsSeen['rankOf']): PetSetup {
-  const { rankOf, casts = [] } = typeof seen === 'function' ? { rankOf: seen } : seen
+  const { rankOf, casts = [], measuredDw = false } = typeof seen === 'function' ? { rankOf: seen } : seen
   const pets: PetRun[] = []
   const summoned = newestPetCasts(casts, mine)
+  const cap = levelCapNow()
   for (const id of ids) {
     const family = petFamily(id)
     if (family === undefined) continue
     const cast = summoned.get(family.id)
     if (cast !== undefined) {
       const rank = petRankOf(cast.rank)
-      const cap = level === null ? null : Math.max(level, cast.tier.at)
       pets.push({ family, tier: cast.tier, rank, rankSeen: true, level: petLevelOf(cast.tier, rank, cap), castAt: cast.ts })
       continue
     }
     const tier = petTierAt(family, level)
     const seen = rankOf(tier.spell)
     const rank = petRankOf(seen)
-    pets.push({ family, tier, rank, rankSeen: seen !== undefined, level: petLevelOf(tier, rank, level) })
+    pets.push({ family, tier, rank, rankSeen: seen !== undefined, level: petLevelOf(tier, rank, cap) })
   }
   const n = Math.max(1, pets.length)
   const ctx: PetScoreContext = {
     baseHit: pets.reduce((a, p) => a + petBaseHit(p.tier, p.rank), 0) / n,
-    dw: pets.reduce((a, p) => a + petDualWield(p.family, p.tier, p.level), 0) / n,
-    cleave: pets.length ? pets.reduce((a, p) => a + petCleave(p.level), 0) / n : PET_CLEAVE_PER_SWING
+    dw: pets.reduce((a, p) => a + petDualWield(p.family, p.tier, p.level, { rank: p.rank, measured: measuredDw }), 0) / n,
+    cleave: pets.length ? pets.reduce((a, p) => a + petCleave(p.level, p.family), 0) / n : PET_CLEAVE_PER_SWING
   }
   const petLevel = pets.length ? Math.min(...pets.map((p) => p.level)) : null
   // No pet picked yet: every summoned pet is a Warrior (the guide), so WAR gear still lists.
@@ -128,10 +133,14 @@ export function petCheckStale(gear: PetGearRead | null, now: number): boolean {
   return gear !== null && now - gear.ts > PET_CHECK_STALE_MS
 }
 
-/** The newer of the stored check and the log's: the log can lose an old check to an archive. */
+/**
+ * The newer of the stored check and the log's: the log can lose an old check to an archive. The same
+ * check in both answers the stored one, which keeps its identity while the character module's every
+ * zone or /loc hands over a fresh copy of the same check (the Pets tab would climb its plan again).
+ */
 export function newerPetGear(stored: PetGearRead | null, live: PetGearRead | null | undefined): PetGearRead | null {
   if (live == null) return stored
-  if (stored === null || live.ts >= stored.ts) return live
+  if (stored === null || live.ts > stored.ts) return live
   return stored
 }
 

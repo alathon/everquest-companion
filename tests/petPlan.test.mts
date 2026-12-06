@@ -10,7 +10,7 @@ import { petPlan, petUse, placeText, unusedText, petNotes, procLine, filterPetTa
 import { ownedProcGems, procOfCopy, procSwapsFor, socketedProcGems } from '../src/shared/pets/petProcs'
 import { procWorthOf } from '../src/shared/pets/petProcWorth'
 import { PROC_SPELLS, SCALE_46 } from './petProcSpells.mts'
-import { PET_CLEAVE_FROM, PET_CLEAVE_PER_SWING, petBaseHit, petCleave, petFamily, petLevelOf, petSlotCount, petTierAt, petRankOf } from '../src/shared/pets/petFacts'
+import { PET_CLEAVE_FROM, PET_CLEAVE_PER_SWING, measuredDualWield, petBaseHit, petCleave, petDualWield, petFamily, petLevelOf, petSlotCount, petTierAt, petRankOf } from '../src/shared/pets/petFacts'
 import { petCheckStale, PET_CHECK_STALE_MS, petSetup } from '../src/shared/pets/petSetup'
 import { gemsByPlace, procSwaps } from '../src/shared/pets/petPlanView'
 import type { CarryRow } from '../src/shared/carryAll'
@@ -105,6 +105,32 @@ test("CLEAVE is every pet's from the Warrior's level 5; a pet below it does not 
   assert.equal(petSetup(['shm'], ['WAR', 'MNK', 'SHM'] as never[], 50, () => 10).ctx.cleave, 0.25, 'Frenzied Spirit X at 50: pet 46')
   assert.equal(petSetup(['nec'], ['NEC'] as never[], 1, () => undefined).ctx.cleave, 0, 'Cavorting Bones: pet level 1')
   assert.equal(petSetup([], ['WAR'] as never[], 50, () => undefined).ctx.cleave, PET_CLEAVE_PER_SWING, 'no pet picked: a Warrior, so it cleaves')
+})
+
+test('CLEAVE BY PET KIND, MEASURED (owner, 2026-12-06: "use the correct value that we know")', () => {
+  const kind = (id: string): number => petCleave(46, petFamily(id))
+  assert.equal(kind('shm'), 0.25, "the owner's shaman spirits, 78,252 main-hand swings")
+  for (const id of ['magAir', 'magEarth', 'magWater', 'magFire', 'magMonster']) assert.equal(kind(id), 0.21, `${id}: Malkil's elementals, 274,411`)
+  assert.equal(kind('bst'), 0.2, 'warders, 31,012')
+  assert.equal(kind('nec'), 0.2, 'undead, 9,994')
+  assert.equal(kind('shd'), 0.2, 'the same undead pets')
+  assert.equal(kind('enc'), 0.35, 'animations, 8,086')
+  assert.equal(petCleave(4, petFamily('enc')), 0, 'below level 5 no kind cleaves')
+  assert.equal(petSetup(['magAir'], ['MAG'] as never[], 50, () => 10).ctx.cleave, 0.21)
+  assert.ok(Math.abs(petSetup(['shm', 'magAir'] as never[], ['MAG', 'SHM'] as never[], 50, () => 10).ctx.cleave - 0.23) < 1e-9, 'two pets: their average')
+})
+
+test('MEASURED OFF-HAND SWINGS: the guide by default, the log only when ticked and only for a measured spell and rank', () => {
+  const air = petFamily('magAir')!
+  const gc = air.tiers.find((t) => t.spell === 'Greater Conjuration: Air')!
+  assert.equal(petDualWield(air, gc, 50, { rank: 10 }), 0.69, 'default: the guide')
+  assert.equal(petDualWield(air, gc, 50, { rank: 10, measured: true }), 0.887, 'ticked: Malkil, 10,567 swings')
+  assert.equal(petDualWield(air, gc, 45, { rank: 4, measured: true }), 0.69, 'a rank no log measured keeps the guide')
+  assert.equal(petDualWield(air, air.tiers[0], 3, { measured: true }), 0, 'below its dual wield level: none, measured or not')
+  assert.equal(measuredDualWield(air, gc, 10)?.swings, 10567)
+  const shm = (on: boolean): number => petSetup(['shm'], ['WAR', 'MNK', 'SHM'] as never[], 50, { rankOf: () => 10, measuredDw: on }).ctx.dw
+  assert.equal(shm(false), 0.55)
+  assert.equal(shm(true), 0.57, "the owner's Frenzied Spirit X with two Wu fists")
 })
 
 test("CLEAVE NARROWS THE WU PAIR'S LEAD: two Wu's Fist of Mastery +10 still beat Fangol +10 for Frenzied Spirit X, by about 5%, not 13%", () => {
@@ -266,11 +292,16 @@ test('slots: 4 plus MAG 3, BST 3, NEC 2, ENC/DRU/SHM 1, SHD none, at most 12', (
   assert.equal(petSlotCount(['SHD'] as never[]), 4)
 })
 
-test('pet level: the spell pet level plus rank, capped at yours (Frenzied Spirit X at 50 is 46, as the Pet window showed)', () => {
+test('pet level: the spell pet level plus rank, capped at the level cap only (Frenzied Spirit X at 50 is 46, as the Pet window showed)', () => {
   assert.equal(tier.spell, 'Frenzied Spirit')
   assert.equal(petLevelOf(tier, petRankOf(10), 50), 46)
-  assert.equal(petLevelOf(tier, 10, 40), 40)
+  assert.equal(petLevelOf(tier, 10, 40), 40, 'the cap given')
   assert.equal(petRankOf(undefined), 0)
+  // Owner, 2026-12-06: your level only picks the spell; the pet's level is the spell's.
+  assert.equal(petSetup(['shm'], ['WAR', 'MNK', 'SHM'] as never[], 45, () => 10).pets[0].level, 46, 'a loadout read at 45 still has a 46 pet')
+  const air = petFamily('magAir')!
+  assert.equal(petSetup(['magAir'], ['MAG'] as never[], 50, { rankOf: () => undefined, casts: [{ name: 'Greater Conjuration: Air X', ts: 1 }] }).pets[0].level, 50, '41 + 10 stops at the level cap, 50')
+  assert.equal(air.tiers.at(-1)?.petLevel, 41)
 })
 
 test('place text and the storage search', () => {

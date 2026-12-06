@@ -44,7 +44,7 @@
  * Run: `npm run test:e2e -- sky-item-override`.
  */
 import type { Page } from 'playwright-core'
-import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
+import { buildIfStale, check, dumpArtifacts, failures, pickSkyCountSource, reportRun, settle } from './appHarness.mjs'
 import { mainWindow } from './appWindow.mjs'
 import { launchOnFixture, type FixtureLog } from './logFixture.mjs'
 
@@ -115,6 +115,8 @@ async function openTheQuest(page: Page): Promise<boolean> {
     () => false
   )
   if (!check('the Sky tab opens on its filter bar', bar)) return false
+  // list mechanics over log loot: Both, still offered (held counts default to the export only, owner 2026-12-06)
+  if (!(await pickSkyCountSource(page, 'both'))) return false
   await page.fill(`${SEARCH} input`, QUEST)
   const only = await settle(() => filteredCount(page), (n) => n === 1, { timeoutMs: 30_000 })
   if (!check(`the search narrows to ${QUEST} alone`, only === 1, `filtered=${String(only)}`)) return false

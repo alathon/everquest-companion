@@ -24,7 +24,7 @@ import {
 import { foldProse } from './questProse'
 import { questSpawnPairs } from './questSpawn'
 import { foldAdvice } from './questStepRole'
-import { questForName, startsSubQuestLine, subQuestOf, subQuestTakes, takenSpelling } from './questSubQuest'
+import { questForName, startedSubQuests, subQuestOf, subQuestTakes, takenSpelling } from './questSubQuest'
 import { noteYieldEdge, splitYields } from './questYieldSplit'
 import type { QuestDetail, QuestFactionGate, QuestItemNeed, QuestStep } from './types'
 
@@ -157,16 +157,20 @@ class StepTree {
     }
   }
 
-  /** The step's `optional`: the page's own, or a talk that starts a sub-quest (`startsSubQuest`). */
-  optionalOf(s: QuestStep, kind: TNode['kind']): Pick<TNode, 'optional'> {
-    return s.optional === true || (kind === 'talk' && this.startsSubQuest(s)) ? { optional: true } : {}
+  /** The step's `optional`: the page's own, or a talk that starts a sub-quest (`startsSubQuest`), which also names the
+   *  sub-quests it starts (`starts`: the talk rule hears each one's start talk, questTalk.ts). */
+  optionalOf(s: QuestStep, kind: TNode['kind']): Pick<TNode, 'optional' | 'starts'> {
+    const starts = kind === 'talk' ? this.startsSubQuest(s) : []
+    if (starts.length > 0) return { optional: true, starts }
+    return s.optional === true ? { optional: true } : {}
   }
 
-  /** A talk getting and giving nothing that says to get a sub-quest of this quest from its giver: optional here. */
-  startsSubQuest(s: QuestStep): boolean {
-    if (s.npc === undefined || (s.receives?.length ?? 0) > 0 || (s.gives?.length ?? 0) > 0 || (s.needs?.length ?? 0) > 0) return false
+  /** A talk getting and giving nothing that says to get a sub-quest of this quest from its giver: optional here. The
+   *  sub-quests' pages; [] for any other step. */
+  startsSubQuest(s: QuestStep): string[] {
+    if (s.npc === undefined || (s.receives?.length ?? 0) > 0 || (s.gives?.length ?? 0) > 0 || (s.needs?.length ?? 0) > 0) return []
     this.#subs ??= this.taken().flatMap((item) => subQuestOf(item, this.page, this.ctx) ?? [])
-    return startsSubQuestLine(s.text, s.npc, this.#subs)
+    return startedSubQuests(s.text, s.npc, this.#subs)
   }
 
   /** A loose need a sub-quest in this tree takes ("Keep the broom and shovel that drop in Najena"): no input of the next

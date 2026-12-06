@@ -47,9 +47,16 @@ export function subQuestOf(item: string, page: string, ctx: TemplateCtx): { page
  * A talk that asks about something else ("Ask Trantor Everhot about dwarven wire") is no such line.
  */
 export function startsSubQuestLine(text: string, npc: string, subs: readonly { page: string; item: string; giver?: string }[]): boolean {
-  if (!/\bquests?\b/i.test(text)) return false
+  return startedSubQuests(text, npc, subs).length > 0
+}
+
+/** The pages of the sub-quests such a line starts, each once, in `subs` order; [] for any other line. The talk is heard
+ *  when each one's own start talk is (questTalk.ts, owner 2026-12-06). */
+export function startedSubQuests(text: string, npc: string, subs: readonly { page: string; item: string; giver?: string }[]): string[] {
+  if (!/\bquests?\b/i.test(text)) return []
   const t = lower(text)
-  return subs.some((q) => q.giver === lower(npc) && (t.includes(lower(q.item)) || t.includes(lower(q.page))))
+  const pages = subs.filter((q) => q.giver === lower(npc) && (t.includes(lower(q.item)) || t.includes(lower(q.page)))).map((q) => q.page)
+  return [...new Set(pages)]
 }
 
 /** Whether quest `q` takes `item` in (its catalog's required items). */

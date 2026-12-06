@@ -12,6 +12,7 @@ import type { MobTarget } from '../mobs/mobTarget'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { Tooltip } from '../../lib/Tooltip'
 import { copyText } from '../../lib/clipboard'
+import { GameCommand } from '../../lib/GameCommand'
 
 /** The Pet Den's doors out (owner, 2026-12-04: cross links in and out); each absent in a harness with no router. */
 export interface PetsNav {
@@ -50,7 +51,7 @@ export function ItemName({ label }: { label: string }): JSX.Element {
 
 /** A pet copy's proc line text: the line, and where the app learned the socket (a bag readout or your note). */
 function procText(cand: PetCandidate | null, petLevel: number | null): { text: string; tooHigh: boolean } | null {
-  const proc = cand ? procLine(cand.proc, petLevel) : null
+  const proc = cand ? procLine(cand.proc, petLevel, cand.refused === true) : null
   const seen = cand?.sockets?.noted.Proc
   const from = seen === undefined ? '' : seen.by === 'you' ? '; noted by you' : `; sockets read ${stamp(seen.at)}`
   if (proc) return { text: `${proc.text}${from}`, tooHigh: proc.tooHigh }
@@ -68,6 +69,18 @@ export function ItemCell({ cand, label, petLevel }: { cand: PetCandidate | null;
           {proc.text}
         </Box>
       )}
+    </>
+  )
+}
+
+/**
+ * How to refresh the pet's gear, everywhere the tab asks for it: the command, or the in-game pet
+ * window's Inventory button, which runs the same command (owner, 2026-12-06).
+ */
+export function PetCheck(): JSX.Element {
+  return (
+    <>
+      <GameCommand cmd="/pet inventory check" /> or click Inventory in the pet window
     </>
   )
 }

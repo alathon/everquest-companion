@@ -119,6 +119,8 @@ run npx tsx scripts/eoz-import.mts --data-weight || { cleanup_tree; die "the pac
 # (an NPC's class) back on mobs.json: build it once more, from the files as they now stand.
 say "quest pack (questDetails / questItems / questNpcs .json, offline)"
 run npx tsx scripts/build-quest-pack.mts || die "the quest pack build failed"
+say "spell numeral names (spellNumeralNames.json, offline)"
+run npx tsx scripts/gen-spell-numeral-names.mts || die "the spell numeral names failed"
 say "data-diff"
 run npx tsx scripts/data-diff.mts || die "data-diff failed"
 say "validate-data"

@@ -68,7 +68,7 @@ function storedMote(over: Partial<AlertDef> = {}): AlertDef {
 }
 
 test('step 3 widens the stored mote def the app wrote, keeping the player\'s sound and cooldown', () => {
-  assert.equal(ALERT_TRIGGER_MIGRATION_VERSION, 3)
+  assert.ok(ALERT_TRIGGER_MIGRATION_VERSION >= 3)
   for (const from of [0, 2]) {
     const { alerts, changed } = migrateAlertTriggers([storedMote()], from)
     assert.equal(changed, 1, `from ${String(from)}`)

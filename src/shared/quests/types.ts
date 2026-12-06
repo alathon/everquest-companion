@@ -9,6 +9,7 @@
 
 import type { ConsiderFaction } from '../considerFaction'
 import type { QuestReadRow } from '../questReads'
+import type { NpcTalkRow } from '../npcTalk'
 
 /** A position as the wiki writes it, in the game's `/loc` order (y, x). */
 export interface QuestLoc {
@@ -357,6 +358,9 @@ export interface QuestEvidence {
   /** each time the log showed the whole text of an item a quest step says to read (the engine's
    *  `questReads`, oldest first): a right-click, so the read step ticks itself (questState.ts `readVerdict`) */
   reads?: readonly QuestReadRow[]
+  /** each NPC line that answered the player's say (the engine's `npcTalk`, oldest first): a talk ticks itself from
+   *  the NPC's answer (questTalk.ts, owner 2026-12-06) */
+  talks?: readonly NpcTalkRow[]
 }
 
 /** One /con of an NPC from the log (the consider ring, one row per NPC, the newest con wins). */
@@ -378,6 +382,9 @@ export interface QuestInventoryExport {
   bank?: boolean
   /** the count source reads the export ("Count items from" is not a log-only pick) */
   counted: boolean
+  /** the count source reads the export alone (the default since 2026-12-06): loot after it is not
+   *  counted until the next export, except currency-tab items no export holds */
+  only?: boolean
   /** the export's own count per `itemCountKey` item key (bags, and the bank when it saw it) */
   counts: Record<string, number>
 }

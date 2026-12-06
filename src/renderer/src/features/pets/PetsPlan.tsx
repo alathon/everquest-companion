@@ -4,11 +4,10 @@
 // shared/pets/petProcWorth.ts, the same order as the Exaltations proc card).
 
 import { useMemo, type JSX } from 'react'
-import { Box, FormControlLabel, Paper, Stack, Switch, Table, TableBody, TableCell, TableHead, TableRow, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
-import { petSlotCount } from '@shared/pets/petFacts'
+import { Box, Checkbox, FormControlLabel, Paper, Stack, Switch, Table, TableBody, TableCell, TableHead, TableRow, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { goodBadVar } from '@shared/goodBad'
 import type { PetMode } from '@shared/pets/petScore'
-import { currentPicks, petPlan, placedOfPicks, planPool, planValue, wornCandidates } from '@shared/pets/petPlan'
+import { placedOfPicks, planValue } from '@shared/pets/petPlan'
 import { planIsCurrent, planRows, procSwaps, takeOuts, type PlanRow, type ProcSwap } from '@shared/pets/petPlanView'
 import { placeText } from '@shared/pets/petPlan'
 import { worthWords, type ProcWorthOf } from '@shared/pets/petProcWorth'
@@ -16,10 +15,10 @@ import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } fro
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { Tooltip } from '../../lib/Tooltip'
-import { GameCommand } from '../../lib/GameCommand'
-import { CopyPlace, ItemCell } from './petsBits'
+import { CopyPlace, ItemCell, PetCheck } from './petsBits'
 import { ExaltLink } from './PetExaltationsProcs'
 import { usePetProcScale, useProcWorth } from './PetExaltationsData'
+import { usePetPlan } from './usePetPlan'
 import type { PetsData } from './usePets'
 
 type PlanCol = 'order' | 'slot' | 'item' | 'from' | 'score' | 'vs' | 'todo'
@@ -40,6 +39,9 @@ function Big({ label, value, color, testid }: { label: string; value: string; co
     </Box>
   )
 }
+
+/** Owner, 2026-12-06: the guide by default, so an updated guide is followed; the logs' measure on request. */
+const MEASURED_DW_TIP = "Off hand: the Pet Guide's Dual Wield % by default. Ticked, the score reads how often pets were seen swinging the off hand in logs, where a log measured that pet spell and rank (air pets at Greater Conjuration X: 89% against the guide's 69%). Pet facts shows both."
 
 const signed = (n: number): string => `${n >= 0 ? '+' : ''}${String(Math.round(n))}`
 /** Gains and losses in the good / bad colours (blue / orange with Colorblind-friendly colours on). */
@@ -114,11 +116,8 @@ function ProcSwaps({ swaps, worthOf }: { swaps: ProcSwap[]; worthOf: ProcWorthOf
 
 export function PetsPlan({ d }: { d: PetsData }): JSX.Element {
   const { ctx, rule, petLevel } = d.setup
-  const n = petSlotCount(d.mine)
+  const { current, picks, slots: n } = usePetPlan(d)
   const view = useMemo(() => {
-    const pool = planPool(wornCandidates(d.worn), d.storage, rule, d.includeWorn)
-    const current = currentPicks(d.worn, rule, n)
-    const picks = petPlan({ pool, slots: n, mode: d.mode, ctx, current })
     const rows = planRows(picks, d.worn, { mode: d.mode, ctx, rule })
     const outs = d.gear ? takeOuts(picks, d.worn) : []
     return {
@@ -130,7 +129,7 @@ export function PetsPlan({ d }: { d: PetsData }): JSX.Element {
       picks,
       placed: placedOfPicks(picks)
     }
-  }, [d.worn, d.storage, d.includeWorn, d.mode, d.gear, n, ctx, rule])
+  }, [current, picks, d.worn, d.mode, d.gear, ctx, rule])
   const gemNames = useMemo(() => [...new Set(d.gems.map((g) => g.effect))].sort(), [d.gems])
   const worthOf = useProcWorth(gemNames, usePetProcScale(d, view.placed))
   const swaps = useMemo(() => procSwaps(view.picks, d.gems, petLevel, worthOf), [view.picks, d.gems, petLevel, worthOf])
@@ -143,6 +142,9 @@ export function PetsPlan({ d }: { d: PetsData }): JSX.Element {
           <ToggleButton value="tank" data-testid="pets-mode-tank">Tank</ToggleButton>
         </ToggleButtonGroup>
         <FormControlLabel control={<Switch size="small" checked={d.includeWorn} onChange={(e) => d.setIncludeWorn(e.target.checked)} data-testid="pets-include-worn" />} label="Include what I wear" />
+        <Tooltip title={MEASURED_DW_TIP}>
+          <FormControlLabel control={<Checkbox size="small" checked={d.measuredDw} onChange={(e) => d.setMeasuredDw(e.target.checked)} data-testid="pets-measured-dw" />} label="Use measured off-hand swings instead" />
+        </Tooltip>
       </Stack>
       <Tooltip title={SCORE_TIP[d.mode]}>
         <Stack direction="row" sx={{ gap: 4, flexWrap: 'wrap', mb: 1, width: 'fit-content' }}>
@@ -158,7 +160,7 @@ export function PetsPlan({ d }: { d: PetsData }): JSX.Element {
       )}
       <ProcSwaps swaps={swaps} worthOf={worthOf} />
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1.5 }}>
-        Give the Primary weapon first, then the Secondary, or the pet will not dual wield. One item per slot: with two, the pet wears the higher AC. Then type <GameCommand cmd="/pet inventory check" />.
+        Give the Primary weapon first, then the Secondary, or the pet will not dual wield. One item per slot: with two, the pet wears the higher AC. Then type <PetCheck />.
       </Typography>
     </Paper>
   )

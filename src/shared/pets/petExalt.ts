@@ -183,9 +183,7 @@ export function socketEffect(s: PetSocket): { effect: GearEffect | null; sure: b
   }
 }
 
-// ---- which pet items: Best gear's or what the pet wears ----------------------------------------
-
-export type ExaltView = 'best' | 'now'
+// ---- which pet items: what the pet wears, and Best gear's picks ---------------------------------
 
 export interface PetPicksInput {
   worn: readonly PetWornRow[]
@@ -197,12 +195,22 @@ export interface PetPicksInput {
   ctx: PetScoreContext
 }
 
-/** Best gear's picks (the same call PetsPlan makes), or the pet's current used items. */
-export function exaltPicks(input: PetPicksInput, view: ExaltView): PetPick[] {
+/** The pet's current used items and Best gear's picks: the one plan PetsPlan draws and Exaltations reads. */
+export interface BestGearPlan {
+  current: PetPick[]
+  picks: PetPick[]
+}
+
+/** Best gear's picks the pet does not wear yet: the Exaltations section's recommendations, shown apart. */
+export function picksToGive(picks: readonly PetPick[]): PetPick[] {
+  return picks.filter((p) => !p.cand.onPet)
+}
+
+/** Best gear's plan: the climb from the pet's current gear over everything the pet can use. */
+export function bestGearPlan(input: PetPicksInput): BestGearPlan {
   const current = currentPicks(input.worn, input.rule, input.slots)
-  if (view === 'now') return current
   const pool = planPool(wornCandidates(input.worn), input.storage, input.rule, input.includeWorn)
-  return petPlan({ pool, slots: input.slots, mode: input.mode, ctx: input.ctx, current })
+  return { current, picks: petPlan({ pool, slots: input.slots, mode: input.mode, ctx: input.ctx, current }) }
 }
 
 // ---- what each socket kind does on a pet --------------------------------------------------------

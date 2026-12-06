@@ -32,6 +32,7 @@ pub use persisted_state::PersistedState;
 pub mod jsfn;
 pub mod jsmap;
 pub mod knowledge;
+pub mod landing_owners;
 pub mod level_duration;
 pub mod message_overlay;
 pub mod modules;
@@ -361,6 +362,8 @@ pub const WIRING_ORDER: &[&str] = &[
     // Each time the log shows a quest item's text (a right-click), for the Quests tab's read steps
     // (`quest_reads.rs`).
     "questReads",
+    // What NPCs said back to the player, by NPC, for the Quests tab's talk steps (`npc_talk.rs`).
+    "npcTalk",
     "eventFeed",
 ];
 
@@ -998,6 +1001,7 @@ pub fn registered(deps: ClusterDeps) -> Registry {
     r.register(Box::new(modules::crawl_kills::CrawlKillsModule::new(log_name)));
     r.register(Box::new(modules::faction_log::FactionLogModule::new()));
     r.register(Box::new(modules::quest_reads::QuestReadsModule::new()));
+    r.register(Box::new(modules::npc_talk::NpcTalkModule::new()));
     r.register(Box::new(modules::event_feed::EventFeedModule::sharing(mark_slot)));
     r
 }

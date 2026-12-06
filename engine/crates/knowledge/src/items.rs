@@ -52,6 +52,23 @@ pub fn load_item_db() -> ItemDb {
     }
 }
 
+/// Every spell an item CLICKS (`stats.effects` of kind `click`), deduped and sorted: a click prints
+/// `You begin casting <S>.` as a spell does, where a proc or a worn effect prints no cast line.
+#[must_use]
+pub fn item_click_spells(db: &ItemDb) -> Vec<String> {
+    let mut out: Vec<String> = db
+        .values()
+        .flat_map(|e| e["stats"]["effects"].as_array().into_iter().flatten())
+        .filter(|x| x["kind"].as_str() == Some("click"))
+        .filter_map(|x| x["name"].as_str().map(str::trim))
+        .filter(|n| !n.is_empty())
+        .map(str::to_string)
+        .collect();
+    out.sort();
+    out.dedup();
+    out
+}
+
 /// Every item page's title: the names trade chat is matched against.
 #[must_use]
 pub fn item_names(db: &ItemDb) -> Vec<String> {

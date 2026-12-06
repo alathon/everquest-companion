@@ -21,7 +21,7 @@ type Lines = [string, string, string]
 const times = (n: number): string => (n > 1 ? ` ×${n}` : '')
 
 /** An item name as it is shown: its real name (the record's) where the pack found one, else as written. */
-const shownIn = (items: QuestItemIndex | undefined, name: string): string => (items === undefined ? name : questItemShownName(name, items[name]))
+const shownIn = (items: QuestItemIndex | undefined, name: string): string => questItemShownName(name, items?.[name])
 /** The same for a name that may be absent. */
 const shownOr = (items: QuestItemIndex | undefined, name: string | undefined): string | undefined => (name === undefined ? undefined : shownIn(items, name))
 

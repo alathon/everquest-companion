@@ -10,8 +10,9 @@
  * held both items, and four reports across three releases (GitHub #27, in-app
  * 01KZWDKMXYRERD96CF8AYQFA7P, Reddit, and this spec's own JOS-253 report — whose header already
  * named the cause) are all that one gap. JOS-294 closes it in three places this spec now pins:
- *   THE DEFAULT IS `both`. A fresh install counts whichever witness holds more of each item, so the
- *   freshness line is up from the first render rather than after a trip through the dropdown. The
+ *   THE DEFAULT READS THE EXPORT (`both` from JOS-294; "Export only" since the owner's ruling of
+ *   2026-12-06), so the freshness line is up from the first render rather than after a trip through
+ *   the dropdown. The
  *   flip is a provable no-op for anyone without a dump (tests/countSourceDefault.test.mts reduces
  *   the two sources to byte-identical `ReconcileResult`s), which is what lets it be a default change.
  *   `log` SAYS WHAT IT IS DOING. Chosen on purpose with a dump loaded, it now states that the export
@@ -152,7 +153,7 @@ const RELOAD = '[data-testid="posky-reload-inventory"]'
 /** THE SECOND TENANT OF THAT SLOT (JOS-294): what `log` says when a dump IS loaded. */
 const IGNORED = '[data-testid="posky-inventory-ignored"]'
 /** …in the exact words a player reads, because "there is a line" is not the fix. */
-const IGNORED_TEXT = 'Inventory export loaded but not counted - switch to Both to include it.'
+const IGNORED_TEXT = 'Inventory export loaded but not counted - switch to Export only to count it.'
 /** The Ready tab, which since JOS-294 carries the source control and its caption of its own. */
 const TAB_READY = '[data-testid="posky-tab-ready"]'
 const READY = '[data-testid="posky-ready"]'
@@ -248,9 +249,10 @@ async function setCountSource(page: Page, value: string): Promise<boolean> {
  * not one item out of it — with no line about the file because no inventory source was up. Four
  * reports across three releases end there.
  *
- * So the default is `both` now, which is the source that counts whichever witness can vouch for
- * more, and the freshness line comes up WITH IT on a machine that has never run the command
- * ("not yet run · not loaded yet" — the honest state, and the one that teaches the command).
+ * So the default reads the export: `both` from JOS-294, `inventory` ("Export only") since the owner's
+ * ruling of 2026-12-06 (held items count from the export alone), and the freshness line comes up WITH
+ * IT on a machine that has never run the command ("not yet run · not loaded yet" — the honest state,
+ * and the one that teaches the command).
  *
  * THE STORED KEY IS READ AS WELL AS THE CONTROL, because "the default" is the whole claim: an
  * absent `eq.countSource` is what this asserts about, and a value in storage would mean the spec
@@ -266,7 +268,7 @@ async function stepDefaultCountsTheDump(page: Page): Promise<void> {
   )
   check(
     'a fresh install counts the inventory export by default',
-    source === 'Both (higher of the two)',
+    source === 'Export only (as dumped)',
     source
   )
   // Waited for, like its going below: the line is drawn once main has answered what it knows of

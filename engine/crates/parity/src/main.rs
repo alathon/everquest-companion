@@ -507,9 +507,17 @@ pub(crate) fn world(
         .spell_db()
         .map(|db| db.keys().map(str::to_string).collect())
         .unwrap_or_default();
+    // As production builds it (`engined::foldsink`): the catalog's classes, less what an item clicks.
     let spell_classes = parser
         .spell_db()
-        .map(fold::modules::combo::evidence::spell_class_index)
+        .map(|db| {
+            let mut index = fold::modules::combo::evidence::spell_class_index(db);
+            fold::modules::combo::evidence::withhold_item_clicks(
+                &mut index,
+                knowledge::shared().item_click_spells(),
+            );
+            index
+        })
         .unwrap_or_default();
     let clock = eqlog::Clock::new(tz);
     let launch_ms = fold::epoch::launch_ms(&clock);

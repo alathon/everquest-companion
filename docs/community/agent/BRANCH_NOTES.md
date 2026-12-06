@@ -367,6 +367,11 @@ where one exists.
   level experience: its cap line says "cannot gain any further experience", yet both logs print an
   ordinary experience line for the same kill after it (MEASURED.md "AA point cap"). The tips say AA
   points stop and never "experience" (test in `aaPointsWarn.test.mts`, 2026-12-05).
+- AT AA CAP (2026-12-06, owner: "too much text, change it to 'At AA cap'"): `aaPace` carries `atCap`
+  (the pool at 50 at the window's end, `aaAtCapAt` over gains and spends); `aaPaceTiles` shows "At AA
+  cap" on the rate tile when the window holds no completion (was 0.00 AA/hr) and projects no next AA
+  at the cap. Leveling's AA pace panel and the AA tab's Pace card. The XP overlay's AA row still reads
+  0.00 at the cap: it gets no leveling snapshot (gain lines' "You now have" are not in `ProgressionSnap`).
 - ON/OFF PER CHARACTER (a player, 2026-12-05: "ignore on that exclamation ... he can't spend more and he
   doesn't care"; the owner: "it should be a toggle he can turn off. We don't know if he has other classes
   he could go spend them on; only he knows that"): the Points card's "Warn at 45+" switch (`AaUnspentLine`
@@ -1076,9 +1081,23 @@ Traps
 - Measured: Malkil (RNG/WIZ/MAG) cast Ring of Lavastorm right after "You must be in a resting state to use
   the Port Ring." and 12 Druid circles; those alone opened a WIZ/MAG/DRU stretch after a RNG/WIZ/MAG /who.
   The owner (WAR/MNK/SHM) casts gates, rings and North Karana Portal; they made 4 stretches over-determined.
-- TRAP, open: other Rituals-tab utility spells (illusions, invisibility, levitation) still count. With the
-  ports gone, one of Malkil's low-level stretches between /who rows reads MAG/ENC from Illusion: Dark Elf and
-  Invisibility Versus Undead where the /who rows say WIZ/MAG. Which spells the tab carries is the owner's to say.
+- Since 2026-12-06 (owner: "illusion can be cast by MANY classes, and there are ITEMS that can cast things"),
+  branch `spells-classes-1205`: also withheld, by family (`spell_class_index`; an EMPTY index entry, which
+  `cast_candidates` reads before the ability table): an illusion (catalog `illusion` flag or an `Illusion:`
+  name), an invisibility (an effect starting `Invisibility` / `Improved Invisibility`, or type Invisibility;
+  not `See Invisible`), a levitation (`Levitate`), a family 4+ classes share (`SHARED_BY_MANY`), and a spell
+  an item CLICKS (`withhold_item_clicks`, fed by `knowledge::Corpus::item_click_spells` in `engined` foldsink
+  and in the parity runner; a proc or worn effect prints no cast line, so `Lifedraw` off a weapon still counts).
+- Why not every cast: EQ Legends prints no line on a loadout swap, so between two /who rows a class's own
+  spells (and stances, skills) are the only witness of one. The owner's history has 14 inferred stretches,
+  most of them real swaps (Lifedraw and Vampiric Embrace on WAR/SHD/MNK, Chaos Flux and Tashani on
+  WAR/MNK/ENC). Casts within 5 min of a /who row agree with it 98.4-99% of the time (owner 63 of 5,337,
+  Malkil 49 of 2,994 disagree); what is withheld now carries most of the disagreement (owner 34 of 1,158,
+  Malkil 41 of 1,051: Illusion: Dark Elf, Shrink, Pillage Enchantment, Bramblecoat), what is kept 29 of 4,179
+  and 8 of 1,943. Numbers per variant: requirements/class-detection.md, 2026-12-06 rows.
+- Measuring it: concatenate the archives and the live log into `eqlog_<Name>_<server>.all.txt` (the
+  parity runner reads the character from that name shape and refuses `eqlog_<Name>_<server>.txt` without the
+  middle part), `parity <file> --part combo`, and count stretches by slot provenance and `startAlso`.
 
 ## Observed-messages miner: what is never a spell message (2026-12-05, branch `malkil-audit-messages-1205`; requirements/buff-tracking.md)
 
@@ -1091,8 +1110,39 @@ Traps
   launch"). `buffFade` (`Your X spell has worn off[ of Y].`) is no longer fed to the miner.
 - Why the anchor rule did not keep them out: it needs one distinct spell in the 6 s window, and a nuker
   repeating one spell always has one. Malkil's six faction lines read as Mana Shock's landing 447 times each.
-- Open: a landing the catalog already names for another spell (a group-mate's "<mob> is rent by a savage
-  maw.") is still filed under your nuke and served "contradicts wiki" (~1,260 rows on Malkil's log).
+- Since 2026-12-06 (branch `spells-classes-1205`): a landing the catalog names for another spell is never
+  learned for your cast. `fold::landing_owners::landing_may_be` is the landing gate's join (a catalog
+  candidate equal to the cast's spell under `anchor_key`, or no catalog spell at all); the miner's intake
+  reads it over the event's candidates (`buff_landing::candidates_of`, `wear_off_candidates`), and
+  `aggregate` over `SpellFacts::message_owners`, the parser's own landing tables
+  (`eqlog::spelldb::LandingIndex`, built off the finished tables so the overlay's landing corrections are in
+  it, matched with the parser's `tail_target`). TRAP: do not build an owner table from the catalog ROWS;
+  `apply_overlay_corrections` writes the `cast_on_you` index only, so a row-built table disagrees with the
+  parser on every corrected message.
+
+## Spell names that end in a numeral (2026-12-06, branch `spells-classes-1205`; requirements/spell-upgrades.md)
+
+- The log's rules, from the owner's casts of 2026-12-05 and Malkil's history: a cast or merge prints the
+  spell's own name, plus the upgrade numeral once upgraded (`Cannibalize`, then `Cannibalize I` .. `V`); a
+  spell whose own name ends in a numeral gets a second one (`Yaulp II I`, `Burnout III X`, `Monster Summoning
+  II VI`); fade, block and memorize lines print the name alone (`Your Burnout III spell has worn off.`,
+  `(Blocked by Yaulp II.)`, Malkil memorizes `Burnout III` while holding it at X); an activated AA casts its
+  own numbered spell (`Cannibalization I`, `Frenzied Burnout I`; the client files `Cannibalization I` to
+  `XVIII` at class level 254).
+- `spellUpgrade` / `spell_upgrade` (shared/spellKey.ts, eqlog names.rs; fixture `upgrades` in
+  tests/fixtures/spell-key-parity.json): two numerals are spell + upgrade; one is the spell whole when
+  `src/shared/spellNumeralNames.json` holds the name (207: every spells.json name ending in I-X and every
+  `<X N>, when activated` AA text), else an upgrade. `spellUpgradeMerged`: a merge's last numeral is always the
+  upgrade (`create a new item: Yaulp II` is Yaulp at II). Observed ranks key by it (engine module and
+  `observedRankRow`); `normalizeObservedRanks` drops a saved cast half that may have been the numbered spell.
+- The family key (`spellCanonKey` / `spell_canon_key`) cuts every trailing rank word, so `Burnout III X` meets
+  its fade `Burnout III` and its class row. Names with fewer than two rank words key as before.
+- TRAP, stated not solved: a one-numeral cast where both readings are spells (`Yaulp II`: the spell Yaulp II,
+  or Yaulp at II; the owner cast both within a minute) reads as the catalog's spell and claims no upgrade.
+  Buff pairing is unaffected: the cast and either fade (`Your Yaulp spell ...`, `Your Yaulp II spell ...`)
+  share the family key `yaulp`.
+- The list is regenerated by `npx tsx scripts/gen-spell-numeral-names.mts` (the wiki delta runs it);
+  tests/spellNumeralNames.test.mts fails while it is stale. Rust reads it with `include_str!` (engine input).
 
 ## Roster classes from /who (was roster-who-classes)
 
@@ -2238,9 +2288,10 @@ Laws
   and factions stay matched by name: the log speaks in names.
 - Evidence comes from what the app already folds (`useQuestEvidence.ts`): held counts are the Sky
   tab's reconcile (so both tabs show one number) minus hand-ins the Sky ledger did not count;
-  hand-ins are the served turn-ins; standings are the Factions tab's. The log cannot prove coin, a
-  talk or travel: those are hand ticks and the panel says so. A kill it can (below), and a read: the text an
-  item prints when right-clicked ("A READ STEP TICKS ITSELF FROM THE LOG", below).
+  hand-ins are the served turn-ins; standings are the Factions tab's. The log cannot prove coin or
+  travel: those are hand ticks and the panel says so. A kill it can (below), a read: the text an
+  item prints when right-clicked ("A READ STEP TICKS ITSELF FROM THE LOG", below), and a talk: the NPC's
+  answer ("A TALK TICKS ITSELF FROM THE NPC'S ANSWER", below).
 - A KILL STEP IS DONE FROM THE LOG (owner 2026-12-05, The Torrid Corruptor: "why does my kill not register
   in the quest for lord?"; ruling: "it should show i looted stuff from the corpse.. only way i can do that is
   if i was in the group that killed the guy"). `killVerdict` (questState.ts), after the hand-in and held
@@ -2272,6 +2323,30 @@ Laws
   Spirit of Flame, the crown's dropper; one crown does it, while the crown node and its hand-in still count their need
   of 3) as a trigger kill; no trigger kill in the pack has
   a drop after it from anyone else.
+- A KILL FOR AN ITEM NEEDS THE ITEM (owner 2026-12-06, Malkil's report: "Yes, you can't use an item you auto sold or
+  auto destroyed"; narrows the two bullets above). `questKillWants` (questState.ts): a kill node yielding its own item
+  (its yields short of the need), or a loot kill (`lootKillVerdict`'s shape), names the items it is for; such a kill is
+  done only by the item (`heldVerdict`, `parentVerdict` when the step it goes into is done, `lootKillVerdict`), then the
+  log's kill line speaks first. The log's kill or corpse without the item -> state `todo`, no `why`, evidence
+  `killedBy` + `wants` ("Killed by you (seen in your log), but Blazing Wand is not in your inventory export: ...");
+  nothing seen -> evidence `wants` ("Done once Blazing Wand is in your inventory export, ..."). `questNodeLog` reads
+  `killedBy` before a `kids` why (a todo node may turn ready). A kill that is the point and a trigger kill: unchanged.
+- HELD COUNTS COME FROM THE EXPORT (owner 2026-12-06: "only show what's in the outputfile inventory"). The default
+  count source is `inventory` (countSource.ts; a stored `both` moves once, `eq.countSource.exportDefault`), so the Sky
+  and Quests tabs' one number is the export less what the log shows handed in, destroyed or sold after it. A
+  currency-tab item (`isDumpBlindItem`, Wind Runes) counts as under `both` there (reconcile.ts `witnessBase` /
+  `witnessNet` / `invSinceFor`; `progressFolds.ts` folds the post-dump loot under `inventory` for it). `heldFromRows`
+  takes `'only'` so an export-only count is filed under the export. THE PROMPT is `components/HeldExportNotice.tsx`
+  (words `shared/outputs/heldExport.ts`): a warning with no export loaded, or with items the screen counts looted after
+  the export (`lootedSinceExport`: sold, combined, destroyed and currency loot left out; hoard and depot loot in), else
+  the quiet `OutputKindLine`. Quests: `QuestHeldExportNotice` (QuestPlanParts.tsx) above What to do on a quest page and
+  the Plan, the quest's unsettled items only (`questLootedSince`), under `inventory` only. Sky: `SkyHeldExportNotice`
+  in flow under the Quests and Ready headers (never above the bar: sky-inventory-autoload pins that the counts row does
+  not move), `freshLine={false}` (the quiet line already hangs under Count items from).
+- GAME NAMES (owner 2026-12-06: "make sure the quest says Shovel in our tool"). `questItemGameName` (questItemCard.ts)
+  maps a wiki page whose title has an article the game does not print to the game's name (`A Broom` -> Broom, `A
+  Shovel` -> Shovel; Malkil's log), inside `questItemShownName`, so every shown name takes it. A map, not a rule: 111
+  quest items start with an article and many keep it in game. Add a row only from a log line.
 - SUB-QUESTS IN A QUEST'S TREE (Malkil 2026-12-05 via the owner, Magician Epic Quest: "should check as complete if you
   have the Broom of Trilon in your inventory", "should include a link to the sub quests", "the 'Talk to Vira' steps are
   optional"; owner 2026-12-03: "a sub-quest input is satisfied when the item it gives is held or when the sub-quest is
@@ -2327,8 +2402,8 @@ Laws
 - Open, owner (Malkil's report 2026-12-05, requirements rows): a kill step that YIELDS its own item reads done by
   `killVerdict` from the kill alone, the loot not held (his "Kill Undertow for Blazing Wand", all wands auto-sold); and
   item steps follow the count source (`both` never lets an export lower the log's count). An NPC's reply line as talk
-  evidence ("I will construct a replica of the broom of Trilon for you") needs a new engine reader (598 talk steps
-  carry a `say`).
+  evidence ("I will construct a replica of the broom of Trilon for you"): built 2026-12-06 ("A TALK TICKS ITSELF FROM
+  THE NPC'S ANSWER", below).
 - Cost (measured shape, 2026-12-05): `useQuestEvidence` reads `progression` through `useHeldModule` at most
   every 15 s (`KILLS_HOLD_MS`): the snapshot is 0.6-3.2 MB and its cursor moves on every experience, loot,
   kill and witnessed death line. The index is kept on the kill columns' identity (a clock tick copies the
@@ -2579,6 +2654,45 @@ Laws
   reuse), `tests/mergeQuestReads.test.mts`, cargo `quest_reads_tests.rs` and `fold/tests/quest_reads_fixture.rs`
   over `tests/fixtures/quest-reads.log` (the owner's lines scrubbed, `Primitive`); e2e
   `quest-overlay-next.e2e.mts` appends the text and the real engine's row moves the Next.
+- A TALK TICKS ITSELF FROM THE NPC'S ANSWER (owner 2026-12-06, MQ3, branch `quest-npc-replies-1205`: "Yes", to
+  "should quest talk steps tick from the NPC's reply line"; Malkil's item 12: Vira's "I will construct a replica of the
+  broom of Trilon for you", and for the shovel his real line says "create"). ENGINE (one reader): module `npcTalk`
+  (`npc_talk.rs`) files each `<NPC> says, '...'` line within ANSWER_MS (3 s) after the player's own `You say, '...'`,
+  every line in the window (a hand-in prints three): `{ key (mob_key), npc, said, text, ts, zone? }`. One row per NPC,
+  say and reply, a repeat moved to the end with its time (a farmed turn-in: 1,539 identical answers are one row);
+  newest NPC_TALK_CAP (2,000, both sides), text clipped to 1,024 bytes; a known player (`Players`, as `hails`), a
+  corpse's last words and a faction's stock reply (`gaps_players.rs faction_reply`, the one list `gaps_stock.rs`
+  greetings use too) are never filed; a rebirth clears; captured and merged across archives (`mergeNpcTalk.ts`).
+  Quest NPCs answer by `says` only: no NPC tell or whisper answer in either log. THE RULE (`quests/questTalk.ts`, one
+  place for steps and the Start card): the row's NPC is the talk's (`questNpcFold`, the page's "(North Felwithe)" off);
+  THE PAGE'S QUOTE DECIDES when the page quotes that NPC's reply to the same words (2 words at least, the player's
+  `Soandso` / `[name]` / underscores out, a cut "…" quote's last word dropped): the line holds it (5+ words) or opens
+  like it, 90% of its words in order, a misspelt word counting (`sameWord`: secrets / secets). 80% let the broom quote
+  match the shovel line (22 of 27 words shared). Without a quote: the player said one keyword of the say (all its words
+  but the question words, FILLER; a list "not, haven't seen, feed" is one keyword each, a hail one) and the NPC
+  answered. A keyword answered by anything but the quote is not the talk: the measured cases were refusals (Priestess
+  Ghalea, Diggins, Marda, Kogna, Lork). A talk with no words: one that starts sub-quests (`starts`, set by
+  questStepTree.ts `startsSubQuest` / questSubQuest.ts `startedSubQuests`) ticks when each sub-quest's own LAST quoted
+  reply from that NPC is heard (Magician Epic's Vira talk: the broom's "construct", the shovel's "create"; the menu line
+  naming both as [keywords] does not); another ticks when the NPC named its received item outside [brackets]. After
+  the quest's Start over; the newest line is the evidence (`why: 'talk'`, evidence `{ ts, npc, reply }`); a tick of
+  false wins. STATE: `talkVerdict` runs last in `nodeVerdict` (beside the kill verdict); the graph hands the state a
+  page's say lines (`StateCtx.talkLines`). NO CASCADE: a talk ticked this way never settles the steps under it
+  (`settles`, questState.ts): an NPC answers its keywords whatever came before, and the owner's hail of Bait Masterson
+  marked four Fisherman Convert steps before it done (Marlin Bizmite's two talks, two travel lines) until this rule;
+  the next step may still read Ready.
+  PANEL: "Talked: <NPC> said "<reply, 90 chars>" (seen in your log)" with the date; not yet, for a talk with an NPC and
+  words, sub-quests or an item: "Ticks itself when <NPC> answers you in game (seen in your log); or tick it yourself".
+  START CARD: each say chip shows ✓ (success border, the hover says who answered and when) by `questSayLinesHeard`
+  since the quest's Start over. Graph reuse compares `talks` by identity; `useQuestEvidenceServed` waits for it.
+  Measured 2026-12-06 with the real engine (`parity --part npcTalk` over every archive and the live log, merged as
+  the app merges, then every page's graph against a no-talk one): the owner 550 rows (280 NPCs), 57 talk steps on 27
+  pages and 209 of 3,500 say lines tick; Malkil 292 rows (114 NPCs), 37 on 17 pages and 140 (both sub-quest pages'
+  four Vira lines, the epic's Vira talk); false ticks 0, each step and each line ticked by the quote with other words
+  read by hand. Trap: a hail step ticks for any answered hail of that NPC, on the quest or not (it happened; the no-
+  cascade rule keeps it to the hail). Trap: another player's quest talk with the same NPC inside your 3 s window would
+  be filed as yours (none seen). Tests: `tests/questTalk.test.mts`, `tests/mergeNpcTalk.test.mts`, cargo
+  `npc_talk_tests.rs`.
 - A gate whose line names no faction (owner 2026-12-03, The Fiery Avenger: "uh, what faction?") is named
   by the PACK (Quests tab data, below) and carries `factionFrom`; the graph keys it like any named gate
   (`g:<faction>:<standing>`), so it MERGES with the page's own named gate (one node, "needed ×N" summed,
@@ -4666,6 +4780,13 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
   without "(pet)". `tests/combatCopyScope.test.mts` pins the exact `formatDrillText` call in
   `SegmentPanel`: change both together. `SegmentBody` is at the complexity ceiling, which is why the
   pack is passed unconditionally (the Incoming list has no owned pets) rather than behind `out ? :`.
+- **Your summoned pet's row is its bare name** (owner, 2026-12-06: "Malkil`s warder", not "Malkil`s
+  warder (41)"): engine `combat/world.rs` `label_of(display, gen, pet_kind)` drops the ` (N)` for
+  `PetKind::Summoned` (at spawn, at a display refresh, and when `claim` adopts a hostile slot). A
+  fixed name (a warder's) respawns with every summon and zone, so the counter only grew. A charmed
+  pet keeps the number (its hostile twins share the room); a group mate's pet is labelled from the
+  broadcast (`routing.rs ally_pet_label`), bare already. Every meter, the overlay, Overview and Copy
+  read the label. Ids keep the generation (`<nameKey>#<gen>`), so each life is still its own row.
 - Engine fact (2026-12-02): before Rulers of Kunark your second summoned pet's claim retires the
   first (`world/succession.rs retire_prior_summoned`, called from `world.rs claim` through
   `retire_for_claim`; `ingest.rs` drops the name from the routing index via `sync_pet_names`). The
@@ -7147,10 +7268,13 @@ test that failed before the fix.
     Every XP sample in `XP_EVENTS` is divided by its boost. TRAP (found on the owner's log): counting
     only the reincarnations in the record gave x1.1 for the Nov 25 climb, which the event's /1.1
     cancelled, so base equalled as-recorded; the stated rank gives x1.3.
-  - Coin = coin entries with `coinSold` '' (corpse and auto-sold). Kept loot priced from the
-    player's own instant sales: an auto-sold loot and exactly one '' coin entry in the same second,
-    median per item, vendor via `gaps.ts` `pricesFromSale`. Fragments/Motes, Reward Chest and
-    currency excluded from kept value. Major Potential = item name containing "Major Potential".
+  - Coin = coin entries with `coinSold` '' (corpse and auto-sold). Kept loot (2026-12-06,
+    `levelingGuideCoin.ts` `keptPrices` / `keptValue`): a loot a merchant bought at that sale's copper
+    (whole stack), paired oldest copy first by `coinAttribution.ts` `lootSales` (the pairing
+    `attributeSales` moves sales with); else priced from the player's own instant sales (an auto-sold
+    loot and exactly one '' coin entry in the same second, median per item, vendor via `gaps.ts`
+    `pricesFromSale`); neither, nothing. Merchant sales are never coin rows. Fragments/Motes, Reward
+    Chest and currency excluded from kept value. Major Potential = item name containing "Major Potential".
   - `nextClimb` input is B2's hook (base rates divided by that climb's multiplier).
   - Checked headlessly 2026-11-28: `parity.exe <copy named eqlog_<char>_<server>.x.txt>
     --snapshots`, then `guideFromLog` over `modules[].snapshot.state` (progression, leveling, loot):
@@ -7203,9 +7327,10 @@ test that failed before the fix.
   when they differ, and "levels 1-50" or "levels 1-50, none for 51-55"), `guideFromLog` (base rate),
   `reincarnatedSoFar` / `nextClimbRank` / `nextClimbMultiplier` (a function of the ding's level).
   `Reincarnation.lines` carries each line's kind, name and stated rank. Measured on both players'
-  logs (MEASURED.md "XP per kill"). OPEN, one switch each: `RACE_COUNTS` (the race joins the highest:
-  yes, the FAQ and Amonti; neither log can tell) and the per-reincarnation reading of the level stop
-  at 51-55 after a reincarnation from 55. TRAP: the old whole-character count read right on the
+  logs (MEASURED.md "XP per kill"). `RACE_COUNTS` (the race joins the highest) SETTLED 2026-12-06 by
+  the owner's Half Elf 1 with three classes at 0: x1.100 on every pair (MEASURED.md "Reincarnation
+  penalty proven on a 0/3-class loadout"). OPEN: the per-reincarnation reading of the level stop at
+  51-55 after a reincarnation from 55. TRAP: the old whole-character count read right on the
   owner's log only because he reincarnated Warrior/Monk/Shaman every time.
 - **Measured penalty: more reference, mob level from /con (branch `penalty-measure-more-1205`, owner
   2026-12-05, R2 and R3):** engine progression `killConLevel` per credited kill = the level of the
@@ -7222,12 +7347,33 @@ test that failed before the fix.
   MEASURED.md). TRAPS: XP differs by mob at one con level (Rosch Mas Gnoll about half a Tesch Mas
   Gnoll at con 30), so con keys add off-step noise there; the zone stays in every key. Archives gain
   `killConLevel` only when refolded (an engine version change, `refreshLackingHistories`).
-- **OPEN DEFECT: a silent loadout swap DOWN below the cap loses its kills** (owner, Dec 5: ding 35 at
-  21:52, a swap to a level-25 loadout near 22:50 with no line, ding 26 at 23:13). `levelSpans` files
-  the stretch after the last ding at that ding's level (35) until the next ding; then a stretch
-  ending in a lower ding from below the cap has no known level (`splitAt` returns null under the
-  cap), so the 40 kills at 25 are in no row and measure nothing. A fix needs a swap signal (the
-  one-level-back sum, or con colours against con levels); waits on the owner.
+- **The extra x8/7 (2026-12-06, MEASURED.md "Reincarnation penalty proven ...", last bullet):** some
+  Refined kills on some days paid exactly 8/7 of their key's usual percent, not from a date on (the
+  Refined kills of Nov 12 to Dec 5 paid the usual / the penalty exactly), so the reference is never
+  split at a date. `extraRatio` reads the ratio from the kills before the first reincarnation (per key
+  the usual percent from 3 kills and half the key's, others' ratio folded to 1 or more, won on keys:
+  5 and 3x the next); `plainKills` divides a kill by it when its key on the same side also paid the
+  percent / it. TRAP: counting a step / 8/7 as the step aliases steps two apart (1.7 / (8/7) = 1.4875,
+  1.3 x 8/7 = 1.486; (8/7)^2 is about 1.3): the owner's Nov 25 climb lost its margin that way; so a
+  kill with no partner stays as it is. `ClimbMeasure.extra` carries the ratio.
+- **A silent loadout swap BELOW the cap** (2026-12-06, owner's Dec 5 night: ding 35 at 21:52, a swap
+  to a level-25 loadout with no line, ding 26 at 23:13; before, `splitAt` returned null under the cap
+  and the 40 kills at 25 were in no row): `levelingGuideSpans.ts` `swapBetween`, for every next ding
+  that is not one above (down, up or level) with no reincarnation between. Bounds: the forward sum of
+  stated percents from the first ding reaching 100 is past the swap, the backward sum from the second
+  passing 100 is before it; inside, the swap is the longest pause between experience lines, the second
+  loadout from the first line after it, and only when the best split of the percents per kill into
+  two groups (`percentShift`, least squares on their logs) lands within one line of it. Null (left
+  out, as before) when the two disagree, the bounds cross, there is no line, or ANY line states no
+  percent (the cap's shape: a third loadout at 50 in between). TRAPS, measured on the owner's logs:
+  Nov 29 ding 9 to Dec 1 ding 47 and Dec 1 ding 48 to Dec 5 ding 27 hold Plane of Hate 4 party lines
+  with no percent (9.6 active hours of cap play filed at 9, 46 and 48 without that guard); Aug 16
+  ding 24 to Aug 17 ding 45: the longest pause is a night's logout, the percents change 1.5 h before
+  it (Befallen 1.9% a kill to The Estate of Unrest 0.05%), which the pause alone filed at 24. With both
+  guards: live log +0.9 active h (the Dec 5 night 0.56 h at 25, three New Sebilis 1-10 swaps), the Aug
+  12 - Oct 6 archive +10.3 h (Aug 15-16 44 then 10, Aug 20-22 47 then 10), the later archives none; a
+  second player's live log +1.4 h over 8 swaps. Ding rows are unchanged (`measuredDings` still needs
+  one above). Tests: `levelingGuideSwapDown.test.mts`.
 - **TRAP: party XP arrives across zones** (branch `guide-party-xp`, 2026-11-28). A group fighting
   elsewhere pays the player party XP wherever they stand (the New Sebilis hub, banking: 71
   no-percent party lines in two minutes, no kill). Only kills seen in the player's own zone place
@@ -7248,7 +7394,9 @@ test that failed before the fix.
   E1-or-later parity: the main clone's may be older), and runs `guideFromLog` over each piece with
   the whole ding and AA history and `window` = the piece's span, so a ding at a piece's edge is
   measured once or not at all. Rows are summed; crawls from `playerCrawls`. The `about` carries the
-  span; `devRoute.ts` `DEV_ROUTE_SPAN` shows it in the caption. Never hand-edit rows.
+  span; `devRoute.ts` `DEV_ROUTE_SPAN` shows it in the caption. Never hand-edit rows. Kept loot is
+  priced over every piece's coin and loot joined (`keptPrices`, passed as `prices`), so a loot sold in
+  a later piece keeps its sale (2026-12-06).
 - The S / G mark is a badge (`MODE_BADGE`), white on dark gold / blue with a dark border: a 10px
   coloured letter on the gold winner fill read as a speck.
 - **Crawls from the log are a PROXY:** `crawlsFromLog` = first `Reward Chest` loot per zone
@@ -7268,18 +7416,26 @@ test that failed before the fix.
   drop was "class swap" (Malkil 21 = 16 swaps + 5 reincarnations; the owner 7 = 6 + 1). Not done:
   `rangeStatsRows` "N class swap" in the range readout reads `stats.levelRuns` (shared stats, no
   reincarnation times there) and still counts a reset as a swap.
-- **OPEN: kept loot sold at a merchant is valued only when the item was ever auto-sold** (found
-  2026-12-05 on Malkil's log, waits on the owner): `instantSales` prices kept loot from instant
-  (auto-sold) sales only, and `useLogGuide` reads the raw snapshot so merchant sales count as "the
-  kept loot it already valued". An item never auto-sold is valued at nothing, so its merchant sale is
-  counted nowhere: Malkil's 58,865 pp of merchant-sold loot (jewellery and gems from Refined zones)
-  gave 625 pp of kept value; his generated route reads 13 pp/hr kept against the developer's 119.
-  Candidate: value a sold loot at its own sale (the `coinAttribution.ts` FIFO pairing), an unsold one
-  at the instant price.
-- **OPEN: the Reincarnations panel's "<race> rank N" is the highest CLASS rank** (`ReincarnationClimb.rank`):
-  Malkil's Nov 24 climb reads "Froglok rank 3" while that line was Froglok's first (Ranger 3). Per-line
-  ranks are on `reincarnations()` `lines` since the per-race-and-class penalty merged; `toClimb` does
-  not carry them to the panel yet. What the label should say is the owner's pick.
+- **Kept loot a merchant bought is worth that sale** (2026-12-06, owner; found 2026-12-05 on a second
+  player's log: 58,865 pp of merchant-sold loot counted as 625 pp, because only instant sales priced
+  kept loot): B1's kept-loot bullet above. Measured on the live logs (all levels): the second player's
+  kept 639 -> 49,551 pp over 67.0 active h (9.5 -> 740 pp/hr; 625 loots paired, 56,219 pp); the
+  owner's 7,951 -> 22,057 pp over 30.3 h (262 -> 727 pp/hr). `dev-route.mts` prices over the whole
+  history (`GuideLogInput.prices`), so a loot sold in a later piece keeps its sale.
+- **Reincarnations panel: each line's own count, and Races and classes penalty** (2026-12-06, owner):
+  the climbs table names the race and each class with the count that reincarnation took it to
+  ("Froglok 1", "Ranger 3 / Wizard 2 / Magician 2"; was "Froglok rank 3", the highest class rank), from
+  `penaltyBook.members`. Below it `ReincarnationPenaltySection.tsx`: every race and class
+  (`penaltyMembers`: count, each line with the rank it stated, +10% each), and the loadout in play
+  (`currentLoadout`: the classes from class detection when every slot is known, the race from the
+  latest reincarnation that named the same three classes, else race unknown and not counted; no
+  classes known, the latest reincarnation's loadout) with `loadoutPenalty` (the highest count, its
+  levels by `penaltyLevelsText`, whose count). The log never states a loadout's race outside a
+  reincarnation. Cell styles shared in `reincarnationTable.ts`.
+- **Another player's data is for development only** (owner, 2026-12-06, R5 and the PQ2 reversal: "use
+  the data from malkil's for help during DEVELOPMENT"): it may be a measuring reference in an analysis
+  (MEASURED.md) but never ships: no cross-player reference in the app and no second baked route (a
+  "Dev 2's Route" from it was generated, 83,490 bytes, and dropped). The button stays "Developer's route".
 
 ## Collections tab (2026-12-02, branch `collections-tab`; plans/2026-12-02-collections.md)
 
@@ -7720,6 +7876,13 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
   carried as `PetScoreContext.cleave`. The main hand counts 1.25 times, so a two-hander gains on a pair
   and its freed slot counts: owner's storage, Wu set 198.2 against the best Fangol set 194.6 (Sode in
   the freed slot), the pet's gear 184.8 (were 173.7, 155.7, 147.8). MEASURED.md "Pet melee".
+  PER PET KIND since 2026-12-06 (owner: "use the correct value that we know"): `PET_CLEAVE_BY_KIND`,
+  `petCleave(level, family)`: magician 0.21, shaman 0.25, warder 0.20, undead 0.20, animation 0.35
+  (MEASURED.md "Malkil's pets"); `PET_CLEAVE_PER_SWING` (0.25) only when no pet is picked.
+  The OFF HAND reads the guide's Dual Wield % unless Best gear's "Use measured off-hand swings
+  instead" is ticked (`eq.pets.measuredDw`, owner 2026-12-06: the guide by default "so if someone
+  updates the guide we stay in compliance"): then `MEASURED_DUAL_WIELD`, keyed by spell AND rank (a
+  rank no log measured keeps the guide), through `petDualWield(..., { rank, measured })`.
   TRAP: the shaman spirit's hand-to-hand verb is `claws`; search the log for it, not `hits`.
 - **Pet slots are any slot:** N = 4 + MAG 3, BST 3, NEC 2, ENC/DRU/SHM 1 (max 12) items; each wear slot
   holds one (two for ear, wrist, finger: the guide's "two earrings, two wrist items"); a two-hander takes
@@ -7730,18 +7893,22 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
   proc is read from that row; a copy on the pet (the check names no gems) keeps its base proc, worded
   "a swapped proc may differ". The warning sits on the proc's own line, never on the item, and no score
   counts a proc. A proc too high for the pet lists owned Proc Exaltations the pet can fire.
-- **Pet level** = the spell's pet level + rank, capped at the player's (patch 2026-10-13); rank from the
-  observed spell ranks (`X` = 10, no suffix = 0). Frenzied Spirit X at 50 = 46, as the Pet window shows.
+- **Pet level** = the spell's pet level + rank, capped at the GAME's level cap only (`levelCapNow`);
+  rank from the observed spell ranks (`X` = 10, no suffix = 0). Frenzied Spirit X = 46, as the Pet
+  window shows. Owner, 2026-12-06: "The pet's level cap is based on the spell it was summoned with;
+  other than the restriction on which spells I can summon at a particular level, it has no other
+  bearing." The wiki's Pet Guide says a rank stops at the caster's level; the owner's word stands, and
+  the log's level is the loadout's lowest class anyway. Pet facts' slider is "your level" for the
+  spell only.
 - **No pet picked** (no pet class seen): the rule falls back to WAR (every summoned pet is a Warrior).
 - **The pet you run comes from your own summon cast, not your level** (2026-12-05, Malkil's log).
   Engine `fold/src/modules/pet_summons.rs`: your newest `You begin casting <a pet summon>.` per spell
   line (`is_pet_summon_spell`, rank tail kept, 12 lines, newest first), published on `character` as
   `petSpells` and carried across a log rotation (`logArchive/carryOver.ts`). `petFacts`
   `petCastOf` / `newestPetCasts` read a cast back to family, tier and rank; `petSetup(ids, mine,
-  level, { rankOf, casts })` gives each picked family it has seen its newest summon's tier and rank
-  (`rankSeen` true, an unranked spell is rank 0, so "rank not seen" goes once you summon), level
-  capped at the higher of the log's level and the spell's own level; unseen families keep the level
-  rule. `defaultPetTypes` takes the magician's element from the newest magician summon (Malkil runs
+  level, { rankOf, casts, measuredDw })` gives each picked family it has seen its newest summon's tier and rank
+  (`rankSeen` true, an unranked spell is rank 0, so "rank not seen" goes once you summon); unseen families keep the level
+  rule (level: the spell's, see "Pet level"). `defaultPetTypes` takes the magician's element from the newest magician summon (Malkil runs
   air; the old rule said water below 46, earth from 46). A saved pick (`eq.pets.types`, one key for
   every character) still wins.
   TRAP: the log's level is the LOADOUT's lowest class. A level rule read a magician's Greater
@@ -7760,7 +7927,31 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
   spells (0 to 13% by kind; mana stays at weight 0), procs and damage shields. Magician pets cleave
   0.21 at the target a main-hand swing (the score's 0.25 is the owner's shaman spirits'); air pets'
   off hand matches the guide's Dual Wield % at rank 0 and runs 0.89 at Greater Conjuration X (guide
-  69%). Both are owner questions, not changed.
+  69%). Both settled 2026-12-06: cleave per kind, the measured off hand behind a checkbox (above).
+  Malkil's Earthshaker +9 hits (top 154 where the formula reads about 167) came before the
+  2026-10-13 pet weapon change; the app's item equals his item window (MEASURED.md "Malkil's pets"),
+  and the formula fits his later air pets, so neither the item nor the model changed.
+- **The game's proc refusal** (owner, 2026-12-06, "a more definite message (no statistics
+  breakdown)"): engine `pet_gear.rs` keeps the FIRST `Your pet's will is not sufficient to command its
+  weapon.` since the newest check (the header resets it) or summon (`character.rs` calls `new_pet`
+  when `pet_summons` sees one), published as `character.petProcRefusedAt`; the dozens a fight prints
+  move nothing. `petProcs.refusedProcIds` (only when it is at or after the check) marks the pet weapon
+  whose proc our data says is too high, else every pet weapon with a proc (the line names none);
+  `PetCandidate.refused` turns `procLine` into "Proc: X needs 50, pet 46. Your pet cannot fire it: the
+  game says so." (drawn as `pets-proc-high`, no hedge, no count).
+- **Switching sections is cheap** (owner, 2026-12-06: "RIDICULOUSLY slow switching between tabs";
+  `tests/e2e/petsSwitchProbe.mts`, a diagnostic, not a spec; `EQ_PROBE_INVENTORY=<a copy of an
+  export>` for a real player's size). Owner's export, 324 storage rows, medians of 5: to Gear 422 to
+  87 ms (script 339 to 9), to Exaltations 80 to 14, to Pet facts 54 to 25. Laws:
+  - PetsView `Kept`: a section mounts on first open and is then only hidden (`display: none`). Not
+    React `Activity`: it took the hidden storage rows' effects down and up each switch (about 80 ms of
+    script, measured). What is left on Gear is the browser's layout and style for the tables (~70 ms).
+  - `usePets` returns ONE memoized object (stable setters), and the three sections are `memo`, so a
+    switch renders only the section coming into view and a hidden one renders only when data changes.
+  - TRAP: every character snapshot (a zone, a /loc, a level line) is a fresh copy, so `petGear` and
+    `petSpells` change identity with nothing new in them. `newerPetGear` answers the stored copy when
+    the log's has the same stamp, and `useCasts` keys the casts by name and time; before that, any
+    zone with the tab open set up the pets again and climbed Best gear's plan.
 - **Links into the Pet Den go through `lib/petsLink.tsx`** (`PetsLink`, a span so it can sit in the
   PET row's clickable bar; its click stops there). Published once in `lib/appLinks.tsx` with
   `AppRouting.openViewBack('pets')`, anchored, so Back returns. The Buffs group shows it when a buff in
@@ -7789,15 +7980,21 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
   (`canPlace`, patch 2026-09-15). Tests: petPlan "BOTH HANDS AT ONCE", petBestGear "THE WU FISTS".
 - **The Gear section's words (owner, 2026-12-05, less on the face):** "Your loadout: WAR/MNK/SHM  To
   update type /who" (seen time in the hover), "Pets Gear:  type /pet inventory check to update"
-  (checked time in the hover; a warning `TagChip` "last checked N days ago" past 7 days,
+  (checked time in the hover; since 2026-12-06 every such hint is `petsBits` `PetCheck`, "/pet
+  inventory check or click Inventory in the pet window": the new in-game pet window's Inventory button
+  runs the same command; a warning `TagChip` "last checked N days ago" past 7 days,
   `petSetup` `petCheckStale`; the chip reads weeks, `formatAge(..., { weeks: true })`), no "any item
   in any slot". Every game command on the tab is
   `lib/GameCommand.tsx`, the app's one command look (monospace `TagChip`, hover "Type this in game.
   Click to copy it.", click copies through `copyText`). No in-game test instructions on the player's
   screen: they live in the plan's "Open tests" (the Exaltations "Tests to run" card is gone).
 - **Exaltations section** (`shared/pets/petExalt.ts`, `petExaltAdvice.ts`, `PetExaltations*.tsx`).
-  The pet items are Best gear's picks (`exaltPicks`, the same call PetsPlan makes) or the pet's
-  current used items. Each has four sockets, opened by its +N (Focus +1, Click +2, Worn +3, Proc +4,
+  The first table is what the PET wears (its check's used items), and the advice cards read it;
+  Best gear's picks not on the pet are their own card, "Recommended by Best gear, not on your pet"
+  (`picksToGive`). Owner, 2026-12-06: the section "seems to show the items that are RECOMMENDED and
+  not the items that are on the pet": it opened on Best gear's picks behind a view switch (gone, with
+  `eq.pets.exaltView`). With no check yet the advice reads Best gear's picks and says so. Best gear's
+  plan is one computation for Best gear and this section (`usePetPlan`, `bestGearPlan`). Each has four sockets, opened by its +N (Focus +1, Click +2, Worn +3, Proc +4,
   `EXALTATION_SLOT_TYPES`); below that the item's own effect is built in ("opens at +N").
   - Contents: a player's copy reads its gem rows from the dump; no gem row under an open socket is
     empty (the dump writes `Empty`, carryAll drops it). The pet's copy and a key ring copy are
@@ -7891,6 +8088,16 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
     `carry`, read by storage, the owned gems and the Exaltations section) drops the matched bag copies
     (`took`) and their socket rows while the newest export IS the readout's (`exportAt === readAt`)
     and the pet's check still names them. The readout panel's preview reads the raw rows.
+  - THE TRICK IS READ BY ITSELF (owner, 2026-12-06: "If the user does the trick ... use it (this
+    appears to be broken ...)"). His log had it right: the five items alone in General 10, exports at
+    00:12:21 and 00:12:33, the check at 00:12:46, and the export holds Earthen Blade in Fangol +10's
+    Proc socket; but the readout waited for a click on "Read the bag" behind "Read my pet's sockets",
+    so no record was ever saved and the bag copies even counted as storage. `useAutoReadout`
+    (usePets `usePetCarry`) keeps a readout when `autoReadoutDue`: one bag holds EVERY item of the
+    check and nothing else (`BagReadout.others` 0), and the export is newer than the record and every
+    note (a later note is never overwritten). The record carries `auto: true`; the status says "found
+    in your inventory export by itself". A bag with a stranger in it or a pet item missing still needs
+    the button.
   - TRAP: petSockets.ts must not import petExalt.ts at runtime (petExalt -> petPlan -> petSockets
     would cycle): it takes `PetSocketKind` as a type and the open-at levels from
     `EXALTATION_SLOT_TYPES`.

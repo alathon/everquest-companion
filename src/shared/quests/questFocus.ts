@@ -119,7 +119,7 @@ export interface QuestFocusCtx {
 }
 
 /** An item's words in the focus lines: its real name where the quest items know one. */
-const shownItem = (items: QuestItemIndex | undefined, name: string): string => (items === undefined ? name : questItemShownName(name, items[name]))
+const shownItem = (items: QuestItemIndex | undefined, name: string): string => questItemShownName(name, items?.[name])
 
 /** A quest's name as an input's source: the catalog's name, its trailing "(<item>)" dropped when it only
  *  repeats the item ("Zimel's Blades (SoulFire)" for SoulFire reads "Zimel's Blades"). */

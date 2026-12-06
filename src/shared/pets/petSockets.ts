@@ -11,6 +11,11 @@
 //    ignored; a pet item not found stays unknown. A readout replaces the whole record.
 // 2. A NOTE BY HAND, per socket ("noted by you"), until a later readout replaces it.
 //
+// The readout also happens BY ITSELF (owner, 2026-12-06: "If the user does the trick to figure out
+// the exaltation on the item, use it"; he did the four steps and nothing was recorded, because the
+// record waited for a click on "Read the bag"). `autoReadoutDue`: the newest export has one bag that
+// holds every item of the pet's check and nothing else, newer than the record and every note.
+//
 // The record is kept per character by the renderer (`eq.pets.sockets.<server>.<name>`). petPlan's
 // `petWornRows` puts it on the pet's copies, so Exaltations and Best gear's proc lines use it. Until
 // the next export, the readout's export still shows the pet's items in the bag: `withoutPetCopies`
@@ -53,6 +58,8 @@ export interface PetSocketRecord {
   /** the bag copies the readout matched (the pet's own items, given back in step 3) */
   took: TookCopy[]
   entries: PetSocketEntry[]
+  /** the app read the bag by itself from your export, without a click (`autoReadoutDue`) */
+  auto?: boolean
 }
 
 /** A bag copy a readout matched to a pet item: its dump location and the pet item's name. */
@@ -81,7 +88,8 @@ export function sanitizePetSockets(raw: unknown): PetSocketRecord | null {
   const entries = (o.entries as unknown[]).flatMap((e) => sanitizeEntry(e) ?? [])
   const missing = Array.isArray(o.missing) ? (o.missing as unknown[]).filter((m): m is string => typeof m === 'string') : []
   const took = Array.isArray(o.took) ? (o.took as unknown[]).filter(isTook) : []
-  return { readAt: typeof o.readAt === 'number' ? o.readAt : null, bag: typeof o.bag === 'string' ? o.bag : null, missing, took, entries }
+  const rec: PetSocketRecord = { readAt: typeof o.readAt === 'number' ? o.readAt : null, bag: typeof o.bag === 'string' ? o.bag : null, missing, took, entries }
+  return o.auto === true ? { ...rec, auto: true } : rec
 }
 
 // ---- the bag readout ---------------------------------------------------------------------------
@@ -147,7 +155,7 @@ function matchBag(copies: readonly CheckCopy[], items: readonly CarryRow[]): Map
 }
 
 /** The bag holding most of the pet's items; on a tie the one with fewer other items ("one empty bag"), then the first. */
-function pickBag(copies: readonly CheckCopy[], bags: ReadonlyMap<string, CarryRow[]>): { bag: string; hits: Map<CheckCopy, CarryRow> } | null {
+function pickBag(copies: readonly CheckCopy[], bags: ReadonlyMap<string, CarryRow[]>): { bag: string; hits: Map<CheckCopy, CarryRow>; others: number } | null {
   let best: { bag: string; hits: Map<CheckCopy, CarryRow>; others: number } | null = null
   for (const [bag, items] of bags) {
     const hits = matchBag(copies, items)
@@ -155,7 +163,7 @@ function pickBag(copies: readonly CheckCopy[], bags: ReadonlyMap<string, CarryRo
     if (hits.size === 0) continue
     if (best === null || hits.size > best.hits.size || (hits.size === best.hits.size && others < best.others)) best = { bag, hits, others }
   }
-  return best && { bag: best.bag, hits: best.hits }
+  return best
 }
 
 /** The gems under one bag item, by socket kind (a socket with no row is empty). */
@@ -181,6 +189,8 @@ export interface BagReadout {
   /** the bag copies matched to the pet's items */
   took: TookCopy[]
   entries: PetSocketEntry[]
+  /** the bag's items that are none of the pet's */
+  others: number
 }
 
 /**
@@ -191,7 +201,7 @@ export interface BagReadout {
 export function bagReadout(check: PetGearRead | null, carry: readonly CarryRow[], at: number): BagReadout {
   const copies = check === null ? [] : checkCopies(check)
   const got = pickBag(copies, bagItems(carry))
-  if (got === null) return { bag: null, found: [], missing: copies.map((c) => c.item), took: [], entries: [] }
+  if (got === null) return { bag: null, found: [], missing: copies.map((c) => c.item), took: [], entries: [], others: 0 }
   const entries: PetSocketEntry[] = []
   for (const [copy, host] of got.hits) {
     const tier = parseItemName(host.name).tier ?? 0
@@ -199,12 +209,26 @@ export function bagReadout(check: PetGearRead | null, carry: readonly CarryRow[]
     for (const kind of KINDS) if (tier >= opensAt(kind)) entries.push({ item: copy.item, nth: copy.nth, kind, gem: gems.get(kind) ?? null, by: 'bag', at })
   }
   const took = [...got.hits].map(([copy, host]) => ({ location: host.location, item: copy.item }))
-  return { bag: got.bag, found: copies.filter((c) => got.hits.has(c)).map((c) => c.item), missing: copies.filter((c) => !got.hits.has(c)).map((c) => c.item), took, entries }
+  return { bag: got.bag, found: copies.filter((c) => got.hits.has(c)).map((c) => c.item), missing: copies.filter((c) => !got.hits.has(c)).map((c) => c.item), took, entries, others: got.others }
 }
 
-/** A readout as the record: it replaces whatever was there, notes by hand included. */
-export function recordOfReadout(r: BagReadout, at: number): PetSocketRecord {
-  return { readAt: at, bag: r.bag, missing: r.missing, took: r.took, entries: r.entries }
+/** A readout as the record: it replaces whatever was there, notes by hand included. `auto`: read without a click. */
+export function recordOfReadout(r: BagReadout, at: number, auto = false): PetSocketRecord {
+  const rec: PetSocketRecord = { readAt: at, bag: r.bag, missing: r.missing, took: r.took, entries: r.entries }
+  return auto ? { ...rec, auto: true } : rec
+}
+
+/**
+ * Should the app keep this readout of the newest export by itself? Only when it is the guided trick
+ * beyond doubt: one bag holds EVERY item of the pet's check and nothing else (step 1's "one empty
+ * bag"), and the export is newer than the record's readout and every note by hand, so a player's
+ * later note is never overwritten. A spare copy of one pet item sitting in a bag among other things
+ * is not read.
+ */
+export function autoReadoutDue(rec: PetSocketRecord | null, r: BagReadout, exportAt: number | null): boolean {
+  if (exportAt === null || r.bag === null || r.found.length === 0 || r.missing.length > 0 || r.others > 0) return false
+  if (rec === null) return true
+  return exportAt > (rec.readAt ?? -Infinity) && rec.entries.every((e) => e.at < exportAt)
 }
 
 /**

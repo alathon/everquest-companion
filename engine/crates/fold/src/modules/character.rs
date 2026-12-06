@@ -187,6 +187,9 @@ impl EqModule for CharacterModule {
     fn on_event(&mut self, ev: &Event, _live: bool) {
         let gear = self.pet_gear.observe(ev);
         let summons = self.pet_summons.observe(ev);
+        if summons {
+            self.pet_gear.new_pet();
+        }
         if gear || summons {
             self.rev += 1;
         }
@@ -265,6 +268,10 @@ impl EqModule for CharacterModule {
                 "petGear".to_string(),
                 serde_json::to_value(gear).expect("a"),
             );
+        }
+        // Absent until the game refuses your pet its weapon's proc after the newest check or summon.
+        if let Some(ts) = self.pet_gear.refused_at() {
+            state.insert("petProcRefusedAt".to_string(), json!(ts));
         }
         // Absent until your first pet summon cast; newest first.
         if !self.pet_summons.casts().is_empty() {
@@ -439,6 +446,29 @@ mod tests {
         assert!(
             m.snapshot()["state"].get("petSpells").is_none(),
             "a reset forgets them"
+        );
+    }
+
+    #[test]
+    fn the_games_proc_refusal_rides_the_snapshot_until_the_next_summon() {
+        let mut m = CharacterModule::new(None);
+        m.reset();
+        m.on_event(
+            &loc(
+                "Your pet's will is not sufficient to command its weapon.",
+                5_000,
+            ),
+            false,
+        );
+        assert_eq!(m.snapshot()["state"]["petProcRefusedAt"], 5_000);
+        m.on_event(
+            &ev(r#"{"kind":"castBegin","ts":9000,"seq":1,"raw":"[Sat Dec 05 19:27:51 2026] You begin casting Frenzied Spirit X.","spell":"Frenzied Spirit X"}"#),
+            false,
+        );
+        let snap = m.snapshot();
+        assert!(
+            snap["state"].get("petProcRefusedAt").is_none(),
+            "a new pet starts over"
         );
     }
 }

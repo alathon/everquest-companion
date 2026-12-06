@@ -12,7 +12,9 @@
 //      (resist ledger rows, buff allow-list choices, alert suggestion ids), and an engine snapshot
 //      needs no re-keying any more;
 //   K4 the one numeral table;
-//   K5 which catalog row keeps a key two spellings now share.
+//   K5 which catalog row keeps a key two spellings now share;
+//   K6 which spell and upgrade a cast or merge names (`spellUpgrade`, 2026-12-06), from the same
+//      fixture's `upgrades`, and the observed-rank reads that key by it.
 //
 // Pure: no Electron, never skips.
 
@@ -25,7 +27,10 @@ import {
   rankOfNumeral,
   spellCanonKey,
   spellRank,
-  stripRankTail
+  spellUpgrade,
+  spellUpgradeMerged,
+  stripRankTail,
+  type SpellUpgrade
 } from '../src/shared/spellKey'
 import { parseSpellRank, romanRank, spellLineKey } from '../src/shared/spellLines'
 import { timerNameBase, timerNameKey, rowRankLabel } from '../src/shared/buffTimers'
@@ -47,9 +52,9 @@ const FIXTURE: FixtureRow[] = (
 ).names
 
 /**
- * The one shape the key is not idempotent on: a base that still ends in a rank word once the tail is
- * cut (`Spell IV IV` -> `spell iv` -> `spell`). No name in the DB, spellLines.json or the owner's
- * spells_us.txt has it (K2 checks the first two); the fixture carries one on purpose.
+ * The shape the key was not idempotent on until 2026-12-06: a base that still ends in a rank word
+ * once one tail is cut (`Spell IV IV`). The key cuts every rank word since, so this is never true
+ * of a key; it stays as the guard K2 states.
  */
 const twoRankWords = (name: string): boolean => RANK_TAIL_RE.test(spellCanonKey(name))
 
@@ -72,11 +77,13 @@ test('K1b the hand-picked shapes', () => {
   assert.equal(spellCanonKey("O'Keils Radiation"), 'okeils radiation')
   assert.equal(spellCanonKey("Torbas' Acid Blast"), 'torbas acid blast')
   assert.equal(spellCanonKey('Denon’s Disruptive Discord IV'), 'denons disruptive discord')
-  // The rank word, any case; only one, only at the end, only I-X, only after a space.
+  // The rank words, any case; only at the end, only I-X, only after a space; every one of them
+  // (2026-12-06: an upgraded spell whose own name ends in a numeral, `Burnout III X`).
   assert.equal(spellCanonKey('Mesmerization iii'), 'mesmerization')
   assert.equal(spellCanonKey('Rune XI'), 'rune xi')
-  assert.equal(spellCanonKey('Spell IV IV'), 'spell iv')
-  assert.equal(spellCanonKey('spell iv'), 'spell', 'the one non-idempotent shape; see twoRankWords')
+  assert.equal(spellCanonKey('Spell IV IV'), 'spell')
+  assert.equal(spellCanonKey('Burnout III X'), spellCanonKey('Burnout III'), 'the cast and its fade meet')
+  assert.equal(spellCanonKey('Yaulp II I'), 'yaulp')
   assert.equal(spellCanonKey('Shadow Vortex'), 'shadow vortex')
   assert.equal(spellCanonKey(' X'), 'x')
   // Inner whitespace is NOT collapsed: the client spells two NPC names with a double space.
@@ -211,4 +218,41 @@ test('K5 a key two spellings share is kept by the one the log speaks (more apost
     { name: "O`Keil's Radiation" } as never
   ])
   assert.deepEqual([...tiny.byKey.values()].map((s) => s.name), ["O`Keil's Radiation", 'Clarity'])
+})
+
+interface UpgradeRow extends SpellUpgrade {
+  name: string
+  merged?: boolean
+}
+const UPGRADES: UpgradeRow[] = (
+  JSON.parse(readFileSync(new URL('./fixtures/spell-key-parity.json', import.meta.url), 'utf8')) as { upgrades: UpgradeRow[] }
+).upgrades
+
+test('K6 which spell and upgrade a cast or merge names (the engine reads the same rows)', () => {
+  assert.ok(UPGRADES.length > 10)
+  for (const { name, merged, spell, key, rank } of UPGRADES) {
+    assert.deepEqual(merged === true ? spellUpgradeMerged(name) : spellUpgrade(name), { spell, key, rank }, JSON.stringify(name))
+  }
+})
+
+test("K6b an observed rank is read by the spell's own name, never as the family's rank", () => {
+  const row = (key: string, name: string, over: Partial<ObservedSpellRanksSnap[string]> = {}): ObservedSpellRanksSnap[string] => ({
+    key, name, rank: 10, merges: 1, firstAt: 1, lastAt: 2, mergedRank: 10, castRank: 10, ...over
+  })
+  const snap = normalizeObservedRanks({ 'burnout iii': row('burnout iii', 'Burnout III') })
+  assert.equal(observedRankRow(snap, 'Burnout III')?.rank, 10, 'the catalog row Burnout III')
+  assert.equal(observedRankRow(snap, 'Burnout III X')?.rank, 10, 'the cast name')
+  assert.equal(observedRankRow(snap, 'Burnout'), undefined, 'Burnout was never upgraded')
+  // A row an older engine saved: Burnout III read as Burnout at III by a cast, no merge. Dropped.
+  const old = normalizeObservedRanks({
+    burnout: row('burnout', 'Burnout', { rank: 3, castRank: 3, mergedRank: undefined, merges: 0 }),
+    yaulp: row('yaulp', 'Yaulp', { rank: 2, castRank: 2, mergedRank: 2 }),
+    cannibalize: row('cannibalize', 'Cannibalize', { rank: 5, castRank: 5, mergedRank: 5 }),
+    cannibalization: row('cannibalization', 'Cannibalization', { rank: 1, castRank: 1, mergedRank: undefined, merges: 0 })
+  })
+  assert.equal(observedRankRow(old, 'Burnout'), undefined)
+  assert.deepEqual([observedRankRow(old, 'Yaulp')?.rank, observedRankRow(old, 'Yaulp')?.castRank], [2, undefined], 'the merge half stays')
+  assert.equal(observedRankRow(old, 'Cannibalize')?.rank, 5, 'Cannibalize V names no spell of its own')
+  assert.equal(observedRankRow(old, 'Cannibalization I'), undefined)
+  assert.equal(observedRankRow(old, 'Cannibalization'), undefined, "the AA's spell is no upgrade")
 })

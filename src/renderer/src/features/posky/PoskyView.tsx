@@ -23,6 +23,7 @@ import Confetti from '../../lib/Confetti'
 import ChipMultiSelect from '../../components/ChipMultiSelect'
 import { filterReadyByClass, useReadyClasses } from './readyClasses'
 import FavoriteAllToggle from './FavoriteAllToggle'
+import { SkyHeldExportNotice } from './SkyHeldExportNotice'
 
 // The one-line status under the filters. It states which of three situations you are in —
 // there is no Sky data at all, there is data but you ignored every quest, or here are the
@@ -119,6 +120,8 @@ interface ReadyListProps extends QuestListProps {
   inventoryLoadedAt: number | null
   /** Every class the data names, for the tab's own class pick (readyClasses.ts). */
   classes: string[]
+  /** the prompt to run `/outputfile inventory` (2026-12-06) */
+  exportNotice: JSX.Element
 }
 
 /** The Ready tab's class pick: "my class, or whatever class I chose" (owner, 2026-10-11). */
@@ -217,6 +220,7 @@ function ReadyList(props: ReadyListProps): JSX.Element {
           inventoryLoadedAt={props.inventoryLoadedAt}
         />
       </Stack>
+      {props.exportNotice}
       {n === 0 ? (
         <Typography sx={{ color: 'text.secondary' }} data-testid="posky-ready-empty">
           Nothing is ready to turn in{forClasses(picked)} - a quest lands here the moment you are holding every item it
@@ -364,6 +368,8 @@ interface PoskyBodyProps {
   countSource: CountSource
   onCountSource: (s: CountSource) => void
   inventoryLoadedAt: number | null
+  /** the prompt to run `/outputfile inventory` (2026-12-06), in flow under the Quests and Ready headers */
+  exportNotice: JSX.Element
   /** the Sky tab's reset (`useProgress.resetTurnIns`, upstream issue #72), for the filter bar */
   resetTurnIns: () => Promise<void>
   /**
@@ -406,6 +412,7 @@ function PoskyBody(x: PoskyBodyProps): JSX.Element {
       <ReadyList
         quests={list.ready}
         classes={x.classes}
+        exportNotice={x.exportNotice}
         {...rows}
         countSource={countSource}
         onCountSource={onCountSource}
@@ -478,6 +485,7 @@ function PoskyBody(x: PoskyBodyProps): JSX.Element {
         <Box sx={{ flexGrow: 1 }} />
         <ResetTurnIns onReset={x.resetTurnIns} ready={rows.turnInsReady} />
       </Stack>
+      {x.exportNotice}
       {/* THE SECOND `/outputfile` LINE (JOS-429), and deliberately the SAME line component the
           inventory dump gets — `OutputKindLine quiet`, which inherits the command string, the
           why-clause and the file's own mtime from the registry, and reads "not yet run" for a
@@ -600,6 +608,7 @@ export default function PoskyView({
         countSource={countSource}
         onCountSource={setCountSource}
         inventoryLoadedAt={inventoryInfo?.readAt ?? null}
+        exportNotice={<SkyHeldExportNotice countSource={countSource} inventoryInfo={inventoryInfo} />}
         resetTurnIns={resetTurnIns}
         achievementsLoadedAt={achievementsInfo?.readAt ?? null}
         onOpenLoot={onOpenLoot}

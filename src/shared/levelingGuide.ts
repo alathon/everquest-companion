@@ -40,7 +40,7 @@ export const atCapColumn = (): string => String(levelCapNow())
 
 /** [zone, ding level, S|G, levels gained, active hours] */
 export type LevelRow = readonly [string, number, GuideMode, number, number]
-/** [zone, level the player was at, S|G, active hours, pp coin + auto-sold, pp kept loot at best vendor] */
+/** [zone, level the player was at, S|G, active hours, pp coin + auto-sold, pp kept loot at its merchant sale, else best vendor] */
 export type GoldRow = readonly [string, number, GuideMode, number, number, number]
 /**
  * [zone, level the player was at, Major Potential looted, S|G]: the mode the player was in when it
@@ -191,7 +191,7 @@ export interface GuideOptions {
   view: GuideView
   pick: GuidePick
   by: GroupBy
-  /** Gold counts kept loot at a best-faction vendor's price */
+  /** Gold counts kept loot at its merchant sale, else a best-faction vendor's price */
   kept: boolean
   /** a cell's minimum active hours to rank; default MIN_HOURS */
   minHours?: number

@@ -169,9 +169,17 @@ fn cluster_deps(inputs: &SinkInputs<'_>, launch_ms: i64) -> fold::ClusterDeps {
             .db
             .map(|db| db.keys().map(str::to_string).collect::<HashSet<String>>())
             .unwrap_or_default(),
+        // The catalog's classes, less what an item clicks (class detection, 2026-12-06).
         spell_classes: inputs
             .db
-            .map(fold::modules::combo::evidence::spell_class_index)
+            .map(|db| {
+                let mut index = fold::modules::combo::evidence::spell_class_index(db);
+                fold::modules::combo::evidence::withhold_item_clicks(
+                    &mut index,
+                    corpus().item_click_spells(),
+                );
+                index
+            })
             .unwrap_or_default(),
         facts: inputs
             .db
