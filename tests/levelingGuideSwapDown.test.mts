@@ -130,3 +130,19 @@ test('a line with no percent between the dings is a third loadout at the cap: le
     [8, 47]
   )
 })
+
+test("the longest pause and the change in percent per kill disagree: left out (the owner's Aug 16 to 17 shape)", () => {
+  // ding 24, Befallen at 1.9% a kill, a pause, The Estate of Unrest at 0.05% (a high loadout), a
+  // night's logout, The Ruins of Old Paineel at 0.6%, ding 45: the night is the longest pause, but the
+  // percents change at the first pause
+  const xp = [...lines(dec5(18, 0), 40, 60, 1.9), ...lines(dec5(19, 30), 60, 60, 0.05), ...lines(dec5(23, 0), 40, 60, 0.6)]
+  const snap = snapOf(xp, [[SPLITPAW, dec5(17, 0), dec5(23, 59)]])
+  const dings: LevelEvent[] = [
+    { ts: dec5(17, 55), level: 24 },
+    { ts: dec5(23, 45), level: 45 }
+  ]
+  assert.deepEqual(
+    levelSpans(dings, [], snap).map((s) => s.level),
+    [23, 45]
+  )
+})
