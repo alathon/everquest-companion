@@ -32,6 +32,7 @@ import type { QuestLinks } from './questPlaces'
 import { SayChip } from './QuestStartCard'
 import { QuestPanelMarks } from './QuestPanelMarks'
 import { QuestFactionName } from './QuestFactCards'
+import { QuestDropSources } from './QuestDropSources'
 import { QuestFocusBlock } from './QuestFocusBlock'
 import { QuestFoldCard } from './QuestFoldCard'
 import { QuestMarkIcon } from './QuestMarkIcons'
@@ -121,6 +122,17 @@ function Gate({ n, ctx }: BodyProps): JSX.Element | null {
           {from}.
         </Box>
       )}
+    </Section>
+  )
+}
+
+/** A kill yielding one item: the mobs that drop it, the page's own first, capped (questKillSources.ts); else the NPC. */
+function NpcOrSources(b: BodyProps): JSX.Element | null {
+  const { n, data, links } = b
+  if (n.sources === undefined) return <Npc {...b} />
+  return (
+    <Section title="Kill">
+      <QuestDropSources n={n} sources={n.sources} data={data} links={links} />
     </Section>
   )
 }
@@ -388,7 +400,7 @@ function Details(b: BodyProps): JSX.Element {
       )}
       <Gate {...b} />
       <QuestPanelMarks n={n} graph={b.ctx.graph} evidence={b.ctx.evidence} data={data} />
-      <Npc {...b} />
+      <NpcOrSources {...b} />
       <ItemSection {...b} />
       <Expand {...b} />
       {n.say !== undefined && (

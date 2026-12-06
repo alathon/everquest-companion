@@ -7,7 +7,8 @@
 import type { QuestEntry } from '../types'
 import type { QuestGraph, QuestGraphNode, QuestNodeMore, QuestNodeState } from './questGraphTypes'
 import type { QuestLayout } from './questLayout'
-import { splitTickKey } from './questProgressStore'
+import { questSourcesLine } from './questKillSources'
+import { questTickKey, splitTickKey } from './questProgressStore'
 import { shortTitle } from './questText'
 import { questHiddenByDefault } from './questWikiDeleted'
 import type { QuestDetailIndex, QuestItemIndex, QuestProgressState } from './types'
@@ -151,7 +152,9 @@ export function planDots(qs: readonly string[], plan: readonly string[] | undefi
  * folded recipe holds it (`recipeTicks`).
  */
 export function questOldSteps(progress: QuestProgressState, g: QuestGraph, pages: readonly string[]): string[] {
-  const standIns = new Set(g.nodes.flatMap((n) => n.alsoTicks ?? []))
+  // a combined node holds the ticks of the item nodes split mode draws (questYieldSplit.ts): none is an Old step
+  const combined = g.nodes.flatMap((n) => n.qs.flatMap((p) => (n.tickWith ?? []).map((k) => questTickKey(p, k))))
+  const standIns = new Set([...g.nodes.flatMap((n) => n.alsoTicks ?? []), ...combined])
   return Object.keys(progress.ticks).filter((tick) => {
     const { page, key } = splitTickKey(tick)
     if (page === undefined || !pages.includes(page) || standIns.has(tick) || g.recipeTicks?.has(tick) === true) return false
@@ -278,12 +281,14 @@ export function questNodeName(n: Pick<QuestGraphNode, 'lines' | 'state' | 'more'
   return parts.filter((s) => s !== '').join(', ')
 }
 
-/** A node's hover text: its three lines in full, and the page's own line when the name was cut. */
-export function questNodeTitle(n: Pick<QuestGraphNode, 'lines' | 'text'> & Partial<GateNameNode>): string {
+/** A node's hover text: its three lines in full, the page's own line when the name was cut, and who drops a kill's
+ *  item (capped as the side panel lists them: questKillSources.ts). */
+export function questNodeTitle(n: Pick<QuestGraphNode, 'lines' | 'text'> & Partial<GateNameNode> & Partial<Pick<QuestGraphNode, 'sources'>>): string {
   const lines = n.lines.filter((s) => s !== '')
   const full = n.text !== undefined && !lines.some((l) => l.startsWith(n.text ?? '')) ? [n.text] : []
   const from = questGateNameWords(n)
-  return [...lines, ...full, ...(from === undefined ? [] : [from])].join('\n')
+  const drops = questSourcesLine(n.sources)
+  return [...lines, ...full, ...(from === undefined ? [] : [from]), ...(drops === undefined ? [] : [drops])].join('\n')
 }
 
 type GateNameNode = Pick<QuestGraphNode, 'kind' | 'faction' | 'factionFrom' | 'factionNpc'>

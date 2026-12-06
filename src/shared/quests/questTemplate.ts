@@ -14,6 +14,9 @@ import type { QuestDetail, QuestFactionGate, QuestItemIndex, QuestItemNeed, Ques
 export interface TEdge {
   t: TNode
   n: number
+  /** the items this edge takes from a step yielding several (each with its count), so split mode can move it to
+   *  that item's own node (questYieldSplit.ts); unset for an order edge or a one-item producer */
+  items?: QuestItemNeed[]
 }
 
 export interface TNode {
@@ -46,6 +49,13 @@ export interface TNode {
   notes?: string[]
   /** every item the step yields, when it yields more than one (a kill dropping two) */
   yields?: string[]
+  /** combined mode: the node keys of the items split mode draws apart (questYieldSplit.ts); their ticks are this
+   *  node's too (read as all of them, written to each) */
+  tickWith?: string[]
+  /** split mode: an item's own node, cut from the step node keyed so (questYieldSplit.ts) */
+  splitOf?: string
+  /** split mode: the step node whose items were drawn apart, those nodes' keys */
+  splitInto?: string[]
   /** the standing changes the step causes, and a danger the page states for it (plan D20) */
   factions?: QuestStepFaction[]
   warn?: string
@@ -68,6 +78,8 @@ export interface TemplateCtx {
   catalog: (page: string) => QuestEntry | undefined
   /** lower-cased reward name -> page, over the quests in view (used only when the item has no data) */
   rewardPages: Map<string, string>
+  /** one node for a step's several items (the "One step per source" switch); else one node per item (questYieldSplit.ts) */
+  combine?: boolean
 }
 
 export const itemKey = (item: string): string => 'i:' + item.toLowerCase()

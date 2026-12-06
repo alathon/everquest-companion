@@ -4,6 +4,7 @@
 
 import { questItemShownName } from './questItemCard'
 import { questItemSourceCount, questItemSourceLine } from './questItemTags'
+import { questSourcesMore } from './questKillSources'
 import { zoneDisplay } from './questZone'
 import type { QuestGraphNode, QuestNodeKind } from './questGraphTypes'
 import type { QuestItemIndex, QuestNpcIndex } from './types'
@@ -104,14 +105,18 @@ const killName = (n: QuestGraphNode, items: QuestItemIndex): string =>
 
 const nameOf = (n: QuestGraphNode, items: QuestItemIndex): string => shortTitle(shownOr(items, n.item) ?? n.text ?? '') + times(n.need)
 
+/** One of the nodes a step yielding several items is drawn as (split mode, questYieldSplit.ts). */
+const splitPart = (n: Pick<QuestGraphNode, 'splitOf' | 'splitInto'>): boolean => n.splitOf !== undefined || n.splitInto !== undefined
+
 const LINES: Record<QuestNodeKind, (n: QuestGraphNode, ctx: TextCtx, kids: readonly QuestGraphNode[]) => Lines> = {
   hand: handLines,
-  kill: (n, ctx) => [n.npc ? 'Kill ' + n.npc : 'Kill', killName(n, ctx.items), place(n, ctx, true)],
+  kill: (n, ctx) => [(n.npc ? 'Kill ' + n.npc : 'Kill') + questSourcesMore(n.sources), killName(n, ctx.items), place(n, ctx, true)],
   combine: (n, ctx) => ['Combine' + (n.container ? ' in ' + n.container : ''), nameOf(n, ctx.items), n.zone ?? ''],
   gate: (n, ctx) => ['Faction', (n.faction ?? 'Standing') + ': ' + (n.standing ?? ''), ctx.gateYou(n)],
   quest: (n, ctx) => ['Quest · ' + (n.open ? 'click to fold' : 'click to expand'), n.quest ?? '', n.item ? 'gives ' + shownIn(ctx.items, n.item) : 'do it first'],
   coin: (n) => ['Coin', n.coin ?? '', ''],
-  talk: (n, ctx) => ['Talk to ' + (n.npc ?? ''), n.say ? '"' + n.say + '"' : nameOf(n, ctx.items), place(n, ctx, false)],
+  // a talk split into one node per item it gives is named by its item (each node says which), else by what to say
+  talk: (n, ctx) => ['Talk to ' + (n.npc ?? ''), n.say && !splitPart(n) ? '"' + n.say + '"' : nameOf(n, ctx.items), place(n, ctx, false)],
   other: (n) => ['Step', shortTitle(n.text ?? ''), n.zone ?? ''],
   item: itemLines
 }

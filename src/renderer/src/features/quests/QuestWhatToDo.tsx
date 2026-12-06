@@ -161,7 +161,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
   const width = useElementWidth(ref)
   const colors = useQuestColors()
   const st = useMemo(() => readQuestGraphState(p.pageState), [p.pageState])
-  const hideDone = useQuestViewPrefs().hideComplete
+  const { hideComplete: hideDone, combineYields } = useQuestViewPrefs()
   const { mode, graphAllowed } = questViewMode(st.mode, width)
   const count = questStepCount(p.graph)
   const tiles = useMemo(() => questNextSteps(p.graph, { items: p.data.items, npcs: p.data.npcs }, p.plan === undefined ? 3 : 4), [p.graph, p.data, p.plan])
@@ -190,6 +190,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
           onMode={(m: QuestViewMode) => onPageState({ mode: m })}
           onZones={(on) => onPageState({ zones: on })}
           onHideDone={(on) => setQuestViewPrefs({ hideComplete: on })}
+          {...(p.graph.combinable > 0 ? { combine: { on: combineYields, onToggle: (on: boolean) => setQuestViewPrefs({ combineYields: on }) } } : {})}
         />
         <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 600 }}>
           {p.title}{' '}

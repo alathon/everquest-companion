@@ -12,6 +12,7 @@ import { pinLogHits } from './questLogHits'
 import { questTickKey } from './questProgressStore'
 import { gateReading, heldCount, makeStateCtx, nodeVerdict, readyPass, type StateCtx } from './questState'
 import { questGateYouLine } from './questFactionCon'
+import { questKillSources } from './questKillSources'
 import { questTemplate } from './questStepTree'
 import { gateMerged, itemKey, leafNode, type TEdge, type TemplateCtx, type TNode } from './questTemplate'
 import { nodeLines, nodeVerb } from './questText'
@@ -62,7 +63,7 @@ class Walker {
   constructor(readonly input: QuestGraphInput) {
     const rewardPages = new Map<string, string>()
     for (const q of input.quests) for (const r of q.rewards ?? []) rewardPages.set(r.name.toLowerCase(), q.page)
-    this.ctx = { items: input.items, catalog: input.catalog, rewardPages }
+    this.ctx = { items: input.items, catalog: input.catalog, rewardPages, combine: input.options?.combineYields === true }
     this.open = input.open ?? {}
     this.inPlan = input.inPlan ?? new Set()
     this.depthLimit = input.options?.depthLimit ?? DEFAULT_DEPTH_LIMIT
@@ -219,6 +220,23 @@ function spawnFields(t: TNode): Pick<QuestGraphNode, 'spawns' | 'spawnedBy'> {
   return { ...(t.spawns === undefined ? {} : { spawns: t.spawns }), ...(t.spawnedBy === undefined ? {} : { spawnedBy: t.spawnedBy.map((x) => x.key) }) }
 }
 
+/** A step yielding several items: what split or combined mode left on its nodes (questYieldSplit.ts). */
+function yieldSplitFields(t: TNode): Pick<QuestGraphNode, 'tickWith' | 'splitOf' | 'splitInto'> {
+  return {
+    ...(t.tickWith === undefined ? {} : { tickWith: t.tickWith }),
+    ...(t.splitOf === undefined ? {} : { splitOf: t.splitOf }),
+    ...(t.splitInto === undefined ? {} : { splitInto: t.splitInto })
+  }
+}
+
+/** Each one-item kill's droppers (questKillSources.ts), once the nodes' zones are known. */
+function addKillSources(nodes: readonly QuestGraphNode[], input: QuestGraphInput): void {
+  for (const n of nodes) {
+    const sources = questKillSources(n, input.items, input.npcs)
+    if (sources !== undefined) n.sources = sources
+  }
+}
+
 function toNode(a: Acc, w: Walker): QuestGraphNode {
   const t = a.t
   const recipe = t.kind === 'item' && !!t.item && !!w.input.items[t.item]?.recipe?.ingredients.length
@@ -240,6 +258,7 @@ function toNode(a: Acc, w: Walker): QuestGraphNode {
     rewards: t.rewards,
     notes: t.notes,
     yields: t.yields,
+    ...yieldSplitFields(t),
     factions: t.factions,
     warn: t.warn,
     ...(t.note === undefined ? {} : { note: t.note }),
@@ -366,6 +385,7 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
   const maxDepth = settle(nodes, byKey, w, sc)
   pinLogHits(nodes, (page) => input.quests.find((q) => q.page === page) ?? input.catalog(page), input.details)
   assignZones(nodes, input.items, input.npcs)
+  addKillSources(nodes, input)
   // a gate's "You:" line reads the same reading as its state (questFactionCon.ts, rule 21)
   const textCtx = { items: input.items, npcs: input.npcs, gateYou: (n: QuestGraphNode) => questGateYouLine(gateReading(n, n.parents.map((k) => must(byKey, k)), sc)) }
   for (const n of nodes) {
@@ -386,6 +406,7 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
     maxDepth,
     sparse: sparseQuests.length > 0,
     sparseQuests,
-    recipeTicks: recipeTickKeys(nodes, w)
+    recipeTicks: recipeTickKeys(nodes, w),
+    combinable: nodes.filter((n) => n.tickWith !== undefined || n.splitInto !== undefined).length
   }
 }

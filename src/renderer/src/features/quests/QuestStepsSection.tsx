@@ -16,6 +16,7 @@ import type { QuestTabData } from './questData'
 import { useQuestColors } from './questColors'
 import { QuestAlsoMentioned, QuestStillToGet } from './QuestPlanParts'
 import { QuestWhatToDo } from './QuestWhatToDo'
+import { useQuestViewPrefs } from './questViewPrefs'
 
 export interface QuestStepsSectionProps {
   quest: QuestEntry
@@ -50,6 +51,7 @@ function sparseNoteFor(detail: QuestDetail | undefined): string {
 function useOwnGraph(p: QuestStepsSectionProps): QuestGraph {
   const { graph, quest, data, progress, evidence, pageState } = p
   const rawOpen = pageState.open
+  const combineYields = useQuestViewPrefs().combineYields
   return useMemo(
     () =>
       graph ??
@@ -62,9 +64,9 @@ function useOwnGraph(p: QuestStepsSectionProps): QuestGraph {
         open: readQuestGraphState({ open: rawOpen }).open,
         progress,
         evidence,
-        options: { countKey: questCountKey }
+        options: { countKey: questCountKey, combineYields }
       }),
-    [graph, quest, data, progress, evidence, rawOpen]
+    [graph, quest, data, progress, evidence, rawOpen, combineYields]
   )
 }
 
