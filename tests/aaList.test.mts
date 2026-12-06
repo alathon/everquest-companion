@@ -7,16 +7,16 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { AA_SPELL_NAMES, aaBlockRank, aaListRead, aaRowListRank, type AaActivation, type AaListBlock, type AaListRun } from '../src/shared/aaList'
+import { AA_SPELL_NAMES, aaBlockRank, aaListRead, aaRowListRank, aaUseCounts, type AaActivation, type AaListBlock, type AaListRun } from '../src/shared/aaList'
 import { aaKey, aaPickHeard, rankAasFrom, type AaLogInput, type AaPicks, type AaRanked } from '../src/shared/aaRanks'
 import { withGranted } from '../src/shared/aaGranted'
-import { aaBoard, aaCantTell, aaLeft } from '../src/shared/aaBoard'
+import { aaBoard, aaCantTell, aaLeft, aaNextRankLevel, aaOpenKeys, type AaBoardRow } from '../src/shared/aaBoard'
 import { aaRecommend } from '../src/shared/aaRecommend'
 import { AA_CORRECTIONS, AA_ROWS, applyAaCorrections } from '../src/shared/aaOfficial'
 import { AA_TABLE } from '../src/shared/aaTable.generated'
 import { mergeLeveling } from '../src/shared/logArchive/mergeLeveling'
 import { aaFold } from '../src/shared/aaLogMatch'
-import type { ClassAbbr } from '../src/shared/classCombo'
+import { CLASS_ABBRS, type ClassAbbr } from '../src/shared/classCombo'
 import type { AASpendEvent, LevelingSnap } from '../src/shared/types'
 
 const T = Date.parse('2026-11-25T16:02:11')
@@ -103,6 +103,31 @@ test("OWNER'S MAXED LIST: nothing is left to buy and nothing is recommended", ()
   assert.equal(aaLeft(board).count, 0)
   const unsure = aaCantTell(board).map((b) => b.r.key)
   assert.ok(unsure.includes('Quick Buff') && unsure.includes('Improved Bash'), unsure.join(', '))
+})
+
+test("THE UNSPENT WARNING'S OPEN AAs (aaOpenKeys): the owner's maxed list leaves only what the log can't tell; 'I have it' on those leaves none", () => {
+  const board = aaBoard(ranks({ list: OWNER }), { classes: WSM, own: true })
+  const open = aaOpenKeys(board, 50)
+  assert.deepEqual(open, [...new Set(aaCantTell(board).map((b) => b.r.key))].sort())
+  assert.ok(open.includes('Quick Buff') && open.includes('Improved Bash'), open.join(', '))
+  // The Can't tell card's "I have it" picks a row's top rank.
+  const picks = Object.fromEntries(aaCantTell(board).map((b) => [b.r.key, b.max]))
+  assert.deepEqual(aaOpenKeys(aaBoard(ranks({ list: OWNER }, picks), { classes: WSM, own: true }), 50), [])
+})
+
+test('aaOpenKeys reads the level: Burst of Power (level 46) opens at 46; an Unbound rank 3 (12/30/50) waits for 50', () => {
+  const fresh = (level: number): string[] => aaOpenKeys(aaBoard(withGranted(rankAasFrom({ spends: [], list: FRESH }, {}), { level, classes: ['ENC', 'WAR'] }), { classes: ['ENC', 'WAR'], own: true }), level)
+  assert.ok(!fresh(45).includes('Burst of Power'))
+  assert.ok(fresh(46).includes('Burst of Power'))
+  assert.ok(fresh(1).includes('Combat Fury'), 'a level-1 AA is open at 1')
+  // Unbound Boon is free and granted rank by rank (12/30/50): at 40 ranks 1-2 are held and rank 3 waits.
+  const clr = (level: number): AaBoardRow | undefined => aaBoard(withGranted(rankAasFrom({ spends: [] }, {}), { level, classes: ['CLR'] }), { classes: ['CLR'], own: true }).find((b) => b.r.key === 'Unbound Boon')
+  const at40 = clr(40)
+  assert.ok(at40 !== undefined)
+  assert.deepEqual([at40.r.rank, at40.buyable, aaNextRankLevel(at40)], [2, true, 50])
+  assert.ok(!aaOpenKeys([at40], 40).includes('Unbound Boon'))
+  assert.ok(aaOpenKeys([at40], 50).includes('Unbound Boon'))
+  assert.ok(aaOpenKeys([at40], null).includes('Unbound Boon'), 'no level known rules nothing out')
 })
 
 test('FRESH CHARACTER: the list says Combat Fury 0, and it is for sale', () => {
@@ -238,6 +263,60 @@ test('A SPELL CAST with no numeral does not prove the AA of the same name; an ac
   assert.deepEqual([row(used, 'Rampage').rank, row(used, 'Rampage').source], [2, 'activated'])
   // A numeral-less cast of an AA no spell shares a name with keeps counting (the engine keeps `Origin`).
   assert.equal(row(ranks({ activations: [cast('Quick Buff')] }), 'Quick Buff').source, 'activated')
+})
+
+/** Every three-class loadout of the sixteen classes (560). */
+const COMBOS: ClassAbbr[][] = CLASS_ABBRS.flatMap((a, i) => CLASS_ABBRS.slice(i + 1).flatMap((b, j) => CLASS_ABBRS.slice(i + j + 2).map((c): ClassAbbr[] => [a, b, c])))
+const tier = (name: string, n: number): AaActivation => ({ ...act(name), rank: n })
+
+test("A SPELL TIER IS NO AA RANK: a Shaman's `Stoicism VI` makes no sixth Stoicism to buy, on any class or loadout (2026-12-05)", () => {
+  // The owner's log: `You begin casting Stoicism IV.` (his Shaman's spell at tier 4); another
+  // Shaman's `Stoicism VIII`. Spell tiers run II to X; the AA is passive and has 5 ranks.
+  assert.equal(COMBOS.length, 560)
+  for (const n of [2, 4, 5, 6, 8, 10]) {
+    // The maxed list prints Stoicism's rank 5 once (`... backward by 50%.`): 5 of 5 on every loadout.
+    const listed = rankAasFrom({ spends: [], list: OWNER, activations: [tier('Stoicism', n)] }, {})
+    const loadouts = n === 6 ? [...CLASS_ABBRS.map((c): ClassAbbr[] => [c]), ...COMBOS] : CLASS_ABBRS.map((c): ClassAbbr[] => [c])
+    for (const classes of loadouts) {
+      const board = aaBoard(withGranted(listed, { level: 50, classes }), { classes, own: true })
+      const b = board.find((x) => x.r.key === 'Stoicism')
+      assert.ok(b !== undefined)
+      assert.deepEqual([b.r.rank, b.max, b.buyable, b.r.source], [5, 5, false, 'list'], `${classes.join('/')}: Stoicism ${String(n)}`)
+      assert.ok(!aaRecommend(board, 50).items.some((i) => i.b.r.key === 'Stoicism'), classes.join('/'))
+    }
+    // With no list, purchase or pick, the cast holds nothing: the spell is not the AA.
+    const bare = row(ranks({ activations: [tier('Stoicism', n)] }, {}, ['SHM', 'WAR', 'MNK']), 'Stoicism')
+    assert.deepEqual([bare.rank, bare.max, bare.source], [0, 5, 'none'], `Stoicism ${String(n)} alone`)
+    // A purchase line still holds what was bought, and the spell's tier does not raise it.
+    const bought = row(ranks({ spends: [spend('Stoicism', 3, T - 5)], activations: [tier('Stoicism', n)] }), 'Stoicism')
+    assert.deepEqual([bought.rank, bought.max, bought.source], [3, 5, 'log'], `Stoicism ${String(n)} after rank 3`)
+  }
+})
+
+test('A SPELL TIER past the AA rank count is the spell (Divine Aura IV, Rampage V); the AA casts Divine Aura I and Rampage II still count', () => {
+  const rampage = AA_ROWS.find((r) => r.name === 'Rampage')?.ranks
+  assert.equal(rampage, 2)
+  const spells = ranks({ activations: [tier('Divine Aura', 4), tier('Rampage', 5)] }, {}, ['CLR', 'ENC', 'WAR'])
+  assert.deepEqual([row(spells, 'Divine Aura').source, row(spells, 'Divine Aura').max], ['none', 1])
+  assert.deepEqual([row(spells, 'Rampage').source, row(spells, 'Rampage').max], ['none', 2])
+  const own = ranks({ activations: [tier('Divine Aura', 1), tier('Rampage', 2)] }, {}, ['CLR', 'WAR'])
+  assert.deepEqual([row(own, 'Divine Aura').rank, row(own, 'Divine Aura').source], [1, 'activated'])
+  assert.deepEqual([row(own, 'Rampage').rank, row(own, 'Rampage').source], [2, 'activated'])
+  // A name no spell shares keeps THE LOG WINS: a numeral past the wiki's count raises the top.
+  const fury = row(ranks({ activations: [tier('Combat Fury', 5)] }), 'Combat Fury')
+  assert.deepEqual([fury.rank, fury.max, fury.source], [5, 5, 'activated'])
+})
+
+test('aaUseCounts: a passive AA a spell shares the name with takes no use line; an activated one only up to its rank count', () => {
+  const at = (name: string): (typeof AA_ROWS)[number] => {
+    const r = AA_ROWS.find((x) => x.name === name)
+    assert.ok(r !== undefined, name)
+    return r
+  }
+  assert.deepEqual([1, 5].map((n) => aaUseCounts(at('Stoicism'), n)), [false, false])
+  assert.deepEqual([1, 2].map((n) => aaUseCounts(at('Divine Aura'), n)), [true, false])
+  assert.deepEqual([2, 3].map((n) => aaUseCounts(at('Rampage'), n)), [true, false])
+  assert.deepEqual([1, 9].map((n) => aaUseCounts(at('Combat Fury'), n)), [true, true])
 })
 
 test('mergeLeveling: a name stays castOnly only when every segment saw it only as a bare cast', () => {

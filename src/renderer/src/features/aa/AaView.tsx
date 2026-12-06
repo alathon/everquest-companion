@@ -305,7 +305,7 @@ function AaView({ onGo, onOpenTradeskill }: AaLinksProps): JSX.Element {
             <AaHeader s={s} />
             <ClassBar s={s} scope={scope} setScope={setScope} maxLevel={maxLevel} setMaxLevel={setMaxLevel} />
             <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap', mb: 1.5 }} useFlexGap>
-              <PointsCard unspent={s.unspent} ownBoard={s.ownBoard} planning={s.planning} />
+              <PointsCard unspent={s.unspent} ownBoard={s.ownBoard} planning={s.planning} character={s.character} level={s.level} known={s.detected.length > 0} />
               <PaceCard />
               <SpendCard recs={recs} unspent={s.unspent} />
               <CantTellCard board={s.ownBoard} setPick={s.setPick} />
