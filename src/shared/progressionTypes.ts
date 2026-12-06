@@ -142,6 +142,9 @@ export interface ProgressionSnap {
   killExpPct?: number[]
   /** the joined line's `expFlag` bits per credited kill, or -1 when no experience line was joined */
   killExpFlag?: number[]
+  /** the mob's level from the latest `/con` of that name in the same zone stay, at most five minutes
+   *  before the kill, per credited kill; -1 when none (engine since 2026-12-05) */
+  killConLevel?: number[]
   /** every distinct credited-kill name, first seen first; never trimmed */
   killNames?: string[]
   /** each `You have completed the Dungeon Crawl and earned reward loot!` */

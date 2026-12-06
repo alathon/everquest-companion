@@ -1183,6 +1183,36 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   part of the reference stretch paid about 14% more per kill for a reason the log does not state.
   Count on the +10% steps; never take the clearest ratio. XP per kill is CAPPED: level 11 in
   Befallen 4 paid exactly 9.36% for five different mobs.
+- **Every log, 2026-12-05** (owner: the Aug 12 - Oct 6 `_2` archive, which holds the first one byte
+  for byte plus 40 KB; Oct 6 - 25; Oct 25 - Nov 20; the live log; the language-strip `.bak` is a copy
+  of Oct 6 - 17. Malkil: Aug 7 - Dec 5. Solo stated kills: one slain and one XP line in the second):
+  - Reference before the first reincarnation (Nov 12 for both): owner 3,951 kills (the app's fold of
+    its segments: 4,353), Malkil 9,543. At player level 25: owner Befallen 3 (Fused) 45, Befallen 4
+    (Refined) 32; Malkil Befallen 50, Befallen 4 (Refined) 248. Neither killed anything in The Lair
+    of the Splitpaw at 25 or 26 before Dec 5.
+  - CROSS-PLAYER XP IS THE SAME: the 104 keys (mob, level, zone) both killed before their first
+    reincarnation give 327 pairs, all at x1.00, none on another step. Race and classes do not change
+    XP per kill; only the penalty does. The app does not use another player's kills (owner's call).
+  - THE ZONE CHANGES XP for one mob level at one player level (conned kills before the first
+    reincarnation): Befallen 4 (Refined) / Befallen 3 (Fused) x1.077 (mob 23 at 24 and 25, mob 25 at
+    25), Befallen 4 / Befallen x1.4 to x1.6. A key without the zone is wrong.
+  - XP DIFFERS BY MOB AT ONE CON LEVEL: Dec 5 in Splitpaw at 25, a Rosch Mas Gnoll con 30 paid 1.505%
+    (twice), a Tesch Mas Gnoll con 30 2.839%; both x1.096 to con 31. A gnoll prisoner, a Lteth Mal
+    Gnoll and a Lteth Mas Gnoll, all con 25, paid 1.724% each.
+  - Same-key agreement (pairs within 0.0015 of x1.000, before the first reincarnation): name key 37%
+    (owner) and 31% (Malkil); on conned kills the con-level key 33% and 38%, the name key 30% and 23%
+    on the same kills. The latest con of the same name in the zone stay within 5 min joins about a
+    third more kills than the con printed just before the kill within 3 min, at the same agreement.
+  - The owner's Dec 5 test (a silent swap from a level-35 loadout to a level-25 one near 22:50; 40
+    solo kills at 25 in Splitpaw to the ding to 26 at 23:13:42): no shared key by name, con level,
+    earlier climbs or Malkil's kills, so nothing measures it. The log's reincarnation lines name Half
+    Elf (Nov 18, rank 1) and never High Elf.
+  - With the earlier climbs in the reference (R2), the Nov 25 climb reads x1.30 from 100 pairs over
+    37 keys (45 over 28 against the time before alone); Nov 12 x1.10 from 29; Nov 18 shares 1 key.
+    Every log folded by the engine with `killConLevel` (as the archives read after a refold): 5,769
+    of 37,842 credited kills carry a con level; Nov 25 x1.30 from 95 pairs over 40 keys, Nov 12 x1.10
+    from 38 over 31 (1 pair on a con-level key; the rest kept by the new cap rule), Nov 18 none. Con
+    keys add few pairs on the steps: conned kills are about a tenth of solo stated kills.
 
 ## Items an NPC hands over for a keyword (2026-12-04, the owner's log)
 

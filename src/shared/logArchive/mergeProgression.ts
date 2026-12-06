@@ -66,6 +66,7 @@ const OPTIONAL_GROUPS: readonly { cols: readonly string[]; cap: number }[] = [
  * The kill columns the Leveling guide added (2026-11-28), aligned with `killTs`: `killName` indexes
  * `killNames`, so the live side's indexes are remapped into the merged table (the archive's names
  * first, the live side's new ones after). A side folded before them reads as -1 per kill.
+ * `killConLevel` (2026-12-05) is joined only when either side has it, -1 for the side without.
  */
 function killExtras(older: ProgressionSnap, newer: ProgressionSnap): Partial<ProgressionSnap> {
   if (older.killName === undefined && newer.killName === undefined) return {}
@@ -76,8 +77,10 @@ function killExtras(older: ProgressionSnap, newer: ProgressionSnap): Partial<Pro
     at.set(n, i)
     return i
   })
-  const side = (s: ProgressionSnap, c: 'killName' | 'killExpPct' | 'killExpFlag'): number[] => s[c] ?? s.killTs.map(() => -1)
+  const side = (s: ProgressionSnap, c: 'killName' | 'killExpPct' | 'killExpFlag' | 'killConLevel'): number[] => s[c] ?? s.killTs.map(() => -1)
+  const con = older.killConLevel === undefined && newer.killConLevel === undefined ? {} : { killConLevel: [...side(older, 'killConLevel'), ...side(newer, 'killConLevel')] }
   return {
+    ...con,
     killName: [...side(older, 'killName'), ...side(newer, 'killName').map((i) => (i >= 0 ? (remap[i] ?? -1) : -1))],
     killExpPct: [...side(older, 'killExpPct'), ...side(newer, 'killExpPct')],
     killExpFlag: [...side(older, 'killExpFlag'), ...side(newer, 'killExpFlag')],
