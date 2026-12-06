@@ -168,6 +168,55 @@ fn memchr_newline(bytes: &[u8]) -> Option<usize> {
     bytes.iter().position(|&b| b == b'\n')
 }
 
+// The checkpoint law's three steps, shared by `tests/checkpoint_resume.rs`, `engined`'s foldsink
+// test and `parity --resume-check`, so the three cannot drift into proving different things.
+
+/// Fold `bytes`, which begin at byte `offset` of the log, with the event seq going on from `seq`,
+/// the way the engine's scan reads a log (`engined::ingest::run`: `TailCore`'s line split, every
+/// line historical). Returns the next seq.
+pub fn feed(fold: &mut Fold, parser: &eqlog::Parser, offset: u64, bytes: &[u8], seq: i64) -> i64 {
+    let mut seq = seq;
+    let mut core = eqlog::tail::TailCore::at(offset);
+    let mut ev = eqlog::event::Ev::new();
+    core.consume(bytes, |line| {
+        if parser.parse_event(line, seq, &mut ev) {
+            let (_json, payload) = ev.done();
+            fold.on_primary(&crate::event::Event::typed(payload), false);
+            seq += 1;
+        }
+    });
+    seq
+}
+
+/// Everything a reader can be served, at the log's own instant: every module's snapshot and
+/// announce cursor, the module parts asked by name (`factionLog/lines`), the combat snapshot and
+/// every fight's own view, the event count and the clock.
+#[must_use]
+pub fn everything(fold: &Fold) -> serde_json::Value {
+    let now = fold.last_ts();
+    let mut out = fold.registry.snapshots();
+    let roster = fold.registry.roster();
+    if let Some(combat) = fold.combat.as_ref() {
+        out["combat"] = combat.snapshot(now, &crate::combat::SnapshotOpts::full(), roster);
+        out["scopes"] = serde_json::Value::Array(combat.walk_scopes(now, roster));
+    }
+    out["cursors"] = serde_json::json!(fold.registry.published_seqs());
+    out["factionLines"] = serde_json::json!(fold.registry.snapshot_of("factionLog/lines"));
+    out["events"] = serde_json::json!(fold.events());
+    out["lastTs"] = serde_json::json!(fold.last_ts());
+    out
+}
+
+/// The landing's go-live, as the engine takes it after a read: the meter set live, then one
+/// wall-clock tick (here 90 s after the last line, so buffs and timers age).
+pub fn go_live(fold: &mut Fold) {
+    let at = fold.last_ts() + 90_000;
+    if let Some(c) = fold.combat.as_mut() {
+        c.set_live();
+    }
+    fold.tick(at);
+}
+
 /// The first path at which two published values differ, with both values cut short: the checkpoint
 /// law's failure message (`tests/checkpoint_resume.rs`, `parity --resume-check`). `None` when equal.
 #[must_use]

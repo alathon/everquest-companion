@@ -16,7 +16,8 @@
 /// The announce cursor — the number that decides whether a renderer re-fetches. Read it before
 /// touching any module's [`EqModule::published_seq`].
 pub mod announce;
-mod checkpoint;
+/// The fold checkpoint: save and restore the whole fold, and the law's shared steps.
+pub mod checkpoint;
 pub use checkpoint::{first_difference, FORMAT as CHECKPOINT_FORMAT};
 pub mod combat;
 /// The client's string table (`dbstr_us.txt`), parsed down to its spell-category namespace — the
@@ -503,7 +504,9 @@ impl Registry {
     /// The projected spell catalog this registry was built with, off the buffs module (empty
     /// without one): the construction input a checkpoint restore hands nested state back.
     pub fn spell_facts(&self) -> spell_facts::SpellFacts {
-        self.buffs().map(|b| b.facts().clone()).unwrap_or_default()
+        self.buffs()
+            .map(|b| b.core.borrow().stats.db.clone())
+            .unwrap_or_default()
     }
 
     /// The registered module that answers the crowd-control pull.

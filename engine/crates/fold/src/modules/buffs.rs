@@ -54,24 +54,15 @@ use std::rc::Rc;
 /// The borrow can never nest: the two modules are adjacent in the wiring order with nothing between
 /// them, neither reaches into the other during a delivery, and each takes the borrow once at the top
 /// of its own `on_event`.
-#[derive(serde::Serialize, serde::Deserialize)]
+/// `Default`: an empty core over no catalog, the placeholder a checkpoint restore reads a skipped
+/// core into before the restoring module takes its own (`persist_state!`).
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct BuffsCore {
     pub anchors: CastAnchors,
     pub stats: SpellStats,
 }
 
 pub type SharedCore = Rc<RefCell<BuffsCore>>;
-
-/// An empty core over no catalog: the placeholder a checkpoint restore reads a skipped core into,
-/// before the restoring module takes its own (`persist_state!`).
-impl Default for BuffsCore {
-    fn default() -> Self {
-        BuffsCore {
-            anchors: CastAnchors::new(),
-            stats: SpellStats::new(SpellFacts::default()),
-        }
-    }
-}
 
 pub fn shared_core(facts: SpellFacts) -> SharedCore {
     Rc::new(RefCell::new(BuffsCore {
@@ -554,12 +545,6 @@ impl BuffsModule {
     #[must_use]
     pub fn overlay_revision(&self) -> u64 {
         self.mining.borrow().revision()
-    }
-
-    /// The projected spell catalog this module was built with (`Registry::spell_facts`).
-    #[must_use]
-    pub fn facts(&self) -> &SpellFacts {
-        &self.facts
     }
 
     /// The miner, for the module that serves it (`buffs_overlay.rs`).

@@ -175,7 +175,8 @@ pub struct Estimate {
     pub source: Option<EstimatorSource>,
 }
 
-#[derive(serde::Serialize, serde::Deserialize)]
+/// `Default` is `new` over the empty catalog (every other field starts empty).
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct SpellStats {
     /// The projected spell catalog — the authoritative prior. An EMPTY one means no catalog at all.
     pub db: SpellFacts,

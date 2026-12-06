@@ -16,9 +16,8 @@
 use std::collections::HashSet;
 use std::path::PathBuf;
 
-use eqlog::tail::TailCore;
-use fold::combat::{CombatEngine, SnapshotOpts};
-use fold::event::Event;
+use fold::checkpoint::{everything, feed, go_live};
+use fold::combat::CombatEngine;
 use fold::{ClusterDeps, Fold};
 use serde_json::{json, Value};
 
@@ -60,43 +59,6 @@ fn world(parser: &eqlog::Parser) -> Fold {
     engine.reset();
     engine.set_player_name(CHARACTER);
     Fold::new(fold::registered(deps), launch_ms).with_combat(engine)
-}
-
-/// Fold `bytes` from `offset` with `seq` continuing, as the engine's scan does; returns the next seq.
-fn feed(fold: &mut Fold, parser: &eqlog::Parser, offset: u64, bytes: &[u8], mut seq: i64) -> i64 {
-    let mut core = TailCore::at(offset);
-    let mut ev = eqlog::event::Ev::new();
-    core.consume(bytes, |line| {
-        if parser.parse_event(line, seq, &mut ev) {
-            let (_json, payload) = ev.done();
-            fold.on_primary(&Event::typed(payload), false);
-            seq += 1;
-        }
-    });
-    seq
-}
-
-/// Everything a reader can be served, at the log's own instant.
-fn everything(fold: &Fold) -> Value {
-    let now = fold.last_ts();
-    let mut out = fold.registry.snapshots();
-    let roster = fold.registry.roster();
-    let combat = fold.combat.as_ref().expect("the engine");
-    out["combat"] = combat.snapshot(now, &SnapshotOpts::full(), roster);
-    out["scopes"] = Value::Array(combat.walk_scopes(now, roster));
-    out["cursors"] = json!(fold.registry.published_seqs());
-    out["events"] = json!(fold.events());
-    out["lastTs"] = json!(fold.last_ts());
-    out
-}
-
-/// The go-live both worlds take after the last line: one tick, the meter set live.
-fn go_live(fold: &mut Fold) {
-    let at = fold.last_ts() + 90_000;
-    if let Some(c) = fold.combat.as_mut() {
-        c.set_live();
-    }
-    fold.tick(at);
 }
 
 fn assert_same(full: &Value, resumed: &Value, what: &str) {
@@ -230,10 +192,13 @@ fn fixture(name: &str) -> Vec<u8> {
 
 macro_rules! law {
     ($name:ident, $file:literal) => {
+        law!($name, $file, 10);
+    };
+    ($name:ident, $file:literal, $min_cuts:literal) => {
         #[test]
         fn $name() {
             let cuts = resumes_equal_the_full_read(&fixture($file));
-            assert!(cuts >= 10, "{cuts} cut points");
+            assert!(cuts >= $min_cuts, "{cuts} cut points");
         }
     };
 }
@@ -270,6 +235,14 @@ law!(a_crawl_log_resumes_exactly, "dc-sebilis-guard-kills.log");
 law!(the_faction_log_resumes_exactly, "faction-log.log");
 law!(the_bind_point_log_resumes_exactly, "bind-point.log");
 law!(the_epoch_wipe_log_resumes_exactly, "epoch-beta-wipe.log");
+// The buffs core's `level` (the caster level a level-formula duration is read at): four lines, a
+// ding, a cast, the landing, the wear-off, so every line end is a cut, one between the ding and
+// the landing among them.
+law!(
+    a_level_formula_buff_log_resumes_exactly,
+    "kilva-skin-level.log",
+    5
+);
 
 /// A checkpoint with a part missing or out of order, another format or another codec is refused,
 /// never half-taken silently. The header is the first line, and it names the codec.

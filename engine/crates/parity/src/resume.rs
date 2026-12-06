@@ -20,6 +20,7 @@ use std::path::Path;
 use std::process::ExitCode;
 use std::time::Instant;
 
+use fold::checkpoint::{everything, feed, go_live};
 use serde_json::{json, Value};
 
 /// What the run was handed.
@@ -46,44 +47,6 @@ fn cut_at(bytes: &[u8], pct: f64) -> usize {
         .iter()
         .rposition(|&b| b == b'\n')
         .map_or(0, |i| i + 1)
-}
-
-/// Fold `bytes` from `offset`, seq continuing, as the engine's scan splits them.
-fn feed(fold: &mut fold::Fold, parser: &eqlog::Parser, offset: u64, bytes: &[u8], seq: i64) -> i64 {
-    let mut seq = seq;
-    let mut core = eqlog::tail::TailCore::at(offset);
-    let mut ev = eqlog::event::Ev::new();
-    core.consume(bytes, |line| {
-        if parser.parse_event(line, seq, &mut ev) {
-            let (_json, payload) = ev.done();
-            fold.on_primary(&fold::event::Event::typed(payload), false);
-            seq += 1;
-        }
-    });
-    seq
-}
-
-/// Everything a reader can be served, at the log's own instant.
-fn everything(fold: &fold::Fold) -> Value {
-    let now = fold.last_ts();
-    let mut out = fold.registry.snapshots();
-    let roster = fold.registry.roster();
-    if let Some(combat) = fold.combat.as_ref() {
-        out["combat"] = combat.snapshot(now, &fold::combat::SnapshotOpts::full(), roster);
-        out["scopes"] = Value::Array(combat.walk_scopes(now, roster));
-    }
-    out["cursors"] = json!(fold.registry.published_seqs());
-    out["events"] = json!(fold.events());
-    out
-}
-
-/// The landing's go-live: the meter set live, one tick.
-fn go_live(fold: &mut fold::Fold) {
-    let at = fold.last_ts() + 90_000;
-    if let Some(c) = fold.combat.as_mut() {
-        c.set_live();
-    }
-    fold.tick(at);
 }
 
 /// Bytes per part, largest first.
