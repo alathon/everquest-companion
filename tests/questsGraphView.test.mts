@@ -192,9 +192,10 @@ test('From your log: the mark and its source, or what the log cannot see', () =>
   assert.equal(questNodeLog(at('g:Priests of Life:Warmly'), undefined).text, 'Read from your faction dump (type /outputfile faction in game), or tick it yourself')
   assert.equal(questNodeLog({ kind: 'item', item: 'Glowing Sword Hilt', state: 'todo', have: 0 }, undefined).text, 'Nothing yet')
   assert.equal(questNodeLog({ kind: 'talk', state: 'todo', have: 0 }, undefined).text, 'Not tracked from the log: tick it yourself')
-  // a kill (Xicotl's, which yields the hilt, too) is proved by its credit or its corpse's loot (questsKillEvidence.test.mts)
+  // a kill is proved by its credit or its corpse's loot (questsKillEvidence.test.mts); a kill for an item (Xicotl's,
+  // which yields the hilt) by the item (owner, 2026-12-06: "you can't use an item you auto sold or auto destroyed")
   const kill = "Your kill, your pet's, or loot from its corpse marks it done (seen in your log); or tick it yourself"
-  assert.equal(questNodeLog(at('i:glowing sword hilt'), undefined).text, kill)
+  assert.equal(questNodeLog(at('i:glowing sword hilt'), undefined).text, 'Done once Glowing Sword Hilt is in your inventory export, or once the step it goes into is done; or tick it yourself')
   assert.equal(questNodeLog({ kind: 'kill', state: 'todo', have: 0 }, undefined).text, kill)
 })
 

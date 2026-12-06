@@ -89,7 +89,8 @@ function graph(ev: QuestEvidence, o: { since?: number; ticks?: Record<string, bo
 test('the reported case: with no kill row and its loot not held, the kill step is todo; its loot held, it is done', () => {
   const none = graph(evidence({}))
   assert.equal(must(none.byKey, KILL).state, 'todo')
-  assert.equal(questNodeLog(must(none.byKey, KILL), undefined).text, "Your kill, your pet's, or loot from its corpse marks it done (seen in your log); or tick it yourself")
+  // owner, 2026-12-06: the scythe is the point of the kill, so the scythe marks it
+  assert.equal(questNodeLog(must(none.byKey, KILL), undefined).text, 'Done once Pestilence Scythe is in your inventory export, or once the step it goes into is done; or tick it yourself')
   const g = graph(evidence({ held: { 'pestilence scythe': 1 } }))
   assert.equal(must(g.byKey, 'i:pestilence scythe').state, 'held')
   assert.equal(must(g.byKey, KILL).why, 'loot', 'the owner, 2026-12-05: a held loot no longer waits on a kill row')
@@ -105,33 +106,52 @@ test('loot from the NPC corpse marks its kill step done, as log evidence', () =>
   assert.equal(line.ts, LOOTED + 1_000)
 })
 
+// The scythe held: the kill for it is done, and the log's kill speaks first (it has a time). Without the scythe the kill
+// stays to do, kept as evidence (owner, 2026-12-06: "Yes, you can't use an item you auto sold or auto destroyed").
+const SCYTHE = { 'pestilence scythe': 1 }
+
 test("a bound pet's credited kill marks the kill step done, and says it was the pet's", () => {
-  const n = must(graph(evidence({ kills: petKills })).byKey, KILL)
+  const n = must(graph(evidence({ kills: petKills, held: SCYTHE })).byKey, KILL)
   assert.equal(n.state, 'done')
   assert.equal(n.why, 'kill')
   assert.equal(questNodeLog(n, undefined).text, 'Killed by your pet (seen in your log)')
-  const own = must(graph(evidence({ kills: { ...petKills, killCredit: [0, 0] } })).byKey, KILL)
+  const own = must(graph(evidence({ kills: { ...petKills, killCredit: [0, 0] }, held: SCYTHE })).byKey, KILL)
   assert.equal(questNodeLog(own, undefined).text, 'Killed by you (seen in your log)')
 })
 
+test('a kill for its loot that the log shows, the loot not held: still to do, the kill said but not marked', () => {
+  const n = must(graph(evidence({ kills: petKills })).byKey, KILL)
+  assert.equal(n.state, 'todo')
+  assert.equal(n.why, undefined)
+  assert.deepEqual(questNodeLog(n, undefined), {
+    tone: 'dim',
+    text: 'Killed by your pet (seen in your log), but Pestilence Scythe is not in your inventory export: done once it is, or once the step it goes into is done',
+    ts: SLAIN
+  })
+})
+
 test('the credited kill speaks before the corpse when both are there', () => {
-  assert.equal(must(graph(evidence({ loot: corpseLoot, kills: petKills })).byKey, KILL).why, 'kill')
+  assert.equal(must(graph(evidence({ loot: corpseLoot, kills: petKills, held: SCYTHE })).byKey, KILL).why, 'kill')
 })
 
 test('Start over: a kill or a loot from before it does not count; a hand mark of not done wins', () => {
-  const ev = evidence({ loot: corpseLoot, kills: petKills })
-  assert.equal(must(graph(ev, { since: LOOTED + 5_000 }).byKey, KILL).state, 'todo')
+  const ev = evidence({ loot: corpseLoot, kills: petKills, held: SCYTHE })
+  assert.equal(must(graph(ev, { since: LOOTED + 5_000 }).byKey, KILL).why, 'loot', 'the kill from before it is not counted; the scythe held still is')
   assert.equal(must(graph(ev, { since: LOOTED }).byKey, KILL).why, 'corpse', 'the newer loot still counts')
   assert.equal(must(graph(ev, { ticks: { [`${Q}|${KILL}`]: false } }).byKey, KILL).state, 'todo')
 })
 
-test('another NPC dying ticks nothing; a kill step that yields an item reads held first, its corpse after', () => {
+test('another NPC dying ticks nothing; a kill step that yields an item reads held, its corpse alone does not do it', () => {
   const other = evidence({ loot: [{ ts: LOOTED, item: 'Bone Chips', source: 'a ghoul cavalier' }], kills: { killTs: [SLAIN], killCredit: [0], killName: [0], killNames: ['a ghoul cavalier'] } })
   assert.equal(must(graph(other).byKey, KILL).state, 'todo')
   const inte = 'i:soul of the virtuous'
   const looted = [{ ts: LOOTED, item: 'Bone Chips', source: 'Inte Akera' }]
   assert.equal(must(graph(evidence({ loot: looted, held: { 'soul of the virtuous': 1 } })).byKey, inte).why, 'held')
-  assert.equal(must(graph(evidence({ loot: looted })).byKey, inte).why, 'corpse')
+  // owner, 2026-12-06: the soul is the point, so its NPC's corpse alone leaves the step to do, the kill said
+  const corpse = must(graph(evidence({ loot: looted })).byKey, inte)
+  assert.equal(corpse.state, 'todo')
+  assert.equal(corpse.evidence?.killedBy, 'corpse')
+  assert.match(questNodeLog(corpse, undefined).text, /^Killed: you looted Bone Chips from Inte Akera's corpse \(seen in your log\), but Soul of the Virtuous is not in your inventory export/)
 })
 
 test('a built graph stands for new evidence only while its kill NPCs read the same', () => {

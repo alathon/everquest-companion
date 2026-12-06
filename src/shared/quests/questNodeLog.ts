@@ -85,21 +85,47 @@ const BY_WHY: Record<QuestNodeWhy, (n: LogNode) => QuestNodeLogLine> = {
   })
 }
 
+/**
+ * A kill for an item that the log shows killed, without the item (questState.ts `killStepVerdict`, owner 2026-12-06: "you
+ * can't use an item you auto sold or auto destroyed"): the kill is said, not marked.
+ */
+function killedLine(n: LogNode): QuestNodeLogLine {
+  const e = n.evidence ?? {}
+  const seen = e.killedBy === 'corpse' ? `Killed: you looted ${e.item ?? 'an item'} from ${e.npc ?? 'its'}'s corpse` : `Killed by ${e.source === 'pet' ? 'your pet' : 'you'}`
+  const wants = e.wants ?? n.item ?? 'its loot'
+  const are = wants.includes(' and ') ? 'are' : 'is'
+  return { tone: 'dim', text: `${seen} (seen in your log), but ${wants} ${are} not in your inventory export: done once ${are === 'are' ? 'they are' : 'it is'}, or once the step it goes into is done`, ...(e.ts ? { ts: e.ts } : {}) }
+}
+
 /** The "From your log" line for a node; `tick` is its stored tick, if any. */
 export function questNodeLog(n: LogNode, tick: boolean | undefined): QuestNodeLogLine {
   if (tick === true) return BY_WHY.tick(n)
   if (tick === false) return { tone: 'dim', text: 'You marked this not done, so the log mark is set aside' }
+  if (n.why !== undefined && n.why !== 'kids') return BY_WHY[n.why](n)
+  if (n.evidence?.killedBy !== undefined && n.state !== 'done' && n.state !== 'held') return killedLine(n)
   if (n.why !== undefined) return BY_WHY[n.why](n)
+  return unmarkedLine(n)
+}
+
+/** What marks a kill step: for an item (questState.ts `questKillWants`, owner 2026-12-06) the item, not the kill. */
+function killHowLine(n: LogNode): QuestNodeLogLine {
+  const wants = n.evidence?.wants
+  if (wants !== undefined) return { tone: 'dim', text: `Done once ${wants} ${wants.includes(' and ') ? 'are' : 'is'} in your inventory export, or once the step it goes into is done; or tick it yourself` }
+  return { tone: 'dim', text: "Your kill, your pet's, or loot from its corpse marks it done (seen in your log); or tick it yourself" }
+}
+
+/** A node no mark stands on: what would mark it. */
+function unmarkedLine(n: LogNode): QuestNodeLogLine {
   if (n.kind === 'gate' && n.faction === undefined) return { tone: 'dim', text: 'The page names no faction: tick it when you have the standing' }
   if (n.kind === 'gate' && n.evidence?.con !== undefined) return { tone: 'dim', text: questConLine(n.evidence.con, n.standing) }
   if (n.kind === 'gate') return { tone: 'dim', text: 'Read from your faction dump (type /outputfile faction in game), or tick it yourself' }
   return markHint(n)
 }
 
-/** A node the log has not marked: what would mark it, or that nothing can. */
+/** A node the log has not marked, past the gates: what would mark it, or that nothing can. */
 function markHint(n: LogNode): QuestNodeLogLine {
   if (questNodeReads(n) !== undefined) return { tone: 'dim', text: "Ticks itself when your log shows the item's text: right-click it in game" }
-  if (n.kind === 'kill') return { tone: 'dim', text: 'Your kill, your pet\'s, or loot from its corpse marks it done (seen in your log); or tick it yourself' }
+  if (n.kind === 'kill') return killHowLine(n)
   if (questTalkTracked(n)) return { tone: 'dim', text: `Ticks itself when ${n.npc ?? 'the NPC'} answers you in game (seen in your log); or tick it yourself` }
   if (UNTRACKED.has(n.kind)) return { tone: 'dim', text: 'Not tracked from the log: tick it yourself' }
   return { tone: 'dim', text: 'Nothing yet' }

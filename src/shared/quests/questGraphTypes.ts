@@ -50,6 +50,11 @@ export interface QuestNodeEvidence {
   con?: QuestCon
   /** a gate: a /con of its NPC set aside, taken before the log last showed the faction move (questFactionCon.ts) */
   oldCon?: QuestCon
+  /** a kill for an item, still to do: the log's kill ('kill': `source` says you or pet) or corpse loot ('corpse') that
+   *  was seen without the item (questState.ts `questKillWants`, owner 2026-12-06) */
+  killedBy?: 'kill' | 'corpse'
+  /** a kill for an item, still to do: the items it is for, not yet had, "X and Y" */
+  wants?: string
 }
 
 /** How a leaf item is got where the node's zone came from. */
