@@ -107,15 +107,18 @@ pub fn read_key(text: &str) -> String {
     out
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 struct ReadRow {
     ts: i64,
     item: String,
 }
 
+#[derive(Serialize, Deserialize)]
 pub struct QuestReadsModule {
     /// Oldest read first.
     rows: Vec<ReadRow>,
+    /// The embedded read texts: from the binary, never from a checkpoint (`persist_state!` keeps it).
+    #[serde(skip, default = "known")]
     known: &'static Known,
     seq: i64,
     announce: crate::announce::Announce,
@@ -157,6 +160,8 @@ impl EqModule for QuestReadsModule {
     fn id(&self) -> &'static str {
         "questReads"
     }
+
+    crate::persist_state!(keep: [known], shared: []);
 
     fn reset(&mut self) {
         self.rows.clear();
