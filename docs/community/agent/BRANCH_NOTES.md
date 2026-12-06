@@ -1064,6 +1064,33 @@ Traps
 - `MobFacts.race` is now '' for a yielded mob, so nothing downstream can show "Dragon" for it;
   matchMob, hitsOf, strictMatcher and the map shading read the facts and needed no change.
 
+## Class detection: what is not class evidence (2026-12-05, branch `malkil-audit-messages-1205`; requirements/class-detection.md)
+
+- Not evidence (engine `combo/evidence.rs`): a cast an AA may have printed (`aa_may_have_cast`), and a zone
+  port (`is_zone_port`: one effect, `Teleport group to ... in <zone>`; Druid rings and circles, Wizard gates
+  and portals, Alter Plane). Ports are cast from the Rituals tab on every loadout (owner 2026-12-04, K1) and
+  by the Port Ring. Left out of `spell_class_index` itself, so `cast_candidates` finds nothing for them.
+- Measured: Malkil (RNG/WIZ/MAG) cast Ring of Lavastorm right after "You must be in a resting state to use
+  the Port Ring." and 12 Druid circles; those alone opened a WIZ/MAG/DRU stretch after a RNG/WIZ/MAG /who.
+  The owner (WAR/MNK/SHM) casts gates, rings and North Karana Portal; they made 4 stretches over-determined.
+- TRAP, open: other Rituals-tab utility spells (illusions, invisibility, levitation) still count. With the
+  ports gone, one of Malkil's low-level stretches between /who rows reads MAG/ENC from Illusion: Dark Elf and
+  Invisibility Versus Undead where the /who rows say WIZ/MAG. Which spells the tab carries is the owner's to say.
+
+## Observed-messages miner: what is never a spell message (2026-12-05, branch `malkil-audit-messages-1205`; requirements/buff-tracking.md)
+
+- `spell_facts.rs never_a_spell_message`: faction standing lines, the client's item focus family (eqstr
+  1230-1238 and 12444, `Your <item> flickers with a pale light.` ...; not 422 `begins to glow`, which spells
+  print), weapon will, a rune absorbing a damage shield, forage, eating, expedition and adventure notices,
+  stance change, stun resists, and a fade naming its own spell. Read by `looks_landing_message` (intake) and
+  `MessageOverlayMiner::aggregate` (the served view), so the committed baseline's rows and saved buckets are
+  hidden without being removed: a bucket is only replaced whole (the state writer's premise, "No rewrite at
+  launch"). `buffFade` (`Your X spell has worn off[ of Y].`) is no longer fed to the miner.
+- Why the anchor rule did not keep them out: it needs one distinct spell in the 6 s window, and a nuker
+  repeating one spell always has one. Malkil's six faction lines read as Mana Shock's landing 447 times each.
+- Open: a landing the catalog already names for another spell (a group-mate's "<mob> is rent by a savage
+  maw.") is still filed under your nuke and served "contradicts wiki" (~1,260 rows on Malkil's log).
+
 ## Roster classes from /who (was roster-who-classes)
 
 - `roster_who.rs` reads `/who` rows from `unknown` events via `ev.raw()` and joins them to
