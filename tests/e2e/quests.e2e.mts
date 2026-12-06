@@ -19,7 +19,8 @@
  * Quest row naming its final reward (questSortSteps.mts), the quest page's quiet Wiki guide link opening the
  * page's text under its credit line in the side panel beside the graph, its quest links and Back
  * (questWikiGuideSteps.mts), a misspelt item's node showing our record's name under its old key and a
- * "Spell: X" name carrying the spell card (questShownNameSteps.mts). What
+ * "Spell: X" name carrying the spell card (questShownNameSteps.mts), a kill dropping two items drawn as a node per
+ * item with the "One step per source" chip combining them, kept across a relaunch (questYieldSplitSteps.mts). What
  * the folds compute (browse order, graph layout, step states) is unit-tested in tests/*.test.mts.
  *
  * Quest and item names come from the committed quest data (Zimel's Blades (SoulFire)); the loot
@@ -45,6 +46,7 @@ import { stepGateName } from './questGateNameSteps.mjs'
 import { stepFocusBlock } from './questFocusSteps.mjs'
 import { stepWikiGuide } from './questWikiGuideSteps.mjs'
 import { stepScrollSpell, stepShownName } from './questShownNameSteps.mjs'
+import { stepYieldSplit, stepYieldSplitKept } from './questYieldSplitSteps.mjs'
 
 const ROW = '[data-testid="quests-row"]'
 const TICK_KEY = 'i:spider venom sac'
@@ -432,6 +434,8 @@ async function main(): Promise<void> {
       // last: it sets the page's viewport to the default window size (questPlanTidySteps.mts)
       await stepPlanTidy(page)
       await stepNextHover(page)
+      // last: it leaves "One step per source" on for the relaunch (questYieldSplitSteps.mts)
+      await stepYieldSplit(page)
       if (failures.length) await dumpArtifacts(page, 'quests-FAIL')
     } finally {
       await first.close()
@@ -440,6 +444,7 @@ async function main(): Promise<void> {
     try {
       page = await mainWindow(second.app)
       await stepRelaunch(page)
+      await stepYieldSplitKept(page)
       if (failures.length) await dumpArtifacts(page, 'quests-FAIL-relaunch')
     } finally {
       await second.close()
