@@ -1,27 +1,31 @@
-// pets/PetExaltationsData.ts: the Exaltations section's inputs: the pet items (Best gear's picks or
-// what the pet wears), their sockets from your inventory dump (the pet's own items left out while it
+// pets/PetExaltationsData.ts: the Exaltations section's inputs: the pet items (what the pet wears,
+// from its `/pet inventory check`; Best gear's picks only while there is no check), Best gear's picks
+// not on the pet yet as their own list (owner, 2026-12-06: the section "seems to show the items that
+// are RECOMMENDED and not the items that are on the pet"), their sockets from your inventory dump (the pet's own items left out while it
 // is a socket readout's, usePets `carry`), the exaltations you own, the worn
 // and proc effects' spells (one lookup per name, kept for the session; the procs rank by what they
 // do, shared/pets/petProcWorth.ts), the advice and the Proc Exaltations to go get. Every derivation
 // is in shared/pets/petExalt*.ts. Best gear's proc swap list reads the same worth (`useProcWorth`).
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { petSlotCount } from '@shared/pets/petFacts'
 import { gearByKey } from '@shared/pets/petPlan'
-import { exaltPicks, ownedGems, petExaltItems, type ExaltView, type OwnedGem, type PetExaltItem } from '@shared/pets/petExalt'
+import { ownedGems, petExaltItems, picksToGive, type OwnedGem, type PetExaltItem } from '@shared/pets/petExalt'
 import { procAdvice, type AdviceContext, type ProcAdvice } from '@shared/pets/petExaltAdvice'
 import { placedOfItems, wornAdvice, wornGemRows, wornSpellNames, type WornAdvice, type WornContext, type WornGemRow } from '@shared/pets/petExaltWorn'
 import { procSpellNames, procWish, procWishCandidates, type ProcWish } from '@shared/pets/petExaltWish'
 import { procScale, procWorthOf, type ProcScale, type ProcSpell, type ProcWorthOf } from '@shared/pets/petProcWorth'
 import type { Placed } from '@shared/pets/petScore'
-import { useRawPref } from '../combat/useCombatPrefs'
 import { useEraHidden, useGearIndex } from '../gear/gearData'
+import { usePetPlan } from './usePetPlan'
 import type { PetsData } from './usePets'
 
 export interface PetExaltData {
-  view: ExaltView
-  setView: (v: ExaltView) => void
+  /** the items the advice reads: what the pet wears, or Best gear's picks while there is no check */
   items: PetExaltItem[]
+  /** true when `items` is what the pet wears (a check exists) */
+  onPet: boolean
+  /** Best gear's picks that are not on the pet: the recommendations, shown apart */
+  recommended: PetExaltItem[]
   gems: OwnedGem[]
   procs: ProcAdvice[]
   worn: WornAdvice[]
@@ -31,12 +35,6 @@ export interface PetExaltData {
   ac: AdviceContext
   /** what each proc does for the pet */
   worthOf: ProcWorthOf
-}
-
-/** Which pet items the section shows, remembered: Best gear's (the default) or what the pet wears. */
-function useExaltView(): [ExaltView, (v: ExaltView) => void] {
-  const [raw, setRaw] = useRawPref('eq.pets.exaltView')
-  return [raw === 'now' ? 'now' : 'best', (v) => setRaw(v)]
 }
 
 /** Spell facts by name, kept for the session: a spell's lines never change while the app runs. */
@@ -82,17 +80,15 @@ export function usePetProcScale(d: PetsData, placed: readonly Placed[]): ProcSca
 }
 
 export function usePetExalt(d: PetsData): PetExaltData {
-  const [view, setView] = useExaltView()
   const index = useGearIndex()
   const byKey = useMemo(() => gearByKey(index.rows), [index.rows])
   const carry = d.carry
   const gems = useMemo(() => ownedGems(carry, byKey), [carry, byKey])
   const { ctx, rule, petLevel } = d.setup
-  const slots = petSlotCount(d.mine)
-  const items = useMemo(() => {
-    const picks = exaltPicks({ worn: d.worn, storage: d.storage, rule, includeWorn: d.includeWorn, slots, mode: d.mode, ctx }, view)
-    return petExaltItems(picks, carry, gems)
-  }, [d.worn, d.storage, rule, d.includeWorn, slots, d.mode, ctx, view, carry, gems])
+  const plan = usePetPlan(d)
+  const onPet = d.gear !== null
+  const items = useMemo(() => petExaltItems(onPet ? plan.current : plan.picks, carry, gems), [onPet, plan, carry, gems])
+  const recommended = useMemo(() => petExaltItems(picksToGive(plan.picks), carry, gems), [plan, carry, gems])
   const ac = useMemo<AdviceContext>(() => ({ petLevel, rule, dualWield: ctx.dw > 0 }), [petLevel, rule, ctx.dw])
   const placed = useMemo(() => placedOfItems(items), [items])
   const { eraHidden } = useEraHidden()
@@ -109,5 +105,5 @@ export function usePetExalt(d: PetsData): PetExaltData {
   const wc = useMemo<WornContext>(() => ({ ...ac, effectsOf, mode: d.mode, ctx, placed }), [ac, effectsOf, d.mode, ctx, placed])
   const worn = useMemo(() => wornAdvice(items, gems, wc), [items, gems, wc])
   const wornGems = useMemo(() => wornGemRows(items, gems, wc), [items, gems, wc])
-  return { view, setView, items, gems, procs, worn, wornGems, wish, ac, worthOf }
+  return { items, onPet, recommended, gems, procs, worn, wornGems, wish, ac, worthOf }
 }

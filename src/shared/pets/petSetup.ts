@@ -133,10 +133,14 @@ export function petCheckStale(gear: PetGearRead | null, now: number): boolean {
   return gear !== null && now - gear.ts > PET_CHECK_STALE_MS
 }
 
-/** The newer of the stored check and the log's: the log can lose an old check to an archive. */
+/**
+ * The newer of the stored check and the log's: the log can lose an old check to an archive. The same
+ * check in both answers the stored one, which keeps its identity while the character module's every
+ * zone or /loc hands over a fresh copy of the same check (the Pets tab would climb its plan again).
+ */
 export function newerPetGear(stored: PetGearRead | null, live: PetGearRead | null | undefined): PetGearRead | null {
   if (live == null) return stored
-  if (stored === null || live.ts >= stored.ts) return live
+  if (stored === null || live.ts > stored.ts) return live
   return stored
 }
 

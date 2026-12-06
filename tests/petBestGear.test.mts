@@ -144,3 +144,23 @@ test("CLEAVE (the owner's storage): the Wu set stays first, the best Fangol set 
   assert.ok(wu.next > fangol.next && wu.next < fangol.next * 1.03, `Wu set ${String(wu.next)}, Fangol set ${String(fangol.next)}`)
   assert.ok(fangol.next > wu.now, "both beat the pet's gear")
 })
+
+// PT7 (owner's screenshot of Malkil's Earthshaker +9, 2026-12-06): Base Dmg 70, Delay 70, Ratio 1,
+// Strength 15, Stamina 15, SV Void 9, no DEX line. The pet score reads the same numbers, so the
+// audit's hits topping at 154 where the score said about 167 are not the item: every Earthshaker
+// swing in his logs (Aug 26 to Oct 7) came before the 2026-10-13 change to pet weapons the score's
+// formula is from. After it the formula fits his air pets (Greater Conjuration X, fist 42): Dagas +10
+// (22/21) tops at 2 x (42 + 1.048 x 28) + bonus 18 to 21 = 161 to 164, seen 160 to 164.
+test("EARTHSHAKER +9 MATCHES ITS ITEM WINDOW: DMG 70, delay 70, ratio 1, STR and STA 15, DEX gone, SV Void 9", () => {
+  const es = petWornRows({ ts: 1, items: [{ slot: 'Primary', name: 'Earthshaker +9' }] }, byKey)[0].candidate!.row
+  assert.equal(es.stats.DMG, 70)
+  assert.equal(es.stats.DELAY, 70)
+  assert.equal(es.stats.STR, 15)
+  assert.equal(es.stats.STA, 15)
+  assert.equal(es.stats.DEX ?? 0, 0)
+  assert.equal(es.stats.SV_VOID, 9)
+  const air = petSetup(['magAir'], ['MAG'] as never[], 50, { rankOf: () => undefined, casts: [{ name: 'Greater Conjuration: Air X', ts: 1 }] })
+  assert.equal(air.ctx.baseHit, 42)
+  const dagas = petWornRows({ ts: 1, items: [{ slot: 'Primary', name: 'Dagas +10' }] }, byKey)[0].candidate!.row
+  assert.equal(Math.round(2 * (42 + (dagas.stats.DMG! / dagas.stats.DELAY!) * 28)), 143, "Dagas +10's doubled hit before the bonus: 143 + 18 to 21 is the 160 to 164 seen")
+})

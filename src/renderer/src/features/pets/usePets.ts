@@ -124,6 +124,17 @@ const NO_CASTS: readonly PetSpellCast[] = []
 /** Your pet summon casts, newest first (engine `pet_summons.rs`): the pet you run and its rank. */
 const petCastsOf = (who: CharacterSnap | null): readonly PetSpellCast[] => who?.petSpells ?? NO_CASTS
 
+/**
+ * The casts as one array while their names and times stay the same: every character snapshot (a zone,
+ * a /loc) is a fresh copy, and a new array would set up the pets and climb Best gear's plan again.
+ */
+function useCasts(who: CharacterSnap | null): readonly PetSpellCast[] {
+  const casts = petCastsOf(who)
+  const key = casts.map((c) => `${c.name}@${String(c.ts)}`).join('|')
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the key is the content
+  return useMemo(() => casts, [key])
+}
+
 /** The export's time, or null when there is none or it does not parse. */
 function exportTime(sheet: CharacterSheet | null): number | null {
   const t = sheet ? Date.parse(sheet.loadedAt) : NaN
@@ -176,8 +187,8 @@ export function usePets(): PetsData {
 
   const [typesRaw, setTypesRaw] = useRawPref('eq.pets.types')
   const picked = useMemo(() => sanitizePetTypes(parse(typesRaw)), [typesRaw])
-  const casts = petCastsOf(who)
-  const types = picked ?? defaultPetTypes(mine, level, casts)
+  const casts = useCasts(who)
+  const types = useMemo(() => picked ?? defaultPetTypes(mine, level, casts), [picked, mine, level, casts])
   const typesKey = types.join(',')
   const rankOf = useCallback((spell: string) => observedRankRow(ranks, spell)?.rank, [ranks])
   const [measuredDw, setMeasuredDw] = useBoolPref('eq.pets.measuredDw', false)
@@ -185,29 +196,17 @@ export function usePets(): PetsData {
   const worn = useWorn(rows, setup.petLevel, who, gear)
   const [tank, setTank] = useBoolPref('eq.pets.tankMode', false)
   const [includeWorn, setIncludeWorn] = useBoolPref('eq.pets.includeWorn', false)
-  return {
-    character: who?.character?.name ?? null,
-    pets,
-    level,
-    mine,
-    mineSince: loadoutSince(combo),
-    rankOf,
-    gear,
-    sockets,
-    worn,
-    storage,
-    gems,
-    carry,
-    dumpAt: sheet?.loadedAt ?? null,
-    ready: sheetReady && index.ready,
-    types,
-    setTypes: (ids) => setTypesRaw(JSON.stringify(ids)),
-    setup,
-    mode: tank ? 'tank' : 'damage',
-    setMode: (m) => setTank(m === 'tank'),
-    includeWorn,
-    setIncludeWorn,
-    measuredDw,
-    setMeasuredDw
-  }
+  const setTypes = useCallback((ids: PetFamilyId[]) => setTypesRaw(JSON.stringify(ids)), [setTypesRaw])
+  const setMode = useCallback((m: PetMode) => setTank(m === 'tank'), [setTank])
+  const character = who?.character?.name ?? null
+  const mineSince = loadoutSince(combo)
+  const dumpAt = sheet?.loadedAt ?? null
+  const ready = sheetReady && index.ready
+  const mode: PetMode = tank ? 'tank' : 'damage'
+  // One object while nothing in it changed: the Pet Den's sections are memoized on it, so a section
+  // switch re-renders only the section coming into view (PetsView `Kept`).
+  return useMemo(
+    () => ({ character, pets, level, mine, mineSince, rankOf, gear, sockets, worn, storage, gems, carry, dumpAt, ready, types, setTypes, setup, mode, setMode, includeWorn, setIncludeWorn, measuredDw, setMeasuredDw }),
+    [character, pets, level, mine, mineSince, rankOf, gear, sockets, worn, storage, gems, carry, dumpAt, ready, types, setTypes, setup, mode, setMode, includeWorn, setIncludeWorn, measuredDw, setMeasuredDw]
+  )
 }

@@ -5,10 +5,9 @@
 
 import { useMemo, type JSX } from 'react'
 import { Box, Checkbox, FormControlLabel, Paper, Stack, Switch, Table, TableBody, TableCell, TableHead, TableRow, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
-import { petSlotCount } from '@shared/pets/petFacts'
 import { goodBadVar } from '@shared/goodBad'
 import type { PetMode } from '@shared/pets/petScore'
-import { currentPicks, petPlan, placedOfPicks, planPool, planValue, wornCandidates } from '@shared/pets/petPlan'
+import { placedOfPicks, planValue } from '@shared/pets/petPlan'
 import { planIsCurrent, planRows, procSwaps, takeOuts, type PlanRow, type ProcSwap } from '@shared/pets/petPlanView'
 import { placeText } from '@shared/pets/petPlan'
 import { worthWords, type ProcWorthOf } from '@shared/pets/petProcWorth'
@@ -19,6 +18,7 @@ import { Tooltip } from '../../lib/Tooltip'
 import { CopyPlace, ItemCell, PetCheck } from './petsBits'
 import { ExaltLink } from './PetExaltationsProcs'
 import { usePetProcScale, useProcWorth } from './PetExaltationsData'
+import { usePetPlan } from './usePetPlan'
 import type { PetsData } from './usePets'
 
 type PlanCol = 'order' | 'slot' | 'item' | 'from' | 'score' | 'vs' | 'todo'
@@ -116,11 +116,8 @@ function ProcSwaps({ swaps, worthOf }: { swaps: ProcSwap[]; worthOf: ProcWorthOf
 
 export function PetsPlan({ d }: { d: PetsData }): JSX.Element {
   const { ctx, rule, petLevel } = d.setup
-  const n = petSlotCount(d.mine)
+  const { current, picks, slots: n } = usePetPlan(d)
   const view = useMemo(() => {
-    const pool = planPool(wornCandidates(d.worn), d.storage, rule, d.includeWorn)
-    const current = currentPicks(d.worn, rule, n)
-    const picks = petPlan({ pool, slots: n, mode: d.mode, ctx, current })
     const rows = planRows(picks, d.worn, { mode: d.mode, ctx, rule })
     const outs = d.gear ? takeOuts(picks, d.worn) : []
     return {
@@ -132,7 +129,7 @@ export function PetsPlan({ d }: { d: PetsData }): JSX.Element {
       picks,
       placed: placedOfPicks(picks)
     }
-  }, [d.worn, d.storage, d.includeWorn, d.mode, d.gear, n, ctx, rule])
+  }, [current, picks, d.worn, d.mode, d.gear, ctx, rule])
   const gemNames = useMemo(() => [...new Set(d.gems.map((g) => g.effect))].sort(), [d.gems])
   const worthOf = useProcWorth(gemNames, usePetProcScale(d, view.placed))
   const swaps = useMemo(() => procSwaps(view.picks, d.gems, petLevel, worthOf), [view.picks, d.gems, petLevel, worthOf])
