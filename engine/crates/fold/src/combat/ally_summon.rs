@@ -24,7 +24,7 @@ pub const SUMMON_INFER_WINDOW_MS: i64 = 10 * 60_000;
 pub const SUMMON_INFER_MIN_MS: i64 = 2_000;
 
 /// The summons waiting for a pet, and when each unowned pet name was first seen.
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct SummonWatch {
     /// casterKey → (display, cast ts oldest first) of a GROUP MATE's pet summons no pet has been
     /// tied to yet. One cast before Rulers of Kunark (a new one replaces it); up to the cap from it.

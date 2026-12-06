@@ -24,7 +24,7 @@ use std::collections::HashMap;
 const MAX_FIXED_MS: i64 = crate::modules::buffs_shapes::MAX_SAMPLE_MS;
 
 /// One spell line's choice.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum DurationOverride {
     /// The median of the caster's recent clean cycles.
     Log,

@@ -17,15 +17,15 @@ const TOKEN_CAP: usize = 4_000;
 /// The item the fifth eligible crawl hands over (no apostrophe, unlike the task's name).
 const TOKEN_ITEM: &str = "Dungeon Crawlers Reincarnation Token";
 
-#[derive(Debug, Clone, Default, Serialize)]
+#[derive(Debug, Clone, Default, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Crawls {
     crawl_ts: Vec<i64>,
     token_ts: Vec<i64>,
     token_step: Vec<String>,
-    #[serde(skip)]
+    #[serde(skip_serializing_if = "crate::persist::output_only", default)]
     dropped_crawl: bool,
-    #[serde(skip)]
+    #[serde(skip_serializing_if = "crate::persist::output_only", default)]
     dropped_token: bool,
 }
 

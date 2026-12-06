@@ -22,7 +22,7 @@ use serde::Serialize;
 pub const STATE_SPAN_CAP: usize = 2_000;
 
 /// `shared/procAnalytics.ts StateKind`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum StateKind {
     Buff,
@@ -43,7 +43,7 @@ impl StateKind {
 }
 
 /// `shared/procAnalytics.ts EdgeEvidence`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum EdgeEvidence {
     Observed,
@@ -58,7 +58,7 @@ pub fn state_key_of(kind: StateKind, key: &str) -> String {
 }
 
 /// The span as the payload carries it — `shared/procAnalytics.ts StateSpan`.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StateSpan {
     pub kind: StateKind,
@@ -66,7 +66,7 @@ pub struct StateSpan {
     pub name: String,
     pub start_ts: i64,
     /// Absent — never null — while the span is still open.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub end_ts: Option<i64>,
     pub start_evidence: EdgeEvidence,
     pub end_evidence: EdgeEvidence,
@@ -84,7 +84,7 @@ pub struct StateSpan {
 ///
 /// `group` stays engine-internal: `spans_overlapping` projects plain `StateSpan`s, so the shared
 /// payload type never grows a field the renderer has no use for.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 struct SpanRecord {
     span: StateSpan,
     group: String,
@@ -108,7 +108,7 @@ pub struct OpenState<'a> {
 /// Spans are addressed by a SEQUENCE NUMBER — the count of spans ever opened before it — rather
 /// than by their position in the ring: `base` is the sequence number of the oldest span still held,
 /// so a drop-oldest moves `base` and leaves every open-index entry valid as it stands.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct StateTimeline {
     spans: VecDeque<SpanRecord>,
     /// Sequence number of `spans[0]`; the number of spans the cap has dropped.

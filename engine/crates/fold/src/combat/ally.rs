@@ -41,14 +41,14 @@ use eqlog::names::spell_canon_key;
 use std::collections::{HashMap, HashSet};
 
 /// What the evidence says this creature is, and therefore which endings apply to it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum AllyKind {
     Charm,
     Summon,
 }
 
 /// Which line bound it. The processing line reads it; it is not the lifecycle discriminant.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum AllyVia {
     Cast,
     Leader,
@@ -62,7 +62,7 @@ pub enum AllyVia {
 pub(super) const NO_CLOCK: i64 = i64::MAX;
 
 /// One live third-party charm bind.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AllyBind {
     pub name_key: String,
     /// The pet's display name as the charm broadcast spelled it (lowercase article, world-model law
@@ -140,7 +140,7 @@ pub struct AllyLeaderLine<'a> {
     pub ever_charmed: bool,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 struct AllyArm {
     charmer_key: String,
     charmer: String,
@@ -149,7 +149,7 @@ struct AllyArm {
     until: i64,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct AllyCharms {
     /// Third-party charm casts in flight, keyed by caster rather than the single slot your own model
     /// uses: a zone can hold three enchanters, and collapsing them would make every one of their

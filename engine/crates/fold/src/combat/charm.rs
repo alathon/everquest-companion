@@ -33,14 +33,14 @@ pub struct CharmDemotion {
     pub display: String,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 enum ArmKind {
     Charm,
     Cc,
     PetBuff,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 struct Arm {
     kind: ArmKind,
     spell_key: String,
@@ -48,13 +48,13 @@ struct Arm {
     until: i64,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 struct Provisional {
     until: i64,
     display: String,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct CharmModel {
     /// The single pending own cast. You cast one spell at a time, so this is not a map.
     arm: Option<Arm>,

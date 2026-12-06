@@ -42,7 +42,7 @@ pub enum Verdict {
 
 /// Your pets, bound the way `progression` binds them: summoned pets (pet-claim tells) follow you
 /// through zone lines, charmed ones do not, and a claim from a name ever charmed re-arms the charm.
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct Pets {
     claimed: HashSet<String>,
     charmed: HashSet<String>,

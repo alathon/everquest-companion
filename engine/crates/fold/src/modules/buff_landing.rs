@@ -33,7 +33,7 @@ use eqlog::names::id_key_ref;
 use std::borrow::Cow;
 
 /// A candidate spell carried by an ambiguous landing message.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Candidate {
     pub name: String,
     pub duration_ms: Option<i64>,

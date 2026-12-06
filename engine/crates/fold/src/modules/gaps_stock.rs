@@ -83,6 +83,7 @@ fn sold_title(item: &str, items: &ItemIndex) -> String {
 }
 
 /// One item a merchant sold or quoted: as printed, and its latest price heard at ally.
+#[derive(serde::Serialize, serde::Deserialize)]
 struct Sold {
     item: String,
     ally_copper: Option<i64>,
@@ -114,7 +115,7 @@ fn said_by<'a>(text: &'a str, name: &str) -> Option<&'a str> {
 }
 
 /// Mob key of the merchant → what it sold, in the order first seen; and each NPC's hail answer.
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct Stock {
     sold: HashMap<String, Vec<Sold>>,
     /// The name last hailed and when, waiting for its answer.
@@ -235,7 +236,7 @@ impl GapsModule {
         if !matches!(domain, Domain::Mob | Domain::Merchant) {
             return;
         }
-        self.stock.serve(key, &self.items, v);
+        self.stock.serve(key, &self.installed.items, v);
         let lacks = v["details"].is_object() && v["details"].get("cons").is_none();
         if let Some(cons) = self.stock.cons_of(key).filter(|_| domain == Domain::Merchant && lacks) {
             v["details"]["cons"] = cons;

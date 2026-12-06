@@ -16,6 +16,9 @@
 /// The announce cursor — the number that decides whether a renderer re-fetches. Read it before
 /// touching any module's [`EqModule::published_seq`].
 pub mod announce;
+/// The fold checkpoint: save and restore the whole fold, and the law's shared steps.
+pub mod checkpoint;
+pub use checkpoint::{first_difference, FORMAT as CHECKPOINT_FORMAT};
 pub mod combat;
 /// The client's string table (`dbstr_us.txt`), parsed down to its spell-category namespace — the
 /// words behind the integer ids `spells_us.txt` stores. Pure over a string; the file belongs to
@@ -32,6 +35,8 @@ pub mod level_duration;
 pub mod message_overlay;
 pub mod modules;
 pub mod overlay_file;
+/// The fold checkpoint's serde helpers and `persist_state!`.
+pub mod persist;
 mod registry_drains;
 mod registry_views;
 pub mod session;
@@ -266,6 +271,24 @@ pub trait EqModule {
     /// the oracle may give is "absent". Exactly one caller installs it,
     /// `engined::foldsink::registry_for`.
     fn install_knowledge(&mut self, _k: &Arc<dyn knowledge::Knowledge>) {}
+
+    /// The fold checkpoint: this module's whole fold state, as compact JSON on one line
+    /// (`persist.rs`). REQUIRED, with no default, so a module cannot join the registry without
+    /// saying how it is saved; `persist_state!` writes both methods for a module whose struct
+    /// derives `Serialize` + `Deserialize`, which in turn makes every new field a compile error
+    /// until it can be saved or is named as kept.
+    ///
+    /// # Errors
+    /// A value serde cannot write.
+    fn save_state(&self, out: &mut dyn std::io::Write) -> serde_json::Result<()>;
+
+    /// Put back what [`EqModule::save_state`] wrote, into a module constructed exactly as the one
+    /// that saved it (same deps, knowledge installed, defines applied): construction inputs, the
+    /// knowledge handles and the shared cores stay this module's own.
+    ///
+    /// # Errors
+    /// A body this module cannot read; the module is then unchanged.
+    fn restore_state(&mut self, json: &[u8]) -> Result<(), String>;
 }
 
 /// What a module does with app knowledge. One method, one law.
@@ -479,6 +502,14 @@ impl Registry {
     /// The registered module that answers the buff pull. Same linear scan as `loot`.
     pub fn buffs(&self) -> Option<&modules::buffs::BuffsModule> {
         self.mods.iter().find_map(|m| m.as_buffs())
+    }
+
+    /// The projected spell catalog this registry was built with, off the buffs module (empty
+    /// without one): the construction input a checkpoint restore hands nested state back.
+    pub fn spell_facts(&self) -> spell_facts::SpellFacts {
+        self.buffs()
+            .map(|b| b.core.borrow().stats.db.clone())
+            .unwrap_or_default()
     }
 
     /// The registered module that answers the crowd-control pull.
@@ -2287,8 +2318,11 @@ mod tests {
     /// them for the next `emit`.
     #[test]
     fn a_ticking_module_hands_its_derived_events_to_the_registry() {
+        #[derive(serde::Serialize, serde::Deserialize)]
         struct Chatty;
         impl EqModule for Chatty {
+            crate::persist_state!();
+
             fn id(&self) -> &'static str {
                 "chatty"
             }

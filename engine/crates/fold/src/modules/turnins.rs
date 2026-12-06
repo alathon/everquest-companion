@@ -36,7 +36,7 @@ use crate::EqModule;
 use serde::Serialize;
 use serde_json::{json, Value};
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 pub struct Given {
     item: String,
     count: i64,
@@ -49,23 +49,23 @@ pub const FACTION_MS: i64 = 3_000;
 
 /// One faction a trade moved: `amount` summed over its adjust lines, none for a cap line alone
 /// (`could not possibly get any better` says the way, not how far).
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, PartialEq, serde::Deserialize)]
 pub struct TradeFaction {
     faction: String,
     up: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     amount: Option<i64>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 pub struct TurnInRow {
     ts: i64,
     npc: String,
     items: Vec<String>,
     given: Vec<Given>,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     back: Vec<Given>,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     factions: Vec<TradeFaction>,
 }
 
@@ -102,6 +102,7 @@ fn trade_factions(
     out
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
 struct PendingOffer {
     npc: String,
     items: Vec<String>,
@@ -113,7 +114,7 @@ struct PendingOffer {
     factions: Vec<(i64, String, Option<i64>, bool)>,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct TurnInsModule {
     turn_ins: Vec<TurnInRow>,
     pending_offer: Option<PendingOffer>,
@@ -195,6 +196,8 @@ impl TurnInsModule {
 }
 
 impl EqModule for TurnInsModule {
+    crate::persist_state!(keep: [], shared: []);
+
     fn id(&self) -> &'static str {
         "turnins"
     }

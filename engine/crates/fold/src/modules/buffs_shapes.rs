@@ -268,7 +268,7 @@ pub fn caster_trusted(caster: &str) -> bool {
 }
 
 /// Which of the estimator's inputs produced the number.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum EstimatorSource {
     /// A clean observed cycle beat the DB floor.
@@ -286,7 +286,7 @@ pub enum EstimatorSource {
 }
 
 /// A SPELL property, never a fact about who the spell landed on.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum BuffClass {
     Buff,
@@ -294,7 +294,7 @@ pub enum BuffClass {
 }
 
 /// An entity's disposition toward the player.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Disposition {
     #[serde(rename = "self")]
@@ -307,7 +307,7 @@ pub enum Disposition {
 /// One mined duration: a land→end span, the instant the line that ended it arrived, and whether the
 /// log named something that ended it early. The `ts` is what lets a line arriving AFTER the mint
 /// reach back and annotate the sample it belongs to, which is the only order the game prints them in.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DurationSample {
     pub ms: i64,
     /// Event ts of the line that closed the cycle — the join key for a later annotation.
@@ -319,6 +319,13 @@ pub struct DurationSample {
     /// carrying this debuff died with it still on and no wear-off ever printed, so all the log
     /// states is that the spell lasted AT LEAST `ms`.
     pub death_bound: bool,
+}
+
+/// Per-(line, caster) accumulated duration samples + display name (`buffs_stats.rs`).
+#[derive(serde::Serialize, serde::Deserialize)]
+pub(crate) struct SpellSamples {
+    pub(crate) spell: String,
+    pub(crate) samples: Vec<DurationSample>,
 }
 
 impl DurationSample {

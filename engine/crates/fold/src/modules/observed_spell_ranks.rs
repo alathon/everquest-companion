@@ -31,7 +31,7 @@ use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::HashSet;
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ObservedSpellRankRow {
     key: String,
@@ -40,9 +40,9 @@ pub struct ObservedSpellRankRow {
     merges: i64,
     first_at: i64,
     last_at: i64,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     merged_rank: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     cast_rank: Option<i64>,
 }
 
@@ -53,11 +53,13 @@ enum Witness {
     Cast,
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
 pub struct ObservedSpellRanksModule {
     rows: JsMap<ObservedSpellRankRow>,
     seq: i64,
     /// `ObservedSpellRanksDeps.knownSpell`. An empty set is the absent-dependency default: no merge
     /// is admitted, withholding a claim rather than inventing spells out of item names.
+    #[serde(skip)]
     known_spell: HashSet<String>,
     /// The announce cursor — see [`crate::announce`]. Bumped inside `observe`, past its refusals.
     announce: crate::announce::Announce,
@@ -122,6 +124,8 @@ impl ObservedSpellRanksModule {
 }
 
 impl EqModule for ObservedSpellRanksModule {
+    crate::persist_state!(keep: [known_spell], shared: []);
+
     fn id(&self) -> &'static str {
         "observedSpellRanks"
     }

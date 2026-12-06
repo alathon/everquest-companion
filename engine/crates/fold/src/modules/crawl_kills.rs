@@ -36,6 +36,7 @@ pub const EVIDENCE_MS: i64 = 10 * 60 * 1000;
 pub const RESUME_MS: i64 = 60 * 60 * 1000;
 
 /// A notice or invite waiting for the zone line it announces.
+#[derive(serde::Serialize, serde::Deserialize)]
 struct Evidence {
     ts: i64,
     /// The created zone's base name, or the invite's exact zone line.
@@ -61,20 +62,21 @@ enum Step {
 }
 
 /// One instance's count. `inside` is published on the live run only.
-#[derive(Debug, Clone, Default, Serialize)]
+#[derive(Debug, Clone, Default, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Run {
     /// The zone line as printed: zone and tier (`New Sebilis Expedition 4 (Refined)`).
     zone: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     instance: Option<i64>,
     /// `created`, `invited`, `group` (the zone line said so) or `completion` (only the
     /// completion line said so).
-    evidence: &'static str,
+    #[serde(with = "crate::persist::static_str")]
+    evidence: crate::persist::Static,
     start_ts: i64,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     done_ts: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     last_kill_ts: Option<i64>,
     count: i64,
     you: i64,
@@ -83,7 +85,7 @@ pub struct Run {
     guards: i64,
     other: i64,
     pets_excluded: i64,
-    #[serde(skip)]
+    #[serde(skip_serializing_if = "crate::persist::output_only", default)]
     away_since: Option<i64>,
 }
 
@@ -123,7 +125,7 @@ impl Run {
     }
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct CrawlKillsModule {
     me: String,
     /// The newest instance run.
@@ -304,6 +306,8 @@ pub fn invite_of(text: &str) -> Option<String> {
 }
 
 impl EqModule for CrawlKillsModule {
+    crate::persist_state!(keep: [], shared: []);
+
     fn id(&self) -> &'static str {
         "crawlKills"
     }

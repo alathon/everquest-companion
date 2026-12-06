@@ -27,7 +27,7 @@ const TALK_CAP: usize = 4000;
 const FIGHT_CAP: usize = 8000;
 
 /// One talk-side event, as the graph reads it. `at` is the log's own stamp.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub enum Raw {
     Hail { npc: String, ts: i64, at: String, zone: Option<String> },
     Say { text: String, ts: i64, at: String },
@@ -45,13 +45,13 @@ pub enum Raw {
 }
 
 /// A kill or a loot, for the item flow (a skull looted, then handed in).
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub enum Fight {
     Kill { mob: String, ts: i64, at: String, zone: Option<String> },
     Loot { item: String, mob: String, ts: i64, at: String },
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct Threads {
     talk: VecDeque<Raw>,
     fight: VecDeque<Fight>,
@@ -60,6 +60,7 @@ pub struct Threads {
     zone: Option<String>,
     /// Bumped on every change: the served chains are rebuilt only when it moved.
     version: u64,
+    #[serde(skip)]
     cache: Mutex<Option<(u64, Value)>>,
 }
 

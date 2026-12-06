@@ -23,16 +23,25 @@ use std::rc::Rc;
 /// it). Neither borrows it while the other holds the borrow: each takes it once per call.
 pub type SharedMining = Rc<RefCell<OverlayMining>>;
 
+#[derive(serde::Serialize, serde::Deserialize)]
 pub struct OverlayMining {
     miner: MessageOverlayMiner,
     /// Moves whenever the served overlay may have; `messageOverlay`'s `published_seq`.
     announce: crate::announce::Announce,
-    /// The overlay built at a cursor, see the header.
+    /// The overlay built at a cursor, see the header. A cache: not in a checkpoint.
+    #[serde(skip)]
     built: RefCell<Option<(i64, Value)>>,
     /// Moves on every change to the miner (a fed line, a seed, a discarded bucket) and, unlike the
     /// announce cursor, is never reset: the state writer compares it against the reading it last
     /// wrote at, and a reset world must not repeat a reading.
     revision: u64,
+}
+
+/// An empty miner over no catalog: `BuffsCore`'s `Default`, for the same placeholder.
+impl Default for OverlayMining {
+    fn default() -> Self {
+        OverlayMining::new(SpellFacts::default(), &[])
+    }
 }
 
 impl OverlayMining {

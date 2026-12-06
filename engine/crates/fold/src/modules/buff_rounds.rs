@@ -22,7 +22,7 @@
 //! it, a zone/death/gap clear all contaminate.
 
 /// One landing: an entity of this name we believe is still held, and whether it is measurable.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Hold {
     /// Event ts the landing (or its most recent refresh) happened. Never a wall clock.
     pub started_ts: i64,
@@ -38,7 +38,7 @@ pub struct Closed {
 }
 
 /// The landings of ONE (spell line, entity name) pair.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct HoldGroup {
     /// Oldest first. `len` is the row's count chip.
     holds: Vec<Hold>,

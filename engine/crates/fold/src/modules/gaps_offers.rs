@@ -54,7 +54,7 @@ pub fn offer_of(text: &str) -> Option<Offer<'_>> {
 }
 
 /// The last /con rung of every name conned (`ally`, `indifferent`…): an offer's standing.
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct Standings(HashMap<String, String>);
 
 impl Standings {
@@ -74,7 +74,7 @@ impl Standings {
 }
 
 /// One distinct offer on a row: who, how much, at what standing, how often, and when and where last.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 struct OfferSeen {
     merchant: String,
     coin: String,
@@ -87,7 +87,7 @@ struct OfferSeen {
 }
 
 /// A row's offers, distinct by merchant, price, form and standing; the OFFERS_KEPT newest.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct Offers(Vec<OfferSeen>);
 
 impl Offers {

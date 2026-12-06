@@ -16,7 +16,7 @@ use crate::EqModule;
 use eqlog::jsstr::js_trim;
 use serde_json::{json, Value};
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct OutputFilesModule {
     written: JsMap<i64>,
     seq: i64,
@@ -40,6 +40,8 @@ fn file_key(path_or_name: &str) -> String {
 }
 
 impl EqModule for OutputFilesModule {
+    crate::persist_state!(keep: [], shared: []);
+
     fn id(&self) -> &'static str {
         "outputFiles"
     }
