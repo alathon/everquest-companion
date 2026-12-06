@@ -1209,6 +1209,10 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
     Elf (Nov 18, rank 1) and never High Elf.
   - With the earlier climbs in the reference (R2), the Nov 25 climb reads x1.30 from 100 pairs over
     37 keys (45 over 28 against the time before alone); Nov 12 x1.10 from 29; Nov 18 shares 1 key.
+    Every log folded by the engine with `killConLevel` (as the archives read after a refold): 5,769
+    of 37,842 credited kills carry a con level; Nov 25 x1.30 from 95 pairs over 40 keys, Nov 12 x1.10
+    from 38 over 31 (1 pair on a con-level key; the rest kept by the new cap rule), Nov 18 none. Con
+    keys add few pairs on the steps: conned kills are about a tenth of solo stated kills.
 
 ## Items an NPC hands over for a keyword (2026-12-04, the owner's log)
 
