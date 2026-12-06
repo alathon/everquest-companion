@@ -176,6 +176,10 @@ export interface StateRead {
   replay: Replay | null
 }
 
+/** A file's whole text, null when it is not there or cannot be read. The tests pass their own, to
+ *  put an engine write between two reads. */
+export type ReadText = (path: string) => string | null
+
 function readText(path: string): string | null {
   try {
     return readFileSync(path, 'utf8')
@@ -184,8 +188,20 @@ function readText(path: string): string | null {
   }
 }
 
-function readOnce(path: string, shape: StateShape): StateRead | null {
-  const text = readText(path)
+/**
+ * THE JOURNAL IS READ FIRST, THEN THE FILE, because the engine may be writing between the two. When
+ * it writes the file whole (a fold-in, a whole write from memory) it replaces the file and only then
+ * takes the journal away (`state_writer.rs replace`). Read in that same order, file then journal, a
+ * read that straddles such a write gets the OLD file and NO journal: the file alone, missing every
+ * record the journal held, with nothing to say so (seen with a release engine writing a 15 MB file:
+ * 32 of 54 whole writes, the parse of the file being the gap). Read journal first, the pairs a
+ * straddling read can get are old journal + old file (the state before the write), old journal + new
+ * file (stale: the new file alone says everything) and no journal + new file. No journal + old file
+ * then only happens when there was no journal to begin with, and the old file was whole.
+ */
+function readOnce(path: string, shape: StateShape, read: ReadText): StateRead | null {
+  const journal = read(journalPath(path))
+  const text = read(path)
   if (text === null) return null
   let doc: StateDoc
   try {
@@ -194,7 +210,6 @@ function readOnce(path: string, shape: StateShape): StateRead | null {
     return null
   }
   if (typeof doc !== 'object' || doc === null || !Array.isArray(doc.sources)) return null
-  const journal = readText(journalPath(path))
   if (journal === null) return { doc, journal: false, replay: null }
   return { doc, journal: true, replay: replayJournal(doc, text, journal, shape) }
 }
@@ -204,12 +219,12 @@ function readOnce(path: string, shape: StateShape): StateRead | null {
  * to it. Null when the file is missing or does not parse.
  *
  * A stale journal while the engine runs is usually the engine folding it in between the two reads
- * (new file, old journal); read once more, and then the file alone is the freshest there is.
+ * (old journal, new file); read once more, and then the file alone is the freshest there is.
  */
-export function readEngineState(path: string, shape: StateShape): StateRead | null {
-  const first = readOnce(path, shape)
+export function readEngineState(path: string, shape: StateShape, read: ReadText = readText): StateRead | null {
+  const first = readOnce(path, shape, read)
   if (first?.replay?.ending !== 'stale') return first
-  return readOnce(path, shape)
+  return readOnce(path, shape, read)
 }
 
 /** After writing a state file whole from a `readEngineState` doc: its journal is in it now. */

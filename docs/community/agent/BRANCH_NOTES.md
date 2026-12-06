@@ -6852,6 +6852,11 @@ performance or functionality loss".
   counts and lengths for settled buckets): make it a `Plan::Whole` or digest the strings. A new way
   to remove a row or message from a bucket must move the ledger's generation or be a whole write.
   Do not change the line framing or the op shapes without the app's reader and the fixture.
+  The app reads the journal BEFORE the file (`stateJournal.ts readOnce`): the engine replaces the file
+  and then removes the journal, so a file-then-journal read that straddles a whole write gets the old
+  file and no journal, a journal's worth behind (review, 2026-12-05: 32 of 54 whole writes of a 15 MB
+  file by a release engine; 0 of 80 journal-first). Keep both orders: writer file-then-journal, reader
+  journal-then-file.
 - **Older builds.** They read the file alone and never open the journal: a downgrade misses what is
   in it (the attached character's next fold re-derives it); an upgrade after an older build wrote the
   file finds the journal stale and drops it. No migration.

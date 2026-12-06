@@ -11,7 +11,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { journalPath, LEDGER_SHAPE, OVERLAY_SHAPE, readEngineState, replayJournal, type StateDoc } from '../src/main/dataServer/stateJournal'
@@ -127,6 +127,48 @@ test('readEngineState applies the journal and says one was there', () => {
   assert.equal(read.journal, true)
   assert.deepEqual(read.replay, { applied: 1, ending: 'clean' })
   assert.deepEqual(mobs(read.doc, ME), ['a bat:2', 'a gnoll:41'])
+})
+
+// The engine writes the file whole (its fold-in, or a whole write from memory) by replacing the file
+// and THEN taking the journal away. A read that straddles that write must not come back with the old
+// file and no journal: that is the file alone, a journal's worth of records behind, and the archive
+// would stash it as the character's history (seen against a release engine, 2026-12-05).
+test('an engine write between the two reads never reads back as the old file alone', () => {
+  const amended = JSON.stringify({ version: 3, sources: [{ key: ME, rows: [row('a bat', 2), row('a gnoll', 41)] }] })
+  const real = (p: string): string | null => {
+    try {
+      return readFileSync(p, 'utf8')
+    } catch {
+      return null
+    }
+  }
+  // `moves[n]` runs after the reader's nth read: the engine's two steps, wherever they fall.
+  const straddled = (moves: Record<number, (ledger: string) => void>): string[] => {
+    const ledger = join(profile(), 'resist-ledger.json')
+    let n = 0
+    const read = readEngineState(ledger, LEDGER_SHAPE, (p) => {
+      const text = real(p)
+      moves[++n]?.(ledger)
+      return text
+    })
+    assert.ok(read !== null)
+    return mobs(read.doc, ME) as string[]
+  }
+  const replace = (ledger: string): void => writeFileSync(ledger, amended)
+  const dropJournal = (ledger: string): void => rmSync(journalPath(ledger))
+  const whole = (ledger: string): void => {
+    replace(ledger)
+    dropJournal(ledger)
+  }
+  const held = ['a bat:2', 'a gnoll:41']
+  // The whole write lands between the reader's first read and its second...
+  assert.deepEqual(straddled({ 1: whole }), held)
+  // ...or its two steps land apart, the reader's reads between and after them...
+  assert.deepEqual(straddled({ 1: replace, 2: dropJournal }), held)
+  assert.deepEqual(straddled({ 1: replace, 3: dropJournal }), held)
+  // ...or it lands before or after both reads.
+  assert.deepEqual(straddled({ 2: whole }), held)
+  assert.deepEqual(straddled({}), held)
 })
 
 test('the archive takes the character bucket as the engine holds it, journal included', async () => {
