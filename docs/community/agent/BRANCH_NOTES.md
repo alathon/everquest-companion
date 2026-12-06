@@ -6888,7 +6888,12 @@ test that failed before the fix.
   the fist rides on a weapon hit, max 231 with Fangol +10; no off-hand swing beside a two-hander).
   Until 2026-12-05 the off hand dropped the fist, and two Wu's Fist of Mastery +10 lost to Fangol. Pure
   armor scores 0 there, so the plan never picks it "for damage"; a spare slot is left as it is (no tank
-  filler since 2026-12-04). Mana stats count only for a pet that casts.
+  filler since 2026-12-04). INT, WIS, mana and mana regen count nowhere, a casting pet's included
+  (owner, 2026-12-05: Talisman of Kejaar Kerrath's "+6% pet damage" from 12 mana regen at a guessed
+  0.5% a point, "nah that's silly"); `casterPct` and `PetScoreContext.casts` are gone, `PetFamily.casts`
+  stays as a fact. The off hand's full hit is measured (two Wu fists, 2026-12-05: off-hand top 173 =
+  11 + 2 x (40 + 41)); the pet's cleave (an extra main-hand hit, 0.33 a main-hand hit) is not counted.
+  TRAP: the shaman spirit's hand-to-hand verb is `claws`; search the log for it, not `hits`.
 - **Pet slots are any slot:** N = 4 + MAG 3, BST 3, NEC 2, ENC/DRU/SHM 1 (max 12) items; each wear slot
   holds one (two for ear, wrist, finger: the guide's "two earrings, two wrist items"); a two-hander takes
   both hands; one-hand weapons pair. Dual wield start levels per pet: `DUAL_WIELD_FROM` (rev 201842).
@@ -6986,9 +6991,9 @@ test that failed before the fix.
     and weighs them as a stats-only item added to the pet's set (`setValue`), so worn haste is worth
     nothing beside a hastier belt and resists a gem costs lower Tank. Ramps read at the pet's level.
     The renderer looks each worn effect up once per session (`window.eq.lookupSpell`); a spell the
-    list lacks (Scalp of the Ghoul Lord) reads as no stats. Measured on the owner's dump: of his worn
-    gems only Heritage of Mistmoore adds anything a pet counts (mana regen); the rest are sight and
-    breath effects.
+    list lacks (Scalp of the Ghoul Lord) reads as no stats. Measured on the owner's dump: none of his
+    worn gems adds pet damage (Heritage of Mistmoore's mana regen stopped counting 2026-12-05, and its
+    HP regen +1 is outweighed by its resist cost in Tank); the rest are sight and breath effects.
   - Proc Exaltations to go get (`petExaltWish.ts`), two steps because the order needs each spell:
     `procWishCandidates` (unowned donors whose proc fires at the pet's level and fits a pet weapon by
     the same `gemFits`, era-gated with `eraHidden`; with no pet weapon, any proc the pets could use in

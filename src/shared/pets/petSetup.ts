@@ -81,8 +81,7 @@ export function petSetup(ids: readonly PetFamilyId[], mine: readonly ClassAbbr[]
   const n = Math.max(1, pets.length)
   const ctx: PetScoreContext = {
     baseHit: pets.reduce((a, p) => a + petBaseHit(p.tier, p.rank), 0) / n,
-    dw: pets.reduce((a, p) => a + petDualWield(p.family, p.tier, p.level), 0) / n,
-    casts: pets.some((p) => p.family.casts)
+    dw: pets.reduce((a, p) => a + petDualWield(p.family, p.tier, p.level), 0) / n
   }
   const petLevel = pets.length ? Math.min(...pets.map((p) => p.level)) : null
   // No pet picked yet: every summoned pet is a Warrior (the guide), so WAR gear still lists.

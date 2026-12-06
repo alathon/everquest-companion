@@ -56,7 +56,7 @@ const GEMS = ownedGems(CARRY, BY_KEY)
 
 const SHM = petFamily('shm')!
 const TIER = petTierAt(SHM, 50)
-const CTX = { baseHit: petBaseHit(TIER, 10), dw: (TIER.dw ?? 0) / 100, casts: SHM.casts }
+const CTX = { baseHit: petBaseHit(TIER, 10), dw: (TIER.dw ?? 0) / 100 }
 const RULE = { pairs: [SHM.pair], mine: ['WAR', 'MNK', 'SHM'] as never[] }
 
 const fromCarry = (c: CarryRow, r: GearRow): PetCandidate => ({ id: `inv:${String(c.line)}`, label: c.name, row: r, where: c.location, onPet: false, worn: false, proc: null })
@@ -101,8 +101,10 @@ test("the ranked list: what each owned worn gem adds to the pet, which pet slots
   assert.equal(names[0], 'Blade of Tactics', 'DEX 40 and ATK 30 beat ATK 40 (its haste adds nothing beside the belt)')
   assert.deepEqual(rows.find((r) => r.gem.name === 'Ragebringer')?.fits, [])
   assert.deepEqual(rows.find((r) => r.gem.name === 'Blade of Tactics')?.fits, [1])
-  const ring = rows.find((r) => r.gem.name === 'Mistmoore Heirloom Ring')
-  assert.ok(ring !== undefined && ring.value.tank < 0 && ring.value.damage > 0, 'mana regen helps a casting pet; the resists it costs lower Tank')
+  assert.ok(!names.includes('Mistmoore Heirloom Ring'), 'Heritage of Mistmoore: mana regen adds no damage, and the resists it costs outweigh its HP regen in Tank')
+  const ring = wornValue({ name: 'Heritage of Mistmoore', kind: 'worn' }, wc('damage'))!
+  assert.equal(ring.damage, 0)
+  assert.ok(ring.tank < 0)
 })
 
 test('haste does not stack: Seething Fury is worth its AC and ATK alone beside the 51% belt', () => {
