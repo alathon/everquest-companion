@@ -14,6 +14,7 @@
 import { useMemo } from 'react'
 import type { AAEvent, AASpendEvent, LevelingSnap } from '@shared/types'
 import { computeAAAccounting } from '@shared/aa'
+import { reincarnations } from '@shared/reincarnationClimbs'
 import { buildLevelSegments, sortLevels, type LevelPoint, type LevelSegment } from './levelSeries'
 import type { AaPoint } from './levelChartGeometry'
 import type { FeedItem } from './LedgerColumn'
@@ -49,7 +50,7 @@ export interface LevelingSeries {
   sortedLevels: LevelPoint[]
   /** The AA gain lines, ascending. */
   sortedAAs: AAEvent[]
-  /** The runs between swaps, over the sorted dings. */
+  /** The runs between swaps and reincarnations, over the sorted dings. */
   levelSegments: LevelSegment[]
   /**
    * Cumulative AA gained. Deliberately NOT the earned headline: this is Σ of the gain lines, so
@@ -75,12 +76,14 @@ export function useLevelingSeries(state: LevelingSnap): LevelingSeries {
   const sortedLevels = useMemo(() => sortLevels(levels), [levels])
   // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3: no served view source answers this yet, so the renderer still derives AAEvent. Becomes a view descriptor when the source lands.
   const sortedAAs = useMemo(() => [...aas].sort((a, b) => a.ts - b.ts), [aas])
-  const levelSegments = useMemo(() => buildLevelSegments(sortedLevels), [sortedLevels])
+  // A drop with a reincarnation inside it is a reset to level 1, never a class swap (2026-12-05).
+  const reincarnationTs = useMemo(() => reincarnations(levels, spends).map((r) => r.ts), [levels, spends])
+  const levelSegments = useMemo(() => buildLevelSegments(sortedLevels, reincarnationTs), [sortedLevels, reincarnationTs])
   const aaCumulative = useMemo<AaPoint[]>(() => {
     let sum = 0
     return sortedAAs.map((a) => ({ ts: a.ts, y: (sum += a.amount), nowHave: a.nowHave, gain: a.amount }))
   }, [sortedAAs])
-  const feed = useMemo(() => buildFeed(sortedLevels, sortedAAs), [sortedLevels, sortedAAs])
+  const feed = useMemo(() => buildFeed(sortedLevels, sortedAAs, reincarnationTs), [sortedLevels, sortedAAs, reincarnationTs])
   const extraTs = useMemo(
     () => [...sortedLevels.map((p) => p.ts), ...aaCumulative.map((a) => a.ts)],
     [sortedLevels, aaCumulative]

@@ -14,6 +14,7 @@ import MilitaryTechIcon from '@mui/icons-material/MilitaryTech'
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
 import BoltIcon from '@mui/icons-material/Bolt'
 import { StatTile } from '../../lib/StatTile'
+import type { LevelBreaks } from './levelSeries'
 
 export interface LevelingHeroesProps {
   currentLevel: number | null
@@ -23,11 +24,23 @@ export interface LevelingHeroesProps {
   levelTitle: string
   levelCount: number
   peak: number | null
-  swaps: number
+  /** class swaps and reincarnations, apart (`levelSeries.ts` `breakCounts`) */
+  swaps: LevelBreaks
   aaEarned: number
   aaSpent: number
   aaUnspent: number | null
   boughtCount: number
+}
+
+const plural = (n: number, word: string): string => `${String(n)} ${word}${n === 1 ? '' : 's'}`
+
+/** ' · peak 50 · 16 class swaps · 5 reincarnations'; '' when the series never dropped. */
+function breaksText(peak: number | null, { swaps, reincarnations }: LevelBreaks): string {
+  if (swaps === 0 && reincarnations === 0) return ''
+  const parts = [`peak ${String(peak ?? '-')}`]
+  if (swaps > 0) parts.push(plural(swaps, 'class swap'))
+  if (reincarnations > 0) parts.push(plural(reincarnations, 'reincarnation'))
+  return ` · ${parts.join(' · ')}`
 }
 
 export function LevelingHeroes({
@@ -59,7 +72,7 @@ export function LevelingHeroes({
           (levelCue ? `${levelCue} · ` : '') +
           (levelCount
             ? `${levelCount} level-ups logged` +
-              (swaps > 0 ? ` · peak ${peak} · ${swaps} class swap${swaps === 1 ? '' : 's'}` : '')
+              breaksText(peak, swaps)
             : 'no level-ups in log')
         }
         accent="#d9b25f"

@@ -25,7 +25,7 @@ import {
   xOf,
   type ChartScale
 } from '../src/renderer/src/features/leveling/levelChartGeometry'
-import type { LevelSegment } from '../src/renderer/src/features/leveling/levelSeries'
+import { breakCounts, buildLevelSegments, type LevelSegment } from '../src/renderer/src/features/leveling/levelSeries'
 
 const T0 = Date.parse('2026-07-28T12:00:00')
 const H = 3_600_000
@@ -172,6 +172,30 @@ test('levelAt handles a single-point segment before a swap (gap opens immediatel
   if (r.kind !== 'swap-gap') return
   assert.equal(r.beforeLevel, 50)
   assert.equal(r.afterLevel, 11)
+  assert.equal(r.reincarnated, false, 'a plain drop is a class swap')
+})
+
+test('a drop with a reincarnation inside it is a reset, not a swap: the segment, the gap and the counts say so (2026-12-05)', () => {
+  const dings = [
+    { ts: T0, level: 49 },
+    { ts: T0 + H, level: 50 },
+    { ts: T0 + 3 * H, level: 2 },
+    { ts: T0 + 4 * H, level: 3 },
+    { ts: T0 + 6 * H, level: 1 }
+  ]
+  const segs = buildLevelSegments(dings, [T0 + 2 * H])
+  assert.equal(segs.length, 3)
+  assert.equal(segs[1].afterSwap, true, 'the chart still breaks the line at the drop')
+  assert.equal(segs[1].reincarnated, true)
+  assert.equal(segs[2].reincarnated, undefined, 'the later drop has no reincarnation inside it')
+  assert.deepEqual(breakCounts(segs), { swaps: 1, reincarnations: 1 })
+  const r = levelAt(segs, T0 + 2 * H)
+  assert.equal(r.kind, 'swap-gap')
+  if (r.kind !== 'swap-gap') return
+  assert.equal(r.reincarnated, true)
+  // a reincarnation outside the drop (before the first ding) explains nothing
+  assert.deepEqual(breakCounts(buildLevelSegments(dings, [T0 - H])), { swaps: 2, reincarnations: 0 })
+  assert.deepEqual(breakCounts(buildLevelSegments(dings)), { swaps: 2, reincarnations: 0 })
 })
 
 // ---------------------------------------------------------------------------

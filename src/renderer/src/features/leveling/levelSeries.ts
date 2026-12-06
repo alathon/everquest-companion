@@ -36,12 +36,20 @@ export interface LevelSegment {
    * the chart marks the boundary instead of drawing a cliff through it.
    */
   afterSwap: boolean
+  /**
+   * True when the drop that opens this segment follows a REINCARNATION (its time lies between the
+   * previous segment's last ding and this segment's first): every class went back to level 1, so the
+   * break is a reset, not a class swap. Absent on every other segment.
+   */
+  reincarnated?: true
 }
 
 export interface LevelFeedEntry {
   ts: number
   level: number
   afterSwap: boolean
+  /** The drop before this ding follows a reincarnation (see `LevelSegment.reincarnated`). */
+  reincarnated: boolean
   /** ms since the previous ding — null for the first ding and for post-swap dings. */
   sinceMs: number | null
 }
@@ -65,13 +73,25 @@ export function peakLevel(sorted: readonly LevelPoint[]): number | null {
   return sorted.length ? sorted.reduce((m, p) => (p.level > m ? p.level : m), sorted[0].level) : null
 }
 
-/** Split the series at every downward transition; each break is one class swap. */
-export function buildLevelSegments(sorted: readonly LevelPoint[]): LevelSegment[] {
+/** A reincarnation at some instant in `(after, upTo]`: the drop between those two dings is its reset. */
+function reincarnatedBetween(reincarnationTs: readonly number[], after: number, upTo: number): boolean {
+  return reincarnationTs.some((t) => t > after && t <= upTo)
+}
+
+/**
+ * Split the series at every downward transition. Each break is a class swap, or, when a
+ * reincarnation (`reincarnationTs`, from `shared/reincarnationClimbs.ts` `reincarnations`) lies
+ * inside the drop, a reincarnation's reset (both players' logs, 2026-12-05: Malkil's 21 breaks were
+ * 16 swaps and 5 reincarnations).
+ */
+export function buildLevelSegments(sorted: readonly LevelPoint[], reincarnationTs: readonly number[] = []): LevelSegment[] {
   const segs: LevelSegment[] = []
   for (const p of sorted) {
     const cur = segs[segs.length - 1]
-    if (!cur || p.level < cur.points[cur.points.length - 1].level) {
-      segs.push({ points: [p], afterSwap: segs.length > 0 })
+    const last = cur?.points[cur.points.length - 1]
+    if (!cur || !last || p.level < last.level) {
+      const reset = last !== undefined && reincarnatedBetween(reincarnationTs, last.ts, p.ts)
+      segs.push(reset ? { points: [p], afterSwap: true, reincarnated: true } : { points: [p], afterSwap: segs.length > 0 })
     } else {
       cur.points.push(p)
     }
@@ -79,9 +99,20 @@ export function buildLevelSegments(sorted: readonly LevelPoint[]): LevelSegment[
   return segs
 }
 
-/** Number of observed loadout swaps (segment breaks). */
-export function swapCount(segments: readonly LevelSegment[]): number {
-  return segments.reduce((n, s) => n + (s.afterSwap ? 1 : 0), 0)
+/** The breaks in the series: class swaps, and reincarnations (each a reset to level 1, never a swap). */
+export interface LevelBreaks {
+  swaps: number
+  reincarnations: number
+}
+
+export function breakCounts(segments: readonly LevelSegment[]): LevelBreaks {
+  let swaps = 0
+  let reincarnations = 0
+  for (const s of segments) {
+    if (s.reincarnated) reincarnations++
+    else if (s.afterSwap) swaps++
+  }
+  return { swaps, reincarnations }
 }
 
 /**
@@ -89,7 +120,7 @@ export function swapCount(segments: readonly LevelSegment[]): number {
  * gap to the previous ding spans an unlogged loadout swap, so `+38.9h` there would be a
  * fabricated "time to level".
  */
-export function levelFeedEntries(sorted: readonly LevelPoint[]): LevelFeedEntry[] {
+export function levelFeedEntries(sorted: readonly LevelPoint[], reincarnationTs: readonly number[] = []): LevelFeedEntry[] {
   return sorted.map((p, i) => {
     const prev = i > 0 ? sorted[i - 1] : null
     const afterSwap = prev != null && p.level < prev.level
@@ -97,6 +128,7 @@ export function levelFeedEntries(sorted: readonly LevelPoint[]): LevelFeedEntry[
       ts: p.ts,
       level: p.level,
       afterSwap,
+      reincarnated: prev != null && afterSwap && reincarnatedBetween(reincarnationTs, prev.ts, p.ts),
       sinceMs: prev && !afterSwap ? p.ts - prev.ts : null
     }
   })
