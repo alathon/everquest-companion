@@ -497,6 +497,12 @@ const api = {
     ipcRenderer.on(IPC.onAppBack, listener)
     return () => ipcRenderer.removeListener(IPC.onAppBack, listener)
   },
+  /** The mouse's Forward button, the same way (`browser-forward`, src/main/appBack.ts). */
+  onAppForward: (cb: () => void): (() => void) => {
+    const listener = (): void => cb()
+    ipcRenderer.on(IPC.onAppForward, listener)
+    return () => ipcRenderer.removeListener(IPC.onAppForward, listener)
+  },
 
   // ---- auto-update (Task #27; reworked in Task #55): preload/updates.ts (moved for the 400-line ceiling) ----
   ...updatesBridge,

@@ -10,6 +10,7 @@ import type { BookView, ChapterView, PageView } from '@shared/collections/view'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { PLACE_COLOR } from './CollectionCase'
 import { useItemOpenProps } from './collectionsOpen'
+import { ClearFilters } from '../../lib/ClearFilters'
 
 export const GOLD = '#d9b25f'
 
@@ -81,6 +82,7 @@ export function SearchBox({ query, onQuery, hits, onPick }: { query: string; onQ
         slotProps={{ htmlInput: { 'aria-label': 'Search items, pages and rewards', 'data-testid': 'collections-search' } }}
         sx={{ maxWidth: 380 }}
       />
+      <ClearFilters view="collections" />
       {query.trim().length >= 2 && (
         <Box data-testid="collections-hits" sx={{ maxHeight: 260, overflow: 'auto', border: '1px solid rgba(255,255,255,.12)', borderRadius: '8px', p: 0.5 }}>
           {hits.length === 0 && <Typography variant="caption" sx={{ color: 'text.secondary', p: 1, display: 'block' }}>No item, page or reward matches.</Typography>}

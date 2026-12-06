@@ -22,6 +22,7 @@ import { type MacroSection, macroSection } from './macroSection'
 import { MacroUiProvider } from './macroUi'
 import { useGameFiles, type GameFilesState } from './useGameFiles'
 import { useMacroLibrary, type MacroStore } from './useMacroLibrary'
+import { useHistoryState } from '../../lib/useViewHistory'
 
 const SECTION_KEY = 'eq.macros.section'
 /** The character last picked (shared `characterFileKey`). */
@@ -106,9 +107,10 @@ interface SectionsProps {
 
 /** The two sections. What is picked in each is kept here, so a section switch does not lose it. */
 function Sections({ store, game, section, onSection }: SectionsProps): JSX.Element {
-  const [macroId, setMacroId] = useState<string | null>(null)
+  // the open macro and the button spot ride the history entry a link leaves (lib/viewHistory.ts)
+  const [macroId, setMacroId] = useHistoryState<string | null>('macros', 'macro', null)
   const [fileKey, setFileKey] = useRawPref(CHARACTER_KEY)
-  const [spot, setSpot] = useState<Spot>(FIRST_SPOT)
+  const [spot, setSpot] = useHistoryState<Spot>('macros', 'spot', FIRST_SPOT)
   /** A library macro waiting to be put on a button of a character. */
   const [placing, setPlacing] = useState<string | null>(null)
   if (section === 'reference') return <ReferenceSection />

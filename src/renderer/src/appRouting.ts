@@ -8,7 +8,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { VIEW_LABELS, type View } from './appViews'
-import { afterBack, afterLink, originTop, type NavOrigin } from './navOrigin'
+import { NO_HISTORY, historyAfterLink, historyBack, historyForward, originTop, type NavHistory, type NavOrigin, type NavStep } from './navOrigin'
+// Each history entry carries the tab as it was left (lib/viewHistory.ts): read as a link, Back or
+// Forward leaves a view, handed back as Back or Forward returns to it.
+import { arriveWith, snapshotView } from './lib/viewHistory'
 import type { CombatFocus } from './features/combat/combatFocus'
 import type { MobTarget } from './features/mobs/mobTarget'
 import type { ZoneShort } from '@shared/maps'
@@ -40,6 +43,8 @@ export interface NavBack {
   origin: NavOrigin | null
   /** Return to the origin and consume it. False ⇒ nothing parked; the caller's own Back stands. */
   back: () => boolean
+  /** Undo the last Back, to the tab it left as it was left. False ⇒ nothing ahead. */
+  forward: () => boolean
   /** A NATIVE drill started here — the trail behind us belongs to a journey that just ended. */
   clear: () => void
 }
@@ -54,8 +59,10 @@ interface NavSeam {
 }
 
 /**
- * The navigation-origin stack, kept beside the openers because they are the only things that
- * push to it.
+ * The navigation history (navOrigin.ts: the trail behind, and the trail ahead that a Back leaves),
+ * kept beside the openers because they are the only things that push to it. Every entry carries the
+ * view's state as it was left (`snapshotView`), and Back and Forward hand it to the view they return
+ * to (`arriveWith`); every other navigation hands nothing over (lib/viewHistory.ts).
  *
  * `viewRef` rather than a `view` dependency is load-bearing: `linkTo` is what every opener is
  * built from, and one of those openers is a dependency of App's MOUNT-ONLY `app:focusView`
@@ -67,41 +74,72 @@ interface NavSeam {
  * THE RETURN IS MEMOIZED (JOS-510 item 3), and so is the `nav` object inside it. Every MEMBER was
  * already a `useCallback`, which made the individual openers stable and the CONTAINERS new objects
  * on every render — so `routing` and `routing.nav` defeated any `React.memo` placed downstream
- * before it could compare anything. `origin` is `originTop(origins)`, an ELEMENT of the state array
- * rather than a derived object, so it only moves when the stack does.
+ * before it could compare anything. `origin` is `originTop(history.back)`, an ELEMENT of the state
+ * array rather than a derived object, so it only moves when the stack does.
  */
 function useNavSeam(view: View, setView: (v: View) => void): NavSeam {
-  const [origins, setOrigins] = useState<NavOrigin[]>([])
+  // The history lives in a ref as well as in state: Back and Forward read the ref, so two presses
+  // inside one render each take their own step, and the callbacks keep one identity. The state is
+  // what re-renders the receivers' "Back to <tab>".
+  const [history, setHistoryState] = useState<NavHistory>(NO_HISTORY)
+  const historyRef = useRef(history)
+  const setHistory = useCallback((next: NavHistory) => {
+    historyRef.current = next
+    setHistoryState(next)
+  }, [])
   const viewRef = useRef(view)
   useEffect(() => {
     viewRef.current = view
   }, [view])
-
-  const linkTo = useCallback(
-    (to: View, anchored: boolean) => {
-      const from = viewRef.current
-      setOrigins((s) => afterLink(s, { view: from, label: VIEW_LABELS[from] }, to, anchored))
+  /** Switch tabs; the ref moves at once too, so a second step in the same tick starts where the first ended. */
+  const go = useCallback(
+    (to: View) => {
+      viewRef.current = to
       setView(to)
     },
     [setView]
   )
+  /** The view being left, labelled, with what it shows right now (it is still on screen). */
+  const here = useCallback((): NavOrigin => {
+    const v = viewRef.current
+    return { view: v, label: VIEW_LABELS[v], state: snapshotView(v) }
+  }, [])
+
+  const linkTo = useCallback(
+    (to: View, anchored: boolean) => {
+      const from = here()
+      arriveWith(null, null)
+      setHistory(historyAfterLink(historyRef.current, from, to, anchored))
+      go(to)
+    },
+    [here, setHistory, go]
+  )
   const selectView = useCallback(
     (v: View) => {
-      setOrigins([])
-      setView(v)
+      arriveWith(null, null)
+      setHistory(NO_HISTORY)
+      go(v)
     },
-    [setView]
+    [setHistory, go]
   )
-  const clear = useCallback(() => setOrigins([]), [])
-  const origin = originTop(origins)
-  const back = useCallback((): boolean => {
-    if (!origin) return false
-    setOrigins(afterBack)
-    setView(origin.view)
-    return true
-  }, [origin, setView])
+  const clear = useCallback(() => setHistory(NO_HISTORY), [setHistory])
+  /** Back or Forward: the entry stepped to comes back with the state it was left with. */
+  const step = useCallback(
+    (walk: (h: NavHistory, at: NavOrigin) => NavStep | null): boolean => {
+      const r = walk(historyRef.current, here())
+      if (r === null) return false
+      setHistory(r.history)
+      arriveWith(r.to.view, r.to.state ?? null)
+      go(r.to.view)
+      return true
+    },
+    [here, setHistory, go]
+  )
+  const back = useCallback(() => step(historyBack), [step])
+  const forward = useCallback(() => step(historyForward), [step])
+  const origin = originTop(history.back)
 
-  const nav = useMemo<NavBack>(() => ({ origin, back, clear }), [origin, back, clear])
+  const nav = useMemo<NavBack>(() => ({ origin, back, forward, clear }), [origin, back, forward, clear])
   return useMemo(() => ({ linkTo, selectView, nav }), [linkTo, selectView, nav])
 }
 

@@ -13,12 +13,13 @@
 // the tally's denominator; kills and lockouts still record — hiding is display-only). This file
 // owns only the set.
 
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import {
   createQuestFlagStore,
   useQuestFlagSet,
   type QuestFlagSet
 } from '../favorites/useQuestFlags'
+import { useFilterState } from '../../lib/useViewHistory'
 import type { TargetStatus } from './bossStatus'
 
 const HIDDEN_KEY = 'eq.bosses.hidden'
@@ -45,7 +46,7 @@ export function useHiddenRoster(statuses: TargetStatus[]): {
   roster: TargetStatus[]
 } {
   const hidden = useHiddenTargets()
-  const [showHidden, setShowHidden] = useState(false)
+  const [showHidden, setShowHidden] = useFilterState('bosses', 'showHidden', false)
   const roster = useMemo(
     () => (hidden.size ? statuses.filter((s) => !hidden.has(s.target.name)) : statuses),
     [statuses, hidden]

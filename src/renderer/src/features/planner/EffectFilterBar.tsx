@@ -39,6 +39,7 @@ import { currentEraLabel, type DonorFilters, type OwnedMode } from './plannerDat
 import { AXIS_LABEL, SOCKET_LABEL, axesFor, type GroupAxis } from './plannerGroups'
 import type { ItemFocus } from './plannerPreset'
 import { EraWarning } from '../../components/EraWarning'
+import { ClearFilters } from '../../lib/ClearFilters'
 
 /** The socket tabs, in the order the planner leads with (proc first — see DEFAULT_FILTERS). */
 const SOCKETS: SocketType[] = ['proc', 'worn', 'focus', 'click']
@@ -337,6 +338,7 @@ export default function EffectFilterBar({
           </MenuItem>
         ))}
       </TextField>
+      <ClearFilters view="planner" />
 
       <ToggleChip
         label="Helps these classes"

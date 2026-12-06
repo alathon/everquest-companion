@@ -5,7 +5,7 @@
 // as a CONTROLLER rather than five hooks because these pieces move together: a filter change
 // re-derives the rows, a derive feeds the counts, the counts feed the bar.
 
-import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo } from 'react'
 import type { ClassAbbr } from '@shared/classCombo'
 import type { ZoneShort } from '@shared/maps'
 import type { NavBack } from '../../appRouting'
@@ -42,6 +42,10 @@ import { useQuestFavorites } from '../quests/questProgressSeam'
 import { rulesOf } from '@shared/unlocks/unlockGraph'
 import { nextSort as nextColumnSort, namesUpNumbersDown, sanitizeColumnSort, TABLE_SORT_KEYS } from '@shared/tableSort'
 import { useSortPref } from '../../lib/useTableSort'
+// The search, the switches, the open rows: what Back puts back (owner, 2026-12-05: "when i pressed
+// back to the factions, my query filter was gone and i couldn't remember which faction i was looking
+// at"). Each rides the history entry a link leaves (lib/viewHistory.ts).
+import { useFilterState, useHistoryState } from '../../lib/useViewHistory'
 
 /** The gear index's two maps, kept across visits (performance review 2026-10-20, finding 7): a
  *  ~5 ms walk of 6,963 rows that ran on every visit and every wishlist edit, for an index that is
@@ -78,16 +82,16 @@ function useRowFilterState(): {
   reveal: (name: string) => void
   recentMinutes: number
 } {
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useFilterState('factions', 'query', '')
   const deferredQuery = useDeferredValue(query)
-  const [hideUntouched, setHideUntouched] = useState(true)
-  const [hideMaxed, setHideMaxed] = useState(true)
-  const [unlocksOnly, setUnlocksOnly] = useState(false)
-  const [unlocksPending, setUnlocksPending] = useState(false)
-  const [races, setRaces] = useState<string[]>([])
-  const [rewardsOnly, setRewardsOnly] = useState(false)
-  const [recentOnly, setRecentOnly] = useState(false)
-  const [recentMinutes, setRecentMinutes] = useState(30)
+  const [hideUntouched, setHideUntouched] = useFilterState('factions', 'hideUntouched', true)
+  const [hideMaxed, setHideMaxed] = useFilterState('factions', 'hideMaxed', true)
+  const [unlocksOnly, setUnlocksOnly] = useFilterState('factions', 'unlocksOnly', false)
+  const [unlocksPending, setUnlocksPending] = useFilterState('factions', 'unlocksPending', false)
+  const [races, setRaces] = useFilterState<string[]>('factions', 'races', [])
+  const [rewardsOnly, setRewardsOnly] = useFilterState('factions', 'rewardsOnly', false)
+  const [recentOnly, setRecentOnly] = useFilterState('factions', 'recentOnly', false)
+  const [recentMinutes, setRecentMinutes] = useFilterState('factions', 'recentMinutes', 30)
   // A race chip's click REVEALS its faction row: the search finds it, and both hide-toggles come
   // off — a race's missing faction is usually untouched, which is exactly what the default view
   // hides, and a reveal that landed on an empty table would read as a broken link.
@@ -95,7 +99,7 @@ function useRowFilterState(): {
     setQuery(name)
     setHideUntouched(false)
     setHideMaxed(false)
-  }, [])
+  }, [setQuery, setHideUntouched, setHideMaxed])
   const rowFilters = useMemo<RowFilters>(
     () => ({ query: deferredQuery, hideUntouched, hideMaxed, unlocksOnly, unlocksPending, races, rewardsOnly, recentOnly }),
     [deferredQuery, hideUntouched, hideMaxed, unlocksOnly, unlocksPending, races, rewardsOnly, recentOnly]
@@ -119,7 +123,8 @@ function useRowFilterState(): {
       recentMinutes,
       onRecentMinutes: setRecentMinutes
     }),
-    [hideUntouched, hideMaxed, unlocksOnly, unlocksPending, races, rewardsOnly, recentOnly, recentMinutes]
+    // the setters are React's own (useHistoryState), listed for the lint
+    [hideUntouched, hideMaxed, unlocksOnly, unlocksPending, races, rewardsOnly, recentOnly, recentMinutes, setHideUntouched, setHideMaxed, setUnlocksOnly, setUnlocksPending, setRaces, setRewardsOnly, setRecentOnly, setRecentMinutes]
   )
   return { query, rowFilters, onQuery: setQuery, toggles, reveal, recentMinutes }
 }
@@ -233,12 +238,12 @@ export function useFactionsController(props: FactionsViewProps): FactionsControl
   const { query, rowFilters, onQuery, toggles, reveal, recentMinutes } = useRowFilterState()
   useFocusArrival(props, reveal)
   const { rows: all, readAt, held, raceUnlocks } = useFactionData(recentMinutes)
-  const [classSel, setClassSel] = useState<ClassAbbr[]>([])
-  const [slot, setSlot] = useState<SlotFilter>('ANY')
-  const [coinOnly, setCoinOnly] = useState(false)
-  const [repeatableOnly, setRepeatableOnly] = useState(false)
-  const [favoritesOnly, setFavoritesOnly] = useState(false)
-  const [cleanOnly, setCleanOnly] = useState(false)
+  const [classSel, setClassSel] = useFilterState<ClassAbbr[]>('factions', 'classes', [])
+  const [slot, setSlot] = useFilterState<SlotFilter>('factions', 'slot', 'ANY')
+  const [coinOnly, setCoinOnly] = useFilterState('factions', 'coinOnly', false)
+  const [repeatableOnly, setRepeatableOnly] = useFilterState('factions', 'repeatableOnly', false)
+  const [favoritesOnly, setFavoritesOnly] = useFilterState('factions', 'favoritesOnly', false)
+  const [cleanOnly, setCleanOnly] = useFilterState('factions', 'cleanOnly', false)
   const dontCare = useDontCareFactions()
   // THE ONE "No loss I care about" predicate (shared/factionKills.ts careReader): quests, receipts and kills
   const care = useMemo(() => careReader(all ?? [], dontCare.keys), [all, dontCare.keys])
@@ -246,13 +251,13 @@ export function useFactionsController(props: FactionsViewProps): FactionsControl
   const [sort, setSort] = useSortPref<RowSort>(TABLE_SORT_KEYS.factions, sanitizeFactionSort)
   // A SET, not a single id: comparing two factions' work side by side is the ordinary reading
   // posture, and an accordion that closes one panel to open another forbids it.
-  const [expanded, setExpanded] = useState<ReadonlySet<number>>(new Set())
+  const [expanded, setExpanded] = useHistoryState<ReadonlySet<number>>('factions', 'expanded', () => new Set())
   const toggleRow = useCallback((id: number) => {
     setExpanded((cur) => toggledSet(cur, id))
-  }, [])
+  }, [setExpanded])
   const onCollapseAll = useCallback(() => {
     setExpanded(new Set())
-  }, [])
+  }, [setExpanded])
   // The favorite stars (the Quests tab's stored list): the quest data's page ids are loaded only once a
   // row is opened or Favorites only is on, never for a look at the standings.
   const favorites = useQuestFavorites(useQuestIdDataWhen(favoritesOnly || expanded.size > 0))

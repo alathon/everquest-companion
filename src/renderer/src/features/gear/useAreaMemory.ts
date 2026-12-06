@@ -25,7 +25,9 @@
 // effect — the other half of that law, because an effect cannot tell a click from a mount, and
 // every write below is on a change handler.
 
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import type { View } from '../../appViews'
+import { useResettable, useRestored, useViewPart } from '../../lib/useViewHistory'
 import { sanitizeSearch, tierOf, type AreaFormKey, type MemoryTier } from './areaMemory'
 
 /**
@@ -84,8 +86,19 @@ function writeJson(key: AreaFormKey, value: unknown): void {
  * identity and a caller may pass an arrow. It is also the only thing that ever converts storage
  * into state: there is no path in this file that hands a raw parsed value to a component.
  */
-export function useRemembered<T>(key: AreaFormKey, sanitize: (raw: unknown) => T): [T, (next: T) => void] {
-  const [value, setValue] = useState<T>(() => sanitize(readJson(key)))
+export function useRemembered<T>(key: AreaFormKey, sanitize: (raw: unknown) => T, view?: View): [T, (next: T) => void] {
+  // WITH A VIEW, THE FIELD ALSO RIDES THE APP'S HISTORY (lib/viewHistory.ts; owner 2026-12-05, "It
+  // should remember when i go back where i came from always"): Back or Forward to the tab puts back
+  // the value it had at THAT step, even if a later visit changed storage, and writes it through so
+  // the tier agrees again. The part is named by the key.
+  const restored = useRestored<T>(view, key)
+  const [value, setValue] = useState<T>(() => restored ?? sanitize(readJson(key)))
+  useEffect(() => {
+    if (restored !== undefined) writeJson(key, restored)
+    // mount only: the restored value is written back once
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  useViewPart(view, key, () => value)
   const set = useCallback(
     (next: T) => {
       setValue(next)
@@ -93,6 +106,9 @@ export function useRemembered<T>(key: AreaFormKey, sanitize: (raw: unknown) => T
     },
     [key]
   )
+  // ...and the shared "Clear filters" button (lib/ClearFilters.tsx) can put it back to its default.
+  const [defaults] = useState(() => sanitize(null))
+  useResettable(view, key, { value, defaults, reset: () => set(defaults) })
   return [value, set]
 }
 
@@ -104,8 +120,8 @@ export function useRemembered<T>(key: AreaFormKey, sanitize: (raw: unknown) => T
  * in `AREA_FORM_TIER` is `session`, and this helper does not hardcode that, it just stops four
  * call sites from each naming the sanitizer.
  */
-export function useRememberedSearch(key: AreaFormKey): [string, (v: string) => void] {
-  return useRemembered<string>(key, sanitizeSearch)
+export function useRememberedSearch(key: AreaFormKey, view?: View): [string, (v: string) => void] {
+  return useRemembered<string>(key, sanitizeSearch, view)
 }
 
 /**
