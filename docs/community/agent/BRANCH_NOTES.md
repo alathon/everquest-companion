@@ -7044,8 +7044,9 @@ test that failed before the fix.
     no-percent experience line, the first login after the ding, and stated percents passing 100. TRAP:
     "no XP earned" alone is not the cap's shape: the owner's Nov 11 Hate 4 at 50 states 2.2% a kill
     (37.5% in 17 lines) and Nov 24 Permafrost Caverns - Group 0.64% a party line.
-  - Base rate: x(1 + 0.1 x `reincarnationsBefore`) capped x4; the stated rank counts reincarnations
-    older than the record (Warrior 3 = 3; before the first in the record, its rank minus one).
+  - Base rate: x(1 + 0.1 x the climb's penalty count) capped x4 (`reincarnationPenalty.ts`, below);
+    the stated rank counts reincarnations older than the record (Warrior 3 = 3; before the first
+    in the record, its highest rank minus one).
     Every XP sample in `XP_EVENTS` is divided by its boost. TRAP (found on the owner's log): counting
     only the reincarnations in the record gave x1.1 for the Nov 25 climb, which the event's /1.1
     cancelled, so base equalled as-recorded; the stated rank gives x1.3.
@@ -7067,14 +7068,13 @@ test that failed before the fix.
   the item page's own drop list is not read) -> `wishZoneIndex` keyed by map stem.
 - **Climbs and next climb (B2):** `src/shared/levelingGuideClimbs.ts`. Climb key =
   `climbKey(reincarnation ts)` or `pre`; `GuidePrefs.climbRanks` holds only edits that differ from
-  the rule (`climbEdits`), and `guideFromLog` uses `climbRanks[climbAt(ding)]` over
-  `reincarnationsBefore`. Next climb: rank = total reincarnations when the race or a class shows in
-  a reincarnation, else 0; `rate: 'next'` divides base by its multiplier (only 'next' does).
+  the rule (`climbEdits`), and `guideFromLog` uses `climbRanks[climbAt(ding)]` over the detected
+  count (`climbRankAt`). Next climb: the loadout's highest count (`PenaltyBook.loadout`); `rate:
+  'next'` divides base by its multiplier at each ding's level (only 'next' does).
   Race and class names come from `AA_EFFECT_DEFS` keys.
 - **Climb penalty is DETECTED (branch `guide-climbs-detect`, owner 2026-11-28):** `GuideClimb.defaultRank`
-  = reincarnations done at the climb's start from the stated ranks (`reincarnationsBefore`), since
-  the climb's own race and classes were reincarnated by definition; the before row = the log's
-  first reincarnation's rank minus one, else 0. `basis` carries the words the table prints. Not
+  = the highest count among the race and classes the climb's reincarnation named (since 2026-12-05,
+  below); the before row = the log's first reincarnation's highest rank minus one, else 0. `basis` carries the words the table prints. Not
   re-measured per climb from XP per kill: the snapshot keeps mob names for its last 50 kills only.
   The table shows it as text; the pencil ("Override") opens the picker; "Use detected" deletes the
   stored override. `reachedTs` = `reincarnationClimbs`' first 50 ding; the before row, its last.
@@ -7096,6 +7096,20 @@ test that failed before the fix.
   x1.10, x1.486 beside x1.30), so "the clearest ratio" picks the wrong answer; count on the steps.
   Archived segments folded before E1 carry no per-kill columns: the measurement and the exact token
   count cover only what the new engine read.
+- **THE PENALTY RULE, one module (branch `reincarnation-penalty-1205`, owner 2026-12-05 after
+  Amonti's report and Malkil's "Detected +40%, Measured +30%"):** `src/shared/reincarnationPenalty.ts`
+  `penaltyBook(reincarnations)`. Each race and class counts its own reincarnations (its line's stated
+  rank, or one more than the record's last for it); a loadout pays 10% x its HIGHEST count, capped
+  +300%; a reincarnation counts only for dings up to the cap it was made at (`countAt`; 50, 55 from
+  Rulers of Kunark), so from 50 the levels 51-55 are free and an override is cut by the same amount
+  (`climbRankAt`). Consumers: `guideClimbs` (`defaultRank`, the basis words: whose count, the others'
+  when they differ, and "levels 1-50" or "levels 1-50, none for 51-55"), `guideFromLog` (base rate),
+  `reincarnatedSoFar` / `nextClimbRank` / `nextClimbMultiplier` (a function of the ding's level).
+  `Reincarnation.lines` carries each line's kind, name and stated rank. Measured on both players'
+  logs (MEASURED.md "XP per kill"). OPEN, one switch each: `RACE_COUNTS` (the race joins the highest:
+  yes, the FAQ and Amonti; neither log can tell) and the per-reincarnation reading of the level stop
+  at 51-55 after a reincarnation from 55. TRAP: the old whole-character count read right on the
+  owner's log only because he reincarnated Warrior/Monk/Shaman every time.
 - **TRAP: party XP arrives across zones** (branch `guide-party-xp`, 2026-11-28). A group fighting
   elsewhere pays the player party XP wherever they stand (the New Sebilis hub, banking: 71
   no-percent party lines in two minutes, no kill). Only kills seen in the player's own zone place
