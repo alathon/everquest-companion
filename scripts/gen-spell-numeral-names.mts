@@ -20,14 +20,14 @@
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { spellNumeralNamesFrom } from './spellNumeralNamesSource.mts'
+import { AA_TABLE } from '../src/shared/aaTable.generated'
+import { spellNumeralNamesFrom } from './sources/spellNumeralNames'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const spells = JSON.parse(readFileSync(`${root}src/main/data/spells.json`, 'utf8')) as { spells: { name: string }[] }
-const { AA_TABLE } = await import('../src/shared/aaTable.generated.ts')
 const names = spellNumeralNamesFrom(
   spells.spells.map((s) => s.name),
-  AA_TABLE.map((r: { text: string }) => r.text)
+  AA_TABLE.map((r) => r.text)
 )
 const body = `{\n  "about": "Spell names whose own name ends in a numeral (folded: apostrophes dropped, lowercase). Written by scripts/gen-spell-numeral-names.mts from spells.json and the AA table; read by src/shared/spellKey.ts and engine/crates/eqlog/src/names.rs.",\n  "names": [\n${names.map((n) => `    ${JSON.stringify(n)}`).join(',\n')}\n  ]\n}\n`
 writeFileSync(`${root}src/shared/spellNumeralNames.json`, body)

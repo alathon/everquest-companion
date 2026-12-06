@@ -9,7 +9,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { AA_TABLE } from '../src/shared/aaTable.generated'
 import { nameOwnsNumeral } from '../src/shared/spellKey'
-import { spellNumeralNamesFrom } from '../scripts/spellNumeralNamesSource.mts'
+import { spellNumeralNamesFrom } from '../scripts/sources/spellNumeralNames'
 
 const read = (path: string): unknown => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
 const committed = (read('../src/shared/spellNumeralNames.json') as { names: string[] }).names

@@ -1,9 +1,9 @@
 /**
  * The one derivation of `src/shared/spellNumeralNames.json`, shared by its writer
- * (`gen-spell-numeral-names.mts`) and its pin test (`tests/spellNumeralNames.test.mts`).
+ * (`scripts/gen-spell-numeral-names.mts`) and its pin test (`tests/spellNumeralNames.test.mts`).
  */
 
-import { RANK_NUMERAL_ALTERNATION } from '../src/shared/spellKey.ts'
+import { RANK_NUMERAL_ALTERNATION } from '../../src/shared/spellKey'
 
 const ENDS_IN_NUMERAL = new RegExp(` (?:${RANK_NUMERAL_ALTERNATION})$`)
 /** `Cannibalization I, when activated, ...`: the spell an activated AA casts, as its text names it. */
