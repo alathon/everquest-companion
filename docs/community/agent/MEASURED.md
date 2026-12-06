@@ -1214,6 +1214,32 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
     from 38 over 31 (1 pair on a con-level key; the rest kept by the new cap rule), Nov 18 none. Con
     keys add few pairs on the steps: conned kills are about a tenth of solo stated kills.
 
+## Reincarnation penalty proven on a 0/3-class loadout (2026-12-06)
+
+- **The test:** the owner's Half Elf (reincarnated once) with Shadowknight / Cleric / Ranger (never
+  reincarnated) at level 26 in open Befallen, Dec 6 00:22 to 00:37, against a second player's kills at
+  level 26 in open Befallen from before that player's first reincarnation (no penalty). Percent per
+  kill, reference then the owner's:
+
+  | Mob | Reference | Owner |
+  | --- | --- | --- |
+  | Soldier of V`Zher | 1.893 | 1.721 |
+  | Baron Telyx V`Zher | 2.322 | 2.111 |
+  | Korven Nisere | 1.520 | 1.382 |
+  | Knight V`Tal | 1.520 | 1.382 |
+  | a Teir`Dal ranger | 1.700 / 1.520 | 1.545 / 1.382 |
+  | a Teir`Dal rogue | 1.354 / 1.199 | 1.230 / 1.090 |
+  | a Teir`Dal shadowknight | 1.700 / 1.354 | 1.545 / 1.230 |
+
+- Every pair is x1.100 (+10%). The cross-player check before it (XP per kill, above): 104 keys, 327
+  pairs, all x1.00, so the two players' kills compare directly.
+- **Settles both open cases of `reincarnationPenalty.ts`:** a loadout pays the highest count among its
+  own race and classes, not the character's highest (the owner's Warrior / Monk / Shaman at 3 are not
+  in this loadout, and the penalty is 10%, not 30%); and the race counts (`RACE_COUNTS`): the classes
+  are at 0, so the 10% is the Half Elf's one reincarnation.
+- Another player's kills are a measuring reference during development only, never in the app (owner,
+  2026-12-06).
+
 ## Items an NPC hands over for a keyword (2026-12-04, the owner's log)
 
 - **The game prints no give line.** Librarian Kesler, Paineel, 2026-12-04 (zone line

@@ -22,10 +22,11 @@
 //      penalty from 1-55." FAQ: "Applies to any class for any level previously held before
 //      reincarnating (e.g. reinc cleric at 50, cap -> 55: modifier until 50)".
 //
-// OPEN, each one switch here:
-//   * whether the race joins the highest count: `RACE_COUNTS` (yes: the FAQ tracks "each class AND
-//     race", and Amonti answered "yes" to "max 1 reincarnate for each clas/race"). The owner's own
-//     example (Half Elf, first time, 10%) assumes a race never reincarnated before.
+// SETTLED 2026-12-06 (agent/MEASURED.md, "Reincarnation penalty proven on a 0/3-class loadout"): the
+// race joins the highest count (`RACE_COUNTS`): the owner's Half Elf (1) with three classes never
+// reincarnated paid x1.100 on every pair, and his Warrior / Monk / Shaman at 3 did not count.
+//
+// OPEN, one switch here:
 //   * rule 3 is read per reincarnation: at 51-55 after a reincarnation from 55, only the
 //     reincarnations made at 55 count, not the earlier ones made at 50 (`countAt`).
 //
@@ -42,7 +43,7 @@ import { maxCharacterLevel } from './planner/statCaps'
 export const REINCARNATION_STEP = 0.1
 /** The multiplier's cap: +300% (`MAX_CLIMB_RANK` reincarnations). */
 export const REINCARNATION_MAX = 4
-/** The race's count joins the loadout's highest (OPEN above). */
+/** The race's count joins the loadout's highest (settled above). */
 export const RACE_COUNTS = true
 
 export function reincarnationMultiplier(done: number): number {

@@ -367,6 +367,11 @@ where one exists.
   level experience: its cap line says "cannot gain any further experience", yet both logs print an
   ordinary experience line for the same kill after it (MEASURED.md "AA point cap"). The tips say AA
   points stop and never "experience" (test in `aaPointsWarn.test.mts`, 2026-12-05).
+- AT AA CAP (2026-12-06, owner: "too much text, change it to 'At AA cap'"): `aaPace` carries `atCap`
+  (the pool at 50 at the window's end, `aaAtCapAt` over gains and spends); `aaPaceTiles` shows "At AA
+  cap" on the rate tile when the window holds no completion (was 0.00 AA/hr) and projects no next AA
+  at the cap. Leveling's AA pace panel and the AA tab's Pace card. The XP overlay's AA row still reads
+  0.00 at the cap: it gets no leveling snapshot (gain lines' "You now have" are not in `ProgressionSnap`).
 - ON/OFF PER CHARACTER (a player, 2026-12-05: "ignore on that exclamation ... he can't spend more and he
   doesn't care"; the owner: "it should be a toggle he can turn off. We don't know if he has other classes
   he could go spend them on; only he knows that"): the Points card's "Warn at 45+" switch (`AaUnspentLine`
@@ -7115,10 +7120,13 @@ test that failed before the fix.
     Every XP sample in `XP_EVENTS` is divided by its boost. TRAP (found on the owner's log): counting
     only the reincarnations in the record gave x1.1 for the Nov 25 climb, which the event's /1.1
     cancelled, so base equalled as-recorded; the stated rank gives x1.3.
-  - Coin = coin entries with `coinSold` '' (corpse and auto-sold). Kept loot priced from the
-    player's own instant sales: an auto-sold loot and exactly one '' coin entry in the same second,
-    median per item, vendor via `gaps.ts` `pricesFromSale`. Fragments/Motes, Reward Chest and
-    currency excluded from kept value. Major Potential = item name containing "Major Potential".
+  - Coin = coin entries with `coinSold` '' (corpse and auto-sold). Kept loot (2026-12-06,
+    `levelingGuideCoin.ts` `keptPrices` / `keptValue`): a loot a merchant bought at that sale's copper
+    (whole stack), paired oldest copy first by `coinAttribution.ts` `lootSales` (the pairing
+    `attributeSales` moves sales with); else priced from the player's own instant sales (an auto-sold
+    loot and exactly one '' coin entry in the same second, median per item, vendor via `gaps.ts`
+    `pricesFromSale`); neither, nothing. Merchant sales are never coin rows. Fragments/Motes, Reward
+    Chest and currency excluded from kept value. Major Potential = item name containing "Major Potential".
   - `nextClimb` input is B2's hook (base rates divided by that climb's multiplier).
   - Checked headlessly 2026-11-28: `parity.exe <copy named eqlog_<char>_<server>.x.txt>
     --snapshots`, then `guideFromLog` over `modules[].snapshot.state` (progression, leveling, loot):
@@ -7171,9 +7179,10 @@ test that failed before the fix.
   when they differ, and "levels 1-50" or "levels 1-50, none for 51-55"), `guideFromLog` (base rate),
   `reincarnatedSoFar` / `nextClimbRank` / `nextClimbMultiplier` (a function of the ding's level).
   `Reincarnation.lines` carries each line's kind, name and stated rank. Measured on both players'
-  logs (MEASURED.md "XP per kill"). OPEN, one switch each: `RACE_COUNTS` (the race joins the highest:
-  yes, the FAQ and Amonti; neither log can tell) and the per-reincarnation reading of the level stop
-  at 51-55 after a reincarnation from 55. TRAP: the old whole-character count read right on the
+  logs (MEASURED.md "XP per kill"). `RACE_COUNTS` (the race joins the highest) SETTLED 2026-12-06 by
+  the owner's Half Elf 1 with three classes at 0: x1.100 on every pair (MEASURED.md "Reincarnation
+  penalty proven on a 0/3-class loadout"). OPEN: the per-reincarnation reading of the level stop at
+  51-55 after a reincarnation from 55. TRAP: the old whole-character count read right on the
   owner's log only because he reincarnated Warrior/Monk/Shaman every time.
 - **Measured penalty: more reference, mob level from /con (branch `penalty-measure-more-1205`, owner
   2026-12-05, R2 and R3):** engine progression `killConLevel` per credited kill = the level of the
@@ -7190,12 +7199,19 @@ test that failed before the fix.
   MEASURED.md). TRAPS: XP differs by mob at one con level (Rosch Mas Gnoll about half a Tesch Mas
   Gnoll at con 30), so con keys add off-step noise there; the zone stays in every key. Archives gain
   `killConLevel` only when refolded (an engine version change, `refreshLackingHistories`).
-- **OPEN DEFECT: a silent loadout swap DOWN below the cap loses its kills** (owner, Dec 5: ding 35 at
-  21:52, a swap to a level-25 loadout near 22:50 with no line, ding 26 at 23:13). `levelSpans` files
-  the stretch after the last ding at that ding's level (35) until the next ding; then a stretch
-  ending in a lower ding from below the cap has no known level (`splitAt` returns null under the
-  cap), so the 40 kills at 25 are in no row and measure nothing. A fix needs a swap signal (the
-  one-level-back sum, or con colours against con levels); waits on the owner.
+- **A silent loadout swap BELOW the cap** (2026-12-06, owner's Dec 5 night: ding 35 at 21:52, a swap
+  to a level-25 loadout with no line, ding 26 at 23:13; before, `splitAt` returned null under the cap
+  and the 40 kills at 25 were in no row): `levelingGuideSpans.ts` `swapBetween`, for every next ding
+  that is not one above (down, up or level) with no reincarnation between. Bounds: the forward sum of
+  stated percents from the first ding reaching 100 is past the swap, the backward sum from the second
+  passing 100 is before it; inside, the swap is the longest pause between experience lines, the second
+  loadout from the first line after it. Null (left out, as before) when the bounds cross, with no line,
+  or with ANY no-percent line (the cap's shape: a third loadout at 50 in between). TRAP, measured on
+  the owner's live log: Nov 29 ding 9 to Dec 1 ding 47 and Dec 1 ding 48 to Dec 5 ding 27 hold Plane
+  of Hate 4 party lines with no percent; without that guard they filed 9.6 active hours of cap play at
+  9, 46 and 48. With it the live log gains 0.9 h (Dec 5 night 0.56 h at 25, three New Sebilis 1-10
+  swaps). Ding rows are unchanged (`measuredDings` still needs one above). Tests:
+  `levelingGuideSwapDown.test.mts`.
 - **TRAP: party XP arrives across zones** (branch `guide-party-xp`, 2026-11-28). A group fighting
   elsewhere pays the player party XP wherever they stand (the New Sebilis hub, banking: 71
   no-percent party lines in two minutes, no kill). Only kills seen in the player's own zone place
@@ -7216,7 +7232,9 @@ test that failed before the fix.
   E1-or-later parity: the main clone's may be older), and runs `guideFromLog` over each piece with
   the whole ding and AA history and `window` = the piece's span, so a ding at a piece's edge is
   measured once or not at all. Rows are summed; crawls from `playerCrawls`. The `about` carries the
-  span; `devRoute.ts` `DEV_ROUTE_SPAN` shows it in the caption. Never hand-edit rows.
+  span; `devRoute.ts` `DEV_ROUTE_SPAN` shows it in the caption. Never hand-edit rows. Kept loot is
+  priced over every piece's coin and loot joined (`keptPrices`, passed as `prices`), so a loot sold in
+  a later piece keeps its sale (2026-12-06).
 - The S / G mark is a badge (`MODE_BADGE`), white on dark gold / blue with a dark border: a 10px
   coloured letter on the gold winner fill read as a speck.
 - **Crawls from the log are a PROXY:** `crawlsFromLog` = first `Reward Chest` loot per zone
@@ -7236,18 +7254,26 @@ test that failed before the fix.
   drop was "class swap" (Malkil 21 = 16 swaps + 5 reincarnations; the owner 7 = 6 + 1). Not done:
   `rangeStatsRows` "N class swap" in the range readout reads `stats.levelRuns` (shared stats, no
   reincarnation times there) and still counts a reset as a swap.
-- **OPEN: kept loot sold at a merchant is valued only when the item was ever auto-sold** (found
-  2026-12-05 on Malkil's log, waits on the owner): `instantSales` prices kept loot from instant
-  (auto-sold) sales only, and `useLogGuide` reads the raw snapshot so merchant sales count as "the
-  kept loot it already valued". An item never auto-sold is valued at nothing, so its merchant sale is
-  counted nowhere: Malkil's 58,865 pp of merchant-sold loot (jewellery and gems from Refined zones)
-  gave 625 pp of kept value; his generated route reads 13 pp/hr kept against the developer's 119.
-  Candidate: value a sold loot at its own sale (the `coinAttribution.ts` FIFO pairing), an unsold one
-  at the instant price.
-- **OPEN: the Reincarnations panel's "<race> rank N" is the highest CLASS rank** (`ReincarnationClimb.rank`):
-  Malkil's Nov 24 climb reads "Froglok rank 3" while that line was Froglok's first (Ranger 3). Per-line
-  ranks are on `reincarnations()` `lines` since the per-race-and-class penalty merged; `toClimb` does
-  not carry them to the panel yet. What the label should say is the owner's pick.
+- **Kept loot a merchant bought is worth that sale** (2026-12-06, owner; found 2026-12-05 on a second
+  player's log: 58,865 pp of merchant-sold loot counted as 625 pp, because only instant sales priced
+  kept loot): B1's kept-loot bullet above. Measured on the live logs (all levels): the second player's
+  kept 639 -> 49,551 pp over 67.0 active h (9.5 -> 740 pp/hr; 625 loots paired, 56,219 pp); the
+  owner's 7,951 -> 22,057 pp over 30.3 h (262 -> 727 pp/hr). `dev-route.mts` prices over the whole
+  history (`GuideLogInput.prices`), so a loot sold in a later piece keeps its sale.
+- **Reincarnations panel: each line's own count, and Races and classes penalty** (2026-12-06, owner):
+  the climbs table names the race and each class with the count that reincarnation took it to
+  ("Froglok 1", "Ranger 3 / Wizard 2 / Magician 2"; was "Froglok rank 3", the highest class rank), from
+  `penaltyBook.members`. Below it `ReincarnationPenaltySection.tsx`: every race and class
+  (`penaltyMembers`: count, each line with the rank it stated, +10% each), and the loadout in play
+  (`currentLoadout`: the classes from class detection when every slot is known, the race from the
+  latest reincarnation that named the same three classes, else race unknown and not counted; no
+  classes known, the latest reincarnation's loadout) with `loadoutPenalty` (the highest count, its
+  levels by `penaltyLevelsText`, whose count). The log never states a loadout's race outside a
+  reincarnation. Cell styles shared in `reincarnationTable.ts`.
+- **Another player's data is for development only** (owner, 2026-12-06, R5 and the PQ2 reversal: "use
+  the data from malkil's for help during DEVELOPMENT"): it may be a measuring reference in an analysis
+  (MEASURED.md) but never ships: no cross-player reference in the app and no second baked route (a
+  "Dev 2's Route" from it was generated, 83,490 bytes, and dropped). The button stays "Developer's route".
 
 ## Collections tab (2026-12-02, branch `collections-tab`; plans/2026-12-02-collections.md)
 
