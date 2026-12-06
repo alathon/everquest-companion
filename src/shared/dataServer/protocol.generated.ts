@@ -8,7 +8,7 @@
 // schema edit that lands without regenerating turns tests/protocolSchema.test.mts red on the
 // TypeScript side and the protocol-codegen staleness test red on the Rust side.
 //
-// schema-digest: sha256:7db52e7db40285306a9691bd220bb7894313ff66b081e962cefa474fc88b88df
+// schema-digest: sha256:45140adf94c1d9ab78372666521d713e3a16ca46078947a5d7415463ea2c529e
 
 /**
  * Anything that can travel the wire, in either direction. The transport adapters are generic over exactly this: a transport moves ProtocolMessages and knows nothing else about the protocol.
@@ -933,6 +933,48 @@ export interface PerfTurns {
   tick: number
   asks: number
   serve: number
+  /**
+   * THE NEWEST STRETCHES OF A SECOND OR MORE, one by one, oldest first, at most 8 (the owner's app logs, 2026-12-05: the counts by phase said nothing of what was slow). Main writes each one it has not written yet to slow-reads.log. Absent when none ran that long.
+   */
+  noted?: PerfNotedStretch[]
+}
+/**
+ * ONE STRETCH OF THE INGEST THREAD THAT RAN A SECOND OR MORE, with what it did: each phase's time, the lines the drain read, what the tick's state save wrote, and the asks answered with the slowest one named. Nothing here carries game data: counts, times and an op name.
+ */
+export interface PerfNotedStretch {
+  /**
+   * When the stretch ended, epoch milliseconds (the wall clock), so the log line says when it happened.
+   */
+  atMs: number
+  /**
+   * How long it ran, in milliseconds.
+   */
+  ms: number
+  /**
+   * The phase that took most of it.
+   */
+  phase: 'drain' | 'tick' | 'asks' | 'serve'
+  drainMs: number
+  tickMs: number
+  asksMs: number
+  serveMs: number
+  /**
+   * Lines the drain read from the log.
+   */
+  lines: number
+  /**
+   * What the tick's state save wrote, in bytes of the files written (0 when the save wrote nothing).
+   */
+  savedWeight: number
+  /**
+   * Reads and writes answered in the stretch.
+   */
+  asks: number
+  /**
+   * The slowest of them, as the wire names it: `module.snapshot (gaps)`, `combat.snapshot`. Absent when none was answered.
+   */
+  slowestAsk?: string
+  slowestAskMs?: number
 }
 /**
  * Every budget this build enforces, judged against the generation named by `epoch`. IT DELIBERATELY RESTATES NEITHER `status` NOR `uptimeMs`, which `PerfSnapshotResult` does restate from `HealthResult`: `session.health`'s guard in `src/shared/dataServer/ops.ts` is `uptimeMs` present and `serve` absent, so a budgets answer carrying an uptime would be a third arm that guard could not refuse - the registry's matrix would go red, and correctly, because a shape two ops both pass is a shape no caller can identify. The epoch is here because a budget verdict is a fact about ONE generation and a reader comparing two answers across an attach must be able to see that they are not comparable.

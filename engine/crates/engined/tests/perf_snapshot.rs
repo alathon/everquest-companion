@@ -260,6 +260,15 @@ fn a_live_tail_times_its_stretches() {
         turns.over100_ms,
         "every slow stretch is counted under exactly one phase"
     );
+    // Each stretch of a second or more is listed on its own, the newest eight (owner's app logs,
+    // 2026-12-05); its phases add up to it, give or take a millisecond of rounding each.
+    let noted = i64::try_from(turns.noted.len()).expect("a short list");
+    assert!(noted <= turns.over1000_ms.min(8), "{noted} listed");
+    for n in &turns.noted {
+        assert!(
+            n.ms >= 1000 && (n.drain_ms + n.tick_ms + n.asks_ms + n.serve_ms - n.ms).abs() <= 4
+        );
+    }
 }
 
 #[test]
