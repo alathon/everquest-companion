@@ -1,11 +1,61 @@
 {
   "by": "ai",
-  "minor": [
-    "where a handed item comes from: a step the rules lack: kill Nillipus [Jumjum Stalk] (\"Kill Nillipus for Jumjum Stalks (they must identify as Nilli\")"
-  ],
   "models": [
     "haiku"
   ],
+  "note": "The page spells the NPC Nillipus in the level line and Nillipuss in the dialogue and related NPCs; the kill step uses the level line's spelling. Reebo's first reply asks whether Nillipus needs another lesson, so the hand-in may take more than one trip; the page gives no count beyond four. The page names no reward item tied to a step; the random rewards are not listed in the walkthrough.",
+  "override": {
+    "steps": [
+      {
+        "id": "77613aee",
+        "kind": "kill",
+        "npc": "Nillipus",
+        "order": 0,
+        "part": "Walkthrough",
+        "receives": [
+          "Jumjum Stalk"
+        ],
+        "text": "Kill Nillipus for Jumjum Stalks (they must identify as Nillipus' Jumjum)",
+        "zone": "Rivervale"
+      },
+      {
+        "factions": [
+          {
+            "amount": 10,
+            "faction": "Storm Reapers",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Mayor Gubbin",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "Merchants of Rivervale",
+            "up": true
+          },
+          {
+            "amount": -1,
+            "faction": "Unkempt Druids",
+            "up": false
+          }
+        ],
+        "gives": [
+          {
+            "count": 4,
+            "item": "Jumjum Stalk"
+          }
+        ],
+        "id": "89fdcbce",
+        "kind": "give",
+        "npc": "Reebo Leafsway",
+        "order": 1,
+        "text": "Give 4x Jumjum Stalk to Reebo Leafsway",
+        "zone": "Rivervale"
+      }
+    ]
+  },
   "page": "Nillipuss the Brownie",
   "pageRev": 170706,
   "pageid": 15199,
@@ -74,7 +124,14 @@
     ],
     "wikiFix": "Add a Checklist section: '* Kill Nillipus for Jumjum Stalks (identify as Nillipus' Jumjum)' and '* Hand 4 Jumjum Stalks to Reebo Leafsway'."
   },
+  "reason": "prose",
   "reviewedAt": "2026-12-05",
   "rulesHash": "10616fb18dec",
-  "verdict": "agrees"
+  "validation": {
+    "ok": true,
+    "unmatched": [],
+    "unresolved": []
+  },
+  "verdict": "override",
+  "wikiFix": "Add a Checklist section: '* Kill Nillipus for Jumjum Stalks (identify as Nillipus' Jumjum)' and '* Hand 4 Jumjum Stalks to Reebo Leafsway'."
 }

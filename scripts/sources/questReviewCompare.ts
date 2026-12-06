@@ -13,7 +13,8 @@
  * - SERIOUS: a step the player needs missing or extra; a wrong NPC, handed item, count, coin or zone; acts in
  *   another order; a kind change between hand-in, kill and combine; where the rules read no step that states
  *   anything, a reading the no-step fallback (`sparseTemplate`) does not draw; on a step no rule step pairs with,
- *   words to say, a standing or a danger the rules state nowhere (it would have no step to ride on). Only these keep
+ *   words to say, a standing or a danger the rules state nowhere (it would have no step to ride on), or a step the
+ *   page ties a task, a spawn or the only working source to (questReviewNeeded.ts, from the wikitext). Only these keep
  *   an AI override's steps.
  * - FACT: a quest-wide gate, a prereq, a misspelling, a hand-in no rule step carries; on a paired step its gate,
  *   faction hits, say, optional, a danger, a source NPC, an item it yields that a later step uses. They ride as field
@@ -32,6 +33,8 @@ import { giverName, sparseGives } from '../../src/shared/quests/questTemplate'
 import { zoneEntryFromCatalog } from '../../src/shared/zones'
 import { nameCore } from './questReviewText'
 import { dangerShape } from './questWarnTriage'
+import { neededWhy, pageNeeds } from './questReviewNeeded'
+import type { PageNeeds } from './questReviewNeeded'
 
 export type DiffField = 'steps' | 'handIns' | 'factionGates' | 'prereqQuests' | 'giverLoc' | 'sayLines' | 'spellings'
 export type Severity = 'serious' | 'fact' | 'minor'
@@ -53,8 +56,9 @@ export interface Comparison {
   pairs: Map<number, number>
 }
 
-/** What the bar reads of the page beyond its rule-read detail: the giver and the catalog's items (the no-step hand-in). */
-export type ComparePage = Pick<QuestEntry, 'giver' | 'requiredItems'>
+/** What the bar reads of the page beyond its rule-read detail: the giver and the catalog's items (the no-step hand-in),
+ *  and the wikitext (the steps the page ties a task, a spawn or the only source to: questReviewNeeded.ts). */
+export type ComparePage = Pick<QuestEntry, 'giver' | 'requiredItems'> & { wikitext?: string }
 
 type Step = ReaderStep | QuestStep
 type Out = Difference[]
@@ -310,7 +314,14 @@ interface Bar {
   readConsumed: Set<string>
   giver: string
   sparse?: Sparse
+  /** what the page ties to a step beyond its words and items (no wikitext: nothing) */
+  needs?: PageNeeds
+  /** the NPCs of both sides' steps, for `neededWhy`'s short names */
+  npcs: string[]
 }
+
+/** Why the page needs a reading step beyond its words and items (questReviewNeeded.ts), or undefined. */
+const pageNeed = (s: Step, bar: Bar): string | undefined => neededWhy(s, bar.needs, bar.npcs)
 
 const SOURCE_KINDS: ReadonlySet<QuestStepKind> = new Set(['get', 'buy', 'loot', 'kill'])
 const ACTS: ReadonlySet<QuestStepKind> = new Set(['give', 'kill', 'talk', 'craft'])
@@ -335,7 +346,7 @@ function talkCounts(s: Step, bar: Bar): boolean {
 /** A reading step the no-step fallback's one hand-in does not stand for. */
 function beyondFallback(s: Step, items: ReadonlyMap<string, unknown>, bar: Bar): boolean {
   if (isBareStep(s)) return false
-  if (ownFacts(s, bar)) return true
+  if (ownFacts(s, bar) || pageNeed(s, bar) !== undefined) return true
   if (s.kind === 'talk') return talkCounts(s, bar)
   if (s.kind === 'travel') return k(s.npc) !== ''
   if (!SOURCE_KINDS.has(s.kind)) return true
@@ -374,7 +385,9 @@ function barOf(f: ReadingFields, rules: QuestDetail, page: ComparePage | undefin
     ruleGates: new Set([...R.flatMap((s) => (s.gate ? [s.gate] : [])), ...(rules.factionGates ?? [])].map((g) => gateKey(g).toLowerCase())),
     readItems: new Set(A.flatMap(itemsOf)),
     readConsumed: new Set(A.flatMap((s) => [...(s.gives ?? []), ...(s.needs ?? [])].map((n) => k(n.item)))),
-    giver
+    giver,
+    needs: page?.wikitext === undefined ? undefined : pageNeeds(page.wikitext),
+    npcs: [...new Set([...R, ...A].flatMap((s) => (s.npc ? [s.npc] : [])))]
   }
   if (R.every(isBareStep)) bar.sparse = sparseOf(rules, page, bar)
   return bar
@@ -414,6 +427,9 @@ function extraWeight(s: Step, i: number, bar: Bar): Weight {
   if (newSay(s, bar)) return ['serious', 'words to say the rules lack']
   if (newGate(s, bar)) return ['serious', 'a standing the rules lack']
   if (newDanger(s, bar)) return ['serious', 'a danger the rules lack']
+  // a hail, talk or item source the page ties a task, a spawn or the only working source to (owner 2026-12-05)
+  const need = pageNeed(s, bar)
+  if (need !== undefined) return ['serious', need]
   const byKind = EXTRA[s.kind]
   if (byKind) return byKind(s, bar)
   return (k(s.npc) === '' || bar.known.has(k(s.npc))) && itemsOf(s).every((x) => bar.ruleItems.has(x)) ? ['minor', 'a plain line'] : ['serious', 'a plain step the rules lack']
