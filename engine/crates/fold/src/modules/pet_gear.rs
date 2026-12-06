@@ -232,14 +232,24 @@ mod tests {
     fn the_first_refusal_since_a_check_or_summon_is_kept() {
         let mut r = PetGearReader::default();
         let refused = "Your pet's will is not sufficient to command its weapon.";
-        assert!(r.observe(&line(refused, 1_000)), "the first one moves the value");
-        assert!(!r.observe(&line(refused, 4_000)), "the fight's later ones do not");
+        assert!(
+            r.observe(&line(refused, 1_000)),
+            "the first one moves the value"
+        );
+        assert!(
+            !r.observe(&line(refused, 4_000)),
+            "the fight's later ones do not"
+        );
         assert_eq!(r.refused_at(), Some(1_000));
         r.observe(&line("Your pet has the following items equipped:", 9_000));
         assert_eq!(r.refused_at(), None, "a new check starts over");
         r.observe(&line("Primary: Fangol +10", 9_000));
         r.observe(&line(refused, 9_000));
-        assert_eq!(r.gear().expect("a check").items.len(), 1, "the line ends the block");
+        assert_eq!(
+            r.gear().expect("a check").items.len(),
+            1,
+            "the line ends the block"
+        );
         assert_eq!(r.refused_at(), Some(9_000));
         r.new_pet();
         assert_eq!(r.refused_at(), None, "a new summon starts over");

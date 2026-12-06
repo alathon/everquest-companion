@@ -67,13 +67,13 @@ function SearchBar({ f, setF }: { f: PetsFilter; setF: (f: PetsFilter) => void }
 type Section = 'gear' | 'facts' | 'exalt'
 const SECTIONS: readonly [Section, string][] = [['gear', 'Gear'], ['facts', 'Pet facts'], ['exalt', 'Exaltations']]
 
-/** The section in view, remembered; anything unknown reads as Gear. */
 /** A setter that writes one value to a pref, the same function every render. */
 function useRawSetter(key: string, value: string): () => void {
   const [, setRaw] = useRawPref(key)
   return useCallback(() => setRaw(value), [setRaw, value])
 }
 
+/** The section in view, remembered; anything unknown reads as Gear. */
 function useSection(): [Section, (s: Section) => void] {
   const [raw, setRaw] = useRawPref('eq.pets.section')
   const s: Section = raw === 'facts' || raw === 'exalt' ? raw : 'gear'

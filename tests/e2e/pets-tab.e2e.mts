@@ -102,6 +102,7 @@ async function stepCheckReachesWearing(p: Page, log: FixtureLog): Promise<void> 
   log.appendAt(new Date(at.getTime() + 4_000), "Your pet's will is not sufficient to command its weapon.")
   const refused = await settle(() => p.$eval(`${WORN_ROW}:has-text("Fangol +10") [data-testid="pets-proc-high"]`, (el) => (el as HTMLElement).innerText).catch(() => ''), (t) => t.includes('the game says so'), { timeoutMs: 15_000 })
   check("the game's refusal reaches the weapon's proc line, definite", refused.includes('Your pet cannot fire it: the game says so.'), refused)
+  await shoot(p, 'pets-proc-refused')
   // A new check starts over: what the game said was of the gear before it.
   log.appendAt(new Date(at.getTime() + 6_000), 'Your pet has the following items equipped:', 'Primary: Fangol +10', 'Chest: Red Dragonscale Armor +6', 'Shoulders: Sode of Empowerment +6')
   log.appendAt(new Date(at.getTime() + 8_000), "You say, 'again'")
@@ -156,6 +157,8 @@ async function stepWishAndLinks(p: Page): Promise<void> {
   await p.keyboard.press('Home')
   const low = await settle(shamanSpell, (t) => t.includes('Companion Spirit'), { timeoutMs: 8_000 })
   check('the level slider moves the table to another pet spell', high.includes('Frenzied Spirit') && low.includes('Companion Spirit'), `${high} / ${low}`)
+  await p.keyboard.press('End')
+  await shoot(p, 'pets-facts')
   await p.click('[data-testid="pets-section-gear"]')
   check('Gear comes back', await appears(p, '[data-testid="pets-your"]', 10_000))
 }

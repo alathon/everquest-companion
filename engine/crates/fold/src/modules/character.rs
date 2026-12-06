@@ -448,4 +448,27 @@ mod tests {
             "a reset forgets them"
         );
     }
+
+    #[test]
+    fn the_games_proc_refusal_rides_the_snapshot_until_the_next_summon() {
+        let mut m = CharacterModule::new(None);
+        m.reset();
+        m.on_event(
+            &loc(
+                "Your pet's will is not sufficient to command its weapon.",
+                5_000,
+            ),
+            false,
+        );
+        assert_eq!(m.snapshot()["state"]["petProcRefusedAt"], 5_000);
+        m.on_event(
+            &ev(r#"{"kind":"castBegin","ts":9000,"seq":1,"raw":"[Sat Dec 05 19:27:51 2026] You begin casting Frenzied Spirit X.","spell":"Frenzied Spirit X"}"#),
+            false,
+        );
+        let snap = m.snapshot();
+        assert!(
+            snap["state"].get("petProcRefusedAt").is_none(),
+            "a new pet starts over"
+        );
+    }
 }
