@@ -28,7 +28,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { View } from '../../appViews'
 import { useResettable, useRestored, useViewPart } from '../../lib/useViewHistory'
-import { sanitizeSearch, tierOf, type AreaFormKey, type MemoryTier } from './areaMemory'
+import { clearedByClearFilters, sanitizeSearch, tierOf, type AreaFormKey, type MemoryTier } from './areaMemory'
 
 /**
  * The Storage a tier lives in, or `null` when this window will not hand one over.
@@ -106,9 +106,10 @@ export function useRemembered<T>(key: AreaFormKey, sanitize: (raw: unknown) => T
     },
     [key]
   )
-  // ...and the shared "Clear filters" button (lib/ClearFilters.tsx) can put it back to its default.
+  // ...and the shared "Clear filters" button (lib/ClearFilters.tsx) can put it back to its default,
+  // unless the key is a display choice (the sort) that the button leaves alone (areaMemory.ts).
   const [defaults] = useState(() => sanitize(null))
-  useResettable(view, key, { value, defaults, reset: () => set(defaults) })
+  useResettable(clearedByClearFilters(key) ? view : undefined, key, { value, defaults, reset: () => set(defaults) })
   return [value, set]
 }
 

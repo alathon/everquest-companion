@@ -3421,12 +3421,15 @@ where i came from always right?" Cause: a tab is unmounted on every tab switch; 
     their storage for every arrival and ride the entry per Back step; the view argument opts in.
 - LAW: a restart starts every search fresh (owner, 2026-12-05: "on a restart of the app, it should NOT be
   retaining search criteria"). Search criteria = what is typed in a search box and the picks a tab's Clear
-  filters clears; layers, sort, columns, widths, sub-tabs, class pins and data stay. A new search or filter
+  filters clears; layers, sort, columns, widths, sub-tabs, class pins and data stay. One owner exception:
+  Gear's "Current era" and "Owned or looted" chips are cleared by Clear filters but outlive a restart, as
+  before the rule (owner, same day: "no keep those as they were"). A new search or filter
   goes in memory (`useFilterState`) and needs nothing more. One kept in localStorage beside lasting choices
   gets a row in `lib/searchReset.ts` `STORED_SEARCHES` (the fields to drop, or the only ones to keep) and a
   case in `tests/searchReset.test.mts` read back through the store's own reader. Today's rows: `eq.maps.world`
-  `filter`, `eq.quests.filters` (keeps `showWikiDeleted`), `eq.gear.filters` (keeps `ignoreHaste`),
-  `eq.planner.filters` (keeps `socket`).
+  `filter`, `eq.quests.filters` (keeps `showWikiDeleted`), `eq.gear.filters` (drops `slots`, `weaponTypes`,
+  `zones`, `effect`; keeps `eraOnly`, `ownedOnly`, `ignoreHaste`), `eq.planner.filters` (keeps `socket`). The
+  gear e2e's second launch checks both halves: sort, era off and owned on back; slot pick and search gone.
 - TRAP: the clear runs ONCE PER LAUNCH, from `lib/launchSearchReset.ts`, main.tsx's FIRST import (a test pins
   it), marked in the main window's sessionStorage (`eq.searchReset.done`): a new process has a new window and an
   empty sessionStorage (the gear e2e's relaunch proves that tier), a reload keeps the mark. The overlays' page
@@ -3439,6 +3442,10 @@ where i came from always right?" Cause: a tab is unmounted on every tab switch; 
   (`resetFilters`). Every tab with a `useFilterState` or a viewed `useRemembered` draws it (Plan excepted:
   its stored fields are plan inputs); `tests/viewHistoryTabs.test.mts` fails otherwise. Quests and the
   World map keep their own "Clear filters".
+- LAW: Clear filters clears filters only; a sort is a display choice it leaves alone, on Gear as on every
+  other tab (owner, 2026-12-05). A viewed `useRemembered` field registers with the button unless its key is
+  in `gear/areaMemory.ts` `AREA_DISPLAY_CHOICES` (`clearedByClearFilters`; today `eq.gear.sort`); such a
+  field still rides Back and Forward and never lights the button. Unit: `tests/areaMemory.test.mts`.
 - LAW: a part is read while the tab is ON SCREEN (as the link, Back or Forward fires), never on unmount
   (filters are also remembered on unmount, for the next arrival). Values are in memory, any shape; the
   only reader of a part is the tab that wrote it.

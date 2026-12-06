@@ -128,12 +128,17 @@ test('Quests list: the search and the filters go; "Show not in game" stays', () 
   assert.equal(withoutSearch(JSON.stringify({ ...stored, showWikiDeleted: false }), row(QUEST_FILTERS_KEY)), JSON.stringify({ showWikiDeleted: false }))
 })
 
-test('Gear: the slot, weapon, zone and effect picks, Current era and Owned go back to their defaults; Ignore haste stays', () => {
+test('Gear: the slot, weapon, zone and effect picks go back to their defaults; Current era, Owned or looted and Ignore haste stay', () => {
+  // owner, 2026-12-05, on the era and owned chips: "no keep those as they were"
   const stored = { slots: ['HEAD'], weaponTypes: ['1HS'], zones: [GEAR_ZONE_STEMS[0]], effect: 'proc', eraOnly: false, ownedOnly: true, ignoreHaste: true }
   const before = sanitizeGearForm(stored)
   assert.deepEqual(before.slots, ['HEAD'], 'the fixture really holds a pick')
+  assert.equal(before.eraOnly === DEFAULT_GEAR_FORM.eraOnly || before.ownedOnly === DEFAULT_GEAR_FORM.ownedOnly, false, 'and both chips off their defaults')
   const left = withoutSearch(JSON.stringify(stored), row('eq.gear.filters'))
-  assert.deepEqual(sanitizeGearForm(JSON.parse(left ?? 'null')), { ...DEFAULT_GEAR_FORM, ignoreHaste: true })
+  assert.deepEqual(sanitizeGearForm(JSON.parse(left ?? 'null')), { ...DEFAULT_GEAR_FORM, eraOnly: false, ownedOnly: true, ignoreHaste: true })
+  // chips alone are no search: the stored text is left as it was
+  const chips = JSON.stringify({ eraOnly: false, ownedOnly: true })
+  assert.equal(withoutSearch(chips, row('eq.gear.filters')), chips)
 })
 
 test('Exaltations: the donor slot and "usable by these classes" go back to their defaults; the socket tab stays', () => {
