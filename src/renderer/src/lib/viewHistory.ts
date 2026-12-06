@@ -100,8 +100,109 @@ export function spendPart(view: View, part: string): void {
   if (arrival.parts.size === 0) arrival = null
 }
 
+// ---- FILTERS: kept by any door, cleared by one button (owner, 2026-12-05: "sure, as long as they have
+// a clear or reset button so they don't have to manually do that") ----------------------------------
+//
+// A FILTER part (a search, a switch, a chip) is also remembered for the session as the tab unmounts, so
+// the nav row and a fresh link open the tab with the filters it was left with; Back and Forward still
+// put back that step's own value. Each filter says whether it differs from its default, and the one
+// shared "Clear filters" button (lib/ClearFilters.tsx) shows while any does and resets them all.
+
+const lastFilters = new Map<string, unknown>()
+const resets = new Map<View, Map<string, () => void>>()
+const dirty = new Map<View, Set<string>>()
+const listeners = new Set<() => void>()
+
+/** A filter's value as its tab unmounted, for the next arrival by any door. */
+export function rememberFilter(view: View, part: string, value: unknown): void {
+  lastFilters.set(`${view}.${part}`, value)
+}
+
+/** The value a filter had when its tab last unmounted, or `undefined`. */
+export function lastFilter(view: View, part: string): unknown {
+  return lastFilters.get(`${view}.${part}`)
+}
+
+/** A mounted filter says how to go back to its default. Returns the unregister (its own only). */
+export function registerReset(view: View, part: string, reset: () => void): () => void {
+  let parts = resets.get(view)
+  if (parts === undefined) {
+    parts = new Map()
+    resets.set(view, parts)
+  }
+  parts.set(part, reset)
+  return () => {
+    const now = resets.get(view)
+    if (now?.get(part) === reset) now.delete(part)
+  }
+}
+
+/** A filter reports whether it differs from its default; listeners hear only real changes. */
+export function markDirty(view: View, part: string, on: boolean): void {
+  let parts = dirty.get(view)
+  if (parts === undefined) {
+    parts = new Set()
+    dirty.set(view, parts)
+  }
+  if (parts.has(part) === on) return
+  if (on) parts.add(part)
+  else parts.delete(part)
+  for (const l of listeners) l()
+}
+
+/** Does any filter of `view` differ from its default? */
+export function isDirty(view: View): boolean {
+  return (dirty.get(view)?.size ?? 0) > 0
+}
+
+export function subscribeDirty(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
+/** The button: every mounted filter of `view` back to its default. */
+export function resetFilters(view: View): void {
+  for (const reset of [...(resets.get(view)?.values() ?? [])]) reset()
+}
+
+/** What kind of collection a value is, so two of different kinds are never equal. */
+function kindOf(v: object): 'set' | 'map' | 'array' | 'object' {
+  if (v instanceof Set) return 'set'
+  if (v instanceof Map) return 'map'
+  return Array.isArray(v) ? 'array' : 'object'
+}
+
+/** Two collections, compared entry by entry. */
+function sameEntries(a: object, b: object): boolean {
+  const kind = kindOf(a)
+  if (kind !== kindOf(b)) return false
+  if (kind === 'set') return (a as Set<unknown>).size === (b as Set<unknown>).size && [...(a as Set<unknown>)].every((v) => (b as Set<unknown>).has(v))
+  if (kind === 'map') {
+    const ma = a as Map<unknown, unknown>
+    const mb = b as Map<unknown, unknown>
+    return ma.size === mb.size && [...ma].every(([k, v]) => mb.has(k) && sameValue(v, mb.get(k)))
+  }
+  const ra = a as Record<string, unknown>
+  const rb = b as Record<string, unknown>
+  const ka = Object.keys(ra)
+  return ka.length === Object.keys(rb).length && ka.every((k) => sameValue(ra[k], rb[k]))
+}
+
+/** Value equality for what filters hold: primitives, arrays, Sets, Maps and plain objects. */
+export function sameValue(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false
+  return sameEntries(a, b)
+}
+
 /** Test seam: the module is window-lifetime state, and a test wants a clean one. */
 export function resetViewHistory(): void {
   readers.clear()
   arrival = null
+  lastFilters.clear()
+  resets.clear()
+  dirty.clear()
+  listeners.clear()
 }

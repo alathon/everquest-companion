@@ -28,38 +28,63 @@ interface Call {
   file: string
 }
 
-function calls(): Call[] {
+function sources(): [string, string][] {
   const files = readdirSync(RENDERER, { recursive: true, encoding: 'utf8' }).filter((f) => /\.tsx?$/.test(f))
+  return files.map((f) => [relative(ROOT, join(RENDERER, f)).split(sep).join('/'), code(readFileSync(join(RENDERER, f), 'utf8'))])
+}
+
+function calls(): Call[] {
   const out: Call[] = []
-  const re = /\b(useHistoryState|useHistoryScroll|useViewPart|useRestored)\s*(?:<[^>()]*(?:<[^>]*>[^>()]*)*>)?\(\s*'(\w+)',\s*'(\w+)'/g
-  for (const f of files) {
-    const text = code(readFileSync(join(RENDERER, f), 'utf8'))
-    for (const m of text.matchAll(re)) out.push({ hook: m[1] ?? '', view: m[2] ?? '', part: m[3] ?? '', file: relative(ROOT, join(RENDERER, f)).split(sep).join('/') })
+  const re = /\b(useHistoryState|useFilterState|useHistoryScroll|useViewPart|useRestored)\s*(?:<[^>()]*(?:<[^>]*>[^>()]*)*>)?\(\s*'(\w+)',\s*'(\w+)'/g
+  // the gear area's stored fields name their tab last: useRemembered('eq.gear.search', sanitize, 'gear')
+  const remembered = /\b(useRemembered(?:Search)?)\s*(?:<[^>()]*(?:<[^>]*>[^>()]*)*>)?\(\s*'([\w.]+)'[^;]*?,\s*'(\w+)'\s*\)/g
+  for (const [file, text] of sources()) {
+    for (const m of text.matchAll(re)) out.push({ hook: m[1] ?? '', view: m[2] ?? '', part: m[3] ?? '', file })
+    for (const m of text.matchAll(remembered)) out.push({ hook: m[1] ?? '', view: m[3] ?? '', part: m[2] ?? '', file })
   }
   return out
 }
 
-/** What each tab puts back on Back / Forward. A tab missing here is listed in BRANCH_NOTES "Back
- *  restores each tab" with the reason (its state is stored for good, or it has no link out). */
+/** What each tab puts back on Back / Forward (and, for its filters, on every arrival). Tabs with
+ *  nothing to restore are listed in BRANCH_NOTES "Back and Forward" with the reason. */
 const EXPECTED: Record<string, readonly string[]> = {
   // the owner's tab: the search, every switch, the open factions, where the list stood
   factions: ['classes', 'cleanOnly', 'coinOnly', 'expanded', 'favoritesOnly', 'hideMaxed', 'hideUntouched', 'query', 'races', 'recentMinutes', 'recentOnly', 'repeatableOnly', 'rewardsOnly', 'scroll', 'slot', 'unlocksOnly', 'unlocksPending'],
   // the route, its trail, page state, scroll and paging; the side panel
   quests: ['panel', 'tab'],
-  // the form is the gear area's session memory; the table's place
-  gear: ['scroll'],
+  // the gear area's stored form, per Back step; the table's place
+  gear: ['eq.gear.filters', 'eq.gear.search', 'eq.gear.sort', 'scroll'],
+  wishlist: ['eq.wishlist.search'],
+  planner: ['eq.planner.filters', 'eq.planner.item', 'eq.planner.open', 'eq.planner.search', 'hideCharged', 'ownedMode'],
+  plan: ['eq.plan.reach', 'eq.plan.role', 'eq.plan.survivability'],
+  character: ['eq.character.search'],
   mobs: ['drill', 'query'],
   loot: ['inventoryOnly', 'item', 'questOnly', 'scroll', 'search'],
   spells: ['query', 'scroll', 'tier'],
   spell: ['name'],
-  // the workbench's or the planner's place (the open workbench and its pick are stored)
-  tradeskills: ['return'],
+  spellLines: ['find'],
+  // the workbench's or the planner's place, and the screen itself (open workbench, plan, pick)
+  tradeskills: ['return', 'screen'],
   maps: ['view', 'zone'],
   pets: ['filter'],
   collections: ['chapter', 'filter', 'query', 'scroll'],
   // the Achievements tab
   slayer: ['heights', 'opened', 'pickedOnly', 'query', 'scroll'],
-  unlocks: ['focus', 'scroll']
+  unlocks: ['focus', 'scroll'],
+  combat: ['maxSegments', 'mode', 'segmentTab', 'showUnparsed', 'view', 'zoneSelection'],
+  leveling: ['aaOpen', 'bestCategory', 'bestQuery', 'bestScoped', 'bestSimulate', 'bestSorts', 'bestTab', 'level', 'newQuery', 'section'],
+  // Plane of Sky
+  posky: ['favoritesOnly', 'hideNoItems', 'pageCap', 'query', 'tab'],
+  // Raid Targets
+  bosses: ['byLoadout', 'defeatedOnly', 'query', 'showHidden'],
+  timers: ['query', 'scope'],
+  bazaar: ['controls', 'pick', 'sort'],
+  gaps: ['folded', 'open'],
+  aa: ['maxLevel', 'open', 'query', 'scope', 'summarySort', 'tab'],
+  buffs: ['conflictsOpen', 'query'],
+  macros: ['libraryQuery', 'libraryTags', 'macro', 'spot'],
+  alerts: ['query'],
+  preferences: ['query']
 }
 
 test('each tab a link can leave keeps what it shows on the history entry', () => {
@@ -94,4 +119,13 @@ test('the router stores each view as it is left and hands it back on Back and Fo
   assert.match(routing, /state: snapshotView\(v\)/, 'every entry carries the view as it was left')
   assert.match(routing, /arriveWith\(r\.to\.view, r\.to\.state \?\? null\)/, 'Back and Forward hand it over')
   assert.equal(routing.match(/arriveWith\(null, null\)/g)?.length, 2, 'a link and a manual tab switch hand nothing over')
+})
+
+test('every tab with a kept search or filter draws the one shared Clear filters button', () => {
+  const filterViews = new Set(calls().filter((c) => c.hook === 'useFilterState' || c.hook.startsWith('useRemembered')).map((c) => c.view))
+  // the Plan tab's stored fields are the plan's inputs, not filters: it draws no button
+  filterViews.delete('plan')
+  const buttons = new Set<string>()
+  for (const [, text] of sources()) for (const m of text.matchAll(/<ClearFilters view="(\w+)"/g)) buttons.add(m[1] ?? '')
+  assert.deepEqual([...buttons].sort(), [...filterViews].sort())
 })

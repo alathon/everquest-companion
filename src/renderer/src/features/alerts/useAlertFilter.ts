@@ -11,7 +11,8 @@
 // React is still catching up the full list is what is on screen — so the deferred answer is the
 // one that describes what the user is actually looking at.
 
-import { useDeferredValue, useMemo, useState } from 'react'
+import { useDeferredValue, useMemo } from 'react'
+import { useFilterState } from '../../lib/useViewHistory'
 import type { AlertDef, SoundPack } from '@shared/types'
 import { tokenize } from '../../../../shared/fuzzy'
 import { alertHaystack, indexPacks, matchesAlert } from './alertSearch'
@@ -27,7 +28,8 @@ export interface AlertFilter {
 }
 
 export function useAlertFilter(alerts: AlertDef[], packs: SoundPack[]): AlertFilter {
-  const [query, setQuery] = useState('')
+  // kept by every door, cleared by the shared button (lib/viewHistory.ts)
+  const [query, setQuery] = useFilterState('alerts', 'query', '')
   const deferred = useDeferredValue(query)
 
   const haystacks = useMemo(() => {

@@ -45,7 +45,7 @@ import { useSortPref } from '../../lib/useTableSort'
 // The search, the switches, the open rows: what Back puts back (owner, 2026-12-05: "when i pressed
 // back to the factions, my query filter was gone and i couldn't remember which faction i was looking
 // at"). Each rides the history entry a link leaves (lib/viewHistory.ts).
-import { useHistoryState } from '../../lib/useViewHistory'
+import { useFilterState, useHistoryState } from '../../lib/useViewHistory'
 
 /** The gear index's two maps, kept across visits (performance review 2026-10-20, finding 7): a
  *  ~5 ms walk of 6,963 rows that ran on every visit and every wishlist edit, for an index that is
@@ -82,16 +82,16 @@ function useRowFilterState(): {
   reveal: (name: string) => void
   recentMinutes: number
 } {
-  const [query, setQuery] = useHistoryState('factions', 'query', '')
+  const [query, setQuery] = useFilterState('factions', 'query', '')
   const deferredQuery = useDeferredValue(query)
-  const [hideUntouched, setHideUntouched] = useHistoryState('factions', 'hideUntouched', true)
-  const [hideMaxed, setHideMaxed] = useHistoryState('factions', 'hideMaxed', true)
-  const [unlocksOnly, setUnlocksOnly] = useHistoryState('factions', 'unlocksOnly', false)
-  const [unlocksPending, setUnlocksPending] = useHistoryState('factions', 'unlocksPending', false)
-  const [races, setRaces] = useHistoryState<string[]>('factions', 'races', [])
-  const [rewardsOnly, setRewardsOnly] = useHistoryState('factions', 'rewardsOnly', false)
-  const [recentOnly, setRecentOnly] = useHistoryState('factions', 'recentOnly', false)
-  const [recentMinutes, setRecentMinutes] = useHistoryState('factions', 'recentMinutes', 30)
+  const [hideUntouched, setHideUntouched] = useFilterState('factions', 'hideUntouched', true)
+  const [hideMaxed, setHideMaxed] = useFilterState('factions', 'hideMaxed', true)
+  const [unlocksOnly, setUnlocksOnly] = useFilterState('factions', 'unlocksOnly', false)
+  const [unlocksPending, setUnlocksPending] = useFilterState('factions', 'unlocksPending', false)
+  const [races, setRaces] = useFilterState<string[]>('factions', 'races', [])
+  const [rewardsOnly, setRewardsOnly] = useFilterState('factions', 'rewardsOnly', false)
+  const [recentOnly, setRecentOnly] = useFilterState('factions', 'recentOnly', false)
+  const [recentMinutes, setRecentMinutes] = useFilterState('factions', 'recentMinutes', 30)
   // A race chip's click REVEALS its faction row: the search finds it, and both hide-toggles come
   // off — a race's missing faction is usually untouched, which is exactly what the default view
   // hides, and a reveal that landed on an empty table would read as a broken link.
@@ -238,12 +238,12 @@ export function useFactionsController(props: FactionsViewProps): FactionsControl
   const { query, rowFilters, onQuery, toggles, reveal, recentMinutes } = useRowFilterState()
   useFocusArrival(props, reveal)
   const { rows: all, readAt, held, raceUnlocks } = useFactionData(recentMinutes)
-  const [classSel, setClassSel] = useHistoryState<ClassAbbr[]>('factions', 'classes', [])
-  const [slot, setSlot] = useHistoryState<SlotFilter>('factions', 'slot', 'ANY')
-  const [coinOnly, setCoinOnly] = useHistoryState('factions', 'coinOnly', false)
-  const [repeatableOnly, setRepeatableOnly] = useHistoryState('factions', 'repeatableOnly', false)
-  const [favoritesOnly, setFavoritesOnly] = useHistoryState('factions', 'favoritesOnly', false)
-  const [cleanOnly, setCleanOnly] = useHistoryState('factions', 'cleanOnly', false)
+  const [classSel, setClassSel] = useFilterState<ClassAbbr[]>('factions', 'classes', [])
+  const [slot, setSlot] = useFilterState<SlotFilter>('factions', 'slot', 'ANY')
+  const [coinOnly, setCoinOnly] = useFilterState('factions', 'coinOnly', false)
+  const [repeatableOnly, setRepeatableOnly] = useFilterState('factions', 'repeatableOnly', false)
+  const [favoritesOnly, setFavoritesOnly] = useFilterState('factions', 'favoritesOnly', false)
+  const [cleanOnly, setCleanOnly] = useFilterState('factions', 'cleanOnly', false)
   const dontCare = useDontCareFactions()
   // THE ONE "No loss I care about" predicate (shared/factionKills.ts careReader): quests, receipts and kills
   const care = useMemo(() => careReader(all ?? [], dontCare.keys), [all, dontCare.keys])

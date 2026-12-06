@@ -2,18 +2,23 @@
 // back, and gets it back. One import per tab, one line per remembered piece (RULES.md rule 21).
 //
 //   useHistoryState(view, part, initial)   a `useState` whose value rides the history entry
+//   useFilterState(view, part, defaults)   a search or filter: rides the entry, AND is kept for the
+//                                          next arrival by any door, AND the shared "Clear filters"
+//                                          button (lib/ClearFilters.tsx) resets it
 //   useHistoryScroll(view, part, ref)      a scroller's position, read as the tab is left
 //   useRestored(view, part)                the restored value alone, for state kept elsewhere
 //   useViewPart(view, part, read)          the reader alone, for state the hook does not own
 //
-// A part is restored ONLY when Back or Forward is what brought the tab back; the nav row, a fresh link
-// and a bare opener open the tab as before (owner, 2026-12-05: "It should remember when i go back
-// where i came from"). A tab that already remembers a field for the session (the gear area's forms,
-// the Quests filters, the Tradeskills workbench) keeps doing so; a part carries what it would forget.
+// A `useHistoryState` part (an open page, an open row, a sub-tab, a scroll) is restored ONLY when Back
+// or Forward is what brought the tab back (owner, 2026-12-05: "It should remember when i go back where
+// i came from"). A filter is kept by every door (the owner, same day, on keeping searches and filters
+// from the left menu too: "sure, as long as they have a clear or reset button so they don't have to
+// manually do that"). A tab that already keeps a field in storage (the gear area's forms, the Quests
+// filters, the Tradeskills workbench) keeps doing so; its field rides the entry per Back step.
 
 import { type Dispatch, type RefObject, type SetStateAction, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { View } from '../appViews'
-import { registerViewPart, restoredPart, spendPart } from './viewHistory'
+import { lastFilter, markDirty, registerReset, registerViewPart, rememberFilter, restoredPart, sameValue, spendPart } from './viewHistory'
 
 /**
  * The value `part` of `view` had when Back or Forward last left it, read once as the component
@@ -22,10 +27,10 @@ import { registerViewPart, restoredPart, spendPart } from './viewHistory'
  * only writer of a part is the tab that reads it, so the cast is the tab's own shape.
  */
 // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- `T` is the part's shape, named by the tab that wrote it
-export function useRestored<T>(view: View, part: string): T | undefined {
-  const [value] = useState(() => restoredPart(view, part) as T | undefined)
+export function useRestored<T>(view: View | undefined, part: string): T | undefined {
+  const [value] = useState(() => (view === undefined ? undefined : (restoredPart(view, part) as T | undefined)))
   useEffect(() => {
-    spendPart(view, part)
+    if (view !== undefined) spendPart(view, part)
   }, [view, part])
   return value
 }
@@ -33,14 +38,15 @@ export function useRestored<T>(view: View, part: string): T | undefined {
 /**
  * `read` is this part's value for the history entry a navigation leaves behind. It is called while
  * the tab is still on screen (the router reads it as the link, Back or Forward fires), through a ref,
- * so a fresh closure per render costs no re-registration.
+ * so a fresh closure per render costs no re-registration. An `undefined` view rides nothing (a
+ * shared hook whose caller did not name its tab, `useRemembered`'s optional view).
  */
-export function useViewPart(view: View, part: string, read: () => unknown): void {
+export function useViewPart(view: View | undefined, part: string, read: () => unknown): void {
   const latest = useRef(read)
   useEffect(() => {
     latest.current = read
   })
-  useEffect(() => registerViewPart(view, part, () => latest.current()), [view, part])
+  useEffect(() => (view === undefined ? undefined : registerViewPart(view, part, () => latest.current())), [view, part])
 }
 
 /** `useState` that rides the history: Back or Forward to this tab restores it, any other arrival starts at `initial`. */
@@ -71,4 +77,52 @@ export function useHistoryScroll(view: View, part: string, ref: RefObject<HTMLEl
     pending.current = undefined
   })
   return restored !== undefined
+}
+
+/**
+ * A filter that can be cleared: it reports whether `value` differs from `defaults` (for the shared
+ * "Clear filters" button) and registers `reset` with it. For state the caller keeps elsewhere (the gear
+ * area's storage); `useFilterState` is the usual way in.
+ */
+export function useResettable(view: View | undefined, part: string, filter: { value: unknown; defaults: unknown; reset: () => void }): void {
+  const { value, defaults, reset } = filter
+  const latest = useRef(reset)
+  useEffect(() => {
+    latest.current = reset
+  })
+  useEffect(() => (view === undefined ? undefined : registerReset(view, part, () => latest.current())), [view, part])
+  const differs = !sameValue(value, defaults)
+  useEffect(() => {
+    if (view !== undefined) markDirty(view, part, differs)
+  }, [view, part, differs])
+  useEffect(
+    () => () => {
+      if (view !== undefined) markDirty(view, part, false)
+    },
+    [view, part]
+  )
+}
+
+/**
+ * A search or filter. Back or Forward put back that step's value; any other arrival (the nav row, a
+ * link) opens on the value the tab was last left with, unless the door brought its own (`arrival`, an
+ * Overview widget's saved search); the shared "Clear filters" button resets it to `defaults`.
+ */
+export function useFilterState<T>(view: View, part: string, defaults: T, arrival?: T): [T, Dispatch<SetStateAction<T>>] {
+  const restored = useRestored<T>(view, part)
+  const [value, setValue] = useState<T>(() => {
+    if (restored !== undefined) return restored
+    if (arrival !== undefined) return arrival
+    const last = lastFilter(view, part) as T | undefined
+    return last !== undefined ? last : defaults
+  })
+  useViewPart(view, part, () => value)
+  const latest = useRef(value)
+  useEffect(() => {
+    latest.current = value
+  })
+  useEffect(() => () => rememberFilter(view, part, latest.current), [view, part])
+  const [first] = useState(defaults)
+  useResettable(view, part, { value, defaults: first, reset: () => setValue(first) })
+  return [value, setValue]
 }

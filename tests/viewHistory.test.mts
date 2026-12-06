@@ -16,7 +16,22 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { View } from '../src/renderer/src/appViews'
-import { arriveWith, registerViewPart, resetViewHistory, restoredPart, snapshotView, spendPart } from '../src/renderer/src/lib/viewHistory'
+import {
+  arriveWith,
+  isDirty,
+  lastFilter,
+  markDirty,
+  registerReset,
+  registerViewPart,
+  rememberFilter,
+  resetFilters,
+  resetViewHistory,
+  restoredPart,
+  sameValue,
+  snapshotView,
+  spendPart,
+  subscribeDirty
+} from '../src/renderer/src/lib/viewHistory'
 import { NO_HISTORY, historyAfterLink, historyBack, historyForward, originTop, type NavHistory, type NavOrigin } from '../src/renderer/src/navOrigin'
 
 test('a snapshot reads every mounted part of the view, now, and none of another view', () => {
@@ -151,4 +166,54 @@ test('a chain that re-enters a tab unwinds each visit with its own state', () =>
   assert.equal(r.to, 'loot')
   r = step(r.h, 'loot', 'back')
   assert.equal(restoredPart('mobs', 'query'), 'first', 'the one slot this replaced kept only the newest')
+})
+
+// ---- filters: kept by every door, cleared by one button (owner, 2026-12-05: "sure, as long as they
+// have a clear or reset button so they don't have to manually do that") ----------------------------
+
+test('a filter is remembered as its tab unmounts, for the next arrival by any door', () => {
+  resetViewHistory()
+  assert.equal(lastFilter('factions', 'query'), undefined, 'nothing kept before the tab was ever left')
+  rememberFilter('factions', 'query', 'karana')
+  assert.equal(lastFilter('factions', 'query'), 'karana')
+  assert.equal(lastFilter('mobs', 'query'), undefined, 'per tab')
+})
+
+test('the Clear filters button shows while any filter differs and resets every one of them', () => {
+  resetViewHistory()
+  let heard = 0
+  const off = subscribeDirty(() => heard++)
+  let query = 'karana'
+  let hide = false
+  registerReset('factions', 'query', () => {
+    query = ''
+    markDirty('factions', 'query', false)
+  })
+  registerReset('factions', 'hideMaxed', () => {
+    hide = true
+    markDirty('factions', 'hideMaxed', false)
+  })
+  markDirty('factions', 'query', true)
+  markDirty('factions', 'hideMaxed', true)
+  markDirty('factions', 'hideMaxed', true)
+  assert.equal(heard, 2, 'listeners hear only real changes')
+  assert.equal(isDirty('factions'), true)
+  assert.equal(isDirty('loot'), false)
+  resetFilters('factions')
+  assert.deepEqual([query, hide], ['', true])
+  assert.equal(isDirty('factions'), false, 'the button hides once every filter is back to its default')
+  off()
+})
+
+test('filter values compare by value: strings, arrays, Sets, Maps, plain objects', () => {
+  assert.equal(sameValue('', ''), true)
+  assert.equal(sameValue(['WAR'], ['WAR']), true)
+  assert.equal(sameValue(['WAR'], ['CLR']), false)
+  assert.equal(sameValue(new Set([1, 2]), new Set([2, 1])), true)
+  assert.equal(sameValue(new Set([1]), [1]), false, 'a Set is not an array')
+  assert.equal(sameValue(new Map([['a', 1]]), new Map([['a', 1]])), true)
+  assert.equal(sameValue({ query: '', slot: 'ALL' }, { query: '', slot: 'ALL' }), true)
+  assert.equal(sameValue({ query: 'x', slot: 'ALL' }, { query: '', slot: 'ALL' }), false)
+  assert.equal(sameValue({ a: 1 }, { a: 1, b: 2 }), false)
+  assert.equal(sameValue(null, {}), false)
 })

@@ -25,6 +25,7 @@ import ChipMultiSelect from '../../components/ChipMultiSelect'
 import type { RowSort, SortKey } from './factionDerive'
 import type { SlotFilter } from './factionFilters'
 import { useUnlockLink } from '../../lib/unlockLink'
+import { ClearFilters } from '../../lib/ClearFilters'
 
 /** The table's header: every column sorts (Faction, Ignore, Regard, Standing, On the ladder). */
 export function FactionTableHead({
@@ -426,6 +427,7 @@ export function FilterBar({
         unlocksKnown={unlocksKnown}
         raceOptions={raceOptions}
       />
+      <ClearFilters view="factions" />
       <Box sx={{ flexGrow: 1 }} />
       {expandedCount > 0 && (
         <Button

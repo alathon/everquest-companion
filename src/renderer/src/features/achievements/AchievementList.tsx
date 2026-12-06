@@ -27,6 +27,7 @@ import AchievementRow, { ROW_HEIGHT } from './AchievementRow'
 import type { SortOrder } from '@shared/achievements/bookRows'
 import { rowKey, type ListRow } from '@shared/achievements/listRows'
 import { useListWindow, type ListWindow } from './listWindow'
+import { ClearFilters } from '../../lib/ClearFilters'
 import type { ListBundle, RowContext } from './useAchievementsController'
 
 /** A heading row's height: the overline at line height 2, and its rule. */
@@ -75,6 +76,7 @@ function Controls(props: ListBundle): JSX.Element {
         sx={{ flex: '1 1 220px' }}
         slotProps={{ htmlInput: { 'data-testid': 'achievements-search' } }}
       />
+      <ClearFilters view="slayer" />
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
           Show

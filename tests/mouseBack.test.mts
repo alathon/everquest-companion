@@ -21,7 +21,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { isBackCommand, isForwardCommand } from '../src/main/appBack'
-import { addTarget, removeTarget, runBack, type BackTarget } from '../src/renderer/src/backTargets'
+import { addTarget, altArrow, removeTarget, runBack, type BackTarget } from '../src/renderer/src/backTargets'
 
 test('only browser-backward is the Back button', () => {
   assert.equal(isBackCommand('browser-backward'), true)
@@ -139,4 +139,21 @@ test('the stack functions never mutate the array they were handed', () => {
     before.map((t) => t.id),
     [1]
   )
+})
+
+test('Alt+Left is Back and Alt+Right is Forward, with Alt alone (owner, 2026-12-05: "ALT+LEFT and ALT+RIGHT sure")', () => {
+  const key = (k: string, mods: Partial<{ altKey: boolean; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }> = {}): Parameters<typeof altArrow>[0] => ({
+    key: k,
+    altKey: false,
+    ctrlKey: false,
+    metaKey: false,
+    shiftKey: false,
+    ...mods
+  })
+  assert.equal(altArrow(key('ArrowLeft', { altKey: true })), 'back')
+  assert.equal(altArrow(key('ArrowRight', { altKey: true })), 'forward')
+  assert.equal(altArrow(key('ArrowLeft')), null, 'a plain arrow moves the caret')
+  assert.equal(altArrow(key('ArrowLeft', { altKey: true, shiftKey: true })), null, 'Shift selects')
+  assert.equal(altArrow(key('ArrowRight', { altKey: true, ctrlKey: true })), null)
+  assert.equal(altArrow(key('ArrowUp', { altKey: true })), null)
 })

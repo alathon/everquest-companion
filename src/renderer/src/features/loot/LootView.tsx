@@ -37,7 +37,7 @@ import type { ZoneShort } from '@shared/maps'
 import type { NavBack } from '../../appRouting'
 import type { MobTarget } from '../mobs/mobTarget'
 import { useBackTarget } from '../../appBack'
-import { useHistoryState, useRestored, useViewPart } from '../../lib/useViewHistory'
+import { useFilterState, useHistoryState, useRestored, useViewPart } from '../../lib/useViewHistory'
 import { useWindowedRows } from '../../lib/useWindowedRows'
 import { itemCountKey } from '../../lib/itemName'
 import type { InventoryRow } from '../inventory/reconcile'
@@ -76,6 +76,7 @@ import { characterEpoch } from '../../lib/characterEpoch'
 import { lootSearchFromTab } from '@shared/lootSavedSearch'
 import { EMPTY_TERM_SEARCH, searchWords, type TermSearch } from '@shared/searchTerms'
 import { PinToOverview } from '../overview/PinToOverview'
+import { ClearFilters } from '../../lib/ClearFilters'
 
 // THE SLICE CUT OUTLIVES THE VIEW (lib/kept.ts; shared/lootSlice.ts has the argument). The range
 // is resolved against `progression`, whose `lastTs` moves every second lines arrive, so under
@@ -384,11 +385,11 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
     inventoryInfo
   } = useInventoryRows()
   // The search and the two toggles ride the history entry a link leaves (lib/viewHistory.ts).
-  const [search, setSearch] = useHistoryState<TermSearch>('loot', 'search', EMPTY_TERM_SEARCH)
+  const [search, setSearch] = useFilterState<TermSearch>('loot', 'search', EMPTY_TERM_SEARCH)
   const [groupByItem, setGroupByItem] = useGroupByItem()
-  const [questOnly, setQuestOnly] = useHistoryState('loot', 'questOnly', false)
+  const [questOnly, setQuestOnly] = useFilterState('loot', 'questOnly', false)
   const [sort, onSort] = useLootSort()
-  const [showInventoryOnly, setShowInventoryOnly] = useHistoryState('loot', 'inventoryOnly', false)
+  const [showInventoryOnly, setShowInventoryOnly] = useFilterState('loot', 'inventoryOnly', false)
   const [toast, setToast] = useState<string | null>(null)
   // WHICH WORLD THIS LEDGER READS (JOS-484) — component state, because it is a comparison somebody
   // is making right now and not a preference anybody keeps (LootChrome's LootSourceToggle).
@@ -467,7 +468,12 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
         countSource={countSource}
         setCountSource={setCountSource}
         onReload={() => void onReload()}
-        pin={<LootPin search={search} zoneName={slice.zoneName} />}
+        pin={
+          <>
+            <ClearFilters view="loot" />
+            <LootPin search={search} zoneName={slice.zoneName} />
+          </>
+        }
       />
 
       <LootSummary

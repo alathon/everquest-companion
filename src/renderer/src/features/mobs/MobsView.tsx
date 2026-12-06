@@ -55,7 +55,7 @@ import { killIndex, killsFor } from '@shared/kills'
 import type { ZoneShort } from '@shared/maps'
 import type { NavBack } from '../../appRouting'
 import { useBackTarget } from '../../appBack'
-import { useHistoryState } from '../../lib/useViewHistory'
+import { useFilterState, useHistoryState } from '../../lib/useViewHistory'
 import { useModule } from '../../lib/useModule'
 import { useWindowedRows } from '../../lib/useWindowedRows'
 import { CellLink } from '../../lib/CellLink'
@@ -68,6 +68,7 @@ import { MOB_CATALOG, searchMobs } from './mobSearch'
 import { rosterInZone } from './mobZone'
 import type { MobTarget } from './mobTarget'
 import { GameCommand } from '../../lib/GameCommand'
+import { ClearFilters } from '../../lib/ClearFilters'
 
 /**
  * The kills module: per-mob WHOLESALE replace plus the shape guard (shared/kills.ts) — a delta
@@ -393,7 +394,7 @@ export default function MobsView({
   /** The page's zone line's route to the Maps tab — App's `openMapZone`, same posture. */
   onOpenMapZone?: (zone: ZoneShort) => void
 }): JSX.Element {
-  const [query, setQuery] = useHistoryState('mobs', 'query', '')
+  const [query, setQuery] = useFilterState('mobs', 'query', '')
   const deferred = useDeferredValue(query)
   const [drill, setDrill] = useDrill(target)
   // A NATIVE drill — a row on this tab's own surfaces. It ends whatever journey a link parked, so
@@ -445,14 +446,17 @@ export default function MobsView({
 
   return (
     <Stack spacing={1.5} sx={{ height: '100%' }}>
-      <TextField
-        size="small"
-        placeholder="Search mobs…"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        slotProps={{ htmlInput: { 'data-testid': 'mobs-search' } }}
-        sx={{ maxWidth: 420 }}
-      />
+      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+        <TextField
+          size="small"
+          placeholder="Search mobs…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          slotProps={{ htmlInput: { 'data-testid': 'mobs-search' } }}
+          sx={{ maxWidth: 420, flexGrow: 1 }}
+        />
+        <ClearFilters view="mobs" />
+      </Stack>
 
       {searching ? (
         <Paper variant="outlined" sx={{ p: 1, flexGrow: 1, minHeight: 0, overflow: 'auto' }}>

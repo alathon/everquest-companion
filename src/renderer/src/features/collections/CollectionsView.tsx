@@ -15,7 +15,7 @@ import { isCompact, loadCompact, loadLook, saveCompact, saveLook, type Collectio
 import { useCollections } from './useCollections'
 import { CollectionItemOpenContext } from './collectionsOpen'
 // The chapter, the filter, the search and the scroll ride the history entry a link leaves (lib/viewHistory.ts).
-import { useHistoryScroll, useHistoryState } from '../../lib/useViewHistory'
+import { useHistoryScroll, useFilterState, useHistoryState } from '../../lib/useViewHistory'
 
 const FILTERS: readonly [CollectionFilter, string][] = [['all', 'All'], ['miss', 'Missing'], ['have', 'Have it'], ['spare', 'Spare copy']]
 const gridSx = { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(318px, 1fr))', gap: 1.75, alignItems: 'start' } as const
@@ -36,8 +36,8 @@ function useTabState() {
   const [chapterId, setChapterId] = useHistoryState<number | null>('collections', 'chapter', null)
   const [look, setLookState] = useState<CollectionsLook>(loadLook)
   const [prefs, setPrefs] = useState<CompactPrefs>(loadCompact)
-  const [filter, setFilter] = useHistoryState<CollectionFilter>('collections', 'filter', 'all')
-  const [query, setQuery] = useHistoryState('collections', 'query', '')
+  const [filter, setFilter] = useFilterState<CollectionFilter>('collections', 'filter', 'all')
+  const [query, setQuery] = useFilterState('collections', 'query', '')
   const [target, setTarget] = useState<CollectionHit | null>(null)
   const setLook = (l: CollectionsLook): void => {
     setLookState(l)

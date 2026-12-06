@@ -22,17 +22,17 @@ import type { Tradeskill } from '@shared/tradeskills'
 import type { AppRouting, NavBack } from '../../appRouting'
 import type { View } from '../../appViews'
 import { OriginBack } from '../../lib/OriginBack'
-import { useRestored } from '../../lib/useViewHistory'
+import { useRestored, useViewPart } from '../../lib/useViewHistory'
 import { Tooltip } from '../../lib/Tooltip'
 import type { TradeskillFocus } from '../../lib/tradeskillLink'
 import { currentEraLabel, useEraOnly } from '../planner/plannerData'
 import { Planner, PlannerHomePanel, isPlanReturn, type PlanReturn } from './Planner'
-import { clearPlanTrail, usePlanMemory, usePlannerOpen } from './plannerMemory'
+import { clearPlanTrail, restorePlanner, usePlanMemory, usePlannerOpen } from './plannerMemory'
 import { TradeskillsHome } from './TradeskillsHome'
 import { Workbench, type BenchReturn } from './Workbench'
 import { useBookIndex } from './tradeskillData'
 import { DoorsProvider, type TradeskillDoors } from './tradeskillLinks'
-import { rememberLinkedPick, useOpenTradeskill } from './tradeskillMemory'
+import { benchMemoryNow, rememberLinkedPick, restoreBench, useOpenTradeskill, type BenchMemory } from './tradeskillMemory'
 import { EraWarning } from '../../components/EraWarning'
 
 /** The doors the app's router hands the section; the section adds its own (the planner's, and which items it can plan). */
@@ -101,6 +101,14 @@ function useArrival(arrival: TradeskillArrival, index: BookIndex | null, screens
   }, [focus, index, show, openPlan, onConsumed])
 }
 
+/** The section's screen as a link left it (the history part `screen`). */
+interface ScreenMemory {
+  open: Tradeskill | null
+  planOpen: boolean
+  plan: PlanMemory
+  bench: BenchMemory | null
+}
+
 /** Which screen is up, and the moves between the three. */
 interface Screens {
   /** The open workbench's tradeskill, or null for Home. Kept while the planner is over it. */
@@ -125,9 +133,22 @@ interface Screens {
  * (Planner.tsx walks it while it is up).
  */
 function useScreens(): Screens {
+  // THE SCREEN PER BACK STEP (owner 2026-12-05, "It should remember when i go back where i came from
+  // always"): the open workbench, the planner, the plan and the workbench's search and pick are kept
+  // in storage for every visit, so a later visit by another link would win on Back. The history part
+  // `screen` holds them as THIS step left them, and is written back before the hooks below read it.
+  const screen = useRestored<ScreenMemory>('tradeskills', 'screen')
+  useState(() => {
+    if (screen !== undefined) {
+      restoreBench(screen.open, screen.bench)
+      restorePlanner(screen.planOpen, screen.plan)
+    }
+    return null
+  })
   const [open, setOpen] = useOpenTradeskill()
   const [planOpen, setPlanOpen] = usePlannerOpen()
   const [plan, setPlan] = usePlanMemory()
+  useViewPart('tradeskills', 'screen', (): ScreenMemory => ({ open, planOpen, plan, bench: open === null ? null : benchMemoryNow(open) }))
   const restored = useRestored<BenchReturn | PlanReturn>('tradeskills', 'return')
   const [returned, setReturned] = useState<BenchReturn | PlanReturn | null>(restored ?? null)
   const show = useCallback(

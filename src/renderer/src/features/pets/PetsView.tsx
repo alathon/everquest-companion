@@ -10,7 +10,7 @@ import { wikiPageUrl } from '@shared/wiki'
 import type { AppRouting } from '../../appRouting'
 import { CellLink } from '../../lib/CellLink'
 import { OriginBack } from '../../lib/OriginBack'
-import { useHistoryState } from '../../lib/useViewHistory'
+import { useFilterState } from '../../lib/useViewHistory'
 import { SearchField } from '../../lib/SearchField'
 import { PetsNavContext, type PetsFilter, type PetsNav } from './petsBits'
 import { PetsYour } from './PetsYour'
@@ -22,6 +22,7 @@ import { PetExaltations } from './PetExaltations'
 import { PetsOpenExaltContext } from './PetExaltationsProcs'
 import { useRawPref } from '../combat/useCombatPrefs'
 import { usePets } from './usePets'
+import { ClearFilters } from '../../lib/ClearFilters'
 
 /** The tab's doors out: pet buffs, the pet's damage on Combat, the Pet Guide. */
 function OutLinks({ nav }: { nav: PetsNav }): JSX.Element {
@@ -58,6 +59,7 @@ function SearchBar({ f, setF }: { f: PetsFilter; setF: (f: PetsFilter) => void }
           <MenuItem key={s} value={s}>{s}</MenuItem>
         ))}
       </TextField>
+      <ClearFilters view="pets" />
     </Stack>
   )
 }
@@ -76,7 +78,7 @@ export default function PetsView({ routing }: { routing?: AppRouting }): JSX.Ele
   const d = usePets()
   const [section, setSection] = useSection()
   // The search and the slot ride the history entry a link leaves (lib/viewHistory.ts).
-  const [filter, setFilter] = useHistoryState<PetsFilter>('pets', 'filter', { query: '', slot: 'ALL' })
+  const [filter, setFilter] = useFilterState<PetsFilter>('pets', 'filter', { query: '', slot: 'ALL' })
   const nav = useMemo<PetsNav>(
     () => (routing ? { openLoot: routing.openLoot, openView: routing.openViewBack, openMob: routing.openMob, openZone: routing.openMapZone } : {}),
     [routing]

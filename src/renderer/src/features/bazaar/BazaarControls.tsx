@@ -4,6 +4,7 @@
 // items the wiki marks No Drop or No Trade show at all, and the offers list with its CSV export.
 
 import { type JSX, type ReactNode, useState } from 'react'
+import { ClearFilters } from '../../lib/ClearFilters'
 import { Autocomplete, Box, Button, FormControlLabel, MenuItem, Slider, Stack, Switch, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography } from '@mui/material'
 import type { BazaarDir } from '@shared/bazaar'
 import { TRADESKILLS, tradeskillOf } from '@shared/tradeskills'
@@ -234,6 +235,7 @@ export default function BazaarControls({ state, set, quests, onExport, pin }: Pr
       <FilterControls state={state} set={set} quests={quests} />
       <WindowControls state={state} set={set} />
       <ListControls state={state} set={set} onExport={onExport} />
+      <ClearFilters view="bazaar" />
       {pin}
     </Stack>
   )

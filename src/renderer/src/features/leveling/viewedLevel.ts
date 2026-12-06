@@ -13,7 +13,8 @@
 // The band is the DB's (1..63) with a ceiling that leaves room to grow, and clamping is done in one
 // place so a deep link, a keypress and a stepper click cannot disagree about what level 0 means.
 
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
+import { useHistoryState } from '../../lib/useViewHistory'
 
 export const LEVEL_MIN = 1
 export const LEVEL_MAX = 65
@@ -42,7 +43,8 @@ export interface ViewedLevel {
  * moves exactly when the level or the pick does.
  */
 export function useViewedLevel(currentLevel: number | null): ViewedLevel {
-  const [picked, setPicked] = useState<number | null>(null)
+  // the level picked rides the history entry a link leaves (lib/viewHistory.ts)
+  const [picked, setPicked] = useHistoryState<number | null>('leveling', 'level', null)
   const level = clampLevel(picked ?? currentLevel ?? LEVEL_MIN)
-  return useMemo(() => ({ level, picked, pick: setPicked }), [level, picked])
+  return useMemo(() => ({ level, picked, pick: setPicked }), [level, picked, setPicked])
 }

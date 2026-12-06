@@ -3262,44 +3262,67 @@ where i came from always right?" Cause: a tab is unmounted on every tab switch; 
   (`historyBack` / `historyForward`) and `arriveWith(entry.view, entry.state)`; a link and a manual tab switch
   `arriveWith(null, null)`. Each part reads its value in its `useState` initializer and spends it after its
   first commit, so a remount (a character switch) opens fresh.
-- LAW: restore ONLY on Back or Forward. The nav row, a fresh link and a bare opener open a tab as before.
-  Session memories stay (gear area forms, Quests filters and its module session, Tradeskills workbench and
-  plan, the Maps zone in storage); on Back the history entry wins over them.
-- LAW: a part is read while the tab is ON SCREEN (as the link, Back or Forward fires), never on unmount. Values
-  are in memory, any shape (a Set, an object); the only reader of a part is the tab that wrote it.
-- LAW: a new piece of tab state Back should keep is a `useHistoryState` / `useHistoryScroll` line plus a name
-  in `tests/viewHistoryTabs.test.mts` EXPECTED (the test fails on a tab that registers parts it does not list).
-  `react-hooks/exhaustive-deps` does not know the setter is React's: list it in the deps.
-- Forward (new): the mouse's forward button. `main/appBack.ts isForwardCommand` (`browser-forward`) -> IPC
-  `app:forward` -> preload `onAppForward` -> `appBack.tsx useForwardTarget` / `useForwardFallback`
-  (App: `nav.forward`). The Quests tab walks its own trail ahead first. A new link ends the trail ahead;
-  a manual tab switch and a native drill (`nav.clear`) clear both trails. No on-screen app Forward button.
-- One "Back to <tab>" button: `lib/OriginBack.tsx` (Factions, Maps, Tradeskills, Pets; the four copies are
-  gone). Drills with their own Back (Loot item page, mob page, spell page, Quests nav row) keep it and just
-  call `nav.back()`; nothing notes a Back by hand any more.
-- What each tab puts back: Factions = search, every switch (hide untouched / maxed, unlocks, races, rewards,
-  recent + window, class, slot, coin, repeatable, favorites, clean), the open factions, the list's scroll.
-  Quests = route, in-tab trail, page state, scroll, list paging and scroll (part `tab`), the side panel.
-  Gear = table scroll (its form is session memory). Mobs = search and the open mob page. Loot = the item
-  page, the ledger's scroll, search, Quest items only, Inventory only. Spellbook = the form, tier, scroll.
-  Spell page = its spell (until the next spell link). Tradeskills = the recipe table's or planner's scroll.
-  Maps = World/Zone/Where-to-level view, from-World, the zone shown. Pets = search and slot. Collections =
-  chapter, filter, search, scroll. Achievements (`slayer`) = search, Checked only, open rows and their heights,
-  scroll. Unlocks = the focused row, scroll (a restored scroll is not re-centred on the focus).
-- Not covered (no part): Overview, Combat, Leveling, Plane of Sky, Raid Targets, Timers, Bazaar, Gaps, Wish
-  list, Void motes, Best in slot, Plan, Exaltations, Skills, AA, Macros, Spell upgrades, Spell sets,
-  Character, Buffs, Alerts, Preferences. Outside the asked list; most keep their filters in storage already.
-  Each is a one-line swap per piece when asked.
-- Left: the Tradeskills workbench and plan, the Maps zone and the gear form live in storage, so a chain that
-  re-enters one of those tabs by another link before Back shows the newer storage for them (the part keeps
-  the scroll and the Maps zone; the open workbench is not put back). Factions' scroll is applied once the dump
-  is in; an open faction's quests load a moment later, so a deep scroll can land short.
+- TWO KINDS OF PART (owner, same day, on keeping searches from the left menu too: "sure, as long as they
+  have a clear or reset button so they don't have to manually do that"):
+  - `useHistoryState` (an open page, an open row, a sub-tab, paging) and `useHistoryScroll`: restored ONLY
+    on Back or Forward. The nav row, a fresh link and a bare opener open them fresh.
+  - `useFilterState` (a search, a switch, a chip, a select): Back or Forward restore that step's value;
+    ANY other arrival opens on the value the tab was last left with (`rememberFilter` on unmount,
+    `lastFilter`), unless the door brought its own (`arrival`: Bazaar's Overview saved search, a
+    Preferences section link). A link with a payload (Factions `openFactions`, Loot, Mobs, the Sky
+    quest) applies it after mount, over the kept filters.
+  - Stored fields (the gear area's `useRemembered(key, sanitize, view)`, the Tradeskills screen) keep
+    their storage for every arrival and ride the entry per Back step; the view argument opts in.
+- LAW: one "Clear filters" button, `lib/ClearFilters.tsx` (`<ClearFilters view="..." />`, the Quests tab's
+  look, a small text button). It shows while any filter of the tab differs from its default
+  (`useResettable` -> `markDirty`, `useSyncExternalStore` on `subscribeDirty`) and resets them all
+  (`resetFilters`). Every tab with a `useFilterState` or a viewed `useRemembered` draws it (Plan excepted:
+  its stored fields are plan inputs); `tests/viewHistoryTabs.test.mts` fails otherwise. Quests and the
+  World map keep their own "Clear filters".
+- LAW: a part is read while the tab is ON SCREEN (as the link, Back or Forward fires), never on unmount
+  (filters are also remembered on unmount, for the next arrival). Values are in memory, any shape; the
+  only reader of a part is the tab that wrote it.
+- LAW: a new piece of tab state is one line (`useHistoryState` / `useFilterState` / `useHistoryScroll`)
+  plus its name in `tests/viewHistoryTabs.test.mts` EXPECTED. `react-hooks/exhaustive-deps` does not
+  know the setter is React's: list it in the deps. An effect that resets a part "on change" must skip
+  the mount (Sky's paging: `pagedFor` ref), or it undoes the restore.
+- Forward: the mouse's forward button (`main/appBack.ts isForwardCommand`, `browser-forward` -> IPC
+  `app:forward` -> preload `onAppForward` -> `appBack.tsx useForwardTarget` / `useForwardFallback`, App:
+  `nav.forward`). Alt+Left = Back and Alt+Right = Forward app-wide (owner: "no buttons and ALT+LEFT and
+  ALT+RIGHT sure"): `backTargets.altArrow` (Alt alone; in a text box too, Alt+arrow edits nothing on
+  Windows), one window keydown in `AppBackProvider` running the same registry as the mouse; an
+  app-command of the same step within 300 ms of the key is dropped (`KEY_ECHO_MS`). The Quests tab's own
+  Alt-arrow listener is gone: its Back/Forward targets walk its trail first. A new link ends the trail
+  ahead; a manual tab switch and a native drill (`nav.clear`) clear both. No on-screen Forward button.
+- One "Back to <tab>" button: `lib/OriginBack.tsx` (Factions, Maps, Tradeskills, Pets). Drills with their
+  own Back (Loot item page, mob page, spell page, Quests nav row) keep it and call `nav.back()`.
+- What each tab keeps (F = filter, kept by every door and cleared by the button; the rest Back/Forward):
+  Factions F search and every switch; open factions, scroll. Quests: route, trail, page state, scroll,
+  panel (its filters are its own storage, own Clear filters). Gear area: stored forms per Back step (Gear,
+  Wish list, Exaltations, Plan, Character), Gear's table scroll; Exaltations F owned / hide charged.
+  Mobs F search; mob page. Loot F search, Quest items only, Inventory only; item page, ledger scroll.
+  Spellbook F form, tier; scroll. Spell page: its spell. Spell sets F search. Tradeskills: the screen
+  (open workbench, planner, plan, the workbench's search and pick) and the table or planner scroll. Maps:
+  view, zone. Pets F search, slot. Collections F filter, search; chapter, scroll. Achievements F search,
+  Checked only; open rows, scroll. Unlocks: focused row, scroll. Combat: direction, Dashboard/Timeline,
+  unparsed, zone-session pick, paging, the card's tab. Leveling F both searches, type, scoped; section,
+  level, the readout's sorts/tab/slider, AA ledger rows. Plane of Sky F search, hide no-items, favorites;
+  tab, paging. Raid Targets F search, defeated only, show hidden; by loadout. Timers F search, scope.
+  Bazaar F controls; sort, picked item. Gaps: open row, folded groups. AA F scope, search, level cap;
+  sub-tab, open row, summary sort. Buffs F search; conflicts fold. Macros F library search, tags; open
+  macro, button spot. Alerts F search. Preferences F search.
+- Nothing to restore (no part): Overview (cards, order and settings are stored; the rest are dialogs),
+  Void motes (no view state; its choices are stored), Best in slot (the board is stored; only transient
+  edits), Skills (no view state), Spell upgrades (no view state; picks stored), Overlays page.
 - Tests: `tests/viewHistory.test.mts` (hand-over rules, the owner's walk and a re-entering chain through the
   router's own steps), `tests/navOriginStack.test.mts` (trail ahead), `tests/mouseBack.test.mts`
   (`browser-forward`), `tests/viewHistoryTabs.test.mts` (every tab's parts; no dead restore; navReturn gone).
   e2e `tests/e2e/quests-crosslinks.e2e.mts` `stepOwnerWalk` (quest -> faction link -> own search -> open a
   faction with an item reward -> item -> Back: search and open faction back; mouse Forward: the item; mouse
-  Back; Back to the quest) and `stepMobsRoundTrip`. `tests/e2e/mouseButtons.mts` presses either button.
+  Back; Back to the quest), `stepKeysAndKeptFilters` (Alt+Right, Alt+Left, the left menu keeps the search,
+  Clear filters empties it and hides) and `stepMobsRoundTrip`. `tests/e2e/mouseButtons.mts` presses either
+  mouse button. Unit: filters remembered, reset and dirty, `sameValue` (`viewHistory.test.mts`),
+  `altArrow` (`mouseBack.test.mts`), every filter tab draws the button (`viewHistoryTabs.test.mts`).
 
 ## Open items with no feature area yet
 

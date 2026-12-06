@@ -599,9 +599,9 @@ export default function GearView({ onOpenLoot, onOpenMob, onOpenMapZone }: GearV
   // JOS-329, and the same law one level up: EVERY field of this form outlives the tab now. The five
   // structural filters and the sort are on the RESTART tier, the search box is on the SESSION tier
   // — `areaMemory.ts` states the rule and owns both sanitizers.
-  const [form, setForm] = useRemembered<GearFormMemory>('eq.gear.filters', sanitizeGearForm)
-  const [text, setText] = useRememberedSearch('eq.gear.search')
-  const [sort, setSort] = useRemembered<GearSort>('eq.gear.sort', sanitizeGearSort)
+  const [form, setForm] = useRemembered<GearFormMemory>('eq.gear.filters', sanitizeGearForm, 'gear')
+  const [text, setText] = useRememberedSearch('eq.gear.search', 'gear')
+  const [sort, setSort] = useRemembered<GearSort>('eq.gear.sort', sanitizeGearSort, 'gear')
   const scrollRef = useRef<HTMLDivElement>(null)
 
   // The bar's own five stored fields — rebuilt and projected by `useOwnFilters` (its header

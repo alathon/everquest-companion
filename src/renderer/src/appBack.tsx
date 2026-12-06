@@ -23,13 +23,13 @@
 // THE FORWARD BUTTON (owner, 2026-12-05, requirements/back-navigation.md) is the same arrangement in
 // the other direction: `browser-forward` arrives as its own message, an in-tab trail ahead registers
 // first (the Quests tab's own Forward), and App's `nav.forward` is the slot behind it: the tab the
-// last Back left, as it was left.
+// last Back left, as it was left. Alt+Left and Alt+Right press the same two (`altArrow`).
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, type ReactNode } from 'react'
-import { addTarget, removeTarget, runBack, type BackTarget } from './backTargets'
+import { addTarget, altArrow, removeTarget, runBack, type BackDirection, type BackTarget } from './backTargets'
 
 /** Which of the mouse's two buttons. Forward (2026-12-05) walks the trail ahead a Back leaves (navOrigin.ts). */
-type Direction = 'back' | 'forward'
+type Direction = BackDirection
 
 interface BackRegistry {
   /** Register a visible affordance for one direction. Returns its unregister. */
@@ -51,6 +51,10 @@ const NOOP_REGISTRY: BackRegistry = {
 const BackContext = createContext<BackRegistry>(NOOP_REGISTRY)
 
 const NOTHING = (): boolean => false
+
+/** How close an app-command may follow a key press of the same step and still be that press. */
+const KEY_ECHO_MS = 300
+
 
 /**
  * Hosts the registry and owns the ONE subscription to each button.
@@ -81,12 +85,28 @@ export function AppBackProvider({ children }: { children: ReactNode }): React.JS
   }, [])
 
   useEffect(() => {
-    const press = (dir: Direction) => (): void => void runBack(stacks.current[dir], () => fallbacks.current[dir]())
-    const offBack = window.eq.onAppBack(press('back'))
-    const offForward = window.eq.onAppForward(press('forward'))
+    const run = (dir: Direction): void => void runBack(stacks.current[dir], () => fallbacks.current[dir]())
+    // A key press and an app-command for the same step close together are one press (a keyboard whose
+    // driver also raises the browser command must not step twice).
+    let keyAt = { dir: 'back' as Direction, at: -Infinity }
+    const fromButton = (dir: Direction) => (): void => {
+      if (keyAt.dir === dir && performance.now() - keyAt.at < KEY_ECHO_MS) return
+      run(dir)
+    }
+    const offBack = window.eq.onAppBack(fromButton('back'))
+    const offForward = window.eq.onAppForward(fromButton('forward'))
+    const onKey = (e: KeyboardEvent): void => {
+      const dir = altArrow(e)
+      if (dir === null) return
+      e.preventDefault()
+      keyAt = { dir, at: performance.now() }
+      run(dir)
+    }
+    window.addEventListener('keydown', onKey)
     return () => {
       offBack()
       offForward()
+      window.removeEventListener('keydown', onKey)
     }
   }, [])
 

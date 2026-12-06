@@ -10,7 +10,8 @@
  * opens the Quests tab on that quest with a Back to Mobs; a quest line in the item card (hovered on a
  * mob page's drop) opens the Quests tab; the owner's walk (2026-12-05: a quest -> a faction -> an item
  * reward -> Back) finds the Factions search and the open faction again, and the mouse's Forward
- * returns to the item; a mob page's search comes back the same way; no renderer console error on the way. Which spelling the
+ * returns to the item; Alt+Right / Alt+Left walk the same history; the left menu keeps the search and
+ * Clear filters resets it; a mob page's search comes back the same way; no renderer console error on the way. Which spelling the
  * Factions search gets and which mob quests count as catalog are unit-tested
  * (tests/questsFactionLink.test.mts, tests/mobQuestCatalog.test.mts).
  *
@@ -227,6 +228,26 @@ async function stepOwnerWalk(page: Page, app: ElectronApplication): Promise<void
   await factionsAsLeft(page, query, rowId, "the mouse's Back after Forward")
   await page.click('[data-testid="factions-back"]')
   check('walk: Back from Factions returns to the same quest page', await appears(page, QUEST_PAGE, 15_000))
+  await stepKeysAndKeptFilters(page, query)
+}
+
+/** Alt+Right / Alt+Left walk the same history (owner: "ALT+LEFT and ALT+RIGHT sure"); the left menu keeps the
+ *  search, and the shared Clear filters button resets it ("as long as they have a clear or reset button"). */
+async function stepKeysAndKeptFilters(page: Page, query: string): Promise<void> {
+  await page.keyboard.press('Alt+ArrowRight')
+  const ahead = await settle(() => searchValue(page), (v) => v !== null, { timeoutMs: 15_000 })
+  check('Alt+Right goes Forward to Factions as it was left', ahead === query, String(ahead))
+  await page.keyboard.press('Alt+ArrowLeft')
+  check('Alt+Left goes Back to the quest page', await appears(page, QUEST_PAGE, 15_000))
+  await page.click('[data-testid="nav-mobs"]')
+  await page.click('[data-testid="nav-factions"]')
+  const kept = await settle(() => searchValue(page), (v) => v !== null, { timeoutMs: 15_000 })
+  check('the left menu opens Factions with the search it was left with', kept === query, String(kept))
+  if (!check('…and offers Clear filters', await appears(page, '[data-testid="factions-clear-filters"]', 10_000))) return
+  await page.click('[data-testid="factions-clear-filters"]')
+  const cleared = await settle(() => searchValue(page), (v) => v === '', { timeoutMs: 10_000 })
+  check('Clear filters empties the search', cleared === '', String(cleared))
+  check('…and goes away once nothing is set', (await settle(() => countOf(page, '[data-testid="factions-clear-filters"]'), (n) => n === 0, { timeoutMs: 10_000 })) === 0)
 }
 
 /** A mob page's search and page come back after a trip to Loot and Back (the same mechanism, another tab). */

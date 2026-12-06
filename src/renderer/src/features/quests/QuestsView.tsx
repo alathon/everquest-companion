@@ -118,21 +118,11 @@ function useStepArrival(arrive: QuestTabState['arrive'], route: QuestTabState['n
   }, [route, setPanel])
 }
 
-/** Alt+Left / Alt+Right walk the trail; the mouse's Back and Forward buttons walk it too, then the app's history. */
+/** The mouse's Back and Forward buttons, and Alt+Left / Alt+Right (app-wide, appBack.tsx), walk the
+ *  tab's own trail first, then the app's history. */
 function useQuestKeys(tab: QuestTabState, originBack: () => boolean, appForward: () => boolean): void {
   const { back, forward, go } = tab
   const onList = tab.nav.route.kind === 'browse'
-  useEffect(() => {
-    if (onList) return
-    const onKey = (e: KeyboardEvent): void => {
-      if (!e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return
-      e.preventDefault()
-      if (e.key === 'ArrowLeft') back()
-      else forward()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onList, back, forward])
   useBackTarget(() => {
     if (back() || originBack()) return true
     if (onList) return false
