@@ -59,7 +59,9 @@ test('the newest credited kill of each NPC, with whose blow it was; a kill with 
 })
 
 // The Torrid Corruptor's shape (tests/questsActionPlace.test.mts): "Kill Lord Grimrot" yields nothing and
-// feeds the loot step after it, so a held loot does not cover the kill (a held item can come from anywhere).
+// feeds the loot step after it. Holding that loot marks the kill done too (owner 2026-12-05: "if the point of a kill
+// is for a loot, and they already have the loot, mark it complete"; tests/questsKillForLoot.test.mts), after the log's
+// own kill or corpse.
 const Q = 'Corruptor'
 const steps = [
   step({ id: 'grim', part: 'Scythe', kind: 'give', text: 'Give Lord Grimrot the Dark Reaver', npc: 'Lord Grimrot', gives: [{ item: 'Dark Reaver' }] }),
@@ -84,11 +86,13 @@ function graph(ev: QuestEvidence, o: { since?: number; ticks?: Record<string, bo
   })
 }
 
-test('the reported case: the loot held, the kill step stays todo without a kill row', () => {
+test('the reported case: with no kill row and its loot not held, the kill step is todo; its loot held, it is done', () => {
+  const none = graph(evidence({}))
+  assert.equal(must(none.byKey, KILL).state, 'todo')
+  assert.equal(questNodeLog(must(none.byKey, KILL), undefined).text, "Your kill, your pet's, or loot from its corpse marks it done (seen in your log); or tick it yourself")
   const g = graph(evidence({ held: { 'pestilence scythe': 1 } }))
   assert.equal(must(g.byKey, 'i:pestilence scythe').state, 'held')
-  assert.equal(must(g.byKey, KILL).state, 'todo')
-  assert.equal(questNodeLog(must(g.byKey, KILL), undefined).text, "Your kill, your pet's, or loot from its corpse marks it done (seen in your log); or tick it yourself")
+  assert.equal(must(g.byKey, KILL).why, 'loot', 'the owner, 2026-12-05: a held loot no longer waits on a kill row')
 })
 
 test('loot from the NPC corpse marks its kill step done, as log evidence', () => {
@@ -150,6 +154,7 @@ test('the real files: The Torrid Corruptor, Kill Lord Grimrot ticks from the own
     buildQuestGraph({ quests: [torrid], catalog: (p) => cat.get(p), details: full.details, items: full.items, npcs: full.npcs, evidence: ev, options: { countKey: questCountKey } })
   const kill = (ev: QuestEvidence) => build(ev).nodes.find((n) => n.kind === 'kill' && n.npc === 'Lord Grimrot')
   const held = { 'burning soul of the pestilent': 1, 'pestilence scythe': 2 }
-  assert.equal(kill(evidence({ held }))?.state, 'todo', 'the drops held, the kill not')
-  assert.equal(kill(evidence({ held, loot: corpseLoot }))?.state, 'done')
+  assert.equal(kill(evidence({}))?.state, 'todo', 'nothing held, no kill row')
+  assert.equal(kill(evidence({ held }))?.why, 'loot', 'the drops held: done with no kill row (owner, 2026-12-05)')
+  assert.equal(kill(evidence({ held, loot: corpseLoot }))?.why, 'corpse', "the log's corpse speaks first")
 })

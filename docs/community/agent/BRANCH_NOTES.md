@@ -2181,9 +2181,27 @@ Laws
   binding, the 2026-10-09 ruling stands), why `kill`, "Killed by your pet / by you (seen in your log)";
   else (2) the newest loot from the NPC's corpse (`corpsesFrom` over the loot rows' `source`, any item, a
   Reward Chest is no corpse), why `corpse`, "Killed: you looted X from <NPC>'s corpse (seen in your log)".
-  NPCs match by `mobKey` (the cons' key). A held loot node does NOT cover the kill under it (`settles`: a
-  held item can come from a trade), which is why the step stayed todo before. Evidence fields `kills`,
-  `corpses`; both are in `graphEvidenceRead` / `sameGraphEvidence` by the kill nodes' NPCs.
+  NPCs match by `mobKey` (the cons' key). Evidence fields `kills`, `corpses`; both are in `graphEvidenceRead` /
+  `sameGraphEvidence` by the kill nodes' NPCs.
+- A KILL FOR ITS LOOT IS DONE WHEN THE LOOT IS HAD (owner 2026-12-05: "if the point of a kill is for a loot, and they
+  already have the loot, mark it complete, no? Exception would be if it required a kill to trigger something").
+  `lootKillVerdict` (questState.ts), after `killVerdict` (the log's kill or corpse speaks first, it has a time): a kill
+  node with no item of its own whose EVERY parent is a plain item node (its drops: the loots `lootAfterKill` or a
+  shared NPC put after it), each `held` or `done`, one at least held -> done, why `loot`, the panel's "Done: you
+  already have X and Y" (real names, `questItemShownName`). It overrules `settles` for these kills only: elsewhere a
+  held plain item still does not cover the step under it (a trade). A TRIGGER KILL (`questKillTriggers`: the node's
+  `spawns`, questSpawn.ts's parser; the pack has no other trigger mark and no kill step saying it triggers or updates
+  anything else) takes it only when EVERY drop after it is one the graph ties to an NPC it spawns (the drop node's
+  `from`, `questSameNpc`), ONE of each held (or the drop used) whatever the graph's need (the spawned NPC died, so the
+  kill happened; coordinator's call 2026-12-05, twice); the panel says
+  "Done: you have Damaged Goblin Crown, which drops from A Spirit of Flame" (evidence `npc`, `count`). Otherwise a
+  trigger kill, and a kill with no drop after it (the kill is the point), need the log or a tick. A kill yielding its
+  own item (Kill Brother Hayle) is that item's node and was already `held` (unchanged, and no such node spawns anything
+  today). All readers (overlay Next and "first:", panel status, Next tiles) read node state, so nothing else changed.
+  Measured 2026-12-05: 8 kill nodes on 7 pages take it as loot kills, and Cleric Epic Quest's Shmendrik (spawns A
+  Spirit of Flame, the crown's dropper; one crown does it, while the crown node and its hand-in still count their need
+  of 3) as a trigger kill; no trigger kill in the pack has
+  a drop after it from anyone else.
 - Cost (measured shape, 2026-12-05): `useQuestEvidence` reads `progression` through `useHeldModule` at most
   every 15 s (`KILLS_HOLD_MS`): the snapshot is 0.6-3.2 MB and its cursor moves on every experience, loot,
   kill and witnessed death line. The index is kept on the kill columns' identity (a clock tick copies the
