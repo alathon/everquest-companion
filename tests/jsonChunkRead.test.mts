@@ -6,7 +6,7 @@
 
 import { strict as assert } from 'node:assert'
 import { test } from 'node:test'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -106,6 +106,38 @@ test('a file read on the worker comes back whole, in both modes', async () => {
     assert.deepEqual([...back.items.entries()], [[0, { key: 'Ayla@green' }], [1, { key: 'Bryn@green' }]])
     assert.deepEqual(back.rows.get(0), sources[0]?.rows)
     assert.equal(back.rows.has(1), false, 'an empty rows array posts no chunk')
+  })
+})
+
+test('an engine state file is read as the engine holds it: its journal applied before the slices', async () => {
+  // The engine's own bytes (tests/fixtures/engine-state-journal/, pinned by a cargo test): the
+  // resist card's warm-up must see the rows the journal holds, not the file alone.
+  const fixtures = join(HERE, 'fixtures', 'engine-state-journal')
+  const expected = JSON.parse(readFileSync(join(fixtures, 'resist-ledger.expected.json'), 'utf8')) as {
+    version: number
+    sources: { key: string; rows: unknown[] }[]
+  }
+  await withDir(async (dir) => {
+    const ledger = join(dir, 'resist-ledger.json')
+    copyFileSync(join(fixtures, 'resist-ledger.json'), ledger)
+    copyFileSync(join(fixtures, 'resist-ledger.json.journal'), `${ledger}.journal`)
+    const plan = { key: 'sources', each: 'rows', expectHead: { version: 3 } }
+    const back = await readBack(ledger, { ...plan, journal: { field: 'rows', sorted: true } })
+    assert.equal(back.res.ok, true)
+    assert.deepEqual(
+      [...back.items.values()].map((i) => i.key),
+      expected.sources.map((s) => s.key)
+    )
+    expected.sources.forEach((s, i) => assert.deepEqual(back.rows.get(i), s.rows, s.key))
+    // Without `journal` the file alone, which is behind it.
+    const alone = await readBack(ledger, plan)
+    assert.notDeepEqual([...alone.rows.values()], [...back.rows.values()])
+    // A missing file still names its errno with `journal`, and a journal beside nothing is no file.
+    const missing = await readBack(join(dir, 'nope.json'), { ...plan, journal: { field: 'rows', sorted: true } })
+    assert.equal((missing.res as { code?: string }).code, 'ENOENT')
+    writeFileSync(ledger, '{"version":3,"sources":[{"key":')
+    const torn = await readBack(ledger, { ...plan, journal: { field: 'rows', sorted: true } })
+    assert.equal((torn.res as { stage: string }).stage, 'parse')
   })
 })
 

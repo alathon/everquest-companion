@@ -1,5 +1,15 @@
 # State files: SQLite, a binary format, or the journal? (2026-12-05)
 
+Status (2026-12-05): option (b) is built on branch `state-no-startup-rewrite-1205` on the owner's word,
+with two additions the measurement asked for: the fold-in line is capped at 4 MiB (every reader replays
+the journal, which now spans launches) and the engine's replay keeps ops as an index of slots (an insert
+no longer moves 8,000 rows). On copies of the owner's dev profile and live log, four launches and 26.5 h
+of play: a re-launch writes 74 B-4 KB instead of 25.3-26.1 MB, 108.7 MB in all became 32.7 MB, the
+attach read and the per-beat ingest time are unchanged within noise, and the next read is byte for byte
+the whole write. Play writes 0.53 MB an hour (0.23 before, the fold-ins now come in play). The table and
+the traps: BRANCH_NOTES.md, "Engine state files", "No rewrite at launch". Not seen in the running app.
+The estimates below are the report as written.
+
 What makes the engine's two state files big, why opening the app writes about 23 MB, and what each storage
 option would cost, measured on copies of the owner's data. Measurement only: no app or engine code changed.
 Builds on [2026-12-05-resource-diet.md](2026-12-05-resource-diet.md) (the disk table),

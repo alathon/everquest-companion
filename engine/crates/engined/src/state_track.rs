@@ -11,8 +11,13 @@
 //! inserted at its key's position.
 //!
 //! The attached character's bucket was emptied at attach and is being re-derived from its log, so
-//! the disk's copy is the old one: the generation's first record restates it whole, whatever its
-//! revision says.
+//! memory's copy says nothing yet about the disk's: the generation's first record states that
+//! bucket whatever its revision says. When the attach read handed over the disk's copy
+//! ([`OnDisk`], keys and digests only), the record is only what memory holds differently, each row
+//! or message replaced or inserted at its key's place; a re-derived bucket is almost always the
+//! disk's plus a few rows, which a restatement wrote out whole (3 MB on the owner's profile to say
+//! about 20 KB). A disk row memory no longer holds (an archive moved lines out of the live log), or
+//! a disk copy not in key order, cannot be said that way, and the bucket is restated whole.
 //!
 //! Anything a record cannot say is [`Plan::Whole`]: a bucket replaced (the ledger's generation
 //! moved), a bucket gone, a bucket shorter than what was followed, a key where none should be. The
@@ -25,10 +30,11 @@ use std::collections::{HashMap, HashSet};
 use std::hash::{Hash, Hasher};
 
 use fold::message_overlay::{
-    MessageOverlayMiner, MessageView, OverlayMessageCounts, BASELINE_SOURCE as OVERLAY_BASELINE,
+    MessageOverlayMiner, MessageView, OverlayMessageCounts, OverlaySpellCount,
+    BASELINE_SOURCE as OVERLAY_BASELINE,
 };
 use fold::modules::resist::ledger::{row_key, ResistBucket, ResistLedgerStore, ResistRow, RowSpec};
-use fold::modules::resist::ledger_file::{ResistRowFile, BASELINE_SOURCE_KEY};
+use fold::modules::resist::ledger_file::{Histogram, ResistRowFile, BASELINE_SOURCE_KEY};
 
 use crate::state_journal::{record_json, Change, Op, Record, INSERT, REPLACE};
 
@@ -37,11 +43,53 @@ use crate::state_journal::{record_json, Change, Op, Record, INSERT, REPLACE};
 pub enum Plan {
     /// Nothing the disk does not already hold.
     Nothing,
-    /// One journal record. `start` is the generation's first, which begins a new journal.
-    Record { json: String, start: bool },
+    /// One journal record, appended to the journal going or the first of a new one: the writer
+    /// knows which (`state_writer.rs record`).
+    Record { json: String },
     /// Something a record cannot say: write the whole file, then [`LedgerTrack::settle`] (or the
     /// overlay's).
     Whole,
+}
+
+/// One bucket as the disk holds it, taken at the attach's read: each item's key in the file's
+/// order (ascending), and a digest of the item in the file's own shape (`digest_row_file`,
+/// `digest_message_file`). What the generation's first record is diffed against.
+#[derive(Debug)]
+pub struct OnDisk {
+    keys: Vec<String>,
+    digests: Vec<u64>,
+}
+
+impl OnDisk {
+    /// The disk's copy of a ledger bucket, or `None` when its rows are not in strictly ascending
+    /// key order (not a file this build or the app wrote), which a diff cannot amend.
+    #[must_use]
+    pub fn of_rows(rows: &[ResistRowFile]) -> Option<Self> {
+        Self::checked(
+            rows.iter()
+                .map(|r| (row_key(&r.clone().into_row().spec), digest_row_file(r)))
+                .collect(),
+        )
+    }
+
+    /// [`OnDisk::of_rows`] for an overlay bucket, keyed by text.
+    #[must_use]
+    pub fn of_messages(messages: &[OverlayMessageCounts]) -> Option<Self> {
+        Self::checked(
+            messages
+                .iter()
+                .map(|m| (m.text.clone(), digest_message_file(m)))
+                .collect(),
+        )
+    }
+
+    fn checked(items: Vec<(String, u64)>) -> Option<Self> {
+        if items.is_empty() || !items.windows(2).all(|w| w[0].0 < w[1].0) {
+            return None;
+        }
+        let (keys, digests) = items.into_iter().unzip();
+        Some(OnDisk { keys, digests })
+    }
 }
 
 /// A followed bucket: the disk's sorted keys, and per in-memory slot the content digest and the
@@ -105,6 +153,66 @@ impl Followed {
         } else {
             Err(())
         }
+    }
+}
+
+/// The generation's first record of a bucket the disk already holds ([`OnDisk`]): each in-memory
+/// slot, in slot order, claims the disk item of its key. A slot whose item reads the same in the
+/// file's shape is no op; one that differs replaces the disk item; one the disk has no key for is
+/// inserted at its key's place. What is left is a [`Followed`] exactly as a restatement would leave
+/// it, so the next records diff the same way.
+struct Claim {
+    follow: Followed,
+    /// Beside `follow.keys`: the disk item's file digest while it is unclaimed, `None` once a slot
+    /// claimed it and for a key a slot inserted.
+    disk: Vec<Option<u64>>,
+    unclaimed: usize,
+}
+
+impl Claim {
+    fn new(on_disk: OnDisk) -> Self {
+        let unclaimed = on_disk.keys.len();
+        Claim {
+            disk: on_disk.digests.into_iter().map(Some).collect(),
+            follow: Followed {
+                keys: on_disk.keys,
+                digests: Vec::new(),
+                key_digests: Vec::new(),
+            },
+            unclaimed,
+        }
+    }
+
+    /// The next slot: its key, its item's digest in the file's shape, and its in-memory digest.
+    /// `Err` when two slots claim one key.
+    fn slot(
+        &mut self,
+        key: String,
+        file_digest: u64,
+        digest: u64,
+    ) -> Result<Option<(&'static str, usize)>, ()> {
+        let key_digest = digest_str(&key);
+        let op = match self.follow.keys.binary_search(&key) {
+            Ok(at) => {
+                let was = self.disk[at].take().ok_or(())?;
+                self.unclaimed -= 1;
+                (was != file_digest).then_some((REPLACE, at))
+            }
+            Err(at) => {
+                self.follow.keys.insert(at, key);
+                self.disk.insert(at, None);
+                Some((INSERT, at))
+            }
+        };
+        self.follow.digests.push(digest);
+        self.follow.key_digests.push(key_digest);
+        Ok(op)
+    }
+
+    /// The following that goes on from here, or `None` when the disk holds an item memory does
+    /// not: the journal has no delete, so the bucket must be restated.
+    fn finish(self) -> Option<Followed> {
+        (self.unclaimed == 0).then_some(self.follow)
     }
 }
 
@@ -213,6 +321,65 @@ fn digest_row(row: &ResistRow) -> u64 {
     h.finish()
 }
 
+/// Every field of a row in the file's own shape: what [`OnDisk`] holds of the disk's copy and what
+/// the first record compares memory's rows against (`ResistRowFile::of`), so a row that reads the
+/// same is a row whose bytes on the disk are the whole write's.
+fn digest_row_file(row: &ResistRowFile) -> u64 {
+    let ResistRowFile {
+        mob_key,
+        zone,
+        spell_key,
+        family,
+        caster_kind,
+        caster_level,
+        mob_level,
+        mob_level_lo,
+        mob_level_hi,
+        debuffs,
+        rank,
+        overchannel,
+        caster_classes,
+        week,
+        resist,
+        land,
+        immune,
+        dmg: Histogram(dmg),
+        variable,
+        first_ts,
+        last_ts,
+    } = row;
+    let mut h = Digest::default();
+    mob_key.hash(&mut h);
+    zone.hash(&mut h);
+    spell_key.hash(&mut h);
+    (*family as u8).hash(&mut h);
+    (*caster_kind as u8).hash(&mut h);
+    caster_level.hash(&mut h);
+    mob_level.hash(&mut h);
+    mob_level_lo.hash(&mut h);
+    mob_level_hi.hash(&mut h);
+    debuffs.hash(&mut h);
+    rank.hash(&mut h);
+    overchannel.hash(&mut h);
+    caster_classes.hash(&mut h);
+    week.hash(&mut h);
+    resist.hash(&mut h);
+    land.hash(&mut h);
+    immune.hash(&mut h);
+    variable.hash(&mut h);
+    first_ts.hash(&mut h);
+    last_ts.hash(&mut h);
+    dmg.len().hash(&mut h);
+    let entries = dmg.iter().fold(0u64, |sum, (k, v)| {
+        let mut e = Digest::default();
+        k.hash(&mut e);
+        v.hash(&mut e);
+        sum.wrapping_add(e.finish())
+    });
+    entries.hash(&mut h);
+    h.finish()
+}
+
 enum LedgerKnown {
     Settled { revision: u64 },
     Followed { revision: u64, follow: Followed },
@@ -224,16 +391,24 @@ pub struct LedgerTrack {
     /// The store's generation the disk was settled at; `None` until then, which plans a whole write.
     generation: Option<u64>,
     known: HashMap<String, LedgerKnown>,
-    /// Buckets the next record restates whole whatever their revision says.
+    /// Buckets the next record restates whatever their revision says.
     restate: HashSet<String>,
+    /// The disk's copy of a bucket in `restate`, from the attach's read: its restatement is then
+    /// only what memory holds differently. Kept across [`LedgerTrack::settle`] (a restore that
+    /// settles again still has the disk it read), dropped by a whole write and by the first plan.
+    on_disk: Option<(String, OnDisk)>,
     seq: u64,
-    started: bool,
 }
 
 impl LedgerTrack {
     #[must_use]
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// The attach read `key`'s bucket on the disk as `disk`: see the field.
+    pub fn on_disk(&mut self, key: &str, disk: OnDisk) {
+        self.on_disk = Some((key.to_owned(), disk));
     }
 
     /// The disk now holds every bucket as `store` holds it, except `restate`, which it holds as it
@@ -307,38 +482,66 @@ impl LedgerTrack {
                 // never written.
                 None if !restate && bucket.is_empty() => {}
                 _ => {
-                    let (all, follow) = restate_rows(bucket);
-                    changes.push(Change {
-                        key: key.to_owned(),
-                        all: Some(all),
-                        ops: Vec::new(),
-                    });
+                    let disk = self
+                        .on_disk
+                        .take_if(|(k, _)| restate && k.as_str() == key)
+                        .map(|(_, disk)| disk);
+                    let (change, follow) = match disk.and_then(|disk| amend_rows(bucket, disk)) {
+                        Some((ops, follow)) => ((!ops.is_empty()).then_some((None, ops)), follow),
+                        None => {
+                            let (all, follow) = restate_rows(bucket);
+                            (Some((Some(all), Vec::new())), follow)
+                        }
+                    };
+                    if let Some((all, ops)) = change {
+                        changes.push(Change {
+                            key: key.to_owned(),
+                            all,
+                            ops,
+                        });
+                    }
                     self.known
                         .insert(key.to_owned(), LedgerKnown::Followed { revision, follow });
                 }
             }
         }
         self.restate.clear();
+        self.on_disk = None;
         if changes.is_empty() {
             return Plan::Nothing;
         }
         self.seq += 1;
-        let start = !std::mem::replace(&mut self.started, true);
         Plan::Record {
             json: record_json(&Record {
                 seq: self.seq,
                 updated_at: None,
                 sources: changes,
             }),
-            start,
         }
     }
 
-    /// After a whole write: the journal that write took away is not this generation's any more.
+    /// After a whole write: the disk is memory now, and a copy read at attach says nothing of it.
     pub fn whole_written(&mut self, store: &ResistLedgerStore) {
         self.settle(store, None);
-        self.started = false;
+        self.on_disk = None;
     }
+}
+
+/// The first record of a bucket against the disk's copy of it ([`Claim`]): the ops, and the
+/// following from there. `None` when the disk holds a row memory does not.
+fn amend_rows(bucket: &ResistBucket, disk: OnDisk) -> Option<(Vec<Op<ResistRowFile>>, Followed)> {
+    let mut claim = Claim::new(disk);
+    let mut ops = Vec::new();
+    for row in bucket.rows() {
+        let item = ResistRowFile::of(row);
+        let step = claim
+            .slot(row_key(&row.spec), digest_row_file(&item), digest_row(row))
+            .ok()?;
+        if let Some((op, at)) = step {
+            ops.push((op.to_owned(), at, item));
+        }
+    }
+    Some((ops, claim.finish()?))
 }
 
 /// A bucket as the file lists it (by pooling key), and the following that starts from it.
@@ -384,6 +587,21 @@ fn digest_message(m: &MessageView<'_>) -> u64 {
     h.finish()
 }
 
+/// Every field of a message in the file's own shape (`MessageView::counts`: spells by display
+/// name): [`digest_row_file`] for the register.
+fn digest_message_file(m: &OverlayMessageCounts) -> u64 {
+    let OverlayMessageCounts { text, role, spells } = m;
+    let mut h = Digest::default();
+    text.hash(&mut h);
+    role.hash(&mut h);
+    spells.len().hash(&mut h);
+    for OverlaySpellCount { spell, count } in spells {
+        spell.hash(&mut h);
+        count.hash(&mut h);
+    }
+    h.finish()
+}
+
 /// A settled bucket's reading: moves when any of it does, without hashing a string.
 ///
 /// Within a generation a message's text and role, and a spell's key and display name, never change
@@ -418,16 +636,22 @@ pub struct OverlayTrack {
     settled: bool,
     known: HashMap<String, OverlayKnown>,
     restate: HashSet<String>,
+    /// [`LedgerTrack`]'s field of the same name.
+    on_disk: Option<(String, OnDisk)>,
     /// The `updatedAt` the disk holds, when known.
     updated_at: Option<String>,
     seq: u64,
-    started: bool,
 }
 
 impl OverlayTrack {
     #[must_use]
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// [`LedgerTrack::on_disk`].
+    pub fn on_disk(&mut self, key: &str, disk: OnDisk) {
+        self.on_disk = Some((key.to_owned(), disk));
     }
 
     /// [`LedgerTrack::settle`] for the register. `updated_at` is the clock the disk holds, when
@@ -500,18 +724,34 @@ impl OverlayTrack {
                 Some(OverlayKnown::Settled { digest })
                     if !restate && *digest == digest_bucket(messages) => {}
                 _ => {
-                    let (all, follow) = restate_messages(miner, key);
-                    changes.push(Change {
-                        key: key.to_owned(),
-                        all: Some(all),
-                        ops: Vec::new(),
-                    });
+                    let disk = self
+                        .on_disk
+                        .take_if(|(k, _)| restate && k.as_str() == key)
+                        .map(|(_, disk)| disk);
+                    // Looked up again: the guard above may have walked `messages`.
+                    let amended =
+                        disk.and_then(|disk| amend_messages(miner.bucket_messages(key)?, disk));
+                    let (change, follow) = match amended {
+                        Some((ops, follow)) => ((!ops.is_empty()).then_some((None, ops)), follow),
+                        None => {
+                            let (all, follow) = restate_messages(miner, key);
+                            (Some((Some(all), Vec::new())), follow)
+                        }
+                    };
+                    if let Some((all, ops)) = change {
+                        changes.push(Change {
+                            key: key.to_owned(),
+                            all,
+                            ops,
+                        });
+                    }
                     self.known
                         .insert(key.to_owned(), OverlayKnown::Followed(follow));
                 }
             }
         }
         self.restate.clear();
+        self.on_disk = None;
         let clock = miner.updated_at();
         let clock_moved = self.updated_at.as_deref() != Some(clock.as_str());
         if changes.is_empty() && !clock_moved {
@@ -519,22 +759,43 @@ impl OverlayTrack {
         }
         self.updated_at = Some(clock.clone());
         self.seq += 1;
-        let start = !std::mem::replace(&mut self.started, true);
         Plan::Record {
             json: record_json(&Record {
                 seq: self.seq,
                 updated_at: Some(clock),
                 sources: changes,
             }),
-            start,
         }
     }
 
     /// [`LedgerTrack::whole_written`].
     pub fn whole_written(&mut self, miner: &MessageOverlayMiner) {
         self.settle(miner, None, Some(miner.updated_at()));
-        self.started = false;
+        self.on_disk = None;
     }
+}
+
+/// [`amend_rows`] for an overlay bucket.
+fn amend_messages<'a>(
+    messages: impl Iterator<Item = MessageView<'a>>,
+    disk: OnDisk,
+) -> Option<(Vec<Op<OverlayMessageCounts>>, Followed)> {
+    let mut claim = Claim::new(disk);
+    let mut ops = Vec::new();
+    for m in messages {
+        let item = m.counts();
+        let step = claim
+            .slot(
+                m.text().to_owned(),
+                digest_message_file(&item),
+                digest_message(&m),
+            )
+            .ok()?;
+        if let Some((op, at)) = step {
+            ops.push((op.to_owned(), at, item));
+        }
+    }
+    Some((ops, claim.finish()?))
 }
 
 /// A bucket as the file lists it (by text), and the following that starts from it.

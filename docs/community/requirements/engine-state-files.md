@@ -1,0 +1,13 @@
+# engine-state-files: what was asked for
+
+Every request about how the engine keeps `resist-ledger.json` and `message-overlay.json` (and their
+journals) on disk, newest at the bottom. Read it before changing how they are written or read;
+nothing listed here is removed or narrowed without the owner's word (RULES.md, rule 19). The
+design, traps and measurements are in `../agent/BRANCH_NOTES.md`, "Engine state files: a journal
+beside each"; the options report is [../audits/2026-12-05-state-file-options.md](../audits/2026-12-05-state-file-options.md).
+
+| Date | Asked by | The ask | Status |
+| --- | --- | --- | --- |
+| 2026-12-05 | owner: "lets reduce CPU, GPU, and SSD/HDD usage as much as possible without losing performance or functionality"; for this fix: "as long as it doesn't corrupt the data or cause performance or functionality loss" | The engine stops rewriting both state files whole every minute that changed something (about 354 MB an hour of play), losing no data, speed or function. | merged (branch `engine-state-writes-1205`): a journal of what changed beside each file; 354 to about 0.5 MB an hour of play in the replay harness |
+| 2026-12-05 | owner: "should we be using sqlite or some other small local database format instead? Also why does opening the app cause 23MB of data, that doesn't make sense?", then "sure look at our options" | Say whether SQLite or another format would be better, and why opening the app writes about 23 MB. | answered: the options report (audit above); recommends option (b), not SQLite and not a binary format now |
+| 2026-12-05 | owner (T3), on option (b): build it "if it helps without bad things like the other comments i've made (performance and speed and correctness)" | Build (b): no rewrite of the files at launch (the journal is kept across launches and folded in only past half the file), the first record says only what changed, and every app reader reads the file with its journal; with no loss of performance, launch speed or correctness, measured before and after the same way. | built on branch `state-no-startup-rewrite-1205`, measured on copies of the owner's data (four launches, 26.5 h of play): a re-launch writes 74 B-4 KB instead of 25.3-26.1 MB (108.7 to 32.7 MB in all), the attach read and the per-beat ingest time unchanged within noise, the next read byte for byte the whole write; slightly worse: play 0.23 to 0.53 MB an hour (the fold-ins moved from the launches into play) and the resist card's once-a-run ledger read +33-41 ms on a worker (it now reads the journal). The table is in BRANCH_NOTES "No rewrite at launch". Not seen in the running app |

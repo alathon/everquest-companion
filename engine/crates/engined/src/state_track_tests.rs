@@ -162,8 +162,7 @@ fn the_ledger_read_back_is_the_whole_write_after_every_record_and_every_cut() {
             ts += 60_000;
             play(&mut store, &mut d, ts);
             match track.plan(&store) {
-                Plan::Record { json, start } => {
-                    assert_eq!(start, expected.len() == 1);
+                Plan::Record { json } => {
                     journal.push_str(&frame(&json));
                     ends.push(journal.len());
                     expected.push(loaded_ledger(&ledger_now(&store)));
@@ -250,10 +249,8 @@ fn a_replaced_or_vanished_bucket_is_a_whole_write() {
     track.whole_written(&store);
     assert_eq!(track.plan(&store), Plan::Nothing);
     play(&mut store, &mut d, 6_000);
-    match track.plan(&store) {
-        Plan::Record { start, .. } => assert!(start, "a whole write ends the journal"),
-        other => panic!("{other:?}"),
-    }
+    // A record again: the writer starts a new journal, the whole write took the old one away.
+    assert!(matches!(track.plan(&store), Plan::Record { .. }));
 }
 
 #[test]
@@ -264,14 +261,215 @@ fn the_first_record_restates_this_characters_bucket_even_when_nothing_moved() {
     track.settle(&store, Some(ME));
     assert!(track.owes_restatement());
     match track.plan(&store) {
-        Plan::Record { json, start } => {
-            assert!(start);
+        Plan::Record { json } => {
             assert!(json.contains(r#"{"key":"me_server","all":[]}"#), "{json}");
         }
         other => panic!("{other:?}"),
     }
     assert!(!track.owes_restatement());
     assert_eq!(track.plan(&store), Plan::Nothing);
+}
+
+// ------------------------------------------------- the first record against the disk's copy
+
+/// The attach's read of a ledger file: every bucket, and the disk's copy of this character's.
+fn disk_of(text: &str) -> Option<OnDisk> {
+    read_ledger(text)
+        .sources
+        .into_iter()
+        .find(|s| s.key == ME)
+        .and_then(|s| OnDisk::of_rows(&s.rows))
+}
+
+/// The next attach on `text` (a file amended by its journal, as the engine reads it): seeded, this
+/// character's bucket emptied, then re-derived from the log the way a fold re-derives it: the rows
+/// the last generation held, in another order (a log's order is not the file's).
+fn reattached_store(text: &str, held: &ResistLedgerStore, d: &mut Dice) -> ResistLedgerStore {
+    let mut store = ResistLedgerStore::new();
+    seed_store(&mut store, read_ledger(text).sources);
+    store.begin_source(ME);
+    let mut rows: Vec<ResistRowFile> = held
+        .bucket(ME)
+        .map(|b| b.rows().map(ResistRowFile::of).collect())
+        .unwrap_or_default();
+    for i in (1..rows.len()).rev() {
+        rows.swap(i, d.below(i as u64 + 1) as usize);
+    }
+    for row in rows {
+        store.bucket_mut(ME).seed_row(row.into_row());
+    }
+    store
+}
+
+/// Two generations on one journal: the first restates this character's bucket (no disk copy of
+/// it is handed over), the second attaches to the file amended by that journal, keeps the journal,
+/// and its first record is only what it holds differently. After every record of both, the file
+/// amended by the journal reads back as the whole write; then the journal is cut at every byte of
+/// the second generation's first record and at 150 places over the rest.
+#[test]
+fn a_second_generation_appends_to_the_journal_and_says_only_what_changed() {
+    for seed in 1..=2u64 {
+        let mut d = Dice(0x0b2b_0b2b ^ seed);
+        let (mut store, base) = attached_store(&mut d);
+        let mut track = LedgerTrack::new();
+        track.settle(&store, Some(ME));
+        let mut journal = header_line(&fingerprint(base.as_str()));
+        let mut expected = vec![loaded_replay(&base, "")];
+        let mut ends = vec![journal.len()];
+        let mut ts = 2_000;
+        let mut minute = |store: &mut ResistLedgerStore,
+                          track: &mut LedgerTrack,
+                          journal: &mut String,
+                          d: &mut Dice,
+                          expected: &mut Vec<String>,
+                          ends: &mut Vec<usize>| {
+            ts += 60_000;
+            play(store, d, ts);
+            if let Plan::Record { json } = track.plan(store) {
+                journal.push_str(&frame(&json));
+                ends.push(journal.len());
+                expected.push(loaded_ledger(&ledger_now(store)));
+                Some(json)
+            } else {
+                None
+            }
+        };
+        for _ in 0..40 {
+            minute(
+                &mut store,
+                &mut track,
+                &mut journal,
+                &mut d,
+                &mut expected,
+                &mut ends,
+            );
+        }
+        // The next launch: the journal is kept, the disk is the file amended by it.
+        let (on_disk, how) = ledger_replayed(&base, &journal);
+        assert_eq!(how.ending, crate::state_journal::Ending::Clean);
+        let second_from = ends.len();
+        let mut store = reattached_store(&on_disk, &store, &mut d);
+        let mut track = LedgerTrack::new();
+        track.on_disk(
+            ME,
+            disk_of(&on_disk).expect("the disk's copy, in key order"),
+        );
+        track.settle(&store, Some(ME));
+        let mut first = true;
+        for _ in 0..40 {
+            let json = minute(
+                &mut store,
+                &mut track,
+                &mut journal,
+                &mut d,
+                &mut expected,
+                &mut ends,
+            );
+            if let Some(json) = json.filter(|_| std::mem::take(&mut first)) {
+                assert!(!json.contains(r#""all":"#), "seed {seed}: {json}");
+            }
+            let (got, how) = ledger_replayed(&base, &journal);
+            assert_eq!(how.ending, crate::state_journal::Ending::Clean);
+            assert_eq!(
+                got,
+                ledger_now(&store),
+                "seed {seed}: the read-back drifted"
+            );
+        }
+        assert!(!first, "seed {seed}: the second generation wrote");
+        let (compacted, _) = compact_ledger(&base, &journal);
+        assert_eq!(compacted.expect("compacts"), ledger_now(&store));
+        // A crash in the second generation's first record (every fifth byte, and the byte before
+        // its newline), then 150 cuts over the whole journal.
+        let from = ends[second_from - 1];
+        let early = ends.get(second_from).copied().unwrap_or(journal.len());
+        let step = (journal.len() / 150).max(1);
+        let torn_first = |c: usize| {
+            (from..=early).contains(&c) && ((c - from).is_multiple_of(5) || c + 1 == early)
+        };
+        for cut in (0..journal.len()).filter(|c| torn_first(*c) || c % step == 0) {
+            let whole_records = ends.iter().filter(|e| **e <= cut).count();
+            let want = if whole_records == 0 {
+                loaded_replay(&base, "")
+            } else {
+                expected[whole_records - 1].clone()
+            };
+            assert_eq!(
+                loaded_replay(&base, &journal[..cut]),
+                want,
+                "seed {seed}, cut at {cut}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_disk_row_memory_no_longer_holds_restates_the_bucket() {
+    let mut d = Dice(23);
+    let (mut store, base) = attached_store(&mut d);
+    let mut track = LedgerTrack::new();
+    track.settle(&store, Some(ME));
+    for minute in 0..5 {
+        play(&mut store, &mut d, 10_000 + minute * 60_000);
+    }
+    let Plan::Record { json } = track.plan(&store) else {
+        panic!("the first record")
+    };
+    let journal = header_line(&fingerprint(&base)) + &frame(&json);
+    let (on_disk, _) = ledger_replayed(&base, &journal);
+    // An archive moved lines out of the live log: the re-derived bucket lacks one of the disk's
+    // rows, which no op can take away.
+    let mut held = ResistLedgerStore::new();
+    for row in store.bucket(ME).expect("mine").rows().skip(1) {
+        held.bucket_mut(ME).seed_row(row.clone());
+    }
+    let store = reattached_store(&on_disk, &held, &mut d);
+    let mut track = LedgerTrack::new();
+    track.on_disk(ME, disk_of(&on_disk).expect("in key order"));
+    track.settle(&store, Some(ME));
+    let Plan::Record { json } = track.plan(&store) else {
+        panic!("the restatement")
+    };
+    assert!(json.contains(r#""all":"#), "{json}");
+    let journal = journal + &frame(&json);
+    assert_eq!(ledger_replayed(&base, &journal).0, ledger_now(&store));
+}
+
+#[test]
+fn a_bucket_memory_holds_exactly_as_the_disk_does_writes_nothing() {
+    let mut d = Dice(29);
+    let (mut store, base) = attached_store(&mut d);
+    let mut track = LedgerTrack::new();
+    track.settle(&store, Some(ME));
+    play(&mut store, &mut d, 10_000);
+    let Plan::Record { json } = track.plan(&store) else {
+        panic!("the first record")
+    };
+    let (on_disk, _) = ledger_replayed(&base, &(header_line(&fingerprint(&base)) + &frame(&json)));
+    let store = reattached_store(&on_disk, &store, &mut d);
+    let mut track = LedgerTrack::new();
+    track.on_disk(ME, disk_of(&on_disk).expect("in key order"));
+    track.settle(&store, Some(ME));
+    assert!(track.owes_restatement());
+    assert_eq!(track.plan(&store), Plan::Nothing);
+    assert!(!track.owes_restatement());
+}
+
+#[test]
+fn a_disk_copy_out_of_key_order_is_not_one_to_amend() {
+    let mut d = Dice(31);
+    let (store, base) = attached_store(&mut d);
+    let mut rows = read_ledger(&base)
+        .sources
+        .into_iter()
+        .find(|s| s.key == ME)
+        .expect("mine")
+        .rows;
+    assert!(OnDisk::of_rows(&rows).is_some());
+    rows.swap(0, 1);
+    assert!(OnDisk::of_rows(&rows).is_none());
+    assert!(OnDisk::of_rows(&[]).is_none());
+    drop(store);
 }
 
 // ------------------------------------------------------------------------------------ overlay
@@ -408,6 +606,86 @@ fn the_overlay_read_back_is_the_whole_write_after_every_record() {
             loaded_overlay(&compacted.expect("compacts")),
             loaded_overlay(&overlay_now(&miner))
         );
+    }
+}
+
+/// One random minute of the miner: casts, and messages behind some of them.
+fn observe(miner: &mut MessageOverlayMiner, d: &mut Dice, ts: &mut i64) {
+    for _ in 0..d.below(4) {
+        *ts += 1_000;
+        miner.observe_cast(SPELLS[d.below(5) as usize], *ts);
+        if d.below(3) != 0 {
+            let role = if d.below(4) == 0 {
+                "wearsOff"
+            } else {
+                "landing"
+            };
+            miner.observe_message(TEXTS[d.below(7) as usize], *ts + 10, role);
+        }
+    }
+}
+
+/// [`a_second_generation_appends_to_the_journal_and_says_only_what_changed`] for the register:
+/// the next attach merges the file amended by the journal, empties this character's bucket and
+/// re-derives the messages it held in another order, and its first record is ops only.
+#[test]
+fn a_second_generation_of_the_overlay_says_only_what_changed() {
+    for seed in 1..=3u64 {
+        let mut d = Dice(0x0b2b_5eed ^ seed);
+        let (mut miner, base) = attached_miner(&mut d);
+        let mut track = OverlayTrack::new();
+        track.settle(&miner, Some(ME), None);
+        let mut journal = header_line(&fingerprint(&base));
+        let mut ts = 100_000;
+        for _ in 0..40 {
+            observe(&mut miner, &mut d, &mut ts);
+            if let Plan::Record { json } = track.plan(&miner) {
+                journal.push_str(&frame(&json));
+            }
+        }
+        let on_disk = overlay_replayed(&base, &journal);
+        let mut next = MessageOverlayMiner::new(SpellFacts::default());
+        for (key, counts) in fold::overlay_file::seeds_of(read_register(&on_disk)) {
+            next.merge(&counts, &key);
+        }
+        next.begin_source(ME);
+        let mut mine = fold::overlay_file::seeds_of(read_register(&overlay_now(&miner)))
+            .into_iter()
+            .find(|(key, _)| key == ME)
+            .map(|(_, counts)| counts)
+            .unwrap_or_default();
+        for i in (1..mine.len()).rev() {
+            mine.swap(i, d.below(i as u64 + 1) as usize);
+        }
+        for message in &mine {
+            next.merge(std::slice::from_ref(message), ME);
+        }
+        let disk = read_register(&on_disk)
+            .into_iter()
+            .find(|s| s.key == ME)
+            .and_then(|s| OnDisk::of_messages(&s.messages))
+            .expect("the disk's copy, in text order");
+        let mut track = OverlayTrack::new();
+        track.on_disk(ME, disk);
+        track.settle(&next, Some(ME), None);
+        let mut first = true;
+        for minute in 0..80 {
+            observe(&mut next, &mut d, &mut ts);
+            if let Plan::Record { json } = track.plan(&next) {
+                if std::mem::take(&mut first) {
+                    assert!(!json.contains(r#""all":"#), "seed {seed}: {json}");
+                }
+                journal.push_str(&frame(&json));
+            }
+            assert_eq!(
+                overlay_replayed(&base, &journal),
+                overlay_now(&next),
+                "seed {seed}, minute {minute}: the read-back drifted"
+            );
+        }
+        assert!(!first, "seed {seed}: the second generation wrote");
+        let (compacted, _) = compact_overlay(&base, &journal);
+        assert_eq!(compacted.expect("compacts"), overlay_now(&next));
     }
 }
 

@@ -6,9 +6,10 @@
 //! WHY IT EXISTS. `resist-ledger.json` and `message-overlay.json` were rewritten whole on every
 //! minute that changed anything: 19 MB and 4 MB on the owner's profile, to say that a kilobyte of
 //! rows had moved, and most of both files are archived logs' buckets that never change again. The
-//! journal carries the changed rows and messages instead, and the file is written whole only at an
-//! attach that found a journal (so the app's own readers, which read the file alone, see a whole
-//! file) and when the journal has grown past half the file.
+//! journal carries the changed rows and messages instead, and the file is written whole only when
+//! the journal has grown past half the file (at most 4 MiB, `state_writer.rs`). A journal spans
+//! launches: every reader, the engine's and the app's (`dataServer/stateJournal.ts`), reads the
+//! file amended by it. Records number `seq` from 1 in each generation; no reader relies on it.
 //!
 //! THE FILES STAY THE APP'S FORMAT. Nothing about `resist-ledger.json` or `message-overlay.json`
 //! changes: an older build reads them as it always has and only misses what is in the journal,
@@ -40,6 +41,8 @@
 //!     the journal is exactly the state at an earlier write.
 //!   * A record is one write, appended in one call and flushed to the device before the next.
 //!   * A position past the end of its bucket ends the replay the same way.
+
+use std::collections::HashMap;
 
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -242,45 +245,99 @@ pub fn replay<B: Bucket>(
             }
         }
     }
+    let mut pending: HashMap<String, Pending<B::Item>> = HashMap::new();
     let mut applied = 0;
+    let mut ending = Ending::Clean;
     for line in it {
         let Some(record) = line.and_then(|json| serde_json::from_str::<Record<B::Item>>(json).ok())
         else {
-            return Replay {
-                applied,
-                ending: Ending::Damaged,
-            };
+            ending = Ending::Damaged;
+            break;
         };
         // A record is all or nothing: every op is checked against the buckets before any item is
         // moved in, so a record that cannot land leaves them as they were.
-        if !fits(sources, &record.sources) {
-            return Replay {
-                applied,
-                ending: Ending::Damaged,
-            };
+        if !fits(sources, &pending, &record.sources) {
+            ending = Ending::Damaged;
+            break;
         }
         if let (Some(at), Some(clock)) = (updated_at.as_deref_mut(), record.updated_at) {
             *at = clock;
         }
-        commit(sources, record.sources, new_bucket);
+        commit(sources, &mut pending, record.sources, new_bucket);
         applied += 1;
     }
-    Replay {
-        applied,
-        ending: Ending::Clean,
+    for (key, bucket) in pending {
+        if let Some(source) = sources.iter_mut().find(|s| s.key() == key) {
+            bucket.settle(source.items_mut());
+        }
+    }
+    Replay { applied, ending }
+}
+
+/// A bucket's items while ops are replayed onto it, as positions: into the items it held before
+/// the first op (`Was`) or into the items the journal brought (`New`). An insert into a bucket of
+/// thousands of rows then moves a word per row, not the row: moving rows (about 250 bytes each) at
+/// every insert cost about 0.1 ms a record on the owner's 8,000-row bucket, and a journal kept
+/// across launches holds hundreds of them. The rows are put in place once, at the end
+/// ([`Pending::settle`]).
+struct Pending<T> {
+    slots: Vec<Slot>,
+    fresh: Vec<Option<T>>,
+}
+
+#[derive(Clone, Copy)]
+enum Slot {
+    Was(usize),
+    New(usize),
+}
+
+impl<T> Pending<T> {
+    fn over(len: usize) -> Self {
+        Pending {
+            slots: (0..len).map(Slot::Was).collect(),
+            fresh: Vec::new(),
+        }
+    }
+
+    fn apply(&mut self, op: &str, pos: usize, item: T) {
+        let slot = Slot::New(self.fresh.len());
+        self.fresh.push(Some(item));
+        if op == REPLACE {
+            self.slots[pos] = slot;
+        } else {
+            self.slots.insert(pos, slot);
+        }
+    }
+
+    /// The items in their final order: each held item moved once, each replaced one dropped.
+    fn settle(mut self, items: &mut Vec<T>) {
+        let mut was: Vec<Option<T>> = std::mem::take(items).into_iter().map(Some).collect();
+        *items = self
+            .slots
+            .into_iter()
+            .filter_map(|slot| match slot {
+                Slot::Was(i) => was[i].take(),
+                Slot::New(j) => self.fresh[j].take(),
+            })
+            .collect();
     }
 }
 
 /// Would every op of these changes land? Positions only, and one change per bucket: the items are
 /// moved in by [`commit`] once the answer is yes.
-fn fits<B: Bucket>(sources: &[B], changes: &[Change<B::Item>]) -> bool {
+fn fits<B: Bucket>(
+    sources: &[B],
+    pending: &HashMap<String, Pending<B::Item>>,
+    changes: &[Change<B::Item>],
+) -> bool {
     for (i, change) in changes.iter().enumerate() {
         if changes[..i].iter().any(|c| c.key == change.key) {
             return false;
         }
-        let mut len = match &change.all {
-            Some(all) => all.len(),
-            None => sources
+        let mut len = match (&change.all, pending.get(&change.key)) {
+            (Some(all), _) => all.len(),
+            (None, Some(bucket)) => bucket.slots.len(),
+            (None, None) => sources
                 .iter()
                 .find(|s| s.key() == change.key)
                 .map_or(0, |s| s.items().len()),
@@ -296,8 +353,14 @@ fn fits<B: Bucket>(sources: &[B], changes: &[Change<B::Item>]) -> bool {
     true
 }
 
-/// Move a checked record's items in.
-fn commit<B: Bucket>(sources: &mut Vec<B>, changes: Vec<Change<B::Item>>, new_bucket: NewBucket) {
+/// Move a checked record's items in: a restatement straight into its bucket, ops into the
+/// bucket's [`Pending`].
+fn commit<B: Bucket>(
+    sources: &mut Vec<B>,
+    pending: &mut HashMap<String, Pending<B::Item>>,
+    changes: Vec<Change<B::Item>>,
+    new_bucket: NewBucket,
+) {
     for change in changes {
         let at = match sources.iter().position(|s| s.key() == change.key) {
             Some(at) => at,
@@ -310,16 +373,19 @@ fn commit<B: Bucket>(sources: &mut Vec<B>, changes: Vec<Change<B::Item>>, new_bu
                 at
             }
         };
-        let items = sources[at].items_mut();
         if let Some(all) = change.all {
-            *items = all;
+            // Restated whole: whatever ops came before are moot.
+            pending.remove(&change.key);
+            *sources[at].items_mut() = all;
         }
+        if change.ops.is_empty() {
+            continue;
+        }
+        let bucket = pending
+            .entry(change.key)
+            .or_insert_with(|| Pending::over(sources[at].items().len()));
         for (op, pos, item) in change.ops {
-            if op == REPLACE {
-                items[pos] = item;
-            } else {
-                items.insert(pos, item);
-            }
+            bucket.apply(&op, pos, item);
         }
     }
 }

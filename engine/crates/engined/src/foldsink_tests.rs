@@ -349,14 +349,23 @@ fn the_sixtieth_live_beat_writes_both_files_and_the_scan_writes_neither() {
         after.keys()
     );
 
-    // The next attach reads both, still holding the bucket nothing could re-derive, and folds
-    // each journal into its file, which is the app's own format and readable by its own reader.
-    let back = crate::state::StateDir::new(&dir).read();
+    // The next attach reads both, still holding the bucket nothing could re-derive. Each journal
+    // replayed clean and is short of the fold-in line, so it is kept beside its file and the
+    // attach rewrites nothing: a launch writes no whole file.
+    let back = crate::state::StateDir::new(&dir).read(None);
     assert_eq!(back.resist.len(), 1);
     assert_eq!(back.resist[0].key, "other_bertox");
     assert_eq!(back.resist[0].rows.len(), 1);
     crate::state::settle_writes();
-    let text = std::fs::read_to_string(dir.join("resist-ledger.json")).expect("readable");
+    assert_eq!(census(&dir), after, "the attach rewrote nothing");
+
+    // The file amended by its journal is the app's own format, readable by its own reader.
+    let read = |name: &str| std::fs::read_to_string(dir.join(name)).expect("readable");
+    let (text, _) = crate::state_journal::compact_ledger(
+        &read("resist-ledger.json"),
+        &read("resist-ledger.json.journal"),
+    );
+    let text = text.expect("the ledger folds");
     assert!(
         text.starts_with(r#"{"version":3,"sources":[{"key":"other_bertox""#),
         "{text}"
@@ -366,7 +375,11 @@ fn the_sixtieth_live_beat_writes_both_files_and_the_scan_writes_neither() {
     assert_eq!(parsed.sources.len(), 1);
     assert_eq!(parsed.sources[0].rows.len(), 1);
 
-    let overlay = std::fs::read_to_string(dir.join("message-overlay.json")).expect("readable");
+    let (overlay, _) = crate::state_journal::compact_overlay(
+        &read("message-overlay.json"),
+        &read("message-overlay.json.journal"),
+    );
+    let overlay = overlay.expect("the register folds");
     assert!(
         overlay.starts_with(r#"{"version":2,"updatedAt":"#),
         "{overlay}"
@@ -380,11 +393,16 @@ fn the_sixtieth_live_beat_writes_both_files_and_the_scan_writes_neither() {
     // The baseline is not in the file: it is compiled into the binary and merged at
     // construction, so a copy in userData would be 400 kB of staler duplicate.
     assert!(!overlay.contains(r#""key":"baseline""#), "{overlay}");
-    // No scratch file left behind, and no journal once it is folded in.
+    // No scratch file left behind.
     let left = census(&dir);
     assert_eq!(
         left.keys().collect::<Vec<_>>(),
-        ["message-overlay.json", "resist-ledger.json"],
+        [
+            "message-overlay.json",
+            "message-overlay.json.journal",
+            "resist-ledger.json",
+            "resist-ledger.json.journal"
+        ],
         "{:?}",
         left.keys()
     );

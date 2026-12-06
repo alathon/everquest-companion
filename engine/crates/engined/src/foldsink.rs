@@ -97,7 +97,7 @@ impl FoldSink {
         let state = inputs.state_dir.map(|dir| {
             let mut store = crate::state::StateDir::new(dir);
             let own = source_key(inputs);
-            fold.registry.seed_persisted(&own, store.read());
+            fold.registry.seed_persisted(&own, store.read(Some(&own)));
             // From here the disk holds every bucket as memory does, except this character's, which
             // the generation's first write restates once the fold has re-derived it.
             store.seeded(&fold.registry, &own);

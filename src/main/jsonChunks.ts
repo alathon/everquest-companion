@@ -12,6 +12,8 @@
 // PURE: no Electron, no fs. The worker entry (`jsonChunkWorker.ts`) and the resist table worker
 // both speak this protocol; main receives it through `jsonChunkRead.ts`.
 
+import type { StateShape } from './dataServer/stateJournal'
+
 /** Target size of one chunk's JSON text. Parses in ~3 ms at 170 MB/s. */
 export const JSON_CHUNK_BYTES = 512 * 1024
 
@@ -20,12 +22,14 @@ export const JSON_CHUNK_BYTES = 512 * 1024
  * entries (each chunk is a partial object), an ARRAY with `each` names the property of every element
  * that holds its rows (each element is posted once without them, then its rows in array chunks).
  * `expectHead` lists top-level fields that must equal the given values, else the document is stale
- * and nothing is sliced.
+ * and nothing is sliced. `journal` marks one of the engine's state files: the worker reads it as the
+ * engine holds it, amended by the journal beside it (`dataServer/stateJournal.ts readEngineState`).
  */
 export interface JsonChunkPlan {
   key: string
   each?: string
   expectHead?: Record<string, unknown>
+  journal?: StateShape
 }
 
 export type JsonChunkMessage =
