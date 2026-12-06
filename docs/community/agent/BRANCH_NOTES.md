@@ -2125,7 +2125,8 @@ Laws
 - Evidence comes from what the app already folds (`useQuestEvidence.ts`): held counts are the Sky
   tab's reconcile (so both tabs show one number) minus hand-ins the Sky ledger did not count;
   hand-ins are the served turn-ins; standings are the Factions tab's. The log cannot prove coin, a
-  talk or travel: those are hand ticks and the panel says so. A kill it can (below).
+  talk or travel: those are hand ticks and the panel says so. A kill it can (below), and a read: the text an
+  item prints when right-clicked ("A READ STEP TICKS ITSELF FROM THE LOG", below).
 - A KILL STEP IS DONE FROM THE LOG (owner 2026-12-05, The Torrid Corruptor: "why does my kill not register
   in the quest for lord?"; ruling: "it should show i looted stuff from the corpse.. only way i can do that is
   if i was in the group that killed the guy"). `killVerdict` (questState.ts), after the hand-in and held
