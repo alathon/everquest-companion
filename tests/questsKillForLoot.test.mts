@@ -133,8 +133,8 @@ const T = 'The Torrid Corruptor'
  *  Lord Grimrot looted (no line of the kill or the corpse in the log the app reads). */
 const OWNER = { 'dark reaver': 1, 'burning soul of the pious': 1, 'pestilence scythe': 1, 'burning soul of the pestilent': 1 }
 
-function real(page: string, held: Record<string, number>, kills?: Parameters<typeof creditedKillsFrom>[0]): QuestGraph {
-  return buildQuestGraph({ quests: [must(CAT, page)], catalog: (p) => CAT.get(p), details: FULL.details, items: FULL.items, npcs: FULL.npcs, inPlan: new Set([page]), progress: { ticks: {}, plan: [page], pins: [] }, evidence: evidence(held, kills === undefined ? {} : { kills }), options: { countKey: questCountKey } })
+function real(page: string, held: Record<string, number>, kills?: Parameters<typeof creditedKillsFrom>[0], combineYields = false): QuestGraph {
+  return buildQuestGraph({ quests: [must(CAT, page)], catalog: (p) => CAT.get(p), details: FULL.details, items: FULL.items, npcs: FULL.npcs, inPlan: new Set([page]), progress: { ticks: {}, plan: [page], pins: [] }, evidence: evidence(held, kills === undefined ? {} : { kills }), options: { countKey: questCountKey, combineYields } })
 }
 const node = (g: QuestGraph, pred: (n: QuestGraphNode) => boolean, what: string): QuestGraphNode => {
   const n = g.nodes.find(pred)
@@ -236,19 +236,25 @@ test('Malkil: "Kill Undertow for Blazing Wand" with the kill in the log and the 
 })
 
 test('Malkil: "Kill A Magician" for the four Torn Pages, one page held: to do, naming the three still missing', () => {
+  // combined ("One step per source" on): one node for the four pages
   const kill = { killTs: [9], killCredit: [0], killName: [0], killNames: ['A Magician'] }
   const isMage = (n: QuestGraphNode): boolean => n.kind === 'kill' && n.npc === 'A Magician'
-  const one = node(real('Magician Epic Quest', {}, kill), isMage, 'Kill A Magician')
+  const one = node(real('Magician Epic Quest', {}, kill, true), isMage, 'Kill A Magician')
   const pages = one.yields ?? [one.item ?? '']
   assert.equal(pages.length, 4, pages.join(' | '))
   const first = pages[0] ?? ''
-  const g = real('Magician Epic Quest', { [questCountKey(first)]: 1 }, kill)
+  const g = real('Magician Epic Quest', { [questCountKey(first)]: 1 }, kill, true)
   const n = node(g, isMage, 'Kill A Magician')
   assert.equal(n.state, 'todo')
   assert.equal(n.evidence?.wants?.split(' and ').length, 3, n.evidence?.wants)
   assert.ok(!(n.evidence?.wants ?? '').includes(first), 'the page held is not named')
   const all = Object.fromEntries(pages.map((p) => [questCountKey(p), 1]))
-  assert.equal(node(real('Magician Epic Quest', all, kill), isMage, 'Kill A Magician').state, 'held')
+  assert.equal(node(real('Magician Epic Quest', all, kill, true), isMage, 'Kill A Magician').state, 'held')
+  // split (the default, owner 2026-12-06): a node per page; the held page is held, each other page waits on its own item
+  const split = real('Magician Epic Quest', { [questCountKey(first)]: 1 }, kill)
+  const per = pages.map((p) => node(split, (x) => isMage(x) && x.item === p, p))
+  assert.deepEqual(per.map((x) => x.state), ['held', 'todo', 'todo', 'todo'])
+  assert.deepEqual(per.slice(1).map((x) => x.evidence?.wants), pages.slice(1))
 })
 
 test('a kill that is the point, and a trigger kill, are still done by the log alone', () => {
