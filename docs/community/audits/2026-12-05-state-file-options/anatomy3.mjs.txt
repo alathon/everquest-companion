@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import zlib from 'node:zlib';
+const p = process.argv[2] + '/spell-resist-cache.json';
+const t0 = performance.now(); const txt = fs.readFileSync(p, 'utf8'); const t1 = performance.now(); const C = JSON.parse(txt); const t2 = performance.now();
+console.log('read', (t1-t0).toFixed(0), 'ms parse', (t2-t1).toFixed(0), 'ms', 'keys', Object.keys(C));
+const T = C.table; const names = Object.keys(T); console.log('entries', names.length);
+const fb = {}; for (const v of Object.values(T)) for (const [k, x] of Object.entries(v)) fb[k] = (fb[k]||0) + JSON.stringify(k).length + 2 + JSON.stringify(x).length;
+const tot = Object.values(fb).reduce((a,b)=>a+b,0); for (const [k,v] of Object.entries(fb).sort((a,b)=>b[1]-a[1])) console.log(k.padEnd(18), (v/1e6).toFixed(2), 'MB', (100*v/tot).toFixed(1)+'%');
+// duplicates: hp vs hpSlot vs slots
+let withSlots=0; for (const v of Object.values(T)) if (v.slots) withSlots++; console.log('with slots', withSlots);
+const z = zlib.zstdCompressSync(Buffer.from(txt), { params: { [zlib.constants.ZSTD_c_compressionLevel]: 3 } }); console.log('zstd3', (z.length/1e6).toFixed(2), 'MB');
+const g = zlib.gzipSync(Buffer.from(txt), { level: 6 }); console.log('gzip6', (g.length/1e6).toFixed(2), 'MB');

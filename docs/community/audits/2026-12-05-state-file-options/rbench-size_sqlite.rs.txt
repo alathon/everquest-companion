@@ -1,0 +1,9 @@
+fn main() {
+    let text = std::fs::read_to_string(std::env::args().nth(1).unwrap()).unwrap();
+    let v: sfo_bench::Ledger = serde_json::from_str(&text).unwrap();
+    let c = rusqlite::Connection::open_in_memory().unwrap();
+    c.execute_batch("CREATE TABLE t (k TEXT PRIMARY KEY, n INTEGER)").unwrap();
+    c.execute("INSERT INTO t VALUES (?1, ?2)", rusqlite::params![v.sources[0].key, v.sources.len() as i64]).unwrap();
+    let n: i64 = c.query_row("SELECT n FROM t", [], |r| r.get(0)).unwrap();
+    println!("{n}");
+}

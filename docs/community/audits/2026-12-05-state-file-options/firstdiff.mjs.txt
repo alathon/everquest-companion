@@ -1,0 +1,18 @@
+// How much of the generation's first record (the attached bucket restated whole) differs from the
+// same bucket as the file already holds it: what a diff-only first record would have to carry.
+import fs from 'node:fs';
+const dir = process.argv[2];
+function firstRecord(journal) { const line = fs.readFileSync(journal, 'utf8').split('\n')[1]; return JSON.parse(line.slice(line.indexOf(' ') + 1)); }
+const keyL = (r) => [r.mobKey, r.spellKey, r.family, r.casterKind, r.casterLevel ?? '', r.mobLevel ?? '', r.debuffs, r.rank, r.overchannel === null ? '?' : r.overchannel ? 'oc' : '-', r.overchannel === true ? (r.casterClasses ?? 0) : '', r.week ?? ''].join('\u0001');
+for (const [file, field, keyOf] of [['resist-ledger.json', 'rows', keyL], ['message-overlay.json', 'messages', (m) => m.text]]) {
+  const base = JSON.parse(fs.readFileSync(dir + '/' + file, 'utf8'));
+  const rec = firstRecord(dir + '/' + file + '.journal');
+  for (const ch of rec.sources) {
+    const old = base.sources.find((s) => s.key === ch.key)?.[field] ?? [];
+    const oldBy = new Map(old.map((x) => [keyOf(x), JSON.stringify(x)]));
+    let same = 0, changed = 0, added = 0, bytes = 0; const newKeys = new Set();
+    for (const x of ch.all) { const k = keyOf(x); newKeys.add(k); const o = oldBy.get(k); const j = JSON.stringify(x); if (o === j) same++; else { if (o === undefined) added++; else changed++; bytes += j.length + 12; } }
+    let gone = 0; for (const k of oldBy.keys()) if (!newKeys.has(k)) gone++;
+    console.log(`${file} bucket ${ch.key}: restated ${ch.all.length} (${(JSON.stringify(ch.all).length / 1e6).toFixed(2)} MB); vs file: same ${same}, changed ${changed}, new ${added}, gone ${gone}; a diff record ~${(bytes / 1e3).toFixed(1)} KB`);
+  }
+}

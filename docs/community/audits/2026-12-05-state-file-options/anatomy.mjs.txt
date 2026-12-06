@@ -1,0 +1,35 @@
+import fs from 'node:fs';
+const dir = process.argv[2];
+const L = JSON.parse(fs.readFileSync(dir + '/resist-ledger.json', 'utf8'));
+console.log('ledger keys', Object.keys(L), 'version', L.version, 'sources', L.sources.length);
+let totalRows = 0;
+const fieldBytes = {};
+const fieldDistinct = {};
+for (const s of L.sources) {
+  const b = JSON.stringify(s).length;
+  totalRows += s.rows.length;
+  const weeks = new Set(s.rows.map(r => r.week));
+  const mobs = new Set(s.rows.map(r => r.mobKey));
+  const spells = new Set(s.rows.map(r => r.spellKey));
+  console.log(s.key.padEnd(60), 'rows', String(s.rows.length).padStart(7), 'bytes', (b/1e6).toFixed(2), 'MB weeks', weeks.size, 'mobs', mobs.size, 'spells', spells.size, 'otherKeys', Object.keys(s).filter(k=>k!=='rows'&&k!=='key').join(','));
+  for (const r of s.rows) for (const [k, v] of Object.entries(r)) {
+    fieldBytes[k] = (fieldBytes[k] || 0) + JSON.stringify(k).length + 1 + JSON.stringify(v).length + 1;
+    (fieldDistinct[k] ||= new Set()).add(JSON.stringify(v));
+  }
+}
+console.log('total rows', totalRows);
+const tot = Object.values(fieldBytes).reduce((a,b)=>a+b,0);
+for (const [k,v] of Object.entries(fieldBytes).sort((a,b)=>b[1]-a[1])) console.log(k.padEnd(14), (v/1e6).toFixed(2), 'MB', (100*v/tot).toFixed(1)+'%', 'distinct', fieldDistinct[k].size);
+// week span
+const allWeeks = new Set(); for (const s of L.sources) for (const r of s.rows) allWeeks.add(r.week);
+console.log('weeks', [...allWeeks].sort().join(' '));
+// rows by week
+const byWeek = {}; for (const s of L.sources) for (const r of s.rows) byWeek[r.week]=(byWeek[r.week]||0)+1;
+console.log(Object.entries(byWeek).sort().map(([w,n])=>w+':'+n).join(' '));
+// dmg sizes
+let dmgKeys=0; for (const s of L.sources) for (const r of s.rows) dmgKeys += Object.keys(r.dmg||{}).length;
+console.log('dmg keys total', dmgKeys);
+// family/casterKind
+const fam={}; for (const s of L.sources) for (const r of s.rows) { const k=r.family+'/'+r.casterKind; fam[k]=(fam[k]||0)+1;} console.log(fam);
+// duplicates across sources: same (mob,zone,spell,family,casterKind,casterLevel,mobLevel,debuffs,rank,overchannel,week)
+const dup = new Map(); for (const s of L.sources) for (const r of s.rows) { const k=[r.mobKey,r.zone,r.spellKey,r.family,r.casterKind,r.casterLevel,r.mobLevel,r.debuffs,r.rank,r.overchannel,r.week].join('|'); dup.set(k,(dup.get(k)||0)+1);} let multi=0; for (const v of dup.values()) if (v>1) multi++; console.log('distinct row keys', dup.size, 'keys in >1 source', multi);

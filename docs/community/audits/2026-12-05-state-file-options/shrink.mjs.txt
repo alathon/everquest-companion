@@ -1,0 +1,54 @@
+// Sizes of the ledger and overlay under each content shrink, plain and zstd-compressed.
+import fs from 'node:fs';
+import zlib from 'node:zlib';
+const dir = process.argv[2];
+const ledgerText = fs.readFileSync(dir + '/resist-ledger.json', 'utf8');
+const overlayText = fs.readFileSync(dir + '/message-overlay.json', 'utf8');
+const L = JSON.parse(ledgerText); const M = JSON.parse(overlayText);
+const zs = (s, lvl = 3) => zlib.zstdCompressSync(Buffer.from(s), { params: { [zlib.constants.ZSTD_c_compressionLevel]: lvl } }).length;
+const mb = (n) => (n / 1e6).toFixed(2);
+function report(name, text) { const t0 = performance.now(); const z1 = zs(text, 1); const t1 = performance.now(); const z3 = zs(text, 3); const t2 = performance.now(); const p0 = performance.now(); JSON.parse(text); const p1 = performance.now(); console.log(`| ${name} | ${mb(Buffer.byteLength(text))} | ${mb(z1)} | ${mb(z3)} | ${(t2 - t1).toFixed(0)} | ${(p1 - p0).toFixed(0)} |`); }
+console.log('| form | MB | zstd-1 MB | zstd-3 MB | zstd-3 ms | JSON.parse ms |');
+console.log('| --- | ---: | ---: | ---: | ---: | ---: |');
+report('ledger as today', ledgerText);
+// c1: drop the fields nothing reads (zone, firstTs, lastTs, mobLevelLo/Hi)
+const DROP = ['zone', 'firstTs', 'lastTs', 'mobLevelLo', 'mobLevelHi'];
+const dropped = { ...L, sources: L.sources.map(s => ({ key: s.key, rows: s.rows.map(r => { const o = { ...r }; for (const k of DROP) delete o[k]; return o; }) })) };
+report('ledger, unread fields dropped', JSON.stringify(dropped));
+// c2: packed tuples (baselineFile.ts style), every field kept
+const COLS = ['mobKey', 'zone', 'spellKey', 'family', 'casterKind', 'casterLevel', 'mobLevel', 'mobLevelLo', 'mobLevelHi', 'debuffs', 'rank', 'overchannel', 'casterClasses', 'week', 'resist', 'land', 'dmg', 'variable', 'immune', 'firstTs', 'lastTs'];
+const seen = new Set(); for (const s of L.sources) for (const r of s.rows) for (const k of Object.keys(r)) seen.add(k);
+for (const k of seen) if (!COLS.includes(k)) throw new Error('unknown col ' + k);
+const pack = (r) => { const a = COLS.map(c => r[c] === undefined ? null : r[c]); while (a.length && a[a.length - 1] === null) a.pop(); return a; };
+const packed = { version: 4, columns: COLS, sources: L.sources.map(s => ({ key: s.key, rows: s.rows.map(pack) })) };
+report('ledger, tuples, all fields', JSON.stringify(packed));
+// c3: tuples + string tables (mob, zone, spell, debuffs, week as indexes)
+const tables = { mobKey: [], zone: [], spellKey: [], debuffs: [], week: [] }; const idx = {}; for (const k of Object.keys(tables)) idx[k] = new Map();
+const intern = (k, v) => { if (v === undefined || v === null) return null; let i = idx[k].get(v); if (i === undefined) { i = tables[k].length; tables[k].push(v); idx[k].set(v, i); } return i; };
+const packI = (r) => { const a = COLS.map(c => (c in tables) ? intern(c, r[c]) : (r[c] === undefined ? null : r[c])); while (a.length && a[a.length - 1] === null) a.pop(); return a; };
+const interned = { version: 4, columns: COLS, sources: L.sources.map(s => ({ key: s.key, rows: s.rows.map(packI) })), tables };
+report('ledger, tuples + string tables', JSON.stringify(interned));
+// c4: roll up weeks past the decay floor (age >= 57 days from the newest week -> weight 0.15 for all)
+const DAY = 86400000, WEEK = 7 * DAY, EPOCH_MONDAY = -3 * DAY;
+const weekStart = (ts) => Math.floor((ts - EPOCH_MONDAY) / WEEK) * WEEK + EPOCH_MONDAY;
+const weekStartOfKey = (key) => { const m = /^(\d{4})-W(\d{2})$/.exec(key); if (!m) return null; return weekStart(Date.UTC(+m[1], 0, 4)) + (+m[2] - 1) * WEEK; };
+let newest = null; for (const s of L.sources) for (const r of s.rows) if (r.week && (!newest || r.week > newest)) newest = r.week;
+const nb = weekStartOfKey(newest); const floored = (w) => { const a = weekStartOfKey(w); return a !== null && Math.max(0, 0.5 ** (((nb - a) / DAY) / 21)) <= 0.15; };
+const keyOf = (r) => [r.mobKey, r.spellKey, r.family, r.casterKind, r.casterLevel ?? '', r.mobLevel ?? '', r.debuffs, r.rank, r.overchannel === null ? '?' : r.overchannel ? 'oc' : '-', r.overchannel === true ? (r.casterClasses ?? 0) : ''].join('\u0001');
+let before = 0, after = 0, flooredRows = 0;
+const rolled = { ...L, sources: L.sources.map(s => { const out = []; const held = new Map(); for (const r of s.rows) { before++; if (!r.week || !floored(r.week)) { out.push(r); continue; } flooredRows++; const k = keyOf(r); const h = held.get(k); if (!h) { const c = { ...r, dmg: { ...r.dmg } }; held.set(k, c); out.push(c); } else { h.resist += r.resist; h.land += r.land; for (const [v, n] of Object.entries(r.dmg || {})) h.dmg[v] = (h.dmg[v] || 0) + n; if (r.firstTs < h.firstTs) h.firstTs = r.firstTs; if (r.lastTs > h.lastTs) h.lastTs = r.lastTs; if (r.week < h.week) h.week = r.week; } } after += out.length; return { key: s.key, rows: out }; }) };
+console.log(`roll-up: newest ${newest}; rows ${before} -> ${after}; ${flooredRows} rows in floored weeks`);
+report('ledger, floored weeks rolled up', JSON.stringify(rolled));
+report('overlay as today', overlayText);
+const OROLE = { landing: 'l', wearsOff: 'w' };
+const opacked = { version: 3, sources: M.sources.map(s => ({ key: s.key, messages: s.messages.map(m => [m.text, OROLE[m.role] ?? m.role, m.spells.map(x => [x.spell, x.count])]) })) };
+report('overlay, tuples', JSON.stringify(opacked));
+const spellTab = []; const sIdx = new Map(); const si = (n) => { let i = sIdx.get(n); if (i === undefined) { i = spellTab.length; spellTab.push(n); sIdx.set(n, i); } return i; };
+const oint = { version: 3, spells: spellTab, sources: M.sources.map(s => ({ key: s.key, messages: s.messages.map(m => [m.text, OROLE[m.role] ?? m.role, m.spells.flatMap(x => [si(x.spell), x.count])]) })) };
+report('overlay, tuples + spell table', JSON.stringify(oint));
+// live buckets only (what changes)
+const live = (doc) => ({ ...doc, sources: doc.sources.filter(s => !s.key.startsWith('archive:')) });
+report('ledger, live bucket only', JSON.stringify(live(L)));
+report('overlay, live bucket only', JSON.stringify(live(M)));
+fs.writeFileSync(process.argv[3] + '/ledger-interned.json', JSON.stringify(interned));
+fs.writeFileSync(process.argv[3] + '/overlay-interned.json', JSON.stringify(oint));

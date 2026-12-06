@@ -1,0 +1,79 @@
+//! The two state files' shapes, as the engine reads them (fold `ledger_file.rs`, `message_overlay.rs`),
+//! minus `skip_serializing_if`, which postcard (not self-describing) cannot read back.
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Row {
+    pub mob_key: String,
+    #[serde(default)]
+    pub zone: Option<String>,
+    pub spell_key: String,
+    pub family: String,
+    pub caster_kind: String,
+    #[serde(default)]
+    pub caster_level: Option<i64>,
+    #[serde(default)]
+    pub mob_level: Option<i64>,
+    #[serde(default)]
+    pub mob_level_lo: Option<i64>,
+    #[serde(default)]
+    pub mob_level_hi: Option<i64>,
+    pub debuffs: String,
+    pub rank: i64,
+    #[serde(default)]
+    pub overchannel: Option<bool>,
+    #[serde(default)]
+    pub caster_classes: Option<i64>,
+    #[serde(default)]
+    pub week: Option<String>,
+    pub resist: i64,
+    pub land: i64,
+    #[serde(default)]
+    pub immune: Option<i64>,
+    pub dmg: HashMap<String, i64>,
+    #[serde(default)]
+    pub variable: Option<bool>,
+    pub first_ts: i64,
+    pub last_ts: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LedgerSource {
+    pub key: String,
+    pub rows: Vec<Row>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Ledger {
+    pub version: i64,
+    pub sources: Vec<LedgerSource>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SpellCount {
+    pub spell: String,
+    pub count: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Message {
+    pub text: String,
+    pub role: String,
+    pub spells: Vec<SpellCount>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct OverlaySource {
+    pub key: String,
+    pub messages: Vec<Message>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Overlay {
+    pub version: i64,
+    pub updated_at: String,
+    pub sources: Vec<OverlaySource>,
+}

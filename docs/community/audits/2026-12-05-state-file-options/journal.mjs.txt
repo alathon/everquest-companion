@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+for (const f of ['resist-ledger.json.journal', 'message-overlay.json.journal']) {
+  const lines = fs.readFileSync(process.argv[2] + '/' + f, 'utf8').split('\n').filter(Boolean);
+  console.log(f, 'lines', lines.length);
+  for (const [i, line] of lines.entries()) {
+    const sp = line.indexOf(' '); const j = JSON.parse(line.slice(sp + 1));
+    const desc = j.sources ? j.sources.map(s => `${s.key}: all=${s.all ? s.all.length : '-'} ops=${s.ops ? s.ops.length : 0}`).join('; ') : JSON.stringify(j);
+    console.log(' ', i, 'bytes', line.length, 'seq', j.seq ?? '-', desc);
+  }
+}
