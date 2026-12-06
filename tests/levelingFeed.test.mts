@@ -79,3 +79,23 @@ test('the feed is uncut - every input row comes out', () => {
   const many: LevelPoint[] = Array.from({ length: 80 }, (_, i) => ({ ts: T0 + i * HOUR, level: 10 + i }))
   assert.equal(buildFeed(many, AAS).length, many.length + AAS.length)
 })
+
+test('a drop with a reincarnation inside it is labelled a reincarnation, not a class swap, and still states no elapsed time (2026-12-05)', () => {
+  const dings: LevelPoint[] = [
+    { ts: T0, level: 49 },
+    { ts: T0 + HOUR, level: 50 },
+    { ts: T0 + 3 * HOUR, level: 2 },
+    { ts: T0 + 4 * HOUR, level: 3 },
+    { ts: T0 + 9 * HOUR, level: 31 },
+    { ts: T0 + 10 * HOUR, level: 12 }
+  ]
+  const feed = buildFeed(dings, [], [T0 + 2 * HOUR])
+  const at = (ts: number): (typeof feed)[number] | undefined => feed.find((f) => f.ts === ts)
+  assert.equal(at(T0 + 3 * HOUR)?.label, 'Level 2 (reincarnation)')
+  assert.match(at(T0 + 3 * HOUR)?.detail ?? '', /back to level 1/)
+  assert.doesNotMatch(at(T0 + 3 * HOUR)?.detail ?? '', /\+/)
+  // the jump UP to 31 is no drop, and the drop to 12 has no reincarnation inside it: a class swap
+  assert.equal(at(T0 + 10 * HOUR)?.label, 'Level 12 (class swap)')
+  // no reincarnation times given: every drop stays a class swap, as before
+  assert.equal(buildFeed(dings, []).find((f) => f.ts === T0 + 3 * HOUR)?.label, 'Level 2 (class swap)')
+})

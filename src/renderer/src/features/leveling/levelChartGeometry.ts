@@ -175,7 +175,7 @@ export function levelAxis(dataLo: number, dataHi: number, band: PlotBand): YAxis
  */
 export type LevelAt =
   | { kind: 'level'; level: number; sinceTs: number; nextTs: number | null }
-  | { kind: 'swap-gap'; beforeLevel: number; afterLevel: number; gapMs: number }
+  | { kind: 'swap-gap'; beforeLevel: number; afterLevel: number; gapMs: number; reincarnated: boolean }
   | { kind: 'before-first' }
 
 const BEFORE_FIRST: LevelAt = { kind: 'before-first' }
@@ -203,7 +203,8 @@ export function levelAt(segments: readonly LevelSegment[], ts: number): LevelAt 
   const p = pts[pi]
   const next = si + 1 < segments.length ? segments[si + 1].points[0] : null
   if (pi === pts.length - 1 && next) {
-    return { kind: 'swap-gap', beforeLevel: p.level, afterLevel: next.level, gapMs: next.ts - p.ts }
+    const reincarnated = segments[si + 1].reincarnated === true
+    return { kind: 'swap-gap', beforeLevel: p.level, afterLevel: next.level, gapMs: next.ts - p.ts, reincarnated }
   }
   return {
     kind: 'level',
