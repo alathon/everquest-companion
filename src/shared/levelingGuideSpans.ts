@@ -30,8 +30,9 @@ export interface LevelSpan {
 }
 
 /**
- * The split of a stretch ending in a lower ding: a reincarnation in it, else, from the cap, the
- * latest of the three moments below; null when nothing says when the level changed. The cap is the
+ * The split of a stretch between two dings that are not one level apart (a loadout swap or a
+ * reincarnation): a reincarnation in it, else, from the cap, the latest of the three moments below,
+ * else (below the cap) `swapBetween`; null when nothing says when the level changed. The cap is the
  * one on the day of the stretch's starting ding (50, 55 from Rulers of Kunark: `maxCharacterLevel`).
  *
  * A LOADOUT SWAP PRINTS NOTHING (owner's log, 2026-11-25: dings 10 then 2 in New Sebilis, no line
@@ -49,9 +50,9 @@ export interface LevelSpan {
 function splitAt(o: { t0: number; t1: number; from: number; reinc: readonly number[]; snap: ProgressionSnap }): number | null {
   const r = [...o.reinc].reverse().find((t) => t > o.t0 && t < o.t1)
   if (r !== undefined) return r
-  if (o.from < maxCharacterLevel(new Date(o.t0))) return null
-  const { expTs, expFlag, expPct, offlineEnd } = o.snap
-  const stated = (i: number): number => ((expFlag[i] & 1) === 0 && expPct[i] >= 0 ? expPct[i] : -1)
+  if (o.from < maxCharacterLevel(new Date(o.t0))) return swapBetween(o)
+  const { expTs, offlineEnd } = o.snap
+  const stated = statedOf(o.snap)
   const lo = lastAtOrBefore(expTs, o.t0) + 1
   const hi = lastAtOrBefore(expTs, o.t1 - 1)
   const at: number[] = []
@@ -72,6 +73,58 @@ function splitAt(o: { t0: number; t1: number; from: number; reinc: readonly numb
     }
   }
   return at.length === 0 ? null : Math.max(...at)
+}
+
+/** A line's stated percent, or -1 when it printed none. */
+const statedOf =
+  ({ expFlag, expPct }: ProgressionSnap) =>
+  (i: number): number =>
+    (expFlag[i] & 1) === 0 && expPct[i] >= 0 ? expPct[i] : -1
+
+/**
+ * A SILENT SWAP BETWEEN TWO LOADOUTS BELOW THE CAP (owner's Dec 5 night: ding 35 at 21:52 in The Lair
+ * of the Splitpaw, kills to 22:11, the New Sebilis hub, back in Splitpaw at 22:53 on a level-25
+ * loadout, ding 26 at 23:13; no line says when). Below the cap every line states a percent, and each
+ * side of the swap earned less than one level of them, which bounds it:
+ *   * summed forwards from the first ding, the line where the stated percents reach 100 is past the
+ *     swap (the first loadout would have dinged), so the swap is before it;
+ *   * summed backwards from the second ding, the line where they pass 100 is before the swap (the
+ *     second loadout earned at most one level before dinging), so the swap is after it.
+ * A swap stops the killing, so inside the bounds it is taken at the longest pause between experience
+ * lines: the second loadout from the first line after it. Bounds that cross (more than two levels of
+ * percents: a ding missing from the log) or no line at all give null, the stretch at no known level.
+ * Before 2026-12-06 every such stretch was left out, the Dec 5 night's 40 kills at 25 with it.
+ */
+function swapBetween(o: { t0: number; t1: number; snap: ProgressionSnap }): number | null {
+  const { expTs } = o.snap
+  const stated = statedOf(o.snap)
+  const lo = lastAtOrBefore(expTs, o.t0) + 1
+  const hi = lastAtOrBefore(expTs, o.t1 - 1)
+  if (hi < lo) return null
+  // j = the second loadout's first line, lo..hi + 1 (hi + 1: none before the ding)
+  let jMin = lo
+  let sum = 0
+  for (let i = hi; i >= lo; i--) {
+    sum += Math.max(0, stated(i))
+    if (sum > 100) {
+      jMin = i + 1
+      break
+    }
+  }
+  let jMax = hi + 1
+  sum = 0
+  for (let i = lo; i <= hi; i++) {
+    sum += Math.max(0, stated(i))
+    if (sum >= 100) {
+      jMax = i
+      break
+    }
+  }
+  if (jMin > jMax) return null
+  const pause = (j: number): number => (j > hi ? o.t1 : expTs[j]) - (j === lo ? o.t0 : expTs[j - 1])
+  let best = jMin
+  for (let j = jMin + 1; j <= jMax; j++) if (pause(j) > pause(best)) best = j
+  return best > hi ? o.t1 : expTs[best]
 }
 
 /**
@@ -123,7 +176,7 @@ export function levelSpans(dings: readonly LevelEvent[], reinc: readonly number[
       out.push({ t0: p.ts, t1: n.ts, level: p.level })
       continue
     }
-    if (n.level > p.level) continue
+    // any other next ding is a loadout swap (up or down) or a reincarnation in between
     const s = splitAt({ t0: p.ts, t1: n.ts, from: p.level, reinc, snap })
     if (s === null) continue
     const head = reinc.includes(s) ? toReincarnation(p.ts, s, p.level, snap) : [{ t0: p.ts, t1: s, level: p.level }]
