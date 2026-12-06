@@ -33,6 +33,12 @@
 //     better one — which is not a new opinion here, it is the argument `CarryAll.tsx` has carried
 //     since JOS-327 and this file only generalises it.
 //
+//   * SINCE 2026-12-05 (owner: "on a restart of the app, it should NOT be retaining search criteria")
+//     the filter picks on the restart tier are cleared at each launch too: Gear's slots, weapon types,
+//     zones, effect, era and owned, and Exaltations' donor slot and class switch. They stay on this tier
+//     for the session (one store every mount re-reads); lib/searchReset.ts takes them out once per
+//     launch. The sort, the class pins, the slider, Ignore haste and the socket tab still outlive it.
+//
 // AND THE SPLIT IS DATA, NOT DISCIPLINE. `AREA_FORM_TIER` below maps every key to its tier and
 // `useRemembered` looks the tier up from the key it was handed, so a call site CANNOT accidentally
 // park a search box on the restart tier. That is the difference between a rule and a convention:
@@ -103,7 +109,8 @@ export type MemoryTier = 'restart' | 'session'
  */
 export const AREA_FORM_TIER = {
   // ---- the Gear tab ----
-  /** slots, weapon types, effect kind, era, owned — the five structural fields of `GearFilters` */
+  /** slots, weapon types, effect kind, era, owned — the five structural fields of `GearFilters`. All but
+   *  Ignore haste are search criteria: a launch clears them (owner, 2026-12-05; lib/searchReset.ts) */
   'eq.gear.filters': 'restart',
   'eq.gear.sort': 'restart',
   /** the PINNED class trio, or absent while the filter is still following detection */
@@ -112,7 +119,8 @@ export const AREA_FORM_TIER = {
   'eq.gear.upgrade': 'restart',
   'eq.gear.search': 'session',
   // ---- the Exaltations tab ----
-  /** socket tab, donor slot, "usable by these classes" — the three fields of `DonorFilters` */
+  /** socket tab, donor slot, "usable by these classes" — the three fields of `DonorFilters`. The slot
+   *  and the class switch are search criteria: a launch clears them (lib/searchReset.ts) */
   'eq.planner.filters': 'restart',
   'eq.planner.item': 'session',
   'eq.planner.open': 'session',

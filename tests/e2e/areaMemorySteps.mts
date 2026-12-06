@@ -26,7 +26,7 @@
 
 import type { Page } from 'playwright-core'
 import { check, countOf, note, settle } from './appHarness.mjs'
-import { clearPicks, pickIn } from './gearFilterSteps.mjs'
+import { pickIn } from './gearFilterSteps.mjs'
 
 /** The one nav row the whole gear area hangs off (JOS-324), and a module that is not in it. */
 export const NAV_GEAR = '[data-testid="nav-gear"]'
@@ -346,9 +346,9 @@ async function readGear(page: Page): Promise<Fingerprint> {
  * was documented as deliberately not persisted until the owner overruled that on 2026-08-13, so a
  * label still reading `Tier 1` on the far side of a module switch IS that ruling, on screen.
  *
- * It PARKS the slot pick and the era toggle rather than clearing them, so the spec's SECOND LAUNCH
- * can prove the restart half of the split (`stepGearMemoryRelaunched`). Everything else is handed
- * back, because the steps around this one were written against the defaults.
+ * It PARKS the slot pick, the era toggle and the sort rather than clearing them, so the spec's SECOND
+ * LAUNCH can prove the restart half of the split (`stepGearMemoryRelaunched`). Everything else is
+ * handed back, because the steps around this one were written against the defaults.
  */
 export async function stepGearMemory(page: Page): Promise<void> {
   await page.fill(GEAR_SEARCH, GEAR_PARKED_SEARCH, { timeout: 15_000 })
@@ -382,7 +382,7 @@ export async function stepGearMemory(page: Page): Promise<void> {
   await awayAndBack(page, trip)
   await drillAndBack(page, { ...trip, link: GEAR_ROW_NAME })
 
-  // …and hand the tab back. The slot pick and the era toggle STAY — the second launch reads them.
+  // …and hand the tab back. The slot pick, the era toggle and the sort STAY — the second launch reads them.
   await page.fill(GEAR_SEARCH, '', { timeout: 15_000 })
   await setChip(page, GEAR_OWNED, 'off')
   await settleText(page, GEAR_COUNT)
@@ -393,29 +393,21 @@ export async function stepGearMemory(page: Page): Promise<void> {
  *
  * This is the only place a TIER can be proved, because a tier is a claim about outliving a PROCESS.
  * Both directions are asserted, and the second is the one that would otherwise rot silently: the
- * structural picks come back, AND the search box does not. A week-old query greeting a fresh launch
- * is exactly what the split exists to prevent, so "it persisted everything" has to fail here just
- * as loudly as "it persisted nothing".
+ * sort comes back, AND the search criteria do not. Since 2026-12-05 those are the search box and the
+ * filter picks both (owner: "on a restart of the app, it should NOT be retaining search criteria";
+ * lib/searchReset.ts), so "it persisted everything" has to fail here just as loudly as "it persisted
+ * nothing".
  */
 export async function stepGearMemoryRelaunched(page: Page): Promise<void> {
   const back = await readGear(page)
-  check(
-    'a structural pick survives the process — the slot the last launch chose is still chosen',
-    back.slots.includes(GEAR_PARKED_SLOT),
-    `slots read "${back.slots}"`
-  )
-  check(
-    '…and so does a toggle that was switched off, rather than reverting to its shipped default',
-    back.era === 'off',
-    `the era chip reads ${back.era}`
-  )
+  check('the sort survives the process — the column the last launch chose still sorts', back.sort.startsWith('HP:'), `the sort reads ${back.sort}`)
+  check('a slot pick does NOT survive the process — a fresh launch opens on every slot', !back.slots.includes(GEAR_PARKED_SLOT), `slots read "${back.slots}"`)
+  check('…and the era chip switched off is back at its default (on)', back.era === 'on', `the era chip reads ${back.era}`)
   check(
     'a TYPED search does NOT survive the process — the box is empty on a fresh launch',
     back.search === '',
     `the box reads "${back.search}"`
   )
-  // Leave the tab clean for anything that runs after this: the parked slot is the last of it.
-  await clearPicks(page, GEAR_SLOT)
 }
 
 // ---- the Exaltations browser ---------------------------------------------------------------------

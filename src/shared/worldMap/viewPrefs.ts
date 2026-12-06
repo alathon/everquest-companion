@@ -3,7 +3,8 @@
 // the Ports layer (D15, off by default), the Clickables and Consumables layers (item ports, off by default),
 // the route's order and whether it shows, the other optional layers (off by default), the line settings and
 // the filters (filters.ts; all off by default). One localStorage document under the Maps tab's `eq.maps.`
-// prefix. Pure.
+// prefix. The filter (the search box included) is search criteria: kept for the session, cleared at each
+// launch (owner, 2026-12-05; renderer lib/searchReset.ts); the rest outlives a restart. Pure.
 
 import { ROUTE_MODES, type RouteMode } from './route'
 import { WORLD_STYLES, readWorldLinePrefs, type WorldLinePrefs, type WorldStyle } from './linePrefs'
