@@ -8,7 +8,7 @@
 /// One roster member, as the snapshot serializes it. Spelled here because the ENGINE serializes it:
 /// `combat.roster` rides the combat snapshot rather than the module transport, since the surfaces
 /// that filter by it already poll this snapshot and a second path could disagree with the first.
-#[derive(Debug, Clone, serde::Serialize)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RosterMember {
     /// Canonical (lowercased) identity key.

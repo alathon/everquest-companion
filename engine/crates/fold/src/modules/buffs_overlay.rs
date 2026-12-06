@@ -14,7 +14,9 @@ use crate::event::Event;
 use crate::EqModule;
 use serde_json::{json, Value};
 
+#[derive(serde::Serialize, serde::Deserialize)]
 pub struct MessageOverlayModule {
+    #[serde(skip)]
     mining: SharedMining,
     seq: i64,
 }
@@ -26,6 +28,8 @@ impl MessageOverlayModule {
 }
 
 impl EqModule for MessageOverlayModule {
+    crate::persist_state!(keep: [mining], shared: []);
+
     fn id(&self) -> &'static str {
         "messageOverlay"
     }

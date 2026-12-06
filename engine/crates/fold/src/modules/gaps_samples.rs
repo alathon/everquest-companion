@@ -24,17 +24,19 @@ use std::collections::HashMap;
 const KILL_FACTION_SAMPLES: usize = 6;
 
 /// One pair's proof, under the spellings it was first seen with.
+#[derive(serde::Serialize, serde::Deserialize)]
 struct Proof {
     mob: String,
     faction: String,
     samples: Vec<String>,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct KillFactionSamplesModule {
     /// Faction lines not yet claimed by a death: the faction, when it was read, and the raw line.
     pending: Vec<(String, i64, String)>,
     /// By case-folded (mob, faction), as `KillFactions` keys its pairs.
+    #[serde(with = "crate::persist::pairs")]
     pairs: HashMap<(String, String), Proof>,
     seq: i64,
     announce: crate::announce::Announce,
@@ -84,6 +86,8 @@ impl KillFactionSamplesModule {
 }
 
 impl EqModule for KillFactionSamplesModule {
+    crate::persist_state!(keep: [], shared: []);
+
     fn id(&self) -> &'static str {
         "killFactionSamples"
     }

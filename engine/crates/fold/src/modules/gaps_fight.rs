@@ -66,6 +66,7 @@ fn base_tier(zone: &str) -> i64 {
 }
 
 /// A fight not yet over.
+#[derive(serde::Serialize, serde::Deserialize)]
 struct Open {
     tier: i64,
     last: i64,
@@ -96,6 +97,7 @@ impl Open {
 }
 
 /// A fight that ended in a death, waiting OVERLAP_MS to show it was fought alone.
+#[derive(serde::Serialize, serde::Deserialize)]
 struct Ended {
     tier: i64,
     total: i64,
@@ -107,7 +109,7 @@ struct Ended {
 const SWINGS_CAP: usize = 8;
 
 /// One name at one tier.
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 struct TierFacts {
     kills: u32,
     /// Fights kept, and the last SAMPLES_KEPT of their totals.
@@ -181,7 +183,7 @@ fn median(sorted: &[i64]) -> Option<i64> {
     }
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 struct Mob {
     open: Option<Open>,
     ended: Option<Ended>,
@@ -249,6 +251,7 @@ impl Mob {
     }
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
 pub struct MobFights {
     /// By the name lowercased (`id_key`), as the lines spell it.
     mobs: HashMap<String, Mob>,

@@ -23,6 +23,7 @@ import { formatQuestLoc, questLocNumbers, standingFor } from '@shared/quests/que
 import { questConWord, questGateSure, questGateYou, questPointsWords } from '@shared/quests/questFactionCon'
 import type { QuestEvidence, QuestLogFaction, QuestProgressState } from '@shared/quests/types'
 import { questNodeWay } from '@shared/quests/questWay'
+import { questNpcPage } from '@shared/quests/questWikiPage'
 import { CopyLoc } from '../../components/CopyLoc'
 import type { QuestTabData } from './questData'
 import { planColor, useQuestColors } from './questColors'
@@ -124,9 +125,6 @@ function Gate({ n, ctx }: BodyProps): JSX.Element | null {
   )
 }
 
-/** The NPC's wiki page: the record the pack found (`QuestNpcInfo.page`), else the name as written. */
-const npcPage = (npc: string, info: QuestTabData['npcs'][string] | undefined): string => info?.page ?? npc
-
 function Npc({ n, data, links }: BodyProps): JSX.Element | null {
   if (n.npc === undefined) return null
   const npc = n.npc
@@ -136,7 +134,7 @@ function Npc({ n, data, links }: BodyProps): JSX.Element | null {
   return (
     <Section title={n.kind === 'kill' ? 'Kill' : 'NPC'}>
       <NameLink text={npc} onOpen={() => links.onOpenNpc(npc)} />
-      <QuestWikiLink page={npcPage(npc, info)} what={npc} />
+      <QuestWikiLink page={questNpcPage(npc, info)} what={npc} />
       {zone !== undefined && (
         <>
           {' · '}

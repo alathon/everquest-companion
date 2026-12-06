@@ -95,32 +95,32 @@ fn adopt_display(current: Option<&str>, incoming: &str) -> String {
 /// Every optional field is `skip_serializing_if` because the shape it is checked against was
 /// recorded through `JSON.stringify`, which DROPS an `undefined`: a row conned before any zone line
 /// carries no `zone` at all.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct ConsiderRow {
     id: String,
     mob: String,
     ts: i64,
     rare: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     level: Option<i64>,
     faction: String,
     difficulty: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     zone: Option<String>,
     cons: i64,
     /// The mob's drop knowledge, once a lookup has answered for it. ABSENT until then, and absent
     /// for the whole of every historical fold — never an empty record meaning "we checked".
     ///
     /// Enrichment is per-MOB rather than per-con: a re-con keeps whatever was already learned.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     knowledge: Option<Value>,
 }
 
 mod con_event;
 pub use con_event::ConEvent;
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct ConsiderModule {
     /// Newest LAST (the UI reverses it), one entry per mob key. A linear scan is `indexOf`'s own
     /// cost and the ring is capped at fifty.
@@ -134,6 +134,7 @@ pub struct ConsiderModule {
     /// nowhere, read through [`EqModule::as_own_loot`].
     own_loot: OwnLootIndex,
     /// `deps.lookupMob`, or `None` in every construction but the production one.
+    #[serde(skip)]
     knowledge: Option<Arc<dyn Knowledge>>,
     /// The first live tick has run ⇒ the historical replay is over.
     backfilled: bool,
@@ -153,7 +154,7 @@ pub struct ConsiderModule {
 /// Published in no snapshot — what it accumulates reaches a client through `knowledge.mob`'s
 /// `dropsSeen`, a join made on demand rather than module state. Its refusals are the load-bearing
 /// part: a destroy that reached this index would become a documented-looking drop on a mob card.
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 struct OwnLootIndex {
     /// mob key → LOWERCASED item key → (display spelling, count, newest ts).
     ///
@@ -316,6 +317,8 @@ impl ConsiderModule {
 }
 
 impl EqModule for ConsiderModule {
+    crate::persist_state!(keep: [knowledge], shared: []);
+
     fn id(&self) -> &'static str {
         "consider"
     }

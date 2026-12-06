@@ -46,7 +46,7 @@ pub fn target_of(text: &str) -> Option<Target<'_>> {
 }
 
 /// Each NPC's role by its mob key, the last a line named.
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct Roles {
     by_key: HashMap<String, String>,
 }

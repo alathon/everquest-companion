@@ -5,7 +5,7 @@ use crate::combat::aggregate::{Agg, SourceKind};
 /// A source's own attacking time: first swing to last swing inside each fight, at least a second
 /// per fight, summed over the fights a segment holds. A row's DPS divides by this and not by the
 /// fight it may have joined late (owner, 2026-11-17: one 40,000 hit in a fight is 40,000 DPS).
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct OwnClock {
     open: bool,
     /// The encounter counter the open span belongs to; 0 outside any fight of ours.
@@ -123,7 +123,7 @@ impl OwnClock {
 
 /// One stretch of a stay with outgoing rows landing damage and no fight of ours open: each row's
 /// first and last hit in it, so a row taken off the meter takes its time with it.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 struct LooseSpan {
     rows: Vec<(String, i64, i64)>,
     last: i64,
@@ -148,7 +148,7 @@ impl LooseSpan {
 /// The time a stay's outgoing rows landed damage with no fight of ours open: the part of the
 /// stay's total that no fight's length covers. A fight opening, or a long quiet, ends a span, so
 /// time a fight already counts is never added.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct LooseClock {
     /// The encounter counter the open span began under.
     fights: u64,

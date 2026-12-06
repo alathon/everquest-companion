@@ -49,7 +49,7 @@ pub fn corpse_coins(text: &str) -> Option<Coins> {
 }
 
 /// How many kills paid, and each denomination's least and most.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, serde::Serialize, serde::Deserialize)]
 struct Tally {
     n: u32,
     min: Coins,
@@ -76,13 +76,14 @@ impl Tally {
 }
 
 /// One mob's coin over every kill, and per zone the kill was in (first seen first).
+#[derive(serde::Serialize, serde::Deserialize)]
 struct Range {
     mob: String,
     all: Tally,
     zones: Vec<(String, Tally)>,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct KillCoin {
     /// Corpse coin lines not yet claimed by a death, with when they were read.
     pending: Vec<(Coins, i64)>,

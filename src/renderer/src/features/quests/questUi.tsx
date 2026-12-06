@@ -1,16 +1,17 @@
 // quests/questUi.tsx — the small pieces every Quests screen draws: the mini label on a list row, an
 // item's source tags, an item button (name, tags, hover card, click opens the side panel), a name
-// link (an NPC, a zone, a quest), and the quiet ↗ that opens a page on the wiki (owner, 2026-12-03:
-// "need optional wiki links"): a plain link the system browser opens (index.ts's window-open handler),
-// never a request of the app's own.
+// link (an NPC, a zone, a quest), the quiet ↗ that opens a page on the wiki (owner, 2026-12-03:
+// "need optional wiki links") and the "View <name> on wiki" text link (owner, 2026-12-05): plain links the
+// system browser opens (index.ts's window-open handler), never a request of the app's own.
 
 import type { JSX, ReactNode } from 'react'
-import { Box, ButtonBase, Link, Typography } from '@mui/material'
+import { Box, ButtonBase, Link, Typography, type SxProps, type Theme } from '@mui/material'
 import type { QuestItemInfo } from '@shared/quests/types'
 import { questItemCardName, questItemShownName } from '@shared/quests/questItemCard'
 import { itemDisplayName } from '@shared/itemDisplayName'
 import { QUEST_ITEM_TAG_LABEL, questItemTags, type QuestItemTag } from '@shared/quests/questItemTags'
 import { wikiPageUrl } from '@shared/wiki'
+import { viewOnWikiLabel } from '@shared/quests/questWikiPage'
 import { CellLink } from '../../lib/CellLink'
 import { QuestItemCard } from './QuestItemText'
 
@@ -90,14 +91,31 @@ function NoSourceLink({ href }: { href: string }): JSX.Element {
   )
 }
 
-/** The two wiki doors of a quest (owner, 2026-12-05: "the button on the quest page needs to say "Read full Wiki
+/** The guide door of a quest (owner, 2026-12-05: "the button on the quest page needs to say "Read full Wiki
  *  guide" and next to it "View on wiki""; were "Wiki guide" and "Wiki page ↗"). */
 export const QUEST_GUIDE_OPEN_LABEL = 'Read full Wiki guide'
-export const QUEST_VIEW_ON_WIKI = 'View on wiki'
 
-/** "Read full Wiki guide · View on wiki", quiet links in the line they sit in (the quest page's header and the steps
- *  header): the first opens the guide in the side panel, the second the page in the browser. `lead`: a " · " first. */
-export function QuestWikiDoors({ onOpenGuide, wikiUrl, testId, lead = false }: { onOpenGuide?: (() => void) | undefined; wikiUrl?: string | undefined; testId: string; lead?: boolean }): JSX.Element {
+/** "View on wiki", or "View <name> on wiki" (owner, 2026-12-05, on the NPC panel: "lets add view <npc name> on
+ *  wiki link also"): THE text link to a page on eqlwiki.com, in every place the tab says it (the quest page's
+ *  header and foot, the guide's top, the NPC and item panels). A plain link the system browser opens (index.ts's
+ *  window-open handler); the app sends the wiki nothing. `page` is the page our data resolved
+ *  (shared/quests/questWikiPage.ts): nothing when there is none. `lead`: a " · " first, for a link inside a line. */
+export function QuestViewOnWiki({ page, name, testId, lead = false, sx }: { page: string | undefined; name?: string; testId: string; lead?: boolean; sx?: SxProps<Theme> }): JSX.Element | null {
+  const href = wikiPageUrl(page)
+  if (href === undefined) return null
+  return (
+    <>
+      {lead && ' · '}
+      <Link href={href} target="_blank" rel="noreferrer" color="secondary" data-testid={testId} sx={sx}>
+        {viewOnWikiLabel(name)}
+      </Link>
+    </>
+  )
+}
+
+/** "Read full Wiki guide · View on wiki", quiet links in the line they sit in (the quest page's header): the
+ *  first opens the guide in the side panel, the second the page in the browser. `lead`: a " · " first. */
+export function QuestWikiDoors({ onOpenGuide, wikiPage, testId, lead = false }: { onOpenGuide?: (() => void) | undefined; wikiPage?: string | undefined; testId: string; lead?: boolean }): JSX.Element {
   return (
     <>
       {onOpenGuide !== undefined && (
@@ -108,14 +126,7 @@ export function QuestWikiDoors({ onOpenGuide, wikiUrl, testId, lead = false }: {
           </Link>
         </>
       )}
-      {wikiUrl !== undefined && (
-        <>
-          {(lead || onOpenGuide !== undefined) && ' · '}
-          <Link href={wikiUrl} target="_blank" rel="noreferrer" color="secondary" data-testid={`${testId}-wiki`}>
-            {QUEST_VIEW_ON_WIKI}
-          </Link>
-        </>
-      )}
+      <QuestViewOnWiki page={wikiPage} lead={lead || onOpenGuide !== undefined} testId={`${testId}-wiki`} />
     </>
   )
 }

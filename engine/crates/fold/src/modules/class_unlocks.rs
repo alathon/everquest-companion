@@ -10,14 +10,14 @@ use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::HashSet;
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ClassUnlockRow {
     ts: i64,
     class_name: String,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct ClassUnlocksModule {
     unlocks: Vec<ClassUnlockRow>,
     seen: HashSet<String>,
@@ -34,6 +34,8 @@ impl ClassUnlocksModule {
 }
 
 impl EqModule for ClassUnlocksModule {
+    crate::persist_state!(keep: [], shared: []);
+
     fn id(&self) -> &'static str {
         "classUnlocks"
     }

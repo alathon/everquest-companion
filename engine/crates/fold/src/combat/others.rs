@@ -19,7 +19,7 @@ use crate::combat::spellfacts::is_player_shaped_name;
 use crate::jsmap::JsMap;
 use std::collections::{HashMap, HashSet};
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct OtherCombatants {
     /// nameKey → is it shaped like a player? Cached because the SHAPE of a name cannot change and
     /// the question is asked on every mob-vs-mob line a busy raid log carries.
@@ -139,7 +139,7 @@ impl OtherCombatants {
 ///
 /// SELF ONLY. The state line has no third-person grammar, so nothing here can ever be known about a
 /// mob, a pet or another player; the caller gates on the attacker being You.
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct SpecialAttacks {
     /// verb lane → the special the log last SAID was active there.
     active: HashMap<String, String>,

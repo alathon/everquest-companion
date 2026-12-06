@@ -12,7 +12,7 @@ use crate::modules::gaps_keys::item_gap_key;
 use std::collections::HashMap;
 
 /// Each fished item's zones by its key, in the order first caught there.
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct Fished {
     zones: HashMap<String, Vec<String>>,
 }

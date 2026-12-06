@@ -18,7 +18,7 @@ const COIN_CAP: usize = 20_000;
 const DEATH_CAP: usize = 4_000;
 
 /// The coin and death columns, flattened into `ProgressionSnap`.
-#[derive(Debug, Clone, Default, Serialize)]
+#[derive(Debug, Clone, Default, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Ledger {
     coin_ts: Vec<i64>,
@@ -29,9 +29,9 @@ pub struct Ledger {
     death_ts: Vec<i64>,
     /// The killer as the line named it; '' for the bare `You died.` shape.
     death_killer: Vec<String>,
-    #[serde(skip)]
+    #[serde(skip_serializing_if = "crate::persist::output_only", default)]
     dropped_coin: bool,
-    #[serde(skip)]
+    #[serde(skip_serializing_if = "crate::persist::output_only", default)]
     dropped_death: bool,
 }
 

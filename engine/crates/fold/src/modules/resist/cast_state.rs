@@ -27,7 +27,7 @@ pub const CAST_JOIN_MS: i64 = 10_000;
 const MAX_ARMED: usize = 16;
 
 /// One cast in flight, and everything an outcome line may read off it.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Armed {
     pub spell_key: String,
     pub display: String,
@@ -48,7 +48,7 @@ pub struct Armed {
 }
 
 /// The casts currently in flight. Bounded: only the last handful can still be in window.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct ArmedCasts {
     casts: Vec<Armed>,
 }
@@ -124,7 +124,7 @@ impl ArmedCasts {
     }
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct CastState {
     overchannel_on: Option<bool>,
     classes: i64,

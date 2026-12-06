@@ -47,7 +47,7 @@ pub struct HealInput<'a> {
     pub crit: bool,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum HealSourceKind {
     You,
     Pet,
@@ -66,7 +66,7 @@ impl HealSourceKind {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 struct HealSpellStat {
     name: String,
     total: i64,
@@ -91,7 +91,7 @@ fn new_spell(name: &str) -> HealSpellStat {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 struct HealSourceStat {
     name: String,
     kind: HealSourceKind,
@@ -122,7 +122,7 @@ fn new_source(name: &str, kind: HealSourceKind) -> HealSourceStat {
 
 /// The absorption counters. Amounts exist for runes only — the rest are counts by construction,
 /// which is why only the rune lane can become a ledger row.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 struct MitAccum {
     rune_total: i64,
     rune_count: i64,
@@ -138,7 +138,7 @@ struct MitAccum {
 /// heals on a group member (on the pet's row);
 /// `hostile` is heals that landed on an engaged hostile, ranked by healer. Heals between third
 /// parties are not collected — the log gives no faction for an arbitrary name.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct HealAccum {
     friendly: JsMap<HealSourceStat>,
     hostile: JsMap<HealSourceStat>,

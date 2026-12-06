@@ -27,12 +27,12 @@
 
 use super::gaps_coin::KillCoin;
 use super::gaps_details::{stamp_of, Details};
-use super::gaps_keys::{aa_known, item_gap_key, loose_key, spell_gap_key, spell_known, spell_via_redirect, ItemIndex};
-use super::gaps_names::{no_mob, no_spell, MobNames};
+use super::gaps_keys::{aa_known, item_gap_key, loose_key, spell_gap_key, spell_known, spell_via_redirect};
+use super::gaps_names::{no_mob, no_spell};
 use super::gaps_offers::{offer_of, Offer, Standings};
 use super::gaps_players::{caught_of, hail_of, player_level_cap, speaker_of, Players};
 use super::gaps_specials::MobSpecials;
-use super::gaps_suggest::{item_candidates, spell_candidates, suggest, Candidate, Suggest};
+use super::gaps_suggest::{spell_candidates, suggest, Candidate, Suggest};
 use super::gaps_cons::MobCons;
 use super::gaps_locs::MobLocs;
 use super::gaps_trade::{merchant_of, KillFactions};
@@ -53,7 +53,7 @@ use std::sync::{Arc, Mutex};
 /// Rows served per domain; the rest are counted in `totals` and nowhere else.
 const CAP_PER_DOMAIN: usize = 500;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum Domain {
     Item,
     Mob,
@@ -98,14 +98,16 @@ impl Domain {
 }
 
 /// One name nothing committed knows, with every way the log named it.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GapRow {
-    domain: &'static str,
+    #[serde(with = "crate::persist::static_str")]
+    domain: crate::persist::Static,
     /// As the log spelled it; for a spell, with the rank stripped.
     name: String,
     /// `looted`, `dropped-by`, `received`, `bought`, `crafted`, `killed`, `considered`, `cast` — in
     /// the order first seen.
+    #[serde(with = "crate::persist::static_str_vec")]
     kinds: Vec<&'static str>,
     count: u32,
     /// The log's own stamp, `2026-09-23 17:54:48`.
@@ -115,41 +117,34 @@ pub struct GapRow {
     details: Details,
     /// A one-word name only hailed or conned that the log has not yet shown to be an NPC — see
     /// [`super::gaps_players`]. Set when served.
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     maybe_player: bool,
     /// A Notices row's page and notices (`gaps_notices.rs`).
-    #[serde(flatten, skip_serializing_if = "Option::is_none")]
+    #[serde(default, flatten, skip_serializing_if = "Option::is_none")]
     notice: Option<Noticed>,
     /// The page a wiki redirect sends this name to, when only that redirect knows it (`gaps_redirects.rs`).
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     via_redirect: Option<String>,
     /// A known NPC's page and the quests it gives that the page lacks (`gaps_quest_givers.rs`).
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     quest_gaps: Option<QuestGaps>,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct GapsModule {
-    knowledge: Option<Arc<dyn Knowledge>>,
-    /// Every key the committed item database is keyed by, exactly and loosely (`gaps_keys.rs`).
-    items: ItemIndex,
-    /// The same keys with their pages, for a near-miss suggestion — see [`super::gaps_suggest`].
-    item_candidates: Vec<Candidate>,
-    /// Every effect an item states, under [`loose_key`]: a cast of one is a known spell.
-    item_effects: HashSet<String>,
-    /// The mob catalog's names under the wiki's spellings — see [`super::gaps_names`].
-    mob_names: MobNames,
+    /// What install builds from the committed data (`gaps_installed.rs`): not fold state.
+    #[serde(skip)]
+    installed: installed::Installed,
     /// Suggestions already made, per (domain, key): a snapshot re-serve costs nothing.
+    #[serde(skip)]
     suggests: Mutex<HashMap<(Domain, String), Option<Suggest>>>,
+    #[serde(with = "crate::persist::pairs")]
     rows: HashMap<(Domain, String), GapRow>,
     /// Every distinct key checked per domain, known or not: the denominator the tab prints.
+    #[serde(with = "crate::persist::pairs")]
     seen: HashMap<Domain, HashSet<String>>,
     /// Mob keys the log showed dying to a mob: players and pets, never rows again.
     players: HashSet<String>,
-    /// Pages with a not-Legends or deletion notice, for the Notices domain (`gaps_notices.rs`).
-    notices: Notices,
-    /// NPC pages lacking a quest their NPC gives (`gaps_quest_givers.rs`).
-    quest_givers: QuestGivers,
     /// Who gave each item, who took it, which quest it moved (`gaps_quests.rs`). Served as `questFacts`.
     quests: QuestFacts,
     /// Each task's steps, for the Quests rows (`gaps_quest_log.rs`).
@@ -182,6 +177,7 @@ pub struct GapsModule {
     /// What each merchant quoted or sold the player, for its page's `items_sold` (`gaps_stock.rs`).
     stock: stock::Stock,
     /// The slot the event feed reads each con's marks from (`gaps_marks.rs`).
+    #[serde(skip)]
     con_marks: ConMarks,
     seq: i64,
     announce: crate::announce::Announce,
@@ -271,8 +267,8 @@ impl GapsModule {
 
     fn item_named(&mut self, name: &str, kind: &'static str, ev: &Event) -> bool {
         // A known scroll is an item the log named and we could place: checked, never a row.
-        let known = self.items.known(name);
-        if let Some(page) = self.items.via_redirect(name) {
+        let known = self.installed.items.known(name);
+        if let Some(page) = self.installed.items.via_redirect(name) {
             return self.redirected(Domain::Item, item_gap_key(name), &item_base_name(name), page, kind, ev);
         }
         self.note(Domain::Item, item_gap_key(name), &item_base_name(name), known, kind, ev)
@@ -299,8 +295,8 @@ impl GapsModule {
         if self.players.contains(&key) || no_mob(name) {
             return false;
         }
-        let (known, filed) = self.knowledge.as_deref().map_or((false, name), |k| self.filed_as(k, name));
-        if let Some(page) = (self.knowledge.as_ref()).and_then(|k| self.mob_names.via_redirect(k.as_ref(), name)) {
+        let (known, filed) = self.installed.knowledge.as_deref().map_or((false, name), |k| self.filed_as(k, name));
+        if let Some(page) = (self.installed.knowledge.as_ref()).and_then(|k| self.installed.mob_names.via_redirect(k.as_ref(), name)) {
             return self.redirected(Domain::Mob, key, name, page, kind, ev);
         }
         let filed_key = if filed == name { key } else { mob_key(filed) };
@@ -403,7 +399,7 @@ impl GapsModule {
         let Some((name, kind)) = merchant_of(ev) else {
             return false;
         };
-        let known = (self.knowledge.as_ref()).is_some_and(|k| k.known_merchant(name));
+        let known = (self.installed.knowledge.as_ref()).is_some_and(|k| k.known_merchant(name));
         self.note(Domain::Merchant, mob_key(name), name, known, kind, ev)
     }
 
@@ -421,7 +417,7 @@ impl GapsModule {
             return false;
         };
         // A one-word killer the catalog has (`Terror`) is a mob too, so its victim is a pet.
-        let known = |k: &str| self.knowledge.as_ref().is_some_and(|kn| kn.known_mob(k));
+        let known = |k: &str| self.installed.knowledge.as_ref().is_some_and(|kn| kn.known_mob(k));
         if is_player_death(name, ev.str("killer"), known) {
             let key = mob_key(name);
             self.players.insert(key.clone());
@@ -451,9 +447,9 @@ impl GapsModule {
         };
         let key = spell_gap_key(name);
         let known =
-            spell_known(name) || aa_known(name) || self.item_effects.contains(&loose_key(&key));
+            spell_known(name) || aa_known(name) || self.installed.item_effects.contains(&loose_key(&key));
         let display = strip_rank_tail(name);
-        let effect = self.item_effects.contains(&loose_key(&key));
+        let effect = self.installed.item_effects.contains(&loose_key(&key));
         if let Some(spell) = spell_via_redirect(name).filter(|_| !aa_known(name) && !effect) {
             return self.redirected(Domain::Spell, key, display.trim(), spell, "cast", ev);
         }
@@ -537,7 +533,7 @@ impl GapsModule {
             v["maybePlayer"] = json!(true);
         }
         // Its plain name is taken by zone-titled pages: the new page is titled with its zone too.
-        if domain == Domain::Mob && self.mob_names.zone_titled(&row.name) {
+        if domain == Domain::Mob && self.installed.mob_names.zone_titled(&row.name) {
             v["zoneTitled"] = json!(true);
         }
         self.serve_extras(domain, key, &mut v);
@@ -550,7 +546,7 @@ impl GapsModule {
     /// Computed once per (domain, key) and cached; mobs have no list to compare against.
     fn suggestion(&self, domain: Domain, key: &str) -> Option<Suggest> {
         let candidates: &[Candidate] = match domain {
-            Domain::Item => &self.item_candidates,
+            Domain::Item => &self.installed.item_candidates,
             Domain::Spell => spell_candidates(),
             Domain::Mob | Domain::Merchant | Domain::Forage | Domain::Depot | Domain::Given | Domain::Notice | Domain::Quest => return None,
         };
@@ -563,6 +559,8 @@ impl GapsModule {
 }
 
 impl EqModule for GapsModule {
+    crate::persist_state!(keep: [installed, con_marks]);
+
     fn id(&self) -> &'static str {
         "gaps"
     }
@@ -580,7 +578,7 @@ impl EqModule for GapsModule {
             self.announce.changed(self.seq);
             return;
         }
-        if self.knowledge.is_some() && self.fold(ev) {
+        if self.installed.knowledge.is_some() && self.fold(ev) {
             self.announce.changed(self.seq);
         }
     }
@@ -613,15 +611,7 @@ impl EqModule for GapsModule {
     }
 
     fn install_knowledge(&mut self, k: &Arc<dyn Knowledge>) {
-        let index = k.gap_index();
-        self.items = ItemIndex::new(&index.item_pages).with_redirects(&index.item_redirects);
-        self.item_candidates = item_candidates(&index.item_pages);
-        let effect_key = |n: &String| loose_key(&spell_gap_key(n));
-        self.item_effects = index.item_effects.iter().map(|(n, _)| effect_key(n)).collect();
-        self.mob_names = MobNames::new(&index.mob_names).with_redirects(&index.mob_redirects).with_zone_splits(&index.mob_pages, &index.mob_zone_splits);
-        self.notices = Notices::new(&index);
-        self.quest_givers = QuestGivers::new(&index);
-        self.knowledge = Some(Arc::clone(k));
+        self.installed = installed::Installed::new(k);
     }
 }
 
@@ -642,9 +632,11 @@ mod fished;
 use fished::Fished;
 #[path = "gaps_notices.rs"]
 mod notices;
+#[path = "gaps_installed.rs"]
+mod installed;
 #[path = "gaps_quest_givers.rs"]
 mod quest_givers;
-use quest_givers::{QuestGaps, QuestGivers};
+use quest_givers::QuestGaps;
 #[path = "gaps_redirects.rs"]
 mod redirects;
 #[path = "gaps_stock.rs"]
@@ -652,7 +644,7 @@ mod stock;
 #[path = "gaps_marks.rs"]
 pub mod marks;
 use marks::ConMarks;
-use notices::{Noticed, Notices};
+use notices::Noticed;
 
 #[cfg(test)]
 #[path = "gaps_tests.rs"]

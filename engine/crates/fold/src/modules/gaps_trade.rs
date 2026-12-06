@@ -56,7 +56,7 @@ pub(super) fn faction_of(text: &str) -> Option<FactionLine<'_>> {
 }
 
 /// What some kills showed of one (mob, faction): how many, the amounts stated, the direction.
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 struct Side {
     n: u32,
     /// Every amount a line stated, with how often: the page writes the most stated one, not a
@@ -99,6 +99,7 @@ impl Side {
 /// One (mob, faction) pair the log showed: over every kill, the zone last seen in, and per zone
 /// the kill was in (owner, 2026-11-28: one name in two zones is two mobs, and a page titled with
 /// its zone takes only its own zone's factions; tiers apart, as printed, first seen first).
+#[derive(serde::Serialize, serde::Deserialize)]
 struct Pair {
     mob: String,
     faction: String,
@@ -107,10 +108,11 @@ struct Pair {
     zones: Vec<(String, Side)>,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct KillFactions {
     /// Faction lines not yet claimed by a death, with when they were read.
     pending: Vec<(String, i64, Option<i64>, Option<bool>)>,
+    #[serde(with = "crate::persist::pairs")]
     pairs: HashMap<(String, String), Pair>,
 }
 

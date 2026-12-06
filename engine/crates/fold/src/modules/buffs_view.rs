@@ -15,7 +15,7 @@ use serde::Serialize;
 /// Optional fields are skipped when absent and nullable ones are written as null, and the goldens
 /// pin the difference. A count chip on every row would be noise, and a `caster` on every row would
 /// suggest the model doubts who cast your own buffs.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ActiveBuff {
     /// The spell's IDENTITY — the DB's own display name whenever the model resolved which spell this
@@ -26,42 +26,43 @@ pub struct ActiveBuff {
     /// The ranked name the cast line spelled, when a cast anchor resolved this instance AND the
     /// log's spelling says something `spell` does not. Display only: nothing keys, matches, learns
     /// or alerts off it.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cast_name: Option<String>,
     pub cls: BuffClass,
     /// True when the spell CALMS its target — a second, orthogonal fact about the spell, not a
     /// correction to `cls`.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub calms_target: Option<bool>,
     #[serde(rename = "self")]
     pub is_self: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub disposition: Option<Disposition>,
     pub started_ts: i64,
     pub estimated_ms: Option<i64>,
     pub p25: Option<f64>,
     pub p75: Option<f64>,
     pub n: i64,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub inferred_target: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub duration_source: Option<EstimatorSource>,
     pub overlay_duration_ms: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub overlay_source: Option<EstimatorSource>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub permanent: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub permanent_source: Option<&'static str>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(with = "crate::persist::static_str_opt")]
+    pub permanent_source: Option<crate::persist::Static>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub message_driven: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub count: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub caster: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub candidates: Option<Vec<String>>,
 }
 

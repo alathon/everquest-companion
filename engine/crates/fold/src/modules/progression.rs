@@ -78,7 +78,7 @@ const KILL_EXP_JOIN_MS: i64 = 2500;
 
 /// A named row for a credited kill — a display duplicate; no statistic reads it. Public because
 /// `kills.recent` is a view over this ring, and a view reads the module's own rows.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ProgressionKill {
     /// When, on the log's own clock.
@@ -92,15 +92,15 @@ pub struct ProgressionKill {
     pub zone: String,
     /// Bitfield: `1` the exp line stated no percentage, `2` it was party exp. Absent means there
     /// was no exp line at all, which is a different sentence from "an exp line that said nothing".
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub exp_flag: Option<i64>,
     /// The percentage the line stated, when it stated one.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub exp_pct: Option<f64>,
 }
 
 /// An experience line waiting to be claimed by the kill line that follows it.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, serde::Serialize, serde::Deserialize)]
 struct PendingExp {
     ts: i64,
     pct: Option<f64>,
@@ -115,7 +115,7 @@ fn exp_flag(pct: Option<f64>, party: bool, bonus: bool) -> i64 {
 }
 
 /// `ProgressionSnap` — the published columns, index-aligned in groups.
-#[derive(Debug, Clone, Default, Serialize)]
+#[derive(Debug, Clone, Default, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Snap {
     exp_ts: Vec<i64>,
@@ -134,7 +134,7 @@ struct Snap {
     /// Every distinct credited-kill name, in first-seen order. Never trimmed: it is bounded by the
     /// game's mob names, and a trim would renumber every `killName`.
     kill_names: Vec<String>,
-    #[serde(skip)]
+    #[serde(skip_serializing_if = "crate::persist::output_only", default)]
     kill_name_at: HashMap<String, i64>,
     witness_ts: Vec<i64>,
     recent_kills: Vec<ProgressionKill>,
@@ -159,7 +159,7 @@ struct Snap {
 }
 
 /// Cumulative drops per capped column — feeds `windowStart`.
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 struct DropFront {
     exp: i64,
     kill: i64,
@@ -169,7 +169,7 @@ struct DropFront {
     offline: i64,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct ProgressionModule {
     s: Snap,
     seq: i64,
@@ -197,6 +197,7 @@ pub struct ProgressionModule {
     /// The `state` built at a column revision. `last_ts` moves while the ~150k integers in the
     /// columns stand still, so a snapshot asked between two column moves (a window opening, a
     /// re-ask after a character frame) clones the memo and patches `lastTs` in.
+    #[serde(skip)]
     state_at: RefCell<Option<(u64, Value)>>,
 }
 
@@ -566,6 +567,8 @@ impl ProgressionModule {
 }
 
 impl EqModule for ProgressionModule {
+    crate::persist_state!(keep: [], shared: []);
+
     fn id(&self) -> &'static str {
         "progression"
     }

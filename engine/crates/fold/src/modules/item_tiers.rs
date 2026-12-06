@@ -20,14 +20,14 @@ use crate::EqModule;
 use serde::Serialize;
 use serde_json::{json, Value};
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ItemTierRow {
     key: String,
     name: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     tier: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     last_tier: Option<i64>,
     merges: i64,
     first_at: i64,
@@ -41,7 +41,7 @@ enum How {
     Held,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct ItemTiersModule {
     rows: JsMap<ItemTierRow>,
     seq: i64,
@@ -111,6 +111,8 @@ impl ItemTiersModule {
 }
 
 impl EqModule for ItemTiersModule {
+    crate::persist_state!(keep: [], shared: []);
+
     fn id(&self) -> &'static str {
         "itemTiers"
     }

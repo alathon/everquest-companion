@@ -17,11 +17,12 @@ use std::collections::HashMap;
 
 /// What a Notices row carries beyond a row's own fields: the page, its notices, and whether the
 /// log met an item or a mob there.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 pub struct Noticed {
     page: String,
     notices: Vec<String>,
-    subject: &'static str,
+    #[serde(with = "crate::persist::static_str")]
+    subject: crate::persist::Static,
 }
 
 /// The pages with a notice, by the key each name of theirs folds to (item keys, mob keys).
@@ -52,7 +53,7 @@ impl GapsModule {
     /// A known item or mob met: filed under its page in the Notices domain when that page carries a
     /// notice. True when a row changed.
     pub(super) fn noticed(&mut self, domain: Domain, key: &str, name: &str, kind: &'static str, ev: &Event) -> bool {
-        let Some((page, notices)) = self.notices.of(domain, key).cloned() else {
+        let Some((page, notices)) = self.installed.notices.of(domain, key).cloned() else {
             return false;
         };
         let row_key = format!("{}:{}", domain.as_str(), page.to_lowercase());

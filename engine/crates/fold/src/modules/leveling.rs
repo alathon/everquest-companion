@@ -13,13 +13,13 @@ use crate::EqModule;
 use serde::Serialize;
 use serde_json::{json, Value};
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 pub struct LevelRow {
     ts: i64,
     level: i64,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AaGainRow {
     ts: i64,
@@ -27,22 +27,22 @@ pub struct AaGainRow {
     now_have: i64,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 pub struct AaSpendRow {
     ts: i64,
     ability: String,
     cost: i64,
     /// Only the `You have improved X <rank>` shape states one; omitted otherwise.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     rank: Option<i64>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 pub struct AaPotionRow {
     ts: i64,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct LevelingModule {
     levels: Vec<LevelRow>,
     aa_gains: Vec<AaGainRow>,
@@ -65,6 +65,8 @@ impl LevelingModule {
 }
 
 impl EqModule for LevelingModule {
+    crate::persist_state!(keep: [], shared: []);
+
     fn id(&self) -> &'static str {
         "leveling"
     }
