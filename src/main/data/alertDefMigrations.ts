@@ -44,13 +44,18 @@
 // a player who added the group before fragments existed hears them with the sound and cooldown
 // they already chose. Each step now names the def id it rewrites.
 //
+// STEP 4 IS A RAW DEF (2026-12-06, owner: Malkil's log): the Tell received preset's
+// `group:tells:received`, narrowed from `\] .+ tells you, '` to a one-word sender, so the AFK
+// auto-reply echo (`You told X, 'Malkil tells you, '...''`) stops firing a copy the player added.
+// `sameTrigger` compares a raw trigger by its pattern for this.
+//
 // WHAT IT WILL NOT DO. Each step matches its input trigger EXACTLY, deep-equal. A user who
 // edited the def — narrowed it, widened it, turned it into a composite, pointed it at another
 // effect — has stated an intent, and no step touches that def at all. Everything the user chose
 // about the def they did keep (sound, volume, cooldownMs, name, note, speech, enabled) is
 // preserved verbatim; only the trigger and the cooldown SCOPE ever move.
 
-import { MOTE_ALERT_ID, POISON_SLOW_ALERT_ID } from '../../shared/alertGroups'
+import { MOTE_ALERT_ID, POISON_SLOW_ALERT_ID, TELL_ALERT_ID } from '../../shared/alertGroups'
 import type { AlertDef, AlertTrigger } from '../../shared/types'
 
 /**
@@ -58,7 +63,7 @@ import type { AlertDef, AlertTrigger } from '../../shared/types'
  * ALERT_SOUND_MIGRATION_VERSION: the two migrations answer different questions and a user can
  * legitimately have had one and not the other. Always equal to the last step's `version`.
  */
-export const ALERT_TRIGGER_MIGRATION_VERSION = 3
+export const ALERT_TRIGGER_MIGRATION_VERSION = 4
 
 /**
  * The trigger the rogue-slow def shipped with before 2026-08-04 — and, after the revert, the
@@ -95,6 +100,12 @@ const MOTES_AND_FRAGMENTS_TRIGGER: AlertTrigger = {
   kind: 'loot',
   where: { item: '/^(?:Mote of |Fragment of (?:.* )?Potential$)/' }
 }
+
+/** The Tell received def's trigger as every build before 2026-12-06 wrote it. Step 4's input, verbatim. */
+const TELL_ANY_SENDER_TRIGGER: AlertTrigger = { type: 'raw', regex: "\\] .+ tells you, '" }
+
+/** Step 4's output, frozen: a one-word sender (alertGroups.ts TELL_RECEIVED_REGEX on 2026-12-06). */
+const TELL_ONE_WORD_SENDER_TRIGGER: AlertTrigger = { type: 'raw', regex: "\\] [A-Za-z]+ tells you, '" }
 
 /** One appended rewrite of a shipped def. */
 interface TriggerMigrationStep {
@@ -136,6 +147,14 @@ const STEPS: readonly TriggerMigrationStep[] = [
     id: MOTE_ALERT_ID,
     rewrite: (def) =>
       sameTrigger(def.trigger, MOTES_ONLY_TRIGGER) ? { ...def, trigger: MOTES_AND_FRAGMENTS_TRIGGER } : null
+  },
+  {
+    // 4 (2026-12-06): the Tell received def → a one-word sender, so the player's own AFK
+    // auto-reply echo no longer fires it. Only the trigger moves.
+    version: 4,
+    id: TELL_ALERT_ID,
+    rewrite: (def) =>
+      sameTrigger(def.trigger, TELL_ANY_SENDER_TRIGGER) ? { ...def, trigger: TELL_ONE_WORD_SENDER_TRIGGER } : null
   }
 ]
 
@@ -143,6 +162,7 @@ const STEPS: readonly TriggerMigrationStep[] = [
 function sameTrigger(a: AlertTrigger, b: AlertTrigger): boolean {
   if ('conditions' in a || 'conditions' in b) return false
   if (a.type !== b.type) return false
+  if (a.type === 'raw' && b.type === 'raw') return a.regex === b.regex
   if (a.type !== 'event' || b.type !== 'event') return false
   if (a.kind !== b.kind) return false
   const aw = a.where ?? {}
@@ -181,7 +201,7 @@ export function migrateAlertTriggers(
     let def = a
     for (const step of mine) def = step.rewrite(def) ?? def
     // No step claimed it — the overwhelmingly common case, and the one where `a.trigger` may be
-    // a raw or composite shape `sameTrigger` deliberately refuses to compare.
+    // a composite shape `sameTrigger` deliberately refuses to compare.
     if (def === a) return a
     if (sameTrigger(def.trigger, a.trigger) && def.cooldownScope === a.cooldownScope) return a
     changed++
