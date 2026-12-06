@@ -986,18 +986,18 @@ pub fn registered(deps: ClusterDeps) -> Registry {
     r.register(Box::new(modules::consider::ConsiderModule::new()));
     r.register(Box::new(modules::resist::ResistModule::new()));
     r.register(Box::new(modules::bazaar::BazaarModule::new()));
-    // The Event log marks a con as missing exactly when the Gaps tab has a Mobs row for it: one
-    // decision, the Gaps module's, handed over in one slot cloned into both (`gaps_marks.rs`).
-    let con_marks = modules::gaps::marks::ConMarks::default();
+    // The Event log marks a con, a loot or a destroy as missing exactly when the Gaps tab has a row
+    // for it: one decision, the Gaps module's, handed over in one slot cloned into both (`gaps_marks.rs`).
+    let mark_slot = modules::gaps::marks::MarkSlot::default();
     // The quest log writes the player as `Soandso` and keeps refusals said to others (gaps_quest_log.rs).
-    r.register(Box::new(modules::gaps::GapsModule::for_log(con_marks.clone(), &character)));
+    r.register(Box::new(modules::gaps::GapsModule::for_log(mark_slot.clone(), &character)));
     r.register(Box::new(modules::gaps_samples::KillFactionSamplesModule::new()));
     r.register(Box::new(modules::met::MetModule::new(met)));
     r.register(Box::new(modules::hails::HailsModule::new()));
     r.register(Box::new(modules::crawl_kills::CrawlKillsModule::new(log_name)));
     r.register(Box::new(modules::faction_log::FactionLogModule::new()));
     r.register(Box::new(modules::quest_reads::QuestReadsModule::new()));
-    r.register(Box::new(modules::event_feed::EventFeedModule::sharing(con_marks)));
+    r.register(Box::new(modules::event_feed::EventFeedModule::sharing(mark_slot)));
     r
 }
 
