@@ -3419,6 +3419,20 @@ where i came from always right?" Cause: a tab is unmounted on every tab switch; 
     quest) applies it after mount, over the kept filters.
   - Stored fields (the gear area's `useRemembered(key, sanitize, view)`, the Tradeskills screen) keep
     their storage for every arrival and ride the entry per Back step; the view argument opts in.
+- LAW: a restart starts every search fresh (owner, 2026-12-05: "on a restart of the app, it should NOT be
+  retaining search criteria"). Search criteria = what is typed in a search box and the picks a tab's Clear
+  filters clears; layers, sort, columns, widths, sub-tabs, class pins and data stay. A new search or filter
+  goes in memory (`useFilterState`) and needs nothing more. One kept in localStorage beside lasting choices
+  gets a row in `lib/searchReset.ts` `STORED_SEARCHES` (the fields to drop, or the only ones to keep) and a
+  case in `tests/searchReset.test.mts` read back through the store's own reader. Today's rows: `eq.maps.world`
+  `filter`, `eq.quests.filters` (keeps `showWikiDeleted`), `eq.gear.filters` (keeps `ignoreHaste`),
+  `eq.planner.filters` (keeps `socket`).
+- TRAP: the clear runs ONCE PER LAUNCH, from `lib/launchSearchReset.ts`, main.tsx's FIRST import (a test pins
+  it), marked in the main window's sessionStorage (`eq.searchReset.done`): a new process has a new window and an
+  empty sessionStorage (the gear e2e's relaunch proves that tier), a reload keeps the mark. The overlays' page
+  never imports it, so an overlay opened later cannot clear a search mid-session. The keys are spelled in
+  `searchReset.ts` (the stores' modules pull in catalogs the first-loaded module must not); the test pins them
+  to the stores' constants.
 - LAW: one "Clear filters" button, `lib/ClearFilters.tsx` (`<ClearFilters view="..." />`, the Quests tab's
   look, a small text button). It shows while any filter of the tab differs from its default
   (`useResettable` -> `markDirty`, `useSyncExternalStore` on `subscribeDirty`) and resets them all

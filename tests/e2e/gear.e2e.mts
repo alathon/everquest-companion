@@ -564,8 +564,8 @@ async function steps(app: ElectronApplication, page: Page, log: FixtureLog): Pro
     // …and JOS-329 runs after IT, for two reasons. It MOVES the global selector (a Tier 1 label on
     // the far side of a module switch is the whole point of the overridden law), which every step
     // above reads; and the choice JOS-297 just parked is untouched by it, because the columns
-    // picker and the filter form are different keys on the same tier. It parks a slot pick and an
-    // era toggle of its own for `stepGearMemoryRelaunched` below.
+    // picker and the filter form are different keys on the same tier. It parks a slot pick, an era
+    // toggle and a sort of its own for `stepGearMemoryRelaunched` below.
     await stepGearMemory(page)
   }
   const over = await pageOverflow(page)
@@ -621,9 +621,10 @@ async function main(): Promise<void> {
     const up = await stepMount(page, false)
     if (up) {
       await stepGearColumnsRelaunched(page)
-      // THE RESTART HALF OF JOS-329's SPLIT, and the only place it can be proved: a structural pick
-      // comes back across the process and a TYPED search does not. Both directions, because
-      // "persisted everything" is as wrong as "persisted nothing".
+      // THE RESTART HALF OF JOS-329's SPLIT, and the only place it can be proved: the sort comes back
+      // across the process and the search criteria (the typed search, the slot pick, the era chip;
+      // owner 2026-12-05, lib/searchReset.ts) do not. Both directions, because "persisted
+      // everything" is as wrong as "persisted nothing".
       await stepGearMemoryRelaunched(page)
     }
     if (failures.length) await dumpArtifacts(page, 'gear-relaunch-FAIL')
