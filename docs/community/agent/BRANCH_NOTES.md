@@ -2156,13 +2156,17 @@ Laws
   node with no item of its own whose EVERY parent is a plain item node (its drops: the loots `lootAfterKill` or a
   shared NPC put after it), each `held` or `done`, one at least held -> done, why `loot`, the panel's "Done: you
   already have X and Y" (real names, `questItemShownName`). It overrules `settles` for these kills only: elsewhere a
-  held plain item still does not cover the step under it (a trade). NOT for a trigger kill (`questKillTriggers`: the
-  node's `spawns`, questSpawn.ts's parser; the pack has no other trigger mark and no kill step saying it triggers or
-  updates anything else) nor a kill with no drop after it (the kill is the point): those need the log or a tick. A
-  kill yielding its own item (Kill Brother Hayle) is that item's node and was already `held` (unchanged, and no such
-  node spawns anything today). All readers (overlay Next and "first:", panel status, Next tiles) read node state, so
-  nothing else changed. Measured 2026-12-05: 8 kill nodes on 7 pages take it; Cleric Epic Quest's Shmendrik (spawns A
-  Spirit of Flame, whose crown is the drop) is the one held back as a trigger.
+  held plain item still does not cover the step under it (a trade). A TRIGGER KILL (`questKillTriggers`: the node's
+  `spawns`, questSpawn.ts's parser; the pack has no other trigger mark and no kill step saying it triggers or updates
+  anything else) takes it only when EVERY drop after it is one the graph ties to an NPC it spawns (the drop node's
+  `from`, `questSameNpc`): the spawned NPC died, so the kill happened (coordinator's call 2026-12-05); the panel says
+  "Done: you have Damaged Goblin Crown, which drops from A Spirit of Flame" (evidence `npc`, `count`). Otherwise a
+  trigger kill, and a kill with no drop after it (the kill is the point), need the log or a tick. A kill yielding its
+  own item (Kill Brother Hayle) is that item's node and was already `held` (unchanged, and no such node spawns anything
+  today). All readers (overlay Next and "first:", panel status, Next tiles) read node state, so nothing else changed.
+  Measured 2026-12-05: 8 kill nodes on 7 pages take it as loot kills, and Cleric Epic Quest's Shmendrik (spawns A
+  Spirit of Flame, the crown's dropper; the crown's graph need is 3) as a trigger kill; no trigger kill in the pack has
+  a drop after it from anyone else.
 - Cost (measured shape, 2026-12-05): `useQuestEvidence` reads `progression` through `useHeldModule` at most
   every 15 s (`KILLS_HOLD_MS`): the snapshot is 0.6-3.2 MB and its cursor moves on every experience, loot,
   kill and witnessed death line. The index is kept on the kill columns' identity (a clock tick copies the

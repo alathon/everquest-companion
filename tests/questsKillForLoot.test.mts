@@ -2,9 +2,11 @@
 // the real thing is the LOOT from that item. For instance i had the dark reaver from a long time ago and i didn't kill
 // anything recently. if the point of a kill is for a loot, and they already have the loot, mark it complete, no?
 // Exception would be if it required a kill to trigger something"). shared/quests/questState.ts `lootKillVerdict`,
-// `questKillTriggers`. The rule on small graphs, then on the shipped data: The Torrid Corruptor in the owner's state
-// (no kill row: the drops held), the overlay's Next and its "first:" tags, the step panel's status, and a trigger kill
-// (Cleric Epic Quest: "Kill Shmendrik Lavawalker to spawn A Spirit of Flame") that still needs the log.
+// `questKillTriggers`. A trigger kill is done the same way only by a drop the graph ties to the NPC it spawns
+// (coordinator's call, 2026-12-05: the spawned NPC died, so the kill happened). The rule on small graphs, then on the
+// shipped data: The Torrid Corruptor in the owner's state (no kill row: the drops held), the overlay's Next and its
+// "first:" tags, the step panel's status, and Cleric Epic Quest's trigger kill ("Kill Shmendrik Lavawalker to spawn A
+// Spirit of Flame", whose Damaged Goblin Crown A Spirit of Flame drops).
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -31,7 +33,8 @@ const evidence = (held: Record<string, number>, o: { handIns?: QuestHandInEviden
   ...(o.handIns === undefined ? {} : { handIns: o.handIns })
 })
 
-// One kill, two drops each handed to its own NPC; a trigger kill whose spawn drops the head; a kill that is the point.
+// One kill, two drops each handed to its own NPC; a trigger kill whose spawn drops the crown; a trigger kill whose drop
+// the graph ties to no NPC; a kill that is the point.
 const Q = 'Loot Kills'
 const steps = [
   step({ id: 'kill', part: 'A', kind: 'kill', text: 'Kill the Ogre Chief', npc: 'Ogre Chief' }),
@@ -42,12 +45,16 @@ const steps = [
   step({ id: 'shm', part: 'B', kind: 'kill', text: 'Kill the Warden to spawn A Fire Spirit', npc: 'Warden' }),
   step({ id: 'crown', part: 'B', kind: 'loot', text: 'Loot Spirit Crown from A Fire Spirit', npc: 'A Fire Spirit', receives: ['Spirit Crown'] }),
   step({ id: 'point', part: 'C', kind: 'kill', text: 'Kill the Rat King', npc: 'Rat King' }),
-  step({ id: 'final', part: 'D', kind: 'give', text: 'Give both charms, the crown to Cy', npc: 'Cy', gives: [{ item: 'Tusk Charm' }, { item: 'Belt Charm' }, { item: 'Spirit Crown' }], receives: ['Reward'] })
+  step({ id: 'keeper', part: 'E', kind: 'kill', text: 'Kill the Keeper to spawn A Ghost', npc: 'Keeper' }),
+  step({ id: 'key', part: 'E', kind: 'loot', text: 'Loot Old Key', receives: ['Old Key'] }),
+  step({ id: 'ghost', part: 'E', kind: 'give', text: 'Give the Old Key to A Ghost', npc: 'A Ghost', gives: [{ item: 'Old Key' }], receives: ['Ghost Charm'] }),
+  step({ id: 'final', part: 'D', kind: 'give', text: 'Give the charms, the crown to Cy', npc: 'Cy', gives: [{ item: 'Tusk Charm' }, { item: 'Belt Charm' }, { item: 'Spirit Crown' }, { item: 'Ghost Charm' }], receives: ['Reward'] })
 ]
 const q = entry(Q, { giver: 'Cy', rewards: [{ name: 'Reward' }] })
 const KILL = `s:${Q}:kill`
 const TRIGGER = `s:${Q}:shm`
 const POINT = `s:${Q}:point`
+const UNTIED = `s:${Q}:keeper`
 
 function graph(ev: QuestEvidence, ticks: Record<string, boolean> = {}): QuestGraph {
   return buildQuestGraph({ quests: [q], catalog: (p) => (p === Q ? q : undefined), details: { [Q]: detailWith(steps) }, items: {}, npcs: {}, evidence: ev, progress: { ticks, plan: [], pins: [] }, options: { countKey: questCountKey } })
@@ -60,6 +67,10 @@ test('the fixture: the loot kill feeds both drops, the trigger kill spawns the c
   assert.ok(questKillTriggers(must(g.byKey, TRIGGER)))
   assert.ok(!questKillTriggers(must(g.byKey, KILL)))
   assert.ok(!must(g.byKey, POINT).parents.some((p) => must(g.byKey, p).kind === 'item'))
+  assert.equal(must(g.byKey, 'i:spirit crown').from, 'A Fire Spirit', 'the graph ties the crown to the spawned NPC')
+  assert.deepEqual(must(g.byKey, UNTIED).spawns, ['A Ghost'])
+  assert.deepEqual(must(g.byKey, UNTIED).parents, ['i:old key'])
+  assert.equal(must(g.byKey, 'i:old key').from, undefined, 'the Old Key is tied to no NPC')
 })
 
 test('every drop held, no kill in the log: the kill is done, and the panel says what you have', () => {
@@ -89,16 +100,26 @@ test("the log's kill speaks first when there is one; a hand mark of not done sti
   assert.equal(must(graph(evidence({ 'ogre tusk': 1, 'ogre belt': 1 }), { [`${Q}|${KILL}`]: false }).byKey, KILL).state, 'todo')
 })
 
-test('the exception: a kill that triggers a spawn stays to do with its loot held, until the log shows the kill', () => {
+test('a trigger kill: a held drop of the NPC it spawns marks it done, and the panel names that NPC', () => {
+  assert.equal(must(graph(evidence({})).byKey, TRIGGER).state, 'todo')
   const held = must(graph(evidence({ 'spirit crown': 1 })).byKey, TRIGGER)
+  assert.equal(held.state, 'done')
+  assert.equal(held.why, 'loot')
+  assert.deepEqual(questNodeLog(held, undefined), { tone: 'ok', text: 'Done: you have Spirit Crown, which drops from A Fire Spirit' })
+  const ev = evidence({ 'spirit crown': 1 }, { kills: { killTs: [9], killCredit: [0], killName: [0], killNames: ['Warden'] } })
+  assert.equal(must(graph(ev).byKey, TRIGGER).why, 'kill', "the log's kill still speaks first")
+})
+
+test('the exception: a trigger kill whose drop the graph ties to no spawned NPC stays to do, until the log shows the kill', () => {
+  const held = must(graph(evidence({ 'old key': 1 })).byKey, UNTIED)
   assert.equal(held.state, 'todo')
   assert.equal(questNodeLog(held, undefined).tone, 'dim')
-  const ev = evidence({ 'spirit crown': 1 }, { kills: { killTs: [9], killCredit: [0], killName: [0], killNames: ['Warden'] } })
-  assert.equal(must(graph(ev).byKey, TRIGGER).why, 'kill')
+  const ev = evidence({ 'old key': 1 }, { kills: { killTs: [9], killCredit: [0], killName: [0], killNames: ['Keeper'] } })
+  assert.equal(must(graph(ev).byKey, UNTIED).why, 'kill')
 })
 
 test('a kill that is the point (no drop after it) is never done by what you hold', () => {
-  const all = evidence({ 'ogre tusk': 1, 'ogre belt': 1, 'spirit crown': 1, 'tusk charm': 1, 'belt charm': 1 })
+  const all = evidence({ 'ogre tusk': 1, 'ogre belt': 1, 'spirit crown': 1, 'old key': 1, 'tusk charm': 1, 'belt charm': 1, 'ghost charm': 1 })
   assert.equal(must(graph(all).byKey, POINT).state, 'todo')
 })
 
@@ -153,35 +174,48 @@ test("The Torrid Corruptor: the overlay's Next and its \"first:\" tags agree wit
 })
 
 test('a trigger kill on the shipped data: Cleric Epic Quest, "Kill Shmendrik Lavawalker to spawn A Spirit of Flame", the crown held', () => {
-  const g = real('Cleric Epic Quest', { 'damaged goblin crown': 1 })
-  const shm = node(g, (n) => n.kind === 'kill' && n.npc === 'Shmendrik Lavawalker', 'Kill Shmendrik Lavawalker')
-  assert.deepEqual(shm.spawns, ['A Spirit of Flame'])
-  assert.equal(shm.state, 'todo', 'it triggers the spawn: the log must show the kill')
-  assert.match(questFocusStatus(shm, { byKey: g.byKey, standings: {} }).text, /^(?!Done)/)
+  const shmOf = (g: QuestGraph) => node(g, (n) => n.kind === 'kill' && n.npc === 'Shmendrik Lavawalker', 'Kill Shmendrik Lavawalker')
+  const none = real('Cleric Epic Quest', {})
+  assert.deepEqual(shmOf(none).spawns, ['A Spirit of Flame'])
+  assert.equal(shmOf(none).state, 'todo', 'no crown, no kill row: still to do')
+  const crown = node(none, (n) => n.item === 'Damaged Goblin Crown', 'the crown')
+  assert.equal(crown.from, 'A Spirit of Flame', 'the graph ties the crown to the NPC the kill spawns')
+  assert.ok(crown.need > 1, 'the crown is needed more than once: the held rule wants it at its need')
+  assert.equal(shmOf(real('Cleric Epic Quest', { 'damaged goblin crown': crown.need - 1 })).state, 'todo', 'short of its need: still to do')
+  const g = real('Cleric Epic Quest', { 'damaged goblin crown': crown.need })
+  const shm = shmOf(g)
+  assert.equal(shm.state, 'done')
+  assert.equal(questNodeLog(shm, undefined).text, 'Done: you have Damaged Goblin Crown, which drops from A Spirit of Flame')
+  assert.equal(questFocusStatus(shm, { byKey: g.byKey, standings: {} }).text, 'Done')
 })
 
-test('the pack: every kill for its loot is done once its drops are held; every trigger kill is not', () => {
-  const loot: string[] = []
-  const triggers: string[] = []
-  for (const quest of CAT.values()) {
-    if (!FULL.details[quest.page]?.steps?.length) continue
-    const g0 = real(quest.page, {})
-    for (const k of g0.nodes) {
-      const parents = k.parents.map((p) => must(g0.byKey, p))
-      if (k.kind !== 'kill' || k.item !== undefined || parents.length === 0 || !parents.every((p) => p.kind === 'item' && p.item !== undefined)) continue
-      // a loot of two heads is one node yielding both: hold each
-      const held = Object.fromEntries(parents.flatMap((p) => [p.item ?? '', ...(p.yields ?? [])].map((i) => [questCountKey(i), p.need])))
-      const after = must(real(quest.page, held).byKey, k.key)
-      const name = `${quest.page}: ${k.text ?? k.key}`
-      if (questKillTriggers(k)) {
-        triggers.push(name)
-        assert.equal(after.state, 'todo', name)
-      } else {
-        loot.push(name)
-        assert.equal(after.state, 'done', name)
-      }
-    }
-  }
-  for (const page of ['The Torrid Corruptor: Kill Lord Grimrot', "Miner's Cap: Smash Cleaner VII", 'Drosco the Zombie (good): Find Drosco']) assert.ok(loot.some((x) => x.startsWith(page)), page)
-  assert.ok(triggers.some((x) => x.startsWith('Cleric Epic Quest: Kill Shmendrik Lavawalker')), triggers.join(' | '))
+type KillClass = 'loot' | 'tied' | 'trigger'
+
+/** A kill node with no item of its own whose every parent is a plain item (its drops): which rule it falls under. */
+function killClass(k: QuestGraphNode, parents: readonly QuestGraphNode[]): KillClass | undefined {
+  if (k.kind !== 'kill' || k.item !== undefined || parents.length === 0 || !parents.every((p) => p.kind === 'item' && p.item !== undefined)) return undefined
+  if (!questKillTriggers(k)) return 'loot'
+  return parents.every((p) => (k.spawns ?? []).some((s) => s.toLowerCase() === p.from?.toLowerCase())) ? 'tied' : 'trigger'
+}
+
+/** Every such kill of a quest, with its state once each of its drops is held at its need. */
+function killsWithDropsHeld(page: string): { name: string; cls: KillClass; state: string }[] {
+  const g0 = real(page, {})
+  return g0.nodes.flatMap((k) => {
+    const parents = k.parents.map((p) => must(g0.byKey, p))
+    const cls = killClass(k, parents)
+    if (cls === undefined) return []
+    // a loot of two heads is one node yielding both: hold each
+    const held = Object.fromEntries(parents.flatMap((p) => [p.item ?? '', ...(p.yields ?? [])].map((i) => [questCountKey(i), p.need])))
+    return [{ name: `${page}: ${k.text ?? k.key}`, cls, state: must(real(page, held).byKey, k.key).state }]
+  })
+}
+
+test('the pack: every kill for its loot is done once its drops are held; a trigger kill only by its spawned NPC drops', () => {
+  const all = [...CAT.values()].filter((q) => (FULL.details[q.page]?.steps?.length ?? 0) > 0).flatMap((q) => killsWithDropsHeld(q.page))
+  for (const k of all) assert.equal(k.state, k.cls === 'trigger' ? 'todo' : 'done', `${k.cls}: ${k.name}`)
+  const named = (cls: KillClass): string[] => all.filter((k) => k.cls === cls).map((k) => k.name)
+  for (const page of ['The Torrid Corruptor: Kill Lord Grimrot', "Miner's Cap: Smash Cleaner VII", 'Drosco the Zombie (good): Find Drosco']) assert.ok(named('loot').some((x) => x.startsWith(page)), page)
+  assert.ok(named('tied').some((x) => x.startsWith('Cleric Epic Quest: Kill Shmendrik Lavawalker')), named('tied').join(' | '))
+  assert.deepEqual(named('trigger'), [], 'no trigger kill in the pack has a drop after it from anyone but the NPC it spawns')
 })

@@ -37,7 +37,8 @@ export interface QuestNodeEvidence {
   count?: number
   standing?: string
   /** a held parent's item that covers this step (source 'held'); a kill's: the item looted from the corpse; a read
-   *  step's item (why 'read'); a kill for its loot (why 'loot'): the drops held, "X and Y" */
+   *  step's item (why 'read'); a kill for its loot (why 'loot'): the drops held, "X and Y" (a trigger kill's: with the
+   *  NPC it spawns that drops them in `npc`, and how many in `count`) */
   item?: string
   /** a hand-in: the faction lines its trade printed (turnins.rs `factions`) */
   factions?: readonly QuestLogFaction[]

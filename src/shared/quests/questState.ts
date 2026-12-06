@@ -16,6 +16,7 @@ import { questItemShownName } from './questItemCard'
 import { rewardProvesQuest } from './questItemTags'
 import { questConFor, questConMeets, questConWord, questGateNpcs } from './questFactionCon'
 import { standingFor, standingPointsFor } from './questPageView'
+import { questSameNpc } from './questSpawn'
 import { questNodeReads } from './questStepRole'
 import { nodeTickOf, questTickKey } from './questProgressStore'
 import type { QuestEvidence, QuestHandInEvidence, QuestItemIndex, QuestItemNeed } from './types'
@@ -196,20 +197,31 @@ export const questKillTriggers = (n: Pick<QuestGraphNode, 'kind' | 'spawns'>): b
  * The kill yields nothing itself and every parent is a plain item the graph puts after it, its drops (Kill Lord
  * Grimrot -> Pestilence Scythe + Burning Soul of the Pestilent), each held at its need or already used (done), one at
  * least held (all used is `parentVerdict`'s). This overrules `settles` for these kills only (a held plain item does not
- * cover the step under it elsewhere: it could have come from a trade). Not a kill that triggers something
- * (`questKillTriggers`), nor a kill with no drop after it (the kill is the point): those still need the log's kill or
- * corpse (`killVerdict`) or a tick. A kill yielding its own item is that item's node: `heldVerdict` reads it held.
+ * cover the step under it elsewhere: it could have come from a trade). A kill with no drop after it (the kill is the
+ * point) still needs the log's kill or corpse (`killVerdict`) or a tick. A kill yielding its own item is that item's
+ * node: `heldVerdict` reads it held.
+ *
+ * A TRIGGER KILL (`questKillTriggers`) is done this way only when every drop after it is one the graph ties to an NPC it
+ * spawns (the drop's `from`): the spawned NPC died, so the kill that spawns it happened (coordinator's call 2026-12-05,
+ * Cleric Epic Quest: Damaged Goblin Crown from A Spirit of Flame, spawned by killing Shmendrik Lavawalker). The panel
+ * then names that NPC. Otherwise it still needs the log.
  */
 export function lootKillVerdict(
   n: Pick<QuestGraphNode, 'kind' | 'item' | 'spawns'>,
-  parents: readonly Pick<QuestGraphNode, 'kind' | 'item' | 'state'>[],
+  parents: readonly Pick<QuestGraphNode, 'kind' | 'item' | 'state' | 'from'>[],
   items: QuestItemIndex = {}
 ): Verdict | undefined {
-  if (n.kind !== 'kill' || n.item !== undefined || parents.length === 0 || questKillTriggers(n)) return undefined
+  if (n.kind !== 'kill' || n.item !== undefined || parents.length === 0) return undefined
   if (!parents.every((p) => p.kind === 'item' && p.item !== undefined && (p.state === 'held' || p.state === 'done'))) return undefined
+  const spawned = questKillTriggers(n) ? (n.spawns ?? []) : undefined
+  const droppers = spawned === undefined ? [] : parents.map((p) => spawned.find((s) => questSameNpc(p.from, s)))
+  if (droppers.some((d) => d === undefined)) return undefined
+  const held = parents.flatMap((p, i) => (p.state === 'held' && p.item !== undefined ? [{ item: p.item, npc: droppers[i] }] : []))
+  if (held.length === 0) return undefined
   // each drop by its real name, as the panel names items (questItemShownName)
-  const have = parents.flatMap((p) => (p.state === 'held' && p.item !== undefined ? [questItemShownName(p.item, items[p.item])] : []))
-  return have.length === 0 ? undefined : { state: 'done', why: 'loot', evidence: { item: have.join(' and ') } }
+  const item = held.map((h) => questItemShownName(h.item, items[h.item])).join(' and ')
+  const npc = [...new Set(held.flatMap((h) => (h.npc === undefined ? [] : [h.npc])))].join(' and ')
+  return { state: 'done', why: 'loot', evidence: { item, ...(npc === '' ? {} : { npc, count: held.length }) } }
 }
 
 const settles = (p: QuestGraphNode): boolean => p.state === 'done' || (p.state === 'held' && p.kind !== 'item')
