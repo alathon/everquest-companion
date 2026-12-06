@@ -12,8 +12,7 @@ import { CONSIDER_FACTION_RUNGS } from '../considerFaction'
 import { mobKey } from '../mobKey'
 import type { QuestGraphNode, QuestNodeEvidence, QuestNodeState, QuestNodeWhy } from './questGraphTypes'
 import { rewardProvesQuest } from './questItemTags'
-import { questConFor, questConMeets, questConWord, questGateNpcs } from './questFactionCon'
-import { standingFor, standingPointsFor } from './questPageView'
+import { questGateEvidence, questGateNpcs, questGateReading, type QuestGateReading } from './questFactionCon'
 import { questNodeReads } from './questStepRole'
 import { nodeTickOf, questTickKey } from './questProgressStore'
 import type { QuestEvidence, QuestHandInEvidence, QuestItemIndex, QuestItemNeed } from './types'
@@ -57,34 +56,21 @@ interface Verdict {
   evidence?: QuestNodeEvidence
 }
 
-/**
- * The faction a gate needs, as the player stands with it now (undefined when the dump says nothing).
- * The same lookup as the marks, the panel and the overlay (`standingFor`: join key, then the alias
- * table and spelling squash), so a node's state never disagrees with its mark.
- */
-export function standingOf(faction: string | undefined, ctx: StateCtx): string | undefined {
-  return standingFor(ctx.evidence.standings, faction)
+/** A gate's reading (questFactionCon.ts `questGateReading`, THE rule): the node's state and its "You:" line read it. */
+export function gateReading(n: QuestGraphNode, parents: readonly QuestGraphNode[], ctx: StateCtx): QuestGateReading {
+  return questGateReading(n, questGateNpcs(n, parents), ctx.evidence)
 }
 
 /**
- * A gate: the newest /con of its NPC decides it when there is one (the game's own tier, after race, class,
- * deity and illusion: at or above the need it is met, below it is not, whatever the points say); else the
- * export's points, read as an estimate (met by points = likely, questFactionCon.ts). Owner, 2026-12-04.
+ * A gate: the newest /con of its NPC decides it when there is one taken since the faction last moved (the game's own
+ * tier, after race, class, deity and illusion: at or above the need it is met, below it is not, whatever the points
+ * say); else the export's points, read as an estimate (met by points = likely). Owner, 2026-12-04 and 2026-12-05.
  */
 function gateVerdict(n: QuestGraphNode, parents: readonly QuestGraphNode[], ctx: StateCtx): Verdict | undefined {
-  const mine = standingOf(n.faction, ctx)
-  const need = standingRank(n.standing)
-  const points = standingPointsFor(ctx.evidence.standingPoints, n.faction)
-  const con = questConFor(ctx.evidence.cons, questGateNpcs(n, parents))
-  const facts = { ...(points === undefined ? {} : { points }), ...(con === undefined ? {} : { con }) }
-  if (need < 0) return undefined
-  if (con !== undefined) {
-    const evidence = { standing: questConWord(con), source: 'con', npc: con.npc, ts: con.ts, ...facts }
-    return questConMeets(con, n.standing) ? { state: 'met', why: 'standing', evidence } : { state: 'todo', evidence }
-  }
-  const evidence = { ...(mine === undefined ? {} : { standing: mine }), source: 'faction', ...facts }
-  if (standingRank(mine) < need) return { state: 'todo', evidence }
-  return { state: 'met', why: 'standing', evidence }
+  if (standingRank(n.standing) < 0) return undefined
+  const r = gateReading(n, parents, ctx)
+  const evidence = questGateEvidence(r)
+  return r.state === 'met' ? { state: 'met', why: 'standing', evidence } : { state: 'todo', evidence }
 }
 
 /** The newest "Start over" of the quests whose own steps carry the node (0 = never). */

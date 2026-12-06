@@ -2644,6 +2644,20 @@ Traps
   race/deity)"); the note is `QUEST_FACTION_NOTE` (questFactionCon.ts). Trap: the ring holds 50 NPCs, so
   an old con can fall out; the illusion worn is not tracked (a con is read as printed). Trap: the graph
   reuse check compares `standingPoints` and `cons` by identity (questGraphReuse.ts); keep them kept slots.
+- ONE READING PER GATE (owner 2026-12-05, "why are these faction items not auto checked?", branch
+  `faction-node-met-1205`): `questGateReading` (questFactionCon.ts) is the rule; `gateVerdict` (state),
+  the node's third line (`questGateYouLine`: "You: Ally" or "Your /con: Dubious", via `TextCtx.gateYou`),
+  the Factions panel's rows (`questGateReadingOf(evidence, graph)`: the row's gate node decides, ✓ when a
+  /con, a tick or a finished step makes it sure) and the marks (`gateNeedState`: a met or done gate is met)
+  read it. Never look a gate's standing up a second way. Two limits on the /con: it counts only for its
+  NPC's OWN faction (`questGateNpcs` drops a parent whose step data names another: `questNpcFaction`, the
+  receipt's biggest raise, else the kill's biggest loss; the final hand-in hangs over every "do first" gate,
+  so Luxio Nulsis's Dismal Rage con once read Heretics and Bloodsabers), and only until a trade moves that
+  faction (`questFactionMovedAt` over `evidence.handIns`' faction lines, cap lines too; a con at or before
+  it is `oldCon`, said as "<faction> moved since: /con again"). Trap: kills move faction too and are not
+  read here (no per-faction last-move time in the evidence); after a con, a faction raised by kills keeps
+  the con until the player cons again. Trap: `questNpcFaction` ignores `from: 'log'` hits (pinned after the
+  states settle), or the line and the state would read different NPCs.
 
 ## Quests tab data (plan D19; DATA_REFRESH.md "The quest pack")
 

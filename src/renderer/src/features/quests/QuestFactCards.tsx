@@ -24,8 +24,8 @@ import { useQuestMarkColors } from './questMarkColors'
 import { QuestFoldCard } from './QuestFoldCard'
 import type { QuestEntry } from '@shared/types'
 import type { QuestDetail, QuestDetailIndex } from '@shared/quests/types'
-import { QUEST_RECEIPT_TOP, factionSearchName, questFactionsPanel, questMetNeedsLine, questRelatedNpcs, questRelatedZones, standingPointsFor, type QuestGateRow, type QuestReceiptRow } from '@shared/quests/questPageView'
-import { QUEST_FACTION_NOTE, questPointsWords } from '@shared/quests/questFactionCon'
+import { QUEST_RECEIPT_TOP, factionSearchName, questFactionsPanel, questMetNeedsLine, questRelatedNpcs, questRelatedZones, type QuestGateRow, type QuestReceiptRow } from '@shared/quests/questPageView'
+import { QUEST_FACTION_NOTE, questGateReadingOf } from '@shared/quests/questFactionCon'
 import { FactionLink } from '../../lib/factionLink'
 import type { QuestTabData } from './questData'
 import { zoneBandFor, type QuestLinks } from './questPlaces'
@@ -61,12 +61,12 @@ export function QuestFactionName({ name, standings }: { name: string; standings:
   return <FactionLink name={name} openAs={factionSearchName(standings, name)} />
 }
 
-/** One need on its own line: the mark (≈ likely met by points, ✗ not met, ? unknown), the faction, the standing,
- *  the player's, and on a plan which quest and step asks it. */
-function GateLine({ row, standings, points, where, testId = 'quests-gate' }: { row: QuestGateRow; standings: Readonly<Record<string, string>>; points?: Readonly<Record<string, number>>; where?: string | undefined; testId?: string }): JSX.Element {
+/** One need on its own line: the mark (✓ met by a /con or a tick, ≈ likely met by points, ✗ not met, ? unknown), the
+ *  faction, the standing, the player's side as the gate reads it, and on a plan which quest and step asks it. */
+function GateLine({ row, standings, where, testId = 'quests-gate' }: { row: QuestGateRow; standings: Readonly<Record<string, string>>; where?: string | undefined; testId?: string }): JSX.Element {
   // met by the export's points is likely, not confirmed: race, class, deity and illusion move the tier (2026-12-04)
-  const mark = row.met === null ? '?' : row.met ? '≈' : '✗'
-  const color = row.met === null ? 'text.secondary' : row.met ? 'info.main' : 'warning.main'
+  const mark = row.met === null ? '?' : row.met ? (row.sure === true ? '✓' : '≈') : '✗'
+  const color = row.met === null ? 'text.secondary' : row.met ? (row.sure === true ? 'success.main' : 'info.main') : 'warning.main'
   return (
     <Typography variant="body2" data-testid={testId} data-met={row.met === null ? 'unknown' : String(row.met)} title={row.gate.text} sx={{ fontSize: 13 }}>
       <Box component="span" sx={{ color, fontWeight: 700, mr: 0.75 }}>
@@ -74,7 +74,7 @@ function GateLine({ row, standings, points, where, testId = 'quests-gate' }: { r
       </Box>
       {row.gate.faction === undefined ? 'Faction' : <QuestFactionName name={row.gate.faction} standings={standings} />} <b>{row.gate.standing}</b>{' '}
       <Box component="span" sx={dim}>
-        (you: {questPointsWords(standingPointsFor(points, row.gate.faction), row.have)})
+        ({row.you})
       </Box>
       {where !== undefined && where !== '' && (
         <Box component="span" sx={dim}>
@@ -151,10 +151,10 @@ function UnpinnedLines({ graph, quests, details, ignored }: { graph: QuestGraph 
 /** The needs already met, as one quiet line ("and 2 met") whose hover names each with the player's standing, so
  *  it is plain they were checked (owner, 2026-12-03: "don't show things we need that we already meet"; 2026-12-05:
  *  "lets try it your way"). */
-function MetNeeds({ met, listed, points }: { met: readonly QuestGateRow[]; listed: number; points: Readonly<Record<string, number>> | undefined }): JSX.Element | null {
+function MetNeeds({ met, listed }: { met: readonly QuestGateRow[]; listed: number }): JSX.Element | null {
   const words = questMetNeedsLine(met.length, listed)
   if (words === '') return null
-  const hover = met.map((g) => `${g.gate.faction ?? 'Faction'} ${g.gate.standing} (you: ${questPointsWords(standingPointsFor(points, g.gate.faction), g.have)})`)
+  const hover = met.map((g) => `${g.gate.faction ?? 'Faction'} ${g.gate.standing} (${g.you})`)
   return (
     <Tooltip
       title={
@@ -207,13 +207,15 @@ export interface QuestFactionsCardProps {
  * folded header (owner, 2026-12-02: needs "VERY obvious"). The quest page's run-on line it repeated is gone.
  */
 export function QuestFactionsCard({ quests, details, graph, plan = false, questName = (p) => p }: QuestFactionsCardProps): JSX.Element {
-  const { standings, standingPoints: points } = useQuestStepView().evidence
+  const evidence = useQuestStepView().evidence
+  const { standings } = evidence
   const dontCare = useDontCareFactions().keys
   const ignored = (f: string): boolean => isIgnored(dontCare, f)
-  const { receipt, gates, unmet, listed, met, summary } = questFactionsPanel(quests, details, standings, ignored)
+  // each need reads as its gate node on the graph reads (questFactionCon.ts, one rule): met, the player's side, sure
+  const { receipt, gates, unmet, listed, met, summary } = questFactionsPanel(quests, details, standings, { ignored, read: questGateReadingOf(evidence, graph) })
   const where = (row: QuestGateRow): string | undefined => (plan ? questGateWhere(graph, row.gate, questName) : undefined)
   const line = (g: QuestGateRow, testId?: string): JSX.Element => (
-    <GateLine key={`${g.gate.faction ?? ''}|${g.gate.standing}`} row={g} standings={standings} {...(points === undefined ? {} : { points })} where={where(g)} {...(testId === undefined ? {} : { testId })} />
+    <GateLine key={`${g.gate.faction ?? ''}|${g.gate.standing}`} row={g} standings={standings} where={where(g)} {...(testId === undefined ? {} : { testId })} />
   )
   const folded = unmet.length === 0 ? undefined : <Box sx={{ display: 'grid', gap: 0.25 }}>{unmet.map((g) => line(g, 'quest-faction-unmet'))}</Box>
   return (
@@ -241,7 +243,7 @@ export function QuestFactionsCard({ quests, details, graph, plan = false, questN
               Needs
             </Typography>
             {listed.map((g) => line(g))}
-            <MetNeeds met={met} listed={listed.length} points={points} />
+            <MetNeeds met={met} listed={listed.length} />
             <Typography variant="caption" component="div" data-testid="quests-faction-note" sx={{ ...dim, mt: 0.5 }}>
               ⓘ {QUEST_FACTION_NOTE}
             </Typography>
