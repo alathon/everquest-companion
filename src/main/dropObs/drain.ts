@@ -109,9 +109,37 @@ export const newStatusCache = (): StatusCache => ({ at: -Infinity, status: null 
 
 export type DrainOutcome = 'off' | 'stopped' | 'waiting' | 'no-data' | 'idle' | 'sent' | 'kept' | 'retry'
 
-/** The IDs already booked one way or the other. */
-export function bookedIds(state: ObsState): Set<string> {
-  return new Set([...state.delivered, ...Object.keys(state.kept)])
+/** A state's booked IDs as last counted: how many delivered and kept IDs the set holds. */
+interface BookedHeld {
+  delivered: string[]
+  deliveredSeen: number
+  kept: Record<string, KeptEvent>
+  keptSeen: number
+  ids: Set<string>
+}
+
+const bookedHeld = new WeakMap<ObsState, BookedHeld>()
+
+/**
+ * The IDs already booked one way or the other. Kept per state and topped up (2026-12-05: a fresh set
+ * of the owner's 69,000 delivered IDs on every drain step and status read cost about 30 ms): an ID is
+ * only ever added, `delivered` by a push (`bookReceipt`) and `kept` by a new key (`bookReceipt`,
+ * `fail`). A replaced array or object, or one that shrank, counts again from nothing. The set is
+ * read, never changed, by the caller.
+ */
+export function bookedIds(state: ObsState): ReadonlySet<string> {
+  const keptKeys = Object.keys(state.kept)
+  const held = bookedHeld.get(state)
+  if (held?.delivered === state.delivered && held.kept === state.kept && held.deliveredSeen <= state.delivered.length && held.keptSeen <= keptKeys.length) {
+    for (let i = held.deliveredSeen; i < state.delivered.length; i++) held.ids.add(state.delivered[i])
+    if (held.keptSeen < keptKeys.length) for (const id of keptKeys) held.ids.add(id)
+    held.deliveredSeen = state.delivered.length
+    held.keptSeen = keptKeys.length
+    return held.ids
+  }
+  const ids = new Set([...state.delivered, ...keptKeys])
+  bookedHeld.set(state, { delivered: state.delivered, deliveredSeen: state.delivered.length, kept: state.kept, keptSeen: keptKeys.length, ids })
+  return ids
 }
 
 /** The events not yet booked. */

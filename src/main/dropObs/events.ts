@@ -111,7 +111,7 @@ export const LIMITS = { name: 230, server: 80, catalogVersion: 120, clientVersio
 export const KILL_ID_PREFIX = 'eqck-'
 
 /** How far ahead of `now` a stamp may be (the wiki refuses more than five minutes ahead). */
-const FUTURE_SLACK_MS = 60_000
+export const FUTURE_SLACK_MS = 60_000
 
 const REWARD_CHEST = 'reward chest'
 
@@ -263,26 +263,46 @@ export function killEvent(row: KillRowIn, ctx: EventContext, occurrence: number)
   })
 }
 
+/** Identical rows already seen, by their facts: a row's `occurrence` (its place among them). */
+export type Occurrences = Map<string, number>
+
+/** The events of loot `rows[from..to)` in row order, onto `out`; `seen` holds the rows before
+ *  `from` and takes these. `obsEvents` and the drain's held build (eventCache.ts) both run this. */
+export function lootEventsInto(out: ObsEvent[], rows: readonly LootRowIn[], span: { from: number; to: number }, on: { ctx: EventContext; seen: Occurrences }): void {
+  for (let i = span.from; i < span.to; i++) {
+    const row = rows[i]
+    const same = JSON.stringify([row.ts, row.item, row.source ?? '', row.count ?? 1])
+    const occurrence = on.seen.get(same) ?? 0
+    on.seen.set(same, occurrence + 1)
+    const event = obsEvent(row, on.ctx, occurrence)
+    if (event !== null) out.push(event)
+  }
+}
+
+/** `lootEventsInto` for kills. */
+export function killEventsInto(out: ObsEvent[], kills: readonly KillRowIn[], span: { from: number; to: number }, on: { ctx: EventContext; seen: Occurrences }): void {
+  for (let i = span.from; i < span.to; i++) {
+    const row = kills[i]
+    const same = JSON.stringify([row.ts, row.npc])
+    const occurrence = on.seen.get(same) ?? 0
+    on.seen.set(same, occurrence + 1)
+    const event = killEvent(row, on.ctx, occurrence)
+    if (event !== null) out.push(event)
+  }
+}
+
+/** Newest first, ties by id: the loot events in row order, then the kills', sorted. */
+export function newestFirst(loot: readonly ObsEvent[], kills: readonly ObsEvent[]): ObsEvent[] {
+  return [...loot, ...kills].sort((a, b) => (a.observedAt === b.observedAt ? (a.id < b.id ? -1 : 1) : a.observedAt < b.observedAt ? 1 : -1))
+}
+
 /** Every sendable event in the loot rows and the kills, newest first (ties by id). */
 export function obsEvents(rows: readonly LootRowIn[], ctx: EventContext, kills: readonly KillRowIn[] = []): ObsEvent[] {
-  const seen = new Map<string, number>()
-  const out: ObsEvent[] = []
-  for (const row of rows) {
-    const same = JSON.stringify([row.ts, row.item, row.source ?? '', row.count ?? 1])
-    const occurrence = seen.get(same) ?? 0
-    seen.set(same, occurrence + 1)
-    const event = obsEvent(row, ctx, occurrence)
-    if (event !== null) out.push(event)
-  }
-  const seenKill = new Map<string, number>()
-  for (const row of kills) {
-    const same = JSON.stringify([row.ts, row.npc])
-    const occurrence = seenKill.get(same) ?? 0
-    seenKill.set(same, occurrence + 1)
-    const event = killEvent(row, ctx, occurrence)
-    if (event !== null) out.push(event)
-  }
-  return out.sort((a, b) => (a.observedAt === b.observedAt ? (a.id < b.id ? -1 : 1) : a.observedAt < b.observedAt ? 1 : -1))
+  const loot: ObsEvent[] = []
+  lootEventsInto(loot, rows, { from: 0, to: rows.length }, { ctx, seen: new Map() })
+  const killed: ObsEvent[] = []
+  killEventsInto(killed, kills, { from: 0, to: kills.length }, { ctx, seen: new Map() })
+  return newestFirst(loot, killed)
 }
 
 const bytesOf = (value: unknown): number => Buffer.byteLength(JSON.stringify(value), 'utf8')

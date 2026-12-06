@@ -747,7 +747,11 @@ requests, which name this repo.
    them red; make them describe this build's unsigned configuration and empty the list, so
    `npm test` is green on the trunk. DONE 2026-11-27 (branch fix-reds): the second option; the
    list is empty.
-10. **The publisher Windows shows.** `"author": "jmoyers"` in `package.json` is what Settings, Apps
+10. **The publisher Windows shows.** DECIDED 2026-12-05 (owner, seeing "jmoyers" on CE 0.1.64 in
+    Settings > Apps: "it needs to say Kaltinril on ours and not his name"): `"author": "Kaltinril"`.
+    Display only (no publisherName in the test build, appId, exe, folders and update feed untouched);
+    the copyright line keeps Josh Moyers (the licence requires it). It shows from the next install
+    or update. Was: `"author": "jmoyers"` in `package.json` is what Settings, Apps
     lists as the publisher. Options: leave it; name the project there (his copyright line stays
     either way; the licence requires it).
 11. **`site/`**, the landing page. It downloads the original's installer and is not published from
