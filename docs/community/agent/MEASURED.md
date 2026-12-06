@@ -279,8 +279,9 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
   formula the wiki carries unverified.
 - Ranged characters get an AA to fire at melee range; the planner scores Ranged STR and ATK at 0
   (owner ruling 2026-09-26).
-- Melee verbs: `slash` = 2H swing, `cleave` = extra 2H hits, `punch`/`claw` = H2H, `reave` = SK
-  auto-special, `kick` and `strike` = the monk special lines, `bash` = WAR bash.
+- Melee verbs: `slash` = 2H swing, `cleave` = extra 2H hits (a pet cleaves with any weapon, "Pet
+  melee"), `punch`/`claw` = H2H, `reave` = SK auto-special, `kick` and `strike` = the monk special
+  lines, `bash` = WAR bash.
 - Specials auto-fire. `You will now use X instead of Y while attacking` prints only on a manual
   change, and the choice can revert silently; `You have become better at <special>!` shows which
   one is firing.
@@ -1215,13 +1216,39 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
     1.55. A finishing blow prints only what the mob had left (`claws ... for 2`), so the tops and
     medians leave them out.
   - Whether a pet with ONE one-hand weapon swings a bare off hand is still not seen (the score says no).
-- **Cleave: an extra attack at the main hand's damage, not in the score.** The owner's pets `cleave`
-  (and `tries to cleave`) beside their weapon swings: with Fangol 6,147 cleave hits per 18,717 slash
-  hits (0.33, live log, Nov 20 to Dec 5), top 231 like the slashes; with the Wu fists 28 cleave hits
-  per about 90 main-hand hits (0.31), top 173 like the fists. So a cleave is worth one more main-hand
-  hit about a third of the time, which favours a big main hand: counted, Fangol's round would be
-  1.33 x (40 + 70.4) = 146.8 and the Wu pair's 1.33 x 80.7 + 0.55 x 80.7 = 151.7 (3% apart, not
-  the score's 13%). Seen from Oct 25 in the archive; earlier logs not checked.
+- **Cleave: every pet's, a main-hand hit about once every 4 rounds; in the score since 2026-12-05.**
+  Measured on the owner's log (Oct 6 to Dec 5, the live log and the two archives before it):
+  - Rate: 78,252 main-hand swings (`slashes`, hit or `tries to`) of pets holding Fangol carry 19,589
+    cleave swings at the same target, 0.25 a main-hand swing (Dec 01 to 05 alone 0.20 to 0.32 a day),
+    and 0.06 more at other mobs in front (up to 3, the wiki's Cleave). The score counts the 0.25.
+  - Timing: a cleave event (one pet, one second) comes about every 4 of the pet's rounds, not on a
+    clock: gap floor 7 s and mode 7 to 8 s on days the pet's rounds were 1.8 to 2.0 s, mode 9 to 10 s
+    on 2026-11-06 when they were 2.4 to 2.5 s. So haste speeds cleave like the rounds (the player
+    skill's 12 s timer does not apply). 1.34 swings at the target per event (double attack).
+  - Size: a cleave hit is a main-hand hit. Same targets, non-finishing hits: cleave mean 155.3 and
+    median 165 (14,894), slash mean 154.9 and median 165 (47,881), top rung 24% and 25%; cleave and
+    slash both land 65%.
+  - Any weapon, any pet: the two Wu fists (Dec 05 14:48 to 15:15) cleave on the fists' ladder (top
+    173), 26 events, 31 swings (26 at the target per about 112 main-hand swings, 0.23), 21 of 26
+    events one swing, so the off hand does not join. Other players' pets with one-hand pairs
+    (Zarartik `slashes` + `hits` + `strikes`, Vebn) or a piercer and biter (Kiber) cleave every 3.7
+    to 4.3 rounds, 1.5 to 1.7 swings per event. Every shaman spirit tier the owner ran cleaves. The
+    Pet Guide: every pet is a Warrior with "Block, Cleave, Parry, Dual Wield, Kick"; Warriors get
+    Cleave at level 5 (the score gives none below pet level 5, `petCleave`).
+  - Fangol against the two Wu fists on Garer (Frenzied Spirit X, pet 46). Same main-hand swings per
+    round (Wu 28 slashes in 19 rounds, 1.47; Fangol 1.45 to 1.50), round 2.18 s with the fists and
+    2.00 to 2.05 s with Fangol (89 and 203 rounds, inside the noise). A hit is bonus 11 + the
+    weapon's step x a roll rung 1 to 20 (Fangol step 11, top 231; Wu step 8.07, top 173), the rung
+    set by the mob, not the weapon, so a Fangol hit is 1.33 a Wu hit on any mob. Per main-hand swing:
+    Fangol 1 + 0.25 cleave, the Wu pair 1 + 0.57 off hand + 0.25 cleave, so the pair does 9% more
+    single-target melee (8% at the guide's 55%), 18% without cleave. Applied to each stretch's own
+    rolls (the Wu stretch, rung 17.0 and hit 81%; Garer with Fangol Dec 04 21:00 to Dec 05 00:30, rung
+    14.8 and 77%; Frenzied Spirit X pets Dec 01 to 03, rung 13.2 and 64%) the ratio is 1.09 every
+    time. Measured as played, finishing blows counted at the mean hit: the fists 284 a round, 7,800 a
+    minute of melee, on easy Karana mobs (3.2 minutes, 63 kills); Fangol the night before 265 a
+    round, 7,700 a minute, on harder mobs (6.9 minutes). The two are not the same mobs, so only the
+    normalised 9% compares them. Not counted anywhere: the +11 bonus (the score leaves it out, which
+    favours a big main hand by about 3%), procs, the pet's spells.
 - Method: `grep -E "\] <pet> (hits|slashes|punches|strikes|crushes|pierces|kicks|bashes) "` per name
   from `<pet> says, 'My leader is Drywrought.'`, damage values counted per name. A name can be a
   group mate's pet another day (Xabantik, 2026-11-19, `strikes` and `hits` beside `slashes`: not the
@@ -1229,3 +1256,19 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   `punches`, so a search for those found no fist swing; the owner's pet per day is also named by its
   `<pet> told you, 'Attacking <mob> Master.'` tells. Of 264 (day, pet) pairs of the owner's across
   every archive, only Garer on Dec 05 swings a fist.
+
+## Pet spells and mana (measured 2026-12-05 from the owner's logs, Aug 12 to Dec 5)
+
+- Method: combat minutes are runs of a pet's actions with gaps of 10 s or less; pets tied to their
+  owner by the app's own binding rules (`<pet> says, 'My leader is X.'`, the owner's pet buffs
+  landing on it).
+- Malkil's magician pets: the water pet casts Water Elemental Attack 7.2 a minute at a fixed 50
+  damage (2.4% of its damage); the earth pet about 11 casts a minute, about 6% of its damage (Earth
+  Elemental Attack is a root, no damage); air pets mostly cast nothing, and Air Elemental Attack is a
+  stun, no damage. Since Oct 21 spells are 0.5% of his pets' damage (melee 94.6%, procs 4.4%).
+- The owner's spirit pet: 5.5 casts a minute (Ice Spear 1.61, Envenomed Breath 1.19, Drowsy 1.19,
+  Sicken 0.45, Malaria 0.32); spells 5.8% of its damage now (melee 85.7%, Puma Maw procs 8.2%).
+- Mana: no out-of-mana line exists for pets; cast gaps do not grow late in long fights (Ice Spear
+  median 20, 21, 20 s); a full pool gives at most about 9% more casts in a first minute; at worst mana
+  is worth about 0 to 1% of a pet's damage for the whole pool. So mana stays out of every pet score
+  (weight 0, `petScore.ts`), now on the logs as well as the owner's word.

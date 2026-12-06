@@ -11,7 +11,7 @@ import { CLASS_ABBRS } from '../src/shared/classCombo'
 import { ownedGems, petExaltItems } from '../src/shared/pets/petExalt'
 import { placedOfItems, statsText, wornAdvice, wornGemRows, wornSpellNames, wornStats, wornValue, type WornContext } from '../src/shared/pets/petExaltWorn'
 import type { PetCandidate, PetPick } from '../src/shared/pets/petPlan'
-import { petBaseHit, petFamily, petTierAt } from '../src/shared/pets/petFacts'
+import { PET_CLEAVE_PER_SWING, petBaseHit, petFamily, petTierAt } from '../src/shared/pets/petFacts'
 
 interface Eff {
   name: string
@@ -56,7 +56,7 @@ const GEMS = ownedGems(CARRY, BY_KEY)
 
 const SHM = petFamily('shm')!
 const TIER = petTierAt(SHM, 50)
-const CTX = { baseHit: petBaseHit(TIER, 10), dw: (TIER.dw ?? 0) / 100 }
+const CTX = { baseHit: petBaseHit(TIER, 10), dw: (TIER.dw ?? 0) / 100, cleave: PET_CLEAVE_PER_SWING }
 const RULE = { pairs: [SHM.pair], mine: ['WAR', 'MNK', 'SHM'] as never[] }
 
 const fromCarry = (c: CarryRow, r: GearRow): PetCandidate => ({ id: `inv:${String(c.line)}`, label: c.name, row: r, where: c.location, onPet: false, worn: false, proc: null })
