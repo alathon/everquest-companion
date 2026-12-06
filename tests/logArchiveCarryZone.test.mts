@@ -11,7 +11,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { carryZoneIntoKills, firstZoneLine } from '../src/shared/logArchive/carryZone'
+import { carryZoneIntoKills, carryZoneIntoLoot, firstZoneLine, lootWithZone } from '../src/shared/logArchive/carryZone'
 import { mergeRespawn } from '../src/shared/logArchive/mergeRespawn'
 import { mergeModule } from '../src/shared/logArchive/mergeRules'
 import { killTotals, TIER_UNKNOWN, type KillsSnap, type KillTierRun } from '../src/shared/kills'
@@ -126,4 +126,37 @@ test('respawn: rows and candidates before the live first zone line join the zone
   assert.deepEqual(m?.rows.map((r) => [r.id, r.kills, r.samples, r.baseTs]), [['guk::a ghoul', 3, 1, 900]])
   assert.deepEqual(m?.recent.map((c) => [c.zone, c.kills, c.lastTs]), [['Guk', 2, 900]])
   assert.equal(mergeRespawn({ ...older, zone: '' }, newer)?.rows.length, 2, 'an archive that never zoned carries nothing')
+})
+
+// ── loot (2026-12-05, Malkil's log: 61 rows before the live log's first zone line) ──────────────
+
+const zones = (names: string[]): ProgressionSnap => progression({ zoneStart: names.map((_, i) => 10 + i), zoneEnd: names.map(() => 0), zoneName: names })
+
+test('loot carry: rows before a stretch\'s first zone line take the zone the stretch before it ended in, never its last loot row\'s', () => {
+  // A looted in Guk, then zoned to Befallen and looted nothing more; the cut came there.
+  const a = { loot: [{ ts: 1, item: 'Bone Chips', source: 'a ghoul', zone: 'The Ruins of Old Guk' }], progression: zones(['The Ruins of Old Guk', 'Befallen']) }
+  const carried = carryZoneIntoLoot([a])
+  assert.equal(carried.endZone, 'Befallen')
+  assert.equal(carried.archived[0], a.loot, 'nothing in A moves: the same array back')
+  const live = [{ ts: 5, item: 'Rusty Dagger', source: 'a skeleton' }, { ts: 9, item: 'Bone Chips', source: 'a skeleton', zone: 'Najena' }]
+  assert.deepEqual(lootWithZone(live, carried.endZone), [
+    { ts: 5, item: 'Rusty Dagger', source: 'a skeleton', zone: 'Befallen' },
+    { ts: 9, item: 'Bone Chips', source: 'a skeleton', zone: 'Najena' }
+  ])
+  assert.equal(live[0].zone, undefined, 'inputs are not changed')
+})
+
+test('loot carry: every cut, an archive with no zone line passes its carried zone on, and nothing moves with no zone to give', () => {
+  const a = { loot: [], progression: zones(['Kedge Keep']) }
+  const b = { loot: [{ ts: 3, item: 'Shark Skin', source: 'a shark' }], progression: zones([]) }
+  const c = { loot: [{ ts: 7, item: 'Fresh Fish', source: 'a fish' }], progression: zones(['Befallen']) }
+  const carried = carryZoneIntoLoot([a, b, c])
+  assert.deepEqual(carried.archived[1], [{ ts: 3, item: 'Shark Skin', source: 'a shark', zone: 'Kedge Keep' }])
+  assert.deepEqual(carried.archived[2], [{ ts: 7, item: 'Fresh Fish', source: 'a fish', zone: 'Kedge Keep' }], 'C before its own first zone line')
+  assert.equal(carried.endZone, 'Befallen')
+  // No progression captured and no zone before: the rows stay zoneless, and an absent stretch stays absent.
+  const none = carryZoneIntoLoot([{ loot: [{ ts: 1, item: 'x' }], progression: undefined }, { loot: undefined, progression: undefined }])
+  assert.deepEqual(none, { archived: [[{ ts: 1, item: 'x' }], undefined], endZone: null })
+  const live = [{ ts: 2, item: 'y' }]
+  assert.equal(lootWithZone(live, null), live)
 })

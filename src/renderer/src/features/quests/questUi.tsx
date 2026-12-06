@@ -1,18 +1,19 @@
 // quests/questUi.tsx — the small pieces every Quests screen draws: the mini label on a list row, an
 // item's source tags, an item button (name, tags, hover card, click opens the side panel), a name
-// link (an NPC, a zone, a quest), and the quiet ↗ that opens a page on the wiki (owner, 2026-12-03:
-// "need optional wiki links"): a plain link the system browser opens (index.ts's window-open handler),
-// never a request of the app's own.
+// link (an NPC, a zone, a quest), the quiet ↗ that opens a page on the wiki (owner, 2026-12-03:
+// "need optional wiki links") and the "View <name> on wiki" text link (owner, 2026-12-05): plain links the
+// system browser opens (index.ts's window-open handler), never a request of the app's own.
 
 import type { JSX, ReactNode } from 'react'
-import { Box, ButtonBase, Typography } from '@mui/material'
+import { Box, ButtonBase, Link, Typography, type SxProps, type Theme } from '@mui/material'
 import type { QuestItemInfo } from '@shared/quests/types'
-import { questItemCardName } from '@shared/quests/questItemCard'
+import { questItemCardName, questItemShownName } from '@shared/quests/questItemCard'
 import { itemDisplayName } from '@shared/itemDisplayName'
 import { QUEST_ITEM_TAG_LABEL, questItemTags, type QuestItemTag } from '@shared/quests/questItemTags'
 import { wikiPageUrl } from '@shared/wiki'
-import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
+import { viewOnWikiLabel } from '@shared/quests/questWikiPage'
 import { CellLink } from '../../lib/CellLink'
+import { QuestItemCard } from './QuestItemText'
 
 export type MiniTone = 'epic' | 'lock' | 'plain'
 
@@ -90,6 +91,46 @@ function NoSourceLink({ href }: { href: string }): JSX.Element {
   )
 }
 
+/** The guide door of a quest (owner, 2026-12-05: "the button on the quest page needs to say "Read full Wiki
+ *  guide" and next to it "View on wiki""; were "Wiki guide" and "Wiki page ↗"). */
+export const QUEST_GUIDE_OPEN_LABEL = 'Read full Wiki guide'
+
+/** "View on wiki", or "View <name> on wiki" (owner, 2026-12-05, on the NPC panel: "lets add view <npc name> on
+ *  wiki link also"): THE text link to a page on eqlwiki.com, in every place the tab says it (the quest page's
+ *  header and foot, the guide's top, the NPC and item panels). A plain link the system browser opens (index.ts's
+ *  window-open handler); the app sends the wiki nothing. `page` is the page our data resolved
+ *  (shared/quests/questWikiPage.ts): nothing when there is none. `lead`: a " · " first, for a link inside a line. */
+export function QuestViewOnWiki({ page, name, testId, lead = false, sx }: { page: string | undefined; name?: string; testId: string; lead?: boolean; sx?: SxProps<Theme> }): JSX.Element | null {
+  const href = wikiPageUrl(page)
+  if (href === undefined) return null
+  return (
+    <>
+      {lead && ' · '}
+      <Link href={href} target="_blank" rel="noreferrer" color="secondary" data-testid={testId} sx={sx}>
+        {viewOnWikiLabel(name)}
+      </Link>
+    </>
+  )
+}
+
+/** "Read full Wiki guide · View on wiki", quiet links in the line they sit in (the quest page's header): the
+ *  first opens the guide in the side panel, the second the page in the browser. `lead`: a " · " first. */
+export function QuestWikiDoors({ onOpenGuide, wikiPage, testId, lead = false }: { onOpenGuide?: (() => void) | undefined; wikiPage?: string | undefined; testId: string; lead?: boolean }): JSX.Element {
+  return (
+    <>
+      {onOpenGuide !== undefined && (
+        <>
+          {lead && ' · '}
+          <Link component="button" type="button" color="secondary" onClick={onOpenGuide} title="Read the quest's wiki page beside the steps, credited to eqlwiki" data-testid={`${testId}-guide`} sx={{ fontSize: 'inherit', verticalAlign: 'baseline' }}>
+            {QUEST_GUIDE_OPEN_LABEL}
+          </Link>
+        </>
+      )}
+      <QuestViewOnWiki page={wikiPage} lead={lead || onOpenGuide !== undefined} testId={`${testId}-wiki`} />
+    </>
+  )
+}
+
 /** A quiet ↗ that opens `page` on eqlwiki.com: dim until hovered; nothing when there is no page. */
 export function QuestWikiLink({ page, what }: { page: string | undefined; what?: string }): JSX.Element | null {
   const href = wikiPageUrl(page)
@@ -145,11 +186,11 @@ function ItemButton({ name, count, info, fromThisQuest = false, onOpen, hide }: 
       data-testid="quests-item"
       sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, mr: 0.75, my: 0.25, textAlign: 'left', justifyContent: 'flex-start', borderRadius: 0.5, '&:hover .qname': { textDecoration: 'underline' } }}
     >
-      <KnownItemTooltip name={questItemCardName(name, info)} clickThrough>
+      <QuestItemCard item={name} info={info}>
         <Typography component="span" variant="body2" className="qname">
-          {itemDisplayName(name, count)}
+          {itemDisplayName(questItemShownName(name, info), count)}
         </Typography>
-      </KnownItemTooltip>
+      </QuestItemCard>
       {count !== undefined && count > 1 && (
         <Typography component="span" variant="caption" sx={{ color: 'text.secondary' }}>
           ×{count}

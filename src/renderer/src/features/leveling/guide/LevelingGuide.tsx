@@ -168,7 +168,7 @@ function SourceNote({ mine, log, days }: { mine: boolean; log: GuideLog; days: S
       <Typography variant="body2" sx={{ color: 'text.secondary' }} data-testid="guide-log-span">
         {log.since === null
           ? 'No experience lines in the selected scope yet.'
-          : `From your log ${spanWords(log, days)}: ${String(log.levelsMeasured)} levels measured, ${log.activeHours.toFixed(1)} active hours${log.levelsUnstated > 0 ? `, ${String(log.levelsUnstated)} levels not enough data (no experience line stated a percent)` : ''}. Archived logs are included.`}
+          : `From your log ${spanWords(log, days)}: ${String(log.levelsMeasured)} levels measured, ${log.activeHours.toFixed(1)} active hours${log.levelsUnstated > 0 ? `, ${String(log.levelsUnstated)} levels not enough data (no experience line stated a percent)` : ''}. Archived logs are included while Summarize and archive log (Preferences) is on.`}
       </Typography>
       {unknownBonus.lines > 0 && (
         <Typography variant="body2" sx={{ color: 'warning.main' }} data-testid="guide-unknown-event">

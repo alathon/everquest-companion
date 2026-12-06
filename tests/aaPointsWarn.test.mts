@@ -11,6 +11,8 @@ import {
   aaAlertAtOf,
   aaAlertCrossed,
   aaPointsCaptures,
+  aaPointsWarnFor,
+  aaPointsWarnKey,
   aaPointsWarnOf,
   aaUnspentOf
 } from '../src/shared/aaPointsWarn.ts'
@@ -58,6 +60,31 @@ test("the nav row's warning: nothing at 44, a nudge at 45, the cap at 50", () =>
     const words = tip.split(/\s+/).length
     assert.ok(words >= 7 && words <= 15, tip)
   }
+})
+
+test('at the cap only AA points stop: the logs show level experience going on (2026-12-05), so no tip says experience stops', () => {
+  for (const n of [45, 49, 50, 60]) {
+    const tip = aaPointsWarnOf(n)?.tip ?? ''
+    assert.match(tip, /AA points/)
+    assert.doesNotMatch(tip, /experience/i, tip)
+  }
+})
+
+test('THE SWITCH (owner, 2026-12-05: "it should be a toggle he can turn off ... only he knows that"): on shows the warning, off hides it at any count', () => {
+  assert.equal(aaPointsWarnFor(44, true), null)
+  assert.equal(aaPointsWarnFor(44, false), null)
+  assert.deepEqual([aaPointsWarnFor(45, true)?.state, aaPointsWarnFor(45, true)?.cap], ['warn', false])
+  assert.deepEqual([aaPointsWarnFor(50, true)?.state, aaPointsWarnFor(50, true)?.cap], ['warn', true])
+  // Off stays off at the cap: nothing turns it back on by itself.
+  for (const n of [45, 49, 50]) assert.equal(aaPointsWarnFor(n, false)?.state, 'off', String(n))
+  assert.match(aaPointsWarnFor(50, false)?.tip ?? '', /switched this warning off .* until you switch it back on/)
+  // The warning itself is the old rule, with nothing hidden by the app: amber 45-49, red 50.
+  assert.deepEqual(aaPointsWarnFor(47, true), { ...aaPointsWarnOf(47), state: 'warn' })
+})
+
+test('the switch is kept per character, one key each', () => {
+  assert.equal(aaPointsWarnKey('Drywrought'), 'eq.aa.unspentWarn.Drywrought')
+  assert.notEqual(aaPointsWarnKey('Drywrought'), aaPointsWarnKey('Malkil'))
 })
 
 test("the alert's N: 45 by default, a whole number from 1 to the cap", () => {

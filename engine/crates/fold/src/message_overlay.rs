@@ -31,8 +31,10 @@
 //! host locale and Node build. Rust's natural `Ord` on `&str` is UTF-8 bytewise, which is exactly
 //! codepoint order, so the comparator is the language's.
 
+use crate::jsfn::iso_utc;
 use crate::jsmap::JsMap;
-use crate::spell_facts::{message_matches_other_suffix, SpellFacts};
+use crate::landing_owners::landing_may_be;
+use crate::spell_facts::{message_matches_other_suffix, never_a_spell_message, SpellFacts};
 use eqlog::names::spell_canon_key;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -80,6 +82,7 @@ impl Verdict {
 }
 
 /// A pending cast the overlay may still associate messages with.
+#[derive(serde::Serialize, serde::Deserialize)]
 struct RecentCast {
     spell_key: String,
     spell_display: String,
@@ -89,17 +92,67 @@ struct RecentCast {
 /// Accumulated per-message association counts. `by_spell` is keyed by canonical spell key, and its
 /// insertion order is load-bearing: `verdict_for` reads the first entry unsorted and `aggregate`
 /// walks it.
-#[derive(Clone)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 struct MessageRecord {
     text: String,
-    role: &'static str,
+    #[serde(with = "crate::persist::static_str")]
+    role: crate::persist::Static,
     by_spell: JsMap<SpellCount>,
 }
 
-#[derive(Clone)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 struct SpellCount {
     display: String,
     count: i64,
+}
+
+/// One message of one bucket, borrowed: see [`MessageOverlayMiner::bucket_messages`].
+#[derive(Clone, Copy)]
+pub struct MessageView<'a> {
+    rec: &'a MessageRecord,
+}
+
+impl<'a> MessageView<'a> {
+    /// The message's text: its key within the bucket.
+    #[must_use]
+    pub fn text(&self) -> &'a str {
+        &self.rec.text
+    }
+
+    /// `'landing' | 'wearsOff'`.
+    #[must_use]
+    pub fn role(&self) -> &'static str {
+        self.rec.role
+    }
+
+    /// Every spell counted under it, `(canon key, display name, count)`, in insertion order.
+    pub fn spells(&self) -> impl Iterator<Item = (&'a str, &'a str, i64)> {
+        self.rec
+            .by_spell
+            .iter()
+            .map(|(key, s)| (key, s.display.as_str(), s.count))
+    }
+
+    /// The persisted form, spells by codepoint on the display name: the one shape
+    /// [`MessageOverlayMiner::register`] writes.
+    #[must_use]
+    pub fn counts(&self) -> OverlayMessageCounts {
+        let mut spells: Vec<OverlaySpellCount> = self
+            .rec
+            .by_spell
+            .values()
+            .map(|s| OverlaySpellCount {
+                spell: s.display.clone(),
+                count: s.count,
+            })
+            .collect();
+        spells.sort_by(|a, b| a.spell.as_str().cmp(b.spell.as_str()));
+        OverlayMessageCounts {
+            text: self.rec.text.clone(),
+            role: self.rec.role.to_owned(),
+            spells,
+        }
+    }
 }
 
 /// One message as `build()` publishes it. `wikiConflict` is omitted rather than null for all but
@@ -174,6 +227,7 @@ pub struct OverlayRegister {
 
 /// The mining accumulator + verdict derivation. Dependency-free and pure over its inputs, so it
 /// runs identically in a replay-only generator script and in the live module.
+#[derive(serde::Serialize, serde::Deserialize)]
 pub struct MessageOverlayMiner {
     /// sourceKey → (messageText → record). Insertion order is merge order then fold order, and
     /// every serialization sorts, so two runs over the same inputs produce identical output.
@@ -258,6 +312,20 @@ impl MessageOverlayMiner {
     /// one). True when a count moved, which is the only thing that can change a served verdict;
     /// `updatedAt` is read live by `build`, so it needs no announcement of its own.
     pub fn observe_message(&mut self, text: &str, ts: i64, role: &'static str) -> bool {
+        self.observe_line(text, ts, role, &[] as &[String])
+    }
+
+    /// [`MessageOverlayMiner::observe_message`] for a line the parser matched to catalog spells
+    /// (`catalog`, the event's candidates): it is the anchored cast's only when one of them is that
+    /// cast's spell ([`landing_may_be`], the landing gate's join), so a group-mate's `<mob> is rent
+    /// by a savage maw.` beside your nuke is never filed under the nuke.
+    pub fn observe_line<S: AsRef<str>>(
+        &mut self,
+        text: &str,
+        ts: i64,
+        role: &'static str,
+        catalog: &[S],
+    ) -> bool {
         self.expire(ts);
         if ts > self.last_observed_ts {
             self.last_observed_ts = ts;
@@ -270,6 +338,9 @@ impl MessageOverlayMiner {
             return false;
         }
         let cast = self.recent_casts.last().expect("non-empty");
+        if !landing_may_be(catalog, &cast.spell_display) {
+            return false;
+        }
         let (cast_key, cast_display) = (cast.spell_key.clone(), cast.spell_display.clone());
         let current = self.current.clone();
         let into = self.bucket(&current);
@@ -324,22 +395,7 @@ impl MessageOverlayMiner {
         for (key, bucket) in self.sources.iter() {
             let mut messages: Vec<OverlayMessageCounts> = bucket
                 .values()
-                .map(|rec| {
-                    let mut spells: Vec<OverlaySpellCount> = rec
-                        .by_spell
-                        .values()
-                        .map(|s| OverlaySpellCount {
-                            spell: s.display.clone(),
-                            count: s.count,
-                        })
-                        .collect();
-                    spells.sort_by(|a, b| a.spell.as_str().cmp(b.spell.as_str()));
-                    OverlayMessageCounts {
-                        text: rec.text.clone(),
-                        role: rec.role.to_owned(),
-                        spells,
-                    }
-                })
+                .map(|rec| MessageView { rec }.counts())
                 .collect();
             messages.sort_by(|a, b| a.text.as_str().cmp(b.text.as_str()));
             sources.push(OverlaySourceCounts {
@@ -353,11 +409,49 @@ impl MessageOverlayMiner {
         }
     }
 
+    /// Every bucket's key, in the register's own (insertion) order, the baseline's included.
+    pub fn bucket_keys(&self) -> impl Iterator<Item = &str> {
+        self.sources.keys()
+    }
+
+    /// One bucket's messages, borrowed, in insertion order: what [`MessageOverlayMiner::register`]
+    /// copies and sorts, for a reader that only needs to look (the state writer, which writes only
+    /// the messages that changed). `None` for a bucket never held.
+    ///
+    /// Insertion order is stable for a bucket's life: messages are only ever added to a bucket, and
+    /// a bucket is only ever replaced whole (`begin_source`).
+    pub fn bucket_messages(&self, key: &str) -> Option<impl Iterator<Item = MessageView<'_>>> {
+        self.sources
+            .get(key)
+            .map(|bucket| bucket.values().map(|rec| MessageView { rec }))
+    }
+
     /// All buckets summed into one accumulator — the view every verdict is derived from.
+    ///
+    /// A line that is never a spell message ([`never_a_spell_message`]) is left out here rather than
+    /// dropped from its bucket: the committed baseline and saved buckets mined before 2026-12-05
+    /// still hold some, and a bucket is only ever replaced whole (the state writer's premise).
+    ///
+    /// So is a count filed under a spell the catalog does not name for a line it names for others
+    /// (2026-12-06, [`landing_may_be`] over [`SpellFacts::message_owners`]): the rule the intake
+    /// applies to an event, here for the saved buckets and the baseline mined before it.
     fn aggregate(&self) -> Vec<MessageRecord> {
         let mut out: JsMap<MessageRecord> = JsMap::new();
         for bucket in self.sources.values() {
             for rec in bucket.values() {
+                if never_a_spell_message(&rec.text) {
+                    continue;
+                }
+                let owners = self.facts.message_owners(&rec.text, rec.role);
+                let counts: Vec<(String, i64)> = rec
+                    .by_spell
+                    .values()
+                    .filter(|s| landing_may_be(&owners, &s.display))
+                    .map(|s| (s.display.clone(), s.count))
+                    .collect();
+                if counts.is_empty() {
+                    continue;
+                }
                 if !out.contains_key(&rec.text) {
                     out.insert(
                         rec.text.clone(),
@@ -369,11 +463,6 @@ impl MessageOverlayMiner {
                     );
                 }
                 let agg = out.get_mut(&rec.text).expect("just inserted");
-                let counts: Vec<(String, i64)> = rec
-                    .by_spell
-                    .values()
-                    .map(|s| (s.display.clone(), s.count))
-                    .collect();
                 add_counts(agg, &counts);
             }
         }
@@ -507,40 +596,6 @@ fn add_counts(rec: &mut MessageRecord, spells: &[(String, i64)]) {
             ),
         }
     }
-}
-
-/// `new Date(ms).toISOString()` — UTC, always three fractional digits, always the `Z` suffix.
-///
-/// Written out rather than pulling in a date crate: this direction needs no zone database and no
-/// table, so twenty-four characters would not be worth a dependency.
-///
-/// The civil-from-days algorithm is Howard Hinnant's. Days are floored rather than truncated so a
-/// pre-epoch instant is still correct.
-fn iso_utc(ms: i64) -> String {
-    let days = ms.div_euclid(86_400_000);
-    let rem = ms.rem_euclid(86_400_000);
-    let (y, m, d) = civil_from_days(days);
-    let (h, min, s, milli) = (
-        rem / 3_600_000,
-        rem / 60_000 % 60,
-        rem / 1000 % 60,
-        rem % 1000,
-    );
-    format!("{y:04}-{m:02}-{d:02}T{h:02}:{min:02}:{s:02}.{milli:03}Z")
-}
-
-/// Days since 1970-01-01 → (year, month, day), Gregorian.
-fn civil_from_days(z: i64) -> (i64, i64, i64) {
-    let z = z + 719_468;
-    let era = z.div_euclid(146_097);
-    let doe = z.rem_euclid(146_097);
-    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
-    let y = yoe + era * 400;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let d = doy - (153 * mp + 2) / 5 + 1;
-    let m = if mp < 10 { mp + 3 } else { mp - 9 };
-    (if m <= 2 { y + 1 } else { y }, m, d)
 }
 
 // The committed baseline, `include_str!`d by `eqlog`: one copy of the file in the repo and in the

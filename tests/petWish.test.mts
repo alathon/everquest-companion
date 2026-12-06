@@ -13,7 +13,7 @@ const row = (name: string, slots: string[], classes: string[], stats: Record<str
 const owned = (r: GearRow): PetCandidate => ({ id: r.name, label: r.name, row: r, where: 'Bank 1, slot 1', onPet: false, worn: false, proc: null })
 
 const rule = { pairs: [['WAR', 'BST']] as never[], mine: ['WAR', 'SHM'] as never[] }
-const ctx = { baseHit: 40, dw: 0.55, casts: true }
+const ctx = { baseHit: 40, dw: 0.55, cleave: 0.25 }
 const STR_BELT = row('Strong Belt', ['WAIST'], ['WAR'], { STR: 10 })
 const BIG_BELT: PetWishSource = { ...row('Giant Belt', ['WAIST'], ['WAR'], { STR: 30 }), dropMobs: ['a giant'], dropZones: ['Rathe Mountains'] }
 const SMALL_BELT = row('Weak Belt', ['WAIST'], ['WAR'], { STR: 5 })
@@ -50,6 +50,7 @@ test('the kept check: the newer of the stored one and the log\'s wins', () => {
   assert.equal(newerPetGear(a, b), b)
   assert.equal(newerPetGear(b, a), b)
   assert.equal(newerPetGear(b, null), b)
+  assert.equal(newerPetGear(b, { ...b, items: [...b.items] }), b, 'the same check: the stored copy, so its identity holds across snapshots')
 })
 
 test('no pet picked: the rule falls back to WAR, every summoned pet being a Warrior', () => {

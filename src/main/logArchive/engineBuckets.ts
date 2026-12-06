@@ -12,13 +12,13 @@
 // those lines would count twice, once in the copy and once in the next fold of the fresh log. So the
 // bucket is READ at the archive, after the capture and before the log is moved, and kept beside the
 // segment as `<id>.buckets.json`. It is not written into the engine's files then, because the engine
-// rewrites its whole store every minute and drops a key it was not seeded with. The next launch puts
+// owns them while it runs, and a whole write of its store drops a key it was not seeded with. The next launch puts
 // it in before the engine is told where its files are (`placeArchivedBuckets`), once: a key that is
 // already there is left as it is.
 //
 // THE FILE MUST BE THIS ATTACH'S WRITE. A file written by an earlier attach can still hold an older
 // log's lines under this character. `settle` waits, before the capture, for the engine's next write
-// of either file, at most 65 s: the engine writes on every 60th beat and the first write of an
+// of either file (or its journal), at most 65 s: the engine writes on every 60th beat and the first write of an
 // attach always lands, so when neither file changes in that time, a write beat passed with nothing
 // new to say and the files already hold this attach's buckets. A second archive of one character in
 // one run keeps nothing, because the attach still running holds both logs' lines.
@@ -31,19 +31,26 @@
 //
 // THE FORMAT IS THE CREATOR'S. Only the two versions below are touched; a file of any other version,
 // or one that does not parse, is left alone. Writes are temp + fsync + rename (`writeFileDurable`).
+//
+// AND EACH FILE MAY HAVE A JOURNAL BESIDE IT (2026-12-05, `dataServer/stateJournal.ts`): the engine
+// appends what changed instead of rewriting the whole file every minute. Every read here goes
+// through `readEngineState`, which applies it; a write here (before the engine attaches) writes the
+// amended file whole and takes the journal away, since the file now says what it said.
 
 import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import type { SegmentState } from '../../shared/logArchive/segment'
+import { dropJournal, journalPath, LEDGER_SHAPE, OVERLAY_SHAPE, readEngineState, type StateShape } from '../dataServer/stateJournal'
 import { writeFileDurable } from '../telemetry/durableWrite'
 import { segmentPath } from './segmentStore'
 
 /** The two files, the version of each this build knows (`resist/store.ts RESIST_LEDGER_VERSION`,
- *  `data/overlayPersistence.ts OVERLAY_REGISTER_VERSION`), and where a bucket keeps its counts. */
-export const ENGINE_FILES = [
-  { name: 'resist-ledger.json', version: 3, counts: 'rows' },
-  { name: 'message-overlay.json', version: 2, counts: 'messages' }
-] as const
+ *  `data/overlayPersistence.ts OVERLAY_REGISTER_VERSION`), where a bucket keeps its counts, and
+ *  the shape its journal is replayed in (`dataServer/stateJournal.ts`). */
+export const ENGINE_FILES: readonly { name: string; version: number; counts: 'rows' | 'messages'; shape: StateShape }[] = [
+  { name: 'resist-ledger.json', version: 3, counts: 'rows', shape: LEDGER_SHAPE },
+  { name: 'message-overlay.json', version: 2, counts: 'messages', shape: OVERLAY_SHAPE }
+]
 
 const SUFFIX = '.buckets.json'
 
@@ -77,19 +84,17 @@ function stashPath(dir: string, segmentId: string): string {
   return segmentPath(dir, segmentId).replace(/\.segment\.json$/, SUFFIX)
 }
 
-function readEngineFile(path: string): EngineFile | null {
-  try {
-    const f = JSON.parse(readFileSync(path, 'utf8')) as Partial<EngineFile>
-    return typeof f.version === 'number' && Array.isArray(f.sources) ? (f as EngineFile) : null
-  } catch {
-    return null
-  }
+/** The file amended by its journal, only when it parses and is the version this build knows. */
+function knownFile(userData: string, f: (typeof ENGINE_FILES)[number]): EngineFile | null {
+  const read = readEngineState(join(userData, f.name), f.shape)
+  return read !== null && read.doc.version === f.version ? read.doc : null
 }
 
-/** The file, only when it parses and is the version this build knows. */
-function knownFile(userData: string, f: (typeof ENGINE_FILES)[number]): EngineFile | null {
-  const file = readEngineFile(join(userData, f.name))
-  return file !== null && file.version === f.version ? file : null
+/** Write one engine file whole, and take its journal away: the file says what the journal did. */
+function writeEngineFile(userData: string, f: (typeof ENGINE_FILES)[number], file: EngineFile): void {
+  const path = join(userData, f.name)
+  writeFileDurable(userData, path, JSON.stringify(file))
+  dropJournal(path)
 }
 
 /** The character's non-empty bucket from each file this build can read. */
@@ -125,8 +130,10 @@ const WAIT: WaitDeps = {
 /** Wait for the engine's next write of either file, up to `limitMs`. True when one was seen. */
 export async function waitForEngineWrite(userData: string, deps: WaitDeps = WAIT, limitMs = 65_000): Promise<boolean> {
   const start = deps.now()
+  // A write is the whole file or a record appended to its journal.
+  const paths = ENGINE_FILES.flatMap((f) => [join(userData, f.name), journalPath(join(userData, f.name))])
   for (;;) {
-    if (ENGINE_FILES.some((f) => (deps.mtime(join(userData, f.name)) ?? -Infinity) > start)) {
+    if (paths.some((p) => (deps.mtime(p) ?? -Infinity) > start)) {
       // The two files are written one after the other on the same beat.
       await deps.sleep(500)
       return true
@@ -198,7 +205,7 @@ function readStash(dir: string, name: string): BucketStash | null {
 function editFile(userData: string, f: (typeof ENGINE_FILES)[number], edit: (file: EngineFile) => boolean): boolean {
   const file = knownFile(userData, f)
   if (file === null || !edit(file)) return false
-  writeFileDurable(userData, join(userData, f.name), JSON.stringify(file))
+  writeEngineFile(userData, f, file)
   return true
 }
 
@@ -239,7 +246,7 @@ class EngineFiles {
   flush(): void {
     for (const f of ENGINE_FILES) {
       const e = this.loaded.get(f.name)
-      if (e?.changed === true && e.file !== null) writeFileDurable(this.userData, join(this.userData, f.name), JSON.stringify(e.file))
+      if (e?.changed === true && e.file !== null) writeEngineFile(this.userData, f, e.file)
     }
   }
 }

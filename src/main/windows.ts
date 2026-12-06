@@ -21,6 +21,9 @@
 
 import { BrowserWindow, shell } from 'electron'
 import { join } from 'path'
+// The logo (scripts/gen-icon.mts) as an .ico PATH: Windows takes the frame the title, Alt+Tab and the
+// taskbar each need. A packaged exe carries the same file; this also gives the dev app the mark.
+import appIconAsset from '../../build/icon.ico?asset'
 import { IPC } from '../shared/ipc'
 // The mouse's Back button (JOS-201). Its own module, and never installed per-overlay — the
 // scope argument (window-scoped, focused-only, no forward, no global hook) lives in its header.
@@ -392,6 +395,7 @@ export function createMainWindow(): void {
     // backgroundColor + min sizes + bounds so the rest of the window UX is intact.
     frame: false,
     title: 'EQ Legends Companion CE',
+    icon: appIconAsset,
     backgroundColor: '#0f1115',
     webPreferences: {
       ...WEB_PREFERENCES(join(__dirname, '../preload/index.js')),
@@ -1110,9 +1114,10 @@ export function setOverlaysHidden(hidden: boolean): void {
 
 // ---- the CURSOR RING window ----
 //
-// A fourth population of one: transparent, click-through, always-on-top, sized to the EQ window,
-// containing a single <div> that follows the pointer (renderer: src/renderer/cursor.html +
-// src/renderer/src/overlay/cursorRing.ts).
+// A fourth population of one: transparent, click-through, always-on-top, containing a single <div>
+// that follows the pointer (renderer: src/renderer/cursor.html + src/renderer/src/overlay/cursorRing.ts).
+// Since 2026-12-05 it has two shapes (shared/cursorRingFollow.ts): a ring-sized square that main
+// moves with the pointer (the shape alone), or the EQ window's own rectangle (crosshair or trail on).
 //
 // It is built HERE, from the same `WEB_PREFERENCES()` every other window uses, for the reason
 // stated at the top of that function: a window created somewhere else with its own idea of
@@ -1154,7 +1159,8 @@ export function isCursorRingOpen(): boolean {
 }
 
 /**
- * Create the ring window at `bounds` (the EQ window's rectangle) if it does not already exist.
+ * Create the ring window at `bounds` (the EQ window's rectangle, or the follow square inside it) if
+ * it does not already exist.
  * Idempotent: an existing window is simply re-bounded, so the presence watcher can call this on
  * every transition without tracking whether it already did.
  */
@@ -1177,8 +1183,8 @@ export function createCursorRingWindow(bounds: ScreenRect): void {
     focusable: false,
     skipTaskbar: true,
     type: 'toolbar',
-    // NEVER OPAQUE, whatever the JOS-40 compatibility switch says: this window is sized to the
-    // WHOLE EverQuest window and holds one small circle. Opaque, it would not be a cursor aid,
+    // NEVER OPAQUE, whatever the JOS-40 compatibility switch says: this window can be sized to the
+    // WHOLE EverQuest window and holds one small circle (and even the follow square is mostly glow). Opaque, it would not be a cursor aid,
     // it would be a lid over the game. A user on a driver that cannot composite transparency
     // turns the ring off; there is no solid version of it to offer.
     backgroundColor: TRANSPARENT_OVERLAY_BG,
@@ -1232,8 +1238,11 @@ export function createCursorRingWindow(bounds: ScreenRect): void {
   }
 }
 
-/** Move/resize the ring window onto the EQ window. Called ONLY when the bounds actually
- *  changed — a setBounds per cursor sample would be a window-manager round trip at 125 Hz. */
+/** Move/resize the ring window. Covering the game, called only when the EQ window moved. Following
+ *  the pointer (shared/cursorRingFollow.ts), this IS the move, at most the player's "Moves per
+ *  second" (60 by default): one window-manager round trip for a ring-sized window, where a covering
+ *  window paid a renderer frame and a GPU frame of the whole game-sized surface (presenceEffects.ts
+ *  rule 4 has the measurement). */
 export function setCursorRingBounds(bounds: ScreenRect): void {
   const w = cursorRingWindow
   if (!w || w.isDestroyed() || sameRect(w.getBounds(), bounds)) return

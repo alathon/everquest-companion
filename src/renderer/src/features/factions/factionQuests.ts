@@ -23,7 +23,8 @@
 // A REPEATABLE TURN-IN COMES FIRST (owner, 2026-11-21: "why can't we somehow show that?"): it is the
 // easy route to max. Where the page names the one step that repeats (The Painting's four ales to
 // Palatos Kynarn), the row for a faction that step moves shows THAT step: its NPC, its cost, its
-// receipt. A faction only a later step moves keeps the whole-quest row, unmarked.
+// receipt. A faction only a later step moves keeps the whole-quest row, unmarked. With the player's items in hand
+// the panel re-ranks this order once more (factionRepeatRank.ts: a repeat they can do NOW leads, 2026-12-05).
 //
 // ZONE IS A STRING FOR NOW: the app has no zone deep link (appRouting reaches mobs, loot, quests,
 // levels — not maps), so the start zone renders as text. The day Maps grows a focus payload, the
@@ -146,14 +147,15 @@ function toRef(q: QuestEntry, amount: number | undefined): FactionQuestRef {
   return ref
 }
 
-/** The row for the one step that repeats: its NPC, cost and receipt, none of the later steps'. */
+/** The row for the one step that repeats: its NPC, cost and receipt, none of the later steps'. A step that is the
+ *  page's only receipt (`wholeQuest`) is the whole quest, so the quest's rewards are its own. */
 function stepRef(q: QuestEntry, step: QuestRepeatStep, amount: number | undefined): FactionQuestRef {
   return {
     name: q.name,
     page: q.page,
     giver: step.giver,
     items: step.items,
-    rewards: [],
+    rewards: step.wholeQuest === true ? (q.rewards ?? []).map((r) => r.name) : [],
     hits: receiptOf(step.factions),
     repeatable: true,
     stepOfPage: q.startZone === undefined ? {} : { startZone: q.startZone },
@@ -182,7 +184,7 @@ function byPayout(a: FactionQuestRef, b: FactionQuestRef): number {
 }
 
 /** A repeat whose receipt is its own. A merged receipt is no sure route, so it keeps its payout rank. */
-const repeatsSurely = (r: FactionQuestRef): boolean => r.repeatable === true && r.repeatMixed !== true
+export const repeatsSurely = (r: FactionQuestRef): boolean => r.repeatable === true && r.repeatMixed !== true
 
 /** A faction's raises: what can surely be repeated first, then by payout. */
 function byRepeatThenPayout(a: FactionQuestRef, b: FactionQuestRef): number {

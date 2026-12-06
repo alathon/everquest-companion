@@ -9,7 +9,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import React, { createElement } from 'react'
+import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import {
   epicFilterWarnings,
@@ -35,6 +35,7 @@ import { killDrop } from '../scripts/sources/questItemPack'
 import { loadQuestPack } from '../src/shared/quests/questPackCodec'
 import { QuestSellWarningsPanel } from '../src/renderer/src/features/quests/QuestPlanSellWarnings'
 import { entry, step } from './questsGraphFixtures.mts'
+import { withReactGlobal } from './reactGlobal.mts'
 
 const NECRO = 'Necromancer Epic Quest'
 const WAR = 'Warrior Epic Quest'
@@ -199,12 +200,7 @@ test("the table: one row per epic with its classes and kept count; an epic's ite
 })
 
 test('the Sell box shows the epic half alone, with each epic named; nothing at all with nothing to warn', (t) => {
-  const before = Object.getOwnPropertyDescriptor(globalThis, 'React')
-  Object.defineProperty(globalThis, 'React', { configurable: true, value: React })
-  t.after(() => {
-    if (before) Object.defineProperty(globalThis, 'React', before)
-    else Reflect.deleteProperty(globalThis, 'React')
-  })
+  withReactGlobal(t)
   const render = (epicWarnings: { item: string; pages: string[] }[]): string =>
     renderToStaticMarkup(createElement(QuestSellWarningsPanel, { skippedRows: 0, warnings: [], epicWarnings, refresh: () => undefined, onOpenItem: () => undefined, onOpenQuest: () => undefined, questName: (p) => p }))
   assert.equal(render([]), '')

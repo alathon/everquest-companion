@@ -8,15 +8,23 @@
 // send nothing. The session's cookies live in this object's memory and nowhere else; the password
 // goes in a POST body and is never logged, thrown or written.
 //
-// Every request names the fork (WIKI_UA), is spaced at least a second from the one before it, and is
-// counted in this machine's wiki ledger under `drop observations` (wikiUsage.ts). tests/wikiTraffic
-// pins this file as the one door to `action=eozobservations`.
+// Every request names the fork (WIKI_UA), is spaced at least a second from the one before it, carries
+// `maxlag=5` (MediaWiki's courtesy for background clients: the wiki refuses the request while its
+// database lags more than 5 s, rather than straining to serve it; the scrapers send it too,
+// scripts/sources/wikiApi.ts), and is counted in this machine's wiki ledger under `drop observations`
+// (wikiUsage.ts). A `maxlag` refusal is no answer about the batch: it is uncertain, so the drain backs
+// off (the server's Retry-After when longer) and resends the batch exactly. tests/wikiTraffic pins
+// this file as the one door to `action=eozobservations`.
 
 import { WIKI_API } from '../wikiClient'
 import { recordAppWikiCall, WIKI_UA } from '../wikiUsage'
 import type { ObservationBatch } from './events'
 
 export const FEATURE = 'drop observations'
+
+/** Seconds of database lag past which the wiki is asked to refuse rather than serve (MediaWiki's
+ *  `maxlag`, listed by the wiki's `action=paraminfo modules=main`, read 2026-12-05). */
+export const MAXLAG_S = 5
 
 export type FetchLike = (url: string, init: { method: 'GET' | 'POST'; headers: Record<string, string>; body?: string; signal?: AbortSignal }) => Promise<Response>
 
@@ -83,10 +91,10 @@ export interface ObsClient {
   /** The account signed in on this session, or null. */
   account(): Account | null
   status(): Promise<StatusReply>
-  submit(batch: ObservationBatch): Promise<SubmitReply>
-  /** When the newest request left (epoch ms; -Infinity before the first). The drain paces batches
-   *  from the moment a submit went out, not from when its answer came back. */
-  lastRequestAt(): number
+  /** `onSend` is called the moment each POST of it leaves (a stale token's one retry too), before
+   *  the request: the drain paces batches from that moment, not from when the answer came back, and
+   *  saves it, so a restart keeps the spacing even when the answer was lost with the app. */
+  submit(batch: ObservationBatch, onSend?: (at: number) => void): Promise<SubmitReply>
   /** Drop the session: cookies, token and account. */
   forget(): void
 }
@@ -165,11 +173,17 @@ export function createObsClient(opts: ObsClientOptions): ObsClient {
   let csrf: string | null = null
   let who: Account | null = null
 
-  async function send(method: 'GET' | 'POST', params: Record<string, string>): Promise<Json> {
+  /** Wait a second after the last request, then mark this one gone (and tell `onSend` when). */
+  async function takeTurn(onSend?: (at: number) => void): Promise<void> {
     const wait = lastAt + spacing - now()
     if (wait > 0) await sleep(wait)
     lastAt = now()
-    const query = new URLSearchParams({ ...params, format: 'json', formatversion: '2' }).toString()
+    onSend?.(lastAt)
+  }
+
+  async function send(method: 'GET' | 'POST', params: Record<string, string>, onSend?: (at: number) => void): Promise<Json> {
+    await takeTurn(onSend)
+    const query = new URLSearchParams({ ...params, format: 'json', formatversion: '2', maxlag: String(MAXLAG_S) }).toString()
     const url = method === 'GET' ? `${WIKI_API}?${query}` : WIKI_API
     const headers: Record<string, string> = { 'User-Agent': WIKI_UA }
     if (jar.size > 0) headers.Cookie = [...jar].map(([k, v]) => `${k}=${v}`).join('; ')
@@ -196,6 +210,8 @@ export function createObsClient(opts: ObsClientOptions): ObsClient {
       throw new WikiUncertain(`eqc-not-json-${String(res.status)}`)
     }
     const err = apiError(body)
+    // The database lags: nothing was done, try again later (not a refusal of this request).
+    if (err?.code === 'maxlag') throw new WikiUncertain('maxlag', retryAfter(res))
     if (err !== null) throw new WikiRefusal(err.code, err.info)
     return body
   }
@@ -208,12 +224,12 @@ export function createObsClient(opts: ObsClientOptions): ObsClient {
   }
 
   /** A CSRF-protected POST as the signed-in account; a stale token is refreshed once. */
-  async function write(params: Record<string, string>): Promise<Json> {
+  async function write(params: Record<string, string>, onSend?: (at: number) => void): Promise<Json> {
     if (who === null) throw new WikiRefusal('eoz-login', 'not signed in')
     for (let attempt = 0; ; attempt++) {
       csrf ??= await token('csrf')
       try {
-        return await send('POST', { ...params, token: csrf, assert: 'user', assertuser: who.name })
+        return await send('POST', { ...params, token: csrf, assert: 'user', assertuser: who.name }, onSend)
       } catch (e) {
         if (!(e instanceof WikiRefusal) || e.code !== 'badtoken' || attempt > 0) throw e
         csrf = null
@@ -247,8 +263,8 @@ export function createObsClient(opts: ObsClientOptions): ObsClient {
     return { enabled: r.enabled === true, available: r.available === true, account, limits: asLimits(r.limits) }
   }
 
-  async function submit(batch: ObservationBatch): Promise<SubmitReply> {
-    const body = await write({ action: 'eozobservations', operation: 'submit', batch: JSON.stringify(batch) })
+  async function submit(batch: ObservationBatch, onSend?: (at: number) => void): Promise<SubmitReply> {
+    const body = await write({ action: 'eozobservations', operation: 'submit', batch: JSON.stringify(batch) }, onSend)
     const reply = asSubmitReply(body)
     if (reply === null) throw new WikiUncertain('eqc-bad-receipt')
     return reply
@@ -259,7 +275,6 @@ export function createObsClient(opts: ObsClientOptions): ObsClient {
     account: () => who,
     status,
     submit,
-    lastRequestAt: () => lastAt,
     forget: () => {
       jar.clear()
       csrf = null

@@ -12,9 +12,12 @@
 // USED: a name the table has, seen in the player's own lines (`You activate X.`, `You begin casting
 // X II.`, the reuse timer, a toggle switched off, an interrupted combat ability, `(Finishing Blow)` on
 // their own hit; the engine's leveling_aa.rs), is held: at the rank a cast's numeral names, else at
-// least rank 1. Only an exact name counts: `Skull Bash` is a skill and matches no row.
+// least rank 1. Only an exact name counts: `Skull Bash` is a skill and matches no row. A name a spell
+// shares (`AA_SPELL_NAMES`) counts only as an activated AA's own rank (`aaUseCounts`).
 
 import { aaFold, aaLogMatch, type LogAa } from './aaLogMatch'
+import { aaActivation } from './aaLinks'
+import { AA_SPELL_NAMES } from './aaSpellNames'
 import type { AaTableRow } from './aaTable.generated'
 // A cycle with aaRanks.ts, which reads this module: both sides call each other only inside functions.
 import { aaRankCosts } from './aaRanks'
@@ -115,11 +118,25 @@ export function aaListRead(run: AaListRun, table: readonly AaTableRow[], keyOf: 
 }
 
 /**
- * Folded AA names that are also spell names (src/main/data/spells.json; a test pins the list). A cast
- * of one with no numeral is the spell (a Cleric's level-1 Divine Aura), not the AA: an AA's cast
- * carries its numeral (`Divine Aura I`, MEASURED.md).
+ * Folded AA names that are also spell names (shared/aaSpellNames.ts; a test pins the list to
+ * spells.json). A cast of one with no numeral is the spell (a Cleric's level-1 Divine Aura), not the
+ * AA: an AA's cast carries its numeral (`Divine Aura I`, MEASURED.md). A numeral is no proof either: a
+ * spell's numeral is its tier, II to X (Daybreak's spell ranks; the owner's log: `You begin casting
+ * Stoicism IV.`, another Shaman's `Stoicism VIII`), so `aaUseCounts` reads one only as an activated
+ * AA's own rank.
  */
-export const AA_SPELL_NAMES: ReadonlySet<string> = new Set(['divine aura', 'stoicism', 'rampage'])
+export { AA_SPELL_NAMES }
+
+/**
+ * Whether a use line's rank can be the AA's own. Always, for a name no spell shares. For one a spell
+ * shares: never for a passive AA (Stoicism is never cast, so every cast of it is the Shaman spell's;
+ * read as the AA, `Stoicism VI` made a sixth rank to buy, 2026-12-05), and never past the AA's rank
+ * count (`Divine Aura IV` is the Cleric spell's tier 4, not a rank of a one-rank AA).
+ */
+export function aaUseCounts(row: AaTableRow, rank: number): boolean {
+  if (!AA_SPELL_NAMES.has(aaFold(row.name))) return true
+  return aaActivation(row.text) !== null && rank <= row.ranks
+}
 
 /** By folded row name, the rank the player's own lines show them holding (at least 1; exact names only). */
 export function aaActivatedRows(acts: readonly AaActivation[], table: readonly AaTableRow[], keyOf: (row: AaTableRow) => string): Map<string, number> {
@@ -132,7 +149,7 @@ export function aaActivatedRows(acts: readonly AaActivation[], table: readonly A
   const out = new Map<string, number>()
   for (const row of table) {
     const rank = seen.get(aaFold(row.name)) ?? seen.get(aaFold(keyOf(row)))
-    if (rank !== undefined) out.set(aaFold(row.name), rank)
+    if (rank !== undefined && aaUseCounts(row, rank)) out.set(aaFold(row.name), rank)
   }
   return out
 }

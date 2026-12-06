@@ -177,8 +177,8 @@ function WayNote({ note }: { note: string | null }): JSX.Element | null {
   return note === null ? null : <CopyNote text={note} testId="quest-overlay-note" />
 }
 
-function FootLine({ text, testId }: { text: string; testId: string }): JSX.Element | null {
-  if (text === '') return null
+function FootLine({ text, testId }: { text: string | undefined; testId: string }): JSX.Element | null {
+  if (text === undefined || text === '') return null
   return (
     <div data-testid={testId} style={{ fontSize: 9.5, color: DIM, padding: '4px 4px 2px' }}>
       {text}
@@ -220,7 +220,7 @@ function QuestList(p: ListProps): JSX.Element {
         </div>
       )}
       {tree !== null ? (
-        <QuestTreeList lines={tree.lines} m={m} interactive={interactive} onTick={requestTick} onToggleQuest={p.onToggleQuest} onRevealQuest={p.onRevealQuest} onWay={p.onWay} />
+        <QuestTreeList lines={tree.lines} {...(tree.next === undefined ? {} : { next: tree.next })} m={m} interactive={interactive} onTick={requestTick} onToggleQuest={p.onToggleQuest} onRevealQuest={p.onRevealQuest} onWay={p.onWay} />
       ) : (
         view.groups.map((g) => (
           <div key={g.label} data-testid="quest-overlay-group" data-zone={g.zone ?? ''}>
@@ -351,6 +351,8 @@ export default function QuestOverlay(): JSX.Element {
         chrome={{ locked, hovering, dragRegion, noDrag, toggleLock, capture }}
       />
       {!locked && <QuestTools k={k} set={set} noDrag={noDrag} zoneKnown={zone !== undefined} />}
+      {/* the main window's word that the log's ticks are still coming: one quiet line, no tooltip */}
+      <FootLine text={payload.logNote} testId="quest-overlay-log-note" />
 
       <OverlayContent textScale={textScale} testId="quest-overlay-rows" locked={locked} capture={capture}>
         <QuestList payload={payload} view={view} tree={tree} sort={sort} focus={k.focus} here={here} m={m} interactive={!locked} onToggleQuest={onToggleQuest} onRevealQuest={onRevealQuest} onWay={way.copy} />

@@ -16,7 +16,7 @@ use crate::event::{Event, Kind};
 use crate::EqModule;
 use serde_json::{json, Value};
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct LogClockModule {
     last_ts: i64,
     seq: i64,
@@ -30,6 +30,8 @@ impl LogClockModule {
 }
 
 impl EqModule for LogClockModule {
+    crate::persist_state!(keep: [], shared: []);
+
     fn id(&self) -> &'static str {
         "logClock"
     }

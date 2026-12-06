@@ -22,7 +22,9 @@ import { mergeKills } from './mergeKills'
 import { mergeLeveling } from './mergeLeveling'
 import { mergeLoot } from './mergeLoot'
 import { mergeMet } from './mergeMet'
+import { mergeNpcTalk } from './mergeNpcTalk'
 import { mergeProgression } from './mergeProgression'
+import { mergeQuestReads } from './mergeQuestReads'
 import { mergeRespawn } from './mergeRespawn'
 import { mergeSkills } from './mergeSkills'
 import { mergeSpellRanks } from './mergeSpellRanks'
@@ -54,6 +56,8 @@ export const MERGE_RULES: Readonly<Record<string, MergeRule>> = {
   met: mergeMet,
   hails: mergeHails,
   crawlKills: mergeCrawlKills,
+  questReads: mergeQuestReads,
+  npcTalk: mergeNpcTalk,
   // No history of its own, only the present: zone, level and bind carry across a rotation (carryOver.ts).
   character: carryOverRule('character')
 }

@@ -1,30 +1,22 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Toelia Snuckery (\"Say I am the new dishwasher to Toelia Snuckery\")",
+    "a need on another step: step \"Obtain Torn Old Pouch\": needs drops Torn Old Pouch",
+    "where a handed item comes from: a step the rules lack: kill Chomper [Large Ruby] (\"Kill Chomper and loot the Large Ruby\")"
+  ],
   "models": [
     "haiku",
     "sonnet"
   ],
   "note": "The page tells it in bold prose lines: say dishwasher, pick up the pouch, hand it in, kill Chomper for the Large Ruby, hand it in; each hand-in has its own faction block. The parser dropped the talk, pick-up and kill steps and the factions.",
   "override": {
-    "steps": [
-      {
-        "id": "333cfec5",
-        "kind": "talk",
-        "npc": "Toelia Snuckery",
-        "order": 0,
-        "say": "I am the new dishwasher.",
-        "text": "Say I am the new dishwasher to Toelia Snuckery",
-        "zone": "Rivervale"
-      },
+    "stepFacts": [
       {
         "id": "f5a9fd63",
-        "kind": "get",
-        "order": 1,
         "receives": [
           "Torn Old Pouch"
-        ],
-        "text": "Obtain Torn Old Pouch",
-        "zone": "Rivervale"
+        ]
       },
       {
         "factions": [
@@ -49,28 +41,7 @@
             "up": true
           }
         ],
-        "gives": [
-          {
-            "item": "Torn Old Pouch"
-          }
-        ],
-        "id": "37bad176",
-        "kind": "give",
-        "npc": "Toelia Snuckery",
-        "order": 2,
-        "text": "Give Torn Old Pouch to Toelia Snuckery",
-        "zone": "Rivervale"
-      },
-      {
-        "id": "22a2e025",
-        "kind": "kill",
-        "npc": "Chomper",
-        "order": 3,
-        "receives": [
-          "Large Ruby"
-        ],
-        "text": "Kill Chomper and loot the Large Ruby",
-        "zone": "Rivervale"
+        "id": "37bad176"
       },
       {
         "factions": [
@@ -95,17 +66,7 @@
             "up": true
           }
         ],
-        "gives": [
-          {
-            "item": "Large Ruby"
-          }
-        ],
-        "id": "d7c77e06",
-        "kind": "give",
-        "npc": "Toelia Snuckery",
-        "order": 4,
-        "text": "Give Large Ruby to Toelia Snuckery",
-        "zone": "Rivervale"
+        "id": "d7c77e06"
       }
     ]
   },
@@ -236,7 +197,7 @@
     ]
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "5c34c08c4681",
   "signals": [
     "factionHitNoStep"

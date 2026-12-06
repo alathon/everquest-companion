@@ -223,6 +223,20 @@ function sameRect(a: ScreenRect | null, b: ScreenRect | null): boolean {
 }
 
 /**
+ * THE EQ_E2E-ONLY DOOR (2026-12-05, the cursor ring's resource probe, tests/e2e/cursorRingProbe.mts).
+ * Under EQ_E2E the watcher never starts (there is no EverQuest in a headless run, and the machine's
+ * owner may be playing the real one), so nothing could put the ring in its running state. The probe
+ * writes the facts here instead, through the same `update` every watcher line goes through. Installed
+ * only under the flag, read by nothing in the product, crosses no IPC; overlayPointerWatch.ts's
+ * `__eqOverlayPointerWatch` is the precedent.
+ */
+if (E2E) {
+  ;(globalThis as unknown as Record<string, unknown>).__eqPresence = {
+    update: (next: Partial<PresenceState>): void => update(next)
+  }
+}
+
+/**
  * The observed foreground IS the focus state — no debounce, no timers (JOS-427, owner ruling
  * 2026-08-19). Three debounce generations each fixed something real while the flicker they were
  * blamed for lived in the presentation layer (`windows.ts parkOverlays`); the narration proved the

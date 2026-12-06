@@ -123,16 +123,27 @@ export function questTickKey(page: string, key: string): string {
   return page + SEP + key
 }
 
-/** The tick keys a Done switch writes for a node (and the sub-quest ticks a planned root stands in for). */
-export function nodeTickKeys(n: { key: string; own: readonly string[]; alsoTicks?: readonly string[] }): string[] {
-  return [...n.own.map((p) => questTickKey(p, n.key)), ...(n.alsoTicks ?? [])]
+/** The tick keys a Done switch writes for a node (and the sub-quest ticks a planned root stands in for, and in
+ *  combined mode the keys of the item nodes split mode draws apart: questYieldSplit.ts). */
+export function nodeTickKeys(n: { key: string; own: readonly string[]; alsoTicks?: readonly string[]; tickWith?: readonly string[] }): string[] {
+  const keys = [n.key, ...(n.tickWith ?? [])]
+  return [...n.own.flatMap((p) => keys.map((k) => questTickKey(p, k))), ...(n.alsoTicks ?? [])]
+}
+
+/** One page's tick of a combined node: ticked only when its own key and every item key are (one item ticked in split
+ *  mode is not the whole step); taken back when its own key is. */
+function tickWithOf(ticks: Readonly<Partial<Record<string, boolean>>>, page: string, key: string, also: readonly string[]): boolean | undefined {
+  const own = ticks[questTickKey(page, key)]
+  if (own === false) return false
+  return own === true && also.every((k) => ticks[questTickKey(page, k)] === true) ? true : undefined
 }
 
 /** A node's tick: true when any page it serves ticked it, else false when any took it back, else none. */
-export function nodeTickOf(n: { key: string; qs: readonly string[]; alsoTicks?: readonly string[] }, ticks: Readonly<Partial<Record<string, boolean>>>): boolean | undefined {
+export function nodeTickOf(n: { key: string; qs: readonly string[]; alsoTicks?: readonly string[]; tickWith?: readonly string[] }, ticks: Readonly<Partial<Record<string, boolean>>>): boolean | undefined {
   let out: boolean | undefined
-  for (const k of [...n.qs.map((p) => questTickKey(p, n.key)), ...(n.alsoTicks ?? [])]) {
-    const t = ticks[k]
+  const also = n.tickWith
+  const per = also === undefined ? n.qs.map((p) => ticks[questTickKey(p, n.key)]) : n.qs.map((p) => tickWithOf(ticks, p, n.key, also))
+  for (const t of [...per, ...(n.alsoTicks ?? []).map((k) => ticks[k])]) {
     if (t === true) return true
     if (t === false) out = false
   }

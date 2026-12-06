@@ -1,14 +1,33 @@
-// dropObs/state.ts — what the drop-database submission keeps on this machine, in one userData file
-// (`wiki-observations.json`): the switch, the Bot password's user name and its encrypted password,
-// the IDs the wiki took, the events it refused or found in conflict (kept for review with their
-// codes), the batch in flight, and the retry schedule. Electron-free: the encryption is the
-// caller's (safeStorage), this file only holds its output as base64.
+// dropObs/state.ts — what the drop-database submission keeps on this machine, in userData
+// (`wiki-observations.json` and two files beside it, THREE FILES below): the switch, the Bot
+// password's user name and its encrypted password, the IDs the wiki took, the events it refused
+// or found in conflict (kept for review with their
+// codes), the batch in flight, the retry schedule, when the last batch went out (so a restart or a
+// Sign in again never sends the next sooner than the spacing), and the batches the wiki's hourly
+// allowance may still count (drain.ts, PACING). Electron-free: the encryption is the caller's
+// (safeStorage), this file only holds its output as base64.
 //
 // Written atomically (temp file, then rename), so a crash mid-write leaves the last good file. A file
 // that cannot be read or parsed starts the default state: nothing is sent until the player turns the
 // switch on again, and a resend of what was delivered is a duplicate on the wiki's side.
+//
+// THREE FILES SINCE 2026-12-05 (SSD wear; docs/community/audits/2026-12-05-perf-check.md). The drain
+// saves twice a batch, and the whole file (3.27 MB of delivered IDs on the owner's machine, growing
+// for ever) was rewritten each time: about 785 MB an hour while a backlog drains. Now:
+//   - `wiki-observations.json`, the whole state as before (an older build reads it unchanged), plus
+//     `base`, a stamp of this write. Written by `saveState`: every player action (sign-in, mode,
+//     forget) and every COMPACT_AFTER_IDS delivered IDs.
+//   - `wiki-observations.delivered.txt`, the IDs delivered since then, one a line, appended.
+//   - `wiki-observations.step.json`, every field but `delivered`, with the `base` it continues,
+//     rewritten by `saveStep` at each drain save (a few KB, the batch in flight included).
+// `loadState` reads the whole file, takes the step file's fields when its `base` is the whole
+// file's (otherwise the whole file is newer: a crash mid-compaction, or an older build wrote it),
+// and adds every appended ID it does not hold yet. An appended ID is always one the wiki took, so
+// adding one can never resend or lose anything; the append goes before the step file, so a crash
+// between them keeps the ID and resends the batch, which the wiki answers as a duplicate. A torn last
+// line (no newline) is not read.
 
-import { readFileSync, renameSync, unlinkSync, writeFileSync } from 'fs'
+import { appendFileSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'fs'
 import type { ObservationBatch } from './events'
 
 export interface KeptEvent {
@@ -21,6 +40,16 @@ export interface KeptEvent {
   /** A kill report; absent for loot (and in every file written before kills were sent). */
   kill?: true
 }
+
+/** A batch the wiki may have stored: its ID and when its answer came back (or the try ended). */
+export interface BatchStamp {
+  id: string
+  at: number
+}
+
+/** More stamps than this are never kept: the wiki's hour holds 120 by default, 30 s apart (a bound
+ *  far above any real hour, so a hand-edited or foreign file cannot grow without end). */
+const MAX_STAMPS = 3600
 
 export interface ObsState {
   version: 1
@@ -45,6 +74,13 @@ export interface ObsState {
   /** With `enabled`: send only when the player presses Send, never by itself. Files from before
    *  this existed read false, so a switch that was on stays the background trickle it was. */
   manual: boolean
+  /** The batches sent in the last hour or so, oldest first: the wiki allows `hourlyBatches` new ones
+   *  an account an hour, counted over a rolling hour. Files from before this existed read none. */
+  recentBatches: BatchStamp[]
+  /** When the newest submit went out (epoch ms; 0 before the first): written before the POST and
+   *  again once it has gone, so the next batch waits the spacing from it even across a restart, a
+   *  crash mid-submit or a Sign in again. Files from before this existed read 0. */
+  lastSubmitAt: number
 }
 
 export function defaultState(): ObsState {
@@ -62,7 +98,9 @@ export function defaultState(): ObsState {
     lastSuccessAt: 0,
     stopped: null,
     signedInAs: '',
-    manual: false
+    manual: false,
+    recentBatches: [],
+    lastSubmitAt: 0
   }
 }
 
@@ -76,6 +114,9 @@ export function asState(raw: unknown): ObsState {
   const s = (v: unknown): string => (typeof v === 'string' ? v : '')
   const batch = isObj(raw.inFlight) && typeof raw.inFlight.batchId === 'string' && Array.isArray(raw.inFlight.events) ? (raw.inFlight as unknown as ObservationBatch) : null
   const stopped = isObj(raw.stopped) && typeof raw.stopped.code === 'string' ? { code: raw.stopped.code, message: s(raw.stopped.message) } : null
+  const stamps = Array.isArray(raw.recentBatches)
+    ? raw.recentBatches.filter((b): b is BatchStamp => isObj(b) && typeof b.id === 'string' && typeof b.at === 'number' && Number.isFinite(b.at)).slice(-MAX_STAMPS)
+    : []
   return {
     version: 1,
     enabled: raw.enabled === true,
@@ -90,30 +131,113 @@ export function asState(raw: unknown): ObsState {
     lastSuccessAt: num(raw.lastSuccessAt, 0),
     stopped,
     signedInAs: s(raw.signedInAs),
-    manual: raw.manual === true
+    manual: raw.manual === true,
+    recentBatches: stamps.map((b) => ({ id: b.id, at: b.at })),
+    lastSubmitAt: num(raw.lastSubmitAt, 0)
   }
+}
+
+/** Delivered IDs appended since the last whole write before that write comes again: at 100 a
+ *  batch, one whole write about every 25 minutes of draining. */
+export const COMPACT_AFTER_IDS = 5000
+
+/** What the files on disk hold: the whole file's stamp, the `delivered` array they hold all of
+ *  (`count` entries of it), and how many IDs the append file has. */
+export interface DiskMark {
+  readonly base: string
+  readonly delivered: readonly string[]
+  readonly count: number
+  readonly appended: number
+}
+
+const stepFile = (file: string): string => file.replace(/\.json$/i, '') + '.step.json'
+const appendFile = (file: string): string => file.replace(/\.json$/i, '') + '.delivered.txt'
+
+function readJson(path: string): unknown {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8'))
+  } catch {
+    return null
+  }
+}
+
+/** The appended IDs: every whole line (a torn last one is not read), blanks and spaces skipped. */
+function appendedIds(file: string): string[] {
+  let text: string
+  try {
+    text = readFileSync(appendFile(file), 'utf8')
+  } catch {
+    return []
+  }
+  const lines = text.split('\n')
+  lines.pop()
+  return lines.filter((l) => l !== '' && !/\s/.test(l))
+}
+
+/** The state the files hold, and what they hold of it (see the header). */
+export function loadStateAndMark(file: string): { state: ObsState; mark: DiskMark } {
+  const raw = readJson(file)
+  const base = isObj(raw) && typeof raw.base === 'string' ? raw.base : ''
+  let state = asState(raw)
+  const step = readJson(stepFile(file))
+  if (base !== '' && isObj(step) && step.base === base) state = asState({ ...step, version: 1, delivered: state.delivered })
+  const appended = appendedIds(file)
+  const held = new Set(state.delivered)
+  for (const id of appended) {
+    if (held.has(id)) continue
+    held.add(id)
+    state.delivered.push(id)
+  }
+  return { state, mark: { base, delivered: state.delivered, count: state.delivered.length, appended: appended.length } }
 }
 
 export function loadState(file: string): ObsState {
-  try {
-    return asState(JSON.parse(readFileSync(file, 'utf8')))
-  } catch {
-    return defaultState()
-  }
+  return loadStateAndMark(file).state
 }
 
 /** Temp file beside it, then rename: a torn write never sits under the real name. */
-export function saveState(file: string, state: ObsState): void {
-  const tmp = `${file}.${String(process.pid)}.tmp`
+function writeWhole(path: string, text: string): void {
+  const tmp = `${path}.${String(process.pid)}.tmp`
   try {
-    writeFileSync(tmp, JSON.stringify(state), 'utf8')
-    renameSync(tmp, file)
+    writeFileSync(tmp, text, 'utf8')
+    renameSync(tmp, path)
   } catch (err) {
-    try {
-      unlinkSync(tmp)
-    } catch {
-      // nothing to clean up
-    }
+    removeQuietly(tmp)
     throw err
   }
+}
+
+function removeQuietly(path: string): void {
+  try {
+    unlinkSync(path)
+  } catch {
+    // nothing to clean up
+  }
+}
+
+let stamps = 0
+
+/** The whole state in one file; the step and append files it now holds are removed. */
+export function saveState(file: string, state: ObsState): DiskMark {
+  stamps += 1
+  const base = `${String(Date.now())}-${String(process.pid)}-${String(stamps)}`
+  writeWhole(file, JSON.stringify({ ...state, base }))
+  removeQuietly(stepFile(file))
+  removeQuietly(appendFile(file))
+  return { base, delivered: state.delivered, count: state.delivered.length, appended: 0 }
+}
+
+/**
+ * A drain save: the delivered IDs since `mark` appended, then every other field in the step file.
+ * The whole file instead when the files cannot continue (no stamp yet, `delivered` replaced or
+ * shorter) or the append file has reached COMPACT_AFTER_IDS. Returns what the files now hold.
+ */
+export function saveStep(file: string, state: ObsState, mark: DiskMark): DiskMark {
+  if (mark.base === '' || mark.delivered !== state.delivered || mark.count > state.delivered.length) return saveState(file, state)
+  const fresh = state.delivered.slice(mark.count)
+  if (mark.appended + fresh.length > COMPACT_AFTER_IDS) return saveState(file, state)
+  if (fresh.length > 0) appendFileSync(appendFile(file), fresh.map((id) => `${id}\n`).join(''), 'utf8')
+  const { delivered: _whole, ...rest } = state
+  writeWhole(stepFile(file), JSON.stringify({ ...rest, base: mark.base }))
+  return { ...mark, count: state.delivered.length, appended: mark.appended + fresh.length }
 }

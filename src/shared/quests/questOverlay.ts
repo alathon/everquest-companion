@@ -27,7 +27,7 @@ import type { QuestWay } from './questWay'
 import { questFocus, questFocusInputWords, questFocusOutWords, type QuestFocus } from './questFocus'
 import { questInHand, type QuestHandOver } from './questTakes'
 import { npcZone } from './questZone'
-import type { QuestDetailIndex, QuestNpcIndex } from './types'
+import type { QuestDetailIndex, QuestItemIndex, QuestNpcIndex } from './types'
 import { questIsWikiDeleted } from './questWikiDeleted'
 
 export const QUEST_OVERLAY_KEY = 'eq.questOverlay.rows'
@@ -92,15 +92,15 @@ export interface QuestOverlayFocus {
   spawns?: string
 }
 
-/** The focus block's words as the overlay carries them. */
-export function questOverlayFocus(f: QuestFocus): QuestOverlayFocus {
+/** The focus block's words as the overlay carries them; `items`: an item by its real name (questItemShownName). */
+export function questOverlayFocus(f: QuestFocus, items?: QuestItemIndex): QuestOverlayFocus {
   return {
     inVerb: f.inVerb,
     inputs: f.inputs.map((i) => ({ label: questFocusInputWords(i), done: i.done })),
     ...(f.inHand === '' ? {} : { inHand: f.inHand }),
     ...(f.tail === undefined ? {} : { tail: f.tail }),
     // a kill dropping two items carries each with its own count: "Miragul's Robe (1 of 1)"
-    ...(f.outVerb === '' || f.outputs.length === 0 ? {} : { outVerb: f.outVerb, outputs: questFocusOutWords(f) }),
+    ...(f.outVerb === '' || f.outputs.length === 0 ? {} : { outVerb: f.outVerb, outputs: questFocusOutWords(f, items) }),
     ...(f.spawns === undefined ? {} : { spawns: f.spawnsNote === undefined ? f.spawns : `${f.spawns} · ${f.spawnsNote}` })
   }
 }
@@ -125,6 +125,9 @@ export interface QuestOverlayPayload {
   rows: QuestOverlayRow[]
   /** the plan as indented rows (the "Next" sort's tree, questOverlayTree.ts); absent from an older payload */
   tree?: QuestOverlayTreeRow[]
+  /** the main window's note while the log's ticks are still coming (shared/logReadWords.ts stillReadingLine);
+   *  the overlay prints it as one quiet line, so unticked steps do not read as final (owner, 2026-12-05) */
+  logNote?: string
 }
 
 export const EMPTY_QUEST_OVERLAY: QuestOverlayPayload = { loaded: false, plan: 0, rows: [] }
@@ -146,6 +149,8 @@ export interface QuestOverlayRowsInput {
   details?: QuestDetailIndex
   /** a quest page's name, when the catalog has it (a sub-quest input's "from:") */
   questName?: (page: string) => string | undefined
+  /** the quest items: the focus line names an item by its real name (questItemShownName) */
+  items?: QuestItemIndex
 }
 
 function npcLine(n: QuestGraphNode, npcs: QuestNpcIndex): string | undefined {
@@ -169,13 +174,19 @@ function forOf(n: QuestGraphNode, g: QuestGraph): Pick<QuestOverlayRow, 'for'> {
   return what === undefined || what === '' ? {} : { for: what }
 }
 
+/** The step's focus line in words (questFocus.ts), items by their real names. */
+function focusOf(n: QuestGraphNode, x: QuestOverlayRowsInput): QuestOverlayFocus {
+  const ctx = { byKey: x.graph.byKey, standings: x.standings, npcs: x.npcs, ...(x.details === undefined ? {} : { details: x.details }), ...(x.questName === undefined ? {} : { questName: x.questName }), ...(x.items === undefined ? {} : { items: x.items }) }
+  return questOverlayFocus(questFocus(n, ctx), x.items)
+}
+
 function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' | 'lacks'>, x: QuestOverlayRowsInput): QuestOverlayRow {
   const zone = n.zone ?? npcZone(n.npc, x.npcs)
   const count = questNodeHave(n)
   const npc = npcLine(n, x.npcs)
   const set = questConcurrentKey(n)
   const inHand = questInHand(n)
-  const focus = questOverlayFocus(questFocus(n, { byKey: x.graph.byKey, standings: x.standings, npcs: x.npcs, ...(x.details === undefined ? {} : { details: x.details }), ...(x.questName === undefined ? {} : { questName: x.questName }) }))
+  const focus = focusOf(n, x)
   return {
     key: n.key,
     verb: n.verb,
@@ -220,7 +231,7 @@ export function questOverlayRecent(recent: readonly string[], key: string, keep:
   return keep ? [...rest, key].slice(-QUEST_OVERLAY_RECENT_MAX) : rest
 }
 
-export function buildQuestOverlayPayload(p: { loaded: boolean; character?: string; noCharacter?: boolean; zone?: string; plan: number; rows: QuestOverlayRow[]; tree?: QuestOverlayTreeRow[] }): QuestOverlayPayload {
+export function buildQuestOverlayPayload(p: { loaded: boolean; character?: string; noCharacter?: boolean; zone?: string; plan: number; rows: QuestOverlayRow[]; tree?: QuestOverlayTreeRow[]; logNote?: string | null }): QuestOverlayPayload {
   return {
     v: QUEST_OVERLAY_VERSION,
     loaded: p.loaded,
@@ -229,7 +240,8 @@ export function buildQuestOverlayPayload(p: { loaded: boolean; character?: strin
     ...(p.zone === undefined || p.zone === '' ? {} : { zone: p.zone }),
     plan: p.plan,
     rows: p.loaded ? p.rows : [],
-    ...(p.loaded && p.tree !== undefined ? { tree: p.tree } : {})
+    ...(p.loaded && p.tree !== undefined ? { tree: p.tree } : {}),
+    ...(p.logNote === undefined || p.logNote === null || p.logNote === '' ? {} : { logNote: p.logNote })
   }
 }
 
@@ -268,7 +280,13 @@ function readRow(v: unknown): QuestOverlayRow | null {
   const verb = str(v.verb)
   if (key === undefined || verb === undefined) return null
   const state = typeof v.state === 'string' && STATES.has(v.state) ? (v.state as QuestOverlayRow['state']) : 'todo'
-  const lacks = arr(v.lacks).filter((l): l is QuestLack => isObj(l) && typeof l.kind === 'string' && typeof l.label === 'string')
+  const lacks = arr(v.lacks)
+    .filter((l): l is QuestLack => isObj(l) && typeof l.kind === 'string' && typeof l.label === 'string')
+    // a step's words ("first: ...") only as words
+    .map((l): QuestLack => {
+      const { first, ...rest } = l
+      return typeof first === 'string' ? l : rest
+    })
   const row: QuestOverlayRow = { key, verb, quests: strs(v.quests), state, marks: readMarks(v.marks), lacks, box: readBox(v.box) }
   return withOptional(row, v)
 }
@@ -362,7 +380,7 @@ export function parseQuestOverlay(raw: string | null): QuestOverlayPayload {
       .map(readRow)
       .filter((r): r is QuestOverlayRow => r !== null)
     const tree = Array.isArray(o.tree) ? readTree(o.tree as unknown[]) : undefined
-    return buildQuestOverlayPayload({ loaded: o.loaded === true, character: str(o.character), noCharacter: o.noCharacter === true, zone: str(o.zone), plan: typeof o.plan === 'number' ? o.plan : 0, rows, ...(tree === undefined ? {} : { tree }) })
+    return buildQuestOverlayPayload({ loaded: o.loaded === true, character: str(o.character), noCharacter: o.noCharacter === true, zone: str(o.zone), plan: typeof o.plan === 'number' ? o.plan : 0, rows, ...(tree === undefined ? {} : { tree }), logNote: str(o.logNote) })
   } catch {
     return EMPTY_QUEST_OVERLAY
   }

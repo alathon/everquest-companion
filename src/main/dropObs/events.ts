@@ -102,14 +102,16 @@ export interface EventContext {
   catalogVersion?: string
 }
 
-/** The wiki's limits (schema 1): names 230, server 80, catalog version 120, quantity 1..1000, event 4096 bytes. */
-export const LIMITS = { name: 230, server: 80, catalogVersion: 120, maxQuantity: 1000, eventBytes: 4096, events: 100, bytes: 262_144 } as const
+/** The wiki's limits (schema 1): names 230, server 80, catalog version 120, client version 40
+ *  (`ObservationPayload::batch`: a longer one refuses the whole batch), quantity 1..1000, event 4096
+ *  bytes as the wiki normalizes it (`admittedBytes`). */
+export const LIMITS = { name: 230, server: 80, catalogVersion: 120, clientVersion: 40, maxQuantity: 1000, eventBytes: 4096, events: 100, bytes: 262_144 } as const
 
 /** A kill ID's prefix (a loot ID's is `eqc-`): the status counts kills by it. */
 export const KILL_ID_PREFIX = 'eqck-'
 
 /** How far ahead of `now` a stamp may be (the wiki refuses more than five minutes ahead). */
-const FUTURE_SLACK_MS = 60_000
+export const FUTURE_SLACK_MS = 60_000
 
 const REWARD_CHEST = 'reward chest'
 
@@ -197,7 +199,7 @@ export function obsEvent(row: LootRowIn, ctx: EventContext, occurrence: number):
   const key = JSON.stringify([server, ctx.character, row.ts, item, npc, quantity, occurrence])
   const tier = itemTier(item)
   const t = titlesOf(ctx)
-  return {
+  return admitted({
     id: `eqc-${sha(key).slice(0, 40)}`,
     kind: 'loot',
     observedAt: new Date(row.ts).toISOString(),
@@ -215,7 +217,7 @@ export function obsEvent(row: LootRowIn, ctx: EventContext, occurrence: number):
     instance: instanceOf(zoneLine),
     sourceKind: 'explicit-corpse',
     ...optional('catalogVersion', catalogVersionOf(ctx))
-  }
+  })
 }
 
 /** No titles: every field left off. */
@@ -245,7 +247,7 @@ export function killEvent(row: KillRowIn, ctx: EventContext, occurrence: number)
   // `kill` first: a kill's key can never be a loot row's, whatever the names.
   const key = JSON.stringify(['kill', server, ctx.character, row.ts, npc, occurrence])
   const t = titlesOf(ctx)
-  return {
+  return admitted({
     id: `${KILL_ID_PREFIX}${sha(key).slice(0, 40)}`,
     kind: 'kill',
     observedAt: new Date(row.ts).toISOString(),
@@ -258,32 +260,71 @@ export function killEvent(row: KillRowIn, ctx: EventContext, occurrence: number)
     instance: instanceOf(zoneLine),
     sourceKind: 'kill-line',
     ...optional('catalogVersion', catalogVersionOf(ctx))
+  })
+}
+
+/** Identical rows already seen, by their facts: a row's `occurrence` (its place among them). */
+export type Occurrences = Map<string, number>
+
+/** The events of loot `rows[from..to)` in row order, onto `out`; `seen` holds the rows before
+ *  `from` and takes these. `obsEvents` and the drain's held build (eventCache.ts) both run this. */
+export function lootEventsInto(out: ObsEvent[], rows: readonly LootRowIn[], span: { from: number; to: number }, on: { ctx: EventContext; seen: Occurrences }): void {
+  for (let i = span.from; i < span.to; i++) {
+    const row = rows[i]
+    const same = JSON.stringify([row.ts, row.item, row.source ?? '', row.count ?? 1])
+    const occurrence = on.seen.get(same) ?? 0
+    on.seen.set(same, occurrence + 1)
+    const event = obsEvent(row, on.ctx, occurrence)
+    if (event !== null) out.push(event)
   }
+}
+
+/** `lootEventsInto` for kills. */
+export function killEventsInto(out: ObsEvent[], kills: readonly KillRowIn[], span: { from: number; to: number }, on: { ctx: EventContext; seen: Occurrences }): void {
+  for (let i = span.from; i < span.to; i++) {
+    const row = kills[i]
+    const same = JSON.stringify([row.ts, row.npc])
+    const occurrence = on.seen.get(same) ?? 0
+    on.seen.set(same, occurrence + 1)
+    const event = killEvent(row, on.ctx, occurrence)
+    if (event !== null) out.push(event)
+  }
+}
+
+/** Newest first, ties by id: the loot events in row order, then the kills', sorted. */
+export function newestFirst(loot: readonly ObsEvent[], kills: readonly ObsEvent[]): ObsEvent[] {
+  return [...loot, ...kills].sort((a, b) => (a.observedAt === b.observedAt ? (a.id < b.id ? -1 : 1) : a.observedAt < b.observedAt ? 1 : -1))
 }
 
 /** Every sendable event in the loot rows and the kills, newest first (ties by id). */
 export function obsEvents(rows: readonly LootRowIn[], ctx: EventContext, kills: readonly KillRowIn[] = []): ObsEvent[] {
-  const seen = new Map<string, number>()
-  const out: ObsEvent[] = []
-  for (const row of rows) {
-    const same = JSON.stringify([row.ts, row.item, row.source ?? '', row.count ?? 1])
-    const occurrence = seen.get(same) ?? 0
-    seen.set(same, occurrence + 1)
-    const event = obsEvent(row, ctx, occurrence)
-    if (event !== null) out.push(event)
-  }
-  const seenKill = new Map<string, number>()
-  for (const row of kills) {
-    const same = JSON.stringify([row.ts, row.npc])
-    const occurrence = seenKill.get(same) ?? 0
-    seenKill.set(same, occurrence + 1)
-    const event = killEvent(row, ctx, occurrence)
-    if (event !== null) out.push(event)
-  }
-  return out.sort((a, b) => (a.observedAt === b.observedAt ? (a.id < b.id ? -1 : 1) : a.observedAt < b.observedAt ? 1 : -1))
+  const loot: ObsEvent[] = []
+  lootEventsInto(loot, rows, { from: 0, to: rows.length }, { ctx, seen: new Map() })
+  const killed: ObsEvent[] = []
+  killEventsInto(killed, kills, { from: 0, to: kills.length }, { ctx, seen: new Map() })
+  return newestFirst(loot, killed)
 }
 
 const bytesOf = (value: unknown): number => Buffer.byteLength(JSON.stringify(value), 'utf8')
+
+/** The fields the wiki fills in when an event leaves them out, as its normalized copy holds them
+ *  (`ObservationPayload::event`): its 4,096-byte limit is measured on that copy, not on what we send. */
+const NORMALIZED_GAPS = { zoneTitle: null, npcTitle: null, item: '', itemTitle: null, tier: null, sourceToken: null, sessionToken: null, sequence: null, catalogVersion: '' }
+
+/** The event's size as the wiki measures it: its normalized copy, every optional field present. */
+export const admittedBytes = (event: ObsEvent): number => bytesOf({ ...NORMALIZED_GAPS, ...event })
+
+/** The event, or null when the wiki would refuse it as too large (`event-too-large`): such an event
+ *  is never sendable, so it is never counted as waiting either. */
+function admitted<E extends ObsEvent>(event: E): E | null {
+  return admittedBytes(event) > LIMITS.eventBytes ? null : event
+}
+
+/** The batch's client version within the wiki's 40 characters: a longer one refuses EVERY batch
+ *  whole (`eoz-invalid-batch`), and a refused batch is never resent. Cut, never dropped. */
+export function fitClientVersion(version: string): string {
+  return Array.from(clean(version)).slice(0, LIMITS.clientVersion).join('').trim()
+}
 
 /** The batch ID: the hash of everything else in the batch. */
 export function batchIdFor(clientVersion: string, events: readonly ObsEvent[]): string {
@@ -297,16 +338,18 @@ export interface BatchLimits {
 }
 
 /** The next batch from `ready` (already newest first), within the limits; null when nothing fits. */
-export function nextBatch(ready: readonly ObsEvent[], clientVersion: string, limits: BatchLimits): ObservationBatch | null {
+export function nextBatch(ready: readonly ObsEvent[], appVersion: string, limits: BatchLimits): ObservationBatch | null {
+  const clientVersion = fitClientVersion(appVersion)
   const maxEvents = Math.min(LIMITS.events, Math.max(1, limits.events))
   const maxBytes = Math.min(LIMITS.bytes, limits.bytes)
+  const maxEventBytes = Math.min(LIMITS.eventBytes, limits.eventBytes)
   // The envelope with a placeholder ID of the real ID's length, so the byte count is exact.
   let bytes = bytesOf({ schemaVersion: 1, batchId: 'x'.repeat(45), clientVersion, events: [] })
   const events: ObsEvent[] = []
   for (const event of ready) {
     if (events.length >= maxEvents) break
+    if (admittedBytes(event) > maxEventBytes) continue
     const size = bytesOf(event)
-    if (size > Math.min(LIMITS.eventBytes, limits.eventBytes)) continue
     if (bytes + size + 1 > maxBytes) break
     events.push(event)
     bytes += size + 1

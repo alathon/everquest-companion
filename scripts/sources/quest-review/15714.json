@@ -251,7 +251,7 @@
     "wikiFix": "Say which zone Kejekan Village is in, and whether the Grimy Lance comes back with the Soulfiend Lance."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "7eebd26021d7",
   "signals": [
     "uncoveredHandIn",
@@ -261,9 +261,7 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "zone \"Stonebrunt\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Say which zone Kejekan Village is in, and whether the Grimy Lance comes back with the Soulfiend Lance."

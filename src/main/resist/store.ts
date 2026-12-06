@@ -50,6 +50,7 @@ export interface ResistLedgerSeam {
   counts: () => { rows: number; mobs: number }
 }
 import { appOwnsArtifacts } from '../dataServer/artifactOwner'
+import { LEDGER_SHAPE, readEngineState } from '../dataServer/stateJournal'
 // The committed baseline: a file shipped beside the main build, read on first use (corpusFiles.ts).
 import { readCorpus } from '../data/corpusFiles'
 import { unpackBaseline, type PackedResistBaseline } from './baselineFile'
@@ -86,9 +87,18 @@ function userLedgerPath(): string {
  * The user's buckets, and a line in `errors.log` when the file was anything other than ordinary.
  * A torn file is salvaged and PRESERVED beside itself rather than lost — `ledgerFile.ts` holds the
  * mechanics and the argument; this is the half that knows where the log is.
+ *
+ * THE FILE AS THE ENGINE HOLDS IT: amended by the journal beside it (`dataServer/stateJournal.ts`),
+ * which since 2026-12-05 spans launches and is folded in only once it passes half the file, so the
+ * file alone can be sessions behind. A file that is missing, unreadable or not JSON goes on to
+ * `loadUserLedgerFile`, which owns those cases (the salvage reads the file alone: a torn file's
+ * journal names other bytes).
  */
 function loadUserSources(): LedgerSource[] {
-  const load = loadUserLedgerFile(userLedgerPath(), RESIST_LEDGER_VERSION)
+  const path = userLedgerPath()
+  const read = readEngineState(path, LEDGER_SHAPE)
+  if (read !== null) return read.doc.version === RESIST_LEDGER_VERSION ? (read.doc.sources as unknown[]).filter(isLedgerSource) : []
+  const load = loadUserLedgerFile(path, RESIST_LEDGER_VERSION)
   if (load.notice !== undefined) logError('main:resistLedger', { message: load.notice })
   return load.sources
 }
@@ -166,7 +176,8 @@ export async function warmResistLedger(): Promise<void> {
   const accepted = new Map<number, string>()
   const res = await readJsonChunked(
     userLedgerPath(),
-    { key: 'sources', each: 'rows', expectHead: { version: RESIST_LEDGER_VERSION } },
+    // `journal`: the worker applies the engine's journal before it slices (loadUserSources above).
+    { key: 'sources', each: 'rows', expectHead: { version: RESIST_LEDGER_VERSION }, journal: LEDGER_SHAPE },
     {
       item: (index, item) => {
         if (isLedgerSource({ ...item, rows: [] })) accepted.set(index, item.key as string)

@@ -258,7 +258,11 @@
     "wikiFix": "Give each Surefall Glade spawn its own Checklist line with the zone, the mob and the item it drops, and remove the open-question lines from the walkthrough."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Give Poacher's Head to Gillarian Naelev\": faction Jaggedpine Treefolk up 5 against the rules' Jaggedpine Treefolk up 6",
+    "steps: step \"Give Poacher's Head to Gillarian Naelev\": faction Protectors of Pine up 15 against the rules' Protectors of Pine up 25"
+  ],
   "rulesHash": "917b6c2063a1",
   "validation": {
     "ok": true,

@@ -15,7 +15,7 @@
 //
 // The lines, their order and their marks are shared/tradeskillBook.ts `recipeLadder`.
 
-import { type JSX, memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { type JSX, memo, useLayoutEffect, useMemo, useRef } from 'react'
 import { Box, Chip, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import {
   materialsText,
@@ -30,7 +30,7 @@ import { historyWords, recipeHistory, type CraftBook } from '@shared/tradeskillH
 import { COST_TIP, SELLS_TIP, YOU_TIP, costCell, sellsCell, type MoneyBook } from '@shared/tradeskillMoney'
 import { NO_WIKI_MATERIALS_CELL, WIKI_CELL_LINK, wikiRowLink } from '@shared/tradeskillWiki'
 import { Tooltip } from '../../lib/Tooltip'
-import { parkReturn } from '../../lib/navReturn'
+import { useViewPart } from '../../lib/useViewHistory'
 import { useWindowedRows } from '../../lib/useWindowedRows'
 import { EraChip } from '../planner/PlannerChips'
 import { NoticeMark } from './RecipeYou'
@@ -323,13 +323,8 @@ export interface RecipeTableProps {
   ready: boolean
   /** Where the table was when a link left the tab, once, after Back. */
   restoreTop: number | null
-  /** What to park for Back when the tab is left (lib/navReturn). */
+  /** What a link out keeps for Back (the history part `return`, lib/viewHistory.ts), from where the table stands. */
   parkAs: (scrollTop: number) => unknown
-  /**
-   * Asked when the table unmounts: false when it is only the workbench changing tab, so the one
-   * Back slot keeps what another tab parked there. Absent reads as true.
-   */
-  parkOnLeave?: () => boolean
   /** The player's combines and prices for the Cost, Sells and You cells. */
   log: RowLog
   /** By recipe `id`: the combines the held materials cover, for the recipes that can be made now. */
@@ -358,34 +353,19 @@ function usePlacement(scrollRef: React.RefObject<HTMLDivElement | null>, p: Reci
 }
 
 export function RecipeTable(p: RecipeTableProps): JSX.Element {
-  const { pickedId, onPick, parkAs, parkOnLeave, log, makeable } = p
+  const { pickedId, onPick, parkAs, log, makeable } = p
   const sort = useColumnSort(TABLE_SORT_KEYS.tradeskillRecipes, RECIPE_SORT)
   const order = useMemo(() => sortedLines(p, sort.sort), [p, sort.sort])
   const { lines } = order
   const scrollRef = useRef<HTMLDivElement>(null)
   const win = useWindowedRows({ count: lines.length, rowHeight: ROW_HEIGHT, scrollRef })
   usePlacement(scrollRef, { ...p, ...order })
-  // The unmount parks where the table was. It reads a value kept from the last render: the
-  // scroller's node is already gone when an effect's cleanup runs. The PIXEL comes from the node,
-  // kept on every scroll: the hook's `scrollTop` moves a row at a time (useWindowedRows.ts).
-  const park = useRef<unknown>(null)
-  const leaving = useRef(parkOnLeave)
-  useEffect(() => {
-    park.current = parkAs(scrollRef.current?.scrollTop ?? win.scrollTop)
-    leaving.current = parkOnLeave
-  }, [parkAs, parkOnLeave, win.scrollTop])
-  useEffect(
-    () => () => {
-      if (leaving.current?.() !== false) parkReturn('tradeskills', park.current)
-    },
-    []
-  )
+  // A link out keeps where the table stands, read from the node while it is still on screen. The
+  // PIXEL comes from the node: the hook's `scrollTop` moves a row at a time (useWindowedRows.ts).
+  useViewPart('tradeskills', 'return', () => parkAs(scrollRef.current?.scrollTop ?? win.scrollTop))
   return (
     <Box
       ref={scrollRef}
-      onScroll={(e) => {
-        park.current = parkAs(e.currentTarget.scrollTop)
-      }}
       sx={{ flexGrow: 1, minHeight: 120, overflow: 'auto', overscrollBehavior: 'contain' }}
       data-testid="tradeskill-recipes-scroll"
     >

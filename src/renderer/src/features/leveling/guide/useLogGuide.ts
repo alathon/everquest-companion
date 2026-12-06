@@ -1,7 +1,8 @@
 // leveling/guide/useLogGuide.ts — the player's own guide rows, climbs and crawls, from the snapshots
 // the Leveling tab already reads. The RAW progression snapshot on purpose, not
 // `useCreditedProgression`: that one moves merchant sales onto their loot and blanks `coinSold`, and
-// the guide counts a merchant sale as the kept loot it already valued (shared/levelingGuideLog.ts).
+// the guide pairs each merchant sale with the kept loot it paid for itself, valuing that loot at the
+// sale (shared/levelingGuideCoin.ts `keptValue`).
 
 import { useMemo } from 'react'
 import type { LevelingSnap, ProgressionSnap } from '@shared/types'
@@ -27,8 +28,8 @@ export interface LogGuide {
   log: GuideLog
   climbs: GuideClimb[]
   reincarnated: Reincarnated
-  /** the next climb's multiplier (1 = base rate) */
-  nextMultiplier: number
+  /** the next climb's multiplier at a ding to a level (1 = base rate) */
+  nextMultiplier: (level: number) => number
   crawls: PlayerCrawls
 }
 
@@ -41,7 +42,8 @@ export function useLogGuide(prefs: Pick<GuidePrefs, 'rate' | 'climbRanks' | 'nex
   const input = useMemo(() => ({ levels, spends, snap }), [levels, spends, snap])
   const climbs = useMemo(() => guideClimbs(input, prefs.climbRanks), [input, prefs.climbRanks])
   const reincarnated = useMemo(() => reincarnatedSoFar(input), [input])
-  const nextMultiplier = nextClimbMultiplier(prefs.next, reincarnated)
+  // one function per pick and log: guideFromLog's memo keys on it
+  const nextMultiplier = useMemo(() => nextClimbMultiplier(prefs.next, reincarnated), [prefs.next, reincarnated])
   const { rate, since } = prefs
   // "Since" (owner, 2026-11-29: "perhaps also include some sort of last 30 days calculation to
   // exclude OLD data as an option?"): local midnight N days back, moving on with the day

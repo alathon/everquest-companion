@@ -12,12 +12,12 @@ import { carriedRuling, decideReading, diffLines } from './questReviewDecide'
 import type { PageContext } from './questReviewDecide'
 import { JUDGE_CAPS, READER_CAPS, auditSize, makeBatches, needRank, planPage, reviewEraOf, seededShuffle, tokensOf } from './questReviewSelect'
 import type { Batch, BatchItem, ReviewEra } from './questReviewSelect'
-import { needSignals } from './questReviewSignals'
+import { needSignals, pageChangedWhy } from './questReviewSignals'
 import { readQuestReviews, readReview } from './questReviewStore'
 import type { QuestReview } from './questReviewStore'
 import { trimForReader } from './questReviewTrim'
 import { questHiddenByDefault } from '../../src/shared/quests/questWikiDeleted'
-import { JUDGE_BRIEF, READER_BRIEF, catalogView, loadCorpus, pageContext, pageFile, readJsonFile, readRun, rulesView, today, workPaths, writeJson, writeRun, writeWorkFile } from './questReviewWork'
+import { JUDGE_BRIEF, READER_BRIEF, catalogView, loadCorpus, nearView, pageContext, pageFile, readJsonFile, readRun, rulesView, today, workPaths, writeJson, writeRun, writeWorkFile } from './questReviewWork'
 import type { Corpus, RunPage, RunState } from './questReviewWork'
 
 export interface PrepareOptions {
@@ -66,9 +66,15 @@ export function sortPages(c: Corpus, candidates: readonly string[], forced: Read
       s.skipped.push(ctx)
       continue
     }
+    const review = reviews.get(ctx.pageid) ?? null
     const sig = needSignals({ catalog: ctx.catalog, rules: ctx.rules, wikitext: ctx.wikitext, names: ctx.names, ingredientsOf: c.ingredientsOf })
+    const changed = pageChangedWhy(review, ctx.pageRev)
+    if (changed !== undefined) {
+      sig.signals.push('pageChanged')
+      sig.why.push(`pageChanged: ${changed}`)
+    }
     const rp = runPage(ctx, reviewEraOf(ctx.catalog), sig)
-    const plan = planPage({ review: reviews.get(ctx.pageid) ?? null, rev: ctx.pageRev, hash: ctx.rulesHash, signals: sig.signals, forced: forced.has(page) })
+    const plan = planPage({ review, rev: ctx.pageRev, hash: ctx.rulesHash, signals: sig.signals, forced: forced.has(page) })
     if (plan === 'current') s.current++
     else if (plan === 'recheck') s.recheck.push(page)
     else if (plan === 'reuse') s.reuse.push({ ...rp, reused: true })
@@ -86,7 +92,7 @@ function countSignals(pages: readonly RunPage[]): Record<string, number> {
   return Object.fromEntries(Object.entries(out).sort((a, b) => b[1] - a[1]))
 }
 
-function readerTodo(c: Corpus, p: RunPage, outPath: string): Record<string, unknown> {
+function readerTodo(c: Corpus, p: RunPage, outPath: string, prior?: QuestReview): Record<string, unknown> {
   const ctx = pageContext(c, p.page, { signals: p.signals, audit: p.audit, today: today() }) as PageContext
   return {
     task: 'read',
@@ -101,6 +107,7 @@ function readerTodo(c: Corpus, p: RunPage, outPath: string): Record<string, unkn
     catalog: catalogView(ctx.catalog),
     rules: rulesView(ctx.rules),
     links: dedupe(linkTargets(ctx.wikitext)),
+    near: nearView(c, ctx, prior),
     wikitextBytes: { trimmed: p.trimmedBytes, full: p.fullBytes },
     wikitext: trimForReader(ctx.wikitext, p.inNotes).text
   }
@@ -110,7 +117,7 @@ function writeReaderFiles(c: Corpus, read: readonly RunPage[], reuse: readonly R
   const w = workPaths(c.work)
   const items: BatchItem[] = read.map((p) => {
     const file = pageFile(w.todo, p.pageid)
-    const fileBytes = writeWorkFile(file, readerTodo(c, p, pageFile(w.out, p.pageid)))
+    const fileBytes = writeWorkFile(file, readerTodo(c, p, pageFile(w.out, p.pageid), reviews.get(p.pageid)))
     return { file, page: p.page, bytes: p.trimmedBytes, fullBytes: p.fullBytes, fileBytes }
   })
   for (const p of reuse) {

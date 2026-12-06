@@ -127,7 +127,7 @@ export function createPublisher(deps: PublishDeps): {
   /** The edit the ticket stands for: createonly for a new page, pinned to the reviewed revision for an update. */
   function sendEdit({ plan, read }: Ticket): Promise<EditResult> {
     if (plan.kind === 'create' || !read.exists) return client.edit({ kind: 'create', title: plan.title, text: plan.text, summary: plan.summary })
-    return client.edit({ kind: 'update', title: plan.title, text: plan.text, summary: plan.summary, baserevid: read.revid, basetimestamp: read.timestamp, starttimestamp: read.starttimestamp })
+    return client.edit({ kind: 'update', title: plan.title, text: plan.text, summary: plan.summary, baserevid: read.revid, starttimestamp: read.starttimestamp })
   }
 
   async function publish(id: string, text: string): Promise<WikiPublishReply> {

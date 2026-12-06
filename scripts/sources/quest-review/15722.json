@@ -2644,7 +2644,11 @@
   },
   "reason": "format",
   "reviewedAt": "2026-12-05",
-  "rulesHash": "d4398b0d7693",
+  "ruled": [
+    "steps: step \"Loot Frozen Elixir and give to Tain to receive Col\": kind kill against the rules' loot",
+    "steps: step \"Loot Rabid Kodiak Skin and immediately give to Bor\": kind kill against the rules' loot"
+  ],
+  "rulesHash": "f15e69cdef5e",
   "signals": [
     "proseSteps",
     "uncoveredHandIn",

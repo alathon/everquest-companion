@@ -270,7 +270,10 @@
     "wikiFix": "Name the reward in the last line, for example 'You receive the [[Mystic Cloak]].'"
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Give A Sealed Letter to Linara Parlone\": npc Tolkar Parlone against the rules' Linara Parlone"
+  ],
   "rulesHash": "bd84bc5bd8fc",
   "signals": [
     "uncoveredHandIn",

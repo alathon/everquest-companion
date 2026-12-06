@@ -1,51 +1,12 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Menkes Tabolet (\"Ask Menkes Tabolet for a lucky rat's foot necklace\")",
+    "a reward on a step: step \"Give Rat Foot, Rat Whiskers, Honey Mead to Menkes \": receives Rat's Foot Necklace the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The page does not say where to get a Rat Foot, Rat Whiskers or a Honey Mead.",
-  "override": {
-    "steps": [
-      {
-        "id": "e8bbb6fe",
-        "kind": "talk",
-        "npc": "Menkes Tabolet",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "I want a lucky rat's foot necklace.",
-        "text": "Ask Menkes Tabolet for a lucky rat's foot necklace",
-        "zone": "Qeynos"
-      },
-      {
-        "factions": [
-          {
-            "faction": "QeynosCitizen",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Rat Foot"
-          },
-          {
-            "item": "Rat Whiskers"
-          },
-          {
-            "item": "Honey Mead"
-          }
-        ],
-        "id": "1ae63c98",
-        "kind": "give",
-        "npc": "Menkes Tabolet",
-        "order": 1,
-        "receives": [
-          "Rat's Foot Necklace"
-        ],
-        "text": "Give Rat Foot, Rat Whiskers, Honey Mead to Menkes Tabolet",
-        "zone": "Qeynos"
-      }
-    ]
-  },
   "page": "Rat's Foot Necklace Quest",
   "pageRev": 30621,
   "pageid": 15286,
@@ -110,14 +71,7 @@
       }
     ]
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "98f74d37b883",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+  "verdict": "agrees"
 }

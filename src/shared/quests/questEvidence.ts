@@ -15,8 +15,9 @@
 
 import type { LootEvent, TurnInEvent } from '../types'
 import type { ConsiderFaction } from '../considerFaction'
+import { mobKey } from '../mobKey'
 import { factionNameKey } from '../outputs/factions'
-import type { QuestCon, QuestEvidence, QuestHandInEvidence, QuestInventoryExport, QuestLootEvidence } from './types'
+import type { QuestCon, QuestCorpseEvidence, QuestEvidence, QuestHandInEvidence, QuestInventoryExport, QuestKillEvidence, QuestLootEvidence } from './types'
 
 interface Counted {
   item: string
@@ -97,6 +98,58 @@ export function lootedFrom(loot: readonly LootEvent[], itemCountKey: ItemKey): R
   return out
 }
 
+/** A loot `source` that names no corpse: a Dungeon Crawl pays from its Reward Chest (world.rs `item_and_source`). */
+const NOT_A_CORPSE = new Set(['reward chest'])
+
+/**
+ * The newest loot from each NPC's corpse, by `mobKey` (owner 2026-12-05: "it should show i looted stuff
+ * from the corpse.. only way i can do that is if i was in the group that killed the guy"). The engine's
+ * loot rows name the corpse (`--You have looted a X from <NPC>'s corpse.--`), so this reads no new line.
+ * Sold and stored lines still name the corpse they came from.
+ */
+export function corpsesFrom(loot: readonly LootEvent[]): Record<string, QuestCorpseEvidence> {
+  const out: Record<string, QuestCorpseEvidence> = {}
+  for (const e of loot) {
+    if (!e.source) continue
+    const k = mobKey(e.source)
+    if (k === '' || NOT_A_CORPSE.has(k)) continue
+    const prev = out[k]
+    if (prev !== undefined && prev.ts >= e.ts) continue
+    out[k] = { ts: e.ts, npc: e.source, item: e.item, ...(e.zone ? { zone: e.zone } : {}) }
+  }
+  return out
+}
+
+/** The progression snapshot's credited-kill columns (shared/progressionTypes.ts), aligned with `killTs`. */
+export interface CreditedKillColumns {
+  killTs: readonly number[]
+  killCredit: readonly number[]
+  killName?: readonly number[]
+  killNames?: readonly string[]
+}
+
+/**
+ * The newest credited kill of each NPC, by `mobKey`: the progression module's own credit (your killing
+ * blow, or a bound pet's: progression.rs `on_death`), the kills the Leveling tab counts and the drop
+ * upload sends (dropObs/killRows.ts). One rule for "your kill"; nothing here binds a pet. A kill folded
+ * before names were kept (-1) names no NPC.
+ */
+export function creditedKillsFrom(c: CreditedKillColumns): Record<string, QuestKillEvidence> {
+  const out: Record<string, QuestKillEvidence> = {}
+  const names = c.killNames ?? []
+  const nameAt = c.killName ?? []
+  for (let i = 0; i < c.killTs.length; i++) {
+    const npc = names[nameAt[i] ?? -1]
+    if (npc === undefined || npc === '') continue
+    const k = mobKey(npc)
+    const ts = c.killTs[i]
+    const prev = out[k]
+    if (prev !== undefined && prev.ts >= ts) continue
+    out[k] = { ts, npc, pet: c.killCredit[i] === 1 }
+  }
+  return out
+}
+
 /** The reconcile row fields this module reads (a structural slice of `InventoryRow`). */
 export interface HeldRow {
   key: string
@@ -105,6 +158,8 @@ export interface HeldRow {
   net: number
   /** what the Sky ledger's turn-ins already took off this row (`InventoryRow.consumed`) */
   consumed?: number
+  /** the number is the currency ledger's, which already took every hand-in off (`InventoryRow.ledger`) */
+  ledger?: boolean
 }
 
 /** The hand-ins the log holds, for taking off what the Sky ledger did not already discount. */
@@ -197,19 +252,20 @@ function handTotals(hand: HeldHandIns | undefined): { given: Totals; sold: Total
 /**
  * Held counts from the Sky tab's reconcile rows, less the hand-ins it does not see (`heldAfterHandIns`).
  * `from` says which witness stands behind it: the inventory dump when the count source reads the
- * dump and the dump holds at least what the log does, otherwise the loot history.
+ * dump and the dump holds at least what the log does (or, `'only'`, the export alone: the default
+ * since 2026-12-06), otherwise the loot history.
  */
 export function heldFromRows(
   rows: readonly HeldRow[],
-  readsDump: boolean,
+  readsDump: boolean | 'only',
   hand?: HeldHandIns
 ): HeldOut {
   const out: HeldOut = { held: {}, heldFrom: {} }
   const h = handTotals(hand)
-  const dumpKnown = readsDump && h.dumpAt !== undefined
+  const dumpKnown = readsDump !== false && h.dumpAt !== undefined
   for (const r of rows) {
-    const from = readsDump && r.inv > 0 && r.inv >= r.log ? 'inventory' : 'loot'
-    const net = heldAfterHandIns(r, from, { ...rowGiven(r.key, h.given, h.sold, h.dumpAt), counted: h.counted, dumpKnown })
+    const from = readsDump !== false && r.inv > 0 && (readsDump === 'only' || r.inv >= r.log) ? 'inventory' : 'loot'
+    const net = heldAfterHandIns(r, from, { ...rowGiven(r.key, h.given, h.sold, h.dumpAt), counted: h.counted || r.ledger === true, dumpKnown })
     if (net > 0) fileHeld(out, h.fold(r.key), net, from)
   }
   return out
@@ -249,9 +305,10 @@ export interface InventoryExportInfo {
 /**
  * The export as the Quests tab says it (plan D25): its own count per item key (the reconcile rows'
  * `inv`), its date (when the game wrote it, else the file's time) and whether it saw the bank. Undefined
- * when no export is loaded, so the page can say so once.
+ * when no export is loaded, so the page can say so once. `counted` is `'only'` when the count source
+ * reads the export alone (the default since 2026-12-06).
  */
-export function inventoryExportFrom(rows: readonly Pick<HeldRow, 'key' | 'inv'>[], info: InventoryExportInfo | undefined, counted: boolean, fold?: ItemKey): QuestInventoryExport | undefined {
+export function inventoryExportFrom(rows: readonly Pick<HeldRow, 'key' | 'inv'>[], info: InventoryExportInfo | undefined, counted: boolean | 'only', fold?: ItemKey): QuestInventoryExport | undefined {
   if (info === undefined) return undefined
   const counts: Record<string, number> = {}
   for (const r of rows) {
@@ -262,7 +319,7 @@ export function inventoryExportFrom(rows: readonly Pick<HeldRow, 'key' | 'inv'>[
   const file = info.loadedAt === undefined ? Number.NaN : Date.parse(info.loadedAt)
   const at = info.generatedAt ?? (Number.isFinite(file) ? file : undefined)
   const bank = info.storagesCovered === undefined ? {} : { bank: info.storagesCovered.includes('bank') }
-  return { counted, counts, ...(at === undefined ? {} : { at }), ...bank }
+  return { counted: counted !== false, ...(counted === 'only' ? { only: true } : {}), counts, ...(at === undefined ? {} : { at }), ...bank }
 }
 
 export interface QuestEvidenceInput {
@@ -275,8 +332,14 @@ export interface QuestEvidenceInput {
   standings: Record<string, string>
   standingPoints?: Record<string, number>
   cons?: Record<string, QuestCon>
+  /** `creditedKillsFrom` already folded (the caller keeps it while the kill columns stand still) */
+  kills?: Record<string, QuestKillEvidence>
   itemKey: ItemKey
   inventory?: QuestInventoryExport
+  /** the engine's `questReads` rows: each time the log showed a read item's text (shared/questReads.ts) */
+  reads?: QuestEvidence['reads']
+  /** the engine's `npcTalk` rows: each NPC line that answered the player's say (shared/npcTalk.ts) */
+  talks?: QuestEvidence['talks']
 }
 
 export function buildQuestEvidence(x: QuestEvidenceInput): QuestEvidence {
@@ -285,9 +348,13 @@ export function buildQuestEvidence(x: QuestEvidenceInput): QuestEvidence {
     ...(x.heldFrom ? { heldFrom: x.heldFrom } : {}),
     handIns: x.handIns ?? handInsFrom(x.turnIns, x.itemKey),
     looted: lootedFrom(x.loot, x.itemKey),
+    corpses: corpsesFrom(x.loot),
     standings: x.standings,
     ...(x.standingPoints === undefined ? {} : { standingPoints: x.standingPoints }),
     ...(x.cons === undefined ? {} : { cons: x.cons }),
-    ...(x.inventory === undefined ? {} : { inventory: x.inventory })
+    ...(x.kills === undefined ? {} : { kills: x.kills }),
+    ...(x.inventory === undefined ? {} : { inventory: x.inventory }),
+    ...(x.reads === undefined ? {} : { reads: x.reads }),
+    ...(x.talks === undefined ? {} : { talks: x.talks })
   }
 }

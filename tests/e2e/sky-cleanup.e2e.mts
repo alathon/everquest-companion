@@ -83,6 +83,7 @@ import {
   dumpArtifacts,
   failures,
   note,
+  pickSkyCountSource,
   reportRun,
   settle,
   settleCount,
@@ -274,6 +275,8 @@ async function openTheQuest(page: Page): Promise<boolean> {
     () => false
   )
   if (!check('the Sky tab opens on its filter bar', bar)) return false
+  // the JOS-409 refarm is Both's arithmetic, still offered (held counts default to the export only, owner 2026-12-06)
+  if (!(await pickSkyCountSource(page, 'both'))) return false
   await page.fill(`${SEARCH} input`, QUEST)
   const only = await settle(() => filteredCount(page), (n) => n === 1, { timeoutMs: 30_000 })
   if (!check(`the search narrows to ${QUEST} alone`, only === 1, `filtered=${String(only)}`)) return false

@@ -298,7 +298,10 @@
     ]
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: drops the rule step craft (\"Tailor the Silk, Song, Robe Pattern and Needle (to craft Rob\")"
+  ],
   "rulesHash": "2beebb4095f4",
   "signals": [
     "proseSteps"

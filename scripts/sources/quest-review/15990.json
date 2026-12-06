@@ -1,15 +1,11 @@
 {
   "by": "ai",
+  "minor": [
+    "the giver position: giver at 229, -183 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The reward guild tunic is not named on the page; the reply says only 'here's your guild tunic'.",
-  "override": {
-    "giverLoc": {
-      "x": -183,
-      "y": 229
-    }
-  },
   "page": "Guild Summons - Hall of Truth Paladin",
   "pageRev": 32029,
   "pageid": 15990,
@@ -67,14 +63,7 @@
       }
     ]
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "f09cc33beb6b",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "State the missing facts in the Walkthrough as plain lines with links."
+  "verdict": "agrees"
 }

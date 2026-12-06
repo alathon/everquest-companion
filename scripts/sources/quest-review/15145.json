@@ -198,7 +198,7 @@
     "wikiFix": "Name the reward item in Grim Oakfist's reply and state the tigers' zone in the checklist."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "3513cd04a320",
   "signals": [
     "unaccountedItems",

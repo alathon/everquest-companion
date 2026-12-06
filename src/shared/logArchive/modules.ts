@@ -31,5 +31,7 @@ export const CAPTURED_MODULES: readonly string[] = [
   'gaps',
   'hails',
   'crawlKills',
+  'questReads',
+  'npcTalk',
   'eventFeed'
 ]

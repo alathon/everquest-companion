@@ -217,6 +217,8 @@ export type GapKind =
   | 'sold'
   /** a merchant offered to buy it (an item), or offered to buy an item (a merchant): gaps_offers.rs */
   | 'appraised'
+  /** an unknown item the log only ever destroyed (gaps.rs `disposal`): it was in hand, so it exists; placed nowhere */
+  | 'destroyed'
   /**
    * `held`: in the player's inventory export with no log line naming it (a store purchase);
    * `captured`: an item window a capture read, with no log line naming it. Neither has a place:

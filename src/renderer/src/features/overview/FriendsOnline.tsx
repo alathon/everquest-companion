@@ -8,6 +8,7 @@ import { type JSX, useEffect, useState } from 'react'
 import { Box, Chip, IconButton, Popover, Stack, TextField, Tooltip, Typography } from '@mui/material'
 import PeopleIcon from '@mui/icons-material/People'
 import { addFriend, FRIENDS_KEY, friendsSeen, readFriends, readWhoResult, removeFriend, seenFriendNames, WHO_LAST_KEY, type WhoResult } from '@shared/whoFriends'
+import { GameCommand } from '../../lib/GameCommand'
 
 function load(key: string): string | null {
   try {
@@ -70,7 +71,7 @@ export function FriendsOnline(): JSX.Element {
       </Typography>
       {friends.length > 0 && (
         <Typography variant="caption" sx={{ color: 'text.secondary' }} noWrap data-testid="overview-friends-when">
-          {last === null ? 'type /who in game' : `/who ${when(last.at)}`}
+          {last === null ? <>type <GameCommand cmd="/who" /> in game</> : `/who ${when(last.at)}`}
         </Typography>
       )}
       <Popover open={anchor !== null} anchorEl={anchor} onClose={() => setAnchor(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} transformOrigin={{ vertical: 'top', horizontal: 'right' }}>

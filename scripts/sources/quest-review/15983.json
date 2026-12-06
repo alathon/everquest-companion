@@ -1,36 +1,12 @@
 {
   "by": "ai",
+  "minor": [
+    "the no-step fallback draws it: a step the rules lack: talk Tonmerk Plorsin (\"Say 'Please cure poison' to Tonmerk Plorsin\")",
+    "the no-step fallback draws it: a step the rules lack: give Tonmerk Plorsin [Snake Fang] (\"Hand a Snake Fang to Tonmerk Plorsin\")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The page does not say where to get a Snake Fang.",
-  "override": {
-    "steps": [
-      {
-        "id": "6f13581c",
-        "kind": "talk",
-        "npc": "Tonmerk Plorsin",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "Please cure poison",
-        "text": "Say 'Please cure poison' to Tonmerk Plorsin",
-        "zone": "North Qeynos"
-      },
-      {
-        "gives": [
-          {
-            "item": "Snake Fang"
-          }
-        ],
-        "id": "d3d13097",
-        "kind": "give",
-        "npc": "Tonmerk Plorsin",
-        "order": 1,
-        "part": "Walkthrough",
-        "text": "Hand a Snake Fang to Tonmerk Plorsin"
-      }
-    ]
-  },
   "page": "Cure Poison (Qeynos)",
   "pageRev": 32015,
   "pageid": 15983,
@@ -70,14 +46,7 @@
     ],
     "wikiFix": "Add a line or checklist step saying where a Snake Fang is found (zone and mob or source)."
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "c3a85367f5df",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a line or checklist step saying where a Snake Fang is found (zone and mob or source)."
+  "verdict": "agrees"
 }

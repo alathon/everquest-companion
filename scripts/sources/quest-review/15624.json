@@ -182,7 +182,7 @@
     "wikiFix": "Name where the Sleepers Key comes from, state whether Indifferent standing is required, and mark the reward order as unverified."
   },
   "reason": "ambiguous",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "17f90a445882",
   "signals": [
     "unaccountedItems",
@@ -192,9 +192,7 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "item \"Sleepers Key\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Name where the Sleepers Key comes from, state whether Indifferent standing is required, and mark the reward order as unverified."

@@ -1,3 +1,5 @@
+<p align="center"><img src="build/icon.png" width="112" height="112" alt="The Community Edition's logo: a gold compass rose on a round navy badge"></p>
+
 # EQ Legends Companion: Community Edition
 
 [![Latest release](https://img.shields.io/github/v/release/kaltinril/everquest-companion?label=release&color=d4a017)](https://github.com/kaltinril/everquest-companion/releases/latest)
@@ -9,7 +11,8 @@
 <p align="center">
   <a href="https://github.com/kaltinril/everquest-companion/releases/latest"><img alt="Download for Windows" src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20DOWNLOAD%20FOR%20WINDOWS-latest%20release-2ea44f?style=for-the-badge&labelColor=1a7f37"></a>
 </p>
-<p align="center">On the release page, under <b>Assets</b>, click the file ending in <code>Setup-&lt;version&gt;.exe</code>.</p>
+<p align="center">On the release page, under <b>Assets</b>, click the file ending in <code>Setup-&lt;version&gt;.exe</code>.<br>
+Your browser or Windows warns about it? <a href="docs/INSTALL.md"><b>How to install, step by step</b></a>.</p>
 
 A Windows desktop companion for **EverQuest Legends**. It reads the log file the game already
 writes and turns it into live, useful views: a DPS meter, floating overlays, quest, loot and gear
@@ -17,7 +20,7 @@ tracking, trade-chat prices, tradeskills, maps and alerts.
 
 **[Download the latest release](https://github.com/kaltinril/everquest-companion/releases/latest)** ·
 [What it does](#what-it-does) · [A look around](#a-look-around) ·
-[First run](#download-and-first-run) ·
+[First run](#download-and-first-run) · [Install help](docs/INSTALL.md) ·
 [Report a problem](https://github.com/kaltinril/everquest-companion/issues)
 
 ![The Combat tab: a Nagafen's Lair fight with the group's damage meter, procs per minute and the combat log](docs/screenshots/combat.png)
@@ -35,9 +38,10 @@ file unless you ask it to, in one of two ways:
 If you turned off logging, the app simply has nothing to show.
 
 This project began as a fork of [**EQ Legends Companion**](https://github.com/jmoyers/everquest-companion)
-by **Josh Moyers**. He built the app and its engine, and the credit for that is his. He is no
-longer active on it, so this repo runs the app as its own project, with its own releases, its own
-issue tracker and its own direction.
+by **Josh Moyers**. He built the app and its engine, the credit for that is his, and so is the
+copyright on the original app (© 2026 Josh Moyers). He is no longer active on it, so this repo
+runs the app as its own project, with its own releases, its own issue tracker and its own
+direction.
 
 ## What it does
 
@@ -136,9 +140,15 @@ and stops with a message.
 
 1. Download the newest `everquest-companion-ce-Setup-<version>.exe` from this repo's
    [**Releases**](https://github.com/kaltinril/everquest-companion/releases/latest) page.
-2. Run it. Windows SmartScreen will say "Windows protected your PC", because the installer is not
-   code-signed: click **More info**, then **Run anyway**. It is a one-click, per-user install with
-   no admin prompt. It adds a Start-menu and a desktop shortcut named **EQ Legends Companion CE**.
+2. Keep it and run it. The app is new and not code-signed yet, so your browser and Windows warn
+   about it the first time:
+   - **Edge:** in the Downloads panel, click **...** beside the file, then **Keep**, then the arrow
+     next to **Delete**, then **Keep anyway**.
+   - **"Windows protected your PC":** click **More info**, then **Run anyway**.
+
+   Step by step, with pictures (and Chrome): [**Installing on Windows**](docs/INSTALL.md). It is a
+   one-click, per-user install with no admin prompt. It adds a Start-menu and a desktop shortcut
+   named **EQ Legends Companion CE**.
 3. In EverQuest, type `/log on`.
 
 The app finds your log by itself, usually in
@@ -224,14 +234,19 @@ taken in. Read these in order:
 
 The fork's own work is MIT: see [`licenses/LICENSE-MIT`](licenses/LICENSE-MIT). The original code by Josh Moyers
 stays under his FSL-1.1-MIT (Functional Source License, converting to MIT two years after each
-version, about August-September 2028): see [`LICENSE`](LICENSE), Copyright (c) 2026 Josh Moyers.
+version, about August-September 2028): see [`LICENSE`](LICENSE), Copyright © 2026 Josh Moyers.
 [`licenses/LICENSING.md`](licenses/LICENSING.md) explains which code is under which, and how to tell.
 
 ## Thanks
 
-**Josh Moyers** wrote the original app, EQ Legends Companion, and its engine:
+EQ Legends Companion was created by **Josh Moyers**. The original app and its code, engine
+included, are his work, and he holds the copyright on them (© 2026 Josh Moyers, FSL-1.1-MIT):
 [jmoyers/everquest-companion](https://github.com/jmoyers/everquest-companion). That repo is no
-longer updated (its last release is v1.16.0).
+longer updated (its last release is v1.16.0). This Community Edition builds on his work and is
+maintained by Kaltinril and contributors. It would not exist without him. Thank you, Josh.
+
+The compass logo is the Community Edition's own; it took the place of the original app's "EQC"
+tile.
 
 The item icons and raid-boss portraits this app draws come from two volunteer-run EverQuest wikis:
 [**wiki.project1999.com**](https://wiki.project1999.com/) (boss portraits) and
@@ -245,7 +260,9 @@ app. The same credit is in the app itself, under **Preferences**, then **Thanks*
 The text of the **EverQuest Legends Wiki** (eqlwiki.com) is licensed
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), as its
 [About page](https://eqlwiki.com/index.php?title=Project:About) states; the item, mob, spell
-and quest data this app builds from it is credited to that wiki.
+and quest data this app builds from it is credited to that wiki. The Quests tab's **Wiki guide** shows
+quest pages' own text under that license, with the page, its revision, its contributors and the
+license named on every page shown.
 
 The **Tradeskills** section builds on two guides written by players, copied into the app at
 build time and checked again at every release (`scripts/community/guides-pull.mts`):

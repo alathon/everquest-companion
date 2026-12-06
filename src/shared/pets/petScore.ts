@@ -3,12 +3,27 @@
 // help damage?"). Every weight is in PET_WEIGHTS below.
 //
 // Damage, from the Pet Guide ("Pet Damage Calculation", Oct 13 2026): a hit is the pet's fist
-// damage x (1 + rank/10) plus the weapon's ratio x 28 (one hand) or x 42.5 (two hand). Delay is
-// fixed per pet, so only haste speeds it up, and worn haste does not add up: the highest counts.
+// damage x (1 + rank/10) plus the weapon's ratio x 28 (one hand) or x 42.5 (two hand). Every
+// weapon hit carries the fist part, the off hand's too: the owner's Frenzied Spirit X with Fangol
+// +10 tops out at 231 = bonus 11 + 2 x (40 fist + 70.4 weapon), so the fist rides on the weapon
+// hit (MEASURED.md "Pet melee"). The off hand swings only with a one-hand weapon in it beside a
+// one-hand main hand (the log: ~30,000 swings of pets holding Fangol, not one fist swing), and
+// then `dw` times per main-hand swing, each a full hit (measured with two Wu fists: off-hand top
+// 173 = 11 + 2 x (40 + 41), 16 off-hand swings per 28 main-hand ones). Every pet also cleaves:
+// `ctx.cleave` (0.25, petFacts `petCleave`) more main-hand hits per main-hand swing, at its target,
+// with any weapon; the off hand never joins (the owner's log, 2026-12-05, MEASURED.md "Pet melee":
+// one cleave about every 4 rounds, a cleave hit the size of a main-hand hit). So the main hand
+// counts 1.25 times and a big main hand gains on a pair (owner, 2026-12-05, on counting it: "if we
+// know true numbers sure"). Delay is fixed per pet, so only haste speeds it up, cleave included,
+// and worn haste does not add up: the highest counts.
 // STR, ATK and DEX add a little through the damage roll. Armor adds damage only through those
-// stats; AC, HP, STA, AGI, resists and CHA add none. INT, WIS and mana count only for a pet that
-// casts. The score is damage per main-hand round over the bare pet's, so an item that adds no
-// damage scores 0 and the plan never takes it in Damage mode.
+// stats; AC, HP, STA, AGI, resists and CHA add none. INT, WIS, mana and mana regen add no melee
+// damage, so no score counts them, a casting pet's included (owner, 2026-12-05, on Talisman of
+// Kejaar Kerrath +10 scoring 6% more pet damage from 12 mana regen: "nah that's silly"). The
+// Frenzied Spirit does cast (Ice Spear, Envenomed Breath in the owner's log), but how much more
+// it casts with more mana is not measured, so a mana weight would be a guess. The score is damage
+// per main-hand round over the bare pet's, so an item that adds no damage scores 0 and the plan
+// never takes it in Damage mode.
 //
 // Tank: AC, HP, STA, AGI and resists, added up (the guide: "favor STA/AGI" for a pet that tanks;
 // pets get HP from STA since the 2026-10-22 patch).
@@ -22,15 +37,14 @@ import { gearRatio } from '../planner/gearScale'
  * THE PET WEIGHTS: the one place the Pets tab's scores come from.
  * - `oneHand` / `twoHand`: the guide's weapon type modifiers, damage per point of ratio.
  * - `damagePct`: percent more damage per point of the stat. Estimates (no pet measure exists),
- *   small on purpose so a weapon or haste always outweighs a stat item.
- * - `casterPct`: the same, only for a pet that casts (`PetFamily.casts`).
+ *   small on purpose so a weapon or haste always outweighs a stat item. Only stats that feed the
+ *   melee hit: no INT, WIS, mana or mana regen (the header says why).
  * - `tank`: points per point of the stat. AC counts most; STA gives HP, AGI avoidance.
  */
 export const PET_WEIGHTS = {
   oneHand: 28,
   twoHand: 42.5,
   damagePct: { STR: 0.1, ATTACK: 0.15, DEX: 0.05 } as Partial<Record<GearStatKey, number>>,
-  casterPct: { INT: 0.02, WIS: 0.02, MP: 0.01, MANA_REGEN: 0.5 } as Partial<Record<GearStatKey, number>>,
   tank: {
     AC: 4, HP: 1, STA: 1.5, AGI: 1, HP_REGEN: 5,
     SV_FIRE: 0.5, SV_COLD: 0.5, SV_MAGIC: 0.5, SV_DISEASE: 0.5, SV_POISON: 0.5, SV_ALL: 2.5
@@ -45,7 +59,8 @@ export interface PetScoreContext {
   baseHit: number
   /** off-hand swings per main-hand swing, 0..1 */
   dw: number
-  casts: boolean
+  /** cleave swings at the target per main-hand swing, each a main-hand hit (petFacts `petCleave`) */
+  cleave: number
 }
 
 /** One item placed in one pet slot. */
@@ -70,15 +85,28 @@ export function isTwoHand(row: GearRow): boolean {
   return gearHandedness(row.skill) === '2h'
 }
 
-/** The weapon part of a hit: main hand, plus the off hand when both are one-hand weapons. */
-function weaponHit(set: readonly Placed[], ctx: PetScoreContext): number {
+/**
+ * A main-hand round's melee before stats and haste: the main-hand hit (the fist, plus its weapon's
+ * ratio part) with its cleave share, plus, when both hands hold one-hand weapons, `dw` off-hand
+ * hits, each a FULL hit (fist + ratio x 28). The fist part counted on the off hand is the bare pet's
+ * own damage, which the score used to drop: two Wu's Fist of Mastery +10 then scored below Fangol
+ * +10 alone (the owner, 2026-12-05: "wouldn't giving my 2 wu fists be better??"). A cleave swings
+ * the main hand only, so it does not multiply the off-hand hits.
+ */
+function roundHit(set: readonly Placed[], ctx: PetScoreContext): number {
   const main = set.find((p) => p.slot === 'PRIMARY')
-  if (main === undefined) return 0
-  const r = meleeRatio(main.row)
-  if (isTwoHand(main.row)) return r * PET_WEIGHTS.twoHand
-  const off = set.find((p) => p.slot === 'SECONDARY')
+  const r = main !== undefined ? meleeRatio(main.row) : 0
+  const two = main !== undefined && isTwoHand(main.row)
+  const mainHit = ctx.baseHit + r * (two ? PET_WEIGHTS.twoHand : PET_WEIGHTS.oneHand)
+  const off = two ? undefined : set.find((p) => p.slot === 'SECONDARY')
   const offR = off !== undefined && !isTwoHand(off.row) ? meleeRatio(off.row) : 0
-  return r * PET_WEIGHTS.oneHand + ctx.dw * offR * PET_WEIGHTS.oneHand
+  const offHits = offR > 0 && r > 0 ? ctx.dw * (ctx.baseHit + offR * PET_WEIGHTS.oneHand) : 0
+  return mainHit * (1 + ctx.cleave) + offHits
+}
+
+/** The bare pet's main-hand round: its fist and the fist's cleave share, the zero every set is scored over. */
+export function bareRound(ctx: PetScoreContext): number {
+  return ctx.baseHit * (1 + ctx.cleave)
 }
 
 /** Damage per main-hand round the set adds over the bare pet. */
@@ -87,11 +115,9 @@ export function damageValue(set: readonly Placed[], ctx: PetScoreContext): numbe
   let haste = 0
   for (const p of set) {
     pct += sumWeighted(p.row.stats, PET_WEIGHTS.damagePct)
-    if (ctx.casts) pct += sumWeighted(p.row.stats, PET_WEIGHTS.casterPct)
     haste = Math.max(haste, p.row.stats.HASTE ?? 0)
   }
-  const hit = (ctx.baseHit + weaponHit(set, ctx)) * (1 + pct / 100) * (1 + haste / 100)
-  return hit - ctx.baseHit
+  return roundHit(set, ctx) * (1 + pct / 100) * (1 + haste / 100) - bareRound(ctx)
 }
 
 export function tankValue(set: readonly Placed[]): number {

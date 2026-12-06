@@ -791,6 +791,13 @@
         },
         "serve": {
           "type": "integer"
+        },
+        "noted": {
+          "description": "THE NEWEST STRETCHES OF A SECOND OR MORE, one by one, oldest first, at most 8 (the owner's app logs, 2026-12-05: the counts by phase said nothing of what was slow). Main writes each one it has not written yet to slow-reads.log. Absent when none ran that long.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PerfNotedStretch"
+          }
         }
       },
       "required": [
@@ -803,6 +810,70 @@
         "tick",
         "asks",
         "serve"
+      ],
+      "additionalProperties": false
+    },
+    "PerfNotedStretch": {
+      "title": "PerfNotedStretch",
+      "description": "ONE STRETCH OF THE INGEST THREAD THAT RAN A SECOND OR MORE, with what it did: each phase's time, the lines the drain read, what the tick's state save wrote, and the asks answered with the slowest one named. Nothing here carries game data: counts, times and an op name.",
+      "type": "object",
+      "properties": {
+        "atMs": {
+          "description": "When the stretch ended, epoch milliseconds (the wall clock), so the log line says when it happened.",
+          "type": "integer"
+        },
+        "ms": {
+          "description": "How long it ran, in milliseconds.",
+          "type": "integer"
+        },
+        "phase": {
+          "description": "The phase that took most of it.",
+          "type": "string",
+          "enum": ["drain", "tick", "asks", "serve"]
+        },
+        "drainMs": {
+          "type": "integer"
+        },
+        "tickMs": {
+          "type": "integer"
+        },
+        "asksMs": {
+          "type": "integer"
+        },
+        "serveMs": {
+          "type": "integer"
+        },
+        "lines": {
+          "description": "Lines the drain read from the log.",
+          "type": "integer"
+        },
+        "savedWeight": {
+          "description": "What the tick's state save wrote, in bytes of the files written (0 when the save wrote nothing).",
+          "type": "integer"
+        },
+        "asks": {
+          "description": "Reads and writes answered in the stretch.",
+          "type": "integer"
+        },
+        "slowestAsk": {
+          "description": "The slowest of them, as the wire names it: `module.snapshot (gaps)`, `combat.snapshot`. Absent when none was answered.",
+          "type": "string"
+        },
+        "slowestAskMs": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "atMs",
+        "ms",
+        "phase",
+        "drainMs",
+        "tickMs",
+        "asksMs",
+        "serveMs",
+        "lines",
+        "savedWeight",
+        "asks"
       ],
       "additionalProperties": false
     },
@@ -1330,6 +1401,16 @@
           "type": "object",
           "additionalProperties": {
             "$ref": "#/$defs/BuffDurationOverride"
+          }
+        },
+        "clientDurations": {
+          "description": "The game's own duration statement per catalog spell key, read at push time from the player's spells_us.txt (never shipped): `[formula, cap]`, the formula code (field 11) and its cap in ticks (field 12). The engine reads it at the player's level for the player's own casts. Absent or empty (no file, or not read yet) means the wiki's durations, as before.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
           }
         }
       },

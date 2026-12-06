@@ -205,6 +205,28 @@ export interface CursorRingPrefs {
   imageDataUrl: string
   /** The drawing grid itself, kept so Edit reopens the last drawing. Not read by the overlay. */
   drawing: CursorDrawing
+  /**
+   * How many times a second the overlay may move (owner, 2026-12-05: "let users set it to 15, 30,
+   * 45, 60, or screen repeat rate?"). A number is that many; `'screen'` is the refresh rate of the
+   * display the EverQuest window is on, read in main (`shared/cursorRingFollow.ts
+   * ringMovesPerSecond`). 60 by default, the cap the overlay already had, so an upgrade moves
+   * nobody's overlay any differently.
+   */
+  movesPerSecond: RingMoveRate
+}
+
+/** The overlay's move rate: a fixed number a second, or the game screen's own refresh rate. */
+export type RingMoveRate = 15 | 30 | 45 | 60 | 'screen'
+
+/** Every rate, in the order Preferences lists them. The normalizer accepts these and nothing else. */
+export const RING_MOVE_RATES: readonly RingMoveRate[] = [15, 30, 45, 60, 'screen']
+
+/** The cap the overlay shipped with (2026-12-05, the resource diet's C1). */
+export const DEFAULT_RING_MOVE_RATE: RingMoveRate = 60
+
+/** A known rate, or 60: a store file, a share import or a newer build may carry anything. */
+export function normalizeRingMoveRate(value: unknown): RingMoveRate {
+  return RING_MOVE_RATES.find((r) => r === value) ?? DEFAULT_RING_MOVE_RATE
 }
 
 /**
@@ -399,7 +421,8 @@ export const DEFAULT_CURSOR_RING: CursorRingPrefs = {
   trail: 'off',
   trailLength: DEFAULT_TRAIL_LENGTH,
   imageDataUrl: '',
-  drawing: emptyDrawing()
+  drawing: emptyDrawing(),
+  movesPerSecond: DEFAULT_RING_MOVE_RATE
 }
 
 export const DEFAULT_OVERLAY_AUTO_HIDE: OverlayAutoHidePrefs = {
@@ -455,7 +478,8 @@ export function normalizeCursorRing(value: unknown): CursorRingPrefs {
     trail: normalizeTrailMode(v.trail),
     trailLength: clampPx(v.trailLength, MIN_TRAIL_LENGTH, MAX_TRAIL_LENGTH, DEFAULT_TRAIL_LENGTH),
     imageDataUrl: normalizePictureDataUrl(v.imageDataUrl),
-    drawing: normalizeDrawing(v.drawing)
+    drawing: normalizeDrawing(v.drawing),
+    movesPerSecond: normalizeRingMoveRate(v.movesPerSecond)
   }
 }
 

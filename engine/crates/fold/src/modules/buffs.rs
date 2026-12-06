@@ -48,12 +48,19 @@ use serde_json::{json, Value};
 use std::cell::RefCell;
 use std::rc::Rc;
 
+/// Your pet's identity: a charm, a claim, a charm broken, a death. A child module, for the fields.
+#[path = "buffs_pet_events.rs"]
+mod pet_events;
+
 /// The shared halves — the one cast-anchor history and the one learner, held by both this module
 /// and the crowd-control one so the two cannot drift.
 ///
 /// The borrow can never nest: the two modules are adjacent in the wiring order with nothing between
 /// them, neither reaches into the other during a delivery, and each takes the borrow once at the top
 /// of its own `on_event`.
+/// `Default`: an empty core over no catalog, the placeholder a checkpoint restore reads a skipped
+/// core into before the restoring module takes its own (`persist_state!`).
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct BuffsCore {
     pub anchors: CastAnchors,
     pub stats: SpellStats,
@@ -68,8 +75,10 @@ pub fn shared_core(facts: SpellFacts) -> SharedCore {
     }))
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
 pub struct BuffsModule {
     pub(crate) seq: i64,
+    #[serde(with = "crate::persist::shared")]
     pub(crate) core: SharedCore,
     /// The pet/charm/target identity slots (the who/what).
     pub(crate) pets: PetEntities,
@@ -84,17 +93,21 @@ pub struct BuffsModule {
     /// Last-seen clock + the log-hole question.
     frame: SessionFrame,
     /// The observed-message overlay: which lines the miner is fed. Served by `messageOverlay`.
+    #[serde(with = "crate::persist::shared")]
     mining: SharedMining,
     /// A read-only copy of the catalog for the landing gate, which asks it about NATURE. Taking a
     /// second copy rather than reaching through the shared borrow is what keeps `admit_landing` a
     /// plain function over immutable facts.
+    #[serde(skip)]
     facts: SpellFacts,
     /// `stats.build_stats()` at a store version, handed back while the version stands: every write
     /// to the store bumps it, so an equal reading is the same record, and what the memo saves is
     /// sorting every key's samples again for a snapshot asked between two writes.
+    #[serde(skip)]
     stats_at: RefCell<Option<(u64, serde_json::Map<String, Value>)>>,
     /// The `buffExpired` events synthesized while folding the current PRIMARY event, in emission
     /// order, waiting for the registry to take them.
+    #[serde(skip)]
     derived: Vec<Event<'static>>,
     /// The last primary event's identity, which is what an expiry is stamped with. It is a FIELD
     /// rather than a parameter because a wall-clock tick synthesizes expiries too and has no event
@@ -234,9 +247,41 @@ impl BuffsModule {
             .apply_message_buff(&landing.spell, &spec, &mut core.stats, &mut self.pets);
     }
 
-    /// Every line no arm above claims: a swing of YOURS is the proc gate's evidence
-    /// (`buff_procs.rs`), and the landings it was holding for that swing are applied now. Published
-    /// only when one was replayed; a swing on its own moves nothing a client can read.
+    /// Every line no arm above claims. A ding or your own `/who` row states your level, which a
+    /// level-formula floor is read at; anything else may be a swing.
+    fn on_other(&mut self, ev: &Event, core: &mut BuffsCore) -> bool {
+        if matches!(ev.kind_of(), Kind::Level | Kind::SelfWho) {
+            return self.on_level(ev.int(Key::Level), core);
+        }
+        self.on_swing(ev, core)
+    }
+
+    /// The log stated your level. The floors read the highest since the last rebirth
+    /// (`buffs_floor.rs`); when that moves, every live row whose floor is a level formula counts
+    /// down from a number that just moved, so every row is restated, as a duration choice restates
+    /// them (`buffs_restat.rs`). A lower or repeated level, or one the line did not state (no
+    /// number, or 0), changes nothing.
+    fn on_level(&mut self, level: Option<i64>, core: &mut BuffsCore) -> bool {
+        let Some(level) = level.filter(|&l| l > 0) else {
+            return false;
+        };
+        if !core.stats.note_level(level) {
+            return false;
+        }
+        self.inst.restat_all(&core.stats, &self.pets);
+        true
+    }
+
+    /// A rebirth: the live rows, the pet bindings and your level go; game knowledge stays.
+    fn clear_for_rebirth(&mut self, core: &mut BuffsCore) {
+        self.inst.clear_for_gap();
+        self.pets.clear_for_gap();
+        core.stats.clear_level();
+    }
+
+    /// A swing of YOURS is the proc gate's evidence (`buff_procs.rs`), and the landings it was
+    /// holding for that swing are applied now. Published only when one was replayed; a swing on its
+    /// own moves nothing a client can read.
     fn on_swing(&mut self, ev: &Event, core: &mut BuffsCore) -> bool {
         let held = self.stash.note_swing(&mut core.anchors, ev);
         for p in &held {
@@ -321,120 +366,6 @@ impl BuffsModule {
             });
     }
 
-    /// Disposition, not identity: re-charming the same name after a charm break — with no
-    /// intervening death or zone of that name — is the SAME entity. Its buffs are still active on it
-    /// and it must not trigger single-pet succession against itself.
-    fn on_charm(&mut self, ev: &Event) {
-        let mob = ev.str(Key::Mob).unwrap_or_default().to_string();
-        let new_key = id_key(&mob);
-        let same_as_broken = self.pets.broken_charm_key.as_deref() == Some(new_key.as_str());
-        let same_as_charmed = self.pets.charmed_key.as_deref() == Some(new_key.as_str());
-        if !same_as_broken && !same_as_charmed {
-            // Single-pet invariant: charming a DIFFERENT entity retires the prior pet(s), including
-            // a broken-charm entity never re-charmed — that one really is left behind.
-            for slot in [
-                self.pets.charmed_key.clone(),
-                self.pets.broken_charm_key.clone(),
-                self.pets.summoned_key.clone(),
-            ]
-            .into_iter()
-            .flatten()
-            {
-                self.inst.retire_entity(&slot, &mut self.pets);
-            }
-            self.pets.pet_target_key = None;
-            self.pets.pet_target_display = None;
-        }
-        // Re-bind the charmed entity. If this reconnects a broken charm, its buff instances were
-        // never censored and remain active on it.
-        self.pets.charmed_key = Some(new_key);
-        self.pets.charmed_display = Some(mob);
-        self.pets.broken_charm_key = None;
-        self.pets.broken_charm_display = None;
-    }
-
-    fn on_pet_claim(&mut self, ev: &Event) {
-        let name = ev.str(Key::Name).unwrap_or_default().to_string();
-        let key = id_key(&name);
-        let known = [
-            self.pets.charmed_key.as_deref(),
-            self.pets.summoned_key.as_deref(),
-            self.pets.broken_charm_key.as_deref(),
-        ]
-        .contains(&Some(key.as_str()));
-        if known {
-            return;
-        }
-        // Single-pet succession: claiming a DIFFERENT pet retires the prior pet(s), including a
-        // broken-charm entity never re-charmed.
-        for slot in [
-            self.pets.summoned_key.clone(),
-            self.pets.charmed_key.clone(),
-            self.pets.broken_charm_key.clone(),
-        ]
-        .into_iter()
-        .flatten()
-        {
-            self.inst.retire_entity(&slot, &mut self.pets);
-        }
-        self.pets.summoned_key = Some(key);
-        self.pets.summoned_display = Some(name);
-    }
-
-    /// A charm break is a disposition change, not a retirement. The mob keeps its identity and every
-    /// buff instance; it is simply hostile-capable until you re-charm it. The broken-charm slot is
-    /// what lets a re-charm of the SAME name reconnect with buffs intact, and a death or zone of
-    /// that name in the meantime retires it through the existing paths.
-    fn on_uncharm(&mut self, ev: &Event) {
-        let mob = id_key(ev.str(Key::Mob).unwrap_or_default());
-        if self.pets.charmed_key.as_deref() == Some(mob.as_str()) {
-            self.pets.broken_charm_key = self.pets.charmed_key.take();
-            self.pets.broken_charm_display = self.pets.charmed_display.take();
-        }
-    }
-
-    /// A death is two questions with different answers.
-    ///
-    /// "Did something of that name just die?" — the debuff censor runs unconditionally, on the dead
-    /// name and never on the killer. The killer is a name too, and it can be the same name: a
-    /// charmed pet killing its twin prints `X has been slain by X!`.
-    ///
-    /// "Is the ENTITY behind that name retired?" — about identity, and the only place the pet
-    /// bindings get a vote. Letting that question swallow the first is how a death naming the
-    /// charmed pet used to leave even the slow on the corpse standing.
-    fn on_death(&mut self, ev: &Event, core: &mut BuffsCore) {
-        let name = ev.str(Key::Name).unwrap_or_default();
-        let key = id_key(name);
-        self.inst
-            .on_entity_death(&key, ev.ts(), &mut core.stats, &self.pets);
-        if self.death_retires_entity(ev, &key) {
-            self.inst.retire_entity(&key, &mut self.pets);
-        }
-        if self.pets.pet_target_key.as_deref() == Some(key.as_str()) {
-            self.pets.pet_target_key = None;
-            self.pets.pet_target_display = None;
-        }
-    }
-
-    /// Whether this death retires the ENTITY — its identity and every buff on it — not just its
-    /// debuffs. A death line naming the LIVE charmed pet is ambiguous between the pet and a twin of
-    /// its name, so it never retires; the branch is written out rather than folded away so the rule
-    /// stays visible.
-    fn death_retires_entity(&self, ev: &Event, key: &str) -> bool {
-        let killer_is_you =
-            ev.bool(Key::BySelf) || id_key(ev.str(Key::Killer).unwrap_or_default()) == "you";
-        if self.pets.summoned_key.as_deref() == Some(key) {
-            return !killer_is_you;
-        }
-        if self.pets.charmed_key.as_deref() == Some(key) {
-            return false;
-        }
-        // A death naming the broken-charm entity genuinely retires it, so the next charm of that
-        // name binds a fresh entity. The twin ambiguity that protects a LIVE charmed pet does not
-        // apply once the charm has broken.
-        self.pets.broken_charm_key.as_deref() == Some(key)
-    }
-
     /// Every live instance, oldest first, typed — the same seam `build_state` reads, so the bars and
     /// the Buffs tab can never disagree about what is running. The order is `started_ts` because
     /// that is what `build_state` publishes, and the projection's stable sort runs on top of it.
@@ -500,6 +431,15 @@ impl BuffsModule {
         self.mining.borrow().register()
     }
 
+    /// The mined overlay, read-only, for the length of `f`: what the state writer diffs against
+    /// what it last wrote, without the copy [`BuffsModule::overlay_register`] makes.
+    pub fn with_overlay_miner<R>(
+        &self,
+        f: impl FnOnce(&crate::message_overlay::MessageOverlayMiner) -> R,
+    ) -> R {
+        f(self.mining.borrow().miner())
+    }
+
     /// The mined overlay's change signal, for the state writer: equal readings mean
     /// [`BuffsModule::overlay_register`] would give the same register.
     #[must_use]
@@ -535,6 +475,8 @@ impl BuffsModule {
 }
 
 impl EqModule for BuffsModule {
+    crate::persist_state!(keep: [facts], shared: [core, mining]);
+
     fn id(&self) -> &'static str {
         "buffs"
     }
@@ -571,8 +513,7 @@ impl EqModule for BuffsModule {
         let mut core = core_rc.borrow_mut();
         if ev.kind_of() == Kind::Epoch {
             self.frame.close_hole();
-            self.inst.clear_for_gap();
-            self.pets.clear_for_gap();
+            self.clear_for_rebirth(&mut core);
             self.announce.changed(self.seq);
             return;
         }
@@ -729,7 +670,7 @@ impl EqModule for BuffsModule {
                 self.inst.on_zone(&core.stats, &mut self.pets);
                 true
             }
-            _ => self.on_swing(ev, &mut core),
+            _ => self.on_other(ev, &mut core),
         };
         drop(core);
         if published {

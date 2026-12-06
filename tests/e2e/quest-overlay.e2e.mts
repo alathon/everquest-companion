@@ -24,7 +24,7 @@ import { join } from 'node:path'
 import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { mainWindow, overlayWindow } from './appWindow.mjs'
-import { launchOnFixture, type FixtureLog } from './logFixture.mjs'
+import { launchOnFixture, writeInventoryItems, type FixtureLog } from './logFixture.mjs'
 import { stepFocusContext, stepReadyOffOrder, stepThisZone, stepTickKeepsTree, stepTree, stepTwoQuests } from './questOverlayTreeSteps.mjs'
 import { stepWayCopy } from './questOverlayWaySteps.mjs'
 import { stepSortFocus } from './questOverlayFocusSteps.mjs'
@@ -97,7 +97,8 @@ async function stepAddToPlan(page: Page): Promise<boolean> {
 const todoKey = (overlay: Page): Promise<string | null> =>
   overlay.evaluate(
     ([row, done]) => {
-      for (const r of document.querySelectorAll(row)) if (r.getAttribute('data-state') === 'todo' && r.querySelector(done)) return r.getAttribute('data-key')
+      // a list row, not the Next box's (ticking the Next moves it into the list, by design)
+      for (const r of document.querySelectorAll(row)) if (r.getAttribute('data-state') === 'todo' && r.querySelector(done) && r.closest('[data-testid="quest-overlay-next"]') === null) return r.getAttribute('data-key')
       return null
     },
     [ROW, DONE] as const
@@ -199,16 +200,21 @@ interface FiresBridge {
 const fires = (page: Page, id: string): Promise<string[]> =>
   page.evaluate(async (k) => ((await (window as unknown as { eq: FiresBridge }).eq.getAppFires())[k] ?? []).map((f) => f.matchedText), id)
 
-/** Plan D31 wiring: a looted needed item raises the quiet note and the overlay's count at once; a
- *  merchant's offer raises the loud warning; the sale raises the loss and the count goes back down. */
+/** Plan D31 wiring: a looted needed item raises the quiet note at once, and the overlay's count once the
+ *  export holds it (held counts come from the export only, owner 2026-12-06); a merchant's offer raises the
+ *  loud warning; the sale raises the loss and the count goes back down. */
 async function stepItemWarning(page: Page, overlay: Page, log: FixtureLog): Promise<void> {
   const before = await settle(() => champagneCount(overlay), (t) => t !== '', { timeoutMs: 10_000 })
   if (!check('the champagne step shows its count', before !== '', before)) return
   log.append("--You have looted a Drom's Champagne from a bartender's corpse.--")
-  const after = await settle(() => champagneCount(overlay), (t) => t !== before, { timeoutMs: 30_000 })
-  check("a looted needed item moves the overlay's count at once", after !== before, `${before} -> ${after}`)
   const keep = await settle(() => fires(page, 'quest-item-keep'), (f) => f.length > 0, { timeoutMs: 15_000 })
-  check('…and raises the "Keep" note', keep.some((t) => t.startsWith("Keep: Drom's Champagne")), keep.join(' | '))
+  check('a looted needed item raises the "Keep" note', keep.some((t) => t.startsWith("Keep: Drom's Champagne")), keep.join(' | '))
+  check("…and alone does not move the overlay's count: held comes from the export", (await champagneCount(overlay)) === before, before)
+  writeInventoryItems(log.installDir, ["Drom's Champagne"])
+  const after = await settle(() => champagneCount(overlay), (t) => t !== before, { timeoutMs: 30_000 })
+  check("the export holding it moves the overlay's count", after !== before, `${before} -> ${after}`)
+  // the sale's log second must fall after the export was written, or the export already reflects it
+  await new Promise((r) => setTimeout(r, 1_100))
   const s1 = await settle(() => statusLines(overlay), (l) => l.length > 0, { timeoutMs: 10_000 })
   check('the Status section shows the loot at once', (s1[0] ?? '').startsWith("Keep: Drom's Champagne"), s1.join(' | '))
   log.append("Gnarl Fenwick told you, 'I'll give you 5 copper per Drom's Champagne'")

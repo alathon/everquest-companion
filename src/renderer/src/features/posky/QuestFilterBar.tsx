@@ -63,6 +63,7 @@ import { COUNT_SOURCE_OPTIONS, countsFromInventory } from '../inventory/countSou
 import { SORT_OPTIONS, type SortKey } from './questSort'
 import { withPicked } from './questFacets'
 import { COUNT_SOURCE_LABEL } from './handCountWords'
+import { ClearFilters } from '../../lib/ClearFilters'
 import type { QuestListState } from './useQuestList'
 
 export interface QuestFilterBarProps {
@@ -410,7 +411,7 @@ const DumpNotCounted = memo(function DumpNotCounted(): JSX.Element {
       // 1.2 the element's box IS the line box: flush to the edge above it, 14px tall, inside the gap.
       sx={{ color: 'text.disabled', display: 'block', lineHeight: 1.2 }}
     >
-      Inventory export loaded but not counted - switch to Both to include it.
+      Inventory export loaded but not counted - switch to Export only to count it.
     </Typography>
   )
 })
@@ -551,6 +552,7 @@ export default function QuestFilterBar({
         setBosses={list.setBosses}
       />
       <QuestSearchField query={list.query} setQuery={list.setQuery} />
+      <ClearFilters view="posky" />
       <QuestSortSelect sort={list.sort} setSort={list.setSort} />
       <QuestToggles
         hideCompleted={list.hideCompleted}

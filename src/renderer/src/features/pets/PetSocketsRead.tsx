@@ -3,32 +3,31 @@
 // what the newest inventory export would give, and the one action that records it. The match is
 // shared/pets/petSockets.ts `bagReadout`; the record is kept per character (usePetSockets.ts).
 
-import { useMemo, useState, type JSX } from 'react'
+import { useMemo, useState, type JSX, type ReactNode } from 'react'
 import { Box, Button, Stack, Typography } from '@mui/material'
 import type { CarryRow } from '@shared/carryAll'
-import { bagReadout, bagWords, type BagReadout } from '@shared/pets/petSockets'
+import { bagReadout, bagWords, type BagReadout, type PetSocketRecord } from '@shared/pets/petSockets'
 import { useCharacterSheet } from '../character/useCharacterSheet'
-import { stamp } from './petsBits'
+import { GameCommand } from '../../lib/GameCommand'
+import { PetCheck, stamp } from './petsBits'
 import type { PetsData } from './usePets'
 
 const NO_ROWS: readonly CarryRow[] = []
-
-const Cmd = ({ text }: { text: string }): JSX.Element => <Box component="span" sx={{ fontFamily: 'monospace', color: 'text.primary' }}>{text}</Box>
 
 function Steps(): JSX.Element {
   return (
     <Box component="ol" sx={{ m: 0, pl: 2.5, fontSize: 13, color: 'text.secondary', '& li': { mb: 0.25 } }} data-testid="pets-sockets-steps">
       <li>Take your pet&apos;s items back into one empty bag: take them off the pet in the Pet window.</li>
-      <li>Type <Cmd text="/outputfile inventory" />.</li>
+      <li>Type <GameCommand cmd="/outputfile inventory" />. The app reads the bag from it by itself.</li>
       <li>Give the items back to the pet: Primary first, then Secondary, then the rest.</li>
-      <li>Type <Cmd text="/pet inventory check" />.</li>
+      <li>Type <PetCheck />.</li>
     </Box>
   )
 }
 
 /** What the newest export would give, in words; null when it can be read. */
-function blocker(d: PetsData, exportAt: number | null, r: BagReadout): string | null {
-  if (d.gear === null) return 'No /pet inventory check yet: summon your pet and type it first.'
+function blocker(d: PetsData, exportAt: number | null, r: BagReadout): ReactNode {
+  if (d.gear === null) return <>No pet gear read yet: summon your pet, then type <PetCheck /> first.</>
   if (exportAt === null) return 'No inventory export yet: do step 2.'
   if (r.bag === null) return `The newest export (${stamp(exportAt)}) has no bag holding your pet's items: do steps 1 and 2.`
   return null
@@ -64,6 +63,14 @@ function ReadNow({ d, onDone }: { d: PetsData; onDone: () => void }): JSX.Elemen
   )
 }
 
+/** A readout's words: when, from which bag, whether the app read it by itself, what it left unknown. */
+function readLine(rec: PetSocketRecord | null, readAt: number): string {
+  const left = rec?.missing ?? []
+  const missing = left.length > 0 ? ` Not in the bag, left unknown: ${left.join(', ')}.` : ''
+  const how = rec?.auto === true ? ', found in your inventory export by itself' : ''
+  return `Sockets read ${stamp(readAt)} from ${bagWords(rec?.bag ?? '')}${how}.${missing}`
+}
+
 /** The record's line: when the sockets were read and from which bag, or that they are unknown. */
 function Status({ d }: { d: PetsData }): JSX.Element {
   const rec = d.sockets.record
@@ -72,11 +79,9 @@ function Status({ d }: { d: PetsData }): JSX.Element {
     const notes = rec?.entries.length ?? 0
     return <Typography variant="caption" color="text.secondary" data-testid="pets-sockets-status">{notes > 0 ? 'Your pet\'s sockets: only what you noted by hand.' : 'Your pet\'s sockets are unknown until you read them.'}</Typography>
   }
-  const left = rec?.missing ?? []
-  const missing = left.length > 0 ? ` Not in the bag, left unknown: ${left.join(', ')}.` : ''
   return (
     <Typography variant="caption" color="text.secondary" data-testid="pets-sockets-status">
-      {`Sockets read ${stamp(readAt)} from ${bagWords(rec?.bag ?? '')}.${missing}`}
+      {readLine(rec, readAt)}
     </Typography>
   )
 }
@@ -98,7 +103,7 @@ export function PetSocketsRead({ d }: { d: PetsData }): JSX.Element {
           <ReadNow d={d} onDone={() => setRead(true)} />
           {read && (
             <Typography variant="caption" color="success.main" sx={{ display: 'block', mt: 0.5 }} data-testid="pets-sockets-read-done">
-              Read. Give the items back to the pet and type /pet inventory check if you have not yet.
+              Read. Give the items back to the pet and type <PetCheck /> if you have not yet.
             </Typography>
           )}
         </Box>

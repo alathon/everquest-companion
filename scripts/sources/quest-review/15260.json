@@ -117,7 +117,10 @@
     ]
   },
   "reason": "format",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: the steps both sides have stand in a different order"
+  ],
   "rulesHash": "b8f5ab81667b",
   "validation": {
     "ok": true,

@@ -2,28 +2,49 @@
 // an item (tags, sources grouped, the recipe with its door to the Tradeskills tab, the quests that reward or need it, the full item
 // card), an NPC (zone, level, class, loc, factions, map and Mobs doors; the map door rings the NPC's
 // own pin where the Maps tab draws one: questNpcPin.ts), a zone (level band, Maps
-// door) or a graph step (QuestNodePanel.tsx). Esc closes it.
+// door), a graph step (QuestNodePanel.tsx) or the quest's Wiki guide (QuestWikiGuide.tsx: secondary, opened
+// from "Read full Wiki guide" in the steps header, so the graph stays beside it; owner 2026-12-05). Esc closes it.
+//
+// RESIZABLE, DOCKABLE (owner, 2026-12-05: "panel can be wider, maybe they can change the size somehow,
+// expandable, or full app or dockable below ... it should remember how they left it"): the shared
+// lib/DockPanel.tsx. Its left edge drags (its top edge docked below), the header's buttons dock it on the right,
+// below or full width, and the layout is the tab's remembered view choice (questViewPrefs.ts `dock`): one for
+// the guide, one for every other target, so a guide read full width does not open the next step over the graph.
+// The guide's header has "View on wiki" at its top (owner, the same day).
+//
+// "View <name> on wiki" (owner, 2026-12-05, on the NPC panel: "lets add view <npc name> on wiki link also"):
+// under the NPC panel's Show on map / Open in Mobs and the item panel's Full item card, to the page our data
+// resolved for the name (shared/quests/questWikiPage.ts); none when our data has no page. A zone panel has
+// none (no zone page list in the renderer); a step panel has its ↗ beside each name (QuestNodePanel.tsx).
 
 import { type JSX, type ReactNode, type RefObject, useEffect, useRef } from 'react'
-import { Box, Button, IconButton, Paper, Stack, Typography } from '@mui/material'
+import { Box, Button, IconButton, Stack, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import { formatQuestLoc, questItemSourceGroups, questLocNumbers, type QuestSourceGroup } from '@shared/quests/questPageView'
 import { CopyLoc } from '../../components/CopyLoc'
 import { questItemTags } from '@shared/quests/questItemTags'
+import { questItemShownName } from '@shared/quests/questItemCard'
+import { scrollSpellName } from '@shared/scrollSpell'
+import { SpellName } from '../../lib/SpellName'
 import type { QuestItemSourceRow, QuestNpcInfo } from '@shared/quests/types'
 import type { QuestTabData } from './questData'
 import { QuestNodeBody, type QuestNodePanelCtx } from './QuestNodePanel'
 import { QuestRecipeDoor } from './QuestRecipeDoor'
+import { QuestWikiGuide } from './QuestWikiGuide'
 import { QuestFactionName } from './QuestFactCards'
 import { useTravelEra } from '../maps/useMapData'
 import { useQuestStepView } from './questStepContext'
 import { questNpcPin } from './questNpcPin'
 import { zoneBandFor, zoneShortFor, type QuestLinks } from './questPlaces'
-import { ItemTag, NameLink } from './questUi'
+import { ItemTag, NameLink, QuestViewOnWiki } from './questUi'
+import { DockModeButtons, DockPanel } from '../../lib/DockPanel'
+import { setQuestDock, useQuestViewPrefs } from './questViewPrefs'
+import type { QuestDockKind } from '@shared/quests/questViewPrefs'
+import { questItemWikiPage, questNpcWikiPage } from '@shared/quests/questWikiPage'
 
 export interface QuestPanelTarget {
-  kind: 'item' | 'npc' | 'zone' | 'node'
-  /** the item, NPC or zone name; a node's graph key */
+  kind: 'item' | 'npc' | 'zone' | 'node' | 'guide'
+  /** the item, NPC or zone name; a node's graph key; the guide's quest page */
   name: string
 }
 
@@ -38,9 +59,12 @@ export interface QuestSidePanelProps {
   nodeCtx?: QuestNodePanelCtx
 }
 
-const KIND_LABEL: Record<QuestPanelTarget['kind'], string> = { item: 'Item', npc: 'NPC', zone: 'Zone', node: 'Step' }
+const KIND_LABEL: Record<QuestPanelTarget['kind'], string> = { item: 'Item', npc: 'NPC', zone: 'Zone', node: 'Step', guide: 'Wiki guide' }
 
 const dim = { color: 'text.secondary' }
+
+/** The panel's wiki link: the guide's top link's size, on its own line under the panel's doors. */
+const PANEL_WIKI_SX = { display: 'block', width: 'fit-content', mt: 1, fontSize: 13 }
 
 function Section({ title, children }: { title: string; children: ReactNode }): JSX.Element {
   return (
@@ -120,11 +144,23 @@ function RecipeLines({ name, p }: { name: string; p: QuestSidePanelProps }): JSX
   )
 }
 
+/** A scroll ("Spell: Gather Shadows"): the spell it teaches, THE spell card and its page (lib/SpellName). */
+function ScrollSpell({ name }: { name: string }): JSX.Element | null {
+  const spell = scrollSpellName(name)
+  if (spell === undefined) return null
+  return (
+    <Section title="Spell">
+      <SpellName name={spell} testId="quests-item-spell" />
+    </Section>
+  )
+}
+
 function ItemBody({ name, p }: { name: string; p: QuestSidePanelProps }): JSX.Element {
   const info = p.data.items[name]
   const groups = questItemSourceGroups(info)
   return (
     <>
+      <ScrollSpell name={name} />
       <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
         {questItemTags(info).map((t) => (
           <ItemTag key={t} tag={t} />
@@ -158,6 +194,7 @@ function ItemBody({ name, p }: { name: string; p: QuestSidePanelProps }): JSX.El
       <Button variant="outlined" size="small" sx={{ mt: 1.5 }} onClick={() => p.onFullItem(name)} data-testid="quests-full-item">
         Full item card
       </Button>
+      <QuestViewOnWiki page={questItemWikiPage(name, info)} name={questItemShownName(name, info)} testId="quests-item-wiki" sx={PANEL_WIKI_SX} />
     </>
   )
 }
@@ -240,6 +277,7 @@ function NpcBody({ name, p }: { name: string; p: QuestSidePanelProps }): JSX.Ele
         <NpcMapButton name={name} info={info} links={p.links} />
         {p.links.onOpenMob !== undefined && <Button size="small" variant="outlined" onClick={() => p.links.onOpenMob?.(name)}>Open in Mobs</Button>}
       </Stack>
+      <QuestViewOnWiki page={questNpcWikiPage(name, info)} name={name} testId="quests-npc-wiki" sx={PANEL_WIKI_SX} />
     </>
   )
 }
@@ -274,6 +312,19 @@ function useDialogFocus(ref: RefObject<HTMLDivElement | null>): void {
   }, [ref])
 }
 
+/** The panel's heading: a step's name line, an item by the words it is shown by (its real name, our
+ *  record's), the guide's quest by its name, else the name. */
+function panelTitle(p: QuestSidePanelProps): string {
+  const { kind, name } = p.target
+  if (kind === 'node') return p.nodeCtx?.graph.byKey.get(name)?.lines[1] ?? 'Step'
+  if (kind === 'item') return questItemShownName(name, p.data.items[name])
+  if (kind === 'guide') return p.data.byPage.get(name)?.name ?? name
+  return name
+}
+
+/** Which remembered layout a target docks with: the guide's, or every other panel's. */
+export const questDockKind = (kind: QuestPanelTarget['kind']): QuestDockKind => (kind === 'guide' ? 'guide' : 'detail')
+
 export function QuestSidePanel(p: QuestSidePanelProps): JSX.Element {
   const { onClose } = p
   const paper = useRef<HTMLDivElement>(null)
@@ -286,46 +337,30 @@ export function QuestSidePanel(p: QuestSidePanelProps): JSX.Element {
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
   const { kind, name } = p.target
-  const title = kind === 'node' ? (p.nodeCtx?.graph.byKey.get(name)?.lines[1] ?? 'Step') : name
+  const title = panelTitle(p)
+  const dockKind = questDockKind(kind)
+  const layout = useQuestViewPrefs().dock[dockKind]
+  const onLayout = (next: typeof layout): void => setQuestDock(dockKind, next)
   return (
-    <Paper
-      ref={paper}
-      tabIndex={-1}
-      role="dialog"
-      aria-label={title}
-      elevation={8}
-      data-testid="quests-panel"
-      sx={{
-        position: 'fixed',
-        zIndex: (t) => t.zIndex.drawer + 1,
-        right: 12,
-        left: { xs: 8, sm: 'auto' },
-        top: { xs: 'auto', sm: 64 },
-        bottom: { xs: 8, sm: 12 },
-        width: { xs: 'auto', sm: 380 },
-        maxHeight: { xs: '70vh', sm: 'none' },
-        overflow: 'auto',
-        px: 2,
-        py: 1.75,
-        border: 1,
-        borderColor: 'divider',
-        borderRadius: 2.5,
-        '&:focus': { outline: 'none' }
-      }}
-    >
-      <IconButton size="small" onClick={onClose} aria-label="Close" sx={{ float: 'right', ml: 1 }}>
-        <CloseIcon fontSize="small" />
-      </IconButton>
-      <Typography variant="caption" sx={dim}>
-        {KIND_LABEL[kind]}
-      </Typography>
+    <DockPanel layout={layout} onLayout={onLayout} ariaLabel={title} testId="quests-panel" paperRef={paper}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+        <Typography variant="caption" sx={{ ...dim, flexGrow: 1 }}>
+          {KIND_LABEL[kind]}
+        </Typography>
+        <DockModeButtons layout={layout} onLayout={onLayout} testId="quests-panel" />
+        <IconButton size="small" onClick={onClose} aria-label="Close" data-testid="quests-panel-close">
+          <CloseIcon fontSize="small" />
+        </IconButton>
+      </Box>
       <Typography variant="h6" component="h3" sx={{ fontSize: 17, mb: 0.5 }}>
         {title}
       </Typography>
+      {kind === 'guide' && <QuestViewOnWiki page={name} testId="quest-guide-view-wiki" sx={{ fontSize: 13 }} />}
       {kind === 'item' && <ItemBody name={name} p={p} />}
       {kind === 'npc' && <NpcBody name={name} p={p} />}
       {kind === 'zone' && <ZoneBody name={name} p={p} />}
       {kind === 'node' && p.nodeCtx !== undefined && <QuestNodeBody nodeKey={name} ctx={p.nodeCtx} data={p.data} links={p.links} />}
-    </Paper>
+      {kind === 'guide' && <QuestWikiGuide page={name} data={p.data} onOpenQuest={p.links.onOpenQuest} />}
+    </DockPanel>
   )
 }

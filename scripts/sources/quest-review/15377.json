@@ -132,14 +132,13 @@
     ]
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "bf21a9e8fbc5",
   "validation": {
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "npc \"Shralok Orcs\": not in our data",
-      "npc \"Highland Lions\": not in our data"
+      "npc \"Shralok Orcs\": not in our data"
     ]
   },
   "verdict": "override",

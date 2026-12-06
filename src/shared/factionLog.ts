@@ -20,12 +20,12 @@
 // (2,387 repeats of one line in the measured log), so per faction only three facts survive:
 // the LAST cap seen (everything before it is superseded — the pin restarts the arithmetic),
 // the SUM of adjustments after that pin (or after the dump when nothing pinned), and how many
-// lines said so. `applyEvidence` turns those into a value; the split exists so the fs half
-// (main/factionsEvidence.ts) stays a dozen lines and everything with rules in it is testable
-// without a disk.
+// lines said so. `applyEvidence` turns those into a value; the split keeps everything with rules
+// in it testable without a disk or an engine (main/factionsEvidence.ts asks the engine's
+// `factionLog` module for the lines, shared/factionLogEngine.ts picks the window).
 //
-// AND THE PIN SURVIVES A SHORT WINDOW. The reader can only afford the log's tail, so the window
-// may not reach back to an old dump — an unpinned faction's sum is then incomplete and is
+// AND THE PIN SURVIVES A SHORT WINDOW. A window may not reach back to an old dump (a dump older than
+// every archive, or one the engine has no exact fold for) — an unpinned faction's sum is then incomplete and is
 // reported as such — but a faction whose LAST line in the window is a cap is exact from that
 // instant regardless of everything unread before it. That is the property the user asked for by
 // name: the cap messages are what update a stale old file.
@@ -124,6 +124,34 @@ export function foldFactionEvidence(events: Iterable<FactionLogEvent>): FactionE
       row.sum = 0
     } else {
       row.sum += ev.amount
+    }
+  }
+  return [...byName.values()]
+}
+
+/**
+ * The fold of `older` lines followed by `newer` ones, from the two folds alone: equal to
+ * `foldFactionEvidence([...a, ...b])` when `older = fold(a)` and `newer = fold(b)`. A pin in the
+ * newer stretch wins and its sum stands; without one the sums add. Rows keep the first spelling and
+ * the first-seen order, so an archive ledger's lines and the engine's folded live lines join without
+ * the live lines (`main/factionsEvidence.ts`).
+ */
+export function joinEvidence(older: readonly FactionEvidence[], newer: readonly FactionEvidence[]): FactionEvidence[] {
+  const byName = new Map<string, FactionEvidence>()
+  for (const r of older) byName.set(factionNameKey(r.name), { ...r })
+  for (const r of newer) {
+    const key = factionNameKey(r.name)
+    const row = byName.get(key)
+    if (row === undefined) {
+      byName.set(key, { ...r })
+      continue
+    }
+    row.hits += r.hits
+    if (r.cap !== null) {
+      row.cap = r.cap
+      row.sum = r.sum
+    } else {
+      row.sum += r.sum
     }
   }
   return [...byName.values()]

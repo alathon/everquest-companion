@@ -1,0 +1,127 @@
+// The currency ledger (owner, 2026-12-06: "currency items that don't show up need to be LEDGER counted (INCOMING vs
+// OUTGOING)"): shared/currencyLedger.ts, and the three readers that use it, the reconcile under Export only (the Sky
+// and Loot tabs), the Quests held rows and the hand-ins count source. Synthetic rows in the shapes the engine serves
+// for the logged lines (MEASURED on the owner's and Malkil's logs, BRANCH_NOTES "Currency ledger").
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { condensedInto, currencyHeld, currencyLedger, isCurrencyWindowItem } from '../src/shared/currencyLedger'
+import { reconcile } from '../src/renderer/src/features/inventory/reconcile'
+import { computeHeldCounts, computeLogOnlyCounts } from '../src/renderer/src/features/posky/heldCounts'
+import { itemCountKey } from '../src/renderer/src/lib/itemName'
+import { heldFromRows } from '../src/shared/quests/questEvidence'
+import type { LootEvent, PoskyQuest, TurnInEvent } from '../src/shared/types'
+
+const T = 1_700_000_000_000
+const loot = (ts: number, item: string, count?: number, disposition?: LootEvent['disposition']): LootEvent => ({
+  ts: T + ts,
+  item,
+  source: 'a gnoll',
+  ...(count === undefined ? {} : { count }),
+  ...(disposition === undefined ? {} : { disposition })
+})
+const trade = (ts: number, npc: string, given: { item: string; count: number }[]): TurnInEvent => ({ ts: T + ts, npc, items: given.map((g) => g.item), given })
+const ledger = (l: LootEvent[], t: TurnInEvent[] = []) => currencyLedger(l, t, itemCountKey)
+
+test('the currency window: Wind Runes, Motes and Fragments of Potential, nothing else', () => {
+  for (const n of ['Wind Rune Kala', 'Mote of Major Potential', 'Mote of Potential', 'Fragment of Infinitesimal Potential', 'mote of minor potential']) assert.ok(isCurrencyWindowItem(n), n)
+  for (const n of ['Sphinx Claw', 'Void-Touched Potential', 'Blackbox Fragment', 'Wind Rune', 'Fragment of Sky']) assert.ok(!isCurrencyWindowItem(n), n)
+})
+
+test('incoming adds, outgoing subtracts: loot in, a completed hand-in out, a destroy out', () => {
+  const l = ledger(
+    [loot(1, 'Wind Rune Ozah', undefined, 'currency'), loot(2, 'Wind Rune Ozah'), loot(3, 'Wind Rune Ozah', 3, 'currency'), loot(9, 'Wind Rune Ozah', 1, 'destroyed')],
+    [trade(5, 'Holwin', [{ item: 'Wind Rune Ozah', count: 2 }])]
+  )
+  assert.deepEqual(l['wind rune ozah'], { name: 'Wind Rune Ozah', in: 5, out: 3, held: 2, short: 0 })
+})
+
+test('a hand-in takes only what the log saw come in; the rest is short (stock from before the oldest line)', () => {
+  const l = ledger([loot(1, 'Wind Rune Kala', undefined, 'currency'), loot(9, 'Wind Rune Kala', undefined, 'currency')], [trade(5, 'Holwin', [{ item: 'Wind Rune Kala', count: 3 }])])
+  assert.deepEqual(l['wind rune kala'], { name: 'Wind Rune Kala', in: 2, out: 3, held: 1, short: 2 })
+})
+
+test('a loot in the same instant as a trade folds first', () => {
+  const l = ledger([loot(5, 'Wind Rune Kala', undefined, 'currency')], [trade(5, 'Holwin', [{ item: 'Wind Rune Kala', count: 1 }])])
+  assert.equal(l['wind rune kala']?.held, 0)
+  assert.equal(l['wind rune kala']?.short, 0)
+})
+
+test('the mote condenser: two of a tier go, one of the next comes back (its return prints no line)', () => {
+  assert.equal(condensedInto('Mote of Infinitesimal Potential'), 'Mote of Minor Potential')
+  assert.equal(condensedInto('Mote of Lesser Potential'), 'Mote of Potential')
+  assert.equal(condensedInto('Mote of Potential'), 'Mote of Major Potential')
+  assert.equal(condensedInto('Mote of Major Potential'), 'Mote of Greater Potential')
+  assert.equal(condensedInto('Fragment of Major Potential'), 'Fragment of Greater Potential')
+  assert.equal(condensedInto('Mote of Infinite Potential'), undefined, 'the top tier')
+  assert.equal(condensedInto('Wind Rune Kala'), undefined)
+  const l = ledger(
+    [loot(1, 'Mote of Infinitesimal Potential', 31, 'currency')],
+    [trade(2, 'Constructed Potential', [{ item: 'Mote of Infinitesimal Potential', count: 30 }]), trade(3, 'Constructed Potential', [{ item: 'Mote of Minor Potential', count: 14 }]), trade(4, 'Constructed Potential', [{ item: 'Mote of Lesser Potential', count: 7 }])]
+  )
+  assert.deepEqual(l['mote of infinitesimal potential'], { name: 'Mote of Infinitesimal Potential', in: 31, out: 30, held: 1, short: 0 })
+  assert.deepEqual(l['mote of minor potential'], { name: 'Mote of Minor Potential', in: 15, out: 14, held: 1, short: 0 })
+  assert.deepEqual(l['mote of lesser potential'], { name: 'Mote of Lesser Potential', in: 7, out: 7, held: 0, short: 0 })
+  assert.equal(l['mote of potential']?.held, 3, 'seven Lesser give three: an odd one is not doubled')
+})
+
+test('the same hand-in to any other NPC returns nothing', () => {
+  const l = ledger([loot(1, 'Mote of Minor Potential', 4, 'currency')], [trade(2, 'Holwin', [{ item: 'Mote of Minor Potential', count: 4 }])])
+  assert.equal(l['mote of lesser potential'], undefined)
+})
+
+test('an item the log stored in your currency is counted even with a name the predicate does not know; other items never', () => {
+  const l = ledger([loot(1, 'Kunark Token', 2, 'currency'), loot(2, 'Sphinx Claw'), loot(3, 'Rusty Dagger', 1, 'sold')], [trade(4, 'Holwin', [{ item: 'Sphinx Claw', count: 1 }])])
+  assert.deepEqual(Object.keys(l), ['kunark token'])
+  assert.deepEqual(currencyHeld(l), { 'kunark token': 2 })
+})
+
+// ---- the readers ----------------------------------------------------------------------------------------------
+
+const QUEST: PoskyQuest = { className: 'Druid', name: 'Test of Wind', giver: 'Kizdean Gix', items: [{ name: 'Wind Rune Kala', count: 1, who: [], where: 'Island 1' }] }
+
+function rows(l: LootEvent[], t: TurnInEvent[], withLedger = true) {
+  return reconcile({
+    log: computeHeldCounts(l),
+    inv: {},
+    lootNames: {},
+    countSource: 'inventory',
+    turnIns: {},
+    quests: [QUEST],
+    ...(withLedger ? { currencyHeld: currencyHeld(currencyLedger(l, t, itemCountKey)) } : {})
+  })
+}
+
+test('Export only: a rune handed to an NPC no Sky quest names comes off (the old count kept it)', () => {
+  const l = [loot(1, 'Wind Rune Kala', 2, 'currency')]
+  const t = [trade(2, 'Dason Goldblade', [{ item: 'Wind Rune Kala', count: 1 }])]
+  const r = rows(l, t)
+  assert.equal(r.net['wind rune kala'], 1)
+  assert.equal(r.rows.find((x) => x.key === 'wind rune kala')?.ledger, true)
+  assert.equal(rows(l, t, false).net['wind rune kala'], 2, 'without the ledger: loot less Sky turn-ins only')
+})
+
+test('Export only: motes count from the ledger (they read 0 before), and a tier only the condenser gave is a row', () => {
+  const l = [loot(1, 'Mote of Major Potential', 4, 'currency')]
+  const t = [trade(2, 'Constructed Potential', [{ item: 'Mote of Major Potential', count: 4 }])]
+  const r = rows(l, t)
+  assert.equal(r.net['mote of major potential'], 0)
+  assert.equal(r.net['mote of greater potential'], 2)
+  assert.ok(r.rows.some((x) => x.key === 'mote of greater potential' && x.net === 2))
+})
+
+test('the Quests tab does not take a hand-in off a ledger row twice', () => {
+  const hand = { handIns: [{ ts: T + 2, npc: 'dason goldblade', item: 'Wind Rune Kala', count: 1 }], itemKey: itemCountKey }
+  const out = heldFromRows([{ key: 'wind rune kala', log: 2, inv: 0, net: 1, ledger: true }], 'only', hand)
+  assert.deepEqual(out.held, { 'wind rune kala': 1 })
+  assert.deepEqual(heldFromRows([{ key: 'wind rune kala', log: 2, inv: 0, net: 2 }], 'only', hand).held, { 'wind rune kala': 1 }, 'a row the ledger did not count still owes the hand-in')
+})
+
+test('the hand-ins count source reads the same ledger for currency (the condenser return included)', () => {
+  const l = [loot(1, 'Mote of Major Potential', 4, 'currency'), loot(1, 'Sphinx Claw')]
+  const t = [trade(2, 'Constructed Potential', [{ item: 'Mote of Major Potential', count: 4 }])]
+  const held = computeLogOnlyCounts(l, t).held
+  assert.equal(held['mote of greater potential'], 2)
+  assert.equal(held['mote of major potential'], 0)
+  assert.equal(held['sphinx claw'], 1)
+})

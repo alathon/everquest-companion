@@ -185,6 +185,9 @@ disagree, RULES.md wins; fix this file.
     Run them with `node --import tsx --test --test-concurrency=4 <files>`.
   - Cargo only when `bash scripts/community/engine-changed.sh` prints yes, and then only the cargo
     tests of the crates the change touches ("Cargo tests only when an engine input changed", below).
+    Any change to an engine `.rs` file also runs `tests/rustFactoring.test.mts` (or `npm run
+    check:rust-factoring`, which names each violation), added files or not: a file or function
+    that only grew crosses the bar too (2026-12-05: five merged branches left it red with 16).
   - No `known-reds.sh`, no `cargo test --workspace`, no e2e for an ordinary merge. A merge whose
     tree equals the gated tree is not gated again.
   - The FULL suite runs before a release (RELEASING.md) or on the owner's word:
@@ -234,9 +237,9 @@ disagree, RULES.md wins; fix this file.
   `main_community`, plus uncommitted and untracked files, touches none of the paths in
   `scripts/community/engine-inputs.txt`) skips `cargo test` entirely. `yes` runs the cargo tests
   of the crates the change touches (a data file: the crates that embed it), in that tree's own
-  `engine/target`. The list is `engine/`, the nine data files the binary `include_str!`s
+  `engine/target`. The list is `engine/`, the ten data files the binary `include_str!`s
   (`src/main/data/{spells,messageOverlay.baseline,classes,respawns,items}.json`,
-  `src/renderer/src/data/eqlegends/{bosses,mobs,posky,quests}.json`), `protocol/` and
+  `src/renderer/src/data/eqlegends/{bosses,mobs,posky,quests,questReads}.json`), `protocol/` and
   `tests/fixtures/` (read by the cargo tests). `tests/engineStamp.test.mts` fails when an
   `include_str!` names a file the list misses. Do not guess from the file names: run the script.
 - **Engine binary reuse** (2026-11-27, `scripts/engineStamp.mts`): `tests/e2e/build.mts`
@@ -492,6 +495,17 @@ disagree, RULES.md wins; fix this file.
 
 ## Owner rulings that shape work
 
+- **Reuse, one look** (owner, 2026-12-05, standing: "we need to always be thinking in reusable
+  classes, methods, and modules so that we can have the same look and feel throughout our app").
+  Before drawing a card, chip, popup or row, find the app's existing one and use it; extend it with
+  an option rather than copy it. Spell on hover = `SpellTooltip` (`lib/SpellCard.tsx`). A game
+  command in text (`/who`, `/pet inventory check`) = `GameCommand` (`lib/GameCommand.tsx`, owner
+  2026-12-05: "somehow different so they can easily see it's a command", "in all the text"): sizes
+  `inline` / `loud` / `quiet`, a click copies; `CommandText` chips the listed commands inside a
+  string a registry or helper owns. Not used in a hover's text, in a mention of a source ("from your
+  last /outputfile inventory"), or on an overlay (no tooltips there, JOS-358): those stay words.
+  An age that should read in weeks: `formatAge(ts, now, style, { weeks: true })`.
+
 - **Real bugs get fixed, not listed** (owner, 2026-11-21: "if there are real bugs found fix them, why
   do you need to list them?"). Settle each audit item yourself. Bring back only what changes a number's
   meaning, removes something asked for, or is a real product choice. Correctness still wins.
@@ -609,9 +623,11 @@ disagree, RULES.md wins; fix this file.
   genuinely different spelling (`SHA` for `SHM`) is a wiki typo.
 - **Summoned pets are not auto-bound** (owner, 2026-10-09). A pet counts only after a Master tell,
   `/pet leader`, or a pet-buff landing. Do not re-propose a guessing rule, even a measured one.
-- **Code signing is shelved** (owner, 2026-10-07): builds ship unsigned; paid signing is not
-  wanted for a free project. Suggesting it again later is fine. The build still supports it
-  (`scripts/azure-sign.cjs`, `AZURE_*` secrets, `win.signtoolOptions.publisherName`).
+- **Code signing is wanted** (owner, 2026-12-05: "i dont' care about putting it on the store, i
+  just want it signed"; shelved for the cost from 2026-10-07). The release workflow signs with
+  Azure Artifact Signing once the six `AZURE_*` secrets exist and checks every signature before
+  publishing; unsigned until the owner adds them. Phase 1: no `publisherName`; phase 2 only on the
+  owner's word. RELEASING.md, "Code signing", has the owner's checklist and the helper's next steps.
 - **Ledgers and commit messages are public.** Record rulings as decision + reason in neutral
   words; never paste casual chat; findings describe code, not authors (RULES.md rule 5).
 - **Ask concrete questions with a default**, not overviews of phase numbers.

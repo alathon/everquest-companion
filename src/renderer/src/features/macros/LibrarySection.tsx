@@ -13,6 +13,8 @@ import { SearchField } from '../../lib/SearchField'
 import { LibraryActions, MacroEditor } from './MacroEditor'
 import { MONO_SX, MacroRow, Quiet, TagFilter, TwoPane, UndoRedo } from './macroParts'
 import { useMacroUi } from './macroUi'
+import { useFilterState } from '../../lib/useViewHistory'
+import { ClearFilters } from '../../lib/ClearFilters'
 import type { MacroStore } from './useMacroLibrary'
 
 const PASTE_PLACEHOLDER = 'Page3Button1Name=Assist\nPage3Button1Color=0\nPage3Button1Line1=/assist'
@@ -107,8 +109,8 @@ function MacroList({ store, selected, onSelect, query, tags, holders }: ListProp
 }
 
 export function LibrarySection({ store, files, selected, onSelect, onPlace }: LibraryProps): JSX.Element {
-  const [query, setQuery] = useState('')
-  const [tags, setTags] = useState<string[]>([])
+  const [query, setQuery] = useFilterState('macros', 'libraryQuery', '')
+  const [tags, setTags] = useFilterState<string[]>('macros', 'libraryTags', [])
   const [pasting, setPasting] = useState(false)
   /** The macro New just made: its name box takes the focus once. */
   const [fresh, setFresh] = useState<string | null>(null)
@@ -139,6 +141,7 @@ export function LibrarySection({ store, files, selected, onSelect, onPlace }: Li
         clearLabel="Clear the search"
         sx={{ width: '100%' }}
       />
+      <ClearFilters view="macros" />
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }} useFlexGap>
         <Button size="small" variant="contained" onClick={create} data-testid="macros-new">
           New macro

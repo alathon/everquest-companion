@@ -71,7 +71,7 @@ impl GapsModule {
         let Some(item) = ev.str("item").filter(|_| ev.str("disposition") == Some("depot")) else {
             return false;
         };
-        if !self.items.known(item) || self.items.via_redirect(item).is_some() {
+        if !self.installed.items.known(item) || self.installed.items.via_redirect(item).is_some() {
             return false;
         }
         self.note(Domain::Depot, item_gap_key(item), &item_base_name(item), false, "looted", ev)
@@ -147,7 +147,7 @@ pub fn failed_combine_of(text: &str) -> Option<&str> {
 }
 
 /// The last tradeskill tick and the last combine, each waiting for the other in its second.
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct Combines {
     skill: Option<(i64, String)>,
     combine: Option<(i64, String)>,

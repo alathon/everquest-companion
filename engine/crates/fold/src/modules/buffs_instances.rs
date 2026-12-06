@@ -52,12 +52,13 @@ pub struct LandingSpec {
 }
 
 /// A resolved expiry the module is to synthesize a `buffExpired` for.
+#[derive(serde::Serialize, serde::Deserialize)]
 pub struct Expiry {
     pub spell: String,
     pub target: String,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct BuffInstances {
     /// The single cast currently in flight, or none.
     pub pending: Option<Pending>,
@@ -74,7 +75,7 @@ pub struct BuffInstances {
 /// The hygiene sweep's memo: the state a quiet sweep ran over, and the last log instant at which
 /// it is still quiet. Any later `now` past `next_due`, or any change to a map, the stats or the
 /// hold, throws it away.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize)]
 struct SweepMemo {
     active_version: u64,
     open_version: u64,

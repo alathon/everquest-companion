@@ -8,24 +8,26 @@
 //
 // WHY IT EXISTS. The Factions tab corrects the dump with the faction lines the log printed after
 // the dump was written (`shared/factionLog.ts`). Once the log is archived and a fresh one started,
-// those lines are in the archive, which nothing reads except Refresh. So the archive step reads them
-// once, while it holds the moved log, and keeps them here: `<segment id>.factions.json` beside the
-// segment, in `<Logs>/companion-archive/`.
+// those lines are in the archive, which nothing reads except Refresh. So the archive step keeps them
+// here, while it holds the moved log: `<segment id>.factions.json` beside the segment, in
+// `<Logs>/companion-archive/`. Since 2026-12-05 it builds them from the engine's own faction lines
+// (`addRead`; main/logArchive/factionLedgerFile.ts), reading only the lines written after the capture.
 //
 // WHAT A LEDGER HOLDS. Every faction line with its time, in log order for each faction, with one
 // compression: a run of identical cap lines for one faction ("could not possibly get any better",
 // printed on every kill while maxed) is one entry at the run's LAST time, with its count. A run has no adjustment for
 // that faction inside it, so one pin at its last time says everything the run said about any
-// window that reaches it. The line reading is `shared/factionLog.ts parseFactionLogLine`'s, restated
-// because `log-archive` does not have that file; the faction-tab test holds the two together.
+// window that reaches it. The line reading is `shared/factionLog.ts parseFactionLogLine` itself (the
+// two branches are retired, so the copy that stood here is gone: one parser, RULES.md rule 21).
 //
-// THE WINDOW RULE, so nothing is counted twice. The reader already reads the live log's tail. Ledgers
-// are taken newest first, and each gives only the lines OLDER than everything already covered (the
+// THE WINDOW RULE, so nothing is counted twice. The live lines come first (the engine's since
+// 2026-12-05). Ledgers are taken newest first, and each gives only the lines OLDER than everything already covered (the
 // live read, then each newer ledger). Two ledgers of the same log (a backup and a later archive of
 // it) therefore count once, and a backup of a log that is still live gives only what the live read
 // no longer reaches. A line in the very second the coverage starts is left out: it may be in both,
 // and leaving it out is the safe direction.
 
+import { parseFactionLogLine, type FactionLogEvent } from './factionLog'
 import { parseEqTimestamp } from './spellKey'
 
 /** The archive folder beside the game's logs: `main/logArchive/liveHistory.ts logArchiveDir`. */
@@ -61,18 +63,18 @@ export interface FactionLedger {
 }
 
 const STAMP_RE = /^\[([^\]]+)\]/
-const ADJUST_RE = /Your faction standing with (.+?) has been adjusted by \(?\s*([+-]?\d+)\s*\)?\./
-const CAP_RE = /Your faction standing with (.+?) could not possibly get any (better|worse)\./
 const MARKER = 'faction standing with'
 
-/** One line's faction event, or null. Same reading as `factionLog.ts parseFactionLogLine`. */
+/** A parsed faction line as a ledger event at `ts`. */
+function ledgerEventFrom(ev: FactionLogEvent, ts: number): LedgerEvent {
+  return ev.kind === 'adjust' ? { ts, name: ev.name, kind: 'adjust', amount: ev.amount } : { ts, name: ev.name, kind: 'cap', cap: ev.cap, n: 1 }
+}
+
+/** One line's faction event, or null: `factionLog.ts parseFactionLogLine` with its time. */
 export function ledgerEventOf(line: string, ts: number): LedgerEvent | null {
   if (!line.includes(MARKER)) return null
-  const adj = ADJUST_RE.exec(line)
-  if (adj !== null) return { ts, name: adj[1].trim(), kind: 'adjust', amount: Number(adj[2]) }
-  const cap = CAP_RE.exec(line)
-  if (cap !== null) return { ts, name: cap[1].trim(), kind: 'cap', cap: cap[2] === 'better' ? 'high' : 'low', n: 1 }
-  return null
+  const ev = parseFactionLogLine(line)
+  return ev === null ? null : ledgerEventFrom(ev, ts)
 }
 
 /** Builds a ledger one line at a time, so a writer can stream a large log through it. */
@@ -92,6 +94,17 @@ export class LedgerBuilder {
     this.lastTs = ts
     const ev = ledgerEventOf(line, ts)
     if (ev !== null) this.push(ev)
+  }
+
+  /**
+   * Lines the engine already read (`factionLog/lines`, in log order), standing for a stretch of the
+   * log whose first and last stamped lines are at `firstTs` and `lastTs`: what `add` makes of that
+   * stretch's lines, without reading them (main/logArchive/factionLedgerFile.ts).
+   */
+  addRead(firstTs: number, lastTs: number, lines: Iterable<{ ts: number; ev: FactionLogEvent }>): void {
+    if (this.firstTs === 0) this.firstTs = firstTs
+    this.lastTs = lastTs
+    for (const { ts, ev } of lines) if (ts !== 0) this.push(ledgerEventFrom(ev, ts))
   }
 
   private push(ev: LedgerEvent): void {

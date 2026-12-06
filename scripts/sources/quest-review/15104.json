@@ -222,7 +222,10 @@
     "wikiFix": "Close the parenthesis on the Gynok Moltor checklist line."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-02",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Combine the rings together in the Severed Paw\": needs drops Copper Ring (Ring of Opolla)"
+  ],
   "rulesHash": "aab7aa7141e3",
   "signals": [
     "proseSteps",

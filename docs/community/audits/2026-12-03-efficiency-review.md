@@ -298,6 +298,12 @@ Measured numbers below come from the branches' own runs on copies of the owner's
 | Main | Settings write-behind (400 ms, 2 s cap, flushed on every exit path); all-characters Gaps via the segment cache; idle drop-obs steps skipped; dump discovery listing kept 2 s; Put back join streamed | a drag: 1 write instead of 20–60; Gaps miss 206 → 2–3 ms; Put back longest stall 0.3–0.6 s → ~30 ms |
 | Bundle | Every tab lazy; mob catalog off the boot path; release notes with main's answer; items, mobs, resistBaseline, messageOverlay.baseline and pageEra as files read on first use; resist baseline as tuples | main-window boot JS 6.8 → 0.9 MB; out/main/index.js 21.7 → 5.3 MB; window created ~840 → ~420 ms, interface drawn ~2.2 → ~1.3 s |
 
+**Follow-up, 2026-12-05.** The skip above still rewrote both engine files whole on every minute
+that changed anything: 354 MB an hour of play on the owner's profile, 45-683 ms of the ingest thread
+per write. Branch `engine-state-writes-1205` appends only what changed to a journal beside each file
+(0.5 MB/h; 1-24 ms per write beat, on a writer thread for the disk part). BRANCH_NOTES, "Engine state
+files: a journal beside each".
+
 **Skipped, with the reason**
 
 - Parked overlays told to pause: little gain (polls already idle at 10 s); every alt-tab back

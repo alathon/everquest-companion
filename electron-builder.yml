@@ -210,11 +210,34 @@ win:
         - x64
   # Brand the exe + installer with our generated mark (scripts/gen-icon.mts).
   icon: build/icon.ico
-  # OFF in the test build: rcedit/signing needs winCodeSign extracted into the
-  # electron-builder cache (Developer Mode or scripts/seed-wincodesign.ps1), which is
-  # friction a local test build doesn't need — and an unbranded exe is one more way to
-  # tell the two installs apart. The official yml keeps `true` with the full rationale.
-  signAndEditExecutable: false
+  # SIGNING IS SWITCHED BY THE SECRETS, NOT BY THIS FILE (since 2026-12-05; owner: "i just want it
+  # signed"). This block asks for every signature, and scripts/azure-sign.cjs signs only when the six
+  # AZURE_* values are set: the release workflow, once the owner adds them as GitHub secrets
+  # (docs/community/RELEASING.md, "Code signing"). Without them the hook returns without touching a
+  # file, so a local `npm run dist`, and every release until then, ships unsigned as before.
+  #
+  # signAndEditExecutable IS LEFT AT ITS DEFAULT, true (it was false until 2026-12-05). False made
+  # app-builder-lib 26 skip the app exe (`winPackager.signApp`), give extra resources no sign
+  # transformer (`createTransformerForExtraFiles`, so engined.exe) and skip elevate.exe
+  # (`nsisUtil`): only the installer and uninstaller reached the hook, and Smart App Control
+  # (Windows 11) checks every exe and DLL a program loads. What true also does, signed or not:
+  # `resedit` (pure JS since 26; the old winCodeSign download this line once avoided is gone)
+  # writes the icon and version strings into the exe, so Explorer, the shortcuts (they take the
+  # exe's icon) and Task Manager show the app's icon and "EQ Legends Companion CE" instead of
+  # Electron's. The file NAME is untouched (executableName above, still frozen), and the
+  # asar-integrity resource written into the exe earlier (`addWinAsarIntegrity`) is kept, since
+  # resedit rewrites only the version and icon entries. Measured with a real unsigned build on
+  # 2026-12-05: the installer's contents differ from before only in that exe.
+  #
+  # signExts ADDS .dll and .node to the .exe default (`shouldSignFile`: a listed suffix is signed,
+  # and .exe still is). Electron's own DLLs (ffmpeg, vulkan-1, vk_swiftshader, dxcompiler,
+  # electron_wer) and koffi's binding in app.asar.unpacked ship unsigned, and Smart App Control
+  # blocks an unsigned DLL the cloud service does not know, even inside a signed app. Electron's
+  # d3dcompiler_47.dll already carries Microsoft's signature; azure-sign.ps1 leaves it alone.
+  # tests/enginePackaging.test.mts pins all three settings.
+  signExts:
+    - .dll
+    - .node
   # `sign` and `publisherName` MOVED UNDER signtoolOptions in electron-builder 26 —
   # they are no longer valid keys directly on `win` and the build refuses to start
   # ("configuration.win should be one of these: null") if they are left there.
@@ -232,11 +255,18 @@ win:
     # arguments instead. It self-skips when the AZURE_* env is absent, so local
     # dist builds stay unsigned; CI injects the env and signs.
     sign: scripts/azure-sign.cjs
-    # NO publisherName IN THE TEST BUILD. The official build sets it so electron-updater rejects
-    # any update not signed by the creator's certificate. TEST builds are not signed (code
-    # signing is shelved, docs/community/RELEASING.md), so with it every update would be
-    # rejected. Without it an update is exactly as trustworthy as a manual download from the
-    # fork's Releases page: both rest on the fork's GitHub account and the HTTPS download.
+    # ONE SIGNATURE PER FILE. The default is [sha1, sha256], which calls the hook twice per file;
+    # azure-sign.ps1 signs SHA256 either way and the second signature replaced the first, so the
+    # first call only spent a signature from the monthly quota.
+    signingHashAlgorithms:
+      - sha256
+    # NO publisherName (phase 1 of docs/community/plans/2026-12-05-code-signing.md). With it the
+    # INSTALLED app's updater refuses any update whose signature does not match that name, and it
+    # runs PowerShell to check. Phase 1 signs the files for SmartScreen and Smart App Control and
+    # leaves the updater's trust where it is: the sha512 in test.yml over HTTPS from the fork's
+    # Releases page. So installs from before signing take signed releases normally, and turning
+    # signing off later strands nobody. Adding it is phase 2, on the owner's word only;
+    # check-release-identity.mts and tests/communityIdentity.test.mts refuse it until then.
 
 # One-click installer (Discord model): double-click installs per-user under
 # %LOCALAPPDATA%\Programs (no UAC prompt), then launches. Friendly for friends

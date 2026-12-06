@@ -1,19 +1,22 @@
 // pets/PetsYour.tsx: "Your pets": the pets you run (1 now, up to 3 from Kunark, all wearing the
 // one shared pet inventory), your slots, and what the pet wears from the newest
-// `/pet inventory check`, with when it was checked.
+// `/pet inventory check`. When the loadout was seen and the check made sit in the hover; a check over
+// a week old wears a warning chip (owner, 2026-12-05: less text on the face, the commands stand out).
 
 import { useMemo, type JSX } from 'react'
 import { Box, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import { PET_FAMILIES, PET_SLOT_BONUS, PET_SLOTS_MAX, petSlotCount } from '@shared/pets/petFacts'
 import { petNotes, petUse, type PetWornRow } from '@shared/pets/petPlan'
-import { togglePetType } from '@shared/pets/petSetup'
+import { petCheckStale, togglePetType } from '@shared/pets/petSetup'
 import { sortByColumn, namesUpNumbersDown, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { Tooltip } from '../../lib/Tooltip'
-import { useSpellLink } from '../../lib/spellLink'
-import { CellLink } from '../../lib/CellLink'
-import { GOLD, ItemCell, NoteChips, num, stamp } from './petsBits'
+import { SpellName } from '../../lib/SpellName'
+import { GameCommand } from '../../lib/GameCommand'
+import { TagChip } from '../../lib/TagChip'
+import { formatAge } from '../../lib/formatDate'
+import { GOLD, ItemCell, NoteChips, PetCheck, num, stamp } from './petsBits'
 import type { PetsData } from './usePets'
 
 function PetPicker({ d }: { d: PetsData }): JSX.Element {
@@ -70,15 +73,52 @@ function SlotLine({ d }: { d: PetsData }): JSX.Element {
     <SlotBoxes n={n} filled={d.gear?.items.length ?? 0} />
     <Typography variant="body2" sx={{ mb: 1 }} data-testid="pets-slots">
       <b>{`${String(n)} pet slots`}</b>
-      <Box component="span" sx={{ color: 'text.secondary', ml: 1 }}>{`4 base${bonus.length ? ` + ${bonus.join(' + ')}` : ''}; any item in any slot`}</Box>
+      <Box component="span" sx={{ color: 'text.secondary', ml: 1 }}>{`4 base${bonus.length ? ` + ${bonus.join(' + ')}` : ''}`}</Box>
     </Typography>
-    {/* Which classes the class rule used, and since when, so a stale read is plain (owner, 2026-12-04). */}
-    <Typography variant="body2" sx={{ mb: 1, color: 'text.secondary' }} data-testid="pets-classes">
-      {d.mine.length
-        ? `Your classes: ${d.mine.join('/')}${d.mineSince !== null ? `, loadout seen ${stamp(d.mineSince)}` : ''}. Swapped since? Type /who.`
-        : 'Your classes: not seen yet. Type /who so items your classes wear count for the pet.'}
-    </Typography>
+    <LoadoutLine d={d} />
     </>
+  )
+}
+
+/**
+ * Which classes the class rule used; when the loadout was seen is the hover (owner, 2026-12-05:
+ * "Your loadout: WAR/MNK/SHM      To update type /who", the date in the hover).
+ */
+function LoadoutLine({ d }: { d: PetsData }): JSX.Element {
+  const seen = d.mine.length === 0
+    ? 'Not seen yet: items your classes wear count for the pet once the app has seen your loadout'
+    : d.mineSince !== null ? `Loadout seen ${stamp(d.mineSince)}` : 'When the loadout was seen is not known'
+  return (
+    <Stack direction="row" sx={{ mb: 1, gap: 3, alignItems: 'baseline', flexWrap: 'wrap' }} data-testid="pets-classes">
+      <Tooltip title={seen}>
+        <Typography variant="body2" data-testid="pets-loadout">
+          <Box component="span" sx={{ color: 'text.secondary' }}>Your loadout: </Box>
+          <b>{d.mine.length ? d.mine.join('/') : 'not seen yet'}</b>
+        </Typography>
+      </Tooltip>
+      <Typography variant="body2" color="text.secondary">To update type <GameCommand cmd="/who" /></Typography>
+    </Stack>
+  )
+}
+
+/** "Pets Gear:", the command that refreshes it, and the check's time in the hover; a chip once it is a week old. */
+function GearHead({ d }: { d: PetsData }): JSX.Element {
+  const ts = d.gear?.ts ?? null
+  const stale = petCheckStale(d.gear, Date.now())
+  return (
+    <Stack direction="row" sx={{ alignItems: 'baseline', gap: 3, flexWrap: 'wrap', mt: 1, mb: 0.5 }}>
+      <Tooltip title={ts === null ? 'Never checked' : `Last checked ${stamp(ts)}`}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 700 }} data-testid="pets-gear-head">Pets Gear:</Typography>
+      </Tooltip>
+      <Typography variant="caption" color="text.secondary" data-testid="pets-checked">
+        type <PetCheck /> to update
+      </Typography>
+      {stale && ts !== null && (
+        <Tooltip title={`Last checked ${stamp(ts)}. The pet's gear may have changed since.`}>
+          <TagChip variant="outlined" color="warning" label={`last checked ${formatAge(ts, Date.now(), 'long', { weeks: true })}`} data-testid="pets-check-stale" />
+        </Tooltip>
+      )}
+    </Stack>
   )
 }
 
@@ -88,9 +128,12 @@ function OutNow({ d }: { d: PetsData }): JSX.Element {
     <Typography variant="body2" sx={{ mb: 0.75 }} data-testid="pets-names">
       <Box component="span" sx={{ color: 'text.secondary' }}>Out now: </Box>
       {d.pets.length === 0 ? (
-        <Tooltip title="A pet is named once it says it is yours: /pet leader, a Master tell, or a pet buff landing">
-          <Box component="span" sx={{ color: 'text.secondary' }}>no pet named yet; type /pet leader</Box>
-        </Tooltip>
+        <>
+          <Tooltip title="A pet is named once it says it is yours: /pet leader, a Master tell, or a pet buff landing">
+            <Box component="span" sx={{ color: 'text.secondary' }}>no pet named yet; type</Box>
+          </Tooltip>
+          <GameCommand cmd="/pet leader" />
+        </>
       ) : (
         d.pets.map((p, i) => (
           <Box component="span" key={p.name} data-testid="pets-name">
@@ -105,13 +148,12 @@ function OutNow({ d }: { d: PetsData }): JSX.Element {
 }
 
 function PetLines({ d }: { d: PetsData }): JSX.Element {
-  const openSpell = useSpellLink()
   return (
     <Stack spacing={0.5} sx={{ mb: 1.5 }} data-testid="pets-list">
       {d.setup.pets.map((p) => (
         <Typography key={p.family.id} variant="body2">
           <b>{p.family.name}</b>{'  '}
-          {openSpell ? <CellLink text={p.tier.spell} onOpen={() => openSpell(p.tier.spell)} /> : p.tier.spell}
+          <SpellName name={p.tier.spell} testId="pets-spell" />
           <Box component="span" sx={{ color: 'text.secondary' }}>
             {`${p.rank ? ` rank ${String(p.rank)}` : ''}, ${p.family.pair.join('/')}, level ${String(p.level)}`}
           </Box>
@@ -193,8 +235,8 @@ function Wearing({ d }: { d: PetsData }): JSX.Element {
       <Box sx={{ border: '1px dashed rgba(255,255,255,.2)', borderRadius: 2, p: 1.5, color: 'text.secondary' }} data-testid="pets-no-check">
         <Typography variant="body2">
           {'No pet gear read yet. Summon your pet, then type '}
-          <Box component="span" sx={{ fontFamily: 'monospace', color: 'text.primary' }}>/pet inventory check</Box>
-          {' in game. Best gear below still works against empty slots.'}
+          <PetCheck />
+          {'. Best gear below still works against empty slots.'}
         </Typography>
       </Box>
     )
@@ -217,12 +259,7 @@ export function PetsYour({ d }: { d: PetsData }): JSX.Element {
       <OutNow d={d} />
       <PetLines d={d} />
       <SlotLine d={d} />
-      <Stack direction="row" sx={{ alignItems: 'baseline', gap: 1, flexWrap: 'wrap', mt: 1 }}>
-        <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>Wearing now</Typography>
-        <Typography variant="caption" color="text.secondary" data-testid="pets-checked">
-          {d.gear ? `checked ${stamp(d.gear.ts)}; type /pet inventory check after any change` : 'never checked'}
-        </Typography>
-      </Stack>
+      <GearHead d={d} />
       <Wearing d={d} />
     </Paper>
   )

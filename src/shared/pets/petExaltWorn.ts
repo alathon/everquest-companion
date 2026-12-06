@@ -1,6 +1,6 @@
 // pets/petExaltWorn.ts: worn exaltations for the pet, ranked by what their worn effect adds to the
 // pet in its own score (petScore.ts PET_WEIGHTS: Damage through STR, ATK, DEX and haste; Tank
-// through AC, HP, STA, AGI, resists; CHA nothing; mana only for a pet that casts).
+// through AC, HP, STA, AGI, HP regen, resists; CHA, INT, WIS, mana and mana regen nothing).
 //
 // A Worn Exaltation gives its donor's WORN EFFECT, a spell ("Razing Sword of Skarlon" gives Serpent
 // Sight), not the donor's stats. So the value is read off the spell's effect lines (spells.json,
@@ -10,7 +10,7 @@
 // (a worn effect's level is the item's, which no source states).
 //
 // Owner's ruling (2026-12-04): worn stat exaltations show as helping (stats count on pets), though
-// no one has yet checked that a worn exaltation on PET gear counts (petExalt.ts EXALT_TESTS).
+// no one has yet checked that a worn exaltation on PET gear counts (plans/2026-12-04-pets-tab.md "Open tests").
 // Same-name worn effects do not stack, so a family counts once on the pet (MEASURED.md
 // "Exaltations"); one physical gem goes in one place.
 

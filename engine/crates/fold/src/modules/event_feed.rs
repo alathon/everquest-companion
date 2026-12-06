@@ -7,7 +7,8 @@
 //!
 //! Two of the four sources are live here. The LOOT source admits a row only through the knowledge
 //! lookup installed by [`crate::EqModule::install_knowledge`] — production only — under the shared
-//! predicate: lore, quest-flagged, or used by at least one known quest. The CONSIDER source needs
+//! predicate: lore, quest-flagged, or used by at least one known quest; or flagged missing, when the
+//! Gaps tab has an Items row for it (`gaps_marks.rs`, the tab's decision). The CONSIDER source needs
 //! no lookup (the line carries every field) but does need the anti-spam window and the
 //! difficulty-clause table below.
 //!
@@ -15,8 +16,9 @@
 //! the renderer, and a fold that invented either would be inventing a row.
 
 use crate::event::{Event, Kind};
+use crate::jsfn::item_base_name;
 use crate::knowledge::Knowledge;
-use crate::modules::gaps::marks::{marks_for, ConMarks, FeedMarks};
+use crate::modules::gaps::marks::{marks_for, MarkSlot, FeedMarks};
 use crate::EqModule;
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -87,12 +89,12 @@ pub fn difficulty_short(difficulty: &str) -> Option<&'static str> {
 
 /// The consider context of a `con` row, carried structurally so the overlay draws the faction rung
 /// rather than re-deriving it from prose.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 pub struct FeedConsider {
     /// The faction rung the con line printed.
     pub faction: String,
     /// The level it stated, when it stated one.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub level: Option<i64>,
     /// The rare infix was on the line.
     pub rare: bool,
@@ -102,24 +104,25 @@ pub struct FeedConsider {
 
 /// One row of the feed. Every optional field is `skip_serializing_if` because the published shape
 /// came through `JSON.stringify`, which drops an `undefined`.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 pub struct FeedEvent {
     /// `f1`, `f2`, … — monotonic per session, the React key and the dedupe handle.
     pub id: String,
     /// Which of the feed's four kinds this is.
-    pub kind: &'static str,
+    #[serde(with = "crate::persist::static_str")]
+    pub kind: crate::persist::Static,
     /// When, on the log's own clock.
     pub ts: i64,
     /// The line the overlay draws.
     pub title: String,
     /// The second line, when there is one.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
     /// The wiki page this row deep-links to.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub page: Option<String>,
     /// The consider context, on a `con` row.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub con: Option<FeedConsider>,
     /// The screenshot marks: missing (and on a con, "may be a player"), or no picture
     /// (`gaps_marks.rs`).
@@ -127,7 +130,7 @@ pub struct FeedEvent {
     pub marks: FeedMarks,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct EventFeedModule {
     /// Newest last (the UI reverses it). Never grows on a historical fold — see the header.
     ring: Vec<FeedEvent>,
@@ -137,11 +140,16 @@ pub struct EventFeedModule {
     /// [`CONSIDER_FEED_DEDUPE_MS`].
     last_con: HashMap<String, i64>,
     /// `deps.lookupItem`, or `None` in every construction but the production one.
+    #[serde(skip)]
     knowledge: Option<Arc<dyn Knowledge>>,
-    /// The Gaps module's answer for each con: a con is marked exactly when the tab has a Mobs row
-    /// for it (owner, 2026-10-23: "shouldn't they agree logically?"). See `gaps_marks.rs`.
-    con_marks: ConMarks,
+    /// The Gaps module's answer for each con and each loot: a row is marked exactly when the tab has a
+    /// row for it (owner, 2026-10-23: "shouldn't they agree logically?"; 2026-12-05, a destroyed
+    /// scroll the tab knows by its spell). See `gaps_marks.rs`. Transient, never saved: the Gaps
+    /// module writes it and this module reads it within the same event (a shared core, re-linked).
+    #[serde(skip)]
+    mark_slot: MarkSlot,
     /// The Gaps tab's item test, so a KEEP mark agrees with its Items rows.
+    #[serde(skip)]
     items: crate::modules::gaps_keys::ItemIndex,
     /// The announce cursor — see [`crate::announce`]. Every path into the ring goes through
     /// `append`, so that one function is the whole announce surface.
@@ -153,10 +161,10 @@ impl EventFeedModule {
         Self::default()
     }
 
-    /// A feed that reads its con marks from the Gaps module holding the same slot.
+    /// A feed that reads its con and loot marks from the Gaps module holding the same slot.
     #[must_use]
-    pub fn sharing(con_marks: ConMarks) -> Self {
-        Self { con_marks, ..Self::default() }
+    pub fn sharing(mark_slot: MarkSlot) -> Self {
+        Self { mark_slot, ..Self::default() }
     }
 
     /// The feed pull seam — the ring as the module keeps it, oldest first. The view reverses it.
@@ -226,7 +234,7 @@ impl EventFeedModule {
             bits.push("rare".to_owned());
         }
         // The Gaps module folded this con first and wrote what its rows say of it.
-        let marks = marks_for(&self.con_marks, ev.seq());
+        let marks = marks_for(&self.mark_slot, ev.seq());
         self.append(FeedEvent {
             id: String::new(),
             kind: "con",
@@ -260,18 +268,24 @@ impl EventFeedModule {
         let destroyed = ev.str("disposition") == Some("destroyed");
         let source = ev.str("source");
         let answer = knowledge.item(item);
-        // An item the data lacks is admitted too, flagged, so the player screenshots it for the wiki.
-        let unknown = !answer.found;
-        if !unknown && !is_notable(&answer.record) {
+        // An item the Gaps tab has an Items row for is admitted too, flagged, so the player screenshots
+        // it for the wiki: the tab's decision, never the lookup's `found` (gaps_marks.rs).
+        let marks = marks_for(&self.mark_slot, ev.seq());
+        if !marks.unknown && !is_notable(&answer.record) {
             return;
         }
-        let title = answer
-            .record
-            .get("name")
-            .and_then(Value::as_str)
-            .filter(|n| !n.is_empty())
-            .unwrap_or(item)
-            .to_owned();
+        // A flagged row is titled as the tab's row is, tier stripped, so its Done mark (`item:<name>`) matches.
+        let title = if marks.unknown {
+            item_base_name(item)
+        } else {
+            answer
+                .record
+                .get("name")
+                .and_then(Value::as_str)
+                .filter(|n| !n.is_empty())
+                .unwrap_or(item)
+                .to_owned()
+        };
         // Sold on loot: gone before a screenshot, so the mark says to keep the next one.
         let sold = if ev.str("disposition") == Some("sold") { "auto-sold " } else { "" };
         let detail = if destroyed {
@@ -291,7 +305,7 @@ impl EventFeedModule {
                 .and_then(Value::as_str)
                 .map(str::to_owned),
             con: None,
-            marks: FeedMarks { unknown, ..FeedMarks::default() },
+            marks,
         });
     }
 }
@@ -313,6 +327,8 @@ fn is_notable(record: &Value) -> bool {
 }
 
 impl EqModule for EventFeedModule {
+    crate::persist_state!(keep: [knowledge, mark_slot, items], shared: []);
+
     fn id(&self) -> &'static str {
         "eventFeed"
     }
@@ -462,16 +478,17 @@ mod tests {
     }
 
     #[test]
-    fn an_item_the_data_lacks_is_flagged_and_a_con_alone_carries_no_mark() {
-        // A con's marks are the Gaps module's (gaps_marks.rs, tested there): a feed with no Gaps
-        // module beside it marks no con, however unknown the name.
+    fn alone_the_feed_marks_no_loot_and_no_con() {
+        // Every missing mark is the Gaps module's (gaps_marks.rs, tested there with the two paired):
+        // a feed with no Gaps module beside it flags nothing, however unknown the name, so an
+        // unknown pickup that is not notable is not even admitted.
         let mut feed = EventFeedModule::new();
         feed.install_knowledge(&(Arc::new(Table(vec![])) as Arc<dyn Knowledge>));
         feed.on_event(&ev(&loot(1, "Black Lizard Talon")), true);
         let con = r#"{"kind":"consider","mob":"a lizardman forager","level":12,"seq":2,"ts":1787181767000,"raw":"x"}"#;
         feed.on_event(&ev(con), true);
         let flagged: Vec<Value> = state(&feed).iter().map(|r| json!([r["title"], r["unknown"]])).collect();
-        assert_eq!(Value::Array(flagged), json!([["Black Lizard Talon", true], ["a lizardman forager", null]]));
+        assert_eq!(Value::Array(flagged), json!([["a lizardman forager", null]]));
     }
 
     #[test]

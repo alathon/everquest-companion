@@ -24,16 +24,21 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 
 | File | Covers | Feature folder |
 | --- | --- | --- |
+| alert-presets.md | Alerts tab: the ready-made presets (Suggest alerts) and the migrations that move a stored copy | `alerts` |
 | alt-advancement.md | Alt. Advancement tab | `aa` |
 | auto-update-toggle.md | "Update automatically" switch in Preferences | `preferences` |
+| back-navigation.md | Back and Forward across tabs (mouse buttons, Alt+Left / Alt+Right): each tab put back as it was left; searches and filters kept by every door, with one Clear filters button | - (shell: `appRouting.ts`, `navOrigin.ts`, `lib/viewHistory.ts`) |
 | bazaar-tab.md | Bazaar tab and watchlist | `bazaar` |
 | bis-sheet.md | Best in slot tab (tier board) | `gear` (Bis*.tsx) |
+| branding.md | The Community Edition's logo (the compass; every icon file, `npm run gen:icon`) and the credit to the original author | - (`build/logo/`, `scripts/gen-icon.mts`, `preferences` ThanksSetting, README, `site/`) |
 | buff-conflicts.md | Buffs tab: conflicting buffs | `buffs` |
 | buff-durations.md | Buffs tab: durations table | `buffs` |
 | buff-tracking.md | Buffs tab and timer windows: which landings are drawn (whose casts, unknown sources) | `buffs` |
 | catch_all.md | Early mixed asks (installer prompt, scraper fixes, lag sweeps) | - |
+| class-detection.md | The character's classes (loadout) the app works out from the log: /who rows, casts, stances, skill-ups; what is not evidence | - (engine `combo` module) |
 | coin-and-deaths.md | Leveling range stats: coin and deaths | `leveling` |
 | collections.md | Collections tab (built from the client's files; in-collection marks wait on 2026-12-08) | `collections` |
+| code-signing.md | Signing the installer and what it ships (Azure Artifact Signing; the release workflow signs once the owner's secrets exist) | - (build, `.github/workflows/community-release.yml`) |
 | colorblind-mode.md | Colorblind-friendly colours: the Preferences > Appearance switch, the good / bad palette swap | `preferences`, - (`theme`, `shared/goodBad.ts`) |
 | pets.md | Pets tab (Pet Den): pet gear from your own storage, `/pet inventory check` | `pets` |
 | combat-procs.md | Proc counting on the Combat tab (procs list, PPM) | `combat` |
@@ -43,6 +48,8 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | deps-refresh.md | Dependency updates | - |
 | drop-db-submit.md | Sending drops to the drop database | `mobs` (and `src/main/dropObs`) |
 | dungeon-crawl-kills.md | Dungeon Crawl kill tracker: kills out of the count needed, guards counted, NPC pets not | - (engine `crawl_kills.rs`, `shared/crawlKills.ts`), `overlays`, `overview` |
+| engine-checkpoint.md | The engine resumes the log read from a saved fold state instead of reading the whole log at launch | - (engine `fold/src/checkpoint.rs`, `persist.rs`) |
+| engine-state-files.md | How the engine keeps `resist-ledger.json` and `message-overlay.json` on disk: the journal beside each, what a launch and play write, every reader seeing the file with its journal | - (engine `engined/src/state*.rs`; main `dataServer/stateJournal.ts`) |
 | exaltation-clarity.md | Socket and exaltation rows | `character` |
 | expansions-era.md | Expansions the player chooses; the era | `unlocks`, `preferences` |
 | faction-tab.md | Faction tab | `factions` |
@@ -57,11 +64,13 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | gear-tab-improvements.md | Gear tab columns, filters and sockets | `gear` |
 | healing-meter.md | Healing on the meter | `combat` |
 | installer-size.md | Installer and download size | - (build) |
+| install-help.md | Player guide to the browser and Windows warnings at install (`docs/INSTALL.md`, the README step, the release body) | - (documentation) |
 | item-hover-cards.md | Item hover cards | `loot` (shared item card) |
 | item-icons-pack.md | Item icons pack | - (shared, main) |
 | leveling-zones.md | Leveling guide and zones | `leveling` |
 | licensing.md | Licence questions | - |
 | log-archive.md | Log archive | `preferences` |
+| loot-search.md | Loot search: several words as chips, Any / All (Loot tab and the Overview widget) | `loot`, `overview` |
 | loot-sort-headers.md | Sortable Loot columns | `loot` |
 | macro-editor.md | Macros tab | `macros` |
 | map-improvements.md | Maps tab | `maps` |

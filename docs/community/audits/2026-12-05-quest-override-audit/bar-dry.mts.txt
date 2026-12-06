@@ -1,0 +1,29 @@
+// Dry run of redecide: what the bar would make of every stored review, no writes.
+import { writeFileSync } from 'node:fs'
+import { loadCorpus, pageContext, revOf, today } from 'REPO/scripts/sources/questReviewWork'
+import { readQuestReviews } from 'REPO/scripts/sources/questReviewStore'
+import { rulesHash, sortedJson } from 'REPO/scripts/sources/questReviewCompare'
+import { redecided, compareFor } from 'REPO/scripts/sources/questReviewDecide'
+const root = process.cwd()
+const c = loadCorpus(root)
+const all = readQuestReviews(root)
+const vk = (r: any): string => (r.verdict === 'override' && r.override && !r.override.steps ? 'fact' : r.verdict)
+const tally: Record<string, number> = {}
+const rows: any[] = []
+for (const r of all) {
+  if (r.pageRev !== revOf(c, r.pageid) || r.rulesHash !== rulesHash(c.rules[r.page] ?? {})) { tally.moved = (tally.moved ?? 0) + 1; continue }
+  const ctx = pageContext(c, r.page, { signals: r.signals ?? [], audit: r.audit === true, today: today() })
+  if (typeof ctx === 'string') { tally.noctx = (tally.noctx ?? 0) + 1; continue }
+  const d = redecided(r, ctx)
+  const judged = (r.models ?? []).includes('sonnet')
+  const key = d === undefined ? 'undefined' : d.kind
+  const after = d?.kind === 'done' ? d.review : r
+  const t = vk(r) + ' -> ' + vk(after) + (judged ? ' (judged)' : '')
+  tally[t] = (tally[t] ?? 0) + 1
+  if (d?.kind === 'judge') tally.JUDGE = (tally.JUDGE ?? 0) + 1
+  const changed = d?.kind === 'done' && sortedJson({ ...d.review, reviewedAt: '' }) !== sortedJson({ ...r, reviewedAt: '' })
+  rows.push({ page: r.page, pageid: r.pageid, judged, before: vk(r), after: vk(after), changed, kind: key, minor: (after as any).minor, override: (after as any).override, beforeOverride: r.override, diffs: r.override ? compareFor(r.override as any, ctx).differences.map((x) => x.severity + ' ' + x.rule + ': ' + x.what) : [] })
+}
+console.log(tally)
+console.log('changed', rows.filter((x) => x.changed).length)
+writeFileSync(process.argv[2], JSON.stringify(rows, null, 1))

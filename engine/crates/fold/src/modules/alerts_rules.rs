@@ -66,7 +66,7 @@ const HISTORY_CAP: usize = 20;
 /// optional and nearly every real firing carries none of them: an alert declaring no capture group,
 /// writing no `{target}`, matched on a family that names no spell and carrying no offset sends the
 /// identical four fields it always sent.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Fire {
     /// The `ts` of the event that matched — the LOG's clock.
     pub at: i64,

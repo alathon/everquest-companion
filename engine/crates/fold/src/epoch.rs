@@ -40,6 +40,17 @@ impl EpochDetector {
         self.fired = false;
     }
 
+    /// Has the launch epoch fired? The detector's one bit of fold state (the checkpoint's).
+    #[must_use]
+    pub fn fired(&self) -> bool {
+        self.fired
+    }
+
+    /// Put back [`EpochDetector::fired`] from a checkpoint.
+    pub fn set_fired(&mut self, fired: bool) {
+        self.fired = fired;
+    }
+
     /// The `EpochEvent` to emit, or `None`. Fires at most once per log; an event whose stamp the
     /// parser could not read (`ts` 0) never trips it, which falls out of the comparison.
     pub fn observe(&mut self, ev: &Event) -> Option<Event<'static>> {

@@ -1,0 +1,26 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { loadQuestPack } from 'REPO/src/shared/quests/questPackCodec'
+const root = process.cwd()
+const quests = JSON.parse(readFileSync(join(root, 'src/renderer/src/data/eqlegends/quests.json'), 'utf8'))
+const qlist = Array.isArray(quests) ? quests : quests.quests
+const load = (dir: string) => loadQuestPack({ details: JSON.parse(readFileSync(join(dir, 'questDetails.json'), 'utf8')), items: JSON.parse(readFileSync(join(dir, 'questItems.json'), 'utf8')), npcs: JSON.parse(readFileSync(join(dir, 'questNpcs.json'), 'utf8')), quests: qlist }).details
+const A = load(process.argv[2]), B = load(join(root, 'src/renderer/src/data/eqlegends'))
+let warnLost = 0, warnPages = 0, notesBefore = 0, notesAfter = 0
+for (const p of Object.keys(A)) {
+  const a = A[p], b = B[p] ?? {}
+  if (JSON.stringify(a) === JSON.stringify(b)) continue
+  const wa = (a.steps ?? []).filter((s: any) => s.warn).map((s: any) => s.warn)
+  const wb = new Set((b.steps ?? []).filter((s: any) => s.warn).map((s: any) => s.warn.toLowerCase()))
+  const lost = wa.filter((w: string) => !wb.has(w.toLowerCase()))
+  notesBefore += (a.steps ?? []).filter((s: any) => s.note).length
+  notesAfter += (b.steps ?? []).filter((s: any) => s.note).length
+  if (lost.length) { warnPages++; warnLost += lost.length; console.log('WARN ' + p + ': ' + lost.join(' / ') + ' || after: ' + [...wb].join(' / ')) }
+}
+console.log({ warnLost, warnPages, notesBefore, notesAfter })
+for (const p of Object.keys(A)) {
+  const a = A[p], b = B[p] ?? {}
+  if (JSON.stringify(a) === JSON.stringify(b)) continue
+  const nb = new Set((b.steps ?? []).filter((s: any) => s.note).map((s: any) => s.note.toLowerCase()))
+  for (const s of a.steps ?? []) if (s.note && !nb.has(s.note.toLowerCase())) console.log('NOTE ' + p + ' [' + s.kind + ' ' + s.text.slice(0, 50) + ']: ' + s.note + ' || after: ' + [...nb].join(' / '))
+}

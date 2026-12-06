@@ -40,18 +40,19 @@ const MAX_KEY_CACHE: usize = 4_096;
 const MAX_TARGET_VERDICTS: usize = 4_096;
 
 /// A mob's level, and how sure we are. `/con` is the game telling you; the catalog is the wiki.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct MobLevelFact {
     /// What the estimator uses: the stated level, or a range's midpoint.
     pub level: i64,
     pub lo: i64,
     pub hi: i64,
     /// `'con'` or `'catalog'`.
-    pub from: &'static str,
+    #[serde(with = "crate::persist::static_str")]
+    pub from: crate::persist::Static,
 }
 
 /// `/con` for this mob this session beats the catalog beats nothing.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct MobLevels {
     conned: HashMap<String, i64>,
     catalog: HashMap<String, Option<MobLevelFact>>,
@@ -157,10 +158,11 @@ fn catalog_level_of(display: &str) -> Option<MobLevelFact> {
 /// Names the caster rather than refusing one: self, another player, or an NPC (charmed pets
 /// included). Whether the estimator weighs a kind is a preference decided downstream, so that
 /// argument can be re-decided without a re-fold and this only says what a name is.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct CasterIndex {
     pets: std::collections::HashSet<String>,
     struck: std::collections::HashSet<String>,
+    #[serde(with = "crate::persist::static_str_values")]
     verdicts: HashMap<String, &'static str>,
 }
 
@@ -246,7 +248,7 @@ pub use eqlog::names::is_player_shaped_name;
 
 /// May a row be filed about this name as a target? Memoised per fold; the verdict is a pure
 /// function of the name, so nothing can invalidate an entry.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct TargetVerdicts {
     verdicts: HashMap<String, bool>,
 }
@@ -283,7 +285,7 @@ pub const DEBUFF_WINDOW_MS: i64 = 11 * 60 * 1000;
 /// One mob's open windows, and the last answer `active` gave for them. The answer is a pure
 /// function of the windows and of whether `ts` has passed one of them, so it holds until the next
 /// `open` on this mob or until the earliest window closes.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 struct MobDebuffs {
     windows: JsMap<i64>,
     /// The joined string, and the first instant at which it stops being right (`i64::MAX` when
@@ -292,7 +294,7 @@ struct MobDebuffs {
 }
 
 /// Which resist debuffs are up on which mob. The row stores the keys; nothing else.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct DebuffWindows {
     by_mob: HashMap<String, MobDebuffs>,
 }
@@ -373,9 +375,12 @@ impl KeyMemo {
 
 /// Mob names both ways. Display to key is a memo; key to display is not a cache but a fact the
 /// ledger needs, since the fold keys rows canonically and the surfaces show the log's spelling.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct MobNames {
+    /// A memo: not in a checkpoint.
+    #[serde(skip)]
     keys: KeyMemo,
+    #[serde(with = "crate::persist::rc_str_keys")]
     display: HashMap<Rc<str>, String>,
 }
 
@@ -410,7 +415,7 @@ impl MobNames {
 }
 
 /// Melee proximity, the stand-in for point-blank range that song rule 3 needs.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct MeleeContact {
     last: JsMap<i64>,
 }

@@ -105,7 +105,7 @@ fn row_name_keys(row: &BuffTimerRow) -> Vec<String> {
 /// `spell_names` is EVERY name the line could be, not a name: the landing sentences this feature is
 /// aimed at are shared across whole spell families, so the event's `spell` field is a best-effort
 /// pick and `candidates` carries the truth. Both go in, and the match accepts any of them.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct EarlyWarnSubject {
     pub target_key: Option<String>,
     pub spell_names: Vec<String>,
@@ -518,7 +518,7 @@ pub fn break_event_identity(ev: &Event, spell_names: &[String]) -> Vec<String> {
 ///
 /// `alert_id` is not on the `Fire` frame and is carried anyway, because a warning armed for a minute
 /// has to re-read its own def when it comes due: an alert deleted or switched off must not speak.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ArmedFire {
     pub alert_id: String,
     pub rule: String,
@@ -533,7 +533,7 @@ pub struct ArmedFire {
 }
 
 /// One armed warning as the caller files it.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct EarlyWarnArm {
     /// The offset in seconds, already normalized.
     pub sec: i64,
@@ -564,14 +564,14 @@ pub struct EarlyWarnDue {
 }
 
 /// An arm that has found its row. `row_id` is the whole identity — its absence is the cancellation.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 struct Armed {
     arm: EarlyWarnArm,
     row_id: String,
 }
 
 /// One landing being watched: which row, which landing of it, and whether the warning has spoken.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 struct BreakWatch {
     alert_id: String,
     row_id: String,
@@ -617,7 +617,7 @@ pub trait BreakWatchers {
 }
 
 /// The armed early warnings, advanced by the alerts module's heartbeat.
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct EarlyWarnings {
     /// Arms still looking for their row (see the header on why this is not resolved at match time).
     pending: Vec<EarlyWarnArm>,

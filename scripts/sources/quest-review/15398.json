@@ -1,49 +1,12 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Canloe Nusback (\"Hail Canloe Nusback and say you are ready to serve Kaladim\")",
+    "where a handed item comes from: a step the rules lack: loot Orc Legionnaire (Crushbone) [Crushbone Shoulderpads] (\"Kill Orc Legionnaires around Faydwer until you have two Crus\")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "Canloe says 'Return their belts to me', but the only hand-in is two shoulder pads; the Crushbone Belts link is never explained. Minimum level reads '6 (May be even lower. Needs testing.)', which is not a single level.",
-  "override": {
-    "steps": [
-      {
-        "id": "7270cdc7",
-        "kind": "talk",
-        "npc": "Canloe Nusback",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "I am ready to serve Kaladim",
-        "text": "Hail Canloe Nusback and say you are ready to serve Kaladim"
-      },
-      {
-        "id": "ee8d9496",
-        "kind": "loot",
-        "needs": [
-          {
-            "count": 2,
-            "item": "Crushbone Shoulderpads"
-          }
-        ],
-        "npc": "Orc Legionnaire (Crushbone)",
-        "order": 1,
-        "part": "Walkthrough",
-        "text": "Kill Orc Legionnaires around Faydwer until you have two Crushbone Shoulderpads"
-      },
-      {
-        "gives": [
-          {
-            "count": 2,
-            "item": "Crushbone Shoulderpads"
-          }
-        ],
-        "id": "3900ce1b",
-        "kind": "give",
-        "npc": "Canloe Nusback",
-        "order": 2,
-        "text": "Give 2x Crushbone Shoulderpads to Canloe Nusback"
-      }
-    ]
-  },
   "page": "Crushbone Shoulderpads Quest",
   "pageRev": 124226,
   "pageid": 15398,
@@ -101,14 +64,7 @@
     ],
     "wikiFix": "Fix the belts line to say shoulder pads, or add the belts as a hand-in if they are one."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "c7cdb8cb8333",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Fix the belts line to say shoulder pads, or add the belts as a hand-in if they are one."
+  "verdict": "agrees"
 }

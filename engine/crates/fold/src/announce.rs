@@ -19,7 +19,7 @@
 //! It is not state: nothing here is in any `snapshot()`, so no golden can see it.
 
 /// One module's announce cursor. See the module header for why it is seq-valued.
-#[derive(Debug, Default, Clone, Copy)]
+#[derive(Debug, Default, Clone, Copy, serde::Serialize, serde::Deserialize)]
 pub struct Announce {
     cursor: i64,
 }

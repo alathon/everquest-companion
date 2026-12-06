@@ -1,50 +1,12 @@
 {
   "by": "ai",
+  "minor": [
+    "the no-step fallback draws it: a step the rules lack: talk Romar Sunto (\"Ask Romar Sunto what darkwood staves are\")",
+    "the no-step fallback draws it: a step the rules lack: give Romar Sunto [Lambent Stone, Darkwood Staff] (\"Bring Romar Sunto a Lambent Stone for a Darkwood Staff\")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The page names a hill giant, a sand giant and a griffin as sources of the Lambent Stone but gives no zone for them. The page calls this a subset of the Staff of Temperate Flux Quest and does not say whether that quest must be done first.",
-  "override": {
-    "steps": [
-      {
-        "id": "e6f79cc9",
-        "kind": "talk",
-        "npc": "Romar Sunto",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "What darkwood staves?",
-        "text": "Ask Romar Sunto what darkwood staves are",
-        "zone": "Temple of Solusek Ro"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Temple Of Sol Ro",
-            "up": true
-          },
-          {
-            "faction": "Shadowed Men",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "item": "Lambent Stone"
-          }
-        ],
-        "id": "e9169f72",
-        "kind": "give",
-        "npc": "Romar Sunto",
-        "order": 1,
-        "part": "Walkthrough",
-        "receives": [
-          "Darkwood Staff"
-        ],
-        "text": "Bring Romar Sunto a Lambent Stone for a Darkwood Staff",
-        "zone": "Temple of Solusek Ro"
-      }
-    ]
-  },
   "page": "Darkwood Staff Quest",
   "pageRev": 30965,
   "pageid": 15458,
@@ -103,14 +65,7 @@
     ],
     "wikiFix": "Add the zone where the Lambent Stone is found to a Checklist line under the walkthrough."
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "bb4f7393b0f4",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add the zone where the Lambent Stone is found to a Checklist line under the walkthrough."
+  "verdict": "agrees"
 }

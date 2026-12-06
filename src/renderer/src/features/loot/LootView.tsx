@@ -37,7 +37,7 @@ import type { ZoneShort } from '@shared/maps'
 import type { NavBack } from '../../appRouting'
 import type { MobTarget } from '../mobs/mobTarget'
 import { useBackTarget } from '../../appBack'
-import { noteBack, parkReturn, takeReturn } from '../../lib/navReturn'
+import { useFilterState, useHistoryState, useRestored, useViewPart } from '../../lib/useViewHistory'
 import { useWindowedRows } from '../../lib/useWindowedRows'
 import { itemCountKey } from '../../lib/itemName'
 import type { InventoryRow } from '../inventory/reconcile'
@@ -74,7 +74,9 @@ import { effectiveRange, ledgerSpan, sliceLedger, type LedgerSpan } from '@share
 import { kept, type Kept } from '../../lib/kept'
 import { characterEpoch } from '../../lib/characterEpoch'
 import { lootSearchFromTab } from '@shared/lootSavedSearch'
+import { EMPTY_TERM_SEARCH, searchWords, type TermSearch } from '@shared/searchTerms'
 import { PinToOverview } from '../overview/PinToOverview'
+import { ClearFilters } from '../../lib/ClearFilters'
 
 // THE SLICE CUT OUTLIVES THE VIEW (lib/kept.ts; shared/lootSlice.ts has the argument). The range
 // is resolved against `progression`, whose `lastTs` moves every second lines arrive, so under
@@ -158,18 +160,14 @@ function useLootDetail(
   scrollRef: React.RefObject<HTMLDivElement | null>
 ): LootDetail {
   const { focusItem, focusNonce, onFocusConsumed } = props
-  // THE ITEM PAGE COMES BACK WITH THE TAB (lib/navReturn.ts, MobsView's arrangement): the page is
-  // parked whenever this view leaves the screen and taken only when a Back that says so brought it
-  // back. The one such Back today is the Tradeskills section's (the crafted note's link goes
-  // there), so `Back to Loot` lands on the item the reader left and not on the ledger. Every other
-  // arrival, the nav row and the mob page's Back included, opens exactly as before.
-  const [selected, setSelected] = useState<string | null>(() => takeReturn('loot') as string | null)
-  const selectedRef = useRef(selected)
-  useEffect(() => {
-    selectedRef.current = selected
-  }, [selected])
-  useEffect(() => () => parkReturn('loot', selectedRef.current), [])
-  const savedScroll = useRef(0)
+  // THE ITEM PAGE AND THE LEDGER'S PLACE COME BACK WITH THE TAB (lib/viewHistory.ts): a link out
+  // keeps both on the history entry, and Back (or Forward) to Loot puts them back, so `Back to Loot`
+  // lands on the item the reader left and closing it finds the ledger where it was. Every other
+  // arrival, the nav row included, opens exactly as before.
+  const [selected, setSelected] = useHistoryState<string | null>('loot', 'item', null)
+  const restoredScroll = useRestored<number>('loot', 'scroll')
+  const savedScroll = useRef(restoredScroll ?? 0)
+  useViewPart('loot', 'scroll', () => (selected === null ? (scrollRef.current?.scrollTop ?? 0) : savedScroll.current))
 
   // An inbound focus opens the detail pane, then is consumed. Keyed on the NONCE, not the item's
   // identity — the same item asked for twice must open twice.
@@ -199,7 +197,7 @@ function useLootDetail(
       nav?.clear()
       setSelected(item)
     },
-    [nav, scrollRef]
+    [nav, scrollRef, setSelected]
   )
   return {
     selected,
@@ -241,14 +239,10 @@ function LootDetailTakeover(p: TakeoverProps): JSX.Element {
   // Back means here. The ledger behind it registers nothing — it has no Back affordance — so a
   // press there falls through to the app-level origin walk.
   //
-  // AND IT SAYS WHERE IT WENT (lib/navReturn.ts): the origin's view is noted the moment the walk
-  // navigates, so a receiver that parked a page when it left - the mob page whose drop dialog sent
-  // the reader here - can open on that page rather than its list. The origin is read BEFORE
-  // `back()` consumes it.
+  // The tab it returns to comes back as it was left (the mob page whose drop dialog sent the reader
+  // here opens on that page): the history entry carries it (lib/viewHistory.ts).
   const back = (): boolean => {
-    const origin = nav?.origin
     if (!nav?.back()) detail.close()
-    else if (origin) noteBack(origin.view)
     return true
   }
   useBackTarget(back)
@@ -365,11 +359,11 @@ function engineLedger(p: {
 
 /** "Pin to Overview": the search box and the slice's zone, as a Loot search widget. A native
  *  title, no popper: this toolbar mounts none (the header's JOS-127 rule). */
-function LootPin({ query, zoneName }: { query: string; zoneName: string | null }): JSX.Element {
+function LootPin({ search, zoneName }: { search: TermSearch; zoneName: string | null }): JSX.Element {
   return (
     <PinToOverview
       type="loot"
-      settings={() => lootSearchFromTab({ query, zoneName })}
+      settings={() => lootSearchFromTab({ query: search.text, terms: search.terms, mode: search.mode, zoneName })}
       hint="Add this search and the slice's zone as a Loot search widget on Overview."
       testId="loot-pin-overview"
       plainTitle
@@ -390,11 +384,12 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
     reloadInventory,
     inventoryInfo
   } = useInventoryRows()
-  const [query, setQuery] = useState('')
+  // The search and the two toggles ride the history entry a link leaves (lib/viewHistory.ts).
+  const [search, setSearch] = useFilterState<TermSearch>('loot', 'search', EMPTY_TERM_SEARCH)
   const [groupByItem, setGroupByItem] = useGroupByItem()
-  const [questOnly, setQuestOnly] = useState(false)
+  const [questOnly, setQuestOnly] = useFilterState('loot', 'questOnly', false)
   const [sort, onSort] = useLootSort()
-  const [showInventoryOnly, setShowInventoryOnly] = useState(false)
+  const [showInventoryOnly, setShowInventoryOnly] = useFilterState('loot', 'inventoryOnly', false)
   const [toast, setToast] = useState<string | null>(null)
   // WHICH WORLD THIS LEDGER READS (JOS-484) — component state, because it is a comparison somebody
   // is making right now and not a preference anybody keeps (LootChrome's LootSourceToggle).
@@ -425,7 +420,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
   const rows = useLootRows({
     history: sliced,
     inventoryRows,
-    query,
+    search,
     questOnly,
     showInventoryOnly,
     sort
@@ -461,8 +456,8 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
       {engineClient !== null && <LootSourceToggle source={source} setSource={setSource} />}
 
       <LootToolbar
-        query={query}
-        setQuery={setQuery}
+        search={search}
+        setSearch={setSearch}
         groupByItem={groupByItem}
         setGroupByItem={setGroupByItem}
         questOnly={questOnly}
@@ -473,7 +468,12 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
         countSource={countSource}
         setCountSource={setCountSource}
         onReload={() => void onReload()}
-        pin={<LootPin query={query} zoneName={slice.zoneName} />}
+        pin={
+          <>
+            <ClearFilters view="loot" />
+            <LootPin search={search} zoneName={slice.zoneName} />
+          </>
+        }
       />
 
       <LootSummary
@@ -494,7 +494,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
         historyCount={history.length}
         slicedCount={sliced.length}
         slice={slice}
-        owned={!groupByItem && query.trim() !== '' ? invOnlyRows : []}
+        owned={!groupByItem && searchWords(search).length > 0 ? invOnlyRows : []}
         onSelect={detail.open}
       />
 

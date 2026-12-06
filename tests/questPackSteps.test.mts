@@ -205,6 +205,16 @@ test('a block whose lead-in says so lists things to hand in; a kill names who di
   assert.deepEqual(kill[1].receives, ['Jade Reaver'])
 })
 
+test("a combine's result after `to craft`, `for [[X]]` or `into`, its container apart (Monk Shackle Quests' lines)", () => {
+  const read = steps('* Combine in [[Tattered Toupee]] for [[Crate of Tonic]]\n* Combine all the fingers in [[Wooden Heart|the heart]] to craft the [[Jade Reaver]]\n* Combine the [[Cloth Shirt]] into a [[Scroll in a Bottle]]')
+  assert.deepEqual(read.map((s) => [s.kind, s.container, s.receives]), [
+    ['craft', 'Tattered Toupee', ['Crate of Tonic']],
+    ['craft', 'Wooden Heart', ['Jade Reaver']],
+    ['craft', undefined, ['Scroll in a Bottle']]
+  ])
+  assert.deepEqual(items(read[2].needs), ['Cloth Shirt'])
+})
+
 test('The Fiery Avenger: coin, two books by one plural, the blessings', (t) => {
   const all = cachedSteps(t, 'The Fiery Avenger')
   if (!all) return
@@ -239,4 +249,44 @@ test('a coin with a thousands comma is one number, its unit written apart or run
   assert.deepEqual(items(darfumpel.gives), ['Tiny Key'])
   // the first coin of a hand-in stands; a comma between two numbers of their own is no thousands mark
   assert.equal(guard.coin, '2 gold')
+})
+
+test('a kill with its drops listed under it yields them; the list lines are no steps (Magician Epic Quest)', () => {
+  const names = buildQuestNames({
+    itemTitles: ['torn page of mastery earth', 'torn page of mastery fire', 'torn page of mastery wind', 'words of mastery', 'withered 3 inch finger'],
+    items: {},
+    mobs: [
+      { page: 'A Magician', name: 'A Magician', zones: ['Najena'] },
+      { page: 'A Goblin Magician', name: 'A Goblin Magician', zones: ['Najena'] },
+      { page: 'Akksstaff', name: 'Akksstaff', zones: ['Najena'] },
+      { page: 'Fingered skeleton', name: 'Fingered skeleton' }
+    ],
+    redirects: [],
+    questPages: []
+  })
+  const run = (lines: string[]): QuestStep[] => stepsFromChecklist(checklistLines(`{{CheckboxList}}\n${lines.join('\n')}\n{{End}}\n`), { names, npcs: [] }).steps
+  const s = run([
+    '* Kill [[A Magician]] and [[A Goblin Magician]] in [[Najena]] until you have the:',
+    '** [[Torn Page of Mastery Earth]]',
+    '** [[Torn Page of Mastery Fire]]',
+    '** [[Torn Page of Mastery Wind]].',
+    '* Give the torn pages to [[Akksstaff]] in Najena. Receive the [[Words of Mastery]].'
+  ])
+  assert.deepEqual(s.map((x) => x.kind), ['kill', 'give'])
+  assert.equal(s[0].npc, 'A Magician')
+  assert.deepEqual(s[0].receives, ['Torn Page of Mastery Earth', 'Torn Page of Mastery Fire', 'Torn Page of Mastery Wind'])
+  // the kill keeps the page's words, so its id (stored ticks) stands
+  assert.equal(s[0].text, 'Kill A Magician and A Goblin Magician in Najena until you have the:')
+  // `A [[X]]` under a kill that says it in words (Monk Shackle Quests' four fingers)
+  const fingers = run(['* Kill [[Fingered skeleton]] to receive four fingers.', '** A [[Withered 3 Inch Finger]]'])
+  assert.deepEqual(fingers.map((x) => [x.kind, x.receives]), [['kill', ['Withered 3 Inch Finger']]])
+  // A line under the kill that is more than an item, or a count, keeps every line a step.
+  const told = run(['* Kill [[A Magician]] until you have the:', '** [[Torn Page of Mastery Earth]] from [[Akksstaff]]', '** [[Torn Page of Mastery Fire]]'])
+  assert.deepEqual(told.map((x) => x.kind), ['kill', 'get', 'get'])
+  assert.equal(told[0].receives, undefined)
+  const counted = run(['* Kill [[A Magician]] until you have:', '** 2x [[Torn Page of Mastery Earth]]'])
+  assert.deepEqual(counted.map((x) => x.kind), ['kill', 'get'])
+  // A kill that already names what it yields keeps its own yield and the lines under it.
+  const named = run(['* Kill [[A Magician]] to loot [[Torn Page of Mastery Wind]]', '** [[Torn Page of Mastery Earth]]'])
+  assert.deepEqual(named.map((x) => [x.kind, x.receives ?? []]), [['kill', ['Torn Page of Mastery Wind']], ['get', []]])
 })

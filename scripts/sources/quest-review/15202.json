@@ -1168,6 +1168,11 @@
   },
   "reason": "contradiction",
   "reviewedAt": "2026-12-05",
+  "ruled": [
+    "factionGates: drops gate Indifferent",
+    "steps: step \"Get Robe of the Ishva from The Ishva Mal in Splitp\": zone Splitpaw against the rules' Kithicor Forest",
+    "steps: step \"Hand Stanos' Pouch to Anson Mcbale and say \"I need\": receives drops Combined Parchment"
+  ],
   "rulesHash": "b82f9a488f2f",
   "signals": [
     "proseSteps",

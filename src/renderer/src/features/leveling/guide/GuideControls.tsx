@@ -179,7 +179,7 @@ export default function GuideControls({
               data-testid="guide-kept"
             />
           }
-          label="Count loot kept, at best-vendor price"
+          label="Count loot kept, at its merchant sale or best-vendor price"
           slotProps={{ typography: { variant: 'body2' } }}
         />
       )}

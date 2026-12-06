@@ -1,16 +1,12 @@
 {
   "audit": true,
   "by": "ai",
+  "minor": [
+    "the giver position: giver at -42, -264 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The Quest Giver field names the item 'a tattered note', not an NPC. The location line puts Heneva Jexsped in the sewers of East Freeport; the zone is taken as East Freeport.",
-  "override": {
-    "giverLoc": {
-      "x": -264,
-      "y": -42
-    }
-  },
   "page": "Guild Summons - Dismal Rage Magician",
   "pageRev": 31993,
   "pageid": 15972,
@@ -61,14 +57,7 @@
       }
     ]
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "859194021c5b",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "State the missing facts in the Walkthrough as plain lines with links."
+  "verdict": "agrees"
 }

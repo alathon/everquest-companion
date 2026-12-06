@@ -1583,6 +1583,9 @@
   },
   "reason": "format",
   "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: drops the rule step get [Rikfeer the Arcane] (\"Rikfeer the Arcane\")"
+  ],
   "rulesHash": "4432103bc981",
   "signals": [
     "proseSteps",

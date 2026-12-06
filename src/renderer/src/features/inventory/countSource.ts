@@ -62,14 +62,18 @@ import type { CountSource } from '@shared/types'
 export const COUNT_SOURCE_KEY = 'eq.countSource'
 
 /**
- * What a player who has never opened the dropdown counts by (JOS-294).
+ * What a player who has never opened the dropdown counts by: the export alone (owner, 2026-12-06).
  *
- * `both` and not `inventory`: the dump is a partial observation (it covers only what was OPEN when
- * it was written — JOS-141's whole argument), so making it the sole witness would hide banked items
- * from anyone whose bank window was shut. `both` takes whichever witness can vouch for more, which
- * is the only one of the three that is never worse than what the player saw before.
+ * Was `both` (JOS-294). The owner's ruling on a tester's report: the log cannot see every way an
+ * item leaves (traded, dropped, sold by hand), so a looted item kept reading held after it was gone.
+ * "I think we need to only show what's in the outputfile inventory", and "we just need to make sure
+ * it's obvious they need to run that command (with the bank open, and with the dragon hoard and
+ * tradeskill depot open)": the screens that count say so (components/HeldExportNotice.tsx).
+ * Currency-window items (Wind Runes, Motes and Fragments of Potential) are never in an export, so under
+ * this source they read the currency ledger, log in less out (shared/currencyLedger.ts, owner 2026-12-06);
+ * every other item reads the export, less what the log shows handed in, destroyed or sold after it.
  */
-export const DEFAULT_COUNT_SOURCE: CountSource = 'both'
+export const DEFAULT_COUNT_SOURCE: CountSource = 'inventory'
 
 const KNOWN: readonly string[] = ['log', 'inventory', 'both', 'rebaseline', 'handins']
 
@@ -79,6 +83,19 @@ const KNOWN: readonly string[] = ['log', 'inventory', 'both', 'rebaseline', 'han
  */
 export function resolveCountSource(stored: string | null): CountSource {
   return KNOWN.includes(stored ?? '') ? (stored as CountSource) : DEFAULT_COUNT_SOURCE
+}
+
+/** Set once the stored pick has been moved to the export-only default (2026-12-06). */
+export const COUNT_SOURCE_MIGRATED_KEY = 'eq.countSource.exportDefault'
+
+/**
+ * The stored pick after the one-time move to the export-only default: a stored `both`, the old
+ * default (almost always never chosen at all), is dropped so the new default answers; a deliberate
+ * `log`, `handins`, `rebaseline` or `inventory` stays. Runs once (`migrated`), so a later pick of
+ * `both` is kept.
+ */
+export function migrateStoredCountSource(stored: string | null, migrated: boolean): string | null {
+  return !migrated && stored === 'both' ? null : stored
 }
 
 export interface CountSourceOption {
@@ -108,7 +125,8 @@ export const COUNT_SOURCE_OPTIONS: readonly CountSourceOption[] = [
   {
     value: 'inventory',
     label: 'Export only (as dumped)',
-    phrase: 'the inventory export only - the looted log is ignored'
+    // no longer than the old phrase: the Sky counts line must not wrap (sky-inventory-autoload)
+    phrase: 'the inventory export only (currency from the log)'
   },
   {
     value: 'both',

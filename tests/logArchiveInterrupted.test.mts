@@ -14,7 +14,6 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { backupLog } from '../src/main/logArchive/backup'
-import { readLogPrefix } from '../src/main/logArchive/logPrefix'
 import { JOURNAL, readJournal, recoverRotation, unfinishedReason, type RotateDeps } from '../src/main/logArchive/rotate'
 import { listSegments, writeSegment } from '../src/main/logArchive/segmentStore'
 import { rotateBlockers } from '../src/shared/logArchive/preflight'
@@ -57,7 +56,6 @@ function interrupted(): { dir: string; movedPath: string } {
 
 const deps = (over: Partial<RotateDeps> = {}): RotateDeps => ({
   backup: backupLog,
-  readPrefix: readLogPrefix,
   writeSegment,
   readSegment: (dir, id) => listSegments(dir).segments.find((s) => s.id === id) ?? null,
   ...over
@@ -93,11 +91,11 @@ test('recovery: an archive that cannot be finished or put back gives both reason
 test('recovery: a reason that does not name the old log has its place added', async () => {
   const f = interrupted()
   played(f.dir)
-  const shorter = async (): Promise<never> => {
-    throw new Error('the log is 5 bytes, shorter than the 9 captured')
-  }
-  const why = unfinishedReason(await recoverRotation(f.dir, deps({ readPrefix: shorter, joinIo: fullDisk })))
-  assert.equal(why, `the log is 5 bytes, shorter than the 9 captured; it could not be put back in front of your log either (ENOSPC: no space left). Its lines are safe in ${f.movedPath}`)
+  // A moved log shorter than the capture: refused before anything is copied, in the words the
+  // prefix read used to give (rotate.ts finishFromMoved; logPrefix.ts readLogPrefix).
+  writeFileSync(f.movedPath, MOVED.slice(0, 5))
+  const why = unfinishedReason(await recoverRotation(f.dir, deps({ joinIo: fullDisk })))
+  assert.equal(why, `the log is 5 bytes, shorter than the ${BYTES} captured; it could not be put back in front of your log either (ENOSPC: no space left). Its lines are safe in ${f.movedPath}`)
 })
 
 test('recovery: nothing to finish, or finished, gives no reason', () => {

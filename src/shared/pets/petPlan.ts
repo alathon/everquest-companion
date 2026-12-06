@@ -20,7 +20,7 @@ import type { EquipSlot } from '../planner/types'
 import { parseItemName } from '../outputs/inventory'
 import { upgradeStateForTier } from '../itemUpgrade'
 import type { PetGearRead } from '../characterTypes'
-import { isTwoHand, itemValue, setValue, type PetMode, type PetScoreContext, type Placed } from './petScore'
+import { isTwoHand, itemValue, meleeRatio, setValue, type PetMode, type PetScoreContext, type Placed } from './petScore'
 import { procOfCopy, procTooHigh, socketedProcGems, type PetProc } from './petProcs'
 import { copyKey, notedProc, notedSocketsFor, type PetCopySockets, type PetSocketRecord } from './petSockets'
 
@@ -39,6 +39,8 @@ export interface PetCandidate {
   worn: boolean
   /** the proc this copy fires: the socketed gem's when the dump shows one, else the item's own */
   proc: PetProc | null
+  /** a pet weapon the game refused its proc since the newest check (petProcs `refusedProcIds`) */
+  refused?: boolean
   /** a pet copy's sockets as a bag readout or a note by hand recorded them (petSockets.ts) */
   sockets?: PetCopySockets
 }
@@ -217,9 +219,13 @@ const MAX_STEPS = 40
  */
 const MIN_SWAP_SHARE = 0.01
 
+/** Lore Equipped: the pet wears one copy at most (patch 2026-09-15, "pets respect Lore Equipped"). */
+const loreEquipped = (row: GearRow): boolean => row.flags.some((f) => f.toLowerCase() === 'lore equipped')
+
 function canPlace(picks: readonly PetPick[], cand: PetCandidate, slot: EquipSlot): boolean {
   const placed = placedOfPicks(picks)
   if (!slotFree(slot, placed)) return false
+  if (loreEquipped(cand.row) && picks.some((p) => p.cand.row.key === cand.row.key)) return false
   // A two-hander needs the off hand empty.
   return !(slot === 'PRIMARY' && isTwoHand(cand.row) && placed.some((p) => p.slot === 'SECONDARY'))
 }
@@ -243,19 +249,55 @@ function movesFor(picks: readonly PetPick[], cand: PetCandidate, slot: EquipSlot
   return out
 }
 
+/** The pool's one-hand melee weapons that go in this hand. */
+const handWeapons = (pool: readonly PetCandidate[], slot: EquipSlot): PetCandidate[] =>
+  pool.filter((c) => c.row.slots.includes(slot) && !isTwoHand(c.row) && meleeRatio(c.row) > 0)
+
+/**
+ * The sets one move away that fill BOTH hands with one-hand weapons at once (`main` in Primary,
+ * `off` in Secondary): what held the hands comes out and, past the slot count, one or two other
+ * picks. One item at a time cannot get there from a two-hander: a fist alone in the main hand scores
+ * below Fangol +10, so the climb stopped at Fangol while two Wu's Fist of Mastery +10 do more (the
+ * owner, 2026-12-05: "wouldn't giving my 2 wu fists be better??").
+ */
+function pairMoves(picks: readonly PetPick[], main: PetCandidate, off: PetCandidate, slots: number): Move[] {
+  const hands: PetPick[] = [{ cand: main, slot: 'PRIMARY' }, { cand: off, slot: 'SECONDARY' }]
+  if (loreEquipped(main.row) && main.row.key === off.row.key) return []
+  const rest = picks.filter((p) => p.slot !== 'PRIMARY' && p.slot !== 'SECONDARY' && p.cand.id !== main.id && p.cand.id !== off.id)
+  const drops: number[][] = [[]]
+  const over = rest.length + hands.length - slots
+  if (over === 1) rest.forEach((_, i) => drops.push([i]))
+  if (over === 2) rest.forEach((_, i) => rest.forEach((__, j) => j > i && drops.push([i, j])))
+  const out: Move[] = []
+  for (const d of over > 0 ? drops.slice(1) : drops) {
+    const set = [...rest.filter((_, i) => !d.includes(i)), ...hands]
+    const kept = picks.every((p) => set.some((q) => q.cand.id === p.cand.id && q.slot === p.slot))
+    out.push({ set, swap: !kept })
+  }
+  return out
+}
+
 /** The best improving move from `picks`, or null when none raises the score. */
 function bestMove(picks: readonly PetPick[], value: number, input: PetPlanInput): { picks: PetPick[]; value: number } | null {
   let best: { picks: PetPick[]; value: number } | null = null
   const used = new Set(picks.map((p) => p.cand.id))
   const swapBar = value + Math.max(EPS, MIN_SWAP_SHARE * value)
+  const consider = (m: Move): void => {
+    const v = valueOfPicks(m.set, input)
+    if (v > (m.swap ? swapBar : value + EPS) && v > (best?.value ?? -Infinity)) best = { picks: m.set, value: v }
+  }
   for (const cand of input.pool) {
     if (used.has(cand.id)) continue
-    for (const m of cand.row.slots.flatMap((slot) => movesFor(picks, cand, slot, input.slots))) {
-      const v = valueOfPicks(m.set, input)
-      if (v > (m.swap ? swapBar : value + EPS) && v > (best?.value ?? -Infinity)) best = { picks: m.set, value: v }
-    }
+    for (const m of cand.row.slots.flatMap((slot) => movesFor(picks, cand, slot, input.slots))) consider(m)
   }
+  if (input.slots >= 2) for (const m of allPairMoves(picks, input)) consider(m)
   return best
+}
+
+/** Every both-hands move: each one-hand main weapon with each other one-hand off-hand weapon. */
+function allPairMoves(picks: readonly PetPick[], input: PetPlanInput): Move[] {
+  const offs = handWeapons(input.pool, 'SECONDARY')
+  return handWeapons(input.pool, 'PRIMARY').flatMap((main) => offs.flatMap((off) => (off.id === main.id ? [] : pairMoves(picks, main, off, input.slots))))
 }
 
 /** Climb from a starting set by the best move until none helps. The whole set is scored each time, so haste that does not stack is never counted twice. */
@@ -305,7 +347,9 @@ const GIVE_ORDER: Partial<Record<EquipSlot, number>> = { PRIMARY: 0, SECONDARY: 
  * left as it is. Weapons come first in the list: the pet must get its Primary first.
  */
 export function petPlan(input: PetPlanInput): PetPick[] {
-  const pool = input.pool.filter((c) => itemValue(c.row, input.mode, input.ctx) > EPS || c.onPet)
+  // An off-hand weapon scores nothing alone (no main hand), so it is kept for the pair moves.
+  const offHand = (c: PetCandidate): boolean => input.mode === 'damage' && handWeapons([c], 'SECONDARY').length > 0
+  const pool = input.pool.filter((c) => itemValue(c.row, input.mode, input.ctx) > EPS || c.onPet || offHand(c))
   const scoped = { ...input, pool }
   const current = climb((input.current ?? []).slice(0, input.slots), scoped)
   const guess = climb(greedySeed(scoped), scoped)
@@ -350,12 +394,14 @@ export function petNotes(cand: PetCandidate, use: PetUse): PetNote[] {
  * The proc's own line under an item, never a mark on the item (owner, 2026-12-04: the mockup's
  * badge "was indicating the ITEM not the PROC"). The item's score never counts the proc.
  */
-export function procLine(proc: PetProc | null, petLevel: number | null): { text: string; tooHigh: boolean } | null {
+export function procLine(proc: PetProc | null, petLevel: number | null, refused = false): { text: string; tooHigh: boolean } | null {
   if (proc === null) return null
   const name = proc.socketed ? `${proc.effect} (${proc.gem})` : `${proc.effect} (base)`
   const lvl = proc.reqLevel === undefined ? '' : ` needs ${String(proc.reqLevel)}`
   const tooHigh = procTooHigh(proc, petLevel)
-  const pet = tooHigh && petLevel !== null ? `, pet ${String(petLevel)}` : ''
+  const pet = (tooHigh || refused) && petLevel !== null ? `, pet ${String(petLevel)}` : ''
+  // The game said so (owner, 2026-12-06: "change it to a more definite message"): no hedge, no count.
+  if (refused) return { text: `Proc: ${name}${lvl}${pet}. Your pet cannot fire it: the game says so.`, tooHigh: true }
   const maybe = proc.socketed ? '' : '; a swapped proc may differ'
   return { text: `Proc: ${name}${lvl}${pet}${maybe}`, tooHigh }
 }

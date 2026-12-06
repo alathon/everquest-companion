@@ -33,10 +33,10 @@ export interface DropObsStatus {
   /** Epoch ms of the next try after a failure; 0 when none is waiting. */
   nextAttemptAt: number
   lastSuccessAt: number
-  /** The pace the drain keeps: ms between two batches (30 000, or wider when the wiki announces
-   *  fewer than 120 an hour) and the most reports in one batch. The time left is reckoned from these. */
-  batchSpacingMs: number
-  batchEvents: number
+  /** How long what is left takes at the drain's pace, in ms from now: a wait for a retry, then a
+   *  batch every 30 s (wider when the wiki announces fewer than 120 an hour), within the wiki's
+   *  hourly allowance (main/dropObs/drain.ts `sendMsLeft`). 0 when nothing is left; null with `ready`. */
+  msLeft: number | null
   /** The wiki account the saved sign-in last worked for; '' until one has. */
   signedInAs: string
   /** The newest reports the wiki did not take (at most KEPT_SHOWN), newest first, with its code. */
@@ -63,6 +63,34 @@ export interface DropObsReply {
   message: string
   status: DropObsStatus
 }
+
+/** One line of the card's "What can be sent" list: the words, and the payload fields they cover. */
+export interface DropObsSentLine {
+  words: string
+  /** Keys of the event and batch main sends (main/dropObs/events.ts), or of the sign-in request. */
+  fields: readonly string[]
+}
+
+/**
+ * EVERYTHING THE SWITCH CAN SEND, in the player's words (owner, 2026-12-05: "indicate what we send to
+ * the wiki when they turn it on in the preferences so they know all the data that CAN get sent").
+ * Every key of `LootObsEvent`, `KillObsEvent` and `ObservationBatch` and of the sign-in is on exactly
+ * one line: tests/dropObsSent.test.mts fails when events.ts gains a field this list does not name.
+ */
+export const DROP_OBS_SENT: readonly DropObsSentLine[] = [
+  { words: 'The zone, the mob, and the item with its tier (+1 to +10)', fields: ['zone', 'npc', 'item', 'tier'] },
+  { words: 'How many, and when (UTC time)', fields: ['quantity', 'observedAt'] },
+  { words: 'Loot or kill, and a normal or raid instance', fields: ['kind', 'sourceKind', 'instance'] },
+  { words: 'Your game server', fields: ['server'] },
+  { words: "The wiki's page names for that zone, mob and item, when the app knows them", fields: ['zoneTitle', 'npcTitle', 'itemTitle'] },
+  { words: "The app's version, its wiki data version and the report format", fields: ['clientVersion', 'catalogVersion', 'schemaVersion'] },
+  { words: 'Report and batch IDs: codes made from the report, so a resend is not counted twice', fields: ['id', 'batchId'] },
+  { words: 'Your wiki account name, from the sign-in (the Bot password goes only to the wiki sign-in)', fields: ['lgname', 'lgpassword'] }
+]
+
+/** What is never sent, said under the list. */
+export const DROP_OBS_NEVER_SENT =
+  'Never sent: your character name, chat, other log lines, file paths or your location (coordinates). Corpses and kills of your own characters and your group are left out.'
 
 export const BOT_PASSWORDS_URL = 'https://eqlwiki.com/Special:BotPasswords'
 export const DROP_DATABASE_URL = 'https://eqlwiki.com/Special:DropDatabase'

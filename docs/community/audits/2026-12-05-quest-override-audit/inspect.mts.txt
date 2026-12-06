@@ -1,0 +1,33 @@
+// Read-only: print examples of one category from classified.json with the located wikitext line.
+// node --import tsx inspect.mts <dir> <cat> [n] [seed]
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { locate, pageText, patternOf } from './locate.mts'
+
+const [dir, cat, nArg, seedArg] = process.argv.slice(2)
+const pages = JSON.parse(readFileSync(join(dir, 'classified.json'), 'utf8')) as any[]
+const root = process.cwd()
+const n = Number(nArg ?? 8)
+let seed = Number(seedArg ?? 1)
+const rnd = (): number => ((seed = (seed * 9301 + 49297) % 233280) / 233280)
+const hits = pages.flatMap((p) => p.entries.filter((e: any) => e.cat === cat).map((e: any) => ({ p, e })))
+const byPage = new Map<string, any[]>()
+for (const h of hits) byPage.set(h.p.page, [...(byPage.get(h.p.page) ?? []), h])
+const list = [...byPage.values()].sort(() => rnd() - 0.5).slice(0, n)
+const st = (s: any): string => (s ? `${s.kind} npc=${s.npc ?? '-'} zone=${s.zone ?? '-'} gives=[${(s.gives ?? []).map((g: any) => g.item + (g.count ? 'x' + g.count : '')).join(', ')}] needs=[${(s.needs ?? []).map((g: any) => g.item + (g.count ? 'x' + g.count : '')).join(', ')}] recv=[${(s.receives ?? []).join(', ')}]${s.say ? ' say=' + s.say : ''}${s.coin ? ' coin=' + s.coin : ''} "${String(s.text).slice(0, 90)}"` : '-')
+console.log(`${cat}: ${hits.length} entries on ${byPage.size} pages`)
+for (const hs of list) {
+  const p = hs[0].p
+  const t = pageText(root, p.pageid)
+  console.log(`\n=== ${p.page} (${p.pageid}) cls=${p.cls} rulesFrom=${p.stepsFrom} reason=${p.reason} models=${(p.models ?? []).join('+')}`)
+  for (const { e } of hs.slice(0, 3)) {
+    console.log(`  [${e.cls}] ${e.cat} ${e.item ? 'item=' + e.item : ''} ${e.detail ?? ''}`)
+    if (e.ai) console.log(`    AI:   ${st(e.ai)}`)
+    if (e.rule) console.log(`    RULE: ${st(e.rule)}`)
+    const s = e.ai ?? e.rule
+    if (s) {
+      const loc = locate(t, s)
+      console.log(`    LINE ${loc ? loc.line : '-'} [${patternOf(t, s, loc)}]: ${loc ? loc.raw.slice(0, 220) : ''}`)
+    }
+  }
+}

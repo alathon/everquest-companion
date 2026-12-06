@@ -1,59 +1,12 @@
 {
   "by": "ai",
+  "minor": [
+    "the no-step fallback draws it: a step the rules lack: give Captain Orben [Gnoll Scalp] (\"Turn in Gnoll Scalps to Captain Orben (up to four at once)\")",
+    "the hand-ins the fallback draws: hand-in Gnoll Scalp the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The page does not say where or how to get Gnoll Scalps; 'gnolls' is plain text, not a linked NPC No number is required per turn-in; 'up to four at once' is the only number on the page",
-  "override": {
-    "handIns": [
-      {
-        "item": "Gnoll Scalp"
-      }
-    ],
-    "steps": [
-      {
-        "factions": [
-          {
-            "amount": 2,
-            "faction": "Corrupt Qeynos Guards",
-            "up": true
-          },
-          {
-            "amount": 1,
-            "faction": "Freeport Militia",
-            "up": true
-          },
-          {
-            "amount": 1,
-            "faction": "Highpass Guards",
-            "up": true
-          },
-          {
-            "amount": 1,
-            "faction": "Merchants of Highpass",
-            "up": true
-          },
-          {
-            "amount": 1,
-            "faction": "Carson McCabe",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Gnoll Scalp"
-          }
-        ],
-        "id": "0f49cc72",
-        "kind": "give",
-        "npc": "Captain Orben",
-        "order": 0,
-        "part": "Walkthrough",
-        "text": "Turn in Gnoll Scalps to Captain Orben (up to four at once)",
-        "zone": "Highpass Hold"
-      }
-    ]
-  },
   "page": "Gnoll Scalp Collecting",
   "pageRev": 124470,
   "pageid": 15556,
@@ -119,18 +72,11 @@
     ],
     "wikiFix": "Add a Checklist section: name the gnoll the scalps come from, then turn in up to four at a time to Captain Orben."
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "129fa83f929d",
   "signals": [
     "unaccountedItems",
     "walkthroughNoSteps"
   ],
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section: name the gnoll the scalps come from, then turn in up to four at a time to Captain Orben."
+  "verdict": "agrees"
 }

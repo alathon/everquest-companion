@@ -1,100 +1,13 @@
 {
   "by": "ai",
+  "minor": [
+    "the no-step fallback draws it: a step the rules lack: talk Corun Finisc (\"Ask Corun Finisc about his crook\")",
+    "the no-step fallback draws it: a step the rules lack: kill a gnoll hunter [Bottom of Broken Staff, Top of Broken Staff] (\"Kill gnoll hunters until you have the Bottom of Broken Staff\")",
+    "the no-step fallback draws it: a step the rules lack: give Corun Finisc [Bottom of Broken Staff, Top of Broken Staff, Jaggedpine crook] (\"Give Corun Finisc the Bottom of Broken Staff and Top of Brok\")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The Required Faction row names no faction Two coin reward lines give different amounts, both marked as updates",
-  "override": {
-    "steps": [
-      {
-        "id": "830af501",
-        "kind": "talk",
-        "npc": "Corun Finisc",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "What about your crook?",
-        "text": "Ask Corun Finisc about his crook",
-        "zone": "Surefall Glade"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Sabertooths of Blackburrow",
-            "up": false
-          },
-          {
-            "faction": "Guards of Qeynos",
-            "up": true
-          },
-          {
-            "faction": "Silent Fist Clan",
-            "up": true
-          },
-          {
-            "faction": "Jaggedpine Treefolk",
-            "up": true
-          },
-          {
-            "faction": "Merchants of Qeynos",
-            "up": true
-          }
-        ],
-        "id": "37d7b3a2",
-        "kind": "kill",
-        "npc": "a gnoll hunter",
-        "order": 1,
-        "part": "Walkthrough",
-        "receives": [
-          "Bottom of Broken Staff",
-          "Top of Broken Staff"
-        ],
-        "text": "Kill gnoll hunters until you have the Bottom of Broken Staff and Top of Broken Staff",
-        "zone": "Qeynos Hills"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Jaggedpine Treefolk",
-            "up": true
-          },
-          {
-            "faction": "Protectors of Pine",
-            "up": true
-          },
-          {
-            "faction": "QRG Protected Animals",
-            "up": true
-          },
-          {
-            "faction": "Unkempt Druids",
-            "up": false
-          },
-          {
-            "faction": "Guards of Qeynos",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Bottom of Broken Staff"
-          },
-          {
-            "item": "Top of Broken Staff"
-          }
-        ],
-        "id": "40cfc476",
-        "kind": "give",
-        "npc": "Corun Finisc",
-        "order": 2,
-        "part": "Walkthrough",
-        "receives": [
-          "Jaggedpine crook"
-        ],
-        "text": "Give Corun Finisc the Bottom of Broken Staff and Top of Broken Staff",
-        "zone": "Surefall Glade"
-      }
-    ]
-  },
   "page": "Jagged Pine Crook Staff",
   "pageRev": 30689,
   "pageid": 15320,
@@ -209,14 +122,7 @@
     ],
     "wikiFix": "Name the faction in the Required Faction row next to 'Amiable or better'."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "a9bc1a69274a",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Name the faction in the Required Faction row next to 'Amiable or better'."
+  "verdict": "agrees"
 }

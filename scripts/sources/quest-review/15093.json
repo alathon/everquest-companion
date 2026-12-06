@@ -1,94 +1,23 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Vira (\"Find Vira on the balcony and say you are interested in the b\")",
+    "a kind refined: step \"A Star Ruby may be purchased from a jewelry mercha\": kind buy against the rules' get",
+    "the giver position: giver at 410, 85 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
   "note": "The reward line reads 'You receive the .' with no item name; the reward is named only by Vira's text as the replica of the broom of Trilon. A Broom is said to drop in three places (Najena, Cazic Thule, Lake Rathetear) and the page ties it to none of them. The Star Ruby merchant and zone are not named. The walkthrough asks for 'a feather from a griffon' while the checklist says Griffon Feathers with no count.",
   "override": {
-    "giverLoc": {
-      "x": 85,
-      "y": 410
-    },
-    "steps": [
-      {
-        "id": "5e98a6cc",
-        "kind": "talk",
-        "npc": "Vira",
-        "optional": false,
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "I am interested in the broom.",
-        "text": "Find Vira on the balcony and say you are interested in the broom"
-      },
-      {
-        "id": "4717e531",
-        "kind": "buy",
-        "needs": [
-          {
-            "item": "Star Ruby"
-          }
-        ],
-        "order": 1,
-        "text": "A Star Ruby may be purchased from a jewelry merchant"
-      },
+    "stepFacts": [
       {
         "id": "21be89c3",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Griffon Feathers"
-          }
-        ],
-        "npc": "a griffin",
-        "order": 2,
-        "text": "Griffon Feathers drop from various griffins around the world."
-      },
-      {
-        "id": "90e45f42",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "A Broom"
-          }
-        ],
-        "order": 3,
-        "text": "A Broom (identifies as \"Broom of Air\") drops from magicians in Najena or alligators in Cazic Thule (Zone) or Lake Rathetear."
+        "npc": "a griffin"
       },
       {
         "id": "bcab3539",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Cyclops Toes"
-          }
-        ],
-        "npc": "a cyclops",
-        "order": 4,
-        "text": "Cyclops Toes drop from various cyclops around the world."
-      },
-      {
-        "gives": [
-          {
-            "item": "Star Ruby"
-          },
-          {
-            "item": "Griffon Feathers"
-          },
-          {
-            "item": "A Broom"
-          },
-          {
-            "item": "Cyclops Toes"
-          }
-        ],
-        "id": "38f52e98",
-        "kind": "give",
-        "npc": "Vira",
-        "order": 5,
-        "receives": [
-          "Broom of Trilon"
-        ],
-        "text": "Give Star Ruby, Griffon Feathers, A Broom, Cyclops Toes to Vira"
+        "npc": "a cyclops"
       }
     ]
   },
@@ -202,7 +131,7 @@
     "wikiFix": "Fill the reward line with the item name, for example 'You receive the Broom of Trilon.'"
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "8fe67ff87a26",
   "validation": {
     "ok": true,

@@ -27,14 +27,17 @@ import { type JSX, useRef } from 'react'
 import { Box, Stack, Table, TableBody, Typography } from '@mui/material'
 import HandshakeIcon from '@mui/icons-material/Handshake'
 import OutputKindLine from '../../components/OutputKindLine'
+import { LogStillReadingNote } from '../../components/LogReadInline'
 import { useWindowedRows, type WindowedRows } from '../../lib/useWindowedRows'
-import { FactionBack } from './FactionBack'
+import { OriginBack } from '../../lib/OriginBack'
+import { useHistoryScroll } from '../../lib/useViewHistory'
 import { FactionTableHead, FilterBar, WorkFilterControls } from './FactionControls'
 import { LadderLegend } from './FactionLadder'
 import FactionRow, { FactionPadRow, ROW_HEIGHT } from './FactionRow'
 import RaceUnlocksPanel from './RaceUnlocksPanel'
 import { NO_DERIVED } from './factionDerive'
 import { useFactionsController, type FactionsViewProps } from './useFactionsController'
+import { GameCommand } from '../../lib/GameCommand'
 
 /** The whole list as a window: what the table draws while any row is expanded (the header). Built
  *  over the hook's own slice, so whatever else the slice carries (a scroll position) rides along. */
@@ -48,7 +51,7 @@ function NoDump(): JSX.Element {
     <Stack spacing={1.5} sx={{ alignItems: 'center', justifyContent: 'center', py: 6, color: 'text.secondary' }}>
       <HandshakeIcon sx={{ fontSize: 44, opacity: 0.6 }} />
       <Typography variant="body2" data-testid="factions-empty" sx={{ maxWidth: 460, textAlign: 'center' }}>
-        Type <code>/outputfile faction</code> in game and this becomes your real standing with
+        Type <GameCommand cmd="/outputfile faction" /> in game and this becomes your real standing with
         every faction the server tracks - the number the adjustment lines never total up. The app
         notices the file by itself; re-type the command any time to refresh.
       </Typography>
@@ -59,6 +62,8 @@ function NoDump(): JSX.Element {
 export default function FactionsView(props: FactionsViewProps): JSX.Element {
   const c = useFactionsController(props)
   const scrollRef = useRef<HTMLDivElement>(null)
+  // Where the list stood rides the history entry with the search and the open rows (lib/viewHistory.ts).
+  useHistoryScroll('factions', 'scroll', scrollRef, c.all !== null)
   const win = useWindowedRows({ count: c.rows.length, rowHeight: ROW_HEIGHT, scrollRef })
   const slice = c.expanded.size === 0 ? win : wholeList(win, c.rows.length)
   return (
@@ -67,8 +72,12 @@ export default function FactionsView(props: FactionsViewProps): JSX.Element {
       sx={{ height: '100%', display: 'flex', flexDirection: 'column', p: 2, minHeight: 0 }}
     >
       {/* Only a link in from another tab parks an origin (appRouting `openFactions`); else nothing is drawn. */}
-      {props.nav !== undefined && <FactionBack nav={props.nav} />}
+      {props.nav !== undefined && <OriginBack nav={props.nav} testId="factions-back" gapBelow />}
       <OutputKindLine kind="faction" loadedAt={c.readAt} testId="factions-freshness" />
+      {/* While the log is read the standings are the dump's alone: its receipts are still coming
+          (owner, 2026-12-05). The tab cannot tell an unread log from a quiet one, so it is told only
+          while the read is under way. */}
+      <LogStillReadingNote sx={{ mt: 1 }} />
       {/* THE SECOND EXPORT THIS TAB EATS, taught in place: race unlocks come from the
           achievements dump, and until one exists the tab SAYS SO where the player is looking —
           the registry's own never-run line, with the why-clause reworded to this tab's use. It

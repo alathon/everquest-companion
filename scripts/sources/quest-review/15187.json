@@ -762,8 +762,11 @@
     "wikiFix": "Add the Valeron Dushire leg-bone hand-in and the 'I have all the bones' turn-in to the Checklist, and make the sword and shield coordinates and the shield route match."
   },
   "reason": "contradiction",
-  "reviewedAt": "2026-12-03",
-  "rulesHash": "48461ba9315d",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Dusty Ribcage - Skip if you got in Unrest already.\": zone Mistmoore Castle against the rules' The Estate of Unrest"
+  ],
+  "rulesHash": "b8752b8afde3",
   "signals": [
     "proseSteps",
     "unaccountedItems",

@@ -24,6 +24,7 @@ import { countTurnIns, settleRefusals } from './turnInCelebration'
 // Relative value imports, per the repo's node-tested-module rule (useProgress.ts says why).
 import { rejectedTurnIns, resolveTurnIns, withoutRejected, type QuestTurnIns, type TurnInInstants } from '../../../../shared/questTurnIns'
 import { itemOverrideInstants, itemOverridesByKey, sanitizeItemOverrides } from '../../../../shared/itemOverrides'
+import { currencyHeld, currencyLedger } from '../../../../shared/currencyLedger'
 
 const EMPTY_TRADES: TurnInEvent[] = []
 
@@ -72,6 +73,7 @@ const HELD = {
   sinceOverride: { last: null } as Kept<Record<string, number>>,
   destroyedSinceDump: { last: null } as Kept<Record<string, number>>,
   destroyedSinceOverride: { last: null } as Kept<Record<string, number>>,
+  currency: { last: null } as Kept<Record<string, number>>,
   reconcile: { last: null } as Kept<ReturnType<typeof reconcile>>
 }
 
@@ -145,7 +147,8 @@ export function heldItemsOf(x: {
   // "as dumped" on its own label and `log` never opens the file, so neither pays for this pass, and
   // neither does an install whose dump cannot be dated.
   const rebaselineAt = rebaselineInstant(progress?.inventorySource)
-  const readsDumpForward = countSource === 'rebaseline' || countSource === 'both'
+  // `inventory` too, for its currency-tab rows only (reconcile.ts `witnessesFor`, 2026-12-06)
+  const readsDumpForward = countSource === 'rebaseline' || countSource === 'both' || countSource === 'inventory'
   const lootSinceRebaseline = kept(HELD.sinceRebaseline, [lootHistory, readsDumpForward, rebaselineAt], () =>
     readsDumpForward && rebaselineAt !== null ? computeHeldCountsAfter(lootHistory, rebaselineAt) : {}
   )
@@ -162,6 +165,10 @@ export function heldItemsOf(x: {
   const destroyedSinceOverride = kept(HELD.destroyedSinceOverride, [lootHistory, overrides], () =>
     computeDestroyedAfterPerKey(lootHistory, itemOverrideInstants(overrides))
   )
+  // THE CURRENCY LEDGER (owner, 2026-12-06: "LEDGER counted (INCOMING vs OUTGOING)"): loot in, completed trades and
+  // destroys out, the mote condenser's silent return in. Read by the reconcile under `inventory` for the items no
+  // export holds, so the Sky tab, the Quests tab and the Loot ledger show its one number.
+  const currencyHeldNow = kept(HELD.currency, [lootHistory, trades], () => currencyHeld(currencyLedger(lootHistory, trades, itemCountKey)))
   // Reconcile held items (log + inventory), subtracting anything consumed by quests that have
   // been turned in, and letting a hand statement answer for the items it speaks about.
   const { net, rows: inventoryRows } = kept(
@@ -179,7 +186,8 @@ export function heldItemsOf(x: {
       lootSinceRebaseline,
       destroyedSinceDump,
       destroyedSinceOverride,
-      logOnly
+      logOnly,
+      currencyHeldNow
     ],
     () =>
       reconcile({
@@ -197,7 +205,8 @@ export function heldItemsOf(x: {
         lootSinceRebaseline,
         destroyedSinceDump,
         destroyedSinceOverride,
-        logOnly
+        logOnly,
+        currencyHeld: currencyHeldNow
       })
   )
   return { net, inventoryRows, lastLootedAt }

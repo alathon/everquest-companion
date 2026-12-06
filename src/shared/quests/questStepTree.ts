@@ -14,6 +14,7 @@ import {
   leafMetaFrom,
   leafNode,
   markRoot,
+  rewardQuestOf,
   rootKey,
   sparseTemplate,
   stepNodeKind,
@@ -23,9 +24,14 @@ import {
 import { foldProse } from './questProse'
 import { questSpawnPairs } from './questSpawn'
 import { foldAdvice } from './questStepRole'
+import { questForName, startedSubQuests, subQuestOf, subQuestTakes, takenSpelling } from './questSubQuest'
+import { noteYieldEdge, splitYields } from './questYieldSplit'
 import type { QuestDetail, QuestFactionGate, QuestItemNeed, QuestStep } from './types'
 
 const lower = (s: string): string => s.toLowerCase()
+
+/** Node kinds no quest root is: a shared faction gate, another quest's node. */
+const NO_ROOT = new Set(['gate', 'quest'])
 
 const itemsOf = (s: QuestStep): string[] =>
   [...(s.receives ?? []), ...(s.gives ?? []).map((g) => g.item), ...(s.needs ?? []).map((g) => g.item)].map(lower)
@@ -65,7 +71,7 @@ class StepTree {
   makeNodes(): void {
     const used = new Set<string>()
     for (const s of this.steps) {
-      const n = this.makeNode(s, used)
+      const n = this.subQuestStep(s) ?? this.makeNode(s, used)
       if (n) this.nodes.set(s.id, n)
       else this.lendMeta(s)
     }
@@ -94,7 +100,7 @@ class StepTree {
       say: s.say,
       text: s.text,
       stepId: s.id,
-      optional: s.optional,
+      ...this.optionalOf(s, kind),
       container: s.container,
       gives: s.gives,
       ...(this.notes.has(s.id) ? { notes: this.notes.get(s.id) } : {}),
@@ -113,6 +119,67 @@ class StepTree {
     // a gate named by the pack merges with the page's own: the node says where the name came from
     else Object.assign(n, gateMerged(n, g))
     return n
+  }
+
+  #taken: string[] | undefined
+  #subs: NonNullable<ReturnType<typeof subQuestOf>>[] | undefined
+
+  /** Every item a step of the quest hands over or tells the player to get, as the page spells it. */
+  taken(): string[] {
+    this.#taken ??= [...new Set(this.steps.flatMap((s) => [...(s.gives ?? []), ...(s.needs ?? [])].map((g) => g.item)))]
+    return this.#taken
+  }
+
+  /**
+   * "Quest for [[Shovel of Ponz]].": the line IS the sub-quest's node (questSubQuest.ts), the one the hand-in that takes
+   * the item already draws, so the line links the sub-quest and reads done when its reward is held or it is done. Only
+   * when a step of the quest takes the item and another quest's reward is its only way in. The node's key stays
+   * `q:<sub-quest>`; a tick stored on the line's old `s:` node is an Old step. Its page place stays an order
+   * (`orderSubQuests`, a count of 0: "Quest for the Soulfire first" still comes before Kill Hayle).
+   */
+  subQuestStep(s: QuestStep): TNode | undefined {
+    const name = stepNodeKind(s) === 'other' ? questForName(s.text) : undefined
+    const item = name === undefined ? undefined : takenSpelling(name, this.taken())
+    if (item === undefined || rewardQuestOf(item, this.page, this.ctx) === undefined) return undefined
+    const n = this.leaf(item)
+    Object.assign(n, { text: s.text, stepId: s.id, ...(this.notes.has(s.id) ? { notes: this.notes.get(s.id) } : {}), ...stepMarks(s) })
+    // placed by `orderSubQuests`, never as a loose step (`chainLoose`)
+    this.parented.add(s.id)
+    return n
+  }
+
+  /** "Quest for the Soulfire first": the line's page place stays an order (a count of 0, never a second input of X). */
+  orderSubQuests(root: TNode): void {
+    for (const s of this.steps) {
+      const node = this.nodes.get(s.id)
+      if (node?.kind !== 'quest' || node.stepId !== s.id) continue
+      for (const t of this.actionTargets(s, root)) if (t !== node && !reaches(node, t)) addEdge(t, node, 0, false)
+    }
+  }
+
+  /** The step's `optional`: the page's own, or a talk that starts a sub-quest (`startsSubQuest`), which also names the
+   *  sub-quests it starts (`starts`: the talk rule hears each one's start talk, questTalk.ts). */
+  optionalOf(s: QuestStep, kind: TNode['kind']): Pick<TNode, 'optional' | 'starts'> {
+    const starts = kind === 'talk' ? this.startsSubQuest(s) : []
+    if (starts.length > 0) return { optional: true, starts }
+    return s.optional === true ? { optional: true } : {}
+  }
+
+  /** A talk getting and giving nothing that says to get a sub-quest of this quest from its giver: optional here. The
+   *  sub-quests' pages; [] for any other step. */
+  startsSubQuest(s: QuestStep): string[] {
+    if (s.npc === undefined || (s.receives?.length ?? 0) > 0 || (s.gives?.length ?? 0) > 0 || (s.needs?.length ?? 0) > 0) return []
+    this.#subs ??= this.taken().flatMap((item) => subQuestOf(item, this.page, this.ctx) ?? [])
+    return startedSubQuests(s.text, s.npc, this.#subs)
+  }
+
+  /** A loose need a sub-quest in this tree takes ("Keep the broom and shovel that drop in Najena"): no input of the next
+   *  hand-in; the line joins that sub-quest node's notes. True when one took it. */
+  toSubQuest(item: string, s: QuestStep): boolean {
+    const q = [...this.leaves.values()].find((t) => t.kind === 'quest' && subQuestTakes(t.quest === undefined ? undefined : this.ctx.catalog(t.quest), item))
+    if (q === undefined) return false
+    if (!(q.notes ?? []).includes(s.text)) q.notes = [...(q.notes ?? []), s.text]
+    return true
   }
 
   leaf(item: string): TNode {
@@ -159,6 +226,7 @@ class StepTree {
       const src = this.source(item, s)
       // a step yielding two items (a kill dropping both) is one kid, not one per item
       addEdge(node, src, n, !(src.yields && src.yields.length > 1))
+      noteYieldEdge(node, src, item, n)
     }
     for (const g of s.gives ?? []) link(g.item, g.count ?? 1)
     for (const g of s.needs ?? []) if (!given.has(lower(g.item))) link(g.item, g.count ?? 1)
@@ -168,7 +236,8 @@ class StepTree {
 
   /** The last step yielding a reward, else the last step drawn as something other than a gate. */
   rootStep(rewards: Set<string>): QuestStep | undefined {
-    const drawn = this.steps.filter((s) => this.nodes.get(s.id)?.kind !== 'gate' && this.nodes.has(s.id))
+    // a sub-quest's node is another quest's: never this one's root
+    const drawn = this.steps.filter((s) => this.nodes.has(s.id) && !NO_ROOT.has(this.nodes.get(s.id)?.kind ?? 'gate'))
     const rewarding = drawn.filter((s) => s.receives?.some((r) => rewards.has(lower(r))))
     return rewarding.length ? rewarding[rewarding.length - 1] : drawn[drawn.length - 1]
   }
@@ -214,10 +283,14 @@ class StepTree {
     const given = new Set(this.steps.flatMap((s) => (s.gives ?? []).map((g) => lower(g.item))))
     for (const s of this.steps) {
       if (this.nodes.has(s.id)) continue
-      const loose = (s.needs ?? []).filter((g) => !given.has(lower(g.item)))
+      const loose = (s.needs ?? []).filter((g) => !given.has(lower(g.item)) && !this.toSubQuest(g.item, s))
       if (!loose.length) continue
       const target = this.nextInPart(s, consumes) ?? root
-      for (const g of loose) addEdge(target, this.source(g.item, s), g.count ?? 1)
+      for (const g of loose) {
+        const src = this.source(g.item, s)
+        addEdge(target, src, g.count ?? 1)
+        noteYieldEdge(target, src, g.item, g.count ?? 1)
+      }
     }
   }
 
@@ -234,12 +307,21 @@ class StepTree {
       const node = this.nodes.get(s.id)
       if (!node || node === root || this.parented.has(s.id)) continue
       this.parented.add(s.id)
-      // a page-order place that would close a loop is not taken (the old place stands: the data's own loops are drawn as before)
-      const placed = (node.kind === 'other' ? this.actionTargets(s, root) : [this.actionAfter(s) ?? this.lootAfterKill(s)]).filter((t): t is TNode => !!t && !reaches(node, t))
+      const { placed, loots } = this.pagePlace(s, node, root)
       const at = placed.length ? placed : [this.nextInPart(s, (t) => linked(s, t)) ?? this.nextInPart(s, consumes) ?? root]
-      for (const t of at) addEdge(t, node)
+      // one kill for the whole run of loots: the loots after the first wait on it with a count of 0 (no "Kill ×2")
+      for (const t of at) addEdge(t, node, loots.indexOf(t) > 0 ? 0 : 1)
       this.placedAt.set(node, at)
     }
+  }
+
+  /** A loose step's page-order place (an action line's, the action line after it, the loots after a kill); a place
+   *  that would close a loop is not taken (the old place stands: the data's own loops are drawn as before). */
+  pagePlace(s: QuestStep, node: TNode, root: TNode): { placed: TNode[]; loots: TNode[] } {
+    const after = node.kind === 'other' ? undefined : this.actionAfter(s)
+    const loots = node.kind === 'other' || after ? [] : this.lootAfterKill(s)
+    const places = node.kind === 'other' ? this.actionTargets(s, root) : after ? [after] : loots
+    return { placed: places.filter((t) => !reaches(node, t)), loots }
   }
 
   /**
@@ -260,6 +342,27 @@ class StepTree {
     for (const from of fed) for (const p of this.placedAt.get(from) ?? []) dropIfLed(p, from)
   }
 
+  /**
+   * "Give Lord Grimrot Dark Reaver and the clicked Burning Soul of the Pious", then "Kill Lord Grimrot" in the same
+   * part: the kill waits on that hand-in (owner, 2026-12-05, on the Quests overlay: the kill read as doable before the
+   * turn-in that needs him alive). The latest earlier hand-in to the kill's NPC in its part; an edge unless a path
+   * already leads there or it would close a loop. A line offered as one choice ("OPTIONAL: Give ...", "OR Kill ...")
+   * orders nothing. Measured 2026-12-05: 12 such pairs in the pack; only 2 kills gained the wait (Lord Grimrot in
+   * The Torrid Corruptor, Doldigun Steinwielder in Coldain Ring Quests), the others already waited through page order.
+   */
+  linkGiveThenKill(): void {
+    const choice = (s: QuestStep): boolean => /^\s*(?:optional\b|or\b)/i.test(s.text)
+    const drawn = this.steps.filter((s) => this.real(s) && !choice(s))
+    for (const k of drawn) {
+      if (k.kind !== 'kill' || !k.npc) continue
+      const gave = drawn.filter((g) => g.order < k.order && g.part === k.part && g.kind === 'give' && lower(g.npc ?? '') === lower(k.npc ?? ''))
+      const from = gave.length ? this.nodes.get(gave[gave.length - 1].id) : undefined
+      const to = this.nodes.get(k.id)
+      // an order, not an input: a count of 0, so the hand-in's need (and its items') is not doubled
+      if (from && to && from !== to && !reaches(to, from) && !reaches(from, to)) addEdge(to, from, 0, false)
+    }
+  }
+
   /** The next step in page order that draws a node, when it is of the same part (nothing of another part between). */
   adjacent(s: QuestStep): QuestStep | undefined {
     const t = this.steps.slice(this.steps.indexOf(s) + 1).find((x) => this.nodes.has(x.id))
@@ -277,16 +380,25 @@ class StepTree {
   }
 
   /** "Kill Lord Grimrot", then "Loot Pestilence Scythe" naming no NPC: the loot is that kill's. */
-  lootAfterKill(s: QuestStep): TNode | undefined {
-    if (s.kind !== 'kill' || (s.receives?.length ?? 0) > 0) return undefined
-    const t = this.adjacent(s)
-    return t?.kind === 'loot' && !t.npc && (t.receives?.length ?? 0) > 0 ? this.nodes.get(t.id) : undefined
+  /** A run of such lines each saying "Loot" ("Loot Pestilence Scythe", "Loot Burning Soul of the Pestilent") is all that
+   *  kill's (owner, 2026-12-05: the second loot read as doable before the kill). Measured 2026-12-05: one such run in
+   *  the pack, The Torrid Corruptor's. */
+  lootAfterKill(s: QuestStep): TNode[] {
+    if (s.kind !== 'kill' || (s.receives?.length ?? 0) > 0) return []
+    const loot = (t: QuestStep | undefined): t is QuestStep => t?.kind === 'loot' && !t.npc && (t.receives?.length ?? 0) > 0
+    const saysLoot = (t: QuestStep): boolean => /^\s*loot\b/i.test(t.text)
+    const first = this.adjacent(s)
+    if (!loot(first)) return []
+    const run = [first]
+    if (saysLoot(first)) for (let t = this.adjacent(first); loot(t) && saysLoot(t); t = this.adjacent(t)) run.push(t)
+    return run.flatMap((t) => this.nodes.get(t.id) ?? [])
   }
 
-  /** A real step of the part: drawn, not a faction gate (gates are shared across quests), not another action line. */
+  /** A real step of the part: drawn, not a faction gate (gates are shared across quests), not another action line, not a
+   *  sub-quest's node (the walk draws a collapsed sub-quest without kids: a step placed under it would vanish). */
   real(t: QuestStep): boolean {
     const n = this.nodes.get(t.id)
-    return !!n && n.kind !== 'gate' && n.kind !== 'other'
+    return !!n && n.kind !== 'gate' && n.kind !== 'other' && n.kind !== 'quest'
   }
 
   /**
@@ -409,13 +521,17 @@ export function questTemplate(q: QuestEntry, detail: QuestDetail | undefined, ct
   const first = (rootStep && tree.nodes.get(rootStep.id)) ?? syntheticRoot(q)
   tree.forwardNeeds(first)
   tree.chainLoose(first)
+  tree.orderSubQuests(first)
   tree.linkSpawns()
+  tree.linkGiveThenKill()
   const x: QuestIn = { q, detail, ctx }
   const root = multi ? first : finalRoot(first, x)
   addQuestExtras(root, q, detail, ctx)
   // Keyed by page only now the tree is wired (edges hold the node itself, not its key).
   markRoot(root, q)
   if (multi) markPieces(root, pieces.slice(0, -1).flatMap((p) => tree.nodes.get(p.id) ?? []), x)
+  // a step yielding several items: one node per item, or one for all with the switch on (owner 2026-12-06)
+  splitYields(root, ctx.combine === true)
   return root
 }
 

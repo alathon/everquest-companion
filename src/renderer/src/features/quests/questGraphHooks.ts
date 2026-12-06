@@ -14,6 +14,7 @@ import { questCountKey } from '@shared/quests/questEvidence'
 import { kept, type Kept } from '../../lib/kept'
 import type { QuestTabData } from './questData'
 import type { QuestRoute } from './questHistory'
+import { questViewPrefsNow, useQuestViewPrefs } from './questViewPrefs'
 
 export interface RouteGraph {
   graph: QuestGraph
@@ -33,6 +34,7 @@ interface GraphSlot {
     isPlan: boolean
     pages: string
     open: unknown
+    combine: boolean
     read: GraphEvidenceRead
     value: RouteGraph
   } | null
@@ -59,6 +61,8 @@ interface GraphAsk {
   progress: QuestProgressState
   evidence: QuestEvidence
   rawOpen: unknown
+  /** "One step per source" (questViewPrefs.ts): a step's several items as one node */
+  combine: boolean
 }
 
 /** The quests the ask draws: the plan's, in plan order, or the one quest page's. */
@@ -71,12 +75,12 @@ function questsOf(x: GraphAsk): QuestEntry[] {
 /** The slot's graph still answers the ask: the same data, progress, quests and open nodes, and
  *  evidence that agrees with what it read. */
 function fits(last: NonNullable<GraphSlot['last']>, x: GraphAsk, pages: string): boolean {
-  return sameData(last.data, x.data) && last.progress === x.progress && last.isPlan === x.isPlan && last.pages === pages && Object.is(last.open, x.rawOpen) && sameGraphEvidence(last.read, x.evidence)
+  return sameData(last.data, x.data) && last.progress === x.progress && last.isPlan === x.isPlan && last.pages === pages && Object.is(last.open, x.rawOpen) && last.combine === x.combine && sameGraphEvidence(last.read, x.evidence)
 }
 
 /** The graph for the ask: the slot's own when nothing it read has moved, else a fresh build. */
 function routeGraphIn(slot: GraphSlot, x: GraphAsk): RouteGraph | null {
-  const { isPlan, page, data, progress, evidence, rawOpen } = x
+  const { isPlan, page, data, progress, evidence, rawOpen, combine } = x
   if (!isPlan && page === null) return null
   const quests = questsOf(x)
   if (quests.length === 0) return null
@@ -95,11 +99,11 @@ function routeGraphIn(slot: GraphSlot, x: GraphAsk): RouteGraph | null {
     inPlan: plan === undefined ? NO_PLAN : new Set(plan),
     progress,
     evidence,
-    options: { countKey: questCountKey }
+    options: { countKey: questCountKey, combineYields: combine }
   })
   const value = { graph, quests, ...(plan === undefined ? {} : { plan }) }
   const { byPage, details, items, npcs } = data
-  slot.last = { data: { byPage, details, items, npcs }, progress, isPlan, pages, open: rawOpen, read: graphEvidenceRead(graph, evidence, questCountKey), value }
+  slot.last = { data: { byPage, details, items, npcs }, progress, isPlan, pages, open: rawOpen, combine, read: graphEvidenceRead(graph, evidence, questCountKey), value }
   return value
 }
 
@@ -115,7 +119,8 @@ const NO_KEYS: ReadonlySet<string> = new Set()
 export function planItemKeys(data: QuestTabData, progress: QuestProgressState): ReadonlySet<string> {
   const quests = questPlanEntries(progress.plan, data.byPage)
   const pages = quests.map((q) => q.page)
-  return kept(PLAN_KEYS, [data.byPage, data.details, data.items, data.npcs, pages.join('|')], () => {
+  const combine = questViewPrefsNow().combineYields
+  return kept(PLAN_KEYS, [data.byPage, data.details, data.items, data.npcs, pages.join('|'), combine], () => {
     if (quests.length === 0) return NO_KEYS
     const graph = buildQuestGraph({
       quests,
@@ -125,7 +130,7 @@ export function planItemKeys(data: QuestTabData, progress: QuestProgressState): 
       npcs: data.npcs,
       open: readQuestGraphState({}).open,
       inPlan: new Set(pages),
-      options: { countKey: questCountKey }
+      options: { countKey: questCountKey, combineYields: combine }
     })
     return questPlanItemKeys(graph, pages, data.items, questCountKey)
   })
@@ -133,7 +138,7 @@ export function planItemKeys(data: QuestTabData, progress: QuestProgressState): 
 
 /** The plan's graph from outside a render (the item warning), through the window's one plan slot. */
 export function planRouteGraph(data: QuestTabData, progress: QuestProgressState, evidence: QuestEvidence): RouteGraph | null {
-  return routeGraphIn(PLAN_GRAPH, { isPlan: true, page: null, data, progress, evidence, rawOpen: undefined })
+  return routeGraphIn(PLAN_GRAPH, { isPlan: true, page: null, data, progress, evidence, rawOpen: undefined, combine: questViewPrefsNow().combineYields })
 }
 
 /** The graph for a quest page or the plan; null on the list, an unknown quest or an empty plan. */
@@ -147,10 +152,11 @@ export function useRouteGraph(
   const isPlan = route.kind === 'plan'
   const rawOpen = pageState.open
   const { progress, evidence } = prog
+  const combine = useQuestViewPrefs().combineYields
   // a quest page, or a plan with nodes opened by hand, keeps its own slot
   const [own] = useState<GraphSlot>(() => ({ last: null }))
   const slot = isPlan && rawOpen === undefined ? PLAN_GRAPH : own
-  return useMemo(() => routeGraphIn(slot, { isPlan, page, data, progress, evidence, rawOpen }), [slot, isPlan, page, data, progress, evidence, rawOpen])
+  return useMemo(() => routeGraphIn(slot, { isPlan, page, data, progress, evidence, rawOpen, combine }), [slot, isPlan, page, data, progress, evidence, rawOpen, combine])
 }
 
 /** An element's inner width, kept current as the window or the drawer changes it (0 until measured). */

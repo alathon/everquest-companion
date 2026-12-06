@@ -37,9 +37,15 @@
 //   3. AN UNMOVED CURSOR SENDS NOTHING. The sample is compared against the last one sent and
 //      dropped if identical, so a hand resting on the mouse costs one `getCursorScreenPoint()`
 //      per tick and zero IPC. Reading a quest text with the ring on is free.
-//   4. WINDOW GEOMETRY IS NEVER TOUCHED PER SAMPLE. The ring window is re-bounded only when the
-//      EQ window actually moves; the per-sample work is two subtractions against a cached
-//      origin. `setBounds()` at 125 Hz would be a window-manager round trip per frame.
+//   4. A MOVE IS ONE WINDOW MOVE OR ONE SMALL FRAME, NEVER A FRAME OF THE WHOLE GAME (2026-12-05,
+//      the resource diet's C1). The shape alone runs in a FOLLOW window, a square just big enough
+//      for it, which main moves with the pointer (`setCursorRingBounds`): the page is sent the same
+//      point every sample, so it draws nothing, and the window manager moves pixels it already has.
+//      Before, the window covered the game and every move was a renderer frame plus a GPU frame of
+//      a 2560x1440 surface (measured: ring renderer + GPU process about 17% of one core while the
+//      mouse moved, under 1% now; main pays the moves instead, about 4%; the numbers are in
+//      shared/cursorRingFollow.ts). With the crosshair or a trail on, the window
+//      still COVERS the game (both draw across it) and is re-bounded only when the EQ window moves.
 //   5. WITH THE RING OFF, THE APP DOES NOT TOUCH THE CURSOR — the owner's ruling, 2026-08-10
 //      (JOS-193). Rule 1 covers the case where NOTHING is on; this one covers the DEFAULT install,
 //      where auto-hide is on and the ring is not. The watcher exists there, so it used to poll
@@ -47,6 +53,14 @@
 //      whole application is `cursorRingActive`, for a ring that does not exist. `setCursorWatch`
 //      below is that gate, and it is the reason a cursor tool like Yolomouse shares the cursor
 //      with nothing of ours unless the user asked for a ring.
+//   6. AT MOST THE PLAYER'S MOVES PER SECOND, 60 BY DEFAULT (owner, 2026-12-05: "this isn't a FPS
+//      game so they don't need 120FPS on a mouse overlay cursor ring"; then "let users set it to 15,
+//      30, 45, 60, or screen repeat rate?"). The poll still asks for 8 ms (it measured 125 a second
+//      on the owner's PC, so the ring drew 125 frames a second on his 164 Hz display), and `pacer`
+//      lets at most `ringMovesPerSecond` of those samples move the ring, in either window shape.
+//      It is asked BEFORE the pointer is read, so a refused tick costs one comparison. The rate is
+//      settled in `paceRing` on presence changes and settings writes, never per sample; "Match my
+//      screen" above the poll's own rate just stops refusing ticks, the poll is never sped up.
 //
 // The renderer's half of the contract (coalesce to rAF, compositor-only transform, never queue)
 // is in `src/renderer/src/overlay/cursorRing.ts`.
@@ -78,7 +92,16 @@ import {
   stopOverlayHover
 } from './overlayHover'
 import { cursorWatchNeeded, presenceNeeded } from '../shared/presencePrefs'
-import type { CursorPoint, PresenceState, ScreenRect } from '../shared/presencePrefs'
+import type { CursorPoint, CursorRingPrefs, PresenceState, ScreenRect } from '../shared/presencePrefs'
+import { ringOffset, type RingOffset } from '../shared/cursorRingShape'
+import {
+  createMovePacer,
+  followPlacement,
+  followSide,
+  ringMovesPerSecond,
+  ringWindowMode,
+  type FollowPlacement
+} from '../shared/cursorRingFollow'
 
 /** Where a parked ring goes when the pointer leaves the EQ window (a half-ring clipped against
  *  the window edge reads as a bug; absence reads as "not over the game"). */
@@ -86,15 +109,25 @@ const PARKED: CursorPoint = { x: -9999, y: -9999 }
 
 let unsubscribe: (() => void) | null = null
 let pollTimer: NodeJS.Timeout | null = null
-/** The ring window's top-left, cached so the hot path never calls `getBounds()`. */
-let ringOrigin: ScreenRect | null = null
+/** The EQ window (DIP), cached so the hot path never asks for it: where the ring may draw. In the
+ *  covering shape it is also the ring window's own rectangle. */
+let eqArea: ScreenRect | null = null
+/** The follow window's side and the player's offset; null while the window covers the game. */
+let follow: { side: number; offset: RingOffset } | null = null
+/** The ring window's rectangle as main last set it, so a follow move skips an unmoved window. */
+let windowRect: ScreenRect | null = null
 let lastSent: CursorPoint | null = null
+/** Rule 6: at most `pacerRate` samples a second move the ring, the player's "Moves per second". */
+let pacerRate = ringMovesPerSecond({})
+let pacer = createMovePacer(pacerRate)
 let sends = 0
 let samples = 0
+let moves = 0
 
 /**
  * MEASUREMENT SEAM. `samples` counts `getCursorScreenPoint()` calls, `sends` counts IPC
- * messages actually pushed to the ring. `streaming` says whether the interval exists at all.
+ * messages actually pushed to the ring, `moves` counts follow-window moves. `streaming` says
+ * whether the interval exists at all.
  *
  * This is how "the stream stops when EQ is unfocused" is proven rather than claimed: read it,
  * alt-tab away, read it again — `streaming` is false and `sends` has stopped advancing.
@@ -103,40 +136,62 @@ export function cursorStreamStats(): {
   streaming: boolean
   samples: number
   sends: number
+  moves: number
 } {
-  return { streaming: pollTimer !== null, samples, sends }
+  return { streaming: pollTimer !== null, samples, sends, moves }
 }
 
 /** Push a point to the ring unless it is already the point the ring has. Unchanged ⇒ nothing to
- *  say: this is what makes a still mouse (and a parked one) free. */
-function sendPoint(w: BrowserWindow, next: CursorPoint): void {
-  if (lastSent?.x === next.x && lastSent.y === next.y) return
+ *  say: this is what makes a still mouse (and a parked one, and a follow window away from the
+ *  game's edge) free. Answers whether it sent. */
+function sendPoint(w: BrowserWindow, next: CursorPoint): boolean {
+  if (lastSent?.x === next.x && lastSent.y === next.y) return false
   lastSent = next
   sends++
   w.webContents.send(IPC.onCursorPoint, next)
+  return true
+}
+
+/** One follow-mode sample: the point first (it only changes at the game's edge, and the page
+ *  should start that frame as early as it can), then the window, unless it is already there. */
+function followTo(w: BrowserWindow, side: number, at: FollowPlacement): boolean {
+  const sent = sendPoint(w, at.point)
+  const r = windowRect
+  if (r?.x === at.origin.x && r.y === at.origin.y && r.width === side) return sent
+  windowRect = { x: at.origin.x, y: at.origin.y, width: side, height: side }
+  moves++
+  setCursorRingBounds(windowRect)
+  return true
 }
 
 /**
- * One cursor sample: read the pointer, convert to the ring window's own CSS px, send if it moved.
- * Kept tiny on purpose — this is the only code in the app that runs at 125 Hz.
+ * One cursor sample: read the pointer, then either send it to the covering window in that
+ * window's own CSS px, or move the follow window to it. Kept tiny on purpose: this is the only
+ * code in the app that runs at 125 Hz, and the pacer (rule 6) is asked before the pointer is read.
  *
- * BOTH READINGS ARE DIP — `screen.getCursorScreenPoint()` and the cached `getBounds()` origin —
- * so the difference is a DIP offset, and it is a CSS pixel offset only while the ring window is
- * drawn at zoom 1. That is not an assumption, it is pinned at the far end
- * (`webFrame.setZoomLevel(0)` in src/preload/cursor.ts, JOS-154, with the measurement). No zoom
- * arithmetic belongs in this function: it runs 125 times a second, and a division here would be
- * paying per sample for a constant that is fixed at 1 for the life of the window.
+ * BOTH READINGS ARE DIP — `screen.getCursorScreenPoint()` and the cached EQ window — so every
+ * difference is a DIP offset, and it is a CSS pixel offset only while the ring window is drawn at
+ * zoom 1. That is not an assumption, it is pinned at the far end (`webFrame.setZoomLevel(0)` in
+ * src/preload/cursor.ts, JOS-154, with the measurement). No zoom arithmetic belongs in this
+ * function, and none belongs in the follow window's rectangle either: `setBounds` takes DIP, the
+ * same space the pointer was read in.
  */
 function sampleCursor(): void {
   const w = getCursorRingWindow()
-  const origin = ringOrigin
-  if (!w || w.isDestroyed() || !origin) return
+  const area = eqArea
+  if (!w || w.isDestroyed() || !area) return
+  const now = performance.now()
+  if (!pacer.ready(now)) return
   samples++
   const p = screen.getCursorScreenPoint()
-  const x = p.x - origin.x
-  const y = p.y - origin.y
-  const inside = x >= 0 && y >= 0 && x <= origin.width && y <= origin.height
-  sendPoint(w, inside ? { x, y } : PARKED)
+  const inside =
+    p.x >= area.x && p.y >= area.y && p.x <= area.x + area.width && p.y <= area.y + area.height
+  const f = follow
+  let moved: boolean
+  if (!inside) moved = sendPoint(w, PARKED)
+  else if (f === null) moved = sendPoint(w, { x: p.x - area.x, y: p.y - area.y })
+  else moved = followTo(w, f.side, followPlacement(p, area, f.side, f.offset))
+  if (moved) pacer.spend(now)
 }
 
 /**
@@ -228,7 +283,7 @@ function applyRing(state: PresenceState): void {
   })
   if (disposition === 'off') {
     stopStream()
-    ringOrigin = null
+    forgetRingWindow()
     destroyCursorRingWindow()
     return
   }
@@ -243,13 +298,8 @@ function applyRing(state: PresenceState): void {
     suspendCursorStream()
     return
   }
-  createCursorRingWindow(bounds)
-  setCursorRingBounds(bounds)
-  if (!sameRect(ringOrigin, bounds)) {
-    ringOrigin = bounds
-    // The window moved under the pointer, so the last sent point describes the wrong origin.
-    lastSent = null
-  }
+  placeRingWindow(ring, bounds)
+  paceRing(ring, bounds)
   if (disposition === 'run') {
     setCursorRingVisible(true)
     startStream()
@@ -270,6 +320,71 @@ function applyRing(state: PresenceState): void {
 function sameRect(a: ScreenRect | null, b: ScreenRect | null): boolean {
   if (a === null || b === null) return a === b
   return a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height
+}
+
+/** The ring window is gone (or about to be): nothing of its shape or place is still true. */
+function forgetRingWindow(): void {
+  eqArea = null
+  follow = null
+  windowRect = null
+}
+
+/**
+ * Give the ring window the shape this config needs (shared/cursorRingFollow.ts) over this EQ
+ * window, creating it if it does not exist. Runs on every presence change and every settings write;
+ * idempotent, so a pass that changed nothing moves nothing.
+ *
+ * Covering: the window is the EQ window, re-bounded only when that moves (rule 4). Following: a
+ * square of the shape's size, left where it is (a size change keeps its centre) and held inside the
+ * EQ window; the next sample puts it under the pointer.
+ *
+ * WHAT THE PAGE IS HOLDING GOES STALE when the shape or the EQ window changes: its last point was
+ * relative to the old window. A change of SHAPE parks it first, while the window is still the old
+ * one, so a follow point is never drawn at the corner of a game-sized window for a frame (or the
+ * reverse); any other change just owes the page a fresh point, which the next sample sends.
+ */
+function placeRingWindow(ring: CursorRingPrefs, area: ScreenRect): void {
+  const want = ringWindowMode(ring) === 'follow' ? { side: followSide(ring), offset: ringOffset(ring) } : null
+  const prev = windowRect
+  if (prev !== null && (want === null) !== (follow === null)) parkRing()
+  else if (!sameFollow(want) || !sameRect(eqArea, area)) lastSent = null
+  eqArea = area
+  follow = want
+  windowRect = want === null ? area : keptFollowRect(prev, want.side, area)
+  createCursorRingWindow(windowRect)
+}
+
+/**
+ * Rule 6's rate for this config over this EQ window: the player's setting, and for "Match my
+ * screen" the refresh rate of the display the game is on (`getDisplayMatching`, the display that
+ * holds most of it), asked only for that setting. Runs with `placeRingWindow`, so a settings write
+ * or the game moving to another screen takes effect at once, and a sample never asks. A changed
+ * rate gets a fresh pacer; an unchanged one keeps its grid.
+ */
+function paceRing(ring: CursorRingPrefs, area: ScreenRect): void {
+  const screenHz = ring.movesPerSecond === 'screen' ? screen.getDisplayMatching(area).displayFrequency : undefined
+  const hz = ringMovesPerSecond(ring, screenHz)
+  if (hz === pacerRate) return
+  pacerRate = hz
+  pacer = createMovePacer(hz)
+}
+
+/** Is `want` the follow shape the window already has (both covering counts as the same)? */
+function sameFollow(want: { side: number; offset: RingOffset } | null): boolean {
+  const f = follow
+  if (want === null || f === null) return want === f
+  return want.side === f.side && want.offset.x === f.offset.x && want.offset.y === f.offset.y
+}
+
+/** The follow window's rectangle for a new side or EQ window: around its old centre (the EQ
+ *  window's centre if there was none), held inside the EQ window. */
+function keptFollowRect(prev: ScreenRect | null, side: number, area: ScreenRect): ScreenRect {
+  const centre: CursorPoint =
+    prev === null
+      ? { x: area.x + Math.round(area.width / 2), y: area.y + Math.round(area.height / 2) }
+      : { x: prev.x + Math.round(prev.width / 2), y: prev.y + Math.round(prev.height / 2) }
+  const at = followPlacement(centre, area, side, { x: 0, y: 0 })
+  return { x: at.origin.x, y: at.origin.y, width: side, height: side }
 }
 
 /** The subscriber. Runs on every presence CHANGE (and once on subscribe). Presence PARKS the
@@ -313,7 +428,7 @@ export function refreshPresenceEffects(): void {
     unsubscribe?.()
     unsubscribe = null
     stopStream()
-    ringOrigin = null
+    forgetRingWindow()
     destroyCursorRingWindow()
     parkOverlays(false)
     stopOverlayHover()
@@ -377,7 +492,7 @@ export function stopPresenceEffects(): void {
   unsubscribe?.()
   unsubscribe = null
   stopStream()
-  ringOrigin = null
+  forgetRingWindow()
   destroyCursorRingWindow()
   stopOverlayHover()
   stopPresence()

@@ -87,6 +87,24 @@ pub fn speaker_of(text: &str) -> Option<&str> {
     (name != "You" && !name.is_empty() && !name.contains("'s ")).then_some(name)
 }
 
+/// A faction's stock replies, said by any NPC to a player it dislikes: the player's standing, never the
+/// NPC's own words (`gaps_stock.rs` greetings, `npc_talk.rs`). Each said by several NPCs in the owner's
+/// and Malkil's logs (2026-12-06: the tongue line by 4, the Slime line by 7, the dedication line by 3);
+/// the Slime line goes on `common.`, so it is matched without its end.
+const FACTION_REPLIES: [&str; 6] = [
+    "Is that your BREATH, or did something die in here?",
+    "Oh look, a talking lump of refuse.",
+    "Creatures like you make me sick...",
+    "I didn't know Slime could speak",
+    "I wonder how much I could get for the tongue of a blithering fool?",
+    "You need to prove your dedication to our cause before I can discuss such matters with you.",
+];
+
+/// Whether an NPC's words are a faction's stock reply ([`FACTION_REPLIES`]).
+pub fn faction_reply(said: &str) -> bool {
+    FACTION_REPLIES.iter().any(|r| said.starts_with(r))
+}
+
 /// `You say, 'Hail, Grapok'` → `Grapok`.
 pub fn hail_of(text: &str) -> Option<&str> {
     text.strip_prefix("You say, 'Hail, ")?.strip_suffix('\'')
@@ -106,7 +124,7 @@ pub fn caught_of(text: &str) -> Option<&str> {
     (!item.is_empty() && !item.starts_with("something")).then_some(item)
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct Players {
     /// Lower-cased names a line showed to be players.
     known: HashSet<String>,

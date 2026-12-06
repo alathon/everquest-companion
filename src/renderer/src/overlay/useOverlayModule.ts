@@ -19,6 +19,11 @@
 // snapshot comes back; a rebuild of the SAME log keeps them, so an ordinary rebuild never flashes
 // an empty overlay. An answer to an older ask is dropped. `tests/overlayModuleRows.test.mts`.
 //
+// ONE MORE ASK AFTER AN EMPTY REPLY (owner 2026-12-05: "sure ask once more"). A read that came back
+// with no snapshot, or threw, asks once more by itself a few seconds later, as the main window's store
+// does (shared/readReask.ts has the rule); a cursor or a switch that asks first answers it instead,
+// and closing the window drops it. `tests/overlayModuleReask.test.mts`.
+//
 // THE DELTA ARM IS GONE (JOS-499 item 7), with main's own fold. `lib/useModule.ts` carries the full
 // account of what went with it and why none of it is missed; the short version is that a cursor is
 // a dirty bit carrying no state, so there is nothing left to fold, dedupe, buffer or call stale.
@@ -34,6 +39,7 @@ import { useEffect, useRef, useState } from 'react'
 // RELATIVE, so the unit suite (no `@shared/*` alias) can run this hook: tests/overlayModuleRows.
 import { MODULE_WORLD_CHANGED, type ModuleChanged, type ModuleSnapshot } from '../../../shared/types'
 import { createLootFrameReader, LOOT_MODULE } from '../../../shared/lootFrame'
+import { createReadReask } from '../../../shared/readReask'
 
 const baseName = (path: string): string => path.split(/[\\/]/).pop() ?? path
 
@@ -68,6 +74,10 @@ export function useOverlayModule<Snap>(moduleId: string, empty: Snap, enabled = 
     // The loot ledger arrives as what this window lacks (shared/lootFrame.ts); the copy it is
     // appended to is forgotten at every re-ask below that is not about a moved cursor.
     const lootFrames = moduleId === LOOT_MODULE ? createLootFrameReader(window.eqOverlay.getLootFrame) : null
+    // The one more ask after an empty reply (the header); never from a closed window.
+    const reask = createReadReask(() => {
+      if (!cancelled) hydrate(true)
+    })
     const read = (): Promise<ModuleSnapshot<Snap> | null> =>
       lootFrames ? (lootFrames.read() as Promise<ModuleSnapshot<Snap> | null>) : window.eqOverlay.getModuleSnapshot<Snap>(moduleId)
 
@@ -77,12 +87,14 @@ export function useOverlayModule<Snap>(moduleId: string, empty: Snap, enabled = 
       setState(emptyRef.current)
     }
 
-    const hydrate = (): void => {
+    /** `again`: this read is the one more ask after an empty reply (the header). */
+    const hydrate = (again = false): void => {
       // Asked because the world changed hands: what is held is no base for an append.
       if (dropOnNull) lootFrames?.forget()
       hydrated = false
       pendingSeq = -1
       asked += 1
+      reask.sent(again)
       const mine = asked
       void read().then((snap) => {
         // An answer to an older ask may be of the character this window has left (fork #9).
@@ -96,6 +108,7 @@ export function useOverlayModule<Snap>(moduleId: string, empty: Snap, enabled = 
           if (gone) drop()
           // A cursor heard during this read is still unanswered: the empty reply says nothing of it.
           if (pendingSeq > knownSeq) hydrate()
+          else reask.settled(true)
           return
         }
         knownSeq = snap.seq
@@ -103,11 +116,13 @@ export function useOverlayModule<Snap>(moduleId: string, empty: Snap, enabled = 
         // …and the cursor that landed during the fetch — `lib/useModule.ts` states why it cannot be
         // dropped and why the re-fetch terminates.
         if (pendingSeq > knownSeq) hydrate()
+        else reask.settled(false)
       }, () => {
         // A fetch that threw still settles, or every later cursor would only be buffered.
         if (cancelled || mine !== asked) return
         hydrated = true
         if (pendingSeq > knownSeq) hydrate()
+        else reask.settled(true)
       })
     }
 
@@ -157,6 +172,7 @@ export function useOverlayModule<Snap>(moduleId: string, empty: Snap, enabled = 
 
     return () => {
       cancelled = true
+      reask.cancel()
       offChanged()
       offChar()
     }

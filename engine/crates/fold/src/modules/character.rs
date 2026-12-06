@@ -16,17 +16,19 @@ use crate::event::{Event, Kind};
 use crate::message_overlay::message_text_of;
 use crate::modules::gaps_locs::loc_of;
 use crate::modules::pet_gear::PetGearReader;
+use crate::modules::pet_summons::PetSummons;
 use crate::EqModule;
 use serde::Serialize;
 use serde_json::{json, Value};
 
 /// `shared/currentLevel.ts LevelStatement`.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 pub struct LevelStatement {
     level: i64,
     /// LOG timestamp of the line that stated it (not a wall clock).
     ts: i64,
-    source: &'static str,
+    #[serde(with = "crate::persist::static_str")]
+    source: crate::persist::Static,
 }
 
 /// `laterStatement` — latest wins, `/who` breaks a tie. Total, so the winner is decided by the rule
@@ -43,7 +45,7 @@ fn next_wins(held: &LevelStatement, next: &LevelStatement) -> bool {
 
 /// `shared/characterTypes.ts LoggedLoc` — one `Your Location is` line (EQ Legends writes `/loc`
 /// to the log), in `/loc`'s own order: north/south, west/east, elevation.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 pub struct LoggedLoc {
     ns: f64,
     ew: f64,
@@ -62,14 +64,14 @@ const BIND_LINE: &str = "You feel yourself bind to the area.";
 
 /// `shared/characterTypes.ts BindPoint` — the last bind the log saw: the zone the log stood in at that
 /// line (absent when no zone line had come yet) and the line's LOG timestamp.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 pub struct BindPoint {
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     zone: Option<String>,
     ts: i64,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct CharacterModule {
     /// The `CharacterRef` as JSON, or `None` for the null the snapshot publishes.
     character: Option<Value>,
@@ -88,6 +90,11 @@ pub struct CharacterModule {
     /// The newest `/pet inventory check` (`pet_gear.rs`). Kept through a rebirth: nothing states
     /// that a rebirth empties the pet inventory, and the check carries its own stamp.
     pet_gear: PetGearReader,
+    /// Your newest pet summon cast per spell line (`pet_summons.rs`): which pet you run, at which
+    /// rank. Cleared with the rest of the log-derived state; a reincarnation needs no rule, the
+    /// first summon after it is newer than every old one.
+    #[serde(default)]
+    pet_summons: PetSummons,
 }
 
 impl CharacterModule {
@@ -101,6 +108,7 @@ impl CharacterModule {
             rev: 0,
             pending: Some(character),
             pet_gear: PetGearReader::default(),
+            pet_summons: PetSummons::default(),
         }
     }
 
@@ -153,6 +161,8 @@ impl CharacterModule {
 }
 
 impl EqModule for CharacterModule {
+    crate::persist_state!(keep: [], shared: []);
+
     fn id(&self) -> &'static str {
         "character"
     }
@@ -164,6 +174,7 @@ impl EqModule for CharacterModule {
         self.level = None;
         self.bind = None;
         self.pet_gear.clear();
+        self.pet_summons.clear();
         self.rev += 1;
         // The construction ref lands here, once: `rev` IS the published `seq`, so the ORDER of the
         // two bumps is observable, and the composition root spends them as reset-then-setCharacter.
@@ -174,7 +185,12 @@ impl EqModule for CharacterModule {
     }
 
     fn on_event(&mut self, ev: &Event, _live: bool) {
-        if self.pet_gear.observe(ev) {
+        let gear = self.pet_gear.observe(ev);
+        let summons = self.pet_summons.observe(ev);
+        if summons {
+            self.pet_gear.new_pet();
+        }
+        if gear || summons {
             self.rev += 1;
         }
         match ev.kind_of() {
@@ -185,6 +201,7 @@ impl EqModule for CharacterModule {
                 self.locs.clear();
                 self.level = None;
                 self.bind = None;
+                self.pet_summons.clear();
                 self.rev += 1;
             }
             Kind::Zone => {
@@ -250,6 +267,17 @@ impl EqModule for CharacterModule {
             state.insert(
                 "petGear".to_string(),
                 serde_json::to_value(gear).expect("a"),
+            );
+        }
+        // Absent until the game refuses your pet its weapon's proc after the newest check or summon.
+        if let Some(ts) = self.pet_gear.refused_at() {
+            state.insert("petProcRefusedAt".to_string(), json!(ts));
+        }
+        // Absent until your first pet summon cast; newest first.
+        if !self.pet_summons.casts().is_empty() {
+            state.insert(
+                "petSpells".to_string(),
+                serde_json::to_value(self.pet_summons.casts()).expect("a"),
             );
         }
         json!({ "seq": self.rev, "state": Value::Object(state) })
@@ -385,6 +413,62 @@ mod tests {
         assert!(
             m.snapshot()["state"].get("petGear").is_none(),
             "a reset forgets it"
+        );
+    }
+
+    #[test]
+    fn your_pet_summon_casts_ride_the_snapshot_as_pet_spells_newest_first() {
+        let cast = |spell: &str, ts: i64| {
+            ev(&format!(
+                r#"{{"kind":"castBegin","ts":{ts},"seq":1,"raw":"[Sat Dec 05 19:27:51 2026] You begin casting {spell}.","spell":"{spell}"}}"#
+            ))
+        };
+        let mut m = CharacterModule::new(None);
+        m.reset();
+        m.on_event(&cast("Burnout III", 1_000), false);
+        assert!(
+            m.snapshot()["state"].get("petSpells").is_none(),
+            "absent before a summon"
+        );
+        let seq = m.snapshot()["seq"].clone();
+        m.on_event(&cast("Greater Conjuration: Earth IX", 2_000), false);
+        m.on_event(&cast("Lesser Summoning: Air", 3_000), false);
+        let snap = m.snapshot();
+        assert_ne!(snap["seq"], seq, "a summon moves the revision");
+        assert_eq!(
+            snap["state"]["petSpells"],
+            serde_json::json!([
+                { "name": "Lesser Summoning: Air", "ts": 3_000 },
+                { "name": "Greater Conjuration: Earth IX", "ts": 2_000 }
+            ])
+        );
+        m.reset();
+        assert!(
+            m.snapshot()["state"].get("petSpells").is_none(),
+            "a reset forgets them"
+        );
+    }
+
+    #[test]
+    fn the_games_proc_refusal_rides_the_snapshot_until_the_next_summon() {
+        let mut m = CharacterModule::new(None);
+        m.reset();
+        m.on_event(
+            &loc(
+                "Your pet's will is not sufficient to command its weapon.",
+                5_000,
+            ),
+            false,
+        );
+        assert_eq!(m.snapshot()["state"]["petProcRefusedAt"], 5_000);
+        m.on_event(
+            &ev(r#"{"kind":"castBegin","ts":9000,"seq":1,"raw":"[Sat Dec 05 19:27:51 2026] You begin casting Frenzied Spirit X.","spell":"Frenzied Spirit X"}"#),
+            false,
+        );
+        let snap = m.snapshot();
+        assert!(
+            snap["state"].get("petProcRefusedAt").is_none(),
+            "a new pet starts over"
         );
     }
 }

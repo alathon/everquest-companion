@@ -22,6 +22,7 @@ import type { PickBundle, SlayerViewProps, ZoneListBundle } from '../slayer/useS
 import AchievementList from './AchievementList'
 import CategoryRail from './CategoryRail'
 import { useAchievementsController } from './useAchievementsController'
+import { GameCommand } from '../../lib/GameCommand'
 
 /** Width of the categories column: the longest group name the game prints, and its tally. */
 const RAIL_WIDTH = 200
@@ -39,7 +40,7 @@ function NoDump(): JSX.Element {
         data-testid="achievements-empty"
         sx={{ maxWidth: 480, textAlign: 'center' }}
       >
-        Type <code>/outputfile achievements</code> in game, or press Output To File in the
+        Type <GameCommand cmd="/outputfile achievements" /> in game, or press Output To File in the
         Achievements window, and this becomes this character&apos;s achievements, grouped as the
         game groups them. The app notices the file by itself; write it again any time to refresh.
       </Typography>

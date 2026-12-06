@@ -77,6 +77,10 @@
   },
   "reason": "missing",
   "reviewedAt": "2026-12-05",
+  "ruled": [
+    "handIns: hand-in drops Bloodstone",
+    "steps: step \"Give Bloodstone to Tarn Visilin\": gives drops Bloodstone"
+  ],
   "rulesHash": "4a72be454b40",
   "signals": [
     "unaccountedItems"

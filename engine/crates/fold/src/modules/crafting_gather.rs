@@ -33,7 +33,7 @@ const POLE_BROKE: &str = "Your fishing pole broke!";
 const FORAGE_FAILED: &str = "You fail to locate any food nearby.";
 
 /// Fishing lines, counted one by one.
-#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FishCounts {
     pub casts: i64,
@@ -47,7 +47,7 @@ pub struct FishCounts {
 }
 
 /// Forage lines, counted one by one.
-#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ForageCounts {
     pub found: i64,
@@ -55,7 +55,7 @@ pub struct ForageCounts {
 }
 
 /// One item caught or scrounged, as the game names it (a forage's leading article dropped).
-#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GatheredRow {
     pub item: String,
@@ -64,7 +64,7 @@ pub struct GatheredRow {
 }
 
 /// One activity's counts: the whole log, the session, and its items.
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 struct Tally<C> {
     total: C,
     session: C,
@@ -106,7 +106,7 @@ impl<C: Default + PartialEq + Serialize> Tally<C> {
     }
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct Gather {
     fishing: Tally<FishCounts>,
     forage: Tally<ForageCounts>,

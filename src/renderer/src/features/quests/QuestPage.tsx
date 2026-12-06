@@ -7,15 +7,15 @@
 
 import { questGoneMark } from '@shared/quests/questBrowse'
 import type { JSX, ReactNode } from 'react'
-import { Box, Button, Chip, Link, Stack, Typography } from '@mui/material'
+import { Box, Button, Chip, Stack, Typography } from '@mui/material'
 import type { QuestEntry } from '@shared/types'
 import type { QuestDetail, QuestEvidence, QuestProgressState } from '@shared/quests/types'
 import type { QuestGraph } from '@shared/quests/questGraphTypes'
 import { isEpicQuest, questClassesLabel, questLockLabel } from '@shared/quests/questBrowse'
 import { questStepsProvenance } from '@shared/quests/questPageView'
+import { questSayLinesHeard } from '@shared/quests/questTalk'
 import { questOutOfEra } from '@shared/questEra'
 import { eraNow } from '@shared/eraScope'
-import { wikiPageUrl } from '@shared/wiki'
 import { useMetVersion } from '../../lib/useMetInLog'
 import type { QuestTabData } from './questData'
 import type { QuestLinks } from './questPlaces'
@@ -24,6 +24,7 @@ import { QuestFavoriteStar } from './QuestFavoriteStar'
 import { QuestStartCard } from './QuestStartCard'
 import { QuestStartOver } from './QuestStartOver'
 import { QuestStepsSection } from './QuestStepsSection'
+import { QuestViewOnWiki, QuestWikiDoors } from './questUi'
 
 export interface QuestPageActions {
   loading: boolean
@@ -73,8 +74,7 @@ function HeaderChips({ quest, epic, detail }: { quest: QuestEntry; epic: boolean
   )
 }
 
-function Header({ quest, epic, inPlan, favorite, actions, detail }: { quest: QuestEntry; epic: boolean; inPlan: boolean; favorite: boolean; actions: QuestPageActions; detail: QuestDetail | undefined }): JSX.Element {
-  const wiki = wikiPageUrl(quest.page)
+function Header({ quest, epic, inPlan, favorite, actions, detail, onOpenGuide }: { quest: QuestEntry; epic: boolean; inPlan: boolean; favorite: boolean; actions: QuestPageActions; detail: QuestDetail | undefined; onOpenGuide?: (() => void) | undefined }): JSX.Element {
   const onPlan = (): void => (inPlan ? actions.removeFromPlan(quest.page) : actions.addToPlan(quest.page))
   return (
     <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', mb: 1.25 }}>
@@ -92,11 +92,9 @@ function Header({ quest, epic, inPlan, favorite, actions, detail }: { quest: Que
         <Button variant="outlined" color={inPlan ? 'success' : 'inherit'} disabled={actions.loading} onClick={onPlan} data-testid="quests-plan-toggle">
           {actions.loading ? 'Loading your progress…' : inPlan ? '✓ In plan' : '＋ Add to plan'}
         </Button>
-        {wiki !== undefined && (
-          <Link href={wiki} target="_blank" rel="noreferrer" variant="body2" data-testid="quests-wiki" color="secondary">
-            Wiki page ↗
-          </Link>
-        )}
+        <Typography variant="body2" component="span">
+          <QuestWikiDoors onOpenGuide={onOpenGuide} wikiPage={quest.page} testId="quests" />
+        </Typography>
       </Stack>
     </Stack>
   )
@@ -112,7 +110,7 @@ function Note({ children, tone = 'note' }: { children: ReactNode; tone?: 'note' 
 
 /** The quiet foot (plan D23): where the steps came from, the "AI enhanced" tag with the page revision in
  *  its hover, the attribution and the wiki link. */
-function PageFoot({ detail, wiki }: { detail: QuestDetail | undefined; wiki: string | undefined }): JSX.Element {
+function PageFoot({ detail, page }: { detail: QuestDetail | undefined; page: string }): JSX.Element {
   const prov = questStepsProvenance(detail)
   return (
     <Typography variant="caption" component="div" data-testid="quests-foot" sx={{ color: 'text.secondary', mt: 2.5, pt: 1.25, borderTop: 1, borderColor: 'divider' }}>
@@ -123,14 +121,7 @@ function PageFoot({ detail, wiki }: { detail: QuestDetail | undefined; wiki: str
       )}
       {prov.foot !== '' && <span data-testid="quests-source-foot">{prov.foot} </span>}
       Quest text from eqlwiki, CC BY-SA 4.0
-      {wiki !== undefined && (
-        <>
-          {' · '}
-          <Link href={wiki} target="_blank" rel="noreferrer" color="secondary" data-testid="quests-view-wiki">
-            View on wiki
-          </Link>
-        </>
-      )}
+      <QuestViewOnWiki page={page} lead testId="quests-view-wiki" />
       . Zone levels are the typical band of the zone&apos;s mobs.
     </Typography>
   )
@@ -147,18 +138,17 @@ export function QuestPage(props: QuestPageProps): JSX.Element {
   useMetVersion()
   const detail = data.details[quest.page]
   const epic = isEpicQuest(quest, detail)
-  const wiki = wikiPageUrl(quest.page)
   return (
     <Box data-testid="quests-page" data-page={quest.page}>
-      <Header quest={quest} epic={epic} inPlan={progress.plan.includes(quest.page)} favorite={progress.pins.includes(quest.page)} actions={actions} detail={detail} />
+      <Header quest={quest} epic={epic} inPlan={progress.plan.includes(quest.page)} favorite={progress.pins.includes(quest.page)} actions={actions} detail={detail} onOpenGuide={links.onOpenGuide === undefined ? undefined : () => links.onOpenGuide?.(quest.page)} />
       {questOutOfEra(quest) && <Note>{eraNoteText(quest)}</Note>}
       {detail?.unsolved === true && <Note tone="warn">The wiki marks this quest unsolved: steps may be missing.</Note>}
       {/* Start here on the left; the three folding panels stacked on the right, so folded they sit as
           three short headers beside it rather than leaving a gap (one column on a narrow window). */}
       <Box sx={GRID}>
-        <QuestStartCard quest={quest} detail={detail} data={data} links={links} />
+        <QuestStartCard quest={quest} detail={detail} data={data} links={links} heard={questSayLinesHeard(detail?.sayLines, evidence.talks, progress.since?.[quest.page] ?? 0)} />
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, minWidth: 0 }}>
-          <QuestFactionsCard quest={quest} detail={detail} standings={evidence.standings} {...(evidence.standingPoints === undefined ? {} : { points: evidence.standingPoints })} />
+          <QuestFactionsCard quests={[quest]} details={data.details} {...(props.graph === undefined ? {} : { graph: props.graph })} onOpenQuest={links.onOpenQuest} />
           <QuestZonesCard quest={quest} detail={detail} links={links} />
           <QuestNpcsCard quest={quest} detail={detail} data={data} links={links} />
         </Box>
@@ -179,7 +169,7 @@ export function QuestPage(props: QuestPageProps): JSX.Element {
         setTick={props.setTick}
         {...(props.graph === undefined ? {} : { graph: props.graph })}
       />
-      <PageFoot detail={detail} wiki={wiki} />
+      <PageFoot detail={detail} page={quest.page} />
     </Box>
   )
 }

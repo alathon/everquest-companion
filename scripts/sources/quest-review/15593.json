@@ -623,9 +623,7 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "zone \"Everfrost\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Name the minor item in Dargon's reward line, and write Arnis's location in /loc order with a z value."

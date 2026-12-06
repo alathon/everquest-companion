@@ -2,7 +2,7 @@
 // buffs on someone that were overwritten, as the log stated them. Absent when there are none.
 
 import type { JSX } from 'react'
-import { memo, useState } from 'react'
+import { memo } from 'react'
 import {
   Box,
   Chip,
@@ -23,9 +23,11 @@ import type { BuffConflictRow, BuffConflictsSnap } from '@shared/buffConflicts'
 import { conflictKey, conflictOutcome, conflictTarget } from '@shared/buffConflicts'
 import { useModule } from '../../lib/useModule'
 import { formatTime } from '../../lib/formatDate'
+import { SpellName } from '../../lib/SpellName'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
+import { useHistoryState } from '../../lib/useViewHistory'
 
 type ConflictCol = 'spell' | 'outcome' | 'target' | 'count' | 'last'
 // The rows start in the order the snapshot serves them; a third click returns there.
@@ -40,7 +42,9 @@ function conflictValue(r: BuffConflictRow, k: ConflictCol): SortValue {
 function ConflictRow({ row }: { row: BuffConflictRow }): JSX.Element {
   return (
     <TableRow hover data-testid="buff-conflict-row">
-      <TableCell>{row.spell}</TableCell>
+      <TableCell>
+        <SpellName name={row.spell} testId="buff-conflict-spell" />
+      </TableCell>
       <TableCell sx={{ color: row.kind === 'overwritten' ? 'text.secondary' : 'warning.main' }}>
         {conflictOutcome(row)}
       </TableCell>
@@ -57,7 +61,7 @@ function ConflictRow({ row }: { row: BuffConflictRow }): JSX.Element {
 // (a buffs push, the allow-mode switch) has nothing to tell it.
 export const BuffConflicts = memo(function BuffConflicts(): JSX.Element | null {
   const rows = useModule<BuffConflictsSnap>('buffConflicts')?.rows ?? []
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useHistoryState('buffs', 'conflictsOpen', true)
   const sort = useColumnSort(TABLE_SORT_KEYS.buffConflicts, SORT)
   if (rows.length === 0) return null
   const sorted = sortByColumn(rows, sort.sort, conflictValue, (r) => r.spell)

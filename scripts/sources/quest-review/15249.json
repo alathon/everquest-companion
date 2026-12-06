@@ -1,89 +1,12 @@
 {
   "by": "ai",
+  "minor": [
+    "where a handed item comes from: a step the rules lack: buy Cleonae Kalen [Kiola Nut] (\"Buy Kiola Nut from Cleonae Kalen\")",
+    "a reward on a step: step \"Give 2x Tumpy Tonic to Trantor Everhot\": receives Dwarven Wire the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The Water Flask has no source on the page. The page does not say to repeat the Irontoe hand-in to make the two Tumpy Tonics Trantor asks for. Trantor's zone is not stated; Kaladim (the start zone link target) is used here.",
-  "override": {
-    "steps": [
-      {
-        "coin": "about 2 gold each",
-        "id": "922e1f48",
-        "kind": "buy",
-        "npc": "Cleonae Kalen",
-        "order": 0,
-        "part": "Walkthrough",
-        "receives": [
-          "Kiola Nut"
-        ],
-        "text": "Buy Kiola Nut from Cleonae Kalen",
-        "zone": "Ocean of Tears"
-      },
-      {
-        "gives": [
-          {
-            "item": "Kiola Nut"
-          },
-          {
-            "item": "Water Flask"
-          }
-        ],
-        "id": "4d749c8f",
-        "kind": "give",
-        "npc": "Tumpy Irontoe",
-        "order": 1,
-        "receives": [
-          "Tumpy Tonic"
-        ],
-        "text": "Give Kiola Nut, Water Flask to Tumpy Irontoe",
-        "zone": "South Kaladim"
-      },
-      {
-        "factions": [
-          {
-            "amount": 5,
-            "faction": "Storm Guard",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "Kazon Stormhammer",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "Miners Guild 249",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "Merchants of Kaladim",
-            "up": true
-          },
-          {
-            "amount": -1,
-            "faction": "Craknek Warriors",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "count": 2,
-            "item": "Tumpy Tonic"
-          }
-        ],
-        "id": "7c0a0798",
-        "kind": "give",
-        "npc": "Trantor Everhot",
-        "order": 2,
-        "receives": [
-          "Dwarven Wire"
-        ],
-        "text": "Give 2x Tumpy Tonic to Trantor Everhot",
-        "zone": "Kaladim"
-      }
-    ]
-  },
   "page": "Tumpy Tonics",
   "pageRev": 171945,
   "pageid": 15249,
@@ -185,14 +108,7 @@
     ],
     "wikiFix": "Add a Checklist section: Buy Kiola Nut from Cleonae Kalen; hand Tumpy Irontoe a Kiola Nut and a Water Flask for each Tumpy Tonic (and say where to get a Water Flask); hand Trantor Everhot 2 Tumpy Tonic."
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "c31202146e6e",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section: Buy Kiola Nut from Cleonae Kalen; hand Tumpy Irontoe a Kiola Nut and a Water Flask for each Tumpy Tonic (and say where to get a Water Flask); hand Trantor Everhot 2 Tumpy Tonic."
+  "verdict": "agrees"
 }

@@ -276,6 +276,20 @@ fn an_attach_with_a_state_dir_seeds_both_artifacts_and_discards_its_own_bucket()
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// Every file in a profile directory, by name, with its bytes.
+fn census(dir: &Path) -> std::collections::BTreeMap<String, Vec<u8>> {
+    std::fs::read_dir(dir)
+        .expect("the scratch profile")
+        .flatten()
+        .map(|e| {
+            (
+                e.file_name().to_string_lossy().into_owned(),
+                std::fs::read(e.path()).expect("readable"),
+            )
+        })
+        .collect()
+}
+
 #[test]
 fn the_sixtieth_live_beat_writes_both_files_and_the_scan_writes_neither() {
     let dir = scratch("write");
@@ -293,54 +307,105 @@ fn the_sixtieth_live_beat_writes_both_files_and_the_scan_writes_neither() {
     let clock = super::test_clock();
     let log = Path::new("C:/nowhere/eqlog_Primitive_freeport.txt");
     let mut sink = FoldSink::new(&inputs_with_state(log, &clock, &dir));
+    crate::state::settle_writes();
+    let before = census(&dir);
 
     // A historical scan writes nothing and cannot: it folds events and never ticks, and the
-    // write lives in `tick` alone. Overwrite with junk and prove the scan leaves it there.
-    std::fs::write(dir.join("resist-ledger.json"), "scan must not touch this")
-        .expect("junk is written");
+    // write lives in `tick` alone.
     for seq in 0..3 {
         kill(&mut sink, seq);
     }
-    assert_eq!(
-        std::fs::read_to_string(dir.join("resist-ledger.json")).expect("readable"),
-        "scan must not touch this"
-    );
+    crate::state::settle_writes();
+    assert_eq!(census(&dir), before, "the scan touched the profile");
 
     // The sixtieth beat writes and fifty-nine do not — the app's "every sixtieth tick" at 1 Hz.
     for _ in 0..(crate::state::WRITE_EVERY_BEATS - 1) {
         sink.tick(1_787_181_707_000);
     }
-    assert_eq!(
-        std::fs::read_to_string(dir.join("resist-ledger.json")).expect("readable"),
-        "scan must not touch this",
-        "fifty-nine beats is not a minute"
-    );
+    crate::state::settle_writes();
+    assert_eq!(census(&dir), before, "fifty-nine beats is not a minute");
     sink.tick(1_787_181_707_000);
+    crate::state::settle_writes();
 
-    // What landed is the app's own format, and it carries the bucket nothing could re-derive.
-    let text = std::fs::read_to_string(dir.join("resist-ledger.json")).expect("readable");
+    // What landed is a journal beside each file, which leaves the files as they were: the
+    // attached character's bucket, restated, is all that changed.
+    let after = census(&dir);
+    assert_eq!(
+        after.get("resist-ledger.json"),
+        before.get("resist-ledger.json")
+    );
+    assert_eq!(
+        after.get("message-overlay.json"),
+        before.get("message-overlay.json")
+    );
+    assert!(
+        after.contains_key("resist-ledger.json.journal"),
+        "{:?}",
+        after.keys()
+    );
+    assert!(
+        after.contains_key("message-overlay.json.journal"),
+        "{:?}",
+        after.keys()
+    );
+
+    // The next attach reads both, still holding the bucket nothing could re-derive. Each journal
+    // replayed clean and is short of the fold-in line, so it is kept beside its file and the
+    // attach rewrites nothing: a launch writes no whole file.
+    let back = crate::state::StateDir::new(&dir).read(None);
+    assert_eq!(back.resist.len(), 1);
+    assert_eq!(back.resist[0].key, "other_bertox");
+    assert_eq!(back.resist[0].rows.len(), 1);
+    crate::state::settle_writes();
+    assert_eq!(census(&dir), after, "the attach rewrote nothing");
+
+    // The file amended by its journal is the app's own format, readable by its own reader.
+    let read = |name: &str| std::fs::read_to_string(dir.join(name)).expect("readable");
+    let (text, _) = crate::state_journal::compact_ledger(
+        &read("resist-ledger.json"),
+        &read("resist-ledger.json.journal"),
+    );
+    let text = text.expect("the ledger folds");
     assert!(
         text.starts_with(r#"{"version":3,"sources":[{"key":"other_bertox""#),
         "{text}"
     );
     assert!(text.contains(r#""mobKey":"a bat""#), "{text}");
-    // …and it is readable by the app's own reader, proven through the shared parse.
-    let back = fold::modules::resist::ledger_file::read_ledger(&text);
-    assert_eq!(back.sources.len(), 1);
-    assert_eq!(back.sources[0].rows.len(), 1);
+    let parsed = fold::modules::resist::ledger_file::read_ledger(&text);
+    assert_eq!(parsed.sources.len(), 1);
+    assert_eq!(parsed.sources[0].rows.len(), 1);
 
-    let overlay = std::fs::read_to_string(dir.join("message-overlay.json")).expect("readable");
+    let (overlay, _) = crate::state_journal::compact_overlay(
+        &read("message-overlay.json"),
+        &read("message-overlay.json.journal"),
+    );
+    let overlay = overlay.expect("the register folds");
     assert!(
         overlay.starts_with(r#"{"version":2,"updatedAt":"#),
         "{overlay}"
     );
     assert!(overlay.contains(r#""key":"other_bertox""#), "{overlay}");
+    // The attached character's bucket is in the register now, restated from its (empty) log.
+    assert!(
+        overlay.contains(r#""key":"primitive_freeport""#),
+        "{overlay}"
+    );
     // The baseline is not in the file: it is compiled into the binary and merged at
     // construction, so a copy in userData would be 400 kB of staler duplicate.
     assert!(!overlay.contains(r#""key":"baseline""#), "{overlay}");
-    // No scratch file left behind by either write.
-    assert!(!dir.join("resist-ledger.json.tmp").exists());
-    assert!(!dir.join("message-overlay.json.tmp").exists());
+    // No scratch file left behind.
+    let left = census(&dir);
+    assert_eq!(
+        left.keys().collect::<Vec<_>>(),
+        [
+            "message-overlay.json",
+            "message-overlay.json.journal",
+            "resist-ledger.json",
+            "resist-ledger.json.journal"
+        ],
+        "{:?}",
+        left.keys()
+    );
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -364,6 +429,8 @@ fn a_minute_with_nothing_new_builds_nothing_and_a_real_change_is_still_written()
     let dir = scratch("revision");
     let ledger = dir.join("resist-ledger.json");
     let overlay = dir.join("message-overlay.json");
+    let ledger_journal = dir.join("resist-ledger.json.journal");
+    let overlay_journal = dir.join("message-overlay.json.journal");
     let clock = super::test_clock();
     let log = Path::new("C:/nowhere/eqlog_Primitive_freeport.txt");
     let inputs = inputs_with_state(log, &clock, &dir);
@@ -372,31 +439,34 @@ fn a_minute_with_nothing_new_builds_nothing_and_a_real_change_is_still_written()
         for _ in 0..crate::state::WRITE_EVERY_BEATS {
             sink.tick(1_787_181_707_000);
         }
+        crate::state::settle_writes();
     };
 
-    // The first minute of a generation always writes.
+    // The first minute of a generation always writes; with no file to amend, the whole file.
     minute(&mut sink);
     assert!(ledger.exists() && overlay.exists());
+    assert!(!ledger_journal.exists() && !overlay_journal.exists());
+    let first = census(&dir);
 
-    // Nothing new: the files are deleted and the fingerprints forgotten, so a beat that built
-    // either file would write it back. Neither comes back — the build was skipped.
-    std::fs::remove_file(&ledger).expect("removed");
-    std::fs::remove_file(&overlay).expect("removed");
-    sink.state
-        .as_mut()
-        .expect("a state dir")
-        .forget_fingerprints();
+    // Nothing new: not a byte moves, and no journal starts.
     minute(&mut sink);
-    assert!(!ledger.exists(), "an unchanged ledger was rebuilt");
-    assert!(!overlay.exists(), "an unchanged overlay was rebuilt");
+    assert_eq!(census(&dir), first, "an unchanged minute wrote");
 
-    // A line the miner takes: the overlay is written, the ledger still is not.
+    // A line the miner takes: the overlay's journal gets a record, the ledger is left alone.
     cast(&mut sink, 1);
     minute(&mut sink);
-    assert!(overlay.exists(), "a changed overlay was not written");
-    assert!(!ledger.exists(), "the ledger did not change");
+    assert!(
+        overlay_journal.exists(),
+        "a changed overlay was not written"
+    );
+    assert!(!ledger_journal.exists(), "the ledger did not change");
+    assert_eq!(
+        census(&dir).get("resist-ledger.json"),
+        first.get("resist-ledger.json")
+    );
 
-    // A ledger change — another character's bucket arriving — is written at the next minute.
+    // A ledger change no record can say — another character's bucket arriving, which replaces
+    // buckets — is the whole file at the next minute.
     let other =
         fold::modules::resist::ledger_file::read_ledger(&ledger_of(&[("other_bertox", "a bat")]));
     sink.fold.registry.seed_persisted(
@@ -409,6 +479,7 @@ fn a_minute_with_nothing_new_builds_nothing_and_a_real_change_is_still_written()
     minute(&mut sink);
     let text = std::fs::read_to_string(&ledger).expect("a changed ledger was written");
     assert!(text.contains(r#""key":"other_bertox""#), "{text}");
+    assert!(!ledger_journal.exists());
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -439,3 +510,7 @@ fn without_a_state_dir_nothing_is_read_and_nothing_is_written() {
     assert!(!dir.join("message-overlay.json").exists());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// The fold checkpoint law in the production world: the corpus, the defines, the seeds.
+#[path = "foldsink_checkpoint_tests.rs"]
+mod checkpoint;

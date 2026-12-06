@@ -8,9 +8,11 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { joinNotes } from '../../src/shared/quests/questStepRole'
-import type { QuestDetail, QuestDetailIndex, QuestStep } from '../../src/shared/quests/types'
-import { compareReading, rulesHash, sortedJson } from './questReviewCompare'
+import type { QuestDetail, QuestDetailIndex, QuestFactionGate, QuestStep, QuestStepFaction } from '../../src/shared/quests/types'
+import { compareReading, hasSerious, newHits, rulesHash, sortedJson } from './questReviewCompare'
 import type { Comparison, DiffField } from './questReviewCompare'
+import { nameCore } from './questReviewText'
+import { withTriagedWarn } from './questWarnTriage'
 import type { ReaderOutput, ReaderStep, ReadingFields, ReviewReason } from './questReviewSchema'
 import { stepId } from './questSteps'
 import type { Validation } from './questReviewValidate'
@@ -19,7 +21,32 @@ export const REVIEW_DIR = 'scripts/sources/quest-review'
 
 export type ReviewVerdict = 'agrees' | 'override' | 'flagged' | 'rules'
 export type ReviewBy = 'ai' | 'owner' | 'log'
-export type QuestOverride = Partial<Pick<QuestDetail, 'steps' | 'handIns' | 'factionGates' | 'sayLines' | 'prereqQuests' | 'giverLoc'>>
+/**
+ * The FACT a reading states for one rule step, keyed by that step's id (audit 2026-12-05 D): carried onto the rule
+ * step, never replacing it. Safe by id: an AI override applies only at the rules it was compared with (`rulesHash`).
+ */
+export interface StepFacts {
+  id: string
+  /** a source NPC on a get / loot / buy step that names none */
+  npc?: string
+  gate?: QuestFactionGate
+  say?: string
+  optional?: true
+  /** the page's faction changes the rule step lacks or states otherwise */
+  factions?: QuestStepFaction[]
+  /** an item it yields that a later step uses */
+  receives?: string[]
+  /** the reading's or ruling's warn, note and label for the step (a warn triaged on the step, questWarnTriage.ts;
+   *  note and label never compared, like `withReadingRoles`): a judged ruling's own would go with its steps otherwise */
+  warn?: string
+  note?: string
+  role?: QuestStep['role']
+}
+
+export type QuestOverride = Partial<Pick<QuestDetail, 'steps' | 'handIns' | 'factionGates' | 'sayLines' | 'prereqQuests' | 'giverLoc' | 'spellings'>> & {
+  /** FACT patches over the rule steps (an override with no SERIOUS difference never states `steps`) */
+  stepFacts?: StepFacts[]
+}
 
 export interface QuestReview {
   page: string
@@ -47,6 +74,12 @@ export interface QuestReview {
   signals?: string[]
   /** read as a signal-free audit page */
   audit?: true
+  /** what the reading states otherwise that the bar does not count (questReviewCompare.ts, MINOR: "<rule>: <what>"),
+   *  on an `agrees` or a FACT-only override: "Patterns worth a parser rule" reads them */
+  minor?: string[]
+  /** a judged ruling's contradictions with the rules it was ruled at (`contradictionKeys`): under moved rules the ruling
+   *  is carried while its contradictions are these same ones; a new or changed one goes to a judge */
+  ruled?: string[]
 }
 
 export const TRUST: Record<ReviewBy, number> = { log: 3, owner: 2, ai: 1 }
@@ -115,17 +148,20 @@ class Ids {
 /**
  * A reading's steps as `QuestStep`s. A step the comparison paired with a rule step keeps that
  * step's id, text and part (text-only differences do not count), so a player's ticks survive;
- * a new step gets the rules' own id of its part and text.
+ * a new step gets the rules' own id of its part and text. A stored override's own step (it has an
+ * id: a ruling carried or re-cut) keeps its id, text and part whatever it pairs with now (2026-12-05:
+ * a rule change that pairs it anew must not move a tick).
  */
 export function toOverrideSteps(read: readonly ReaderStep[], rules: readonly QuestStep[], pairs: ReadonlyMap<number, number>): QuestStep[] {
   const ids = new Ids()
   return read.map((s, i) => {
     const j = pairs.get(i)
-    const r = j === undefined ? undefined : rules[j]
+    const own = typeof (s as Partial<QuestStep>).id === 'string' ? (s as QuestStep) : undefined
+    const r = own || j === undefined ? undefined : rules[j]
     const { part: _p, text: _t, ...facts } = s
     const part = r ? r.part : s.part
     const text = r ? r.text : s.text
-    const step: QuestStep = { ...facts, id: ids.next(part, text, r?.id), order: i, text }
+    const step: QuestStep = { ...facts, id: ids.next(part, text, own?.id ?? r?.id), order: i, text }
     if (part !== undefined) step.part = part
     return step
   })
@@ -136,10 +172,96 @@ export function overrideFrom(f: ReadingFields, rules: QuestDetail, cmp: Comparis
   const fields = new Set<DiffField>(cmp.differences.map((d) => d.field))
   const o: QuestOverride = {}
   if (fields.has('steps') && f.steps) o.steps = toOverrideSteps(f.steps, rules.steps ?? [], cmp.pairs)
-  for (const key of ['handIns', 'factionGates', 'prereqQuests', 'giverLoc', 'sayLines'] as const) {
+  for (const key of ['handIns', 'factionGates', 'prereqQuests', 'giverLoc', 'sayLines', 'spellings'] as const) {
     if (fields.has(key) && f[key] !== undefined) Object.assign(o, { [key]: f[key] })
   }
   return o
+}
+
+const nk = (s: string | undefined): string => (s === undefined ? '' : nameCore(s))
+const gk = (g: QuestFactionGate | undefined): string => (g ? `${g.standing.toLowerCase()}|${nk(g.faction).replace(/[^a-z0-9]/g, '')}` : '')
+const NPC_ACTS: ReadonlySet<string> = new Set(['give', 'talk', 'kill'])
+
+/** A paired reading step's plain values the rule step lacks: a source NPC, a gate, a say, optional. */
+function valuesOf(s: ReaderStep, r: QuestStep, p: StepFacts): void {
+  if (s.npc && !r.npc && !NPC_ACTS.has(s.kind)) p.npc = s.npc
+  if (s.gate && gk(s.gate) !== gk(r.gate)) p.gate = s.gate
+  if (s.say && nk(s.say) !== nk(r.say)) p.say = s.say
+  if (s.optional === true && r.optional !== true) p.optional = true
+}
+
+/** Its warn (where the rule step has none), note and label: they ride with the facts. */
+function wordsOf(s: ReaderStep, r: QuestStep, p: StepFacts): void {
+  if (s.warn && !r.warn) p.warn = s.warn
+  if (s.note && nk(s.note) !== nk(r.note)) p.note = s.note
+  if (s.role && !r.role) p.role = s.role
+}
+
+/** What one paired reading step states that its rule step lacks, as the bar weighs FACT (questReviewCompare.ts comparePair). */
+function factsOf(s: ReaderStep, r: QuestStep, consumed: ReadonlySet<string>): StepFacts | undefined {
+  const p: StepFacts = { id: r.id }
+  valuesOf(s, r, p)
+  wordsOf(s, r, p)
+  const hits = newHits(s, r)
+  if (hits.length > 0) p.factions = hits
+  const yields = (s.receives ?? []).filter((x) => consumed.has(nk(x)) && !(r.receives ?? []).some((y) => nk(y) === nk(x)))
+  if (yields.length > 0) p.receives = yields
+  return Object.keys(p).length > 1 ? p : undefined
+}
+
+/**
+ * The override a reading with no SERIOUS difference makes (audit 2026-12-05 D): its FACT fields only, as patches
+ * that never replace a rule step. Quest-wide gates, prereqs, misspellings and a hand-in no rule step carries as
+ * fields; a paired step's gate, faction hits, say, optional, source NPC and a yield a later step uses as
+ * `stepFacts`, carried onto that rule step by id (`withStepFacts`).
+ */
+export function factPatch(f: ReadingFields, rules: QuestDetail, cmp: Comparison): QuestOverride {
+  const facts = new Set<DiffField>(cmp.differences.filter((d) => d.severity === 'fact').map((d) => d.field))
+  const o: QuestOverride = {}
+  for (const key of ['handIns', 'factionGates', 'prereqQuests', 'spellings'] as const) {
+    if (facts.has(key) && f[key] !== undefined) Object.assign(o, { [key]: f[key] })
+  }
+  const ruleSteps = rules.steps ?? []
+  // every paired step, not only those with a FACT difference: a ruling's notes and labels ride with its facts
+  if (f.steps) {
+    const consumed = new Set(f.steps.flatMap((s) => [...(s.gives ?? []), ...(s.needs ?? [])].map((n) => nk(n.item))))
+    const read = f.steps
+    const stepFacts = [...cmp.pairs].flatMap(([i, j]) => factsOf(read[i], ruleSteps[j], consumed) ?? [])
+    if (stepFacts.length > 0) o.stepFacts = stepFacts
+  }
+  return o
+}
+
+/** The override the bar lets a compared reading or ruling make: its steps on a SERIOUS difference, else its FACT patches. */
+export function barOverride(f: ReadingFields, rules: QuestDetail, cmp: Comparison): QuestOverride {
+  return hasSerious(cmp) ? overrideFrom(f, rules, cmp) : factPatch(f, rules, cmp)
+}
+
+/** One step's FACT patch: an NPC or label only where the step states none, factions joined by name (the patch's win),
+ *  yields added, the note joined to the step's own (`joinNotes`). */
+function patched(s: QuestStep, p: StepFacts): QuestStep {
+  const { id: _id, factions, receives, npc, note, role, warn, ...rest } = p
+  let out: QuestStep = { ...s, ...rest }
+  if (npc !== undefined && s.npc === undefined) out.npc = npc
+  if (role !== undefined && s.role === undefined) out.role = role
+  if (note !== undefined) out.note = joinNotes(s.note, note)
+  if (warn !== undefined && s.warn === undefined) out = withTriagedWarn({ ...out, warn })
+  if (factions) {
+    const key = (x: QuestStepFaction): string => nk(x.faction).replace(/[^a-z0-9]/g, '')
+    const mine = new Set(factions.map(key))
+    out.factions = [...(s.factions ?? []).filter((x) => !mine.has(key(x))), ...factions]
+  }
+  if (receives) out.receives = [...new Set([...(s.receives ?? []), ...receives])]
+  return out
+}
+
+/** FACT patches onto the steps they name by id; a step no patch names is the same object. */
+export function withStepFacts(steps: readonly QuestStep[], facts: readonly StepFacts[]): QuestStep[] {
+  const byId = new Map(facts.map((p) => [p.id, p]))
+  return steps.map((s) => {
+    const p = byId.get(s.id)
+    return p ? patched(s, p) : s
+  })
 }
 
 // ---- into the pack (F4.4) ---------------------------------------------------------------------
@@ -184,14 +306,32 @@ function steadySteps(steps: readonly QuestStep[]): QuestStep[] {
   return steps.map((s, i) => ({ ...factionsOnce(settledKind(stated(s))), order: i, id: ids.next(s.part, s.text, s.id) }))
 }
 
+/** The rules' misspellings with an override's claims over them: one per kind and page spelling, the claim winning. */
+function joinSpellings(rules: QuestDetail['spellings'], claims: NonNullable<QuestDetail['spellings']>): NonNullable<QuestDetail['spellings']> {
+  const key = (x: { kind: string; page: string }): string => `${x.kind}|${x.page.toLowerCase()}`
+  const out = new Map((rules ?? []).map((x) => [key(x), x]))
+  for (const x of claims) out.set(key(x), x)
+  return [...out.values()]
+}
+
 function applyOne(d: QuestDetail, r: QuestReview): QuestDetail {
-  const o = r.override ?? {}
+  // a misspelling claim joins the rules' own (an empty list is no claim and empties nothing); FACT patches ride on the rule steps
+  const { spellings, stepFacts, ...o } = r.override ?? {}
   const emptied = new Set(Object.entries(o).filter(([, v]) => Array.isArray(v) && v.length === 0).map(([key]) => key))
   const stated = Object.fromEntries(Object.entries(o).filter(([key, v]) => v !== undefined && !emptied.has(key)))
   const out = Object.fromEntries(Object.entries({ ...d, ...stated, reviewRev: r.pageRev }).filter(([key]) => !emptied.has(key))) as QuestDetail
   if (out.steps && o.steps) out.steps = steadySteps(out.steps)
+  else if (out.steps && stepFacts?.length) out.steps = withStepFacts(out.steps, stepFacts)
   if (o.steps !== undefined) out.stepsFrom = r.by ?? 'ai'
+  if (spellings?.length) out.spellings = joinSpellings(d.spellings, spellings)
   return out
+}
+
+/** The rules already read everything the override states: its fields compare equal and its FACT patches change no step. */
+function caughtUp(d: QuestDetail, o: QuestOverride): boolean {
+  if (compareReading(o, d).differences.length > 0) return false
+  const steps = d.steps ?? []
+  return !o.stepFacts?.length || withStepFacts(steps, o.stepFacts).every((s, i) => sortedJson(s) === sortedJson(steps[i]))
 }
 
 function applicable(r: QuestReview, d: QuestDetail, rev: number | undefined): boolean {
@@ -212,7 +352,7 @@ export function applyQuestReviews(details: QuestDetailIndex, reviews: readonly Q
     const d = details[page] as QuestDetail | undefined
     const pick = d && [...list].sort((a, b) => TRUST[b.by ?? 'ai'] - TRUST[a.by ?? 'ai']).find((r) => applicable(r, d, revs[String(r.pageid)]))
     if (!d || !pick?.override) res.stale.push(page)
-    else if (compareReading(pick.override, d).differences.length === 0) res.retired.push(page)
+    else if (caughtUp(d, pick.override)) res.retired.push(page)
     else {
       res.details[page] = applyOne(d, pick)
       res.applied.push(page)
@@ -221,16 +361,19 @@ export function applyQuestReviews(details: QuestDetailIndex, reviews: readonly Q
   return res
 }
 
-/** One reading step's label and note onto its paired pack step: the step's own `role` stands, the notes join. */
-function withReadingLabel(s: QuestStep, read: ReaderStep): QuestStep {
+/** One reading step's label and note onto its paired pack step: the step's own `role` stands, the notes join. Where the
+ *  rules' steps are final (`ruled`), its warn too, triaged on the step (a danger kept, a tip joined to the note). */
+function withReadingLabel(s: QuestStep, read: ReaderStep, ruled: boolean): QuestStep {
   const withRole = read.role === undefined || s.role !== undefined ? s : { ...s, role: read.role }
   const note = read.note === undefined ? withRole.note : joinNotes(withRole.note, read.note)
-  return note === withRole.note ? withRole : { ...withRole, note }
+  const noted = note === withRole.note ? withRole : { ...withRole, note }
+  return ruled && read.warn !== undefined && s.warn === undefined ? withTriagedWarn({ ...noted, warn: read.warn }) : noted
 }
 
 /**
  * A stored reading's `role` labels (READER.md: a line with nothing to link is an action, advice or story)
- * and `note`s (a fact the reader took out of the page's story, validated like a warn) onto the final steps
+ * and `note`s (a fact the reader took out of the page's story, validated like a warn), and its `warn`s where the
+ * rule-read steps are final (an `agrees` or a FACT patch under the bar, 2026-12-05), onto the final steps
  * it pairs with (the same pairing an override's ids use), read at the page's current revision only. A
  * step's own `role` stands; a note joins the step's own (`joinNotes`: one fact said once). Never an
  * override and never compared: the app reads the label before its own rules and shows the note as written
@@ -241,11 +384,13 @@ export function withReadingRoles(details: QuestDetailIndex, reviews: readonly Qu
   for (const r of reviews) {
     const read = r.reading?.steps
     const d = out[r.page] as QuestDetail | undefined
-    if (!read?.some((s) => s.role !== undefined || s.note !== undefined) || !d?.steps || r.pageRev !== revs[String(r.pageid)]) continue
+    if (!read?.some((s) => s.role !== undefined || s.note !== undefined || s.warn !== undefined) || !d?.steps || r.pageRev !== revs[String(r.pageid)]) continue
     const steps = [...d.steps]
+    // the rule-read steps are final (no override replaced them): a reading's warn has no other way onto them
+    const ruled = d.stepsFrom !== 'ai' && d.stepsFrom !== 'owner' && d.stepsFrom !== 'log'
     let changed = false
     for (const [i, j] of compareReading({ steps: read }, d).pairs) {
-      const next = withReadingLabel(steps[j], read[i])
+      const next = withReadingLabel(steps[j], read[i], ruled)
       if (next === steps[j]) continue
       steps[j] = next
       changed = true

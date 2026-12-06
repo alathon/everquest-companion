@@ -1,0 +1,787 @@
+<div style="float:left;margin-right:20px;"></div>
+
+= Beastlord / Enchanter / Magician Guide =
+
+Placeholder text.
+
+= Overview =
+
+Placeholder text.
+
+= Class Roles =
+
+{| class="eoTable2"
+! Class
+! Primary Role
+! Secondary Role
+! Notes
+|-
+| [[Beastlord]]
+| Placeholder
+| Placeholder
+| Placeholder
+|-
+| [[Enchanter]]
+| Placeholder
+| Placeholder
+| Placeholder
+|-
+| [[Magician]]
+| Placeholder
+| Placeholder
+| Placeholder
+|}
+
+
+= Stats =
+
+{| class="eoTable2"
+! Stat / Scaling
+! Value / Formula
+! Applies To
+! Notes
+|-
+| HP per point of Stamina
+| Placeholder
+| Placeholder
+| Placeholder
+|-
+| Mana per point of primary casting stat
+| Placeholder
+| Placeholder
+| Placeholder
+|-
+| Endurance per point of Stamina
+| Placeholder
+| Placeholder
+| Placeholder
+|-
+| Armor Class per level
+| Placeholder
+| Placeholder
+| Placeholder
+|-
+| Placeholder
+| Placeholder
+| Placeholder
+| Placeholder
+|}
+
+= Passive Skills =
+
+{| class="eoTable2"
+! Passive Skill
+! What It Does
+! Stat Cap
+! Notes
+|-
+| Placeholder
+| Placeholder
+| Placeholder
+| Placeholder
+|-
+| Placeholder
+| Placeholder
+| Placeholder
+| Placeholder
+|-
+| Placeholder
+| Placeholder
+| Placeholder
+| Placeholder
+|}
+
+= Strengths =
+
+* Placeholder
+* Placeholder
+* Placeholder
+
+= Weaknesses =
+
+* Placeholder
+* Placeholder
+* Placeholder
+
+= Core Strategy =
+
+Placeholder text.
+
+== Pulling ==
+
+Placeholder text.
+
+== Tanking ==
+
+Placeholder text.
+
+== Healing ==
+
+Placeholder text.
+
+== Crowd Control ==
+
+Placeholder text.
+
+== Damage ==
+
+Placeholder text.
+
+== Buffs and Debuffs ==
+
+Placeholder text.
+
+== Emergency Tools ==
+
+Placeholder text.
+
+= Abilities =
+
+==Active Skills==
+
+{| class="eoTable2 mw-collapsible mw-collapsed eql-build-ability-panel" style="width:100%; max-width:100%; margin:1rem 0; table-layout:fixed;"
+! style="text-align:left;" | <span class="mw-collapsible-toggle" title="Expand or collapse Beastlord Active Skills" style="display:block; float:none !important; width:100%; cursor:pointer; font-family:Georgia,'Times New Roman',serif; color:#d8b75c; font-size:1.25rem; font-weight:700; letter-spacing:0.04em;">Beastlord Active Skills</span>
+|-
+| style="padding:0.75rem;" |
+<div style="display:block; width:100%; max-width:calc(100vw - 6rem); overflow-x:auto; overflow-y:visible;">
+<div class="eql-build-ability-panel-content" style="display:block; min-width:0; max-width:100%;">
+{{#lst:Skills|ActiveSkills:Beastlord}}
+</div>
+</div>
+|}
+
+{| class="eoTable2 mw-collapsible mw-collapsed eql-build-ability-panel" style="width:100%; max-width:100%; margin:1rem 0; table-layout:fixed;"
+! style="text-align:left;" | <span class="mw-collapsible-toggle" title="Expand or collapse Enchanter Active Skills" style="display:block; float:none !important; width:100%; cursor:pointer; font-family:Georgia,'Times New Roman',serif; color:#d8b75c; font-size:1.25rem; font-weight:700; letter-spacing:0.04em;">Enchanter Active Skills</span>
+|-
+| style="padding:0.75rem;" |
+<div style="display:block; width:100%; max-width:calc(100vw - 6rem); overflow-x:auto; overflow-y:visible;">
+<div class="eql-build-ability-panel-content" style="display:block; min-width:0; max-width:100%;">
+{{#lst:Skills|ActiveSkills:Enchanter}}
+</div>
+</div>
+|}
+
+{| class="eoTable2 mw-collapsible mw-collapsed eql-build-ability-panel" style="width:100%; max-width:100%; margin:1rem 0; table-layout:fixed;"
+! style="text-align:left;" | <span class="mw-collapsible-toggle" title="Expand or collapse Magician Active Skills" style="display:block; float:none !important; width:100%; cursor:pointer; font-family:Georgia,'Times New Roman',serif; color:#d8b75c; font-size:1.25rem; font-weight:700; letter-spacing:0.04em;">Magician Active Skills</span>
+|-
+| style="padding:0.75rem;" |
+<div style="display:block; width:100%; max-width:calc(100vw - 6rem); overflow-x:auto; overflow-y:visible;">
+<div class="eql-build-ability-panel-content" style="display:block; min-width:0; max-width:100%;">
+{{#lst:Skills|ActiveSkills:Magician}}
+</div>
+</div>
+|}
+
+== Stances & Invocations ==
+
+=== Stances ===
+{| class="eoTable2"
+! Name
+! Description
+|-
+| Balanced Stance
+| While this stance is active, all incoming damage is reduced by 10% and your chance to hit is increased by 10%. Endurance regen excluding out of combat bonus regen is doubled. There is no endurance cost to upkeep this stance.
+|-
+| Channeler Stance
+| All incoming damage is reduced by 40% and your chance to successfully channel is increased. Half of the mitigated damage is charged to both mana and endurance, with a reduction based on your strategy skill.
+|-
+| Evasive Stance
+| You have a 95% chance to evade all incoming attacks. Every point of damage evaded consumes 2 endurance, with a reduction based on your strategy skill. Evasion will fail if you have insufficient endurance, or while playing dead.
+|-
+| Offensive Stance
+| Outgoing melee damage is increased by 100% and your chance to hit is increased by 25%. Every point of bonus damage dealt consumes an equal amount of endurance, with a reduction based on your strategy skill. When below 25% endurance, the chance to hit bonus is reduced based on the remaining percent of endurance. Bonus damage from critical hits and similar effects do not cost endurance.
+|}
+
+=== Invocations ===
+{| class="eoTable2"
+! Name
+! Description
+|-
+| Divine Invocation
+| All spell casts with mana cost will heal the group member with the lowest HP percentage by that cost. For every additional wisdom class, this will repeat with a heal for 33% of the mana cost.
+|-
+| Empowering Invocation
+| Adds 25% plus 10% per additional non-hybrid casting class to HP spell effects at the cost of 50% more mana.
+|-
+| Inversion Invocation
+| Shifts two-thirds of spell cast time into the global recovery time at a cost of 10% more mana and endurance.
+|-
+| Overchannel Invocation
+| Cast spells have a -100 resist adjust plus another -15 for every non-hybrid caster class at a cost of 33% more mana and 10% of the total mana cost from endurance.
+|-
+| Recovery Invocation
+| You regenerate mana (excluding out of combat bonus) at twice the rate, and spells have a 5% reduced mana cost.
+|-
+| Spellblade Invocation
+| Treats the first spell gem slot as a proc that consumes both mana and endurance (33% of the normal spell mana cost). Must be a spell with a reuse time <= the cast time.
+|}
+
+==Spells and Songs==
+{| class="eoTable2 mw-collapsible mw-collapsed eql-build-ability-panel" style="width:100%; max-width:100%; margin:1rem 0; table-layout:fixed;"
+! style="text-align:left;" | <span class="mw-collapsible-toggle" title="Expand or collapse Spells and Songs (Levels 1-10)" style="display:block; float:none !important; width:100%; cursor:pointer; font-family:Georgia,'Times New Roman',serif; color:#d8b75c; font-size:1.25rem; font-weight:700; letter-spacing:0.04em;">Spells and Songs (Levels 1-10)</span>
+|-
+| style="padding:0.75rem;" |
+<div style="display:block; width:100%; max-width:calc(100vw - 6rem); overflow-x:auto; overflow-y:visible;">
+<div class="eql-build-ability-panel-content" style="display:block; min-width:0; max-width:100%;">
+'''<u>Level 1</u>'''<br>
+<!-- For Bard, use this instead:
+'''[[Bard#Songs|Bard Songs]]'''
+-->
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 1}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 1}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 1}}
+'''<u>Level 2</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 2}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 2}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 2}}
+'''<u>Level 3</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 3}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 3}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 3}}
+'''<u>Level 4</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 4}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 4}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 4}}
+'''<u>Level 5</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 5}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 5}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 5}}
+'''<u>Level 6</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 6}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 6}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 6}}
+'''<u>Level 7</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 7}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 7}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 7}}
+'''<u>Level 8</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 8}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 8}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 8}}
+'''<u>Level 9</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 9}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 9}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 9}}
+'''<u>Level 10</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 10}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 10}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 10}}
+</div>
+</div>
+|}
+{| class="eoTable2 mw-collapsible mw-collapsed eql-build-ability-panel" style="width:100%; max-width:100%; margin:1rem 0; table-layout:fixed;"
+! style="text-align:left;" | <span class="mw-collapsible-toggle" title="Expand or collapse Spells and Songs (Levels 11-20)" style="display:block; float:none !important; width:100%; cursor:pointer; font-family:Georgia,'Times New Roman',serif; color:#d8b75c; font-size:1.25rem; font-weight:700; letter-spacing:0.04em;">Spells and Songs (Levels 11-20)</span>
+|-
+| style="padding:0.75rem;" |
+<div style="display:block; width:100%; max-width:calc(100vw - 6rem); overflow-x:auto; overflow-y:visible;">
+<div class="eql-build-ability-panel-content" style="display:block; min-width:0; max-width:100%;">
+'''<u>Level 11</u>'''<br>
+<!-- For Bard, use this instead:
+'''[[Bard#Songs|Bard Songs]]'''
+-->
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 11}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 11}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 11}}
+'''<u>Level 12</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 12}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 12}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 12}}
+'''<u>Level 13</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 13}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 13}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 13}}
+'''<u>Level 14</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 14}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 14}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 14}}
+'''<u>Level 15</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 15}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 15}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 15}}
+'''<u>Level 16</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 16}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 16}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 16}}
+'''<u>Level 17</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 17}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 17}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 17}}
+'''<u>Level 18</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 18}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 18}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 18}}
+'''<u>Level 19</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 19}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 19}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 19}}
+'''<u>Level 20</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 20}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 20}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 20}}
+</div>
+</div>
+|}
+
+{| class="eoTable2 mw-collapsible mw-collapsed eql-build-ability-panel" style="width:100%; max-width:100%; margin:1rem 0; table-layout:fixed;"
+! style="text-align:left;" | <span class="mw-collapsible-toggle" title="Expand or collapse Spells and Songs (Levels 21-30)" style="display:block; float:none !important; width:100%; cursor:pointer; font-family:Georgia,'Times New Roman',serif; color:#d8b75c; font-size:1.25rem; font-weight:700; letter-spacing:0.04em;">Spells and Songs (Levels 21-30)</span>
+|-
+| style="padding:0.75rem;" |
+<div style="display:block; width:100%; max-width:calc(100vw - 6rem); overflow-x:auto; overflow-y:visible;">
+<div class="eql-build-ability-panel-content" style="display:block; min-width:0; max-width:100%;">
+'''<u>Level 21</u>'''<br>
+<!-- For Bard, use this instead:
+'''[[Bard#Songs|Bard Songs]]'''
+-->
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 21}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 21}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 21}}
+'''<u>Level 22</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 22}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 22}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 22}}
+'''<u>Level 23</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 23}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 23}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 23}}
+'''<u>Level 24</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 24}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 24}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 24}}
+'''<u>Level 25</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 25}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 25}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 25}}
+'''<u>Level 26</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 26}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 26}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 26}}
+'''<u>Level 27</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 27}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 27}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 27}}
+'''<u>Level 28</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 28}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 28}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 28}}
+'''<u>Level 29</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 29}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 29}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 29}}
+'''<u>Level 30</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 30}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 30}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 30}}
+</div>
+</div>
+|}
+
+{| class="eoTable2 mw-collapsible mw-collapsed eql-build-ability-panel" style="width:100%; max-width:100%; margin:1rem 0; table-layout:fixed;"
+! style="text-align:left;" | <span class="mw-collapsible-toggle" title="Expand or collapse Spells and Songs (Levels 31-40)" style="display:block; float:none !important; width:100%; cursor:pointer; font-family:Georgia,'Times New Roman',serif; color:#d8b75c; font-size:1.25rem; font-weight:700; letter-spacing:0.04em;">Spells and Songs (Levels 31-40)</span>
+|-
+| style="padding:0.75rem;" |
+<div style="display:block; width:100%; max-width:calc(100vw - 6rem); overflow-x:auto; overflow-y:visible;">
+<div class="eql-build-ability-panel-content" style="display:block; min-width:0; max-width:100%;">
+'''<u>Level 31</u>'''<br>
+<!-- For Bard, use this instead:
+'''[[Bard#Songs|Bard Songs]]'''
+-->
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 31}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 31}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 31}}
+'''<u>Level 32</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 32}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 32}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 32}}
+'''<u>Level 33</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 33}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 33}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 33}}
+'''<u>Level 34</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 34}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 34}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 34}}
+'''<u>Level 35</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 35}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 35}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 35}}
+'''<u>Level 36</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 36}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 36}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 36}}
+'''<u>Level 37</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 37}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 37}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 37}}
+'''<u>Level 38</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 38}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 38}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 38}}
+'''<u>Level 39</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 39}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 39}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 39}}
+'''<u>Level 40</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 40}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 40}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 40}}
+</div>
+</div>
+|}
+
+{| class="eoTable2 mw-collapsible mw-collapsed eql-build-ability-panel" style="width:100%; max-width:100%; margin:1rem 0; table-layout:fixed;"
+! style="text-align:left;" | <span class="mw-collapsible-toggle" title="Expand or collapse Spells and Songs (Levels 41-50)" style="display:block; float:none !important; width:100%; cursor:pointer; font-family:Georgia,'Times New Roman',serif; color:#d8b75c; font-size:1.25rem; font-weight:700; letter-spacing:0.04em;">Spells and Songs (Levels 41-50)</span>
+|-
+| style="padding:0.75rem;" |
+<div style="display:block; width:100%; max-width:calc(100vw - 6rem); overflow-x:auto; overflow-y:visible;">
+<div class="eql-build-ability-panel-content" style="display:block; min-width:0; max-width:100%;">
+'''<u>Level 41</u>'''<br>
+<!-- For Bard, use this instead:
+'''[[Bard#Songs|Bard Songs]]'''
+-->
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 41}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 41}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 41}}
+'''<u>Level 42</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 42}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 42}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 42}}
+'''<u>Level 43</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 43}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 43}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 43}}
+'''<u>Level 44</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 44}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 44}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 44}}
+'''<u>Level 45</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 45}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 45}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 45}}
+'''<u>Level 46</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 46}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 46}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 46}}
+'''<u>Level 47</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 47}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 47}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 47}}
+'''<u>Level 48</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 48}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 48}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 48}}
+'''<u>Level 49</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 49}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 49}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 49}}
+'''<u>Level 50</u>'''<br>
+'''[[Beastlord#Spells|Beastlord Spells]]'''
+{{#lsth:Beastlord|Level 50}}
+'''[[Enchanter#Spells|Enchanter Spells]]'''
+{{#lsth:Enchanter|Level 50}}
+'''[[Magician#Spells|Magician Spells]]'''
+{{#lsth:Magician|Level 50}}
+</div>
+</div>
+|}
+
+= Alternate Advancement =
+
+{| class="eoTable2 mw-collapsible mw-collapsed eql-build-ability-panel" style="width:100%; max-width:100%; margin:1rem 0; table-layout:fixed;"
+! style="text-align:left;" | <span class="mw-collapsible-toggle" title="Expand or collapse General AAs" style="display:block; float:none !important; width:100%; cursor:pointer; font-family:Georgia,'Times New Roman',serif; color:#d8b75c; font-size:1.25rem; font-weight:700; letter-spacing:0.04em;">General AAs</span>
+|-
+|
+<div style="display:block; width:100%; max-width:calc(100vw - 6rem); overflow-x:auto; overflow-y:hidden;">
+<div class="eql-build-ability-panel-content" style="display:block; min-width:0; max-width:100%;">
+{{#lsth:Alternate Advancement|General AAs}}
+</div>
+</div>
+|}
+
+{| class="eoTable2 mw-collapsible mw-collapsed eql-build-ability-panel" style="width:100%; max-width:100%; margin:1rem 0; table-layout:fixed;"
+! style="text-align:left;" | <span class="mw-collapsible-toggle" title="Expand or collapse Archetype AAs" style="display:block; float:none !important; width:100%; cursor:pointer; font-family:Georgia,'Times New Roman',serif; color:#d8b75c; font-size:1.25rem; font-weight:700; letter-spacing:0.04em;">Archetype AAs</span>
+|-
+|
+<div style="display:block; width:100%; max-width:calc(100vw - 6rem); overflow-x:auto; overflow-y:hidden;">
+<div class="eql-build-ability-panel-content" style="display:block; min-width:0; max-width:100%;">
+{{#lsth:Alternate Advancement|Archetype AAs}}
+</div>
+</div>
+|}
+
+{| class="eoTable2 mw-collapsible mw-collapsed eql-build-ability-panel" style="width:100%; max-width:100%; margin:1rem 0; table-layout:fixed;"
+! style="text-align:left;" | <span class="mw-collapsible-toggle" title="Expand or collapse Beastlord AAs" style="display:block; float:none !important; width:100%; cursor:pointer; font-family:Georgia,'Times New Roman',serif; color:#d8b75c; font-size:1.25rem; font-weight:700; letter-spacing:0.04em;">Beastlord AAs</span>
+|-
+|
+<div style="display:block; width:100%; max-width:calc(100vw - 6rem); overflow-x:auto; overflow-y:hidden;">
+<div class="eql-build-ability-panel-content" style="display:block; min-width:0; max-width:100%;">
+{{#lsth:Alternate Advancement|Beastlord Class AAs}}
+</div>
+</div>
+|}
+
+{| class="eoTable2 mw-collapsible mw-collapsed eql-build-ability-panel" style="width:100%; max-width:100%; margin:1rem 0; table-layout:fixed;"
+! style="text-align:left;" | <span class="mw-collapsible-toggle" title="Expand or collapse Enchanter AAs" style="display:block; float:none !important; width:100%; cursor:pointer; font-family:Georgia,'Times New Roman',serif; color:#d8b75c; font-size:1.25rem; font-weight:700; letter-spacing:0.04em;">Enchanter AAs</span>
+|-
+|
+<div style="display:block; width:100%; max-width:calc(100vw - 6rem); overflow-x:auto; overflow-y:hidden;">
+<div class="eql-build-ability-panel-content" style="display:block; min-width:0; max-width:100%;">
+{{#lsth:Alternate Advancement|Enchanter Class AAs}}
+</div>
+</div>
+|}
+
+{| class="eoTable2 mw-collapsible mw-collapsed eql-build-ability-panel" style="width:100%; max-width:100%; margin:1rem 0; table-layout:fixed;"
+! style="text-align:left;" | <span class="mw-collapsible-toggle" title="Expand or collapse Magician AAs" style="display:block; float:none !important; width:100%; cursor:pointer; font-family:Georgia,'Times New Roman',serif; color:#d8b75c; font-size:1.25rem; font-weight:700; letter-spacing:0.04em;">Magician AAs</span>
+|-
+|
+<div style="display:block; width:100%; max-width:calc(100vw - 6rem); overflow-x:auto; overflow-y:hidden;">
+<div class="eql-build-ability-panel-content" style="display:block; min-width:0; max-width:100%;">
+{{#lsth:Alternate Advancement|Magician Class AAs}}
+</div>
+</div>
+|}
+
+{| class="eoTable2 mw-collapsible mw-collapsed eql-build-ability-panel" style="width:100%; max-width:100%; margin:1rem 0; table-layout:fixed;"
+! style="text-align:left;" | <span class="mw-collapsible-toggle" title="Expand or collapse Special AAs" style="display:block; float:none !important; width:100%; cursor:pointer; font-family:Georgia,'Times New Roman',serif; color:#d8b75c; font-size:1.25rem; font-weight:700; letter-spacing:0.04em;">Special AAs</span>
+|-
+|
+<div style="display:block; width:100%; max-width:calc(100vw - 6rem); overflow-x:auto; overflow-y:hidden;">
+<div class="eql-build-ability-panel-content" style="display:block; min-width:0; max-width:100%;">
+{{#lsth:Alternate Advancement|Special AAs}}
+</div>
+</div>
+|}
+
+= Important Synergies =
+
+Placeholder text.
+
+* Placeholder
+* Placeholder
+* Placeholder
+
+= Gear Priorities =
+
+Placeholder text.
+
+{| class="eoTable2"
+! Class
+! Priority
+! Notes
+|-
+| [[Beastlord]]
+| Placeholder
+| Placeholder
+|-
+| [[Enchanter]]
+| Placeholder
+| Placeholder
+|-
+| [[Magician]]
+| Placeholder
+| Placeholder
+|}
+
+For class-specific gear references, see:
+
+* [[:Category:Beastlord Equipment|Beastlord Equipment]]
+* [[:Category:Enchanter Equipment|Enchanter Equipment]]
+* [[:Category:Magician Equipment|Magician Equipment]]
+* [[Players:Gear|Gear Reference]]
+
+= Useful Quests and Items =
+
+Placeholder text.
+
+{| class="eoTable2"
+! Item / Quest
+! Class
+! Why It Matters
+|-
+| Placeholder
+| Placeholder
+| Placeholder
+|-
+| Placeholder
+| Placeholder
+| Placeholder
+|-
+| Placeholder
+| Placeholder
+| Placeholder
+|}
+
+Class-specific quest references:
+
+* [[Beastlord-Specific Quests|Beastlord-Specific Quests]]
+* [[Enchanter-Specific Quests|Enchanter-Specific Quests]]
+* [[Magician-Specific Quests|Magician-Specific Quests]]
+
+= See Also =
+
+* [[Class_Guides]]
+* [[Beastlord]]
+* [[Enchanter]]
+* [[Magician]]
+* [[Players:Gear|Gear Reference]]
+* [[Skills]]
+* [[Disciplines]]
+* [[Stances & Invocations]]
+* [[Alternate Advancement]]
+
+{{Navbox Classes}}
+
+[[Category:Beastlord Build]]
+
+[[Category:Enchanter Build]]
+
+[[Category:Magician Build]]
+
+[[Category:Build Guides]]

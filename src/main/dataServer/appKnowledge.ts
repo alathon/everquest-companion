@@ -24,7 +24,10 @@
 // world re-applies whatever it was last told at every attach, and a switch is one push rather than
 // a reconciliation.
 
+import { clientBuffDurations } from '../buffClientDurations'
+import { loadSpellDb } from '../data/spellDb'
 import { heldProcSpells } from '../itemLookup'
+import { spellTableNow } from '../resist/spellTable'
 import { getAlerts, getBuffTrustPrefs, getComboCorrections, getProgress, getRosterEdits } from '../store'
 import { getRespawnPrefs } from '../storeRespawn'
 import { activeCharId } from '../session'
@@ -46,13 +49,19 @@ export function readDefine<O extends DefineOp>(op: O): DefineParams<O> {
   switch (op) {
     case 'alerts.define':
       return { defs: getAlerts() } as unknown as DefineParams<O>
-    // The stored preference, plus the one fact the engine's proc gate needs that lives nowhere in
-    // the store: the combat effects of the items the latest inventory dump says are held (upstream
-    // issue #69). Derived here at push time so a re-read dump re-arms the gate on the next push
-    // (`loadInventoryNow`, `reloadInventory`) and nothing about a bag is ever persisted as trust.
+    // The stored preference, plus two facts the engine needs that live nowhere in the store: the
+    // combat effects of the items the latest inventory dump says are held (upstream issue #69), and
+    // the game's own duration formula of each catalog spell from the player's spells_us.txt
+    // (2026-12-05). Derived here at push time so a re-read dump re-arms the gate on the next push
+    // (`loadInventoryNow`, `reloadInventory`), a table read late reaches the engine through its own
+    // push (`onSpellTableLoaded`, index.ts), and nothing of either is ever persisted as trust.
     case 'buffTrust.define':
       return {
-        trust: { ...getBuffTrustPrefs(), procSpells: [...heldProcSpells(getProgress(activeCharId()).inventory ?? {})] }
+        trust: {
+          ...getBuffTrustPrefs(),
+          procSpells: [...heldProcSpells(getProgress(activeCharId()).inventory ?? {})],
+          clientDurations: clientBuffDurations(spellTableNow(), loadSpellDb().byKey.keys())
+        }
       } as unknown as DefineParams<O>
     case 'respawn.define':
       // THE WATCH LIST ALONE (2026-10-17): the kept typed numbers number no clock, so the fold has no

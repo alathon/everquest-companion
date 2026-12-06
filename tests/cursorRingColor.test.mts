@@ -129,7 +129,8 @@ test('the colour rides the existing ring blob, defaulted field by field like eve
     trail: 'off',
     trailLength: 5,
     imageDataUrl: '',
-    drawing: { n: 16, cells: new Array(256).fill('') }
+    drawing: { n: 16, cells: new Array(256).fill('') },
+    movesPerSecond: 60
   })
   assert.deepEqual(normalizeCursorRing({ enabled: true, sizePx: 60, thicknessPx: 5, colorHex: '#00E5FF' }), {
     enabled: true,
@@ -146,7 +147,8 @@ test('the colour rides the existing ring blob, defaulted field by field like eve
     trail: 'off',
     trailLength: 5,
     imageDataUrl: '',
-    drawing: { n: 16, cells: new Array(256).fill('') }
+    drawing: { n: 16, cells: new Array(256).fill('') },
+    movesPerSecond: 60
   })
   // A bad colour never costs the user the rest of their settings.
   assert.equal(normalizeCursorRing({ sizePx: 120, colorHex: 'chartreuse' }).sizePx, 120)

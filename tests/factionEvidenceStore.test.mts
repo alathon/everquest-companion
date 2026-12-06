@@ -6,7 +6,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { FactionEvidenceReport } from '../src/shared/factionLog'
-import { createFactionEvidenceStore } from '../src/renderer/src/features/factions/factionEvidenceStore'
+import { createFactionEvidenceStore, movesEvidence } from '../src/renderer/src/features/factions/factionEvidenceStore'
 
 function report(rows: number): FactionEvidenceReport {
   return { rows: Array.from({ length: rows }, (_, i) => ({ name: `F${String(i)}` })), complete: true } as unknown as FactionEvidenceReport
@@ -125,4 +125,11 @@ test('each recent window keeps its own report', async () => {
   assert.equal(h.store.current(120)?.rows.length, 5)
   a()
   b()
+})
+
+test('the live nudge is the faction log cursor or a world change, not every module that moves', () => {
+  assert.equal(movesEvidence({ moduleId: 'factionLog', seq: 9 }), true)
+  assert.equal(movesEvidence({ moduleId: '*', seq: -1 }), true)
+  assert.equal(movesEvidence({ moduleId: 'loot', seq: 9 }), false)
+  assert.equal(movesEvidence({ moduleId: 'combat', seq: 9 }), false)
 })

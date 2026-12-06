@@ -171,7 +171,7 @@
     "wikiFix": "Add a Checklist section for the Bone Chips start, the Dwarf Bones kill and the turn-in, and check the spelling of the faction names KazonStormhammer and MinersGuild249."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "b1ce3aa515ad",
   "signals": [
     "uncoveredHandIn",
@@ -182,9 +182,7 @@
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "item \"Spook the Dead\": not in our data",
-      "faction \"KazonStormhammer\": not in our data",
-      "faction \"MinersGuild249\": not in our data"
+      "item \"Spook the Dead\": not in our data"
     ]
   },
   "verdict": "override",

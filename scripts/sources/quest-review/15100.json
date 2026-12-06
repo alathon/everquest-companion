@@ -3,7 +3,7 @@
   "models": [
     "haiku"
   ],
-  "note": "The fire goblin source reads 'fire goblin (others?)', so the list of goblins that drop the skin is not settled. The scroll of Elemental Armor has no source on the page. The faction names are written 'TempleofSolusekRo' and 'ShadowedMen' with no spaces and no links; elsewhere on the wiki they read 'Temple of Solusek Ro' and 'Shadowed Men'.",
+  "note": "The fire goblin source ends in '(others?)': other mobs that drop the skin are not named Frost Goblin Skin has two sources, An Elite Goblin Guard or an ice goblin veteran; the step names the first No source is stated for the scroll of Elemental Armor The bracketed '[Hand in the items]' line names no NPC; Joyce is taken from her dialogue Faction receipt lines name TempleofSolusekRo and ShadowedMen unlinked and unspaced; they are tied to the hand-in",
   "override": {
     "handIns": [
       {
@@ -21,6 +21,36 @@
     ],
     "steps": [
       {
+        "id": "98b94690",
+        "kind": "talk",
+        "npc": "Joyce",
+        "order": 0,
+        "part": "Walkthrough",
+        "say": "Hail, Joyce",
+        "text": "Say Hail to Joyce",
+        "zone": "Temple of Solusek Ro"
+      },
+      {
+        "id": "283b693e",
+        "kind": "talk",
+        "npc": "Joyce",
+        "order": 1,
+        "part": "Walkthrough",
+        "say": "What Robe of the Elements?",
+        "text": "Ask Joyce about the Robe of the Elements",
+        "zone": "Temple of Solusek Ro"
+      },
+      {
+        "id": "89f6c3b5",
+        "kind": "talk",
+        "npc": "Joyce",
+        "order": 2,
+        "part": "Walkthrough",
+        "say": "I am interested in the robe.",
+        "text": "Say you are interested in the robe to Joyce",
+        "zone": "Temple of Solusek Ro"
+      },
+      {
         "id": "b39def4f",
         "kind": "get",
         "needs": [
@@ -29,12 +59,12 @@
           }
         ],
         "npc": "fire goblin",
-        "order": 0,
+        "order": 3,
         "text": "Fire Goblin Skin (fire goblin (others?) in Solusek's Eye)",
         "zone": "Solusek's Eye"
       },
       {
-        "id": "6dbf96b4",
+        "id": "1db9a23c",
         "kind": "get",
         "needs": [
           {
@@ -42,12 +72,12 @@
           }
         ],
         "npc": "An Elite Goblin Guard",
-        "order": 1,
-        "text": "Frost Goblin Skin (An Elite Goblin Guard in Permafrost)",
+        "order": 4,
+        "text": "Frost Goblin Skin (An Elite Goblin Guard or an ice goblin veteran in Permafrost)",
         "zone": "Permafrost"
       },
       {
-        "id": "767971bc",
+        "id": "39d94a1e",
         "kind": "get",
         "needs": [
           {
@@ -55,22 +85,22 @@
           }
         ],
         "npc": "A Faerie Guard",
-        "order": 2,
+        "order": 5,
         "part": "Walkthrough",
-        "text": "Twice-Woven Cloak from A Faerie Guard in Lesser Faydark",
+        "text": "Obtain a Twice-Woven Cloak",
         "zone": "Lesser Faydark"
       },
       {
-        "id": "28a33a9c",
-        "kind": "other",
+        "id": "227421d6",
+        "kind": "get",
         "needs": [
           {
             "item": "Elemental Armor"
           }
         ],
-        "order": 3,
+        "order": 6,
         "part": "Walkthrough",
-        "text": "A scroll of Elemental Armor (no source given)"
+        "text": "Obtain a scroll of Elemental Armor"
       },
       {
         "factions": [
@@ -97,20 +127,20 @@
             "item": "Elemental Armor"
           }
         ],
-        "id": "fc1ca204",
+        "id": "74071fa1",
         "kind": "give",
         "npc": "Joyce",
-        "order": 4,
+        "order": 7,
         "part": "Walkthrough",
         "receives": [
           "Robe of the Elements"
         ],
-        "text": "Hand Joyce the Fire Goblin Skin, Frost Goblin Skin, Twice-Woven Cloak and a scroll of Elemental Armor to receive the Robe of the Elements"
+        "text": "Hand the four items to Joyce"
       }
     ]
   },
   "page": "Robe of the Elements Quest",
-  "pageRev": 172295,
+  "pageRev": 201862,
   "pageid": 15100,
   "reading": {
     "factionGates": [],
@@ -129,14 +159,40 @@
       }
     ],
     "page": "Robe of the Elements Quest",
-    "pageRev": 172295,
+    "pageRev": 201862,
     "prereqQuests": [],
     "problems": [
-      "The fire goblin source reads 'fire goblin (others?)', so the list of goblins that drop the skin is not settled.",
-      "The scroll of Elemental Armor has no source on the page.",
-      "The faction names are written 'TempleofSolusekRo' and 'ShadowedMen' with no spaces and no links; elsewhere on the wiki they read 'Temple of Solusek Ro' and 'Shadowed Men'."
+      "The fire goblin source ends in '(others?)': other mobs that drop the skin are not named",
+      "Frost Goblin Skin has two sources, An Elite Goblin Guard or an ice goblin veteran; the step names the first",
+      "No source is stated for the scroll of Elemental Armor",
+      "The bracketed '[Hand in the items]' line names no NPC; Joyce is taken from her dialogue",
+      "Faction receipt lines name TempleofSolusekRo and ShadowedMen unlinked and unspaced; they are tied to the hand-in"
     ],
     "steps": [
+      {
+        "kind": "talk",
+        "npc": "Joyce",
+        "part": "Walkthrough",
+        "say": "Hail, Joyce",
+        "text": "Say Hail to Joyce",
+        "zone": "Temple of Solusek Ro"
+      },
+      {
+        "kind": "talk",
+        "npc": "Joyce",
+        "part": "Walkthrough",
+        "say": "What Robe of the Elements?",
+        "text": "Ask Joyce about the Robe of the Elements",
+        "zone": "Temple of Solusek Ro"
+      },
+      {
+        "kind": "talk",
+        "npc": "Joyce",
+        "part": "Walkthrough",
+        "say": "I am interested in the robe.",
+        "text": "Say you are interested in the robe to Joyce",
+        "zone": "Temple of Solusek Ro"
+      },
       {
         "kind": "get",
         "needs": [
@@ -146,7 +202,7 @@
         ],
         "npc": "fire goblin",
         "part": "Walkthrough",
-        "text": "Fire Goblin Skin from a fire goblin in Solusek's Eye (others?)",
+        "text": "Obtain Fire Goblin Skin",
         "zone": "Solusek's Eye"
       },
       {
@@ -158,7 +214,7 @@
         ],
         "npc": "An Elite Goblin Guard",
         "part": "Walkthrough",
-        "text": "Frost Goblin Skin from An Elite Goblin Guard in Permafrost",
+        "text": "Obtain Frost Goblin Skin from An Elite Goblin Guard or an ice goblin veteran",
         "zone": "Permafrost"
       },
       {
@@ -170,18 +226,18 @@
         ],
         "npc": "A Faerie Guard",
         "part": "Walkthrough",
-        "text": "Twice-Woven Cloak from A Faerie Guard in Lesser Faydark",
+        "text": "Obtain a Twice-Woven Cloak",
         "zone": "Lesser Faydark"
       },
       {
-        "kind": "other",
+        "kind": "get",
         "needs": [
           {
             "item": "Elemental Armor"
           }
         ],
         "part": "Walkthrough",
-        "text": "A scroll of Elemental Armor (no source given)"
+        "text": "Obtain a scroll of Elemental Armor"
       },
       {
         "factions": [
@@ -214,28 +270,27 @@
         "receives": [
           "Robe of the Elements"
         ],
-        "text": "Hand Joyce the Fire Goblin Skin, Frost Goblin Skin, Twice-Woven Cloak and a scroll of Elemental Armor to receive the Robe of the Elements"
+        "text": "Hand the four items to Joyce"
       }
     ],
-    "wikiFix": "Name the scroll's source, and write the two faction names as they read elsewhere on the wiki."
+    "wikiFix": "Give the scroll of Elemental Armor a source in its checklist line, and link the faction names in the receipt lines."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
-  "rulesHash": "b59f3726b021",
+  "reviewedAt": "2026-12-05",
+  "rulesHash": "8c5c87dde70e",
   "signals": [
     "proseSteps",
     "unaccountedItems",
-    "getNeverHandedIn"
+    "getNeverHandedIn",
+    "pageChanged"
   ],
   "validation": {
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "item \"Elemental Armor\": not in our data",
-      "faction \"TempleofSolusekRo\": not in our data",
-      "faction \"ShadowedMen\": not in our data"
+      "item \"Elemental Armor\": not in our data"
     ]
   },
   "verdict": "override",
-  "wikiFix": "Name the scroll's source, and write the two faction names as they read elsewhere on the wiki."
+  "wikiFix": "Give the scroll of Elemental Armor a source in its checklist line, and link the faction names in the receipt lines."
 }

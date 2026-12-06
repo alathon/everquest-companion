@@ -141,11 +141,12 @@
     "wikiFix": "Use one name for the scrapyard operator, and add a Checklist section: the Daily Log hand-in, two Scrap Metal kills, and the Scrap Metal hand-in."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-02",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "946c7708828e",
   "validation": {
     "ok": true,
-    "unmatched": []
+    "unmatched": [],
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Use one name for the scrapyard operator, and add a Checklist section: the Daily Log hand-in, two Scrap Metal kills, and the Scrap Metal hand-in."

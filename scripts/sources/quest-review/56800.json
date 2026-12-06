@@ -319,7 +319,10 @@
     "wikiFix": "Fill the blank names in 'create the .' and 'Receive .' with Testament of Vanear, and give Moodoro one location."
   },
   "reason": "contradiction",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: drops the rule step craft (\"Combine page 30 and 34 in the book to get the Testament of V\")"
+  ],
   "rulesHash": "ceadd0af7a13",
   "signals": [
     "uncoveredHandIn",

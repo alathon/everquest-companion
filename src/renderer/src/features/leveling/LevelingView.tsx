@@ -8,7 +8,7 @@ import { aaPace, type AaPace } from '@shared/aaPace'
 import { useStatedLevel } from './useStatedLevel'
 import { useModule } from '../../lib/useModule'
 import { LogReadInline } from '../../components/LogReadInline'
-import { peakLevel, swapCount, type LevelSegment } from './levelSeries'
+import { breakCounts, peakLevel, type LevelBreaks, type LevelSegment } from './levelSeries'
 // Every fold over the `leveling` snapshot — see that file's header for why they left this one.
 import { useLevelingSeries } from './useLevelingSeries'
 import { AreaChart, LevelStepChart, SWAP_COLOR, ZoneLegendStrip, type ChartChrome } from './levelCharts'
@@ -112,6 +112,14 @@ const AaOverTimePanel = memo(function AaOverTimePanel({
  * where it stopped stating them. The class-swap clause is unchanged and still appears only when
  * this character has one.
  */
+/** The dashed break's clause: a class swap keeps its level, a reincarnation resets to 1. '' with neither. */
+function breakCaption({ swaps, reincarnations }: LevelBreaks): string {
+  const swap = swaps > 0 ? 'a class swap - the level is re-reported for the new loadout, not lost' : ''
+  const reset = reincarnations > 0 ? 'a reincarnation - back to level 1' : ''
+  if (swap === '' && reset === '') return ''
+  return `, and a dashed break is ${swap !== '' && reset !== '' ? `${swap}, or ${reset}` : swap + reset}`
+}
+
 const LevelOverTimePanel = memo(function LevelOverTimePanel({
   segments,
   curve,
@@ -127,7 +135,7 @@ const LevelOverTimePanel = memo(function LevelOverTimePanel({
   curve: LevelCurve
   /** dings in the WHOLE series — it decides whether this character has a curve at all. */
   levelCount: number
-  swaps: number
+  swaps: LevelBreaks
   /** Context for the hover readout only ("AA gained by then") — nothing is drawn from it. */
   aaPoints: AaPoint[]
   chrome: ChartChrome
@@ -142,7 +150,7 @@ const LevelOverTimePanel = memo(function LevelOverTimePanel({
       <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }} gutterBottom>
         the curve is your last level-up plus every percentage the game has stated since; a{' '}
         <Box component="span" sx={{ color: SWAP_COLOR }}>shaded span</Box> is experience the log did not state
-        {swaps > 0 ? ', and a dashed break is a class swap - the level is re-reported for the new loadout, not lost' : ''}
+        {breakCaption(swaps)}
       </Typography>
       <LevelStepChart segments={segments} curve={curve} color="#d9b25f" aaPoints={aaPoints} chrome={chrome} />
       <ZoneLegendStrip legend={legend} fmtDuration={fmtDelta} />
@@ -364,7 +372,7 @@ function ChartsColumn(p: {
   aaPoints: AaPoint[]
   aaEarned: number
   levelCount: number
-  swaps: number
+  swaps: LevelBreaks
   slice: Timeslice
   available: SliceId[]
   onPick: (id: SliceId) => void
@@ -519,7 +527,7 @@ export default function LevelingView({
   // exactly the question that series answers.
   const currentLevel = stated.level
   const peak = peakLevel(sortedLevels)
-  const swaps = swapCount(levelSegments)
+  const swaps = useMemo(() => breakCounts(levelSegments), [levelSegments])
 
   // The purchases list itself moved into AaLedgerPanel, which regroups the same deduped
   // (ability, rank) purchases into per-ability LADDERS (src/shared/aaLedger.ts) — the model

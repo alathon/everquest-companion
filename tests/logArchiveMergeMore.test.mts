@@ -527,3 +527,11 @@ test('progression: the guide columns join, kill names remapped into one table; a
   assert.deepEqual(both?.killName, [0, 1, 0, 1])
   assert.equal(mergeProgression(progression({}), progression({}))?.killName, undefined)
 })
+
+test("progression: the con level per kill (R3, 2026-12-05) joins when either side has it, -1 for the side folded before it", () => {
+  const older = progression({ killTs: [1, 2], killZone: [-1, -1], killCredit: [0, 0], killName: [0, 0], killExpPct: [1, 1], killExpFlag: [0, 0], killNames: ['a rat'] })
+  const newer = progression({ killTs: [10], killZone: [-1], killCredit: [0], killName: [0], killExpPct: [2], killExpFlag: [0], killNames: ['a rat'], killConLevel: [25] })
+  assert.deepEqual(mergeProgression(older, newer)?.killConLevel, [-1, -1, 25])
+  assert.deepEqual(mergeProgression(newer, older)?.killConLevel, [25, -1, -1])
+  assert.equal(mergeProgression(older, older)?.killConLevel, undefined, 'neither side has it: no column')
+})

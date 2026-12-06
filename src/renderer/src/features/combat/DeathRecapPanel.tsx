@@ -6,6 +6,7 @@ import { Box, Stack, Typography } from '@mui/material'
 import { Bar, KIND_COLOR } from './combatShared'
 import { formatNum as fmt } from '../../lib/formatRate'
 import { formatTime } from '../../lib/formatDate'
+import { SpellName } from '../../lib/SpellName'
 import { summarizeDeaths, type DeathRecapSummary } from '@shared/deathRecap'
 import type { DeathRecap } from '@shared/combat'
 
@@ -54,7 +55,16 @@ function OneDeath({ d }: { d: DeathRecapSummary }): React.JSX.Element {
           key={`${h.source}|${h.spell ?? ''}`}
           color={HEAL_COLOR}
           pct={d.healed > 0 ? (h.total / d.healed) * 100 : 0}
-          name={h.spell ? `${h.source} · ${h.spell}` : h.source}
+          name={
+            h.spell ? (
+              <>
+                {`${h.source} · `}
+                <SpellName name={h.spell} testId="death-recap-heal-spell" />
+              </>
+            ) : (
+              h.source
+            )
+          }
           right={`${fmt(h.total)} (${h.count})`}
         />
       ))}

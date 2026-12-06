@@ -172,6 +172,8 @@ export type Banner =
   | 'card'
   /** The catch-up bar: the log is being read and a measurement exists. */
   | 'bar'
+  /** The same bar with no measurement yet: the log is being read (starting, connecting, opening). */
+  | 'reading'
   /** The status band: what the app is waiting on, what to try, and Try again where it can act. */
   | 'band'
   /** The band with the report's notes only: the read is fine and there is something to add. */
@@ -186,13 +188,19 @@ export type Banner =
  *
  * THE CARD WINS WHATEVER THE WAIT, so a fresh install with a quarantined engine and no character
  * picked still gets it. `report` is null before a window's first answer: nothing but the card.
+ *
+ * A READ UNDER WAY IS NEVER SILENT (owner, 2026-12-05: "there was ZERO indication something was
+ * loading still"). Before that, nothing was drawn until the engine's first measurement or the 15 s
+ * slow clock, whichever came first. `underWay` is `logReadWords.ts logReadUnderWay(report)`, handed
+ * in because this file imports nothing but types.
  */
-export function bannerFor(report: LogReadReport | null, say: EngineLaunchSay, hasReadout: boolean): Banner {
+export function bannerFor(report: LogReadReport | null, say: EngineLaunchSay, hasReadout: boolean, underWay: boolean): Banner {
   if (say.fault !== null) return 'card'
   if (report === null) return 'none'
   // Only a read that is running draws the bar: a read that stopped may still hold a measurement.
   if ((report.wait === 'reading' || report.wait === 'finishing') && hasReadout) return 'bar'
   if (report.show) return 'band'
+  if (underWay) return 'reading'
   return report.wait === 'ok' && report.notes.length > 0 ? 'notes' : 'none'
 }
 

@@ -238,6 +238,7 @@ function FactionRow({
       <TableRow
         hover
         data-testid={`factions-row-${String(row.id)}`}
+        data-open={expanded ? 'true' : 'false'}
         onClick={() => {
           onToggle(row.id)
         }}

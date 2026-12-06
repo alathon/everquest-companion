@@ -1227,6 +1227,9 @@
   },
   "reason": "contradiction",
   "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Loot the Enchanted Jars from Oobnopterbevny Biddil\": kind loot against the rules' kill"
+  ],
   "rulesHash": "952dc518223e",
   "signals": [
     "proseSteps",

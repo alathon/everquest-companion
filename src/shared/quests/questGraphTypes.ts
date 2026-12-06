@@ -2,6 +2,7 @@
 // Types only; the builder is questGraph.ts, the geometry questLayout.ts.
 
 import type { QuestEntry } from '../types'
+import type { QuestKillSources } from './questKillSources'
 import type {
   QuestCon,
   QuestDetailIndex,
@@ -21,7 +22,7 @@ export type QuestNodeKind = 'hand' | 'kill' | 'item' | 'gate' | 'quest' | 'coin'
 export type QuestNodeState = 'done' | 'held' | 'met' | 'ready' | 'todo'
 
 /** Why a node is not todo: a tick, a logged hand-in, a held count, a standing, a done parent, or (ready) its kids. */
-export type QuestNodeWhy = 'tick' | 'handIn' | 'held' | 'standing' | 'parent' | 'kids'
+export type QuestNodeWhy = 'tick' | 'handIn' | 'read' | 'talk' | 'held' | 'standing' | 'parent' | 'kids' | 'kill' | 'corpse' | 'loot'
 
 /** A step's standing change on a graph node: the data's (`QuestStepFaction`), or `from: 'log'` for a
  *  catalog hit this player's logged hand-in tied to the step (questLogHits.ts). */
@@ -31,19 +32,30 @@ export type QuestNodeFaction = Omit<QuestStepFaction, 'from'> & { from?: QuestSt
 export interface QuestNodeEvidence {
   ts?: number
   npc?: string
-  /** a loot's mob, or 'inventory' / 'loot' for a held count, or 'faction' for a standing */
+  /** a loot's mob, or 'inventory' / 'loot' for a held count, or 'faction' for a standing, or 'you' / 'pet' for a kill's blow */
   source?: string
   zone?: string
   count?: number
   standing?: string
-  /** a held parent's item that covers this step (source 'held') */
+  /** a held parent's item that covers this step (source 'held'); a kill's: the item looted from the corpse; a read
+   *  step's item (why 'read'); a kill for its loot (why 'loot'): the drops held, "X and Y" (a trigger kill's: with the
+   *  NPC it spawns that drops them in `npc`, and how many in `count`) */
   item?: string
+  /** a talk (why 'talk'): what the NPC said back, its line in the log (questTalk.ts) */
+  reply?: string
   /** a hand-in: the faction lines its trade printed (turnins.rs `factions`) */
   factions?: readonly QuestLogFaction[]
   /** a gate: the export's raw points (the word in `standing` is an estimate from them, source 'faction') */
   points?: number
-  /** a gate: the player's newest /con of the NPC the gate is for (source 'con' when it decided the state) */
+  /** a gate: the player's newest /con of the NPC the gate is for (set only when it decided the state, source 'con') */
   con?: QuestCon
+  /** a gate: a /con of its NPC set aside, taken before the log last showed the faction move (questFactionCon.ts) */
+  oldCon?: QuestCon
+  /** a kill for an item, still to do: the log's kill ('kill': `source` says you or pet) or corpse loot ('corpse') that
+   *  was seen without the item (questState.ts `questKillWants`, owner 2026-12-06) */
+  killedBy?: 'kill' | 'corpse'
+  /** a kill for an item, still to do: the items it is for, not yet had, "X and Y" */
+  wants?: string
 }
 
 /** How a leaf item is got where the node's zone came from. */
@@ -93,6 +105,15 @@ export interface QuestGraphNode {
   yields?: string[]
   /** held count of each of `yields`, parallel to it */
   yieldsHave?: number[]
+  /** combined mode ("One step per source"): the keys of the item nodes split mode draws apart; their ticks are this
+   *  node's too, read as all of them and written to each (questYieldSplit.ts, questProgressStore.ts `nodeTickOf`) */
+  tickWith?: string[]
+  /** split mode: an item's own node, cut from the step node with this key (questYieldSplit.ts) */
+  splitOf?: string
+  /** split mode: the step node whose items were drawn apart, those nodes' keys (questYieldSplit.ts) */
+  splitInto?: string[]
+  /** a kill yielding one item: the mobs that drop it, the page's own first, capped (questKillSources.ts) */
+  sources?: QuestKillSources
   /** the standing changes the step causes (plan D20): marks via questMarks.ts; a catalog hit this
    *  player's log tied to the step is added with `from: 'log'` (questLogHits.ts) */
   factions?: QuestNodeFaction[]
@@ -106,6 +127,9 @@ export interface QuestGraphNode {
   spawns?: string[]
   /** keys of the steps that spawn this step's NPC: it is not ready until they are done (questSpawn.ts) */
   spawnedBy?: string[]
+  /** a talk that starts sub-quests (questSubQuest.ts `startedSubQuests`): their pages; it is heard when each one's
+   *  start talk is (questTalk.ts) */
+  starts?: string[]
   /** the quest step this node was built from (page + id), for the side card */
   step?: { page: string; id: string }
   optional?: boolean
@@ -172,6 +196,8 @@ export interface QuestGraph {
    * depth: a tick made while a recipe was open is no Old step once it is folded.
    */
   recipeTicks?: ReadonlySet<string>
+  /** steps yielding several items that the "One step per source" switch draws as one node or one per item */
+  combinable: number
 }
 
 export interface QuestGraphOptions {
@@ -181,6 +207,8 @@ export interface QuestGraphOptions {
   fanOut?: number
   /** the held / hand-in key for an item name; pass the renderer's `itemCountKey` (the default matches it) */
   countKey?: (name: string) => string
+  /** one node for a step's several items (the "One step per source" switch, owner 2026-12-06); default one per item */
+  combineYields?: boolean
 }
 
 export interface QuestGraphInput {

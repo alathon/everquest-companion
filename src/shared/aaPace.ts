@@ -38,6 +38,8 @@
 
 import type { AAEvent, AAPotionEvent, LevelingSnap, ProgressionSnap } from './types'
 import { offlineMsIn, wallMs, type RangeStats } from './progressionStats'
+import { unspentAaPoints } from './aa'
+import { AA_POINT_CAP } from './aaPointsWarn'
 
 /**
  * Completions one bottle pays double for.
@@ -146,11 +148,19 @@ export interface AaPace {
   /** the next completion, or the reason there is no estimate. INFERRED. */
   eta: AaEta
   potion: AaPotionState
+  /**
+   * The unspent pool stood at the AA point cap (50) at the window's end: the game pays no ability
+   * point until some are spent, so a window with no completion reads "At AA cap", not 0.00 AA/hr,
+   * and no next AA is projected (owner, 2026-12-06: "too much text, change it to 'At AA cap'").
+   * MEASURED: the last gain line's "You now have N" less the spends after it (`unspentAaPoints`).
+   */
+  atCap: boolean
 }
 
 export interface AaPaceArgs {
-  /** the uncapped AA history — gains and quaffs (`leveling` module). */
-  leveling: Pick<LevelingSnap, 'aaGains' | 'aaPotions'>
+  /** the uncapped AA history — gains, quaffs and spends (`leveling` module); without spends the
+   *  pool is the last gain line's own count. */
+  leveling: Pick<LevelingSnap, 'aaGains' | 'aaPotions'> & Partial<Pick<LevelingSnap, 'aaSpends'>>
   /** the capped analytics series — read ONLY for its clock and its derived logouts. */
   prog: ProgressionSnap
   /** the window's stats, already computed — the same object the levels rate came from. */
@@ -241,6 +251,13 @@ export function aaEta(
   }
 }
 
+/** The unspent pool was at the AA point cap at `t`: the gains and spends up to it (`unspentAaPoints`). */
+export function aaAtCapAt(leveling: AaPaceArgs['leveling'], t: number): boolean {
+  const gains = leveling.aaGains.filter((g) => g.ts <= t)
+  const pool = unspentAaPoints(gains, (leveling.aaSpends ?? []).filter((s) => s.ts <= t))
+  return pool !== null && pool >= AA_POINT_CAP
+}
+
 /**
  * The whole AA pace answer. Adds NO sweep of its own: the window's counts come from the
  * `RangeStats` the caller already computed, and the ETA and the charges read the uncapped AA
@@ -260,6 +277,7 @@ export function aaPace(args: AaPaceArgs): AaPace {
     perHourWall: window.aaPerHourWall,
     pointsPerHourWall: window.aaPointsPerHourWall,
     eta: aaEta(window, lastGainTs, prog, prog.lastTs),
-    potion: aaPotionState(gains, leveling.aaPotions)
+    potion: aaPotionState(gains, leveling.aaPotions),
+    atCap: aaAtCapAt(leveling, window.t1)
   }
 }

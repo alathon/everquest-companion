@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-03T09:04:30.428Z",
+  "scrapedAt": "2026-12-06T11:13:37.037Z",
   "source": "eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template + recentchanges delta (scripts/scrape-delta.mts)",
   "mobs": [
     {
@@ -713,6 +713,28 @@
         "The Feerrott",
         "Butcherblock Mountains"
       ]
+    },
+    {
+      "page": "A batling spiritchanneler",
+      "eraTag": "Velious",
+      "name": "a batling spiritchanneler",
+      "level": "18",
+      "zones": [
+        "The Warrens"
+      ],
+      "drops": [
+        "Bathide Wristband",
+        "Tiny Brass Shuriken",
+        "Tiny Brass Tonto"
+      ],
+      "loc": [
+        {
+          "ns": 408,
+          "ew": 153
+        }
+      ],
+      "outOfEra": true,
+      "image": "npc_a_batling_spiritchanneler.png"
     },
     {
       "page": "A Bear Cub",
@@ -14713,7 +14735,6 @@
         "-30"
       ],
       "image": "npc_a_faerie_guard.png",
-      "noImage": true,
       "class": "Ranger"
     },
     {
@@ -14728,7 +14749,6 @@
         "Twice-Woven Cloak",
         "Twice-Woven Silk",
         "Fairy Dust",
-        "Morning Dew",
         "Power of Earth"
       ],
       "loc": [
@@ -14760,9 +14780,9 @@
       "image": "npc_a_faerie_guard.png",
       "relatedQuests": [
         "Robe of the Elements Quest",
-        "Weeping Wand Quest"
+        "Weeping Wand Quest",
+        "Magician Epic Quest"
       ],
-      "noImage": true,
       "class": "Ranger"
     },
     {
@@ -15937,6 +15957,24 @@
       "image": "a_fiery_watcher.png",
       "noImage": true,
       "class": "Warrior"
+    },
+    {
+      "page": "A filthy rat",
+      "eraTag": "Velious",
+      "name": "a filthy rat",
+      "level": "9",
+      "zones": [
+        "The Warrens"
+      ],
+      "drops": [
+        "Rat Ears",
+        "Rat Eye",
+        "Rat Meat",
+        "Rat Whiskers"
+      ],
+      "outOfEra": true,
+      "image": "npc_a_filthy_rat.png",
+      "noImage": true
     },
     {
       "page": "A Fire Beetle",
@@ -23924,7 +23962,6 @@
         "Cindl's Polar Bear Collection",
         "Leatherfoot Raiders"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -35403,6 +35440,20 @@
       "class": "Wizard"
     },
     {
+      "page": "A kobold champion",
+      "eraTag": "Classic",
+      "name": "NPC Name",
+      "zones": [
+        "Zone_name"
+      ],
+      "drops": [
+        "None"
+      ],
+      "image": "npc_name.png",
+      "noImage": true,
+      "class": "Warrior Cleric Paladin Ranger Shadow Knight Druid Monk Bard Rogue Shaman Necromancer Wizard Magician Enchanter Beastlord Berserker"
+    },
+    {
       "page": "A Kobold Fisherman",
       "eraTag": "Classic",
       "name": "a kobold fisherman",
@@ -35600,6 +35651,38 @@
       "class": "Shadow Knight"
     },
     {
+      "page": "A kobold master blacksmith",
+      "eraTag": "Velious",
+      "name": "a kobold master blacksmith",
+      "level": "12",
+      "zones": [
+        "The Warrens"
+      ],
+      "drops": [
+        "Tarnished Warhammer"
+      ],
+      "loc": [
+        {
+          "ns": 574,
+          "ew": -625
+        }
+      ],
+      "outOfEra": true,
+      "factions": [
+        "Clan Kolbok",
+        "Heretics",
+        "High Guard of Erudin",
+        "Kerra Isle"
+      ],
+      "factionAmounts": [
+        "-4",
+        "5",
+        "+",
+        "+"
+      ],
+      "image": "npc_a_kobold_master_blacksmith.png"
+    },
+    {
       "page": "A Kobold Missionary",
       "name": "a kobold missionary",
       "level": "26",
@@ -35632,6 +35715,20 @@
         "Quellious Symbol Quests"
       ],
       "class": "Shaman"
+    },
+    {
+      "page": "A kobold noble",
+      "eraTag": "Classic",
+      "name": "NPC Name",
+      "zones": [
+        "Zone_name"
+      ],
+      "drops": [
+        "None"
+      ],
+      "image": "npc_name.png",
+      "noImage": true,
+      "class": "Warrior Cleric Paladin Ranger Shadow Knight Druid Monk Bard Rogue Shaman Necromancer Wizard Magician Enchanter Beastlord Berserker"
     },
     {
       "page": "A Kobold Outcast",
@@ -35730,6 +35827,19 @@
       "image": "npc_a_kobold_pit_fighter.png",
       "noImage": true,
       "class": "Monk"
+    },
+    {
+      "page": "A kobold priest",
+      "eraTag": "Classic",
+      "name": "NPC Name",
+      "zones": [
+        "Nagafen's Lair"
+      ],
+      "drops": [
+        "None"
+      ],
+      "image": "npc_kobold_priest.png",
+      "class": "Cleric"
     },
     {
       "page": "A kobold prisoner",
@@ -36850,6 +36960,20 @@
       "image": "npc_a_large_dire_wolf.png",
       "noImage": true,
       "class": "Warrior"
+    },
+    {
+      "page": "A large field rat",
+      "eraTag": "Classic",
+      "name": "NPC Name",
+      "zones": [
+        "Zone_name"
+      ],
+      "drops": [
+        "None"
+      ],
+      "image": "npc_name.png",
+      "noImage": true,
+      "class": "Warrior Cleric Paladin Ranger Shadow Knight Druid Monk Bard Rogue Shaman Necromancer Wizard Magician Enchanter Beastlord Berserker"
     },
     {
       "page": "A large fruit bat",
@@ -41019,6 +41143,28 @@
       "class": "Shaman"
     },
     {
+      "page": "A mischievous batling",
+      "eraTag": "Velious",
+      "name": "a mischievous batling",
+      "level": "15-17",
+      "zones": [
+        "The Warrens"
+      ],
+      "drops": [
+        "Silver Ring",
+        "Tiny Brass Shuriken",
+        "Tiny Brass Tonto"
+      ],
+      "loc": [
+        {
+          "ns": 311,
+          "ew": 25
+        }
+      ],
+      "outOfEra": true,
+      "image": "npc_a_mischievous_batling.png"
+    },
+    {
       "page": "A miserable slave",
       "eraTag": "Chardok Revamp",
       "name": "a miserable slave",
@@ -41329,7 +41475,8 @@
       "image": "?",
       "commonDrops": [
         "Amanita Phalloide",
-        "Bloodstone"
+        "Bloodstone",
+        "Carnelian"
       ],
       "noImage": true
     },
@@ -42664,6 +42811,20 @@
       "image": "npc_a_nok_ghoul_wizard.png",
       "noImage": true,
       "class": "Wizard"
+    },
+    {
+      "page": "A noxious spider",
+      "eraTag": "Classic",
+      "name": "NPC Name",
+      "zones": [
+        "Zone_name"
+      ],
+      "drops": [
+        "None"
+      ],
+      "image": "npc_name.png",
+      "noImage": true,
+      "class": "Warrior Cleric Paladin Ranger Shadow Knight Druid Monk Bard Rogue Shaman Necromancer Wizard Magician Enchanter Beastlord Berserker"
     },
     {
       "page": "A one-eyed gnoll",
@@ -58872,6 +59033,20 @@
       "class": "Magician"
     },
     {
+      "page": "A stone spider",
+      "eraTag": "Classic",
+      "name": "NPC Name",
+      "zones": [
+        "Zone_name"
+      ],
+      "drops": [
+        "None"
+      ],
+      "image": "npc_name.png",
+      "noImage": true,
+      "class": "Warrior Cleric Paladin Ranger Shadow Knight Druid Monk Bard Rogue Shaman Necromancer Wizard Magician Enchanter Beastlord Berserker"
+    },
+    {
       "page": "A stonegazer cockatrice",
       "eraTag": "Kunark",
       "name": "a stonegazer cockatrice",
@@ -60162,7 +60337,8 @@
         "Steel Knuckles",
         "Fine Steel Long Sword",
         "Fine Steel Morning Star",
-        "Amber"
+        "Amber",
+        "Ringmail Coat"
       ],
       "noImage": true,
       "class": "Cleric"
@@ -60260,7 +60436,8 @@
         "Ringmail Cape",
         "Ringmail Pants",
         "Ringmail Boots",
-        "Steel Knuckles"
+        "Steel Knuckles",
+        "Ringmail Sleeves"
       ],
       "class": "Shadowknight"
     },
@@ -62145,7 +62322,9 @@
         "Grave Mold",
         "Amanita Phalloide",
         "Bronze Knuckles",
-        "Bronze Mace"
+        "Bronze Mace",
+        "Bronze Battle Axe",
+        "Bronze Long Sword"
       ],
       "noImage": true
     },
@@ -64897,7 +65076,8 @@
       "image": "npc_a_withering_skeleton.png",
       "commonDrops": [
         "Tarnished Sheer Blade",
-        "Rusty Shan`Tok"
+        "Rusty Shan`Tok",
+        "Tarnished Fer`Esh"
       ]
     },
     {
@@ -88887,6 +89067,10 @@
       "otherNames": [
         "Queen Bee",
         "Queen bee"
+      ],
+      "class": "Shadow Knight",
+      "raidZones": [
+        "Plane of Sky"
       ]
     },
     {
@@ -91051,7 +91235,6 @@
         "Iron Oxide",
         "Ice of Velious",
         "Power of Fire",
-        "Words of Dominion",
         "Jade Shard"
       ],
       "loc": [
@@ -91075,7 +91258,6 @@
       "relatedQuests": [
         "Magician Epic Quest"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -141950,6 +142132,20 @@
       "class": "Rogue"
     },
     {
+      "page": "Grendig",
+      "eraTag": "Classic",
+      "name": "NPC Name",
+      "zones": [
+        "Zone_name"
+      ],
+      "drops": [
+        "None"
+      ],
+      "image": "npc_name.png",
+      "noImage": true,
+      "class": "Warrior Cleric Paladin Ranger Shadow Knight Druid Monk Bard Rogue Shaman Necromancer Wizard Magician Enchanter Beastlord Berserker"
+    },
+    {
       "page": "Grendin Maze",
       "name": "Grendin Maze",
       "level": "9",
@@ -142840,7 +143036,6 @@
         }
       ],
       "image": "npc_grodl_ripclaw.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -165040,7 +165235,6 @@
         "10"
       ],
       "image": "huntmaster_furrgl.png",
-      "noImage": true,
       "class": "Ranger"
     },
     {
@@ -186604,7 +186798,6 @@
       "relatedQuests": [
         "Magician Epic Quest"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -208327,7 +208520,8 @@
       ],
       "drops": [
         "Withered Leather Gloves",
-        "Withered Leather Mask"
+        "Withered Leather Mask",
+        "Dulled Silver Paineel Earring"
       ],
       "loc": [
         {
@@ -222892,7 +223086,6 @@
         }
       ],
       "image": "npc_reckless_efreeti.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -229645,7 +229838,8 @@
       "drops": [
         "Piece of Rat Fur",
         "Rat Whiskers",
-        "Rat Foot"
+        "Rat Foot",
+        "Rat Eye"
       ],
       "loc": [
         {
@@ -251170,7 +251364,6 @@
         "Eastern Plains of Karana"
       ],
       "drops": [
-        "Fine Steel Scimitar",
         "Rain of Karana"
       ],
       "loc": [
@@ -251186,8 +251379,7 @@
       "image": "npc_tarbul_earthstrider.jpg",
       "relatedQuests": [
         "Magician Epic Quest"
-      ],
-      "class": "Warrior"
+      ]
     },
     {
       "page": "Targin the Rock",
@@ -274409,8 +274601,7 @@
       ],
       "drops": [
         "Cold Iron Boots",
-        "Bronze Naginata",
-        "Bronze Tachi",
+        "Cold Iron Vambraces",
         "Blood Crusted Two-Handed Sword"
       ],
       "loc": [
@@ -274426,12 +274617,11 @@
         "High Guard of Erudin"
       ],
       "factionAmounts": [
-        "-30",
+        "-5",
         "10",
         "10"
       ],
       "image": "npc_warlord_drrig.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -280011,7 +280201,8 @@
       "loc": [
         {
           "ns": -168,
-          "ew": -235
+          "ew": -235,
+          "z": -108
         }
       ],
       "factions": [
@@ -280028,8 +280219,7 @@
       "relatedQuests": [
         "Assist the Great Xelha",
         "Xelha's Cyclops Eye"
-      ],
-      "class": "GM Necromancer"
+      ]
     },
     {
       "page": "Xenevorash",

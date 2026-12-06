@@ -7,11 +7,13 @@
 import type { QuestEntry } from '../types'
 import type { QuestGraph, QuestGraphNode, QuestNodeMore, QuestNodeState } from './questGraphTypes'
 import type { QuestLayout } from './questLayout'
-import { splitTickKey } from './questProgressStore'
+import { questSourcesLine } from './questKillSources'
+import { questTickKey, splitTickKey } from './questProgressStore'
 import { shortTitle } from './questText'
 import { questHiddenByDefault } from './questWikiDeleted'
 import type { QuestDetailIndex, QuestItemIndex, QuestProgressState } from './types'
 
+/** Graph or List: the only views (the Wiki guide opens in the side panel, secondary; owner 2026-12-05). */
 export type QuestViewMode = 'graph' | 'list'
 
 /** Below this the graph is not offered (a phone); below the narrow width the list is the default. */
@@ -150,7 +152,9 @@ export function planDots(qs: readonly string[], plan: readonly string[] | undefi
  * folded recipe holds it (`recipeTicks`).
  */
 export function questOldSteps(progress: QuestProgressState, g: QuestGraph, pages: readonly string[]): string[] {
-  const standIns = new Set(g.nodes.flatMap((n) => n.alsoTicks ?? []))
+  // a combined node holds the ticks of the item nodes split mode draws (questYieldSplit.ts): none is an Old step
+  const combined = g.nodes.flatMap((n) => n.qs.flatMap((p) => (n.tickWith ?? []).map((k) => questTickKey(p, k))))
+  const standIns = new Set([...g.nodes.flatMap((n) => n.alsoTicks ?? []), ...combined])
   return Object.keys(progress.ticks).filter((tick) => {
     const { page, key } = splitTickKey(tick)
     if (page === undefined || !pages.includes(page) || standIns.has(tick) || g.recipeTicks?.has(tick) === true) return false
@@ -211,7 +215,11 @@ export function questBringSplit(n: Pick<QuestGraphNode, 'kids' | 'kidCounts' | '
     if (k === undefined) return
     const count = n.kidCounts[i] ?? 1
     // a kill dropping Miragul's Robe and Head, both handed over: a row for each, each with its own count
-    const handed = k.kind === 'coin' ? [] : questNodeYields(k).filter((item) => given.has(item.toLowerCase()))
+    const made = k.kind === 'coin' ? [] : questNodeYields(k).filter((item) => given.has(item.toLowerCase()))
+    // a hand-in that took X and handed it back is X's producer (questStepTree `handedBack`: Burning Soul of the Pious
+    // goes to Lord Grimrot, comes back, goes to Luxio): X is one of this step's inputs, in hand once that hand-in is
+    // done (owner, 2026-12-05: Luxio's four read "2 of 2 in hand")
+    const handed = made.length > 0 || k.kind !== 'hand' ? made : (k.gives ?? []).map((g) => g.item).filter((item) => given.has(item.toLowerCase()))
     if (k.kind === 'coin') bring.push([k, count, undefined])
     else if (handed.length === 0) first.push([k, count, k.item])
     else if (handed.length === 1) bring.push([k, count, handed[0]])
@@ -273,12 +281,14 @@ export function questNodeName(n: Pick<QuestGraphNode, 'lines' | 'state' | 'more'
   return parts.filter((s) => s !== '').join(', ')
 }
 
-/** A node's hover text: its three lines in full, and the page's own line when the name was cut. */
-export function questNodeTitle(n: Pick<QuestGraphNode, 'lines' | 'text'> & Partial<GateNameNode>): string {
+/** A node's hover text: its three lines in full, the page's own line when the name was cut, and who drops a kill's
+ *  item (capped as the side panel lists them: questKillSources.ts). */
+export function questNodeTitle(n: Pick<QuestGraphNode, 'lines' | 'text'> & Partial<GateNameNode> & Partial<Pick<QuestGraphNode, 'sources'>>): string {
   const lines = n.lines.filter((s) => s !== '')
   const full = n.text !== undefined && !lines.some((l) => l.startsWith(n.text ?? '')) ? [n.text] : []
   const from = questGateNameWords(n)
-  return [...lines, ...full, ...(from === undefined ? [] : [from])].join('\n')
+  const drops = questSourcesLine(n.sources)
+  return [...lines, ...full, ...(from === undefined ? [] : [from]), ...(drops === undefined ? [] : [drops])].join('\n')
 }
 
 type GateNameNode = Pick<QuestGraphNode, 'kind' | 'faction' | 'factionFrom' | 'factionNpc'>

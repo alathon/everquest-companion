@@ -1,10 +1,12 @@
 // feedGapTags — the Event log's Wiki Gaps marks, and the Gaps tab's Done rule over them.
 //
 // Three marks (engine event_feed.rs and event_feed_offer.rs):
-//   * not in the app's data: "missing · screenshot it" (owner ask, 2026-10-18). On a con it is the
-//     Gaps tab's own Mobs row (engine gaps_marks.rs), so the two agree (owner, 2026-10-23: "uh
-//     shouldn't they agree logically?"): a row the tab serves "may be a player" reads "missing? ·
-//     may be a player · screenshot it", and a name the viewer marked as a player gets no mark;
+//   * not in the app's data: "missing · screenshot it" (owner ask, 2026-10-18). It is the Gaps tab's
+//     own row (engine gaps_marks.rs: a Mobs row on a con, an Items row on a loot or a destroy), so
+//     the two agree (owner, 2026-10-23: "uh shouldn't they agree logically?"; 2026-12-05: a destroyed
+//     scroll the tab knows by its spell was marked missing): a row the tab serves "may be a player"
+//     reads "missing? · may be a player · screenshot it", and a name the viewer marked as a player
+//     gets no mark. An item already gone, sold on loot or destroyed, says to keep the next one;
 //   * a mob whose wiki pages have no picture: "no picture · screenshot it" (owner ask, 2026-10-20),
 //     or "picture saved · upload it" once the player holds its picture, saved from the Gaps tab or
 //     put in the picture folder by hand (owner, 2026-10-22: "the tool should see that the image is
@@ -47,12 +49,19 @@ function conMissing(e: FeedEvent, players: ReadonlySet<string>): string | undefi
  */
 const conDone = (done: ReadonlySet<string>, title: string): boolean => isMarkedDone(done, 'mob', title) || isMarkedDone(done, 'merchant', title)
 
-/** An `unknown` row's mark: a con's from the Gaps tab's row, a loot's by whether it was sold. */
+/** How an item left the player on the line itself, or undefined while it is still in the bags. */
+function goneBy(e: FeedEvent): string | undefined {
+  if (e.detail?.startsWith('auto-sold') === true) return 'auto-sold'
+  return e.detail === 'destroyed' ? 'destroyed' : undefined
+}
+
+/** An `unknown` row's mark: a con's from the Gaps tab's row, a loot's by whether it is still held. */
 function unknownLabel(e: FeedEvent, done: ReadonlySet<string>, players: ReadonlySet<string>): string | undefined {
   if (e.kind === 'con' ? conDone(done, e.title) : isMarkedDone(done, 'item', e.title)) return undefined
   if (e.kind === 'con') return conMissing(e, players)
-  // Sold on loot is already gone: the next one is the screenshot (review 2026-10-19).
-  return e.detail?.startsWith('auto-sold') === true ? 'missing · auto-sold, keep the next one' : 'missing · screenshot it'
+  // Sold on loot or destroyed is already gone: the next one is the screenshot (review 2026-10-19).
+  const gone = goneBy(e)
+  return gone === undefined ? 'missing · screenshot it' : `missing · ${gone}, keep the next one`
 }
 
 /** The mark a row carries, or undefined for none. The engine never sets `unknown` and `needsImage`

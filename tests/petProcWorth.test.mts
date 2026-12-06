@@ -51,10 +51,10 @@ test('the order: damage and haste by size, then debuffs, then utility, then unkn
   assert.equal(compareProcWorth(worth('Soul Leech'), worth('Ykesha')), 0, 'the same damage: a tie the level breaks')
 })
 
-test('the scale: the pet`s level and its damage per main-hand round over its delay', () => {
-  const ctx = { baseHit: 40, dw: 0, casts: false }
-  assert.deepEqual(procScale(46, ctx, [28], []), { level: 46, hitPerSec: 40 / 2.8 })
-  assert.deepEqual(procScale(null, ctx, [], []), { level: 50, hitPerSec: 40 / 3 }, 'no pet picked: level 50, delay 3.0 s')
+test('the scale: the pet`s level and its damage per main-hand round over its delay, its cleave included', () => {
+  const ctx = { baseHit: 40, dw: 0, cleave: 0.25 }
+  assert.deepEqual(procScale(46, ctx, [28], []), { level: 46, hitPerSec: 50 / 2.8 })
+  assert.deepEqual(procScale(null, ctx, [], []), { level: 50, hitPerSec: 50 / 3 }, 'no pet picked: level 50, delay 3.0 s')
 })
 
 test('a lookup that has not answered is not remembered; one that has is', () => {

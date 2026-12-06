@@ -21,8 +21,9 @@
 /** Per module, the fields a fresh log does not know until the game states them again. */
 export const CARRY_OVER: Readonly<Record<string, readonly string[]>> = {
   // Zone I'm in, the maps, the zone strip, celebrations; the level every surface prints; the bind
-  // point (World map, Gate), which only a bind line moves.
-  character: ['zone', 'level', 'bind'],
+  // point (World map, Gate), which only a bind line moves; the pet you run (the Pets tab), which only
+  // your next pet summon states again.
+  character: ['zone', 'level', 'bind', 'petSpells'],
   // The Timers header (mergeRespawn.ts carries its rows too, which this table does not cover).
   respawn: ['zone']
 }

@@ -9,9 +9,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { compare, prepare, sortPages } from '../scripts/sources/questReviewRun'
-import { auditSize } from '../scripts/sources/questReviewSelect'
+import type { PageContext } from '../scripts/sources/questReviewDecide'
+import { auditSize, reviewEraOf } from '../scripts/sources/questReviewSelect'
+import { needSignals } from '../scripts/sources/questReviewSignals'
 import { writeReview } from '../scripts/sources/questReviewStore'
-import { loadCorpus, revOf, workFileText, workPaths } from '../scripts/sources/questReviewWork'
+import type { QuestReview } from '../scripts/sources/questReviewStore'
+import { loadCorpus, pageContext, revOf, workFileText, workPaths } from '../scripts/sources/questReviewWork'
 import { questHiddenByDefault } from '../src/shared/quests/questWikiDeleted'
 import { lenkaReading } from './questReviewFixtures.mts'
 
@@ -52,7 +55,7 @@ test('a {{Delete}} page with a reason goes to no reader unless --pages names it;
   const hidden = Object.keys(c.rules).filter((p) => questHiddenByDefault(c.rules[p]))
   const bare = Object.keys(c.rules).filter((p) => c.rules[p].wikiDeleted !== undefined && !questHiddenByDefault(c.rules[p]))
   assert.ok(hidden.length > 0)
-  // no stored review: each would be read (a need signal) or stamped; none is read
+  // no stored review: each would be read (a new page); none is read
   const s = sortPages(c, hidden, new Set(), new Map())
   assert.deepEqual(s.read.map((p) => p.page), [])
   assert.equal(s.wikiDeleted.length + s.stamp.length + s.skipped.length, hidden.length)
@@ -60,6 +63,28 @@ test('a {{Delete}} page with a reason goes to no reader unless --pages names it;
   assert.deepEqual(named.read.map((p) => p.page), [hidden[0]])
   // a bare tag is never set aside: read (a need signal) or stamped as usual
   assert.deepEqual(sortPages(c, bare, new Set(), new Map()).wikiDeleted, [])
+})
+
+test('new or changed (2026-12-05): no stored review, or a moved revision, is read with no other signal; an owner override keeps its re-check', () => {
+  const c = loadCorpus(ROOT)
+  const quiet = [...c.quests.values()]
+    .filter((q) => reviewEraOf(q) === 'classic')
+    .map((q) => pageContext(c, q.page, { signals: [], audit: false, today: 'd' }))
+    .find((x): x is PageContext => typeof x !== 'string' && !questHiddenByDefault(x.rules) && needSignals({ catalog: x.catalog, rules: x.rules, wikitext: x.wikitext, names: x.names, ingredientsOf: c.ingredientsOf }).signals.length === 0)
+  assert.ok(quiet, 'a page no page-read signal names')
+  const { page, pageid, pageRev, rulesHash } = quiet
+  const stored = (over: Partial<QuestReview>): Map<number, QuestReview> => new Map([[pageid, { page, pageid, pageRev, rulesHash, reviewedAt: '2026-12-01', verdict: 'rules', ...over }]])
+  const fresh = sortPages(c, [page], new Set(), new Map())
+  assert.deepEqual(fresh.read.map((p) => p.signals), [['pageChanged']], 'no stored review: a new page')
+  assert.ok(fresh.read[0].why.includes('pageChanged: no stored review (a new page)'))
+  assert.equal(sortPages(c, [page], new Set(), stored({})).current, 1, 'a stamp at this revision stands')
+  for (const over of [{}, { by: 'ai' as const, verdict: 'agrees' as const, reading: {} as never }, { by: 'ai' as const, verdict: 'override' as const, override: {} }]) {
+    const moved = sortPages(c, [page], new Set(), stored({ ...over, pageRev: pageRev - 1 }))
+    assert.deepEqual(moved.read.map((p) => p.signals), [['pageChanged']], `a ${over.verdict ?? 'rules'} review at an older revision`)
+    assert.ok(moved.read[0].why.includes(`pageChanged: the wiki revision moved from ${String(pageRev - 1)} to ${String(pageRev)} since the stored review`))
+  }
+  const owner = sortPages(c, [page], new Set(), stored({ pageRev: pageRev - 1, by: 'owner', verdict: 'override', override: {} }))
+  assert.deepEqual([owner.read.length, owner.recheck], [0, [page]], 'an owner override whose page moved is listed for a re-check, never read on its own')
 })
 
 test('the audit adds at most 10% of the pages selected, at least 5', () => {

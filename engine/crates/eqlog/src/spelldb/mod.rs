@@ -16,10 +16,14 @@
 //! sidecar and refuses to run when the committed copy is stale, and a list that moved without the
 //! sidecar moves the app's goldens, so byte identity fails on the next check.
 
+mod landing;
 mod overlay;
 mod passes;
 
+pub use landing::LandingIndex;
 pub use overlay::BASELINE_JSON as MESSAGE_OVERLAY_BASELINE_JSON;
+/// The one reader of a wiki duration string, for the fold's level-formula reading of the same text.
+pub use passes::parse_duration_ms;
 pub use passes::SIDECAR_JSON as SPELL_OVERLAY_JSON;
 
 pub use overlay::derive_landing_corrections;
@@ -160,16 +164,10 @@ fn first_suffix_match<'a>(
     text: &str,
     list: &'a [SuffixEntry],
 ) -> Option<(&'a SuffixEntry, String)> {
-    for entry in list {
-        if text.ends_with(&entry.tail) && text.len() > entry.tail.len() {
-            let target = crate::jsstr::js_trim(&text[..text.len() - entry.tail.len()]);
-            // The 60-character cap is a JS length: UTF-16 code units, not bytes and not chars.
-            if !target.is_empty() && target.encode_utf16().count() <= 60 {
-                return Some((entry, target.to_string()));
-            }
-        }
-    }
-    None
+    // The tail test and its two rejections are `landing::tail_target`'s, shared with the landing
+    // index a reader without a parser asks (`LandingIndex::owners`).
+    list.iter()
+        .find_map(|entry| landing::tail_target(text, &entry.tail).map(|t| (entry, t.to_string())))
 }
 
 /// Strip the wiki's "Someone" subject, keeping a possessive tail. A message the wiki wrote with no

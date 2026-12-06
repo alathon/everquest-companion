@@ -20,7 +20,7 @@
 // - Procs need the pet's level. Pet stats count except CHA (petScore.ts). NOT VERIFIED: whether worn,
 //   focus or click exaltations on pet gear help the pet. Shown (owner's ruling): worn stat effects as
 //   helping, focus as "likely helps you, not the pet (unverified)", click as no use on a pet unless
-//   proven. `EXALT_TESTS` below says how to settle each in game.
+//   proven. The in-game checks that settle each are in plans/2026-12-04-pets-tab.md "Open tests".
 
 import type { CarryRow } from '../carryAll'
 import { EXALTATION_SLOT_TYPES, itemBaseName } from '../itemStats'
@@ -183,9 +183,7 @@ export function socketEffect(s: PetSocket): { effect: GearEffect | null; sure: b
   }
 }
 
-// ---- which pet items: Best gear's or what the pet wears ----------------------------------------
-
-export type ExaltView = 'best' | 'now'
+// ---- which pet items: what the pet wears, and Best gear's picks ---------------------------------
 
 export interface PetPicksInput {
   worn: readonly PetWornRow[]
@@ -197,15 +195,25 @@ export interface PetPicksInput {
   ctx: PetScoreContext
 }
 
-/** Best gear's picks (the same call PetsPlan makes), or the pet's current used items. */
-export function exaltPicks(input: PetPicksInput, view: ExaltView): PetPick[] {
-  const current = currentPicks(input.worn, input.rule, input.slots)
-  if (view === 'now') return current
-  const pool = planPool(wornCandidates(input.worn), input.storage, input.rule, input.includeWorn)
-  return petPlan({ pool, slots: input.slots, mode: input.mode, ctx: input.ctx, current })
+/** The pet's current used items and Best gear's picks: the one plan PetsPlan draws and Exaltations reads. */
+export interface BestGearPlan {
+  current: PetPick[]
+  picks: PetPick[]
 }
 
-// ---- what each socket kind does on a pet, and the tests that would settle it -------------------
+/** Best gear's picks the pet does not wear yet: the Exaltations section's recommendations, shown apart. */
+export function picksToGive(picks: readonly PetPick[]): PetPick[] {
+  return picks.filter((p) => !p.cand.onPet)
+}
+
+/** Best gear's plan: the climb from the pet's current gear over everything the pet can use. */
+export function bestGearPlan(input: PetPicksInput): BestGearPlan {
+  const current = currentPicks(input.worn, input.rule, input.slots)
+  const pool = planPool(wornCandidates(input.worn), input.storage, input.rule, input.includeWorn)
+  return { current, picks: petPlan({ pool, slots: input.slots, mode: input.mode, ctx: input.ctx, current }) }
+}
+
+// ---- what each socket kind does on a pet --------------------------------------------------------
 
 export type SocketTone = 'good' | 'bad' | 'muted'
 
@@ -225,35 +233,10 @@ export function socketVerdict(kind: PetSocketKind, effect: GearEffect | null, pe
       ? { tone: 'good', text: `fires (needs ${String(need)}, pet ${String(petLevel)})`, tip: 'A proc fires when the pet is at or above its required level' }
       : { tone: 'bad', text: `needs ${String(need)}, pet ${String(petLevel)}: does not fire`, tip: 'Swap in a proc the pet can fire (below)' }
   }
-  if (kind === 'Worn') return { tone: 'good', text: 'helps if it gives stats', tip: 'Stats count on pets (CHA does not). Whether a worn exaltation counts on pet gear is not verified: see Tests to run' }
-  if (kind === 'Focus') return { tone: 'muted', text: 'likely helps you, not the pet (unverified)', tip: 'Not verified: see Tests to run' }
-  return { tone: 'muted', text: 'no use on a pet (unless proven)', tip: 'A pet does not click items. Not verified: see Tests to run' }
+  if (kind === 'Worn') return { tone: 'good', text: 'helps if it gives stats', tip: 'Stats count on pets (CHA does not)' }
+  if (kind === 'Focus') return { tone: 'muted', text: 'likely helps you, not the pet (unverified)', tip: 'A focus works on your own spells; on pet gear it likely does nothing for the pet' }
+  return { tone: 'muted', text: 'no use on a pet (unless proven)', tip: 'A pet does not click items' }
 }
-
-/** A rule the section leans on that no one has tested, and how to test it in game. */
-export interface ExaltTest {
-  rule: string
-  how: string
-}
-
-export const EXALT_TESTS: readonly ExaltTest[] = [
-  {
-    rule: 'A worn exaltation on pet gear counts for the pet',
-    how: 'Open the pet window and note its stats. Put an item whose Worn Exaltation gives a stat (STR, AC, HP) on the pet, check the pet window again, then take the gem out (or use the same item without it) and compare.'
-  },
-  {
-    rule: 'A focus exaltation on pet gear helps you, not the pet',
-    how: 'Cast a spell the focus covers and note the number (heal, damage, mana). Give the pet an item with that Focus Exaltation, cast again with the focus off your own gear, and compare.'
-  },
-  {
-    rule: 'A click exaltation on pet gear does nothing',
-    how: 'Give the pet an item with a Click Exaltation and watch the pet and the log for its effect for a few minutes of fighting.'
-  },
-  {
-    rule: "A proc above the pet's level does not fire",
-    how: "Give the pet a weapon whose proc needs a higher level than the pet, fight for ten minutes and look for the proc's message in the log; then swap in one the pet can fire and count again."
-  }
-]
 
 /** A socket in words, for its table cell and its sort. */
 export function socketText(s: PetSocket): string {

@@ -12,8 +12,11 @@
 // the lines between an archive and the next launch, which the old bucket also holds until then.
 //
 // WHEN. Every minute, and on each ask, once the engine says its read is live (a fold still
-// catching up holds part of the log, and would shrink the bucket until it finished). The write is
-// the resist ledger's: durable, coalesced on identical bytes, quiet on a full disk.
+// catching up holds part of the log, and would shrink the bucket until it finished), and only when
+// the module's cursor moved or the log changed since the map was last filed (main counts every
+// cursor it is sent, `gapSourceMoves.ts`): a quiet minute asks the engine nothing. It never reads the
+// log itself. The write is the resist ledger's: durable, coalesced on identical bytes, quiet on a
+// full disk.
 //
 // BACKFILL is the engine's re-read: the first launch with this build files the attached log's
 // whole history, and each other character's as it is attached. Archived logs are not re-read
@@ -28,10 +31,16 @@ import { SEEN_BLOCKS_FILE, loadSeenBlocksFile, seenBlocksJson } from '../buffCon
 import { engineSaidLive } from '../dataServer/logReadState'
 import { serveModuleSnapshot } from '../dataServer/serveShim'
 import { logError, logInfo } from '../errorLog'
+import { moveCount } from '../gapSourceMoves'
 import { createLedgerWriter } from '../resist/ledgerFile'
 import { getActiveLogPath } from '../store'
 
 const REFRESH_MS = 60_000
+const MODULE = 'buffConflicts'
+
+/** The log and the module's cursor count the map was last filed at: a tick with neither moved asks
+ *  the engine nothing. */
+let filedAt: { logPath: string; moves: number } | null = null
 
 let file: SeenBlocksFile | null = null
 const writer = createLedgerWriter()
@@ -52,12 +61,19 @@ function current(): SeenBlocksFile {
 async function refresh(): Promise<void> {
   const logPath = getActiveLogPath()
   if (logPath === undefined || !engineSaidLive()) return
-  const snap = (await serveModuleSnapshot('buffConflicts'))?.state as BuffConflictsSnap | undefined
+  // Read before the ask: a cursor that moves while it is out is filed on the next tick.
+  const moves = moveCount([MODULE])
+  if (filedAt !== null && filedAt.logPath === logPath && filedAt.moves === moves) return
+  const snap = (await serveModuleSnapshot(MODULE))?.state as BuffConflictsSnap | undefined
   const next = withEngineSnap(current(), basename(logPath.replace(/\\/g, '/')), snap)
   if (next === null) return
   file = next
   const out = await writer.writeAsync(app.getPath('userData'), seenPath(), seenBlocksJson(next))
-  if (out.status === 'failed' && out.report === true) logError('main:buffConflictsSeen', { message: `${SEEN_BLOCKS_FILE} write failed`, err: out.err })
+  if (out.status === 'failed') {
+    if (out.report === true) logError('main:buffConflictsSeen', { message: `${SEEN_BLOCKS_FILE} write failed`, err: out.err })
+    return
+  }
+  filedAt = { logPath, moves }
 }
 
 async function seenNow(): Promise<SeenBlockPair[]> {

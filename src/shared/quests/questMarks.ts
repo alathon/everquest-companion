@@ -141,8 +141,10 @@ export function needState(standing: string, mine: string | undefined, named: boo
   return have >= need ? 'met' : 'unmet'
 }
 
-/** A gate's need state: its NPC's newest /con decides when there is one (owner, 2026-12-04), else the points' word. */
-export function gateNeedState(gate: Pick<QuestGraphNode, 'standing' | 'faction' | 'evidence'>, mine: string | undefined): QuestNeedState {
+/** A gate's need state: the gate node's own state first (met by its reading, or done by a tick or a finished step:
+ *  questFactionCon.ts, one rule), else its reading: the /con that decided it, else the points' word. */
+export function gateNeedState(gate: Pick<QuestGraphNode, 'standing' | 'faction' | 'evidence'> & Partial<Pick<QuestGraphNode, 'state'>>, mine: string | undefined): QuestNeedState {
+  if (gate.state === 'met' || gate.state === 'done') return 'met'
   const con = gate.evidence?.con
   if (con !== undefined) return questConMeets(con, gate.standing) ? 'met' : 'unmet'
   return needState(gate.standing ?? '', mine, gate.faction !== undefined)
@@ -292,6 +294,14 @@ export function unpinnedWords(h: QuestUnpinnedHits, ignored: ReadonlySet<string>
   return [h.lowers.length > 0 ? `lowers ${list(h.lowers)}` : '', h.raises.length > 0 ? `raises ${list(h.raises)}` : ''].filter((s) => s !== '').join('; ')
 }
 
+/** Per quest, its page's hits tied to no step in words (the Factions panel's "At some step" lines); none empty. */
+export function questUnpinnedLines(g: Pick<QuestGraph, 'nodes'>, quests: readonly QuestEntry[], details: QuestDetailIndex, ignored: ReadonlySet<string> = NO_IGNORED): { page: string; name: string; words: string }[] {
+  return quests.flatMap((q) => {
+    const words = unpinnedWords(questUnpinnedFor(g, q, details), ignored)
+    return words === '' ? [] : [{ page: q.page, name: q.name, words }]
+  })
+}
+
 // ---- the plan's one line ----------------------------------------------------------------------
 
 export interface QuestFactionSummary {
@@ -304,7 +314,8 @@ export interface QuestFactionSummary {
   needs: QuestNeedMark[]
   /** per quest, the hits no step carries */
   unpinned: { page: string; hits: QuestUnpinnedHits }[]
-  /** "This plan lowers these factions: X, Y. Needs: Z Warmly (you: Amiable)." or '' */
+  /** "This plan lowers these factions: X, Y." then, ON A LINE OF ITS OWN (owner, 2026-12-05: "move the
+   *  "Needs:" to a fresh line"), "Needs: Z Warmly (you: Amiable)."; or '' */
   text: string
 }
 
@@ -336,7 +347,7 @@ export function questFactionSummary(x: { g: Pick<QuestGraph, 'nodes'>; quests: r
     lowers.size > 0 ? `${who} lowers these factions: ${[...lowers.values()].join(', ')}.` : '',
     needs.length > 0 ? `Needs: ${needs.map((x) => `${x.faction ?? ''} ${x.standing} (${needYou(x)})`).join(', ')}.` : ''
   ]
-  return { lowers: [...lowers.values()], ignoredLowers: [...quiet.values()], needs, unpinned, text: parts.filter((s) => s !== '').join(' ') }
+  return { lowers: [...lowers.values()], ignoredLowers: [...quiet.values()], needs, unpinned, text: parts.filter((s) => s !== '').join('\n') }
 }
 
 // ---- badges: one per mark kind, the same on the node, the list row and the overlay ---------------

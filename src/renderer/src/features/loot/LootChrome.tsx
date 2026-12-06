@@ -37,6 +37,8 @@ import { itemDisplayName } from '@shared/itemDisplayName'
 import type { WindowLootRates } from '@shared/lootRates'
 import type { Timeslice } from '@shared/timeslice'
 import { tabLineText } from '@shared/logReadWords'
+import type { TermSearch } from '@shared/searchTerms'
+import { ChipTermSearch } from '../../components/ChipTermSearch'
 import { useTabLine } from '../../components/LogReadInline'
 import { formatDateTime, formatTime } from '../../lib/formatDate'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
@@ -149,8 +151,9 @@ export function LootSourceToggle({
 }
 
 export interface LootToolbarProps {
-  query: string
-  setQuery: (v: string) => void
+  /** The search box: its chips, the text still in it, and Any / All (components/ChipTermSearch). */
+  search: TermSearch
+  setSearch: (v: TermSearch) => void
   groupByItem: boolean
   setGroupByItem: (v: boolean) => void
   questOnly: boolean
@@ -168,8 +171,8 @@ export interface LootToolbarProps {
 // The filter bar: search, the two view switches, the opt-in
 // inventory-only chip, and the count-source select that decides what "In inventory" is counting.
 export function LootToolbar({
-  query,
-  setQuery,
+  search,
+  setSearch,
   groupByItem,
   setGroupByItem,
   questOnly,
@@ -186,14 +189,9 @@ export function LootToolbar({
     <Stack direction="row" spacing={2} sx={{ alignItems: 'center', flexWrap: 'wrap' }} useFlexGap>
       {/* IT SEARCHES WHAT YOU OWN, NOT ONLY WHAT YOU LOOTED (JOS-160) — the label says "looted"
           because that is what the ledger under it is, but a query also reaches the items only your
-          `/outputfile inventory` export knows about (useLootRows / ownedItems.ts). */}
-      <TextField
-        size="small"
-        label="Search looted item"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        sx={{ minWidth: 260 }}
-      />
+          `/outputfile inventory` export knows about (useLootRows / ownedItems.ts). Several words:
+          Enter makes a chip, and Any / All shows from the second word (shared/searchTerms.ts). */}
+      <ChipTermSearch label="Search looted item" value={search} onChange={setSearch} testId="loot-search" />
       <FormControlLabel
         control={
           // The testid is on the SWITCH rather than the label because a spec clicks the control

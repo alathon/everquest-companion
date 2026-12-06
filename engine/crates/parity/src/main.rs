@@ -4,6 +4,9 @@
 //!     parity <logfile> --golden <path>     diff it internally, report the FIRST divergence
 //!     parity <logfile> --snapshots         fold it and write every module's snapshot as JSON
 //!     parity <logfile> --tz <IANA zone>    resolve local time through that zone (default: host)
+//!     parity <logfile> --resume-check 25,50,100 [--checkpoint-dir <dir>]
+//!                                          the fold checkpoint law at those cuts (`resume.rs`)
+//!     parity <logfile> --part <id>/<part>  fold it and write one module part (`factionLog/lines`)
 //!
 //! `--golden` diffs INTERNALLY because the recorded goldens are hundreds of megabytes of NDJSON and
 //! piping them through a Node comparator would make the pipe the measurement. `--snapshots` does
@@ -20,12 +23,19 @@ use std::fs::File;
 use std::io::{BufRead, BufReader, BufWriter, Read, Write};
 use std::process::ExitCode;
 
+mod resume;
+
 struct Args {
     log: String,
     golden: Option<String>,
     tz: Option<String>,
     snapshots: bool,
     stages: bool,
+    /// `--resume-check`: the cuts, as percentages of the file.
+    resume: Option<Vec<f64>>,
+    checkpoint_dir: Option<String>,
+    /// `--part`: write this `Registry::snapshot_of` answer instead of the envelope.
+    part: Option<String>,
 }
 
 fn parse_args() -> Result<Args, String> {
@@ -34,6 +44,9 @@ fn parse_args() -> Result<Args, String> {
     let mut tz: Option<String> = None;
     let mut snapshots = false;
     let mut stages = false;
+    let mut resume: Option<Vec<f64>> = None;
+    let mut checkpoint_dir: Option<String> = None;
+    let mut part: Option<String> = None;
     let mut it = std::env::args().skip(1);
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -41,18 +54,32 @@ fn parse_args() -> Result<Args, String> {
             "--tz" => tz = Some(it.next().ok_or("--tz needs an IANA zone name")?),
             "--snapshots" => snapshots = true,
             "--stages" => stages = true,
+            "--resume-check" => {
+                let list = it
+                    .next()
+                    .ok_or("--resume-check needs percentages, e.g. 50,100")?;
+                let pcts: Result<Vec<f64>, _> = list.split(',').map(str::parse::<f64>).collect();
+                resume = Some(pcts.map_err(|_| "--resume-check takes numbers 0-100")?);
+            }
+            "--checkpoint-dir" => {
+                checkpoint_dir = Some(it.next().ok_or("--checkpoint-dir needs a path")?)
+            }
+            "--part" => part = Some(it.next().ok_or("--part needs <module>/<part>")?),
             other if other.starts_with("--") => return Err(format!("unknown flag {other}")),
             other => log = Some(other.to_string()),
         }
     }
     Ok(Args {
         log: log.ok_or(
-            "usage: parity <logfile> [--golden <path>] [--snapshots] [--stages] [--tz <zone>]",
+            "usage: parity <logfile> [--golden <path>] [--snapshots] [--part <id>/<part>] [--stages] [--resume-check <pcts>] [--tz <zone>]",
         )?,
         golden,
         tz,
         snapshots,
         stages,
+        resume,
+        checkpoint_dir,
+        part,
     })
 }
 
@@ -90,11 +117,8 @@ fn main() -> ExitCode {
     }
 
     let parser = eqlog::parser_for(&character, tz);
-    if args.stages {
-        return stages(&parser, &bytes, tz, &character, &file_name, &args.log);
-    }
-    if args.snapshots {
-        return snapshots(&parser, &bytes, tz, &character, &file_name, &args.log);
+    if let Some(code) = fold_arm(&args, &parser, &bytes, tz, &character, &file_name) {
+        return code;
     }
     match args.golden {
         None => {
@@ -110,6 +134,51 @@ fn main() -> ExitCode {
         }
         Some(golden) => diff(&parser, &bytes, &golden, &character, tz),
     }
+}
+
+/// The arms that fold the log (`--stages`, `--resume-check`, `--snapshots` and `--part`), or
+/// `None` for the stream arms `main` serves itself.
+fn fold_arm(
+    args: &Args,
+    parser: &eqlog::Parser,
+    bytes: &[u8],
+    tz: eqlog::Tz,
+    character: &str,
+    file_name: &str,
+) -> Option<ExitCode> {
+    if args.stages {
+        return Some(stages(parser, bytes, tz, character, file_name, &args.log));
+    }
+    if let Some(pcts) = &args.resume {
+        return Some(resume::run(&resume::Ask {
+            parser,
+            bytes,
+            tz,
+            character,
+            file_name,
+            log_path: &args.log,
+            pcts,
+            dir: args.checkpoint_dir.as_deref(),
+        }));
+    }
+    if args.snapshots || args.part.is_some() {
+        let log = Corpus {
+            character,
+            file_name,
+            path: &args.log,
+            part: args.part.as_deref(),
+        };
+        return Some(snapshots(parser, bytes, tz, &log));
+    }
+    None
+}
+
+/// The log `snapshots` folds: whose it is, its name and path as handed in, and the part asked.
+struct Corpus<'a> {
+    character: &'a str,
+    file_name: &'a str,
+    path: &'a str,
+    part: Option<&'a str>,
 }
 
 /// Fold the stream through the module registry and write the result to stdout.
@@ -135,56 +204,31 @@ fn main() -> ExitCode {
 ///     one is when the world was built, the other is what time it was in the world.
 ///   * `self_name` — NOT derived. The golden recorder never sets a self name, so the recorded
 ///     goldens are what an unnamed roster produces and `None` is the faithful value.
-fn snapshots(
-    parser: &eqlog::Parser,
-    bytes: &[u8],
-    tz: eqlog::Tz,
-    character: &str,
-    file_name: &str,
-    log_path: &str,
-) -> ExitCode {
-    let known: HashSet<String> = parser
-        .spell_db()
-        .map(|db| db.keys().map(str::to_string).collect())
-        .unwrap_or_default();
-    let spell_classes = parser
-        .spell_db()
-        .map(fold::modules::combo::evidence::spell_class_index)
-        .unwrap_or_default();
-    let clock = eqlog::Clock::new(tz);
-    let launch_ms = fold::epoch::launch_ms(&clock);
-    let Some(construction_now_ms) = last_timestamp_of(&clock, bytes) else {
-        eprintln!("parity: no timestamped line in the last 64 KiB of {log_path}");
+///
+/// With a `part` (`--part`), that one `Registry::snapshot_of` answer is written instead, with how
+/// long it took to build and serialize on stderr (the archive's ledger read, measured 2026-12-05).
+fn snapshots(parser: &eqlog::Parser, bytes: &[u8], tz: eqlog::Tz, log: &Corpus) -> ExitCode {
+    let (character, file_name, log_path) = (log.character, log.file_name, log.path);
+    let Some((mut folder, launch_ms, construction_now_ms)) =
+        world(parser, bytes, tz, character, file_name, log_path)
+    else {
         return ExitCode::from(2);
     };
-    let deps = fold::ClusterDeps {
-        known_spell: known,
-        spell_classes,
-        launch_ms,
-        construction_now_ms,
-        character: Some(serde_json::json!({
-            "name": character,
-            "server": eqlog::server_of(file_name).unwrap_or_default(),
-            "logPath": log_path,
-        })),
-        self_name: None,
-        respawn_prefs: fold::modules::respawn::RespawnPrefs::default(),
-        // An owned PROJECTION of the spell DB, so nothing downstream borrows the parser.
-        facts: parser
-            .spell_db()
-            .map(fold::spell_facts::SpellFacts::project)
-            .unwrap_or_default(),
-    };
     let started = std::time::Instant::now();
-    // Constructed exactly as the golden recorder constructs it: roster seam installed (structurally,
-    // since `Fold` hands the registry's roster module to the engine on every delivery), then
-    // `reset()`, then the player name off the slice filename. Nothing else is injected.
-    let mut engine = fold::combat::CombatEngine::new();
-    engine.reset();
-    engine.set_player_name(character);
-    let mut folder = fold::Fold::new(fold::registered(deps), launch_ms).with_combat(engine);
     folder.fold_bytes(parser, bytes);
     let ms = started.elapsed().as_millis();
+    if let Some(part) = log.part {
+        let asked = std::time::Instant::now();
+        let Some(value) = folder.registry.snapshot_of(part) else {
+            eprintln!("parity: no module part {part:?}");
+            return ExitCode::from(2);
+        };
+        let built = asked.elapsed().as_micros();
+        let bytes = serde_json::to_vec(&value).map_or(0, |v| v.len());
+        let serialized = asked.elapsed().as_micros();
+        eprintln!("parity: folded in {ms} ms; {part} built in {built} us, {bytes} bytes of JSON by {serialized} us");
+        return write_json(&value);
+    }
     let last_ts = folder.last_ts();
     let mut out = folder.registry.snapshots();
     if let Some(engine) = &folder.combat {
@@ -201,10 +245,15 @@ fn snapshots(
         "lastEventTs": last_ts,
         "constructionNowMs": construction_now_ms,
     });
+    write_json(&out)
+}
+
+/// One JSON value to stdout.
+fn write_json(value: &serde_json::Value) -> ExitCode {
     let stdout = std::io::stdout();
     let mut w = BufWriter::with_capacity(1 << 20, stdout.lock());
-    if serde_json::to_writer(&mut w, &out).is_err() || w.flush().is_err() {
-        eprintln!("parity: could not write the snapshot envelope");
+    if serde_json::to_writer(&mut w, value).is_err() || w.flush().is_err() {
+        eprintln!("parity: could not write the snapshot");
         return ExitCode::FAILURE;
     }
     ExitCode::SUCCESS
@@ -309,42 +358,10 @@ fn stages(
     let reparse_ms = t.elapsed().as_millis();
 
     // The full fold, constructed exactly as `snapshots()` constructs it.
-    let known: HashSet<String> = parser
-        .spell_db()
-        .map(|db| db.keys().map(str::to_string).collect())
-        .unwrap_or_default();
-    let spell_classes = parser
-        .spell_db()
-        .map(fold::modules::combo::evidence::spell_class_index)
-        .unwrap_or_default();
-    let clock = eqlog::Clock::new(tz);
-    let launch_ms = fold::epoch::launch_ms(&clock);
-    let Some(construction_now_ms) = last_timestamp_of(&clock, bytes) else {
-        eprintln!("parity: no timestamped line in the last 64 KiB of {log_path}");
+    let Some((mut folder, _, _)) = world(parser, bytes, tz, character, file_name, log_path) else {
         return ExitCode::from(2);
     };
-    let deps = fold::ClusterDeps {
-        known_spell: known,
-        spell_classes,
-        launch_ms,
-        construction_now_ms,
-        character: Some(serde_json::json!({
-            "name": character,
-            "server": eqlog::server_of(file_name).unwrap_or_default(),
-            "logPath": log_path,
-        })),
-        self_name: None,
-        respawn_prefs: fold::modules::respawn::RespawnPrefs::default(),
-        facts: parser
-            .spell_db()
-            .map(fold::spell_facts::SpellFacts::project)
-            .unwrap_or_default(),
-    };
     let t = std::time::Instant::now();
-    let mut engine = fold::combat::CombatEngine::new();
-    engine.reset();
-    engine.set_player_name(character);
-    let mut folder = fold::Fold::new(fold::registered(deps), launch_ms).with_combat(engine);
     folder.fold_bytes(parser, bytes);
     let fold_ms = t.elapsed().as_millis();
 
@@ -445,34 +462,9 @@ fn stages(
     //
     // The `wrap` row is the bucket that used to hold the NDJSON re-parse, kept under a name that
     // says what is in it now, so this table stays comparable with earlier ones.
-    let known2: HashSet<String> = parser
-        .spell_db()
-        .map(|db| db.keys().map(str::to_string).collect())
-        .unwrap_or_default();
-    let deps2 = fold::ClusterDeps {
-        known_spell: known2,
-        spell_classes: parser
-            .spell_db()
-            .map(fold::modules::combo::evidence::spell_class_index)
-            .unwrap_or_default(),
-        launch_ms,
-        construction_now_ms,
-        character: Some(serde_json::json!({
-            "name": character,
-            "server": eqlog::server_of(file_name).unwrap_or_default(),
-            "logPath": log_path,
-        })),
-        self_name: None,
-        respawn_prefs: fold::modules::respawn::RespawnPrefs::default(),
-        facts: parser
-            .spell_db()
-            .map(fold::spell_facts::SpellFacts::project)
-            .unwrap_or_default(),
+    let Some((mut folder2, _, _)) = world(parser, bytes, tz, character, file_name, log_path) else {
+        return ExitCode::from(2);
     };
-    let mut engine2 = fold::combat::CombatEngine::new();
-    engine2.reset();
-    engine2.set_player_name(character);
-    let mut folder2 = fold::Fold::new(fold::registered(deps2), launch_ms).with_combat(engine2);
     let t = std::time::Instant::now();
     let attr = folder2.fold_bytes_attributed(parser, bytes);
     let attr_ms = t.elapsed().as_millis();
@@ -498,6 +490,67 @@ fn stages(
         println!("    {id:<24} {:>8} ms  {pct:>5.1}%", ns / 1_000_000);
     }
     ExitCode::SUCCESS
+}
+
+/// The fold every arm folds into, built the way the golden recorder builds it (`snapshots`' header
+/// names the three derived inputs), with the launch instant and the construction clock it used.
+/// `None` (said on stderr) for a log with no timestamped line in its last 64 KiB.
+pub(crate) fn world(
+    parser: &eqlog::Parser,
+    bytes: &[u8],
+    tz: eqlog::Tz,
+    character: &str,
+    file_name: &str,
+    log_path: &str,
+) -> Option<(fold::Fold, i64, i64)> {
+    let known: HashSet<String> = parser
+        .spell_db()
+        .map(|db| db.keys().map(str::to_string).collect())
+        .unwrap_or_default();
+    // As production builds it (`engined::foldsink`): the catalog's classes, less what an item clicks.
+    let spell_classes = parser
+        .spell_db()
+        .map(|db| {
+            let mut index = fold::modules::combo::evidence::spell_class_index(db);
+            fold::modules::combo::evidence::withhold_item_clicks(
+                &mut index,
+                knowledge::shared().item_click_spells(),
+            );
+            index
+        })
+        .unwrap_or_default();
+    let clock = eqlog::Clock::new(tz);
+    let launch_ms = fold::epoch::launch_ms(&clock);
+    let Some(construction_now_ms) = last_timestamp_of(&clock, bytes) else {
+        eprintln!("parity: no timestamped line in the last 64 KiB of {log_path}");
+        return None;
+    };
+    let deps = fold::ClusterDeps {
+        known_spell: known,
+        spell_classes,
+        launch_ms,
+        construction_now_ms,
+        character: Some(serde_json::json!({
+            "name": character,
+            "server": eqlog::server_of(file_name).unwrap_or_default(),
+            "logPath": log_path,
+        })),
+        self_name: None,
+        respawn_prefs: fold::modules::respawn::RespawnPrefs::default(),
+        // An owned PROJECTION of the spell DB, so nothing downstream borrows the parser.
+        facts: parser
+            .spell_db()
+            .map(fold::spell_facts::SpellFacts::project)
+            .unwrap_or_default(),
+    };
+    // Constructed exactly as the golden recorder constructs it: roster seam installed (structurally,
+    // since `Fold` hands the registry's roster module to the engine on every delivery), then
+    // `reset()`, then the player name off the slice filename. Nothing else is injected.
+    let mut engine = fold::combat::CombatEngine::new();
+    engine.reset();
+    engine.set_player_name(character);
+    let folder = fold::Fold::new(fold::registered(deps), launch_ms).with_combat(engine);
+    Some((folder, launch_ms, construction_now_ms))
 }
 
 /// The last timestamped LINE's epoch millis, read from the TAIL so it costs nothing whatever the

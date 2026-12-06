@@ -1,90 +1,12 @@
 {
   "by": "ai",
+  "minor": [
+    "where a handed item comes from: a step the rules lack: kill Corflunk [Ogre Head] (\"Kill Corflunk and loot an Ogre Head\")",
+    "where a handed item comes from: a step the rules lack: kill Zarchoomi [Ogre Head] (\"Kill Zarchoomi and loot an Ogre Head\")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The opening dialogue is missing, as the page's own note says. As a Wood Elf Ranger with Warmly faction, Byzar offers Runnyeye Warbeads (Kaladim Warrior) instead when hailed. Corflunk and Zarchoomi have no zone on the page. The Ogre Head count is not stated; the page names two NPCs. The page says the lead comes after The Mudtoes, but also says doing this quest first may be better; the order is unclear. Byzar's location is given two ways: -108, 381, 3 or -38, 400, 3.",
-  "override": {
-    "steps": [
-      {
-        "factions": [
-          {
-            "faction": "Clurg",
-            "up": false
-          },
-          {
-            "faction": "Craknek Warriors",
-            "up": false
-          },
-          {
-            "faction": "Green Blood Knights",
-            "up": true
-          }
-        ],
-        "id": "b171c135",
-        "kind": "kill",
-        "npc": "Corflunk",
-        "order": 0,
-        "part": "Walkthrough",
-        "receives": [
-          "Ogre Head"
-        ],
-        "text": "Kill Corflunk and loot an Ogre Head"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Shamen of War",
-            "up": false
-          }
-        ],
-        "id": "69cb4688",
-        "kind": "kill",
-        "npc": "Zarchoomi",
-        "order": 1,
-        "part": "Walkthrough",
-        "receives": [
-          "Ogre Head"
-        ],
-        "text": "Kill Zarchoomi and loot an Ogre Head"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Storm Guard",
-            "up": true
-          },
-          {
-            "faction": "Kazon Stormhammer",
-            "up": true
-          },
-          {
-            "faction": "Miners Guild 249",
-            "up": true
-          },
-          {
-            "faction": "Merchants of Kaladim",
-            "up": true
-          },
-          {
-            "faction": "Craknek Warriors",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "item": "Ogre Head"
-          }
-        ],
-        "id": "b4249956",
-        "kind": "give",
-        "npc": "Byzar Bloodforge",
-        "order": 2,
-        "text": "Give Ogre Head to Byzar Bloodforge",
-        "zone": "South Kaladim"
-      }
-    ]
-  },
   "page": "Ogre Heads",
   "pageRev": 30553,
   "pageid": 15252,
@@ -183,17 +105,10 @@
     ],
     "wikiFix": "Add the missing opening dialogue and a zone line for Corflunk and Zarchoomi."
   },
-  "reason": "ambiguous",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "8e9f6eb719ad",
   "signals": [
     "factionWordNoGate"
   ],
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add the missing opening dialogue and a zone line for Corflunk and Zarchoomi."
+  "verdict": "agrees"
 }

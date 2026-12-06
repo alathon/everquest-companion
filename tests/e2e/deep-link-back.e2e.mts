@@ -52,6 +52,7 @@ import {
 } from './appHarness.mjs'
 import { mainWindow } from './appWindow.mjs'
 import { launchOnFixture } from './logFixture.mjs'
+import { pressMouseButton } from './mouseButtons.mjs'
 
 const GRID = '[data-testid="overview-grid"]'
 const DROP_ROW = '[data-testid="overview-drop-row"]'
@@ -247,29 +248,9 @@ async function stepManualNavClears(page: Page): Promise<void> {
   check('…with no drill left over', (await countOf(page, LOOT_DETAIL)) === 0)
 }
 
-/**
- * PRESS THE MOUSE'S BACK BUTTON (JOS-201).
- *
- * WHAT THIS DOES AND DOES NOT PROVE, stated rather than implied. It raises the `app-command` on the
- * real main window, so everything from `installBackButton`'s listener onward is the shipping path:
- * the command filter, the `app:back` IPC, the preload bridge, the provider's subscription and
- * whatever back affordance is registered. The ONE link it cannot drive is the OS's — Windows
- * turning a physical mouse4 into WM_APPCOMMAND — because Electron surfaces that only as this event
- * and Playwright's synthetic mouse has no XButton at all. (A CDP-injected `mousedown` would prove
- * even less: Chromium routes the real button through the browser process, so it never appears in
- * the renderer as a mouse event on Windows in the first place. That is exactly why this feature is
- * an `app-command` handler and not a DOM listener.)
- *
- * The window is identified by its URL, positively, for the same reason `mainWindow()` identifies
- * it by `window.eq`: the overlays load `overlay.html` and any of them may be open.
- */
+/** PRESS THE MOUSE'S BACK BUTTON (JOS-201): what it proves is stated at `pressMouseButton`. */
 function pressMouseBack(app: ElectronApplication): Promise<boolean> {
-  return app.evaluate(({ BrowserWindow }) => {
-    const win = BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().includes('index.html'))
-    if (!win) return false
-    win.emit('app-command', {}, 'browser-backward')
-    return true
-  })
+  return pressMouseButton(app, 'back')
 }
 
 /**

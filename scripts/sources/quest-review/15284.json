@@ -105,14 +105,12 @@
     ]
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "9a8c7f2ee436",
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "item \"snake fangs\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."

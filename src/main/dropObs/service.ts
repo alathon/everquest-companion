@@ -7,8 +7,10 @@
 // background, where the drain sends whatever is ready as the player plays; and Only when I press
 // Send, where the drain sends only during a run the player started with Send now, and that run ends
 // when nothing is left (or sending stops). A run lives in memory: closing the app ends it, and a
-// batch it left in flight goes again at the next press. The drain wakes every 30 s and does nothing
-// while it is off, between runs in manual mode, stopped, or waiting out a backoff (drain.ts).
+// batch it left in flight goes again at the next press. While reports wait, a batch goes every 30 s,
+// a steady trickle, never more than the wiki's hourly allowance in any hour (drain.ts, PACING);
+// otherwise the drain wakes every 30 s and does nothing while it is off, between runs in manual mode,
+// stopped, or waiting out a backoff.
 //
 // WHERE THE LOOT COMES FROM: `serveModuleSnapshot('loot')`, the same full read every loot window
 // gets (the live log's rows, plus archived history when Keep log history is on). The kills (since
@@ -34,8 +36,11 @@ import { createObsClient, WikiRefusal, WikiUncertain } from './client'
 import {
   batchSpacingMs,
   drainOnce,
+  hourlyOf,
+  IDLE_RECHECK_MS,
   newStatusCache,
   readyEvents,
+  sendMsLeft,
   startDrainLoop,
   stillIdle,
   type DrainDeps,
@@ -44,10 +49,11 @@ import {
   type IdleMark
 } from './drain'
 import { moveCount } from '../gapSourceMoves'
-import { KILL_ID_PREFIX, LIMITS, obsEvents, type ObsEvent, type LootRowIn } from './events'
+import { KILL_ID_PREFIX, LIMITS, type ObsEvent, type LootRowIn } from './events'
+import { createEventCache } from './eventCache'
 import { killedMobKeys, killRows } from './killRows'
 import { createTitleResolver, type TitleResolver } from './titles'
-import { loadState, saveState, type ObsState } from './state'
+import { loadStateAndMark, saveState, saveStep, type DiskMark, type ObsState } from './state'
 
 /** Sessions that stopped on an assertion start fresh at the next launch: a lapsed session, not a fault. */
 const LAUNCH_CLEARS = new Set(['assertuserfailed', 'assertnameduserfailed'])
@@ -56,6 +62,8 @@ const client = createObsClient({ fetch: (url, init) => globalThis.fetch(url, ini
 const cache = newStatusCache()
 let file: string | null = null
 let state: ObsState | null = null
+/** What the files on disk hold of `state` (state.ts `DiskMark`). */
+let onDisk: DiskMark | null = null
 let loop: DrainLoop | null = null
 let running = false
 /** Manual mode: a Send press is working through what was waiting. */
@@ -64,16 +72,30 @@ let pushing = false
 function st(): ObsState {
   if (state === null) {
     file = join(app.getPath('userData'), 'wiki-observations.json')
-    state = loadState(file)
+    const loaded = loadStateAndMark(file)
+    state = loaded.state
+    onDisk = loaded.mark
     if (state.stopped !== null && LAUNCH_CLEARS.has(state.stopped.code)) state.stopped = null
   }
   return state
 }
 
+/** The whole state written: a player's action (sign-in, mode, forget) or a newly proved name. */
 function save(): void {
   if (file === null || state === null) return
   try {
-    saveState(file, state)
+    onDisk = saveState(file, state)
+  } catch (err) {
+    logWarn('[drop observations] could not save wiki-observations.json:', err instanceof Error ? err.message : String(err))
+  }
+}
+
+/** The drain's saves, twice a batch: the new delivered IDs appended and the small step file
+ *  (state.ts, THREE FILES), not the whole multi-megabyte file each time. */
+function saveDrainStep(): void {
+  if (file === null || state === null) return
+  try {
+    onDisk = onDisk === null ? saveState(file, state) : saveStep(file, state, onDisk)
   } catch (err) {
     logWarn('[drop observations] could not save wiki-observations.json:', err instanceof Error ? err.message : String(err))
   }
@@ -135,6 +157,10 @@ async function readKills(): Promise<ReturnType<typeof killRows>> {
   return killRows(progression?.state ?? null, killedMobKeys(kills?.state ?? null))
 }
 
+/** The events built so far, extended only by the rows a read adds (eventCache.ts): a full build of
+ *  the owner's history held main about 1.2 s, once per batch (2026-12-05). */
+const eventCache = createEventCache()
+
 /** Every sendable event in the loot and kills the engine serves, newest first; null when the loot
  *  cannot be read (kills that cannot be read are simply none this time). */
 async function readEvents(): Promise<ObsEvent[] | null> {
@@ -145,17 +171,35 @@ async function readEvents(): Promise<ObsEvent[] | null> {
   const rows = (snap.state as unknown[]).filter(isRow)
   const kills = await readKills()
   const ctx = { server: ch.server, character: ch.name, players: await playerNames(), now: Date.now(), titles: titleResolver(), catalogVersion: catalogVersion() }
-  return obsEvents(rows, ctx, kills)
+  return eventCache.events(rows, ctx, kills)
 }
 
-/** The card asks for its status every few seconds while it is open; the loot is read once per window. */
-const EVENTS_TTL_MS = 10_000
-let eventsMemo: { at: number; events: ObsEvent[] | null } | null = null
+/** The modules a new event can come from without its cursor moving nothing else would (drain.ts
+ *  `IdleMark`): the loot rows, the kills list a credited kill is checked against, and the roster
+ *  whose members are never named. `progression` moves every second of play and is left out. */
+const EVENT_CURSORS = [LOOT_MODULE, 'kills', 'roster']
 
-async function currentEvents(maxAgeMs = 0): Promise<ObsEvent[] | null> {
-  if (eventsMemo !== null && Date.now() - eventsMemo.at < maxAgeMs) return eventsMemo.events
+/** What the events depend on that a cursor tells: the event cursors and the attached character. */
+function readKey(): string {
+  const ch = getActiveCharacter()
+  return `${String(moveCount(EVENT_CURSORS))}\n${ch === null ? '' : `${ch.name}\t${ch.server}`}`
+}
+
+/**
+ * The last events read and the cursors they were read at. The drain's step and the card's status
+ * (the title-bar item asks every 30 s, the open card every 5 s) answer from it while no event cursor
+ * has moved; until 2026-12-05 the status read the ledger again on a 10 s memo, with nothing waiting
+ * too. Read again every IDLE_RECHECK_MS regardless, for drain.ts `IdleMark`'s reasons (a cursor
+ * missed while the engine restarts, a credited kill a beat after its cursor, the history switch).
+ */
+let eventsMemo: { at: number; key: string; events: ObsEvent[] } | null = null
+
+async function currentEvents(): Promise<ObsEvent[] | null> {
+  // Taken BEFORE the read: a cursor that moves during it makes the next key differ, never hides.
+  const key = readKey()
+  if (eventsMemo !== null && eventsMemo.key === key && Date.now() - eventsMemo.at < IDLE_RECHECK_MS) return eventsMemo.events
   const events = await readEvents()
-  eventsMemo = { at: Date.now(), events }
+  eventsMemo = events === null ? null : { at: Date.now(), key, events }
   return events
 }
 
@@ -175,6 +219,12 @@ function noteOutcome(s: ObsState, outcome: DrainOutcome, before: { delivered: nu
     logInfo(`[drop observations] ${outcome}: ${s.lastError ?? '?'}`)
     return
   }
+  // A step is 'waiting' only when its turn has not come (a step not yet due never runs): the hour
+  // is full, or the 30 s since the last batch are not up after a restart or a Sign in again.
+  if (outcome === 'waiting') {
+    logInfo(`[drop observations] waiting for the spacing or the wiki's hourly allowance; the next batch goes at ${new Date(s.nextAttemptAt).toISOString()}`)
+    return
+  }
   if (outcome !== 'sent' && outcome !== 'kept') return
   // A batch the wiki answered proves the sign-in: the card shows who it is.
   const who = client.account()?.name
@@ -190,17 +240,12 @@ const RUN_ENDS = new Set<DrainOutcome>(['idle', 'stopped', 'no-data', 'off'])
 
 const modeOf = (s: ObsState): DropObsMode => (!s.enabled ? 'off' : s.manual ? 'manual' : 'background')
 
-/** The modules a new event can come from without its cursor moving nothing else would (drain.ts
- *  `IdleMark`): the loot rows, the kills list a credited kill is checked against, and the roster
- *  whose members are never named. `progression` moves every second of play and is left out. */
-const EVENT_CURSORS = [LOOT_MODULE, 'kills', 'roster']
 /** The last step that found nothing ready (drain.ts `stillIdle`). */
 let idleMark: IdleMark | null = null
 
 /** What an idle step read, as one string: the cursors, the character and what is booked. */
 function idleKey(s: ObsState): string {
-  const ch = getActiveCharacter()
-  return [moveCount(EVENT_CURSORS), ch === null ? '' : `${ch.name}\t${ch.server}`, s.delivered.length, Object.keys(s.kept).length].join('\n')
+  return [readKey(), s.delivered.length, Object.keys(s.kept).length].join('\n')
 }
 
 async function tick(): Promise<void> {
@@ -226,7 +271,7 @@ async function tick(): Promise<void> {
 async function step(s: ObsState, key: string | null): Promise<void> {
   const events = s.inFlight === null ? await currentEvents() : []
   const nothingReady = key !== null && events !== null && readyEvents(s, events).length === 0
-  const deps: DrainDeps = { state: s, save, client, events: () => events, credentials, clientVersion: clientVersion(), now: Date.now, cache }
+  const deps: DrainDeps = { state: s, save: saveDrainStep, client, events: () => events, credentials, clientVersion: clientVersion(), now: Date.now, cache }
   const before = { delivered: s.delivered.length, kept: Object.keys(s.kept).length }
   const outcome = await drainOnce(deps)
   idleMark = nothingReady && outcome === 'idle' ? { key, at: Date.now() } : null
@@ -243,6 +288,21 @@ export function startDropObsDrain(): void {
 /** Step soon rather than at the next scheduled moment (a mode change, a Send press). */
 const kick = (ms: number): void => loop?.kick(ms)
 
+/** How long what is left takes at the drain's pace, from now: the wait for a retry, then the batches
+ *  it needs, one every 30 s (wider when the wiki announces fewer an hour), within the wiki's hour
+ *  (drain.ts `sendMsLeft`). */
+function msLeft(s: ObsState, ready: number | null): number | null {
+  if (ready === null) return null
+  const limits = cache.status?.limits
+  const perBatch = Math.min(LIMITS.events, Math.max(1, limits?.events ?? LIMITS.events))
+  const batches = Math.ceil(ready / perBatch) + (s.inFlight === null ? 0 : 1)
+  if (batches === 0) return 0
+  const now = Date.now()
+  const hourly = hourlyOf(limits)
+  const from = Math.max(now, s.nextAttemptAt, s.lastSubmitAt + batchSpacingMs(hourly))
+  return from - now + sendMsLeft(batches, s.recentBatches, hourly, from)
+}
+
 /** What is waiting and what went, kills among them (a kill's ID starts `eqck-`). */
 function counts(s: ObsState, events: ObsEvent[] | null): Pick<DropObsStatus, 'ready' | 'readyKills' | 'delivered' | 'deliveredKills'> {
   const ready = events === null ? null : readyEvents(s, events)
@@ -256,22 +316,22 @@ function counts(s: ObsState, events: ObsEvent[] | null): Pick<DropObsStatus, 're
 
 export async function dropObsStatus(): Promise<DropObsStatus> {
   const s = st()
-  const events = await currentEvents(EVENTS_TTL_MS)
+  const events = await currentEvents()
+  const counted = counts(s, events)
   return {
     mode: modeOf(s),
     sendingNow: s.enabled && s.manual && pushing,
     username: s.username,
     hasPassword: s.passwordEnc !== '',
     encryptionAvailable: await safeStorage.isAsyncEncryptionAvailable(),
-    ...counts(s, events),
+    ...counted,
     inFlight: s.inFlight?.events.length ?? 0,
     kept: Object.keys(s.kept).length,
     lastError: s.lastError,
     stopped: s.stopped?.message ?? null,
     nextAttemptAt: s.nextAttemptAt > Date.now() ? s.nextAttemptAt : 0,
     lastSuccessAt: s.lastSuccessAt,
-    batchSpacingMs: batchSpacingMs(cache.status?.limits),
-    batchEvents: Math.min(LIMITS.events, Math.max(1, cache.status?.limits.events ?? LIMITS.events)),
+    msLeft: msLeft(s, counted.ready),
     signedInAs: s.signedInAs,
     keptItems: keptItems(s)
   }
@@ -291,6 +351,8 @@ function signInFailure(code: string): string {
       return 'This Bot password is missing the grant. On the Bot passwords page, tick "Submit attributed gameplay observations" and save.'
     case 'eoz-disabled':
       return 'The wiki is not taking loot reports right now. Try again later.'
+    case 'maxlag':
+      return 'The wiki is busy right now. Try again in a minute.'
     default:
       return code.startsWith('eqc-network') || code.startsWith('eqc-http') ? 'Could not reach the wiki. Check your internet connection and try again.' : `Sign-in failed (${code}).`
   }
@@ -347,7 +409,8 @@ export async function setDropObsMode(mode: DropObsMode): Promise<DropObsReply> {
   return reply(true, MODE_SAID[mode])
 }
 
-/** Manual mode's button: send everything waiting, one batch every 30 s, then stop. */
+/** Manual mode's button: send everything waiting at the drain's pace (a batch every 30 s, drain.ts,
+ *  PACING), then stop. */
 export async function sendDropObsNow(): Promise<DropObsReply> {
   const s = st()
   if (!s.enabled || !s.manual) return reply(false, 'Choose "Only when I press Send" first.')

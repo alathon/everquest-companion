@@ -9,7 +9,7 @@ import assert from 'node:assert/strict'
 import type { CarryRow } from '../src/shared/carryAll'
 import type { GearRow } from '../src/shared/planner/gear'
 import { CLASS_ABBRS } from '../src/shared/classCombo'
-import { EXALT_TESTS, ownedGems, petExaltItems, socketEffect, socketOpensAt, socketText, socketVerdict, type PetExaltItem, type PetSocketKind } from '../src/shared/pets/petExalt'
+import { ownedGems, petExaltItems, socketEffect, socketOpensAt, socketText, socketVerdict, type PetExaltItem, type PetSocketKind } from '../src/shared/pets/petExalt'
 import { gemKeepsItemUsable, procAdvice } from '../src/shared/pets/petExaltAdvice'
 import { ownedItemText, procSpellNames, procWish, procWishCandidates, type ProcWishInput } from '../src/shared/pets/petExaltWish'
 import { procWorthOf } from '../src/shared/pets/petProcWorth'
@@ -135,7 +135,7 @@ test('Sode of Empowerment +6: Click holds Refugee Shroud and the other 3 sockets
   const [it] = petExaltItems([pick(fromCarry(C.sode, SODE), 'SHOULDERS')], CARRY, GEMS)
   assert.equal(socketText(sock(it, 'Click')), 'Refugee Shroud: Shrink')
   assert.deepEqual(it.sockets.filter((s) => s.content.state === 'empty').map((s) => s.kind), ['Focus', 'Worn', 'Proc'])
-  assert.deepEqual(socketVerdict('Click', socketEffect(sock(it, 'Click')).effect, 46), { tone: 'muted', text: 'no use on a pet (unless proven)', tip: 'A pet does not click items. Not verified: see Tests to run' })
+  assert.deepEqual(socketVerdict('Click', socketEffect(sock(it, 'Click')).effect, 46), { tone: 'muted', text: 'no use on a pet (unless proven)', tip: 'A pet does not click items' })
   assert.equal(socketVerdict('Focus', { name: 'Improved Damage I', kind: 'focus' }, 46)?.text, 'likely helps you, not the pet (unverified)')
   assert.equal(socketVerdict('Worn', { name: 'Serpent Sight', kind: 'worn' }, 46)?.tone, 'good')
 })
@@ -193,9 +193,11 @@ test('socketing narrows the item to the shared classes, and the pets must still 
   assert.equal(gemKeepsItemUsable(fangol, EARTHEN, 'Proc', RULE), true)
 })
 
-test('every unverified rule has a test to run', () => {
-  assert.equal(EXALT_TESTS.length, 4)
-  for (const t of EXALT_TESTS) assert.ok(t.how.length > 40, t.rule)
+test('no socket hover sends the player to a tests list (owner, 2026-12-05: no dev notes on the screen)', () => {
+  for (const k of ['Worn', 'Focus', 'Click'] as const) {
+    const v = socketVerdict(k, { name: 'X', kind: 'worn' } as never, 46)
+    assert.ok(v !== null && !/test/i.test(v.tip), `${k}: ${v?.tip ?? ''}`)
+  }
 })
 
 // The wishlist hook: real donors with where items.json says they drop.

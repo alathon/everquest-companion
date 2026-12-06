@@ -49,7 +49,13 @@ function climbName(c: GuideClimb): string {
   return [c.race, ...c.classes].filter((n) => n !== null && n !== '').join(', ') || 'Reincarnation'
 }
 
-/** XP per kill against the time before the first reincarnation; marked when it disagrees. */
+/** What a climb was measured against: the time before the first reincarnation, and earlier climbs (R2). */
+function againstWhat(m: NonNullable<GuideClimb['measured']>): string {
+  const earlier = m.refClimbs === 0 ? '' : ` and ${String(m.refClimbs)} earlier climb${m.refClimbs === 1 ? '' : 's'}`
+  return `the same mob, or a mob of the same level from /con, at your level in the same zone, before your first reincarnation in the log${earlier}, each taken at its penalty`
+}
+
+/** XP per kill against the time before the first reincarnation and the earlier climbs; marked when it disagrees. */
 function MeasuredLine({ c }: { c: GuideClimb }): JSX.Element | null {
   const m = c.measured
   if (m === null) return null
@@ -68,9 +74,9 @@ function MeasuredLine({ c }: { c: GuideClimb }): JSX.Element | null {
       sx={{ color: differs ? 'warning.main' : 'success.main', display: 'block' }}
       data-testid={differs ? 'guide-climb-measured-differs' : 'guide-climb-measured'}
     >
-      Measured {penaltyText(c.measuredRank)}: XP per kill x{m.factor.toFixed(2)} ({m.matches} matches, next best{' '}
-      {m.runnerUp}; same mob, level and zone as before your first reincarnation in the log, taken at that row&apos;s
-      penalty){differs ? '. Differs from detected.' : '.'}
+      Measured {penaltyText(c.measuredRank)}: XP per kill x{m.factor.toFixed(2)} ({m.matches} matches
+      {m.byLevel > 0 && `, ${String(m.byLevel)} by mob level`}, next best {m.runnerUp}; {againstWhat(m)})
+      {differs ? '. Differs from detected.' : '.'}
       {m.offStep !== null && ` The kills also show x${m.offStep.ratio.toFixed(3)} (${String(m.offStep.pairs)} pairs), off the +10% steps: not used.`}
     </Typography>
   )
@@ -170,9 +176,10 @@ function GuideClimbs({
           Your climbs and the XP penalty each one paid
         </Typography>
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-          +10% XP needed for each reincarnation, counted for the whole character, capped at +300%, when the race or a
-          class you level with has been reincarnated. Each penalty is detected from your log&apos;s reincarnation lines.
-          Override one if that climb used a race and classes that were never reincarnated (+0%). Base rate uses these.
+          +10% XP needed for each time the most reincarnated race or class in the loadout was reincarnated, never
+          counting another loadout&apos;s, capped at +300%, and only up to the level it was reincarnated from (from
+          50, levels 51 and up have none). Each penalty is detected from your log&apos;s reincarnation lines. Override
+          one if that climb used another loadout (a race and classes never reincarnated: +0%). Base rate uses these.
         </Typography>
       </Box>
       {climbs.length === 0 ? (

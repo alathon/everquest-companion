@@ -6,7 +6,8 @@
 // the SAME drop list governs two things that must never disagree:
 //
 //   1. `tests/fixtures/*.log` — committed to a PUBLIC repo by `tests/extract-*.mjs`.
-//   2. the log slice a user attaches to an in-app feedback report (src/main/feedback/slice.ts).
+//   2. the log slice a user attached to an in-app feedback report (removed with feedback reports,
+//      2026-11-20; main reads no log at all since 2026-12-05).
 //
 // Re-implementing a second drop list for the app was FORBIDDEN by AGENTS.md ("never
 // re-implement a drop list"), and rightly: two lists diverge, and the divergence ships as

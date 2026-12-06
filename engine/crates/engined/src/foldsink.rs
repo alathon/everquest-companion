@@ -75,6 +75,8 @@ pub struct FoldSink {
     /// fight's `durationSec` grows with `now` while the log says nothing. Beats plus events moves on
     /// either and repeats across neither.
     beats: u64,
+    /// Bytes the state saves wrote since the ingest last asked (`EventSink::take_written`).
+    written: u64,
 }
 
 impl FoldSink {
@@ -94,8 +96,11 @@ impl FoldSink {
         // rename, no write — which keeps the equivalence oracle's world reachable structurally.
         let state = inputs.state_dir.map(|dir| {
             let mut store = crate::state::StateDir::new(dir);
-            fold.registry
-                .seed_persisted(&source_key(inputs), store.read());
+            let own = source_key(inputs);
+            fold.registry.seed_persisted(&own, store.read(Some(&own)));
+            // From here the disk holds every bucket as memory does, except this character's, which
+            // the generation's first write restates once the fold has re-derived it.
+            store.seeded(&fold.registry, &own);
             store
         });
         Self {
@@ -104,6 +109,7 @@ impl FoldSink {
             clock: *inputs.clock,
             live: false,
             beats: 0,
+            written: 0,
             knowledge: corpus(),
             state,
         }
@@ -163,9 +169,17 @@ fn cluster_deps(inputs: &SinkInputs<'_>, launch_ms: i64) -> fold::ClusterDeps {
             .db
             .map(|db| db.keys().map(str::to_string).collect::<HashSet<String>>())
             .unwrap_or_default(),
+        // The catalog's classes, less what an item clicks (class detection, 2026-12-06).
         spell_classes: inputs
             .db
-            .map(fold::modules::combo::evidence::spell_class_index)
+            .map(|db| {
+                let mut index = fold::modules::combo::evidence::spell_class_index(db);
+                fold::modules::combo::evidence::withhold_item_clicks(
+                    &mut index,
+                    corpus().item_click_spells(),
+                );
+                index
+            })
             .unwrap_or_default(),
         facts: inputs
             .db
@@ -285,13 +299,17 @@ impl EventSink for FoldSink {
         // 60-second overlay save, which at a 1 Hz heartbeat are the same minute stated twice.
         //
         // It is in `tick` and nowhere else, which makes "nothing during a replay" a fact about the
-        // call graph rather than a guard somebody has to remember. The write is coalesced on a
-        // fingerprint and can never take the engine down.
+        // call graph rather than a guard somebody has to remember. The write is planned from what
+        // changed, handed to the writer thread (`state.rs`), and can never take the engine down.
         if self.beats.is_multiple_of(crate::state::WRITE_EVERY_BEATS) {
             if let Some(state) = self.state.as_mut() {
-                state.write(&self.fold.registry);
+                self.written += state.write(&self.fold.registry);
             }
         }
+    }
+
+    fn take_written(&mut self) -> u64 {
+        std::mem::take(&mut self.written)
     }
 
     /// What the fold can say about itself. `last_ts` is `max(ev.ts)` — the log's own clock, so a log
@@ -604,3 +622,7 @@ fn test_clock() -> eqlog::Clock {
 #[cfg(test)]
 #[path = "foldsink_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "state_replay_tests.rs"]
+mod state_replay;

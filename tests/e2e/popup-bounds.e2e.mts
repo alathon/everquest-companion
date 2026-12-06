@@ -48,7 +48,12 @@ function markAnchor(page: Page, block: 'end' | 'center'): Promise<{ name: string
     ([sel, want, where]) => {
       document.querySelectorAll('[data-e2e-popup-anchor]').forEach((e) => e.removeAttribute('data-e2e-popup-anchor'))
       const all = [...document.querySelectorAll(sel)]
-      const el = all.find((e) => e.getAttribute('data-item') === want) ?? all[Math.min(20, all.length - 1)]
+      // A name that wraps onto two lines has a box whose middle is the row's text between them, so the
+      // hover misses it (2026-12-05: "Fire Opal" at text size 1.5): take a name on one line.
+      const el =
+        all.find((e) => e.getAttribute('data-item') === want && e.getClientRects().length === 1) ??
+        all.slice(20).find((e) => e.getClientRects().length === 1) ??
+        all[Math.min(20, all.length - 1)]
       if (!el) return null
       el.setAttribute('data-e2e-popup-anchor', '')
       el.scrollIntoView({ block: where })

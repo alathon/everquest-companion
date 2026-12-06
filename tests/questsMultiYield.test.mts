@@ -1,5 +1,6 @@
 // A step that yields several items is the node for all of them (owner, 2026-12-03, The Fiery Avenger plan
-// graph: "why is head and robe split, is that because i need to do it twice?"). The one kill of Miragul
+// graph: "why is head and robe split, is that because i need to do it twice?"). Since 2026-12-06 that is the
+// "One step per source" switch (`combineYields`); the default draws one node per item (questsYieldSplit.test.mts). The one kill of Miragul
 // drops Miragul's Robe AND Miragul's Head; the final hand-in to Inte Akera takes both. The page's hand-in
 // list named the Head again, and the tree's own item list (questStepTree.ts `itemsIn`) read only a node's
 // first item, so a second "Dropped / Miragul's Head" leaf fed the final too.
@@ -32,8 +33,9 @@ const steps = [
 const detail = detailWith(steps, { handIns: [{ item: 'Book of Scale' }, { item: HEAD }, { item: ROBE }, { item: 'Blessing of Nobility' }] })
 const q = entry(Q, { giver: 'Inte Akera', rewards: [{ name: 'Fiery Avenger' }] })
 const items = { [HEAD]: { sources: [{ kind: 'dropped' as const, from: 'Miragul', zone: 'Everfrost Peaks' }] } }
+const COMBINED = { combineYields: true }
 const build = (held: Record<string, number> = {}) =>
-  buildQuestGraph(input([q], { details: { [Q]: detail }, items, evidence: { ...EMPTY_QUEST_EVIDENCE, held } }))
+  buildQuestGraph(input([q], { details: { [Q]: detail }, items, evidence: { ...EMPTY_QUEST_EVIDENCE, held }, options: COMBINED }))
 const KILL = "i:miragul's robe"
 
 test('Miragul: one kill node stands for both items; no separate Head node; the final has one edge from it', () => {
@@ -87,7 +89,7 @@ test('the kill is held only once both items are; its hover counts each', () => {
 test('a plan: another quest asking for the Head takes it from the kill, not from a drop node', () => {
   const other = entry('Head Q', { rewards: [{ name: 'Trophy' }] })
   const otherSteps = [step({ id: 'trophy', part: 'Only', kind: 'give', text: 'Give the Head to Bob', npc: 'Bob', gives: [{ item: HEAD }], receives: ['Trophy'] })]
-  const g = buildQuestGraph(input([q, other], { details: { [Q]: detail, 'Head Q': detailWith(otherSteps) }, items }))
+  const g = buildQuestGraph(input([q, other], { details: { [Q]: detail, 'Head Q': detailWith(otherSteps) }, items, options: COMBINED }))
   assert.equal(g.byKey.has("i:miragul's head"), false)
   const trophy = must(g.byKey, 'r:Head Q')
   assert.ok(trophy.kids.includes(KILL))
@@ -115,7 +117,7 @@ test('the real files: no quest graph draws a plain item node for an item one of 
   const cat = new Map<string, QuestEntry>(REAL.quests.map((x) => [x.page, x as QuestEntry]))
   const fa = cat.get('The Fiery Avenger')
   assert.ok(fa !== undefined)
-  const build1 = (quest: QuestEntry) => buildQuestGraph({ quests: [quest], catalog: (p) => cat.get(p), details: full.details, items: full.items, npcs: full.npcs, options: { fanOut: 1000 } })
+  const build1 = (quest: QuestEntry) => buildQuestGraph({ quests: [quest], catalog: (p) => cat.get(p), details: full.details, items: full.items, npcs: full.npcs, options: { fanOut: 1000, ...COMBINED } })
   const g = build1(fa)
   assert.equal(g.byKey.has("i:miragul's head"), false)
   assert.deepEqual(must(g.byKey, KILL).yields, [ROBE, HEAD])

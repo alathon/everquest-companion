@@ -126,14 +126,16 @@ function levelContent(
   if (at.kind === 'before-first') return null
   if (at.kind === 'swap-gap') {
     return {
-      title: 'Between loadouts',
+      title: at.reincarnated ? 'Reincarnated' : 'Between loadouts',
       subtitle: formatDateTime(ts),
       rows: [
         { label: 'last reported', value: String(at.beforeLevel) },
         { label: 'next reported', value: String(at.afterLevel) },
         { label: 'unlogged gap', value: fmtDelta(at.gapMs) }
       ],
-      note: 'the class swap is not logged - the level here is unknown'
+      note: at.reincarnated
+        ? 'a reincarnation sent the loadout back to level 1 - the level here is unknown'
+        : 'the class swap is not logged - the level here is unknown'
     }
   }
   const rows: TooltipRow[] = [{ label: 'since', value: formatDateTime(at.sinceTs) }]

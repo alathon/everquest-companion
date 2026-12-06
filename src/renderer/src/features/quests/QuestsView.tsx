@@ -15,8 +15,7 @@ import type { TradeskillItemDoor } from '@shared/tradeskillItemDoor'
 import { readQuestGraphState, toggledOpen } from '@shared/quests/questGraphView'
 import { ticksFull } from '@shared/quests/questProgressStore'
 import type { NavBack } from '../../appRouting'
-import { useBackTarget } from '../../appBack'
-import { noteBack } from '../../lib/navReturn'
+import { useBackTarget, useForwardTarget } from '../../appBack'
 import type { MobTarget } from '../mobs/mobTarget'
 import type { MapFocus } from '../maps/mapFocus'
 import { ItemDrillDown } from '../mobs/MobDropRow'
@@ -25,7 +24,10 @@ import { QuestBrowse } from './QuestBrowse'
 import { QuestNavRow } from './QuestNavRow'
 import { QuestPage } from './QuestPage'
 import { QuestPlanPage } from './QuestPlanPage'
-import { QuestSidePanel, type QuestPanelTarget } from './QuestSidePanel'
+import { QuestSidePanel, questDockKind, type QuestPanelTarget } from './QuestSidePanel'
+import { useQuestViewPrefs } from './questViewPrefs'
+import { useDockWide } from '../../lib/DockPanel'
+import { dockRoom } from '@shared/dockPanel'
 import { useQuestData, type QuestTabData } from './questData'
 import { useRouteGraph, type RouteGraph } from './questGraphHooks'
 import { BROWSE, type QuestSnapshot } from './questHistory'
@@ -33,10 +35,12 @@ import { zoneShortFor, type QuestLinks } from './questPlaces'
 import { QuestPanelContext } from './questPanelContext'
 import { useQuestTabProgress, type QuestTabProgress } from './questProgressSeam'
 import { QuestStepContext } from './questStepContext'
-import { useQuestPanel } from './useQuestPanel'
+import { useQuestSidePanel } from './useQuestPanel'
 import { takeQuestStep } from './questStepPark'
 import { QuestPlanContext, type QuestPlanActions } from './QuestPlanButton'
 import { useQuestTabState, type QuestTabState } from './useQuestTabState'
+import { useQuestEvidenceServed } from './useQuestEvidence'
+import { LogStillReadingNote } from '../../components/LogReadInline'
 
 export interface QuestsViewProps {
   /** the app's Back contract: set when another tab's link opened a quest here */
@@ -71,6 +75,7 @@ function useQuestLinks(props: QuestsViewProps, tab: QuestTabState, setPanel: (t:
       onOpenNpc: (name: string) => setPanel({ kind: 'npc', name }),
       onOpenZone: (name: string) => setPanel({ kind: 'zone', name }),
       onOpenQuest: (page: string) => go({ kind: 'quest', page }),
+      onOpenGuide: (page: string) => setPanel({ kind: 'guide', name: page }),
       ...(onOpenMapZone === undefined
         ? {}
         : {
@@ -115,27 +120,18 @@ function useStepArrival(arrive: QuestTabState['arrive'], route: QuestTabState['n
   }, [route, setPanel])
 }
 
-/** Alt+Left / Alt+Right walk the trail; the mouse's Back button walks it too, then leaves for the origin. */
-function useQuestKeys(tab: QuestTabState, originBack: () => boolean): void {
+/** The mouse's Back and Forward buttons, and Alt+Left / Alt+Right (app-wide, appBack.tsx), walk the
+ *  tab's own trail first, then the app's history. */
+function useQuestKeys(tab: QuestTabState, originBack: () => boolean, appForward: () => boolean): void {
   const { back, forward, go } = tab
   const onList = tab.nav.route.kind === 'browse'
-  useEffect(() => {
-    if (onList) return
-    const onKey = (e: KeyboardEvent): void => {
-      if (!e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return
-      e.preventDefault()
-      if (e.key === 'ArrowLeft') back()
-      else forward()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onList, back, forward])
   useBackTarget(() => {
     if (back() || originBack()) return true
     if (onList) return false
     go(BROWSE)
     return true
   })
+  useForwardTarget(() => forward() || appForward())
 }
 
 function Loading({ error }: { error?: string }): JSX.Element {
@@ -236,20 +232,18 @@ export default function QuestsView(props: QuestsViewProps): JSX.Element {
   const data = useQuestData()
   const tab = useQuestTabState(rootRef, !data.loading)
   const prog = useQuestTabProgress(data)
+  const evidenceServed = useQuestEvidenceServed()
   const myClasses = useMyClasses()
-  const [panel, setPanel] = useQuestPanel(tab.nav.route)
+  const [panel, setPanel] = useQuestSidePanel(tab.nav.route, tab.pageState, tab.patchPageState)
   const [fullItem, setFullItem] = useState<string | null>(null)
   const links = useQuestLinks(props, tab, setPanel)
   const appNav = props.nav
-  const originBack = useCallback((): boolean => {
-    const origin = appNav?.origin ?? null
-    if (origin === null || appNav?.back() !== true) return false
-    noteBack(origin.view)
-    return true
-  }, [appNav])
+  // The tab it returns to comes back as it was left: the history entry carries it (lib/viewHistory.ts).
+  const originBack = useCallback((): boolean => (appNav?.origin ?? null) !== null && appNav?.back() === true, [appNav])
+  const appForward = useCallback((): boolean => appNav?.forward() === true, [appNav])
   useArrival(props, tab.arrive)
   useStepArrival(tab.arrive, tab.nav.route, setPanel)
-  useQuestKeys(tab, originBack)
+  useQuestKeys(tab, originBack, appForward)
   const closePanel = useCallback(() => setPanel(null), [setPanel])
   const rg = useRouteGraph(tab.nav.route, data, prog, tab.pageState)
   const openNode = useCallback((key: string) => setPanel({ kind: 'node', name: key }), [setPanel])
@@ -275,10 +269,15 @@ export default function QuestsView(props: QuestsViewProps): JSX.Element {
     setFullItem(null)
   }, [route])
   const nameOf = (s: QuestSnapshot): string => (s.route.kind === 'quest' ? (data.byPage.get(s.route.page)?.name ?? s.route.page) : s.route.kind === 'plan' ? 'Plan' : 'Quests')
-  const panelView = useMemo(() => ({ nodeKey: panel?.kind === 'node' ? panel.name : null, open: panel !== null }), [panel])
+  // the room the graph leaves on its right: the panel's width as the player left it, docked on the right only
+  const dock = useQuestViewPrefs().dock
+  const wide = useDockWide()
+  const room = panel === null ? 0 : dockRoom(dock[questDockKind(panel.kind)], wide, window.innerWidth)
+  const panelView = useMemo(() => ({ nodeKey: panel?.kind === 'node' ? panel.name : null, open: panel !== null, room }), [panel, room])
   const { progress, setTick, loading, evidence } = prog
   const items = data.items
-  const stepView = useMemo(() => ({ ticks: progress.ticks, full: ticksFull(progress), loading, setTick, evidence, items }), [progress, loading, setTick, evidence, items])
+  const logPending = !evidenceServed
+  const stepView = useMemo(() => ({ ticks: progress.ticks, full: ticksFull(progress), loading, setTick, evidence, items, logPending }), [progress, loading, setTick, evidence, items, logPending])
   const { addToPlan, removeFromPlan } = prog
   const planActions = useMemo<QuestPlanActions>(
     () => ({
@@ -309,6 +308,8 @@ export default function QuestsView(props: QuestsViewProps): JSX.Element {
             onForward={() => void tab.forward()}
             onOpenPlan={() => tab.go({ kind: 'plan' })}
           />
+          {/* the log's ticks are still coming: unticked steps are not final (owner, 2026-12-05) */}
+          <LogStillReadingNote served={evidenceServed} />
           {data.loading || data.error !== undefined ? <Loading error={data.error} /> : <RouteBody data={data} tab={tab} prog={prog} links={links} myClasses={myClasses} rg={rg} onOpenNode={openNode} />}
           {panel !== null && <QuestSidePanel target={panel} data={data} links={links} onClose={closePanel} onFullItem={setFullItem} {...(nodeCtx === undefined ? {} : { nodeCtx })} />}
           {fullItem !== null && <ItemDrillDown item={fullItem} onClose={() => setFullItem(null)} onOpenLoot={props.onOpenLoot} />}

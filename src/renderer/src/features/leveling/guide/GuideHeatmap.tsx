@@ -365,7 +365,7 @@ function GuideHeatmap(props: HeatProps): JSX.Element {
   const onSort = useCallback((col: string): void => setSort(nextColumnSort(sort, col, heatNatural, null)), [sort, setSort])
   const rows = useMemo(() => sortRows(rowsOf(table, props.runHours), table.columns, sort), [table, props.runHours, sort])
   // per zone, one list for the table's life: an empty list from the index is new on each call
-  const wishes = useMemo(() => new Map(table.zones.map((z) => [z, wishesFor(z)])), [table, wishesFor])
+  const wishes = useMemo(() => new Map(rows.map(({ zone }) => [zone, wishesFor(zone)])), [rows, wishesFor])
   return (
     <Stack spacing={0.75}>
       <Box sx={{ overflowX: 'auto', border: 1, borderColor: 'divider', borderRadius: 1 }}>

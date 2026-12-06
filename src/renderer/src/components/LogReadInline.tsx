@@ -11,11 +11,11 @@
 // log, which leave a module without a snapshot for an instant, draw nothing new.
 
 import type { JSX, ReactNode } from 'react'
-import { Typography } from '@mui/material'
+import { Alert, Typography } from '@mui/material'
 import type { SxProps, Theme } from '@mui/material/styles'
 import { tabLineText, type TabLine } from '../../../shared/logReadWords'
 import { useLogReadReport } from '../lib/logReadReportHud'
-import { useTabLineOf } from '../lib/useTabLine'
+import { useStillReadingOf, useTabLineOf } from '../lib/useTabLine'
 
 /**
  * What a tab draws where its empty text goes: its own words (`empty`) when `served`, the status
@@ -46,5 +46,35 @@ export function LogReadInline({ module, served, children, sx }: LogReadInlinePro
     <Typography variant="body2" data-testid="log-read-inline" sx={{ color: 'text.secondary', ...sx }}>
       {tabLineText(line)}
     </Typography>
+  )
+}
+
+// ── the note above a screen of log evidence (2026-12-05) ───────────────────────────────────────
+//
+// Owner: after a relaunch the Quests graph's log-ticked steps sat unticked while the engine read the
+// log, then filled in: "there was ZERO indication something was loading still". A screen that DRAWS
+// its content while the log is read (quest steps unticked, standings from the dump alone) gets this
+// note above it, so what it shows does not read as final. A tab whose list is simply empty keeps
+// `LogReadInline` in the list's place instead: one line per screen, never both.
+
+/** The note's words for this window's status and the screen's own replies (`useStillReadingOf`). */
+export function useStillReading(served: boolean): string | null {
+  return useStillReadingOf(useLogReadReport(), served)
+}
+
+export interface LogStillReadingNoteProps {
+  /** Every log reply the screen draws from has come (raw snapshots non-null). Absent: the screen
+   *  cannot tell, and is told only while the log is read. */
+  readonly served?: boolean
+  readonly sx?: Exclude<SxProps<Theme>, readonly unknown[] | ((theme: Theme) => unknown)>
+}
+
+export function LogStillReadingNote({ served = true, sx }: LogStillReadingNoteProps): JSX.Element | null {
+  const line = useStillReading(served)
+  if (line === null) return null
+  return (
+    <Alert severity="info" role="status" data-testid="log-still-reading" sx={{ mb: 1.5, ...sx }}>
+      {line}
+    </Alert>
   )
 }

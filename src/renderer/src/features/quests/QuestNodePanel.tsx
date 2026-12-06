@@ -20,9 +20,10 @@ import { questDoneSwitch, questNodeLog } from '@shared/quests/questNodeLog'
 import { logFactionLine, logFactionWords } from '@shared/quests/questLogHits'
 import { nodeTickKeys, nodeTickOf, ticksFull } from '@shared/quests/questProgressStore'
 import { formatQuestLoc, questLocNumbers, standingFor } from '@shared/quests/questPageView'
-import { questGateSure, questGateYou, questPointsWords } from '@shared/quests/questFactionCon'
+import { questConWord, questGateSure, questGateYou, questPointsWords } from '@shared/quests/questFactionCon'
 import type { QuestEvidence, QuestLogFaction, QuestProgressState } from '@shared/quests/types'
 import { questNodeWay } from '@shared/quests/questWay'
+import { questNpcPage } from '@shared/quests/questWikiPage'
 import { CopyLoc } from '../../components/CopyLoc'
 import type { QuestTabData } from './questData'
 import { planColor, useQuestColors } from './questColors'
@@ -31,6 +32,7 @@ import type { QuestLinks } from './questPlaces'
 import { SayChip } from './QuestStartCard'
 import { QuestPanelMarks } from './QuestPanelMarks'
 import { QuestFactionName } from './QuestFactCards'
+import { QuestDropSources } from './QuestDropSources'
 import { QuestFocusBlock } from './QuestFocusBlock'
 import { QuestFoldCard } from './QuestFoldCard'
 import { QuestMarkIcon } from './QuestMarkIcons'
@@ -38,6 +40,7 @@ import { QuestPlanToggle } from './QuestPlanButton'
 import { QuestRecipeDoor } from './QuestRecipeDoor'
 import { useQuestMarkColors } from './questMarkColors'
 import { NameLink, QuestItemButton, QuestWikiLink } from './questUi'
+import { GameCommand } from '../../lib/GameCommand'
 
 export interface QuestNodePanelCtx {
   graph: QuestGraph
@@ -101,12 +104,17 @@ function Gate({ n, ctx }: BodyProps): JSX.Element | null {
       Needs <b>{n.standing}</b> with {n.faction === undefined ? 'this faction' : <QuestFactionName name={n.faction} standings={ctx.evidence.standings} />}.{' '}
       {n.faction === undefined ? (
         <Box component="span" sx={dim}>The page names no faction: tick it when you have the standing.</Box>
+      ) : n.evidence?.con !== undefined ? (
+        // the /con read the gate (questFactionCon.ts): its word, as the node's line says it
+        <>
+          Your /con: <b>{questConWord(n.evidence.con)}</b>
+          {questGateSure(n) === 'confirmed' && <Box component="span" sx={{ color: 'success.main', ml: 0.5 }}>✓</Box>}
+        </>
       ) : mine === undefined ? (
-        <Box component="span" sx={dim}>Load a faction dump to see your standing: type /outputfile faction in game.</Box>
+        <Box component="span" sx={dim}>Load a faction dump to see your standing: type <GameCommand cmd="/outputfile faction" /> in game.</Box>
       ) : (
         <>
           You: <b>{questPointsWords(n.evidence?.points, mine)}</b>
-          {questGateSure(n) === 'confirmed' && <Box component="span" sx={{ color: 'success.main', ml: 0.5 }}>✓</Box>}
         </>
       )}
       {from !== undefined && (
@@ -118,8 +126,16 @@ function Gate({ n, ctx }: BodyProps): JSX.Element | null {
   )
 }
 
-/** The NPC's wiki page: the record the pack found (`QuestNpcInfo.page`), else the name as written. */
-const npcPage = (npc: string, info: QuestTabData['npcs'][string] | undefined): string => info?.page ?? npc
+/** A kill yielding one item: the mobs that drop it, the page's own first, capped (questKillSources.ts); else the NPC. */
+function NpcOrSources(b: BodyProps): JSX.Element | null {
+  const { n, data, links } = b
+  if (n.sources === undefined) return <Npc {...b} />
+  return (
+    <Section title="Kill">
+      <QuestDropSources n={n} sources={n.sources} data={data} links={links} />
+    </Section>
+  )
+}
 
 function Npc({ n, data, links }: BodyProps): JSX.Element | null {
   if (n.npc === undefined) return null
@@ -130,7 +146,7 @@ function Npc({ n, data, links }: BodyProps): JSX.Element | null {
   return (
     <Section title={n.kind === 'kill' ? 'Kill' : 'NPC'}>
       <NameLink text={npc} onOpen={() => links.onOpenNpc(npc)} />
-      <QuestWikiLink page={npcPage(npc, info)} what={npc} />
+      <QuestWikiLink page={questNpcPage(npc, info)} what={npc} />
       {zone !== undefined && (
         <>
           {' · '}
@@ -384,7 +400,7 @@ function Details(b: BodyProps): JSX.Element {
       )}
       <Gate {...b} />
       <QuestPanelMarks n={n} graph={b.ctx.graph} evidence={b.ctx.evidence} data={data} />
-      <Npc {...b} />
+      <NpcOrSources {...b} />
       <ItemSection {...b} />
       <Expand {...b} />
       {n.say !== undefined && (

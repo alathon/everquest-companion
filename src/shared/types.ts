@@ -578,6 +578,8 @@ export interface QuestRepeatStep {
   count?: number
   coin?: string
   factions: QuestFactionHit[]
+  /** the page's only receipt: this hand-in is the whole quest, so the quest's rewards are its own */
+  wholeQuest?: boolean
 }
 
 export interface QuestData {
@@ -1013,7 +1015,9 @@ export interface FeedEvent {
   reward?: FeedReward
   /** for a 'con' row: the consider facts, structurally (Task #63). */
   con?: FeedConsider
-  /** the item or mob is in none of the app's data: screenshot it for the wiki (owner ask, 2026-10-18) */
+  /** the item or mob is in none of the app's data: screenshot it for the wiki (owner ask, 2026-10-18).
+   *  Set exactly when the Gaps tab has a row for it (engine gaps_marks.rs: a Mobs row on a con, an
+   *  Items row on a loot or destroy), so the overlay never asks for what the tab does not list. */
   unknown?: true
   /** beside `unknown` on a con: the Gaps tab serves its Mobs row "may be a player" (owner ask, 2026-10-23) */
   maybePlayer?: true

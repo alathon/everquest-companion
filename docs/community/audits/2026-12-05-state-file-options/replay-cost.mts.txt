@@ -1,0 +1,43 @@
+// What a reader pays to read a state file with a journal beside it (the app's own readEngineState),
+// against the file alone, for journals of several sizes built from the owner's real records.
+import fs from 'node:fs';
+import { readEngineState, LEDGER_SHAPE, OVERLAY_SHAPE } from 'file:///C:/git/everquest-companion/.claude/worktrees/state-file-options-1205/src/main/dataServer/stateJournal.ts';
+import { fingerprint } from 'file:///C:/git/everquest-companion/.claude/worktrees/state-file-options-1205/src/main/resist/ledgerFile.ts';
+const [dir, out] = process.argv.slice(2);
+const median = (xs: number[]) => xs.sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+function frame(json: string) { return `${fingerprint(json)} ${json}\n`; }
+for (const [name, shape] of [['resist-ledger.json', LEDGER_SHAPE], ['message-overlay.json', OVERLAY_SHAPE]] as const) {
+  const base = fs.readFileSync(`${dir}/${name}`, 'utf8');
+  const lines = fs.readFileSync(`${dir}/${name}.journal`, 'utf8').split('\n').filter(Boolean);
+  const header = lines[0] + '\n'; const first = lines[1] + '\n'; const play = lines.slice(2).map((l) => l + '\n');
+  // The first record as a diff against the file's own bucket (what a diff-only first record would carry).
+  const field = shape.field; const rec1 = JSON.parse(lines[1].slice(lines[1].indexOf(' ') + 1)); const baseDoc = JSON.parse(base);
+  const keyOf = (x: any) => field === 'rows' ? [x.mobKey, x.spellKey, x.family, x.casterKind, x.casterLevel ?? '', x.mobLevel ?? '', x.debuffs, x.rank, x.overchannel === null ? '?' : x.overchannel ? 'oc' : '-', x.overchannel === true ? (x.casterClasses ?? 0) : '', x.week ?? ''].join('|') : x.text;
+  const diffSources = rec1.sources.map((ch: any) => {
+    const old = baseDoc.sources.find((s: any) => s.key === ch.key)?.[field] ?? [];
+    const ops: unknown[] = []; let j = 0;
+    ch.all.forEach((x: any, i: number) => {
+      if (j < old.length && keyOf(old[j]) === keyOf(x)) { if (JSON.stringify(old[j]) !== JSON.stringify(x)) ops.push(['r', i, x]); j++; }
+      else ops.push(['i', i, x]);
+    });
+    if (j !== old.length) throw new Error('rows gone: ' + (old.length - j));
+    return { key: ch.key, ops };
+  });
+  const firstDiff = frame(JSON.stringify({ seq: 1, updatedAt: rec1.updatedAt, sources: diffSources }));
+  console.log(`${name}: first record restated ${first.length} bytes; the same as a diff ${firstDiff.length} bytes`);
+  // Only replace ops repeat cleanly: keep the play records' "r" ops, drop "i", to grow a journal.
+  const playR = play.map((l) => { const j = JSON.parse(l.slice(l.indexOf(' ') + 1)); for (const s of j.sources) s.ops = (s.ops ?? []).filter((o: unknown[]) => o[0] === 'r'); return frame(JSON.stringify(j)); });
+  const variants: [string, string | null][] = [['file alone', null], ['real journal (first record restated + 21 min)', header + first + play.join('')]];
+  let grown = header + firstDiff + play.join(''); variants.push(['diff-first journal + the same 21 min', grown]);
+  while (grown.length < 200_000) grown += playR.join(''); variants.push(['diff-first journal, ~0.2 MB', grown]);
+  while (grown.length < 2_000_000) grown += playR.join(''); variants.push(['diff-first journal, ~2 MB', grown]);
+  let big = header + first + play.join(''); while (big.length < base.length / 2) big += playR.join(''); variants.push([`journal at the fold-in line (half the file, ${(big.length / 1e6).toFixed(1)} MB)`, big]);
+  for (const [label, journal] of variants) {
+    const jp = `${out}/rc-${name}`;
+    fs.writeFileSync(jp, base); fs.rmSync(jp + '.journal', { force: true }); if (journal !== null) fs.writeFileSync(jp + '.journal', journal);
+    const ts: number[] = []; let ending = '';
+    for (let i = 0; i < 5; i++) { const t = performance.now(); const r = readEngineState(jp, shape); ts.push(performance.now() - t); ending = r?.replay ? `${r.replay.applied} records, ${r.replay.ending}` : 'no journal'; }
+    console.log(`| ${name} | ${label} | ${median(ts).toFixed(0)} ms | ${ending} |`);
+  }
+}
+const t = performance.now(); fingerprint(fs.readFileSync(`${dir}/resist-ledger.json`, 'utf8')); console.log(`fingerprint of the 19 MB ledger: ${(performance.now() - t).toFixed(0)} ms`);

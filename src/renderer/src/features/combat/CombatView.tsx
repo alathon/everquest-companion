@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { Box, CircularProgress, Paper, Skeleton, Stack, Typography } from '@mui/material'
 import { useCombat } from './useCombat'
 import { CombatTimeline } from './CombatTimeline'
@@ -22,6 +22,7 @@ import { useDrillMemory, type DrillMemoryApi } from './useDrillMemory'
 import { AbilityExpandProvider } from './abilityExpand'
 import { LogReadReport } from '../../components/LogReadReport'
 import { EMPTY_ROSTER, type MeterScope, type RosterSnap } from '@shared/roster'
+import { useHistoryState } from '../../lib/useViewHistory'
 import type { CombatFocus } from './combatFocus'
 import type { CombatSnapshot, SegmentSummary, SegmentView, TimelineView } from '@shared/combat'
 
@@ -319,8 +320,9 @@ export default function CombatView({
 }): React.JSX.Element {
   const { snap, updating, showUnparsed, setShowUnparsed, selection, scope, maxSegments, loadMore, ...combat } =
     useCombat(world)
-  const [mode, setModeState] = useState<MeterMode>('out')
-  const [view, setView] = useState<'dash' | 'timeline'>('dash')
+  // The direction and the Dashboard/Timeline switch ride the history entry a link leaves (lib/viewHistory.ts).
+  const [mode, setModeState] = useHistoryState<MeterMode>('combat', 'mode', 'out')
+  const [view, setView] = useHistoryState<'dash' | 'timeline'>('combat', 'view', 'dash')
   // WHERE YOU HAD DRILLED TO — persisted, so a tab switch (which unmounts this whole view) no
   // longer throws it away, and neither does a restart (JOS-116).
   const { drill, setDrill, isOpen, setOpen } = useDashboardDrill(view)
@@ -376,7 +378,7 @@ export default function CombatView({
   const noTimeline = !hydrating && !tl
   useEffect(() => {
     if (view === 'timeline' && noTimeline) setView('dash')
-  }, [view, noTimeline])
+  }, [view, noTimeline, setView])
 
   return (
     // The tab owns exactly the height it's given: the dashboard (flexGrow) takes what's left

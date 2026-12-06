@@ -97,6 +97,50 @@ SK, others).
   line is seen. The observed-rank fold counts an activation with a numeral as a cast (since
   2026-11-29); a merge of a discipline the spell DB lacks (every one but the Rogue poisons) is still
   refused.
+- **Buff durations scale with the CASTER's level, by the client table's formula** (owner's log,
+  read 2026-12-05). `spells_us.txt` fields 11 and 12 (0-based) are the duration formula and its cap
+  in ticks; formula 9 is 2 x level + 10, 10 is 3 x level + 10, both capped. The owner's self casts
+  below the cap follow it at every level: Celerity (10, cap 160) 935 s at 40, 954 at 41, 978 at 42,
+  1039 at 45, each 1.2 x the formula (his focus); Feedback (10, cap 150) 610 to 706 s from 29 to 34,
+  1.05 x. Base-rank Shield of Lava (10, cap 150) landing on him with no cast line: 902 and 903 s,
+  the cap (Oct 7 and 8). So the wiki's flat `15 Min` holds only from caster level 47 (14:30 at 45),
+  and Kilva's Skin of Flame (9, cap 140; wiki `1.2 minutes @L1 to 13 minutes @L60`) gives 9:48 at
+  44 and 11:00 at the level-50 cap, never 13:00. The Alchemy guide reads that potion by the
+  drinker's level ("Damage shield equal to half of your level"). 266 committed rows state a flat wiki
+  number the table scales below its cap; 181 state the formula (62 topping out past 50).
+- **The duration codes, checked one by one** (owner's log and the catalog, 2026-12-05; the table and
+  its source are in `engine/crates/fold/src/client_duration.rs`). Of the catalog's 1,043 rows with a
+  duration, 1,020 are in the client file; 910 carry a code the engine reads (3: 416, 1: 96, 7: 91,
+  10: 78, 11: 55, 2: 41, 6: 37, 9: 36, 8: 35, 4: 25); 688 of those equal the catalog's number at
+  level 50, 130 are shorter there, 92 longer (EQ Legends re-tiers, focus-effect rows). Base rank, no
+  focus, own casts land within two ticks of the code (usually one to two ticks over: the wear-off
+  prints on the tick after the last): code 2 O`Keil's Embers 68-92 s at 11-18 (60-84 s by the
+  code), code 3 Reckless Strength 188-191 s at 21-28 (180 s), code 6 Fleeting Fury 24 s at 15 (18
+  s), code 1 Echoing Light 14-17 s (6 s, a one-tick cap); code 10 base-rank Shield of Lava 902-903 s
+  at the 900 s cap. With focus the ratio is constant across levels, which is the slope check: code
+  10 Celerity x1.20 (40-42), Chloroplast x1.06 (42, 44, 48), Feedback x1.05 (30, 34); code 9
+  Alacrity VII x2.87-2.90 (43, 48, 49, 50). Code 2 is L/2 + 5 (EQEmu today): an older 0.6 x L that
+  16 wiki range ends were written with gives ratios 1.32-1.62 on the same O`Keil's Embers cycles.
+  Code 6 is L/2: the wiki's 30 code-6 range ends all state it, 5 contradict EQEmu's L/2 + 2. Not
+  seen below a cap in the log: 4, 7, 8, 11, 12.
+- **In a multiclass loadout the log's level is the lowest class's, not the caster's** (owner's log,
+  2026-12-05). Alacrity (code 9, cap 110) cast while the dings stated 23 ran 692-829 s: the
+  110-tick cap (caster level 50 or more) with his 5-25% focus, where level 23 gives 56 ticks (336
+  s). O`Keil's Embers, cast while a class levelled from 11 to 19, followed the dinging level (code 2
+  above): the level that counts is the casting class's own. The engine reads the highest level stated since the last rebirth (owner,
+  2026-12-05). No level-down line appears anywhere in his logs.
+- **NPC partial dispels take time, not buffs, and the log does not say how much** (owner's log Aug 12
+  to Dec 5, read 2026-12-05). Patch notes 2026-06-09: Avatar Power, Lava Breath, Frost Breath,
+  Beholder Dispel and Phobocancel "now only reduce the duration of the effected buff". In the
+  client table their dispel effect (SPA 27) has a negative base (Beholder Dispel -10 in four slots,
+  Phobocancel -15 in two, the others -20); the full dispels a positive one (Cancel Magic 1, Nullify
+  Magic 4, Annul Magic 9, Strip Enchantment 1). On you: `You feel very dispelled.` (Beholder
+  Dispel, Strip Enchantment), `You feel a bit dispelled.` (Cancel Magic, Phobocancel), `You feel
+  dispelled.` (Nullify Magic): 808 lines, and no buff wears off at them (11 wear-offs in the same
+  second, mostly debuffs). Most buffs up through dispels ran full (Spirit of the Puma: 54 of 58
+  dispelled cycles within 4 s of the same day's clean ones; Malkil's Shield of Lava through five
+  Beholder Dispels 2518 s, the week's longest); 9 ended early by 26 to 589 s, no fixed amount per
+  dispel, kind or count. Nothing names the buff that lost time.
 
 ## From the game's patch notes
 
@@ -256,8 +300,9 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
   formula the wiki carries unverified.
 - Ranged characters get an AA to fire at melee range; the planner scores Ranged STR and ATK at 0
   (owner ruling 2026-09-26).
-- Melee verbs: `slash` = 2H swing, `cleave` = extra 2H hits, `punch`/`claw` = H2H, `reave` = SK
-  auto-special, `kick` and `strike` = the monk special lines, `bash` = WAR bash.
+- Melee verbs: `slash` = 2H swing, `cleave` = extra 2H hits (a pet cleaves with any weapon, "Pet
+  melee"), `punch`/`claw` = H2H, `reave` = SK auto-special, `kick` and `strike` = the monk special
+  lines, `bash` = WAR bash.
 - Specials auto-fire. `You will now use X instead of Y while attacking` prints only on a manual
   change, and the choice can revert silently; `You have become better at <special>!` shows which
   one is firing.
@@ -411,6 +456,14 @@ wiki.project1999.com refused the fetch (403).
   works; the game creates a fresh file on the next line.
 
 ## Alternate advancement: the game window and `/alternateadv list` (2026-11-25, owner's WAR/SHM/MNK)
+
+- **AA point cap stops AA points, not level experience** (2026-12-05, Malkil's log Nov 12 to Dec 5 and
+  the owner's Nov 20 to Dec 5): "You have reached the AA point cap, and cannot gain any further
+  experience until some of your stored AA point pool is used." is printed per kill, then the kill's
+  ordinary `You gain experience! (N%)` line in the same second: 7,275 of Malkil's 7,278 cap lines
+  below 50 (all 179 at a stated 50 too, which were loadout swaps down) and all 43 of the owner's.
+  Dings keep coming. AA points are also earned while levelling (Malkil 227 of 230 gains below 50,
+  the owner 204 of 228), so what the cap costs is those points.
 
 Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and the list's log text.
 
@@ -678,6 +731,31 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   and their `-SlotN` sockets). `Augmentation` = Storage > Exaltations; `Activated` = Activated
   Items; these rows have an empty Count. The Equipment tab is listed incompletely (62 of 68 rows
   once).
+- **What /outputfile inventory holds (2026-12-06, the owner's dump of Dec 6 00:12 and his log; the
+  shapes of Malkil's dump of Nov 24, no contents copied).** In: worn slots (`Head	Hammerhead Helm +8`,
+  `Any Slot` x2, `Held` empty in all three files seen), each item's exaltations and ornament as `-SlotN`
+  children (`Head-Slot7	Batfang Headband (Exaltation)`, `Head-Slot2	Rubicite Helm (Ornamentation)`),
+  bags `General 1..12` and their contents, the bank `Bank1..24` and its bags' contents (in the owner's
+  dump taken in East Freeport with no "Welcome to my bank!" since 22:46 in another zone), and the
+  keyrings after the `KeyRing` header: `Equipment` (counted as held), `Activated` (illusions, mounts,
+  Petamorph Wands), `Augmentation` (collected exaltations). `SharedBank1..6` are always listed, always
+  `Empty`. Only with the window opened: Dragon's Hoard rows `Hoard N` (212 in Malkil's, none in the
+  owner's though his log stored a Small Mammoth Tusks in the hoard Dec 5 15:47) and `Personal-DepotN`
+  (37 in Malkil's, none in the owner's after 2,508 "stored it in your tradeskill depot" lines). Never:
+  the currency tab (motes "stored it in your currency" Dec 5, none in the dump; no coin row) and the
+  pet's gear (`/pet inventory check` in the log is the only reader). The parser counts `Hoard N` rows
+  as held but does not record the hoard in `storagesCovered` (the token is unknown to `parsePlace`).
+- **Currency in the log (2026-12-06; the owner's archives Aug 12 to Dec 6 and live log, Malkil's Aug 7 to Dec 5;
+  counted lines, owner / Malkil).** In: `You looted a Mote of Major Potential from a gnoll's corpse and stored it in
+  your currency` 2,347 / 3,082; from a Reward Chest (often a stack, `You looted 4 Fragment of ...`) 163 / 303; the older
+  `--You have looted a Wind Rune Kala from ...--` 29 / 75. Out: a completed hand-in (`You offered 2 Wind Rune Ozah to
+  Holwin.` then `You complete the trade with Holwin.`) to a quest NPC 109 / 165, to the mote condenser Constructed
+  Potential 86 / 167 (each one tier in one trade; 1,012 / 1,674 items). Silent in: the condenser's return ("Give two motes, be ... Given
+  one", no line). Not seen in either: a currency reward line, a destroy of a currency item, a merchant price in
+  currency, a trade to a player, any line stating a currency total. Coin, for comparison: in `You receive ... from
+  the corpse.` 31,605 / 34,271, a merchant sale 2,084 / 2,129, an NPC's coin reward 1,533 / 3,572, `You receive <coin>.`
+  with no source 11 / 7; out `You purchased N X from M for ...` 968 / 1,705 and `You give N silver to the merchant.` 0 / 1.
+  Coin handed over in a trade prints nothing, and no line states a coin balance.
 - **Achievements:** the dump holds what the window shows, following its Show/Complete checkboxes.
   `General: Keys` and `EverQuest: Keys` are printed twice.
 
@@ -1028,12 +1106,32 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   mob name spans several mob levels, so medians mislead (they gave x1.18 where the pairs give
   x1.10). Count how often `before / after` lands within 0.0015 of a candidate factor; the true
   factor gets dozens to hundreds of hits, the others single digits.
-- **Reincarnation: +10% XP needed per reincarnation, counted for the whole character.** After
-  reincarnation 1 (2026-11-12): x1.10, 126 exact pairs (next factor 7). After reincarnation 3,
-  with the event boost below divided out: x1.30, 141 exact pairs (next 9). Not +10% per race and
-  class: that would be +40% per reincarnation. Reincarnation 2 is not measurable (3 solo kills
-  with a percent; that climb was grouped). The rule's other halves (base rate for a race and
-  classes never reincarnated, the cap at +300%, AAs exempt) are the FAQ's, not measured.
+- **Reincarnation: +10% XP needed per reincarnation of the loadout's MOST reincarnated race or
+  class** (owner ruling 2026-12-05, after Amonti; `shared/reincarnationPenalty.ts`). Not the
+  character's total: that reading (2026-11-28) fitted the owner's log only because all three of his
+  reincarnations were Warrior/Monk/Shaman (Iksar 1 + 1/1/1, Half Elf 1 + 2/2/2, Iksar 2 + 3/3/3),
+  so the highest count always equalled the total. After reincarnation 1 (2026-11-12): x1.10, 126
+  exact pairs (next factor 7). After reincarnation 3, with the event boost below divided out: x1.30,
+  141 exact pairs (next 9). Not +10% per race and class summed: that would be +40% per reincarnation.
+  Reincarnation 2 is not measurable (3 solo kills with a percent; that climb was grouped).
+- **Malkil's log settles the mixed loadout** (read 2026-12-05, Aug 7 to Dec 5; solo stated kills
+  between two consecutive dings, keyed mob|level|zone against his time before his first
+  reincarnation, `levelingGuideMeasure.measureFactor`). His five: Iksar + Ranger/Bard/Beastlord all
+  1 (Nov 12); Erudite 1 + Ranger 2, Wizard 1, Magician 1 (Nov 18); Erudite 2 + Paladin 1, Druid 1,
+  Beastlord 2 (Nov 24); Froglok 1 + Ranger 3, Wizard 2, Magician 2 (Nov 24); Froglok 2 + Wizard 3,
+  Magician 3, Beastlord 3 (Dec 3). After the 1st: x1.10 (204 pairs, next 8). After the 4th, two
+  climbs to 50: x1.30 (140 pairs, next 1) and x1.30 (206, next 0); both show Ranger archery, the
+  second also Hawk Eye. So the highest count (Ranger 3) sets it: not the character's 4 (x1.40), not
+  the sum, mean or lowest. After the 2nd: x1.20 on 3 pairs only. The other climbs share no mob,
+  level and zone with the reference.
+- **What neither log can tell:** whether the race joins the highest count (in every reincarnation of
+  both players the race's count was at or below a class's), and whether a loadout WITHOUT the
+  character's most reincarnated member pays less (every measured climb carried it: the owner's
+  Nov 25-27 loadouts with Shadow Knight and Cleric or Paladin spells also kick or punch, so likely
+  held Warrior or Monk, and paid one rate;
+  Malkil's nearly always had Ranger). The owner's words, Amonti's and the FAQ ("slowest rate in
+  loadout") say it does. The cap at +300%, AAs exempt, and the stop at the level reincarnated from
+  are the FAQ's and the owner's, not measured.
 - **The four climbs of Nov 25 to 27 paid one rate** (66 to 72 exact pairs at x1.00 between each
   pair of them), so no loadout swap that week reached base rate.
 - **`(with a bonus)` marks an XP event:** `You gain experience (with a bonus)! (N%)` appears only
@@ -1110,6 +1208,82 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   part of the reference stretch paid about 14% more per kill for a reason the log does not state.
   Count on the +10% steps; never take the clearest ratio. XP per kill is CAPPED: level 11 in
   Befallen 4 paid exactly 9.36% for five different mobs.
+- **Every log, 2026-12-05** (owner: the Aug 12 - Oct 6 `_2` archive, which holds the first one byte
+  for byte plus 40 KB; Oct 6 - 25; Oct 25 - Nov 20; the live log; the language-strip `.bak` is a copy
+  of Oct 6 - 17. Malkil: Aug 7 - Dec 5. Solo stated kills: one slain and one XP line in the second):
+  - Reference before the first reincarnation (Nov 12 for both): owner 3,951 kills (the app's fold of
+    its segments: 4,353), Malkil 9,543. At player level 25: owner Befallen 3 (Fused) 45, Befallen 4
+    (Refined) 32; Malkil Befallen 50, Befallen 4 (Refined) 248. Neither killed anything in The Lair
+    of the Splitpaw at 25 or 26 before Dec 5.
+  - CROSS-PLAYER XP IS THE SAME: the 104 keys (mob, level, zone) both killed before their first
+    reincarnation give 327 pairs, all at x1.00, none on another step. Race and classes do not change
+    XP per kill; only the penalty does. The app does not use another player's kills (owner's call).
+  - THE ZONE CHANGES XP for one mob level at one player level (conned kills before the first
+    reincarnation): Befallen 4 (Refined) / Befallen 3 (Fused) x1.077 (mob 23 at 24 and 25, mob 25 at
+    25), Befallen 4 / Befallen x1.4 to x1.6. A key without the zone is wrong.
+  - XP DIFFERS BY MOB AT ONE CON LEVEL: Dec 5 in Splitpaw at 25, a Rosch Mas Gnoll con 30 paid 1.505%
+    (twice), a Tesch Mas Gnoll con 30 2.839%; both x1.096 to con 31. A gnoll prisoner, a Lteth Mal
+    Gnoll and a Lteth Mas Gnoll, all con 25, paid 1.724% each.
+  - Same-key agreement (pairs within 0.0015 of x1.000, before the first reincarnation): name key 37%
+    (owner) and 31% (Malkil); on conned kills the con-level key 33% and 38%, the name key 30% and 23%
+    on the same kills. The latest con of the same name in the zone stay within 5 min joins about a
+    third more kills than the con printed just before the kill within 3 min, at the same agreement.
+  - The owner's Dec 5 test (a silent swap from a level-35 loadout to a level-25 one near 22:50; 40
+    solo kills at 25 in Splitpaw to the ding to 26 at 23:13:42): no shared key by name, con level,
+    earlier climbs or Malkil's kills, so nothing measures it. The log's reincarnation lines name Half
+    Elf (Nov 18, rank 1) and never High Elf.
+  - With the earlier climbs in the reference (R2), the Nov 25 climb reads x1.30 from 100 pairs over
+    37 keys (45 over 28 against the time before alone); Nov 12 x1.10 from 29; Nov 18 shares 1 key.
+    Every log folded by the engine with `killConLevel` (as the archives read after a refold): 5,769
+    of 37,842 credited kills carry a con level; Nov 25 x1.30 from 95 pairs over 40 keys, Nov 12 x1.10
+    from 38 over 31 (1 pair on a con-level key; the rest kept by the new cap rule), Nov 18 none. Con
+    keys add few pairs on the steps: conned kills are about a tenth of solo stated kills.
+
+## Reincarnation penalty proven on a 0/3-class loadout (2026-12-06)
+
+- **The test:** the owner's Half Elf (reincarnated once) with Shadowknight / Cleric / Ranger (never
+  reincarnated) at level 26 in open Befallen, Dec 6 00:22 to 00:37, against a second player's kills at
+  level 26 in open Befallen from before that player's first reincarnation (no penalty). Percent per
+  kill, reference then the owner's:
+
+  | Mob | Reference | Owner |
+  | --- | --- | --- |
+  | Soldier of V`Zher | 1.893 | 1.721 |
+  | Baron Telyx V`Zher | 2.322 | 2.111 |
+  | Korven Nisere | 1.520 | 1.382 |
+  | Knight V`Tal | 1.520 | 1.382 |
+  | a Teir`Dal ranger | 1.700 / 1.520 | 1.545 / 1.382 |
+  | a Teir`Dal rogue | 1.354 / 1.199 | 1.230 / 1.090 |
+  | a Teir`Dal shadowknight | 1.700 / 1.354 | 1.545 / 1.230 |
+
+- Every pair is x1.100 (+10%). The cross-player check before it (XP per kill, above): 104 keys, 327
+  pairs, all x1.00, so the two players' kills compare directly.
+- **Settles both open cases of `reincarnationPenalty.ts`:** a loadout pays the highest count among its
+  own race and classes, not the character's highest (the owner's Warrior / Monk / Shaman at 3 are not
+  in this loadout, and the penalty is 10%, not 30%); and the race counts (`RACE_COUNTS`): the classes
+  are at 0, so the 10% is the Half Elf's one reincarnation.
+- Another player's kills are a measuring reference during development only, never in the app (owner,
+  2026-12-06).
+- **An extra x8/7 in Refined zones, on some days** (both players' logs; solo stated kills, no penalty
+  unless said):
+  - Befallen 4 (Refined), player level 25, Soldier of V`Zher: 2.954% on Aug 25, Sep 1 to 24 and Oct 28
+    (a second player) and Oct 17 (the owner); 3.376% (2.954 x 8/7) for the owner on Nov 6, before his
+    first reincarnation (Nov 12). Dec 6, the owner at 26 at +10%: Soldier 2.754 against the second
+    player's 26 before November, 2.650 (2.650 x 8/7 / 1.10 = 2.7536); Baron Telyx V`Zher 3.251 -> 3.377,
+    a Teir`Dal rogue 1.895 -> 1.969, a Teir`Dal ranger 2.380 -> 2.473, each x8/7 / 1.10.
+  - Across keys, before Nov 12: Refined kills before Oct 29 against Refined kills from Nov 6, same key:
+    x1.143 2,237 pairs, x1.000 416. Keys with one fixed percent (3+ kills, 90% one value, under 9%):
+    the second player Oct 28 and 29 x1.000 (78), the owner Nov 6 x8/7 (25) and Nov 7 x8/7 (5), the
+    second player Oct 21 18:50 to 21:50 x8/7 (4 keys); base zones x1.000 on Oct 20 and 21. Fused,
+    Awakened and Adaptive: no kill with no penalty after Oct 28, so not shown either way.
+  - NOT PERMANENT: Refined kills of Nov 12 to Dec 5 against the same fixed keys paid the usual percent
+    divided by the penalty exactly: the owner 52 at x1.300 (his Nov 25 climb), the second player 121
+    at x1.100 and 86 at x1.300; with the extra they would read x1.1375 and x0.9625. So it comes and
+    goes (a day in a zone, the cause not in the log), and a pair of one kill with it and one without
+    reads the penalty x8/7 or x7/8 (x0.96 for +10%), off every step.
+  - The measurement (`levelingGuideMeasure.ts` `extraRatio`, `plainKills`): the owner's reference
+    shows it (x1.1429 over 32 keys; the second player's does not clear the bar); his Nov 25 climb goes
+    from 47 pairs on x1.30 with 61 off at x1.486 to 80 on x1.30.
 
 ## Items an NPC hands over for a keyword (2026-12-04, the owner's log)
 
@@ -1155,3 +1329,255 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   is no gift of it, unless that answer hands the item over by name (the Sealed Sack, handed back).
 - An item first seen in the inventory export cannot be placed: the export's time is when
   `/outputfile` ran, not when the item came. Such rows get no giver.
+
+## Pet melee (2026-12-05, the owner's log, Nov 20 to Dec 5, the Oct 25 to Nov 20 archive, and his two Wu fists on the pet that afternoon)
+
+- **A weapon hit carries the pet's fist.** Frenzied Spirit X (fist 20 x 2 = 40, bonus damage +11,
+  the Pet Guide's row) wearing Fangol +10 (2H Slashing, 58/35, ratio 1.657): its slashes run on an
+  11-point ladder up to 231 (Konektik 290 of 1,127 slashes at 231; Kabaner, Xtik, Jarartik, Garer the
+  same top). 231 = 11 + 20 x 11, and 2 x (40 + 1.657 x 42.5) = 220.9, so the hit is the guide's
+  (fist x mote) + (ratio x type), doubled at this level, plus the bonus. Without the fist it would top
+  out near 152.
+- **No off-hand swing beside a two-hander.** Every pet of the owner's in these logs (20 names in the
+  current log, about 40 in the archive, all on a slashing two-hander, Fangol in every pet gear check)
+  shows `slashes`, `bashes` and a few `kicks` / `backstabs` (plus `tries to` misses): about 13,000
+  and 25,000 swings, not one `hits`, `strikes` or `punches` from a bare hand. The owner's own
+  hand-to-hand swings print `You strike`, so a fist off hand would show.
+- **Each off-hand swing is a full hit, fist included (measured 2026-12-05).** The owner gave Garer
+  (Frenzied Spirit X, pet 46) his two Wu's Fist of Mastery +10 (Hand to Hand, 32/22, ratio 1.4545)
+  for about half an hour; no give line and no `/pet inventory check` in that window, so the stretch is
+  read off the swings: the last Fangol slash before it is Dec 05 00:23, the check at 00:44:20 still
+  lists Fangol +10, the first fist swing is 14:48:07, the last 15:15:18, and Fangol's 11-point ladder
+  is back from 15:15:58 (220 and 231 on Lord Grimrot at 15:21). Mobs: North and South Karana druids,
+  guards, skeletons, elephants, aviaks, Quillmane (low level, so most full hits land on the top rung).
+  - North Karana, 14:48:07 to 14:50:50: every round is main hand first, `slashes`, then off hand,
+    `claws` (14:48:07: slashes 173, slashes 173, claws 173). 28 main-hand swings (22 hits, top 173,
+    13 at 173) and 16 off-hand swings (15 hits; 10 not finishing blows, median 149, top 173, 4 at 173).
+    Off hand per main hand: 16 / 28 = 0.57 (the guide's Dual Wield 55%).
+  - Both hands' hits sit on one ladder, 11 + 8.1 k (43, 60, 84, 92, 100, 108, 116, 149, 165, 173),
+    which is the Wu's: 173 = bonus 11 + 2 x (40 fist + 41 weapon, 1.4545 x 28 = 40.7). Without the
+    fist an off-hand hit would top out at 11 + 2 x 41 = 93; Fangol's ladder (11 + 11 k, top 231) fits
+    none of them, so the main hand `slashes` were Wu hits too (the main hand kept the verb of the
+    weapon it held before, it seems, until the zone).
+  - South Karana, 14:52:31 to 15:15:18 (after zoning at 14:51): every hand swing prints `claws`.
+    132 swings (102 hits, 30 misses), top 173 (37 of 59 non-finishing hits at 173).
+  - Hand swings per round the target lived through: 2.37 with the fists (38 rounds, A and B), 1.48
+    with Fangol (Garer, Dec 04, 148 rounds): 1.60 times, where one main hand plus 55% off hand gives
+    1.55. A finishing blow prints only what the mob had left (`claws ... for 2`), so the tops and
+    medians leave them out.
+  - Whether a pet with ONE one-hand weapon swings a bare off hand is still not seen (the score says no).
+- **Cleave: every pet's, a main-hand hit about once every 4 rounds; in the score since 2026-12-05.**
+  Measured on the owner's log (Oct 6 to Dec 5, the live log and the two archives before it):
+  - Rate: 78,252 main-hand swings (`slashes`, hit or `tries to`) of pets holding Fangol carry 19,589
+    cleave swings at the same target, 0.25 a main-hand swing (Dec 01 to 05 alone 0.20 to 0.32 a day),
+    and 0.06 more at other mobs in front (up to 3, the wiki's Cleave). The score counts the 0.25.
+  - Timing: a cleave event (one pet, one second) comes about every 4 of the pet's rounds, not on a
+    clock: gap floor 7 s and mode 7 to 8 s on days the pet's rounds were 1.8 to 2.0 s, mode 9 to 10 s
+    on 2026-11-06 when they were 2.4 to 2.5 s. So haste speeds cleave like the rounds (the player
+    skill's 12 s timer does not apply). 1.34 swings at the target per event (double attack).
+  - Size: a cleave hit is a main-hand hit. Same targets, non-finishing hits: cleave mean 155.3 and
+    median 165 (14,894), slash mean 154.9 and median 165 (47,881), top rung 24% and 25%; cleave and
+    slash both land 65%.
+  - Any weapon, any pet: the two Wu fists (Dec 05 14:48 to 15:15) cleave on the fists' ladder (top
+    173), 26 events, 31 swings (26 at the target per about 112 main-hand swings, 0.23), 21 of 26
+    events one swing, so the off hand does not join. Other players' pets with one-hand pairs
+    (Zarartik `slashes` + `hits` + `strikes`, Vebn) or a piercer and biter (Kiber) cleave every 3.7
+    to 4.3 rounds, 1.5 to 1.7 swings per event. Every shaman spirit tier the owner ran cleaves. The
+    Pet Guide: every pet is a Warrior with "Block, Cleave, Parry, Dual Wield, Kick"; Warriors get
+    Cleave at level 5 (the score gives none below pet level 5, `petCleave`).
+  - Fangol against the two Wu fists on Garer (Frenzied Spirit X, pet 46). Same main-hand swings per
+    round (Wu 28 slashes in 19 rounds, 1.47; Fangol 1.45 to 1.50), round 2.18 s with the fists and
+    2.00 to 2.05 s with Fangol (89 and 203 rounds, inside the noise). A hit is bonus 11 + the
+    weapon's step x a roll rung 1 to 20 (Fangol step 11, top 231; Wu step 8.07, top 173), the rung
+    set by the mob, not the weapon, so a Fangol hit is 1.33 a Wu hit on any mob. Per main-hand swing:
+    Fangol 1 + 0.25 cleave, the Wu pair 1 + 0.57 off hand + 0.25 cleave, so the pair does 9% more
+    single-target melee (8% at the guide's 55%), 18% without cleave. Applied to each stretch's own
+    rolls (the Wu stretch, rung 17.0 and hit 81%; Garer with Fangol Dec 04 21:00 to Dec 05 00:30, rung
+    14.8 and 77%; Frenzied Spirit X pets Dec 01 to 03, rung 13.2 and 64%) the ratio is 1.09 every
+    time. Measured as played, finishing blows counted at the mean hit: the fists 284 a round, 7,800 a
+    minute of melee, on easy Karana mobs (3.2 minutes, 63 kills); Fangol the night before 265 a
+    round, 7,700 a minute, on harder mobs (6.9 minutes). The two are not the same mobs, so only the
+    normalised 9% compares them. Not counted anywhere: the +11 bonus (the score leaves it out, which
+    favours a big main hand by about 3%), procs, the pet's spells.
+- Method: `grep -E "\] <pet> (hits|slashes|punches|strikes|crushes|pierces|kicks|bashes) "` per name
+  from `<pet> says, 'My leader is Drywrought.'`, damage values counted per name. A name can be a
+  group mate's pet another day (Xabantik, 2026-11-19, `strikes` and `hits` beside `slashes`: not the
+  owner's). TRAP: the shaman spirit's hand-to-hand verb is `claws`, not `hits`, `strikes` or
+  `punches`, so a search for those found no fist swing; the owner's pet per day is also named by its
+  `<pet> told you, 'Attacking <mob> Master.'` tells. Of 264 (day, pet) pairs of the owner's across
+  every archive, only Garer on Dec 05 swings a fist.
+
+## An item's right-click text in the log (2026-12-05, the owner's log, 1,148,131 lines to 2026-12-05 15:46)
+
+- **A quest item's right-click text is a plain line**: `[Sat Dec 05 14:46:11 2026] As you stare into the
+  fading embers within your palm, ...`, no prefix, no speaker, the whole text on one line (694 and 666
+  characters for the Burning Souls of the Pious and the Virtuous). The engine's parser claims it as
+  nothing (`unknown`). So a line is a read only when its whole text is a known one (`questReads.json`;
+  BRANCH_NOTES "A READ STEP TICKS ITSELF FROM THE LOG").
+- **The wiki copies it word for word**: the item pages' `|bookcontents =` and The Torrid Corruptor's
+  quotes equal the log's lines after straightening quotes and folding whitespace. The three Souls share
+  their first 54 characters ("As you stare into the fading embers within your palm, "), so a prefix
+  would not tell them apart.
+- Counted: Pious read 4 times (2026-12-03 23:15:48, 2026-12-05 14:46:11, 15:16:29, 15:20:38), Virtuous
+  once (14:46:13), Pestilent not yet (looted 15:21:43). 63 lines of the log have 300+ characters of text
+  (AA descriptions, the map's Find mode notice, a Warrior berserk notice); none matches a read text.
+- Not measured: whether a book the game shows in its book window prints anything to the log (214 item
+  pages carry `bookcontents` in the gitignored item cache, most of them books; none is a step's read
+  item today).
+- Method: `grep -n "fading embers"`, and every line's text keyed as `readKey` (scripts/sources/questReads.ts)
+  against the committed texts.
+
+## NPC replies to the player's say (2026-12-06, the owner's log and archives Aug 12 to Dec 6, Malkil's Aug 7 to Dec 5)
+
+- **An NPC answers by `says` in the say's second or the next**, every line of a multi-line answer inside 3 s
+  (`gaps_dialogue.rs` measured 123 of 124 answers in the window). No quest NPC answered by a tell or a whisper: the
+  NPC tells in both logs are two `*Inte Akera tells you, 'I'm busy right now.'`, the one NPC whisper an emote
+  (`Lich of Miragul whispers, 'Ahhh, finally...' and vanishes.`).
+- **Volume** (`parity --part npcTalk` per file, files merged oldest first as the archive merge does): the owner 550
+  rows (280 NPCs; 28-68 KB of JSON a file), Malkil 292 rows (114 NPCs); a scratch replay of the same rule counted
+  1,370 and 3,415 answered lines. Repeats dominate: one farmed answer 1,539 times, a turn-in reply 473 and 290 times. Longest
+  answer 749 characters (p99 433).
+- **A faction's stock reply comes from many NPCs to any keyword**: `I didn't know Slime could speak common.  Go back
+  to the sewer before I lose my temper.` (7 NPCs), `I wonder how much I could get for the tongue of a blithering
+  fool?  Leave before I decide to find out for myself.` (4), `Oh look, a talking lump of refuse.  How novel!` (4),
+  `You need to prove your dedication to our cause before I can discuss such matters with you.` (3), `Is that your
+  BREATH, ...` (11). The Slime line goes on "common.", so the old `gaps_stock.rs` prefix (ending "speak.") never
+  matched it.
+- **A keyword is answered whatever the quest state**, refusals included, so the keyword alone is weak where the page
+  quotes the answer: in the two logs a quest keyword answered with something else than the page's quote was a refusal
+  each time (`The Clerics of Underfoot have yet to see your faith directed towards our wills.`, `Don't take this
+  personally, but I can't quite trust you with such matters.`, `There is much you must do to prove your loyalty to
+  the cause of the Greenbloods.`). And a hail is answered for any player: the owner hailed Bait Masterson (Fisherman
+  Convert) without being on the quest.
+- **The pages quote the game closely**: the misses are the player's name (`Soandso`, `______`, `[name]`), a
+  quote cut with "…" (111 of 3,454 quotes), and typos either side (the game's "secets" for "secrets", the wiki's
+  "withn", "Fairie", "Lucky" for "Luckily"). Two quotes of one NPC can share most words: Vira's broom and shovel
+  replies share 22 of 27 ("I will construct a replica of the broom of Trilon ..." / "I will create a replica of the
+  shovel of Ponz ..."), so a likeness bar must sit at 90%, not 80%.
+- **What ticks** (the shipped rule, every page's graph with and without the rows): the owner 57 talk steps on 27
+  pages and 209 of 3,500 Start card say lines; Malkil 37 steps on 17 pages and 140 lines (the Broom and Shovel pages'
+  four Vira lines each, Magician Epic's optional Vira talk). False ticks 0 (each step, and each line ticked by the
+  quote while the player said other words, read by hand). Before the no-cascade rule 28 more of the owner's graph nodes read
+  done through the parent rule (93 moved, 65 after), four of them Fisherman Convert steps he never did.
+- Method: `parity <copy> --part npcTalk` on decompressed copies of each archive and the live log (the owner's
+  `_2` archive and the `.bak` are duplicates, left out), `mergeNpcTalk`, then `buildQuestGraph` per catalog page
+  with `QuestEvidence.talks` against the same build without it, and `questSayLinesHeard` per page.
+
+## Pet spells and mana (measured 2026-12-05 from the owner's logs, Aug 12 to Dec 5)
+
+- Method: combat minutes are runs of a pet's actions with gaps of 10 s or less; pets tied to their
+  owner by the app's own binding rules (`<pet> says, 'My leader is X.'`, the owner's pet buffs
+  landing on it).
+- Malkil's magician pets: the water pet casts Water Elemental Attack 7.2 a minute at a fixed 50
+  damage (2.4% of its damage); the earth pet about 11 casts a minute, about 6% of its damage (Earth
+  Elemental Attack is a root, no damage); air pets mostly cast nothing, and Air Elemental Attack is a
+  stun, no damage. Since Oct 21 spells are 0.5% of his pets' damage (melee 94.6%, procs 4.4%).
+- The owner's spirit pet: 5.5 casts a minute (Ice Spear 1.61, Envenomed Breath 1.19, Drowsy 1.19,
+  Sicken 0.45, Malaria 0.32); spells 5.8% of its damage now (melee 85.7%, Puma Maw procs 8.2%).
+- Mana: no out-of-mana line exists for pets; cast gaps do not grow late in long fights (Ice Spear
+  median 20, 21, 20 s); a full pool gives at most about 9% more casts in a first minute; at worst mana
+  is worth about 0 to 1% of a pet's damage for the whole pool. So mana stays out of every pet score
+  (weight 0, `petScore.ts`), now on the logs as well as the owner's word.
+- Malkil's own log (Aug 7 to Dec 5) agrees: his pets cast often and hit little with it. Below,
+  "Malkil's pets".
+
+## Malkil's pets (2026-12-05, his log Aug 7 to Dec 5: the live log and two archives, about 4.3M lines)
+
+Froglok RNG/WIZ/MAG (and other loadouts); levels several classes at once and reincarnates, so his
+pets run every tier. Method: a pet "life" is one successful summon cast up to the next, its pet the
+name bound by `My leader is Malkil` or a `Master.` tell in that window; combat minutes as in "Pet
+spells and mana". Scripts were scratch (Python over the logs, the release `parity` for the engine view).
+
+- **Pets summoned** (lives with a bound pet): water 142, earth 147, air 111, beastlord warders 98
+  (named `Malkil`s warder`, one fixed name), necromancer and shadow knight undead 43, enchanter
+  animations 27. The Nov 12 to Dec 5 log is nearly all air: Elementalkin to Greater Conjuration X as
+  the magician class levelled again. Died: water 36, earth 52, air 47, warders 68.
+- **Damage by source** (melee / cast spells / procs / damage shield), combat minutes:
+  water 91.2 / 3.1 / 5.2 / 0.6 (1,925 min); earth 88.3 / 4.3 / 1.8 / 5.6 (2,127); air 95.7 / 0.0 / 3.8
+  / 0.5 (1,001); warder 83.0 / 5.7 / 11.1 / 0.2 (650); undead 84.8 / 13.3 / 1.8 / 0.1 (208); animation
+  93.1 / 6.6 / 0 / 0.3 (371). The owner's Frenzied Spirit X, Oct 25 to Dec 5: 83.4 / 3.5 / 12.7 / 0.3
+  (864 min).
+- **Casts a minute:** water 7.3 (Water Elemental Attack, mean 38 a hit, n 10,744); earth 11.0 (Earth
+  Elemental Attack 3.3, Ensnaring Roots 2.6, Tangling Weeds 1.5, then Careless Lightning, Immolate,
+  Call of Flame: ranger spells, the pet being WAR/RNG); air 0.5 (Air Elemental Attack, a stun);
+  warder 6.5 (Tainted Breath, Frost Dagger, Drowsy, Sicken, Ice Spear); undead 6.6 (Lifedraw 3.9 a
+  minute, mean 104); animation 6.4 (Furor 2.9). The owner's spirit 4.8 (Ice Spear 1.7, mean 181).
+- **Class skills, not in the score:** water pets (WAR/ROG) backstab 0.19 to 0.23 times a main-hand
+  swing at Greater Conjuration, 15 to 21% of their damage; Greater Conjuration Water X backstabs top at
+  336 = 8 x 42 (Pet Guide: 8 x the pet's base hit), rank VII at 234. Earth
+  pets kick 0.36 and bash 0.37 a main-hand swing (kick 8 to 14% of damage). Air pets (WAR/MNK) kick
+  0.31, bash 0.32 and strike (a monk skill, top 22 at Lesser Conjuration) 0.44 a main-hand swing.
+- **Cleave at the target**, every magician pet together: 0.207 a main-hand swing (224,040 main-hand
+  swings), 0.033 more at other mobs; Greater Conjuration earth VII 0.226, water VII 0.204, water X
+  0.213, air X 0.196; lower tiers 0.15 to 0.27. The owner's shaman spirits: 0.25 (the score's).
+  Other kinds, re-read 2026-12-06 the same way (a `cleaves`/`tries to cleave` at the pet's last
+  `slashes` target per `slashes`/`tries to slash`, every slash being a main-hand swing: two-handers
+  like Earthshaker, no off hand): magician elementals 0.209 (274,411), beastlord warders 0.200
+  (31,012; `Malkil`s warder`), undead 0.196 (9,994), enchanter animations 0.349 (8,086 over 27
+  pets, the fewest). Cleave at other mobs: 0.045, 0.045, 0.030, 0.066. In the score per kind since
+  2026-12-06 (`PET_CLEAVE_BY_KIND`: 0.21, 0.20, 0.20, 0.35; shaman 0.25).
+- **Dual wield.** Air pets with Dagas +10 and Wu's Fist of Mastery +10 (the Nov 24 check): off-hand
+  swings (`hits`) per main-hand swing (`slashes`) 0.320 at Minor Conjuration (6,002 main-hand
+  swings; guide 34%), 0.512 Lesser (3,661; 50%), 0.574 Conjuration (4,145; 58%), 0.273 Summoning
+  (1,884; 28%), and 0.887 at Greater Conjuration X (10,567; guide 69%). The off hand is a full hit:
+  Lesser Conjuration air, main hand top 100, off hand top 125 (fist 17 + 29.3 and + 40.7 doubled, plus
+  about 5); a weapon-only off hand would top near 86. No off-hand swing beside a two-hander: water
+  and earth pets on Earthshaker's ladder (Aug 26 to Oct 7), 82,501 main-hand swings over 113 pets.
+- **A hit's size.** The Sep 2 check put Earthshaker +9 on a Greater Conjuration Water VII pet; its
+  slashes top at 154 on a step of 7 (fist + weapon about 70 after a bonus near 14), where the score
+  reads 35.7 + 42.5 = 78.2 (Earthshaker +9 at the scaled DMG 70). SETTLED 2026-12-06: not the item,
+  not the model. His item window (the owner's screenshot): Base Dmg 70, Delay 70, Ratio 1, Strength 15,
+  Stamina 15, SV Void 9, no DEX line, Weight 3.0, Tier 9 (11/512), Accuracy +22.5%, Dmg Bon 27; the
+  app's +9 is the same on every number the score reads (DMG 37 + floor(37 x 0.9), DEX -5 + 9 stops at
+  0; weight 3.1 against 3.0 is the window's 11/512 toward +10, 16 x (1 - 0.09 x log2 523) = 2.996;
+  Dmg Bon is the viewing character's, not the pet's). Every Earthshaker swing in his logs is from Aug
+  26 to Oct 7, BEFORE the 2026-10-13 change to how pets use weapons that the Pet Guide's formula
+  describes ("As of October 13th, 2026, how pets use weapons has changed once again"). After it the
+  formula fits his air pets (Greater Conjuration X, fist 21 x 2 = 42): Dagas +10 (22/21, ratio 1.048)
+  2 x (42 + 29.3) = 142.7, plus the bonus of 18 to 21, is 161 to 164 (seen 160 to 164); Wu's Fist +10
+  off hand 2 x (42 + 40.7) + 19 = 184 (seen 184). Test `petBestGear` "EARTHSHAKER +9 MATCHES ITS ITEM
+  WINDOW".
+  The bonus above the doubled hit grows with pet level: about 5 at pet 33, 11 at 46, 18 to 21 at 50
+  (air X, Dagas top 160 to 164, Wu off hand 184).
+- **Procs need the pet's level, and the game says so.** Short Sword of the Ykesha's proc (level 37)
+  fired from Conjuration: Water pets (pet 37: 8 to 42 procs a life) and never from Lesser
+  Conjuration: Water pets (pet 33) the same evening (Aug 10 to 11), which printed `Your pet's will is
+  not sufficient to command its weapon.` instead (23 to 67 a life). 3,271 such lines in his logs, the
+  owner's archives 1,972. The engine claims the line as nothing (`unknown`).
+- **The log's level is not the pet's cap.** Greater Conjuration VII pets fired that level 37 proc
+  while his log stated 17 to 30 (a lower class in the loadout dinging). The Pets tab reads your pet
+  from your newest summon cast (BRANCH_NOTES "Pets tab").
+- **Stored pet gear goes on every new pet.** At each summon and zone-in (and a charm) the game puts
+  the stored items on the pet and prints one line per item it will not wear: `Neither you nor your
+  pet has an eligible class to equip <item>.` (the class rule: Wu's Fist of Mastery, MNK only, refused
+  by earth, water, warder, undead and animation pets in loadouts without MNK, worn by an air pet,
+  WAR/MNK) or `Your pet prefers what it already has equipped and declined <item>.` (a second item
+  for a filled slot). So `/pet inventory check`
+  lists what THAT pet wears: the Dec 3 check came from a level 5 undead pet and lacks items an air pet
+  would wear. Checks: 3 in all his logs (Sep 2, Nov 24, Dec 3).
+- **Kill credit and loot**, Nov 12 to Dec 5: `<mob> has been slain by <pet>!` 1,063 against 12,131
+  `You have slain`; 130 loot lines from corpses his pet killed, 1,755 from his own kills.
+- **How a pet's damage reads:** melee `<pet> slashes <mob> for N points of damage.` with `(Critical)`,
+  `(Flurry)`, `(Riposte)`; misses `<pet> tries to slash <mob>, but misses!` (or the mob dodges,
+  parries, blocks); spells and procs `<pet> hit <mob> for N points of <kind> damage by <spell>.`; its
+  damage shield `<mob> is burned by <pet>'s flames for N points of non-melee damage.`
+
+## Loot and coin in a second player's log (2026-12-05, Malkil's live log, Nov 12 to Dec 5, 1,219,032 lines)
+
+- Corpus: `player-logs/malkil/` (git-ignored, the owner's local copy of another player's logs;
+  never commit its lines). Folded with `parity.exe <copy named eqlog_Malkil_oggok.full.txt>
+  --snapshots` (the name needs a `.slice.` part) and through the app with a scratch probe.
+- Loot lines by shape: auto-sold 9,831 (`and sold it for`, 1,177 of them `for free`), dashed
+  `--You have looted ...--` 2,482, currency 1,323, depot 1,151, `to create` 915 (all 915 create the
+  same base name `+N`), Dragon Hoard 3, destroyed 73. The `loot` module held the same counts, row
+  for row; acquisitions sum to 20,191 items with stacks.
+- Coin: corpse coin reads `You receive <coins> from <mob>'s corpse.` (10,422 lines), not the
+  `from the corpse.` form; merchant sales `You receive <coins> from <NPC> for the <item>(s).` (658),
+  `You received <coins> from that item.` (26). The progression coin column matched the log to the
+  copper (97,631.294 pp over 19,760 rows).
+- Neither his log nor the owner's has a group loot line (`<Name> has looted`) or a split coin line
+  (`as your split`): every loot line is the player's own.
+- Kills: 12,131 `You have slain`, 1,174 credited to a bound pet (his warder and his named
+  pets, claimed by `told you, 'Attacking ... Master.'` or `My leader is Malkil.`).
+- Tradeskills (his first archive, Aug 7 to Oct 16): 11,825 combines made, 1,354 failed
+  (`You lacked the skills to fashion <item>.`); the `crafting` module matched per item.

@@ -1148,7 +1148,14 @@
   },
   "reason": "contradiction",
   "reviewedAt": "2026-12-05",
-  "rulesHash": "f14950fcbd6e",
+  "ruled": [
+    "steps: drops the rule step travel (\"Go to Halas and buy a bottle of Frozen Toe Rum at McDaniel's\")",
+    "steps: drops the rule step travel (\"Run to Rivervale and buy Lendel's Grand Lager then run to Bl\")",
+    "steps: drops the rule step travel (\"Travel to ButcherBlock via boat or port go to South Kaladim \")",
+    "steps: step \"Go to Sol A have someone kill (or pickpocket) CWG \": kind kill against the rules' loot",
+    "steps: step \"Go to South Ro and find a Orc named Ortallius (rig\": kind give against the rules' travel"
+  ],
+  "rulesHash": "9ad51306a78d",
   "signals": [
     "proseSteps",
     "uncoveredHandIn",

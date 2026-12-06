@@ -3,17 +3,21 @@
 // filters and how far it is paged.
 //
 // REMEMBERED THREE WAYS. The filters and the route are machine-local storage, so the tab reopens on
-// the last quest with the last search after a restart. The trail, the page state and the scroll
-// are kept for the session in this module, so a trip to the Maps or Mobs tab and back finds the
-// tab exactly as it was left.
+// the last quest after a restart; the search and the filters last the session only, a launch clears
+// them ("Show not in game" kept; owner, 2026-12-05, lib/searchReset.ts). The trail, the page state
+// and the scroll are kept for the session in this module, so a trip to the Maps or Mobs tab and
+// back finds the tab exactly as it was left. And they ride the app's history entry a link leaves
+// (the part `tab`, lib/viewHistory.ts), which wins over the session's copy on Back or Forward:
+// Quests -> Factions -> a quest row there (a fresh trail here) -> Back -> Back lands on the quest
+// the reader first left.
 
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { sanitizeQuestFilters, type QuestFilters } from '@shared/quests/questBrowse'
+import { QUEST_FILTERS_KEY, sanitizeQuestFilters, type QuestFilters } from '@shared/quests/questBrowse'
 import { navArrive, navBack, navForward, navGo, sameRoute, sanitizeRoute, type QuestNav, type QuestRoute } from './questHistory'
 import { PAGE_ROWS } from './QuestBrowse'
+import { useRestored, useViewPart } from '../../lib/useViewHistory'
 
 const ROUTE_KEY = 'eq.quests.route'
-const FILTERS_KEY = 'eq.quests.filters'
 
 type PageState = Readonly<Record<string, unknown>>
 
@@ -90,12 +94,15 @@ function useScrollMemory(root: RefObject<HTMLElement | null>, ready: boolean, fi
 }
 
 export function useQuestTabState(root: RefObject<HTMLElement | null>, ready: boolean): QuestTabState {
-  const [nav, setNav] = useState<QuestNav>(() => session?.nav ?? { route: sanitizeRoute(readJson(ROUTE_KEY)), back: [], fwd: [] })
-  const [pageState, setPageState] = useState<PageState>(() => session?.pageState ?? {})
-  const [filters, setFiltersState] = useState<QuestFilters>(() => sanitizeQuestFilters(readJson(FILTERS_KEY)))
-  const [limit, setLimit] = useState(() => session?.limit ?? PAGE_ROWS)
-  const { last, pending } = useScrollMemory(root, ready, session?.scroll ?? null)
-  const listScroll = useRef(session?.listScroll ?? 0)
+  // the history entry Back or Forward returned to, else the session's own copy, else storage
+  const restored = useRestored<Session>('quests', 'tab')
+  const [start] = useState(() => restored ?? session)
+  const [nav, setNav] = useState<QuestNav>(() => start?.nav ?? { route: sanitizeRoute(readJson(ROUTE_KEY)), back: [], fwd: [] })
+  const [pageState, setPageState] = useState<PageState>(() => start?.pageState ?? {})
+  const [filters, setFiltersState] = useState<QuestFilters>(() => sanitizeQuestFilters(readJson(QUEST_FILTERS_KEY)))
+  const [limit, setLimit] = useState(() => start?.limit ?? PAGE_ROWS)
+  const { last, pending } = useScrollMemory(root, ready, start?.scroll ?? null)
+  const listScroll = useRef(start?.listScroll ?? 0)
   // What the callbacks read, so their identities never change.
   const now = useRef({ nav, pageState, limit })
   useEffect(() => {
@@ -108,6 +115,7 @@ export function useQuestTabState(root: RefObject<HTMLElement | null>, ready: boo
     },
     [last]
   )
+  useViewPart('quests', 'tab', (): Session => ({ ...now.current, scroll: last.current, listScroll: listScroll.current }))
 
   const apply = useCallback(
     (next: QuestNav, state: PageState, scroll: number) => {
@@ -153,7 +161,7 @@ export function useQuestTabState(root: RefObject<HTMLElement | null>, ready: boo
   const forward = useCallback(() => step('forward'), [step])
   const setFilters = useCallback((f: QuestFilters) => {
     setFiltersState(f)
-    writeJson(FILTERS_KEY, f)
+    writeJson(QUEST_FILTERS_KEY, f)
   }, [])
   const patchPageState = useCallback((patch: Record<string, unknown>) => setPageState((s) => ({ ...s, ...patch })), [])
   return useMemo(

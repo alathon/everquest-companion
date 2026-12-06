@@ -90,7 +90,11 @@
     "wikiFix": "Add a Checklist section: '* Loot Werewolf Claws from a werewolf' and '* Give Werewolf Claws and 75 platinum to Karg IceBear', and state the claw count."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Give 75 platinum to a werewolf\": coin (none) against the rules' 75 platinum",
+    "steps: step \"Give 75 platinum to a werewolf\": kind loot against the rules' give"
+  ],
   "rulesHash": "1a93627bb578",
   "validation": {
     "ok": true,

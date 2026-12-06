@@ -1,76 +1,13 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Bumle Reminjar (\"Speak with Bumle Reminjar and agree to destroy the krag chic\")",
+    "where a handed item comes from: a step the rules lack: kill a Krag Chick [Aviak Chick Talon] (\"Kill a Krag Chick or an aviak chick\")",
+    "a reward on a step: step \"Give 4x Aviak Chick Talon to Bumle Reminjar\": receives Small Patchwork armor the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The struck-through line says Amiable faction is required, but the note below says the quest was completed at indifferent faction; no gate is written. The kill step names two NPCs (a Krag Chick or an aviak chick); the first is written as npc, the second is not. The step names no zone for the turn-in; North Kaladim is the infobox start zone and is used.",
-  "override": {
-    "steps": [
-      {
-        "id": "b9d1c001",
-        "kind": "talk",
-        "npc": "Bumle Reminjar",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "I will destroy the krag chicks",
-        "text": "Speak with Bumle Reminjar and agree to destroy the krag chicks",
-        "zone": "North Kaladim"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Krag",
-            "up": false
-          },
-          {
-            "faction": "Storm Guard",
-            "up": true
-          }
-        ],
-        "id": "a9e0df2d",
-        "kind": "kill",
-        "npc": "a Krag Chick",
-        "order": 1,
-        "part": "Walkthrough",
-        "receives": [
-          "Aviak Chick Talon"
-        ],
-        "text": "Kill a Krag Chick or an aviak chick",
-        "zone": "Butcherblock Mountains"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Clerics of Underfoot",
-            "up": true
-          },
-          {
-            "faction": "Kazon Stormhammer",
-            "up": true
-          },
-          {
-            "faction": "Miners Guild 249",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "count": 4,
-            "item": "Aviak Chick Talon"
-          }
-        ],
-        "id": "57660182",
-        "kind": "give",
-        "npc": "Bumle Reminjar",
-        "order": 2,
-        "receives": [
-          "Small Patchwork armor"
-        ],
-        "text": "Give 4x Aviak Chick Talon to Bumle Reminjar",
-        "zone": "North Kaladim"
-      }
-    ]
-  },
   "page": "Aviak Chicks",
   "pageRev": 31227,
   "pageid": 15589,
@@ -156,8 +93,7 @@
     ],
     "wikiFix": "Replace the struck-through Amiable sentence with one stated faction requirement, and list the two kill NPCs on separate lines."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "1238700a1f6f",
   "signals": [
     "factionWordNoGate"
@@ -169,6 +105,5 @@
       "item \"Small Patchwork armor\": not in our data"
     ]
   },
-  "verdict": "override",
-  "wikiFix": "Replace the struck-through Amiable sentence with one stated faction requirement, and list the two kill NPCs on separate lines."
+  "verdict": "agrees"
 }

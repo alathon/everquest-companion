@@ -48,7 +48,7 @@
 // and pulses its edge for two seconds on arrival — on EVERY link, including a repeat of the same
 // level, and on no plain tab switch at all.
 
-import { type JSX, memo, useMemo, useState } from 'react'
+import { type JSX, memo, useMemo } from 'react'
 import { Box, Paper, Stack, Typography, Chip } from '@mui/material'
 import { comboClassSet, unlocksAtLevel } from '@shared/levelUnlocks'
 import { tokenizeSpellQuery } from '@shared/spellSearch'
@@ -67,6 +67,9 @@ import { useSpellSets } from './useSpellSets'
 // component, two placements, both handles on the same lifted state (`LevelStepper.tsx`).
 import { clampLevel, type ViewedLevel } from './viewedLevel'
 import { LevelStepper } from './LevelStepper'
+import { GameCommand } from '../../lib/GameCommand'
+import { useFilterState } from '../../lib/useViewHistory'
+import { ClearFilters } from '../../lib/ClearFilters'
 
 /** The loadout the lists were computed over, as chips — the panel's whole provenance line. */
 function ComboChips({
@@ -143,7 +146,7 @@ export const NewAtLevelPanel = memo(function NewAtLevelPanel({
   const current = useComboSnap().current
   // THE SEARCH (JOS-392). An empty box is the level view, byte for byte — the state below is the
   // only thing that switches the body, and nothing about the level view reads it.
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useFilterState('leveling', 'newQuery', '')
   const searching = query.trim() !== ''
 
   // THE DEEP LINK (appRouting `openLeveling`), and the whole arrival lives in `useFocusLanding`.
@@ -226,6 +229,7 @@ export const NewAtLevelPanel = memo(function NewAtLevelPanel({
       </Stack>
 
       <UnlockSearchField query={query} onChange={setQuery} />
+      <ClearFilters view="leveling" />
 
       {/* THE SEARCH ANSWERS WHETHER OR NOT THE LOADOUT IS KNOWN. The level lists are a claim about
           YOUR trio and say so when there is no trio; a search is a question about the game, and a
@@ -254,7 +258,7 @@ export const NewAtLevelPanel = memo(function NewAtLevelPanel({
         </Stack>
       ) : (
         <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="new-at-level-unknown">
-          Your class loadout isn&apos;t known yet - a <code>/who</code> on yourself, or a correction on the
+          Your class loadout isn&apos;t known yet - a <GameCommand cmd="/who" /> on yourself, or a correction on the
           Profile tab, and this fills in.
         </Typography>
       )}

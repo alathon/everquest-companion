@@ -1,51 +1,12 @@
 {
   "by": "ai",
+  "minor": [
+    "where a handed item comes from: a step the rules lack: kill a pilgrim [Scribblings] (\"Kill the rare spawn wood elf version of a pilgrim in Firiona\")",
+    "where a handed item comes from: a step the rules lack: kill a stoneleer cockatrice [Stoneleer Emerald Plume] (\"Kill a stoneleer cockatrice for Stoneleer Emerald Plume\")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The page is a stub ({{expand}}) and ends at the teleport to Atheling Plague; the steps after that are not on the page. Locations of Entalon and Atheling Plague are missing; the page's own note asks for both /locs, faction hits and the quest reward. The page says the Scribblings identify in game as 'Sorcerer Scribblings'; the step uses the linked name Scribblings. The drop sources are read as kill steps from the words 'dropped by'; no zone is given for the stoneleer cockatrice.",
-  "override": {
-    "steps": [
-      {
-        "id": "a0e3de0e",
-        "kind": "kill",
-        "npc": "a pilgrim",
-        "order": 0,
-        "part": "Walkthrough",
-        "receives": [
-          "Scribblings"
-        ],
-        "text": "Kill the rare spawn wood elf version of a pilgrim in Firiona Vie for Scribblings",
-        "zone": "Firiona Vie"
-      },
-      {
-        "id": "8dcb6329",
-        "kind": "kill",
-        "npc": "a stoneleer cockatrice",
-        "order": 1,
-        "part": "Walkthrough",
-        "receives": [
-          "Stoneleer Emerald Plume"
-        ],
-        "text": "Kill a stoneleer cockatrice for Stoneleer Emerald Plume"
-      },
-      {
-        "gives": [
-          {
-            "item": "Scribblings"
-          },
-          {
-            "item": "Stoneleer Emerald Plume"
-          }
-        ],
-        "id": "4b054634",
-        "kind": "give",
-        "npc": "Entalon",
-        "order": 2,
-        "text": "Give Scribblings, Stoneleer Emerald Plume to Entalon"
-      }
-    ]
-  },
   "page": "Entalon's Quest",
   "pageRev": 30977,
   "pageid": 15464,
@@ -105,14 +66,7 @@
     ],
     "wikiFix": "Add a Checklist section with the two kills (with zones), the hand-in to Entalon with his /loc, and the Atheling Plague step with his /loc."
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "ff9ca622f4d2",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section with the two kills (with zones), the hand-in to Entalon with his /loc, and the Atheling Plague step with his /loc."
+  "verdict": "agrees"
 }

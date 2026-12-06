@@ -49,7 +49,7 @@ const KILL_EXP_JOIN_MS: i64 = 2500;
 /// the kill to the open world.
 const INSTANCE_NOTICE_TTL_MS: i64 = 7 * 24 * 60 * 60 * 1000;
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct KillTierRun {
     count: i64,
@@ -59,7 +59,7 @@ pub struct KillTierRun {
     last_credited_ts: i64,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct KillInfo {
     count: i64,
@@ -72,11 +72,11 @@ pub struct KillInfo {
     /// Kills per zone the player stood in, as the zone line printed it (tiers apart; owner,
     /// 2026-11-28: a page titled with its zone rates its loot over that zone's kills). A kill before
     /// the log's first zone line is in no zone. Served only when a kill had one (`shared/kills.ts`).
-    #[serde(skip_serializing_if = "JsMap::is_empty")]
+    #[serde(default, skip_serializing_if = "JsMap::is_empty")]
     zones: JsMap<i64>,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct KillsModule {
     kills: JsMap<KillInfo>,
     zone: Option<String>,
@@ -96,8 +96,10 @@ pub struct KillsModule {
     pets: HashSet<String>,
     /// The mob catalog, for a one-word killer that is a mob all the same (`Terror`). Production
     /// only: replay and parity install none, so there a one-word victim dying to a mob is refused.
+    #[serde(skip)]
     knowledge: Option<Arc<dyn Knowledge>>,
     /// Where each counted kill is handed to `met` (`met.rs`); none in a fold without that module.
+    #[serde(skip)]
     met: Option<SharedMet>,
 }
 
@@ -249,6 +251,8 @@ fn record_kill(
 }
 
 impl EqModule for KillsModule {
+    crate::persist_state!(keep: [knowledge, met], shared: []);
+
     fn id(&self) -> &'static str {
         "kills"
     }

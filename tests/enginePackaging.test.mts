@@ -23,8 +23,9 @@
 //          entire reason this suite exists.
 //        * `WinPackager.createTransformerForExtraFiles` returns null wholesale when
 //          `signAndEditExecutable` or `signExecutable` is false, and otherwise signs a copied file
-//          when `shouldSignFile` says so — `.exe` by default, but `signExts` REPLACES that default
-//          and could drop the engine out of the set while the installer still signs.
+//          when `shouldSignFile` says so — `.exe` by default; `signExts` ADDS suffixes to that, and
+//          only a `!` entry can take one away (26.18 reads the positives first, then the negatives,
+//          then falls back to `.exe`), which could drop the engine while the installer still signs.
 //        * `windowsSignToolManager.signFile` invokes the custom `sign` hook when one is
 //          configured, cert or no cert, which is what makes `scripts/azure-sign.cjs` the single
 //          door every signed file in this product goes through.
@@ -34,16 +35,18 @@
 //      therefore CI), and it does not pretend to: what it prevents is the config quietly ceasing
 //      to ask.
 //
-//      THE FORK SHIPS UNSIGNED (code signing is shelved, docs/community/RELEASING.md), so since
-//      2026-11-27 this half pins what the fork's config does instead of the creator's signed build,
-//      which two tests here asserted and the fork kept red on purpose (known-reds.txt). What stays
-//      pinned either way: signing is off in one stated place, no publisher name makes every update
-//      unacceptable, and nothing in the config would keep the engine out of the signed set if
-//      signing came back.
+//      SIGNING IS SWITCHED BY THE SECRETS, NOT THE CONFIG (since 2026-12-05). The config asks for
+//      every signature, the app exe, the engine, elevate.exe and the DLLs included, and the hook
+//      signs only when the AZURE_* values are set: the release workflow once the owner adds the
+//      secrets, never a local build. From 2026-11-27 to 2026-12-05 this half pinned the opposite,
+//      signing turned off in the config. What stays pinned: no publisher name (phase 1, so no
+//      update is refused over a signature), nothing in the config keeps the engine out of the set,
+//      the hook does nothing without the values, and the release workflow checks what it signed.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
@@ -170,32 +173,85 @@ function signingOff(): boolean {
   return /^\s+signAndEditExecutable: false$/m.test(builderYml) || /^\s+signExecutable: false$/m.test(builderYml)
 }
 
-test('THE FORK SHIPS UNSIGNED, said in one place, with no publisher name to reject its updates', () => {
-  // Code signing is shelved (docs/community/RELEASING.md): the community build turns it off in
-  // `win`, and the installer, the app exe and the engine are all copied unsigned.
-  assert.equal(signingOff(), true, 'the community build is unsigned: win.signAndEditExecutable (or signExecutable) is false')
-  // A `publisherName` makes electron-updater refuse any update not signed by that certificate, so
-  // on an unsigned build it would strand every install on its current version without a word.
-  // tests/communityIdentity.test.mts refuses it in the built app-update.yml; this is the source.
-  assert.equal(/^\s*publisherName:/m.test(builderYml), false, 'an unsigned build must not name a publisher')
+/** The `- …` entries of a list nested under `win`, e.g. `signExts`, or [] when the key is absent. */
+function nestedList(key: string): string[] {
+  const block = new RegExp(`^\\s+${key}:\\n((?:\\s+- .*\\n)+)`, 'm').exec(builderYml)
+  return block ? block[1].split('\n').map((line) => line.trim().replace(/^- /, '')).filter(Boolean) : []
+}
+
+test('THE CONFIG ASKS FOR EVERY SIGNATURE, once each, with no publisher name to reject an update', () => {
+  // `signAndEditExecutable: false` (or `signExecutable: false`) leaves the app exe, the engine and
+  // elevate.exe out, and a release signed that way still meets Smart App Control.
+  assert.equal(signingOff(), false, 'win.signAndEditExecutable / signExecutable false would ship the app exe and engine unsigned')
+  // The hook is the only signer: `windowsSignToolManager.signFile` calls it for every file, cert or
+  // no cert, and it is a file in the repo (a dangling path would fail the first signed build).
+  const hook = /^\s+sign: (\S+)$/m.exec(builderYml)
+  assert.ok(hook, 'win.signtoolOptions.sign must name the hook')
+  assert.equal(hook[1], 'scripts/azure-sign.cjs')
+  assert.ok(existsSync(join(ROOT, hook[1])), `the sign hook ${hook[1]} must exist`)
+  assert.equal(/^\s+azureSignOptions:/m.test(builderYml), false, 'azureSignOptions would replace the hook')
+  // The default [sha1, sha256] calls the hook twice per file and spends two signatures on one.
+  assert.deepEqual(nestedList('signingHashAlgorithms'), ['sha256'])
+  // Phase 1 (docs/community/plans/2026-12-05-code-signing.md): with a `publisherName` the installed
+  // app refuses any update not signed by that name, so an unsigned release, or the end of signing,
+  // would strand every install without a word. tests/communityIdentity.test.mts refuses it in the
+  // built app-update.yml; this is the source.
+  assert.equal(/^\s*publisherName:/m.test(builderYml), false, 'phase 1 names no publisher')
 })
 
-test('IF SIGNING RETURNS it covers every shipped executable, the engine included', () => {
-  // Asserted while signing is off too, so turning it back on cannot inherit a config that leaves
-  // the engine out. `shouldSignFile` signs `.exe` by DEFAULT, but `signExts`, if present, REPLACES
-  // that default: the installer would still be signed and the engine not.
-  assert.equal(/^\s*signExts:/m.test(builderYml), false, 'signExts would replace the .exe default')
+test('the signed set covers every shipped executable, the engine and the DLLs included', () => {
+  // `signExts` ADDS to the `.exe` default; only a `!` entry takes something away.
+  const exts = nestedList('signExts')
+  assert.deepEqual(exts.filter((ext) => ext.startsWith('!')), [], 'a negative signExts entry could drop an exe')
+  // Smart App Control checks every DLL a program loads: Electron's DLLs and koffi's binding.
+  for (const ext of ['.dll', '.node']) assert.ok(exts.includes(ext), `signExts must include ${ext}`)
   // …and the engine has to be the extension `shouldSignFile` recognises, shipped as an extra
   // resource (the directory shape is pinned above), which is what reaches the sign transformer.
   assert.match(engineMatcher().filter, /\.exe$/)
-  // A sign hook named in the config is a file in the repo: `windowsSignToolManager.signFile` calls
-  // it for every file it signs, so a dangling path would fail the first signed build.
-  const hook = /^\s+sign: (\S+)$/m.exec(builderYml)
-  if (hook) assert.ok(existsSync(join(ROOT, hook[1])), `the sign hook ${hook[1]} must exist`)
-  // With signing on, something has to do the signing: the hook, or azureSignOptions.
-  if (!signingOff()) {
-    assert.ok(hook !== null || /^\s+azureSignOptions:/m.test(builderYml), 'signing is on but nothing signs')
+})
+
+test('THE HOOK DOES NOTHING without the AZURE_* values, so a local build stays unsigned', async () => {
+  // With the values it would spawn pwsh on this path and throw (no such file, no module); without
+  // them it must return before that. GitHub passes '' for a secret that does not exist.
+  const require = createRequire(import.meta.url)
+  const hook = require('../scripts/azure-sign.cjs') as { default: (c: { path: string }) => Promise<void> }
+  const saved = process.env.AZURE_SIGNING_ENDPOINT
+  try {
+    for (const value of [undefined, '']) {
+      if (value === undefined) delete process.env.AZURE_SIGNING_ENDPOINT
+      else process.env.AZURE_SIGNING_ENDPOINT = value
+      assert.equal(await hook.default({ path: join(ROOT, 'no-such-dir', 'unsigned.exe') }), undefined)
+    }
+  } finally {
+    if (saved === undefined) delete process.env.AZURE_SIGNING_ENDPOINT
+    else process.env.AZURE_SIGNING_ENDPOINT = saved
   }
+})
+
+test('THE RELEASE WORKFLOW hands the secrets to the build alone, then checks what it signed', () => {
+  const release = config('.github', 'workflows', 'community-release.yml')
+  const steps = release.split(/^ {6}- name: /m).slice(1)
+  const stepNamed = (prefix: string): string => {
+    const found = steps.filter((step) => step.startsWith(prefix))
+    assert.equal(found.length, 1, `community-release.yml needs exactly one step named "${prefix}…"`)
+    return found[0]
+  }
+  const build = stepNamed('Build the installer')
+  const names = ['AZURE_TENANT_ID', 'AZURE_CLIENT_ID', 'AZURE_CLIENT_SECRET', 'AZURE_SIGNING_ENDPOINT', 'AZURE_SIGNING_ACCOUNT', 'AZURE_SIGNING_PROFILE']
+  for (const name of names) {
+    assert.ok(build.includes(`${name}: \${{ secrets.${name} }}`), `the build step must receive ${name}`)
+    for (const step of steps.filter((s) => s !== build)) {
+      assert.equal(step.includes(`secrets.${name} }}`), false, `only the build step may hold ${name}`)
+    }
+  }
+  const check = stepNamed('Check the signatures')
+  assert.match(check, /scripts\/community\/verify-signatures\.ps1/)
+  assert.ok(existsSync(join(ROOT, 'scripts', 'community', 'verify-signatures.ps1')))
+  // In this order: build, check, publish. A check after the publish would check a public release.
+  const order = ['Build the installer', 'Check the signatures', 'Publish the release'].map((prefix) =>
+    steps.findIndex((step) => step.startsWith(prefix))
+  )
+  assert.deepEqual([...order].sort((a, b) => a - b), order, 'build, then check, then publish')
 })
 
 // =========================================================================================

@@ -1,0 +1,12 @@
+# loot-search: what was asked for
+
+Every request this feature has taken, newest at the bottom. Read it before changing the feature;
+nothing listed here is removed or narrowed without the owner's word (RULES.md, rule 19).
+
+The search box on the Loot tab, and the item field of an Overview "Loot search" widget (the
+widget's own asks are in overview.md).
+
+| Date | Asked by | The ask | Status |
+| --- | --- | --- | --- |
+| 2026-12-05 | alathon (contributor), fork PR #24 "Add simple AND/OR clauses to Loot search" | Search loot for several item words at once, matched when any of them is in the name (OR, "mote OR fragment") or all of them are (AND). Each word is a plain part of a name in any case, never a pattern. The grouped and the flat ledger, the inventory-only rows a search reaches, and Pin to Overview keep working with it. | built 2026-12-05 on `pr-24-review` (the PR merged there, our changes on top; seen in e2e screenshots only, not yet in the running app): `shared/searchTerms.ts` (the words, the any/all test), `components/ChipTermSearch.tsx` (the box) |
+| 2026-12-05 | owner, answering the PR #24 review questions | (1) Several words at all: "it's fine, multi term is fine whatever". (2) The shape: "if there is an industry standard for this type of thing, maybe go with that as long as people LIKE that standard, otherwise, just go with his it's fine". (3) Carry it into Pin to Overview and the Overview widget: "your guess is as good as mine". (4) A taller toolbar: "space is limited so if we can keep it smaller do it". (5) The word on screen: "i think condition, what are AND OR called in programming, conditions right?" | built 2026-12-05 (`pr-24-review`): (2) the token filter of GitHub's and Jira's filter bars, one box where Enter or a comma makes the typed word a chip with an x, the text still in the box searching too, so one word needs no Enter and looks as before; (3) carried, so a pin keeps every word (Pin to Overview, the widget's settings and its name: "Loot: mote OR fragment"); (4) the toolbar keeps its one box and height, and the Any / All switch shows only with two or more words; (5) "condition" in the box's hint and the switch's labels ("Match any condition"). At most 8 chips; a search saved before this loads and matches exactly as it did. |

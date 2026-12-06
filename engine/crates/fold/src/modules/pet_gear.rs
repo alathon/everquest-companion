@@ -6,6 +6,11 @@
 //! The block is the header line, then rows stamped the SAME second, each `Slot: Item +N`. It ends
 //! at the first line that is not such a row (owner sample, 2026-12-04). The newest check wins; an
 //! empty reply is a check too (the pet wears nothing), so it replaces an older list.
+//!
+//! It also keeps when the game first said `Your pet's will is not sufficient to command its weapon.`
+//! (the pet tried a weapon proc above its level; MEASURED.md "Malkil's pets") since the newest check
+//! or summon: the Pets tab then says the proc cannot fire for certain (owner, 2026-12-06). Only the
+//! first such line after each check or summon is kept, so a fight's dozens of them move nothing.
 
 use crate::event::{Event, Kind};
 use crate::message_overlay::message_text_of;
@@ -13,16 +18,17 @@ use serde::Serialize;
 
 const HEADER: &str = "Your pet has the following items equipped:";
 const EMPTY: &str = "Your pet does not have any items equipped currently.";
+const REFUSED: &str = "Your pet's will is not sufficient to command its weapon.";
 
 /// One row of the block: the slot as the game names it, and the item name verbatim (keeps ` +N`).
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, serde::Deserialize)]
 pub struct PetGearItem {
     pub slot: String,
     pub name: String,
 }
 
 /// The newest check: its LOG timestamp and its rows in the order the game printed them.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, serde::Deserialize)]
 pub struct PetGear {
     pub ts: i64,
     pub items: Vec<PetGearItem>,
@@ -46,12 +52,15 @@ fn row_of(text: &str) -> Option<PetGearItem> {
     })
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct PetGearReader {
     /// The newest finished or open check.
     gear: Option<PetGear>,
     /// True while the newest check is still taking rows.
     open: bool,
+    /// The LOG time of the first refusal line since the newest check or summon, if any.
+    #[serde(default)]
+    refused: Option<i64>,
 }
 
 impl PetGearReader {
@@ -59,9 +68,20 @@ impl PetGearReader {
         self.gear.as_ref()
     }
 
+    /// When the game first refused the pet its weapon's proc since the newest check or summon.
+    pub fn refused_at(&self) -> Option<i64> {
+        self.refused
+    }
+
+    /// A new pet was summoned: what the game said of the last one's weapon is not this one's.
+    pub fn new_pet(&mut self) {
+        self.refused = None;
+    }
+
     pub fn clear(&mut self) {
         self.gear = None;
         self.open = false;
+        self.refused = None;
     }
 
     /// Read one event; answers whether the published value moved.
@@ -71,12 +91,19 @@ impl PetGearReader {
             return false;
         }
         let text = message_text_of(ev.raw()).trim_end();
+        if text == REFUSED {
+            self.open = false;
+            let first = self.refused.is_none();
+            self.refused = self.refused.or(Some(ev.ts()));
+            return first;
+        }
         if text == HEADER {
             self.gear = Some(PetGear {
                 ts: ev.ts(),
                 items: Vec::new(),
             });
             self.open = true;
+            self.refused = None;
             return true;
         }
         if text == EMPTY {
@@ -199,5 +226,32 @@ mod tests {
         );
         r.clear();
         assert!(r.gear().is_none());
+    }
+
+    #[test]
+    fn the_first_refusal_since_a_check_or_summon_is_kept() {
+        let mut r = PetGearReader::default();
+        let refused = "Your pet's will is not sufficient to command its weapon.";
+        assert!(
+            r.observe(&line(refused, 1_000)),
+            "the first one moves the value"
+        );
+        assert!(
+            !r.observe(&line(refused, 4_000)),
+            "the fight's later ones do not"
+        );
+        assert_eq!(r.refused_at(), Some(1_000));
+        r.observe(&line("Your pet has the following items equipped:", 9_000));
+        assert_eq!(r.refused_at(), None, "a new check starts over");
+        r.observe(&line("Primary: Fangol +10", 9_000));
+        r.observe(&line(refused, 9_000));
+        assert_eq!(
+            r.gear().expect("a check").items.len(),
+            1,
+            "the line ends the block"
+        );
+        assert_eq!(r.refused_at(), Some(9_000));
+        r.new_pet();
+        assert_eq!(r.refused_at(), None, "a new summon starts over");
     }
 }

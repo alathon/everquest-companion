@@ -25,11 +25,13 @@ test('run time is visible in the grid, including a zone with no ranked rate, and
   const table = buildGuide(data, { view: 'levels', pick: 'A', by: 10, kept: false, minHours: 0, minLevels: 0, minDrops: 0, bestOnly: false, alternates: false, rateMode: 'all' })
   const render = (enabled: boolean): string => renderToStaticMarkup(createElement(GuideHeatmap, {
     table, view: 'levels', pick: 'A', sel: '1-10', onSelect: () => undefined,
-    merged: false, wishesFor: () => [], onHide: () => undefined, alternates: false,
+    merged: false, wishesFor: (zone) => zone === 'Unfinished' ? [{ item: 'Wanted item', mob: 'Wanted mob' }] : [], onHide: () => undefined, alternates: false,
     runHours: enabled ? guideJourneyHours(data, 10, 'A') : undefined
   }))
   const on = render(true)
   assert.match(on, /Unfinished/)
+  assert.match(on, /guide-zone-wishes/)
+  assert.match(on, /Wanted item/)
   assert.equal((on.match(/data-testid="guide-cell-run-time"/g) ?? []).length, 2)
   assert.match(on, /45m/)
   assert.match(on, /15m/)

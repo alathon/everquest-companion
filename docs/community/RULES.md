@@ -44,6 +44,8 @@ and 4).
    before any adoption, never merged on the review alone (owner, 2026-12-04: "do not accept PR's
    without us reviewing what they are (fix vs implementing new functionality) new functionality
    or bad code we need to instead discuss").
+   The checklist is the `outside-pr` skill (`.claude/skills/outside-pr/SKILL.md`);
+   `bash scripts/community/pr-scan.sh <N>` does the intake's mechanical scan.
    An adopted pull request goes through a review branch (owner, 2026-12-04: "PR changes to go
    into a temporary branch like PR_23_REVIEW and then merge it into that and get a review of it
    for DRY (Don't Repeat Yourself), efficiency, code smells, security issues, vulnerabilities,
@@ -53,8 +55,9 @@ and 4).
    2. Merge the pull request's head into `pr-<N>-review` locally, fixing any conflicts in that
       merge, and push it: the contributor's commits land there, credited, and GitHub shows the
       pull request as merged into the review branch, never into `main_community`.
-   3. Review the whole change on that branch: reuse of code the repo already has (DRY),
-      efficiency, code smells, security issues and vulnerabilities, plus rules 5 to 7. The
+   3. Review the whole change on that branch: reuse of code the repo already has and of the
+      app's look (DRY, rule 21), efficiency, code smells, security issues and vulnerabilities,
+      plus rules 5 to 7. The
       contributor's `docs/community/` files are dropped or rewritten by us (rule 6).
    4. Our fixes and the owner's asked changes go on top as our own commits on `pr-<N>-review`.
    5. Gate it, add the ADOPTIONS row (rule 12), merge `pr-<N>-review` into `main_community`,
@@ -137,10 +140,19 @@ and 4).
     original's, gets a row in `ADOPTIONS.md` whether it was adopted or deferred: number, title,
     author, its head commit at the time, the date, where it landed (the merge into
     `main_community`) or the deferral reason, and what the vetting found. A deferred PR is
-    re-evaluated from its row, not from scratch. An issue that was looked at gets a row in
-    `ISSUES.md` the same way, whether it was opened on this repo or, when the owner asks for a
-    sweep, on the original's: fixed where, covered by what, answered how, or characterized and
-    waiting on the owner's ruling.
+    re-evaluated from its row, not from scratch. An issue on this repo's GitHub is its own record
+    (its comments say what was fixed, where and how; no `ISSUES.md` row since 2026-12-05). An
+    issue on the original's, looked at when the owner asks for a sweep, gets a row in `ISSUES.md`:
+    fixed where, covered by what, answered how, or characterized and waiting on the owner's ruling.
+    Work the owner puts off ("later") becomes a GitHub issue on this repo, opened by us on that
+    word: one issue per item, short and friendly, since an issue is public. If that would bring
+    the day's new issues to about 10 or more, ours stay in `ISSUES.md` and only players' reports
+    go on GitHub, so the tracker is not flooded. Otherwise `ISSUES.md` is only for offline issues
+    (those not tracked on this repo's GitHub) and the original repo's sweep (owner, 2026-12-05:
+    "ISSUES.md is mainly for any offline issues, we should start putting all issues into github
+    that are not being worked/fixed ... I don't wnat to flood the issues and scare people"; and
+    "it's only for issues we are not tracking in issues on github"; the full words are in
+    `ISSUES.md`).
 
 ## Files left as the original wrote them, and the wiki
 
@@ -214,3 +226,14 @@ and 4).
     `main_community`. A report is filed on the original repo only when the owner asks (rule 9);
     until 2026-11-19 a report whose cause was in the original code was filed there too (owner,
     2026-10-09), and ISSUES.md keeps those links.
+
+## How code is written
+
+21. **Reuse before writing: one shared piece per job, one look across the app.** Before writing
+    a component, hook, helper or module, find the one the repo already has and use it or extend
+    it; a missing piece is built as a shared one beside its kind, not as a one-off inside one
+    feature. New features take the app's existing look: its controls, panels, chips, links,
+    tooltips and hint text. This binds all code, ours and outside (rule 4, step 3), so the app
+    keeps one look and feel as features are added (owner, 2026-12-05: "we need to always be
+    thinking in reusable classes, methods, and modules so that we can have the same look and
+    feel throughout our app, esspecailly on near features added").

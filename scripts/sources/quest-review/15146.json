@@ -221,7 +221,10 @@
     "wikiFix": "Fill the blank item names (the proc scythe, the undead drop, the reward) and name where the Decaying Heart drops."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "factionGates: drops gate Warmly"
+  ],
   "rulesHash": "5ff630e18fad",
   "signals": [
     "walkthroughNoSteps"

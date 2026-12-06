@@ -1,70 +1,13 @@
 {
   "by": "ai",
+  "minor": [
+    "the no-step fallback draws it: a step the rules lack: talk Cindl (\"Ask Cindl about the extra hides\")",
+    "the no-step fallback draws it: a step the rules lack: loot [Polar Bear Skin] (\"Get a Polar Bear Skin from the polar bears in Everfrost Peak\")",
+    "the no-step fallback draws it: a step the rules lack: give Cindl [Polar Bear Skin] (\"Turn in a Polar Bear Skin to Cindl\")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "'Can be done with dubious faction' does not say whether dubious is a minimum or an allowed case, so no gate is written. The page does not say how to obtain a Polar Bear Skin; the only hint is Cindl's dialogue about the cubs. The 'You also receive minor coin and an item' list is empty; the armour pieces the checker expects are not named on the page. Cindl's 'second job' leads to Cindl's Wristband Collection; the page does not say it is a prerequisite.",
-  "override": {
-    "steps": [
-      {
-        "id": "ae5c0b6a",
-        "kind": "talk",
-        "npc": "Cindl",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "What extra hides?",
-        "text": "Ask Cindl about the extra hides",
-        "zone": "Halas"
-      },
-      {
-        "id": "8bfdec18",
-        "kind": "loot",
-        "order": 1,
-        "part": "Walkthrough",
-        "receives": [
-          "Polar Bear Skin"
-        ],
-        "text": "Get a Polar Bear Skin from the polar bears in Everfrost Peaks (the dialogue mentions the cubs)",
-        "zone": "Everfrost Peaks"
-      },
-      {
-        "factions": [
-          {
-            "amount": 5,
-            "faction": "Merchants of Halas",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "Wolves of the North",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "Shamen of Justice",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "Rogues of the White Rose",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Polar Bear Skin"
-          }
-        ],
-        "id": "a565919c",
-        "kind": "give",
-        "npc": "Cindl",
-        "order": 2,
-        "part": "Walkthrough",
-        "text": "Turn in a Polar Bear Skin to Cindl",
-        "zone": "Halas"
-      }
-    ]
-  },
   "page": "Cindl's Polar Bear Collection",
   "pageRev": 174726,
   "pageid": 15327,
@@ -143,19 +86,12 @@
     ],
     "wikiFix": "Name the armour pieces in the empty reward list after 'You also receive', and say which polar bear NPC drops the Polar Bear Skin."
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "0d1207ffaba7",
   "signals": [
     "unaccountedItems",
     "walkthroughNoSteps",
     "factionWordNoGate"
   ],
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Name the armour pieces in the empty reward list after 'You also receive', and say which polar bear NPC drops the Polar Bear Skin."
+  "verdict": "agrees"
 }

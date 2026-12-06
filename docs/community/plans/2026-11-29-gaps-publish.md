@@ -16,8 +16,12 @@ page from the app instead of Copy and paste, with a review step). Requirements: 
   `starttimestamp`, and a title search in the same request so a page under other capitals is found
   and refused rather than duplicated. The dialog shows the account, the page with a link, the summary,
   the diff (the whole text for a new page), one "I reviewed these changes" tick, then Publish.
-- Publish: `createonly=1` for a new page; `nocreate=1` + `baserevid` + `basetimestamp` +
-  `starttimestamp` for an update; never both; `assert=user`, `assertuser`, CSRF token, `md5`.
+- Publish: `createonly=1` for a new page; `nocreate=1` + `baserevid` + `starttimestamp` for an
+  update (the wiki's API_Documentation, rev 201451); never both; `assert=user`, `assertuser`, CSRF
+  token, `md5`. Never `basetimestamp` (dropped 2026-12-05): with it MediaWiki ignores a conflict
+  with the same account's own later edit (paraminfo: "Self-conflicts are ignored"; ApiEditPage
+  REL1_43 sets no edit time when `baserevid` is given), so a change the player made in the browser
+  after the review would be overwritten.
   A review publishes once, only its own text, by the account that reviewed it, within 30 minutes.
   The text regenerated at the click must equal the reviewed draft (the log moves on).
 - Stops, in words, never retried: editconflict, articleexists, missingtitle, protectedpage,

@@ -51,7 +51,7 @@ long gap. How to refresh the app's copy of the wiki: `DATA_REFRESH.md`.
       gave one, else the raw name, first letter upper-cased (`a gnoll pup` is stored and asked as
       `A gnoll pup`). The app reads it on mob pages, behind a switch (since 2026-11-29,
       `requirements/drop-db-submit.md`, `src/main/wikiDrops.ts`).
-    - Audit 2026-12-04 (10 ledgered reads; `ObservationPayload.php`, `DropObservationSummary.php`
+    - Audit 2026-12-04 (11 reads, back-filled into the ledger 2026-12-05; `ObservationPayload.php`, `DropObservationSummary.php`
       read as data): all 42,432 rows were `instance: unknown` (0 normal, 0 raid: no tool sent
       either); since then the app sends `raid` for a raid boss's instance and `normal` otherwise
       (owner). City quarters are reported as themselves (`East Freeport`: 127 rows, `Freeport`: 0;
@@ -62,10 +62,60 @@ long gap. How to refresh the app's copy of the wiki: `DATA_REFRESH.md`.
       a consented characterName only: no client, account or version, so a row cannot be tied to
       a tool, except that a report observed weeks before it was received is a Companion backlog
       (Eye of Zomm sends live lines only).
+    - Contract check 2026-12-05 (5 ledgered reads: API_Documentation rev 201451 of 2026-11-22,
+      paraminfo twice, mediawiki.org API pages, one `eqldrops`; the wiki's `ObservationPayload.php`
+      at Maergoth/EQLWiki 7abf2b63 read as data): every event the app builds passes the wiki's
+      admission rules. Reports already sent keep the shape they were sent in: the owner's backlog
+      went 2026-11-28 to 11-30 (before 0.1.60's titles and before 0.1.64's `normal` and base name),
+      so it sits under `instance: unknown`, and tiered items sit under raw `X +2` subjects (e.g.
+      `Shield of the Slain Unicorn +2 / unknown`, 3 reports). The API can't move them: the same ID
+      with a new payload is a `conflict` and is never overwritten, a new ID is a second report, and
+      there is no amend or delete. Only the wiki admin can fold them server-side. The 2026-12-04
+      audit's reads are not in `ledger.jsonl`.
     - Our app (2026-11-28, measured on the owner's install): one submit every 60 s, not 30 s
       (`drain.ts` books `nextAttemptAt` 30 s after the send ends, so the next 30 s tick is a few
       ms early and waits), so 60 batches an hour, half the limit; the card's "minutes to go"
       assumes 30 s and reads half the real time. 31 batches, 3,100 accepted, 0 refused.
+    - Upload speed 2026-12-05 (owner: "I feel like we are uploading ungodly slow"; the installed
+      app's `wiki-requests.jsonl` and `wiki-observations.json`, read-only; 2 ledgered reads:
+      `paraminfo modules=main`, API_Documentation rev 201451; the wiki's `ApiObservations.php`,
+      `ObservationRepository.php`, `ObservationPayload.php` at Maergoth/EQLWiki 7abf2b63 read as data):
+      696 submits, all 200, 69,012 reports delivered (42,379 loot, 26,633 kills), 0 refused. Every
+      batch held the full 100 (receipts of 5,049 bytes for loot IDs, 5,149 for kill IDs). After the
+      11-28 fix the pace was 117 to 119 batches an hour (gaps of 30.3 to 30.8 s: the loot read, which
+      holds main 0.5 to 0.9 s on that many reports, and the timer's slack come on top of the 30 s), so
+      11,700 to 11,900 reports an hour against the ceiling of 12,000. The ceiling is the contract's:
+      100 events a batch (262,144 bytes, 4,096 an event as normalized, never the bound for us: ours
+      are about 400 bytes), and `hourlyBatches` (120) NEW batches an account in any rolling hour
+      (`store` counts the actor's `eql_eoz_batches` rows received in the last 3,600 s; an exact resend
+      of a stored batch returns its receipt and is not counted; a refused submit stores nothing). No
+      spacing between batches is asked: the docs say the 100 events are "a batch boundary, not a
+      backlog cap: send further batches until the queue is empty, resuming after backoff". `maxlag`
+      is a main-module parameter (integer; the scrapers already send 5). Branch
+      `drop-upload-speed-1205` (merged 2026-12-05, never released) then sent a batch as soon as the
+      previous receipt booked, up to the hour's 120 in a few minutes, as Eye of Zomm does. The owner
+      turned that down the same day: "I was fine with us trickling them in. I don't want to overwhelm
+      his API, so as long as we are following rules sure but we shouldn't burst a bagillion messages
+      in a short time span and overload him", and "batching is fine as long as it doesn't overload and
+      also produce potential duplicates". Since branch `drop-upload-trickle-1205` the app trickles
+      again: one batch every 30 s (an hour over `hourlyBatches`, never narrower), from when the last
+      submit went out, that moment saved (`lastSubmitAt`) so a restart or a Sign in again never sends
+      sooner, and never more than `hourlyBatches` in any rolling hour (`recentBatches` in
+      `wiki-observations.json`). The ceiling is unchanged (12,000 an hour); the pace is 117 to 119
+      batches an hour, a backlog of 66,812 about 5 h 40 min. Kept from the burst branch: `maxlag=5`,
+      Retry-After up to a day, the 40-character client version, oversize events never built. A lost
+      answer is resent byte for byte under the same batch ID, which the wiki returns as its stored
+      receipt and does not count again. Faster than the ceiling is the wiki admin's setting
+      (`$wgEQLClientDataObservationHourlyBatches`, default 120), not ours.
+    - How Eye of Zomm paces (Maergoth/EQL-EOZ 199bcac2, `desktop/drop-observation-host.cjs` `tick`,
+      `desktop/drop-observation-worker.cjs` `reserveBatchAttempt`, read as data 2026-12-05): up to 10
+      batches back to back per tick (100 events, 262,144 bytes each), each first reserved against its
+      own rolling-hour count per account (`hourlyBatches` from status, 12 when the status names none;
+      an exact retry reuses its reservation); then 2.5 s and another tick while more wait, else the
+      moment the oldest reservation leaves the hour; nothing pending, an hour. A failure waits 1, 2,
+      4 ... 60 minutes, or Retry-After up to 24 h when longer. No `maxlag`, no spacing between its
+      requests (each batch is userinfo, a token and the submit). It books a per-event `capacity`
+      rejection as rejected, as we do. Its User-Agent is `EQLWiki-EyeOfZomm/<version>`.
   - Monster spawn locations use the log's order Y, X, Z (the `/loc` order).
   - Modules not on the docs page (`action=paraminfo modules=main`, 2026-11-29, ledgered):
     - `eqlplayers` (GET, read): public directory of character snapshots from User pages that use
@@ -276,7 +326,7 @@ A page is a mob page only if its OWN text opens the template (indirect transclus
 | Items | `scripts/sources/cache/items/` | no (~30 MB) | `scrape:items`, the delta |
 | Mobs | `scripts/sources/cache/mobs/` | no | `scrape:mobs`, the delta |
 | Spells | `scripts/sources/cache/spells/` | yes | `scrape:spells` (revid-checked), the delta |
-| Quests | `scripts/sources/cache/quests/` | yes (faction-tab) | `scrape:quests`, the delta |
+| Quests | `scripts/sources/cache/quests/` | yes (faction-tab); its text also ships as the Quests tab's Wiki guide (`scripts/vite/questGuidePlugin.ts`, CC BY-SA 4.0, credited per page) | `scrape:quests`, the delta |
 | Classes | `scripts/sources/cache/classes/` | yes | `scrape:classes` |
 | Era verdicts | `scripts/sources/cache/page-era/` | yes | `scrape:page-era` |
 | Drop groups | `scripts/sources/cache/drop-groups/pages.json` | yes (gaps-tab) | `scrape-drop-groups.ts` |

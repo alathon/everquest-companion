@@ -235,7 +235,7 @@
     "wikiFix": "Add a Checklist section: fill the chest with Kerra Isle Beetle eyes (Erud's Crossing), get a Mammoth Tusks (Everfrost Peaks), hand both to Noxhil V`Sek; link Fire Beetle Eyes."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "fc8b3372a589",
   "signals": [
     "walkthroughNoSteps"
@@ -245,13 +245,8 @@
     "unmatched": [],
     "unresolved": [
       "item \"Empty Chest\": not in our data",
-      "item \"Kerra Isle Beetle eyes\": not in our data",
       "item \"Engulfing Darkness\": not in our data",
-      "faction \"TheDead\": not in our data",
-      "faction \"QueenCristanosThex\": not in our data",
-      "faction \"KingAythoxThex\": not in our data",
-      "faction \"KeepersoftheArt\": not in our data",
-      "faction \"PrimordialMalice\": not in our data"
+      "faction \"TheDead\": not in our data"
     ]
   },
   "verdict": "override",

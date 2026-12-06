@@ -144,15 +144,12 @@
     "wikiFix": "Put the per-hand-in amounts on the hand-in line, for example 'Hand in 2 bat wings and 2 snake fangs'."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "b2dbf3b28fb9",
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "item \"bat wings\": not in our data",
-      "item \"snake fangs\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Put the per-hand-in amounts on the hand-in line, for example 'Hand in 2 bat wings and 2 snake fangs'."

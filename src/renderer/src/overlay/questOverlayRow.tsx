@@ -17,7 +17,7 @@ import { questMarkBadges, questMarkLines } from '@shared/quests/questMarks'
 import type { QuestOverlayRow } from '@shared/quests/questOverlay'
 import { questSpawnFirstLine, type QuestLack } from '@shared/quests/questReady'
 import { QUEST_FACTION_NOTE_SHORT } from '@shared/quests/questFactionCon'
-import { questOverlayMissing, questOverlayRowReady, questOverlayRowUnknown, questOverlayStripe, type QuestOverlayViewRow } from '@shared/quests/questOverlayView'
+import { questOverlayLackTag, questOverlayRowReady, questOverlayShort, questOverlayStripe, questOverlayUnknownWord, type QuestOverlayViewRow } from '@shared/quests/questOverlayView'
 import { QuestMarkIcon } from '../features/quests/QuestMarkIcons'
 import { HoverCardLayer } from './hoverCardLayer'
 import { ICONS, RowIcon } from './zoneLootIcons'
@@ -161,6 +161,20 @@ export interface QuestOverlayRowProps {
   context?: boolean
   /** copy a waypoint to the row's spot (the map-marker button, on rows with a `way`) */
   onWay?: (row: QuestOverlayRow) => void
+  /** its place in the Next sort's numbered list (owner, 2026-12-05: the order, now the list is flat) */
+  num?: number
+  /** the step's words whole, never cut (the Next box) */
+  whole?: boolean
+}
+
+/** "3": a row's place in its quest's list, before its Done box. */
+function RowNumber({ num }: { num: number | undefined }): JSX.Element | null {
+  if (num === undefined) return null
+  return (
+    <span data-testid="quest-overlay-num" style={{ width: 12, flexShrink: 0, textAlign: 'right', fontSize: 9, color: DIM, fontVariantNumeric: 'tabular-nums' }}>
+      {String(num)}
+    </span>
+  )
 }
 
 /** px per tree level: at the overlay's 300 px a 7-level chain still leaves the text its room. */
@@ -194,23 +208,31 @@ export const TWO_LINES: React.CSSProperties = {
 /** The verb line, struck once ticked here, a little dim while something known is missing; the zone
  *  under it in small type (the Next sort; Closest zone names it in the group header), so neither
  *  is cut to make room for the other. */
-function Verb({ row, sub }: { row: QuestOverlayRow; sub: 'zone' | 'for' }): JSX.Element {
+function Verb({ row, sub, whole }: { row: QuestOverlayRow; sub: 'zone' | 'for'; whole: boolean }): JSX.Element {
   const done = row.state === 'done'
   const dim = !done && !questOverlayRowReady(row)
+  // what a waiting step waits on, on its own small line (owner, 2026-12-05: a bare "lacks 1" said nothing)
+  const tag = done ? '' : questOverlayLackTag(row)
   return (
     <span style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, flexShrink: 1, minWidth: 0, lineHeight: 1.25 }}>
-      <span data-testid="quest-overlay-verb" style={{ ...TWO_LINES, fontSize: 11, color: done ? DIM : TEXT, opacity: dim ? 0.72 : 1, textDecoration: done ? 'line-through' : undefined }}>{row.verb}</span>
-      {sub === 'zone' && row.zone !== undefined && <span style={{ ...CLIP, fontSize: 9, color: DIM }}>{row.zone}</span>}
+      <span data-testid="quest-overlay-verb" style={{ ...(whole ? { whiteSpace: 'normal', overflowWrap: 'anywhere' } : TWO_LINES), fontSize: 11, color: done ? DIM : TEXT, opacity: dim ? 0.72 : 1, textDecoration: done ? 'line-through' : undefined }}>{row.verb}</span>
+      {sub === 'zone' && row.zone !== undefined && <span style={{ ...(whole ? {} : CLIP), fontSize: 9, color: DIM }}>{row.zone}</span>}
       {sub === 'for' && row.for !== undefined && <span data-testid="quest-overlay-for" style={{ ...CLIP, fontSize: 9, color: DIM }}>{`for: ${row.for}`}</span>}
+      {tag !== '' && (
+        <span data-testid="quest-overlay-missing" style={{ ...CLIP, fontSize: 9, color: SHORT }}>
+          {tag}
+        </span>
+      )}
     </span>
   )
 }
 
-/** The right end: the count, "1 of 3 in hand" on a step taking several things (else how many things are
- *  missing), a "?" for what cannot be judged, the icons. */
+/** The right end: the count, "1 of 3 in hand" on a step taking several things, what cannot be judged
+ *  ("faction?", "coin?"; owner 2026-12-05: a bare "?" said nothing), the icons. What a waiting step waits on
+ *  is under its words (`Verb`). */
 function RowTail({ row, m }: { row: QuestOverlayRow; m: QuestMarkColors }): JSX.Element | null {
   if (row.state === 'done') return null
-  const missing = questOverlayMissing(row)
+  const unknown = questOverlayUnknownWord(row)
   return (
     <>
       {row.count !== undefined && (
@@ -219,16 +241,13 @@ function RowTail({ row, m }: { row: QuestOverlayRow; m: QuestMarkColors }): JSX.
         </span>
       )}
       {row.inHand !== undefined && (
-        <span data-testid="quest-overlay-in-hand" style={{ flexShrink: 0, fontSize: 9.5, fontVariantNumeric: 'tabular-nums', color: missing > 0 ? SHORT : m.held }}>
+        <span data-testid="quest-overlay-in-hand" style={{ flexShrink: 0, fontSize: 9.5, fontVariantNumeric: 'tabular-nums', color: questOverlayShort({ inHand: row.inHand }) ? SHORT : m.held }}>
           {row.inHand}
         </span>
       )}
-      {missing > 0 && row.count === undefined && row.inHand === undefined && (
-        <span data-testid="quest-overlay-missing" style={{ flexShrink: 0, fontSize: 9, color: SHORT }}>{`lacks ${String(missing)}`}</span>
-      )}
-      {questOverlayRowUnknown(row) && (
-        <span data-testid="quest-overlay-unknown" aria-label="something it needs cannot be checked" style={{ flexShrink: 0, fontSize: 10, fontWeight: 700, color: DIM }}>
-          ?
+      {unknown !== '' && (
+        <span data-testid="quest-overlay-unknown" aria-label="something it needs cannot be checked" style={{ flexShrink: 0, fontSize: 9, color: DIM }}>
+          {unknown}
         </span>
       )}
       <MarkIcons row={row} m={m} />
@@ -270,7 +289,17 @@ function NotInGame({ row }: { row: QuestOverlayRow }): JSX.Element | null {
   )
 }
 
-export function QuestOverlayRowLine({ row, index, m, sub, interactive, onTick, focus = false, level = 0, context = false, onWay }: QuestOverlayRowProps): JSX.Element {
+/** The ready dot: everything the step needs is in hand. */
+function ReadyDot({ row, m }: { row: QuestOverlayRow; m: QuestMarkColors }): JSX.Element | null {
+  if (row.state !== 'ready') return null
+  return (
+    <span aria-label="ready" style={{ color: m.ready, fontSize: 9, flexShrink: 0 }}>
+      ●
+    </span>
+  )
+}
+
+export function QuestOverlayRowLine({ row, index, m, sub, interactive, onTick, focus = false, level = 0, context = false, onWay, num, whole = false }: QuestOverlayRowProps): JSX.Element {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const leave = (): void => {
     setAnchor(null)
@@ -292,13 +321,10 @@ export function QuestOverlayRowLine({ row, index, m, sub, interactive, onTick, f
     >
       <TreeIndent level={level} />
       {focus && <TogetherBracket at={row.together} />}
+      <RowNumber num={num} />
       <DoneBox row={row} onTick={onTick} />
-      {row.state === 'ready' && (
-        <span aria-label="ready" style={{ color: m.ready, fontSize: 9, flexShrink: 0 }}>
-          ●
-        </span>
-      )}
-      <Verb row={row} sub={sub} />
+      <ReadyDot row={row} m={m} />
+      <Verb row={row} sub={sub} whole={whole} />
       <NotInGame row={row} />
       <RowTail row={row} m={m} />
       <WayButton row={row} interactive={interactive} onWay={onWay} />

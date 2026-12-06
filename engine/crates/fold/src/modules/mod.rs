@@ -34,6 +34,7 @@ pub mod buff_timers;
 pub mod buffs;
 pub mod buffs_defines;
 pub mod buffs_entities;
+pub mod buffs_floor;
 pub mod buffs_instance_rules;
 pub mod buffs_instances;
 pub mod buffs_mining;
@@ -48,6 +49,8 @@ pub mod buffs_view;
 pub mod character;
 /// `/pet inventory check`: the pet's equipped items, published on `character`.
 pub mod pet_gear;
+/// Your own pet summon casts, newest per line, published on `character` (the Pets tab's pet and rank).
+pub mod pet_summons;
 pub mod class_unlocks;
 pub mod combo;
 pub mod consider;
@@ -65,6 +68,9 @@ pub mod crafting_spans;
 #[cfg(test)]
 mod crafting_tests;
 pub mod event_feed;
+/// `factionLog`: every faction standing line and Factions dump receipt, so main never reads the log
+/// for them (fork #20).
+pub mod faction_log;
 pub mod gaps;
 pub mod gaps_coin;
 pub mod gaps_cons;
@@ -91,11 +97,15 @@ pub mod log_clock;
 pub mod loot;
 /// `met`: the names the log met and the roster's kill records, served small for the era verdicts.
 pub mod met;
+/// `npcTalk`: what NPCs said back to the player, by NPC, for the Quests tab's talk steps.
+pub mod npc_talk;
 pub mod observed_spell_ranks;
 pub mod output_files;
 pub mod progression;
 pub mod progression_crawls;
 pub mod progression_ledger;
+/// `questReads`: each time the log shows a quest item's text (a right-click), for the Quests tab.
+pub mod quest_reads;
 pub mod resist;
 pub mod respawn;
 pub mod respawn_learned;

@@ -1,0 +1,41 @@
+// KEPT AS TEXT (gaps-save-diet-1205): copy to the repo root as a .mts and run with Node 24:
+// node --import tsx <file> <dump dir from gaps-save-replay.rs> <scratch work dir>
+// Read time of one saved character: today's reader (readFile + JSON.parse + parseSavedGaps, as
+// gapsCharacters.ts and rareSpawnCons.ts read) against readSavedGapsFile at journal sizes up to the fold-in point.
+import { mkdirSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { performance } from 'node:perf_hooks'
+import { SAVED_GAPS_VERSION, SAVED_ROWS, parseSavedGaps, type SavedGaps } from './src/shared/gapsAllCharacters'
+import { withKillFactionSamples } from './src/shared/gapKillFactionSamples'
+import { readSavedGapsFile, savedGapsWriter } from './src/main/gapsSavedFile'
+import { journalPath } from './src/main/dataServer/stateJournal'
+const [dumpDir, workDir] = process.argv.slice(2)
+const LOG = { headBytes: 65536, headSha256: 'a63fa7385665c6f5eb716d324f0af462ddd63b1172c96bd8c320a58550ff3842', firstStamp: '2026-11-20 20:25:03' }
+let seq = 0
+const savedOf = (d: any): SavedGaps => ({ v: SAVED_GAPS_VERSION, character: 'drywrought_oggok', name: 'Drywrought', server: 'oggok', savedAt: new Date(d.ts).toISOString(), log: LOG,
+  modules: { gaps: { seq: ++seq, state: withKillFactionSamples(d.gaps.state, d.killFactionSamples?.state ?? null) }, loot: { seq, state: d.loot.state }, kills: { seq, state: d.kills.state } }, rows: SAVED_ROWS })
+const dumps = readdirSync(dumpDir).filter((f) => f.endsWith('.json')).sort().map((f) => join(dumpDir, f))
+const dir = join(workDir, 'readtime'); rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true })
+const file = join(dir, 'drywrought_oggok.json')
+const med = (xs: number[]): number => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]
+async function time(label: string): Promise<void> {
+  const old: number[] = [], neu: number[] = []
+  for (let i = 0; i < 21; i++) {
+    let t0 = performance.now(); parseSavedGaps(JSON.parse(await readFile(file, 'utf8'))); old.push(performance.now() - t0)
+    t0 = performance.now(); await readSavedGapsFile(file); neu.push(performance.now() - t0)
+  }
+  let jl = 0; try { jl = statSync(journalPath(file)).size } catch {}
+  console.log(`${label}: file ${(statSync(file).size / 1e6).toFixed(2)} MB, journal ${(jl / 1e6).toFixed(2)} MB: today's reader ${med(old).toFixed(1)} ms (file alone), new reader ${med(neu).toFixed(1)} ms`)
+}
+// Start from the dump half way, so the file is the size of the middle of the run; then never fold in.
+const w = savedGapsWriter(dir, undefined, 1e9)
+const start = 57
+await w.write(savedOf(JSON.parse(readFileSync(dumps[start], 'utf8'))))
+await time('just after a whole write')
+const targets = [0.25, 0.5, 0.75, 1.0]
+for (let i = start + 1; i < dumps.length && targets.length; i++) {
+  await w.write(savedOf(JSON.parse(readFileSync(dumps[i], 'utf8'))))
+  const jl = statSync(journalPath(file)).size / 1e6
+  if (jl >= targets[0] * statSync(file).size / 1e6) { await time(`journal at ${targets[0]} of the file (${i - start} records)`); targets.shift() }
+}

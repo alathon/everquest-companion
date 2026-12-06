@@ -200,7 +200,7 @@ export function visibleFrom<T extends { ts: number }>(points: readonly T[], t0: 
  * whose gap started before the window opened, and what stops the y-range from being computed
  * off the post-swap dings alone.
  *
- * `afterSwap` rides along untouched, so a swap whose first ding is inside the window still draws
+ * `afterSwap` (and `reincarnated`) rides along untouched, so a swap whose first ding is inside the window still draws
  * its dashed rule, and a swap that happened before it draws that rule off-plot where it belongs.
  */
 export function visibleSegments(segments: readonly LevelSegment[], t0: number): LevelSegment[] {
@@ -215,7 +215,7 @@ export function visibleSegments(segments: readonly LevelSegment[], t0: number): 
     const pts = segments[s].points
     const after = pts.filter((p) => p.ts > t0)
     const kept = s === anchorSeg ? [pts[stepIndexAt(pts, t0)], ...after] : after
-    if (kept.length > 0) out.push({ points: kept, afterSwap: segments[s].afterSwap })
+    if (kept.length > 0) out.push(segments[s].reincarnated ? { points: kept, afterSwap: true, reincarnated: true } : { points: kept, afterSwap: segments[s].afterSwap })
   }
   return out
 }

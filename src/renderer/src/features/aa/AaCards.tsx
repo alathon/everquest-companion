@@ -56,8 +56,17 @@ function Figure({ value, label, amber = false, title }: { value: string; label: 
   return title === undefined ? body : <Tooltip title={title}>{body}</Tooltip>
 }
 
+export interface PointsCardProps {
+  unspent: number | null
+  /** The detected combo's board, whatever combo is planned. */
+  ownBoard: AaBoardRow[]
+  planning: boolean
+  /** Whose switch the warning line shows. */
+  character: string | null
+}
+
 /** Unspent from the log, and what the held ranks cost at the corrected prices. */
-export function PointsCard({ unspent, ownBoard, planning }: { unspent: number | null; ownBoard: AaBoardRow[]; planning: boolean }): JSX.Element {
+export function PointsCard({ unspent, ownBoard, planning, character }: PointsCardProps): JSX.Element {
   const spent = aaSpent(ownBoard)
   return (
     <Card title="Points" testId="aa-points-card">
@@ -65,7 +74,7 @@ export function PointsCard({ unspent, ownBoard, planning }: { unspent: number | 
         <Figure value={unspent === null ? '-' : String(unspent)} label={unspent === null ? 'no point line in your log yet' : 'unspent, from your log'} amber />
         <Figure value={`${String(spent.spent)}${spent.unknown ? '+' : ''}`} label={planning ? "spent, your own classes, wiki's prices" : "spent, at the wiki's prices"} />
       </Stack>
-      <AaUnspentLine />
+      <AaUnspentLine character={character} />
     </Card>
   )
 }

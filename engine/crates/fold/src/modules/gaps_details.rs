@@ -39,7 +39,7 @@ const LIST_CAP: usize = 8;
 const SAMPLES: usize = 3;
 
 /// Distinct values with how often each was seen.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 struct Tally(HashMap<String, u32>);
 
 impl Tally {
@@ -68,7 +68,7 @@ impl Tally {
     }
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Deserialize)]
 pub struct Details {
     /// The zone the fold was in when the line was read.
     zones: Tally,
@@ -272,8 +272,67 @@ impl Details {
 }
 
 /// Only the lists that have something in them, then the samples.
+/// In a checkpoint (`crate::persist`), every field as it is: destructured without `..`, so a new
+/// field is a compile error here until it is written.
+#[derive(serde::Serialize)]
+struct PersistedDetails<'a> {
+    zones: &'a Tally,
+    sources: &'a Tally,
+    dispositions: &'a Tally,
+    drops: &'a Tally,
+    cons: &'a Tally,
+    killers: &'a Tally,
+    casters: &'a Tally,
+    sales: &'a Tally,
+    paid: &'a Tally,
+    sales_copper: i64,
+    paid_copper: i64,
+    offers: &'a Offers,
+    forage_zones: &'a Tally,
+    tradeskills: &'a Tally,
+    samples: &'a VecDeque<String>,
+}
+
 impl Serialize for Details {
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        if crate::persist::persisting() {
+            let Details {
+                zones,
+                sources,
+                dispositions,
+                drops,
+                cons,
+                killers,
+                casters,
+                sales,
+                paid,
+                sales_copper,
+                paid_copper,
+                offers,
+                forage_zones,
+                tradeskills,
+                samples,
+            } = self;
+            let (sales_copper, paid_copper) = (*sales_copper, *paid_copper);
+            return PersistedDetails {
+                zones,
+                sources,
+                dispositions,
+                drops,
+                cons,
+                killers,
+                casters,
+                sales,
+                paid,
+                sales_copper,
+                paid_copper,
+                offers,
+                forage_zones,
+                tradeskills,
+                samples,
+            }
+            .serialize(s);
+        }
         let mut out = Map::new();
         let lists = [
             ("zones", &self.zones),

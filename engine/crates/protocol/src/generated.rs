@@ -8,7 +8,7 @@
 //! and a schema edit that lands without regenerating turns the protocol-codegen staleness
 //! test red on this side and tests/protocolSchema.test.mts red on the other.
 //!
-//! schema-digest: sha256:7db52e7db40285306a9691bd220bb7894313ff66b081e962cefa474fc88b88df
+//! schema-digest: sha256:3e0aeca0e64a762d2e4d28a2d364ab14c217ab346cb873e24030d79a79a307d7
 #![allow(missing_docs, clippy::all, clippy::pedantic)]
 
 ///One alert, EXACTLY AS THE STORE HOLDS IT — `src/shared/alertTypes.ts AlertDef`. The protocol states nothing about its shape, and that is the `ModuleState`/`Cells` argument at full strength rather than a shortcut. Two reasons, and the second is the load-bearing one. (1) The field set is the STORE's contract: a def carries an id, a name, an enabled flag, a trigger grammar and a sound reference that the engine's evaluator reads, plus volume, audio channel, speech phrase, banner colour, notes and the early-warning offset that belong entirely to the app — and an alert growing a field must not be a protocol change or turn a whole push into `badParams`. (2) A DEFINITION ROUND-TRIPS: the fold republishes the pushed list as the `alerts` module's own `defs`, which is what the app's alert list is drawn from, so a typed protocol shape that quietly dropped an unlisted field would REWRITE THE USER'S ALERTS as they passed through the engine. Typed-where-cheap is not cheap here. The engine reads what it needs with its own reader (`fold::modules::alerts_rules::Rule::compile`), exactly as the fold reads an event.
@@ -228,6 +228,13 @@ impl ::std::convert::TryFrom<::std::string::String> for BuffTrustDefineRequestOp
 ///`src/shared/buffTrust.ts BuffTrustPrefs` plus what the app derives for the engine at push time. Typed because it is cheap to type: one list of display spellings, in the order the user added them; the proc gate's switch; the unknown-source switch; and the display names of every combat effect on an item the latest inventory dump says the player holds, which is the evidence the gate reads and is never persisted (upstream issue #69).
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 pub struct BuffTrustPrefs {
+    ///The game's own duration statement per catalog spell key, read at push time from the player's spells_us.txt (never shipped): `[formula, cap]`, the formula code (field 11) and its cap in ticks (field 12). The engine reads it at the player's level for the player's own casts. Absent or empty (no file, or not read yet) means the wiki's durations, as before.
+    #[serde(
+        rename = "clientDurations",
+        default,
+        skip_serializing_if = "::std::collections::BTreeMap::is_empty"
+    )]
+    pub client_durations: ::std::collections::BTreeMap<::std::string::String, ::std::vec::Vec<i64>>,
     ///The player's per-spell duration choices (fork issue #4), keyed by the Buffs tab's spell line key. Absent or empty means every spell uses the automatic estimate.
     #[serde(
         default,
@@ -3154,6 +3161,103 @@ pub struct PerfMoment {
     #[serde(rename = "spanMs")]
     pub span_ms: i64,
 }
+///ONE STRETCH OF THE INGEST THREAD THAT RAN A SECOND OR MORE, with what it did: each phase's time, the lines the drain read, what the tick's state save wrote, and the asks answered with the slowest one named. Nothing here carries game data: counts, times and an op name.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[serde(deny_unknown_fields)]
+pub struct PerfNotedStretch {
+    ///Reads and writes answered in the stretch.
+    pub asks: i64,
+    #[serde(rename = "asksMs")]
+    pub asks_ms: i64,
+    ///When the stretch ended, epoch milliseconds (the wall clock), so the log line says when it happened.
+    #[serde(rename = "atMs")]
+    pub at_ms: i64,
+    #[serde(rename = "drainMs")]
+    pub drain_ms: i64,
+    ///Lines the drain read from the log.
+    pub lines: i64,
+    ///How long it ran, in milliseconds.
+    pub ms: i64,
+    ///The phase that took most of it.
+    pub phase: PerfNotedStretchPhase,
+    ///What the tick's state save wrote, in bytes of the files written (0 when the save wrote nothing).
+    #[serde(rename = "savedWeight")]
+    pub saved_weight: i64,
+    #[serde(rename = "serveMs")]
+    pub serve_ms: i64,
+    ///The slowest of them, as the wire names it: `module.snapshot (gaps)`, `combat.snapshot`. Absent when none was answered.
+    #[serde(
+        rename = "slowestAsk",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub slowest_ask: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "slowestAskMs",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub slowest_ask_ms: ::std::option::Option<i64>,
+    #[serde(rename = "tickMs")]
+    pub tick_ms: i64,
+}
+///The phase that took most of it.
+#[derive(
+    ::serde::Deserialize,
+    ::serde::Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
+pub enum PerfNotedStretchPhase {
+    #[serde(rename = "drain")]
+    Drain,
+    #[serde(rename = "tick")]
+    Tick,
+    #[serde(rename = "asks")]
+    Asks,
+    #[serde(rename = "serve")]
+    Serve,
+}
+impl ::std::fmt::Display for PerfNotedStretchPhase {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::Drain => f.write_str("drain"),
+            Self::Tick => f.write_str("tick"),
+            Self::Asks => f.write_str("asks"),
+            Self::Serve => f.write_str("serve"),
+        }
+    }
+}
+impl ::std::str::FromStr for PerfNotedStretchPhase {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "drain" => Ok(Self::Drain),
+            "tick" => Ok(Self::Tick),
+            "asks" => Ok(Self::Asks),
+            "serve" => Ok(Self::Serve),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
+impl ::std::convert::TryFrom<&str> for PerfNotedStretchPhase {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for PerfNotedStretchPhase {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
 ///ONE SOURCE'S SERVE PATH, cumulative for this generation — the counters `views::meter` keeps, exactly as ruling 19 names them. QUEUE TIME IS NEVER COUNTED AS COMPUTE: `foldToFrameUs*` is measured from the instant the fold produced what the frame reports to the instant the frame reached the connection's outbox, and a frame with no fold behind it (the fresh reset a just-opened subscription is owed) is COUNTED but not TIMED — which is why the two latency fields are optional and their absence means `no frame here had a fold behind it`, never `zero microseconds`.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
@@ -3485,6 +3589,9 @@ pub struct PerfTurns {
     ///The longest stretch, in milliseconds.
     #[serde(rename = "maxMs")]
     pub max_ms: i64,
+    ///THE NEWEST STRETCHES OF A SECOND OR MORE, one by one, oldest first, at most 8 (the owner's app logs, 2026-12-05: the counts by phase said nothing of what was slow). Main writes each one it has not written yet to slow-reads.log. Absent when none ran that long.
+    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    pub noted: ::std::vec::Vec<PerfNotedStretch>,
     #[serde(rename = "over1000Ms")]
     pub over1000_ms: i64,
     #[serde(rename = "over100Ms")]

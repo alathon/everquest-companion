@@ -5,7 +5,7 @@
 // factions (2), coin (2.5).
 
 import type { QuestGraph, QuestGraphNode, QuestNodeKind } from './questGraphTypes'
-import { questNodeItems } from './questItemCard'
+import { questItemShownName, questNodeItems } from './questItemCard'
 import { itemSourceLine } from './questText'
 import { zoneDisplay } from './questZone'
 import type { QuestItemIndex, QuestLoc, QuestNpcIndex } from './types'
@@ -69,6 +69,9 @@ const tile = (n: QuestGraphNode, label: QuestNextLabel, rank: number, lines: [st
 
 const times = (n: number): string => (n > 1 ? ` ×${n}` : '')
 
+/** An item as it is shown (questItemShownName: its real name, our record's). */
+const shown = (items: QuestItemIndex, name: string): string => questItemShownName(name, items[name])
+
 /** A todo leaf's tile; `r` is its closeness rank. */
 function leafTile(n: QuestGraphNode, r: number, ctx: NextCtx): QuestNextTile {
   switch (n.kind) {
@@ -77,7 +80,7 @@ function leafTile(n: QuestGraphNode, r: number, ctx: NextCtx): QuestNextTile {
     case 'coin':
       return tile(n, 'Coin', 2.5, [n.verb, 'Not tracked from the log'])
     case 'kill':
-      return npcTile(n, 'Kill', r, [n.item ? `${n.item}: kill ${n.npc ?? ''}` : n.verb, ctx.npcs])
+      return npcTile(n, 'Kill', r, [n.item ? `${shown(ctx.items, n.item)}: kill ${n.npc ?? ''}` : n.verb, ctx.npcs])
     case 'hand':
     case 'talk':
       return npcTile(n, n.kind === 'talk' ? 'Talk' : 'Hand in', r, [n.verb, ctx.npcs])
@@ -85,7 +88,7 @@ function leafTile(n: QuestGraphNode, r: number, ctx: NextCtx): QuestNextTile {
       // a free-text step ranks below every item, kill and hand-in (it is often prose)
       return tile(n, 'Do', Math.max(r, 1.95), [n.verb, n.zone ?? ''])
     default:
-      return tile(n, 'Get', r, [(n.item ?? '') + times(n.need), itemSourceLine(n, ctx.items)])
+      return tile(n, 'Get', r, [shown(ctx.items, n.item ?? '') + times(n.need), itemSourceLine(n, ctx.items)])
   }
 }
 
@@ -106,6 +109,6 @@ export function questNextSteps(g: QuestGraph, ctx: NextCtx, max = 3): QuestNextT
     .map((n) => npcTile(n, READY_LABEL[n.kind] ?? 'Hand in', 0, [n.verb, ctx.npcs]))
   const quests = g.nodes
     .filter((n) => n.kind === 'quest' && n.state === 'todo' && !n.open)
-    .map((n) => tile(n, 'Quest first', 0.5, [n.quest ?? '', n.item ? 'gives ' + n.item : 'do it first']))
+    .map((n) => tile(n, 'Quest first', 0.5, [n.quest ?? '', n.item ? 'gives ' + shown(ctx.items, n.item) : 'do it first']))
   return [...ready, ...leafTiles(g, ctx), ...quests].sort((a, b) => a.rank - b.rank).slice(0, max)
 }

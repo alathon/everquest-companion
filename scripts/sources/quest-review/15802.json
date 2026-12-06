@@ -307,7 +307,7 @@
     "wikiFix": "Add a Checklist section with a line per camp (zone and location), the two Ytyrs kills, the craft, and the hand-in of the Concoction of Shadow to Ssynthi."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "4f9a92132d3c",
   "validation": {
     "ok": true,
@@ -316,9 +316,7 @@
       "item \"Cauldron of Shadow Essence\": not in our data",
       "item \"Vial of Shadow\": not in our data",
       "item \"Penumbral Rod\": not in our data",
-      "npc \"deathspeaker\": not in our data",
-      "npc \"Ytyrs the Reborn\": not in our data",
-      "count 8 of \"Vial of Shadow\": not stated with it on the page, dropped"
+      "npc \"deathspeaker\": not in our data"
     ]
   },
   "verdict": "override",

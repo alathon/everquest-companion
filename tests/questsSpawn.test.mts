@@ -67,8 +67,8 @@ const fiery = [
 ]
 const quest = entry(Q, { rewards: [{ name: 'Fiery Avenger' }] })
 const D = { [Q]: detailWith(fiery) }
-const build = (ticks: Record<string, boolean> = {}, held: Record<string, number> = {}, handIns = EMPTY_QUEST_EVIDENCE.handIns) =>
-  buildQuestGraph(input([quest], { details: D, progress: { ticks, plan: [], pins: [] }, evidence: { ...EMPTY_QUEST_EVIDENCE, held, handIns } }))
+const build = (ticks: Record<string, boolean> = {}, held: Record<string, number> = {}, handIns = EMPTY_QUEST_EVIDENCE.handIns, combineYields = true) =>
+  buildQuestGraph(input([quest], { details: D, progress: { ticks, plan: [], pins: [] }, evidence: { ...EMPTY_QUEST_EVIDENCE, held, handIns }, options: { combineYields } }))
 const key = (id: string): string => `s:${Q}:${id}`
 const ROOT = `r:${Q}`
 const KILL = "i:miragul's robe"
@@ -81,6 +81,10 @@ test('Miragul: the kill waits on the hand-in that spawns him, and that hand-in n
   assert.ok(!must(g.byKey, ROOT).kids.includes(key('lich')))
   assert.deepEqual(must(g.byKey, key('lich')).spawns, ['Miragul'])
   assert.deepEqual(must(g.byKey, KILL).spawnedBy, [key('lich')])
+  // split (the default): the Head's own node is the same kill, so it waits on the Lich hand-in too
+  const split = build(undefined, undefined, undefined, false)
+  assert.deepEqual(must(split.byKey, key('lich')).parents, [KILL, "i:miragul's head"])
+  assert.deepEqual(must(split.byKey, "i:miragul's head").spawnedBy, [key('lich')])
 })
 
 test('Dason spawns Inte Akera: both Blessings and the kill wait on him; the final already does, through them', () => {

@@ -204,14 +204,12 @@
     "wikiFix": "Add a Checklist section listing the Kromdul Stump, Kromdek Stump and Mantrap Root, each with its source zone, and the hand-in to Shrub Marwood."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "fdc2454b5c08",
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "count 2 of \"Tump Stump\": not stated with it on the page, dropped"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Add a Checklist section listing the Kromdul Stump, Kromdek Stump and Mantrap Root, each with its source zone, and the hand-in to Shrub Marwood."

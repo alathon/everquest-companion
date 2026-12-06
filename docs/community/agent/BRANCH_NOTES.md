@@ -266,7 +266,7 @@ where one exists.
   `tests/fixtures/aa-mnemonic-respec.log`). No zone-in seen before the run (`zoneBefore` null, e.g. the
   zone was in an older archive segment): every purchase counts. Loadout swaps are not detected.
   2. the player's own use lines for a table name: the rank a cast's numeral names, else at least 1
-  (a numeral above the wiki's count raises the top rank).
+  (a numeral above the wiki's count raises the top rank; never a spell's tier, `aaUseCounts` below).
   3. the pick. 4. purchase lines (`aaLedger`), then grants (`withGranted` never moves a list or pick
   rank). A one-rank row the list printed with none of 2-4 is `unknown`: not buyable, out of
   `aaLeft` and the tab counts, listed in the "Can't tell from the log" card ("I have it" = pick).
@@ -363,7 +363,46 @@ where one exists.
   edited by the Points card's "Alert at" (the framework has no per-alert number). Fired renderer-side
   (`AaPointsWatcher` in AppCelebrations) once per upward crossing; the first count and the first after a
   character switch are a baseline. Nav badge `AaNavBadge.tsx`: amber "!" 45-49, red at 50. The game's
-  cap line is not parsed (engine change); reaching 50 covers it. At 50 the game also stops experience.
+  cap line is not parsed (engine change); reaching 50 covers it. At 50 the game stops AA POINTS, not
+  level experience: its cap line says "cannot gain any further experience", yet both logs print an
+  ordinary experience line for the same kill after it (MEASURED.md "AA point cap"). The tips say AA
+  points stop and never "experience" (test in `aaPointsWarn.test.mts`, 2026-12-05).
+- AT AA CAP (2026-12-06, owner: "too much text, change it to 'At AA cap'"): `aaPace` carries `atCap`
+  (the pool at 50 at the window's end, `aaAtCapAt` over gains and spends); `aaPaceTiles` shows "At AA
+  cap" on the rate tile when the window holds no completion (was 0.00 AA/hr) and projects no next AA
+  at the cap. Leveling's AA pace panel and the AA tab's Pace card. The XP overlay's AA row still reads
+  0.00 at the cap: it gets no leveling snapshot (gain lines' "You now have" are not in `ProgressionSnap`).
+- ON/OFF PER CHARACTER (a player, 2026-12-05: "ignore on that exclamation ... he can't spend more and he
+  doesn't care"; the owner: "it should be a toggle he can turn off. We don't know if he has other classes
+  he could go spend them on; only he knows that"): the Points card's "Warn at 45+" switch (`AaUnspentLine`
+  `WarnSwitch`), `useBoolPref(aaPointsWarnKey(character), true)`, key `eq.aa.unspentWarn.<character>`
+  ('1'/'0', absent = on; disabled before the log names a character). `aaPointsWarnFor(unspent, on)`:
+  'warn' or 'off'; only 'warn' draws the nav "!" and colours the line; off reads "· warning off". Nothing
+  turns it back on by itself, and the app never hides the warning on its own: it cannot see the
+  character's other loadouts (owner's ruling). Replaced the first build's Ignore-with-return and its
+  "nothing left to buy" state (`aaOpenKeys`, gone). The nav badge reads only the count, the character and
+  the key. The opt-in alert keeps its own on/off and N.
+- A SPELL'S TIER IS NO AA RANK, AND AN AA'S RANK IS NO SPELL TIER (a player's "missing 6th Stoicism",
+  2026-12-05; the owner's "any other issues ... because of this?"): spells cast with their tier numeral, II
+  to X (`You begin casting Stoicism IV.`, the owner's Shaman; `Stoicism VIII`, another player's), activated
+  AAs with their rank's (`Rampage II`, the WAR/BER AA). Shared names: `shared/aaSpellNames.ts`
+  `AA_SPELL_CAST_TOPS` (divine aura 1, rampage 2, stoicism 0 = passive), `aaMayHaveCast`. Three readers:
+  - AA ranks: `aaList.ts aaUseCounts` (from the row): a use line counts only for an activated row and only
+    up to its rank count; Stoicism never. A record that mixed both (the engine keeps the highest numeral
+    per name) is dropped whole: never guessed held.
+  - Observed spell tier: `spellRanks.ts normalizeObservedRanks` -> `withoutAaCasts` sets aside a
+    `castRank` within the AA's top (merge half kept; no merge = no row). The owner's archived segments
+    held `rampage` castRank 2 from the WAR AA; filtered on load, main's spell card included.
+  - Class evidence: engine `combo/evidence.rs` `aa_may_have_cast` (a copy of the table, pinned by
+    `tests/aaList.test.mts`): such a cast is no class evidence (each `Rampage I`/`II` was an ENC-only
+    label, sustained hourly). Archived combo intervals change at the next engine version's refold.
+  Bare casts (a spell's tier 1) and numerals past the AA's count are the spell everywhere. Not affected:
+  buffs (a pending cast opens nothing without a landing line), Gaps (AA names are known), resists, the drop
+  database (loot and kills only), Wiki publish (new pages and mob boxes only). Audit 2026-12-05: the app's
+  spells.json and item effects share only these three names with AA rows; the client's spells_us.txt adds
+  only the AAs' own activation spells (`Heroic Leap I` ...); in the owner's whole history no other AA name
+  is cast past its rank count (Harm Touch and Lay on Hands to X: 10 ranks). `Lifetap I` and `Spike of
+  Disease I` are spells, so a numeral I is no AA proof.
 - Labels: the nav says "Alt. Adv." (`VIEW_LABELS`), the page "Alternate Advancement". The description
   has no hover (it is shown in full); a hotkey row's hover holds the hotkey text only.
 ## Maps (was map-improvements)
@@ -508,13 +547,12 @@ Laws
   held count, `questCountKey`). Each chip shows only its kind (`shownItemPorts`); the zone panel's "Ports here"
   lists every kind the data holds (any port chip or port filter on), items as cards with Loot links, owned
   first. One pull serves all three chips (`useWorldPorts`).
-- Back from another tab returns to the Maps view it left: `MapsTabs` parks {tab, fromWorld} in
-  `lib/navReturn` on unmount and takes it on a noted Back. A mob page's Back (`MobsView` MobDrill) notes
-  `maps` only (other origins unchanged); Loot, Quests, Factions and Tradeskills already note theirs.
+- Back from another tab returns to the Maps view it left: `MapsTabs` keeps {tab, fromWorld} as the history
+  part `view`, and `MapsView` the zone shown as `zone` (lib/viewHistory.ts; "Back and Forward" below).
 - World is the landing view; every arrival naming a zone goes through ONE arrival,
   `features/maps/zoneArrival.ts` `arriveAtZone` (the zone as a pick, the mob to ring if any, `'map'` parked in
   `mapsSubView.ts`), behind the router's `openMapZone` and `openMapAt`, both anchored ("Back to <tab>",
-  `MapBack.tsx`). Only the nav row and `openWorldMap` land on World. The Zone view always shows "World map";
+  `lib/OriginBack.tsx`). Only the nav row and `openWorldMap` land on World. The Zone view always shows "World map";
   the mouse Back returns to World only after a jump from it, else to the tab the link came from.
 - A step on the map opens the Quests plan with its panel (`openQuestStep` -> `questStepPark.ts`,
   anchored). `useQuestPanel` keeps a panel when the same page is re-arrived under a new trail
@@ -686,6 +724,20 @@ Traps
 ## Spells, upgrades and Loadout (was spell-upgrades)
 
 - The Spells views are drawn in every build. `tests/e2e/spells-area.e2e.mts` checks the area opens.
+- THE spell hover card is `SpellTooltip` (`lib/SpellCard.tsx`, card body `SpellCardBody`); never a
+  second spell card or a native `title` on a spell name (owner 2026-12-05, "standards for the hover
+  card"). Options (2026-12-05): `link={false}` where the anchor's click has its own job (it drops
+  click-to-spell-page, keeps the card: workbench palette and gems); `note` for one line about the
+  spell in that place (`spell-card-note`), in place of a `title`. A disabled button fires no pointer
+  events: anchor the card on a wrapper, give the button `pointer-events: none` (`SpellSetPalette.tsx`).
+  A spell NAME printed in text or a table cell is `lib/SpellName.tsx` (2026-12-05): the card, the link
+  look (CellLink's) only where the app publishes the opener, and the click kept from the host row or
+  node; `link={false}` keeps the card and leaves the click to the host. On it: Tradeskills' "Made by
+  spell", the Pets tab's pet spell (Your pets, Pet facts), Buff conflicts' Spell column, the death
+  recap's heal spell, a quest's `Spell: X` scroll name (`shared/scrollSpell.ts`). Spell names still
+  without the card: the Spell set overlay and every overlay (owner ruling: no hover cards on overlays;
+  no MUI, no `lookupSpell`), the send dialog's change lines, the death recap's attacker abilities (melee
+  words and spells mixed).
 - Two copies of the spell load pipeline: `buildLevelUnlocks` (levelUnlocks.ts) runs its own pass
   over spells.json, separate from `loadSpellDb`. A new load pass goes in both.
 - `spells_us.txt` is parsed into a versioned disk cache (`SPELL_RESIST_CACHE_VERSION`,
@@ -870,6 +922,13 @@ Traps
     workbench yet (as before).
   - Gone: `SpellSetEditor.tsx`, `SpellSetGems.tsx`, `SpellSetFill.tsx`, the side by side compare in
     `SuggestedSpellSet.tsx`. Kept: Copy in (`copySources`), a menu under + New.
+  - Spell card on palette spells and gems (fork #13, 2026-12-05, branch `spell-palette-hover-1205`):
+    `SpellTooltip link={false}` on both (a click places or picks, never opens the spell page; before,
+    a click on a filled gem's name left for the spell page). Palette: the card is on the cell wrapper
+    (`spell-sets-palette-cell`), the disabled button has `pointer-events: none`, the old `title` is
+    the card's `note`. e2e step 3 (`stepPaletteCard`).
+  - Live changes: none possible. The game reads `[SpellLoadouts]` only at startup; a camp does not
+    re-read it (plan, in-game test 1; owner again 2026-12-05). A send needs the game fully quit.
   - Suggested diff as swaps (owner 2026-12-01: "highlight the spell that's being recommended to
     change"; branch `spell-sets-diff-swaps`): `shared/spellSetSwaps.ts swapsFromPairs` over
     `pairSavedWithSuggested`'s rows: upgrades (older rung → newer), then yours-only paired with
@@ -929,11 +988,10 @@ Traps
   anyone reads. An ask overtaken while out is dropped and the newest question asked. Trap: never call
   `window.eq.factionsEvidence` from a component; read `useFactionData` (or `factionRowsNow` to read
   without asking).
-- Main keeps the last live read per (log path, size, mtime, dump instant, caps) and shares an ask in
-  flight (`factionsEvidence.ts liveSide`, fork #20): a quiet log's minute tick and asks from several
-  windows cost one read. A later recent window is a filter of the kept read; an earlier one reads
-  again. A log that grew reads again (the read is not incremental). Measured on the owner's 98 MB
-  log: first ask 116 ms (98 ms held loop), a quiet re-ask 9 ms.
+- Main reads no log for the evidence (2026-12-05, fork #20; "The log: one reader, the engine"
+  below): it asks the engine's `factionLog` module and keeps the state per (log path, the module's
+  cursor count); the renderer store is nudged by that cursor, the focus and the minute tick. The
+  ledgers are read only when a window reaches before the engine's first line, kept per file stamp.
 - Factions don't-care (Ignore) marks: per character + server (owner 2026-12-02), localStorage
   `eq.factionsDontCare.byCharacter` (`{ "<name>_<server>" lowercased: [factionNameKey] }`,
   `dontCareStore.ts`). Law: every reader goes through `useDontCareFactions`, never storage; with
@@ -970,6 +1028,18 @@ Traps
   favorites have loaded, so a star clicked with it off re-derives nothing; it narrows raise, lower and nearby.
   The row predicate is unchanged (raise or nearby non-empty), so a faction a favorite only costs hides under it.
   The quest details (page ids) load only once a row opens or the switch is on (`useQuestIdDataWhen`).
+- Factions, the repeatable way up (2026-12-05, owner on Assist the Great Xelha: "why do we not show this as the
+  recommended and REPEATABLE option for getting dismal faction up?"). Data: `questRepeat.ts readStatedHandIn` adds two
+  signals, the hand-in's own words (MANY: "multiple turn-ins", "any multiple of 4", "four at a time" with a hand-in verb)
+  and the NPC's bounty (BOUNTY: "reward you for every four X", tied to the hand-in by a shared item word); LAW: they mark
+  a page ONLY with the step read down from the hand-in (item, count, NPC, the receipt right below), never plainly; a
+  page-wide mark over mixed receipts stays mixed. A step on a one-receipt page carries `wholeQuest` (its rewards are the
+  quest's). Ranking: ONE module, `factions/factionRepeatRank.ts` (`rankRaises`, `bestRepeats`, `repeatPlanOf`, the
+  words), read by the Factions tab's quest list (`FactionWorkPanel`, after the index order, before favorites) and by
+  `FactionRepeatPointer.tsx` ("Raise it:" under a need in `QuestFactionsCard` and atop `QuestRaiseFold`). Never a second
+  ranking. Counts only for a repeat STEP row (`stepOfPage`): a whole-quest row does not say what one turn-in takes.
+  Held counts are each page's own (`HeldOf`): the Factions tab's inventory export, the Quests tab's evidence `held`
+  (`questCountKey`). Trap: a hand-in line's figures can be a spot ("+780, -5440"): `LOC_RE` strips them before a count.
 - Factions, faction-change lines (2026-12-04, owner: list every faction "like quests do"; "stick to red/green"):
   quest receipts, a kill's side effects and a family's all draw through `FactionReceipt.tsx` `HitList` (gains
   `success.main`, costing losses `error.main`, free losses dimmed, marks struck, click = Ignore). Law: no "+N
@@ -1001,6 +1071,78 @@ Traps
   `nameTerm` is run only for mobs whose race is in YIELDS (about 84), not the whole catalog.
 - `MobFacts.race` is now '' for a yielded mob, so nothing downstream can show "Dragon" for it;
   matchMob, hitsOf, strictMatcher and the map shading read the facts and needed no change.
+
+## Class detection: what is not class evidence (2026-12-05, branch `malkil-audit-messages-1205`; requirements/class-detection.md)
+
+- Not evidence (engine `combo/evidence.rs`): a cast an AA may have printed (`aa_may_have_cast`), and a zone
+  port (`is_zone_port`: one effect, `Teleport group to ... in <zone>`; Druid rings and circles, Wizard gates
+  and portals, Alter Plane). Ports are cast from the Rituals tab on every loadout (owner 2026-12-04, K1) and
+  by the Port Ring. Left out of `spell_class_index` itself, so `cast_candidates` finds nothing for them.
+- Measured: Malkil (RNG/WIZ/MAG) cast Ring of Lavastorm right after "You must be in a resting state to use
+  the Port Ring." and 12 Druid circles; those alone opened a WIZ/MAG/DRU stretch after a RNG/WIZ/MAG /who.
+  The owner (WAR/MNK/SHM) casts gates, rings and North Karana Portal; they made 4 stretches over-determined.
+- Since 2026-12-06 (owner: "illusion can be cast by MANY classes, and there are ITEMS that can cast things"),
+  branch `spells-classes-1205`: also withheld, by family (`spell_class_index`; an EMPTY index entry, which
+  `cast_candidates` reads before the ability table): an illusion (catalog `illusion` flag or an `Illusion:`
+  name), an invisibility (an effect starting `Invisibility` / `Improved Invisibility`, or type Invisibility;
+  not `See Invisible`), a levitation (`Levitate`), a family 4+ classes share (`SHARED_BY_MANY`), and a spell
+  an item CLICKS (`withhold_item_clicks`, fed by `knowledge::Corpus::item_click_spells` in `engined` foldsink
+  and in the parity runner; a proc or worn effect prints no cast line, so `Lifedraw` off a weapon still counts).
+- Why not every cast: EQ Legends prints no line on a loadout swap, so between two /who rows a class's own
+  spells (and stances, skills) are the only witness of one. The owner's history has 14 inferred stretches,
+  most of them real swaps (Lifedraw and Vampiric Embrace on WAR/SHD/MNK, Chaos Flux and Tashani on
+  WAR/MNK/ENC). Casts within 5 min of a /who row agree with it 98.4-99% of the time (owner 63 of 5,337,
+  Malkil 49 of 2,994 disagree); what is withheld now carries most of the disagreement (owner 34 of 1,158,
+  Malkil 41 of 1,051: Illusion: Dark Elf, Shrink, Pillage Enchantment, Bramblecoat), what is kept 29 of 4,179
+  and 8 of 1,943. Numbers per variant: requirements/class-detection.md, 2026-12-06 rows.
+- Measuring it: concatenate the archives and the live log into `eqlog_<Name>_<server>.all.txt` (the
+  parity runner reads the character from that name shape and refuses `eqlog_<Name>_<server>.txt` without the
+  middle part), `parity <file> --part combo`, and count stretches by slot provenance and `startAlso`.
+
+## Observed-messages miner: what is never a spell message (2026-12-05, branch `malkil-audit-messages-1205`; requirements/buff-tracking.md)
+
+- `spell_facts.rs never_a_spell_message`: faction standing lines, the client's item focus family (eqstr
+  1230-1238 and 12444, `Your <item> flickers with a pale light.` ...; not 422 `begins to glow`, which spells
+  print), weapon will, a rune absorbing a damage shield, forage, eating, expedition and adventure notices,
+  stance change, stun resists, and a fade naming its own spell. Read by `looks_landing_message` (intake) and
+  `MessageOverlayMiner::aggregate` (the served view), so the committed baseline's rows and saved buckets are
+  hidden without being removed: a bucket is only replaced whole (the state writer's premise, "No rewrite at
+  launch"). `buffFade` (`Your X spell has worn off[ of Y].`) is no longer fed to the miner.
+- Why the anchor rule did not keep them out: it needs one distinct spell in the 6 s window, and a nuker
+  repeating one spell always has one. Malkil's six faction lines read as Mana Shock's landing 447 times each.
+- Since 2026-12-06 (branch `spells-classes-1205`): a landing the catalog names for another spell is never
+  learned for your cast. `fold::landing_owners::landing_may_be` is the landing gate's join (a catalog
+  candidate equal to the cast's spell under `anchor_key`, or no catalog spell at all); the miner's intake
+  reads it over the event's candidates (`buff_landing::candidates_of`, `wear_off_candidates`), and
+  `aggregate` over `SpellFacts::message_owners`, the parser's own landing tables
+  (`eqlog::spelldb::LandingIndex`, built off the finished tables so the overlay's landing corrections are in
+  it, matched with the parser's `tail_target`). TRAP: do not build an owner table from the catalog ROWS;
+  `apply_overlay_corrections` writes the `cast_on_you` index only, so a row-built table disagrees with the
+  parser on every corrected message.
+
+## Spell names that end in a numeral (2026-12-06, branch `spells-classes-1205`; requirements/spell-upgrades.md)
+
+- The log's rules, from the owner's casts of 2026-12-05 and Malkil's history: a cast or merge prints the
+  spell's own name, plus the upgrade numeral once upgraded (`Cannibalize`, then `Cannibalize I` .. `V`); a
+  spell whose own name ends in a numeral gets a second one (`Yaulp II I`, `Burnout III X`, `Monster Summoning
+  II VI`); fade, block and memorize lines print the name alone (`Your Burnout III spell has worn off.`,
+  `(Blocked by Yaulp II.)`, Malkil memorizes `Burnout III` while holding it at X); an activated AA casts its
+  own numbered spell (`Cannibalization I`, `Frenzied Burnout I`; the client files `Cannibalization I` to
+  `XVIII` at class level 254).
+- `spellUpgrade` / `spell_upgrade` (shared/spellKey.ts, eqlog names.rs; fixture `upgrades` in
+  tests/fixtures/spell-key-parity.json): two numerals are spell + upgrade; one is the spell whole when
+  `src/shared/spellNumeralNames.json` holds the name (207: every spells.json name ending in I-X and every
+  `<X N>, when activated` AA text), else an upgrade. `spellUpgradeMerged`: a merge's last numeral is always the
+  upgrade (`create a new item: Yaulp II` is Yaulp at II). Observed ranks key by it (engine module and
+  `observedRankRow`); `normalizeObservedRanks` drops a saved cast half that may have been the numbered spell.
+- The family key (`spellCanonKey` / `spell_canon_key`) cuts every trailing rank word, so `Burnout III X` meets
+  its fade `Burnout III` and its class row. Names with fewer than two rank words key as before.
+- TRAP, stated not solved: a one-numeral cast where both readings are spells (`Yaulp II`: the spell Yaulp II,
+  or Yaulp at II; the owner cast both within a minute) reads as the catalog's spell and claims no upgrade.
+  Buff pairing is unaffected: the cast and either fade (`Your Yaulp spell ...`, `Your Yaulp II spell ...`)
+  share the family key `yaulp`.
+- The list is regenerated by `npx tsx scripts/gen-spell-numeral-names.mts` (the wiki delta runs it);
+  tests/spellNumeralNames.test.mts fails while it is stale. Rust reads it with `include_str!` (engine input).
 
 ## Roster classes from /who (was roster-who-classes)
 
@@ -1093,6 +1235,14 @@ Traps
   at most once and writes it at most once (2026-12-03). A sealed stash whose `archive:<id>` key both
   files already hold is not read; the id is taken from the stash's FILE NAME, so a stash must stay
   named `<segment id>.buckets.json` (`stashPath`). A withdrawn stash is deleted after the write.
+- Loot across a cut (2026-12-05, branch `malkil-audit-loot-1205`): a loot row from before a
+  stretch's first zone line names no zone (a login prints its zone line, so only an app cut makes
+  them). `history.ts mergeLoot` gives them the zone the stretch before ended in, its progression's
+  LAST `zoneName` (`carryZone.ts carryZoneIntoLoot`, `lootWithZone`), never the archive's last loot
+  row's zone (the player may have zoned after it). The archived side is carried once per context
+  (`Context.lootCarry`), the live rows per seq; the loot frames compare rows by value, so a carried
+  row must come out the same on every read (it does: the carry is deterministic per context).
+  Carried rows reach the drop reports too, as carried kills already did (mergeProgression.ts).
 
 ## Sidebar groups (was sidebar-groups)
 
@@ -1228,6 +1378,39 @@ Traps
   behind `runCheck` or `libraryLoaded`, never at `initUpdater` time.
 
 ## Gaps tab (was gaps-tab, gaps-item-facts, gaps-all-characters, gaps-overlay)
+
+- 2026-12-05 The Event log's item mark IS the Gaps tab's Items row (owner: "event log tells me spell
+  is missing but it doesn't show anywhere in the wiki gaps"; `Spell: Reclaim Energy destroyed — missing
+  · screenshot it`). Branch `gaps-eventlog-1205`; not seen on screen.
+  - CAUSE: `event_feed.rs probe_loot` flagged `!knowledge.item(name).found` (items.json + the wiki
+    overlay), while the tab files by `gaps_keys.rs ItemIndex::known` (scroll known by its spell, loose
+    fold, article strip, `from Reward Chest` / `(Exaltation)` tails, redirect names). Every one of those
+    shapes was "missing" on the overlay and absent from the tab. And a destroy of an unknown item was
+    flagged while the tab filed no row from a destroy alone.
+  - NOW: one decision, as cons have had since 2026-10-23. The Gaps module files the loot or destroy,
+    then `gaps_marks.rs mark_loot` writes `item_marks_of` (an Items row exists and is no redirect's)
+    into the slot (renamed `ConMarks` to `MarkSlot`, it carries both); the feed reads it by seq. A
+    standalone feed (no Gaps module) flags nothing. A flagged loot row is titled `item_base_name`, the
+    row's name, so its Done mark matches (the KEEP row's rule).
+  - DESTROY-ONLY: `gaps.rs disposal` files an UNKNOWN name with no row as kind `destroyed`, no zone
+    (note()'s no-zone list), count 1 per line; a known name destroyed checks nothing (`seen` unchanged).
+    Measured on the owner's log: 3 unknown names only ever destroyed in ~100 destroyed names. The
+    scroll's own line pair: Xelha Nevagon's Fire Beetle Eye reward printed no receive line; the first
+    line naming the scroll was `You already have scribed the Spell: Reclaim Energy in your book.`.
+  - OVERLAY: `feedGapTags.ts goneBy`: auto-sold or destroyed reads `missing · <how>, keep the next one`.
+  - Owner's word (2026-12-05): destroy-only unknown items are listed; `SAVED_ROWS` is NOT raised (a
+    saved character file just lacks destroy-only rows until that character is played again); the
+    wording "missing · destroyed, keep the next one" stands.
+  - CHECKPOINT (P1): `MarkSlot` is `#[serde(skip)]` and in both modules' `persist_state!` keep lists
+    (transient: written and read within one event; the live `Rc` link survives a restore). A
+    destroy-only row is a plain `GapRow` (`kinds` via `persist::static_str_vec`, interned, so
+    `destroyed` round-trips). The production law (`engined foldsink_checkpoint_tests.rs`) folds
+    `tests/fixtures/gaps-destroy-sightings.log` (the owner's lines: Dirjadak's Chipped Stein looted
+    then destroyed, Yulcabis' Axe +1 only destroyed, Bone Chips, the Xelha turn-in and the scroll) and
+    checks its Items rows are exactly `Dirjadak's Chipped Stein [looted]`, `Yulcabis' Axe [destroyed]`.
+  - Tests: `gaps_loot_marks_tests.rs` (the owner's two destroys, a scroll of an unknown spell,
+    destroy-only, agreement), `tests/feedGapTags.test.mts`, the production checkpoint law above.
+    No e2e: no spec drives the Event log's loot marks, and e2e copies the main clone's `engined.exe`.
 
 - 2026-12-04 An item an NPC hands over for a keyword (owner, of Librarian Kesler's books; MEASURED.md
   "Items an NPC hands over for a keyword"). The game prints no give line, so `shared/gapNpcGifts.ts`
@@ -1447,8 +1630,9 @@ Traps
     row's zone); the Zone & loot overlay (`shared/zoneLootRare.ts withRareSpawns`: a marked mob in this zone
     goes to Rare / Named with a `rare` tag; Raid stays Raid; a placeholder conned rare loses its PH).
   - THE OVERLAY'S FEEDS: main's `zoneLoot:pack` joins every character's saved Gaps snapshot's marked cons
-    (`main/rareSpawnCons.ts savedRareCons(gapsCharacters.savedDir())`, re-parsed per file only when its
-    mtime moves) so no 2 MB engine Gaps fetch runs per zone line; the overlay adds the live consider
+    (`main/rareSpawnCons.ts savedRareCons(gapsCharacters.savedDir())`, read through its journal and
+    re-read per file only when the file's or the journal's size or mtime moves: `gapsSavedFile.ts
+    savedGapsMark`) so no 2 MB engine Gaps fetch runs per zone line; the overlay adds the live consider
     list's marked rows (`ringRareCons`). Saved files from before `mobCons` was served hold none: the next
     save (ten minutes, or a switch) fills it. Archive segments made before 2026-11-28 hold no `mobCons`.
   - NOT BUILT: main's gear index (`gearSupply.ts committedSupplyContext`) is committed data only and kept for
@@ -1556,6 +1740,10 @@ Traps
   time it was made and clears when the wiki data's `scrapedAt` is later (owner, 2026-10-25: "it
   should go off TIME"; a bare-day mark from before compares by day); never on the row's absence.
   `useDoneMarks(GAPS_DATA_STAMP)`: the call is in `useGapsList.ts`. A faction, drop or image chip opens the catalog page title picked by zone (`shared/gapMobPage.ts`).
+- Images: one row per NAME (2026-12-05, `gapImages.ts ownPages`/`onePerName`): a met name with a plain
+  page titled by it never also takes another plain page whose `|name` says it (A cave bat says `a giant
+  cave bat`; Guard Ezrothe says Guard Notzxatl). Before, both made a row of one name: the Wiki Gaps
+  overlay drew it twice (duplicate React key `image:<mob>`) and the tab hid it behind `uniqueKeys`.
 - Held now (C6, `shared/gapHeld.ts`): the last `/outputfile inventory` export through
   `useGearOwnership`, plus kept loot since (`computeHeldCountsAfter`), less destroys since; no
   export, no claim (a loot line cannot tell a copy held from one sold). Items domain only.
@@ -2065,7 +2253,7 @@ quests, progress), the quest pack, the AI review pipeline. Plane of Sky is a sep
 
 Where things are
 - Contract: `src/shared/quests/types.ts`. Pure logic: `src/shared/quests/` (graph `questGraph.ts` +
-  `questStepTree.ts` / `questTemplate.ts` / `questState.ts` / `questZone.ts` / `questText.ts`; layout
+  `questStepTree.ts` / `questSubQuest.ts` / `questTemplate.ts` / `questState.ts` / `questZone.ts` / `questText.ts`; layout
   `questLayout.ts` + `questBubbles.ts`; `questNext.ts`, `questPlan.ts`, `questBrowse.ts`,
   `questPageView.ts`, `questGraphView.ts`, `questNodeLog.ts`, `questItemTags.ts`, `questHeld.ts`,
   `questMarks.ts`, `questReady.ts`, `questLegend.ts`; progress
@@ -2100,8 +2288,147 @@ Laws
   and factions stay matched by name: the log speaks in names.
 - Evidence comes from what the app already folds (`useQuestEvidence.ts`): held counts are the Sky
   tab's reconcile (so both tabs show one number) minus hand-ins the Sky ledger did not count;
-  hand-ins are the served turn-ins; standings are the Factions tab's. The log cannot prove a kill,
-  coin, a talk or travel: those are hand ticks and the panel says so.
+  hand-ins are the served turn-ins; standings are the Factions tab's. The log cannot prove coin or
+  travel: those are hand ticks and the panel says so. A kill it can (below), a read: the text an
+  item prints when right-clicked ("A READ STEP TICKS ITSELF FROM THE LOG", below), and a talk: the NPC's
+  answer ("A TALK TICKS ITSELF FROM THE NPC'S ANSWER", below).
+- A KILL STEP IS DONE FROM THE LOG (owner 2026-12-05, The Torrid Corruptor: "why does my kill not register
+  in the quest for lord?"; ruling: "it should show i looted stuff from the corpse.. only way i can do that is
+  if i was in the group that killed the guy"). `killVerdict` (questState.ts), after the hand-in and held
+  verdicts, kill nodes only, after the quest's Start over, one kill does it (no count: a kill node's `need`
+  sums its parent edges, so the Torrid kill feeding two drops reads 2): (1) the newest kill the progression
+  module credits to the player, their blow or their bound pet's (`creditedKillsFrom` over `killTs` /
+  `killCredit` / `killName` / `killNames`: the Leveling tab's and dropObs/killRows.ts's credit; NO new pet
+  binding, the 2026-10-09 ruling stands), why `kill`, "Killed by your pet / by you (seen in your log)";
+  else (2) the newest loot from the NPC's corpse (`corpsesFrom` over the loot rows' `source`, any item, a
+  Reward Chest is no corpse), why `corpse`, "Killed: you looted X from <NPC>'s corpse (seen in your log)".
+  NPCs match by `mobKey` (the cons' key). Evidence fields `kills`, `corpses`; both are in `graphEvidenceRead` /
+  `sameGraphEvidence` by the kill nodes' NPCs.
+- A KILL FOR ITS LOOT IS DONE WHEN THE LOOT IS HAD (owner 2026-12-05: "if the point of a kill is for a loot, and they
+  already have the loot, mark it complete, no? Exception would be if it required a kill to trigger something").
+  `lootKillVerdict` (questState.ts), after `killVerdict` (the log's kill or corpse speaks first, it has a time): a kill
+  node with no item of its own whose EVERY parent is a plain item node (its drops: the loots `lootAfterKill` or a
+  shared NPC put after it), each `held` or `done`, one at least held -> done, why `loot`, the panel's "Done: you
+  already have X and Y" (real names, `questItemShownName`). It overrules `settles` for these kills only: elsewhere a
+  held plain item still does not cover the step under it (a trade). A TRIGGER KILL (`questKillTriggers`: the node's
+  `spawns`, questSpawn.ts's parser; the pack has no other trigger mark and no kill step saying it triggers or updates
+  anything else) takes it only when EVERY drop after it is one the graph ties to an NPC it spawns (the drop node's
+  `from`, `questSameNpc`), ONE of each held (or the drop used) whatever the graph's need (the spawned NPC died, so the
+  kill happened; coordinator's call 2026-12-05, twice); the panel says
+  "Done: you have Damaged Goblin Crown, which drops from A Spirit of Flame" (evidence `npc`, `count`). Otherwise a
+  trigger kill, and a kill with no drop after it (the kill is the point), need the log or a tick. A kill yielding its
+  own item (Kill Brother Hayle) is that item's node and was already `held` (unchanged, and no such node spawns anything
+  today). All readers (overlay Next and "first:", panel status, Next tiles) read node state, so nothing else changed.
+  Measured 2026-12-05: 8 kill nodes on 7 pages take it as loot kills, and Cleric Epic Quest's Shmendrik (spawns A
+  Spirit of Flame, the crown's dropper; one crown does it, while the crown node and its hand-in still count their need
+  of 3) as a trigger kill; no trigger kill in the pack has
+  a drop after it from anyone else.
+- A KILL FOR AN ITEM NEEDS THE ITEM (owner 2026-12-06, Malkil's report: "Yes, you can't use an item you auto sold or
+  auto destroyed"; narrows the two bullets above). `questKillWants` (questState.ts): a kill node yielding its own item
+  (its yields short of the need), or a loot kill (`lootKillVerdict`'s shape), names the items it is for; such a kill is
+  done only by the item (`heldVerdict`, `parentVerdict` when the step it goes into is done, `lootKillVerdict`), then the
+  log's kill line speaks first. The log's kill or corpse without the item -> state `todo`, no `why`, evidence
+  `killedBy` + `wants` ("Killed by you (seen in your log), but Blazing Wand is not in your inventory export: ...");
+  nothing seen -> evidence `wants` ("Done once Blazing Wand is in your inventory export, ..."). `questNodeLog` reads
+  `killedBy` before a `kids` why (a todo node may turn ready). A kill that is the point and a trigger kill: unchanged.
+- HELD COUNTS COME FROM THE EXPORT (owner 2026-12-06: "only show what's in the outputfile inventory"). The default
+  count source is `inventory` (countSource.ts; a stored `both` moves once, `eq.countSource.exportDefault`), so the Sky
+  and Quests tabs' one number is the export less what the log shows handed in, destroyed or sold after it. A
+  currency-tab item (`isDumpBlindItem`, Wind Runes) counts as under `both` there (reconcile.ts `witnessBase` /
+  `witnessNet` / `invSinceFor`; `progressFolds.ts` folds the post-dump loot under `inventory` for it). `heldFromRows`
+  takes `'only'` so an export-only count is filed under the export. THE PROMPT is `components/HeldExportNotice.tsx`
+  (words `shared/outputs/heldExport.ts`): a warning with no export loaded, or with items the screen counts looted after
+  the export (`lootedSinceExport`: sold, combined, destroyed and currency loot left out; hoard and depot loot in), else
+  the quiet `OutputKindLine`. Quests: `QuestHeldExportNotice` (QuestPlanParts.tsx) above What to do on a quest page and
+  the Plan, the quest's unsettled items only (`questLootedSince`), under `inventory` only. Sky: `SkyHeldExportNotice`
+  in flow under the Quests and Ready headers (never above the bar: sky-inventory-autoload pins that the counts row does
+  not move), `freshLine={false}` (the quiet line already hangs under Count items from).
+- THE CURRENCY LEDGER (owner 2026-12-06: "currency items that don't show up need to be LEDGER counted (INCOMING vs
+  OUTGOING)"). `shared/currencyLedger.ts` `currencyLedger(loot, trades, keyOf)`: per currency key `in`, `out`, `held`
+  (time order, floored at 0, a loot row before a trade at the same instant), `short`. Currency = `isCurrencyWindowItem`
+  (Wind Rune X, Mote/Fragment of X Potential) or any item the log stored "in your currency". In: loot rows (destroy =
+  out, sold/combined skipped). Out: every completed trade's `given` (any NPC). THE CONDENSER: a trade to `Constructed
+  Potential` of N of a tier adds floor(N/2) of the next (`condensedInto`; tiers Infinitesimal, Minor, Lesser, (plain),
+  Major, Greater, Superior, Grand, Ascendant, Infinite), since its return prints no line; modelling it took the
+  hand-ins the ledger could not cover from 23 to 1 (owner) and 40 to 4 (Malkil, all Aug 11, his log began Aug 7).
+  Readers: `progressFolds.heldItemsOf` folds it (`currencyHeld`) into the reconcile's `currencyHeld`; under
+  `inventory` a currency row (`isDumpBlindItem`, now the same predicate) is `max(export reading, ledger)` and marked
+  `ledger: true`, which `heldFromRows` reads as already net of hand-ins; `computeLogOnlyCounts` (`handins`) takes the
+  ledger's number for currency keys. Without `currencyHeld` (old tests) a currency row counts as under `both`. TRAP: no
+  line states a currency total, and a silent spend (an upgrade's mote cost, if any) is not in the log; the owner can
+  compare the ledger with his currency window. e2e `sky-currency-ledger`.
+- GAME NAMES (owner 2026-12-06: "make sure the quest says Shovel in our tool"). `questItemGameName` (questItemCard.ts)
+  maps a wiki page whose title has an article the game does not print to the game's name (`A Broom` -> Broom, `A
+  Shovel` -> Shovel; Malkil's log), inside `questItemShownName`, so every shown name takes it. A map, not a rule: 111
+  quest items start with an article and many keep it in game. Add a row only from a log line.
+- SUB-QUESTS IN A QUEST'S TREE (Malkil 2026-12-05 via the owner, Magician Epic Quest: "should check as complete if you
+  have the Broom of Trilon in your inventory", "should include a link to the sub quests", "the 'Talk to Vira' steps are
+  optional"; owner 2026-12-03: "a sub-quest input is satisfied when the item it gives is held or when the sub-quest is
+  done"). `questSubQuest.ts` + questStepTree.ts: (1) a plain "Quest for [[X]]" line (`questForName`: also "Complete
+  quest for X, which ...", "Quest for the Soulfire first, ...") whose X a step takes and another quest's reward is the
+  only way to (`rewardQuestOf`) IS that sub-quest's node `q:<page>` (`subQuestStep`); its page place stays an order,
+  count 0 (`orderSubQuests`: Torrid's Kill Hayle still waits on the SoulFire sub-quest); a tick on the old `s:` node is
+  an Old step. (2) A needs-only line's item a sub-quest in the tree takes (catalog `requiredItems`) is no input of the
+  next hand-in; the line joins that node's `notes` (`toSubQuest`: "Keep the broom and shovel"). (3) A talk getting and
+  giving nothing that says quest and names a sub-quest whose giver is its NPC is `optional` (`startsSubQuest`). STATE:
+  `subQuestVerdict` (questState.ts) = ticked on its own page, or its final hand-in (the sub-quest tree's root piece,
+  `Walker.finalHandIn` via `StateCtx.subQuestFinal`) in the log after that quest's Start over, why `handIn`, "Handed
+  in to Vira". A quest reward prints no loot line: without this the node waited for the next inventory export.
+  HAND-IN NAMES: `handInVerdict` matches past a leading a / an / the (`handKey`): the pages' A Broom / A Shovel are the
+  game's "Broom +4" / "Shovel" (Malkil's log), and the NPC took the item in a completed trade. Held counts keep the full
+  key. READY: an `optional` kid does not hold a required step back (`readyPass`), unless it yields or hands over and gets
+  back an item that step hands over (`feedsHandIn`: Blessed Oil's key, Monk Epic's Trunt's Head); inside an optional
+  run every kid counts. `optional` is still drawn nowhere. Measured 2026-12-05 (every page, no evidence, against
+  main_community): 6 pages move (Magician Epic, Paladin Epic, The Torrid Corruptor: the merge; Bard Epic, Ranger Epic,
+  Iksar Prisoner: Ready behind a page-optional kid); 0 step ids; node keys gone: the 3 "Quest for" lines' `s:` nodes and
+  Magician Epic's `i:a broom` / `i:a shovel` leaves. Malkil's log (archives + live, `parity --snapshots` through
+  `questEvidenceOf`): both sub-quest nodes and both sub-quest pages' Vira hand-ins read done. Unit `tests/questsSubQuest.test.mts`.
+- ONE STEP, SEVERAL ITEMS: SPLIT BY DEFAULT, "One step per source" COMBINES (owner 2026-12-06, Magician Epic: "when a
+  single mob can drop more than 1 item, we need to track those separately ... show it split, and have a toggle where
+  someone can combine items from single npc/source"; amends the 2026-12-03 Miragul rule, now the switch's "on").
+  `questYieldSplit.ts`, run by `questTemplate` on the finished tree (`TemplateCtx.combine` from
+  `QuestGraphOptions.combineYields`). SPLIT: each item of `yields` a later step takes gets its own node `i:<item>`, a
+  copy of the step for that item (kind, NPC, zone, text, step id; `splitOf` = the step node's key), its kids the
+  step's own at count 0 (nothing below needed twice, ready when the step is); consumer edges move per item (edges carry
+  `TEdge.items`, noted by `noteYieldEdge` in `wireKids` / `forwardNeeds`); the step node keeps its key, its first item
+  and any untaken item (`splitInto`). NOT split: a root (`r:`), an item another step node is keyed by, an untaken item,
+  a step whose node would be left with no edge (first item untaken, no order edge). COMBINED: the node carries
+  `tickWith` (the item node keys). TICKS: `nodeTickKeys` writes the node's key and each `tickWith` key per page;
+  `nodeTickOf` reads a `tickWith` node ticked only when its own and every item key are (taken back when its own is
+  false), so one page ticked in split mode never shows the step done; `questOldSteps` honours `tickWith` keys. Trade-off,
+  owner to see: a hand tick made on a combined node BEFORE this build (only its own key stored) reads in split mode on
+  the first item's node and not on the combined node (none in the owner's store, 2026-12-06). SWITCH: the chip in
+  `QuestModeToggles` (`quest-combine-yields`), shown where `QuestGraph.combinable` > 0; `questViewPrefs.combineYields`
+  (display choice, not in searchReset's list); every build passes it (`useRouteGraph` / `planRouteGraph` /
+  `planItemKeys` via `questViewPrefsNow`, `QuestStepsSection`'s own build), so tiles, counts, overlay rows, item
+  warning and World map follow. A talk node that is part of a split is named by its item, not its `say`. Measured
+  2026-12-06: 47 steps on 41 pages split, 73 more nodes. Tests `tests/questsYieldSplit.test.mts`, e2e
+  `questYieldSplitSteps.mts`.
+- KILL SOURCES (owner 2026-12-06 via the coordinator: the guide names a few mobs, the item page "MANY"; "we don't want
+  to see 500 ways to get an item in that little node or the side panel"). `questKillSources.ts`, set on every kill node
+  yielding ONE item (`QuestGraphNode.sources`, in `buildQuestGraph` after `assignZones`): the step's NPC, the item's drop
+  rows its line names (in line order), then the other rows, the step's zone first then the closest level
+  (`levelMid`); at most `QUEST_SOURCES_MAX` (5); `total` = the pack's `counts.dropped` (or rows) plus the NPC when no row
+  names it. Node kind line "Kill A Magician +7 more" (`questSourcesMore`), hover line `questSourcesLine`, panel
+  `QuestDropSources.tsx` (the Kill section; the NPC's loc kept) with "+N more sources" on the item card
+  (`QuestItemCardOn`, click opens the item). No new list of all droppers: the item card is it. Measured 2026-12-06:
+  163 of 516 one-item kill nodes, 91 pages.
+- Open, owner (Malkil's report 2026-12-05, requirements rows): a kill step that YIELDS its own item reads done by
+  `killVerdict` from the kill alone, the loot not held (his "Kill Undertow for Blazing Wand", all wands auto-sold); and
+  item steps follow the count source (`both` never lets an export lower the log's count). An NPC's reply line as talk
+  evidence ("I will construct a replica of the broom of Trilon for you"): built 2026-12-06 ("A TALK TICKS ITSELF FROM
+  THE NPC'S ANSWER", below).
+- Cost (measured shape, 2026-12-05): `useQuestEvidence` reads `progression` through `useHeldModule` at most
+  every 15 s (`KILLS_HOLD_MS`): the snapshot is 0.6-3.2 MB and its cursor moves on every experience, loot,
+  kill and witnessed death line. The index is kept on the kill columns' identity (a clock tick copies the
+  snapshot, not its columns). A looted corpse ticks at once (the loot module is already read); a pure
+  credited kill can take up to 15 s. The item warning (QuestItemWatcher) passes no snapshot and gets the
+  last one a window reader passed, as with the cons.
+- Measured on the owner's log (2026-12-05): `parity` over the session slice credits Lord Grimrot as a pet
+  kill (credit 1) because "Garer told you, 'Attacking a druid Master.'" (14:48:06) bound Garer and a
+  summoned pet survives zone lines; the owner thought he needed /pet leader. `fold/tests/quest_kill_credit.rs`
+  pins both rows over his scrubbed lines, and that without the tell nothing is credited but the loot still
+  names the corpse.
 - "Start over" stores a since-time per quest: older hand-ins stop counting for it and its ticks
   clear. Repeatable quests depend on it.
 - The step line and the hand-in list come from the step's own `gives`; other kids are prerequisites.
@@ -2199,6 +2526,11 @@ Laws
   `questStepReady` (`questReady.ts`) and the icons in `QuestMarkIcons.tsx` (no MUI).
 - Epic quests follow the era registry (`Epics` -> kunark): hidden until Kunark is in, one line under
   the Epic quests chip. The tab itself is always visible.
+- KUNARK EPICS BANNER (owner 2026-12-05: "advertise the epics with a message up top larger"): the list's top
+  (`QuestEpicsBanner.tsx`, MUI Alert with a title; words `shared/quests/questEpicsBanner.ts`), phase by
+  `expansionInPlay('kunark')` (date or Expansions tick; `useMetVersion` redraws it), "Show epic quests" = the Epic
+  quests chip. Close remembered by `useBoolPref` (the planner explainer's store), one key per phase. The list's foot
+  links eqlwiki.com (`EQLWIKI_HOME`, shared/wiki.ts).
 - Round 3 (2026-12-02, branch `quests-r3-ui`): Hide complete and the quest page's folding panels
   (Factions, Related zones, NPCs; folded by default, Start here always open) are ONE app-wide choice
   each (`questViewPrefs.ts`, `eq.quests.viewPrefs`), never page state. A step's quiet `note` is a
@@ -2225,6 +2557,20 @@ Laws
   bare tag stays listed. Every tagged page wears `questGoneMark` (row, quest page, Plan chip, overlay
   rows via `questWikiDeletedPages`). `questUsedByAll` is `questUsedBy` uncapped; next in chain caps
   itself.
+- ONE FACTIONS PANEL (owner 2026-12-05, branch `quests-ui-1205b`: "Can we somehow standardize the top section ...",
+  then "uh i thought the quest one was better than factions myself?"; supersedes the two bullets below and
+  `QuestFactionLine.tsx`, deleted): `QuestFactCards.tsx` `QuestFactionsCard` is THE panel on the quest page (top row,
+  panel `factions`) and the Plan (above the tiles, panel `planFactions`, folded by default): receipt rows (amount,
+  standing; a plan sums a faction its quests move the same way, each quest's amount in the row's hover,
+  `questPlanReceiptRows`), then "Needs" as its own section, a need per line with its mark (`questPlanGateRows`: not
+  met first; on the Plan "for <quest> (<step>)" from `questGateWhere`), the /con note, the hits tied to no step
+  (`questUnpinnedLines`). Everything it draws is `questFactionsPanel` (questPageView.ts). The unmet needs are drawn
+  under the folded header on both pages. MET NEEDS ARE NOT LISTED (owner 2026-12-03 "don't show things we need that we
+  already meet", 2026-12-05 "lets try it your way"): `listed` (not met, unknown) one per line, then one "and N met" line
+  (`questMetNeedsLine`, "All N met" when none is listed) whose Tooltip names each. LAW (owner, asked "over and over"): "Needs" never shares a line with the
+  faction changes (unit `questsMarks` for the summary text, e2e `quests-ui` measures it on both pages). The ignore
+  toggles live under the legend (`QuestPlanFactions`) and in the step panel; the panel's rows are Factions-tab links.
+  `questFactionFold` / `questLowersShown` (questPlanFold.ts) are no longer drawn.
 - Plan page tidy (2026-12-02, branch `quests-plan-tidy`): above the graph the Plan page shows the
   totals as one line, then two folds (`QuestFoldCard.tsx`, the quest page's fact panels' look, moved
   out of QuestFactCards): "Order matters" (warning colours kept while folded) and "Factions" (the
@@ -2288,6 +2634,79 @@ Laws
   the data is never written. Rows folded before the field (archived months) carry none. Trap: never push
   to a node's `factions`: it is the quest data's own array (replace it). The review's log witness could
   take these rows (QUEST_REVIEW.md, D17).
+- A READ STEP TICKS ITSELF FROM THE LOG (owner 2026-12-05, branch `quest-read-autotick-1205`, asked whether the
+  app should tick required "right-click to read" steps from the item's text in the log, for every player: "sure
+  tick it"). THE LINE: the game prints the item's text as a plain line, no prefix, no speaker (`[ts] As you stare
+  into the fading embers within your palm, ...`); it parses as `unknown`, and no module kept such lines before.
+  So only a KNOWN text says a line is a read. DATA: the quest pack builder writes `questReads.json`
+  (`scripts/sources/questReads.ts`): for every item a step reads (`questReadItem`), the item page's
+  `|bookcontents =` when the quest cache holds that page (the Burning Souls are in the Quests category), else the
+  quest pages' `:` quote right after a line that links the item and says click (never "the clicked version",
+  never NPC speech); one paragraph only (the log prints one line), a label line ("After right-clicking:")
+  dropped; quotes that disagree give no text, two items sharing a text give neither, a page quote that disagrees
+  with the item page is reported and the item page kept. ENGINE (one reader): `quest_reads.rs`, module
+  `questReads`, embeds the file (an ENGINE INPUT, `engine-inputs.txt`) and files `{ ts, item }` when an unknown
+  line's WHOLE text equals a known one after `read_key` (curly quotes straightened, whitespace folded, case);
+  never a prefix or a likeness (the three Souls share their first 54 characters); lines far off every text's
+  length cost a compare. Newest 500 kept (`QUEST_READS_CAP`, both sides), a rebirth clears, captured and merged
+  across archives (`mergeQuestReads.ts`: older then newer, capped). APP: `useQuestEvidence` reads the module
+  (`QuestEvidence.reads`; the item warning passes none, the store keeps the last, as with cons);
+  `questNodeReads(n)` (questStepRole.ts) = the item of a plain `other` node whose line is a read (a required one:
+  the others fold to advice and draw no node); `readVerdict` (questState.ts, after the hand-in, before held)
+  marks it done, `why: 'read'`, evidence `{ ts, item }` of the newest read after the quest's last Start over and
+  matching by `countKey`; a tick of false still wins (checked first). Panel: "Read: <item>'s text seen in your
+  log" with the date; not yet read, "Ticks itself when your log shows the item's text: right-click it in game"
+  (other plain steps keep "Not tracked"). Graph reuse compares `reads` by identity. Measured on the owner's log
+  (1,148,131 lines to 2026-12-05 15:46): 5 reads, Pious 4 (2026-12-03 23:15:48, 2026-12-05 14:46:11, 15:16:29,
+  15:20:38, two seconds before the hand-in to Lord Grimrot) and Virtuous 1 (14:46:13), every one equal to the
+  committed text; 63 log lines are 300+ characters, none else matched. Shipped data: 3 read lines, 1 required
+  (Torrid's Pious), 2 items with a text (Pious, Virtuous; the Pestilent's read sits inside a loot line, so no
+  read step names it). Limit: an item page only in the gitignored item cache (214 item pages carry
+  bookcontents there, most of them books; whether a book window prints to the log is not measured) is not
+  read; the quest cache and quotes are. Tests: `tests/questReads.test.mts` (builder on real pages, committed file current, the
+  owner's Torrid state: the read ticks and the overlay's Next moves to Lord Grimrot, Start over, untick, panel,
+  reuse), `tests/mergeQuestReads.test.mts`, cargo `quest_reads_tests.rs` and `fold/tests/quest_reads_fixture.rs`
+  over `tests/fixtures/quest-reads.log` (the owner's lines scrubbed, `Primitive`); e2e
+  `quest-overlay-next.e2e.mts` appends the text and the real engine's row moves the Next.
+- A TALK TICKS ITSELF FROM THE NPC'S ANSWER (owner 2026-12-06, MQ3, branch `quest-npc-replies-1205`: "Yes", to
+  "should quest talk steps tick from the NPC's reply line"; Malkil's item 12: Vira's "I will construct a replica of the
+  broom of Trilon for you", and for the shovel his real line says "create"). ENGINE (one reader): module `npcTalk`
+  (`npc_talk.rs`) files each `<NPC> says, '...'` line within ANSWER_MS (3 s) after the player's own `You say, '...'`,
+  every line in the window (a hand-in prints three): `{ key (mob_key), npc, said, text, ts, zone? }`. One row per NPC,
+  say and reply, a repeat moved to the end with its time (a farmed turn-in: 1,539 identical answers are one row);
+  newest NPC_TALK_CAP (2,000, both sides), text clipped to 1,024 bytes; a known player (`Players`, as `hails`), a
+  corpse's last words and a faction's stock reply (`gaps_players.rs faction_reply`, the one list `gaps_stock.rs`
+  greetings use too) are never filed; a rebirth clears; captured and merged across archives (`mergeNpcTalk.ts`).
+  Quest NPCs answer by `says` only: no NPC tell or whisper answer in either log. THE RULE (`quests/questTalk.ts`, one
+  place for steps and the Start card): the row's NPC is the talk's (`questNpcFold`, the page's "(North Felwithe)" off);
+  THE PAGE'S QUOTE DECIDES when the page quotes that NPC's reply to the same words (2 words at least, the player's
+  `Soandso` / `[name]` / underscores out, a cut "…" quote's last word dropped): the line holds it (5+ words) or opens
+  like it, 90% of its words in order, a misspelt word counting (`sameWord`: secrets / secets). 80% let the broom quote
+  match the shovel line (22 of 27 words shared). Without a quote: the player said one keyword of the say (all its words
+  but the question words, FILLER; a list "not, haven't seen, feed" is one keyword each, a hail one) and the NPC
+  answered. A keyword answered by anything but the quote is not the talk: the measured cases were refusals (Priestess
+  Ghalea, Diggins, Marda, Kogna, Lork). A talk with no words: one that starts sub-quests (`starts`, set by
+  questStepTree.ts `startsSubQuest` / questSubQuest.ts `startedSubQuests`) ticks when each sub-quest's own LAST quoted
+  reply from that NPC is heard (Magician Epic's Vira talk: the broom's "construct", the shovel's "create"; the menu line
+  naming both as [keywords] does not); another ticks when the NPC named its received item outside [brackets]. After
+  the quest's Start over; the newest line is the evidence (`why: 'talk'`, evidence `{ ts, npc, reply }`); a tick of
+  false wins. STATE: `talkVerdict` runs last in `nodeVerdict` (beside the kill verdict); the graph hands the state a
+  page's say lines (`StateCtx.talkLines`). NO CASCADE: a talk ticked this way never settles the steps under it
+  (`settles`, questState.ts): an NPC answers its keywords whatever came before, and the owner's hail of Bait Masterson
+  marked four Fisherman Convert steps before it done (Marlin Bizmite's two talks, two travel lines) until this rule;
+  the next step may still read Ready.
+  PANEL: "Talked: <NPC> said "<reply, 90 chars>" (seen in your log)" with the date; not yet, for a talk with an NPC and
+  words, sub-quests or an item: "Ticks itself when <NPC> answers you in game (seen in your log); or tick it yourself".
+  START CARD: each say chip shows ✓ (success border, the hover says who answered and when) by `questSayLinesHeard`
+  since the quest's Start over. Graph reuse compares `talks` by identity; `useQuestEvidenceServed` waits for it.
+  Measured 2026-12-06 with the real engine (`parity --part npcTalk` over every archive and the live log, merged as
+  the app merges, then every page's graph against a no-talk one): the owner 550 rows (280 NPCs), 57 talk steps on 27
+  pages and 209 of 3,500 say lines tick; Malkil 292 rows (114 NPCs), 37 on 17 pages and 140 (both sub-quest pages'
+  four Vira lines, the epic's Vira talk); false ticks 0, each step and each line ticked by the quote with other words
+  read by hand. Trap: a hail step ticks for any answered hail of that NPC, on the quest or not (it happened; the no-
+  cascade rule keeps it to the hail). Trap: another player's quest talk with the same NPC inside your 3 s window would
+  be filed as yours (none seen). Tests: `tests/questTalk.test.mts`, `tests/mergeNpcTalk.test.mts`, cargo
+  `npc_talk_tests.rs`.
 - A gate whose line names no faction (owner 2026-12-03, The Fiery Avenger: "uh, what faction?") is named
   by the PACK (Quests tab data, below) and carries `factionFrom`; the graph keys it like any named gate
   (`g:<faction>:<standing>`), so it MERGES with the page's own named gate (one node, "needed ×N" summed,
@@ -2361,12 +2780,28 @@ Laws
   counts as the plain one (itemCountKey / questCountKey strip it, the Sky reconcile's rule): splitting it is the
   owner's call. The Fiery Avenger's Blessing of Nobility also needs Dason's 500 pp step (page place), which
   Sacrifice does not: a coin-only give the log cannot prove, so a tick.
+- A SCROLL WHERE AN ITEM GOES (owner 2026-12-05: "Spell: Gather Shadows" links to the spell with the standard card):
+  `scrollSpellName` (shared/scrollSpell.ts, `Spell: ` / `Song: `; gapItemsSold's `soldLink` reads it too). In item text
+  (`QuestItemText`: nodes, list rows, Next tiles) the name is `lib/SpellName` (card, click opens the spell page and
+  stops there, `title=""` against the node's words hover). Where the anchor's click opens the item panel or a quest
+  (`QuestItemCard`: `QuestItemButton`, the focus block's names, `QuestItemCardOn`) it is `SpellTooltip link={false}`;
+  the item panel of a scroll has a "Spell" line with the link. Every item-name card in the tab goes through
+  `QuestItemCard` / `QuestItemText`, never a bare `KnownItemTooltip`.
 - Wiki doors on the step panel (owner 2026-12-03: "need optional wiki links"): `QuestWikiLink` (questUi.tsx)
   is a dim ↗ beside the Serves quest names, the NPC (`QuestNpcInfo.page` else the name) and each item
   (`QuestItemButton wiki`: the pack's `page` else the name); a "No source data" chip becomes the link
   ("No source data ↗", hover `QUEST_NO_SOURCE_HINT`). The door sits BESIDE the item's ButtonBase, never
   inside (a link in a button is nested interactive content). A plain `target=_blank` link: index.ts's
   window-open handler gives it to the system browser; the app sends the wiki nothing.
+- "View <name> on wiki" (owner 2026-12-05, NPC panel: "lets add view <npc name> on wiki link also"): ONE piece,
+  `questUi.tsx QuestViewOnWiki` (page, optional name, `lead` " · "), draws EVERY text "View on wiki" in the tab
+  (header `quests-wiki`, foot `quests-view-wiki`, guide top `quest-guide-view-wiki`, NPC panel `quests-npc-wiki`
+  under its doors, item panel `quests-item-wiki` under Full item card). The page: `shared/quests/questWikiPage.ts`
+  (`questNpcWikiPage`: `QuestNpcInfo.page` else the name, none with no record or `noPage`; `questItemWikiPage` over
+  `questItemCardName`, the same rule; `questNpcPage` is the step panel's ↗, which keeps linking a page to create).
+  No zone panel link: the renderer holds no zone page list (main's `dropObs/titles.ts` resolves zones from
+  `wikiPages.json`); a name-as-page link is wrong for East Freeport, Cazic Thule (the god), Chardok (two pages).
+  Tests: `tests/questsWikiPage.test.mts`; e2e `quests-crosslinks` (the giver's link).
 - THE PAGE'S CAUTIONS ARE STEP NOTES (owner 2026-12-04, requirements quests.md: "we should show information to the
   person so that they can make educated decisions"). `foldAdvice` (questStepRole.ts) now also: (1) `withOwnTail`: a
   step that LINKS something keeps its words whole (they name the item / NPC) and its line's advice tail joins its
@@ -2421,6 +2856,46 @@ Laws
   QUESTS only; the kill list exists only here. Tests: `tests/questFactionRaise.test.mts`, e2e
   `questFocusSteps.mts` (the fold on Blessing of Nobility, folded, opens to rows and the Factions link).
 - Cross-tab doors (audit `audits/2026-12-03-new-tabs-cross-links.md`): a faction a quest names is `QuestFactionName` (QuestFactCards.tsx: `FactionLink` searching `factionSearchName`, the dump's own spelling). A quest named on another tab opens the Quests tab through `useQuestPageLink` only when the catalog holds the page (`source: 'quests'` on item uses, or `catalog` from `markCatalogUses` in shared/questCatalogUses.ts for an item page's own link; `catalog` on mob uses from main's `markCatalogQuests`), with a ↗ for the wiki; anything else keeps the wiki. `tests/e2e/quests-crosslinks.e2e.mts` drives the doors and their Back.
+- WIKI GUIDE (owner 2026-12-05, "a user can see the wiki guide"; Malkil: "as long as it's attributed"; amends D24).
+  SECONDARY (owner, the same day: "Guide needs to be optional they can read, I like my graph and tree list and map
+  options ... just not the primary thing"): no chip; Graph / List stay the only views (`QuestViewMode` is
+  `'graph' | 'list'`; a `mode: 'guide'` saved by the first build reads as no pick). "Read full Wiki guide" then "View
+  on wiki" (owner 2026-12-05; were "Wiki guide" / "Wiki page ↗"), ONE piece (`questUi.tsx QuestWikiDoors`), ONCE, in
+  the quest page header (the What to do header's copy went the same day; `QuestLinks.onOpenGuide`), opens it in the
+  tab's side panel (`QuestSidePanel` kind `guide`, body `QuestWikiGuide`), so the graph stays on screen
+  (the pane already leaves `QUEST_PANEL_ROOM`). LAW: the guide's open state is PAGE STATE (`guide: true`,
+  `useQuestSidePanel` in useQuestPanel.ts), never the panel's own state, so Back / Forward and a return to the tab bring
+  it back with its page; every other target stays panel state, and opening either closes the other. A quest link in
+  the text goes to that page (its own page state: no guide); Back reopens it. "View on wiki" sits under the panel's
+  title (owner 2026-12-05).
+  DOCKED, RESIZABLE (owner 2026-12-05: "panel can be wider ... expandable, or full app or dockable below ... it should
+  remember how they left it"): the side panel is the SHARED `lib/DockPanel.tsx` (the app had no split component;
+  the edge takes the Gear column grip's look) over `shared/dockPanel.ts`: `side` (fixed right, its left edge drags,
+  arrows / Home, double-click = default 380), `below` (position STICKY at the bottom of `app-content`, as wide as
+  the tab, the page scrolls above it: no new layout system), `full` (fixed over the window); a narrow window keeps
+  the bottom sheet. The layout is a VIEW CHOICE, not page state: `questViewPrefs.dock.guide` and `.detail` (every
+  other target), so a guide left full width never opens the next step over the graph. The graph's right room
+  follows it (`QuestPanelView.room` = `dockRoom`, 0 below / full; `useKeepInView` reads it); `QUEST_PANEL_ROOM` is
+  gone. A drag writes once, on release. e2e `quests-ui` drags it, reopens it, docks it full and below.
+  Text: the committed quest cache, shipped by `scripts/vite/questGuidePlugin.ts` as 16 lazy chunks
+  (`virtual:eq-quest-guides`, `questGuideBucket` = FNV-1a of the title), the first pass already applied; zero requests;
+  nothing at startup. Measured 2026-12-05: 911 pages, 3.85 MB of chunks (156-336 KB each, 1.2 MB gzipped), built in
+  ~0.2 s. LAW: the text is never shown without `WikiCredit` (page, revision, contributors -> history, licence -> deed,
+  the change note); the licence is CC BY-SA 4.0 and the shown text stays under it (`EQLWIKI_TEXT_LICENCE`, shared/wiki.ts;
+  licenses/LICENSING.md "Bundled wiki text").
+  LAW (owner 2026-12-05, "reusable classes, methods, and modules"): wiki text anywhere goes through the shared pieces,
+  `shared/wikiText/` (`wikiTextBlocks`, `wikiTextSource`, `wikiTextCredit`, `wikiTextOpenUrl`) and `lib/WikiTextView.tsx` +
+  `lib/WikiCredit.tsx`; a tab adds only its own links (`renderLink`; Quests: catalog quest -> `NameLink`, known item ->
+  `KnownItemTooltip` with `QUEST_ITEM_NAME_SX`). A template the app should say something for goes in `MAKERS`
+  (wikiTextTemplates.ts); any other template says nothing, never `{{...}}`. An outside link opens only where main's
+  allowlist would (`wikiTextOpenUrl`, tied to `allowedExternalUrl` by test), else its words and site.
+  Trap: `wikiTextSource` must stay idempotent (the shipped text is its output and the screen runs it again); entities
+  are decoded only by the inline reader. Trap: editing `questGuidePlugin.ts` alone leaves `out-e2e` fresh: delete it.
+  Trap: the tool that writes files may decode `\uXXXX` in what it is given; write private-use stand-ins and dashes as
+  escapes and check for invisible characters. Tests: `tests/wikiText.test.mts` (real page shapes, every cached page),
+  `tests/questGuide.test.mts`, e2e `questWikiGuideSteps.mts` (the link, the panel beside the graph, the credit above,
+  a quest link and Back, Esc); the shown name and the scroll card: e2e `questShownNameSteps.mts`. Trap: `quests.e2e.mts` with `EQ_E2E_SHOTS` set hit the
+  runner's 300 s cap (2026-12-05, other work on the PC); without it the spec took 56 s.
 
 Traps
 - The quest tab's tests are `tests/quests*.test.mts`; `tests/questSearch.test.mts` and
@@ -2445,10 +2920,9 @@ Traps
   page title such as "Embalming Fluid (Item)"); 258 of 319 crafted quest items link; of the 61 left, 57
   are Non-Tradeskill quest combines, 1 names a quest as its skill, 3 are plurals the book spells
   singular ("Muffins", "Tumpy Tonics", "ogre swills"), left unlinked rather than guessed. The book is
-  fetched only once such a panel is open. The panel itself is parked in `lib/navReturn` on unmount
-  (`useQuestPanel.ts`), so Back from any tab (Maps, Mobs, Loot, Tradeskills) finds the quest and its
-  panel; a move inside Tradeskills before Back (its own park replaces the slot) loses the panel, not
-  the quest.
+  fetched only once such a panel is open. The panel itself rides the history entry a link leaves (the part
+  `panel`, `useQuestPanel.ts`; "Back and Forward" below), so Back from any tab (Maps, Mobs, Loot, Tradeskills)
+  finds the quest and its panel, whatever was done in that tab before Back.
 - e2e `page.evaluate` callbacks: no named inner functions or `const f = () =>` inside them; the test
   bundler wraps those in `__name(...)`, which the page does not have (`ReferenceError: __name is not
   defined`). Inline the code.
@@ -2495,6 +2969,20 @@ Traps
   race/deity)"); the note is `QUEST_FACTION_NOTE` (questFactionCon.ts). Trap: the ring holds 50 NPCs, so
   an old con can fall out; the illusion worn is not tracked (a con is read as printed). Trap: the graph
   reuse check compares `standingPoints` and `cons` by identity (questGraphReuse.ts); keep them kept slots.
+- ONE READING PER GATE (owner 2026-12-05, "why are these faction items not auto checked?", branch
+  `faction-node-met-1205`): `questGateReading` (questFactionCon.ts) is the rule; `gateVerdict` (state),
+  the node's third line (`questGateYouLine`: "You: Ally" or "Your /con: Dubious", via `TextCtx.gateYou`),
+  the Factions panel's rows (`questGateReadingOf(evidence, graph)`: the row's gate node decides, ✓ when a
+  /con, a tick or a finished step makes it sure) and the marks (`gateNeedState`: a met or done gate is met)
+  read it. Never look a gate's standing up a second way. Two limits on the /con: it counts only for its
+  NPC's OWN faction (`questGateNpcs` drops a parent whose step data names another: `questNpcFaction`, the
+  receipt's biggest raise, else the kill's biggest loss; the final hand-in hangs over every "do first" gate,
+  so Luxio Nulsis's Dismal Rage con once read Heretics and Bloodsabers), and only until a trade moves that
+  faction (`questFactionMovedAt` over `evidence.handIns`' faction lines, cap lines too; a con at or before
+  it is `oldCon`, said as "<faction> moved since: /con again"). Trap: kills move faction too and are not
+  read here (no per-faction last-move time in the evidence); after a con, a faction raised by kills keeps
+  the con until the player cons again. Trap: `questNpcFaction` ignores `from: 'log'` hits (pinned after the
+  states settle), or the line and the state would read different NPCs.
 
 ## Quests tab data (plan D19; DATA_REFRESH.md "The quest pack")
 
@@ -2533,6 +3021,24 @@ Laws
   no danger shape. A kill's
   mob hits are `from: 'mob'` and are never compared with a reading. A change no rule ties to one step
   stays on `QuestEntry.factions` only. `up` is the contract's direction, not a flag: `false` is written.
+- A spawn tip the page states for an NPC a step meets is that step's `note` (2026-12-05, owner via the coordinator:
+  Lord Grimrot's "3.2-hour spawn ... non-respawning instance during daytime between 6am and 6pm ... /time" reached no
+  step). `questSpawnNotes.ts`, by rule, on the FINAL steps (rule-read and overridden), before misspelt names are
+  written as our record's; skipped for the review's corpus (`spawnNotes: false`, so no reading is compared against
+  it). A spawn fact is a prose sentence (no dialogue, receipt, table or "You say" line; no first person; none that
+  opens with an act a step makes; no lead-in) holding a closed list: spawn / respawn / despawn / repop, placeholder /
+  PH, instance, `/time`, day or night, a clock time, rare spawn, timer. It is about the NPC that is the FIRST step NPC
+  (or linked NPC page) the sentence names (a possessive before a capitalised name is an item, "Zordak Ragefire's
+  Heart"; three step NPCs or more is a list), or a follow-on in the same line (he / she / it / they, or no name
+  right after a taken sentence) that names no other party (a capitalised name neither the NPC's, a zone's nor a
+  linked item's) and keeps the pronoun's gender. Joined with `joinNotes` on the FIRST step whose NPC it is; a fact
+  a step's text or note on the page already says (seven in ten of its longer words) is left out; the whole note
+  stays within `NOTE_MAX` (questSpawnNotes.ts, read by validate-data), cut only at a clause end that keeps the fact.
+  Never a step; ids and `rulesHash` untouched. Measured 2026-12-05: 241 steps gain a note on 118 pages (214 on AI
+  override steps, 14 checklist, 13 walkthrough; 47 joined to a note already there); `loss` against main_community:
+  128 pages changed, lost 0, step ids gone 0; review `status` and `redecide` unchanged. Spot-check of 15: 14 right,
+  1 a nearby ground spawn's tip on the NPC's step (Solusek's Flower). Known misses: a follow-on whose "he" is someone
+  else with no name to tell (Inert Potion's "before he spawned").
 - A gate whose line names no faction is named on the FINAL details, after any override and the kill hits
   (`questGateFaction.ts`, `withNamedGates` in questPack.ts), each rule only when it gives ONE faction:
   a. the page: a named gate elsewhere on it (a step's or a quest-wide one) or a requirement sentence that
@@ -2558,6 +3064,35 @@ Laws
   `QuestNpcInfo.page` is a contract field (NPC tuple slot 6). The UI does not read `page` yet (items or
   NPCs); a held count still matches the step's spelling, not the record's. What stays unresolved:
   `scripts/quest-unresolved.mts`.
+- A MISSPELT name resolves to OUR record (owner 2026-12-05, goal "correct typo's ... in the guide"; ruling
+  the same day: "reusable classes, methods, and modules ... the same look and feel"): questResolve.ts's
+  last `spelling` step, or a review reader's accepted `spellings` claim. An NPC or zone name is written as
+  the record's in the shipped pack (`withFixedNames`, questPack.ts), so the existing links show it. An
+  ITEM keeps the page's spelling and shows the record through its info's `page` (card, wiki link,
+  sources, held count): LAW, a step id or a graph node key never moves for a spelling (node keys are item
+  names; a renamed item turned saved ticks into Old steps; coordinator 2026-12-05). The test builds the real
+  pack with and without the rename and compares ids, node keys and saved ticks. No "corrected" look, no
+  second resolver. SHOWN BY THE REAL NAME (owner 2026-12-05: "I prefer the REAL item names, and not shortcuts"; was
+  misspellings only, the same morning): the pack marks `QuestItemInfo.realName` (item tuple slot 6, was `misspelt`;
+  `extras` slot 7) for EVERY record `recordFor` finds past `findItem` (questResolve.ts's article / number / spelling
+  steps, a reader's claim, a kill's bare word through `killDrop`: `Head` -> Head of Sir Edwin Motte, `badge` ->
+  Stald's Badge, `Empty Jars` -> Empty Jar), never for a `#fragment` link (`linkPage`: `Pen Key # 5` lands on page
+  `Pen Key No. 7`, another item). A name found through a wiki REDIRECT is real-named only when the target is the same
+  item spelled FULLER (`fullerRedirect`: every spelling word of the name in the target, the target has more, no
+  bracketed page title; owner via the coordinator 2026-12-05): `enchanted platinum` -> Enchanted Platinum Bar; never a
+  grouping (`Large Bronze Bracers` -> Bronze Bracers) or a re-spelling (`Copper Key` -> A Copper Key); its rows stay
+  looked up as before. ONE ITEM NAMED TWICE in a give (`A Froglok Head` + `Froglok Head`, same real name) is said once,
+  counted: `givenLabel` ("Froglok Head ×2") and the focus block's Turn in (`mergedInput`, questFocus.ts); the two nodes
+  keep their keys. Every
+  display goes through `questItemShownName` (questItemCard.ts): `questText` (node lines, list verb: so the overlay
+  rows and the Next tiles too), questNext, the panel title, the focus block (`QuestFocusCtx.items`: inputs and the
+  "needs X" lack words), the overlay's Turn in line (`questOverlayFocus(f, items)`), `QuestItemButton`.
+  `questTextParts(text, items, shown)` matches the shown words back to the item's key so the card opens. The test
+  builds the graph with and without the flag over every quest naming one: 2026-12-05, 18 items on 19 quests, 34 nodes
+  reworded, 0 ids, 0 keys, 0 ticks moved. The page's words stay in the step's `text` ("The page says"). Still the
+  page's words: `questReady.ts questKidLack` labels (the overlay's lack list) and the epic keep list's warnings. `QuestDetail.spellings`
+  is build time only (never in the files, no codec slot); the review's corpus keeps it, with the page's
+  spelling on its steps (`fixSpellings: false`). QUEST_REVIEW.md "Names our data spells otherwise".
 - A wrong or missing value that comes from the wiki page is a wiki fix or a review override
   (`agent/QUEST_REVIEW.md`), never a hand edit of the data.
 - `wikiDeleted` (detail tuple slot 13, outside `rulesHash`) is the page's `{{Delete}}` reason, read from the
@@ -2571,6 +3106,21 @@ Laws
 - A combine whose result the page says to hand in makes the result the hand-in (`questCombine.ts`,
   `questHandIns.ts withCombines`); a hand-in's `(made via ...)` bracket is no hand-in. Not on checklist
   pages, pages whose steps give, or `... Quests` pages (several quests share them).
+- A combine's ingredients are its needs (owner 2026-12-05, F6): a combine step whose result has ONE items.json recipe
+  takes it (`withRecipeNeeds`, questCombine.ts; summed quantities, an item container added, a station not) when the
+  line's linked ingredients are all in it, on rule-read steps and on an applied override's steps alike. The quest
+  review's bar weighs every override difference (QUEST_REVIEW.md "THE BAR"); a FACT-only override is
+  `override.stepFacts`, applied by rule step id (`withStepFacts`, questReviewStore.ts).
+- A kill with its drops listed under it yields them (Malkil 2026-12-05, Magician Epic: `Kill [[A Magician]]
+  ... until you have the:` drew a kill step beside four item steps it duplicated). `yieldLists`
+  (questSteps.ts) puts the items in the kill's `receives`; the list lines are no steps. Only a kill that
+  names an NPC and no yield of its own, outside a turn-in lead-in, every line under it one item (an article
+  and a full stop at most), once, no count, nothing under it. Measured 2026-12-05: 3 pages (Magician Epic,
+  Crusader's Tests, Monk Shackle Quests), 11 item steps folded, no other page moved. The kill keeps its text
+  and id; its graph node is keyed by its first item (`i:`, one step several items), so a tick on that item's
+  old node now lands on the kill and ticks on the other items are Old steps. Since 2026-12-06 split mode (the default,
+  questYieldSplit.ts) draws the other items as `i:<item>` nodes again, so those ticks come back; combined mode keeps
+  them (no Old step).
 
 Traps
 - Tuple slots are positions. Add a field at the END of its tuple (before `extras`), add its key to
@@ -2658,6 +3208,40 @@ Traps
   the MAIN window while it is open (the tab's own cost, paid once).
 - e2e: `tests/e2e/quest-overlay.e2e.mts` (`EQ_E2E_SHOTS=<dir>` for pictures, via capturePage: a
   hidden overlay window never answers `page.screenshot`).
+
+THE NEXT STEP (owner 2026-12-05, Torrid 8/17: "is it obvious what i need to do next from this?"; branch
+`quest-overlay-next-1205`)
+- `questOverlayTreeView` returns `next` (row, its quest's name when the plan has 2+ quests, `then` when the
+  step it leads to is not drawn): the first row in doing order with no KNOWN lack (Ready's rule: coin and a
+  standing with no dump do not block), This zone applied; Ready and Focus never change which one. It is
+  drawn in a gold box above the quest headers (`NextBox`, questOverlayTreeList.tsx: the same row line with
+  `whole` words, its note on its face, 3 lines) and left out of its quest's list.
+- The list is flat (`level` 0 everywhere; the stepped-in indent said "levels of feeders", which the numbers
+  now carry) and numbered per quest (`num`, testid `quest-overlay-num`; a row ticked here a moment ago stays
+  struck and unnumbered). A "then" line stays only when the
+  step it names is not drawn (held back by Ready / Focus / This zone); a repeat only when the step is drawn
+  under ANOTHER quest. The loud stripe stays: it is a faction loss or a danger.
+- Tags: `questOverlayLackTag` ("first: <verb>" from `QuestLack.first`, "need: <item>", "spawn first", "needs
+  <faction> <standing>", " +N") replaces "lacks N", on its own small line under the step's words (in the
+  right end it cut the words to "Give Dark..."); nothing while a SHORT "x of N in hand" / count already says it.
+  `questOverlayUnknownWord` ("faction?" / "coin?") replaces the bare "?". The in-hand count is in the short
+  colour while x < N.
+- `QuestLack.first`: a kid with no item of its own (a hand-in, an action line) carries its verb
+  (questReady.ts `questKidLack`); `label` is unchanged (the tab's focus block reads it).
+- Data side (the tab too): questStepRole.ts `questReadFold` (a read line is advice unless `questReadRequired`:
+  the line says must / required / in order to, or a later step that hands the item over says "clicked
+  <item>"); questStepTree.ts `linkGiveThenKill` (a kill waits on the latest earlier hand-in to its NPC in its
+  part; "OPTIONAL" / "OR" lines order nothing; an order edge of count 0, so no need is doubled) and
+  `lootAfterKill` returning the run of "Loot ..." lines (the loots after the first wait with count 0);
+  questGraphView.ts `questBringSplit` counts a hand-in that handed an item back as that item's producer
+  (Luxio's four: "2 of 4 in hand").
+- Trap: an order edge must be count 0 (`addEdge(to, from, 0, false)`): needs multiply down parent edges
+  (`multiplyNeeds`), and a count-1 edge made "Dark Reaver 1 / 2" and "Kill Lord Grimrot ×2".
+- A right-click: the log shows the item's text ("As you stare into the fading embers within your palm, ...")
+  and the read step ticks itself from it (owner 2026-12-05: "sure tick it"; Quests tab laws, "A READ STEP TICKS
+  ITSELF FROM THE LOG"), so the Next moves on with no hand tick.
+- Tests: `tests/questsOverlayNext.test.mts` (shipped data, the owner's state; ids and ticks moved: 0);
+  e2e `tests/e2e/quest-overlay-next.e2e.mts` (pictures with `EQ_E2E_SHOTS`).
 
 Copy a waypoint (owner 2026-12-03, branch `quest-way-1203`; requirements/quests.md)
 - The publisher sets each row's `way` (`shared/quests/questWay.ts withQuestOverlayWays`, after the hops):
@@ -2849,6 +3433,116 @@ Traps
   `pickCharacterFiles` and `parseLogName` parse names with their own patterns; an INI section
   reader shared by `parseMapShown`, `parseSocials`, `parseSpellSets` and `parseHotbarSlots`.
 
+## The log: one reader, the engine (owner 2026-12-05, standing; fork #20; requirements/perf-main-stall.md)
+
+- LAW: one reader of the log: the engine; every other part consumes from it. The engine reads the
+  live log once from byte 0 at attach and then tails it from its kept offset (`eqlog/src/tail.rs`;
+  40 ms polls while lines flow, 400 ms quiet). Main, the renderer, overlays and workers never open
+  the live log for its lines: a feature that needs log data gets an engine module (or a field of
+  one) and reads it with `module.snapshot`. Any reader keeps its offset and state: a consumer keeps
+  what it took and asks again only when the module's cursor moved (`gapSourceMoves.ts moveCount`).
+- Owner, 2026-12-05: "we shouldn't be rereading the entire log if we can help it, for anything,
+  ever. We have to be smarter about this re-reading 480MB is just destroying performance and SDD.
+  Why would we need to re-read, are we "forgetting" what we loaded from disk? we should only be
+  "tailing" the log after we've read it, right ? I do not understand." Then: "we should only have
+  1 thing read the log file, and then the parts of the app all consume that, we do NOT want 2, 3,
+  5, 10, 100 things reading/tailing the log file".
+- Faction evidence, the first move: engine module `factionLog` (`fold/src/modules/faction_log.rs`)
+  keeps every faction line and Factions dump receipt (about 30 bytes a line) and serves a 25 h raw
+  tail, the folds at the newest 8 receipt seconds older than it (each with `pre`, that second's
+  lines before the receipt), and the whole-log fold. Main (`factionsEvidence.ts`,
+  `shared/factionLogEngine.ts`) answers from it; `feedback/slice.ts` (the 32 MB tail plus up to
+  480 MB head read, redone on every growth) is deleted. Measured on the owner's 99 MB log
+  (11,196 lines, payload 68 KB): per refresh after growth the old read took 33.6 MB / 96 ms (fresh
+  dump) to 99.8 MB / 310 ms (dump older than the log); the new one reads 0 bytes, 0.9 to 2.7 ms;
+  an unmoved cursor 0.27 ms with no engine ask.
+- Equality: `tests/factionLogEngine.test.mts` (a log growing in steps, a dump mid-tail, an archive
+  truncation, against the old uncapped read in `tests/factionLogFixture.mts`); on the real log the
+  TS model's state equals the engine's and every receipt-based dump instant answers as the old read.
+- The model is pinned to the engine by ONE golden: `tests/fixtures/faction-log.log` (synthetic, three
+  days) and `faction-log.state.json` (times relative to `firstTs`, so any zone). The Rust test
+  `fold/tests/faction_log_fixture.rs` folds the log through the whole registry, the last test of
+  `factionLogEngine.test.mts` builds the model from it; both must equal the file. A change to what
+  the module serves regenerates the golden from the model and must pass the Rust test unchanged.
+- One parser per side (rule 21): the engine reads faction lines only through
+  `gaps_trade.rs faction_of` (`faction_log.rs parse_line` is a wrapper: name trimmed, an unparsed
+  amount dropped); TS only through `factionLog.ts parseFactionLogLine` (the archive ledger's
+  `ledgerEventOf` calls it). Known difference: `faction_of` reads any pin word but "better" as the
+  bottom where the TS regex wants "worse" (the log prints only those two).
+- e2e: `tests/e2e/factions-log-evidence.e2e.mts` (the real engine's answer through main to the
+  Factions tab: a dump with lines on both sides, a live tailed line, a new dump mid-session).
+- Trap: a dump with no receipt in its second or the next, older than the 25 h tail (written with
+  logging off), has no exact fold: the answer is the next fold's, said `complete: false` (an
+  undercount, "at least").
+- Trap (review 2026-12-05): a receipt is older than the tail by its STAMP, not by its place among
+  the lines. A dump taken as the last thing of a session has no faction line between it and the
+  tail once play resumes a day later (the owner's log has one, 2026-12-03 23:10:56), so
+  `sinceDump` takes receipts stamped before the tail's floor; picked by index, that dump had no
+  fold and its window was called not complete. A dump in the second before the tail's first, with
+  no receipt of its own, is read from the tail. `tests/factionLogFixture.mts` is a hand copy of the
+  Rust module: a change to what the snapshot serves is made in both.
+- Trap: the faction alias table lives twice (TS `ACHIEVEMENT_FACTION_ALIASES`, Rust
+  `FACTION_ALIASES`); `tests/factionLogEngine.test.mts` reads both sources.
+- Trap: after an archive in the same session the engine still holds the archived lines (it folds on
+  across the truncation), so a capped faction's `hits` counts each cap line where the ledger counts a
+  run as one; after a restart the ledger answers.
+- `buffConflictsSeen.ts` (60 s): asks the engine (never the log), and now only when its module's
+  cursor moved or the log changed.
+- Not one reader yet (2026-12-05 inventory), with the fix and size; the medium and small ones
+  measured the same day (branch `log-readers-engine-1205`; owner: "As long as we measure before and
+  after and it's a measured improvement"), each kept only with a test proving equal results:
+  - The engine re-reads the whole log at every attach (launch, a character switched back to, engine
+    respawn, Try again, read recovery): no checkpoint. L: save the fold state with its byte offset and
+    resume from it when the file is the same and not shorter. (Another helper's plan.)
+  - DONE, the archive's faction ledger (`rotate.ts` + `factionLedgerFile.ts`): built from the engine's
+    lines. `factionLog` serves a part, `module.snapshot` of `factionLog/lines` (every line, `[ts, name
+    index, said]`; `EqModule::snapshot_part`, routed by `Registry::snapshot_of` on `<id>/<part>`; never
+    in the snapshot, never kept by the engine's answer cache). The capture takes it inside its health
+    pair (so it stands for [0, N)) and carries it beside the segment; the ledger is those lines plus
+    the head (first stamp), the 64 KiB before N (last stamp) and the lines after N. Any doubt (the
+    engine's first line is not the file's, N not at a line end, no stamp in a window, the part not
+    read) streams the log as before; Refresh and the launch recovery always stream. Owner's 99 MB log
+    (11,196 lines): 99.1 MB / 1.00-1.06 s before, 131,072 B / 3.7-4.9 ms after (+2.8 ms engine build
+    and serialize of the 262 KB part, +3.4 ms main parse); the two ledgers deep-equal (5,282 events),
+    also with 1 MB written after the mark (1.13 MB, 20 ms). Equality: `tests/logArchiveLedgerEngine.test.mts`;
+    engine and TS model held to `tests/fixtures/faction-log.lines.json` (`faction_log_fixture.rs`).
+    Main's log line says which way it went: "kept N faction line(s) of <id> (from the engine's lines |
+    read from the log)". Known difference: the old reading matched the faction text anywhere in a
+    line (`ledgerEventOf`), the engine only at the message's start (`faction_of`), as the live
+    evidence has since 2026-12-05; so a chat line quoting a faction message counted before and does
+    not now. The owner's log has none (the two ledgers are equal). `log-archive-trial.mts` checks the
+    real app's ledger came from the engine's lines and equals the archive's streamed ledger.
+  - DONE, the archive's post-move check: `finishFromMoved` read the moved log once to check it began
+    with the captured bytes and again to copy it. `backupLog`'s `expectPrefix` checks them in the
+    copying pass (a copy of the running SHA-256 at byte N, so no second hash), before the copy is
+    named, with the old reasons. 99.1 MB and 130-215 ms less per archive; the copy costs the same.
+    Equality: `logArchiveRotate` "the captured prefix is checked in the copying pass". With the ledger:
+    an archive of the 99 MB log was four full reads (396.5 MB) and 2.37-2.55 s, now two (198.4 MB)
+    and 1.23-1.30 s; its `.gz`, segment and ledger files are byte-identical to the trunk's.
+  - LEFT, the capture's own SHA-256 of [0, N) (`capture.ts` via `logPrefix.ts`, 99.1 MB / 136-226 ms
+    once per archive; Back up's second read too). The engine keeping a running digest would cost
+    about 42 ms of hashing at EVERY attach of a 99 MB log (measured: SHA-256 in memory, SHA-NI), a new
+    `sha2` dependency in engined, and a hash midstate in the planned checkpoint; attaches far outnumber
+    archives. It is also the only witness, taken before the move, that the moved file is the captured one.
+  - LEFT, `switchNudge.ts` (other characters' logs): first poll 262,244 B / 9.1 ms once per app run
+    (64 KiB of each sibling), then 0 B / 0.8 ms per 15 s poll, only while the attached log is quiet.
+    The engine answering instead would read the same bytes and add a round trip per poll.
+  - LEFT, `logArchive/history.ts logWasPutBack`: 65,536 B / 0.7 ms per archive status (card mount, each
+    action; a handful a session). A cache per file identity cannot prove the same answer (a head
+    rewritten in place, Windows' creation-time tunnelling on a drive without file ids); skipping the
+    read without a `backed-up` record saves nothing on the owner's folder (it has one). A cache keyed
+    by size and mtime as well would be exact but only hits while the game is not writing.
+  - LEFT, `log/characterLogs.ts`: 0 log bytes, a readdir and stats, 0.4 ms per call; `serveLogs.ts`
+    says why those callers keep their own listing (before the engine is up; the switch's hot path).
+  - LEFT, `tooLargeLog.ts`: 64 KiB once per log per run, async, only with a too-large refusal on
+    record; the owner has none, so 0 bytes.
+  - How it was measured (repeatable): scratch copies of the Logs folder; a byte counter that wraps
+    `fs.openSync`/`open` (fd to path) and `fs.readSync`/`read` (what `createReadStream` uses) then
+    `syncBuiltinESMExports()`, so every byte the real functions read is counted by path; wall time by
+    `performance.now()`; `rotateLog` with the app's own deps on a fresh copy per run, three runs;
+    `parity <copy named eqlog_<char>_<server>.x.txt> --part factionLog/lines` for the engine's part
+    and its cost.
+
 ## Popups stay inside the window (owner rule, 2026-12-03, standing; requirements/item-hover-cards.md)
 
 Owner, 2026-12-03: "popup's should not be allowed to go off the screen, they should go up or at least
@@ -2956,6 +3650,105 @@ your orange for red instead for colorblind mode but no idea what the standards a
   copy lead tints (found / new page / left for you, shown one at a time), the crash page
   (`ErrorBoundary`, drawn outside the theme).
 
+## Back and Forward: each tab put back as it was (2026-12-05, branch `back-restores-state-1205`; requirements/back-navigation.md)
+
+Owner: "i went from a quest to a faction to an item reward and when i pressed back to the factions, my query
+filter was gone and i couldn't remember which faction i was looking at. It should remember when i go back
+where i came from always right?" Cause: a tab is unmounted on every tab switch; the origin stack
+(`navOrigin.ts`) returned to the VIEW only, and `lib/navReturn` (one slot, a few tabs) did not cover Factions.
+
+- THE MECHANISM (one, rule 21): `lib/viewHistory.ts` (pure: `registerViewPart`, `snapshotView`, `arriveWith`,
+  `restoredPart`, `spendPart`) and `lib/useViewHistory.ts` (`useHistoryState`, `useHistoryScroll`,
+  `useRestored`, `useViewPart`). A tab registers PARTS (one line each: `useHistoryState('<view>', '<part>',
+  initial)` in place of `useState`). `appRouting.ts useNavSeam`: `here()` reads every part of the view being
+  left into `NavOrigin.state`; a link pushes it (`historyAfterLink`); Back and Forward step
+  (`historyBack` / `historyForward`) and `arriveWith(entry.view, entry.state)`; a link and a manual tab switch
+  `arriveWith(null, null)`. Each part reads its value in its `useState` initializer and spends it after its
+  first commit, so a remount (a character switch) opens fresh.
+- TWO KINDS OF PART (owner, same day, on keeping searches from the left menu too: "sure, as long as they
+  have a clear or reset button so they don't have to manually do that"):
+  - `useHistoryState` (an open page, an open row, a sub-tab, paging) and `useHistoryScroll`: restored ONLY
+    on Back or Forward. The nav row, a fresh link and a bare opener open them fresh.
+  - `useFilterState` (a search, a switch, a chip, a select): Back or Forward restore that step's value;
+    ANY other arrival opens on the value the tab was last left with (`rememberFilter` on unmount,
+    `lastFilter`), unless the door brought its own (`arrival`: Bazaar's Overview saved search, a
+    Preferences section link). A link with a payload (Factions `openFactions`, Loot, Mobs, the Sky
+    quest) applies it after mount, over the kept filters.
+  - Stored fields (the gear area's `useRemembered(key, sanitize, view)`, the Tradeskills screen) keep
+    their storage for every arrival and ride the entry per Back step; the view argument opts in.
+- LAW: a restart starts every search fresh (owner, 2026-12-05: "on a restart of the app, it should NOT be
+  retaining search criteria"). Search criteria = what is typed in a search box and the picks a tab's Clear
+  filters clears; layers, sort, columns, widths, sub-tabs, class pins and data stay. One owner exception:
+  Gear's "Current era" and "Owned or looted" chips are cleared by Clear filters but outlive a restart, as
+  before the rule (owner, same day: "no keep those as they were"). A new search or filter
+  goes in memory (`useFilterState`) and needs nothing more. One kept in localStorage beside lasting choices
+  gets a row in `lib/searchReset.ts` `STORED_SEARCHES` (the fields to drop, or the only ones to keep) and a
+  case in `tests/searchReset.test.mts` read back through the store's own reader. Today's rows: `eq.maps.world`
+  `filter`, `eq.quests.filters` (keeps `showWikiDeleted`), `eq.gear.filters` (drops `slots`, `weaponTypes`,
+  `zones`, `effect`; keeps `eraOnly`, `ownedOnly`, `ignoreHaste`), `eq.planner.filters` (keeps `socket`). The
+  gear e2e's second launch checks both halves: sort, era off and owned on back; slot pick and search gone.
+- TRAP: the clear runs ONCE PER LAUNCH, from `lib/launchSearchReset.ts`, main.tsx's FIRST import (a test pins
+  it), marked in the main window's sessionStorage (`eq.searchReset.done`): a new process has a new window and an
+  empty sessionStorage (the gear e2e's relaunch proves that tier), a reload keeps the mark. The overlays' page
+  never imports it, so an overlay opened later cannot clear a search mid-session. The keys are spelled in
+  `searchReset.ts` (the stores' modules pull in catalogs the first-loaded module must not); the test pins them
+  to the stores' constants.
+- LAW: one "Clear filters" button, `lib/ClearFilters.tsx` (`<ClearFilters view="..." />`, the Quests tab's
+  look, a small text button). It shows while any filter of the tab differs from its default
+  (`useResettable` -> `markDirty`, `useSyncExternalStore` on `subscribeDirty`) and resets them all
+  (`resetFilters`). Every tab with a `useFilterState` or a viewed `useRemembered` draws it (Plan excepted:
+  its stored fields are plan inputs); `tests/viewHistoryTabs.test.mts` fails otherwise. Quests and the
+  World map keep their own "Clear filters".
+- LAW: Clear filters clears filters only; a sort is a display choice it leaves alone, on Gear as on every
+  other tab (owner, 2026-12-05), and so are the Exaltations groups a player opened. A viewed `useRemembered`
+  field registers with the button unless its key is in `gear/areaMemory.ts` `AREA_DISPLAY_CHOICES`
+  (`clearedByClearFilters`; today `eq.gear.sort` and `eq.planner.open`); such a field still rides Back and
+  Forward and never lights the button. Unit: `tests/areaMemory.test.mts`.
+- LAW: a part is read while the tab is ON SCREEN (as the link, Back or Forward fires), never on unmount
+  (filters are also remembered on unmount, for the next arrival). Values are in memory, any shape; the
+  only reader of a part is the tab that wrote it.
+- LAW: a new piece of tab state is one line (`useHistoryState` / `useFilterState` / `useHistoryScroll`)
+  plus its name in `tests/viewHistoryTabs.test.mts` EXPECTED. `react-hooks/exhaustive-deps` does not
+  know the setter is React's: list it in the deps. An effect that resets a part "on change" must skip
+  the mount (Sky's paging: `pagedFor` ref), or it undoes the restore.
+- Forward: the mouse's forward button (`main/appBack.ts isForwardCommand`, `browser-forward` -> IPC
+  `app:forward` -> preload `onAppForward` -> `appBack.tsx useForwardTarget` / `useForwardFallback`, App:
+  `nav.forward`). Alt+Left = Back and Alt+Right = Forward app-wide (owner: "no buttons and ALT+LEFT and
+  ALT+RIGHT sure"): `backTargets.altArrow` (Alt alone; in a text box too, Alt+arrow edits nothing on
+  Windows), one window keydown in `AppBackProvider` running the same registry as the mouse; an
+  app-command of the same step within 300 ms of the key is dropped (`KEY_ECHO_MS`). The Quests tab's own
+  Alt-arrow listener is gone: its Back/Forward targets walk its trail first. A new link ends the trail
+  ahead; a manual tab switch and a native drill (`nav.clear`) clear both. No on-screen Forward button.
+- One "Back to <tab>" button: `lib/OriginBack.tsx` (Factions, Maps, Tradeskills, Pets). Drills with their
+  own Back (Loot item page, mob page, spell page, Quests nav row) keep it and call `nav.back()`.
+- What each tab keeps (F = filter, kept by every door and cleared by the button; the rest Back/Forward):
+  Factions F search and every switch; open factions, scroll. Quests: route, trail, page state, scroll,
+  panel (its filters are its own storage, own Clear filters). Gear area: stored forms per Back step (Gear,
+  Wish list, Exaltations, Plan, Character), Gear's table scroll; Exaltations F owned / hide charged.
+  Mobs F search; mob page. Loot F search, Quest items only, Inventory only; item page, ledger scroll.
+  Spellbook F form, tier; scroll. Spell page: its spell. Spell sets F search. Tradeskills: the screen
+  (open workbench, planner, plan, the workbench's search and pick) and the table or planner scroll. Maps:
+  view, zone. Pets F search, slot. Collections F filter, search; chapter, scroll. Achievements F search,
+  Checked only; open rows, scroll. Unlocks: focused row, scroll. Combat: direction, Dashboard/Timeline,
+  unparsed, zone-session pick, paging, the card's tab. Leveling F both searches, type, scoped; section,
+  level, the readout's sorts/tab/slider, AA ledger rows. Plane of Sky F search, hide no-items, favorites;
+  tab, paging. Raid Targets F search, defeated only, show hidden; by loadout. Timers F search, scope.
+  Bazaar F controls; sort, picked item. Gaps: open row, folded groups. AA F scope, search, level cap;
+  sub-tab, open row, summary sort. Buffs F search; conflicts fold. Macros F library search, tags; open
+  macro, button spot. Alerts F search. Preferences F search.
+- Nothing to restore (no part): Overview (cards, order and settings are stored; the rest are dialogs),
+  Void motes (no view state; its choices are stored), Best in slot (the board is stored; only transient
+  edits), Skills (no view state), Spell upgrades (no view state; picks stored), Overlays page.
+- Tests: `tests/viewHistory.test.mts` (hand-over rules, the owner's walk and a re-entering chain through the
+  router's own steps), `tests/navOriginStack.test.mts` (trail ahead), `tests/mouseBack.test.mts`
+  (`browser-forward`), `tests/viewHistoryTabs.test.mts` (every tab's parts; no dead restore; navReturn gone).
+  e2e `tests/e2e/quests-crosslinks.e2e.mts` `stepOwnerWalk` (quest -> faction link -> own search -> open a
+  faction with an item reward -> item -> Back: search and open faction back; mouse Forward: the item; mouse
+  Back; Back to the quest), `stepKeysAndKeptFilters` (Alt+Right, Alt+Left, the left menu keeps the search,
+  Clear filters empties it and hides) and `stepMobsRoundTrip`. `tests/e2e/mouseButtons.mts` presses either
+  mouse button. Unit: filters remembered, reset and dirty, `sameValue` (`viewHistory.test.mts`),
+  `altArrow` (`mouseBack.test.mts`), every filter tab draws the button (`viewHistoryTabs.test.mts`).
+
 ## Open items with no feature area yet
 
 - The Recommended tab ignores layer-3 era derivations on purpose (`progressionPlan.ts`
@@ -3018,7 +3811,7 @@ your orange for red instead for colorblind mode but no idea what the standards a
   never an equality (owner, 2026-10-29). Use `assertCorpusFloor(actual, measured, what)` from
   `tests/corpusFloor.mts` (at least 90% of the measured count), a property (set equality, every
   record has X, A <= B), or a band when the number is an excluded population (dead-lands 1..50).
-  Rust: `got >= measured * 9 / 10` (`spell_facts.rs`).
+  Rust: `got >= measured * 9 / 10` (`spell_facts_tests.rs`).
 - Not counts, and kept: token censuses (an unknown slot, class or stat token must go into the
   hand table), named-record pins (Odium is Unstated), oracle lists compared name for name with
   hand research (the charm roster), and counts of fixtures or of a parser over a fixed input.
@@ -3737,6 +4530,8 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
 - After review: Add: "moduleStore: a null reply leaves the entry stale, so the next READER of that
   module asks again (a tab reopened). No timer, and nothing is asked without a new reader. On a
   launch with no engine this costs one more IPC per module each time a tab is opened."
+  (Since 2026-12-05 the store also asks once more by itself: "Reading log: one more ask after an
+  empty reply".)
 - After review: Add to the tab-line note: "The hook's rule is lib/useTabLine.ts useTabLineOf(report,
   module, served); components/LogReadInline.tsx useTabLine only hands it the store's report.
   tests/tabLine.test.mts runs it on hookHost and pins the six views from source: a view must pass
@@ -3753,6 +4548,7 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
 - After review: Add: "Owner decision wanted: may the module store get a bounded re-ask of a null
   reply (one more try a few seconds later, or a refresh the tab line calls once)? Without it the 'no
   reply yet' sentence can outlive its 'yet' for a player who never leaves the tab."
+  (Answered 2026-12-05, "sure ask once more": built, "Reading log: one more ask after an empty reply".)
 - After review: Change the retry item for R5: "engineProvider's count now survives a taken
   connection; if R5 changes when the engine words move (engineCycling), check that onStatusWords
   still restarts a 'stopped' window."
@@ -3889,6 +4685,67 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
 - After review: Line counts: src/main/logReadRecovery.ts and readRetry.ts stay far under the
   ceiling; engineClientHost.ts and supervisor.ts untouched (411 and 399).
 
+## Reading log: the read still going is never silent (2026-12-05, requirements/fix-combat-reading-log.md)
+
+- Owner: "there was ZERO indication something was loading still" (Quests ticks blank after a
+  relaunch). Two gaps, both measured: (1) the bar needed the engine's first measurement and the
+  band the 15 s slow clock, so the first seconds drew nothing; (2) after go-live the screen's module
+  reads were still out (owner's slow-reads.log 02:24Z: turnins 9 s, nine modules timed out at 10 s)
+  while the report said `ok`. An e2e on a copy of the owner's 99 MB log showed the bar for the whole
+  13 s fold and the tick at go-live; the dev app's busy go-live burst is what left the ticks blank.
+- `logReadWords.ts`: `LOG_READ_UNDER_WAY` (engineStarting, connecting, opening, reading,
+  finishing), `logReadUnderWay(report)` (false for an engine the app is stopping:
+  `ENGINE_CLOSING_WORDS` must equal SUPERVISOR_WORDS' stopping/stopped), `stillReadingLine`,
+  `LOG_FILL_DEADLINE_MS` 26 s since the one re-ask (10 s read + `READ_REASK_MS` 4 s + 10 s re-ask
+  + 2 s; was 12 s).
+- `bannerFor` takes a 4th argument `underWay` (this file imports types only) and returns `reading`
+  for a read under way with no measurement and no shown status. `FoldBar` draws both `bar` and
+  `reading`, one element so it fills in place: indeterminate with no number until the first
+  measurement (test id `engine-launch-reading`, then `engine-launch-progress`), held 800 ms with no
+  measurement so a reconnect's instant of "not live" does not flash it.
+- The note: `components/LogReadInline.tsx` `LogStillReadingNote` / `useStillReading(served)`, rule
+  in `lib/useTabLine.ts useStillReadingOf`. Under way: after the 1.5 s inline hold (or at once when
+  `show`). Landed with the screen unserved: carried with no blink, then the plain `LOG_READ_WORDS.ok`
+  after 12 s. `served` must be RAW snapshots (`useQuestEvidenceServed`, no `??`); a screen that
+  cannot tell passes nothing and is told only while the log is read (Factions).
+- Placed on the Quests tab (all routes), the Factions tab, and the Quests overlay (payload
+  `logNote`, the publisher's `useStillReading`, drawn as a `FootLine`). The steps-done counts read
+  `QUEST_TICKS_PENDING` through `QuestStepView.logPending`. Leveling, Buffs, Loot and Combat already
+  had their in-place line or panel; one line per screen, never both.
+- e2e `log-reading-indicator` writes a 60 MB log at run time (`tests/e2e/bigLogFixture.mts`; never
+  a big file under tests/fixtures, an engine input).
+- The R3 "bounded re-ask" question is answered and built: next section.
+
+## Reading log: one more ask after an empty reply (2026-12-05, requirements/fix-combat-reading-log.md)
+
+- Owner (R1): "sure ask once more" to: when a screen's read to the engine times out, should it ask
+  once more on its own a few seconds later instead of waiting for new log lines?
+- A timed-out read (serveShim `MODULE_TIMEOUT_MS` 10 s, `readShim` `timedOut`) reaches a window as a
+  null reply, the same shape as not live, no engine or another log; the window cannot tell them
+  apart. So the rule is on the shape: a read that came back null or threw asks once more
+  `READ_REASK_MS` 4 s later. An unserved null is answered by main at once, without the engine, so
+  the extra ask costs one IPC per watched module on a launch that is not live.
+- ONE piece, `shared/readReask.ts` (`createReadReask(ask, timer?)`: `sent(again)`, `settled(empty)`,
+  `cancel()`), used by both read layers: `lib/moduleStore.ts` (one per entry, made in `entryFor`;
+  armed in `absorb`/`abandon`, `startRead` says whether the read IS the re-ask) and
+  `overlay/useOverlayModule.ts` (one per effect). The one-off `getModuleSnapshot` calls in single
+  overlays and features (Buffs, Event log, Map pins, Zone loot, picture intake) do not use it.
+- Never loops, never stacks: the re-ask's own null asks nothing (then the next cursor, a new reader
+  or a world change, as before). Dropped by: any read that goes out first (`startRead`), a cursor
+  wanting a read (`wantRead`, held or not), a world change or character switch (`dropTimers`), the
+  module's last reader leaving (`leave`), the store's last reader (`release`), an overlay closing.
+  Fired only while someone reads the module and no read is out.
+- The note: `LOG_FILL_DEADLINE_MS` now covers both asks (above), so "Ticks and numbers will fill in"
+  holds while the app is still trying by itself and "no reply yet" means both asks came back empty.
+  The tab line (`useTabLineOf`) is unchanged: "no reply yet" while unserved is true during the
+  re-ask too. `tests/logStillReading.test.mts` reads serveShim's `MODULE_TIMEOUT_MS` from source and
+  fails if the deadline no longer outlasts read + re-ask wait + re-ask.
+- Trap: `createHeldStore` was at its 110-line `max-lines-per-function` ceiling; the re-ask lives in
+  module-scope helpers (`entryFor`, `absorb`, `abandon`, `startRead`, `dropTimers`, `leave`). Keep it
+  so. The source pin `if (entry.pendingSeq > entry.seq) want(id, entry)` (serveDeltaArm) is unchanged.
+- Tests: `tests/readReask.test.mts`, `tests/moduleStoreReask.test.mts` (fake clock),
+  `tests/overlayModuleReask.test.mts` (node fake timers). No e2e drives a timed-out read.
+
 ## DPS chart: the pet drawn apart (upstream #91, requirements/meter-pet-split.md)
 
 - The DPS-over-time chart (DpsOverTime.tsx, both the Combat tab card and the Overview glance card)
@@ -3937,6 +4794,13 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
   without "(pet)". `tests/combatCopyScope.test.mts` pins the exact `formatDrillText` call in
   `SegmentPanel`: change both together. `SegmentBody` is at the complexity ceiling, which is why the
   pack is passed unconditionally (the Incoming list has no owned pets) rather than behind `out ? :`.
+- **Your summoned pet's row is its bare name** (owner, 2026-12-06: "Malkil`s warder", not "Malkil`s
+  warder (41)"): engine `combat/world.rs` `label_of(display, gen, pet_kind)` drops the ` (N)` for
+  `PetKind::Summoned` (at spawn, at a display refresh, and when `claim` adopts a hostile slot). A
+  fixed name (a warder's) respawns with every summon and zone, so the counter only grew. A charmed
+  pet keeps the number (its hostile twins share the room); a group mate's pet is labelled from the
+  broadcast (`routing.rs ally_pet_label`), bare already. Every meter, the overlay, Overview and Copy
+  read the label. Ids keep the generation (`<nameKey>#<gen>`), so each life is still its own row.
 - Engine fact (2026-12-02): before Rulers of Kunark your second summoned pet's claim retires the
   first (`world/succession.rs retire_prior_summoned`, called from `world.rs claim` through
   `retire_for_claim`; `ingest.rs` drops the name from the routing index via `sync_pet_names`). The
@@ -4168,11 +5032,10 @@ only: no engine, parser, protocol, network or dependency change.
   (`eq.tradeskills.skill`, absent is Home) and Hide trivial (`eq.tradeskills.hideTrivial`) in
   localStorage; the search and the picked recipe in sessionStorage (`eq.tradeskills.bench`),
   for the open workbench only, with `linked` when a link from another tab chose the pick. The
-  table's scroll position rides `lib/navReturn` (parked on unmount, taken on mount after a Back).
+  table's scroll position rides the history entry (the part `return`, "Back and Forward" below).
 - Back: `openLoot(item)` and `openMob(...)` are anchored links, so their Back returns to the
-  Tradeskills view, which reopens the workbench and the picked recipe from storage. Only the
-  Loot page's Back calls `noteBack`, so the exact scroll position is restored after Loot and the
-  table opens on the picked recipe after Mobs. Since 2026-12-04 a zone link (`openMapZone`) is anchored too:
+  Tradeskills view, which reopens the workbench and the picked recipe from storage, and the table
+  at the scroll position it was left at (every Back and Forward, since 2026-12-05). Since 2026-12-04 a zone link (`openMapZone`) is anchored too:
   Maps shows "Back to Tradeskills", like a merchant's "Show on map" (`openMapAt`, slice 4 below).
 - e2e: `tests/e2e/tradeskills.e2e.mts`. Its claims are properties of what is on screen (the line
   marked next is the first above the level), never a name or count from the wiki data.
@@ -4207,14 +5070,10 @@ only: no engine, parser, protocol, network or dependency change.
   - A linked pick stays in the panel when the table does not list it (Hide trivial, the era
     toggle): `benchRecipe`, with `unlistedText` under the recipe's name. Picking a line or typing
     a search clears `linked`. `BookIndex.byId` holds every recipe, era-hidden included.
-  - Back: the header's `BackToOrigin` ("Back to <tab>", `tradeskills-back`) shows while an origin
-    is parked; it is also the mouse Back's target (`useBackTarget`) and calls `noteBack`, so a
-    mob page that sent the reader here comes back as that page. LootView now parks its open item
-    page too (`parkReturn('loot', ...)`), so Back to Loot lands on that item; only this Back
-    notes `loot`, so every other arrival at Loot is unchanged.
-    TRAP: `lib/navReturn` is ONE slot. The recipe table parks on unmount, so going Home or to
-    another workbench after a link in overwrites what Mobs or Loot parked, and Back then lands
-    on their list.
+  - Back: the shared `lib/OriginBack.tsx` ("Back to <tab>", `tradeskills-back`) shows while an
+    origin is parked; it is also the mouse Back's target (`useBackTarget`). The tab it returns to
+    comes back as it was left (a mob page, the Loot item page): the history entry carries it
+    ("Back and Forward" below). The one-slot `lib/navReturn` and its trap are gone (2026-12-05).
   - Which tradeskill an item is made by, for a row that has no recipe in hand:
     `ItemMarks.madeBy` (`shared/itemKnowledge.marksOf`: the tradeskills of the item's own
     `craftedBy`, absent when none). `marks.tradeskills` also holds what the item is an ingredient
@@ -4261,9 +5120,9 @@ only: no engine, parser, protocol, network or dependency change.
     guides. The tab is in the workbench's session memory (`BenchMemory.tab`); a link in and a
     history row both open Recipes. The mockup's one page of panels is not built as drawn (owner:
     the workbench must not be one long scroll).
-  - TRAP: `RecipeTable` parks the one `lib/navReturn` slot on unmount. A tab change unmounts it,
-    so `parkOnLeave` (Workbench's `awayFromRecipes` ref) tells it not to park then, and
-    `restoreTop` is dropped on the first tab change.
+  - `RecipeTable` registers its place as the history part `return` while it is on screen (read as a link
+    leaves, never on unmount), so a change of workbench tab needs no guard; `restoreTop` is dropped on
+    the first tab change.
   - Facts for every line: `benchFacts.ts` (`BenchFacts`: index, held, eraOnly, `craft`, `money`,
     `guides`), one context for the recipe panel and the guide panel.
   - Guides on the wire: `ipc/tradeskills.ts` imports `data/tradeskillGuides.json` (the one new
@@ -4334,8 +5193,8 @@ only: no engine, parser, protocol, network or dependency change.
   - Memory (`plannerMemory.ts`, parse and transitions in `shared/tradeskillPlanMemory.ts`):
     `eq.tradeskills.plan` in localStorage = item key, picked recipe id, count, keys marked "get it
     instead"; the search text in sessionStorage (`eq.tradeskills.planSearch`). Another item keeps
-    the count and drops the rest. The scroll position rides `lib/navReturn` as `PlanReturn`
-    (`{ planner: true, scrollTop }`): same one slot as the recipe table, same trap.
+    the count and drops the rest. The scroll position rides the history entry as `PlanReturn`
+    (`{ planner: true, scrollTop }`), the part `return` the recipe table also writes (one is on screen at a time).
   - Doors: `TradeskillDoors` gained `onOpenMapAt` (the router's) and `onPlanRecipe` (the section's
     own, added in `TradeskillsView`, so `Workbench.tsx` threads nothing). `RecipePanel` draws "Plan
     this item" from it and exports `WhereCell`, which the planner's tree and gather list reuse.
@@ -4372,7 +5231,7 @@ only: no engine, parser, protocol, network or dependency change.
     the ask in a state initializer (the view remounts on arrival), waits for `data.zone` to match
     and the host to have a size (`useSearchJump`'s rule), then `pane.reveal()` (sidebar open for
     this visit, `eq.maps.pane` untouched: pins draw only while it is open) and `pane.select(row)`.
-    `MapBack.tsx` draws "Back to <tab>" only while an origin is parked, which only `openMapAt` does.
+    `lib/OriginBack.tsx` draws "Back to <tab>" only while an origin is parked.
     `MapsView` takes `nav` (one changed line in `App.tsx`).
   - When "Show on map" is drawn: `mapFocus.pinTarget(entry, statedZone, eraOnly)` asks `mobRows`
     itself, so it is the Maps tab's own answer (in the zone, in era under `eq.maps.travelEra`, one
@@ -4734,8 +5593,8 @@ only: no engine, parser, protocol, network or dependency change.
   - The door into the Factions tab is new: `appRouting.openFactions(name?)` (`factionFocus`,
     `factionNonce`, `clearFactionFocus`; a `FocusSlot`, anchored when a name rides along),
     published by `lib/factionLink.tsx` through `lib/appLinks.tsx`. `useFactionsController`
-    `useFocusArrival` calls `reveal(name)` and retires the ask; `FactionBack.tsx` is the Back
-    (`MapBack.tsx`'s arrangement). The link asks for the dump's spelling when the dump lists the
+    `useFocusArrival` calls `reveal(name)` and retires the ask; `lib/OriginBack.tsx` is the Back
+    (the one button Factions, Maps, Tradeskills and Pets share). The link asks for the dump's spelling when the dump lists the
     faction (`FactionChange.openAs`): the tab's search is a substring match on the dump's names,
     and a wiki spelling of a faction can differ from the dump's. Not checked against a real dump.
   - Back from Factions lands on the route again: the open workbench, the route tab, the goal and
@@ -5380,6 +6239,14 @@ what a later change must know. Each fix has a unit test that failed before it.
 
 ### Loot
 
+- Search words (fork PR #24, 2026-12-05; requirements/loot-search.md): `shared/searchTerms.ts` is
+  the one any/all matcher (`matchWords` takes an ALREADY-lowercased name; null means no search and
+  no filtering pass) and `components/ChipTermSearch.tsx` the one box (Enter or a comma makes a
+  chip, the text left in the box is a word too, Any / All shows from the second word). A saved Loot
+  search keeps chips in `terms` and `mode`, both absent with no chips, so older searches keep their
+  shape. Trap: a module a node test loads (`ownedItems.ts`, `lootFilter.ts`, `ChipTermSearch.tsx`)
+  imports shared VALUES by relative path; a `@shared/` value import does not resolve under tsx
+  (type-only ones are erased and fine).
 - lib/itemMarks.ts: a null in `marks` means two things, "asked, answer on its way" and "answered,
   unknown". The `unsettled` set tells them apart. Write the placeholder only through `hold(name)`,
   and let only `settle()` clear it: a null written any other way reads as "unknown" to a probe.
@@ -5604,6 +6471,8 @@ what a later change must know. Each fix has a unit test that failed before it.
   not join and names it `unreadable`; a folder that cannot be listed still rejects the whole read,
   and the tab says so.
 - Gaps saves: one attempt is `main/gapsCharacterSave.ts gapsSaver`, electron-free and unit tested.
+  What it writes (whole at an attach's first save, then a journal of what changed) is
+  `main/gapsSavedFile.ts`: section "Gaps save: only what changed" below.
   `takeMoved` is taken first and `restoreMoved` puts it back when the attempt did not land. Do not
   move `takeMoved` after the write: cursors that move during the save would be lost.
 - OPEN: no save on a character switch or on quit, and both timers count from launch. Another
@@ -5729,6 +6598,42 @@ what a later change must know. Each fix has a unit test that failed before it.
   its third-person `Someone is enveloped in flame.` (also Shield of Flame, Inferno Shield) against
   9,342 owner-log lines of `<T> is enveloped by flame.` and 0 of `in flame`; Boon of Immolation's
   `in lava` (Kunark).
+- The pointer to Spells > Spell sets > Buffs (fork #19) is a chip in the header row since
+  2026-12-05 (`SpellSetsPointer`, testid `buffs-spellsets-link`; owner: "more obvious, maybe put it
+  as a chip"), not a caption under it. The row wraps (`flexWrap`) so the chip and the two switches
+  fit a narrow window. Spell-sets e2e step 7 reads its text and that it sits beside the count chip.
+- LEVEL-READ FLOOR (2026-12-05, a player's report: Kilva's Skin of Flame drawn 3m 15s long, Shield
+  of Lava a minute long; owner the same day: every spell scales with the CASTER's level, read from
+  the player's own `spells_us.txt` plus the level from the log, no other files). `buffs_floor.rs`
+  `floor_for`, first answer wins, for YOUR OWN casts at your level (the HIGHEST any ding or own
+  `/who` row has stated since the last rebirth, held on `SpellStats`, cleared by `reset` and a
+  rebirth, never lowered: no level-down line exists in the owner's log or the parser; a rise
+  restates every live row):
+  1. the game's formula and cap (`client_duration.rs`), pushed by the app in `buffTrust.define`
+     `clientDurations` (catalog key to `[formula, cap]`, `src/main/buffClientDurations.ts` off the
+     one TS reader, re-pushed when the table loads: `onSpellTableLoaded` in index.ts);
+  2. the wiki's level range (`level_duration.rs`, `1.2 minutes @L1 to 13 minutes @L60`);
+  3. the catalog's number (`db_duration_for`, which also feeds the hygiene and death-bound caps).
+  A named caster, an `Unknown source` row and your cast before any level statement keep 3: nobody
+  else's level is in the log, and an instant click prints no cast line, so it cannot be told from a
+  group member's buff (owner: "do not guess"). A click with a cast time prints `You begin casting`
+  and is your cast at your level; the item's own "at Level N" is not used, because the cast line
+  names the spell, not the item. Codes read: 1-4, 6-12; left to the page: 5 (songs, also skipped by
+  the app), 13-15, 50, 51, 200+. The formula has a TS twin (`spellMetrics.ts DURATION_FORMULAS`);
+  `tests/fixtures/client-duration-cases.json` pins both. `buffs_stats.rs` sits at the factoring bar
+  (440 code lines): floor code goes in `buffs_floor.rs`. Tests: `fold/tests/client_formula_floor.rs`,
+  `level_formula_floor.rs`, `tests/clientDurationCases.test.mts`, `tests/buffClientDurations.test.mts`.
+- Multiclass (owner "ok", 2026-12-05): the log's level is the LOADOUT's (the lowest class,
+  `currentLevel.ts`), and a spell of a higher class in it is cast at that class's level: the
+  owner's Alacrity at a stated 23 ran 692-829 s, the 110-tick cap (level 50+) with his focus, where
+  23 reads 336 s. Hence the highest level stated since the rebirth, not the newest. Its cost: a
+  loadout of low classes only reads the higher number (the catalog's old behaviour) until the next
+  rebirth. Test: `client_formula_floor.rs a_lower_class_dinging_does_not_lower_your_casts`.
+- NPC partial dispels (measured 2026-12-05, MEASURED.md, Spells, "NPC partial dispels"): some take
+  time off a buff instead of removing it; the log names neither the buff nor the amount, so no
+  timer follows them.
+  A bar can run past a buff a dispel shortened; the short cycle is a short sample, which the max
+  estimator already discards.
 
 ### Plane of Sky counts
 
@@ -6022,6 +6927,76 @@ test that failed before the fix.
   Pinned in `tests/hotkeyBoard.test.mts`, `tests/overlayHotkey.test.mts`; e2e wiring in
   `cursor-ring-color` (no key is set in e2e: a set takes a real system-wide key).
 
+- **Follow window and the move cap (2026-12-05, branch `cursor-ring-diet-1205`, resource diet C1):**
+  `shared/cursorRingFollow.ts`. `ringWindowMode(prefs)`: `follow` (the shape alone, the default)
+  or `cover` (crosshair or a trail on: both draw across the game). Follow = a square of
+  `followSide(prefs)` px (shape box, its diagonal for the diamond, plus `RING_GLOW_PX` 26 each side
+  for the `0 0 14px 4px` glow; 96 for the default 44 px circle) that main moves with `setBounds`
+  (`presenceEffects.ts followTo` -> `windows.ts setCursorRingBounds`). `followPlacement` centres it
+  on pointer + offset and holds it inside the EQ window, so the point sent to the page is constant
+  away from the edges (dedup: no IPC, no frame) and slides only at the edge, where the clipping is
+  the covering window's exactly (pinned pixel for pixel against `ringTransform`). The page
+  (`cursorRing.ts`, `cursor.html`) is unchanged: it draws the point it is sent.
+- **Cap:** `RING_MOVES_PER_SECOND` 60 through `createMovePacer`, asked before the pointer is read,
+  in both modes. Slots on a grid (a 15.6 ms Windows tick at 60/s still gives ~60, not 32) and half a
+  period between moves. `CURSOR_POLL_MS` stays 8: it measured 119-126 samples a second on the
+  owner's PC (164 Hz display), so before the cap the ring drew ~120 frames a second.
+- **Shape changes:** `placeRingWindow` parks the page before a follow<->cover switch (no stale point
+  drawn at the wrong window's corner), keeps the follow window's centre on a size change, and nulls
+  `lastSent` on any EQ window, size or offset change; `forgetRingWindow` on every destroy.
+- **Measured** (`tests/e2e/cursorRingProbe.mts`, below): added CPU while the pointer moves, % of one
+  core: before (covering, ~112 frames/s) ring renderer 6.8, GPU process 10.9, main ~0; following at
+  60/s 0.4-0.7, ~0, 4.2-4.6 (main's `setBounds` timed at 359 us CPU per move, a covering IPC send at
+  10 us); following at 30/s 0.2, ~0, 2.0; with the crosshair (covering) 6.5 / 10.7 before, 5.8 / 7.4
+  at 60/s, 2.7 / 2.5 at 30/s. The table is in the `cursorRingFollow.ts` header. 60 is the default;
+  30 is cheaper but nobody has watched it on a screen yet.
+- **Probe:** `tests/e2e/cursorRingProbe.mts` (not a spec). Ring on through `eq.setCursorRing`,
+  presence through the EQ_E2E door `globalThis.__eqPresence` (`presence.ts`; e2e.ts's sixth
+  behaviour), the EQ window faked 2560x1440 OFF every screen, `screen.getCursorScreenPoint`
+  replaced by a synthetic circle (the real mouse is never read or moved), the ring window shown
+  inactive by the probe, launched with `--disable-features=CalculateNativeWinOcclusion` and WITHOUT
+  `--disable-frame-rate-limit` (`launchApp({ frameArgs })`). Alternating STILL/MOVING phases, CPU
+  per process (`treeCounters`) and GPU per pid (`gpuByPid`, both in `resourceProbeSignals.mts`).
+  Cannot see dwm (the window is off screen) or smoothness. Main's CPU is noisy (1-7% in still
+  phases): read medians over 3+ rounds.
+- **Not identical, known:** (1) at the game window's edge, on the move where the window stops or
+  starts sliding, the window moves at once and the page repaints a frame later, so the shape can
+  trail by that one move's distance for a frame; (2) every overlay moves 60 times a second, not
+  ~112: the crosshair and the trail too (the trail gets half the vertices); (3) main now pays the
+  moves (about 4% of a core at 60/s), so a main stall still freezes the ring, as before; (4) not
+  seen on a real screen, at 125%/150% or across two monitors of different scale (the probe's window
+  is off screen, this PC has one 100% monitor): the follow rectangle is DIP like the pointer and the
+  EQ window, and stays inside the EQ window, so only an EQ window spanning two scales would cross a
+  DPI boundary. Optional, not built: moving the window off main (a native `SetWindowPos` from the
+  presence worker still lands its window messages on main's thread, so it may not save much).
+- **Moves per second (2026-12-05, branch `cursor-ring-rate-setting-1205`; owner: "let users set it
+  to 15, 30, 45, 60, or screen repeat rate?"):** `cursorRing.movesPerSecond` (`RingMoveRate`
+  15 | 30 | 45 | 60 | `'screen'`, `RING_MOVE_RATES`, default `DEFAULT_RING_MOVE_RATE` 60,
+  `normalizeRingMoveRate`; anything else is 60), no schema bump; the blob pins list it (grep
+  `movesPerSecond: 60`). Replaces the `RING_MOVES_PER_SECOND` constant.
+  `ringMovesPerSecond(prefs, screenHz)` (cursorRingFollow.ts) turns it into a number: a fixed rate
+  as is; `'screen'` = `screenHz` rounded, at most `MAX_SCREEN_HZ` 1000, or `FALLBACK_SCREEN_HZ` 60
+  when not a finite number >= 1 (Electron answers 0 when unknown).
+- **Where it is read:** `presenceEffects.ts paceRing`, right after `placeRingWindow` in `applyRing`
+  (every presence change and settings write), never per sample. `'screen'` asks
+  `screen.getDisplayMatching(eqArea).displayFrequency` there and only for that setting. A changed
+  rate makes a fresh `createMovePacer`; an unchanged one keeps its grid. Both window shapes share
+  the one pacer. Not re-read on a display-settings change alone (no `display-metrics-changed`
+  hook): the next presence change (focus, EQ window move) picks it up.
+- **Above the poll's rate:** `CURSOR_POLL_MS` stays 8 for every setting. A cap above the poll's own
+  rate (144/164/240 Hz screens) refuses no tick: one move per sample, ~125 a second with a 1 ms
+  system timer, ~64 with the 15.6 ms one, as before the cap; nothing spins. 120 Hz against the 8 ms
+  poll gets ~120 through the grid (a plain "period since the last move" gate would give 62).
+  TRAP: a cap EQUAL to the mean tick rate loses moves to jitter (a refused early tick can make the
+  next one a full period late, and the grid restarts): a strictly alternating 7.5/8.5 ms timer at a
+  cap of 125 gives 625 in 10 s, half; random 7.5-9.5 ms ticks lose up to ~4% at 110-125. So the
+  screen rate is never clamped to 1000 / CURSOR_POLL_MS. Pinned in `tests/cursorRingFollow.test.mts` (values, default, fallback,
+  each rate on 8 ms, 15.6 ms, 1 ms and wandering 7-9 ms ticks, fast screens); e2e
+  `cursor-ring-color` picks 30, relaunches, picks Match my screen.
+- **UI:** `CursorRateSetting.tsx` `RateRow` (caption over a small Select, the Trail row's look),
+  under Trail in the card; testids `pref-cursor-rate`, `pref-cursor-rate-select`,
+  `pref-cursor-rate-<rate>`. Measured costs per rate are the follow table above (60 and 30 only).
+
 ## Shared build cache and low-priority builds (2026-11-27, branch `shared-cargo`)
 
 - **sccache as `rustc-wrapper`**, set once per PC in `%USERPROFILE%\.cargo\config.toml`, not in
@@ -6301,15 +7276,19 @@ test that failed before the fix.
     no-percent experience line, the first login after the ding, and stated percents passing 100. TRAP:
     "no XP earned" alone is not the cap's shape: the owner's Nov 11 Hate 4 at 50 states 2.2% a kill
     (37.5% in 17 lines) and Nov 24 Permafrost Caverns - Group 0.64% a party line.
-  - Base rate: x(1 + 0.1 x `reincarnationsBefore`) capped x4; the stated rank counts reincarnations
-    older than the record (Warrior 3 = 3; before the first in the record, its rank minus one).
+  - Base rate: x(1 + 0.1 x the climb's penalty count) capped x4 (`reincarnationPenalty.ts`, below);
+    the stated rank counts reincarnations older than the record (Warrior 3 = 3; before the first
+    in the record, its highest rank minus one).
     Every XP sample in `XP_EVENTS` is divided by its boost. TRAP (found on the owner's log): counting
     only the reincarnations in the record gave x1.1 for the Nov 25 climb, which the event's /1.1
     cancelled, so base equalled as-recorded; the stated rank gives x1.3.
-  - Coin = coin entries with `coinSold` '' (corpse and auto-sold). Kept loot priced from the
-    player's own instant sales: an auto-sold loot and exactly one '' coin entry in the same second,
-    median per item, vendor via `gaps.ts` `pricesFromSale`. Fragments/Motes, Reward Chest and
-    currency excluded from kept value. Major Potential = item name containing "Major Potential".
+  - Coin = coin entries with `coinSold` '' (corpse and auto-sold). Kept loot (2026-12-06,
+    `levelingGuideCoin.ts` `keptPrices` / `keptValue`): a loot a merchant bought at that sale's copper
+    (whole stack), paired oldest copy first by `coinAttribution.ts` `lootSales` (the pairing
+    `attributeSales` moves sales with); else priced from the player's own instant sales (an auto-sold
+    loot and exactly one '' coin entry in the same second, median per item, vendor via `gaps.ts`
+    `pricesFromSale`); neither, nothing. Merchant sales are never coin rows. Fragments/Motes, Reward
+    Chest and currency excluded from kept value. Major Potential = item name containing "Major Potential".
   - `nextClimb` input is B2's hook (base rates divided by that climb's multiplier).
   - Checked headlessly 2026-11-28: `parity.exe <copy named eqlog_<char>_<server>.x.txt>
     --snapshots`, then `guideFromLog` over `modules[].snapshot.state` (progression, leveling, loot):
@@ -6324,14 +7303,13 @@ test that failed before the fix.
   the item page's own drop list is not read) -> `wishZoneIndex` keyed by map stem.
 - **Climbs and next climb (B2):** `src/shared/levelingGuideClimbs.ts`. Climb key =
   `climbKey(reincarnation ts)` or `pre`; `GuidePrefs.climbRanks` holds only edits that differ from
-  the rule (`climbEdits`), and `guideFromLog` uses `climbRanks[climbAt(ding)]` over
-  `reincarnationsBefore`. Next climb: rank = total reincarnations when the race or a class shows in
-  a reincarnation, else 0; `rate: 'next'` divides base by its multiplier (only 'next' does).
+  the rule (`climbEdits`), and `guideFromLog` uses `climbRanks[climbAt(ding)]` over the detected
+  count (`climbRankAt`). Next climb: the loadout's highest count (`PenaltyBook.loadout`); `rate:
+  'next'` divides base by its multiplier at each ding's level (only 'next' does).
   Race and class names come from `AA_EFFECT_DEFS` keys.
 - **Climb penalty is DETECTED (branch `guide-climbs-detect`, owner 2026-11-28):** `GuideClimb.defaultRank`
-  = reincarnations done at the climb's start from the stated ranks (`reincarnationsBefore`), since
-  the climb's own race and classes were reincarnated by definition; the before row = the log's
-  first reincarnation's rank minus one, else 0. `basis` carries the words the table prints. Not
+  = the highest count among the race and classes the climb's reincarnation named (since 2026-12-05,
+  below); the before row = the log's first reincarnation's highest rank minus one, else 0. `basis` carries the words the table prints. Not
   re-measured per climb from XP per kill: the snapshot keeps mob names for its last 50 kills only.
   The table shows it as text; the pencil ("Override") opens the picker; "Use detected" deletes the
   stored override. `reachedTs` = `reincarnationClimbs`' first 50 ding; the before row, its last.
@@ -6353,6 +7331,63 @@ test that failed before the fix.
   x1.10, x1.486 beside x1.30), so "the clearest ratio" picks the wrong answer; count on the steps.
   Archived segments folded before E1 carry no per-kill columns: the measurement and the exact token
   count cover only what the new engine read.
+- **THE PENALTY RULE, one module (branch `reincarnation-penalty-1205`, owner 2026-12-05 after
+  Amonti's report and Malkil's "Detected +40%, Measured +30%"):** `src/shared/reincarnationPenalty.ts`
+  `penaltyBook(reincarnations)`. Each race and class counts its own reincarnations (its line's stated
+  rank, or one more than the record's last for it); a loadout pays 10% x its HIGHEST count, capped
+  +300%; a reincarnation counts only for dings up to the cap it was made at (`countAt`; 50, 55 from
+  Rulers of Kunark), so from 50 the levels 51-55 are free and an override is cut by the same amount
+  (`climbRankAt`). Consumers: `guideClimbs` (`defaultRank`, the basis words: whose count, the others'
+  when they differ, and "levels 1-50" or "levels 1-50, none for 51-55"), `guideFromLog` (base rate),
+  `reincarnatedSoFar` / `nextClimbRank` / `nextClimbMultiplier` (a function of the ding's level).
+  `Reincarnation.lines` carries each line's kind, name and stated rank. Measured on both players'
+  logs (MEASURED.md "XP per kill"). `RACE_COUNTS` (the race joins the highest) SETTLED 2026-12-06 by
+  the owner's Half Elf 1 with three classes at 0: x1.100 on every pair (MEASURED.md "Reincarnation
+  penalty proven on a 0/3-class loadout"). OPEN: the per-reincarnation reading of the level stop at
+  51-55 after a reincarnation from 55. TRAP: the old whole-character count read right on the
+  owner's log only because he reincarnated Warrior/Monk/Shaman every time.
+- **Measured penalty: more reference, mob level from /con (branch `penalty-measure-more-1205`, owner
+  2026-12-05, R2 and R3):** engine progression `killConLevel` per credited kill = the level of the
+  latest `/con` of that mob (`id_key`) in the same zone stay within 5 min (`CON_KILL_JOIN_MS`), else
+  -1; the con map clears at a zone line. `mergeProgression` joins it when either side has it.
+  `levelingGuideMeasure.ts`: a kill with one carries `lv` = con level|player level|zone; a pair whose
+  two kills both carry `lv` counts on that key only, every other pair on the name key, so an archive
+  folded before the column still pairs by name. `dropCapped`: one percent at one player level is the
+  cap only from two con levels or two unconned names (two names at one con level paying alike is XP
+  following the level). Reference: the time before the first reincarnation at its rank, plus each
+  EARLIER climb at its known rank, climbs measured oldest first: measured (cleared the bar) before
+  override before detected, cut at the kill's level by `climbRankAt`. `ClimbMeasure.byLevel` and
+  `refClimbs` feed the table's words. Another player's kills are never a reference (owner; valid,
+  MEASURED.md). TRAPS: XP differs by mob at one con level (Rosch Mas Gnoll about half a Tesch Mas
+  Gnoll at con 30), so con keys add off-step noise there; the zone stays in every key. Archives gain
+  `killConLevel` only when refolded (an engine version change, `refreshLackingHistories`).
+- **The extra x8/7 (2026-12-06, MEASURED.md "Reincarnation penalty proven ...", last bullet):** some
+  Refined kills on some days paid exactly 8/7 of their key's usual percent, not from a date on (the
+  Refined kills of Nov 12 to Dec 5 paid the usual / the penalty exactly), so the reference is never
+  split at a date. `extraRatio` reads the ratio from the kills before the first reincarnation (per key
+  the usual percent from 3 kills and half the key's, others' ratio folded to 1 or more, won on keys:
+  5 and 3x the next); `plainKills` divides a kill by it when its key on the same side also paid the
+  percent / it. TRAP: counting a step / 8/7 as the step aliases steps two apart (1.7 / (8/7) = 1.4875,
+  1.3 x 8/7 = 1.486; (8/7)^2 is about 1.3): the owner's Nov 25 climb lost its margin that way; so a
+  kill with no partner stays as it is. `ClimbMeasure.extra` carries the ratio.
+- **A silent loadout swap BELOW the cap** (2026-12-06, owner's Dec 5 night: ding 35 at 21:52, a swap
+  to a level-25 loadout with no line, ding 26 at 23:13; before, `splitAt` returned null under the cap
+  and the 40 kills at 25 were in no row): `levelingGuideSpans.ts` `swapBetween`, for every next ding
+  that is not one above (down, up or level) with no reincarnation between. Bounds: the forward sum of
+  stated percents from the first ding reaching 100 is past the swap, the backward sum from the second
+  passing 100 is before it; inside, the swap is the longest pause between experience lines, the second
+  loadout from the first line after it, and only when the best split of the percents per kill into
+  two groups (`percentShift`, least squares on their logs) lands within one line of it. Null (left
+  out, as before) when the two disagree, the bounds cross, there is no line, or ANY line states no
+  percent (the cap's shape: a third loadout at 50 in between). TRAPS, measured on the owner's logs:
+  Nov 29 ding 9 to Dec 1 ding 47 and Dec 1 ding 48 to Dec 5 ding 27 hold Plane of Hate 4 party lines
+  with no percent (9.6 active hours of cap play filed at 9, 46 and 48 without that guard); Aug 16
+  ding 24 to Aug 17 ding 45: the longest pause is a night's logout, the percents change 1.5 h before
+  it (Befallen 1.9% a kill to The Estate of Unrest 0.05%), which the pause alone filed at 24. With both
+  guards: live log +0.9 active h (the Dec 5 night 0.56 h at 25, three New Sebilis 1-10 swaps), the Aug
+  12 - Oct 6 archive +10.3 h (Aug 15-16 44 then 10, Aug 20-22 47 then 10), the later archives none; a
+  second player's live log +1.4 h over 8 swaps. Ding rows are unchanged (`measuredDings` still needs
+  one above). Tests: `levelingGuideSwapDown.test.mts`.
 - **TRAP: party XP arrives across zones** (branch `guide-party-xp`, 2026-11-28). A group fighting
   elsewhere pays the player party XP wherever they stand (the New Sebilis hub, banking: 71
   no-percent party lines in two minutes, no kill). Only kills seen in the player's own zone place
@@ -6373,7 +7408,9 @@ test that failed before the fix.
   E1-or-later parity: the main clone's may be older), and runs `guideFromLog` over each piece with
   the whole ding and AA history and `window` = the piece's span, so a ding at a piece's edge is
   measured once or not at all. Rows are summed; crawls from `playerCrawls`. The `about` carries the
-  span; `devRoute.ts` `DEV_ROUTE_SPAN` shows it in the caption. Never hand-edit rows.
+  span; `devRoute.ts` `DEV_ROUTE_SPAN` shows it in the caption. Never hand-edit rows. Kept loot is
+  priced over every piece's coin and loot joined (`keptPrices`, passed as `prices`), so a loot sold in
+  a later piece keeps its sale (2026-12-06).
 - The S / G mark is a badge (`MODE_BADGE`), white on dark gold / blue with a dark border: a 10px
   coloured letter on the gold winner fill read as a speck.
 - **Crawls from the log are a PROXY:** `crawlsFromLog` = first `Reward Chest` loot per zone
@@ -6383,6 +7420,36 @@ test that failed before the fix.
   owner's current log: 58 of 59 completions found, times as measured (Kedge 19.4 min).
 - `tokenZones(dc, hidden)`: a hidden zone is listed but never in the fastest five; crawl names
   match with " - Solo/Group" stripped too.
+
+- **A reincarnation's reset is not a class swap** (2026-12-05, branch `malkil-audit-progress-1205`):
+  `levelSeries.ts` `buildLevelSegments(sorted, reincarnationTs)` marks a segment `reincarnated` when a
+  reincarnation (`reincarnationClimbs.ts` `reincarnations`, read in `useLevelingSeries`) lies between
+  the previous segment's last ding and its first; `breakCounts` counts swaps and reincarnations apart
+  (level card, chart caption; `levelCaption`: with a reincarnation the card says "N level-ups · peak P · S swaps · R reincarnations", the long form wrapped a line taller at 1073 and 900 px), `buildFeed` labels "Level 2 (reincarnation)", `levelAt`'s gap carries
+  `reincarnated` (hover "Reincarnated"). `chartWindow.visibleSegments` keeps the flag. Before: every
+  drop was "class swap" (Malkil 21 = 16 swaps + 5 reincarnations; the owner 7 = 6 + 1). Not done:
+  `rangeStatsRows` "N class swap" in the range readout reads `stats.levelRuns` (shared stats, no
+  reincarnation times there) and still counts a reset as a swap.
+- **Kept loot a merchant bought is worth that sale** (2026-12-06, owner; found 2026-12-05 on a second
+  player's log: 58,865 pp of merchant-sold loot counted as 625 pp, because only instant sales priced
+  kept loot): B1's kept-loot bullet above. Measured on the live logs (all levels): the second player's
+  kept 639 -> 49,551 pp over 67.0 active h (9.5 -> 740 pp/hr; 625 loots paired, 56,219 pp); the
+  owner's 7,951 -> 22,057 pp over 30.3 h (262 -> 727 pp/hr). `dev-route.mts` prices over the whole
+  history (`GuideLogInput.prices`), so a loot sold in a later piece keeps its sale.
+- **Reincarnations panel: each line's own count, and Races and classes penalty** (2026-12-06, owner):
+  the climbs table names the race and each class with the count that reincarnation took it to
+  ("Froglok 1", "Ranger 3 / Wizard 2 / Magician 2"; was "Froglok rank 3", the highest class rank), from
+  `penaltyBook.members`. Below it `ReincarnationPenaltySection.tsx`: every race and class
+  (`penaltyMembers`: count, each line with the rank it stated, +10% each), and the loadout in play
+  (`currentLoadout`: the classes from class detection when every slot is known, the race from the
+  latest reincarnation that named the same three classes, else race unknown and not counted; no
+  classes known, the latest reincarnation's loadout) with `loadoutPenalty` (the highest count, its
+  levels by `penaltyLevelsText`, whose count). The log never states a loadout's race outside a
+  reincarnation. Cell styles shared in `reincarnationTable.ts`.
+- **Another player's data is for development only** (owner, 2026-12-06, R5 and the PQ2 reversal: "use
+  the data from malkil's for help during DEVELOPMENT"): it may be a measuring reference in an analysis
+  (MEASURED.md) but never ships: no cross-player reference in the app and no second baked route (a
+  "Dev 2's Route" from it was generated, 83,490 bytes, and dropped). The button stays "Developer's route".
 
 ## Collections tab (2026-12-02, branch `collections-tab`; plans/2026-12-02-collections.md)
 
@@ -6433,6 +7500,22 @@ test that failed before the fix.
   compound their opacity, so the dense view would look lighter; canvas needs the SVG split in two to keep
   the guides behind the ticks).
 
+## Resource diet (2026-12-05, branch `resource-diet-1205`; audits/2026-12-05-resource-diet.md)
+
+- **Every spinner only turns.** The theme gives `MuiCircularProgress` `disableShrink` (`theme/theme.ts`
+  `spinners`): MUI's growing arc animates `stroke-dasharray`, a main-thread repaint every frame (the
+  Overview's mob-lookup spinner was 164 of the page's 179 paints a second in a fight). Do not pass
+  `disableShrink={false}` at a call site. Indeterminate `LinearProgress` (animates `left`/`right`, a layout
+  every frame) is still used on the Buffs tab's unknown-duration rows: the audit's C3, owner's word first.
+- **A combat caller that does not draw the processing log asks `recent: false`** (`SnapshotOpts`, app-side,
+  `shared/combatAsk.ts`, dropped in `serveShim.ts` after the shared engine read). `useOverlayCombat`, the
+  Overview and the Pets tab do; `tests/combatAsk.test.mts` pins them and that the Combat tab does not. A new
+  reader of `snap.recent` outside the Combat tab must not ask `recent: false`.
+- **Measuring**: `tests/e2e/resourceProbe.mts` (IDLE/BUSY phases on a copy of a real log; `--trace`,
+  `--main-profile`). Its GPU-process CPU is not a real-app number (the harness's unlimited frame rate);
+  compare style recalcs and paints. A process's "I/O write bytes" counts its pipes too: main's is mostly
+  IPC replies, not disk.
+
 ## Engine efficiency fixes (2026-12-03, branch `eff-engine-1203`; audits/2026-12-03-efficiency-review.md)
 
 - **The state save skips on revisions** (`engined/src/state.rs`). A minute whose owners' revisions
@@ -6456,6 +7539,241 @@ test that failed before the fix.
   handle; the gain is disk only and the installer's compression takes most of it.
 - **Attach reads move, never copy:** `read_ledger` and `read_register` take the `sources` array out
   of the parsed document, and `seed_persisted`/`seed_store` take the read by value.
+
+## Engine state files: a journal beside each (2026-12-05, branch `engine-state-writes-1205`)
+
+Owner, 2026-12-05: "lets reduce CPU, GPU, and SSD/HDD usage as much as possible without losing
+performance or functionality", and for this fix "as long as it doesn't corrupt the data or cause
+performance or functionality loss".
+
+- **What changed.** `resist-ledger.json` and `message-overlay.json` keep the app's format, but the
+  engine no longer rewrites them whole on every minute that changed something. It appends one
+  record per write beat to `<file>.journal` (`engined/src/state_journal.rs` is the format and its
+  safety argument): the attached character's bucket restated whole on the generation's first write,
+  then only the rows and messages whose content moved (`state_track.rs`, digests per in-memory slot).
+  A thread of its own (`state_writer.rs`) frames, appends, flushes and compacts, so the ingest thread
+  never waits for the disk. The file is written whole only when the journal passes half the file
+  (at most 4 MiB, `COMPACT_CEILING`), when there was no file to amend, after a failed write, when a
+  record cannot say what happened (a bucket replaced or gone: `Plan::Whole`), and at an attach whose
+  journal ends damaged, sits beside a missing file or is past that line. Since branch
+  `state-no-startup-rewrite-1205` (below) an attach no longer folds a clean journal in, and the
+  first record is a diff, not a restatement.
+- **Measured** on copies of the owner's 99 MB log and profile (19.1 MB ledger, 4.0 MB overlay), the
+  last 6.47 h of play replayed with a beat per second (`state_replay_tests.rs`, `#[ignore]`d, run by
+  hand against copies; the header says how). Before: 285 whole writes, 2,286 MB, 354 MB/h; the
+  writes held the ingest thread 4.9 s/h, per write beat p50 45 ms, p90 222 ms, max 683 ms. After:
+  3.25 MB, 0.50 MB/h, of which 2.97 MB is the generation's first record (the restated bucket) and the
+  rest 0.04 MB/h; 75 ms/h on the ingest thread, per write beat p50 1.1 ms, p90 3.8 ms, max 24 ms (the
+  first record). Plus the fold-in: every attach that finds a journal writes both files whole on the
+  writer thread (23 MB, 0.5-0.9 s), which is each launch and each character switch made a minute or
+  more after the last attach (the generation's first record is at beat 60), not strictly once per
+  launch. (Both the fold-in at attach and the restated first record are gone since
+  `state-no-startup-rewrite-1205`, below.) The attach's read on the ingest thread grew 45-240 ms (fingerprint of the file + replay;
+  the review measured up to 240 ms, my replay 30-45), and the old full write at beat 60 (~260 ms on
+  the ingest thread) is gone.
+- **Safety.** A journal names the exact file it amends by fingerprint (the app's own `fingerprint`,
+  both sides), so a file written whole by anyone else (an older build, the app's archive step, this
+  engine's own compaction) makes it stale and it is ignored. Each line carries its own fingerprint and
+  ends in a newline: a torn or damaged line ends the replay there and every record before it stands,
+  and each record holds whole values, so a prefix is exactly the state at an earlier write. A record
+  is all or nothing. Before every append the writer compares the file's length and mtime with the ones
+  it last wrote or read; anything else is a whole write at the next beat. Whole writes stay temp +
+  fsync + rename, then the journal is removed (a crash between the two leaves a stale journal).
+- **Proof.** `state_track_tests.rs` (with `state_track_ledger_tests.rs` and
+  `state_track_overlay_tests.rs`) drives a store and a register through 120 random writes per seed
+  and asserts after every record that the file amended by the journal loads exactly what the whole
+  write loads (same buckets, rows, order); then cuts the journal at every byte of its start and 300
+  places after, and changes 100 random bytes: each read-back is the last whole record's state. The
+  replay harness asserts the same on the owner's data at the end of the session.
+- **Every app read goes through the journal** (`dataServer/stateJournal.ts readEngineState`): the
+  archive's bucket capture (`engineBuckets.takeBuckets`, engine running; `waitForEngineWrite` also
+  watches the journals), its launch placement (which writes the amended file whole and drops the
+  journal), the overlay seed at launch (`overlayPersistence.loadUserSources`, read before the
+  engine attaches), and the resist card's ledger (`resist/store.ts`: `warmResistLedger` on the
+  chunk worker with `plan.journal`, and the synchronous `loadUserSources` fallback, whose torn-file
+  salvage still reads the file alone). `tests/fixtures/engine-state-journal/` is written by the
+  engine (`EQC_WRITE_JOURNAL_FIXTURE=1 cargo test -p engined --bin engined the_shared_journal_fixture`)
+  and pinned on both sides; it is `-text` in `.gitattributes` (each line's fingerprint covers its bytes).
+- **TRAPS.** A new field on `ResistRow`/`RowSpec` is a compile error in `state_track/ledger.rs digest_row`
+  (destructured on purpose): add it to the digest. A new way to change an overlay message's text,
+  role or a spell's display name inside a bucket breaks `digest_bucket`'s premise (it folds only
+  counts and lengths for settled buckets): make it a `Plan::Whole` or digest the strings. A new way
+  to remove a row or message from a bucket must move the ledger's generation or be a whole write.
+  Do not change the line framing or the op shapes without the app's reader and the fixture.
+  The app reads the journal BEFORE the file (`stateJournal.ts readOnce`): the engine replaces the file
+  and then removes the journal, so a file-then-journal read that straddles a whole write gets the old
+  file and no journal, a journal's worth behind (review, 2026-12-05: 32 of 54 whole writes of a 15 MB
+  file by a release engine; 0 of 80 journal-first). Keep both orders: writer file-then-journal, reader
+  journal-then-file.
+- **Leftovers.** An engine killed mid-write (quit during a write, a crash) can leave
+  `<file>.tmp` or `<file>.journal.tmp`; the next whole write of that file (or the next fresh
+  journal) replaces it, nothing reads it. A stale journal is ignored by every reader and removed at
+  the next attach.
+- **For the checkpoint's P2** (review C6): `StateDir::seeded` settles the trackers at the seed. A
+  restore that later replaces the resist or buffs state must call `seeded` again (or force a whole
+  write), or the next record amends positions the disk no longer has. The disk's copy of the
+  attached bucket (`OnDisk`, taken by `read`) is kept across that second settle until the first
+  plan, so the first record still diffs against the disk.
+- **Older builds.** They read the file alone and never open the journal: a downgrade misses what is
+  in it, which since the journal spans launches can be several sessions of several characters (each
+  re-derives its own bucket at its next attach, from its live log); an upgrade after an older build
+  wrote the file finds the journal stale and drops it. No migration.
+- **Fold touched, additively:** `ResistModule::ledger()`, `BuffsModule::with_overlay_miner`,
+  `OverlayMining::miner`, `MessageOverlayMiner::bucket_keys/bucket_messages` and `MessageView`
+  (`register()` now builds each message through `MessageView::counts`). No serialization changed.
+
+### No rewrite at launch (2026-12-05, branch `state-no-startup-rewrite-1205`; audits/2026-12-05-state-file-options.md option b; requirements/engine-state-files.md)
+
+Owner, 2026-12-05 (T3): build option (b) "if it helps without bad things like the other comments
+i've made (performance and speed and correctness)".
+
+- **What changed.** (b1) `state_writer.rs Job::Attach`: a journal that replayed clean onto an
+  existing file and is short of the fold-in line is kept, and the generation appends to it (the
+  writer's `record` appends whenever a journal is going; `Plan::Record` lost its `start`). Damaged,
+  past the line, beside a missing file: folded in at attach as before; stale: taken away. (b2)
+  `state_track.rs OnDisk` + `Claim`: `StateDir::read(own)` takes the disk's copy of the attached
+  bucket after the journal replay (keys in the file's order, a digest of each item in the file's
+  shape: `digest_row_file`, `digest_message_file`), before `seed_persisted` empties it; the first
+  plan of that bucket walks memory's slots, each claiming the disk item of its key: same digest no
+  op, else `r` at its place, a key the disk lacks `i` at its place. A disk item no slot claims (an
+  archive moved lines out of the live log), or a disk copy not in strictly ascending key order:
+  restated whole as before. (b3) `resist/store.ts` reads through `readEngineState` (worker:
+  `jsonChunkWorker.ts` with `plan.journal`; the sync fallback first, then the salvage).
+- **The replay moves words, not rows** (`state_journal.rs Pending`). An `i` op used to shift an
+  8,000-row `Vec` of ~250-byte rows (a 2 MB memmove, about 0.1 ms a record); a journal kept across
+  launches holds hundreds of records, so the attach's replay grew to 27-48 ms. Ops now go into a
+  per-bucket index of slots (`Was(i)`, `New(j)`) and the rows are put in place once at the end of
+  the replay: the same journals replay in 7-12 ms. Same order, same all-or-nothing records; the
+  writer's compaction uses it too. The app's reader splices references and did not need it.
+- **The ceiling.** `compact_at` = half the file clamped to [1 MiB, 4 MiB]. Every reader replays the
+  journal: the attach (about 6 ms a MB) and the resist card's read on main's worker (about 15 ms a
+  MB). The design before replayed one session's journal (2.5-3.7 MB, its first record the
+  restated bucket), so at 4 MiB a reader replays about what it did then; at the ledger's half
+  (9.6 MB) the card's read would be about 150 ms slower late in a journal's life. The overlay's
+  line (2 MB) is unchanged. A ledger fold-in comes every 4 MiB of journal, in play on the writer
+  thread; at an attach only when the journal found is already past it (an older build's long
+  session, a compaction that failed).
+- **Measured** (`state_launches_tests.rs state_two_launches`, run by hand on copies; four launches on
+  the owner's dev profile copy and live log, Dec 01, 02, 03, 05, 26.5 h of play; medians of 5 per
+  read, two runs each; this PC with the game running, about +-15%):
+
+  | | before | after |
+  | --- | ---: | ---: |
+  | written per re-launch (attach + first write beat) | 25.3-26.1 MB | 74 B-4.0 KB |
+  | written per hour of play, fold-ins included | 0.23 MB | 0.53 MB |
+  | written in all, 4 launches and 26.5 h of play | 108.7 MB | 32.7 MB |
+  | engine attach read (`StateDir::read`, ingest thread) | 380-429 ms | 359-398 ms |
+  | of which the ledger journal's replay | 14-36 ms | 7-12 ms |
+  | of which the disk's copy of the attached bucket (`OnDisk`) | - | 6-7 ms |
+  | writer thread at attach (the fold-in) | 390-470 ms, 23 MB | none |
+  | ingest held per write beat p50 / p90 / max | 0.8-3.3 / 3.6-4.7 / 15-28 ms | 0.9-3.4 / 3.7-4.4 / 13-30 ms |
+  | first write beat held, re-launches | 20-28 ms (restatement) | 13-16 ms (diff) |
+  | first write beat held, the first launch (restated in both) | 15-19 ms | 28-30 ms |
+  | main's ledger read (resist card, worker, once a run) | 87 ms, the file alone | 120-128 ms, file + journal |
+  | main's overlay read at launch (sync) | 33-43 ms | 28-43 ms |
+  | read-back after the last launch, engine and app readers | byte for byte the whole write | byte for byte the whole write |
+
+  Worse, and why it stands: play writes 0.23 to 0.53 MB an hour, because the fold-ins every launch
+  did (23 MB each) now come in play when a journal passes its line (here two 4 MB overlay fold-ins
+  in 26.5 h); in all, 108.7 to 32.7 MB. The resist card's read is +33-41 ms on a worker once a run:
+  it must read the journal now that the file alone is sessions behind (bounded by the 4 MiB
+  ceiling, about +70 ms at it). A first write beat that has to restate (the disk holds rows memory
+  does not: after an archive, or this harness's first launch) is about +10 ms once, the diff tried
+  first.
+
+  The first launch on the copied profile restates the attached bucket in both: the copy was taken
+  after the log's Dec 01, so the disk holds rows the replayed log has not reached, which a player's
+  re-launch never does. After, that 2.1 MB restatement pushed the copy's 2.6 MB ledger journal past
+  the 4 MiB line, so its first beat also folded the ledger in: 18.7 MB, against 25.3 MB before.
+- **TRAPS.** The archive capture's wait (`engineBuckets.waitForEngineWrite`) needs the first write
+  beat to write at least one file. The ledger's first record can now be empty (memory as the disk);
+  the overlay's first record always lands (its clock: `OverlayTrack.updated_at` is `None` at attach).
+  Keep that, or give the ledger a record. A new field on `ResistRowFile` or `OverlayMessageCounts`
+  is a compile error in `digest_row_file`/`digest_message_file` (destructured): add it. `OnDisk` is
+  the disk AFTER the journal replay and BEFORE the seed; taken anywhere else, positions land on the
+  wrong rows. Records carry `seq` from 1 per generation, so a journal's seqs restart; no reader
+  checks them. `cargo fmt -p engined` also reformats three unrelated trunk files
+  (`concard.rs`, `foldsink_checkpoint_tests.rs`, `tests/live_surfaces.rs`): format by file.
+
+### Where new state code goes (engine factoring ratchet, 2026-12-05, branch `fix-rust-factoring-1205`)
+
+The five engine merges of 2026-12-05 left `tests/rustFactoring.test.mts` red with 16 violations
+(files past 440 code lines, functions past 110 lines or complexity 13): no branch ran it, since
+none added or removed a file. Split with no behaviour change:
+
+- `state_track.rs` is the shared machinery (`Plan`, `OnDisk`, `Followed`, `Claim`, `Digest`, and
+  `take_disk`, `push_ops`, `restatement` that both plans use); the ledger's track is
+  `state_track/ledger.rs`, the register's `state_track/overlay.rs` (child modules, for the fields).
+  A plan walks its buckets through `plan_bucket`; a new bucket state is an arm there.
+- `state_track` tests: the kit (dice, attach helpers, read-back helpers, `state_before`) and the
+  tests that drive both files (fold-in mid-session, the shared fixture) are `state_track_tests.rs`
+  (406 of 440 code lines: put no new test there); the ledger's tests `state_track_ledger_tests.rs`,
+  the register's `state_track_overlay_tests.rs`. `state.rs`'s tests are `state_tests.rs`.
+- The `#[ignore]`d harnesses: `state_replay_tests.rs` is the kit (`attach`, `play`, `census`,
+  `tally`, `whole_files`, `assert_reads_back`) and `state_replay`; `state_two_launches` is
+  `state_launches_tests.rs`; `state_read_breakdown` and `state_write_cost` are `state_cost_tests.rs`.
+  A new harness plays the log through `play` (the beat a closure) rather than a loop of its own.
+- Elsewhere the same day: `spell_facts.rs`'s tests are `spell_facts_tests.rs`; `buffs.rs` (499 of a
+  574 ceiling) keeps the event surface, and your pet's identity (charm, claim, uncharm, death) is
+  `buffs_pet_events.rs`, a child module.
+
+## Gaps save: only what changed (2026-12-05, branch `gaps-save-diet-1205`; audits/2026-12-05-resource-diet.md C4)
+
+Owner, 2026-12-05: "if we can reduce things do it, but again, we don't want to lose efficiency or
+performance". Every-30-minutes was turned down: it delays a rare con reaching the Zone & loot overlay.
+
+- **What changed.** `gaps-characters/<id>.json` keeps its format (`SavedGaps`). The attach's first
+  save writes it whole, as before (durable: temp, fsync, rename). Every later save, timer, switch or
+  quit, appends one record of what changed to `<id>.json.journal` (`main/gapsSavedFile.ts`). The
+  journal is folded in once it would pass half the file (`JOURNAL_SHARE`, the engine's rule) and at
+  that character's next attach. Nothing is folded in at launch. Cadence, the switch and quit saves,
+  and the moved-flags logic in `gapsCharacterSave.ts` are unchanged.
+- **The patch** (`shared/statePatch.ts`, pure): a state is cut into items two levels down (the loot
+  list's entries; for `gaps`, each key's array elements; `kills.mobs` entries). A record lists each
+  module's new list as runs of old items plus the new or changed ones. A changed item of 2 KB or more
+  (a quest thread with its steps) is patched against the old item it replaces, tried against up to 8
+  candidates because threads reorder by end time. The writer compares JSON texts it keeps from the
+  last save, never values, so a patch rebuilds the exact text, key order included.
+- **The journal format is the engine's** (`dataServer/stateJournal.ts`): `frameLine`, `journalHeader`
+  and `replayLines` are shared, and the engine reader is `replayLines` plus its own record check.
+  The header names the file's `fingerprint`. A stale journal is ignored. A cut or damaged line, or a
+  record that does not fit, ends the replay with every record before it standing.
+- **Crash safety.** A whole write removes the journal after the rename. A journal still there afterwards
+  throws, so the next save is whole again and never appends to a stale journal. A fresh journal is
+  header + first record in one durable write. Later records are an append with fsync. Before each
+  append the writer checks both files' `size:mtime` against what it left. A mismatch, a failed append
+  or any other failure means the next save is whole. Writes are queued one at a time, so a dropped
+  `leaving` attempt still in flight cannot interleave with the next save.
+- **Readers read the journal BEFORE the file** (`readSavedGapsFile`; the engine trap in "Engine state
+  files" above): `gapsCharacters.ts readSaved` (All characters) and `rareSpawnCons.ts` (Zone & loot
+  rare cons, memo keyed on both files: `savedGapsMark`). `readSaved` no longer reads the attached
+  character's own file (its answer never used it). The folder mark skips every file starting
+  `<attached>.json` (the file, its journal, a temp file).
+- **Measured** on the owner's data. Harness sources kept as text in
+  `audits/2026-12-05-resource-diet/gaps-save-*.txt`. Setup: the engine's real `gaps` (with kill-faction
+  proofs), `loot` and `kills` at every ten-minute mark with play over the last 30 MB of the 99 MB log,
+  114 saves (about 19 h of play), replayed through the old and the new save:
+  - Written: before, 114 whole writes, 201 MB, about 10.6 MB per hour of play. After, 3 whole writes
+    (first save plus 2 fold-ins) and 108 records (p50 15 KB, p90 42 KB): 7.3 MB, about 0.4 MB per
+    hour (-96%).
+  - Per launch: unchanged, one whole write (about 2.1 MB) at the first save.
+  - Correctness: all 114 read-backs byte-equal to the save.
+  - Main-thread CPU per save (text encoding included; interleaved, 3 rounds): p50 5.9-7.9 ms to
+    6.7-8.6, p90 8.4-10.8 to 10.1-12.2 (about +1 ms once per ten minutes).
+  - Reading one saved character (1.66 MB file): 6.5 ms before. After: the same with no journal,
+    14 ms at a quarter, 18 ms at half the file (the fold-in point, the worst case). The rare-cons
+    reader re-reads the attached character once after each save, as before. The All characters read
+    skips it (-6.5 ms per re-key).
+  - Memory: main holds the last save's item texts for the attached character (about 2-3 MB).
+- **TRAPS.** `savedText` must stay `JSON.stringify(saved)` byte for byte, with the key order of
+  `gapsCharacterSave.ts` (`v, character, name, server, savedAt, log, modules, rows`). The fingerprint
+  in a fresh journal's header is of that text (`tests/gapsSavedFile.test.mts` pins it). A new field
+  on `SavedGaps` that a record does not carry must go in `headOf` (a change makes the save whole) or
+  in the record. A reader that parses `<id>.json` alone misses the journal: use `readSavedGapsFile`.
+  Do not change `JOURNAL_VERSION`, the framing or the header without both journals' readers.
+- **Older builds** read the file alone. After a downgrade, another character shows as of its attach's
+  first save until it is attached again. An older build's whole write makes our journal stale. No
+  migration.
 
 ## Engine-to-screen pipe (2026-12-03, branch `eff-pipe-1203`; audits/2026-12-03-efficiency-review.md)
 
@@ -6485,6 +7803,11 @@ test that failed before the fix.
   minute with slow reads also appends the engine's `perf.snapshot turns` (busy stretches of the
   ingest thread, slow ones by phase; the minute's state save counts as `tick`). The perf panel does
   not draw `turns` yet.
+- Each engine stretch of 1 s or more is its own slow-reads.log line at its own time (2026-12-05,
+  `ingest/turns.rs Noted`, `perf.snapshot turns.noted`, the newest 8): the widest phase, each phase's
+  ms, lines the drain read, bytes the state save wrote (`savedWeight`; the schema forbids a `bytes`
+  name), asks answered and the slowest named (`module.snapshot (gaps)`). Main asks `perf.snapshot`
+  every minute now (`startSlowReadLog`) and writes only stretches newer than the last written.
 - Perf HUD CPU% is a share of the WHOLE PC: Electron divides `percentCPUUsage` by the logical core
   count (measured 2026-12-04: a 770 ms main block in 2.6 s read 1.8% on 16 cores). Main's row can
   never pass 100 / cores, so a low figure never clears the app. Who held the loop is the panel's
@@ -6550,10 +7873,31 @@ test that failed before the fix.
   MNK left the loadout. Several pets (Kunark, one shared inventory): an item must suit every pet.
   The old Garduk proc sighting (an SHM-only proc on a WAR/SHD pet) is an open oddity, not the rule.
 - **Scores are the pet's, never the player's role weights** (`PET_WEIGHTS`, shared/pets/petScore.ts).
-  Damage = damage per pet round over a bare pet: (fist x (1 + rank/10) + ratio x 28 one hand or x 42.5
-  two hand + dual wield x off-hand ratio x 28) x (1 + STR/ATK/DEX percent) x (1 + highest haste). Pure
+  Damage = damage per pet round over a bare pet: ((fist x (1 + rank/10) + ratio x 28 one hand or x 42.5
+  two hand) x (1 + cleave) + dual wield x (fist + off-hand ratio x 28)) x (1 + STR/ATK/DEX percent) x
+  (1 + highest haste), minus the bare pet's fist x (1 + cleave) (`bareRound`). The off-hand term
+  exists only with one-hand weapons in BOTH hands (MEASURED.md "Pet melee":
+  the fist rides on a weapon hit, max 231 with Fangol +10; no off-hand swing beside a two-hander).
+  Until 2026-12-05 the off hand dropped the fist, and two Wu's Fist of Mastery +10 lost to Fangol. Pure
   armor scores 0 there, so the plan never picks it "for damage"; a spare slot is left as it is (no tank
-  filler since 2026-12-04). Mana stats count only for a pet that casts.
+  filler since 2026-12-04). INT, WIS, mana and mana regen count nowhere, a casting pet's included
+  (owner, 2026-12-05: Talisman of Kejaar Kerrath's "+6% pet damage" from 12 mana regen at a guessed
+  0.5% a point, "nah that's silly"); `casterPct` and `PetScoreContext.casts` are gone, `PetFamily.casts`
+  stays as a fact. The off hand's full hit is measured (two Wu fists, 2026-12-05: off-hand top 173 =
+  11 + 2 x (40 + 41)). CLEAVE IS COUNTED since 2026-12-05 (owner: "if we know true numbers sure"):
+  `petFacts` `petCleave`, 0.25 main-hand hits per main-hand swing from pet level 5 (every pet is a
+  Warrior; any weapon; the off hand never joins; one cleave about every 4 rounds, so haste speeds it),
+  carried as `PetScoreContext.cleave`. The main hand counts 1.25 times, so a two-hander gains on a pair
+  and its freed slot counts: owner's storage, Wu set 198.2 against the best Fangol set 194.6 (Sode in
+  the freed slot), the pet's gear 184.8 (were 173.7, 155.7, 147.8). MEASURED.md "Pet melee".
+  PER PET KIND since 2026-12-06 (owner: "use the correct value that we know"): `PET_CLEAVE_BY_KIND`,
+  `petCleave(level, family)`: magician 0.21, shaman 0.25, warder 0.20, undead 0.20, animation 0.35
+  (MEASURED.md "Malkil's pets"); `PET_CLEAVE_PER_SWING` (0.25) only when no pet is picked.
+  The OFF HAND reads the guide's Dual Wield % unless Best gear's "Use measured off-hand swings
+  instead" is ticked (`eq.pets.measuredDw`, owner 2026-12-06: the guide by default "so if someone
+  updates the guide we stay in compliance"): then `MEASURED_DUAL_WIELD`, keyed by spell AND rank (a
+  rank no log measured keeps the guide), through `petDualWield(..., { rank, measured })`.
+  TRAP: the shaman spirit's hand-to-hand verb is `claws`; search the log for it, not `hits`.
 - **Pet slots are any slot:** N = 4 + MAG 3, BST 3, NEC 2, ENC/DRU/SHM 1 (max 12) items; each wear slot
   holds one (two for ear, wrist, finger: the guide's "two earrings, two wrist items"); a two-hander takes
   both hands; one-hand weapons pair. Dual wield start levels per pet: `DUAL_WIELD_FROM` (rev 201842).
@@ -6563,9 +7907,69 @@ test that failed before the fix.
   proc is read from that row; a copy on the pet (the check names no gems) keeps its base proc, worded
   "a swapped proc may differ". The warning sits on the proc's own line, never on the item, and no score
   counts a proc. A proc too high for the pet lists owned Proc Exaltations the pet can fire.
-- **Pet level** = the spell's pet level + rank, capped at the player's (patch 2026-10-13); rank from the
-  observed spell ranks (`X` = 10, no suffix = 0). Frenzied Spirit X at 50 = 46, as the Pet window shows.
+- **Pet level** = the spell's pet level + rank, never above the player's CURRENT level (the
+  character module's `level`: the newest ding or /who, not the highest since rebirth); unknown level,
+  no cap. The game's level cap is no cap of its own (a level 55 player's Greater Conjuration X pet is
+  51). Rank from the observed spell ranks (`X` = 10, no suffix = 0). Owner, 2026-12-06, correcting
+  his earlier word the same day: "I was wrong. Pets start out at their level indicated on the spell,
+  and go up 1 level per spell upgraded level, up to a maximum of the player's level. So my pet goes
+  from 36 -> 46, but Malkil's stops at 50." The Pet Guide says the same. A summon's cap is never below
+  the level its spell is cast at (`max(level, tier.at)`): the log's level is the loadout's LOWEST
+  class, so a shaman at 50 whose loadout states 23 still has a 45, not a 23 (Malkil's Greater
+  Conjuration VII pets fired a level 37 proc while his log said 17 to 30). Pet facts caps at its
+  "your level" slider.
 - **No pet picked** (no pet class seen): the rule falls back to WAR (every summoned pet is a Warrior).
+- **The pet you run comes from your own summon cast, not your level** (2026-12-05, Malkil's log).
+  Engine `fold/src/modules/pet_summons.rs`: your newest `You begin casting <a pet summon>.` per spell
+  line (`is_pet_summon_spell`, rank tail kept, 12 lines, newest first), published on `character` as
+  `petSpells` and carried across a log rotation (`logArchive/carryOver.ts`). `petFacts`
+  `petCastOf` / `newestPetCasts` read a cast back to family, tier and rank; `petSetup(ids, mine,
+  level, { rankOf, casts, measuredDw })` gives each picked family it has seen its newest summon's tier and rank
+  (`rankSeen` true, an unranked spell is rank 0, so "rank not seen" goes once you summon); unseen families keep the level
+  rule (level: see "Pet level"). `defaultPetTypes` takes the magician's element from the newest magician summon (Malkil runs
+  air; the old rule said water below 46, earth from 46). A saved pick (`eq.pets.types`, one key for
+  every character) still wins.
+  TRAP: the log's level is the LOADOUT's lowest class. A level rule read a magician's Greater
+  Conjuration VII pets (which fired a level 37 proc) as tiers for 17 to 30, and a shaman at 50 with
+  another class at 23 as a level 23 Companion Spirit. The cast names the spell and rank.
+  TRAP: Necromancer and Shadow Knight share their pet spell names (`petCastOf` takes the class in
+  your loadout); Monster Summoning I and II keep their numeral (an exact name match comes first).
+- **A `/pet inventory check` lists what THAT pet wears** (Malkil's log, MEASURED.md "Malkil's pets"):
+  EQ Legends puts the stored items on every new pet at each summon and zone-in (a charmed pet too),
+  printing `Neither you nor your pet has an eligible class to equip <item>.` or `Your pet prefers what
+  it already has equipped and declined <item>.` for each it will not wear. His newest check came from a
+  level 5 undead pet and lacks what his air pet would wear; the age chip cannot tell. Open owner
+  question (plan, "Malkil audit"): a chip when a different kind of pet was summoned since the check.
+- **What the score leaves out, measured on Malkil's pets** (MEASURED.md "Malkil's pets"): class skills
+  (water backstab 15 to 21% of its damage, earth kick 8 to 14%, air monk strikes 4.5%), the pet's
+  spells (0 to 13% by kind; mana stays at weight 0), procs and damage shields. Magician pets cleave
+  0.21 at the target a main-hand swing (the score's 0.25 is the owner's shaman spirits'); air pets'
+  off hand matches the guide's Dual Wield % at rank 0 and runs 0.89 at Greater Conjuration X (guide
+  69%). Both settled 2026-12-06: cleave per kind, the measured off hand behind a checkbox (above).
+  Malkil's Earthshaker +9 hits (top 154 where the formula reads about 167) came before the
+  2026-10-13 pet weapon change; the app's item equals his item window (MEASURED.md "Malkil's pets"),
+  and the formula fits his later air pets, so neither the item nor the model changed.
+- **The game's proc refusal** (owner, 2026-12-06, "a more definite message (no statistics
+  breakdown)"): engine `pet_gear.rs` keeps the FIRST `Your pet's will is not sufficient to command its
+  weapon.` since the newest check (the header resets it) or summon (`character.rs` calls `new_pet`
+  when `pet_summons` sees one), published as `character.petProcRefusedAt`; the dozens a fight prints
+  move nothing. `petProcs.refusedProcIds` (only when it is at or after the check) marks the pet weapon
+  whose proc our data says is too high, else every pet weapon with a proc (the line names none);
+  `PetCandidate.refused` turns `procLine` into "Proc: X needs 50, pet 46. Your pet cannot fire it: the
+  game says so." (drawn as `pets-proc-high`, no hedge, no count).
+- **Switching sections is cheap** (owner, 2026-12-06: "RIDICULOUSLY slow switching between tabs";
+  `tests/e2e/petsSwitchProbe.mts`, a diagnostic, not a spec; `EQ_PROBE_INVENTORY=<a copy of an
+  export>` for a real player's size). Owner's export, 324 storage rows, medians of 5: to Gear 422 to
+  87 ms (script 339 to 9), to Exaltations 80 to 14, to Pet facts 54 to 25. Laws:
+  - PetsView `Kept`: a section mounts on first open and is then only hidden (`display: none`). Not
+    React `Activity`: it took the hidden storage rows' effects down and up each switch (about 80 ms of
+    script, measured). What is left on Gear is the browser's layout and style for the tables (~70 ms).
+  - `usePets` returns ONE memoized object (stable setters), and the three sections are `memo`, so a
+    switch renders only the section coming into view and a hidden one renders only when data changes.
+  - TRAP: every character snapshot (a zone, a /loc, a level line) is a fresh copy, so `petGear` and
+    `petSpells` change identity with nothing new in them. `newerPetGear` answers the stored copy when
+    the log's has the same stamp, and `useCasts` keys the casts by name and time; before that, any
+    zone with the tab open set up the pets again and climbed Best gear's plan.
 - **Links into the Pet Den go through `lib/petsLink.tsx`** (`PetsLink`, a span so it can sit in the
   PET row's clickable bar; its click stops there). Published once in `lib/appLinks.tsx` with
   `AppRouting.openViewBack('pets')`, anchored, so Back returns. The Buffs group shows it when a buff in
@@ -6586,9 +7990,29 @@ test that failed before the fix.
   move, and keeps the better, so it never scores below the pet's gear. A swap must add `MIN_SWAP_SHARE`
   (1%) at least; an add into an empty pet slot takes any real gain. Damage mode adds no tank filler.
   The card's Score and vs now are each pick's share of the set, never its value alone.
+- **TRAP, fixed 2026-12-05 (owner: "wouldn't giving my 2 wu fists be better??"): one item at a time
+  cannot leave a two-hander for a pair.** One fist alone in the main hand scores below Fangol, so
+  every single move from Fangol lost and the climb stopped there. `bestMove` also tries both hands at
+  once (`pairMoves`: each one-hand main with each other one-hand off hand, dropping what held the
+  hands and, past the slot count, one or two other picks). Lore Equipped items: one copy on the pet
+  (`canPlace`, patch 2026-09-15). Tests: petPlan "BOTH HANDS AT ONCE", petBestGear "THE WU FISTS".
+- **The Gear section's words (owner, 2026-12-05, less on the face):** "Your loadout: WAR/MNK/SHM  To
+  update type /who" (seen time in the hover), "Pets Gear:  type /pet inventory check to update"
+  (checked time in the hover; since 2026-12-06 every such hint is `petsBits` `PetCheck`, "/pet
+  inventory check or click Inventory in the pet window": the new in-game pet window's Inventory button
+  runs the same command; a warning `TagChip` "last checked N days ago" past 7 days,
+  `petSetup` `petCheckStale`; the chip reads weeks, `formatAge(..., { weeks: true })`), no "any item
+  in any slot". Every game command on the tab is
+  `lib/GameCommand.tsx`, the app's one command look (monospace `TagChip`, hover "Type this in game.
+  Click to copy it.", click copies through `copyText`). No in-game test instructions on the player's
+  screen: they live in the plan's "Open tests" (the Exaltations "Tests to run" card is gone).
 - **Exaltations section** (`shared/pets/petExalt.ts`, `petExaltAdvice.ts`, `PetExaltations*.tsx`).
-  The pet items are Best gear's picks (`exaltPicks`, the same call PetsPlan makes) or the pet's
-  current used items. Each has four sockets, opened by its +N (Focus +1, Click +2, Worn +3, Proc +4,
+  The first table is what the PET wears (its check's used items), and the advice cards read it;
+  Best gear's picks not on the pet are their own card, "Recommended by Best gear, not on your pet"
+  (`picksToGive`). Owner, 2026-12-06: the section "seems to show the items that are RECOMMENDED and
+  not the items that are on the pet": it opened on Best gear's picks behind a view switch (gone, with
+  `eq.pets.exaltView`). With no check yet the advice reads Best gear's picks and says so. Best gear's
+  plan is one computation for Best gear and this section (`usePetPlan`, `bestGearPlan`). Each has four sockets, opened by its +N (Focus +1, Click +2, Worn +3, Proc +4,
   `EXALTATION_SLOT_TYPES`); below that the item's own effect is built in ("opens at +N").
   - Contents: a player's copy reads its gem rows from the dump; no gem row under an open socket is
     empty (the dump writes `Empty`, carryAll drops it). The pet's copy and a key ring copy are
@@ -6609,19 +8033,19 @@ test that failed before the fix.
     proc; the Character tab's socket advice never read the lock. Worn haste NOT STACKING is the
     scorers' rule (`petScore`), not the lock's.
   - PROC ORDER, every list (owner's choice via the coordinator, 2026-12-05: rank by what the proc
-    does, not by required level): `pets/petProcWorth.ts`. Required level at or under the pet's is
-    the gate and only a tie-break. Damage and boosts first on one scale (damage per proc): damage is
+    does, not by required level): `pets/petProcWorth.ts`. Required level at or under the pet's is the
+    gate and only a tie-break. Damage and boosts first on one scale (damage per proc): damage is
     `spellMetricsAt` at the pet's level, DoT ticks in; a boost (a beneficial proc on the pet: haste %,
     STR/ATK/DEX at `PET_WEIGHTS.damagePct`) is that percent of the pet's melee damage per second
-    (`procScale`: base hit plus the set's damage, over the tier delay) for its length, capped at
-    `BOOST_SEC_CAP` (150 s, about one proc per weapon from MEASURED's 0.81 a minute; a permanent buff
-    counts the cap). Then debuffs (lowers AC, a stat, a resist, or slows), then utility (a damage
-    proc that hits one mob kind is utility: Dismiss Summoned "only hits Construct/Elemental"), then
-    unknown (not in the spell list, or the lookup pending). Worn haste is not subtracted from a haste
-    proc: whether they stack on a pet is not measured. The renderer looks each proc spell up once per
-    session (`PetExaltationsData` `useSpellFacts`, one cache with the worn effects); Best gear's
-    `procSwaps`, the proc card's `procAdvice` and `procWish` take the same `ProcWorthOf`, and each
-    offer says what the proc does ("Boil Blood (469 damage over 42 s)").
+    (`procScale`: the bare round, fist and its cleave, plus the set's damage, over the tier delay) for
+    its length, capped at `BOOST_SEC_CAP` (150 s, about one proc per weapon from MEASURED's 0.81 a
+    minute; a permanent buff counts the cap). Then debuffs (lowers AC, a stat, a resist, or slows),
+    then utility (a damage proc that hits one mob kind is utility: Dismiss Summoned "only hits
+    Construct/Elemental"), then unknown (not in the spell list, or the lookup pending). Worn haste is
+    not subtracted from a haste proc: whether they stack on a pet is not measured. The renderer looks
+    each proc spell up once per session (`PetExaltationsData` `useSpellFacts`, one cache with the worn
+    effects); Best gear's `procSwaps`, the proc card's `procAdvice` and `procWish` take the same
+    `ProcWorthOf`, and each offer says what the proc does ("Boil Blood (469 damage over 42 s)").
   - Proc advice: per weapon hand (`procSeatSwings`), gems whose proc fires at the pet's level, best
     for the pet first (the order above), loose before socketed, gear you wear last, one copy per
     name, one physical copy as the best move once. A proc that fires stays (the owner swaps for the
@@ -6629,16 +8053,17 @@ test that failed before the fix.
     the socket is empty. Class narrowing must leave the item usable by the pets
     (`gemKeepsItemUsable`, the item's other known gems narrowing first).
   - Unverified kinds (owner's ruling): worn shown as helping, focus "likely helps you, not the pet
-    (unverified)", click "no use on a pet (unless proven)"; `EXALT_TESTS` says how to test each.
+    (unverified)", click "no use on a pet (unless proven)"; how to test each is in the plan's "Open
+    tests" (the `EXALT_TESTS` card left the screen 2026-12-05).
   - A Worn Exaltation gives its donor's worn EFFECT (a spell), never the donor's stats: Razing Sword
     of Skarlon's is Serpent Sight. `petExaltWorn.ts` reads the spell's lines (`spellStatGrants`, the
     pool reader's `per tick` regen, and `Increase HP regen by N` / `MP regen`, which neither reads)
     and weighs them as a stats-only item added to the pet's set (`setValue`), so worn haste is worth
     nothing beside a hastier belt and resists a gem costs lower Tank. Ramps read at the pet's level.
     The renderer looks each worn effect up once per session (`window.eq.lookupSpell`); a spell the
-    list lacks (Scalp of the Ghoul Lord) reads as no stats. Measured on the owner's dump: of his worn
-    gems only Heritage of Mistmoore adds anything a pet counts (mana regen); the rest are sight and
-    breath effects.
+    list lacks (Scalp of the Ghoul Lord) reads as no stats. Measured on the owner's dump: none of his
+    worn gems adds pet damage (Heritage of Mistmoore's mana regen stopped counting 2026-12-05, and its
+    HP regen +1 is outweighed by its resist cost in Tank); the rest are sight and breath effects.
   - Proc Exaltations to go get (`petExaltWish.ts`), two steps because the order needs each spell:
     `procWishCandidates` (unowned donors whose proc fires at the pet's level and fits a pet weapon by
     the same `gemFits`, era-gated with `eraHidden`; with no pet weapon, any proc the pets could use in
@@ -6681,6 +8106,16 @@ test that failed before the fix.
     `carry`, read by storage, the owned gems and the Exaltations section) drops the matched bag copies
     (`took`) and their socket rows while the newest export IS the readout's (`exportAt === readAt`)
     and the pet's check still names them. The readout panel's preview reads the raw rows.
+  - THE TRICK IS READ BY ITSELF (owner, 2026-12-06: "If the user does the trick ... use it (this
+    appears to be broken ...)"). His log had it right: the five items alone in General 10, exports at
+    00:12:21 and 00:12:33, the check at 00:12:46, and the export holds Earthen Blade in Fangol +10's
+    Proc socket; but the readout waited for a click on "Read the bag" behind "Read my pet's sockets",
+    so no record was ever saved and the bag copies even counted as storage. `useAutoReadout`
+    (usePets `usePetCarry`) keeps a readout when `autoReadoutDue`: one bag holds EVERY item of the
+    check and nothing else (`BagReadout.others` 0), and the export is newer than the record and every
+    note (a later note is never overwritten). The record carries `auto: true`; the status says "found
+    in your inventory export by itself". A bag with a stranger in it or a pet item missing still needs
+    the button.
   - TRAP: petSockets.ts must not import petExalt.ts at runtime (petExalt -> petPlan -> petSockets
     would cycle): it takes `PetSocketKind` as a type and the open-at levels from
     `EXALTATION_SLOT_TYPES`.

@@ -586,7 +586,10 @@
     "wikiFix": "Name the armor piece each section returns, for example 'Returns Scaled Mystic Breastplate', and state the turn-in in a sentence per section."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: the steps both sides have stand in a different order"
+  ],
   "rulesHash": "29179af953f0",
   "signals": [
     "proseSteps",

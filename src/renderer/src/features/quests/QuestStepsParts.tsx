@@ -1,5 +1,5 @@
 // quests/QuestStepsParts.tsx — the small pieces around the step graph: the Next / Then tiles, the
-// Graph / List / Group by zone toggles, and the "Old steps" fold (the legend is QuestGraphLegend.tsx) (ticks a page edit left
+// Graph / List / Group by zone / Hide complete / One step per source toggles, and the "Old steps" fold (the legend is QuestGraphLegend.tsx) (ticks a page edit left
 // behind: plan F3.1, never silently dropped).
 
 import { type JSX, memo } from 'react'
@@ -75,6 +75,12 @@ function Toggle({ label, on, onClick, title, testId }: { label: string; on: bool
   return <Chip label={label} size="small" variant={on ? 'filled' : 'outlined'} color={on ? 'secondary' : 'default'} onClick={onClick} title={title} data-testid={testId} aria-pressed={on} />
 }
 
+/** On: the items one kill or NPC gives share one step. Off (the default): each item is its own step, with its own count. */
+function CombineToggle({ on, onToggle }: { on: boolean; onToggle: (on: boolean) => void }): JSX.Element {
+  const title = on ? 'The items one kill or NPC gives share one step. Click to show each item as its own step' : 'Each item a kill or NPC gives is its own step. Click to show them as one step per source'
+  return <Toggle label="One step per source" on={on} onClick={() => onToggle(!on)} title={title} testId="quest-combine-yields" />
+}
+
 export interface QuestModeTogglesProps {
   mode: QuestViewMode
   graphAllowed: boolean
@@ -83,6 +89,8 @@ export interface QuestModeTogglesProps {
   onMode: (m: QuestViewMode) => void
   onZones: (on: boolean) => void
   onHideDone: (on: boolean) => void
+  /** "One step per source" (owner 2026-12-06), only where a step yields several items (`QuestGraph.combinable`) */
+  combine?: { on: boolean; onToggle: (on: boolean) => void }
 }
 
 export function QuestModeToggles(p: QuestModeTogglesProps): JSX.Element {
@@ -92,6 +100,7 @@ export function QuestModeToggles(p: QuestModeTogglesProps): JSX.Element {
       {p.graphAllowed && <Toggle label="List" on={p.mode === 'list'} onClick={() => p.onMode('list')} title="Show the steps as an indented list from the reward down" testId="quest-mode-list" />}
       <Toggle label="Group by zone" on={p.zones} onClick={() => p.onZones(!p.zones)} title="Draw a bubble around steps in the same zone" testId="quest-zones" />
       <Toggle label="Hide complete" on={p.hideDone} onClick={() => p.onHideDone(!p.hideDone)} title="Finished steps leave the graph and the list, a few seconds after you finish them" testId="quest-hide-done" />
+      {p.combine !== undefined && <CombineToggle {...p.combine} />}
     </Stack>
   )
 }

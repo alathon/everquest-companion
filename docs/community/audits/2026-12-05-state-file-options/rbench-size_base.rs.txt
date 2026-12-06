@@ -1,0 +1,5 @@
+fn main() {
+    let text = std::fs::read_to_string(std::env::args().nth(1).unwrap()).unwrap();
+    let v: sfo_bench::Ledger = serde_json::from_str(&text).unwrap();
+    println!("{}", v.sources.len());
+}

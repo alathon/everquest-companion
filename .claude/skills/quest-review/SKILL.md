@@ -1,6 +1,6 @@
 ---
 name: quest-review
-description: Run the AI review of the Quests tab's data (Haiku readers, Sonnet judges, overrides keyed to the wiki revision) with scripts/community/quest-review.sh. Use after a wiki delta, when the owner asks to review quests with AI, to pre-analyse an era (Kunark), to write or re-check an owner override, or to see which overrides can retire.
+description: Run the AI review of the Quests tab's data (Haiku readers, Sonnet judges, overrides keyed to the wiki revision) with scripts/community/quest-review.sh. Use after every wiki delta (new and changed quest pages), when the owner asks to review quests with AI, to pre-analyse an era (Kunark), to write or re-check an owner override, or to see which overrides can retire.
 ---
 
 # The quest review
@@ -10,6 +10,8 @@ Plan: `docs/community/plans/2026-12-01-quests.md`, Q4 revised (D9 to D18).
 
 ## Before
 
+- Runs after every delta (owner, 2026-12-05): every new or changed in-era page is read (`pageChanged`:
+  no stored review, or its revision moved), plus the pages another need signal names.
 - The delta is merged and `npm run build:quest-pack` has run. Work on a branch off `main_community`.
 - Cache only: zero wiki requests, no network. No script calls a model; you spawn the subagents.
 
@@ -41,6 +43,19 @@ bash scripts/community/quest-review.sh prepare                # or --era=kunark 
 - A name rejected by validation (`not on the page`): an invention. Never hand-edit it in. Report it.
 - `unresolved` (`not in our data`, or a count dropped): advisory, the override stands with the name
   as the page writes it. Pass the list to the owner: usually a Wiki Gaps row (a page our data lacks).
+- A misspelling (`Seamus Felligan` for Shamus Felligan): the rules' spelling step settles the plain slips
+  and the app shows the record (an NPC or zone by our name, an item by its card and sources); the rest are a reader's `spellings` claim, from the work file's `near`
+  (READER.md). `npx tsx scripts/quest-unresolved.mts` ends with the likely misspellings and the
+  `prepare --audit=0 --pages=...` line that reads their pages. A dropped claim (`not close by the
+  spelling rule`) is listed like any `unresolved` line.
+
+## After a change to the bar or the decide rules
+
+`bash scripts/community/quest-review.sh redecide` once (no model; only changed decisions are written; a judged ruling
+is carried across moved rules while its contradictions are its stored `ruled` ones), then `npm run build:quest-pack`,
+`bash scripts/community/quest-review.sh loss` (must say lost 0, or the LOST lines go to the owner), and commit the
+changed review files and the pack. The bar (QUEST_REVIEW.md "THE BAR"): an
+AI override keeps its steps only on a SERIOUS difference; FACT only is field patches; MINOR only is `agrees`.
 
 ## After a change to `rulesHash`'s definition
 
@@ -58,7 +73,8 @@ pages it lists again with the `prepare --pages=...` line it prints. Never to pap
 
 - The counts line, retired pages, the audit's error rate, the patterns worth a parser rule.
 - Every live override: page, reason, note, its `unresolved` names, then its eqlwiki edit link on its
-  own line ABOVE the `wikiFix` text. The owner's re-check list (owner or log overrides whose page moved).
+  own line ABOVE the `wikiFix` text and its `wikiFix (spelling)` lines (fix the page's spelling and the
+  claim retires with the old revision). The owner's re-check list (owner or log overrides whose page moved).
 
 ## Never
 
@@ -66,4 +82,5 @@ pages it lists again with the `prepare --pages=...` line it prints. Never to pap
 - Never apply or hand-edit a stale override (another revision); never edit a review file by hand
   except an owner override the owner asked for.
 - Never drop an owner or log override silently: list it for a re-check.
-- Optional for a release: skipped, a changed page shows its rule-read version.
+- Never skip it after a delta. Only if it cannot run does a release ship without it: a changed page
+  then shows its rule-read version.

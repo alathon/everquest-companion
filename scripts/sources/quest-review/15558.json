@@ -322,8 +322,7 @@
     "unmatched": [],
     "unresolved": [
       "item \"Crate of Carrots\": not in our data",
-      "item \"Crate of Fine Carrots\": not in our data",
-      "note \"outside Tagglefoot's Farmstead; he walks between points; say\": not the page's words (between), dropped"
+      "item \"Crate of Fine Carrots\": not in our data"
     ]
   },
   "verdict": "override",

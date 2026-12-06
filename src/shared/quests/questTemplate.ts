@@ -14,6 +14,9 @@ import type { QuestDetail, QuestFactionGate, QuestItemIndex, QuestItemNeed, Ques
 export interface TEdge {
   t: TNode
   n: number
+  /** the items this edge takes from a step yielding several (each with its count), so split mode can move it to
+   *  that item's own node (questYieldSplit.ts); unset for an order edge or a one-item producer */
+  items?: QuestItemNeed[]
 }
 
 export interface TNode {
@@ -46,6 +49,13 @@ export interface TNode {
   notes?: string[]
   /** every item the step yields, when it yields more than one (a kill dropping two) */
   yields?: string[]
+  /** combined mode: the node keys of the items split mode draws apart (questYieldSplit.ts); their ticks are this
+   *  node's too (read as all of them, written to each) */
+  tickWith?: string[]
+  /** split mode: an item's own node, cut from the step node keyed so (questYieldSplit.ts) */
+  splitOf?: string
+  /** split mode: the step node whose items were drawn apart, those nodes' keys */
+  splitInto?: string[]
   /** the standing changes the step causes, and a danger the page states for it (plan D20) */
   factions?: QuestStepFaction[]
   warn?: string
@@ -57,6 +67,8 @@ export interface TNode {
   spawns?: string[]
   /** the steps that spawn this step's NPC (questSpawn.ts): it waits on them, by an edge or a path */
   spawnedBy?: TNode[]
+  /** a talk that starts sub-quests: their pages (questSubQuest.ts `startedSubQuests`) */
+  starts?: string[]
   /** a quest root: the quest's other roots (each piece of an armour set) */
   alsoRoots?: TNode[]
   sparse?: boolean
@@ -68,6 +80,8 @@ export interface TemplateCtx {
   catalog: (page: string) => QuestEntry | undefined
   /** lower-cased reward name -> page, over the quests in view (used only when the item has no data) */
   rewardPages: Map<string, string>
+  /** one node for a step's several items (the "One step per source" switch); else one node per item (questYieldSplit.ts) */
+  combine?: boolean
 }
 
 export const itemKey = (item: string): string => 'i:' + item.toLowerCase()
@@ -167,12 +181,18 @@ export function giverName(giver: string | undefined): string | undefined {
   return first === undefined || first === '' ? undefined : first
 }
 
+/** What the no-step hand-in takes: the page's hand-ins, else the catalog's items less the ones the page only mentions.
+ *  The quest review's bar (scripts/sources/questReviewCompare.ts) reads it too: a reading the fallback already draws needs no override. */
+export function sparseGives(q: Pick<QuestEntry, 'requiredItems'>, detail: Pick<QuestDetail, 'handIns' | 'mentioned'> | undefined): QuestItemNeed[] {
+  const mentioned = new Set((detail?.mentioned ?? []).map((m) => m.toLowerCase()))
+  const listed = (q.requiredItems ?? []).filter((item) => !mentioned.has(item.toLowerCase()))
+  return detail?.handIns ?? listed.map((item) => ({ item }))
+}
+
 /** With no steps: a hand-in to the giver yielding the first reward, kids = the hand-ins (else the item list). */
 export function sparseTemplate(q: QuestEntry, detail: QuestDetail | undefined, ctx: TemplateCtx): TNode {
   const reward = q.rewards?.[0]?.name
-  const mentioned = new Set((detail?.mentioned ?? []).map((m) => m.toLowerCase()))
-  const listed = (q.requiredItems ?? []).filter((item) => !mentioned.has(item.toLowerCase()))
-  const gives: QuestItemNeed[] = detail?.handIns ?? listed.map((item) => ({ item }))
+  const gives = sparseGives(q, detail)
   const root: TNode = {
     kind: 'hand',
     key: rootKey(q.page),

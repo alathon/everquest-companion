@@ -1424,6 +1424,9 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Give the Quill and the Piece of Parchment to Chris\": receives drops White Paper"
+  ],
   "rulesHash": "9681a12a42d6",
   "signals": [
     "proseSteps",

@@ -52,6 +52,13 @@ test('view mode: list only on a phone, list by default when narrow, the saved pi
   assert.equal(questViewMode(undefined, 0).graphAllowed, true)
 })
 
+test('view mode: Graph and List are the only views; a guide pick saved before the guide moved to the side panel is no pick', () => {
+  // owner, 2026-12-05: "Guide needs to be optional ... just not the primary thing" (it opens in the side panel)
+  assert.deepEqual(readQuestGraphState({ mode: 'guide' }), { open: {}, zones: false })
+  assert.deepEqual(questViewMode(readQuestGraphState({ mode: 'guide' }).mode, 1200), { mode: 'graph', graphAllowed: true })
+  assert.deepEqual(questViewMode(readQuestGraphState({ mode: 'guide' }).mode, 700), { mode: 'list', graphAllowed: true })
+})
+
 test('steps done counts every node neither todo nor ready', () => {
   const g = buildQuestGraph(input([zimel], { evidence: ev({ handIns: [{ ts: 1, npc: 'tykar renlin', item: "drom's champagne", count: 4 }], held: { 'bog juice': 1 } }) }))
   const c = questStepCount(g)
@@ -183,9 +190,13 @@ test('From your log: the mark and its source, or what the log cannot see', () =>
   assert.equal(questNodeLog(at(RZ), true).text, 'Ticked by hand')
   assert.equal(questNodeLog(at(RZ), false).tone, 'dim')
   assert.equal(questNodeLog(at('g:Priests of Life:Warmly'), undefined).text, 'Read from your faction dump (type /outputfile faction in game), or tick it yourself')
-  assert.equal(questNodeLog(at('i:glowing sword hilt'), undefined).text, 'Nothing yet')
+  assert.equal(questNodeLog({ kind: 'item', item: 'Glowing Sword Hilt', state: 'todo', have: 0 }, undefined).text, 'Nothing yet')
   assert.equal(questNodeLog({ kind: 'talk', state: 'todo', have: 0 }, undefined).text, 'Not tracked from the log: tick it yourself')
-  assert.equal(questNodeLog({ kind: 'kill', state: 'todo', have: 0 }, undefined).text, 'Not tracked from the log: tick it yourself')
+  // a kill is proved by its credit or its corpse's loot (questsKillEvidence.test.mts); a kill for an item (Xicotl's,
+  // which yields the hilt) by the item (owner, 2026-12-06: "you can't use an item you auto sold or auto destroyed")
+  const kill = "Your kill, your pet's, or loot from its corpse marks it done (seen in your log); or tick it yourself"
+  assert.equal(questNodeLog(at('i:glowing sword hilt'), undefined).text, 'Done once Glowing Sword Hilt is in your inventory export, or once the step it goes into is done; or tick it yourself')
+  assert.equal(questNodeLog({ kind: 'kill', state: 'todo', have: 0 }, undefined).text, kill)
 })
 
 test('the Done switch: on ticks by hand, off clears a hand tick, off takes back a log mark; gates have none', () => {

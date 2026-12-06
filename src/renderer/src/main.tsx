@@ -1,3 +1,6 @@
+// FIRST, before any module below can read storage: a restart starts every stored search fresh
+// (owner, 2026-12-05; lib/searchReset.ts). Once per launch, so a reload keeps the session's searches.
+import './lib/launchSearchReset'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 // The theme in the player's look (standard, or Colorblind-friendly colours), CssBaseline inside it.

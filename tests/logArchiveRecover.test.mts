@@ -19,7 +19,6 @@ import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { backupLog } from '../src/main/logArchive/backup'
-import { readLogPrefix } from '../src/main/logArchive/logPrefix'
 import { JOURNAL, readJournal, recoverRotation, recoveredNote, rotateLog, unfinishedReason, type RotateDeps } from '../src/main/logArchive/rotate'
 import { listSegments, writeSegment } from '../src/main/logArchive/segmentStore'
 import { SEGMENT_VERSION, type Segment } from '../src/shared/logArchive/segment'
@@ -71,7 +70,6 @@ function interrupted(opts: { moved?: string; state?: Segment['state']; record?: 
 
 const deps = (over: Partial<RotateDeps> = {}): RotateDeps => ({
   backup: backupLog,
-  readPrefix: readLogPrefix,
   writeSegment,
   readSegment: (dir, id) => listSegments(dir).segments.find((s) => s.id === id) ?? null,
   ...over

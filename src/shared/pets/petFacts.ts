@@ -7,6 +7,8 @@
 // tables are the Classic era's; Kunark pets are added when the wiki has them.
 
 import type { ClassAbbr } from '../classCombo'
+import type { PetSpellCast } from '../characterTypes'
+import { spellRank, stripRankTail } from '../spellKey'
 
 /** One pet spell tier: the guide's row. `dw` is the dual wield measure in percent, null when unknown. */
 export interface PetTier {
@@ -31,7 +33,7 @@ export interface PetFamily {
   who: ClassAbbr
   /** the pet's own classes: always WAR plus one */
   pair: readonly ClassAbbr[]
-  /** the pet casts spells, so INT, WIS and mana count for it (guide: "INT/WIS can increase their mana, if they cast spells") */
+  /** the pet casts spells (guide: "INT/WIS can increase their mana, if they cast spells"; MEASURED.md "Pet spells and mana"); no score counts mana (petScore.ts) */
   casts: boolean
   /** the PET level it starts dual wielding (the guide's "Dual Wielding" list); null where the guide says "?" */
   dualWieldFrom: number | null
@@ -47,6 +49,7 @@ const DUAL_WIELD_FROM: Readonly<Record<PetFamilyId, number | null>> = {
   bst: 5, enc: null, magAir: 8, magEarth: 9, magFire: null, magWater: 6, magMonster: null, nec: 8, shd: null, shm: null
 }
 
+const sameName = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase()
 type Row = [number, string, number, number, number, number | null]
 const tiers = (rows: readonly Row[]): PetTier[] => rows.map(([at, spell, petLevel, dmg, delay, dw]) => ({ at, spell, petLevel, dmg, delay, dw }))
 
@@ -102,10 +105,12 @@ const FAMILIES: readonly Omit<PetFamily, 'dualWieldFrom'>[] = [
       [31, "Boltran's Animation", 28, 16, 30, 33], [37, "Aanya's Animation", 31, 17, 28, 49], [41, "Yegoreff's Animation", 34, 19, 28, 57], [48, "Kintaz's Animation", 39, 21, 28, 65]
     ])
   },
-  { id: 'magAir', name: 'Magician air', who: 'MAG', pair: ['WAR', 'MNK'], casts: false, tiers: elemental('Air') },
+  // Casting measured on Malkil's log, 2026-08 to 12 (MEASURED.md "Pet spells and mana"): air 0.5 casts a minute (Air Elemental
+  // Attack, a stun, no damage), earth 11 (3.3 Earth Elemental Attack plus ranger roots and fire), water 7.3 (Water Elemental Attack).
+  { id: 'magAir', name: 'Magician air', who: 'MAG', pair: ['WAR', 'MNK'], casts: true, tiers: elemental('Air') },
   { id: 'magEarth', name: 'Magician earth', who: 'MAG', pair: ['WAR', 'RNG'], casts: true, tiers: elemental('Earth') },
   { id: 'magFire', name: 'Magician fire', who: 'MAG', pair: ['WAR', 'WIZ'], casts: true, tiers: elemental('Fire') },
-  { id: 'magWater', name: 'Magician water', who: 'MAG', pair: ['WAR', 'ROG'], casts: false, tiers: elemental('Water') },
+  { id: 'magWater', name: 'Magician water', who: 'MAG', pair: ['WAR', 'ROG'], casts: true, tiers: elemental('Water') },
   {
     id: 'magMonster', name: 'Magician monster', who: 'MAG', pair: ['WAR', 'BER'], casts: false,
     tiers: tiers([[30, 'Monster Summoning I', 29, 15, 30, 33], [50, 'Monster Summoning II', 41, 21, 28, 65]])
@@ -120,10 +125,84 @@ const FAMILIES: readonly Omit<PetFamily, 'dualWieldFrom'>[] = [
 
 export const PET_FAMILIES: readonly PetFamily[] = FAMILIES.map((f) => ({ ...f, dualWieldFrom: DUAL_WIELD_FROM[f.id] }))
 
-/** Off-hand swings per main-hand swing at this pet level: 0 below a known start level, else the tier's measure. */
-export function petDualWield(family: PetFamily, tier: PetTier, petLevel: number): number {
+/** One measured off-hand rate: a pet spell at one rank, off-hand swings per main-hand swing, over how many main-hand swings. */
+export interface MeasuredDualWield {
+  family: PetFamilyId
+  spell: string
+  rank: number
+  dw: number
+  swings: number
+}
+
+/**
+ * Off-hand swings per main-hand swing read from logs (MEASURED.md "Malkil's pets" and "Pet melee"),
+ * used in place of the guide's Dual Wield % only when the player ticks "Use measured off-hand swings"
+ * (owner, 2026-12-06: "We can use the guide, but have a checkbox ... This way if someone updates the
+ * guide we stay in compliance"). Keyed by spell AND rank: Malkil's air pets at rank 0 run close to the
+ * guide, and at Greater Conjuration X 0.89 where the guide says 69%, so a rank not measured keeps the
+ * guide. Air pets wore Dagas +10 and Wu's Fist of Mastery +10 (main hand `slashes`, off hand `hits`);
+ * the owner's Frenzied Spirit X two Wu fists (28 main-hand swings, a small count).
+ */
+export const MEASURED_DUAL_WIELD: readonly MeasuredDualWield[] = [
+  { family: 'magAir', spell: 'Summoning: Air', rank: 0, dw: 0.273, swings: 1884 },
+  { family: 'magAir', spell: 'Minor Conjuration: Air', rank: 0, dw: 0.32, swings: 6002 },
+  { family: 'magAir', spell: 'Lesser Conjuration: Air', rank: 0, dw: 0.512, swings: 3661 },
+  { family: 'magAir', spell: 'Conjuration: Air', rank: 0, dw: 0.574, swings: 4145 },
+  { family: 'magAir', spell: 'Greater Conjuration: Air', rank: 10, dw: 0.887, swings: 10567 },
+  { family: 'shm', spell: 'Frenzied Spirit', rank: 10, dw: 0.57, swings: 28 }
+]
+
+/** The measured off-hand rate of this pet spell at this rank, or undefined when no log measured it. */
+export function measuredDualWield(family: PetFamily, tier: PetTier, rank: number): MeasuredDualWield | undefined {
+  return MEASURED_DUAL_WIELD.find((m) => m.family === family.id && m.rank === rank && sameName(m.spell, tier.spell))
+}
+
+/** How the off-hand rate is read: the guide's (the default), or the measured one where a log has it. */
+export interface DualWieldOpts {
+  rank?: number
+  measured?: boolean
+}
+
+/**
+ * Off-hand swings per main-hand swing at this pet level: 0 below a known start level, else the tier's
+ * Dual Wield % from the guide, or the measured rate for this spell and rank when `measured` is on and a
+ * log measured it.
+ */
+export function petDualWield(family: PetFamily, tier: PetTier, petLevel: number, opts: DualWieldOpts = {}): number {
   if (family.dualWieldFrom !== null && petLevel < family.dualWieldFrom) return 0
-  return (tier.dw ?? 0) / 100
+  const seen = opts.measured === true ? measuredDualWield(family, tier, opts.rank ?? 0) : undefined
+  return seen?.dw ?? (tier.dw ?? 0) / 100
+}
+
+/**
+ * Cleave: every summoned pet is a Warrior and cleaves (Pet Guide "General Pet Info"; Warriors get
+ * Cleave at level 5, the eqlwiki Skills page). Measured on the owner's log 2026-12-05 (MEASURED.md
+ * "Pet melee"): a pet cleaves about once every 4 of its own rounds (so haste speeds it like the
+ * rounds), each time swinging its MAIN-HAND weapon once or twice at its target (and once more at
+ * other mobs in front); a cleave hit is a main-hand hit (same mean, median and top). Two-handers,
+ * one-hand pairs, fists, the shaman spirits of every tier and other players' pets alike; the off
+ * hand does not join. Oct 6 to Dec 5, 78,252 main-hand swings with Fangol: 19,589 cleave swings at
+ * the target, 0.25 a main-hand swing (another 0.06 at other mobs, not counted: the score is one
+ * target); two Wu fists, Dec 5: 26 at the target per about 112 main-hand swings (0.23).
+ *
+ * Per pet kind since 2026-12-06 (owner: "If we know a real value why use one value, use the correct
+ * value that we know"), each `<pet> cleaves|tries to cleave <its target>` per `<pet> slashes|tries
+ * to slash` (MEASURED.md "Malkil's pets"): magician pets 0.21 (Malkil, water, earth and air,
+ * 274,411 main-hand swings; fire and monster pets not measured on their own), shaman spirits 0.25
+ * (the owner's, 78,252), beastlord warders 0.20 (Malkil, 31,012), necromancer and shadow knight
+ * undead 0.20 (Malkil, 9,994), enchanter animations 0.35 (Malkil, 8,086 over 27 pets: the fewest).
+ * `PET_CLEAVE_PER_SWING` is the shaman's, kept for no pet picked.
+ */
+export const PET_CLEAVE_FROM = 5
+export const PET_CLEAVE_PER_SWING = 0.25
+export const PET_CLEAVE_BY_KIND: Readonly<Record<PetFamilyId, number>> = {
+  shm: 0.25, magAir: 0.21, magEarth: 0.21, magFire: 0.21, magWater: 0.21, magMonster: 0.21, bst: 0.2, nec: 0.2, shd: 0.2, enc: 0.35
+}
+
+/** Cleave swings at the target per main-hand swing of this pet kind at this pet level: 0 below the Warrior's level for Cleave. */
+export function petCleave(petLevel: number, family?: PetFamily): number {
+  if (petLevel < PET_CLEAVE_FROM) return 0
+  return family === undefined ? PET_CLEAVE_PER_SWING : PET_CLEAVE_BY_KIND[family.id]
 }
 
 export function petFamily(id: string): PetFamily | undefined {
@@ -136,6 +215,51 @@ export function petTierAt(family: PetFamily, level: number | null): PetTier {
   let best = family.tiers[0]
   for (const t of family.tiers) if (t.at <= level && t.at >= best.at) best = t
   return best
+}
+
+/** A pet summon read back from its cast line: the family, the tier, the rank number the line printed (0 for none) and when. */
+export interface PetCast {
+  family: PetFamily
+  tier: PetTier
+  rank: number
+  ts: number
+}
+
+/**
+ * The pet a cast line summons, or null when it is no pet spell of the tables. A numeral that is part
+ * of the name (Monster Summoning I and II) is no rank; any other tail is (`Wild Spirit I`, `Frenzied
+ * Spirit X`). Necromancer and Shadow Knight share their spell names: `classes` picks the one in your
+ * loadout, else the first (the Necromancer).
+ */
+export function petCastOf(cast: PetSpellCast, classes: readonly ClassAbbr[] = []): PetCast | null {
+  let found: PetCast | null = null
+  for (const family of PET_FAMILIES) {
+    let tier = family.tiers.find((t) => sameName(t.spell, cast.name))
+    let rank = 0
+    if (tier === undefined) {
+      const base = stripRankTail(cast.name)
+      tier = family.tiers.find((t) => sameName(t.spell, base))
+      rank = spellRank(cast.name)
+    }
+    if (tier === undefined) continue
+    if (found === null || (classes.includes(family.who) && !classes.includes(found.family.who))) found = { family, tier, rank, ts: cast.ts }
+  }
+  return found
+}
+
+/**
+ * The newest cast of each pet family among `casts` (engine `pet_summons.rs`, newest first): the pet
+ * of that kind you run now. Why not your level: the log's level is the loadout's lowest class, and
+ * the pet comes from the pet class's own spell (Malkil's Greater Conjuration VII pets fired a level
+ * 37 proc while the log said 17 to 30; MEASURED.md "Pet melee").
+ */
+export function newestPetCasts(casts: readonly PetSpellCast[], classes: readonly ClassAbbr[] = []): Map<PetFamilyId, PetCast> {
+  const out = new Map<PetFamilyId, PetCast>()
+  for (const c of [...casts].sort((a, b) => b.ts - a.ts)) {
+    const pc = petCastOf(c, classes)
+    if (pc !== null && !out.has(pc.family.id)) out.set(pc.family.id, pc)
+  }
+  return out
 }
 
 /** Pet inventory slots: 4, plus MAG 3, BST 3, NEC 2, ENC, DRU, SHM 1; SHD none; at most 12 (the guide's "Pet Inventory Slots"). */
@@ -158,10 +282,16 @@ export function petRankOf(observed: number | undefined): number {
   return observed !== undefined && observed >= 2 ? observed : 0
 }
 
-/** Pet level: the spell's pet level plus one per rank, never above the caster (patch 2026-10-13). */
-export function petLevelOf(tier: PetTier, rank: number, playerLevel: number | null): number {
+/**
+ * Pet level: the spell's pet level plus one per rank, never above `cap`, the player's CURRENT level
+ * (null when unknown: no cap). Owner, 2026-12-06: "Pets start out at their level indicated on the
+ * spell, and go up 1 level per spell upgraded level, up to a maximum of the player's level. So my pet
+ * goes from 36 -> 46, but Malkil's stops at 50." The Pet Guide says the same. The game's level cap is
+ * no cap of its own: a level 55 player's Greater Conjuration X pet is 51.
+ */
+export function petLevelOf(tier: PetTier, rank: number, cap: number | null): number {
   const lvl = tier.petLevel + rank
-  return playerLevel === null ? lvl : Math.min(playerLevel, lvl)
+  return cap === null ? lvl : Math.min(cap, lvl)
 }
 
 /** The pet's fist damage after motes: base x (1 + rank/10) (the guide's "Mote Modifier"). */

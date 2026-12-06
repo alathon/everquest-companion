@@ -295,7 +295,7 @@
         "zone": "Kelethin"
       },
       {
-        "id": "c01e6d3a",
+        "id": "e9e501c8",
         "kind": "craft",
         "needs": [
           {
@@ -315,11 +315,10 @@
           }
         ],
         "order": 14,
-        "part": "The Finale",
         "receives": [
           "Trueshot Longbow"
         ],
-        "text": "Combine in a Fletching Kit with the Micro Servo, Dwarven Wire and Planing Tool to craft a Trueshot Longbow (trivial 235)"
+        "text": "Make Trueshot Longbow"
       }
     ]
   },
@@ -620,8 +619,8 @@
     "wikiFix": "State the sources of Planing Tool and Fletching Kit, the zone of Tumpy Irontoe, and whether a Wooden Heart can replace Wooden Shards in the Pack."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
-  "rulesHash": "1c429ddfcbd2",
+  "reviewedAt": "2026-12-05",
+  "rulesHash": "bd84691747b1",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",

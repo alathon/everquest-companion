@@ -7,7 +7,6 @@ import { type JSX, useMemo } from 'react'
 import type { QuestEntry } from '@shared/types'
 import type { QuestDetail, QuestEvidence, QuestProgressState } from '@shared/quests/types'
 import { questStepsProvenance } from '@shared/quests/questPageView'
-import { wikiPageUrl } from '@shared/wiki'
 import { buildQuestGraph } from '@shared/quests/questGraph'
 import { questCountKey } from '@shared/quests/questEvidence'
 import type { QuestGraph } from '@shared/quests/questGraphTypes'
@@ -15,8 +14,9 @@ import { questOldSteps, readQuestGraphState } from '@shared/quests/questGraphVie
 import { questAlsoMentioned, questItemsNeeded } from '@shared/quests/questPlan'
 import type { QuestTabData } from './questData'
 import { useQuestColors } from './questColors'
-import { QuestAlsoMentioned, QuestStillToGet } from './QuestPlanParts'
+import { QuestAlsoMentioned, QuestHeldExportNotice, QuestStillToGet } from './QuestPlanParts'
 import { QuestWhatToDo } from './QuestWhatToDo'
+import { useQuestViewPrefs } from './questViewPrefs'
 
 export interface QuestStepsSectionProps {
   quest: QuestEntry
@@ -51,6 +51,7 @@ function sparseNoteFor(detail: QuestDetail | undefined): string {
 function useOwnGraph(p: QuestStepsSectionProps): QuestGraph {
   const { graph, quest, data, progress, evidence, pageState } = p
   const rawOpen = pageState.open
+  const combineYields = useQuestViewPrefs().combineYields
   return useMemo(
     () =>
       graph ??
@@ -63,9 +64,9 @@ function useOwnGraph(p: QuestStepsSectionProps): QuestGraph {
         open: readQuestGraphState({ open: rawOpen }).open,
         progress,
         evidence,
-        options: { countKey: questCountKey }
+        options: { countKey: questCountKey, combineYields }
       }),
-    [graph, quest, data, progress, evidence, rawOpen]
+    [graph, quest, data, progress, evidence, rawOpen, combineYields]
   )
 }
 
@@ -78,16 +79,15 @@ export function QuestStepsSection(p: QuestStepsSectionProps): JSX.Element {
   const needed = useMemo(() => questItemsNeeded(graph, [], data.items), [graph, data])
   const mentioned = useMemo(() => questAlsoMentioned(p.detail?.mentioned, needed), [p.detail, needed])
   const prov = questStepsProvenance(p.detail)
-  const wiki = wikiPageUrl(quest.page)
   return (
     <>
+      <QuestHeldExportNotice rows={needed} />
       <QuestWhatToDo
         title="What to do"
         graph={graph}
         data={data}
         quests={quests}
         caution={graph.sparse ? '' : prov.caution}
-        {...(wiki === undefined ? {} : { wikiLink: wiki })}
         {...(prov.partialNote === undefined ? {} : { warnNote: prov.partialNote })}
         {...(graph.sparse ? { sparseNote: sparseNoteFor(p.detail) } : {})}
         pageState={p.pageState}

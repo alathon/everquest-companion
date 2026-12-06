@@ -14,7 +14,7 @@
 // zone, in era under the tab's switch, on one zone's page, not a common spawn). A mob with no pin
 // gets no "Show on map"; the caller links the zone alone, as before.
 //
-// Session-lifetime and one slot, like `lib/navReturn`: no storage, no IPC. An ask nobody took
+// Session-lifetime and one slot: no storage, no IPC. An ask nobody took
 // (the tab never mounted) is replaced by the next one.
 
 import type { ZoneShort } from '@shared/maps'

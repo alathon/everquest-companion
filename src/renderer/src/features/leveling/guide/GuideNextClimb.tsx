@@ -1,17 +1,22 @@
-// leveling/guide/GuideNextClimb.tsx — "my next climb": a race and three classes, each marked when
-// the log shows it reincarnated, and the penalty that climb would pay (owner, 2026-11-28). The rule
-// is shared/levelingGuideClimbs.ts `nextClimbRank`.
+// leveling/guide/GuideNextClimb.tsx — "my next climb": a race and three classes, each marked with
+// how often the log shows it reincarnated, and the penalty that climb would pay (owner, 2026-11-28;
+// per race and class since 2026-12-05). The rule is shared/reincarnationPenalty.ts, through
+// levelingGuideClimbs.ts `nextClimbRank`.
 
 import type { JSX } from 'react'
 import { MenuItem, Stack, TextField, Typography } from '@mui/material'
 import type { GuidePrefs, NextClimb } from '@shared/levelingGuide'
 import { GUIDE_CLASSES, GUIDE_RACES, nextClimbRank, penaltyText, type Reincarnated } from '@shared/levelingGuideClimbs'
 
+const reincarnatedLabel = (name: string, n: number | undefined): string =>
+  n === undefined || n === 0 ? name : `${name} (reincarnated ${n === 1 ? 'once' : `${String(n)} times`})`
+
 function NamePick(props: {
   label: string
   value: string
   names: readonly string[]
-  done: ReadonlySet<string>
+  /** how often each name was reincarnated */
+  done: ReadonlyMap<string, number>
   onPick: (v: string) => void
   testId: string
 }): JSX.Element {
@@ -32,7 +37,7 @@ function NamePick(props: {
       </MenuItem>
       {props.names.map((n) => (
         <MenuItem key={n} value={n}>
-          {props.done.has(n) ? `${n} (reincarnated)` : n}
+          {reincarnatedLabel(n, props.done.get(n))}
         </MenuItem>
       ))}
     </TextField>
@@ -83,7 +88,7 @@ export default function GuideNextClimb({
       </Stack>
       <Typography variant="body2" sx={{ color: 'text.secondary' }} data-testid="guide-next-penalty">
         {rank > 0
-          ? `A reincarnated race or class is in this loadout, so all ${String(reincarnated.total)} of your reincarnations count: ${penaltyText(rank)} XP needed, levels/hr shown at base rate / ${(1 + rank / 10).toFixed(1)}.`
+          ? `The most reincarnated race or class in this loadout sets the penalty (another loadout's reincarnations do not count): ${penaltyText(rank)} XP needed up to the level it was reincarnated from, levels/hr shown at base rate / ${(1 + rank / 10).toFixed(1)}.`
           : 'Nothing in this loadout was reincarnated: +0%, you level at base rate.'}
       </Typography>
     </Stack>

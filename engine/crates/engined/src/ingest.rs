@@ -35,8 +35,8 @@ mod kept;
 mod nap;
 mod turns;
 use nap::{nap, Quiet};
-pub use turns::Turns;
-use turns::{Phase, Turn};
+use turns::{AskName, Asked, Turn};
+pub use turns::{Noted, Phase, Turns};
 
 /// How many bytes one scan read asks for.
 ///
@@ -112,6 +112,12 @@ pub trait EventSink {
     ///
     /// Defaulted to nothing: a sink that folds no modules has no model to age.
     fn tick(&mut self, _now_ms: i64) {}
+
+    /// The bytes the ticks' state saves wrote since the last ask, zeroed by asking: what a slow
+    /// `tick` stretch says it did (`ingest/turns.rs`). Defaulted to none: a sink with no disk.
+    fn take_written(&mut self) -> u64 {
+        0
+    }
 
     /// What this sink can say about itself.
     ///
@@ -1052,8 +1058,10 @@ fn run(world: &World, generation: u64, attach: &Attach, sinks: &SinkFactory) -> 
             return Ok(Ended::Preempted);
         }
         let before = seq;
-        let mut turn = Turn::start();
+        let mut turn = serving.begin_turn();
+        let mut lines = 0;
         let polled = tail.poll(|line| {
+            lines += 1;
             if parser.parse_event(line, seq, &mut ev) {
                 let (json, payload) = ev.done();
                 sink.event(&Event {
@@ -1073,12 +1081,14 @@ fn run(world: &World, generation: u64, attach: &Attach, sinks: &SinkFactory) -> 
             serving.folded_at.get_or_insert_with(Instant::now);
         }
         quiet.folded(seq != before);
+        turn.drained(lines);
         turn.lap(Phase::Drain);
         // The heartbeat, after the drain and before anything publishes. Order within one turn of
         // this loop is the only ordering claim available, and the useful one is this: whatever the
         // poll folded is aged by the same beat, and both are visible to this turn's progress frame,
         // snapshot answers and view pass rather than to the next turn's.
         ticking.due(&mut *sink);
+        turn.wrote(sink.take_written());
         turn.lap(Phase::Tick);
         if let Err(e) = polled {
             // A failed poll leaves the tail running — `FileTail` drops its handle and the next
@@ -1143,7 +1153,7 @@ fn run(world: &World, generation: u64, attach: &Attach, sinks: &SinkFactory) -> 
         // as a cadence rather than as a per-event push.
         let served = serving.tick(world, generation, &*sink);
         turn.lap(Phase::Serve);
-        serving.turns.take(&turn);
+        serving.end_turn(&turn);
         if !served {
             return Ok(Ended::Preempted);
         }
@@ -1233,6 +1243,9 @@ struct Serving {
     kept: kept::Kept,
     /// The live tail's stretches, timed (`ingest/turns.rs`).
     turns: Turns,
+    /// The asks and writes answered in the stretch being timed: emptied by [`Serving::begin_turn`],
+    /// so a scan's asks never land on the first live stretch.
+    asked: Asked,
 }
 
 /// The id the combat engine's cursor is announced under, beside the module cursors.
@@ -1254,7 +1267,20 @@ impl Serving {
             announced_seqs: std::collections::BTreeMap::new(),
             kept: kept::Kept::default(),
             turns: Turns::default(),
+            asked: Asked::default(),
         }
+    }
+
+    /// A stretch starts: timed from now, with no asks answered yet.
+    fn begin_turn(&mut self) -> Turn {
+        self.asked = Asked::default();
+        Turn::start()
+    }
+
+    /// A stretch ends: counted, and kept whole when it ran a second or more (`turns.rs`).
+    fn end_turn(&mut self, turn: &Turn) {
+        self.turns
+            .take(turn, std::mem::take(&mut self.asked), wall_clock_ms);
     }
 
     /// Which modules have moved since the last beat, and record that they were told about.
@@ -1282,7 +1308,7 @@ impl Serving {
             ingest: self.cost,
             serve: self.meter.peek(),
             timeline: self.timeline.peek(),
-            turns: (self.turns.timed > 0).then_some(self.turns),
+            turns: (self.turns.timed > 0).then(|| self.turns.clone()),
         }
     }
 
@@ -1343,27 +1369,36 @@ fn answer_asks(
     serving: &mut Serving,
 ) {
     for ask in woke.into_iter().chain(answers.try_iter()) {
-        match ask {
+        // Each one timed, so a slow `asks` stretch names the read that took it (`turns.rs`).
+        let began = Instant::now();
+        let name = match ask {
             Ask::Module(ask) => {
                 let _dropped = ask.answer.send(serving.kept.snapshot(sink, &ask.module));
+                AskName::Of("module.snapshot", ask.module)
             }
             Ask::Perf(ask) => {
                 let _dropped = ask.answer.send(serving.perf());
+                AskName::Op("perf.snapshot")
             }
             Ask::Combat(ask) => {
                 let _dropped = ask.answer.send(sink.combat_snapshot(&ask.opts));
+                AskName::Op("combat.snapshot")
             }
             Ask::Fights(ask) => {
                 let _dropped = ask.answer.send(sink.search_fights(&ask.query, ask.limit));
+                AskName::Op("combat.searchFights")
             }
             Ask::Loot(ask) => {
                 let _dropped = ask.answer.send(sink.own_loot_drops(&ask.spellings));
+                AskName::Op("knowledge.mob (loot)")
             }
             Ask::MobLevels(ask) => {
                 let _dropped = ask.answer.send(sink.mob_levels(&ask.names));
+                AskName::Op("resist.levels")
             }
-            Ask::Wake => {}
-        }
+            Ask::Wake => continue,
+        };
+        serving.asked.took(began, name);
     }
 }
 
@@ -1376,12 +1411,14 @@ fn answer_asks(
 /// the client its answer and nothing else.
 fn answer_writes(writes: &Receiver<Write>, sink: &mut dyn EventSink, serving: &mut Serving) {
     while let Ok(write) = writes.try_recv() {
+        let began = Instant::now();
         // Whatever this write moves, no kept answer is trusted past it (`ingest/kept.rs`).
         serving.kept.forget();
-        match write {
+        let name = match write {
             Write::Define(ask) => {
                 let took = sink.define(&ask.family, &ask.payload);
                 let _dropped = ask.answer.send(took);
+                AskName::Of("define", ask.family)
             }
             // The engine's own gate answers, not this loop's idea of whether the world is live:
             // `CombatEngine::session_mark` refuses while hydrating, which is the same boundary the
@@ -1389,6 +1426,7 @@ fn answer_writes(writes: &Receiver<Write>, sink: &mut dyn EventSink, serving: &m
             Write::Mark(ask) => {
                 let took = sink.session_mark(ask.at);
                 let _dropped = ask.answer.send(took);
+                AskName::Op("session.mark")
             }
             // The module's own two refusals answer, and there is no gate above them — see
             // `World::confirm_sighting`. A confirmation is about a row, so "is the world live" is
@@ -1396,8 +1434,10 @@ fn answer_writes(writes: &Receiver<Write>, sink: &mut dyn EventSink, serving: &m
             Write::Confirm(ask) => {
                 let moved = sink.confirm_sighting(&ask.row_id);
                 let _dropped = ask.answer.send(moved);
+                AskName::Op("respawn.confirmSighting")
             }
-        }
+        };
+        serving.asked.took(began, name);
     }
 }
 

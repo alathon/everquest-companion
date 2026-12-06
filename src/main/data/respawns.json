@@ -1,6 +1,6 @@
 {
  "source": "eqlwiki.com — |respawn_time on every page in the committed mob catalog",
- "scrapedAt": "2026-12-03",
+ "scrapedAt": "2026-12-06",
  "rows": [
   {
    "key": "a alchemist`s acolyte",
@@ -2516,12 +2516,6 @@
    "page": "Recfek Shralok (Highpass Hold)",
    "text": "6.5 minutes - 11.9 minutes",
    "seconds": 390
-  },
-  {
-   "key": "reckless efreeti",
-   "page": "Reckless efreeti",
-   "text": "70 min",
-   "seconds": 4200
   },
   {
    "key": "refugee splitpaw",

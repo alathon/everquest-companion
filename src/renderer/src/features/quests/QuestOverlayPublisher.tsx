@@ -37,6 +37,8 @@ import { useQuestData } from './questData'
 import { useRouteGraph } from './questGraphHooks'
 import type { QuestRoute } from './questHistory'
 import { useQuestTabProgress } from './questProgressSeam'
+import { useQuestEvidenceServed } from './useQuestEvidence'
+import { useStillReading } from '../../components/LogReadInline'
 
 const PLAN_ROUTE: QuestRoute = { kind: 'plan' }
 const NO_PAGE_STATE: Readonly<Record<string, unknown>> = {}
@@ -98,7 +100,7 @@ function Feed({ character, zone }: { character: string | undefined; zone: string
     if (rg === null) return []
     const gone = questWikiDeletedPages(progress.plan, data.details)
     const questName = (page: string): string | undefined => data.byPage.get(page)?.name
-    const built = questOverlayRows({ graph: rg.graph, standings: evidence.standings, ticks: progress.ticks, full: ticksFull(progress), loading, npcs: data.npcs, recent, ignored, gone, details: data.details, questName })
+    const built = questOverlayRows({ graph: rg.graph, standings: evidence.standings, ticks: progress.ticks, full: ticksFull(progress), loading, npcs: data.npcs, recent, ignored, gone, details: data.details, questName, items: data.items })
     // each row's spot for the copy-a-waypoint icon (questWay.ts): only what the quest data states
     const ways = { details: data.details, items: data.items, npcs: data.npcs, byPage: data.byPage }
     return withQuestOverlayWays(withQuestOverlayHops(built, here, graph), rg.graph, ways)
@@ -112,9 +114,11 @@ function Feed({ character, zone }: { character: string | undefined; zone: string
     setTick(keys, next)
     setRecent((r) => questOverlayRecent(r, key, next === true))
   })
+  // the tab's own note while the log's ticks are still coming, for the overlay's one quiet line
+  const logNote = useStillReading(useQuestEvidenceServed())
   const raw = useMemo(
-    () => JSON.stringify(buildQuestOverlayPayload({ loaded: !loading && !data.loading, character, zone: here, plan: progress.plan.length, rows, tree })),
-    [loading, data.loading, character, here, progress.plan.length, rows, tree]
+    () => JSON.stringify(buildQuestOverlayPayload({ loaded: !loading && !data.loading, character, zone: here, plan: progress.plan.length, rows, tree, logNote })),
+    [loading, data.loading, character, here, progress.plan.length, rows, tree, logNote]
   )
   useEffect(() => {
     write(raw)

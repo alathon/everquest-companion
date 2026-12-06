@@ -28,7 +28,6 @@
 // counts are unattributable, which is the defect, not a loss the migration caused.
 
 import { app } from 'electron'
-import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { writeFileDurableAsync, writeFileDurableFinal } from '../telemetry/durableWrite'
 import type { MessageOverlay } from '../../shared/types'
@@ -41,6 +40,7 @@ import {
 // The committed baseline: a file shipped beside the main build, read on first use (corpusFiles.ts).
 import { readCorpus } from './corpusFiles'
 import { appOwnsArtifacts } from '../dataServer/artifactOwner'
+import { OVERLAY_SHAPE, readEngineState } from '../dataServer/stateJournal'
 
 /** Register schema version — bump to invalidate a stale on-disk register. */
 export const OVERLAY_REGISTER_VERSION = 2
@@ -60,16 +60,16 @@ function userOverlayPath(): string {
   return join(app.getPath('userData'), 'message-overlay.json')
 }
 
-/** Load the user's persisted buckets, or [] when absent / stale-version / unreadable. */
+/** Load the user's persisted buckets, or [] when absent / stale-version / unreadable.
+ *
+ *  AMENDED BY THE ENGINE'S JOURNAL (2026-12-05, `dataServer/stateJournal.ts`): the engine appends
+ *  what it learned beside the file and folds it in only once the journal passes half the file, so
+ *  the journal spans launches. Read alone, the file would be sessions behind. */
 export function loadUserSources(): OverlaySourceCounts[] {
-  try {
-    const txt = readFileSync(userOverlayPath(), 'utf8')
-    const file = JSON.parse(txt) as OverlayRegisterFile
-    if (file?.version !== OVERLAY_REGISTER_VERSION || !Array.isArray(file.sources)) return []
-    return file.sources.filter((s) => s.key !== BASELINE_SOURCE && Array.isArray(s.messages))
-  } catch {
-    return []
-  }
+  const read = readEngineState(userOverlayPath(), OVERLAY_SHAPE)
+  const file = read?.doc as Partial<OverlayRegisterFile> | undefined
+  if (file?.version !== OVERLAY_REGISTER_VERSION || !Array.isArray(file.sources)) return []
+  return file.sources.filter((s) => s.key !== BASELINE_SOURCE && Array.isArray(s.messages))
 }
 
 // PERSIST THE USER'S REGISTER — atomically since JOS-419, and off the main thread since JOS-371.

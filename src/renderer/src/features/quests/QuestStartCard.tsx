@@ -1,10 +1,12 @@
 // quests/QuestStartCard.tsx — "Start here": the zone (level band, Map link), the giver (level, loc
-// in /loc order), what to say (click copies `/say ...`), the words the NPC reacts to, the rewards.
+// in /loc order), what to say (click copies `/say ...`; a ✓ once the NPC's answer is in your log,
+// quests/questTalk.ts, owner 2026-12-06), the words the NPC reacts to, the rewards.
 
 import { type JSX, type ReactNode, useState } from 'react'
 import { Box, Typography } from '@mui/material'
 import type { QuestEntry } from '@shared/types'
 import type { QuestDetail, QuestSayLine } from '@shared/quests/types'
+import type { NpcTalkRow } from '@shared/npcTalk'
 import { capList, questSayCommand, questStart } from '@shared/quests/questPageView'
 import { copyText } from '../../lib/clipboard'
 import { CopyLoc } from '../../components/CopyLoc'
@@ -32,8 +34,8 @@ function Term({ label, children }: { label: string; children: ReactNode }): JSX.
   )
 }
 
-/** One say line as a monospace chip; a click copies the game command. */
-export function SayChip({ line }: { line: QuestSayLine }): JSX.Element {
+/** One say line as a monospace chip; a click copies the game command. `heard`: the NPC's answer the log shows (a ✓). */
+export function SayChip({ line, heard }: { line: QuestSayLine; heard?: Pick<NpcTalkRow, 'npc' | 'ts'> | undefined }): JSX.Element {
   const [copied, setCopied] = useState(false)
   const copy = (): void => {
     void copyText(questSayCommand(line.say)).then((ok) => {
@@ -43,16 +45,27 @@ export function SayChip({ line }: { line: QuestSayLine }): JSX.Element {
     })
   }
   const who = line.npc === undefined ? '' : `To ${line.npc}. `
+  const said = heard === undefined ? '' : `Done: ${heard.npc} answered you on ${new Date(heard.ts).toLocaleString()} (seen in your log). `
   return (
     <Box
       component="button"
       type="button"
       onClick={copy}
       data-testid="quests-say"
-      title={`${who}Click to copy ${questSayCommand(line.say)}${line.reply ? ` · Reply: ${line.reply}` : ''}`}
-      sx={{ display: 'inline-block', bgcolor: 'background.default', color: 'text.primary', border: 1, borderColor: copied ? 'success.main' : 'divider', borderRadius: 1.5, px: 1, py: 0.25, mr: 0.5, my: 0.25, fontSize: 13, fontFamily: 'Consolas, "Cascadia Mono", monospace', cursor: 'pointer' }}
+      data-heard={heard === undefined ? undefined : 'true'}
+      title={`${said}${who}Click to copy ${questSayCommand(line.say)}${line.reply ? ` · Reply: ${line.reply}` : ''}`}
+      sx={{ display: 'inline-block', bgcolor: 'background.default', color: 'text.primary', border: 1, borderColor: copied || heard !== undefined ? 'success.main' : 'divider', borderRadius: 1.5, px: 1, py: 0.25, mr: 0.5, my: 0.25, fontSize: 13, fontFamily: 'Consolas, "Cascadia Mono", monospace', cursor: 'pointer' }}
     >
-      {copied ? '✓ copied' : line.say}
+      {copied ? '✓ copied' : (
+        <>
+          {heard !== undefined && (
+            <Box component="span" sx={{ color: 'success.main', mr: 0.5 }}>
+              ✓
+            </Box>
+          )}
+          {line.say}
+        </>
+      )}
     </Box>
   )
 }
@@ -67,7 +80,7 @@ function MoreButton({ more, onClick }: { more: number; onClick: () => void }): J
   )
 }
 
-function SayLines({ detail }: { detail: QuestDetail | undefined }): JSX.Element {
+function SayLines({ detail, heard }: { detail: QuestDetail | undefined; heard: readonly (NpcTalkRow | undefined)[] }): JSX.Element {
   const [allSay, setAllSay] = useState(false)
   const [allKeys, setAllKeys] = useState(false)
   const lines = capList(detail?.sayLines ?? [], START_CAP, allSay)
@@ -76,7 +89,7 @@ function SayLines({ detail }: { detail: QuestDetail | undefined }): JSX.Element 
   return (
     <>
       {lines.shown.map((l, i) => (
-        <SayChip key={`${l.say}:${String(i)}`} line={l} />
+        <SayChip key={`${l.say}:${String(i)}`} line={l} heard={heard[i]} />
       ))}
       <MoreButton more={lines.more} onClick={() => setAllSay(true)} />
       {keywords.shown.length > 0 && (
@@ -105,7 +118,8 @@ function Rewards({ quest, data, links }: { quest: QuestEntry; data: QuestTabData
   )
 }
 
-export function QuestStartCard({ quest, detail, data, links }: { quest: QuestEntry; detail: QuestDetail | undefined; data: QuestTabData; links: QuestLinks }): JSX.Element {
+/** `heard`: each say line's newest answer from its NPC in the log since the quest's Start over (questTalk.ts `questSayLinesHeard`). */
+export function QuestStartCard({ quest, detail, data, links, heard = [] }: { quest: QuestEntry; detail: QuestDetail | undefined; data: QuestTabData; links: QuestLinks; heard?: readonly (NpcTalkRow | undefined)[] }): JSX.Element {
   const start = questStart(quest, detail, data.npcs)
   const band = bandText(zoneBandFor(start.zone))
   const canMap = links.onOpenMap !== undefined && zoneShortFor(start.zone) !== null
@@ -139,7 +153,7 @@ export function QuestStartCard({ quest, detail, data, links }: { quest: QuestEnt
           )}
         </Term>
         <Term label="Say">
-          <SayLines detail={detail} />
+          <SayLines detail={detail} heard={heard} />
         </Term>
         <Term label="Rewards">
           <Rewards quest={quest} data={data} links={links} />

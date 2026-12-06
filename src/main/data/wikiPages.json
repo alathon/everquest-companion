@@ -1,4 +1,4 @@
-{"scrapedAt":"2026-12-01T08:21:16.098Z","source":"eqlwiki.com ns0 pages no other DB keys (scripts/sources/deltaAllPages.ts)","count":1200,"pages":[
+{"scrapedAt":"2026-12-06T11:13:41.763Z","source":"eqlwiki.com ns0 pages no other DB keys (scripts/sources/deltaAllPages.ts)","count":1204,"pages":[
 {"title":"A nisch mas mender","categories":[]},
 {"title":"A shadowed man","categories":[]},
 {"title":"A Strategic Map of Kithicor","categories":["Western Plains of Karana","Quest Items"]},
@@ -53,6 +53,7 @@
 {"title":"Bard-Necromancer-Ranger","categories":[]},
 {"title":"Bat blood","categories":[]},
 {"title":"Beastlord","categories":[]},
+{"title":"Beastlord Enchanter Magician Guide","categories":["Beastlord Build","Enchanter Build","Magician Build","Build Guides"]},
 {"title":"Beastlord Monk Paladin Guide","categories":["Beastlord Build","Monk Build","Paladin Build","Build Guides"]},
 {"title":"Beastlord Spells","categories":[]},
 {"title":"Beastlord-Cleric-Rogue","categories":["Beastlord Build","Cleric Build","Rogue Build","Build Guides"]},
@@ -319,6 +320,7 @@
 {"title":"Enchanter Spells","categories":[]},
 {"title":"Enchanter-Necromancer-Ranger","categories":[]},
 {"title":"Enrage","categories":["Guides","Technical","Game Mechanics"]},
+{"title":"Epic 1.0 Checklist by Zones","categories":[]},
 {"title":"Equipment By Class","categories":[]},
 {"title":"Equipment By Slot","categories":[]},
 {"title":"Erollisi Marr","categories":["Lore","Deity"]},
@@ -651,6 +653,7 @@
 {"title":"Monster Races","categories":["Technical","Lore"]},
 {"title":"Monster Summoning I Summon","categories":["Summoned Pet","Magician Pet"]},
 {"title":"Monster Summoning II Summon","categories":["Summoned Pet","Magician Pet"]},
+{"title":"Mote corpse rows","categories":[]},
 {"title":"Mote Guide","categories":["Guides"]},
 {"title":"Mounts","categories":[]},
 {"title":"MQ","categories":[]},
@@ -1091,6 +1094,7 @@
 {"title":"Tigeraptor Armor","categories":["Armor Sets"]},
 {"title":"Time","categories":["Technical"]},
 {"title":"Timorous Deep","categories":["Zones","Loc Mapped"]},
+{"title":"Tiny Brass Tonto","categories":[]},
 {"title":"Tiny Collar","categories":["Kunark Era","Bard Equipment","Cleric Equipment","Druid Equipment","Enchanter Equipment","Magician Equipment","Monk Equipment","Necromancer Equipment","Paladin Equipment","Ranger Equipment","Rogue Equipment","Shaman Equipment","Shadow Knight Equipment","Warrior Equipment","Wizard Equipment","Neck","Kurn's Tower","Quest Items"]},
 {"title":"Titanium","categories":[]},
 {"title":"Tizmak Armor","categories":["Armor Sets"]},

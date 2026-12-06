@@ -24,6 +24,7 @@ import {
   isSafeSourceRef,
   isSafeSourceRepo
 } from '../src/main/security'
+import { EQLWIKI_HOME } from '../src/shared/wiki'
 
 const WIN = process.platform === 'win32'
 
@@ -39,6 +40,8 @@ test('allowedExternalUrl accepts exactly the links the app produces today', () =
     allowedExternalUrl('https://eqlwiki.com/Enchanter_Plane_of_Sky_Tests'),
     'https://eqlwiki.com/Enchanter_Plane_of_Sky_Tests'
   )
+  // the wiki's front page (the Quests tab's foot): the same host, no new entry
+  assert.equal(allowedExternalUrl(EQLWIKI_HOME), EQLWIKI_HOME)
   // Query + fragment survive (a wiki section link is legitimate).
   assert.equal(
     allowedExternalUrl('https://eqlwiki.com/Plane_of_Sky?action=raw#Quests'),
@@ -113,6 +116,18 @@ test('the github.com entry is scoped to THIS repo, not to the host (JOS-263)', (
   // The path scope is checked IN ADDITION to the host, never instead of it: our own repo path on
   // somebody else's host stays shut.
   assert.equal(allowedExternalUrl('https://evil.com/jmoyers/everquest-companion/releases'), null)
+})
+
+test('the creativecommons.org entry is the wiki text licence deed only (owner and Malkil, 2026-12-05)', () => {
+  // Every credit line under wiki text links the licence it is under (shared/wiki.ts EQLWIKI_TEXT_LICENCE).
+  assert.equal(allowedExternalUrl('https://creativecommons.org/licenses/by-sa/4.0/'), 'https://creativecommons.org/licenses/by-sa/4.0/')
+  assert.equal(allowedExternalUrl('https://creativecommons.org/licenses/by-sa/4.0/deed.en'), 'https://creativecommons.org/licenses/by-sa/4.0/deed.en')
+  // nothing else on the host: not its front page, not another licence, not a look-alike path
+  assert.equal(allowedExternalUrl('https://creativecommons.org/'), null)
+  assert.equal(allowedExternalUrl('https://creativecommons.org/licenses/by/4.0/'), null)
+  assert.equal(allowedExternalUrl('https://creativecommons.org/licenses/by-sa/4.0-evil/'), null)
+  assert.equal(allowedExternalUrl('https://creativecommons.org.evil.com/licenses/by-sa/4.0/'), null)
+  assert.equal(allowedExternalUrl('http://creativecommons.org/licenses/by-sa/4.0/'), null)
 })
 
 test('widening the allowlist for github.com widened nothing else (JOS-254)', () => {

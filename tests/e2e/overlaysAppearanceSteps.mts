@@ -80,7 +80,9 @@ const ALL_KINDS = [
   // The Spell set overlay (beta, fork #13, 0.1.60).
   'spellSet',
   // The quest overlay (plan D30).
-  'quests'
+  'quests',
+  // The Dungeon Crawl kill tracker overlay (0.1.64).
+  'crawl'
 ]
 
 /** `TEXT_SCALE_STEP` and `BG_ALPHA_PREF_STEP` from src/shared, spelled out rather than imported: an

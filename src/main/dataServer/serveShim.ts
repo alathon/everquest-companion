@@ -66,6 +66,7 @@ import { withArchivedDrops } from '../../shared/logArchive/mergeDropsSeen'
 import { createLootFrames, LOOT_MODULE, type LootFrame } from '../../shared/lootFrame'
 import { withoutKillFactionSamples } from '../../shared/gapKillFactionSamples'
 import { engineSideOpts, withArchivedFights } from '../../shared/logArchive/mergeFights'
+import { withAskedLines } from '../../shared/combatAsk'
 import { withArchivedHits } from '../../shared/logArchive/searchFights'
 import { resolveMobIdentity } from '../mobAliases'
 import type { CombatSnapshot, FightSearchResult, SnapshotOpts } from '../../shared/combat'
@@ -157,8 +158,8 @@ function readShim(): ReadShim {
     },
     now: () => Date.now(),
     timeoutMs: SERVE_TIMEOUT_MS,
-    // A module read is asked once per cursor and its null answer is not asked again, so it waits
-    // longer (still under the client's own 15 s); the meter is polled and joined, so it keeps 2 s.
+    // A module read is asked once per cursor and its null answer only once more (shared/readReask.ts),
+    // so it waits longer (still under the client's own 15 s); the meter is polled and joined, so 2 s.
     timeoutFor: (op) => (op === 'module.snapshot' ? MODULE_TIMEOUT_MS : undefined),
     sizeGate: replySizes,
     noteEveryMs: NOTE_EVERY_MS,
@@ -212,7 +213,9 @@ export const OPTS_ARE_STATED: Record<keyof SnapshotOpts, true> = {
   timeline: true,
   // APP-SIDE ON PURPOSE: archived fights are this process's to add (`serveCombatSnapshot`), and the
   // engine has never seen them.
-  archived: true
+  archived: true,
+  // APP-SIDE ON PURPOSE: the lines are dropped after the shared engine answer (shared/combatAsk.ts).
+  recent: true
 }
 
 // ── the three channels ─────────────────────────────────────────────────────────────────────────
@@ -344,6 +347,9 @@ function serveLiveState(moduleId: string): Promise<unknown> {
  * ARCHIVED HISTORY (docs/plans/log-archive, step 4.7): for a caller that asks (`opts.archived`),
  * fights from eligible archived logs follow the live ones. The same object back unless Keep log
  * history is on and an eligible segment kept fights.
+ *
+ * A caller that draws no processing log (`opts.recent === false`: the meters, the stat line, the
+ * Overview) gets the snapshot with `recent` empty, so the lines never cross IPC to it (combatAsk.ts).
  */
 export function serveCombatSnapshot(
   opts: SnapshotOpts,
@@ -355,7 +361,7 @@ export function serveCombatSnapshot(
     (r) =>
       Math.abs(r.now - Date.now()) > NOW_SKEW_MS ? null : (r.snapshot as unknown as CombatSnapshot),
     own
-  ).then((snap) => (opts.archived === true ? withArchivedFights(snap, liveHistory.archivedFights(), opts) : snap))
+  ).then((snap) => withAskedLines(opts.archived === true ? withArchivedFights(snap, liveHistory.archivedFights(), opts) : snap, opts))
 }
 
 /** `combat:searchFights`, served. The clamp stays in `world.ts`: the schema mirrors this app's own

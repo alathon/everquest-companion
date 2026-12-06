@@ -45,6 +45,7 @@ import { PICKABLE_COLUMNS } from '../src/renderer/src/features/gear/gearColumns'
 import {
   AREA_FORM_TIER,
   DEFAULT_GEAR_FORM,
+  clearedByClearFilters,
   MAX_REMEMBERED_GROUPS,
   MAX_REMEMBERED_SEARCH,
   legacyBrowseClassPins,
@@ -154,6 +155,16 @@ test('WHAT YOU CHOSE IS RESTART-SCOPED — including the slider, whose old law s
     'eq.spells.classes'
   ]
   for (const key of chosen) assert.equal(tierOf(key), 'restart', `${key} must survive a restart`)
+})
+
+test('Clear filters keeps the Gear sort: a sort is a display choice, not a filter (owner, 2026-12-05)', () => {
+  assert.equal(clearedByClearFilters('eq.gear.sort'), false, 'the sort survives Clear filters')
+  assert.equal(clearedByClearFilters('eq.planner.open'), false, 'so do the Exaltations groups a player opened')
+  // ...while the filters beside it on the same tab are still cleared by it
+  for (const key of ['eq.gear.filters', 'eq.gear.search'] as const) assert.equal(clearedByClearFilters(key), true, key)
+  // and the one hook every remembered field goes through asks the key before it registers with the button
+  const hook = readFileSync(new URL('../src/renderer/src/features/gear/useAreaMemory.ts', import.meta.url), 'utf8')
+  assert.match(hook, /useResettable\(clearedByClearFilters\(key\) \? view : undefined, key,/)
 })
 
 // ============================================================================================

@@ -4,8 +4,8 @@
 // has to suit all of them).
 
 import type { ClassAbbr, ComboSnap } from '../classCombo'
-import type { PetGearRead } from '../characterTypes'
-import { MAX_PETS, PET_FAMILIES, petBaseHit, petDualWield, petFamily, petLevelOf, petRankOf, petTierAt, type PetFamily, type PetFamilyId, type PetTier } from './petFacts'
+import type { PetGearRead, PetSpellCast } from '../characterTypes'
+import { MAX_PETS, PET_CLEAVE_PER_SWING, PET_FAMILIES, newestPetCasts, petBaseHit, petCleave, petDualWield, petFamily, petLevelOf, petRankOf, petTierAt, type PetFamily, type PetFamilyId, type PetTier } from './petFacts'
 import type { PetScoreContext } from './petScore'
 import type { PetWearRule } from './petPlan'
 
@@ -21,12 +21,18 @@ export function loadoutSince(combo: ComboSnap | null | undefined): number | null
   return combo?.current?.startTs ?? null
 }
 
-/** The pets a loadout summons by default: one per pet class, the magician's earth from 46 (the guide: water to 45, earth after). */
-export function defaultPetTypes(classes: readonly ClassAbbr[], level: number | null): PetFamilyId[] {
+/**
+ * The pets a loadout summons by default: one per pet class. The magician's is the element of your
+ * newest magician summon in the log (`casts`, engine `pet_summons.rs`: Malkil runs air pets); with
+ * none seen, earth from 46 and water below (the guide: water to 45, earth after).
+ */
+export function defaultPetTypes(classes: readonly ClassAbbr[], level: number | null, casts: readonly PetSpellCast[] = []): PetFamilyId[] {
   const out: PetFamilyId[] = []
+  const seen = [...newestPetCasts(casts, classes).values()].sort((a, b) => b.ts - a.ts)
+  const mage = seen.find((c) => c.family.who === 'MAG')?.family.id
   for (const c of classes) {
     const id: PetFamilyId | null =
-      c === 'MAG' ? ((level ?? 0) >= 46 ? 'magEarth' : 'magWater') : (PET_FAMILIES.find((f) => f.who === c && !f.id.startsWith('mag'))?.id ?? null)
+      c === 'MAG' ? (mage ?? ((level ?? 0) >= 46 ? 'magEarth' : 'magWater')) : (PET_FAMILIES.find((f) => f.who === c && !f.id.startsWith('mag'))?.id ?? null)
     if (id !== null && !out.includes(id)) out.push(id)
   }
   return out.slice(0, MAX_PETS)
@@ -49,14 +55,16 @@ export function togglePetType(list: readonly PetFamilyId[], id: PetFamilyId): Pe
   return [...list, id].slice(-MAX_PETS)
 }
 
-/** One pet you run: its family, the tier your level casts, the rank the log saw, its level. */
+/** One pet you run: its family, its tier (your newest summon of it, else the one your level casts), its rank, its level. */
 export interface PetRun {
   family: PetFamily
   tier: PetTier
   rank: number
-  /** true when the log has seen the spell cast at a rank */
+  /** true when the log has seen the spell cast at a rank, or your summon of it (its rank is then known, none included) */
   rankSeen: boolean
   level: number
+  /** the LOG time of your newest summon of this pet, when the tier and rank come from it */
+  castAt?: number
 }
 
 export interface PetSetup {
@@ -67,12 +75,39 @@ export interface PetSetup {
   petLevel: number | null
 }
 
-/** Put the picks together. `rankOf` answers the observed rank number of a spell line, or undefined. */
-export function petSetup(ids: readonly PetFamilyId[], mine: readonly ClassAbbr[], level: number | null, rankOf: (spell: string) => number | undefined): PetSetup {
+/** What the log saw of your pet spells: the observed rank number of a spell line (or undefined), and your pet summon casts. */
+export interface PetSpellsSeen {
+  rankOf: (spell: string) => number | undefined
+  casts?: readonly PetSpellCast[]
+  /** read off-hand swings from the logs' measures where they have one (petFacts `MEASURED_DUAL_WIELD`), else the guide's */
+  measuredDw?: boolean
+}
+
+/**
+ * Put the picks together. `seen.rankOf` answers the observed rank number of a spell line, or
+ * undefined (a bare function is read as `rankOf`). `seen.casts` are your pet summon casts (engine `pet_summons.rs`): a picked pet you have summoned takes
+ * the tier and rank of your newest summon of it, because the log's level is the loadout's LOWEST
+ * class and says nothing of the pet class's (a shaman at 50 with another class at 23 read as a level
+ * 23 Companion Spirit, not Frenzied Spirit X). Its level is the spell's pet level plus its rank, up
+ * to your current level (`level`, the newest ding or /who; owner, 2026-12-06, petFacts `petLevelOf`).
+ * A summon's cap is never below the level its spell is cast at: the class that cast it is at least
+ * that high, whatever lower class the log states. Cleave is the pet kind's measured rate, and the off
+ * hand the guide's Dual Wield % unless `seen.measuredDw` asks for the logs' measure.
+ */
+export function petSetup(ids: readonly PetFamilyId[], mine: readonly ClassAbbr[], level: number | null, seen: PetSpellsSeen | PetSpellsSeen['rankOf']): PetSetup {
+  const { rankOf, casts = [], measuredDw = false } = typeof seen === 'function' ? { rankOf: seen } : seen
   const pets: PetRun[] = []
+  const summoned = newestPetCasts(casts, mine)
   for (const id of ids) {
     const family = petFamily(id)
     if (family === undefined) continue
+    const cast = summoned.get(family.id)
+    if (cast !== undefined) {
+      const rank = petRankOf(cast.rank)
+      const cap = level === null ? null : Math.max(level, cast.tier.at)
+      pets.push({ family, tier: cast.tier, rank, rankSeen: true, level: petLevelOf(cast.tier, rank, cap), castAt: cast.ts })
+      continue
+    }
     const tier = petTierAt(family, level)
     const seen = rankOf(tier.spell)
     const rank = petRankOf(seen)
@@ -81,8 +116,8 @@ export function petSetup(ids: readonly PetFamilyId[], mine: readonly ClassAbbr[]
   const n = Math.max(1, pets.length)
   const ctx: PetScoreContext = {
     baseHit: pets.reduce((a, p) => a + petBaseHit(p.tier, p.rank), 0) / n,
-    dw: pets.reduce((a, p) => a + petDualWield(p.family, p.tier, p.level), 0) / n,
-    casts: pets.some((p) => p.family.casts)
+    dw: pets.reduce((a, p) => a + petDualWield(p.family, p.tier, p.level, { rank: p.rank, measured: measuredDw }), 0) / n,
+    cleave: pets.length ? pets.reduce((a, p) => a + petCleave(p.level, p.family), 0) / n : PET_CLEAVE_PER_SWING
   }
   const petLevel = pets.length ? Math.min(...pets.map((p) => p.level)) : null
   // No pet picked yet: every summoned pet is a Warrior (the guide), so WAR gear still lists.
@@ -90,10 +125,22 @@ export function petSetup(ids: readonly PetFamilyId[], mine: readonly ClassAbbr[]
   return { pets, ctx, rule: { pairs, mine }, petLevel }
 }
 
-/** The newer of the stored check and the log's: the log can lose an old check to an archive. */
+/** A `/pet inventory check` older than this wears a warning chip (owner, 2026-12-05: "last checked 1 week ago"). */
+export const PET_CHECK_STALE_MS = 7 * 24 * 3600 * 1000
+
+/** Is the check over a week old? False when there is none (that state has its own words). */
+export function petCheckStale(gear: PetGearRead | null, now: number): boolean {
+  return gear !== null && now - gear.ts > PET_CHECK_STALE_MS
+}
+
+/**
+ * The newer of the stored check and the log's: the log can lose an old check to an archive. The same
+ * check in both answers the stored one, which keeps its identity while the character module's every
+ * zone or /loc hands over a fresh copy of the same check (the Pets tab would climb its plan again).
+ */
 export function newerPetGear(stored: PetGearRead | null, live: PetGearRead | null | undefined): PetGearRead | null {
   if (live == null) return stored
-  if (stored === null || live.ts >= stored.ts) return live
+  if (stored === null || live.ts > stored.ts) return live
   return stored
 }
 

@@ -4,9 +4,14 @@
 // Next / Then tiles, the graph or the list, the legend, and the old-steps fold.
 //
 // ORDER (owner, relayed 2026-12-02, on the Plan page: "These buttons need to be DIRECTLY ABOVE the
-// graph/list, not above all that noise."): the notes, the faction line (folded on the plan), the Next /
+// graph/list, not above all that noise."): the notes, the Factions panel (the Plan only: the quest page has
+// it in its top row, owner 2026-12-05), the Next /
 // Then tiles, then the Graph / List row with the heading and the hidden-steps line, then the graph or
 // the list with nothing between. The same on a quest page.
+//
+// WIKI GUIDE (owner, 2026-12-05): SECONDARY ("Guide needs to be optional they can read, I like my graph and
+// tree list and map options"). Graph / List are the only views; "Read full Wiki guide · View on wiki" sit ONCE,
+// in the quest page's header (QuestPage.tsx; this header's copy went, owner via the coordinator 2026-12-05).
 //
 // PAGE STATE (Back / Forward restores it): `open` (expanded sub-quests and recipes), `mode` (absent
 // = the width decides: the graph at normal width, the list when narrow, the only view on a phone) and
@@ -29,11 +34,18 @@ import { useHideComplete } from './useHideComplete'
 import { setQuestViewPrefs, useQuestViewPrefs } from './questViewPrefs'
 import { useElementWidth } from './questGraphHooks'
 import { QuestPlanFactions } from './QuestFactionCare'
-import { QuestFactionLine } from './QuestFactionLine'
+import { QuestFactionsCard } from './QuestFactCards'
 import { QuestGraphChart } from './QuestGraphChart'
 import { QuestStepList } from './QuestStepList'
 import { QuestGraphLegend } from './QuestGraphLegend'
 import { QuestModeToggles, QuestNextTiles, QuestOldSteps } from './QuestStepsParts'
+import { QUEST_TICKS_PENDING, useQuestStepView } from './questStepContext'
+
+/** "N of M steps done", or, while the log's ticks are still coming, the total and that word. */
+function StepsDone({ done, total }: { done: number; total: number }): JSX.Element {
+  const pending = useQuestStepView().logPending === true
+  return <>{pending ? `${String(total)} steps, ${QUEST_TICKS_PENDING}` : `${String(done)} of ${String(total)} steps done`}</>
+}
 
 export interface QuestWhatToDoProps {
   title: string
@@ -46,8 +58,6 @@ export interface QuestWhatToDoProps {
   /** a short caution beside the step count ("May miss steps"), or '' (where the steps came from is
    *  said quietly at the foot of the quest page, plan D23) */
   caution?: string
-  /** the quest's wiki page, linked beside the step count */
-  wikiLink?: string
   /** a warning-tone note (the steps miss hand-ins the walkthrough names) */
   warnNote?: string
   /** said when steps were built from an item list only */
@@ -151,7 +161,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
   const width = useElementWidth(ref)
   const colors = useQuestColors()
   const st = useMemo(() => readQuestGraphState(p.pageState), [p.pageState])
-  const hideDone = useQuestViewPrefs().hideComplete
+  const { hideComplete: hideDone, combineYields } = useQuestViewPrefs()
   const { mode, graphAllowed } = questViewMode(st.mode, width)
   const count = questStepCount(p.graph)
   const tiles = useMemo(() => questNextSteps(p.graph, { items: p.data.items, npcs: p.data.npcs }, p.plan === undefined ? 3 : 4), [p.graph, p.data, p.plan])
@@ -164,7 +174,12 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
   return (
     <Box component="section" ref={ref} data-testid="quest-steps" sx={{ my: 2 }}>
       <Notes p={p} />
-      {p.quests !== undefined && <QuestFactionLine graph={p.graph} quests={p.quests} details={data.details} who={p.plan === undefined ? 'This quest' : 'This plan'} {...(p.plan === undefined ? {} : { fold: true })} />}
+      {/* the Plan's Factions panel is the quest page's (QuestFactCards.tsx); the quest page draws it in its top row */}
+      {p.plan !== undefined && p.quests !== undefined && (
+        <Box sx={{ my: 0.75 }}>
+          <QuestFactionsCard quests={p.quests} details={data.details} graph={p.graph} plan questName={usedByName} onOpenQuest={p.onOpenQuest} />
+        </Box>
+      )}
       <QuestNextTiles tiles={tiles} plan={p.plan} colors={colors} onNode={p.onOpenNode} />
       <Box data-testid="quest-steps-bar" sx={{ display: 'flex', flexWrap: 'wrap', gap: '8px 14px', alignItems: 'center', justifyContent: 'flex-start', mb: 1 }}>
         <QuestModeToggles
@@ -175,24 +190,17 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
           onMode={(m: QuestViewMode) => onPageState({ mode: m })}
           onZones={(on) => onPageState({ zones: on })}
           onHideDone={(on) => setQuestViewPrefs({ hideComplete: on })}
+          {...(p.graph.combinable > 0 ? { combine: { on: combineYields, onToggle: (on: boolean) => setQuestViewPrefs({ combineYields: on }) } } : {})}
         />
         <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 600 }}>
           {p.title}{' '}
           <Box component="span" sx={{ ...dim, fontWeight: 400 }} data-testid="quest-steps-count">
-            {count.done} of {count.total} steps done
+            <StepsDone done={count.done} total={count.total} />
             {p.caution !== undefined && p.caution !== '' && (
               <Box component="span" data-testid="quest-steps-caution" sx={{ color: 'warning.main' }}>
                 {' · '}
                 {p.caution}
               </Box>
-            )}
-            {p.wikiLink !== undefined && (
-              <>
-                {' · '}
-                <Link href={p.wikiLink} target="_blank" rel="noreferrer" color="secondary" data-testid="quest-steps-wiki">
-                  Wiki page ↗
-                </Link>
-              </>
             )}
           </Box>
         </Typography>

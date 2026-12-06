@@ -115,6 +115,9 @@ export function questLockLabel(eraTag: string | undefined, now: Date): string {
 
 // ---- filters ----------------------------------------------------------------------------------
 
+/** Where the list's filters are stored (useQuestTabState.ts). Search criteria: a launch clears all but "Show not in game" (renderer lib/searchReset.ts). */
+export const QUEST_FILTERS_KEY = 'eq.quests.filters'
+
 export interface QuestFilters {
   query: string
   /** start zone, '' = any */

@@ -176,14 +176,12 @@
     "wikiFix": "Add a Checklist section: * Tell [[Josper Kenshed]] you can collect components (receive an Empty Bag); * Loot 6 Goblin Ice Necklaces in Everfrost Peaks; * Combine them in the bag; * Hand Josper Kenshed the [[Bag of Ice Necklaces]] and name the reward item."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "53b627513426",
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "item \"Goblin Ice Necklaces\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Add a Checklist section: * Tell [[Josper Kenshed]] you can collect components (receive an Empty Bag); * Loot 6 Goblin Ice Necklaces in Everfrost Peaks; * Combine them in the bag; * Hand Josper Kenshed the [[Bag of Ice Necklaces]] and name the reward item."

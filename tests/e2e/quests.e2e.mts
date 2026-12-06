@@ -10,12 +10,17 @@
  * item card and a node naming no item opens none, a crafted item's "Open in Tradeskills" opens its
  * recipe and Back returns to the quest with its panel, Hide complete hides finished steps (a fresh tick
  * after a wait, an untick within it keeps the step), a log line reaches a graph node, a logged hand-in's
- * faction line reaches its step's panel and pins the page's unplaced hit (questLogHitsSteps.mts), The Fiery Avenger
+ * faction line reaches its step's panel and pins the page's unplaced hit (questLogHitsSteps.mts), loot from Lord
+ * Grimrot's corpse and a bound pet's killing blow tick The Torrid Corruptor's kill steps (questKillSteps.mts), The Fiery Avenger
  * draws one Deepwater Knights gate whose hover and panel say the page named it (questGateNameSteps.mts), its Blessing of
  * Nobility panel opens on the Turn in -> Reward focus block (questFocusSteps.mts), the Plan page's
  * folds and its Graph / List row directly on the graph (questPlanTidySteps.mts), and the item card on
  * next-in-chain names (questNextHoverSteps.mts), the list's Level header sorting and the Monk Epic
- * Quest row naming its final reward (questSortSteps.mts). What
+ * Quest row naming its final reward (questSortSteps.mts), the quest page's quiet Wiki guide link opening the
+ * page's text under its credit line in the side panel beside the graph, its quest links and Back
+ * (questWikiGuideSteps.mts), a misspelt item's node showing our record's name under its old key and a
+ * "Spell: X" name carrying the spell card (questShownNameSteps.mts), a kill dropping two items drawn as a node per
+ * item with the "One step per source" chip combining them, kept across a relaunch (questYieldSplitSteps.mts). What
  * the folds compute (browse order, graph layout, step states) is unit-tested in tests/*.test.mts.
  *
  * Quest and item names come from the committed quest data (Zimel's Blades (SoulFire)); the loot
@@ -29,15 +34,19 @@ import { join } from 'node:path'
 import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { makeUserData, mainWindow, removeUserData } from './appWindow.mjs'
-import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
+import { launchOnFixture, stageFixture, writeInventoryItems, type FixtureLog } from './logFixture.mjs'
 import { NODE, QUEST, SEARCH, nodeSel, openQuest, shoot, stepCraftLink, stepFold, stepHideCarries, stepNextInChain, stepNotInGame, stepNote, stepQuestFirstNode, stepRowPlan, stepZoneChip, stepZoneChipUnknown } from './questsSteps.mjs'
 import { stepPlanTidy } from './questPlanTidySteps.mjs'
 import { stepNextHover } from './questNextHoverSteps.mjs'
 import { stepFinalReward, stepLevelSort } from './questSortSteps.mjs'
 import { stepStartLocCopy } from './questCopyLocSteps.mjs'
 import { stepHandInFactions } from './questLogHitsSteps.mjs'
+import { stepKillEvidence } from './questKillSteps.mjs'
 import { stepGateName } from './questGateNameSteps.mjs'
 import { stepFocusBlock } from './questFocusSteps.mjs'
+import { stepWikiGuide } from './questWikiGuideSteps.mjs'
+import { stepScrollSpell, stepShownName } from './questShownNameSteps.mjs'
+import { stepYieldSplit, stepYieldSplitKept } from './questYieldSplitSteps.mjs'
 
 const ROW = '[data-testid="quests-row"]'
 const TICK_KEY = 'i:spider venom sac'
@@ -113,11 +122,28 @@ async function stepTick(page: Page): Promise<void> {
   check('the hand tick survives leaving the tab and coming back', after === 'done', String(after))
 }
 
+const HELD_EXPORT = '[data-testid="quest-held-export"]'
+const exportNotice = (page: Page): Promise<string | null> => page.evaluate((s) => document.querySelector(s)?.getAttribute('data-state') ?? null, HELD_EXPORT)
+
+/** Held items come from the export only (owner, 2026-12-06): the loot line alone leaves the node unheld and the
+ *  page asks for the export; the export holding the item marks it held. */
 async function stepLog(page: Page, log: FixtureLog): Promise<void> {
   const before = await stateOf(page, LOOT_KEY)
+  const none = await settle(() => exportNotice(page), (s) => s === 'none', { timeoutMs: 15_000 })
+  check('with no export the quest page asks for /outputfile inventory', none === 'none', String(none))
+  await shoot(page, 'held-export-none', HELD_EXPORT)
   log.append(LOOT_LINE)
+  // the loot has arrived once the step's From your log names Xicotl's corpse
+  await page.click(nodeSel(LOOT_KEY))
+  await page.waitForSelector('[data-testid="quest-node-panel"]', { timeout: 10_000 })
+  const said = await settle(() => page.evaluate(() => document.querySelector('[data-testid="quest-node-log"]')?.textContent ?? ''), (t) => t.includes('Xicotl'), { timeoutMs: 30_000 })
+  await page.keyboard.press('Escape')
+  check('a looted item line alone does not mark its node held (held comes from the export)', said.includes('not in your inventory export') && (await stateOf(page, LOOT_KEY)) !== 'held', said)
+  writeInventoryItems(log.installDir, ['Glowing Sword Hilt'])
   const after = await settle(() => stateOf(page, LOOT_KEY), (s) => s === 'held', { timeoutMs: 30_000 })
-  check('a looted item line from the log marks its node held', before !== 'held' && after === 'held', `${String(before)} -> ${String(after)}`)
+  check('the export holding it marks its node held', before !== 'held' && after === 'held', `${String(before)} -> ${String(after)}`)
+  const fresh = await settle(() => page.evaluate(() => document.querySelector('[data-testid="quest-held-export-fresh"]') !== null), (f) => f, { timeoutMs: 15_000 })
+  check('…and the warning gives way to the quiet line with the export\'s age', fresh && (await exportNotice(page)) === null)
   await page.mouse.move(0, 0)
   await shoot(page, process.env.EQ_E2E_SHOT_TAG === undefined ? 'finished-nodes' : `finished-nodes-${process.env.EQ_E2E_SHOT_TAG}`, '[data-testid="quest-graph"]')
 }
@@ -411,9 +437,13 @@ async function main(): Promise<void> {
       await stepHide(page)
       await stepLog(page, log)
       await stepHandInFactions(page, log)
+      await stepKillEvidence(page, log)
       await stepGateName(page)
       await stepFocusBlock(page)
       await stepNote(page)
+      await stepWikiGuide(page)
+      await stepShownName(page)
+      await stepScrollSpell(page)
       await stepFold(page)
       await shootNarrow(first.app, page)
       await stepNotInGame(page)
@@ -421,6 +451,8 @@ async function main(): Promise<void> {
       // last: it sets the page's viewport to the default window size (questPlanTidySteps.mts)
       await stepPlanTidy(page)
       await stepNextHover(page)
+      // last: it leaves "One step per source" on for the relaunch (questYieldSplitSteps.mts)
+      await stepYieldSplit(page)
       if (failures.length) await dumpArtifacts(page, 'quests-FAIL')
     } finally {
       await first.close()
@@ -429,6 +461,7 @@ async function main(): Promise<void> {
     try {
       page = await mainWindow(second.app)
       await stepRelaunch(page)
+      await stepYieldSplitKept(page)
       if (failures.length) await dumpArtifacts(page, 'quests-FAIL-relaunch')
     } finally {
       await second.close()

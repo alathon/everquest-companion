@@ -82,8 +82,11 @@ handle, worktree and branch removed.
 
 - Tell the owner: pages changed, what changed (data-diff), the request count, and the merged
   commit. Push with the next work or with `--push`.
-- Once the data and the quest pack (`npm run build:quest-pack`) are built: then run the
-  quest-review skill (optional for a release).
+- Then, after every delta, the quest review of the new and changed quest pages (owner, 2026-12-05:
+  "we need to ai review any new quests that come in or changes to quest pages"): the quest-review
+  skill on a work branch off the merged `main_community` (the script already built the quest pack).
+  A page with no stored review or a moved revision goes to a reader on its own (`pageChanged`).
+  If it cannot run, a release still ships: a changed page shows its rule-read version.
 - Then the two tradeskill guides (owner, 2026-11-20; Google, not the wiki: 13 requests, about
   25 s, no wiki ledger line): in a work tree off the merged `main_community`,
   `npx tsx scripts/community/guides-pull.mts` (DATA_REFRESH.md, "The two tradeskill guides").

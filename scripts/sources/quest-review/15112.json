@@ -246,7 +246,10 @@
     "wikiFix": "Give one coin cost per NPC (5 platinum or 50 gold) and name the rod in the reward line."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: the steps both sides have stand in a different order"
+  ],
   "rulesHash": "68eb961ef87f",
   "signals": [
     "getNeverHandedIn"

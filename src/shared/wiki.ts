@@ -12,6 +12,9 @@
 // `<a target="_blank">` and main's `setWindowOpenHandler` turns that into `shell.openExternal`
 // + `{action:'deny'}` (index.ts — both the main window and each overlay window).
 
+/** The wiki's front page (a link to the site itself: the Quests tab's foot, owner 2026-12-05). */
+export const EQLWIKI_HOME = 'https://eqlwiki.com/'
+
 /** Absolute URL for a wiki page title (spaces → underscores). Empty title ⇒ undefined. */
 export function wikiPageUrl(title: string | undefined | null): string | undefined {
   const t = (title ?? '').trim()
@@ -54,3 +57,31 @@ export function questWikiUrl(use: {
   }
   return wikiPageUrl(use.page ?? use.quest)
 }
+
+/** The page's edit history: who wrote it (a wiki text's "contributors" credit links here). */
+export function wikiHistoryUrl(title: string | undefined | null): string | undefined {
+  const t = (title ?? '').trim()
+  if (!t) return undefined
+  // `'` encoded too: a URL's query keeps it encoded (WHATWG), so the link reads as main's allowlist hands it on
+  return `https://eqlwiki.com/index.php?title=${encodeURIComponent(t.replace(/ /g, '_')).replace(/'/g, '%27')}&action=history`
+}
+
+/** One revision of a page, as it read then (the text the app shows is that revision's). */
+export function wikiRevisionUrl(rev: number | undefined | null): string | undefined {
+  return rev === undefined || rev === null || !Number.isInteger(rev) || rev <= 0 ? undefined : `https://eqlwiki.com/index.php?oldid=${String(rev)}`
+}
+
+/**
+ * The licence of the wiki's text, as its About page states it (EQLWiki:About, rev 158969, read
+ * 2026-12-05): "all original text on EQL Wiki is licensed under Creative Commons Attribution–ShareAlike
+ * 4.0 International License (CC BY‑SA 4.0) ... reused under the same license with credit and
+ * attribution ... keep your reuse under CC BY‑SA 4.0 and credit EverQuest Legends Wiki". `deed` is on
+ * main's link allowlist (security.ts), scoped to that one licence.
+ */
+export const EQLWIKI_TEXT_LICENCE = {
+  short: 'CC BY-SA 4.0',
+  name: 'Creative Commons Attribution-ShareAlike 4.0 International',
+  deed: 'https://creativecommons.org/licenses/by-sa/4.0/',
+  credit: 'EverQuest Legends Wiki',
+  about: 'https://eqlwiki.com/EQLWiki:About'
+} as const

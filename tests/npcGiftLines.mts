@@ -2,7 +2,8 @@
 // renamed `Primitive`. Kept here, not as a `tests/fixtures/*.log`: the shared scrub (src/shared/logScrub.ts)
 // drops every quoted line whole, NPC speech too, and a dropped line is never rewritten, so a scrubbed
 // fixture would hold none of them. Only NPCs speak below and the `You say` lines are the player's own
-// keywords: no other player's words or name. Read by tests/gapNpcGifts.test.mts and the npc-gifts e2e.
+// keywords: no other player's words or name. Read by tests/gapNpcGifts.test.mts (the npc-gifts e2e appends
+// a visit of the same shape with an invented book).
 
 /** Librarian Kesler, Paineel, 2026-12-04: four topics, four books, no give line; a merchant's offers a minute on. */
 export const KESLER_LINES = [

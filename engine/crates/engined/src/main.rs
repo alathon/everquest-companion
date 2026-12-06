@@ -53,6 +53,12 @@ mod spell_search;
 /// file, the laziness and the once-ness.
 mod spells;
 mod state;
+/// The journal beside each state file: its lines, records and replay.
+mod state_journal;
+/// What each state file on the disk holds, and what changed since: the records a write beat sends.
+mod state_track;
+/// The thread that writes the state files, so the ingest thread never waits for the disk.
+mod state_writer;
 /// Pure mappings between the wire's generated shapes and this engine's own vocabulary.
 mod translate;
 mod views;

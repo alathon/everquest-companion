@@ -459,3 +459,26 @@ test('loot frames: the archive leaving the merge is not an append, whatever the 
   assert.equal(second.from, 0)
   assert.deepEqual(second.rows, same)
 })
+
+test('read path: live loot before the first zone line takes the zone the archive ended in, once per context (2026-12-05)', () => {
+  const progression = (zoneName: string[]) => ({
+    expTs: [], expPct: [], expFlag: [], killTs: [], killZone: [], killCredit: [], witnessTs: [], recentKills: [], lootTs: [],
+    zoneStart: zoneName.map((_, i) => 10 + i), zoneEnd: zoneName.map(() => 0), zoneName, offlineStart: [], offlineEnd: [], offlineCamped: [],
+    levelTs: [], levelValue: [], aaGainTs: [], aaGainAmount: [], lastTs: 0, windowStart: 0, dropped: 0
+  })
+  const sealed = segment({
+    modules: { loot: { seq: 9, state: [{ ts: 1, item: 'old', zone: 'Guk' }] }, progression: { seq: 9, state: progression(['Guk', 'Befallen']) } }
+  })
+  const t = harness({ segments: [sealed] })
+  const served = [{ ts: 2, item: 'cut' }, { ts: 3, item: 'after', zone: 'Najena' }]
+  assert.deepEqual(t.h.mergeHistory('loot', 1, served), [
+    { ts: 1, item: 'old', zone: 'Guk' },
+    { ts: 2, item: 'cut', zone: 'Befallen' },
+    { ts: 3, item: 'after', zone: 'Najena' }
+  ])
+  assert.deepEqual(served[0], { ts: 2, item: 'cut' }, 'the served state is not changed')
+  // The loot frames compare rows by value: a later read carries the same zone onto the same row.
+  const next = t.h.mergeHistory('loot', 2, [...served, { ts: 4, item: 'new', zone: 'Najena' }]) as { zone?: string }[]
+  assert.equal(next[1].zone, 'Befallen')
+  assert.equal(next.length, 4)
+})

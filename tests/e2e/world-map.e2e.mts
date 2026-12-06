@@ -16,8 +16,10 @@
  * first, the default); the line settings change the route live and reset; a step opens its panel on the
  * Quests tab and "Back to Maps" returns to the World map; a zone's "Zone map" jumps to the Zone view and
  * "World map" comes back; the search and the Filters popover narrow the bubbles, stay on screen and are
- * remembered; no renderer console errors. What the route, the layout and the readers compute
- * is unit-tested (tests/worldMap*.test.mts).
+ * remembered for the session; a SECOND LAUNCH over the same userData keeps Plan quests on and opens with the
+ * search and the filters empty (owner, 2026-12-05: "on a restart of the app, it should NOT be retaining
+ * search criteria"); no renderer console errors. What the route, the layout and the readers compute
+ * is unit-tested (tests/worldMap*.test.mts; the launch reset: tests/searchReset.test.mts).
  *
  * Run: `npm run test:e2e -- world-map`. Set `EQ_E2E_SHOTS=<folder>` for a capture of each style.
  */
@@ -25,11 +27,12 @@ import { copyFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, dumpArtifacts, failures, note, reportRun, settle } from './appHarness.mjs'
-import { mainWindow } from './appWindow.mjs'
+import { mainWindow, makeUserData, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture } from './logFixture.mjs'
 import { openQuest } from './questsSteps.mjs'
 
 const QUEST = 'The Fiery Avenger'
+const PARKED_SEARCH = 'warrens'
 const sel = (id: string): string => `[data-testid="${id}"]`
 const count = (page: Page, s: string): Promise<number> => page.evaluate((x) => document.querySelectorAll(x).length, s)
 const attr = (page: Page, s: string, a: string): Promise<string | null> => page.evaluate(([x, n]) => document.querySelector(x)?.getAttribute(n) ?? null, [s, a] as const)
@@ -290,6 +293,33 @@ async function stepPlanToggle(page: Page): Promise<void> {
   check('Plan quests on brings the bubbles back and is remembered', back === before && kept, `${String(before)} -> ${String(back)}`)
 }
 
+/** Leaves a search and a filter on, with Plan quests on, for the second launch to drop. */
+async function stepParkSearch(page: Page): Promise<boolean> {
+  await page.click(sel('nav-maps'), { timeout: 30_000 })
+  await page.waitForSelector(sel('world-search'), { timeout: 30_000 })
+  if ((await attr(page, sel('world-layer-plan'), 'aria-pressed')) !== 'true') await page.click(sel('world-layer-plan'))
+  await page.fill(sel('world-search'), PARKED_SEARCH)
+  await page.click(sel('world-filters'))
+  await page.waitForSelector(sel('world-filter-panel'), { timeout: 10_000 })
+  await page.click(sel('world-filter-ready'))
+  await page.keyboard.press('Escape')
+  const parked = await settle(() => page.evaluate(() => localStorage.getItem('eq.maps.world') ?? ''), (t) => t.includes('"ready":true') && t.includes('"plan":true'), { timeoutMs: 10_000 })
+  return check('a search and Ready now only are left on, Plan quests on, for the relaunch', parked.includes(PARKED_SEARCH) && parked.includes('"ready":true') && parked.includes('"plan":true'), parked)
+}
+
+/** The second launch: Plan quests is still on; the search box and the filters start empty. */
+async function stepRelaunched(page: Page): Promise<void> {
+  await page.click(sel('nav-maps'), { timeout: 30_000 })
+  await page.waitForSelector(sel('world-search'), { timeout: 60_000 })
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('eq.maps.world') ?? '{}') as { plan?: boolean; filter?: { q?: string; ready?: boolean } })
+  check('a restart keeps Plan quests on', stored.plan === true && (await attr(page, sel('world-layer-plan'), 'aria-pressed')) === 'true', JSON.stringify(stored))
+  const box = await page.inputValue(sel('world-search'))
+  // the launch takes the filter out; a later write of the map's choices may store the empty one back
+  const empty = stored.filter === undefined || (stored.filter.q === '' && stored.filter.ready !== true)
+  check('a restart opens the World map with an empty search box and no filter', box === '' && empty, `box="${box}" filter=${JSON.stringify(stored.filter)}`)
+  check('…and no filter note', (await count(page, sel('world-filter-note'))) === 0)
+}
+
 async function stepStepDoor(page: Page): Promise<void> {
   const key = await attr(page, sel('world-step'), 'data-key')
   if (key === null) {
@@ -330,13 +360,29 @@ async function stepZoneJump(page: Page, routed: boolean): Promise<void> {
   check('World map returns from the Zone view', world)
 }
 
+/** The second launch over the first one's userData. */
+async function relaunch(log: Parameters<typeof launchOnFixture>[0], userData: string): Promise<void> {
+  const second = await launchOnFixture(log, { userData })
+  try {
+    const page = await mainWindow(second.app)
+    await page.waitForSelector(sel('nav-overview'), { timeout: 60_000 })
+    await stepRelaunched(page)
+    if (failures.length) await dumpArtifacts(page, 'world-map-relaunch-FAIL')
+  } finally {
+    await second.close()
+  }
+}
+
 async function main(): Promise<void> {
   buildIfStale()
   const log = stageFixture('e2e-maps.log', { maps: true })
   // the owner's bind of Nov 28 (tests/fixtures/bind-point.log), after the fixture's last line, then back where it ends
   log.appendAt(new Date(2026, 7, 5, 20, 53, 30), "You have entered Dagnor's Cauldron.", 'You feel yourself bind to the area.', 'You have entered The Southern Desert of Ro.')
-  const { app, close } = await launchOnFixture(log)
+  // two launches over one userData dir: the second proves what a restart keeps and what it drops
+  const userData = makeUserData()
+  const { app, close } = await launchOnFixture(log, { userData })
   let page: Page | null = null
+  let parked = false
   try {
     page = await mainWindow(app)
     const errors: string[] = []
@@ -361,11 +407,17 @@ async function main(): Promise<void> {
       await stepPlanToggle(page)
       await stepStepDoor(page)
       await stepZoneJump(page, routed)
+      parked = await stepParkSearch(page)
     }
     check('no renderer console errors', errors.length === 0, errors.slice(0, 3).join(' | '))
     if (failures.length) await dumpArtifacts(page, 'world-map-FAIL')
   } finally {
     await close()
+  }
+  try {
+    if (parked) await relaunch(log, userData)
+  } finally {
+    await removeUserData(userData)
     await log.dispose()
   }
   reportRun()

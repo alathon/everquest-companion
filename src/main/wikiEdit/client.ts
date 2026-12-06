@@ -26,10 +26,15 @@ export interface EditAccount {
   rights: string[]
 }
 
-/** One edit: a new page (`createonly`) or an update pinned to the revision the player reviewed. */
+/** One edit: a new page (`createonly`) or an update pinned to the revision the player reviewed.
+ *  An update sends `baserevid` + `starttimestamp`, as the wiki's API_Documentation says, and never
+ *  `basetimestamp`: with it MediaWiki ignores a conflict with the same account's own later edit
+ *  (its paraminfo: "Self-conflicts are ignored"; ApiEditPage sets no edit time when baserevid is
+ *  given, "Otherwise, conflicts would be ignored"), so a page the player changed in the browser
+ *  after the review would lose that change to the reviewed text. */
 export type EditRequest =
   | { kind: 'create'; title: string; text: string; summary: string }
-  | { kind: 'update'; title: string; text: string; summary: string; baserevid: number; basetimestamp: string; starttimestamp: string }
+  | { kind: 'update'; title: string; text: string; summary: string; baserevid: number; starttimestamp: string }
 
 export interface EditResult {
   revid: number
@@ -193,7 +198,7 @@ export function createEditClient(opts: EditClientOptions): EditClient {
     if (who === null) throw new WikiRefusal('assertuserfailed', 'not signed in')
     csrf ??= await token('csrf')
     const guard: Record<string, string> =
-      req.kind === 'create' ? { createonly: '1' } : { nocreate: '1', baserevid: String(req.baserevid), basetimestamp: req.basetimestamp, starttimestamp: req.starttimestamp }
+      req.kind === 'create' ? { createonly: '1' } : { nocreate: '1', baserevid: String(req.baserevid), starttimestamp: req.starttimestamp }
     const params = {
       action: 'edit',
       title: req.title,
