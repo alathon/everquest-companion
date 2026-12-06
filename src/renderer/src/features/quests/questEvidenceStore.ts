@@ -130,8 +130,9 @@ export function questEvidenceOf(x: QuestEvidenceInputs): QuestEvidence {
   })
   const trades = ledger.trades
   const inventoryInfo = progress?.inventorySource
-  // `log` and `handins` never read the dump, so a count under them is the loot history's.
-  const readsDump = countSource !== 'log' && countSource !== 'handins'
+  // `log` and `handins` never read the dump, so a count under them is the loot history's; `inventory`
+  // reads it alone (the default since 2026-12-06).
+  const readsDump = countSource === 'inventory' ? 'only' : countSource !== 'log' && countSource !== 'handins'
   const dumpAt = inventoryInfo?.generatedAt
   const handIns = kept(SLOT.handIns, [trades], () => handInsFrom(trades, itemCountKey))
   const held = kept(SLOT.held, [inventoryRows, readsDump, handIns, countSource, dumpAt, sales], () =>

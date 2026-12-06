@@ -79,6 +79,7 @@ import {
   failures,
   hoverAt,
   note,
+  pickSkyCountSource,
   reportRun,
   settleCount,
   settleStable
@@ -206,6 +207,9 @@ async function stepReady(page: Page): Promise<void> {
   if (!check('the Sky tab opens on its filter bar', await appears(page, SORT, 60_000))) {
     throw new Error('no Sky toolbar — nothing below can be asserted')
   }
+  // Both, so the export prompt (held counts default to the export only, owner 2026-12-06) does not move
+  // the rows this spec measures the cards against
+  await pickSkyCountSource(page, 'both')
   const rows = await settleCount(page, ITEM_CHIP, 1, { timeoutMs: 20_000 })
   check('…with quest rows under it, carrying required-item chips', rows > 0, `chips=${String(rows)}`)
 }

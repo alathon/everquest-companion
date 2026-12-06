@@ -250,18 +250,19 @@ function handTotals(hand: HeldHandIns | undefined): { given: Totals; sold: Total
 /**
  * Held counts from the Sky tab's reconcile rows, less the hand-ins it does not see (`heldAfterHandIns`).
  * `from` says which witness stands behind it: the inventory dump when the count source reads the
- * dump and the dump holds at least what the log does, otherwise the loot history.
+ * dump and the dump holds at least what the log does (or, `'only'`, the export alone: the default
+ * since 2026-12-06), otherwise the loot history.
  */
 export function heldFromRows(
   rows: readonly HeldRow[],
-  readsDump: boolean,
+  readsDump: boolean | 'only',
   hand?: HeldHandIns
 ): HeldOut {
   const out: HeldOut = { held: {}, heldFrom: {} }
   const h = handTotals(hand)
-  const dumpKnown = readsDump && h.dumpAt !== undefined
+  const dumpKnown = readsDump !== false && h.dumpAt !== undefined
   for (const r of rows) {
-    const from = readsDump && r.inv > 0 && r.inv >= r.log ? 'inventory' : 'loot'
+    const from = readsDump !== false && r.inv > 0 && (readsDump === 'only' || r.inv >= r.log) ? 'inventory' : 'loot'
     const net = heldAfterHandIns(r, from, { ...rowGiven(r.key, h.given, h.sold, h.dumpAt), counted: h.counted, dumpKnown })
     if (net > 0) fileHeld(out, h.fold(r.key), net, from)
   }
@@ -302,9 +303,10 @@ export interface InventoryExportInfo {
 /**
  * The export as the Quests tab says it (plan D25): its own count per item key (the reconcile rows'
  * `inv`), its date (when the game wrote it, else the file's time) and whether it saw the bank. Undefined
- * when no export is loaded, so the page can say so once.
+ * when no export is loaded, so the page can say so once. `counted` is `'only'` when the count source
+ * reads the export alone (the default since 2026-12-06).
  */
-export function inventoryExportFrom(rows: readonly Pick<HeldRow, 'key' | 'inv'>[], info: InventoryExportInfo | undefined, counted: boolean, fold?: ItemKey): QuestInventoryExport | undefined {
+export function inventoryExportFrom(rows: readonly Pick<HeldRow, 'key' | 'inv'>[], info: InventoryExportInfo | undefined, counted: boolean | 'only', fold?: ItemKey): QuestInventoryExport | undefined {
   if (info === undefined) return undefined
   const counts: Record<string, number> = {}
   for (const r of rows) {
@@ -315,7 +317,7 @@ export function inventoryExportFrom(rows: readonly Pick<HeldRow, 'key' | 'inv'>[
   const file = info.loadedAt === undefined ? Number.NaN : Date.parse(info.loadedAt)
   const at = info.generatedAt ?? (Number.isFinite(file) ? file : undefined)
   const bank = info.storagesCovered === undefined ? {} : { bank: info.storagesCovered.includes('bank') }
-  return { counted, counts, ...(at === undefined ? {} : { at }), ...bank }
+  return { counted: counted !== false, ...(counted === 'only' ? { only: true } : {}), counts, ...(at === undefined ? {} : { at }), ...bank }
 }
 
 export interface QuestEvidenceInput {

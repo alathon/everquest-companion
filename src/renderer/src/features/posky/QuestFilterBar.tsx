@@ -411,7 +411,7 @@ const DumpNotCounted = memo(function DumpNotCounted(): JSX.Element {
       // 1.2 the element's box IS the line box: flush to the edge above it, 14px tall, inside the gap.
       sx={{ color: 'text.disabled', display: 'block', lineHeight: 1.2 }}
     >
-      Inventory export loaded but not counted - switch to Both to include it.
+      Inventory export loaded but not counted - switch to Export only to count it.
     </Typography>
   )
 })

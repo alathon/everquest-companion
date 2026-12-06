@@ -29,7 +29,7 @@
  * Run: `npm run test:e2e -- sky-targets`.
  */
 import type { Page } from 'playwright-core'
-import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
+import { buildIfStale, check, countOf, dumpArtifacts, failures, pickSkyCountSource, reportRun, settle } from './appHarness.mjs'
 import { mainWindow } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
 
@@ -97,7 +97,9 @@ async function openTargets(page: Page): Promise<boolean> {
     () => true,
     () => false
   )
-  return check('the Targets tab opens onto its own pane', shown)
+  if (!check('the Targets tab opens onto its own pane', shown)) return false
+  // list mechanics over log loot: Both, still offered (held counts default to the export only, owner 2026-12-06)
+  return pickSkyCountSource(page, 'both')
 }
 
 /** Rows, the derived statement, and the one agreement that matters: label count = row count. */

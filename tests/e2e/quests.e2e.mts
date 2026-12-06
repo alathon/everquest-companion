@@ -33,7 +33,7 @@ import { join } from 'node:path'
 import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { makeUserData, mainWindow, removeUserData } from './appWindow.mjs'
-import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
+import { launchOnFixture, stageFixture, writeInventoryItems, type FixtureLog } from './logFixture.mjs'
 import { NODE, QUEST, SEARCH, nodeSel, openQuest, shoot, stepCraftLink, stepFold, stepHideCarries, stepNextInChain, stepNotInGame, stepNote, stepQuestFirstNode, stepRowPlan, stepZoneChip, stepZoneChipUnknown } from './questsSteps.mjs'
 import { stepPlanTidy } from './questPlanTidySteps.mjs'
 import { stepNextHover } from './questNextHoverSteps.mjs'
@@ -120,11 +120,28 @@ async function stepTick(page: Page): Promise<void> {
   check('the hand tick survives leaving the tab and coming back', after === 'done', String(after))
 }
 
+const HELD_EXPORT = '[data-testid="quest-held-export"]'
+const exportNotice = (page: Page): Promise<string | null> => page.evaluate((s) => document.querySelector(s)?.getAttribute('data-state') ?? null, HELD_EXPORT)
+
+/** Held items come from the export only (owner, 2026-12-06): the loot line alone leaves the node unheld and the
+ *  page asks for the export; the export holding the item marks it held. */
 async function stepLog(page: Page, log: FixtureLog): Promise<void> {
   const before = await stateOf(page, LOOT_KEY)
+  const none = await settle(() => exportNotice(page), (s) => s === 'none', { timeoutMs: 15_000 })
+  check('with no export the quest page asks for /outputfile inventory', none === 'none', String(none))
+  await shoot(page, 'held-export-none', HELD_EXPORT)
   log.append(LOOT_LINE)
+  // the loot has arrived once the step's From your log names Xicotl's corpse
+  await page.click(nodeSel(LOOT_KEY))
+  await page.waitForSelector('[data-testid="quest-node-panel"]', { timeout: 10_000 })
+  const said = await settle(() => page.evaluate(() => document.querySelector('[data-testid="quest-node-log"]')?.textContent ?? ''), (t) => t.includes('Xicotl'), { timeoutMs: 30_000 })
+  await page.keyboard.press('Escape')
+  check('a looted item line alone does not mark its node held (held comes from the export)', said.includes('not in your inventory export') && (await stateOf(page, LOOT_KEY)) !== 'held', said)
+  writeInventoryItems(log.installDir, ['Glowing Sword Hilt'])
   const after = await settle(() => stateOf(page, LOOT_KEY), (s) => s === 'held', { timeoutMs: 30_000 })
-  check('a looted item line from the log marks its node held', before !== 'held' && after === 'held', `${String(before)} -> ${String(after)}`)
+  check('the export holding it marks its node held', before !== 'held' && after === 'held', `${String(before)} -> ${String(after)}`)
+  const fresh = await settle(() => page.evaluate(() => document.querySelector('[data-testid="quest-held-export-fresh"]') !== null), (f) => f, { timeoutMs: 15_000 })
+  check('…and the warning gives way to the quiet line with the export\'s age', fresh && (await exportNotice(page)) === null)
   await page.mouse.move(0, 0)
   await shoot(page, process.env.EQ_E2E_SHOT_TAG === undefined ? 'finished-nodes' : `finished-nodes-${process.env.EQ_E2E_SHOT_TAG}`, '[data-testid="quest-graph"]')
 }

@@ -3,7 +3,8 @@
  * Torrid Corruptor 8/17: "am i not thinking, is it obvious what i need to do next from this?").
  *
  * The state he was in, rebuilt on a throwaway profile: The Torrid Corruptor in the plan, Dark Reaver,
- * Burning Soul of the Pious, Burning Soul of the Virtuous and SoulFire held (looted in the fixture log),
+ * Burning Soul of the Pious, Burning Soul of the Virtuous and SoulFire held (looted in the fixture log and in the
+ * inventory export: held counts come from the export only since 2026-12-06),
  * Ready off (every open step shown). What it checks, only what the real app can show (the pick, the
  * counts and the read fold are unit-tested in tests/questsOverlayNext.test.mts):
  *   - one highlighted Next step at the top, the first step doable now, its zone and what is in hand;
@@ -21,7 +22,7 @@ import { join } from 'node:path'
 import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { mainWindow, overlayWindow } from './appWindow.mjs'
-import { launchOnFixture, type FixtureLog } from './logFixture.mjs'
+import { launchOnFixture, writeInventoryItems, type FixtureLog } from './logFixture.mjs'
 
 const QUEST = 'The Torrid Corruptor'
 const OVERLAY = '[data-testid="quest-overlay"]'
@@ -146,6 +147,8 @@ async function main(): Promise<void> {
       "--You have looted a Burning Soul of the Virtuous from Inte Akera's corpse.--",
       "--You have looted a SoulFire from a ghoul cavalier's corpse.--"
     )
+    // held items come from the export only (owner, 2026-12-06): the player exports what he looted
+    writeInventoryItems(log.installDir, ['Dark Reaver', 'Burning Soul of the Pious', 'Burning Soul of the Virtuous', 'SoulFire'])
     await page.evaluate(() => (window as unknown as { eq: Bridge }).eq.toggleOverlay('quests'))
     const overlay = await overlayWindow(app, 'quests')
     if (check('the Overlay menu opens a ?kind=quests window', overlay !== null) && overlay !== null) {

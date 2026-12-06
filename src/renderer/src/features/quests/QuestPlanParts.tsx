@@ -6,12 +6,18 @@
 // can we clean this up somehow?"): the Next / Then cards and the graph come up near the top.
 
 import { questGoneMark, type QuestGoneMark } from '@shared/quests/questBrowse'
-import type { JSX } from 'react'
+import { type JSX, useMemo } from 'react'
 import { Box, IconButton, Stack, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import type { QuestConflict, QuestPlanStats, QuestStillToGetRow } from '@shared/quests/questPlan'
 import type { QuestEvidence } from '@shared/quests/types'
-import { questExportLine } from '@shared/quests/questHeld'
+import { questExportLine, questLootedSince } from '@shared/quests/questHeld'
+import { questCountKey } from '@shared/quests/questEvidence'
+import type { LootSnap } from '@shared/types'
+import HeldExportNotice from '../../components/HeldExportNotice'
+import { useModule } from '../../lib/useModule'
+import { useHeldProgress } from '../posky/progressStore'
+import { useCountSource } from '../posky/useCountSource'
 import { questOrderFold } from '@shared/quests/questPlanFold'
 import type { QuestTabData } from './questData'
 import { planColor, type QuestColors } from './questColors'
@@ -194,6 +200,26 @@ export function QuestStillToGet({ rows, plan, data, colors, onOpenItem, title = 
       )}
     </Box>
   )
+}
+
+const NO_LOOT: LootSnap = []
+
+/**
+ * The prompt to run `/outputfile inventory` above a quest's steps (owner, 2026-12-06: held items count
+ * from the export only). Under the export-only count source, and only where the quest needs items: no
+ * export loaded, or items it still needs that the log shows looted after the export (they count once
+ * the player exports again); else the quiet line with the export's age.
+ */
+export function QuestHeldExportNotice({ rows }: { rows: readonly QuestStillToGetRow[] }): JSX.Element | null {
+  const ev = useQuestStepView().evidence
+  const countSource = useCountSource()
+  const loot = useModule<LootSnap>('loot') ?? NO_LOOT
+  const [progress] = useHeldProgress()
+  const at = ev.inventory?.at
+  const lootedSince = useMemo(() => questLootedSince(rows, loot, at, questCountKey), [rows, loot, at])
+  if (countSource !== 'inventory' || rows.length === 0) return null
+  const loadedAt = ev.inventory === undefined ? null : (progress?.inventorySource?.readAt ?? ev.inventory.at ?? null)
+  return <HeldExportNotice loadedAt={loadedAt} lootedSince={lootedSince} testId="quest-held-export" />
 }
 
 /** "Also mentioned": items the page names but no step asks for. */

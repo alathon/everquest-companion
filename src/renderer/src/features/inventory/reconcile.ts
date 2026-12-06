@@ -3,6 +3,7 @@ import type { TurnInInstants } from '@shared/questTurnIns'
 import { itemCountKey } from '../../lib/itemName'
 import { questKey } from '../posky/keys'
 import type { LogOnlyCounts } from '../posky/heldCounts'
+import { isDumpBlindItem } from '../posky/dumpBlindItems'
 
 export interface InventoryRow {
   key: string
@@ -207,6 +208,12 @@ interface Witnesses {
   invSince: number
   /** the `handins` net, set only under that source with the fold supplied */
   logOnly: number | undefined
+  /**
+   * The item sits where no export can see it (a currency-tab Wind Rune, `isDumpBlindItem`). Under
+   * `inventory` such a row counts as under `both` (the log answers, since the export would read 0
+   * forever: 2026-12-06), so a rune a test fixture puts in a dump still reads the dump's arithmetic.
+   */
+  blind: boolean
   /** the dump-anchored baseline, present only under `rebaseline` with an instant to anchor to */
   rebaseline?: { base: number; consumed: number }
   /** the hand-stated baseline, present only where the user has stated this item's count */
@@ -343,7 +350,8 @@ function witnessBase(w: Witnesses, countSource: CountSource): number {
   // `handins` starts where `log` does; its hand-overs are the row's `consumed`.
   if (countSource === 'log' || countSource === 'handins') return w.log
   const dump = dumpBase(w)
-  if (countSource === 'inventory') return dump
+  // export only (the default since 2026-12-06); a currency-tab item no export holds counts as `both`
+  if (countSource === 'inventory' && !w.blind) return dump
   if (countSource === 'rebaseline' && w.rebaseline) return w.rebaseline.base
   return Math.max(w.log, dump)
 }
@@ -593,7 +601,7 @@ function witnessNet(w: Witnesses, countSource: CountSource): number {
     return Math.max(0, w.rebaseline.base - w.rebaseline.consumed)
   }
   const dump = dumpNet(w)
-  if (countSource === 'inventory') return dump
+  if (countSource === 'inventory' && !w.blind) return dump
   return Math.max(dump, fromLog)
 }
 
@@ -610,8 +618,8 @@ function witnessNet(w: Witnesses, countSource: CountSource): number {
  * involved.
  */
 function dumpAnsweredRow(w: Witnesses, countSource: CountSource): boolean {
-  if (countSource === 'inventory') return true
-  if (countSource !== 'both') return false
+  if (countSource === 'inventory' && !w.blind) return true
+  if (countSource !== 'both' && countSource !== 'inventory') return false
   return dumpBase(w) >= w.log && dumpNet(w) >= Math.max(0, w.log - w.consumed)
 }
 
@@ -681,16 +689,23 @@ function logOnlyNet(k: string, fold: LogOnlyCounts | null): number | undefined {
   return fold ? (fold.held[k] ?? 0) : undefined
 }
 
+/** The post-dump loot one row earns: under `inventory` only a currency-tab row (it counts as `both` there). */
+function invSinceFor(k: string, blind: boolean, x: RowInputs): number {
+  return blind || x.countSource !== 'inventory' ? (x.lootSinceDump[k] ?? 0) : 0
+}
+
 /** Gather one key's witnesses, building only the windows that actually apply to it. */
 function witnessesFor(k: string, x: RowInputs): Witnesses {
+  const blind = isDumpBlindItem(x.nameByKey[k] ?? k)
   const w: Witnesses = {
     log: x.log[k] ?? 0,
     inv: x.invByKey[k] ?? 0,
     consumed: x.all.consumed[k] ?? 0,
     invDestroyed: x.destroyedSinceDump[k] ?? 0,
     invConsumed: x.dumpWindow?.consumed[k] ?? 0,
-    invSince: x.lootSinceDump[k] ?? 0,
-    logOnly: logOnlyNet(k, x.logOnly)
+    invSince: invSinceFor(k, blind, x),
+    logOnly: logOnlyNet(k, x.logOnly),
+    blind
   }
   if (x.rebaseline) {
     w.rebaseline = {
@@ -831,7 +846,7 @@ function dumpAnchored(input: ReconcileInput, quests: PoskyQuest[], windowed: (at
     // means "as dumped" and says so on its label, `rebaseline` carries the same loot inside its own
     // baseline, and `log` never opens the file. An undatable dump is no window at all, exactly as
     // for the two discounts.
-    lootSinceDump: input.countSource === 'both' && dumpAt !== null ? since : {}
+    lootSinceDump: (input.countSource === 'both' || input.countSource === 'inventory') && dumpAt !== null ? since : {}
   }
 }
 
