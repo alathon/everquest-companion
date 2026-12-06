@@ -16,23 +16,22 @@
 // one control that CAN answer: the per-item hand statement (JOS-186's pencil), which is already the
 // app's standing answer for an acquisition no witness saw.
 //
-// THE PREDICATE IS `isCurrencyItem`, borrowed rather than re-spelled. sharedItems.ts has matched
-// the currency prefix since Task #44 for the contention map, and a second copy of "what counts as
-// currency" is exactly the kind of drift that outlives whoever wrote it.
+// THE PREDICATE IS `isCurrencyWindowItem` (shared/currencyLedger.ts) since 2026-12-06, the currency ledger's own:
+// Wind Runes, Motes and Fragments of Potential. It was `isCurrencyItem` (sharedItems.ts, Wind Runes only), which
+// still answers the contention map's different question.
 
-import { isCurrencyItem } from './sharedItems'
+import { isCurrencyWindowItem } from '../../../../shared/currencyLedger'
 
 /**
  * Is this quest item one the inventory dump structurally cannot report?
  *
- * Today that is precisely the currency tab, i.e. the Wind Runes, on the same normalized-prefix
- * match the shared-items map uses. Kept as its own named question rather than as a bare call to
- * `isCurrencyItem` because the two ask different things of the same predicate: that one asks "does
- * this item carry a contention signal", this one asks "can the export see it", and the day a second
- * dump-blind storage turns up they stop agreeing.
+ * Precisely the currency window: Wind Runes, Motes and Fragments of Potential (the day a second dump-blind
+ * storage turned up, 2026-12-06, the motes, this stopped agreeing with the contention map's `isCurrencyItem`).
  */
 export function isDumpBlindItem(name: string): boolean {
-  return isCurrencyItem(name)
+  // the currency window: Wind Runes, and since 2026-12-06 Motes and Fragments of Potential too (the currency
+  // ledger counts all three, shared/currencyLedger.ts)
+  return isCurrencyWindowItem(name)
 }
 
 /**
