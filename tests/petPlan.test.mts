@@ -292,16 +292,22 @@ test('slots: 4 plus MAG 3, BST 3, NEC 2, ENC/DRU/SHM 1, SHD none, at most 12', (
   assert.equal(petSlotCount(['SHD'] as never[]), 4)
 })
 
-test('pet level: the spell pet level plus rank, capped at the level cap only (Frenzied Spirit X at 50 is 46, as the Pet window showed)', () => {
+test("pet level: the spell's pet level plus one per rank, never above the player's current level (owner, 2026-12-06)", () => {
+  // "my pet goes from 36 -> 46, but Malkil's stops at 50"
   assert.equal(tier.spell, 'Frenzied Spirit')
   assert.equal(petLevelOf(tier, petRankOf(10), 50), 46)
-  assert.equal(petLevelOf(tier, 10, 40), 40, 'the cap given')
+  assert.equal(petLevelOf(tier, 10, null), 46, 'no level known: no cap')
   assert.equal(petRankOf(undefined), 0)
-  // Owner, 2026-12-06: your level only picks the spell; the pet's level is the spell's.
-  assert.equal(petSetup(['shm'], ['WAR', 'MNK', 'SHM'] as never[], 45, () => 10).pets[0].level, 46, 'a loadout read at 45 still has a 46 pet')
-  const air = petFamily('magAir')!
-  assert.equal(petSetup(['magAir'], ['MAG'] as never[], 50, { rankOf: () => undefined, casts: [{ name: 'Greater Conjuration: Air X', ts: 1 }] }).pets[0].level, 50, '41 + 10 stops at the level cap, 50')
-  assert.equal(air.tiers.at(-1)?.petLevel, 41)
+  const fsx = { rankOf: (): undefined => undefined, casts: [{ name: 'Frenzied Spirit X', ts: 1 }] }
+  assert.equal(petSetup(['shm'], ['WAR', 'MNK', 'SHM'] as never[], 50, fsx).pets[0].level, 46, 'Frenzied Spirit X at 50: 36 + 10')
+  const gcx = { rankOf: (): undefined => undefined, casts: [{ name: 'Greater Conjuration: Air X', ts: 1 }] }
+  assert.equal(petFamily('magAir')!.tiers.at(-1)?.petLevel, 41)
+  assert.equal(petSetup(['magAir'], ['MAG'] as never[], 50, gcx).pets[0].level, 50, "Malkil's Greater Conjuration X: 41 + 10 stops at his 50")
+  assert.equal(petSetup(['magAir'], ['MAG'] as never[], 55, gcx).pets[0].level, 51, 'the game level cap is no cap of its own: at 55 the pet is 51')
+  // A low-level player caps a high-rank pet: Elementaling: Air X (pet 9 + 10) at level 8 is an 8.
+  assert.equal(petSetup(['magAir'], ['MAG'] as never[], 8, () => 10).pets[0].level, 8)
+  const kin = { rankOf: (): undefined => undefined, casts: [{ name: 'Elementalkin: Air X', ts: 1 }] }
+  assert.equal(petSetup(['magAir'], ['MAG'] as never[], 6, kin).pets[0].level, 6, 'Elementalkin: Air X (5 + 10) summoned at 6')
 })
 
 test('place text and the storage search', () => {

@@ -5,7 +5,6 @@
 
 import type { ClassAbbr, ComboSnap } from '../classCombo'
 import type { PetGearRead, PetSpellCast } from '../characterTypes'
-import { levelCapNow } from '../eraScope'
 import { MAX_PETS, PET_CLEAVE_PER_SWING, PET_FAMILIES, newestPetCasts, petBaseHit, petCleave, petDualWield, petFamily, petLevelOf, petRankOf, petTierAt, type PetFamily, type PetFamilyId, type PetTier } from './petFacts'
 import type { PetScoreContext } from './petScore'
 import type { PetWearRule } from './petPlan'
@@ -90,28 +89,29 @@ export interface PetSpellsSeen {
  * the tier and rank of your newest summon of it, because the log's level is the loadout's LOWEST
  * class and says nothing of the pet class's (a shaman at 50 with another class at 23 read as a level
  * 23 Companion Spirit, not Frenzied Spirit X). Its level is the spell's pet level plus its rank, up
- * to the game's level cap only: your level picks which spell you can cast and nothing else (owner,
- * 2026-12-06; petFacts `petLevelOf`). Cleave is the pet kind's measured rate, and the off hand the
- * guide's Dual Wield % unless `seen.measuredDw` asks for the logs' measure.
+ * to your current level (`level`, the newest ding or /who; owner, 2026-12-06, petFacts `petLevelOf`).
+ * A summon's cap is never below the level its spell is cast at: the class that cast it is at least
+ * that high, whatever lower class the log states. Cleave is the pet kind's measured rate, and the off
+ * hand the guide's Dual Wield % unless `seen.measuredDw` asks for the logs' measure.
  */
 export function petSetup(ids: readonly PetFamilyId[], mine: readonly ClassAbbr[], level: number | null, seen: PetSpellsSeen | PetSpellsSeen['rankOf']): PetSetup {
   const { rankOf, casts = [], measuredDw = false } = typeof seen === 'function' ? { rankOf: seen } : seen
   const pets: PetRun[] = []
   const summoned = newestPetCasts(casts, mine)
-  const cap = levelCapNow()
   for (const id of ids) {
     const family = petFamily(id)
     if (family === undefined) continue
     const cast = summoned.get(family.id)
     if (cast !== undefined) {
       const rank = petRankOf(cast.rank)
+      const cap = level === null ? null : Math.max(level, cast.tier.at)
       pets.push({ family, tier: cast.tier, rank, rankSeen: true, level: petLevelOf(cast.tier, rank, cap), castAt: cast.ts })
       continue
     }
     const tier = petTierAt(family, level)
     const seen = rankOf(tier.spell)
     const rank = petRankOf(seen)
-    pets.push({ family, tier, rank, rankSeen: seen !== undefined, level: petLevelOf(tier, rank, cap) })
+    pets.push({ family, tier, rank, rankSeen: seen !== undefined, level: petLevelOf(tier, rank, level) })
   }
   const n = Math.max(1, pets.length)
   const ctx: PetScoreContext = {
