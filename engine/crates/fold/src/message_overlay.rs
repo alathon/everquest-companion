@@ -32,6 +32,7 @@
 //! codepoint order, so the comparator is the language's.
 
 use crate::jsmap::JsMap;
+use crate::landing_owners::landing_may_be;
 use crate::spell_facts::{message_matches_other_suffix, never_a_spell_message, SpellFacts};
 use eqlog::names::spell_canon_key;
 use serde::{Deserialize, Serialize};
@@ -310,6 +311,20 @@ impl MessageOverlayMiner {
     /// one). True when a count moved, which is the only thing that can change a served verdict;
     /// `updatedAt` is read live by `build`, so it needs no announcement of its own.
     pub fn observe_message(&mut self, text: &str, ts: i64, role: &'static str) -> bool {
+        self.observe_line(text, ts, role, &[] as &[String])
+    }
+
+    /// [`MessageOverlayMiner::observe_message`] for a line the parser matched to catalog spells
+    /// (`catalog`, the event's candidates): it is the anchored cast's only when one of them is that
+    /// cast's spell ([`landing_may_be`], the landing gate's join), so a group-mate's `<mob> is rent
+    /// by a savage maw.` beside your nuke is never filed under the nuke.
+    pub fn observe_line<S: AsRef<str>>(
+        &mut self,
+        text: &str,
+        ts: i64,
+        role: &'static str,
+        catalog: &[S],
+    ) -> bool {
         self.expire(ts);
         if ts > self.last_observed_ts {
             self.last_observed_ts = ts;
@@ -322,6 +337,9 @@ impl MessageOverlayMiner {
             return false;
         }
         let cast = self.recent_casts.last().expect("non-empty");
+        if !landing_may_be(catalog, &cast.spell_display) {
+            return false;
+        }
         let (cast_key, cast_display) = (cast.spell_key.clone(), cast.spell_display.clone());
         let current = self.current.clone();
         let into = self.bucket(&current);
@@ -412,11 +430,25 @@ impl MessageOverlayMiner {
     /// A line that is never a spell message ([`never_a_spell_message`]) is left out here rather than
     /// dropped from its bucket: the committed baseline and saved buckets mined before 2026-12-05
     /// still hold some, and a bucket is only ever replaced whole (the state writer's premise).
+    ///
+    /// So is a count filed under a spell the catalog does not name for a line it names for others
+    /// (2026-12-06, [`landing_may_be`] over [`SpellFacts::message_owners`]): the rule the intake
+    /// applies to an event, here for the saved buckets and the baseline mined before it.
     fn aggregate(&self) -> Vec<MessageRecord> {
         let mut out: JsMap<MessageRecord> = JsMap::new();
         for bucket in self.sources.values() {
             for rec in bucket.values() {
                 if never_a_spell_message(&rec.text) {
+                    continue;
+                }
+                let owners = self.facts.message_owners(&rec.text, rec.role);
+                let counts: Vec<(String, i64)> = rec
+                    .by_spell
+                    .values()
+                    .filter(|s| landing_may_be(&owners, &s.display))
+                    .map(|s| (s.display.clone(), s.count))
+                    .collect();
+                if counts.is_empty() {
                     continue;
                 }
                 if !out.contains_key(&rec.text) {
@@ -430,11 +462,6 @@ impl MessageOverlayMiner {
                     );
                 }
                 let agg = out.get_mut(&rec.text).expect("just inserted");
-                let counts: Vec<(String, i64)> = rec
-                    .by_spell
-                    .values()
-                    .map(|s| (s.display.clone(), s.count))
-                    .collect();
                 add_counts(agg, &counts);
             }
         }
