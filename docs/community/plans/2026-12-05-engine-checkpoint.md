@@ -1,7 +1,8 @@
 # Engine checkpoint: resume the log read instead of reading the whole log at every launch (2026-12-05)
 
-Status 2026-12-05: plan only, nothing built. Measured on a copy of the owner's live log (deleted
-after). Rules first: `docs/community/RULES.md`, then `agent/INDEX.md`. Related:
+Status 2026-12-05: P0 (inputs audit, the key) written below with the owner's answers; P1 (save
+and restore, proven, not wired) next on branch `engine-checkpoint-1205`.
+Measured on a copy of the owner's live log (deleted after). Rules first: `docs/community/RULES.md`, then `agent/INDEX.md`. Related:
 [2026-11-19-reading-log-robustness.md](2026-11-19-reading-log-robustness.md) ("Deferred": the read
 checkpoint), [../audits/2026-12-03-efficiency-review.md](../audits/2026-12-03-efficiency-review.md)
 (engine: "Full re-fold at every launch"), BRANCH_NOTES "Log archive", `AGENTS.md` "The fold
@@ -182,6 +183,75 @@ verifier). It worked; the owner of the day removed it (JOS-230, merge `d40c7e58d
 - Not chosen: keeping the last character's world in engine memory for switch-back (~170 MB per
   big log, helps no launch); checkpointing only combat, buffs and resist (their derived events feed
   the rest, so the cheap modules cannot re-fold alone; the 2026-08 lesson: uniform state, no tiers).
+
+## Owner answers (2026-12-05)
+
+- A1 (build P0-P2): "ok".
+- A3 (one full read after every update): "is this engine checkpoint trying to eliminate reading the
+  log on launch? if so, then sure 1 full read at launch is fine".
+- A4 (full fight detail in the file): "that's fine, as long as it doesn't go into the archives
+  unless it must, we should have summarized data for each archived log right?" The checkpoint is
+  for the LIVE log only and is deleted when that log is archived; archives keep their own
+  summaries as today.
+- A5 (format): "i don't want to lose functionality so whatever makes us not lose".
+- A6: "start with plain JSON" (a binary format is researched separately).
+- A7 (when to write): "end of launch, we can't control when someone quits, and when i want to quit
+  i don't want to wait for something to run". The landing write (P2); no write at quit.
+- A8: dev builds verify every resume with a background full read: yes, dev only.
+- A9: "performance panel; users just want to play EQL and this shouldn't burden them". No message
+  to the player; anything shown goes in the performance panel.
+- Coordinator defaults for the rest: the fingerprint is size + file id + hashes of the start, of
+  the stretch before B and of sampled blocks, never a full-file read at launch; a changed fold
+  setting is one full read on the next launch.
+
+## P0: what the fold reads besides the log (audit 2026-12-05)
+
+Every input below was traced from `engined::ingest::run` and `foldsink::FoldSink::new` through
+`fold::registered`. A checkpoint is valid only when each one is the same as when it was written,
+or is taken from the fold being restored into. Anything else is a full read.
+
+| Input | Where it enters | Treatment |
+| --- | --- | --- |
+| The engine's code: `fold`, `eqlog`, `knowledge`, the zone rules jiff bundles | everything | KEY: the engine stamp (below) |
+| Embedded data the fold reads while folding: `spells.json` + `eqlog/data/spell-overlay.json` + `messageOverlay.baseline.json` (the spell DB: `known_spell`, `spell_classes`, `SpellFacts`, the parser's candidates), `classes.json`, `respawns.json`, `mobs.json`, `bosses.json` (fold), `items.json`, `posky.json`, `quests.json` (knowledge: `known_mob`, `known_merchant`, `gap_index`, `item_names`, `identity_keys`, `imageless_mob`, read by `gaps`, `kills`, `bazaar` during a historical fold) | `include_str!` | KEY: the engine stamp. All 12 releases since test.53 changed this data, so in practice every update is one full read (A3) |
+| The character and server, from the log's file name | `ClusterDeps.character`, roster, gaps, turnins, crawlKills, the combat engine's player name, the parser | KEY |
+| The log's path (`character.logPath`, held in `character` and `gaps` state) | `ClusterDeps.character` | KEY: the path as attached; a moved install is one full read |
+| The time zone, resolved once per attach (`clock::resolve_and_report`: the app's hint, the platform zone, the agreement rule) | every timestamp the parser makes; `launch_ms` (the launch epoch, a fixed local date) | KEY: the resolved zone's name or fixed offset. DST is not a change (the rules are in the stamp) |
+| The five define families: `alerts`, `buffTrust`, `respawn`, `combo`, `roster` | held by the world and applied before the first byte; a define mid-read is taken mid-read | KEY: SHA-256 over the five payloads as applied before the first byte (fixed family order, compact JSON). A define during the read: no checkpoint that time. A define after the landing: the checkpoint was written under the old set, so the next launch is one full read (the coordinator's default, exact) |
+| `attached_at_ms`, the wall clock at attach (`ClusterDeps.construction_now_ms`: the respawn module's clock before the first tick) | `RespawnModule` | NOT in the key: a construction input. The restored module keeps its own (`construction_now_ms`, `now_ms` are kept, not saved), so a resumed world reads as a full read built at the same instant |
+| Knowledge handles and what modules build from them at install (gaps item/mob indexes, notices, quest givers, candidates, effects; bazaar's item index; the event feed's items) | `install_knowledge` | NOT saved: kept from the fold being restored into, which installed the same committed corpora |
+| The knowledge overlay (`knowledge.define`, the app's answers to misses) | read only by the live probes (`consider`, `eventFeed`, behind `live`) | Not an input of a landing checkpoint. P3 (writes during play) must key it or leave it out |
+| The persisted seeds: `resist-ledger.json` and `message-overlay.json` (other characters' and archives' buckets) | seeded before the first byte | NOT in the key: a fold writes only its own bucket (`bucket_mut(source_key)`, the miner's `current`) and reads the others only when serving (`counts()`, `build()`). P2 restores this log's bucket from the checkpoint and seeds every other bucket from the files as they are now (another character may have played). Needs one seam: restore, then replace the other sources |
+| Session marks (`session.mark`) | the combat engine; refused while hydrating; stored nowhere | Not an input: a full read never has one and a landing checkpoint is written before any. P3 must not save a world holding one |
+| Confirmed sightings (`respawn.confirmSighting`) | the respawn clock; live only, never replayed | as session marks |
+| The heartbeat (`tick(now)`) | buffs, alerts, respawn, resist settle; the combat engine goes live | Not an input: the landing write is before the first tick, the state a full read reaches. P3 must prove its own |
+| The `live` flag | every module | false for every line of a read, resumed or full |
+| Parser state across lines | none (a stamp memo, a diagnostic counter) | the event seq continues from the checkpoint's event count |
+| `self_name` (None), `respawn_prefs` (default, then the define) | `ClusterDeps` | fixed by code: the stamp |
+| `stateDir` | whether seeds are read and files written | P2 writes only with one, so `parity`, the goldens and the archive's second engine stay file-free |
+
+The key (all must match): checkpoint body format (`fold::CHECKPOINT_FORMAT`), the engine stamp,
+character, server, log path, resolved zone, the defines hash.
+
+- The engine stamp: SHA-256 of the engine's own executable (`std::env::current_exe`), read once per
+  process (about 19 MB). It covers every source, every embedded file, the toolchain and the flags,
+  needs no `build.rs` and nothing a person updates. Cost: any engine change, even one outside the
+  fold, is one full read; a rebuild of the same code may also be one (the linker stamps a time).
+  The dev app runs a copy (`engine-run/engined.exe`): the same bytes, the same stamp.
+
+The fingerprint (the file is the same file and has only grown): the file id (volume serial + file
+index), size at write and B with size now >= B, SHA-256 of the first 64 KiB, of the 64 KiB before
+B, and of 16 blocks of 4 KiB at offsets fixed by B. A same-length edit between samples is missed
+(Q1); no full-file read at launch.
+
+The file: `<userData>/fold-checkpoint/<name>_<server>.json`, one per character log. Line 1 a header
+(JSON: key, fingerprint, B, the event count, SHA-256 of the body); then the body
+(`Fold::save_checkpoint`): one line per part, `<id> <compact JSON>`: `header`
+(`{"format":1,"codec":"json"}`), every module in delivery order, then `combat`, then `fold`. The
+header is always that first JSON line, so a binary codec (postcard + zstd is the recommendation of
+`../audits/2026-12-05-checkpoint-binary-format.md`, pending the owner) can follow it later
+without a format break. Written temp + fsync + rename off the ingest thread (the
+`state.rs` writer). Deleted when its log is archived, or when its log is gone.
 
 ## Open questions for the owner
 
