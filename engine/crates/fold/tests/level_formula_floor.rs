@@ -98,7 +98,7 @@ fn an_unknown_source_landing_keeps_the_top() {
     assert_eq!(buff.estimated_ms, Some(TOP));
 }
 
-/// Your `/who` row states the level as well as a ding does, and the newest statement wins.
+/// Your `/who` row states the level as well as a ding does; the highest statement is kept.
 #[test]
 fn your_who_row_states_the_level() {
     let (mut module, _) = setup();

@@ -123,6 +123,12 @@ SK, others).
   16 wiki range ends were written with gives ratios 1.32-1.62 on the same O`Keil's Embers cycles.
   Code 6 is L/2: the wiki's 30 code-6 range ends all state it, 5 contradict EQEmu's L/2 + 2. Not
   seen below a cap in the log: 4, 7, 8, 11, 12.
+- **In a multiclass loadout the log's level is the lowest class's, not the caster's** (owner's log,
+  2026-12-05). Alacrity (code 9, cap 110) cast while the dings stated 23 ran 692-829 s: the
+  110-tick cap (caster level 50 or more) with his 5-25% focus, where level 23 gives 56 ticks (336
+  s). O`Keil's Embers, cast while a class levelled from 11 to 19, followed the dinging level (code 2
+  above): the level that counts is the casting class's own. The engine reads the highest level stated since the last rebirth (owner,
+  2026-12-05). No level-down line appears anywhere in his logs.
 - **NPC partial dispels take time, not buffs, and the log does not say how much** (owner's log Aug 12
   to Dec 5, read 2026-12-05). Patch notes 2026-06-09: Avatar Power, Lava Breath, Frost Breath,
   Beholder Dispel and Phobocancel "now only reduce the duration of the effected buff". In the

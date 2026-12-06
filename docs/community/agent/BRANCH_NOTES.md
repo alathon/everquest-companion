@@ -6037,8 +6037,10 @@ what a later change must know. Each fix has a unit test that failed before it.
 - LEVEL-READ FLOOR (2026-12-05, a player's report: Kilva's Skin of Flame drawn 3m 15s long, Shield
   of Lava a minute long; owner the same day: every spell scales with the CASTER's level, read from
   the player's own `spells_us.txt` plus the level from the log, no other files). `buffs_floor.rs`
-  `floor_for`, first answer wins, for YOUR OWN casts at your level (newest ding or own `/who` row,
-  held on `SpellStats`, cleared by `reset` and a rebirth; a change restates every live row):
+  `floor_for`, first answer wins, for YOUR OWN casts at your level (the HIGHEST any ding or own
+  `/who` row has stated since the last rebirth, held on `SpellStats`, cleared by `reset` and a
+  rebirth, never lowered: no level-down line exists in the owner's log or the parser; a rise
+  restates every live row):
   1. the game's formula and cap (`client_duration.rs`), pushed by the app in `buffTrust.define`
      `clientDurations` (catalog key to `[formula, cap]`, `src/main/buffClientDurations.ts` off the
      one TS reader, re-pushed when the table loads: `onSpellTableLoaded` in index.ts);
@@ -6053,11 +6055,12 @@ what a later change must know. Each fix has a unit test that failed before it.
   `tests/fixtures/client-duration-cases.json` pins both. `buffs_stats.rs` sits at the factoring bar
   (440 code lines): floor code goes in `buffs_floor.rs`. Tests: `fold/tests/client_formula_floor.rs`,
   `level_formula_floor.rs`, `tests/clientDurationCases.test.mts`, `tests/buffClientDurations.test.mts`.
-- TRAP, multiclass: the log's level is the LOADOUT's (the lowest class, `currentLevel.ts`). A spell
-  of a higher class in it is cast at that class's level: the owner's Alacrity at a stated 23 ran
-  692-829 s, the 110-tick cap (level 50+) with his focus, where 23 reads 336 s. The floor then
-  undershoots until one clean cycle of yours lifts it (the max estimator); left so on purpose, the
-  side of the error the floor rules prefer. Measured numbers: MEASURED.md, Spells.
+- Multiclass (owner "ok", 2026-12-05): the log's level is the LOADOUT's (the lowest class,
+  `currentLevel.ts`), and a spell of a higher class in it is cast at that class's level: the
+  owner's Alacrity at a stated 23 ran 692-829 s, the 110-tick cap (level 50+) with his focus, where
+  23 reads 336 s. Hence the highest level stated since the rebirth, not the newest. Its cost: a
+  loadout of low classes only reads the higher number (the catalog's old behaviour) until the next
+  rebirth. Test: `client_formula_floor.rs a_lower_class_dinging_does_not_lower_your_casts`.
 - NPC partial dispels (measured 2026-12-05, MEASURED.md, Spells, "NPC partial dispels"): some take
   time off a buff instead of removing it; the log names neither the buff nor the amount, so no
   timer follows them.

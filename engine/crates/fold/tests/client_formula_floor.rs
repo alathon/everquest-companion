@@ -138,6 +138,9 @@ fn spells_already_right_stay_right_and_scale_below_their_cap() {
             "{name} at 50"
         );
     }
+    // A fresh character at 5 (the highest level stated is kept, so a second ding could not lower it).
+    let (mut module, core) = setup();
+    module.define(&trust(&sample));
     feed(&mut module, &[&ding(5)]);
     let stats = &core.borrow().stats;
     let at_5 = |name: &str| stats.floor_for(&spell_key(name), SELF_CASTER);
@@ -192,4 +195,49 @@ fn codes_left_to_the_page_and_spells_the_file_lacks_fall_back() {
         stats.floor_for(&spell_key("Kilva's Skin of Flame"), SELF_CASTER),
         Some(70 * 6_000)
     );
+}
+
+/// The owner's Alacrity (owner's log, 2026-12-05): his capped loadout's `/who` said 50, a new class
+/// then dinged to 23, and Alacrity cast from the level-50 class still ran 692-829 s, the 110-tick
+/// cap with his focus. The log's level is the loadout's lowest class, so the floor reads the
+/// HIGHEST stated since the last rebirth: 110 ticks, not the 56 a stated 23 gives. A rebirth clears
+/// it, and the next statement starts again.
+#[test]
+fn a_lower_class_dinging_does_not_lower_your_casts() {
+    const ALACRITY: [&str; 2] = [
+        "[Sat Dec 05 18:05:00 2026] You begin casting Alacrity.",
+        "[Sat Dec 05 18:05:04 2026] You feel much faster.",
+    ];
+    let alacrity = |m: &BuffsModule| {
+        m.active_buffs()
+            .into_iter()
+            .find(|r| r.spell == "Alacrity")
+            .and_then(|r| r.estimated_ms)
+    };
+    let (mut module, core) = setup();
+    module.define(&trust(&[("Alacrity", 9, 110)]));
+    feed(
+        &mut module,
+        &[
+            "[Sat Dec 05 18:00:00 2026] [50 WAR/MNK/SHM] Primitive (Iksar)  ZONE: Oasis of Marr (oasis)  ",
+            &ding(23),
+            ALACRITY[0],
+            ALACRITY[1],
+        ],
+    );
+    assert_eq!(
+        alacrity(&module),
+        Some(660_000),
+        "110 ticks, the level-50 class's"
+    );
+    module.on_event(
+        &Event::from_json(r#"{"kind":"epoch","seq":90,"ts":1,"raw":"x"}"#).unwrap(),
+        false,
+    );
+    feed(&mut module, &[&ding(23)]);
+    let floor = core
+        .borrow()
+        .stats
+        .floor_for(&spell_key("Alacrity"), SELF_CASTER);
+    assert_eq!(floor, Some(56 * 6_000), "after a rebirth, 2 x 23 + 10");
 }
