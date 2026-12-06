@@ -96,7 +96,7 @@ function FactsTable({ d }: { d: PetsData }): JSX.Element {
                 </TableCell>
                 <TableCell>{r.ownRank === null ? <Typography variant="caption" color="text.secondary">not seen</Typography> : rankWord(r.ownRank)}</TableCell>
                 <TableCell align="right">{r.tier.at}</TableCell>
-                <Tooltip title={`Spell pet level ${String(r.tier.petLevel)} + rank ${String(r.rank)}, never above the level cap`}>
+                <Tooltip title={`Spell pet level ${String(r.tier.petLevel)} + rank ${String(r.rank)}, never above your level`}>
                   <TableCell align="right">{r.petLevel}</TableCell>
                 </Tooltip>
                 <Tooltip title={`Base ${String(r.tier.dmg)} x (1 + ${String(r.rank)}/10), before the weapon`}>
@@ -158,7 +158,7 @@ export function PetsFacts({ d }: { d: PetsData }): JSX.Element {
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
           {'From the wiki '}
           {guide ? <Link href={guide} target="_blank" rel="noreferrer">Pet Guide</Link> : 'Pet Guide'}
-          {'. Move the sliders to see the pet at another level or rank. Each rank adds a pet level (up to the level cap) and 10% fist damage; delay is fixed per pet.'}
+          {'. Move the sliders to see the pet at another level or rank. Each rank adds a pet level (never above yours) and 10% fist damage; delay is fixed per pet.'}
         </Typography>
         <FactsTable d={d} />
       </Paper>

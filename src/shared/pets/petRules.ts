@@ -3,7 +3,6 @@
 // leans on", updated with the owner's test of 2026-12-04).
 
 import type { ClassAbbr } from '../classCombo'
-import { levelCapNow } from '../eraScope'
 import { PET_FAMILIES, measuredDualWield, petBaseHit, petCleave, petDualWield, petLevelOf, petRankOf, petTierAt, type MeasuredDualWield, type PetFamily, type PetTier } from './petFacts'
 
 /** Does the pet dual wield yet at its level: from the Pet Guide's start levels, "unknown" where it says "?". */
@@ -19,7 +18,7 @@ export interface PetFactRow {
   ownRank: number | null
   /** the rank the row is read at (the slider) */
   rank: number
-  /** spell pet level + rank, capped at the game's level cap only (owner, 2026-12-06) */
+  /** spell pet level + rank, capped at the chosen level (your level; owner, 2026-12-06) */
   petLevel: number
   /** fist damage after the mote modifier, base x (1 + rank/10) */
   damage: number
@@ -49,11 +48,10 @@ function dualsYet(family: PetFamily, tier: PetTier, petLevel: number): DualsYet 
 }
 
 export function petFactRows({ mine, level, rank, rankOf, measuredDw = false }: PetFactInput): PetFactRow[] {
-  const cap = levelCapNow()
   return PET_FAMILIES.map((family) => {
     const tier = petTierAt(family, level)
     const seen = rankOf(tier.spell)
-    const petLevel = petLevelOf(tier, rank, cap)
+    const petLevel = petLevelOf(tier, rank, level)
     const dwSeen = measuredDualWield(family, tier, rank)
     return {
       family,
@@ -91,7 +89,7 @@ export const PET_RULES: readonly PetRule[] = [
     evidence: "Seen in game 2026-12-04: Fangol +10 holds Earthen Blade (Haste, level 25) in its Proc socket instead of Fangol's Breath (level 50)."
   },
   { rule: 'A proc fires only at its required level', status: 'Seen', evidence: "Pet Guide \"Weapon Procs\". A magician's log, 2026-08 to 12: Short Sword of the Ykesha's proc (level 37) fired from Conjuration: Water pets (pet 37) and never from Lesser Conjuration: Water pets (pet 33) the same evening; when the proc is too high the game prints \"Your pet's will is not sufficient to command its weapon.\" (3,271 times in his logs)." },
-  { rule: "Pet level is the summon spell's pet level plus one per rank; your level only decides which spells you can cast", status: 'Verified', evidence: "Owner, 2026-12-06: \"The pet's level cap is based on the spell it was summoned with; other than the restriction on which spells I can summon at a particular level, it has no other bearing.\" Pet window 2026-12-04: Frenzied Spirit X at 50 gives a level 46 pet (36 + 10). A magician's Greater Conjuration VII pets fired a level 37 proc while his log said 17 to 30 (the log states the loadout's lowest class), so the tab reads your pet from your last summon. The wiki's Pet Guide says a rank stops at the caster's level." },
+  { rule: "Pet level is the summon spell's pet level plus one per rank, never above your level", status: 'Verified', evidence: "Owner, 2026-12-06: \"Pets start out at their level indicated on the spell, and go up 1 level per spell upgraded level, up to a maximum of the player's level. So my pet goes from 36 -> 46, but Malkil's stops at 50.\" The Pet Guide says the same. Pet window 2026-12-04: Frenzied Spirit X at 50 gives a level 46 pet (36 + 10). A magician's Greater Conjuration VII pets fired a level 37 proc while his log said 17 to 30 (the log states the loadout's lowest class), so the tab reads your pet from your last summon, never below the level that spell is cast at." },
   { rule: 'Slots: 4, plus MAG 3, BST 3, NEC 2, ENC, DRU, SHM 1; SHD none; 12 at most', status: 'Seen', evidence: 'WAR/MNK/SHM gives 5, and the check lists 5 items.' },
   { rule: 'One item per wear slot (two ears, wrists, rings); with two, the higher AC is worn', status: 'Wiki', evidence: 'Pet Guide "Pet Armor". Not seen in a log.' },
   { rule: 'Delay is fixed per pet; a hit is the fist plus ratio x 28 one hand or x 42.5 two hand', status: 'Seen', evidence: 'Pet Guide "Pet Damage Calculation" (patch 2026-10-13). A log, 2026-12-04: Frenzied Spirit X with Fangol +10 hits at most 231 = bonus 11 + 2 x (40 fist + 70.4).' },
