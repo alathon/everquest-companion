@@ -1,0 +1,21 @@
+[package]
+name = "sizeprobe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# One binary per codec, each decoding then encoding the bench's State, to measure what a codec
+# adds to an executable. The release profile is the engine's (it sets none: opt-level 3, no LTO).
+[dependencies]
+binfmt-bench = { path = "../bench" }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+postcard = { version = "1.2", default-features = false, features = ["use-std"] }
+bitcode = { version = "0.6.9", features = ["serde", "derive"] }
+rmp-serde = "1.3.1"
+ciborium = "0.2.2"
+bincode = { version = "=2.0.1", features = ["serde"] }
+rkyv = { version = "0.8.18", features = ["bytecheck"] }
+zstd = { version = "0.14.5", default-features = false }
+ruzstd = "0.9.1"
+lz4_flex = { version = "0.14.2" }
+flate2 = "1.1.11"

@@ -43,7 +43,8 @@ sometimes `witness`: lines from the player's own game log for this quest.
   120 characters, never story), `role` (`action`, `advice` or `story`, only on a step naming no NPC or
   item; as READER.md says). `text` is the act only (READER.md). `sayLines` items: `npc`, `say`, `reply`.
   What a kill drops is its `receives`, never its `needs` (that is what a step takes in); a kill with its
-  drops listed under it is one step and the list lines are no steps (READER.md).
+  drops listed under it is one step and the list lines are no steps (READER.md). A combine stays its own step;
+  its ingredients are its needs (READER.md).
   `spellings` (READER.md): a name the page misspells and the record of our data it means; keep the
   reader's when the page plainly means that record, leave it out when you doubt it.
 - A faction change belongs on the step whose receipt lines the page pastes under it; one you cannot

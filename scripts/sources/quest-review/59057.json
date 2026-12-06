@@ -108,7 +108,10 @@
     "wikiFix": "Name the zone on the kobold shaman checklist line and change the return line to Give the Ajrah Leaf to Allix on Kerra Island."
   },
   "reason": "contradiction",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Return to Allix\": kind give against the rules' travel"
+  ],
   "rulesHash": "9ef988b9ade8",
   "validation": {
     "ok": true,

@@ -1,44 +1,11 @@
 {
   "by": "ai",
+  "minor": [
+    "a reward on a step: step \"Give 4x Fairy Dust to Priestess Ghalea\": receives pouch of the soil of Underfoot the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "Three identical 'I will need four portions' replies sit under the hand-in; the page does not say whether the four are handed in at once or in turns.",
-  "override": {
-    "steps": [
-      {
-        "factions": [
-          {
-            "faction": "Clerics of Underfoot",
-            "up": true
-          },
-          {
-            "faction": "Kazon Stormhammer",
-            "up": true
-          },
-          {
-            "faction": "Miners Guild 249",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "count": 4,
-            "item": "Fairy Dust"
-          }
-        ],
-        "id": "91196075",
-        "kind": "give",
-        "npc": "Priestess Ghalea",
-        "order": 0,
-        "receives": [
-          "pouch of the soil of Underfoot"
-        ],
-        "text": "Give 4x Fairy Dust to Priestess Ghalea",
-        "zone": "Kaladim"
-      }
-    ]
-  },
   "page": "Soil of Underfoot Quest",
   "pageRev": 31791,
   "pageid": 15871,
@@ -93,8 +60,7 @@
       }
     ]
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "0d1166bed4e1",
   "validation": {
     "ok": true,
@@ -103,6 +69,5 @@
       "item \"pouch of the soil of Underfoot\": not in our data"
     ]
   },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+  "verdict": "agrees"
 }

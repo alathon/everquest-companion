@@ -1,356 +1,41 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Cobi Frostbeard (\"Hail Cobi Frostbeard and say you are a druid\")"
+  ],
   "models": [
     "haiku"
   ],
   "note": "The Bracers section calls the item an 'eroded leather bracer'; the checklist and link name it Eroded Leather Bracelet, and the checklist name is used. 'Set Totals (1 bracer):' is a stray line with no totals under it. The armor drops are named only as 'the higher level giants in Kael Drakkel'; no NPC name is given, so npc is the plain word giants.",
   "override": {
-    "steps": [
-      {
-        "id": "68343b06",
-        "kind": "talk",
-        "npc": "Cobi Frostbeard",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "I call myself a druid",
-        "text": "Hail Cobi Frostbeard and say you are a druid",
-        "zone": "Thurgadin"
-      },
+    "stepFacts": [
       {
         "id": "b3d2b968",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Eroded Leather Cap"
-          }
-        ],
-        "npc": "giants",
-        "order": 1,
-        "part": "Rowyl's Circlet of Nature",
-        "text": "Eroded Leather Cap",
-        "zone": "Kael Drakkel"
-      },
-      {
-        "id": "6999f1b0",
-        "kind": "get",
-        "needs": [
-          {
-            "count": 3,
-            "item": "Crushed Onyx Sapphire"
-          }
-        ],
-        "order": 2,
-        "part": "Rowyl's Circlet of Nature",
-        "text": "3x Crushed Onyx Sapphire"
-      },
-      {
-        "gives": [
-          {
-            "item": "Eroded Leather Cap"
-          },
-          {
-            "count": 3,
-            "item": "Crushed Onyx Sapphire"
-          }
-        ],
-        "id": "bf62386a",
-        "kind": "give",
-        "npc": "Cobi Frostbeard",
-        "order": 3,
-        "part": "Rowyl's Circlet of Nature",
-        "receives": [
-          "Rowyl's Circlet of Nature"
-        ],
-        "text": "Give Eroded Leather Cap, 3x Crushed Onyx Sapphire to Cobi Frostbeard",
-        "zone": "Thurgadin"
+        "npc": "giants"
       },
       {
         "id": "af904407",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Eroded Leather Tunic"
-          }
-        ],
-        "npc": "giants",
-        "order": 4,
-        "part": "Rowyl's Chestguard of Nature",
-        "text": "Eroded Leather Tunic",
-        "zone": "Kael Drakkel"
-      },
-      {
-        "id": "1d3a43b6",
-        "kind": "get",
-        "needs": [
-          {
-            "count": 3,
-            "item": "Black Marble"
-          }
-        ],
-        "order": 5,
-        "part": "Rowyl's Chestguard of Nature",
-        "text": "3x Black Marble"
-      },
-      {
-        "gives": [
-          {
-            "item": "Eroded Leather Tunic"
-          },
-          {
-            "count": 3,
-            "item": "Black Marble"
-          }
-        ],
-        "id": "8f20069b",
-        "kind": "give",
-        "npc": "Cobi Frostbeard",
-        "order": 6,
-        "part": "Rowyl's Chestguard of Nature",
-        "receives": [
-          "Rowyl's Chestguard of Nature"
-        ],
-        "text": "Give Eroded Leather Tunic, 3x Black Marble to Cobi Frostbeard",
-        "zone": "Thurgadin"
+        "npc": "giants"
       },
       {
         "id": "a973c585",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Eroded Leather Sleeves"
-          }
-        ],
-        "npc": "giants",
-        "order": 7,
-        "part": "Rowyl's Vambraces of Nature",
-        "text": "Eroded Leather Sleeves",
-        "zone": "Kael Drakkel"
-      },
-      {
-        "id": "5de33ee9",
-        "kind": "get",
-        "needs": [
-          {
-            "count": 3,
-            "item": "Jaundice Gem"
-          }
-        ],
-        "order": 8,
-        "part": "Rowyl's Vambraces of Nature",
-        "text": "3x Jaundice Gem"
-      },
-      {
-        "gives": [
-          {
-            "item": "Eroded Leather Sleeves"
-          },
-          {
-            "count": 3,
-            "item": "Jaundice Gem"
-          }
-        ],
-        "id": "05db1dc1",
-        "kind": "give",
-        "npc": "Cobi Frostbeard",
-        "order": 9,
-        "part": "Rowyl's Vambraces of Nature",
-        "receives": [
-          "Rowyl's Vambraces of Nature"
-        ],
-        "text": "Give Eroded Leather Sleeves, 3x Jaundice Gem to Cobi Frostbeard",
-        "zone": "Thurgadin"
+        "npc": "giants"
       },
       {
         "id": "67e12b41",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Eroded Leather Bracelet"
-          }
-        ],
-        "npc": "giants",
-        "order": 10,
-        "part": "Rowyl's Bracer of Nature",
-        "text": "Eroded Leather Bracelet",
-        "zone": "Kael Drakkel"
-      },
-      {
-        "id": "61617d7e",
-        "kind": "get",
-        "needs": [
-          {
-            "count": 3,
-            "item": "Crushed Opal"
-          }
-        ],
-        "order": 11,
-        "part": "Rowyl's Bracer of Nature",
-        "text": "3x Crushed Opal"
-      },
-      {
-        "gives": [
-          {
-            "item": "Eroded Leather Bracelet"
-          },
-          {
-            "count": 3,
-            "item": "Crushed Opal"
-          }
-        ],
-        "id": "7ff92408",
-        "kind": "give",
-        "npc": "Cobi Frostbeard",
-        "order": 12,
-        "part": "Rowyl's Bracer of Nature",
-        "receives": [
-          "Rowyl's Bracer of Nature"
-        ],
-        "text": "Give Eroded Leather Bracelet, 3x Crushed Opal to Cobi Frostbeard",
-        "zone": "Thurgadin"
+        "npc": "giants"
       },
       {
         "id": "dc354e33",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Eroded Leather Gloves"
-          }
-        ],
-        "npc": "giants",
-        "order": 13,
-        "part": "Rowyl's Gauntlets of Nature",
-        "text": "Eroded Leather Gloves",
-        "zone": "Kael Drakkel"
-      },
-      {
-        "id": "d682da57",
-        "kind": "get",
-        "needs": [
-          {
-            "count": 3,
-            "item": "Crushed Lava Ruby"
-          }
-        ],
-        "order": 14,
-        "part": "Rowyl's Gauntlets of Nature",
-        "text": "3x Crushed Lava Ruby"
-      },
-      {
-        "gives": [
-          {
-            "item": "Eroded Leather Gloves"
-          },
-          {
-            "count": 3,
-            "item": "Crushed Lava Ruby"
-          }
-        ],
-        "id": "d751dc66",
-        "kind": "give",
-        "npc": "Cobi Frostbeard",
-        "order": 15,
-        "part": "Rowyl's Gauntlets of Nature",
-        "receives": [
-          "Rowyl's Gauntlets of Nature"
-        ],
-        "text": "Give Eroded Leather Gloves, 3x Crushed Lava Ruby to Cobi Frostbeard",
-        "zone": "Thurgadin"
+        "npc": "giants"
       },
       {
         "id": "381d9158",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Eroded Leather Leggings"
-          }
-        ],
-        "npc": "giants",
-        "order": 16,
-        "part": "Rowyl's Greaves of Nature",
-        "text": "Eroded Leather Leggings",
-        "zone": "Kael Drakkel"
-      },
-      {
-        "id": "b8d49a6e",
-        "kind": "get",
-        "needs": [
-          {
-            "count": 3,
-            "item": "Chipped Onyx Sapphire"
-          }
-        ],
-        "order": 17,
-        "part": "Rowyl's Greaves of Nature",
-        "text": "3x Chipped Onyx Sapphire"
-      },
-      {
-        "gives": [
-          {
-            "item": "Eroded Leather Leggings"
-          },
-          {
-            "count": 3,
-            "item": "Chipped Onyx Sapphire"
-          }
-        ],
-        "id": "8a98b53f",
-        "kind": "give",
-        "npc": "Cobi Frostbeard",
-        "order": 18,
-        "part": "Rowyl's Greaves of Nature",
-        "receives": [
-          "Rowyl's Greaves of Nature"
-        ],
-        "text": "Give Eroded Leather Leggings, 3x Chipped Onyx Sapphire to Cobi Frostbeard",
-        "zone": "Thurgadin"
+        "npc": "giants"
       },
       {
         "id": "b48adebb",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Eroded Leather Boots"
-          }
-        ],
-        "npc": "giants",
-        "order": 19,
-        "part": "Rowyl's Boots of Nature",
-        "text": "Eroded Leather Boots",
-        "zone": "Kael Drakkel"
-      },
-      {
-        "id": "2a578758",
-        "kind": "get",
-        "needs": [
-          {
-            "count": 3,
-            "item": "Crushed Flame Emerald"
-          }
-        ],
-        "order": 20,
-        "part": "Rowyl's Boots of Nature",
-        "text": "3x Crushed Flame Emerald"
-      },
-      {
-        "gives": [
-          {
-            "item": "Eroded Leather Boots"
-          },
-          {
-            "count": 3,
-            "item": "Crushed Flame Emerald"
-          }
-        ],
-        "id": "8d7bf7a6",
-        "kind": "give",
-        "npc": "Cobi Frostbeard",
-        "order": 21,
-        "part": "Rowyl's Boots of Nature",
-        "receives": [
-          "Rowyl's Boots of Nature"
-        ],
-        "text": "Give Eroded Leather Boots, 3x Crushed Flame Emerald to Cobi Frostbeard",
-        "zone": "Thurgadin"
+        "npc": "giants"
       }
     ]
   },
@@ -731,11 +416,12 @@
     "wikiFix": "Replace the stray 'Set Totals (1 bracer)' line with the turn-in totals, or delete it."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-02",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "2ab9befa58ea",
   "validation": {
     "ok": true,
-    "unmatched": []
+    "unmatched": [],
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Replace the stray 'Set Totals (1 bracer)' line with the turn-in totals, or delete it."

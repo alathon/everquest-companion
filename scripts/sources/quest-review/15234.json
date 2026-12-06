@@ -1,5 +1,15 @@
 {
   "by": "ai",
+  "minor": [
+    "the no-step fallback draws it: a step the rules lack: talk General Jyleel (\"Speak with General Jyleel in the basement of the Paladin gui\")",
+    "the no-step fallback draws it: a step the rules lack: kill Ambassador DVinn [Black Heart] (\"Kill Ambassador DVinn for the Black Heart (found in Crushbon\")",
+    "the no-step fallback draws it: a step the rules lack: kill the Orc Prophet [Blue Orc Head] (\"Kill the Orc Prophet for a Blue Orc Head\")",
+    "the no-step fallback draws it: a step the rules lack: kill Brawn [Large Locked Crate] (\"Kill Brawn for a Large Locked Crate (about 22nd level, on th\")",
+    "the no-step fallback draws it: a step the rules lack: give General Jyleel [Black Heart, Blue Orc Head, Large Locked Crate, Falchion of the Koada`Vie] (\"Bring the Black Heart, Blue Orc Head and Large Locked Crate \")",
+    "the hand-ins the fallback draws: hand-in Black Heart the rules lack",
+    "the hand-ins the fallback draws: hand-in Blue Orc Head the rules lack",
+    "the hand-ins the fallback draws: hand-in Large Locked Crate the rules lack"
+  ],
   "models": [
     "haiku"
   ],
@@ -11,100 +21,8 @@
         "text": "Requires kindly or better faction."
       }
     ],
-    "handIns": [
-      {
-        "item": "Black Heart"
-      },
-      {
-        "item": "Blue Orc Head"
-      },
-      {
-        "item": "Large Locked Crate"
-      }
-    ],
     "prereqQuests": [
       "Orc runner"
-    ],
-    "steps": [
-      {
-        "id": "cf90f6ea",
-        "kind": "talk",
-        "npc": "General Jyleel",
-        "order": 0,
-        "part": "Walkthrough",
-        "text": "Speak with General Jyleel in the basement of the Paladin guild",
-        "zone": "Northern Felwithe"
-      },
-      {
-        "id": "4146b650",
-        "kind": "kill",
-        "npc": "Ambassador DVinn",
-        "order": 1,
-        "part": "Walkthrough",
-        "receives": [
-          "Black Heart"
-        ],
-        "text": "Kill Ambassador DVinn for the Black Heart (found in Crushbone)",
-        "zone": "Crushbone"
-      },
-      {
-        "id": "4d5a8044",
-        "kind": "kill",
-        "npc": "the Orc Prophet",
-        "order": 2,
-        "part": "Walkthrough",
-        "receives": [
-          "Blue Orc Head"
-        ],
-        "text": "Kill the Orc Prophet for a Blue Orc Head",
-        "zone": "Crushbone"
-      },
-      {
-        "id": "6c72e4e7",
-        "kind": "kill",
-        "npc": "Brawn",
-        "order": 3,
-        "part": "Walkthrough",
-        "receives": [
-          "Large Locked Crate"
-        ],
-        "text": "Kill Brawn for a Large Locked Crate (about 22nd level, on the rocks with the Sirens as you enter Ocean of Tears)",
-        "zone": "Ocean of Tears"
-      },
-      {
-        "factions": [
-          {
-            "amount": 9,
-            "faction": "Clerics of Tunare",
-            "up": true
-          },
-          {
-            "amount": 9,
-            "faction": "King Tearis Thex",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Black Heart"
-          },
-          {
-            "item": "Blue Orc Head"
-          },
-          {
-            "item": "Large Locked Crate"
-          }
-        ],
-        "id": "0242969a",
-        "kind": "give",
-        "npc": "General Jyleel",
-        "order": 4,
-        "part": "Walkthrough",
-        "receives": [
-          "Falchion of the Koada`Vie"
-        ],
-        "text": "Bring the Black Heart, Blue Orc Head and Large Locked Crate back to General Jyleel"
-      }
     ]
   },
   "page": "The Falchion",
@@ -214,7 +132,7 @@
     "wikiFix": "Add a Checklist section: one line per item with its NPC and zone, and the final hand-in with its receipt lines."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "850b29607b97",
   "signals": [
     "unaccountedItems",
@@ -225,7 +143,6 @@
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "item \"Falchion of the Koada`Vie\": not in our data",
       "npc \"the Orc Prophet\": not in our data",
       "quest \"Orc runner\": not in our data"
     ]

@@ -1032,7 +1032,12 @@
     "wikiFix": "Make the Camin 1000pp step required or optional in both the checklist and the Long Walkthrough, and name the Truespirit standing the quest needs."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Hand the note to Camin at the Vasty Deep Inn in Er\": gate (none) against the rules' Indifferent",
+    "steps: step \"Hand the note to Camin at the Vasty Deep Inn in Er\": gives drops Note from Arantir",
+    "steps: step \"Talk to Kandin Firepot in Butcherblock. Hand him N\": kind give against the rules' talk"
+  ],
   "rulesHash": "3651639fc779",
   "signals": [
     "proseSteps",

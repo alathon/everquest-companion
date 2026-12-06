@@ -167,12 +167,18 @@ export function giverName(giver: string | undefined): string | undefined {
   return first === undefined || first === '' ? undefined : first
 }
 
+/** What the no-step hand-in takes: the page's hand-ins, else the catalog's items less the ones the page only mentions.
+ *  The quest review's bar (scripts/sources/questReviewCompare.ts) reads it too: a reading the fallback already draws needs no override. */
+export function sparseGives(q: Pick<QuestEntry, 'requiredItems'>, detail: Pick<QuestDetail, 'handIns' | 'mentioned'> | undefined): QuestItemNeed[] {
+  const mentioned = new Set((detail?.mentioned ?? []).map((m) => m.toLowerCase()))
+  const listed = (q.requiredItems ?? []).filter((item) => !mentioned.has(item.toLowerCase()))
+  return detail?.handIns ?? listed.map((item) => ({ item }))
+}
+
 /** With no steps: a hand-in to the giver yielding the first reward, kids = the hand-ins (else the item list). */
 export function sparseTemplate(q: QuestEntry, detail: QuestDetail | undefined, ctx: TemplateCtx): TNode {
   const reward = q.rewards?.[0]?.name
-  const mentioned = new Set((detail?.mentioned ?? []).map((m) => m.toLowerCase()))
-  const listed = (q.requiredItems ?? []).filter((item) => !mentioned.has(item.toLowerCase()))
-  const gives: QuestItemNeed[] = detail?.handIns ?? listed.map((item) => ({ item }))
+  const gives = sparseGives(q, detail)
   const root: TNode = {
     kind: 'hand',
     key: rootKey(q.page),

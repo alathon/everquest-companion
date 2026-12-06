@@ -1,46 +1,11 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Tynkale (\"Hail Tynkale\")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The page does not name the guild tunic Tynkale gives, so no reward is recorded for the hand-in.",
-  "override": {
-    "steps": [
-      {
-        "id": "c99e82be",
-        "kind": "talk",
-        "npc": "Tynkale",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "Hail, Tynkale",
-        "text": "Hail Tynkale",
-        "zone": "Northern Felwithe"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Clerics of Tunare",
-            "up": true
-          },
-          {
-            "faction": "King Tearis Thex",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "a tattered note"
-          }
-        ],
-        "id": "deb628de",
-        "kind": "give",
-        "npc": "Tynkale",
-        "order": 1,
-        "text": "Give a tattered note to Tynkale",
-        "zone": "Northern Felwithe"
-      }
-    ]
-  },
   "page": "Guild Summons - Cathedral of Fortitude",
   "pageRev": 172130,
   "pageid": 15966,
@@ -94,14 +59,7 @@
       }
     ]
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "b4a4375d6630",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+  "verdict": "agrees"
 }

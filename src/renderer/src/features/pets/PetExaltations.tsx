@@ -1,18 +1,20 @@
 // pets/PetExaltations.tsx: the Pet Den's Exaltations section (owner, 2026-12-04: "build out the
 // exaltations work too"). Each pet item's sockets and what sits in them where the app can know it,
 // the owned Proc Exaltations the pet can fire per weapon, the Proc Exaltations to go get, the worn
-// exaltations ranked for the pet, and the tests that would settle the rules no one has verified.
+// exaltations ranked for the pet. The in-game checks that would settle the unverified rules are in the
+// plan's "Open tests", not on the player's screen (owner, 2026-12-05).
 // The pet's own sockets come from a bag readout or a note by hand (owner, 2026-12-05;
 // PetSocketsRead.tsx, PetSocketNote.tsx). Derivations: shared/pets/petExalt*.ts, petSockets.ts.
 // Plan: plans/2026-12-04-pets-tab.md.
 
 import { useMemo, type JSX } from 'react'
 import { Box, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
-import { EXALT_TESTS, PET_SOCKET_KINDS, socketEffect, socketText, socketVerdict, type ExaltView, type PetExaltItem, type PetSocket, type PetSocketKind } from '@shared/pets/petExalt'
+import { PET_SOCKET_KINDS, socketEffect, socketText, socketVerdict, type ExaltView, type PetExaltItem, type PetSocket, type PetSocketKind } from '@shared/pets/petExalt'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { Tooltip } from '../../lib/Tooltip'
+import { GameCommand } from '../../lib/GameCommand'
 import { CopyPlace, ItemName } from './petsBits'
 import { PetExaltationsProcs, TONE_COLOR } from './PetExaltationsProcs'
 import { PetExaltationsWorn } from './PetExaltationsWorn'
@@ -101,23 +103,6 @@ function SocketsTable({ items, petLevel, api }: { items: PetExaltItem[]; petLeve
   )
 }
 
-function Tests(): JSX.Element {
-  return (
-    <Paper variant="outlined" sx={{ p: 2 }} data-testid="pets-exalt-tests">
-      <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Tests to run</Typography>
-      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
-        Nobody has checked these yet. Until then a worn gem shows as helping the pet, a focus as likely helping you, a click as no use on a pet.
-      </Typography>
-      {EXALT_TESTS.map((t) => (
-        <Box key={t.rule} sx={{ mb: 1 }}>
-          <Typography variant="body2" sx={{ fontWeight: 600 }}>{t.rule}</Typography>
-          <Typography variant="body2" color="text.secondary">{t.how}</Typography>
-        </Box>
-      ))}
-    </Paper>
-  )
-}
-
 const VIEW_WORDS: Record<ExaltView, string> = { best: "Best gear's picks", now: 'What the pet wears' }
 
 export function PetExaltations({ d, onOpenGear }: { d: PetsData; onOpenGear?: () => void }): JSX.Element {
@@ -138,7 +123,7 @@ export function PetExaltations({ d, onOpenGear }: { d: PetsData; onOpenGear?: ()
         <PetSocketsRead d={d} />
         {x.items.length === 0 ? (
           <Typography variant="body2" color="text.secondary" data-testid="pets-exalt-none">
-            {x.view === 'now' ? 'No /pet inventory check yet: type it in game.' : 'Nothing in your storage for the pet.'}
+            {x.view === 'now' ? <>No <GameCommand cmd="/pet inventory check" /> yet: type it in game.</> : 'Nothing in your storage for the pet.'}
           </Typography>
         ) : (
           <SocketsTable items={x.items} petLevel={petLevel} api={d.sockets} />
@@ -147,7 +132,6 @@ export function PetExaltations({ d, onOpenGear }: { d: PetsData; onOpenGear?: ()
       <PetExaltationsProcs procs={x.procs} petLevel={petLevel} worthOf={x.worthOf} onOpenGear={onOpenGear} />
       <PetExaltationsWish wish={x.wish} petLevel={petLevel} />
       <PetExaltationsWorn worn={x.worn} rows={x.wornGems} mode={d.mode} />
-      <Tests />
     </Box>
   )
 }

@@ -113,7 +113,7 @@
     "wikiFix": "Name each diary page as its own item in the loot line and the hand-in, and say which mob drops each."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "e17fc46b70ee",
   "signals": [
     "walkthroughNoSteps"
@@ -122,8 +122,7 @@
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "item \"Delius Thyme's Diary Pg. 74-76\": not in our data",
-      "count 3 of \"Delius Thyme's Diary Pg. 74-76\": not stated with it on the page, dropped"
+      "item \"Delius Thyme's Diary Pg. 74-76\": not in our data"
     ]
   },
   "verdict": "override",

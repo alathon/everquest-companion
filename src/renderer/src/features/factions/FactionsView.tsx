@@ -35,6 +35,7 @@ import FactionRow, { FactionPadRow, ROW_HEIGHT } from './FactionRow'
 import RaceUnlocksPanel from './RaceUnlocksPanel'
 import { NO_DERIVED } from './factionDerive'
 import { useFactionsController, type FactionsViewProps } from './useFactionsController'
+import { GameCommand } from '../../lib/GameCommand'
 
 /** The whole list as a window: what the table draws while any row is expanded (the header). Built
  *  over the hook's own slice, so whatever else the slice carries (a scroll position) rides along. */
@@ -48,7 +49,7 @@ function NoDump(): JSX.Element {
     <Stack spacing={1.5} sx={{ alignItems: 'center', justifyContent: 'center', py: 6, color: 'text.secondary' }}>
       <HandshakeIcon sx={{ fontSize: 44, opacity: 0.6 }} />
       <Typography variant="body2" data-testid="factions-empty" sx={{ maxWidth: 460, textAlign: 'center' }}>
-        Type <code>/outputfile faction</code> in game and this becomes your real standing with
+        Type <GameCommand cmd="/outputfile faction" /> in game and this becomes your real standing with
         every faction the server tracks - the number the adjustment lines never total up. The app
         notices the file by itself; re-type the command any time to refresh.
       </Typography>

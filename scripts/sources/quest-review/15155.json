@@ -27,7 +27,7 @@
         "text": "Talk to Noxhil V`Sek at the top of the necromancers guild and ask about collecting fire beetle eyes"
       },
       {
-        "id": "f5435f91",
+        "id": "cde74e97",
         "kind": "craft",
         "needs": [
           {
@@ -39,11 +39,10 @@
           }
         ],
         "order": 1,
-        "part": "Walkthrough",
         "receives": [
           "Box of Beetle Eyes"
         ],
-        "text": "Combine 10 Fire Beetle Eyes in the Fire Beetle Eye Box to craft a Box of Beetle Eyes"
+        "text": "Make Box of Beetle Eyes"
       },
       {
         "factions": [
@@ -198,8 +197,8 @@
     "wikiFix": "Add a Kill line for A Fire Beetle with its eye drop, and state whether the Fire Beetle Eye Box is consumed by the combine."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
-  "rulesHash": "1bb3fc9165b6",
+  "reviewedAt": "2026-12-05",
+  "rulesHash": "39e9ac3b27f0",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems"

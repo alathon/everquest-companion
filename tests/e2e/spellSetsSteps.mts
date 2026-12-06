@@ -362,7 +362,8 @@ export async function stepSavedSets(app: ElectronApplication, page: Page): Promi
 
 /**
  * STEP 7: the Buffs tab's pointer (fork #19; owner, 2026-12-04: "yes put that pointer on there to
- * redirect them"). The tab is left on another pane and another chip first, so the link has to set both.
+ * redirect them"), a chip in the header row since 2026-12-05 (owner: "more obvious, maybe put it as a
+ * chip"). The tab is left on another pane and another chip first, so the chip has to set both.
  */
 export async function stepBuffsPointer(page: Page): Promise<void> {
   await page.click('[data-testid="nav-spells"]')
@@ -373,11 +374,23 @@ export async function stepBuffsPointer(page: Page): Promise<void> {
   await page.click('[data-testid="spell-lines-pane-ref"]')
   await settle(() => countOf(page, '[data-testid="spell-suggest"]'), (n) => n === 0, { timeoutMs: 15_000 })
   await page.click('[data-testid="nav-buffs"]')
-  const line = await settle(() => page.$eval('[data-testid="buffs-spellsets-pointer"]', (el) => el.textContent ?? '').catch(() => ''), (t) => t !== '', { timeoutMs: 15_000 })
-  check('7. the Buffs tab points to the buff stacking set', line === 'Best buffs that stack for your class and level: Spells > Spell sets > Buffs', line)
+  const chip = await settle(
+    () =>
+      page
+        .$eval('[data-testid="buffs-spellsets-link"]', (el) => ({
+          text: el.textContent ?? '',
+          chip: el.classList.contains('MuiChip-clickable'),
+          // In the header row, beside the "N active · N tracked" chip.
+          header: Array.from(el.parentElement?.children ?? []).some((s) => / active · \d+ tracked$/.test(s.textContent ?? ''))
+        }))
+        .catch(() => ({ text: '', chip: false, header: false })),
+    (c) => c.text !== '',
+    { timeoutMs: 15_000 }
+  )
+  check('7. the Buffs tab points to the buff stacking set with a chip in its header row', chip.text === 'Best buffs for your class and level' && chip.chip && chip.header, JSON.stringify(chip))
   await page.click('[data-testid="buffs-spellsets-link"]')
   const view = await settle(() => countOf(page, '[data-testid="spell-suggest"]'), (n) => n === 1, { timeoutMs: 15_000 })
-  check('7. …its link opens Spells > Spell sets on the Suggested pane', view === 1 && (await countOf(page, '[data-testid="spell-lines-view"]')) === 1)
+  check('7. …the chip opens Spells > Spell sets on the Suggested pane', view === 1 && (await countOf(page, '[data-testid="spell-lines-view"]')) === 1)
   const on = await page.$eval('[data-testid="spell-suggest-buff"]', (el) => el.classList.contains('MuiChip-filled')).catch(() => false)
   const kinds = await settle(() => attrs(page, '[data-testid="spell-suggest-list"]', 'data-kind'), (k) => k[0] === 'buff', { timeoutMs: 15_000 })
   check('7. …with the Buffs chip picked and its list drawn', on && kinds[0] === 'buff', `chip filled: ${String(on)}, list: ${kinds.join(',')}`)

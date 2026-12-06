@@ -130,11 +130,12 @@
     "wikiFix": "Name the minor and better reward items, and list the two Gnome Take versions as separate items with their hand-in results."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-02",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "323649eaa39a",
   "validation": {
     "ok": true,
-    "unmatched": []
+    "unmatched": [],
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Name the minor and better reward items, and list the two Gnome Take versions as separate items with their hand-in results."

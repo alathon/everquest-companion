@@ -712,7 +712,10 @@
     "wikiFix": "Name the smiths' zone, make the breastplate's banded tunic match Banded Mail, and drop the colon escapes from the link targets."
   },
   "reason": "format",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: the steps both sides have stand in a different order"
+  ],
   "rulesHash": "7c02dbf12f0e",
   "signals": [
     "unaccountedItems",

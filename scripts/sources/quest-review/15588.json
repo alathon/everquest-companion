@@ -1,5 +1,9 @@
 {
   "by": "ai",
+  "minor": [
+    "where a handed item comes from: a step the rules lack: loot a krag elder [Aviak Talon] (\"Loot Aviak Talons from a krag elder\")",
+    "the giver position: giver at 1382, 132 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
@@ -9,52 +13,6 @@
       {
         "standing": "Kindly",
         "text": "will offer at Kindly faction following the turn in of the Aviak Chick Talons"
-      }
-    ],
-    "giverLoc": {
-      "x": 132,
-      "y": 1382
-    },
-    "steps": [
-      {
-        "id": "b2a6eec1",
-        "kind": "loot",
-        "npc": "a krag elder",
-        "order": 0,
-        "part": "Walkthrough",
-        "receives": [
-          "Aviak Talon"
-        ],
-        "text": "Loot Aviak Talons from a krag elder",
-        "zone": "Butcherblock Mountains"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Clerics of Underfoot",
-            "up": true
-          },
-          {
-            "faction": "Kazon Stormhammer",
-            "up": true
-          },
-          {
-            "faction": "Miners Guild 249",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "count": 4,
-            "item": "Aviak Talon"
-          }
-        ],
-        "id": "e3e2407a",
-        "kind": "give",
-        "npc": "Bumle Reminjar",
-        "order": 1,
-        "text": "Give 4x Aviak Talon to Bumle Reminjar",
-        "zone": "North Kaladim"
       }
     ]
   },
@@ -130,7 +88,7 @@
     "wikiFix": "Name the faction in the Kindly sentence as a Requires line, for example 'Requires Kindly faction with [[Faction]]'."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "10b9ea5686ee",
   "signals": [
     "uncoveredHandIn",

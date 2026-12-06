@@ -13,7 +13,8 @@ if (!existsSync(path)) {
   process.exit(0)
 }
 
-type Line = WikiRunLine & { backfilled?: boolean }
+// A line back-filled by hand may lack `byKind` (2026-10-25's lost line does): it counts, kindless.
+type Line = Omit<WikiRunLine, 'byKind'> & { byKind?: WikiRunLine['byKind']; backfilled?: boolean }
 const lines: Line[] = readFileSync(path, 'utf8')
   .split('\n')
   .filter((l) => l.trim() !== '')
@@ -46,7 +47,7 @@ for (const l of lines) {
   const m = byMonth.get(l.at.slice(0, 7)) ?? tally()
   add(m, l)
   byMonth.set(l.at.slice(0, 7), m)
-  for (const [k, v] of Object.entries(l.byKind)) {
+  for (const [k, v] of Object.entries(l.byKind ?? {})) {
     const t = byKind.get(k) ?? { n: 0, bytes: 0 }
     t.n += v.n
     t.bytes += v.bytes

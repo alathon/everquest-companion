@@ -1,75 +1,14 @@
 {
   "by": "ai",
+  "minor": [
+    "the no-step fallback draws it: a step the rules lack: talk Jras Solsier (\"Ask Jras Solsier to protect the peace\")",
+    "the no-step fallback draws it: a step the rules lack: talk Jras Solsier (\"Accept the job to catch the poachers\")",
+    "the no-step fallback draws it: a step the rules lack: kill [Poacher's Head] (\"Kill poachers in Toxxulia Forest for their heads\")",
+    "the no-step fallback draws it: a step the rules lack: give Jras Solsier [Poacher's Head] (\"Hand in a Poacher's Head to Jras Solsier\")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The walkthrough says higher than Indifferent, the infobox says Amiable, and no faction is named; Amiable is read as the gate. The heads may come from Surefall Glade as well as Toxxulia Forest; the kill step names only Toxxulia Forest. The final dialogue asks for evidence about one man; no step or item is given for it. The Related NPCs list several poachers and no single NPC is named for the heads.",
-  "override": {
-    "steps": [
-      {
-        "id": "c3fb31ce",
-        "kind": "talk",
-        "npc": "Jras Solsier",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "I will protect the peace.",
-        "text": "Ask Jras Solsier to protect the peace",
-        "zone": "Erudin"
-      },
-      {
-        "id": "64fcd4e4",
-        "kind": "talk",
-        "npc": "Jras Solsier",
-        "order": 1,
-        "part": "Walkthrough",
-        "say": "I will catch the poachers.",
-        "text": "Accept the job to catch the poachers",
-        "zone": "Erudin"
-      },
-      {
-        "id": "7b8b75eb",
-        "kind": "kill",
-        "order": 2,
-        "part": "Walkthrough",
-        "receives": [
-          "Poacher's Head"
-        ],
-        "text": "Kill poachers in Toxxulia Forest for their heads",
-        "zone": "Toxxulia Forest"
-      },
-      {
-        "factions": [
-          {
-            "amount": 5,
-            "faction": "Peace Keepers",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "High Council of Erudin",
-            "up": true
-          },
-          {
-            "amount": -1,
-            "faction": "Heretics",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "item": "Poacher's Head"
-          }
-        ],
-        "id": "ba8f1710",
-        "kind": "give",
-        "npc": "Jras Solsier",
-        "order": 3,
-        "part": "Walkthrough",
-        "text": "Hand in a Poacher's Head to Jras Solsier",
-        "zone": "Erudin"
-      }
-    ]
-  },
   "page": "Poacher's Head Quest (Erudin)",
   "pageRev": 175329,
   "pageid": 15523,
@@ -156,14 +95,7 @@
     ],
     "wikiFix": "Add a Checklist section: talk to Jras Solsier; kill poachers in Toxxulia Forest for a Poacher's Head; hand in a Poacher's Head to Jras Solsier."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "e39e159d1083",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section: talk to Jras Solsier; kill poachers in Toxxulia Forest for a Poacher's Head; hand in a Poacher's Head to Jras Solsier."
+  "verdict": "agrees"
 }

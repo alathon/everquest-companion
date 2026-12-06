@@ -1,100 +1,18 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Loveal S`Nez (\"Hail Loveal S`Nez and agree to perform the test\")",
+    "where a handed item comes from: a step the rules lack: kill Sir Lindeal [Testimony] (\"Travel to Lavastorm Mountains and kill Sir Lindeal, using no\")"
+  ],
   "models": [
     "haiku"
   ],
   "note": "The top note says the quest cannot be done at indifferent faction but names no standing that is required, so no gate is set. The note says the faction hit amounts come from a post on Allakhazam, not from the game's own text. The final reward is not named; the page says only 'Take this then.'",
   "override": {
-    "steps": [
+    "stepFacts": [
       {
-        "id": "996baf6b",
-        "kind": "talk",
-        "npc": "Loveal S`Nez",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "I will perform a test",
-        "text": "Hail Loveal S`Nez and agree to perform the test",
-        "zone": "Neriak"
-      },
-      {
-        "factions": [
-          {
-            "amount": 50,
-            "faction": "Bloodsabers",
-            "up": true
-          },
-          {
-            "amount": -37,
-            "faction": "Guards of Qeynos",
-            "up": false
-          },
-          {
-            "amount": -50,
-            "faction": "Knights of Thunder",
-            "up": false
-          },
-          {
-            "amount": -37,
-            "faction": "Priests of Life",
-            "up": false
-          }
-        ],
-        "id": "894d1a05",
-        "kind": "kill",
-        "npc": "Sir Lindeal",
-        "order": 1,
-        "part": "Walkthrough",
-        "receives": [
-          "Testimony"
-        ],
-        "text": "Travel to Lavastorm Mountains and kill Sir Lindeal, using no assistance",
-        "zone": "Lavastorm Mountains"
-      },
-      {
-        "factions": [
-          {
-            "amount": 25,
-            "faction": "The Dead",
-            "up": true
-          },
-          {
-            "amount": 3,
-            "faction": "Queen Cristanos Thex",
-            "up": true
-          },
-          {
-            "amount": -3,
-            "faction": "King Naythox Thex",
-            "up": false
-          },
-          {
-            "amount": -3,
-            "faction": "Keepers of the Art",
-            "up": false
-          },
-          {
-            "amount": -3,
-            "faction": "Eldritch Collective",
-            "up": false
-          },
-          {
-            "amount": -50,
-            "faction": "Primordial Malice",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "item": "Testimony"
-          }
-        ],
         "id": "0dc3c94e",
-        "kind": "give",
-        "npc": "Loveal S`Nez",
-        "order": 2,
-        "text": "Give Testimony to Loveal S`Nez",
-        "warn": "the Testimony will be consumed with no reward",
-        "zone": "Neriak"
+        "warn": "the Testimony will be consumed with no reward"
       }
     ]
   },
@@ -206,7 +124,7 @@
     "wikiFix": "Write the top note as a gate line naming the standing and the faction, for example: Requires Amiable or better faction with The Dead."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "b1bb906412e4",
   "signals": [
     "factionWordNoGate"

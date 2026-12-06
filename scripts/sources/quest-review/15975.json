@@ -1,62 +1,12 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Elisi Nasin (\"Hail Elisi Nasin\")",
+    "the giver position: giver at -336, -862 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The rules miss 2 thing(s) the page states: a step the rules lack: talk Elisi Nasin (\"Hail Elisi Nasin\"); giver at -336, -862 the rules lack",
-  "override": {
-    "giverLoc": {
-      "x": -862,
-      "y": -336
-    },
-    "steps": [
-      {
-        "id": "55ab9aab",
-        "kind": "talk",
-        "npc": "Elisi Nasin",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "Hail, Elisi Nasin",
-        "text": "Hail Elisi Nasin",
-        "zone": "East Freeport"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Coalition of TradeFolk Ill",
-            "up": true
-          },
-          {
-            "faction": "Coalition of Tradefolk",
-            "up": true
-          },
-          {
-            "faction": "Carson McCabe",
-            "up": true
-          },
-          {
-            "faction": "Corrupt Qeynos Guards",
-            "up": true
-          },
-          {
-            "faction": "Freeport Militia",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "a tattered note"
-          }
-        ],
-        "id": "01187078",
-        "kind": "give",
-        "npc": "Elisi Nasin",
-        "order": 1,
-        "text": "Give a tattered note to Elisi Nasin",
-        "zone": "East Freeport"
-      }
-    ]
-  },
   "page": "Guild Summons - Coalition of Tradefolk Underground",
   "pageRev": 31999,
   "pageid": 15975,
@@ -120,14 +70,7 @@
       }
     ]
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "c6fcbd2e776a",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+  "verdict": "agrees"
 }

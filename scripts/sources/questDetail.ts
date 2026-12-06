@@ -15,7 +15,8 @@
 import type { QuestEntry } from '../../src/shared/types'
 import type { QuestDetail, QuestFactionGate, QuestItemNeed, QuestStep } from '../../src/shared/quests/types'
 import { checklistLines } from './questChecklist'
-import { handedCombines } from './questCombine'
+import { handedCombines, withRecipeNeeds } from './questCombine'
+import type { Recipe } from './questCombine'
 import { splitHandIns, speechHandIns } from './questHandIns'
 import { giverLoc, headerFactionGates, headerPrereqs, isEpic, isUnsolved, prosePrereqs, wikiDeletedReason } from './questInfo'
 import type { QuestNames } from './questNames'
@@ -39,6 +40,8 @@ export interface DetailContext {
   itemTitle: (name: string) => string | undefined
   /** the ingredients of an item's recipes (items.json), [] when it has none */
   ingredientsOf: (name: string) => readonly string[]
+  /** an item's recipes (items.json `craftedBy`): a combine step takes its result's one recipe as its needs (questCombine.ts) */
+  recipesOf?: (name: string) => readonly Recipe[]
 }
 
 type Canon = (name: string) => string
@@ -149,7 +152,9 @@ export function buildQuestDetail(q: QuestEntry, wikitext: string, ctx: DetailCon
   const seeds: StepSeeds = { names: ctx.names, npcs, rewards, items, givers, giver: givers.length === 1 ? givers[0] : undefined }
   const canon = canonFor(q, ctx)
   const read = readSteps(wikitext, seeds)
-  const steps = read.steps.map((s) => canonStep(s, canon))
+  const canonical = read.steps.map((s) => canonStep(s, canon))
+  const recipesOf = ctx.recipesOf
+  const steps = recipesOf ? withRecipeNeeds(canonical, { recipesOf, isItem: (name) => ctx.names.isItem(name) }) : canonical
   const say = parseSayLines(wikitext, npcs, isNpc)
   const split = splitHandIns({
     required: q.requiredItems ?? [],

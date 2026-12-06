@@ -21,7 +21,7 @@
  *      the long game-written name kept, the other sections unchanged).
  *   5. Copies > Restore this copy on the first copy: the file is the original again.
  *   6. The Spell set overlay opens and its footer's Rank button is the tab's Show ranks setting.
- *   7. The Buffs tab's pointer line opens Spells > Spell sets on the Suggested pane with Buffs picked.
+ *   7. The Buffs tab's pointer chip (header row) opens Spells > Spell sets on the Suggested pane with Buffs picked.
  *
  * THE GAME CHECK IS REAL: the send and the restore ask main's own process scan (macros/gameRunning.ts)
  * whether EverQuest runs; there is no test seam. With the game open on this PC they refuse, and

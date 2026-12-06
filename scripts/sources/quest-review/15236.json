@@ -1,115 +1,17 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Tynkale (\"Hail Tynkale and say you can be of service to the Clerics of\")",
+    "a hail to a known NPC: a step the rules lack: talk a drunkard (\"In Kelethin, find the drunkard (Tandan Nybright) and say Hai\")",
+    "a hail to a known NPC: a step the rules lack: talk a drunkard (\"Say you will hunt the Nybright Sisters\")",
+    "where a handed item comes from: a step the rules lack: kill Jayla Nybright [Dull Pearl Necklace] (\"Kill Jayla Nybright (chance to loot a Dull Pearl Necklace; e\")",
+    "where a handed item comes from: a step the rules lack: kill Kayla Nybright [Dull Pearl Necklace] (\"Kill Kayla Nybright (chance to loot a Dull Pearl Necklace; e\")",
+    "where a handed item comes from: a step the rules lack: kill Shayla Nybright [Dull Pearl Necklace] (\"Kill Shayla Nybright (chance to loot a Dull Pearl Necklace; \")",
+    "where a handed item comes from: a step the rules lack: kill Tayla Nybright [Dull Pearl Necklace] (\"Kill Tayla Nybright (chance to loot a Dull Pearl Necklace; e\")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The Dervish Cutthroats 'got worse' receipt sits after the sisters' loot note, not under one step, so it is not tied to a step. The reward the drunkard hands over ('a bit neglected, but it is yours') is not named on the page. The walkthrough names the NPC as 'a drunkard', but the greeting is to Tandan Nybright. The page does not say which sister drops which necklace; the Identify spell is the only way named to see it.",
-  "override": {
-    "steps": [
-      {
-        "id": "1cd25206",
-        "kind": "talk",
-        "npc": "Tynkale",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "I am new to Felwithe",
-        "text": "Hail Tynkale and say you can be of service to the Clerics of Tunare, then that you are new to Felwithe",
-        "zone": "Felwithe"
-      },
-      {
-        "id": "be00fe16",
-        "kind": "talk",
-        "npc": "a drunkard",
-        "order": 1,
-        "part": "Walkthrough",
-        "say": "Hail, Tandan Nybright",
-        "text": "In Kelethin, find the drunkard (Tandan Nybright) and say Hail, Tandan Nybright",
-        "zone": "Greater Faydark"
-      },
-      {
-        "id": "e9106cd0",
-        "kind": "talk",
-        "npc": "a drunkard",
-        "order": 2,
-        "part": "Walkthrough",
-        "say": "I will hunt the Nybright Sisters",
-        "text": "Say you will hunt the Nybright Sisters",
-        "zone": "Greater Faydark"
-      },
-      {
-        "id": "6374343b",
-        "kind": "kill",
-        "npc": "Jayla Nybright",
-        "order": 3,
-        "part": "Walkthrough",
-        "receives": [
-          "Dull Pearl Necklace"
-        ],
-        "text": "Kill Jayla Nybright (chance to loot a Dull Pearl Necklace; each sister's is unique, seen with Identify)",
-        "zone": "Lesser Faydark"
-      },
-      {
-        "id": "11ba7054",
-        "kind": "kill",
-        "npc": "Kayla Nybright",
-        "order": 4,
-        "part": "Walkthrough",
-        "receives": [
-          "Dull Pearl Necklace"
-        ],
-        "text": "Kill Kayla Nybright (chance to loot a Dull Pearl Necklace; each sister's is unique, seen with Identify)",
-        "zone": "Lesser Faydark"
-      },
-      {
-        "id": "1e96c3e7",
-        "kind": "kill",
-        "npc": "Shayla Nybright",
-        "order": 5,
-        "part": "Walkthrough",
-        "receives": [
-          "Dull Pearl Necklace"
-        ],
-        "text": "Kill Shayla Nybright (chance to loot a Dull Pearl Necklace; each sister's is unique, seen with Identify)",
-        "zone": "Lesser Faydark"
-      },
-      {
-        "id": "f89cf164",
-        "kind": "kill",
-        "npc": "Tayla Nybright",
-        "order": 6,
-        "part": "Walkthrough",
-        "receives": [
-          "Dull Pearl Necklace"
-        ],
-        "text": "Kill Tayla Nybright (chance to loot a Dull Pearl Necklace; each sister's is unique, seen with Identify)",
-        "zone": "Lesser Faydark"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Clerics of Tunare",
-            "up": true
-          },
-          {
-            "faction": "King Tearis Thex",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "count": 4,
-            "item": "Dull Pearl Necklace"
-          }
-        ],
-        "id": "e0171dc2",
-        "kind": "give",
-        "npc": "a drunkard",
-        "order": 7,
-        "text": "Give 4x Dull Pearl Necklace to a drunkard",
-        "zone": "Greater Faydark"
-      }
-    ]
-  },
   "page": "Bandit Sisters",
   "pageRev": 172121,
   "pageid": 15236,
@@ -230,14 +132,7 @@
     ],
     "wikiFix": "Name the reward item the drunkard hands over, and say which step the Dervish Cutthroats faction loss belongs to."
   },
-  "reason": "missing",
   "reviewedAt": "2026-12-05",
   "rulesHash": "227954fcd56b",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Name the reward item the drunkard hands over, and say which step the Dervish Cutthroats faction loss belongs to."
+  "verdict": "agrees"
 }

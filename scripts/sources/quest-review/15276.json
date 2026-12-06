@@ -420,8 +420,8 @@
     "wikiFix": "Link Greater Lightstone and say where it is bought, as the page does for the Metal Disk and Copper Band."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
-  "rulesHash": "6ace05054c36",
+  "reviewedAt": "2026-12-05",
+  "rulesHash": "160db9b63f30",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems"

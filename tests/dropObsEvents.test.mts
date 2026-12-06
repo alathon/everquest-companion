@@ -325,3 +325,18 @@ test('A COMBINED LOOT (folded into a +N on pickup) is still a drop off the corps
   assert.equal(e.sourceKind, 'explicit-corpse')
   assert.equal(obsEvent(row({ item: 'Fine Steel Rapier', disposition: 'destroyed' }), ctx, 0), null, 'only a destroyed item is left out')
 })
+
+// ---- 2026-12-05 trickle row: no duplicates (owner: "batching is fine as long as it doesn't overload
+// and also produce potential duplicates"; the drain's side is in tests/dropObsDrain.test.mts) ----
+
+test('IDS STAY DETERMINISTIC: loot, kill and batch IDs pinned to their values, so a resend after a restart or a reinstall is the same report in the same batch', () => {
+  const build = (): ObsEvent[] => obsEvents([row(), row({ item: 'Rat Whiskers' })], ctx, [KILL])
+  const ev = build()
+  assert.deepEqual(
+    ev.map((e) => e.id),
+    ['eqc-0ba57e97ea02499749472f9ea651400cd37b96fb', 'eqc-bedfcf84067a4d6839eafdfd2f30278bfef248b2', 'eqck-75499bec9c544c36508f113859a8c2e580537118']
+  )
+  const b = nextBatch(ev, 'everquest-companion/0.1.64', LIM)
+  assert.equal(b?.batchId, 'eqcb-c78d9e9b077e27bdef33b1611bb8ea8983f81f7e')
+  assert.equal(nextBatch(build(), 'everquest-companion/0.1.64', LIM)?.batchId, b?.batchId, 'rebuilt from the same log: the same batch')
+})

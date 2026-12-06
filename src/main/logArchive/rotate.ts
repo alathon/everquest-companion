@@ -7,11 +7,12 @@
 //   2. a journal entry names the log, the moved file and the segment;
 //   3. the live log is renamed into the archive folder, a single operation on one drive;
 //   4. an empty live log is created if the game has not already made one (never truncating);
-//   5. the moved file is checked to begin with exactly the captured bytes, and any lines the game
-//      wrote between the capture and the rename are counted (`gapLines`);
-//   6. the moved file is compressed and verified, the segment sealed, its faction lines kept as a
-//      ledger beside it (step 4.16, while the moved file still exists), the moved file deleted, and
-//      the journal cleared.
+//   5. the moved file is compressed and verified, and checked to begin with exactly the captured
+//      bytes in that same pass, before the copy is named (backup.ts `expectPrefix`; one read of the
+//      moved file, not two); any lines the game wrote between the capture and the rename are counted
+//      (`gapLines`);
+//   6. the segment is sealed, its faction lines kept as a ledger beside it (step 4.16, while the
+//      moved file still exists), the moved file deleted, and the journal cleared.
 //
 // Before step 3 nothing in the game's folder has changed. After it, the moved file stays in the
 // archive folder until a verified compressed copy exists. `recoverRotation` finishes an
@@ -38,7 +39,7 @@ import { dirname, join } from 'node:path'
 import { pipeline } from 'node:stream/promises'
 import { createGunzip } from 'node:zlib'
 import { createHash } from 'node:crypto'
-import type { Segment, SegmentLog } from '../../shared/logArchive/segment'
+import type { Segment } from '../../shared/logArchive/segment'
 import type { BackupRequest, BackupResult } from './backup'
 import { archiveName } from './backup'
 import { logNameOf, type LedgerSource } from './factionLedgerFile'
@@ -62,8 +63,8 @@ export interface Journal {
 }
 
 export interface RotateDeps {
+  /** Also checks the moved log begins with the captured bytes (`expectPrefix`), in the same pass. */
   backup: (req: BackupRequest) => Promise<BackupResult>
-  readPrefix: (path: string, bytes: number) => Promise<SegmentLog>
   writeSegment: (dir: string, s: Segment) => void
   readSegment: (dir: string, id: string) => Segment | null
   /** Step 4.16: keep the moved log's faction lines beside the segment. A failure is the caller's to
@@ -129,32 +130,39 @@ function countLines(path: string, from: number, to: number): number {
   }
 }
 
+/** Step 5: the moved file's verified compressed copy, recorded as `backed-up`. */
+async function backUpMoved(dir: string, j: Journal, seg: Segment, deps: RotateDeps): Promise<Segment> {
+  if (!existsSync(j.movedPath)) throw new Error(`the moved log is missing: ${j.movedPath}`)
+  const moved = statSync(j.movedPath).size
+  if (moved < seg.log.bytes) throw new Error(`the log is ${moved} bytes, shorter than the ${seg.log.bytes} captured`)
+  const name = archiveName(j.logPath.split(/[\\/]/).pop() ?? 'eqlog', seg.log.firstStamp, seg.log.lastStamp)
+  // The captured bytes are checked in the pass that compresses them (`expectPrefix`), before the
+  // copy is named: the moved log is read once here, not once to check and again to copy.
+  const expectPrefix = { bytes: seg.log.bytes, sha256: seg.log.sha256 }
+  const b = await deps.backup({ source: j.movedPath, bytes: moved, expectSha256: null, expectPrefix, dir, name })
+  if (!b.ok && b.prefixMismatch === true) {
+    throw new Error(`the moved log does not begin with the captured bytes; it is kept at ${j.movedPath}`)
+  }
+  if (!b.ok) throw new Error(`the archive could not be written (${b.reason}); the old log is kept at ${j.movedPath}`)
+  const backedUp: Segment = {
+    ...seg,
+    state: 'backed-up',
+    archivePath: b.path,
+    archiveSource: { bytes: b.bytes, sha256: b.sha256 },
+    archiveGzBytes: b.gzBytes,
+    gapLines: countLines(j.movedPath, seg.log.bytes, moved)
+  }
+  deps.writeSegment(dir, backedUp)
+  deps.crashAfter?.('backed-up')
+  return backedUp
+}
+
 /** Steps 5 and 6, from a moved file onwards. Safe to run again after a crash at any point. */
 async function finishFromMoved(dir: string, j: Journal, deps: RotateDeps): Promise<Segment> {
   ensureFile(j.logPath)
   let seg = deps.readSegment(dir, j.segmentId)
   if (seg === null) throw new Error(`the archive record ${j.segmentId} is missing; the old log is kept at ${j.movedPath}`)
-  if (seg.state === 'captured') {
-    if (!existsSync(j.movedPath)) throw new Error(`the moved log is missing: ${j.movedPath}`)
-    const moved = statSync(j.movedPath).size
-    const prefix = await deps.readPrefix(j.movedPath, seg.log.bytes)
-    if (prefix.sha256 !== seg.log.sha256) {
-      throw new Error(`the moved log does not begin with the captured bytes; it is kept at ${j.movedPath}`)
-    }
-    const name = archiveName(j.logPath.split(/[\\/]/).pop() ?? 'eqlog', seg.log.firstStamp, seg.log.lastStamp)
-    const b = await deps.backup({ source: j.movedPath, bytes: moved, expectSha256: null, dir, name })
-    if (!b.ok) throw new Error(`the archive could not be written (${b.reason}); the old log is kept at ${j.movedPath}`)
-    seg = {
-      ...seg,
-      state: 'backed-up',
-      archivePath: b.path,
-      archiveSource: { bytes: b.bytes, sha256: b.sha256 },
-      archiveGzBytes: b.gzBytes,
-      gapLines: countLines(j.movedPath, seg.log.bytes, moved)
-    }
-    deps.writeSegment(dir, seg)
-    deps.crashAfter?.('backed-up')
-  }
+  if (seg.state === 'captured') seg = await backUpMoved(dir, j, seg, deps)
   if (seg.state === 'backed-up') {
     seg = { ...seg, state: 'sealed' }
     deps.writeSegment(dir, seg)

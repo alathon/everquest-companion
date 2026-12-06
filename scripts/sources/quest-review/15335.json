@@ -83,7 +83,10 @@
     "wikiFix": "Add a Checklist section: talk to Lord Grimrot, kill Arlena in Mistmoore Castle, return her bones or the lute of the gypsy, and state the reward."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "prereqQuests: prereq drops Trumpy's Head"
+  ],
   "rulesHash": "6d50a1e6c548",
   "signals": [
     "unsolved"

@@ -9,7 +9,7 @@
 
 import { foldFactionEvidence, foldRecentFactions, parseFactionLogLine, type FactionEvidence, type FactionEvidenceReport, type FactionLogEvent } from '../src/shared/factionLog'
 import { ledgerWindow, type FactionLedger, type LedgerEvent } from '../src/shared/factionLedger'
-import type { FactionLogState } from '../src/shared/factionLogEngine'
+import type { FactionLines, FactionLogState } from '../src/shared/factionLogEngine'
 import { parseEqTimestamp } from '../src/shared/spellKey'
 
 const TAIL_SPAN_MS = 25 * 60 * 60 * 1000
@@ -59,6 +59,15 @@ export class FactionLogModel {
     return this
   }
 
+  /** The module's `lines` part (`faction_log.rs snapshot_part`): every line kept, in log order. */
+  linesPart(): FactionLines {
+    return {
+      firstTs: this.firstTs,
+      names: [...this.names],
+      lines: this.lines.map((l): [number, number, number | 'high' | 'low'] => [l.ts, l.name, l.ev.kind === 'adjust' ? l.ev.amount : l.ev.cap])
+    }
+  }
+
   private fold(keep: (i: number, l: Kept) => boolean): FactionEvidence[] {
     return foldFactionEvidence(this.lines.filter((l, i) => keep(i, l)).map((l) => l.ev))
   }
@@ -97,6 +106,12 @@ export class FactionLogModel {
       all: this.fold(() => true)
     }
   }
+}
+
+/** The `lines` part (`linesPart`) with every time made relative to `firstTs`:
+ *  `tests/fixtures/faction-log.lines.json`, the golden `faction_log_fixture.rs` holds the engine to. */
+export function relativeFactionLines(p: FactionLines): FactionLines {
+  return { ...p, firstTs: 0, lines: p.lines.map(([ts, n, said]) => [ts - p.firstTs, n, said]) }
 }
 
 /** The state with every absolute time made relative to `firstTs`, so a golden holds on any host zone

@@ -1,0 +1,1031 @@
+//! A synthetic fold state shaped after engine/crates/fold/src (combat/encounter.rs, aggregate.rs,
+//! healing.rs, procledger.rs, procwindows.rs, ownclock.rs, rounds.rs, lifecycle.rs) plus module
+//! state, sized to the plan's estimate for the 99 MB log (25-50 MB as JSON). Every type derives
+//! serde (what the engine would have), plus rkyv and bitcode's own derives so those two formats
+//! can be measured in their native mode.
+//!
+//! Differences from the engine, on purpose: `&'static str` fields are `String` (a checkpoint must
+//! own or intern them, whatever the format), `JsMap` is a Vec of pairs serialized as a map (order
+//! kept, as the engine needs), `Rc<RefCell>` shared cores are not modelled.
+
+use serde::de::{MapAccess, Visitor};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
+use std::collections::{HashMap, HashSet};
+use std::fmt;
+
+macro_rules! all_derives {
+    ($($item:item)*) => {
+        $(
+            #[derive(Debug, Clone, PartialEq, Serialize, Deserialize,
+                     rkyv::Archive, rkyv::Serialize, rkyv::Deserialize,
+                     bitcode::Encode, bitcode::Decode)]
+            $item
+        )*
+    };
+}
+
+/// Insertion-ordered string map, serialized as a map in insertion order.
+#[derive(Debug, Clone, PartialEq, Default,
+         rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, bitcode::Encode, bitcode::Decode)]
+pub struct JsMap<V>(pub Vec<(String, V)>);
+
+impl<V> JsMap<V> {
+    pub fn new() -> Self {
+        JsMap(Vec::new())
+    }
+    pub fn insert(&mut self, k: String, v: V) {
+        self.0.push((k, v));
+    }
+}
+
+impl<V: Serialize> Serialize for JsMap<V> {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.collect_map(self.0.iter().map(|(k, v)| (k, v)))
+    }
+}
+
+impl<'de, V: Deserialize<'de>> Deserialize<'de> for JsMap<V> {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        struct V_<V>(std::marker::PhantomData<V>);
+        impl<'de, V: Deserialize<'de>> Visitor<'de> for V_<V> {
+            type Value = JsMap<V>;
+            fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                f.write_str("a map")
+            }
+            fn visit_map<A: MapAccess<'de>>(self, mut a: A) -> Result<Self::Value, A::Error> {
+                let mut out = Vec::with_capacity(a.size_hint().unwrap_or(0).min(4096));
+                while let Some((k, v)) = a.next_entry::<String, V>()? {
+                    out.push((k, v));
+                }
+                Ok(JsMap(out))
+            }
+        }
+        d.deserialize_map(V_(std::marker::PhantomData))
+    }
+}
+
+all_derives! {
+pub enum SourceKind { You, Pet, Member, Other, AllyPet, Enemy }
+
+pub struct OwnClock {
+    pub open: bool,
+    pub fight: u64,
+    pub first: i64,
+    pub last: i64,
+    pub closed_ms: i64,
+    pub done: Vec<(u64, i64, i64)>,
+}
+
+pub struct LooseSpan { pub first: i64, pub last: i64 }
+
+pub struct LooseClock {
+    pub fights: u64,
+    pub closed: Vec<LooseSpan>,
+    pub closed_ms: i64,
+    pub open: Option<LooseSpan>,
+}
+
+pub struct SkillStat {
+    pub name: String,
+    pub canon: String,
+    pub total: i64,
+    pub hits: i64,
+    pub crits: i64,
+    pub max: i64,
+    pub min: i64,
+    pub misses: i64,
+    pub resists: i64,
+}
+
+pub struct CategoryStat {
+    pub category: String,
+    pub total: i64,
+    pub hits: i64,
+    pub crits: i64,
+    pub max: i64,
+    pub resists: i64,
+    pub by_skill: JsMap<SkillStat>,
+}
+
+pub struct ModifierTally { pub name: String, pub count: i64, pub avoided: i64, pub total: i64 }
+
+pub struct RoundsAccum {
+    pub bucket: HashMap<String, HashMap<i64, i64>>,
+    pub hist: Vec<i64>,
+}
+
+pub struct RoundLaneTally {
+    pub verb: String,
+    pub label: String,
+    pub rounds: i64,
+    pub multi_rounds: i64,
+    pub fanned_rounds: i64,
+    pub buckets: [i64; 4],
+    pub per_event: bool,
+}
+
+pub struct PendingLane { pub verb: String, pub target: String, pub swings: Vec<i64> }
+
+pub struct RoundAccum {
+    pub lanes: JsMap<RoundLaneTally>,
+    pub open_second: i64,
+    pub pending: JsMap<PendingLane>,
+    pub excluded: [i64; 4],
+}
+
+pub struct SourceStat {
+    pub name: String,
+    pub kind: SourceKind,
+    pub clock: OwnClock,
+    pub total: i64,
+    pub hits: i64,
+    pub crits: i64,
+    pub ambiguous_hits: i64,
+    pub ambiguous_total: i64,
+    pub misses: i64,
+    pub miss: [i64; 6],
+    pub resists: i64,
+    pub by_skill: JsMap<SkillStat>,
+    pub by_category: JsMap<CategoryStat>,
+    pub rounds: RoundsAccum,
+    pub mods: JsMap<ModifierTally>,
+    pub round_acc: RoundAccum,
+}
+
+pub struct NamedTotal { pub name: String, pub amount: i64, pub count: i64 }
+
+pub struct HealSourceStat {
+    pub name: String,
+    pub kind: SourceKind,
+    pub total: i64,
+    pub count: i64,
+    pub max: i64,
+    pub crits: i64,
+    pub by_spell: JsMap<NamedTotal>,
+}
+
+pub struct MitAccum {
+    pub rune_total: i64,
+    pub rune_count: i64,
+    pub absorbed_total: i64,
+    pub absorbed_count: i64,
+    pub ward_total: i64,
+}
+
+pub struct HealAccum {
+    pub friendly: JsMap<HealSourceStat>,
+    pub hostile: JsMap<HealSourceStat>,
+    pub mit: MitAccum,
+    pub unstated: JsMap<i64>,
+}
+
+pub struct StrikeLane { pub name: String, pub keys: Vec<String>, pub count: i64, pub ambiguous: bool }
+pub struct PoisonLane { pub name: String, pub count: i64, pub total: i64 }
+pub struct DispelLane { pub name: String, pub count: i64 }
+pub struct CoatMark { pub poison: String, pub ts: i64 }
+pub struct CastlessLane { pub name: String, pub count: i64, pub total: i64, pub max: i64 }
+
+pub struct ProcAccum {
+    pub strikes: JsMap<StrikeLane>,
+    pub slow_lands: i64,
+    pub first_slow_ts: i64,
+    pub poison_damage: JsMap<PoisonLane>,
+    pub dispels: JsMap<DispelLane>,
+    pub coats: Vec<CoatMark>,
+    pub stance_switches: i64,
+    pub invocation_switches: i64,
+    pub swings: i64,
+    pub swings_by_state: JsMap<i64>,
+    pub active_ms_by_state: JsMap<i64>,
+    pub castless: JsMap<CastlessLane>,
+}
+
+pub struct ProcWindow {
+    pub minute: i64,
+    pub active_ms: i64,
+    pub swings: i64,
+    pub out_damage: i64,
+    pub proc_damage: i64,
+    pub transition_groups: HashSet<String>,
+    pub active_states: HashSet<String>,
+}
+
+pub struct WindowAccum { pub windows: JsMap<ProcWindow>, pub last: Option<(i64, String)> }
+
+pub struct Agg {
+    pub out: JsMap<SourceStat>,
+    pub inc: JsMap<SourceStat>,
+    pub targets: JsMap<NamedTotal>,
+    pub enemy_heal: JsMap<NamedTotal>,
+    pub inc_heal: JsMap<NamedTotal>,
+    pub heal: HealAccum,
+    pub procs: ProcAccum,
+    pub windows: WindowAccum,
+    pub self_clock: OwnClock,
+    pub loose: LooseClock,
+    pub cur: (i64, u64),
+}
+
+pub struct CoatSlot { pub poison: String, pub since_ts: i64 }
+
+pub struct TimelineRaw {
+    pub ts: i64,
+    pub lane: String,
+    pub category: String,
+    pub amount: i64,
+    pub crit: bool,
+    pub modifiers: Vec<String>,
+    pub kind: String,
+    pub outcome: Option<String>,
+    pub detail: Option<String>,
+    pub target: Option<String>,
+}
+
+pub struct MarkerRaw { pub ts: i64, pub kind: String, pub label: String, pub detail: Option<String> }
+pub struct StanceRaw { pub group: String, pub name: String, pub start: i64, pub end: Option<i64> }
+
+pub struct SegmentSummary {
+    pub id: String,
+    pub kind: String,
+    pub name: String,
+    pub zone: Option<String>,
+    pub duration_sec: f64,
+    pub total: i64,
+    pub dps: f64,
+    pub active_sec: f64,
+    pub active_dps: f64,
+    pub start_ts: i64,
+    pub active: bool,
+    pub enemy_heal_total: i64,
+}
+
+pub struct Encounter {
+    pub id: String,
+    pub zone: Option<String>,
+    pub start_ts: i64,
+    pub last_ts: i64,
+    pub agg: Agg,
+    pub engaged: HashSet<String>,
+    pub engaged_names: HashSet<String>,
+    pub engaged_seen: JsMap<i64>,
+    pub active_ms: i64,
+    pub prev_damage_ts: Option<i64>,
+    pub cc_active_until: JsMap<i64>,
+    pub mez_on: JsMap<i64>,
+    pub last_out_target: Option<String>,
+    pub summary: Option<SegmentSummary>,
+    pub events: Vec<TimelineRaw>,
+    pub events_total: i64,
+    pub stance_spans: Vec<StanceRaw>,
+    pub markers: Vec<MarkerRaw>,
+    pub coat_at_engage: Option<CoatSlot>,
+    pub combat_at_engage: Vec<CoatSlot>,
+}
+
+pub enum ZoneSessionClose { Zone, Mark }
+
+pub struct ZoneSession {
+    pub id: String,
+    pub zone: String,
+    pub agg: Agg,
+    pub closed_by: ZoneSessionClose,
+    pub start_ts: i64,
+    pub last_ts: i64,
+    pub finalized_ms: i64,
+    pub active_ms: i64,
+}
+
+pub struct CombatState {
+    pub zone: Option<String>,
+    pub seq: u64,
+    pub current: Option<Encounter>,
+    pub history: Vec<Encounter>,
+    pub zone_agg: Agg,
+    pub zone_history: Vec<ZoneSession>,
+    pub known_players: HashSet<String>,
+    pub ever_pet: HashSet<String>,
+    pub ever_struck: HashSet<String>,
+    pub slow_samples: Vec<Option<i64>>,
+    pub meter_lines: u64,
+}
+
+pub struct LootRecord {
+    pub ts: i64,
+    pub item: String,
+    pub item_id: Option<i64>,
+    pub from: String,
+    pub zone: String,
+    pub looter: String,
+    pub qty: i64,
+    pub value_cp: Option<i64>,
+    pub source_line: String,
+}
+
+pub struct KillStat {
+    pub name: String,
+    pub zone: String,
+    pub count: i64,
+    pub first_ts: i64,
+    pub last_ts: i64,
+    pub xp_kills: i64,
+    pub con_levels: Vec<i32>,
+    pub respawn_samples: Vec<i64>,
+    pub median_respawn_s: Option<f64>,
+}
+
+pub struct OverlayEntry { pub text: String, pub count: i64, pub first_ts: i64, pub last_ts: i64, pub channel: String }
+
+pub struct XpEvent { pub ts: i64, pub kind: String, pub pct: f64, pub level: i32, pub aa: bool, pub zone: String }
+
+pub struct FactionSample { pub ts: i64, pub faction: String, pub delta: i32, pub mob: String, pub zone: String }
+
+pub struct BuffInstance {
+    pub spell: String,
+    pub target: String,
+    pub caster: Option<String>,
+    pub start_ts: i64,
+    pub end_ts: Option<i64>,
+    pub duration_s: i64,
+    pub evidence: Vec<String>,
+    pub extended: bool,
+}
+
+pub struct ResistCell {
+    pub casts: i64,
+    pub lands: i64,
+    pub full_resists: i64,
+    pub partials: i64,
+    pub damage: i64,
+    pub levels: Vec<i32>,
+    pub last_ts: i64,
+}
+
+pub struct RespawnTrack { pub spawn: String, pub zone: String, pub samples: Vec<i64>, pub learned_s: Option<f64> }
+
+pub struct Modules {
+    pub loot: Vec<LootRecord>,
+    pub kills: JsMap<KillStat>,
+    pub overlay: JsMap<OverlayEntry>,
+    pub progression: Vec<XpEvent>,
+    pub faction_samples: Vec<FactionSample>,
+    pub buff_instances: Vec<BuffInstance>,
+    pub buff_stats: JsMap<JsMap<i64>>,
+    pub resist: JsMap<JsMap<ResistCell>>,
+    pub respawn: JsMap<RespawnTrack>,
+    pub gaps_evidence: JsMap<Vec<String>>,
+    pub consider: JsMap<(i32, String, i64)>,
+    pub bazaar_prices: JsMap<Vec<(i64, i64)>>,
+    pub counters: JsMap<i64>,
+}
+
+pub struct Header {
+    pub magic: String,
+    pub fold_stamp: String,
+    pub character: String,
+    pub server: String,
+    pub tz: String,
+    pub offset: u64,
+    pub events: u64,
+}
+
+pub struct State {
+    pub header: Header,
+    pub combat: CombatState,
+    pub modules: Modules,
+}
+}
+
+// ---------------------------------------------------------------- generator
+
+pub struct Rng(u64);
+impl Rng {
+    pub fn new(seed: u64) -> Rng {
+        Rng(seed)
+    }
+    pub fn next(&mut self) -> u64 {
+        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        z ^ (z >> 31)
+    }
+    pub fn below(&mut self, n: u64) -> u64 {
+        if n == 0 {
+            0
+        } else {
+            self.next() % n
+        }
+    }
+    pub fn range(&mut self, lo: i64, hi: i64) -> i64 {
+        lo + self.below((hi - lo + 1).max(1) as u64) as i64
+    }
+    pub fn chance(&mut self, p: f64) -> bool {
+        (self.next() >> 11) as f64 / (1u64 << 53) as f64 + 0.0 < p
+    }
+    pub fn pick<'a>(&mut self, v: &'a [&'a str]) -> &'a str {
+        v[self.below(v.len() as u64) as usize]
+    }
+    /// Skewed pick: low indices much more often (Zipf-ish), like real logs.
+    pub fn zipf<'a, T>(&mut self, v: &'a [T]) -> &'a T {
+        let u = (self.next() >> 11) as f64 / (1u64 << 53) as f64;
+        let i = ((v.len() as f64) * u * u * u) as usize;
+        &v[i.min(v.len() - 1)]
+    }
+}
+
+const ADJ: &[&str] = &[
+    "a decaying", "a large", "a giant", "an ancient", "a frenzied", "a gnoll", "an orc", "a burly",
+    "a fire", "a spectral", "a lesser", "a greater", "a corrupted", "a young", "an elder",
+    "a diseased", "a vicious", "a spiked", "a rabid", "a ghoulish", "a froglok", "a goblin",
+    "a sarnak", "a dark elf", "a lizardman", "a shadowed", "a frost", "a plague", "a mangy",
+    "a highpass",
+];
+const NOUN: &[&str] = &[
+    "skeleton", "rat", "bat", "spider", "wolf", "bear", "snake", "beetle", "zombie", "ghoul",
+    "pawn", "scout", "warrior", "shaman", "necromancer", "knight", "guard", "watcher", "crawler",
+    "widow", "drake", "basilisk", "griffon", "wisp", "golem", "imp", "mummy", "minotaur", "ogre",
+    "troll", "giant", "gargoyle", "sentry", "brute", "hunter", "tracker", "priest", "acolyte",
+    "slave", "taskmaster", "forager", "grub", "kobold", "wraith", "shade", "spectre", "lich",
+    "sorcerer", "magus", "warlord",
+];
+const NAMED: &[&str] = &[
+    "Lord Nagafen", "Lady Vox", "Fippy Darkpaw", "Ghoul Lord", "Frenzied Ghoul", "Sir Lindeal",
+    "Lord Elgnub", "Grizznot", "Trakanon", "Phinigel Autropos", "Emperor Crush", "Ambassador DVinn",
+    "Garti Sootstain", "Bloodgill Marauder", "Haggle Baron Dalnir", "Mayor Gubbin", "Silverwing",
+    "Undead Jeweler", "a ghoul assassin", "Master Yael",
+];
+const ZONES: &[&str] = &[
+    "The Feerrott", "Upper Guk", "Lower Guk", "Befallen", "Crushbone", "The Estate of Unrest",
+    "Castle Mistmoore", "Kithicor Forest", "Lake Rathetear", "Solusek's Eye", "Najena",
+    "Highpass Hold", "Blackburrow", "The Oasis of Marr", "The Rathe Mountains", "Kedge Keep",
+    "The Permafrost Caverns", "Lake of Ill Omen", "The Field of Bone", "The Overthere",
+    "Dalnir", "Cazic-Thule", "The Plane of Fear", "The Plane of Hate", "Ocean of Tears",
+    "Butcherblock Mountains", "The Dreadlands", "Frontier Mountains", "Kurn's Tower", "Timorous Deep",
+];
+const SKILLS: &[&str] = &[
+    "Melee", "Slash", "Pierce", "Crush", "Bash", "Kick", "Backstab", "Frenzy", "Hand to Hand",
+    "Flying Kick", "Round Kick", "Tiger Claw", "Archery", "Throwing", "Hits", "Bites", "Claws",
+    "Mauls", "Stings", "Gores",
+];
+const SP_A: &[&str] = &[
+    "Ice", "Fire", "Shock of", "Lightning", "Frost", "Burst of", "Flame", "Poison", "Disease",
+    "Plague of", "Siphon", "Drain", "Envenomed", "Torrent of", "Blast of", "Wrath of", "Spirit of",
+    "Shield of", "Ward of", "Aura of",
+];
+const SP_B: &[&str] = &[
+    "Bolt", "Strike", "Spear", "the Wolf", "Thorns", "Flame", "Fury", "Life", "Pain", "Bones",
+    "Stone", "the Wild", "Night", "Light", "Venom", "Ice", "Rage", "Strength", "Agility", "Haste",
+];
+const CATS: &[&str] = &["melee", "spell", "dot", "proc", "pet", "ds", "special"];
+const MODS: &[&str] = &[
+    "Critical", "Riposte", "Flurry", "Rampage", "Crippling Blow", "Strikethrough",
+    "Finishing Blow", "Slay Undead",
+];
+const VERBS: &[&str] = &["slash", "pierce", "crush", "bash", "kick", "backstab", "hit", "bite", "claw", "strike"];
+const SYL: &[&str] = &[
+    "Dry", "wrought", "Mal", "kil", "Thar", "dun", "Ael", "wyn", "Gor", "ash", "Bel", "ith", "Kor",
+    "ak", "Zen", "ira", "Lun", "dor", "Vex", "ane", "Ryn", "oth", "Sil", "vara", "Tor", "gal",
+];
+const ITEMS_A: &[&str] = &[
+    "Rusty", "Cracked", "Fine Steel", "Bronze", "Silver", "Golden", "Ruined", "Polished", "Ornate",
+    "Shadowed", "Runed", "Glowing", "Tattered", "Embroidered", "Spiked", "Studded", "Raw", "Cured",
+];
+const ITEMS_B: &[&str] = &[
+    "Short Sword", "Long Sword", "Dagger", "Mace", "Shield", "Ring", "Earring", "Necklace",
+    "Bracer", "Cloak", "Boots", "Gloves", "Helm", "Silk", "Pelt", "Bone Chips", "Spider Silk",
+    "Wolf Pelt", "Bear Pelt", "Rat Whiskers", "Gem", "Bat Wing", "Snake Scales", "Fire Beetle Eye",
+];
+const WORDS: &[&str] = &[
+    "the", "you", "your", "feel", "begin", "to", "glow", "a", "spell", "has", "been", "cast",
+    "upon", "skin", "hardens", "like", "stone", "blood", "boils", "with", "rage", "movements",
+    "become", "swift", "strength", "fades", "mind", "clears", "are", "no", "longer", "slowed",
+    "surrounded", "by", "thorns", "an", "aura", "of", "fire", "is", "yours",
+];
+const FACTIONS: &[&str] = &[
+    "Clan Crushbone", "Guards of Qeynos", "Ring of Scale", "Coldain", "Kromzek", "Deathfist Orcs",
+    "Sabertooths of Blackburrow", "Mayong Mistmoore", "Unkempt Druids", "Truespirit", "Antonius Bayle",
+    "Karana", "Emerald Warriors", "Steel Warriors", "Dark Bargainers", "Cabilis Residents",
+];
+
+pub struct Vocab {
+    pub mobs: Vec<String>,
+    pub players: Vec<String>,
+    pub spells: Vec<String>,
+    pub items: Vec<String>,
+}
+
+impl Vocab {
+    pub fn new(r: &mut Rng) -> Vocab {
+        let mut mobs: Vec<String> = Vec::new();
+        for a in ADJ {
+            for n in NOUN {
+                mobs.push(format!("{a} {n}"));
+            }
+        }
+        // shuffle so zipf's favourites are spread
+        for i in (1..mobs.len()).rev() {
+            let j = r.below(i as u64 + 1) as usize;
+            mobs.swap(i, j);
+        }
+        mobs.extend(NAMED.iter().map(|s| s.to_string()));
+        let mut players = Vec::new();
+        for _ in 0..180 {
+            let n = r.range(2, 3);
+            let mut s = String::new();
+            for k in 0..n {
+                let syl = r.pick(SYL);
+                if k == 0 {
+                    s.push_str(syl);
+                } else {
+                    s.push_str(&syl.to_lowercase());
+                }
+            }
+            players.push(s);
+        }
+        let mut spells = Vec::new();
+        for a in SP_A {
+            for b in SP_B {
+                spells.push(format!("{a} {b}"));
+            }
+        }
+        let mut items = Vec::new();
+        for a in ITEMS_A {
+            for b in ITEMS_B {
+                items.push(format!("{a} {b}"));
+            }
+        }
+        Vocab { mobs, players, spells, items }
+    }
+}
+
+fn canon(s: &str) -> String {
+    s.to_lowercase().replace(' ', "_")
+}
+
+fn clock(r: &mut Rng, fight: u64, start: i64, dur_ms: i64) -> OwnClock {
+    let n = r.range(0, 2) as usize;
+    OwnClock {
+        open: false,
+        fight,
+        first: start,
+        last: start + dur_ms,
+        closed_ms: dur_ms,
+        done: (0..n).map(|k| (fight, start + k as i64 * 1000, start + dur_ms)).collect(),
+    }
+}
+
+fn skill_stat(r: &mut Rng, name: &str) -> SkillStat {
+    let hits = r.range(1, 40);
+    let max = r.range(10, 400);
+    SkillStat {
+        name: name.to_string(),
+        canon: canon(name),
+        total: hits * r.range(5, max),
+        hits,
+        crits: r.range(0, hits / 4 + 1),
+        max,
+        min: r.range(1, 10),
+        misses: r.range(0, 12),
+        resists: r.range(0, 3),
+    }
+}
+
+fn source(r: &mut Rng, v: &Vocab, name: &str, kind: SourceKind, fight: u64, start: i64, dur_s: i64) -> SourceStat {
+    let nlanes = r.range(1, 4) as usize;
+    let mut lanes: Vec<String> = Vec::new();
+    for _ in 0..nlanes {
+        let l = if r.chance(0.7) { r.zipf(SKILLS).to_string() } else { r.zipf(&v.spells).clone() };
+        if !lanes.contains(&l) {
+            lanes.push(l);
+        }
+    }
+    let mut by_skill = JsMap::new();
+    for l in &lanes {
+        by_skill.insert(l.clone(), skill_stat(r, l));
+    }
+    let mut by_category = JsMap::new();
+    let ncat = r.range(1, 2);
+    for _ in 0..ncat {
+        let c = r.zipf(CATS).to_string();
+        if by_category.0.iter().any(|(k, _)| *k == c) {
+            continue;
+        }
+        let mut cs = JsMap::new();
+        for l in lanes.iter().take(r.range(1, lanes.len() as i64) as usize) {
+            cs.insert(l.clone(), skill_stat(r, l));
+        }
+        by_category.insert(c.clone(), CategoryStat {
+            category: c,
+            total: r.range(10, 9000),
+            hits: r.range(1, 60),
+            crits: r.range(0, 9),
+            max: r.range(10, 400),
+            resists: r.range(0, 3),
+            by_skill: cs,
+        });
+    }
+    // rounds buckets: (skill_lower -> second -> hits) for melee-ish lanes, over the fight's seconds
+    let mut bucket: HashMap<String, HashMap<i64, i64>> = HashMap::new();
+    let mut hist = vec![0i64; 1];
+    let s0 = start.div_euclid(1000);
+    for l in lanes.iter().filter(|l| SKILLS.contains(&l.as_str())) {
+        let mut secs = HashMap::new();
+        for s in 0..dur_s {
+            if r.chance(0.45) {
+                let h = r.range(1, 3);
+                secs.insert(s0 + s, h);
+                if hist.len() < h as usize {
+                    hist.resize(h as usize, 0);
+                }
+                hist[h as usize - 1] += 1;
+            }
+        }
+        if !secs.is_empty() {
+            bucket.insert(l.to_lowercase(), secs);
+        }
+    }
+    let mut mods = JsMap::new();
+    for _ in 0..r.range(0, 3) {
+        let m = r.zipf(MODS).to_string();
+        if mods.0.iter().any(|(k, _)| *k == m) {
+            continue;
+        }
+        mods.insert(m.clone(), ModifierTally { name: m, count: r.range(1, 20), avoided: r.range(0, 3), total: r.range(0, 3000) });
+    }
+    let mut ra_lanes = JsMap::new();
+    for _ in 0..r.range(0, 3) {
+        let verb = r.pick(VERBS).to_string();
+        if ra_lanes.0.iter().any(|(k, _)| *k == verb) {
+            continue;
+        }
+        let mut label = verb.clone();
+        label[..1].make_ascii_uppercase();
+        ra_lanes.insert(verb.clone(), RoundLaneTally {
+            verb,
+            label,
+            rounds: r.range(1, 40),
+            multi_rounds: r.range(0, 10),
+            fanned_rounds: r.range(0, 2),
+            buckets: [r.range(0, 30), r.range(0, 8), r.range(0, 2), 0],
+            per_event: r.chance(0.5),
+        });
+    }
+    let total = by_skill.0.iter().map(|(_, s)| s.total).sum();
+    let hits = by_skill.0.iter().map(|(_, s)| s.hits).sum();
+    SourceStat {
+        name: name.to_string(),
+        kind,
+        clock: clock(r, fight, start, dur_s * 1000),
+        total,
+        hits,
+        crits: r.range(0, 5),
+        ambiguous_hits: if r.chance(0.1) { r.range(1, 4) } else { 0 },
+        ambiguous_total: 0,
+        misses: r.range(0, 15),
+        miss: [r.range(0, 9), r.range(0, 4), r.range(0, 4), r.range(0, 2), r.range(0, 2), 0],
+        resists: r.range(0, 3),
+        by_skill,
+        by_category,
+        rounds: RoundsAccum { bucket, hist },
+        mods,
+        round_acc: RoundAccum { lanes: ra_lanes, open_second: -1, pending: JsMap::new(), excluded: [0, r.range(0, 2), 0, 0] },
+    }
+}
+
+fn agg(r: &mut Rng, v: &Vocab, fight: u64, start: i64, dur_s: i64, inc_dur_s: i64, targets: &[String], scale_rows: usize) -> Agg {
+    let mut out = JsMap::new();
+    out.insert("you".into(), source(r, v, "You", SourceKind::You, fight, start, dur_s));
+    if r.chance(0.7) {
+        let pet = format!("{}#{}", r.zipf(&v.mobs), r.range(1, 40));
+        out.insert(format!("pet:{pet}"), source(r, v, "Pet", SourceKind::Pet, fight, start, dur_s));
+    }
+    for _ in 0..(if r.chance(0.3) { r.range(1, 2) } else { 0 }) * scale_rows as i64 {
+        let p = r.zipf(&v.players).clone();
+        out.insert(format!("member:{}", p.to_lowercase()), source(r, v, &p, SourceKind::Member, fight, start, dur_s));
+    }
+    let mut inc = JsMap::new();
+    let mut tmap = JsMap::new();
+    for t in targets {
+        let name = t.rsplit_once('#').map(|x| x.0).unwrap_or(t).to_string();
+        if r.chance(0.8) {
+            inc.insert(t.clone(), source(r, v, &name, SourceKind::Enemy, fight, start, inc_dur_s));
+        }
+        tmap.insert(t.clone(), NamedTotal { name, amount: r.range(10, 5000), count: 0 });
+    }
+    let mut heal = HealAccum { friendly: JsMap::new(), hostile: JsMap::new(), mit: MitAccum { rune_total: 0, rune_count: 0, absorbed_total: r.range(0, 300), absorbed_count: r.range(0, 5), ward_total: 0 }, unstated: JsMap::new() };
+    for _ in 0..r.range(0, 2) {
+        let p = r.zipf(&v.players).clone();
+        let mut by_spell = JsMap::new();
+        let sp = r.zipf(&v.spells).clone();
+        by_spell.insert(sp.clone(), NamedTotal { name: sp, amount: r.range(10, 2000), count: r.range(1, 9) });
+        heal.friendly.insert(p.to_lowercase(), HealSourceStat { name: p, kind: SourceKind::Member, total: r.range(10, 4000), count: r.range(1, 12), max: r.range(10, 900), crits: r.range(0, 2), by_spell });
+    }
+    if r.chance(0.1) {
+        heal.unstated.insert("Mend".into(), r.range(1, 3));
+    }
+    let mut procs = ProcAccum {
+        strikes: JsMap::new(),
+        slow_lands: 0,
+        first_slow_ts: 0,
+        poison_damage: JsMap::new(),
+        dispels: JsMap::new(),
+        coats: Vec::new(),
+        stance_switches: r.range(0, 1),
+        invocation_switches: 0,
+        swings: r.range(0, 80),
+        swings_by_state: JsMap::new(),
+        active_ms_by_state: JsMap::new(),
+        castless: JsMap::new(),
+    };
+    for _ in 0..r.range(0, 2) {
+        let sp = r.zipf(&v.spells).clone();
+        procs.strikes.insert(canon(&sp), StrikeLane { name: sp.clone(), keys: vec![canon(&sp)], count: r.range(1, 6), ambiguous: r.chance(0.2) });
+    }
+    for _ in 0..r.range(0, 3) {
+        let st = format!("stance:{}", canon(r.zipf(&v.spells)));
+        procs.swings_by_state.insert(st.clone(), r.range(1, 80));
+        procs.active_ms_by_state.insert(st, r.range(1000, 90000));
+    }
+    if r.chance(0.3) {
+        let sp = r.zipf(&v.spells).clone();
+        procs.castless.insert(canon(&sp), CastlessLane { name: sp, count: r.range(1, 5), total: r.range(10, 900), max: r.range(10, 300) });
+    }
+    let mut windows = JsMap::new();
+    let m0 = start.div_euclid(60_000);
+    for m in 0..=(dur_s / 60) {
+        let mut act = HashSet::new();
+        for _ in 0..r.range(1, 3) {
+            act.insert(format!("stance:{}", canon(r.zipf(&v.spells))));
+        }
+        windows.insert(format!("{}", m0 + m), ProcWindow { minute: m0 + m, active_ms: r.range(1000, 60000), swings: r.range(0, 60), out_damage: r.range(0, 9000), proc_damage: r.range(0, 900), transition_groups: HashSet::new(), active_states: act });
+    }
+    let enemy_heal = JsMap::new();
+    let mut inc_heal = JsMap::new();
+    if r.chance(0.3) {
+        let p = r.zipf(&v.players).clone();
+        inc_heal.insert(p.to_lowercase(), NamedTotal { name: p, amount: r.range(10, 3000), count: r.range(1, 8) });
+    }
+    Agg {
+        out,
+        inc,
+        targets: tmap,
+        enemy_heal,
+        inc_heal,
+        heal,
+        procs,
+        windows: WindowAccum { windows, last: None },
+        self_clock: clock(r, fight, start, dur_s * 1000),
+        loose: LooseClock { fights: fight, closed: vec![], closed_ms: 0, open: None },
+        cur: (start + dur_s * 1000, fight),
+    }
+}
+
+fn encounter(r: &mut Rng, v: &Vocab, i: u64, start: i64, zone: &str, with_events: bool) -> Encounter {
+    let dur_s = {
+        let u = r.range(0, 99);
+        if u < 50 { r.range(6, 30) } else if u < 85 { r.range(30, 90) } else if u < 98 { r.range(90, 240) } else { r.range(240, 600) }
+    };
+    let ntargets = if r.chance(0.6) { 1 } else { r.range(2, 4) };
+    let targets: Vec<String> = (0..ntargets).map(|_| format!("{}#{}", r.zipf(&v.mobs), r.range(1, 60))).collect();
+    let a = agg(r, v, i, start, dur_s, dur_s, &targets, 1);
+    let mut engaged_seen = JsMap::new();
+    for t in &targets {
+        engaged_seen.insert(t.clone(), start + r.range(0, dur_s * 1000));
+    }
+    let mut cc = JsMap::new();
+    if r.chance(0.1) {
+        cc.insert(targets[0].clone(), start + 120_000);
+    }
+    let mut events = Vec::new();
+    let mut events_total = 0;
+    if with_events {
+        let n = (dur_s * r.range(2, 6)) as usize;
+        events_total = n as i64;
+        for k in 0..n {
+            let landed = r.chance(0.8);
+            events.push(TimelineRaw {
+                ts: start + (k as i64 * dur_s * 1000) / n as i64,
+                lane: r.zipf(SKILLS).to_string(),
+                category: r.zipf(CATS).to_string(),
+                amount: if landed { r.range(1, 400) } else { 0 },
+                crit: r.chance(0.08),
+                modifiers: if r.chance(0.1) { vec![r.zipf(MODS).to_string()] } else { vec![] },
+                kind: if r.chance(0.7) { "out".into() } else { "inc".into() },
+                outcome: if landed { None } else { Some("miss".into()) },
+                detail: if landed { None } else { Some(r.pick(&["dodge", "parry", "miss", "riposte"]).to_string()) },
+                target: Some(targets[r.below(targets.len() as u64) as usize].rsplit_once('#').unwrap().0.to_string()),
+            });
+        }
+    }
+    let total = a.out.0.iter().map(|(_, s)| s.total).sum::<i64>();
+    let name = targets[0].rsplit_once('#').unwrap().0.to_string();
+    Encounter {
+        id: format!("e{i}"),
+        zone: Some(zone.to_string()),
+        start_ts: start,
+        last_ts: start + dur_s * 1000,
+        engaged: targets.iter().cloned().collect(),
+        engaged_names: targets.iter().map(|t| t.rsplit_once('#').unwrap().0.to_string()).collect(),
+        engaged_seen,
+        active_ms: dur_s * 800,
+        prev_damage_ts: Some(start + dur_s * 1000 - 1500),
+        cc_active_until: cc,
+        mez_on: JsMap::new(),
+        last_out_target: Some(name.clone()),
+        summary: Some(SegmentSummary {
+            id: format!("e{i}"),
+            kind: "fight".into(),
+            name: if ntargets > 1 { format!("{name} +{}", ntargets - 1) } else { name },
+            zone: Some(zone.to_string()),
+            duration_sec: dur_s as f64,
+            total,
+            dps: total as f64 / dur_s as f64,
+            active_sec: dur_s as f64 * 0.8,
+            active_dps: total as f64 / (dur_s as f64 * 0.8),
+            start_ts: start,
+            active: false,
+            enemy_heal_total: 0,
+        }),
+        events,
+        events_total,
+        stance_spans: if r.chance(0.3) { vec![StanceRaw { group: "stance".into(), name: r.zipf(&v.spells).clone(), start, end: Some(start + dur_s * 1000) }] } else { vec![] },
+        markers: (0..r.range(0, 2)).map(|_| MarkerRaw { ts: start + r.range(0, dur_s * 1000), kind: "coat".into(), label: r.zipf(&v.spells).clone(), detail: None }).collect(),
+        coat_at_engage: if r.chance(0.2) { Some(CoatSlot { poison: r.zipf(&v.spells).clone(), since_ts: start - 60_000 }) } else { None },
+        combat_at_engage: vec![],
+        agg: a,
+    }
+}
+
+fn sentence(r: &mut Rng, n: usize) -> String {
+    let mut s = String::new();
+    for k in 0..n {
+        if k > 0 {
+            s.push(' ');
+        }
+        s.push_str(r.zipf(WORDS));
+    }
+    s.push('.');
+    s
+}
+
+/// `scale` 1.0 = the 99 MB log (2,723 fights). 5.0 = about a 480 MB log.
+pub fn build(scale: f64, seed: u64) -> State {
+    let mut r = Rng::new(seed);
+    let v = Vocab::new(&mut r);
+    let nf = (2723.0 * scale) as u64;
+    let mut ts: i64 = 1_795_000_000_000;
+    let mut history = Vec::with_capacity(nf as usize);
+    let mut zone = ZONES[0];
+    let mut stays: Vec<(String, i64, i64, Vec<u64>)> = Vec::new();
+    for i in 0..nf {
+        if r.chance(0.03) {
+            zone = r.zipf(ZONES);
+        }
+        ts += r.range(20_000, 400_000);
+        let with_events = i + 60 >= nf;
+        let e = encounter(&mut r, &v, i + 1, ts, zone, with_events);
+        ts = e.last_ts;
+        match stays.last_mut() {
+            Some(s) if s.0 == zone => {
+                s.2 = ts;
+                s.3.push(i);
+            }
+            _ => stays.push((zone.to_string(), ts, ts, vec![i])),
+        }
+        history.push(e);
+    }
+    let keep = stays.len().saturating_sub(24);
+    let zone_history: Vec<ZoneSession> = stays[keep..]
+        .iter()
+        .enumerate()
+        .map(|(k, (z, s, l, fights))| {
+            let secs = fights.iter().map(|&f| (history[f as usize].last_ts - history[f as usize].start_ts) / 1000).sum::<i64>();
+            let targets: Vec<String> = fights
+                .iter()
+                .flat_map(|&f| history[f as usize].engaged.iter().cloned().collect::<Vec<_>>())
+                .take(80)
+                .collect();
+            ZoneSession {
+                id: format!("zs{}", k + 1),
+                zone: z.clone(),
+                agg: agg(&mut r, &v, 0, *s, secs.min(20_000), 40, &targets, 2),
+                closed_by: ZoneSessionClose::Zone,
+                start_ts: *s,
+                last_ts: *l,
+                finalized_ms: secs * 1000,
+                active_ms: secs * 800,
+            }
+        })
+        .collect();
+
+    let ns = |n: f64| (n * scale) as usize;
+    let mut loot = Vec::with_capacity(ns(9000.0));
+    for _ in 0..ns(9000.0) {
+        let item = r.zipf(&v.items).clone();
+        let from = r.zipf(&v.mobs).clone();
+        loot.push(LootRecord {
+            ts: r.range(1_795_000_000_000, ts),
+            item_id: if r.chance(0.8) { Some(r.range(1000, 99999)) } else { None },
+            zone: r.zipf(ZONES).to_string(),
+            looter: if r.chance(0.7) { "You".into() } else { r.zipf(&v.players).clone() },
+            qty: if r.chance(0.9) { 1 } else { r.range(2, 20) },
+            value_cp: if r.chance(0.5) { Some(r.range(1, 50000)) } else { None },
+            source_line: format!("--You have looted a {item} from {from}'s corpse.--"),
+            item,
+            from,
+        });
+    }
+    let mut kills = JsMap::new();
+    for k in 0..ns(1500.0) {
+        let name = if k < v.mobs.len() { v.mobs[k].clone() } else { format!("{} {}", v.mobs[k % v.mobs.len()], k) };
+        let n = r.range(1, 40);
+        kills.insert(canon(&name), KillStat {
+            zone: r.zipf(ZONES).to_string(),
+            count: n,
+            first_ts: r.range(1_795_000_000_000, ts),
+            last_ts: ts,
+            xp_kills: r.range(0, n),
+            con_levels: (0..r.range(1, 4)).map(|_| r.range(1, 55) as i32).collect(),
+            respawn_samples: (0..r.range(0, 16)).map(|_| r.range(1_795_000_000_000, ts)).collect(),
+            median_respawn_s: if r.chance(0.4) { Some(r.range(300, 1800) as f64 + 0.5) } else { None },
+            name,
+        });
+    }
+    let mut overlay = JsMap::new();
+    for k in 0..ns(3000.0) {
+        let n = r.range(5, 40) as usize;
+        let text = sentence(&mut r, n);
+        overlay.insert(format!("{}:{}", k, canon(&text[..text.len().min(24)])), OverlayEntry { text, count: r.range(1, 900), first_ts: r.range(1_795_000_000_000, ts), last_ts: ts, channel: r.pick(&["self", "other", "worn"]).into() });
+    }
+    let progression = (0..ns(12000.0))
+        .map(|k| XpEvent { ts: 1_795_000_000_000 + k as i64 * 37_000, kind: if r.chance(0.8) { "xp".into() } else { "aa".into() }, pct: r.range(1, 999) as f64 / 37.0, level: r.range(30, 55) as i32, aa: r.chance(0.2), zone: r.zipf(ZONES).to_string() })
+        .collect();
+    let faction_samples = (0..ns(4000.0))
+        .map(|k| FactionSample { ts: 1_795_000_000_000 + k as i64 * 91_000, faction: r.zipf(FACTIONS).to_string(), delta: r.range(-5, 5) as i32, mob: r.zipf(&v.mobs).clone(), zone: r.zipf(ZONES).to_string() })
+        .collect();
+    let buff_instances = (0..ns(2000.0))
+        .map(|_| {
+            let st = r.range(1_795_000_000_000, ts);
+            BuffInstance { spell: r.zipf(&v.spells).clone(), target: if r.chance(0.6) { "You".into() } else { r.zipf(&v.players).clone() }, caster: if r.chance(0.5) { Some(r.zipf(&v.players).clone()) } else { None }, start_ts: st, end_ts: Some(st + 600_000), duration_s: r.range(60, 3600), evidence: (0..r.range(0, 3)).map(|_| { let n = r.range(4, 9) as usize; sentence(&mut r, n) }).collect(), extended: r.chance(0.1) }
+        })
+        .collect();
+    let mut buff_stats = JsMap::new();
+    for sp in v.spells.iter().take(ns(400.0).min(v.spells.len())) {
+        let mut m = JsMap::new();
+        for key in ["casts", "lands", "fades", "refreshes", "worn_off", "resisted"] {
+            m.insert(key.to_string(), r.range(0, 500));
+        }
+        buff_stats.insert(canon(sp), m);
+    }
+    let mut resist = JsMap::new();
+    for sp in v.spells.iter().take(ns(300.0).min(v.spells.len())) {
+        let mut m = JsMap::new();
+        for _ in 0..r.range(5, 60) {
+            let mob = canon(r.zipf(&v.mobs));
+            m.insert(mob, ResistCell { casts: r.range(1, 90), lands: r.range(0, 80), full_resists: r.range(0, 9), partials: r.range(0, 9), damage: r.range(0, 90000), levels: (0..r.range(1, 6)).map(|_| r.range(1, 55) as i32).collect(), last_ts: r.range(1_795_000_000_000, ts) });
+        }
+        resist.insert(canon(sp), m);
+    }
+    let mut respawn = JsMap::new();
+    for k in 0..ns(1200.0) {
+        let z = r.zipf(ZONES).to_string();
+        respawn.insert(format!("{}@{}:{}", canon(&z), r.range(-3000, 3000), k), RespawnTrack { spawn: r.zipf(&v.mobs).clone(), zone: z, samples: (0..r.range(1, 12)).map(|_| r.range(300_000, 2_000_000)).collect(), learned_s: if r.chance(0.5) { Some(r.range(300, 2000) as f64) } else { None } });
+    }
+    let mut gaps_evidence = JsMap::new();
+    for k in 0..ns(1500.0) {
+        gaps_evidence.insert(format!("item:{}:{}", canon(r.zipf(&v.items)), k), (0..r.range(1, 5)).map(|_| r.zipf(&v.mobs).clone()).collect());
+    }
+    let mut consider = JsMap::new();
+    for k in 0..ns(1000.0) {
+        consider.insert(format!("{}:{}", canon(r.zipf(&v.mobs)), k), (r.range(1, 55) as i32, r.pick(&["indifferent", "threateningly", "scowls", "kindly", "amiably"]).to_string(), r.range(1_795_000_000_000, ts)));
+    }
+    let mut bazaar_prices = JsMap::new();
+    for k in 0..ns(800.0) {
+        bazaar_prices.insert(format!("{}:{}", canon(r.zipf(&v.items)), k), (0..r.range(1, 10)).map(|_| (r.range(1_795_000_000_000, ts), r.range(1, 999_999))).collect());
+    }
+    let mut counters = JsMap::new();
+    for k in 0..200 {
+        counters.insert(format!("counter_{k}"), r.range(0, 1_000_000));
+    }
+    let known_players: HashSet<String> = v.players.iter().take(90).map(|p| p.to_lowercase()).collect();
+    let ever_struck: HashSet<String> = v.mobs.iter().take(ns(900.0).min(v.mobs.len())).map(|m| m.to_lowercase()).collect();
+    let current = None;
+    let zone_agg = agg(&mut r, &v, nf, ts, 600, 40, &[format!("{}#3", v.mobs[0])], 2);
+    State {
+        header: Header { magic: "EQCK".into(), fold_stamp: "9f2c1d0a7b6e5f4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c".into(), character: "Drywrought".into(), server: "oggok".into(), tz: "America/Anchorage".into(), offset: (99_123_261.0 * scale) as u64, events: (1_145_380.0 * scale) as u64 },
+        combat: CombatState {
+            zone: Some(zone.to_string()),
+            seq: nf,
+            current,
+            history,
+            zone_agg,
+            zone_history,
+            known_players,
+            ever_pet: v.mobs.iter().take(40).map(|m| m.to_lowercase()).collect(),
+            ever_struck,
+            slow_samples: (0..25).map(|k| if k % 3 == 0 { None } else { Some(k * 1000) }).collect(),
+            meter_lines: 800_000,
+        },
+        modules: Modules { loot, kills, overlay, progression, faction_samples, buff_instances, buff_stats, resist, respawn, gaps_evidence, consider, bazaar_prices, counters },
+    }
+}

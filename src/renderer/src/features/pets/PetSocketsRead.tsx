@@ -3,32 +3,31 @@
 // what the newest inventory export would give, and the one action that records it. The match is
 // shared/pets/petSockets.ts `bagReadout`; the record is kept per character (usePetSockets.ts).
 
-import { useMemo, useState, type JSX } from 'react'
+import { useMemo, useState, type JSX, type ReactNode } from 'react'
 import { Box, Button, Stack, Typography } from '@mui/material'
 import type { CarryRow } from '@shared/carryAll'
 import { bagReadout, bagWords, type BagReadout } from '@shared/pets/petSockets'
 import { useCharacterSheet } from '../character/useCharacterSheet'
+import { GameCommand } from '../../lib/GameCommand'
 import { stamp } from './petsBits'
 import type { PetsData } from './usePets'
 
 const NO_ROWS: readonly CarryRow[] = []
 
-const Cmd = ({ text }: { text: string }): JSX.Element => <Box component="span" sx={{ fontFamily: 'monospace', color: 'text.primary' }}>{text}</Box>
-
 function Steps(): JSX.Element {
   return (
     <Box component="ol" sx={{ m: 0, pl: 2.5, fontSize: 13, color: 'text.secondary', '& li': { mb: 0.25 } }} data-testid="pets-sockets-steps">
       <li>Take your pet&apos;s items back into one empty bag: take them off the pet in the Pet window.</li>
-      <li>Type <Cmd text="/outputfile inventory" />.</li>
+      <li>Type <GameCommand cmd="/outputfile inventory" />.</li>
       <li>Give the items back to the pet: Primary first, then Secondary, then the rest.</li>
-      <li>Type <Cmd text="/pet inventory check" />.</li>
+      <li>Type <GameCommand cmd="/pet inventory check" />.</li>
     </Box>
   )
 }
 
 /** What the newest export would give, in words; null when it can be read. */
-function blocker(d: PetsData, exportAt: number | null, r: BagReadout): string | null {
-  if (d.gear === null) return 'No /pet inventory check yet: summon your pet and type it first.'
+function blocker(d: PetsData, exportAt: number | null, r: BagReadout): ReactNode {
+  if (d.gear === null) return <>No <GameCommand cmd="/pet inventory check" /> yet: summon your pet and type it first.</>
   if (exportAt === null) return 'No inventory export yet: do step 2.'
   if (r.bag === null) return `The newest export (${stamp(exportAt)}) has no bag holding your pet's items: do steps 1 and 2.`
   return null
@@ -98,7 +97,7 @@ export function PetSocketsRead({ d }: { d: PetsData }): JSX.Element {
           <ReadNow d={d} onDone={() => setRead(true)} />
           {read && (
             <Typography variant="caption" color="success.main" sx={{ display: 'block', mt: 0.5 }} data-testid="pets-sockets-read-done">
-              Read. Give the items back to the pet and type /pet inventory check if you have not yet.
+              Read. Give the items back to the pet and type <GameCommand cmd="/pet inventory check" /> if you have not yet.
             </Typography>
           )}
         </Box>

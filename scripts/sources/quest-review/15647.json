@@ -5,106 +5,34 @@
   ],
   "note": "The Optional and Mandatory headings in the checklist are carried onto the matching steps; the walkthrough prose gives the same steps without headings.",
   "override": {
-    "steps": [
+    "stepFacts": [
       {
         "id": "9d1d3bad",
-        "kind": "talk",
         "note": "spot 4 on map, back room",
-        "npc": "Wenglawks Kkeak",
-        "optional": true,
-        "order": 0,
-        "receives": [
-          "Voucher for Mechanical Net"
-        ],
-        "say": "You can trust me",
-        "text": "Go to Kael Drakkel and find Wenglawks Kkeak (spot 4 on map, back room) and say \"You can trust me\". You will receive the Voucher for Mechanical Net.",
-        "zone": "Kael Drakkel"
+        "optional": true
       },
       {
-        "gives": [
-          {
-            "item": "Voucher for Mechanical Net"
-          }
-        ],
         "id": "6292f488",
-        "kind": "give",
         "note": "Kellek is a merchant, and so will never con worse than dubious unless you attack him",
-        "npc": "Kellek Felhammer",
-        "optional": true,
-        "order": 1,
-        "receives": [
-          "Mechanical Net"
-        ],
-        "text": "Find Kellek Felhammer in the next room and hand him the Voucher for Mechanical Net. Receive Mechanical Net.",
-        "zone": "Kael Drakkel"
+        "optional": true
       },
       {
-        "gives": [
-          {
-            "item": "Mechanical Net"
-          }
-        ],
         "id": "63642a40",
-        "kind": "give",
         "note": "at /loc -1414 -937 -39 in the water off the southern cliff",
-        "npc": "an outcast siren",
-        "optional": true,
-        "order": 2,
-        "receives": [
-          "Idol of Solusek Ro (Quest Version)"
-        ],
-        "text": "Hand in Mechanical Net to an Outcast Siren in Cobalt Scar to receive Idol of Solusek Ro (Quest Version) (no known use).",
-        "zone": "Cobalt Scar"
+        "optional": true
       },
       {
         "id": "9157c0c7",
-        "kind": "get",
-        "needs": [
-          {
-            "count": 3,
-            "item": "Excellent Siren Scales"
-          }
-        ],
-        "note": "uncommon drops from A Siren Enticer or A Siren Seductress in CS; rare drops from any siren in Sirens Grotto",
-        "order": 3,
-        "text": "Get three (3) Excellent Siren Scales from sirens (not the outcast siren) in Cobalt Scar.",
-        "zone": "Cobalt Scar"
+        "note": "uncommon drops from A Siren Enticer or A Siren Seductress in CS; rare drops from any siren in Sirens Grotto"
       },
       {
-        "gives": [
-          {
-            "count": 3,
-            "item": "Excellent Siren Scales"
-          }
-        ],
         "id": "ff8c06d9",
-        "kind": "give",
-        "note": "1-2 scales may be MQ'ed",
-        "npc": "an outcast siren",
-        "order": 4,
-        "receives": [
-          "Giant Siren Scale Cloak"
-        ],
-        "text": "Hand in 3 Excellent Siren Scales to An outcast siren. Receive Giant Siren Scale Cloak.",
-        "zone": "Cobalt Scar"
+        "note": "1-2 scales may be MQ'ed"
       },
       {
-        "gives": [
-          {
-            "item": "Giant Siren Scale Cloak"
-          }
-        ],
         "id": "1e225c9c",
-        "kind": "give",
         "note": "Make sure you target him while turning it in",
-        "npc": "Wenglawks Kkeak",
-        "order": 5,
-        "receives": [
-          "Wenglawks Manly Purse"
-        ],
-        "text": "Go to Kael Drakkel and give Wenglawks Kkeak the Giant Siren Scale Cloak. Receive Wenglawks Manly Purse.",
-        "warn": "Wenglawks will NOT assist if that giant attacks you",
-        "zone": "Kael Drakkel"
+        "warn": "Wenglawks will NOT assist if that giant attacks you"
       }
     ]
   },

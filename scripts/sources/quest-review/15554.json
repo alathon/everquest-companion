@@ -1,85 +1,15 @@
 {
   "by": "ai",
+  "minor": [
+    "the no-step fallback draws it: a step the rules lack: talk Styria Fearnon (\"Choose to hunt the pirates for Styria Fearnon\")",
+    "the no-step fallback draws it: a step the rules lack: kill Captain Surestout [Bracers of Erollisi] (\"Kill Captain Surestout for the Bracers of Erollisi\")",
+    "the no-step fallback draws it: a step the rules lack: give Styria Fearnon [Bracers of Erollisi] (\"Give the Bracers of Erollisi to Styria Fearnon\")",
+    "the hand-ins the fallback draws: hand-in Bracers of Erollisi the rules lack",
+    "the giver position: giver at 578, -9357 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The reward line says 'You receive one of the rewards listed above', but the page lists no rewards. Styria Fearnon's dialogue promises a reward for each pirate earring returned; the earring is not linked, no step collects it, and no count is given. The places named are islands (Erollisi Isle, Isle of the Seafoam Cyclops); the infobox start zone is Ocean of Tears and related zones are None. The infobox Classes field reads '?'.",
-  "override": {
-    "giverLoc": {
-      "x": -9357,
-      "y": 578
-    },
-    "handIns": [
-      {
-        "item": "Bracers of Erollisi"
-      }
-    ],
-    "steps": [
-      {
-        "id": "9c1f93c7",
-        "kind": "talk",
-        "npc": "Styria Fearnon",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "I wish to hunt the pirates.",
-        "text": "Choose to hunt the pirates for Styria Fearnon",
-        "zone": "Erollisi Isle"
-      },
-      {
-        "id": "5259d611",
-        "kind": "kill",
-        "npc": "Captain Surestout",
-        "order": 1,
-        "part": "Walkthrough",
-        "receives": [
-          "Bracers of Erollisi"
-        ],
-        "text": "Kill Captain Surestout for the Bracers of Erollisi",
-        "zone": "Isle of the Seafoam Cyclops"
-      },
-      {
-        "factions": [
-          {
-            "amount": 20,
-            "faction": "Faydarks Champions",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "King Tearis Thex",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "Clerics of Tunare",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "Soldiers of Tunare",
-            "up": true
-          },
-          {
-            "amount": -5,
-            "faction": "Crushbone Orcs",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "item": "Bracers of Erollisi"
-          }
-        ],
-        "id": "5d3d2d74",
-        "kind": "give",
-        "npc": "Styria Fearnon",
-        "order": 2,
-        "part": "Walkthrough",
-        "text": "Give the Bracers of Erollisi to Styria Fearnon",
-        "zone": "Erollisi Isle"
-      }
-    ]
-  },
   "page": "Bracers of Erollisi Quest",
   "pageRev": 181174,
   "pageid": 15554,
@@ -164,8 +94,7 @@
     ],
     "wikiFix": "Add a Checklist: kill pirates of Gunthak for pirate earrings (name the item, count and reward), kill Captain Surestout for the Bracers of Erollisi, then list the reward items."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "af517c8d8766",
   "signals": [
     "uncoveredHandIn",
@@ -180,6 +109,5 @@
       "zone \"Isle of the Seafoam Cyclops\": not in our data"
     ]
   },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist: kill pirates of Gunthak for pirate earrings (name the item, count and reward), kill Captain Surestout for the Bracers of Erollisi, then list the reward items."
+  "verdict": "agrees"
 }

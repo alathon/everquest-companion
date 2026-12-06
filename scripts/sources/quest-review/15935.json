@@ -1,61 +1,14 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Larkon Theardor (\"Accept the Kaladim errand from Larkon Theardor\")",
+    "a hail to a known NPC: a step the rules lack: talk Myre (\"Speak with Myre and ask for the bozinite pestles\")",
+    "where a handed item comes from: a step the rules lack: kill Cleaner VII [Bozinite Pestle] (\"Kill Cleaner VII to loot a Bozinite Pestle\")",
+    "a reward on a step: step \"Give Bozinite Pestle to Larkon Theardor\": receives a random mage spell the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "Myre asks for bozinite to make a pestle, then the page says she will not accept the pestle; no step says what she takes. The turn-in dialogue says a scroll; the summary line says a random mage spell. The receive is written from the summary. The faction changes are a summary line with no amounts or receipt lines, so they are not in factions. Cleaner VII also drops scrap metal and blackbox fragment, which the page says are for other quests; no step here uses them.",
-  "override": {
-    "steps": [
-      {
-        "id": "6e4d004f",
-        "kind": "talk",
-        "npc": "Larkon Theardor",
-        "order": 0,
-        "part": "Speak with Larkon Theardor",
-        "say": "I will go to Kaladim",
-        "text": "Accept the Kaladim errand from Larkon Theardor",
-        "zone": "Ak'Anon"
-      },
-      {
-        "id": "e7b64672",
-        "kind": "talk",
-        "npc": "Myre",
-        "order": 1,
-        "part": "Go to North Kaladim to Speak with Myre",
-        "say": "I am from the Eldritch Collective and desire the bozinite pestles.",
-        "text": "Speak with Myre and ask for the bozinite pestles",
-        "zone": "North Kaladim"
-      },
-      {
-        "id": "c2d4994f",
-        "kind": "kill",
-        "npc": "Cleaner VII",
-        "order": 2,
-        "part": "Go Kill Cleaner VII",
-        "receives": [
-          "Bozinite Pestle"
-        ],
-        "text": "Kill Cleaner VII to loot a Bozinite Pestle",
-        "zone": "North Kaladim"
-      },
-      {
-        "gives": [
-          {
-            "item": "Bozinite Pestle"
-          }
-        ],
-        "id": "33a06a4f",
-        "kind": "give",
-        "npc": "Larkon Theardor",
-        "order": 3,
-        "receives": [
-          "a random mage spell"
-        ],
-        "text": "Give Bozinite Pestle to Larkon Theardor",
-        "zone": "Ak'Anon"
-      }
-    ]
-  },
   "page": "Bozinite Pestle Quest",
   "pageRev": 31919,
   "pageid": 15935,
@@ -126,8 +79,7 @@
     ],
     "wikiFix": "Put the faction changes as receipt lines under the turn-in step, with amounts."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "7be56a0de4dc",
   "signals": [
     "unaccountedItems"
@@ -139,6 +91,5 @@
       "item \"a random mage spell\": not in our data"
     ]
   },
-  "verdict": "override",
-  "wikiFix": "Put the faction changes as receipt lines under the turn-in step, with amounts."
+  "verdict": "agrees"
 }

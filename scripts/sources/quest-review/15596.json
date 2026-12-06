@@ -1,38 +1,12 @@
 {
   "by": "ai",
+  "minor": [
+    "the no-step fallback draws it: a step the rules lack: talk Waltor Felligan (\"Say 'Please cure disease' to Waltor Felligan\")",
+    "the no-step fallback draws it: a step the rules lack: give Waltor Felligan [Wooly Fungus] (\"Hand 2 Wooly Fungus to Waltor Felligan\")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The page does not say where to get Wooly Fungus.",
-  "override": {
-    "steps": [
-      {
-        "id": "f56bfc77",
-        "kind": "talk",
-        "npc": "Waltor Felligan",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "Please cure disease",
-        "text": "Say 'Please cure disease' to Waltor Felligan",
-        "zone": "Halas"
-      },
-      {
-        "gives": [
-          {
-            "count": 2,
-            "item": "Wooly Fungus"
-          }
-        ],
-        "id": "0adf8155",
-        "kind": "give",
-        "npc": "Waltor Felligan",
-        "order": 1,
-        "part": "Walkthrough",
-        "text": "Hand 2 Wooly Fungus to Waltor Felligan",
-        "zone": "Halas"
-      }
-    ]
-  },
   "page": "Disease Cures",
   "pageRev": 31241,
   "pageid": 15596,
@@ -75,14 +49,7 @@
     ],
     "wikiFix": "Add where Wooly Fungus is found (zone and mob or source) to the walkthrough."
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "369ea05dc14d",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add where Wooly Fungus is found (zone and mob or source) to the walkthrough."
+  "verdict": "agrees"
 }

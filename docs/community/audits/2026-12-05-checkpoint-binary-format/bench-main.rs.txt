@@ -1,0 +1,576 @@
+//! binfmt-bench: JSON against binary formats and compressors for the engine checkpoint.
+//!
+//!   binfmt-bench bench [scale] [reps]   write/read/size/peak memory, every format x compressor
+//!   binfmt-bench stream [scale]         streaming write/read for the serde formats that stream
+//!   binfmt-bench real <snapshot.json>   compression of a real `parity --snapshots` file
+//!   binfmt-bench corrupt [scale]        flipped and cut bytes: error, wrong data, or panic
+//!   binfmt-bench evolve                 a struct gains / loses a field between write and read
+
+use binfmt_bench::state::{self, State};
+use std::alloc::{GlobalAlloc, Layout, System};
+use std::io::{Read, Write};
+use std::sync::atomic::{AtomicIsize, Ordering::Relaxed};
+use std::time::Instant;
+
+// ------------------------------------------------------------- counting allocator
+
+struct Counting;
+static CUR: AtomicIsize = AtomicIsize::new(0);
+static PEAK: AtomicIsize = AtomicIsize::new(0);
+
+unsafe impl GlobalAlloc for Counting {
+    unsafe fn alloc(&self, l: Layout) -> *mut u8 {
+        let p = unsafe { System.alloc(l) };
+        if !p.is_null() {
+            let now = CUR.fetch_add(l.size() as isize, Relaxed) + l.size() as isize;
+            PEAK.fetch_max(now, Relaxed);
+        }
+        p
+    }
+    unsafe fn dealloc(&self, p: *mut u8, l: Layout) {
+        unsafe { System.dealloc(p, l) };
+        CUR.fetch_sub(l.size() as isize, Relaxed);
+    }
+    unsafe fn realloc(&self, p: *mut u8, l: Layout, n: usize) -> *mut u8 {
+        let q = unsafe { System.realloc(p, l, n) };
+        if !q.is_null() {
+            let d = n as isize - l.size() as isize;
+            let now = CUR.fetch_add(d, Relaxed) + d;
+            PEAK.fetch_max(now, Relaxed);
+        }
+        q
+    }
+}
+
+#[global_allocator]
+static A: Counting = Counting;
+
+fn cur() -> isize {
+    CUR.load(Relaxed)
+}
+fn reset_peak() -> isize {
+    let c = cur();
+    PEAK.store(c, Relaxed);
+    c
+}
+fn peak() -> isize {
+    PEAK.load(Relaxed)
+}
+const MB: f64 = 1_048_576.0;
+
+// ------------------------------------------------------------- formats
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Fmt {
+    Json,
+    Postcard,
+    Bincode2,
+    Rmp,
+    Cbor,
+    BitcodeSerde,
+    BitcodeNative,
+    Rkyv,
+}
+
+impl Fmt {
+    const ALL: [Fmt; 8] = [Fmt::Json, Fmt::Postcard, Fmt::Bincode2, Fmt::Rmp, Fmt::Cbor, Fmt::BitcodeSerde, Fmt::BitcodeNative, Fmt::Rkyv];
+    fn name(self) -> &'static str {
+        match self {
+            Fmt::Json => "json (serde_json)",
+            Fmt::Postcard => "postcard 1.2",
+            Fmt::Bincode2 => "bincode 2.0.1 serde",
+            Fmt::Rmp => "messagepack (rmp-serde)",
+            Fmt::Cbor => "cbor (ciborium)",
+            Fmt::BitcodeSerde => "bitcode 0.6 serde",
+            Fmt::BitcodeNative => "bitcode 0.6 derive",
+            Fmt::Rkyv => "rkyv 0.8 (checked)",
+        }
+    }
+}
+
+fn ser(f: Fmt, s: &State) -> Vec<u8> {
+    match f {
+        Fmt::Json => serde_json::to_vec(s).unwrap(),
+        Fmt::Postcard => postcard::to_allocvec(s).unwrap(),
+        Fmt::Bincode2 => bincode::serde::encode_to_vec(s, bincode::config::standard()).unwrap(),
+        Fmt::Rmp => rmp_serde::to_vec(s).unwrap(),
+        Fmt::Cbor => {
+            let mut v = Vec::new();
+            ciborium::into_writer(s, &mut v).unwrap();
+            v
+        }
+        Fmt::BitcodeSerde => bitcode::serialize(s).unwrap(),
+        Fmt::BitcodeNative => bitcode::encode(s),
+        Fmt::Rkyv => rkyv::to_bytes::<rkyv::rancor::Error>(s).unwrap().into_vec(),
+    }
+}
+
+fn de(f: Fmt, b: &[u8]) -> Result<State, String> {
+    let e = |x: &dyn std::fmt::Display| x.to_string();
+    match f {
+        Fmt::Json => serde_json::from_slice(b).map_err(|x| e(&x)),
+        Fmt::Postcard => postcard::from_bytes(b).map_err(|x| e(&x)),
+        Fmt::Bincode2 => bincode::serde::decode_from_slice(b, bincode::config::standard()).map(|x| x.0).map_err(|x| e(&x)),
+        Fmt::Rmp => rmp_serde::from_slice(b).map_err(|x| e(&x)),
+        Fmt::Cbor => ciborium::from_reader(b).map_err(|x| e(&x)),
+        Fmt::BitcodeSerde => bitcode::deserialize(b).map_err(|x| e(&x)),
+        Fmt::BitcodeNative => bitcode::decode(b).map_err(|x| e(&x)),
+        Fmt::Rkyv => {
+            // rkyv needs an aligned buffer; a file read lands in a plain Vec, so copy once.
+            let mut al = rkyv::util::AlignedVec::<16>::with_capacity(b.len());
+            al.extend_from_slice(b);
+            rkyv::from_bytes::<State, rkyv::rancor::Error>(&al).map_err(|x| e(&x))
+        }
+    }
+}
+
+// ------------------------------------------------------------- compressors
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Comp {
+    None,
+    Lz4,
+    Zstd1,
+    Zstd3,
+    Zstd9,
+    Ruzstd,
+    Gzip1,
+    Gzip6,
+}
+
+impl Comp {
+    const ALL: [Comp; 8] = [Comp::None, Comp::Lz4, Comp::Zstd1, Comp::Zstd3, Comp::Zstd9, Comp::Ruzstd, Comp::Gzip1, Comp::Gzip6];
+    fn name(self) -> &'static str {
+        match self {
+            Comp::None => "-",
+            Comp::Lz4 => "lz4_flex",
+            Comp::Zstd1 => "zstd -1",
+            Comp::Zstd3 => "zstd -3",
+            Comp::Zstd9 => "zstd -9",
+            Comp::Ruzstd => "ruzstd fastest",
+            Comp::Gzip1 => "gzip -1 (miniz)",
+            Comp::Gzip6 => "gzip -6 (miniz)",
+        }
+    }
+}
+
+fn comp(c: Comp, b: &[u8]) -> Vec<u8> {
+    match c {
+        Comp::None => b.to_vec(),
+        Comp::Lz4 => lz4_flex::compress_prepend_size(b),
+        Comp::Zstd1 => zstd::bulk::compress(b, 1).unwrap(),
+        Comp::Zstd3 => zstd::bulk::compress(b, 3).unwrap(),
+        Comp::Zstd9 => zstd::bulk::compress(b, 9).unwrap(),
+        Comp::Ruzstd => ruzstd::encoding::compress_to_vec(b, ruzstd::encoding::CompressionLevel::Fastest),
+        Comp::Gzip1 | Comp::Gzip6 => {
+            let lvl = if c == Comp::Gzip1 { 1 } else { 6 };
+            let mut e = flate2::write::GzEncoder::new(Vec::with_capacity(b.len() / 4), flate2::Compression::new(lvl));
+            e.write_all(b).unwrap();
+            e.finish().unwrap()
+        }
+    }
+}
+
+fn decomp(c: Comp, b: &[u8]) -> Result<Vec<u8>, String> {
+    let e = |x: &dyn std::fmt::Display| x.to_string();
+    match c {
+        Comp::None => Ok(b.to_vec()),
+        Comp::Lz4 => lz4_flex::decompress_size_prepended(b).map_err(|x| e(&x)),
+        Comp::Zstd1 | Comp::Zstd3 | Comp::Zstd9 => zstd::stream::decode_all(b).map_err(|x| e(&x)),
+        Comp::Ruzstd => {
+            let mut src = b;
+            let mut d = ruzstd::decoding::StreamingDecoder::new(&mut src).map_err(|x| e(&x))?;
+            let mut out = Vec::new();
+            d.read_to_end(&mut out).map_err(|x| e(&x))?;
+            Ok(out)
+        }
+        Comp::Gzip1 | Comp::Gzip6 => {
+            let mut d = flate2::read::GzDecoder::new(b);
+            let mut out = Vec::new();
+            d.read_to_end(&mut out).map_err(|x| e(&x))?;
+            Ok(out)
+        }
+    }
+}
+
+// ------------------------------------------------------------- bench
+
+fn ms(t: Instant) -> f64 {
+    t.elapsed().as_secs_f64() * 1000.0
+}
+
+fn median(mut v: Vec<f64>) -> f64 {
+    v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    v[v.len() / 2]
+}
+
+fn build(scale: f64) -> State {
+    let before = cur();
+    let t = Instant::now();
+    let s = state::build(scale, 42);
+    eprintln!(
+        "state: scale {scale}, {} fights, {:.1} MB on the heap, built in {:.0} ms",
+        s.combat.history.len(),
+        (cur() - before) as f64 / MB,
+        ms(t)
+    );
+    s
+}
+
+fn bench(scale: f64, reps: usize, only: Option<&str>, comps: Option<&str>) {
+    let s = build(scale);
+    let dir = std::env::temp_dir().join("binfmt-bench-out");
+    std::fs::create_dir_all(&dir).unwrap();
+    println!("| format | compressor | file MB | encode ms | write+fsync ms | read ms | decode ms | save total ms | load total ms | save peak MB | load transient MB |");
+    println!("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
+    for f in Fmt::ALL {
+        if let Some(o) = only {
+            if !o.split(',').any(|x| f.name().contains(x)) {
+                continue;
+            }
+        }
+        // one correctness check per format
+        let raw = ser(f, &s);
+        let back = de(f, &raw).expect("round trip");
+        assert!(back == s, "{:?} round trip is not equal", f);
+        drop(back);
+        let raw_len = raw.len();
+        drop(raw);
+        for c in Comp::ALL {
+            if let Some(cs) = comps {
+                if !cs.split(',').any(|x| c.name() == x) {
+                    continue;
+                }
+            }
+            let path = dir.join(format!("ck-{:?}-{:?}.bin", f, c));
+            let (mut enc, mut wr, mut rd, mut dec) = (vec![], vec![], vec![], vec![]);
+            let (mut save_peak, mut load_trans) = (0isize, 0isize);
+            let mut size = 0usize;
+            for _ in 0..reps {
+                let base = reset_peak();
+                let t = Instant::now();
+                let raw = ser(f, &s);
+                let packed = if c == Comp::None { raw } else { let p = comp(c, &raw); drop(raw); p };
+                enc.push(ms(t));
+                let t = Instant::now();
+                {
+                    let mut file = std::fs::File::create(&path).unwrap();
+                    file.write_all(&packed).unwrap();
+                    file.sync_all().unwrap();
+                }
+                wr.push(ms(t));
+                size = packed.len();
+                drop(packed);
+                save_peak = save_peak.max(peak() - base);
+
+                let base = reset_peak();
+                let t = Instant::now();
+                let bytes = std::fs::read(&path).unwrap();
+                rd.push(ms(t));
+                let t = Instant::now();
+                let raw = if c == Comp::None { bytes } else { let r = decomp(c, &bytes).unwrap(); drop(bytes); r };
+                let st = de(f, &raw).unwrap();
+                drop(raw);
+                dec.push(ms(t));
+                let retained = cur() - base;
+                load_trans = load_trans.max(peak() - base - retained);
+                std::hint::black_box(&st);
+                drop(st);
+            }
+            let (e, w, r, d) = (median(enc), median(wr), median(rd), median(dec));
+            println!(
+                "| {} | {} | {:.2} | {:.0} | {:.0} | {:.0} | {:.0} | {:.0} | {:.0} | {:.1} | {:.1} |",
+                f.name(), c.name(), size as f64 / MB, e, w, r, d, e + w, r + d, save_peak as f64 / MB, load_trans as f64 / MB
+            );
+            let _ = std::fs::remove_file(&path);
+        }
+        eprintln!("{}: raw {:.2} MB", f.name(), raw_len as f64 / MB);
+    }
+}
+
+// ------------------------------------------------------------- streaming (serde formats that take a Write / Read)
+
+fn stream(scale: f64) {
+    let s = build(scale);
+    let dir = std::env::temp_dir().join("binfmt-bench-out");
+    std::fs::create_dir_all(&dir).unwrap();
+    println!("| pipeline | file MB | save ms | load ms | save peak MB | load transient MB |");
+    println!("| --- | ---: | ---: | ---: | ---: | ---: |");
+    type W<'a> = &'a mut dyn Write;
+    let cases: Vec<(&str, Box<dyn Fn(&State, W)>, Box<dyn Fn(&mut dyn Read) -> State>)> = vec![
+        ("json -> BufWriter", Box::new(|s, w| serde_json::to_writer(w, s).unwrap()), Box::new(|r| serde_json::from_reader(std::io::BufReader::with_capacity(1 << 20, r)).unwrap())),
+        ("postcard -> zstd-3 stream", Box::new(|s, w| { let mut z = std::io::BufWriter::with_capacity(1 << 16, zstd::stream::Encoder::new(w, 3).unwrap()); postcard::to_io(s, &mut z).unwrap(); z.into_inner().ok().unwrap().finish().unwrap(); }), Box::new(|r| { let mut z = zstd::stream::Decoder::new(r).unwrap(); let mut buf = Vec::new(); z.read_to_end(&mut buf).unwrap(); postcard::from_bytes(&buf).unwrap() })),
+        ("bincode2 -> zstd-3 stream", Box::new(|s, w| { let mut z = std::io::BufWriter::with_capacity(1 << 16, zstd::stream::Encoder::new(w, 3).unwrap()); bincode::serde::encode_into_std_write(s, &mut z, bincode::config::standard()).unwrap(); z.into_inner().ok().unwrap().finish().unwrap(); }), Box::new(|r| { let mut z = std::io::BufReader::with_capacity(1 << 16, zstd::stream::Decoder::new(r).unwrap()); bincode::serde::decode_from_std_read(&mut z, bincode::config::standard()).unwrap() })),
+        ("msgpack -> zstd-3 stream", Box::new(|s, w| { let mut z = std::io::BufWriter::with_capacity(1 << 16, zstd::stream::Encoder::new(w, 3).unwrap()); rmp_serde::encode::write(&mut z, s).unwrap(); z.into_inner().ok().unwrap().finish().unwrap(); }), Box::new(|r| { let z = std::io::BufReader::with_capacity(1 << 16, zstd::stream::Decoder::new(r).unwrap()); rmp_serde::from_read(z).unwrap() })),
+        ("postcard -> gzip-1 stream (miniz)", Box::new(|s, w| { let mut z = std::io::BufWriter::with_capacity(1 << 16, flate2::write::GzEncoder::new(w, flate2::Compression::new(1))); postcard::to_io(s, &mut z).unwrap(); z.into_inner().ok().unwrap().finish().unwrap(); }), Box::new(|r| { let mut z = flate2::read::GzDecoder::new(r); let mut buf = Vec::new(); z.read_to_end(&mut buf).unwrap(); postcard::from_bytes(&buf).unwrap() })),
+        ("json -> zstd-3 stream", Box::new(|s, w| { let mut z = std::io::BufWriter::with_capacity(1 << 16, zstd::stream::Encoder::new(w, 3).unwrap()); serde_json::to_writer(&mut z, s).unwrap(); z.into_inner().ok().unwrap().finish().unwrap(); }), Box::new(|r| { let z = std::io::BufReader::with_capacity(1 << 16, zstd::stream::Decoder::new(r).unwrap()); serde_json::from_reader(z).unwrap() })),
+        ("json -> gzip-1 stream (miniz)", Box::new(|s, w| { let mut z = std::io::BufWriter::with_capacity(1 << 16, flate2::write::GzEncoder::new(w, flate2::Compression::new(1))); serde_json::to_writer(&mut z, s).unwrap(); z.into_inner().ok().unwrap().finish().unwrap(); }), Box::new(|r| { let z = std::io::BufReader::with_capacity(1 << 16, flate2::read::GzDecoder::new(r)); serde_json::from_reader(z).unwrap() })),
+    ];
+    for (name, w, r) in cases {
+        let path = dir.join("stream.bin");
+        let base = reset_peak();
+        let t = Instant::now();
+        {
+            let file = std::fs::File::create(&path).unwrap();
+            let mut bw = std::io::BufWriter::with_capacity(1 << 20, file);
+            w(&s, &mut bw);
+            let file = bw.into_inner().unwrap();
+            file.sync_all().unwrap();
+        }
+        let save = ms(t);
+        let save_peak = peak() - base;
+        let size = std::fs::metadata(&path).unwrap().len();
+        let base = reset_peak();
+        let t = Instant::now();
+        let st = {
+            let mut file = std::fs::File::open(&path).unwrap();
+            r(&mut file)
+        };
+        let load = ms(t);
+        let retained = cur() - base;
+        let trans = peak() - base - retained;
+        assert!(st == s, "{name}: not equal");
+        drop(st);
+        println!("| {name} | {:.2} | {:.0} | {:.0} | {:.1} | {:.1} |", size as f64 / MB, save, load, save_peak as f64 / MB, trans as f64 / MB);
+        let _ = std::fs::remove_file(&path);
+    }
+}
+
+// ------------------------------------------------------------- real snapshot file
+
+fn real(path: &str) {
+    let bytes = std::fs::read(path).unwrap();
+    let t = Instant::now();
+    let v: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+    println!("real snapshot: {:.2} MB JSON, parsed to Value in {:.0} ms", bytes.len() as f64 / MB, ms(t));
+    let mp = rmp_serde::to_vec(&v).unwrap();
+    let mut cb = Vec::new();
+    ciborium::into_writer(&v, &mut cb).unwrap();
+    println!("| body | compressor | MB | ratio | compress ms | decompress ms |");
+    println!("| --- | --- | ---: | ---: | ---: | ---: |");
+    for (label, body) in [("json", &bytes), ("messagepack (from Value)", &mp), ("cbor (from Value)", &cb)] {
+        for c in Comp::ALL {
+            let t = Instant::now();
+            let p = comp(c, body);
+            let ct = ms(t);
+            let t = Instant::now();
+            let back = decomp(c, &p).unwrap();
+            let dt = ms(t);
+            assert_eq!(back.len(), body.len());
+            println!("| {label} | {} | {:.2} | {:.1} | {:.0} | {:.0} |", c.name(), p.len() as f64 / MB, body.len() as f64 / p.len() as f64, ct, dt);
+        }
+    }
+}
+
+// ------------------------------------------------------------- corrupt input
+
+fn corrupt(scale: f64) {
+    let s = build(scale);
+    std::panic::set_hook(Box::new(|_| {}));
+    println!("| format | trials | error | decoded but different | decoded equal | panic | worst transient MB |");
+    println!("| --- | ---: | ---: | ---: | ---: | ---: | ---: |");
+    let trials = 300;
+    for f in Fmt::ALL {
+        let good = ser(f, &s);
+        let mut r = state::Rng::new(7);
+        let (mut err, mut diff, mut same, mut pan) = (0, 0, 0, 0);
+        let mut worst = 0isize;
+        for k in 0..trials {
+            let mut b = good.clone();
+            match k % 3 {
+                0 => {
+                    for _ in 0..r.range(1, 8) {
+                        let i = r.below(b.len() as u64) as usize;
+                        b[i] ^= 1 << r.below(8);
+                    }
+                }
+                1 => b.truncate(r.below(b.len() as u64) as usize),
+                _ => {
+                    let i = r.below(b.len() as u64 - 8) as usize;
+                    for x in &mut b[i..i + 8] {
+                        *x = 0xFF;
+                    }
+                }
+            }
+            let base = reset_peak();
+            let out = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| de(f, &b)));
+            match out {
+                Err(_) => pan += 1,
+                Ok(Err(_)) => err += 1,
+                Ok(Ok(st)) => {
+                    if st == s { same += 1 } else { diff += 1 }
+                }
+            }
+            worst = worst.max(peak() - base);
+        }
+        println!("| {} | {trials} | {err} | {diff} | {same} | {pan} | {:.1} |", f.name(), worst as f64 / MB);
+    }
+    // compressors: damage the compressed body of the postcard file
+    let raw = ser(Fmt::Postcard, &s);
+    println!();
+    println!("| compressor | trials | error | wrong bytes out | same bytes | panic | worst transient MB |");
+    println!("| --- | ---: | ---: | ---: | ---: | ---: | ---: |");
+    for c in [Comp::Lz4, Comp::Zstd3, Comp::Ruzstd, Comp::Gzip6] {
+        let good = comp(c, &raw);
+        let mut r = state::Rng::new(9);
+        let (mut err, mut diff, mut same, mut pan) = (0, 0, 0, 0);
+        let mut worst = 0isize;
+        for k in 0..trials {
+            let mut b = good.clone();
+            match k % 3 {
+                0 => {
+                    for _ in 0..r.range(1, 8) {
+                        let i = r.below(b.len() as u64) as usize;
+                        b[i] ^= 1 << r.below(8);
+                    }
+                }
+                1 => b.truncate(r.below(b.len() as u64) as usize),
+                _ => {
+                    let i = r.below(b.len().min(64) as u64) as usize;
+                    let end = (i + 8).min(b.len());
+                    for x in &mut b[i..end] {
+                        *x = 0xFF;
+                    }
+                }
+            }
+            let base = reset_peak();
+            let out = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| decomp(c, &b)));
+            match out {
+                Err(_) => pan += 1,
+                Ok(Err(_)) => err += 1,
+                Ok(Ok(v)) => {
+                    if v == raw { same += 1 } else { diff += 1 }
+                }
+            }
+            worst = worst.max(peak() - base);
+        }
+        println!("| {} | {trials} | {err} | {diff} | {same} | {pan} | {:.1} |", c.name(), worst as f64 / MB);
+    }
+    let _ = std::panic::take_hook();
+}
+
+// ------------------------------------------------------------- schema evolution
+
+mod evolve {
+    use serde::{Deserialize, Serialize};
+    macro_rules! d {
+        ($($i:item)*) => { $(
+            #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, bitcode::Encode, bitcode::Decode)]
+            $i
+        )* };
+    }
+    d! {
+        pub struct Inner1 { pub x: i64, pub name: String }
+        pub struct V1 { pub a: i64, pub items: Vec<Inner1>, pub tail: String }
+        pub struct Inner2 { pub x: i64, pub name: String, #[serde(default)] pub y: i64 }
+        pub struct V2 { pub a: i64, pub items: Vec<Inner2>, pub tail: String }
+    }
+}
+
+fn evolve_run() {
+    use evolve::*;
+    let v1 = V1 { a: 7, items: (0..3).map(|i| Inner1 { x: i, name: format!("n{i}") }).collect(), tail: "end".into() };
+    let v2 = V2 { a: 7, items: (0..3).map(|i| Inner2 { x: i, name: format!("n{i}"), y: 99 }).collect(), tail: "end".into() };
+    fn show<T: std::fmt::Debug>(r: Result<T, String>) -> String {
+        match r {
+            Ok(v) => format!("Ok {:?}", v).chars().take(110).collect(),
+            Err(e) => format!("Err {}", e).chars().take(110).collect(),
+        }
+    }
+    let e = |x: &dyn std::fmt::Display| x.to_string();
+    println!("| format | old file, new struct (field added) | new file, old struct (field removed) |");
+    println!("| --- | --- | --- |");
+    macro_rules! row {
+        ($name:expr, $ser:expr, $de2:expr, $de1:expr) => {{
+            let b1 = $ser(&v1);
+            let b2 = $ser(&v2);
+            println!("| {} | {} | {} |", $name, show::<V2>($de2(&b1)), show::<V1>($de1(&b2)));
+        }};
+    }
+    row!("json", |v: &dyn erased| v.json(), |b: &Vec<u8>| serde_json::from_slice(b).map_err(|x| e(&x)), |b: &Vec<u8>| serde_json::from_slice(b).map_err(|x| e(&x)));
+    row!("postcard", |v: &dyn erased| v.postcard(), |b: &Vec<u8>| postcard::from_bytes(b).map_err(|x| e(&x)), |b: &Vec<u8>| postcard::from_bytes(b).map_err(|x| e(&x)));
+    row!("bincode2", |v: &dyn erased| v.bincode(), |b: &Vec<u8>| bincode::serde::decode_from_slice(b, bincode::config::standard()).map(|x| x.0).map_err(|x| e(&x)), |b: &Vec<u8>| bincode::serde::decode_from_slice(b, bincode::config::standard()).map(|x| x.0).map_err(|x| e(&x)));
+    row!("messagepack (structs as arrays)", |v: &dyn erased| v.rmp(), |b: &Vec<u8>| rmp_serde::from_slice(b).map_err(|x| e(&x)), |b: &Vec<u8>| rmp_serde::from_slice(b).map_err(|x| e(&x)));
+    row!("cbor", |v: &dyn erased| v.cbor(), |b: &Vec<u8>| ciborium::from_reader(&b[..]).map_err(|x: ciborium::de::Error<std::io::Error>| e(&x)), |b: &Vec<u8>| ciborium::from_reader(&b[..]).map_err(|x: ciborium::de::Error<std::io::Error>| e(&x)));
+    row!("bitcode serde", |v: &dyn erased| v.bitcode_serde(), |b: &Vec<u8>| bitcode::deserialize(b).map_err(|x| e(&x)), |b: &Vec<u8>| bitcode::deserialize(b).map_err(|x| e(&x)));
+    row!("bitcode derive", |v: &dyn erased| v.bitcode_native(), |b: &Vec<u8>| bitcode::decode(b).map_err(|x| e(&x)), |b: &Vec<u8>| bitcode::decode(b).map_err(|x| e(&x)));
+    row!("rkyv", |v: &dyn erased| v.rkyv(), |b: &Vec<u8>| { let mut al = rkyv::util::AlignedVec::<16>::new(); al.extend_from_slice(b); rkyv::from_bytes::<V2, rkyv::rancor::Error>(&al).map_err(|x| e(&x)) }, |b: &Vec<u8>| { let mut al = rkyv::util::AlignedVec::<16>::new(); al.extend_from_slice(b); rkyv::from_bytes::<V1, rkyv::rancor::Error>(&al).map_err(|x| e(&x)) });
+}
+
+#[allow(non_camel_case_types)]
+trait erased {
+    fn json(&self) -> Vec<u8>;
+    fn postcard(&self) -> Vec<u8>;
+    fn bincode(&self) -> Vec<u8>;
+    fn rmp(&self) -> Vec<u8>;
+    fn cbor(&self) -> Vec<u8>;
+    fn bitcode_serde(&self) -> Vec<u8>;
+    fn bitcode_native(&self) -> Vec<u8>;
+    fn rkyv(&self) -> Vec<u8>;
+}
+macro_rules! erased_for {
+    ($t:ty) => {
+        impl erased for $t {
+            fn json(&self) -> Vec<u8> { serde_json::to_vec(self).unwrap() }
+            fn postcard(&self) -> Vec<u8> { postcard::to_allocvec(self).unwrap() }
+            fn bincode(&self) -> Vec<u8> { bincode::serde::encode_to_vec(self, bincode::config::standard()).unwrap() }
+            fn rmp(&self) -> Vec<u8> { rmp_serde::to_vec(self).unwrap() }
+            fn cbor(&self) -> Vec<u8> { let mut v = Vec::new(); ciborium::into_writer(self, &mut v).unwrap(); v }
+            fn bitcode_serde(&self) -> Vec<u8> { bitcode::serialize(self).unwrap() }
+            fn bitcode_native(&self) -> Vec<u8> { bitcode::encode(self) }
+            fn rkyv(&self) -> Vec<u8> { rkyv::to_bytes::<rkyv::rancor::Error>(self).unwrap().into_vec() }
+        }
+    };
+}
+erased_for!(evolve::V1);
+erased_for!(evolve::V2);
+
+trait erased_json { fn len_json(&self) -> usize; }
+impl<T: serde::Serialize> erased_json for T { fn len_json(&self) -> usize { serde_json::to_vec(self).unwrap().len() } }
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let num = |i: usize, d: f64| args.get(i).and_then(|s| s.parse().ok()).unwrap_or(d);
+    match args.get(1).map(String::as_str) {
+        Some("bench") => bench(num(2, 1.0), num(3, 3.0) as usize, args.get(4).map(String::as_str).filter(|s| !s.is_empty() && *s != "all"), args.get(5).map(String::as_str)),
+        Some("stream") => stream(num(2, 1.0)),
+        Some("real") => real(&args[2]),
+        Some("corrupt") => corrupt(num(2, 0.1)),
+        Some("evolve") => evolve_run(),
+        Some("parts") => {
+            let s = build(num(2, 1.0));
+            let j = |v: &dyn erased_json| v.len_json() as f64 / MB;
+            println!("history {:.2}", j(&s.combat.history));
+            println!("zone_history {:.2}", j(&s.combat.zone_history));
+            println!("modules {:.2}", j(&s.modules));
+            let rounds: f64 = s.combat.history.iter().map(|e| e.agg.out.0.iter().chain(e.agg.inc.0.iter()).map(|(_, x)| j(&x.rounds)).sum::<f64>()).sum();
+            let events: f64 = s.combat.history.iter().map(|e| j(&e.events)).sum();
+            let windows: f64 = s.combat.history.iter().map(|e| j(&e.agg.windows)).sum();
+            let skills: f64 = s.combat.history.iter().map(|e| e.agg.out.0.iter().chain(e.agg.inc.0.iter()).map(|(_, x)| j(&x.by_skill) + j(&x.by_category)).sum::<f64>()).sum();
+            println!("history: rounds buckets {rounds:.2}, events {events:.2}, windows {windows:.2}, skills+categories {skills:.2}");
+            let zr: f64 = s.combat.zone_history.iter().map(|z| z.agg.out.0.iter().chain(z.agg.inc.0.iter()).map(|(_, x)| j(&x.rounds)).sum::<f64>()).sum();
+            println!("zone_history rounds {zr:.2}");
+            let m = &s.modules;
+            println!("loot {:.2} kills {:.2} overlay {:.2} prog {:.2} fac {:.2} buffs {:.2} bstats {:.2} resist {:.2} respawn {:.2} gaps {:.2} consider {:.2} bazaar {:.2}", j(&m.loot), j(&m.kills), j(&m.overlay), j(&m.progression), j(&m.faction_samples), j(&m.buff_instances), j(&m.buff_stats), j(&m.resist), j(&m.respawn), j(&m.gaps_evidence), j(&m.consider), j(&m.bazaar_prices));
+        }
+        Some("floatcheck") => {
+            let mut r = state::Rng::new(1);
+            let vals: Vec<f64> = (0..1_000_000).map(|_| r.range(1, 99_999) as f64 / r.range(3, 97) as f64).collect();
+            let back: Vec<f64> = serde_json::from_slice(&serde_json::to_vec(&vals).unwrap()).unwrap();
+            let bad = vals.iter().zip(&back).filter(|(a, b)| a.to_bits() != b.to_bits()).count();
+            let first = vals.iter().zip(&back).find(|(a, b)| a.to_bits() != b.to_bits());
+            println!("serde_json f64 round trip: {bad} of {} differ; first {:?}", vals.len(), first);
+            let s = build(0.2);
+            let b = de(Fmt::Json, &ser(Fmt::Json, &s)).unwrap();
+            println!("history equal {} modules equal {} zone_history equal {}", b.combat.history == s.combat.history, b.modules == s.modules, b.combat.zone_history == s.combat.zone_history);
+        }
+        Some("size") => {
+            let s = build(num(2, 1.0));
+            for f in Fmt::ALL {
+                let raw = ser(f, &s);
+                println!("{}: {:.2} MB", f.name(), raw.len() as f64 / MB);
+            }
+        }
+        _ => eprintln!("usage: binfmt-bench bench|stream|real|corrupt|evolve|size ..."),
+    }
+}

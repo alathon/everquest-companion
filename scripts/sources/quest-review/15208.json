@@ -915,7 +915,12 @@
     "wikiFix": "Add checklist lines for the Ooglyn Opaque Gem hand-in and the Abe arrow; name the Spirit Sentinel location for each turn-in; name the three Lord Ghiosk books."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: drops the rule step craft (\"Combine and turn in completed booklet to Spirit Sentinel in \")",
+    "steps: drops the rule step other (\"Collect 6 reports from the City of Mist for booklet. (turn i\")",
+    "steps: the steps both sides have stand in a different order"
+  ],
   "rulesHash": "f54be0fd21fa",
   "signals": [
     "proseSteps",

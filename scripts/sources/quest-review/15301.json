@@ -1,15 +1,11 @@
 {
   "by": "ai",
+  "minor": [
+    "the giver position: giver at -637, 213 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The Heartwood Master's dialogue asks 'Do you have the rest I requested?' three times, which suggests partial hand-ins; the page's hand-in line says all four swords at once, and that reading is used. The Walkthrough names no faction for the Amiable requirement. The page does not name the item given as the blessing reward. The Personal Notes section describes buying the weapons from merchants and a player's dialogue report; these are not walkthrough steps and are left out.",
-  "override": {
-    "giverLoc": {
-      "x": 213,
-      "y": -637
-    }
-  },
   "page": "Bladed Weapons",
   "pageRev": 168106,
   "pageid": 15301,
@@ -86,14 +82,7 @@
     ],
     "wikiFix": "Add a Checklist section: '* Hand [[Rusty Short Sword]], [[Rusty Long Sword]], [[Rusty Broad Sword]], [[Rusty Bastard Sword]] to [[Heartwood Master]] (in [[Greater Faydark]]), requires Amiable'"
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "66105c2f3b78",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section: '* Hand [[Rusty Short Sword]], [[Rusty Long Sword]], [[Rusty Broad Sword]], [[Rusty Bastard Sword]] to [[Heartwood Master]] (in [[Greater Faydark]]), requires Amiable'"
+  "verdict": "agrees"
 }

@@ -1,60 +1,11 @@
 {
   "by": "ai",
+  "minor": [
+    "where a handed item comes from: a step the rules lack: get Buggle Palkin [Gretta's Baking Supplies] (\"Get Gretta's Baking Supplies from Buggle Palkin on the road \")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The page says the quest is no longer in game; the steps are read as written. Buggle drops the supplies on 'the road between Kaladim and the Butcherblock docks'; the step names Kaladim as its zone.",
-  "override": {
-    "steps": [
-      {
-        "id": "2b35f385",
-        "kind": "get",
-        "npc": "Buggle Palkin",
-        "order": 0,
-        "part": "Walkthrough",
-        "receives": [
-          "Gretta's Baking Supplies"
-        ],
-        "text": "Get Gretta's Baking Supplies from Buggle Palkin on the road (random drop, 6am to 8pm)",
-        "zone": "Kaladim"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Merchants of Kaladim",
-            "up": true
-          },
-          {
-            "faction": "Storm Guard",
-            "up": true
-          },
-          {
-            "faction": "Miners Guild 628",
-            "up": false
-          },
-          {
-            "faction": "Miners Guild 249",
-            "up": true
-          },
-          {
-            "faction": "Kazon Stormhammer",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Gretta's Baking Supplies"
-          }
-        ],
-        "id": "84fe0b3b",
-        "kind": "give",
-        "npc": "Gretta Mottle",
-        "order": 1,
-        "text": "Give Gretta's Baking Supplies to Gretta Mottle",
-        "zone": "South Kaladim"
-      }
-    ]
-  },
   "page": "Gretta's Baking Supplies Quest",
   "pageRev": 130836,
   "pageid": 15864,
@@ -123,14 +74,7 @@
       }
     ]
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "64dc914dfc6e",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+  "verdict": "agrees"
 }

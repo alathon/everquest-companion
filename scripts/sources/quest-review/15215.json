@@ -1,5 +1,9 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Lokar To`Biath (\"Hail Lokar To`Biath and ask about the Scribes of Dal\")",
+    "the giver position: giver at 895, -1245 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
@@ -10,52 +14,6 @@
         "faction": "Dark Bargainers",
         "standing": "Apprehensive",
         "text": "Must be Apprehensive to Dark Bargainers"
-      }
-    ],
-    "giverLoc": {
-      "x": -1245,
-      "y": 895
-    },
-    "steps": [
-      {
-        "id": "76b3f05c",
-        "kind": "talk",
-        "npc": "Lokar To`Biath",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "Are you a Scribe of Dal?",
-        "text": "Hail Lokar To`Biath and ask about the Scribes of Dal",
-        "zone": "Neriak"
-      },
-      {
-        "factions": [
-          {
-            "amount": 5,
-            "faction": "Dreadguard Outer",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "Dreadguard Inner",
-            "up": true
-          },
-          {
-            "amount": 10,
-            "faction": "Dark Bargainers",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Red Wine"
-          }
-        ],
-        "id": "2b5b5ab4",
-        "kind": "give",
-        "npc": "Lokar To`Biath",
-        "order": 1,
-        "text": "Give Red Wine to Lokar To`Biath",
-        "zone": "Neriak"
       }
     ]
   },
@@ -129,7 +87,7 @@
     "wikiFix": "State a number for the Red Wine turn-in in place of 'large stacks are fine'."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "fb6e63da00be",
   "signals": [
     "factionWordNoGate"

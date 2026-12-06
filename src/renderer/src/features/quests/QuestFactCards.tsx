@@ -30,6 +30,7 @@ import { FactionLink } from '../../lib/factionLink'
 import type { QuestTabData } from './questData'
 import { zoneBandFor, type QuestLinks } from './questPlaces'
 import { NameLink, bandText } from './questUi'
+import { GameCommand } from '../../lib/GameCommand'
 
 const dim = { color: 'text.secondary' }
 
@@ -151,7 +152,7 @@ function NoStandingsHint({ standings, any }: { standings: Readonly<Record<string
   if (!any || Object.keys(standings).length > 0) return null
   return (
     <Typography variant="caption" component="div" sx={{ ...dim, mt: 1 }}>
-      Type /outputfile faction in game to see your standing here.
+      Type <GameCommand cmd="/outputfile faction" /> in game to see your standing here.
     </Typography>
   )
 }

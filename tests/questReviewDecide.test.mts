@@ -1,12 +1,14 @@
 // What one recorded subagent output makes of a page (scripts/sources/questReviewDecide.ts):
 // stamp, additive override with no judge (D18), judge file, flag; the judge's verdicts, a log
-// override and its evidence (D17), owner overrides (D15), retirement when the rules catch up.
+// override and its evidence (D17), owner overrides (D15), retirement when the rules catch up;
+// the bar (audit 2026-12-05 D): MINOR only is `agrees`, FACT only is field patches.
 // Hand-written outputs only; no model is called.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { rulesHash } from '../scripts/sources/questReviewCompare'
-import { decideJudge, decideOwner, decideReading, keepOwner, reasonFrom } from '../scripts/sources/questReviewDecide'
+import { carriedRuling, decideJudge, decideOwner, decideReading, keepOwner, reasonFrom, redecided } from '../scripts/sources/questReviewDecide'
+import type { QuestReview } from '../scripts/sources/questReviewStore'
 import type { QuestDetail } from '../src/shared/quests/types'
 import { LENKA_RULES, lenkaContext, lenkaReading } from './questReviewFixtures.mts'
 
@@ -150,4 +152,69 @@ test("a Sonnet ruling whose rules moved is compared itself: kept when it only ad
   assert.equal(carriedRuling({ ...prior, models: ['haiku'] }, ctx), undefined)
   // with no reading stored, any AI override is compared as it stands
   assert.equal(carriedRuling({ ...prior, models: ['haiku'], reading: undefined }, ctx)?.kind, 'done')
+})
+
+// ---- the bar (audit 2026-12-05 D) ---------------------------------------------------------------
+
+const OLUNEA = lenkaReading().steps[2]
+const minimal = (steps = [OLUNEA]): ReturnType<typeof lenkaReading> => ({ ...lenkaReading(), steps, handIns: [{ item: 'Snapped Pole' }] })
+
+test('a reading that differs only in MINOR ways is stored as agrees, its minor differences listed, no override', () => {
+  const d = decideReading(minimal([{ kind: 'talk', text: 'Hail Olunea Miltin', npc: 'Olunea Miltin' }, OLUNEA]), lenkaContext())
+  assert.equal(d.kind, 'done')
+  if (d.kind !== 'done') return
+  assert.deepEqual([d.review.verdict, d.review.override, d.review.minor?.length], ['agrees', undefined, 1])
+  assert.match(d.review.minor?.[0] ?? '', /^a hail to a known NPC: a step the rules lack: talk Olunea Miltin/)
+  assert.equal(d.review.reading?.steps.length, 2, 'the reading is kept: a later rule change re-decides it with no model')
+})
+
+test('a reading with FACT differences only is field patches over the rule steps: no steps, its say and optional onto the rule step by id', () => {
+  const d = decideReading(minimal([{ ...OLUNEA, say: 'Toala sent me', optional: true }]), lenkaContext())
+  assert.equal(d.kind, 'done')
+  if (d.kind !== 'done') return
+  assert.equal(d.review.verdict, 'override')
+  assert.deepEqual(d.review.override, { stepFacts: [{ id: '8260939e', say: 'Toala sent me', optional: true }] })
+})
+
+test('a MINOR contradiction goes to no judge: the rules stand and the reading agrees', () => {
+  const rules: QuestDetail = { ...LENKA_RULES, giverLoc: { y: 10, x: 20 } }
+  const d = decideReading({ ...minimal(), giverLoc: { y: 300, x: 20 } }, lenkaContext({ rules, rulesHash: rulesHash(rules) }))
+  assert.equal(d.kind === 'done' && d.review.verdict, 'agrees')
+  if (d.kind === 'done') assert.match(d.review.minor?.[0] ?? '', /^the giver position: /)
+})
+
+test('a SERIOUS reading keeps the override as before; its MINOR contradictions stay out of it unjudged', () => {
+  const rules: QuestDetail = { ...LENKA_RULES, giverLoc: { y: 10, x: 20 } }
+  const d = decideReading({ ...lenkaReading(), giverLoc: { y: 300, x: 20 } }, lenkaContext({ rules, rulesHash: rulesHash(rules) }))
+  assert.equal(d.kind, 'done')
+  if (d.kind === 'done') assert.deepEqual([d.review.verdict, Object.keys(d.review.override ?? {}).sort(), d.review.minor], ['override', ['handIns', 'steps'], undefined])
+})
+
+test('re-decided under the same rules (redecide): a ruling is the bar\'s cut of itself, its contradictions kept; a Haiku review from its reading', () => {
+  const ctx = lenkaContext()
+  const prior: QuestReview = { page: "Lenka's Pouch", pageid: 15544, pageRev: 174357, rulesHash: ctx.rulesHash, reviewedAt: 'd', by: 'ai', models: ['haiku', 'sonnet'], verdict: 'override', reason: 'prose', wikiFix: 'w', override: { steps: [{ id: 'h', order: 0, kind: 'talk', text: 'Hail Olunea Miltin', npc: 'Olunea Miltin' }, { ...LENKA_RULES.steps![0], order: 1 }] }, reading: lenkaReading() }
+  const minorOnly = carriedRuling(prior, ctx)
+  assert.equal(minorOnly?.kind, 'done')
+  if (minorOnly?.kind === 'done') assert.deepEqual([minorOnly.review.verdict, minorOnly.review.override, minorOnly.review.wikiFix, minorOnly.review.minor?.length], ['agrees', undefined, undefined, 1])
+  // the judge dropped the rules' hand-in: under the same rules that is the ruling, kept (FACT only: a field patch)
+  const dropped = carriedRuling({ ...prior, override: { handIns: [{ item: 'Lenka Pouch' }] } }, ctx)
+  assert.deepEqual(dropped?.kind === 'done' ? [dropped.review.verdict, dropped.review.override] : undefined, ['override', { handIns: [{ item: 'Lenka Pouch' }] }])
+  assert.equal(carriedRuling({ ...prior, rulesHash: 'old', override: { handIns: [{ item: 'Lenka Pouch' }] } }, ctx), undefined, 'moved rules: a judge rules again')
+  const haiku = redecided({ ...prior, models: ['haiku'], override: {} }, ctx)
+  assert.equal(haiku?.kind === 'done' && haiku.review.verdict, 'override', 'decided from the stored reading')
+  assert.equal(redecided({ ...prior, by: 'owner' }, ctx), undefined, 'an owner override is never held to the bar')
+})
+
+test("a ruling's contradictions are stored with it (`ruled`); under moved rules it is carried while they are the same, and goes to a judge on a new one", () => {
+  const ctx = lenkaContext()
+  const final = { handIns: [{ item: 'L.S. Pouch' }] }
+  const judged = decideJudge({ page: "Lenka's Pouch", pageRev: 174357, verdict: 'override', final, reason: 'contradiction', note: 'n', wikiFix: 'w' }, ctx, lenkaReading())
+  assert.equal(judged.kind, 'done')
+  if (judged.kind !== 'done') return
+  assert.deepEqual(judged.review.ruled, ['handIns: hand-in drops Snapped Pole'])
+  const moved = { ...judged.review, rulesHash: 'old' }
+  const carried = carriedRuling(moved, ctx)
+  assert.deepEqual(carried?.kind === 'done' ? [carried.review.verdict, carried.review.rulesHash, carried.review.override] : undefined, ['override', ctx.rulesHash, final], 'the same contradiction: no judge')
+  assert.equal(carriedRuling({ ...moved, ruled: ['handIns: hand-in drops Fishing Pole'] }, ctx), undefined, 'another contradiction: a judge')
+  assert.equal(carriedRuling({ ...moved, ruled: undefined }, ctx), undefined, 'none stored: a judge, as before')
 })

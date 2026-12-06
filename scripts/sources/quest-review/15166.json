@@ -698,7 +698,14 @@
     "wikiFix": "Give the second Ornate Sea Shell its own item name in the checklist and walkthrough, and state one Shmendrik order (crown first) in place of the alternate."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Loot Damaged Goblin Crown from A Spirit of Flame (\": kind loot against the rules' kill",
+    "steps: step \"Loot Lord Bergurgle's Crown from Lord Bergurgle in\": kind loot against the rules' kill",
+    "steps: step \"Loot Lord Gimblox's Signet Ring from Lord Gimblox \": kind loot against the rules' kill",
+    "steps: step \"Loot Sceptre of Ixiblat Fer from Ixiblat Fer in Bu\": kind loot against the rules' kill",
+    "steps: step \"Loot Singed Scroll from Overking Bathezid in Chard\": kind loot against the rules' kill"
+  ],
   "rulesHash": "4b0654b86c6e",
   "validation": {
     "ok": true,

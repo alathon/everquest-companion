@@ -67,6 +67,7 @@ import { RecentlyConsidered } from './RecentlyConsidered'
 import { MOB_CATALOG, searchMobs } from './mobSearch'
 import { rosterInZone } from './mobZone'
 import type { MobTarget } from './mobTarget'
+import { GameCommand } from '../../lib/GameCommand'
 
 /**
  * The kills module: per-mob WHOLESALE replace plus the shape guard (shared/kills.ts) — a delta
@@ -284,7 +285,7 @@ function NoZoneYet({ hasConsidered }: { hasConsidered: boolean }): JSX.Element {
           : `Your zone, cons and kills show up here as you play - a roster of whatever you're standing in. Meanwhile, search ${MOB_CATALOG.length.toLocaleString()} creatures by name or zone: levels, zones and full drop tables, all offline.`}
       </Typography>
       <Typography variant="caption" sx={{ color: 'text.disabled' }}>
-        Anything you <code>/con</code> in game shows up here too.
+        Anything you <GameCommand cmd="/con" /> in game shows up here too.
       </Typography>
     </Box>
   )

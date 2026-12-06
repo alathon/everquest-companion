@@ -91,10 +91,10 @@ export interface ObsClient {
   /** The account signed in on this session, or null. */
   account(): Account | null
   status(): Promise<StatusReply>
-  submit(batch: ObservationBatch): Promise<SubmitReply>
-  /** When the newest request left (epoch ms; -Infinity before the first). The drain paces batches
-   *  from the moment a submit went out, not from when its answer came back. */
-  lastRequestAt(): number
+  /** `onSend` is called the moment each POST of it leaves (a stale token's one retry too), before
+   *  the request: the drain paces batches from that moment, not from when the answer came back, and
+   *  saves it, so a restart keeps the spacing even when the answer was lost with the app. */
+  submit(batch: ObservationBatch, onSend?: (at: number) => void): Promise<SubmitReply>
   /** Drop the session: cookies, token and account. */
   forget(): void
 }
@@ -173,10 +173,16 @@ export function createObsClient(opts: ObsClientOptions): ObsClient {
   let csrf: string | null = null
   let who: Account | null = null
 
-  async function send(method: 'GET' | 'POST', params: Record<string, string>): Promise<Json> {
+  /** Wait a second after the last request, then mark this one gone (and tell `onSend` when). */
+  async function takeTurn(onSend?: (at: number) => void): Promise<void> {
     const wait = lastAt + spacing - now()
     if (wait > 0) await sleep(wait)
     lastAt = now()
+    onSend?.(lastAt)
+  }
+
+  async function send(method: 'GET' | 'POST', params: Record<string, string>, onSend?: (at: number) => void): Promise<Json> {
+    await takeTurn(onSend)
     const query = new URLSearchParams({ ...params, format: 'json', formatversion: '2', maxlag: String(MAXLAG_S) }).toString()
     const url = method === 'GET' ? `${WIKI_API}?${query}` : WIKI_API
     const headers: Record<string, string> = { 'User-Agent': WIKI_UA }
@@ -218,12 +224,12 @@ export function createObsClient(opts: ObsClientOptions): ObsClient {
   }
 
   /** A CSRF-protected POST as the signed-in account; a stale token is refreshed once. */
-  async function write(params: Record<string, string>): Promise<Json> {
+  async function write(params: Record<string, string>, onSend?: (at: number) => void): Promise<Json> {
     if (who === null) throw new WikiRefusal('eoz-login', 'not signed in')
     for (let attempt = 0; ; attempt++) {
       csrf ??= await token('csrf')
       try {
-        return await send('POST', { ...params, token: csrf, assert: 'user', assertuser: who.name })
+        return await send('POST', { ...params, token: csrf, assert: 'user', assertuser: who.name }, onSend)
       } catch (e) {
         if (!(e instanceof WikiRefusal) || e.code !== 'badtoken' || attempt > 0) throw e
         csrf = null
@@ -257,8 +263,8 @@ export function createObsClient(opts: ObsClientOptions): ObsClient {
     return { enabled: r.enabled === true, available: r.available === true, account, limits: asLimits(r.limits) }
   }
 
-  async function submit(batch: ObservationBatch): Promise<SubmitReply> {
-    const body = await write({ action: 'eozobservations', operation: 'submit', batch: JSON.stringify(batch) })
+  async function submit(batch: ObservationBatch, onSend?: (at: number) => void): Promise<SubmitReply> {
+    const body = await write({ action: 'eozobservations', operation: 'submit', batch: JSON.stringify(batch) }, onSend)
     const reply = asSubmitReply(body)
     if (reply === null) throw new WikiUncertain('eqc-bad-receipt')
     return reply
@@ -269,7 +275,6 @@ export function createObsClient(opts: ObsClientOptions): ObsClient {
     account: () => who,
     status,
     submit,
-    lastRequestAt: () => lastAt,
     forget: () => {
       jar.clear()
       csrf = null

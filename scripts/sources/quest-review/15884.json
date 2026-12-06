@@ -1,12 +1,31 @@
 {
   "by": "ai",
+  "minor": [
+    "a kind refined: step \"Obtain Illegible Scroll from Orc Oracle (Crushbone\": kind loot against the rules' get",
+    "a need on another step: step \"Obtain Illegible Scroll from Orc Oracle (Crushbone\": needs drops Illegible Scroll"
+  ],
   "models": [
     "haiku",
     "sonnet"
   ],
   "note": "The scroll is looted from an Orc Oracle (not obtained as a need) and handed to General Jyleel; the first receipt block follows the loot line, the second the hand-in, with +5 stated.",
   "override": {
-    "steps": [
+    "stepFacts": [
+      {
+        "factions": [
+          {
+            "amount": 5,
+            "faction": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "amount": 5,
+            "faction": "King Tearis Thex",
+            "up": true
+          }
+        ],
+        "id": "0a4b629c"
+      },
       {
         "factions": [
           {
@@ -31,39 +50,9 @@
           }
         ],
         "id": "52076037",
-        "kind": "loot",
-        "npc": "Orc Oracle (Crushbone)",
-        "order": 0,
         "receives": [
           "Illegible Scroll"
-        ],
-        "text": "Obtain Illegible Scroll from Orc Oracle (Crushbone)",
-        "zone": "Crushbone"
-      },
-      {
-        "factions": [
-          {
-            "amount": 5,
-            "faction": "Clerics of Tunare",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "King Tearis Thex",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Illegible Scroll"
-          }
-        ],
-        "id": "0a4b629c",
-        "kind": "give",
-        "npc": "General Jyleel",
-        "order": 1,
-        "text": "Give Illegible Scroll to General Jyleel",
-        "zone": "Felwithe"
+        ]
       }
     ]
   },
@@ -150,7 +139,7 @@
     "wikiFix": "Add a Checklist section: '* Loot an Illegible Scroll from Orc Oracle (Crushbone) (zone)' and '* Hand General Jyleel the Illegible Scroll', with each receipt line under its own step."
   },
   "reason": "format",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "b13795651422",
   "validation": {
     "ok": true,
