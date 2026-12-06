@@ -22,6 +22,8 @@ import type { QuestPackInputs } from './questPackInputs'
 import { titleKey } from './questPage'
 import { applyQuestReviews, withReadingRoles, type QuestReview } from './questReviewStore'
 import { receiptBlocks, withMobFactions, withPageFacts } from './questStepFacts'
+import { spawnLines, withSpawnNotes } from './questSpawnNotes'
+import type { SpawnLine } from './questSpawnNotes'
 import type { PageFacts } from './questStepFacts'
 import { ZONES, zoneEntryFromCatalog } from '../../src/shared/zones'
 import type { MobEntry } from '../../src/shared/mobTypes'
@@ -53,8 +55,9 @@ function questTitles(inp: QuestPackInputs): (name: string) => string | undefined
 }
 
 /** What the step-fact rules (questStepFacts.ts) need of each page, kept so they run again on overridden steps;
- *  `stated`: the factions the page's requirement sentences name (questGateFaction.ts rule a). */
-type FactsOf = Map<string, PageFacts & { stated: string[]; giver?: string }>
+ *  `stated`: the factions the page's requirement sentences name (questGateFaction.ts rule a); `spawn`: its prose
+ *  lines that state a spawn fact (questSpawnNotes.ts). */
+type FactsOf = Map<string, PageFacts & { stated: string[]; giver?: string; spawn: SpawnLine[] }>
 
 function detailsOf(inp: QuestPackInputs, missing: string[], facts: FactsOf): QuestDetailIndex {
   const idOf = new Map(inp.members.map((m) => [m.title, m.pageid]))
@@ -82,7 +85,7 @@ function detailsOf(inp: QuestPackInputs, missing: string[], facts: FactsOf): Que
       else delete detail.prereqQuests
     }
     const pageFacts: PageFacts = { catalog: q, blocks: receiptBlocks(wikitext, inp.names), key: (name) => nameCore(inp.names.redirect(name)) }
-    facts.set(q.page, { ...pageFacts, giver: q.giver, stated: pageGateFactions(wikitext, (name) => inp.names.isFaction(name)) })
+    facts.set(q.page, { ...pageFacts, giver: q.giver, stated: pageGateFactions(wikitext, (name) => inp.names.isFaction(name)), spawn: spawnLines(wikitext, (name) => inp.names.isNpc(name)) })
     if (detail.steps) detail.steps = withPageFacts(detail.steps, pageFacts)
     if (Object.keys(detail).length > 0) out[q.page] = detail
   }
@@ -136,6 +139,16 @@ function withNamedGates(details: QuestDetailIndex, facts: FactsOf, mobs: Readonl
   for (const [page, d] of Object.entries(details)) {
     const f = facts.get(page)
     out[page] = f ? withGateFactions(d, { stated: f.stated, giver: f.giver, mob: (npc) => mobs.get(npc) }) : d
+  }
+  return out
+}
+
+/** questSpawnNotes.ts on the FINAL steps, before misspelt names are written as our record's (the page's spelling meets the page's text). */
+function withSpawnTips(details: QuestDetailIndex, facts: FactsOf): QuestDetailIndex {
+  const out: QuestDetailIndex = {}
+  for (const [page, d] of Object.entries(details)) {
+    const lines = facts.get(page)?.spawn ?? []
+    out[page] = d.steps && lines.length > 0 ? { ...d, steps: withSpawnNotes(d.steps, lines) } : d
   }
   return out
 }
@@ -321,6 +334,9 @@ export interface QuestPackOptions {
    *  and shows the record through its info's `page`); default true. The review's corpus passes false: its
    *  steps keep the page's spelling (a reading writes it so) and carry `spellings` to compare. */
   fixSpellings?: boolean
+  /** a spawn tip the page states for an NPC a step meets becomes that step's note (questSpawnNotes.ts); default true.
+   *  The review's corpus passes false: a note on a rule step would change what a reading's warn is compared with. */
+  spawnNotes?: boolean
 }
 
 /** A combine's ingredients are its needs on an override's own steps too (questCombine.ts `withRecipeNeeds`): the rule-read steps took them in `detailsOf`. */
@@ -347,7 +363,9 @@ export function buildQuestPack(inp: QuestPackInputs, where: ItemWhereFile, revie
   const recipes: RecipeSource = { recipesOf: (name) => findItem(inp.items, inp.names, name)?.craftedBy ?? [], isItem: (name) => inp.names.isItem(name) }
   const labelled = withOverrideRecipes(withReadingRoles(applied.details, reviews, inp.revs), applied.applied, recipes)
   // the spelling step again: an override's steps may write names the rule-read steps did not
-  const spelt = withSpellings(withResolvedNames(settleOverridden(labelled, applied.applied, new Set(inp.quests.map((q) => q.page)), facts), fold), inp, itemIx)
+  const settledSteps = settleOverridden(labelled, applied.applied, new Set(inp.quests.map((q) => q.page)), facts)
+  const tipped = opts.spawnNotes === false ? settledSteps : withSpawnTips(settledSteps, facts)
+  const spelt = withSpellings(withResolvedNames(tipped, fold), inp, itemIx)
   const fixed = spellingTables(spelt)
   const settled = opts.fixSpellings === false ? spelt : withFixedNames(spelt, inp, fold)
   const npcSrc = { quests: inp.quests, details: settled, mobs: inp.mobs, redirects: inp.redirects, fixed: fixed.npc }
