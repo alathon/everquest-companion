@@ -2,20 +2,32 @@
 // times per second say 30 or 60?"). Pins: which overlays move a small window and which keep the
 // game-sized one, how big the small window is for every shape, where it goes (held inside the
 // EverQuest window, the shape sliding at the edge exactly as before), and the move cap, including
-// the Windows timer trap a plain "16.7 ms since the last move" gate falls into.
+// the Windows timer trap a plain "16.7 ms since the last move" gate falls into. Then the player's
+// "Moves per second" (owner, 2026-12-05: "let users set it to 15, 30, 45, 60, or screen repeat
+// rate?"): its values, its default, "Match my screen" and its fallback, and the cap at each value.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { DEFAULT_CURSOR_RING, MAX_RING_SIZE_PX } from '../src/shared/presencePrefs'
+import {
+  DEFAULT_CURSOR_RING,
+  DEFAULT_RING_MOVE_RATE,
+  MAX_RING_SIZE_PX,
+  RING_MOVE_RATES,
+  normalizeCursorRing,
+  normalizeRingMoveRate
+} from '../src/shared/presencePrefs'
 import { ringGeometry, ringTransform } from '../src/shared/cursorRingShape'
 import {
+  FALLBACK_SCREEN_HZ,
+  MAX_SCREEN_HZ,
   RING_GLOW_PX,
-  RING_MOVES_PER_SECOND,
   createMovePacer,
   followPlacement,
   followSide,
+  ringMovesPerSecond,
   ringWindowMode
 } from '../src/shared/cursorRingFollow'
+import { CURSOR_POLL_MS } from '../src/main/presenceProtocol'
 
 const EQ = { x: 100, y: 50, width: 2560, height: 1440 }
 
@@ -94,9 +106,14 @@ test('at the game window edge the window stops inside it and the shape slides, c
 
 /** Ticks at `everyMs` for `ms`, a move wanted on each: the times the pacer let through. */
 function drive(hz: number, everyMs: number, ms: number, startAt = 1000): number[] {
+  return driveTicks(hz, (t) => t + everyMs, ms, startAt)
+}
+
+/** The same with each tick's gap given by `after(t)`, for timers that wander. */
+function driveTicks(hz: number, after: (t: number) => number, ms: number, startAt = 1000): number[] {
   const pacer = createMovePacer(hz)
   const sent: number[] = []
-  for (let t = startAt; t < startAt + ms; t += everyMs) {
+  for (let t = startAt; t < startAt + ms; t = after(t)) {
     if (!pacer.ready(t)) continue
     pacer.spend(t)
     sent.push(t)
@@ -113,8 +130,12 @@ function maxInAnySecond(times: number[]): number {
   return best
 }
 
-test('the cap is 60 moves a second', () => {
-  assert.equal(RING_MOVES_PER_SECOND, 60)
+test('the cap is 60 moves a second unless the player picks another', () => {
+  assert.equal(DEFAULT_RING_MOVE_RATE, 60)
+  assert.equal(DEFAULT_CURSOR_RING.movesPerSecond, 60)
+  assert.equal(ringMovesPerSecond(DEFAULT_CURSOR_RING), 60)
+  // A config without the field (an install from before it, a test harness) is 60.
+  assert.equal(ringMovesPerSecond({}), 60)
 })
 
 test('the Windows timer trap: 15.6 ms ticks still give about 60 a second, not 32', () => {
@@ -160,4 +181,116 @@ test('a rest just under a period does not let two moves out together', () => {
   pacer.spend(33)
   assert.equal(pacer.ready(34), false, 'a 1 ms tick right after must wait')
   assert.equal(pacer.ready(42), true, 'half a period later it may go')
+})
+
+test('Moves per second offers 15, 30, 45, 60 and Match my screen, and stores nothing else', () => {
+  assert.deepEqual(RING_MOVE_RATES, [15, 30, 45, 60, 'screen'])
+  for (const rate of RING_MOVE_RATES) {
+    assert.equal(normalizeRingMoveRate(rate), rate)
+    assert.equal(normalizeCursorRing({ movesPerSecond: rate }).movesPerSecond, rate)
+  }
+  // Anything else a store file, a share import or a newer build may carry is the default.
+  for (const junk of [undefined, null, 0, 20, 90, 120, 60.5, -60, '30', 'Screen', 'fast', {}, [60]]) {
+    assert.equal(normalizeRingMoveRate(junk), 60, JSON.stringify(junk) ?? 'undefined')
+  }
+  // A bad rate never costs the player the rest of their settings.
+  const kept = normalizeCursorRing({ sizePx: 90, colorHex: '#00ff00', movesPerSecond: 'fast' })
+  assert.equal(kept.sizePx, 90)
+  assert.equal(kept.colorHex, '#00ff00')
+  assert.equal(kept.movesPerSecond, 60)
+})
+
+test('a fixed rate is that rate whatever the screen; Match my screen is the screen, whole', () => {
+  for (const rate of [15, 30, 45, 60] as const) {
+    for (const screenHz of [undefined, 0, 60, 144, 240]) {
+      assert.equal(ringMovesPerSecond({ movesPerSecond: rate }, screenHz), rate)
+    }
+  }
+  const screen = { movesPerSecond: 'screen' } as const
+  assert.equal(ringMovesPerSecond(screen, 60), 60)
+  assert.equal(ringMovesPerSecond(screen, 144), 144)
+  assert.equal(ringMovesPerSecond(screen, 164), 164)
+  assert.equal(ringMovesPerSecond(screen, 240), 240)
+  // Fractional rates (59.94 Hz, 164.8 Hz) round to a whole rate.
+  assert.equal(ringMovesPerSecond(screen, 59.94), 60)
+  assert.equal(ringMovesPerSecond(screen, 164.8), 165)
+  // A silly number is held so the pacer's period never drops under a millisecond.
+  assert.equal(ringMovesPerSecond(screen, 1e9), MAX_SCREEN_HZ)
+})
+
+test('Match my screen falls back to 60 when the screen gives no rate', () => {
+  assert.equal(FALLBACK_SCREEN_HZ, 60)
+  // Electron answers 0 when it cannot read the display's rate; the rest is what a bad read can be.
+  for (const screenHz of [undefined, 0, 0.4, -60, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+    assert.equal(ringMovesPerSecond({ movesPerSecond: 'screen' }, screenHz), 60, String(screenHz))
+  }
+})
+
+/** Every move gap of `sent` at least half a period of `hz`. */
+function noBursts(sent: number[], hz: number): boolean {
+  for (let i = 1; i < sent.length; i++) if (sent[i] - sent[i - 1] < 1000 / hz / 2) return false
+  return true
+}
+
+test('the cap holds at every fixed rate: on the 8 ms poll, on the 15.6 ms Windows tick, on a fast timer', () => {
+  for (const hz of [15, 30, 45, 60]) {
+    for (const every of [CURSOR_POLL_MS, 15.625, 1]) {
+      const sent = drive(hz, every, 10_000)
+      const label = `${String(hz)}/s at ${String(every)} ms ticks: ${String(sent.length)} in 10 s`
+      assert.ok(sent.length <= hz * 10 + 1, label)
+      assert.ok(sent.length >= hz * 10 * 0.98, label)
+      assert.ok(maxInAnySecond(sent) <= hz + 1, label)
+      assert.ok(noBursts(sent, hz), `${label}: two moves inside half a period`)
+    }
+  }
+})
+
+test('the cap holds at every fixed rate when the timer wanders around 8 ms', () => {
+  // Ticks 7 to 9 ms apart (a fixed pattern, so the test is the same every run).
+  const gaps = [8, 7.2, 8.9, 7.6, 8.3, 9, 7, 8.1]
+  let i = 0
+  const wander = (t: number): number => t + gaps[i++ % gaps.length]
+  for (const hz of [15, 30, 45, 60]) {
+    i = 0
+    const sent = driveTicks(hz, wander, 10_000)
+    const label = `${String(hz)}/s, wandering ticks: ${String(sent.length)} in 10 s`
+    assert.ok(sent.length <= hz * 10 + 1 && sent.length >= hz * 10 * 0.98, label)
+    assert.ok(maxInAnySecond(sent) <= hz + 1 && noBursts(sent, hz), label)
+  }
+})
+
+test('Match my screen on a fast display: every poll tick moves, the poll is not sped up, nothing bursts', () => {
+  const pollRate = 1000 / CURSOR_POLL_MS
+  for (const screenHz of [144, 164, 165, 240]) {
+    const hz = ringMovesPerSecond({ movesPerSecond: 'screen' }, screenHz)
+    // Above the poll's own rate the pacer refuses nothing: the overlay moves on every sample, as it
+    // did before the cap, and never more often than the poll samples.
+    const onPoll = drive(hz, CURSOR_POLL_MS, 10_000)
+    assert.equal(onPoll.length, pollRate * 10, `${String(screenHz)} Hz on the 8 ms poll`)
+    // On the 15.6 ms Windows tick, the tick's 64 a second.
+    const onTick = drive(hz, 15.625, 10_000)
+    assert.equal(onTick.length, 640, `${String(screenHz)} Hz on the 15.6 ms tick`)
+    // A timer faster than the screen is still held to the screen's rate.
+    const fast = drive(hz, 1, 10_000)
+    assert.ok(fast.length <= hz * 10 + 1 && fast.length >= hz * 10 * 0.95, `${String(screenHz)} Hz, 1 ms ticks: ${String(fast.length)}`)
+    assert.ok(maxInAnySecond(fast) <= hz + 1 && noBursts(fast, hz))
+  }
+})
+
+test('Match my screen gets 120 on a 120 Hz display against the 8 ms poll, and 60 on a 60 Hz one on the 15.6 ms tick', () => {
+  // 120 Hz is a period of 8.33 ms against the 8 ms poll: a plain "a period since the last move"
+  // gate would take every other tick (62 a second); the grid takes about 120.
+  const at120 = drive(ringMovesPerSecond({ movesPerSecond: 'screen' }, 120), CURSOR_POLL_MS, 10_000)
+  assert.ok(at120.length >= 1170 && at120.length <= 1201, `${String(at120.length)} moves in 10 s at 120 Hz`)
+  // The same against a timer wandering 7 to 9 ms (as many ticks as the cap, near enough): a few
+  // moves lost to the jitter at most, never every other one.
+  const gaps = [8, 7.2, 8.9, 7.6, 8.3, 9, 7, 8.1]
+  let i = 0
+  const wander120 = driveTicks(120, (t) => t + gaps[i++ % gaps.length], 10_000)
+  assert.ok(wander120.length >= 1140 && wander120.length <= 1201, `${String(wander120.length)} moves in 10 s at 120 Hz, wandering`)
+  const at60 = drive(ringMovesPerSecond({ movesPerSecond: 'screen' }, 60), 15.625, 10_000)
+  assert.ok(at60.length >= 590 && at60.length <= 601, `${String(at60.length)} moves in 10 s at 60 Hz, 15.6 ms ticks`)
+  // An unknown screen is the 60 a second the overlay had before the setting.
+  const unknown = drive(ringMovesPerSecond({ movesPerSecond: 'screen' }, 0), CURSOR_POLL_MS, 10_000)
+  assert.ok(unknown.length >= 590 && unknown.length <= 601)
 })

@@ -663,8 +663,9 @@ export const FOREGROUND_EVERY_TICKS = 10
  * NOT ALWAYS 64 (2026-12-05): the cursor ring's probe (tests/e2e/cursorRingProbe.mts) measured 119-126
  * samples a second on the owner's PC, where something has the 1 ms timer resolution on, so the ring
  * drew a frame per sample on his 164 Hz display. The poll still asks for 8 ms; how many samples MOVE
- * the ring is now a separate cap, `RING_MOVES_PER_SECOND` (60) through `createMovePacer`
- * (shared/cursorRingFollow.ts, presenceEffects.ts rule 6).
+ * the ring is now a separate cap, the player's "Moves per second" (60 by default,
+ * `ringMovesPerSecond`) through `createMovePacer` (shared/cursorRingFollow.ts, presenceEffects.ts
+ * rule 6). A cap above this poll's rate ("Match my screen" on a fast display) gives this rate.
  */
 export const CURSOR_POLL_MS = 8
 

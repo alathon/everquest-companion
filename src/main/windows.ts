@@ -1239,9 +1239,10 @@ export function createCursorRingWindow(bounds: ScreenRect): void {
 }
 
 /** Move/resize the ring window. Covering the game, called only when the EQ window moved. Following
- *  the pointer (shared/cursorRingFollow.ts), this IS the move, at most 60 a second: one window-manager
- *  round trip for a ring-sized window, where a covering window paid a renderer frame and a GPU frame
- *  of the whole game-sized surface (presenceEffects.ts rule 4 has the measurement). */
+ *  the pointer (shared/cursorRingFollow.ts), this IS the move, at most the player's "Moves per
+ *  second" (60 by default): one window-manager round trip for a ring-sized window, where a covering
+ *  window paid a renderer frame and a GPU frame of the whole game-sized surface (presenceEffects.ts
+ *  rule 4 has the measurement). */
 export function setCursorRingBounds(bounds: ScreenRect): void {
   const w = cursorRingWindow
   if (!w || w.isDestroyed() || sameRect(w.getBounds(), bounds)) return

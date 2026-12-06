@@ -18,9 +18,9 @@
 //      click-through and `cursor: none`. Only the halo follows, so even if a frame is dropped
 //      the pointer the user is aiming with is exactly where it always was. There is no path by
 //      which this feature can make the mouse itself feel heavy.
-//   2. NEWEST POINT WINS; STALE POINTS ARE DROPPED, NEVER QUEUED. Main sends at most 60 points a
-//      second (presenceEffects.ts rule 6, 2026-12-05; it used to be one per 8 ms sample, 125 a second
-//      on the owner's PC), and while the window FOLLOWS the pointer (shared/cursorRingFollow.ts) it
+//   2. NEWEST POINT WINS; STALE POINTS ARE DROPPED, NEVER QUEUED. Main sends at most the player's
+//      Moves per second, 60 by default (presenceEffects.ts rule 6; it was one per 8 ms sample, 125 a
+//      second on the owner's PC), and while the window FOLLOWS the pointer (shared/cursorRingFollow.ts) it
 //      sends one only at the game window's edge: main moves the window instead, and this page draws
 //      nothing at all. Points can still bunch up between two frames, so we keep ONE variable and
 //      paint it on the next animation frame. A backlog is therefore impossible by construction: if

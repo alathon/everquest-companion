@@ -44,6 +44,7 @@ import {
 import { CursorRingDemo } from './CursorRingDemo'
 import { CrosshairRow } from './CursorCrosshairSetting'
 import { TrailRow } from './CursorTrailSetting'
+import { RateRow } from './CursorRateSetting'
 import { PictureRow } from './CursorIconSetting'
 import { useHotkey } from './HotkeyField'
 
@@ -339,6 +340,8 @@ export function CursorRingSetting({ onHotkeys }: { onHotkeys: () => void }): JSX
 
       <TrailRow prefs={prefs} onChange={update} />
 
+      <RateRow prefs={prefs} onChange={update} />
+
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
         The overlay only appears over EverQuest, while the game is the window you’re in.
       </Typography>
@@ -365,7 +368,7 @@ export function cursorRingSection(onHotkeys: () => void): PrefSection {
         id: 'cursor-ring',
         label: 'Cursor overlay',
         keywords:
-          'cursor overlay mouse pointer hotkey shortcut toggle on off ring circle halo highlight find lost locate ultimate size thickness white color colour picker shape oval square rounded diamond dot target bullseye double offset position shift move nudge x y demo crosshair cross hair lines vertical horizontal weight aim trail particle particles sparkle sparkles effect length fade icon image picture upload custom my own draw drawing paint grid pixel art',
+          'cursor overlay mouse pointer hotkey shortcut toggle on off ring circle halo highlight find lost locate ultimate size thickness white color colour picker shape oval square rounded diamond dot target bullseye double offset position shift move nudge x y demo crosshair cross hair lines vertical horizontal weight aim trail particle particles sparkle sparkles effect length fade icon image picture upload custom my own draw drawing paint grid pixel art moves per second rate speed smooth smoother refresh hz hertz fps frame cpu match my screen monitor display',
         content: <CursorRingSetting onHotkeys={onHotkeys} />
       }
     ]
