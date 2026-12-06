@@ -288,9 +288,7 @@
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "item \"Elemental Armor\": not in our data",
-      "faction \"TempleofSolusekRo\": not in our data",
-      "faction \"ShadowedMen\": not in our data"
+      "item \"Elemental Armor\": not in our data"
     ]
   },
   "verdict": "override",

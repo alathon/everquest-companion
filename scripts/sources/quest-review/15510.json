@@ -251,7 +251,10 @@
     "wikiFix": "Use one name for the jailer (Warden Lius), and state the dubious-faction note as a requirement line or drop it."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Loot Bones\": kind kill against the rules' loot"
+  ],
   "rulesHash": "1a01a260fb9b",
   "signals": [
     "factionWordNoGate"

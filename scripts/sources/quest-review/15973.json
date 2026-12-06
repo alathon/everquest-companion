@@ -1,65 +1,13 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Opal Darkbriar (\"Say hail to Opal Darkbriar\")",
+    "a reward on a step: step \"Give a tattered note to Opal Darkbriar\": receives guild robe the rules lack",
+    "the giver position: giver at -60, -185 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The facblock lists 'Your faction standing with [[Opal Dark Briar]] got better.' twice.",
-  "override": {
-    "giverLoc": {
-      "x": -185,
-      "y": -60
-    },
-    "steps": [
-      {
-        "id": "e311c644",
-        "kind": "talk",
-        "npc": "Opal Darkbriar",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "Hail, Opal Darkbriar",
-        "text": "Say hail to Opal Darkbriar",
-        "zone": "East Freeport"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Opal Dark Briar",
-            "up": true
-          },
-          {
-            "faction": "Dismal Rage",
-            "up": true
-          },
-          {
-            "faction": "Opal Dark Briar",
-            "up": true
-          },
-          {
-            "faction": "The Dead",
-            "up": true
-          },
-          {
-            "faction": "Bloodsabers",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "a tattered note"
-          }
-        ],
-        "id": "1d4d25c2",
-        "kind": "give",
-        "npc": "Opal Darkbriar",
-        "order": 1,
-        "receives": [
-          "guild robe"
-        ],
-        "text": "Give a tattered note to Opal Darkbriar",
-        "zone": "East Freeport"
-      }
-    ]
-  },
   "page": "Guild Summons - Dismal Rage Necromancer",
   "pageRev": 31995,
   "pageid": 15973,
@@ -129,8 +77,7 @@
     ],
     "wikiFix": "Remove the duplicate 'Opal Dark Briar got better' line from the facblock."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "33af5a881b78",
   "validation": {
     "ok": true,
@@ -139,6 +86,5 @@
       "item \"guild robe\": not in our data"
     ]
   },
-  "verdict": "override",
-  "wikiFix": "Remove the duplicate 'Opal Dark Briar got better' line from the facblock."
+  "verdict": "agrees"
 }

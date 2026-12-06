@@ -498,7 +498,11 @@
     "wikiFix": "Name the faction the priestess turn-in needs, add See Invisible to the spirit step, and make the Najena opening line match the walkthrough."
   },
   "reason": "contradiction",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"(OPTIONAL) Hail a visiting priestess in Najena who\": say (none) against the rules' Are you the champion that Najena sent for?",
+    "steps: step \"Go to Zanotix Ixtaz give him Vial of Noble's Blood\": kind give against the rules' travel"
+  ],
   "rulesHash": "f5bde9f34e45",
   "signals": [
     "factionWordNoGate",

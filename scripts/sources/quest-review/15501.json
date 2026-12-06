@@ -1,69 +1,18 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Sneed Galliway (\"Hail Sneed Galliway and ask what the problem is\")",
+    "the giver position: giver at 135, 240 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
   "note": "The page does not say which zone the mangy rat spawns in; 'upstairs' refers to the trading post. The reward is a minor item; Water Flask appears only as a bracketed 'known reward' aside.",
   "override": {
-    "giverLoc": {
-      "x": 240,
-      "y": 135
-    },
-    "steps": [
-      {
-        "id": "37853bd3",
-        "kind": "talk",
-        "npc": "Sneed Galliway",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "What problem?",
-        "text": "Hail Sneed Galliway and ask what the problem is",
-        "zone": "North Qeynos"
-      },
+    "stepFacts": [
       {
         "id": "0b64e12d",
-        "kind": "loot",
-        "npc": "a mangy rat",
-        "order": 1,
-        "receives": [
-          "Rat Head"
-        ],
-        "text": "Loot Rat Head"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Merchants of Qeynos",
-            "up": true
-          },
-          {
-            "faction": "Circle Of Unseen Hands",
-            "up": false
-          },
-          {
-            "faction": "Antonius Bayle",
-            "up": true
-          },
-          {
-            "faction": "Coalition of Tradefolk",
-            "up": true
-          },
-          {
-            "faction": "Guards of Qeynos",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Rat Head"
-          }
-        ],
-        "id": "d6e18c21",
-        "kind": "give",
-        "npc": "Sneed Galliway",
-        "order": 2,
-        "text": "Give Rat Head to Sneed Galliway",
-        "zone": "North Qeynos"
+        "npc": "a mangy rat"
       }
     ]
   },
@@ -144,7 +93,7 @@
     "wikiFix": "Name the zone where the mangy rat spawns, in the walkthrough line that asks for the Rat Head."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "5dd7d368914c",
   "validation": {
     "ok": true,

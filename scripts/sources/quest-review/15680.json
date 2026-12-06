@@ -1,64 +1,13 @@
 {
   "by": "ai",
+  "minor": [
+    "the no-step fallback draws it: a step the rules lack: talk Groflah Steadirt (\"Find Groflah Steadirt at the Seafarers Roost (he spawns abou\")",
+    "the no-step fallback draws it: a step the rules lack: give Groflah Steadirt [Tumpy Tonic] (\"Give a Tumpy Tonic to Groflah Steadirt\")",
+    "the hand-ins the fallback draws: hand-in Tumpy Tonic the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The page says Tumpy Tonics are made with the brewing skill but gives no recipe, and does not say where the tonic comes from for this quest. The Zimel's Blades tip about the bar spawn is a hint from a player, not a step. The page does not say how many Tumpy Tonics are needed.",
-  "override": {
-    "handIns": [
-      {
-        "item": "Tumpy Tonic"
-      }
-    ],
-    "steps": [
-      {
-        "id": "93079e52",
-        "kind": "talk",
-        "npc": "Groflah Steadirt",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "What Tumpy Tonics?",
-        "text": "Find Groflah Steadirt at the Seafarers Roost (he spawns about 9PM to 9AM) and ask about Tumpy Tonics",
-        "zone": "East Freeport"
-      },
-      {
-        "factions": [
-          {
-            "amount": 5,
-            "faction": "Coalition of Tradefolk",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "Knights of Truth",
-            "up": true
-          },
-          {
-            "amount": 7,
-            "faction": "Merchants of Qeynos",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "Coalition of Tradefolk Underground",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Tumpy Tonic"
-          }
-        ],
-        "id": "cd6e623d",
-        "kind": "give",
-        "npc": "Groflah Steadirt",
-        "order": 1,
-        "part": "Walkthrough",
-        "text": "Give a Tumpy Tonic to Groflah Steadirt",
-        "zone": "East Freeport"
-      }
-    ]
-  },
   "page": "Tonics for Groflah",
   "pageRev": 200158,
   "pageid": 15680,
@@ -127,18 +76,11 @@
     ],
     "wikiFix": "Add a Checklist line stating how to get a Tumpy Tonic (brewing recipe or vendor) and how many the quest takes."
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "56df90aec6d6",
   "signals": [
     "unaccountedItems",
     "walkthroughNoSteps"
   ],
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist line stating how to get a Tumpy Tonic (brewing recipe or vendor) and how many the quest takes."
+  "verdict": "agrees"
 }

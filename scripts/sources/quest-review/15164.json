@@ -1868,8 +1868,8 @@
     "wikiFix": "Put the Teloa trigger's faction receipt lines under its checklist line, give the Dark Elf Corruptor spawn point once (the checklist and the trigger text disagree), and name the Resurrection item one way."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
-  "rulesHash": "2add1011126f",
+  "reviewedAt": "2026-12-05",
+  "rulesHash": "118048e7b741",
   "signals": [
     "proseSteps",
     "factionWordNoGate",

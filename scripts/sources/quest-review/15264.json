@@ -1,5 +1,11 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Antus Shelbra (\"Say I have much to learn to Antus Shelbra\")",
+    "where a handed item comes from: a step the rules lack: kill Aglthin Dasmore [Aglthin's Fishing Pole] (\"Find and slay Aglthin Dasmore at (370, -1670) and loot Aglth\")",
+    "a reward on a step: step \"Give Aglthin's Fishing Pole to Antus Shelbra\": receives Staff of the Abattoir Initiate the rules lack",
+    "the giver position: giver at 762, 829 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
@@ -9,99 +15,6 @@
       {
         "standing": "Kindly",
         "text": "Minimum faction is unknown, but kindly is sufficient."
-      }
-    ],
-    "giverLoc": {
-      "x": 829,
-      "y": 762
-    },
-    "steps": [
-      {
-        "id": "0225b654",
-        "kind": "talk",
-        "npc": "Antus Shelbra",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "I have much to learn",
-        "text": "Say I have much to learn to Antus Shelbra",
-        "zone": "Paineel"
-      },
-      {
-        "factions": [
-          {
-            "amount": -10,
-            "faction": "Heretics",
-            "up": false
-          },
-          {
-            "amount": 10,
-            "faction": "Deepwater Knights",
-            "up": true
-          },
-          {
-            "amount": 10,
-            "faction": "Gate Callers",
-            "up": true
-          },
-          {
-            "amount": 10,
-            "faction": "Craftkeepers",
-            "up": true
-          },
-          {
-            "amount": 10,
-            "faction": "Crimson Hands",
-            "up": true
-          }
-        ],
-        "id": "61b31313",
-        "kind": "kill",
-        "npc": "Aglthin Dasmore",
-        "order": 1,
-        "part": "Walkthrough",
-        "receives": [
-          "Aglthin's Fishing Pole"
-        ],
-        "text": "Find and slay Aglthin Dasmore at (370, -1670) and loot Aglthin's Fishing Pole",
-        "zone": "Toxxulia Forest"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Heretics",
-            "up": true
-          },
-          {
-            "faction": "Deepwater Knights",
-            "up": false
-          },
-          {
-            "faction": "Gate Callers",
-            "up": false
-          },
-          {
-            "faction": "Craftkeepers",
-            "up": false
-          },
-          {
-            "faction": "Crimson Hands",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "item": "Aglthin's Fishing Pole"
-          }
-        ],
-        "id": "98cedb94",
-        "kind": "give",
-        "npc": "Antus Shelbra",
-        "order": 2,
-        "receives": [
-          "Staff of the Abattoir Initiate"
-        ],
-        "text": "Give Aglthin's Fishing Pole to Antus Shelbra",
-        "zone": "Paineel"
       }
     ]
   },
@@ -216,7 +129,7 @@
     ]
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "2ed5a6dab311",
   "signals": [
     "factionWordNoGate"

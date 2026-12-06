@@ -180,3 +180,34 @@ export function liveEvidence(state: FactionLogState, sinceMs: number, recentFrom
   const next = state.sinceDump.filter((d) => d.at > sinceMs).sort((a, b) => a.at - b.at)[0]
   return live(next?.rows ?? foldFactionEvidence(lines.map((l) => l.ev)), false)
 }
+
+// ── `factionLog/lines`: every line, for an archive's ledger ─────────────────────────────────────
+//
+// Not in the snapshot (that is sized by a day of play): a part of the module asked as its own
+// `module.snapshot` (`faction_log.rs snapshot_part`), once per archive, so the moved log's faction
+// ledger is built from what the engine already read instead of main reading the log again
+// (`main/logArchive/factionLedgerFile.ts`).
+
+/** The part's `module.snapshot` name. */
+export const FACTION_LINES_PART = `${FACTION_LOG_MODULE}/lines`
+
+/** Every faction line the engine kept: `[ts, name index, what it said]`, in log order. */
+export interface FactionLines {
+  /** the first line the engine read, of any kind (0 when it read none) */
+  firstTs: number
+  names: string[]
+  lines: [number, number, Said][]
+}
+
+/** The part as the engine served it, or null when it is not that shape. Never throws. */
+export function parseFactionLines(raw: unknown): FactionLines | null {
+  if (!isObj(raw) || !isNum(raw.firstTs)) return null
+  if (!listOf(raw.names, (n) => typeof n === 'string')) return null
+  const names = (raw.names as string[]).length
+  return listOf(raw.lines, (l) => isTailRow(l, names)) ? (raw as unknown as FactionLines) : null
+}
+
+/** Each line with its time and what it said. */
+export function decodeFactionLines(part: FactionLines): { ts: number; ev: FactionLogEvent }[] {
+  return part.lines.map(([ts, n, said]) => ({ ts, ev: eventOf(part.names[n], said) }))
+}

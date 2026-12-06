@@ -995,7 +995,10 @@
     "wikiFix": "Split Skull Quest No. 5 into named steps for each Ton Warrior Totem and Piece of Totem, name the reward in the final turn-in line, and state which zone Dlubish is in."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "prereqQuests: prereq drops Cursed Wafers Quest"
+  ],
   "rulesHash": "2ec6548be26e",
   "signals": [
     "uncoveredHandIn",

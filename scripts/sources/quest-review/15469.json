@@ -1,70 +1,12 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Sheriff Roglio (\"Hail Sheriff Roglio and ask what danger\")",
+    "where a handed item comes from: a step the rules lack: kill a goblin [RunnyEye Warbeads] (\"Exterminate the goblins for RunnyEye Warbeads\")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The page names no zone for the goblins; only Misty Thicket appears under Related Zones. The reward lines name no items for the 8 silver; Bixie Berry Buns and Tagglefoot Tingle Drink are given with no step.",
-  "override": {
-    "steps": [
-      {
-        "id": "04fbda87",
-        "kind": "talk",
-        "npc": "Sheriff Roglio",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "What danger?",
-        "text": "Hail Sheriff Roglio and ask what danger",
-        "zone": "Rivervale"
-      },
-      {
-        "id": "c2f0da8b",
-        "kind": "kill",
-        "npc": "a goblin",
-        "order": 1,
-        "part": "Walkthrough",
-        "receives": [
-          "RunnyEye Warbeads"
-        ],
-        "text": "Exterminate the goblins for RunnyEye Warbeads"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Guardians of the Vale",
-            "up": true
-          },
-          {
-            "faction": "Mayor Gubbin",
-            "up": true
-          },
-          {
-            "faction": "Storm Reapers",
-            "up": true
-          },
-          {
-            "faction": "Merchants of Rivervale",
-            "up": true
-          },
-          {
-            "faction": "Dreadguard Outer",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "count": 4,
-            "item": "RunnyEye Warbeads"
-          }
-        ],
-        "id": "51689f1b",
-        "kind": "give",
-        "npc": "Sheriff Roglio",
-        "order": 2,
-        "text": "Give 4x RunnyEye Warbeads to Sheriff Roglio",
-        "zone": "Rivervale"
-      }
-    ]
-  },
   "page": "Runnyeye Warbeads (Rivervale)",
   "pageRev": 30987,
   "pageid": 15469,
@@ -148,14 +90,7 @@
     ],
     "wikiFix": "Add a line naming the zone where the goblins are killed for the warbeads."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "3b16d6bee674",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a line naming the zone where the goblins are killed for the warbeads."
+  "verdict": "agrees"
 }

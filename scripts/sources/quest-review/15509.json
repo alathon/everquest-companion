@@ -203,7 +203,10 @@
     "wikiFix": "Name the faction in the Apprehensive line and give the coin's spawn as one Checklist line naming the NPC to kill."
   },
   "reason": "format",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Kill Buzzlin Bornahm and loot A Nicked Coin\": npc (none) against the rules' Buzzlin Bornahm"
+  ],
   "rulesHash": "4bf55937b93c",
   "signals": [
     "factionWordNoGate"

@@ -205,6 +205,16 @@ test('a block whose lead-in says so lists things to hand in; a kill names who di
   assert.deepEqual(kill[1].receives, ['Jade Reaver'])
 })
 
+test("a combine's result after `to craft`, `for [[X]]` or `into`, its container apart (Monk Shackle Quests' lines)", () => {
+  const read = steps('* Combine in [[Tattered Toupee]] for [[Crate of Tonic]]\n* Combine all the fingers in [[Wooden Heart|the heart]] to craft the [[Jade Reaver]]\n* Combine the [[Cloth Shirt]] into a [[Scroll in a Bottle]]')
+  assert.deepEqual(read.map((s) => [s.kind, s.container, s.receives]), [
+    ['craft', 'Tattered Toupee', ['Crate of Tonic']],
+    ['craft', 'Wooden Heart', ['Jade Reaver']],
+    ['craft', undefined, ['Scroll in a Bottle']]
+  ])
+  assert.deepEqual(items(read[2].needs), ['Cloth Shirt'])
+})
+
 test('The Fiery Avenger: coin, two books by one plural, the blessings', (t) => {
   const all = cachedSteps(t, 'The Fiery Avenger')
   if (!all) return

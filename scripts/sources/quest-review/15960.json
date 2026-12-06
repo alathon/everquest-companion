@@ -1,54 +1,11 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Gahlith Wrannstad (\"Say hail to Gahlith Wrannstad\")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The walkthrough names no item given after the hand-in; the NPC only gives teaching directions.",
-  "override": {
-    "steps": [
-      {
-        "id": "5618f7aa",
-        "kind": "talk",
-        "npc": "Gahlith Wrannstad",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "Hail, Gahlith Wrannstad",
-        "text": "Say hail to Gahlith Wrannstad",
-        "zone": "South Qeynos"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Order of Three",
-            "up": true
-          },
-          {
-            "faction": "Guards of Qeynos",
-            "up": true
-          },
-          {
-            "faction": "Bloodsabers",
-            "up": false
-          },
-          {
-            "faction": "Opal Dark Briar",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "item": "a tattered note"
-          }
-        ],
-        "id": "e2f17ed7",
-        "kind": "give",
-        "npc": "Gahlith Wrannstad",
-        "order": 1,
-        "text": "Give a tattered note to Gahlith Wrannstad",
-        "zone": "South Qeynos"
-      }
-    ]
-  },
   "page": "Guild Summons - Hall of Sorcery Wizard",
   "pageRev": 31969,
   "pageid": 15960,
@@ -110,14 +67,7 @@
       }
     ]
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "f6af526e3b39",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+  "verdict": "agrees"
 }

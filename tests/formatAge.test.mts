@@ -73,3 +73,17 @@ test('the drop report card reads the long style through the same ladder', () => 
   assert.equal(ago(NOW - 70 * MIN, NOW), '70 minutes ago')
   assert.equal(ago(NOW - 36 * HOUR, NOW), '2 days ago')
 })
+
+test('the weeks option: days under 7, then whole weeks (owner, 2026-12-05: "last checked 1 week ago")', () => {
+  const DAY = 24 * HOUR
+  const w = (ms: number, style: AgeStyle): string => formatAge(NOW - ms, NOW, style, { weeks: true })
+  assert.equal(w(6 * DAY, 'long'), '6 days ago')
+  assert.equal(w(7 * DAY - 1, 'long'), '7 days ago', 'just under 7 days stays days (6.99 rounds to 7)')
+  assert.equal(w(7 * DAY, 'long'), '1 week ago')
+  assert.equal(w(13 * DAY, 'long'), '1 week ago')
+  assert.equal(w(14 * DAY, 'long'), '2 weeks ago')
+  assert.equal(w(14 * DAY, 'short'), '2w ago')
+  assert.equal(w(14 * DAY, 'terse'), '2w')
+  assert.equal(w(3 * HOUR, 'long'), '3 hours ago', 'below a day the rungs are unchanged')
+  assert.equal(formatAge(NOW - 14 * DAY, NOW, 'long'), '14 days ago', 'off by default')
+})

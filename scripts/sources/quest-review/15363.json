@@ -313,15 +313,12 @@
     "wikiFix": "Fill the blank in Endric's reward line with the rare item name, and say where the Small Tattered Dress is found."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "3e634b4b9b4f",
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "zone \"Qeynos North\": not in our data",
-      "zone \"Qeynos South\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Fill the blank in Endric's reward line with the rare item name, and say where the Small Tattered Dress is found."

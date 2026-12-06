@@ -1,15 +1,15 @@
 {
   "by": "ai",
+  "minor": [
+    "a reward on a step: step \"Give Runner Pouch to Dill Fireshine\": receives Rusty Two Handed Sword the rules lack",
+    "the giver position: giver at -434, 524 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
   "note": "The faction receipts after the loot line are not beside a named kill; they are placed on the loot step. The Rusty Two Handed Sword reward is marked '(Another data point)'; it is placed on the first hand-in step. Dill asks for any notes to Neriak from the Crushbone ambassador; no item is named for them and no step carries them.",
   "override": {
-    "giverLoc": {
-      "x": 524,
-      "y": -434
-    },
-    "steps": [
+    "stepFacts": [
       {
         "factions": [
           {
@@ -34,88 +34,7 @@
           }
         ],
         "id": "d9a423cd",
-        "kind": "loot",
-        "npc": "orc runner",
-        "order": 0,
-        "receives": [
-          "a Sealed Letter",
-          "Runner Pouch"
-        ],
-        "text": "Loot a Sealed Letter, Runner Pouch",
-        "zone": "Butcherblock Mountains"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Clerics of Tunare",
-            "up": true
-          },
-          {
-            "faction": "Faydarks Champions",
-            "up": true
-          },
-          {
-            "faction": "King Tearis Thex",
-            "up": true
-          },
-          {
-            "faction": "Soldiers of Tunare",
-            "up": true
-          },
-          {
-            "faction": "Crushbone Orcs",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "item": "Runner Pouch"
-          }
-        ],
-        "id": "e1d54f34",
-        "kind": "give",
-        "npc": "Dill Fireshine",
-        "order": 1,
-        "receives": [
-          "Rusty Two Handed Sword"
-        ],
-        "text": "Give Runner Pouch to Dill Fireshine",
-        "zone": "Greater Faydark"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Clerics of Tunare",
-            "up": true
-          },
-          {
-            "faction": "Faydarks Champions",
-            "up": true
-          },
-          {
-            "faction": "King Tearis Thex",
-            "up": true
-          },
-          {
-            "faction": "Soldiers of Tunare",
-            "up": true
-          },
-          {
-            "faction": "Crushbone Orcs",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "item": "A Sealed Letter"
-          }
-        ],
-        "id": "a8c737a8",
-        "kind": "give",
-        "npc": "Dill Fireshine",
-        "order": 2,
-        "text": "Give A Sealed Letter to Dill Fireshine",
-        "zone": "Greater Faydark"
+        "npc": "orc runner"
       }
     ]
   },
@@ -254,7 +173,7 @@
     ]
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "c1ca329cbaa7",
   "validation": {
     "ok": true,

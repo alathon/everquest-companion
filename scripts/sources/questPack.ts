@@ -10,6 +10,8 @@
 import type { SlimQuestDetailIndex, SlimQuestStep } from '../../src/shared/quests/questPackCodec'
 import { stepIdsOf } from '../../src/shared/quests/questStepId'
 import type { QuestDetail, QuestDetailIndex, QuestItemIndex, QuestNpcIndex, QuestSpelling, QuestStep } from '../../src/shared/quests/types'
+import { withRecipeNeeds } from './questCombine'
+import type { RecipeSource } from './questCombine'
 import { buildQuestDetail } from './questDetail'
 import { pageGateFactions, withGateFactions } from './questGateFaction'
 import { buildQuestItems, findItem, itemNameIndex, itemSpellingFix } from './questItemPack'
@@ -71,7 +73,8 @@ function detailsOf(inp: QuestPackInputs, missing: string[], facts: FactsOf): Que
       rev: inp.revs[String(pageid)],
       // a name with a #fragment keeps the page's own spelling in the steps; its item record carries `page` (questItemPack.ts)
       itemTitle: (name) => (name.includes('#') ? undefined : findItem(inp.items, inp.names, name)?.page),
-      ingredientsOf: (name) => (findItem(inp.items, inp.names, name)?.craftedBy ?? []).flatMap((r) => r.ingredients.map((i) => i.name))
+      ingredientsOf: (name) => (findItem(inp.items, inp.names, name)?.craftedBy ?? []).flatMap((r) => r.ingredients.map((i) => i.name)),
+      recipesOf: (name) => findItem(inp.items, inp.names, name)?.craftedBy ?? []
     })
     if (detail.prereqQuests) {
       const pre = [...new Set(detail.prereqQuests.map(questTitle).filter((p): p is string => p !== undefined && p !== q.page))]
@@ -320,6 +323,16 @@ export interface QuestPackOptions {
   fixSpellings?: boolean
 }
 
+/** A combine's ingredients are its needs on an override's own steps too (questCombine.ts `withRecipeNeeds`): the rule-read steps took them in `detailsOf`. */
+function withOverrideRecipes(details: QuestDetailIndex, pages: readonly string[], src: RecipeSource): QuestDetailIndex {
+  const out = { ...details }
+  for (const page of pages) {
+    const d = out[page] as QuestDetail | undefined
+    if (d?.steps && (d.stepsFrom === 'ai' || d.stepsFrom === 'owner' || d.stepsFrom === 'log')) out[page] = { ...d, steps: withRecipeNeeds(d.steps, src) }
+  }
+  return out
+}
+
 /** `reviews`: the stored quest reviews (questReviewStore.ts); an override read at the cached revision replaces the rule-read fields. Without them: the rules alone, which is what the review compares against. */
 export function buildQuestPack(inp: QuestPackInputs, where: ItemWhereFile, reviews: readonly QuestReview[] = [], opts: QuestPackOptions = {}): QuestPack {
   const missing: string[] = []
@@ -331,7 +344,8 @@ export function buildQuestPack(inp: QuestPackInputs, where: ItemWhereFile, revie
   const ruled = withSpellings(withResolvedNames(detailsOf(inp, missing, facts), fold), inp, itemIx)
   const applied = applyQuestReviews(ruled, reviews, inp.revs)
   // a reading's action / advice / story labels and its notes ride onto the steps they pair with (never an override: outside `rulesHash`)
-  const labelled = withReadingRoles(applied.details, reviews, inp.revs)
+  const recipes: RecipeSource = { recipesOf: (name) => findItem(inp.items, inp.names, name)?.craftedBy ?? [], isItem: (name) => inp.names.isItem(name) }
+  const labelled = withOverrideRecipes(withReadingRoles(applied.details, reviews, inp.revs), applied.applied, recipes)
   // the spelling step again: an override's steps may write names the rule-read steps did not
   const spelt = withSpellings(withResolvedNames(settleOverridden(labelled, applied.applied, new Set(inp.quests.map((q) => q.page)), facts), fold), inp, itemIx)
   const fixed = spellingTables(spelt)

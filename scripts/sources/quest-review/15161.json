@@ -501,7 +501,10 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-05",
-  "rulesHash": "b956beb37cd7",
+  "ruled": [
+    "factionGates: drops gate Amiable"
+  ],
+  "rulesHash": "df2e1cb663e9",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",

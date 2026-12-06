@@ -136,7 +136,7 @@
     "wikiFix": "Add a Checklist section: talk to Theron Rolius, hunt reef sharks for two Shark Skin, combine them into a Sack of Sharkskins, hand it to Theron Rolius."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "2e887744b671",
   "signals": [
     "unaccountedItems",
@@ -145,9 +145,7 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "npc \"reef sharks\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Add a Checklist section: talk to Theron Rolius, hunt reef sharks for two Shark Skin, combine them into a Sack of Sharkskins, hand it to Theron Rolius."

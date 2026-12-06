@@ -23,6 +23,10 @@
 //! - `all`: the evidence folded over every line, for a dump older than the log's first line.
 //! - `firstTs`: the first line's time, where main's coverage starts (the archive ledgers before it).
 //!
+//! AND ONE PART, NOT IN THE SNAPSHOT: `factionLog/lines`, every line kept (`snapshot_part`), asked
+//! once per archive inside the capture so the moved log's faction ledger is built from it rather
+//! than from a second read of the whole log (`src/main/logArchive/factionLedgerFile.ts`).
+//!
 //! THE RULES ARE MAIN'S, restated where the engine must fold: the lines are read by the engine's one
 //! faction line reader (`gaps_trade.rs faction_of`, anchored at the message; the two shapes
 //! `factionLog.ts parseFactionLogLine` reads), the fold is `foldFactionEvidence`'s (a pin restarts the sum), and the grouping key
@@ -330,6 +334,26 @@ impl EqModule for FactionLogModule {
                 "all": self.fold(|_, _| true),
             }
         })
+    }
+
+    /// `lines`: every faction line kept, in log order, as `[ts, name index, amount | "high" |
+    /// "low"]`, with `firstTs` and `names`. Sized by the log's faction lines (the owner's 99 MB log:
+    /// 11,196, about 250 KB of JSON), so it is never in the snapshot: an archive asks it once, for
+    /// the moved log's faction ledger (`src/main/logArchive/factionLedgerFile.ts`), instead of main
+    /// reading the whole log again.
+    fn snapshot_part(&self, part: &str) -> Option<Value> {
+        if part != "lines" {
+            return None;
+        }
+        let lines: Vec<Value> = self
+            .lines
+            .iter()
+            .map(|l| json!([l.ts, l.name, said_json(l.said)]))
+            .collect();
+        Some(json!({
+            "seq": self.seq,
+            "state": { "firstTs": self.first_ts, "names": self.names, "lines": lines }
+        }))
     }
 }
 

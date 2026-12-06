@@ -1,41 +1,11 @@
 {
   "by": "ai",
+  "minor": [
+    "a reward on a step: step \"Give 3x Froglok Meat and 10 gold to Carver Cagrek\": receives Grobb Oven Mittens the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The page does not say where to get Froglok Meat; the infobox lists frogloks (any) as related NPCs, but no step names them.",
-  "override": {
-    "steps": [
-      {
-        "coin": "10 gold",
-        "factions": [
-          {
-            "faction": "Da Bashers",
-            "up": true
-          },
-          {
-            "faction": "Broken Skull Clan",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "count": 3,
-            "item": "Froglok Meat"
-          }
-        ],
-        "id": "70b172aa",
-        "kind": "give",
-        "npc": "Carver Cagrek",
-        "order": 0,
-        "receives": [
-          "Grobb Oven Mittens"
-        ],
-        "text": "Give 3x Froglok Meat and 10 gold to Carver Cagrek",
-        "zone": "Grobb"
-      }
-    ]
-  },
   "page": "Oven Mittens",
   "pageRev": 30743,
   "pageid": 15347,
@@ -83,14 +53,7 @@
       }
     ]
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "274bec2ff442",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+  "verdict": "agrees"
 }

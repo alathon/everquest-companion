@@ -18,6 +18,7 @@ import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
 import type { EqConfig } from '@shared/types'
 import { folderVerdict } from '../../lib/noLogs'
 import { recordPref, usePrefsSeed } from './prefsHydration'
+import { GameCommand } from '../../lib/GameCommand'
 
 const SOURCE_CHIP: Record<EqConfig['source'], { label: string; color: 'success' | 'info' | 'warning' }> = {
   manual: { label: 'manual', color: 'info' },
@@ -138,7 +139,7 @@ export function EqFolderCheck({
   ) : (
     <Alert severity="warning" variant="standard" data-testid={testId}>
       No character logs (eqlog_*.txt) found here. Make sure EverQuest logging is enabled
-      (/log on), then pick the folder those files are in - or pick one of the files itself.
+      (<GameCommand cmd="/log on" />), then pick the folder those files are in - or pick one of the files itself.
     </Alert>
   )
 }

@@ -248,7 +248,7 @@
     "wikiFix": "Add a Checklist section: one line per donation with its NPC and zone, the turn-in NPC, and the donation item name."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "bf21a9e8fbc5",
   "signals": [
     "factionWordNoGate"
@@ -256,9 +256,7 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "item \"ogre swills\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Add a Checklist section: one line per donation with its NPC and zone, the turn-in NPC, and the donation item name."

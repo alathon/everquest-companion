@@ -258,6 +258,9 @@
   },
   "reason": "format",
   "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Deliver the blessing to Retainer Ozval, then follo\": zone Lake Nerius against the rules' Nektropos Castle"
+  ],
   "rulesHash": "a6f2fb9b3952",
   "signals": [
     "proseSteps"

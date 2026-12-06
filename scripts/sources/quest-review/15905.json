@@ -286,7 +286,10 @@
     "wikiFix": "Add a Checklist line for the blessed oil, 'Take the Blessed Oil Flask to Brother Estle', or remove that instruction from Nomsoe's line."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Give Sack of Writhing Hay to Shakey Scarecrow\": drops faction Beta Neutral up"
+  ],
   "rulesHash": "f5651c7a4f8e",
   "signals": [
     "unaccountedItems"

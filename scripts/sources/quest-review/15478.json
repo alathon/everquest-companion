@@ -1,37 +1,11 @@
 {
   "by": "ai",
+  "minor": [
+    "where a handed item comes from: a step the rules lack: get [Dwarven Ale] (\"Get Dwarven Ale from the bar\")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The page does not say where the Dwarven Ale comes from; 'the bar' is not named. Harkin is spelled Duskfoot in the links and Dustfoot in the last line.",
-  "override": {
-    "steps": [
-      {
-        "id": "78c19515",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Dwarven Ale"
-          }
-        ],
-        "order": 0,
-        "part": "Dialogue",
-        "text": "Get Dwarven Ale from the bar"
-      },
-      {
-        "gives": [
-          {
-            "item": "Dwarven Ale"
-          }
-        ],
-        "id": "72e0b419",
-        "kind": "give",
-        "npc": "Beur Tenlah",
-        "order": 1,
-        "text": "Give Dwarven Ale to Beur Tenlah"
-      }
-    ]
-  },
   "page": "Ale for Beur",
   "pageRev": 175504,
   "pageid": 15478,
@@ -77,14 +51,7 @@
       }
     ]
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "430582802d52",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+  "verdict": "agrees"
 }

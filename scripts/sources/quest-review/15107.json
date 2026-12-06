@@ -937,7 +937,17 @@
     "wikiFix": "Write the receipt faction names with spaces as the rest of the page does (Knights of Truth, Freeport Militia, Priests of Marr, Knights of Thunder, Bloodsabers, Priests of Life, Guards of Qeynos)."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "factionGates: drops gate Amiable with Clerics of Tunare",
+    "factionGates: drops gate Amiable with Clerics of Underfoot",
+    "factionGates: drops gate Amiable with Deepwater Knights",
+    "factionGates: drops gate Amiable with Knights of Thunder",
+    "factionGates: drops gate Amiable with Knights of Truth",
+    "factionGates: drops gate Amiable with Priests of Life",
+    "factionGates: drops gate Amiable with Priests of Marr",
+    "handIns: hand-in drops Bottle of Milk"
+  ],
   "rulesHash": "7d8c0d0b130b",
   "signals": [
     "proseSteps",

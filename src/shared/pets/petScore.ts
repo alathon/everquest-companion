@@ -3,8 +3,13 @@
 // help damage?"). Every weight is in PET_WEIGHTS below.
 //
 // Damage, from the Pet Guide ("Pet Damage Calculation", Oct 13 2026): a hit is the pet's fist
-// damage x (1 + rank/10) plus the weapon's ratio x 28 (one hand) or x 42.5 (two hand). Delay is
-// fixed per pet, so only haste speeds it up, and worn haste does not add up: the highest counts.
+// damage x (1 + rank/10) plus the weapon's ratio x 28 (one hand) or x 42.5 (two hand). Every
+// weapon hit carries the fist part, the off hand's too: the owner's Frenzied Spirit X with Fangol
+// +10 tops out at 231 = bonus 11 + 2 x (40 fist + 70.4 weapon), so the fist rides on the weapon
+// hit (MEASURED.md "Pet melee"). The off hand swings only with a one-hand weapon in it beside a
+// one-hand main hand (the log: ~30,000 swings of pets holding Fangol, not one fist swing), and
+// then `dw` times per main-hand swing, each a full hit. Delay is fixed per pet, so only haste
+// speeds it up, and worn haste does not add up: the highest counts.
 // STR, ATK and DEX add a little through the damage roll. Armor adds damage only through those
 // stats; AC, HP, STA, AGI, resists and CHA add none. INT, WIS and mana count only for a pet that
 // casts. The score is damage per main-hand round over the bare pet's, so an item that adds no
@@ -70,7 +75,13 @@ export function isTwoHand(row: GearRow): boolean {
   return gearHandedness(row.skill) === '2h'
 }
 
-/** The weapon part of a hit: main hand, plus the off hand when both are one-hand weapons. */
+/**
+ * What the weapons add to a main-hand round over the bare fist: the main hand's ratio part, plus,
+ * when both hands hold one-hand weapons, `dw` off-hand hits, each a FULL hit (fist + ratio x 28).
+ * The fist part counted on the off hand is the bare pet's own damage, which the score used to drop:
+ * two Wu's Fist of Mastery +10 then scored below Fangol +10 alone (the owner, 2026-12-05: "wouldn't
+ * giving my 2 wu fists be better??").
+ */
 function weaponHit(set: readonly Placed[], ctx: PetScoreContext): number {
   const main = set.find((p) => p.slot === 'PRIMARY')
   if (main === undefined) return 0
@@ -78,7 +89,8 @@ function weaponHit(set: readonly Placed[], ctx: PetScoreContext): number {
   if (isTwoHand(main.row)) return r * PET_WEIGHTS.twoHand
   const off = set.find((p) => p.slot === 'SECONDARY')
   const offR = off !== undefined && !isTwoHand(off.row) ? meleeRatio(off.row) : 0
-  return r * PET_WEIGHTS.oneHand + ctx.dw * offR * PET_WEIGHTS.oneHand
+  const offHit = offR > 0 && r > 0 ? ctx.dw * (ctx.baseHit + offR * PET_WEIGHTS.oneHand) : 0
+  return r * PET_WEIGHTS.oneHand + offHit
 }
 
 /** Damage per main-hand round the set adds over the bare pet. */

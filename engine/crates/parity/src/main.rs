@@ -6,6 +6,7 @@
 //!     parity <logfile> --tz <IANA zone>    resolve local time through that zone (default: host)
 //!     parity <logfile> --resume-check 25,50,100 [--checkpoint-dir <dir>]
 //!                                          the fold checkpoint law at those cuts (`resume.rs`)
+//!     parity <logfile> --part <id>/<part>  fold it and write one module part (`factionLog/lines`)
 //!
 //! `--golden` diffs INTERNALLY because the recorded goldens are hundreds of megabytes of NDJSON and
 //! piping them through a Node comparator would make the pipe the measurement. `--snapshots` does
@@ -33,6 +34,8 @@ struct Args {
     /// `--resume-check`: the cuts, as percentages of the file.
     resume: Option<Vec<f64>>,
     checkpoint_dir: Option<String>,
+    /// `--part`: write this `Registry::snapshot_of` answer instead of the envelope.
+    part: Option<String>,
 }
 
 fn parse_args() -> Result<Args, String> {
@@ -43,6 +46,7 @@ fn parse_args() -> Result<Args, String> {
     let mut stages = false;
     let mut resume: Option<Vec<f64>> = None;
     let mut checkpoint_dir: Option<String> = None;
+    let mut part: Option<String> = None;
     let mut it = std::env::args().skip(1);
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -60,13 +64,14 @@ fn parse_args() -> Result<Args, String> {
             "--checkpoint-dir" => {
                 checkpoint_dir = Some(it.next().ok_or("--checkpoint-dir needs a path")?)
             }
+            "--part" => part = Some(it.next().ok_or("--part needs <module>/<part>")?),
             other if other.starts_with("--") => return Err(format!("unknown flag {other}")),
             other => log = Some(other.to_string()),
         }
     }
     Ok(Args {
         log: log.ok_or(
-            "usage: parity <logfile> [--golden <path>] [--snapshots] [--stages] [--resume-check <pcts>] [--tz <zone>]",
+            "usage: parity <logfile> [--golden <path>] [--snapshots] [--part <id>/<part>] [--stages] [--resume-check <pcts>] [--tz <zone>]",
         )?,
         golden,
         tz,
@@ -74,6 +79,7 @@ fn parse_args() -> Result<Args, String> {
         stages,
         resume,
         checkpoint_dir,
+        part,
     })
 }
 
@@ -111,23 +117,8 @@ fn main() -> ExitCode {
     }
 
     let parser = eqlog::parser_for(&character, tz);
-    if args.stages {
-        return stages(&parser, &bytes, tz, &character, &file_name, &args.log);
-    }
-    if let Some(pcts) = &args.resume {
-        return resume::run(&resume::Ask {
-            parser: &parser,
-            bytes: &bytes,
-            tz,
-            character: &character,
-            file_name: &file_name,
-            log_path: &args.log,
-            pcts,
-            dir: args.checkpoint_dir.as_deref(),
-        });
-    }
-    if args.snapshots {
-        return snapshots(&parser, &bytes, tz, &character, &file_name, &args.log);
+    if let Some(code) = fold_arm(&args, &parser, &bytes, tz, &character, &file_name) {
+        return code;
     }
     match args.golden {
         None => {
@@ -143,6 +134,51 @@ fn main() -> ExitCode {
         }
         Some(golden) => diff(&parser, &bytes, &golden, &character, tz),
     }
+}
+
+/// The arms that fold the log (`--stages`, `--resume-check`, `--snapshots` and `--part`), or
+/// `None` for the stream arms `main` serves itself.
+fn fold_arm(
+    args: &Args,
+    parser: &eqlog::Parser,
+    bytes: &[u8],
+    tz: eqlog::Tz,
+    character: &str,
+    file_name: &str,
+) -> Option<ExitCode> {
+    if args.stages {
+        return Some(stages(parser, bytes, tz, character, file_name, &args.log));
+    }
+    if let Some(pcts) = &args.resume {
+        return Some(resume::run(&resume::Ask {
+            parser,
+            bytes,
+            tz,
+            character,
+            file_name,
+            log_path: &args.log,
+            pcts,
+            dir: args.checkpoint_dir.as_deref(),
+        }));
+    }
+    if args.snapshots || args.part.is_some() {
+        let log = Corpus {
+            character,
+            file_name,
+            path: &args.log,
+            part: args.part.as_deref(),
+        };
+        return Some(snapshots(parser, bytes, tz, &log));
+    }
+    None
+}
+
+/// The log `snapshots` folds: whose it is, its name and path as handed in, and the part asked.
+struct Corpus<'a> {
+    character: &'a str,
+    file_name: &'a str,
+    path: &'a str,
+    part: Option<&'a str>,
 }
 
 /// Fold the stream through the module registry and write the result to stdout.
@@ -168,14 +204,11 @@ fn main() -> ExitCode {
 ///     one is when the world was built, the other is what time it was in the world.
 ///   * `self_name` — NOT derived. The golden recorder never sets a self name, so the recorded
 ///     goldens are what an unnamed roster produces and `None` is the faithful value.
-fn snapshots(
-    parser: &eqlog::Parser,
-    bytes: &[u8],
-    tz: eqlog::Tz,
-    character: &str,
-    file_name: &str,
-    log_path: &str,
-) -> ExitCode {
+///
+/// With a `part` (`--part`), that one `Registry::snapshot_of` answer is written instead, with how
+/// long it took to build and serialize on stderr (the archive's ledger read, measured 2026-12-05).
+fn snapshots(parser: &eqlog::Parser, bytes: &[u8], tz: eqlog::Tz, log: &Corpus) -> ExitCode {
+    let (character, file_name, log_path) = (log.character, log.file_name, log.path);
     let Some((mut folder, launch_ms, construction_now_ms)) =
         world(parser, bytes, tz, character, file_name, log_path)
     else {
@@ -184,6 +217,18 @@ fn snapshots(
     let started = std::time::Instant::now();
     folder.fold_bytes(parser, bytes);
     let ms = started.elapsed().as_millis();
+    if let Some(part) = log.part {
+        let asked = std::time::Instant::now();
+        let Some(value) = folder.registry.snapshot_of(part) else {
+            eprintln!("parity: no module part {part:?}");
+            return ExitCode::from(2);
+        };
+        let built = asked.elapsed().as_micros();
+        let bytes = serde_json::to_vec(&value).map_or(0, |v| v.len());
+        let serialized = asked.elapsed().as_micros();
+        eprintln!("parity: folded in {ms} ms; {part} built in {built} us, {bytes} bytes of JSON by {serialized} us");
+        return write_json(&value);
+    }
     let last_ts = folder.last_ts();
     let mut out = folder.registry.snapshots();
     if let Some(engine) = &folder.combat {
@@ -200,10 +245,15 @@ fn snapshots(
         "lastEventTs": last_ts,
         "constructionNowMs": construction_now_ms,
     });
+    write_json(&out)
+}
+
+/// One JSON value to stdout.
+fn write_json(value: &serde_json::Value) -> ExitCode {
     let stdout = std::io::stdout();
     let mut w = BufWriter::with_capacity(1 << 20, stdout.lock());
-    if serde_json::to_writer(&mut w, &out).is_err() || w.flush().is_err() {
-        eprintln!("parity: could not write the snapshot envelope");
+    if serde_json::to_writer(&mut w, value).is_err() || w.flush().is_err() {
+        eprintln!("parity: could not write the snapshot");
         return ExitCode::FAILURE;
     }
     ExitCode::SUCCESS

@@ -134,7 +134,13 @@
     "wikiFix": "State the Brandy count in the give line (one, or roughly 20 at apprehensive) so it is not only in the note."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Give 20x Brandy to Captain Rohand\": gate (none) against the rules' Apprehensive",
+    "steps: step \"Give Brandy to Captain Rohand\": gives drops Brandy",
+    "steps: step \"Give Brandy to Captain Rohand\": kind buy against the rules' give",
+    "steps: step \"Give Brandy to Captain Rohand\": npc (none) against the rules' Captain Rohand"
+  ],
   "rulesHash": "9315437dc05a",
   "signals": [
     "factionHitNoStep"

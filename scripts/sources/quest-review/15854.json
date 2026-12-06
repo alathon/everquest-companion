@@ -159,7 +159,12 @@
     "wikiFix": "Name the faction in the Walkthrough Warmly note and make it match the No Faction Hit Option (Indifferent with Barn), or state which route it covers."
   },
   "reason": "contradiction",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "factionGates: drops gate Warmly",
+    "handIns: hand-in drops Black Burrow Stout",
+    "steps: step \"Give Blackburrow Stout to Barn Bloodstone\": gives drops Black Burrow Stout"
+  ],
   "rulesHash": "2e81bacf9315",
   "validation": {
     "ok": true,

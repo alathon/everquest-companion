@@ -153,7 +153,7 @@
     "wikiFix": "Add a Checklist section: '* Give 1-4 individual Muffins to [[Guard Wenbie]] (daytime only)' so the hand-in reads as one step."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "91e1365f73d6",
   "signals": [
     "walkthroughNoSteps"
@@ -161,9 +161,7 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "item \"Muffins\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Add a Checklist section: '* Give 1-4 individual Muffins to [[Guard Wenbie]] (daytime only)' so the hand-in reads as one step."

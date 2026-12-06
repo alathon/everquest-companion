@@ -1,71 +1,15 @@
 {
   "by": "ai",
+  "minor": [
+    "the giver position: giver at 100, -135 the rules lack"
+  ],
   "models": [
     "haiku",
     "sonnet"
   ],
   "note": "The parser read the checklist right but missed the faction receipts pasted under the first turn-in (four factions) and Marshal Anrey's loc 100, -135, 40 (y, x, z). The reader dropped the checklist's amiable-faction gate line, which stays.",
   "override": {
-    "giverLoc": {
-      "x": -135,
-      "y": 100,
-      "z": 40
-    },
-    "steps": [
-      {
-        "gate": {
-          "standing": "Amiable",
-          "text": "REQUIRES AMIABLE OR BETTER FACTION"
-        },
-        "id": "f2e4145b",
-        "kind": "faction",
-        "order": 0,
-        "text": "REQUIRES AMIABLE OR BETTER FACTION"
-      },
-      {
-        "id": "a0029a7b",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Shark Skin"
-          }
-        ],
-        "order": 1,
-        "text": "Obtain a Shark Skin"
-      },
-      {
-        "id": "a5db51b3",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Grizzly Bear Skin"
-          }
-        ],
-        "order": 2,
-        "text": "Obtain a Grizzly Bear Skin"
-      },
-      {
-        "id": "cc479df6",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Polar Bear Skin"
-          }
-        ],
-        "order": 3,
-        "text": "Obtain a Polar Bear Skin"
-      },
-      {
-        "id": "47ff56df",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Alligator Skin"
-          }
-        ],
-        "order": 4,
-        "text": "Obtain an Alligator Skin"
-      },
+    "stepFacts": [
       {
         "factions": [
           {
@@ -85,79 +29,7 @@
             "up": false
           }
         ],
-        "gives": [
-          {
-            "item": "Shark Skin"
-          },
-          {
-            "item": "Grizzly Bear Skin"
-          },
-          {
-            "item": "Polar Bear Skin"
-          },
-          {
-            "item": "Alligator Skin"
-          }
-        ],
-        "id": "31c0d130",
-        "kind": "give",
-        "npc": "Marshal Anrey",
-        "order": 5,
-        "receives": [
-          "Leatherfoot Skullcap"
-        ],
-        "text": "Turn in 4 skins (all at once) to Marshal Anrey (to receive Leatherfoot Skullcap)"
-      },
-      {
-        "id": "03e17ae8",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Dragoon Dirk"
-          }
-        ],
-        "order": 6,
-        "text": "Obtain a Dragoon Dirk"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Guardians of the Vale",
-            "up": true
-          },
-          {
-            "faction": "Mayor Gubbin",
-            "up": true
-          },
-          {
-            "faction": "Storm Reapers",
-            "up": true
-          },
-          {
-            "faction": "Merchants of Rivervale",
-            "up": true
-          },
-          {
-            "faction": "Dreadguard Outer",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "item": "Leatherfoot Skullcap"
-          },
-          {
-            "item": "Dragoon Dirk"
-          }
-        ],
-        "id": "47e60c54",
-        "kind": "give",
-        "npc": "Marshal Anrey",
-        "order": 7,
-        "receives": [
-          "Leatherfoot Raider Skullcap"
-        ],
-        "text": "Turn in Skullcap and Dirk to Marshal Anrey (to receive Leatherfoot Raider Skullcap)"
+        "id": "31c0d130"
       }
     ]
   },
@@ -339,7 +211,7 @@
     "wikiFix": "Name one zone on each skin and Dirk checklist line, or say that any listed zone works, and put the Amiable requirement on its own checklist line."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "192866958e35",
   "validation": {
     "ok": true,

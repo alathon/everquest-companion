@@ -151,7 +151,10 @@
     "wikiFix": "Link Orc Belts, and name Hendi Mrubble's zone in the recharge line."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "factionGates: drops gate Amiable"
+  ],
   "rulesHash": "e0e001dadca4",
   "validation": {
     "ok": true,

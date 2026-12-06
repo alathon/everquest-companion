@@ -162,11 +162,12 @@
     "wikiFix": "Add a Checklist section with the three turn-ins and the standing each needs, naming the faction in the amiable line."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-02",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "1bae1b4fe0bf",
   "validation": {
     "ok": true,
-    "unmatched": []
+    "unmatched": [],
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Add a Checklist section with the three turn-ins and the standing each needs, naming the faction in the amiable line."

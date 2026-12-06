@@ -67,6 +67,7 @@ import { useSpellSets } from './useSpellSets'
 // component, two placements, both handles on the same lifted state (`LevelStepper.tsx`).
 import { clampLevel, type ViewedLevel } from './viewedLevel'
 import { LevelStepper } from './LevelStepper'
+import { GameCommand } from '../../lib/GameCommand'
 
 /** The loadout the lists were computed over, as chips — the panel's whole provenance line. */
 function ComboChips({
@@ -254,7 +255,7 @@ export const NewAtLevelPanel = memo(function NewAtLevelPanel({
         </Stack>
       ) : (
         <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="new-at-level-unknown">
-          Your class loadout isn&apos;t known yet - a <code>/who</code> on yourself, or a correction on the
+          Your class loadout isn&apos;t known yet - a <GameCommand cmd="/who" /> on yourself, or a correction on the
           Profile tab, and this fills in.
         </Typography>
       )}

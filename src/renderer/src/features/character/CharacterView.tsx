@@ -78,6 +78,7 @@ import { useGearIndex } from '../gear/gearData'
 import { indexDonors, useDonors } from '../planner/plannerData'
 import { indexGear, type WishIndices } from '../wishlist/wishFarm'
 import { useWishlist } from '../wishlist/useWishlist'
+import { GameCommand } from '../../lib/GameCommand'
 
 /** The dump this tab is fed by, as the registry states it. */
 const INVENTORY = outputKind('inventory')
@@ -94,7 +95,7 @@ function InstructionsCard(): JSX.Element {
       <Stack spacing={0.5}>
         <Typography variant="subtitle2">Fill this in from the game</Typography>
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-          Type <b>/outputfile inventory</b> in EverQuest. Every slot below fills with what you are
+          Type <GameCommand cmd="/outputfile inventory" /> in EverQuest. Every slot below fills with what you are
           wearing, straight away - leave this tab open and watch it happen.
         </Typography>
       </Stack>

@@ -239,7 +239,10 @@
     "wikiFix": "Write the two faction names in the turn-in receipts with the spaces the other names use, and name one zone for the twice-woven silk."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "prereqQuests: prereq drops Solusek's Flower"
+  ],
   "rulesHash": "4b5857d9f6cf",
   "signals": [
     "getNeverHandedIn"

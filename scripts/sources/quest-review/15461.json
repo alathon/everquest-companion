@@ -1,64 +1,11 @@
 {
   "by": "ai",
+  "minor": [
+    "where a handed item comes from: a step the rules lack: loot [Minotaur Horn] (\"Obtain two Minotaur Horns\")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The page does not say where the minotaur horns drop; the related zone is Steamfont Mountains and the related NPC is a minotaur slaver, but neither is tied to the horns. The page's reward is 'a small token of our appreciation' and names no item.",
-  "override": {
-    "steps": [
-      {
-        "id": "cb7632a1",
-        "kind": "loot",
-        "order": 0,
-        "part": "Walkthrough",
-        "receives": [
-          "Minotaur Horn"
-        ],
-        "text": "Obtain two Minotaur Horns"
-      },
-      {
-        "factions": [
-          {
-            "amount": 20,
-            "faction": "Eldritch Collective",
-            "up": true
-          },
-          {
-            "amount": -3,
-            "faction": "Dark Reflection",
-            "up": false
-          },
-          {
-            "amount": -1,
-            "faction": "The Dead",
-            "up": false
-          },
-          {
-            "amount": 5,
-            "faction": "Gem Choppers",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "King Ak'Anon",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "count": 2,
-            "item": "Minotaur Horn"
-          }
-        ],
-        "id": "0fd172c0",
-        "kind": "give",
-        "npc": "Larkon Theardor",
-        "order": 1,
-        "text": "Give 2x Minotaur Horn to Larkon Theardor",
-        "zone": "Ak'Anon"
-      }
-    ]
-  },
   "page": "Minotaur Horns",
   "pageRev": 177906,
   "pageid": 15461,
@@ -138,14 +85,7 @@
     ],
     "wikiFix": "Add a Checklist section: '* Obtain 2 Minotaur Horns (zone)' and '* Hand 2 Minotaur Horns to Larkon Theardor'."
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "f4d28db6129f",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section: '* Obtain 2 Minotaur Horns (zone)' and '* Hand 2 Minotaur Horns to Larkon Theardor'."
+  "verdict": "agrees"
 }

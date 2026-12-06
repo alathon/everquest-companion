@@ -1,15 +1,11 @@
 {
   "by": "ai",
+  "minor": [
+    "the giver position: giver at 410, 85 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "Vira's position is plain text '+410, +85' with no loc template; read as y, x The reward line is blank ('You receive the .'); the reward name is missing",
-  "override": {
-    "giverLoc": {
-      "x": 85,
-      "y": 410
-    }
-  },
   "page": "Torch Of Alna Quest",
   "pageRev": 169587,
   "pageid": 15096,
@@ -119,14 +115,7 @@
     ],
     "wikiFix": "Write Vira's position with the loc template and put the reward name in the blank 'You receive the .' line."
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "fd74f22345f0",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Write Vira's position with the loc template and put the reward name in the blank 'You receive the .' line."
+  "verdict": "agrees"
 }

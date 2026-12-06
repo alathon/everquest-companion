@@ -1,50 +1,11 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Priestess Ghalea (\"Hail Priestess Ghalea\")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The rules miss 1 thing(s) the page states: a step the rules lack: talk Priestess Ghalea (\"Hail Priestess Ghalea\")",
-  "override": {
-    "steps": [
-      {
-        "id": "d6ca3ccf",
-        "kind": "talk",
-        "npc": "Priestess Ghalea",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "Hail, Priestess Ghalea",
-        "text": "Hail Priestess Ghalea",
-        "zone": "Kaladim"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Clerics of Underfoot",
-            "up": true
-          },
-          {
-            "faction": "Kazon Stormhammer",
-            "up": true
-          },
-          {
-            "faction": "Miners Guild 249",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Dirt Covered Letter"
-          }
-        ],
-        "id": "573307b2",
-        "kind": "give",
-        "npc": "Priestess Ghalea",
-        "order": 1,
-        "text": "Give Dirt Covered Letter to Priestess Ghalea",
-        "zone": "Kaladim"
-      }
-    ]
-  },
   "page": "Guild Summons - Church of Underfoot",
   "pageRev": 31779,
   "pageid": 15865,
@@ -100,14 +61,7 @@
       }
     ]
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "e9b6ccb82dce",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+  "verdict": "agrees"
 }

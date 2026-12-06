@@ -20,7 +20,13 @@
  * `madeVia` is the other shape: a hand-in sentence whose bracket says how the item is made (`(made
  * via [[Blacksmithing]] 2 [[Small Pieces of Ore]] & 1 [[Water Flask]] ...`, a bracket the page
  * never closes): the bracket's items are no hand-in.
+ *
+ * A combine's ingredients are its needs (audit 2026-12-05 B9; owner F6; READER.md, JUDGE.md): `withRecipeNeeds`
+ * gives a combine step whose one result has ONE items.json recipe that recipe (ingredients summed by name, the
+ * container when it is an item one holds), when the line's own linked ingredients are all in it; a line that names
+ * others keeps its own. Run on the rule-read steps and on an applied override's final steps.
  */
+import type { QuestItemNeed, QuestStep } from '../../src/shared/quests/types'
 import { splitSections, stripMarkup, titleKey } from './questPage'
 
 export interface Combine {
@@ -88,4 +94,53 @@ const MADE_VIA_RE = /\((?:made|crafted|combined|created)\s+(?:via|from|with|by|u
 /** A line with its how-it-is-made brackets taken out (`... [[Metal Bits]] (made via ...`). */
 export function withoutMadeVia(line: string): string {
   return line.replace(MADE_VIA_RE, ' ')
+}
+
+/** One items.json recipe, the fields this reads (`ItemCraftRecipe`). */
+export interface Recipe {
+  container?: string
+  ingredients: readonly { name: string; qty?: number }[]
+}
+
+export interface RecipeSource {
+  /** the item's recipes (items.json `craftedBy`), [] when it has none */
+  recipesOf: (name: string) => readonly Recipe[]
+  /** an item page of ours: a recipe's container that is one (a pack, a box) is held and goes into the combine; a station (Forge) is not */
+  isItem: (name: string) => boolean
+}
+
+/** The needs of an item's ONE recipe: its ingredients summed by name, then its container when that is an item. */
+export function recipeNeeds(result: string, src: RecipeSource): QuestItemNeed[] | undefined {
+  const recipes = src.recipesOf(result).filter((r) => r.ingredients.length > 0)
+  if (recipes.length !== 1) return undefined
+  const sum = new Map<string, { item: string; count: number }>()
+  for (const i of recipes[0].ingredients) {
+    const prev = sum.get(titleKey(i.name))
+    sum.set(titleKey(i.name), { item: prev?.item ?? i.name, count: (prev?.count ?? 0) + (i.qty ?? 1) })
+  }
+  const box = recipes[0].container
+  if (box !== undefined && src.isItem(box) && !sum.has(titleKey(box))) sum.set(titleKey(box), { item: box, count: 1 })
+  return [...sum.values()].map((n) => (n.count === 1 ? { item: n.item } : n))
+}
+
+const COMBINE_WORD_RE = /\bcombin(?:e|es|ed|ing)\b/i
+
+/** A combine step: read as one, or a plain line that says combine and yields one thing (`In the Dalnir Grand Forge combine ... to receive [[X]]`). */
+const isCombine = (s: QuestStep): boolean => s.kind === 'craft' || (s.kind === 'other' && COMBINE_WORD_RE.test(s.text))
+
+function withRecipe(s: QuestStep, src: RecipeSource): QuestStep {
+  if (!isCombine(s) || s.receives?.length !== 1) return s
+  const needs = recipeNeeds(s.receives[0], src)
+  if (!needs) return s
+  // an item as the recipe and the line both may write it: `A Nickel Key` is the recipe's `Nickel Key`
+  const key = (name: string): string => titleKey(name).replace(/^(?:a|an|the) /, '')
+  const keys = new Set(needs.map((n) => key(n.item)))
+  // the line names an ingredient the recipe lacks: the page's own reading stands
+  if (!(s.needs ?? []).every((n) => keys.has(key(n.item)))) return s
+  return { ...s, kind: 'craft', needs }
+}
+
+/** Each combine step with its result's one recipe as its needs (the header); every other step as it is. */
+export function withRecipeNeeds(steps: readonly QuestStep[], src: RecipeSource): QuestStep[] {
+  return steps.map((s) => withRecipe(s, src))
 }

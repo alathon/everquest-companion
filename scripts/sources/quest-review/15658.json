@@ -313,7 +313,7 @@
     "wikiFix": "Name the zone of the Snow Fang camp in Grizlin Bloodfang's step."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "12ee2b93c632",
   "signals": [
     "uncoveredHandIn",
@@ -324,8 +324,7 @@
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "zone \"Antonica\": not in our data",
-      "faction \"SnowfangGnolls\": not in our data"
+      "zone \"Antonica\": not in our data"
     ]
   },
   "verdict": "override",

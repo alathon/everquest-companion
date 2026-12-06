@@ -1,0 +1,73 @@
+// Final pack steps before (the committed pack) and after, on every page that changed: what each lost, and whether
+// what the player needs survives elsewhere on the page (a step, the hand-ins, the say lines, the no-step fallback).
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { loadQuestPack } from 'REPO/src/shared/quests/questPackCodec'
+import { sparseGives, giverName } from 'REPO/src/shared/quests/questTemplate'
+import { nameCore } from 'REPO/scripts/sources/questReviewText'
+const root = process.cwd()
+const before = process.argv[2]
+const quests = JSON.parse(readFileSync(join(root, 'src/renderer/src/data/eqlegends/quests.json'), 'utf8'))
+const qlist = Array.isArray(quests) ? quests : quests.quests
+const load = (dir: string) => loadQuestPack({ details: JSON.parse(readFileSync(join(dir, 'questDetails.json'), 'utf8')), items: JSON.parse(readFileSync(join(dir, 'questItems.json'), 'utf8')), npcs: JSON.parse(readFileSync(join(dir, 'questNpcs.json'), 'utf8')), quests: qlist })
+const A = load(before).details
+const B = load(join(root, 'src/renderer/src/data/eqlegends')).details
+const qBy = new Map(qlist.map((q: any) => [q.page, q]))
+const k = (s?: string) => (s ? nameCore(s) : '')
+const items = (s: any) => [...(s.gives ?? []), ...(s.needs ?? [])].map((n: any) => k(n.item)).concat((s.receives ?? []).map(k))
+const sig = (s: any) => s.kind + '|' + k(s.npc) + '|' + [...new Set(items(s))].sort().join(',') + '|' + (s.gives ?? []).map((g: any) => k(g.item) + 'x' + (g.count ?? 1)).sort().join(',') + '|' + k(s.say) + '|' + (s.coin ?? '')
+const bare = (s: any) => s.kind === 'other' && !s.npc && items(s).length === 0 && !s.say && !s.coin
+function survives(s: any, d: any, q: any): string | null {
+  const steps = (d.steps ?? []).filter((x: any) => !bare(x))
+  const allItems = new Set([...steps.flatMap(items), ...(d.handIns ?? []).map((n: any) => k(n.item))])
+  const npcs = new Set([...steps.map((x: any) => k(x.npc)), ...(d.sayLines ?? []).map((l: any) => k(l.npc)), k(giverName(q?.giver))].filter(Boolean))
+  const says = new Set([...steps.map((x: any) => k(x.say)), ...(d.sayLines ?? []).map((l: any) => k(l.say))].filter(Boolean))
+  const sparse = steps.length === 0
+  const sg = new Set(sparse ? sparseGives(q ?? {}, d).map((n: any) => k(n.item)) : [])
+  const its = [...new Set(items(s))]
+  if (bare(s)) return 'bare line'
+  if (s.say && !says.has(k(s.say))) return null
+  switch (s.kind) {
+    case 'give': {
+      const gv = (s.gives ?? []).map((g: any) => k(g.item))
+      if (sparse) return k(s.npc) === k(giverName(q?.giver)) && gv.every((g: string) => sg.has(g)) ? 'the no-step hand-in' : null
+      return steps.some((x: any) => k(x.npc) === k(s.npc) && gv.every((g: string) => (x.gives ?? []).some((h: any) => k(h.item) === g))) ? 'a hand-in to the same NPC' : null
+    }
+    case 'talk': return (!s.npc || npcs.has(k(s.npc))) && (s.receives ?? []).every((x: string) => allItems.has(k(x)) || sg.has(k(x))) ? 'a known NPC, nothing new yielded' : null
+    case 'kill': case 'loot': case 'get': case 'buy':
+      if (its.length > 0 && its.every((i) => allItems.has(i) || sg.has(i))) return 'its items are on the page (the item card shows sources)'
+      if (s.kind === 'kill' && steps.some((x: any) => x.kind === 'kill' && k(x.npc) === k(s.npc))) return 'the same kill'
+      return null
+    case 'craft': return steps.some((x: any) => x.kind === 'craft' && (x.receives ?? []).some((r: string) => (s.receives ?? []).some((y: string) => k(y) === k(r)))) ? 'the same combine' : null
+    case 'travel': return !s.npc || npcs.has(k(s.npc)) ? 'a place (the NPC info shows it)' : null
+    default: return (!s.npc || npcs.has(k(s.npc))) && its.every((i) => allItems.has(i) || sg.has(i)) ? 'a plain line about what the page has' : null
+  }
+}
+const pages = [...new Set([...Object.keys(A), ...Object.keys(B)])].sort()
+const out: any[] = []
+let changed = 0
+const why: Record<string, number> = {}
+for (const p of pages) {
+  const a = A[p] ?? {}, b = B[p] ?? {}
+  const fa = JSON.stringify({ s: (a.steps ?? []).map(sig), h: a.handIns, g: a.factionGates, pq: a.prereqQuests, l: a.giverLoc, sl: a.sayLines, f: (a.steps ?? []).map((s: any) => [s.gate, s.factions, s.optional]) })
+  const fb = JSON.stringify({ s: (b.steps ?? []).map(sig), h: b.handIns, g: b.factionGates, pq: b.prereqQuests, l: b.giverLoc, sl: b.sayLines, f: (b.steps ?? []).map((s: any) => [s.gate, s.factions, s.optional]) })
+  if (fa === fb) continue
+  changed++
+  const bs = new Set((b.steps ?? []).map(sig))
+  const as = new Set((a.steps ?? []).map(sig))
+  const lost = (a.steps ?? []).filter((s: any) => !bs.has(sig(s)))
+  const gained = (b.steps ?? []).filter((s: any) => !as.has(sig(s)))
+  const q = qBy.get(p)
+  const lostWhy = lost.map((s: any) => { const w = survives(s, b, q); why[w ?? 'NEEDED?'] = (why[w ?? 'NEEDED?'] ?? 0) + 1; return { kind: s.kind, npc: s.npc, items: items(s), say: s.say, text: s.text.slice(0, 90), survives: w } })
+  const lostGates = (a.factionGates ?? []).filter((g: any) => !(b.factionGates ?? []).some((h: any) => h.standing === g.standing && k(h.faction) === k(g.faction)))
+  const lostPre = (a.prereqQuests ?? []).filter((x: string) => !(b.prereqQuests ?? []).includes(x))
+  const lostHand = (a.handIns ?? []).filter((n: any) => !(b.handIns ?? []).some((m: any) => k(m.item) === k(n.item)))
+  out.push({ page: p, stepsFrom: [a.stepsFrom, b.stepsFrom], steps: [(a.steps ?? []).length, (b.steps ?? []).length], lost: lostWhy, gained: gained.map((s: any) => s.kind + ' ' + (s.npc ?? '') + ' ' + s.text.slice(0, 60)), lostGates, lostPre, lostHand, giverLoc: [a.giverLoc, b.giverLoc] })
+}
+writeFileSync(process.argv[3], JSON.stringify(out, null, 1))
+console.log('pages changed', changed)
+console.log('lost steps by why they are not needed:', why)
+console.log('pages losing a quest gate:', out.filter((x) => x.lostGates.length).map((x) => x.page).join(' | ') || 'none')
+console.log('pages losing a prereq:', out.filter((x) => x.lostPre.length).map((x) => x.page).join(' | ') || 'none')
+console.log('pages losing a hand-in:', out.filter((x) => x.lostHand.length).map((x) => x.page + ' [' + x.lostHand.map((n: any) => n.item).join(', ') + ']').join(' | ') || 'none')
+for (const x of out) for (const l of x.lost) if (!l.survives) console.log('NEEDED? ' + x.page + ': ' + l.kind + ' ' + (l.npc ?? '') + ' [' + l.items.join(', ') + ']' + (l.say ? ' say "' + l.say + '"' : '') + ' :: ' + l.text)

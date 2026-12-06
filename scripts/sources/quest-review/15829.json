@@ -1248,7 +1248,11 @@
     "wikiFix": "Give the Pandos and Wenbie sections their hand-in lines, and have the Innkeep Morpa and Innkeep Rastle sections quote their own NPCs."
   },
   "reason": "format",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "handIns: hand-in drops Muffin",
+    "handIns: hand-in drops Muffin Crate"
+  ],
   "rulesHash": "bdf6d4f44c76",
   "validation": {
     "ok": true,

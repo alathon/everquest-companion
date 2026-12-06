@@ -1,63 +1,12 @@
 {
   "by": "ai",
+  "minor": [
+    "the no-step fallback draws it: a step the rules lack: loot a shark [A Doll] (\"Loot A Doll from a shark in the Qeynos Aqueducts, near the S\")",
+    "the no-step fallback draws it: a step the rules lack: give Indaria [A Doll, Velvet Choker] (\"Hand Indaria A Doll\")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The doll is looted in four places (Qeynos Aqueducts, near the South Qeynos docks, Erudin harbor, Freeport Harbor) and the loot step names no single zone",
-  "override": {
-    "steps": [
-      {
-        "id": "da49c002",
-        "kind": "loot",
-        "npc": "a shark",
-        "order": 0,
-        "part": "Walkthrough",
-        "receives": [
-          "A Doll"
-        ],
-        "text": "Loot A Doll from a shark in the Qeynos Aqueducts, near the South Qeynos docks, in Erudin harbor or near the Freeport Harbor"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Guards of Qeynos",
-            "up": true
-          },
-          {
-            "faction": "Antonius Bayle",
-            "up": true
-          },
-          {
-            "faction": "Corrupt Qeynos Guards",
-            "up": false
-          },
-          {
-            "faction": "Circle of Unseen Hands",
-            "up": false
-          },
-          {
-            "faction": "Merchants of Qeynos",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "A Doll"
-          }
-        ],
-        "id": "c4594364",
-        "kind": "give",
-        "npc": "Indaria",
-        "order": 1,
-        "part": "Walkthrough",
-        "receives": [
-          "Velvet Choker"
-        ],
-        "text": "Hand Indaria A Doll",
-        "zone": "Qeynos"
-      }
-    ]
-  },
   "page": "Indaria's Doll",
   "pageRev": 124608,
   "pageid": 15290,
@@ -127,14 +76,7 @@
       }
     ]
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "20f499f92337",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+  "verdict": "agrees"
 }

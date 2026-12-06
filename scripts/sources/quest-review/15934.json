@@ -166,7 +166,7 @@
     "wikiFix": "Add a Bake step that names the muffins and the crate combine, and list the other-town delivery as its own line."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "0b486c04a37b",
   "signals": [
     "uncoveredHandIn",
@@ -175,9 +175,7 @@
   "validation": {
     "ok": true,
     "unmatched": [],
-    "unresolved": [
-      "item \"Muffins\": not in our data"
-    ]
+    "unresolved": []
   },
   "verdict": "override",
   "wikiFix": "Add a Bake step that names the muffins and the crate combine, and list the other-town delivery as its own line."

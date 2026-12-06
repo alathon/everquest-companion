@@ -495,7 +495,13 @@ disagree, RULES.md wins; fix this file.
 - **Reuse, one look** (owner, 2026-12-05, standing: "we need to always be thinking in reusable
   classes, methods, and modules so that we can have the same look and feel throughout our app").
   Before drawing a card, chip, popup or row, find the app's existing one and use it; extend it with
-  an option rather than copy it. Spell on hover = `SpellTooltip` (`lib/SpellCard.tsx`).
+  an option rather than copy it. Spell on hover = `SpellTooltip` (`lib/SpellCard.tsx`). A game
+  command in text (`/who`, `/pet inventory check`) = `GameCommand` (`lib/GameCommand.tsx`, owner
+  2026-12-05: "somehow different so they can easily see it's a command", "in all the text"): sizes
+  `inline` / `loud` / `quiet`, a click copies; `CommandText` chips the listed commands inside a
+  string a registry or helper owns. Not used in a hover's text, in a mention of a source ("from your
+  last /outputfile inventory"), or on an overlay (no tooltips there, JOS-358): those stay words.
+  An age that should read in weeks: `formatAge(ts, now, style, { weeks: true })`.
 
 - **Real bugs get fixed, not listed** (owner, 2026-11-21: "if there are real bugs found fix them, why
   do you need to list them?"). Settle each audit item yourself. Bring back only what changes a number's

@@ -362,7 +362,11 @@
     "wikiFix": "Fix the broken link [{Boomba the Big]] in the West Freeport step, and name Neriak - Foreign Quarter in the Ty`Klerr steps as the checklist does."
   },
   "reason": "format",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: step \"Tell Ty`Klerr in Neriak - Foreign Quarter \"Dorian\"\": say report against the rules' Dorian",
+    "steps: the steps both sides have stand in a different order"
+  ],
   "rulesHash": "d4b0f13db229",
   "validation": {
     "ok": true,

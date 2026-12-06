@@ -1,5 +1,10 @@
 {
   "by": "ai",
+  "minor": [
+    "the no-step fallback draws it: a step the rules lack: talk Kogna (\"Talk to Kogna and say you are a real tuff craknek\")",
+    "the no-step fallback draws it: a step the rules lack: loot [Lizard Meat] (\"Get Lizard Meat from lizardmen in The Feerrott (also Rathe M\")",
+    "the no-step fallback draws it: a step the rules lack: give Kogna [Lizard Meat, Rusty Two Handed Battle Axe] (\"Hand 4 Lizard Meat to Kogna\")"
+  ],
   "models": [
     "haiku"
   ],
@@ -9,64 +14,6 @@
       {
         "standing": "Amiable",
         "text": "A minimum of Amiable is required for this quest."
-      }
-    ],
-    "steps": [
-      {
-        "id": "a3965a69",
-        "kind": "talk",
-        "npc": "Kogna",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "I am a real tuff craknek",
-        "text": "Talk to Kogna and say you are a real tuff craknek",
-        "zone": "Oggok"
-      },
-      {
-        "id": "a391fbee",
-        "kind": "loot",
-        "order": 1,
-        "part": "Walkthrough",
-        "receives": [
-          "Lizard Meat"
-        ],
-        "text": "Get Lizard Meat from lizardmen in The Feerrott (also Rathe Mountains or Cazic Thule)",
-        "zone": "The Feerrott"
-      },
-      {
-        "factions": [
-          {
-            "amount": 5,
-            "faction": "Craknek Warriors",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "Clurg",
-            "up": true
-          },
-          {
-            "amount": -1,
-            "faction": "Green Blood Knights",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "count": 4,
-            "item": "Lizard Meat"
-          }
-        ],
-        "id": "84bf6bfb",
-        "kind": "give",
-        "npc": "Kogna",
-        "order": 2,
-        "part": "Walkthrough",
-        "receives": [
-          "Rusty Two Handed Battle Axe"
-        ],
-        "text": "Hand 4 Lizard Meat to Kogna",
-        "zone": "Oggok"
       }
     ]
   },
@@ -149,7 +96,7 @@
     "wikiFix": "Replace the walkthrough with a Checklist: loot Lizard Meat from lizardmen (The Feerrott, Rathe Mountains, Cazic Thule), then hand 4 to Kogna in Oggok; state whether the 4 must be handed in at once or may be a stack."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "3a0b28ba7885",
   "signals": [
     "walkthroughNoSteps"

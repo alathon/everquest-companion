@@ -754,6 +754,9 @@
   },
   "reason": "prose",
   "reviewedAt": "2026-12-05",
+  "ruled": [
+    "steps: the steps both sides have stand in a different order"
+  ],
   "rulesHash": "b181184c3c35",
   "signals": [
     "proseSteps",

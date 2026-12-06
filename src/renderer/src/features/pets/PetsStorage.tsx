@@ -9,6 +9,7 @@ import { filterPetTable, petNotes, petTableRows, type PetTableRow } from '@share
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
+import { GameCommand } from '../../lib/GameCommand'
 import { CopyPlace, ItemCell, NoteChips, num, type PetsFilter } from './petsBits'
 import type { PetsData } from './usePets'
 
@@ -51,7 +52,7 @@ export function PetsStorage({ d, filter: { query, slot } }: { d: PetsData; filte
       </Stack>
       {d.dumpAt === null ? (
         <Typography variant="body2" color="text.secondary" data-testid="pets-no-dump">
-          No inventory read yet. Type /outputfile inventory in game and this list fills itself.
+          No inventory read yet. Type <GameCommand cmd="/outputfile inventory" /> in game and this list fills itself.
         </Typography>
       ) : (
         <Box sx={{ overflow: 'auto', maxHeight: 520 }}>

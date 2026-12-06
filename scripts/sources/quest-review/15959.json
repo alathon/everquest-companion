@@ -1,57 +1,12 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Kinloc Flamepaw (\"Say hail to Kinloc Flamepaw\")",
+    "a reward on a step: step \"Give a tattered note to Kinloc Flamepaw\": receives tunic of the order the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The rules miss 2 thing(s) the page states: a step the rules lack: talk Kinloc Flamepaw (\"Say hail to Kinloc Flamepaw\"); step \"Give a tattered note to Kinloc Flamepaw\": receives tunic of the order the rules lack",
-  "override": {
-    "steps": [
-      {
-        "id": "0d99f970",
-        "kind": "talk",
-        "npc": "Kinloc Flamepaw",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "Hail, Kinloc Flamepaw",
-        "text": "Say hail to Kinloc Flamepaw",
-        "zone": "South Qeynos"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Order of Three",
-            "up": true
-          },
-          {
-            "faction": "Guards of Qeynos",
-            "up": true
-          },
-          {
-            "faction": "Bloodsabers",
-            "up": false
-          },
-          {
-            "faction": "Opal Dark Briar",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "item": "a tattered note"
-          }
-        ],
-        "id": "aec9184a",
-        "kind": "give",
-        "npc": "Kinloc Flamepaw",
-        "order": 1,
-        "receives": [
-          "tunic of the order"
-        ],
-        "text": "Give a tattered note to Kinloc Flamepaw",
-        "zone": "South Qeynos"
-      }
-    ]
-  },
   "page": "Guild Summons - Hall of Sorcery Magician",
   "pageRev": 31967,
   "pageid": 15959,
@@ -114,8 +69,7 @@
       }
     ]
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "5107c8adfbfb",
   "validation": {
     "ok": true,
@@ -124,6 +78,5 @@
       "item \"tunic of the order\": not in our data"
     ]
   },
-  "verdict": "override",
-  "wikiFix": "Add a Checklist section ({{CheckboxList}}): one line per step, each naming its NPC and the items handed over (\"Give [[Item]] to [[NPC]]\")."
+  "verdict": "agrees"
 }

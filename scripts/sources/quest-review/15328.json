@@ -1,5 +1,10 @@
 {
   "by": "ai",
+  "minor": [
+    "the no-step fallback draws it: a step the rules lack: talk Lysbith McNaff (\"Ask Lysbith McNaff about the Seax\")",
+    "the no-step fallback draws it: a step the rules lack: kill a snow orc trooper [Wrath Orc Wristbands] (\"Kill snow orc troopers for Wrath Orc Wristbands\")",
+    "the no-step fallback draws it: a step the rules lack: give Lysbith McNaff [Wrath Orc Wristbands, Seax] (\"Hand in four Wrath Orc Wristbands to Lysbith McNaff\")"
+  ],
   "models": [
     "haiku",
     "sonnet"
@@ -10,72 +15,6 @@
       {
         "standing": "Amiable",
         "text": "Requires amiable or better faction."
-      }
-    ],
-    "steps": [
-      {
-        "id": "6772fb30",
-        "kind": "talk",
-        "npc": "Lysbith McNaff",
-        "order": 0,
-        "say": "What Seax?",
-        "text": "Ask Lysbith McNaff about the Seax",
-        "zone": "Halas"
-      },
-      {
-        "id": "c88b7b99",
-        "kind": "kill",
-        "npc": "a snow orc trooper",
-        "order": 1,
-        "receives": [
-          "Wrath Orc Wristbands"
-        ],
-        "text": "Kill snow orc troopers for Wrath Orc Wristbands",
-        "zone": "Everfrost Peaks"
-      },
-      {
-        "factions": [
-          {
-            "amount": 20,
-            "faction": "Wolves of the North",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "Shamen of Justice",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "Merchants of Halas",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "Rogues of the White Rose",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "Steel Warriors",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "count": 4,
-            "item": "Wrath Orc Wristbands"
-          }
-        ],
-        "id": "f6710399",
-        "kind": "give",
-        "npc": "Lysbith McNaff",
-        "order": 2,
-        "receives": [
-          "Seax"
-        ],
-        "text": "Hand in four Wrath Orc Wristbands to Lysbith McNaff",
-        "zone": "Halas"
       }
     ]
   },
@@ -172,7 +111,7 @@
     "wikiFix": "Name the faction in the 'Requires amiable or better faction' line."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "56addaa95f96",
   "signals": [
     "factionWordNoGate"

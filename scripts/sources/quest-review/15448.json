@@ -1,5 +1,12 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Theron Rolius (\"Agree to retrieve the message for Theron Rolius\")",
+    "a hail to a known NPC: a step the rules lack: talk Mojax Hikspin (\"Tell Mojax Hikspin you are from the Hall of Truth\")",
+    "where a handed item comes from: a step the rules lack: kill Duggin Scumber [Note] (\"Kill Duggin Scumber, who steals the Note\")",
+    "where a handed item comes from: a step the rules lack: get Mojax Hikspin [Note] (\"Alternate way: pick up the Note Mojax Hikspin drops at the S\")",
+    "the giver position: giver at 1100, -128 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
@@ -10,148 +17,6 @@
         "faction": "Knights of Truth",
         "standing": "Amiable",
         "text": "I believe (will edit if I kill enough orcs or get there) this requires amiable faction with Knights of Truth otherwise you get the following from the milk bottle hand in: 'You have yet to earn my trust.'"
-      }
-    ],
-    "giverLoc": {
-      "x": -128,
-      "y": 1100
-    },
-    "steps": [
-      {
-        "id": "dd9aa302",
-        "kind": "talk",
-        "npc": "Theron Rolius",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "I will retrieve the message for you.",
-        "text": "Agree to retrieve the message for Theron Rolius",
-        "zone": "North Freeport"
-      },
-      {
-        "id": "834597b2",
-        "kind": "talk",
-        "npc": "Mojax Hikspin",
-        "order": 1,
-        "part": "Walkthrough",
-        "say": "I am from the Hall of Truth.",
-        "text": "Tell Mojax Hikspin you are from the Hall of Truth",
-        "zone": "West Commonlands"
-      },
-      {
-        "factions": [
-          {
-            "amount": 5,
-            "faction": "Knights of Truth",
-            "up": true
-          },
-          {
-            "amount": -1,
-            "faction": "Dismal Rage",
-            "up": false
-          },
-          {
-            "amount": -1,
-            "faction": "The Freeport Militia",
-            "up": false
-          },
-          {
-            "amount": 5,
-            "faction": "Priests of Marr",
-            "up": true
-          },
-          {
-            "amount": 5,
-            "faction": "Steel Warriors",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Bottle of Milk"
-          }
-        ],
-        "id": "f3616373",
-        "kind": "give",
-        "npc": "Mojax Hikspin",
-        "order": 2,
-        "text": "Give Bottle of Milk to Mojax Hikspin",
-        "zone": "West Commonlands"
-      },
-      {
-        "factions": [
-          {
-            "faction": "The Freeport Militia",
-            "up": false
-          },
-          {
-            "faction": "Coalition of Tradefolk Underground",
-            "up": false
-          },
-          {
-            "faction": "Knights of Truth",
-            "up": true
-          },
-          {
-            "faction": "Priests of Marr",
-            "up": true
-          }
-        ],
-        "id": "5b34d02a",
-        "kind": "kill",
-        "npc": "Duggin Scumber",
-        "order": 3,
-        "part": "Walkthrough",
-        "receives": [
-          "Note"
-        ],
-        "text": "Kill Duggin Scumber, who steals the Note",
-        "warn": "Duggin Scumber is a fast runner."
-      },
-      {
-        "id": "b486f065",
-        "kind": "get",
-        "npc": "Mojax Hikspin",
-        "optional": true,
-        "order": 4,
-        "part": "Walkthrough",
-        "receives": [
-          "Note"
-        ],
-        "text": "Alternate way: pick up the Note Mojax Hikspin drops at the Stone marker at (-560, 3174)"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Knights of Truth",
-            "up": true
-          },
-          {
-            "faction": "Dismal Rage",
-            "up": false
-          },
-          {
-            "faction": "The Freeport Militia",
-            "up": false
-          },
-          {
-            "faction": "Priests of Marr",
-            "up": true
-          },
-          {
-            "faction": "Steel Warriors",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "item": "Note"
-          }
-        ],
-        "id": "1c5abde3",
-        "kind": "give",
-        "npc": "Eestyana Naestra",
-        "order": 5,
-        "text": "Give Note to Eestyana Naestra"
       }
     ]
   },
@@ -320,7 +185,7 @@
     "wikiFix": "State the zone for the Duggin and Eestyana steps and name the reward."
   },
   "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "e127219d49d2",
   "signals": [
     "factionWordNoGate"

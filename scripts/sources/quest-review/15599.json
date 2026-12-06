@@ -1,39 +1,11 @@
 {
   "by": "ai",
+  "minor": [
+    "where a handed item comes from: a step the rules lack: loot a large skunk [Skunk Scent Gland] (\"Loot Skunk Scent Glands from a large skunk in Butcherblock M\")"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "Nultal gives 'one cleric scroll from our scribes' as the reward, but the scroll is not named on the page.",
-  "override": {
-    "steps": [
-      {
-        "id": "17d533bf",
-        "kind": "loot",
-        "npc": "a large skunk",
-        "order": 0,
-        "part": "Walkthrough",
-        "receives": [
-          "Skunk Scent Gland"
-        ],
-        "text": "Loot Skunk Scent Glands from a large skunk in Butcherblock Mountains",
-        "zone": "Butcherblock Mountains"
-      },
-      {
-        "gives": [
-          {
-            "count": 4,
-            "item": "Skunk Scent Gland"
-          }
-        ],
-        "id": "dd785705",
-        "kind": "give",
-        "npc": "Nultal Malfoot",
-        "order": 1,
-        "text": "Give 4x Skunk Scent Gland to Nultal Malfoot",
-        "zone": "North Kaladim"
-      }
-    ]
-  },
   "page": "Skunk Hunting",
   "pageRev": 175486,
   "pageid": 15599,
@@ -87,14 +59,7 @@
     ],
     "wikiFix": "Name the cleric scroll Nultal gives."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "e7292954ebf6",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Name the cleric scroll Nultal gives."
+  "verdict": "agrees"
 }

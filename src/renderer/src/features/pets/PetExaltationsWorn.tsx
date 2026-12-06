@@ -1,7 +1,7 @@
 // pets/PetExaltationsWorn.tsx: the Exaltations section's worn card: the worn gem to put in each pet
 // item's Worn socket, and every worn gem you own ranked by what its worn effect adds to the pet in
 // the pet's own score (shared/pets/petExaltWorn.ts). Owner's ruling: worn stat effects show as
-// helping; that a worn exaltation on pet gear counts is not verified (Tests to run).
+// helping; that a worn exaltation on pet gear counts is not verified (the plan's "Open tests").
 
 import { useMemo, type JSX } from 'react'
 import { Box, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
@@ -80,7 +80,7 @@ export function PetExaltationsWorn({ worn, rows, mode }: { worn: WornAdvice[]; r
       <Stack direction="row" sx={{ gap: 1.5, alignItems: 'baseline', flexWrap: 'wrap', mb: 1 }}>
         <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Worn exaltations</Typography>
         <Typography variant="caption" color="text.secondary">
-          {`What each worn effect adds to the pet's score (${MODE_WORD[mode]} first), over the pet's items. Sight and breath effects add nothing a pet counts and are left off. Not yet verified on pet gear: see Tests to run.`}
+          {`What each worn effect adds to the pet's score (${MODE_WORD[mode]} first), over the pet's items. Sight and breath effects add nothing a pet counts and are left off.`}
         </Typography>
       </Stack>
       <Moves worn={worn} mode={mode} />

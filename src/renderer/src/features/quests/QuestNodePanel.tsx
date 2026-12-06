@@ -38,6 +38,7 @@ import { QuestPlanToggle } from './QuestPlanButton'
 import { QuestRecipeDoor } from './QuestRecipeDoor'
 import { useQuestMarkColors } from './questMarkColors'
 import { NameLink, QuestItemButton, QuestWikiLink } from './questUi'
+import { GameCommand } from '../../lib/GameCommand'
 
 export interface QuestNodePanelCtx {
   graph: QuestGraph
@@ -102,7 +103,7 @@ function Gate({ n, ctx }: BodyProps): JSX.Element | null {
       {n.faction === undefined ? (
         <Box component="span" sx={dim}>The page names no faction: tick it when you have the standing.</Box>
       ) : mine === undefined ? (
-        <Box component="span" sx={dim}>Load a faction dump to see your standing: type /outputfile faction in game.</Box>
+        <Box component="span" sx={dim}>Load a faction dump to see your standing: type <GameCommand cmd="/outputfile faction" /> in game.</Box>
       ) : (
         <>
           You: <b>{questPointsWords(n.evidence?.points, mine)}</b>

@@ -76,6 +76,7 @@ import {
   type ZoneSelection
 } from './zoneFollow'
 import { Tooltip } from '../../lib/Tooltip'
+import { GameCommand } from '../../lib/GameCommand'
 
 /** A stand-in extent for the frames where no map is loaded. Never drawn; keeps the hook honest. */
 const EMPTY_BOUNDS: MapBounds = { minX: -1, maxX: 1, minY: -1, maxY: 1, minZ: 0, maxZ: 0 }
@@ -246,7 +247,7 @@ function MapsHeader({
       </Stack>
       <Typography variant="caption" sx={{ color: 'text.disabled' }}>
         The log states the zone you entered and nothing else positional - so there is no automatic
-        “you are here”. Type <code>/loc</code> in game and paste the line into the toolbar to mark
+        “you are here”. Type <GameCommand cmd="/loc" /> in game and paste the line into the toolbar to mark
         where you are; the mark stays with this zone until you replace or clear it.
       </Typography>
     </Stack>

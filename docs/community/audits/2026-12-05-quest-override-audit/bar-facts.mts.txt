@@ -1,0 +1,57 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { loadQuestPack } from 'REPO/src/shared/quests/questPackCodec'
+import { nameCore } from 'REPO/scripts/sources/questReviewText'
+const root = process.cwd()
+const quests = JSON.parse(readFileSync(join(root, 'src/renderer/src/data/eqlegends/quests.json'), 'utf8'))
+const qlist = Array.isArray(quests) ? quests : quests.quests
+const load = (dir: string) => loadQuestPack({ details: JSON.parse(readFileSync(join(dir, 'questDetails.json'), 'utf8')), items: JSON.parse(readFileSync(join(dir, 'questItems.json'), 'utf8')), npcs: JSON.parse(readFileSync(join(dir, 'questNpcs.json'), 'utf8')), quests: qlist }).details
+const A = load(process.argv[2]), B = load(join(root, 'src/renderer/src/data/eqlegends'))
+const ba = JSON.parse(readFileSync(process.argv[3], 'utf8'))
+const k = (s?: string) => (s ? nameCore(s).replace(/[^a-z0-9]/g, '') : '')
+const facts = (d: any) => {
+  const out = new Set<string>()
+  for (const s of d.steps ?? []) {
+    if (s.gate) out.add('gate ' + s.gate.standing.toLowerCase() + ' ' + k(s.gate.faction))
+    if (s.say) out.add('say ' + k(s.say))
+    for (const f of s.factions ?? []) if (f.from !== 'mob') out.add('hit ' + k(f.faction) + (f.up ? '+' : '-'))
+  }
+  for (const l of d.sayLines ?? []) out.add('say ' + k(l.say))
+  for (const g of d.factionGates ?? []) out.add('gate ' + g.standing.toLowerCase() + ' ' + k(g.faction))
+  return out
+}
+let lostAny = 0
+for (const x of ba) {
+  const a = facts(A[x.page] ?? {}), b = facts(B[x.page] ?? {})
+  const lost = [...a].filter((f) => !b.has(f))
+  const optA = (A[x.page]?.steps ?? []).filter((s: any) => s.optional).length, optB = (B[x.page]?.steps ?? []).filter((s: any) => s.optional).length
+  if (lost.length || optB < optA) { lostAny++; console.log(x.page + ': ' + lost.join('; ') + (optB < optA ? ' | optional ' + optA + ' -> ' + optB : '')) }
+}
+console.log('pages losing a gate, say, faction hit or optional mark:', lostAny, 'of', ba.length)
+// breakdown
+const qBy = new Map(qlist.map((q: any) => [q.page, q]))
+const real = (d: any) => (d.steps ?? []).filter((s: any) => !(s.kind === 'other' && !s.npc && !s.gives && !s.needs && !s.receives)).length > 0
+const t: Record<string, number> = {}
+const gatePages: string[] = []
+const optPages: string[] = []
+const hitNotCatalog: string[] = []
+for (const x of ba) {
+  const a = facts(A[x.page] ?? {}), b = facts(B[x.page] ?? {})
+  const lost = [...a].filter((f) => !b.has(f))
+  const sparse = !real(B[x.page] ?? {})
+  const cat = new Set(((qBy.get(x.page) as any)?.factions ?? []).map((f: any) => k(f.faction ?? f.name ?? f)))
+  for (const f of lost) {
+    const kind = f.split(' ')[0]
+    const inCat = kind === 'hit' && cat.has(f.slice(4, -1))
+    const key = (sparse ? 'sparse ' : 'steps  ') + kind + (kind === 'hit' ? (inCat ? ' (on the catalog line)' : ' (NOT on the catalog line)') : '')
+    t[key] = (t[key] ?? 0) + 1
+    if (kind === 'gate') gatePages.push(x.page + (sparse ? ' [sparse]' : ' [steps]') + ': ' + f)
+    if (kind === 'hit' && !inCat) hitNotCatalog.push(x.page + (sparse ? ' [sparse]' : ' [steps]') + ': ' + f)
+  }
+  const optA = (A[x.page]?.steps ?? []).filter((s: any) => s.optional), optB = (B[x.page]?.steps ?? []).filter((s: any) => s.optional).length
+  if (optB < optA.length) optPages.push(x.page + (sparse ? ' [sparse]' : ' [steps]') + ': ' + optA.map((s: any) => s.kind + ' ' + s.text.slice(0, 50)).join(' / '))
+}
+console.log(t)
+console.log('GATES:\n ' + gatePages.join('\n '))
+console.log('OPTIONAL:\n ' + optPages.join('\n '))
+console.log('HITS NOT ON THE CATALOG LINE:\n ' + hitNotCatalog.join('\n '))

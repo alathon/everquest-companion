@@ -81,6 +81,8 @@ const RECEIVE_RE = re(RECEIVE)
 const GIVE_RECEIVE_RE = re(String.raw`${RECEIVE}|\band\s+get\b|${FOR_LINK}`)
 const KILL_RECEIVE_RE = re(String.raw`${RECEIVE}|(?:,\s*|\band\s+|\bthen\s+)?\bloots?\b|${FOR_LINK}`)
 const TALK_RECEIVE_RE = re(String.raw`${RECEIVE}|\b(?:and|to)\s+(?:get|acquire)\b`)
+/** Where a combine's result starts: `to craft the [[Iksar Left Hand]]`, `for [[Full Sack for Master]]`, `into a [[Full Satchel]]`. */
+const COMBINE_RECEIVE_RE = re(String.raw`${RECEIVE}|\bto\s+(?:craft|forge|fashion|brew|bake)\b|${FOR_LINK}|\binto\b|\b(?:it\s+)?becomes\b`)
 /** Where the things a step yields stop: a note in brackets, a spawn, a second sentence. */
 const YIELD_STOP_RE = /\(|\bspawn|\bfrom\b|\bcaus|;|\.\s+\S|\bthen\b|\bwhich\b/i
 
@@ -417,7 +419,7 @@ function readBare(line: Line, rest: string): Fields {
 const CONTAINER_RE = re(String.raw`\bin\s+(?:the\s+|a\s+|an\s+|your\s+)?${M}(?=\s*(?:$|[,.;(]|to\b|and\b))`)
 
 function readCombine(line: Line, rest: string): Fields {
-  const cut = splitAtReceive(rest, RECEIVE_RE)
+  const cut = splitAtReceive(rest, COMBINE_RECEIVE_RE)
   const inAt = CONTAINER_RE.exec(cut.head)
   const box = inAt ? line.tok.links[Number(inAt[1])] : undefined
   const plainIn = /\bin\b/i.exec(cut.head)

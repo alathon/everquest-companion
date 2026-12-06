@@ -6,7 +6,6 @@ import {
   Collapse,
   FormControlLabel,
   IconButton,
-  Link,
   Paper,
   Stack,
   Switch,
@@ -18,6 +17,7 @@ import {
   Typography
 } from '@mui/material'
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
+import AutoStoriesIcon from '@mui/icons-material/AutoStories'
 import ScienceOutlinedIcon from '@mui/icons-material/ScienceOutlined'
 import type { ActiveBuff, BuffsSnap, MessageOverlay, OverlayMessage, OverlayVerdict } from '@shared/types'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
@@ -315,8 +315,11 @@ function AllowModeSwitch({ optIn, onChange }: { optIn: boolean; onChange: (v: bo
 
 /**
  * The pointer to the buff stacking recommender (fork #19; owner, 2026-12-04: "yes put that pointer on
- * there to redirect them"). It lives on Spells > Spell sets, so the link writes that tab's remembered
+ * there to redirect them"). It lives on Spells > Spell sets, so the chip writes that tab's remembered
  * picks (the Suggested pane, the Buffs chip) and switches to it; the tab reads them back as it mounts.
+ * A chip in the header row, beside the count chip, with the Spells tab's own icon (owner, 2026-12-05:
+ * "more obvious, maybe put it as a chip instead of a small ignored hint at the top?"); it was a
+ * caption line under the header.
  */
 function SpellSetsPointer({ onGo }: { onGo: (v: View) => void }): JSX.Element {
   const open = (): void => {
@@ -324,12 +327,17 @@ function SpellSetsPointer({ onGo }: { onGo: (v: View) => void }): JSX.Element {
     onGo('spellLines')
   }
   return (
-    <Typography variant="caption" component="div" sx={{ color: 'text.secondary' }} data-testid="buffs-spellsets-pointer">
-      {'Best buffs that stack for your class and level: '}
-      <Link component="button" variant="caption" onClick={open} data-testid="buffs-spellsets-link" sx={{ verticalAlign: 'baseline' }}>
-        Spells &gt; Spell sets &gt; Buffs
-      </Link>
-    </Typography>
+    <Tooltip title="The buffs that stack for your class and level, best first: opens Spells > Spell sets > Buffs.">
+      <Chip
+        size="small"
+        color="primary"
+        variant="outlined"
+        icon={<AutoStoriesIcon />}
+        label="Best buffs for your class and level"
+        onClick={open}
+        data-testid="buffs-spellsets-link"
+      />
+    </Tooltip>
   )
 }
 
@@ -381,7 +389,7 @@ export default function BuffsView({ onGo }: { onGo: (v: View) => void }): JSX.El
   return (
     <Stack spacing={2}>
       <Box>
-        <Stack direction="row" sx={{ alignItems: 'center' }} spacing={1}>
+        <Stack direction="row" sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 0.5 }} spacing={1}>
           <AutoFixHighIcon color="primary" />
           <Typography variant="h6">Buffs</Typography>
           {/* THE MODEL'S COUNT, not the drawn one (JOS-215): this chip summarizes what the app
@@ -392,13 +400,13 @@ export default function BuffsView({ onGo }: { onGo: (v: View) => void }): JSX.El
             variant="outlined"
             label={`${snap.active.length} active · ${minedCount} tracked`}
           />
+          <SpellSetsPointer onGo={onGo} />
           <Box sx={{ flexGrow: 1 }} />
           {/* THE MODE, at the top of the tab (JOS-168) — what every checkbox below it means. Beside it
               the engine's own switch for buffs no cast line anchored (fork PR #23). */}
           <UnknownSourceSwitch />
           <AllowModeSwitch optIn={allow.optIn} onChange={setOptIn} />
         </Stack>
-        <SpellSetsPointer onGo={onGo} />
       </Box>
 
       <Box>

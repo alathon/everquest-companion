@@ -3,23 +3,34 @@
 // receipt. Electron-free; the client, the events and the save are handed in, so the tests drive it
 // with a stubbed fetch and an in-memory state.
 //
-// PACING (the requirements file, 2026-12-05 row): one batch per step, and the next batch one second
-// after the last submit went out, as long as the wiki's hourly allowance holds. The wiki counts an
-// account's new batches over the last hour (`ObservationRepository::store`: a rolling window,
-// `hourlyBatches`, 120 by default, announced by `operation=status`) and its docs set no spacing
-// between them ("the 100-event request size is a batch boundary, not a backlog cap: send further
-// batches until the queue is empty"). So a backlog goes as fast as the receipts come back, 1 request
-// a second at most (the client's spacing), until the hour holds `hourlyBatches`; then the drain waits
-// until the oldest of them leaves the hour (`allowanceAt`). The batches the wiki may still count are
-// kept in the state (`recentBatches`), so a restart does not spend the hour twice. Eye of Zomm, the
-// wiki's own client, does the same (ten batches back to back, 2.5 s, again, up to its hourly
-// budget). Until 2026-12-05 the drain sent one batch every 30 s (120 an hour spread evenly): the
-// same ceiling, 12,000 reports an hour, but a few thousand new reports took minutes instead of
-// seconds, and the backlog ran at 117 batches an hour (the loot read and the timer's slack added to
-// every 30 s). After a rate-limit, capacity, maxlag or network failure the next attempt waits 1, 2,
-// 4 ... minutes, capped at an hour (or the server's Retry-After, when longer). A refusal that only
-// the player can fix (not signed in, no confirmed email, blocked, no permission, the wiki's storage
+// PACING (the requirements file, 2026-12-05 trickle row): a steady trickle, one batch per step and
+// at most one every 30 s, spread evenly (an hour over the wiki's `hourlyBatches`, 120 by default,
+// announced by `operation=status`; never closer than 30 s, so a wiki announcing more does not make
+// us faster). The owner, 2026-12-05: "I was fine with us trickling them in. I don't want to overwhelm
+// his API, so as long as we are following rules sure but we shouldn't burst a bagillion messages in
+// a short time span and overload him". The gap runs from when the last submit WENT OUT
+// (`lastSubmitAt`, saved, so a restart, a crash mid-submit or a Sign in again never sends the next
+// sooner), and the timer waits exactly what is left of it (`startDrainLoop`): a slow answer does not
+// add a second 30 s, and an answer slower than the whole gap lets the next go a moment after it.
+// On top of the spacing, never more than `hourlyBatches` new batches in any hour, counted over a
+// rolling hour as the wiki counts them (`ObservationRepository::store`; `allowanceAt`): the batches
+// the wiki may still count are kept in the state (`recentBatches`), so a restart does not spend the
+// hour twice. At the 30 s spacing the hour binds only when the wiki's own count could run ahead of
+// ours (a resend of a batch it may hold, a restart). History: until 2026-11-28 one batch a minute (a
+// timer bug); then one every 30 s; on 2026-12-05 a burst was merged (the next batch as soon as the
+// receipt booked, up to the hour's 120, as Eye of Zomm does) and replaced the same day, before any
+// release, by this trickle on the owner's word. The ceiling is the same 12,000 reports an hour.
+// After a rate-limit, capacity, maxlag or network failure the next attempt waits 1, 2, 4 ...
+// minutes, capped at an hour (or the server's Retry-After, when longer). A refusal that only the
+// player can fix (not signed in, no confirmed email, blocked, no permission, the wiki's storage
 // turned off) stops sending and says why, until the player presses Sign in again.
+//
+// NO DUPLICATES: a batch is saved before it is sent and resent exactly (the same ID, the same events,
+// byte for byte) until a receipt books it, so a lost answer is counted once on the wiki's side (an
+// exact resend of a stored batch returns its receipt); an event goes into a new batch only when it
+// is not delivered, not kept and not in the batch in flight (`readyEvents`); event and batch IDs are
+// hashes of their content (events.ts), so a resend after a reinstall is a duplicate, never a second
+// report.
 //
 // THE RECEIPT (the spec): every ID sent appears exactly once across accepted, duplicates, conflicts
 // and rejected, for the same batch and account; otherwise nothing is booked and the batch is retried
@@ -30,17 +41,14 @@ import { nextBatch, type ObsEvent, type ObservationBatch } from './events'
 import { WikiRefusal, WikiUncertain, type Account, type ObsClient, type ObsLimits, type StatusReply, type SubmitReply } from './client'
 import type { BatchStamp, KeptEvent, ObsState } from './state'
 
-/** The next batch goes this long after the last submit went out: the wiki's 1 request a second. */
-export const REQUEST_SPACING_MS = 1000
+/** At most one batch this often: an hour over the wiki's default 120. Never narrower. */
+export const BATCH_SPACING_MS = 30_000
 /** ...and never sooner than this after its answer came back: a due time already past when the step
  *  ends would read as nothing scheduled, and the timer would wait a whole idle poll (an answer slower
- *  than a second; the owner's took up to 1.3 s). */
+ *  than the whole gap). */
 export const NEXT_STEP_MIN_MS = 250
 /** The drain's timer wakes this often when nothing is scheduled (idle, off, between manual runs). */
 export const IDLE_POLL_MS = 30_000
-/** After a batch the wiki refused whole, the next waits this long: a refusal of every batch (a bug
- *  of ours) then spends its events slowly enough to be seen, not in a burst. */
-const REFUSED_BATCH_PAUSE_MS = 30_000
 /** The wiki's default `hourlyBatches`, used until a status announces the live one. */
 export const DEFAULT_HOURLY_BATCHES = 120
 const HOUR_MS = 60 * 60_000
@@ -48,9 +56,9 @@ const HOUR_MS = 60 * 60_000
  *  answers, and the drain stamps it when the answer came back (or the try ended). Only durations are
  *  compared on either side, so a clock that is off does not matter. */
 export const WINDOW_SLACK_MS = 2000
-/** What one batch of a burst takes, for the time-left estimate: the 1 s spacing plus the loot read
- *  and the answer (2026-12-05: the read held main 0.5 to 0.9 s, the answer took 0.5 s). */
-export const BURST_BATCH_MS = 2000
+/** What a step adds to the spacing, for the time-left estimate: the timer's slack and the loot read
+ *  before the submit (the installed app's gaps were 30.3 to 30.8 s at the 30 s pace, WIKI.md). */
+export const STEP_OVERHEAD_MS = 500
 /** The drain's timer fires this long after a batch is due, never before: a timer a hair early would
  *  find nothing due and wait a whole poll. */
 export const TIMER_SLACK_MS = 50
@@ -120,6 +128,12 @@ export function hourlyOf(limits: Pick<ObsLimits, 'hourlyBatches'> | null | undef
   return hourly > 0 ? Math.max(1, Math.floor(hourly)) : DEFAULT_HOURLY_BATCHES
 }
 
+/** The gap between two batches for an hourly allowance (`hourlyOf`): 30 s, or wider when the wiki
+ *  announces fewer than 120 an hour, so the hour's batches spread evenly over it. */
+export function batchSpacingMs(hourly: number): number {
+  return Math.max(BATCH_SPACING_MS, Math.ceil(HOUR_MS / hourly))
+}
+
 /** When a stamped batch has surely left the wiki's hour. */
 const leavesAt = (b: BatchStamp): number => b.at + HOUR_MS + WINDOW_SLACK_MS
 
@@ -145,16 +159,17 @@ export function stampBatch(state: ObsState, batchId: string, at: number): void {
 }
 
 /**
- * How long `batches` more take from `from` at the drain's pace: one every `BURST_BATCH_MS` while the
- * hour has room, then each as the hour frees one. The card's time left (service.ts); `from` is when
- * the first may go.
+ * How long `batches` more take from `from` at the drain's pace: one every `batchSpacingMs` (plus what
+ * a step adds), each also waiting for room in the wiki's hour (a file whose hour is full, from before
+ * a restart). The card's time left (service.ts); `from` is when the first may go.
  */
 export function sendMsLeft(batches: number, recent: readonly BatchStamp[], hourly: number, from: number): number {
+  const spacing = batchSpacingMs(hourly)
   const times = inHour(recent, from).map((b) => b.at)
   let first = 0
   let t = from
   for (let i = 0; i < batches; i++) {
-    if (i > 0) t += BURST_BATCH_MS
+    if (i > 0) t += spacing + STEP_OVERHEAD_MS
     while (first < times.length && times[first] + HOUR_MS + WINDOW_SLACK_MS <= t) first++
     if (times.length - first >= hourly) {
       t = times[times.length - hourly] + HOUR_MS + WINDOW_SLACK_MS
@@ -165,16 +180,17 @@ export function sendMsLeft(batches: number, recent: readonly BatchStamp[], hourl
   return t - from
 }
 
-/** The pacing gate after a submit: `spacing` after it went out. */
-const pacedFrom = (d: DrainDeps, spacing: number): number => {
-  const sentAt = d.client.lastRequestAt()
-  return (Number.isFinite(sentAt) ? sentAt : d.now()) + spacing
+/** When the next batch may go: one spacing after the last submit went out, never from when its
+ *  answer came back (a slow answer adds nothing), and, for a batch the hour has not counted, not
+ *  before the wiki's hour has room. */
+function nextTurn(d: DrainDeps, hourly: number, counted = false): number {
+  const room = counted ? -Infinity : allowanceAt(d.state.recentBatches, hourly, d.now())
+  return Math.max(d.state.lastSubmitAt + batchSpacingMs(hourly), room)
 }
 
-/** When the next batch is due after a booked one: a second after it went out (a moment after its
- *  answer at the soonest), or later when the hour is full. */
-const nextAfterBooked = (d: DrainDeps, hourly: number): number =>
-  Math.max(pacedFrom(d, REQUEST_SPACING_MS), d.now() + NEXT_STEP_MIN_MS, allowanceAt(d.state.recentBatches, hourly, d.now()))
+/** When the step after a submit is due: its turn, and a moment after now at the soonest (a due time
+ *  already past would read as nothing scheduled and wait a whole idle poll). */
+const dueAfterSubmit = (d: DrainDeps, hourly: number): number => Math.max(nextTurn(d, hourly), d.now() + NEXT_STEP_MIN_MS)
 
 /** 1, 2, 4 ... minutes, capped at an hour, or the server's Retry-After when that is longer: the
  *  server is never asked again sooner than it said (until 2026-12-05 a Retry-After past an hour was
@@ -236,6 +252,7 @@ function fail(d: DrainDeps, e: unknown, submitted: string | null): DrainOutcome 
   if (submitted !== null && e instanceof WikiUncertain) stampBatch(s, submitted, d.now())
   const code = e instanceof WikiRefusal || e instanceof WikiUncertain ? e.code : 'eqc-error'
   s.lastError = code
+  const limits = d.cache.status?.limits
   d.cache.status = null
   if (code in STOP_CODES) {
     s.stopped = { code, message: STOP_CODES[code] }
@@ -246,7 +263,8 @@ function fail(d: DrainDeps, e: unknown, submitted: string | null): DrainOutcome 
   if (BATCH_REFUSALS.has(code) && s.inFlight !== null) {
     for (const ev of s.inFlight.events) s.kept[ev.id] = keptOf(ev, code)
     s.inFlight = null
-    s.nextAttemptAt = pacedFrom(d, REFUSED_BATCH_PAUSE_MS)
+    // The trickle goes on at its pace: a refusal of every batch (a bug of ours) is seen, not spent.
+    s.nextAttemptAt = dueAfterSubmit(d, hourlyOf(limits))
     d.save()
     return 'kept'
   }
@@ -258,13 +276,14 @@ function fail(d: DrainDeps, e: unknown, submitted: string | null): DrainOutcome 
   return 'retry'
 }
 
-/** A batch the hour has not counted yet (a new one, or one in flight from before the stamps) waits
- *  for room in the wiki's hour: true, with the next attempt booked, when it must wait. */
-function waitForHour(d: DrainDeps, hourly: number): boolean {
+/** Every submit waits one spacing after the last went out (after a restart or a Sign in again too);
+ *  a batch the hour has not counted yet (a new one, or one in flight from before the stamps) also
+ *  waits for room in the wiki's hour. True, with the next attempt booked, when it must wait. */
+function waitForTurn(d: DrainDeps, hourly: number): boolean {
   const s = d.state
   const flying = s.inFlight?.batchId
-  if (flying !== undefined && s.recentBatches.some((b) => b.id === flying)) return false
-  const at = allowanceAt(s.recentBatches, hourly, d.now())
+  const counted = flying !== undefined && s.recentBatches.some((b) => b.id === flying)
+  const at = nextTurn(d, hourly, counted)
   if (at <= d.now()) return false
   s.nextAttemptAt = at
   d.save()
@@ -284,22 +303,23 @@ export async function drainOnce(d: DrainDeps): Promise<DrainOutcome> {
     ready = readyEvents(s, all)
     if (ready.length === 0) return 'idle'
   }
-  /** The batch whose submit went out: an uncertain end may still have stored it. */
+  /** The batch whose submit went out (set when its POST leaves): an uncertain end may still have
+   *  stored it. */
   let submitted: string | null = null
   try {
     const st = await signedInStatus(d)
     const hourly = hourlyOf(st.limits)
-    if (waitForHour(d, hourly)) return 'waiting'
-    if (s.inFlight === null) {
-      const batch = nextBatch(ready, d.clientVersion, st.limits)
-      if (batch === null) return 'idle'
-      // Saved BEFORE it is sent: an answer lost to a crash or a timeout resends this exact batch.
-      s.inFlight = batch
-      d.save()
-    }
+    if (waitForTurn(d, hourly)) return 'waiting'
+    s.inFlight ??= nextBatch(ready, d.clientVersion, st.limits)
+    if (s.inFlight === null) return 'idle'
     const batch = s.inFlight
-    submitted = batch.batchId
-    const reply = await d.client.submit(batch)
+    // Saved the moment its POST leaves, BEFORE the request: an answer lost to a crash or a timeout
+    // resends this exact batch, and a restart waits the spacing from this moment.
+    const reply = await d.client.submit(batch, (at) => {
+      submitted = batch.batchId
+      s.lastSubmitAt = at
+      d.save()
+    })
     stampBatch(s, batch.batchId, d.now())
     const problem = receiptProblem(reply, batch, d.client.account() ?? st.account)
     if (problem !== null) throw new WikiUncertain(problem)
@@ -307,7 +327,7 @@ export async function drainOnce(d: DrainDeps): Promise<DrainOutcome> {
     s.failures = 0
     s.lastError = null
     s.lastSuccessAt = d.now()
-    s.nextAttemptAt = nextAfterBooked(d, hourly)
+    s.nextAttemptAt = dueAfterSubmit(d, hourly)
     d.save()
     return 'sent'
   } catch (e) {

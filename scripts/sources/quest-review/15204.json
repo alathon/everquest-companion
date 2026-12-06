@@ -1880,7 +1880,10 @@
   },
   "reason": "contradiction",
   "reviewedAt": "2026-12-05",
-  "rulesHash": "d03f95fd6c79",
+  "ruled": [
+    "steps: step \"Kill a Alchemist`s Acolyte in Chardok's Lower Cave\": npc (none) against the rules' a Alchemist`s Acolyte"
+  ],
+  "rulesHash": "4569ab0c5338",
   "signals": [
     "proseSteps",
     "uncoveredHandIn",

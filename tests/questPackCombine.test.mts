@@ -1,10 +1,13 @@
 // A combine the page states and the item it makes that is handed in (scripts/sources/questCombine.ts,
-// questHandIns.ts withCombines), the hand-in bracket that says how an item is made, and the giver's
-// position in the giver's own sentence (questInfo.ts). Wiki quest page text, not game log.
+// questHandIns.ts withCombines), the hand-in bracket that says how an item is made, the giver's
+// position in the giver's own sentence (questInfo.ts), and a combine's ingredients as its needs from
+// its result's recipe (withRecipeNeeds; recipes shaped as items.json's). Wiki quest page text, not game log.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { handedCombines, withoutMadeVia } from '../scripts/sources/questCombine'
+import { handedCombines, recipeNeeds, withRecipeNeeds, withoutMadeVia } from '../scripts/sources/questCombine'
+import type { Recipe, RecipeSource } from '../scripts/sources/questCombine'
+import type { QuestStep } from '../src/shared/quests/types'
 import { splitHandIns } from '../scripts/sources/questHandIns'
 import type { HandInSources } from '../scripts/sources/questHandIns'
 import { giverLoc } from '../scripts/sources/questInfo'
@@ -71,4 +74,34 @@ test("the giver's position in the giver's own sentence: located at, found at, in
   // a position in a later sentence, or on a line about someone else, is not the giver's
   assert.equal(giverLoc('Chef Dooga is in Oggok. The pickles are found at 1, 2.', 'Chef Dooga'), undefined)
   assert.equal(giverLoc('The froglok is located at 5, 6.', 'Chef Dooga'), undefined)
+})
+
+// ---- a combine's ingredients are its needs (audit 2026-12-05 B9, owner F6) ------------------------
+
+const RECIPES: Record<string, Recipe[]> = {
+  'Magically Locked Tome': [{ container: 'Tome Binder', ingredients: [{ name: 'Page of a Tome', qty: 1 }, { name: 'Page of a Tome', qty: 8 }, { name: 'Page of a Tome', qty: 1 }] }],
+  'Greenmist Khukri Blade': [{ container: 'Dalnir Forge', ingredients: [{ name: 'Chunk of Tynnonium', qty: 1 }, { name: 'Hammer of 1406', qty: 1 }] }],
+  'Two Ways': [{ ingredients: [{ name: 'A' }] }, { ingredients: [{ name: 'B' }] }]
+}
+const SRC: RecipeSource = { recipesOf: (n) => RECIPES[n] ?? [], isItem: (n) => n !== 'Dalnir Forge' }
+const step = (over: Partial<QuestStep>): QuestStep => ({ id: 'x', order: 0, kind: 'craft', text: 'Combine', ...over })
+
+test("a recipe's needs: ingredients summed by name, its container when that is an item one holds, never a station; none for two recipes", () => {
+  assert.deepEqual(recipeNeeds('Magically Locked Tome', SRC), [{ item: 'Page of a Tome', count: 10 }, { item: 'Tome Binder' }])
+  assert.deepEqual(recipeNeeds('Greenmist Khukri Blade', SRC), [{ item: 'Chunk of Tynnonium' }, { item: 'Hammer of 1406' }])
+  assert.equal(recipeNeeds('Two Ways', SRC), undefined)
+  assert.equal(recipeNeeds('Unknown', SRC), undefined)
+})
+
+test("a combine step takes its result's one recipe when its line's ingredients are in it; a line naming another keeps its own", () => {
+  const [tome, other, own, plain] = withRecipeNeeds([
+    step({ text: 'Combine all pages in the binder to get Magically Locked Tome', needs: [{ item: 'A Page of A Tome' }], receives: ['Magically Locked Tome'] }),
+    step({ kind: 'other', text: 'In the Dalnir Grand Forge combine the four to receive the blade', receives: ['Greenmist Khukri Blade'] }),
+    step({ text: 'Combine it with a feather', needs: [{ item: 'Hammer of 1406' }, { item: 'Feather' }], receives: ['Greenmist Khukri Blade'] }),
+    step({ kind: 'other', text: 'Hand the blade to the smith', receives: ['Greenmist Khukri Blade'] })
+  ], SRC)
+  assert.deepEqual(tome.needs, [{ item: 'Page of a Tome', count: 10 }, { item: 'Tome Binder' }], '"A Page of A Tome" is the Page of a Tome of the recipe')
+  assert.deepEqual([other.kind, other.needs], ['craft', [{ item: 'Chunk of Tynnonium' }, { item: 'Hammer of 1406' }]], 'a plain line that says combine is a combine')
+  assert.deepEqual(own.needs, [{ item: 'Hammer of 1406' }, { item: 'Feather' }])
+  assert.deepEqual([plain.kind, plain.needs], ['other', undefined], 'no combine word: no combine')
 })

@@ -1,63 +1,12 @@
 {
   "by": "ai",
+  "minor": [
+    "a hail to a known NPC: a step the rules lack: talk Byzar Bloodforge (\"Hail Byzar Bloodforge and say you have come to return goblin\")",
+    "the giver position: giver at -108, 381 the rules lack"
+  ],
   "models": [
     "haiku"
   ],
-  "note": "The page gives two positions for Byzar Bloodforge ({{Loc| South Kaladim|-108, 381, 3}} or {{Loc| South Kaladim|-38, 400, 3}}); the first is used. The walkthrough does not say where the RunnyEye Warbeads come from; 'a goblin warrior' appears only under Related NPCs. The infobox links Small Tattered Armor Set, but the walkthrough does not name it as the reward.",
-  "override": {
-    "giverLoc": {
-      "x": 381,
-      "y": -108
-    },
-    "steps": [
-      {
-        "id": "f7ede082",
-        "kind": "talk",
-        "npc": "Byzar Bloodforge",
-        "order": 0,
-        "part": "Walkthrough",
-        "say": "I have come to return goblin beads",
-        "text": "Hail Byzar Bloodforge and say you have come to return goblin beads",
-        "zone": "South Kaladim"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Storm Guard",
-            "up": true
-          },
-          {
-            "faction": "Kazon Stormhammer",
-            "up": true
-          },
-          {
-            "faction": "Miners Guild 249",
-            "up": true
-          },
-          {
-            "faction": "Merchants of Kaladim",
-            "up": true
-          },
-          {
-            "faction": "Craknek Warriors",
-            "up": false
-          }
-        ],
-        "gives": [
-          {
-            "count": 4,
-            "item": "RunnyEye Warbeads"
-          }
-        ],
-        "id": "92c158c7",
-        "kind": "give",
-        "npc": "Byzar Bloodforge",
-        "order": 1,
-        "text": "Give 4x RunnyEye Warbeads to Byzar Bloodforge",
-        "zone": "South Kaladim"
-      }
-    ]
-  },
   "page": "Runnyeye Warbeads (Kaladim Warrior)",
   "pageRev": 175506,
   "pageid": 15402,
@@ -128,14 +77,7 @@
     ],
     "wikiFix": "Add a line naming where the RunnyEye Warbeads are looted (the goblin warrior and its zone), as the Rogue page does."
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-03",
+  "reviewedAt": "2026-12-05",
   "rulesHash": "e40c26d286bc",
-  "validation": {
-    "ok": true,
-    "unmatched": [],
-    "unresolved": []
-  },
-  "verdict": "override",
-  "wikiFix": "Add a line naming where the RunnyEye Warbeads are looted (the goblin warrior and its zone), as the Rogue page does."
+  "verdict": "agrees"
 }
