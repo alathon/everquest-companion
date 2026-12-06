@@ -140,6 +140,27 @@ function writeBench(tradeskill: Tradeskill, next: BenchMemory): void {
   }
 }
 
+/** The workbench's search and pick as stored now: what a link out keeps for Back (TradeskillsView `screen`). */
+export function benchMemoryNow(tradeskill: Tradeskill): BenchMemory {
+  return readBench(tradeskill)
+}
+
+/**
+ * Back (or Forward) put the section's screen back (lib/viewHistory.ts): the open workbench and its
+ * search and pick written straight to storage BEFORE the section's hooks read them, in the same
+ * first render. No notify: nothing else reads these keys while the section mounts, and a notify
+ * during a render would update other components mid-render.
+ */
+export function restoreBench(open: Tradeskill | null, bench: BenchMemory | null): void {
+  try {
+    if (open === null) localStorage.removeItem(OPEN_KEY)
+    else localStorage.setItem(OPEN_KEY, open)
+  } catch {
+    // A window without storage forgets; the section opens as stored.
+  }
+  if (open !== null && bench !== null) writeBench(open, bench)
+}
+
 /**
  * A link in from another tab names its recipe (appRouting `openTradeskills`): written before the
  * workbench mounts, which reads it back like any pick. The search is cleared so the table can

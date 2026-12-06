@@ -3,13 +3,14 @@
 // the pet wishlist. One search box and slot filter serve the storage table and the wishlist.
 // Plan: docs/community/plans/2026-12-04-pets-tab.md. Fork issue #18.
 
-import { useMemo, useState, type JSX } from 'react'
-import { Box, Button, CircularProgress, Link, MenuItem, Stack, Tab, Tabs, TextField, Typography } from '@mui/material'
-import ArrowBackIcon from '@mui/icons-material/ArrowBack'
+import { useMemo, type JSX } from 'react'
+import { Box, CircularProgress, Link, MenuItem, Stack, Tab, Tabs, TextField, Typography } from '@mui/material'
 import { EQUIP_SLOTS, type EquipSlot } from '@shared/planner/types'
 import { wikiPageUrl } from '@shared/wiki'
 import type { AppRouting } from '../../appRouting'
 import { CellLink } from '../../lib/CellLink'
+import { OriginBack } from '../../lib/OriginBack'
+import { useFilterState } from '../../lib/useViewHistory'
 import { SearchField } from '../../lib/SearchField'
 import { PetsNavContext, type PetsFilter, type PetsNav } from './petsBits'
 import { PetsYour } from './PetsYour'
@@ -21,6 +22,7 @@ import { PetExaltations } from './PetExaltations'
 import { PetsOpenExaltContext } from './PetExaltationsProcs'
 import { useRawPref } from '../combat/useCombatPrefs'
 import { usePets } from './usePets'
+import { ClearFilters } from '../../lib/ClearFilters'
 
 /** The tab's doors out: pet buffs, the pet's damage on Combat, the Pet Guide. */
 function OutLinks({ nav }: { nav: PetsNav }): JSX.Element {
@@ -57,6 +59,7 @@ function SearchBar({ f, setF }: { f: PetsFilter; setF: (f: PetsFilter) => void }
           <MenuItem key={s} value={s}>{s}</MenuItem>
         ))}
       </TextField>
+      <ClearFilters view="pets" />
     </Stack>
   )
 }
@@ -74,7 +77,8 @@ function useSection(): [Section, (s: Section) => void] {
 export default function PetsView({ routing }: { routing?: AppRouting }): JSX.Element {
   const d = usePets()
   const [section, setSection] = useSection()
-  const [filter, setFilter] = useState<PetsFilter>({ query: '', slot: 'ALL' })
+  // The search and the slot ride the history entry a link leaves (lib/viewHistory.ts).
+  const [filter, setFilter] = useFilterState<PetsFilter>('pets', 'filter', { query: '', slot: 'ALL' })
   const nav = useMemo<PetsNav>(
     () => (routing ? { openLoot: routing.openLoot, openView: routing.openViewBack, openMob: routing.openMob, openZone: routing.openMapZone } : {}),
     [routing]
@@ -84,11 +88,7 @@ export default function PetsView({ routing }: { routing?: AppRouting }): JSX.Ele
       <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 2 }} data-testid="pets-view">
         <Stack direction="row" sx={{ alignItems: 'baseline', gap: 1.5, flexWrap: 'wrap' }}>
           {/* Reached by a link (Combat's PET row, Buffs, a spell set): Back returns there. */}
-          {routing?.nav.origin && (
-            <Button size="small" startIcon={<ArrowBackIcon />} onClick={() => routing.nav.back()} data-testid="pets-origin-back">
-              {`Back to ${routing.nav.origin.label}`}
-            </Button>
-          )}
+          {routing !== undefined && <OriginBack nav={routing.nav} testId="pets-origin-back" />}
           <Typography variant="h6">Pet Den</Typography>
           <Typography variant="caption" color="text.secondary">
             {`Gear your pet from ${d.character ? `${d.character}'s` : 'your'} own storage: worn, bags, bank, shared bank, key rings.`}

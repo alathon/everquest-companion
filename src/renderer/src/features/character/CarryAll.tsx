@@ -66,6 +66,7 @@ import { useRememberedSearch } from '../gear/useAreaMemory'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
+import { ClearFilters } from '../../lib/ClearFilters'
 
 type CarryCol = 'name' | 'location' | 'count'
 // The rows start in the file's own order (bag by bag); a third click on a column returns to it.
@@ -183,7 +184,7 @@ function loadLane(lanes: CarryAllData['lanes']): string | null {
 
 export default function CarryAll({ carry }: { carry: CarryAllData }): JSX.Element {
   const scrollRef = useRef<HTMLDivElement>(null)
-  const [text, setText] = useRememberedSearch('eq.character.search')
+  const [text, setText] = useRememberedSearch('eq.character.search', 'character')
   // The initializer runs once, on mount — which is once per character rebuild, since the whole tab
   // is keyed on it. A dump that changes under a mounted tab keeps whatever lane is on screen.
   const [lane, setLane] = useState<string | null>(() => loadLane(carry.lanes))
@@ -238,6 +239,7 @@ export default function CarryAll({ carry }: { carry: CarryAllData }): JSX.Elemen
           slotProps={{ htmlInput: { 'data-testid': 'character-carry-search' } }}
           sx={{ width: { xs: '100%', md: 220 } }}
         />
+        <ClearFilters view="character" />
         <LaneChips lanes={carry.lanes} lane={lane} total={carry.rows.length} onPick={pickLane} />
         {/* The count is the honest answer to "is the box doing anything" — and the number the e2e
             reads, because a windowed table's mounted row count is a fact about the viewport. */}

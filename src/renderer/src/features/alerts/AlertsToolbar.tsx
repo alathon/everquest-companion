@@ -27,6 +27,7 @@ import FileUploadIcon from '@mui/icons-material/FileUpload'
 import type { AlertPrefs } from '@shared/types'
 import { SearchField } from '../../lib/SearchField'
 import { Tooltip } from '../../lib/Tooltip'
+import { ClearFilters } from '../../lib/ClearFilters'
 
 /**
  * The global volume + mute pair. Split out of the toolbar body so the strip's own function
@@ -158,6 +159,7 @@ export default function AlertsToolbar({
         />
         <Box sx={{ flexGrow: 1 }} />
         <AlertSearchField query={search.query} onQuery={search.setQuery} />
+        <ClearFilters view="alerts" />
         <Button
           startIcon={<LibraryMusicIcon />}
           variant="outlined"

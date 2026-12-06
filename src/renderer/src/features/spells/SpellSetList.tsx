@@ -14,6 +14,8 @@ import { SPELL_SET_SLOTS, type SpellSetFile } from '@shared/spellSetsFile'
 import { findSets, likenessTags, stagedStatus, type StagedSets } from '@shared/spellSetStage'
 import { SearchField } from '../../lib/SearchField'
 import { TINY_CHIP } from './LoadoutRows'
+import { useFilterState } from '../../lib/useViewHistory'
+import { ClearFilters } from '../../lib/ClearFilters'
 import type { SpellSetEditor } from './useSpellSetEditor'
 
 interface ListProps {
@@ -71,7 +73,8 @@ function CheckedBar({ count, onDelete, onClear }: { count: number; onDelete: () 
 }
 
 export default function SpellSetList({ editor, staged, files, picked, onPick }: ListProps): JSX.Element {
-  const [find, setFind] = useState('')
+  // the search rides the history entry a link leaves (lib/viewHistory.ts)
+  const [find, setFind] = useFilterState('spellLines', 'find', '')
   const [checked, setChecked] = useState<string[]>([])
   const shown = useMemo(() => findSets(editor.sets, find), [editor.sets, find])
   const tags = useMemo(() => likenessTags(editor.sets), [editor.sets])
@@ -99,6 +102,7 @@ export default function SpellSetList({ editor, staged, files, picked, onPick }: 
           clearLabel="Clear the set search"
           sx={{ flexGrow: 1, minWidth: 0 }}
         />
+        <ClearFilters view="spellLines" />
         <Button size="small" variant="outlined" disabled={full} onClick={add} data-testid="spell-sets-new" sx={{ flexShrink: 0 }}>
           + New
         </Button>

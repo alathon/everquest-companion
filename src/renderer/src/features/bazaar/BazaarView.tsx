@@ -47,6 +47,7 @@ import { useItemFacts } from './useItemFacts'
 import { bazaarNames, keepOf, keeperOf } from './bazaarKeep'
 import { clearBazaarSeed, peekBazaarSeed } from './bazaarSeed'
 import { PinToOverview } from './BazaarPin'
+import { useFilterState, useHistoryState } from '../../lib/useViewHistory'
 
 /** The list's columns, each sortable; numbers sort biggest first on the first click. */
 const COLUMNS: { key: BazaarSortKey; label: string; right: boolean }[] = [
@@ -265,13 +266,13 @@ export default function BazaarView({ onOpenLoot }: { onOpenLoot: (item: string) 
   const wishes = useWishlist()
   const { list: watch } = useBazaarWatch()
   // Opened from an Overview saved search: that search's fields and order (bazaarSeed.ts).
-  const [ctl, setCtl] = useState<BazaarControlState>(() => {
-    const seed = peekBazaarSeed()
-    return seed ? { ...START, ...seed.fields } : START
-  })
-  const [sort, setSort] = useState<BazaarSort>(() => peekBazaarSeed()?.sort ?? DEFAULT_BAZAAR_SORT)
+  // The controls are a filter (lib/viewHistory.ts): kept by every door, unless an Overview saved search
+  // brought its own; the sort and the picked item ride the history entry a link leaves.
+  const [seed] = useState(peekBazaarSeed)
+  const [ctl, setCtl] = useFilterState<BazaarControlState>('bazaar', 'controls', START, seed ? { ...START, ...seed.fields } : undefined)
+  const [sort, setSort] = useHistoryState<BazaarSort>('bazaar', 'sort', () => seed?.sort ?? DEFAULT_BAZAAR_SORT)
   useEffect(clearBazaarSeed, [])
-  const [pick, setPick] = useState<string | null>(null)
+  const [pick, setPick] = useHistoryState<string | null>('bazaar', 'pick', null)
   const [detailHidden, setDetailHidden] = useDetailHidden()
   const wished = useMemo(() => new Set(wishes.ready ? wishes.list.entries.map((e) => e.itemKey) : []), [wishes])
   const names = bazaarNames(snap)
@@ -292,7 +293,7 @@ export default function BazaarView({ onOpenLoot }: { onOpenLoot: (item: string) 
       setPick(key)
       setDetailHidden(false)
     },
-    [setDetailHidden]
+    [setDetailHidden, setPick]
   )
   const set = (patch: Partial<BazaarControlState>): void => {
     const next = { ...ctl, ...patch }

@@ -63,7 +63,8 @@ import { loadPackPrefs, savePackPrefs, useMapData, useMapPacks } from './useMapD
 import { useLocMarker } from './useLocMarker'
 import MapTravelCard from './MapTravelCard'
 import MapsTabs from './MapsTabs'
-import { MapBack } from './MapBack'
+import { OriginBack } from '../../lib/OriginBack'
+import { useHistoryState } from '../../lib/useViewHistory'
 import { useMapFocus } from './useMapFocus'
 import { useZoneTravel } from './useZoneTravel'
 import {
@@ -141,20 +142,25 @@ function useZoneSelection(raw: string | undefined): {
   // Has the log said where the character is AT ALL? A fresh log (or a replay that has not reached
   // a zone line yet) is not a zone change, and must never overwrite what was remembered.
   const stated = raw != null && raw !== ''
-  const [sel, setSel] = useState<ZoneSelection>(loadZoneSelection)
+  // The zone shown rides the history entry a link leaves (lib/viewHistory.ts): Back to Maps after a
+  // later link picked another zone shows the one the reader left. Every other arrival reads storage.
+  const [sel, setSel] = useHistoryState<ZoneSelection>('maps', 'zone', loadZoneSelection)
   useEffect(() => {
     saveZoneSelection(sel)
   }, [sel])
   useEffect(() => {
     if (!stated) return
     setSel((prev) => onCharacterZone(prev, auto))
-  }, [stated, auto])
-  const pick = useCallback((next: ZoneShort) => {
-    setSel(onPick(next))
-  }, [])
+  }, [stated, auto, setSel])
+  const pick = useCallback(
+    (next: ZoneShort) => {
+      setSel(onPick(next))
+    },
+    [setSel]
+  )
   const followCurrent = useCallback(() => {
     setSel((prev) => onFollowCurrent(prev, auto, stated))
-  }, [auto, stated])
+  }, [auto, stated, setSel])
   return { zone: sel.zone, auto, mode: sel.mode, pick, followCurrent }
 }
 
@@ -507,7 +513,7 @@ export default function MapsView({
   onOpenLeveling,
   onOpenStep
 }: {
-  /** The app's Back contract. Every zone link parks an origin (appRouting `openMapZone`); see MapBack.tsx. */
+  /** The app's Back contract. Every zone link parks an origin (appRouting `openMapZone`); see lib/OriginBack.tsx. */
   nav: NavBack
   onOpenMob: (t: MobTarget) => void
   onOpenLoot: (name: string) => void
@@ -523,7 +529,7 @@ export default function MapsView({
   return (
     <Stack spacing={1.5} sx={{ height: '100%' }}>
       {/* Drawn only for an arrival that parked an origin; nothing for any other. */}
-      <MapBack nav={nav} />
+      <OriginBack nav={nav} testId="maps-back" />
       {/* THE MAP TAB HOLDS EVERYTHING BELOW, the header included (owner, 2026-09-12: *"shouldn't
           the top section be inside the map subtab and not above the tab names?"* - it names the
           zone on the map, so it is the map's). The advice list is the other tab. `MapsTabs` owns

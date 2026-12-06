@@ -59,6 +59,8 @@ import { buffAllowAllowed, type BuffAllowPrefs } from '@shared/buffAllow'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { useColumnSort, type ColumnSortSpec, type ColumnSortState } from '../../lib/useTableSort'
+import { useFilterState } from '../../lib/useViewHistory'
+import { ClearFilters } from '../../lib/ClearFilters'
 
 /** Every durations row is this tall (the windowing hook is fixed-height): the small edit button
  *  (18 px) is the tallest thing on it, with the cell's padding. */
@@ -310,7 +312,8 @@ function useBuffDurations(): {
  * the search box and the allow-mode subscription are its own state and update it as before.
  */
 export const BuffStats = memo(function BuffStats({ stats }: { stats: Record<string, BuffStat> }): JSX.Element {
-  const [query, setQuery] = useState('')
+  // the search rides the history entry a link leaves (lib/viewHistory.ts)
+  const [query, setQuery] = useFilterState('buffs', 'query', '')
   // The input echoes instantly; the FILTER is deferred (AGENTS.md's search rule).
   const needle = useDeferredValue(query).trim().toLowerCase()
   const sort = useColumnSort(TABLE_SORT_KEYS.buffStats, SORT)
@@ -359,6 +362,7 @@ export const BuffStats = memo(function BuffStats({ stats }: { stats: Record<stri
           }}
           sx={{ width: 240 }}
         />
+        <ClearFilters view="buffs" />
       </Stack>
       {sections.length === 0 ? (
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>

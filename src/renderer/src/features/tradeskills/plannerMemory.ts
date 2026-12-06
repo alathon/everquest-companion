@@ -26,6 +26,16 @@ export function usePlannerOpen(): [boolean, (next: boolean) => void] {
   return useBoolPref(PLAN_OPEN_KEY, false)
 }
 
+/** Back put the section's screen back: the planner's open state and the plan, written before the hooks read them (`restoreBench`'s rule). */
+export function restorePlanner(planOpen: boolean, plan: PlanMemory): void {
+  try {
+    localStorage.setItem(PLAN_OPEN_KEY, planOpen ? '1' : '0')
+    localStorage.setItem(PLAN_KEY, JSON.stringify(plan))
+  } catch {
+    // A window without storage forgets; the section opens as stored.
+  }
+}
+
 /** The remembered plan, live across every reader in the window. */
 export function usePlanMemory(): [PlanMemory, (next: PlanMemory) => void] {
   const [raw, setRaw] = useRawPref(PLAN_KEY)

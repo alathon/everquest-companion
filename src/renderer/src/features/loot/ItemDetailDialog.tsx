@@ -441,9 +441,9 @@ export function ItemDetailDialog({
               onClick={() => {
                 // Close first: navigation unmounts the host view, and a dialog left "open" on an
                 // unmounting page is a transition the user never asked to watch. The page itself
-                // is not lost with the view: MobsView parks its drill as it unmounts and the Loot
-                // pane's Back notes where it went (lib/navReturn.ts), so `Back to Mobs` lands on
-                // the mob whose dialog this was, not on the search list it used to.
+                // is not lost with the view: the link keeps MobsView's drill on the history entry
+                // it leaves (lib/viewHistory.ts), so `Back to Mobs` lands on the mob whose dialog
+                // this was, not on the search list it used to.
                 onClose()
                 onOpenLoot(item)
               }}
