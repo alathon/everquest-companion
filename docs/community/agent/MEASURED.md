@@ -1239,6 +1239,26 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   are at 0, so the 10% is the Half Elf's one reincarnation.
 - Another player's kills are a measuring reference during development only, never in the app (owner,
   2026-12-06).
+- **An extra x8/7 in Refined zones, on some days** (both players' logs; solo stated kills, no penalty
+  unless said):
+  - Befallen 4 (Refined), player level 25, Soldier of V`Zher: 2.954% on Aug 25, Sep 1 to 24 and Oct 28
+    (a second player) and Oct 17 (the owner); 3.376% (2.954 x 8/7) for the owner on Nov 6, before his
+    first reincarnation (Nov 12). Dec 6, the owner at 26 at +10%: Soldier 2.754 against the second
+    player's 26 before November, 2.650 (2.650 x 8/7 / 1.10 = 2.7536); Baron Telyx V`Zher 3.251 -> 3.377,
+    a Teir`Dal rogue 1.895 -> 1.969, a Teir`Dal ranger 2.380 -> 2.473, each x8/7 / 1.10.
+  - Across keys, before Nov 12: Refined kills before Oct 29 against Refined kills from Nov 6, same key:
+    x1.143 2,237 pairs, x1.000 416. Keys with one fixed percent (3+ kills, 90% one value, under 9%):
+    the second player Oct 28 and 29 x1.000 (78), the owner Nov 6 x8/7 (25) and Nov 7 x8/7 (5), the
+    second player Oct 21 18:50 to 21:50 x8/7 (4 keys); base zones x1.000 on Oct 20 and 21. Fused,
+    Awakened and Adaptive: no kill with no penalty after Oct 28, so not shown either way.
+  - NOT PERMANENT: Refined kills of Nov 12 to Dec 5 against the same fixed keys paid the usual percent
+    divided by the penalty exactly: the owner 52 at x1.300 (his Nov 25 climb), the second player 121
+    at x1.100 and 86 at x1.300; with the extra they would read x1.1375 and x0.9625. So it comes and
+    goes (a day in a zone, the cause not in the log), and a pair of one kill with it and one without
+    reads the penalty x8/7 or x7/8 (x0.96 for +10%), off every step.
+  - The measurement (`levelingGuideMeasure.ts` `extraRatio`, `plainKills`): the owner's reference
+    shows it (x1.1429 over 32 keys; the second player's does not clear the bar); his Nov 25 climb goes
+    from 47 pairs on x1.30 with 61 off at x1.486 to 80 on x1.30.
 
 ## Items an NPC hands over for a keyword (2026-12-04, the owner's log)
 

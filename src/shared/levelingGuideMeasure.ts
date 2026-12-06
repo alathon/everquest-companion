@@ -24,6 +24,22 @@
 // when that clears the bar, else its override, else its detected count, each cut at a kill's level
 // as an override is (`climbRankAt`). Climbs are measured oldest first, so a climb measured with the
 // help of the ones before it becomes known for the ones after it.
+//
+// AN EXTRA x8/7 COMES AND GOES (2026-12-06, agent/MEASURED.md "Reincarnation penalty proven"): with no
+// penalty, a mob at one player level in one Refined zone paid its usual percent, and on some days
+// exactly 8/7 of it (Befallen 4 (Refined), Soldier of V`Zher at 25: 2.954%, and 3.376% on Nov 6), while
+// the kills between those days paid the usual percent divided by the penalty. So a pair of one kill
+// with the extra and one without reads the penalty times 8/7 or 7/8 (x0.96 for a +10% climb), off
+// every step. The extra is measured from the data (`extraRatio`: the same key paying one fixed
+// percent and also that times one ratio, across keys, with no penalty), and a kill whose key also
+// paid its percent divided by the extra on the same side (the reference, or one climb) is taken back
+// to that (`plainKills`), so its pairs land on the step. A kill with no such partner is left as it
+// is: counting a step divided by the extra as the step would make 1.7 / (8/7) = 1.4875 the same ratio
+// as 1.3 x 8/7 = 1.486 (b x b is about 1.3), so its pairs stay off the steps, as before.
+// NOT A DATE: the extra came and went (Refined zones; a second player's Oct 21 evening, the owner's
+// Nov 6 and 7, tonight), and the Refined kills of Nov 12 to Dec 5 paid the usual percent divided by
+// the penalty exactly (the owner 52 at x1.300, a second player 121 at x1.100 and 86 at x1.300), so
+// splitting the reference at a date would have read those climbs wrong.
 
 import type { ProgressionSnap } from './progressionTypes'
 import { lastAtOrBefore } from './levelingGuideLog'
@@ -53,6 +69,9 @@ export interface ClimbMeasure {
   byLevel: number
   /** earlier climbs in the reference beside the time before the first reincarnation */
   refClimbs: number
+  /** the extra ratio some kills carried (`extraRatio`, 8/7 on the owner's log), taken out of the
+   *  kills that show it (`plainKills`); null when the reference shows none */
+  extra: number | null
 }
 
 /** Candidate steps 1.0 to 4.0 by 0.1: +0% to +300%, in thousandths. */
@@ -185,12 +204,72 @@ function ratioCounts(ref: Side, climb: Side): Counts {
   return c
 }
 
+/** Fewest keys an extra ratio must show in (one farmed mob, or one name over two mob levels, is not
+ *  the game). */
+const EXTRA_KEYS = 5
+
+/**
+ * The extra ratio some kills carry beside their key's usual percent, with no penalty between them
+ * (header): per key (mob or mob level, player level, zone) the most common percent, from 3 kills and
+ * half of the key's; every other kill of the key gives its percent / that one, folded to 1 or more
+ * (where the extra was the more common, the plain kills read 7/8). A ratio wins on the number of keys
+ * that show it: `EXTRA_KEYS` and `MARGIN` times the next ratio's, with `MIN_MATCHES` kills (the two mob
+ * levels one name covers give a ratio of their own in one key or two). Kills before the cap filter:
+ * a capped kill is one fixed percent and shows no ratio. Null for none.
+ */
+export function extraRatio(kills: readonly Kill[]): number | null {
+  const perKey = new Map<string, number[]>()
+  for (const k of kills) perKey.set(k.lv ?? k.key, [...(perKey.get(k.lv ?? k.key) ?? []), k.pct])
+  const ratios = new Map<number, { n: number; keys: Set<string>; sum: number }>()
+  for (const [key, pcts] of perKey) {
+    const counts = new Map<string, number>()
+    for (const p of pcts) counts.set(p.toFixed(3), (counts.get(p.toFixed(3)) ?? 0) + 1)
+    const [usual, n] = [...counts].sort((a, b) => b[1] - a[1])[0] ?? ['0', 0]
+    if (n < 3 || n * 2 < pcts.length) continue
+    for (const p of pcts) {
+      const raw = p / Number(usual)
+      const r = raw < 1 ? 1 / raw : raw
+      if (r - 1 <= RATIO_TOLERANCE) continue
+      const b = ratios.get(Math.round(r * 1000)) ?? { n: 0, keys: new Set<string>(), sum: 0 }
+      b.n++
+      b.keys.add(key)
+      b.sum += r
+      ratios.set(Math.round(r * 1000), b)
+    }
+  }
+  const near = (k: number): { n: number; keys: Set<string>; sum: number } => {
+    const out = { n: 0, keys: new Set<string>(), sum: 0 }
+    for (const d of [-1, 0, 1]) {
+      const b = ratios.get(k + d)
+      if (b === undefined) continue
+      out.n += b.n
+      out.sum += b.sum
+      for (const x of b.keys) out.keys.add(x)
+    }
+    return out
+  }
+  const ranked = [...ratios.keys()].map((k) => [k, near(k)] as const).sort((x, y) => y[1].keys.size - x[1].keys.size)
+  const best = ranked[0]
+  if (best === undefined || best[1].n < MIN_MATCHES || best[1].keys.size < EXTRA_KEYS) return null
+  const rest = ranked.find(([k]) => Math.abs(k - best[0]) > 3)
+  return best[1].keys.size >= MARGIN * Math.max(1, rest?.[1].keys.size ?? 0) ? best[1].sum / best[1].n : null
+}
+
+/** Each kill whose key also paid its percent divided by `extra` among `kills`, taken back to that. */
+export function plainKills<T extends Kill>(kills: readonly T[], extra: number | null): T[] {
+  if (extra === null) return [...kills]
+  const values = new Map<string, Set<number>>()
+  for (const k of kills) values.set(k.key, (values.get(k.key) ?? new Set<number>()).add(k.pct))
+  const carried = (k: T): boolean => [...(values.get(k.key) ?? [])].some((v) => Math.abs(k.pct / v - extra) <= RATIO_TOLERANCE)
+  return kills.map((k) => (carried(k) ? { ...k, pct: k.pct / extra } : k))
+}
+
 /**
  * MEASURED.md's count: the pairs within 0.0015 (one 0.001 bucket either side) of each +10% step.
  * A step wins with `MIN_MATCHES` pairs and `MARGIN` times the next step's. The strongest ratio off
  * every step is reported beside it when it out-counts the best step, and never becomes a factor.
  */
-function countSteps({ at, atLevel, keys }: Counts, refClimbs: number): ClimbMeasure {
+function countSteps({ at, atLevel, keys }: Counts, refClimbs: number, extra: number | null = null): ClimbMeasure {
   const win = (m: Map<number, number>, k: number): number => (m.get(k - 1) ?? 0) + (m.get(k) ?? 0) + (m.get(k + 1) ?? 0)
   const steps = STEPS.map((k) => [k, win(at, k)] as const).sort((x, y) => y[1] - x[1])
   const [best, next] = [steps[0] ?? [1000, 0], steps[1] ?? [1000, 0]]
@@ -200,14 +279,17 @@ function countSteps({ at, atLevel, keys }: Counts, refClimbs: number): ClimbMeas
     if (STEPS.some((st) => Math.abs(k - st) <= 3)) continue
     if (win(at, k) > best[1] && (off === null || win(at, k) > off.pairs)) off = { ratio: k / 1000, pairs: win(at, k) }
   }
-  return { factor: clear ? best[0] / 1000 : null, matches: best[1], runnerUp: next[1], offStep: off, keys, byLevel: win(atLevel, best[0]), refClimbs }
+  return { factor: clear ? best[0] / 1000 : null, matches: best[1], runnerUp: next[1], offStep: off, keys, byLevel: win(atLevel, best[0]), refClimbs, extra }
 }
 
 const scaled = <T extends Kill>(kills: readonly T[], multiplier: number): T[] => kills.map((k) => ({ ...k, pct: k.pct * multiplier }))
 
-/** The reference (taken at `refMultiplier`) against a climb, capped kills left out of each. */
+/** The reference (taken at `refMultiplier`) against a climb, capped kills left out of each; the
+ *  extra ratio read from the reference (`extraRatio`). */
 export function measureFactor(reference: readonly Kill[], climb: readonly Kill[], refMultiplier = 1): ClimbMeasure {
-  return countSteps(ratioCounts(byKey(scaled(dropCapped(reference), refMultiplier)), byKey(dropCapped(climb))), 0)
+  const extra = extraRatio(reference)
+  const ref = scaled(plainKills(dropCapped(reference), extra), refMultiplier)
+  return countSteps(ratioCounts(byKey(ref), byKey(plainKills(dropCapped(climb), extra))), 0, extra)
 }
 
 /** A climb's penalty count at a kill's level, its override or measured count given (`climbRankAt`). */
@@ -235,11 +317,14 @@ export function measureClimbs(
   const first = starts[0]
   if (first === undefined || snap.killName === undefined) return out
   const kills = measurableKills(snap, levelAt)
-  const reference: Kill[] = scaled(dropCapped(kills.filter((k) => k.ts < first)), refMultiplier)
+  const before = kills.filter((k) => k.ts < first)
+  // the extra x8/7 (header), from the kills with no penalty between them
+  const extra = extraRatio(before)
+  const reference: Kill[] = scaled(plainKills(dropCapped(before), extra), refMultiplier)
   starts.forEach((t0, i) => {
     const t1 = starts[i + 1] ?? Infinity
-    const climb = dropCapped(kills.filter((k) => k.ts > t0 && k.ts < t1))
-    const m = countSteps(ratioCounts(byKey(reference), byKey(climb)), rankAt === undefined ? 0 : i)
+    const climb = plainKills(dropCapped(kills.filter((k) => k.ts > t0 && k.ts < t1)), extra)
+    const m = countSteps(ratioCounts(byKey(reference), byKey(climb)), rankAt === undefined ? 0 : i, extra)
     out.set(t0, m)
     if (rankAt === undefined) return
     // known from here on: measured when it clears the bar, else the climb's override or detected count

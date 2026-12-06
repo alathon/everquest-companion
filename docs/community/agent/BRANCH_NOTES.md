@@ -7199,6 +7199,15 @@ test that failed before the fix.
   MEASURED.md). TRAPS: XP differs by mob at one con level (Rosch Mas Gnoll about half a Tesch Mas
   Gnoll at con 30), so con keys add off-step noise there; the zone stays in every key. Archives gain
   `killConLevel` only when refolded (an engine version change, `refreshLackingHistories`).
+- **The extra x8/7 (2026-12-06, MEASURED.md "Reincarnation penalty proven ...", last bullet):** some
+  Refined kills on some days paid exactly 8/7 of their key's usual percent, not from a date on (the
+  Refined kills of Nov 12 to Dec 5 paid the usual / the penalty exactly), so the reference is never
+  split at a date. `extraRatio` reads the ratio from the kills before the first reincarnation (per key
+  the usual percent from 3 kills and half the key's, others' ratio folded to 1 or more, won on keys:
+  5 and 3x the next); `plainKills` divides a kill by it when its key on the same side also paid the
+  percent / it. TRAP: counting a step / 8/7 as the step aliases steps two apart (1.7 / (8/7) = 1.4875,
+  1.3 x 8/7 = 1.486; (8/7)^2 is about 1.3): the owner's Nov 25 climb lost its margin that way; so a
+  kill with no partner stays as it is. `ClimbMeasure.extra` carries the ratio.
 - **A silent loadout swap BELOW the cap** (2026-12-06, owner's Dec 5 night: ding 35 at 21:52, a swap
   to a level-25 loadout with no line, ding 26 at 23:13; before, `splitAt` returned null under the cap
   and the 40 kills at 25 were in no row): `levelingGuideSpans.ts` `swapBetween`, for every next ding
