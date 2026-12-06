@@ -5,7 +5,11 @@
 //
 //   node --max-old-space-size=8192 --import tsx scripts/community/dev-route.mts \
 //     --parity engine/target/release/parity.exe --scratch <empty scratch dir> \
-//     [--out src/renderer/src/data/levelingDevRoute.json] <log> [<log> ...]
+//     [--out src/renderer/src/data/levelingDevRoute.json] [--who "Dev 2"] <log> [<log> ...]
+//
+// `--who` names the route in the file's `about` ("Dev 2's route ... from Dev 2's own play"), never a
+// character: Dev 1's Route is the developer's own log (the default words), Dev 2's Route a second
+// player's (owner, 2026-12-06), written to `levelingDevRoute2.json`.
 //
 // <log>: the character's archived `eqlog_<Char>_<server>_<from>_to_<to>.log.gz` files and its live
 // `eqlog_<Char>_<server>.txt`, oldest first, read-only (one character only: no alts). Lines are
@@ -23,6 +27,7 @@ import { basename, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { createGunzip } from 'node:zlib'
 import { guideFromLog } from '../../src/shared/levelingGuideLog'
+import { keptPrices, type KeptPrices } from '../../src/shared/levelingGuideCoin'
 import { playerCrawls } from '../../src/shared/levelingGuideClimbs'
 import type { GuideMode } from '../../src/shared/levelingGuide'
 import type { ProgressionSnap } from '../../src/shared/progressionTypes'
@@ -37,19 +42,22 @@ interface Args {
   parity: string
   scratch: string
   out: string
+  /** the route's name in `about`; '' for the developer's own */
+  who: string
   logs: string[]
 }
 
 function args(argv: string[]): Args {
-  const a: Args = { parity: '', scratch: '', out: 'src/renderer/src/data/levelingDevRoute.json', logs: [] }
+  const a: Args = { parity: '', scratch: '', out: 'src/renderer/src/data/levelingDevRoute.json', who: '', logs: [] }
   for (let i = 0; i < argv.length; i++) {
     const v = argv[i] ?? ''
     if (v === '--parity') a.parity = argv[++i] ?? ''
     else if (v === '--scratch') a.scratch = argv[++i] ?? ''
     else if (v === '--out') a.out = argv[++i] ?? a.out
+    else if (v === '--who') a.who = argv[++i] ?? ''
     else a.logs.push(v)
   }
-  if (a.parity === '' || a.scratch === '' || a.logs.length === 0) throw new Error('usage: dev-route.mts --parity <exe> --scratch <dir> [--out <json>] <log...>')
+  if (a.parity === '' || a.scratch === '' || a.logs.length === 0) throw new Error('usage: dev-route.mts --parity <exe> --scratch <dir> [--out <json>] [--who <route name>] <log...>')
   return a
 }
 
@@ -150,7 +158,7 @@ const round = (n: unknown, d: number): number => Math.round(Number(n) * 10 ** d)
 const day = (ts: number): string => new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 
 /** One piece's rows added to the sums; the piece's span returned. */
-function sumPiece(p: Folded & { path: string }, all: { dings: LevelEvent[]; spends: AASpendEvent[] }, sums: Sums): { from: number; to: number } {
+function sumPiece(p: Folded & { path: string }, all: { dings: LevelEvent[]; spends: AASpendEvent[]; prices: KeptPrices }, sums: Sums): { from: number; to: number } {
   const from = Math.min(p.snap.expTs[0] ?? Infinity, p.snap.zoneStart[0] ?? Infinity)
   // A piece whose columns hit a fold cap lost its oldest rows: lower PIECE_XP and rerun.
   if (p.snap.dropped > 0) console.warn(`${basename(p.path)}: ${String(p.snap.dropped)} rows aged out; lower PIECE_XP`)
@@ -172,16 +180,23 @@ async function main(): Promise<void> {
   const pieces = (await split(a, who)).map((p) => ({ path: p, ...fold(a.parity, p) }))
   const dings = pieces.flatMap((p) => p.levels).sort((x, y) => x.ts - y.ts)
   const spends = pieces.flatMap((p) => p.spends).sort((x, y) => x.ts - y.ts)
+  // kept loot priced over the whole history: a loot sold to a merchant in a later piece keeps its sale
+  const coin = (k: 'coinTs' | 'coinCopper' | 'coinSold'): (number | string)[] => pieces.flatMap((p) => p.snap[k] ?? [])
+  const prices = keptPrices(
+    { coinTs: coin('coinTs') as number[], coinCopper: coin('coinCopper') as number[], coinSold: coin('coinSold') as string[] },
+    pieces.flatMap((p) => p.loot)
+  )
   const sums: Sums = { levels: new Map(), gold: new Map(), motes: new Map(), dc: new Map() }
   let from = Infinity
   let to = -Infinity
   for (const p of pieces) {
-    const span = sumPiece(p, { dings, spends }, sums)
+    const span = sumPiece(p, { dings, spends, prices }, sums)
     from = Math.min(from, span.from)
     to = Math.max(to, span.to)
   }
   const { levels, gold, motes, dc } = sums
-  const about = `Developer route: final per-level rates from the developer's own play, ${day(from)} to ${day(to)}, computed by the app's own Leveling guide code (scripts/community/dev-route.mts). Levels are base rate (reincarnation penalty and XP events divided out). levels:[zone, ding level, S|G, levels, active hours]; gold:[zone, level, S|G, active hours, pp coin+auto-sold, pp kept loot at best vendor]; motes:[zone, level, Major Potential looted, S|G (absent: no split, All only)]; dc:[zone, runs, avg minutes per run].`
+  const [route, whose] = a.who === '' ? ['Developer route', "the developer's"] : [`${a.who}'s route`, `${a.who}'s`]
+  const about = `${route}: final per-level rates from ${whose} own play, ${day(from)} to ${day(to)}, computed by the app's own Leveling guide code (scripts/community/dev-route.mts). Levels are base rate (reincarnation penalty and XP events divided out). levels:[zone, ding level, S|G, levels, active hours]; gold:[zone, level, S|G, active hours, pp coin+auto-sold, pp kept loot at its merchant sale, else best vendor]; motes:[zone, level, Major Potential looted, S|G (absent: no split, All only)]; dc:[zone, runs, avg minutes per run].`
   const rows = {
     levels: [...levels.values()].filter((r) => Number(r[4]) > 0).map((r) => [r[0], r[1], r[2] as GuideMode, round(r[3], 3), round(r[4], 3)]),
     gold: [...gold.values()].filter((r) => Number(r[3]) > 0).map((r) => [r[0], r[1], r[2] as GuideMode, round(r[3], 3), round(r[4], 1), round(r[5], 1)]),

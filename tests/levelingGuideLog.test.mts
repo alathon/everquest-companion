@@ -298,6 +298,36 @@ test('gold: corpse and auto-sold coin, merchant sales left out, kept loot at bes
   assert.equal(t.best.get('20-25')?.motes, 2)
 })
 
+test('kept loot sold to a merchant counts at its sale, oldest copy first; unsold loot keeps the instant price (owner, 2026-12-06)', () => {
+  // Malkil's shape: jewellery that never auto-sold, sold by hand in town later; before, worth nothing
+  const snap = snapOf({
+    samples: every2(2, 30, 1),
+    zones: [
+      ['Refined', -1, 40],
+      ['Town', 40, 100]
+    ],
+    coin: [
+      [6, 30, ''],
+      [50, 12000, 'Gold Ring'],
+      [51, 9000, 'Jade Earring']
+    ]
+  })
+  const loot: LootEvent[] = [
+    { ts: T0 + 6 * MIN, item: 'Rusty Dagger', disposition: 'sold' },
+    { ts: T0 + 10 * MIN, item: 'Gold Ring' },
+    { ts: T0 + 12 * MIN, item: 'Gold Ring' },
+    { ts: T0 + 14 * MIN, item: 'Jade Earring', count: 3 },
+    { ts: T0 + 16 * MIN, item: 'Rusty Dagger' }
+  ]
+  const log = guideFromLog(input({ snap, dings: [ding(0, 20)], loot }))
+  const row = log.data.gold.find((r) => r[0] === 'Refined' && r[1] === 20)
+  // the first Gold Ring at its sale (12,000), the second unsold and never auto-sold (nothing), the
+  // Jade Earring stack at its one sale (9,000), the Rusty Dagger at its instant price (40)
+  assert.ok(Math.abs((row?.[5] ?? 0) - 21.04) < 1e-9)
+  assert.ok(Math.abs((row?.[4] ?? 0) - 0.03) < 1e-9, 'merchant sales are never coin')
+  assert.equal(log.data.gold.find((r) => r[0] === 'Town')?.[5] ?? 0, 0, 'the sale counts where the loot dropped')
+})
+
 test("motes split solo / group by Gold's rule: the mode of the latest XP line at the loot; a stack counts by its count", () => {
   const snap = snapOf({ samples: [...every2(2, 30, 1), ...every2(32, 60, 1, true)], zones: [['A', -1, 100]] })
   const loot: LootEvent[] = [
