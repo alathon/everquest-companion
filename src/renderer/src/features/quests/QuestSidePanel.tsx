@@ -11,9 +11,14 @@
 // below or full width, and the layout is the tab's remembered view choice (questViewPrefs.ts `dock`): one for
 // the guide, one for every other target, so a guide read full width does not open the next step over the graph.
 // The guide's header has "View on wiki" at its top (owner, the same day).
+//
+// "View <name> on wiki" (owner, 2026-12-05, on the NPC panel: "lets add view <npc name> on wiki link also"):
+// under the NPC panel's Show on map / Open in Mobs and the item panel's Full item card, to the page our data
+// resolved for the name (shared/quests/questWikiPage.ts); none when our data has no page. A zone panel has
+// none (no zone page list in the renderer); a step panel has its ↗ beside each name (QuestNodePanel.tsx).
 
 import { type JSX, type ReactNode, type RefObject, useEffect, useRef } from 'react'
-import { Box, Button, IconButton, Link, Stack, Typography } from '@mui/material'
+import { Box, Button, IconButton, Stack, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import { formatQuestLoc, questItemSourceGroups, questLocNumbers, type QuestSourceGroup } from '@shared/quests/questPageView'
 import { CopyLoc } from '../../components/CopyLoc'
@@ -31,11 +36,11 @@ import { useTravelEra } from '../maps/useMapData'
 import { useQuestStepView } from './questStepContext'
 import { questNpcPin } from './questNpcPin'
 import { zoneBandFor, zoneShortFor, type QuestLinks } from './questPlaces'
-import { ItemTag, NameLink } from './questUi'
+import { ItemTag, NameLink, QuestViewOnWiki } from './questUi'
 import { DockModeButtons, DockPanel } from '../../lib/DockPanel'
 import { setQuestDock, useQuestViewPrefs } from './questViewPrefs'
 import type { QuestDockKind } from '@shared/quests/questViewPrefs'
-import { wikiPageUrl } from '@shared/wiki'
+import { questItemWikiPage, questNpcWikiPage } from '@shared/quests/questWikiPage'
 
 export interface QuestPanelTarget {
   kind: 'item' | 'npc' | 'zone' | 'node' | 'guide'
@@ -57,6 +62,9 @@ export interface QuestSidePanelProps {
 const KIND_LABEL: Record<QuestPanelTarget['kind'], string> = { item: 'Item', npc: 'NPC', zone: 'Zone', node: 'Step', guide: 'Wiki guide' }
 
 const dim = { color: 'text.secondary' }
+
+/** The panel's wiki link: the guide's top link's size, on its own line under the panel's doors. */
+const PANEL_WIKI_SX = { display: 'block', width: 'fit-content', mt: 1, fontSize: 13 }
 
 function Section({ title, children }: { title: string; children: ReactNode }): JSX.Element {
   return (
@@ -186,6 +194,7 @@ function ItemBody({ name, p }: { name: string; p: QuestSidePanelProps }): JSX.El
       <Button variant="outlined" size="small" sx={{ mt: 1.5 }} onClick={() => p.onFullItem(name)} data-testid="quests-full-item">
         Full item card
       </Button>
+      <QuestViewOnWiki page={questItemWikiPage(name, info)} name={questItemShownName(name, info)} testId="quests-item-wiki" sx={PANEL_WIKI_SX} />
     </>
   )
 }
@@ -268,6 +277,7 @@ function NpcBody({ name, p }: { name: string; p: QuestSidePanelProps }): JSX.Ele
         <NpcMapButton name={name} info={info} links={p.links} />
         {p.links.onOpenMob !== undefined && <Button size="small" variant="outlined" onClick={() => p.links.onOpenMob?.(name)}>Open in Mobs</Button>}
       </Stack>
+      <QuestViewOnWiki page={questNpcWikiPage(name, info)} name={name} testId="quests-npc-wiki" sx={PANEL_WIKI_SX} />
     </>
   )
 }
@@ -315,17 +325,6 @@ function panelTitle(p: QuestSidePanelProps): string {
 /** Which remembered layout a target docks with: the guide's, or every other panel's. */
 export const questDockKind = (kind: QuestPanelTarget['kind']): QuestDockKind => (kind === 'guide' ? 'guide' : 'detail')
 
-/** "View on wiki" at the top of the guide (owner, 2026-12-05), the quest page foot's words and look. */
-function GuideWikiLink({ page }: { page: string }): JSX.Element | null {
-  const href = wikiPageUrl(page)
-  if (href === undefined) return null
-  return (
-    <Link href={href} target="_blank" rel="noreferrer" color="secondary" data-testid="quest-guide-view-wiki" sx={{ fontSize: 13 }}>
-      View on wiki
-    </Link>
-  )
-}
-
 export function QuestSidePanel(p: QuestSidePanelProps): JSX.Element {
   const { onClose } = p
   const paper = useRef<HTMLDivElement>(null)
@@ -356,7 +355,7 @@ export function QuestSidePanel(p: QuestSidePanelProps): JSX.Element {
       <Typography variant="h6" component="h3" sx={{ fontSize: 17, mb: 0.5 }}>
         {title}
       </Typography>
-      {kind === 'guide' && <GuideWikiLink page={name} />}
+      {kind === 'guide' && <QuestViewOnWiki page={name} testId="quest-guide-view-wiki" sx={{ fontSize: 13 }} />}
       {kind === 'item' && <ItemBody name={name} p={p} />}
       {kind === 'npc' && <NpcBody name={name} p={p} />}
       {kind === 'zone' && <ZoneBody name={name} p={p} />}

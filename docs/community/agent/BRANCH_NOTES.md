@@ -2476,6 +2476,15 @@ Laws
   ("No source data ↗", hover `QUEST_NO_SOURCE_HINT`). The door sits BESIDE the item's ButtonBase, never
   inside (a link in a button is nested interactive content). A plain `target=_blank` link: index.ts's
   window-open handler gives it to the system browser; the app sends the wiki nothing.
+- "View <name> on wiki" (owner 2026-12-05, NPC panel: "lets add view <npc name> on wiki link also"): ONE piece,
+  `questUi.tsx QuestViewOnWiki` (page, optional name, `lead` " · "), draws EVERY text "View on wiki" in the tab
+  (header `quests-wiki`, foot `quests-view-wiki`, guide top `quest-guide-view-wiki`, NPC panel `quests-npc-wiki`
+  under its doors, item panel `quests-item-wiki` under Full item card). The page: `shared/quests/questWikiPage.ts`
+  (`questNpcWikiPage`: `QuestNpcInfo.page` else the name, none with no record or `noPage`; `questItemWikiPage` over
+  `questItemCardName`, the same rule; `questNpcPage` is the step panel's ↗, which keeps linking a page to create).
+  No zone panel link: the renderer holds no zone page list (main's `dropObs/titles.ts` resolves zones from
+  `wikiPages.json`); a name-as-page link is wrong for East Freeport, Cazic Thule (the god), Chardok (two pages).
+  Tests: `tests/questsWikiPage.test.mts`; e2e `quests-crosslinks` (the giver's link).
 - THE PAGE'S CAUTIONS ARE STEP NOTES (owner 2026-12-04, requirements quests.md: "we should show information to the
   person so that they can make educated decisions"). `foldAdvice` (questStepRole.ts) now also: (1) `withOwnTail`: a
   step that LINKS something keeps its words whole (they name the item / NPC) and its line's advice tail joins its

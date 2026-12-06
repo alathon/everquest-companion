@@ -6,7 +6,8 @@
  * WIRING ONLY (WORKFLOW.md, "What belongs in e2e"): a faction on a quest page opens the Factions tab on
  * that faction and its Back returns to the same quest; the Start card's Map opens Maps and its Back
  * returns; the NPC panel's Show on map opens the Zone map with the NPC's pin ringed and its Back returns
- * (owner, 2026-12-04: "sure why not"); the NPC panel's Open in Mobs opens the mob and its Back returns; a quest chip on a mob page
+ * (owner, 2026-12-04: "sure why not"); the NPC panel's "View <name> on wiki" links the giver's page (owner, 2026-12-05); the NPC
+ * panel's Open in Mobs opens the mob and its Back returns; a quest chip on a mob page
  * opens the Quests tab on that quest with a Back to Mobs; a quest line in the item card (hovered on a
  * mob page's drop) opens the Quests tab; no renderer console error on the way. Which spelling the
  * Factions search gets and which mob quests count as catalog are unit-tested
@@ -108,6 +109,12 @@ async function stepNpcMap(page: Page): Promise<void> {
 
 async function stepMobs(page: Page): Promise<void> {
   if (!(await openGiverPanel(page))) return
+  // "View <name> on wiki" under the doors (owner, 2026-12-05); which page is unit-tested (tests/questsWikiPage.test.mts).
+  const wiki = await page.evaluate(() => {
+    const a = document.querySelector('[data-testid="quests-panel"] [data-testid="quests-npc-wiki"]')
+    return a === null ? null : { text: a.textContent, href: a.getAttribute('href'), target: a.getAttribute('target') }
+  })
+  check('the NPC panel links the NPC\'s wiki page as "View <name> on wiki"', wiki?.text === 'View Kalatrina Plossen on wiki' && wiki.href === 'https://eqlwiki.com/Kalatrina_Plossen' && wiki.target === '_blank', JSON.stringify(wiki))
   const opened = await page.evaluate(() => {
     const b = [...document.querySelectorAll('[data-testid="quests-panel"] button')].find((x) => x.textContent === 'Open in Mobs') as HTMLElement | undefined
     b?.click()
