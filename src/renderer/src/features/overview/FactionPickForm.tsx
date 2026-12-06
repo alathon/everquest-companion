@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react'
 import { Box, Checkbox, FormControlLabel, Stack, TextField, Typography } from '@mui/material'
 import { factionPickChoices, factionPickLabel, toggleFactionPick, type FactionSavedPick } from '@shared/factionSavedPick'
 import { useFactionData } from '../factions/useFactionRows'
+import { GameCommand } from '../../lib/GameCommand'
 
 interface Props {
   value: FactionSavedPick
@@ -30,7 +31,7 @@ export function FactionPickForm({ value, onChange }: Props): JSX.Element {
       />
       {rows === null ? (
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-          No faction file yet - type /outputfile faction in game, then pick here.
+          No faction file yet - type <GameCommand cmd="/outputfile faction" /> in game, then pick here.
         </Typography>
       ) : (
         <>

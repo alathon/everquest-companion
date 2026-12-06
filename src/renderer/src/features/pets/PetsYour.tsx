@@ -115,7 +115,7 @@ function GearHead({ d }: { d: PetsData }): JSX.Element {
       </Typography>
       {stale && ts !== null && (
         <Tooltip title={`Last checked ${stamp(ts)}. The pet's gear may have changed since.`}>
-          <TagChip variant="outlined" color="warning" label={`last checked ${formatAge(ts, Date.now(), 'long')}`} data-testid="pets-check-stale" />
+          <TagChip variant="outlined" color="warning" label={`last checked ${formatAge(ts, Date.now(), 'long', { weeks: true })}`} data-testid="pets-check-stale" />
         </Tooltip>
       )}
     </Stack>

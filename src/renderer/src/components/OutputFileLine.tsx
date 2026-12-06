@@ -60,6 +60,7 @@
 import { type JSX, useEffect, useState } from 'react'
 import { Box, Button, Collapse, Paper, Stack, Typography, type SxProps, type Theme } from '@mui/material'
 import { formatDateTime } from '../lib/formatDate'
+import { CommandText, GameCommand, type GameCommandSize } from '../lib/GameCommand'
 import {
   outputAgeLabel,
   outputIsStale,
@@ -147,9 +148,8 @@ function Control({
 interface LineChrome {
   /** the box the row sits in: a card, or nothing at all */
   root: SxProps<Theme>
-  /** the command's own size and colour — the loudest thing on the loud line */
-  commandVariant: 'body2' | 'caption'
-  command: SxProps<Theme>
+  /** the command chip's size (lib/GameCommand.tsx): the loudest thing on the loud line, caption-sized on the quiet one */
+  commandSize: GameCommandSize
   /** the steps toggle: a text button either way, sized to the row it is on */
   toggle: SxProps<Theme>
   /** the steps themselves. In flow under a card; a floating panel when the row is an overlay. */
@@ -160,8 +160,7 @@ interface LineChrome {
 
 const FULL: LineChrome = {
   root: { px: 1.25, py: 0.75, mb: 1 },
-  commandVariant: 'body2',
-  command: { fontFamily: 'monospace', fontWeight: 700, flexShrink: 0 },
+  commandSize: 'loud',
   toggle: { flexShrink: 0, minWidth: 0, px: 0.75, py: 0 },
   panel: { m: 0, mt: 0.75, pl: 2.5 },
   whyOnRow: true
@@ -186,8 +185,7 @@ const QUIET: LineChrome = {
     bgcolor: 'transparent',
     '& .MuiTypography-root': { lineHeight: 1.2 }
   },
-  commandVariant: 'caption',
-  command: { fontFamily: 'monospace', fontWeight: 500, color: 'text.disabled', flexShrink: 0 },
+  commandSize: 'quiet',
   toggle: {
     flexShrink: 0,
     minWidth: 0,
@@ -303,17 +301,11 @@ export default function OutputFileLine({
   return (
     <Paper variant="outlined" data-testid={testId} sx={chrome.root}>
       <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline', flexWrap: 'nowrap', minWidth: 0 }}>
-        <Typography
-          variant={chrome.commandVariant}
-          sx={chrome.command}
-          // On the quiet line the clause is one hover away rather than one column over — the row
-          // is a caption in a layout gap, and a second column of prose is the loudness the ticket
-          // is about. Nothing is lost: this is the same one clause, said on demand.
-          title={chrome.whyOnRow ? undefined : why}
-          data-testid={sub(testId, 'command')}
-        >
-          {command}
-        </Typography>
+        {/* The app's one command look (lib/GameCommand.tsx, owner 2026-12-05: commands stand out "in
+            all the text"); a click copies it. On the quiet line the clause is one hover away rather
+            than one column over: the row is a caption in a layout gap, and a second column of prose
+            is the loudness JOS-268 is about. Nothing is lost: the same one clause, said on demand. */}
+        <GameCommand cmd={command} size={chrome.commandSize} tip={chrome.whyOnRow ? undefined : why} testId={sub(testId, 'command')} />
         {chrome.whyOnRow && (
           <Typography variant="caption" noWrap sx={{ color: 'text.secondary', minWidth: 0, flexShrink: 1 }}>
             {why}
@@ -378,7 +370,7 @@ export default function OutputFileLine({
         >
           {steps.map((s) => (
             <Typography key={s} component="li" variant="caption" sx={{ color: 'text.secondary' }}>
-              {s}
+              <CommandText text={s} cmds={[command]} />
             </Typography>
           ))}
         </Box>

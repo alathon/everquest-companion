@@ -126,10 +126,17 @@ function cachedFormat(kind: FormatKind, d: Date, opts: Intl.DateTimeFormatOption
  *  - long (a sentence): "just now" / "12 minutes ago" / "3 hours ago" / "2 days ago" */
 export type AgeStyle = 'short' | 'terse' | 'long'
 
-const ageUnit = (n: number, unit: 'minute' | 'hour' | 'day', style: AgeStyle): string => {
+const AGE_LETTER = { minute: 'm', hour: 'h', day: 'd', week: 'w' } as const
+
+const ageUnit = (n: number, unit: keyof typeof AGE_LETTER, style: AgeStyle): string => {
   if (style === 'long') return `${n.toLocaleString('en-US')} ${unit}${n === 1 ? '' : 's'} ago`
-  const u = unit === 'minute' ? 'm' : unit === 'hour' ? 'h' : 'd'
+  const u = AGE_LETTER[unit]
   return style === 'terse' ? `${n}${u}` : `${n}${u} ago`
+}
+
+/** Options on the ladder. `weeks`: from 7 days on, whole weeks ("1 week ago" for 7 to 13 days). */
+export interface AgeOptions {
+  weeks?: boolean
 }
 
 /**
@@ -138,9 +145,11 @@ const ageUnit = (n: number, unit: 'minute' | 'hour' | 'day', style: AgeStyle): s
  * app (update chip, dump lines, Mobs considered, title-bar characters, Combat fight picker, alert
  * wizard tooltips, the drop report card, the overlay meters) goes through this, so one event reads
  * the same age everywhere. `ts` 0/undefined => '' (unknown). A future `ts` floors at just now.
+ * `{ weeks: true }` adds a weeks rung from 7 days (the Pets tab's stale check, owner 2026-12-05:
+ * "last checked 1 week ago"); off by default, so every other age reads as before.
  * `now` is injectable so the mapping is testable without faking the clock.
  */
-export function formatAge(ts: number | undefined, now: number = Date.now(), style: AgeStyle = 'short'): string {
+export function formatAge(ts: number | undefined, now: number = Date.now(), style: AgeStyle = 'short', opts: AgeOptions = {}): string {
   if (!ts) return ''
   const secs = Math.max(0, (now - ts) / 1000)
   if (secs < 90) return style === 'terse' ? 'now' : 'just now'
@@ -148,7 +157,9 @@ export function formatAge(ts: number | undefined, now: number = Date.now(), styl
   if (mins < 90) return ageUnit(Math.round(mins), 'minute', style)
   const hrs = mins / 60
   if (hrs < 36) return ageUnit(Math.round(hrs), 'hour', style)
-  return ageUnit(Math.round(hrs / 24), 'day', style)
+  const days = hrs / 24
+  if (opts.weeks === true && days >= 7) return ageUnit(Math.floor(days / 7), 'week', style)
+  return ageUnit(Math.round(days), 'day', style)
 }
 
 /**
