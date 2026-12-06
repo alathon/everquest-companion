@@ -32,7 +32,7 @@
 // filter runs on a deferred value, and the catalog is an ES-imported JSON already bundled for
 // main's mob lookup. No IPC, no network, works offline.
 
-import { type JSX, memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { type JSX, memo, useDeferredValue, useEffect, useMemo, useRef } from 'react'
 import {
   Box,
   Button,
@@ -55,7 +55,7 @@ import { killIndex, killsFor } from '@shared/kills'
 import type { ZoneShort } from '@shared/maps'
 import type { NavBack } from '../../appRouting'
 import { useBackTarget } from '../../appBack'
-import { noteBack, parkReturn, takeReturn } from '../../lib/navReturn'
+import { useFilterState, useHistoryState } from '../../lib/useViewHistory'
 import { useModule } from '../../lib/useModule'
 import { useWindowedRows } from '../../lib/useWindowedRows'
 import { CellLink } from '../../lib/CellLink'
@@ -68,6 +68,7 @@ import { MOB_CATALOG, searchMobs } from './mobSearch'
 import { rosterInZone } from './mobZone'
 import type { MobTarget } from './mobTarget'
 import { GameCommand } from '../../lib/GameCommand'
+import { ClearFilters } from '../../lib/ClearFilters'
 
 /**
  * The kills module: per-mob WHOLESALE replace plus the shape guard (shared/kills.ts) — a delta
@@ -320,11 +321,9 @@ function MobDrill({
   // ONE expression, read by TWO things (JOS-201): the button below, and the mouse's Back button,
   // which registers it for as long as this page is on screen. The browse surface behind it
   // registers nothing, so a press there falls through to the app-level origin walk.
+  // The tab it returns to comes back as it was left (the Maps view, a quest page): lib/viewHistory.ts.
   const back = (): boolean => {
-    const from = nav?.origin?.view
     if (!nav?.back()) onClose()
-    // the Maps tab parks its view (World or a zone's map) and takes it back only on a noted Back
-    else if (from === 'maps') noteBack('maps')
     return true
   }
   useBackTarget(back)
@@ -349,27 +348,15 @@ function MobDrill({
 }
 
 /**
- * THE DRILL STATE, AND THE PAGE THAT COMES BACK WITH THE TAB (fork decision, kaltinril 2026-08-25 -
- * lib/navReturn.ts). This view unmounts on every tab switch, so a drop dialog's "Open in Loot"
- * used to say `Back to Mobs` and land on the search list. The drill is PARKED whenever the view
- * leaves the screen and TAKEN only when a Back is what brought it back; a deep-linked `target`
- * still wins, and every other arrival - the nav row, a bare opener - opens on the browse surface
- * exactly as before. The take runs in the state INITIALIZER so the page is there on the first
- * paint (React uses the first initializer result, so StrictMode's second call reading `null` is
- * the one it discards); the park reads a ref so the unmount sees the drill as it last rendered.
+ * THE DRILL STATE, AND THE PAGE THAT COMES BACK WITH THE TAB (fork decision, kaltinril 2026-08-25;
+ * owner 2026-12-05). This view unmounts on every tab switch, so a drop dialog's "Open in Loot"
+ * used to say `Back to Mobs` and land on the search list. The drill rides the history entry a link
+ * leaves (lib/viewHistory.ts) and comes back on Back or Forward; a deep-linked `target` still wins
+ * (it is the first value; the view's effect applies it again, keyed on its nonce), and every other
+ * arrival - the nav row, a bare opener - opens on the browse surface as before.
  */
 function useDrill(target: MobTarget | null | undefined): [MobTarget | null, (t: MobTarget | null) => void] {
-  const [drill, setDrill] = useState<MobTarget | null>(() => {
-    // Taken UNCONDITIONALLY, so a deep link arriving over a stale Back note spends the note too.
-    const parked = takeReturn('mobs') as MobTarget | null
-    return target ?? parked
-  })
-  const drillRef = useRef(drill)
-  useEffect(() => {
-    drillRef.current = drill
-  }, [drill])
-  useEffect(() => () => parkReturn('mobs', drillRef.current), [])
-  return [drill, setDrill]
+  return useHistoryState<MobTarget | null>('mobs', 'drill', () => target ?? null)
 }
 
 /**
@@ -407,7 +394,7 @@ export default function MobsView({
   /** The page's zone line's route to the Maps tab — App's `openMapZone`, same posture. */
   onOpenMapZone?: (zone: ZoneShort) => void
 }): JSX.Element {
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useFilterState('mobs', 'query', '')
   const deferred = useDeferredValue(query)
   const [drill, setDrill] = useDrill(target)
   // A NATIVE drill — a row on this tab's own surfaces. It ends whatever journey a link parked, so
@@ -459,14 +446,17 @@ export default function MobsView({
 
   return (
     <Stack spacing={1.5} sx={{ height: '100%' }}>
-      <TextField
-        size="small"
-        placeholder="Search mobs…"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        slotProps={{ htmlInput: { 'data-testid': 'mobs-search' } }}
-        sx={{ maxWidth: 420 }}
-      />
+      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+        <TextField
+          size="small"
+          placeholder="Search mobs…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          slotProps={{ htmlInput: { 'data-testid': 'mobs-search' } }}
+          sx={{ maxWidth: 420, flexGrow: 1 }}
+        />
+        <ClearFilters view="mobs" />
+      </Stack>
 
       {searching ? (
         <Paper variant="outlined" sx={{ p: 1, flexGrow: 1, minHeight: 0, overflow: 'auto' }}>

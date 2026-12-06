@@ -25,7 +25,7 @@ import { startView } from './appLanding'
 // The app's navigation MODEL — the deep-link routers and their nonce contract. See appRouting.ts.
 import { useAppRouting, usePrefsRouting, type AppRouting, type PrefsRouting } from './appRouting'
 // The mouse's Back button (JOS-201): the app-level answer, behind whatever drill is on screen.
-import { useBackFallback } from './appBack'
+import { useBackFallback, useForwardFallback } from './appBack'
 // EVERY TAB IS LOADED ON FIRST USE (efficiency review 2026-12-03): the views below are `lazy(…)`, not
 // imports, so the main window's boot chunk carries the shell and the remembered tab only. One
 // Suspense boundary for all of them, around the content column (see App). The self-gating tabs go
@@ -502,6 +502,7 @@ export default function App(): JSX.Element {
   // walk every Back affordance in the app reads. `back()` reports whether it navigated, so a press
   // with nothing parked is a no-op rather than a surprise tab switch.
   useBackFallback(routing.nav.back)
+  useForwardFallback(routing.nav.forward)
 
   // Remember the selected tab across launches (renderer-only) — and, when that tab is one of the
   // gear area's four, remember it a SECOND time as the area's last-used tab (JOS-324). Two keys

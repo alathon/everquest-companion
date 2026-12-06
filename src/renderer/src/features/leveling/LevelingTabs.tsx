@@ -12,6 +12,7 @@ import { useState, type JSX } from 'react'
 import { Stack, Tab, Tabs } from '@mui/material'
 import LevelingView, { type LevelingViewProps } from './LevelingView'
 import LevelingGuide from './guide/LevelingGuide'
+import { useHistoryState } from '../../lib/useViewHistory'
 
 type Section = 'stats' | 'guide'
 
@@ -24,7 +25,8 @@ export function openGuideNext(): void {
 
 export default function LevelingTabs(props: LevelingViewProps): JSX.Element {
   const nonce = props.focusNonce ?? 0
-  const [section, setSection] = useState<Section>(() => ((props.focusLevel ?? null) !== null ? 'stats' : lastSection))
+  // the section rides the history entry a link leaves (lib/viewHistory.ts); else the session's last
+  const [section, setSection] = useHistoryState<Section>('leveling', 'section', () => ((props.focusLevel ?? null) !== null ? 'stats' : lastSection))
   const [seenNonce, setSeenNonce] = useState(nonce)
   if (nonce !== seenNonce) {
     setSeenNonce(nonce)

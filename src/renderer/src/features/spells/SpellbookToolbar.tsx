@@ -34,6 +34,7 @@ import SpellTierSlider, { tierLabel } from './SpellTierSlider'
 import { SpellClassOffer, SpellClassPicker } from './SpellClassFilter'
 import { EraWarning } from '../../components/EraWarning'
 import { currentEraLabel } from '@shared/eraScope'
+import { ClearFilters } from '../../lib/ClearFilters'
 
 // Re-exported: it moved to the shared control and this module was its home.
 export { tierLabel }
@@ -105,6 +106,7 @@ function FilterRow({
         slotProps={{ htmlInput: { 'data-testid': 'spellbook-search' } }}
         sx={{ minWidth: 200 }}
       />
+      <ClearFilters view="spells" />
       {/* THE GEAR TAB'S CLASS FILTER, WHOLE - `SpellClassFilter`, which the Upgrades tab draws too. */}
       <SpellClassPicker classes={classes} />
       <ChipMultiSelect

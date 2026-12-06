@@ -508,13 +508,12 @@ Laws
   held count, `questCountKey`). Each chip shows only its kind (`shownItemPorts`); the zone panel's "Ports here"
   lists every kind the data holds (any port chip or port filter on), items as cards with Loot links, owned
   first. One pull serves all three chips (`useWorldPorts`).
-- Back from another tab returns to the Maps view it left: `MapsTabs` parks {tab, fromWorld} in
-  `lib/navReturn` on unmount and takes it on a noted Back. A mob page's Back (`MobsView` MobDrill) notes
-  `maps` only (other origins unchanged); Loot, Quests, Factions and Tradeskills already note theirs.
+- Back from another tab returns to the Maps view it left: `MapsTabs` keeps {tab, fromWorld} as the history
+  part `view`, and `MapsView` the zone shown as `zone` (lib/viewHistory.ts; "Back and Forward" below).
 - World is the landing view; every arrival naming a zone goes through ONE arrival,
   `features/maps/zoneArrival.ts` `arriveAtZone` (the zone as a pick, the mob to ring if any, `'map'` parked in
   `mapsSubView.ts`), behind the router's `openMapZone` and `openMapAt`, both anchored ("Back to <tab>",
-  `MapBack.tsx`). Only the nav row and `openWorldMap` land on World. The Zone view always shows "World map";
+  `lib/OriginBack.tsx`). Only the nav row and `openWorldMap` land on World. The Zone view always shows "World map";
   the mouse Back returns to World only after a jump from it, else to the tab the link came from.
 - A step on the map opens the Quests plan with its panel (`openQuestStep` -> `questStepPark.ts`,
   anchored). `useQuestPanel` keeps a panel when the same page is re-arrived under a new trail
@@ -2500,6 +2499,15 @@ Laws
   ("No source data ↗", hover `QUEST_NO_SOURCE_HINT`). The door sits BESIDE the item's ButtonBase, never
   inside (a link in a button is nested interactive content). A plain `target=_blank` link: index.ts's
   window-open handler gives it to the system browser; the app sends the wiki nothing.
+- "View <name> on wiki" (owner 2026-12-05, NPC panel: "lets add view <npc name> on wiki link also"): ONE piece,
+  `questUi.tsx QuestViewOnWiki` (page, optional name, `lead` " · "), draws EVERY text "View on wiki" in the tab
+  (header `quests-wiki`, foot `quests-view-wiki`, guide top `quest-guide-view-wiki`, NPC panel `quests-npc-wiki`
+  under its doors, item panel `quests-item-wiki` under Full item card). The page: `shared/quests/questWikiPage.ts`
+  (`questNpcWikiPage`: `QuestNpcInfo.page` else the name, none with no record or `noPage`; `questItemWikiPage` over
+  `questItemCardName`, the same rule; `questNpcPage` is the step panel's ↗, which keeps linking a page to create).
+  No zone panel link: the renderer holds no zone page list (main's `dropObs/titles.ts` resolves zones from
+  `wikiPages.json`); a name-as-page link is wrong for East Freeport, Cazic Thule (the god), Chardok (two pages).
+  Tests: `tests/questsWikiPage.test.mts`; e2e `quests-crosslinks` (the giver's link).
 - THE PAGE'S CAUTIONS ARE STEP NOTES (owner 2026-12-04, requirements quests.md: "we should show information to the
   person so that they can make educated decisions"). `foldAdvice` (questStepRole.ts) now also: (1) `withOwnTail`: a
   step that LINKS something keeps its words whole (they name the item / NPC) and its line's advice tail joins its
@@ -2618,10 +2626,9 @@ Traps
   page title such as "Embalming Fluid (Item)"); 258 of 319 crafted quest items link; of the 61 left, 57
   are Non-Tradeskill quest combines, 1 names a quest as its skill, 3 are plurals the book spells
   singular ("Muffins", "Tumpy Tonics", "ogre swills"), left unlinked rather than guessed. The book is
-  fetched only once such a panel is open. The panel itself is parked in `lib/navReturn` on unmount
-  (`useQuestPanel.ts`), so Back from any tab (Maps, Mobs, Loot, Tradeskills) finds the quest and its
-  panel; a move inside Tradeskills before Back (its own park replaces the slot) loses the panel, not
-  the quest.
+  fetched only once such a panel is open. The panel itself rides the history entry a link leaves (the part
+  `panel`, `useQuestPanel.ts`; "Back and Forward" below), so Back from any tab (Maps, Mobs, Loot, Tradeskills)
+  finds the quest and its panel, whatever was done in that tab before Back.
 - e2e `page.evaluate` callbacks: no named inner functions or `const f = () =>` inside them; the test
   bundler wraps those in `__name(...)`, which the page does not have (`ReferenceError: __name is not
   defined`). Inline the code.
@@ -3332,6 +3339,83 @@ your orange for red instead for colorblind mode but no idea what the standards a
   hurts red, helps lime, and the Done tick and the quest overlay's tick follow the mark), the Wiki Gaps
   copy lead tints (found / new page / left for you, shown one at a time), the crash page
   (`ErrorBoundary`, drawn outside the theme).
+
+## Back and Forward: each tab put back as it was (2026-12-05, branch `back-restores-state-1205`; requirements/back-navigation.md)
+
+Owner: "i went from a quest to a faction to an item reward and when i pressed back to the factions, my query
+filter was gone and i couldn't remember which faction i was looking at. It should remember when i go back
+where i came from always right?" Cause: a tab is unmounted on every tab switch; the origin stack
+(`navOrigin.ts`) returned to the VIEW only, and `lib/navReturn` (one slot, a few tabs) did not cover Factions.
+
+- THE MECHANISM (one, rule 21): `lib/viewHistory.ts` (pure: `registerViewPart`, `snapshotView`, `arriveWith`,
+  `restoredPart`, `spendPart`) and `lib/useViewHistory.ts` (`useHistoryState`, `useHistoryScroll`,
+  `useRestored`, `useViewPart`). A tab registers PARTS (one line each: `useHistoryState('<view>', '<part>',
+  initial)` in place of `useState`). `appRouting.ts useNavSeam`: `here()` reads every part of the view being
+  left into `NavOrigin.state`; a link pushes it (`historyAfterLink`); Back and Forward step
+  (`historyBack` / `historyForward`) and `arriveWith(entry.view, entry.state)`; a link and a manual tab switch
+  `arriveWith(null, null)`. Each part reads its value in its `useState` initializer and spends it after its
+  first commit, so a remount (a character switch) opens fresh.
+- TWO KINDS OF PART (owner, same day, on keeping searches from the left menu too: "sure, as long as they
+  have a clear or reset button so they don't have to manually do that"):
+  - `useHistoryState` (an open page, an open row, a sub-tab, paging) and `useHistoryScroll`: restored ONLY
+    on Back or Forward. The nav row, a fresh link and a bare opener open them fresh.
+  - `useFilterState` (a search, a switch, a chip, a select): Back or Forward restore that step's value;
+    ANY other arrival opens on the value the tab was last left with (`rememberFilter` on unmount,
+    `lastFilter`), unless the door brought its own (`arrival`: Bazaar's Overview saved search, a
+    Preferences section link). A link with a payload (Factions `openFactions`, Loot, Mobs, the Sky
+    quest) applies it after mount, over the kept filters.
+  - Stored fields (the gear area's `useRemembered(key, sanitize, view)`, the Tradeskills screen) keep
+    their storage for every arrival and ride the entry per Back step; the view argument opts in.
+- LAW: one "Clear filters" button, `lib/ClearFilters.tsx` (`<ClearFilters view="..." />`, the Quests tab's
+  look, a small text button). It shows while any filter of the tab differs from its default
+  (`useResettable` -> `markDirty`, `useSyncExternalStore` on `subscribeDirty`) and resets them all
+  (`resetFilters`). Every tab with a `useFilterState` or a viewed `useRemembered` draws it (Plan excepted:
+  its stored fields are plan inputs); `tests/viewHistoryTabs.test.mts` fails otherwise. Quests and the
+  World map keep their own "Clear filters".
+- LAW: a part is read while the tab is ON SCREEN (as the link, Back or Forward fires), never on unmount
+  (filters are also remembered on unmount, for the next arrival). Values are in memory, any shape; the
+  only reader of a part is the tab that wrote it.
+- LAW: a new piece of tab state is one line (`useHistoryState` / `useFilterState` / `useHistoryScroll`)
+  plus its name in `tests/viewHistoryTabs.test.mts` EXPECTED. `react-hooks/exhaustive-deps` does not
+  know the setter is React's: list it in the deps. An effect that resets a part "on change" must skip
+  the mount (Sky's paging: `pagedFor` ref), or it undoes the restore.
+- Forward: the mouse's forward button (`main/appBack.ts isForwardCommand`, `browser-forward` -> IPC
+  `app:forward` -> preload `onAppForward` -> `appBack.tsx useForwardTarget` / `useForwardFallback`, App:
+  `nav.forward`). Alt+Left = Back and Alt+Right = Forward app-wide (owner: "no buttons and ALT+LEFT and
+  ALT+RIGHT sure"): `backTargets.altArrow` (Alt alone; in a text box too, Alt+arrow edits nothing on
+  Windows), one window keydown in `AppBackProvider` running the same registry as the mouse; an
+  app-command of the same step within 300 ms of the key is dropped (`KEY_ECHO_MS`). The Quests tab's own
+  Alt-arrow listener is gone: its Back/Forward targets walk its trail first. A new link ends the trail
+  ahead; a manual tab switch and a native drill (`nav.clear`) clear both. No on-screen Forward button.
+- One "Back to <tab>" button: `lib/OriginBack.tsx` (Factions, Maps, Tradeskills, Pets). Drills with their
+  own Back (Loot item page, mob page, spell page, Quests nav row) keep it and call `nav.back()`.
+- What each tab keeps (F = filter, kept by every door and cleared by the button; the rest Back/Forward):
+  Factions F search and every switch; open factions, scroll. Quests: route, trail, page state, scroll,
+  panel (its filters are its own storage, own Clear filters). Gear area: stored forms per Back step (Gear,
+  Wish list, Exaltations, Plan, Character), Gear's table scroll; Exaltations F owned / hide charged.
+  Mobs F search; mob page. Loot F search, Quest items only, Inventory only; item page, ledger scroll.
+  Spellbook F form, tier; scroll. Spell page: its spell. Spell sets F search. Tradeskills: the screen
+  (open workbench, planner, plan, the workbench's search and pick) and the table or planner scroll. Maps:
+  view, zone. Pets F search, slot. Collections F filter, search; chapter, scroll. Achievements F search,
+  Checked only; open rows, scroll. Unlocks: focused row, scroll. Combat: direction, Dashboard/Timeline,
+  unparsed, zone-session pick, paging, the card's tab. Leveling F both searches, type, scoped; section,
+  level, the readout's sorts/tab/slider, AA ledger rows. Plane of Sky F search, hide no-items, favorites;
+  tab, paging. Raid Targets F search, defeated only, show hidden; by loadout. Timers F search, scope.
+  Bazaar F controls; sort, picked item. Gaps: open row, folded groups. AA F scope, search, level cap;
+  sub-tab, open row, summary sort. Buffs F search; conflicts fold. Macros F library search, tags; open
+  macro, button spot. Alerts F search. Preferences F search.
+- Nothing to restore (no part): Overview (cards, order and settings are stored; the rest are dialogs),
+  Void motes (no view state; its choices are stored), Best in slot (the board is stored; only transient
+  edits), Skills (no view state), Spell upgrades (no view state; picks stored), Overlays page.
+- Tests: `tests/viewHistory.test.mts` (hand-over rules, the owner's walk and a re-entering chain through the
+  router's own steps), `tests/navOriginStack.test.mts` (trail ahead), `tests/mouseBack.test.mts`
+  (`browser-forward`), `tests/viewHistoryTabs.test.mts` (every tab's parts; no dead restore; navReturn gone).
+  e2e `tests/e2e/quests-crosslinks.e2e.mts` `stepOwnerWalk` (quest -> faction link -> own search -> open a
+  faction with an item reward -> item -> Back: search and open faction back; mouse Forward: the item; mouse
+  Back; Back to the quest), `stepKeysAndKeptFilters` (Alt+Right, Alt+Left, the left menu keeps the search,
+  Clear filters empties it and hides) and `stepMobsRoundTrip`. `tests/e2e/mouseButtons.mts` presses either
+  mouse button. Unit: filters remembered, reset and dirty, `sameValue` (`viewHistory.test.mts`),
+  `altArrow` (`mouseBack.test.mts`), every filter tab draws the button (`viewHistoryTabs.test.mts`).
 
 ## Open items with no feature area yet
 
@@ -4545,11 +4629,10 @@ only: no engine, parser, protocol, network or dependency change.
   (`eq.tradeskills.skill`, absent is Home) and Hide trivial (`eq.tradeskills.hideTrivial`) in
   localStorage; the search and the picked recipe in sessionStorage (`eq.tradeskills.bench`),
   for the open workbench only, with `linked` when a link from another tab chose the pick. The
-  table's scroll position rides `lib/navReturn` (parked on unmount, taken on mount after a Back).
+  table's scroll position rides the history entry (the part `return`, "Back and Forward" below).
 - Back: `openLoot(item)` and `openMob(...)` are anchored links, so their Back returns to the
-  Tradeskills view, which reopens the workbench and the picked recipe from storage. Only the
-  Loot page's Back calls `noteBack`, so the exact scroll position is restored after Loot and the
-  table opens on the picked recipe after Mobs. Since 2026-12-04 a zone link (`openMapZone`) is anchored too:
+  Tradeskills view, which reopens the workbench and the picked recipe from storage, and the table
+  at the scroll position it was left at (every Back and Forward, since 2026-12-05). Since 2026-12-04 a zone link (`openMapZone`) is anchored too:
   Maps shows "Back to Tradeskills", like a merchant's "Show on map" (`openMapAt`, slice 4 below).
 - e2e: `tests/e2e/tradeskills.e2e.mts`. Its claims are properties of what is on screen (the line
   marked next is the first above the level), never a name or count from the wiki data.
@@ -4584,14 +4667,10 @@ only: no engine, parser, protocol, network or dependency change.
   - A linked pick stays in the panel when the table does not list it (Hide trivial, the era
     toggle): `benchRecipe`, with `unlistedText` under the recipe's name. Picking a line or typing
     a search clears `linked`. `BookIndex.byId` holds every recipe, era-hidden included.
-  - Back: the header's `BackToOrigin` ("Back to <tab>", `tradeskills-back`) shows while an origin
-    is parked; it is also the mouse Back's target (`useBackTarget`) and calls `noteBack`, so a
-    mob page that sent the reader here comes back as that page. LootView now parks its open item
-    page too (`parkReturn('loot', ...)`), so Back to Loot lands on that item; only this Back
-    notes `loot`, so every other arrival at Loot is unchanged.
-    TRAP: `lib/navReturn` is ONE slot. The recipe table parks on unmount, so going Home or to
-    another workbench after a link in overwrites what Mobs or Loot parked, and Back then lands
-    on their list.
+  - Back: the shared `lib/OriginBack.tsx` ("Back to <tab>", `tradeskills-back`) shows while an
+    origin is parked; it is also the mouse Back's target (`useBackTarget`). The tab it returns to
+    comes back as it was left (a mob page, the Loot item page): the history entry carries it
+    ("Back and Forward" below). The one-slot `lib/navReturn` and its trap are gone (2026-12-05).
   - Which tradeskill an item is made by, for a row that has no recipe in hand:
     `ItemMarks.madeBy` (`shared/itemKnowledge.marksOf`: the tradeskills of the item's own
     `craftedBy`, absent when none). `marks.tradeskills` also holds what the item is an ingredient
@@ -4638,9 +4717,9 @@ only: no engine, parser, protocol, network or dependency change.
     guides. The tab is in the workbench's session memory (`BenchMemory.tab`); a link in and a
     history row both open Recipes. The mockup's one page of panels is not built as drawn (owner:
     the workbench must not be one long scroll).
-  - TRAP: `RecipeTable` parks the one `lib/navReturn` slot on unmount. A tab change unmounts it,
-    so `parkOnLeave` (Workbench's `awayFromRecipes` ref) tells it not to park then, and
-    `restoreTop` is dropped on the first tab change.
+  - `RecipeTable` registers its place as the history part `return` while it is on screen (read as a link
+    leaves, never on unmount), so a change of workbench tab needs no guard; `restoreTop` is dropped on
+    the first tab change.
   - Facts for every line: `benchFacts.ts` (`BenchFacts`: index, held, eraOnly, `craft`, `money`,
     `guides`), one context for the recipe panel and the guide panel.
   - Guides on the wire: `ipc/tradeskills.ts` imports `data/tradeskillGuides.json` (the one new
@@ -4711,8 +4790,8 @@ only: no engine, parser, protocol, network or dependency change.
   - Memory (`plannerMemory.ts`, parse and transitions in `shared/tradeskillPlanMemory.ts`):
     `eq.tradeskills.plan` in localStorage = item key, picked recipe id, count, keys marked "get it
     instead"; the search text in sessionStorage (`eq.tradeskills.planSearch`). Another item keeps
-    the count and drops the rest. The scroll position rides `lib/navReturn` as `PlanReturn`
-    (`{ planner: true, scrollTop }`): same one slot as the recipe table, same trap.
+    the count and drops the rest. The scroll position rides the history entry as `PlanReturn`
+    (`{ planner: true, scrollTop }`), the part `return` the recipe table also writes (one is on screen at a time).
   - Doors: `TradeskillDoors` gained `onOpenMapAt` (the router's) and `onPlanRecipe` (the section's
     own, added in `TradeskillsView`, so `Workbench.tsx` threads nothing). `RecipePanel` draws "Plan
     this item" from it and exports `WhereCell`, which the planner's tree and gather list reuse.
@@ -4749,7 +4828,7 @@ only: no engine, parser, protocol, network or dependency change.
     the ask in a state initializer (the view remounts on arrival), waits for `data.zone` to match
     and the host to have a size (`useSearchJump`'s rule), then `pane.reveal()` (sidebar open for
     this visit, `eq.maps.pane` untouched: pins draw only while it is open) and `pane.select(row)`.
-    `MapBack.tsx` draws "Back to <tab>" only while an origin is parked, which only `openMapAt` does.
+    `lib/OriginBack.tsx` draws "Back to <tab>" only while an origin is parked.
     `MapsView` takes `nav` (one changed line in `App.tsx`).
   - When "Show on map" is drawn: `mapFocus.pinTarget(entry, statedZone, eraOnly)` asks `mobRows`
     itself, so it is the Maps tab's own answer (in the zone, in era under `eq.maps.travelEra`, one
@@ -5111,8 +5190,8 @@ only: no engine, parser, protocol, network or dependency change.
   - The door into the Factions tab is new: `appRouting.openFactions(name?)` (`factionFocus`,
     `factionNonce`, `clearFactionFocus`; a `FocusSlot`, anchored when a name rides along),
     published by `lib/factionLink.tsx` through `lib/appLinks.tsx`. `useFactionsController`
-    `useFocusArrival` calls `reveal(name)` and retires the ask; `FactionBack.tsx` is the Back
-    (`MapBack.tsx`'s arrangement). The link asks for the dump's spelling when the dump lists the
+    `useFocusArrival` calls `reveal(name)` and retires the ask; `lib/OriginBack.tsx` is the Back
+    (the one button Factions, Maps, Tradeskills and Pets share). The link asks for the dump's spelling when the dump lists the
     faction (`FactionChange.openAs`): the tab's search is a substring match on the dump's names,
     and a wiki spelling of a faction can differ from the dump's. Not checked against a real dump.
   - Back from Factions lands on the route again: the open workbench, the route tab, the goal and

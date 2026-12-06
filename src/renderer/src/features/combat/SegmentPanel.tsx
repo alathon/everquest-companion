@@ -10,7 +10,7 @@
 // the Overview card renders too — this file is the panel's chrome (header, crumb, scroll box,
 // scope/dimension resolution) and the mob-drill arm that only this surface has.
 
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Box, Paper, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { TargetSkillBars } from './CombatDashboard'
 import { DefensePanel } from './DefensePanel'
@@ -30,6 +30,7 @@ import { useShowSelfName } from './useSelfMeterName'
 import type { CharacterSnap } from '@shared/types'
 import { formatDrillText, formatSegmentText, formatTargetText } from './copyText'
 import { formatNum as fmt } from '../../lib/formatRate'
+import { useHistoryState } from '../../lib/useViewHistory'
 import type { HealingView, SegmentView, SourceView, TimelineView } from '@shared/combat'
 import type { HealHeadline } from '@shared/healHeadline'
 import type { ProcSkillTag } from '@shared/procAnalytics'
@@ -356,7 +357,8 @@ export function SegmentBody({
   // A persisted tab would contradict that ruling the first time anyone left it on Mitigation.
   // (The things around here that DO persist — the drill, the chart's hidden lines, Fight/Overall —
   // persist because they are answers a user would have to re-derive; a tab is one click.)
-  const [tab, setTab] = useState<MeterTab>('damage')
+  // Opens on Damage breakdown (the ruling above); only a Back to the tab puts back the one left (lib/viewHistory.ts).
+  const [tab, setTab] = useHistoryState<MeterTab>('combat', 'segmentTab', 'damage')
   const dim = scopedDimension(seg, mode, scope, roster)
   const [petLayout] = usePetLayout()
   // Show the self row as the tailed character's own name — `Primitive (You)` — when the user

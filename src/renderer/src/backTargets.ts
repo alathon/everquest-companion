@@ -56,3 +56,16 @@ export function runBack(stack: readonly BackTarget[], fallback: () => boolean): 
   }
   return fallback()
 }
+
+/** Which way a press goes: the mouse's two buttons, or Alt+Left / Alt+Right. */
+export type BackDirection = 'back' | 'forward'
+
+/**
+ * ALT+LEFT IS BACK, ALT+RIGHT IS FORWARD, app-wide (owner, 2026-12-05: "no buttons and ALT+LEFT and
+ * ALT+RIGHT sure"), the same walk as the mouse's buttons. Alt with no other modifier only, and in a
+ * text box too: Alt+arrow edits nothing on Windows (Ctrl+arrow moves by word, Shift selects).
+ */
+export function altArrow(e: Pick<KeyboardEvent, 'altKey' | 'ctrlKey' | 'metaKey' | 'shiftKey' | 'key'>): BackDirection | null {
+  if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return null
+  return e.key === 'ArrowLeft' ? 'back' : e.key === 'ArrowRight' ? 'forward' : null
+}

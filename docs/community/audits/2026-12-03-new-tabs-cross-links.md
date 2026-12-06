@@ -19,8 +19,8 @@ Size of a fix: S (an hour or less), M (half a day), L (more).
   no Back) or `openMapZoneBack` (Quests, with Back). A spot: `openMapAt` (rings a mob's pin).
 - Faction: `FactionLink` (`lib/factionLink.tsx`). Spell: `lib/spellLink.tsx`. Recipe: `lib/tradeskillLink.tsx`.
   Quest page: `useQuestPageLink` (`lib/questPageLink.tsx`). All four are contexts from `lib/appLinks.tsx`.
-- Back: `appRouting.ts` parks the view a link left; the receiver draws "Back to <tab>"; `lib/navReturn.ts`
-  lets a view reopen its drill. The Quests tab keeps its own trail, page state and scroll for the session
+- Back: `appRouting.ts` parks the view a link left, with the view's state (lib/viewHistory.ts since
+  2026-12-05; was `lib/navReturn.ts`); the receiver draws "Back to <tab>". The Quests tab keeps its own trail, page state and scroll for the session
   (`useQuestTabState.ts`).
 
 ## A. Out of the new pages
@@ -72,7 +72,7 @@ Size of a fix: S (an hour or less), M (half a day), L (more).
 | C1 | Quests -> Factions (a faction) -> Back | works (e2e) | same quest page |
 | C2 | Quests -> Maps (Start card Map) -> Back | works (e2e) | same quest page |
 | C3 | Quests -> Mobs (NPC panel) -> Back | works (e2e) | same quest page; scroll and page state from the session (code) |
-| C4 | Quests side panel across that round trip | missing from Mobs and Loot, works by code from Maps and Tradeskills | Another lane parks the panel (useQuestPanel.ts). From Mobs it comes back closed (e2e, round 2); Loot parks its drill in the same slot, so likely the same (code): the Mobs Back notes no return, and Mobs parks its own page in the one return slot as it leaves, which replaces the panel. Fix: the Mobs Back calls `noteBack`, and `lib/navReturn.ts` keeps one slot per view. S to M; it changes navReturn, so not tonight |
+| C4 | Quests side panel across that round trip | fixed (2026-12-05, `back-restores-state-1205`: the panel rides the history entry, lib/viewHistory.ts; navReturn removed). Was: missing from Mobs and Loot, works by code from Maps and Tradeskills | Another lane parks the panel (useQuestPanel.ts). From Mobs it comes back closed (e2e, round 2); Loot parks its drill in the same slot, so likely the same (code): the Mobs Back notes no return, and Mobs parks its own page in the one return slot as it leaves, which replaces the panel. Fix: the Mobs Back calls `noteBack`, and `lib/navReturn.ts` keeps one slot per view. S to M; it changes navReturn, so not tonight |
 | C5 | Mobs page -> Quests (quest chip) -> Back to Mobs | works (e2e) | same mob page |
 | C6 | Factions -> Quests (quest row) -> Back to Factions | works (code) | same machinery as C5 |
 | C7 | Loot drill-down -> Quests -> Back to Loot | works (code) | Loot reopens its drill |
@@ -110,7 +110,7 @@ C4, D1, E7, E11), 2 n/a (A10, B11). None wrong. A11 now works (another lane buil
 ## Left, ranked by how much a player feels it
 
 1. E7 What's new names neither tab (the release commit writes it).
-2. C4 the Quests side panel comes back closed after Mobs or Loot (navReturn keeps one slot).
+2. C4 fixed 2026-12-05 (the panel rides the history entry, lib/viewHistory.ts).
 3. A5 a /loc is text (the NPC panel's "Show on map" rings the NPC's pin since 2026-12-04).
 4. B10 Recommended's quest witness has no door into Quests (`QuestSource` keeps no page).
 5. D1 / A17 epic pieces: neither tab says the other has them (owner).

@@ -334,9 +334,9 @@ export default function PlanView({ onOpenLoot, onOpenMapZone, onOpenMob }: PlanV
   const ownership = useGearOwnership()
   const wishes = usePlanWishes()
   const [eraOnly, setEraOnly] = useEraOnly()
-  const [role, setRole] = useRemembered<GearRole>('eq.plan.role', sanitizePlanRole)
-  const [reach, setReach] = useRemembered<PlanReach>('eq.plan.reach', sanitizePlanReach)
-  const [survival, setSurvival] = useRemembered('eq.plan.survivability', sanitizePlanSurvivability)
+  const [role, setRole] = useRemembered<GearRole>('eq.plan.role', sanitizePlanRole, 'plan')
+  const [reach, setReach] = useRemembered<PlanReach>('eq.plan.reach', sanitizePlanReach, 'plan')
+  const [survival, setSurvival] = useRemembered('eq.plan.survivability', sanitizePlanSurvivability, 'plan')
   const survivability = survival.dial
   const setSurvivability = useCallback((dial: number) => setSurvival({ dial }), [setSurvival])
   // The progression snapshot supplies the LOG clock the level statement's age is measured against

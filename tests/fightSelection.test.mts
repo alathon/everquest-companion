@@ -158,7 +158,8 @@ test('the zone-session selectors are untouched: local state, and no global write
   }
   for (const [who, text] of Object.entries(surfaces)) {
     // Each of these files serves BOTH scopes, and the zone half must stay ordinary local state.
-    assert.match(text, /useState<string>\('zone'\)/, `${who} moved the zone selection out of local state`)
+    // (the Combat tab's rides its own history entry too, lib/viewHistory.ts: still this window's local state)
+    assert.match(text, /useState<string>\('zone'\)|useHistoryState<string>\('combat', 'zoneSelection', 'zone'\)/, `${who} moved the zone selection out of local state`)
     // …and the write path is a branch, never unconditional: `selectFight` may only be reached
     // when the surface is fight-scoped.
     assert.match(text, /if \((isFight|scope === 'fight')\) selectFight\(/, `${who} writes the global unconditionally`)

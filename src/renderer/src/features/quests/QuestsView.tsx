@@ -15,8 +15,7 @@ import type { TradeskillItemDoor } from '@shared/tradeskillItemDoor'
 import { readQuestGraphState, toggledOpen } from '@shared/quests/questGraphView'
 import { ticksFull } from '@shared/quests/questProgressStore'
 import type { NavBack } from '../../appRouting'
-import { useBackTarget } from '../../appBack'
-import { noteBack } from '../../lib/navReturn'
+import { useBackTarget, useForwardTarget } from '../../appBack'
 import type { MobTarget } from '../mobs/mobTarget'
 import type { MapFocus } from '../maps/mapFocus'
 import { ItemDrillDown } from '../mobs/MobDropRow'
@@ -119,27 +118,18 @@ function useStepArrival(arrive: QuestTabState['arrive'], route: QuestTabState['n
   }, [route, setPanel])
 }
 
-/** Alt+Left / Alt+Right walk the trail; the mouse's Back button walks it too, then leaves for the origin. */
-function useQuestKeys(tab: QuestTabState, originBack: () => boolean): void {
+/** The mouse's Back and Forward buttons, and Alt+Left / Alt+Right (app-wide, appBack.tsx), walk the
+ *  tab's own trail first, then the app's history. */
+function useQuestKeys(tab: QuestTabState, originBack: () => boolean, appForward: () => boolean): void {
   const { back, forward, go } = tab
   const onList = tab.nav.route.kind === 'browse'
-  useEffect(() => {
-    if (onList) return
-    const onKey = (e: KeyboardEvent): void => {
-      if (!e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return
-      e.preventDefault()
-      if (e.key === 'ArrowLeft') back()
-      else forward()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onList, back, forward])
   useBackTarget(() => {
     if (back() || originBack()) return true
     if (onList) return false
     go(BROWSE)
     return true
   })
+  useForwardTarget(() => forward() || appForward())
 }
 
 function Loading({ error }: { error?: string }): JSX.Element {
@@ -245,15 +235,12 @@ export default function QuestsView(props: QuestsViewProps): JSX.Element {
   const [fullItem, setFullItem] = useState<string | null>(null)
   const links = useQuestLinks(props, tab, setPanel)
   const appNav = props.nav
-  const originBack = useCallback((): boolean => {
-    const origin = appNav?.origin ?? null
-    if (origin === null || appNav?.back() !== true) return false
-    noteBack(origin.view)
-    return true
-  }, [appNav])
+  // The tab it returns to comes back as it was left: the history entry carries it (lib/viewHistory.ts).
+  const originBack = useCallback((): boolean => (appNav?.origin ?? null) !== null && appNav?.back() === true, [appNav])
+  const appForward = useCallback((): boolean => appNav?.forward() === true, [appNav])
   useArrival(props, tab.arrive)
   useStepArrival(tab.arrive, tab.nav.route, setPanel)
-  useQuestKeys(tab, originBack)
+  useQuestKeys(tab, originBack, appForward)
   const closePanel = useCallback(() => setPanel(null), [setPanel])
   const rg = useRouteGraph(tab.nav.route, data, prog, tab.pageState)
   const openNode = useCallback((key: string) => setPanel({ kind: 'node', name: key }), [setPanel])

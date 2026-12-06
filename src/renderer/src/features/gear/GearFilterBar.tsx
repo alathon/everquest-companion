@@ -64,6 +64,7 @@ import { gearZoneLabel, zoneOptionsWith } from './gearZones'
 import type { GearControl } from './gearPrefs'
 import type { GearClasses } from './gearData'
 import { EraWarning } from '../../components/EraWarning'
+import { ClearFilters } from '../../lib/ClearFilters'
 
 /** The effect select's options, in the donor vocabulary plus the two a socket cannot express. */
 const EFFECT_OPTIONS: { value: EffectFilter; label: string }[] = [
@@ -203,6 +204,7 @@ function IdentityRow({ filters, setFilters, text, setText, classes, visible, has
         placeholder="name, zone, mob, ac>=20"
         sx={{ minWidth: 150, flexShrink: 1 }}
       />
+      <ClearFilters view="gear" />
 
       <SelectRow filters={filters} setFilters={setFilters} visible={visible} />
 

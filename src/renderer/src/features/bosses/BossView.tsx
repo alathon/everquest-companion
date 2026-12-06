@@ -32,6 +32,8 @@ import { defeatedThisWeek, everDefeated, filterRoster } from './rosterFilter'
 import { useHiddenRoster } from './useHiddenTargets'
 import type { MobTarget } from '../mobs/mobTarget'
 import Confetti from '../../lib/Confetti'
+import { useFilterState, useHistoryState } from '../../lib/useViewHistory'
+import { ClearFilters } from '../../lib/ClearFilters'
 
 /**
  * ERA TABS (Malkil, relayed by the owner 2026-12-03: "Raid Targets should be tabbed in preparation
@@ -171,6 +173,7 @@ function BossToolbar({
         onChange={(e) => onQueryChange(e.target.value)}
         sx={{ minWidth: 200 }}
       />
+      <ClearFilters view="bosses" />
       <FormControlLabel
         control={
           <Switch
@@ -255,11 +258,12 @@ function weekManualClear(
  */
 export default function BossView({ onOpenMob }: { onOpenMob: (t: MobTarget) => void }): JSX.Element {
   const [mode, setMode] = useState<Mode>(loadMode)
-  const [query, setQuery] = useState('')
-  const [defeatedOnly, setDefeatedOnly] = useState(false)
+  // The search and the unstored switches ride the history entry a link leaves (lib/viewHistory.ts).
+  const [query, setQuery] = useFilterState('bosses', 'query', '')
+  const [defeatedOnly, setDefeatedOnly] = useFilterState('bosses', 'defeatedOnly', false)
   // Sectioning: progression category (the default — it is what the roster is for) or the class
   // loadout you were running. A DISPLAY choice; nothing about the kills themselves changes.
-  const [byLoadout, setByLoadout] = useState(false)
+  const [byLoadout, setByLoadout] = useHistoryState('bosses', 'byLoadout', false)
   const [density, setDensity] = useState<Density>(
     () => (localStorage.getItem(DENSITY_KEY) as Density) || 'compact'
   )
