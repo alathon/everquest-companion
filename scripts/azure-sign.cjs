@@ -1,12 +1,17 @@
-// azure-sign.cjs — electron-builder `win.sign` hook: Azure Artifact Signing with
+// azure-sign.cjs — electron-builder `win.signtoolOptions.sign` hook: Azure Artifact Signing with
 // paths handed over as REAL ARGUMENTS (execFileSync array + pwsh -File parameter),
 // so a product name with spaces ("EQ Legends Companion.exe") signs correctly. See
 // azure-sign.ps1's header for why the built-in azureSignOptions path cannot do this.
 //
-// SELF-SKIPPING: without AZURE_SIGNING_ENDPOINT in the environment this is a no-op,
-// so local `npm run dist` builds stay unsigned with zero configuration — only CI
-// (which injects the AZURE_* secrets) produces signed binaries. The hook is wired
-// permanently in electron-builder.yml; the env is the switch.
+// SELF-SKIPPING: without AZURE_SIGNING_ENDPOINT in the environment (absent, or the empty
+// string GitHub passes for a secret that does not exist) this is a no-op, so local
+// `npm run dist` builds stay unsigned with zero configuration — only the release workflow,
+// once the owner has added the six AZURE_* secrets, produces signed binaries. The hook is
+// wired permanently in electron-builder.yml; the env is the switch.
+//
+// WHAT REACHES IT (electron-builder.yml `win`, since 2026-12-05): the installer, the
+// uninstaller, the app exe, engined.exe, elevate.exe, and every .dll and .node the app ships,
+// once each (`signingHashAlgorithms: [sha256]`).
 //
 // COMMONJS BY CONTRACT (hence the two `no-require-imports` exemptions below, not a ratchet
 // entry): electron-builder resolves `win.sign` with `require()` against this exact path, so

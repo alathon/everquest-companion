@@ -34,6 +34,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | catch_all.md | Early mixed asks (installer prompt, scraper fixes, lag sweeps) | - |
 | coin-and-deaths.md | Leveling range stats: coin and deaths | `leveling` |
 | collections.md | Collections tab (built from the client's files; in-collection marks wait on 2026-12-08) | `collections` |
+| code-signing.md | Signing the installer and what it ships (Azure Artifact Signing; the release workflow signs once the owner's secrets exist) | - (build, `.github/workflows/community-release.yml`) |
 | colorblind-mode.md | Colorblind-friendly colours: the Preferences > Appearance switch, the good / bad palette swap | `preferences`, - (`theme`, `shared/goodBad.ts`) |
 | pets.md | Pets tab (Pet Den): pet gear from your own storage, `/pet inventory check` | `pets` |
 | combat-procs.md | Proc counting on the Combat tab (procs list, PPM) | `combat` |
