@@ -334,6 +334,8 @@ export interface QuestEvidenceInput {
   inventory?: QuestInventoryExport
   /** the engine's `questReads` rows: each time the log showed a read item's text (shared/questReads.ts) */
   reads?: QuestEvidence['reads']
+  /** the engine's `npcTalk` rows: each NPC line that answered the player's say (shared/npcTalk.ts) */
+  talks?: QuestEvidence['talks']
 }
 
 export function buildQuestEvidence(x: QuestEvidenceInput): QuestEvidence {
@@ -348,6 +350,7 @@ export function buildQuestEvidence(x: QuestEvidenceInput): QuestEvidence {
     ...(x.cons === undefined ? {} : { cons: x.cons }),
     ...(x.kills === undefined ? {} : { kills: x.kills }),
     ...(x.inventory === undefined ? {} : { inventory: x.inventory }),
-    ...(x.reads === undefined ? {} : { reads: x.reads })
+    ...(x.reads === undefined ? {} : { reads: x.reads }),
+    ...(x.talks === undefined ? {} : { talks: x.talks })
   }
 }
