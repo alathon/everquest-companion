@@ -2222,6 +2222,7 @@
 "Mancatcher Crown": {"sources":[{"kind":"purchased","from":"Weaponsmith Grugl","zone":"East Cabilis","loc":{"y":-432,"x":-33},"outOfEra":true}],"flags":["Lore Item"]},
 "Mandala sketch": {"sources":[{"kind":"groundSpawn","detail":"Ground Spawn"}],"flags":["Lore Item","No Drop"]},
 "Mane Attraction": {"sources":[{"kind":"questReward","from":"Rain Caller Quest"}],"flags":["Lore Item","No Drop"]},
+"Manifest Elements": {"sources":[],"noPage":true},
 "Manisi Herb": {"sources":[{"kind":"dropped","from":"Grand Herbalist Mak`ha","zone":"Chardok","level":"56","outOfEra":true},{"kind":"dropped","from":"Royal Sarnak Herbalist","zone":"Chardok","level":"51-52","outOfEra":true}],"flags":["Lore Item","No Drop"]},
 "Manticore Mane": {"sources":[{"kind":"dropped","from":"A manticore","zone":"Eastern Wastes","level":"36 - 42","outOfEra":true}]},
 "Mantle Sectional Mold": {"sources":[{"kind":"purchased","from":"Issilyn Ristan","zone":"East Freeport","loc":{"y":72,"x":-214}},{"kind":"purchased","from":"Win Karnam","zone":"Toxxulia Forest","loc":{"y":2247,"x":979}},{"kind":"purchased","from":"Klok Rento","zone":"New Sebilis Expedition","loc":{"y":297,"x":-101}},{"kind":"purchased","from":"Marton Sayer","zone":"Qeynos Hills","loc":{"y":1381,"x":278}},{"kind":"purchased","from":"Merchant Linolyen","zone":"Greater Faydark","loc":{"y":110,"x":345}}],"counts":{"purchased":6}},
