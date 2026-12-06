@@ -44,13 +44,13 @@ test("a plan's needs: each faction and standing once, with the quests asking it,
 
 test('a need already met is not listed: one "and N met" line stands for them (its hover names each)', () => {
   // owner, 2026-12-03: "don't show things we need that we already meet"; 2026-12-05: "lets try it your way"
-  const p = questFactionsPanel([zimel, torrid], details, standings, () => false)
+  const p = questFactionsPanel([zimel, torrid], details, standings, { ignored: () => false })
   assert.deepEqual(p.listed.map((g) => g.gate.faction), ['Dismal Rage'])
   assert.deepEqual(p.met.map((g) => g.gate.faction), ['Deepwater Knights'])
   assert.equal(questMetNeedsLine(p.met.length, p.listed.length), 'and 1 met')
   assert.equal(questMetNeedsLine(2, 0), 'All 2 met')
   assert.equal(questMetNeedsLine(0, 3), '')
   // a standing the dump does not hold is no "met": it stays listed
-  const unknown = questFactionsPanel([zimel], details, {}, () => false)
+  const unknown = questFactionsPanel([zimel], details, {}, { ignored: () => false })
   assert.deepEqual([unknown.listed.length, unknown.met.length], [1, 0])
 })

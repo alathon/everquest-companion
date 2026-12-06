@@ -11,8 +11,8 @@ import type { QuestItemIndex, QuestNpcIndex } from './types'
 export interface TextCtx {
   items: QuestItemIndex
   npcs: QuestNpcIndex
-  /** the player's standing for a gate's faction */
-  standingOf: (faction: string | undefined) => string | undefined
+  /** a gate's player side, "You: Ally" or "Your /con: Dubious": the reading its state came from (questFactionCon.ts) */
+  gateYou: (n: QuestGraphNode) => string
 }
 
 type Lines = [string, string, string]
@@ -108,7 +108,7 @@ const LINES: Record<QuestNodeKind, (n: QuestGraphNode, ctx: TextCtx, kids: reado
   hand: handLines,
   kill: (n, ctx) => [n.npc ? 'Kill ' + n.npc : 'Kill', killName(n, ctx.items), place(n, ctx, true)],
   combine: (n, ctx) => ['Combine' + (n.container ? ' in ' + n.container : ''), nameOf(n, ctx.items), n.zone ?? ''],
-  gate: (n, ctx) => ['Faction', (n.faction ?? 'Standing') + ': ' + (n.standing ?? ''), 'You: ' + (ctx.standingOf(n.faction) ?? '?')],
+  gate: (n, ctx) => ['Faction', (n.faction ?? 'Standing') + ': ' + (n.standing ?? ''), ctx.gateYou(n)],
   quest: (n, ctx) => ['Quest · ' + (n.open ? 'click to fold' : 'click to expand'), n.quest ?? '', n.item ? 'gives ' + shownIn(ctx.items, n.item) : 'do it first'],
   coin: (n) => ['Coin', n.coin ?? '', ''],
   talk: (n, ctx) => ['Talk to ' + (n.npc ?? ''), n.say ? '"' + n.say + '"' : nameOf(n, ctx.items), place(n, ctx, false)],

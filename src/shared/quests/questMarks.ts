@@ -141,8 +141,10 @@ export function needState(standing: string, mine: string | undefined, named: boo
   return have >= need ? 'met' : 'unmet'
 }
 
-/** A gate's need state: its NPC's newest /con decides when there is one (owner, 2026-12-04), else the points' word. */
-export function gateNeedState(gate: Pick<QuestGraphNode, 'standing' | 'faction' | 'evidence'>, mine: string | undefined): QuestNeedState {
+/** A gate's need state: the gate node's own state first (met by its reading, or done by a tick or a finished step:
+ *  questFactionCon.ts, one rule), else its reading: the /con that decided it, else the points' word. */
+export function gateNeedState(gate: Pick<QuestGraphNode, 'standing' | 'faction' | 'evidence'> & Partial<Pick<QuestGraphNode, 'state'>>, mine: string | undefined): QuestNeedState {
+  if (gate.state === 'met' || gate.state === 'done') return 'met'
   const con = gate.evidence?.con
   if (con !== undefined) return questConMeets(con, gate.standing) ? 'met' : 'unmet'
   return needState(gate.standing ?? '', mine, gate.faction !== undefined)

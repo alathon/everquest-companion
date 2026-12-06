@@ -31,7 +31,7 @@ import { questBringSplit, questYieldHave, type QuestBringRow } from './questGrap
 import { questItemShownName } from './questItemCard'
 import { questNodeFinished } from './questLegend'
 import { factionWords, gateNeedState, graphNeeds, needState, questNodeMarks } from './questMarks'
-import { QUEST_FACTION_NOTE, questConLine, questConWord, questGateNpcs, questGateSure, questGateYou, questPointsWords } from './questFactionCon'
+import { QUEST_FACTION_NOTE, questConLine, questConWord, questGateNpcs, questGateSure, questGateYou, questOldConLine, questPointsWords } from './questFactionCon'
 import { standingFor } from './questPageView'
 import { questKidLack, questSpawnFirstLine, questSpawnLacks } from './questReady'
 import { questSpawnsLine } from './questSpawn'
@@ -397,7 +397,9 @@ function cautionOf(n: QuestGraphNode, ctx: QuestFocusCtx): Pick<QuestFocus, 'not
 function factionOf(n: QuestGraphNode, ctx: QuestFocusCtx): Pick<QuestFocus, 'factionNote' | 'cons' | 'raise'> {
   const gates = n.kind === 'gate' ? [n] : n.kids.flatMap((k) => ctx.byKey.get(k) ?? []).filter((k) => k.kind === 'gate')
   if (gates.length === 0 || (n.kind !== 'gate' && questNodeFinished(n.state))) return {}
-  const cons = [...new Set(gates.flatMap((g) => (g.evidence?.con === undefined ? [] : [questConLine(g.evidence.con, g.standing)])))]
+  // the /con that read each gate; a /con set aside because the faction moved since, said as such (questFactionCon.ts)
+  const conOf = (g: QuestGraphNode): string[] => (g.evidence?.con !== undefined ? [questConLine(g.evidence.con, g.standing)] : g.evidence?.oldCon !== undefined ? [questOldConLine(g.evidence.oldCon, g.faction)] : [])
+  const cons = [...new Set(gates.flatMap(conOf))]
   const raise = [...new Set(gates.flatMap((g) => (g.faction !== undefined && gateNeedState(g, standingFor(ctx.standings, g.faction)) !== 'met' ? [g.faction] : [])))]
   return { factionNote: QUEST_FACTION_NOTE, ...(cons.length === 0 ? {} : { cons }), ...(raise.length === 0 ? {} : { raise }) }
 }
