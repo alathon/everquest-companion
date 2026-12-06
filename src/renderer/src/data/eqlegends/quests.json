@@ -758,7 +758,33 @@
           "up": true,
           "amount": 5
         }
-      ]
+      ],
+      "repeatable": true,
+      "repeatStep": {
+        "giver": "Xelha Nevagon",
+        "zone": "East Freeport",
+        "items": [
+          "Bone Chips"
+        ],
+        "count": 4,
+        "factions": [
+          {
+            "name": "Dismal Rage",
+            "up": true,
+            "amount": 5
+          },
+          {
+            "name": "Knights of Truth",
+            "up": false,
+            "amount": -1
+          },
+          {
+            "name": "Opal Dark Briar",
+            "up": true,
+            "amount": 5
+          }
+        ]
+      }
     },
     {
       "name": "Aviak Chicks",
@@ -1236,7 +1262,43 @@
           "up": true,
           "amount": 15
         }
-      ]
+      ],
+      "repeatable": true,
+      "repeatStep": {
+        "giver": "Gehna Solbenya",
+        "zone": "South Qeynos",
+        "items": [
+          "Spectacle"
+        ],
+        "count": 2,
+        "factions": [
+          {
+            "name": "Knights of Thunder",
+            "plain": true,
+            "up": true,
+            "amount": 20
+          },
+          {
+            "name": "Bloodsabers",
+            "plain": true,
+            "up": false,
+            "amount": -20
+          },
+          {
+            "name": "Priests of Life",
+            "plain": true,
+            "up": true,
+            "amount": 15
+          },
+          {
+            "name": "Guards of Qeynos",
+            "plain": true,
+            "up": true,
+            "amount": 15
+          }
+        ],
+        "wholeQuest": true
+      }
     },
     {
       "name": "Bard Epic Quest",
@@ -5605,7 +5667,44 @@
           "up": true,
           "amount": 5
         }
-      ]
+      ],
+      "repeatable": true,
+      "repeatStep": {
+        "giver": "Clurg",
+        "zone": "Oggok",
+        "items": [
+          "Lizard Tail"
+        ],
+        "count": 2,
+        "factions": [
+          {
+            "name": "Clurg",
+            "up": true,
+            "amount": 5
+          },
+          {
+            "name": "Kazon Stormhammer",
+            "up": false,
+            "amount": -5
+          },
+          {
+            "name": "Green Blood Knights",
+            "up": true,
+            "amount": 5
+          },
+          {
+            "name": "Craknek Warriors",
+            "up": true,
+            "amount": 5
+          },
+          {
+            "name": "Oggok Guards",
+            "up": true,
+            "amount": 5
+          }
+        ],
+        "wholeQuest": true
+      }
     },
     {
       "name": "Clurg's Revenge",
@@ -6502,7 +6601,43 @@
           "up": true,
           "amount": 5
         }
-      ]
+      ],
+      "repeatable": true,
+      "repeatStep": {
+        "giver": "Theron Rolius",
+        "zone": "North Freeport",
+        "items": [
+          "Damaged Militia Helm"
+        ],
+        "factions": [
+          {
+            "name": "Knights of Truth",
+            "up": true,
+            "amount": 25
+          },
+          {
+            "name": "Dismal Rage",
+            "up": false,
+            "amount": -3
+          },
+          {
+            "name": "The Freeport Militia",
+            "up": false,
+            "amount": -3
+          },
+          {
+            "name": "Priests of Marr",
+            "up": true,
+            "amount": 5
+          },
+          {
+            "name": "Steel Warriors",
+            "up": true,
+            "amount": 5
+          }
+        ],
+        "wholeQuest": true
+      }
     },
     {
       "name": "Cougarskin Boots Quest",
@@ -12055,7 +12190,44 @@
           "up": true,
           "amount": 5
         }
-      ]
+      ],
+      "repeatable": true,
+      "repeatStep": {
+        "giver": "Lysbith McNaff",
+        "zone": "Halas",
+        "items": [
+          "Gnoll Fang"
+        ],
+        "count": 3,
+        "factions": [
+          {
+            "name": "Wolves of the North",
+            "up": true,
+            "amount": 15
+          },
+          {
+            "name": "Shamen of Justice",
+            "up": true,
+            "amount": 5
+          },
+          {
+            "name": "Merchants of Halas",
+            "up": true,
+            "amount": 5
+          },
+          {
+            "name": "Rogues of the White Rose",
+            "up": true,
+            "amount": 5
+          },
+          {
+            "name": "Steel Warriors",
+            "up": true,
+            "amount": 5
+          }
+        ],
+        "wholeQuest": true
+      }
     },
     {
       "name": "Gnoll Fur",
@@ -12879,7 +13051,8 @@
             "up": true,
             "amount": 5
           }
-        ]
+        ],
+        "wholeQuest": true
       }
     },
     {
@@ -16348,7 +16521,43 @@
           "up": false,
           "amount": -100
         }
-      ]
+      ],
+      "repeatable": true,
+      "repeatStep": {
+        "giver": "Narex T`Vem",
+        "zone": "Neriak Commons",
+        "items": [
+          "Leatherfoot Raider Skullcap (drop)"
+        ],
+        "count": 4,
+        "factions": [
+          {
+            "name": "Indigo Brotherhood",
+            "label": "IndigoBrotherhood",
+            "up": true,
+            "amount": 50
+          },
+          {
+            "name": "Emerald Warriors",
+            "label": "EmeraldWarriors",
+            "up": false,
+            "amount": -7
+          },
+          {
+            "name": "Steel Warriors",
+            "label": "SteelWarriors",
+            "up": false,
+            "amount": -2
+          },
+          {
+            "name": "Primordial Malice",
+            "label": "PrimordialMalice",
+            "up": false,
+            "amount": -100
+          }
+        ],
+        "wholeQuest": true
+      }
     },
     {
       "name": "Handy Shillelagh",
@@ -19516,7 +19725,38 @@
           "up": false
         }
       ],
-      "repeatable": true
+      "repeatable": true,
+      "repeatStep": {
+        "giver": "Royal Guard Lilkus",
+        "zone": "Paineel",
+        "items": [
+          "Kobold Molar"
+        ],
+        "factions": [
+          {
+            "name": "Heretics",
+            "up": true,
+            "amount": 10
+          },
+          {
+            "name": "Deepwater Knights",
+            "up": false
+          },
+          {
+            "name": "Gate Callers",
+            "up": false
+          },
+          {
+            "name": "Craftkeepers",
+            "up": false
+          },
+          {
+            "name": "Crimson Hands",
+            "up": false
+          }
+        ],
+        "wholeQuest": true
+      }
     },
     {
       "name": "Kobold Molars (Good)",
@@ -20472,7 +20712,39 @@
           "up": false,
           "amount": -1
         }
-      ]
+      ],
+      "repeatable": true,
+      "repeatStep": {
+        "giver": "Soonog",
+        "zone": "Oggok",
+        "items": [
+          "Lizard Meat"
+        ],
+        "count": 4,
+        "factions": [
+          {
+            "name": "Green Blood Knights",
+            "up": true,
+            "amount": 5
+          },
+          {
+            "name": "Clurg",
+            "up": true,
+            "amount": 5
+          },
+          {
+            "name": "Storm Guard",
+            "up": false,
+            "amount": -1
+          },
+          {
+            "name": "Shadowknights of Night Keep",
+            "up": false,
+            "amount": -1
+          }
+        ],
+        "wholeQuest": true
+      }
     },
     {
       "name": "Lizard Meat Quest",
@@ -20516,7 +20788,34 @@
           "up": false,
           "amount": -1
         }
-      ]
+      ],
+      "repeatable": true,
+      "repeatStep": {
+        "giver": "Kogna",
+        "zone": "Oggok",
+        "items": [
+          "Lizard Meat"
+        ],
+        "count": 4,
+        "factions": [
+          {
+            "name": "Craknek Warriors",
+            "up": true,
+            "amount": 5
+          },
+          {
+            "name": "Clurg",
+            "up": true,
+            "amount": 5
+          },
+          {
+            "name": "Green Blood Knights",
+            "up": false,
+            "amount": -1
+          }
+        ],
+        "wholeQuest": true
+      }
     },
     {
       "name": "Lizard Tails",
@@ -20554,7 +20853,34 @@
           "up": false,
           "amount": -1
         }
-      ]
+      ],
+      "repeatable": true,
+      "repeatStep": {
+        "giver": "Horgus",
+        "zone": "Oggok",
+        "items": [
+          "Lizard Tail"
+        ],
+        "count": 4,
+        "factions": [
+          {
+            "name": "Craknek Warriors",
+            "up": true,
+            "amount": 10
+          },
+          {
+            "name": "Clurg",
+            "up": true,
+            "amount": 5
+          },
+          {
+            "name": "Green Blood Knights",
+            "up": false,
+            "amount": -1
+          }
+        ],
+        "wholeQuest": true
+      }
     },
     {
       "name": "Lizard Tails No 2",
@@ -20598,7 +20924,39 @@
           "up": false,
           "amount": -1
         }
-      ]
+      ],
+      "repeatable": true,
+      "repeatStep": {
+        "giver": "Grevak",
+        "zone": "Oggok",
+        "items": [
+          "Lizard Tail"
+        ],
+        "count": 4,
+        "factions": [
+          {
+            "name": "Green Blood Knights",
+            "up": true,
+            "amount": 10
+          },
+          {
+            "name": "Clurg",
+            "up": true,
+            "amount": 5
+          },
+          {
+            "name": "Storm Guard",
+            "up": false,
+            "amount": -1
+          },
+          {
+            "name": "Shadowknights of Night Keep",
+            "up": false,
+            "amount": -1
+          }
+        ],
+        "wholeQuest": true
+      }
     },
     {
       "name": "Lodizal Shell Shield Quest",
@@ -24544,7 +24902,39 @@
           "name": "Crushbone Orcs",
           "up": false
         }
-      ]
+      ],
+      "repeatable": true,
+      "repeatStep": {
+        "giver": "Dill Fireshine",
+        "zone": "Kelethin",
+        "items": [
+          "Orc Hatchet"
+        ],
+        "count": 2,
+        "factions": [
+          {
+            "name": "Clerics of Tunare",
+            "up": true
+          },
+          {
+            "name": "Faydarks Champions",
+            "up": true
+          },
+          {
+            "name": "King Tearis Thex",
+            "up": true
+          },
+          {
+            "name": "Soldiers of Tunare",
+            "up": true
+          },
+          {
+            "name": "Crushbone Orcs",
+            "up": false
+          }
+        ],
+        "wholeQuest": true
+      }
     },
     {
       "name": "Orc Pawn Picks",
@@ -24636,7 +25026,39 @@
           "up": false,
           "amount": -1
         }
-      ]
+      ],
+      "repeatable": true,
+      "repeatStep": {
+        "giver": "Guard Valon",
+        "zone": "West Commonlands",
+        "items": [
+          "Orc Pawn Pick"
+        ],
+        "count": 4,
+        "factions": [
+          {
+            "name": "Coalition of Tradefolk Underground",
+            "up": true,
+            "amount": 5
+          },
+          {
+            "name": "Freeport Militia",
+            "up": true,
+            "amount": 5
+          },
+          {
+            "name": "Knights of Truth",
+            "up": false,
+            "amount": -1
+          },
+          {
+            "name": "Priests of Marr",
+            "up": false,
+            "amount": -1
+          }
+        ],
+        "wholeQuest": true
+      }
     },
     {
       "name": "Orc Runner (Felwithe)",
@@ -25794,7 +26216,43 @@
           "up": false,
           "amount": -1
         }
-      ]
+      ],
+      "repeatable": true,
+      "repeatStep": {
+        "giver": "Styria Fearnon",
+        "zone": "Ocean of Tears",
+        "items": [
+          "Pirate's Earring"
+        ],
+        "factions": [
+          {
+            "name": "Faydarks Champions",
+            "up": true,
+            "amount": 5
+          },
+          {
+            "name": "King Tearis Thex",
+            "up": true,
+            "amount": 5
+          },
+          {
+            "name": "Clerics of Tunare",
+            "up": true,
+            "amount": 5
+          },
+          {
+            "name": "Soldiers of Tunare",
+            "up": true,
+            "amount": 5
+          },
+          {
+            "name": "Crushbone Orcs",
+            "up": false,
+            "amount": -1
+          }
+        ],
+        "wholeQuest": true
+      }
     },
     {
       "name": "Pixie Dust (Kelethin Ranger)",
@@ -26503,7 +26961,24 @@
           "label": "Venril Sathir",
           "up": true
         }
-      ]
+      ],
+      "repeatable": true,
+      "repeatStep": {
+        "giver": "Captain Rottgrime",
+        "zone": "The Overthere",
+        "items": [
+          "A Sarnak War Braid"
+        ],
+        "count": 4,
+        "factions": [
+          {
+            "name": "Venril Sathir (Faction)",
+            "label": "Venril Sathir",
+            "up": true
+          }
+        ],
+        "wholeQuest": true
+      }
     },
     {
       "name": "Putrid Skeletons",
@@ -27039,7 +27514,41 @@
           "up": false,
           "amount": -6
         }
-      ]
+      ],
+      "repeatable": true,
+      "repeatStep": {
+        "giver": "Jyle Windshot",
+        "items": [
+          "Small Lantern"
+        ],
+        "factions": [
+          {
+            "name": "Faydarks Champions",
+            "up": true,
+            "amount": 1
+          },
+          {
+            "name": "King Tearis Thex",
+            "up": true,
+            "amount": 1
+          },
+          {
+            "name": "Clerics of Tunare",
+            "up": true,
+            "amount": 1
+          },
+          {
+            "name": "Soldiers of Tunare",
+            "up": true,
+            "amount": 1
+          },
+          {
+            "name": "Crushbone Orcs",
+            "up": false,
+            "amount": -1
+          }
+        ]
+      }
     },
     {
       "name": "Ralgyn's Promise",
@@ -27680,7 +28189,39 @@
           "name": "Craknek Warriors",
           "up": false
         }
-      ]
+      ],
+      "repeatable": true,
+      "repeatStep": {
+        "giver": "Beno Targnarle",
+        "zone": "South Kaladim",
+        "items": [
+          "Giant Rat Pelt"
+        ],
+        "count": 4,
+        "factions": [
+          {
+            "name": "Storm Guard",
+            "up": true
+          },
+          {
+            "name": "Kazon Stormhammer",
+            "up": true
+          },
+          {
+            "name": "Miners Guild 249",
+            "up": true
+          },
+          {
+            "name": "Merchants of Kaladim",
+            "up": true
+          },
+          {
+            "name": "Craknek Warriors",
+            "up": false
+          }
+        ],
+        "wholeQuest": true
+      }
     },
     {
       "name": "Rat Shaped Rings",
@@ -29532,7 +30073,39 @@
           "name": "Swift Tails",
           "up": true
         }
-      ]
+      ],
+      "repeatable": true,
+      "repeatStep": {
+        "giver": "Warlord Geot",
+        "zone": "Lake of Ill Omen",
+        "items": [
+          "Sarnak Hatchling Brain"
+        ],
+        "count": 4,
+        "factions": [
+          {
+            "name": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "name": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "name": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "name": "Crusaders Of Greenmist",
+            "up": true
+          },
+          {
+            "name": "Swift Tails",
+            "up": true
+          }
+        ],
+        "wholeQuest": true
+      }
     },
     {
       "name": "Saucy Salted Seadragon Steak",
@@ -29815,7 +30388,39 @@
           "name": "Swift Tails",
           "up": true
         }
-      ]
+      ],
+      "repeatable": true,
+      "repeatStep": {
+        "giver": "Warlord Zyzz",
+        "zone": "Field of Bone",
+        "items": [
+          "Scorpion Pincer"
+        ],
+        "count": 4,
+        "factions": [
+          {
+            "name": "Legion of Cabilis",
+            "up": true
+          },
+          {
+            "name": "Cabilis Residents",
+            "up": true
+          },
+          {
+            "name": "Scaled Mystics",
+            "up": true
+          },
+          {
+            "name": "Crusaders Of Greenmist",
+            "up": true
+          },
+          {
+            "name": "Swift Tails",
+            "up": true
+          }
+        ],
+        "wholeQuest": true
+      }
     },
     {
       "name": "Scout Blade",
@@ -29985,7 +30590,44 @@
           "up": false,
           "amount": -1
         }
-      ]
+      ],
+      "repeatable": true,
+      "repeatStep": {
+        "giver": "Sanfyrd Featherhead",
+        "zone": "Ak'Anon",
+        "items": [
+          "scrap metal"
+        ],
+        "count": 4,
+        "factions": [
+          {
+            "name": "King AkAnon",
+            "up": true,
+            "amount": 5
+          },
+          {
+            "name": "Merchants of AkAnon",
+            "up": true,
+            "amount": 5
+          },
+          {
+            "name": "Gem Choppers",
+            "up": true,
+            "amount": 5
+          },
+          {
+            "name": "Dark Reflection",
+            "up": false,
+            "amount": -1
+          },
+          {
+            "name": "Clan Grikbar",
+            "up": false,
+            "amount": -1
+          }
+        ],
+        "wholeQuest": true
+      }
     },
     {
       "name": "Screaming Mace Quest",
@@ -36000,7 +36642,36 @@
           "name": "Merchants of Qeynos",
           "up": true
         }
-      ]
+      ],
+      "repeatable": true,
+      "repeatStep": {
+        "giver": "Tohsan Hallard",
+        "zone": "East Freeport",
+        "items": [
+          "Orc Pawn Pick"
+        ],
+        "count": 4,
+        "factions": [
+          {
+            "name": "Coalition of Tradefolk Ill",
+            "label": "Coalition of Tradefolk Underground/Illegal",
+            "up": true
+          },
+          {
+            "name": "Coalition of Tradefolk",
+            "up": true
+          },
+          {
+            "name": "Knights of Truth",
+            "up": true
+          },
+          {
+            "name": "Merchants of Qeynos",
+            "up": true
+          }
+        ],
+        "wholeQuest": true
+      }
     },
     {
       "name": "The Luck of Allix",

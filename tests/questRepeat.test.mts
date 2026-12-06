@@ -3,8 +3,11 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { parseQuestPage } from '../scripts/sources/questPage'
-import { repeatFields } from '../scripts/sources/questRepeat'
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { parseQuestPage, titleKey } from '../scripts/sources/questPage'
+import { repeatFields, saysManyHandIns } from '../scripts/sources/questRepeat'
 import { buildFactionWorkIndex } from '../src/renderer/src/features/factions/factionQuests'
 import questsJson from '../src/renderer/src/data/eqlegends/quests.json'
 import type { QuestData, QuestEntry } from '../src/shared/types'
@@ -84,7 +87,8 @@ This Quest is very useful for raising [[Bloodsabers]] and several other Evil Qey
     zone: 'Northern Karana',
     items: [],
     coin: '5 gold',
-    factions: [{ name: 'Bloodsabers', up: true, amount: 5 }]
+    factions: [{ name: 'Bloodsabers', up: true, amount: 5 }],
+    wholeQuest: true
   })
 })
 
@@ -219,8 +223,129 @@ test('the real catalog: The Painting is the ale step, first of the marked raises
 
 test('the real catalog marks exactly the pages read by hand', () => {
   const marked = CATALOG.filter((q) => q.repeatable).map((q) => q.page)
-  assert.equal(marked.length, 22)
+  // 22 by the category, field and sentence (2026-11-21), 20 more by the hand-in's own words or the NPC's bounty
+  // (2026-12-05), each read by hand: Assist the Great Xelha's Bone Chips, the Oggok lizard parts, the Kaladim rat
+  // pelts, the Freeport and Highpass orc picks, the Cabilis bounties, Jyle Windshot's lanterns, and so on.
+  assert.equal(marked.length, 42)
   assert.ok(!marked.includes('Bone Chips Quests'), 'a hub of quests')
   assert.ok(!marked.includes('The Icestar Remembers'), 'its repeat attempts lost the reward')
-  assert.deepEqual(CATALOG.filter((q) => q.repeatStep).map((q) => q.page), ["Guard Shilster's Stout", 'The Painting'])
+  for (const once of ['Warrior Pike Quests', 'Bracers of Erollisi Quest', 'Something is Wrrrong', 'This Means Warrr', 'The Torrid Corruptor']) {
+    assert.ok(!marked.includes(once), `${once}: not a repeat`)
+  }
+  assert.deepEqual(
+    CATALOG.filter((q) => q.repeatStep).map((q) => q.page),
+    [
+      'Assist the Great Xelha',
+      'Bandit Spectacles',
+      "Clurg's New Creation",
+      'Corrupt Guards (Paladin Version)',
+      'Gnoll Bounty',
+      "Guard Shilster's Stout",
+      'Halfling Raider Helms',
+      'Kobold Molars (Evil)',
+      'Lizard Meat No 2',
+      'Lizard Meat Quest',
+      'Lizard Tails',
+      'Lizard Tails No 2',
+      'Orc Hatchets',
+      'Orc Picks',
+      'Pirate Earrings',
+      'Protect the Shipyard',
+      'Rain Caller Quest',
+      'Rat Pelts',
+      'Sarnak Hatchling Brains',
+      'Scorpion Pincers',
+      'Scrap Metal Quest',
+      'The Lottery Ticket',
+      'The Painting'
+    ]
+  )
+})
+
+// ---- the hand-in's own words and the NPC's bounty, on the real cached pages (2026-12-05) ----------------------
+
+const CACHE = join(dirname(fileURLToPath(import.meta.url)), '../scripts/sources/cache/quests')
+const PAGE_IDS = new Map((JSON.parse(readFileSync(join(CACHE, 'quest-pages.json'), 'utf8')) as { pageid: number; title: string }[]).map((p) => [p.title, p.pageid]))
+const ITEM_TITLES = new Set(JSON.parse(readFileSync(join(CACHE, 'item-titles.json'), 'utf8')) as string[])
+const cachedIsItem = (t: string): boolean => ITEM_TITLES.has(titleKey(t))
+/** The repeat fields of one cached page, read as the scraper reads it. */
+function cached(title: string): ReturnType<typeof repeatFields> {
+  const id = PAGE_IDS.get(title)
+  assert.ok(id !== undefined, title)
+  const wt = readFileSync(join(CACHE, `page-${String(id)}.wikitext`), 'utf8')
+  return repeatFields(parseQuestPage(title, wt, cachedIsItem), wt, cachedIsItem)
+}
+
+test('Assist the Great Xelha: the Bone Chips hand-in says it repeats, and only that hand-in is the step', () => {
+  // "Give her 4 x [[Bone Chips]]. (Can be stacked and can be multiple turn-ins as long as its in multiples of 4)"
+  assert.deepEqual(cached('Assist the Great Xelha'), {
+    repeatable: true,
+    repeatStep: {
+      giver: 'Xelha Nevagon',
+      zone: 'East Freeport',
+      items: ['Bone Chips'],
+      count: 4,
+      factions: [
+        { name: 'Dismal Rage', up: true, amount: 5 },
+        { name: 'Knights of Truth', up: false, amount: -1 },
+        { name: 'Opal Dark Briar', up: true, amount: 5 }
+      ]
+    }
+  })
+})
+
+test("an NPC's bounty reads the hand-in below it; the page's only receipt makes it the whole quest", () => {
+  // Beno Targnarle: "I shall reward you for every four giant rat pelts returned to me."
+  const rat = cached('Rat Pelts').repeatStep
+  assert.equal(rat?.giver, 'Beno Targnarle')
+  assert.deepEqual(rat?.items, ['Giant Rat Pelt'])
+  assert.equal(rat?.count, 4)
+  assert.equal(rat?.wholeQuest, true)
+  // no speaker between the hand-in and the receipt: the one above ("I've placed a bounty on the gnolls")
+  const gnoll = cached('Gnoll Bounty').repeatStep
+  assert.equal(gnoll?.giver, 'Lysbith McNaff')
+  assert.equal(gnoll?.count, 3, '"stacks in multiples of 3"')
+  // "for each earring": one a turn-in, never the "+780, -5440" of the spot on the hand-in line
+  assert.equal(cached('Pirate Earrings').repeatStep?.count, undefined)
+})
+
+test('a bounty whose hand-in has no receipt of its own, or another item, is no repeat', () => {
+  // Styria Fearnon pays "for each earring", but the page's one receipt is the Bracers of Erollisi hand-in
+  assert.deepEqual(cached('Bracers of Erollisi Quest'), {})
+  // Warlord Geot's "For every four brains" sits in a quest whose next receipt is the Four Sarnak Heads
+  assert.deepEqual(cached('Warrior Pike Quests'), {})
+  // "you cannot hand in multiples of each quest item"
+  assert.deepEqual(cached('This Means Warrr'), {})
+})
+
+test('the hand-in wording, sentence by sentence', () => {
+  for (const yes of [
+    "'''Give her 4 x [[Bone Chips]]. (Can be stacked and can be multiple turn-ins as long as its in multiples of 4)'''",
+    'Hand 4 of them (or a stack of any multiple of 4) to Kogna.',
+    'You can give her stacks in multiples of 3 (i.e. 3, 6, 9, etc.), at a time.',
+    'You can hand in more than one sash, you will get multiple rewards.',
+    "'''Give [[scrap metal]] to Sanfyrd four at a time''' for some experience",
+    'find [[Jyle Windshot]] and keep giving [[Small Lantern]]s to him until he gives you [[A Wooden Heart]]'
+  ]) {
+    assert.ok(saysManyHandIns(yes), yes)
+  }
+  for (const no of [
+    'Give them one at a time; Jyle will eat extras in the same trade.',
+    "you ''must'' use the task system for this quest; you cannot hand in multiples of each quest item.",
+    'Pace yourself. Do a bit at a time.',
+    'Only one shaman can benefit from the Test of Patience at a time.',
+    'Kill him multiple times for the drop.'
+  ]) {
+    assert.ok(!saysManyHandIns(no), no)
+  }
+})
+
+test('the real catalog: Assist the Great Xelha is the first raise of Dismal Rage, ahead of bigger one-time quests', () => {
+  const raise = buildFactionWorkIndex(CATALOG).get('dismal rage')?.raise ?? []
+  assert.equal(raise[0]?.page, 'Assist the Great Xelha')
+  assert.equal(raise[0]?.repeatable, true)
+  assert.equal(raise[0]?.itemCount, 4)
+  assert.deepEqual(raise[0]?.items, ['Bone Chips'])
+  assert.deepEqual(raise[0]?.rewards, [], "Xelha's Sparkler is the silk hand-in's, not the bone chips'")
+  assert.ok(raise.findIndex((r) => r.page === 'The Torrid Corruptor') > 0, 'the +100 one-time quest after it')
 })
