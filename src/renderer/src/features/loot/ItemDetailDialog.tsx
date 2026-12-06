@@ -20,7 +20,7 @@ import type { ItemKnowledge, LootEvent } from '@shared/types'
 import type { ZoneShort } from '@shared/maps'
 import type { Timeslice } from '@shared/timeslice'
 import { isAcquisition } from '@shared/lootDisposition'
-import { chestOnlyNote, rewardChestNote, tallyDroppedBy } from '@shared/droppedBy'
+import { chestOnlyNote, rewardChestNote, stackedItemsNote, tallyDroppedBy } from '@shared/droppedBy'
 import { formatDate } from '../../lib/formatDate'
 import { StatTile } from '../../lib/StatTile'
 import { sourceItemKey } from '../../lib/itemSources'
@@ -275,7 +275,7 @@ function ObservedColumn({
             time and that is fine — an item acquired before this log exists reads 0 looted and 3
             held, which is the true state of affairs and precisely what this page used to hide
             behind a bare "Times looted 0". */}
-        <StatTile size="plain" label="Times looted" value={String(events.length)} />
+        <StatTile size="plain" label="Times looted" value={String(events.length)} sub={stackedItemsNote(events)} />
         {owned !== undefined && owned > 0 && (
           <StatTile
             size="plain"

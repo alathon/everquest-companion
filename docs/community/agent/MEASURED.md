@@ -1081,12 +1081,32 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   mob name spans several mob levels, so medians mislead (they gave x1.18 where the pairs give
   x1.10). Count how often `before / after` lands within 0.0015 of a candidate factor; the true
   factor gets dozens to hundreds of hits, the others single digits.
-- **Reincarnation: +10% XP needed per reincarnation, counted for the whole character.** After
-  reincarnation 1 (2026-11-12): x1.10, 126 exact pairs (next factor 7). After reincarnation 3,
-  with the event boost below divided out: x1.30, 141 exact pairs (next 9). Not +10% per race and
-  class: that would be +40% per reincarnation. Reincarnation 2 is not measurable (3 solo kills
-  with a percent; that climb was grouped). The rule's other halves (base rate for a race and
-  classes never reincarnated, the cap at +300%, AAs exempt) are the FAQ's, not measured.
+- **Reincarnation: +10% XP needed per reincarnation of the loadout's MOST reincarnated race or
+  class** (owner ruling 2026-12-05, after Amonti; `shared/reincarnationPenalty.ts`). Not the
+  character's total: that reading (2026-11-28) fitted the owner's log only because all three of his
+  reincarnations were Warrior/Monk/Shaman (Iksar 1 + 1/1/1, Half Elf 1 + 2/2/2, Iksar 2 + 3/3/3),
+  so the highest count always equalled the total. After reincarnation 1 (2026-11-12): x1.10, 126
+  exact pairs (next factor 7). After reincarnation 3, with the event boost below divided out: x1.30,
+  141 exact pairs (next 9). Not +10% per race and class summed: that would be +40% per reincarnation.
+  Reincarnation 2 is not measurable (3 solo kills with a percent; that climb was grouped).
+- **Malkil's log settles the mixed loadout** (read 2026-12-05, Aug 7 to Dec 5; solo stated kills
+  between two consecutive dings, keyed mob|level|zone against his time before his first
+  reincarnation, `levelingGuideMeasure.measureFactor`). His five: Iksar + Ranger/Bard/Beastlord all
+  1 (Nov 12); Erudite 1 + Ranger 2, Wizard 1, Magician 1 (Nov 18); Erudite 2 + Paladin 1, Druid 1,
+  Beastlord 2 (Nov 24); Froglok 1 + Ranger 3, Wizard 2, Magician 2 (Nov 24); Froglok 2 + Wizard 3,
+  Magician 3, Beastlord 3 (Dec 3). After the 1st: x1.10 (204 pairs, next 8). After the 4th, two
+  climbs to 50: x1.30 (140 pairs, next 1) and x1.30 (206, next 0); both show Ranger archery, the
+  second also Hawk Eye. So the highest count (Ranger 3) sets it: not the character's 4 (x1.40), not
+  the sum, mean or lowest. After the 2nd: x1.20 on 3 pairs only. The other climbs share no mob,
+  level and zone with the reference.
+- **What neither log can tell:** whether the race joins the highest count (in every reincarnation of
+  both players the race's count was at or below a class's), and whether a loadout WITHOUT the
+  character's most reincarnated member pays less (every measured climb carried it: the owner's
+  Nov 25-27 loadouts with Shadow Knight and Cleric or Paladin spells also kick or punch, so likely
+  held Warrior or Monk, and paid one rate;
+  Malkil's nearly always had Ranger). The owner's words, Amonti's and the FAQ ("slowest rate in
+  loadout") say it does. The cap at +300%, AAs exempt, and the stop at the level reincarnated from
+  are the FAQ's and the owner's, not measured.
 - **The four climbs of Nov 25 to 27 paid one rate** (66 to 72 exact pairs at x1.00 between each
   pair of them), so no loadout swap that week reached base rate.
 - **`(with a bonus)` marks an XP event:** `You gain experience (with a bonus)! (N%)` appears only
@@ -1321,3 +1341,23 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   median 20, 21, 20 s); a full pool gives at most about 9% more casts in a first minute; at worst mana
   is worth about 0 to 1% of a pet's damage for the whole pool. So mana stays out of every pet score
   (weight 0, `petScore.ts`), now on the logs as well as the owner's word.
+
+## Loot and coin in a second player's log (2026-12-05, Malkil's live log, Nov 12 to Dec 5, 1,219,032 lines)
+
+- Corpus: `player-logs/malkil/` (git-ignored, the owner's local copy of another player's logs;
+  never commit its lines). Folded with `parity.exe <copy named eqlog_Malkil_oggok.full.txt>
+  --snapshots` (the name needs a `.slice.` part) and through the app with a scratch probe.
+- Loot lines by shape: auto-sold 9,831 (`and sold it for`, 1,177 of them `for free`), dashed
+  `--You have looted ...--` 2,482, currency 1,323, depot 1,151, `to create` 915 (all 915 create the
+  same base name `+N`), Dragon Hoard 3, destroyed 73. The `loot` module held the same counts, row
+  for row; acquisitions sum to 20,191 items with stacks.
+- Coin: corpse coin reads `You receive <coins> from <mob>'s corpse.` (10,422 lines), not the
+  `from the corpse.` form; merchant sales `You receive <coins> from <NPC> for the <item>(s).` (658),
+  `You received <coins> from that item.` (26). The progression coin column matched the log to the
+  copper (97,631.294 pp over 19,760 rows).
+- Neither his log nor the owner's has a group loot line (`<Name> has looted`) or a split coin line
+  (`as your split`): every loot line is the player's own.
+- Kills: 12,131 `You have slain`, 1,174 credited to a bound pet (his warder and his named
+  pets, claimed by `told you, 'Attacking ... Master.'` or `My leader is Malkil.`).
+- Tradeskills (his first archive, Aug 7 to Oct 16): 11,825 combines made, 1,354 failed
+  (`You lacked the skills to fashion <item>.`); the `crafting` module matched per item.

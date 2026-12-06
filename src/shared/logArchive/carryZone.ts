@@ -86,3 +86,47 @@ export function carryZoneIntoKills(
   })
   return { archived: out, live: refiled(live.kills, tier, live.firstZone) }
 }
+
+// ── loot ─────────────────────────────────────────────────────────────────────────────────────────
+//
+// The loot ledger stamps each row with the zone the fold stood in, and a row looted before a log's
+// first zone line has none. A login always prints its zone line, so such rows come only from a log
+// the app cut mid-session (measured 2026-12-05: 61 rows in Malkil's live log, 52 in the owner's).
+// Read as one log, they were in the zone the archive ended in: the stretch's progression's last zone
+// line (`zoneName`), the same zone the progression join gives its kills (mergeProgression.ts).
+// Never the archive's last LOOT row's zone: the player may have zoned after it.
+
+/** One archived stretch's loot and progression, as its segment captured them. */
+export interface LootStretch {
+  loot: unknown
+  progression: unknown
+}
+
+/** The zone a stretch's log ended in: its last zone line, else the one it carried in. */
+function lootEndZone(progression: unknown, carried: string | null): string | null {
+  const last = isProgressionSnap(progression) ? progression.zoneName.at(-1) : undefined
+  return typeof last === 'string' && last !== '' ? last : carried
+}
+
+const zoneless = (row: unknown): boolean => row !== null && typeof row === 'object' && typeof (row as { zone?: unknown }).zone !== 'string'
+
+/** `loot` with each row that names no zone given `zone`; the same array when no row moves. */
+export function lootWithZone(loot: unknown, zone: string | null): unknown {
+  if (zone === null || !Array.isArray(loot) || !loot.some(zoneless)) return loot
+  return loot.map((row: unknown) => (zoneless(row) ? { ...(row as object), zone } : row))
+}
+
+/**
+ * The archived stretches' loot (oldest first), each with its rows from before its first zone line
+ * given the zone the stretches before it ended in, and the zone the newest one ended in, for the
+ * live log's rows (`lootWithZone`). Inputs are not changed.
+ */
+export function carryZoneIntoLoot(archived: readonly LootStretch[]): { archived: unknown[]; endZone: string | null } {
+  let zone: string | null = null
+  const out = archived.map((s) => {
+    const loot = lootWithZone(s.loot, zone)
+    zone = lootEndZone(s.progression, zone)
+    return loot
+  })
+  return { archived: out, endZone: zone }
+}

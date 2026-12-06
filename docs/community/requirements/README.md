@@ -34,6 +34,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | buff-durations.md | Buffs tab: durations table | `buffs` |
 | buff-tracking.md | Buffs tab and timer windows: which landings are drawn (whose casts, unknown sources) | `buffs` |
 | catch_all.md | Early mixed asks (installer prompt, scraper fixes, lag sweeps) | - |
+| class-detection.md | The character's classes (loadout) the app works out from the log: /who rows, casts, stances, skill-ups; what is not evidence | - (engine `combo` module) |
 | coin-and-deaths.md | Leveling range stats: coin and deaths | `leveling` |
 | collections.md | Collections tab (built from the client's files; in-collection marks wait on 2026-12-08) | `collections` |
 | code-signing.md | Signing the installer and what it ships (Azure Artifact Signing; the release workflow signs once the owner's secrets exist) | - (build, `.github/workflows/community-release.yml`) |

@@ -32,7 +32,7 @@
 //! codepoint order, so the comparator is the language's.
 
 use crate::jsmap::JsMap;
-use crate::spell_facts::{message_matches_other_suffix, SpellFacts};
+use crate::spell_facts::{message_matches_other_suffix, never_a_spell_message, SpellFacts};
 use eqlog::names::spell_canon_key;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -408,10 +408,17 @@ impl MessageOverlayMiner {
     }
 
     /// All buckets summed into one accumulator — the view every verdict is derived from.
+    ///
+    /// A line that is never a spell message ([`never_a_spell_message`]) is left out here rather than
+    /// dropped from its bucket: the committed baseline and saved buckets mined before 2026-12-05
+    /// still hold some, and a bucket is only ever replaced whole (the state writer's premise).
     fn aggregate(&self) -> Vec<MessageRecord> {
         let mut out: JsMap<MessageRecord> = JsMap::new();
         for bucket in self.sources.values() {
             for rec in bucket.values() {
+                if never_a_spell_message(&rec.text) {
+                    continue;
+                }
                 if !out.contains_key(&rec.text) {
                     out.insert(
                         rec.text.clone(),

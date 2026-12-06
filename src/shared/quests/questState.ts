@@ -38,7 +38,12 @@ export interface StateCtx {
   rootOf: Map<string, string>
   /** quest page -> its last "Start over": hand-ins before it do not count for its steps */
   since: Readonly<Record<string, number>>
+  /** a sub-quest's final hand-in (its step tree's root: the NPC and what it takes), for the piece yielding `item` */
+  subQuestFinal?: (page: string, item: string | undefined) => SubQuestFinal | undefined
 }
+
+/** The hand-in that finishes a quest: whom it goes to and what it takes. */
+export type SubQuestFinal = Pick<QuestGraphNode, 'npc' | 'gives'>
 
 export interface StateInput {
   ticks: Record<string, boolean>
@@ -47,10 +52,19 @@ export interface StateInput {
   items?: QuestItemIndex
   rootOf?: Map<string, string>
   since?: Readonly<Record<string, number>>
+  subQuestFinal?: StateCtx['subQuestFinal']
 }
 
 export function makeStateCtx(x: StateInput): StateCtx {
-  return { ticks: x.ticks, evidence: x.evidence, countKey: x.countKey, items: x.items ?? {}, rootOf: x.rootOf ?? new Map<string, string>(), since: x.since ?? {} }
+  return {
+    ticks: x.ticks,
+    evidence: x.evidence,
+    countKey: x.countKey,
+    items: x.items ?? {},
+    rootOf: x.rootOf ?? new Map<string, string>(),
+    since: x.since ?? {},
+    ...(x.subQuestFinal === undefined ? {} : { subQuestFinal: x.subQuestFinal })
+  }
 }
 
 interface Verdict {
@@ -82,6 +96,14 @@ export function sinceOf(own: readonly string[], ctx: StateCtx): number {
 }
 
 /**
+ * A handed item's key with a leading article off: the page's "A Broom" is the game's "Broom +4" (Malkil's log,
+ * 2026-12-05: "You offered 1 Broom +4 to Vira", "You offered 1 Shovel to Vira" for the pages' A Broom, A Shovel). Only
+ * for a hand-in: the NPC took that item in a completed trade (handed-back items are off the row), so it is the one
+ * the step asks for. Held counts keep the full key: `A Ruby` and `Ruby` are two items (questEvidence.ts).
+ */
+const handKey = (key: string): string => key.replace(/^(?:a|an|the) /, '')
+
+/**
  * Every item the step gives was handed to its NPC, in the count it needs (times the node's own need: a
  * plan needing SoulFire twice needs each of its hand-ins twice), after the quest's last Start over.
  */
@@ -93,8 +115,8 @@ export function handInVerdict(n: Pick<QuestGraphNode, 'npc' | 'own' | 'need'>, g
   let ts = 0
   let factions: QuestHandInEvidence['factions']
   for (const g of gives) {
-    const key = ctx.countKey(g.item)
-    const hits = ctx.evidence.handIns.filter((h) => h.ts > after && h.npc.toLowerCase() === who && ctx.countKey(h.item) === key)
+    const key = handKey(ctx.countKey(g.item))
+    const hits = ctx.evidence.handIns.filter((h) => h.ts > after && h.npc.toLowerCase() === who && handKey(ctx.countKey(h.item)) === key)
     if (hits.reduce((s, h) => s + h.count, 0) < (g.count ?? 1) * Math.max(1, n.need)) return undefined
     // the newest trade's faction lines (questLogHits.ts): what this hand-in moved
     for (const h of hits) if (h.ts > ts || (h.ts === ts && factions === undefined)) [ts, factions] = [h.ts, h.factions]
@@ -229,6 +251,22 @@ function subQuestTicked(n: Pick<QuestGraphNode, 'kind' | 'quest'>, ctx: StateCtx
   return n.kind === 'quest' && n.quest !== undefined && ctx.ticks[questTickKey(n.quest, `r:${n.quest}`)] === true
 }
 
+/**
+ * A sub-quest node whose quest's final hand-in the log shows, after that quest's own Start over: the sub-quest is done
+ * (owner 2026-12-03, "a sub-quest input is satisfied when the item it gives is held or when the sub-quest is done";
+ * Malkil 2026-12-05: the Quest for Broom of Trilon step stayed open after his Vira hand-in, the reward printing no loot
+ * line until the next inventory export). The panel says "Handed in to Vira" with the trade's time.
+ */
+function subQuestHandedIn(n: Pick<QuestGraphNode, 'kind' | 'quest' | 'item'>, ctx: StateCtx): Verdict | undefined {
+  if (n.kind !== 'quest' || n.quest === undefined) return undefined
+  const final = ctx.subQuestFinal?.(n.quest, n.item)
+  return final === undefined ? undefined : handInVerdict({ npc: final.npc, own: [n.quest], need: 1 }, final.gives, ctx)
+}
+
+/** A sub-quest node done on its own: ticked on its page, or its final hand-in in the log. */
+const subQuestVerdict = (n: QuestGraphNode, ctx: StateCtx): Verdict | undefined =>
+  subQuestTicked(n, ctx) ? { state: 'done', why: 'tick' } : subQuestHandedIn(n, ctx)
+
 /** A kill step's own verdict: the log's kill or corpse before the held loot (both mark a loot kill done; the log's is
  *  the line with a time). */
 const killStepVerdict = (n: QuestGraphNode, parents: readonly QuestGraphNode[], ctx: StateCtx): Verdict | undefined =>
@@ -244,7 +282,8 @@ export function nodeVerdict(
   const tick = nodeTickOf(n, ctx.ticks)
   if (tick === true) return { state: 'done', why: 'tick' }
   if (tick === false) return { state: 'todo' }
-  if (subQuestTicked(n, ctx)) return { state: 'done', why: 'tick' }
+  const sub = subQuestVerdict(n, ctx)
+  if (sub) return sub
   if (parents.length && parents.every(settles)) return parentVerdict(parents)
   if (n.kind === 'gate') return gateVerdict(n, parents, ctx) ?? { state: 'todo' }
   const handIn = n.kind === 'hand' ? handInVerdict(n, gives, ctx) : undefined
@@ -252,14 +291,24 @@ export function nodeVerdict(
 }
 
 const READY_KINDS = new Set(['hand', 'kill', 'combine', 'talk'])
+
+/** `k` yields, or hands over and gets back, an item `n` hands over. */
+function feedsHandIn(k: Pick<QuestGraphNode, 'item' | 'yields' | 'gives'>, n: Pick<QuestGraphNode, 'gives'>): boolean {
+  const given = new Set((n.gives ?? []).map((g) => g.item.toLowerCase()))
+  return [k.item, ...(k.yields ?? []), ...(k.gives ?? []).map((g) => g.item)].some((i) => i !== undefined && given.has(i.toLowerCase()))
+}
 const SATISFIED = new Set<QuestNodeState>(['done', 'held', 'met'])
 
 /** Kids first: a todo step whose every kid is satisfied is ready; `missing` counts todo kids. `spawners`
- *  (the steps that spawn its NPC, questSpawn.ts) must be satisfied too, kids or not. */
+ *  (the steps that spawn its NPC, questSpawn.ts) must be satisfied too, kids or not. An OPTIONAL kid does not hold a
+ *  required step back (Malkil 2026-12-05: "the 'Talk to Vira' steps are optional"), unless it stands for an item the
+ *  step hands over (yields it, or hands it over first and gets it back: Blessed Oil's key, Monk Epic's Trunt's Head);
+ *  inside an optional run (the page's "(Optional)" part) every kid still counts. */
 export function readyPass(n: QuestGraphNode, kids: readonly QuestGraphNode[], spawners: readonly QuestGraphNode[] = []): void {
-  n.missing = kids.filter((k) => k.state === 'todo').length
+  const needed = kids.filter((k) => k.optional !== true || n.optional === true || feedsHandIn(k, n))
+  n.missing = needed.filter((k) => k.state === 'todo').length
   if (n.state !== 'todo' || !READY_KINDS.has(n.kind) || !kids.length) return
-  if (kids.every((k) => SATISFIED.has(k.state)) && spawners.every((k) => SATISFIED.has(k.state))) {
+  if (needed.every((k) => SATISFIED.has(k.state)) && spawners.every((k) => SATISFIED.has(k.state))) {
     n.state = 'ready'
     n.why = 'kids'
   }
