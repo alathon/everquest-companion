@@ -107,3 +107,25 @@ test('the Wu fists stay out when you keep what you wear, or when MNK leaves the 
     assert.ok(!r.picks.some((p) => p.cand.row.name === "Wu's Fist of Mastery"))
   }
 })
+
+// The owner, 2026-12-05, on the same plan: Talisman of Kejaar Kerrath +10 took the neck for "+6% pet damage"
+// from its 12 mana regen (a guessed 0.5% a point for a casting pet): "nah that's silly". Mana adds no melee
+// damage, so the talisman scores 0 there and the slot goes to an item that adds damage.
+const WORN_REST = [
+  carry('Talisman of Kejaar Kerrath +10', 'Neck', 'worn', 12),
+  carry('Cloak of Treason +8', 'Back', 'worn', 13),
+  carry('Indicolite Breastplate +10', 'Chest', 'worn', 14)
+]
+
+test('TALISMAN OF KEJAAR KERRATH: its mana regen adds no pet damage, so the Wu set leaves it out for a chest that adds some', () => {
+  const setup = petSetup(['shm'], ['WAR', 'MNK', 'SHM'] as never[], 50, () => 10)
+  const talisman = storageCandidates(WORN_REST, byKey).find((c) => c.label.startsWith('Talisman'))!
+  assert.equal(talisman.row.stats.MANA_REGEN, 12)
+  assert.equal(itemValue(talisman.row, 'damage', setup.ctx), 0)
+  assert.ok(itemValue(talisman.row, 'tank', setup.ctx) > 0, 'its HP regen still counts for a tanking pet')
+  const r = planWith(['WAR', 'MNK', 'SHM'], [...STORAGE, ...WU, ...WORN_REST], true)
+  const names = r.picks.map((p) => p.cand.label)
+  assert.ok(!names.includes('Talisman of Kejaar Kerrath +10'), names.join(', '))
+  assert.deepEqual(names.slice(0, 2), ["Wu's Fist of Mastery +10", "Wu's Fist of Mastery +10"])
+  assert.ok(names.includes('Cloak of Treason +8') && names.includes('Indicolite Breastplate +10'), names.join(', '))
+})

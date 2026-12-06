@@ -137,6 +137,7 @@ const torridLike = (): QuestStep[] => [
   step({ id: 'click', part: 'Pious', kind: 'other', text: 'Right-click the Soul to get the text.' }),
   step({ id: 'grim', part: 'Scythe', kind: 'give', text: 'Give Lord Grimrot the Soul', npc: 'Lord Grimrot', gives: [{ item: 'Soul' }], note: 'He is grumpy.' }),
   step({ id: 'back', part: 'Scythe', kind: 'other', text: 'Right-click the Soul he hands you back - make sure it has no text; if it does, your turn-in did not work !' }),
+  step({ id: 'run', part: 'Scythe', kind: 'other', text: 'Run to the docks - make sure it is night; if it is not, the ship will not come !' }),
   step({ id: 'keyed', part: 'Virtuous', kind: 'other', text: 'Make sure you are keyed up to Island 4' }),
   step({ id: 'dason', part: 'Virtuous', kind: 'give', text: 'Give Dason 500pp', npc: 'Dason Goldblade', coin: '500 platinum' }),
   step({ id: 'warhammer', part: 'Virtuous', kind: 'other', text: 'A Forged Warhammer does not work here' })
@@ -145,12 +146,13 @@ const torridLike = (): QuestStep[] => [
 test('advice lines leave the steps; their words become a note on the step they follow (the next one when they look ahead)', () => {
   const f = foldAdvice(torridLike())
   const ids = f.steps.map((s) => s.id)
-  assert.deepEqual(ids, ['hayle', 'click', 'grim', 'back', 'dason'])
+  // the two read lines are advice too (owner 2026-12-05: questReadFold; the page does not make either read required)
+  assert.deepEqual(ids, ['hayle', 'grim', 'run', 'dason'])
   const by = new Map(f.steps.map((s) => [s.id, s]))
-  assert.equal(by.get('hayle')?.note, 'Quest for the Soulfire first, ending with...', 'a lead-in with nothing before it: the next step')
-  assert.equal(by.get('back')?.text, 'Right-click the Soul he hands you back', 'the act stays the words')
-  assert.equal(by.get('back')?.note, 'Make sure it has no text; if it does, your turn-in did not work!')
-  assert.equal(by.get('grim')?.note, 'He is grumpy.', 'a stated note stands')
+  assert.equal(by.get('hayle')?.note, 'Quest for the Soulfire first, ending with... Right-click the Soul to get the text.', 'a lead-in with nothing before it: the next step; the read: the step it follows')
+  assert.equal(by.get('run')?.text, 'Run to the docks', 'the act stays the words')
+  assert.equal(by.get('run')?.note, 'Make sure it is night; if it is not, the ship will not come!')
+  assert.equal(by.get('grim')?.note, 'He is grumpy. Right-click the Soul he hands you back - make sure it has no text; if it does, your turn-in did not work!', 'a stated note stands; the hand-back check joins it')
   // "make sure" looks ahead to Dason; the warhammer remark follows Dason in its part: both notes join there
   assert.equal(by.get('dason')?.note, 'Make sure you are keyed up to Island 4. A Forged Warhammer does not work here')
   // ids never change, so a tick on a kept step still finds it

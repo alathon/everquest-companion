@@ -17,10 +17,8 @@ export interface QuestNodeLogLine {
   factions?: readonly QuestLogFaction[]
 }
 
-/** Kinds no log line can prove: a kill with no loot, coin, talking, a free-text step. */
+/** Kinds no log line can prove: coin, talking, a free-text step. A kill is proved by its credit or its corpse's loot. */
 const UNTRACKED = new Set<QuestNodeKind>(['coin', 'talk', 'other'])
-
-const untracked = (n: Pick<QuestGraphNode, 'kind' | 'item'>): boolean => UNTRACKED.has(n.kind) || (n.kind === 'kill' && n.item === undefined)
 
 function heldLine(n: Pick<QuestGraphNode, 'evidence' | 'have'>): QuestNodeLogLine {
   const e = n.evidence ?? {}
@@ -50,7 +48,17 @@ const BY_WHY: Record<QuestNodeWhy, (n: LogNode) => QuestNodeLogLine> = {
     n.evidence?.source === 'held'
       ? { tone: 'ok', text: `Covered: you hold ${n.evidence.item ?? 'the item'}, which this step goes into` }
       : { tone: 'ok', text: 'Done: the step it feeds is done' },
-  kids: () => ({ tone: 'ok', text: 'Ready: everything it needs is done or held' })
+  kids: () => ({ tone: 'ok', text: 'Ready: everything it needs is done or held' }),
+  kill: (n) => ({
+    tone: 'ok',
+    text: `Killed by ${n.evidence?.source === 'pet' ? 'your pet' : 'you'} (seen in your log)`,
+    ...(n.evidence?.ts ? { ts: n.evidence.ts } : {})
+  }),
+  corpse: (n) => ({
+    tone: 'ok',
+    text: `Killed: you looted ${n.evidence?.item ?? 'an item'} from ${n.evidence?.npc ?? 'its'}'s corpse (seen in your log)`,
+    ...(n.evidence?.ts ? { ts: n.evidence.ts } : {})
+  })
 }
 
 /** The "From your log" line for a node; `tick` is its stored tick, if any. */
@@ -61,7 +69,8 @@ export function questNodeLog(n: LogNode, tick: boolean | undefined): QuestNodeLo
   if (n.kind === 'gate' && n.faction === undefined) return { tone: 'dim', text: 'The page names no faction: tick it when you have the standing' }
   if (n.kind === 'gate' && n.evidence?.con !== undefined) return { tone: 'dim', text: questConLine(n.evidence.con, n.standing) }
   if (n.kind === 'gate') return { tone: 'dim', text: 'Read from your faction dump (type /outputfile faction in game), or tick it yourself' }
-  if (untracked(n)) return { tone: 'dim', text: 'Not tracked from the log: tick it yourself' }
+  if (n.kind === 'kill') return { tone: 'dim', text: 'Your kill, your pet\'s, or loot from its corpse marks it done (seen in your log); or tick it yourself' }
+  if (UNTRACKED.has(n.kind)) return { tone: 'dim', text: 'Not tracked from the log: tick it yourself' }
   return { tone: 'dim', text: 'Nothing yet' }
 }
 

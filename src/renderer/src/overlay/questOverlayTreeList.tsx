@@ -1,11 +1,11 @@
 // questOverlayTreeList — the Quests overlay's "Next" sort (owner, 2026-12-02: "I meant a tree view list,
 // with indented substeps"; then, on the first tree: "Ready should HIDE quests that are not doable" and
 // "This tree view makes me feel like I need to do 3 things before I can do the 500 platinum turn-in").
-// It draws the lines shared/quests/questOverlayTree.ts worked out, in doing order: a header per planned
-// quest (its done count, how many steps Ready holds back; a click folds it, remembered), its steps with
-// what you do first at the top and the final hand-in last, and after each run of steps that feed one
-// step a quiet "→ then: <that step>". With Ready off the not-ready steps show in place, dimmed, stepped
-// in by how many levels of steps feed them.
+// It draws the lines shared/quests/questOverlayTree.ts worked out, in doing order: the ONE Next step in a gold
+// box at the top (owner, 2026-12-05: "is it obvious what i need to do next from this?"), a header per planned
+// quest (its done count, how many steps Ready holds back; a click folds it, remembered), its steps numbered
+// with what you do first at the top and the final hand-in last, flat, and a quiet "→ then: <that step>" only
+// where the step a run leads to is not drawn. With Ready off the not-ready steps show in place, dimmed.
 //
 // MUI-FREE, plain divs and inline styles, like every file in this bundle. No `title` (the overlay
 // tooltip rule): rows keep their hover card, headers their aria-labels.
@@ -13,7 +13,7 @@
 import type { JSX } from 'react'
 import type { QuestMarkColors } from '@shared/quests/questLegend'
 import type { QuestOverlayRow } from '@shared/quests/questOverlay'
-import type { QuestOverlayTreeLine } from '@shared/quests/questOverlayTree'
+import type { QuestOverlayNext, QuestOverlayTreeLine } from '@shared/quests/questOverlayTree'
 import { QuestOverlayRowLine, TreeIndent, TWO_LINES } from './questOverlayRow'
 
 const DIM = 'rgba(255,255,255,0.5)'
@@ -78,7 +78,34 @@ function RepeatLine({ line }: { line: QuestOverlayTreeLine }): JSX.Element {
   )
 }
 
-/** "→ then: Talk to Dason Goldblade": what the rows above lead to. */
+/** The one step to do now, highlighted at the top (owner, 2026-12-05: "is it obvious what i need to do next from
+ *  this?"): the same row line as the list (Done box, words, zone, what is in hand, icons, waypoint), its note on
+ *  its face (no hover needed), and what it leads to when that step is not drawn below. */
+function NextBox({ next, m, interactive, onTick, onWay }: { next: QuestOverlayNext; m: QuestMarkColors; interactive: boolean; onTick: (row: QuestOverlayRow) => void; onWay?: (row: QuestOverlayRow) => void }): JSX.Element {
+  const note = next.row.marks.note
+  const sub: React.CSSProperties = { fontSize: 9.5, lineHeight: 1.35, color: DIM, padding: '0 6px 3px 22px' }
+  return (
+    <div data-testid="quest-overlay-next" data-key={next.row.key} style={{ margin: '3px 0 5px', border: `1px solid ${ACCENT}99`, borderRadius: 4, background: 'rgba(226,201,107,0.1)', overflow: 'hidden' }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, padding: '2px 6px 0', fontSize: 9, fontWeight: 700, letterSpacing: 0.6, color: ACCENT }}>
+        <span>NEXT</span>
+        {next.quest !== undefined && <span style={{ ...TWO_LINES, minWidth: 0, fontWeight: 400, letterSpacing: 0, color: DIM }}>{next.quest}</span>}
+      </div>
+      <QuestOverlayRowLine row={next.row} index={1} m={m} sub="zone" interactive={interactive} onTick={onTick} onWay={onWay} whole />
+      {note !== undefined && (
+        <div data-testid="quest-overlay-next-note" style={{ ...sub, ...TWO_LINES, WebkitLineClamp: 3 }}>
+          {note}
+        </div>
+      )}
+      {next.then !== undefined && (
+        <div data-testid="quest-overlay-next-then" style={{ ...sub, ...TWO_LINES }}>
+          {`then: ${next.then}`}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** "→ then: Talk to Dason Goldblade": what the rows above lead to, when that step is not drawn. */
 function ThenLine({ line }: { line: QuestOverlayTreeLine }): JSX.Element {
   return (
     <div data-testid="quest-overlay-then" data-key={line.tree.key} data-level={line.level} style={{ display: 'flex', alignItems: 'baseline', gap: 5, padding: '1px 4px 4px', fontSize: 9.5, lineHeight: 1.4, color: DIM }}>
@@ -90,6 +117,8 @@ function ThenLine({ line }: { line: QuestOverlayTreeLine }): JSX.Element {
 
 export interface QuestTreeListProps {
   lines: readonly QuestOverlayTreeLine[]
+  /** the one step to do now, drawn above the quests */
+  next?: QuestOverlayNext
   m: QuestMarkColors
   interactive: boolean
   onTick: (row: QuestOverlayRow) => void
@@ -100,7 +129,7 @@ export interface QuestTreeListProps {
   onWay?: (row: QuestOverlayRow) => void
 }
 
-export function QuestTreeList({ lines, m, interactive, onTick, onToggleQuest, onRevealQuest, onWay }: QuestTreeListProps): JSX.Element {
+export function QuestTreeList({ lines, next, m, interactive, onTick, onToggleQuest, onRevealQuest, onWay }: QuestTreeListProps): JSX.Element {
   let stripe = 0
   // Keys by what a line IS, not where it sits: a line put in or taken out above (a tick, a fold) must not
   // re-mount every row below it (owner, 2026-12-03: rows seemed to flicker one after another). A line that
@@ -108,6 +137,7 @@ export function QuestTreeList({ lines, m, interactive, onTick, onToggleQuest, on
   const seen = new Map<string, number>()
   return (
     <div data-testid="quest-overlay-tree">
+      {next !== undefined && <NextBox key={`next:${next.row.key}`} next={next} m={m} interactive={interactive} onTick={onTick} onWay={onWay} />}
       {lines.map((l) => {
         const base = `${l.kind}:${l.tree.key}`
         const n = seen.get(base) ?? 0
@@ -116,7 +146,7 @@ export function QuestTreeList({ lines, m, interactive, onTick, onToggleQuest, on
         if (l.kind === 'quest') return <QuestHeader key={id} line={l} onToggle={onToggleQuest} onReveal={onRevealQuest} interactive={interactive} />
         if (l.kind === 'then') return <ThenLine key={id} line={l} />
         if (l.row === undefined || l.kind === 'repeat') return <RepeatLine key={id} line={l} />
-        return <QuestOverlayRowLine key={id} row={l.row} index={stripe++} m={m} sub="zone" interactive={interactive} onTick={onTick} level={l.level} onWay={onWay} />
+        return <QuestOverlayRowLine key={id} row={l.row} index={stripe++} m={m} sub="zone" interactive={interactive} onTick={onTick} level={l.level} onWay={onWay} num={l.num} />
       })}
     </div>
   )

@@ -28,6 +28,7 @@
 
 import type { QuestGraphNode } from './questGraphTypes'
 import { questBringSplit, questYieldHave, type QuestBringRow } from './questGraphView'
+import { questItemShownName } from './questItemCard'
 import { questNodeFinished } from './questLegend'
 import { factionWords, gateNeedState, graphNeeds, needState, questNodeMarks } from './questMarks'
 import { QUEST_FACTION_NOTE, questConLine, questConWord, questGateNpcs, questGateSure, questGateYou, questPointsWords } from './questFactionCon'
@@ -37,7 +38,7 @@ import { questSpawnsLine } from './questSpawn'
 import { questLineRole } from './questStepRole'
 import { questInHand, questInputDone, questStepGives } from './questTakes'
 import { shortTitle } from './questText'
-import type { QuestDetailIndex, QuestNpcIndex, QuestStepKind } from './types'
+import type { QuestDetailIndex, QuestItemIndex, QuestNpcIndex, QuestStepKind } from './types'
 
 /** One thing a step takes (or the one target it acts on). */
 export interface QuestFocusInput {
@@ -112,7 +113,13 @@ export interface QuestFocusCtx {
   questName?: (page: string) => string | undefined
   /** `graphNeeds` of the graph, when the caller has it (else it is read from `byKey`) */
   needed?: ReadonlyMap<string, string>
+  /** the quest items: an item is named by its real name, our record's (questItemShownName; owner,
+   *  2026-12-05: "I prefer the REAL item names, and not shortcuts"); absent: as the quest writes it */
+  items?: QuestItemIndex
 }
+
+/** An item's words in the focus lines: its real name where the quest items know one. */
+const shownItem = (items: QuestItemIndex | undefined, name: string): string => (items === undefined ? name : questItemShownName(name, items[name]))
 
 /** A quest's name as an input's source: the catalog's name, its trailing "(<item>)" dropped when it only
  *  repeats the item ("Zimel's Blades (SoulFire)" for SoulFire reads "Zimel's Blades"). */
@@ -158,15 +165,34 @@ function inputOf(k: QuestGraphNode, count: number, item: string | undefined, ctx
   if (k.kind === 'coin') return { name: k.coin ?? k.lines[1], done, ...(done ? { tally: 'ticked' } : {}) }
   const from = done ? undefined : sourceOf(k, ctx)
   if (item === undefined) return { name: k.quest === undefined ? k.lines[1] : questSourceName(k.quest, undefined, ctx.questName?.(k.quest)), done, ...(from === undefined ? {} : { from }) }
-  const name = item + (count > 1 ? ` ×${String(count)}` : '')
+  const name = shownItem(ctx.items, item) + (count > 1 ? ` ×${String(count)}` : '')
   return { name, item, ...(count > 1 ? { count } : {}), tally: tallyOf(k, item), done, ...(from === undefined ? {} : { from }) }
+}
+
+/** Rows naming ONE item by two of the page's names (shown by the same real name: `A Froglok Head` and `Froglok
+ *  Head`) as one input: "Froglok Head ×2", their have / need summed, each "from" said once (owner, 2026-12-05). */
+function mergedInput(rows: readonly QuestBringRow[], ctx: QuestFocusCtx): QuestFocusInput {
+  const [k0, , item0] = rows[0]
+  if (rows.length === 1 || item0 === undefined) return inputOf(k0, rows[0][1], item0, ctx)
+  const count = rows.reduce((t, [, c]) => t + c, 0)
+  const need = rows.reduce((t, [k]) => t + k.need, 0)
+  const have = rows.reduce((t, [k, , item]) => t + Math.min(questYieldHave(k, item), k.need), 0)
+  const done = rows.every(([k, , item]) => questInputDone(k, item))
+  const from = [...new Set(done ? [] : rows.flatMap(([k, , item]) => (questInputDone(k, item) ? [] : (sourceOf(k, ctx) ?? []))))].join('; ')
+  return { name: shownItem(ctx.items, item0) + ` ×${String(count)}`, item: item0, count, tally: `${String(have)} of ${String(need)}`, done, ...(from === '' ? {} : { from }) }
 }
 
 /** What a step hands over (or a combine uses): its coin and `gives`; a combine with no `gives`, its item kids. */
 function handInputs(n: QuestGraphNode, ctx: QuestFocusCtx): QuestFocusInput[] {
   const { bring, first } = questBringSplit(n, ctx.byKey)
   const used = bring.length === 0 && n.kind === 'combine' ? first.filter(([k]) => k.item !== undefined) : bring
-  return used.map(([k, count, item]) => inputOf(k, count, item, ctx))
+  const groups = new Map<string, QuestBringRow[]>()
+  used.forEach((row, i) => {
+    const [k, , item] = row
+    const key = item === undefined || k.kind === 'coin' ? `#${String(i)}` : shownItem(ctx.items, item).toLowerCase()
+    groups.set(key, [...(groups.get(key) ?? []), row])
+  })
+  return [...groups.values()].map((rows) => mergedInput(rows, ctx))
 }
 
 /** Each output's "have of need" on an open step yielding several items (all of them its outputs). */
@@ -212,9 +238,9 @@ function killShape(n: QuestGraphNode, ctx: QuestFocusCtx): Shape {
   return { inVerb: 'Kill', inputs: [self(n, n.npc ?? shortTitle(n.text ?? 'the mob', 60))], outVerb: outputs.length > 0 ? 'Loot' : '', outputs, ...toOf('At', undefined, zoneOf(n, ctx)) }
 }
 
-function itemShape(n: QuestGraphNode): Shape {
+function itemShape(n: QuestGraphNode, ctx: QuestFocusCtx): Shape {
   const verb = n.how ?? 'Get'
-  const name = n.item ?? shortTitle(n.text ?? '', 60)
+  const name = n.item === undefined ? shortTitle(n.text ?? '', 60) : shownItem(ctx.items, n.item)
   const input: QuestFocusInput = { name, done: questNodeFinished(n.state), ...(n.item === undefined ? {} : { item: n.item, tally: tallyOf(n) }) }
   return { inVerb: verb, inputs: [input], ...(n.from === undefined ? {} : { tail: 'from ' + n.from }), outVerb: '', outputs: [], ...toOf('At', n.from, n.zone) }
 }
@@ -269,7 +295,7 @@ function lackWords(kid: QuestGraphNode, ctx: QuestFocusCtx, label: string): stri
   if (kid.kind === 'gate') return 'needs ' + label
   if (kid.kind === 'coin') return 'bring ' + (kid.coin ?? label)
   const from = sourceOf(kid, ctx)
-  if (kid.item !== undefined) return `needs ${kid.item}` + (from !== undefined && kid.kind !== 'item' ? ` from: ${from}` : ` (${tallyOf(kid)})`)
+  if (kid.item !== undefined) return `needs ${shownItem(ctx.items, kid.item)}` + (from !== undefined && kid.kind !== 'item' ? ` from: ${from}` : ` (${tallyOf(kid)})`)
   return 'do first: ' + (kid.kind === 'quest' ? 'quest ' + (from ?? label) : shortTitle(kid.verb || label, 60))
 }
 
@@ -392,8 +418,8 @@ function spawnOf(n: QuestGraphNode, ctx: QuestFocusCtx): Pick<QuestFocus, 'spawn
 }
 
 /** The outputs in words: "Miragul's Robe (1 of 1) + Miragul's Head (0 of 1)" when each has its own count. */
-export function questFocusOutWords(f: Pick<QuestFocus, 'outputs' | 'outTallies'>): string[] {
-  return f.outputs.map((o, i) => (f.outTallies?.[i] === undefined ? o : `${o} (${f.outTallies[i]})`))
+export function questFocusOutWords(f: Pick<QuestFocus, 'outputs' | 'outTallies'>, items?: QuestItemIndex): string[] {
+  return f.outputs.map((o, i) => (f.outTallies?.[i] === undefined ? shownItem(items, o) : `${shownItem(items, o)} (${f.outTallies[i]})`))
 }
 
 /** "SoulFire (0 of 1; from: Zimel's Blades)", "1000 platinum (ticked)", "Deepwater Knights Warmly (you: Kindly)". */

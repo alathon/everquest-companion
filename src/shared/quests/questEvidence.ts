@@ -15,8 +15,9 @@
 
 import type { LootEvent, TurnInEvent } from '../types'
 import type { ConsiderFaction } from '../considerFaction'
+import { mobKey } from '../mobKey'
 import { factionNameKey } from '../outputs/factions'
-import type { QuestCon, QuestEvidence, QuestHandInEvidence, QuestInventoryExport, QuestLootEvidence } from './types'
+import type { QuestCon, QuestCorpseEvidence, QuestEvidence, QuestHandInEvidence, QuestInventoryExport, QuestKillEvidence, QuestLootEvidence } from './types'
 
 interface Counted {
   item: string
@@ -93,6 +94,58 @@ export function lootedFrom(loot: readonly LootEvent[], itemCountKey: ItemKey): R
     const prev = out[k]
     if (prev !== undefined && prev.ts >= e.ts) continue
     out[k] = { ts: e.ts, ...(e.source ? { source: e.source } : {}), ...(e.zone ? { zone: e.zone } : {}) }
+  }
+  return out
+}
+
+/** A loot `source` that names no corpse: a Dungeon Crawl pays from its Reward Chest (world.rs `item_and_source`). */
+const NOT_A_CORPSE = new Set(['reward chest'])
+
+/**
+ * The newest loot from each NPC's corpse, by `mobKey` (owner 2026-12-05: "it should show i looted stuff
+ * from the corpse.. only way i can do that is if i was in the group that killed the guy"). The engine's
+ * loot rows name the corpse (`--You have looted a X from <NPC>'s corpse.--`), so this reads no new line.
+ * Sold and stored lines still name the corpse they came from.
+ */
+export function corpsesFrom(loot: readonly LootEvent[]): Record<string, QuestCorpseEvidence> {
+  const out: Record<string, QuestCorpseEvidence> = {}
+  for (const e of loot) {
+    if (!e.source) continue
+    const k = mobKey(e.source)
+    if (k === '' || NOT_A_CORPSE.has(k)) continue
+    const prev = out[k]
+    if (prev !== undefined && prev.ts >= e.ts) continue
+    out[k] = { ts: e.ts, npc: e.source, item: e.item, ...(e.zone ? { zone: e.zone } : {}) }
+  }
+  return out
+}
+
+/** The progression snapshot's credited-kill columns (shared/progressionTypes.ts), aligned with `killTs`. */
+export interface CreditedKillColumns {
+  killTs: readonly number[]
+  killCredit: readonly number[]
+  killName?: readonly number[]
+  killNames?: readonly string[]
+}
+
+/**
+ * The newest credited kill of each NPC, by `mobKey`: the progression module's own credit (your killing
+ * blow, or a bound pet's: progression.rs `on_death`), the kills the Leveling tab counts and the drop
+ * upload sends (dropObs/killRows.ts). One rule for "your kill"; nothing here binds a pet. A kill folded
+ * before names were kept (-1) names no NPC.
+ */
+export function creditedKillsFrom(c: CreditedKillColumns): Record<string, QuestKillEvidence> {
+  const out: Record<string, QuestKillEvidence> = {}
+  const names = c.killNames ?? []
+  const nameAt = c.killName ?? []
+  for (let i = 0; i < c.killTs.length; i++) {
+    const npc = names[nameAt[i] ?? -1]
+    if (npc === undefined || npc === '') continue
+    const k = mobKey(npc)
+    const ts = c.killTs[i]
+    const prev = out[k]
+    if (prev !== undefined && prev.ts >= ts) continue
+    out[k] = { ts, npc, pet: c.killCredit[i] === 1 }
   }
   return out
 }
@@ -275,6 +328,8 @@ export interface QuestEvidenceInput {
   standings: Record<string, string>
   standingPoints?: Record<string, number>
   cons?: Record<string, QuestCon>
+  /** `creditedKillsFrom` already folded (the caller keeps it while the kill columns stand still) */
+  kills?: Record<string, QuestKillEvidence>
   itemKey: ItemKey
   inventory?: QuestInventoryExport
 }
@@ -285,9 +340,11 @@ export function buildQuestEvidence(x: QuestEvidenceInput): QuestEvidence {
     ...(x.heldFrom ? { heldFrom: x.heldFrom } : {}),
     handIns: x.handIns ?? handInsFrom(x.turnIns, x.itemKey),
     looted: lootedFrom(x.loot, x.itemKey),
+    corpses: corpsesFrom(x.loot),
     standings: x.standings,
     ...(x.standingPoints === undefined ? {} : { standingPoints: x.standingPoints }),
     ...(x.cons === undefined ? {} : { cons: x.cons }),
+    ...(x.kills === undefined ? {} : { kills: x.kills }),
     ...(x.inventory === undefined ? {} : { inventory: x.inventory })
   }
 }

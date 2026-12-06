@@ -23,6 +23,12 @@
 //! (line, caster) — see `buffs_shapes::scaled_floor_ms`. Only that number changes; every rule the
 //! learner applies to it is untouched.
 //!
+//! And LEVEL-READ: a base the wiki states as a level formula (`1.2 minutes @L1 to 13 minutes @L60`)
+//! is read at the level the log last stated for you (a ding or your own `/who` row), for your own
+//! casts and for `Unknown source` landings, which are potions, clicks and group buffs whose caster
+//! the log does not name. A named other caster's level is not known, so it keeps the top, and so
+//! does every row while the log has stated no level yet. See `crate::level_duration`.
+//!
 //! The floor can lose exactly one way. Its assumption is a claim about the game the wiki describes,
 //! and this server re-tiered spells the scrape still describes the old way, so a below-floor
 //! observation may overrule it when the log CORROBORATES it (see [`corroborated_max`]). The source
@@ -49,10 +55,10 @@ use crate::jsfn::parse_spell_rank;
 use crate::jsmap::JsMap;
 use crate::modules::buffs_overrides::{window_median_ms, DurationOverride};
 use crate::modules::buffs_shapes::{
-    corroborated_max, learn_key, percentile, scaled_floor_ms, tier_of, BuffClass, DurationSample,
-    EstimatorSource, SpellSamples, RECENT_SAMPLE_WINDOW, SELF_CASTER, UNKNOWN_CASTER,
+    corroborated_max, learn_key, percentile, tier_of, BuffClass, DurationSample, EstimatorSource,
+    SpellSamples, RECENT_SAMPLE_WINDOW, SELF_CASTER, UNKNOWN_CASTER,
 };
-use crate::spell_facts::{DurationCategory, Nature, SpellFacts, SpellRow};
+use crate::spell_facts::{Nature, SpellFacts, SpellRow};
 use eqlog::jsstr::js_trim;
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
@@ -197,6 +203,10 @@ pub struct SpellStats {
     /// The player's per-line duration choices (`buffs_overrides`). App knowledge rather than log
     /// knowledge, so `reset` leaves it alone; only a define replaces it.
     overrides: HashMap<String, DurationOverride>,
+    /// Your level as the log last stated it — the level a level-formula base is read at
+    /// (`buffs_floor.rs`). CHARACTER state, unlike everything above it: a new log and a rebirth
+    /// clear it.
+    pub(super) level: Option<i64>,
     /// Moves on every write through this type's own methods — see [`SpellStats::version`].
     version: u64,
 }
@@ -212,6 +222,7 @@ impl SpellStats {
             last_seen: JsMap::new(),
             cast_tiers: JsMap::new(),
             overrides: HashMap::new(),
+            level: None,
             version: 0,
         }
     }
@@ -226,7 +237,7 @@ impl SpellStats {
         self.version
     }
 
-    fn touched(&mut self) {
+    pub(super) fn touched(&mut self) {
         self.version = self.version.wrapping_add(1);
     }
 
@@ -264,6 +275,7 @@ impl SpellStats {
         self.wear_off_witnessed.clear();
         self.last_seen.clear();
         self.cast_tiers.clear();
+        self.level = None;
     }
 
     /// Insertion order is what `build_stats` walks. The object it builds is keyed, so that order is
@@ -292,7 +304,7 @@ impl SpellStats {
         }
     }
 
-    fn row_of(&self, key: &str) -> Option<&SpellRow> {
+    pub(super) fn row_of(&self, key: &str) -> Option<&SpellRow> {
         self.db.get(key)
     }
 
@@ -322,16 +334,6 @@ impl SpellStats {
             .get(&learn_key(key, caster))
             .copied()
             .unwrap_or(0)
-    }
-
-    /// The FLOOR the estimator stands on: the DB base grown by the tier the log named for this
-    /// caster. A spell whose upgrade path nobody witnessed is its base duration exactly.
-    pub fn floor_for(&self, key: &str, caster: &str) -> Option<i64> {
-        let db_ms = self.db_duration_for(key)?;
-        let cat = self
-            .row_of(key)
-            .map_or(DurationCategory::Unstated, |s| s.category);
-        Some(scaled_floor_ms(db_ms, cat, self.cast_tier(key, caster)))
     }
 
     /// True when a spell KEY is illusion-flagged in the DB.

@@ -1576,6 +1576,10 @@ Traps
   time it was made and clears when the wiki data's `scrapedAt` is later (owner, 2026-10-25: "it
   should go off TIME"; a bare-day mark from before compares by day); never on the row's absence.
   `useDoneMarks(GAPS_DATA_STAMP)`: the call is in `useGapsList.ts`. A faction, drop or image chip opens the catalog page title picked by zone (`shared/gapMobPage.ts`).
+- Images: one row per NAME (2026-12-05, `gapImages.ts ownPages`/`onePerName`): a met name with a plain
+  page titled by it never also takes another plain page whose `|name` says it (A cave bat says `a giant
+  cave bat`; Guard Ezrothe says Guard Notzxatl). Before, both made a row of one name: the Wiki Gaps
+  overlay drew it twice (duplicate React key `image:<mob>`) and the tab hid it behind `uniqueKeys`.
 - Held now (C6, `shared/gapHeld.ts`): the last `/outputfile inventory` export through
   `useGearOwnership`, plus kept loot since (`computeHeldCountsAfter`), less destroys since; no
   export, no claim (a loot line cannot tell a copy held from one sold). Items domain only.
@@ -2120,8 +2124,32 @@ Laws
   and factions stay matched by name: the log speaks in names.
 - Evidence comes from what the app already folds (`useQuestEvidence.ts`): held counts are the Sky
   tab's reconcile (so both tabs show one number) minus hand-ins the Sky ledger did not count;
-  hand-ins are the served turn-ins; standings are the Factions tab's. The log cannot prove a kill,
-  coin, a talk or travel: those are hand ticks and the panel says so.
+  hand-ins are the served turn-ins; standings are the Factions tab's. The log cannot prove coin, a
+  talk or travel: those are hand ticks and the panel says so. A kill it can (below).
+- A KILL STEP IS DONE FROM THE LOG (owner 2026-12-05, The Torrid Corruptor: "why does my kill not register
+  in the quest for lord?"; ruling: "it should show i looted stuff from the corpse.. only way i can do that is
+  if i was in the group that killed the guy"). `killVerdict` (questState.ts), after the hand-in and held
+  verdicts, kill nodes only, after the quest's Start over, one kill does it (no count: a kill node's `need`
+  sums its parent edges, so the Torrid kill feeding two drops reads 2): (1) the newest kill the progression
+  module credits to the player, their blow or their bound pet's (`creditedKillsFrom` over `killTs` /
+  `killCredit` / `killName` / `killNames`: the Leveling tab's and dropObs/killRows.ts's credit; NO new pet
+  binding, the 2026-10-09 ruling stands), why `kill`, "Killed by your pet / by you (seen in your log)";
+  else (2) the newest loot from the NPC's corpse (`corpsesFrom` over the loot rows' `source`, any item, a
+  Reward Chest is no corpse), why `corpse`, "Killed: you looted X from <NPC>'s corpse (seen in your log)".
+  NPCs match by `mobKey` (the cons' key). A held loot node does NOT cover the kill under it (`settles`: a
+  held item can come from a trade), which is why the step stayed todo before. Evidence fields `kills`,
+  `corpses`; both are in `graphEvidenceRead` / `sameGraphEvidence` by the kill nodes' NPCs.
+- Cost (measured shape, 2026-12-05): `useQuestEvidence` reads `progression` through `useHeldModule` at most
+  every 15 s (`KILLS_HOLD_MS`): the snapshot is 0.6-3.2 MB and its cursor moves on every experience, loot,
+  kill and witnessed death line. The index is kept on the kill columns' identity (a clock tick copies the
+  snapshot, not its columns). A looted corpse ticks at once (the loot module is already read); a pure
+  credited kill can take up to 15 s. The item warning (QuestItemWatcher) passes no snapshot and gets the
+  last one a window reader passed, as with the cons.
+- Measured on the owner's log (2026-12-05): `parity` over the session slice credits Lord Grimrot as a pet
+  kill (credit 1) because "Garer told you, 'Attacking a druid Master.'" (14:48:06) bound Garer and a
+  summoned pet survives zone lines; the owner thought he needed /pet leader. `fold/tests/quest_kill_credit.rs`
+  pins both rows over his scrubbed lines, and that without the tell nothing is credited but the loot still
+  names the corpse.
 - "Start over" stores a since-time per quest: older hand-ins stop counting for it and its ticks
   clear. Repeatable quests depend on it.
 - The step line and the hand-in list come from the step's own `gives`; other kids are prerequisites.
@@ -2219,6 +2247,11 @@ Laws
   `questStepReady` (`questReady.ts`) and the icons in `QuestMarkIcons.tsx` (no MUI).
 - Epic quests follow the era registry (`Epics` -> kunark): hidden until Kunark is in, one line under
   the Epic quests chip. The tab itself is always visible.
+- KUNARK EPICS BANNER (owner 2026-12-05: "advertise the epics with a message up top larger"): the list's top
+  (`QuestEpicsBanner.tsx`, MUI Alert with a title; words `shared/quests/questEpicsBanner.ts`), phase by
+  `expansionInPlay('kunark')` (date or Expansions tick; `useMetVersion` redraws it), "Show epic quests" = the Epic
+  quests chip. Close remembered by `useBoolPref` (the planner explainer's store), one key per phase. The list's foot
+  links eqlwiki.com (`EQLWIKI_HOME`, shared/wiki.ts).
 - Round 3 (2026-12-02, branch `quests-r3-ui`): Hide complete and the quest page's folding panels
   (Factions, Related zones, NPCs; folded by default, Start here always open) are ONE app-wide choice
   each (`questViewPrefs.ts`, `eq.quests.viewPrefs`), never page state. A step's quiet `note` is a
@@ -2245,6 +2278,20 @@ Laws
   bare tag stays listed. Every tagged page wears `questGoneMark` (row, quest page, Plan chip, overlay
   rows via `questWikiDeletedPages`). `questUsedByAll` is `questUsedBy` uncapped; next in chain caps
   itself.
+- ONE FACTIONS PANEL (owner 2026-12-05, branch `quests-ui-1205b`: "Can we somehow standardize the top section ...",
+  then "uh i thought the quest one was better than factions myself?"; supersedes the two bullets below and
+  `QuestFactionLine.tsx`, deleted): `QuestFactCards.tsx` `QuestFactionsCard` is THE panel on the quest page (top row,
+  panel `factions`) and the Plan (above the tiles, panel `planFactions`, folded by default): receipt rows (amount,
+  standing; a plan sums a faction its quests move the same way, each quest's amount in the row's hover,
+  `questPlanReceiptRows`), then "Needs" as its own section, a need per line with its mark (`questPlanGateRows`: not
+  met first; on the Plan "for <quest> (<step>)" from `questGateWhere`), the /con note, the hits tied to no step
+  (`questUnpinnedLines`). Everything it draws is `questFactionsPanel` (questPageView.ts). The unmet needs are drawn
+  under the folded header on both pages. MET NEEDS ARE NOT LISTED (owner 2026-12-03 "don't show things we need that we
+  already meet", 2026-12-05 "lets try it your way"): `listed` (not met, unknown) one per line, then one "and N met" line
+  (`questMetNeedsLine`, "All N met" when none is listed) whose Tooltip names each. LAW (owner, asked "over and over"): "Needs" never shares a line with the
+  faction changes (unit `questsMarks` for the summary text, e2e `quests-ui` measures it on both pages). The ignore
+  toggles live under the legend (`QuestPlanFactions`) and in the step panel; the panel's rows are Factions-tab links.
+  `questFactionFold` / `questLowersShown` (questPlanFold.ts) are no longer drawn.
 - Plan page tidy (2026-12-02, branch `quests-plan-tidy`): above the graph the Plan page shows the
   totals as one line, then two folds (`QuestFoldCard.tsx`, the quest page's fact panels' look, moved
   out of QuestFactCards): "Order matters" (warning colours kept while folded) and "Factions" (the
@@ -2451,13 +2498,24 @@ Laws
 - WIKI GUIDE (owner 2026-12-05, "a user can see the wiki guide"; Malkil: "as long as it's attributed"; amends D24).
   SECONDARY (owner, the same day: "Guide needs to be optional they can read, I like my graph and tree list and map
   options ... just not the primary thing"): no chip; Graph / List stay the only views (`QuestViewMode` is
-  `'graph' | 'list'`; a `mode: 'guide'` saved by the first build reads as no pick). A quiet "Wiki guide" link after
-  "Wiki page ↗" in the What to do header (`QuestWhatToDo onOpenGuide`, quest page only, `QuestLinks.onOpenGuide`)
-  opens it in the tab's side panel (`QuestSidePanel` kind `guide`, body `QuestWikiGuide`), so the graph stays on screen
+  `'graph' | 'list'`; a `mode: 'guide'` saved by the first build reads as no pick). "Read full Wiki guide" then "View
+  on wiki" (owner 2026-12-05; were "Wiki guide" / "Wiki page ↗"), ONE piece (`questUi.tsx QuestWikiDoors`), ONCE, in
+  the quest page header (the What to do header's copy went the same day; `QuestLinks.onOpenGuide`), opens it in the
+  tab's side panel (`QuestSidePanel` kind `guide`, body `QuestWikiGuide`), so the graph stays on screen
   (the pane already leaves `QUEST_PANEL_ROOM`). LAW: the guide's open state is PAGE STATE (`guide: true`,
   `useQuestSidePanel` in useQuestPanel.ts), never the panel's own state, so Back / Forward and a return to the tab bring
   it back with its page; every other target stays panel state, and opening either closes the other. A quest link in
-  the text goes to that page (its own page state: no guide); Back reopens it.
+  the text goes to that page (its own page state: no guide); Back reopens it. "View on wiki" sits under the panel's
+  title (owner 2026-12-05).
+  DOCKED, RESIZABLE (owner 2026-12-05: "panel can be wider ... expandable, or full app or dockable below ... it should
+  remember how they left it"): the side panel is the SHARED `lib/DockPanel.tsx` (the app had no split component;
+  the edge takes the Gear column grip's look) over `shared/dockPanel.ts`: `side` (fixed right, its left edge drags,
+  arrows / Home, double-click = default 380), `below` (position STICKY at the bottom of `app-content`, as wide as
+  the tab, the page scrolls above it: no new layout system), `full` (fixed over the window); a narrow window keeps
+  the bottom sheet. The layout is a VIEW CHOICE, not page state: `questViewPrefs.dock.guide` and `.detail` (every
+  other target), so a guide left full width never opens the next step over the graph. The graph's right room
+  follows it (`QuestPanelView.room` = `dockRoom`, 0 below / full; `useKeepInView` reads it); `QUEST_PANEL_ROOM` is
+  gone. A drag writes once, on release. e2e `quests-ui` drags it, reopens it, docks it full and below.
   Text: the committed quest cache, shipped by `scripts/vite/questGuidePlugin.ts` as 16 lazy chunks
   (`virtual:eq-quest-guides`, `questGuideBucket` = FNV-1a of the title), the first pass already applied; zero requests;
   nothing at startup. Measured 2026-12-05: 911 pages, 3.85 MB of chunks (156-336 KB each, 1.2 MB gzipped), built in
@@ -2589,6 +2647,24 @@ Laws
   no danger shape. A kill's
   mob hits are `from: 'mob'` and are never compared with a reading. A change no rule ties to one step
   stays on `QuestEntry.factions` only. `up` is the contract's direction, not a flag: `false` is written.
+- A spawn tip the page states for an NPC a step meets is that step's `note` (2026-12-05, owner via the coordinator:
+  Lord Grimrot's "3.2-hour spawn ... non-respawning instance during daytime between 6am and 6pm ... /time" reached no
+  step). `questSpawnNotes.ts`, by rule, on the FINAL steps (rule-read and overridden), before misspelt names are
+  written as our record's; skipped for the review's corpus (`spawnNotes: false`, so no reading is compared against
+  it). A spawn fact is a prose sentence (no dialogue, receipt, table or "You say" line; no first person; none that
+  opens with an act a step makes; no lead-in) holding a closed list: spawn / respawn / despawn / repop, placeholder /
+  PH, instance, `/time`, day or night, a clock time, rare spawn, timer. It is about the NPC that is the FIRST step NPC
+  (or linked NPC page) the sentence names (a possessive before a capitalised name is an item, "Zordak Ragefire's
+  Heart"; three step NPCs or more is a list), or a follow-on in the same line (he / she / it / they, or no name
+  right after a taken sentence) that names no other party (a capitalised name neither the NPC's, a zone's nor a
+  linked item's) and keeps the pronoun's gender. Joined with `joinNotes` on the FIRST step whose NPC it is; a fact
+  a step's text or note on the page already says (seven in ten of its longer words) is left out; the whole note
+  stays within `NOTE_MAX` (questSpawnNotes.ts, read by validate-data), cut only at a clause end that keeps the fact.
+  Never a step; ids and `rulesHash` untouched. Measured 2026-12-05: 241 steps gain a note on 118 pages (214 on AI
+  override steps, 14 checklist, 13 walkthrough; 47 joined to a note already there); `loss` against main_community:
+  128 pages changed, lost 0, step ids gone 0; review `status` and `redecide` unchanged. Spot-check of 15: 14 right,
+  1 a nearby ground spawn's tip on the NPC's step (Solusek's Flower). Known misses: a follow-on whose "he" is someone
+  else with no name to tell (Inert Potion's "before he spawned").
 - A gate whose line names no faction is named on the FINAL details, after any override and the kill hits
   (`questGateFaction.ts`, `withNamedGates` in questPack.ts), each rule only when it gives ONE faction:
   a. the page: a named gate elsewhere on it (a step's or a quest-wide one) or a requirement sentence that
@@ -2622,15 +2698,25 @@ Laws
   sources, held count): LAW, a step id or a graph node key never moves for a spelling (node keys are item
   names; a renamed item turned saved ticks into Old steps; coordinator 2026-12-05). The test builds the real
   pack with and without the rename and compares ids, node keys and saved ticks. No "corrected" look, no
-  second resolver. SHOWN BY OUR NAME (owner 2026-12-05, UI batch): the pack marks such an item
-  `QuestItemInfo.misspelt` (item tuple slot 6; `extras` moved to slot 7), set only for the spelling step and a
-  reader's claim (`questItemPack.ts` `recordFor` / `notePage`), never for an article, a plural, a `#fragment` or a
-  kill's bare word (`Empty Jars`, `Head` keep the page's words). Every display goes through `questItemShownName`
-  (questItemCard.ts): `questText` (node lines, list verb: so the overlay and the Next tiles too), questNext, the panel
-  title, the focus block, `QuestItemButton`. `questTextParts(text, items, shown)` matches the shown words back to the
-  item's key so the card opens. The test builds the graph with and without the flag over every quest naming one:
-  2026-12-05, 5 items in 5 quests, 5 nodes reworded, 0 ids, 0 keys, 0 ticks moved. The page's words stay in the step's
-  `text` ("The page says"). `QuestDetail.spellings`
+  second resolver. SHOWN BY THE REAL NAME (owner 2026-12-05: "I prefer the REAL item names, and not shortcuts"; was
+  misspellings only, the same morning): the pack marks `QuestItemInfo.realName` (item tuple slot 6, was `misspelt`;
+  `extras` slot 7) for EVERY record `recordFor` finds past `findItem` (questResolve.ts's article / number / spelling
+  steps, a reader's claim, a kill's bare word through `killDrop`: `Head` -> Head of Sir Edwin Motte, `badge` ->
+  Stald's Badge, `Empty Jars` -> Empty Jar), never for a `#fragment` link (`linkPage`: `Pen Key # 5` lands on page
+  `Pen Key No. 7`, another item). A name found through a wiki REDIRECT is real-named only when the target is the same
+  item spelled FULLER (`fullerRedirect`: every spelling word of the name in the target, the target has more, no
+  bracketed page title; owner via the coordinator 2026-12-05): `enchanted platinum` -> Enchanted Platinum Bar; never a
+  grouping (`Large Bronze Bracers` -> Bronze Bracers) or a re-spelling (`Copper Key` -> A Copper Key); its rows stay
+  looked up as before. ONE ITEM NAMED TWICE in a give (`A Froglok Head` + `Froglok Head`, same real name) is said once,
+  counted: `givenLabel` ("Froglok Head ×2") and the focus block's Turn in (`mergedInput`, questFocus.ts); the two nodes
+  keep their keys. Every
+  display goes through `questItemShownName` (questItemCard.ts): `questText` (node lines, list verb: so the overlay
+  rows and the Next tiles too), questNext, the panel title, the focus block (`QuestFocusCtx.items`: inputs and the
+  "needs X" lack words), the overlay's Turn in line (`questOverlayFocus(f, items)`), `QuestItemButton`.
+  `questTextParts(text, items, shown)` matches the shown words back to the item's key so the card opens. The test
+  builds the graph with and without the flag over every quest naming one: 2026-12-05, 18 items on 19 quests, 34 nodes
+  reworded, 0 ids, 0 keys, 0 ticks moved. The page's words stay in the step's `text` ("The page says"). Still the
+  page's words: `questReady.ts questKidLack` labels (the overlay's lack list) and the epic keep list's warnings. `QuestDetail.spellings`
   is build time only (never in the files, no codec slot); the review's corpus keeps it, with the page's
   spelling on its steps (`fixSpellings: false`). QUEST_REVIEW.md "Names our data spells otherwise".
 - A wrong or missing value that comes from the wiki page is a wiki fix or a review override
@@ -2746,6 +2832,39 @@ Traps
   the MAIN window while it is open (the tab's own cost, paid once).
 - e2e: `tests/e2e/quest-overlay.e2e.mts` (`EQ_E2E_SHOTS=<dir>` for pictures, via capturePage: a
   hidden overlay window never answers `page.screenshot`).
+
+THE NEXT STEP (owner 2026-12-05, Torrid 8/17: "is it obvious what i need to do next from this?"; branch
+`quest-overlay-next-1205`)
+- `questOverlayTreeView` returns `next` (row, its quest's name when the plan has 2+ quests, `then` when the
+  step it leads to is not drawn): the first row in doing order with no KNOWN lack (Ready's rule: coin and a
+  standing with no dump do not block), This zone applied; Ready and Focus never change which one. It is
+  drawn in a gold box above the quest headers (`NextBox`, questOverlayTreeList.tsx: the same row line with
+  `whole` words, its note on its face, 3 lines) and left out of its quest's list.
+- The list is flat (`level` 0 everywhere; the stepped-in indent said "levels of feeders", which the numbers
+  now carry) and numbered per quest (`num`, testid `quest-overlay-num`; a row ticked here a moment ago stays
+  struck and unnumbered). A "then" line stays only when the
+  step it names is not drawn (held back by Ready / Focus / This zone); a repeat only when the step is drawn
+  under ANOTHER quest. The loud stripe stays: it is a faction loss or a danger.
+- Tags: `questOverlayLackTag` ("first: <verb>" from `QuestLack.first`, "need: <item>", "spawn first", "needs
+  <faction> <standing>", " +N") replaces "lacks N", on its own small line under the step's words (in the
+  right end it cut the words to "Give Dark..."); nothing while a SHORT "x of N in hand" / count already says it.
+  `questOverlayUnknownWord` ("faction?" / "coin?") replaces the bare "?". The in-hand count is in the short
+  colour while x < N.
+- `QuestLack.first`: a kid with no item of its own (a hand-in, an action line) carries its verb
+  (questReady.ts `questKidLack`); `label` is unchanged (the tab's focus block reads it).
+- Data side (the tab too): questStepRole.ts `questReadFold` (a read line is advice unless `questReadRequired`:
+  the line says must / required / in order to, or a later step that hands the item over says "clicked
+  <item>"); questStepTree.ts `linkGiveThenKill` (a kill waits on the latest earlier hand-in to its NPC in its
+  part; "OPTIONAL" / "OR" lines order nothing; an order edge of count 0, so no need is doubled) and
+  `lootAfterKill` returning the run of "Loot ..." lines (the loots after the first wait with count 0);
+  questGraphView.ts `questBringSplit` counts a hand-in that handed an item back as that item's producer
+  (Luxio's four: "2 of 4 in hand").
+- Trap: an order edge must be count 0 (`addEdge(to, from, 0, false)`): needs multiply down parent edges
+  (`multiplyNeeds`), and a count-1 edge made "Dark Reaver 1 / 2" and "Kill Lord Grimrot ×2".
+- Not seen by the app: a right-click. The log does show the item's text ("As you stare into the fading
+  embers within your palm, ..."); reading it to tick a required read is open (owner question, 2026-12-05).
+- Tests: `tests/questsOverlayNext.test.mts` (shipped data, the owner's state; ids and ticks moved: 0);
+  e2e `tests/e2e/quest-overlay-next.e2e.mts` (pictures with `EQ_E2E_SHOTS`).
 
 Copy a waypoint (owner 2026-12-03, branch `quest-way-1203`; requirements/quests.md)
 - The publisher sets each row's `way` (`shared/quests/questWay.ts withQuestOverlayWays`, after the hops):
@@ -5939,6 +6058,28 @@ what a later change must know. Each fix has a unit test that failed before it.
   2026-12-05 (`SpellSetsPointer`, testid `buffs-spellsets-link`; owner: "more obvious, maybe put it
   as a chip"), not a caption under it. The row wraps (`flexWrap`) so the chip and the two switches
   fit a narrow window. Spell-sets e2e step 7 reads its text and that it sits beside the count chip.
+- LEVEL-READ FLOOR (2026-12-05, a player's report: Kilva's Skin of Flame drawn 3m 15s long, Shield
+  of Lava a minute long). A catalog duration the wiki states as a level formula (`1.2 minutes @L1
+  to 13 minutes @L60`; 181 rows, 62 topping out past level 50) is read at your level for your own
+  casts and `Unknown source` rows (`level_duration.rs`, `buffs_floor.rs` `floor_for`); a named
+  other caster, and every row before the log states a level, keeps the top (the catalog's number,
+  `db_duration_for`, which still feeds the hygiene and death-bound caps). The level is the newest
+  ding or own `/who` row, held on `SpellStats` (cleared by `reset` and a rebirth); a change
+  restates every live row (`on_level`). Never below the first stated point, never above the
+  second, whole ticks between. `buffs_stats.rs` sits at the factoring bar (440 code lines): floor
+  code goes in `buffs_floor.rs`. Test: `fold/tests/level_formula_floor.rs`, fixture
+  `kilva-skin-level.log` (composed in the game's words).
+- Open, not built: 266 committed rows state a FLAT wiki duration while the game's spell table scales
+  it with the caster's level below its cap (Shield of Lava `15 Min`: 3 ticks a level + 10, capped
+  at 150, so 15:00 only from level 47; also Celerity, Feedback, Alacrity, the charms ...). The table
+  is the player's own file and may not be shipped, so the fix is either the wiki pages (Shield of
+  Lava: `14.5 minutes @L45 to 15 minutes @L47`, then a delta) or an engine input read from the
+  player's `spells_us.txt` at runtime. Owner's call.
+- NPC partial dispels (measured 2026-12-05, MEASURED.md, Spells, "NPC partial dispels"): some take
+  time off a buff instead of removing it; the log names neither the buff nor the amount, so no
+  timer follows them.
+  A bar can run past a buff a dispel shortened; the short cycle is a short sample, which the max
+  estimator already discards.
 
 ### Plane of Sky counts
 
@@ -6643,6 +6784,22 @@ test that failed before the fix.
   compound their opacity, so the dense view would look lighter; canvas needs the SVG split in two to keep
   the guides behind the ticks).
 
+## Resource diet (2026-12-05, branch `resource-diet-1205`; audits/2026-12-05-resource-diet.md)
+
+- **Every spinner only turns.** The theme gives `MuiCircularProgress` `disableShrink` (`theme/theme.ts`
+  `spinners`): MUI's growing arc animates `stroke-dasharray`, a main-thread repaint every frame (the
+  Overview's mob-lookup spinner was 164 of the page's 179 paints a second in a fight). Do not pass
+  `disableShrink={false}` at a call site. Indeterminate `LinearProgress` (animates `left`/`right`, a layout
+  every frame) is still used on the Buffs tab's unknown-duration rows: the audit's C3, owner's word first.
+- **A combat caller that does not draw the processing log asks `recent: false`** (`SnapshotOpts`, app-side,
+  `shared/combatAsk.ts`, dropped in `serveShim.ts` after the shared engine read). `useOverlayCombat`, the
+  Overview and the Pets tab do; `tests/combatAsk.test.mts` pins them and that the Combat tab does not. A new
+  reader of `snap.recent` outside the Combat tab must not ask `recent: false`.
+- **Measuring**: `tests/e2e/resourceProbe.mts` (IDLE/BUSY phases on a copy of a real log; `--trace`,
+  `--main-profile`). Its GPU-process CPU is not a real-app number (the harness's unlimited frame rate);
+  compare style recalcs and paints. A process's "I/O write bytes" counts its pipes too: main's is mostly
+  IPC replies, not disk.
+
 ## Engine efficiency fixes (2026-12-03, branch `eff-engine-1203`; audits/2026-12-03-efficiency-review.md)
 
 - **The state save skips on revisions** (`engined/src/state.rs`). A minute whose owners' revisions
@@ -6695,6 +6852,11 @@ test that failed before the fix.
   minute with slow reads also appends the engine's `perf.snapshot turns` (busy stretches of the
   ingest thread, slow ones by phase; the minute's state save counts as `tick`). The perf panel does
   not draw `turns` yet.
+- Each engine stretch of 1 s or more is its own slow-reads.log line at its own time (2026-12-05,
+  `ingest/turns.rs Noted`, `perf.snapshot turns.noted`, the newest 8): the widest phase, each phase's
+  ms, lines the drain read, bytes the state save wrote (`savedWeight`; the schema forbids a `bytes`
+  name), asks answered and the slowest named (`module.snapshot (gaps)`). Main asks `perf.snapshot`
+  every minute now (`startSlowReadLog`) and writes only stretches newer than the last written.
 - Perf HUD CPU% is a share of the WHOLE PC: Electron divides `percentCPUUsage` by the logical core
   count (measured 2026-12-04: a 770 ms main block in 2.6 s read 1.8% on 16 cores). Main's row can
   never pass 100 / cores, so a low figure never clears the app. Who held the loop is the panel's
@@ -6766,7 +6928,12 @@ test that failed before the fix.
   the fist rides on a weapon hit, max 231 with Fangol +10; no off-hand swing beside a two-hander).
   Until 2026-12-05 the off hand dropped the fist, and two Wu's Fist of Mastery +10 lost to Fangol. Pure
   armor scores 0 there, so the plan never picks it "for damage"; a spare slot is left as it is (no tank
-  filler since 2026-12-04). Mana stats count only for a pet that casts.
+  filler since 2026-12-04). INT, WIS, mana and mana regen count nowhere, a casting pet's included
+  (owner, 2026-12-05: Talisman of Kejaar Kerrath's "+6% pet damage" from 12 mana regen at a guessed
+  0.5% a point, "nah that's silly"); `casterPct` and `PetScoreContext.casts` are gone, `PetFamily.casts`
+  stays as a fact. The off hand's full hit is measured (two Wu fists, 2026-12-05: off-hand top 173 =
+  11 + 2 x (40 + 41)); the pet's cleave (an extra main-hand hit, 0.33 a main-hand hit) is not counted.
+  TRAP: the shaman spirit's hand-to-hand verb is `claws`; search the log for it, not `hits`.
 - **Pet slots are any slot:** N = 4 + MAG 3, BST 3, NEC 2, ENC/DRU/SHM 1 (max 12) items; each wear slot
   holds one (two for ear, wrist, finger: the guide's "two earrings, two wrist items"); a two-hander takes
   both hands; one-hand weapons pair. Dual wield start levels per pet: `DUAL_WIELD_FROM` (rev 201842).
@@ -6864,9 +7031,9 @@ test that failed before the fix.
     and weighs them as a stats-only item added to the pet's set (`setValue`), so worn haste is worth
     nothing beside a hastier belt and resists a gem costs lower Tank. Ramps read at the pet's level.
     The renderer looks each worn effect up once per session (`window.eq.lookupSpell`); a spell the
-    list lacks (Scalp of the Ghoul Lord) reads as no stats. Measured on the owner's dump: of his worn
-    gems only Heritage of Mistmoore adds anything a pet counts (mana regen); the rest are sight and
-    breath effects.
+    list lacks (Scalp of the Ghoul Lord) reads as no stats. Measured on the owner's dump: none of his
+    worn gems adds pet damage (Heritage of Mistmoore's mana regen stopped counting 2026-12-05, and its
+    HP regen +1 is outweighed by its resist cost in Tank); the rest are sight and breath effects.
   - Proc Exaltations to go get (`petExaltWish.ts`), two steps because the order needs each spell:
     `procWishCandidates` (unowned donors whose proc fires at the pet's level and fits a pet weapon by
     the same `gemFits`, era-gated with `eraHidden`; with no pet weapon, any proc the pets could use in

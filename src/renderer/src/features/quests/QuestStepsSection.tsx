@@ -7,7 +7,6 @@ import { type JSX, useMemo } from 'react'
 import type { QuestEntry } from '@shared/types'
 import type { QuestDetail, QuestEvidence, QuestProgressState } from '@shared/quests/types'
 import { questStepsProvenance } from '@shared/quests/questPageView'
-import { wikiPageUrl } from '@shared/wiki'
 import { buildQuestGraph } from '@shared/quests/questGraph'
 import { questCountKey } from '@shared/quests/questEvidence'
 import type { QuestGraph } from '@shared/quests/questGraphTypes'
@@ -28,8 +27,6 @@ export interface QuestStepsSectionProps {
   onOpenNpc: (name: string) => void
   onOpenZone: (zone: string) => void
   onOpenQuest: (page: string) => void
-  /** the quest's Wiki guide in the side panel (secondary: a quiet link in the header, owner 2026-12-05) */
-  onOpenGuide?: (page: string) => void
   /** the page's own state (open nodes, view mode, group by zone), restored by Back / Forward */
   pageState: Readonly<Record<string, unknown>>
   onPageState: (patch: Record<string, unknown>) => void
@@ -80,7 +77,6 @@ export function QuestStepsSection(p: QuestStepsSectionProps): JSX.Element {
   const needed = useMemo(() => questItemsNeeded(graph, [], data.items), [graph, data])
   const mentioned = useMemo(() => questAlsoMentioned(p.detail?.mentioned, needed), [p.detail, needed])
   const prov = questStepsProvenance(p.detail)
-  const wiki = wikiPageUrl(quest.page)
   return (
     <>
       <QuestWhatToDo
@@ -89,7 +85,6 @@ export function QuestStepsSection(p: QuestStepsSectionProps): JSX.Element {
         data={data}
         quests={quests}
         caution={graph.sparse ? '' : prov.caution}
-        {...(wiki === undefined ? {} : { wikiLink: wiki })}
         {...(prov.partialNote === undefined ? {} : { warnNote: prov.partialNote })}
         {...(graph.sparse ? { sparseNote: sparseNoteFor(p.detail) } : {})}
         pageState={p.pageState}
@@ -98,7 +93,6 @@ export function QuestStepsSection(p: QuestStepsSectionProps): JSX.Element {
         onOpenQuest={p.onOpenQuest}
         oldSteps={oldSteps}
         onClearOld={(key) => setTick([key], null)}
-        {...(p.onOpenGuide === undefined ? {} : { onOpenGuide: () => p.onOpenGuide?.(quest.page) })}
       />
       <QuestStillToGet rows={needed} data={data} colors={colors} onOpenItem={p.onOpenItem} title="Items needed" empty="The page names no items for this quest." testId="quest-items-needed" />
       <QuestAlsoMentioned names={mentioned} data={data} onOpenItem={p.onOpenItem} />

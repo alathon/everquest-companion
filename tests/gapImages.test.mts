@@ -7,6 +7,7 @@ import { dropGaps } from '../src/shared/gapDrops'
 import { factionGaps } from '../src/shared/gapFactions'
 import { gapActions } from '../src/shared/gaps'
 import { groupGaps, rowEntries } from '../src/shared/gapGroups'
+import { gapsOverlayPayload } from '../src/shared/gapsOverlayFeed'
 import { wikiPageText } from '../src/shared/wikiPage'
 import type { KillMap } from '../src/shared/kills'
 
@@ -103,6 +104,35 @@ test("an image row met by a page's title is the met mob's, not the other mob the
     ['a goblin overseer', 'npc_a_goblin_overseer.png', 'A Goblin Overseer', undefined]
   ])
   assert.doesNotMatch(gapActions(rows[0]!, 'unchecked')[0].why, /giant/)
+})
+
+test("one met name is one row, even when another page's |name says it too (owner's errors.log 2026-12-05: a giant cave bat twice in the overlay's top ten)", () => {
+  // As mobs.json holds them: each pair is two imageless plain pages whose |name is the met name,
+  // one of them titled by it; the zone matches both.
+  const cat = [
+    { page: 'A cave bat', name: 'a giant cave bat', zones: ['The Warrens'], noImage: true as const },
+    { page: 'A giant cave bat', name: 'a giant cave bat', zones: ['The Warrens'], noImage: true as const },
+    { page: 'Guard Ezrothe', name: 'Guard Notzxatl', zones: ['Paineel'], noImage: true as const },
+    { page: 'Guard Notzxatl', name: 'Guard Notzxatl', zones: ['Paineel'], noImage: true as const },
+    { page: 'Ice goblin scout', name: 'an ice goblin scout', zones: ['Everfrost Peaks'], noImage: true as const },
+    { page: 'An ice goblin scout', name: 'an ice goblin scout', zones: ['Everfrost Peaks'], noImage: true as const },
+    { page: "Innoruuk's Chosen", name: 'Innoruuk`s Chosen', zones: ['Plane of Hate'], noImage: true as const },
+    { page: 'Innoruuk`s Chosen', name: 'Innoruuk`s Chosen', zones: ['Plane of Hate'], noImage: true as const }
+  ]
+  const met: [string, string][] = [['a giant cave bat', 'The Warrens'], ['Guard Notzxatl', 'Paineel'], ['an ice goblin scout', 'Everfrost Peaks'], ['Innoruuk`s Chosen', 'Plane of Hate']]
+  const kills: KillMap = Object.fromEntries(met.map(([n]) => [n.toLowerCase(), kill(n, 2)]))
+  const rows = imageGaps(kills, [], cat, met.map(([mob, zone]) => ({ mob, zone, cons: 1, ts: 5 })))
+  assert.deepEqual(rows.map((r) => [r.name, r.page]).sort(), [
+    ['Guard Notzxatl', 'Guard Notzxatl'],
+    ['Innoruuk`s Chosen', 'Innoruuk`s Chosen'],
+    ['a giant cave bat', 'A giant cave bat'],
+    ['an ice goblin scout', 'An ice goblin scout']
+  ])
+  // So the overlay's top ten has no key twice, and the other page still has its row for its own name.
+  const keys = gapsOverlayPayload({ loaded: true, domain: 'image', rows }).rows.map((r) => r.key)
+  assert.equal(new Set(keys).size, keys.length)
+  const bat = imageGaps({ 'a cave bat': kill('a cave bat', 1), 'a giant cave bat': kill('a giant cave bat', 1) }, [], cat)
+  assert.deepEqual(bat.map((r) => [r.name, r.page]).sort(), [['a cave bat', 'A cave bat'], ['a giant cave bat', 'A giant cave bat']])
 })
 
 test("a drop the page links under a qualified title (Large Ruby (Eye of Toque)) is listed; the bracketed game name still matches", () => {

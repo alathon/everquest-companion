@@ -236,10 +236,13 @@ export interface QuestItemInfo {
    *  `#fragment` (`Bunker Cell #1` is page `Bunker Cell`, a redirect to `Bunker Cell No 1`), or a
    *  looser spelling (`bandage` is `Bandages`: scripts/sources/questResolve.ts). Link to this. */
   page?: string
-  /** the quest's spelling is a slip of `page` (questResolve.ts's spelling step, or a review reader's
-   *  accepted claim): the tab SHOWS `page` in its place (questItemShownName). The key stays the page's
-   *  spelling, so no step id, graph node key or saved tick moves (owner, 2026-12-05). */
-  misspelt?: true
+  /** `page` is the item's REAL NAME and the tab shows it in place of the quest's words
+   *  (questItemShownName; owner, 2026-12-05: "I prefer the REAL item names, and not shortcuts"): the one
+   *  record a misspelling, a plural, an article, a bare kill-drop word or a reader's accepted claim stands
+   *  for (scripts/sources/questItemPack.ts `recordFor`). Never for a `#fragment` link (`Pen Key # 5` lands
+   *  on page `Pen Key No. 7`). The key stays the quest's words, so no step id, graph node key or saved tick
+   *  moves. */
+  realName?: true
 }
 
 /** questItems.json: keyed by the item name as quest pages write it. */
@@ -307,6 +310,27 @@ export interface QuestLootEvidence {
   zone?: string
 }
 
+/** The newest loot from an NPC's corpse: the log's word that it died and that the player could loot it
+ *  (owner 2026-12-05), so a kill step of that NPC is done (questState.ts `corpseVerdict`). */
+export interface QuestCorpseEvidence {
+  ts: number
+  /** the NPC as the log names it */
+  npc: string
+  /** the item taken, as the log names it */
+  item: string
+  zone?: string
+}
+
+/** The newest kill of an NPC the log credits to the player: their own killing blow or their bound pet's
+ *  (the progression module's credit, progression.rs `on_death`), so a kill step of that NPC is done. */
+export interface QuestKillEvidence {
+  ts: number
+  /** the NPC as the log names it */
+  npc: string
+  /** the blow was the player's bound pet's (bound by a Master tell, `/pet leader` or a pet buff landing) */
+  pet: boolean
+}
+
 /** What the log and the dumps say, already folded; keys are `itemCountKey` item names and lower-cased NPC names. */
 export interface QuestEvidence {
   /** held now: loot history minus sold / destroyed / handed in, or the inventory dump when newer */
@@ -315,6 +339,10 @@ export interface QuestEvidence {
   heldFrom?: Record<string, 'loot' | 'inventory'>
   handIns: QuestHandInEvidence[]
   looted: Record<string, QuestLootEvidence>
+  /** NPC (`mobKey`) -> the newest loot from its corpse (`--You have looted a X from <NPC>'s corpse.--`) */
+  corpses?: Record<string, QuestCorpseEvidence>
+  /** NPC (`mobKey`) -> the newest kill credited to the player or their bound pet (the Leveling tab's kills) */
+  kills?: Record<string, QuestKillEvidence>
   /** faction name -> standing word, from the faction dump and consider lines */
   standings: Record<string, string>
   /** faction name (`factionNameKey`) -> the export's RAW points (log receipts since folded in), before

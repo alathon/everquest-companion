@@ -1201,4 +1201,9 @@ export interface SnapshotOpts {
    * live log's fights.
    */
   archived?: boolean
+  /**
+   * APP-SIDE, never sent to the engine: `false` answers with `recent` empty, for a caller that
+   * does not draw the processing log (shared/combatAsk.ts). Absent: the lines come as always.
+   */
+  recent?: boolean
 }

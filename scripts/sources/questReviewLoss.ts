@@ -139,11 +139,11 @@ function neededGone(s: QuestStep, c: Carried, npcs: readonly string[]): string |
 }
 
 /** Does the head still draw this step: the same signature, or the same page line (its id), kind, items and words with
- *  its NPC now written as our record names it? */
+ *  its NPC now written as our record names it? A bare line (no name, no item: left out of `steps`) by its id alone. */
 function drawnBy(c: Carried): (s: QuestStep) => boolean {
   const head = new Set(c.steps.map((s) => signature(s)))
   const lines = new Set(c.steps.map((s) => `${s.id}|${signature(s, false)}`))
-  return (s) => head.has(signature(s)) || lines.has(`${s.id}|${signature(s, false)}`)
+  return (s) => head.has(signature(s)) || lines.has(`${s.id}|${signature(s, false)}`) || (isBare(s) && c.ids.has(s.id))
 }
 
 function stepLosses(a: QuestDetail, c: Carried, out: PageLoss, kept: Record<string, number>): void {

@@ -172,8 +172,9 @@ export function loadCorpus(root: string): Corpus {
   const inputs = readQuestPackInputs(root)
   const where = JSON.parse(readFileSync(join(root, ITEM_WHERE_FILE), 'utf8')) as ItemWhereFile
   // the rules as the page states them: no gate named by questGateFaction.ts (a reader would only echo it),
-  // names as the page spells them (a reading writes them so), the rules' own misspellings in `spellings`
-  const rules = buildQuestPack(inputs, where, [], { nameGates: false, fixSpellings: false }).details
+  // names as the page spells them (a reading writes them so), the rules' own misspellings in `spellings`, no spawn
+  // notes (questSpawnNotes.ts: a rule step's note would change what a reading's warn is compared with)
+  const rules = buildQuestPack(inputs, where, [], { nameGates: false, fixSpellings: false, spawnNotes: false }).details
   const idOf = new Map(inputs.members.map((m) => [m.title, m.pageid]))
   const ingredientsOf = (name: string): string[] => (findItem(inputs.items, inputs.names, name)?.craftedBy ?? []).flatMap((r) => r.ingredients.map((i) => i.name))
   return { root, work: root, inputs, rules, quests: new Map(inputs.quests.map((q) => [q.page, q])), idOf, titleOf: new Map(inputs.members.map((m) => [m.pageid, m.title])), ingredientsOf }

@@ -122,6 +122,22 @@ export function appendSlowReads(dir: string, lines: readonly string[]): void {
   }
 }
 
+/** One engine stretch of a second or more (`PerfNotedStretch`), as far as this file reads. */
+export interface EngineNotedStretch {
+  readonly atMs: number
+  readonly ms: number
+  readonly phase: string
+  readonly drainMs: number
+  readonly tickMs: number
+  readonly asksMs: number
+  readonly serveMs: number
+  readonly lines: number
+  readonly savedWeight: number
+  readonly asks: number
+  readonly slowestAsk?: string
+  readonly slowestAskMs?: number
+}
+
 /** What `perf.snapshot` says of the engine's busy stretches (`PerfTurns`), as far as this file reads. */
 export interface EngineTurns {
   readonly timed: number
@@ -133,6 +149,7 @@ export interface EngineTurns {
   readonly tick: number
   readonly asks: number
   readonly serve: number
+  readonly noted?: readonly EngineNotedStretch[]
 }
 
 /**
@@ -151,23 +168,54 @@ export function engineTurnsLine(at: Date, turns: EngineTurns | null | undefined)
   )
 }
 
+/** One noted stretch's line: `engine stretch 1335 ms, mostly tick (drain 20, ...): read 42 lines, ...`. */
+function stretchLine(s: EngineNotedStretch): string {
+  const n = String
+  const did: string[] = []
+  if (s.lines > 0) did.push(`read ${n(s.lines)} lines`)
+  if (s.savedWeight > 0) did.push(`state save wrote ${humanChars(s.savedWeight)}`)
+  if (s.asks > 0) {
+    const slowest = s.slowestAsk === undefined ? '' : ` (slowest ${s.slowestAsk} ${n(s.slowestAskMs ?? 0)} ms)`
+    did.push(`${n(s.asks)} ${s.asks === 1 ? 'ask' : 'asks'}${slowest}`)
+  }
+  const phases = `drain ${n(s.drainMs)}, tick ${n(s.tickMs)}, asks ${n(s.asksMs)}, serve ${n(s.serveMs)}`
+  return `${new Date(s.atMs).toISOString()} engine stretch ${n(s.ms)} ms, mostly ${s.phase} (${phases})${did.length === 0 ? '' : `: ${did.join(', ')}`}`
+}
+
+/**
+ * EACH ENGINE STRETCH OF A SECOND OR MORE, one line each at its own time (the owner's app logs,
+ * 2026-12-05: the minute's counts by phase named no cause): the phase that took most of it, each
+ * phase's time, the lines the drain read, what the state save wrote, and the asks answered with
+ * the slowest named. The engine lists its newest eight; only those that ended after `after` (epoch
+ * ms) are written, so a stretch still listed a minute later is not written twice. `last` is the
+ * next call's `after`.
+ */
+export function engineStretchLines(turns: EngineTurns | null | undefined, after: number): { lines: string[]; last: number } {
+  const fresh = (turns?.noted ?? []).filter((s) => s.atMs > after)
+  return { lines: fresh.map(stretchLine), last: Math.max(after, ...fresh.map((s) => s.atMs)) }
+}
+
 /**
  * The process-wide tally, flushed to `dir` once a minute. Returns the recorder readShim feeds.
- * `engine` (optional) is asked for the engine's stretches only in a minute that has lines to write.
+ * `engine` (optional) is asked every minute: its stretches of a second or more are written
+ * whenever there are new ones, its running counts only in a minute that has slow reads.
  */
 export function startSlowReadLog(dir: string, engine?: () => Promise<EngineTurns | null | undefined>): SlowReads['record'] {
   const tally = createSlowReads()
+  let after = Number.NEGATIVE_INFINITY
   setInterval(() => {
     const at = new Date()
     const lines = tally.drain(at)
-    if (lines.length === 0 || engine === undefined) {
+    if (engine === undefined) {
       appendSlowReads(dir, lines)
       return
     }
     void engine().then(
       (turns) => {
-        const extra = engineTurnsLine(at, turns)
-        appendSlowReads(dir, extra === null ? lines : [...lines, extra])
+        const counts = lines.length === 0 ? null : engineTurnsLine(at, turns)
+        const stretches = engineStretchLines(turns, after)
+        after = stretches.last
+        appendSlowReads(dir, [...lines, ...(counts === null ? [] : [counts]), ...stretches.lines])
       },
       () => {
         appendSlowReads(dir, lines)
