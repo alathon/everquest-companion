@@ -268,7 +268,13 @@ function readRow(v: unknown): QuestOverlayRow | null {
   const verb = str(v.verb)
   if (key === undefined || verb === undefined) return null
   const state = typeof v.state === 'string' && STATES.has(v.state) ? (v.state as QuestOverlayRow['state']) : 'todo'
-  const lacks = arr(v.lacks).filter((l): l is QuestLack => isObj(l) && typeof l.kind === 'string' && typeof l.label === 'string')
+  const lacks = arr(v.lacks)
+    .filter((l): l is QuestLack => isObj(l) && typeof l.kind === 'string' && typeof l.label === 'string')
+    // a step's words ("first: ...") only as words
+    .map((l): QuestLack => {
+      const { first, ...rest } = l
+      return typeof first === 'string' ? l : rest
+    })
   const row: QuestOverlayRow = { key, verb, quests: strs(v.quests), state, marks: readMarks(v.marks), lacks, box: readBox(v.box) }
   return withOptional(row, v)
 }

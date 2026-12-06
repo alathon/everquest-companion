@@ -2747,6 +2747,39 @@ Traps
 - e2e: `tests/e2e/quest-overlay.e2e.mts` (`EQ_E2E_SHOTS=<dir>` for pictures, via capturePage: a
   hidden overlay window never answers `page.screenshot`).
 
+THE NEXT STEP (owner 2026-12-05, Torrid 8/17: "is it obvious what i need to do next from this?"; branch
+`quest-overlay-next-1205`)
+- `questOverlayTreeView` returns `next` (row, its quest's name when the plan has 2+ quests, `then` when the
+  step it leads to is not drawn): the first row in doing order with no KNOWN lack (Ready's rule: coin and a
+  standing with no dump do not block), This zone applied; Ready and Focus never change which one. It is
+  drawn in a gold box above the quest headers (`NextBox`, questOverlayTreeList.tsx: the same row line with
+  `whole` words, its note on its face, 3 lines) and left out of its quest's list.
+- The list is flat (`level` 0 everywhere; the stepped-in indent said "levels of feeders", which the numbers
+  now carry) and numbered per quest (`num`, testid `quest-overlay-num`; a row ticked here a moment ago stays
+  struck and unnumbered). A "then" line stays only when the
+  step it names is not drawn (held back by Ready / Focus / This zone); a repeat only when the step is drawn
+  under ANOTHER quest. The loud stripe stays: it is a faction loss or a danger.
+- Tags: `questOverlayLackTag` ("first: <verb>" from `QuestLack.first`, "need: <item>", "spawn first", "needs
+  <faction> <standing>", " +N") replaces "lacks N", on its own small line under the step's words (in the
+  right end it cut the words to "Give Dark..."); nothing while a SHORT "x of N in hand" / count already says it.
+  `questOverlayUnknownWord` ("faction?" / "coin?") replaces the bare "?". The in-hand count is in the short
+  colour while x < N.
+- `QuestLack.first`: a kid with no item of its own (a hand-in, an action line) carries its verb
+  (questReady.ts `questKidLack`); `label` is unchanged (the tab's focus block reads it).
+- Data side (the tab too): questStepRole.ts `questReadFold` (a read line is advice unless `questReadRequired`:
+  the line says must / required / in order to, or a later step that hands the item over says "clicked
+  <item>"); questStepTree.ts `linkGiveThenKill` (a kill waits on the latest earlier hand-in to its NPC in its
+  part; "OPTIONAL" / "OR" lines order nothing; an order edge of count 0, so no need is doubled) and
+  `lootAfterKill` returning the run of "Loot ..." lines (the loots after the first wait with count 0);
+  questGraphView.ts `questBringSplit` counts a hand-in that handed an item back as that item's producer
+  (Luxio's four: "2 of 4 in hand").
+- Trap: an order edge must be count 0 (`addEdge(to, from, 0, false)`): needs multiply down parent edges
+  (`multiplyNeeds`), and a count-1 edge made "Dark Reaver 1 / 2" and "Kill Lord Grimrot ×2".
+- Not seen by the app: a right-click. The log does show the item's text ("As you stare into the fading
+  embers within your palm, ..."); reading it to tick a required read is open (owner question, 2026-12-05).
+- Tests: `tests/questsOverlayNext.test.mts` (shipped data, the owner's state; ids and ticks moved: 0);
+  e2e `tests/e2e/quest-overlay-next.e2e.mts` (pictures with `EQ_E2E_SHOTS`).
+
 Copy a waypoint (owner 2026-12-03, branch `quest-way-1203`; requirements/quests.md)
 - The publisher sets each row's `way` (`shared/quests/questWay.ts withQuestOverlayWays`, after the hops):
   the step's own `loc`, else `giverLoc` when the node's NPC is the first giver (`questGivers`) of a page in
