@@ -105,12 +105,19 @@ const killName = (n: QuestGraphNode, items: QuestItemIndex): string =>
 
 const nameOf = (n: QuestGraphNode, items: QuestItemIndex): string => shortTitle(shownOr(items, n.item) ?? n.text ?? '') + times(n.need)
 
+/** A kill's kind line: its NPC (else the first mob the item's data names), and "+N more" when others drop its item
+ *  (questKillSources.ts: never the whole list on the node). */
+function killHead(n: QuestGraphNode): string {
+  const who = n.npc ?? n.sources?.shown[0]?.name
+  return (who === undefined ? 'Kill' : 'Kill ' + who) + questSourcesMore(n.sources)
+}
+
 /** One of the nodes a step yielding several items is drawn as (split mode, questYieldSplit.ts). */
 const splitPart = (n: Pick<QuestGraphNode, 'splitOf' | 'splitInto'>): boolean => n.splitOf !== undefined || n.splitInto !== undefined
 
 const LINES: Record<QuestNodeKind, (n: QuestGraphNode, ctx: TextCtx, kids: readonly QuestGraphNode[]) => Lines> = {
   hand: handLines,
-  kill: (n, ctx) => [(n.npc ? 'Kill ' + n.npc : 'Kill') + questSourcesMore(n.sources), killName(n, ctx.items), place(n, ctx, true)],
+  kill: (n, ctx) => [killHead(n), killName(n, ctx.items), place(n, ctx, true)],
   combine: (n, ctx) => ['Combine' + (n.container ? ' in ' + n.container : ''), nameOf(n, ctx.items), n.zone ?? ''],
   gate: (n, ctx) => ['Faction', (n.faction ?? 'Standing') + ': ' + (n.standing ?? ''), ctx.gateYou(n)],
   quest: (n, ctx) => ['Quest · ' + (n.open ? 'click to fold' : 'click to expand'), n.quest ?? '', n.item ? 'gives ' + shownIn(ctx.items, n.item) : 'do it first'],
