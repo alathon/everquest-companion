@@ -86,8 +86,8 @@ function wikiFixFrom(diffs: readonly Difference[]): string {
   return 'State the missing facts in the Walkthrough as plain lines with links.'
 }
 
-/** A compare against this page's rules, weighed on the bar with the catalog's giver and items. */
-export const compareFor = (f: ReadingFields, ctx: PageContext): Comparison => compareReading(f, ctx.rules, ctx.catalog)
+/** A compare against this page's rules, weighed on the bar with the catalog's giver and items and the page's wikitext. */
+export const compareFor = (f: ReadingFields, ctx: PageContext): Comparison => compareReading(f, ctx.rules, { ...ctx.catalog, wikitext: ctx.wikitext })
 
 /** The MINOR differences a review lists when they are all it has against the rules, or beside FACT patches; none on a SERIOUS override. */
 function withMinor(r: QuestReview, cmp: Comparison): QuestReview {

@@ -62,7 +62,8 @@ export function pageLines(wikitext: string, extra: readonly string[] = []): Page
   return lines.map((text) => ({ text, depth: /^\s*([*#]+)/.exec(text)?.[1].length ?? 0 }))
 }
 
-const sentencesOf = (text: string): string[] => text.split(/(?<=[.!?])\s+/).map((s) => s.split(KEEP).join(' '))
+/** A `pageLines` line cut into sentences (a link's own `. ` kept whole). */
+export const sentencesOf = (text: string): string[] => text.split(/(?<=[.!?])\s+/).map((s) => s.split(KEEP).join(' '))
 
 /** The line a list line sits under: its parent item, or the prose line that leads into the list. */
 function leadIn(lines: readonly PageLine[], at: number): string | undefined {

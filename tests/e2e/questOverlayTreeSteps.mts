@@ -67,9 +67,12 @@ async function stepReveal(overlay: Page, shoot: Shoot): Promise<void> {
 
 /** With Ready off every open step shows in doing order, the not-ready ones in place, stepped in. */
 export async function stepReadyOffOrder(overlay: Page, shoot: Shoot): Promise<void> {
-  const levels = await overlay.evaluate((r) => [...new Set([...document.querySelectorAll(r)].map((e) => e.getAttribute('data-level')))].length, ROW)
+  // owner 2026-12-05: one Next at the top, the rest numbered and flat; a "then" line only for a step not drawn
+  const levels = await overlay.evaluate((r) => [...new Set([...document.querySelectorAll(r)].map((e) => e.getAttribute('data-level')))].join(','), ROW)
+  const nums = await countOf(overlay, '[data-testid="quest-overlay-num"]')
+  const next = await countOf(overlay, '[data-testid="quest-overlay-next"]')
   const order = await feedersAbove(overlay)
-  check('Ready off: every open step in doing order, do-first at the left edge, a step needing the rows above stepped in', levels >= 2 && order.checked > 0 && order.ok === order.checked, `levels ${String(levels)}; ${String(order.ok)} of ${String(order.checked)}`)
+  check('Ready off: one Next, every other open step numbered in doing order, flat, no "then" line above a step it names', next === 1 && nums > 0 && levels === '0' && order.ok === order.checked, `next ${String(next)}; ${String(nums)} numbered; levels ${levels}; ${String(order.ok)} of ${String(order.checked)}`)
   await shoot(overlay, 'order-next-all')
 }
 

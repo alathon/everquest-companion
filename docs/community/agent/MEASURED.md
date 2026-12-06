@@ -97,6 +97,29 @@ SK, others).
   line is seen. The observed-rank fold counts an activation with a numeral as a cast (since
   2026-11-29); a merge of a discipline the spell DB lacks (every one but the Rogue poisons) is still
   refused.
+- **Buff durations scale with the CASTER's level, by the client table's formula** (owner's log,
+  read 2026-12-05). `spells_us.txt` fields 11 and 12 (0-based) are the duration formula and its cap
+  in ticks; formula 9 is 2 x level + 10, 10 is 3 x level + 10, both capped. The owner's self casts
+  below the cap follow it at every level: Celerity (10, cap 160) 935 s at 40, 954 at 41, 978 at 42,
+  1039 at 45, each 1.2 x the formula (his focus); Feedback (10, cap 150) 610 to 706 s from 29 to 34,
+  1.05 x. Base-rank Shield of Lava (10, cap 150) landing on him with no cast line: 902 and 903 s,
+  the cap (Oct 7 and 8). So the wiki's flat `15 Min` holds only from caster level 47 (14:30 at 45),
+  and Kilva's Skin of Flame (9, cap 140; wiki `1.2 minutes @L1 to 13 minutes @L60`) gives 9:48 at
+  44 and 11:00 at the level-50 cap, never 13:00. The Alchemy guide reads that potion by the
+  drinker's level ("Damage shield equal to half of your level"). 266 committed rows state a flat wiki
+  number the table scales below its cap; 181 state the formula (62 topping out past 50).
+- **NPC partial dispels take time, not buffs, and the log does not say how much** (owner's log Aug 12
+  to Dec 5, read 2026-12-05). Patch notes 2026-06-09: Avatar Power, Lava Breath, Frost Breath,
+  Beholder Dispel and Phobocancel "now only reduce the duration of the effected buff". In the
+  client table their dispel effect (SPA 27) has a negative base (Beholder Dispel -10 in four slots,
+  Phobocancel -15 in two, the others -20); the full dispels a positive one (Cancel Magic 1, Nullify
+  Magic 4, Annul Magic 9, Strip Enchantment 1). On you: `You feel very dispelled.` (Beholder
+  Dispel, Strip Enchantment), `You feel a bit dispelled.` (Cancel Magic, Phobocancel), `You feel
+  dispelled.` (Nullify Magic): 808 lines, and no buff wears off at them (11 wear-offs in the same
+  second, mostly debuffs). Most buffs up through dispels ran full (Spirit of the Puma: 54 of 58
+  dispelled cycles within 4 s of the same day's clean ones; Malkil's Shield of Lava through five
+  Beholder Dispels 2518 s, the week's longest); 9 ended early by 26 to 589 s, no fixed amount per
+  dispel, kind or count. Nothing names the buff that lost time.
 
 ## From the game's patch notes
 

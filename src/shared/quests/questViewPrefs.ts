@@ -5,6 +5,7 @@
 // here too (owner, 2026-12-04: configurable, "show all and they can remove what they don't want";
 // questEpicKeep.ts).
 
+import { DOCK_DEFAULT, readDockLayout, type DockLayout } from '../dockPanel'
 import { DEFAULT_EPIC_KEEP_PREFS, readEpicKeepPrefs, type EpicKeepPrefs } from './questEpicKeepPrefs'
 
 /** Where the choices are kept: a per-install view choice, like the app's other `eq.*` keys. */
@@ -21,6 +22,10 @@ export type QuestFactPanel = 'factions' | 'zones' | 'npcs' | 'planOrder' | 'plan
 
 const PANELS: readonly QuestFactPanel[] = ['factions', 'zones', 'npcs', 'planOrder', 'planFactions', 'stepBefore', 'stepPage', 'stepRaise', 'planEpics']
 
+/** The side panel's two layouts (shared/dockPanel.ts): the Wiki guide's, and every other target's (a step,
+ *  an item, an NPC, a zone), so a guide read full width does not open the next step over the graph. */
+export type QuestDockKind = 'guide' | 'detail'
+
 export interface QuestViewPrefs {
   /** finished steps leave the graph and the list (plan: "Hide complete"); off by default */
   hideComplete: boolean
@@ -28,12 +33,16 @@ export interface QuestViewPrefs {
   open: Record<QuestFactPanel, boolean>
   /** the epic keep list: on by default, every epic kept; the player takes off what they don't want */
   epicKeep: EpicKeepPrefs
+  /** where the side panel sits and its size, as the player left it (owner, 2026-12-05: "it should remember
+   *  how they left it"); one for the guide, one for the other panels */
+  dock: Record<QuestDockKind, DockLayout>
 }
 
 export const DEFAULT_QUEST_VIEW_PREFS: QuestViewPrefs = {
   hideComplete: false,
   open: { factions: false, zones: false, npcs: false, planOrder: false, planFactions: false, stepBefore: false, stepPage: false, stepRaise: false, planEpics: false },
-  epicKeep: DEFAULT_EPIC_KEEP_PREFS
+  epicKeep: DEFAULT_EPIC_KEEP_PREFS,
+  dock: { guide: DOCK_DEFAULT, detail: DOCK_DEFAULT }
 }
 
 /** What is stored, over the defaults; anything not a boolean is the default. */
@@ -49,10 +58,12 @@ export function readQuestViewPrefs(raw: string | null): QuestViewPrefs {
   const r = o as Record<string, unknown>
   const open = typeof r.open === 'object' && r.open !== null ? (r.open as Record<string, unknown>) : {}
   const flag = (k: QuestFactPanel): boolean => (typeof open[k] === 'boolean' ? open[k] : DEFAULT_QUEST_VIEW_PREFS.open[k])
+  const dock = typeof r.dock === 'object' && r.dock !== null ? (r.dock as Record<string, unknown>) : {}
   return {
     hideComplete: typeof r.hideComplete === 'boolean' ? r.hideComplete : DEFAULT_QUEST_VIEW_PREFS.hideComplete,
     open: Object.fromEntries(PANELS.map((k) => [k, flag(k)])) as Record<QuestFactPanel, boolean>,
-    epicKeep: readEpicKeepPrefs(r.epicKeep)
+    epicKeep: readEpicKeepPrefs(r.epicKeep),
+    dock: { guide: readDockLayout(dock.guide), detail: readDockLayout(dock.detail) }
   }
 }
 

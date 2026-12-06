@@ -10,7 +10,8 @@
 use std::collections::BTreeMap;
 
 use protocol::generated::{
-    HealthResultStatus, PerfMoment, PerfServeSource, PerfSnapshotResultStatus, PerfTurns,
+    HealthResultStatus, PerfMoment, PerfNotedStretch, PerfNotedStretchPhase, PerfServeSource,
+    PerfSnapshotResultStatus, PerfTurns,
 };
 
 use crate::views;
@@ -46,9 +47,11 @@ pub fn moment_row(moment: &views::Moment) -> PerfMoment {
     }
 }
 
-/// The live tail's stretches (`ingest/turns.rs`) on the wire: counters, and the slow ones by phase.
+/// The live tail's stretches (`ingest/turns.rs`) on the wire: counters, the slow ones by phase,
+/// and each one of a second or more.
 pub fn perf_turns(t: crate::ingest::Turns) -> PerfTurns {
     PerfTurns {
+        noted: t.noted.into_iter().map(noted_row).collect(),
         timed: clamp_i64(t.timed),
         over100_ms: clamp_i64(t.over_100),
         over250_ms: clamp_i64(t.over_250),
@@ -58,6 +61,35 @@ pub fn perf_turns(t: crate::ingest::Turns) -> PerfTurns {
         tick: clamp_i64(t.by_phase[1]),
         asks: clamp_i64(t.by_phase[2]),
         serve: clamp_i64(t.by_phase[3]),
+    }
+}
+
+/// One stretch of a second or more on the wire.
+fn noted_row(n: crate::ingest::Noted) -> PerfNotedStretch {
+    use crate::ingest::Phase;
+    let [drain, tick, asks, serve] = n.phases_ms.map(clamp_i64);
+    let (slowest_ask, slowest_ask_ms) = match n.slowest_ask {
+        Some((name, ms)) => (Some(name), Some(clamp_i64(ms))),
+        None => (None, None),
+    };
+    PerfNotedStretch {
+        at_ms: n.at_ms,
+        ms: clamp_i64(n.ms),
+        phase: match n.phase {
+            Phase::Drain => PerfNotedStretchPhase::Drain,
+            Phase::Tick => PerfNotedStretchPhase::Tick,
+            Phase::Asks => PerfNotedStretchPhase::Asks,
+            Phase::Serve => PerfNotedStretchPhase::Serve,
+        },
+        drain_ms: drain,
+        tick_ms: tick,
+        asks_ms: asks,
+        serve_ms: serve,
+        lines: clamp_i64(n.lines),
+        saved_weight: clamp_i64(n.bytes),
+        asks: clamp_i64(n.asks),
+        slowest_ask,
+        slowest_ask_ms,
     }
 }
 

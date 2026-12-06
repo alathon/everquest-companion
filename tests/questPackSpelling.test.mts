@@ -2,12 +2,15 @@
 // questResolve.ts's spelling step and closeness rule, the NPC and item packs' use of them, the pack's
 // NPC and zone rename to the record's name (questPack.ts `withFixedNames`: no step id or node key moves,
 // so a saved tick stays), and a reader's `spellings` claim through validation, compare and the store.
+// Items are SHOWN by their real name (owner, 2026-12-05: "I prefer the REAL item names, and not
+// shortcuts"): a misspelling, a plural, an article or a bare kill-drop word shows our record's name, with
+// no step id, node key or saved tick moved (`QuestItemInfo.realName`).
 // Names from the wiki's quest pages (not game log); hand-written readings, no model.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { NameIndex, spellingClose, spellingKey, spellingWords, wordOrderKey, zoneNameIndex } from '../scripts/sources/questResolve'
-import { buildQuestItems, itemNameIndex, itemSpellingFix } from '../scripts/sources/questItemPack'
+import { buildQuestItems, fullerRedirect, itemNameIndex, itemSpellingFix } from '../scripts/sources/questItemPack'
 import { buildQuestNpcs, npcSpellingFixes } from '../scripts/sources/questNpcPack'
 import { buildQuestNames } from '../scripts/sources/questNames'
 import { buildQuestPack, ITEM_WHERE_FILE, nameFold, nameIndexes, nearNames, withFixedNames } from '../scripts/sources/questPack'
@@ -22,8 +25,10 @@ import { EMPTY_QUEST_PROGRESS } from '../src/shared/quests/types'
 import type { QuestEntry } from '../src/shared/types'
 import { buildQuestGraph, must } from '../src/shared/quests/questGraph'
 import type { QuestGraph } from '../src/shared/quests/questGraphTypes'
-import { questItemShownName, questShownNames, questTextParts } from '../src/shared/quests/questItemCard'
+import { questItemShownName, questNodeItems, questShownNames, questTextParts } from '../src/shared/quests/questItemCard'
 import { questOldSteps } from '../src/shared/quests/questGraphView'
+import { questFocus } from '../src/shared/quests/questFocus'
+import { givenLabel } from '../src/shared/quests/questText'
 import { questTickKey } from '../src/shared/quests/questProgressStore'
 import type { QuestPackIndexes } from '../src/shared/quests/questPackCodec'
 import { readQuestPackInputs } from '../scripts/sources/questPackInputs'
@@ -133,18 +138,32 @@ test("an item's misspelling takes the record's sources and page; a reader's clai
     names,
     fixed: new Map([['shinny pebble', 'Shiny Pebble']])
   })
-  assert.deepEqual(out['Sleepers Key'], { sources: [{ kind: 'foraged', zone: 'Kael Drakkel' }], usedBy: ['Q'], page: "Sleeper's Key", misspelt: true })
-  assert.deepEqual(out['Shinny Pebble'], { sources: [{ kind: 'foraged', zone: 'Qeynos Hills' }], usedBy: ['Q'], page: 'Shiny Pebble', misspelt: true })
+  assert.deepEqual(out['Sleepers Key'], { sources: [{ kind: 'foraged', zone: 'Kael Drakkel' }], usedBy: ['Q'], page: "Sleeper's Key", realName: true })
+  assert.deepEqual(out['Shinny Pebble'], { sources: [{ kind: 'foraged', zone: 'Qeynos Hills' }], usedBy: ['Q'], page: 'Shiny Pebble', realName: true })
 })
 
-test('only a misspelling is shown by the record: a plural or an article keeps the page words', () => {
-  const items = { bandages: { page: 'Bandages', name: 'Bandages' }, "sleeper's key": { page: "Sleeper's Key", name: "Sleeper's Key" } }
-  const names = buildQuestNames({ itemTitles: [], items, mobs: [], redirects: [], questPages: [] })
-  const out = buildQuestItems({ quests: [{ name: 'Q', page: 'Q', requiredItems: ['bandage', 'Sleepers Key'] }], details: {}, items, mobs: [], where: { note: '', pages: 0, soldBy: {}, ground: {} }, names })
-  assert.equal(out.bandage.page, 'Bandages')
-  assert.equal(out.bandage.misspelt, undefined)
-  assert.equal(questItemShownName('bandage', out.bandage), 'bandage')
+test('the real name is shown: a plural, an article, a misspelling, a bare kill-drop word; a #fragment link only links', () => {
+  // owner, 2026-12-05: "I prefer the REAL item names, and not shortcuts"
+  const items = {
+    bandages: { page: 'Bandages', name: 'Bandages' },
+    "sleeper's key": { page: "Sleeper's Key", name: "Sleeper's Key" },
+    warclub: { page: 'Warclub', name: 'Warclub' },
+    'head of sir edwin motte': { page: 'Head of Sir Edwin Motte', name: 'Head of Sir Edwin Motte' },
+    'pen key no. 7': { page: 'Pen Key No. 7', name: 'Pen Key No. 7' }
+  }
+  const mobs = [mob('Sir Edwin Motte', { drops: ['Head of Sir Edwin Motte', 'Rusty Sword'] })]
+  const names = buildQuestNames({ itemTitles: [], items, mobs, redirects: [{ from: 'Pen Key', to: 'Pen Key No. 7' }], questPages: [] })
+  const details: Record<string, QuestDetail> = { Q: { steps: [{ id: 'a', order: 0, kind: 'kill', text: 'Kill Sir Edwin Motte and loot his Head', npc: 'Sir Edwin Motte', receives: ['Head'] }] } }
+  const out = buildQuestItems({ quests: [{ name: 'Q', page: 'Q', requiredItems: ['bandage', 'Sleepers Key', 'a warclub', 'Pen Key # 5'] }], details, items, mobs, where: { note: '', pages: 0, soldBy: {}, ground: {} }, names })
+  assert.equal(questItemShownName('bandage', out.bandage), 'Bandages')
   assert.equal(questItemShownName('Sleepers Key', out['Sleepers Key']), "Sleeper's Key")
+  assert.equal(questItemShownName('a warclub', out['a warclub']), 'Warclub')
+  assert.equal(questItemShownName('Head', out.Head), 'Head of Sir Edwin Motte')
+  for (const k of ['bandage', 'Sleepers Key', 'a warclub', 'Head']) assert.equal(out[k].realName, true, k)
+  // a fragment link lands on a page that may be another item's (the real data's `Pen Key # 5` is page `Pen Key No. 7`)
+  assert.equal(out['Pen Key # 5'].page, 'Pen Key No. 7')
+  assert.equal(out['Pen Key # 5'].realName, undefined)
+  assert.equal(questItemShownName('Pen Key # 5', out['Pen Key # 5']), 'Pen Key # 5')
   // the shown words still find the item's key in a line, so its card opens
   const shown = questShownNames(['Sleepers Key'], out)
   assert.deepEqual(questTextParts("Give Sleeper's Key to Shamus", ['Sleepers Key'], shown), [{ text: 'Give ' }, { text: "Sleeper's Key", item: 'Sleepers Key' }, { text: ' to Shamus' }])
@@ -216,18 +235,90 @@ test('real files: the rename moves no step id and no node key, and a tick saved 
   }
 })
 
-test("real files: a misspelt item is SHOWN by our record's name, and no step id, node key or saved tick moves", () => {
-  // owner, 2026-12-05: a name the page misspells shows our record's name in the step text and the node title
+/** `line` with each item the node names (longest first, whole words: `Blue Orc Head` is not `Head`) written
+ *  as it is shown, its real name or its own words. */
+function withRealNames(line: string, named: readonly string[], items: QuestPackIndexes['items']): string {
+  const marks: string[] = []
+  let out = line
+  for (const item of [...named].sort((a, b) => b.length - a.length)) {
+    const re = new RegExp(`(?<![\\w'])${item.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w'])`, 'g')
+    out = out.replace(re, () => `\uE000${String(marks.push(questItemShownName(item, items[item])) - 1)}\uE001`)
+  }
+  return out.replace(/\uE000(\d+)\uE001/g, (_m, i: string) => marks[Number(i)] ?? '')
+}
+
+/** A "Give A + A ×2 + B to X" line with one item said twice written as givenLabel says it: "Give A ×3 + B to X". */
+function mergedGive(line: string): string {
+  const m = /^(Give )(.+)( to .+)$/.exec(line)
+  if (m === null) return line
+  const parts: { name: string; count: number }[] = []
+  for (const part of m[2].split(' + ')) {
+    const x = /^(.*?)(?: ×(\d+))?$/.exec(part)
+    const name = x?.[1] ?? part
+    const count = Number(x?.[2] ?? '1')
+    const had = parts.find((p) => p.name.toLowerCase() === name.toLowerCase())
+    if (had === undefined) parts.push({ name, count })
+    else had.count += count
+  }
+  return m[1] + parts.map((p) => p.name + (p.count > 1 ? ` ×${String(p.count)}` : '')).join(' + ') + m[3]
+}
+
+test('one item the page names twice in a give is said once, its counts summed', () => {
+  const items = { 'A Froglok Head': { sources: [], page: 'Froglok Head', realName: true as const }, 'Froglok Head': { sources: [] } }
+  const n = { gives: [{ item: 'A Froglok Head' }, { item: 'Froglok Head' }, { item: "Soldier's Pike" }] }
+  assert.equal(givenLabel(n, true, items), "Froglok Head ×2 + Soldier's Pike")
+  assert.equal(givenLabel(n, false, items), "Froglok Head + Soldier's Pike")
+  // two items that only look alike on the page stay two
+  assert.equal(givenLabel({ gives: [{ item: 'Froglok Head' }, { item: 'Froglok Head Plans' }] }, true, items), 'Froglok Head + Froglok Head Plans')
+})
+
+test('a redirect names its target only when it is the same item spelled fuller', () => {
+  // owner via the coordinator, 2026-12-05: "enchanted platinum" -> Enchanted Platinum Bar, never Large Bronze Bracers -> Bronze Bracers
+  const items = {
+    'enchanted platinum bar': { page: 'Enchanted Platinum Bar', name: 'Enchanted Platinum Bar' },
+    'bronze bracers': { page: 'Bronze Bracers', name: 'Bronze Bracers' },
+    'a copper key': { page: 'A Copper Key', name: 'A Copper Key' },
+    'jade chokidai prod (nerfed)': { page: 'Jade Chokidai Prod (nerfed)' }
+  }
+  const redirects = [
+    { from: 'enchanted platinum', to: 'Enchanted Platinum Bar' },
+    { from: 'Large Bronze Bracers', to: 'Bronze Bracers' },
+    { from: 'Copper Key', to: 'A Copper Key' },
+    { from: 'Jade Chokidai Prod', to: 'Jade Chokidai Prod (nerfed)' }
+  ]
+  const names = buildQuestNames({ itemTitles: [], items, mobs: [], redirects, questPages: [] })
+  const out = buildQuestItems({ quests: [{ name: 'Q', page: 'Q', requiredItems: redirects.map((r) => r.from) }], details: {}, items, mobs: [], where: { note: '', pages: 0, soldBy: {}, ground: {} }, names })
+  assert.equal(questItemShownName('enchanted platinum', out['enchanted platinum']), 'Enchanted Platinum Bar')
+  // another size, only re-spelt, a page title with a bracket: as the page writes it, and no page to show
+  for (const n of ['Large Bronze Bracers', 'Copper Key', 'Jade Chokidai Prod']) {
+    assert.equal(questItemShownName(n, out[n]), n, n)
+    assert.equal(out[n].realName, undefined, n)
+  }
+  assert.equal(fullerRedirect(items, names, 'Large Bronze Bracers', items['bronze bracers']), undefined)
+})
+
+test('real files: every item the pack found one record for is shown by it, never a #fragment link', () => {
+  const { shown } = realPack()
+  for (const [name, info] of Object.entries(shown.items)) {
+    if (info.page === undefined) assert.equal(info.realName, undefined, name)
+    else assert.equal(info.realName === true, !name.includes('#'), name)
+  }
+})
+
+test("real files: an item is SHOWN by its real name, and no step id, node key or saved tick moves", () => {
+  // owner, 2026-12-05: "I prefer the REAL item names, and not shortcuts. If the quest says "give the vial to
+  // NPC abc" our step needs to say Vial of Distilled Mana, not Vial."
   const { inputs, shown } = realPack()
-  const spelt = Object.keys(shown.items).filter((name) => shown.items[name].misspelt === true)
+  const spelt = Object.keys(shown.items).filter((name) => shown.items[name].realName === true)
   // a property, not a count: the files change at every refresh
   assert.ok(spelt.length > 0)
-  const plain: typeof shown.items = Object.fromEntries(Object.entries(shown.items).map(([name, { misspelt: _m, ...info }]) => [name, info]))
+  const plain: typeof shown.items = Object.fromEntries(Object.entries(shown.items).map(([name, { realName: _m, ...info }]) => [name, info]))
   const byPage = new Map(inputs.quests.map((q) => [q.page, q]))
   const names = spelt.map((n) => JSON.stringify(n))
   const pages = inputs.quests.filter((q) => names.some((n) => JSON.stringify(shown.details[q.page] ?? {}).includes(n) || JSON.stringify(q).includes(n))).map((q) => q.page)
   assert.ok(pages.length > 0)
   let renamed = 0
+  let focused = 0
   for (const page of pages) {
     const graph = (items: typeof shown.items): QuestGraph => buildQuestGraph({ quests: [must(byPage, page)], catalog: (p) => byPage.get(p), details: shown.details, items, npcs: shown.npcs })
     const before = graph(plain)
@@ -241,15 +332,28 @@ test("real files: a misspelt item is SHOWN by our record's name, and no step id,
       const was = must(before.byKey, n.key)
       if (n.lines[1] === was.lines[1] && n.verb === was.verb) continue
       renamed++
-      // what changed is the item's words, to our record's: nothing else on the line
-      const item = spelt.find((s) => was.lines[1].includes(s) || was.verb.includes(s))
-      assert.ok(item !== undefined, `${page}: ${was.lines[1]} -> ${n.lines[1]}`)
-      const record = questItemShownName(item, shown.items[item])
-      assert.equal(n.lines[1], was.lines[1].split(item).join(record), page)
-      assert.equal(n.verb, was.verb.split(item).join(record), page)
+      // what changed is the items' words, to our records': nothing else on the line
+      const named = [...new Set([...questNodeItems(was), ...was.kids.flatMap((k) => questNodeItems(must(before.byKey, k)))])]
+      assert.ok(named.some((s) => spelt.includes(s)), `${page}: ${was.lines[1]} -> ${n.lines[1]}`)
+      assert.equal(n.lines[1], withRealNames(was.lines[1], named, shown.items), page)
+      // one item the page names twice in a give is said once, counted (owner via the coordinator, 2026-12-05)
+      assert.equal(n.verb, mergedGive(withRealNames(was.verb, named, shown.items)), page)
+    }
+    // the step panel's focus block and the overlay card's Turn in line name the item the same way
+    const focuses = after.nodes.map((n) => questFocus(n, { byKey: after.byKey, standings: {}, items: shown.items }))
+    // never one item listed twice in a Turn in (two of the page's names for it are one input, counted)
+    for (const f of focuses) {
+      const bare = f.inputs.filter((i) => i.item !== undefined).map((i) => i.name.replace(/ ×[0-9]+$/, '').toLowerCase())
+      assert.equal(new Set(bare).size, bare.length, `${page}: ${f.inputs.map((i) => i.name).join(', ')}`)
+    }
+    const inputs = focuses.flatMap((f) => f.inputs)
+    for (const i of inputs.filter((x) => x.item !== undefined && shown.items[x.item]?.realName === true)) {
+      focused++
+      assert.ok(i.name.startsWith(questItemShownName(i.item ?? '', shown.items[i.item ?? ''])), `${page}: ${i.name}`)
     }
   }
   assert.ok(renamed > 0)
+  assert.ok(focused > 0)
 })
 
 // ---- a reader's claim ---------------------------------------------------------------------------

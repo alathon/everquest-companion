@@ -24,6 +24,7 @@ import {
   isSafeSourceRef,
   isSafeSourceRepo
 } from '../src/main/security'
+import { EQLWIKI_HOME } from '../src/shared/wiki'
 
 const WIN = process.platform === 'win32'
 
@@ -39,6 +40,8 @@ test('allowedExternalUrl accepts exactly the links the app produces today', () =
     allowedExternalUrl('https://eqlwiki.com/Enchanter_Plane_of_Sky_Tests'),
     'https://eqlwiki.com/Enchanter_Plane_of_Sky_Tests'
   )
+  // the wiki's front page (the Quests tab's foot): the same host, no new entry
+  assert.equal(allowedExternalUrl(EQLWIKI_HOME), EQLWIKI_HOME)
   // Query + fragment survive (a wiki section link is legitimate).
   assert.equal(
     allowedExternalUrl('https://eqlwiki.com/Plane_of_Sky?action=raw#Quests'),

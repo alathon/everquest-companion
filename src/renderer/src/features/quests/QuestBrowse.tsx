@@ -20,6 +20,8 @@ import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import { QuestFilterRow, QuestFlagChips } from './QuestFilterControls'
 import { setQuestPanelOpen } from './questViewPrefs'
 import type { QuestTabData } from './questData'
+import { EQLWIKI_HOME } from '@shared/wiki'
+import { QuestEpicsBanner } from './QuestEpicsBanner'
 
 /** The line the Epic chip shows while the epics' era is not in (Malkil, relayed by the owner, 2026-12-01). */
 export const EPICS_ARRIVE = 'Epic quests arrive with Rulers of Kunark as information becomes available.'
@@ -167,6 +169,7 @@ export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
   return (
     <Box data-testid="quests-browse">
       <Header planCount={p.planCount} planBusy={p.planBusy} onOpenPlan={p.onOpenPlan} />
+      <QuestEpicsBanner epicsShown={filters.epic} onShowEpics={() => set({ epic: true })} />
       <SearchField
         query={filters.query}
         onChange={(query) => set({ query })}
@@ -194,7 +197,12 @@ export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
         <QuestBrowseList rows={rows} sort={sort} limit={p.limit} onShowMore={() => onLimit(p.limit + 60)} onOpen={p.onOpenQuest} onTogglePin={p.onTogglePin} plan={planSet} planBusy={p.planBusy} onTogglePlan={p.onTogglePlan} />
       )}
       <Typography variant="caption" component="div" sx={{ color: 'text.secondary', mt: 2.5, pt: 1.25, borderTop: 1, borderColor: 'divider' }}>
-        Quests from eqlwiki.com quest pages ({p.data.quests.length} in the app), refreshed by the wiki data update.
+        {/* the site linked, opened the way every wiki link is (owner, 2026-12-05: "link the eqlwiki.com on this comment at the bottom") */}
+        Quests from{' '}
+        <Link href={EQLWIKI_HOME} target="_blank" rel="noreferrer" color="secondary" data-testid="quests-foot-wiki">
+          eqlwiki.com
+        </Link>{' '}
+        quest pages ({p.data.quests.length} in the app), refreshed by the wiki data update.
       </Typography>
     </Box>
   )

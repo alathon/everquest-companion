@@ -20,7 +20,7 @@
 
 import { caredHurts, marksLoud, type QuestNodeMarks } from './questMarks'
 import type { QuestOverlayRow } from './questOverlay'
-import { questStepReady } from './questReady'
+import { questStepReady, type QuestLack } from './questReady'
 
 export type QuestOverlaySort = 'next' | 'zone'
 
@@ -73,8 +73,46 @@ export function questOverlayRowReady(row: Pick<QuestOverlayRow, 'state' | 'lacks
 export const questOverlayRowUnknown = (row: Pick<QuestOverlayRow, 'lacks' | 'marks'>): boolean =>
   row.lacks.some((l) => l.unknown === true && (l.kind !== 'standing' || row.marks.needs.length === 0))
 
-/** How many things the row is known to lack (the "lacks N" tag; unknowns are the "?"). */
+/** How many things the row is known to lack (unknowns are the "?"). */
 export const questOverlayMissing = (row: Pick<QuestOverlayRow, 'lacks'>): number => row.lacks.filter((l) => l.unknown !== true).length
+
+/** The row's own count is short: "1 / 4", or "x of N in hand" with x < N (drawn in the short colour). */
+export function questOverlayShort(row: Partial<Pick<QuestOverlayRow, 'inHand' | 'short'>>): boolean {
+  if (row.short === true) return true
+  const m = row.inHand === undefined ? null : /^(\d+) of (\d+)/.exec(row.inHand)
+  return m !== null && Number(m[1]) < Number(m[2])
+}
+
+/** "Bat Wing 0 / 2" -> "Bat Wing". */
+const lackName = (label: string): string => label.replace(/\s+\d+\s*\/\s*\d+$/, '')
+
+/** One lack in the row's few words: "first: Kill Lord Grimrot", "need: Bat Wing", "spawn first", "needs Heretics Warmly". */
+function lackWords(l: QuestLack): string {
+  if (l.first !== undefined) return `first: ${l.first}`
+  if (l.kind === 'spawn') return 'spawn first'
+  if (l.kind === 'standing') return `needs ${l.label.replace(/\s*\(.*$/, '')}`
+  if (l.kind === 'step') return `first: ${l.label}`
+  return `need: ${lackName(l.label)}`
+}
+
+/** The row's own "?" in a word: what it needs that the app cannot check ("coin?", "faction?"); '' when none. The
+ *  card says which ("Cannot tell: 500 platinum") (owner, 2026-12-05: a bare "?" said nothing). */
+export function questOverlayUnknownWord(row: Pick<QuestOverlayRow, 'lacks' | 'marks'>): string {
+  if (!questOverlayRowUnknown(row)) return ''
+  return row.lacks.some((l) => l.unknown === true && l.kind === 'coin') ? 'coin?' : 'faction?'
+}
+
+/**
+ * What a waiting row lacks, said in place of "lacks 1" (owner, 2026-12-05): the first known lack in words, "+N"
+ * for the rest. Nothing while the row's own count already says it is short ("0 of 2 in hand", "1 / 4"): the tag
+ * speaks once the count is whole ("2 of 2 in hand" + "first: Right-click ...") or the row has none.
+ */
+export function questOverlayLackTag(row: Pick<QuestOverlayRow, 'lacks'> & Partial<Pick<QuestOverlayRow, 'inHand' | 'short'>>): string {
+  if (questOverlayShort(row)) return ''
+  const [first, ...rest] = row.lacks.filter((l) => l.unknown !== true)
+  if (first === undefined) return ''
+  return rest.length > 0 ? `${lackWords(first)} +${String(rest.length)}` : lackWords(first)
+}
 
 /** The loud stripe down a row's left: a danger (dashed) beats a faction lowered (solid); else none. */
 export function questOverlayStripe(marks: QuestNodeMarks): 'danger' | 'hurts' | null {

@@ -212,7 +212,11 @@ export function questBringSplit(n: Pick<QuestGraphNode, 'kids' | 'kidCounts' | '
     if (k === undefined) return
     const count = n.kidCounts[i] ?? 1
     // a kill dropping Miragul's Robe and Head, both handed over: a row for each, each with its own count
-    const handed = k.kind === 'coin' ? [] : questNodeYields(k).filter((item) => given.has(item.toLowerCase()))
+    const made = k.kind === 'coin' ? [] : questNodeYields(k).filter((item) => given.has(item.toLowerCase()))
+    // a hand-in that took X and handed it back is X's producer (questStepTree `handedBack`: Burning Soul of the Pious
+    // goes to Lord Grimrot, comes back, goes to Luxio): X is one of this step's inputs, in hand once that hand-in is
+    // done (owner, 2026-12-05: Luxio's four read "2 of 2 in hand")
+    const handed = made.length > 0 || k.kind !== 'hand' ? made : (k.gives ?? []).map((g) => g.item).filter((item) => given.has(item.toLowerCase()))
     if (k.kind === 'coin') bring.push([k, count, undefined])
     else if (handed.length === 0) first.push([k, count, k.item])
     else if (handed.length === 1) bring.push([k, count, handed[0]])

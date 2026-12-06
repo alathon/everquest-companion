@@ -261,9 +261,11 @@ export function questGateRows(detail: QuestDetail | undefined, standings: Readon
 export interface QuestReceiptRow {
   name: string
   up: boolean
-  /** signed, only when the page stated a number */
+  /** signed, only when the page stated a number (a plan: the sum, only when every quest states one) */
   amount?: number
   have?: string
+  /** a plan of several quests: each quest's own amount, in plan order */
+  by?: { page: string; amount?: number }[]
 }
 
 /** The page's faction receipt, raises first, each with the player's standing. */
@@ -273,6 +275,76 @@ export function questReceiptRows(q: QuestEntry, standings: Readonly<Record<strin
     const have = standingFor(standings, h.name)
     return { name: h.name, up: h.up, ...(h.amount === undefined ? {} : { amount: h.amount }), ...(have === undefined ? {} : { have }) }
   })
+}
+
+/** How many receipt rows the Factions panel lists before "Show all N" (a plan's list runs long). */
+export const QUEST_RECEIPT_TOP = 10
+
+const factionKey = (name: string): string => squashFactionName(questFactionName(name))
+
+/**
+ * The receipts of one quest or a whole plan as ONE list (owner, 2026-12-05: the quest page's Factions panel
+ * is the base for both pages): a faction several quests move the same way is one row, its amounts summed
+ * when every quest states one, each quest's own amount kept in `by` (two or more quests only). Raises first.
+ */
+export function questPlanReceiptRows(quests: readonly QuestEntry[], standings: Readonly<Record<string, string>>): QuestReceiptRow[] {
+  const rows = new Map<string, QuestReceiptRow & { by: { page: string; amount?: number }[] }>()
+  for (const q of quests) {
+    for (const r of questReceiptRows(q, standings)) {
+      const key = `${r.up ? '+' : '-'}${factionKey(r.name)}`
+      const row = rows.get(key) ?? { ...r, by: [] }
+      row.by.push({ page: q.page, ...(r.amount === undefined ? {} : { amount: r.amount }) })
+      rows.set(key, row)
+    }
+  }
+  return [...rows.values()].map(({ by, amount: _a, ...row }) => {
+    const known = by.every((b) => b.amount !== undefined)
+    const sum = by.reduce((t, b) => t + (b.amount ?? 0), 0)
+    return { ...row, ...(known ? { amount: sum } : {}), ...(quests.length > 1 ? { by } : {}) }
+  })
+}
+
+/** A plan's faction gates: each faction and standing once (the first quest's words), with the quests asking it. */
+export function questPlanGateRows(quests: readonly QuestEntry[], details: Readonly<Record<string, QuestDetail | undefined>>, standings: Readonly<Record<string, string>>): (QuestGateRow & { pages: string[] })[] {
+  const out = new Map<string, QuestGateRow & { pages: string[] }>()
+  for (const q of quests) {
+    for (const row of questGateRows(details[q.page], standings)) {
+      const key = `${factionKey(row.gate.faction ?? '')}|${row.gate.standing.toLowerCase()}`
+      const had = out.get(key)
+      if (had === undefined) out.set(key, { ...row, pages: [q.page] })
+      else if (!had.pages.includes(q.page)) had.pages.push(q.page)
+    }
+  }
+  // not met first, then unknown, then met: what holds the player back leads
+  const rank = (m: boolean | null): number => (m === false ? 0 : m === null ? 1 : 2)
+  return [...out.values()].sort((a, b) => rank(a.met) - rank(b.met))
+}
+
+export interface QuestFactionsPanel {
+  receipt: QuestReceiptRow[]
+  gates: (QuestGateRow & { pages: string[] })[]
+  /** the needs not met: drawn under the folded header too (owner, 2026-12-02: needs "VERY obvious") */
+  unmet: (QuestGateRow & { pages: string[] })[]
+  /** the needs listed one per line: not met and unknown (owner, 2026-12-03: "don't show things we need that we
+   *  already meet"; 2026-12-05: "lets try it your way") */
+  listed: (QuestGateRow & { pages: string[] })[]
+  /** the needs already met (by the export's points): one "and N met" line, named in its hover */
+  met: (QuestGateRow & { pages: string[] })[]
+  /** the folded header's words (`questFactionsSummary`) */
+  summary: { text: string; unmet: boolean }
+}
+
+/** Everything the Factions panel draws, for one quest or a plan (QuestFactCards.tsx, both pages). */
+export function questFactionsPanel(quests: readonly QuestEntry[], details: Readonly<Record<string, QuestDetail | undefined>>, standings: Readonly<Record<string, string>>, ignored: (faction: string) => boolean): QuestFactionsPanel {
+  const receipt = questPlanReceiptRows(quests, standings)
+  const gates = questPlanGateRows(quests, details, standings)
+  return { receipt, gates, unmet: gates.filter((g) => g.met === false), listed: gates.filter((g) => g.met !== true), met: gates.filter((g) => g.met === true), summary: questFactionsSummary(receipt, gates, ignored) }
+}
+
+/** The line that stands for the needs already met: "and 2 met" under listed needs, "All 2 met" when none is listed. */
+export function questMetNeedsLine(met: number, listed: number): string {
+  if (met === 0) return ''
+  return listed > 0 ? `and ${String(met)} met` : `All ${String(met)} met`
 }
 
 /**
