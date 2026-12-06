@@ -4,8 +4,8 @@
 // has to suit all of them).
 
 import type { ClassAbbr, ComboSnap } from '../classCombo'
-import type { PetGearRead } from '../characterTypes'
-import { MAX_PETS, PET_CLEAVE_PER_SWING, PET_FAMILIES, petBaseHit, petCleave, petDualWield, petFamily, petLevelOf, petRankOf, petTierAt, type PetFamily, type PetFamilyId, type PetTier } from './petFacts'
+import type { PetGearRead, PetSpellCast } from '../characterTypes'
+import { MAX_PETS, PET_CLEAVE_PER_SWING, PET_FAMILIES, newestPetCasts, petBaseHit, petCleave, petDualWield, petFamily, petLevelOf, petRankOf, petTierAt, type PetFamily, type PetFamilyId, type PetTier } from './petFacts'
 import type { PetScoreContext } from './petScore'
 import type { PetWearRule } from './petPlan'
 
@@ -21,12 +21,18 @@ export function loadoutSince(combo: ComboSnap | null | undefined): number | null
   return combo?.current?.startTs ?? null
 }
 
-/** The pets a loadout summons by default: one per pet class, the magician's earth from 46 (the guide: water to 45, earth after). */
-export function defaultPetTypes(classes: readonly ClassAbbr[], level: number | null): PetFamilyId[] {
+/**
+ * The pets a loadout summons by default: one per pet class. The magician's is the element of your
+ * newest magician summon in the log (`casts`, engine `pet_summons.rs`: Malkil runs air pets); with
+ * none seen, earth from 46 and water below (the guide: water to 45, earth after).
+ */
+export function defaultPetTypes(classes: readonly ClassAbbr[], level: number | null, casts: readonly PetSpellCast[] = []): PetFamilyId[] {
   const out: PetFamilyId[] = []
+  const seen = [...newestPetCasts(casts, classes).values()].sort((a, b) => b.ts - a.ts)
+  const mage = seen.find((c) => c.family.who === 'MAG')?.family.id
   for (const c of classes) {
     const id: PetFamilyId | null =
-      c === 'MAG' ? ((level ?? 0) >= 46 ? 'magEarth' : 'magWater') : (PET_FAMILIES.find((f) => f.who === c && !f.id.startsWith('mag'))?.id ?? null)
+      c === 'MAG' ? (mage ?? ((level ?? 0) >= 46 ? 'magEarth' : 'magWater')) : (PET_FAMILIES.find((f) => f.who === c && !f.id.startsWith('mag'))?.id ?? null)
     if (id !== null && !out.includes(id)) out.push(id)
   }
   return out.slice(0, MAX_PETS)
@@ -49,14 +55,16 @@ export function togglePetType(list: readonly PetFamilyId[], id: PetFamilyId): Pe
   return [...list, id].slice(-MAX_PETS)
 }
 
-/** One pet you run: its family, the tier your level casts, the rank the log saw, its level. */
+/** One pet you run: its family, its tier (your newest summon of it, else the one your level casts), its rank, its level. */
 export interface PetRun {
   family: PetFamily
   tier: PetTier
   rank: number
-  /** true when the log has seen the spell cast at a rank */
+  /** true when the log has seen the spell cast at a rank, or your summon of it (its rank is then known, none included) */
   rankSeen: boolean
   level: number
+  /** the LOG time of your newest summon of this pet, when the tier and rank come from it */
+  castAt?: number
 }
 
 export interface PetSetup {
@@ -67,12 +75,27 @@ export interface PetSetup {
   petLevel: number | null
 }
 
-/** Put the picks together. `rankOf` answers the observed rank number of a spell line, or undefined. */
-export function petSetup(ids: readonly PetFamilyId[], mine: readonly ClassAbbr[], level: number | null, rankOf: (spell: string) => number | undefined): PetSetup {
+/**
+ * Put the picks together. `rankOf` answers the observed rank number of a spell line, or undefined.
+ * `casts` are your pet summon casts (engine `pet_summons.rs`): a picked pet you have summoned takes
+ * the tier and rank of your newest summon of it, because the log's level is the loadout's LOWEST
+ * class and says nothing of the pet class's (a shaman at 50 with another class at 23 read as a level
+ * 23 Companion Spirit, not Frenzied Spirit X). Its level is capped at the higher of the log's
+ * level and the spell's own level, since a class that casts the spell is at least that high.
+ */
+export function petSetup(ids: readonly PetFamilyId[], mine: readonly ClassAbbr[], level: number | null, rankOf: (spell: string) => number | undefined, casts: readonly PetSpellCast[] = []): PetSetup {
   const pets: PetRun[] = []
+  const summoned = newestPetCasts(casts, mine)
   for (const id of ids) {
     const family = petFamily(id)
     if (family === undefined) continue
+    const cast = summoned.get(family.id)
+    if (cast !== undefined) {
+      const rank = petRankOf(cast.rank)
+      const cap = level === null ? null : Math.max(level, cast.tier.at)
+      pets.push({ family, tier: cast.tier, rank, rankSeen: true, level: petLevelOf(cast.tier, rank, cap), castAt: cast.ts })
+      continue
+    }
     const tier = petTierAt(family, level)
     const seen = rankOf(tier.spell)
     const rank = petRankOf(seen)

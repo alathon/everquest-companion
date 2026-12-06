@@ -39,6 +39,13 @@ export interface CharacterSnap {
    */
   petGear?: PetGearRead
   /**
+   * Your newest pet summon cast per pet spell line, newest first (engine `pet_summons.rs`): the spell
+   * as the cast line printed it, rank tail kept ("Greater Conjuration: Air X"), at its LOG time. The
+   * pet you run and its rank, which the log's level (the loadout's lowest class) cannot tell. Absent
+   * until a summon is seen; carried across a log rotation (logArchive/carryOver.ts).
+   */
+  petSpells?: PetSpellCast[]
+  /**
    * The last `You feel yourself bind to the area.` in the log (engine `character.rs`): the zone the log
    * stood in at that line, raw like `zone`, and the line's LOG time. Absent until a bind is seen; carried
    * across a log rotation (logArchive/carryOver.ts). A death never moves it (EQ Legends returns you to
@@ -57,6 +64,12 @@ export interface BindPoint {
 export interface PetGearRead {
   ts: number
   items: { slot: string; name: string }[]
+}
+
+/** One pet summon cast: the spell as printed (rank tail kept) and its LOG time. */
+export interface PetSpellCast {
+  name: string
+  ts: number
 }
 
 /** One logged `/loc`, in its own order (north/south, west/east, elevation), at its LOG time. */

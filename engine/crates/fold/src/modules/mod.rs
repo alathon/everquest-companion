@@ -49,6 +49,8 @@ pub mod buffs_view;
 pub mod character;
 /// `/pet inventory check`: the pet's equipped items, published on `character`.
 pub mod pet_gear;
+/// Your own pet summon casts, newest per line, published on `character` (the Pets tab's pet and rank).
+pub mod pet_summons;
 pub mod class_unlocks;
 pub mod combo;
 pub mod consider;

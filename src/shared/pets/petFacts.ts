@@ -7,6 +7,8 @@
 // tables are the Classic era's; Kunark pets are added when the wiki has them.
 
 import type { ClassAbbr } from '../classCombo'
+import type { PetSpellCast } from '../characterTypes'
+import { spellRank, stripRankTail } from '../spellKey'
 
 /** One pet spell tier: the guide's row. `dw` is the dual wield measure in percent, null when unknown. */
 export interface PetTier {
@@ -155,6 +157,53 @@ export function petTierAt(family: PetFamily, level: number | null): PetTier {
   let best = family.tiers[0]
   for (const t of family.tiers) if (t.at <= level && t.at >= best.at) best = t
   return best
+}
+
+/** A pet summon read back from its cast line: the family, the tier, the rank number the line printed (0 for none) and when. */
+export interface PetCast {
+  family: PetFamily
+  tier: PetTier
+  rank: number
+  ts: number
+}
+
+const sameName = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase()
+
+/**
+ * The pet a cast line summons, or null when it is no pet spell of the tables. A numeral that is part
+ * of the name (Monster Summoning I and II) is no rank; any other tail is (`Wild Spirit I`, `Frenzied
+ * Spirit X`). Necromancer and Shadow Knight share their spell names: `classes` picks the one in your
+ * loadout, else the first (the Necromancer).
+ */
+export function petCastOf(cast: PetSpellCast, classes: readonly ClassAbbr[] = []): PetCast | null {
+  let found: PetCast | null = null
+  for (const family of PET_FAMILIES) {
+    let tier = family.tiers.find((t) => sameName(t.spell, cast.name))
+    let rank = 0
+    if (tier === undefined) {
+      const base = stripRankTail(cast.name)
+      tier = family.tiers.find((t) => sameName(t.spell, base))
+      rank = spellRank(cast.name)
+    }
+    if (tier === undefined) continue
+    if (found === null || (classes.includes(family.who) && !classes.includes(found.family.who))) found = { family, tier, rank, ts: cast.ts }
+  }
+  return found
+}
+
+/**
+ * The newest cast of each pet family among `casts` (engine `pet_summons.rs`, newest first): the pet
+ * of that kind you run now. Why not your level: the log's level is the loadout's lowest class, and
+ * the pet comes from the pet class's own spell (Malkil's Greater Conjuration VII pets fired a level
+ * 37 proc while the log said 17 to 30; MEASURED.md "Pet melee").
+ */
+export function newestPetCasts(casts: readonly PetSpellCast[], classes: readonly ClassAbbr[] = []): Map<PetFamilyId, PetCast> {
+  const out = new Map<PetFamilyId, PetCast>()
+  for (const c of [...casts].sort((a, b) => b.ts - a.ts)) {
+    const pc = petCastOf(c, classes)
+    if (pc !== null && !out.has(pc.family.id)) out.set(pc.family.id, pc)
+  }
+  return out
 }
 
 /** Pet inventory slots: 4, plus MAG 3, BST 3, NEC 2, ENC, DRU, SHM 1; SHD none; at most 12 (the guide's "Pet Inventory Slots"). */
