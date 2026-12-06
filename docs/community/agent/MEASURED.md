@@ -1333,3 +1333,23 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   median 20, 21, 20 s); a full pool gives at most about 9% more casts in a first minute; at worst mana
   is worth about 0 to 1% of a pet's damage for the whole pool. So mana stays out of every pet score
   (weight 0, `petScore.ts`), now on the logs as well as the owner's word.
+
+## Loot and coin in a second player's log (2026-12-05, Malkil's live log, Nov 12 to Dec 5, 1,219,032 lines)
+
+- Corpus: `player-logs/malkil/` (git-ignored, the owner's local copy of another player's logs;
+  never commit its lines). Folded with `parity.exe <copy named eqlog_Malkil_oggok.full.txt>
+  --snapshots` (the name needs a `.slice.` part) and through the app with a scratch probe.
+- Loot lines by shape: auto-sold 9,831 (`and sold it for`, 1,177 of them `for free`), dashed
+  `--You have looted ...--` 2,482, currency 1,323, depot 1,151, `to create` 915 (all 915 create the
+  same base name `+N`), Dragon Hoard 3, destroyed 73. The `loot` module held the same counts, row
+  for row; acquisitions sum to 20,191 items with stacks.
+- Coin: corpse coin reads `You receive <coins> from <mob>'s corpse.` (10,422 lines), not the
+  `from the corpse.` form; merchant sales `You receive <coins> from <NPC> for the <item>(s).` (658),
+  `You received <coins> from that item.` (26). The progression coin column matched the log to the
+  copper (97,631.294 pp over 19,760 rows).
+- Neither his log nor the owner's has a group loot line (`<Name> has looted`) or a split coin line
+  (`as your split`): every loot line is the player's own.
+- Kills: 12,131 `You have slain`, 1,174 credited to a bound pet (his warder and his named
+  pets, claimed by `told you, 'Attacking ... Master.'` or `My leader is Malkil.`).
+- Tradeskills (his first archive, Aug 7 to Oct 16): 11,825 combines made, 1,354 failed
+  (`You lacked the skills to fashion <item>.`); the `crafting` module matched per item.

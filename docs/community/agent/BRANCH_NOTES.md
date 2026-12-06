@@ -1155,6 +1155,14 @@ Traps
   at most once and writes it at most once (2026-12-03). A sealed stash whose `archive:<id>` key both
   files already hold is not read; the id is taken from the stash's FILE NAME, so a stash must stay
   named `<segment id>.buckets.json` (`stashPath`). A withdrawn stash is deleted after the write.
+- Loot across a cut (2026-12-05, branch `malkil-audit-loot-1205`): a loot row from before a
+  stretch's first zone line names no zone (a login prints its zone line, so only an app cut makes
+  them). `history.ts mergeLoot` gives them the zone the stretch before ended in, its progression's
+  LAST `zoneName` (`carryZone.ts carryZoneIntoLoot`, `lootWithZone`), never the archive's last loot
+  row's zone (the player may have zoned after it). The archived side is carried once per context
+  (`Context.lootCarry`), the live rows per seq; the loot frames compare rows by value, so a carried
+  row must come out the same on every read (it does: the carry is deterministic per context).
+  Carried rows reach the drop reports too, as carried kills already did (mergeProgression.ts).
 
 ## Sidebar groups (was sidebar-groups)
 
