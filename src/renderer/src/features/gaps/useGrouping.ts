@@ -6,12 +6,13 @@
 // zones as they are (owner ask, 2026-10-21). The folded set lives here, not in the table, so the Name header's
 // controls (GroupHeaderControls.tsx) reach it.
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 import { gapGroupOrderOf, groupGaps, headingKeys, rowEntries, withFolds, type GapEntry, type GapGroupOrder } from '@shared/gapGroups'
 import type { GapRow } from '@shared/gaps'
 import type { LootEvent } from '@shared/types'
 import { useBoolPref, useRawPref } from '../combat/useCombatPrefs'
 import { PAGE_EXTRAS } from './useGapsData'
+import { useHistoryState } from '../../lib/useViewHistory'
 
 /** Where the grouped view is remembered. */
 const GROUPED_KEY = 'eq.gaps.grouped'
@@ -48,7 +49,7 @@ export function useGrouping(sorted: readonly GapRow[], loot: readonly LootEvent[
     () => (grouped ? groupGaps(sorted, loot, PAGE_EXTRAS.zoneName, { order, here }) : rowEntries(sorted)),
     [grouped, sorted, loot, order, here]
   )
-  const [folded, setFolded] = useState<ReadonlySet<string>>(new Set())
+  const [folded, setFolded] = useHistoryState<ReadonlySet<string>>('gaps', 'folded', () => new Set())
   const onFold = useCallback(
     (key: string) =>
       setFolded((cur) => {
@@ -56,14 +57,14 @@ export function useGrouping(sorted: readonly GapRow[], loot: readonly LootEvent[
         if (!next.delete(key)) next.add(key)
         return next
       }),
-    []
+    [setFolded]
   )
   const heads = useMemo(() => headingKeys(entries), [entries])
   const allFolded = heads.length > 0 && heads.every((k) => folded.has(k))
-  const toggleAll = useCallback(() => setFolded(allFolded ? new Set() : new Set(heads)), [allFolded, heads])
+  const toggleAll = useCallback(() => setFolded(allFolded ? new Set() : new Set(heads)), [allFolded, heads, setFolded])
   const mobHeads = useMemo(() => headingKeys(entries, 'mob'), [entries])
   const mobsFolded = mobHeads.length > 0 && mobHeads.every((k) => folded.has(k))
-  const toggleMobs = useCallback(() => setFolded((cur) => withFolds(cur, mobHeads, !mobsFolded)), [mobHeads, mobsFolded])
+  const toggleMobs = useCallback(() => setFolded((cur) => withFolds(cur, mobHeads, !mobsFolded)), [mobHeads, mobsFolded, setFolded])
   const folds = useMemo(() => ({ folded, onFold }), [folded, onFold])
   return { grouped, setGrouped, order, setOrder: setRawOrder, entries, folds, allFolded, toggleAll, hasMobs: mobHeads.length > 0, mobsFolded, toggleMobs }
 }

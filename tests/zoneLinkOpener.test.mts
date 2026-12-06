@@ -101,10 +101,8 @@ test('no tab switches to Maps by hand: only the router links there', () => {
   }
   assert.deepEqual([...new Set(found)].sort(), [
     'src/renderer/src/appRouting.ts: linkTo',
-    // where the Maps tab was when it was left, for a Back (lib/navReturn), not a way onto it
-    'src/renderer/src/features/maps/MapsTabs.tsx: parkReturn',
-    'src/renderer/src/features/maps/MapsTabs.tsx: takeReturn',
-    'src/renderer/src/features/mobs/MobsView.tsx: noteBack'
+    // where the Maps tab was when it was left, for a Back (lib/viewHistory.ts), not a way onto it
+    'src/renderer/src/features/maps/MapsTabs.tsx: useViewPart'
   ])
 })
 

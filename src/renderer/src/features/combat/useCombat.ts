@@ -5,6 +5,7 @@ import { useGlobalFight } from './useGlobalFight'
 import type { CombatFocus } from './combatFocus'
 import { createFeed, keptSnapshot, type FeedView } from './combatFeed'
 import { IDLE_POLL_MS, pollCombat } from './combatPoll'
+import { useHistoryState } from '../../lib/useViewHistory'
 
 /** Re-export: the sentinel lives with the scope helpers (dashboardData) so the overlay entry —
  *  which never imports this hook — can share one definition. */
@@ -76,7 +77,8 @@ export function useCombat(
   /** which world this mount views (App's `viewKey`): the kept answer is only reused for the same one */
   world = ''
 ): UseCombat {
-  const [showUnparsed, setShowUnparsed] = useState(false)
+  // Put back by Back (lib/viewHistory.ts), with the zone-session pick and the paging below.
+  const [showUnparsed, setShowUnparsed] = useHistoryState('combat', 'showUnparsed', false)
   const [scope, setScopeState] = useState<CombatScope>(loadScope)
   /**
    * TWO SELECTIONS, ONE PER SCOPE — and only the FIGHT one is global (P4 and its carve-out).
@@ -90,8 +92,8 @@ export function useCombat(
    * write anything, so an Overall session can never be mistaken for a global fight pick.
    */
   const { fightId, selectFight } = useGlobalFight(window.eq)
-  const [zoneSelection, setZoneSelection] = useState<string>('zone')
-  const [maxSegments, setMaxSegments] = useState(DEFAULT_MAX_SEGMENTS)
+  const [zoneSelection, setZoneSelection] = useHistoryState<string>('combat', 'zoneSelection', 'zone')
+  const [maxSegments, setMaxSegments] = useHistoryState('combat', 'maxSegments', DEFAULT_MAX_SEGMENTS)
   const [wantTimeline, setWantTimeline] = useState(true)
   // A revisit paints the last real answer at once instead of "Reading log…" (combatFeed.ts).
   const [{ snap, updating }, setView] = useState<FeedView>(() => ({ snap: keptSnapshot(world), updating: false }))

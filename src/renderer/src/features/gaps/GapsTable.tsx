@@ -24,7 +24,7 @@
 // a viewport-arithmetic cap that left the page scrolling beside it. The pane above it caps its own
 // height modestly so the list keeps room on a short screen.
 
-import { type JSX, type ReactNode, memo, useCallback, useMemo, useRef, useState } from 'react'
+import { type JSX, type ReactNode, memo, useCallback, useMemo, useRef } from 'react'
 import { Box, Button, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, TableSortLabel, Typography } from '@mui/material'
 import {
   doneKey,
@@ -62,6 +62,7 @@ import { needsRecipe } from '@shared/gapRecipe'
 import { ZoneMapButton } from './ZoneMapLinks'
 import { FIGURE_WIDTHS, SpellFigureCell, ZONE_LABEL_FIGURES } from './SpellFigureCell'
 import { shownName } from '@shared/gapEdits'
+import { useHistoryState } from '../../lib/useViewHistory'
 
 /** One line of small cells with a small chip: 6px padding above and below a 24px chip, plus the border. */
 const ROW_HEIGHT = 37
@@ -380,8 +381,9 @@ export default function GapsTable({
   /** before the Name header's label: the grouped list's fold-all and order controls */
   nameLead?: ReactNode
 }): JSX.Element {
-  const [open, setOpen] = useState<string | null>(null)
-  const onToggle = useCallback((name: string) => setOpen((cur) => (cur === name ? null : name)), [])
+  // the open row rides the history entry a link leaves (lib/viewHistory.ts)
+  const [open, setOpen] = useHistoryState<string | null>('gaps', 'open', null)
+  const onToggle = useCallback((name: string) => setOpen((cur) => (cur === name ? null : name)), [setOpen])
   const shown = useMemo(() => unfoldedEntries(entries, folded), [entries, folded])
   // THE PAGE TEXT IS READ THROUGH A REF (the 2026-11-06 renderer pass): `pageText` is rebuilt on
   // every loot and kill push (it closes over both ledgers), and as a prop it re-rendered every

@@ -13,27 +13,26 @@
 // to the tab the link was on.
 
 import { type JSX, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
-import { Box, Button, Chip, CircularProgress, Stack, Typography } from '@mui/material'
-import ArrowBackIcon from '@mui/icons-material/ArrowBack'
+import { Box, Chip, CircularProgress, Stack, Typography } from '@mui/material'
 import type { BookIndex } from '@shared/tradeskillBook'
 import { HOME_SUBTITLE } from '@shared/tradeskillHome'
 import { linkedRecipe } from '@shared/tradeskillItemDoor'
 import { withItem, type PlanMemory } from '@shared/tradeskillPlanMemory'
 import type { Tradeskill } from '@shared/tradeskills'
-import { useBackTarget } from '../../appBack'
 import type { AppRouting, NavBack } from '../../appRouting'
 import type { View } from '../../appViews'
-import { noteBack, takeReturn } from '../../lib/navReturn'
+import { OriginBack } from '../../lib/OriginBack'
+import { useRestored, useViewPart } from '../../lib/useViewHistory'
 import { Tooltip } from '../../lib/Tooltip'
 import type { TradeskillFocus } from '../../lib/tradeskillLink'
 import { currentEraLabel, useEraOnly } from '../planner/plannerData'
 import { Planner, PlannerHomePanel, isPlanReturn, type PlanReturn } from './Planner'
-import { clearPlanTrail, usePlanMemory, usePlannerOpen } from './plannerMemory'
+import { clearPlanTrail, restorePlanner, usePlanMemory, usePlannerOpen } from './plannerMemory'
 import { TradeskillsHome } from './TradeskillsHome'
 import { Workbench, type BenchReturn } from './Workbench'
 import { useBookIndex } from './tradeskillData'
 import { DoorsProvider, type TradeskillDoors } from './tradeskillLinks'
-import { rememberLinkedPick, useOpenTradeskill } from './tradeskillMemory'
+import { benchMemoryNow, rememberLinkedPick, restoreBench, useOpenTradeskill, type BenchMemory } from './tradeskillMemory'
 import { EraWarning } from '../../components/EraWarning'
 
 /** The doors the app's router hands the section; the section adds its own (the planner's, and which items it can plan). */
@@ -74,28 +73,6 @@ function hiddenCount(index: BookIndex | null, open: Tradeskill | null): number {
   return total
 }
 
-/**
- * Back to the tab a link in came from, named (the mob page's button, JOS-43). One expression read
- * by the button and by the mouse's Back button (JOS-201); with no origin parked it draws nothing
- * and reports that it did nothing, so the press falls through. It says where it went
- * (lib/navReturn), so a mob page that sent the reader here comes back as that page.
- */
-function BackToOrigin({ nav }: { nav: NavBack }): JSX.Element | null {
-  const back = (): boolean => {
-    const origin = nav.origin
-    if (origin === null || !nav.back()) return false
-    noteBack(origin.view)
-    return true
-  }
-  useBackTarget(back)
-  if (nav.origin === null) return null
-  return (
-    <Button size="small" startIcon={<ArrowBackIcon />} onClick={back} data-testid="tradeskills-back">
-      Back to {nav.origin.label}
-    </Button>
-  )
-}
-
 /** A link in from another tab: what it asked for, and the router's way to retire it once applied. */
 export interface TradeskillArrival {
   focus: TradeskillFocus | null
@@ -124,6 +101,14 @@ function useArrival(arrival: TradeskillArrival, index: BookIndex | null, screens
   }, [focus, index, show, openPlan, onConsumed])
 }
 
+/** The section's screen as a link left it (the history part `screen`). */
+interface ScreenMemory {
+  open: Tradeskill | null
+  planOpen: boolean
+  plan: PlanMemory
+  bench: BenchMemory | null
+}
+
 /** Which screen is up, and the moves between the three. */
 interface Screens {
   /** The open workbench's tradeskill, or null for Home. Kept while the planner is over it. */
@@ -142,15 +127,30 @@ interface Screens {
 }
 
 /**
- * The section's remembered screen state. The Back note is taken in the state initializer,
- * MobsView's way: a Back from a link out restores where the recipe table (or the plan) stood.
- * Every move here starts the planner's own way back afresh (Planner.tsx walks it while it is up).
+ * The section's remembered screen state. A Back (or Forward) from a link out restores where the
+ * recipe table (or the plan) stood: the table or the planner registers it as the history part
+ * `return` (lib/viewHistory.ts). Every move here starts the planner's own way back afresh
+ * (Planner.tsx walks it while it is up).
  */
 function useScreens(): Screens {
+  // THE SCREEN PER BACK STEP (owner 2026-12-05, "It should remember when i go back where i came from
+  // always"): the open workbench, the planner, the plan and the workbench's search and pick are kept
+  // in storage for every visit, so a later visit by another link would win on Back. The history part
+  // `screen` holds them as THIS step left them, and is written back before the hooks below read it.
+  const screen = useRestored<ScreenMemory>('tradeskills', 'screen')
+  useState(() => {
+    if (screen !== undefined) {
+      restoreBench(screen.open, screen.bench)
+      restorePlanner(screen.planOpen, screen.plan)
+    }
+    return null
+  })
   const [open, setOpen] = useOpenTradeskill()
   const [planOpen, setPlanOpen] = usePlannerOpen()
   const [plan, setPlan] = usePlanMemory()
-  const [returned, setReturned] = useState<BenchReturn | PlanReturn | null>(() => takeReturn('tradeskills') as BenchReturn | PlanReturn | null)
+  useViewPart('tradeskills', 'screen', (): ScreenMemory => ({ open, planOpen, plan, bench: open === null ? null : benchMemoryNow(open) }))
+  const restored = useRestored<BenchReturn | PlanReturn>('tradeskills', 'return')
+  const [returned, setReturned] = useState<BenchReturn | PlanReturn | null>(restored ?? null)
   const show = useCallback(
     (next: Tradeskill | null): void => {
       setReturned(null)
@@ -231,7 +231,7 @@ function TradeskillsView({ doors, nav, arrival }: { doors: RouterDoors; nav: Nav
     <DoorsProvider value={allDoors}>
       <Box data-testid="tradeskills-view" sx={{ height: '100%', display: 'flex', flexDirection: 'column', p: 2, minHeight: 0 }}>
         <Stack direction="row" spacing={2} sx={{ alignItems: 'center', mb: 1 }}>
-          <BackToOrigin nav={nav} />
+          <OriginBack nav={nav} testId="tradeskills-back" />
           <Typography variant="h6">Tradeskills</Typography>
           {/* On Home only: what the section draws on, in one line that gives way before the title does. */}
           {ready && open === null && !planOpen && (

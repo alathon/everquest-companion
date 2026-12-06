@@ -14,7 +14,7 @@
 // the Quests/Ignored switch was never enough for them, because leaving the Sky tab for another
 // VIEW unmounts this hook outright.
 
-import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import type { QuestProgress } from './useProgress'
 import { useBoolPref } from '../combat/useCombatPrefs'
 import { useFavorites } from '../favorites/useFavorites'
@@ -32,6 +32,7 @@ import { everTurnedIn, firstTimeReady, hasEveryItem, readyQuests } from './quest
 // The Targets tab's whole model (issue #30) — pure, node-tested, and fed the VISIBLE set below so
 // ignoring a quest takes its wants out of the kill list by the same one rule every tab obeys.
 import { skyTargets, type SkyTargetsModel } from './skyTargets'
+import { useFilterState, useHistoryState } from '../../lib/useViewHistory'
 
 export type { SortKey }
 
@@ -214,10 +215,14 @@ function usePaging(selectionKey: string): {
   reset: () => void
 } {
   const [showAll, setShowAll] = useStoredFlag(SHOW_ALL_KEY)
-  const [pageCap, setPageCap] = useState(QUEST_PAGE)
+  const [pageCap, setPageCap] = useHistoryState('posky', 'pageCap', QUEST_PAGE)
+  // a new selection starts at one page; the mount does not (a Back put the paging back)
+  const pagedFor = useRef(selectionKey)
   useEffect(() => {
+    if (pagedFor.current === selectionKey) return
+    pagedFor.current = selectionKey
     setPageCap(QUEST_PAGE)
-  }, [selectionKey])
+  }, [selectionKey, setPageCap])
   return {
     // No cap at all when the user asked for the lot: `slice(0, Infinity)` is the whole list, and
     // `length > Infinity` is false, so the "show more" affordance disappears by the same test that
@@ -526,16 +531,17 @@ export function useQuestList(quests: QuestProgress[]): QuestListState {
   // quest key) — the star the user could not find, and a permanent ignore.
   const questFavorites = useQuestFavorites()
   const questIgnored = useQuestIgnored()
-  const [tab, setTab] = useState<TabKey>('quests')
+  // The tab, the search and the two unstored switches ride the history entry a link leaves (lib/viewHistory.ts).
+  const [tab, setTab] = useHistoryState<TabKey>('posky', 'tab', 'quests')
   const [selectedClasses, setSelectedClasses] = useStoredNames(SELECTED_CLASSES_KEY)
   const [islands, setIslands] = useStoredNames(ISLANDS_KEY)
   const [bosses, setBosses] = useStoredNames(BOSSES_KEY)
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useFilterState('posky', 'query', '')
   const [sort, setSort] = useStoredSort()
   const [hideCompleted, setHideCompleted] = useStoredFlag(HIDE_COMPLETED_KEY)
   const [hideTurnedIn, setHideTurnedIn] = useStoredFlag(HIDE_TURNED_IN_KEY)
-  const [hideNoItems, setHideNoItems] = useState(true)
-  const [favoritesOnly, setFavoritesOnly] = useState(false)
+  const [hideNoItems, setHideNoItems] = useFilterState('posky', 'hideNoItems', true)
+  const [favoritesOnly, setFavoritesOnly] = useFilterState('posky', 'favoritesOnly', false)
 
   const [visible, ignored, allReady] = useVisibleQuests(quests, questIgnored.keys)
   // The Ready tab, whole: its list after its own toggle, the toggle, and what the toggle is

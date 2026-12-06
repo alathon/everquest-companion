@@ -63,6 +63,7 @@ import { COUNT_SOURCE_OPTIONS, countsFromInventory } from '../inventory/countSou
 import { SORT_OPTIONS, type SortKey } from './questSort'
 import { withPicked } from './questFacets'
 import { COUNT_SOURCE_LABEL } from './handCountWords'
+import { ClearFilters } from '../../lib/ClearFilters'
 import type { QuestListState } from './useQuestList'
 
 export interface QuestFilterBarProps {
@@ -551,6 +552,7 @@ export default function QuestFilterBar({
         setBosses={list.setBosses}
       />
       <QuestSearchField query={list.query} setQuery={list.setQuery} />
+      <ClearFilters view="posky" />
       <QuestSortSelect sort={list.sort} setSort={list.setSort} />
       <QuestToggles
         hideCompleted={list.hideCompleted}

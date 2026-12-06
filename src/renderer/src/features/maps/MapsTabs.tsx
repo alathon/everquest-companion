@@ -29,11 +29,11 @@
 // and so recommended Befallen at 44. MapZoneHistory.tsx is kept, unmounted, until the tab is removed;
 // shared/zoneHistory.ts still feeds the Leveling Stats range table (zoneExtras).
 
-import { Suspense, lazy, useEffect, useRef, useState, type JSX, type ReactNode } from 'react'
+import { Suspense, lazy, useState, type JSX, type ReactNode } from 'react'
 import { Box, Button, CircularProgress, Paper, Tab, Tabs, Typography } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { useBackTarget } from '../../appBack'
-import { parkReturn, takeReturn } from '../../lib/navReturn'
+import { useRestored, useViewPart } from '../../lib/useViewHistory'
 import MapZoneAdvice from './MapZoneAdvice'
 import { openGuideNext } from '../leveling/LevelingTabs'
 import { takeMapsView, type MapsTab } from './mapsSubView'
@@ -82,25 +82,21 @@ interface Parked {
 
 const TABS: readonly MapsTab[] = ['world', 'map', 'advice', 'guide']
 
-/** The view a Back brought this tab back to (lib/navReturn), else the arrival's (mapsSubView.ts). */
-function firstView(): Parked {
-  const back = takeReturn('maps') as Partial<Parked> | null
+/** The view a Back (or Forward) brought this tab back to (lib/viewHistory.ts), else the arrival's (mapsSubView.ts). */
+function firstView(back: Partial<Parked> | undefined): Parked {
   const asked = takeMapsView()
   const tab = TABS.find((t) => t === back?.tab)
   return tab === undefined ? { tab: asked, fromWorld: false } : { tab, fromWorld: back?.fromWorld === true }
 }
 
 export default function MapsTabs({ onPick, onOpenLeveling, onOpenStep, onOpenLoot, children }: MapsTabsProps): JSX.Element {
-  const [first] = useState(firstView)
+  const back = useRestored<Parked>('maps', 'view')
+  const [first] = useState(() => firstView(back))
   const [tab, setTab] = useState<MapsTab>(first.tab)
   // the Zone view was opened from the World map: "World map" and Back return there
   const [fromWorld, setFromWorld] = useState(first.fromWorld)
-  // leaving the tab parks the view, so a Back from another tab (a mob's page) comes back to it
-  const last = useRef<Parked>(first)
-  useEffect(() => {
-    last.current = { tab, fromWorld }
-  }, [tab, fromWorld])
-  useEffect(() => () => parkReturn('maps', last.current), [])
+  // a link out keeps the view on the history entry, so a Back from another tab (a mob's page) comes back to it
+  useViewPart('maps', 'view', (): Parked => ({ tab, fromWorld }))
   const toWorld = (): boolean => {
     if (tab !== 'map' || !fromWorld) return false
     setTab('world')

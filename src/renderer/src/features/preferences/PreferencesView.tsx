@@ -83,6 +83,7 @@
 //             and all. Last in the rail on purpose — see the table.
 
 import { type JSX, useCallback, useDeferredValue, useMemo, useState } from 'react'
+import { useFilterState } from '../../lib/useViewHistory'
 import { Box, TextField, Typography } from '@mui/material'
 import SearchIcon from '@mui/icons-material/Search'
 import SystemUpdateAltIcon from '@mui/icons-material/SystemUpdateAlt'
@@ -146,6 +147,7 @@ import PrefSectionBlock, { FILL_COLUMN_SX, FILL_ROOT_SX, FILL_ROW_SX, paneFills,
 // nothing renders until it lands. Read that file's header before touching any card's state.
 import { PrefsGate, usePrefsSeed } from './prefsHydration'
 import { normalizeQuery } from '../../lib/search'
+import { ClearFilters } from '../../lib/ClearFilters'
 
 // ------------------------------------------------------------------- the view
 
@@ -448,7 +450,8 @@ function PrefSearch({
  * to be able to say "there is a snapshot" without a null check in thirteen places.
  */
 function PreferencesPane({ section }: { section: string | null }): JSX.Element {
-  const [query, setQuery] = useState('')
+  // kept by every door (lib/viewHistory.ts), except a link that asks for a section
+  const [query, setQuery] = useFilterState('preferences', 'query', '', section !== null ? '' : undefined)
   const deferred = useDeferredValue(query)
   const [active, setActive] = useState(section ?? 'game')
   const landed = useLandedSection(section)
@@ -461,7 +464,7 @@ function PreferencesPane({ section }: { section: string | null }): JSX.Element {
   const pick = useCallback((id: string): void => {
     setQuery('')
     setActive(id)
-  }, [])
+  }, [setQuery])
 
   // The Version row's "What's new" link (JOS-73) IS a rail click, so it goes through the same
   // door rather than inventing a second way to switch sections. Memoized because it is an input
@@ -514,6 +517,7 @@ function PreferencesPane({ section }: { section: string | null }): JSX.Element {
           }}
         >
           <PrefSearch query={query} onQuery={setQuery} />
+          <ClearFilters view="preferences" />
 
           {searching && matches.length === 0 && (
             <Typography variant="body2" sx={{ color: 'text.secondary' }}>

@@ -27,6 +27,7 @@ import type { AASpendEvent } from '@shared/types'
 import { aaLedger, aaLedgerSummary, type AaAbilityRow } from '@shared/aaLedger'
 import { Tooltip } from '../../lib/Tooltip'
 import { formatDate } from '../../lib/formatDate'
+import { useHistoryState } from '../../lib/useViewHistory'
 
 const PAID_COLOR = '#b07fd0'
 const AUTO_COLOR = '#7a7a7a'
@@ -291,7 +292,7 @@ export const AaLedgerPanel = memo(function AaLedgerPanel({
 }): JSX.Element | null {
   const rows = useMemo(() => aaLedger(spends), [spends])
   const summary = useMemo(() => aaLedgerSummary(rows), [rows])
-  const [open, setOpen] = useState<ReadonlySet<string>>(new Set<string>())
+  const [open, setOpen] = useHistoryState<ReadonlySet<string>>('leveling', 'aaOpen', () => new Set<string>())
   // ONE callback for every row (JOS-511 item 3). It closes over nothing from the render — `setOpen`
   // takes the updater form — so it is stable for the life of the panel and the row memo can hit.
   const toggle = useCallback((name: string): void => {
@@ -300,7 +301,7 @@ export const AaLedgerPanel = memo(function AaLedgerPanel({
       if (!next.delete(name)) next.add(name)
       return next
     })
-  }, [])
+  }, [setOpen])
   // The two slices, memoized so the arrays feeding the rows are stable across a render that did not
   // change the ledger.
   const top = useMemo(() => rows.slice(0, LADDER_TOP_N), [rows])

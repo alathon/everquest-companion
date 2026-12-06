@@ -1,13 +1,14 @@
 // aa/AaSummary.tsx — the Summary sub-tab: "What your AAs give you" (shared/aaStats.ts) in groups under
 // amber titles, and the Recommendations beside it (shared/aaRecommend.ts).
 
-import { type JSX, useMemo, useState } from 'react'
+import { type JSX, useMemo } from 'react'
 import { Box, LinearProgress, Link, Paper, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { aaByGroup, type AaBoardRow } from '@shared/aaBoard'
 import { AA_BANK_CAP, aaNotForPoints, aaRecFit, type AaRecItem, type AaRecs } from '@shared/aaRecommend'
 import { aaSigned, aaStatTotals, type AaStatLine } from '@shared/aaStats'
 import type { ClassAbbr } from '@shared/classCombo'
 import { useAaNav } from './aaNav'
+import { useHistoryState } from '../../lib/useViewHistory'
 
 const LINK_SX = { cursor: 'pointer', color: 'success.main', '&:hover': { textDecoration: 'underline' } } as const
 
@@ -67,7 +68,7 @@ function RecLine({ item, budget }: { item: AaRecItem; budget: number }): JSX.Ele
 
 function Recommendations({ recs, board, unspent, classes, onSpecial }: { recs: AaRecs; board: readonly AaBoardRow[]; unspent: number | null; classes: readonly ClassAbbr[]; onSpecial: () => void }): JSX.Element {
   const nav = useAaNav()
-  const [sort, setSort] = useState<'cheap' | 'group'>('cheap')
+  const [sort, setSort] = useHistoryState<'cheap' | 'group'>('aa', 'summarySort', 'cheap')
   const budget = unspent ?? 0
   const groups = useMemo(() => aaByGroup(recs.items, (i) => i.b.effect.group), [recs.items])
   const bane = aaNotForPoints(board).banestrike

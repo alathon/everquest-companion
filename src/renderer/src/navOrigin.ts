@@ -27,18 +27,27 @@
 //
 // SESSION-LIFETIME AND NOTHING ELSE: no localStorage, no IPC, no persistence. A relaunch starts
 // you on a tab, not mid-journey.
+//
+// EACH ENTRY CARRIES THE TAB AS IT WAS (owner, 2026-12-05: "when i pressed back to the factions, my
+// query filter was gone"): `state` is the view's parts, read as it was left (lib/viewHistory.ts), and
+// Back hands them to the tab it returns to. And a Back is no longer the end of the road: the entry it
+// leaves joins a TRAIL AHEAD, so Forward (the mouse's forward button) undoes it with the same state.
+// Any new link ends the trail ahead, the way a browser's does; manual navigation clears both.
 
 // TYPE-ONLY, and that is deliberate: `appViews` reaches `devFlags`, which reads
 // `import.meta.env` and therefore only evaluates inside a bundler. A type import is erased, so
 // this module stays plain enough for `node --test` to load it (AGENTS.md: node-tested pure
 // modules). The caller resolves the display label (VIEW_LABELS) and hands it in already formed.
 import type { View } from './appViews'
+import type { ViewState } from './lib/viewHistory'
 
 /** Where a drill was deep-linked FROM, with the origin tab's display name already resolved. */
 export interface NavOrigin {
   view: View
   /** The origin tab's display name, so a Back affordance can say where it goes. */
   label: string
+  /** What the tab was showing when it was left (lib/viewHistory.ts), handed back on Back/Forward. */
+  state?: ViewState | null
 }
 
 /**
@@ -77,4 +86,42 @@ export function afterLink(
 /** The stack after a Back consumed its origin. Empty stays empty (the receiver keeps its list). */
 export function afterBack(stack: readonly NavOrigin[]): NavOrigin[] {
   return stack.length > 0 ? stack.slice(0, -1) : []
+}
+
+/** The trail behind (Back) and the trail ahead (Forward). Both bounded by MAX_ORIGINS. */
+export interface NavHistory {
+  back: readonly NavOrigin[]
+  fwd: readonly NavOrigin[]
+}
+
+export const NO_HISTORY: NavHistory = { back: [], fwd: [] }
+
+/** The history after a router opener fired: the trail behind as `afterLink` says, and no trail ahead. */
+export function historyAfterLink(h: NavHistory, from: NavOrigin, to: View, anchored: boolean): NavHistory {
+  return { back: afterLink(h.back, from, to, anchored), fwd: [] }
+}
+
+function pushBounded(stack: readonly NavOrigin[], entry: NavOrigin): NavOrigin[] {
+  const next = [...stack, entry]
+  return next.length > MAX_ORIGINS ? next.slice(next.length - MAX_ORIGINS) : next
+}
+
+/** One step: where to go, and the history after it. */
+export interface NavStep {
+  to: NavOrigin
+  history: NavHistory
+}
+
+/** Back: the newest entry behind is where to go; `here` (the view being left, with its state) joins the trail ahead. */
+export function historyBack(h: NavHistory, here: NavOrigin): NavStep | null {
+  const to = originTop(h.back)
+  if (to === null) return null
+  return { to, history: { back: afterBack(h.back), fwd: pushBounded(h.fwd, here) } }
+}
+
+/** Forward: the newest entry ahead is where to go; `here` joins the trail behind. */
+export function historyForward(h: NavHistory, here: NavOrigin): NavStep | null {
+  const to = originTop(h.fwd)
+  if (to === null) return null
+  return { to, history: { back: pushBounded(h.back, here), fwd: afterBack(h.fwd) } }
 }

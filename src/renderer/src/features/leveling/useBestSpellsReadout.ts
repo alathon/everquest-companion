@@ -31,6 +31,7 @@ import { useObservedSpellRanks } from '../../lib/useObservedSpellRanks'
 import { useCurrentComboClasses, useLevelUnlocks } from './useLevelUnlocks'
 import { ALL_TYPES } from './BestSpellsCatalogue'
 import { useSpellCatalogue } from './useSpellCatalogue'
+import { useFilterState, useHistoryState } from '../../lib/useViewHistory'
 import type { ViewedLevel } from './viewedLevel'
 
 /** How many rows are drawn before the disclosure. The owner's suggestion, and it fits the column. */
@@ -71,14 +72,15 @@ export function useReadout(viewed: ViewedLevel): Readout {
   // JOS-452's worn focus, one subscription for the whole panel (the `ranks` arrangement). An empty
   // list is the ordinary answer for a character with no dump, and it changes no figure.
   const focus = useWornFocus()
-  const [sorts, setSorts] = useState(defaultSorts)
-  const [picked, setPicked] = useState<BestSpellTab | null>(null)
+  // The readout's sorts, tab, slider, search and filters ride the history entry a link leaves (lib/viewHistory.ts).
+  const [sorts, setSorts] = useHistoryState('leveling', 'bestSorts', defaultSorts)
+  const [picked, setPicked] = useHistoryState<BestSpellTab | null>('leveling', 'bestTab', null)
   // THE SIMULATE SLIDER'S STATE, session-only and owned here (JOS-447 — SpellRankSlider's header
   // says why it is not persisted). 0 is base, which is where every mount opens.
-  const [simulate, setSimulate] = useState(0)
+  const [simulate, setSimulate] = useHistoryState('leveling', 'bestSimulate', 0)
   // THE SEARCH (JOS-450). An empty box is the ranked readout, byte for byte — this state is the only
   // thing that switches the body, and nothing about the tables reads it.
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useFilterState('leveling', 'bestQuery', '')
   // THE FOLD READS A DEFERRED COPY OF THE BOX (2026-10-11 lag sweep). The box is controlled by
   // `query`, so a keystroke re-renders the panel; with the fold in the same render the character
   // waited behind the search and fifty result rows (measured: 105 ms to echo, in one 52 ms task).
@@ -92,9 +94,9 @@ export function useReadout(viewed: ViewedLevel): Readout {
   // nothing below asks the engine anything and the two bodies above are byte for byte what they were
   // before this control existed — which is also what keeps the readout's existing e2e family, whose
   // steps derive their target spell at runtime, looking at the same rows.
-  const [category, setCategory] = useState<string>(ALL_TYPES)
+  const [category, setCategory] = useFilterState<string>('leveling', 'bestCategory', ALL_TYPES)
   // Scoped to the loadout by default, with the show-all toggle the catalogue body draws.
-  const [scoped, setScoped] = useState(true)
+  const [scoped, setScoped] = useFilterState('leveling', 'bestScoped', true)
   // …AND THE CONTROL ASKS ONCE IT IS OPENED. The facets that populate it are the engine's, so the
   // first open is what fetches them; until then a panel nobody has touched issues no request at all.
   const [touched, setTouched] = useState(false)
@@ -147,7 +149,7 @@ export function useReadout(viewed: ViewedLevel): Readout {
     (next: BestSpellSort) => {
       setSorts((prev) => ({ ...prev, [tab]: next }))
     },
-    [tab]
+    [tab, setSorts]
   )
   const onLevel = useCallback(
     (n: number | null) => {
