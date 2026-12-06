@@ -1,24 +1,13 @@
 // aa/useAaUnspent.ts — the current character's unspent AA points (shared/aaPointsWarn.ts), for the
 // nav row's "!", the Alt. Adv. tab's header and the alert watcher; the player's N for the alert; and
-// the warning as the character's situation reads it (nothing left to buy, or ignored, 2026-12-05).
+// the player's per-character switch for the warning (2026-12-05).
 
 import { useCallback, useMemo } from 'react'
-import { aaBoard, aaOpenKeys, type AaBoardRow } from '@shared/aaBoard'
-import {
-  AA_POINTS_ALERT_AT_KEY,
-  AA_POINTS_IGNORED_KEY,
-  aaAlertAtOf,
-  aaPointsWarnFor,
-  aaUnspentOf,
-  aaWarnIgnoredOf,
-  withAaWarnIgnored,
-  type AaOpen,
-  type AaPointsWarnFor
-} from '@shared/aaPointsWarn'
+import { AA_POINTS_ALERT_AT_KEY, aaAlertAtOf, aaPointsWarnFor, aaPointsWarnKey, aaUnspentOf, type AaPointsWarnFor } from '@shared/aaPointsWarn'
+import type { CharacterSnap } from '@shared/characterTypes'
 import type { LevelingSnap } from '@shared/types'
 import { useModule } from '../../lib/useModule'
-import { useRawPref } from '../combat/useCombatPrefs'
-import { useAaRanks } from './useAaRanks'
+import { useBoolPref, useRawPref } from '../combat/useCombatPrefs'
 
 /** Unspent points, or null before the log states any; recomputed only when the AA arrays move. */
 export function useAaUnspent(): number | null {
@@ -35,38 +24,30 @@ export function useAaAlertAt(): [number, (n: number) => void] {
   return [aaAlertAtOf(raw), set]
 }
 
-/** What the character's own combo could spend points on at `level`; the app cannot tell with no classes known. */
-export function aaOpenOf(ownBoard: readonly AaBoardRow[], level: number | null, known: boolean): AaOpen {
-  return { keys: aaOpenKeys(ownBoard, level), known }
-}
-
-/** The detected combo's open AAs, for a caller with no board of its own (the nav row). */
-export function useAaOwnOpen(): { character: string | null; open: AaOpen } {
-  const { character, level, detected, ranked } = useAaRanks()
-  const open = useMemo(() => aaOpenOf(aaBoard(ranked, { classes: detected, own: true }), level, detected.length > 0), [ranked, level, detected])
-  return { character, open }
+/** The character the log names, for callers with no AA board of their own (the nav row). */
+export function useAaCharacter(): string | null {
+  return useModule<CharacterSnap>('character')?.character?.name ?? null
 }
 
 export interface AaPointsWarnState {
   warn: AaPointsWarnFor | null
-  /** Hide the warning for this character until a new AA opens. */
-  ignore: () => void
-  /** Show it again. */
-  unignore: () => void
+  /** The player's switch for this character (on until they turn it off). */
+  on: boolean
+  /** Turn it on or off for this character; nothing with no character named yet. */
+  setOn: (on: boolean) => void
+  /** A character is named, so the switch can be kept. */
+  canSet: boolean
 }
 
-/** The warning for `character` over `open`, with the per-character ignore (shared/aaPointsWarn.ts). */
-export function useAaPointsWarn(unspent: number | null, character: string | null, open: AaOpen): AaPointsWarnState {
-  const [raw, setRaw] = useRawPref(AA_POINTS_IGNORED_KEY)
-  const all = useMemo(() => aaWarnIgnoredOf(raw), [raw])
-  const ignored = character === null ? undefined : all[character]
-  const save = useCallback(
-    (keys: readonly string[] | null) => {
-      if (character !== null) setRaw(JSON.stringify(withAaWarnIgnored(all, character, keys)))
+/** The warning for `character`, as the player's per-character switch says (shared/aaPointsWarn.ts). */
+export function useAaPointsWarn(unspent: number | null, character: string | null): AaPointsWarnState {
+  const [stored, store] = useBoolPref(aaPointsWarnKey(character ?? ''), true)
+  const on = character === null || stored
+  const setOn = useCallback(
+    (v: boolean) => {
+      if (character !== null) store(v)
     },
-    [all, character, setRaw]
+    [character, store]
   )
-  const ignore = useCallback(() => save(open.keys), [save, open.keys])
-  const unignore = useCallback(() => save(null), [save])
-  return { warn: aaPointsWarnFor(unspent, open, ignored), ignore, unignore }
+  return { warn: aaPointsWarnFor(unspent, on), on, setOn, canSet: character !== null }
 }

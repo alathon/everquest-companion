@@ -10,8 +10,7 @@ import { Box, Button, Chip, LinearProgress, Paper, Stack, Typography } from '@mu
 import { aaPace } from '@shared/aaPace'
 import { aaCantTell, aaSpent, type AaBoardRow } from '@shared/aaBoard'
 import { AA_BANK_CAP, type AaRecs } from '@shared/aaRecommend'
-import { AA_TEXT_BUTTON_SX, AaUnspentLine } from './AaUnspentLine'
-import { aaOpenOf } from './useAaUnspent'
+import { AaUnspentLine } from './AaUnspentLine'
 import { rangeStats } from '@shared/progressionStats'
 import { sliceLabel, type SliceId } from '@shared/timeslice'
 import type { LevelingSnap } from '@shared/types'
@@ -62,23 +61,20 @@ export interface PointsCardProps {
   /** The detected combo's board, whatever combo is planned. */
   ownBoard: AaBoardRow[]
   planning: boolean
+  /** Whose switch the warning line shows. */
   character: string | null
-  level: number | null
-  /** The detected combo is known: the warning can tell nothing is left to buy. */
-  known: boolean
 }
 
 /** Unspent from the log, and what the held ranks cost at the corrected prices. */
-export function PointsCard({ unspent, ownBoard, planning, character, level, known }: PointsCardProps): JSX.Element {
+export function PointsCard({ unspent, ownBoard, planning, character }: PointsCardProps): JSX.Element {
   const spent = aaSpent(ownBoard)
-  const open = useMemo(() => aaOpenOf(ownBoard, level, known), [ownBoard, level, known])
   return (
     <Card title="Points" testId="aa-points-card">
       <Stack direction="row" spacing={3}>
         <Figure value={unspent === null ? '-' : String(unspent)} label={unspent === null ? 'no point line in your log yet' : 'unspent, from your log'} amber />
         <Figure value={`${String(spent.spent)}${spent.unknown ? '+' : ''}`} label={planning ? "spent, your own classes, wiki's prices" : "spent, at the wiki's prices"} />
       </Stack>
-      <AaUnspentLine character={character} open={open} />
+      <AaUnspentLine character={character} />
     </Card>
   )
 }
@@ -205,7 +201,7 @@ export function CantTellCard({ board, setPick }: { board: readonly AaBoardRow[];
           <Typography variant="body2" sx={{ cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }} noWrap onClick={() => nav.jump(b)}>
             {b.r.key}
           </Typography>
-          <Button size="small" sx={{ ml: 'auto', ...AA_TEXT_BUTTON_SX }} onClick={() => setPick(b.r.key, b.max)} data-testid="aa-have-it">
+          <Button size="small" sx={{ ml: 'auto', textTransform: 'none', py: 0, minWidth: 0 }} onClick={() => setPick(b.r.key, b.max)} data-testid="aa-have-it">
             I have it
           </Button>
         </Stack>

@@ -12,10 +12,9 @@ import {
   aaAlertCrossed,
   aaPointsCaptures,
   aaPointsWarnFor,
+  aaPointsWarnKey,
   aaPointsWarnOf,
-  aaUnspentOf,
-  aaWarnIgnoredOf,
-  withAaWarnIgnored
+  aaUnspentOf
 } from '../src/shared/aaPointsWarn.ts'
 import { APP_SIGNAL_CAPTURES, APP_SIGNAL_SAMPLE_CAPTURES, applyCaptures, captureNamesIn, tokensIn } from '../src/shared/alertCaptures.ts'
 import { AA_POINTS_ALERT_ID, seedAaPointsAlertOnce, withAaPointsAlert } from '../src/main/alertAaPointsSeed.ts'
@@ -63,44 +62,21 @@ test("the nav row's warning: nothing at 44, a nudge at 45, the cap at 50", () =>
   }
 })
 
-test('NOTHING LEFT TO BUY (2026-12-05): no "!" when the app can tell nothing is open; with no classes known it cannot tell', () => {
-  const none = { keys: [], known: true }
-  assert.equal(aaPointsWarnFor(44, none, undefined), null)
-  const maxed = aaPointsWarnFor(50, none, undefined)
-  assert.deepEqual([maxed?.state, maxed?.cap], ['maxed', true])
-  assert.match(maxed?.tip ?? '', /^Nothing left to buy/)
-  assert.equal(aaPointsWarnFor(50, { keys: [], known: false }, undefined)?.state, 'warn')
-  assert.deepEqual([aaPointsWarnFor(46, { keys: ['Stoicism'], known: true }, undefined)?.state, aaPointsWarnFor(46, { keys: ['Stoicism'], known: true }, undefined)?.cap], ['warn', false])
-  // Nothing to buy wins over an ignore.
-  assert.equal(aaPointsWarnFor(50, none, ['Quick Buff'])?.state, 'maxed')
+test('THE SWITCH (owner, 2026-12-05: "it should be a toggle he can turn off ... only he knows that"): on shows the warning, off hides it at any count', () => {
+  assert.equal(aaPointsWarnFor(44, true), null)
+  assert.equal(aaPointsWarnFor(44, false), null)
+  assert.deepEqual([aaPointsWarnFor(45, true)?.state, aaPointsWarnFor(45, true)?.cap], ['warn', false])
+  assert.deepEqual([aaPointsWarnFor(50, true)?.state, aaPointsWarnFor(50, true)?.cap], ['warn', true])
+  // Off stays off at the cap: nothing turns it back on by itself.
+  for (const n of [45, 49, 50]) assert.equal(aaPointsWarnFor(n, false)?.state, 'off', String(n))
+  assert.match(aaPointsWarnFor(50, false)?.tip ?? '', /switched this warning off .* until you switch it back on/)
+  // The warning itself is the old rule, with nothing hidden by the app: amber 45-49, red 50.
+  assert.deepEqual(aaPointsWarnFor(47, true), { ...aaPointsWarnOf(47), state: 'warn' })
 })
 
-test('IGNORED (a player, 2026-12-05: "he can\'t spend more and he doesn\'t care"): hidden until a new AA opens to buy', () => {
-  const ignoredAt = ['Improved Bash', 'Quick Buff']
-  const open = (...keys: string[]): { keys: string[]; known: boolean } => ({ keys, known: true })
-  assert.equal(aaPointsWarnFor(50, open('Improved Bash', 'Quick Buff'), ignoredAt)?.state, 'ignored')
-  // A rank bought or an AA settled since: still nothing new, still hidden.
-  assert.equal(aaPointsWarnFor(50, open('Quick Buff'), ignoredAt)?.state, 'ignored')
-  // Below 45 there is no warning to hide; back at 45 it is still ignored.
-  assert.equal(aaPointsWarnFor(30, open('Quick Buff'), ignoredAt), null)
-  assert.equal(aaPointsWarnFor(45, open('Quick Buff'), ignoredAt)?.state, 'ignored')
-  // A level, another loadout or a new AA opens one it did not see: the warning comes back.
-  assert.equal(aaPointsWarnFor(50, open('Burst of Power', 'Quick Buff'), ignoredAt)?.state, 'warn')
-  // Ignored with nothing the app could name (no classes known): only a new open AA brings it back.
-  assert.equal(aaPointsWarnFor(50, { keys: [], known: false }, [])?.state, 'ignored')
-  assert.equal(aaPointsWarnFor(50, { keys: ['Stoicism'], known: false }, [])?.state, 'warn')
-})
-
-test('the ignores are kept per character; a bad store reads as none', () => {
-  assert.deepEqual(aaWarnIgnoredOf(null), {})
-  assert.deepEqual(aaWarnIgnoredOf('{not json'), {})
-  assert.deepEqual(aaWarnIgnoredOf('[1,2]'), {})
-  assert.deepEqual(aaWarnIgnoredOf(JSON.stringify({ Drywrought: ['Quick Buff'], Bad: [1], Worse: 'x', Empty: [] })), { Drywrought: ['Quick Buff'], Empty: [] })
-  const one = withAaWarnIgnored({}, 'Drywrought', ['Quick Buff'])
-  const two = withAaWarnIgnored(one, 'Malkil', [])
-  assert.deepEqual(two, { Drywrought: ['Quick Buff'], Malkil: [] })
-  assert.deepEqual(withAaWarnIgnored(two, 'Drywrought', null), { Malkil: [] })
-  assert.deepEqual(aaWarnIgnoredOf(JSON.stringify(two)), two)
+test('the switch is kept per character, one key each', () => {
+  assert.equal(aaPointsWarnKey('Drywrought'), 'eq.aa.unspentWarn.Drywrought')
+  assert.notEqual(aaPointsWarnKey('Drywrought'), aaPointsWarnKey('Malkil'))
 })
 
 test("the alert's N: 45 by default, a whole number from 1 to the cap", () => {
