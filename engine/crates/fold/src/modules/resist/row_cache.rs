@@ -11,7 +11,7 @@
 use super::ledger::{week_start, CasterKind, Family, WEEK_MS};
 
 /// Everything `spec` reads off an observation, kept by value.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct RowCache {
     filled: bool,
     mob: String,

@@ -25,7 +25,7 @@ use serde::Serialize;
 use std::collections::{HashSet, VecDeque};
 
 /// One coated poison and when it went on.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CoatSlot {
     /// DB spell name, or `unknown` when the line refused to name it.
@@ -35,7 +35,7 @@ pub struct CoatSlot {
 }
 
 /// Internal raw timeline record (absolute ts; converted to relative at snapshot).
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct TimelineRaw {
     pub ts: i64,
     pub lane: String,
@@ -43,9 +43,11 @@ pub struct TimelineRaw {
     pub amount: i64,
     pub crit: bool,
     pub modifiers: Vec<String>,
-    pub kind: &'static str,
+    #[serde(with = "crate::persist::static_str")]
+    pub kind: crate::persist::Static,
     /// `miss` / `resist` for avoided and resisted instants; `None` = a landed hit.
-    pub outcome: Option<&'static str>,
+    #[serde(with = "crate::persist::static_str_opt", default)]
+    pub outcome: Option<crate::persist::Static>,
     /// Miss subtype (dodge/parry/…) or `resisted`, for the tooltip.
     pub detail: Option<String>,
     /// Target/defender name, for the tooltip.
@@ -53,18 +55,20 @@ pub struct TimelineRaw {
 }
 
 /// Internal raw timeline MARKER (absolute ts; converted to relative at snapshot).
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct MarkerRaw {
     pub ts: i64,
-    pub kind: &'static str,
+    #[serde(with = "crate::persist::static_str")]
+    pub kind: crate::persist::Static,
     pub label: String,
     pub detail: Option<String>,
 }
 
 /// Internal raw stance/invocation span (absolute ts). `end` is `None` while active.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct StanceRaw {
-    pub group: &'static str,
+    #[serde(with = "crate::persist::static_str")]
+    pub group: crate::persist::Static,
     pub name: String,
     pub start: i64,
     pub end: Option<i64>,
@@ -76,7 +80,7 @@ pub struct StanceRaw {
 /// It is the merge-back eligibility test, which is why it is recorded rather than inferred: a split
 /// the USER made is reversible, a boundary the WORLD made is not. A historical fold refuses marks,
 /// so it only ever writes `Zone`; the variant is spelled anyway because `closedBy` serializes it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum ZoneSessionClose {
     Zone,
     Mark,
@@ -93,7 +97,7 @@ impl ZoneSessionClose {
 
 /// A finalized zone session: the live zone aggregate frozen at a zone line into a capped ring, so a
 /// past zone's overall meter stays selectable.
-#[derive(Debug)]
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
 pub struct ZoneSession {
     pub id: String,
     pub zone: String,
@@ -110,7 +114,7 @@ pub struct ZoneSession {
 }
 
 /// One in-progress or finalized FIGHT.
-#[derive(Debug)]
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
 pub struct Encounter {
     pub id: String,
     /// The zone this fight happened in, stamped at open. Absent — never null — for a session that

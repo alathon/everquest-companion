@@ -1,6 +1,16 @@
 # Code signing: what it costs and how to get there (research, 2026-12-05)
 
-**Status:** research only. Nothing is built or bought; signing stays shelved
+**Status (2026-12-05, later):** the owner ruled "i dont' care about putting it on the store, i just
+want it signed". The pipeline is built (branch `signing-ready-1205`): the four fixes in "Our build
+today" and the helper's steps 1 to 3 below are done, phase 1 (no `publisherName`). It signs as soon
+as the six `AZURE_*` secrets exist; until then every release is unsigned as before. Nothing is
+bought yet: the owner's steps, in order, are [RELEASING.md](../RELEASING.md), "Code signing". Two
+findings beyond this research: Electron's DLLs and koffi's `.node` ship unsigned, and Smart App
+Control checks every DLL, so `signExts` adds `.dll` and `.node` (about 11 signatures a release);
+and a real build showed `signAndEditExecutable: true` changes only the app exe (icon and version
+strings, name unchanged, the asar-integrity resource kept).
+
+**Research status (kept as written):** research only. Nothing is built or bought; signing stays shelved
 ([RELEASING.md](../RELEASING.md), "Code signing: shelved", owner 2026-10-07) until the owner rules.
 Every fact below was read on 2026-12-05 from the source linked in "Sources"; code facts were read
 in this tree (`main_community` f29bceb27) and in the installed `app-builder-lib` 26.18.0 and

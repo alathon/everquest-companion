@@ -11,7 +11,7 @@ use crate::event::Event;
 /// A HAND-BACK rather than a callback, for the same ownership reason `take_fires` and `take_derived`
 /// are: a module cannot hold a mutable reference to something the registry is iterating. It carries
 /// the facts the card is built from and nothing derived — deriving is the serve layer's job.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ConEvent {
     /// The `ts` of the con line — the LOG's own clock.
     pub ts: i64,

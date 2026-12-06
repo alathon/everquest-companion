@@ -508,13 +508,12 @@ Laws
   held count, `questCountKey`). Each chip shows only its kind (`shownItemPorts`); the zone panel's "Ports here"
   lists every kind the data holds (any port chip or port filter on), items as cards with Loot links, owned
   first. One pull serves all three chips (`useWorldPorts`).
-- Back from another tab returns to the Maps view it left: `MapsTabs` parks {tab, fromWorld} in
-  `lib/navReturn` on unmount and takes it on a noted Back. A mob page's Back (`MobsView` MobDrill) notes
-  `maps` only (other origins unchanged); Loot, Quests, Factions and Tradeskills already note theirs.
+- Back from another tab returns to the Maps view it left: `MapsTabs` keeps {tab, fromWorld} as the history
+  part `view`, and `MapsView` the zone shown as `zone` (lib/viewHistory.ts; "Back and Forward" below).
 - World is the landing view; every arrival naming a zone goes through ONE arrival,
   `features/maps/zoneArrival.ts` `arriveAtZone` (the zone as a pick, the mob to ring if any, `'map'` parked in
   `mapsSubView.ts`), behind the router's `openMapZone` and `openMapAt`, both anchored ("Back to <tab>",
-  `MapBack.tsx`). Only the nav row and `openWorldMap` land on World. The Zone view always shows "World map";
+  `lib/OriginBack.tsx`). Only the nav row and `openWorldMap` land on World. The Zone view always shows "World map";
   the mouse Back returns to World only after a jump from it, else to the tab the link came from.
 - A step on the map opens the Quests plan with its panel (`openQuestStep` -> `questStepPark.ts`,
   anchored). `useQuestPanel` keeps a panel when the same page is re-arrived under a new trail
@@ -990,6 +989,18 @@ Traps
   favorites have loaded, so a star clicked with it off re-derives nothing; it narrows raise, lower and nearby.
   The row predicate is unchanged (raise or nearby non-empty), so a faction a favorite only costs hides under it.
   The quest details (page ids) load only once a row opens or the switch is on (`useQuestIdDataWhen`).
+- Factions, the repeatable way up (2026-12-05, owner on Assist the Great Xelha: "why do we not show this as the
+  recommended and REPEATABLE option for getting dismal faction up?"). Data: `questRepeat.ts readStatedHandIn` adds two
+  signals, the hand-in's own words (MANY: "multiple turn-ins", "any multiple of 4", "four at a time" with a hand-in verb)
+  and the NPC's bounty (BOUNTY: "reward you for every four X", tied to the hand-in by a shared item word); LAW: they mark
+  a page ONLY with the step read down from the hand-in (item, count, NPC, the receipt right below), never plainly; a
+  page-wide mark over mixed receipts stays mixed. A step on a one-receipt page carries `wholeQuest` (its rewards are the
+  quest's). Ranking: ONE module, `factions/factionRepeatRank.ts` (`rankRaises`, `bestRepeats`, `repeatPlanOf`, the
+  words), read by the Factions tab's quest list (`FactionWorkPanel`, after the index order, before favorites) and by
+  `FactionRepeatPointer.tsx` ("Raise it:" under a need in `QuestFactionsCard` and atop `QuestRaiseFold`). Never a second
+  ranking. Counts only for a repeat STEP row (`stepOfPage`): a whole-quest row does not say what one turn-in takes.
+  Held counts are each page's own (`HeldOf`): the Factions tab's inventory export, the Quests tab's evidence `held`
+  (`questCountKey`). Trap: a hand-in line's figures can be a spot ("+780, -5440"): `LOC_RE` strips them before a count.
 - Factions, faction-change lines (2026-12-04, owner: list every faction "like quests do"; "stick to red/green"):
   quest receipts, a kill's side effects and a family's all draw through `FactionReceipt.tsx` `HitList` (gains
   `success.main`, costing losses `error.main`, free losses dimmed, marks struck, click = Ignore). Law: no "+N
@@ -2124,8 +2135,33 @@ Laws
   and factions stay matched by name: the log speaks in names.
 - Evidence comes from what the app already folds (`useQuestEvidence.ts`): held counts are the Sky
   tab's reconcile (so both tabs show one number) minus hand-ins the Sky ledger did not count;
-  hand-ins are the served turn-ins; standings are the Factions tab's. The log cannot prove a kill,
-  coin, a talk or travel: those are hand ticks and the panel says so.
+  hand-ins are the served turn-ins; standings are the Factions tab's. The log cannot prove coin, a
+  talk or travel: those are hand ticks and the panel says so. A kill it can (below), and a read: the text an
+  item prints when right-clicked ("A READ STEP TICKS ITSELF FROM THE LOG", below).
+- A KILL STEP IS DONE FROM THE LOG (owner 2026-12-05, The Torrid Corruptor: "why does my kill not register
+  in the quest for lord?"; ruling: "it should show i looted stuff from the corpse.. only way i can do that is
+  if i was in the group that killed the guy"). `killVerdict` (questState.ts), after the hand-in and held
+  verdicts, kill nodes only, after the quest's Start over, one kill does it (no count: a kill node's `need`
+  sums its parent edges, so the Torrid kill feeding two drops reads 2): (1) the newest kill the progression
+  module credits to the player, their blow or their bound pet's (`creditedKillsFrom` over `killTs` /
+  `killCredit` / `killName` / `killNames`: the Leveling tab's and dropObs/killRows.ts's credit; NO new pet
+  binding, the 2026-10-09 ruling stands), why `kill`, "Killed by your pet / by you (seen in your log)";
+  else (2) the newest loot from the NPC's corpse (`corpsesFrom` over the loot rows' `source`, any item, a
+  Reward Chest is no corpse), why `corpse`, "Killed: you looted X from <NPC>'s corpse (seen in your log)".
+  NPCs match by `mobKey` (the cons' key). A held loot node does NOT cover the kill under it (`settles`: a
+  held item can come from a trade), which is why the step stayed todo before. Evidence fields `kills`,
+  `corpses`; both are in `graphEvidenceRead` / `sameGraphEvidence` by the kill nodes' NPCs.
+- Cost (measured shape, 2026-12-05): `useQuestEvidence` reads `progression` through `useHeldModule` at most
+  every 15 s (`KILLS_HOLD_MS`): the snapshot is 0.6-3.2 MB and its cursor moves on every experience, loot,
+  kill and witnessed death line. The index is kept on the kill columns' identity (a clock tick copies the
+  snapshot, not its columns). A looted corpse ticks at once (the loot module is already read); a pure
+  credited kill can take up to 15 s. The item warning (QuestItemWatcher) passes no snapshot and gets the
+  last one a window reader passed, as with the cons.
+- Measured on the owner's log (2026-12-05): `parity` over the session slice credits Lord Grimrot as a pet
+  kill (credit 1) because "Garer told you, 'Attacking a druid Master.'" (14:48:06) bound Garer and a
+  summoned pet survives zone lines; the owner thought he needed /pet leader. `fold/tests/quest_kill_credit.rs`
+  pins both rows over his scrubbed lines, and that without the tell nothing is credited but the loot still
+  names the corpse.
 - "Start over" stores a since-time per quest: older hand-ins stop counting for it and its ticks
   clear. Repeatable quests depend on it.
 - The step line and the hand-in list come from the step's own `gives`; other kids are prerequisites.
@@ -2331,6 +2367,40 @@ Laws
   the data is never written. Rows folded before the field (archived months) carry none. Trap: never push
   to a node's `factions`: it is the quest data's own array (replace it). The review's log witness could
   take these rows (QUEST_REVIEW.md, D17).
+- A READ STEP TICKS ITSELF FROM THE LOG (owner 2026-12-05, branch `quest-read-autotick-1205`, asked whether the
+  app should tick required "right-click to read" steps from the item's text in the log, for every player: "sure
+  tick it"). THE LINE: the game prints the item's text as a plain line, no prefix, no speaker (`[ts] As you stare
+  into the fading embers within your palm, ...`); it parses as `unknown`, and no module kept such lines before.
+  So only a KNOWN text says a line is a read. DATA: the quest pack builder writes `questReads.json`
+  (`scripts/sources/questReads.ts`): for every item a step reads (`questReadItem`), the item page's
+  `|bookcontents =` when the quest cache holds that page (the Burning Souls are in the Quests category), else the
+  quest pages' `:` quote right after a line that links the item and says click (never "the clicked version",
+  never NPC speech); one paragraph only (the log prints one line), a label line ("After right-clicking:")
+  dropped; quotes that disagree give no text, two items sharing a text give neither, a page quote that disagrees
+  with the item page is reported and the item page kept. ENGINE (one reader): `quest_reads.rs`, module
+  `questReads`, embeds the file (an ENGINE INPUT, `engine-inputs.txt`) and files `{ ts, item }` when an unknown
+  line's WHOLE text equals a known one after `read_key` (curly quotes straightened, whitespace folded, case);
+  never a prefix or a likeness (the three Souls share their first 54 characters); lines far off every text's
+  length cost a compare. Newest 500 kept (`QUEST_READS_CAP`, both sides), a rebirth clears, captured and merged
+  across archives (`mergeQuestReads.ts`: older then newer, capped). APP: `useQuestEvidence` reads the module
+  (`QuestEvidence.reads`; the item warning passes none, the store keeps the last, as with cons);
+  `questNodeReads(n)` (questStepRole.ts) = the item of a plain `other` node whose line is a read (a required one:
+  the others fold to advice and draw no node); `readVerdict` (questState.ts, after the hand-in, before held)
+  marks it done, `why: 'read'`, evidence `{ ts, item }` of the newest read after the quest's last Start over and
+  matching by `countKey`; a tick of false still wins (checked first). Panel: "Read: <item>'s text seen in your
+  log" with the date; not yet read, "Ticks itself when your log shows the item's text: right-click it in game"
+  (other plain steps keep "Not tracked"). Graph reuse compares `reads` by identity. Measured on the owner's log
+  (1,148,131 lines to 2026-12-05 15:46): 5 reads, Pious 4 (2026-12-03 23:15:48, 2026-12-05 14:46:11, 15:16:29,
+  15:20:38, two seconds before the hand-in to Lord Grimrot) and Virtuous 1 (14:46:13), every one equal to the
+  committed text; 63 log lines are 300+ characters, none else matched. Shipped data: 3 read lines, 1 required
+  (Torrid's Pious), 2 items with a text (Pious, Virtuous; the Pestilent's read sits inside a loot line, so no
+  read step names it). Limit: an item page only in the gitignored item cache (214 item pages carry
+  bookcontents there, most of them books; whether a book window prints to the log is not measured) is not
+  read; the quest cache and quotes are. Tests: `tests/questReads.test.mts` (builder on real pages, committed file current, the
+  owner's Torrid state: the read ticks and the overlay's Next moves to Lord Grimrot, Start over, untick, panel,
+  reuse), `tests/mergeQuestReads.test.mts`, cargo `quest_reads_tests.rs` and `fold/tests/quest_reads_fixture.rs`
+  over `tests/fixtures/quest-reads.log` (the owner's lines scrubbed, `Primitive`); e2e
+  `quest-overlay-next.e2e.mts` appends the text and the real engine's row moves the Next.
 - A gate whose line names no faction (owner 2026-12-03, The Fiery Avenger: "uh, what faction?") is named
   by the PACK (Quests tab data, below) and carries `factionFrom`; the graph keys it like any named gate
   (`g:<faction>:<standing>`), so it MERGES with the page's own named gate (one node, "needed ×N" summed,
@@ -2417,6 +2487,15 @@ Laws
   ("No source data ↗", hover `QUEST_NO_SOURCE_HINT`). The door sits BESIDE the item's ButtonBase, never
   inside (a link in a button is nested interactive content). A plain `target=_blank` link: index.ts's
   window-open handler gives it to the system browser; the app sends the wiki nothing.
+- "View <name> on wiki" (owner 2026-12-05, NPC panel: "lets add view <npc name> on wiki link also"): ONE piece,
+  `questUi.tsx QuestViewOnWiki` (page, optional name, `lead` " · "), draws EVERY text "View on wiki" in the tab
+  (header `quests-wiki`, foot `quests-view-wiki`, guide top `quest-guide-view-wiki`, NPC panel `quests-npc-wiki`
+  under its doors, item panel `quests-item-wiki` under Full item card). The page: `shared/quests/questWikiPage.ts`
+  (`questNpcWikiPage`: `QuestNpcInfo.page` else the name, none with no record or `noPage`; `questItemWikiPage` over
+  `questItemCardName`, the same rule; `questNpcPage` is the step panel's ↗, which keeps linking a page to create).
+  No zone panel link: the renderer holds no zone page list (main's `dropObs/titles.ts` resolves zones from
+  `wikiPages.json`); a name-as-page link is wrong for East Freeport, Cazic Thule (the god), Chardok (two pages).
+  Tests: `tests/questsWikiPage.test.mts`; e2e `quests-crosslinks` (the giver's link).
 - THE PAGE'S CAUTIONS ARE STEP NOTES (owner 2026-12-04, requirements quests.md: "we should show information to the
   person so that they can make educated decisions"). `foldAdvice` (questStepRole.ts) now also: (1) `withOwnTail`: a
   step that LINKS something keeps its words whole (they name the item / NPC) and its line's advice tail joins its
@@ -2535,10 +2614,9 @@ Traps
   page title such as "Embalming Fluid (Item)"); 258 of 319 crafted quest items link; of the 61 left, 57
   are Non-Tradeskill quest combines, 1 names a quest as its skill, 3 are plurals the book spells
   singular ("Muffins", "Tumpy Tonics", "ogre swills"), left unlinked rather than guessed. The book is
-  fetched only once such a panel is open. The panel itself is parked in `lib/navReturn` on unmount
-  (`useQuestPanel.ts`), so Back from any tab (Maps, Mobs, Loot, Tradeskills) finds the quest and its
-  panel; a move inside Tradeskills before Back (its own park replaces the slot) loses the panel, not
-  the quest.
+  fetched only once such a panel is open. The panel itself rides the history entry a link leaves (the part
+  `panel`, `useQuestPanel.ts`; "Back and Forward" below), so Back from any tab (Maps, Mobs, Loot, Tradeskills)
+  finds the quest and its panel, whatever was done in that tab before Back.
 - e2e `page.evaluate` callbacks: no named inner functions or `const f = () =>` inside them; the test
   bundler wraps those in `__name(...)`, which the page does not have (`ReferenceError: __name is not
   defined`). Inline the code.
@@ -2837,8 +2915,9 @@ THE NEXT STEP (owner 2026-12-05, Torrid 8/17: "is it obvious what i need to do n
   (Luxio's four: "2 of 4 in hand").
 - Trap: an order edge must be count 0 (`addEdge(to, from, 0, false)`): needs multiply down parent edges
   (`multiplyNeeds`), and a count-1 edge made "Dark Reaver 1 / 2" and "Kill Lord Grimrot ×2".
-- Not seen by the app: a right-click. The log does show the item's text ("As you stare into the fading
-  embers within your palm, ..."); reading it to tick a required read is open (owner question, 2026-12-05).
+- A right-click: the log shows the item's text ("As you stare into the fading embers within your palm, ...")
+  and the read step ticks itself from it (owner 2026-12-05: "sure tick it"; Quests tab laws, "A READ STEP TICKS
+  ITSELF FROM THE LOG"), so the Next moves on with no hand tick.
 - Tests: `tests/questsOverlayNext.test.mts` (shipped data, the owner's state; ids and ticks moved: 0);
   e2e `tests/e2e/quest-overlay-next.e2e.mts` (pictures with `EQ_E2E_SHOTS`).
 
@@ -3248,6 +3327,83 @@ your orange for red instead for colorblind mode but no idea what the standards a
   hurts red, helps lime, and the Done tick and the quest overlay's tick follow the mark), the Wiki Gaps
   copy lead tints (found / new page / left for you, shown one at a time), the crash page
   (`ErrorBoundary`, drawn outside the theme).
+
+## Back and Forward: each tab put back as it was (2026-12-05, branch `back-restores-state-1205`; requirements/back-navigation.md)
+
+Owner: "i went from a quest to a faction to an item reward and when i pressed back to the factions, my query
+filter was gone and i couldn't remember which faction i was looking at. It should remember when i go back
+where i came from always right?" Cause: a tab is unmounted on every tab switch; the origin stack
+(`navOrigin.ts`) returned to the VIEW only, and `lib/navReturn` (one slot, a few tabs) did not cover Factions.
+
+- THE MECHANISM (one, rule 21): `lib/viewHistory.ts` (pure: `registerViewPart`, `snapshotView`, `arriveWith`,
+  `restoredPart`, `spendPart`) and `lib/useViewHistory.ts` (`useHistoryState`, `useHistoryScroll`,
+  `useRestored`, `useViewPart`). A tab registers PARTS (one line each: `useHistoryState('<view>', '<part>',
+  initial)` in place of `useState`). `appRouting.ts useNavSeam`: `here()` reads every part of the view being
+  left into `NavOrigin.state`; a link pushes it (`historyAfterLink`); Back and Forward step
+  (`historyBack` / `historyForward`) and `arriveWith(entry.view, entry.state)`; a link and a manual tab switch
+  `arriveWith(null, null)`. Each part reads its value in its `useState` initializer and spends it after its
+  first commit, so a remount (a character switch) opens fresh.
+- TWO KINDS OF PART (owner, same day, on keeping searches from the left menu too: "sure, as long as they
+  have a clear or reset button so they don't have to manually do that"):
+  - `useHistoryState` (an open page, an open row, a sub-tab, paging) and `useHistoryScroll`: restored ONLY
+    on Back or Forward. The nav row, a fresh link and a bare opener open them fresh.
+  - `useFilterState` (a search, a switch, a chip, a select): Back or Forward restore that step's value;
+    ANY other arrival opens on the value the tab was last left with (`rememberFilter` on unmount,
+    `lastFilter`), unless the door brought its own (`arrival`: Bazaar's Overview saved search, a
+    Preferences section link). A link with a payload (Factions `openFactions`, Loot, Mobs, the Sky
+    quest) applies it after mount, over the kept filters.
+  - Stored fields (the gear area's `useRemembered(key, sanitize, view)`, the Tradeskills screen) keep
+    their storage for every arrival and ride the entry per Back step; the view argument opts in.
+- LAW: one "Clear filters" button, `lib/ClearFilters.tsx` (`<ClearFilters view="..." />`, the Quests tab's
+  look, a small text button). It shows while any filter of the tab differs from its default
+  (`useResettable` -> `markDirty`, `useSyncExternalStore` on `subscribeDirty`) and resets them all
+  (`resetFilters`). Every tab with a `useFilterState` or a viewed `useRemembered` draws it (Plan excepted:
+  its stored fields are plan inputs); `tests/viewHistoryTabs.test.mts` fails otherwise. Quests and the
+  World map keep their own "Clear filters".
+- LAW: a part is read while the tab is ON SCREEN (as the link, Back or Forward fires), never on unmount
+  (filters are also remembered on unmount, for the next arrival). Values are in memory, any shape; the
+  only reader of a part is the tab that wrote it.
+- LAW: a new piece of tab state is one line (`useHistoryState` / `useFilterState` / `useHistoryScroll`)
+  plus its name in `tests/viewHistoryTabs.test.mts` EXPECTED. `react-hooks/exhaustive-deps` does not
+  know the setter is React's: list it in the deps. An effect that resets a part "on change" must skip
+  the mount (Sky's paging: `pagedFor` ref), or it undoes the restore.
+- Forward: the mouse's forward button (`main/appBack.ts isForwardCommand`, `browser-forward` -> IPC
+  `app:forward` -> preload `onAppForward` -> `appBack.tsx useForwardTarget` / `useForwardFallback`, App:
+  `nav.forward`). Alt+Left = Back and Alt+Right = Forward app-wide (owner: "no buttons and ALT+LEFT and
+  ALT+RIGHT sure"): `backTargets.altArrow` (Alt alone; in a text box too, Alt+arrow edits nothing on
+  Windows), one window keydown in `AppBackProvider` running the same registry as the mouse; an
+  app-command of the same step within 300 ms of the key is dropped (`KEY_ECHO_MS`). The Quests tab's own
+  Alt-arrow listener is gone: its Back/Forward targets walk its trail first. A new link ends the trail
+  ahead; a manual tab switch and a native drill (`nav.clear`) clear both. No on-screen Forward button.
+- One "Back to <tab>" button: `lib/OriginBack.tsx` (Factions, Maps, Tradeskills, Pets). Drills with their
+  own Back (Loot item page, mob page, spell page, Quests nav row) keep it and call `nav.back()`.
+- What each tab keeps (F = filter, kept by every door and cleared by the button; the rest Back/Forward):
+  Factions F search and every switch; open factions, scroll. Quests: route, trail, page state, scroll,
+  panel (its filters are its own storage, own Clear filters). Gear area: stored forms per Back step (Gear,
+  Wish list, Exaltations, Plan, Character), Gear's table scroll; Exaltations F owned / hide charged.
+  Mobs F search; mob page. Loot F search, Quest items only, Inventory only; item page, ledger scroll.
+  Spellbook F form, tier; scroll. Spell page: its spell. Spell sets F search. Tradeskills: the screen
+  (open workbench, planner, plan, the workbench's search and pick) and the table or planner scroll. Maps:
+  view, zone. Pets F search, slot. Collections F filter, search; chapter, scroll. Achievements F search,
+  Checked only; open rows, scroll. Unlocks: focused row, scroll. Combat: direction, Dashboard/Timeline,
+  unparsed, zone-session pick, paging, the card's tab. Leveling F both searches, type, scoped; section,
+  level, the readout's sorts/tab/slider, AA ledger rows. Plane of Sky F search, hide no-items, favorites;
+  tab, paging. Raid Targets F search, defeated only, show hidden; by loadout. Timers F search, scope.
+  Bazaar F controls; sort, picked item. Gaps: open row, folded groups. AA F scope, search, level cap;
+  sub-tab, open row, summary sort. Buffs F search; conflicts fold. Macros F library search, tags; open
+  macro, button spot. Alerts F search. Preferences F search.
+- Nothing to restore (no part): Overview (cards, order and settings are stored; the rest are dialogs),
+  Void motes (no view state; its choices are stored), Best in slot (the board is stored; only transient
+  edits), Skills (no view state), Spell upgrades (no view state; picks stored), Overlays page.
+- Tests: `tests/viewHistory.test.mts` (hand-over rules, the owner's walk and a re-entering chain through the
+  router's own steps), `tests/navOriginStack.test.mts` (trail ahead), `tests/mouseBack.test.mts`
+  (`browser-forward`), `tests/viewHistoryTabs.test.mts` (every tab's parts; no dead restore; navReturn gone).
+  e2e `tests/e2e/quests-crosslinks.e2e.mts` `stepOwnerWalk` (quest -> faction link -> own search -> open a
+  faction with an item reward -> item -> Back: search and open faction back; mouse Forward: the item; mouse
+  Back; Back to the quest), `stepKeysAndKeptFilters` (Alt+Right, Alt+Left, the left menu keeps the search,
+  Clear filters empties it and hides) and `stepMobsRoundTrip`. `tests/e2e/mouseButtons.mts` presses either
+  mouse button. Unit: filters remembered, reset and dirty, `sameValue` (`viewHistory.test.mts`),
+  `altArrow` (`mouseBack.test.mts`), every filter tab draws the button (`viewHistoryTabs.test.mts`).
 
 ## Open items with no feature area yet
 
@@ -4461,11 +4617,10 @@ only: no engine, parser, protocol, network or dependency change.
   (`eq.tradeskills.skill`, absent is Home) and Hide trivial (`eq.tradeskills.hideTrivial`) in
   localStorage; the search and the picked recipe in sessionStorage (`eq.tradeskills.bench`),
   for the open workbench only, with `linked` when a link from another tab chose the pick. The
-  table's scroll position rides `lib/navReturn` (parked on unmount, taken on mount after a Back).
+  table's scroll position rides the history entry (the part `return`, "Back and Forward" below).
 - Back: `openLoot(item)` and `openMob(...)` are anchored links, so their Back returns to the
-  Tradeskills view, which reopens the workbench and the picked recipe from storage. Only the
-  Loot page's Back calls `noteBack`, so the exact scroll position is restored after Loot and the
-  table opens on the picked recipe after Mobs. Since 2026-12-04 a zone link (`openMapZone`) is anchored too:
+  Tradeskills view, which reopens the workbench and the picked recipe from storage, and the table
+  at the scroll position it was left at (every Back and Forward, since 2026-12-05). Since 2026-12-04 a zone link (`openMapZone`) is anchored too:
   Maps shows "Back to Tradeskills", like a merchant's "Show on map" (`openMapAt`, slice 4 below).
 - e2e: `tests/e2e/tradeskills.e2e.mts`. Its claims are properties of what is on screen (the line
   marked next is the first above the level), never a name or count from the wiki data.
@@ -4500,14 +4655,10 @@ only: no engine, parser, protocol, network or dependency change.
   - A linked pick stays in the panel when the table does not list it (Hide trivial, the era
     toggle): `benchRecipe`, with `unlistedText` under the recipe's name. Picking a line or typing
     a search clears `linked`. `BookIndex.byId` holds every recipe, era-hidden included.
-  - Back: the header's `BackToOrigin` ("Back to <tab>", `tradeskills-back`) shows while an origin
-    is parked; it is also the mouse Back's target (`useBackTarget`) and calls `noteBack`, so a
-    mob page that sent the reader here comes back as that page. LootView now parks its open item
-    page too (`parkReturn('loot', ...)`), so Back to Loot lands on that item; only this Back
-    notes `loot`, so every other arrival at Loot is unchanged.
-    TRAP: `lib/navReturn` is ONE slot. The recipe table parks on unmount, so going Home or to
-    another workbench after a link in overwrites what Mobs or Loot parked, and Back then lands
-    on their list.
+  - Back: the shared `lib/OriginBack.tsx` ("Back to <tab>", `tradeskills-back`) shows while an
+    origin is parked; it is also the mouse Back's target (`useBackTarget`). The tab it returns to
+    comes back as it was left (a mob page, the Loot item page): the history entry carries it
+    ("Back and Forward" below). The one-slot `lib/navReturn` and its trap are gone (2026-12-05).
   - Which tradeskill an item is made by, for a row that has no recipe in hand:
     `ItemMarks.madeBy` (`shared/itemKnowledge.marksOf`: the tradeskills of the item's own
     `craftedBy`, absent when none). `marks.tradeskills` also holds what the item is an ingredient
@@ -4554,9 +4705,9 @@ only: no engine, parser, protocol, network or dependency change.
     guides. The tab is in the workbench's session memory (`BenchMemory.tab`); a link in and a
     history row both open Recipes. The mockup's one page of panels is not built as drawn (owner:
     the workbench must not be one long scroll).
-  - TRAP: `RecipeTable` parks the one `lib/navReturn` slot on unmount. A tab change unmounts it,
-    so `parkOnLeave` (Workbench's `awayFromRecipes` ref) tells it not to park then, and
-    `restoreTop` is dropped on the first tab change.
+  - `RecipeTable` registers its place as the history part `return` while it is on screen (read as a link
+    leaves, never on unmount), so a change of workbench tab needs no guard; `restoreTop` is dropped on
+    the first tab change.
   - Facts for every line: `benchFacts.ts` (`BenchFacts`: index, held, eraOnly, `craft`, `money`,
     `guides`), one context for the recipe panel and the guide panel.
   - Guides on the wire: `ipc/tradeskills.ts` imports `data/tradeskillGuides.json` (the one new
@@ -4627,8 +4778,8 @@ only: no engine, parser, protocol, network or dependency change.
   - Memory (`plannerMemory.ts`, parse and transitions in `shared/tradeskillPlanMemory.ts`):
     `eq.tradeskills.plan` in localStorage = item key, picked recipe id, count, keys marked "get it
     instead"; the search text in sessionStorage (`eq.tradeskills.planSearch`). Another item keeps
-    the count and drops the rest. The scroll position rides `lib/navReturn` as `PlanReturn`
-    (`{ planner: true, scrollTop }`): same one slot as the recipe table, same trap.
+    the count and drops the rest. The scroll position rides the history entry as `PlanReturn`
+    (`{ planner: true, scrollTop }`), the part `return` the recipe table also writes (one is on screen at a time).
   - Doors: `TradeskillDoors` gained `onOpenMapAt` (the router's) and `onPlanRecipe` (the section's
     own, added in `TradeskillsView`, so `Workbench.tsx` threads nothing). `RecipePanel` draws "Plan
     this item" from it and exports `WhereCell`, which the planner's tree and gather list reuse.
@@ -4665,7 +4816,7 @@ only: no engine, parser, protocol, network or dependency change.
     the ask in a state initializer (the view remounts on arrival), waits for `data.zone` to match
     and the host to have a size (`useSearchJump`'s rule), then `pane.reveal()` (sidebar open for
     this visit, `eq.maps.pane` untouched: pins draw only while it is open) and `pane.select(row)`.
-    `MapBack.tsx` draws "Back to <tab>" only while an origin is parked, which only `openMapAt` does.
+    `lib/OriginBack.tsx` draws "Back to <tab>" only while an origin is parked.
     `MapsView` takes `nav` (one changed line in `App.tsx`).
   - When "Show on map" is drawn: `mapFocus.pinTarget(entry, statedZone, eraOnly)` asks `mobRows`
     itself, so it is the Maps tab's own answer (in the zone, in era under `eq.maps.travelEra`, one
@@ -5027,8 +5178,8 @@ only: no engine, parser, protocol, network or dependency change.
   - The door into the Factions tab is new: `appRouting.openFactions(name?)` (`factionFocus`,
     `factionNonce`, `clearFactionFocus`; a `FocusSlot`, anchored when a name rides along),
     published by `lib/factionLink.tsx` through `lib/appLinks.tsx`. `useFactionsController`
-    `useFocusArrival` calls `reveal(name)` and retires the ask; `FactionBack.tsx` is the Back
-    (`MapBack.tsx`'s arrangement). The link asks for the dump's spelling when the dump lists the
+    `useFocusArrival` calls `reveal(name)` and retires the ask; `lib/OriginBack.tsx` is the Back
+    (the one button Factions, Maps, Tradeskills and Pets share). The link asks for the dump's spelling when the dump lists the
     faction (`FactionChange.openAs`): the tab's search is a substring match on the dump's names,
     and a wiki spelling of a faction can differ from the dump's. Not checked against a real dump.
   - Back from Factions lands on the route again: the open workbench, the route tab, the goal and
@@ -6962,9 +7113,10 @@ performance or functionality loss".
   MNK left the loadout. Several pets (Kunark, one shared inventory): an item must suit every pet.
   The old Garduk proc sighting (an SHM-only proc on a WAR/SHD pet) is an open oddity, not the rule.
 - **Scores are the pet's, never the player's role weights** (`PET_WEIGHTS`, shared/pets/petScore.ts).
-  Damage = damage per pet round over a bare pet: (fist x (1 + rank/10) + ratio x 28 one hand or x 42.5
-  two hand + dual wield x (fist + off-hand ratio x 28)) x (1 + STR/ATK/DEX percent) x (1 + highest
-  haste). The off-hand term exists only with one-hand weapons in BOTH hands (MEASURED.md "Pet melee":
+  Damage = damage per pet round over a bare pet: ((fist x (1 + rank/10) + ratio x 28 one hand or x 42.5
+  two hand) x (1 + cleave) + dual wield x (fist + off-hand ratio x 28)) x (1 + STR/ATK/DEX percent) x
+  (1 + highest haste), minus the bare pet's fist x (1 + cleave) (`bareRound`). The off-hand term
+  exists only with one-hand weapons in BOTH hands (MEASURED.md "Pet melee":
   the fist rides on a weapon hit, max 231 with Fangol +10; no off-hand swing beside a two-hander).
   Until 2026-12-05 the off hand dropped the fist, and two Wu's Fist of Mastery +10 lost to Fangol. Pure
   armor scores 0 there, so the plan never picks it "for damage"; a spare slot is left as it is (no tank
@@ -6972,7 +7124,12 @@ performance or functionality loss".
   (owner, 2026-12-05: Talisman of Kejaar Kerrath's "+6% pet damage" from 12 mana regen at a guessed
   0.5% a point, "nah that's silly"); `casterPct` and `PetScoreContext.casts` are gone, `PetFamily.casts`
   stays as a fact. The off hand's full hit is measured (two Wu fists, 2026-12-05: off-hand top 173 =
-  11 + 2 x (40 + 41)); the pet's cleave (an extra main-hand hit, 0.33 a main-hand hit) is not counted.
+  11 + 2 x (40 + 41)). CLEAVE IS COUNTED since 2026-12-05 (owner: "if we know true numbers sure"):
+  `petFacts` `petCleave`, 0.25 main-hand hits per main-hand swing from pet level 5 (every pet is a
+  Warrior; any weapon; the off hand never joins; one cleave about every 4 rounds, so haste speeds it),
+  carried as `PetScoreContext.cleave`. The main hand counts 1.25 times, so a two-hander gains on a pair
+  and its freed slot counts: owner's storage, Wu set 198.2 against the best Fangol set 194.6 (Sode in
+  the freed slot), the pet's gear 184.8 (were 173.7, 155.7, 147.8). MEASURED.md "Pet melee".
   TRAP: the shaman spirit's hand-to-hand verb is `claws`; search the log for it, not `hits`.
 - **Pet slots are any slot:** N = 4 + MAG 3, BST 3, NEC 2, ENC/DRU/SHM 1 (max 12) items; each wear slot
   holds one (two for ear, wrist, finger: the guide's "two earrings, two wrist items"); a two-hander takes
@@ -7043,19 +7200,19 @@ performance or functionality loss".
     proc; the Character tab's socket advice never read the lock. Worn haste NOT STACKING is the
     scorers' rule (`petScore`), not the lock's.
   - PROC ORDER, every list (owner's choice via the coordinator, 2026-12-05: rank by what the proc
-    does, not by required level): `pets/petProcWorth.ts`. Required level at or under the pet's is
-    the gate and only a tie-break. Damage and boosts first on one scale (damage per proc): damage is
+    does, not by required level): `pets/petProcWorth.ts`. Required level at or under the pet's is the
+    gate and only a tie-break. Damage and boosts first on one scale (damage per proc): damage is
     `spellMetricsAt` at the pet's level, DoT ticks in; a boost (a beneficial proc on the pet: haste %,
     STR/ATK/DEX at `PET_WEIGHTS.damagePct`) is that percent of the pet's melee damage per second
-    (`procScale`: base hit plus the set's damage, over the tier delay) for its length, capped at
-    `BOOST_SEC_CAP` (150 s, about one proc per weapon from MEASURED's 0.81 a minute; a permanent buff
-    counts the cap). Then debuffs (lowers AC, a stat, a resist, or slows), then utility (a damage
-    proc that hits one mob kind is utility: Dismiss Summoned "only hits Construct/Elemental"), then
-    unknown (not in the spell list, or the lookup pending). Worn haste is not subtracted from a haste
-    proc: whether they stack on a pet is not measured. The renderer looks each proc spell up once per
-    session (`PetExaltationsData` `useSpellFacts`, one cache with the worn effects); Best gear's
-    `procSwaps`, the proc card's `procAdvice` and `procWish` take the same `ProcWorthOf`, and each
-    offer says what the proc does ("Boil Blood (469 damage over 42 s)").
+    (`procScale`: the bare round, fist and its cleave, plus the set's damage, over the tier delay) for
+    its length, capped at `BOOST_SEC_CAP` (150 s, about one proc per weapon from MEASURED's 0.81 a
+    minute; a permanent buff counts the cap). Then debuffs (lowers AC, a stat, a resist, or slows),
+    then utility (a damage proc that hits one mob kind is utility: Dismiss Summoned "only hits
+    Construct/Elemental"), then unknown (not in the spell list, or the lookup pending). Worn haste is
+    not subtracted from a haste proc: whether they stack on a pet is not measured. The renderer looks
+    each proc spell up once per session (`PetExaltationsData` `useSpellFacts`, one cache with the worn
+    effects); Best gear's `procSwaps`, the proc card's `procAdvice` and `procWish` take the same
+    `ProcWorthOf`, and each offer says what the proc does ("Boil Blood (469 damage over 42 s)").
   - Proc advice: per weapon hand (`procSeatSwings`), gems whose proc fires at the pet's level, best
     for the pet first (the order above), loose before socketed, gear you wear last, one copy per
     name, one physical copy as the best move once. A proc that fires stays (the owner swaps for the

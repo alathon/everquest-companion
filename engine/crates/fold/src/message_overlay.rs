@@ -80,6 +80,7 @@ impl Verdict {
 }
 
 /// A pending cast the overlay may still associate messages with.
+#[derive(serde::Serialize, serde::Deserialize)]
 struct RecentCast {
     spell_key: String,
     spell_display: String,
@@ -89,14 +90,15 @@ struct RecentCast {
 /// Accumulated per-message association counts. `by_spell` is keyed by canonical spell key, and its
 /// insertion order is load-bearing: `verdict_for` reads the first entry unsorted and `aggregate`
 /// walks it.
-#[derive(Clone)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 struct MessageRecord {
     text: String,
-    role: &'static str,
+    #[serde(with = "crate::persist::static_str")]
+    role: crate::persist::Static,
     by_spell: JsMap<SpellCount>,
 }
 
-#[derive(Clone)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 struct SpellCount {
     display: String,
     count: i64,
@@ -223,6 +225,7 @@ pub struct OverlayRegister {
 
 /// The mining accumulator + verdict derivation. Dependency-free and pure over its inputs, so it
 /// runs identically in a replay-only generator script and in the live module.
+#[derive(serde::Serialize, serde::Deserialize)]
 pub struct MessageOverlayMiner {
     /// sourceKey → (messageText → record). Insertion order is merge order then fold order, and
     /// every serialization sorts, so two runs over the same inputs produce identical output.

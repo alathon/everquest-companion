@@ -127,7 +127,7 @@ fn is_self(name: &str) -> bool {
     name == "You" || id_key_ref(name) == "you"
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct ResistFold {
     levels: MobLevels,
     casters: CasterIndex,
@@ -149,6 +149,8 @@ pub struct ResistFold {
     /// Mob names both ways, memoised. The measurement behind the memo is in `world.rs`.
     names: MobNames,
     /// Spell canon keys, memoised: every spell and DoT line asks for one.
+    /// A memo: not in a checkpoint.
+    #[serde(skip)]
     spell_keys: KeyMemo,
     /// Per-fold rather than module-scoped, so no verdict cache outlives a `Fold`.
     targets: TargetVerdicts,
@@ -731,6 +733,7 @@ fn candidate_names(ev: &Event) -> Vec<String> {
 }
 
 /// The EqModule wrapper.
+#[derive(serde::Serialize, serde::Deserialize)]
 pub struct ResistModule {
     ledger: ResistLedgerStore,
     fold: ResistFold,
@@ -817,6 +820,8 @@ impl ResistModule {
 }
 
 impl EqModule for ResistModule {
+    crate::persist_state!(keep: [], shared: []);
+
     fn id(&self) -> &'static str {
         "resist"
     }

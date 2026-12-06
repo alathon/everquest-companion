@@ -492,3 +492,7 @@ fn without_a_state_dir_nothing_is_read_and_nothing_is_written() {
     assert!(!dir.join("message-overlay.json").exists());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// The fold checkpoint law in the production world: the corpus, the defines, the seeds.
+#[path = "foldsink_checkpoint_tests.rs"]
+mod checkpoint;

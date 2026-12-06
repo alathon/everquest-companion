@@ -15,9 +15,10 @@ use std::collections::{BTreeSet, HashMap};
 /// The modifier word a line carries → the word the wiki's `special` uses.
 const SPECIALS: [(&str, &str); 2] = [("Rampage", "Rampages"), ("Flurry", "Flurries")];
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct MobSpecials {
     /// Lower-cased mob → its display name and what it did.
+    #[serde(with = "crate::persist::static_str_named_sets")]
     seen: HashMap<String, (String, BTreeSet<&'static str>)>,
     /// Each mob's fights per tier (`gaps_fight.rs`), served on its Mobs row as `fight`.
     pub fights: MobFights,

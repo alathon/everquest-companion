@@ -8,6 +8,7 @@
 // Types only: no value import, so the node runner, main and the renderer can all load it.
 
 import type { ConsiderFaction } from '../considerFaction'
+import type { QuestReadRow } from '../questReads'
 
 /** A position as the wiki writes it, in the game's `/loc` order (y, x). */
 export interface QuestLoc {
@@ -310,6 +311,27 @@ export interface QuestLootEvidence {
   zone?: string
 }
 
+/** The newest loot from an NPC's corpse: the log's word that it died and that the player could loot it
+ *  (owner 2026-12-05), so a kill step of that NPC is done (questState.ts `corpseVerdict`). */
+export interface QuestCorpseEvidence {
+  ts: number
+  /** the NPC as the log names it */
+  npc: string
+  /** the item taken, as the log names it */
+  item: string
+  zone?: string
+}
+
+/** The newest kill of an NPC the log credits to the player: their own killing blow or their bound pet's
+ *  (the progression module's credit, progression.rs `on_death`), so a kill step of that NPC is done. */
+export interface QuestKillEvidence {
+  ts: number
+  /** the NPC as the log names it */
+  npc: string
+  /** the blow was the player's bound pet's (bound by a Master tell, `/pet leader` or a pet buff landing) */
+  pet: boolean
+}
+
 /** What the log and the dumps say, already folded; keys are `itemCountKey` item names and lower-cased NPC names. */
 export interface QuestEvidence {
   /** held now: loot history minus sold / destroyed / handed in, or the inventory dump when newer */
@@ -318,6 +340,10 @@ export interface QuestEvidence {
   heldFrom?: Record<string, 'loot' | 'inventory'>
   handIns: QuestHandInEvidence[]
   looted: Record<string, QuestLootEvidence>
+  /** NPC (`mobKey`) -> the newest loot from its corpse (`--You have looted a X from <NPC>'s corpse.--`) */
+  corpses?: Record<string, QuestCorpseEvidence>
+  /** NPC (`mobKey`) -> the newest kill credited to the player or their bound pet (the Leveling tab's kills) */
+  kills?: Record<string, QuestKillEvidence>
   /** faction name -> standing word, from the faction dump and consider lines */
   standings: Record<string, string>
   /** faction name (`factionNameKey`) -> the export's RAW points (log receipts since folded in), before
@@ -328,6 +354,9 @@ export interface QuestEvidence {
   cons?: Record<string, QuestCon>
   /** the last `/outputfile inventory` export, when one is loaded (plan D25) */
   inventory?: QuestInventoryExport
+  /** each time the log showed the whole text of an item a quest step says to read (the engine's
+   *  `questReads`, oldest first): a right-click, so the read step ticks itself (questState.ts `readVerdict`) */
+  reads?: readonly QuestReadRow[]
 }
 
 /** One /con of an NPC from the log (the consider ring, one row per NPC, the newest con wins). */

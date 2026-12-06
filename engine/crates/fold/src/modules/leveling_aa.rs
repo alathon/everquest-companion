@@ -34,7 +34,7 @@ use serde::Serialize;
 /// Lines of one run further apart than this belong to two runs (one run prints in about 1 s).
 const RUN_GAP_MS: i64 = 2_000;
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 pub struct AaListBlock {
     id: i64,
     name: String,
@@ -42,7 +42,7 @@ pub struct AaListBlock {
     cost: Option<i64>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AaListRun {
     /// The first header's stamp.
@@ -51,7 +51,7 @@ pub struct AaListRun {
     /// The last zone-in before the run; null when the log showed none.
     zone_before: Option<i64>,
     /// The run's last line, for the gap test. Not published.
-    #[serde(skip)]
+    #[serde(skip_serializing_if = "crate::persist::output_only", default)]
     last_ts: i64,
 }
 
@@ -118,16 +118,20 @@ pub fn fold_list_line(run: &mut Option<AaListRun>, ev: &Event, zone: Option<i64>
     true
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 pub struct AaActivation {
     name: String,
     first: i64,
     /// The highest rank a line named (`Rampage II`); absent when none did.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     rank: Option<i64>,
     /// Every line so far was a cast with no numeral (`You begin casting Divine Aura.`): a spell may
     /// share the name (the app drops these for its AA names that are spells). Published only while true.
-    #[serde(rename = "castOnly", skip_serializing_if = "std::ops::Not::not")]
+    #[serde(
+        default,
+        rename = "castOnly",
+        skip_serializing_if = "std::ops::Not::not"
+    )]
     cast_only: bool,
 }
 

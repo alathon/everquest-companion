@@ -114,6 +114,7 @@ import SpellRankSlider from './SpellRankSlider'
 // The state and the three folds behind this panel — its own file since JOS-511 (that header says
 // why the seam is there). `TOP_N` travels with it: the catalogue's page size is derived from it.
 import { TOP_N, useReadout } from './useBestSpellsReadout'
+import { ClearFilters } from '../../lib/ClearFilters'
 
 // THE COLUMN WIDTHS AND THE TWO-LINE ROW moved to `BestSpellsRows.tsx` with JOS-450, unchanged and
 // with their measurements attached; the paragraph below is the measurement they came out of and it
@@ -440,6 +441,7 @@ export const BestSpellsPanel = memo(function BestSpellsPanel({ viewed }: BestSpe
           spell; over the slider because the slider governs both bodies equally and reads as part of
           the table either way. */}
       <BestSpellsSearchField query={r.query} onChange={r.setQuery} />
+      <ClearFilters view="leveling" />
       {/* THE TYPE CONTROL SITS UNDER THE BOX IT NARROWS (JOS-507). Under rather than beside: the
           band has a 260px floor and two controls on one line would leave the placeholder as two
           visible words. Its options are the ENGINE's — the vocabulary is the player's own file's,

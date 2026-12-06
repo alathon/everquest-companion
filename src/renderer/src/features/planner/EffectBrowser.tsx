@@ -68,7 +68,7 @@
 // an effect level above theirs (`shared/planner/usability.ts`) - and sinks below the usable rows
 // of its group; the `Usable by me` chip hides them instead, remembered per viewer, default off.
 
-import { type JSX, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { type JSX, useCallback, useDeferredValue, useEffect, useMemo, useRef } from 'react'
 import { Box, Typography } from '@mui/material'
 import type { ClassAbbr } from '@shared/classCombo'
 import type { SocketType } from '@shared/planner/types'
@@ -109,6 +109,7 @@ import {
   type BrowseFormMemory
 } from '../gear/areaMemory'
 import { useRemembered, useRememberedSearch } from '../gear/useAreaMemory'
+import { useFilterState } from '../../lib/useViewHistory'
 // JOS-344 — the donor names get the Gear tab's comparison pair. Same two hooks the Gear tab calls,
 // across the same seam the four lines above already cross; see `compare` in the component.
 import { ITEM_UPGRADE_BASE } from '@shared/itemUpgrade'
@@ -359,8 +360,9 @@ function useOwnedFilterState(): {
   setHideCharged: (v: boolean) => void
   ownedKeys: ReadonlySet<string> | undefined
 } {
-  const [ownedMode, setOwnedMode] = useState<OwnedMode>('all')
-  const [hideCharged, setHideCharged] = useState(false)
+  // not stored: filters of the session (lib/viewHistory.ts)
+  const [ownedMode, setOwnedMode] = useFilterState<OwnedMode>('planner', 'ownedMode', 'all')
+  const [hideCharged, setHideCharged] = useFilterState('planner', 'hideCharged', false)
   const ownership = useGearOwnership()
   const ownedKeys = useMemo<ReadonlySet<string> | undefined>(() => {
     if (ownership.map === null) return undefined
@@ -407,14 +409,16 @@ export default function EffectBrowser({
   // classes") survives a restart with the era/non-equippable/group-by keys it sits beside; the
   // search box, the item narrowing and the expanded groups last the session. `DEFAULT_FILTERS` is
   // passed IN rather than imported by the sanitizer, so "proc leads" has exactly one home.
-  const [storedForm, setStoredForm] = useRemembered<BrowseFormMemory>('eq.planner.filters', (raw) =>
-    sanitizeBrowseForm(raw, DEFAULT_FILTERS)
+  const [storedForm, setStoredForm] = useRemembered<BrowseFormMemory>(
+    'eq.planner.filters',
+    (raw) => sanitizeBrowseForm(raw, DEFAULT_FILTERS),
+    'planner'
   )
   // The item the browser is narrowed to (JOS-210's filter-bar picker). It was the second of two
   // doors into one narrowing; with the Inventory tab's preset gone it is the only one, so the
   // merge that used to arbitrate between them (`useItemFocus`) is gone with it and this state IS
   // the focus.
-  const [picked, setPicked] = useRemembered<ItemFocus | null>('eq.planner.item', sanitizeItemFocus)
+  const [picked, setPicked] = useRemembered<ItemFocus | null>('eq.planner.item', sanitizeItemFocus, 'planner')
   const focus = picked
   // `DonorFilters` carries `text` and the stored form does not (different tiers), so the two are
   // recombined here — the same shape every control below has always been handed.
@@ -428,8 +432,8 @@ export default function EffectBrowser({
   // The three filter-bar writes — `filterWrites` above.
   const { change, setSocket, pickItem } = filterWrites({ filters, setOwn, setPicked })
   const groupBy = useGroupBy(filters.socket)
-  const [text, setText] = useRememberedSearch('eq.planner.search')
-  const [openIds, setOpenIds] = useRemembered<string[]>('eq.planner.open', sanitizeOpenGroups)
+  const [text, setText] = useRememberedSearch('eq.planner.search', 'planner')
+  const [openIds, setOpenIds] = useRemembered<string[]>('eq.planner.open', sanitizeOpenGroups, 'planner')
   // The row flattener wants a Set and the store wants a list; the memo is the seam, and it keys on
   // the stored array so `browserRows` re-runs when a group opens and never merely because we drew.
   const open = useMemo<ReadonlySet<string>>(() => new Set(openIds), [openIds])

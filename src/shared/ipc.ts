@@ -584,8 +584,11 @@ export const IPC = {
   // question only the renderer can answer (src/renderer/src/appBack.tsx). The event is
   // WINDOW-SCOPED by construction — it originates in a BrowserWindow `app-command` handler
   // (src/main/appBack.ts), so a press landing in EverQuest, or in any other app, never reaches
-  // here. There is deliberately no global hook and no forward channel.
+  // here. There is deliberately no global hook.
   onAppBack: 'app:back',
+  // main -> renderer(main app): the mouse's FORWARD button, under the same guards (2026-12-05: a
+  // Back now leaves a trail ahead, navOrigin.ts). No payload, the renderer answers.
+  onAppForward: 'app:forward',
 
   // ---- class-combo corrections (docs/plans/class-combo-inference.md § 5.3) ----
   // READS need no channel of their own — the combo module rides the generic module transport

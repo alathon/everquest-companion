@@ -84,7 +84,7 @@
 // and clears what the switch shows, after a dialog that says how many and where (ClearAllClocks.tsx).
 // A respawn typed on any of those mobs is kept by main and comes back with the next Watch.
 
-import { memo, useMemo, useState, type JSX } from 'react'
+import { memo, useMemo, type JSX } from 'react'
 import {
   Box,
   Button,
@@ -130,6 +130,8 @@ import {
   useUnwatchMany,
   useWatch
 } from './useRespawn'
+import { ClearFilters } from '../../lib/ClearFilters'
+import { useFilterState } from '../../lib/useViewHistory'
 
 /** Which zone the page is showing. Component state: a view mode, not a preference. */
 type Scope = 'zone' | 'all'
@@ -238,24 +240,27 @@ const CandidateRow = memo(function CandidateRow({
  * does not exist here.
  */
 const RecentSearch = memo(function RecentSearch({
+  query,
   onQuery
 }: {
+  /** the list's search, kept by every door (lib/viewHistory.ts), so the box shows what filters the list */
+  query: string
   onQuery: (q: string) => void
 }): JSX.Element {
-  const [text, setText] = useState('')
   return (
-    <TextField
-      size="small"
-      fullWidth
-      placeholder="Search name, zone or wiki"
-      value={text}
-      data-testid="respawn-search"
-      sx={{ mb: 1 }}
-      onChange={(e) => {
-        setText(e.target.value)
-        onQuery(e.target.value)
-      }}
-    />
+    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1 }}>
+      <TextField
+        size="small"
+        fullWidth
+        placeholder="Search name, zone or wiki"
+        value={query}
+        data-testid="respawn-search"
+        onChange={(e) => {
+          onQuery(e.target.value)
+        }}
+      />
+      <ClearFilters view="timers" />
+    </Stack>
   )
 })
 
@@ -410,7 +415,8 @@ function DiscoveryPanel({
   onUnwatch: (key: string) => void
   links?: TimerLinks | undefined
 }): JSX.Element {
-  const [query, setQuery] = useState('')
+  // the search and the scope ride the history entry a link leaves (lib/viewHistory.ts)
+  const [query, setQuery] = useFilterState('timers', 'query', '')
   // ONE PASS PER KEYSTROKE, memoized on identity: an empty query returns the SAME array the module
   // published, so the default path allocates nothing and this memo hits.
   const shown = useMemo(() => filterRespawnCandidates(recent, query), [recent, query])
@@ -424,7 +430,7 @@ function DiscoveryPanel({
           </Typography>
         )}
       </Stack>
-      <RecentSearch onQuery={setQuery} />
+      <RecentSearch query={query} onQuery={setQuery} />
       {shown.length === 0 ? (
         <RecentEmpty query={query} scoped={scoped} anyRecent={anyRecent} zoneName={zoneName} />
       ) : (
@@ -470,7 +476,7 @@ export default function TimersView({
   // they are handed to stay memoized, and nothing here reads the watch list at all.
   const onWatch = useWatch()
   const onSetCustom = useSetCustom()
-  const [scope, setScope] = useState<Scope>('zone')
+  const [scope, setScope] = useFilterState<Scope>('timers', 'scope', 'zone')
 
   // The zone name as the switch and the empty states say it. The fold has no zone before the log
   // states one, and "this zone" is then a claim it cannot make.

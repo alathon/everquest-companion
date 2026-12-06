@@ -130,7 +130,7 @@ fn round_bucket(swings: usize) -> usize {
 }
 
 /// The finalized per-verb round counters for one source.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct RoundLaneTally {
     pub verb: String,
     /// Display label — the special-attack lane name when the log named one, else the verb.
@@ -158,7 +158,7 @@ fn new_lane(verb: &str, skill: &str) -> RoundLaneTally {
 ///
 /// `seq` holds numbers: a landed swing contributes its amount, an avoided one contributes -1.
 /// Amounts reaching a round are always > 0, so -1 can never collide with one.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 struct PendingLane {
     verb: String,
     skill: String,
@@ -215,7 +215,7 @@ fn collapse_fan_out<'a>(lanes: impl Iterator<Item = &'a PendingLane>) -> Vec<Col
 ///
 /// `snapshot()` is PURE — a view build may not write to an aggregate — so the still-open second is
 /// folded into a copy and the accumulator is left exactly as it was.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct RoundAccum {
     lanes: JsMap<RoundLaneTally>,
     /// The second currently open, or -1 when nothing is pending.

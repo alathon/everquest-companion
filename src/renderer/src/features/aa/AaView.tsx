@@ -6,7 +6,7 @@
 // The table is shared/aaOfficial.ts `AA_ROWS`; ranks are shared/aaRanks.ts through useAaRanks (log,
 // grants, the player's picks); the combo's view of them is shared/aaBoard.ts through useAaBoard.
 
-import { type JSX, useCallback, useMemo, useState } from 'react'
+import { type JSX, useCallback, useMemo } from 'react'
 import { Box, Chip, IconButton, InputAdornment, Stack, Tab, Tabs, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import SearchIcon from '@mui/icons-material/Search'
 import CloseIcon from '@mui/icons-material/Close'
@@ -33,6 +33,8 @@ import { AaNavContext, aaRowId, type AaNav } from './aaNav'
 import { useAaBoard, type AaBoardState } from './useAaBoard'
 import { useSortPref } from '../../lib/useTableSort'
 import { sanitizeColumnSort, TABLE_SORT_KEYS } from '@shared/tableSort'
+import { useFilterState, useHistoryState } from '../../lib/useViewHistory'
+import { ClearFilters } from '../../lib/ClearFilters'
 
 /** The stored AA sort read back; anything else is the wiki's order. */
 function sanitizeAaSort(raw: unknown): AaSort {
@@ -223,6 +225,7 @@ function TabRow({ s, tab, setTab, scope, query, setQuery, maxLevel }: { s: AaBoa
         ))}
       </Tabs>
       <SearchBox query={query} setQuery={setQuery} />
+      <ClearFilters view="aa" />
     </Stack>
   )
 }
@@ -262,14 +265,15 @@ export interface AaLinksProps {
 
 function AaView({ onGo, onOpenTradeskill }: AaLinksProps): JSX.Element {
   const s = useAaBoard()
-  const [tab, setTab] = useState<AaTabId>('summary')
-  const [scope, setScope] = useState<AaScope>('usable')
-  const [query, setQuery] = useState('')
-  const [maxLevel, setMaxLevel] = useState<number | null>(null)
+  // The sub-tab, scope, search, level cap and open row ride the history entry a link leaves (lib/viewHistory.ts).
+  const [tab, setTab] = useHistoryState<AaTabId>('aa', 'tab', 'summary')
+  const [scope, setScope] = useFilterState<AaScope>('aa', 'scope', 'usable')
+  const [query, setQuery] = useFilterState('aa', 'query', '')
+  const [maxLevel, setMaxLevel] = useFilterState<number | null>('aa', 'maxLevel', null)
   // Remembered across tab switches and restarts (the shared table-sort store).
   const [sort, setSort] = useSortPref<AaSort>(TABLE_SORT_KEYS.aa, sanitizeAaSort)
-  const [open, setOpen] = useState<string | null>(null)
-  const toggle = useCallback((id: string) => setOpen((o) => (o === id ? null : id)), [])
+  const [open, setOpen] = useHistoryState<string | null>('aa', 'open', null)
+  const toggle = useCallback((id: string) => setOpen((o) => (o === id ? null : id)), [setOpen])
   const jump = useCallback(
     (b: AaBoardRow) => {
       // A row the level filter or the scope hides would open nothing: widen just enough to show it.
@@ -280,7 +284,7 @@ function AaView({ onGo, onOpenTradeskill }: AaLinksProps): JSX.Element {
       setTab(b.r.row.section)
       setOpen(aaRowId(b))
     },
-    [s.board, s.classes, scope, maxLevel]
+    [s.board, s.classes, scope, maxLevel, setScope, setMaxLevel, setQuery, setTab, setOpen]
   )
   const nav = useMemo<AaNav>(() => ({ go: onGo, openTradeskill: onOpenTradeskill, open, toggle, jump }), [onGo, onOpenTradeskill, open, toggle, jump])
   const recs = useMemo(() => aaRecommend(s.board, s.unspent ?? 0), [s.board, s.unspent])

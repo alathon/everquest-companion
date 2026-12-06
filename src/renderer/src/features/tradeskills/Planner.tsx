@@ -7,7 +7,8 @@
 // item" on a workbench's picked recipe. The chosen item, its recipe, the count and the materials
 // marked "get it instead" are remembered across restarts, the search text for the session
 // (plannerMemory.ts), so Back from a link out (an item's Loot page, a mob, the Maps tab) returns
-// to the same plan; the scroll position rides lib/navReturn, the recipe table's way.
+// to the same plan; the scroll position rides the history entry (lib/viewHistory.ts), the recipe
+// table's way.
 //
 // The recipe button after a craftable item's name (tradeskillLinks.tsx `RecipeButton`) opens that
 // item's plan HERE, in place of the plan on screen, and the plan it left goes on the planner's own
@@ -15,14 +16,14 @@
 // and returns to it as it stood (its recipe, count, unfolded materials and scroll). With nothing on
 // the way back, Back leaves the planner as before. The mouse's Back button walks it too.
 
-import { type JSX, type RefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { type JSX, type RefObject, useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import { Box, Button, Paper, Stack, Typography } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import type { BookIndex } from '@shared/tradeskillBook'
 import { PLAN_HOME_TIP, itemRecipes, pickRecipe, type PlanChoice, type PlanDeps } from '@shared/tradeskillPlan'
 import { pushPlanTrail, withItem, type PlanMemory } from '@shared/tradeskillPlanMemory'
 import { useBackTarget } from '../../appBack'
-import { parkReturn } from '../../lib/navReturn'
+import { useViewPart } from '../../lib/useViewHistory'
 import { Tooltip } from '../../lib/Tooltip'
 import type { BenchFacts } from './benchFacts'
 import { ItemPlan } from './ItemPlan'
@@ -32,7 +33,7 @@ import { usePlanSearch, usePlanTrail } from './plannerMemory'
 import { useCrafting, useGuides, useHeld, useSkillLevels } from './tradeskillData'
 import { DoorsProvider, ItemLabel, useDoors, type PlanTarget, type TradeskillDoors } from './tradeskillLinks'
 
-/** What Back restores (lib/navReturn) when the reader left from the planner: where it was scrolled. */
+/** What Back restores (the history part `return`, lib/viewHistory.ts) when the reader left from the planner: where it was scrolled. */
 export interface PlanReturn {
   planner: true
   scrollTop: number
@@ -80,13 +81,7 @@ function usePlanScroll(restoreTop: number | null, item: string | null): PlanScro
     top.current = wanted.top
     want.current = null
   })
-  useEffect(
-    () => () => {
-      const parked: PlanReturn = { planner: true, scrollTop: top.current }
-      parkReturn('tradeskills', parked)
-    },
-    []
-  )
+  useViewPart('tradeskills', 'return', (): PlanReturn => ({ planner: true, scrollTop: ref.current?.scrollTop ?? top.current }))
   const onScroll = useCallback((): void => {
     if (ref.current !== null) top.current = ref.current.scrollTop
   }, [])

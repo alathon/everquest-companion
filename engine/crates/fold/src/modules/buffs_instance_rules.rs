@@ -15,6 +15,7 @@ use crate::modules::buffs_view::ActiveBuff;
 /// It is a MULTISET: `group` holds one landing per entity of that name we believe is holding this
 /// spell, oldest first. Two same-named mobs slowed in one round are two landings in one group and
 /// one row with a count chip, not one row whose clock the second landing silently overwrote.
+#[derive(serde::Serialize, serde::Deserialize)]
 pub struct OpenCast {
     /// The spell's IDENTITY — the DB name a resolved landing carries, or the joined family when the
     /// anchors could not narrow one. Never the ranked cast text; that is `cast_name`.
@@ -50,6 +51,7 @@ pub struct OpenCast {
 /// A cast in flight, not yet confirmed landed or cleared. It displays nothing: it is the
 /// bookkeeping the landing side consumes, dropped by a fizzle, an interrupt, a fade of the same
 /// spell, or the landing window elapsing with no confirmation.
+#[derive(serde::Serialize, serde::Deserialize)]
 pub struct Pending {
     pub key: String,
     pub began_ts: i64,

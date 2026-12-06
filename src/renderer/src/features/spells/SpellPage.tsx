@@ -23,7 +23,7 @@
 // through the same `SpellTooltip` every other surface uses rather than as plain text: one
 // affordance, one card, one destination, everywhere.
 
-import { type JSX } from 'react'
+import { type JSX, useState } from 'react'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { Box, Button, Chip, Divider, Stack, Typography } from '@mui/material'
 import type { ClassAbbr } from '@shared/classCombo'
@@ -40,6 +40,7 @@ import {
 import type { AppRouting, NavBack } from '../../appRouting'
 import type { View } from '../../appViews'
 import { SpellCardBody, SpellTooltip, useSpellDetail } from '../../lib/SpellCard'
+import { useRestored, useViewPart } from '../../lib/useViewHistory'
 import { useBackTarget } from '../../appBack'
 // SECTIONS 5 TO 7 (docs/plans/spell-upgrades-and-loadout.md §4.4), in their own files because this
 // one is at the 400-code-line factoring ceiling and because they are a different subject: the three
@@ -348,11 +349,18 @@ export function SpellDrill({
   viewKey: string
   routing: AppRouting
 }): JSX.Element | null {
-  if (view !== 'spell' || routing.spellName === null) return null
+  // THE SPELL RIDES THE HISTORY ENTRY (lib/viewHistory.ts): a link out of a spell page keeps the
+  // spell it showed, so Back or Forward to it shows THAT spell even after a later link asked the
+  // router's slot for another. Only until the next spell link here (the nonce moves).
+  const restored = useRestored<string>('spell', 'name')
+  const [mountNonce] = useState(routing.spellNonce)
+  const name = restored !== undefined && routing.spellNonce === mountNonce ? restored : routing.spellName
+  useViewPart('spell', 'name', () => name ?? undefined)
+  if (view !== 'spell' || name === null) return null
   return (
     <SpellPage
-      key={`${viewKey}#${routing.spellName}`}
-      name={routing.spellName}
+      key={`${viewKey}#${name}`}
+      name={name}
       nav={routing.nav}
       onClose={() => {
         routing.clearSpellFocus()

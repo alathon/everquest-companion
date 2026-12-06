@@ -28,39 +28,43 @@ const CAPACITY: usize = 64;
 const PAIR_CAPACITY: usize = 256;
 
 /// One (spell, blocker) over the whole log, counted. Names as the log printed them first.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BlockedPair {
     pub spell: String,
     pub blocked_by: String,
     pub count: i64,
     pub last_ts: i64,
-    #[serde(skip)]
+    #[serde(skip_serializing_if = "crate::persist::output_only", default)]
     key: String,
 }
 
 /// One (what happened, spell, blocker, target), counted.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ConflictRow {
     /// `blocked` (did not take hold) or `overwritten`.
-    pub kind: &'static str,
+    #[serde(with = "crate::persist::static_str")]
+    pub kind: crate::persist::Static,
     pub spell: String,
     /// What the game named as the blocker; absent when the line names none.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub blocked_by: Option<String>,
     /// Who the spell was cast on; absent when it was you.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target: Option<String>,
     pub count: i64,
     pub first_ts: i64,
     pub last_ts: i64,
-    #[serde(skip)]
+    #[serde(skip_serializing_if = "crate::persist::output_only", default)]
     key: String,
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
 pub struct BuffConflictsModule {
+    #[serde(with = "crate::persist::regex")]
     overwritten: Regex,
+    #[serde(with = "crate::persist::regex")]
     blocked: Regex,
     /// Most recently seen first.
     rows: Vec<ConflictRow>,
@@ -166,6 +170,8 @@ impl BuffConflictsModule {
 }
 
 impl EqModule for BuffConflictsModule {
+    crate::persist_state!(keep: [], shared: []);
+
     fn id(&self) -> &'static str {
         "buffConflicts"
     }

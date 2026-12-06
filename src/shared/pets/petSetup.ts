@@ -5,7 +5,7 @@
 
 import type { ClassAbbr, ComboSnap } from '../classCombo'
 import type { PetGearRead } from '../characterTypes'
-import { MAX_PETS, PET_FAMILIES, petBaseHit, petDualWield, petFamily, petLevelOf, petRankOf, petTierAt, type PetFamily, type PetFamilyId, type PetTier } from './petFacts'
+import { MAX_PETS, PET_CLEAVE_PER_SWING, PET_FAMILIES, petBaseHit, petCleave, petDualWield, petFamily, petLevelOf, petRankOf, petTierAt, type PetFamily, type PetFamilyId, type PetTier } from './petFacts'
 import type { PetScoreContext } from './petScore'
 import type { PetWearRule } from './petPlan'
 
@@ -81,7 +81,8 @@ export function petSetup(ids: readonly PetFamilyId[], mine: readonly ClassAbbr[]
   const n = Math.max(1, pets.length)
   const ctx: PetScoreContext = {
     baseHit: pets.reduce((a, p) => a + petBaseHit(p.tier, p.rank), 0) / n,
-    dw: pets.reduce((a, p) => a + petDualWield(p.family, p.tier, p.level), 0) / n
+    dw: pets.reduce((a, p) => a + petDualWield(p.family, p.tier, p.level), 0) / n,
+    cleave: pets.length ? pets.reduce((a, p) => a + petCleave(p.level), 0) / n : PET_CLEAVE_PER_SWING
   }
   const petLevel = pets.length ? Math.min(...pets.map((p) => p.level)) : null
   // No pet picked yet: every summoned pet is a Warrior (the guide), so WAR gear still lists.

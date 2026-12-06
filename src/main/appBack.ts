@@ -16,9 +16,11 @@
 //     window under the CURSOR, which need not be the focused one — so the guard is stated rather
 //     than inferred: unless this window has focus, the press was not for us and we drop it. In
 //     EverQuest, mouse4 keeps meaning whatever the player bound it to, and this app is silent.
-//   * NO FORWARD. `browser-forward` is not handled, because the app has no forward stack to walk:
-//     the navigation model is an origin STACK that Back CONSUMES (navOrigin.ts). A button that
-//     did nothing would be worse than a button that is not wired.
+//   * FORWARD, SINCE 2026-12-05 (owner: "It should remember when i go back where i came from";
+//     requirements/back-navigation.md). It was left unwired while Back only consumed the origin
+//     stack and there was nothing ahead to walk. A Back now leaves its entry on a trail ahead
+//     (navOrigin.ts), so `browser-forward` is forwarded the same way, as its own message, under the
+//     same window and focus guards.
 //
 // The main process deliberately does not decide what "back" MEANS. It knows a button was pressed
 // in its window; the renderer owns the answer (src/renderer/src/appBack.tsx), because the thing to
@@ -40,13 +42,21 @@ import type { BrowserWindow } from 'electron'
  */
 const BACK_COMMANDS = new Set(['browser-backward'])
 
-/** Is this app-command the Back button? Pure, so `tests/appBackCommand.test.mts` can pin the list. */
+/** Is this app-command the Back button? Pure, so `tests/mouseBack.test.mts` can pin the list. */
 export function isBackCommand(command: string): boolean {
   return BACK_COMMANDS.has(command)
 }
 
+/** `browser-forward`: the mouse's forward button. A closed list too. */
+const FORWARD_COMMANDS = new Set(['browser-forward'])
+
+/** Is this app-command the Forward button? */
+export function isForwardCommand(command: string): boolean {
+  return FORWARD_COMMANDS.has(command)
+}
+
 /**
- * Wire one window's Back button to its renderer. Called once, from `createMainWindow` — the
+ * Wire one window's Back and Forward buttons to its renderer. Called once, from `createMainWindow` — the
  * overlays are deliberately NOT wired: they are accessory heads-up displays with no navigation of
  * their own, and a press over one must not steer the tab the user is reading behind it.
  *
@@ -55,17 +65,19 @@ export function isBackCommand(command: string): boolean {
  *
  * E2E never shows — and therefore never focuses — a window (src/main/e2e.ts is the whole test
  * mode), so the focus guard is skipped there, exactly as the deep-link handler skips its raise.
- * The command still has to be `browser-backward` and still has to arrive on this window.
+ * The command still has to be `browser-backward` (or `browser-forward`) and still has to arrive on
+ * this window.
  */
 export function installBackButton(win: BrowserWindow): void {
   win.on('app-command', (_event, command) => {
-    if (!isBackCommand(command)) return
+    const channel = isBackCommand(command) ? IPC.onAppBack : isForwardCommand(command) ? IPC.onAppForward : null
+    if (channel === null) return
     // DESTROYED FIRST: every other question here is a method call on the window, and calling one
     // on a destroyed BrowserWindow throws — which in the main process is an uncaught exception,
     // not a missed keystroke. The listener outlives nothing here today, but this is the same
     // guard every `getMainWindow()` caller in windows.ts already keeps.
     if (win.isDestroyed()) return
     if (!E2E && !win.isFocused()) return
-    win.webContents.send(IPC.onAppBack)
+    win.webContents.send(channel)
   })
 }

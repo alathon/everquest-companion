@@ -52,6 +52,7 @@ import { plannedWishes } from './wishSeed'
 import { wishFromHit } from './wishSearch'
 import { useWishlist } from './useWishlist'
 import { EraWarning } from '../../components/EraWarning'
+import { ClearFilters } from '../../lib/ClearFilters'
 
 /** The empty state. It names what the tab is FOR, not what it is missing. */
 function NoWishes({ searching }: { searching: boolean }): JSX.Element {
@@ -196,7 +197,7 @@ export default function WishlistView({ onOpenLoot, onOpenMob, onOpenMapZone }: W
   // the rule, and a wish-list search is the clearest case for it: the list is one you WROTE, so
   // "where is that helm on here" is a question you finish, not a lens you keep.
   const [eraOnly, setEraOnly] = useEraOnly()
-  const [text, setText] = useRememberedSearch('eq.wishlist.search')
+  const [text, setText] = useRememberedSearch('eq.wishlist.search', 'wishlist')
 
   const index: WishIndices = useMemo(
     () => ({ donors: indexDonors(donorsState.donors), gear: indexGear(gearState.rows) }),
@@ -252,6 +253,7 @@ export default function WishlistView({ onOpenLoot, onOpenMob, onOpenMapZone }: W
           onChange={(e) => setText(e.target.value)}
           sx={{ minWidth: 180, flexShrink: 1 }}
         />
+        <ClearFilters view="wishlist" />
         <Box sx={{ flexGrow: 1, minWidth: 8 }} />
         {/* The WHOLE list's length, dismissals and fulfilled rows included — the one number on the
             tab that a Clear must not change, because a dismissal is not a deletion. */}

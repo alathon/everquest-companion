@@ -26,6 +26,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | --- | --- | --- |
 | alt-advancement.md | Alt. Advancement tab | `aa` |
 | auto-update-toggle.md | "Update automatically" switch in Preferences | `preferences` |
+| back-navigation.md | Back and Forward across tabs (mouse buttons, Alt+Left / Alt+Right): each tab put back as it was left; searches and filters kept by every door, with one Clear filters button | - (shell: `appRouting.ts`, `navOrigin.ts`, `lib/viewHistory.ts`) |
 | bazaar-tab.md | Bazaar tab and watchlist | `bazaar` |
 | bis-sheet.md | Best in slot tab (tier board) | `gear` (Bis*.tsx) |
 | buff-conflicts.md | Buffs tab: conflicting buffs | `buffs` |
@@ -34,6 +35,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | catch_all.md | Early mixed asks (installer prompt, scraper fixes, lag sweeps) | - |
 | coin-and-deaths.md | Leveling range stats: coin and deaths | `leveling` |
 | collections.md | Collections tab (built from the client's files; in-collection marks wait on 2026-12-08) | `collections` |
+| code-signing.md | Signing the installer and what it ships (Azure Artifact Signing; the release workflow signs once the owner's secrets exist) | - (build, `.github/workflows/community-release.yml`) |
 | colorblind-mode.md | Colorblind-friendly colours: the Preferences > Appearance switch, the good / bad palette swap | `preferences`, - (`theme`, `shared/goodBad.ts`) |
 | pets.md | Pets tab (Pet Den): pet gear from your own storage, `/pet inventory check` | `pets` |
 | combat-procs.md | Proc counting on the Combat tab (procs list, PPM) | `combat` |
@@ -43,6 +45,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | deps-refresh.md | Dependency updates | - |
 | drop-db-submit.md | Sending drops to the drop database | `mobs` (and `src/main/dropObs`) |
 | dungeon-crawl-kills.md | Dungeon Crawl kill tracker: kills out of the count needed, guards counted, NPC pets not | - (engine `crawl_kills.rs`, `shared/crawlKills.ts`), `overlays`, `overview` |
+| engine-checkpoint.md | The engine resumes the log read from a saved fold state instead of reading the whole log at launch | - (engine `fold/src/checkpoint.rs`, `persist.rs`) |
 | exaltation-clarity.md | Socket and exaltation rows | `character` |
 | expansions-era.md | Expansions the player chooses; the era | `unlocks`, `preferences` |
 | faction-tab.md | Faction tab | `factions` |

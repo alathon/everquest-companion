@@ -58,7 +58,7 @@ pub struct SourceRef {
 
 /// `shared/combat.ts SourceKind`. An enum because exactly one transition between two kinds is legal
 /// (`Other` → `Member`, see `reid`); every other kind is constant for a given row id.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum SourceKind {
     You,
     Pet,
@@ -140,7 +140,7 @@ pub struct MissFold<'a> {
     pub ts: i64,
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct SkillStat {
     pub name: String,
     /// `lane_canon_key(name)`, fixed with the name: the key every proc-lane join compares against,
@@ -177,7 +177,7 @@ fn accrue_min(prev: i64, amount: i64) -> i64 {
 
 /// Per-category rollup within a source (drill-down level 2). Holds the category total plus its own
 /// per-skill breakdown (level 3).
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct CategoryStat {
     pub category: String,
     pub total: i64,
@@ -197,7 +197,7 @@ pub struct CategoryStat {
 ///
 /// `total` is an index, not a second accumulation — `add_to_source` already booked the amount into
 /// the source, the category and the lane. Avoided swings carry no amount and contribute 0.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ModifierTally {
     pub name: String,
     /// Annotated swings/casts — landed AND avoided.
@@ -215,7 +215,7 @@ pub struct ModifierTally {
 /// `n + 1` moves that bucket from `hist[n - 1]` to `hist[n]`, which is exactly the recount
 /// (`finalize_rounds` is pinned to it by a test). `HashMap` and not `JsMap` because nothing here
 /// publishes an order.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct RoundsAccum {
     bucket: HashMap<String, HashMap<i64, i64>>,
     /// `hist[k - 1]` = buckets holding exactly `k` hits. Its length is the largest bucket, which
@@ -277,7 +277,7 @@ pub fn finalize_rounds(r: &RoundsAccum) -> Vec<i64> {
     r.hist.clone()
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SourceStat {
     pub name: String,
     pub kind: SourceKind,
@@ -326,7 +326,7 @@ pub fn new_source(name: &str, kind: SourceKind) -> SourceStat {
 }
 
 /// A damage total booked against a named entity — the `targets`, `enemy_heal` and `inc_heal` shape.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct NamedTotal {
     pub name: String,
     pub amount: i64,
@@ -337,7 +337,7 @@ pub struct NamedTotal {
 /// The per-segment aggregate. Keyed by instance id (or `you` / `pet:<instanceId>` / `member:<key>` /
 /// `allypet:<charmer>:<pet>`); `name` holds the display spelling, refreshed on every arrival because
 /// the log's latest spelling wins.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct Agg {
     pub out: JsMap<SourceStat>,
     pub inc: JsMap<SourceStat>,

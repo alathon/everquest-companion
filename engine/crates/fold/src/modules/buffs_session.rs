@@ -32,7 +32,7 @@ use crate::event::{Event, Kind};
 use crate::modules::buffs_shapes::SESSION_GAP_MS;
 use crate::session::{in_world_evidence, OFFLINE_GAP_MIN_MS};
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct SessionFrame {
     /// ts of the newest primary event folded so far (0 before the first).
     last_event_ts: i64,

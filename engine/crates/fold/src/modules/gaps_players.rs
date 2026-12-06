@@ -106,7 +106,7 @@ pub fn caught_of(text: &str) -> Option<&str> {
     (!item.is_empty() && !item.starts_with("something")).then_some(item)
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct Players {
     /// Lower-cased names a line showed to be players.
     known: HashSet<String>,

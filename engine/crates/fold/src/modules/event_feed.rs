@@ -87,12 +87,12 @@ pub fn difficulty_short(difficulty: &str) -> Option<&'static str> {
 
 /// The consider context of a `con` row, carried structurally so the overlay draws the faction rung
 /// rather than re-deriving it from prose.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 pub struct FeedConsider {
     /// The faction rung the con line printed.
     pub faction: String,
     /// The level it stated, when it stated one.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub level: Option<i64>,
     /// The rare infix was on the line.
     pub rare: bool,
@@ -102,24 +102,25 @@ pub struct FeedConsider {
 
 /// One row of the feed. Every optional field is `skip_serializing_if` because the published shape
 /// came through `JSON.stringify`, which drops an `undefined`.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 pub struct FeedEvent {
     /// `f1`, `f2`, … — monotonic per session, the React key and the dedupe handle.
     pub id: String,
     /// Which of the feed's four kinds this is.
-    pub kind: &'static str,
+    #[serde(with = "crate::persist::static_str")]
+    pub kind: crate::persist::Static,
     /// When, on the log's own clock.
     pub ts: i64,
     /// The line the overlay draws.
     pub title: String,
     /// The second line, when there is one.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
     /// The wiki page this row deep-links to.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub page: Option<String>,
     /// The consider context, on a `con` row.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub con: Option<FeedConsider>,
     /// The screenshot marks: missing (and on a con, "may be a player"), or no picture
     /// (`gaps_marks.rs`).
@@ -127,7 +128,7 @@ pub struct FeedEvent {
     pub marks: FeedMarks,
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct EventFeedModule {
     /// Newest last (the UI reverses it). Never grows on a historical fold — see the header.
     ring: Vec<FeedEvent>,
@@ -137,11 +138,14 @@ pub struct EventFeedModule {
     /// [`CONSIDER_FEED_DEDUPE_MS`].
     last_con: HashMap<String, i64>,
     /// `deps.lookupItem`, or `None` in every construction but the production one.
+    #[serde(skip)]
     knowledge: Option<Arc<dyn Knowledge>>,
     /// The Gaps module's answer for each con: a con is marked exactly when the tab has a Mobs row
     /// for it (owner, 2026-10-23: "shouldn't they agree logically?"). See `gaps_marks.rs`.
+    #[serde(skip)]
     con_marks: ConMarks,
     /// The Gaps tab's item test, so a KEEP mark agrees with its Items rows.
+    #[serde(skip)]
     items: crate::modules::gaps_keys::ItemIndex,
     /// The announce cursor — see [`crate::announce`]. Every path into the ring goes through
     /// `append`, so that one function is the whole announce surface.
@@ -313,6 +317,8 @@ fn is_notable(record: &Value) -> bool {
 }
 
 impl EqModule for EventFeedModule {
+    crate::persist_state!(keep: [knowledge, con_marks, items], shared: []);
+
     fn id(&self) -> &'static str {
         "eventFeed"
     }

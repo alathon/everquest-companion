@@ -9,7 +9,7 @@ use crate::jsmap::JsMap;
 use crate::modules::buffs_shapes::{Disposition, SELF_KEY};
 use eqlog::names::id_key;
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct PetEntities {
     pub charmed_key: Option<String>,
     pub charmed_display: Option<String>,

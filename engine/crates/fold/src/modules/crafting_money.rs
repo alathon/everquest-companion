@@ -17,7 +17,7 @@ use crate::message_overlay::message_text_of;
 use serde::Serialize;
 
 /// One item bought from a merchant.
-#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BoughtRow {
     pub item: String,
@@ -30,13 +30,13 @@ pub struct BoughtRow {
     pub last_copper: i64,
     pub merchant: String,
     /// The zone the player was in, when the log had stated one.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zone: Option<String>,
     pub ts: i64,
 }
 
 /// One item sold to a merchant.
-#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SoldRow {
     pub item: String,
@@ -52,14 +52,14 @@ pub struct SoldRow {
 /// One merchant's newest buy or sell line. An item row keeps only its newest merchant, so a
 /// merchant traded with earlier would lose its time there; the Zone & loot overlay's Interaction
 /// sort reads this instead.
-#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, serde::Deserialize)]
 pub struct MerchantRow {
     pub merchant: String,
     pub ts: i64,
 }
 
 /// One item's depot stock, as the newest draw stated it.
-#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DepotRow {
     pub item: String,
@@ -89,7 +89,7 @@ fn sale_copper(text: &str) -> Option<i64> {
     coin_of(clause).map(|(_, copper)| copper)
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct Money {
     bought: Rows<BoughtRow>,
     sold: Rows<SoldRow>,
