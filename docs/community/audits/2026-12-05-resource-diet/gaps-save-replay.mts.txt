@@ -1,0 +1,171 @@
+// KEPT AS TEXT (gaps-save-diet-1205): copy to the repo root as a .mts and run with Node 24:
+// node --import tsx <file> <dump dir from gaps-save-replay.rs> <scratch work dir>
+// SCRATCH (gaps-save-diet-1205): main's Gaps save replayed over the engine's real states, dumped at
+// every ten-minute mark of play by engine/crates/knowledge/tests/gaps_save_replay.rs.
+// node --import tsx tmp-gaps-replay.mts <dumpDir> <workDir> [old|new|both]
+import { mkdirSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { performance } from 'node:perf_hooks'
+import { GAP_SOURCE_MODULES, SAVED_GAPS_VERSION, SAVED_ROWS, parseSavedGaps, type SavedGaps } from './src/shared/gapsAllCharacters'
+import { withKillFactionSamples } from './src/shared/gapKillFactionSamples'
+import { nodeSavedFileIo, readSavedGapsFile, savedGapsWriter, type SavedFileIo } from './src/main/gapsSavedFile'
+import { writeFileDurableAsync } from './src/main/telemetry/durableWrite'
+import { journalPath } from './src/main/dataServer/stateJournal'
+
+const [dumpDir, workDir, which = 'both'] = process.argv.slice(2)
+const LOG = { headBytes: 65536, headSha256: 'a63fa7385665c6f5eb716d324f0af462ddd63b1172c96bd8c320a58550ff3842', firstStamp: '2026-11-20 20:25:03' }
+const ID = 'drywrought_oggok'
+
+interface Dump {
+  ts: number
+  gaps: { seq: number; state: unknown }
+  loot: { seq: number; state: unknown }
+  kills: { seq: number; state: unknown }
+  killFactionSamples: { seq: number; state: unknown } | null
+}
+
+let dumpNo = 0
+function savedOf(d: Dump): SavedGaps {
+  const seq = ++dumpNo
+  const gaps = withKillFactionSamples(d.gaps.state, d.killFactionSamples?.state ?? null)
+  return {
+    v: SAVED_GAPS_VERSION,
+    character: ID,
+    name: 'Drywrought',
+    server: 'oggok',
+    savedAt: new Date(d.ts).toISOString(),
+    log: LOG,
+    modules: { gaps: { seq, state: gaps }, loot: { seq, state: d.loot.state }, kills: { seq, state: d.kills.state } },
+    rows: SAVED_ROWS
+  }
+}
+
+const files = readdirSync(dumpDir).filter((f) => f.endsWith('.json')).sort()
+const dumps = files.map((f) => join(dumpDir, f))
+const first = JSON.parse(readFileSync(dumps[0], 'utf8')) as Dump
+const last = JSON.parse(readFileSync(dumps[dumps.length - 1], 'utf8')) as Dump
+const hours = (last.ts - first.ts) / 3_600_000
+console.log(`${dumps.length} dumps, log time ${hours.toFixed(2)} h (${new Date(first.ts).toISOString()} .. ${new Date(last.ts).toISOString()})`)
+
+const pct = (xs: number[], p: number): number => {
+  const s = [...xs].sort((a, b) => a - b)
+  return s[Math.min(s.length - 1, Math.floor((p / 100) * s.length))]
+}
+const mb = (b: number): string => (b / 1e6).toFixed(2)
+
+async function run(mode: 'old' | 'new'): Promise<void> {
+  const dir = join(workDir, mode)
+  rmSync(dir, { recursive: true, force: true })
+  mkdirSync(dir, { recursive: true })
+  let bytes = 0
+  let saves = 0
+  let wholes = 0
+  const cpu: number[] = []
+  const wall: number[] = []
+  const lineBytes: number[] = []
+  const counting: SavedFileIo = {
+    ...nodeSavedFileIo,
+    writeWhole: async (d, p, t) => {
+      bytes += Buffer.byteLength(t)
+      if (!p.endsWith('.journal')) wholes++
+      await nodeSavedFileIo.writeWhole(d, p, t)
+    },
+    append: async (p, t) => {
+      bytes += Buffer.byteLength(t)
+      lineBytes.push(Buffer.byteLength(t))
+      await nodeSavedFileIo.append(p, t)
+    }
+  }
+  // CPU alone: the same writer over a disk that takes no time (the main-thread part of a save).
+  const mem = new Map<string, number>()
+  const bump = (p: string): Promise<void> => {
+    mem.set(p, (mem.get(p) ?? 0) + 1)
+    return Promise.resolve()
+  }
+  const cpuOnly: SavedFileIo = {
+    writeWhole: (_d, p) => bump(p),
+    append: (p) => bump(p),
+    remove: (p) => {
+      mem.delete(p)
+      return Promise.resolve()
+    },
+    mark: (p) => Promise.resolve(mem.has(p) ? String(mem.get(p)) : null)
+  }
+  const share = Number(process.env.SHARE ?? 0.5)
+  const writer = savedGapsWriter(dir, counting, share)
+  let lastSeqs = ''
+  let checked = 0
+  for (const path of dumps) {
+    const d = JSON.parse(readFileSync(path, 'utf8')) as Dump
+    const saved = savedOf(d)
+    const seqs = GAP_SOURCE_MODULES.map((m) => saved.modules[m].seq).join(',')
+    if (seqs === lastSeqs) continue
+    lastSeqs = seqs
+    saves++
+    const file = join(dir, `${ID}.json`)
+    if (mode === 'old') {
+      const t0 = performance.now()
+      const text = JSON.stringify(saved)
+      cpu.push(performance.now() - t0)
+      const w0 = performance.now()
+      await writeFileDurableAsync(dir, file, text)
+      wall.push(performance.now() - w0)
+      bytes += Buffer.byteLength(text)
+      wholes++
+    } else {
+      const w0 = performance.now()
+      await writer.write(saved)
+      wall.push(performance.now() - w0)
+      // The read back must be the save, byte for byte.
+      const back = await readSavedGapsFile(file)
+      if (JSON.stringify(back) !== JSON.stringify(saved)) throw new Error(`read back differs at ${path}`)
+      checked++
+    }
+  }
+  if (mode === 'new') {
+    // CPU of the same sequence with no disk at all.
+    const w = savedGapsWriter(dir, cpuOnly, share)
+    lastSeqs = ''
+    for (const path of dumps) {
+      const saved = savedOf(JSON.parse(readFileSync(path, 'utf8')) as Dump)
+      const seqs = GAP_SOURCE_MODULES.map((m) => saved.modules[m].seq).join(',')
+      if (seqs === lastSeqs) continue
+      lastSeqs = seqs
+      const t0 = performance.now()
+      await w.write(saved)
+      cpu.push(performance.now() - t0)
+    }
+  }
+  const file = join(dir, `${ID}.json`)
+  const jl = (() => {
+    try {
+      return statSync(journalPath(file)).size
+    } catch {
+      return 0
+    }
+  })()
+  console.log(`${mode}: saves ${saves}, whole writes ${wholes}, written ${mb(bytes)} MB = ${(bytes / 1e6 / hours).toFixed(2)} MB/h of log time; file ${mb(statSync(file).size)} MB, journal ${mb(jl)} MB${checked ? `; ${checked} read-backs equal` : ''}`)
+  console.log(`  cpu per save ms p50 ${pct(cpu, 50).toFixed(1)} p90 ${pct(cpu, 90).toFixed(1)} max ${Math.max(...cpu).toFixed(1)} sum ${cpu.reduce((a, b) => a + b, 0).toFixed(0)}`)
+  console.log(`  wall per save ms p50 ${pct(wall, 50).toFixed(1)} p90 ${pct(wall, 90).toFixed(1)} max ${Math.max(...wall).toFixed(1)}`)
+  console.log(`  journal bytes written ${mb(lineBytes.reduce((a, b) => a + b, 0))} MB in ${lineBytes.length} appends`)
+  if (lineBytes.length) console.log(`  record bytes p50 ${pct(lineBytes, 50)} p90 ${pct(lineBytes, 90)} max ${Math.max(...lineBytes)}`)
+}
+
+// Read time: today's reader (parse) against the new one (journal first, parse, replay), on the files left.
+async function readTimes(): Promise<void> {
+  for (const mode of ['old', 'new']) {
+    const file = join(workDir, mode, `${ID}.json`)
+    const t: number[] = []
+    for (let i = 0; i < 15; i++) {
+      const t0 = performance.now()
+      const s = mode === 'old' ? parseSavedGaps(JSON.parse(readFileSync(file, 'utf8'))) : await readSavedGapsFile(file)
+      t.push(performance.now() - t0)
+      if (s === null) throw new Error('unreadable')
+    }
+    console.log(`read ${mode}: p50 ${pct(t, 50).toFixed(1)} ms min ${Math.min(...t).toFixed(1)} max ${Math.max(...t).toFixed(1)}`)
+  }
+}
+
+if (which === 'old' || which === 'both') await run('old')
+if (which === 'new' || which === 'both') await run('new')
+if (which === 'both') await readTimes()

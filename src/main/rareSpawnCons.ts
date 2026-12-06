@@ -2,17 +2,19 @@
 // (shared/zoneLootRare.ts). A rare spawn is a fact of the world, not of one character: any
 // character's marked con counts. Read from the Gaps snapshots main already saves for each character
 // (gapsCharacters.ts, every ten minutes and on a switch), so the engine is not asked for its 2 MB
-// Gaps state on every zone line. Each file is parsed again only when its time stamp moves. The live
-// cons since the last save come from the overlay's own consider list.
+// Gaps state on every zone line. Each is read again, through its journal (gapsSavedFile.ts), only
+// when the file's or the journal's size or time stamp moves. The live cons since the last save come
+// from the overlay's own consider list.
 //
 // No electron import: the folder is handed in (a test drives it).
 
-import { readFile, readdir, stat } from 'node:fs/promises'
+import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parseSavedGaps } from '../shared/gapsAllCharacters'
 import type { ConRow } from '../shared/planner/namedVerdict'
+import { readSavedGapsFile, savedGapsMark } from './gapsSavedFile'
 
-const memo = new Map<string, { mtimeMs: number; rows: ConRow[] }>()
+const memo = new Map<string, { mark: string; rows: ConRow[] }>()
 
 /** The marked rows of a saved character's Gaps snapshot; [] for anything else. */
 export function rareConsOfSaved(raw: unknown): ConRow[] {
@@ -41,10 +43,11 @@ export async function savedRareCons(dir: string): Promise<ConRow[]> {
   for (const name of names) {
     const path = join(dir, name)
     try {
-      const { mtimeMs } = await stat(path)
+      const mark = await savedGapsMark(path)
+      if (mark === null) continue
       let hit = memo.get(path)
-      if (hit?.mtimeMs !== mtimeMs) {
-        hit = { mtimeMs, rows: rareConsOfSaved(JSON.parse(await readFile(path, 'utf8'))) }
+      if (hit?.mark !== mark) {
+        hit = { mark, rows: rareConsOfSaved(await readSavedGapsFile(path)) }
         memo.set(path, hit)
       }
       out.push(...hit.rows)

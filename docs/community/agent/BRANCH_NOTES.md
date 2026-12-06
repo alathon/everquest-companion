@@ -1511,8 +1511,9 @@ Traps
     row's zone); the Zone & loot overlay (`shared/zoneLootRare.ts withRareSpawns`: a marked mob in this zone
     goes to Rare / Named with a `rare` tag; Raid stays Raid; a placeholder conned rare loses its PH).
   - THE OVERLAY'S FEEDS: main's `zoneLoot:pack` joins every character's saved Gaps snapshot's marked cons
-    (`main/rareSpawnCons.ts savedRareCons(gapsCharacters.savedDir())`, re-parsed per file only when its
-    mtime moves) so no 2 MB engine Gaps fetch runs per zone line; the overlay adds the live consider
+    (`main/rareSpawnCons.ts savedRareCons(gapsCharacters.savedDir())`, read through its journal and
+    re-read per file only when the file's or the journal's size or mtime moves: `gapsSavedFile.ts
+    savedGapsMark`) so no 2 MB engine Gaps fetch runs per zone line; the overlay adds the live consider
     list's marked rows (`ringRareCons`). Saved files from before `mobCons` was served hold none: the next
     save (ten minutes, or a switch) fills it. Archive segments made before 2026-11-28 hold no `mobCons`.
   - NOT BUILT: main's gear index (`gearSupply.ts committedSupplyContext`) is committed data only and kept for
@@ -6166,6 +6167,8 @@ what a later change must know. Each fix has a unit test that failed before it.
   not join and names it `unreadable`; a folder that cannot be listed still rejects the whole read,
   and the tab says so.
 - Gaps saves: one attempt is `main/gapsCharacterSave.ts gapsSaver`, electron-free and unit tested.
+  What it writes (whole at an attach's first save, then a journal of what changed) is
+  `main/gapsSavedFile.ts`: section "Gaps save: only what changed" below.
   `takeMoved` is taken first and `restoreMoved` puts it back when the attempt did not land. Do not
   move `takeMoved` after the write: cursors that move during the save would be lost.
 - OPEN: no save on a character switch or on quit, and both timers count from launch. Another
@@ -7187,6 +7190,64 @@ performance or functionality loss".
 - **Fold touched, additively:** `ResistModule::ledger()`, `BuffsModule::with_overlay_miner`,
   `OverlayMining::miner`, `MessageOverlayMiner::bucket_keys/bucket_messages` and `MessageView`
   (`register()` now builds each message through `MessageView::counts`). No serialization changed.
+
+## Gaps save: only what changed (2026-12-05, branch `gaps-save-diet-1205`; audits/2026-12-05-resource-diet.md C4)
+
+Owner, 2026-12-05: "if we can reduce things do it, but again, we don't want to lose efficiency or
+performance". Every-30-minutes was turned down: it delays a rare con reaching the Zone & loot overlay.
+
+- **What changed.** `gaps-characters/<id>.json` keeps its format (`SavedGaps`). The attach's first
+  save writes it whole, as before (durable: temp, fsync, rename). Every later save, timer, switch or
+  quit, appends one record of what changed to `<id>.json.journal` (`main/gapsSavedFile.ts`). The
+  journal is folded in once it would pass half the file (`JOURNAL_SHARE`, the engine's rule) and at
+  that character's next attach. Nothing is folded in at launch. Cadence, the switch and quit saves,
+  and the moved-flags logic in `gapsCharacterSave.ts` are unchanged.
+- **The patch** (`shared/statePatch.ts`, pure): a state is cut into items two levels down (the loot
+  list's entries; for `gaps`, each key's array elements; `kills.mobs` entries). A record lists each
+  module's new list as runs of old items plus the new or changed ones. A changed item of 2 KB or more
+  (a quest thread with its steps) is patched against the old item it replaces, tried against up to 8
+  candidates because threads reorder by end time. The writer compares JSON texts it keeps from the
+  last save, never values, so a patch rebuilds the exact text, key order included.
+- **The journal format is the engine's** (`dataServer/stateJournal.ts`): `frameLine`, `journalHeader`
+  and `replayLines` are shared, and the engine reader is `replayLines` plus its own record check.
+  The header names the file's `fingerprint`. A stale journal is ignored. A cut or damaged line, or a
+  record that does not fit, ends the replay with every record before it standing.
+- **Crash safety.** A whole write removes the journal after the rename. A journal still there afterwards
+  throws, so the next save is whole again and never appends to a stale journal. A fresh journal is
+  header + first record in one durable write. Later records are an append with fsync. Before each
+  append the writer checks both files' `size:mtime` against what it left. A mismatch, a failed append
+  or any other failure means the next save is whole. Writes are queued one at a time, so a dropped
+  `leaving` attempt still in flight cannot interleave with the next save.
+- **Readers read the journal BEFORE the file** (`readSavedGapsFile`; the engine trap in "Engine state
+  files" above): `gapsCharacters.ts readSaved` (All characters) and `rareSpawnCons.ts` (Zone & loot
+  rare cons, memo keyed on both files: `savedGapsMark`). `readSaved` no longer reads the attached
+  character's own file (its answer never used it). The folder mark skips every file starting
+  `<attached>.json` (the file, its journal, a temp file).
+- **Measured** on the owner's data. Harness sources kept as text in
+  `audits/2026-12-05-resource-diet/gaps-save-*.txt`. Setup: the engine's real `gaps` (with kill-faction
+  proofs), `loot` and `kills` at every ten-minute mark with play over the last 30 MB of the 99 MB log,
+  114 saves (about 19 h of play), replayed through the old and the new save:
+  - Written: before, 114 whole writes, 201 MB, about 10.6 MB per hour of play. After, 3 whole writes
+    (first save plus 2 fold-ins) and 108 records (p50 15 KB, p90 42 KB): 7.3 MB, about 0.4 MB per
+    hour (-96%).
+  - Per launch: unchanged, one whole write (about 2.1 MB) at the first save.
+  - Correctness: all 114 read-backs byte-equal to the save.
+  - Main-thread CPU per save (text encoding included; interleaved, 3 rounds): p50 5.9-7.9 ms to
+    6.7-8.6, p90 8.4-10.8 to 10.1-12.2 (about +1 ms once per ten minutes).
+  - Reading one saved character (1.66 MB file): 6.5 ms before. After: the same with no journal,
+    14 ms at a quarter, 18 ms at half the file (the fold-in point, the worst case). The rare-cons
+    reader re-reads the attached character once after each save, as before. The All characters read
+    skips it (-6.5 ms per re-key).
+  - Memory: main holds the last save's item texts for the attached character (about 2-3 MB).
+- **TRAPS.** `savedText` must stay `JSON.stringify(saved)` byte for byte, with the key order of
+  `gapsCharacterSave.ts` (`v, character, name, server, savedAt, log, modules, rows`). The fingerprint
+  in a fresh journal's header is of that text (`tests/gapsSavedFile.test.mts` pins it). A new field
+  on `SavedGaps` that a record does not carry must go in `headOf` (a change makes the save whole) or
+  in the record. A reader that parses `<id>.json` alone misses the journal: use `readSavedGapsFile`.
+  Do not change `JOURNAL_VERSION`, the framing or the header without both journals' readers.
+- **Older builds** read the file alone. After a downgrade, another character shows as of its attach's
+  first save until it is attached again. An older build's whole write makes our journal stale. No
+  migration.
 
 ## Engine-to-screen pipe (2026-12-03, branch `eff-pipe-1203`; audits/2026-12-03-efficiency-review.md)
 
