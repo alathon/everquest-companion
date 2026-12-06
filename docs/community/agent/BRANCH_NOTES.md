@@ -2192,13 +2192,15 @@ Laws
   held plain item still does not cover the step under it (a trade). A TRIGGER KILL (`questKillTriggers`: the node's
   `spawns`, questSpawn.ts's parser; the pack has no other trigger mark and no kill step saying it triggers or updates
   anything else) takes it only when EVERY drop after it is one the graph ties to an NPC it spawns (the drop node's
-  `from`, `questSameNpc`): the spawned NPC died, so the kill happened (coordinator's call 2026-12-05); the panel says
+  `from`, `questSameNpc`), ONE of each held (or the drop used) whatever the graph's need (the spawned NPC died, so the
+  kill happened; coordinator's call 2026-12-05, twice); the panel says
   "Done: you have Damaged Goblin Crown, which drops from A Spirit of Flame" (evidence `npc`, `count`). Otherwise a
   trigger kill, and a kill with no drop after it (the kill is the point), need the log or a tick. A kill yielding its
   own item (Kill Brother Hayle) is that item's node and was already `held` (unchanged, and no such node spawns anything
   today). All readers (overlay Next and "first:", panel status, Next tiles) read node state, so nothing else changed.
   Measured 2026-12-05: 8 kill nodes on 7 pages take it as loot kills, and Cleric Epic Quest's Shmendrik (spawns A
-  Spirit of Flame, the crown's dropper; the crown's graph need is 3) as a trigger kill; no trigger kill in the pack has
+  Spirit of Flame, the crown's dropper; one crown does it, while the crown node and its hand-in still count their need
+  of 3) as a trigger kill; no trigger kill in the pack has
   a drop after it from anyone else.
 - Cost (measured shape, 2026-12-05): `useQuestEvidence` reads `progression` through `useHeldModule` at most
   every 15 s (`KILLS_HOLD_MS`): the snapshot is 0.6-3.2 MB and its cursor moves on every experience, loot,

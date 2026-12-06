@@ -189,20 +189,24 @@ export const questKillTriggers = (n: Pick<QuestGraphNode, 'kind' | 'spawns'>): b
  *
  * A TRIGGER KILL (`questKillTriggers`) is done this way only when every drop after it is one the graph ties to an NPC it
  * spawns (the drop's `from`): the spawned NPC died, so the kill that spawns it happened (coordinator's call 2026-12-05,
- * Cleric Epic Quest: Damaged Goblin Crown from A Spirit of Flame, spawned by killing Shmendrik Lavawalker). The panel
- * then names that NPC. Otherwise it still needs the log.
+ * Cleric Epic Quest: Damaged Goblin Crown from A Spirit of Flame, spawned by killing Shmendrik Lavawalker). ONE such
+ * drop held proves the spawn, whatever the graph's need for it (the crown is needed 3 times; its hand-in still counts
+ * 3). The panel then names that NPC. Otherwise it still needs the log.
  */
 export function lootKillVerdict(
   n: Pick<QuestGraphNode, 'kind' | 'item' | 'spawns'>,
-  parents: readonly Pick<QuestGraphNode, 'kind' | 'item' | 'state' | 'from'>[],
+  parents: readonly Pick<QuestGraphNode, 'kind' | 'item' | 'state' | 'from' | 'have'>[],
   items: QuestItemIndex = {}
 ): Verdict | undefined {
   if (n.kind !== 'kill' || n.item !== undefined || parents.length === 0) return undefined
-  if (!parents.every((p) => p.kind === 'item' && p.item !== undefined && (p.state === 'held' || p.state === 'done'))) return undefined
+  if (!parents.every((p) => p.kind === 'item' && p.item !== undefined)) return undefined
   const spawned = questKillTriggers(n) ? (n.spawns ?? []) : undefined
   const droppers = spawned === undefined ? [] : parents.map((p) => spawned.find((s) => questSameNpc(p.from, s)))
   if (droppers.some((d) => d === undefined)) return undefined
-  const held = parents.flatMap((p, i) => (p.state === 'held' && p.item !== undefined ? [{ item: p.item, npc: droppers[i] }] : []))
+  // a loot kill's drop is had at its need (the held rule); one drop of a spawned NPC proves the spawn
+  const had = (p: (typeof parents)[number]): boolean => (spawned === undefined ? p.state === 'held' : p.have >= 1)
+  if (!parents.every((p) => p.state === 'done' || had(p))) return undefined
+  const held = parents.flatMap((p, i) => (had(p) && p.item !== undefined ? [{ item: p.item, npc: droppers[i] }] : []))
   if (held.length === 0) return undefined
   // each drop by its real name, as the panel names items (questItemShownName)
   const item = held.map((h) => questItemShownName(h.item, items[h.item])).join(' and ')

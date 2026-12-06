@@ -180,9 +180,10 @@ test('a trigger kill on the shipped data: Cleric Epic Quest, "Kill Shmendrik Lav
   assert.equal(shmOf(none).state, 'todo', 'no crown, no kill row: still to do')
   const crown = node(none, (n) => n.item === 'Damaged Goblin Crown', 'the crown')
   assert.equal(crown.from, 'A Spirit of Flame', 'the graph ties the crown to the NPC the kill spawns')
-  assert.ok(crown.need > 1, 'the crown is needed more than once: the held rule wants it at its need')
-  assert.equal(shmOf(real('Cleric Epic Quest', { 'damaged goblin crown': crown.need - 1 })).state, 'todo', 'short of its need: still to do')
-  const g = real('Cleric Epic Quest', { 'damaged goblin crown': crown.need })
+  assert.ok(crown.need > 1, 'the crown is needed more than once')
+  // one crown proves the spirit died, so the kill that spawns it happened; the steps that take the crown still count its need
+  const g = real('Cleric Epic Quest', { 'damaged goblin crown': 1 })
+  assert.equal(must(g.byKey, crown.key).state, 'todo', `the crown itself reads 1 of ${String(crown.need)}`)
   const shm = shmOf(g)
   assert.equal(shm.state, 'done')
   assert.equal(questNodeLog(shm, undefined).text, 'Done: you have Damaged Goblin Crown, which drops from A Spirit of Flame')
