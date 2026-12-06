@@ -17,6 +17,10 @@
 // Solo or group for gold and motes: the mode at the moment (a gap's end, a coin line, a loot), the
 // latest XP sample's, as above.
 //
+// KEPT LOOT is valued at what a merchant paid for it (the Leveling tab's oldest-first pairing of sales
+// to loot), else at the best-vendor price of its instant sale (levelingGuideCoin.ts `keptValue`; owner,
+// 2026-12-06). Merchant sales are never coin rows: they are the kept loot they paid for.
+//
 // LEVELS ARE THE DING (Part A's design law). Gold and motes are filed at the level the player WAS
 // at: the previous ding's level while the next ding is one higher. A stretch that ends in a LOWER
 // ding (a loadout swap or a reincarnation) is split at the reincarnation, or, from the cap, at the
@@ -40,8 +44,7 @@
 import type { ProgressionSnap } from './progressionTypes'
 import type { AASpendEvent, LevelEvent, LootEvent } from './types'
 import type { FarmVisitRow, GoldRow, GuideData, GuideMode, LevelRate, LevelRow, LevelVisitRow, MoteRow } from './levelingGuide'
-import { pricesFromSale } from './gaps'
-import { coinBySecond, instantSales } from './levelingGuideCoin'
+import { coinBySecond, keptPrices, keptValue, type KeptPrices } from './levelingGuideCoin'
 import { reincarnations } from './reincarnationClimbs'
 import { climbRankAt, penaltyBook, reincarnationMultiplier, type PenaltyBook } from './reincarnationPenalty'
 import { xpBoosts, type XpBoosts } from './levelingGuideXp'
@@ -57,7 +60,7 @@ export { REINCARNATION_MAX, REINCARNATION_STEP, reincarnationMultiplier } from '
 
 // XP events: which lines are divided, and by how much, is levelingGuideXp.ts.
 export { XP_EVENTS, xpEventFactor } from './levelingGuideXp'
-export { instantSales } from './levelingGuideCoin'
+export { instantSales, type KeptPrices } from './levelingGuideCoin'
 // the level a player was at: levelingGuideSpans.ts
 export { lastAtOrBefore, levelLookup, levelSpans, type LevelSpan }
 
@@ -78,6 +81,9 @@ export interface GuideLogInput {
    *  (scripts/community/dev-route.mts) must not count a ding at a piece's edge twice. Active time,
    *  coin and loot outside it are left out too (the Guide's "Since"). */
   window?: { from: number; to: number }
+  /** What kept loot is worth (`keptPrices`); absent, worked out from `snap` and `loot`. A log read in
+   *  pieces (dev-route.mts) passes the whole history's, so a loot sold in a later piece keeps its sale. */
+  prices?: KeptPrices
 }
 
 /** A climb's key: the reincarnation that started it, or `pre` for the time before the first. */
@@ -446,12 +452,13 @@ function addMote(motes: Map<string, MoteRow>, book: GoldBook, ev: LootEvent): vo
   book.visit(zone, level, mode, book.w.visitStart(ev.ts))[6] += ev.count ?? 1
 }
 
-/** Kept loot at what a best-standing vendor pays; an item with no instant sale on record is left out. */
-function addKept(book: GoldBook, sales: Map<string, number>, ev: LootEvent): void {
-  const value = pricesFromSale(sales.get(ev.item.toLowerCase()) ?? 0)?.vendorValue
-  const rows = value === undefined ? null : book.at(ev.ts)
-  if (!rows || value === undefined) return
-  for (const row of rows) row[5] += (value * (ev.count ?? 1)) / 1000
+/** Kept loot at what a merchant paid for it, else at what a best-standing vendor pays for its instant
+ *  sale (`keptValue`); an item neither sold nor ever auto-sold is left out. */
+function addKept(book: GoldBook, prices: KeptPrices, ev: LootEvent): void {
+  const value = keptValue(prices, ev)
+  const rows = value === null ? null : book.at(ev.ts)
+  if (!rows || value === null) return
+  for (const row of rows) row[5] += value / 1000
 }
 
 function farmRows(
@@ -476,11 +483,12 @@ function farmRows(
     const rows = inWin(ts) ? book.at(ts) : null
     if (rows) for (const row of rows) row[4] += copper.reduce((a, c) => a + c, 0) / 1000
   }
-  const sales = instantSales(snap, input.loot)
+  // prices come from every sale on record, the window's or not
+  const prices = input.prices ?? keptPrices(snap, input.loot)
   const motes = new Map<string, MoteRow>()
   for (const ev of loot) {
     if (ev.item.includes(MAJOR_POTENTIAL)) addMote(motes, book, ev)
-    else if (keptLoot(ev)) addKept(book, sales, ev)
+    else if (keptLoot(ev)) addKept(book, prices, ev)
   }
   return { gold: [...book.rows.values()], motes: [...motes.values()], visits: [...book.visits.values()] }
 }

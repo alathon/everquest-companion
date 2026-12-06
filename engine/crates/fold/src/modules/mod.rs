@@ -97,6 +97,8 @@ pub mod log_clock;
 pub mod loot;
 /// `met`: the names the log met and the roster's kill records, served small for the era verdicts.
 pub mod met;
+/// `npcTalk`: what NPCs said back to the player, by NPC, for the Quests tab's talk steps.
+pub mod npc_talk;
 pub mod observed_spell_ranks;
 pub mod output_files;
 pub mod progression;

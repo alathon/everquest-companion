@@ -13,6 +13,7 @@ import type { QuestDetail, QuestEvidence, QuestProgressState } from '@shared/que
 import type { QuestGraph } from '@shared/quests/questGraphTypes'
 import { isEpicQuest, questClassesLabel, questLockLabel } from '@shared/quests/questBrowse'
 import { questStepsProvenance } from '@shared/quests/questPageView'
+import { questSayLinesHeard } from '@shared/quests/questTalk'
 import { questOutOfEra } from '@shared/questEra'
 import { eraNow } from '@shared/eraScope'
 import { useMetVersion } from '../../lib/useMetInLog'
@@ -145,7 +146,7 @@ export function QuestPage(props: QuestPageProps): JSX.Element {
       {/* Start here on the left; the three folding panels stacked on the right, so folded they sit as
           three short headers beside it rather than leaving a gap (one column on a narrow window). */}
       <Box sx={GRID}>
-        <QuestStartCard quest={quest} detail={detail} data={data} links={links} />
+        <QuestStartCard quest={quest} detail={detail} data={data} links={links} heard={questSayLinesHeard(detail?.sayLines, evidence.talks, progress.since?.[quest.page] ?? 0)} />
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, minWidth: 0 }}>
           <QuestFactionsCard quests={[quest]} details={data.details} {...(props.graph === undefined ? {} : { graph: props.graph })} onOpenQuest={links.onOpenQuest} />
           <QuestZonesCard quest={quest} detail={detail} links={links} />

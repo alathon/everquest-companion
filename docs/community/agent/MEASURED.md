@@ -1214,6 +1214,52 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
     from 38 over 31 (1 pair on a con-level key; the rest kept by the new cap rule), Nov 18 none. Con
     keys add few pairs on the steps: conned kills are about a tenth of solo stated kills.
 
+## Reincarnation penalty proven on a 0/3-class loadout (2026-12-06)
+
+- **The test:** the owner's Half Elf (reincarnated once) with Shadowknight / Cleric / Ranger (never
+  reincarnated) at level 26 in open Befallen, Dec 6 00:22 to 00:37, against a second player's kills at
+  level 26 in open Befallen from before that player's first reincarnation (no penalty). Percent per
+  kill, reference then the owner's:
+
+  | Mob | Reference | Owner |
+  | --- | --- | --- |
+  | Soldier of V`Zher | 1.893 | 1.721 |
+  | Baron Telyx V`Zher | 2.322 | 2.111 |
+  | Korven Nisere | 1.520 | 1.382 |
+  | Knight V`Tal | 1.520 | 1.382 |
+  | a Teir`Dal ranger | 1.700 / 1.520 | 1.545 / 1.382 |
+  | a Teir`Dal rogue | 1.354 / 1.199 | 1.230 / 1.090 |
+  | a Teir`Dal shadowknight | 1.700 / 1.354 | 1.545 / 1.230 |
+
+- Every pair is x1.100 (+10%). The cross-player check before it (XP per kill, above): 104 keys, 327
+  pairs, all x1.00, so the two players' kills compare directly.
+- **Settles both open cases of `reincarnationPenalty.ts`:** a loadout pays the highest count among its
+  own race and classes, not the character's highest (the owner's Warrior / Monk / Shaman at 3 are not
+  in this loadout, and the penalty is 10%, not 30%); and the race counts (`RACE_COUNTS`): the classes
+  are at 0, so the 10% is the Half Elf's one reincarnation.
+- Another player's kills are a measuring reference during development only, never in the app (owner,
+  2026-12-06).
+- **An extra x8/7 in Refined zones, on some days** (both players' logs; solo stated kills, no penalty
+  unless said):
+  - Befallen 4 (Refined), player level 25, Soldier of V`Zher: 2.954% on Aug 25, Sep 1 to 24 and Oct 28
+    (a second player) and Oct 17 (the owner); 3.376% (2.954 x 8/7) for the owner on Nov 6, before his
+    first reincarnation (Nov 12). Dec 6, the owner at 26 at +10%: Soldier 2.754 against the second
+    player's 26 before November, 2.650 (2.650 x 8/7 / 1.10 = 2.7536); Baron Telyx V`Zher 3.251 -> 3.377,
+    a Teir`Dal rogue 1.895 -> 1.969, a Teir`Dal ranger 2.380 -> 2.473, each x8/7 / 1.10.
+  - Across keys, before Nov 12: Refined kills before Oct 29 against Refined kills from Nov 6, same key:
+    x1.143 2,237 pairs, x1.000 416. Keys with one fixed percent (3+ kills, 90% one value, under 9%):
+    the second player Oct 28 and 29 x1.000 (78), the owner Nov 6 x8/7 (25) and Nov 7 x8/7 (5), the
+    second player Oct 21 18:50 to 21:50 x8/7 (4 keys); base zones x1.000 on Oct 20 and 21. Fused,
+    Awakened and Adaptive: no kill with no penalty after Oct 28, so not shown either way.
+  - NOT PERMANENT: Refined kills of Nov 12 to Dec 5 against the same fixed keys paid the usual percent
+    divided by the penalty exactly: the owner 52 at x1.300 (his Nov 25 climb), the second player 121
+    at x1.100 and 86 at x1.300; with the extra they would read x1.1375 and x0.9625. So it comes and
+    goes (a day in a zone, the cause not in the log), and a pair of one kill with it and one without
+    reads the penalty x8/7 or x7/8 (x0.96 for +10%), off every step.
+  - The measurement (`levelingGuideMeasure.ts` `extraRatio`, `plainKills`): the owner's reference
+    shows it (x1.1429 over 32 keys; the second player's does not clear the bar); his Nov 25 climb goes
+    from 47 pairs on x1.30 with 61 off at x1.486 to 80 on x1.30.
+
 ## Items an NPC hands over for a keyword (2026-12-04, the owner's log)
 
 - **The game prints no give line.** Librarian Kesler, Paineel, 2026-12-04 (zone line
@@ -1355,6 +1401,42 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   item today).
 - Method: `grep -n "fading embers"`, and every line's text keyed as `readKey` (scripts/sources/questReads.ts)
   against the committed texts.
+
+## NPC replies to the player's say (2026-12-06, the owner's log and archives Aug 12 to Dec 6, Malkil's Aug 7 to Dec 5)
+
+- **An NPC answers by `says` in the say's second or the next**, every line of a multi-line answer inside 3 s
+  (`gaps_dialogue.rs` measured 123 of 124 answers in the window). No quest NPC answered by a tell or a whisper: the
+  NPC tells in both logs are two `*Inte Akera tells you, 'I'm busy right now.'`, the one NPC whisper an emote
+  (`Lich of Miragul whispers, 'Ahhh, finally...' and vanishes.`).
+- **Volume** (`parity --part npcTalk` per file, files merged oldest first as the archive merge does): the owner 550
+  rows (280 NPCs; 28-68 KB of JSON a file), Malkil 292 rows (114 NPCs); a scratch replay of the same rule counted
+  1,370 and 3,415 answered lines. Repeats dominate: one farmed answer 1,539 times, a turn-in reply 473 and 290 times. Longest
+  answer 749 characters (p99 433).
+- **A faction's stock reply comes from many NPCs to any keyword**: `I didn't know Slime could speak common.  Go back
+  to the sewer before I lose my temper.` (7 NPCs), `I wonder how much I could get for the tongue of a blithering
+  fool?  Leave before I decide to find out for myself.` (4), `Oh look, a talking lump of refuse.  How novel!` (4),
+  `You need to prove your dedication to our cause before I can discuss such matters with you.` (3), `Is that your
+  BREATH, ...` (11). The Slime line goes on "common.", so the old `gaps_stock.rs` prefix (ending "speak.") never
+  matched it.
+- **A keyword is answered whatever the quest state**, refusals included, so the keyword alone is weak where the page
+  quotes the answer: in the two logs a quest keyword answered with something else than the page's quote was a refusal
+  each time (`The Clerics of Underfoot have yet to see your faith directed towards our wills.`, `Don't take this
+  personally, but I can't quite trust you with such matters.`, `There is much you must do to prove your loyalty to
+  the cause of the Greenbloods.`). And a hail is answered for any player: the owner hailed Bait Masterson (Fisherman
+  Convert) without being on the quest.
+- **The pages quote the game closely**: the misses are the player's name (`Soandso`, `______`, `[name]`), a
+  quote cut with "…" (111 of 3,454 quotes), and typos either side (the game's "secets" for "secrets", the wiki's
+  "withn", "Fairie", "Lucky" for "Luckily"). Two quotes of one NPC can share most words: Vira's broom and shovel
+  replies share 22 of 27 ("I will construct a replica of the broom of Trilon ..." / "I will create a replica of the
+  shovel of Ponz ..."), so a likeness bar must sit at 90%, not 80%.
+- **What ticks** (the shipped rule, every page's graph with and without the rows): the owner 57 talk steps on 27
+  pages and 209 of 3,500 Start card say lines; Malkil 37 steps on 17 pages and 140 lines (the Broom and Shovel pages'
+  four Vira lines each, Magician Epic's optional Vira talk). False ticks 0 (each step, and each line ticked by the
+  quote while the player said other words, read by hand). Before the no-cascade rule 28 more of the owner's graph nodes read
+  done through the parent rule (93 moved, 65 after), four of them Fisherman Convert steps he never did.
+- Method: `parity <copy> --part npcTalk` on decompressed copies of each archive and the live log (the owner's
+  `_2` archive and the `.bak` are duplicates, left out), `mergeNpcTalk`, then `buildQuestGraph` per catalog page
+  with `QuestEvidence.talks` against the same build without it, and `questSayLinesHeard` per page.
 
 ## Pet spells and mana (measured 2026-12-05 from the owner's logs, Aug 12 to Dec 5)
 

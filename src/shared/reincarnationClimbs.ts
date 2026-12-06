@@ -245,3 +245,8 @@ export function reincarnations(levels: readonly LevelEvent[], spends: readonly A
     }
   })
 }
+
+/** `reincarnations`, oldest first: the order the penalty rule reads them in (`penaltyBook`). */
+export function reincarnationsOldestFirst(levels: readonly LevelEvent[], spends: readonly AASpendEvent[]): Reincarnation[] {
+  return reincarnations(levels, spends).reverse()
+}

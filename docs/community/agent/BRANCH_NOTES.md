@@ -367,6 +367,11 @@ where one exists.
   level experience: its cap line says "cannot gain any further experience", yet both logs print an
   ordinary experience line for the same kill after it (MEASURED.md "AA point cap"). The tips say AA
   points stop and never "experience" (test in `aaPointsWarn.test.mts`, 2026-12-05).
+- AT AA CAP (2026-12-06, owner: "too much text, change it to 'At AA cap'"): `aaPace` carries `atCap`
+  (the pool at 50 at the window's end, `aaAtCapAt` over gains and spends); `aaPaceTiles` shows "At AA
+  cap" on the rate tile when the window holds no completion (was 0.00 AA/hr) and projects no next AA
+  at the cap. Leveling's AA pace panel and the AA tab's Pace card. The XP overlay's AA row still reads
+  0.00 at the cap: it gets no leveling snapshot (gain lines' "You now have" are not in `ProgressionSnap`).
 - ON/OFF PER CHARACTER (a player, 2026-12-05: "ignore on that exclamation ... he can't spend more and he
   doesn't care"; the owner: "it should be a toggle he can turn off. We don't know if he has other classes
   he could go spend them on; only he knows that"): the Points card's "Warn at 45+" switch (`AaUnspentLine`
@@ -2238,9 +2243,10 @@ Laws
   and factions stay matched by name: the log speaks in names.
 - Evidence comes from what the app already folds (`useQuestEvidence.ts`): held counts are the Sky
   tab's reconcile (so both tabs show one number) minus hand-ins the Sky ledger did not count;
-  hand-ins are the served turn-ins; standings are the Factions tab's. The log cannot prove coin, a
-  talk or travel: those are hand ticks and the panel says so. A kill it can (below), and a read: the text an
-  item prints when right-clicked ("A READ STEP TICKS ITSELF FROM THE LOG", below).
+  hand-ins are the served turn-ins; standings are the Factions tab's. The log cannot prove coin or
+  travel: those are hand ticks and the panel says so. A kill it can (below), a read: the text an
+  item prints when right-clicked ("A READ STEP TICKS ITSELF FROM THE LOG", below), and a talk: the NPC's
+  answer ("A TALK TICKS ITSELF FROM THE NPC'S ANSWER", below).
 - A KILL STEP IS DONE FROM THE LOG (owner 2026-12-05, The Torrid Corruptor: "why does my kill not register
   in the quest for lord?"; ruling: "it should show i looted stuff from the corpse.. only way i can do that is
   if i was in the group that killed the guy"). `killVerdict` (questState.ts), after the hand-in and held
@@ -2297,8 +2303,8 @@ Laws
 - Open, owner (Malkil's report 2026-12-05, requirements rows): a kill step that YIELDS its own item reads done by
   `killVerdict` from the kill alone, the loot not held (his "Kill Undertow for Blazing Wand", all wands auto-sold); and
   item steps follow the count source (`both` never lets an export lower the log's count). An NPC's reply line as talk
-  evidence ("I will construct a replica of the broom of Trilon for you") needs a new engine reader (598 talk steps
-  carry a `say`).
+  evidence ("I will construct a replica of the broom of Trilon for you"): built 2026-12-06 ("A TALK TICKS ITSELF FROM
+  THE NPC'S ANSWER", below).
 - Cost (measured shape, 2026-12-05): `useQuestEvidence` reads `progression` through `useHeldModule` at most
   every 15 s (`KILLS_HOLD_MS`): the snapshot is 0.6-3.2 MB and its cursor moves on every experience, loot,
   kill and witnessed death line. The index is kept on the kill columns' identity (a clock tick copies the
@@ -2549,6 +2555,45 @@ Laws
   reuse), `tests/mergeQuestReads.test.mts`, cargo `quest_reads_tests.rs` and `fold/tests/quest_reads_fixture.rs`
   over `tests/fixtures/quest-reads.log` (the owner's lines scrubbed, `Primitive`); e2e
   `quest-overlay-next.e2e.mts` appends the text and the real engine's row moves the Next.
+- A TALK TICKS ITSELF FROM THE NPC'S ANSWER (owner 2026-12-06, MQ3, branch `quest-npc-replies-1205`: "Yes", to
+  "should quest talk steps tick from the NPC's reply line"; Malkil's item 12: Vira's "I will construct a replica of the
+  broom of Trilon for you", and for the shovel his real line says "create"). ENGINE (one reader): module `npcTalk`
+  (`npc_talk.rs`) files each `<NPC> says, '...'` line within ANSWER_MS (3 s) after the player's own `You say, '...'`,
+  every line in the window (a hand-in prints three): `{ key (mob_key), npc, said, text, ts, zone? }`. One row per NPC,
+  say and reply, a repeat moved to the end with its time (a farmed turn-in: 1,539 identical answers are one row);
+  newest NPC_TALK_CAP (2,000, both sides), text clipped to 1,024 bytes; a known player (`Players`, as `hails`), a
+  corpse's last words and a faction's stock reply (`gaps_players.rs faction_reply`, the one list `gaps_stock.rs`
+  greetings use too) are never filed; a rebirth clears; captured and merged across archives (`mergeNpcTalk.ts`).
+  Quest NPCs answer by `says` only: no NPC tell or whisper answer in either log. THE RULE (`quests/questTalk.ts`, one
+  place for steps and the Start card): the row's NPC is the talk's (`questNpcFold`, the page's "(North Felwithe)" off);
+  THE PAGE'S QUOTE DECIDES when the page quotes that NPC's reply to the same words (2 words at least, the player's
+  `Soandso` / `[name]` / underscores out, a cut "…" quote's last word dropped): the line holds it (5+ words) or opens
+  like it, 90% of its words in order, a misspelt word counting (`sameWord`: secrets / secets). 80% let the broom quote
+  match the shovel line (22 of 27 words shared). Without a quote: the player said one keyword of the say (all its words
+  but the question words, FILLER; a list "not, haven't seen, feed" is one keyword each, a hail one) and the NPC
+  answered. A keyword answered by anything but the quote is not the talk: the measured cases were refusals (Priestess
+  Ghalea, Diggins, Marda, Kogna, Lork). A talk with no words: one that starts sub-quests (`starts`, set by
+  questStepTree.ts `startsSubQuest` / questSubQuest.ts `startedSubQuests`) ticks when each sub-quest's own LAST quoted
+  reply from that NPC is heard (Magician Epic's Vira talk: the broom's "construct", the shovel's "create"; the menu line
+  naming both as [keywords] does not); another ticks when the NPC named its received item outside [brackets]. After
+  the quest's Start over; the newest line is the evidence (`why: 'talk'`, evidence `{ ts, npc, reply }`); a tick of
+  false wins. STATE: `talkVerdict` runs last in `nodeVerdict` (beside the kill verdict); the graph hands the state a
+  page's say lines (`StateCtx.talkLines`). NO CASCADE: a talk ticked this way never settles the steps under it
+  (`settles`, questState.ts): an NPC answers its keywords whatever came before, and the owner's hail of Bait Masterson
+  marked four Fisherman Convert steps before it done (Marlin Bizmite's two talks, two travel lines) until this rule;
+  the next step may still read Ready.
+  PANEL: "Talked: <NPC> said "<reply, 90 chars>" (seen in your log)" with the date; not yet, for a talk with an NPC and
+  words, sub-quests or an item: "Ticks itself when <NPC> answers you in game (seen in your log); or tick it yourself".
+  START CARD: each say chip shows ✓ (success border, the hover says who answered and when) by `questSayLinesHeard`
+  since the quest's Start over. Graph reuse compares `talks` by identity; `useQuestEvidenceServed` waits for it.
+  Measured 2026-12-06 with the real engine (`parity --part npcTalk` over every archive and the live log, merged as
+  the app merges, then every page's graph against a no-talk one): the owner 550 rows (280 NPCs), 57 talk steps on 27
+  pages and 209 of 3,500 say lines tick; Malkil 292 rows (114 NPCs), 37 on 17 pages and 140 (both sub-quest pages'
+  four Vira lines, the epic's Vira talk); false ticks 0, each step and each line ticked by the quote with other words
+  read by hand. Trap: a hail step ticks for any answered hail of that NPC, on the quest or not (it happened; the no-
+  cascade rule keeps it to the hail). Trap: another player's quest talk with the same NPC inside your 3 s window would
+  be filed as yours (none seen). Tests: `tests/questTalk.test.mts`, `tests/mergeNpcTalk.test.mts`, cargo
+  `npc_talk_tests.rs`.
 - A gate whose line names no faction (owner 2026-12-03, The Fiery Avenger: "uh, what faction?") is named
   by the PACK (Quests tab data, below) and carries `factionFrom`; the graph keys it like any named gate
   (`g:<faction>:<standing>`), so it MERGES with the page's own named gate (one node, "needed ×N" summed,
@@ -7122,10 +7167,13 @@ test that failed before the fix.
     Every XP sample in `XP_EVENTS` is divided by its boost. TRAP (found on the owner's log): counting
     only the reincarnations in the record gave x1.1 for the Nov 25 climb, which the event's /1.1
     cancelled, so base equalled as-recorded; the stated rank gives x1.3.
-  - Coin = coin entries with `coinSold` '' (corpse and auto-sold). Kept loot priced from the
-    player's own instant sales: an auto-sold loot and exactly one '' coin entry in the same second,
-    median per item, vendor via `gaps.ts` `pricesFromSale`. Fragments/Motes, Reward Chest and
-    currency excluded from kept value. Major Potential = item name containing "Major Potential".
+  - Coin = coin entries with `coinSold` '' (corpse and auto-sold). Kept loot (2026-12-06,
+    `levelingGuideCoin.ts` `keptPrices` / `keptValue`): a loot a merchant bought at that sale's copper
+    (whole stack), paired oldest copy first by `coinAttribution.ts` `lootSales` (the pairing
+    `attributeSales` moves sales with); else priced from the player's own instant sales (an auto-sold
+    loot and exactly one '' coin entry in the same second, median per item, vendor via `gaps.ts`
+    `pricesFromSale`); neither, nothing. Merchant sales are never coin rows. Fragments/Motes, Reward
+    Chest and currency excluded from kept value. Major Potential = item name containing "Major Potential".
   - `nextClimb` input is B2's hook (base rates divided by that climb's multiplier).
   - Checked headlessly 2026-11-28: `parity.exe <copy named eqlog_<char>_<server>.x.txt>
     --snapshots`, then `guideFromLog` over `modules[].snapshot.state` (progression, leveling, loot):
@@ -7178,9 +7226,10 @@ test that failed before the fix.
   when they differ, and "levels 1-50" or "levels 1-50, none for 51-55"), `guideFromLog` (base rate),
   `reincarnatedSoFar` / `nextClimbRank` / `nextClimbMultiplier` (a function of the ding's level).
   `Reincarnation.lines` carries each line's kind, name and stated rank. Measured on both players'
-  logs (MEASURED.md "XP per kill"). OPEN, one switch each: `RACE_COUNTS` (the race joins the highest:
-  yes, the FAQ and Amonti; neither log can tell) and the per-reincarnation reading of the level stop
-  at 51-55 after a reincarnation from 55. TRAP: the old whole-character count read right on the
+  logs (MEASURED.md "XP per kill"). `RACE_COUNTS` (the race joins the highest) SETTLED 2026-12-06 by
+  the owner's Half Elf 1 with three classes at 0: x1.100 on every pair (MEASURED.md "Reincarnation
+  penalty proven on a 0/3-class loadout"). OPEN: the per-reincarnation reading of the level stop at
+  51-55 after a reincarnation from 55. TRAP: the old whole-character count read right on the
   owner's log only because he reincarnated Warrior/Monk/Shaman every time.
 - **Measured penalty: more reference, mob level from /con (branch `penalty-measure-more-1205`, owner
   2026-12-05, R2 and R3):** engine progression `killConLevel` per credited kill = the level of the
@@ -7197,12 +7246,33 @@ test that failed before the fix.
   MEASURED.md). TRAPS: XP differs by mob at one con level (Rosch Mas Gnoll about half a Tesch Mas
   Gnoll at con 30), so con keys add off-step noise there; the zone stays in every key. Archives gain
   `killConLevel` only when refolded (an engine version change, `refreshLackingHistories`).
-- **OPEN DEFECT: a silent loadout swap DOWN below the cap loses its kills** (owner, Dec 5: ding 35 at
-  21:52, a swap to a level-25 loadout near 22:50 with no line, ding 26 at 23:13). `levelSpans` files
-  the stretch after the last ding at that ding's level (35) until the next ding; then a stretch
-  ending in a lower ding from below the cap has no known level (`splitAt` returns null under the
-  cap), so the 40 kills at 25 are in no row and measure nothing. A fix needs a swap signal (the
-  one-level-back sum, or con colours against con levels); waits on the owner.
+- **The extra x8/7 (2026-12-06, MEASURED.md "Reincarnation penalty proven ...", last bullet):** some
+  Refined kills on some days paid exactly 8/7 of their key's usual percent, not from a date on (the
+  Refined kills of Nov 12 to Dec 5 paid the usual / the penalty exactly), so the reference is never
+  split at a date. `extraRatio` reads the ratio from the kills before the first reincarnation (per key
+  the usual percent from 3 kills and half the key's, others' ratio folded to 1 or more, won on keys:
+  5 and 3x the next); `plainKills` divides a kill by it when its key on the same side also paid the
+  percent / it. TRAP: counting a step / 8/7 as the step aliases steps two apart (1.7 / (8/7) = 1.4875,
+  1.3 x 8/7 = 1.486; (8/7)^2 is about 1.3): the owner's Nov 25 climb lost its margin that way; so a
+  kill with no partner stays as it is. `ClimbMeasure.extra` carries the ratio.
+- **A silent loadout swap BELOW the cap** (2026-12-06, owner's Dec 5 night: ding 35 at 21:52, a swap
+  to a level-25 loadout with no line, ding 26 at 23:13; before, `splitAt` returned null under the cap
+  and the 40 kills at 25 were in no row): `levelingGuideSpans.ts` `swapBetween`, for every next ding
+  that is not one above (down, up or level) with no reincarnation between. Bounds: the forward sum of
+  stated percents from the first ding reaching 100 is past the swap, the backward sum from the second
+  passing 100 is before it; inside, the swap is the longest pause between experience lines, the second
+  loadout from the first line after it, and only when the best split of the percents per kill into
+  two groups (`percentShift`, least squares on their logs) lands within one line of it. Null (left
+  out, as before) when the two disagree, the bounds cross, there is no line, or ANY line states no
+  percent (the cap's shape: a third loadout at 50 in between). TRAPS, measured on the owner's logs:
+  Nov 29 ding 9 to Dec 1 ding 47 and Dec 1 ding 48 to Dec 5 ding 27 hold Plane of Hate 4 party lines
+  with no percent (9.6 active hours of cap play filed at 9, 46 and 48 without that guard); Aug 16
+  ding 24 to Aug 17 ding 45: the longest pause is a night's logout, the percents change 1.5 h before
+  it (Befallen 1.9% a kill to The Estate of Unrest 0.05%), which the pause alone filed at 24. With both
+  guards: live log +0.9 active h (the Dec 5 night 0.56 h at 25, three New Sebilis 1-10 swaps), the Aug
+  12 - Oct 6 archive +10.3 h (Aug 15-16 44 then 10, Aug 20-22 47 then 10), the later archives none; a
+  second player's live log +1.4 h over 8 swaps. Ding rows are unchanged (`measuredDings` still needs
+  one above). Tests: `levelingGuideSwapDown.test.mts`.
 - **TRAP: party XP arrives across zones** (branch `guide-party-xp`, 2026-11-28). A group fighting
   elsewhere pays the player party XP wherever they stand (the New Sebilis hub, banking: 71
   no-percent party lines in two minutes, no kill). Only kills seen in the player's own zone place
@@ -7223,7 +7293,9 @@ test that failed before the fix.
   E1-or-later parity: the main clone's may be older), and runs `guideFromLog` over each piece with
   the whole ding and AA history and `window` = the piece's span, so a ding at a piece's edge is
   measured once or not at all. Rows are summed; crawls from `playerCrawls`. The `about` carries the
-  span; `devRoute.ts` `DEV_ROUTE_SPAN` shows it in the caption. Never hand-edit rows.
+  span; `devRoute.ts` `DEV_ROUTE_SPAN` shows it in the caption. Never hand-edit rows. Kept loot is
+  priced over every piece's coin and loot joined (`keptPrices`, passed as `prices`), so a loot sold in
+  a later piece keeps its sale (2026-12-06).
 - The S / G mark is a badge (`MODE_BADGE`), white on dark gold / blue with a dark border: a 10px
   coloured letter on the gold winner fill read as a speck.
 - **Crawls from the log are a PROXY:** `crawlsFromLog` = first `Reward Chest` loot per zone
@@ -7243,18 +7315,26 @@ test that failed before the fix.
   drop was "class swap" (Malkil 21 = 16 swaps + 5 reincarnations; the owner 7 = 6 + 1). Not done:
   `rangeStatsRows` "N class swap" in the range readout reads `stats.levelRuns` (shared stats, no
   reincarnation times there) and still counts a reset as a swap.
-- **OPEN: kept loot sold at a merchant is valued only when the item was ever auto-sold** (found
-  2026-12-05 on Malkil's log, waits on the owner): `instantSales` prices kept loot from instant
-  (auto-sold) sales only, and `useLogGuide` reads the raw snapshot so merchant sales count as "the
-  kept loot it already valued". An item never auto-sold is valued at nothing, so its merchant sale is
-  counted nowhere: Malkil's 58,865 pp of merchant-sold loot (jewellery and gems from Refined zones)
-  gave 625 pp of kept value; his generated route reads 13 pp/hr kept against the developer's 119.
-  Candidate: value a sold loot at its own sale (the `coinAttribution.ts` FIFO pairing), an unsold one
-  at the instant price.
-- **OPEN: the Reincarnations panel's "<race> rank N" is the highest CLASS rank** (`ReincarnationClimb.rank`):
-  Malkil's Nov 24 climb reads "Froglok rank 3" while that line was Froglok's first (Ranger 3). Per-line
-  ranks are on `reincarnations()` `lines` since the per-race-and-class penalty merged; `toClimb` does
-  not carry them to the panel yet. What the label should say is the owner's pick.
+- **Kept loot a merchant bought is worth that sale** (2026-12-06, owner; found 2026-12-05 on a second
+  player's log: 58,865 pp of merchant-sold loot counted as 625 pp, because only instant sales priced
+  kept loot): B1's kept-loot bullet above. Measured on the live logs (all levels): the second player's
+  kept 639 -> 49,551 pp over 67.0 active h (9.5 -> 740 pp/hr; 625 loots paired, 56,219 pp); the
+  owner's 7,951 -> 22,057 pp over 30.3 h (262 -> 727 pp/hr). `dev-route.mts` prices over the whole
+  history (`GuideLogInput.prices`), so a loot sold in a later piece keeps its sale.
+- **Reincarnations panel: each line's own count, and Races and classes penalty** (2026-12-06, owner):
+  the climbs table names the race and each class with the count that reincarnation took it to
+  ("Froglok 1", "Ranger 3 / Wizard 2 / Magician 2"; was "Froglok rank 3", the highest class rank), from
+  `penaltyBook.members`. Below it `ReincarnationPenaltySection.tsx`: every race and class
+  (`penaltyMembers`: count, each line with the rank it stated, +10% each), and the loadout in play
+  (`currentLoadout`: the classes from class detection when every slot is known, the race from the
+  latest reincarnation that named the same three classes, else race unknown and not counted; no
+  classes known, the latest reincarnation's loadout) with `loadoutPenalty` (the highest count, its
+  levels by `penaltyLevelsText`, whose count). The log never states a loadout's race outside a
+  reincarnation. Cell styles shared in `reincarnationTable.ts`.
+- **Another player's data is for development only** (owner, 2026-12-06, R5 and the PQ2 reversal: "use
+  the data from malkil's for help during DEVELOPMENT"): it may be a measuring reference in an analysis
+  (MEASURED.md) but never ships: no cross-player reference in the app and no second baked route (a
+  "Dev 2's Route" from it was generated, 83,490 bytes, and dropped). The button stays "Developer's route".
 
 ## Collections tab (2026-12-02, branch `collections-tab`; plans/2026-12-02-collections.md)
 
