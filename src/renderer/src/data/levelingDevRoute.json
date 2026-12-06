@@ -780,7 +780,9 @@
     ["The Lair of the Splitpaw 2 (Adaptive)",35,"S",0.313,85.1,1.6],
     ["The Lair of the Splitpaw",25,"S",0.252,92.9,1.4],
     ["The Lair of the Splitpaw",26,"S",0.017,3.6,0.1],
-    ["Befallen",26,"S",0.131,61.4,0]
+    ["Befallen",26,"S",0.131,61.4,0],
+    ["Qeynos Hills",26,"S",0.021,0,0.1],
+    ["Blackburrow",26,"S",0.258,20.6,2.3]
   ],
   "motes": [
     ["Temple of Cazic-Thule 4 (Refined)",42,1,"S"],
