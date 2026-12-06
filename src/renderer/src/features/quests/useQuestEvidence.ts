@@ -54,3 +54,18 @@ export function useQuestEvidence(): QuestEvidence {
   const reads = useModule<QuestReadsSnap>(QUEST_READS_MODULE)
   return questEvidenceOf({ loot, progress, countSource, turnIns, sales, factionRows: factions.rows, cons, progression, reads })
 }
+
+/**
+ * Have the log replies the ticks come from all arrived (raw snapshots, not the empty shape)? False
+ * while the engine reads the log and while the go-live reads are out: the Quests tab and its
+ * overlay then say the ticks are still coming (components/LogReadInline.tsx LogStillReadingNote)
+ * instead of showing unticked steps as if final (owner, 2026-12-05). The same reads, with the same
+ * hold, as `useQuestEvidence`: the window's module store answers both from one subscription each.
+ */
+export function useQuestEvidenceServed(): boolean {
+  const loot = useModule<LootSnap>('loot')
+  const turnIns = useModule<TurnInSnap>('turnins')
+  const progression = useHeldModule<ProgressionSnap>('progression', KILLS_HOLD_MS)
+  const reads = useModule<QuestReadsSnap>(QUEST_READS_MODULE)
+  return loot !== null && turnIns !== null && progression !== null && reads !== null
+}

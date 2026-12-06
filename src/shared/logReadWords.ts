@@ -210,3 +210,72 @@ export const LOG_READ_INLINE_AFTER_MS = 1_500
 export function inlineDue(report: LogReadReport, nullForMs: number): boolean {
   return report.show || nullForMs >= LOG_READ_INLINE_AFTER_MS
 }
+
+// ── the read still going: the bar on every tab, the note on the screens of log evidence ─────────
+//
+// Owner, 2026-12-05, after a relaunch left the Quests graph's log ticks blank while the engine read
+// his 99 MB log: "there was ZERO indication something was loading still". The band waited out
+// LOG_READ_SLOW_MS before it spoke, the bar waited for the engine's first measurement, and once the
+// read landed nothing at all said that the screen's own numbers were still on their way (that night
+// the go-live burst took up to 10 s per module, several timed out: slow-reads.log, 02:24Z).
+
+/** The waits of a read that is under way and has not failed: the engine is reading the log. */
+export const LOG_READ_UNDER_WAY: ReadonlySet<LogReadWait> = new Set<LogReadWait>([
+  'engineStarting',
+  'connecting',
+  'opening',
+  'reading',
+  'finishing'
+])
+
+/**
+ * The supervisor words of an engine the app itself is stopping (logReadReport.ts SUPERVISOR_WORDS):
+ * the app closing, never a read to announce. `engineStarting` is what such a report decides.
+ */
+export const ENGINE_CLOSING_WORDS: ReadonlySet<string> = new Set(['stopping', 'stopped'])
+
+/** Is the log still being read, with nothing failed: the bar's and the note's one question. */
+export function logReadUnderWay(report: LogReadReport | null): boolean {
+  if (report === null || !LOG_READ_UNDER_WAY.has(report.wait)) return false
+  return !ENGINE_CLOSING_WORDS.has(report.engine.split(', ')[0] ?? '')
+}
+
+/** The bar's words while the log is read. The engine's percentage goes beside them once measured. */
+export const LOG_READING_BAR = 'Reading your log…'
+
+/** What a screen of log evidence (quest ticks, standings, counts) says while its numbers are not in. */
+export const LOG_STILL_READING = 'Still reading your log. Ticks and numbers will fill in.'
+
+/**
+ * How long a screen whose log reads went out at go-live may say "still reading" before it says the
+ * plainer thing. Main gives one module read 10 s (serveShim.ts MODULE_TIMEOUT_MS), so past this the read has
+ * answered or timed out; a timed-out read is asked again at its module's next cursor.
+ */
+export const LOG_FILL_DEADLINE_MS = 12_000
+
+/** What a screen has seen of the read, timed by its own clock (lib/useTabLine.ts useStillReadingOf). */
+export interface StillReadingClock {
+  /** How long the read has been under way in a row, as this screen saw it. */
+  readonly underWayMs: number
+  /** How long the read has been landed while this screen still has no reply. */
+  readonly liveGapMs: number
+  /** The note was up while the log was read and the screen's reply has not come since: going live
+   *  keeps it, with no blink while the reads go out. */
+  readonly carried: boolean
+}
+
+/**
+ * The note a screen of log evidence draws above what it shows, or null for none. `served`: the
+ * screen's log replies have all come (raw snapshots non-null); a screen that cannot tell passes true
+ * and is told only while the log is read. While the read is under way: the note, after the inline
+ * hold (a rebuild of the same log is "not live" for an instant) unless main shows the status. Once
+ * landed with no reply: the note for as long as the reads can still answer, then the plain
+ * "no reply yet". A failed read draws nothing here: the band under the title bar says it.
+ */
+export function stillReadingLine(report: LogReadReport | null, served: boolean, clock: StillReadingClock): string | null {
+  if (report === null) return null
+  if (logReadUnderWay(report)) return report.show || clock.underWayMs >= LOG_READ_INLINE_AFTER_MS ? LOG_STILL_READING : null
+  if (served || report.wait !== 'ok') return null
+  if (clock.liveGapMs >= LOG_FILL_DEADLINE_MS) return LOG_READ_WORDS.ok
+  return clock.carried || clock.liveGapMs >= LOG_READ_INLINE_AFTER_MS ? LOG_STILL_READING : null
+}

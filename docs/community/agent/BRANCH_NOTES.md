@@ -4338,6 +4338,37 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
 - After review: Line counts: src/main/logReadRecovery.ts and readRetry.ts stay far under the
   ceiling; engineClientHost.ts and supervisor.ts untouched (411 and 399).
 
+## Reading log: the read still going is never silent (2026-12-05, requirements/fix-combat-reading-log.md)
+
+- Owner: "there was ZERO indication something was loading still" (Quests ticks blank after a
+  relaunch). Two gaps, both measured: (1) the bar needed the engine's first measurement and the
+  band the 15 s slow clock, so the first seconds drew nothing; (2) after go-live the screen's module
+  reads were still out (owner's slow-reads.log 02:24Z: turnins 9 s, nine modules timed out at 10 s)
+  while the report said `ok`. An e2e on a copy of the owner's 99 MB log showed the bar for the whole
+  13 s fold and the tick at go-live; the dev app's busy go-live burst is what left the ticks blank.
+- `logReadWords.ts`: `LOG_READ_UNDER_WAY` (engineStarting, connecting, opening, reading,
+  finishing), `logReadUnderWay(report)` (false for an engine the app is stopping:
+  `ENGINE_CLOSING_WORDS` must equal SUPERVISOR_WORDS' stopping/stopped), `stillReadingLine`,
+  `LOG_FILL_DEADLINE_MS` 12 s (above serveShim's `MODULE_TIMEOUT_MS` 10 s).
+- `bannerFor` takes a 4th argument `underWay` (this file imports types only) and returns `reading`
+  for a read under way with no measurement and no shown status. `FoldBar` draws both `bar` and
+  `reading`, one element so it fills in place: indeterminate with no number until the first
+  measurement (test id `engine-launch-reading`, then `engine-launch-progress`), held 800 ms with no
+  measurement so a reconnect's instant of "not live" does not flash it.
+- The note: `components/LogReadInline.tsx` `LogStillReadingNote` / `useStillReading(served)`, rule
+  in `lib/useTabLine.ts useStillReadingOf`. Under way: after the 1.5 s inline hold (or at once when
+  `show`). Landed with the screen unserved: carried with no blink, then the plain `LOG_READ_WORDS.ok`
+  after 12 s. `served` must be RAW snapshots (`useQuestEvidenceServed`, no `??`); a screen that
+  cannot tell passes nothing and is told only while the log is read (Factions).
+- Placed on the Quests tab (all routes), the Factions tab, and the Quests overlay (payload
+  `logNote`, the publisher's `useStillReading`, drawn as a `FootLine`). The steps-done counts read
+  `QUEST_TICKS_PENDING` through `QuestStepView.logPending`. Leveling, Buffs, Loot and Combat already
+  had their in-place line or panel; one line per screen, never both.
+- e2e `log-reading-indicator` writes a 60 MB log at run time (`tests/e2e/bigLogFixture.mts`; never
+  a big file under tests/fixtures, an engine input).
+- Open, for the owner: a module read that timed out at go-live waits for its module's next cursor
+  (the R3 "bounded re-ask" question); on a quiet log the note then says "no reply yet" until then.
+
 ## DPS chart: the pet drawn apart (upstream #91, requirements/meter-pet-split.md)
 
 - The DPS-over-time chart (DpsOverTime.tsx, both the Combat tab card and the Overview glance card)

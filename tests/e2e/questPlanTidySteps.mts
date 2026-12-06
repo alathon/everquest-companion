@@ -33,6 +33,10 @@ async function setPlanned(page: Page, name: string, want: boolean): Promise<bool
 }
 
 async function toPlan(page: Page): Promise<void> {
+  // After a reload the tab says "Loading quest data…" before any route draws; a door picked then was
+  // neither, and the click waited out its 30 s on a button the restored Plan page never shows (2026-12-05:
+  // red alone on main_community, and in the whole spec once a change moved the timing).
+  await page.waitForSelector('[data-testid="quest-plan"], [data-testid="quests-browse"], [data-testid="quests-page"]', { timeout: 30_000 })
   if ((await page.$('[data-testid="quest-plan"]')) === null) {
     const door = (await page.$('[data-testid="quests-nav-plan"]')) === null ? '[data-testid="quests-open-plan"]' : '[data-testid="quests-nav-plan"]'
     await page.click(door)

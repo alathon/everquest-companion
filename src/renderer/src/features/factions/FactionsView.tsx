@@ -27,6 +27,7 @@ import { type JSX, useRef } from 'react'
 import { Box, Stack, Table, TableBody, Typography } from '@mui/material'
 import HandshakeIcon from '@mui/icons-material/Handshake'
 import OutputKindLine from '../../components/OutputKindLine'
+import { LogStillReadingNote } from '../../components/LogReadInline'
 import { useWindowedRows, type WindowedRows } from '../../lib/useWindowedRows'
 import { OriginBack } from '../../lib/OriginBack'
 import { useHistoryScroll } from '../../lib/useViewHistory'
@@ -73,6 +74,10 @@ export default function FactionsView(props: FactionsViewProps): JSX.Element {
       {/* Only a link in from another tab parks an origin (appRouting `openFactions`); else nothing is drawn. */}
       {props.nav !== undefined && <OriginBack nav={props.nav} testId="factions-back" gapBelow />}
       <OutputKindLine kind="faction" loadedAt={c.readAt} testId="factions-freshness" />
+      {/* While the log is read the standings are the dump's alone: its receipts are still coming
+          (owner, 2026-12-05). The tab cannot tell an unread log from a quiet one, so it is told only
+          while the read is under way. */}
+      <LogStillReadingNote sx={{ mt: 1 }} />
       {/* THE SECOND EXPORT THIS TAB EATS, taught in place: race unlocks come from the
           achievements dump, and until one exists the tab SAYS SO where the player is looking —
           the registry's own never-run line, with the why-clause reworded to this tab's use. It
