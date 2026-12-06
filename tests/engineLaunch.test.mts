@@ -42,6 +42,7 @@ import {
   type FoldSay
 } from '../src/shared/engineLaunch'
 import { error, health, report } from './logReadFactsHarness.mts'
+import { logReadUnderWay } from '../src/shared/logReadWords'
 
 const MB = 1024 * 1024
 
@@ -270,6 +271,11 @@ test('`noteFoldProgress` ASKS THAT QUESTION rather than spelling its own', () =>
 
 // ── which band the shell draws (fork #9) ───────────────────────────────────────────────────────
 
+/** `bannerFor` as the shell calls it: the read-under-way flag from the same report. */
+function pick(r: Parameters<typeof bannerFor>[0], say: EngineLaunchSay, hasReadout: boolean): ReturnType<typeof bannerFor> {
+  return bannerFor(r, say, hasReadout, logReadUnderWay(r))
+}
+
 const STARTING: EngineLaunchSay = { phase: 'starting', fold: null, fault: null }
 const FOLDING: EngineLaunchSay = { phase: 'folding', fold: sample(60 * MB, 100 * MB, 1_000_000), fault: null }
 function faulted(kind: EngineFaultKind): EngineLaunchSay {
@@ -280,20 +286,20 @@ function faulted(kind: EngineFaultKind): EngineLaunchSay {
 test('ANY FAULT IS THE CARD, whatever the log read says, also with no character picked', () => {
   const noCharacter = report({ logPath: null, supervisor: 'absent', fault: { kind: 'no-binary', attempts: 0, detail: null } })
   assert.equal(noCharacter.wait, 'engineMissing')
-  assert.equal(bannerFor(noCharacter, faulted('no-binary'), false), 'card')
+  assert.equal(pick(noCharacter, faulted('no-binary'), false), 'card')
   for (const kind of ['no-binary', 'spawn-failed', 'announce-timeout', 'bad-announce', 'unhealthy', 'exited'] as const) {
     // A healthy-looking report, a held measurement, no report at all: the card still wins.
-    assert.equal(bannerFor(report(), faulted(kind), true), 'card', kind)
-    assert.equal(bannerFor(null, faulted(kind), false), 'card', kind)
+    assert.equal(pick(report(), faulted(kind), true), 'card', kind)
+    assert.equal(pick(null, faulted(kind), false), 'card', kind)
   }
 })
 
 test('THE BAR IS DRAWN ONLY FOR A READ THAT IS RUNNING AND HAS A MEASUREMENT', () => {
   const reading = report()
   assert.equal(reading.wait, 'reading')
-  assert.equal(bannerFor(reading, FOLDING, true), 'bar')
+  assert.equal(pick(reading, FOLDING, true), 'bar')
   // Slow enough to be shown, it is still the bar: it says more than the band would.
-  assert.equal(bannerFor(report({ waitingSince: 0 }), FOLDING, true), 'bar')
+  assert.equal(pick(report({ waitingSince: 0 }), FOLDING, true), 'bar')
   const logSize = 100 * MB
   const finishing = report({
     fold: { offset: logSize, logSize, events: 1, pct: 100 },
@@ -301,35 +307,36 @@ test('THE BAR IS DRAWN ONLY FOR A READ THAT IS RUNNING AND HAS A MEASUREMENT', (
     movedAt: reading.waitingSince === null ? 0 : reading.waitingSince - 120_000
   })
   assert.equal(finishing.wait, 'finishing')
-  assert.equal(bannerFor(finishing, FOLDING, true), 'bar')
-  // No measurement yet: nothing for the first seconds, the band once the wait has run long.
-  assert.equal(bannerFor(reading, STARTING, false), 'none')
-  assert.equal(bannerFor(report({ waitingSince: 0 }), STARTING, false), 'band')
+  assert.equal(pick(finishing, FOLDING, true), 'bar')
+  // No measurement yet: the same bar with no number (owner, 2026-12-05: the first seconds used to
+  // draw nothing at all), and the band once the wait has run long.
+  assert.equal(pick(reading, STARTING, false), 'reading')
+  assert.equal(pick(report({ waitingSince: 0 }), STARTING, false), 'band')
 })
 
 test('A READ THAT STOPPED WITH A MEASUREMENT STILL HELD IS THE BAND, NEVER THE BAR', () => {
   // The contradiction this function exists to end: a bar frozen at 60% over "the read stopped".
   const stopped = report({ health: health('idle'), error: error('fold') })
   assert.equal(stopped.wait, 'readerStopped')
-  assert.equal(bannerFor(stopped, FOLDING, true), 'band')
+  assert.equal(pick(stopped, FOLDING, true), 'band')
   const stalled = report({ movedAt: 0 })
   assert.equal(stalled.wait, 'stalled')
-  assert.equal(bannerFor(stalled, FOLDING, true), 'band')
+  assert.equal(pick(stalled, FOLDING, true), 'band')
 })
 
 test('a read that landed draws nothing, or its notes when it has any', () => {
   const ok = report({ readiness: 'ok', health: health('live'), fold: null })
   assert.equal(ok.wait, 'ok')
-  assert.equal(bannerFor(ok, { phase: 'live', fold: null, fault: null }, false), 'none')
+  assert.equal(pick(ok, { phase: 'live', fold: null, fault: null }, false), 'none')
   const noted = { ...ok, notes: [{ id: 'large', text: 'Your log is getting large.' }] }
-  assert.equal(bannerFor(noted, { phase: 'live', fold: null, fault: null }, false), 'notes')
+  assert.equal(pick(noted, { phase: 'live', fold: null, fault: null }, false), 'notes')
   // Notes belong to a read that is fine: under any other wait the wait is what is said.
   const waitingWithNotes = { ...report({ logPath: null }), notes: noted.notes }
-  assert.equal(bannerFor(waitingWithNotes, STARTING, false), 'none')
+  assert.equal(pick(waitingWithNotes, STARTING, false), 'none')
 })
 
 test('before a window has its first report it draws nothing but the card', () => {
-  assert.equal(bannerFor(null, FOLDING, true), 'none')
-  assert.equal(bannerFor(null, STARTING, false), 'none')
+  assert.equal(pick(null, FOLDING, true), 'none')
+  assert.equal(pick(null, STARTING, false), 'none')
 })
 

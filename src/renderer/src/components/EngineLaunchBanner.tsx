@@ -21,8 +21,9 @@
 //     blank window would be a notice about a screen rather than the screen's own explanation.
 //
 // So it is a `flexShrink: 0` band directly under the title bar, in the seam nothing occupies, and
-// it renders `null` in the three phases that have nothing to say (`starting`, `live`, and a
-// `folding` that has not yet had a measurement). A band that is absent costs no layout.
+// it renders `null` once the read has landed with nothing to add. A read under way is never silent
+// (owner, 2026-12-05): before the engine's first measurement the bar is drawn with no number.
+// A band that is absent costs no layout.
 //
 // ── WHAT IT NEVER DOES ────────────────────────────────────────────────────────────────────────
 //
@@ -47,6 +48,8 @@ import type { EngineFaultSay, FoldReadout } from '../../../shared/engineLaunch'
 import { NO_ENGINE_CONSEQUENCE, bannerFor, failureWords, reportPrefill } from '../../../shared/engineLaunch'
 import { useEngineLaunch } from '../lib/engineLaunchHud'
 import { useLogReadReport } from '../lib/logReadReportHud'
+import { useHeldFor } from '../lib/useHeldFor'
+import { LOG_READING_BAR, logReadUnderWay } from '../../../shared/logReadWords'
 import { newIssueUrl } from '@shared/issueLink'
 import { LogReadBand } from './LogReadBand'
 
@@ -59,9 +62,10 @@ import { LogReadBand } from './LogReadBand'
 export function EngineLaunchBanner(): JSX.Element | null {
   const { say, readout } = useEngineLaunch()
   const report = useLogReadReport()
-  const banner = bannerFor(report, say, readout !== null)
+  const banner = bannerFor(report, say, readout !== null, logReadUnderWay(report))
   if (banner === 'card' && say.fault !== null) return <FailureCard fault={say.fault} />
-  if (banner === 'bar' && readout !== null) return <FoldBar readout={readout} />
+  // ONE ELEMENT FOR BOTH, so the bar that was waiting for its first measurement fills in place.
+  if (banner === 'bar' || banner === 'reading') return <FoldBar readout={banner === 'bar' ? readout : null} />
   if ((banner === 'band' || banner === 'notes') && report !== null) {
     return <LogReadBand report={report} kind={banner} />
   }
@@ -71,19 +75,30 @@ export function EngineLaunchBanner(): JSX.Element | null {
 // ── the catch-up ───────────────────────────────────────────────────────────────────────────────
 
 /**
- * THE BAR. Percentage, bytes of total in human units, and — when the samples can carry one — an
- * estimate.
- *
- * `variant="determinate"` throughout, and never a switch to `indeterminate`: the engine always
- * knows both coordinates, so a barber pole here would be the app pretending not to know something
- * it was just told. The event count rides along because it is the one number that tells a person
- * the fold is doing WORK rather than merely reading bytes.
+ * How long a read with no measurement yet waits before the bar is drawn: a reconnect or a rebuild
+ * of the same log is "not live" for an instant, and a bar that flashed for it would be noise. A
+ * launch's read lasts seconds, so this costs it nothing a person would notice.
  */
-function FoldBar({ readout }: { readout: FoldReadout }): JSX.Element {
+const READING_BAR_HOLD_MS = 800
+
+/**
+ * THE BAR. "Reading your log…", then the percentage, bytes of total in human units, and (when the
+ * samples can carry one) an estimate.
+ *
+ * DETERMINATE ONCE THE ENGINE HAS MEASURED: it always knows both coordinates then, so a barber pole
+ * would be the app pretending not to know something it was just told. Before the first measurement
+ * (the engine starting, the connection, the log being opened) it is the same bar, indeterminate,
+ * with no number, because there is none yet (owner, 2026-12-05: the read used to be silent then).
+ * The event count rides along because it is the one number that tells a person the fold is doing
+ * WORK rather than merely reading bytes.
+ */
+function FoldBar({ readout }: { readout: FoldReadout | null }): JSX.Element | null {
   const theme = useTheme()
+  const held = useHeldFor(true, READING_BAR_HOLD_MS)
+  if (readout === null && !held) return null
   return (
     <Box
-      data-testid="engine-launch-progress"
+      data-testid={readout === null ? 'engine-launch-reading' : 'engine-launch-progress'}
       sx={{
         flexShrink: 0,
         px: 2,
@@ -94,25 +109,33 @@ function FoldBar({ readout }: { readout: FoldReadout }): JSX.Element {
     >
       <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline', mb: 0.75 }}>
         <Typography variant="body2" sx={{ fontWeight: 600 }}>
-          Catching up on your log
+          {LOG_READING_BAR}
         </Typography>
-        <Typography variant="body2" sx={{ color: 'text.secondary' }} data-testid="engine-launch-progress-pct">
-          {readout.pctText}
-        </Typography>
-        <Typography variant="body2" sx={{ color: 'text.secondary' }} data-testid="engine-launch-progress-bytes">
-          {readout.bytesText}
-        </Typography>
-        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-          {readout.eventsText}
-        </Typography>
+        {readout !== null && (
+          <>
+            <Typography variant="body2" sx={{ color: 'text.secondary' }} data-testid="engine-launch-progress-pct">
+              {readout.pctText}
+            </Typography>
+            <Typography variant="body2" sx={{ color: 'text.secondary' }} data-testid="engine-launch-progress-bytes">
+              {readout.bytesText}
+            </Typography>
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+              {readout.eventsText}
+            </Typography>
+          </>
+        )}
         <Box sx={{ flexGrow: 1 }} />
-        {readout.etaText !== null && (
+        {readout?.etaText != null && (
           <Typography variant="body2" sx={{ color: 'text.secondary' }} data-testid="engine-launch-progress-eta">
             {readout.etaText}
           </Typography>
         )}
       </Stack>
-      <LinearProgress variant="determinate" value={readout.pct} sx={{ height: 4, borderRadius: 2 }} />
+      {readout === null ? (
+        <LinearProgress variant="indeterminate" sx={{ height: 4, borderRadius: 2 }} />
+      ) : (
+        <LinearProgress variant="determinate" value={readout.pct} sx={{ height: 4, borderRadius: 2 }} />
+      )}
     </Box>
   )
 }

@@ -39,6 +39,8 @@ import { useQuestSidePanel } from './useQuestPanel'
 import { takeQuestStep } from './questStepPark'
 import { QuestPlanContext, type QuestPlanActions } from './QuestPlanButton'
 import { useQuestTabState, type QuestTabState } from './useQuestTabState'
+import { useQuestEvidenceServed } from './useQuestEvidence'
+import { LogStillReadingNote } from '../../components/LogReadInline'
 
 export interface QuestsViewProps {
   /** the app's Back contract: set when another tab's link opened a quest here */
@@ -230,6 +232,7 @@ export default function QuestsView(props: QuestsViewProps): JSX.Element {
   const data = useQuestData()
   const tab = useQuestTabState(rootRef, !data.loading)
   const prog = useQuestTabProgress(data)
+  const evidenceServed = useQuestEvidenceServed()
   const myClasses = useMyClasses()
   const [panel, setPanel] = useQuestSidePanel(tab.nav.route, tab.pageState, tab.patchPageState)
   const [fullItem, setFullItem] = useState<string | null>(null)
@@ -273,7 +276,8 @@ export default function QuestsView(props: QuestsViewProps): JSX.Element {
   const panelView = useMemo(() => ({ nodeKey: panel?.kind === 'node' ? panel.name : null, open: panel !== null, room }), [panel, room])
   const { progress, setTick, loading, evidence } = prog
   const items = data.items
-  const stepView = useMemo(() => ({ ticks: progress.ticks, full: ticksFull(progress), loading, setTick, evidence, items }), [progress, loading, setTick, evidence, items])
+  const logPending = !evidenceServed
+  const stepView = useMemo(() => ({ ticks: progress.ticks, full: ticksFull(progress), loading, setTick, evidence, items, logPending }), [progress, loading, setTick, evidence, items, logPending])
   const { addToPlan, removeFromPlan } = prog
   const planActions = useMemo<QuestPlanActions>(
     () => ({
@@ -304,6 +308,8 @@ export default function QuestsView(props: QuestsViewProps): JSX.Element {
             onForward={() => void tab.forward()}
             onOpenPlan={() => tab.go({ kind: 'plan' })}
           />
+          {/* the log's ticks are still coming: unticked steps are not final (owner, 2026-12-05) */}
+          <LogStillReadingNote served={evidenceServed} />
           {data.loading || data.error !== undefined ? <Loading error={data.error} /> : <RouteBody data={data} tab={tab} prog={prog} links={links} myClasses={myClasses} rg={rg} onOpenNode={openNode} />}
           {panel !== null && <QuestSidePanel target={panel} data={data} links={links} onClose={closePanel} onFullItem={setFullItem} {...(nodeCtx === undefined ? {} : { nodeCtx })} />}
           {fullItem !== null && <ItemDrillDown item={fullItem} onClose={() => setFullItem(null)} onOpenLoot={props.onOpenLoot} />}

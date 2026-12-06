@@ -39,6 +39,13 @@ import { QuestGraphChart } from './QuestGraphChart'
 import { QuestStepList } from './QuestStepList'
 import { QuestGraphLegend } from './QuestGraphLegend'
 import { QuestModeToggles, QuestNextTiles, QuestOldSteps } from './QuestStepsParts'
+import { QUEST_TICKS_PENDING, useQuestStepView } from './questStepContext'
+
+/** "N of M steps done", or, while the log's ticks are still coming, the total and that word. */
+function StepsDone({ done, total }: { done: number; total: number }): JSX.Element {
+  const pending = useQuestStepView().logPending === true
+  return <>{pending ? `${String(total)} steps, ${QUEST_TICKS_PENDING}` : `${String(done)} of ${String(total)} steps done`}</>
+}
 
 export interface QuestWhatToDoProps {
   title: string
@@ -187,7 +194,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
         <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 600 }}>
           {p.title}{' '}
           <Box component="span" sx={{ ...dim, fontWeight: 400 }} data-testid="quest-steps-count">
-            {count.done} of {count.total} steps done
+            <StepsDone done={count.done} total={count.total} />
             {p.caution !== undefined && p.caution !== '' && (
               <Box component="span" data-testid="quest-steps-caution" sx={{ color: 'warning.main' }}>
                 {' · '}
