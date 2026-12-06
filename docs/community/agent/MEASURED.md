@@ -731,6 +731,20 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   and their `-SlotN` sockets). `Augmentation` = Storage > Exaltations; `Activated` = Activated
   Items; these rows have an empty Count. The Equipment tab is listed incompletely (62 of 68 rows
   once).
+- **What /outputfile inventory holds (2026-12-06, the owner's dump of Dec 6 00:12 and his log; the
+  shapes of Malkil's dump of Nov 24, no contents copied).** In: worn slots (`Head	Hammerhead Helm +8`,
+  `Any Slot` x2, `Held` empty in all three files seen), each item's exaltations and ornament as `-SlotN`
+  children (`Head-Slot7	Batfang Headband (Exaltation)`, `Head-Slot2	Rubicite Helm (Ornamentation)`),
+  bags `General 1..12` and their contents, the bank `Bank1..24` and its bags' contents (in the owner's
+  dump taken in East Freeport with no "Welcome to my bank!" since 22:46 in another zone), and the
+  keyrings after the `KeyRing` header: `Equipment` (counted as held), `Activated` (illusions, mounts,
+  Petamorph Wands), `Augmentation` (collected exaltations). `SharedBank1..6` are always listed, always
+  `Empty`. Only with the window opened: Dragon's Hoard rows `Hoard N` (212 in Malkil's, none in the
+  owner's though his log stored a Small Mammoth Tusks in the hoard Dec 5 15:47) and `Personal-DepotN`
+  (37 in Malkil's, none in the owner's after 2,508 "stored it in your tradeskill depot" lines). Never:
+  the currency tab (motes "stored it in your currency" Dec 5, none in the dump; no coin row) and the
+  pet's gear (`/pet inventory check` in the log is the only reader). The parser counts `Hoard N` rows
+  as held but does not record the hoard in `storagesCovered` (the token is unknown to `parsePlace`).
 - **Achievements:** the dump holds what the window shows, following its Show/Complete checkboxes.
   `General: Keys` and `EverQuest: Keys` are printed twice.
 

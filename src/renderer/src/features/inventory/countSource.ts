@@ -125,7 +125,8 @@ export const COUNT_SOURCE_OPTIONS: readonly CountSourceOption[] = [
   {
     value: 'inventory',
     label: 'Export only (as dumped)',
-    phrase: 'the inventory export only - loot after it counts once you export again (Wind Runes, never in an export, from the log)'
+    // no longer than the old phrase: the Sky counts line must not wrap (sky-inventory-autoload)
+    phrase: 'the inventory export only (Wind Runes from the log)'
   },
   {
     value: 'both',

@@ -574,6 +574,18 @@ export function waitForCombatText(page: Page, needle: string, timeoutMs = 10_000
   return settle(() => combatText(page), (shown) => !needle || shown.includes(needle), { timeoutMs })
 }
 
+/**
+ * Pick a "Count items from" source on the Plane of Sky tab (the tab must be on screen). Since 2026-12-06
+ * the default is Export only (held items from the inventory export alone, owner's ruling); a spec about
+ * list mechanics over log loot picks `both`, which the dropdown still offers.
+ */
+export async function pickSkyCountSource(page: Page, value: string): Promise<boolean> {
+  await page.click('[data-testid="posky-count-source"]', { timeout: 15_000 })
+  await page.click(`li[role="option"][data-value="${value}"]`, { timeout: 15_000 })
+  const stored = await settle(() => page.evaluate(() => localStorage.getItem('eq.countSource')), (v) => v === value, { timeoutMs: 8_000 })
+  return check(`the count source is set to ${value}`, stored === value, `stored ${String(stored)}`)
+}
+
 export async function dumpArtifacts(page: Page, tag: string): Promise<void> {
   mkdirSync(ARTIFACTS, { recursive: true })
   try {

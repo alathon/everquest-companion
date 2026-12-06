@@ -237,6 +237,19 @@ export function writeInventoryDump(installDir: string, fixture: string): string 
 }
 
 /**
+ * Write an `/outputfile inventory` dump holding these items, one per bag slot, as if the player had
+ * just typed the command (held counts come from the export only since 2026-12-06, so a spec that
+ * loots an item and wants it held exports it too). Same name and fresh mtime as `writeInventoryDump`;
+ * the app's watcher loads it by itself.
+ */
+export function writeInventoryItems(installDir: string, items: readonly string[]): string {
+  const at = join(installDir, `Primitive_${SERVER}-Inventory.txt`)
+  const rows = items.map((name, i) => `General ${String(i + 1)}\t${name}\t${String(900000 + i)}\t1\t0`)
+  writeFileSync(at, ['Location\tName\tID\tCount\tSlots', ...rows, '', 'KeyRing\tName\tID', ''].join('\r\n'))
+  return at
+}
+
+/**
  * Copy a committed `/outputfile achievements` dump into the staged install root (JOS-429).
  *
  * `writeInventoryDump`'s twin, and deliberately its twin down to the mtime stamp: the name matters

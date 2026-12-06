@@ -2278,6 +2278,30 @@ Laws
   Spirit of Flame, the crown's dropper; one crown does it, while the crown node and its hand-in still count their need
   of 3) as a trigger kill; no trigger kill in the pack has
   a drop after it from anyone else.
+- A KILL FOR AN ITEM NEEDS THE ITEM (owner 2026-12-06, Malkil's report: "Yes, you can't use an item you auto sold or
+  auto destroyed"; narrows the two bullets above). `questKillWants` (questState.ts): a kill node yielding its own item
+  (its yields short of the need), or a loot kill (`lootKillVerdict`'s shape), names the items it is for; such a kill is
+  done only by the item (`heldVerdict`, `parentVerdict` when the step it goes into is done, `lootKillVerdict`), then the
+  log's kill line speaks first. The log's kill or corpse without the item -> state `todo`, no `why`, evidence
+  `killedBy` + `wants` ("Killed by you (seen in your log), but Blazing Wand is not in your inventory export: ...");
+  nothing seen -> evidence `wants` ("Done once Blazing Wand is in your inventory export, ..."). `questNodeLog` reads
+  `killedBy` before a `kids` why (a todo node may turn ready). A kill that is the point and a trigger kill: unchanged.
+- HELD COUNTS COME FROM THE EXPORT (owner 2026-12-06: "only show what's in the outputfile inventory"). The default
+  count source is `inventory` (countSource.ts; a stored `both` moves once, `eq.countSource.exportDefault`), so the Sky
+  and Quests tabs' one number is the export less what the log shows handed in, destroyed or sold after it. A
+  currency-tab item (`isDumpBlindItem`, Wind Runes) counts as under `both` there (reconcile.ts `witnessBase` /
+  `witnessNet` / `invSinceFor`; `progressFolds.ts` folds the post-dump loot under `inventory` for it). `heldFromRows`
+  takes `'only'` so an export-only count is filed under the export. THE PROMPT is `components/HeldExportNotice.tsx`
+  (words `shared/outputs/heldExport.ts`): a warning with no export loaded, or with items the screen counts looted after
+  the export (`lootedSinceExport`: sold, combined, destroyed and currency loot left out; hoard and depot loot in), else
+  the quiet `OutputKindLine`. Quests: `QuestHeldExportNotice` (QuestPlanParts.tsx) above What to do on a quest page and
+  the Plan, the quest's unsettled items only (`questLootedSince`), under `inventory` only. Sky: `SkyHeldExportNotice`
+  in flow under the Quests and Ready headers (never above the bar: sky-inventory-autoload pins that the counts row does
+  not move), `freshLine={false}` (the quiet line already hangs under Count items from).
+- GAME NAMES (owner 2026-12-06: "make sure the quest says Shovel in our tool"). `questItemGameName` (questItemCard.ts)
+  maps a wiki page whose title has an article the game does not print to the game's name (`A Broom` -> Broom, `A
+  Shovel` -> Shovel; Malkil's log), inside `questItemShownName`, so every shown name takes it. A map, not a rule: 111
+  quest items start with an article and many keep it in game. Add a row only from a log line.
 - SUB-QUESTS IN A QUEST'S TREE (Malkil 2026-12-05 via the owner, Magician Epic Quest: "should check as complete if you
   have the Broom of Trilon in your inventory", "should include a link to the sub quests", "the 'Talk to Vira' steps are
   optional"; owner 2026-12-03: "a sub-quest input is satisfied when the item it gives is held or when the sub-quest is
