@@ -10,11 +10,10 @@
 import type { ProgressionSnap } from './progressionTypes'
 import type { AASpendEvent, LevelEvent, LootEvent } from './types'
 import type { CrawlRow, NextClimb } from './levelingGuide'
-import { MAX_CLIMB_RANK } from './levelingGuide'
 import { climbKey, lastAtOrBefore, levelLookup, levelSpans, PRE_CLIMB } from './levelingGuideLog'
 import { measureClimbs, type ClimbMeasure } from './levelingGuideMeasure'
 import { reincarnationClimbs, reincarnations, type ClimbStatus } from './reincarnationClimbs'
-import { climbRankAt, memberCounts, penaltyBook, reincarnationMultiplier, type PenaltyBook, type PenaltyLoadout, type PenaltyMember } from './reincarnationPenalty'
+import { climbRankAt, memberCounts, penaltyBook, penaltyLevelsText, penaltyText, reincarnationMultiplier, type PenaltyLoadout, type PenaltyMember } from './reincarnationPenalty'
 import { AA_EFFECT_DEFS } from './aaEffectTable'
 import { maxCharacterLevel } from './planner/statCaps'
 
@@ -86,25 +85,6 @@ function detectedBasis(members: readonly PenaltyMember[], levels: string): strin
   return `${who}; ${levels}`
 }
 
-/** The levels a climb's penalty covers, up to the cap it climbs to: "levels 1-50", or after a
- *  reincarnation from 50 on a climb to 55, "levels 1-50, none for 51-55" (rule 3). */
-function penaltyLevels(book: PenaltyBook, i: number, target: number): string {
-  const parts: { from: number; to: number; rank: number }[] = []
-  for (let level = 1; level <= target; level++) {
-    const rank = book.rank(i, level)
-    const last = parts.at(-1)
-    if (last?.rank === rank) last.to = level
-    else parts.push({ from: level, to: level, rank })
-  }
-  return parts
-    .map((p, k) => {
-      const span = p.from === p.to ? String(p.from) : `${String(p.from)}-${String(p.to)}`
-      if (k === 0) return `levels ${span}`
-      return p.rank === 0 ? `none for ${span}` : `${penaltyText(p.rank)} for ${span}`
-    })
-    .join(', ')
-}
-
 function beforeBasis(done: number, firstRank: number | null | undefined): string {
   if (firstRank === undefined) return 'no reincarnation in the log'
   if (done === 0) return "no reincarnation before the log's first one"
@@ -145,7 +125,7 @@ export function guideClimbs(input: ClimbInput, edits: Readonly<Record<string, nu
       level: c.level,
       reachedTs: c.reachedTs,
       defaultRank: n,
-      basis: detectedBasis(members, penaltyLevels(book, i, c.target)),
+      basis: detectedBasis(members, penaltyLevelsText((level) => book.rank(i, level), c.target)),
       measured: measured.get(c.ts) ?? null
     })
   })
@@ -171,7 +151,8 @@ export function climbEdits(climbs: readonly GuideClimb[]): Record<string, number
   return out
 }
 
-export const penaltyText = (rank: number): string => `+${String(Math.min(MAX_CLIMB_RANK, rank) * 10)}%`
+// the penalty in words: reincarnationPenalty.ts
+export { penaltyText }
 
 // ---- the next climb ---------------------------------------------------------------------------
 
