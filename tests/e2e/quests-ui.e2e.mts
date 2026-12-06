@@ -13,7 +13,7 @@ import type { Page } from 'playwright-core'
 import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { makeUserData, mainWindow, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
-import { stepEpicsBanner, stepFactionPanel, stepFootLink, stepGuideDock, stepPlanFactionPanel, stepRealNames } from './questUiSteps.mjs'
+import { stepEpicsBanner, stepFactionPanel, stepFootLink, stepFullerRedirect, stepGuideDock, stepKunarkGiveMerge, stepMetNeeds, stepPlanFactionPanel, stepRealNames } from './questUiSteps.mjs'
 
 /** The quests spec's faction dump (quests.e2e.mts), so a need reads met or not met. */
 function stageFactionDump(log: FixtureLog): void {
@@ -47,6 +47,10 @@ async function main(): Promise<void> {
       await stepFactionPanel(page)
       await stepGuideDock(page)
       await stepPlanFactionPanel(page)
+      await stepMetNeeds(page)
+      await stepFullerRedirect(page)
+      // last: it ticks Kunark in the throwaway profile's Expansions
+      await stepKunarkGiveMerge(page)
       if (failures.length) await dumpArtifacts(page, 'quests-ui-FAIL')
     } finally {
       await app.close()

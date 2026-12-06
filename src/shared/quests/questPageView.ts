@@ -325,6 +325,11 @@ export interface QuestFactionsPanel {
   gates: (QuestGateRow & { pages: string[] })[]
   /** the needs not met: drawn under the folded header too (owner, 2026-12-02: needs "VERY obvious") */
   unmet: (QuestGateRow & { pages: string[] })[]
+  /** the needs listed one per line: not met and unknown (owner, 2026-12-03: "don't show things we need that we
+   *  already meet"; 2026-12-05: "lets try it your way") */
+  listed: (QuestGateRow & { pages: string[] })[]
+  /** the needs already met (by the export's points): one "and N met" line, named in its hover */
+  met: (QuestGateRow & { pages: string[] })[]
   /** the folded header's words (`questFactionsSummary`) */
   summary: { text: string; unmet: boolean }
 }
@@ -333,7 +338,13 @@ export interface QuestFactionsPanel {
 export function questFactionsPanel(quests: readonly QuestEntry[], details: Readonly<Record<string, QuestDetail | undefined>>, standings: Readonly<Record<string, string>>, ignored: (faction: string) => boolean): QuestFactionsPanel {
   const receipt = questPlanReceiptRows(quests, standings)
   const gates = questPlanGateRows(quests, details, standings)
-  return { receipt, gates, unmet: gates.filter((g) => g.met === false), summary: questFactionsSummary(receipt, gates, ignored) }
+  return { receipt, gates, unmet: gates.filter((g) => g.met === false), listed: gates.filter((g) => g.met !== true), met: gates.filter((g) => g.met === true), summary: questFactionsSummary(receipt, gates, ignored) }
+}
+
+/** The line that stands for the needs already met: "and 2 met" under listed needs, "All 2 met" when none is listed. */
+export function questMetNeedsLine(met: number, listed: number): string {
+  if (met === 0) return ''
+  return listed > 0 ? `and ${String(met)} met` : `All ${String(met)} met`
 }
 
 /**

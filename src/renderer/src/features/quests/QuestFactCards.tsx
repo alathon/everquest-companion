@@ -24,13 +24,14 @@ import { useQuestMarkColors } from './questMarkColors'
 import { QuestFoldCard } from './QuestFoldCard'
 import type { QuestEntry } from '@shared/types'
 import type { QuestDetail, QuestDetailIndex } from '@shared/quests/types'
-import { QUEST_RECEIPT_TOP, factionSearchName, questFactionsPanel, questRelatedNpcs, questRelatedZones, standingPointsFor, type QuestGateRow, type QuestReceiptRow } from '@shared/quests/questPageView'
+import { QUEST_RECEIPT_TOP, factionSearchName, questFactionsPanel, questMetNeedsLine, questRelatedNpcs, questRelatedZones, standingPointsFor, type QuestGateRow, type QuestReceiptRow } from '@shared/quests/questPageView'
 import { QUEST_FACTION_NOTE, questPointsWords } from '@shared/quests/questFactionCon'
 import { FactionLink } from '../../lib/factionLink'
 import type { QuestTabData } from './questData'
 import { zoneBandFor, type QuestLinks } from './questPlaces'
 import { NameLink, bandText } from './questUi'
 import { GameCommand } from '../../lib/GameCommand'
+import { Tooltip } from '../../lib/Tooltip'
 
 const dim = { color: 'text.secondary' }
 
@@ -147,6 +148,33 @@ function UnpinnedLines({ graph, quests, details, ignored }: { graph: QuestGraph 
   )
 }
 
+/** The needs already met, as one quiet line ("and 2 met") whose hover names each with the player's standing, so
+ *  it is plain they were checked (owner, 2026-12-03: "don't show things we need that we already meet"; 2026-12-05:
+ *  "lets try it your way"). */
+function MetNeeds({ met, listed, points }: { met: readonly QuestGateRow[]; listed: number; points: Readonly<Record<string, number>> | undefined }): JSX.Element | null {
+  const words = questMetNeedsLine(met.length, listed)
+  if (words === '') return null
+  const hover = met.map((g) => `${g.gate.faction ?? 'Faction'} ${g.gate.standing} (you: ${questPointsWords(standingPointsFor(points, g.gate.faction), g.have)})`)
+  return (
+    <Tooltip
+      title={
+        <Box data-testid="quest-faction-met-list">
+          {hover.map((h) => (
+            <div key={h}>{h}</div>
+          ))}
+        </Box>
+      }
+    >
+      <Typography variant="body2" component="div" data-testid="quest-faction-met" data-count={String(met.length)} sx={{ ...dim, fontSize: 13 }}>
+        <Box component="span" sx={{ color: 'info.main', fontWeight: 700, mr: 0.75 }}>
+          ≈
+        </Box>
+        {words}
+      </Typography>
+    </Tooltip>
+  )
+}
+
 /** "Type /outputfile faction ..." while the app holds no standing at all. */
 function NoStandingsHint({ standings, any }: { standings: Readonly<Record<string, string>>; any: boolean }): JSX.Element | null {
   if (!any || Object.keys(standings).length > 0) return null
@@ -182,7 +210,7 @@ export function QuestFactionsCard({ quests, details, graph, plan = false, questN
   const { standings, standingPoints: points } = useQuestStepView().evidence
   const dontCare = useDontCareFactions().keys
   const ignored = (f: string): boolean => isIgnored(dontCare, f)
-  const { receipt, gates, unmet, summary } = questFactionsPanel(quests, details, standings, ignored)
+  const { receipt, gates, unmet, listed, met, summary } = questFactionsPanel(quests, details, standings, ignored)
   const where = (row: QuestGateRow): string | undefined => (plan ? questGateWhere(graph, row.gate, questName) : undefined)
   const line = (g: QuestGateRow, testId?: string): JSX.Element => (
     <GateLine key={`${g.gate.faction ?? ''}|${g.gate.standing}`} row={g} standings={standings} {...(points === undefined ? {} : { points })} where={where(g)} {...(testId === undefined ? {} : { testId })} />
@@ -212,7 +240,8 @@ export function QuestFactionsCard({ quests, details, graph, plan = false, questN
             <Typography variant="subtitle2" component="h3" data-testid="quest-faction-needs-label" sx={{ fontWeight: 600, mt: 1.5, mb: 0.5 }}>
               Needs
             </Typography>
-            {gates.map((g) => line(g))}
+            {listed.map((g) => line(g))}
+            <MetNeeds met={met} listed={listed.length} points={points} />
             <Typography variant="caption" component="div" data-testid="quests-faction-note" sx={{ ...dim, mt: 0.5 }}>
               ⓘ {QUEST_FACTION_NOTE}
             </Typography>
