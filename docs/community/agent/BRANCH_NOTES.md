@@ -6958,9 +6958,10 @@ test that failed before the fix.
   MNK left the loadout. Several pets (Kunark, one shared inventory): an item must suit every pet.
   The old Garduk proc sighting (an SHM-only proc on a WAR/SHD pet) is an open oddity, not the rule.
 - **Scores are the pet's, never the player's role weights** (`PET_WEIGHTS`, shared/pets/petScore.ts).
-  Damage = damage per pet round over a bare pet: (fist x (1 + rank/10) + ratio x 28 one hand or x 42.5
-  two hand + dual wield x (fist + off-hand ratio x 28)) x (1 + STR/ATK/DEX percent) x (1 + highest
-  haste). The off-hand term exists only with one-hand weapons in BOTH hands (MEASURED.md "Pet melee":
+  Damage = damage per pet round over a bare pet: ((fist x (1 + rank/10) + ratio x 28 one hand or x 42.5
+  two hand) x (1 + cleave) + dual wield x (fist + off-hand ratio x 28)) x (1 + STR/ATK/DEX percent) x
+  (1 + highest haste), minus the bare pet's fist x (1 + cleave) (`bareRound`). The off-hand term
+  exists only with one-hand weapons in BOTH hands (MEASURED.md "Pet melee":
   the fist rides on a weapon hit, max 231 with Fangol +10; no off-hand swing beside a two-hander).
   Until 2026-12-05 the off hand dropped the fist, and two Wu's Fist of Mastery +10 lost to Fangol. Pure
   armor scores 0 there, so the plan never picks it "for damage"; a spare slot is left as it is (no tank
@@ -6968,7 +6969,12 @@ test that failed before the fix.
   (owner, 2026-12-05: Talisman of Kejaar Kerrath's "+6% pet damage" from 12 mana regen at a guessed
   0.5% a point, "nah that's silly"); `casterPct` and `PetScoreContext.casts` are gone, `PetFamily.casts`
   stays as a fact. The off hand's full hit is measured (two Wu fists, 2026-12-05: off-hand top 173 =
-  11 + 2 x (40 + 41)); the pet's cleave (an extra main-hand hit, 0.33 a main-hand hit) is not counted.
+  11 + 2 x (40 + 41)). CLEAVE IS COUNTED since 2026-12-05 (owner: "if we know true numbers sure"):
+  `petFacts` `petCleave`, 0.25 main-hand hits per main-hand swing from pet level 5 (every pet is a
+  Warrior; any weapon; the off hand never joins; one cleave about every 4 rounds, so haste speeds it),
+  carried as `PetScoreContext.cleave`. The main hand counts 1.25 times, so a two-hander gains on a pair
+  and its freed slot counts: owner's storage, Wu set 198.2 against the best Fangol set 194.6 (Sode in
+  the freed slot), the pet's gear 184.8 (were 173.7, 155.7, 147.8). MEASURED.md "Pet melee".
   TRAP: the shaman spirit's hand-to-hand verb is `claws`; search the log for it, not `hits`.
 - **Pet slots are any slot:** N = 4 + MAG 3, BST 3, NEC 2, ENC/DRU/SHM 1 (max 12) items; each wear slot
   holds one (two for ear, wrist, finger: the guide's "two earrings, two wrist items"); a two-hander takes
@@ -7039,19 +7045,19 @@ test that failed before the fix.
     proc; the Character tab's socket advice never read the lock. Worn haste NOT STACKING is the
     scorers' rule (`petScore`), not the lock's.
   - PROC ORDER, every list (owner's choice via the coordinator, 2026-12-05: rank by what the proc
-    does, not by required level): `pets/petProcWorth.ts`. Required level at or under the pet's is
-    the gate and only a tie-break. Damage and boosts first on one scale (damage per proc): damage is
+    does, not by required level): `pets/petProcWorth.ts`. Required level at or under the pet's is the
+    gate and only a tie-break. Damage and boosts first on one scale (damage per proc): damage is
     `spellMetricsAt` at the pet's level, DoT ticks in; a boost (a beneficial proc on the pet: haste %,
     STR/ATK/DEX at `PET_WEIGHTS.damagePct`) is that percent of the pet's melee damage per second
-    (`procScale`: base hit plus the set's damage, over the tier delay) for its length, capped at
-    `BOOST_SEC_CAP` (150 s, about one proc per weapon from MEASURED's 0.81 a minute; a permanent buff
-    counts the cap). Then debuffs (lowers AC, a stat, a resist, or slows), then utility (a damage
-    proc that hits one mob kind is utility: Dismiss Summoned "only hits Construct/Elemental"), then
-    unknown (not in the spell list, or the lookup pending). Worn haste is not subtracted from a haste
-    proc: whether they stack on a pet is not measured. The renderer looks each proc spell up once per
-    session (`PetExaltationsData` `useSpellFacts`, one cache with the worn effects); Best gear's
-    `procSwaps`, the proc card's `procAdvice` and `procWish` take the same `ProcWorthOf`, and each
-    offer says what the proc does ("Boil Blood (469 damage over 42 s)").
+    (`procScale`: the bare round, fist and its cleave, plus the set's damage, over the tier delay) for
+    its length, capped at `BOOST_SEC_CAP` (150 s, about one proc per weapon from MEASURED's 0.81 a
+    minute; a permanent buff counts the cap). Then debuffs (lowers AC, a stat, a resist, or slows),
+    then utility (a damage proc that hits one mob kind is utility: Dismiss Summoned "only hits
+    Construct/Elemental"), then unknown (not in the spell list, or the lookup pending). Worn haste is
+    not subtracted from a haste proc: whether they stack on a pet is not measured. The renderer looks
+    each proc spell up once per session (`PetExaltationsData` `useSpellFacts`, one cache with the worn
+    effects); Best gear's `procSwaps`, the proc card's `procAdvice` and `procWish` take the same
+    `ProcWorthOf`, and each offer says what the proc does ("Boil Blood (469 damage over 42 s)").
   - Proc advice: per weapon hand (`procSeatSwings`), gems whose proc fires at the pet's level, best
     for the pet first (the order above), loose before socketed, gear you wear last, one copy per
     name, one physical copy as the best move once. A proc that fires stays (the owner swaps for the

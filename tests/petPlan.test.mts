@@ -10,8 +10,8 @@ import { petPlan, petUse, placeText, unusedText, petNotes, procLine, filterPetTa
 import { ownedProcGems, procOfCopy, procSwapsFor, socketedProcGems } from '../src/shared/pets/petProcs'
 import { procWorthOf } from '../src/shared/pets/petProcWorth'
 import { PROC_SPELLS, SCALE_46 } from './petProcSpells.mts'
-import { petBaseHit, petFamily, petLevelOf, petSlotCount, petTierAt, petRankOf } from '../src/shared/pets/petFacts'
-import { petCheckStale, PET_CHECK_STALE_MS } from '../src/shared/pets/petSetup'
+import { PET_CLEAVE_FROM, PET_CLEAVE_PER_SWING, petBaseHit, petCleave, petFamily, petLevelOf, petSlotCount, petTierAt, petRankOf } from '../src/shared/pets/petFacts'
+import { petCheckStale, PET_CHECK_STALE_MS, petSetup } from '../src/shared/pets/petSetup'
 import { gemsByPlace, procSwaps } from '../src/shared/pets/petPlanView'
 import type { CarryRow } from '../src/shared/carryAll'
 
@@ -39,7 +39,7 @@ const TALISMAN = row('Talisman of Kejaar Kerrath', ['NECK'], ['ALL'], { HP_REGEN
 
 const SHM = petFamily('shm')!
 const tier = petTierAt(SHM, 50)
-const ctx = { baseHit: petBaseHit(tier, 10), dw: (tier.dw ?? 0) / 100 }
+const ctx = { baseHit: petBaseHit(tier, 10), dw: (tier.dw ?? 0) / 100, cleave: PET_CLEAVE_PER_SWING }
 const rule = { pairs: [SHM.pair], mine: ['WAR', 'MNK', 'SHM'] as never[] }
 
 test('RUBICITE NEVER WINS DAMAGE: pure armor adds no pet damage, so it scores 0 and is never picked for it', () => {
@@ -65,20 +65,59 @@ test('a spare slot in Damage stays as it is: pure armor is never added for damag
 })
 
 test('weapon damage is ratio x 28 one-hand, x 42.5 two-hand; delay comes from the pet, not the weapon', () => {
-  const two = damageValue([{ slot: 'PRIMARY', row: withExtra(row('2h', ['PRIMARY'], ['WAR'], { DMG: 20, DELAY: 20 }), { skill: '2H Blunt' }) }], { baseHit: 40, dw: 0 })
+  const two = damageValue([{ slot: 'PRIMARY', row: withExtra(row('2h', ['PRIMARY'], ['WAR'], { DMG: 20, DELAY: 20 }), { skill: '2H Blunt' }) }], { baseHit: 40, dw: 0, cleave: 0 })
   assert.equal(two, PET_WEIGHTS.twoHand)
-  const one = damageValue([{ slot: 'PRIMARY', row: withExtra(row('1h', ['PRIMARY'], ['WAR'], { DMG: 20, DELAY: 20 }), { skill: '1H Blunt' }) }], { baseHit: 40, dw: 0 })
+  const one = damageValue([{ slot: 'PRIMARY', row: withExtra(row('1h', ['PRIMARY'], ['WAR'], { DMG: 20, DELAY: 20 }), { skill: '1H Blunt' }) }], { baseHit: 40, dw: 0, cleave: 0 })
   assert.equal(one, PET_WEIGHTS.oneHand)
 })
 
 test('THE OFF HAND IS A FULL HIT: fist + ratio x 28, dual wield times a main-hand swing; no off hand beside a two-hander or an empty one', () => {
   const oneH = (n: string): GearRow => withExtra(row(n, ['PRIMARY', 'SECONDARY'], ['WAR'], { DMG: 20, DELAY: 20 }), { skill: 'Hand to Hand' })
-  const c = { baseHit: 40, dw: 0.5 }
+  const c = { baseHit: 40, dw: 0.5, cleave: 0 }
   const pair = damageValue([{ slot: 'PRIMARY', row: oneH('a') }, { slot: 'SECONDARY', row: oneH('b') }], c)
   assert.equal(pair, PET_WEIGHTS.oneHand + 0.5 * (40 + PET_WEIGHTS.oneHand), 'the off hand carries the fist part too (owner, 2026-12-05: two Wu fists)')
   assert.equal(damageValue([{ slot: 'PRIMARY', row: oneH('a') }], c), PET_WEIGHTS.oneHand, 'one weapon: no off-hand swing')
   assert.equal(damageValue([{ slot: 'SECONDARY', row: oneH('b') }], c), 0, 'an off hand alone does not swing')
   assert.equal(damageValue([{ slot: 'PRIMARY', row: oneH('a') }, { slot: 'SECONDARY', row: oneH('b') }], { ...c, dw: 0 }), PET_WEIGHTS.oneHand, 'a pet that does not dual wield yet')
+})
+
+// The owner's log, 2026-12-05 (MEASURED.md "Pet melee"): every pet cleaves about once every 4 rounds
+// with its main-hand weapon, 0.25 cleave swings at the target per main-hand swing, a cleave hit the size
+// of a main-hand hit; the off hand never joins. Owner, on counting it: "if we know true numbers sure".
+test('CLEAVE: the main hand counts 1 + cleave times, the off hand once; the bare pet cleaves too, so an item that adds nothing still scores 0', () => {
+  const oneH = (n: string): GearRow => withExtra(row(n, ['PRIMARY', 'SECONDARY'], ['WAR'], { DMG: 20, DELAY: 20 }), { skill: 'Hand to Hand' })
+  const c = { baseHit: 40, dw: 0.5, cleave: 0.25 }
+  const two = withExtra(row('2h', ['PRIMARY'], ['WAR'], { DMG: 20, DELAY: 20 }), { skill: '2H Slashing' })
+  assert.equal(damageValue([{ slot: 'PRIMARY', row: two }], c), 1.25 * PET_WEIGHTS.twoHand, 'a two-hander: its ratio part rides on every cleave')
+  const pair = damageValue([{ slot: 'PRIMARY', row: oneH('a') }, { slot: 'SECONDARY', row: oneH('b') }], c)
+  assert.equal(pair, 1.25 * PET_WEIGHTS.oneHand + 0.5 * (40 + PET_WEIGHTS.oneHand), 'the off-hand hits are not cleaved')
+  assert.equal(itemValue(RUBICITE_BP, 'damage', ctx), 0)
+  assert.equal(itemValue(TALISMAN, 'damage', ctx), 0)
+  const belt = damageValue([{ slot: 'WAIST', row: BELT }], c)
+  assert.ok(Math.abs(belt - 40 * 1.25 * ((1 + (24 * 0.1 + 16 * 0.05) / 100) * 1.51 - 1)) < 1e-9, 'haste and STR multiply the cleave too (it comes every few rounds, so haste speeds it)')
+})
+
+test("CLEAVE is every pet's from the Warrior's level 5; a pet below it does not cleave", () => {
+  assert.equal(PET_CLEAVE_FROM, 5)
+  assert.equal(petCleave(4), 0)
+  assert.equal(petCleave(5), PET_CLEAVE_PER_SWING)
+  assert.equal(petCleave(46), 0.25)
+  assert.equal(petSetup(['shm'], ['WAR', 'MNK', 'SHM'] as never[], 50, () => 10).ctx.cleave, 0.25, 'Frenzied Spirit X at 50: pet 46')
+  assert.equal(petSetup(['nec'], ['NEC'] as never[], 1, () => undefined).ctx.cleave, 0, 'Cavorting Bones: pet level 1')
+  assert.equal(petSetup([], ['WAR'] as never[], 50, () => undefined).ctx.cleave, PET_CLEAVE_PER_SWING, 'no pet picked: a Warrior, so it cleaves')
+})
+
+test("CLEAVE NARROWS THE WU PAIR'S LEAD: two Wu's Fist of Mastery +10 still beat Fangol +10 for Frenzied Spirit X, by about 5%, not 13%", () => {
+  const FIST = withExtra(row("Wu's Fist of Mastery", ['PRIMARY', 'SECONDARY'], ['MNK'], { DMG: 32, DELAY: 22 }), { skill: 'Hand to Hand' })
+  const round = (set: { slot: 'PRIMARY' | 'SECONDARY'; row: GearRow }[], cleave: number): number => damageValue(set, { ...ctx, cleave }) + ctx.baseHit * (1 + cleave)
+  const pair = [{ slot: 'PRIMARY' as const, row: FIST }, { slot: 'SECONDARY' as const, row: FIST }]
+  const fangol = [{ slot: 'PRIMARY' as const, row: FANGOL }]
+  const strip = (r: GearRow): GearRow => ({ ...r, stats: { DMG: r.stats.DMG, DELAY: r.stats.DELAY } })
+  const bare = (set: { slot: 'PRIMARY' | 'SECONDARY'; row: GearRow }[]) => set.map((p) => ({ ...p, row: strip(p.row) }))
+  const without = round(bare(pair), 0) / round(bare(fangol), 0)
+  const withCleave = round(bare(pair), 0.25) / round(bare(fangol), 0.25)
+  assert.ok(without > 1.12 && without < 1.14, `no cleave: ${String(without)}`)
+  assert.ok(withCleave > 1.04 && withCleave < 1.06, `with cleave: ${String(withCleave)}`)
 })
 
 test('BOTH HANDS AT ONCE: the plan trades a two-hander for a better one-hand pair even when one fist alone scores less', () => {

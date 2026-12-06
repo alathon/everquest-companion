@@ -129,3 +129,18 @@ test('TALISMAN OF KEJAAR KERRATH: its mana regen adds no pet damage, so the Wu s
   assert.deepEqual(names.slice(0, 2), ["Wu's Fist of Mastery +10", "Wu's Fist of Mastery +10"])
   assert.ok(names.includes('Cloak of Treason +8') && names.includes('Indicolite Breastplate +10'), names.join(', '))
 })
+
+// The owner, 2026-12-05, on counting the pet's cleave: "if we know true numbers sure". Every pet cleaves
+// with its main-hand weapon, 0.25 more main-hand hits per main-hand swing (MEASURED.md "Pet melee"), so a
+// two-hander gains on a pair, and the slot it frees still counts. Before cleave: Wu set 173.7, best Fangol
+// set 155.7, the pet's gear 147.8; with it 198.2, 194.6 and 184.8.
+test("CLEAVE (the owner's storage): the Wu set stays first, the best Fangol set now within 3% of it", () => {
+  const setup = petSetup(['shm'], ['WAR', 'MNK', 'SHM'] as never[], 50, () => 10)
+  assert.equal(setup.ctx.cleave, 0.25)
+  const wu = planWith(['WAR', 'MNK', 'SHM'], [...STORAGE, ...WU, ...WORN_REST], true)
+  const fangol = planWith(['WAR', 'MNK', 'SHM'], [...STORAGE, ...WORN_REST], true)
+  assert.deepEqual(wu.picks.slice(0, 2).map((p) => p.cand.label), ["Wu's Fist of Mastery +10", "Wu's Fist of Mastery +10"])
+  assert.ok(fangol.picks.some((p) => p.cand.row.name === 'Fangol') && fangol.picks.some((p) => p.cand.row.name === 'Sode of Empowerment'), 'Fangol keeps the freed slot for the Sode')
+  assert.ok(wu.next > fangol.next && wu.next < fangol.next * 1.03, `Wu set ${String(wu.next)}, Fangol set ${String(fangol.next)}`)
+  assert.ok(fangol.next > wu.now, "both beat the pet's gear")
+})

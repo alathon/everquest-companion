@@ -23,7 +23,7 @@ import type { SpellDetail } from '../spellDetail'
 import { spellMetricsAt } from '../spellMetrics'
 import { parseDurationMs } from '../spellDuration'
 import { SPELL_STAT_LABEL, spellStatGrants, type SpellStatGrant, type SpellStatKey } from '../spellStats'
-import { damageValue, PET_WEIGHTS, type PetScoreContext, type Placed } from './petScore'
+import { bareRound, damageValue, PET_WEIGHTS, type PetScoreContext, type Placed } from './petScore'
 
 export type ProcKind = 'damage' | 'boost' | 'debuff' | 'utility' | 'unknown'
 
@@ -73,7 +73,7 @@ const UNKNOWN: ProcWorth = { kind: 'unknown', value: 0, text: '' }
 /** The scale for these pets and their items: the pet level, and damage per main-hand round over the delay. */
 export function procScale(level: number | null, ctx: PetScoreContext, delays: readonly number[], placed: readonly Placed[]): ProcScale {
   const tenths = delays.length ? delays.reduce((a, b) => a + b, 0) / delays.length : DEFAULT_DELAY
-  return { level: level ?? DEFAULT_LEVEL, hitPerSec: (ctx.baseHit + damageValue(placed, ctx)) / (tenths / 10) }
+  return { level: level ?? DEFAULT_LEVEL, hitPerSec: (bareRound(ctx) + damageValue(placed, ctx)) / (tenths / 10) }
 }
 
 const anyMob = (target: string | undefined): boolean => target === undefined || ANY_MOB.has(target.trim().toLowerCase())
