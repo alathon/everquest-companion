@@ -116,7 +116,10 @@ impl OverlayMining {
                 self.note(ev, "landing");
                 true
             }
-            Kind::BuffWearOff | Kind::IllusionFade | Kind::BuffFade => {
+            // Not `BuffFade`: `Your <Spell> spell has worn off[ of <target>].` names its own spell,
+            // so filing it under whatever was cast in the last six seconds only ever mis-files it
+            // (2026-12-05: Harmony of Nature's fade "verified" as Conflagration's wear-off).
+            Kind::BuffWearOff | Kind::IllusionFade => {
                 self.note(ev, "wearsOff");
                 true
             }
@@ -181,5 +184,68 @@ impl OverlayMining {
         let value = self.miner.build();
         *built = Some((cursor, value.clone()));
         value
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ev(kind: &str, ts: i64, text: &str, extra: &str) -> Event<'static> {
+        let raw = format!("[Sat Dec 05 12:00:00 2026] {text}");
+        Event::from_json(&format!(
+            r#"{{"kind":"{kind}","seq":{ts},"ts":{ts},"raw":{}{extra}}}"#,
+            serde_json::to_string(&raw).expect("a string")
+        ))
+        .expect("event")
+    }
+
+    fn texts(m: &OverlayMining) -> Vec<String> {
+        m.build()["messages"]
+            .as_array()
+            .expect("messages")
+            .iter()
+            .map(|m| m["text"].as_str().unwrap_or_default().to_owned())
+            .collect()
+    }
+
+    /// One nuke cast every few seconds pairs every line around it with that nuke (2026-12-05): a
+    /// system line, an item's focus line and a fade that names its own spell teach nothing, and a
+    /// line the baseline already holds is not served. A real landing beside them still is.
+    #[test]
+    fn a_repeated_nuke_learns_no_system_line_and_no_named_fade() {
+        let faction = "Your faction standing with Vox could not possibly get any worse.";
+        let seed: Vec<SeedMessage> = vec![(
+            faction.to_owned(),
+            "landing",
+            vec![("Chaos Flux".to_owned(), 84)],
+        )];
+        let mut m = OverlayMining::new(SpellFacts::default(), &[("baseline", seed)]);
+        for i in 0..3 {
+            let t = 1_000_000 + i * 10_000;
+            let nuke = r#","spell":"Garrison's Mighty Mana Shock X""#;
+            m.observe(&ev(
+                "castBegin",
+                t,
+                "You begin casting Garrison's Mighty Mana Shock X.",
+                nuke,
+            ));
+            let lines = [
+                "Your faction standing with Ring of Scale could not possibly get any better.",
+                "Your Signet Ring of Tests (Exaltation) flickers with a pale light.",
+                "You feel your skin combust.",
+            ];
+            for (n, text) in lines.iter().enumerate() {
+                m.observe(&ev("unknown", t + 1 + n as i64, text, ""));
+            }
+            let fade = r#","spell":"Harmony of Nature VI","target":"a sand golem""#;
+            m.observe(&ev(
+                "buffFade",
+                t + 9,
+                "Your Harmony of Nature VI spell has worn off of a sand golem.",
+                fade,
+            ));
+        }
+        assert_eq!(texts(&m), vec!["You feel your skin combust.".to_owned()]);
     }
 }
