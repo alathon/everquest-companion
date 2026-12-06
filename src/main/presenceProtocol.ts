@@ -659,6 +659,12 @@ export const FOREGROUND_EVERY_TICKS = 10
  * second, not 125 — the same 15.6 ms quantum, and Chromium does not raise the system timer
  * resolution for a main-process timer. The number stays 8: it is a request for the platform's
  * floor, and the renderer already coalesces to `requestAnimationFrame` and drops the surplus.
+ *
+ * NOT ALWAYS 64 (2026-12-05): the cursor ring's probe (tests/e2e/cursorRingProbe.mts) measured 119-126
+ * samples a second on the owner's PC, where something has the 1 ms timer resolution on, so the ring
+ * drew a frame per sample on his 164 Hz display. The poll still asks for 8 ms; how many samples MOVE
+ * the ring is now a separate cap, `RING_MOVES_PER_SECOND` (60) through `createMovePacer`
+ * (shared/cursorRingFollow.ts, presenceEffects.ts rule 6).
  */
 export const CURSOR_POLL_MS = 8
 

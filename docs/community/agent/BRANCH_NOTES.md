@@ -6575,6 +6575,49 @@ test that failed before the fix.
   Pinned in `tests/hotkeyBoard.test.mts`, `tests/overlayHotkey.test.mts`; e2e wiring in
   `cursor-ring-color` (no key is set in e2e: a set takes a real system-wide key).
 
+- **Follow window and the move cap (2026-12-05, branch `cursor-ring-diet-1205`, resource diet C1):**
+  `shared/cursorRingFollow.ts`. `ringWindowMode(prefs)`: `follow` (the shape alone, the default)
+  or `cover` (crosshair or a trail on: both draw across the game). Follow = a square of
+  `followSide(prefs)` px (shape box, its diagonal for the diamond, plus `RING_GLOW_PX` 26 each side
+  for the `0 0 14px 4px` glow; 96 for the default 44 px circle) that main moves with `setBounds`
+  (`presenceEffects.ts followTo` -> `windows.ts setCursorRingBounds`). `followPlacement` centres it
+  on pointer + offset and holds it inside the EQ window, so the point sent to the page is constant
+  away from the edges (dedup: no IPC, no frame) and slides only at the edge, where the clipping is
+  the covering window's exactly (pinned pixel for pixel against `ringTransform`). The page
+  (`cursorRing.ts`, `cursor.html`) is unchanged: it draws the point it is sent.
+- **Cap:** `RING_MOVES_PER_SECOND` 60 through `createMovePacer`, asked before the pointer is read,
+  in both modes. Slots on a grid (a 15.6 ms Windows tick at 60/s still gives ~60, not 32) and half a
+  period between moves. `CURSOR_POLL_MS` stays 8: it measured 119-126 samples a second on the
+  owner's PC (164 Hz display), so before the cap the ring drew ~120 frames a second.
+- **Shape changes:** `placeRingWindow` parks the page before a follow<->cover switch (no stale point
+  drawn at the wrong window's corner), keeps the follow window's centre on a size change, and nulls
+  `lastSent` on any EQ window, size or offset change; `forgetRingWindow` on every destroy.
+- **Measured** (`tests/e2e/cursorRingProbe.mts`, below): added CPU while the pointer moves, % of one
+  core: before (covering, ~112 frames/s) ring renderer 6.8, GPU process 10.9, main ~0; following at
+  60/s 0.4-0.7, ~0, 4.2-4.6 (main's `setBounds` timed at 359 us CPU per move, a covering IPC send at
+  10 us); following at 30/s 0.2, ~0, 2.0; with the crosshair (covering) 6.5 / 10.7 before, 5.8 / 7.4
+  at 60/s, 2.7 / 2.5 at 30/s. The table is in the `cursorRingFollow.ts` header. 60 is the default;
+  30 is cheaper but nobody has watched it on a screen yet.
+- **Probe:** `tests/e2e/cursorRingProbe.mts` (not a spec). Ring on through `eq.setCursorRing`,
+  presence through the EQ_E2E door `globalThis.__eqPresence` (`presence.ts`; e2e.ts's sixth
+  behaviour), the EQ window faked 2560x1440 OFF every screen, `screen.getCursorScreenPoint`
+  replaced by a synthetic circle (the real mouse is never read or moved), the ring window shown
+  inactive by the probe, launched with `--disable-features=CalculateNativeWinOcclusion` and WITHOUT
+  `--disable-frame-rate-limit` (`launchApp({ frameArgs })`). Alternating STILL/MOVING phases, CPU
+  per process (`treeCounters`) and GPU per pid (`gpuByPid`, both in `resourceProbeSignals.mts`).
+  Cannot see dwm (the window is off screen) or smoothness. Main's CPU is noisy (1-7% in still
+  phases): read medians over 3+ rounds.
+- **Not identical, known:** (1) at the game window's edge, on the move where the window stops or
+  starts sliding, the window moves at once and the page repaints a frame later, so the shape can
+  trail by that one move's distance for a frame; (2) every overlay moves 60 times a second, not
+  ~112: the crosshair and the trail too (the trail gets half the vertices); (3) main now pays the
+  moves (about 4% of a core at 60/s), so a main stall still freezes the ring, as before; (4) not
+  seen on a real screen, at 125%/150% or across two monitors of different scale (the probe's window
+  is off screen, this PC has one 100% monitor): the follow rectangle is DIP like the pointer and the
+  EQ window, and stays inside the EQ window, so only an EQ window spanning two scales would cross a
+  DPI boundary. Optional, not built: moving the window off main (a native `SetWindowPos` from the
+  presence worker still lands its window messages on main's thread, so it may not save much).
+
 ## Shared build cache and low-priority builds (2026-11-27, branch `shared-cargo`)
 
 - **sccache as `rustc-wrapper`**, set once per PC in `%USERPROFILE%\.cargo\config.toml`, not in

@@ -18,10 +18,13 @@
 //      click-through and `cursor: none`. Only the halo follows, so even if a frame is dropped
 //      the pointer the user is aiming with is exactly where it always was. There is no path by
 //      which this feature can make the mouse itself feel heavy.
-//   2. NEWEST POINT WINS; STALE POINTS ARE DROPPED, NEVER QUEUED. Main streams samples at
-//      ~8 ms — faster than any display refreshes. We keep ONE variable and paint it on the next
-//      animation frame. A backlog is therefore impossible by construction: if ten samples land
-//      between two frames, nine are overwritten and cost a single assignment each. Queueing
+//   2. NEWEST POINT WINS; STALE POINTS ARE DROPPED, NEVER QUEUED. Main sends at most 60 points a
+//      second (presenceEffects.ts rule 6, 2026-12-05; it used to be one per 8 ms sample, 125 a second
+//      on the owner's PC), and while the window FOLLOWS the pointer (shared/cursorRingFollow.ts) it
+//      sends one only at the game window's edge: main moves the window instead, and this page draws
+//      nothing at all. Points can still bunch up between two frames, so we keep ONE variable and
+//      paint it on the next animation frame. A backlog is therefore impossible by construction: if
+//      ten samples land between two frames, nine are overwritten and cost one assignment each. Queueing
 //      them would be exactly the "feels laggy" failure — a ring replaying where the mouse USED
 //      to be.
 //   3. COMPOSITOR-ONLY PAINTING. The ring element (and its inner mark, a child that rides along)

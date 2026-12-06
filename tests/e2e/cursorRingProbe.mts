@@ -34,6 +34,7 @@ import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, sleep } from './appHarness.mjs'
 import { launchApp, mainWindow, removeUserData } from './appWindow.mjs'
 import { gpuByPid, treeCounters } from './resourceProbeSignals.mjs'
+import { IPC } from '../../src/shared/ipc'
 
 const arg = (name: string, fallback: string): string => {
   const i = process.argv.indexOf(`--${name}`)
@@ -85,13 +86,17 @@ async function startRing(app: ElectronApplication, page: Page): Promise<{ rect: 
       const w = BrowserWindow.getAllWindows().find((x) => /cursor\.html/.test(x.webContents.getURL()))
       if (!w || w.webContents.isLoading()) return 0
       if (!w.isVisible()) w.showInactive()
+      // Counts main's own setBounds calls on the ring window (a 'move' event can fire more than
+      // once per call), by wrapping the instance's method; the app calls it through the instance.
       const g = globalThis as unknown as { __ringMoves: number; __ringHooked?: boolean }
       if (!g.__ringHooked) {
         g.__ringHooked = true
         g.__ringMoves = 0
-        w.on('move', () => {
+        const set = w.setBounds.bind(w)
+        w.setBounds = (b, animate) => {
           g.__ringMoves++
-        })
+          set(b, animate)
+        }
       }
       return w.webContents.getOSProcessId()
     })
@@ -162,6 +167,9 @@ async function phase(label: string, moving: boolean, ctx: { app: ElectronApplica
     })
   await take()
   await takeMoves()
+  // The counters run from here to the last take, across both CPU snapshots (about a second of
+  // PowerShell each), so their rates divide by that span, not by the CPU window.
+  const counted = Date.now()
   const c0 = treeCounters(ctx.rootPid)
   const gpu = gpuByPid(Math.max(1, SECONDS - 2))
   const t0 = Date.now()
@@ -170,6 +178,7 @@ async function phase(label: string, moving: boolean, ctx: { app: ElectronApplica
   const c1 = treeCounters(ctx.rootPid)
   const page = await take()
   const moves = await takeMoves()
+  const countSecs = (Date.now() - counted) / 1000
   const gpuMap = await gpu
   const cpu: Record<string, number> = {}
   for (const [pid, b] of c1) {
@@ -186,11 +195,46 @@ async function phase(label: string, moving: boolean, ctx: { app: ElectronApplica
     label,
     cpu,
     gpu: ctx.gpuPid === null ? 0 : (gpuMap.get(ctx.gpuPid) ?? 0),
-    framesPerS: page.frames / secs,
-    pointsPerS: page.points / secs,
-    movesPerS: moves / secs,
+    framesPerS: page.frames / countSecs,
+    pointsPerS: page.points / countSecs,
+    movesPerS: moves / countSecs,
     bounds
   }
+}
+
+/**
+ * Main's own CPU per ring move, both kinds, timed back to back in main with the pointer still: a
+ * follow move (`getBounds` + `setBounds`, what windows.ts setCursorRingBounds does) and a covering
+ * move (one `webContents.send` of a point). The phase medians cannot resolve main's share (its
+ * still phases wander 1-7% of a core); this can. Process CPU, so main's IO thread is in it; Windows
+ * books process CPU in 15.6 ms ticks, hence thousands of each.
+ */
+async function benchMain(app: ElectronApplication): Promise<string> {
+  await app.evaluate(() => {
+    ;(globalThis as unknown as { __probeCursor: { moving: boolean } }).__probeCursor.moving = false
+  })
+  await sleep(1500)
+  return app.evaluate(
+    ({ BrowserWindow }, o) => {
+      const w = BrowserWindow.getAllWindows().find((x) => /cursor\.html/.test(x.webContents.getURL()))
+      if (!w) return 'main bench: no ring window'
+      const b = w.getBounds()
+      let c = process.cpuUsage()
+      for (let i = 0; i < o.moves; i++) {
+        w.getBounds()
+        w.setBounds({ x: b.x + (i % 2), y: b.y, width: b.width, height: b.height })
+      }
+      let d = process.cpuUsage(c)
+      w.setBounds(b)
+      const move = (d.user + d.system) / o.moves
+      c = process.cpuUsage()
+      for (let i = 0; i < o.sends; i++) w.webContents.send(o.channel, { x: -9999 - (i % 2), y: -9999 })
+      d = process.cpuUsage(c)
+      const send = (d.user + d.system) / o.sends
+      return `main bench (${String(o.moves)} moves, ${String(o.sends)} sends, ${String(b.width)}x${String(b.height)} window): follow move ${move.toFixed(0)} us CPU, covering send ${send.toFixed(0)} us CPU; at 60 a second ${((move * 60) / 1e4).toFixed(2)}% vs ${((send * 60) / 1e4).toFixed(2)}% of one core`
+    },
+    { moves: 2000, sends: 20000, channel: IPC.onCursorPoint }
+  )
 }
 
 const COLS = ['main', 'ring renderer', 'GPU process', 'other renderers', 'utility', 'engine']
@@ -224,6 +268,7 @@ async function main(): Promise<void> {
       results.push(await phase(`still ${String(i)}`, false, ctx))
       results.push(await phase(`moving ${String(i)}`, true, ctx))
     }
+    const bench = await benchMain(app)
     const head = `phase        ${COLS.map((c) => c.slice(0, 9).padStart(9)).join(' ')}    total  GPU%gp  points/s frames/s  moves/s  ring window`
     const still = results.filter((r) => r.label.startsWith('still'))
     const mov = results.filter((r) => r.label.startsWith('moving'))
@@ -235,7 +280,8 @@ async function main(): Promise<void> {
       head,
       ...results.map(row),
       `median moving minus median still: ${delta.join('; ')}; total ${(totals(mov) - totals(still)).toFixed(2)}; GPU% ${(median(mov.map((r) => r.gpu)) - median(still.map((r) => r.gpu))).toFixed(2)}`,
-      `median moving: points/s ${median(mov.map((r) => r.pointsPerS)).toFixed(1)}, frames/s ${median(mov.map((r) => r.framesPerS)).toFixed(1)}, window moves/s ${median(mov.map((r) => r.movesPerS)).toFixed(1)}`
+      `median moving: points/s ${median(mov.map((r) => r.pointsPerS)).toFixed(1)}, frames/s ${median(mov.map((r) => r.framesPerS)).toFixed(1)}, window moves/s (setBounds calls) ${median(mov.map((r) => r.movesPerS)).toFixed(1)}`,
+      bench
     ].join(NL)
     console.log(report)
     const out = arg('out', '')

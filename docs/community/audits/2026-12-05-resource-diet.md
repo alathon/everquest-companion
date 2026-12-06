@@ -18,6 +18,7 @@ logging (`small-fixes-1205`). Earlier audits this builds on: [2026-12-03-efficie
 - The biggest single cost in play is the **cursor ring** (Cursor overlay): about 13% of one core while the
   mouse moves (GPU process +6%, the ring's renderer +4%, main +3%), to move a 26 px circle across a
   2560x1440 transparent window. Left as an M (C1): a ring-sized window moved by main would draw no frames.
+  Built the same day (C1 below): renderer + GPU process about 17% of a core to under 1%, main +4%.
 - **Disk**: the engine's two state files are about 380 MB an hour (another helper's). The app's own disk
   writes are about 20 MB an hour, most of it the Gaps save of the attached character (2.1 MB every ten
   minutes, C4). The "122 MB/h" main writes and "33 MB/h" the GPU process writes in Task Manager-style
@@ -126,7 +127,15 @@ unit files that name a changed file (116 pass) and the 50 that scan the source t
 
 ## C. Left, with size
 
-1. **Cursor ring as a small moving window** (M). Today one transparent window covers the whole EverQuest
+1. **Cursor ring as a small moving window** (M). **Built 2026-12-05** (branch `cursor-ring-diet-1205`;
+   BRANCH_NOTES, cursor ring section, "Follow window and the move cap"; requirements `cursor-ring.md`): the
+   shape alone follows in a ring-sized window moved by main, and every overlay moves at most 60 times a
+   second (it drew about 112 frames a second on the owner's PC). Measured with a new probe,
+   `tests/e2e/cursorRingProbe.mts` (the app's own ring code, the EQ window faked off screen, a synthetic
+   pointer): added CPU while the pointer moves, ring renderer 6.8 to 0.4-0.7% of a core, GPU process 10.9
+   to about 0, main about 0 to 4.2-4.6 (a `setBounds` is 359 us of main's CPU); with the crosshair, which
+   keeps the covering window, 6.5 to 5.8 and 10.7 to 7.4 (30 a second: 2.7 and 2.5). The text below is the
+   proposal as it was written. Today one transparent window covers the whole EverQuest
    window and the ring moves inside it by CSS transform: every mouse move is a renderer frame and a GPU
    compositor frame of a 2560x1440 surface, about 13% of one core while the mouse moves. A window the size
    of the ring, moved by main with `setBounds` on each sample, draws nothing at all per move (the window
@@ -175,5 +184,8 @@ counts every write a process makes: files, pipes and sockets. Electron's process
 
 - The probe, before and after a change, same log and options (above). Compare style recalcs/s and the IPC
   line, not the GPU-process CPU (the harness trap).
+- The cursor overlay alone: `node --import tsx tests/e2e/cursorRingProbe.mts [--crosshair] [--out <file>]`
+  (Node 24): the ring's added CPU per process and GPU time with the pointer still and moving, the page's
+  frames, the window moves, and main's CPU per move. Its header says what it fakes and cannot see.
 - Live, read only: per-process CPU and GPU counters on the owner's app pids (the coordinator's
   `sample-resources.ps1` shape); a file's real writes by its mtime, not by `fs.watch` alone.
