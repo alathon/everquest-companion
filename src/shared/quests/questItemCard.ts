@@ -25,7 +25,22 @@ export function questItemCardName(name: string, info: Pick<QuestItemInfo, 'page'
  * the item's KEY stays the page's words, so no step id, graph node key or saved tick moves.
  */
 export function questItemShownName(name: string, info: Pick<QuestItemInfo, 'page' | 'realName'> | undefined): string {
-  return info?.realName === true ? questItemCardName(name, info) : name
+  return questItemGameName(info?.realName === true ? questItemCardName(name, info) : name)
+}
+
+/**
+ * Item pages whose title carries an article the game does not print, page -> the game's name (owner, 2026-12-06: "we need
+ * to work around it and make sure the quest says Shovel in our tool"). Malkil's log: "You offered 1 Broom +4 to Vira",
+ * "You offered 1 Shovel to Vira", loot "Broom +4" / "Shovel +4", for the wiki's `A Broom` and `A Shovel` (itemname the
+ * same). The wiki cannot change: `Shovel` is another item's page. A map, not a rule: 111 quest items start with an
+ * article and many keep it in game; only a log line shows which do not. Display only, as `questItemShownName`: the key,
+ * the card, the wiki link and held counts keep the page's name (`A Ruby` and `Ruby` are two items).
+ */
+const GAME_NAMES: Readonly<Record<string, string>> = { 'A Broom': 'Broom', 'A Shovel': 'Shovel' }
+
+/** The name the game prints for an item, where it differs from the wiki page's (`GAME_NAMES`), else the name. */
+export function questItemGameName(name: string): string {
+  return GAME_NAMES[name] ?? name
 }
 
 /** Every item a list of names shows otherwise, as name -> shown words (empty when none does). */
