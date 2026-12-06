@@ -540,6 +540,15 @@ impl BuffsModule {
         self.mining.borrow().register()
     }
 
+    /// The mined overlay, read-only, for the length of `f`: what the state writer diffs against
+    /// what it last wrote, without the copy [`BuffsModule::overlay_register`] makes.
+    pub fn with_overlay_miner<R>(
+        &self,
+        f: impl FnOnce(&crate::message_overlay::MessageOverlayMiner) -> R,
+    ) -> R {
+        f(self.mining.borrow().miner())
+    }
+
     /// The mined overlay's change signal, for the state writer: equal readings mean
     /// [`BuffsModule::overlay_register`] would give the same register.
     #[must_use]

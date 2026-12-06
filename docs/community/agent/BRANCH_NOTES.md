@@ -6998,6 +6998,80 @@ test that failed before the fix.
 - **Attach reads move, never copy:** `read_ledger` and `read_register` take the `sources` array out
   of the parsed document, and `seed_persisted`/`seed_store` take the read by value.
 
+## Engine state files: a journal beside each (2026-12-05, branch `engine-state-writes-1205`)
+
+Owner, 2026-12-05: "lets reduce CPU, GPU, and SSD/HDD usage as much as possible without losing
+performance or functionality", and for this fix "as long as it doesn't corrupt the data or cause
+performance or functionality loss".
+
+- **What changed.** `resist-ledger.json` and `message-overlay.json` keep the app's format, but the
+  engine no longer rewrites them whole on every minute that changed something. It appends one
+  record per write beat to `<file>.journal` (`engined/src/state_journal.rs` is the format and its
+  safety argument): the attached character's bucket restated whole on the generation's first write,
+  then only the rows and messages whose content moved (`state_track.rs`, digests per in-memory slot).
+  A thread of its own (`state_writer.rs`) frames, appends, flushes and compacts, so the ingest thread
+  never waits for the disk. The file is written whole only at an attach that found a journal (in the
+  background, so the app's own readers, which read the file alone, see everything), when the journal
+  passes half the file, when there was no file to amend, after a failed write, and when a record cannot
+  say what happened (a bucket replaced or gone: `Plan::Whole`).
+- **Measured** on copies of the owner's 99 MB log and profile (19.1 MB ledger, 4.0 MB overlay), the
+  last 6.47 h of play replayed with a beat per second (`state_replay_tests.rs`, `#[ignore]`d, run by
+  hand against copies; the header says how). Before: 285 whole writes, 2,286 MB, 354 MB/h; the
+  writes held the ingest thread 4.9 s/h, per write beat p50 45 ms, p90 222 ms, max 683 ms. After:
+  3.25 MB, 0.50 MB/h, of which 2.97 MB is the generation's first record (the restated bucket) and the
+  rest 0.04 MB/h; 75 ms/h on the ingest thread, per write beat p50 1.1 ms, p90 3.8 ms, max 24 ms (the
+  first record). Plus the fold-in: every attach that finds a journal writes both files whole on the
+  writer thread (23 MB, 0.5-0.9 s), which is each launch and each character switch made a minute or
+  more after the last attach (the generation's first record is at beat 60), not strictly once per
+  launch. The attach's read on the ingest thread grew 45-240 ms (fingerprint of the file + replay;
+  the review measured up to 240 ms, my replay 30-45), and the old full write at beat 60 (~260 ms on
+  the ingest thread) is gone.
+- **Safety.** A journal names the exact file it amends by fingerprint (the app's own `fingerprint`,
+  both sides), so a file written whole by anyone else (an older build, the app's archive step, this
+  engine's own compaction) makes it stale and it is ignored. Each line carries its own fingerprint and
+  ends in a newline: a torn or damaged line ends the replay there and every record before it stands,
+  and each record holds whole values, so a prefix is exactly the state at an earlier write. A record
+  is all or nothing. Before every append the writer compares the file's length and mtime with the ones
+  it last wrote or read; anything else is a whole write at the next beat. Whole writes stay temp +
+  fsync + rename, then the journal is removed (a crash between the two leaves a stale journal).
+- **Proof.** `state_track_tests.rs` drives a store and a register through 120 random writes per seed
+  and asserts after every record that the file amended by the journal loads exactly what the whole
+  write loads (same buckets, rows, order); then cuts the journal at every byte of its start and 300
+  places after, and changes 100 random bytes: each read-back is the last whole record's state. The
+  replay harness asserts the same on the owner's data at the end of the session.
+- **The app reads journals in three places** (`dataServer/stateJournal.ts readEngineState`): the
+  archive's bucket capture (`engineBuckets.takeBuckets`, engine running; `waitForEngineWrite` also
+  watches the journals), its launch placement (which writes the amended file whole and drops the
+  journal), and the overlay seed at launch (`overlayPersistence.loadUserSources`, read before the
+  engine attaches). `resist/store.ts` still reads the file alone: it reads after the attach, by which
+  time the attach's compaction has landed. `tests/fixtures/engine-state-journal/` is written by the
+  engine (`EQC_WRITE_JOURNAL_FIXTURE=1 cargo test -p engined --bin engined the_shared_journal_fixture`)
+  and pinned on both sides; it is `-text` in `.gitattributes` (each line's fingerprint covers its bytes).
+- **TRAPS.** A new field on `ResistRow`/`RowSpec` is a compile error in `state_track.rs digest_row`
+  (destructured on purpose): add it to the digest. A new way to change an overlay message's text,
+  role or a spell's display name inside a bucket breaks `digest_bucket`'s premise (it folds only
+  counts and lengths for settled buckets): make it a `Plan::Whole` or digest the strings. A new way
+  to remove a row or message from a bucket must move the ledger's generation or be a whole write.
+  Do not change the line framing or the op shapes without the app's reader and the fixture.
+  The app reads the journal BEFORE the file (`stateJournal.ts readOnce`): the engine replaces the file
+  and then removes the journal, so a file-then-journal read that straddles a whole write gets the old
+  file and no journal, a journal's worth behind (review, 2026-12-05: 32 of 54 whole writes of a 15 MB
+  file by a release engine; 0 of 80 journal-first). Keep both orders: writer file-then-journal, reader
+  journal-then-file.
+- **Leftovers.** An engine killed mid-write (quit during a write, a crash) can leave
+  `<file>.tmp` or `<file>.journal.tmp`; the next whole write of that file (or the next fresh
+  journal) replaces it, nothing reads it. A stale journal is ignored by every reader and removed at
+  the next attach.
+- **For the checkpoint's P2** (review C6): `StateDir::seeded` settles the trackers at the seed. A
+  restore that later replaces the resist or buffs state must settle them again (or force a whole
+  write), or the next record amends positions the disk no longer has.
+- **Older builds.** They read the file alone and never open the journal: a downgrade misses what is
+  in it (the attached character's next fold re-derives it); an upgrade after an older build wrote the
+  file finds the journal stale and drops it. No migration.
+- **Fold touched, additively:** `ResistModule::ledger()`, `BuffsModule::with_overlay_miner`,
+  `OverlayMining::miner`, `MessageOverlayMiner::bucket_keys/bucket_messages` and `MessageView`
+  (`register()` now builds each message through `MessageView::counts`). No serialization changed.
+
 ## Engine-to-screen pipe (2026-12-03, branch `eff-pipe-1203`; audits/2026-12-03-efficiency-review.md)
 
 - The meters' `combat:activity` ping rides ONE cursor: the engine's `combat` (engined

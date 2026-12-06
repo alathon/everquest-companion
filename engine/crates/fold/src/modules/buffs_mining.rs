@@ -162,6 +162,12 @@ impl OverlayMining {
         self.miner.register()
     }
 
+    /// The miner, read-only: the state writer looks at each bucket's messages to write only the
+    /// ones that changed, where [`OverlayMining::register`] copies them all.
+    pub fn miner(&self) -> &MessageOverlayMiner {
+        &self.miner
+    }
+
     /// The served overlay: built once per cursor, with the clock patched in (see the header).
     pub fn build(&self) -> Value {
         let cursor = self.announce.cursor();

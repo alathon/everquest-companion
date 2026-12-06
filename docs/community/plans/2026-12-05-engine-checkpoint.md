@@ -365,6 +365,12 @@ From the independent review of P1 (2026-12-05), E1 to E8, with this branch's own
   buckets over newer ones on disk. Replace them from the files after the restore (bump the ledger
   generation and the overlay announce), or strip them at save. Branch `engine-state-writes-1205`
   is moving these files to a journal: follow whichever lands.
+- E6b (review of `engine-state-writes-1205`, C6) The state files now take a journal: at attach
+  `StateDir::seeded` settles the trackers (`state_track.rs`) to what memory holds right after the
+  seed, and later records amend positions from there. A restore that replaces the resist or buffs
+  state after that must call `seeded` again (or force a whole write of both files), or the next
+  record amends rows the disk no longer has. BRANCH_NOTES, "Engine state files: a journal beside
+  each".
 - E7 `Fold` is not `Send`: the 230-290 ms serialize runs on the ingest thread; only the file write
   (temp + fsync + rename) moves off it. Memory: one 50-60 MB buffer at save; the file plus the state
   at restore.
