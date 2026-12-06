@@ -2124,8 +2124,32 @@ Laws
   and factions stay matched by name: the log speaks in names.
 - Evidence comes from what the app already folds (`useQuestEvidence.ts`): held counts are the Sky
   tab's reconcile (so both tabs show one number) minus hand-ins the Sky ledger did not count;
-  hand-ins are the served turn-ins; standings are the Factions tab's. The log cannot prove a kill,
-  coin, a talk or travel: those are hand ticks and the panel says so.
+  hand-ins are the served turn-ins; standings are the Factions tab's. The log cannot prove coin, a
+  talk or travel: those are hand ticks and the panel says so. A kill it can (below).
+- A KILL STEP IS DONE FROM THE LOG (owner 2026-12-05, The Torrid Corruptor: "why does my kill not register
+  in the quest for lord?"; ruling: "it should show i looted stuff from the corpse.. only way i can do that is
+  if i was in the group that killed the guy"). `killVerdict` (questState.ts), after the hand-in and held
+  verdicts, kill nodes only, after the quest's Start over, one kill does it (no count: a kill node's `need`
+  sums its parent edges, so the Torrid kill feeding two drops reads 2): (1) the newest kill the progression
+  module credits to the player, their blow or their bound pet's (`creditedKillsFrom` over `killTs` /
+  `killCredit` / `killName` / `killNames`: the Leveling tab's and dropObs/killRows.ts's credit; NO new pet
+  binding, the 2026-10-09 ruling stands), why `kill`, "Killed by your pet / by you (seen in your log)";
+  else (2) the newest loot from the NPC's corpse (`corpsesFrom` over the loot rows' `source`, any item, a
+  Reward Chest is no corpse), why `corpse`, "Killed: you looted X from <NPC>'s corpse (seen in your log)".
+  NPCs match by `mobKey` (the cons' key). A held loot node does NOT cover the kill under it (`settles`: a
+  held item can come from a trade), which is why the step stayed todo before. Evidence fields `kills`,
+  `corpses`; both are in `graphEvidenceRead` / `sameGraphEvidence` by the kill nodes' NPCs.
+- Cost (measured shape, 2026-12-05): `useQuestEvidence` reads `progression` through `useHeldModule` at most
+  every 15 s (`KILLS_HOLD_MS`): the snapshot is 0.6-3.2 MB and its cursor moves on every experience, loot,
+  kill and witnessed death line. The index is kept on the kill columns' identity (a clock tick copies the
+  snapshot, not its columns). A looted corpse ticks at once (the loot module is already read); a pure
+  credited kill can take up to 15 s. The item warning (QuestItemWatcher) passes no snapshot and gets the
+  last one a window reader passed, as with the cons.
+- Measured on the owner's log (2026-12-05): `parity` over the session slice credits Lord Grimrot as a pet
+  kill (credit 1) because "Garer told you, 'Attacking a druid Master.'" (14:48:06) bound Garer and a
+  summoned pet survives zone lines; the owner thought he needed /pet leader. `fold/tests/quest_kill_credit.rs`
+  pins both rows over his scrubbed lines, and that without the tell nothing is credited but the loot still
+  names the corpse.
 - "Start over" stores a since-time per quest: older hand-ins stop counting for it and its ticks
   clear. Repeatable quests depend on it.
 - The step line and the hand-in list come from the step's own `gives`; other kids are prerequisites.

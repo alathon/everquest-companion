@@ -10,7 +10,8 @@
  * item card and a node naming no item opens none, a crafted item's "Open in Tradeskills" opens its
  * recipe and Back returns to the quest with its panel, Hide complete hides finished steps (a fresh tick
  * after a wait, an untick within it keeps the step), a log line reaches a graph node, a logged hand-in's
- * faction line reaches its step's panel and pins the page's unplaced hit (questLogHitsSteps.mts), The Fiery Avenger
+ * faction line reaches its step's panel and pins the page's unplaced hit (questLogHitsSteps.mts), loot from Lord
+ * Grimrot's corpse and a bound pet's killing blow tick The Torrid Corruptor's kill steps (questKillSteps.mts), The Fiery Avenger
  * draws one Deepwater Knights gate whose hover and panel say the page named it (questGateNameSteps.mts), its Blessing of
  * Nobility panel opens on the Turn in -> Reward focus block (questFocusSteps.mts), the Plan page's
  * folds and its Graph / List row directly on the graph (questPlanTidySteps.mts), and the item card on
@@ -39,6 +40,7 @@ import { stepNextHover } from './questNextHoverSteps.mjs'
 import { stepFinalReward, stepLevelSort } from './questSortSteps.mjs'
 import { stepStartLocCopy } from './questCopyLocSteps.mjs'
 import { stepHandInFactions } from './questLogHitsSteps.mjs'
+import { stepKillEvidence } from './questKillSteps.mjs'
 import { stepGateName } from './questGateNameSteps.mjs'
 import { stepFocusBlock } from './questFocusSteps.mjs'
 import { stepWikiGuide } from './questWikiGuideSteps.mjs'
@@ -416,6 +418,7 @@ async function main(): Promise<void> {
       await stepHide(page)
       await stepLog(page, log)
       await stepHandInFactions(page, log)
+      await stepKillEvidence(page, log)
       await stepGateName(page)
       await stepFocusBlock(page)
       await stepNote(page)
