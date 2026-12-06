@@ -39,6 +39,16 @@ test("the player's own AFK auto-reply echo never fires it", () => {
   assert.equal(fires(`${TS}You told Soandso, 'Malkil tells you, 'afk''`), false)
 })
 
+test('a tell received while AFK still fires: AFK is not a mute (owner, 2026-12-06)', () => {
+  // The order the game writes it: AFK on, the incoming tell, then the auto-reply it sends back.
+  const lines = [
+    `${TS}You are now A.F.K. (Away From Keyboard).`,
+    `${TS}Drywrought tells you, 'you there?'`,
+    `${TS}You told Drywrought, 'Malkil tells you, 'I am AFK right now.''`
+  ]
+  assert.deepEqual(lines.map(fires), [false, true, false], 'the incoming tell fires; only the outgoing echo is silent')
+})
+
 test('outgoing tells, channels, group chat and NPC speech stay silent', () => {
   for (const line of [
     `${TS}You told Soandso, 'on my way'`,
