@@ -108,6 +108,21 @@ SK, others).
   44 and 11:00 at the level-50 cap, never 13:00. The Alchemy guide reads that potion by the
   drinker's level ("Damage shield equal to half of your level"). 266 committed rows state a flat wiki
   number the table scales below its cap; 181 state the formula (62 topping out past 50).
+- **The duration codes, checked one by one** (owner's log and the catalog, 2026-12-05; the table and
+  its source are in `engine/crates/fold/src/client_duration.rs`). Of the catalog's 1,043 rows with a
+  duration, 1,020 are in the client file; 910 carry a code the engine reads (3: 416, 1: 96, 7: 91,
+  10: 78, 11: 55, 2: 41, 6: 37, 9: 36, 8: 35, 4: 25); 688 of those equal the catalog's number at
+  level 50, 130 are shorter there, 92 longer (EQ Legends re-tiers, focus-effect rows). Base rank, no
+  focus, own casts land within two ticks of the code (usually one to two ticks over: the wear-off
+  prints on the tick after the last): code 2 O`Keil's Embers 68-92 s at 11-18 (60-84 s by the
+  code), code 3 Reckless Strength 188-191 s at 21-28 (180 s), code 6 Fleeting Fury 24 s at 15 (18
+  s), code 1 Echoing Light 14-17 s (6 s, a one-tick cap); code 10 base-rank Shield of Lava 902-903 s
+  at the 900 s cap. With focus the ratio is constant across levels, which is the slope check: code
+  10 Celerity x1.20 (40-42), Chloroplast x1.06 (42, 44, 48), Feedback x1.05 (30, 34); code 9
+  Alacrity VII x2.87-2.90 (43, 48, 49, 50). Code 2 is L/2 + 5 (EQEmu today): an older 0.6 x L that
+  16 wiki range ends were written with gives ratios 1.32-1.62 on the same O`Keil's Embers cycles.
+  Code 6 is L/2: the wiki's 30 code-6 range ends all state it, 5 contradict EQEmu's L/2 + 2. Not
+  seen below a cap in the log: 4, 7, 8, 11, 12.
 - **NPC partial dispels take time, not buffs, and the log does not say how much** (owner's log Aug 12
   to Dec 5, read 2026-12-05). Patch notes 2026-06-09: Avatar Power, Lava Breath, Frost Breath,
   Beholder Dispel and Phobocancel "now only reduce the duration of the effected buff". In the
