@@ -2173,7 +2173,7 @@ quests, progress), the quest pack, the AI review pipeline. Plane of Sky is a sep
 
 Where things are
 - Contract: `src/shared/quests/types.ts`. Pure logic: `src/shared/quests/` (graph `questGraph.ts` +
-  `questStepTree.ts` / `questTemplate.ts` / `questState.ts` / `questZone.ts` / `questText.ts`; layout
+  `questStepTree.ts` / `questSubQuest.ts` / `questTemplate.ts` / `questState.ts` / `questZone.ts` / `questText.ts`; layout
   `questLayout.ts` + `questBubbles.ts`; `questNext.ts`, `questPlan.ts`, `questBrowse.ts`,
   `questPageView.ts`, `questGraphView.ts`, `questNodeLog.ts`, `questItemTags.ts`, `questHeld.ts`,
   `questMarks.ts`, `questReady.ts`, `questLegend.ts`; progress
@@ -2242,6 +2242,33 @@ Laws
   Spirit of Flame, the crown's dropper; one crown does it, while the crown node and its hand-in still count their need
   of 3) as a trigger kill; no trigger kill in the pack has
   a drop after it from anyone else.
+- SUB-QUESTS IN A QUEST'S TREE (Malkil 2026-12-05 via the owner, Magician Epic Quest: "should check as complete if you
+  have the Broom of Trilon in your inventory", "should include a link to the sub quests", "the 'Talk to Vira' steps are
+  optional"; owner 2026-12-03: "a sub-quest input is satisfied when the item it gives is held or when the sub-quest is
+  done"). `questSubQuest.ts` + questStepTree.ts: (1) a plain "Quest for [[X]]" line (`questForName`: also "Complete
+  quest for X, which ...", "Quest for the Soulfire first, ...") whose X a step takes and another quest's reward is the
+  only way to (`rewardQuestOf`) IS that sub-quest's node `q:<page>` (`subQuestStep`); its page place stays an order,
+  count 0 (`orderSubQuests`: Torrid's Kill Hayle still waits on the SoulFire sub-quest); a tick on the old `s:` node is
+  an Old step. (2) A needs-only line's item a sub-quest in the tree takes (catalog `requiredItems`) is no input of the
+  next hand-in; the line joins that node's `notes` (`toSubQuest`: "Keep the broom and shovel"). (3) A talk getting and
+  giving nothing that says quest and names a sub-quest whose giver is its NPC is `optional` (`startsSubQuest`). STATE:
+  `subQuestVerdict` (questState.ts) = ticked on its own page, or its final hand-in (the sub-quest tree's root piece,
+  `Walker.finalHandIn` via `StateCtx.subQuestFinal`) in the log after that quest's Start over, why `handIn`, "Handed
+  in to Vira". A quest reward prints no loot line: without this the node waited for the next inventory export.
+  HAND-IN NAMES: `handInVerdict` matches past a leading a / an / the (`handKey`): the pages' A Broom / A Shovel are the
+  game's "Broom +4" / "Shovel" (Malkil's log), and the NPC took the item in a completed trade. Held counts keep the full
+  key. READY: an `optional` kid does not hold a required step back (`readyPass`), unless it yields or hands over and gets
+  back an item that step hands over (`feedsHandIn`: Blessed Oil's key, Monk Epic's Trunt's Head); inside an optional
+  run every kid counts. `optional` is still drawn nowhere. Measured 2026-12-05 (every page, no evidence, against
+  main_community): 6 pages move (Magician Epic, Paladin Epic, The Torrid Corruptor: the merge; Bard Epic, Ranger Epic,
+  Iksar Prisoner: Ready behind a page-optional kid); 0 step ids; node keys gone: the 3 "Quest for" lines' `s:` nodes and
+  Magician Epic's `i:a broom` / `i:a shovel` leaves. Malkil's log (archives + live, `parity --snapshots` through
+  `questEvidenceOf`): both sub-quest nodes and both sub-quest pages' Vira hand-ins read done. Unit `tests/questsSubQuest.test.mts`.
+- Open, owner (Malkil's report 2026-12-05, requirements rows): a kill step that YIELDS its own item reads done by
+  `killVerdict` from the kill alone, the loot not held (his "Kill Undertow for Blazing Wand", all wands auto-sold); and
+  item steps follow the count source (`both` never lets an export lower the log's count). An NPC's reply line as talk
+  evidence ("I will construct a replica of the broom of Trilon for you") needs a new engine reader (598 talk steps
+  carry a `say`).
 - Cost (measured shape, 2026-12-05): `useQuestEvidence` reads `progression` through `useHeldModule` at most
   every 15 s (`KILLS_HOLD_MS`): the snapshot is 0.6-3.2 MB and its cursor moves on every experience, loot,
   kill and witnessed death line. The index is kept on the kill columns' identity (a clock tick copies the
@@ -7052,8 +7079,9 @@ test that failed before the fix.
     no-percent experience line, the first login after the ding, and stated percents passing 100. TRAP:
     "no XP earned" alone is not the cap's shape: the owner's Nov 11 Hate 4 at 50 states 2.2% a kill
     (37.5% in 17 lines) and Nov 24 Permafrost Caverns - Group 0.64% a party line.
-  - Base rate: x(1 + 0.1 x `reincarnationsBefore`) capped x4; the stated rank counts reincarnations
-    older than the record (Warrior 3 = 3; before the first in the record, its rank minus one).
+  - Base rate: x(1 + 0.1 x the climb's penalty count) capped x4 (`reincarnationPenalty.ts`, below);
+    the stated rank counts reincarnations older than the record (Warrior 3 = 3; before the first
+    in the record, its highest rank minus one).
     Every XP sample in `XP_EVENTS` is divided by its boost. TRAP (found on the owner's log): counting
     only the reincarnations in the record gave x1.1 for the Nov 25 climb, which the event's /1.1
     cancelled, so base equalled as-recorded; the stated rank gives x1.3.
@@ -7075,14 +7103,13 @@ test that failed before the fix.
   the item page's own drop list is not read) -> `wishZoneIndex` keyed by map stem.
 - **Climbs and next climb (B2):** `src/shared/levelingGuideClimbs.ts`. Climb key =
   `climbKey(reincarnation ts)` or `pre`; `GuidePrefs.climbRanks` holds only edits that differ from
-  the rule (`climbEdits`), and `guideFromLog` uses `climbRanks[climbAt(ding)]` over
-  `reincarnationsBefore`. Next climb: rank = total reincarnations when the race or a class shows in
-  a reincarnation, else 0; `rate: 'next'` divides base by its multiplier (only 'next' does).
+  the rule (`climbEdits`), and `guideFromLog` uses `climbRanks[climbAt(ding)]` over the detected
+  count (`climbRankAt`). Next climb: the loadout's highest count (`PenaltyBook.loadout`); `rate:
+  'next'` divides base by its multiplier at each ding's level (only 'next' does).
   Race and class names come from `AA_EFFECT_DEFS` keys.
 - **Climb penalty is DETECTED (branch `guide-climbs-detect`, owner 2026-11-28):** `GuideClimb.defaultRank`
-  = reincarnations done at the climb's start from the stated ranks (`reincarnationsBefore`), since
-  the climb's own race and classes were reincarnated by definition; the before row = the log's
-  first reincarnation's rank minus one, else 0. `basis` carries the words the table prints. Not
+  = the highest count among the race and classes the climb's reincarnation named (since 2026-12-05,
+  below); the before row = the log's first reincarnation's highest rank minus one, else 0. `basis` carries the words the table prints. Not
   re-measured per climb from XP per kill: the snapshot keeps mob names for its last 50 kills only.
   The table shows it as text; the pencil ("Override") opens the picker; "Use detected" deletes the
   stored override. `reachedTs` = `reincarnationClimbs`' first 50 ding; the before row, its last.
@@ -7104,6 +7131,20 @@ test that failed before the fix.
   x1.10, x1.486 beside x1.30), so "the clearest ratio" picks the wrong answer; count on the steps.
   Archived segments folded before E1 carry no per-kill columns: the measurement and the exact token
   count cover only what the new engine read.
+- **THE PENALTY RULE, one module (branch `reincarnation-penalty-1205`, owner 2026-12-05 after
+  Amonti's report and Malkil's "Detected +40%, Measured +30%"):** `src/shared/reincarnationPenalty.ts`
+  `penaltyBook(reincarnations)`. Each race and class counts its own reincarnations (its line's stated
+  rank, or one more than the record's last for it); a loadout pays 10% x its HIGHEST count, capped
+  +300%; a reincarnation counts only for dings up to the cap it was made at (`countAt`; 50, 55 from
+  Rulers of Kunark), so from 50 the levels 51-55 are free and an override is cut by the same amount
+  (`climbRankAt`). Consumers: `guideClimbs` (`defaultRank`, the basis words: whose count, the others'
+  when they differ, and "levels 1-50" or "levels 1-50, none for 51-55"), `guideFromLog` (base rate),
+  `reincarnatedSoFar` / `nextClimbRank` / `nextClimbMultiplier` (a function of the ding's level).
+  `Reincarnation.lines` carries each line's kind, name and stated rank. Measured on both players'
+  logs (MEASURED.md "XP per kill"). OPEN, one switch each: `RACE_COUNTS` (the race joins the highest:
+  yes, the FAQ and Amonti; neither log can tell) and the per-reincarnation reading of the level stop
+  at 51-55 after a reincarnation from 55. TRAP: the old whole-character count read right on the
+  owner's log only because he reincarnated Warrior/Monk/Shaman every time.
 - **TRAP: party XP arrives across zones** (branch `guide-party-xp`, 2026-11-28). A group fighting
   elsewhere pays the player party XP wherever they stand (the New Sebilis hub, banking: 71
   no-percent party lines in two minutes, no kill). Only kills seen in the player's own zone place

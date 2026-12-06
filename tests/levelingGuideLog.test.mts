@@ -13,7 +13,6 @@ import {
   levelSpans,
   ownXp,
   reincarnationMultiplier,
-  reincarnationsBefore,
   xpEventFactor,
   type GuideLogInput
 } from '../src/shared/levelingGuideLog'
@@ -352,19 +351,6 @@ test('since is the first XP sample; an empty log has nothing to rank', () => {
   assert.equal(one.since, T0 + 3 * MIN)
 })
 
-test('reincarnations before an instant: the stated rank counts ones older than the record', () => {
-  const done = reincarnationsBefore([
-    { ts: 1000, rank: 3 },
-    { ts: 2000, rank: null }
-  ])
-  assert.equal(done(500), 2) // before the first in the record: its rank minus one
-  assert.equal(done(1000), 2) // its own second is the old climb's
-  assert.equal(done(1500), 3)
-  assert.equal(done(2500), 4) // a later one with no rank is one more
-  assert.equal(reincarnationsBefore([])(5), 0)
-  assert.equal(reincarnationsBefore([{ ts: 10, rank: null }])(5), 0)
-})
-
 test('a climb penalty edit replaces the rule for that climb; the next-climb rate divides by its multiplier', () => {
   const spends: AASpendEvent[] = [
     { ts: T0 - 10 * MIN, ability: 'Race Reincarnation: Iksar', cost: 0 },
@@ -375,8 +361,8 @@ test('a climb penalty edit replaces the rule for that climb; the next-climb rate
   const lv = (p: Partial<GuideLogInput>): number => guideFromLog(input({ snap, dings, spends, ...p })).data.levels.find((r) => r[1] === 4)?.[3] ?? 0
   assert.ok(Math.abs(lv({}) - 1.2) < 1e-9) // rank 2 stated: x1.2
   assert.ok(Math.abs(lv({ climbRanks: { [String(T0 - 10 * MIN)]: 0 } }) - 1) < 1e-9)
-  assert.ok(Math.abs(lv({ rate: 'next', nextClimb: 1.2 }) - 1) < 1e-9)
-  assert.ok(Math.abs(lv({ rate: 'base', nextClimb: 1.2 }) - 1.2) < 1e-9) // only 'next' divides
+  assert.ok(Math.abs(lv({ rate: 'next', nextClimb: () => 1.2 }) - 1) < 1e-9)
+  assert.ok(Math.abs(lv({ rate: 'base', nextClimb: () => 1.2 }) - 1.2) < 1e-9) // only 'next' divides
 })
 
 test('party XP earned elsewhere: a hub burst with no kill of the player gives the hub nothing', () => {

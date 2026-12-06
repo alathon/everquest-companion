@@ -27,8 +27,8 @@ export interface LogGuide {
   log: GuideLog
   climbs: GuideClimb[]
   reincarnated: Reincarnated
-  /** the next climb's multiplier (1 = base rate) */
-  nextMultiplier: number
+  /** the next climb's multiplier at a ding to a level (1 = base rate) */
+  nextMultiplier: (level: number) => number
   crawls: PlayerCrawls
 }
 
@@ -40,7 +40,8 @@ export function useLogGuide(prefs: Pick<GuidePrefs, 'rate' | 'climbRanks' | 'nex
   const input = useMemo(() => ({ levels, spends, snap }), [levels, spends, snap])
   const climbs = useMemo(() => guideClimbs(input, prefs.climbRanks), [input, prefs.climbRanks])
   const reincarnated = useMemo(() => reincarnatedSoFar(input), [input])
-  const nextMultiplier = nextClimbMultiplier(prefs.next, reincarnated)
+  // one function per pick and log: guideFromLog's memo keys on it
+  const nextMultiplier = useMemo(() => nextClimbMultiplier(prefs.next, reincarnated), [prefs.next, reincarnated])
   const { rate, since } = prefs
   // "Since" (owner, 2026-11-29: "perhaps also include some sort of last 30 days calculation to
   // exclude OLD data as an option?"): local midnight N days back, moving on with the day
