@@ -39,7 +39,7 @@
 
 use crate::jsfn::item_base_name;
 use crate::modules::gaps_details::coin_of;
-use crate::modules::gaps_players::{hail_of, ANSWER_MS};
+use crate::modules::gaps_players::{faction_reply, hail_of, ANSWER_MS};
 use crate::modules::gaps_keys::{item_gap_key, scroll_spell, ItemIndex};
 use super::{Domain, GapsModule};
 use crate::event::{Event, Kind};
@@ -97,21 +97,13 @@ const SHOP_GREETINGS: [(&str, &str); 4] = [
     ("Hi there, ", "Just browsing?"),
 ];
 
-/// A faction's stock replies, said by any NPC to a player it dislikes: never the NPC's own words.
-const FACTION_REPLIES: [&str; 4] = [
-    "Is that your BREATH, or did something die in here?",
-    "Oh look, a talking lump of refuse.",
-    "Creatures like you make me sick...",
-    "I didn't know Slime could speak.",
-];
-
-/// `Konro Strongfoot says, 'Aye, ...'` from `Konro Strongfoot` → `Aye, ...`; None for another speaker.
+/// `Konro Strongfoot says, 'Aye, ...'` from `Konro Strongfoot` → `Aye, ...`; None for another speaker,
+/// a shop window's greeting or a faction's stock reply (`gaps_players.rs faction_reply`).
 fn said_by<'a>(text: &'a str, name: &str) -> Option<&'a str> {
     let head = text.get(..name.len()).filter(|h| h.eq_ignore_ascii_case(name))?;
     let said = text[head.len()..].strip_prefix(" says, '")?.strip_suffix('\'')?;
     let shop = SHOP_GREETINGS.iter().any(|(open, within)| said.starts_with(open) && said.contains(within));
-    let faction = FACTION_REPLIES.iter().any(|r| said.starts_with(r));
-    (!shop && !faction && !said.is_empty()).then_some(said)
+    (!shop && !faction_reply(said) && !said.is_empty()).then_some(said)
 }
 
 /// Mob key of the merchant → what it sold, in the order first seen; and each NPC's hail answer.
