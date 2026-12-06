@@ -16,6 +16,7 @@
 /// The announce cursor — the number that decides whether a renderer re-fetches. Read it before
 /// touching any module's [`EqModule::published_seq`].
 pub mod announce;
+pub mod client_duration;
 pub mod combat;
 /// The client's string table (`dbstr_us.txt`), parsed down to its spell-category namespace — the
 /// words behind the integer ids `spells_us.txt` stores. Pure over a string; the file belongs to

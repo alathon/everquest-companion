@@ -8,7 +8,7 @@
 // schema edit that lands without regenerating turns tests/protocolSchema.test.mts red on the
 // TypeScript side and the protocol-codegen staleness test red on the Rust side.
 //
-// schema-digest: sha256:45140adf94c1d9ab78372666521d713e3a16ca46078947a5d7415463ea2c529e
+// schema-digest: sha256:3e0aeca0e64a762d2e4d28a2d364ab14c217ab346cb873e24030d79a79a307d7
 
 /**
  * Anything that can travel the wire, in either direction. The transport adapters are generic over exactly this: a transport moves ProtocolMessages and knows nothing else about the protocol.
@@ -389,6 +389,12 @@ export interface BuffTrustPrefs {
    */
   durations?: {
     [k: string]: BuffDurationOverride
+  }
+  /**
+   * The game's own duration statement per catalog spell key, read at push time from the player's spells_us.txt (never shipped): `[formula, cap]`, the formula code (field 11) and its cap in ticks (field 12). The engine reads it at the player's level for the player's own casts. Absent or empty (no file, or not read yet) means the wiki's durations, as before.
+   */
+  clientDurations?: {
+    [k: string]: number[]
   }
   [k: string]: unknown
 }
