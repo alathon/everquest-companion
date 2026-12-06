@@ -7175,6 +7175,27 @@ test that failed before the fix.
   yes, the FAQ and Amonti; neither log can tell) and the per-reincarnation reading of the level stop
   at 51-55 after a reincarnation from 55. TRAP: the old whole-character count read right on the
   owner's log only because he reincarnated Warrior/Monk/Shaman every time.
+- **Measured penalty: more reference, mob level from /con (branch `penalty-measure-more-1205`, owner
+  2026-12-05, R2 and R3):** engine progression `killConLevel` per credited kill = the level of the
+  latest `/con` of that mob (`id_key`) in the same zone stay within 5 min (`CON_KILL_JOIN_MS`), else
+  -1; the con map clears at a zone line. `mergeProgression` joins it when either side has it.
+  `levelingGuideMeasure.ts`: a kill with one carries `lv` = con level|player level|zone; a pair whose
+  two kills both carry `lv` counts on that key only, every other pair on the name key, so an archive
+  folded before the column still pairs by name. `dropCapped`: one percent at one player level is the
+  cap only from two con levels or two unconned names (two names at one con level paying alike is XP
+  following the level). Reference: the time before the first reincarnation at its rank, plus each
+  EARLIER climb at its known rank, climbs measured oldest first: measured (cleared the bar) before
+  override before detected, cut at the kill's level by `climbRankAt`. `ClimbMeasure.byLevel` and
+  `refClimbs` feed the table's words. Another player's kills are never a reference (owner; valid,
+  MEASURED.md). TRAPS: XP differs by mob at one con level (Rosch Mas Gnoll about half a Tesch Mas
+  Gnoll at con 30), so con keys add off-step noise there; the zone stays in every key. Archives gain
+  `killConLevel` only when refolded (an engine version change, `refreshLackingHistories`).
+- **OPEN DEFECT: a silent loadout swap DOWN below the cap loses its kills** (owner, Dec 5: ding 35 at
+  21:52, a swap to a level-25 loadout near 22:50 with no line, ding 26 at 23:13). `levelSpans` files
+  the stretch after the last ding at that ding's level (35) until the next ding; then a stretch
+  ending in a lower ding from below the cap has no known level (`splitAt` returns null under the
+  cap), so the 40 kills at 25 are in no row and measure nothing. A fix needs a swap signal (the
+  one-level-back sum, or con colours against con levels); waits on the owner.
 - **TRAP: party XP arrives across zones** (branch `guide-party-xp`, 2026-11-28). A group fighting
   elsewhere pays the player party XP wherever they stand (the New Sebilis hub, banking: 71
   no-percent party lines in two minutes, no kill). Only kills seen in the player's own zone place
