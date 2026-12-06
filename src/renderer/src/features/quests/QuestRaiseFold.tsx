@@ -4,18 +4,22 @@
 // They can always go to that page"). Folded by default (`stepRaise`, one remembered choice): open, it lists the
 // few best kills the mob pages say raise the faction (shared/quests/questFactionRaise.ts), each with its level,
 // zone, copyable spot and its losses on factions the plan needs, then how many quests raise it and the link to
-// the faction on the Factions tab. The mob catalog loads only once the fold is opened.
+// the faction on the Factions tab. The mob catalog loads only once the fold is opened. Above the kills, the best
+// repeatable turn-ins for the faction (FactionRepeatPointer.tsx, the Factions panel's "Raise it:", 2026-12-05).
 
 import { type JSX, useEffect, useMemo, useSyncExternalStore } from 'react'
 import { Box } from '@mui/material'
 import { factionNameKey } from '@shared/outputs/factions'
 import { questRaiseKills, questRaiseSideWords, type QuestRaiseRow } from '@shared/quests/questFactionRaise'
 import { graphNeeds } from '@shared/quests/questMarks'
-import { factionSearchName } from '@shared/quests/questPageView'
+import { factionSearchName, standingPointsFor } from '@shared/quests/questPageView'
+import { questCountKey } from '@shared/quests/questEvidence'
 import type { QuestGraphNode } from '@shared/quests/questGraphTypes'
 import { CopyLoc } from '../../components/CopyLoc'
 import { FactionLink } from '../../lib/factionLink'
 import { factionWorkIndex } from '../factions/factionQuests'
+import { FactionRepeatPointer } from '../factions/FactionRepeatPointer'
+import { useQuestStepView } from './questStepContext'
 import { loadMobCatalog, loadedMobCatalog, mobCatalogLoaded, subscribeMobCatalog } from '../mobs/mobCatalog'
 import type { QuestLinks } from './questPlaces'
 import { QuestFoldCard } from './QuestFoldCard'
@@ -72,8 +76,17 @@ function RaiseBody({ faction, byKey, standings, links }: QuestRaiseFoldProps): J
     return mobs === null ? null : questRaiseKills(faction, mobs, graphNeeds({ nodes: [...byKey.values()] }))
   }, [ready, faction, byKey])
   const quests = factionWorkIndex().get(factionNameKey(faction))?.raise.length ?? 0
+  const { held, standingPoints } = useQuestStepView().evidence
+  const heldOf = useMemo(() => (item: string): number => held[questCountKey(item)] ?? 0, [held])
+  const need = useMemo(() => graphNeeds({ nodes: [...byKey.values()] }).get(factionNameKey(faction)), [byKey, faction])
   return (
     <Box sx={{ fontSize: 13 }} data-testid="quest-raise-body">
+      {/* the best repeatable turn-ins first, the Factions panel's own pointer (owner, 2026-12-05) */}
+      {need !== undefined && (
+        <Box sx={{ mb: 0.5 }}>
+          <FactionRepeatPointer faction={faction} standing={need} points={standingPointsFor(standingPoints, faction)} held={heldOf} onOpenQuest={links.onOpenQuest} inset={false} />
+        </Box>
+      )}
       {list === null && <Box sx={dim}>Reading the mob pages…</Box>}
       {list !== null && list.rows.length === 0 && <Box sx={dim}>No mob page on record says a kill raises it.</Box>}
       {list !== null && list.rows.length > 0 && (

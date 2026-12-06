@@ -19,7 +19,7 @@
 // lives in the hover, never in the row): a Kaladim newbie quest lists eighteen reward items, and
 // eighteen chips would bury the one fact this panel exists to say.
 
-import { type JSX, useState } from 'react'
+import { type JSX, useMemo, useState } from 'react'
 import { Box, Button, Chip, Stack, Typography } from '@mui/material'
 import type { HeldCounts } from '@shared/types'
 import type { ZoneShort } from '@shared/maps'
@@ -41,6 +41,8 @@ import type { QuestFavorites } from '../quests/questProgressSeam'
 import UnlockChips from '../unlocks/UnlockChips'
 import type { FactionQuestRef, FactionWork } from './factionQuests'
 import FactionReceipt, { type ReceiptLinks } from './FactionReceipt'
+import { heldOfCounts, rankRaises, repeatPlanOf } from './factionRepeatRank'
+import { RepeatPlanWords } from './FactionRepeatPointer'
 
 /** The links a quest line can offer — threaded once rather than as four props per level. */
 export interface WorkPanelLinks extends ReceiptLinks {
@@ -335,6 +337,7 @@ function QuestLine({
           onOpenLoot={links.onOpenLoot}
           testId="factions-quest-items"
         />
+        {tone === 'up' && selfKey !== undefined && <RepeatCount quest={quest} selfKey={selfKey} held={held} links={links} />}
         <ItemLinks
           label="rewards:"
           names={quest.rewards}
@@ -344,6 +347,18 @@ function QuestLine({
         />
       </Box>
     </Box>
+  )
+}
+
+/** A repeat step the player holds items for: "+5 each · you can do 421 now = +2105 · −421 Knights of Truth" (owner,
+ *  2026-12-05). Nothing while none are held: the payout badge and the receipt already say the rest. */
+function RepeatCount({ quest, selfKey, held, links }: { quest: FactionQuestRef; selfKey: string; held?: HeldCounts; links: WorkPanelLinks }): JSX.Element | null {
+  const plan = repeatPlanOf(quest, selfKey, heldOfCounts(held))
+  if (plan === null || plan.have === 0) return null
+  return (
+    <Typography variant="caption" component="div" sx={{ color: 'text.secondary' }}>
+      <RepeatPlanWords plan={plan} {...(links.care === undefined ? {} : { care: links.care })} testId="factions-repeat-plan" />
+    </Typography>
   )
 }
 
@@ -393,8 +408,8 @@ export interface QuestListProps {
 }
 
 /**
- * The Quests way to raise: the best 8 quests that raise this faction (repeatable first, then by payout,
- * factionQuests.ts), "Show all N", then the home zone's silent candidates. `work` is null when no quest
+ * The Quests way to raise: the best 8 quests that raise this faction (a repeat doable now with held items first,
+ * factionRepeatRank.ts; then repeatable, then by payout, factionQuests.ts), "Show all N", then the home zone's silent candidates. `work` is null when no quest
  * page names the faction at all: the section says so instead of rendering an empty region.
  */
 /** A list with the favorites first (the rest in its own order); the list itself without favorites. */
@@ -404,7 +419,9 @@ function favoredFirst(list: readonly FactionQuestRef[], links: WorkPanelLinks): 
 
 export default function FactionWorkPanel({ work, held, selfKey, links }: QuestListProps): JSX.Element {
   const [all, setAll] = useState(false)
-  const raise = favoredFirst(work?.raise ?? [], links)
+  // a repeat the player can do NOW with items in the bags leads (factionRepeatRank.ts, owner 2026-12-05); favorites stay first
+  const ranked = useMemo(() => rankRaises(work?.raise ?? [], selfKey ?? '', heldOfCounts(held)), [work, selfKey, held])
+  const raise = favoredFirst(ranked, links)
   if (work === null || (raise.length === 0 && work.nearby.length === 0)) {
     return (
       <Typography variant="caption" data-testid="factions-no-work" sx={{ color: 'text.secondary', py: 0.5, display: 'block' }}>
