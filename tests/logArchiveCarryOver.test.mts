@@ -50,8 +50,17 @@ test('THE BIND POINT CARRIES ACROSS A ROTATION UNTIL THE LIVE LOG SHOWS A NEW BI
   assert.equal(Object.hasOwn(none, 'bind'), false, 'no bind seen anywhere: none invented')
 })
 
+test('THE PET YOU RUN CARRIES ACROSS A ROTATION UNTIL THE LIVE LOG SHOWS A NEW SUMMON', () => {
+  const summoned = { ...ARCHIVED, petSpells: [{ name: 'Lesser Summoning: Air', ts: 1795914331000 }] }
+  const fresh = mergeModule('character', [summoned], { character: ref, zone: 'Lake Nerius' }).state as Record<string, unknown>
+  assert.deepEqual(fresh.petSpells, summoned.petSpells, 'a fresh log with no summon keeps the archived pet')
+  const recast = [{ name: 'Summoning: Air', ts: 1796000000000 }]
+  const live = mergeModule('character', [summoned], { character: ref, petSpells: recast }).state as Record<string, unknown>
+  assert.deepEqual(live.petSpells, recast)
+})
+
 test('ONE TABLE NAMES THE CARRIED FIELDS, AND THE TIMERS HEADER USES THE SAME RULE', () => {
-  assert.deepEqual(CARRY_OVER.character, ['zone', 'level', 'bind'])
+  assert.deepEqual(CARRY_OVER.character, ['zone', 'level', 'bind', 'petSpells'])
   assert.deepEqual(CARRY_OVER.respawn, ['zone'])
   assert.equal(carriedValue('Nektropos Castle', ''), 'Nektropos Castle')
   assert.equal(carriedValue('Nektropos Castle', 'Lake Nerius'), 'Lake Nerius')
