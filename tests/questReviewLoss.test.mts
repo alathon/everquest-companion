@@ -50,3 +50,13 @@ test('a step the page ties a spawn or the only working source to is lost when it
   assert.deepEqual(r.kept, { 'the no-step hand-in': 1 }, 'the hand-in is no shape of its own')
   assert.equal(questLoss({ [PAGE]: base }, { [PAGE]: { ...head, steps: [hail, shark, give] } }, QUESTS, () => pageNeeds(text)).lost, 0, 'still drawn: no loss')
 })
+
+test('the same says joined another way, and the same page line with its NPC as our record names it, are no loss', () => {
+  const talk = step('t', { kind: 'talk', npc: 'Indaria', say: 'what doll, then I will find it' })
+  const fixed = step('g', { kind: 'give', npc: 'Indarra', gives: [{ item: 'A Doll' }] })
+  const base: QuestDetail = { steps: [talk, fixed] }
+  const head: QuestDetail = { steps: [{ ...talk, say: 'what doll; I will find it' }, { ...fixed, npc: 'Indaria' }] }
+  assert.deepEqual(questLoss({ [PAGE]: base }, { [PAGE]: head }, QUESTS).pages, [])
+  const moved: QuestDetail = { steps: [{ ...talk, say: 'what doll; I will find it' }, { ...fixed, id: 'g2', npc: 'Guard Willia' }] }
+  assert.ok(questLoss({ [PAGE]: base }, { [PAGE]: moved }, QUESTS).pages[0].lost.some((l) => l.startsWith('a step: give Indarra')), 'another line to another NPC still counts')
+})
