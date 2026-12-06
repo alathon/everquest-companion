@@ -253,9 +253,7 @@ h1 {
   max-width: 52ch;
 }
 
-/* Compact signed badge beside the release meta line. The tooltip carries the detail;
-   the page spends no paragraph on it. */
-/* The beta tag: the same pill as .badge-signed, in the quiet tones — it states a fact
+/* The beta tag: a small pill in the quiet tones — it states a fact
    ("this is not a polished product yet"), it does not decorate. Lives in the topbar brand. */
 .badge-beta {
   display: inline-block;
@@ -268,18 +266,6 @@ h1 {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: default;
-}
-
-.badge-signed {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 1px 8px;
-  border: 1px solid var(--gold-dim);
-  border-radius: 999px;
-  color: var(--gold);
-  font-size: 0.78rem;
-  cursor: default;
-  white-space: nowrap;
 }
 
 .trust {

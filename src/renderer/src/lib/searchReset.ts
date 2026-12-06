@@ -6,7 +6,9 @@
 // (what its Clear filters button clears), last the session. The display choices beside them (layers,
 // switches no Clear filters touches, sort, columns, widths, sub-tabs, class pins) and the player's
 // data outlive a restart. Within a session nothing changes: Back/Forward, a tab switch, the left menu
-// and a reload all find the search as it was left.
+// and a reload all find the search as it was left. One owner exception: Gear's "Current era" and
+// "Owned or looted" chips are cleared by Clear filters but outlive a restart (2026-12-05, "no keep
+// those as they were").
 //
 // Where a search lives:
 //   - memory: every `useFilterState` filter (lib/viewHistory.ts `lastFilter`), gone with the process
@@ -51,8 +53,9 @@ export const STORED_SEARCHES: readonly StoredSearch[] = [
   { key: 'eq.maps.world', what: 'World map: the search box and the Filters popover', drop: ['filter'] },
   // shared/quests/questBrowse.ts QUEST_FILTERS_KEY: "Show not in game" is a view choice its Clear filters leaves alone
   { key: 'eq.quests.filters', what: 'Quests list: the search box and the filters', keep: ['showWikiDeleted'] },
-  // gear/areaMemory.ts GearFormMemory: "Ignore haste" changes the scores, it narrows nothing
-  { key: 'eq.gear.filters', what: 'Gear: slot, weapon type, zone and effect picks, Current era, Owned or looted', drop: ['slots', 'weaponTypes', 'zones', 'effect', 'eraOnly', 'ownedOnly'] },
+  // gear/areaMemory.ts GearFormMemory: "Ignore haste" changes the scores, it narrows nothing; "Current era" and
+  // "Owned or looted" outlive a restart as they did before this rule (owner, 2026-12-05: "no keep those as they were")
+  { key: 'eq.gear.filters', what: 'Gear: slot, weapon type, zone and effect picks', drop: ['slots', 'weaponTypes', 'zones', 'effect'] },
   // gear/areaMemory.ts BrowseFormMemory: the socket is the Exaltations sub-tab
   { key: 'eq.planner.filters', what: 'Exaltations: the donor slot and "usable by these classes"', drop: ['slot', 'trioOnly'] }
 ]
