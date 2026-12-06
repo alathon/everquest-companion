@@ -1,7 +1,8 @@
 # Engine checkpoint: resume the log read instead of reading the whole log at every launch (2026-12-05)
 
-Status 2026-12-05: P0 (inputs audit, the key) written below with the owner's answers; P1 (save
-and restore, proven, not wired) next on branch `engine-checkpoint-1205`.
+Status 2026-12-05: P0 (inputs audit, the key) and P1 (save and restore, proven on committed logs
+and the owner's 99 MB log; not wired into the app) built on branch `engine-checkpoint-1205`; P2
+(wiring at the landing) next. Owner answers and both phases' results are in their sections below.
 Measured on a copy of the owner's live log (deleted after). Rules first: `docs/community/RULES.md`, then `agent/INDEX.md`. Related:
 [2026-11-19-reading-log-robustness.md](2026-11-19-reading-log-robustness.md) ("Deferred": the read
 checkpoint), [../audits/2026-12-03-efficiency-review.md](../audits/2026-12-03-efficiency-review.md)
@@ -252,6 +253,69 @@ header is always that first JSON line, so a binary codec (postcard + zstd is the
 `../audits/2026-12-05-checkpoint-binary-format.md`, pending the owner) can follow it later
 without a format break. Written temp + fsync + rename off the ingest thread (the
 `state.rs` writer). Deleted when its log is archived, or when its log is gone.
+
+## P1: save and restore, proven (2026-12-05, branch `engine-checkpoint-1205`)
+
+- `EqModule::save_state` / `restore_state` are required trait methods: a module cannot register
+  without saying how it is saved. `persist_state!(keep: [...], shared: [...])` writes both for a
+  struct that derives `Serialize` + `Deserialize`, so a new field that cannot be saved is a compile
+  error. `keep`: construction inputs, knowledge handles, compiled rule sets and the shared cores a
+  module does not own, taken from the fold being restored into. `shared`: the cores a module owns
+  (`buffs` owns the buffs core and the overlay miner), restored INTO the existing `Rc` so the module
+  that shares it (`buffTimers`, `messageOverlay`) still holds the same core. `met`'s slot and the
+  con-marks slot are emptied every delivery and are kept, not saved.
+- `fold/src/persist.rs` holds what a derive cannot say: `output_only` (a field the published shape
+  leaves out but that is fold state: 17 such fields were `#[serde(skip)]`, among them
+  `progression.killNameAt`, the crawl's `away_since`, the buff conflict keys, five in the gaps
+  quest log, two in the death recaps; a plain skip would have lost them), `&'static str` (interned on read; spelled `persist::Static` so serde does not
+  borrow it), maps with tuple or enum keys (`pairs`), `Rc<str>`, compiled `Regex` (its source),
+  and the projected spell catalog (`SpellFacts` writes `null`; the restore hands back the restoring
+  fold's own). `JsMap` writes its slot layout, holes included, in a checkpoint (the resist row cache
+  holds slot numbers) and an object everywhere else. Caches (`stats_at`, `state_at`, `snap`,
+  `built`, the gaps suggestions and threads cache, the resist counts and key memos) are skipped and
+  rebuilt.
+- `serde_json`'s `float_roundtrip` feature (of the crate already in the build): without it a
+  fight's 17-digit `dps` read back one ULP off. Cargo unifies features, so every engine crate now
+  parses floats exactly.
+- `Fold::save_checkpoint` / `restore_checkpoint` (`fold/src/checkpoint.rs`): the body above. A
+  missing, extra, repeated or unreadable part, another format or another codec is a refusal.
+- `&'static str` (about 60 fields in fold; 27 of them, plus three maps and sets of them, are fold
+  state, the rest are published views built at serve time): they stay `&'static str`, holding the
+  code's own vocabulary (kinds, roles, sources). Read back, each string is interned once per process (`persist::intern`, a
+  leaked copy per DISTINCT string, so bounded by the vocabulary, not by the file). No field type
+  changed; a binary codec would read them the same way (the helpers are serde, not JSON).
+- The law, `fold/tests/checkpoint_resume.rs`: 13 committed logs (combat, pets, procs, death bounds,
+  loadout swaps, groups, the e2e combat/overlay/leveling logs, a crawl, factions, the bind point,
+  the epoch wipe), each cut at its deciles and after its first zone line, session start, hit,
+  landing, group line and cast (10 to 16 cuts per log). At every cut: the full read against a fold
+  restored from the checkpoint and handed the rest, deep-equal on every module snapshot, every
+  announce cursor, the combat snapshot and every fight's view, then again after the go-live tick;
+  and every restored checkpoint saves again to the same length part by part. All pass.
+- `parity <log> --resume-check 10,25,50,75,95,100 [--checkpoint-dir <dir>]`: the same law on a
+  real log, with sizes and timings (below).
+
+Measured 2026-12-05 on a copy of the owner's live log (99,138,957 bytes, 1,145,620 events; release
+`parity`, BelowNormal, the PC busy; the copy deleted after). Equal at all six cuts, before and
+after the go-live tick.
+
+| Cut | Checkpoint (JSON) | of it, combat | Save (to memory) | Restore (from memory) | Rest of the log folded |
+| --- | --- | --- | --- | --- | --- |
+| 10% | 11.0 MB | 9.1 MB | 52 ms | 103 ms | 10.8 s |
+| 25% | 24.7 MB | 21.4 MB | 131 ms | 194 ms | 8.7 s |
+| 50% | 36.9 MB | 30.5 MB | 169 ms | 311 ms | 5.3 s |
+| 75% | 53.9 MB | 45.5 MB | 293 ms | 527 ms | 3.2 s |
+| 95% | 60.3 MB | 50.8 MB | 244 ms | 444 ms | 0.55 s |
+| 100% (the landing) | 50.3 MB | 39.5 MB | 227 ms | 368 ms | 0 |
+
+- The whole read in the same run: 13.7 s. The landing checkpoint through the disk: written (temp,
+  fsync, rename) in 31 ms, read in 17 ms, restored from the file in 316 ms.
+- Beside combat at the landing: resist 4.0 MB, combo 1.7, buffs 1.5, loot 1.1, progression 0.7,
+  factionLog 0.5, killFactionSamples 0.3, respawn 0.2, kills 0.2, every other part under 0.2.
+- Against the estimate (25-50 MB): at the top. Combat is 79% of it (every fight's full detail,
+  A4). It does not grow strictly with the log: 60 MB at 95%, 50 MB at the end (combat's part
+  shrank by 11 MB over the last 5%; why is not traced yet).
+- What P2 would save on this log: a launch restores in ~0.4 s and folds only what came since the
+  last landing, instead of the 9-14 s whole read.
 
 ## Open questions for the owner
 
