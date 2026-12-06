@@ -2219,6 +2219,11 @@ Laws
   `questStepReady` (`questReady.ts`) and the icons in `QuestMarkIcons.tsx` (no MUI).
 - Epic quests follow the era registry (`Epics` -> kunark): hidden until Kunark is in, one line under
   the Epic quests chip. The tab itself is always visible.
+- KUNARK EPICS BANNER (owner 2026-12-05: "advertise the epics with a message up top larger"): the list's top
+  (`QuestEpicsBanner.tsx`, MUI Alert with a title; words `shared/quests/questEpicsBanner.ts`), phase by
+  `expansionInPlay('kunark')` (date or Expansions tick; `useMetVersion` redraws it), "Show epic quests" = the Epic
+  quests chip. Close remembered by `useBoolPref` (the planner explainer's store), one key per phase. The list's foot
+  links eqlwiki.com (`EQLWIKI_HOME`, shared/wiki.ts).
 - Round 3 (2026-12-02, branch `quests-r3-ui`): Hide complete and the quest page's folding panels
   (Factions, Related zones, NPCs; folded by default, Start here always open) are ONE app-wide choice
   each (`questViewPrefs.ts`, `eq.quests.viewPrefs`), never page state. A step's quiet `note` is a
@@ -2245,6 +2250,18 @@ Laws
   bare tag stays listed. Every tagged page wears `questGoneMark` (row, quest page, Plan chip, overlay
   rows via `questWikiDeletedPages`). `questUsedByAll` is `questUsedBy` uncapped; next in chain caps
   itself.
+- ONE FACTIONS PANEL (owner 2026-12-05, branch `quests-ui-1205b`: "Can we somehow standardize the top section ...",
+  then "uh i thought the quest one was better than factions myself?"; supersedes the two bullets below and
+  `QuestFactionLine.tsx`, deleted): `QuestFactCards.tsx` `QuestFactionsCard` is THE panel on the quest page (top row,
+  panel `factions`) and the Plan (above the tiles, panel `planFactions`, folded by default): receipt rows (amount,
+  standing; a plan sums a faction its quests move the same way, each quest's amount in the row's hover,
+  `questPlanReceiptRows`), then "Needs" as its own section, a need per line with its mark (`questPlanGateRows`: not
+  met first; on the Plan "for <quest> (<step>)" from `questGateWhere`), the /con note, the hits tied to no step
+  (`questUnpinnedLines`). Everything it draws is `questFactionsPanel` (questPageView.ts). The unmet needs are drawn
+  under the folded header on both pages. LAW (owner, asked "over and over"): "Needs" never shares a line with the
+  faction changes (unit `questsMarks` for the summary text, e2e `quests-ui` measures it on both pages). The ignore
+  toggles live under the legend (`QuestPlanFactions`) and in the step panel; the panel's rows are Factions-tab links.
+  `questFactionFold` / `questLowersShown` (questPlanFold.ts) are no longer drawn.
 - Plan page tidy (2026-12-02, branch `quests-plan-tidy`): above the graph the Plan page shows the
   totals as one line, then two folds (`QuestFoldCard.tsx`, the quest page's fact panels' look, moved
   out of QuestFactCards): "Order matters" (warning colours kept while folded) and "Factions" (the
@@ -2451,13 +2468,24 @@ Laws
 - WIKI GUIDE (owner 2026-12-05, "a user can see the wiki guide"; Malkil: "as long as it's attributed"; amends D24).
   SECONDARY (owner, the same day: "Guide needs to be optional they can read, I like my graph and tree list and map
   options ... just not the primary thing"): no chip; Graph / List stay the only views (`QuestViewMode` is
-  `'graph' | 'list'`; a `mode: 'guide'` saved by the first build reads as no pick). A quiet "Wiki guide" link after
-  "Wiki page ↗" in the What to do header (`QuestWhatToDo onOpenGuide`, quest page only, `QuestLinks.onOpenGuide`)
+  `'graph' | 'list'`; a `mode: 'guide'` saved by the first build reads as no pick). "Read full Wiki guide" then "View
+  on wiki" (owner 2026-12-05; were "Wiki guide" / "Wiki page ↗"), ONE piece (`questUi.tsx QuestWikiDoors`) in the
+  quest page header and the What to do header (`QuestWhatToDo onOpenGuide`, quest page only, `QuestLinks.onOpenGuide`),
   opens it in the tab's side panel (`QuestSidePanel` kind `guide`, body `QuestWikiGuide`), so the graph stays on screen
   (the pane already leaves `QUEST_PANEL_ROOM`). LAW: the guide's open state is PAGE STATE (`guide: true`,
   `useQuestSidePanel` in useQuestPanel.ts), never the panel's own state, so Back / Forward and a return to the tab bring
   it back with its page; every other target stays panel state, and opening either closes the other. A quest link in
-  the text goes to that page (its own page state: no guide); Back reopens it.
+  the text goes to that page (its own page state: no guide); Back reopens it. "View on wiki" sits under the panel's
+  title (owner 2026-12-05).
+  DOCKED, RESIZABLE (owner 2026-12-05: "panel can be wider ... expandable, or full app or dockable below ... it should
+  remember how they left it"): the side panel is the SHARED `lib/DockPanel.tsx` (the app had no split component;
+  the edge takes the Gear column grip's look) over `shared/dockPanel.ts`: `side` (fixed right, its left edge drags,
+  arrows / Home, double-click = default 380), `below` (position STICKY at the bottom of `app-content`, as wide as
+  the tab, the page scrolls above it: no new layout system), `full` (fixed over the window); a narrow window keeps
+  the bottom sheet. The layout is a VIEW CHOICE, not page state: `questViewPrefs.dock.guide` and `.detail` (every
+  other target), so a guide left full width never opens the next step over the graph. The graph's right room
+  follows it (`QuestPanelView.room` = `dockRoom`, 0 below / full; `useKeepInView` reads it); `QUEST_PANEL_ROOM` is
+  gone. A drag writes once, on release. e2e `quests-ui` drags it, reopens it, docks it full and below.
   Text: the committed quest cache, shipped by `scripts/vite/questGuidePlugin.ts` as 16 lazy chunks
   (`virtual:eq-quest-guides`, `questGuideBucket` = FNV-1a of the title), the first pass already applied; zero requests;
   nothing at startup. Measured 2026-12-05: 911 pages, 3.85 MB of chunks (156-336 KB each, 1.2 MB gzipped), built in
@@ -2622,15 +2650,20 @@ Laws
   sources, held count): LAW, a step id or a graph node key never moves for a spelling (node keys are item
   names; a renamed item turned saved ticks into Old steps; coordinator 2026-12-05). The test builds the real
   pack with and without the rename and compares ids, node keys and saved ticks. No "corrected" look, no
-  second resolver. SHOWN BY OUR NAME (owner 2026-12-05, UI batch): the pack marks such an item
-  `QuestItemInfo.misspelt` (item tuple slot 6; `extras` moved to slot 7), set only for the spelling step and a
-  reader's claim (`questItemPack.ts` `recordFor` / `notePage`), never for an article, a plural, a `#fragment` or a
-  kill's bare word (`Empty Jars`, `Head` keep the page's words). Every display goes through `questItemShownName`
-  (questItemCard.ts): `questText` (node lines, list verb: so the overlay and the Next tiles too), questNext, the panel
-  title, the focus block, `QuestItemButton`. `questTextParts(text, items, shown)` matches the shown words back to the
-  item's key so the card opens. The test builds the graph with and without the flag over every quest naming one:
-  2026-12-05, 5 items in 5 quests, 5 nodes reworded, 0 ids, 0 keys, 0 ticks moved. The page's words stay in the step's
-  `text` ("The page says"). `QuestDetail.spellings`
+  second resolver. SHOWN BY THE REAL NAME (owner 2026-12-05: "I prefer the REAL item names, and not shortcuts"; was
+  misspellings only, the same morning): the pack marks `QuestItemInfo.realName` (item tuple slot 6, was `misspelt`;
+  `extras` slot 7) for EVERY record `recordFor` finds past `findItem` (questResolve.ts's article / number / spelling
+  steps, a reader's claim, a kill's bare word through `killDrop`: `Head` -> Head of Sir Edwin Motte, `badge` ->
+  Stald's Badge, `Empty Jars` -> Empty Jar), never for a `#fragment` link (`linkPage`: `Pen Key # 5` lands on page
+  `Pen Key No. 7`, another item). A name found through a wiki REDIRECT gets no `page` and stays as written (59 names
+  on 2026-12-05; some redirects group sizes: `Large Bronze Bracers` -> Bronze Bracers): open, the owner's call. Every
+  display goes through `questItemShownName` (questItemCard.ts): `questText` (node lines, list verb: so the overlay
+  rows and the Next tiles too), questNext, the panel title, the focus block (`QuestFocusCtx.items`: inputs and the
+  "needs X" lack words), the overlay's Turn in line (`questOverlayFocus(f, items)`), `QuestItemButton`.
+  `questTextParts(text, items, shown)` matches the shown words back to the item's key so the card opens. The test
+  builds the graph with and without the flag over every quest naming one: 2026-12-05, 19 items on 20 quests, 34 nodes
+  reworded, 0 ids, 0 keys, 0 ticks moved. The page's words stay in the step's `text` ("The page says"). Still the
+  page's words: `questReady.ts questKidLack` labels (the overlay's lack list) and the epic keep list's warnings. `QuestDetail.spellings`
   is build time only (never in the files, no codec slot); the review's corpus keeps it, with the page's
   spelling on its steps (`fixSpellings: false`). QUEST_REVIEW.md "Names our data spells otherwise".
 - A wrong or missing value that comes from the wiki page is a wiki fix or a review override
