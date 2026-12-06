@@ -114,3 +114,19 @@ test('more than two levels of stated percents between the dings (a ding missing 
     [34, 26]
   )
 })
+
+test('a line with no percent between the dings is a third loadout at the cap: left out, never filed at either side', () => {
+  // the owner's Nov 29 to Dec 1 shape: ding 9, then Plane of Hate 4 party lines with no percent (a
+  // level-50 loadout), then Plane of Fear lines stating percents and the ding to 47
+  const xp = [...lines(dec5(18, 0), 30, 30, 1).map((x) => ({ ...x, pct: -1 })), ...lines(dec5(21, 0), 40, 30, 1.2)]
+  const snap = snapOf(xp, [[SPLITPAW, dec5(17, 0), dec5(23, 0)]])
+  snap.expFlag = xp.map((x) => (x.pct < 0 ? 3 : 0))
+  const dings: LevelEvent[] = [
+    { ts: dec5(17, 30), level: 9 },
+    { ts: dec5(21, 30), level: 47 }
+  ]
+  assert.deepEqual(
+    levelSpans(dings, [], snap).map((s) => s.level),
+    [8, 47]
+  )
+})

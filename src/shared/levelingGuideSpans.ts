@@ -91,9 +91,12 @@ const statedOf =
  *   * summed backwards from the second ding, the line where they pass 100 is before the swap (the
  *     second loadout earned at most one level before dinging), so the swap is after it.
  * A swap stops the killing, so inside the bounds it is taken at the longest pause between experience
- * lines: the second loadout from the first line after it. Bounds that cross (more than two levels of
- * percents: a ding missing from the log) or no line at all give null, the stretch at no known level.
- * Before 2026-12-06 every such stretch was left out, the Dec 5 night's 40 kills at 25 with it.
+ * lines: the second loadout from the first line after it. Null, the stretch at no known level, when
+ * the bounds cross (more than two levels of percents: a ding missing from the log), with no line at
+ * all, or with any line that states no percent: that is the cap's shape (a loadout below the cap
+ * states one), so a third loadout played in between (the owner's Nov 29 ding 9 to Dec 1 ding 47 holds
+ * Plane of Hate 4 party lines with no percent: a level-50 loadout, which one swap would file at 9 or
+ * 46). Before 2026-12-06 every such stretch was left out, the Dec 5 night's 40 kills at 25 with it.
  */
 function swapBetween(o: { t0: number; t1: number; snap: ProgressionSnap }): number | null {
   const { expTs } = o.snap
@@ -101,6 +104,7 @@ function swapBetween(o: { t0: number; t1: number; snap: ProgressionSnap }): numb
   const lo = lastAtOrBefore(expTs, o.t0) + 1
   const hi = lastAtOrBefore(expTs, o.t1 - 1)
   if (hi < lo) return null
+  for (let i = lo; i <= hi; i++) if (stated(i) < 0) return null
   // j = the second loadout's first line, lo..hi + 1 (hi + 1: none before the ding)
   let jMin = lo
   let sum = 0

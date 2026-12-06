@@ -177,29 +177,22 @@ test('farm rows are filed at the level the player was at; a drop from the cap sp
     [49, 50, 11, 12]
   )
   assert.equal(spans[1]?.t1, T0 + 30 * MIN)
-  // below the cap (since 2026-12-06, the silent swap down): at the longest pause between experience
-  // lines inside the 100% bounds, here 14 to 30 minutes
-  const below = levelSpans([ding(0, 30), ding(40, 12)], [], snap)
+  // below the cap, lines with no percent between the dings are a third loadout at the cap
+  // (levelingGuideSpans.ts `swapBetween`): left out; levelingGuideSwapDown.test.mts has the swap it splits
   assert.deepEqual(
-    below.map((s) => s.level),
-    [29, 30, 11, 12]
+    levelSpans([ding(0, 30), ding(40, 12)], [], snap).map((s) => s.level),
+    [29, 12]
   )
-  assert.equal(below[1]?.t1, T0 + 30 * MIN)
 })
 
 test('from Rulers of Kunark the cap a drop splits at is 55, judged on the day of the ding (owner, 2026-11-29)', () => {
   const base = new Date(2026, 11, 9, 12).getTime()
   const samples: Sample[] = [{ t: 10 }, { t: 12 }, { t: 14 }, { t: 30, pct: 5 }, { t: 32, pct: 5 }, { t: 34, pct: 5 }]
   const snap = snapOf({ samples, zones: [['A', -1, 100]], base })
-  // 50 is no longer the cap: a swap below it, at the longest pause (14 to 30 minutes)
+  // 50 is no longer the cap: below it, the lines with no percent leave the stretch out
   assert.deepEqual(
-    levelSpans([ding(0, 50, base), ding(40, 12, base)], [], snap).map((s) => [s.level, s.t1]),
-    [
-      [49, base],
-      [50, base + 30 * MIN],
-      [11, base + 40 * MIN],
-      [12, Infinity]
-    ]
+    levelSpans([ding(0, 50, base), ding(40, 12, base)], [], snap).map((s) => s.level),
+    [49, 12]
   )
   const spans = levelSpans([ding(0, 55, base), ding(40, 12, base)], [], snap)
   assert.deepEqual(
