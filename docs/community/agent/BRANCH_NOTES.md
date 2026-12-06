@@ -7225,7 +7225,8 @@ test that failed before the fix.
   at the instant price.
 - **OPEN: the Reincarnations panel's "<race> rank N" is the highest CLASS rank** (`ReincarnationClimb.rank`):
   Malkil's Nov 24 climb reads "Froglok rank 3" while that line was Froglok's first (Ranger 3). Per-line
-  ranks arrive with branch `reincarnation-penalty-1205` (`Reincarnation.lines`); label after it lands.
+  ranks are on `reincarnations()` `lines` since the per-race-and-class penalty merged; `toClimb` does
+  not carry them to the panel yet. What the label should say is the owner's pick.
 
 ## Collections tab (2026-12-02, branch `collections-tab`; plans/2026-12-02-collections.md)
 
