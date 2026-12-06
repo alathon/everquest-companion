@@ -19,14 +19,22 @@
 //! Unsuffixed names are not evidence — rank 1 is the default state, so folding `You begin casting
 //! Clarity.` would mint a row for every spell ever cast.
 //!
-//! The row key and the catalog probe are one key since 2026-11-30 (`spell_canon_key`, the app's
-//! `spellCanonKey`); before that the row key kept a case-sensitive tail and the DB's did not.
+//! The row key is the spell's own name folded since 2026-12-06 (`spell_upgrade`, the app's
+//! `spellUpgrade`): `burnout iii` for `Burnout III X`, never the family key `burnout`, so a spell
+//! whose own name ends in a numeral is its own row. The catalog probe is the family key of that
+//! spell (`spell_canon_key`), the key the catalog is built with.
 
 use crate::event::{Event, Kind};
-use crate::jsfn::parse_spell_rank;
 use crate::jsmap::JsMap;
 use crate::EqModule;
-use eqlog::names::spell_canon_key;
+use eqlog::jsstr::js_trim;
+use eqlog::names::{rank_tail, spell_canon_key, spell_upgrade, spell_upgrade_merged};
+
+/// The spell and upgrade one observation names, `spell_upgrade`'s answer kept for the row.
+struct SpellRank {
+    base: String,
+    rank: i64,
+}
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::HashSet;
@@ -78,18 +86,30 @@ impl ObservedSpellRanksModule {
     /// Fold one observation of `raw` (a display name that may carry a roman numeral) at `ts`. An
     /// unsuffixed name is not evidence and returns immediately, which is also the cheap exit for
     /// most casts and for every ` +N` item merge.
+    ///
+    /// Which spell and which upgrade is `spell_upgrade` (2026-12-06): `Burnout III X` is Burnout III
+    /// at X, a cast of `Burnout III` is the spell Burnout III never upgraded (no row), and a merge's
+    /// last numeral is always the upgrade (`create a new item: Yaulp II` is Yaulp at II).
     fn observe(&mut self, raw: &str, ts: i64, how: Witness) {
-        let parsed = parse_spell_rank(raw);
-        if !parsed.suffixed || parsed.base.is_empty() {
+        if !rank_tail().is_match(js_trim(raw)) {
             return;
         }
-        let key = spell_canon_key(raw);
-        if key.is_empty() {
+        let up = match how {
+            Witness::Merge => spell_upgrade_merged(raw),
+            Witness::Cast => spell_upgrade(raw),
+        };
+        if up.rank == 0 || up.spell.is_empty() || up.key.is_empty() {
             return;
         }
-        if how == Witness::Merge && !self.known_spell.contains(&key) {
+        let key = up.key;
+        // The catalog is keyed by the family key; the spell's own is one of its names.
+        if how == Witness::Merge && !self.known_spell.contains(&spell_canon_key(&up.spell)) {
             return;
         }
+        let parsed = SpellRank {
+            base: up.spell,
+            rank: up.rank,
+        };
         let prev = self.rows.get(&key).cloned();
         // `base` keeps the raw casing and punctuation the log used; the key is the lowercased fold.
         // The first spelling seen wins and is never rewritten — the log outranks the wiki on names.
@@ -227,5 +247,57 @@ mod tests {
             r#"{"kind":"aaActivate","seq":5,"ts":5000,"raw":"a","name":"Skull Bash II"}"#,
         );
         assert_eq!(rank_of(&m, "skull bash"), Some((3, Some(3))));
+    }
+
+    fn merged_rank_of(m: &ObservedSpellRanksModule, key: &str) -> Option<i64> {
+        m.snapshot()["state"].get(key)?["mergedRank"].as_i64()
+    }
+
+    /// 2026-12-06, shapes from the owner's log of 2026-12-05 and Malkil's: a spell whose own name
+    /// ends in a numeral is its own row, and its upgrade is the numeral after that.
+    #[test]
+    fn a_spell_named_with_a_numeral_is_its_own_row_at_its_upgrade() {
+        let known: HashSet<String> = ["yaulp", "burnout", "cannibalize"]
+            .into_iter()
+            .map(str::to_string)
+            .collect();
+        let mut m = ObservedSpellRanksModule::new(known);
+        let cast = |m: &mut ObservedSpellRanksModule, seq: i64, spell: &str| {
+            fold(
+                m,
+                &format!(r#"{{"kind":"castBegin","seq":{seq},"ts":{seq}000,"raw":"c","spell":"{spell}"}}"#),
+            );
+        };
+        let merge = |m: &mut ObservedSpellRanksModule, seq: i64, item: &str| {
+            fold(
+                m,
+                &format!(r#"{{"kind":"itemMerge","seq":{seq},"ts":{seq}000,"raw":"m","item":"{item}"}}"#),
+            );
+        };
+        // Malkil: the spell Burnout III, merged and cast at X; its bare cast is the spell itself.
+        cast(&mut m, 1, "Burnout III");
+        assert_eq!(rank_of(&m, "burnout"), None, "Burnout III is not Burnout at III");
+        assert_eq!(rank_of(&m, "burnout iii"), None, "a spell never upgraded mints nothing");
+        merge(&mut m, 2, "Burnout III X");
+        cast(&mut m, 3, "Burnout III X");
+        assert_eq!(rank_of(&m, "burnout iii"), Some((10, Some(10))));
+        assert_eq!(merged_rank_of(&m, "burnout iii"), Some(10));
+        // The owner: Yaulp II at upgrade I; Yaulp merged to II reads as Yaulp at II.
+        cast(&mut m, 4, "Yaulp II");
+        cast(&mut m, 5, "Yaulp II I");
+        merge(&mut m, 6, "Yaulp II");
+        assert_eq!(rank_of(&m, "yaulp ii"), Some((1, Some(1))));
+        assert_eq!(merged_rank_of(&m, "yaulp"), Some(2));
+        assert_eq!(rank_of(&m, "yaulp"), Some((2, None)), "the cast Yaulp II proved no Yaulp rank");
+        // Cannibalize merged to II, then cast at V: the catalog's Cannibalize II is not claimed.
+        merge(&mut m, 7, "Cannibalize II");
+        cast(&mut m, 8, "Cannibalize II");
+        cast(&mut m, 9, "Cannibalize V");
+        assert_eq!(rank_of(&m, "cannibalize"), Some((5, Some(5))));
+        assert_eq!(rank_of(&m, "cannibalize ii"), None);
+        // The AA Cannibalization's own spell carries a numeral that is no upgrade.
+        cast(&mut m, 10, "Cannibalization I");
+        assert_eq!(rank_of(&m, "cannibalization"), None);
+        assert_eq!(rank_of(&m, "cannibalization i"), None);
     }
 }

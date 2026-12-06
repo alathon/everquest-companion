@@ -85,19 +85,119 @@ pub fn rank_of_numeral(numeral: &str) -> i64 {
         .map_or(0, |i| i as i64 + 1)
 }
 
-/// THE ONE SPELL KEY (2026-11-30): trim, strip a trailing Roman rank (any case), trim, drop the three
-/// apostrophe marks (`` ` ``, `'`, U+2019), lowercase. Inner whitespace is kept as it is.
+/// Every trailing rank word, for the key (2026-12-06): see [`spell_canon_key`].
+fn rank_tails() -> &'static Regex {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    RE.get_or_init(|| Regex::new(&format!("(?i)(?: (?:{}))+$", RANK_NUMERALS.join("|"))).unwrap())
+}
+
+/// THE ONE SPELL KEY (2026-11-30): trim, strip the trailing Roman rank words (any case), trim, drop
+/// the three apostrophe marks (`` ` ``, `'`, U+2019), lowercase. Inner whitespace is kept as it is.
 ///
 /// The app's `spellCanonKey` (`src/shared/spellKey.ts`), exactly; both are checked against
 /// `tests/fixtures/spell-key-parity.json`. Until 2026-11-30 this kept apostrophes, so 191 catalog
 /// names keyed differently on the two sides (`O`Keil's Radiation`: here `o`keil's radiation`, there
 /// `okeils radiation`). A key persisted by an older engine re-folds to the new one through this same
 /// function, which is how the resist ledger is read back (`resist::ledger::ResistBucket::seed_row`).
+///
+/// EVERY trailing rank word since 2026-12-06, not one: a spell whose own name ends in a numeral
+/// prints a second when upgraded (`Burnout III X`, `Yaulp II I`, the owner's and Malkil's logs) while
+/// its fade, block and memorize lines print the name alone (`Your Burnout III spell has worn off.`),
+/// so cutting one left the cast at `burnout iii` and the fade at `burnout`. This is the FAMILY key
+/// (`Burnout`, `Burnout III`, `Burnout III X` share it); which spell and upgrade a cast names is
+/// [`spell_upgrade`]'s answer. No name with fewer than two rank words keys differently.
 pub fn spell_canon_key(spell: &str) -> String {
-    let stripped = strip_rank_tail(js_trim(spell));
-    js_trim(&stripped)
+    let stripped = rank_tails().replace(js_trim(spell), "");
+    fold_name(&stripped)
+}
+
+/// A name folded the way the key folds it, nothing cut: trimmed, apostrophe marks dropped, lowercase.
+fn fold_name(name: &str) -> String {
+    js_trim(name)
         .replace(['`', '\'', '\u{2019}'], "")
         .to_lowercase()
+}
+
+/// `src/shared/spellNumeralNames.json`, the app's list of spells whose own name ends in a numeral
+/// (`scripts/gen-spell-numeral-names.mts`): the catalog's `Burnout III`, `Rune I`, `Clarity II` and
+/// the spells activated AAs cast (`Cannibalization I`). One file, read by both languages.
+const NUMERAL_NAMES_JSON: &str = include_str!("../../../../src/shared/spellNumeralNames.json");
+
+fn numeral_names() -> &'static std::collections::HashSet<String> {
+    static SET: OnceLock<std::collections::HashSet<String>> = OnceLock::new();
+    SET.get_or_init(|| {
+        let v: serde_json::Value =
+            serde_json::from_str(NUMERAL_NAMES_JSON).expect("spellNumeralNames.json parses");
+        v["names"]
+            .as_array()
+            .expect("names")
+            .iter()
+            .filter_map(|n| n.as_str().map(str::to_string))
+            .collect()
+    })
+}
+
+/// Whether a spell's own name ends in a numeral (`Burnout III`, `Cannibalization I`), any spelling.
+pub fn name_owns_numeral(name: &str) -> bool {
+    numeral_names().contains(&fold_name(name))
+}
+
+/// One spell as a cast or merge line names it. The app's `SpellUpgrade` (`src/shared/spellKey.ts`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SpellUpgrade {
+    /// The spell's own name as the line spelled it, its own numeral kept (`Burnout III`, `Yaulp`).
+    pub spell: String,
+    /// `spell` folded, nothing cut (`burnout iii`): the observed-ranks row key.
+    pub key: String,
+    /// The upgrade numeral, 1 to 10; 0 for a spell never upgraded or a name that cannot say.
+    pub rank: i64,
+}
+
+fn upgrade_of(spell: &str, rank: i64) -> SpellUpgrade {
+    SpellUpgrade {
+        spell: spell.to_string(),
+        key: fold_name(spell),
+        rank,
+    }
+}
+
+/// The name before its last rank word and that word's rank, or `None` without one.
+fn split_last_rank(name: &str) -> Option<(&str, i64)> {
+    let c = rank_tail().captures(name)?;
+    let at = c.get(0).expect("whole match").start();
+    Some((js_trim(&name[..at]), rank_of_numeral(&c[1])))
+}
+
+/// WHICH SPELL A CAST NAMES, AND AT WHICH UPGRADE (2026-12-06): the app's `spellUpgrade`, which
+/// carries the log lines. Two numerals: the spell before the last, at the last (`Burnout III X`).
+/// One numeral: the spell named whole when that name owns its numeral (`Burnout III`,
+/// `Cannibalization I`), else the name before it at that upgrade (`Cannibalize V`). The one-numeral
+/// case is ambiguous where both readings name a spell (`Yaulp II` is Yaulp II, or Yaulp at II); the
+/// catalog's own spell wins and no upgrade is claimed. A merge line has no doubt:
+/// [`spell_upgrade_merged`].
+pub fn spell_upgrade(name: &str) -> SpellUpgrade {
+    let trimmed = js_trim(name);
+    let Some((base, rank)) = split_last_rank(trimmed) else {
+        return upgrade_of(trimmed, 0);
+    };
+    if name_owns_numeral(base) {
+        return upgrade_of(base, rank);
+    }
+    if name_owns_numeral(trimmed) {
+        return upgrade_of(trimmed, 0);
+    }
+    upgrade_of(base, rank)
+}
+
+/// The same for a MERGE line: a merge always upgrades, so its last numeral is the upgrade whatever
+/// the name before it owns (`create a new item: Yaulp II` is Yaulp at II). The app's
+/// `spellUpgradeMerged`.
+pub fn spell_upgrade_merged(name: &str) -> SpellUpgrade {
+    let trimmed = js_trim(name);
+    match split_last_rank(trimmed) {
+        Some((base, rank)) => upgrade_of(base, rank),
+        None => upgrade_of(trimmed, 0),
+    }
 }
 
 /// The rank strip on its own, without the lowercasing [`spell_canon_key`] adds: the display path
@@ -374,6 +474,28 @@ mod spell_key_tests {
 
     fn rank_tail_matches(s: &str) -> bool {
         super::rank_tail().is_match(s)
+    }
+
+    /// The fixture's `upgrades`: which spell and upgrade a cast or merge names, as the app reads it.
+    #[test]
+    fn every_fixture_upgrade_reads_as_the_app_reads_it() {
+        let v: serde_json::Value = serde_json::from_str(FIXTURE).expect("fixture parses");
+        let rows = v["upgrades"].as_array().expect("upgrades");
+        assert!(rows.len() > 10);
+        for r in rows {
+            let name = r["name"].as_str().expect("name");
+            let got = if r["merged"].as_bool() == Some(true) {
+                super::spell_upgrade_merged(name)
+            } else {
+                super::spell_upgrade(name)
+            };
+            let want = super::SpellUpgrade {
+                spell: r["spell"].as_str().expect("spell").to_string(),
+                key: r["key"].as_str().expect("key").to_string(),
+                rank: r["rank"].as_i64().expect("rank"),
+            };
+            assert_eq!(got, want, "{r}");
+        }
     }
 
     #[test]
