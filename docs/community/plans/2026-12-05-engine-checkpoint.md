@@ -370,7 +370,10 @@ From the independent review of P1 (2026-12-05), E1 to E8, with this branch's own
   seed, and later records amend positions from there. A restore that replaces the resist or buffs
   state after that must call `seeded` again (or force a whole write of both files), or the next
   record amends rows the disk no longer has. BRANCH_NOTES, "Engine state files: a journal beside
-  each".
+  each". Since branch `state-no-startup-rewrite-1205` the attach keeps the journal (no fold-in) and
+  `StateDir::read(own)` keeps the disk's copy of this log's bucket (`OnDisk`) until the first
+  write, across a second `seeded`: after a restore, call `seeded` again and the first record still
+  diffs the restored bucket against the disk.
 - E7 `Fold` is not `Send`: the 230-290 ms serialize runs on the ingest thread; only the file write
   (temp + fsync + rename) moves off it. Memory: one 50-60 MB buffer at save; the file plus the state
   at restore.

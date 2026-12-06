@@ -7197,10 +7197,12 @@ performance or functionality loss".
   safety argument): the attached character's bucket restated whole on the generation's first write,
   then only the rows and messages whose content moved (`state_track.rs`, digests per in-memory slot).
   A thread of its own (`state_writer.rs`) frames, appends, flushes and compacts, so the ingest thread
-  never waits for the disk. The file is written whole only at an attach that found a journal (in the
-  background, so the app's own readers, which read the file alone, see everything), when the journal
-  passes half the file, when there was no file to amend, after a failed write, and when a record cannot
-  say what happened (a bucket replaced or gone: `Plan::Whole`).
+  never waits for the disk. The file is written whole only when the journal passes half the file
+  (at most 4 MiB, `COMPACT_CEILING`), when there was no file to amend, after a failed write, when a
+  record cannot say what happened (a bucket replaced or gone: `Plan::Whole`), and at an attach whose
+  journal ends damaged, sits beside a missing file or is past that line. Since branch
+  `state-no-startup-rewrite-1205` (below) an attach no longer folds a clean journal in, and the
+  first record is a diff, not a restatement.
 - **Measured** on copies of the owner's 99 MB log and profile (19.1 MB ledger, 4.0 MB overlay), the
   last 6.47 h of play replayed with a beat per second (`state_replay_tests.rs`, `#[ignore]`d, run by
   hand against copies; the header says how). Before: 285 whole writes, 2,286 MB, 354 MB/h; the
@@ -7210,7 +7212,8 @@ performance or functionality loss".
   first record). Plus the fold-in: every attach that finds a journal writes both files whole on the
   writer thread (23 MB, 0.5-0.9 s), which is each launch and each character switch made a minute or
   more after the last attach (the generation's first record is at beat 60), not strictly once per
-  launch. The attach's read on the ingest thread grew 45-240 ms (fingerprint of the file + replay;
+  launch. (Both the fold-in at attach and the restated first record are gone since
+  `state-no-startup-rewrite-1205`, below.) The attach's read on the ingest thread grew 45-240 ms (fingerprint of the file + replay;
   the review measured up to 240 ms, my replay 30-45), and the old full write at beat 60 (~260 ms on
   the ingest thread) is gone.
 - **Safety.** A journal names the exact file it amends by fingerprint (the app's own `fingerprint`,
@@ -7226,12 +7229,13 @@ performance or functionality loss".
   write loads (same buckets, rows, order); then cuts the journal at every byte of its start and 300
   places after, and changes 100 random bytes: each read-back is the last whole record's state. The
   replay harness asserts the same on the owner's data at the end of the session.
-- **The app reads journals in three places** (`dataServer/stateJournal.ts readEngineState`): the
+- **Every app read goes through the journal** (`dataServer/stateJournal.ts readEngineState`): the
   archive's bucket capture (`engineBuckets.takeBuckets`, engine running; `waitForEngineWrite` also
   watches the journals), its launch placement (which writes the amended file whole and drops the
-  journal), and the overlay seed at launch (`overlayPersistence.loadUserSources`, read before the
-  engine attaches). `resist/store.ts` still reads the file alone: it reads after the attach, by which
-  time the attach's compaction has landed. `tests/fixtures/engine-state-journal/` is written by the
+  journal), the overlay seed at launch (`overlayPersistence.loadUserSources`, read before the
+  engine attaches), and the resist card's ledger (`resist/store.ts`: `warmResistLedger` on the
+  chunk worker with `plan.journal`, and the synchronous `loadUserSources` fallback, whose torn-file
+  salvage still reads the file alone). `tests/fixtures/engine-state-journal/` is written by the
   engine (`EQC_WRITE_JOURNAL_FIXTURE=1 cargo test -p engined --bin engined the_shared_journal_fixture`)
   and pinned on both sides; it is `-text` in `.gitattributes` (each line's fingerprint covers its bytes).
 - **TRAPS.** A new field on `ResistRow`/`RowSpec` is a compile error in `state_track.rs digest_row`
@@ -7250,14 +7254,90 @@ performance or functionality loss".
   journal) replaces it, nothing reads it. A stale journal is ignored by every reader and removed at
   the next attach.
 - **For the checkpoint's P2** (review C6): `StateDir::seeded` settles the trackers at the seed. A
-  restore that later replaces the resist or buffs state must settle them again (or force a whole
-  write), or the next record amends positions the disk no longer has.
+  restore that later replaces the resist or buffs state must call `seeded` again (or force a whole
+  write), or the next record amends positions the disk no longer has. The disk's copy of the
+  attached bucket (`OnDisk`, taken by `read`) is kept across that second settle until the first
+  plan, so the first record still diffs against the disk.
 - **Older builds.** They read the file alone and never open the journal: a downgrade misses what is
-  in it (the attached character's next fold re-derives it); an upgrade after an older build wrote the
-  file finds the journal stale and drops it. No migration.
+  in it, which since the journal spans launches can be several sessions of several characters (each
+  re-derives its own bucket at its next attach, from its live log); an upgrade after an older build
+  wrote the file finds the journal stale and drops it. No migration.
 - **Fold touched, additively:** `ResistModule::ledger()`, `BuffsModule::with_overlay_miner`,
   `OverlayMining::miner`, `MessageOverlayMiner::bucket_keys/bucket_messages` and `MessageView`
   (`register()` now builds each message through `MessageView::counts`). No serialization changed.
+
+### No rewrite at launch (2026-12-05, branch `state-no-startup-rewrite-1205`; audits/2026-12-05-state-file-options.md option b; requirements/engine-state-files.md)
+
+Owner, 2026-12-05 (T3): build option (b) "if it helps without bad things like the other comments
+i've made (performance and speed and correctness)".
+
+- **What changed.** (b1) `state_writer.rs Job::Attach`: a journal that replayed clean onto an
+  existing file and is short of the fold-in line is kept, and the generation appends to it (the
+  writer's `record` appends whenever a journal is going; `Plan::Record` lost its `start`). Damaged,
+  past the line, beside a missing file: folded in at attach as before; stale: taken away. (b2)
+  `state_track.rs OnDisk` + `Claim`: `StateDir::read(own)` takes the disk's copy of the attached
+  bucket after the journal replay (keys in the file's order, a digest of each item in the file's
+  shape: `digest_row_file`, `digest_message_file`), before `seed_persisted` empties it; the first
+  plan of that bucket walks memory's slots, each claiming the disk item of its key: same digest no
+  op, else `r` at its place, a key the disk lacks `i` at its place. A disk item no slot claims (an
+  archive moved lines out of the live log), or a disk copy not in strictly ascending key order:
+  restated whole as before. (b3) `resist/store.ts` reads through `readEngineState` (worker:
+  `jsonChunkWorker.ts` with `plan.journal`; the sync fallback first, then the salvage).
+- **The replay moves words, not rows** (`state_journal.rs Pending`). An `i` op used to shift an
+  8,000-row `Vec` of ~250-byte rows (a 2 MB memmove, about 0.1 ms a record); a journal kept across
+  launches holds hundreds of records, so the attach's replay grew to 27-48 ms. Ops now go into a
+  per-bucket index of slots (`Was(i)`, `New(j)`) and the rows are put in place once at the end of
+  the replay: the same journals replay in 7-12 ms. Same order, same all-or-nothing records; the
+  writer's compaction uses it too. The app's reader splices references and did not need it.
+- **The ceiling.** `compact_at` = half the file clamped to [1 MiB, 4 MiB]. Every reader replays the
+  journal: the attach (about 6 ms a MB) and the resist card's read on main's worker (about 15 ms a
+  MB). The design before replayed one session's journal (2.5-3.7 MB, its first record the
+  restated bucket), so at 4 MiB a reader replays about what it did then; at the ledger's half
+  (9.6 MB) the card's read would be about 150 ms slower late in a journal's life. The overlay's
+  line (2 MB) is unchanged. A ledger fold-in comes every 4 MiB of journal, in play on the writer
+  thread; at an attach only when the journal found is already past it (an older build's long
+  session, a compaction that failed).
+- **Measured** (`state_replay_tests.rs state_two_launches`, run by hand on copies; four launches on
+  the owner's dev profile copy and live log, Dec 01, 02, 03, 05, 26.5 h of play; medians of 5 per
+  read, two runs each; this PC with the game running, about +-15%):
+
+  | | before | after |
+  | --- | ---: | ---: |
+  | written per re-launch (attach + first write beat) | 25.3-26.1 MB | 74 B-4.0 KB |
+  | written per hour of play, fold-ins included | 0.23 MB | 0.53 MB |
+  | written in all, 4 launches and 26.5 h of play | 108.7 MB | 32.7 MB |
+  | engine attach read (`StateDir::read`, ingest thread) | 380-429 ms | 359-398 ms |
+  | of which the ledger journal's replay | 14-36 ms | 7-12 ms |
+  | of which the disk's copy of the attached bucket (`OnDisk`) | - | 6-7 ms |
+  | writer thread at attach (the fold-in) | 390-470 ms, 23 MB | none |
+  | ingest held per write beat p50 / p90 / max | 0.8-3.3 / 3.6-4.7 / 15-28 ms | 0.9-3.4 / 3.7-4.4 / 13-30 ms |
+  | first write beat held, re-launches | 20-28 ms (restatement) | 13-16 ms (diff) |
+  | first write beat held, the first launch (restated in both) | 15-19 ms | 28-30 ms |
+  | main's ledger read (resist card, worker, once a run) | 87 ms, the file alone | 120-128 ms, file + journal |
+  | main's overlay read at launch (sync) | 33-43 ms | 28-43 ms |
+  | read-back after the last launch, engine and app readers | byte for byte the whole write | byte for byte the whole write |
+
+  Worse, and why it stands: play writes 0.23 to 0.53 MB an hour, because the fold-ins every launch
+  did (23 MB each) now come in play when a journal passes its line (here two 4 MB overlay fold-ins
+  in 26.5 h); in all, 108.7 to 32.7 MB. The resist card's read is +33-41 ms on a worker once a run:
+  it must read the journal now that the file alone is sessions behind (bounded by the 4 MiB
+  ceiling, about +70 ms at it). A first write beat that has to restate (the disk holds rows memory
+  does not: after an archive, or this harness's first launch) is about +10 ms once, the diff tried
+  first.
+
+  The first launch on the copied profile restates the attached bucket in both: the copy was taken
+  after the log's Dec 01, so the disk holds rows the replayed log has not reached, which a player's
+  re-launch never does. After, that 2.1 MB restatement pushed the copy's 2.6 MB ledger journal past
+  the 4 MiB line, so its first beat also folded the ledger in: 18.7 MB, against 25.3 MB before.
+- **TRAPS.** The archive capture's wait (`engineBuckets.waitForEngineWrite`) needs the first write
+  beat to write at least one file. The ledger's first record can now be empty (memory as the disk);
+  the overlay's first record always lands (its clock: `OverlayTrack.updated_at` is `None` at attach).
+  Keep that, or give the ledger a record. A new field on `ResistRowFile` or `OverlayMessageCounts`
+  is a compile error in `digest_row_file`/`digest_message_file` (destructured): add it. `OnDisk` is
+  the disk AFTER the journal replay and BEFORE the seed; taken anywhere else, positions land on the
+  wrong rows. Records carry `seq` from 1 per generation, so a journal's seqs restart; no reader
+  checks them. `cargo fmt -p engined` also reformats three unrelated trunk files
+  (`concard.rs`, `foldsink_checkpoint_tests.rs`, `tests/live_surfaces.rs`): format by file.
 
 ## Gaps save: only what changed (2026-12-05, branch `gaps-save-diet-1205`; audits/2026-12-05-resource-diet.md C4)
 

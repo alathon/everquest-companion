@@ -15,6 +15,14 @@
 //! a file written by anyone else since is answered with a whole write rather than a journal it would
 //! no longer match.
 //!
+//! A journal spans launches (2026-12-05). At attach, one that replayed clean onto the file read and
+//! is still short of the fold-in line is kept, and the generation's records are appended to it: a
+//! fold-in at every attach rewrote both files whole (23 MB on the owner's profile) to say what the
+//! journal already said. A journal past the line, one that ends in a damaged line (no record is ever
+//! appended after a bad one), and one beside a file that is gone are folded in at attach as before;
+//! a stale one is taken away. So a journal is never longer than the fold-in line plus one record,
+//! and the line has a ceiling ([`COMPACT_CEILING`]) because every attach replays it.
+//!
 //! When the thread cannot be started, or has stopped, every job runs on the caller's thread: slower,
 //! never lost.
 
@@ -32,8 +40,16 @@ use crate::state_journal::{self, Ending, Replay};
 
 /// A journal is folded into its file once it is larger than this share of the file...
 const COMPACT_SHARE: u64 = 2;
-/// ...and never while it is smaller than this.
+/// ...and never while it is smaller than this...
 const COMPACT_FLOOR: u64 = 1 << 20;
+/// ...and always once it is larger than this. A journal spans launches, and every reader replays
+/// it: each attach on the ingest thread before the first byte is folded (about 6 ms a MB of ledger
+/// records), and the resist card's read on main's worker (about 15 ms a MB). The design before
+/// kept one session's journal, its first record the attached bucket restated (2.5-3.7 MB on the
+/// owner's 19 MB ledger), so at this ceiling a reader replays about what it did then; half of that
+/// ledger (9.6 MB) would cost the card's read about 150 ms more late in a journal's life. The
+/// overlay's half (2 MB on the owner's) is under it.
+const COMPACT_CEILING: u64 = 4 << 20;
 
 /// Which of the two files: they compact through different shapes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -124,28 +140,21 @@ impl StateFile {
 
 /// What the ingest thread asks of this one.
 pub enum Job {
-    /// At attach, no journal: remember what the file read as, which a journal will amend.
-    Bind {
+    /// At attach: the file as read, which a journal amends, and the journal found beside it with how
+    /// the attach's replay of it ended. Kept or folded in: see the module header.
+    Attach {
         file: Arc<StateFile>,
         text: String,
+        /// The fingerprint of `text`, when the read already took it (it does to replay a journal).
+        base: Option<String>,
         stamp: Stamp,
-    },
-    /// At attach, a journal was found: fold it into the file (or take it away, when it does not
-    /// belong to the file), so the app's own readers see the whole state in the file alone.
-    Settle {
-        file: Arc<StateFile>,
-        text: String,
-        stamp: Stamp,
-        journal: String,
+        journal: Option<(String, Ending)>,
     },
     /// The whole file, from memory. Takes the journal away.
     Whole { file: Arc<StateFile>, text: String },
-    /// One journal record. `start` begins a new journal for this generation.
-    Record {
-        file: Arc<StateFile>,
-        json: String,
-        start: bool,
-    },
+    /// One journal record: appended to the journal going, or the first of a new one when there is
+    /// none (after a whole write, or at an attach that found none or folded it in).
+    Record { file: Arc<StateFile>, json: String },
     /// Answered once every job before it has run.
     Barrier(Sender<()>),
 }
@@ -198,23 +207,15 @@ pub fn barrier(limit: Duration) -> bool {
 
 fn run(job: Job) {
     match job {
-        Job::Bind { file, text, stamp } => {
-            let mut disk = file.disk();
-            *disk = Disk {
-                fingerprint: Some(fingerprint(&text)),
-                stamp,
-                compact_at: compact_at(text.len() as u64),
-                ..Disk::default()
-            };
-        }
-        Job::Settle {
+        Job::Attach {
             file,
             text,
+            base,
             stamp,
             journal,
-        } => settle(&file, &text, stamp, &journal),
+        } => attach(&file, &text, base, stamp, journal),
         Job::Whole { file, text } => whole(&file, &text),
-        Job::Record { file, json, start } => record(&file, &json, start),
+        Job::Record { file, json } => record(&file, &json),
         Job::Barrier(done) => {
             let _ = done.send(());
         }
@@ -222,24 +223,43 @@ fn run(job: Job) {
 }
 
 fn compact_at(base_len: u64) -> u64 {
-    (base_len / COMPACT_SHARE).max(COMPACT_FLOOR)
+    (base_len / COMPACT_SHARE).clamp(COMPACT_FLOOR, COMPACT_CEILING)
 }
 
-/// The journal read at attach, folded into the file read at attach.
-fn settle(file: &StateFile, text: &str, stamp: Stamp, journal: &str) {
+/// What the attach read: remembered, and its journal kept or folded in (module header).
+fn attach(
+    file: &StateFile,
+    text: &str,
+    base: Option<String>,
+    stamp: Stamp,
+    journal: Option<(String, Ending)>,
+) {
     let mut disk = file.disk();
     *disk = Disk {
-        fingerprint: Some(fingerprint(text)),
+        fingerprint: Some(base.unwrap_or_else(|| fingerprint(text))),
         stamp,
         compact_at: compact_at(text.len() as u64),
         ..Disk::default()
     };
+    let Some((journal, ending)) = journal else {
+        return;
+    };
+    let len = journal.len() as u64;
+    if ending == Ending::Clean && !text.is_empty() && len <= disk.compact_at {
+        disk.journal_len = Some(len);
+        return;
+    }
+    settle(file, &mut disk, text, &journal);
+}
+
+/// The journal read at attach, folded into the file read at attach.
+fn settle(file: &StateFile, disk: &mut Disk, text: &str, journal: &str) {
     let started = std::time::Instant::now();
     let (merged, replay) = compact(file.kind, text, journal);
     note_replay(file, replay);
     match merged {
         Some(merged) => {
-            replace(file, &mut disk, &merged);
+            replace(file, disk, &merged);
             if !disk.failed {
                 eprintln!(
                     "{DIAGNOSTIC_PREFIX} state: {} record(s) of {} folded into the file ({} bytes) in {} ms",
@@ -254,7 +274,7 @@ fn settle(file: &StateFile, text: &str, stamp: Stamp, journal: &str) {
         // already says everything there is, and the journal goes.
         None => {
             if let Err(e) = remove(&file.journal) {
-                file.fail(&mut disk, "journal could not be removed", &e);
+                file.fail(disk, "journal could not be removed", &e);
             }
         }
     }
@@ -308,7 +328,7 @@ fn whole(file: &StateFile, text: &str) {
     replace(file, &mut disk, text);
 }
 
-fn record(file: &StateFile, json: &str, start: bool) {
+fn record(file: &StateFile, json: &str) {
     let mut disk = file.disk();
     if disk.failed {
         return;
@@ -329,7 +349,7 @@ fn record(file: &StateFile, json: &str, start: bool) {
     }
     let line = state_journal::frame(json);
     match disk.journal_len {
-        Some(len) if !start => {
+        Some(len) => {
             if stamp_of(&file.journal).map(|(l, _)| l) != Some(len) {
                 file.fail(
                     &mut disk,
@@ -346,7 +366,7 @@ fn record(file: &StateFile, json: &str, start: bool) {
                 }
             }
         }
-        _ => {
+        None => {
             let mut text = state_journal::header_line(&base);
             text.push_str(&line);
             match write_durable(&file.journal, &text) {

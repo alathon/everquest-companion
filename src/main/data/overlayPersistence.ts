@@ -63,8 +63,8 @@ function userOverlayPath(): string {
 /** Load the user's persisted buckets, or [] when absent / stale-version / unreadable.
  *
  *  AMENDED BY THE ENGINE'S JOURNAL (2026-12-05, `dataServer/stateJournal.ts`): the engine appends
- *  what its last run learned beside the file and folds it in at its next attach, which comes after
- *  this read at launch. Read alone, the file would be a run behind. */
+ *  what it learned beside the file and folds it in only once the journal passes half the file, so
+ *  the journal spans launches. Read alone, the file would be sessions behind. */
 export function loadUserSources(): OverlaySourceCounts[] {
   const read = readEngineState(userOverlayPath(), OVERLAY_SHAPE)
   const file = read?.doc as Partial<OverlayRegisterFile> | undefined

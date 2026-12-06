@@ -3,11 +3,13 @@
 // The engine keeps `resist-ledger.json` and `message-overlay.json` in this app's format, and since
 // 2026-12-05 it no longer rewrites them whole every minute (19 MB and 4 MB on the owner's profile,
 // 354 MB an hour of play). It appends what changed to a journal beside each file,
-// `<file>.journal`, and folds the journal back in at its next attach and whenever the journal
-// passes half the file. The format and its safety argument live with the writer:
-// `engine/crates/engined/src/state_journal.rs`. This is the reader, for the places that read the
-// files while a journal can stand beside them: the archive's bucket capture (engine running), its
-// launch placement and the overlay seed (engine not yet attached).
+// `<file>.journal`, and folds the journal back in only when it passes half the file (or ends in a
+// damaged line at an attach): a journal spans launches, so the file alone can be sessions behind.
+// The format and its safety argument live with the writer:
+// `engine/crates/engined/src/state_journal.rs`. This is the reader, and EVERY app read of either
+// file goes through it: the archive's bucket capture (engine running), its launch placement, the
+// overlay seed (engine not yet attached) and the resist card's ledger (`resist/store.ts`, on a
+// worker through `jsonChunkWorker.ts`, and its synchronous fallback).
 //
 //   <file>.journal, one record per line, each `<fingerprint of json> <json>\n`:
 //     {"journal":1,"base":"<fingerprint of the file's whole text>"}

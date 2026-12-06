@@ -16,16 +16,19 @@
 //! the ingest thread per write, to say that about a kilobyte of rows had moved; most of both files is
 //! archived logs' buckets that never change again. Now:
 //!
-//!   * at attach, the file and its journal are read and the journal replayed (`state_journal`), and
-//!     the writer folds the journal into the file in the background, so the app's own readers, which
-//!     read the file alone, see the whole state there;
-//!   * each write beat whose owner's revision moved hands the writer one journal record: the
-//!     attached character's bucket restated whole on the generation's first, then only the rows and
-//!     messages that changed (`state_track`). Built on the ingest thread from what changed; framed,
-//!     appended and flushed on the writer's;
+//!   * at attach, the file and its journal are read and the journal replayed (`state_journal`). The
+//!     journal is kept and the generation appends to it (`state_writer`'s header says when it is
+//!     folded in instead), so a launch writes nothing whole: every app reader reads the file amended
+//!     by its journal (`dataServer/stateJournal.ts readEngineState`). Folding it in at every attach
+//!     rewrote both files whole, 23 MB a launch on the owner's profile;
+//!   * each write beat whose owner's revision moved hands the writer one journal record: on the
+//!     generation's first, the attached character's bucket as memory holds it differently from the
+//!     disk's copy read at attach (or restated whole when the disk holds a row memory does not), then
+//!     only the rows and messages that changed (`state_track`). Built on the ingest thread from what
+//!     changed; framed, appended and flushed on the writer's;
 //!   * the whole file is written from memory only when a record cannot say what happened (a bucket
 //!     replaced or gone), when there was no file to amend, or after a write failed; and the writer
-//!     folds the journal in on its own once it passes half the file.
+//!     folds the journal in on its own once it passes half the file (at most 4 MiB).
 //!
 //! Every whole write is temp + fsync + rename, in that order: a plain write onto the live path
 //! truncates it first, so a process killed mid-write leaves a half-written file the reader treats
@@ -59,8 +62,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use crate::spawn::DIAGNOSTIC_PREFIX;
-use crate::state_journal::{self, NewBucket};
-use crate::state_track::{LedgerTrack, OverlayTrack, Plan};
+use crate::state_journal::{self, Ending, NewBucket};
+use crate::state_track::{LedgerTrack, OnDisk, OverlayTrack, Plan};
 use crate::state_writer::{self, Job, Kind, Stamp, StateFile};
 
 /// `<userData>/resist-ledger.json` — the app's spelling, and the only one either side may use.
@@ -147,9 +150,13 @@ impl StateDir {
     /// Never fails: a missing file, an unreadable one, a stale version or a shape from another build
     /// are all an empty seed, which is what both app readers do. Only a missing file or one
     /// `read_ledger` calls overwritable leaves the ledger writable. A journal is replayed onto the
-    /// file it names and ignored otherwise; the writer then folds it in (or takes it away).
+    /// file it names and ignored otherwise; the writer then keeps it, folds it in or takes it away.
+    ///
+    /// `own` is the character this attach folds: the disk's copy of its bucket is handed to the
+    /// trackers ([`OnDisk`]), so the generation's first record says only what the re-derived bucket
+    /// holds differently. `None` (the tests' reads) restates it whole.
     #[must_use]
-    pub fn read(&mut self) -> fold::PersistedState {
+    pub fn read(&mut self, own: Option<&str>) -> fold::PersistedState {
         // The previous generation's writes land before this one reads: a character switch must not
         // read the file from under its own last write.
         if !state_writer::barrier(PREVIOUS_WRITES) {
@@ -172,42 +179,55 @@ impl StateDir {
                 "{DIAGNOSTIC_PREFIX} state: {RESIST_LEDGER} is left as it is; not written this run"
             );
         } else {
-            let journal = self.slurp_journal(&self.ledger_file);
-            if let Some(journal) = &journal {
+            let mut base = None;
+            let journal = self.slurp_journal(&self.ledger_file).map(|journal| {
+                let at = fingerprint(text);
                 let replay = state_journal::replay(
                     &mut ledger.sources,
                     None,
-                    &fingerprint(text),
-                    journal,
+                    &at,
+                    &journal,
                     NewBucket::Sorted,
                 );
                 self.note_replay(RESIST_LEDGER, replay);
                 // A restated bucket can be empty; a whole write never writes one, so neither does
                 // the read hand one over.
                 ledger.sources.retain(|s| !s.rows.is_empty());
-            }
+                base = Some(at);
+                (journal, replay.ending)
+            });
             // Nothing on the disk worth amending, or no file at all (a journal beside a file that
             // is gone): the first write is the whole file.
             self.ledger_whole_first = ledger.sources.is_empty() || text.is_empty();
-            self.hand_over(&self.ledger_file, ledger_read, journal);
+            if let Some(own) = own.filter(|_| !self.ledger_whole_first) {
+                let mine = ledger.sources.iter().find(|s| s.key == own);
+                if let Some(disk) = mine.and_then(|s| OnDisk::of_rows(&s.rows)) {
+                    self.ledger.on_disk(own, disk);
+                }
+            }
+            self.hand_over(&self.ledger_file, ledger_read, base, journal);
         }
 
         let overlay_read = self.slurp(MESSAGE_OVERLAY);
         let text = overlay_read.text.as_deref().unwrap_or("");
         let mut overlay = fold::overlay_file::read_register(text);
-        let journal = self.slurp_journal(&self.overlay_file);
-        if let Some(journal) = &journal {
-            let replay = state_journal::replay(
-                &mut overlay,
-                None,
-                &fingerprint(text),
-                journal,
-                NewBucket::Appended,
-            );
+        let mut base = None;
+        let journal = self.slurp_journal(&self.overlay_file).map(|journal| {
+            let at = fingerprint(text);
+            let replay =
+                state_journal::replay(&mut overlay, None, &at, &journal, NewBucket::Appended);
             self.note_replay(MESSAGE_OVERLAY, replay);
-        }
+            base = Some(at);
+            (journal, replay.ending)
+        });
         self.overlay_whole_first = overlay.is_empty() || text.is_empty();
-        self.hand_over(&self.overlay_file, overlay_read, journal);
+        if let Some(own) = own.filter(|_| !self.overlay_whole_first) {
+            let mine = overlay.iter().find(|s| s.key == own);
+            if let Some(disk) = mine.and_then(|s| OnDisk::of_messages(&s.messages)) {
+                self.overlay.on_disk(own, disk);
+            }
+        }
+        self.hand_over(&self.overlay_file, overlay_read, base, journal);
 
         let overlay = fold::overlay_file::seeds_of(overlay);
         eprintln!(
@@ -222,26 +242,26 @@ impl StateDir {
         }
     }
 
-    /// What the writer must know of a file read at attach: the text a journal will amend, and the
-    /// journal found beside it, if any, to fold in. A file that could not be read is not handed
-    /// over: the first write is then the whole file.
-    fn hand_over(&self, file: &Arc<StateFile>, read: Slurped, journal: Option<String>) {
+    /// What the writer must know of a file read at attach: the text a journal amends (and its
+    /// fingerprint, when the replay took it), and the journal found beside it, if any, with how its
+    /// replay ended, to keep or fold in. A file that could not be read is not handed over: the first
+    /// write is then the whole file.
+    fn hand_over(
+        &self,
+        file: &Arc<StateFile>,
+        read: Slurped,
+        base: Option<String>,
+        journal: Option<(String, Ending)>,
+    ) {
         let Some(text) = read.text else {
             return;
         };
-        let file = Arc::clone(file);
-        state_writer::submit(match journal {
-            Some(journal) => Job::Settle {
-                file,
-                text,
-                stamp: read.stamp,
-                journal,
-            },
-            None => Job::Bind {
-                file,
-                text,
-                stamp: read.stamp,
-            },
+        state_writer::submit(Job::Attach {
+            file: Arc::clone(file),
+            text,
+            base,
+            stamp: read.stamp,
+            journal,
         });
     }
 
@@ -255,8 +275,10 @@ impl StateDir {
     }
 
     /// The seed is in: from here the disk holds every bucket as memory does, except `own`, the
-    /// attached character's, which the attach emptied and the fold is re-deriving. Called once, by
-    /// the sink, after `seed_persisted`.
+    /// attached character's, which the attach emptied and the fold is re-deriving. Called by the
+    /// sink after `seed_persisted`, and again by anything that replaces the resist or buffs state
+    /// after it (a checkpoint restore): the disk's copy of `own` read at attach is kept until the
+    /// first write, so a second settle still diffs against it.
     pub fn seeded(&mut self, registry: &fold::Registry, own: &str) {
         if let Some(resist) = registry.resist() {
             self.ledger.settle(resist.ledger(), Some(own));
@@ -338,9 +360,9 @@ impl StateDir {
                 };
                 match plan {
                     Plan::Nothing => {}
-                    Plan::Record { json, start } => {
+                    Plan::Record { json } => {
                         wrote += byte_count(&json);
-                        self.send_record(&self.ledger_file, json, start);
+                        self.send_record(&self.ledger_file, json);
                     }
                     Plan::Whole => {
                         if let Ok(text) = serde_json::to_string(&resist.user_ledger_file()) {
@@ -365,9 +387,9 @@ impl StateDir {
                 };
                 match plan {
                     Plan::Nothing => {}
-                    Plan::Record { json, start } => {
+                    Plan::Record { json } => {
                         wrote += byte_count(&json);
-                        self.send_record(&self.overlay_file, json, start);
+                        self.send_record(&self.overlay_file, json);
                     }
                     Plan::Whole => {
                         let file = fold::overlay_file::register_file_of(buffs.overlay_register());
@@ -384,11 +406,10 @@ impl StateDir {
         wrote
     }
 
-    fn send_record(&self, file: &Arc<StateFile>, json: String, start: bool) {
+    fn send_record(&self, file: &Arc<StateFile>, json: String) {
         state_writer::submit(Job::Record {
             file: Arc::clone(file),
             json,
-            start,
         });
     }
 
@@ -482,7 +503,7 @@ mod tests {
         let dir = scratch("read");
         fs::write(dir.join(RESIST_LEDGER), APP_LEDGER).expect("the ledger is written");
         fs::write(dir.join(MESSAGE_OVERLAY), APP_OVERLAY).expect("the register is written");
-        let state = StateDir::new(&dir).read();
+        let state = StateDir::new(&dir).read(None);
         assert_eq!(state.resist.len(), 1);
         assert_eq!(state.resist[0].key, "primitive_freeport");
         assert_eq!(state.overlay.len(), 1);
@@ -492,7 +513,7 @@ mod tests {
 
     #[test]
     fn a_missing_directory_reads_as_empty_and_says_nothing_fatal() {
-        let state = StateDir::new(Path::new("C:/nowhere/there-is-no-such-profile")).read();
+        let state = StateDir::new(Path::new("C:/nowhere/there-is-no-such-profile")).read(None);
         assert!(state.resist.is_empty());
         assert!(state.overlay.is_empty());
     }
@@ -507,7 +528,7 @@ mod tests {
         .expect("half a ledger is written");
         fs::write(dir.join(MESSAGE_OVERLAY), "not json at all").expect("junk is written");
         let mut store = StateDir::new(&dir);
-        let state = store.read();
+        let state = store.read(None);
         assert!(state.resist.is_empty());
         assert!(state.overlay.is_empty());
         // The torn file holds other characters' buckets: this generation must not write over it.
@@ -519,13 +540,13 @@ mod tests {
     fn only_a_missing_or_overwritable_ledger_is_written_over() {
         let dir = scratch("writable");
         let mut store = StateDir::new(&dir);
-        let _ = store.read();
+        let _ = store.read(None);
         assert!(store.ledger_writable, "a missing file has nothing to lose");
         fs::write(dir.join(RESIST_LEDGER), APP_LEDGER).expect("the ledger is written");
-        let _ = store.read();
+        let _ = store.read(None);
         assert!(store.ledger_writable, "this build's own file");
         fs::write(dir.join(RESIST_LEDGER), r#"{"version":4,"sources":[]}"#).expect("written");
-        let _ = store.read();
+        let _ = store.read(None);
         assert!(!store.ledger_writable, "a newer build's file");
         let _ = fs::remove_dir_all(&dir);
     }
@@ -544,7 +565,7 @@ mod tests {
     }
 
     #[test]
-    fn a_journal_is_replayed_at_attach_and_folded_into_its_file() {
+    fn a_clean_journal_is_kept_at_attach_and_any_other_is_folded_in_or_taken_away() {
         let dir = scratch("journal");
         fs::write(dir.join(RESIST_LEDGER), APP_LEDGER).expect("the ledger is written");
         let row = r#"{"mobKey":"a bat","spellKey":"malosi","family":"cast","casterKind":"self","casterLevel":51,"mobLevel":20,"debuffs":"","rank":0,"overchannel":false,"week":"2026-W34","resist":1,"land":1,"dmg":{},"firstTs":1000,"lastTs":2000}"#;
@@ -552,21 +573,48 @@ mod tests {
         let journal = dir.join("resist-ledger.json.journal");
         let text =
             state_journal::header_line(&fingerprint(APP_LEDGER)) + &state_journal::frame(&record);
-        fs::write(&journal, text).expect("the journal is written");
-        let state = StateDir::new(&dir).read();
+        fs::write(&journal, &text).expect("the journal is written");
+        let state = StateDir::new(&dir).read(None);
         let keys: Vec<&str> = state.resist.iter().map(|s| s.key.as_str()).collect();
         assert_eq!(keys, ["other_server", "primitive_freeport"]);
         settle_writes();
-        assert!(!journal.exists(), "the attach folds the journal in");
+        // Clean and short of the fold-in line: kept as it is, and the file is not rewritten.
+        assert_eq!(fs::read_to_string(&journal).expect("kept"), text);
+        assert_eq!(
+            fs::read_to_string(dir.join(RESIST_LEDGER)).expect("readable"),
+            APP_LEDGER
+        );
+
+        // Ending in a cut-short line: folded in at attach, so nothing is appended after it.
+        fs::write(&journal, text.clone() + "12:ab {\"seq\":2").expect("written");
+        let state = StateDir::new(&dir).read(None);
+        assert_eq!(state.resist.len(), 2);
+        settle_writes();
+        assert!(!journal.exists(), "a damaged journal is folded in");
         let folded = fs::read_to_string(dir.join(RESIST_LEDGER)).expect("readable");
         assert!(folded.contains(r#""key":"other_server""#), "{folded}");
         assert!(folded.starts_with(r#"{"version":3,"#), "{folded}");
+
+        // Past the fold-in line (half the file, at least 1 MiB): folded in at attach.
+        fs::write(dir.join(RESIST_LEDGER), APP_LEDGER).expect("the ledger is written");
+        let mut long = state_journal::header_line(&fingerprint(APP_LEDGER));
+        while long.len() <= 1 << 20 {
+            long.push_str(&state_journal::frame(&record));
+        }
+        fs::write(&journal, &long).expect("written");
+        let state = StateDir::new(&dir).read(None);
+        assert_eq!(state.resist.len(), 2);
+        settle_writes();
+        assert!(!journal.exists(), "a journal past the line is folded in");
+        assert!(fs::read_to_string(dir.join(RESIST_LEDGER))
+            .expect("readable")
+            .contains(r#""key":"other_server""#));
 
         // A journal beside a file that is gone still reads, and its file is written back.
         fs::remove_file(dir.join(RESIST_LEDGER)).expect("removed");
         let text = state_journal::header_line(&fingerprint("")) + &state_journal::frame(&record);
         fs::write(&journal, text).expect("the journal is written");
-        let state = StateDir::new(&dir).read();
+        let state = StateDir::new(&dir).read(None);
         assert_eq!(state.resist.len(), 1);
         settle_writes();
         assert!(!journal.exists());
@@ -576,7 +624,7 @@ mod tests {
         let text = state_journal::header_line("1:0") + &state_journal::frame(&record);
         fs::write(&journal, text).expect("the journal is written");
         fs::write(dir.join(RESIST_LEDGER), APP_LEDGER).expect("the ledger is written");
-        let state = StateDir::new(&dir).read();
+        let state = StateDir::new(&dir).read(None);
         assert_eq!(state.resist.len(), 1);
         assert_eq!(state.resist[0].key, "primitive_freeport");
         settle_writes();
@@ -585,6 +633,73 @@ mod tests {
             fs::read_to_string(dir.join(RESIST_LEDGER)).expect("readable"),
             APP_LEDGER
         );
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    /// The generation's first record appends to the journal the attach kept, and says only what
+    /// the attached character's bucket holds differently from the disk's copy.
+    #[test]
+    fn the_first_record_appends_to_the_kept_journal_and_says_only_what_changed() {
+        use fold::modules::resist::ledger::{CasterKind, Family, ResistLedgerStore, RowSpec};
+        let dir = scratch("first-record");
+        fs::write(dir.join(RESIST_LEDGER), APP_LEDGER).expect("the ledger is written");
+        let row = r#"{"mobKey":"a bat","spellKey":"malosi","family":"cast","casterKind":"self","casterLevel":51,"mobLevel":20,"debuffs":"","rank":0,"overchannel":false,"week":"2026-W34","resist":1,"land":1,"dmg":{},"firstTs":1000,"lastTs":2000}"#;
+        let record = format!(r#"{{"seq":1,"sources":[{{"key":"other_server","all":[{row}]}}]}}"#);
+        let journal = dir.join("resist-ledger.json.journal");
+        let kept =
+            state_journal::header_line(&fingerprint(APP_LEDGER)) + &state_journal::frame(&record);
+        fs::write(&journal, &kept).expect("the journal is written");
+        let own = "primitive_freeport";
+        let mut store = StateDir::new(&dir);
+        let state = store.read(Some(own));
+        // The attach: seed, empty this character's bucket, re-derive it as it was plus one row.
+        let mut ledger = ResistLedgerStore::new();
+        fold::modules::resist::ledger_file::seed_store(&mut ledger, state.resist.clone());
+        ledger.begin_source(own);
+        for source in state.resist.into_iter().filter(|s| s.key == own) {
+            for row in source.rows {
+                ledger.bucket_mut(own).seed_row(row.into_row());
+            }
+        }
+        let spec = RowSpec {
+            mob_key: "a gnoll pup".to_owned(),
+            zone: None,
+            spell_key: "malosi".to_owned(),
+            family: Family::Cast,
+            caster_kind: CasterKind::SelfCast,
+            caster_level: Some(51),
+            mob_level: Some(9),
+            mob_level_lo: None,
+            mob_level_hi: None,
+            debuffs: String::new(),
+            rank: 0,
+            overchannel: Some(false),
+            caster_classes: None,
+            week: Some("2026-W34".to_owned()),
+        };
+        ledger.bucket_mut(own).row(spec, 3_000).land += 1;
+        store.ledger.settle(&ledger, Some(own));
+        let Plan::Record { json } = store.ledger.plan(&ledger) else {
+            panic!("the first record")
+        };
+        assert!(!json.contains(r#""all":"#), "{json}");
+        assert!(json.contains(r#"["i",0,{"mobKey":"a gnoll pup""#), "{json}");
+        store.send_record(&store.ledger_file, json);
+        settle_writes();
+        let now = fs::read_to_string(&journal).expect("the journal");
+        assert!(
+            now.starts_with(&kept),
+            "appended to the kept journal: {now}"
+        );
+        assert_eq!(
+            fs::read_to_string(dir.join(RESIST_LEDGER)).expect("readable"),
+            APP_LEDGER
+        );
+        let (folded, _) = state_journal::compact_ledger(APP_LEDGER, &now);
+        let whole =
+            serde_json::to_string(&fold::modules::resist::ledger_file::ledger_file_of(&ledger))
+                .expect("serializes");
+        assert_eq!(folded.expect("folds"), whole);
         let _ = fs::remove_dir_all(&dir);
     }
 

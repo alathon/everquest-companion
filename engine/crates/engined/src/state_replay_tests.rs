@@ -244,7 +244,7 @@ fn state_replay() {
             }
         }
         let at = Instant::now();
-        let _ = crate::state::StateDir::new(&copy).read();
+        let _ = crate::state::StateDir::new(&copy).read(None);
         eprintln!(
             "state_replay: an attach's read, {}: {:.0} ms on the ingest thread",
             if with_journal {
@@ -258,7 +258,7 @@ fn state_replay() {
         let _ = std::fs::remove_dir_all(&copy);
     }
     let read_at = Instant::now();
-    let back = crate::state::StateDir::new(&out).read();
+    let back = crate::state::StateDir::new(&out).read(None);
     let read_ms = read_at.elapsed().as_secs_f64() * 1000.0;
     let today = fold::modules::resist::ledger_file::read_ledger(&whole_ledger).sources;
     assert_eq!(
@@ -501,6 +501,17 @@ fn state_two_launches() {
     core.consume(&text, |line| lines.push(line.to_owned()));
     drop(text);
 
+    // The attached character's bucket key, which the attach's read takes the disk's copy of.
+    let character = crate::ingest::character_of(&log);
+    let clock = eqlog::Clock::new(eqlog::host_timezone());
+    let own = super::source_key(&SinkInputs {
+        log: &log,
+        character: character.as_deref(),
+        db: None,
+        clock: &clock,
+        attached_at_ms: 0,
+        state_dir: None,
+    });
     let mut sessions = Vec::new();
     let mut sink = None;
     for (n, start) in starts.iter().enumerate() {
@@ -512,7 +523,7 @@ fn state_two_launches() {
         if keep {
             copy_dir(&out, &out.with_extension(format!("before-{}", n + 1)));
         }
-        probe_read(&out, &label);
+        probe_read(&out, &own, &label);
         let (s, session) = launch(
             &log,
             &out,
@@ -592,7 +603,7 @@ fn state_two_launches() {
         whole_overlay.len()
     );
     let read_at = Instant::now();
-    let back = crate::state::StateDir::new(&out).read();
+    let back = crate::state::StateDir::new(&out).read(None);
     let read_ms = read_at.elapsed().as_secs_f64() * 1000.0;
     let today = fold::modules::resist::ledger_file::read_ledger(&whole_ledger).sources;
     assert_eq!(
@@ -610,6 +621,57 @@ fn state_two_launches() {
     eprintln!("two_launches: the next attach reads the whole write's state (read {read_ms:.0} ms)");
 }
 
+/// Where an attach's read of a profile's state files goes, step by step: run by hand on a copy,
+/// `EQC_STATE_SEED=<dir> EQC_STATE_OWN=<bucket key>`.
+#[test]
+#[ignore = "needs a profile copy"]
+fn state_read_breakdown() {
+    use crate::state::fingerprint;
+    use crate::state_journal::{replay, NewBucket};
+    let Some(dir) = env_path("EQC_STATE_SEED") else {
+        return;
+    };
+    let own = std::env::var("EQC_STATE_OWN").unwrap_or_default();
+    let read = |name: &str| std::fs::read_to_string(dir.join(name)).unwrap_or_default();
+    for _ in 0..3 {
+        let mut line = String::new();
+        let mut lap = Instant::now();
+        let mut step = |what: &str, line: &mut String| {
+            line.push_str(&format!(
+                " {what} {:.0}",
+                lap.elapsed().as_secs_f64() * 1000.0
+            ));
+            lap = Instant::now();
+        };
+        let text = read("resist-ledger.json");
+        let journal = read("resist-ledger.json.journal");
+        step("slurp", &mut line);
+        let mut ledger = fold::modules::resist::ledger_file::read_ledger(&text);
+        step("parse", &mut line);
+        let at = fingerprint(&text);
+        step("fingerprint", &mut line);
+        let how = replay(&mut ledger.sources, None, &at, &journal, NewBucket::Sorted);
+        step(&format!("replay({} rec)", how.applied), &mut line);
+        let mine = ledger.sources.iter().find(|s| s.key == own);
+        let disk = mine.and_then(|s| crate::state_track::OnDisk::of_rows(&s.rows));
+        step("on_disk", &mut line);
+        let text = read("message-overlay.json");
+        let journal = read("message-overlay.json.journal");
+        let mut overlay = fold::overlay_file::read_register(&text);
+        let at = fingerprint(&text);
+        replay(&mut overlay, None, &at, &journal, NewBucket::Appended);
+        step("overlay all", &mut line);
+        let mine = overlay.iter().find(|s| s.key == own);
+        let odisk = mine.and_then(|s| crate::state_track::OnDisk::of_messages(&s.messages));
+        step("overlay on_disk", &mut line);
+        eprintln!(
+            "read_breakdown (ms):{line}; disk copies {} {}",
+            disk.is_some(),
+            odisk.is_some()
+        );
+    }
+}
+
 /// A directory's files copied into another, emptied first.
 fn copy_dir(from: &Path, to: &Path) {
     let _ = std::fs::remove_dir_all(to);
@@ -622,14 +684,14 @@ fn copy_dir(from: &Path, to: &Path) {
 /// An attach's read of the state files alone (`StateDir::read`, what the ingest thread waits for
 /// before the first byte is folded), and what the writer then does for it, on fresh copies of
 /// `dir`: the median of five.
-fn probe_read(dir: &Path, label: &str) {
+fn probe_read(dir: &Path, own: &str, label: &str) {
     let probe = dir.with_extension("probe");
     let (mut read, mut writer, mut bytes) = (Vec::new(), Vec::new(), 0u64);
     for _ in 0..5 {
         copy_dir(dir, &probe);
         let before = census(&probe);
         let at = Instant::now();
-        let state = crate::state::StateDir::new(&probe).read();
+        let state = crate::state::StateDir::new(&probe).read(Some(own));
         read.push(at.elapsed().as_secs_f64() * 1000.0);
         drop(state);
         let at = Instant::now();
