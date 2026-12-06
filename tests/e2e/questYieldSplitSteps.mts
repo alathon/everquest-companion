@@ -23,17 +23,21 @@ const has = (page: Page, sel: string): Promise<boolean> => page.evaluate((s) => 
 const pressed = (page: Page): Promise<string | null> => page.getAttribute(CHIP, 'aria-pressed').catch(() => null)
 const textOf = (page: Page, sel: string): Promise<string> => page.evaluate((s) => document.querySelector(s)?.textContent ?? '', sel)
 
-/** Click the chip and wait for `sel` to come (true) or go (false). */
+/** Click the chip and wait for `sel` to come (true) or go (false); true when it did. */
 async function flip(page: Page, sel: string, present: boolean): Promise<boolean> {
   await page.click(CHIP)
-  return settle(() => has(page, sel), (h) => h === present, { timeoutMs: 15_000 })
+  return (await settle(() => has(page, sel), (h) => h === present, { timeoutMs: 15_000 })) === present
 }
 
-/** The Epic quests chip on (epics wait on Kunark), so the Magician Epic is listed. */
-async function openEpic(page: Page, name: string): Promise<boolean> {
+/** The list's Epic quests chip on or off (epics wait on Kunark: on lists the Magician Epic). */
+async function setEpics(page: Page, on: boolean): Promise<void> {
   if (await has(page, '[data-testid="quests-to-list"]')) await page.click('[data-testid="quests-to-list"]')
   await page.waitForSelector(EPICS, { timeout: 15_000 }).catch(() => undefined)
-  if ((await page.getAttribute(EPICS, 'aria-pressed').catch(() => null)) !== 'true') await page.click(EPICS).catch(() => undefined)
+  if ((await page.getAttribute(EPICS, 'aria-pressed').catch(() => null)) !== String(on)) await page.click(EPICS).catch(() => undefined)
+}
+
+async function openEpic(page: Page, name: string): Promise<boolean> {
+  await setEpics(page, true)
   return openQuest(page, name)
 }
 
@@ -53,7 +57,7 @@ async function magicianShots(page: Page): Promise<void> {
   await page.keyboard.press('Escape')
   if (await flip(page, nodeSel(FIRE), false)) await shoot(page, 'yield-combined-magician', '[data-testid="quest-steps"]')
   await flip(page, nodeSel(FIRE), true)
-  await page.click(EPICS).catch(() => undefined)
+  await setEpics(page, false)
 }
 
 export async function stepYieldSplit(page: Page): Promise<void> {
@@ -68,7 +72,8 @@ export async function stepYieldSplit(page: Page): Promise<void> {
   check('off again: the Head is its own node', back && (await pressed(page)) === 'false')
   await magicianShots(page)
   // left on for the relaunch (stepYieldSplitKept)
-  if (await openQuest(page, FIERY)) await flip(page, nodeSel(HEAD), false)
+  const left = (await openQuest(page, FIERY)) && (await settle(() => has(page, nodeSel(HEAD)), (h) => h, { timeoutMs: 15_000 })) && (await flip(page, nodeSel(HEAD), false))
+  check('the switch is left on for the relaunch', left)
 }
 
 /** After a relaunch: the switch is as it was left (on), and turning it off brings the split back. */
