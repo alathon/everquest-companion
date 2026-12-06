@@ -12,6 +12,8 @@ import { procWorthOf } from '../src/shared/pets/petProcWorth'
 import { PROC_SPELLS, SCALE_46 } from './petProcSpells.mts'
 import { petBaseHit, petFamily, petLevelOf, petSlotCount, petTierAt, petRankOf } from '../src/shared/pets/petFacts'
 import { petCheckStale, PET_CHECK_STALE_MS } from '../src/shared/pets/petSetup'
+import { gemsByPlace, procSwaps } from '../src/shared/pets/petPlanView'
+import type { CarryRow } from '../src/shared/carryAll'
 
 function row(name: string, slots: string[], classes: string[], stats: Record<string, number>): GearRow {
   return { key: name.toLowerCase(), name, searchKey: name.toLowerCase(), slots, classes, races: ['ALL'], flags: [], quest: false, playerCrafted: false, stats, effects: [] } as unknown as GearRow
@@ -190,6 +192,20 @@ test('BEST GEAR`S SWAP LIST RANKS BY WHAT THE PROC DOES: Haste (25) above Dismis
   const keyed = new Map([EARTHEN, DISMISS, BLOOD].map((r) => [r.key, r]))
   const carry = ['Wand of Dismissal', 'Earthen Blade', 'Blood Fire'].map((n, i) => ({ name: `${n} (Exaltation)`, searchKey: '', location: 'KeyRing / Augmentation', count: 1, lane: 'keyring', line: i + 1 }))
   assert.deepEqual(procSwapsFor(ownedProcGems(carry, keyed), 46, WORTH).map((g) => g.effect), ['Boil Blood', 'Haste', 'Dismiss Summoned'])
+})
+
+test("BEST GEAR'S SWAP LIST: two copies of one gem in one place are one line x2 (owner's errors.log 2026-12-05: two Earthshaker in Exaltations storage, one React key twice); one weapon in both hands is a swap per hand", () => {
+  const ring = (n: string, line: number): CarryRow => ({ name: `${n} (Exaltation)`, searchKey: '', location: 'KeyRing / Augmentation', count: 1, lane: 'keyring', line })
+  const carry = [ring('Earthen Blade', 1), ring('Earthen Blade', 2), { ...ring('Earthen Blade', 3), location: 'Bank1-Slot8', lane: 'bank' }]
+  const owned = ownedProcGems(carry, BY_KEY)
+  assert.equal(owned.length, 3)
+  const grouped = gemsByPlace(procSwapsFor(owned, 46, WORTH))
+  assert.deepEqual(grouped.map((g) => [g.location, g.copies]).sort(), [['Bank1-Slot8', 1], ['KeyRing / Augmentation', 2]])
+  const keys = grouped.map((g) => `${g.name}:${g.location}`)
+  assert.equal(new Set(keys).size, keys.length, "PetsPlan's key is unique per line")
+  const fangol = { ...cand(FANGOL), proc: procOfCopy(FANGOL, undefined, BY_KEY) }
+  const swaps = procSwaps([{ cand: fangol, slot: 'PRIMARY' }, { cand: { ...fangol, id: 'second' }, slot: 'SECONDARY' }], owned, 46, WORTH)
+  assert.deepEqual(swaps.map((s) => [s.slot, s.weapon, s.gems.map((g) => g.copies)]), [['PRIMARY', 'Fangol', [2, 1]], ['SECONDARY', 'Fangol', [2, 1]]])
 })
 
 test('slots: 4 plus MAG 3, BST 3, NEC 2, ENC/DRU/SHM 1, SHD none, at most 12', () => {

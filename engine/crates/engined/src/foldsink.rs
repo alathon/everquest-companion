@@ -75,6 +75,8 @@ pub struct FoldSink {
     /// fight's `durationSec` grows with `now` while the log says nothing. Beats plus events moves on
     /// either and repeats across neither.
     beats: u64,
+    /// Bytes the state saves wrote since the ingest last asked (`EventSink::take_written`).
+    written: u64,
 }
 
 impl FoldSink {
@@ -104,6 +106,7 @@ impl FoldSink {
             clock: *inputs.clock,
             live: false,
             beats: 0,
+            written: 0,
             knowledge: corpus(),
             state,
         }
@@ -289,9 +292,13 @@ impl EventSink for FoldSink {
         // fingerprint and can never take the engine down.
         if self.beats.is_multiple_of(crate::state::WRITE_EVERY_BEATS) {
             if let Some(state) = self.state.as_mut() {
-                state.write(&self.fold.registry);
+                self.written += state.write(&self.fold.registry);
             }
         }
+    }
+
+    fn take_written(&mut self) -> u64 {
+        std::mem::take(&mut self.written)
     }
 
     /// What the fold can say about itself. `last_ts` is `max(ev.ts)` — the log's own clock, so a log

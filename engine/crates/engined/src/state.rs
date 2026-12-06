@@ -171,14 +171,19 @@ impl StateDir {
     ///
     /// A file whose owner's revision has not moved since the last landed write is not even built
     /// (module header). A failed write records no revision, so the next beat builds and tries again.
-    pub fn write(&mut self, registry: &fold::Registry) {
+    ///
+    /// Answers the bytes it wrote (none when every file was declined), for a slow tick's line in
+    /// slow-reads.log (`ingest/turns.rs`).
+    pub fn write(&mut self, registry: &fold::Registry) -> u64 {
+        let mut wrote = 0;
         if let Some(resist) = registry.resist().filter(|_| self.ledger_writable) {
             let at = resist.ledger_revision();
             if self.ledger_at != Some(at) {
                 let file = resist.user_ledger_file();
                 if let Ok(text) = serde_json::to_string(&file) {
-                    if self.put(RESIST_LEDGER, &text, true) {
+                    if let Some(n) = self.put(RESIST_LEDGER, &text, true) {
                         self.ledger_at = Some(at);
+                        wrote += n;
                     }
                 }
             }
@@ -188,19 +193,22 @@ impl StateDir {
             if self.overlay_at != Some(at) {
                 let file = fold::overlay_file::register_file_of(buffs.overlay_register());
                 if let Ok(text) = serde_json::to_string(&file) {
-                    if self.put(MESSAGE_OVERLAY, &text, false) {
+                    if let Some(n) = self.put(MESSAGE_OVERLAY, &text, false) {
                         self.overlay_at = Some(at);
+                        wrote += n;
                     }
                 }
             }
         }
+        wrote
     }
 
     /// One coalesced, atomic write. `is_ledger` picks which fingerprint slot this file owns — two
     /// files, two memories, because one shared slot would make each write cancel the other's.
     ///
-    /// `true` when the disk now holds `text`: written, or declined because it already did.
-    fn put(&mut self, name: &str, text: &str, is_ledger: bool) -> bool {
+    /// `Some` when the disk now holds `text`: the bytes written, or 0 when declined because it
+    /// already did.
+    fn put(&mut self, name: &str, text: &str, is_ledger: bool) -> Option<u64> {
         let stamp = fingerprint(text);
         let last = if is_ledger {
             &mut self.last_ledger
@@ -208,13 +216,13 @@ impl StateDir {
             &mut self.last_overlay
         };
         if last.as_deref() == Some(stamp.as_str()) {
-            return true;
+            return Some(0);
         }
         let path = self.dir.join(name);
         match write_durable(&path, text) {
             Ok(()) => {
                 *last = Some(stamp);
-                true
+                Some(u64::try_from(text.len()).unwrap_or(u64::MAX))
             }
             Err(e) => {
                 // Never fatal. The fold is untouched, the in-memory ledger is the truth every reader
@@ -224,7 +232,7 @@ impl StateDir {
                     "{DIAGNOSTIC_PREFIX} state: {} could not be written ({e}); the fold carries on",
                     path.display()
                 );
-                false
+                None
             }
         }
     }

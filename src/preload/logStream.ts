@@ -13,6 +13,36 @@ import { ipcRenderer } from 'electron'
 import { IPC } from '../shared/ipc'
 import type { CharacterRef, LogLine, LogSwitchNudge } from '../shared/types'
 
+/**
+ * ONE IPC LISTENER FOR A CHANNEL MANY FOLLOW, its subscribers in a set behind it. A dozen app-long
+ * stores follow the character (moduleStore, characterEpoch, dumpStore, the quest and Sky stores...),
+ * each with its remover, and past ten ipcRenderer warned of a leak on every launch
+ * (`MaxListenersExceededWarning: 11 log:character listeners`). Raising ipcRenderer's limit would
+ * silence that warning for every channel; this keeps it for the others. Each subscription is its
+ * own entry, called in the order made, as ipcRenderer's listeners were.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- `T` is the channel's payload, named by each caller (overlay.ts heldPush)
+export function sharedListener<T>(
+  channel: string,
+  ipc: Pick<typeof ipcRenderer, 'on' | 'removeListener'> = ipcRenderer
+): (cb: (value: T) => void) => () => void {
+  const subs = new Set<(value: T) => void>()
+  const listener = (_e: unknown, value: T): void => {
+    for (const sub of [...subs]) sub(value)
+  }
+  return (cb) => {
+    if (subs.size === 0) ipc.on(channel, listener)
+    const sub = (value: T): void => cb(value)
+    subs.add(sub)
+    return () => {
+      subs.delete(sub)
+      if (subs.size === 0) ipc.removeListener(channel, listener)
+    }
+  }
+}
+
+const onCharacter = sharedListener<CharacterRef | null>(IPC.onCharacter)
+
 export const logStreamBridge = {
   onLine: (cb: (line: LogLine) => void): (() => void) => {
     const listener = (_e: unknown, line: LogLine): void => cb(line)
@@ -20,11 +50,7 @@ export const logStreamBridge = {
     return () => ipcRenderer.removeListener(IPC.onLine, listener)
   },
   /** Main rebuilt the world for a character (startup, or any switch). Views re-hydrate on this. */
-  onCharacter: (cb: (c: CharacterRef | null) => void): (() => void) => {
-    const listener = (_e: unknown, c: CharacterRef | null): void => cb(c)
-    ipcRenderer.on(IPC.onCharacter, listener)
-    return () => ipcRenderer.removeListener(IPC.onCharacter, listener)
-  },
+  onCharacter: (cb: (c: CharacterRef | null) => void): (() => void) => onCharacter(cb),
   /**
    * "Another character's log is active — switch?" (JOS-432): the attached log has been silent for
    * minutes while a sibling `eqlog_*.txt` grows.

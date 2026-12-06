@@ -92,14 +92,14 @@ function ProcSwaps({ swaps, worthOf }: { swaps: ProcSwap[]; worthOf: ProcWorthOf
   return (
     <Box sx={{ mt: 1.5, border: '1px solid rgba(224,169,74,.5)', borderRadius: 2, p: 1.25 }} data-testid="pets-proc-swaps">
       {swaps.map((s) => (
-        <Box key={s.weapon} sx={{ mb: 0.5 }}>
+        <Box key={s.slot} sx={{ mb: 0.5 }}>
           <Typography variant="body2">{`${s.weapon}: its proc ${s.proc} needs level ${String(s.needs)}. Proc Exaltations you own that the pet can fire, best for the pet first:`}</Typography>
           {s.gems.length === 0 ? (
             <Typography variant="caption" color="text.secondary">None in your storage.</Typography>
           ) : (
             s.gems.map((g) => (
               <Typography key={`${g.name}:${g.location}`} variant="caption" sx={{ display: 'block' }}>
-                {`${g.name} (${g.effect}${worthWords(worthOf(g.effect))}${g.reqLevel === undefined ? '' : `, level ${String(g.reqLevel)}`}) `}
+                {`${g.name}${g.copies > 1 ? ` x${String(g.copies)}` : ''} (${g.effect}${worthWords(worthOf(g.effect))}${g.reqLevel === undefined ? '' : `, level ${String(g.reqLevel)}`}) `}
                 <CopyPlace label={`${g.name} (Exaltation)`} where={placeText(g)} />
                 {g.inUse ? '  in use there' : ''}
               </Typography>
