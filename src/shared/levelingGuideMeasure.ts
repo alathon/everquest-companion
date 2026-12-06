@@ -218,41 +218,46 @@ const EXTRA_KEYS = 5
  * a capped kill is one fixed percent and shows no ratio. Null for none.
  */
 export function extraRatio(kills: readonly Kill[]): number | null {
-  const perKey = new Map<string, number[]>()
-  for (const k of kills) perKey.set(k.lv ?? k.key, [...(perKey.get(k.lv ?? k.key) ?? []), k.pct])
-  const ratios = new Map<number, { n: number; keys: Set<string>; sum: number }>()
-  for (const [key, pcts] of perKey) {
-    const counts = new Map<string, number>()
-    for (const p of pcts) counts.set(p.toFixed(3), (counts.get(p.toFixed(3)) ?? 0) + 1)
-    const [usual, n] = [...counts].sort((a, b) => b[1] - a[1])[0] ?? ['0', 0]
-    if (n < 3 || n * 2 < pcts.length) continue
-    for (const p of pcts) {
-      const raw = p / Number(usual)
-      const r = raw < 1 ? 1 / raw : raw
-      if (r - 1 <= RATIO_TOLERANCE) continue
-      const b = ratios.get(Math.round(r * 1000)) ?? { n: 0, keys: new Set<string>(), sum: 0 }
-      b.n++
-      b.keys.add(key)
-      b.sum += r
-      ratios.set(Math.round(r * 1000), b)
-    }
-  }
-  const near = (k: number): { n: number; keys: Set<string>; sum: number } => {
-    const out = { n: 0, keys: new Set<string>(), sum: 0 }
-    for (const d of [-1, 0, 1]) {
-      const b = ratios.get(k + d)
-      if (b === undefined) continue
-      out.n += b.n
-      out.sum += b.sum
-      for (const x of b.keys) out.keys.add(x)
-    }
-    return out
-  }
-  const ranked = [...ratios.keys()].map((k) => [k, near(k)] as const).sort((x, y) => y[1].keys.size - x[1].keys.size)
+  const ranked = [...keyRatios(kills)].sort((x, y) => y[1].keys.size - x[1].keys.size)
   const best = ranked[0]
   if (best === undefined || best[1].n < MIN_MATCHES || best[1].keys.size < EXTRA_KEYS) return null
   const rest = ranked.find(([k]) => Math.abs(k - best[0]) > 3)
   return best[1].keys.size >= MARGIN * Math.max(1, rest?.[1].keys.size ?? 0) ? best[1].sum / best[1].n : null
+}
+
+interface RatioTally {
+  n: number
+  keys: Set<string>
+  sum: number
+}
+
+/** Per ratio in thousandths (1 or more), the kills, keys and ratios within one bucket of it. */
+function keyRatios(kills: readonly Kill[]): Map<number, RatioTally> {
+  const perKey = new Map<string, number[]>()
+  for (const k of kills) perKey.set(k.lv ?? k.key, [...(perKey.get(k.lv ?? k.key) ?? []), k.pct])
+  const buckets = new Map<number, { key: string; r: number }[]>()
+  for (const [key, pcts] of perKey) {
+    const usual = usualPercent(pcts)
+    if (usual === null) continue
+    for (const p of pcts) {
+      const r = Math.max(p / usual, usual / p)
+      if (r - 1 > RATIO_TOLERANCE) buckets.set(Math.round(r * 1000), [...(buckets.get(Math.round(r * 1000)) ?? []), { key, r }])
+    }
+  }
+  const out = new Map<number, RatioTally>()
+  for (const k of buckets.keys()) {
+    const near = [-1, 0, 1].flatMap((d) => buckets.get(k + d) ?? [])
+    out.set(k, { n: near.length, keys: new Set(near.map((x) => x.key)), sum: near.reduce((a, x) => a + x.r, 0) })
+  }
+  return out
+}
+
+/** A key's most common percent, from 3 kills and half of the key's; null otherwise. */
+function usualPercent(pcts: readonly number[]): number | null {
+  const counts = new Map<string, number>()
+  for (const p of pcts) counts.set(p.toFixed(3), (counts.get(p.toFixed(3)) ?? 0) + 1)
+  const [usual, n] = [...counts].sort((a, b) => b[1] - a[1])[0] ?? ['0', 0]
+  return n < 3 || n * 2 < pcts.length ? null : Number(usual)
 }
 
 /** Each kill whose key also paid its percent divided by `extra` among `kills`, taken back to that. */

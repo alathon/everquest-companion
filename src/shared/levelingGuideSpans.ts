@@ -109,7 +109,20 @@ function swapBetween(o: { t0: number; t1: number; snap: ProgressionSnap }): numb
   const hi = lastAtOrBefore(expTs, o.t1 - 1)
   if (hi < lo) return null
   for (let i = lo; i <= hi; i++) if (stated(i) < 0) return null
-  // j = the second loadout's first line, lo..hi + 1 (hi + 1: none before the ding)
+  const { jMin, jMax } = percentBounds(stated, lo, hi)
+  if (jMin > jMax) return null
+  const pause = (j: number): number => (j > hi ? o.t1 : expTs[j]) - (j === lo ? o.t0 : expTs[j - 1])
+  let best = jMin
+  for (let j = jMin + 1; j <= jMax; j++) if (pause(j) > pause(best)) best = j
+  const shift = percentShift(stated, lo, hi, { from: Math.max(jMin, lo + 1), to: Math.min(jMax, hi) })
+  if (shift === null || Math.abs(shift - best) > 1) return null
+  return best > hi ? o.t1 : expTs[best]
+}
+
+/** The bounds on the second loadout's first line `j`, lo..hi + 1 (hi + 1: none before the ding): after
+ *  the line where the stated percents summed back from the second ding pass 100, and no later than the
+ *  one where they summed from the first ding reach 100. */
+function percentBounds(stated: (i: number) => number, lo: number, hi: number): { jMin: number; jMax: number } {
   let jMin = lo
   let sum = 0
   for (let i = hi; i >= lo; i--) {
@@ -128,13 +141,7 @@ function swapBetween(o: { t0: number; t1: number; snap: ProgressionSnap }): numb
       break
     }
   }
-  if (jMin > jMax) return null
-  const pause = (j: number): number => (j > hi ? o.t1 : expTs[j]) - (j === lo ? o.t0 : expTs[j - 1])
-  let best = jMin
-  for (let j = jMin + 1; j <= jMax; j++) if (pause(j) > pause(best)) best = j
-  const shift = percentShift(stated, lo, hi, { from: Math.max(jMin, lo + 1), to: Math.min(jMax, hi) })
-  if (shift === null || Math.abs(shift - best) > 1) return null
-  return best > hi ? o.t1 : expTs[best]
+  return { jMin, jMax }
 }
 
 /** The line `j` in [from, to] that best splits the stated percents of lines lo..hi into two groups,

@@ -174,9 +174,12 @@ async function main(): Promise<void> {
   const dings = pieces.flatMap((p) => p.levels).sort((x, y) => x.ts - y.ts)
   const spends = pieces.flatMap((p) => p.spends).sort((x, y) => x.ts - y.ts)
   // kept loot priced over the whole history: a loot sold to a merchant in a later piece keeps its sale
-  const coin = (k: 'coinTs' | 'coinCopper' | 'coinSold'): (number | string)[] => pieces.flatMap((p) => p.snap[k] ?? [])
   const prices = keptPrices(
-    { coinTs: coin('coinTs') as number[], coinCopper: coin('coinCopper') as number[], coinSold: coin('coinSold') as string[] },
+    {
+      coinTs: pieces.flatMap((p) => p.snap.coinTs ?? []),
+      coinCopper: pieces.flatMap((p) => p.snap.coinCopper ?? []),
+      coinSold: pieces.flatMap((p) => p.snap.coinSold ?? [])
+    },
     pieces.flatMap((p) => p.loot)
   )
   const sums: Sums = { levels: new Map(), gold: new Map(), motes: new Map(), dc: new Map() }

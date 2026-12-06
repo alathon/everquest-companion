@@ -17,7 +17,7 @@ import { type JSX, memo, useMemo } from 'react'
 import { Box, Paper, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import type { AASpendEvent, LevelEvent, ProgressionSnap } from '@shared/types'
 import { fmtDuration } from '@shared/durationText'
-import { reincarnationClimbs, reincarnations, type ReincarnationClimb } from '@shared/reincarnationClimbs'
+import { reincarnationClimbs, reincarnationsOldestFirst, type ReincarnationClimb } from '@shared/reincarnationClimbs'
 import { penaltyBook, type PenaltyMember } from '@shared/reincarnationPenalty'
 import { levelCapNow } from '@shared/eraScope'
 import { Tooltip } from '../../lib/Tooltip'
@@ -129,7 +129,7 @@ export const ReincarnationPanel = memo(function ReincarnationPanel({
   snap: ProgressionSnap
 }): JSX.Element | null {
   // oldest first, as the penalty rule reads them; each climb gets its race's and classes' counts
-  const found = useMemo(() => reincarnations(levels, spends).sort((a, b) => a.ts - b.ts), [levels, spends])
+  const found = useMemo(() => reincarnationsOldestFirst(levels, spends), [levels, spends])
   const book = useMemo(() => penaltyBook(found), [found])
   const climbs = useMemo((): Climb[] => {
     const at = new Map(found.map((r, i) => [r.ts, book.members(i)]))
