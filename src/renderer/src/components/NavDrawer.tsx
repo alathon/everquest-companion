@@ -84,7 +84,7 @@ const GROUPS: NavGroup[] = [
       { view: 'leveling', icon: <TrendingUpIcon /> },
       // SKILLS sits under Leveling: the other thing your log watches go up.
       { view: 'skills', icon: <HandymanIcon /> },
-      // ALT. ADVANCEMENT sits under Skills: the AA ranks the log has seen bought. Its '!' is 45+ unspent points while something is left to buy (the player can ignore it).
+      // ALT. ADVANCEMENT sits under Skills: the AA ranks the log has seen bought. Its '!' is 45+ unspent points (the player can switch it off per character).
       { view: 'aa', icon: <WorkspacePremiumIcon />, badge: <AaNavBadge /> }
     ]
   },
