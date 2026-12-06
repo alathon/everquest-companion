@@ -283,11 +283,11 @@ export function petRankOf(observed: number | undefined): number {
 }
 
 /**
- * Pet level: the spell's pet level plus one per rank, never above `cap` (the game's level cap, eraScope
- * `levelCapNow`). Your own level does not cap it (owner, 2026-12-06: "The pet's level cap is based on
- * the spell it was summoned with; other than the restriction on which spells I can summon at a
- * particular level, it has no other bearing"), though the Pet Guide says a rank stops at the caster's
- * level; the log's level is the loadout's lowest class anyway (Frenzied Spirit X read 45, not 46).
+ * Pet level: the spell's pet level plus one per rank, never above `cap`, the player's CURRENT level
+ * (null when unknown: no cap). Owner, 2026-12-06: "Pets start out at their level indicated on the
+ * spell, and go up 1 level per spell upgraded level, up to a maximum of the player's level. So my pet
+ * goes from 36 -> 46, but Malkil's stops at 50." The Pet Guide says the same. The game's level cap is
+ * no cap of its own: a level 55 player's Greater Conjuration X pet is 51.
  */
 export function petLevelOf(tier: PetTier, rank: number, cap: number | null): number {
   const lvl = tier.petLevel + rank

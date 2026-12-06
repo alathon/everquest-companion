@@ -7893,13 +7893,17 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
   proc is read from that row; a copy on the pet (the check names no gems) keeps its base proc, worded
   "a swapped proc may differ". The warning sits on the proc's own line, never on the item, and no score
   counts a proc. A proc too high for the pet lists owned Proc Exaltations the pet can fire.
-- **Pet level** = the spell's pet level + rank, capped at the GAME's level cap only (`levelCapNow`);
-  rank from the observed spell ranks (`X` = 10, no suffix = 0). Frenzied Spirit X = 46, as the Pet
-  window shows. Owner, 2026-12-06: "The pet's level cap is based on the spell it was summoned with;
-  other than the restriction on which spells I can summon at a particular level, it has no other
-  bearing." The wiki's Pet Guide says a rank stops at the caster's level; the owner's word stands, and
-  the log's level is the loadout's lowest class anyway. Pet facts' slider is "your level" for the
-  spell only.
+- **Pet level** = the spell's pet level + rank, never above the player's CURRENT level (the
+  character module's `level`: the newest ding or /who, not the highest since rebirth); unknown level,
+  no cap. The game's level cap is no cap of its own (a level 55 player's Greater Conjuration X pet is
+  51). Rank from the observed spell ranks (`X` = 10, no suffix = 0). Owner, 2026-12-06, correcting
+  his earlier word the same day: "I was wrong. Pets start out at their level indicated on the spell,
+  and go up 1 level per spell upgraded level, up to a maximum of the player's level. So my pet goes
+  from 36 -> 46, but Malkil's stops at 50." The Pet Guide says the same. A summon's cap is never below
+  the level its spell is cast at (`max(level, tier.at)`): the log's level is the loadout's LOWEST
+  class, so a shaman at 50 whose loadout states 23 still has a 45, not a 23 (Malkil's Greater
+  Conjuration VII pets fired a level 37 proc while his log said 17 to 30). Pet facts caps at its
+  "your level" slider.
 - **No pet picked** (no pet class seen): the rule falls back to WAR (every summoned pet is a Warrior).
 - **The pet you run comes from your own summon cast, not your level** (2026-12-05, Malkil's log).
   Engine `fold/src/modules/pet_summons.rs`: your newest `You begin casting <a pet summon>.` per spell
@@ -7908,7 +7912,7 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
   `petCastOf` / `newestPetCasts` read a cast back to family, tier and rank; `petSetup(ids, mine,
   level, { rankOf, casts, measuredDw })` gives each picked family it has seen its newest summon's tier and rank
   (`rankSeen` true, an unranked spell is rank 0, so "rank not seen" goes once you summon); unseen families keep the level
-  rule (level: the spell's, see "Pet level"). `defaultPetTypes` takes the magician's element from the newest magician summon (Malkil runs
+  rule (level: see "Pet level"). `defaultPetTypes` takes the magician's element from the newest magician summon (Malkil runs
   air; the old rule said water below 46, earth from 46). A saved pick (`eq.pets.types`, one key for
   every character) still wins.
   TRAP: the log's level is the LOADOUT's lowest class. A level rule read a magician's Greater
