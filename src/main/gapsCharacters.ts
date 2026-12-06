@@ -14,8 +14,13 @@
 // queued in front of every Combat poll, and the gaps snapshot's own suggestion pass ran on the
 // engine's fold thread. Now: the first save comes a minute after launch, then one every ten
 // minutes, each skipped without asking the engine unless a cursor moved (gapSourceMoves.ts) or the
-// last attempt did not land (gapsCharacterSave.ts), and the write is the async durable one. The file
-// is a cache of what the character's own log says, rebuilt the next time that character is attached.
+// last attempt did not land (gapsCharacterSave.ts). The file is a cache of what the character's own
+// log says, rebuilt the next time that character is attached.
+//
+// ONLY WHAT CHANGED GOES TO DISK (2026-12-05, gapsSavedFile.ts). The first save of an attach writes
+// the file whole (durable: temp, flush, rename); every later save appends what changed to the
+// journal beside it, `<characterId>.json.journal`, a few KB instead of the whole 2 MB (13-16 MB an
+// hour of play before). Every reader reads the file through its journal (`readSavedGapsFile`).
 //
 // A SAVE ON THE WAY OUT (bug hunt, 2026-11-19). The timers alone left another character's rows up
 // to ten minutes behind its play, and a character left before its first save absent until it was
@@ -29,18 +34,18 @@
 // already has, served live): its saved snapshot with its eligible archive segments folded in when
 // Summarize and archive log is on, each cut to the player's day window by whole segments. The
 // listing is remembered until a file in either folder changes or the window moves. The attached
-// character's own saved file is left out of that key: the answer never holds that character, and
-// its ten-minute save changed the key and re-joined everyone (efficiency review, 2026-12-03).
+// character's own saved files (the file, its journal, a write's temp file) are left out of that key
+// and are not read: the answer never holds that character, and its ten-minute save changed the key
+// and re-joined everyone (efficiency review, 2026-12-03).
 
 import { app, ipcMain } from 'electron'
 import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, statSync } from 'node:fs'
-import { readFile, readdir } from 'node:fs/promises'
+import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { IPC } from '../shared/ipc'
 import {
   othersGaps,
-  parseSavedGaps,
   type CharacterGaps,
   type GapSourceModule,
   type SavedGaps,
@@ -59,7 +64,7 @@ import { logArchiveOn } from './storeLogArchive'
 import { loadInventoryDump } from './outputs'
 import { ownershipPayload, type OwnershipPayload } from '../shared/planner/ownership'
 import { isOwnExport } from '../shared/gapHeld'
-import { writeFileDurableAsync } from './telemetry/durableWrite'
+import { readSavedGapsFile, savedGapsWriter } from './gapsSavedFile'
 import { gapsSaver } from './gapsCharacterSave'
 import { logInfo } from './errorLog'
 import { withoutNowKnown, type KnownNow } from '../shared/gapsRecheck'
@@ -102,6 +107,9 @@ async function rawModule(module: GapSourceModule): Promise<{ seq: number; state:
   }
 }
 
+/** The one writer of the saved files: whole at an attach's first save, then the journal (gapsSavedFile.ts). */
+let writer: ReturnType<typeof savedGapsWriter> | null = null
+
 /** Save the attached character's Gaps inputs when the engine is live on its log and something moved (gapsCharacterSave.ts). */
 export const saveAttachedGaps = gapsSaver({
   ready: () => engineServeReadiness().ok,
@@ -110,37 +118,30 @@ export const saveAttachedGaps = gapsSaver({
   readModule: rawModule,
   logIdentity,
   write: async (saved) => {
-    await writeFileDurableAsync(savedDir(), join(savedDir(), `${saved.character}.json`), JSON.stringify(saved))
+    writer ??= savedGapsWriter(savedDir())
+    await writer.write(saved)
     folderMarks.delete(savedDir())
   },
   log: logInfo
 })
 
 /**
- * Every JSON file in `dir` that `parse` accepts, read without blocking: an archive can hold many
- * large segments, and a synchronous read here froze the window behind the tab's spinner. An
- * unreadable or foreign file is skipped, never repaired.
+ * Every saved character but `except` (the attached one, whose files the answer never uses), each
+ * through its journal, read without blocking: a synchronous read here froze the window behind the
+ * tab's spinner. An unreadable or foreign file is skipped, never repaired.
  */
-async function readJsonFiles<T>(dir: string, suffix: string, parse: (raw: unknown, file: string) => T | null): Promise<T[]> {
+async function readSaved(except: string | null): Promise<SavedGaps[]> {
+  const dir = savedDir()
   if (!existsSync(dir)) return []
-  const files = (await readdir(dir)).filter((f) => f.endsWith(suffix))
+  const files = (await readdir(dir)).filter((f) => f.endsWith('.json') && (except === null || f !== `${except}.json`))
   const read = await Promise.all(
     files.map(async (file) => {
-      try {
-        return parse(JSON.parse(await readFile(join(dir, file), 'utf8')), file)
-      } catch {
-        return null
-      }
+      const s = await readSavedGapsFile(join(dir, file))
+      return s !== null && `${s.character}.json` === file ? s : null
     })
   )
-  return read.filter((x): x is Awaited<T> & NonNullable<T> => x !== null)
+  return read.filter((s): s is SavedGaps => s !== null)
 }
-
-const readSaved = (): Promise<SavedGaps[]> =>
-  readJsonFiles(savedDir(), '.json', (raw, file) => {
-    const s = parseSavedGaps(raw)
-    return s !== null && `${s.character}.json` === file ? s : null
-  })
 
 /**
  * The archive's segments, through `segmentStore`'s parse cache (one parse per file, mtime and
@@ -167,7 +168,7 @@ interface FileMark {
 }
 const folderMarks = new Map<string, { at: number; marks: FileMark[] }>()
 
-/** The folder's mark, with the file named `skip` left out of it. */
+/** The folder's mark, with every file whose name starts with `skip` left out of it. */
 function folderMark(dir: string, skip: string | null = null): string {
   let known = folderMarks.get(dir)
   const now = Date.now()
@@ -176,7 +177,7 @@ function folderMark(dir: string, skip: string | null = null): string {
     folderMarks.set(dir, known)
   }
   return known.marks
-    .filter((m) => m.file !== skip)
+    .filter((m) => skip === null || !m.file.startsWith(skip))
     .map((m) => m.mark)
     .join('|')
 }
@@ -219,11 +220,12 @@ export async function allCharacterGaps(sinceStamp: string | null): Promise<Chara
   const active = getActiveCharacter()
   const except = active === null ? null : characterId(active)
   const archiveOn = logArchiveOn()
-  // The attached character's own saved file is not in the key: `othersGaps` never answers for it.
+  // The attached character's own saved files (`<id>.json`, its journal, a temp file) are not in the
+  // key: `othersGaps` never answers for it.
   const savedMark = folderMark(savedDir(), except === null ? null : `${except}.json`)
   const key = [sinceStamp, except, archiveOn, savedMark, archiveOn ? folderMark(logArchiveDir()) : ''].join('\n')
   if (cache?.key === key) return cache.value.map((c) => ({ ...c, inventory: ownInventory(c) }))
-  const [saved, segments] = await Promise.all([readSaved(), archiveOn ? readSegments() : Promise.resolve([])])
+  const [saved, segments] = await Promise.all([readSaved(except), archiveOn ? readSegments() : Promise.resolve([])])
   const unreadable = (id: string, err: unknown): void => logInfo(`[everquest-companion] gaps characters: ${id} could not be joined: ${(err as Error).message}`)
   // A saved list is re-checked against today's data: a page the wiki gained since stops showing.
   const value = othersGaps({ saved, segments }, except, sinceStamp, unreadable).map((one) => ({ ...one, gaps: withoutNowKnown(one.gaps, knownNow, pagesNow) }))

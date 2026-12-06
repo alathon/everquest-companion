@@ -68,6 +68,17 @@ interface JournalRecord {
   sources: Change[]
 }
 
+/** One journal line: `<fingerprint of json> <json>\n`. The Gaps save writes its own journal in
+ *  this framing (gapsSavedFile.ts); the engine writes these with `state_journal.rs`. */
+export function frameLine(json: string): string {
+  return `${fingerprint(json)} ${json}\n`
+}
+
+/** A journal's first line, naming the exact text of the file it amends by its `fingerprint`. */
+export function journalHeader(baseFingerprint: string): string {
+  return frameLine(JSON.stringify({ journal: JOURNAL_VERSION, base: baseFingerprint }))
+}
+
 /** The JSON of a whole line whose fingerprint matches, or null. */
 function unframe(line: string): string | null {
   const space = line.indexOf(' ')
@@ -151,9 +162,13 @@ function commit(doc: StateDoc, record: JournalRecord, field: ItemsField, sorted:
   if (record.updatedAt !== undefined) doc.updatedAt = record.updatedAt
 }
 
-/** Replay `journal` onto `doc` in place, `doc` being the parse of `baseText`. Never throws. */
-export function replayJournal(doc: StateDoc, baseText: string, journal: string, shape: StateShape): Replay {
-  const { field, sorted } = shape
+/**
+ * THE REPLAY EVERY JOURNAL SHARES: the header must name `baseText` exactly, or nothing applies
+ * (stale); then each whole, fingerprint-checked line is parsed and handed to `apply` in order, which
+ * lands the record whole or refuses it (false) without changing anything. The first line that is
+ * cut short, damaged or refused ends the replay there, every record before it standing. Never throws.
+ */
+export function replayLines(baseText: string, journal: string, apply: (record: unknown) => boolean): Replay {
   const lines = journal.split('\n')
   // The text after the last newline: empty for a whole journal, a cut-short line otherwise.
   const tail = lines.pop() ?? ''
@@ -161,12 +176,22 @@ export function replayJournal(doc: StateDoc, baseText: string, journal: string, 
   if (header?.journal !== JOURNAL_VERSION || header.base !== fingerprint(baseText)) return { applied: 0, ending: 'stale' }
   let applied = 0
   for (const line of lines.slice(1)) {
-    const record = asRecord(parse(unframe(line)))
-    if (record === null || !fits(doc, record, field)) return { applied, ending: 'damaged' }
-    commit(doc, record, field, sorted)
+    const json = unframe(line)
+    if (json === null || !apply(parse(json))) return { applied, ending: 'damaged' }
     applied++
   }
   return { applied, ending: tail === '' ? 'clean' : 'damaged' }
+}
+
+/** Replay `journal` onto `doc` in place, `doc` being the parse of `baseText`. Never throws. */
+export function replayJournal(doc: StateDoc, baseText: string, journal: string, shape: StateShape): Replay {
+  const { field, sorted } = shape
+  return replayLines(baseText, journal, (parsed) => {
+    const record = asRecord(parsed)
+    if (record === null || !fits(doc, record, field)) return false
+    commit(doc, record, field, sorted)
+    return true
+  })
 }
 
 export interface StateRead {

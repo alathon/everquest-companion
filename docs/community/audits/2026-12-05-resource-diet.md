@@ -150,7 +150,15 @@ unit files that name a changed file (116 pass) and the 50 that scan the source t
 3. **The Buffs tab's "unknown duration" bars** (S). An indeterminate `LinearProgress` animates `left` and
    `right`, which is a layout and a paint every frame for each such buff while the tab is shown. A static
    bar (the caption already says "unknown duration") would cost nothing. A look change: owner's word first.
-4. **Gaps save of the attached character** (S). 2.1 MB every ten minutes during play (13-16 MB an hour);
+4. **Gaps save of the attached character** (S). **Built 2026-12-05** (branch `gaps-save-diet-1205`;
+   BRANCH_NOTES "Gaps save: only what changed"; requirements `gaps-tab.md`), without the 30-minute
+   cadence: the attach's first save writes the file whole as before; every later save appends what changed
+   to `<id>.json.journal` (the engine's journal format), folded in at half the file or the next attach.
+   Replayed on the owner's log (114 ten-minute saves, about 19 h of play): 201 MB to 7.3 MB written
+   (about 10.6 to 0.4 MB an hour of play), the same 2.1 MB per launch, every read-back byte-equal, about
+   +1 ms of main-thread CPU per save; reading a saved character 6.5 ms to at most 18 ms. Harness sources:
+   `2026-12-05-resource-diet/gaps-save-*.txt`. The text below is the item as it was written.
+   2.1 MB every ten minutes during play (13-16 MB an hour);
    every save is skipped when nothing moved, but in play something always has. Every 30 minutes (the switch
    and quit saves stay) would cut it to about 5 MB an hour; the cost is a rare con older than the consider
    ring's last 50 mobs waiting up to 30 minutes for the Zone & loot overlay on another character.
@@ -187,5 +195,9 @@ counts every write a process makes: files, pipes and sockets. Electron's process
 - The cursor overlay alone: `node --import tsx tests/e2e/cursorRingProbe.mts [--crosshair] [--out <file>]`
   (Node 24): the ring's added CPU per process and GPU time with the pointer still and moving, the page's
   frames, the window moves, and main's CPU per move. Its header says what it fakes and cannot see.
+- The Gaps save, before and after: dump the engine's states at every ten-minute mark of a log with
+  `2026-12-05-resource-diet/gaps-save-replay.rs.txt` (a knowledge-crate ignored test, `--release`), then run
+  `gaps-save-replay.mts.txt` (MB written, read-backs), `gaps-save-cpu.mts.txt` (main-thread CPU per save) and
+  `gaps-save-readtime.mts.txt` (read time against journal size) over the dumps. Each file's header says how.
 - Live, read only: per-process CPU and GPU counters on the owner's app pids (the coordinator's
   `sample-resources.ps1` shape); a file's real writes by its mtime, not by `fs.watch` alone.
