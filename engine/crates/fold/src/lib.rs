@@ -19,6 +19,7 @@ pub mod announce;
 /// The fold checkpoint: save and restore the whole fold, and the law's shared steps.
 pub mod checkpoint;
 pub use checkpoint::{first_difference, FORMAT as CHECKPOINT_FORMAT};
+pub mod client_duration;
 pub mod combat;
 /// The client's string table (`dbstr_us.txt`), parsed down to its spell-category namespace — the
 /// words behind the integer ids `spells_us.txt` stores. Pure over a string; the file belongs to

@@ -6233,22 +6233,32 @@ what a later change must know. Each fix has a unit test that failed before it.
   as a chip"), not a caption under it. The row wraps (`flexWrap`) so the chip and the two switches
   fit a narrow window. Spell-sets e2e step 7 reads its text and that it sits beside the count chip.
 - LEVEL-READ FLOOR (2026-12-05, a player's report: Kilva's Skin of Flame drawn 3m 15s long, Shield
-  of Lava a minute long). A catalog duration the wiki states as a level formula (`1.2 minutes @L1
-  to 13 minutes @L60`; 181 rows, 62 topping out past level 50) is read at your level for your own
-  casts and `Unknown source` rows (`level_duration.rs`, `buffs_floor.rs` `floor_for`); a named
-  other caster, and every row before the log states a level, keeps the top (the catalog's number,
-  `db_duration_for`, which still feeds the hygiene and death-bound caps). The level is the newest
-  ding or own `/who` row, held on `SpellStats` (cleared by `reset` and a rebirth); a change
-  restates every live row (`on_level`). Never below the first stated point, never above the
-  second, whole ticks between. `buffs_stats.rs` sits at the factoring bar (440 code lines): floor
-  code goes in `buffs_floor.rs`. Test: `fold/tests/level_formula_floor.rs`, fixture
-  `kilva-skin-level.log` (composed in the game's words).
-- Open, not built: 266 committed rows state a FLAT wiki duration while the game's spell table scales
-  it with the caster's level below its cap (Shield of Lava `15 Min`: 3 ticks a level + 10, capped
-  at 150, so 15:00 only from level 47; also Celerity, Feedback, Alacrity, the charms ...). The table
-  is the player's own file and may not be shipped, so the fix is either the wiki pages (Shield of
-  Lava: `14.5 minutes @L45 to 15 minutes @L47`, then a delta) or an engine input read from the
-  player's `spells_us.txt` at runtime. Owner's call.
+  of Lava a minute long; owner the same day: every spell scales with the CASTER's level, read from
+  the player's own `spells_us.txt` plus the level from the log, no other files). `buffs_floor.rs`
+  `floor_for`, first answer wins, for YOUR OWN casts at your level (the HIGHEST any ding or own
+  `/who` row has stated since the last rebirth, held on `SpellStats`, cleared by `reset` and a
+  rebirth, never lowered: no level-down line exists in the owner's log or the parser; a rise
+  restates every live row):
+  1. the game's formula and cap (`client_duration.rs`), pushed by the app in `buffTrust.define`
+     `clientDurations` (catalog key to `[formula, cap]`, `src/main/buffClientDurations.ts` off the
+     one TS reader, re-pushed when the table loads: `onSpellTableLoaded` in index.ts);
+  2. the wiki's level range (`level_duration.rs`, `1.2 minutes @L1 to 13 minutes @L60`);
+  3. the catalog's number (`db_duration_for`, which also feeds the hygiene and death-bound caps).
+  A named caster, an `Unknown source` row and your cast before any level statement keep 3: nobody
+  else's level is in the log, and an instant click prints no cast line, so it cannot be told from a
+  group member's buff (owner: "do not guess"). A click with a cast time prints `You begin casting`
+  and is your cast at your level; the item's own "at Level N" is not used, because the cast line
+  names the spell, not the item. Codes read: 1-4, 6-12; left to the page: 5 (songs, also skipped by
+  the app), 13-15, 50, 51, 200+. The formula has a TS twin (`spellMetrics.ts DURATION_FORMULAS`);
+  `tests/fixtures/client-duration-cases.json` pins both. `buffs_stats.rs` sits at the factoring bar
+  (440 code lines): floor code goes in `buffs_floor.rs`. Tests: `fold/tests/client_formula_floor.rs`,
+  `level_formula_floor.rs`, `tests/clientDurationCases.test.mts`, `tests/buffClientDurations.test.mts`.
+- Multiclass (owner "ok", 2026-12-05): the log's level is the LOADOUT's (the lowest class,
+  `currentLevel.ts`), and a spell of a higher class in it is cast at that class's level: the
+  owner's Alacrity at a stated 23 ran 692-829 s, the 110-tick cap (level 50+) with his focus, where
+  23 reads 336 s. Hence the highest level stated since the rebirth, not the newest. Its cost: a
+  loadout of low classes only reads the higher number (the catalog's old behaviour) until the next
+  rebirth. Test: `client_formula_floor.rs a_lower_class_dinging_does_not_lower_your_casts`.
 - NPC partial dispels (measured 2026-12-05, MEASURED.md, Spells, "NPC partial dispels"): some take
   time off a buff instead of removing it; the log names neither the buff nor the amount, so no
   timer follows them.

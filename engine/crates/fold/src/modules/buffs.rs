@@ -252,15 +252,16 @@ impl BuffsModule {
         self.on_swing(ev, core)
     }
 
-    /// The log stated your level: every live row whose floor is a level formula counts down from a
-    /// number that may just have moved, so every row is restated, as a duration choice restates
-    /// them (`buffs_restat.rs`). Published only when the level changed; a level the line did not
-    /// state (no number, or 0) changes nothing.
+    /// The log stated your level. The floors read the highest since the last rebirth
+    /// (`buffs_floor.rs`); when that moves, every live row whose floor is a level formula counts
+    /// down from a number that just moved, so every row is restated, as a duration choice restates
+    /// them (`buffs_restat.rs`). A lower or repeated level, or one the line did not state (no
+    /// number, or 0), changes nothing.
     fn on_level(&mut self, level: Option<i64>, core: &mut BuffsCore) -> bool {
         let Some(level) = level.filter(|&l| l > 0) else {
             return false;
         };
-        if !core.stats.set_level(Some(level)) {
+        if !core.stats.note_level(level) {
             return false;
         }
         self.inst.restat_all(&core.stats, &self.pets);
@@ -271,7 +272,7 @@ impl BuffsModule {
     fn clear_for_rebirth(&mut self, core: &mut BuffsCore) {
         self.inst.clear_for_gap();
         self.pets.clear_for_gap();
-        core.stats.set_level(None);
+        core.stats.clear_level();
     }
 
     /// A swing of YOURS is the proc gate's evidence (`buff_procs.rs`), and the landings it was

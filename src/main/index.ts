@@ -64,6 +64,8 @@ import { provisionDefaultPacks } from './provisionPacks'
 import { removedPackIds } from './storeSoundPacks'
 // Item icons from the wiki's GitHub data pack, before the wiki (imageCache.ts asks it on a miss).
 import { scheduleResistWarm } from './resist/warm'
+import { onSpellTableLoaded } from './resist/spellTable'
+import { pushAppKnowledge } from './dataServer/definePush'
 import { startTailing, stopSession } from './session'
 import { STORE_OPEN_START_MS, STORE_READY_MS, flushSettingsStore, getOverlayConfig, getPerfHudPrefs } from './store'
 // The z-order guard's tally, read once at quit (JOS-368; see `logTopmostSavings`).
@@ -301,6 +303,9 @@ if (!gotSingleInstanceLock) {
     // to be in place before anything can ask this process to quit. It creates no icon under
     // EQ_E2E, where a close still closes; everything else about the app is unchanged either way.
     installCloseToTray()
+    // The buff timers read the client spell table's duration formulas (2026-12-05), which ride the
+    // `buffTrust` define; the table lands after the engine was told everything else, so it goes again.
+    onSpellTableLoaded(() => pushAppKnowledge('buffTrust.define'))
     // `replayDone` is the LONG one on a real log (a full historical scan), so it is marked when
     // the session's promise settles — with the event count, because "6 s" means something very
     // different for 40k events than for 1.1M. `tailAttached` is marked immediately after the
