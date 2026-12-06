@@ -61,7 +61,9 @@ function sameValue(a: unknown, b: unknown): boolean {
   return keys.every((k, i) => k === others[i] && sameValue(x[k], y[k]))
 }
 
-function isPrefix(held: readonly unknown[], next: readonly unknown[]): boolean {
+/** `held` is the start of `next`, every row equal by value. Also the drop upload's held build
+ *  (main/dropObs/eventCache.ts), which keeps what it built from a ledger that only grew. */
+export function isPrefix(held: readonly unknown[], next: readonly unknown[]): boolean {
   if (held === next) return true
   if (held.length > next.length) return false
   for (let i = 0; i < held.length; i++) {
