@@ -107,15 +107,19 @@ pub fn read_key(text: &str) -> String {
     out
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 struct ReadRow {
     ts: i64,
     item: String,
 }
 
+/// Saved by the fold checkpoint (P1) like every module: the reads and the cursor. The known texts are
+/// a construction input, built from committed data, never saved.
+#[derive(Serialize, Deserialize)]
 pub struct QuestReadsModule {
     /// Oldest read first.
     rows: Vec<ReadRow>,
+    #[serde(skip, default = "known")]
     known: &'static Known,
     seq: i64,
     announce: crate::announce::Announce,
@@ -154,6 +158,8 @@ impl QuestReadsModule {
 }
 
 impl EqModule for QuestReadsModule {
+    crate::persist_state!();
+
     fn id(&self) -> &'static str {
         "questReads"
     }
