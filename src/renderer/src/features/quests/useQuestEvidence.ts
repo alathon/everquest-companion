@@ -28,6 +28,7 @@
 
 import type { ConsiderSnap, LootSnap, ProgressionSnap, TurnInSnap } from '@shared/types'
 import { QUEST_READS_MODULE, type QuestReadsSnap } from '@shared/questReads'
+import { NPC_TALK_MODULE, type NpcTalkSnap } from '@shared/npcTalk'
 import type { QuestEvidence } from '../../../../shared/quests/types'
 import { useHeldModule, useModule } from '../../lib/useModule'
 import { useFactionData } from '../factions/useFactionRows'
@@ -52,7 +53,8 @@ export function useQuestEvidence(): QuestEvidence {
   const cons = useModule<ConsiderSnap>('consider')
   const progression = useHeldModule<ProgressionSnap>('progression', KILLS_HOLD_MS)
   const reads = useModule<QuestReadsSnap>(QUEST_READS_MODULE)
-  return questEvidenceOf({ loot, progress, countSource, turnIns, sales, factionRows: factions.rows, cons, progression, reads })
+  const talks = useModule<NpcTalkSnap>(NPC_TALK_MODULE)
+  return questEvidenceOf({ loot, progress, countSource, turnIns, sales, factionRows: factions.rows, cons, progression, reads, talks })
 }
 
 /**
@@ -67,5 +69,6 @@ export function useQuestEvidenceServed(): boolean {
   const turnIns = useModule<TurnInSnap>('turnins')
   const progression = useHeldModule<ProgressionSnap>('progression', KILLS_HOLD_MS)
   const reads = useModule<QuestReadsSnap>(QUEST_READS_MODULE)
-  return loot !== null && turnIns !== null && progression !== null && reads !== null
+  const talks = useModule<NpcTalkSnap>(NPC_TALK_MODULE)
+  return loot !== null && turnIns !== null && progression !== null && reads !== null && talks !== null
 }
