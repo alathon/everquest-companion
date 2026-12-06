@@ -5,11 +5,7 @@
 //
 //   node --max-old-space-size=8192 --import tsx scripts/community/dev-route.mts \
 //     --parity engine/target/release/parity.exe --scratch <empty scratch dir> \
-//     [--out src/renderer/src/data/levelingDevRoute.json] [--who "Dev 2"] <log> [<log> ...]
-//
-// `--who` names the route in the file's `about` ("Dev 2's route ... from Dev 2's own play"), never a
-// character: Dev 1's Route is the developer's own log (the default words), Dev 2's Route a second
-// player's (owner, 2026-12-06), written to `levelingDevRoute2.json`.
+//     [--out src/renderer/src/data/levelingDevRoute.json] <log> [<log> ...]
 //
 // <log>: the character's archived `eqlog_<Char>_<server>_<from>_to_<to>.log.gz` files and its live
 // `eqlog_<Char>_<server>.txt`, oldest first, read-only (one character only: no alts). Lines are
@@ -42,22 +38,19 @@ interface Args {
   parity: string
   scratch: string
   out: string
-  /** the route's name in `about`; '' for the developer's own */
-  who: string
   logs: string[]
 }
 
 function args(argv: string[]): Args {
-  const a: Args = { parity: '', scratch: '', out: 'src/renderer/src/data/levelingDevRoute.json', who: '', logs: [] }
+  const a: Args = { parity: '', scratch: '', out: 'src/renderer/src/data/levelingDevRoute.json', logs: [] }
   for (let i = 0; i < argv.length; i++) {
     const v = argv[i] ?? ''
     if (v === '--parity') a.parity = argv[++i] ?? ''
     else if (v === '--scratch') a.scratch = argv[++i] ?? ''
     else if (v === '--out') a.out = argv[++i] ?? a.out
-    else if (v === '--who') a.who = argv[++i] ?? ''
     else a.logs.push(v)
   }
-  if (a.parity === '' || a.scratch === '' || a.logs.length === 0) throw new Error('usage: dev-route.mts --parity <exe> --scratch <dir> [--out <json>] [--who <route name>] <log...>')
+  if (a.parity === '' || a.scratch === '' || a.logs.length === 0) throw new Error('usage: dev-route.mts --parity <exe> --scratch <dir> [--out <json>] <log...>')
   return a
 }
 
@@ -195,8 +188,7 @@ async function main(): Promise<void> {
     to = Math.max(to, span.to)
   }
   const { levels, gold, motes, dc } = sums
-  const [route, whose] = a.who === '' ? ['Developer route', "the developer's"] : [`${a.who}'s route`, `${a.who}'s`]
-  const about = `${route}: final per-level rates from ${whose} own play, ${day(from)} to ${day(to)}, computed by the app's own Leveling guide code (scripts/community/dev-route.mts). Levels are base rate (reincarnation penalty and XP events divided out). levels:[zone, ding level, S|G, levels, active hours]; gold:[zone, level, S|G, active hours, pp coin+auto-sold, pp kept loot at its merchant sale, else best vendor]; motes:[zone, level, Major Potential looted, S|G (absent: no split, All only)]; dc:[zone, runs, avg minutes per run].`
+  const about = `Developer route: final per-level rates from the developer's own play, ${day(from)} to ${day(to)}, computed by the app's own Leveling guide code (scripts/community/dev-route.mts). Levels are base rate (reincarnation penalty and XP events divided out). levels:[zone, ding level, S|G, levels, active hours]; gold:[zone, level, S|G, active hours, pp coin+auto-sold, pp kept loot at its merchant sale, else best vendor]; motes:[zone, level, Major Potential looted, S|G (absent: no split, All only)]; dc:[zone, runs, avg minutes per run].`
   const rows = {
     levels: [...levels.values()].filter((r) => Number(r[4]) > 0).map((r) => [r[0], r[1], r[2] as GuideMode, round(r[3], 3), round(r[4], 3)]),
     gold: [...gold.values()].filter((r) => Number(r[3]) > 0).map((r) => [r[0], r[1], r[2] as GuideMode, round(r[3], 3), round(r[4], 1), round(r[5], 1)]),
