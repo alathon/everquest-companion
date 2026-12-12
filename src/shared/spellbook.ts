@@ -42,7 +42,7 @@
 // spells (shared/spellLevels.ts measured them), and a browser for spells nobody can cast is not
 // what was asked for.
 
-import { admitsSpellOwnership, type SpellbookOwnershipFilter } from './spellbookOwnership'
+import { admitsSpellOwnership, type SpellbookOwnership } from './spellbookOwnership'
 import { CLASS_ABBRS, type ClassAbbr } from './classCombo'
 import type { SpellClassLevel, UnlockSpell } from './levelUnlocks'
 // The Leveling tab's own reader, so a magnitude at a tier here is the number that tab prints for
@@ -170,7 +170,8 @@ export type SpellbookSort =
 
 /** What the view asks for. Every field is AND-ed; an absent one filters nothing. */
 export interface SpellbookQuery {
-  ownership?: SpellbookOwnershipFilter
+  /** Only the spells in the player's book, or only the ones not in it (spellbookOwnership.ts). */
+  ownership?: SpellbookOwnership
   /** Free text over the name. Folded and trimmed by the caller's own search vocabulary. */
   text?: string
   /** Only spells at least one of these classes gains. Empty means every class. */
