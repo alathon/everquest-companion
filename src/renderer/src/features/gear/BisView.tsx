@@ -7,7 +7,7 @@
 // "detected" chip), and the board is stored at `eq.gear.tiers`, where the Gear tab's BEST column
 // reads it too. Named boards are `eq.gear.tierLists`, picked in the Start from menu (BisStartFrom.tsx).
 
-import { useCallback, useDeferredValue, useEffect, useMemo, useState, type JSX, type ReactNode } from 'react'
+import { useDeferredValue, useEffect, useMemo, useState, type JSX, type ReactNode } from 'react'
 import { Box, Checkbox, Chip, FormControlLabel, Stack, TextField, Typography } from '@mui/material'
 import { CLASS_ABBRS, type ClassAbbr } from '@shared/classCombo'
 import { ITEM_UPGRADE_BASE, type ItemUpgradeState } from '@shared/itemUpgrade'
@@ -23,9 +23,9 @@ import { classDisplayName } from '@shared/spellLevels'
 import type { View } from '../../appViews'
 import ChipMultiSelect from '../../components/ChipMultiSelect'
 import OutputKindLine from '../../components/OutputKindLine'
-import { useWishlist } from '../wishlist/useWishlist'
-import { wishFromGear } from '../wishlist/wishSearch'
-import BisCells, { type BisWishes, type WornCell } from './BisCells'
+import BisCells, { type WornCell } from './BisCells'
+import { EraChip } from './BisParts'
+import { useBisWishes } from './useBisWishes'
 import { ExcludedChip } from './BisExcluded'
 import BisTargets from './BisTargets'
 import { useReincarnationCap } from '../aa/useAaRanks'
@@ -39,8 +39,7 @@ import { scaleAll } from './gearFilter'
 import TierBoard from './TierBoard'
 import UpgradeSlider from './UpgradeSlider'
 import { useAmbidexterity, useBisPrefs, useLoggedSkills, useObtainableGate, useTierModel } from './useBisData'
-import { EraWarning } from '../../components/EraWarning'
-import { currentEraLabel, levelCapNow } from '@shared/eraScope'
+import { levelCapNow } from '@shared/eraScope'
 import { OBTAINABLE_MARGIN_MAX, clampObtainableMargin, reachText, type ObtainableReach } from '@shared/planner/bisObtainable'
 import type { ProgressionSnap } from '@shared/types'
 import { useModule } from '../../lib/useModule'
@@ -96,16 +95,6 @@ function useStated(rows: readonly GearRow[], model: TierModel, classes: readonly
     }
     return out
   }, [rows, model, classes, gate.deity, gate.admit, gate.held, gate.excluded])
-}
-
-/** The wish list's door, the Gear table's way (`useGearWishes` in GearView.tsx). */
-function useBisWishes(): BisWishes {
-  const wishlist = useWishlist()
-  const entries = wishlist.list.entries
-  const wished = useMemo(() => new Set(entries.map((e) => e.itemKey)), [entries])
-  const { add, remove } = wishlist
-  const onToggle = useCallback((row: GearRow, wasWished: boolean) => (wasWished ? remove(row.key) : add(wishFromGear(row, Date.now()))), [add, remove])
-  return { wished, onToggle: wishlist.ready ? onToggle : undefined }
 }
 
 /** The Level box: what is typed shows as typed; each number typed is stored (clamped); an emptied box keeps the stored level and shows it again on leaving. */
@@ -204,8 +193,7 @@ function Controls({ prefs, setPrefs, classes, setup, reach, ambi, children }: { 
           slotProps={{ htmlInput: { min: 0, max: 100, 'data-testid': 'bis-spell-haste' } }}
         />
         <AmbidexterityBox prefs={prefs} setPrefs={setPrefs} ambi={ambi} />
-        <Chip size="small" label="Current era" title={`Only items in ${currentEraLabel()}`} data-testid="bis-era" color={prefs.era ? 'primary' : 'default'} variant={prefs.era ? 'filled' : 'outlined'} onClick={() => setPrefs({ ...prefs, era: !prefs.era })} />
-        <EraWarning />
+        <EraChip on={prefs.era} onToggle={() => setPrefs({ ...prefs, era: !prefs.era })} />
         <Chip size="small" label="Owned only" data-testid="bis-owned" color={prefs.owned ? 'primary' : 'default'} variant={prefs.owned ? 'filled' : 'outlined'} onClick={() => setPrefs({ ...prefs, owned: !prefs.owned })} />
         {children}
       </Stack>

@@ -11,7 +11,7 @@ import type { ExcludedItems } from './excludedItems'
 
 export function ExcludeButton({ row, excluded }: { row: GearRow; excluded: ExcludedItems }): JSX.Element {
   return (
-    <Tooltip title={excluded.blocked ?? 'Exclude item: never recommend it to this character. The Excluded chip above puts it back.'}>
+    <Tooltip title={excluded.blocked ?? excluded.tip}>
       {/* The span carries the hover while the button is greyed. */}
       <span>
         <IconButton

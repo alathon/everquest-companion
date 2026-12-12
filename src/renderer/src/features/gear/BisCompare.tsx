@@ -8,7 +8,7 @@
 // The stat budget estimate lives here too, worded as our own estimate that ranks nothing.
 
 import { type JSX } from 'react'
-import { Box, Stack, Typography } from '@mui/material'
+import { Stack, Typography } from '@mui/material'
 import type { ClassAbbr } from '@shared/classCombo'
 import { cellScore, type BisCell, type CellScore } from '@shared/planner/bisSheet'
 import type { GearRow } from '@shared/planner/gear'
@@ -17,6 +17,7 @@ import { cellValues, itemBudget, modelOffHand, type TierModel } from '@shared/pl
 import { equipSlotOf, isAnyCell } from '@shared/planner/types'
 import { weaponSkillGap } from '@shared/planner/meleeModel'
 import { budgetText, compareHints, compareRows, hasteNote, mainHandText, offHandText, sourceText, weaponSkillText, type CompareRow, type Tone } from './bisText'
+import { CompareLine, CompareTable, SourceLine } from './BisParts'
 
 /** What the dump says is worn in a cell: the name and tier as worn, and the item data's row when it knows it. */
 export interface WornCell {
@@ -100,49 +101,14 @@ function wornName(worn: WornCell): string {
   return `${worn.name}${worn.tier === undefined || worn.tier === 0 ? '' : ` +${String(worn.tier)}`}`
 }
 
-function Line({ label, name, score }: { label: string; name: string; score?: number }): JSX.Element {
-  return (
-    <Stack direction="row" spacing={1} sx={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
-      <Typography variant="caption" sx={{ minWidth: 0 }}>
-        <Box component="span" sx={{ color: 'text.secondary' }}>{label} </Box>
-        <Box component="span" sx={{ fontWeight: 600 }}>{name}</Box>
-      </Typography>
-      {score !== undefined && <Typography variant="caption" sx={{ color: 'primary.main', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{score.toFixed(1)}</Typography>}
-    </Stack>
-  )
-}
-
 function WornPart({ worn, score, same }: { worn: WornCell | undefined; score: number | undefined; same: boolean }): JSX.Element {
   if (worn === undefined) return <Typography variant="caption" sx={{ color: 'text.secondary' }}>Nothing worn here (from your last /outputfile inventory).</Typography>
   return (
     <>
-      <Line label="Worn:" name={wornName(worn)} score={score} />
+      <CompareLine label="Worn:" name={wornName(worn)} score={score} />
       {worn.row === undefined && <Typography variant="caption" sx={{ color: 'text.secondary' }}>The item data does not know the worn item, so it cannot be scored.</Typography>}
       {same && <Typography variant="caption" sx={{ color: 'success.main' }}>You already wear this item here.</Typography>}
     </>
-  )
-}
-
-function CompareTable({ rows, head }: { rows: readonly CompareRow[]; head: string }): JSX.Element {
-  return (
-    <Box component="table" sx={{ borderCollapse: 'collapse', '& td, & th': { fontSize: 12, py: 0.125, px: 0.75, textAlign: 'right' }, '& th': { color: 'text.secondary', fontWeight: 500 }, '& .stat': { textAlign: 'left' } }}>
-      <thead>
-        <tr>
-          <th className="stat">Stat</th>
-          <th>{head}</th>
-          <th>Worn</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r) => (
-          <tr key={r.chip}>
-            <td className="stat">{r.label}</td>
-            <Box component="td" sx={{ color: r.ahead === 'best' ? 'success.main' : undefined }}>{r.best}</Box>
-            <Box component="td" sx={{ color: r.ahead === 'worn' ? 'warning.main' : undefined }}>{r.worn}</Box>
-          </tr>
-        ))}
-      </tbody>
-    </Box>
   )
 }
 
@@ -152,7 +118,7 @@ export default function BisCompare(props: BisCompareProps): JSX.Element {
   const m = compareModel(props)
   return (
     <Stack spacing={0.5} sx={{ p: 0.5, minWidth: 260, maxWidth: 380 }} data-testid="bis-compare">
-      {pick !== undefined && <Line label={props.label ?? 'Best:'} name={pick.row.name} score={pick.score} />}
+      {pick !== undefined && <CompareLine label={props.label ?? 'Best:'} name={pick.row.name} score={pick.score} />}
       <WornPart worn={worn} score={m.wornScore?.score} same={m.same} />
       {m.rows.length > 0 && !m.same && <CompareTable rows={m.rows} head={(props.label ?? 'Best:').replace(/:$/, '')} />}
       {!m.same && m.hints.map((h) => (
@@ -161,12 +127,7 @@ export default function BisCompare(props: BisCompareProps): JSX.Element {
       {m.notes.map((n) => (
         <Typography key={n} variant="caption" sx={{ color: 'text.secondary' }}>{n}</Typography>
       ))}
-      {pick !== undefined && (
-        <Typography variant="caption" sx={{ borderTop: 1, borderColor: 'divider', pt: 0.25 }}>
-          <Box component="span" sx={{ color: 'text.secondary' }}>Where to get it: </Box>
-          {sourceText(pick.row)}
-        </Typography>
-      )}
+      {pick !== undefined && <SourceLine text={sourceText(pick.row)} />}
       {m.budget !== undefined && <Typography variant="caption" sx={{ color: TONE_COLOUR[m.budget.tone] }}>{m.budget.text}</Typography>}
       <Typography variant="caption" sx={{ color: 'text.disabled' }}>{plusNote(props.plus, worn)}</Typography>
     </Stack>
