@@ -758,10 +758,17 @@ Traps
   3 / 2 / 1 / 1; Compact fits one screen (640 of 640), names cut near 9 characters. 1920x1080 (1342px): 4 / 3 / 2 / 2;
   Compact and Medium fit one screen. Medium at 330 gave 2 columns at 1280 with names cut to 7 characters.
 - ONE LIST OF SHOWN DROPS. `bossDrops.ts`: main's `lookupMob` with the item pages' era evidence when it resolves the
-  same page, else the catalog list, split by the mob page's `splitDropsByEra`; per-page snapshots, notifications
-  coalesced to one per frame. Every reader goes through `useBossFacts`: Needed for, the row's drops, the star, the
-  quest scroll, the loot table, the Tile summary. `bossQuests` joins related quests + `requiredItems` over the SHOWN drops
+  same page, else the catalog list, split by the mob page's `splitDropsByEra`; notifications coalesced to
+  one per frame. Every reader goes through one reading (`bossReadings.ts`, next bullet): Needed for, the row's drops,
+  the star, the quest scroll, the loot table, the Tile summary. `bossQuests` joins related quests + `requiredItems` over the SHOWN drops
   only, so no quest is named for a hidden item.
+- ONE READING PER BOSS, AND MEMOIZED ENTRIES (2026-12-12; before, every cast of yours, every kill of anything and every
+  search key redrew all 40 entries). `BossBoard` reads the classes, wish list, voidlings, catalogs and landed drops once
+  (`useBossFacts.ts`) and hands `bossReadings.ts` readings down by context; `BossSections` `Entry` is a `memo`. It holds
+  only while its props keep their identity, so: a new fact goes into the reading (kept by CONTENT there), never a hook in
+  a row; a new knob passed to `Entry` is a primitive or a stable function, never a closure made in render; a status keeps
+  its object until its own kills move (`bossStatus.keptStatuses`). `tests/raidBoardRows.test.mts` holds all three. With
+  By class loadout on, a cast still redraws its cards (the intervals are new objects each time).
 - MARKS. Gold quest scroll (`boss-icon-quest`, drawn only when it applies; hover lists the quests; it replaced the
   gold i) = `questClassSet(quest.classes)` (quests.json, never the quest name) against the loadout's resolved
   classes; "All" or unreadable never counts. Star = a shown drop on the wish list. `raidVoidlingFor(t, spots, roster)`

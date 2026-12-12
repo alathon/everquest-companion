@@ -9,7 +9,7 @@
 // Either way the split is the mob page's (mobs/dropEra.ts splitDropsByEra), so the two never disagree.
 // One lookup per page per window: the records are committed data plus your loot, cheap to keep.
 
-import { useEffect, useMemo, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
 import type { MobDrop } from '@shared/types'
 import { splitDropsByEra } from '../mobs/dropEra'
 
@@ -18,11 +18,13 @@ const DROPS = new Map<string, MobDrop[] | null>()
 const ASKED = new Set<string>()
 const subs = new Set<() => void>()
 let queued = false
+/** moves once per announcement: the board reads every landed page again (useBossFacts.ts) */
+let landed = 0
 
 /**
  * A landed lookup is stored at once and ANNOUNCED once a frame: ~40 answers arriving together make one
- * notification, and each reader's snapshot is its OWN page's entry, so only the entries whose page
- * answered re-render (never the whole board per answer).
+ * notification. The board alone listens, and only the entries whose page answered get a new reading
+ * (bossReadings.ts), so never the whole board per answer.
  */
 function settle(page: string, drops: MobDrop[] | null): void {
   DROPS.set(page, drops)
@@ -30,12 +32,14 @@ function settle(page: string, drops: MobDrop[] | null): void {
   queued = true
   window.requestAnimationFrame(() => {
     queued = false
+    landed += 1
     for (const fn of [...subs]) fn()
   })
 }
 
-function ask(page: string): void {
-  if (ASKED.has(page)) return
+/** Ask for a page's drops, once per window; a target with no page has none to ask for. */
+export function askDrops(page: string | undefined): void {
+  if (page === undefined || ASKED.has(page)) return
   ASKED.add(page)
   window.eq
     .lookupMob(page)
@@ -56,16 +60,14 @@ export interface ShownDrops {
   out: string[]
 }
 
-const NONE: readonly string[] = []
+/** This page's landed entry: undefined while asked, then the drops or null (both stable identities). */
+export const landedDrops = (page: string | undefined): readonly MobDrop[] | null | undefined => (page === undefined ? undefined : DROPS.get(page))
 
-export function useBossDrops(page: string | undefined, catalog: readonly string[] = NONE): ShownDrops {
-  // this page's own entry: undefined while asked, then the drops or null (both stable identities)
-  const got = useSyncExternalStore(subscribe, () => (page === undefined ? undefined : DROPS.get(page)))
-  useEffect(() => {
-    if (page !== undefined) ask(page)
-  }, [page])
-  return useMemo(() => {
-    const split = splitDropsByEra(got ?? catalog.map((item) => ({ item })))
-    return { shown: split.shown.map((d) => d.item), out: split.out.map((d) => d.item) }
-  }, [got, catalog])
+/** The landed drops, else the catalog's own list, split by era. */
+export function shownDrops(got: readonly MobDrop[] | null | undefined, catalog: readonly string[]): ShownDrops {
+  const split = splitDropsByEra(got ?? catalog.map((item) => ({ item })))
+  return { shown: split.shown.map((d) => d.item), out: split.out.map((d) => d.item) }
 }
+
+/** Moves when lookups have landed since the last render. */
+export const useDropsLanded = (): number => useSyncExternalStore(subscribe, () => landed)
