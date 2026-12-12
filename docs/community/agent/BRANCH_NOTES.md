@@ -204,6 +204,10 @@ where one exists.
     too), one cell in the whole sheet; `CHIP_KEYS` order IS the text format: append, never insert.
   - TRAP: branch and bound over the cells blew a 400k-node budget (ANY cells double-count lore picks
     in the bound). The assignment (Hungarian) plus enumeration is exact and fast.
+  - Excluded items (Malkil, 2026-12-12): `gear/excludedItems.ts`, `eq.gear.bisExcluded.byCharacter`, item keys per
+    character + server; gated first in `bisAdmits` (`BisOptions.excluded`), so a held or worn copy does not bring one back.
+    The store is the shared `lib/characterMarks.ts` (also the Factions don't-care marks): a new per-character set of
+    marks uses it, never a copy.
   - Unobtainable items (owner, 2026-11-25: "we simply need to just ignore items that are impossible
     to get before we even start our calculation"): main `itemsResearch.isUnobtainable` = the page's
     `{{:Does Not Exist}}` banner (`items.json doesNotExist`) or `isUnfarmable` (GM event / GM only).

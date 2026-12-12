@@ -24,6 +24,8 @@ import { ItemIcon } from '../../lib/ItemIcon'
 import { CARD_TIP_SX } from '../../lib/Tooltip'
 import BisCompare, { type WornCell } from './BisCompare'
 import { arrowText, cellLabel, hasteNote, termText, weaponSkillText } from './bisText'
+import { ExcludeButton } from './BisExcluded'
+import type { ExcludedItems } from './excludedItems'
 import { weaponSkillGap } from '@shared/planner/meleeModel'
 import { isAnyCell } from '@shared/planner/types'
 
@@ -45,6 +47,8 @@ export interface BisCellsProps {
   /** keys held only in the collection book (gearOwnership `collectionOnlyKeys`): tagged "in collection" */
   collected?: ReadonlySet<string>
   wishes: BisWishes
+  /** the items taken off the sheet, and the button that takes one off */
+  excluded: ExcludedItems
   /** the slider's tier: every item on the sheet, worn ones too, is scaled to it */
   plus: number
   /** item haste that can still count (`itemHasteRoom`), for the hover's worn score */
@@ -153,6 +157,7 @@ function ItemLine({ row, props }: { row: GearRow; props: BisCellsProps }): JSX.E
         </Link>
       </Box>
       <WishButton row={row} wishes={props.wishes} />
+      <ExcludeButton row={row} excluded={props.excluded} />
     </Stack>
   )
 }
@@ -202,6 +207,7 @@ function NextBest({ cell, worn, props, onInner }: { cell: BisCell; worn: WornCel
             {r.damageFirst !== undefined && <Typography variant="caption" sx={{ color: 'info.main', fontVariantNumeric: 'tabular-nums' }}>{`ratio ${r.damageFirst.toFixed(2)}`}</Typography>}
             <Typography variant="caption" sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>{r.score.toFixed(1)}</Typography>
             <WishButton row={r.row} wishes={props.wishes} />
+            <ExcludeButton row={r.row} excluded={props.excluded} />
           </Stack>
           </Tooltip>
         )

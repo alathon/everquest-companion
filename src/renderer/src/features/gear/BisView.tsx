@@ -7,7 +7,7 @@
 // "detected" chip), and the board is stored at `eq.gear.tiers`, where the Gear tab's BEST column
 // reads it too. Named boards are `eq.gear.tierLists`, picked in the Start from menu (BisStartFrom.tsx).
 
-import { useCallback, useDeferredValue, useEffect, useMemo, useState, type JSX } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useState, type JSX, type ReactNode } from 'react'
 import { Box, Checkbox, Chip, FormControlLabel, Stack, TextField, Typography } from '@mui/material'
 import { CLASS_ABBRS, type ClassAbbr } from '@shared/classCombo'
 import { ITEM_UPGRADE_BASE, type ItemUpgradeState } from '@shared/itemUpgrade'
@@ -26,11 +26,13 @@ import OutputKindLine from '../../components/OutputKindLine'
 import { useWishlist } from '../wishlist/useWishlist'
 import { wishFromGear } from '../wishlist/wishSearch'
 import BisCells, { type BisWishes, type WornCell } from './BisCells'
+import { ExcludedChip } from './BisExcluded'
 import BisTargets from './BisTargets'
 import { useReincarnationCap } from '../aa/useAaRanks'
 import BisStartFrom from './BisStartFrom'
 import { activeSetup, clampLevel, clampSpellHaste, typedLevel, withCleared, withPasted, withSplit, type BisPrefs } from './bisPrefs'
 import { loadoutTotals, ownedCopies, totalsRows } from './bisText'
+import { useExcludedItems } from './excludedItems'
 import { collectionOnlyKeys } from './gearOwnership'
 import { useEraHidden, useGearClasses, useGearCompare, useGearIndex, useGearOwnership, useUpgradeState, type GearClasses, type GearCompareData } from './gearData'
 import { scaleAll } from './gearFilter'
@@ -85,15 +87,15 @@ function useWorn(compare: GearCompareData, state: ItemUpgradeState): { cells: Ma
 }
 
 /** The chips some item the player could wear states (the sheet's own row gate, `bisAdmits`): the rest are drawn faded. */
-function useStated(rows: readonly GearRow[], model: TierModel, classes: readonly ClassAbbr[], gate: { admit: (r: GearRow) => boolean; held: ReadonlyMap<string, number>; deity: string | null }): Set<TierChip> {
+function useStated(rows: readonly GearRow[], model: TierModel, classes: readonly ClassAbbr[], gate: { admit: (r: GearRow) => boolean; held: ReadonlyMap<string, number>; deity: string | null; excluded: ReadonlySet<string> }): Set<TierChip> {
   return useMemo(() => {
     const out = new Set<TierChip>()
     for (const row of rows) {
-      if (!bisAdmits(row, { classes, deity: gate.deity, admit: gate.admit, held: gate.held })) continue
+      if (!bisAdmits(row, { classes, deity: gate.deity, admit: gate.admit, held: gate.held, excluded: gate.excluded })) continue
       for (const [chip, v] of Object.entries(model.valuesOf(row))) if (v !== 0) out.add(chip as TierChip)
     }
     return out
-  }, [rows, model, classes, gate.deity, gate.admit, gate.held])
+  }, [rows, model, classes, gate.deity, gate.admit, gate.held, gate.excluded])
 }
 
 /** The wish list's door, the Gear table's way (`useGearWishes` in GearView.tsx). */
@@ -171,7 +173,7 @@ function ObtainableControls({ prefs, setPrefs, reach }: { prefs: BisPrefs; setPr
   )
 }
 
-function Controls({ prefs, setPrefs, classes, setup, reach, ambi }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; classes: GearClasses; setup: TierSetup; reach: ObtainableReach; ambi: { on: boolean; fromAas: boolean } }): JSX.Element {
+function Controls({ prefs, setPrefs, classes, setup, reach, ambi, children }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; classes: GearClasses; setup: TierSetup; reach: ObtainableReach; ambi: { on: boolean; fromAas: boolean }; children?: ReactNode }): JSX.Element {
   return (
     <Stack spacing={0.5}>
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }} useFlexGap data-testid="bis-controls">
@@ -205,6 +207,7 @@ function Controls({ prefs, setPrefs, classes, setup, reach, ambi }: { prefs: Bis
         <Chip size="small" label="Current era" title={`Only items in ${currentEraLabel()}`} data-testid="bis-era" color={prefs.era ? 'primary' : 'default'} variant={prefs.era ? 'filled' : 'outlined'} onClick={() => setPrefs({ ...prefs, era: !prefs.era })} />
         <EraWarning />
         <Chip size="small" label="Owned only" data-testid="bis-owned" color={prefs.owned ? 'primary' : 'default'} variant={prefs.owned ? 'filled' : 'outlined'} onClick={() => setPrefs({ ...prefs, owned: !prefs.owned })} />
+        {children}
       </Stack>
       {prefs.preset === 'classes' && prefs.list === null && (
         <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="bis-credit">
@@ -222,7 +225,7 @@ function Controls({ prefs, setPrefs, classes, setup, reach, ambi }: { prefs: Bis
  * same state (`scaleAll`, the Gear table's own scaling), so the cards, the hover and the totals compare
  * like with like. The model (units) stays measured at base, so the slider moves scores, not what S means.
  */
-function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, deity, model, state, statCaps }: { classes: readonly ClassAbbr[]; deity: string | null; model: TierModel; state: ItemUpgradeState; statCaps: StatCaps }) {
+function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, deity, model, state, statCaps, excluded }: { classes: readonly ClassAbbr[]; deity: string | null; excluded: ReadonlySet<string>; model: TierModel; state: ItemUpgradeState; statCaps: StatCaps }) {
   const { eraUnconfirmed } = useEraHidden()
   const ownership = useGearOwnership()
   const compare = useGearCompare(rows, ITEM_UPGRADE_BASE)
@@ -241,8 +244,8 @@ function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, deity
   const worn = useWorn(compare, state)
   const hasteRoom = itemHasteRoom(prefs.level, prefs.spellHaste)
   const built = useMemo(
-    () => buildBisSheet({ rows: scaled, setup, model, classes, deity, admit, owned: prefs.owned ? owned : undefined, held: owned, hasteRoom, statCaps }),
-    [scaled, setup, model, classes, deity, admit, owned, prefs.owned, hasteRoom, statCaps]
+    () => buildBisSheet({ rows: scaled, setup, model, classes, deity, admit, owned: prefs.owned ? owned : undefined, held: owned, excluded, hasteRoom, statCaps }),
+    [scaled, setup, model, classes, deity, admit, owned, prefs.owned, excluded, hasteRoom, statCaps]
   )
   const sheet = useMemo(() => alignPairsToWorn(built, (cell) => worn.cells.get(cell)?.row?.key), [built, worn])
   const totals = useMemo(() => totalsRows(sheet.totals, loadoutTotals(worn.rows, model, setup.split, itemHasteCap({ setup, hasteRoom })), setup, defaultChipCaps(statCaps)), [sheet, worn, model, setup, hasteRoom, statCaps])
@@ -261,13 +264,14 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
   const skills = useLoggedSkills()
   const model = useTierModel(rows, classes.classes, prefs.level, { ambidexterity: ambi.on, skills })
   const wishes = useBisWishes()
+  const excluded = useExcludedItems()
   // The attribute cap: hard 510, or the soft cap the log's reincarnations and the AA ranks give (owner, 2026-11-25).
   const statCap = useReincarnationCap()
   const statCaps = useMemo(() => attributeCaps(statCap), [statCap])
   // The character's deity gates the rows like the class picks (`bisAdmits`); null until `/outputfile achievements` states it.
   const deity = useDeity()
-  const { setup, owned, collected, admit, worn, sheet, totals, hasteRoom, obtainNote, reach } = useBisSheet(rows, prefs, { classes: classes.classes, deity, model, state: plus, statCaps })
-  const stated = useStated(rows, model, classes.classes, { admit, held: owned, deity })
+  const { setup, owned, collected, admit, worn, sheet, totals, hasteRoom, obtainNote, reach } = useBisSheet(rows, prefs, { classes: classes.classes, deity, model, state: plus, statCaps, excluded: excluded.keys })
+  const stated = useStated(rows, model, classes.classes, { admit, held: owned, deity, excluded: excluded.keys })
   const lane = (chip: TierChip, tier: TierSetup['board'][TierChip]): void => setPrefs({ ...prefs, board: { ...setup.board, [chip]: tier } })
   const cap = (chip: TierChip, value: number | undefined): void => {
     const caps: Partial<Record<TierChip, number>> = Object.fromEntries(Object.entries(prefs.caps).filter(([k]) => k !== chip))
@@ -281,7 +285,9 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
   return (
     <Box data-testid="bis-view" sx={{ display: 'flex', flexDirection: 'column', gap: 1, height: '100%', minHeight: 0, overflow: 'auto', pr: 0.5 }}>
       <OutputKindLine kind="inventory" quiet testId="bis-dump-line" />
-      <Controls prefs={prefs} setPrefs={setPrefs} classes={classes} setup={setup} reach={reach} ambi={ambi} />
+      <Controls prefs={prefs} setPrefs={setPrefs} classes={classes} setup={setup} reach={reach} ambi={ambi}>
+        <ExcludedChip rows={rows} excluded={excluded} onOpenLoot={onOpenLoot} />
+      </Controls>
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }} useFlexGap>
         <UpgradeSlider state={upgrade.state} onChange={upgrade.set} testId="bis" />
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>Every item, worn ones too, is scored at this tier, so the comparison is like for like.</Typography>
@@ -307,7 +313,7 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
           <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="bis-summary">
             {`${String(sheet.filled)} of ${String(sheet.cells.length)} slots filled · board total ${sheet.total.toFixed(1)} · ${String(activeChips(setup.split).filter((c) => setup.board[c] !== 'Off').length)} stats count`}
           </Typography>
-          <BisCells sheet={sheet} worn={worn.cells} model={model} setup={setup} classes={classes.classes} owned={owned} collected={collected} wishes={wishes} plus={plus.full} hasteRoom={hasteRoom} level={prefs.level} obtainNote={obtainNote} onOpenLoot={onOpenLoot} />
+          <BisCells sheet={sheet} worn={worn.cells} model={model} setup={setup} classes={classes.classes} owned={owned} collected={collected} wishes={wishes} excluded={excluded} plus={plus.full} hasteRoom={hasteRoom} level={prefs.level} obtainNote={obtainNote} onOpenLoot={onOpenLoot} />
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
             Hover a slot to compare its best item with what you wear and see where it drops; click it for the next five. An amber card means the best item is not what you wear. Haste does not stack: a slot is credited only for haste above what your other slots give. Weapon ratios count only in Primary, Secondary and Range, never in an Any slot; Primary and a two-hander add the damage bonus, Secondary counts by your dual wield chance (eqlwiki's Dual Wield model). A Lore item is placed once; any other item may fill both rings, both ears, both wrists.
           </Typography>
