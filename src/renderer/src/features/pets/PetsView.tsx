@@ -1,6 +1,6 @@
 // pets/PetsView.tsx: the Pets tab, headed "Pet Den" (owner, 2026-12-04): your pets and what they
 // wear, the best gear for them from your own storage, everything in storage they can wear, and
-// the pet wishlist. One search box and slot filter serve the storage table and the wishlist.
+// the pet wishlist. A Best in slot section ranks every item in the game for them. One search box and slot filter serve the storage table and the wishlist.
 // Plan: docs/community/plans/2026-12-04-pets-tab.md. Fork issue #18.
 
 import { memo, useCallback, useMemo, useState, type JSX, type ReactNode } from 'react'
@@ -19,6 +19,7 @@ import { PetsStorage } from './PetsStorage'
 import { PetsWish } from './PetsWish'
 import { PetsFacts } from './PetsFacts'
 import { PetExaltations } from './PetExaltations'
+import { PetsBis } from './PetsBis'
 import { PetsOpenExaltContext } from './PetExaltationsProcs'
 import { useRawPref } from '../combat/useCombatPrefs'
 import { usePets, type PetsData } from './usePets'
@@ -64,8 +65,8 @@ function SearchBar({ f, setF }: { f: PetsFilter; setF: (f: PetsFilter) => void }
   )
 }
 
-type Section = 'gear' | 'facts' | 'exalt'
-const SECTIONS: readonly [Section, string][] = [['gear', 'Gear'], ['facts', 'Pet facts'], ['exalt', 'Exaltations']]
+type Section = 'gear' | 'bis' | 'facts' | 'exalt'
+const SECTIONS: readonly [Section, string][] = [['gear', 'Gear'], ['bis', 'Best in slot'], ['facts', 'Pet facts'], ['exalt', 'Exaltations']]
 
 /** A setter that writes one value to a pref, the same function every render. */
 function useRawSetter(key: string, value: string): () => void {
@@ -76,7 +77,7 @@ function useRawSetter(key: string, value: string): () => void {
 /** The section in view, remembered; anything unknown reads as Gear. */
 function useSection(): [Section, (s: Section) => void] {
   const [raw, setRaw] = useRawPref('eq.pets.section')
-  const s: Section = raw === 'facts' || raw === 'exalt' ? raw : 'gear'
+  const s: Section = raw === 'bis' || raw === 'facts' || raw === 'exalt' ? raw : 'gear'
   return [s, (v) => setRaw(v)]
 }
 
@@ -113,6 +114,7 @@ const GearSection = memo(function GearSection({ d, filter, setFilter, openExalt 
     </>
   )
 })
+const BisSection = memo(PetsBis)
 const FactsSection = memo(PetsFacts)
 const ExaltSection = memo(PetExaltations)
 
@@ -148,6 +150,9 @@ export default function PetsView({ routing }: { routing?: AppRouting }): JSX.Ele
         </Tabs>
         <Kept on={section === 'gear'}>
           <GearSection d={d} filter={filter} setFilter={setFilter} openExalt={toExalt} />
+        </Kept>
+        <Kept on={section === 'bis'}>
+          <BisSection d={d} on={section === 'bis'} onOpenGear={toGear} />
         </Kept>
         <Kept on={section === 'facts'}>
           <FactsSection d={d} />

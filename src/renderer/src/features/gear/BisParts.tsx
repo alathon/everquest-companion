@@ -1,0 +1,276 @@
+// gear/BisParts.tsx — THE PIECES OF A BEST IN SLOT SHEET, shared by the Gear tab's (BisCells.tsx,
+// BisCompare.tsx) and the Pet Den's (pets/PetsBis.tsx; Malkil, 2026-12-12: "structured similar to the
+// Gear BiS tab"): the card and its amber border, the item line with its wish list and exclude buttons,
+// the tags, the next-best rows, and the hover's lines and compare table. What an item is worth and what
+// the words say is each sheet's own.
+
+import { useEffect, useState, type JSX, type MouseEvent, type ReactNode } from 'react'
+import { Box, Chip, IconButton, Link, Stack, Tooltip, Typography } from '@mui/material'
+import AddIcon from '@mui/icons-material/Add'
+import CheckIcon from '@mui/icons-material/Check'
+import { currentEraLabel } from '@shared/eraScope'
+import { goodBadTint } from '@shared/goodBad'
+import { actionSentence, type OwnedNote } from '@shared/owned'
+import type { GearRow } from '@shared/planner/gear'
+import { EraWarning } from '../../components/EraWarning'
+import { ItemIcon } from '../../lib/ItemIcon'
+import { CARD_TIP_SX } from '../../lib/Tooltip'
+import { ExcludeButton } from './BisExcluded'
+import type { ExcludedItems } from './excludedItems'
+import type { BisWishes } from './useBisWishes'
+
+/** The hover's own surface: SOLID, not the theme's paper (the owner's screenshot showed the cards behind bleeding through). */
+const TIP_SLOT = { tooltip: { sx: { ...CARD_TIP_SX, maxWidth: 400 } } }
+
+export interface CardTag {
+  label: string
+  color: 'warning' | 'success' | 'info' | 'error' | 'default'
+  title?: string
+}
+
+/** The owned tag: "owned", or its place's own words ("in collection") with the take-out sentence (shared/owned.ts). */
+export function ownedTag(note: OwnedNote | null, where?: string): CardTag {
+  return note === null ? { label: 'owned', color: 'success', ...(where ? { title: where } : {}) } : { label: note.source.toLowerCase(), color: 'success', title: `${actionSentence(note)}. ${note.why}` }
+}
+
+export function CardTags({ tags }: { tags: readonly CardTag[] }): JSX.Element | null {
+  if (tags.length === 0) return null
+  return (
+    <Stack direction="row" spacing={0.5} sx={{ flexWrap: 'wrap' }} useFlexGap>
+      {tags.map((t) => (
+        <Chip key={t.label} size="small" variant="outlined" color={t.color} label={t.label} title={t.title} sx={{ height: 18, fontSize: 11 }} />
+      ))}
+    </Stack>
+  )
+}
+
+/** The "Current era" switch: only items the app can place in the era count. */
+export function EraChip({ on, onToggle }: { on: boolean; onToggle: () => void }): JSX.Element {
+  return (
+    <>
+      <Chip size="small" label="Current era" title={`Only items in ${currentEraLabel()}`} data-testid="bis-era" color={on ? 'primary' : 'default'} variant={on ? 'filled' : 'outlined'} onClick={onToggle} />
+      <EraWarning />
+    </>
+  )
+}
+
+/** What every item on a sheet can do: open, go on the wish list, be excluded. */
+export interface ItemDoors {
+  wishes: BisWishes
+  /** the items taken off the sheet, and the button that takes one off */
+  excluded: ExcludedItems
+  onOpenLoot?: (item: string) => void
+}
+
+/** The "+" (owner: *"Button with a + that on hover says "add to wishlist""*); a tick once it is on the list, which takes it off again. */
+function WishButton({ row, wishes }: { row: GearRow; wishes: BisWishes }): JSX.Element | null {
+  const { onToggle } = wishes
+  if (onToggle === undefined) return null
+  const wished = wishes.wished.has(row.key)
+  return (
+    <Tooltip title={wished ? 'On your wish list (click to take it off)' : 'Add to wishlist'}>
+      <IconButton
+        size="small"
+        data-testid="bis-wish"
+        aria-label={wished ? 'Remove from wish list' : 'Add to wishlist'}
+        onClick={(e: MouseEvent) => {
+          e.stopPropagation()
+          onToggle(row, wished)
+        }}
+        sx={{ p: 0.25, color: wished ? 'success.main' : 'text.secondary' }}
+      >
+        {wished ? <CheckIcon sx={{ fontSize: 16 }} /> : <AddIcon sx={{ fontSize: 16 }} />}
+      </IconButton>
+    </Tooltip>
+  )
+}
+
+/** A card's item: its icon, its name (the link), its two buttons. */
+export function ItemLine({ row, doors }: { row: GearRow; doors: ItemDoors }): JSX.Element {
+  return (
+    <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', minWidth: 0 }}>
+      <ItemIcon name={row.name} />
+      {/* ONLY THE NAME IS THE LINK (owner: *"if i'm clikcing to the RIGHT of the text for the item name, don't make
+          that a hyperlink"*): the box takes the row's width, the link only its text, so a click beside the
+          name falls through to the card and opens the next five. */}
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Link component="button" variant="body2" underline="hover" data-testid="bis-cell-item" onClick={(e: MouseEvent) => { e.stopPropagation(); doors.onOpenLoot?.(row.name) }} sx={{ fontWeight: 600, textAlign: 'left', overflowWrap: 'anywhere', maxWidth: '100%' }}>
+          {row.name}
+        </Link>
+      </Box>
+      <WishButton row={row} wishes={doors.wishes} />
+      <ExcludeButton row={row} excluded={doors.excluded} />
+    </Stack>
+  )
+}
+
+/**
+ * The next five. `onInner` tells the card to hold its own hover back while one of the rows' is up.
+ */
+export function NextBestList({ label = 'Next best', empty, onInner, children }: { label?: string; empty: boolean; onInner: (on: boolean) => void; children: ReactNode }): JSX.Element {
+  return (
+    <Stack sx={{ borderTop: 1, borderColor: 'divider', pt: 0.5 }} spacing={0.25} data-testid="bis-cell-next" onMouseEnter={() => onInner(true)} onMouseLeave={() => onInner(false)}>
+      <Typography variant="overline" sx={{ color: 'text.secondary' }}>{label}</Typography>
+      {empty && <Typography variant="caption" sx={{ color: 'text.secondary' }}>None.</Typography>}
+      {children}
+    </Stack>
+  )
+}
+
+/**
+ * One next-best item; the one worn in this cell is highlighted (owner: *"it needs to indicate that row is
+ * worn"*). Each row has its own hover comparing IT with what is worn (owner: *"when i hover over a next
+ * best, can we compare that hovred next best item to what i'm wearing?"*). `mark` is the word a worn row
+ * carries, `notes` what stands between the name and the score.
+ */
+export function NextBestRow({ row, mark, score, compare, notes, doors }: { row: GearRow; mark?: string; score: number; compare: JSX.Element; notes?: ReactNode; doors: ItemDoors }): JSX.Element {
+  const on = mark !== undefined
+  return (
+    <Tooltip placement="right-start" enterDelay={250} enterNextDelay={100} title={compare} slotProps={TIP_SLOT}>
+      <Stack
+        direction="row"
+        spacing={0.75}
+        data-testid="bis-next-row"
+        data-worn={on ? 'true' : undefined}
+        sx={{ alignItems: 'center', px: 0.5, mx: -0.5, borderRadius: 0.5, bgcolor: on ? goodBadTint('good', 'rgb(102, 187, 106)', 18) : undefined, outline: on ? '1px solid' : 'none', outlineColor: 'success.main' }}
+      >
+        <ItemIcon name={row.name} />
+        <Typography variant="caption" sx={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
+          {row.name}
+          {on && <Box component="span" sx={{ ml: 0.5, color: 'success.main', fontWeight: 700 }}>{mark}</Box>}
+        </Typography>
+        {notes}
+        <Typography variant="caption" sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>{score.toFixed(1)}</Typography>
+        <WishButton row={row} wishes={doors.wishes} />
+        <ExcludeButton row={row} excluded={doors.excluded} />
+      </Stack>
+    </Tooltip>
+  )
+}
+
+/** A slot with a suggested change is tinted as well as bordered, so the suggestions stand out in a row of cards (owner: *"can we change the background slightly too not just the border? this way the recomendations POP"*). */
+function cardBorder(open: boolean, differs: boolean): { border: number; borderColor: string; p: string | number; bgcolor: string } {
+  return { border: differs ? 2 : 1, borderColor: open ? 'primary.main' : differs ? 'warning.main' : 'divider', p: differs ? '7px' : 1, bgcolor: differs ? 'rgba(255, 167, 38, 0.13)' : 'background.paper' }
+}
+
+export interface SheetCardProps {
+  /** the cell's id, for the specs */
+  cell: string
+  label: string
+  score?: number
+  /** THE DIFFERENCE BORDER (owner: *"do some sort of border if there is a suggested difference for the slot"*) */
+  differs: boolean
+  /** something is worn in the cell */
+  worn: boolean
+  open: boolean
+  onToggle: () => void
+  /** the hover: the item against what is worn */
+  compare: JSX.Element
+  /** the next five, drawn while the card is open */
+  next: (onInner: (on: boolean) => void) => JSX.Element
+  children: ReactNode
+}
+
+/** One card: its label and score, the item, the hover, and the next five on a click. */
+export function SheetCard({ cell, label, score, differs, worn, open, onToggle, compare, next, children }: SheetCardProps): JSX.Element {
+  const [tip, setTip] = useState(false)
+  const [inner, setInner] = useState(false)
+  // A list closed under the pointer never sends its mouse-leave; the card's hover must come back.
+  useEffect(() => {
+    if (!open) setInner(false)
+  }, [open])
+  return (
+    <Tooltip placement="right-start" enterDelay={350} enterNextDelay={200} open={tip && !inner} onOpen={() => setTip(true)} onClose={() => setTip(false)} title={compare} slotProps={TIP_SLOT}>
+      <Box
+        data-testid="bis-cell"
+        data-cell={cell}
+        data-differs={differs ? 'true' : undefined}
+        data-worn={worn ? 'true' : undefined}
+        onClick={onToggle}
+        sx={{
+          ...cardBorder(open, differs),
+          borderRadius: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 0.25,
+          minWidth: 0,
+          cursor: 'pointer'
+        }}
+      >
+        <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
+          <Typography variant="overline" sx={{ color: 'text.secondary', lineHeight: 1.4 }}>{label}</Typography>
+          {score !== undefined && <Typography variant="caption" sx={{ color: 'primary.main', fontVariantNumeric: 'tabular-nums' }}>{score.toFixed(1)}</Typography>}
+        </Stack>
+        {children}
+        {open && next(setInner)}
+      </Box>
+    </Tooltip>
+  )
+}
+
+/** The cards' grid, one card open at a time. */
+export function SheetGrid<T>({ cards, keyOf, card }: { cards: readonly T[]; keyOf: (c: T) => string; card: (c: T, open: boolean, onToggle: () => void) => JSX.Element }): JSX.Element {
+  const [open, setOpen] = useState<string | null>(null)
+  return (
+    <Box data-testid="bis-cells" sx={{ display: 'grid', gap: 1, gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
+      {cards.map((c) => card(c, open === keyOf(c), () => setOpen(open === keyOf(c) ? null : keyOf(c))))}
+    </Box>
+  )
+}
+
+// ---- the hover --------------------------------------------------------------------------------
+
+/** An item in the hover: what it is to the card, its name, its score. */
+export function CompareLine({ label, name, score }: { label: string; name: string; score?: number }): JSX.Element {
+  return (
+    <Stack direction="row" spacing={1} sx={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
+      <Typography variant="caption" sx={{ minWidth: 0 }}>
+        <Box component="span" sx={{ color: 'text.secondary' }}>{label} </Box>
+        <Box component="span" sx={{ fontWeight: 600 }}>{name}</Box>
+      </Typography>
+      {score !== undefined && <Typography variant="caption" sx={{ color: 'primary.main', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{score.toFixed(1)}</Typography>}
+    </Stack>
+  )
+}
+
+/** One stat of the compare table (bisText `CompareRow` is one). */
+export interface StatPair {
+  chip: string
+  label: string
+  best: string
+  worn: string
+  ahead: 'best' | 'worn' | 'same'
+}
+
+export function CompareTable({ rows, head, against = 'Worn' }: { rows: readonly StatPair[]; head: string; against?: string }): JSX.Element {
+  return (
+    <Box component="table" sx={{ borderCollapse: 'collapse', '& td, & th': { fontSize: 12, py: 0.125, px: 0.75, textAlign: 'right' }, '& th': { color: 'text.secondary', fontWeight: 500 }, '& .stat': { textAlign: 'left' } }}>
+      <thead>
+        <tr>
+          <th className="stat">Stat</th>
+          <th>{head}</th>
+          <th>{against}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.chip}>
+            <td className="stat">{r.label}</td>
+            <Box component="td" sx={{ color: r.ahead === 'best' ? 'success.main' : undefined }}>{r.best}</Box>
+            <Box component="td" sx={{ color: r.ahead === 'worn' ? 'warning.main' : undefined }}>{r.worn}</Box>
+          </tr>
+        ))}
+      </tbody>
+    </Box>
+  )
+}
+
+/** Where the item comes from, under the hover's table. */
+export function SourceLine({ text }: { text: string }): JSX.Element {
+  return (
+    <Typography variant="caption" sx={{ borderTop: 1, borderColor: 'divider', pt: 0.25 }}>
+      <Box component="span" sx={{ color: 'text.secondary' }}>Where to get it: </Box>
+      {text}
+    </Typography>
+  )
+}

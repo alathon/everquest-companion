@@ -162,7 +162,7 @@ test('the sweep: good / bad colours outside the tokens go through goodBadVar or 
     ['renderer/src/features/pets/PetsWish.tsx', /color: 'success\.main' \}\}>\{`\+/],
     ['renderer/src/features/gaps/PublishDialog.tsx', /add: \{ bgcolor: goodBadTint\('good', 'rgb\(76, 175, 80\)', 18\) \}, del: \{ bgcolor: \(t: Theme\) => alpha\(t\.palette\.error\.main, 0\.18\)/],
     ['renderer/src/features/gaps/QuestCopyDialog.tsx', /goodBadTint\('good', 'rgb\(76, 175, 80\)', 22\)/],
-    ['renderer/src/features/gear/BisCells.tsx', /goodBadTint\('good', 'rgb\(102, 187, 106\)', 18\)/],
+    ['renderer/src/features/gear/BisParts.tsx', /goodBadTint\('good', 'rgb\(102, 187, 106\)', 18\)/],
     ['renderer/src/features/character/SlotGrid.tsx', /bgcolor: \(t: Theme\) => alpha\(t\.palette\.error\.main, 0\.08\)/],
     ['renderer/src/features/maps/world/WorldZones.tsx', /stroke=\{ctx\.theme\.fit\[z\.level\.fit\]\}/],
     ['renderer/src/features/maps/world/WorldMapView.tsx', /worldTheme\(prefs\.style, useColorblind\(\)\)/],

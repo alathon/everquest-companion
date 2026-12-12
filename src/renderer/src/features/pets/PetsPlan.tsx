@@ -4,9 +4,8 @@
 // shared/pets/petProcWorth.ts, the same order as the Exaltations proc card).
 
 import { useMemo, type JSX } from 'react'
-import { Box, Checkbox, FormControlLabel, Paper, Stack, Switch, Table, TableBody, TableCell, TableHead, TableRow, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Box, Checkbox, FormControlLabel, Paper, Stack, Switch, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import { goodBadVar } from '@shared/goodBad'
-import type { PetMode } from '@shared/pets/petScore'
 import { placedOfPicks, planValue } from '@shared/pets/petPlan'
 import { planIsCurrent, planRows, procSwaps, takeOuts, type PlanRow, type ProcSwap } from '@shared/pets/petPlanView'
 import { placeText } from '@shared/pets/petPlan'
@@ -16,7 +15,7 @@ import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } fro
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { Tooltip } from '../../lib/Tooltip'
-import { CopyPlace, ItemCell, PetCheck } from './petsBits'
+import { CopyPlace, ItemCell, PetCheck, PetModeToggle, SCORE_TIP } from './petsBits'
 import { ExaltLink } from './PetExaltationsProcs'
 import { usePetProcScale, useProcWorth } from './PetExaltationsData'
 import { usePetPlan } from './usePetPlan'
@@ -26,11 +25,6 @@ type PlanCol = 'order' | 'slot' | 'item' | 'from' | 'score' | 'vs' | 'todo'
 const PLAN_SORT: ColumnSortSpec<PlanCol> = { keys: ['order', 'slot', 'item', 'from', 'score', 'vs', 'todo'], initial: null, natural: namesUpNumbersDown<PlanCol>(['slot', 'item', 'from', 'todo', 'order']) }
 const planValueOf = (r: PlanRow, k: PlanCol): SortValue =>
   k === 'order' ? r.order : k === 'slot' ? r.pick.slot : k === 'item' ? r.pick.cand.label : k === 'from' ? r.pick.cand.where : k === 'score' ? r.score : k === 'vs' ? r.vsNow : r.todo
-
-const SCORE_TIP: Record<PetMode, string> = {
-  damage: 'Damage per pet round over a bare pet: weapon ratio, haste, STR, ATK, DEX',
-  tank: 'Tank points: AC, HP, STA, AGI and resists'
-}
 
 function Big({ label, value, color, testid }: { label: string; value: string; color?: string; testid: string }): JSX.Element {
   return (
@@ -145,10 +139,7 @@ export function PetsPlan({ d }: { d: PetsData }): JSX.Element {
     <Paper variant="outlined" sx={{ p: 2 }} data-testid="pets-best">
       <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Best gear from your storage</Typography>
       <Stack direction="row" sx={{ gap: 2, alignItems: 'center', flexWrap: 'wrap', my: 1 }}>
-        <ToggleButtonGroup size="small" exclusive value={d.mode} onChange={(_, v: PetMode | null) => v && d.setMode(v)}>
-          <ToggleButton value="damage" data-testid="pets-mode-damage">Damage</ToggleButton>
-          <ToggleButton value="tank" data-testid="pets-mode-tank">Tank</ToggleButton>
-        </ToggleButtonGroup>
+        <PetModeToggle mode={d.mode} onMode={d.setMode} testId="pets-mode" />
         <FormControlLabel control={<Switch size="small" checked={d.includeWorn} onChange={(e) => d.setIncludeWorn(e.target.checked)} data-testid="pets-include-worn" />} label="Include what I wear" />
         <Tooltip title={MEASURED_DW_TIP}>
           <FormControlLabel control={<Checkbox size="small" checked={d.measuredDw} onChange={(e) => d.setMeasuredDw(e.target.checked)} data-testid="pets-measured-dw" />} label="Use measured off-hand swings instead" />

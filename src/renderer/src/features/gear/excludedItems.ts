@@ -4,13 +4,15 @@
 // (`GearRow.key`), in the shared per-character store (lib/characterMarks.ts). An excluded item is
 // dropped before the sheet scores (`bisSheet.bisAdmits`), worn and owned copies included; the Gear
 // table, the wish list and item lookup do not read this.
+// The Pet Den's sheet has a list of its own (`usePetExcludedItems`): an item bad for you may be right
+// for a pet.
 
-import { useSyncExternalStore } from 'react'
+import { useMemo, useSyncExternalStore } from 'react'
 import { createMarksStore, marksBlockedText } from '../../lib/characterMarks'
 
 export const EXCLUDED_KEY = 'eq.gear.bisExcluded.byCharacter'
 
-const store = createMarksStore({ key: EXCLUDED_KEY, storage: () => localStorage, bridge: () => window.eq })
+export const PET_EXCLUDED_KEY = 'eq.pets.bisExcluded.byCharacter'
 
 export interface ExcludedItems {
   /** the excluded item keys; stable identity until a toggle or a character switch, so a sound memo dependency */
@@ -19,9 +21,19 @@ export interface ExcludedItems {
   toggle: (key: string) => void
   /** why the buttons are greyed (no character yet, or still reading it); null when they work */
   blocked: string | null
+  /** the Exclude button's hover while it works */
+  tip: string
 }
 
-export function useExcludedItems(): ExcludedItems {
-  const snap = useSyncExternalStore(store.subscribe, store.snapshot)
-  return { keys: snap.keys, toggle: store.toggle, blocked: marksBlockedText(snap.status, 'Excluded items') }
+/** One sheet's list: its storage key, and whom it keeps the item from. */
+function excludedHook(key: string, whom: string): () => ExcludedItems {
+  const store = createMarksStore({ key, storage: () => localStorage, bridge: () => window.eq })
+  const tip = `Exclude item: never recommend it to ${whom}. The Excluded chip above puts it back.`
+  return function useExcluded(): ExcludedItems {
+    const snap = useSyncExternalStore(store.subscribe, store.snapshot)
+    return useMemo(() => ({ keys: snap.keys, toggle: store.toggle, blocked: marksBlockedText(snap.status, 'Excluded items'), tip }), [snap])
+  }
 }
+
+export const useExcludedItems = excludedHook(EXCLUDED_KEY, 'this character')
+export const usePetExcludedItems = excludedHook(PET_EXCLUDED_KEY, 'your pets')
