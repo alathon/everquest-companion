@@ -204,6 +204,8 @@ where one exists.
     too), one cell in the whole sheet; `CHIP_KEYS` order IS the text format: append, never insert.
   - TRAP: branch and bound over the cells blew a 400k-node budget (ANY cells double-count lore picks
     in the bound). The assignment (Hungarian) plus enumeration is exact and fast.
+  - The sheet's pieces (card, item line and buttons, tags, next-best rows, compare table, era chip) are
+    `gear/BisParts.tsx` and `useBisWishes.ts`, shared with the Pet Den's sheet (2026-12-12): change them there.
   - Excluded items (Malkil, 2026-12-12): `gear/excludedItems.ts`, `eq.gear.bisExcluded.byCharacter`, item keys per
     character + server; gated first in `bisAdmits` (`BisOptions.excluded`), so a held or worn copy does not bring one back.
     The store is the shared `lib/characterMarks.ts` (also the Factions don't-care marks): a new per-character set of
@@ -8964,6 +8966,26 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
 - **The pet wishlist** (`shared/pets/petWish.ts`) scores each gear-index row at +0 the same way as the
   plan and lists only gains over the best owned copy for the same wear slot; era-gated with the Gear
   tab's `eraHidden`; Add goes to the app's own Wish list (`useWishlist`, `wishFromGear`).
+- **Best in slot section** (Malkil, 2026-12-12, branch `pets-bis-1212`; requirements/pets.md): one card per
+  pet slot, the best set from every gear index row the pets can use. `shared/pets/petSheet.ts` gates
+  (`bisAdmits` with no classes and no deity, then `petUse`), scales everything to the slider's tier, the
+  pet's gear too, and builds the cards (`planRows`, `PlanRow.was` = the item replaced); `petBestSet.ts`
+  picks the set; `features/pets/PetsBis.tsx` draws it with the Gear sheet's pieces.
+  - The prefilter loses nothing (`rankSlots`): every score only rises with ratio, damage percent, haste,
+    backstab or tank points, so an item that N others of its wear slot match or beat in every number is
+    never needed for N pet slots. About 3,000 usable items become 200 to 400.
+  - The search is exact, not Best gear's climb. The climb moves one or two items at a time, and on the whole
+    catalogue at 12 pet slots it stopped up to 1 point short (0.3%) when the haste had to move to another
+    wear slot. `bestPetSet`: each item that could bring the haste, the best damage percents beside it
+    (`fillFor`, which moves an item between its wear slots to make room: 21 items fit two), under every pair of
+    hands. `petSheet.test.mts` checks it against every set by brute force. Best gear was left as it is.
+  - A Lore item has one copy in the pool, any other that fits two places two (`#1`, `#2`); the pet's copies
+    come first, then yours, so equal scores keep what is at hand.
+  - Time: first opening 72 ms to the cards, a switch back 16 ms (`petsSwitchProbe.mts`, the owner's export,
+    355 storage rows); the sheet alone 30 to 70 ms in node, 5 or 12 slots.
+  - The section draws before it searches (`useDeferredValue` from null) and keeps its old data while hidden
+    (`useWhileShown`), so a Damage / Tank click on Gear does not pay for it.
+  - Excluded items: `usePetExcludedItems`, `eq.pets.bisExcluded.byCharacter`, apart from the Gear sheet's.
 - **Pet names** come from the combat snapshot's `ownPets` (engine `combat/ownpets.rs`: the world
   model's live claimed pets, summoned or charmed; absent when none). The Pets tab reads one snapshot
   when it opens, when a new check lands and on window focus; it never polls the meter. A pet is named

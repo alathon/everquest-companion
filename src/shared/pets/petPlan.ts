@@ -246,7 +246,8 @@ const MIN_SWAP_SHARE = 0.01
 /** Lore Equipped: the pet wears one copy at most (patch 2026-09-15, "pets respect Lore Equipped"). */
 const loreEquipped = (row: GearRow): boolean => row.flags.some((f) => f.toLowerCase() === 'lore equipped')
 
-function canPlace(picks: readonly PetPick[], cand: PetCandidate, slot: EquipSlot): boolean {
+/** May `cand` join `picks` in this wear slot: one a pet uses, free, no second copy of a Lore Equipped item, the hands not blocked. */
+export function canPlace(picks: readonly PetPick[], cand: PetCandidate, slot: EquipSlot): boolean {
   if (NO_PET_SLOTS.has(slot)) return false
   const placed = placedOfPicks(picks)
   if (!slotFree(slot, placed)) return false

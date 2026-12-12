@@ -1,0 +1,234 @@
+// pets/PetsBis.tsx: the Pet Den's Best in slot section (Malkil, 2026-12-12: "Include a BiS tab as
+// well, structured similar to the Gear BiS tab"): one card per pet slot with the best set from every
+// item in the game the pets can use, by the Pet Den's own Damage / Tank scores (shared/pets/petSheet.ts).
+// The cards, buttons and hover are the Gear sheet's (gear/BisParts.tsx); the excluded items are the
+// pets' own list, since an item bad for you may be right for a pet.
+//
+// IT SEARCHES ALL THE GAME'S ITEMS, so it is worked out when the section is first opened, after the
+// section has drawn (the deferred value starts empty), and while another section shows it keeps the
+// data it had: a Damage / Tank click on the Gear section does not pay for a sheet nobody sees.
+
+import { memo, useContext, useDeferredValue, useState, type JSX } from 'react'
+import { Box, CircularProgress, Paper, Stack, Typography } from '@mui/material'
+import { petSlotCount } from '@shared/pets/petFacts'
+import { petNotes, petUse } from '@shared/pets/petPlan'
+import type { ItemUpgradeState } from '@shared/itemUpgrade'
+import type { PetSheetCard, PetSheetItem, PetSheetWorn } from '@shared/pets/petSheet'
+import type { PetMode } from '@shared/pets/petScore'
+import { isLoreRow } from '@shared/planner/bisSheet'
+import type { EquipSlot } from '@shared/planner/types'
+import { CellLink } from '../../lib/CellLink'
+import { useBoolPref } from '../combat/useCombatPrefs'
+import { CardTags, CompareLine, CompareTable, EraChip, ItemLine, NextBestList, NextBestRow, ownedTag, SheetCard, SheetGrid, SourceLine, type CardTag, type ItemDoors } from '../gear/BisParts'
+import { ExcludedChip } from '../gear/BisExcluded'
+import { hasteNote, sourceText } from '../gear/bisText'
+import { usePetExcludedItems } from '../gear/excludedItems'
+import { useGearIndex, useUpgradeState } from '../gear/gearData'
+import UpgradeSlider from '../gear/UpgradeSlider'
+import { useBisWishes } from '../gear/useBisWishes'
+import { petStatPairs, petStats, petStatText } from './petBisText'
+import { NOTE_COLOR, PetCheck, PetModeToggle, PetsNavContext, SCORE_TIP } from './petsBits'
+import { usePetSheet } from './usePetSheet'
+import type { PetsData } from './usePets'
+
+/** What a card reads beside its own item. */
+interface CardContext {
+  d: PetsData
+  doors: ItemDoors
+  /** the tier both sides are scored at */
+  plus: number
+}
+
+/** Why an item's haste counts less than it states in this set; Tank counts no haste at all. */
+function hasteWords(item: PetSheetItem, mode: PetMode): string | undefined {
+  const haste = item.cand.row.stats.HASTE
+  return mode === 'tank' ? undefined : hasteNote(haste, Math.max(0, (haste ?? 0) - item.otherHaste), item.otherHaste)
+}
+
+/** On your pet, owned (with its place in the hover), Lore, and the pets' own notes: your class, deity, you wear it. */
+function tagsOf({ cand, owned }: PetSheetItem, d: PetsData): CardTag[] {
+  const tags: CardTag[] = []
+  if (cand.onPet) tags.push({ label: 'on pet', color: 'success' })
+  if (owned) tags.push(ownedTag(cand.note ?? null, cand.where))
+  if (isLoreRow(cand.row)) tags.push({ label: 'Lore', color: 'warning' })
+  for (const n of petNotes(cand, petUse(cand.row, d.setup.rule))) tags.push({ label: n.text, color: NOTE_COLOR[n.kind], title: n.tip })
+  return tags
+}
+
+/** What the pet wears there, in the hover. */
+function WornLines({ worn, same, known }: { worn: PetSheetWorn | undefined; same: boolean; known: boolean }): JSX.Element {
+  if (same) return <Typography variant="caption" sx={{ color: 'success.main' }}>Your pet already wears this.</Typography>
+  if (!known) return <Typography variant="caption" sx={{ color: 'text.secondary' }}>What your pet wears is not read yet.</Typography>
+  if (worn === undefined) return <Typography variant="caption" sx={{ color: 'text.secondary' }}>Your pet wears nothing here.</Typography>
+  return (
+    <>
+      <CompareLine label="On pet:" name={worn.label} score={worn.item?.score} />
+      {worn.item === undefined && <Typography variant="caption" sx={{ color: 'text.secondary' }}>Your pet gets nothing from it: its classes do not fit, or the item data does not know it.</Typography>}
+    </>
+  )
+}
+
+/** The hover: an item against what the pet wears there, both at the slider's tier, and where it drops. */
+function PetCompare({ item, slot, worn, label, at }: { item: PetSheetItem; slot: EquipSlot; worn: PetSheetWorn | undefined; label: string; at: CardContext }): JSX.Element {
+  const { mode, setup, gear } = at.d
+  const same = item.cand.onPet || worn?.item?.cand.row.key === item.cand.row.key
+  const stats = petStats(item.cand.row, slot, mode, setup.ctx)
+  const pairs = petStatPairs(stats, worn?.item === undefined ? [] : petStats(worn.item.cand.row, slot, mode, setup.ctx))
+  const haste = hasteWords(item, mode)
+  return (
+    <Stack spacing={0.5} sx={{ p: 0.5, minWidth: 260, maxWidth: 380 }} data-testid="bis-compare">
+      <CompareLine label={`${label}:`} name={item.cand.row.name} score={item.score} />
+      <WornLines worn={worn} same={same} known={gear !== null} />
+      {!same && pairs.length > 0 && <CompareTable rows={pairs} head={label} against="On pet" />}
+      {haste !== undefined && <Typography variant="caption" sx={{ color: 'text.secondary' }}>{haste}</Typography>}
+      {item.owned && <Typography variant="caption" sx={{ color: 'success.main' }}>{`You have one: ${item.cand.where}`}</Typography>}
+      <SourceLine text={sourceText(item.cand.row)} />
+      <Typography variant="caption" sx={{ color: 'text.disabled' }}>{`Scored at +${String(at.plus)} (the slider).`}</Typography>
+    </Stack>
+  )
+}
+
+/** The next five for the same wear slot; the one the pet wears is marked. */
+function PetNextBest({ card, slot, at, onInner }: { card: PetSheetCard; slot: EquipSlot; at: CardContext; onInner: (on: boolean) => void }): JSX.Element {
+  const wornKey = card.worn?.item?.cand.row.key
+  return (
+    <NextBestList label={`Next best, ${slot}`} empty={card.next.length === 0} onInner={onInner}>
+      {card.next.map((n) => (
+        <NextBestRow
+          key={n.cand.id}
+          row={n.cand.row}
+          mark={n.cand.row.key === wornKey ? 'on pet' : undefined}
+          score={n.score}
+          doors={at.doors}
+          compare={<PetCompare item={n} slot={slot} worn={card.worn} label="Next best" at={at} />}
+          notes={n.owned && <Typography variant="caption" sx={{ color: 'success.main' }}>owned</Typography>}
+        />
+      ))}
+    </NextBestList>
+  )
+}
+
+const NOTHING_MORE: Readonly<Record<PetMode, string>> = { damage: 'Nothing more adds damage.', tank: 'Nothing more adds tank points.' }
+
+function PetCardBody({ item, slot, at }: { item: PetSheetItem; slot: EquipSlot; at: CardContext }): JSX.Element {
+  const { mode, setup } = at.d
+  const haste = hasteWords(item, mode)
+  return (
+    <>
+      <ItemLine row={item.cand.row} doors={at.doors} />
+      <CardTags tags={tagsOf(item, at.d)} />
+      <Typography variant="caption" sx={{ color: 'text.secondary' }}>{petStats(item.cand.row, slot, mode, setup.ctx).map((s) => `${s.label} ${petStatText(s)}`).join('  ·  ')}</Typography>
+      {haste !== undefined && <Typography variant="caption" sx={{ color: 'text.disabled' }}>{haste}</Typography>}
+    </>
+  )
+}
+
+/** One pet slot: its item, or that nothing more helps. Amber when the pet's check is read and it does not wear the item. */
+function PetCard({ card, at, open, onToggle }: { card: PetSheetCard; at: CardContext; open: boolean; onToggle: () => void }): JSX.Element {
+  const { order, slot, pick, worn } = card
+  if (slot === undefined || pick === undefined) {
+    return (
+      <Box data-testid="pets-bis-empty-slot" sx={{ border: 1, borderColor: 'divider', borderRadius: 1, p: 1 }}>
+        <Typography variant="overline" sx={{ color: 'text.secondary', lineHeight: 1.4 }}>{`Pet slot ${String(order)}`}</Typography>
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>{NOTHING_MORE[at.d.mode]}</Typography>
+      </Box>
+    )
+  }
+  return (
+    <SheetCard
+      cell={slot}
+      label={`Pet slot ${String(order)} · ${slot}`}
+      score={pick.score}
+      differs={at.d.gear !== null && !pick.cand.onPet}
+      worn={worn !== undefined}
+      open={open}
+      onToggle={onToggle}
+      compare={<PetCompare item={pick} slot={slot} worn={worn} label="Best" at={at} />}
+      next={(onInner) => <PetNextBest card={card} slot={slot} at={at} onInner={onInner} />}
+    >
+      <PetCardBody item={pick} slot={slot} at={at} />
+    </SheetCard>
+  )
+}
+
+/** The cards, worked out from the deferred data: the controls above answer at once and these follow. */
+const Sheet = memo(function Sheet({ d, tier, era, excluded, wishes, onOpenLoot }: { d: PetsData; tier: ItemUpgradeState; era: boolean } & ItemDoors): JSX.Element {
+  const { rows } = useGearIndex()
+  const state = useDeferredValue(tier)
+  const eraOnly = useDeferredValue(era)
+  const keys = useDeferredValue(excluded.keys)
+  const sheet = usePetSheet(d, rows, { state, eraOnly, excluded: keys })
+  const at: CardContext = { d, plus: state.full, doors: { wishes, excluded, onOpenLoot } }
+  const word = d.mode === 'tank' ? 'Tank' : 'Damage'
+  return (
+    <Stack spacing={1}>
+      <Typography variant="body2" title={SCORE_TIP[d.mode]} data-testid="pets-bis-summary">
+        <b>{`${word} ${String(Math.round(sheet.total))}`}</b>
+        {` with this set${d.gear === null ? '' : `, ${String(Math.round(sheet.now))} with your pet's gear at the same tier`}`}
+      </Typography>
+      <SheetGrid cards={sheet.cards} keyOf={(c) => String(c.order)} card={(card, open, onToggle) => <PetCard key={card.order} card={card} at={at} open={open} onToggle={onToggle} />} />
+      {sheet.leftOut.length > 0 && (
+        <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="pets-bis-left-out">{`On your pet now, not in this set: ${sheet.leftOut.join(', ')}.`}</Typography>
+      )}
+    </Stack>
+  )
+})
+
+/** The data as it last stood while the section was in view. */
+function useWhileShown(d: PetsData, on: boolean): PetsData {
+  const [shown, setShown] = useState(d)
+  if (on && shown !== d) setShown(d)
+  return on ? d : shown
+}
+
+/** Which pets the sheet is for, and its slot count; the picker is on the Gear section. */
+function ForPets({ d, onOpenGear }: { d: PetsData; onOpenGear: () => void }): JSX.Element {
+  return (
+    <Typography variant="caption" color="text.secondary" component="div">
+      {`For ${d.setup.pets.map((p) => p.family.name).join(', ') || 'any pet'}: the best ${String(petSlotCount(d.mine))} items in the game. `}
+      <CellLink text="Pick pets" onOpen={onOpenGear} />
+    </Typography>
+  )
+}
+
+export function PetsBis({ d: live, on, onOpenGear }: { d: PetsData; on: boolean; onOpenGear: () => void }): JSX.Element {
+  const d = useWhileShown(live, on)
+  // Empty on the first draw, so the section shows at once and the search follows.
+  const later = useDeferredValue<PetsData | null>(d, null)
+  const index = useGearIndex()
+  const upgrade = useUpgradeState()
+  const [eraOnly, setEraOnly] = useBoolPref('eq.pets.bisEra', true)
+  const wishes = useBisWishes()
+  const excluded = usePetExcludedItems()
+  const onOpenLoot = useContext(PetsNavContext).openLoot
+  return (
+    <Paper variant="outlined" sx={{ p: 2 }} data-testid="pets-bis">
+      <Stack direction="row" sx={{ gap: 1.5, alignItems: 'baseline', flexWrap: 'wrap' }}>
+        <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Best in slot</Typography>
+        <ForPets d={d} onOpenGear={onOpenGear} />
+      </Stack>
+      <Stack direction="row" sx={{ gap: 1, alignItems: 'center', flexWrap: 'wrap', my: 1 }} data-testid="pets-bis-controls">
+        <PetModeToggle mode={d.mode} onMode={d.setMode} testId="pets-bis-mode" />
+        <EraChip on={eraOnly} onToggle={() => setEraOnly(!eraOnly)} />
+        <ExcludedChip rows={index.rows} excluded={excluded} onOpenLoot={onOpenLoot} />
+        <UpgradeSlider state={upgrade.state} onChange={upgrade.set} testId="pets-bis" />
+        <Typography variant="caption" color="text.secondary">Every item, your pet&apos;s too, is scored at this tier.</Typography>
+      </Stack>
+      {d.gear === null && (
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }} data-testid="pets-bis-no-check">
+          No pet gear read yet, so nothing is compared. Summon your pet, then type <PetCheck />.
+        </Typography>
+      )}
+      {index.refused ? (
+        <Typography color="text.secondary">The item data could not be read, so nothing can be ranked.</Typography>
+      ) : later?.ready === true ? (
+        <Sheet d={later} tier={upgrade.state} era={eraOnly} excluded={excluded} wishes={wishes} onOpenLoot={onOpenLoot} />
+      ) : (
+        <CircularProgress size={18} data-testid="pets-bis-loading" />
+      )}
+      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1.5 }}>
+        Hover a card to compare it with what your pet wears and see where it drops. Click it for the next best for that slot. Amber: your pet does not wear it. Haste does not stack.
+      </Typography>
+    </Paper>
+  )
+}

@@ -2,8 +2,9 @@
 // Loot), a place you can copy, and the note chips.
 
 import { createContext, useContext, useEffect, useState, type JSX } from 'react'
-import { Box, Chip } from '@mui/material'
+import { Box, Chip, ToggleButton, ToggleButtonGroup } from '@mui/material'
 import { procLine, type PetCandidate, type PetNote } from '@shared/pets/petPlan'
+import type { PetMode } from '@shared/pets/petScore'
 import { procEmptied } from '@shared/pets/petSockets'
 import type { ZoneShort } from '@shared/maps'
 import type { EquipSlot } from '@shared/planner/types'
@@ -85,6 +86,22 @@ export function PetCheck(): JSX.Element {
   )
 }
 
+/** What each score counts. */
+export const SCORE_TIP: Record<PetMode, string> = {
+  damage: 'Damage per pet round over a bare pet: weapon ratio, haste, STR, ATK, DEX',
+  tank: 'Tank points: AC, HP, STA, AGI and resists'
+}
+
+/** Damage or Tank: one choice for the whole Pet Den (Best gear, the wishlist, the Best in slot sheet). */
+export function PetModeToggle({ mode, onMode, testId }: { mode: PetMode; onMode: (m: PetMode) => void; testId: string }): JSX.Element {
+  return (
+    <ToggleButtonGroup size="small" exclusive value={mode} onChange={(_, v: PetMode | null) => v && onMode(v)}>
+      <ToggleButton value="damage" data-testid={`${testId}-damage`}>Damage</ToggleButton>
+      <ToggleButton value="tank" data-testid={`${testId}-tank`}>Tank</ToggleButton>
+    </ToggleButtonGroup>
+  )
+}
+
 /** A place in words; a click copies "item - place". */
 export function CopyPlace({ label, where }: { label: string; where: string }): JSX.Element {
   const [done, setDone] = useState(false)
@@ -108,7 +125,7 @@ export function CopyPlace({ label, where }: { label: string; where: string }): J
   )
 }
 
-const NOTE_COLOR: Record<PetNote['kind'], 'error' | 'warning' | 'info' | 'success' | 'default'> = {
+export const NOTE_COLOR: Record<PetNote['kind'], 'error' | 'warning' | 'info' | 'success' | 'default'> = {
   unused: 'error',
   viaYou: 'info',
   worn: 'default',

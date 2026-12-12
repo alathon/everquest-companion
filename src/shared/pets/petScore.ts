@@ -82,6 +82,9 @@ const sumWeighted = (stats: GearStats, w: Partial<Record<GearStatKey, number>>):
   return s
 }
 
+/** The percent more damage an item's STR, ATK and DEX add. */
+export const damagePercent = (row: GearRow): number => sumWeighted(row.stats, PET_WEIGHTS.damagePct)
+
 /** A melee weapon's ratio, or 0 for a ranged weapon or a non-weapon. */
 export function meleeRatio(row: GearRow): number {
   if (isRangedWeapon(row.skill)) return 0
@@ -100,7 +103,7 @@ export function isTwoHand(row: GearRow): boolean {
  * +10 alone (the owner, 2026-12-05: "wouldn't giving my 2 wu fists be better??"). A cleave swings
  * the main hand only, so it does not multiply the off-hand hits.
  */
-function roundHit(set: readonly Placed[], ctx: PetScoreContext): number {
+export function roundHit(set: readonly Placed[], ctx: PetScoreContext): number {
   const main = set.find((p) => p.slot === 'PRIMARY')
   const r = main !== undefined ? meleeRatio(main.row) : 0
   const two = main !== undefined && isTwoHand(main.row)
@@ -123,15 +126,20 @@ export function bareRound(ctx: PetScoreContext): number {
   return ctx.baseHit * (1 + ctx.cleave)
 }
 
+/** Damage per main-hand round over the bare pet: the round's hits, raised by the set's STR, ATK and DEX percent and its highest haste. */
+export function damageOf(round: number, pct: number, haste: number, ctx: PetScoreContext): number {
+  return round * (1 + pct / 100) * (1 + haste / 100) - bareRound(ctx)
+}
+
 /** Damage per main-hand round the set adds over the bare pet. */
 export function damageValue(set: readonly Placed[], ctx: PetScoreContext): number {
   let pct = 0
   let haste = 0
   for (const p of set) {
-    pct += sumWeighted(p.row.stats, PET_WEIGHTS.damagePct)
+    pct += damagePercent(p.row)
     haste = Math.max(haste, p.row.stats.HASTE ?? 0)
   }
-  return roundHit(set, ctx) * (1 + pct / 100) * (1 + haste / 100) - bareRound(ctx)
+  return damageOf(roundHit(set, ctx), pct, haste, ctx)
 }
 
 export function tankValue(set: readonly Placed[]): number {

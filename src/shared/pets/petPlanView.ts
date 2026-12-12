@@ -18,6 +18,8 @@ export interface PlanRow {
   /** what the set gains over keeping the pet's current item in that slot; null for a Keep */
   vsNow: number | null
   todo: PetDo
+  /** the pet's item this one takes the place of in its wear slot (a Swap in) */
+  was?: PetWornRow
 }
 
 /** How the card scores: its mode, the pets' context, the class rule. */
@@ -44,7 +46,7 @@ export function planRows(picks: readonly PetPick[], worn: readonly PetWornRow[],
     if (pick.cand.onPet) return { order: i + 1, pick, score, vsNow: null, todo: 'Keep' as const }
     const cur = replacedIn(pick.slot, worn, rule, taken)
     const back = cur?.candidate && cur.slot ? [...without, { cand: cur.candidate, slot: cur.slot }] : without
-    return { order: i + 1, pick, score, vsNow: total - planValue(back, mode, ctx), todo: cur ? ('Swap in' as const) : ('Add' as const) }
+    return { order: i + 1, pick, score, vsNow: total - planValue(back, mode, ctx), todo: cur ? ('Swap in' as const) : ('Add' as const), ...(cur ? { was: cur } : {}) }
   })
 }
 

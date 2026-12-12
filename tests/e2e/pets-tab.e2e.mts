@@ -13,6 +13,10 @@
  *   - the gear index reaches the pet wishlist;
  *   - an out-link opens its tab (Pet buffs to Buffs) and the nav brings the Pet Den back;
  *   - the Pet facts section draws, and its level slider changes the pet spell;
+ *   - the Best in slot section (Malkil, 2026-12-12) draws one card per pet slot from the gear index,
+ *     amber where the pet wears something else, compares in the hover, lists the next five on a
+ *     click, adds to the Wish list, and takes an item off and puts it back; its exclusions are the
+ *     pets' own list (the Gear sheet's key stays unwritten);
  *   - the Exaltations section draws what the PET wears first (owner, 2026-12-06: it showed Best
  *     gear's picks), their sockets (the dump's socket rows reach it), Best gear's picks apart when
  *     there are any, the proc, to-go-get and worn cards (no "Tests to run": owner, 2026-12-05), and
@@ -166,6 +170,58 @@ async function stepWishAndLinks(p: Page): Promise<void> {
   check('Gear comes back', await appears(p, '[data-testid="pets-your"]', 10_000))
 }
 
+const BIS = '[data-testid="pets-bis"]'
+const BIS_CARD = `${BIS} [data-testid="bis-cell"]`
+const BIS_ITEM = `${BIS_CARD} [data-testid="bis-cell-item"]`
+
+async function stepBestInSlot(p: Page): Promise<void> {
+  const start = Date.now()
+  await p.click('[data-testid="pets-section-bis"]')
+  const cards = await settle(() => countOf(p, BIS_CARD), (c) => c > 0, { timeoutMs: 30_000 })
+  console.log(`pets best in slot: first cards after ${String(Date.now() - start)} ms`)
+  const slots = Number(/(\d+) items in the game/.exec(await cellText(p, BIS))?.[1] ?? 0)
+  const empty = await countOf(p, `${BIS} [data-testid="pets-bis-empty-slot"]`)
+  check('Best in slot draws one card per pet slot', cards > 0 && cards + empty === slots, `cards ${String(cards)}, empty ${String(empty)}, slots ${String(slots)}`)
+  check('a card whose item the pet does not wear is amber', (await countOf(p, `${BIS_CARD}[data-differs]`)) > 0)
+  const summary = await cellText(p, '[data-testid="pets-bis-summary"]')
+  check("the set's score stands beside the pet's gear's", /^(Damage|Tank) \d+ with this set, \d+ with your pet's gear/.test(summary), summary)
+  await p.hover(`${BIS_CARD} >> nth=0`, { position: { x: 12, y: 8 } })
+  const tip = await settle(() => cellText(p, '[data-testid="bis-compare"]'), (t) => t.includes('Where to get it'), { timeoutMs: 8_000 })
+  check('the hover compares with what the pet wears and says where it drops', tip.includes('Best:') && tip.includes('On pet') && tip.includes('Where to get it'), tip)
+  await shoot(p, 'pets-bis-hover')
+  await p.mouse.move(0, 0)
+  await p.click(`${BIS_CARD} >> nth=0`, { position: { x: 12, y: 8 } })
+  const next = await settle(() => countOf(p, `${BIS} [data-testid="bis-next-row"]`), (c) => c === 5, { timeoutMs: 8_000 })
+  check('a click lists the next five', next === 5, `rows ${String(next)}`)
+  await p.mouse.move(0, 0)
+  await shoot(p, 'pets-bis')
+  await p.click(`${BIS_CARD} >> nth=0`, { position: { x: 12, y: 8 } })
+  await p.click(`${BIS_CARD} [data-testid="bis-wish"] >> nth=0`)
+  check('the + puts the item on the Wish list', await appears(p, `${BIS} [data-testid="bis-wish"][aria-label="Remove from wish list"]`, 8_000))
+  await p.click(`${BIS_CARD} [data-testid="bis-wish"] >> nth=0`)
+  await stepBisExclude(p)
+  await p.click('[data-testid="pets-bis-mode-damage"]')
+  const damage = await settle(() => cellText(p, '[data-testid="pets-bis-summary"]'), (t) => t.startsWith('Damage'), { timeoutMs: 8_000 })
+  check('Damage ranks the cards again', damage.startsWith('Damage'), damage)
+  await shoot(p, 'pets-bis-damage')
+  await p.click('[data-testid="pets-bis-mode-tank"]')
+  await p.click('[data-testid="pets-section-gear"]')
+}
+
+async function stepBisExclude(p: Page): Promise<void> {
+  const first = await cellText(p, `${BIS_ITEM} >> nth=0`)
+  await p.click(`${BIS_CARD} [data-testid="bis-exclude"] >> nth=0`)
+  const then = await settle(() => cellText(p, `${BIS_ITEM} >> nth=0`), (t) => t !== '' && t !== first, { timeoutMs: 8_000 })
+  check('Exclude takes the item off and the next one takes its place', then !== first && then !== '', `${first} / ${then}`)
+  const stored = await p.evaluate(() => [localStorage.getItem('eq.pets.bisExcluded.byCharacter'), localStorage.getItem('eq.gear.bisExcluded.byCharacter')])
+  check("the pets' exclusions are their own list", (stored[0] ?? '').includes(first.toLowerCase()) && stored[1] === null, JSON.stringify(stored))
+  await p.click(`${BIS} [data-testid="bis-excluded"]`)
+  await p.click('[data-testid="bis-excluded-back"]')
+  const back = await settle(() => cellText(p, `${BIS_ITEM} >> nth=0`), (t) => t === first, { timeoutMs: 8_000 })
+  check('Put back returns it, and the Excluded chip goes', back === first && (await countOf(p, `${BIS} [data-testid="bis-excluded"]`)) === 0, back)
+  await p.keyboard.press('Escape')
+}
+
 async function stepExaltations(p: Page): Promise<void> {
   await p.click('[data-testid="pets-section-exalt"]')
   const rows = await settle(() => countOf(p, '[data-testid="pets-exalt-sockets"] [data-testid="pets-exalt-row"]'), (c) => c > 0, { timeoutMs: 15_000 })
@@ -285,6 +341,7 @@ async function main(): Promise<void> {
         await stepPlanAndPicker(page)
         await stepSurvivesReload(page)
         await stepWishAndLinks(page)
+        await stepBestInSlot(page)
         await stepExaltations(page)
         await stepPetSockets(page, log)
       }
