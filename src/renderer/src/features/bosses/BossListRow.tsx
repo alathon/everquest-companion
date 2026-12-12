@@ -18,14 +18,14 @@ import type { TargetStatus } from './bossStatus'
 import type { BossDensity } from './raidBoard'
 import { chipFacts, chipName, entryLabel, killCountText, killDateTitle, type ChipFacts, type EntryProps } from './bossCard'
 import { BossPortrait } from './BossPortrait'
-import { BossIcons, useBossVoidling, voidlingTitle } from './BossIcons'
+import { BossIcons, voidlingTitle } from './BossIcons'
 import { VoidlingGlyph } from '../../lib/VoidlingGlyph'
 import { useBossHover } from './BossInfo'
 import { HideTargetButton, TargetKilledBadge } from './cardCorners'
 import DifficultyLadder from './DifficultyLadder'
 import { voidlingShort } from './raidEras'
 import { levelClassText, notableDrops, questNeeds } from './raidIntel'
-import { useBossFacts, useIsWished, type BossView } from './useBossFacts'
+import type { BossReading, BossView } from './bossReadings'
 import { useRaidNote } from './useRaidNotes'
 import { formatDate } from '../../lib/formatDate'
 import { Tooltip } from '../../lib/Tooltip'
@@ -160,13 +160,12 @@ function DropChip({ item }: { item: string }): JSX.Element | null {
 }
 
 /** The tall sizes' second line: the voidling where the board knows it, then the drops worth a glance. */
-function SecondLine({ s, view, r }: { s: TargetStatus; view: BossView | null; r: RowSize }): JSX.Element | null {
-  const { v } = useBossVoidling(s.target)
-  const isWished = useIsWished()
+function SecondLine({ s, reading, r }: { s: TargetStatus; reading: BossReading; r: RowSize }): JSX.Element | null {
+  const { v, view } = reading
   // The SHOWN drops (bossDrops.ts), the panel's own list: a row never offers a drop the panel hides.
   const drops = useMemo(
-    () => (view ? notableDrops(view.drops.shown, { wished: isWished, quest: (item) => questNeeds(view.raid.byItem, item) }, r.drops) : []),
-    [view, isWished, r.drops]
+    () => (view ? notableDrops(view.drops.shown, { wished: (item) => view.facts.wished.includes(item), quest: (item) => questNeeds(view.raid.byItem, item) }, r.drops) : []),
+    [view, r.drops]
   )
   if (v === undefined && drops.length === 0) return null
   return (
@@ -302,21 +301,20 @@ function RowTail({ s, chip, tall, ladder, baseMark }: Pick<EntryProps, 's' | 'la
 }
 
 export function BossListRow(props: EntryProps): JSX.Element {
-  const { s, density, flash, lock, onOpen, hidden, onToggleHidden } = props
+  const { s, density, reading, flash, lock, onOpen, hidden, onToggleHidden } = props
   const r = ROW[density]
   const chip = chipFacts(s, lock)
-  const view = useBossFacts(s.target)
   const { hover, shown } = useBossHover(s.target.name, onOpen)
   const py = r.tall ? (r.portrait > 40 ? 0.9 : 0.6) : r.portrait > 0 ? 0.25 : 0
   return (
     <Box data-testid="boss-row" data-density={density} {...entryLabel(s.target.name)} onClick={onOpen} {...hover} sx={rowSx(chip, flash, hidden, { tall: r.tall, shown, py })}>
       <Stack direction="row" spacing={r.portrait > 0 ? 1 : 0.5} sx={{ alignItems: r.tall ? 'flex-start' : 'center', minHeight: 24 }}>
-        <RowHead s={s} chip={chip} r={r} view={view} week={{ ladder: props.ladder, baseMark: props.baseMark }} />
-        <BossIcons target={s.target} view={view} size={r.icons} popover />
+        <RowHead s={s} chip={chip} r={r} view={reading.view} week={{ ladder: props.ladder, baseMark: props.baseMark }} />
+        <BossIcons target={s.target} reading={reading} size={r.icons} popover />
         <RowTail s={s} chip={chip} tall={r.tall} ladder={props.ladder} baseMark={props.baseMark} />
         {onToggleHidden && <HideTargetButton name={s.target.name} hidden={hidden} onToggle={onToggleHidden} place="inline" />}
       </Stack>
-      {r.tall && <SecondLine s={s} view={view} r={r} />}
+      {r.tall && <SecondLine s={s} reading={reading} r={r} />}
       {r.tall && <NoteLine name={s.target.name} r={r} />}
     </Box>
   )

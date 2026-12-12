@@ -38,7 +38,7 @@
 // the `Loadout not known` header, because it is the same kind of sentence (a fact about our
 // knowledge, not about the classes) and the surface should not grow a third dialect for it.
 
-import { type JSX, useMemo } from 'react'
+import { type JSX, memo, useMemo } from 'react'
 import { Box, Stack, Typography } from '@mui/material'
 import type { TargetStatus } from './bossStatus'
 import { tierLadder, type TierLock } from './lockout'
@@ -52,6 +52,8 @@ import { mobTargetForStatus, type EntryProps } from './bossCard'
 import { BossTile } from './BossTile'
 import { BossListRow } from './BossListRow'
 import { zoneCount, type BossDensity, type BossLayout } from './raidBoard'
+import { readingOf, type BossReading } from './bossReadings'
+import { useBoardReadings } from './useBossFacts'
 
 /** The space between a zone box's tiles, per size (MUI spacing units). */
 const TILE_GAP: Record<BossDensity, number> = { compact: 0.75, medium: 1, comfortable: 1.25, large: 1.5 }
@@ -100,13 +102,21 @@ function wholeRows(list: TargetStatus[]): CardRow[] {
   return list.map((s) => ({ s, whole: s }))
 }
 
+/** What one entry is drawn from: its own flags, and knobs whose identity holds while nothing of theirs moves. */
+interface EntryInputs extends CardRow, Omit<GridProps, 'flashing' | 'hiddenOf'> {
+  reading: BossReading
+  flash: boolean
+  hidden: boolean
+}
+
 /** One row's entry props, from the grid knobs. */
-function entryOf(row: CardRow, g: GridProps): EntryProps {
-  const { lockOf, manualClear, hiddenOf, onToggleHidden } = g
+function entryOf(row: EntryInputs): EntryProps {
+  const { lockOf, manualClear, onToggleHidden } = row
   return {
     s: row.s,
-    density: g.density,
-    flash: g.flashing.has(row.s.target.name),
+    density: row.density,
+    reading: row.reading,
+    flash: row.flash,
     lock: lockOf?.(row.s),
     // THE LADDER READS `whole`, NOT `s` (JOS-152). "Which of this boss's difficulties has my week taken"
     // is a question about the BOSS: the chip and date describe one tier run under the loadout grouping,
@@ -114,25 +124,37 @@ function entryOf(row: CardRow, g: GridProps): EntryProps {
     // showing green. The hand mark rides the same `whole`. Under the zone grouping `whole` IS `s`.
     ladder: lockOf && tierLadder(lockOf(row.whole), manualClear?.baseTs(row.whole)),
     baseMark: manualClear && { canMark: manualClear.canMarkBase(row.whole), onToggle: () => manualClear.onToggleBase(row.whole) },
-    onOpen: () => g.onOpenMob(mobTargetForStatus(row.whole)),
-    hidden: hiddenOf?.(row.s.target.name) ?? false,
+    onOpen: () => row.onOpenMob(mobTargetForStatus(row.whole)),
+    hidden: row.hidden,
     onToggleHidden: onToggleHidden && (() => onToggleHidden(row.s.target.name))
   }
 }
+
+/**
+ * One entry in the layout's drawing, MEMOIZED: a kill, a keystroke or a cast redraws the entries it changed
+ * and no other (2026-12-12). So its props are the inputs, never closures made here per render, and a status
+ * keeps its object until its own kills move (bossStatus.keptStatuses).
+ */
+const Entry = memo(function Entry(props: EntryInputs): JSX.Element {
+  return props.layout === 'list' ? <BossListRow {...entryOf(props)} /> : <BossTile {...entryOf(props)} />
+})
 
 /**
  * A header and its entries - the ONE section in this feature; both groupings use it. LIST: a block that
  * never splits across the era's columns, the header ruled under. TILE: a box that packs beside its
  * neighbours, so single-boss zones share a row.
  */
-function Section({ header, rows, ...g }: GridProps & { header: JSX.Element; rows: CardRow[] }): JSX.Element {
+function Section({ header, rows, flashing, hiddenOf, ...g }: GridProps & { header: JSX.Element; rows: CardRow[] }): JSX.Element {
+  const readings = useBoardReadings()
+  const entries = rows.map(({ s, whole }) => {
+    const { name } = s.target
+    return <Entry key={`${name}:${String(s.bestTier)}`} {...g} s={s} whole={whole} reading={readingOf(readings, name)} flash={flashing.has(name)} hidden={hiddenOf?.(name) ?? false} />
+  })
   if (g.layout === 'list') {
     return (
       <Box data-testid="boss-section" sx={{ breakInside: 'avoid', mb: 1.25, display: 'block' }}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 0.5, pb: 0.25, mb: 0.25 }}>{header}</Box>
-        {rows.map((row) => (
-          <BossListRow key={`${row.s.target.name}:${String(row.s.bestTier)}`} {...entryOf(row, g)} />
-        ))}
+        {entries}
       </Box>
     )
   }
@@ -140,9 +162,7 @@ function Section({ header, rows, ...g }: GridProps & { header: JSX.Element; rows
     <Box data-testid="boss-section" sx={{ minWidth: 0, maxWidth: '100%' }}>
       <Box sx={{ mb: 0.5 }}>{header}</Box>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: TILE_GAP[g.density], maxWidth: g.density === 'compact' ? 760 : 'none' }}>
-        {rows.map((row) => (
-          <BossTile key={`${row.s.target.name}:${String(row.s.bestTier)}`} {...entryOf(row, g)} />
-        ))}
+        {entries}
       </Box>
     </Box>
   )

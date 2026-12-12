@@ -1,48 +1,53 @@
-// bosses/useBossFacts.ts — one boss as every surface of the board reads it: the catalog facts (raidIntel.ts),
-// the drops it shows (bossDrops.ts), and the marks they make for YOU - the quests that need it, the ones
-// offered to one of your classes (the gold i), and the drops on your wish list (the gold star). One hook,
-// so a row, a tile, the panel and the Tile summary say the same thing.
+// bosses/useBossFacts.ts — the live inputs of the board's readings (bossReadings.ts), READ ONCE AT THE BOARD,
+// NOT IN EVERY ROW (2026-12-12). Each row, and each boss of the summary's two lists, used to subscribe to the
+// classes, the wish list, the voidlings and the drops itself: 120 readers, all of them re-rendered by any
+// cast of yours. The board (BossBoard.tsx) reads them once and hands the readings down by context.
 
-import { useMemo } from 'react'
-import type { RaidTarget } from '@shared/types'
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { hasWish } from '@shared/planner/wishlist'
-import { resolvedClasses, type ClassAbbr } from '@shared/classCombo'
+import type { ClassAbbr } from '@shared/classCombo'
+import { getBossData } from '../../data'
 import { sourceItemKey } from '../../lib/itemSources'
-import { useComboSnap } from '../profiles/ClassComboData'
+import { useMetVersion } from '../../lib/useMetInLog'
+import { useVoidlingSpots } from '../maps/useVoidlings'
+import { useCurrentClasses } from '../profiles/ClassComboData'
 import { useWishlist } from '../wishlist/useWishlist'
-import { useBossDrops, type ShownDrops } from './bossDrops'
-import { bossFacts, type BossFacts, type BossIntel } from './raidIntel'
-import { useRaidIntel, type RaidIntel } from './useRaidIntel'
+import { askDrops, useDropsLanded } from './bossDrops'
+import { readBosses, type BossReadings, type ReadingSlots } from './bossReadings'
+import { useRaidIntel } from './useRaidIntel'
+
+const ROSTER = getBossData().targets
 
 /** The current loadout's resolved classes: "your classes" for the gold i and the blue loot names. */
 export function useMyClasses(): readonly ClassAbbr[] {
-  const combo = useComboSnap()
-  return useMemo(() => (combo.current ? resolvedClasses(combo.current) : []), [combo])
+  return useCurrentClasses()
 }
 
 /** The wish list as a predicate over item names (false until the list has loaded). */
-export function useIsWished(): (item: string) => boolean {
+function useIsWished(): (item: string) => boolean {
   const wishlist = useWishlist()
   return useMemo(() => (item: string) => wishlist.ready && hasWish(wishlist.list, sourceItemKey(item)), [wishlist])
 }
 
-export interface BossView {
-  raid: RaidIntel
-  intel: BossIntel
-  drops: ShownDrops
-  facts: BossFacts
-}
-
-/** One boss, read once for every surface; null until the catalogs have loaded. */
-export function useBossFacts(target: RaidTarget): BossView | null {
+/** The whole roster's readings, read once for the board (BossBoard.tsx). */
+export function useBossReadings(): BossReadings {
   const raid = useRaidIntel()
-  const intel = raid?.of(target)
-  const drops = useBossDrops(intel?.page, intel?.drops)
   const mine = useMyClasses()
   const isWished = useIsWished()
+  const spots = useVoidlingSpots()
+  const met = useMetVersion()
+  const landed = useDropsLanded()
+  const [kepts] = useState<ReadingSlots>(() => new Map())
+  useEffect(() => {
+    if (raid) for (const target of ROSTER) askDrops(raid.of(target).page)
+  }, [raid])
   return useMemo(() => {
-    if (!raid || !intel) return null
-    const facts = bossFacts(intel, drops.shown, { byItem: raid.byItem, classesOf: raid.classesOf, mine, isWished })
-    return { raid, intel, drops, facts }
-  }, [raid, intel, drops, mine, isWished])
+    void landed // a landed lookup is read by `landedDrops`
+    return readBosses(ROSTER, { raid, mine, isWished, spots, met }, kepts)
+  }, [raid, mine, isWished, spots, met, landed, kepts])
 }
+
+export const BossReadingsContext = createContext<BossReadings>(new Map())
+
+/** The board's readings, by target name. */
+export const useBoardReadings = (): BossReadings => useContext(BossReadingsContext)

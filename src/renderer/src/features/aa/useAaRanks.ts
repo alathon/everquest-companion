@@ -20,13 +20,13 @@ import {
   type AaRanked
 } from '@shared/aaRanks'
 import { withGranted } from '@shared/aaGranted'
-import { resolvedClasses, type ClassAbbr } from '@shared/classCombo'
+import type { ClassAbbr } from '@shared/classCombo'
 import { reincarnations as reincarnationsOf } from '@shared/reincarnationClimbs'
 import { statCapOf, type StatCap } from '@shared/reincarnationCap'
 import { primaryName, savedName, seededForPrimary } from '@shared/characterAliases'
 import { useModule } from '../../lib/useModule'
 import { useAliasAware } from '../../lib/activeAliases'
-import { useComboSnap } from '../profiles/ClassComboData'
+import { useCurrentClasses } from '../profiles/ClassComboData'
 
 const listeners = new Set<() => void>()
 const NO_PICKS: AaPicks = {}
@@ -144,8 +144,7 @@ export function useAaRanks(planned: readonly ClassAbbr[] | null = null): AaRanks
   const charSnap = useModule<CharacterSnap>('character')
   const { character, keptAs, picks, setPick } = usePicks(charSnap?.character)
   const level = charSnap?.level?.level ?? null
-  const combo = useComboSnap().current
-  const detected = useMemo(() => (combo === null ? [] : resolvedClasses(combo)), [combo])
+  const detected = useCurrentClasses()
   const classes = planned ?? detected
   const { found, ungranted, list } = useLogRanks(snap, picks)
   const ranked = useMemo(() => withGranted(ungranted, { level, classes }), [ungranted, level, classes])

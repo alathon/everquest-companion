@@ -15,14 +15,13 @@ import { type JSX, type ReactElement, useMemo } from 'react'
 import { Box, Chip, Link, Stack, Typography } from '@mui/material'
 import type { Landing, ZonePort } from '@shared/zoneTravel'
 import { resolveZone } from '@shared/zoneTravel'
-import { resolvedClasses } from '@shared/classCombo'
 import { questCountKey } from '@shared/quests/questEvidence'
 import { castTitle, needLabel, rankLandings, routeLine, seamWord, type RankedLanding, type RouteReach } from '@shared/travelRoute'
 import { SpellTooltip } from '../../lib/SpellCard'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { CARD_TIP_SX, Tooltip } from '../../lib/Tooltip'
 import { CLICK_THROUGH_POPPER, useCloseOnPointerDown } from '../../lib/clickThroughHover'
-import { useComboSnap } from '../profiles/ClassComboData'
+import { useCurrentClasses } from '../profiles/ClassComboData'
 import { useOwnedProgress } from '../posky/ownedProgress'
 import { useQuestEvidence } from '../quests/useQuestEvidence'
 import { useZoneTravel } from './useZoneTravel'
@@ -233,16 +232,15 @@ export function RouteRow({
 
 /** What the app knows of the character: the classes the combo says it runs, and the items it holds. */
 export function useRouteReach(): RouteReach {
-  const current = useComboSnap().current
+  const classes = useCurrentClasses()
   const [progress] = useOwnedProgress()
   const inventory = progress?.inventory
   // The World map's own source: the held count (export and loot since, folded onto the counting key), not the raw export rows.
   const { held } = useQuestEvidence()
   return useMemo(() => {
-    const classes = current === null ? [] : resolvedClasses(current)
     if (inventory === undefined) return { classes }
     return { classes, owned: (item: string) => (held[questCountKey(item)] ?? 0) > 0 }
-  }, [current, inventory, held])
+  }, [classes, inventory, held])
 }
 
 /** The landings ranked for this character (`shared/travelRoute.rankLandings`). */

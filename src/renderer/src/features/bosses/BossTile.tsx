@@ -18,7 +18,6 @@ import { BossPortrait } from './BossPortrait'
 import { useBossHover } from './BossInfo'
 import { BossCardTile } from './BossCardTile'
 import { BossIcons } from './BossIcons'
-import { useBossFacts } from './useBossFacts'
 import { HideTargetButton, TargetKilledBadge } from './cardCorners'
 import DifficultyLadder from './DifficultyLadder'
 
@@ -81,10 +80,9 @@ export function BossTile(props: EntryProps): JSX.Element {
 }
 
 /** Compact: the redesign's portrait tile. */
-function BossSmallTile({ s, flash, lock, ladder, baseMark, onOpen, hidden, onToggleHidden }: EntryProps): JSX.Element {
+function BossSmallTile({ s, reading, flash, lock, ladder, baseMark, onOpen, hidden, onToggleHidden }: EntryProps): JSX.Element {
   const chip = chipFacts(s, lock)
   const { w } = TILE
-  const view = useBossFacts(s.target)
   const { hover, shown } = useBossHover(s.target.name, onOpen)
   return (
     <Box
@@ -120,7 +118,7 @@ function BossSmallTile({ s, flash, lock, ladder, baseMark, onOpen, hidden, onTog
         </Box>
       )}
       <Box sx={{ display: 'flex', justifyContent: 'center', mt: 0.25 }}>
-        <BossIcons target={s.target} view={view} size={10} popover={false} />
+        <BossIcons target={s.target} reading={reading} size={10} popover={false} />
       </Box>
     </Box>
   )

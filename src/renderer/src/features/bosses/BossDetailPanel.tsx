@@ -8,7 +8,7 @@
 // the lockout's reset; the week's five rungs with the d0 hand mark; the Kunark voidling where the board
 // knows it; the quests that need the boss; the loot table; the faction hits; Open mob page and Hide.
 
-import type { JSX } from 'react'
+import { type JSX, memo } from 'react'
 import { Box, Button, IconButton, Stack, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import PushPinIcon from '@mui/icons-material/PushPin'
@@ -22,14 +22,16 @@ import { BossPortrait } from './BossPortrait'
 import { useDetail } from './BossInfo'
 import { shownBoss } from './detailStore'
 import { BossLoot } from './BossLoot'
-import { NoteEditor, useBossVoidling } from './BossIcons'
+import { NoteEditor } from './BossIcons'
 import { VoidlingGlyph } from '../../lib/VoidlingGlyph'
 import { TierPill } from './BossListRow'
 import DifficultyLadder from './DifficultyLadder'
-import { lockoutWindow, resetSentence, tierLadder, type TierLock } from './lockout'
+import { resetSentence, tierLadder, type TierLock } from './lockout'
 import { ERA_LABEL, targetEra, voidlingLine } from './raidEras'
 import { levelClassText, type BossIntel } from './raidIntel'
-import { useBossFacts } from './useBossFacts'
+import { readingOf, type BossReading, type BossVoidling } from './bossReadings'
+import { useBoardReadings } from './useBossFacts'
+import { useLockoutWeek } from './useLockoutWeek'
 import { copyText } from '../../lib/clipboard'
 import { TIER_STYLES } from '../../lib/tierChip'
 import { formatDateTime } from '../../lib/formatDate'
@@ -108,6 +110,8 @@ function PanelHeader({ s, intel, pinned, borderColor }: { s: TargetStatus; intel
 /** Your kills, in the mode's reading, and the lockout's reset. */
 function KillFacts({ s, lock }: { s: TargetStatus; lock: TierLock[] | undefined }): JSX.Element {
   const chip = chipFacts(s, lock)
+  // the reset's countdown keeps its own minute: nothing else redraws a panel left open
+  const { week } = useLockoutWeek(true)
   const rows: [string, JSX.Element | string][] = [
     [
       lock ? 'This week' : 'Highest',
@@ -126,7 +130,7 @@ function KillFacts({ s, lock }: { s: TargetStatus; lock: TierLock[] | undefined 
     ]
   ]
   if (s.killed) rows.push(['First kill', formatDateTime(s.firstTs)], ['Last kill', formatDateTime(s.lastTs)], ['Kills', killCountText(s.count)])
-  rows.push(['Lockout', resetSentence(lockoutWindow(Date.now()))])
+  rows.push(['Lockout', resetSentence(week)])
   return (
     <Box data-testid="boss-detail-kills" sx={{ display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 1.25, rowGap: 0.4, fontSize: 12 }}>
       {rows.map(([k, v]) => (
@@ -140,8 +144,8 @@ function KillFacts({ s, lock }: { s: TargetStatus; lock: TierLock[] | undefined 
 }
 
 /** The voidling where the board knows it (raidEras.raidVoidlingFor), with the loc's copy and the map. */
-function VoidlingBox({ s, onOpenMapZone }: { s: TargetStatus; onOpenMapZone?: (zone: ZoneShort) => void }): JSX.Element | null {
-  const { v, short } = useBossVoidling(s.target)
+function VoidlingBox({ voidling, onOpenMapZone }: { voidling: BossVoidling; onOpenMapZone?: (zone: ZoneShort) => void }): JSX.Element | null {
+  const { v, short } = voidling
   if (v === undefined) return null
   const loc = v.loc === undefined ? undefined : `${String(Math.round(v.loc[0]))}, ${String(Math.round(v.loc[1]))}`
   return (
@@ -233,11 +237,11 @@ function Factions({ intel }: { intel: BossIntel }): JSX.Element | null {
 }
 
 /** One boss, in full. */
-function BossDetail({ s, pinned, props }: { s: TargetStatus; pinned: boolean; props: PanelProps }): JSX.Element {
+function BossDetail({ s, reading, pinned, props }: { s: TargetStatus; reading: BossReading; pinned: boolean; props: PanelProps }): JSX.Element {
   const { lockOf, manualClear } = props
   const lock = lockOf?.(s)
   const chip = chipFacts(s, lock)
-  const view = useBossFacts(s.target)
+  const { view } = reading
   const intel = view?.intel
   const hidden = props.hiddenOf(s.target.name)
   return (
@@ -259,7 +263,7 @@ function BossDetail({ s, pinned, props }: { s: TargetStatus; pinned: boolean; pr
       )}
       <Heading note="shared by all your characters">Your notes</Heading>
       <NoteEditor name={s.target.name} />
-      <VoidlingBox s={s} onOpenMapZone={props.onOpenMapZone} />
+      <VoidlingBox voidling={reading} onOpenMapZone={props.onOpenMapZone} />
       <Heading note="the wiki: the mob page's related quests, and quests that need one of its drops; gold = your class">Needed for</Heading>
       {view ? <QuestChips quests={view.facts.quests} mine={view.facts.classQuests} /> : <Typography variant="caption">Reading the quest data…</Typography>}
       <Heading note="the wiki page's loot; blue = one of your classes can use it">Loot table</Heading>
@@ -277,12 +281,9 @@ function BossDetail({ s, pinned, props }: { s: TargetStatus; pinned: boolean; pr
   )
 }
 
-/** One boss in a summary list, when it qualifies: the class quests that need it, or a wished drop. A click pins it. */
-function SummaryPick({ s, pick }: { s: TargetStatus; pick: 'class' | 'wish' }): JSX.Element | null {
-  const view = useBossFacts(s.target)
+/** One boss in a summary list, with why it qualifies: the class quests that need it, or its wished drops. A click pins it. */
+function SummaryPick({ s, why, pick }: { s: TargetStatus; why: readonly string[]; pick: 'class' | 'wish' }): JSX.Element {
   const { store } = useDetail()
-  const why = pick === 'class' ? (view?.facts.classQuests ?? []) : (view?.facts.wished ?? [])
-  if (why.length === 0) return null
   return (
     <Box
       component="span"
@@ -307,13 +308,19 @@ function SummaryPick({ s, pick }: { s: TargetStatus; pick: 'class' | 'wish' }): 
 
 /** The bosses that qualify, as chips; an empty list says "none" (the `:empty` rule, so nothing counts first). */
 function SummaryList({ roster, pick }: { roster: readonly TargetStatus[]; pick: 'class' | 'wish' }): JSX.Element {
+  const readings = useBoardReadings()
+  const picks = roster.flatMap((s) => {
+    const facts = readingOf(readings, s.target.name).view?.facts
+    const why = (pick === 'class' ? facts?.classQuests : facts?.wished) ?? []
+    return why.length === 0 ? [] : [{ s, why }]
+  })
   return (
     <Box
       data-testid={`boss-summary-${pick}`}
       sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, '&:empty::after': { content: '"none of these bosses"', fontSize: 12, color: 'text.disabled' } }}
     >
-      {roster.map((s) => (
-        <SummaryPick key={s.target.name} s={s} pick={pick} />
+      {picks.map(({ s, why }) => (
+        <SummaryPick key={s.target.name} s={s} why={why} pick={pick} />
       ))}
     </Box>
   )
@@ -351,12 +358,13 @@ function Summary({ roster, lockOf }: { roster: readonly TargetStatus[]; lockOf?:
   )
 }
 
-/** The panel's content: the shown boss, else the summary. */
-export function BossDetailContent({ props }: { props: PanelProps }): JSX.Element {
+/** The panel's content: the shown boss, else the summary. Memoized on the board's `props` (BossView keeps them one object). */
+export const BossDetailContent = memo(function BossDetailContent({ props }: { props: PanelProps }): JSX.Element {
   const { store } = useDetail()
   const state = useSyncExternalStore(store.subscribe, store.get)
+  const readings = useBoardReadings()
   const name = shownBoss(state)
   const s = name === null ? undefined : props.statuses.find((x) => x.target.name === name)
-  if (s) return <BossDetail key={s.target.name} s={s} pinned={state.pinned === name} props={props} />
+  if (s) return <BossDetail key={s.target.name} s={s} reading={readingOf(readings, s.target.name)} pinned={state.pinned === name} props={props} />
   return <Summary roster={props.roster} lockOf={props.lockOf} />
-}
+})

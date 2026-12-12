@@ -12,7 +12,7 @@ import type { PetFamilyId } from '@shared/pets/petFacts'
 import type { PetMode } from '@shared/pets/petScore'
 import { activeGroupKnown, aliasKeys } from '@shared/characterAliases'
 import { useActiveCharacter, useAliasAware } from '../../lib/activeAliases'
-import { defaultPetTypes, loadoutClasses, loadoutSince, newerPetGear, petGearKey, petSetup, sanitizePetGear, sanitizePetTypes, type PetSetup } from '@shared/pets/petSetup'
+import { defaultPetTypes, loadoutSince, newerPetGear, petGearKey, petSetup, sanitizePetGear, sanitizePetTypes, type PetSetup } from '@shared/pets/petSetup'
 import { collectedNotOnPet, gearByKey, petWornRows, storageCandidates, type PetCandidate, type PetWornRow } from '@shared/pets/petPlan'
 import { collectionCarryRows } from '@shared/owned'
 import { ownedProcGems, refusedProcIds, type OwnedProcGem } from '@shared/pets/petProcs'
@@ -22,7 +22,7 @@ import type { CharacterSheet } from '@shared/characterSheet'
 import { useModule } from '../../lib/useModule'
 import { useObservedSpellRanks } from '../../lib/useObservedSpellRanks'
 import { useBoolPref, useRawPref } from '../combat/useCombatPrefs'
-import { useComboSnap } from '../profiles/ClassComboData'
+import { currentClassesOf, useComboSnap } from '../profiles/ClassComboData'
 import { useCharacterSheet } from '../character/useCharacterSheet'
 import { useGearIndex, useGearOwnership } from '../gear/gearData'
 import { useAutoReadout, usePetSockets, type PetSocketsApi } from './usePetSockets'
@@ -193,7 +193,7 @@ export function usePets(): PetsData {
   const { sheet, ready: sheetReady } = useCharacterSheet()
   const index = useGearIndex()
   const level = who?.level?.level ?? null
-  const mine = useMemo(() => loadoutClasses(combo), [combo])
+  const mine = currentClassesOf(combo)
   const byKey = useMemo(() => gearByKey(index.rows), [index.rows])
   const rows = useMemo(() => petWornRows(gear, byKey, sockets.record), [gear, byKey, sockets.record])
   const carry = usePetCarry(sheet, sockets, gear)
