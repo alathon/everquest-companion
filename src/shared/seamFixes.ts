@@ -6,7 +6,7 @@
 // and fix the missing links from the wiki cache, the app's own data and the owner's own log.
 //
 // WHAT WAS WRONG (measured on the owner's two packs, `default` and `brewall-20240109`, 2026-12-08):
-//   - Timorous Deep's maps write a `to_` for every old boat stop (Halas, Rivervale, Erudin, Oggok, Grobb,
+//   - Timorous Deep's maps write a `to_` for every firepot of its portal room (below) and old boat stop (Halas, Rivervale, Erudin, Oggok, Grobb,
 //     Cabilis, East Freeport, South Ro ...), read as WALKS. "How to get to Timorous Deep" offered
 //     "Port to The Greater Faydark → walk to Timorous Deep", and "How to get to Cabilis" offered
 //     "Port to Butcherblock Mountains → translocator to Timorous Deep → walk to Cabilis".
@@ -40,11 +40,26 @@ import type { ZoneShort } from './maps'
  *   overthere, firiona — the water zone lines the boats crossed: brewall's timorous `to_The_Overthere`,
  *     `to_Firiona_Vie`; the Travel page: the Bloated Belly "reaches The Overthere", and from the Maiden's
  *     Voyage "you will pass into the zone called Firiona Vie".
- * East Freeport is NOT kept (the World map kept it until 2026-12-08): no EQ Legends source joins it to
- * Timorous Deep. Its dock goes to the Ocean of Tears and Qeynos (wiki Translocators page, page 58041,
+ * East Freeport is no dock of Timorous Deep's (a firepot leads there, one way: `TIMOROUS_FIREPOTS`). Its dock goes to the Ocean of Tears and Qeynos (wiki Translocators page, page 58041,
  * rev 169445: Translocator Setikan, East Freeport → South Qeynos, Ocean of Tears).
  */
 export const TIMOROUS_KEEP: ReadonlySet<string> = new Set(['overthere', 'firiona', 'butcher', 'oasis', 'fieldofbone'])
+
+/**
+ * THE FIREPOTS: Timorous Deep's underwater portal room, ONE WAY to the home cities (owner, 2026-12-12, with the room's
+ * map: "does our guide know that there is a portal room to port to other places in the TD?"). Until then these
+ * labels were dropped as old boat stops. Sources: the default pack's `timorous_1.txt` sets one `to_<City>` for each,
+ * all twelve within 140 units of each other (x -4301..-4439, y 12189..12322); wiki Timorous Deep (page 34076): "There
+ * are fire pots in this room that will teleport you one way to many of the cities of Norrath", and the Travel Guide's
+ * "Timorous Deep Teleportation Room (AKA Firepots) Guide" (page 97). brewall's `to_Gukta` and `to_Cablis_West` are not
+ * the client's own labels and stay dropped.
+ */
+export const TIMOROUS_FIREPOTS: ReadonlySet<string> = new Set(['grobb', 'oggok', 'erudnext', 'neriakb', 'rivervale', 'gfaydark', 'akanon', 'felwithea', 'kaladima', 'freporte', 'halas', 'cabeast'])
+
+/** Is this pair a firepot's? It leads out of Timorous Deep only. */
+export function isFirepot(from: string, to: string): boolean {
+  return from === 'timorous' && TIMOROUS_FIREPOTS.has(to)
+}
 
 /** The Timorous Deep seams that are a dock translocator rather than a zone line (sources above). */
 export const TIMOROUS_DOCKS: ReadonlySet<string> = new Set(['butcher', 'oasis', 'fieldofbone'])
@@ -52,9 +67,10 @@ export const TIMOROUS_DOCKS: ReadonlySet<string> = new Set(['butcher', 'oasis', 
 /** Seams the packs label that are no zone line: Veeshan's Peak's "to East Freeport" is a click-out. */
 export const DROPPED_SEAMS: readonly (readonly [string, string])[] = [['veeshan', 'freporte']]
 
-/** What the corrections say of one pair: drop it, force its kind, or (null) keep it as stated. */
+/** What the corrections say of going from `a` to `b`: drop it, force its kind, or (null) keep it as stated. */
 export function seamRule(a: string, b: string): 'drop' | ExitKind | null {
   if (DROPPED_SEAMS.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) return 'drop'
+  if (isFirepot(a, b)) return 'portal'
   const other = a === 'timorous' ? b : b === 'timorous' ? a : null
   if (other === null) return null
   if (!TIMOROUS_KEEP.has(other)) return 'drop'
@@ -136,7 +152,8 @@ export function withSeamFixes(graph: ZoneGraph): ZoneGraph {
     for (const e of exits) {
       const rule = seamRule(from, e.zone)
       if (rule === 'drop') continue
-      const exit = rule === null ? e : { ...e, kind: rule }
+      // A firepot's label says nothing of the way back; the parenthetical is how every reader knows there is none (`oneWayExit`).
+      const exit = rule === null ? e : { ...e, kind: rule, ...(isFirepot(from, e.zone) ? { label: `${e.label}_(portal)` } : {}) }
       if (!kept.some((k) => k.zone === exit.zone && k.kind === exit.kind)) kept.push(exit)
     }
     out.set(from, kept)

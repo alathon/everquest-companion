@@ -62,10 +62,11 @@ test('the net: one link per pair, walk beats dock beats portal, one-way doors ke
   const all = worldNet(graph, () => true)
   const link = (a: string, b: string): string | undefined => all.links.find((l) => (l.a === a && l.b === b) || (l.a === b && l.b === a))?.kind
   assert.equal(link('ecommons', 'freporte'), 'w', 'the walk wins over the portal on the same pair')
-  assert.equal(link('timorous', 'halas'), undefined, "Timorous Deep's old boat to Halas is no zone line")
+  assert.equal(link('timorous', 'halas'), 'p', "Timorous Deep's firepot to Halas, one way (owner, 2026-12-12)")
   assert.equal(link('timorous', 'butcher'), 'd', 'the Butcherblock dock is kept as a dock')
   assert.equal(link('timorous', 'overthere'), 'w')
   const into = (from: string): string[] => (all.adj.get(from) ?? []).map((h) => h.to)
+  assert.ok(into('timorous').includes('halas') && !into('halas').includes('timorous'), 'a firepot has no way back')
   assert.ok(into('oasis').includes('hateplane'))
   assert.ok(!into('hateplane').includes('oasis'), 'no walking out of Hate through the click')
   assert.ok(!into('airplane').includes('freporte'), 'nor out of Sky through the spire')

@@ -18,6 +18,7 @@ import { formatDate } from '../../../lib/formatDate'
 import { worldLeftovers, worldZoneSteps, type WorldStep } from '@shared/worldMap/steps'
 import { Heading, LevelHereLine, PLAN_COLORS, StepRows, StopCards, WishList, ZoneHeader, ZoneLists } from './WorldPanel'
 import type { WorldBind } from './useWorldData'
+import { bindDay } from './bindDay'
 import { ZoneKeyLine } from '../ZoneKeyLine'
 import { ZoneSwapLine } from '../ZoneSwapLine'
 
@@ -68,7 +69,6 @@ const RULE: Readonly<Record<RouteMode, string>> = {
 const dim = { color: 'text.secondary', fontSize: 12 } as const
 
 /** "Nov 28": the day a bind was set. */
-const bindDay = (ts: number): string => formatDate(ts, { month: 'short', day: 'numeric' })
 
 function Totals({ p }: { p: SideProps }): JSX.Element {
   const t = worldTotals(p.steps)

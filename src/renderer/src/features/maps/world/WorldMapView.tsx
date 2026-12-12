@@ -20,7 +20,7 @@ import { fitWorld, layoutWorld, worldRegions } from '@shared/worldMap/layout'
 import { worldLines } from '@shared/worldMap/linePrefs'
 import { worldStartOptions } from '@shared/worldMap/panel'
 import { buildRoute, type Route, type RouteMode } from '@shared/worldMap/route'
-import { routeDrawing, worldKeepClear, worldScene, worldSites, worldWords } from '@shared/worldMap/scene'
+import { routeDrawing, worldKeepClear, worldScene, worldSites, worldWords, type SceneInput } from '@shared/worldMap/scene'
 import type { MyPorts } from '@shared/worldMap/routePorts'
 import type { WorldStep } from '@shared/worldMap/steps'
 import type { ZonePort } from '@shared/zoneTravel'
@@ -32,13 +32,14 @@ import handUrl from '../../../assets/fonts/PatrickHandSC-Regular-latin.woff2'
 // the fonts' OFL licence texts travel in the build beside them (the bundler emits each as an asset)
 import fellLicence from '../../../assets/fonts/OFL-IMFellEnglish.txt?url'
 import handLicence from '../../../assets/fonts/OFL-PatrickHandSC.txt?url'
+import { bindDay } from './bindDay'
 import { useWorldData, type WorldData } from './useWorldData'
 import { useMyPorts } from './useMyPorts'
 import { useWorldLayers, type WorldLayers } from './useWorldLayers'
 import { useWorldPorts } from './useWorldPorts'
 import type { PortsHere } from '@shared/worldMap/ports'
 import { shownItemPorts, type ItemPortsHere } from '@shared/worldMap/itemPorts'
-import type { WorldNet } from '@shared/worldMap/net'
+import { firepotTitles, type WorldNet } from '@shared/worldMap/net'
 import { useWorldFilter } from './useWorldFilter'
 import { useFigureSize, useWorldView, type ViewApi } from './useWorldView'
 import { setWorldPrefs, useWorldPrefs } from './worldPrefs'
@@ -50,6 +51,7 @@ import { paperUrl } from './underBasic'
 import { WorldUnderlay } from './WorldUnderlay'
 import { WorldLinks, WorldPortLegs, WorldRoute } from './WorldLines'
 import { WorldZones } from './WorldZones'
+import { WorldLegend } from './WorldLegend'
 import { WorldSheetWords, WorldZoneWords } from './WorldSheet'
 import { WorldControls } from './WorldControls'
 import { WorldSide } from './WorldSide'
@@ -90,15 +92,11 @@ function useParkedPlan(): void {
 }
 
 /** The figure's corner furniture: the caption (bottom left) and the zoom buttons (bottom right). */
-function FigureUi({ theme, vp, fit, legend }: { theme: WorldTheme; vp: ViewApi; fit: View; legend: { ringsAt: number | null; ports: boolean; items: boolean; portLegs: boolean; voidlings: boolean } }): JSX.Element {
+function FigureUi({ theme, vp, fit }: { theme: WorldTheme; vp: ViewApi; fit: View }): JSX.Element {
   return (
     <>
       <Typography variant="caption" data-world-ui sx={{ position: 'absolute', left: 10, right: 56, bottom: 8, px: 1, py: 0.25, width: 'fit-content', maxWidth: 'calc(100% - 66px)', borderRadius: 1, bgcolor: theme.light ? 'rgba(247,240,224,.85)' : 'rgba(15,17,21,.75)', color: theme.light ? '#4a3b26' : 'text.secondary' }}>
-        Approximate map, not to scale · dashed: dock or portal{legend.ports ? ' · D: druid port, W: wizard port' : ''}
-        {legend.items ? ' · C: clickable item, P: potion or other used-up item, gold ring: you have it' : ''}
-        {legend.portLegs ? ' · dotted with a mark: the route takes a port' : ''}
-        {legend.voidlings ? ' · red portal: a raid voidling stands here (hover for when and what it opens)' : ''}
-        {legend.ringsAt !== null ? ` · rings: your level ${String(legend.ringsAt)}` : ''}
+        Approximate map, not to scale
       </Typography>
       <Box data-world-ui sx={{ position: 'absolute', right: 10, bottom: 10, display: 'flex', flexDirection: 'column', gap: 0.75 }}>
         <IconButton size="small" onClick={() => vp.zoomBy(1.3)} aria-label="Zoom in" data-testid="world-zoom-in" sx={{ bgcolor: 'background.paper' }}>
@@ -152,6 +150,12 @@ function useLayerMarks(prefs: WorldViewPrefs, net: WorldNet, owned: (item: strin
   return { levelOf: layers.levelOf, data, marks, ...(rows === undefined ? {} : { rows }) }
 }
 
+/** The marks that are no layer's data: the portal room's with Ports on, and your bind point whenever the log has said it. */
+function usePlaceMarks(d: WorldData, ports: boolean): Pick<SceneInput, 'firepots' | 'bind'> {
+  const { net, bind } = d
+  return useMemo(() => ({ ...(ports ? { firepots: firepotTitles(net) } : {}), ...(bind?.zone ? { bind: { zone: bind.zone, title: `Your bind point, set ${bindDay(bind.ts)}` } } : {}) }), [net, bind, ports])
+}
+
 interface RouteAsk {
   on: boolean
   d: WorldData
@@ -203,7 +207,8 @@ export default function WorldMapView(p: WorldMapProps): JSX.Element {
   const regions = useMemo(() => worldRegions(ids, d.net.adj, (id) => d.net.byId.get(id)?.kunark === true), [ids, d.net])
   const routed = planOn && prefs.route
   const { route, mine } = useWorldRoute({ on: routed, d, steps: fl.steps, start, mode: prefs.mode, myPorts: prefs.myPorts, rows, level: levelOf })
-  const scene = useMemo(() => worldScene({ net: d.net, layout, counts, regions, route, sel, hover, start, k, dim: fl.dim, ...marks }), [d.net, layout, counts, regions, route, sel, hover, start, k, fl.dim, marks])
+  const places = usePlaceMarks(d, prefs.ports)
+  const scene = useMemo(() => worldScene({ net: d.net, layout, counts, regions, route, sel, hover, start, k, dim: fl.dim, ...marks, ...places }), [d.net, layout, counts, regions, route, sel, hover, start, k, fl.dim, marks, places])
   const reserved = useMemo(() => continentBoxes(layout.sheet, kunark), [layout, kunark])
   const labels = useMemo(() => placeLabels(layout.pos, { bigs: scene.bigs, minors: scene.minors, fs: (theme.labelSize * Math.min(Math.max(k, 0.6), 1.25)) / k, k, reserved }), [layout, scene, theme.labelSize, k, reserved])
   const sites = useMemo(() => worldSites(d.net, layout), [d.net, layout])
@@ -250,7 +255,8 @@ export default function WorldMapView(p: WorldMapProps): JSX.Element {
               <WorldZoneWords texts={labels.texts} leaders={labels.leaders} theme={theme} k={k} hovering={hover !== null} />
             </g>
           </svg>
-          <FigureUi theme={theme} vp={vp} fit={fit} legend={{ ringsAt: marks.level !== undefined ? levelOf : null, ports: marks.ports !== undefined, items: marks.items !== undefined, portLegs: drawn.ports.length > 0, voidlings: marks.voidlings !== undefined }} />
+          <FigureUi theme={theme} vp={vp} fit={fit} />
+          <WorldLegend zones={scene.zones} theme={theme} routeColor={lines.route.color} planOn={planOn} levelOf={levelOf} portLegs={drawn.ports.length > 0} />
         </Paper>
         <Paper variant="outlined" sx={{ overflow: 'auto', p: 1.75, minHeight: 0, maxHeight: { md: '100%' } }} aria-live="polite">
           <WorldSide

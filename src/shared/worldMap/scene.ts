@@ -55,6 +55,10 @@ export interface ZoneDraw {
   items?: ItemPortsHere
   /** the Voidlings layer: the raid voidling that stands here */
   voidling?: VoidlingSpot
+  /** the Ports layer: Timorous Deep's portal room or a city it reaches, the mark's hover (net.ts `firepotTitles`) */
+  firepot?: string
+  /** where you are bound: the mark's hover */
+  bind?: string
 }
 
 export interface BigLabel {
@@ -89,6 +93,8 @@ export interface SceneInput {
   ports?: ReadonlyMap<string, PortsHere>
   items?: ReadonlyMap<string, ItemPortsHere>
   voidlings?: ReadonlyMap<string, VoidlingSpot>
+  firepots?: ReadonlyMap<string, string>
+  bind?: { zone: string; title: string }
 }
 
 export interface Scene {
@@ -111,6 +117,12 @@ function routeZones(route: Route | null): { on: Set<string>; stops: Map<string, 
     on.add(s.zone)
   })
   return { on, stops }
+}
+
+/** The marks that are a place's own: the portal room and your bind point. */
+function placeMarksOf(id: string, inp: SceneInput): Pick<ZoneDraw, 'firepot' | 'bind'> {
+  const firepot = inp.firepots?.get(id)
+  return { ...(firepot === undefined ? {} : { firepot }), ...(inp.bind?.zone === id ? { bind: inp.bind.title } : {}) }
 }
 
 /** The optional layers' marks a zone wears. */
@@ -136,7 +148,8 @@ function draw(z: WorldZone, inp: SceneInput, x: { on: ReadonlySet<string>; stops
     sel: inp.sel === z.id,
     start: inp.start === z.id,
     dim: inp.dim?.has(z.id) === true,
-    ...marksOf(z.id, inp)
+    ...marksOf(z.id, inp),
+    ...placeMarksOf(z.id, inp)
   }
 }
 
