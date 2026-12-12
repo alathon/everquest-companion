@@ -6,9 +6,9 @@
 import { useMemo } from 'react'
 import type { RaidTarget } from '@shared/types'
 import { hasWish } from '@shared/planner/wishlist'
-import { resolvedClasses, type ClassAbbr } from '@shared/classCombo'
+import type { ClassAbbr } from '@shared/classCombo'
 import { sourceItemKey } from '../../lib/itemSources'
-import { useComboSnap } from '../profiles/ClassComboData'
+import { useCurrentClasses } from '../profiles/ClassComboData'
 import { useWishlist } from '../wishlist/useWishlist'
 import { useBossDrops, type ShownDrops } from './bossDrops'
 import { bossFacts, type BossFacts, type BossIntel } from './raidIntel'
@@ -16,8 +16,7 @@ import { useRaidIntel, type RaidIntel } from './useRaidIntel'
 
 /** The current loadout's resolved classes: "your classes" for the gold i and the blue loot names. */
 export function useMyClasses(): readonly ClassAbbr[] {
-  const combo = useComboSnap()
-  return useMemo(() => (combo.current ? resolvedClasses(combo.current) : []), [combo])
+  return useCurrentClasses()
 }
 
 /** The wish list as a predicate over item names (false until the list has loaded). */

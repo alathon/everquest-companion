@@ -10,13 +10,6 @@ import { effectiveSpellLevel } from '../spellRankLevel'
 import type { PetScoreContext } from './petScore'
 import type { PetWearRule } from './petPlan'
 
-/** The loadout's resolved classes (a slot the log has not settled is left out). */
-export function loadoutClasses(combo: ComboSnap | null | undefined): ClassAbbr[] {
-  const out: ClassAbbr[] = []
-  for (const s of combo?.current?.slots ?? []) if (s.candidates.length === 1) out.push(s.candidates[0])
-  return out
-}
-
 /** When the loadout those classes come from began (the class detection's current interval), or null. */
 export function loadoutSince(combo: ComboSnap | null | undefined): number | null {
   return combo?.current?.startTs ?? null
