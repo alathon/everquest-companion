@@ -265,6 +265,9 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
     wiki slider `scalePrimarySpreadsheetStat`. Windows: Stonemelder's Band (Classic) DEX/AGI -35 reads 0 at
     +10 (2026-09-28) and -14 at +6 with 8/64 (2026-12-10; the curve would say -13), AC 18 -> 29. Fungus Covered
     Scale Tunic (Kunark banner, in EQL since at least 2026-09-09) +2 at 3/4, DEX/AGI -10 -> -8 (2026-12-08).
+    Poison Wind Censer (Kunark banner; a baseline name; a +0 and a +3 held by the owner) +3 at 0/8, SV Poison
+    -30 -> -21 (2026-12-12; growing would say -39), so a tester's "negative stats on Kunark items grow" is not a
+    rule for every Kunark item.
   - GROW: `-scalePrimary(|base|)`, the bonus rule on the size, sign put back, so toward zero. Bracer of the
     Witless +1 at 1/2 (the owner's Merge Preview, 2026-12-10): Mana -45 -> -52, INT/WIS/CHA -15 -> -17, SV Fire
     -10 -> -11, beside AC 11 -> 12, HP 85 -> 98, STR/STA/DEX 12 -> 13, SV Cold 10 -> 11, Void 1, Weight 3.5 ->
@@ -362,6 +365,17 @@ wiki.project1999.com refused the fetch (403).
 - STR: melee offense, skill + ATK + (2*STR-150)/3 at STR 75+; raises the average hit, not the max.
   No effect on archery in Legends: eqlwiki Skill_Archery test, STR 199 to 299 gave no gain (the P99
   wiki says otherwise for P99).
+- `Skill Mod: Offense 5%` (fork #27; owner, 2026-12-12, WAR/MNK/SHM 55, bare hands, Offense 245, Hand to Hand 285,
+  Pawbusting Gloves +3 in an Any slot against a shield with no melee stat): no harder hits, MAYBE fewer misses. OPEN,
+  still 0 in the gear score.
+  - Window: Attack 512 | 845 with them at STR 397, first number 504 without. The 8 is their 13 STR by the formula
+    above ((794-150)/3 = 214, (768-150)/3 = 206), so the mod is not in the shown Attack.
+  - Fights, one guard (Trooper Kraer), punches and strikes only, swings while berserk cut: 1,633 off, 1,720 on. Miss
+    27.9% -> 23.7% (each +-1.1; 2.8 sigma), average plain hit 85.7 -> 85.9 (+-1.3), top hit 162 both, damage a
+    swing 62.3 -> 65.7 (+5.3% +-3.3).
+  - Why it is not settled: the gloves' 13 DEX rode along; all but one of the off rounds came before the on rounds;
+    the classic to-hit (7 + Offense + weapon skill) predicts under 1 point. Repeat with the gloves swapped EVERY
+    round; a second drop of about 4 points earns it a weight. Defense not tested.
 - DEX: archery offense in place of STR. Legends test: DEX 139 to 338 took the average bow hit 118
   to 153 and DPS 34 to 45 (+32%). Proc chance (0.000417 + 0.0000114*DEX) * delay, DEX capped at
   255 for it. Warrior crit +DEX/90; ranger archery crit +DEX/34.

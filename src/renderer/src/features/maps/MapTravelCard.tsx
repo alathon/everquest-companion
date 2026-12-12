@@ -71,6 +71,7 @@ import { EraWarning } from '../../components/EraWarning'
 import { currentEraLabel } from '@shared/eraScope'
 import { zoneKeyFor } from '@shared/zoneKeys'
 import { ZoneKeyLine } from './ZoneKeyLine'
+import { ZoneSwapLine } from './ZoneSwapLine'
 
 /** The row's head: one line, never wrapped, so its height is known before any fact is. */
 const HEAD_H = '1.5rem'
@@ -123,6 +124,7 @@ function TravelBody({
     <Stack spacing={0.5} data-testid="map-travel-body">
       {/* The key the zone needs to enter, first: no port or walk gets you in without it (owner, 2026-12-08). */}
       <ZoneKeyLine stem={zone} onOpenItem={onOpenItem} fontSize="0.75rem" />
+      <ZoneSwapLine stem={zone} fontSize="0.75rem" />
       {/* The crossings somebody built, read as arrivals - what the ask called the "boat". */}
       {rides.map((ride) => (
         <Stack key={`${ride.kind}-${ride.zone}`} direction="row" spacing={0.75} sx={{ alignItems: 'center' }} data-testid="map-travel-ride">
