@@ -15,10 +15,7 @@ import { Stack, Tab, Tabs } from '@mui/material'
 import LevelingView, { type LevelingViewProps } from './LevelingView'
 import LevelingGuide from './guide/LevelingGuide'
 import { useHistoryState } from '../../lib/useViewHistory'
-
-type Section = 'stats' | 'guide'
-
-let lastSection: Section = 'stats'
+import { lastLevelingSection, setLevelingSection, type LevelingSection } from './levelingSection'
 
 export interface LevelingTabsProps extends LevelingViewProps {
   /** Maps > Where to level (the "Where to level" tab is a link there, not a section) */
@@ -28,23 +25,23 @@ export interface LevelingTabsProps extends LevelingViewProps {
 export default function LevelingTabs({ onOpenWhereToLevel, ...props }: LevelingTabsProps): JSX.Element {
   const nonce = props.focusNonce ?? 0
   // the section rides the history entry a link leaves (lib/viewHistory.ts); else the session's last
-  const [section, setSection] = useHistoryState<Section>('leveling', 'section', () => ((props.focusLevel ?? null) !== null ? 'stats' : lastSection))
+  const [section, setSection] = useHistoryState<LevelingSection>('leveling', 'section', () => ((props.focusLevel ?? null) !== null ? 'stats' : lastLevelingSection()))
   const [seenNonce, setSeenNonce] = useState(nonce)
   if (nonce !== seenNonce) {
     setSeenNonce(nonce)
-    lastSection = 'stats'
+    setLevelingSection('stats')
     if (section !== 'stats') setSection('stats')
   }
   return (
     <Stack spacing={1.5} sx={{ minWidth: 0 }}>
       <Tabs
         value={section}
-        onChange={(_e, v: Section | 'where') => {
+        onChange={(_e, v: LevelingSection | 'where') => {
           if (v === 'where') {
             onOpenWhereToLevel?.()
             return
           }
-          lastSection = v
+          setLevelingSection(v)
           setSection(v)
         }}
         sx={{ minHeight: 32, '& .MuiTab-root': { minHeight: 32, py: 0.5 } }}

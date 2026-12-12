@@ -37,6 +37,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { useBackTarget } from '../../appBack'
 import { useRestored, useViewPart } from '../../lib/useViewHistory'
 import MapZoneAdvice from './MapZoneAdvice'
+import { setLevelingSection } from '../leveling/levelingSection'
 import MapVoidlings from './MapVoidlings'
 import { takeMapsView, type MapsTab } from './mapsSubView'
 
@@ -45,7 +46,7 @@ const WorldMapView = lazyView(() => import('./world/WorldMapView'))
 export interface MapsTabsProps {
   /** open a zone's map by stem — the view's own `pick` */
   onPick: (zone: string) => void
-  /** the Leveling tab; the guide link sets its section to Guide first */
+  /** the Leveling tab, on its last section; Where to level's guide button sets that to Guide first */
   onOpenLeveling: () => void
   /** the Quests tab's plan with one step's panel open (a step on the World map) */
   onOpenStep: (key: string) => void
@@ -106,6 +107,10 @@ export default function MapsTabs({ onPick, onOpenLeveling, onOpenStep, onOpenLoo
       </Tabs>
       {tab === 'advice' && (
         <MapZoneAdvice
+          onOpenGuide={() => {
+            setLevelingSection('guide')
+            onOpenLeveling()
+          }}
           onPick={(zone) => {
             onPick(zone)
             setTab('map')
