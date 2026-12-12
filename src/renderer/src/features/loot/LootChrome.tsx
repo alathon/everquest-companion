@@ -221,6 +221,9 @@ export interface LootToolbarProps extends LootKindSwitches {
   setSearch: (v: TermSearch) => void
   groupByItem: boolean
   setGroupByItem: (v: boolean) => void
+  zone: string
+  setZone: (zone: string) => void
+  zones: string[]
   invOnlyCount: number
   showInventoryOnly: boolean
   onToggleInventoryOnly: () => void
@@ -245,6 +248,9 @@ export function LootToolbar({
   era,
   setEra,
   eraChoices,
+  zone,
+  setZone,
+  zones,
   invOnlyCount,
   showInventoryOnly,
   onToggleInventoryOnly,
@@ -282,7 +288,21 @@ export function LootToolbar({
         label="Only epic items"
       />
       <EraFilterSelect era={era} setEra={setEra} eraChoices={eraChoices} />
-      {groupByItem && invOnlyCount > 0 && (
+      <TextField
+        select
+        size="small"
+        label="Zone"
+        value={zone}
+        onChange={(e) => setZone(e.target.value)}
+        sx={{ minWidth: 160, maxWidth: 260 }}
+        slotProps={{ htmlInput: { 'data-testid': 'loot-zone' }, select: { displayEmpty: true }, inputLabel: { shrink: true } }}
+        title="Recorded drop zone. All zones follows the time slice; selecting a zone keeps its time bounds."
+      >
+        <MenuItem value="">All zones</MenuItem>
+        {zone !== '' && !zones.includes(zone) && <MenuItem value={zone}>{zone}</MenuItem>}
+        {zones.map((name) => <MenuItem key={name} value={name}>{name}</MenuItem>)}
+      </TextField>
+      {zone === '' && groupByItem && invOnlyCount > 0 && (
         <Chip
           size="small"
           variant={showInventoryOnly ? 'filled' : 'outlined'}

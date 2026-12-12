@@ -29,7 +29,7 @@
 // means. What the hover used to say is not lost — clicking a row (or a pickup chip) opens the
 // drill-down, which is where the item window and its quest/recipe knowledge live anyway.
 
-import { type JSX, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { type JSX, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Box, Snackbar, Stack } from '@mui/material'
 import type { ItemKnowledge, LootEvent } from '@shared/types'
 import type { EngineClient } from '@shared/dataServer/client'
@@ -70,10 +70,10 @@ import { useSliceLootRates } from './useSliceLootRates'
 import { SliceBar } from '../timeslice/SliceBar'
 import { useTimeslice, type TimesliceState } from '../timeslice/useTimeslice'
 import type { Timeslice } from '@shared/timeslice'
-import { effectiveRange, ledgerSpan, sliceLedger, type LedgerSpan } from '@shared/lootSlice'
+import { effectiveRange, ledgerSpan, lootZoneSlice, sliceLedger, type LedgerSpan } from '@shared/lootSlice'
 import { kept, type Kept } from '../../lib/kept'
 import { characterEpoch } from '../../lib/characterEpoch'
-import { lootSearchFromTab } from '@shared/lootSavedSearch'
+import { lootSearchFromTab, lootZonesOf } from '@shared/lootSavedSearch'
 import { EMPTY_TERM_SEARCH, searchWords, type TermSearch } from '@shared/searchTerms'
 import { PinToOverview } from '../overview/PinToOverview'
 import { ClearFilters } from '../../lib/ClearFilters'
@@ -85,6 +85,17 @@ import { ClearFilters } from '../../lib/ClearFilters'
 // membership can; under a covering range the cut is the ledger itself, same array.
 const spanSlot: Kept<LedgerSpan | null> = { last: null }
 const slicedSlot: Kept<LootEvent[]> = { last: null }
+
+/** One cached cut feeds the ledger, notable pickups and item details. */
+function slicedLootHistory(history: LootEvent[], slice: Timeslice): LootEvent[] {
+  const span = kept(spanSlot, [history], () => ledgerSpan(history))
+  const eff = effectiveRange(slice, span)
+  return kept(
+    slicedSlot,
+    [history, eff.t0, eff.t1, slice.zoneKey, slice.zoneExactKey, characterEpoch()],
+    () => sliceLedger(history, slice, span)
+  )
+}
 
 /**
  * THE LEDGER'S SLICE BAR, INCLUDING THE SESSION SPLIT (JOS-436).
@@ -364,7 +375,7 @@ function LootPin({ search, zoneName }: { search: TermSearch; zoneName: string | 
     <PinToOverview
       type="loot"
       settings={() => lootSearchFromTab({ query: search.text, terms: search.terms, mode: search.mode, zoneName })}
-      hint="Add this search and the slice's zone as a Loot search widget on Overview."
+      hint="Add this search and the selected zone as a Loot search widget on Overview."
       testId="loot-pin-overview"
       plainTitle
     />
@@ -385,6 +396,8 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
     inventoryInfo
   } = useInventoryRows()
   // The search and the two toggles ride the history entry a link leaves (lib/viewHistory.ts).
+  const [zone, setZone] = useFilterState('loot', 'zone', '')
+  const zones = useMemo(() => lootZonesOf(history), [history])
   const [search, setSearch] = useFilterState<TermSearch>('loot', 'search', EMPTY_TERM_SEARCH)
   const [groupByItem, setGroupByItem] = useGroupByItem()
   const kinds = useLootKindSwitches()
@@ -399,19 +412,14 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
   // `rangeStats` over this very slice, and a second subscription to the same module is how a
   // numerator and a denominator end up describing two different snapshots.
   const timeslice = useTimeslice()
-  const { prog, slice } = timeslice
+  const { prog } = timeslice
+  const slice = useMemo(() => lootZoneSlice(timeslice.slice, zone), [timeslice.slice, zone])
   // THE SLICE IS APPLIED ONCE, HERE, and everything below reads the result — the ledger, the
   // grouped counts, the notable strip and the drill-down's events. `sliceLedger` runs the shared
   // membership test (`shared/timeslice.inSlice`), half-open exactly like `rangeStats`, so a row is
   // in this table if and only if the same instant is inside the range the xp numbers were measured
   // over. Under `All` it keeps every row, and hands back the ledger itself (the slots above).
-  const span = kept(spanSlot, [history], () => ledgerSpan(history))
-  const eff = effectiveRange(slice, span)
-  const sliced = kept(
-    slicedSlot,
-    [history, eff.t0, eff.t1, slice.zoneKey, slice.zoneExactKey, characterEpoch()],
-    () => sliceLedger(history, slice, span)
-  )
+  const sliced = slicedLootHistory(history, slice)
   // THE WHOLE history goes in, not `sliced`: the hook applies the slice through the same membership
   // test `inSlice` is, so the caption's count and the caption's rate cannot disagree about what
   // "inside this slice" means (useSliceLootRates' header states the argument).
@@ -423,6 +431,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
     search,
     ...pickKinds(kinds),
     showInventoryOnly,
+    zoneRestricted: zone !== '',
     sort
   })
   const { events, grouped, groupRows, invOnlySource, invOnlyRows, invByKey } = rows
@@ -461,6 +470,9 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
         groupByItem={groupByItem}
         setGroupByItem={setGroupByItem}
         {...kinds}
+        zone={zone}
+        setZone={setZone}
+        zones={zones}
         invOnlyCount={invOnlySource.length}
         showInventoryOnly={showInventoryOnly}
         onToggleInventoryOnly={() => setShowInventoryOnly((v) => !v)}

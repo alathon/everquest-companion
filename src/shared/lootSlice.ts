@@ -18,6 +18,8 @@
 // Shared rather than renderer-side because the renderer never filters domain rows itself
 // (`eqc/no-domain-munging`, owner ruling 4); the renderer asks, this answers.
 
+import { zoneKey } from './zones'
+import { zoneIdKey } from './zoneScope'
 import type { LootEvent } from './types'
 import { inSlice, type SliceRange, type Timeslice } from './timeslice'
 
@@ -66,4 +68,21 @@ export function sliceCoversLedger(slice: Timeslice, span: LedgerSpan | null): bo
 export function sliceLedger(history: LootEvent[], slice: Timeslice, span: LedgerSpan | null): LootEvent[] {
   if (sliceCoversLedger(slice, span)) return history
   return history.filter((e) => inSlice(slice, e.ts, e.zone))
+}
+
+/** The Loot dropdown overrides only the zone half; All zones retains the shared timeslice.
+ * Recorded names include tiers, so selecting one means that exact recorded zone, ignoring case. */
+export function lootZoneSlice(slice: Timeslice, zone: string): Timeslice {
+  if (zone === '') return slice
+  const zoneCaption = `${zone}, only this tier`
+  const timeCaption = slice.zoneKey === null ? slice.caption : 'the selected time range'
+  return {
+    ...slice,
+    caption: `${timeCaption} in ${zoneCaption}`,
+    zoneKey: zoneKey(zone),
+    zoneName: zone,
+    zoneScope: 'exactTier',
+    zoneExactKey: zoneIdKey(zone),
+    zoneCaption
+  }
 }
