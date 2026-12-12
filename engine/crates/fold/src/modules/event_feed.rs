@@ -29,6 +29,10 @@ use std::sync::Arc;
 #[path = "event_feed_offer.rs"]
 mod offer;
 
+/// The row the player's hail of a voidling makes (owner, 2026-12-12).
+#[path = "event_feed_voidling.rs"]
+mod voidling;
+
 /// How many entries the feed keeps. Oldest fall off the back.
 pub const FEED_CAP: usize = 100;
 
@@ -117,7 +121,7 @@ pub struct FeedConsider {
 pub struct FeedEvent {
     /// `f1`, `f2`, … — monotonic per session, the React key and the dedupe handle.
     pub id: String,
-    /// Which of the feed's four kinds this is.
+    /// Which of the feed's kinds this is.
     #[serde(with = "crate::persist::static_str")]
     pub kind: crate::persist::Static,
     /// When, on the log's own clock.
@@ -370,7 +374,10 @@ impl EqModule for EventFeedModule {
         match ev.kind_of() {
             Kind::Consider => self.note_consider(ev),
             Kind::Loot => self.probe_loot(ev),
-            Kind::Unknown => self.note_offer(ev),
+            Kind::Unknown => {
+                self.note_offer(ev);
+                self.note_voidling_hail(ev);
+            }
             _ => {}
         }
     }

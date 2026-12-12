@@ -94,7 +94,7 @@ pub struct VoidlingsModule {
 }
 
 /// `name` is `voidling`, any case.
-fn is_voidling(name: &str) -> bool {
+pub(crate) fn is_voidling(name: &str) -> bool {
     name.eq_ignore_ascii_case("voidling")
 }
 
