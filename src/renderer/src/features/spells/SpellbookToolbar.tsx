@@ -75,10 +75,42 @@ export interface SpellbookToolbarProps {
   /** How many rows survived, so the toolbar can say what it did. */
   shown: number
   total: number
+  /** A spellbook export of this character has been read, so what is missing can be told. */
+  bookKnown: boolean
 }
 
 /** The props the two rows share. Split out so neither row re-declares the query contract. */
 type RowProps = Pick<SpellbookToolbarProps, 'query' | 'onQuery'>
+
+const OWNERSHIP_CHIPS = [
+  { id: 'owned', label: 'I have', title: 'Only spells in your spellbook: your last /outputfile spellbook, plus what your log saw you scribe since.' },
+  { id: 'missing', label: "I don't have", title: 'Only spells not in your spellbook, on any loadout. Pick your classes to see what you could still get.' }
+] as const
+
+/** In the book, or not (PR #31). Greyed with no export, which alone proves a spell missing; one already on can always be turned off. */
+function OwnershipChips({ query, onQuery, bookKnown }: RowProps & { bookKnown: boolean }): JSX.Element {
+  return (
+    <>
+      {OWNERSHIP_CHIPS.map((c) => {
+        const on = query.ownership === c.id
+        return (
+          // The span carries the hover while the chip is greyed.
+          <span key={c.id} title={bookKnown ? c.title : 'Type /outputfile spellbook in game first, then Refresh below.'}>
+            <Chip
+              size="small"
+              label={c.label}
+              data-testid={`spellbook-${c.id}`}
+              disabled={!bookKnown && !on}
+              color={on ? 'primary' : 'default'}
+              variant={on ? 'filled' : 'outlined'}
+              onClick={() => onQuery({ ...query, ownership: on ? undefined : c.id })}
+            />
+          </span>
+        )
+      })}
+    </>
+  )
+}
 
 /**
  * ROW ONE - what to show. Search, the two pickers, and the two one-click questions.
@@ -90,8 +122,9 @@ type RowProps = Pick<SpellbookToolbarProps, 'query' | 'onQuery'>
 function FilterRow({
   query,
   onQuery,
-  classes
-}: RowProps & { classes: GearClasses }): JSX.Element {
+  classes,
+  bookKnown
+}: RowProps & { classes: GearClasses; bookKnown: boolean }): JSX.Element {
   const categories = query.categories ?? []
   const worth = query.payoffMagnitudeOnly === true
   const newest = query.newestOnly === true
@@ -184,6 +217,7 @@ function FilterRow({
         variant={source === 'drop' ? 'filled' : 'outlined'}
         onClick={() => onQuery({ ...query, source: source === 'drop' ? undefined : 'drop' })}
       />
+      <OwnershipChips query={query} onQuery={onQuery} bookKnown={bookKnown} />
     </Stack>
   )
 }
@@ -224,11 +258,12 @@ export default function SpellbookToolbar({
   onTier,
   classes,
   shown,
-  total
+  total,
+  bookKnown
 }: SpellbookToolbarProps): JSX.Element {
   return (
     <Stack spacing={1} sx={{ mb: 1 }} data-testid="spellbook-toolbar">
-      <FilterRow query={query} onQuery={onQuery} classes={classes} />
+      <FilterRow query={query} onQuery={onQuery} classes={classes} bookKnown={bookKnown} />
       <TierRow
         categories={query.categories ?? []}
         tier={tier}

@@ -47,6 +47,10 @@
 //     hover intent rather than on mount.
 
 import { type JSX, memo, startTransition, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import type { SpellbookSnapshot } from '@shared/outputs/spellbook'
+import { spellbookOwnedKeys } from '@shared/spellbookOwnership'
+import OutputKindLine from '../../components/OutputKindLine'
+import { useSpellbookDump } from '../../lib/useSpellbookDump'
 import { useHistoryScroll, useFilterState } from '../../lib/useViewHistory'
 import {
   Box,
@@ -377,8 +381,16 @@ function SourceCell({ row }: { row: SpellbookRow }): JSX.Element {
 const PAYOFF_HEADER_TITLE =
   'What a mote tier buys: N numbers, T duration, M mana, C cast time, R resist. A dim letter is a gain this spell does not get.'
 
+/** Why the list is empty: the ownership chips need the book, which may be unread or not there at all. */
+function noHitsText(byOwnership: boolean, book: SpellbookSnapshot | null | undefined): string {
+  if (!byOwnership || book) return 'no spell matches those filters'
+  return book === null ? 'No spellbook export for this character yet. Type /outputfile spellbook in game, then Refresh.' : 'Reading your spellbook…'
+}
+
 export default function SpellbookView(): JSX.Element {
   const data = useLevelUnlocks()
+  const dump = useSpellbookDump()
+  const owned = useMemo(() => spellbookOwnedKeys(dump.book), [dump.book])
   // The merchants the log saw offer or sell each scroll (`spell_vendors.rs`), judged stock or seen once
   // (`spellVendorStock.ts`) and grouped once per module move.
   const vendorSnap = useModule<SpellVendorsSnap>(SPELL_VENDORS_MODULE)
@@ -406,7 +418,7 @@ export default function SpellbookView(): JSX.Element {
     () => spellbookCorpus(data.spells, deferredTier, deferredQuery.classes, seen),
     [data.spells, deferredTier, deferredQuery.classes, seen]
   )
-  const rows = useMemo(() => spellbookRowsOf(corpus, deferredQuery), [corpus, deferredQuery])
+  const rows = useMemo(() => spellbookRowsOf(corpus, deferredQuery, owned), [corpus, deferredQuery, owned])
   // THE SCREENFUL MOUNTS AFTER THE SHELL HAS PAINTED (the lag sweep, 2026-10-11). The open was one
   // 62-93 ms task, nearly all of it the first screenful's styling; in a transition React slices the
   // row render between tasks and the commit is the rows alone. Mount-only - afterwards a
@@ -430,7 +442,10 @@ export default function SpellbookView(): JSX.Element {
         classes={classes}
         shown={rows.length}
         total={data.spells.length}
+        bookKnown={owned !== null}
       />
+      {/* Keyed on the dump's time, so a Refresh that finds a newer file shows its age. */}
+      <OutputKindLine key={dump.book?.at ?? 'none'} kind="spellbook" why="Type it in game to filter by the spells you have." quiet loadedAt={dump.readAt} onRefresh={dump.refresh} testId="spellbook-dump-line" />
       {data.spells.length === 0 ? (
         <Typography variant="body2" sx={{ color: 'text.secondary' }} data-testid="spellbook-empty">
           the spell catalogue has not loaded yet
@@ -476,7 +491,7 @@ export default function SpellbookView(): JSX.Element {
           {settled && rows.length === 0 && (
             <Box sx={{ p: 2 }}>
               <Typography variant="body2" sx={{ color: 'text.secondary' }} data-testid="spellbook-no-hits">
-                no spell matches those filters
+                {noHitsText(query.ownership !== undefined, dump.book)}
               </Typography>
             </Box>
           )}
