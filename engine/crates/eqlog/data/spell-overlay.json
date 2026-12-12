@@ -59,6 +59,14 @@
     },
     {
       "spells": [
+        "Pox of Bertoxxulous"
+      ],
+      "field": "msgCastOnOther",
+      "from": "Someone 's skin erupts in purulent pock marks.",
+      "to": "Someone 's skin erupts in purulent pustules."
+    },
+    {
+      "spells": [
         "Fetter",
         "Instill",
         "Paralyzing Earth",

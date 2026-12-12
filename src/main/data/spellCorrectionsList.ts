@@ -290,6 +290,17 @@ const HAND_DERIVED_CORRECTIONS: readonly SpellCorrection[] = [
     evidence:
       'Owner logs (live and archive, measured 2026-12-04): `You are enveloped by lava.` 74 lines, the wiki form 0. A groupmate casts Shield of Lava 27 times (`<Name> begins casting Shield of Lava VI.`), and 9 of those casts are followed within 12 s by `You are enveloped by lava.`, and 15 more by `<T> is enveloped by flame.`. The contributor log in `tests/fixtures/shield-lava-cast.log` shows the same sentence 2 s after `You begin casting Shield of Lava V.`. No other spell owns the `by lava` sentence, so this mints one new tail.'
   },
+  // A shaman's Pox of Bertoxxulous (issue #30, 2026-12-12): the wiki's third-person landing says
+  // `pock marks` where its own first-person half, and the game, say `pustules`.
+  {
+    spells: ['Pox of Bertoxxulous'],
+    field: 'msgCastOnOther',
+    from: "Someone 's skin erupts in purulent pock marks.",
+    to: "Someone 's skin erupts in purulent pustules.",
+    attribution: 'cast',
+    evidence:
+      'Owner logs (live and archive, measured 2026-12-12): `<T>`s skin erupts in purulent pustules.` 6 lines, the wiki form 0. All 6 follow an NPC`s `begins casting Pox of Bertoxxulous.` by 2-3 s, and all 6 share their second with `<NPC> hit <T> for N points of disease damage by Pox of Bertoxxulous.`. The client`s own table agrees: spells_us_str.txt id 1591 (Pox of Bertoxxulous) reads ``s skin erupts in purulent pustules.`. No other spell in the DB owns the sentence, so this mints one new tail.'
+  },
   // --- the root line: the wiki names the feet, the game names the target ------------------------
   {
     spells: ['Fetter', 'Instill', 'Paralyzing Earth', 'Root'],
