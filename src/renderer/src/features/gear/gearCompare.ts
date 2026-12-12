@@ -194,7 +194,10 @@ const PRESENCE_IS_COST: ReadonlySet<GearStatKey> = new Set(['WEIGHT'])
 export function compareDirection(entry: StatCompare): SwapDirection {
   if (entry.item === undefined || entry.equipped === undefined) {
     const arriving = entry.item !== undefined
-    return arriving === !PRESENCE_IS_COST.has(entry.key) ? 'gain' : 'loss'
+    // The one value stated says whether having the line is good: a penalty (`INT -200`) is a cost, so
+    // it is a loss when it arrives and a gain when it leaves (owner, 2026-12-12, Rod of Annihilation).
+    const worthHaving = (entry.item ?? entry.equipped ?? 0) >= 0 === !PRESENCE_IS_COST.has(entry.key)
+    return arriving === worthHaving ? 'gain' : 'loss'
   }
   return entry.item > entry.equipped === !LOWER_IS_BETTER.has(entry.key) ? 'gain' : 'loss'
 }
