@@ -813,6 +813,15 @@ Traps
   Seed rows also appear in every player's "for the wiki" export as "Seen in a player's log" (intended). Retire a
   row by filling `VoidlingWikiNote.loc` once the wiki states the spot. As built: /loc only for the Kunark spots
   (Lake of Ill Omen, Dreadlands, Sebilis, Skyfire); the classic voidlings need a `/loc` typed beside them.
+- THE EVENT LOG ASKS FOR A MISSING SPOT (owner 2026-12-12; branch voidling-hail-note-1212). The engine's feed appends a
+  bare `voidling` row on the player's own LIVE hail (`event_feed_voidling.rs`; one per 10 s) and decides nothing else:
+  the `voidlings` visits carry neither "live" nor whose hail it was, so the note could not come from them alone.
+  `shared/voidlingHail.ts withVoidlingNotes` (pure, over `voidlingSpots`) keeps one per visit, on its first hail: `ask`
+  ("spot not known yet · type /loc, hail it, then /loc again"), `saved` ("spot saved") once a /loc typed after the hail
+  places it, else no row (known spot, /loc just before the hail, `inside`, no visit filed). An old `ask` goes when a later
+  visit places the voidling. Several raids in one zone: any /loc of the zone answers until the game names the raid; then
+  only that raid's /loc, or a zone whose /locs name no raid. The overlay reads the `voidlings` module only while its
+  feed holds such a row.
 
 ## Map waypoints and the Map pins overlay (was map-waypoints)
 
