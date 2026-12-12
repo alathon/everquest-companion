@@ -265,6 +265,9 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
     wiki slider `scalePrimarySpreadsheetStat`. Windows: Stonemelder's Band (Classic) DEX/AGI -35 reads 0 at
     +10 (2026-09-28) and -14 at +6 with 8/64 (2026-12-10; the curve would say -13), AC 18 -> 29. Fungus Covered
     Scale Tunic (Kunark banner, in EQL since at least 2026-09-09) +2 at 3/4, DEX/AGI -10 -> -8 (2026-12-08).
+    Poison Wind Censer (Kunark banner; a baseline name; a +0 and a +3 held by the owner) +3 at 0/8, SV Poison
+    -30 -> -21 (2026-12-12; growing would say -39), so a tester's "negative stats on Kunark items grow" is not a
+    rule for every Kunark item.
   - GROW: `-scalePrimary(|base|)`, the bonus rule on the size, sign put back, so toward zero. Bracer of the
     Witless +1 at 1/2 (the owner's Merge Preview, 2026-12-10): Mana -45 -> -52, INT/WIS/CHA -15 -> -17, SV Fire
     -10 -> -11, beside AC 11 -> 12, HP 85 -> 98, STR/STA/DEX 12 -> 13, SV Cold 10 -> 11, Void 1, Weight 3.5 ->

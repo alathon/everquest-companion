@@ -19,6 +19,7 @@ import { worldLeftovers, worldZoneSteps, type WorldStep } from '@shared/worldMap
 import { Heading, LevelHereLine, PLAN_COLORS, StepRows, StopCards, WishList, ZoneHeader, ZoneLists } from './WorldPanel'
 import type { WorldBind } from './useWorldData'
 import { ZoneKeyLine } from '../ZoneKeyLine'
+import { ZoneSwapLine } from '../ZoneSwapLine'
 
 export interface SideProps {
   net: WorldNet
@@ -308,6 +309,7 @@ function ZoneTop({ p, zone }: { p: SideProps; zone: string }): JSX.Element {
       <ZoneHeader name={z?.name ?? zone} sub={sub} onJump={() => p.onJump(zone)} onBack={() => p.onSel(null)} back={p.planOn ? 'Route' : 'Close'} />
       <Box sx={{ mt: 1 }}>
         <ZoneKeyLine stem={zone} onOpenItem={p.onOpenItem} />
+        <ZoneSwapLine stem={zone} />
       </Box>
       {p.planOn ? <ZoneCount p={p} zone={zone} /> : zone === p.here && <HereLine p={p} zone={zone} />}
       <BindHere bind={p.bind} zone={zone} />
