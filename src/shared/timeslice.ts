@@ -464,7 +464,7 @@ export function resolveSlice(args: ResolveSliceArgs): Timeslice {
 
 /** The ZONE HALF of a resolved slice — its four fields, derived together so no caller can assemble
  *  three of them from one membership and the fourth from another. */
-function zoneHalfOf(
+export function zoneHalfOf(
   zone: { key: string; name: string } | null,
   picked: ZoneScope | null | undefined
 ): Pick<Timeslice, 'zoneKey' | 'zoneName' | 'zoneScope' | 'zoneExactKey' | 'zoneCaption'> {

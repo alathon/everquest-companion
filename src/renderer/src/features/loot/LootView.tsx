@@ -73,7 +73,7 @@ import type { Timeslice } from '@shared/timeslice'
 import { effectiveRange, ledgerSpan, lootZoneSlice, sliceLedger, type LedgerSpan } from '@shared/lootSlice'
 import { kept, type Kept } from '../../lib/kept'
 import { characterEpoch } from '../../lib/characterEpoch'
-import { lootSearchFromTab, lootZonesOf } from '@shared/lootSavedSearch'
+import { lootSearchFromTab } from '@shared/lootSavedSearch'
 import { EMPTY_TERM_SEARCH, searchWords, type TermSearch } from '@shared/searchTerms'
 import { PinToOverview } from '../overview/PinToOverview'
 import { ClearFilters } from '../../lib/ClearFilters'
@@ -368,14 +368,14 @@ function engineLedger(p: {
   )
 }
 
-/** "Pin to Overview": the search box and the slice's zone, as a Loot search widget. A native
+/** "Pin to Overview": the search box and the zone shown, with its tiers, as a Loot search widget. A native
  *  title, no popper: this toolbar mounts none (the header's JOS-127 rule). */
-function LootPin({ search, zoneName }: { search: TermSearch; zoneName: string | null }): JSX.Element {
+function LootPin({ search, slice }: { search: TermSearch; slice: Timeslice }): JSX.Element {
   return (
     <PinToOverview
       type="loot"
-      settings={() => lootSearchFromTab({ query: search.text, terms: search.terms, mode: search.mode, zoneName })}
-      hint="Add this search and the selected zone as a Loot search widget on Overview."
+      settings={() => lootSearchFromTab({ query: search.text, terms: search.terms, mode: search.mode, zoneName: slice.zoneName, everyTier: slice.zoneKey !== null && slice.zoneScope === 'allTiers' })}
+      hint="Add this search and its zone as a Loot search widget on Overview."
       testId="loot-pin-overview"
       plainTitle
     />
@@ -397,7 +397,6 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
   } = useInventoryRows()
   // The search and the two toggles ride the history entry a link leaves (lib/viewHistory.ts).
   const [zone, setZone] = useFilterState('loot', 'zone', '')
-  const zones = useMemo(() => lootZonesOf(history), [history])
   const [search, setSearch] = useFilterState<TermSearch>('loot', 'search', EMPTY_TERM_SEARCH)
   const [groupByItem, setGroupByItem] = useGroupByItem()
   const kinds = useLootKindSwitches()
@@ -459,7 +458,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
       {/* ABOVE the toolbar and on its own row: it governs everything below it, including the
           filters, and it must never be crowded into the same line as the search box (the
           compact-bar contract — controls never shrink). */}
-      <LootSliceBar {...timeslice} />
+      <LootSliceBar {...timeslice} slice={slice} />
 
       {/* Dev only, and gated on a LIVE CONNECTION rather than on a flag — see LootChrome. */}
       {engineClient !== null && <LootSourceToggle source={source} setSource={setSource} />}
@@ -472,7 +471,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
         {...kinds}
         zone={zone}
         setZone={setZone}
-        zones={zones}
+        history={history}
         invOnlyCount={invOnlySource.length}
         showInventoryOnly={showInventoryOnly}
         onToggleInventoryOnly={() => setShowInventoryOnly((v) => !v)}
@@ -482,7 +481,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
         pin={
           <>
             <ClearFilters view="loot" />
-            <LootPin search={search} zoneName={slice.zoneName} />
+            <LootPin search={search} slice={slice} />
           </>
         }
       />

@@ -19,9 +19,8 @@
 // (`eqc/no-domain-munging`, owner ruling 4); the renderer asks, this answers.
 
 import { zoneKey } from './zones'
-import { zoneIdKey } from './zoneScope'
 import type { LootEvent } from './types'
-import { inSlice, type SliceRange, type Timeslice } from './timeslice'
+import { inSlice, zoneHalfOf, type SliceRange, type Timeslice } from './timeslice'
 
 /** The instants the ledger's rows span, inclusive at both ends. Null for an empty ledger. */
 export interface LedgerSpan {
@@ -70,19 +69,15 @@ export function sliceLedger(history: LootEvent[], slice: Timeslice, span: Ledger
   return history.filter((e) => inSlice(slice, e.ts, e.zone))
 }
 
-/** The Loot dropdown overrides only the zone half; All zones retains the shared timeslice.
- * Recorded names include tiers, so selecting one means that exact recorded zone, ignoring case. */
+/**
+ * The slice with the Loot tab's Zone box over it: the picked place at EVERY tier replaces the slice's own
+ * zone half, and its time range stays. No pick hands back the slice itself. The caption says both, since
+ * the rate line reads it ("no drops in ___").
+ */
 export function lootZoneSlice(slice: Timeslice, zone: string): Timeslice {
   if (zone === '') return slice
-  const zoneCaption = `${zone}, only this tier`
-  const timeCaption = slice.zoneKey === null ? slice.caption : 'the selected time range'
-  return {
-    ...slice,
-    caption: `${timeCaption} in ${zoneCaption}`,
-    zoneKey: zoneKey(zone),
-    zoneName: zone,
-    zoneScope: 'exactTier',
-    zoneExactKey: zoneIdKey(zone),
-    zoneCaption
-  }
+  const half = zoneHalfOf({ key: zoneKey(zone), name: zone }, 'allTiers')
+  // A slice that names a zone of its own ("this visit to Befallen") is worded by its time alone.
+  const time = slice.zoneKey === null ? slice.caption : 'the selected time range'
+  return { ...slice, ...half, caption: `${time} in ${half.zoneCaption ?? zone}` }
 }

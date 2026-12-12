@@ -47,6 +47,7 @@ import { useModule } from '../../lib/useModule'
 import { useRawPref } from '../combat/useCombatPrefs'
 import { COUNT_SOURCE_OPTIONS } from '../inventory/countSource'
 import type { GroupRow } from './lootGrouping'
+import { LootZoneSelect, type LootZoneSelectProps } from './LootZoneSelect'
 import { LOOT_RATE_TITLE, lootRateText } from './lootRateText'
 import { DEFAULT_LOOT_SORT, isLootSortKey, naturalDir, nextLootSort, type LootSort, type LootSortKey } from './lootSort'
 import { useLootServed } from './useLootHistory'
@@ -215,15 +216,12 @@ export function LootSourceToggle({
   )
 }
 
-export interface LootToolbarProps extends LootKindSwitches {
+export interface LootToolbarProps extends LootKindSwitches, LootZoneSelectProps {
   /** The search box: its chips, the text still in it, and Any / All (components/ChipTermSearch). */
   search: TermSearch
   setSearch: (v: TermSearch) => void
   groupByItem: boolean
   setGroupByItem: (v: boolean) => void
-  zone: string
-  setZone: (zone: string) => void
-  zones: string[]
   invOnlyCount: number
   showInventoryOnly: boolean
   onToggleInventoryOnly: () => void
@@ -250,7 +248,7 @@ export function LootToolbar({
   eraChoices,
   zone,
   setZone,
-  zones,
+  history,
   invOnlyCount,
   showInventoryOnly,
   onToggleInventoryOnly,
@@ -288,20 +286,7 @@ export function LootToolbar({
         label="Only epic items"
       />
       <EraFilterSelect era={era} setEra={setEra} eraChoices={eraChoices} />
-      <TextField
-        select
-        size="small"
-        label="Zone"
-        value={zone}
-        onChange={(e) => setZone(e.target.value)}
-        sx={{ minWidth: 160, maxWidth: 260 }}
-        slotProps={{ htmlInput: { 'data-testid': 'loot-zone' }, select: { displayEmpty: true }, inputLabel: { shrink: true } }}
-        title="Recorded drop zone. All zones follows the time slice; selecting a zone keeps its time bounds."
-      >
-        <MenuItem value="">All zones</MenuItem>
-        {zone !== '' && !zones.includes(zone) && <MenuItem value={zone}>{zone}</MenuItem>}
-        {zones.map((name) => <MenuItem key={name} value={name}>{name}</MenuItem>)}
-      </TextField>
+      <LootZoneSelect zone={zone} setZone={setZone} history={history} />
       {zone === '' && groupByItem && invOnlyCount > 0 && (
         <Chip
           size="small"

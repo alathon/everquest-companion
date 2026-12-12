@@ -59,7 +59,7 @@ const EXPECTED: Record<string, readonly string[]> = {
   plan: ['eq.plan.reach', 'eq.plan.role', 'eq.plan.survivability'],
   character: ['eq.character.search'],
   mobs: ['drill', 'query'],
-  loot: ['currencySearch', 'epicOnly', 'era', 'inventoryOnly', 'item', 'questOnly', 'scroll', 'search', 'section'],
+  loot: ['currencySearch', 'epicOnly', 'era', 'inventoryOnly', 'item', 'questOnly', 'scroll', 'search', 'section', 'zone'],
   spells: ['query', 'scroll', 'tier'],
   spell: ['name'],
   spellLines: ['find'],
