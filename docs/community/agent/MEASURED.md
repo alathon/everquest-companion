@@ -860,7 +860,10 @@ Sources beside `plans/2026-11-25-aa-window/`: seven AA-window screenshots and th
   class of the current loadout casts (197 rows: the druid rings and circles in a WAR loadout). So the
   dump is the CHARACTER's whole book across loadouts, not the current class's slice. A spell learned
   after the dump is missing from it (the 2026-09-10 file has none of the wizard gates the owner cast in
-  late November): it is as fresh as the last `/outputfile spellbook`.
+  late November): it is as fresh as the last `/outputfile spellbook`. It holds no message text, so it
+  cannot say how a landing is worded; it can say which spells the owner could cast once to log one
+  (2026-12-12: Nonchalance and Unfailing Reverence at his loadout, Rune I to III, Leatherskin, Budding
+  Heal, Shield of Blades, Sanctuary and Bedlam in another).
 - **Rituals (EQ Legends, owner 2026-12-04, from the game window):** the Actions window has a Rituals tab
   listing every port and utility spell the character has across ALL its class loadouts (Gem / Name /
   Location columns), castable whatever the current loadout. The owner's list: Bind Affinity; Cazic Temple

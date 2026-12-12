@@ -7542,15 +7542,31 @@ what a later change must know. Each fix has a unit test that failed before it.
     print (`floats into the air`, `floats above the ground`); our one row cannot hold both.
   - The game's text changes with patches: Slugs Healing said `You being to feel ...` in August and
     `You begin to feel ...` since 2026-11-20 at the latest (`spellCorrectionsHealing.ts`).
-  - Open (owner): Stun on you. Our older correction says `You are stunned!`, the game's line for ANY
-    stun (8,422 lines); Stun's own is `You are struck by a sudden force.` (820 lines).
+  - Stun on you stays as it is (owner, 2026-12-12: "leave it unless we are getting a complaint or
+    issue"). Our older correction says `You are stunned!`, the game's line for ANY stun (8,422
+    lines); Stun's own is `You are struck by a sudden force.` (820 lines). Changing it would stop a
+    Stun alert firing on every other stun. Reopen it only on a player's report.
   - No cast line does not mean no proof: a Quick Buff and a bard's aura print none, so the spell
     being memorized for exactly those lines is the evidence (Riotous Health, Purifying Rhythms).
   - A join can cost a row: a landing on you with no cast needs ONE candidate to draw as `Unknown
     source`. Purifying Rhythms used to draw under the wrong name, Purifying Chorus (the two share the
     sentence); now neither draws without a cast line, and an alert on either name fires.
-  - 50 more rows have the right words behind a cropped or wrong subject (`'s skin ignites.`: the four
-    ranger arrows, about 33,800 lines), the class of `spellCorrectionsSubjects.ts`. Not changed.
+- CROPPED AND WRONG SUBJECTS, THE REST (2026-12-12, `spellCorrectionsSubjectsCropped.ts`): 50
+  rows had the right words without the target's name in front. 28 are fixed: 14 on lines of their own,
+  14 as joins (a sibling already owns the sentence; the list admits those on `db`, and the client's
+  table proves the name was cropped). 22 are left:
+  - 12 would mint a sentence no log has printed, which the evidence rule refuses whatever the client's
+    table says: Aria of Asceticism, Entrancing Lights, Ethereal Elixir, Garrison's Superior
+    Sundering, Gift of Aerr, Illusion: Scaled Wolf, Mark of Retribution, Moonfire, Mud, Night Fire,
+    Savagery, Ward of Alendar.
+  - 6 rogue poisons and strikes, whose lines the poison reader takes first.
+  - The 4 ranger arrows (Searing, Flaming, Burning, Scorching), about 33,800 lines. They are NOT
+    instant: a hit plus a six-second burn (6 Sec in spells.json), so with the name restored the buff
+    model draws a 6 to 8 second debuff row for nearly every shot (measured on the whole histories:
+    21,339 rows in the second player's log, 248 in the owner's; no new expiry alerts, no measurable
+    fold time, medians 6.92 s against 6.96 s over 1.76 million lines). The model has no shortest
+    duration to filter on, and an instant spell draws nothing because it states none. Left out until
+    the owner wants those rows or a rule against short ones.
 - The pointer to Spells > Spell sets > Buffs (fork #19) is a chip in the header row since
   2026-12-05 (`SpellSetsPointer`, testid `buffs-spellsets-link`; owner: "more obvious, maybe put it
   as a chip"), not a caption under it. The row wraps (`flexWrap`) so the chip and the two switches
