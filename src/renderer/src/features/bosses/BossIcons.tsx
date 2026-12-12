@@ -5,35 +5,21 @@
 // notepad (filled when the boss has a note; hover = its first line). A cell with nothing to say stays a
 // blank of the same width, so a List column's icons line up.
 //
-// Also the notepad's editor (one block: the List's popover and the detail panel) and the voidling hook.
+// Also the notepad's editor (one block: the List's popover and the detail panel).
 
-import { type JSX, useMemo, useState } from 'react'
+import { type JSX, useState } from 'react'
 import { Box, Button, Popover, TextField, Typography } from '@mui/material'
 import AssignmentIcon from '@mui/icons-material/Assignment'
 import StarIcon from '@mui/icons-material/Star'
 import StickyNote2Icon from '@mui/icons-material/StickyNote2'
 import StickyNote2OutlinedIcon from '@mui/icons-material/StickyNote2Outlined'
 import type { RaidTarget, RaidVoidling } from '@shared/types'
-import type { ZoneShort } from '@shared/maps'
-import { getBossData } from '../../data'
-import { useVoidlingSpots } from '../maps/useVoidlings'
 import { Tooltip } from '../../lib/Tooltip'
 import { VoidlingGlyph } from '../../lib/VoidlingGlyph'
 import { useDetail } from './BossInfo'
-import { raidVoidlingFor, voidlingLine } from './raidEras'
-import type { BossView } from './useBossFacts'
+import { voidlingLine } from './raidEras'
+import type { BossReading } from './bossReadings'
 import { flushRaidNotes, setRaidNote, useRaidNote } from './useRaidNotes'
-
-const ROSTER = getBossData().targets
-
-/** A raid target's voidling (raidEras.raidVoidlingFor, with the same-zone fallback) and its map stem. */
-export function useBossVoidling(target: RaidTarget): { v: RaidVoidling | undefined; short: ZoneShort | undefined } {
-  const spots = useVoidlingSpots()
-  return useMemo(() => {
-    const v = raidVoidlingFor(target, spots, ROSTER)
-    return { v, short: v === undefined ? undefined : spots.find((s) => s.zone === v.zone)?.short }
-  }, [target, spots])
-}
 
 /** The hover of the voidling icon: where, the /loc or "no /loc yet", and where that came from. */
 export const voidlingTitle = (v: RaidVoidling): string => `${voidlingLine(v)} (${v.source})`
@@ -152,12 +138,12 @@ function focusPanelNote(): void {
 export const classQuestTitle = (quests: readonly string[]): string => `A quest for your class needs this boss: ${quests.join(', ')}`
 
 /**
- * The row of four. `view` is the boss as useBossFacts reads it (null while the catalogs load: no star,
- * no quest scroll). `popover`: the List opens the note in a popover; the Tile pins the boss and opens it in
+ * The row of four. `reading` is the boss as the board reads it (its `view` null while the catalogs load: no
+ * star, no quest scroll). `popover`: the List opens the note in a popover; the Tile pins the boss and opens it in
  * the panel.
  */
-export function BossIcons({ target, view, size, popover }: { target: RaidTarget; view: BossView | null; size: number; popover: boolean }): JSX.Element {
-  const { v } = useBossVoidling(target)
+export function BossIcons({ target, reading, size, popover }: { target: RaidTarget; reading: BossReading; size: number; popover: boolean }): JSX.Element {
+  const { v, view } = reading
   const { store } = useDetail()
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const wished = view?.facts.wished ?? []

@@ -7,7 +7,7 @@
 // about RAID PROGRESSION again — and its cards now route to the same mob page everything else
 // does, instead of opening a modal only this tab knew how to open.
 
-import { type JSX, type ReactNode, useCallback, useMemo, useState } from 'react'
+import { type JSX, type ReactNode, useCallback, useDeferredValue, useMemo, useState } from 'react'
 import {
   Box,
   FormControlLabel,
@@ -23,6 +23,7 @@ import { useBossKills } from './useBossKills'
 import type { BossKill, TargetStatus } from './bossStatus'
 import { CategorySection, LoadoutSections, type SectionProps } from './BossSections'
 import { BossBoard } from './BossBoard'
+import type { PanelProps } from './BossDetailPanel'
 import { BOSS_DENSITIES, BOSS_DENSITY_KEY, BOSS_LAYOUT_KEY, LIST_COLUMN, parseBossDensity, parseBossLayout, zoneSections, type BossDensity, type BossLayout } from './raidBoard'
 import { untilReset, hasCreditedAmbiguousKill, type LockoutWindow, type TierLock } from './lockout'
 import { useLockoutWeek } from './useLockoutWeek'
@@ -341,6 +342,11 @@ function weekManualClear(
   }
 }
 
+/** The detail panel's props as one object until one of them moves, so the memoized panel stands still. */
+function usePanel(p: PanelProps): PanelProps {
+  return useMemo(() => p, [p.statuses, p.roster, p.lockOf, p.manualClear, p.hiddenOf, p.onToggleHidden, p.onOpenMob, p.onOpenMapZone]) // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 /**
  * @param onOpenMob  route a roster card to the app-wide mob page (the Mobs tab). This view no
  *                   longer owns a detail surface of its own — one mob, one page, everywhere.
@@ -409,9 +415,11 @@ export default function BossView({ onOpenMob, onOpenMapZone }: { onOpenMob: (t: 
    */
   const defeated = useMemo(() => (mode === 'week' ? defeatedThisWeek(lockOf) : everDefeated), [mode, lockOf])
 
+  // Typing echoes at once; the entries follow (the standing search rule).
+  const asked = useDeferredValue(query)
   const filtered = useMemo(
-    () => filterRoster(statuses, { query, defeatedOnly, defeated, hidden: hidden.keys, showHidden }),
-    [statuses, query, defeatedOnly, defeated, hidden.keys, showHidden]
+    () => filterRoster(statuses, { query: asked, defeatedOnly, defeated, hidden: hidden.keys, showHidden }),
+    [statuses, asked, defeatedOnly, defeated, hidden.keys, showHidden]
   )
 
   const filteredByEra = useMemo(() => byEra(filtered), [filtered])
@@ -425,6 +433,7 @@ export default function BossView({ onOpenMob, onOpenMapZone }: { onOpenMob: (t: 
   const tally = loaded ? tallyLine(mode, roster, lockOf, week) : NO_ROSTER_YET
   const eraCount = (era: RaidEra): string | null =>
     loaded ? `${String(tallyCount(mode, rosterByEra[era], lockOf))}/${String(rosterByEra[era].length)}` : null
+  const weekly = mode === 'week' ? { lockOf, manualClear } : undefined
   const section = {
     layout: view.layout,
     density: view.density,
@@ -432,8 +441,10 @@ export default function BossView({ onOpenMob, onOpenMapZone }: { onOpenMob: (t: 
     onOpenMob,
     hiddenOf: hidden.has,
     onToggleHidden: hidden.toggle,
-    ...(mode === 'week' ? { lockOf, manualClear } : {})
+    ...weekly
   }
+
+  const panel = usePanel({ statuses, roster, hiddenOf: hidden.has, onToggleHidden: hidden.toggle, onOpenMob, onOpenMapZone, ...weekly })
 
   // `data-week-clears-ready` (week view only): whether useWeekClears has learned the character. A
   // rung is markable only when it is `true`, so an e2e that finds no markable rung can tell
@@ -468,7 +479,7 @@ export default function BossView({ onOpenMob, onOpenMapZone }: { onOpenMob: (t: 
 
       <BossBoard
         layout={view.layout}
-        panel={{ statuses, roster, hiddenOf: hidden.has, onToggleHidden: hidden.toggle, onOpenMob, onOpenMapZone, ...(mode === 'week' ? { lockOf, manualClear } : {}) }}
+        panel={panel}
       >
         {eraPanels.map((era) => (
           <EraPanel key={era} era={era} count={eraCount(era)} open={eraOpen.open[era]} onToggle={() => eraOpen.toggle(era)}>

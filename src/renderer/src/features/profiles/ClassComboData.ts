@@ -7,7 +7,10 @@
 // new ones arrive. A merge that only upserted `changed` would leave the ghost on screen forever.
 // Nothing here ever persists an id — the write path keys on TIME for exactly this reason.
 
-import type { ComboInterval, ComboSnap } from '@shared/classCombo'
+import type { ClassAbbr, ComboInterval, ComboSnap } from '@shared/classCombo'
+// RELATIVE value import (node-tested; `@shared` does not resolve there).
+import { resolvedClasses } from '../../../../shared/classCombo'
+import { kept, type Kept } from '../../lib/kept'
 import { useModule } from '../../lib/useModule'
 
 /** Pre-hydration state. `ready:false` is a data-availability flag, not an error. */
@@ -21,4 +24,22 @@ export function useComboSnap(): ComboSnap {
 /** Just the intervals, for the consumers that only ever do a time join. */
 export function useComboIntervals(): ComboInterval[] {
   return useComboSnap().intervals
+}
+
+const CURRENT_CLASSES: Kept<ClassAbbr[]> = { last: null }
+
+/**
+ * The current loadout's resolved classes, THE SAME ARRAY until the classes themselves change. Every
+ * class-bearing cast of yours moves the combo module (its evidence counts), and an array rebuilt per
+ * snapshot made each cast rebuild what keys on it: the Pet Den's plan and sheet, the Best in slot
+ * sheet, the Spellbook's corpus. Shared by every reader, so never edited in place.
+ */
+export function currentClassesOf(combo: ComboSnap): ClassAbbr[] {
+  const now = combo.current === null ? [] : resolvedClasses(combo.current)
+  return kept(CURRENT_CLASSES, [now.join(' ')], () => now)
+}
+
+/** `currentClassesOf` the live combo: "your classes" wherever a list of them is an input. */
+export function useCurrentClasses(): ClassAbbr[] {
+  return currentClassesOf(useComboSnap())
 }

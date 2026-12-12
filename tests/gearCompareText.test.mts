@@ -46,6 +46,23 @@ test('a ONE-SIDED DELAY is the weapon arriving or leaving, never a gain for losi
   assert.equal(compareDirection({ key: 'DELAY', item: 24 }), 'gain')
 })
 
+test('a PENALTY arriving is a loss, and losing one is a gain (Rod of Annihilation, owner 2026-12-12)', () => {
+  // The owner's card read "gain: INT -→-200 · MP -→-500": a side that states nothing hid the minus sign.
+  const rod = { INT: -200, MP: -500, SV_MAGIC: 10, DMG: 60, DELAY: 40 }
+  const worn = { DMG: 16, DELAY: 22 }
+  const words = (side: 'gain' | 'loss', rows: ReturnType<typeof compareStats>): string[] => rows.filter((r) => compareDirection(r) === side).map(arrowText)
+  const on = compareStats(rod, worn)
+  assert.deepEqual([...words('gain', on)].sort(), ['DMG 16→60', 'SV MAGIC -→10'])
+  assert.deepEqual([...words('loss', on)].sort(), ['DELAY 22→40', 'INT -→-200', 'MP -→-500'])
+  // The mirror: taking the Rod off for the same plain weapon gives the penalties back.
+  const off = compareStats(worn, rod)
+  assert.deepEqual([...words('gain', off)].sort(), ['DELAY 40→22', 'INT -200→-', 'MP -500→-'])
+  assert.deepEqual([...words('loss', off)].sort(), ['DMG 60→16', 'SV MAGIC 10→-'])
+  // Both sides stated: the smaller penalty is the better one.
+  assert.equal(compareDirection({ key: 'INT', item: -5, equipped: -10, delta: 5 }), 'gain')
+  assert.equal(compareDirection({ key: 'INT', item: -10, equipped: -5, delta: -5 }), 'loss')
+})
+
 test('the arrow entry is `KEY worn→this`, dash for a silent side, table spelling throughout', () => {
   assert.equal(arrowText({ key: 'AC', item: 5, equipped: 10, delta: -5 }), 'AC 10→5')
   assert.equal(arrowText({ key: 'DEX', item: 8 }), 'DEX -→8')

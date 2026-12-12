@@ -253,13 +253,15 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
   const model = useTierModel(rows, classes.classes, prefs.level, { ambidexterity: ambi.on, skills })
   const wishes = useBisWishes()
   const excluded = useExcludedItems()
+  // The sheet follows a click on Exclude (it is searched again whole); the button and the Excluded chip answer at once.
+  const excludedKeys = useDeferredValue(excluded.keys)
   // The attribute cap: hard 510, or the soft cap the log's reincarnations and the AA ranks give (owner, 2026-11-25).
   const statCap = useReincarnationCap()
   const statCaps = useMemo(() => attributeCaps(statCap), [statCap])
   // The character's deity gates the rows like the class picks (`bisAdmits`); null until `/outputfile achievements` states it.
   const deity = useDeity()
-  const { setup, owned, collected, admit, worn, sheet, totals, hasteRoom, obtainNote, reach } = useBisSheet(rows, prefs, { classes: classes.classes, deity, model, state: plus, statCaps, excluded: excluded.keys })
-  const stated = useStated(rows, model, classes.classes, { admit, held: owned, deity, excluded: excluded.keys })
+  const { setup, owned, collected, admit, worn, sheet, totals, hasteRoom, obtainNote, reach } = useBisSheet(rows, prefs, { classes: classes.classes, deity, model, state: plus, statCaps, excluded: excludedKeys })
+  const stated = useStated(rows, model, classes.classes, { admit, held: owned, deity, excluded: excludedKeys })
   const lane = (chip: TierChip, tier: TierSetup['board'][TierChip]): void => setPrefs({ ...prefs, board: { ...setup.board, [chip]: tier } })
   const cap = (chip: TierChip, value: number | undefined): void => {
     const caps: Partial<Record<TierChip, number>> = Object.fromEntries(Object.entries(prefs.caps).filter(([k]) => k !== chip))

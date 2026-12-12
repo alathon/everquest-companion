@@ -20,7 +20,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ClassAbbr } from '@shared/classCombo'
-import { resolvedClasses } from '@shared/classCombo'
 import type { ItemUpgradeState } from '@shared/itemUpgrade'
 import { GEAR_INDEX_VERSION, type GearBuildStats, type GearRow } from '@shared/planner/gear'
 import { skillModSearchText } from '@shared/planner/skillMod'
@@ -31,7 +30,7 @@ import { useCollectedItems } from '../collections/useCollected'
 import type { CollectedItem } from '@shared/collections/view'
 import { isKept } from '@shared/lootDisposition'
 import { useLootHistory } from '../loot/useLootHistory'
-import { useComboSnap } from '../profiles/ClassComboData'
+import { useCurrentClasses } from '../profiles/ClassComboData'
 import { type Kept, kept } from '../../lib/kept'
 import { characterEpoch, heldNow, holdFor, type Held } from '../../lib/characterEpoch'
 import { useModule } from '../../lib/useModule'
@@ -552,11 +551,9 @@ export function useGearClasses(): GearClasses {
 export function useFollowingClasses(
   key: 'eq.gear.classes' | 'eq.spells.classes' | 'eq.aa.classes' | 'eq.planner.classPins'
 ): GearClasses {
-  const combo = useComboSnap()
-  const current = combo.current
   // An unresolved slot contributes nothing, so a half-known combo yields the classes it does know
   // and nothing it does not (law 1).
-  const detected = useMemo(() => (current === null ? [] : resolvedClasses(current)), [current])
+  const detected = useCurrentClasses()
   // THE PIN IS PER CHARACTER (fork ask, kaltinril 2026-09-04): a twink druid and a WAR/MNK/SHM
   // main each keep their own, keyed by name, so a character switch stops resetting the trio by
   // hand. A character with no pin of its own reads the legacy `'*'` fallback, then detection.

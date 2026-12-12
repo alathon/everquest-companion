@@ -20,8 +20,7 @@ import type { TargetStatus } from './bossStatus'
 import { chipFacts, entryLabel, killCountText, killDateTitle, type ChipFacts, type EntryProps } from './bossCard'
 import { BossPortrait } from './BossPortrait'
 import { useBossHover } from './BossInfo'
-import { BossIcons, useBossVoidling } from './BossIcons'
-import { useBossFacts } from './useBossFacts'
+import { BossIcons } from './BossIcons'
 import { HideTargetButton, TargetKilledBadge } from './cardCorners'
 import DifficultyLadder from './DifficultyLadder'
 import { voidlingLine } from './raidEras'
@@ -89,9 +88,9 @@ function KillDate({ s, size, counted }: { s: TargetStatus; size: Size; counted: 
 }
 
 /** The name, the lines its size carries, then the week's ladder (the last thing in the box) or the date. */
-function CardCaption({ s, density, ladder, baseMark }: { s: TargetStatus; density: CardDensity } & Pick<EntryProps, 'ladder' | 'baseMark'>): JSX.Element {
+function CardCaption({ s, density, reading, ladder, baseMark }: { s: TargetStatus; density: CardDensity } & Pick<EntryProps, 'reading' | 'ladder' | 'baseMark'>): JSX.Element {
   const size = CARD_SIZE[density]
-  const { v } = useBossVoidling(s.target)
+  const { v } = reading
   const roomy = density !== 'medium'
   return (
     // the same least height on every card of a size, so an undefeated card is as tall as its neighbours
@@ -110,11 +109,10 @@ function CardCaption({ s, density, ladder, baseMark }: { s: TargetStatus; densit
   )
 }
 
-export function BossCardTile({ s, density, flash, lock, ladder, baseMark, onOpen, hidden, onToggleHidden }: EntryProps & { density: CardDensity }): JSX.Element {
+export function BossCardTile({ s, density, reading, flash, lock, ladder, baseMark, onOpen, hidden, onToggleHidden }: EntryProps & { density: CardDensity }): JSX.Element {
   const size = CARD_SIZE[density]
   const chip = chipFacts(s, lock)
   const tc = chip.style.bg
-  const view = useBossFacts(s.target)
   const { hover, shown } = useBossHover(s.target.name, onOpen)
   return (
     <Box
@@ -142,10 +140,10 @@ export function BossCardTile({ s, density, flash, lock, ladder, baseMark, onOpen
         {chip.on && <TargetKilledBadge tier={chip.style} size={density === 'large' ? 24 : 20} />}
         {onToggleHidden && <HideTargetButton name={s.target.name} hidden={hidden} onToggle={onToggleHidden} />}
         <CardMedia s={s} chip={chip} size={size} />
-        <CardCaption s={s} density={density} ladder={ladder} baseMark={baseMark} />
+        <CardCaption s={s} density={density} reading={reading} ladder={ladder} baseMark={baseMark} />
       </Paper>
       <Box sx={{ display: 'flex', justifyContent: 'center', mt: 0.25 }}>
-        <BossIcons target={s.target} view={view} size={size.icons} popover={false} />
+        <BossIcons target={s.target} reading={reading} size={size.icons} popover={false} />
       </Box>
     </Box>
   )

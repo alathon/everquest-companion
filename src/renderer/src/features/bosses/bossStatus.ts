@@ -85,6 +85,28 @@ export function allStatuses(targets: RaidTarget[], kills: KillMap): TargetStatus
   return targets.map((t) => statusFor(t, lower))
 }
 
+function sameRun(a: KillTierRun, b: KillTierRun): boolean {
+  const keys = Object.keys(b) as (keyof KillTierRun)[]
+  return Object.keys(a).length === keys.length && keys.every((k) => Object.is(a[k], b[k]))
+}
+
+/** Do two statuses of one target state the same kills? Every scalar but `killed` is folded from `tiers`. */
+function sameStatus(a: TargetStatus, b: TargetStatus): boolean {
+  const tiers = Object.keys(b.tiers).map(Number)
+  if (a.target !== b.target || a.killed !== b.killed || Object.keys(a.tiers).length !== tiers.length) return false
+  return tiers.every((t) => t in a.tiers && sameRun(a.tiers[t], b.tiers[t]))
+}
+
+/**
+ * `next` with every status that says what it said before kept as the SAME OBJECT, and the same list when
+ * nothing on the roster moved. The kill map is a new object on every kill of anything, and most kills are
+ * no raid target's: a memoized row redraws for its own kill alone (BossSections.tsx).
+ */
+export function keptStatuses(prev: TargetStatus[], next: TargetStatus[]): TargetStatus[] {
+  const out = next.map((s, i) => (i < prev.length && sameStatus(prev[i], s) ? prev[i] : s))
+  return out.length === prev.length && out.every((s, i) => s === prev[i]) ? prev : out
+}
+
 /**
  * ONE KILL, as the celebration detector reports it: the target's status AFTER the kill, and the
  * INSTANCE TIER that kill happened on.

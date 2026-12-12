@@ -24,13 +24,14 @@ const arc = (r: number, frac: number): string => {
   return `${f(C * frac)} ${f(C)}`
 }
 
-interface Ctx {
+/** What every mark is drawn with. Exported with the marks for the icon legend (WorldLegend.tsx). */
+export interface ZoneCtx {
   k: number
   theme: WorldTheme
   routeColor: string
 }
 
-function Badge({ text, x, y, fill, txt, ctx }: { text: string; x: number; y: number; fill: string; txt: string; ctx: Ctx }): JSX.Element {
+export function Badge({ text, x, y, fill, txt, ctx }: { text: string; x: number; y: number; fill: string; txt: string; ctx: ZoneCtx }): JSX.Element {
   const sk = Math.sqrt(ctx.k)
   const bw = Math.max(18, 8 + text.length * 7) / sk
   const bh = 18 / sk
@@ -44,7 +45,7 @@ function Badge({ text, x, y, fill, txt, ctx }: { text: string; x: number; y: num
   )
 }
 
-function Bubble({ z, ctx }: { z: ZoneDraw; ctx: Ctx }): JSX.Element {
+export function Bubble({ z, ctx }: { z: Pick<ZoneDraw, 'n' | 'ready' | 'region' | 'sel' | 'start'> & { p: Pick<ZoneDraw['p'], 'r'> }; ctx: ZoneCtx }): JSX.Element {
   const t = ctx.theme
   const r = z.p.r
   const rr = r + 4
@@ -74,22 +75,25 @@ function inkIcon(mark: ZoneMark, u: number, stroke: string, sw: number): JSX.Ele
   return null
 }
 
-function Dot({ z, ctx }: { z: ZoneDraw; ctx: Ctx }): JSX.Element {
+/** A zone with no open step: a dot, a city's diamond or a dungeon's ring (Ink's little pictures). */
+export function ZoneShape({ mark, lit, region, ctx }: { mark: ZoneMark; lit: boolean; region: string; ctx: ZoneCtx }): JSX.Element {
   const t = ctx.theme
   const sk = Math.sqrt(ctx.k)
   const gr = 4 / sk
-  const gf = z.lit ? t.minorLit : t.minor
-  const mark = zoneMark(z.zone.id, z.zone.city)
+  const gf = lit ? t.minorLit : t.minor
   const icon = t.icons ? inkIcon(mark, (mark === 'city' ? 4.5 : 4) / sk, '#1d1a16', 1 / sk) : null
-  let shape: JSX.Element
-  if (icon !== null) shape = icon
-  else if (mark === 'city') shape = <rect x={-gr} y={-gr} width={2 * gr} height={2 * gr} transform="rotate(45)" fill={gf} stroke={t.halo} strokeWidth={0.8 / sk} />
-  else if (mark === 'dungeon') shape = <circle r={gr} fill={t.halo} stroke={gf} strokeWidth={1.6 / sk} />
-  else shape = <circle r={gr * 1.05} fill={gf} stroke={t.dotRing ?? z.region} strokeOpacity={t.dotRing === undefined ? 0.6 : 1} strokeWidth={1.4 / sk} />
+  if (icon !== null) return icon
+  if (mark === 'city') return <rect x={-gr} y={-gr} width={2 * gr} height={2 * gr} transform="rotate(45)" fill={gf} stroke={t.halo} strokeWidth={0.8 / sk} />
+  if (mark === 'dungeon') return <circle r={gr} fill={t.halo} stroke={gf} strokeWidth={1.6 / sk} />
+  return <circle r={gr * 1.05} fill={gf} stroke={t.dotRing ?? region} strokeOpacity={t.dotRing === undefined ? 0.6 : 1} strokeWidth={1.4 / sk} />
+}
+
+function Dot({ z, ctx }: { z: ZoneDraw; ctx: ZoneCtx }): JSX.Element {
+  const sk = Math.sqrt(ctx.k)
   return (
     <>
       <circle r={9} fill="transparent" />
-      {shape}
+      <ZoneShape mark={zoneMark(z.zone.id, z.zone.city)} lit={z.lit} region={z.region} ctx={ctx} />
       {z.start && <circle r={9 / sk} fill="none" stroke={ctx.routeColor} strokeWidth={1.5 / sk} strokeDasharray={`${f(3 / sk)} ${f(3 / sk)}`} data-testid="world-here-ring" />}
     </>
   )
@@ -98,9 +102,21 @@ function Dot({ z, ctx }: { z: ZoneDraw; ctx: Ctx }): JSX.Element {
 /** The Ports layer's marks: a druid port's green D on the left, a wizard port's blue W on the right. */
 const PORT_MARK: Readonly<Record<PortClass, { letter: string; fill: string; side: number }>> = { druid: { letter: 'D', fill: '#3f9d58', side: -1 }, wizard: { letter: 'W', fill: '#4f7fd6', side: 1 } }
 
-function PortMarks({ ports, r, ctx }: { ports: PortsHere; r: number; ctx: Ctx }): JSX.Element {
+export function PortLetter({ c, ctx }: { c: PortClass; ctx: ZoneCtx }): JSX.Element {
   const sk = Math.sqrt(ctx.k)
   const rr = 6.5 / sk
+  return (
+    <>
+      <circle r={rr} fill={PORT_MARK[c].fill} stroke={ctx.theme.badgeStroke} strokeWidth={1.2 / sk} />
+      <text y={rr * 0.36} textAnchor="middle" fontSize={9 / sk} fontWeight={700} fill="#fff" style={{ stroke: 'none' }}>
+        {PORT_MARK[c].letter}
+      </text>
+    </>
+  )
+}
+
+function PortMarks({ ports, r, ctx }: { ports: PortsHere; r: number; ctx: ZoneCtx }): JSX.Element {
+  const sk = Math.sqrt(ctx.k)
   return (
     <>
       {PORT_CLASSES.filter((c) => ports[c].length > 0).map((c) => {
@@ -108,10 +124,7 @@ function PortMarks({ ports, r, ctx }: { ports: PortsHere; r: number; ctx: Ctx })
         return (
           <g key={c} transform={`translate(${f(m.side * (r + 3 / sk))},${f(r * 0.55 + 4 / sk)})`} data-testid="world-port-mark" data-port={c} style={{ cursor: 'help' }}>
             <title>{ports.title}</title>
-            <circle r={rr} fill={m.fill} stroke={ctx.theme.badgeStroke} strokeWidth={1.2 / sk} />
-            <text y={rr * 0.36} textAnchor="middle" fontSize={9 / sk} fontWeight={700} fill="#fff" style={{ stroke: 'none' }}>
-              {m.letter}
-            </text>
+            <PortLetter c={c} ctx={ctx} />
           </g>
         )
       })}
@@ -123,9 +136,22 @@ function PortMarks({ ports, r, ctx }: { ports: PortsHere; r: number; ctx: Ctx })
  *  item's rose P on the right; rounded squares, so they never read as a spell's circle. */
 const ITEM_MARK: Readonly<Record<ItemPortKind, { letter: string; fill: string; side: number }>> = { click: { letter: 'C', fill: '#b9771f', side: -1 }, consumable: { letter: 'P', fill: '#b0457f', side: 1 } }
 
-function ItemMarks({ items, r, ctx }: { items: ItemPortsHere; r: number; ctx: Ctx }): JSX.Element {
+export function ItemLetter({ c, owned, ctx }: { c: ItemPortKind; owned: boolean; ctx: ZoneCtx }): JSX.Element {
   const sk = Math.sqrt(ctx.k)
   const h = 6.5 / sk
+  return (
+    <>
+      {owned && <rect x={-h - 2.2 / sk} y={-h - 2.2 / sk} width={2 * h + 4.4 / sk} height={2 * h + 4.4 / sk} rx={3.5 / sk} fill="none" stroke="#f2c94c" strokeWidth={1.8 / sk} />}
+      <rect x={-h} y={-h} width={2 * h} height={2 * h} rx={2.5 / sk} fill={ITEM_MARK[c].fill} stroke={ctx.theme.badgeStroke} strokeWidth={1.2 / sk} />
+      <text y={h * 0.36} textAnchor="middle" fontSize={9 / sk} fontWeight={700} fill="#fff" style={{ stroke: 'none' }}>
+        {ITEM_MARK[c].letter}
+      </text>
+    </>
+  )
+}
+
+function ItemMarks({ items, r, ctx }: { items: ItemPortsHere; r: number; ctx: ZoneCtx }): JSX.Element {
+  const sk = Math.sqrt(ctx.k)
   return (
     <>
       {ITEM_PORT_KINDS.filter((c) => items[c].length > 0).map((c) => {
@@ -134,11 +160,7 @@ function ItemMarks({ items, r, ctx }: { items: ItemPortsHere; r: number; ctx: Ct
         return (
           <g key={c} transform={`translate(${f(m.side * (r + 17 / sk))},${f(r * 0.55 + 4 / sk)})`} data-testid="world-item-mark" data-port={c} data-owned={owned ? '1' : undefined} style={{ cursor: 'help' }}>
             <title>{items.title[c]}</title>
-            {owned && <rect x={-h - 2.2 / sk} y={-h - 2.2 / sk} width={2 * h + 4.4 / sk} height={2 * h + 4.4 / sk} rx={3.5 / sk} fill="none" stroke="#f2c94c" strokeWidth={1.8 / sk} />}
-            <rect x={-h} y={-h} width={2 * h} height={2 * h} rx={2.5 / sk} fill={m.fill} stroke={ctx.theme.badgeStroke} strokeWidth={1.2 / sk} />
-            <text y={h * 0.36} textAnchor="middle" fontSize={9 / sk} fontWeight={700} fill="#fff" style={{ stroke: 'none' }}>
-              {m.letter}
-            </text>
+            <ItemLetter c={c} owned={owned} ctx={ctx} />
           </g>
         )
       })}
@@ -148,7 +170,7 @@ function ItemMarks({ items, r, ctx }: { items: ItemPortsHere; r: number; ctx: Ct
 
 /** The Voidlings layer's mark: the app's red portal (lib/VoidlingGlyph.tsx) by the zone, its hover the spot's summary (seen when, the /loc,
  *  what it opens, the wiki's words). Bright when your own log saw it; dark when only the wiki names it; dark and dashed when only the maintainer's seed does. */
-function VoidlingMark({ spot, r, ctx }: { spot: VoidlingSpot; r: number; ctx: Ctx }): JSX.Element {
+function VoidlingMark({ spot, r, ctx }: { spot: VoidlingSpot; r: number; ctx: ZoneCtx }): JSX.Element {
   const sk = Math.sqrt(ctx.k)
   const scale = 19 / sk / VOIDLING_BOX
   const seen = spot.lastTs !== undefined
@@ -163,7 +185,38 @@ function VoidlingMark({ spot, r, ctx }: { spot: VoidlingSpot; r: number; ctx: Ct
   )
 }
 
-function LayerMarks({ z, ctx }: { z: ZoneDraw; ctx: Ctx }): JSX.Element | null {
+/** Timorous Deep's portal room: on the room's zone and on each city it reaches. */
+export function FirepotMark({ ctx }: { ctx: ZoneCtx }): JSX.Element {
+  return <Badge text="TD" x={0} y={0} fill="#8e3cc8" txt="#fff" ctx={ctx} />
+}
+
+/** Where you are bound. */
+export function BindMark({ ctx }: { ctx: ZoneCtx }): JSX.Element {
+  return <Badge text="B" x={0} y={0} fill="#1a8f94" txt="#fff" ctx={ctx} />
+}
+
+/** The two marks with a hover of plain words; the TD steps down when the best-zone star has its place. */
+function PlaceMarks({ z, r, ctx }: { z: ZoneDraw; r: number; ctx: ZoneCtx }): JSX.Element {
+  const sk = Math.sqrt(ctx.k)
+  return (
+    <>
+      {z.firepot !== undefined && (
+        <g transform={`translate(0,${f(r + (z.level?.best === undefined ? 20 : 38) / sk)})`} data-testid="world-firepot-mark" style={{ cursor: 'help' }}>
+          <title>{z.firepot}</title>
+          <FirepotMark ctx={ctx} />
+        </g>
+      )}
+      {z.bind !== undefined && (
+        <g transform={`translate(${f(-(r + 13 / sk))},${f(-7 / sk)})`} data-testid="world-bind-mark" style={{ cursor: 'help' }}>
+          <title>{z.bind}</title>
+          <BindMark ctx={ctx} />
+        </g>
+      )}
+    </>
+  )
+}
+
+function LayerMarks({ z, ctx }: { z: ZoneDraw; ctx: ZoneCtx }): JSX.Element | null {
   const big = z.n > 0
   const r = big ? z.p.r + 4 : 5
   const sk = Math.sqrt(ctx.k)
@@ -174,12 +227,13 @@ function LayerMarks({ z, ctx }: { z: ZoneDraw; ctx: Ctx }): JSX.Element | null {
       {z.ports !== undefined && <PortMarks ports={z.ports} r={r} ctx={ctx} />}
       {z.items !== undefined && <ItemMarks items={z.items} r={r} ctx={ctx} />}
       {z.voidling !== undefined && <VoidlingMark spot={z.voidling} r={r} ctx={ctx} />}
+      <PlaceMarks z={z} r={r} ctx={ctx} />
       {z.wish !== undefined && z.wish.length > 0 && <Badge text={`♥${String(z.wish.length)}`} x={-(big ? z.p.r * 0.72 : 7)} y={-(big ? z.p.r * 0.72 : 7)} fill="#b39ddb" txt="#15130d" ctx={ctx} />}
     </>
   )
 }
 
-function Zone({ z, ctx }: { z: ZoneDraw; ctx: Ctx }): JSX.Element {
+function Zone({ z, ctx }: { z: ZoneDraw; ctx: ZoneCtx }): JSX.Element {
   const big = z.n > 0
   const cls = `world-zone${z.lit ? ' world-lit' : ''}${z.sel ? ' world-sel' : ''}`
   return (

@@ -619,6 +619,11 @@ test('THE DROP TRIO IS ON THE WIRE (2026-08-25, ruling 4): aligned, deduped, abs
   assert.ok(sash.dropZones!.length >= 2, 'but every bandit zone is a place the sash drops in')
 })
 
+test('the quests behind the Source word are named on the row (the Source hover, 2026-12-12)', () => {
+  assert.deepEqual(byKey.get('black fur boots')?.rewardedBy, ['Shaman Epic Quest'])
+  for (const r of rows) assert.ok((r.source !== 'EPIC' && r.source !== 'QUEST') || (r.rewardedBy?.length ?? 0) > 0, `${r.name}: ${String(r.source)} with no quest named`)
+})
+
 test('the shield flag is answered at build, by the shared rule, for the census it states', () => {
   // 130 on the 2026-08-25 corpus (shield.ts carries the measurement against the plan branch's other
   // predicate). A floor, because the wiki grows - and an identity with the rule, because the flag

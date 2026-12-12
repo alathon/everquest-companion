@@ -982,8 +982,9 @@ export type ItemTiersSnap = Record<string, ItemTierRow>
 // hover rather than a fabricated one, and `page` is absent when no wiki page is known.
 
 /** `keep`: a merchant offered to buy an item the wiki data lacks, so keep it (owner ask, 2026-10-20;
- *  engine event_feed_offer.rs). */
-export type FeedEventKind = 'alert' | 'loot' | 'quest' | 'con' | 'keep'
+ *  engine event_feed_offer.rs). `voidling`: the player hailed one (owner ask, 2026-12-12; engine
+ *  event_feed_voidling.rs), shown only with a note (shared/voidlingHail.ts). */
+export type FeedEventKind = 'alert' | 'loot' | 'quest' | 'con' | 'keep' | 'voidling'
 
 /**
  * The consider context of a 'con' row (Task #63). Carried structurally instead of baked into
@@ -1034,6 +1035,8 @@ export interface FeedEvent {
   /** the mob's wiki pages exist but none has a picture (the Gaps tab's Images row): screenshot it.
    *  Never beside `unknown`, which wins (owner ask, 2026-10-20) */
   needsImage?: true
+  /** what a `voidling` row says; set by the overlay (shared/voidlingHail.ts), never by the engine */
+  voidlingNote?: 'ask' | 'saved'
 }
 
 /** eventFeed module. Delta = feed entries appended since the last flush. */

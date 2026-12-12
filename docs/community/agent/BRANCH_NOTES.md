@@ -174,6 +174,12 @@ where one exists.
     The Columns chip's count is still the stat columns; its menu has the identity group on top.
   - Fit columns (count-line chip, `gear-fit-columns`): `fitTableWidths(table)` = the double-click's
     fit over every drawn `th[data-col]`, and the stored map is REPLACED by the answer.
+- **Source hover** (owner, 2026-12-12). The Gear row still has ONE popper (`GearRowCompare`): over the cell marked
+  `SOURCE_CELL_PROPS` its title is `GearSourceCard` and its anchor that cell; elsewhere the compare pair. Never give the
+  cell a Tooltip or a `title`. Words: `shared/planner/sourceText.ts` (`sourceGroups`, and `sourceText` for the Best in
+  slot hovers). Quests are `GearRow.rewardedBy` (main, beside `source`); droppers are the renderer's `mergeItemSources`
+  read (NOT `dropZones[i]`, which is not aligned with `dropMobs[i]`); tradeskills and vendors are `useItemMarks`, asked
+  for when the card opens. Source is hidden by default (`DEFAULT_HIDDEN_COLUMNS`): a spec picks it first.
 - **Best in slot tab** (Malkil and the owner, 2026-11-24; merged 2026-11-24, R1 fixes on `bis-r1`; plan `plans/2026-11-24-bis-sheet.md` "Version 2 design", asks `requirements/bis-sheet.md`).
   - Files: `shared/planner/tierChips.ts` (chips, lanes, step, board text `bis2:`), `tierWeights.ts`
     (conversions, derived chips, units, budgets, score), `tierDefaults.ts` (class-guide defaults),
@@ -758,10 +764,17 @@ Traps
   3 / 2 / 1 / 1; Compact fits one screen (640 of 640), names cut near 9 characters. 1920x1080 (1342px): 4 / 3 / 2 / 2;
   Compact and Medium fit one screen. Medium at 330 gave 2 columns at 1280 with names cut to 7 characters.
 - ONE LIST OF SHOWN DROPS. `bossDrops.ts`: main's `lookupMob` with the item pages' era evidence when it resolves the
-  same page, else the catalog list, split by the mob page's `splitDropsByEra`; per-page snapshots, notifications
-  coalesced to one per frame. Every reader goes through `useBossFacts`: Needed for, the row's drops, the star, the
-  quest scroll, the loot table, the Tile summary. `bossQuests` joins related quests + `requiredItems` over the SHOWN drops
+  same page, else the catalog list, split by the mob page's `splitDropsByEra`; notifications coalesced to
+  one per frame. Every reader goes through one reading (`bossReadings.ts`, next bullet): Needed for, the row's drops,
+  the star, the quest scroll, the loot table, the Tile summary. `bossQuests` joins related quests + `requiredItems` over the SHOWN drops
   only, so no quest is named for a hidden item.
+- ONE READING PER BOSS, AND MEMOIZED ENTRIES (2026-12-12; before, every cast of yours, every kill of anything and every
+  search key redrew all 40 entries). `BossBoard` reads the classes, wish list, voidlings, catalogs and landed drops once
+  (`useBossFacts.ts`) and hands `bossReadings.ts` readings down by context; `BossSections` `Entry` is a `memo`. It holds
+  only while its props keep their identity, so: a new fact goes into the reading (kept by CONTENT there), never a hook in
+  a row; a new knob passed to `Entry` is a primitive or a stable function, never a closure made in render; a status keeps
+  its object until its own kills move (`bossStatus.keptStatuses`). `tests/raidBoardRows.test.mts` holds all three. With
+  By class loadout on, a cast still redraws its cards (the intervals are new objects each time).
 - MARKS. Gold quest scroll (`boss-icon-quest`, drawn only when it applies; hover lists the quests; it replaced the
   gold i) = `questClassSet(quest.classes)` (quests.json, never the quest name) against the loadout's resolved
   classes; "All" or unreadable never counts. Star = a shown drop on the wish list. `raidVoidlingFor(t, spots, roster)`
@@ -813,6 +826,15 @@ Traps
   Seed rows also appear in every player's "for the wiki" export as "Seen in a player's log" (intended). Retire a
   row by filling `VoidlingWikiNote.loc` once the wiki states the spot. As built: /loc only for the Kunark spots
   (Lake of Ill Omen, Dreadlands, Sebilis, Skyfire); the classic voidlings need a `/loc` typed beside them.
+- THE EVENT LOG ASKS FOR A MISSING SPOT (owner 2026-12-12; branch voidling-hail-note-1212). The engine's feed appends a
+  bare `voidling` row on the player's own LIVE hail (`event_feed_voidling.rs`; one per 10 s) and decides nothing else:
+  the `voidlings` visits carry neither "live" nor whose hail it was, so the note could not come from them alone.
+  `shared/voidlingHail.ts withVoidlingNotes` (pure, over `voidlingSpots`) keeps one per visit, on its first hail: `ask`
+  ("spot not known yet · type /loc, hail it, then /loc again"), `saved` ("spot saved") once a /loc typed after the hail
+  places it, else no row (known spot, /loc just before the hail, `inside`, no visit filed). An old `ask` goes when a later
+  visit places the voidling. Several raids in one zone: any /loc of the zone answers until the game names the raid; then
+  only that raid's /loc, or a zone whose /locs name no raid. The overlay reads the `voidlings` module only while its
+  feed holds such a row.
 
 ## Map waypoints and the Map pins overlay (was map-waypoints)
 

@@ -61,6 +61,7 @@
  */
 import type { ElectronApplication, Page } from 'playwright-core'
 import { check, countOf, hoverAt, note, settle, settleGone, settleStable } from './appHarness.mjs'
+import { pickColumns } from './gearColumnSteps.mjs'
 import { clearPicks, pickIn } from './gearFilterSteps.mjs'
 import type { GearRow } from '../../src/shared/planner/gear'
 
@@ -73,6 +74,9 @@ const SEARCH = '[data-testid="gear-search"] input'
 const SLOT_PICKER = '[data-testid="gear-slot"]'
 const COUNT = '[data-testid="gear-count"]'
 const ERA_TOGGLE = '[data-testid="gear-era-toggle"]'
+/** The Source cell, and the card the row's one popper shows there instead of the pair (owner, 2026-12-12). */
+const SOURCE_CELL = '[data-testid="gear-cell-source"]'
+export const SOURCE_CARD = '[data-testid="gear-source-card"]'
 const WISH = '[data-testid="gear-wish"]'
 const NAME_LINK = '[data-testid="planner-donor-name"]'
 
@@ -485,10 +489,38 @@ async function stepSecondHand(page: Page): Promise<void> {
   await clearPicks(page, SLOT_PICKER)
 }
 
+/** Point at a row's Source cell and read its card; '' when it never opened. */
+export async function openSourceOn(page: Page, key: string): Promise<string> {
+  if (!(await hoverAt(page, `${rowOf(key)} ${SOURCE_CELL}`, 0.5, 0.5))) return ''
+  await until(async () => (await countOf(page, SOURCE_CARD)) === 1, 10_000)
+  return settleStable(() => page.evaluate((s) => (document.querySelector(s) as HTMLElement | null)?.innerText ?? '', SOURCE_CARD), {
+    timeoutMs: 10_000
+  })
+}
+
+/**
+ * 5. THE SOURCE CELL (owner, 2026-12-12): the row's one popper says where the item comes from there, with no
+ * pair beside it, and the pair is back on the rest of the row. The words are tests/gearSourceText.test.mts's.
+ * The column is hidden by default: the picker puts it on the table here and takes it off again.
+ */
+async function stepSourceCell(page: Page, key: string): Promise<void> {
+  await pickColumns(page, ['source'])
+  if (!check('the Columns picker puts Source on the table', await until(async () => (await countOf(page, `${rowOf(key)} ${SOURCE_CELL}`)) === 1, 10_000))) return
+  await openPairOn(page, rowOf(key), key)
+  await hoverAt(page, `${rowOf(key)} ${SOURCE_CELL}`, 0.5, 0.5)
+  const open = await until(async () => (await countOf(page, SOURCE_CARD)) === 1, 10_000)
+  check('pointing at the Source cell opens the source card in place of the pair', open && (await countOf(page, PAIR)) === 0)
+  check('it names a source', (await openSourceOn(page, key)).includes('Quest reward from'))
+  check('the rest of the row still opens the pair', (await openPairOn(page, `${rowOf(key)} ${NAME_LINK}`, key)).present && (await countOf(page, SOURCE_CARD)) === 0)
+  check('and it closes with the pointer', await closePair(page))
+  await pickColumns(page, ['source'])
+}
+
 /** The whole comparison step. Hands the tab back with nothing narrowed and no pair open. */
 export async function stepGearCompare(app: ElectronApplication, page: Page, base: GearRow): Promise<void> {
   if (await stepPairOpens(page, base)) {
     await stepStillClickable(page, base.key)
+    await stepSourceCell(page, base.key)
     await stepNarrow(app, page, base.key)
   }
   await closePair(page)

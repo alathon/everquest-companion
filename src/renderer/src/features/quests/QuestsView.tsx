@@ -6,14 +6,13 @@
 // PROGRESS COMES THROUGH ONE SEAM (questProgressSeam.ts); everything below takes it as props.
 // THE GRAPH IS BUILT HERE (questGraphHooks.ts), once per page, so the page and the node panel agree.
 
-import { type JSX, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type JSX, useCallback, useEffect, useRef, useState } from 'react'
 import { Box, CircularProgress, Stack, Typography } from '@mui/material'
 import type { ClassAbbr } from '@shared/classCombo'
-import { resolvedClasses } from '@shared/classCombo'
 import type { NavBack } from '../../appRouting'
 import { useBackTarget, useForwardTarget } from '../../appBack'
 import { ItemDrillDown } from '../mobs/MobDropRow'
-import { useComboSnap } from '../profiles/ClassComboData'
+import { useCurrentClasses } from '../profiles/ClassComboData'
 import { QuestBrowse } from './QuestBrowse'
 import { QuestNavRow } from './QuestNavRow'
 import { QuestPage } from './QuestPage'
@@ -43,8 +42,7 @@ export interface QuestsViewProps extends QuestDoors {
 
 /** The classes the app believes this character runs, for "My classes". */
 function useMyClasses(): readonly ClassAbbr[] {
-  const current = useComboSnap().current
-  return useMemo(() => (current === null ? [] : resolvedClasses(current)), [current])
+  return useCurrentClasses()
 }
 
 /** A link from another tab: open that quest on a fresh trail (Back leaves for that tab), then retire the ask. */

@@ -49,6 +49,7 @@ import { Tooltip } from '../../lib/Tooltip'
 import UnreleasedSlayerMap from '../../unreleasedSlayerMap'
 import MapZoneSize from './MapZoneSize'
 import { MapVoidlingMark } from './MapVoidlingMark'
+import { ZoneMapLegend, useZoneMarks } from './ZoneMapLegend'
 
 /** How long the jump-to marker stays on screen. Long enough to find, short enough to forget. */
 const MARKER_MS = 2600
@@ -96,11 +97,11 @@ export function useSearchJump(args: {
   const viewNow = useRef({ zoomedIn, scale: view.scale })
   viewNow.current = { zoomedIn, scale: view.scale }
   const jump = useCallback(
-    (x: number, y: number) => {
+    (x: number, y: number, zoom = JUMP_ZOOM) => {
       // Fitted ⇒ a POI is a couple of pixels wide, so the jump also zooms in; already zoomed ⇒
       // keep the scale the user chose and only re-centre.
       const v = viewNow.current
-      centerOn(x, y, v.zoomedIn ? undefined : v.scale * JUMP_ZOOM)
+      centerOn(x, y, v.zoomedIn ? undefined : v.scale * zoom)
       setMarker({ x, y, at: Date.now() })
     },
     [centerOn]
@@ -109,7 +110,7 @@ export function useSearchJump(args: {
   const onJump = useCallback(
     (to: JumpTarget) => {
       if (to.zone === zone) {
-        if (to.at) jump(to.at.x, to.at.y)
+        if (to.at) jump(to.at.x, to.at.y, to.zoom)
         return
       }
       pick(to.zone)
@@ -121,7 +122,7 @@ export function useSearchJump(args: {
 
   useEffect(() => {
     if (pending?.at == null || zone !== pending.zone || size.w <= 0) return
-    jump(pending.at.x, pending.at.y)
+    jump(pending.at.x, pending.at.y, pending.zoom)
     setPending(null)
   }, [pending, zone, size.w, jump])
 
@@ -217,6 +218,7 @@ function MapSurface({
     const installed = new Set(zones)
     return (display: string) => connectionTarget(display, installed)
   }, [zones])
+  const marks = useZoneMarks({ points: data.points, layers, linkFor, pane, tracked: tracked.length > 0, timers, loc: locMarker != null })
   const at = marker == null ? null : labelPosition(vp, marker)
   // The SELECTION ring — one symbol for both kinds of pane row, so a wiki mob and a map label
   // are marked identically once clicked. Persistent, unlike the search jump's flash: a selection
@@ -286,7 +288,8 @@ function MapSurface({
           the same `project` every other mark uses. Nothing here knows which way north is. */}
       {locMarker != null && <MapLocMarker at={mapFromLoc(locMarker)} loc={locMarker} vp={vp} heading={locHeading} />}
       {/* A raid voidling in this zone: a pin at its /loc, else a badge (shared/voidlings.ts). */}
-      <MapVoidlingMark zone={data.zone} vp={vp} />
+      <MapVoidlingMark zone={data.zone} vp={vp} onJump={onJump} />
+      <ZoneMapLegend zone={data.zone} marks={marks} />
       {/* The picked Slayer counters, shaded where their mobs spawn. */}
       <UnreleasedSlayerMap zone={data.zone} vp={vp} />
     </Box>

@@ -8,6 +8,7 @@ import type { BossDensity } from './raidBoard'
 import type { LadderRung, TierLock } from './lockout'
 import type { BaseRungMark } from './DifficultyLadder'
 import type { MobTarget } from '../mobs/mobTarget'
+import type { BossReading } from './bossReadings'
 // RELATIVE value imports (the lockout.ts precedent): this module is node-tested, where `@shared`
 // does not resolve. tierChip.ts reaches shared/kills.ts the same way.
 import { tierStyle, type TierStyle } from '../../lib/tierChip'
@@ -20,6 +21,8 @@ import { formatDateTime } from '../../lib/formatDate'
  */
 export interface EntryProps {
   s: TargetStatus
+  /** the boss's facts, marks and voidling as the board reads them (bossReadings.ts) */
+  reading: BossReading
   /** how much the entry shows: the toolbar's four sizes, smallest to biggest (raidBoard.BOSS_DENSITIES) */
   density: BossDensity
   flash: boolean
