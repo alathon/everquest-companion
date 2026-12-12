@@ -22,7 +22,6 @@ use crate::combat::charm::CharmVerdict;
 use crate::combat::deathrecap;
 use crate::combat::encounter::ZoneSessionClose;
 use crate::combat::lifecycle::{ensure_encounter, eval_closure, finalize_current};
-use crate::combat::petcap;
 use crate::combat::procdetect::{
     castless_kind, is_castless_heal, lane_name_for, proc_eligible_damage, HealProcInput, ProcSide,
     SpellOrigin, SpellProcFold, QUICK_BUFF_AA,
@@ -43,10 +42,11 @@ use std::borrow::Cow;
 
 /// Fold one canonical event into the state machine.
 pub fn ingest_event(st: &mut EngineState, ev: &Event) {
-    // How many summoned pets an owner may hold follows the line's own time (`petcap.rs`), so a log
-    // written before Rulers of Kunark reads exactly as it always has.
-    let several = petcap::several_pets(ev.ts());
-    st.world.set_several_pets(several);
+    // How many summoned pets an owner may hold follows the line's own time, and yours what your own
+    // limit line said (`petcap.rs`), so a log written before Rulers of Kunark reads exactly as it
+    // always has.
+    st.world.allowance.read_line(ev);
+    let several = st.world.allowance.several();
     st.ally.watch.set_several_pets(several);
     // The three deadline models age out on the LOG clock, driven from the event stream and from the
     // snapshot — whichever observes the deadline first acts. The nudge sweep is ungated by
@@ -357,9 +357,9 @@ fn bind_pet_claim(st: &mut EngineState, name: &str, ts: i64, via: &str) {
     // Rulers of Kunark, only those past the cap), and the name index has to follow it out or routing
     // would go on admitting the retired pet's swings as yours. The world model decides; the index
     // and the charm model are told.
-    let cap = st.world.summoned_cap();
+    let cap = st.world.allowance.cap();
     let why = if cap > 1 {
-        let said = if st.world.stated_cap().is_some() {
+        let said = if st.world.allowance.stated().is_some() {
             " (your limit line)"
         } else {
             ""
@@ -1025,7 +1025,6 @@ fn ingest_cast(st: &mut EngineState, ev: &Event) -> bool {
 fn ingest_choice(st: &mut EngineState, ev: &Event) -> bool {
     match ev.kind_of() {
         Kind::StanceChange => {
-            st.world.forget_stated_cap();
             if let Some(name) = ev.str(Key::Stance).map(str::to_string) {
                 apply_stance(st, "stance", &name, ev.ts());
                 st.log_lazy(ev.ts(), "stance", "info", || format!("▸ stance: {name}"));
@@ -1033,7 +1032,6 @@ fn ingest_choice(st: &mut EngineState, ev: &Event) -> bool {
             true
         }
         Kind::InvocationChange => {
-            st.world.forget_stated_cap();
             if let Some(name) = ev.str(Key::Invocation).map(str::to_string) {
                 apply_stance(st, "invocation", &name, ev.ts());
                 st.log_lazy(ev.ts(), "invocation", "info", || {
@@ -1043,7 +1041,6 @@ fn ingest_choice(st: &mut EngineState, ev: &Event) -> bool {
             true
         }
         Kind::ArteChange => {
-            st.world.forget_stated_cap();
             let arte = ev.str(Key::Arte).unwrap_or("none");
             st.log_lazy(ev.ts(), "stance", "info", || format!("▸ arte: {arte}"));
             true
@@ -1079,16 +1076,15 @@ fn ingest_choice(st: &mut EngineState, ev: &Event) -> bool {
 }
 
 /// `You cannot have more pets: you have N, and ... allow(s) M.` — printed to you alone, so `M` is
-/// YOUR summoned-pet allowance, and it is your cap from here (`world/succession.rs`) until a stance,
-/// invocation or Arte line may have changed it. The refusals with no number change nothing.
+/// YOUR summoned-pet allowance, and it is your cap from here until a stance, invocation or Arte line
+/// may have changed it (`petcap::PetAllowance`, which read the line already). Written down here.
 fn note_pet_limit(st: &mut EngineState, ev: &Event) {
     if ev.str(Key::Reason) != Some("pets") {
         return;
     }
-    let Some(allowed) = (ev.int(Key::Allowed)).and_then(|n| usize::try_from(n).ok()) else {
+    let Some(allowed) = ev.int(Key::Allowed) else {
         return;
     };
-    st.world.note_stated_cap(allowed);
     let via = ev.str(Key::Via).unwrap_or_default();
     st.log_lazy(ev.ts(), "pet", "info", || {
         format!("▸ pet limit: {allowed} summoned pets ({via})")

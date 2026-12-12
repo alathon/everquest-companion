@@ -10,8 +10,12 @@
 //!
 //! Built before any multi-pet line was seen (owner, relayed 2026-12-02: "make your best guess.
 //! We'll fix it on go-live day."). The plan's item 17 lists what to check against the first log.
+//!
+//! [`PetAllowance`] is YOUR cap, read off your own lines. The meter's world model and the buff model
+//! each hold one, so the two cannot disagree about how many pets you may have.
 
 use crate::epoch::kunark_live_at;
+use crate::event::{Event, Key, Kind};
 
 /// Summoned pets per owner before Rulers of Kunark.
 pub const SUMMONED_PET_CAP: usize = 1;
@@ -23,7 +27,7 @@ pub const SUMMONED_PET_CAP: usize = 1;
 /// active Arte "suppresses your stance or invocation", so the stated most is three. The client's
 /// limit line (`You cannot have more pets: you have %1, and the Summoner Arte allows %2.`) carries
 /// the number as a blank: once YOUR line states it, `%2` is your cap instead of this guess
-/// (`world/succession.rs`); a group mate's pets keep this one.
+/// ([`PetAllowance`]); a group mate's pets keep this one.
 pub const KUNARK_SUMMONED_PET_CAP: usize = 3;
 
 /// The cap the line's date puts in force.
@@ -42,6 +46,69 @@ pub fn summoned_cap(several: bool) -> usize {
 #[must_use]
 pub fn several_pets(ts: i64) -> bool {
     kunark_live_at(ts)
+}
+
+/// How many summoned pets you may hold at the line being folded: the allowance your own limit line
+/// (`You cannot have more pets: ... allow(s) <allowed>.`) last stated, else the date's.
+#[derive(Debug, Clone, Copy, Default, serde::Serialize, serde::Deserialize)]
+pub struct PetAllowance {
+    /// The line was written on or after Rulers of Kunark's launch instant. The line's time, not
+    /// state, so nothing resets it.
+    several: bool,
+    /// What your limit line stated, until a stance, invocation or Arte line may have changed it.
+    stated: Option<usize>,
+}
+
+impl PetAllowance {
+    /// Every line, before it is folded: its date, and what it says about the allowance.
+    pub fn read_line(&mut self, ev: &Event) {
+        self.several = several_pets(ev.ts());
+        match ev.kind_of() {
+            Kind::StanceChange | Kind::InvocationChange | Kind::ArteChange => self.forget_stated(),
+            // The refusals with no number change nothing.
+            Kind::PetLimit if ev.str(Key::Reason) == Some("pets") => {
+                let allowed = ev.int(Key::Allowed).and_then(|n| usize::try_from(n).ok());
+                self.note_stated(allowed.unwrap_or(0));
+            }
+            _ => {}
+        }
+    }
+
+    /// The cap in force.
+    #[must_use]
+    pub fn cap(&self) -> usize {
+        self.stated.unwrap_or_else(|| summoned_cap(self.several))
+    }
+
+    /// True while the line's date allows several summoned pets per owner.
+    #[must_use]
+    pub fn several(&self) -> bool {
+        self.several
+    }
+
+    /// The allowance your own limit line stated, if one stands.
+    #[must_use]
+    pub fn stated(&self) -> Option<usize> {
+        self.stated
+    }
+
+    /// A zero is no allowance the game would state and is not taken.
+    fn note_stated(&mut self, allowed: usize) {
+        if allowed > 0 {
+            self.stated = Some(allowed);
+        }
+    }
+
+    /// The allowance may have changed (or the character has), so the date decides again.
+    pub fn forget_stated(&mut self) {
+        self.stated = None;
+    }
+
+    /// An allowance for the world model's own tests, which fold no lines.
+    #[cfg(test)]
+    pub fn for_test(several: bool, stated: Option<usize>) -> Self {
+        PetAllowance { several, stated }
+    }
 }
 
 #[cfg(test)]
@@ -85,5 +152,29 @@ mod tests {
     #[test]
     fn a_line_with_no_readable_stamp_keeps_one_pet() {
         assert!(!several_pets(0));
+    }
+
+    /// Your limit line's number stands until a stance, invocation or Arte line; a refusal with no
+    /// number and a zero change nothing.
+    #[test]
+    fn your_limit_line_is_the_cap_until_the_loadout_may_have_changed() {
+        let launched = at("America/Los_Angeles", "Sat Dec 12 12:00:00 2026");
+        let line = |rest: &str| {
+            Event::from_json(&format!(r#"{{"seq":0,"ts":{launched},"raw":"r",{rest}}}"#))
+                .expect("a JSON object")
+        };
+        let mut a = PetAllowance::default();
+        assert_eq!(a.cap(), 1);
+        a.read_line(&line(r#""kind":"zone""#));
+        assert_eq!((a.cap(), a.stated()), (3, None));
+        for change in ["stanceChange", "invocationChange", "arteChange"] {
+            a.read_line(&line(r#""kind":"petLimit","reason":"pets","allowed":2"#));
+            assert_eq!((a.cap(), a.stated()), (2, Some(2)));
+            a.read_line(&line(r#""kind":"petLimit","reason":"combat""#));
+            a.read_line(&line(r#""kind":"petLimit","reason":"pets","allowed":0"#));
+            assert_eq!(a.cap(), 2);
+            a.read_line(&line(&format!(r#""kind":"{change}""#)));
+            assert_eq!(a.cap(), 3, "{change}");
+        }
     }
 }
