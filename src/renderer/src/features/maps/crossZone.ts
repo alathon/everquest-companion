@@ -95,6 +95,8 @@ export interface CrossZoneRow {
 export interface JumpTarget {
   zone: ZoneShort
   at: { x: number; y: number } | null
+  /** how far a jump from the whole-zone view zooms in, when not the search's own (`MapBody.JUMP_ZOOM`) */
+  zoom?: number
 }
 
 /** The jump a row stands for, or null when there is no map on the other side of it. */

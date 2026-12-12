@@ -50,6 +50,7 @@ import { paperUrl } from './underBasic'
 import { WorldUnderlay } from './WorldUnderlay'
 import { WorldLinks, WorldPortLegs, WorldRoute } from './WorldLines'
 import { WorldZones } from './WorldZones'
+import { WorldLegend } from './WorldLegend'
 import { WorldSheetWords, WorldZoneWords } from './WorldSheet'
 import { WorldControls } from './WorldControls'
 import { WorldSide } from './WorldSide'
@@ -90,15 +91,11 @@ function useParkedPlan(): void {
 }
 
 /** The figure's corner furniture: the caption (bottom left) and the zoom buttons (bottom right). */
-function FigureUi({ theme, vp, fit, legend }: { theme: WorldTheme; vp: ViewApi; fit: View; legend: { ringsAt: number | null; ports: boolean; items: boolean; portLegs: boolean; voidlings: boolean } }): JSX.Element {
+function FigureUi({ theme, vp, fit }: { theme: WorldTheme; vp: ViewApi; fit: View }): JSX.Element {
   return (
     <>
       <Typography variant="caption" data-world-ui sx={{ position: 'absolute', left: 10, right: 56, bottom: 8, px: 1, py: 0.25, width: 'fit-content', maxWidth: 'calc(100% - 66px)', borderRadius: 1, bgcolor: theme.light ? 'rgba(247,240,224,.85)' : 'rgba(15,17,21,.75)', color: theme.light ? '#4a3b26' : 'text.secondary' }}>
-        Approximate map, not to scale · dashed: dock or portal{legend.ports ? ' · D: druid port, W: wizard port' : ''}
-        {legend.items ? ' · C: clickable item, P: potion or other used-up item, gold ring: you have it' : ''}
-        {legend.portLegs ? ' · dotted with a mark: the route takes a port' : ''}
-        {legend.voidlings ? ' · red portal: a raid voidling stands here (hover for when and what it opens)' : ''}
-        {legend.ringsAt !== null ? ` · rings: your level ${String(legend.ringsAt)}` : ''}
+        Approximate map, not to scale
       </Typography>
       <Box data-world-ui sx={{ position: 'absolute', right: 10, bottom: 10, display: 'flex', flexDirection: 'column', gap: 0.75 }}>
         <IconButton size="small" onClick={() => vp.zoomBy(1.3)} aria-label="Zoom in" data-testid="world-zoom-in" sx={{ bgcolor: 'background.paper' }}>
@@ -250,7 +247,8 @@ export default function WorldMapView(p: WorldMapProps): JSX.Element {
               <WorldZoneWords texts={labels.texts} leaders={labels.leaders} theme={theme} k={k} hovering={hover !== null} />
             </g>
           </svg>
-          <FigureUi theme={theme} vp={vp} fit={fit} legend={{ ringsAt: marks.level !== undefined ? levelOf : null, ports: marks.ports !== undefined, items: marks.items !== undefined, portLegs: drawn.ports.length > 0, voidlings: marks.voidlings !== undefined }} />
+          <FigureUi theme={theme} vp={vp} fit={fit} />
+          <WorldLegend zones={scene.zones} theme={theme} routeColor={lines.route.color} planOn={planOn} levelOf={levelOf} portLegs={drawn.ports.length > 0} />
         </Paper>
         <Paper variant="outlined" sx={{ overflow: 'auto', p: 1.75, minHeight: 0, maxHeight: { md: '100%' } }} aria-live="polite">
           <WorldSide

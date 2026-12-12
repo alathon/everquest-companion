@@ -36,14 +36,11 @@ import { useTheme } from '@mui/material'
 import { mobKey } from '@shared/mobKey'
 // The bundled boss roster (profile-keyed) — handed to mobArt.ts, which stays pure and node-tested.
 import { getBossData } from '../../data'
-import { PinHoverCard, onActivateKey } from './mapPinChrome'
+import { PIN_PX, PinHoverCard, onActivateKey, teardropStyle } from './mapPinChrome'
 import { mobPortraitUrl } from './mobArt'
 import type { MobPin, MobPaneRow, PlacedPin } from './mobPins'
 import type { MapViewport } from './useMapViewport'
 import { coordText } from './waypoint'
-
-/** Pin body size in CSS pixels. Does not scale with zoom, for the same reason label text doesn't. */
-const PIN_PX = 9
 
 /** Name, level, the spot in the /waypoint's order (`?` for a height the page did not state) and
  *  spawn share exactly as the page states them, plus any wish-list drops. */
@@ -150,14 +147,9 @@ export function MapMobPins(props: MapMobPinsProps): JSX.Element {
               position: 'absolute',
               left: at.px,
               top: at.py,
-              width: PIN_PX,
-              height: PIN_PX,
               marginLeft: -PIN_PX / 2,
               marginTop: -PIN_PX / 2,
-              borderRadius: '50% 50% 50% 0',
-              transform: 'rotate(-45deg)',
-              background: wished == null ? pinColor : wishColor,
-              boxShadow: '0 0 0 1px rgba(0,0,0,0.85)',
+              ...teardropStyle(wished == null ? pinColor : wishColor),
               opacity: pinOpacity(selected, killed),
               pointerEvents: 'auto',
               cursor: 'pointer',
