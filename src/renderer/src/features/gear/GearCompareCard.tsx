@@ -106,7 +106,7 @@
 //
 // EVERY WORD IS `gearCompare.ts`'s (pure, node-tested). This file owns where a line goes.
 
-import { type JSX, type ReactElement } from 'react'
+import { cloneElement, useState, type JSX, type MouseEvent, type ReactElement } from 'react'
 import type { GearRow } from '@shared/planner/gear'
 import { ITEM_MERGE_MAX_TIER, PLUS11_STATS_NOTE, statsHeldAtKnownMax } from '@shared/itemStats'
 import { percentLabel } from '@shared/itemUpgrade'
@@ -129,6 +129,7 @@ import {
   type EquippedCell,
   type StatCompare
 } from './gearCompare'
+import { GearSourceCard } from './GearSourceCard'
 import type { GearCompareData } from './gearData'
 
 /** How many of the item's own stats the left card lists before collapsing to "+N more". */
@@ -397,6 +398,14 @@ const COMPARE_SLOT_PROPS = {
   tooltip: { sx: { p: 0, bgcolor: 'transparent', maxWidth: 'none' } }
 } as const
 
+/** Marks the one cell of an anchor whose hover is the source card instead of the pair (GearTable's Source cell). */
+export const SOURCE_CELL_PROPS = { 'data-source-cell': '' } as const
+
+/** The marked cell the pointer is in, or null for anywhere else on the anchor. */
+function sourceCellAt(e: MouseEvent): HTMLElement | null {
+  return e.target instanceof Element ? e.target.closest<HTMLElement>('[data-source-cell]') : null
+}
+
 export interface GearRowCompareProps {
   row: GearRow
   data: GearCompareData
@@ -415,23 +424,32 @@ export interface GearRowCompareProps {
  * `enterDelay` is longer than the spell card's 250ms on purpose: the anchors here are dense list
  * rows, so a pointer crossing the list on its way to the scrollbar passes over a dozen of them and
  * must open none. `enterNextDelay` keeps that true after the first pair has opened.
+ *
+ * ON THE SOURCE CELL THE SAME POPPER SAYS WHERE THE ITEM COMES FROM (owner, 2026-12-12), under that
+ * cell, and the pair waits for the pointer to leave it: still one popper per row, in the same safe
+ * mode. The row re-renders only when the pointer enters or leaves the cell.
  */
 export function GearRowCompare({ row, data, children }: GearRowCompareProps): JSX.Element {
   // Guarantee 3: gone on the first pointerdown anywhere, capture phase (the shared mode's hook).
   // Controlled state is the only way to say that; MUI's own hover lifecycle still drives onOpen/onClose.
   const controlled = useCloseOnPointerDown()
+  const [sourceCell, setSourceCell] = useState<HTMLElement | null>(null)
   return (
     <Tooltip
       {...controlled}
-      title={<GearComparePair row={row} data={data} />}
+      title={sourceCell === null ? <GearComparePair row={row} data={data} /> : <GearSourceCard row={row} surface={ITEM_SURFACE} />}
       placement="bottom-start"
       disableInteractive
       enterDelay={350}
       enterNextDelay={350}
       leaveDelay={60}
-      slotProps={COMPARE_SLOT_PROPS}
+      slotProps={sourceCell === null ? COMPARE_SLOT_PROPS : { ...COMPARE_SLOT_PROPS, popper: { ...CLICK_THROUGH_POPPER, anchorEl: sourceCell } }}
     >
-      {children}
+      {cloneElement(children as ReactElement<{ onMouseOver?: (e: MouseEvent) => void }>, {
+        onMouseOver: (e) => {
+          setSourceCell(sourceCellAt(e))
+        }
+      })}
     </Tooltip>
   )
 }

@@ -14,9 +14,10 @@ import { cellScore, type BisCell, type CellScore } from '@shared/planner/bisShee
 import type { GearRow } from '@shared/planner/gear'
 import type { TierSetup } from '@shared/planner/tierChips'
 import { cellValues, itemBudget, modelOffHand, type TierModel } from '@shared/planner/tierWeights'
+import { sourceText } from '@shared/planner/sourceText'
 import { equipSlotOf, isAnyCell } from '@shared/planner/types'
 import { weaponSkillGap } from '@shared/planner/meleeModel'
-import { budgetText, compareHints, compareRows, hasteNote, mainHandText, offHandText, sourceText, weaponSkillText, type CompareRow, type Tone } from './bisText'
+import { budgetText, compareHints, compareRows, hasteNote, mainHandText, offHandText, weaponSkillText, type CompareRow, type Tone } from './bisText'
 import { CompareLine, CompareTable, SourceLine } from './BisParts'
 
 /** What the dump says is worn in a cell: the name and tier as worn, and the item data's row when it knows it. */
