@@ -182,6 +182,8 @@
 // be corrected by anything. Each of the other five would MINT a tail rather than join one, none is
 // named by any report, and none has a cast in the owner's log; a pattern is not evidence, so they
 // wait for a log that prints the pair.
+// SINCE 2026-12-12 `Refresh Summoning` has its lines (`spellCorrectionsWording.ts`), and the two Forms
+// are joins after all: `'s image shimmers.` is the illusions' sentence (`spellCorrectionsSubjectsCropped.ts`).
 //
 // ─────────────────────────────────────────────────────────────────────────────
 // THE VALIDATOR AND ITS CENSUS — THE WAVE THAT NOBODY REPORTED (JOS-412).
@@ -327,6 +329,7 @@ import type { CorrectionAttribution, SpellCorrection } from './spellCorrections'
 // shared with the machinery that reads it. The edge is the same shape too — the list imports only
 // the TYPE from here, so it is one-way at runtime.
 import { SUBJECT_DRIFTS } from './spellCorrectionsSubjectsList'
+import { CROPPED_SUBJECT_DRIFTS } from './spellCorrectionsSubjectsCropped'
 
 /**
  * One subject restoration. `field` and the sentence itself are implied — a row cannot express
@@ -376,13 +379,14 @@ function defaultEvidence(d: SubjectDrift): string {
 }
 
 /** The drift table, as the overlay consumes it. Appended to `SPELL_CORRECTIONS`. */
-export const SUBJECT_PLACEHOLDER_CORRECTIONS: readonly SpellCorrection[] = SUBJECT_DRIFTS.map(
-  (d) => ({
-    spells: d.spells,
-    field: 'msgCastOnOther' as const,
-    from: d.from,
-    to: d.to,
-    attribution: d.attribution ?? 'sole',
-    evidence: d.evidence ?? defaultEvidence(d)
-  })
-)
+export const SUBJECT_PLACEHOLDER_CORRECTIONS: readonly SpellCorrection[] = [
+  ...SUBJECT_DRIFTS,
+  ...CROPPED_SUBJECT_DRIFTS
+].map((d) => ({
+  spells: d.spells,
+  field: 'msgCastOnOther' as const,
+  from: d.from,
+  to: d.to,
+  attribution: d.attribution ?? 'sole',
+  evidence: d.evidence ?? defaultEvidence(d)
+}))
