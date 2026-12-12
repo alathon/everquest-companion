@@ -47,6 +47,7 @@ import { useModule } from '../../lib/useModule'
 import { useRawPref } from '../combat/useCombatPrefs'
 import { COUNT_SOURCE_OPTIONS } from '../inventory/countSource'
 import type { GroupRow } from './lootGrouping'
+import { LootZoneSelect, type LootZoneSelectProps } from './LootZoneSelect'
 import { LOOT_RATE_TITLE, lootRateText } from './lootRateText'
 import { DEFAULT_LOOT_SORT, isLootSortKey, naturalDir, nextLootSort, type LootSort, type LootSortKey } from './lootSort'
 import { useLootServed } from './useLootHistory'
@@ -215,7 +216,7 @@ export function LootSourceToggle({
   )
 }
 
-export interface LootToolbarProps extends LootKindSwitches {
+export interface LootToolbarProps extends LootKindSwitches, LootZoneSelectProps {
   /** The search box: its chips, the text still in it, and Any / All (components/ChipTermSearch). */
   search: TermSearch
   setSearch: (v: TermSearch) => void
@@ -245,6 +246,9 @@ export function LootToolbar({
   era,
   setEra,
   eraChoices,
+  zone,
+  setZone,
+  history,
   invOnlyCount,
   showInventoryOnly,
   onToggleInventoryOnly,
@@ -282,7 +286,8 @@ export function LootToolbar({
         label="Only epic items"
       />
       <EraFilterSelect era={era} setEra={setEra} eraChoices={eraChoices} />
-      {groupByItem && invOnlyCount > 0 && (
+      <LootZoneSelect zone={zone} setZone={setZone} history={history} />
+      {zone === '' && groupByItem && invOnlyCount > 0 && (
         <Chip
           size="small"
           variant={showInventoryOnly ? 'filled' : 'outlined'}

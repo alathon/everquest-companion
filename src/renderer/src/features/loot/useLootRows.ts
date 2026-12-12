@@ -26,6 +26,8 @@ export interface LootRowsInput {
    *  it is on; a name whose marks have not landed yet, or that names no era, is left out. */
   era: EraFilter
   showInventoryOnly: boolean
+  /** Inventory exports cannot prove where an item dropped. */
+  zoneRestricted: boolean
   /** Which order the GROUPED table is in (lootSort.ts). The flat ledger is a chronological
    *  ledger and stays newest-first whatever this says — see the toolbar's gate. */
   sort: LootSort
@@ -76,6 +78,7 @@ export function useLootRows({
   epicOnly,
   era,
   showInventoryOnly,
+  zoneRestricted,
   sort
 }: LootRowsInput): LootRows {
   // Typing echoes IMMEDIATELY (the caller's local `search` state); the filter consumes a
@@ -138,10 +141,10 @@ export function useLootRows({
   // filter: "which Kunark items do I have" means the held ones too.
   const invOnlyRows = useMemo<GroupRow[]>(
     () =>
-      showsInvOnly(showInventoryOnly, match) || inEra !== undefined
+      !zoneRestricted && (showsInvOnly(showInventoryOnly, match) || inEra !== undefined)
         ? buildInvOnlyRows({ source: invOnlySource, questOnly, match, epicOnly, isEpicItem, inEra })
         : [],
-    [showInventoryOnly, invOnlySource, questOnly, match, epicOnly, isEpicItem, inEra]
+    [zoneRestricted, showInventoryOnly, invOnlySource, questOnly, match, epicOnly, isEpicItem, inEra]
   )
 
   const groupRows = useMemo(
