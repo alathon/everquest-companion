@@ -51,6 +51,8 @@ export interface BisOptions {
    * (owner, 2026-11-25: *"If the character ACTUALLY OWNS an item, sure it should be considered"*)
    */
   held?: ReadonlyMap<string, number>
+  /** item keys the player took off the sheet: never placed, in either mode, held or not */
+  excluded?: ReadonlySet<string>
   /** item haste that can still count: the level's haste cap less the spell haste (`itemHasteRoom`); absent = no limit */
   hasteRoom?: number
   /** the attribute caps; absent = eqlwiki's hard cap, 510 (`HARD_STAT_CAPS`). A cap the player sets on a chip wins */
@@ -234,10 +236,16 @@ function arrowList(list: readonly Scored[]): Scored[] {
   return list.filter((s) => isArrow(s.row)).sort((a, b) => arrowRank(b.row) - arrowRank(a.row) || b.display - a.display || a.row.name.localeCompare(b.row.name))
 }
 
+/** Out whatever the character holds: the player excluded it, it is gone at the next camp, or no player wears it. */
+function neverPlaced(row: GearRow, excluded: ReadonlySet<string> | undefined): boolean {
+  return excluded?.has(row.key) === true || isTemporary(row) || row.noClass === true
+}
+
 /**
  * THE ROW GATE: may the sheet use this row at all? Dropped before any scoring (owner, 2026-11-25: *"we
  * simply need to just ignore items that are impossible to get before we even start our
  * calculation"*):
+ *   - an item the player excluded (`BisOptions.excluded`; Malkil, 2026-12-12), always, held or worn too;
  *   - a `Temporary` or `Summoned:` item, always, held or not: it is gone at the next camp (`isTemporary`);
  *   - a `Class: NONE` item, always (`GearRow.noClass`): no player wears it (a pet-illusion form);
  *   - owned-only mode: a row the character does not hold;
@@ -248,8 +256,8 @@ function arrowList(list: readonly Scored[]): Scored[] {
  *     character ACTUALLY OWNS an item, sure it should be considered"*; BRANCH_NOTES: an owned item is owned).
  * Exported so the tab's other walk over the rows (`BisView.useStated`) asks the same question.
  */
-export function bisAdmits(row: GearRow, gate: Pick<BisOptions, 'classes' | 'deity' | 'admit' | 'owned' | 'held'>): boolean {
-  if (isTemporary(row) || row.noClass === true) return false
+export function bisAdmits(row: GearRow, gate: Pick<BisOptions, 'classes' | 'deity' | 'admit' | 'owned' | 'held' | 'excluded'>): boolean {
+  if (neverPlaced(row, gate.excluded)) return false
   if (gate.owned !== undefined && (gate.owned.get(row.key) ?? 0) <= 0) return false
   if (!usableBy(row, gate.classes, gate.deity)) return false
   const holds = ((gate.owned ?? gate.held)?.get(row.key) ?? 0) > 0

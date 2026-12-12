@@ -11,7 +11,9 @@
  *      `/outputfile inventory` dump's worn items;
  *   4. the choice survives a relaunch on the same profile (`eq.gear.tiers`), and Reset brings the
  *      default back;
- *   5. the Gear tab's BEST header says it is scored by the tier list.
+ *   5. Exclude item takes the pick off its card, another takes its place, the Excluded chip lists it
+ *      (after a relaunch too), and Put back returns it (Malkil, 2026-12-12);
+ *   6. the Gear tab's BEST header says it is scored by the tier list.
  *
  * Runs on the committed `Primitive_freeport-Inventory.txt` dump, as gear.e2e.mts does.
  *
@@ -64,6 +66,29 @@ async function stepFirstRun(page: Page): Promise<void> {
   check('…and the board reads edited', (await countOf(page, EDITED)) === 1)
 }
 
+const HEAD_ITEM = '[data-testid="bis-cell"][data-cell="HEAD"] [data-testid="bis-cell-item"]'
+const EXCLUDED = '[data-testid="bis-excluded"]'
+const EXCLUDED_ROW = '[data-testid="bis-excluded-row"]'
+const headItem = (page: Page): Promise<string> => page.evaluate((sel) => document.querySelector(sel)?.textContent?.trim() ?? '', HEAD_ITEM)
+
+/** The HEAD pick goes, the next one comes; the relaunch step puts it back. Answers the excluded name. */
+async function stepExclude(page: Page): Promise<string> {
+  const best = await headItem(page)
+  check('HEAD has a pick and nothing is excluded yet', best !== '' && (await countOf(page, EXCLUDED)) === 0, best)
+  await page.click('[data-testid="bis-cell"][data-cell="HEAD"] [data-testid="bis-exclude"]', { timeout: 15_000 })
+  check('Exclude item puts another item on the card', await until(async () => ![best, ''].includes(await headItem(page)), 15_000), `${best} -> ${await headItem(page)}`)
+  check('…and the Excluded chip counts it', await until(async () => (await countOf(page, EXCLUDED)) === 1, 10_000))
+  return best
+}
+
+async function stepPutBack(page: Page, name: string): Promise<void> {
+  check('the excluded item is still off the sheet', (await headItem(page)) !== name)
+  await page.click(EXCLUDED, { timeout: 15_000 })
+  check('the Excluded chip lists it by name', await until(async () => (await page.evaluate((sel) => document.querySelector(sel)?.textContent ?? '', EXCLUDED_ROW)).includes(name), 10_000), name)
+  await page.click('[data-testid="bis-excluded-back"]', { timeout: 15_000 })
+  check('Put back returns it to the card and the chip goes', await until(async () => (await headItem(page)) === name && (await countOf(page, EXCLUDED)) === 0, 15_000))
+}
+
 async function stepRelaunch(page: Page): Promise<void> {
   check('after a relaunch the tab opens', await openTab(page))
   check('the edited board came back (eq.gear.tiers)', (await countOf(page, `${OFF_LANE} ${CHIP_AGI}`)) === 1)
@@ -95,8 +120,18 @@ async function main(): Promise<void> {
   const userData = makeUserData()
   const log = stageFixture('e2e-planner.log', { inventory: DUMP_FIXTURE })
   try {
-    await launchAndRun(log, userData, stepFirstRun, 'bis-sheet-first')
-    await launchAndRun(log, userData, stepRelaunch, 'bis-sheet-relaunch')
+    let excluded = ''
+    const first = async (page: Page): Promise<void> => {
+      await stepFirstRun(page)
+      excluded = await stepExclude(page)
+    }
+    const again = async (page: Page): Promise<void> => {
+      check('after a relaunch the tab opens with the exclusion', await openTab(page))
+      await stepPutBack(page, excluded)
+      await stepRelaunch(page)
+    }
+    await launchAndRun(log, userData, first, 'bis-sheet-first')
+    await launchAndRun(log, userData, again, 'bis-sheet-relaunch')
   } finally {
     await removeUserData(userData)
     await log.dispose()

@@ -356,6 +356,21 @@ test('best overall keeps an unobtainable item the character holds, one cell per 
   assert.equal(bisAdmits(WAR_BOW, { classes: ['RNG'], held: new Map() }), true)
 })
 
+test('an excluded item is on no card and no next-best list, and the next one takes its place; put back, it returns (Malkil, 2026-12-12)', () => {
+  const best = row('Best Bow', { slots: ['RANGE'], classes: ['RNG'], skill: 'Archery', stats: { DMG: 60, DELAY: 20 } })
+  const rows = [best, WAR_BOW]
+  const board = setup({ RATIO_RANGED: 'S' })
+  assert.equal(pickOf(sheet(rows, board, { classes: ['RNG'] }), 'RANGE'), 'Best Bow')
+  const without = sheet(rows, board, { classes: ['RNG'], excluded: new Set([best.key]) })
+  assert.equal(pickOf(without, 'RANGE'), 'War Bow')
+  assert.ok(!without.cells.some((c) => c.pick?.row.key === best.key || c.runnersUp.some((r) => r.row.key === best.key)), 'nowhere, runners-up included')
+  // Owning or wearing it does not bring it back: the player said no.
+  const one = new Map([[best.key, 1], [WAR_BOW.key, 1]])
+  assert.equal(bisAdmits(best, { classes: ['RNG'], held: one, excluded: new Set([best.key]) }), false)
+  assert.equal(pickOf(sheet(rows, board, { classes: ['RNG'], owned: one, excluded: new Set([best.key]) }), 'RANGE'), 'War Bow')
+  assert.equal(pickOf(sheet(rows, board, { classes: ['RNG'], excluded: new Set() }), 'RANGE'), 'Best Bow')
+})
+
 test('over the corpus: the ranger sheet never offers Oakwynd (the 2026-11-25 report)', () => {
   const classes: ClassAbbr[] = ['RNG']
   assert.equal(inEra.find((r) => r.key === 'oakwynd')?.unobtainable, true, 'in the rows Current era admits, flagged')
