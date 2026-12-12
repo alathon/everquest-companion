@@ -85,6 +85,12 @@ const FIXTURE = `== Antonica ==
 |300
 |}`
 
+test('a zone whose page the wiki moved keeps its ZEM row, read from the new page (Chardok, 2026-12-12)', () => {
+  // Chardok (Pre-Revamp) became a redirect to Chardok; without the follow only the Post-Revamp page's row was left.
+  // The level table takes a zone's first row (zoneLevelTableGen.ts `zemContext`), so the zone's own page leads.
+  assert.equal(ZONE_RECOMMENDED.zem.find((r) => r.stem === 'chardok')?.page, 'Chardok')
+})
+
 test('the table shapes: Type only where the table has it, ranges, notes, links, rows with no separator', () => {
   const scan = parseRecommendedLevels(FIXTURE)
   assert.deepEqual(scan.rows, [

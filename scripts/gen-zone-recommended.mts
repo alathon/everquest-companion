@@ -13,6 +13,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { redirectTarget } from './sources/mobRedirects'
 import { parseRecommendedLevels, zoneZem } from './sources/zoneRecommendedPage'
 import type { ZoneRecommendedFile, ZoneZemRow } from '../src/shared/zoneRecommended'
 import { zoneEntryFromCatalog } from '../src/shared/zones'
@@ -31,7 +32,8 @@ interface CachedPage {
 }
 
 const pagesDir = join(CACHE, 'pages')
-const listed = (JSON.parse(readFileSync(join(pagesDir, 'pages.json'), 'utf8')) as { pageid: number; title: string }[]).find((p) => p.title === LIST_PAGE)
+const cachedPages = JSON.parse(readFileSync(join(pagesDir, 'pages.json'), 'utf8')) as { pageid: number; title: string }[]
+const listed = cachedPages.find((p) => p.title === LIST_PAGE)
 if (listed === undefined) throw new Error(`the page cache lists no "${LIST_PAGE}": nothing written`)
 const listFile = join(pagesDir, `page-${String(listed.pageid)}.wikitext`)
 if (!existsSync(listFile)) throw new Error(`the page cache holds no text for "${LIST_PAGE}": nothing written`)
@@ -51,6 +53,24 @@ const stemOf = (...names: (string | undefined)[]): string | null => {
 // The link text first: `[[Erudin|Erudin Palace]]` links the city's page but names its own zone (erudnint).
 const levels = scan.rows.map((r) => ({ ...r, stem: stemOf(r.label, r.page) }))
 
+/** The page cache's text of a page by title, or null when it holds none. */
+function cachedText(title: string): string | null {
+  const id = cachedPages.find((p) => p.title === title)?.pageid
+  const file = id === undefined ? null : join(pagesDir, `page-${String(id)}.wikitext`)
+  return file !== null && existsSync(file) ? readFileSync(file, 'utf8') : null
+}
+
+/**
+ * A moved zone page leaves a redirect in the item cache under its old title, while the page itself is in the page
+ * cache under its new one (Chardok (Pre-Revamp) -> Chardok, 2026-12-12: its ZEM row was lost and the Post-Revamp
+ * page's 125% stood in for 113%). So a redirect is read as the page it points to.
+ */
+function followMove(page: string, text: string): { page: string; text: string } {
+  const target = redirectTarget(text)
+  const moved = target === null ? null : cachedText(target)
+  return target === null || moved === null ? { page, text } : { page: target, text: moved }
+}
+
 function zemRows(): ZoneZemRow[] | null {
   if (!existsSync(ITEM_CACHE)) return null
   const pages = new Map<string, string>()
@@ -62,12 +82,13 @@ function zemRows(): ZoneZemRow[] | null {
       if (p.title !== undefined && text !== undefined) pages.set(p.title, text)
     }
   }
-  const out: ZoneZemRow[] = []
-  for (const [page, text] of pages) {
+  const out = new Map<string, ZoneZemRow>()
+  for (const [title, raw] of pages) {
+    const { page, text } = followMove(title, raw)
     const z = zoneZem(text)
-    if (z !== null) out.push({ page, stem: stemOf(page), ...z })
+    if (z !== null) out.set(page, { page, stem: stemOf(page), ...z })
   }
-  return out.sort((a, b) => a.page.localeCompare(b.page))
+  return [...out.values()].sort((a, b) => a.page.localeCompare(b.page))
 }
 
 const prior: ZoneRecommendedFile | null = existsSync(OUT) ? (JSON.parse(readFileSync(OUT, 'utf8')) as ZoneRecommendedFile) : null
