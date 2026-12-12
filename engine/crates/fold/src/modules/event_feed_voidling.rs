@@ -60,7 +60,10 @@ mod tests {
     }
 
     fn shown(m: &EventFeedModule) -> Value {
-        let rows = m.snapshot()["state"].as_array().cloned().unwrap_or_default();
+        let rows = m.snapshot()["state"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default();
         rows.iter()
             .map(|r| json!([r["kind"], r["title"], r["ts"]]))
             .collect()
