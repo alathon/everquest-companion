@@ -97,7 +97,7 @@ function FigureUi({ theme, vp, fit, legend }: { theme: WorldTheme; vp: ViewApi; 
         Approximate map, not to scale · dashed: dock or portal{legend.ports ? ' · D: druid port, W: wizard port' : ''}
         {legend.items ? ' · C: clickable item, P: potion or other used-up item, gold ring: you have it' : ''}
         {legend.portLegs ? ' · dotted with a mark: the route takes a port' : ''}
-        {legend.voidlings ? ' · V: a raid voidling stands here (hover for when and what it opens)' : ''}
+        {legend.voidlings ? ' · red portal: a raid voidling stands here (hover for when and what it opens)' : ''}
         {legend.ringsAt !== null ? ` · rings: your level ${String(legend.ringsAt)}` : ''}
       </Typography>
       <Box data-world-ui sx={{ position: 'absolute', right: 10, bottom: 10, display: 'flex', flexDirection: 'column', gap: 0.75 }}>

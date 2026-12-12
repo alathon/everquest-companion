@@ -4,7 +4,7 @@
 // Plan quests off: where you stand), the route's stop numbers, and the optional layers' marks (a wish count
 // badge, a ring in the Where to level words, a D and a W for a druid and a wizard port, whose hover names the
 // spells, a C and a P for a clickable and a used-up item port, whose hover names the items, ringed in gold when
-// the player holds one, and a V where a raid voidling stands, whose hover says when your log saw it and what it
+// the player holds one, and a red portal where a raid voidling stands, whose hover says when your log saw it and what it
 // opens). A zone the filters set aside is drawn faint.
 
 import { memo, type JSX } from 'react'
@@ -13,6 +13,7 @@ import { PORT_CLASSES, type PortClass, type PortsHere } from '@shared/worldMap/p
 import { ITEM_PORT_KINDS, type ItemPortKind, type ItemPortsHere } from '@shared/worldMap/itemPorts'
 import type { ZoneDraw } from '@shared/worldMap/scene'
 import { voidlingSummary, type VoidlingSpot } from '@shared/voidlings'
+import { VOIDLING_BOX, VoidlingShape } from '../../../lib/VoidlingGlyph'
 import type { WorldTheme } from './worldTheme'
 
 const f = (v: number): string => v.toFixed(1)
@@ -145,20 +146,19 @@ function ItemMarks({ items, r, ctx }: { items: ItemPortsHere; r: number; ctx: Ct
   )
 }
 
-/** The Voidlings layer's mark: a dark violet V below the zone, its hover the spot's summary (seen when, the /loc,
- *  what it opens, the wiki's words). Filled when your own log saw it; hollow when only the wiki names it; hollow and dashed when only the maintainer's seed does. */
+/** The Voidlings layer's mark: the app's red portal (lib/VoidlingGlyph.tsx) by the zone, its hover the spot's summary (seen when, the /loc,
+ *  what it opens, the wiki's words). Bright when your own log saw it; dark when only the wiki names it; dark and dashed when only the maintainer's seed does. */
 function VoidlingMark({ spot, r, ctx }: { spot: VoidlingSpot; r: number; ctx: Ctx }): JSX.Element {
   const sk = Math.sqrt(ctx.k)
-  const rr = 6.5 / sk
+  const scale = 19 / sk / VOIDLING_BOX
   const seen = spot.lastTs !== undefined
   const maintainer = !seen && spot.seed.length > 0
   return (
     <g transform={`translate(0,${f(-(r + 9 / sk))})`} data-testid="world-voidling-mark" data-seen={seen ? '1' : undefined} style={{ cursor: 'help' }}>
       <title>{voidlingSummary(spot)}</title>
-      <circle r={rr} fill={seen ? '#4b2a6b' : ctx.theme.halo} stroke={seen ? ctx.theme.badgeStroke : '#9b6bd1'} strokeDasharray={maintainer ? `${String(2 / sk)} ${String(1.4 / sk)}` : undefined} strokeWidth={1.4 / sk} />
-      <text y={rr * 0.36} textAnchor="middle" fontSize={9 / sk} fontWeight={700} fill={seen ? '#e7d6ff' : '#b58ae6'} style={{ stroke: 'none' }}>
-        V
-      </text>
+      <g transform={`scale(${String(scale)}) translate(${String(-VOIDLING_BOX / 2)},${String(-VOIDLING_BOX / 2)})`}>
+        <VoidlingShape hollow={!seen} dashed={maintainer} />
+      </g>
     </g>
   )
 }

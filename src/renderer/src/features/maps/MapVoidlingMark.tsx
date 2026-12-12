@@ -8,12 +8,12 @@ import { Box, Typography } from '@mui/material'
 import type { ZoneShort } from '@shared/maps'
 import { voidlingDay, voidlingSummary } from '@shared/voidlings'
 import { Tooltip } from '../../lib/Tooltip'
+import { VoidlingGlyph } from '../../lib/VoidlingGlyph'
 import { mapFromLoc } from './mapGeometry'
 import type { MapViewport } from './useMapViewport'
 import { useVoidlingsByStem } from './useVoidlings'
 
-const VIOLET = '#4b2a6b'
-const PIN_PX = 14
+const PIN_PX = 22
 
 export function MapVoidlingMark({ zone, vp }: { zone: ZoneShort; vp: MapViewport }): JSX.Element | null {
   const spot = useVoidlingsByStem().get(zone)
@@ -29,7 +29,8 @@ export function MapVoidlingMark({ zone, vp }: { zone: ZoneShort; vp: MapViewport
   return (
     <>
       <Tooltip title={title}>
-        <Box data-testid="maps-voidling-badge" sx={{ position: 'absolute', left: 8, top: 8, zIndex: 2, px: 1, py: 0.25, borderRadius: 1, bgcolor: VIOLET, color: '#e7d6ff', border: '1px solid', borderColor: 'divider', cursor: 'help' }}>
+        <Box data-testid="maps-voidling-badge" sx={{ position: 'absolute', left: 8, top: 8, zIndex: 2, display: 'flex', alignItems: 'center', gap: 0.5, px: 0.75, py: 0.25, borderRadius: 1, bgcolor: 'background.paper', border: '1px solid #e05a6b', cursor: 'help' }}>
+          <VoidlingGlyph size={18} />
           <Typography variant="caption" sx={{ fontWeight: 700 }}>
             {words}
           </Typography>
@@ -37,11 +38,8 @@ export function MapVoidlingMark({ zone, vp }: { zone: ZoneShort; vp: MapViewport
       </Tooltip>
       {at !== null && (
         <Tooltip title={title}>
-          <Box
-            data-testid="maps-voidling-pin"
-            sx={{ position: 'absolute', left: at.px, top: at.py, width: PIN_PX, height: PIN_PX, transform: 'translate(-50%, -50%)', borderRadius: '50%', bgcolor: VIOLET, border: '2px solid #e7d6ff', boxShadow: '0 0 0 1px rgba(0,0,0,0.6)', zIndex: 2, cursor: 'help', display: 'grid', placeItems: 'center', fontSize: 8, fontWeight: 700, color: '#e7d6ff' }}
-          >
-            V
+          <Box data-testid="maps-voidling-pin" sx={{ position: 'absolute', left: at.px, top: at.py, transform: 'translate(-50%, -50%)', zIndex: 2, cursor: 'help', filter: 'drop-shadow(0 0 2px #000)' }}>
+            <VoidlingGlyph size={PIN_PX} />
           </Box>
         </Tooltip>
       )}
