@@ -12,7 +12,9 @@
 // (`zoneHuntable`), the same refusals the old table made.
 
 import { useMemo, useState, type JSX } from 'react'
-import { Box, Paper, Stack, Typography } from '@mui/material'
+import { Box, Button, Paper, Stack, Typography } from '@mui/material'
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
+import MenuBookIcon from '@mui/icons-material/MenuBook'
 import { adviceEraChoices, adviceErasPicked, zoneHuntable } from '@shared/zoneAdvice'
 import { levelCapNow } from '@shared/eraScope'
 import { metVersion } from '@shared/metInLog'
@@ -74,7 +76,16 @@ const HOW: readonly string[] = [
   'Ranges and dots are computed when the app is built, from the wiki data of that release.'
 ]
 
-export default function MapZoneAdvice({ onPick }: { onPick?: (zone: string) => void }): JSX.Element {
+/** The way to the other set of recommendations, big on purpose (owner, 2026-12-12: "we need a big ovbious 'see guide for other recommendations' ... with a link to the guide page"). */
+function GuideButton({ onOpen }: { onOpen: () => void }): JSX.Element {
+  return (
+    <Button fullWidth variant="contained" size="large" startIcon={<MenuBookIcon />} endIcon={<ArrowForwardIcon />} onClick={onOpen} data-testid="zone-advice-guide" title="Opens Leveling > Guide" sx={{ mb: 1, flexShrink: 0, textTransform: 'none', fontSize: 16, fontWeight: 700 }}>
+      See the Leveling Guide for other recommendations
+    </Button>
+  )
+}
+
+export default function MapZoneAdvice({ onPick, onOpenGuide }: { onPick?: (zone: string) => void; onOpenGuide: () => void }): JSX.Element {
   const [stored, setQueryState] = useState<AdviceQuery>(DEFAULT_QUERY)
   const erasOff = useAdviceErasOff()
   // The level starts as yours (owner, 2026-09-14) and becomes the typed one once a number is typed.
@@ -110,6 +121,7 @@ export default function MapZoneAdvice({ onPick }: { onPick?: (zone: string) => v
   const leftN = leftOut.reduce((a, [, z]) => a + z.length, 0)
   return (
     <Paper variant="outlined" data-testid="zone-advice" sx={{ p: 1, display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 }}>
+      <GuideButton onOpen={onOpenGuide} />
       <MapZoneAdviceBar query={query} onChange={setQuery} count={result.rows.length} eraChoices={eraChoices} levelCap={levelCapNow()} />
       <Key />
       {result.rows.length === 0 ? (
