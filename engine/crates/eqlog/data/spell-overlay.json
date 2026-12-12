@@ -899,6 +899,188 @@
     },
     {
       "spells": [
+        "Scream of Death"
+      ],
+      "field": "msgCastOnOther",
+      "from": "'s hands are covered by a nimbus of deathly darkness.",
+      "to": "Someone's hands are covered by a nimbus of deathly darkness."
+    },
+    {
+      "spells": [
+        "Lesser Familiar"
+      ],
+      "field": "msgCastOnOther",
+      "from": "Player summons forth a lesser familiar.",
+      "to": "Someone summons forth a lesser familiar."
+    },
+    {
+      "spells": [
+        "Tears of Arlyxir"
+      ],
+      "field": "msgCastOnOther",
+      "from": "Soandso's skin blisters as the tears of Arlyxir rain upon them.",
+      "to": "Someone's skin blisters as the tears of Arlyxir rain upon them."
+    },
+    {
+      "spells": [
+        "Elnerick's Electrical Rending"
+      ],
+      "field": "msgCastOnOther",
+      "from": "'s body is rent by vicious arcs of electricity.",
+      "to": "Someone's body is rent by vicious arcs of electricity."
+    },
+    {
+      "spells": [
+        "Vision Shift"
+      ],
+      "field": "msgCastOnOther",
+      "from": "Target's eyes shift in and out of focus.",
+      "to": "Someone's eyes shift in and out of focus."
+    },
+    {
+      "spells": [
+        "Ward of Calrena"
+      ],
+      "field": "msgCastOnOther",
+      "from": "Player has been surrounded in a dull blue aura.",
+      "to": "Someone has been surrounded in a dull blue aura."
+    },
+    {
+      "spells": [
+        "Funeral Pyre of Kelador"
+      ],
+      "field": "msgCastOnOther",
+      "from": "Soandso is enveloped in a funeral pyre.",
+      "to": "Someone is enveloped in a funeral pyre."
+    },
+    {
+      "spells": [
+        "Soul Orb"
+      ],
+      "field": "msgCastOnOther",
+      "from": "Soandso's soul shivers in pain.",
+      "to": "Someone's soul shivers in pain."
+    },
+    {
+      "spells": [
+        "Remove Curse"
+      ],
+      "field": "msgCastOnOther",
+      "from": "Player's aura glows slightly.",
+      "to": "Someone's aura glows slightly."
+    },
+    {
+      "spells": [
+        "Remove Lesser Curse",
+        "Remove Minor Curse"
+      ],
+      "field": "msgCastOnOther",
+      "from": "Target's aura glows slightly.",
+      "to": "Someone's aura glows slightly."
+    },
+    {
+      "spells": [
+        "Celestial Health",
+        "Celestial Remedy"
+      ],
+      "field": "msgCastOnOther",
+      "from": "'s body is covered with a soft glow.",
+      "to": "Someone's body is covered with a soft glow."
+    },
+    {
+      "spells": [
+        "Illusion: Imp"
+      ],
+      "field": "msgCastOnOther",
+      "from": "Player's image shimmers.",
+      "to": "Someone's image shimmers."
+    },
+    {
+      "spells": [
+        "Form of Bleached Bone",
+        "Form of Chilled Bone",
+        "Illusion: Frost Bone",
+        "Illusion: Kerran",
+        "Illusion: Orc"
+      ],
+      "field": "msgCastOnOther",
+      "from": "'s image shimmers.",
+      "to": "Someone's image shimmers."
+    },
+    {
+      "spells": [
+        "Greater Immobilize"
+      ],
+      "field": "msgCastOnOther",
+      "from": "Soandso adheres to the ground.",
+      "to": "Someone adheres to the ground."
+    },
+    {
+      "spells": [
+        "Circle of Butcherblock"
+      ],
+      "field": "msgCastOnOther",
+      "from": "Player creates a mystic portal.",
+      "to": "Someone creates a mystic portal."
+    },
+    {
+      "spells": [
+        "Ethereal Remedy"
+      ],
+      "field": "msgCastOnOther",
+      "from": "'s wounds fade away.",
+      "to": "Someone's wounds fade away."
+    },
+    {
+      "spells": [
+        "Fufil's Diminishing Dirge"
+      ],
+      "field": "msgCastOnOther",
+      "from": "'s hair stands on end.",
+      "to": "Someone's hair stands on end."
+    },
+    {
+      "spells": [
+        "Swarm of Retribution"
+      ],
+      "field": "msgCastOnOther",
+      "from": "Soandso is engulfed by a swarm of deadly insects.",
+      "to": "Someone is engulfed by a swarm of deadly insects."
+    },
+    {
+      "spells": [
+        "Dreams of Ayonae"
+      ],
+      "field": "msgCastOnOther",
+      "from": "'s head nods.",
+      "to": "Someone's head nods."
+    },
+    {
+      "spells": [
+        "Calming Visage"
+      ],
+      "field": "msgCastOnOther",
+      "from": "Player takes on a non-threatening visage.",
+      "to": "Someone takes on a non-threatening visage."
+    },
+    {
+      "spells": [
+        "Haunting Visage"
+      ],
+      "field": "msgCastOnOther",
+      "from": "Player takes on a threatening visage.",
+      "to": "Someone takes on a threatening visage."
+    },
+    {
+      "spells": [
+        "Blessing of Aegolism"
+      ],
+      "field": "msgCastOnOther",
+      "from": "'s eye gleams with the power of Aegolism.",
+      "to": "Someone's eye gleams with the power of Aegolism."
+    },
+    {
+      "spells": [
         "Slugs Healing"
       ],
       "field": "msgCastOnYou",

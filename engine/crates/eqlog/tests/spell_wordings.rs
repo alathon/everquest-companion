@@ -83,6 +83,40 @@ const ROWS: &[(&str, Line, &str, &str)] = &[
     ("Slugs Healing", OnYou, "You begin to feel healed by the slug.", "You ."),
 ];
 
+/// The cropped and wrong subjects of the same day (`spellCorrectionsSubjectsCropped.ts`): the wiki has
+/// the sentence without the target's name, or under `Player` or `Soandso`.
+#[rustfmt::skip]
+const SUBJECTS: &[(&str, &str)] = &[
+    ("Scream of Death", "Orrinth's hands are covered by a nimbus of deathly darkness."),
+    ("Lesser Familiar", "Orrinth summons forth a lesser familiar."),
+    ("Tears of Arlyxir", "Orrinth's skin blisters as the tears of Arlyxir rain upon them."),
+    ("Elnerick's Electrical Rending", "Orrinth's body is rent by vicious arcs of electricity."),
+    ("Vision Shift", "Orrinth's eyes shift in and out of focus."),
+    ("Ward of Calrena", "Orrinth has been surrounded in a dull blue aura."),
+    ("Funeral Pyre of Kelador", "Orrinth is enveloped in a funeral pyre."),
+    ("Soul Orb", "Orrinth's soul shivers in pain."),
+    ("Remove Curse", "Orrinth's aura glows slightly."),
+    ("Remove Lesser Curse", "Orrinth's aura glows slightly."),
+    ("Remove Minor Curse", "Orrinth's aura glows slightly."),
+    ("Celestial Health", "Orrinth's body is covered with a soft glow."),
+    ("Celestial Remedy", "Orrinth's body is covered with a soft glow."),
+    ("Illusion: Imp", "Orrinth's image shimmers."),
+    ("Form of Bleached Bone", "Orrinth's image shimmers."),
+    ("Form of Chilled Bone", "Orrinth's image shimmers."),
+    ("Illusion: Frost Bone", "Orrinth's image shimmers."),
+    ("Illusion: Kerran", "Orrinth's image shimmers."),
+    ("Illusion: Orc", "Orrinth's image shimmers."),
+    ("Greater Immobilize", "Orrinth adheres to the ground."),
+    ("Circle of Butcherblock", "Orrinth creates a mystic portal."),
+    ("Ethereal Remedy", "Orrinth's wounds fade away."),
+    ("Fufil's Diminishing Dirge", "Orrinth's hair stands on end."),
+    ("Swarm of Retribution", "Orrinth is engulfed by a swarm of deadly insects."),
+    ("Dreams of Ayonae", "Orrinth's head nods."),
+    ("Calming Visage", "Orrinth takes on a non-threatening visage."),
+    ("Haunting Visage", "Orrinth takes on a threatening visage."),
+    ("Blessing of Aegolism", "Orrinth's eye gleams with the power of Aegolism."),
+];
+
 fn parser() -> Parser {
     Parser::new(
         Clock::new(Tz::get("America/Los_Angeles").unwrap()),
@@ -117,6 +151,17 @@ fn the_sentence_the_game_prints_is_the_spells_own() {
         };
         assert_eq!(ev["kind"], kind, "{spell}: {ev}");
         assert_eq!(ev["target"], target, "{spell}: {ev}");
+        assert!(candidates(&ev).iter().any(|c| c == spell), "{spell}: {ev}");
+    }
+}
+
+#[test]
+fn a_landing_the_wiki_cropped_names_its_spell() {
+    let parser = parser();
+    for &(spell, printed) in SUBJECTS {
+        let ev = parse(&parser, printed);
+        assert_eq!(ev["kind"], "buffApply", "{spell}: {ev}");
+        assert_eq!(ev["target"], "Orrinth", "{spell}: {ev}");
         assert!(candidates(&ev).iter().any(|c| c == spell), "{spell}: {ev}");
     }
 }
