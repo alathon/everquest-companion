@@ -32,7 +32,8 @@
 // capture-phase pointerdown close (JOS-344 rewrote that geometry; read its header). Every
 // OTHER explanation in this file is still a native `title`, including both of the wish control's
 // (JOS-343 kept them native when it took the heart away): a caption is not a card, and nothing else
-// here grows a popper.
+// here grows a popper. THE SOURCE CELL (owner, 2026-12-12) has neither a title nor a popper of its own: while the
+// pointer is on it, the row's one popper shows where the item comes from instead of the pair, and moves under the cell.
 //
 // AND SINCE JOS-297 THE COLUMN SET CAN BE WIDER THAN THE PANE. Nothing above changes: the table is
 // still `tableLayout: fixed`, the row is still exactly `ROW_HEIGHT` tall with one clipped line per
@@ -88,7 +89,7 @@ import type { GearColumnWidths } from './gearPrefs'
 import { statedColumnPx } from './gearHeaders'
 // JOS-338 — the ONE door a card may reach these rows through (its header states the three
 // guarantees that make it safe over this tab's dropdown toolbar).
-import { GearRowCompare } from './GearCompareCard'
+import { GearRowCompare, SOURCE_CELL_PROPS } from './GearCompareCard'
 import { GearHead } from './GearTableHead'
 import type { GearCompareData, GearViewRow } from './gearData'
 import { classesCellText, type GearSort, type GearSortKey } from './gearFilter'
@@ -336,9 +337,10 @@ function IdentityCells({
           {ownedCellText(owned)}
         </TableCell>
       )}
-      {/* one word that cannot wrap ("CRAFTED"): clipped to the 5% column, never pushing the table sideways */}
+      {/* one word that cannot wrap ("CRAFTED"): clipped to the 5% column, never pushing the table sideways. No `title`:
+          on this cell the row's one popper says where the item comes from (GearRowCompare, owner 2026-12-12). */}
       {!hidden.has('source') && (
-        <TableCell data-testid="gear-cell-source" title={row.source ?? ''} sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <TableCell data-testid="gear-cell-source" {...SOURCE_CELL_PROPS} sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {row.source ?? ''}
         </TableCell>
       )}

@@ -222,16 +222,6 @@ export function cellLabel(cell: PlanSlotId): string {
   return planSlotLabel(cell)
 }
 
-/** Where it comes from, in one line: the first zone and mob, with the mob's level; else how it is made. */
-export function sourceText(row: Pick<GearRow, 'dropZones' | 'dropMobs' | 'dropLevels' | 'playerCrafted'>): string {
-  const zone = row.dropZones?.find((z) => z !== '')
-  const i = zone === undefined ? -1 : (row.dropZones ?? []).indexOf(zone)
-  const mob = i >= 0 ? row.dropMobs?.[i] : undefined
-  const level = i >= 0 ? row.dropLevels?.[i] : undefined
-  if (zone !== undefined) return `${zone}${mob ? ` · ${mob}` : ''}${level ? ` (lvl ${level})` : ''}`
-  return row.playerCrafted ? 'Player crafted' : 'Source not stated'
-}
-
 /** Copies this character owns, by item key: every wearable copy the dump names. */
 export function ownedCopies(map: GearOwnershipMap | null): Map<string, number> {
   const out = new Map<string, number>()

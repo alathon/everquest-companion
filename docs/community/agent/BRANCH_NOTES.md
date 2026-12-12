@@ -174,6 +174,12 @@ where one exists.
     The Columns chip's count is still the stat columns; its menu has the identity group on top.
   - Fit columns (count-line chip, `gear-fit-columns`): `fitTableWidths(table)` = the double-click's
     fit over every drawn `th[data-col]`, and the stored map is REPLACED by the answer.
+- **Source hover** (owner, 2026-12-12). The Gear row still has ONE popper (`GearRowCompare`): over the cell marked
+  `SOURCE_CELL_PROPS` its title is `GearSourceCard` and its anchor that cell; elsewhere the compare pair. Never give the
+  cell a Tooltip or a `title`. Words: `shared/planner/sourceText.ts` (`sourceGroups`, and `sourceText` for the Best in
+  slot hovers). Quests are `GearRow.rewardedBy` (main, beside `source`); droppers are the renderer's `mergeItemSources`
+  read (NOT `dropZones[i]`, which is not aligned with `dropMobs[i]`); tradeskills and vendors are `useItemMarks`, asked
+  for when the card opens. Source is hidden by default (`DEFAULT_HIDDEN_COLUMNS`): a spec picks it first.
 - **Best in slot tab** (Malkil and the owner, 2026-11-24; merged 2026-11-24, R1 fixes on `bis-r1`; plan `plans/2026-11-24-bis-sheet.md` "Version 2 design", asks `requirements/bis-sheet.md`).
   - Files: `shared/planner/tierChips.ts` (chips, lanes, step, board text `bis2:`), `tierWeights.ts`
     (conversions, derived chips, units, budgets, score), `tierDefaults.ts` (class-guide defaults),

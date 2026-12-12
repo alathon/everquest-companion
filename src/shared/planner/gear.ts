@@ -216,6 +216,8 @@ export interface GearRow {
    * Source cell is blank.
    */
   source?: GearSource
+  /** the quests that reward it, by name (the roads `source` read EPIC or QUEST off); absent when none does */
+  rewardedBy?: string[]
   /** weapon skill as written ("1H Slashing", "Archery"); absent on non-weapons */
   skill?: string
   /** `Range:` verbatim when it is NOT a single number ("50 / 75 / 100", 30 arrow pages) */
