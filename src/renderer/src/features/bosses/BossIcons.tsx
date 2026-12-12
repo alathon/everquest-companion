@@ -18,6 +18,7 @@ import type { ZoneShort } from '@shared/maps'
 import { getBossData } from '../../data'
 import { useVoidlingSpots } from '../maps/useVoidlings'
 import { Tooltip } from '../../lib/Tooltip'
+import { VoidlingGlyph } from '../../lib/VoidlingGlyph'
 import { useDetail } from './BossInfo'
 import { raidVoidlingFor, voidlingLine } from './raidEras'
 import type { BossView } from './useBossFacts'
@@ -32,17 +33,6 @@ export function useBossVoidling(target: RaidTarget): { v: RaidVoidling | undefin
     const v = raidVoidlingFor(target, spots, ROSTER)
     return { v, short: v === undefined ? undefined : spots.find((s) => s.zone === v.zone)?.short }
   }, [target, spots])
-}
-
-/** The voidling as a red portal: a deep crimson body inside a lighter red ring. */
-export function VoidlingGlyph({ size }: { size: number }): JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" style={{ display: 'block' }}>
-      <ellipse cx="12" cy="12" rx="7.5" ry="10" fill="rgba(140,16,38,0.75)" stroke="#e05a6b" strokeWidth="1.8" />
-      <path d="M12 6.2c-2.6 0-3.7 2.6-2.3 4.3 1.3 1.6 4.4 1.2 4.2 3.6-.2 2-2.7 2.6-4 1.3" fill="none" stroke="#ffc2ca" strokeWidth="1.6" strokeLinecap="round" />
-      <circle cx="12" cy="12" r="1.2" fill="#fff" />
-    </svg>
-  )
 }
 
 /** The hover of the voidling icon: where, the /loc or "no /loc yet", and where that came from. */
