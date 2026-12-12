@@ -11,7 +11,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
-import { ADDED_SEAMS, seamRule, withSeamFixes } from '../src/shared/seamFixes'
+import { ADDED_SEAMS, TIMOROUS_FIREPOTS, seamRule, withSeamFixes } from '../src/shared/seamFixes'
 import { landings, nearestPorts, zoneHops, zoneExits, type ZoneExit, type ZoneGraph, type ZonePort } from '../src/shared/zoneTravel'
 import { routeLine } from '../src/shared/travelRoute'
 import { worldNet } from '../src/shared/worldMap/net'
@@ -67,12 +67,13 @@ const PORTS: ZonePort[] = [
   port('gfaydark', 'wizard', 'Fay Gate', { level: 20 })
 ]
 
-test('the old boat stops are dropped, the docks are translocators, and the unlabelled docks are added', () => {
+test('the firepots are one-way portals, the docks are translocators, and the unlabelled docks are added', () => {
   const fixed = withSeamFixes(RAW)
   const tim = (fixed.get('timorous') ?? []).map((e) => `${e.zone}:${e.kind}`).sort()
-  assert.deepEqual(tim, ['butcher:translocator', 'fieldofbone:translocator', 'firiona:walk', 'oasis:translocator', 'overthere:walk'])
-  assert.equal(seamRule('timorous', 'halas'), 'drop')
-  assert.equal(seamRule('freporte', 'timorous'), 'drop', 'no EQ Legends source joins East Freeport to Timorous Deep')
+  assert.deepEqual(tim, ['butcher:translocator', 'cabeast:portal', 'fieldofbone:translocator', 'firiona:walk', 'freporte:portal', 'gfaydark:portal', 'halas:portal', 'oasis:translocator', 'overthere:walk'])
+  assert.equal(seamRule('timorous', 'halas'), 'portal')
+  assert.equal(seamRule('timorous', 'sro'), 'drop', 'an old boat stop is no firepot')
+  assert.equal(seamRule('freporte', 'timorous'), 'drop', 'a firepot has no way back')
   assert.equal(seamRule('butcher', 'timorous'), 'translocator')
   assert.ok(!(fixed.get('veeshan') ?? []).some((e) => e.zone === 'freporte'), "Veeshan's Peak's click-out is no seam")
   assert.ok((fixed.get('freporte') ?? []).some((e) => e.zone === 'oot' && e.kind === 'translocator'), 'East Freeport docks to the Ocean of Tears')
@@ -103,8 +104,11 @@ test('the World map draws the same docks: Oasis and The Field of Bone to Timorou
   assert.equal(link('timorous', 'fieldofbone'), 'd')
   assert.equal(link('timorous', 'oasis'), 'd')
   assert.equal(link('timorous', 'butcher'), 'd')
-  assert.equal(link('timorous', 'freporte'), undefined)
-  assert.equal(link('timorous', 'cabeast'), undefined)
+  // The firepots (owner, 2026-12-12): out of Timorous Deep only, and drawn only for the zone under the pointer.
+  assert.equal(link('timorous', 'freporte'), 'p')
+  assert.ok(net.links.every((l) => (l.quiet === true) === (l.kind === 'p' && [l.a, l.b].includes('timorous'))))
+  assert.ok(net.adj.get('timorous')?.some((h) => h.to === 'cabeast' && h.kind === 'p'))
+  assert.ok(!net.adj.get('cabeast')?.some((h) => h.to === 'timorous'), 'no way back from Cabilis')
 })
 
 // ---- the player's own map packs ----------------------------------------------------------------
@@ -143,7 +147,7 @@ test('on the packs: every Kunark zone is reached from North Freeport, and throug
   const hops = zoneHops(g, 'freportn', { maxHops: 12, eraOnly: false })
   for (const z of KUNARK) assert.ok(hops.has(z), `${z} is reachable from North Freeport`)
   const tim = new Set((g.get('timorous') ?? []).map((e) => e.zone))
-  assert.deepEqual([...tim].sort(), ['butcher', 'fieldofbone', 'firiona', 'oasis', 'overthere'])
+  assert.deepEqual([...tim].sort(), [...TIMOROUS_FIREPOTS, 'butcher', 'fieldofbone', 'firiona', 'oasis', 'overthere'].sort(), 'the client map labels all twelve firepots')
   for (const z of ['butcher', 'oasis', 'fieldofbone']) {
     assert.ok(net.adj.get(z)?.some((h) => h.to === 'timorous' && h.kind === 'd'), `${z} docks to Timorous Deep`)
   }

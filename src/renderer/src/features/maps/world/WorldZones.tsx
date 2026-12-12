@@ -185,6 +185,37 @@ function VoidlingMark({ spot, r, ctx }: { spot: VoidlingSpot; r: number; ctx: Zo
   )
 }
 
+/** Timorous Deep's portal room: on the room's zone and on each city it reaches. */
+export function FirepotMark({ ctx }: { ctx: ZoneCtx }): JSX.Element {
+  return <Badge text="TD" x={0} y={0} fill="#8e3cc8" txt="#fff" ctx={ctx} />
+}
+
+/** Where you are bound. */
+export function BindMark({ ctx }: { ctx: ZoneCtx }): JSX.Element {
+  return <Badge text="B" x={0} y={0} fill="#1a8f94" txt="#fff" ctx={ctx} />
+}
+
+/** The two marks with a hover of plain words; the TD steps down when the best-zone star has its place. */
+function PlaceMarks({ z, r, ctx }: { z: ZoneDraw; r: number; ctx: ZoneCtx }): JSX.Element {
+  const sk = Math.sqrt(ctx.k)
+  return (
+    <>
+      {z.firepot !== undefined && (
+        <g transform={`translate(0,${f(r + (z.level?.best === undefined ? 20 : 38) / sk)})`} data-testid="world-firepot-mark" style={{ cursor: 'help' }}>
+          <title>{z.firepot}</title>
+          <FirepotMark ctx={ctx} />
+        </g>
+      )}
+      {z.bind !== undefined && (
+        <g transform={`translate(${f(-(r + 13 / sk))},${f(-7 / sk)})`} data-testid="world-bind-mark" style={{ cursor: 'help' }}>
+          <title>{z.bind}</title>
+          <BindMark ctx={ctx} />
+        </g>
+      )}
+    </>
+  )
+}
+
 function LayerMarks({ z, ctx }: { z: ZoneDraw; ctx: ZoneCtx }): JSX.Element | null {
   const big = z.n > 0
   const r = big ? z.p.r + 4 : 5
@@ -196,6 +227,7 @@ function LayerMarks({ z, ctx }: { z: ZoneDraw; ctx: ZoneCtx }): JSX.Element | nu
       {z.ports !== undefined && <PortMarks ports={z.ports} r={r} ctx={ctx} />}
       {z.items !== undefined && <ItemMarks items={z.items} r={r} ctx={ctx} />}
       {z.voidling !== undefined && <VoidlingMark spot={z.voidling} r={r} ctx={ctx} />}
+      <PlaceMarks z={z} r={r} ctx={ctx} />
       {z.wish !== undefined && z.wish.length > 0 && <Badge text={`♥${String(z.wish.length)}`} x={-(big ? z.p.r * 0.72 : 7)} y={-(big ? z.p.r * 0.72 : 7)} fill="#b39ddb" txt="#15130d" ctx={ctx} />}
     </>
   )

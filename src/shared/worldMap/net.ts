@@ -9,7 +9,7 @@ import type { ZoneEntry, ZoneEra } from '../zones'
 import { ZONES } from '../zones'
 import { oneWayExit, type ZoneGraph } from '../zoneTravel'
 import { AREA, BESIDE, OFFSHORE, POSTER } from './data'
-import { seamRule as fixRule } from '../seamFixes'
+import { isFirepot, seamRule as fixRule } from '../seamFixes'
 import type { ZoneType } from './filters'
 import { zoneMark } from './layout'
 
@@ -31,6 +31,8 @@ export interface WorldLink {
   a: string
   b: string
   kind: LinkKind
+  /** a firepot of Timorous Deep's portal room: twelve lines over the whole map, so drawn only for a zone under the pointer */
+  quiet?: true
 }
 
 /** One way out of a zone, for the route: where, how, and what it costs (a dock costs two). */
@@ -103,10 +105,24 @@ function addHop(acc: Acc, from: string, to: string, kind: LinkKind): void {
   if (held === undefined || RANK[kind] < RANK[held.kind]) m.set(to, { to, kind, cost: COST[kind] })
 }
 
-function addLink(acc: Acc, a: string, b: string, kind: LinkKind): void {
+function addLink(acc: Acc, { a, b, kind, quiet }: WorldLink): void {
   const key = a < b ? `${a}|${b}` : `${b}|${a}`
   const held = acc.links.get(key)
-  if (held === undefined || RANK[kind] < RANK[held.kind]) acc.links.set(key, { a: a < b ? a : b, b: a < b ? b : a, kind })
+  if (held === undefined || RANK[kind] < RANK[held.kind]) acc.links.set(key, { a: a < b ? a : b, b: a < b ? b : a, kind, ...(quiet === true ? { quiet } : {}) })
+}
+
+/** The hover of each zone the firepots touch: Timorous Deep names the cities, a city names the room. Empty with no graph. */
+export function firepotTitles(net: Pick<WorldNet, 'links' | 'byId'>): ReadonlyMap<string, string> {
+  const out = new Map<string, string>()
+  const cities: string[] = []
+  for (const l of net.links) {
+    if (l.quiet !== true) continue
+    const city = l.a === 'timorous' ? l.b : l.a
+    cities.push(net.byId.get(city)?.name ?? city)
+    out.set(city, "Timorous Deep's portal room brings you here, one way")
+  }
+  if (cities.length > 0) out.set('timorous', `Underwater portal room, one way to ${cities.sort((a, b) => a.localeCompare(b)).join(', ')}`)
+  return out
 }
 
 /** The World map's zones (in era, placed) and the links between them. With no graph: zones, no links. */
@@ -121,9 +137,10 @@ export function worldNet(graph: ZoneGraph | null, inEra: (e: ZoneEntry) => boole
       const rule = seamRule(from, e.zone)
       if (rule === 'drop') continue
       const kind = rule ?? kindOf(e.kind)
-      addLink(acc, from, e.zone, kind)
+      const firepot = isFirepot(from, e.zone)
+      addLink(acc, { a: from, b: e.zone, kind, ...(firepot ? { quiet: true } : {}) })
       addHop(acc, from, e.zone, kind)
-      if (!oneWayExit(e)) addHop(acc, e.zone, from, kind)
+      if (!firepot && !oneWayExit(e)) addHop(acc, e.zone, from, kind)
     }
   }
   const adj = new Map([...acc.adj].map(([k, m]) => [k, [...m.values()]]))

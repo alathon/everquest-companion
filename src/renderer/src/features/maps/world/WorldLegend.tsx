@@ -10,7 +10,7 @@ import type { ZoneFit } from '@shared/zoneLevels'
 import { VOIDLING_BOX, VoidlingShape } from '../../../lib/VoidlingGlyph'
 import { MapLegend, type LegendRow } from '../MapLegend'
 import { worldMarkKeys } from './worldMarkKeys'
-import { Badge, Bubble, ItemLetter, PortLetter, ZoneShape, type ZoneCtx } from './WorldZones'
+import { Badge, BindMark, Bubble, FirepotMark, ItemLetter, PortLetter, ZoneShape, type ZoneCtx } from './WorldZones'
 import type { WorldTheme } from './worldTheme'
 
 const PORT_TEXT = { druid: 'Druid port', wizard: 'Wizard port' } as const
@@ -44,11 +44,13 @@ function allRows(ctx: ZoneCtx, { planOn, levelOf }: Facts): readonly Row[] {
     ['city', shape('city'), 'City'],
     ['dungeon', shape('dungeon'), 'Dungeon'],
     ['start', <circle key="i" r={8} fill="none" stroke={ctx.routeColor} strokeWidth={1.5} strokeDasharray="3 3" />, planOn ? 'Your route starts here' : 'You are here'],
+    ['bind', <BindMark key="i" ctx={ctx} />, 'You are bound here'],
     ['quests', <g key="i" transform="scale(0.6)"><Bubble z={{ p: { r: 10 }, n: 3, ready: 1, region: t.ink, sel: false, start: false }} ctx={ctx} /></g>, 'Quest steps here, green: ready to do'],
     ['stop', <Badge key="i" text="2" x={0} y={0} fill={t.badge} txt={t.badgeTxt} ctx={ctx} />, 'Stop number on your route'],
     ['dashed', <line key="i" x1={-13} x2={13} stroke={t.ink} strokeOpacity={0.8} strokeWidth={1.6} strokeDasharray="4 3" />, 'Dock or portal'],
     ['leg', <line key="i" x1={-13} x2={13} stroke={ctx.routeColor} strokeWidth={2.2} strokeLinecap="round" strokeDasharray="0.1 5.5" />, 'Your route takes a port'],
     ...PORT_CLASSES.map((c): Row => [c, <PortLetter key="i" c={c} ctx={ctx} />, PORT_TEXT[c]]),
+    ['firepot', <FirepotMark key="i" ctx={ctx} />, 'Timorous Deep portal room, one way'],
     ...ITEM_PORT_KINDS.map((c): Row => [c, <ItemLetter key="i" c={c} owned={false} ctx={ctx} />, ITEM_TEXT[c]]),
     ['owned', <rect key="i" x={-8} y={-8} width={16} height={16} rx={3.5} fill="none" stroke="#f2c94c" strokeWidth={1.8} />, 'Gold ring: you have the item'],
     ['wish', <Badge key="i" text="♥2" x={0} y={0} fill="#b39ddb" txt="#15130d" ctx={ctx} />, 'Wish list items drop here'],

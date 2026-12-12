@@ -94,7 +94,7 @@ export function WorldControls({ filters, ...plan }: ControlsProps): JSX.Element 
       </ToggleButtonGroup>
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
         <Toggle label="Plan quests" on={prefs.plan} onClick={() => setWorldPrefs({ plan: !prefs.plan })} testId="world-layer-plan" title="Show your quest plan's steps by zone, and a route through them" />
-        <Toggle label="Ports" on={prefs.ports} onClick={() => setWorldPrefs({ ports: !prefs.ports })} testId="world-layer-ports" title="Mark zones a druid port (D) or a wizard port (W) lands in; hover a mark for the spells" />
+        <Toggle label="Ports" on={prefs.ports} onClick={() => setWorldPrefs({ ports: !prefs.ports })} testId="world-layer-ports" title="Mark zones a druid port (D) or a wizard port (W) lands in, and what Timorous Deep's portal room reaches (TD); hover a mark for more" />
         <Toggle label="Clickables" on={prefs.clicks} onClick={() => setWorldPrefs({ clicks: !prefs.clicks })} testId="world-layer-clicks" title="Mark zones an item's click ports you to (C); hover a mark for the items, a gold ring means you have one" />
         <Toggle label="Consumables" on={prefs.consumables} onClick={() => setWorldPrefs({ consumables: !prefs.consumables })} testId="world-layer-consumables" title="Mark zones a port potion or other used-up item lands you in (P); hover a mark for the items, a gold ring means you have one" />
         <Toggle label="Wish list" on={prefs.wish} onClick={() => setWorldPrefs({ wish: !prefs.wish })} testId="world-layer-wish" title="Mark zones where items on your wish list drop" />

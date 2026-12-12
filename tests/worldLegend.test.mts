@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { worldMarkKeys } from '../src/renderer/src/features/maps/world/worldMarkKeys'
+import { firepotTitles, type WorldNet } from '../src/shared/worldMap/net'
 import type { ZoneDraw } from '../src/shared/worldMap/scene'
 
 const zone = (over: Partial<ZoneDraw>): ZoneDraw => ({ n: 0, ready: 0, region: '#fff', stops: [], lit: false, sel: false, start: false, dim: false, ...over }) as ZoneDraw
@@ -19,6 +20,15 @@ test('each mark on any zone is one row', () => {
   assert.deepEqual(keys({ ports }, { ports, items }), ['click', 'druid', 'owned'])
   assert.deepEqual(keys({ n: 2, start: true, stops: [1] }), ['quests', 'start', 'stop'])
   assert.deepEqual(keys({ level: { fit: 'hard', best: 1 } as ZoneDraw['level'] }, { level: { fit: 'even' } as ZoneDraw['level'] }), ['best', 'fit-even', 'fit-hard'])
+})
+
+test('the portal room names its cities, each city the room; both and the bind point are legend rows', () => {
+  const byId = new Map([['halas', { name: 'Halas' }], ['cabeast', { name: 'Cabilis' }]]) as unknown as WorldNet['byId']
+  const titles = firepotTitles({ byId, links: [{ a: 'halas', b: 'timorous', kind: 'p', quiet: true }, { a: 'cabeast', b: 'timorous', kind: 'p', quiet: true }, { a: 'butcher', b: 'timorous', kind: 'd' }] })
+  assert.deepEqual([...titles.keys()].sort(), ['cabeast', 'halas', 'timorous'], 'a dock is no firepot')
+  assert.match(titles.get('timorous') ?? '', /one way to Cabilis, Halas$/)
+  assert.equal(firepotTitles({ byId, links: [] }).size, 0)
+  assert.deepEqual(keys({ firepot: 'x' }, { bind: 'y' }), ['bind', 'firepot'])
 })
 
 test('a voidling your log saw and one only reported are two rows', () => {

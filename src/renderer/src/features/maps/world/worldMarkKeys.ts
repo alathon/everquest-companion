@@ -7,7 +7,7 @@ import { PORT_CLASSES } from '../../../../../shared/worldMap/ports'
 import { ITEM_PORT_KINDS } from '../../../../../shared/worldMap/itemPorts'
 
 /** The marks the zones on the map carry now, as row keys. */
-export type WorldMarkKey = 'quests' | 'start' | 'stop' | 'druid' | 'wizard' | 'click' | 'consumable' | 'owned' | 'wish' | `fit-${ZoneFit}` | 'best' | 'voidling' | 'voidling-told'
+export type WorldMarkKey = 'quests' | 'start' | 'stop' | 'druid' | 'wizard' | 'click' | 'consumable' | 'owned' | 'wish' | `fit-${ZoneFit}` | 'best' | 'voidling' | 'voidling-told' | 'firepot' | 'bind'
 
 function portKeys(z: ZoneDraw): WorldMarkKey[] {
   const { ports, items } = z
@@ -22,6 +22,8 @@ function layerKeys(z: ZoneDraw): WorldMarkKey[] {
   if ((z.wish?.length ?? 0) > 0) out.push('wish')
   if (z.level !== undefined) out.push(`fit-${z.level.fit}`, ...(z.level.best === undefined ? [] : (['best'] as const)))
   if (z.voidling !== undefined) out.push(z.voidling.lastTs === undefined ? 'voidling-told' : 'voidling')
+  if (z.firepot !== undefined) out.push('firepot')
+  if (z.bind !== undefined) out.push('bind')
   return out
 }
 
