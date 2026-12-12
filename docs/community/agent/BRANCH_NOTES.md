@@ -7508,10 +7508,9 @@ what a later change must know. Each fix has a unit test that failed before it.
   anchor window (`OWN_CAST_WINDOW_MS`) would see his own song row redrawn as `Unknown source`
   (right timer, wrong label). Measure on a bard log before changing the window.
 - Shield of Lava's self landing is `by lava` (correction in `spellCorrectionsList.ts`, PR #23;
-  `tests/fixtures/shield-lava-cast.log`). Open, not corrected for want of a cast-anchored sample:
-  its third-person `Someone is enveloped in flame.` (also Shield of Flame, Inferno Shield) against
-  9,342 owner-log lines of `<T> is enveloped by flame.` and 0 of `in flame`; Boon of Immolation's
-  `in lava` (Kunark).
+  `tests/fixtures/shield-lava-cast.log`). Its third-person `by flame` (also Shield of Flame, Inferno
+  Shield) is corrected since 2026-12-12 (`spellCorrectionsWording.ts`). Open for want of a logged
+  cast: Boon of Immolation's `in lava` (Kunark).
 - PET BUFFS WITH SEVERAL PETS (2026-12-12, fork issue #29). `PetEntities.summoned` is a list. How many
   stand is `combat/petcap.rs PetAllowance` (your limit line, else the date's), which the meter's world
   model holds too: change the allowance there, never in one of the two. Before launch a claim ends the
@@ -7530,9 +7529,28 @@ what a later change must know. Each fix has a unit test that failed before it.
 - A LANDING ON OTHERS THE WIKI MISWORDS IS NO EVENT (2026-12-12, fork issue #30, Pox of Bertoxxulous):
   no alert, no bar, no recent fire, while the landing on you works. Check the log, then the client's
   `spells_us_str.txt` (fields: id, two blanks, on you, on others, wears off; ids from `spells_us.txt`
-  field 1), and add a correction. Measured that day by exact spell name, corrections applied: 62 of
-  1,542 landings on others, 61 of 1,429 on you and 7 of 1,024 wear-offs still differ from the client
-  (12, 9 and 0 of them tagged Kunark). Not corrected: most have no logged line yet.
+  field 1), and add a correction.
+- THE WORDING SWEEP (2026-12-12, `spellCorrectionsWording.ts`): all of the catalog against that table,
+  by exact spell name. 128 sentences were worded differently (61 landings on others, 61 on you, 6
+  wear-offs); 64 are corrected, each on logged lines of its own spell from two players' whole
+  histories. Of the other 64, 53 have no line in either log and 11 have lines that are another
+  spell's or need a ruling. The table names suspects, never corrections:
+  - The client is wrong for us in three places the log settles: Scarab Storm prints our singular, and
+    Siphon Strength and Shroud of Hate print the wiki's line to the caster (the client's is the
+    victim's).
+  - A spell name can have several client ids with different sentences. Levitation has two that both
+    print (`floats into the air`, `floats above the ground`); our one row cannot hold both.
+  - The game's text changes with patches: Slugs Healing said `You being to feel ...` in August and
+    `You begin to feel ...` since 2026-11-20 at the latest (`spellCorrectionsHealing.ts`).
+  - Open (owner): Stun on you. Our older correction says `You are stunned!`, the game's line for ANY
+    stun (8,422 lines); Stun's own is `You are struck by a sudden force.` (820 lines).
+  - No cast line does not mean no proof: a Quick Buff and a bard's aura print none, so the spell
+    being memorized for exactly those lines is the evidence (Riotous Health, Purifying Rhythms).
+  - A join can cost a row: a landing on you with no cast needs ONE candidate to draw as `Unknown
+    source`. Purifying Rhythms used to draw under the wrong name, Purifying Chorus (the two share the
+    sentence); now neither draws without a cast line, and an alert on either name fires.
+  - 50 more rows have the right words behind a cropped or wrong subject (`'s skin ignites.`: the four
+    ranger arrows, about 33,800 lines), the class of `spellCorrectionsSubjects.ts`. Not changed.
 - The pointer to Spells > Spell sets > Buffs (fork #19) is a chip in the header row since
   2026-12-05 (`SpellSetsPointer`, testid `buffs-spellsets-link`; owner: "more obvious, maybe put it
   as a chip"), not a caption under it. The row wraps (`flexWrap`) so the chip and the two switches
