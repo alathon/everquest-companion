@@ -368,6 +368,10 @@ test('JOS-258 R8: the summon class reads what the spell DOES, not how the wiki F
     'Nature Walkers Behest',
     'Rage of Zomm',
     'Servant of Bones',
+    'Spirit of Khati Sha',
+    'Spirit of Khurenz',
+    'Spirit of Omakin',
+    'Spirit of Zehkes',
     'Spirit of the Howler',
     'Summon Golin',
     'Unswerving Hammer',
@@ -386,6 +390,8 @@ test('JOS-258 R8b: three heads, and the near-misses the anchor keeps out', () =>
   assert.equal(classifyEffectLine('Summon Pet: Level 19 Skeletal Pet'), 'summonPet')
   assert.equal(classifyEffectLine('Summon Skeleton Pet: skel_pet_43_'), 'summonPet', 'Minion of Shadows')
   assert.equal(classifyEffectLine('Summon Spectre Pet'), 'summonPet', 'Emissary of Thule')
+  assert.equal(classifyEffectLine('Summons a Warder Pet'), 'summonPet', 'Spirit of Omakin')
+  assert.equal(classifyEffectLine('Summons a horse mount'), null, 'Summon Horse')
   // …and the things that mention a pet without summoning one. `Call Pet` is Summon Companion, which
   // TELEPORTS the pet you already have — a nudge armed by it would fire with a pet already bound.
   assert.equal(classifyEffectLine('Call Pet'), null, 'Summon Companion moves a pet, it does not make one')

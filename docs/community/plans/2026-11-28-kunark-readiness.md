@@ -398,8 +398,8 @@ the same until launch and changes over by itself.
       - The meter's "Group a player's pets in one bar" switch needed no change for 2 or 3 pets
         (`tests/combatPetPacks.test.mts`); the gathered row carries no kind chip (it read
         "Primitive's Pets · pet").
-      - Not built: the pet buff timers (`modules/buffs.rs` keeps one summoned-pet slot; "pet buffs
-        hit all pets" is not modelled); numbered-pet names; how pet commands print.
+      - The pet buff timers were built 2026-12-12 (fork issue #29, `PetEntities.summoned`). Still not
+        built: "pet buffs hit all pets" is not modelled; numbered-pet names; how pet commands print.
     - **Launch-day checklist (owner, with the first multi-pet log in hand):**
       1. Summon two pets (Bifurcation) or three (Summoner Arte), `/pet leader` each, fight. On the
          Combat tab under "Its own bar", every pet has its own `pet` row and none reads

@@ -5720,8 +5720,8 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
     re-dated to the eve reads the same rows; re-dated into launch, none differs, as none re-summons:
     `RESUMMONS` is empty) and a one-off byte diff of all 141 fixture logs' full combat views before
     and after the change (identical). Scenarios: `fold/tests/pets_several.rs`.
-  - Not built: the buff module's pet slots (`modules/buffs.rs` keeps one summoned key, so pet buff
-    timers still follow one pet); numbered pet names; the "only one charm" rule as a cap (a charm is
+  - The buff module holds several pets since 2026-12-12 (fork issue #29; "Pet buffs with several
+    pets" under Buffs). Not built: numbered pet names; the "only one charm" rule as a cap (a charm is
     never counted). The pack row (`pets:you`, `allypets:*`) carries no kind word anywhere
     (`EntityRow.KindChip` `id`, `overlay/meterBars.kindSuffix`, `PetBar`, `PetLine`).
 - e2e: `petsTogetherSteps.mts` (combat-dashboard step 18) uses the fight steps 14-15 leave (Vebarn
@@ -7512,6 +7512,27 @@ what a later change must know. Each fix has a unit test that failed before it.
   its third-person `Someone is enveloped in flame.` (also Shield of Flame, Inferno Shield) against
   9,342 owner-log lines of `<T> is enveloped by flame.` and 0 of `in flame`; Boon of Immolation's
   `in lava` (Kunark).
+- PET BUFFS WITH SEVERAL PETS (2026-12-12, fork issue #29). `PetEntities.summoned` is a list. How many
+  stand is `combat/petcap.rs PetAllowance` (your limit line, else the date's), which the meter's world
+  model holds too: change the allowance there, never in one of the two. Before launch a claim ends the
+  other pets (a charm included); from it only those past the allowance, seen least lately first.
+  - A pet whose summon you cast again ends at the next pet's claim (`PetEntities::ended_by_a_claim`):
+    the client keeps one pet per spell (`eqstr_us.txt` 15785) and prints nothing for the old one. The
+    date's three alone left the old pet's rows up for as long as 84 minutes (three re-summons in the
+    owner's log, 2026-12-08 to 11); with it, three weeks of his log (1.7 million lines, one pet at a
+    time) give the same rows as before the change. Only ONE summon waiting for a claim names the pet's
+    spell; two cast before either claim name none, and those pets then end by death or the cap. The
+    meter does not read this.
+  - `Your pet's <X> spell has worn off.` names no pet: `BuffInstances::pet_holding` picks the pet it
+    landed on first. With several pets and none holding it, the expiry says `pet`.
+  - Open: a buff that lands before the pet's first claim is filed as on a hostile name, so a zone
+    line ends its row (older than this change, one pet or several).
+- A LANDING ON OTHERS THE WIKI MISWORDS IS NO EVENT (2026-12-12, fork issue #30, Pox of Bertoxxulous):
+  no alert, no bar, no recent fire, while the landing on you works. Check the log, then the client's
+  `spells_us_str.txt` (fields: id, two blanks, on you, on others, wears off; ids from `spells_us.txt`
+  field 1), and add a correction. Measured that day by exact spell name, corrections applied: 62 of
+  1,542 landings on others, 61 of 1,429 on you and 7 of 1,024 wear-offs still differ from the client
+  (12, 9 and 0 of them tagged Kunark). Not corrected: most have no logged line yet.
 - The pointer to Spells > Spell sets > Buffs (fork #19) is a chip in the header row since
   2026-12-05 (`SpellSetsPointer`, testid `buffs-spellsets-link`; owner: "more obvious, maybe put it
   as a chip"), not a caption under it. The row wraps (`flexWrap`) so the chip and the two switches
