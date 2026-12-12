@@ -179,7 +179,7 @@ where one exists.
   cell a Tooltip or a `title`. Words: `shared/planner/sourceText.ts` (`sourceGroups`, and `sourceText` for the Best in
   slot hovers). Quests are `GearRow.rewardedBy` (main, beside `source`); droppers are the renderer's `mergeItemSources`
   read (NOT `dropZones[i]`, which is not aligned with `dropMobs[i]`); tradeskills and vendors are `useItemMarks`, asked
-  for when the card opens.
+  for when the card opens. Source is hidden by default (`DEFAULT_HIDDEN_COLUMNS`): a spec picks it first.
 - **Best in slot tab** (Malkil and the owner, 2026-11-24; merged 2026-11-24, R1 fixes on `bis-r1`; plan `plans/2026-11-24-bis-sheet.md` "Version 2 design", asks `requirements/bis-sheet.md`).
   - Files: `shared/planner/tierChips.ts` (chips, lanes, step, board text `bis2:`), `tierWeights.ts`
     (conversions, derived chips, units, budgets, score), `tierDefaults.ts` (class-guide defaults),

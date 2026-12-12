@@ -61,6 +61,7 @@
  */
 import type { ElectronApplication, Page } from 'playwright-core'
 import { check, countOf, hoverAt, note, settle, settleGone, settleStable } from './appHarness.mjs'
+import { pickColumns } from './gearColumnSteps.mjs'
 import { clearPicks, pickIn } from './gearFilterSteps.mjs'
 import type { GearRow } from '../../src/shared/planner/gear'
 
@@ -491,6 +492,7 @@ async function stepSecondHand(page: Page): Promise<void> {
 /** Point at a row's Source cell and read its card; '' when it never opened. */
 export async function openSourceOn(page: Page, key: string): Promise<string> {
   if (!(await hoverAt(page, `${rowOf(key)} ${SOURCE_CELL}`, 0.5, 0.5))) return ''
+  await until(async () => (await countOf(page, SOURCE_CARD)) === 1, 10_000)
   return settleStable(() => page.evaluate((s) => (document.querySelector(s) as HTMLElement | null)?.innerText ?? '', SOURCE_CARD), {
     timeoutMs: 10_000
   })
@@ -499,8 +501,11 @@ export async function openSourceOn(page: Page, key: string): Promise<string> {
 /**
  * 5. THE SOURCE CELL (owner, 2026-12-12): the row's one popper says where the item comes from there, with no
  * pair beside it, and the pair is back on the rest of the row. The words are tests/gearSourceText.test.mts's.
+ * The column is hidden by default: the picker puts it on the table here and takes it off again.
  */
 async function stepSourceCell(page: Page, key: string): Promise<void> {
+  await pickColumns(page, ['source'])
+  if (!check('the Columns picker puts Source on the table', await until(async () => (await countOf(page, `${rowOf(key)} ${SOURCE_CELL}`)) === 1, 10_000))) return
   await openPairOn(page, rowOf(key), key)
   await hoverAt(page, `${rowOf(key)} ${SOURCE_CELL}`, 0.5, 0.5)
   const open = await until(async () => (await countOf(page, SOURCE_CARD)) === 1, 10_000)
@@ -508,6 +513,7 @@ async function stepSourceCell(page: Page, key: string): Promise<void> {
   check('it names a source', (await openSourceOn(page, key)).includes('Quest reward from'))
   check('the rest of the row still opens the pair', (await openPairOn(page, `${rowOf(key)} ${NAME_LINK}`, key)).present && (await countOf(page, SOURCE_CARD)) === 0)
   check('and it closes with the pointer', await closePair(page))
+  await pickColumns(page, ['source'])
 }
 
 /** The whole comparison step. Hands the tab back with nothing narrowed and no pair open. */
