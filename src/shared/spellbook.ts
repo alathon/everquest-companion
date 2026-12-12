@@ -42,6 +42,7 @@
 // spells (shared/spellLevels.ts measured them), and a browser for spells nobody can cast is not
 // what was asked for.
 
+import { admitsSpellOwnership, type SpellbookOwnershipFilter } from './spellbookOwnership'
 import { CLASS_ABBRS, type ClassAbbr } from './classCombo'
 import type { SpellClassLevel, UnlockSpell } from './levelUnlocks'
 // The Leveling tab's own reader, so a magnitude at a tier here is the number that tab prints for
@@ -169,6 +170,7 @@ export type SpellbookSort =
 
 /** What the view asks for. Every field is AND-ed; an absent one filters nothing. */
 export interface SpellbookQuery {
+  ownership?: SpellbookOwnershipFilter
   /** Free text over the name. Folded and trimmed by the caller's own search vocabulary. */
   text?: string
   /** Only spells at least one of these classes gains. Empty means every class. */
@@ -551,17 +553,18 @@ export function spellbookCorpus(
 export function spellbookRows(
   spells: readonly UnlockSpell[],
   q: SpellbookQuery,
-  tier: number
+  tier: number,
+  owned: ReadonlySet<string> | null = null
 ): SpellbookRow[] {
-  return spellbookRowsOf(spellbookCorpus(spells, tier, q.classes), q)
+  return spellbookRowsOf(spellbookCorpus(spells, tier, q.classes), q, owned)
 }
 
 /** The filter and the order over a corpus already read at its tier - what a keystroke pays. */
-export function spellbookRowsOf(corpus: readonly SpellAtTier[], q: SpellbookQuery): SpellbookRow[] {
+export function spellbookRowsOf(corpus: readonly SpellAtTier[], q: SpellbookQuery, owned: ReadonlySet<string> | null = null): SpellbookRow[] {
   const text = (q.text ?? '').trim().toLowerCase()
   // TWO PASSES WHEN THE CHIP IS ON: everything that survives the ordinary filters, then the rungs
   // a SURVIVOR replaces. See `supersededNames` for why the replacement has to survive too.
-  const admitted = corpus.filter((e) => admits(e.spell, q, text))
+  const admitted = corpus.filter((e) => admits(e.spell, q, text) && admitsSpellOwnership(e.spell.name, q.ownership, owned))
   const superseded =
     q.newestOnly === true ? supersededNames(admitted.map((e) => e.spell), q.classes, q.maxLevel) : null
   const kept: SpellbookRow[] = []

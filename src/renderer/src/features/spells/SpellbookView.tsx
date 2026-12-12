@@ -47,6 +47,8 @@
 //     hover intent rather than on mount.
 
 import { type JSX, memo, startTransition, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { useSpellbookOwnership } from './useSpellbookOwnership'
+import SpellbookOwnershipControl from './SpellbookOwnershipControl'
 import { useHistoryScroll, useFilterState } from '../../lib/useViewHistory'
 import {
   Box,
@@ -379,6 +381,7 @@ const PAYOFF_HEADER_TITLE =
 
 export default function SpellbookView(): JSX.Element {
   const data = useLevelUnlocks()
+  const ownership = useSpellbookOwnership()
   // The merchants the log saw offer or sell each scroll (`spell_vendors.rs`), judged stock or seen once
   // (`spellVendorStock.ts`) and grouped once per module move.
   const vendorSnap = useModule<SpellVendorsSnap>(SPELL_VENDORS_MODULE)
@@ -406,7 +409,7 @@ export default function SpellbookView(): JSX.Element {
     () => spellbookCorpus(data.spells, deferredTier, deferredQuery.classes, seen),
     [data.spells, deferredTier, deferredQuery.classes, seen]
   )
-  const rows = useMemo(() => spellbookRowsOf(corpus, deferredQuery), [corpus, deferredQuery])
+  const rows = useMemo(() => spellbookRowsOf(corpus, deferredQuery, ownership.owned), [corpus, deferredQuery, ownership.owned])
   // THE SCREENFUL MOUNTS AFTER THE SHELL HAS PAINTED (the lag sweep, 2026-10-11). The open was one
   // 62-93 ms task, nearly all of it the first screenful's styling; in a transition React slices the
   // row render between tasks and the commit is the rows alone. Mount-only - afterwards a
@@ -431,6 +434,7 @@ export default function SpellbookView(): JSX.Element {
         shown={rows.length}
         total={data.spells.length}
       />
+      <SpellbookOwnershipControl query={query} onQuery={setQuery} ownership={ownership} />
       {data.spells.length === 0 ? (
         <Typography variant="body2" sx={{ color: 'text.secondary' }} data-testid="spellbook-empty">
           the spell catalogue has not loaded yet
@@ -476,7 +480,9 @@ export default function SpellbookView(): JSX.Element {
           {settled && rows.length === 0 && (
             <Box sx={{ p: 2 }}>
               <Typography variant="body2" sx={{ color: 'text.secondary' }} data-testid="spellbook-no-hits">
-                no spell matches those filters
+                {query.ownership !== undefined && query.ownership !== 'all' && ownership.owned === null
+                  ? 'Ownership results need a spellbook export. Choose Show all to browse the catalogue.'
+                  : 'no spell matches those filters'}
               </Typography>
             </Box>
           )}
