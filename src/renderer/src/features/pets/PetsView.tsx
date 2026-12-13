@@ -146,7 +146,7 @@ export default function PetsView({ routing }: { routing?: AppRouting }): JSX.Ele
   const exaltData = useWhileShown(d, section === 'exalt')
   return (
     <PetsNavContext.Provider value={nav}>
-      <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 2 }} data-testid="pets-view">
+      <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 2 }} data-testid="pets-view" data-stable-gutter>
         <AreaTitle
           title="Pet Den"
           caption={`Gear your pet from ${d.character ? `${d.character}'s` : 'your'} own storage: worn, bags, bank, shared bank, key rings.`}

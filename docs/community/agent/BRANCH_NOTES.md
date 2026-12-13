@@ -9406,8 +9406,10 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
   `[data-testid=x] input` and `.click()` work as they did on a Checkbox.
 - The shared time-slice strip (timeslice/SliceBar.tsx: All / Zone / Custom, New session) keeps its compact 11 px buttons
   on purpose: the same strip sits inside Leveling's and Alt. Adv.'s cards.
-- `app-content` (MainColumn.tsx) has `scrollbar-gutter: stable`: every page is 12 px narrower than its window's content
-  column whether it scrolls or not, so tabs whose pages differ in height do not shift sideways.
+- A page whose sub-tabs differ in height puts `data-stable-gutter` on its root (Pet Den does); `app-content`
+  (MainColumn.tsx) then reserves its scrollbar gutter, so the page does not shift sideways between tabs. Not app-wide:
+  an always-reserved gutter on Gear slowed the table's re-render after a search and turned gear.e2e red (100 s red,
+  65 s green without).
 - Chat below 1150 px (`DRAWER_BELOW`, ChatView.tsx `useChatPanelPlace`): a right-docked panel is a drawer over the page,
   opened per visit; its open state on a wide window (`chatPrefs.panel.open`) is not touched. The table's
   `minWidth: 660` keeps the Message column; the scroll box scrolls sideways.
