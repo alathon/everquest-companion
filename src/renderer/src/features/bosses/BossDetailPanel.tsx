@@ -130,7 +130,7 @@ function KillFacts({ s, lock }: { s: TargetStatus; lock: TierLock[] | undefined 
     ]
   ]
   if (s.killed) rows.push(['First kill', formatDateTime(s.firstTs)], ['Last kill', formatDateTime(s.lastTs)], ['Kills', killCountText(s.count)])
-  rows.push(['Lockout', resetSentence(week)])
+  rows.push(['Loot', resetSentence(week)])
   return (
     <Box data-testid="boss-detail-kills" sx={{ display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 1.25, rowGap: 0.4, fontSize: 12 }}>
       {rows.map(([k, v]) => (
@@ -348,7 +348,7 @@ function Summary({ roster, lockOf }: { roster: readonly TargetStatus[]; lockOf?:
         ))}
       </Box>
       <Typography sx={{ fontSize: 12, color: 'text.secondary', mt: 0.75 }}>
-        {lockOf ? 'Targets with each difficulty locked this week.' : 'Targets by highest difficulty ever killed.'}
+        {lockOf ? 'Targets with each difficulty cleared this week: run again, they give less loot until the weekly reset.' : 'Targets by highest difficulty ever killed.'}
       </Typography>
       <Heading>Bosses your class quests need</Heading>
       <SummaryList roster={roster} pick="class" />

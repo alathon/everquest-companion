@@ -342,13 +342,17 @@ export function rungTitle(rung: LadderRung): string | undefined {
 const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const
 
 /**
- * `weekly, resets Tue 8 AM PT (in 3d 18h)` - spelled from the two constants above, so a corrected reset
- * day or hour corrects the sentence too (the raid board's detail panel).
+ * `full loot once a week, back Tue 8 AM PT (in 3d 18h); a raid runs again once a day, for less loot until then` -
+ * spelled from the two constants above, so a corrected reset day or hour corrects the sentence too (the raid
+ * board's detail panel). CLEARED IS NOT CLOSED (owner, 2026-12-12: "seems we can do every one once per day but we
+ * just get less loot after the first time that week"; patch notes 2026-10-13: "you will not receive loot from
+ * bosses if you have already killed that boss today ... the same total possible loot per day/week"). The hour the
+ * day turns over is in neither his log nor the notes, so no sentence names it.
  */
 export function resetSentence(w: LockoutWindow): string {
   const h = LOCKOUT_RESET_HOUR
   const clock = `${String(h % 12 === 0 ? 12 : h % 12)} ${h < 12 ? 'AM' : 'PM'}`
-  return `weekly, resets ${WEEKDAY_SHORT[LOCKOUT_RESET_WEEKDAY]} ${clock} PT (in ${untilReset(w)})`
+  return `full loot once a week, back ${WEEKDAY_SHORT[LOCKOUT_RESET_WEEKDAY]} ${clock} PT (in ${untilReset(w)}); a raid runs again once a day, for less loot until then`
 }
 
 /** Coarse time remaining in the window: "3d 4h" / "4h 12m" / "12m". */

@@ -203,7 +203,7 @@ test('the reset sentence is spelled from the lockout constants', () => {
   const s = resetSentence({ start: 0, now: 0, next: (3 * 1440 + 18 * 60) * 60_000 })
   const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][LOCKOUT_RESET_WEEKDAY]
   const hour = LOCKOUT_RESET_HOUR % 12 === 0 ? 12 : LOCKOUT_RESET_HOUR % 12
-  assert.equal(s, `weekly, resets ${day} ${String(hour)} ${LOCKOUT_RESET_HOUR < 12 ? 'AM' : 'PM'} PT (in 3d 18h)`)
+  assert.equal(s, `full loot once a week, back ${day} ${String(hour)} ${LOCKOUT_RESET_HOUR < 12 ? 'AM' : 'PM'} PT (in 3d 18h); a raid runs again once a day, for less loot until then`)
 })
 
 test('classic voidlings: a boss shares the voidling a roster target in the SAME ZONE names; Open World never shares', () => {
