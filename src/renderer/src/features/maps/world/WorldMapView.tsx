@@ -197,7 +197,7 @@ export default function WorldMapView(p: WorldMapProps): JSX.Element {
   const has = useCallback((z: string) => d.net.byId.has(z), [d.net])
   const [start, setStart] = useStart(d.here, has, planOn)
   // the layout reads every open step (bubbles keep their size and spot); the filters decide what they count
-  const { counts, all, kinds, zoneKinds, ...fl } = useWorldFilter(d, prefs.filter, data, planOn)
+  const { counts, all, kinds, zoneTypes, ...fl } = useWorldFilter(d, prefs.filter, data, planOn)
   const ids = useMemo(() => d.net.zones.map((z) => z.id), [d.net])
   const kunark = useMemo(() => d.net.zones.some((z) => z.kunark), [d.net])
   const layout = useMemo(() => layoutWorld({ ids, count: (id) => all.get(id)?.n ?? 0, w: Math.max(size.w, 320), h: Math.max(size.h, 320), scale: theme.bubbleScale, kunark }), [ids, all, size, theme.bubbleScale, kunark])
@@ -227,7 +227,7 @@ export default function WorldMapView(p: WorldMapProps): JSX.Element {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, flexGrow: 1, minHeight: 0 }} data-testid="world-map" data-font-licences={`${fellLicence} ${handLicence}`}>
       {FONTS}
-      <WorldControls options={options} start={start} here={d.here} onStart={setStart} known={mine === undefined ? null : mine.hops.length} filters={{ plan: d.plan, questName: d.questName, kinds, zoneKinds, levelOf }} />
+      <WorldControls options={options} start={start} here={d.here} onStart={setStart} known={mine === undefined ? null : mine.hops.length} filters={{ plan: d.plan, questName: d.questName, kinds, zoneTypes, levelOf }} />
       <Box sx={{ flexGrow: 1, minHeight: 360, display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) 360px' }, gap: 1 }}>
         <Paper
           variant="outlined"
@@ -266,7 +266,7 @@ export default function WorldMapView(p: WorldMapProps): JSX.Element {
             here={d.here}
             bind={d.bind}
             steps={fl.steps}
-            {...(fl.on ? { filtered: { of: d.steps.length, onClear: () => setWorldPrefs({ filter: NO_WORLD_FILTER }) } } : {})}
+            {...(fl.on ? { filtered: { of: d.steps.length, ...(fl.own ? { onClear: () => setWorldPrefs({ filter: NO_WORLD_FILTER }) } : {}) } } : {})}
             dim={fl.dim}
             counts={counts}
             regions={regions}

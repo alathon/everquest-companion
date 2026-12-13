@@ -23,7 +23,7 @@ import { useMetVersion } from '../../lib/useMetInLog'
 import { MOB_CATALOG } from '../mobs/mobSearch'
 import { useWishlist } from '../wishlist/useWishlist'
 import { CROSS_ZONE_LIMIT, crossZoneRows, type CrossZoneRow } from './crossZone'
-import { loadPaneOpen, savePaneOpen, useTravelEra } from './useMapData'
+import { loadPaneOpen, savePaneOpen, useMapsEra } from './useMapData'
 import type { MapViewport } from './useMapViewport'
 import { useZoneTrack, type ZoneTrack } from './useZoneTrack'
 import { useCrawlMode, type CrawlMode } from './useCrawlMode'
@@ -92,7 +92,7 @@ export function useMapPane({ zoneName, points, catalog, mapId, onCenter }: MapPa
   // the player met is back once the evidence arrives.
   const wishlist = useWishlist().list
   const wishedKeys = useMemo(() => new Set(wishlist.entries.map((e) => e.itemKey)), [wishlist.entries])
-  const eraOnly = useTravelEra()
+  const eraOnly = useMapsEra()
   // The subscription (lib/useMetInLog): this view re-renders when the log meets more.
   useMetVersion()
   const met = metVersion()
@@ -218,11 +218,12 @@ export function useCrossZoneRows(args: {
   const installed = useMemo(() => new Set(zones), [zones])
   // Each row carries its mob's era verdict, which the player's own log can overrule.
   const met = useMetVersion()
+  const era = useMapsEra()
   return useMemo(() => {
     void met
     if (query.length === 0) return NO_ROWS
-    return crossZoneRows({ query, catalog: MOB_CATALOG, hits, here, installed })
-  }, [query, hits, here, installed, met])
+    return crossZoneRows({ query, catalog: MOB_CATALOG, hits, here, installed, era })
+  }, [query, hits, here, installed, met, era])
 }
 
 // ---- the view's whole pane wiring, in one call ------------------------------------------

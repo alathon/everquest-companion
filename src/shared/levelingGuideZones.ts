@@ -7,6 +7,7 @@
 // any spelling `zones.ts` knows for it (aliases, the mob catalog's names); the fold is the mockup's
 // (lowercase, a leading "the " dropped, everything but letters and digits removed).
 
+import { EVERY_RELEASE, zoneHiddenHere, type EraView } from './eraView'
 import type { FarmVisitRow, GoldRow, GuideData, LevelRow, LevelVisitRow, MoteRow } from './levelingGuide'
 import { baseZoneName, zoneKind } from './levelingGuide'
 import { mobKey } from './planner/itemSupply'
@@ -131,6 +132,8 @@ export interface GuideZoneFilter {
   excludeRaid?: boolean
   /** the raid bosses' home zones as `zones.ts` keys, `guideRaidZones(targets)` */
   raidZones?: ReadonlySet<string>
+  /** the tab's Era chip: zones of a release it leaves out go, every version of them */
+  era?: EraView
 }
 
 /**
@@ -176,9 +179,11 @@ export function isGuideRaidZone(zone: string, raidZones: ReadonlySet<string>): b
 
 /** The rows without hidden (or, asked, wishless or raid-boss) zones, versions merged when asked. */
 export function filterGuideData(data: GuideData, f: GuideZoneFilter): GuideData {
+  const era = f.era ?? EVERY_RELEASE
   const raid = f.excludeRaid === true ? (f.raidZones ?? new Set<string>()) : null
   const keep = (zone: string): boolean =>
     !isHiddenZone(zone, f.hidden) &&
+    !zoneHiddenHere(baseZoneName(zone), era) &&
     (!f.wishOnly || wishesFor(zone, f.wishes).length > 0) &&
     (raid === null || !isGuideRaidZone(zone, raid))
   const name = (zone: string): string => (f.merge ? baseZoneName(zone) : zone)

@@ -67,8 +67,6 @@ import { loadTravelOpen, saveTravelOpen } from './useMapData'
 // The row itself (the route chain, its levels, items and need) is shared with the Quests tab's zone
 // hover card (owner, 2026-12-08), so both read the same.
 import { RouteRow, TINY, ZoneLink, useRankedLandings, type OpenItem } from './TravelRoutes'
-import { EraWarning } from '../../components/EraWarning'
-import { currentEraLabel } from '@shared/eraScope'
 import { zoneKeyFor } from '@shared/zoneKeys'
 import { ZoneKeyLine } from './ZoneKeyLine'
 import { ZoneSwapLine } from './ZoneSwapLine'
@@ -154,7 +152,7 @@ function TravelBody({
   )
 }
 
-/** The "Closest port" head: the fold, the name, the era gate, and the nearest landing when folded. */
+/** The "Closest port" head: the fold, the name and the nearest landing when folded. */
 function TravelHead({
   travel,
   keyName,
@@ -167,7 +165,7 @@ function TravelHead({
   open: boolean
   onOpen: (next: boolean) => void
 }): JSX.Element {
-  const { band, landings, eraOnly, setEraOnly } = travel
+  const { band, landings } = travel
   const ranked = useRankedLandings(landings)
   return (
     <Stack
@@ -195,22 +193,6 @@ function TravelHead({
       <Typography variant="caption" noWrap sx={{ color: 'text.secondary', fontWeight: 600, flexShrink: 0 }}>
         Closest port
       </Typography>
-      {/* ON BY DEFAULT (owner, 2026-09-12): the pack ships every zone the client ever had, and a
-          route through Plane of Knowledge is a route through nothing. Lifting it shows the pack's
-          own graph, for whoever wants to see what is coming. */}
-      <Chip
-        size="small"
-        label="Current era"
-        title={eraOnly ? `Only zones in ${currentEraLabel()} are used as landings or walked through. Click to lift.` : `Every zone the map pack knows is in play, including ones outside ${currentEraLabel()}. Click to limit.`}
-        data-testid="map-travel-era"
-        color={eraOnly ? 'primary' : 'default'}
-        variant={eraOnly ? 'filled' : 'outlined'}
-        onClick={() => {
-          setEraOnly(!eraOnly)
-        }}
-        sx={{ ...TINY, flexShrink: 0 }}
-      />
-      <EraWarning />
       {!open && keyName !== null && (
         <Chip size="small" variant="outlined" color="warning" label={`Key: ${keyName}`} data-testid="map-travel-key" sx={{ ...TINY, flexShrink: 0 }} />
       )}

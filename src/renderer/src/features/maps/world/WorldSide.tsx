@@ -49,7 +49,7 @@ export interface SideProps {
   /** the clickables and consumables per zone (a port layer on) */
   items?: ReadonlyMap<string, ItemPortsHere>
   /** a filter is on: how many open steps there are in all, and the way to clear it */
-  filtered?: { of: number; onClear: () => void }
+  filtered?: { of: number; onClear?: () => void }
   /** zones the search or the zone filters set aside */
   dim: ReadonlySet<string>
   onSel: (zone: string | null) => void
@@ -94,9 +94,11 @@ function FilterNote({ p, zones }: { p: SideProps; zones?: number }): JSX.Element
   return (
     <Box data-testid="world-filter-note" data-shown={n} sx={{ mt: 1, display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', fontSize: 13, color: 'warning.main' }}>
       {n === 0 ? `No ${what} match the filters.` : `Filtered: ${String(n)} of ${String(zones === undefined ? p.filtered.of : p.net.zones.length)} ${what} shown.`}
-      <Button size="small" onClick={p.filtered.onClear} data-testid="world-filter-note-clear" sx={{ textTransform: 'none', py: 0 }}>
-        Clear filters
-      </Button>
+      {p.filtered.onClear !== undefined && (
+        <Button size="small" onClick={p.filtered.onClear} data-testid="world-filter-note-clear" sx={{ textTransform: 'none', py: 0 }}>
+          Clear filters
+        </Button>
+      )}
     </Box>
   )
 }

@@ -17,6 +17,7 @@
 // Session-lifetime and one slot: no storage, no IPC. An ask nobody took
 // (the tab never mounted) is replaced by the next one.
 
+import type { EraAsk } from '@shared/eraView'
 import type { ZoneShort } from '@shared/maps'
 import type { MobEntry } from '@shared/types'
 // RELATIVE value imports, the rule for node-tested pure modules (mobPins.ts): tests/mapFocus.test.mts.
@@ -66,7 +67,7 @@ function ownZone(entry: MobEntry): ZoneShort | null {
  * resolve ("New Sebi") the mob's own page decides, if it names one zone: the page is the pin's
  * source either way. `eraOnly` is the Maps tab's "Current era only" switch.
  */
-export function pinTarget(entry: MobEntry, statedZone: string | undefined, eraOnly: boolean): MapFocus | null {
+export function pinTarget(entry: MobEntry, statedZone: string | undefined, eraOnly: EraAsk): MapFocus | null {
   const stated = statedZone === undefined ? null : zoneShortNameFromCatalog(statedZone)
   const zone = stated ?? ownZone(entry)
   if (zone === null) return null

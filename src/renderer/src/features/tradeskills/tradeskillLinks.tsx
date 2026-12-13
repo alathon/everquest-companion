@@ -35,7 +35,7 @@ import { ItemIcon } from '../../lib/ItemIcon'
 import { Tooltip } from '../../lib/Tooltip'
 import { dropMobTarget, dropZoneTarget } from '../gear/dropLinks'
 import { pinTarget, type MapFocus } from '../maps/mapFocus'
-import { useTravelEra } from '../maps/useMapData'
+import { useMapsEra } from '../maps/useMapData'
 import { MOB_CATALOG } from '../mobs/mobSearch'
 import type { MobTarget } from '../mobs/mobTarget'
 import type { MobEntry } from '@shared/mobTypes'
@@ -240,7 +240,7 @@ const MAP_LINK_TIP = "Opens the Maps tab on this merchant's pin."
  */
 export function MerchantMapLink({ name, zone }: { name: string; zone?: string }): JSX.Element | null {
   const doors = useContext(DoorsContext)
-  const eraOnly = useTravelEra()
+  const eraOnly = useMapsEra()
   const entry = doors === null ? null : catalogMerchant(name, zone)
   const target = entry === null ? null : pinTarget(entry, zone, eraOnly)
   if (doors === null || target === null) return null

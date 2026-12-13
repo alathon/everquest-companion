@@ -15,6 +15,7 @@
 // the link is offered only when exactly ONE of them has a pin on the NPC's zone map: two pinned pages
 // for one name would be a guess.
 
+import type { EraAsk } from '@shared/eraView'
 import type { MobEntry } from '@shared/types'
 import type { QuestNpcInfo } from '@shared/quests/types'
 // RELATIVE value imports, the rule for node-tested pure modules (mapFocus.ts): tests/zoneLinkOpener.test.mts.
@@ -33,7 +34,7 @@ function rowsFor(name: string, info: QuestNpcInfo, catalog: readonly MobEntry[])
  * NPC's (first) zone. `eraOnly` is the Maps tab's "Current era only" switch; `catalog` is injectable
  * for the node tests, callers pass nothing.
  */
-export function questNpcPin(name: string, info: QuestNpcInfo | undefined, eraOnly: boolean, catalog: readonly MobEntry[] = MOB_CATALOG): MapFocus | null {
+export function questNpcPin(name: string, info: QuestNpcInfo | undefined, eraOnly: EraAsk, catalog: readonly MobEntry[] = MOB_CATALOG): MapFocus | null {
   const zone = info?.zones?.[0]
   if (info === undefined || info.noPage === true || zone === undefined) return null
   const rows = rowsFor(name, info, catalog)

@@ -16,7 +16,7 @@ import { CellLink } from '../../lib/CellLink'
 import MapMiniMap, { MINIMAP_W } from '../maps/MapMiniMap'
 import { pinTarget, type MapFocus } from '../maps/mapFocus'
 import { mobPins } from '../maps/mobPins'
-import { useTravelEra } from '../maps/useMapData'
+import { useMapsEra } from '../maps/useMapData'
 import { zoneLabel } from '../maps/zoneOptions'
 import { MOB_CATALOG } from '../mobs/mobSearch'
 import { questNpcPin } from '../quests/questNpcPin'
@@ -60,7 +60,7 @@ function PlannerMap({ focus, entry, who, onOpenMapAt }: SpotProps): JSX.Element 
 
 /** The Kill planner's minimap: the mob's own spawns, when the Maps tab pins it. */
 export function PlannerMobMap({ entry, onOpenMapAt }: { entry: MobEntry | undefined; onOpenMapAt?: (focus: MapFocus) => void }): JSX.Element | null {
-  const eraOnly = useTravelEra()
+  const eraOnly = useMapsEra()
   const focus = entry === undefined ? null : pinTarget(entry, undefined, eraOnly)
   if (entry === undefined || focus === null) return null
   return <PlannerMap focus={focus} entry={entry} who={entry.name} {...(onOpenMapAt === undefined ? {} : { onOpenMapAt })} />
@@ -68,7 +68,7 @@ export function PlannerMobMap({ entry, onOpenMapAt }: { entry: MobEntry | undefi
 
 /** The Turn-in planner's minimap: where the turn-in NPC stands, when the Maps tab pins it. */
 export function PlannerNpcMap({ npc, info, onOpenMapAt }: { npc: string | undefined; info: QuestNpcInfo | undefined; onOpenMapAt?: (focus: MapFocus) => void }): JSX.Element | null {
-  const eraOnly = useTravelEra()
+  const eraOnly = useMapsEra()
   const focus = npc === undefined ? null : questNpcPin(npc, info, eraOnly)
   const entry = focus === null ? undefined : MOB_CATALOG.find((m) => m.page === focus.page)
   if (npc === undefined || focus === null || entry === undefined) return null

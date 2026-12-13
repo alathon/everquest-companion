@@ -84,6 +84,28 @@ async function stepRaidTargets(p: Page): Promise<void> {
   check('unticking Kunark takes its panel away', (await counts(p, panel, (n) => n === 0)) === 0)
 }
 
+async function stepMaps(app: ElectronApplication, p: Page): Promise<void> {
+  const kunarkRow = '[data-testid="voidling-row"]:has-text("Kunark")'
+  await p.click('[data-testid="nav-maps"]', { timeout: 30_000 })
+  if (!check('the Maps tab has its Era chip beside the views', await appears(p, eraChip('maps')))) return
+  await openEraMenu(p, 'maps')
+  await shootWindow(app, p, 'maps-open')
+  await closeEraMenu(p, 'maps')
+  await p.click('[data-testid="maps-tab-voidlings"]')
+  const before = await settle(() => p.locator(kunarkRow).count(), (n) => n > 0, { timeoutMs: 15_000 })
+  check('the Kunark voidlings are listed', before > 0, String(before))
+  await setEraRow(p, 'maps', 'kunark', false)
+  const after = await settle(() => p.locator(kunarkRow).count(), (n) => n === 0, { timeoutMs: 15_000 })
+  check('unticking Kunark takes them off', after === 0, String(after))
+  await p.click('[data-testid="maps-tab-world"]')
+  await appears(p, '[data-testid="world-controls"]')
+  await shootWindow(app, p, 'maps-no-kunark')
+  await p.click('[data-testid="maps-tab-advice"]')
+  const says = (await appears(p, eraChip('advice'))) ? await textOf(p, eraChip('advice')) : 'absent'
+  check('Where to level keeps its own choice', says === 'Era: all', says)
+  await shootWindow(app, p, 'maps-advice')
+}
+
 async function stepRemembered(p: Page): Promise<void> {
   await p.reload()
   if (!(await openGear(p))) return
@@ -123,6 +145,7 @@ async function main(): Promise<void> {
       await stepOtherTabs(page)
       await stepMobs(app, page)
       await stepRaidTargets(page)
+      await stepMaps(app, page)
       await stepRemembered(page)
       await stepPreferences(page)
     }

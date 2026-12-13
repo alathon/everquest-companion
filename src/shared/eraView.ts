@@ -39,7 +39,10 @@ const VIEWS = new Map<string, EraView>()
 /** The view for these choices: one object per answer, so a memo or a cache may key on it. */
 export function eraView(later: boolean, off: Iterable<ExpansionId> = []): EraView {
   const ids = new Set(off)
-  const kept = EXPANSIONS.filter((x) => ids.has(x.id) && expansionCounts(x.id)).map((x) => x.id)
+  const counts = EXPANSIONS.filter((x) => expansionCounts(x.id))
+  const unticked = counts.filter((x) => ids.has(x.id)).map((x) => x.id)
+  // Nothing left to list is no choice: every box reads ticked (one was turned off in Preferences since).
+  const kept = unticked.length === counts.length ? [] : unticked
   const key = `${String(later)}|${kept.join(',')}`
   let view = VIEWS.get(key)
   if (view === undefined) VIEWS.set(key, (view = { later, off: new Set(kept) }))
@@ -56,9 +59,13 @@ export function eraViewOf(ask: EraAsk): EraView {
 
 // ---- the stored choice ------------------------------------------------------------------------
 
-/** The stored unticked ids (`kunark,nektropos`); an unknown word is dropped. The base game only with `base`. */
+/**
+ * The stored unticked ids (`kunark,nektropos`); an unknown word is dropped. The base game only with `base`.
+ * Where to level stored `["classic"]` from its own chips until 2026-12-12; its side content went with it.
+ */
 export function parseEraOff(raw: string | null, base = false): ExpansionId[] {
-  const words = (raw ?? '').split(',')
+  const words = (raw ?? '').split(/[^a-z]+/)
+  if (raw?.startsWith('[') === true && words.includes('classic')) words.push('nektropos')
   return EXPANSIONS.filter((x) => words.includes(x.id) && (base || x.locked !== true)).map((x) => x.id)
 }
 
@@ -158,6 +165,23 @@ export function zoneHiddenHere(zone: string, view: EraView): boolean {
   const id = zoneExpansion(zone)
   return id !== null && view.off.has(id)
 }
+
+/** The rows whose zone the tab lists. */
+export function listedHere<T extends { readonly zone: string }>(rows: readonly T[], view: EraView): readonly T[] {
+  return view.off.size === 0 ? rows : rows.filter((r) => !zoneHiddenHere(r.zone, view))
+}
+
+/**
+ * The view for a map already on screen: it lists its own mobs though the tab leaves its release out. The
+ * lists a zone is picked from are limited; the map you opened, or stand in, still works.
+ */
+export function onScreenView(zone: string, ask: EraAsk): EraView {
+  const view = eraViewOf(ask)
+  return zoneHiddenHere(zone, view) ? eraView(view.later) : view
+}
+
+/** The same choice for a lookup, which lists what is not out yet (chipped) and leaves out only what is unticked. */
+export const lookupView = (view: EraView): EraView => eraView(true, view.off)
 
 /** Is this mob off the tab: not in the game today (unless `later`), or of a release unticked here? */
 export function mobHidden(mob: MobRow, ask: EraAsk): boolean {

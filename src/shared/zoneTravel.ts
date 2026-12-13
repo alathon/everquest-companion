@@ -30,6 +30,7 @@
 // and the item corpus - and it lives in `main/zonePorts.ts`. This module answers only "what does
 // this map say you can walk, sail or step to", and the two are joined at the surface.
 
+import { eraViewOf, zoneHiddenHere, type EraAsk, type EraView } from './eraView'
 import { ZONES, zoneEntryFor, type ZoneEntry } from './zones'
 import { currentEra, eraRank, zoneLeftOut, type Era } from './planner/era'
 import type { MapPoint, ZoneShort } from './maps'
@@ -251,20 +252,23 @@ export function zoneExits(points: readonly MapPoint[]): ZoneExit[] {
  * It lives here rather than in the view because ruling 4 is exactly about this: the renderer is
  * handed collections already filtered, never a corpus to sift.
  */
-export function travelSeams(exits: readonly ZoneExit[], eraOnly = true): ZoneExit[] {
+export function travelSeams(exits: readonly ZoneExit[], eraOnly: EraAsk = true): ZoneExit[] {
+  const view = eraViewOf(eraOnly)
   const out: ZoneExit[] = []
   for (const exit of exits) {
     if (exit.kind === 'walk') continue
-    if (eraOnly && !inEra(exit.zone)) continue
+    if (!inEra(exit.zone, view)) continue
     out.push(exit)
   }
   return out
 }
 
-/** The era gate by stem, for the search - a stem the catalog cannot name is out too. */
-function inEra(zone: ZoneShort): boolean {
+/** The era gate by stem, for the search: a release the Era choice leaves out is shut, and what is not out yet
+ *  (a stem the catalog cannot name with it) unless the choice lists that too. */
+function inEra(zone: ZoneShort, view: EraView): boolean {
   const entry = resolveZone(zone)
-  return entry !== null && zoneInEra(entry)
+  if (entry === null) return view.later
+  return !zoneHiddenHere(entry.name, view) && (view.later || zoneInEra(entry))
 }
 
 // ---- the whole graph, and the nearest port through it ----------------------------------------
@@ -297,7 +301,7 @@ export const MAX_HOPS = 4
 export interface SearchOptions {
   maxHops?: number
   /** walk and land only in zones the current era has - on by default, see `zoneInEra` */
-  eraOnly?: boolean
+  eraOnly?: EraAsk
 }
 
 interface Edge {
@@ -371,10 +375,10 @@ interface Walk {
 }
 
 /** May the walk step into `zone`: not yet seen, and - by default - a zone the era has. */
-function enters(zone: ZoneShort, seen: ReadonlyMap<ZoneShort, Edge | null>, eraOnly: boolean): boolean {
+function enters(zone: ZoneShort, seen: ReadonlyMap<ZoneShort, Edge | null>, era: EraView): boolean {
   if (seen.has(zone)) return false
   // A zone the era does not have is neither a landing nor a way through.
-  return !eraOnly || inEra(zone)
+  return inEra(zone, era)
 }
 
 /**
@@ -385,7 +389,7 @@ function enters(zone: ZoneShort, seen: ReadonlyMap<ZoneShort, Edge | null>, eraO
  */
 function walkFrom(adj: ReadonlyMap<ZoneShort, Edge[]>, start: ZoneShort, opts: SearchOptions): Walk {
   const maxHops = opts.maxHops ?? MAX_HOPS
-  const eraOnly = opts.eraOnly ?? true
+  const era = eraViewOf(opts.eraOnly ?? true)
   const parents = new Map<ZoneShort, Edge | null>([[start, null]])
   const hops = new Map<ZoneShort, number>([[start, 0]])
   const order: ZoneShort[] = [start]
@@ -393,7 +397,7 @@ function walkFrom(adj: ReadonlyMap<ZoneShort, Edge[]>, start: ZoneShort, opts: S
     const depth = hops.get(zone) ?? 0
     if (depth === maxHops) continue
     for (const edge of adj.get(zone) ?? []) {
-      if (!enters(edge.to, parents, eraOnly)) continue
+      if (!enters(edge.to, parents, era)) continue
       // The parent edge points BACK toward start: it is the seam you cross after landing.
       parents.set(edge.to, { to: zone, name: resolveZone(zone)?.name ?? zone, kind: edge.kind })
       hops.set(edge.to, depth + 1)
@@ -430,12 +434,13 @@ export function nearestPorts(
   opts: SearchOptions = {}
 ): PortRoute[] {
   const { order, parents } = walkFrom(undirected(graph), start, opts)
+  const era = eraViewOf(opts.eraOnly ?? true)
   const out: PortRoute[] = []
   const seen = new Set<string>()
   for (const zone of order) {
     // The start is in `order` unconditionally - it is where you stand - but a port LANDING there
     // is still an offer, and an offer into a zone the era lacks is refused like any other.
-    if ((opts.eraOnly ?? true) && !inEra(zone)) continue
+    if (!inEra(zone, era)) continue
     const here: PortRoute[] = []
     for (const port of ports) {
       const key = `${port.via}|${port.spell}|${port.item ?? ''}`

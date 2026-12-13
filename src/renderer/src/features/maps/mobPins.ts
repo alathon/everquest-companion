@@ -44,6 +44,7 @@ import { sourceItemKey } from '../../../../shared/itemSources'
 // The article rule is SHARED with the Recommended tab (shared/mobNames.ts): one fold, so the two
 // surfaces cannot disagree about what a common is.
 import { isCommonMob } from '../../../../shared/mobNames'
+import { onScreenView, type EraAsk } from '../../../../shared/eraView'
 import { mobCountsInEra } from '../../../../shared/zoneLevels'
 import { mobsInZone } from '../mobs/mobZone'
 import { mapFromLoc } from './mapGeometry'
@@ -153,12 +154,13 @@ export function mobRows(
   zoneRaw: string,
   catalog: MobEntry[],
   wished: ReadonlySet<string> = NO_WISHES,
-  eraOnly = true
+  ask: EraAsk = true
 ): MobPaneRow[] {
+  const era = onScreenView(zoneRaw, ask)
   return mobsInZone(
     zoneRaw,
     catalog,
-    (m) => mobCountsInEra(m, eraOnly) && (!isCommonMob(m.name) || wishedDrops(m, wished).length > 0)
+    (m) => mobCountsInEra(m, era) && (!isCommonMob(m.name) || wishedDrops(m, wished).length > 0)
   )
     .map((m) => {
       const zoneCount = m.zones?.length ?? 0

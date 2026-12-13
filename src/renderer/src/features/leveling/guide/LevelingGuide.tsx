@@ -45,6 +45,7 @@ import { guideShowsOwnLog } from '@shared/guideJourney'
 import GuideJourneyTime from './GuideJourneyTime'
 import { guideJourneyHours, guideJourneyTime, guideJourneyTimeColumn, journeyBands, guideColumnAfterClick } from '@shared/guideJourneyTime'
 import { useRowFlash } from './useRowFlash'
+import { useEraView } from '../../../lib/useEraFilter'
 
 const SUBTITLE: Record<GuidePrefs['view'], string> = {
   levels: 'Levels per hour of active killing, by zone and level range.',
@@ -84,10 +85,12 @@ function GuideTables({ source, timeSource, timeLabel, prefs, shown, set, mine, w
   const { view, pick, by, kept, minMinutes, minLevels, minDrops, hidden, wishOnly, merge, excludeRaid, bestOnly, alternates } = shown
   // Best visit / Typical / Every visit over My log; the developer's route has final rates only
   const rateMode = mine ? shown.rateMode : 'all'
+  // the tick answers at once and the tables follow, as the other settings do (SPEED in the header)
+  const era = useDeferredValue(useEraView('leveling', false))
   const names = useMemo(() => guideZoneNames(timeSource === undefined ? source : { ...source, gold: [...source.gold, ...timeSource.gold] }), [source, timeSource])
   const data = useMemo(
-    () => filterGuideData(source, { hidden, wishOnly, wishes, merge, excludeRaid, raidZones: RAID_ZONES }),
-    [source, hidden, wishOnly, wishes, merge, excludeRaid]
+    () => filterGuideData(source, { hidden, wishOnly, wishes, merge, excludeRaid, raidZones: RAID_ZONES, era }),
+    [source, hidden, wishOnly, wishes, merge, excludeRaid, era]
   )
   // the cap follows the date (50, 55 from Rulers of Kunark), read each render: a key, so the
   // columns move with it
@@ -98,7 +101,7 @@ function GuideTables({ source, timeSource, timeLabel, prefs, shown, set, mine, w
     [data, view, pick, by, kept, minMinutes, minLevels, minDrops, bestOnly, alternates, rateMode, capCol]
   )
   const timeData = useMemo(() => timeSource === undefined ? data : filterGuideData(timeSource,
-    { hidden, wishOnly, wishes, merge, excludeRaid, raidZones: RAID_ZONES }), [timeSource, data, hidden, wishOnly, wishes, merge, excludeRaid])
+    { hidden, wishOnly, wishes, merge, excludeRaid, raidZones: RAID_ZONES, era }), [timeSource, data, hidden, wishOnly, wishes, merge, excludeRaid, era])
   // the run's time, one walk of its rows per data change; the cell times, the heads' totals and the
   // range's table are all read from it
   const bands = useMemo(() => (journey ? journeyBands(timeData, by) : undefined), [journey, timeData, by])
