@@ -79,7 +79,8 @@ function compareNotes({ cell, wornRow, model, ...board }: Pick<BisCompareProps, 
   const picked = pick === undefined ? undefined : cellScore(pick.row, cell.cell, cell, { model, ...board })
   return [
     untrainedNote(cell, model),
-    pastCapText([...(picked?.terms ?? []), ...(wornScore?.terms ?? [])], cell.rest?.rules),
+    pick === undefined ? undefined : pastCapText(pick.row.name, picked?.terms ?? [], cell.rest?.rules),
+    wornRow === undefined ? undefined : pastCapText(wornRow.name, wornScore?.terms ?? [], cell.rest?.rules),
     pick === undefined ? undefined : hasteNote(pick.row.stats.HASTE, pick.hasteCounted, cell.otherHaste),
     wornRow === undefined || wornScore === undefined ? undefined : hasteNote(wornRow.stats.HASTE, wornScore.hasteCounted, cell.otherHaste)
   ].filter((n): n is string => n !== undefined)

@@ -179,6 +179,17 @@ test('the hover compare: board stats either item states, best lane first, ratios
   const rows = compareRows({ DEX: 9, AC: 5, STR: 4, RATIO_1H: 0.4 }, { DEX: 9, AC: 8 }, setup, { ratioShown: () => false })
   assert.deepEqual(rows.map((r) => [r.chip, r.best, r.worn, r.ahead]), [['DEX', '+9', '+9', 'same'], ['AC', '+5', '+8', 'worn']], 'STR is Unassigned, the ratio does not swing here')
   assert.equal(compareRows({ RATIO_1H: 0.4 }, {}, setup, { ratioShown: () => true })[0].worn, '-')
+  assert.deepEqual(rows.map((r) => r.diff), ['=', '\u22123'], 'the Diff column (owner, 2026-12-12)')
+})
+
+test('the Diff column: signed, at the places each stat is written to, and it adds up beside the rounded values', () => {
+  const setup = { board: { ...uniformBoard('S') }, step: 4 as const, split: false, caps: {} }
+  const diff = (chip: TierChip, best: number, worn: number): string | undefined => compareRows({ [chip]: best }, { [chip]: worn }, setup, { ratioShown: () => true })[0].diff
+  assert.equal(diff('RESISTS', 4.2, 5.4), '\u22121.2')
+  assert.equal(diff('HASTE', 0, 50), '\u221250%')
+  assert.equal(diff('RATIO_1H', 0.8, 0.55), '+0.25')
+  assert.equal(diff('HP', 209.5, 62.4), '+148', '210 and 62 are shown')
+  assert.equal(diff('HP', 10.2, 10), '=')
 })
 
 test('the hover compare says what is inside HP and Mana, as the cards do (owner 2026-12-12: where did the STA go)', () => {

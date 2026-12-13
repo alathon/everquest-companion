@@ -3,6 +3,7 @@
 
 import type { GearRow, GearStatKey } from '../../../../shared/planner/gear'
 import type { EquipSlot } from '../../../../shared/planner/types'
+import { diffText } from '../gear/bisText'
 import { isTwoHand, meleeRatio, type PetMode, type PetScoreContext } from '../../../../shared/pets/petScore'
 
 /** One number the score reads. */
@@ -43,14 +44,14 @@ export function petStatText(s: PetStat): string {
   return `${s.n > 0 ? '+' : ''}${String(Math.round(s.n))}`
 }
 
-/** The hover's table: every number either item has, and who holds more. Ratios of different hands stand on their own lines. */
-export function petStatPairs(best: readonly PetStat[], worn: readonly PetStat[]): { chip: string; label: string; best: string; worn: string; ahead: 'best' | 'worn' | 'same' }[] {
+/** The hover's table: every number either item has, the change and who holds more. Ratios of different hands stand on their own lines. */
+export function petStatPairs(best: readonly PetStat[], worn: readonly PetStat[]): { chip: string; label: string; best: string; worn: string; diff: string; ahead: 'best' | 'worn' | 'same' }[] {
   const idOf = (s: PetStat): string => `${s.key}:${s.label}`
   const byId = new Map(worn.map((s) => [idOf(s), s]))
   const ids = new Set(best.map(idOf))
   const rows = [...best.map((b) => ({ s: b, b, w: byId.get(idOf(b)) })), ...worn.filter((w) => !ids.has(idOf(w))).map((w) => ({ s: w, b: undefined, w }))]
   return rows.map(({ s, b, w }) => {
     const gap = (b?.n ?? 0) - (w?.n ?? 0)
-    return { chip: idOf(s), label: s.label, best: b ? petStatText(b) : '-', worn: w ? petStatText(w) : '-', ahead: Math.abs(gap) < 0.005 ? 'same' : gap > 0 ? 'best' : 'worn' }
+    return { chip: idOf(s), label: s.label, best: b ? petStatText(b) : '-', worn: w ? petStatText(w) : '-', diff: diffText(gap, s.key === 'RATIO' ? { places: 2 } : { unit: s.key === 'HASTE' ? '%' : '' }), ahead: Math.abs(gap) < 0.005 ? 'same' : gap > 0 ? 'best' : 'worn' }
   })
 }

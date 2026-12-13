@@ -163,12 +163,27 @@ export function arrowText(row: Pick<GearRow, 'stats' | 'elementalDmg'>): string 
   return `Arrow for your bow, best damage first: DMG ${String(row.stats.DMG ?? 0)}${elemental}`
 }
 
-/** One line of the hover's compare: a stat, the best item's value, the worn item's, and who is ahead. */
+/** The Diff column: what changes if the best item replaces the worn one. `=` when nothing does. */
+export function diffText(d: number, o: { places?: number; unit?: string } = {}): string {
+  const size = Math.abs(d).toFixed(o.places ?? 0)
+  return Number(size) === 0 ? '=' : `${d > 0 ? '+' : '\u2212'}${size}${o.unit ?? ''}`
+}
+
+/** A chip's Diff, of the two values as they are written, so the column always adds up to what is beside it. */
+function chipDiffText(chip: TierChip, best: number, worn: number): string {
+  const places = isRatioChip(chip) ? 2 : chip === 'RESISTS' ? 1 : 0
+  const shown = (v: number): number => Math.round(v * 10 ** places) / 10 ** places
+  return diffText(shown(best) - shown(worn), { places, unit: chip === 'HASTE' ? '%' : '' })
+}
+
+/** One line of the hover's compare: a stat, the best item's value, the worn item's, the change and who is ahead. */
 export interface CompareRow {
   chip: TierChip
   label: string
   best: string
   worn: string
+  /** best less worn, signed */
+  diff: string
   /** which side holds more of it */
   ahead: 'best' | 'worn' | 'same'
 }
@@ -209,6 +224,7 @@ export function compareRows(
       label: shortLabel(chip),
       best: cell(items.best, chip, best[chip]),
       worn: cell(items.worn, chip, worn[chip]),
+      diff: chipDiffText(chip, b, w),
       ahead: Math.abs(b - w) < eps ? 'same' : b > w ? 'best' : 'worn'
     }
   })
@@ -271,13 +287,20 @@ function surplusLabel(chip: TierChip): string {
   return chip === 'MANA' ? 'WIS/INT' : shortLabel(chip)
 }
 
-/** In the hover, when either item runs past a cap: which stats, and what a point is worth there. */
-export function pastCapText(terms: readonly Pick<TierTerm, 'chip' | 'counted'>[], rules: CapRules | undefined): string | undefined {
+/** 28.5 -> "28.5", 10 -> "10": a counted amount to one place. */
+const countedText = (n: number): string => String(Math.round(n * 10) / 10)
+
+/**
+ * In the hover, for one item that runs past a cap: how much of each stat counts, and why. The amounts,
+ * because an item is usually only PARTLY past it ("STR counts 20%" read as all of it; owner's hover,
+ * 2026-12-12, where 3 of 31 were).
+ */
+export function pastCapText(name: string, terms: readonly Pick<TierTerm, 'chip' | 'value' | 'counted'>[], rules: CapRules | undefined): string | undefined {
   const over = terms.filter((t) => t.counted !== undefined)
   if (over.length === 0 || rules === undefined) return undefined
   const rate = (chip: TierChip): number => rules.caps.get(chip)?.over ?? rules.folded?.find((f) => f.chip === chip)?.cap.over ?? 0
-  const words = over.map((t) => `${surplusLabel(t.chip)} ${rate(t.chip) > 0 ? `counts ${String(Math.round(rate(t.chip) * 100))}%` : 'counts nothing'}`)
-  return `Past your cap with the rest of this loadout: ${[...new Set(words)].join(', ')} a point.`
+  const words = over.map((t) => `${countedText(t.counted ?? 0)} of its ${countedText(t.value)} ${shortLabel(t.chip)} (${surplusLabel(t.chip)} past your cap ${rate(t.chip) > 0 ? `counts ${String(Math.round(rate(t.chip) * 100))}%` : 'counts nothing'})`)
+  return `${name}: the sheet counts ${words.join(', ')}.`
 }
 
 export interface TotalsRow {
