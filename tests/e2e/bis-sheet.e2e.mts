@@ -26,8 +26,9 @@
  *      and at the narrowest card (owner, 2026-12-12).
  *  12. the cards are packed (owner, 2026-12-12): at 1280 and 1000 px, closed and with HEAD open, no card is taller
  *      than its content, none has a hole above it, and opening HEAD moves no other card to another column; the
- *      page never scrolls sideways at 1000, 1280, 1600, 1920 and 2110 px (six cards a row at the 220 px minimum, the
- *      owner's window), nor after the window shrinks from 2560 px with HEAD open.
+ *      page never scrolls sideways at 1000, 1280, 1600, 1920, 2110 and 2228 px (the owner's windows: six cards a row,
+ *      the toolbar's first row ending at its edge), nor after the window shrinks from 2560 px with HEAD open; nothing
+ *      in or around the page can be scrolled sideways even with no scrollbar (a drag-select scrolls overflow: hidden).
  *
  * Runs on the committed `Primitive_freeport-Inventory.txt` dump, as gear.e2e.mts does, for a pinned
  * WAR/MNK/SHM at +11.
@@ -41,7 +42,7 @@ import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settl
 import { mainWindow, makeUserData, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture } from './logFixture.mjs'
 import { expectNoBrokenWords } from './layoutGuards.mjs'
-import { cardBoxes, expectNoSidewaysScroll, expectPackedCards } from './pageGuards.mjs'
+import { cardBoxes, expectNoForcedSidewaysScroll, expectNoSidewaysScroll, expectPackedCards } from './pageGuards.mjs'
 
 const NAV = '[data-testid="nav-gear"]'
 const TAB = '[data-testid="tab-bis"]'
@@ -241,10 +242,11 @@ async function stepPacked(page: Page): Promise<void> {
     const shifted = back.filter((b) => Math.abs(b.top - (shut.find((s) => s.key === b.key)?.top ?? b.top)) > 1 || before.get(b.key) !== b.left).map((b) => b.key)
     check(`[${String(w)} px] closing HEAD puts every card back`, shifted.length === 0, shifted.join(' '))
   }
-  for (const w of [1000, 1280, 1600, 1920, 2110]) {
+  for (const w of [1000, 1280, 1600, 1920, 2110, 2228]) {
     await resize(page, w)
     await page.evaluate((q) => document.querySelector(q)?.scrollTo({ top: 0 }), VIEW)
     await expectNoSidewaysScroll(page, [VIEW], `Best in slot at ${String(w)} px`)
+    await expectNoForcedSidewaysScroll(page, VIEW, `Best in slot at ${String(w)} px`)
     if (w === 1000 || w === 1920) await shoot(page, `bismasonry-page-${String(w)}`)
     // …with the widest card open (RANGE's Next best rows carry notes) and in Hit my targets mode.
     const range = page.locator('[data-testid="bis-cell"][data-cell="RANGE"]')
@@ -253,6 +255,7 @@ async function stepPacked(page: Page): Promise<void> {
     await until(async () => (await countOf(page, '[data-testid="bis-next-row"]')) > 0, 10_000)
     await page.mouse.move(5, 5)
     await expectNoSidewaysScroll(page, [VIEW], `Best in slot at ${String(w)} px, RANGE open`)
+    await expectNoForcedSidewaysScroll(page, VIEW, `Best in slot at ${String(w)} px, RANGE open`)
     await range.click({ position: { x: 12, y: 8 } })
     await until(async () => (await countOf(page, '[data-testid="bis-next-row"]')) === 0, 10_000)
     // Hit my targets with a set picked: the target inputs and their notes widen the totals table, which scrolls in
@@ -261,6 +264,7 @@ async function stepPacked(page: Page): Promise<void> {
     await page.click('[data-testid="bis-aims-everything"]', { timeout: 15_000 })
     await until(async () => (await countOf(page, '[data-testid^="bis-aim-note-"]')) > 0, 30_000)
     await expectNoSidewaysScroll(page, [VIEW], `Best in slot at ${String(w)} px, Hit my targets`)
+    await expectNoForcedSidewaysScroll(page, VIEW, `Best in slot at ${String(w)} px, Hit my targets`)
     if (w === 1000) {
       await page.locator('[data-testid="bis-totals"]').scrollIntoViewIfNeeded()
       await shoot(page, 'bismasonry-page-1000-aims')
@@ -276,6 +280,7 @@ async function stepPacked(page: Page): Promise<void> {
   await resize(page, 1280)
   await page.mouse.move(5, 5)
   await expectNoSidewaysScroll(page, [VIEW], 'Best in slot shrunk from 2560 to 1280 px, HEAD open')
+  await expectNoForcedSidewaysScroll(page, VIEW, 'Best in slot shrunk from 2560 to 1280 px, HEAD open')
   await head.click({ position: { x: 12, y: 8 } })
   await until(async () => (await countOf(page, '[data-testid="bis-next-row"]')) === 0, 10_000)
   // THE +11 ROUTE WRAPS, NEVER CUT (owner, 2026-12-12, "…Void Fragment of the B…" in a narrow panel): at 1000 px here

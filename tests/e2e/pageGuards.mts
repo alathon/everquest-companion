@@ -6,6 +6,8 @@
  *    some sort of stretch panel grid or something", after an open card stretched its row's cards tall and empty).
  *  - `expectNoSidewaysScroll`: the page and its scrollers never scroll sideways (a wide window showed the Best in
  *    slot page shifted left, "EST BY TIER"); a failure names the elements that stick out past the scroller.
+ *  - `expectNoForcedSidewaysScroll`: nothing in or around a root can be scrolled sideways even with no scrollbar
+ *    (`scrollLeft` set on each box, `overflow: hidden` ones too: a drag-select scrolls those).
  *
  * The page does no named helpers (tsx's keepNames adds `__name()`, which the page lacks; WORKFLOW.md, e2e traps).
  */
@@ -90,4 +92,31 @@ export async function expectNoSidewaysScroll(page: Page, roots: readonly string[
       })
   }, roots)
   for (const f of found) check(`[${label}] ${f.name} does not scroll sideways`, f.over <= 1, f.over <= 1 ? '' : `${String(f.over)}px over: ${f.out.join('; ')}`)
+}
+
+/**
+ * Nothing under `root`, and none of its ancestors, can be scrolled sideways at all (owner, 2026-12-13: text
+ * drag-selected in a Best in slot card). A box with `overflow: hidden` shows no scrollbar but a drag-select, a focus
+ * or `scrollIntoView` still scrolls it, so this sets `scrollLeft` far right on `root`, each ancestor up to the
+ * document, and each box inside `root` 100 px or wider with `overflow-x: hidden` (a Switch's 40 px track scrolls its
+ * own thumb), names every one that moved, and puts each back. A box inside `root` that scrolls with its own scrollbar
+ * (`auto`, a wide table's box under the tables ruling) is meant to, and is left out.
+ */
+export async function expectNoForcedSidewaysScroll(page: Page, root: string, label: string): Promise<void> {
+  const moved = await page.evaluate((q) => {
+    const top = document.querySelector<HTMLElement>(q)
+    if (top === null) return [`${q} missing`]
+    const boxes: HTMLElement[] = []
+    for (let p: HTMLElement | null = top; p !== null; p = p.parentElement) boxes.push(p)
+    boxes.push(...Array.from(top.querySelectorAll<HTMLElement>('*')).filter((el) => el.clientWidth >= 100 && getComputedStyle(el).overflowX === 'hidden'))
+    const out: string[] = []
+    for (const el of boxes) {
+      const was = el.scrollLeft
+      el.scrollLeft = 99_999
+      if (el.scrollLeft > was) out.push(`${el.tagName.toLowerCase()}${el.getAttribute('data-testid') === null ? '' : ` ${el.getAttribute('data-testid') ?? ''}`} (overflow-x ${getComputedStyle(el).overflowX}) moves ${String(el.scrollLeft - was)} px`)
+      el.scrollLeft = was
+    }
+    return out
+  }, root)
+  check(`[${label}] nothing in or around ${root} can be scrolled sideways`, moved.length === 0, moved.join('; '))
 }
