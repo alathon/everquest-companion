@@ -28,6 +28,155 @@ export interface CommunityRelease {
 
 export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
   {
+    "version": "0.1.73",
+    "date": "2026-12-12",
+    "title": "Best in slot stat caps and buffs, +11 Amplification, Era chip everywhere",
+    "groups": [
+      {
+        "heading": "Best in slot",
+        "items": [
+          {
+            "text": "STR past the soft cap counts 1/5 per point, counting your race, AAs and your trio's suggested buffs, so a big STR item no longer wins on points you can't use. Planar Power raises the cap. Worn endurance regen stops at 15."
+          },
+          {
+            "text": "New \"Best with buffs\" column, and a Diff column. Worn comes before Best, left to right."
+          },
+          {
+            "text": "Paired slots compare like with like (two weapons, two shields, two rings)."
+          },
+          {
+            "text": "\"Hit my targets\" mode: presets for Max everything, Max melee and Tank."
+          },
+          {
+            "text": "Always keeps one good haste item unless every class is a pure caster (WIZ, ENC, NEC, MAG)."
+          },
+          {
+            "text": "\"Use my highest\" level chip, tier badges and cap bars."
+          },
+          {
+            "text": "Exclude item: a button on every card and next-best row, and an Excluded list to put items back. Each character keeps their own list."
+          },
+          {
+            "text": "The Pet Den has its own Best in slot section."
+          },
+          {
+            "text": "Necklace of Superiority is left out: Drusella Sathir now drops Venril's old loot, not hers."
+          }
+        ]
+      },
+      {
+        "heading": "Gear",
+        "items": [
+          {
+            "text": "The row hover is the Best in slot card: Worn, This item and a Diff column in your good/bad colours. An item that fits either hand or either finger gets one table per place, named by the item it would replace."
+          },
+          {
+            "text": "A two-hander gets a \"Both hands\" row: your main hand plus your off hand (weighted by how often it swings) against the two-hander."
+          },
+          {
+            "text": "Every item hover says where you looted it, even when the wiki doesn't know yet."
+          }
+        ]
+      },
+      {
+        "heading": "+11 and Amplification",
+        "items": [
+          {
+            "text": "An amplified +11 counts its Amplification: +20% of the item's +0 DMG, HP, AC, Mana, End, Backstab and attributes, and SV Void +2. Tick Amplified on the slider; worn items are read from your inventory export."
+          },
+          {
+            "text": "Every +11 stat now runs on the same rule as +1 to +10, so the \"shown at +10\" note is gone."
+          },
+          {
+            "text": "The +11 line shows the route: +10, Void-Touched Potential, 512/1024, Void Fragment of the Beyond, +11."
+          }
+        ]
+      },
+      {
+        "heading": "Era",
+        "items": [
+          {
+            "text": "An Era chip on every gear and mob tab (Mobs, Raid Targets, Maps, Leveling, Loot, Quests, Tradeskills, Achievements, the gear tabs), with a link to Preferences > Expansions."
+          },
+          {
+            "text": "New \"Unknown era\" box, ticked by default."
+          },
+          {
+            "text": "A quest that starts in a later expansion's zone is out of era, whatever its wiki tag says (Essence Lens and five more)."
+          }
+        ]
+      },
+      {
+        "heading": "Raid Targets",
+        "items": [
+          {
+            "text": "The game's full raid list: Prince Selrach and the seven Veeshan's Peak bosses."
+          },
+          {
+            "text": "Venril Sathir's leaving shout counts as a kill. Veeshan's Peak access is no longer credited to the Skyfire voidling."
+          },
+          {
+            "text": "Raids you cleared this week show as runnable again each day, for less loot."
+          }
+        ]
+      },
+      {
+        "heading": "Also",
+        "items": [
+          {
+            "text": "Spellbook: \"I have\" and \"I don't have\" chips, from your /outputfile spellbook (thanks alathon, PR #31)."
+          },
+          {
+            "text": "Loot: a Zone filter for the drops your log recorded (thanks alathon, PR #28)."
+          },
+          {
+            "text": "Pet buff timers with several pets: a second pet no longer ends the first one's buffs (#29)."
+          },
+          {
+            "text": "Pox of Bertoxxulous alerts fire when it lands on someone else (#30)."
+          },
+          {
+            "text": "Maps: where you can swap loadouts, a voidling portal icon, an icon legend, and the Timorous Deep portal room in routes."
+          },
+          {
+            "text": "Chardok's ZEM is back in the zone level table (113%)."
+          },
+          {
+            "text": "Faster Raid Targets hover, Pets, Loot, Factions, Quests and World map; a smaller startup file."
+          },
+          {
+            "text": "Spell wording fixes (64 sentences)."
+          },
+          {
+            "text": "Wiki data refreshed (133 pages)."
+          }
+        ]
+      },
+      {
+        "heading": "Correction to 0.1.72",
+        "items": [
+          {
+            "text": "Berserkers dual wield when the group has any class with Dual Wield; that known issue was wrong."
+          }
+        ]
+      },
+      {
+        "heading": "Known issues",
+        "items": [
+          {
+            "text": "Classic raid voidlings have no /loc yet."
+          },
+          {
+            "text": "Veeshan's Peak boss portraits are missing."
+          },
+          {
+            "text": "+11 Haste, regens, a stated SV Void and heavy weights follow the same rule but have not been checked against a game window yet."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.1.72",
     "date": "2026-12-12",
     "title": "Raid Targets redesign, wiki-based melee scoring, quest graph fixes",
