@@ -129,6 +129,7 @@ export const ResetTurnIns = memo(function ResetTurnIns({
       data-armed={armed ? 'true' : undefined}
       disabled={!ready}
       onClick={click}
+      sx={{ whiteSpace: 'nowrap', flexShrink: 0 }}
       title={
         !ready
           ? 'Reading the turn-ins in your log. The reset is available once they have loaded'
