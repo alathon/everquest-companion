@@ -868,9 +868,18 @@ Traps
   gold i) = `questClassSet(quest.classes)` (quests.json, never the quest name) against the loadout's resolved
   classes; "All" or unreadable never counts. Star = a shown drop on the wish list. `raidVoidlingFor(t, spots, roster)`
   falls back to a roster target in the same ZONE that a voidling names (Fear minis take the Feerrott voidling, Hate
-  minis Innoruuk's; Open World is four zones and never shares); written as a loop, since `.filter` over RaidTarget
+  minis Innoruuk's, Nagafen's minis his; each pre-plane raid is its own zone and never shares); written as a loop, since `.filter` over RaidTarget
   trips `eqc/no-domain-munging`. The panel's voidling box copies the loc and opens the Maps tab at the zone
   (`BossView.onOpenMapZone`).
+- SECTIONS ARE ZONES (2026-12-12, branch `raid-zones-1212`). A target's `category` in `scrape-bosses.ts` is its
+  section; `raidEras.CATEGORY_ORDER` orders them. The four pre-plane raids were one "Open World" section; each now
+  sits under its `zone` (Nagafen's Lair, Permafrost Keep, The Hole, Kedge Keep: names `zones.ts` resolves, The Hole
+  as Old Paineel's alias), as the wiki's `Category:Raid Encounters` groups them. No saved key held a category
+  (hidden targets and notes are by name, folds by era), so nothing to migrate. A mini is added only when a source
+  names it a raid mini: the zone page's "Raid Instance" section (Plane of Hate's "Mini Boss NPCs"; Nagafen's Lair's
+  Raid Boss NPCs with "Mini Boss Drops": King Tranix, Warlord Skarlon, Magus Rokyl), the wiki's raid category page,
+  or the game's achievements raid lists. On 2026-12-12 none of these named a mini for Karnor's Castle, Sebilis or
+  Chardok; what the owner's log kills inside those raids is listed in `requirements/raid-targets.md` as open.
 - NOTEPAD. `settingsStore.raidNotes`: one note per boss per install, shared by every character (owner's default),
   keyed by the lowercased boss name through `shared/raidNotes.ts` (`normalizeRaidNotes` / `withRaidNote`; note 4000
   chars, 500 notes, a key past 120 chars is rejected, never cut). IPC `raidNotes:get` / `raidNotes:set`. Renderer

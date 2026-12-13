@@ -52,18 +52,29 @@ interface Curated {
 // Classic first, then Rulers of Kunark (`era: 'kunark'`). Ordered as the EQL progression:
 // Nagafen -> Vox -> Yael -> Plane of Fear -> Plane of Hate -> Plane of Sky.
 const TARGETS: Curated[] = [
-  // Open-world raid targets (early progression). Naggy/Vox are dragons, Yael a
-  // lich — grouped as the pre-plane open-world bosses.
-  { name: 'Lord Nagafen', category: 'Open World', match: ['Lord Nagafen'], zone: "Nagafen's Lair" },
-  { name: 'Lady Vox', category: 'Open World', match: ['Lady Vox'], zone: 'Permafrost Keep' },
-  { name: 'Master Yael', category: 'Open World', match: ['Master Yael'], zone: 'The Hole' },
+  // The pre-plane raids, ONE SECTION PER ZONE like every other (a tester, relayed by the owner 2026-12-12: "Lord
+  // Nagafen, Lady Vox, Master Yael, and Phinigel Autropos should be listed in their respective zones instead of Open
+  // World for the sake of consistency"). The section is the target's `zone`, a name zones.ts knows; the wiki's own
+  // raid list (Category:Raid Encounters) groups them the same way. They were one "Open World" section until then.
+  { name: 'Lord Nagafen', category: "Nagafen's Lair", match: ['Lord Nagafen'], zone: "Nagafen's Lair" },
+  // Nagafen's Lair's minis (same ask: "Lord Nagafen is also missing minibosses"), sourced as the Plane of Hate minis
+  // are: the zone page's raid section (eqlwiki `Nagafen's Lair`, rev 179111, "= Raid Instance =": Raid Boss NPCs
+  // "King Tranix, Lord Nagafen, Magi Rokyl, Warlord Skarlon" and their "Mini Boss Drops"), in its raid map's order.
+  // The row writes "Magi Rokyl"; the mob page (which lists Magi as another name), the raid map and the log say Magus.
+  // Log names verified: the owner's log slays all three, by these names, in `Nagafen's Lair - Group` and every
+  // `- Group N (Word)` tier, 2026-08-20 to 2026-10-06. No portrait: their mob pages name files the wiki lacks.
+  { name: 'King Tranix', category: "Nagafen's Lair", match: ['King Tranix'], zone: "Nagafen's Lair" },
+  { name: 'Warlord Skarlon', category: "Nagafen's Lair", match: ['Warlord Skarlon'], zone: "Nagafen's Lair" },
+  { name: 'Magus Rokyl', category: "Nagafen's Lair", match: ['Magus Rokyl'], zone: "Nagafen's Lair" },
+  { name: 'Lady Vox', category: 'Permafrost Keep', match: ['Lady Vox'], zone: 'Permafrost Keep' },
+  { name: 'Master Yael', category: 'The Hole', match: ['Master Yael'], zone: 'The Hole' },
   // Kedge Keep's dragon-fish (level 53), reported missing from the roster by a 0.12.0 user
   // (JOS-101). Log-form name verified TWICE against sources already in the repo/on disk:
   // mobs.json carries `{ page: 'Phinigel Autropos', name: 'Phinigel Autropos', level: '53',
   // zones: ['Kedge Keep'] }` (scraped from eqlwiki), and the owner's own log prints
   // `Your faction standing with Phinigel Autropos has been adjusted by ...` 17 times — the
   // faction is named for him, so the spelling is the game's, not the wiki's.
-  { name: 'Phinigel Autropos', category: 'Open World', match: ['Phinigel Autropos'], zone: 'Kedge Keep' },
+  { name: 'Phinigel Autropos', category: 'Kedge Keep', match: ['Phinigel Autropos'], zone: 'Kedge Keep' },
 
   // Plane of Fear
   { name: 'Cazic Thule', category: 'Plane of Fear', p99: 'Cazic Thule (God)', match: ['Cazic Thule', 'Cazic-Thule'], zone: 'Plane of Fear' },

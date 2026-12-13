@@ -1,9 +1,9 @@
 {
-  "scrapedAt": "2026-12-13T02:23:02.686Z",
+  "scrapedAt": "2026-12-13T07:33:54.967Z",
   "targets": [
     {
       "name": "Lord Nagafen",
-      "category": "Open World",
+      "category": "Nagafen's Lair",
       "match": [
         "Lord Nagafen"
       ],
@@ -11,8 +11,32 @@
       "image": "https://wiki.project1999.com/images/thumb/Npc_lord_nagafen.png/300px-Npc_lord_nagafen.png"
     },
     {
+      "name": "King Tranix",
+      "category": "Nagafen's Lair",
+      "match": [
+        "King Tranix"
+      ],
+      "zone": "Nagafen's Lair"
+    },
+    {
+      "name": "Warlord Skarlon",
+      "category": "Nagafen's Lair",
+      "match": [
+        "Warlord Skarlon"
+      ],
+      "zone": "Nagafen's Lair"
+    },
+    {
+      "name": "Magus Rokyl",
+      "category": "Nagafen's Lair",
+      "match": [
+        "Magus Rokyl"
+      ],
+      "zone": "Nagafen's Lair"
+    },
+    {
       "name": "Lady Vox",
-      "category": "Open World",
+      "category": "Permafrost Keep",
       "match": [
         "Lady Vox"
       ],
@@ -21,7 +45,7 @@
     },
     {
       "name": "Master Yael",
-      "category": "Open World",
+      "category": "The Hole",
       "match": [
         "Master Yael"
       ],
@@ -30,7 +54,7 @@
     },
     {
       "name": "Phinigel Autropos",
-      "category": "Open World",
+      "category": "Kedge Keep",
       "match": [
         "Phinigel Autropos"
       ],

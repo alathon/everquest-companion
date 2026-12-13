@@ -90,7 +90,7 @@ const CTX = supplyContextOf(
       { name: 'Innoruuk', category: 'Plane of Hate', match: ['Innoruuk, the Prince of Hate', 'Innoruuk'], zone: 'Plane of Hate' },
       ...['Dread', 'Fright', 'Terror', 'Cazic Thule'].map((name) => ({ name, category: 'Plane of Fear', match: [name], zone: 'Plane of Fear' })),
       { name: 'Eye of Veeshan', category: 'Plane of Sky', match: ['Eye of Veeshan'], zone: 'Plane of Sky — Island 8' },
-      { name: 'Lord Nagafen', category: 'Open World', match: ['Lord Nagafen'], zone: "Nagafen's Lair" }
+      { name: 'Lord Nagafen', category: "Nagafen's Lair", match: ['Lord Nagafen'], zone: "Nagafen's Lair" }
     ],
     quests: [{ name: 'This Means Warrr', rewards: [{ name: 'Talisman of Kejaar Kerrath' }], requiredItems: ['Heretic Insurrection Orders', 'Desecrated Kejaar Totem'] }],
     sky: [
@@ -151,7 +151,7 @@ const perWeek = (name: string): number => supplyOf(name).perWeek ?? Number.NaN
 test('raidFactsOf and mobKey: match names and a page suffix fold, and only a zone the roster names a category after is a raid zone', () => {
   const raid = raidFactsOf([
     { name: 'Thunder Spirit Princess', category: 'Plane of Sky', match: ['a thunder spirit princess'], zone: 'Plane of Sky — Island 1' },
-    { name: 'Lord Nagafen', category: 'Open World', match: ['Lord Nagafen'], zone: "Nagafen's Lair" }
+    { name: 'Lord Nagafen', category: "Nagafen's Lair", match: ['Lord Nagafen'], zone: "Nagafen's Lair" }
   ])
   assert.ok(raid.mobs.has('thunder spirit princess'), 'the leading article is folded')
   assert.deepEqual([...raid.zones], ['plane of sky'], 'the island suffix is cut; a dragon lair is not a raid zone')
