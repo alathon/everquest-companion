@@ -612,7 +612,7 @@ export function amplifiedParts(stat: ItemStat): { value: string; apart?: string 
 
 /**
  * What the Amplification Exaltation adds to this BASE block at `state`, in plain words for the item window
- * (`Amplified: +3 DMG, +2 SV Void, from its Amplification Exaltation`); undefined when the state is not amplified.
+ * (`Amplified: +3 DMG, +2 SV Void`); undefined when the state is not amplified.
  */
 export function amplificationText(block: ItemStatBlock, state: ItemUpgradeState): string | undefined {
   if (!isAmplified(state)) return undefined
@@ -626,7 +626,7 @@ export function amplificationText(block: ItemStatBlock, state: ItemUpgradeState)
   add('AC', 'AC', block.ac)
   for (const st of block.stats) add(st.key, st.key, statNumber(st.value))
   if (!block.saves.some((sv) => normalizeStatKey(sv.key) === 'SV_VOID')) parts.push(`+${String(AMPLIFIED_VOID_SAVE)} SV Void`)
-  return `Amplified: ${parts.join(', ')}, from its Amplification Exaltation`
+  return `Amplified: ${parts.join(', ')}`
 }
 
 /** WT is stored as TEXT ("3.0"), so an unreadable or unscaled weight survives verbatim. */

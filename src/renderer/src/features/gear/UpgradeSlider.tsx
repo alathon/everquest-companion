@@ -33,7 +33,7 @@
 import type { JSX } from 'react'
 import { Box, Checkbox, FormControlLabel, Slider, Stack, Typography } from '@mui/material'
 import { itemMaxTierNow } from '@shared/eraScope'
-import { AMPLIFIED_STATS_NOTE, ITEM_MERGE_MAX_TIER, PLUS11_HOW_TO, plus11StatsNote, statsHeldAtKnownMax } from '@shared/itemStats'
+import { AMPLIFIED_STATS_NOTE, ITEM_MERGE_MAX_TIER, PLUS11_HOW_TO, PLUS11_SHORT_NOTE, plus11StatsNote, statsHeldAtKnownMax } from '@shared/itemStats'
 import { ITEM_UPGRADE_BASE, isAmplified, percentLabel, type ItemUpgradeState } from '@shared/itemUpgrade'
 
 /** The tier ticks — every whole level up to the day's cap (+10, +11 from Kunark), read at render. */
@@ -132,7 +132,7 @@ export default function UpgradeSlider({ state, onChange, testId = 'gear', wrap =
           and what the Amplification adds when the box is ticked. */}
       {plus11 && (
         <Typography variant="caption" noWrap title={plus11StatsNote(amplified)} data-testid={`${testId}-upgrade-stats-note`} sx={{ color: 'text.secondary', minWidth: 0 }}>
-          {plus11StatsNote(amplified)}
+          {PLUS11_SHORT_NOTE}
         </Typography>
       )}
 
