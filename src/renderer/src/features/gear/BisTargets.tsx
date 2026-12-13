@@ -20,9 +20,9 @@ import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } fro
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 
-type TotalsCol = 'stat' | 'tier' | 'best' | 'worn' | 'cap'
+type TotalsCol = 'stat' | 'tier' | 'best' | 'worn' | 'outside' | 'cap'
 // The rows start best lane first; Tier sorts by that lane order, Unassigned last.
-const SORT: ColumnSortSpec<TotalsCol> = { keys: ['stat', 'tier', 'best', 'worn', 'cap'], initial: null, natural: namesUpNumbersDown<TotalsCol>(['stat', 'tier']) }
+const SORT: ColumnSortSpec<TotalsCol> = { keys: ['stat', 'tier', 'best', 'worn', 'outside', 'cap'], initial: null, natural: namesUpNumbersDown<TotalsCol>(['stat', 'tier']) }
 const shown = (text: string): number | null => {
   const n = Number.parseFloat(text)
   return Number.isFinite(n) ? n : null
@@ -31,6 +31,7 @@ function totalsValue(r: TotalsRow, k: TotalsCol, laneRank: ReadonlyMap<string, n
   if (k === 'stat') return r.label
   if (k === 'tier') return r.tier === 'Off' ? null : laneRank.get(r.tier)
   if (k === 'cap') return targets ? r.capValue : shown(r.cap)
+  if (k === 'outside') return r.outside ?? null
   return shown(r[k])
 }
 
@@ -101,7 +102,7 @@ function Toolbar({ prefs, setPrefs, setup, statCap: inForce }: Omit<BisTargetsPr
             Clear targets
           </Button>
           <Typography variant="caption" sx={{ color: 'text.secondary', flexBasis: '100%' }}>
-            A target stops a stat counting once the loadout reaches it, so the sheet spends the remaining slots on your other stats. Attributes stop counting at {statCapCaption(inForce)}, STA inside HP and INT/WIS inside Mana too; a target you set wins.
+            A target stops a stat counting once the loadout reaches it, so the sheet spends the remaining slots on your other stats. An attribute's target and cap hold your whole character: gear, race, AAs and, with Count my buffs on, your buffs. Attributes are capped at {statCapCaption(inForce)}, STA inside HP and INT/WIS inside Mana too; a target you set wins.
           </Typography>
         </>
       )}
@@ -133,6 +134,9 @@ export default function BisTargets({ rows, plus, prefs, setPrefs, setup, statCap
             <SortHeadCell col="worn" state={sort} align="right" testid="bis-totals-sort-worn">
               {`Worn (+${String(plus)})`}
             </SortHeadCell>
+            <SortHeadCell col="outside" state={sort} align="right" testid="bis-totals-sort-outside">
+              {prefs.countBuffs ? 'Race, AAs, buffs' : 'Race, AAs'}
+            </SortHeadCell>
             <SortHeadCell col="cap" state={sort} align="right" testid="bis-totals-sort-cap">
               {prefs.targets ? 'Target' : 'Cap'}
             </SortHeadCell>
@@ -145,6 +149,7 @@ export default function BisTargets({ rows, plus, prefs, setPrefs, setup, statCap
               <TableCell>{r.tier === 'Off' ? 'Unassigned' : r.tier}</TableCell>
               <TableCell align="right" sx={{ color: r.capped ? 'success.main' : undefined }}>{r.best}</TableCell>
               <TableCell align="right" sx={{ color: r.capValue === undefined ? 'text.secondary' : r.wornReached ? 'success.main' : 'warning.main' }}>{r.worn}</TableCell>
+              <TableCell align="right" title={r.outsideWhy} data-testid={`bis-outside-${r.chip}`} sx={{ color: 'text.secondary' }}>{r.outside === undefined ? '' : `+${String(r.outside)}`}</TableCell>
               <TableCell align="right">{prefs.targets ? <TargetInput row={r} onSet={onSet} /> : r.cap}</TableCell>
             </TableRow>
           ))}

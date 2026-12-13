@@ -68,7 +68,7 @@ export interface CapRules {
 }
 
 /** A loadout added up: uncapped points, capped chips' and folded attributes' totals, the best haste and the penalties. */
-interface Sums {
+export interface Sums {
   points: number
   totals: Map<string, number>
   attrs: Map<string, number>
@@ -80,7 +80,7 @@ function addTo(map: Map<string, number>, key: string, v: number): void {
   map.set(key, (map.get(key) ?? 0) + v)
 }
 
-function sumLoadout(cells: readonly CapCell[], choice: readonly number[], rules: CapRules): Sums {
+export function sumLoadout(cells: readonly CapCell[], choice: readonly number[], rules: CapRules): Sums {
   const sums: Sums = { points: 0, totals: new Map(), attrs: new Map(), bestHaste: 0, penalty: 0 }
   cells.forEach((cell, i) => {
     const c = choice[i] >= 0 ? cell.list[choice[i]] : undefined
@@ -128,6 +128,63 @@ export function capsBind(cells: readonly CapCell[], choice: readonly number[], r
   for (const [chip, total] of sums.totals) if (total > (rules.caps.get(chip as TierChip)?.value ?? Number.POSITIVE_INFINITY)) return true
   if ((rules.folded ?? []).some((f) => (sums.attrs.get(f.attr) ?? 0) > f.cap.value)) return true
   return rules.hasteCap !== undefined && sums.bestHaste > rules.hasteCap
+}
+
+/**
+ * What the OTHER cells' picks already give towards the caps. With it a card's score is what the item
+ * ADDS to the loadout: past a cap its points are worth the cap's `over` (owner, 2026-12-12: *"i just
+ * don't want it to recomomend a 50str item just becase it has strength when the VALUE of those str
+ * points decreases after the cap"*).
+ */
+export interface LoadoutRest {
+  rules: CapRules
+  /** the capped chips' totals in the other cells */
+  totals: ReadonlyMap<string, number>
+  /** the folded attributes' totals in the other cells */
+  attrs: ReadonlyMap<string, number>
+}
+
+/** Every cell's `LoadoutRest`, in order: the whole loadout's sums less its own pick. */
+export function restOfEach(picks: readonly (CapCandidate | undefined)[], rules: CapRules): LoadoutRest[] {
+  const cells = picks.map((p) => ({ list: p === undefined ? [] : [p], isPrimary: false, isSecondary: false }))
+  const choice = picks.map((p) => (p === undefined ? -1 : 0))
+  return picks.map((_, i) => {
+    const { totals, attrs } = sumLoadout(cells, choice.map((c, j) => (j === i ? -1 : c)), rules)
+    return { rules, totals, attrs }
+  })
+}
+
+/** How much of one term counts on top of the other cells' picks. */
+export function countedBeside(term: Pick<TierTerm, 'chip' | 'value'>, attrs: CapCandidate['attrs'], rest: LoadoutRest): number {
+  const { caps, folded = [] } = rest.rules
+  const lost = { before: 0, after: 0 }
+  for (const f of folded) {
+    if (f.chip !== term.chip) continue
+    const had = rest.attrs.get(f.attr) ?? 0
+    const now = had + (attrs?.[f.attr] ?? 0)
+    lost.before += (had - countedAmount(had, f.cap)) * f.perPoint
+    lost.after += (now - countedAmount(now, f.cap)) * f.perPoint
+  }
+  const cap = caps.get(term.chip)
+  const had = rest.totals.get(term.chip) ?? 0
+  return countedAmount(had + term.value - lost.after, cap) - countedAmount(had - lost.before, cap)
+}
+
+/**
+ * A candidate's points with every chip and attribute this loadout already carries PAST its cap priced
+ * at the cap's `over` rate. The exact search run again on these prices starts the caps pass from a
+ * loadout that never bought the surplus; one-cell moves alone could not always get out of it.
+ */
+export function pastCapPoints(c: CapCandidate, points: number, sums: Pick<LoadoutRest, 'totals' | 'attrs'>, rules: CapRules): number {
+  let out = points
+  for (const t of c.terms) {
+    const cap = rules.caps.get(t.chip)
+    if (cap !== undefined && (sums.totals.get(t.chip) ?? 0) > cap.value) out -= t.points * (1 - cap.over)
+  }
+  for (const f of rules.folded ?? []) {
+    if ((sums.attrs.get(f.attr) ?? 0) > f.cap.value) out -= (c.attrs?.[f.attr] ?? 0) * f.perPoint * (1 - f.cap.over) * (rules.perValue.get(f.chip) ?? 0)
+  }
+  return out
 }
 
 function used(cells: readonly CapCell[], choice: readonly number[], skip: number): Map<string, number> {

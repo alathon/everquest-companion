@@ -265,7 +265,15 @@ where one exists.
       stat cap starts at the cap in force; only a number the player changed is stored.
     - The caps pass runs only when a cap binds (`capsBind`); its total now carries the damage-first
       weight (before: negative totals whenever a cap was set).
-    - Totals are gear only (no base stats), so 510 binds only on heavy gear or high upgrade tiers.
+    - THE CAP HOLDS THE WHOLE CHARACTER (owner, 2026-12-12; `planner/statOutside.ts`, `gear/useOutsideStats.ts`):
+      race + class starting stats (eqlwiki Statistics; race from the latest reincarnation into the board's
+      classes, else the least any race has) + Innate Eminence (2 a rank) + the Spell sets tab's suggested
+      Buffs and Permanent sets for the board's classes and Level box (`BisPrefs.countBuffs`, on by
+      default). `BisOptions.outside` lowers the room (`roomFor`), never the soft cap's fifth. A target typed
+      on an attribute is the whole character's too. The totals table's gear columns stay gear only.
+    - A CARD'S SCORE IS WHAT THE ITEM ADDS: `cellScore` takes the cell (`otherHaste` and `rest`), so points past
+      a cap count its `over` rate (`bisCaps.countedBeside`; `TierTerm.counted`). When a cap binds, the exact
+      search runs again at the past-the-cap prices and the better end wins (`chooseLoadout`).
   - OBTAINABLE (owner, 2026-11-29, `planner/bisObtainable.ts`, rules in its header): reach =
     max(Level box, `highestLevelReached`) + `BisPrefs.obtainableMargin` (0 to 10, default
     `OBTAINABLE_MARGIN` 5). Highest ever = top ding in the `leveling` snapshot (uncapped, archives
@@ -334,7 +342,7 @@ where one exists.
   reincarnations into it (`reincarnationClimbs.reincarnations`, same re-log guard as the climbs).
   The wiki took the game's name on 2026-12-03; both spellings are read (`aaOfficial.ts` `aaRaceOf` /
   `aaGameName`), and the rename correction is a no-op on a page that already says Race Reincarnation.
-- Soft cap (`reincarnationCap.ts`): no reincarnation in the log = hard 510; else 510 + 10 a
+- Soft cap (`reincarnationCap.ts`): + 5 a Planar Power rank always; no reincarnation in the log = hard 510; else 510 + 10 a
   reincarnation before Rulers of Kunark, 11 from it, + 5 a Human rank, + 3 a Half Elf rank, a point
   above counting `SOFT_CAP_OVER` 0.2. A reincarnation before the log began is not counted.
 - ORDER OF PROOF (owner, 2026-11-25; `shared/aaRanks.ts` `rankAasFrom`): the first source that says

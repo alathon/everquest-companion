@@ -13,7 +13,9 @@
  *      default back;
  *   5. Exclude item takes the pick off its card, another takes its place, the Excluded chip lists it
  *      (after a relaunch too), and Put back returns it (Malkil, 2026-12-12);
- *   6. the Gear tab's BEST header says it is scored by the tier list.
+ *   6. Count my buffs is on, the totals say what race, AAs and buffs give an attribute, and unticking it
+ *      lowers that (owner, 2026-12-12);
+ *   7. the Gear tab's BEST header says it is scored by the tier list.
  *
  * Runs on the committed `Primitive_freeport-Inventory.txt` dump, as gear.e2e.mts does.
  *
@@ -64,6 +66,22 @@ async function stepFirstRun(page: Page): Promise<void> {
   await page.click('[data-testid="bis-menu-Off"]', { timeout: 15_000 })
   check('Unassigned moves the chip to the Unassigned lane', await until(async () => (await countOf(page, `${OFF_LANE} ${CHIP_AGI}`)) === 1, 10_000))
   check('…and the board reads edited', (await countOf(page, EDITED)) === 1)
+}
+
+const OUTSIDE_STR = '[data-testid="bis-outside-STR"]'
+
+async function stepBuffs(page: Page): Promise<void> {
+  const str = async (): Promise<number> => Number((await page.textContent(OUTSIDE_STR)) ?? 'NaN')
+  const box = page.locator('[data-testid="bis-count-buffs"] input, input[data-testid="bis-count-buffs"]').first()
+  check('Count my buffs is on', await box.isChecked())
+  check('the totals state the STR that is not gear', await until(async () => (await countOf(page, OUTSIDE_STR)) === 1 && (await str()) >= 55, 30_000), String(await str()))
+  const why = async (): Promise<string> => (await page.getAttribute(OUTSIDE_STR, 'title')) ?? ''
+  const withBuffs = await until(async () => (await why()).includes('Buffs:'), 30_000)
+  const on = await str()
+  await box.click()
+  check('unticked, only race, classes and AAs are left', await until(async () => !(await why()).includes('Buffs:'), 15_000), await why())
+  if (withBuffs) check('…and the number falls', (await str()) < on, `${String(on)} -> ${String(await str())}`)
+  await box.click()
 }
 
 const HEAD_ITEM = '[data-testid="bis-cell"][data-cell="HEAD"] [data-testid="bis-cell-item"]'
@@ -123,6 +141,7 @@ async function main(): Promise<void> {
     let excluded = ''
     const first = async (page: Page): Promise<void> => {
       await stepFirstRun(page)
+      await stepBuffs(page)
       excluded = await stepExclude(page)
     }
     const again = async (page: Page): Promise<void> => {

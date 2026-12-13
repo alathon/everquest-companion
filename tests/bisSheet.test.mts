@@ -176,7 +176,7 @@ test('the haste cap by level less spell haste: item haste counts only up to the 
   assert.equal(s.totals.HASTE, 25, 'the totals read the room')
   const lone = sheet([{ ...fast, flags: ['Lore Item'] }], lanes, { hasteRoom: room }).cells.find((c) => c.cell === 'WAIST')?.pick
   assert.deepEqual([lone?.hasteCounted, lone?.score], [25, 64 * 25], 'the card scores read the same room')
-  assert.equal(cellScore(fast, 'WAIST', 0, { model: flatModel(), setup: lanes, classes: [], hasteRoom: room }).hasteCounted, 25)
+  assert.equal(cellScore(fast, 'WAIST', { otherHaste: 0 }, { model: flatModel(), setup: lanes, classes: [], hasteRoom: room }).hasteCounted, 25)
   assert.equal(sheet([fast], lanes, { hasteRoom: 0 }).totals.HASTE ?? 0, 0, 'spell haste at the cap: item haste counts nothing')
   assert.equal(itemHasteCap({ setup: setup({}, { caps: { HASTE: 20 } }), hasteRoom: 25 }), 20, "the player's own cap when lower")
 })

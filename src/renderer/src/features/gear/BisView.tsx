@@ -14,6 +14,7 @@ import { ITEM_UPGRADE_BASE, type ItemUpgradeState } from '@shared/itemUpgrade'
 import { alignPairsToWorn, bisAdmits, buildBisSheet, defaultChipCaps, itemHasteCap } from '@shared/planner/bisSheet'
 import type { GearRow } from '@shared/planner/gear'
 import { scaleGearRow } from '@shared/planner/gearScale'
+import type { OutsideStats } from '@shared/planner/statOutside'
 import { attributeCaps, itemHasteRoom, type StatCaps } from '@shared/planner/statCaps'
 import { activeChips, type TierChip, type TierSetup } from '@shared/planner/tierChips'
 import { GUIDE_CREDIT } from '@shared/planner/tierDefaults'
@@ -39,6 +40,7 @@ import { scaleAll } from './gearFilter'
 import TierBoard from './TierBoard'
 import UpgradeSlider from './UpgradeSlider'
 import { useAmbidexterity, useBisPrefs, useLoggedSkills, useObtainableGate, useTierModel } from './useBisData'
+import { useOutsideStats } from './useOutsideStats'
 import { levelCapNow } from '@shared/eraScope'
 import { OBTAINABLE_MARGIN_MAX, clampObtainableMargin, reachText, type ObtainableReach } from '@shared/planner/bisObtainable'
 import type { ProgressionSnap } from '@shared/types'
@@ -52,6 +54,21 @@ const OBTAINABLE_TITLE =
 const MARGIN_TITLE = `Levels above your reach a source may sit and still count (0 to ${String(OBTAINABLE_MARGIN_MAX)}).`
 const AMBI_TITLE = 'The Ambidexterity AA raises your dual wield chance by 32% (eqlwiki), so an off-hand weapon counts more.'
 const AMBI_FROM_AAS = 'Your Alt. Advancement ranks show Ambidexterity, so it counts. ' + AMBI_TITLE
+
+const BUFFS_TITLE =
+  "The buffs Spells > Spell sets suggests for these classes at the Level box's level (Buffs and Permanent), at the ranks your log has seen, fill your stat caps before gear does. Gear past a cap counts a fifth after a reincarnation, nothing before one. Your race, classes and Innate Eminence always count."
+
+/** "Count my buffs" (owner, 2026-12-12): on by default. */
+function BuffsBox({ prefs, setPrefs }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void }): JSX.Element {
+  return (
+    <FormControlLabel
+      control={<Checkbox size="small" checked={prefs.countBuffs} onChange={(e) => setPrefs({ ...prefs, countBuffs: e.target.checked })} data-testid="bis-count-buffs" />}
+      label="Count my buffs"
+      title={BUFFS_TITLE}
+      sx={{ mr: 0 }}
+    />
+  )
+}
 
 /** "I have Ambidexterity": checked and fixed when the AA ranks show it, else the player's own box. */
 function AmbidexterityBox({ prefs, setPrefs, ambi }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; ambi: { on: boolean; fromAas: boolean } }): JSX.Element {
@@ -193,6 +210,7 @@ function Controls({ prefs, setPrefs, classes, setup, reach, ambi, children }: { 
           slotProps={{ htmlInput: { min: 0, max: 100, 'data-testid': 'bis-spell-haste' } }}
         />
         <AmbidexterityBox prefs={prefs} setPrefs={setPrefs} ambi={ambi} />
+        <BuffsBox prefs={prefs} setPrefs={setPrefs} />
         <EraChip on={prefs.era} onToggle={() => setPrefs({ ...prefs, era: !prefs.era })} />
         <Chip size="small" label="Owned only" data-testid="bis-owned" color={prefs.owned ? 'primary' : 'default'} variant={prefs.owned ? 'filled' : 'outlined'} onClick={() => setPrefs({ ...prefs, owned: !prefs.owned })} />
         {children}
@@ -213,7 +231,7 @@ function Controls({ prefs, setPrefs, classes, setup, reach, ambi, children }: { 
  * same state (`scaleAll`, the Gear table's own scaling), so the cards, the hover and the totals compare
  * like with like. The model (units) stays measured at base, so the slider moves scores, not what S means.
  */
-function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, deity, model, state, statCaps, excluded }: { classes: readonly ClassAbbr[]; deity: string | null; excluded: ReadonlySet<string>; model: TierModel; state: ItemUpgradeState; statCaps: StatCaps }) {
+function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, deity, model, state, statCaps, outside, excluded }: { classes: readonly ClassAbbr[]; deity: string | null; excluded: ReadonlySet<string>; model: TierModel; state: ItemUpgradeState; statCaps: StatCaps; outside: OutsideStats }) {
   const { eraUnconfirmed } = useEraHidden()
   const ownership = useGearOwnership()
   const compare = useGearCompare(rows, ITEM_UPGRADE_BASE)
@@ -232,11 +250,11 @@ function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, deity
   const worn = useWorn(compare, state)
   const hasteRoom = itemHasteRoom(prefs.level, prefs.spellHaste)
   const built = useMemo(
-    () => buildBisSheet({ rows: scaled, setup, model, classes, deity, admit, owned: prefs.owned ? owned : undefined, held: owned, excluded, hasteRoom, statCaps }),
-    [scaled, setup, model, classes, deity, admit, owned, prefs.owned, excluded, hasteRoom, statCaps]
+    () => buildBisSheet({ rows: scaled, setup, model, classes, deity, admit, owned: prefs.owned ? owned : undefined, held: owned, excluded, hasteRoom, statCaps, outside: outside.total }),
+    [scaled, setup, model, classes, deity, admit, owned, prefs.owned, excluded, hasteRoom, statCaps, outside]
   )
   const sheet = useMemo(() => alignPairsToWorn(built, (cell) => worn.cells.get(cell)?.row?.key), [built, worn])
-  const totals = useMemo(() => totalsRows(sheet.totals, loadoutTotals(worn.rows, model, setup.split, itemHasteCap({ setup, hasteRoom })), setup, defaultChipCaps(statCaps)), [sheet, worn, model, setup, hasteRoom, statCaps])
+  const totals = useMemo(() => totalsRows(sheet.totals, loadoutTotals(worn.rows, model, setup.split, itemHasteCap({ setup, hasteRoom })), setup, { defaults: defaultChipCaps(statCaps), outside }), [sheet, worn, model, setup, hasteRoom, statCaps, outside])
   return { setup, owned, collected, admit, worn, sheet, totals, hasteRoom, obtainNote: obtain.note, reach: obtain.reach }
 }
 
@@ -258,9 +276,11 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
   // The attribute cap: hard 510, or the soft cap the log's reincarnations and the AA ranks give (owner, 2026-11-25).
   const statCap = useReincarnationCap()
   const statCaps = useMemo(() => attributeCaps(statCap), [statCap])
+  // What fills those caps before gear: race, classes, Innate Eminence and the trio's suggested buffs (owner, 2026-12-12).
+  const outside = useOutsideStats(classes.classes, prefs.level, prefs.countBuffs)
   // The character's deity gates the rows like the class picks (`bisAdmits`); null until `/outputfile achievements` states it.
   const deity = useDeity()
-  const { setup, owned, collected, admit, worn, sheet, totals, hasteRoom, obtainNote, reach } = useBisSheet(rows, prefs, { classes: classes.classes, deity, model, state: plus, statCaps, excluded: excludedKeys })
+  const { setup, owned, collected, admit, worn, sheet, totals, hasteRoom, obtainNote, reach } = useBisSheet(rows, prefs, { classes: classes.classes, deity, model, state: plus, statCaps, outside, excluded: excludedKeys })
   const stated = useStated(rows, model, classes.classes, { admit, held: owned, deity, excluded: excludedKeys })
   const lane = (chip: TierChip, tier: TierSetup['board'][TierChip]): void => setPrefs({ ...prefs, board: { ...setup.board, [chip]: tier } })
   const cap = (chip: TierChip, value: number | undefined): void => {
@@ -305,7 +325,7 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
           </Typography>
           <BisCells sheet={sheet} worn={worn.cells} model={model} setup={setup} classes={classes.classes} owned={owned} collected={collected} wishes={wishes} excluded={excluded} plus={plus.full} hasteRoom={hasteRoom} level={prefs.level} obtainNote={obtainNote} onOpenLoot={onOpenLoot} />
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            Hover a slot to compare its best item with what you wear and see where it drops; click it for the next five. An amber card means the best item is not what you wear. Haste does not stack: a slot is credited only for haste above what your other slots give. Weapon ratios count only in Primary, Secondary and Range, never in an Any slot; Primary and a two-hander add the damage bonus, Secondary counts by your dual wield chance (eqlwiki's Dual Wield model). A Lore item is placed once; any other item may fill both rings, both ears, both wrists.
+            Hover a slot to compare its best item with what you wear and see where it drops; click it for the next five. An amber card means the best item is not what you wear. A stat past your cap counts less, so a card's score is what the item adds to this loadout. Haste does not stack: a slot is credited only for haste above what your other slots give. Weapon ratios count only in Primary, Secondary and Range, never in an Any slot; Primary and a two-hander add the damage bonus, Secondary counts by your dual wield chance (eqlwiki's Dual Wield model). A Lore item is placed once; any other item may fill both rings, both ears, both wrists.
           </Typography>
         </Stack>
       </Box>

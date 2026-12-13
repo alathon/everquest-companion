@@ -17,7 +17,7 @@ import { cellValues, itemBudget, modelOffHand, type TierModel } from '@shared/pl
 import { sourceText } from '@shared/planner/sourceText'
 import { equipSlotOf, isAnyCell } from '@shared/planner/types'
 import { weaponSkillGap } from '@shared/planner/meleeModel'
-import { budgetText, compareHints, compareRows, hasteNote, mainHandText, offHandText, weaponSkillText, type CompareRow, type Tone } from './bisText'
+import { budgetText, compareHints, compareRows, hasteNote, mainHandText, offHandText, pastCapText, weaponSkillText, type CompareRow, type Tone } from './bisText'
 import { CompareLine, CompareTable, SourceLine } from './BisParts'
 
 /** What the dump says is worn in a cell: the name and tier as worn, and the item data's row when it knows it. */
@@ -59,7 +59,7 @@ interface CompareModel {
 function compareModel({ cell, worn, model, setup, classes, hasteRoom, level }: BisCompareProps): CompareModel {
   const pick = cell.pick
   const wornRow = worn?.row
-  const wornScore = wornRow === undefined ? undefined : cellScore(wornRow, cell.cell, cell.otherHaste, { model, setup, classes, hasteRoom })
+  const wornScore = wornRow === undefined ? undefined : cellScore(wornRow, cell.cell, cell, { model, setup, classes, hasteRoom })
   const same = pick !== undefined && wornRow?.key === pick.row.key
   // Ratios as they count in THIS cell (`cellValues`: the main hand's with its damage bonus, the off hand's weighted); left out where they do not swing.
   const ctx = { model, slot: cell.cell, classes }
@@ -68,13 +68,21 @@ function compareModel({ cell, worn, model, setup, classes, hasteRoom, level }: B
     best: pick?.row,
     worn: wornRow
   })
-  const notes = [
-    untrainedNote(cell, model),
-    pick === undefined ? undefined : hasteNote(pick.row.stats.HASTE, pick.hasteCounted, cell.otherHaste),
-    wornRow === undefined || wornScore === undefined || same ? undefined : hasteNote(wornRow.stats.HASTE, wornScore.hasteCounted, cell.otherHaste)
-  ].filter((n): n is string => n !== undefined)
+  const notes = compareNotes({ cell, wornRow: same ? undefined : wornRow, model, setup, classes, hasteRoom }, same ? undefined : wornScore)
   const hints = [...compareHints(rows, model.conv, level), ...ratioHint(rows, cell.cell, model)]
   return { wornScore, same, rows, hints, notes, budget: pick === undefined ? undefined : budgetText(itemBudget(pick.row, model)) }
+}
+
+/** The lines under the table: an untrained weapon, stats past a cap, haste that does not count (either item's). */
+function compareNotes({ cell, wornRow, model, ...board }: Pick<BisCompareProps, 'cell' | 'model' | 'setup' | 'classes' | 'hasteRoom'> & { wornRow: GearRow | undefined }, wornScore: CellScore | undefined): string[] {
+  const pick = cell.pick
+  const picked = pick === undefined ? undefined : cellScore(pick.row, cell.cell, cell, { model, ...board })
+  return [
+    untrainedNote(cell, model),
+    pastCapText([...(picked?.terms ?? []), ...(wornScore?.terms ?? [])], cell.rest?.rules),
+    pick === undefined ? undefined : hasteNote(pick.row.stats.HASTE, pick.hasteCounted, cell.otherHaste),
+    wornRow === undefined || wornScore === undefined ? undefined : hasteNote(wornRow.stats.HASTE, wornScore.hasteCounted, cell.otherHaste)
+  ].filter((n): n is string => n !== undefined)
 }
 
 /** The untrained-weapon warning for the hovered item where it swings (never an Any cell; `meleeModel.weaponSkillGap`). */

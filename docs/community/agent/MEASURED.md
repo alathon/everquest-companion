@@ -389,6 +389,11 @@ wiki.project1999.com refused the fetch (403).
 - Regen caps: worn mana regen 15, HP regen 30 (60 and under).
 - Caps: classic 255 per stat; Legends 510 (515 for Magician) per eqlwiki Statistics and
   eqlegendstools; reincarnation raises the softcap +10, excess counts 20%. Resists cap 500.
+  Planar Power raises it 5 a rank: the owner's stats window, 2026-12-12, reads 553 on every attribute =
+  510 + 3 reincarnations (30) + Half Elf 1 (3) + Planar Power 2 (10). The same window shows resists over 1000.
+- Attributes with no gear and no buff = race + all three classes' modifiers (eqlwiki Statistics) + Innate
+  Eminence 2 a rank: Iksar WAR/MNK/SHM at rank 7 is STR 70 + 10 + 5 + 14 = 99, and his window read 397 with
+  298 STR of gear on (2026-12-12).
 - Resists: about 6 points per 1% (eqlwiki, from EQEmu; unverified for Legends); 5%/95% floor and
   ceiling.
 - Item stat budget: no public point-cost formula (Verant, SOE or EQEmu). Our own fit over the

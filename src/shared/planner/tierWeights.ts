@@ -395,6 +395,8 @@ export interface TierTerm {
   chip: TierChip
   value: number
   points: number
+  /** how much of `value` counts beside the rest of the loadout, when a cap takes some (`bisCaps.countedBeside`) */
+  counted?: number
   /** a ratio chip's parts: what the "why" line explains (the bonus, the off hand's weight) */
   ratio?: RatioParts
 }
