@@ -18,12 +18,14 @@
 //     "instanced" and drops it from the name (AGENTS.md, log-format reference).
 //   • Same guide: the DAILY bonus-drop refresh is 8:00 AM Pacific.
 //
-// THE TWO CONSTANTS, AND HOW SURE WE ARE OF EACH. The 8:00 AM Pacific hour is DOUBLE-SOURCED
-// (the daily-refresh line above plus a secondary community source stating the weekly reset at
-// the same clock time). The TUESDAY is SINGLE-SOURCED — that one secondary source and nothing
-// else. VERIFY IN GAME: watch one boss's lockout drop and note the day. A correction is a
-// ONE-CONSTANT edit here and nothing else in the tree changes, which is why the day and the hour
-// are named constants instead of being folded into the arithmetic.
+// THE TWO CONSTANTS ARE THE OFFICIAL PATCH NOTES' (checked 2026-12-12 in the cached eqlwiki copy of
+// them, scripts/sources/cache/pages/page-57054): "2026-06-23 - Patch Notes", Instances: "The raid bonus
+// loot lockouts reset every Tuesday at 8AM PST"; and "2026-08-05 - Hotfix": "The server will once again
+// reset at 8:00 AM PDT on Tuesdays." One says PST in June and the other PDT in August: both name the
+// Pacific wall clock, which is how it is read below (America/Los_Angeles, daylight saving included).
+// The wiki's Motes of Potential page agrees ("Tuesdays at approximately 8:00 AM PT"). A correction is
+// still a ONE-CONSTANT edit, which is why the day and the hour are named constants instead of being
+// folded into the arithmetic.
 
 import type { KillTierRun } from '@shared/types'
 // RELATIVE value imports: this module is unit-tested under node/tsx, which has no `@shared` alias
@@ -40,12 +42,11 @@ import { formatDate } from '../../lib/formatDate'
 export const LOCKOUT_TIMEZONE = 'America/Los_Angeles'
 
 /**
- * SINGLE-SOURCED (see the header): weekly reset day, as `Date`'s weekday index (0 = Sunday).
- * 2 = Tuesday. VERIFY IN GAME.
+ * The patch notes' weekly reset day (see the header), as `Date`'s weekday index (0 = Sunday): 2 = Tuesday.
  */
 export const LOCKOUT_RESET_WEEKDAY = 2
 
-/** DOUBLE-SOURCED (see the header): the reset hour, on the Pacific wall clock. */
+/** The patch notes' reset hour (see the header), on the Pacific wall clock. */
 export const LOCKOUT_RESET_HOUR = 8
 
 /** The Pacific wall clock, whatever zone the user's machine is in. */
