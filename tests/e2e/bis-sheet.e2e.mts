@@ -15,7 +15,8 @@
  *      (after a relaunch too), and Put back returns it (Malkil, 2026-12-12);
  *   6. Count my buffs is on, the totals say what race, AAs and buffs give an attribute, and unticking it
  *      lowers that (owner, 2026-12-12);
- *   7. the Gear tab's BEST header says it is scored by the tier list.
+ *   7. an item just looted says where in its hover, with the Diff column beside it (owner, 2026-12-12);
+ *   8. the Gear tab's BEST header says it is scored by the tier list.
  *
  * Runs on the committed `Primitive_freeport-Inventory.txt` dump, as gear.e2e.mts does.
  *
@@ -84,6 +85,22 @@ async function stepBuffs(page: Page): Promise<void> {
   await box.click()
 }
 
+/** Loot the RANGE card's pick, then read its hover: the Diff column, and where you looted it. */
+async function stepLooted(page: Page, append: (...lines: string[]) => number): Promise<void> {
+  const card = page.locator('[data-testid="bis-cell"][data-cell="RANGE"]')
+  const item = ((await card.locator('[data-testid="bis-cell-item"]').textContent()) ?? '').trim()
+  append("You have entered Karnor's Castle - Group 1 (Awakened).", `--You have looted a ${item} from Chest .--`)
+  await card.scrollIntoViewIfNeeded()
+  const tip = async (): Promise<string> => {
+    await page.mouse.move(5, 5)
+    await card.hover()
+    return (await page.locator('[data-testid="bis-compare"] [data-testid="looted-by-you"]').textContent({ timeout: 3_000 }).catch(() => null)) ?? ''
+  }
+  const said = await settle(tip, (t) => t !== '', { timeoutMs: 30_000 })
+  check('the hover says where you looted it', said.includes("You looted it: Karnor's Castle \u00b7 Chest"), `${item}: ${said}`)
+  await page.mouse.move(5, 5)
+}
+
 const HEAD_ITEM = '[data-testid="bis-cell"][data-cell="HEAD"] [data-testid="bis-cell-item"]'
 const EXCLUDED = '[data-testid="bis-excluded"]'
 const EXCLUDED_ROW = '[data-testid="bis-excluded-row"]'
@@ -142,6 +159,7 @@ async function main(): Promise<void> {
     const first = async (page: Page): Promise<void> => {
       await stepFirstRun(page)
       await stepBuffs(page)
+      await stepLooted(page, (...lines) => log.append(...lines))
       excluded = await stepExclude(page)
     }
     const again = async (page: Page): Promise<void> => {

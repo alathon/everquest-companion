@@ -113,6 +113,7 @@ import { percentLabel } from '@shared/itemUpgrade'
 import { goodBadVar } from '@shared/goodBad'
 import { outputKind } from '@shared/outputs/kinds'
 import { CARD_LABEL, CARD_MONO, CARD_TEXT, LABEL_STYLE, MoreLine, TEXT_STYLE } from '../../lib/hoverCards'
+import { LootedByYou } from '../../lib/lootedByYou'
 import { Tooltip } from '../../lib/Tooltip'
 import { CLICK_THROUGH_POPPER, useCloseOnPointerDown } from '../../lib/clickThroughHover'
 import {
@@ -331,6 +332,7 @@ export function GearCompareCard({ row, data }: { row: GearRow; data: GearCompare
       </div>
       <SimulatedLine data={data} />
       <ItemStats row={row} />
+      <LootedByYou item={row.name} />
     </div>
   )
 }

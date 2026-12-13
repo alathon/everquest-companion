@@ -20,7 +20,8 @@
 import { aaFold } from '../aaLogMatch'
 import type { ClassAbbr } from '../classCombo'
 import type { BuffTotals } from '../spellLoadout'
-import { ATTRIBUTES, isAttribute, type Attribute, type StatCaps } from './statCaps'
+import { isGearStatKey, type GearStatKey, type GearStats } from './gear'
+import { ATTRIBUTES, type Attribute, type StatCaps } from './statCaps'
 
 export type AttributeSum = Readonly<Partial<Record<Attribute, number>>>
 
@@ -67,8 +68,10 @@ export interface OutsideStats {
   total: AttributeSum
   /** the race the starting stats are read for; null = not stated, so the least any race has */
   race: string | null
-  /** which buffs give which attribute, for the words */
-  from: Readonly<Partial<Record<Attribute, readonly string[]>>>
+  /** everything the buffs give, as an item would state it (haste a percent), so the board's chips read it the same way */
+  buffStats: GearStats
+  /** which buffs give which stat, for the words */
+  from: Readonly<Partial<Record<GearStatKey, readonly string[]>>>
 }
 
 /** The character's own attributes with nothing worn and no buff. */
@@ -80,16 +83,18 @@ export function ownAttributes(race: string | null, classes: readonly ClassAbbr[]
 /** Everything that is not gear. `buffs` are the suggested sets' totals (none = not counted). */
 export function outsideStats(who: { race: string | null; classes: readonly ClassAbbr[]; eminence: number }, buffs: readonly BuffTotals[]): OutsideStats {
   const own = ownAttributes(who.race, who.classes, who.eminence)
-  const sum: Partial<Record<Attribute, number>> = {}
-  const from: Partial<Record<Attribute, string[]>> = {}
-  for (const row of buffs.flatMap((b) => b.points)) {
-    if (!isAttribute(row.key)) continue
-    sum[row.key] = (sum[row.key] ?? 0) + row.amount
+  const buffStats: Partial<Record<GearStatKey, number>> = {}
+  const from: Partial<Record<GearStatKey, string[]>> = {}
+  // Haste is the one percent an item states too; run speed and the like are no board stat.
+  for (const row of buffs.flatMap((b) => [...b.points, ...b.percents.filter((p) => p.key === 'HASTE')])) {
+    if (!isGearStatKey(row.key)) continue
+    buffStats[row.key] = (buffStats[row.key] ?? 0) + row.amount
     from[row.key] = [...(from[row.key] ?? []), ...row.from]
   }
+  const sum = Object.fromEntries(ATTRIBUTES.flatMap((a) => (buffStats[a] === undefined ? [] : [[a, buffStats[a]]]))) as Partial<Record<Attribute, number>>
   const total = Object.fromEntries(ATTRIBUTES.map((a) => [a, (own[a] ?? 0) + (sum[a] ?? 0)]))
   const known = who.race !== null && RACE_STATS[raceKey(who.race)] !== undefined
-  return { own, buffs: sum, total, race: known ? who.race : null, from }
+  return { own, buffs: sum, total, race: known ? who.race : null, buffStats, from }
 }
 
 /**

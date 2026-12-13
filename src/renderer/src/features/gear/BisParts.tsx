@@ -12,8 +12,10 @@ import { currentEraLabel } from '@shared/eraScope'
 import { goodBadTint } from '@shared/goodBad'
 import { actionSentence, type OwnedNote } from '@shared/owned'
 import type { GearRow } from '@shared/planner/gear'
+import { SOURCE_NOT_STATED } from '@shared/planner/sourceText'
 import { EraWarning } from '../../components/EraWarning'
 import { ItemIcon } from '../../lib/ItemIcon'
+import { LootedByYou, useLootedPlaces } from '../../lib/lootedByYou'
 import { CARD_TIP_SX } from '../../lib/Tooltip'
 import { ExcludeButton } from './BisExcluded'
 import type { ExcludedItems } from './excludedItems'
@@ -280,12 +282,18 @@ export function CompareTable({ rows, head, against = 'Worn' }: { rows: readonly 
   )
 }
 
-/** Where the item comes from, under the hover's table. */
-export function SourceLine({ text }: { text: string }): JSX.Element {
+/** Where the item comes from, under the hover's table, and where you looted it; with no stated source, your loot alone. */
+export function SourceLine({ text, item }: { text: string; item: string }): JSX.Element {
+  const looted = useLootedPlaces(item).length > 0
   return (
-    <Typography variant="caption" sx={{ borderTop: 1, borderColor: 'divider', pt: 0.25 }}>
-      <Box component="span" sx={{ color: 'text.secondary' }}>Where to get it: </Box>
-      {text}
-    </Typography>
+    <Box sx={{ borderTop: 1, borderColor: 'divider', pt: 0.25 }}>
+      {(text !== SOURCE_NOT_STATED || !looted) && (
+        <Typography variant="caption" component="div">
+          <Box component="span" sx={{ color: 'text.secondary' }}>Where to get it: </Box>
+          {text}
+        </Typography>
+      )}
+      <LootedByYou item={item} fontSize={12} />
+    </Box>
   )
 }

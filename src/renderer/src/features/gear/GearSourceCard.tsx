@@ -8,6 +8,7 @@ import type { GearRow } from '@shared/planner/gear'
 import { SOURCE_NOT_STATED, sourceGroups } from '@shared/planner/sourceText'
 import { CardSection, LABEL_STYLE, TEXT_STYLE } from '../../lib/hoverCards'
 import { useItemMarks } from '../../lib/itemMarks'
+import { LootedByYou, useLootedPlaces } from '../../lib/lootedByYou'
 import { mergeItemSources } from '../../lib/itemSources'
 import { sourcesFor } from '../planner/sourceIndex'
 
@@ -16,10 +17,11 @@ const LINE_STYLE: React.CSSProperties = { ...TEXT_STYLE, fontSize: 12 }
 
 export function GearSourceCard({ row, surface }: { row: GearRow; surface: React.CSSProperties }): JSX.Element {
   const groups = sourceGroups(row, mergeItemSources(sourcesFor(row.key), row.wikiSources), useItemMarks(row.name))
+  const looted = useLootedPlaces(row.name).length > 0
   return (
     <div data-testid="gear-source-card" data-item-key={row.key} style={surface}>
       <div style={{ ...LINE_STYLE, fontWeight: 700 }}>{row.name}</div>
-      {groups.length === 0 && <div style={LINE_STYLE}>{SOURCE_NOT_STATED}</div>}
+      {groups.length === 0 && !looted && <div style={LINE_STYLE}>{SOURCE_NOT_STATED}</div>}
       {groups.map((g) => (
         <CardSection key={g.kind} label={g.title}>
           {g.lines.map((line) => (
@@ -30,6 +32,7 @@ export function GearSourceCard({ row, surface }: { row: GearRow; surface: React.
           {g.more !== undefined && <div style={LABEL_STYLE}>{g.more}</div>}
         </CardSection>
       ))}
+      <LootedByYou item={row.name} fontSize={12} />
     </div>
   )
 }

@@ -137,7 +137,7 @@ export default function BisCompare(props: BisCompareProps): JSX.Element {
       {m.notes.map((n) => (
         <Typography key={n} variant="caption" sx={{ color: 'text.secondary' }}>{n}</Typography>
       ))}
-      {pick !== undefined && <SourceLine text={sourceText(pick.row)} />}
+      {pick !== undefined && <SourceLine text={sourceText(pick.row)} item={pick.row.name} />}
       {m.budget !== undefined && <Typography variant="caption" sx={{ color: TONE_COLOUR[m.budget.tone] }}>{m.budget.text}</Typography>}
       <Typography variant="caption" sx={{ color: 'text.disabled' }}>{plusNote(props.plus, worn)}</Typography>
     </Stack>

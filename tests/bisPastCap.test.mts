@@ -4,7 +4,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { pastCapText, termText, totalsRows } from '../src/renderer/src/features/gear/bisText'
+import { loadoutTotals, pastCapText, termText, totalsRows } from '../src/renderer/src/features/gear/bisText'
 import { defaultBisPrefs, sanitizeBisPrefs } from '../src/renderer/src/features/gear/bisPrefs'
 import { rankAas } from '../src/shared/aaRanks'
 import { aaCapView } from '../src/shared/aaSpecial'
@@ -146,10 +146,32 @@ test('the words: what counts, why, and the totals row', () => {
   assert.equal(pastCapText('Sword', [{ chip: 'STR', value: 31 }], c.rest?.rules), undefined)
   const outside = outsideStats({ race: 'Iksar', classes: TRIO, eminence: 7 }, [buffs({ STR: 118 })])
   const [r] = totalsRows({ STR: 406 }, { STR: 285 }, setup({ STR: 'S' }), { defaults: { STR: 553 }, outside })
-  assert.equal(r.outside, 217)
+  assert.equal(r.outside, '+217')
+  assert.equal(r.withBuffs, '623')
   assert.equal(r.cap, '553 capped')
   assert.equal(r.wornReached, false)
   assert.equal(r.outsideWhy, 'Iksar, your classes and Innate Eminence: 99. Buffs: 118 (Rage).')
+})
+
+test('best with buffs: the gear plus what the buffs give, every stat, and what counts past the cap (owner, 2026-12-12)', () => {
+  const haste = { key: 'HASTE' as const, amount: 40, percent: true, from: ['Celerity'] }
+  const speed = { key: 'MOVEMENT_SPEED' as const, amount: 55, percent: true, from: ['Spirit of Wolf'] }
+  const ac = { key: 'AC' as const, amount: 15, percent: false, from: ['Rage'] }
+  const sta = { key: 'STA' as const, amount: 10, percent: false, from: ['Stamina'] }
+  const outside = outsideStats({ race: 'Iksar', classes: TRIO, eminence: 7 }, [{ points: [...buffs({ STR: 118 }).points, ac, sta], percents: [haste, speed], rows: [] }])
+  const m = model(['WAR'])
+  const given = loadoutTotals([{ stats: outside.buffStats }], m, false)
+  const rows = totalsRows({ STR: 406, AC: 700, HP: 2000 }, {}, setup({ STR: 'S', AC: 'S', HP: 'S', HASTE: 'A', ATTACK: 'B' }), { defaults: { STR: 553 }, outside, buffs: given, over: 0.2 })
+  const of = (chip: TierChip): (string | undefined)[] => {
+    const x = rows.find((y) => y.chip === chip)
+    return [x?.outside, x?.withBuffs, x?.outsideWhy]
+  }
+  assert.deepEqual(of('AC'), ['+15', '715', 'Buffs: Rage.'])
+  assert.deepEqual(of('HASTE'), ['+40%', '40%', 'Buffs: Celerity.'], 'a stat only the buffs give has its row')
+  assert.equal(of('HP')[1], String(Math.round(2000 + 10 * m.conv.hpPerSta)), 'STA from buffs counts as its HP')
+  assert.equal(rows.find((y) => y.chip === 'STR')?.withBuffsWhy, '567 counts: past 553 a point counts 20%.')
+  assert.equal(rows.find((y) => y.chip === 'ATTACK'), undefined, 'nothing gives it: no row')
+  assert.equal(totalsRows({ AC: 5 }, {}, setup({ AC: 'S' }))[0].withBuffs, '5')
 })
 
 test('Count my buffs is on by default, for a store written before it too', () => {

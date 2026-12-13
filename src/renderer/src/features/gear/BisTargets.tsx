@@ -20,9 +20,9 @@ import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } fro
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 
-type TotalsCol = 'stat' | 'tier' | 'best' | 'worn' | 'outside' | 'cap'
+type TotalsCol = 'stat' | 'tier' | 'best' | 'worn' | 'outside' | 'withBuffs' | 'cap'
 // The rows start best lane first; Tier sorts by that lane order, Unassigned last.
-const SORT: ColumnSortSpec<TotalsCol> = { keys: ['stat', 'tier', 'best', 'worn', 'outside', 'cap'], initial: null, natural: namesUpNumbersDown<TotalsCol>(['stat', 'tier']) }
+const SORT: ColumnSortSpec<TotalsCol> = { keys: ['stat', 'tier', 'best', 'worn', 'outside', 'withBuffs', 'cap'], initial: null, natural: namesUpNumbersDown<TotalsCol>(['stat', 'tier']) }
 const shown = (text: string): number | null => {
   const n = Number.parseFloat(text)
   return Number.isFinite(n) ? n : null
@@ -31,9 +31,12 @@ function totalsValue(r: TotalsRow, k: TotalsCol, laneRank: ReadonlyMap<string, n
   if (k === 'stat') return r.label
   if (k === 'tier') return r.tier === 'Off' ? null : laneRank.get(r.tier)
   if (k === 'cap') return targets ? r.capValue : shown(r.cap)
-  if (k === 'outside') return r.outside ?? null
+  if (k === 'outside') return r.outsideN ?? null
   return shown(r[k])
 }
+
+const WITH_BUFFS_TITLE =
+  'The Best in slot gear plus the column beside it: the buffs Spells > Spell sets suggests, and on STR, DEX, AGI and CHA your race, classes and Innate Eminence. AC, HP, Mana and the rest leave out what you have with no gear on. Amber is past your cap: hover for how much counts.'
 
 export interface BisTargetsProps {
   rows: readonly TotalsRow[]
@@ -137,6 +140,9 @@ export default function BisTargets({ rows, plus, prefs, setPrefs, setup, statCap
             <SortHeadCell col="outside" state={sort} align="right" testid="bis-totals-sort-outside">
               {prefs.countBuffs ? 'Race, AAs, buffs' : 'Race, AAs'}
             </SortHeadCell>
+            <SortHeadCell col="withBuffs" state={sort} align="right" testid="bis-totals-sort-with-buffs">
+              <span title={WITH_BUFFS_TITLE}>{prefs.countBuffs ? 'Best with buffs' : 'Best with race, AAs'}</span>
+            </SortHeadCell>
             <SortHeadCell col="cap" state={sort} align="right" testid="bis-totals-sort-cap">
               {prefs.targets ? 'Target' : 'Cap'}
             </SortHeadCell>
@@ -149,7 +155,8 @@ export default function BisTargets({ rows, plus, prefs, setPrefs, setup, statCap
               <TableCell>{r.tier === 'Off' ? 'Unassigned' : r.tier}</TableCell>
               <TableCell align="right" sx={{ color: r.capped ? 'success.main' : undefined }}>{r.best}</TableCell>
               <TableCell align="right" sx={{ color: r.capValue === undefined ? 'text.secondary' : r.wornReached ? 'success.main' : 'warning.main' }}>{r.worn}</TableCell>
-              <TableCell align="right" title={r.outsideWhy} data-testid={`bis-outside-${r.chip}`} sx={{ color: 'text.secondary' }}>{r.outside === undefined ? '' : `+${String(r.outside)}`}</TableCell>
+              <TableCell align="right" title={r.outsideWhy} data-testid={`bis-outside-${r.chip}`} sx={{ color: 'text.secondary' }}>{r.outside ?? ''}</TableCell>
+              <TableCell align="right" title={r.withBuffsWhy} data-testid={`bis-with-buffs-${r.chip}`} sx={{ fontWeight: 600, color: r.withBuffsWhy === undefined ? undefined : 'warning.main' }}>{r.withBuffs}</TableCell>
               <TableCell align="right">{prefs.targets ? <TargetInput row={r} onSet={onSet} /> : r.cap}</TableCell>
             </TableRow>
           ))}
