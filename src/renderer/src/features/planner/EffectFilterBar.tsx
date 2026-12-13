@@ -275,7 +275,7 @@ export default function EffectFilterBar({
 }: EffectFilterBarProps): JSX.Element {
   const [axis, setAxis] = groupBy
   return (
-    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'nowrap', mb: 1 }}>
+    <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', mb: 1 }}>
       <ItemNarrowing focus={focus} setFocus={setFocus} />
       <ToggleButtonGroup
         exclusive
@@ -301,7 +301,7 @@ export default function EffectFilterBar({
         value={text}
         data-testid="planner-search"
         onChange={(e) => setText(e.target.value)}
-        sx={{ minWidth: 140, flexShrink: 1 }}
+        sx={{ minWidth: 0, flexShrink: 1 }}
       />
 
       <TextField
