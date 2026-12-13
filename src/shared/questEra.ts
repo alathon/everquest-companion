@@ -7,19 +7,23 @@
 // `currentEra()` reaches Kunark and then in, with no second table to move; the tokens that name no
 // expansion (`FearHateRevamp`, `Epics`, `Unknown`) stay out on the register's word.
 //
+// A START ZONE OF A LATER EXPANSION is out too, whatever the banner (2026-12-12: Essence Lens Quest,
+// bannered Kunark, starts in Western Wastes, a Velious zone).
+//
 // ONE DIRECTION ONLY: a page with no banner, or an `in` one, is offered. Silence is not evidence
 // that a quest is out (166 of 900 catalog pages state no banner, most of them classic newbie
 // quests), and hiding them would cost the player real work the wiki merely forgot to label.
 
 import { eraViewOf, hiddenHere, questExpansions, type EraAsk, type EraView } from './eraView'
-import { currentEra, eraBadgeOverrides, questStartLeftOut, type Era } from './planner/era'
+import { currentEra, eraBadgeOverrides, questStartLeftOut, questStartsLater, type Era } from './planner/era'
 import type { QuestEntry } from './types'
 
 /** True when the quest page's banner places it outside `era` (default: what the server ships). */
 export function questOutOfEra(quest: Pick<QuestEntry, 'eraTag' | 'startZone'>, era: Era = currentEra()): boolean {
   // The banner at `era`, and side content the player unticked by the quest's start zone
-  // (`planner/era.ts questStartLeftOut`: Nektropos Castle's quests are bannered Classic).
-  return eraBadgeOverrides(quest.eraTag, era) || questStartLeftOut(quest)
+  // (`planner/era.ts questStartLeftOut`: Nektropos Castle's quests are bannered Classic), and a start
+  // zone of a later expansion whatever the banner says (`questStartsLater`, 2026-12-12).
+  return eraBadgeOverrides(quest.eraTag, era) || questStartLeftOut(quest) || questStartsLater(quest, era)
 }
 
 /** The quests a player on `era` can actually do — the catalog minus the out-of-era banners. */

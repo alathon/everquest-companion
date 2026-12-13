@@ -302,7 +302,7 @@ function eraCacheKey(subject: EraSubject): string {
     // count would let a zone-less subject read a zone-backed answer straight off the cache.
     (subject.zones ?? []).join(','),
     // The verdict too: a refetched row (a new era scope) can turn the same edge from out to in.
-    derived === undefined ? '' : `${derived.basis}:${derived.verdict}:${derived.target}`
+    derived === undefined ? '' : `${derived.basis}:${derived.verdict}:${derived.target}:${derived.overTag === true ? 'over' : ''}`
   ].join('\u0000')
 }
 
@@ -356,8 +356,13 @@ export function donorEra(subject: EraSubject): DonorEra {
   //     the witness and `Plane of Hate` is not.
   // The era stays `null` either way: the edge names an expansion often enough, but what we know is
   // whether the way you GET this thing is open, not which expansion the thing itself belongs to.
+  //   * an `overTag` edge (2026-12-12) outranks the page's own banner but never a drop zone: an item
+  //     only quests that start in a later expansion hand out (Essence Lens, Western Wastes) stays out
+  //     when a mis-tag says an earlier era.
   const derived = subject.eraDerived
-  const speaks = derived !== undefined && (derived.definitive === true || stated.verdict === 'unknown')
+  const speaks =
+    derived !== undefined &&
+    (derived.definitive === true || stated.verdict === 'unknown' || (derived.overTag === true && stated.by === 'tag'))
   const value: DonorEra = speaks ? { verdict: derived.verdict, era: null, by: 'derived' } : stated
   ERA_CACHE.set(id, value)
   return value

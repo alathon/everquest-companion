@@ -24,6 +24,7 @@ import { buildGearIndex } from '../src/main/planner/gearIndex'
 // The SHIPPED era join, reached the way the Gear tab reaches it.
 import { donorEra, eraChip, eraHides } from '../src/renderer/src/features/planner/plannerData'
 import { setExpansionPrefs as setKunarkScope } from '../src/shared/eraScope'
+import type { EraDerivation } from '../src/shared/planner/era'
 
 // KUNARK_UNTICKED_SCOPE: these era rules are asked with Kunark unticked in Preferences > Expansions, the
 // classic scope (the date flag came out on 2026-12-08, so the default is Kunark). The hooks make the unit
@@ -106,7 +107,10 @@ test("LIFE'S GUARD: the dropper edge overrules the zone, and the chip names the 
   assert.equal(eraHides(guard, false), false, 'and it must still be there with the filter off')
 })
 
-test('layer 3 is counted in the build census, and only its two definitive edges overrule a row', () => {
+/** A quest-reward-only row whose every rewarding quest starts later may carry one over its banner (2026-12-12). */
+const overTagQuest = (d: EraDerivation): boolean => d.overTag === true && d.basis === 'quest' && d.verdict === 'out-of-era'
+
+test('layer 3 is counted in the build census, and only its two definitive edges overrule a row (an overTag quest edge, a banner)', () => {
   // Re-measured 2026-08-13 after JOS-341: 2,532 rows carry a derivation (was 361). FLOORS.
   assert.ok(index.stats.eraDerivedRows >= 2000, `only ${String(index.stats.eraDerivedRows)} derived rows`)
   assert.equal(index.stats.eraDerivedRows, rows.filter((r) => r.eraDerived !== undefined).length)
@@ -124,7 +128,7 @@ test('layer 3 is counted in the build census, and only its two definitive edges 
       definitive++
       assert.ok(derived.basis === 'drop-mob' || derived.basis === 'component-zone', `${row.name} claims a definitive ${derived.basis} edge`)
     } else {
-      assert.equal(row.eraTag, undefined, `${row.name} carries BOTH a banner and a non-definitive derivation`)
+      assert.ok(overTagQuest(derived) || row.eraTag === undefined, `${row.name} carries BOTH a banner and a non-definitive derivation`)
     }
     assert.notEqual(eraChip(row)?.unknown, true, `${row.name} derived an edge and still reads era?`)
   }
