@@ -20,6 +20,8 @@
  *   9. Hit my targets (owner, 2026-12-12): the switch, the sets of targets, the line that says what is
  *      reached and short, "most possible" beside a target nothing reaches, a typed target; the switch
  *      and the targets survive a relaunch, and Best by tier brings the same picks back.
+ *  10. the Simulate upgrade control's Amplified box at +11 (owner's windows, 2026-12-12): off at first,
+ *      ticked the label and a slot's hover say amplified, and it is still ticked after a relaunch.
  *
  * Runs on the committed `Primitive_freeport-Inventory.txt` dump, as gear.e2e.mts does, for a pinned
  * WAR/MNK/SHM at +11.
@@ -200,6 +202,36 @@ async function stepAims(page: Page): Promise<string> {
   return summaryText(page)
 }
 
+const AMPLIFIED = '[data-testid="bis-amplified"] input, input[data-testid="bis-amplified"]'
+const UPGRADE_LABEL = '[data-testid="bis-upgrade-label"]'
+
+/** The slider's Amplified box at +11: ticking it reaches the label and a slot's hover (the numbers are unit-tested). */
+async function stepAmplified(page: Page): Promise<void> {
+  const box = page.locator(AMPLIFIED).first()
+  check('at +11 the slider has an Amplified box, off at first', await until(async () => (await countOf(page, AMPLIFIED)) === 1 && !(await box.isChecked()), 15_000))
+  await box.click()
+  check('ticked, the slider says amplified', await until(async () => ((await page.textContent(UPGRADE_LABEL)) ?? '').includes('amplified'), 10_000), (await page.textContent(UPGRADE_LABEL)) ?? '')
+  await page.locator(VIEW).evaluate((el) => el.scrollTo(0, 0))
+  await shoot(page, '7-amplified-slider')
+  const card = page.locator('[data-testid="bis-cell"][data-cell="CHEST"]')
+  await card.hover()
+  const said = await settle(
+    () => page.evaluate(() => document.querySelector('[data-testid="bis-compare"]')?.textContent ?? ''),
+    (t) => t.includes('Both at +11, amplified (the slider)'),
+    { timeoutMs: 10_000 }
+  )
+  check('a slot\'s hover says both are at +11, amplified', said.includes('Both at +11, amplified (the slider)'), said.slice(-160))
+  await shoot(page, '8-amplified-hover')
+  await page.mouse.move(5, 5)
+}
+
+async function stepAmplifiedKept(page: Page): Promise<void> {
+  const box = page.locator(AMPLIFIED).first()
+  check('after a relaunch the Amplified box is still ticked (eq.gear.upgrade)', await until(async () => (await countOf(page, AMPLIFIED)) === 1 && (await box.isChecked()), 15_000))
+  await box.click()
+  await until(async () => !((await page.textContent(UPGRADE_LABEL)) ?? '').includes('amplified'), 10_000)
+}
+
 async function stepAimsKept(page: Page, said: string): Promise<void> {
   check('after a relaunch the sheet still aims for the targets', await until(async () => (await summaryText(page)) === said, 20_000), `${said} / ${await summaryText(page)}`)
   await page.click('[data-testid="bis-mode-tier"]', { timeout: 15_000 })
@@ -255,9 +287,11 @@ async function main(): Promise<void> {
       await stepLooted(page, (...lines) => log.append(...lines))
       excluded = await stepExclude(page)
       aimed = await stepAims(page)
+      await stepAmplified(page)
     }
     const again = async (page: Page): Promise<void> => {
       check('after a relaunch the tab opens with the exclusion', await openTab(page))
+      await stepAmplifiedKept(page)
       await stepAimsKept(page, aimed)
       await stepPutBack(page, excluded)
       await stepRelaunch(page)

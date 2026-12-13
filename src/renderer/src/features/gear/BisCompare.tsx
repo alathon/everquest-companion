@@ -119,7 +119,8 @@ function plusNote(plus: number, worn: WornCell | undefined, amplified = false): 
 function ampNote(plus: number, worn: WornCell | undefined, amplified: boolean): string {
   if (plus <= ITEM_STATS_KNOWN_MAX_TIER || worn?.row === undefined) return ''
   if (worn.amplified === true) return '; yours is amplified, by the exaltation in its own Amplification slot'
-  return amplified ? '; yours has its Amplification slot empty, so it is not amplified' : ''
+  if (!amplified) return ''
+  return (worn.tier ?? 0) > ITEM_STATS_KNOWN_MAX_TIER ? '; yours has its Amplification slot empty, so it is not amplified' : '; yours is read un-amplified (no Amplification slot below +11)'
 }
 
 function wornName(worn: WornCell): string {
