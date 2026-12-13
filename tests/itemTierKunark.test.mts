@@ -10,6 +10,7 @@ import {
   ITEM_MERGE_MAX_TIER,
   ITEM_STATS_KNOWN_MAX_TIER,
   PLUS11_HOW_TO,
+  PLUS11_HOW_TO_FULL,
   PLUS11_STATS_NOTE,
   plus11StatsNote,
   RAID_ITEM_TIER_TEXT,
@@ -64,7 +65,8 @@ test('+10 to +11 is the raid item, never priced as 2^10 motes', () => {
   assert.equal(nextTierNeedsRaidItem(9, 11), false, '+9 to +10 is still merge exp')
   assert.equal(nextTierNeedsRaidItem(11, 11), false, '+11 is the cap')
   assert.equal(RAID_ITEM_TIER_TEXT, 'needs a Void Fragment of the Beyond (Kunark raids)', 'the owner holds one and crossed +11 with it (2026-12-08)')
-  assert.equal(PLUS11_HOW_TO, 'How to reach +11: merge it to +10, then Tier 11 needs a Void Fragment of the Beyond (Kunark raids)', 'only what the app states; no chat routes')
+  assert.equal(PLUS11_HOW_TO, 'To +11: +10 at 512/1024, then a Void Fragment of the Beyond', 'a few words on the line (owner, 2026-12-12)')
+  assert.match(PLUS11_HOW_TO_FULL, /512\/1024 at \+10 \(usually one Void-Touched Potential\).*Void Fragment of the Beyond.*at most 2 a week from Kunark raids/, 'the whole route on hover')
 })
 
 // Owner, 2026-11-29: "i have no idea what level 11 gear will be". Nothing is extrapolated from +1..+10: a +11
