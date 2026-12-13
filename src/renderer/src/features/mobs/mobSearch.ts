@@ -78,15 +78,17 @@ function haystacks(): string[][] {
  * An empty / whitespace-only query returns NO hits (not "everything"): the tab shows its browse
  * surfaces in that state, and returning the whole catalog would make the empty box the most
  * expensive keystroke of all.
+ *
+ * `keep` is asked of a MATCH only (the tab's Era menu), before the cap, so a mob it leaves out takes no place.
  */
-export function searchMobs(text: string, limit: number = DEFAULT_LIMIT): MobHit[] {
+export function searchMobs(text: string, limit: number = DEFAULT_LIMIT, keep: (m: MobEntry) => boolean = () => true): MobHit[] {
   const query = tokenize(text ?? '')
   if (query.length === 0) return []
   const hay = haystacks()
   const hits: MobHit[] = []
   for (let i = 0; i < MOB_CATALOG.length; i++) {
     const score = scoreQuery(query, hay[i])
-    if (score == null) continue
+    if (score == null || !keep(MOB_CATALOG[i])) continue
     hits.push({ entry: MOB_CATALOG[i], score })
   }
   hits.sort(

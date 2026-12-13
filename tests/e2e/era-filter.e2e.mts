@@ -17,6 +17,8 @@ import { shootWindow } from './windowShot.mjs'
 
 /** A `{{Kunark Era}}` page (tests/gearEraKunarkLift.test.mts). */
 const KUNARK_ITEM = 'Imbued Fighters Staff'
+/** Alone in its search: an Old Sebilis raid target. */
+const KUNARK_MOB = 'Hierophant Prime Grekal'
 const GEAR_ROW = '[data-testid="gear-row"]'
 const PREFS_CARD = '[data-testid="pref-expansions"]'
 
@@ -59,6 +61,29 @@ async function stepOtherTabs(p: Page): Promise<void> {
   }
 }
 
+async function stepMobs(app: ElectronApplication, p: Page): Promise<void> {
+  const row = '[data-testid="mobs-result-row"]'
+  await p.click('[data-testid="nav-mobs"]', { timeout: 30_000 })
+  if (!check('the Mobs tab has its Era chip', await appears(p, eraChip('mobs')))) return
+  await p.fill('[data-testid="mobs-search"]', KUNARK_MOB)
+  check('a Kunark mob is found', (await counts(p, row, (n) => n === 1)) === 1)
+  await openEraMenu(p, 'mobs')
+  await shootWindow(app, p, 'mobs-open')
+  await p.click(eraRow('mobs', 'kunark'))
+  check('unticking Kunark takes it off the search', (await counts(p, row, (n) => n === 0)) === 0)
+  await shootWindow(app, p, 'mobs-no-kunark')
+  await closeEraMenu(p, 'mobs')
+}
+
+async function stepRaidTargets(p: Page): Promise<void> {
+  const panel = '[data-testid="boss-era-panel"][data-era="kunark"]'
+  await p.click('[data-testid="nav-bosses"]', { timeout: 30_000 })
+  if (!check('Raid Targets has its Era chip', await appears(p, eraChip('bosses')))) return
+  check('and the Kunark panel, though the Mobs tab leaves Kunark out', (await counts(p, panel, (n) => n === 1)) === 1)
+  await setEraRow(p, 'bosses', 'kunark', false)
+  check('unticking Kunark takes its panel away', (await counts(p, panel, (n) => n === 0)) === 0)
+}
+
 async function stepRemembered(p: Page): Promise<void> {
   await p.reload()
   if (!(await openGear(p))) return
@@ -96,6 +121,8 @@ async function main(): Promise<void> {
     if (await openGear(page)) {
       await stepGear(app, page)
       await stepOtherTabs(page)
+      await stepMobs(app, page)
+      await stepRaidTargets(page)
       await stepRemembered(page)
       await stepPreferences(page)
     }

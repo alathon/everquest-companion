@@ -14,6 +14,7 @@ import { landedDrops, shownDrops, type ShownDrops } from './bossDrops'
 import { raidVoidlingFor } from './raidEras'
 import { bossFacts, type BossFacts, type BossIntel } from './raidIntel'
 import type { RaidIntel } from './useRaidIntel'
+import type { EraView } from '@shared/eraView'
 
 export interface BossView {
   raid: RaidIntel
@@ -42,6 +43,8 @@ export interface ReadingInputs {
   isWished: (item: string) => boolean
   spots: readonly VoidlingSpot[]
   met: number
+  /** the tab's Era menu (`lib/useEraFilter.ts`); absent is the current era */
+  era?: EraView
 }
 
 /** One boss's last answers (lib/kept.ts), each reused while what it says is unchanged. */
@@ -58,10 +61,10 @@ export type ReadingSlots = Map<string, Slots>
 const newSlots = (): Slots => ({ split: { last: null }, drops: { last: null }, facts: { last: null }, view: { last: null }, voidling: { last: null }, reading: { last: null } })
 const lines = (list: readonly string[]): string => list.join('\n')
 
-function viewOf(slots: Slots, target: RaidTarget, { raid, mine, isWished, met }: ReadingInputs & { raid: RaidIntel }): BossView {
+function viewOf(slots: Slots, target: RaidTarget, { raid, mine, isWished, met, era }: ReadingInputs & { raid: RaidIntel }): BossView {
   const intel = raid.of(target)
   const got = landedDrops(intel.page)
-  const split = kept(slots.split, [got, intel.drops, met], () => shownDrops(got, intel.drops))
+  const split = kept(slots.split, [got, intel.drops, met, era], () => shownDrops(got, intel.drops, era))
   const drops = kept(slots.drops, [lines(split.shown), lines(split.out)], () => split)
   const now = bossFacts(intel, drops.shown, { byItem: raid.byItem, classesOf: raid.classesOf, mine, isWished })
   const facts = kept(slots.facts, [lines(now.quests), lines(now.classQuests), lines(now.wished)], () => now)

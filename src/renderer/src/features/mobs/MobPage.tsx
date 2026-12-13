@@ -55,6 +55,7 @@ import { StatTile } from '../../lib/StatTile'
 import { dropZoneTarget } from '../gear/dropLinks'
 import { useMetVersion } from '../../lib/useMetInLog'
 import { outOfEraLabel } from './dropEra'
+import { useEraView } from '../../lib/useEraFilter'
 import { ItemDrillDown, type OpenItem } from './MobDropRow'
 // The two DROP BLOCKS and the derivation behind them, split out at the 400-line ceiling when the
 // era fold landed (JOS-377). `Quiet` comes with them: the honest-empty-state vocabulary belongs to
@@ -420,7 +421,8 @@ export function MobPage({
 
   // The era split reads the player's own log too (lib/useMetInLog): redraw when it meets more.
   useMetVersion()
-  const { wiki, outOfEra, lines, byKey, extra, listed } = dropSections(data)
+  const era = useEraView('mobs', false)
+  const { wiki, outOfEra, lines, byKey, extra, listed } = dropSections(data, era)
   const wikiDb = useWikiDrops(mob, data?.page, data?.zone, !loading)
   const quests = data?.quests ?? []
   const wikiUrl = wikiPageUrl(data?.page)

@@ -41,6 +41,8 @@ import type { ZoneShort } from '@shared/maps'
 import Confetti from '../../lib/Confetti'
 import { useFilterState, useHistoryState } from '../../lib/useViewHistory'
 import { ClearFilters } from '../../lib/ClearFilters'
+import { useEraView } from '../../lib/useEraFilter'
+import { EraFilterChip } from '../../components/EraFilterChip'
 
 /**
  * The two readings of the same roster (JOS-74). OVERALL is the default: it is the view this tab
@@ -247,6 +249,7 @@ function BossToolbar({
         sx={{ minWidth: 200 }}
       />
       <ClearFilters view="bosses" />
+      <EraFilterChip tab="bosses" later={false} />
       <FormControlLabel
         control={
           <Switch
@@ -396,7 +399,9 @@ export default function BossView({ onOpenMob, onOpenMapZone }: { onOpenMob: (t: 
   const { hidden, showHidden, setShowHidden, roster: visibleRoster } = useHiddenRoster(statuses)
   // An era step left out of Preferences > Expansions hides that era's panel and leaves the tally (owner, 2026-12-11).
   useMetVersion()
-  const eraPanels = erasInPlay(expansionInPlay)
+  // The toolbar's Era menu does the same for this tab alone (owner, 2026-12-12); a panel's fold stays its own.
+  const eraOff = useEraView('bosses', false).off
+  const eraPanels = erasInPlay(expansionInPlay).filter((e) => !eraOff.has(e))
   const roster = useMemo(() => visibleRoster.filter((s) => eraPanels.includes(targetEra(s.target))), [visibleRoster, eraPanels.join()]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // The week's clock, and it is the ONLY one on this view: the ladder, the chips, the tally and

@@ -8,6 +8,9 @@ import itemsJson from '../src/main/data/items.json'
 import type { ItemDbFile } from '../src/main/itemsDb'
 import { buildGearIndex } from '../src/main/planner/gearIndex'
 import { eraHides, eraUnconfirmed, leftOutHere, subjectExpansions } from '../src/renderer/src/features/planner/plannerData'
+import { splitDropsByEra } from '../src/renderer/src/features/mobs/dropEra'
+import { MOB_CATALOG, searchMobs } from '../src/renderer/src/features/mobs/mobSearch'
+import { rosterInZone } from '../src/renderer/src/features/mobs/mobZone'
 import { groupNeeds } from '../src/renderer/src/features/planner/plannerFarm'
 import { expansionCounts, setExpansionPrefs } from '../src/shared/eraScope'
 import { eraChoices, eraLimits, eraNames, eraSentence, eraView, hiddenHere, mobExpansions, mobHidden, newestMovable, parseEraOff, questExpansions, toggleEraOff, zoneHiddenHere } from '../src/shared/eraView'
@@ -120,6 +123,18 @@ test("the tab's untick hides what the app-wide untick hides, over every gear row
   // A Classic banner over Kunark drops: the page names its release, as the Loot tab's era chip reads it.
   const only = [...app].filter((k) => !tab.has(k))
   assert.ok(only.length <= 5, only.join(', '))
+})
+
+test('the Mobs tab: the roster and a search leave the release out, and a drop of it folds', () => {
+  assert.ok(rosterInZone('Old Sebilis', MOB_CATALOG).length > 0)
+  assert.equal(rosterInZone('Old Sebilis', MOB_CATALOG, NO_KUNARK).length, 0)
+  assert.ok(rosterInZone('Lower Guk', MOB_CATALOG, NO_KUNARK).length > 0)
+  const keep = (m: Parameters<typeof mobHidden>[0]): boolean => !mobHidden(m, eraView(true, ['kunark']))
+  assert.ok(searchMobs('trakanon').length > 0)
+  assert.equal(searchMobs('trakanon', 0, keep).some((h) => h.entry.name === 'Trakanon'), false)
+  const drop = { item: 'Zz Nobody Drops', eraTag: 'Kunark' }
+  assert.equal(splitDropsByEra([drop]).shown.length, 1)
+  assert.equal(splitDropsByEra([drop], NO_KUNARK).out.length, 1)
 })
 
 test('what the log looted stays, and a recommender still asks for a positive in era', () => {

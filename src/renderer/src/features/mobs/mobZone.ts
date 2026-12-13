@@ -63,7 +63,7 @@ import type { MobEntry } from '@shared/types'
 // test runner. Same constraint, same reasoning as mobSearch.ts:33. (`shared/zones` is pure — its
 // own only import is type-only — so nothing follows it into the test process.)
 import { zoneKey, zoneSpellingsFor } from '../../../../shared/zones'
-import { withoutOutOfEraMobs } from '../../../../shared/planner/era'
+import { mobHidden, type EraAsk } from '../../../../shared/eraView'
 
 /** The zone fold (rules 1-3 above), re-exported for the renderer callers that import it from here. */
 export { zoneKey }
@@ -172,9 +172,11 @@ function byLevelThenName(a: MobEntry, b: MobEntry): number {
  * banner, and never a mob the player's own log met). A revamp keeps the zone's name while replacing what lives in it, so the zone join
  * alone cannot tell the two bestiaries apart. A mob without the flag is kept, exactly as before.
  *
+ * `era`: the tab's Era choice, so a release it leaves out is off the roster too.
+ *
  * Both rosters that recommend — the Mobs tab's "In <zone>" and the map pane's rows and pins — read
  * this one. Search is a lookup and keeps every row (it chips them instead).
  */
-export function rosterInZone(zoneRaw: string, catalog: MobEntry[]): MobEntry[] {
-  return withoutOutOfEraMobs(mobsInZone(zoneRaw, catalog))
+export function rosterInZone(zoneRaw: string, catalog: MobEntry[], era: EraAsk = true): MobEntry[] {
+  return mobsInZone(zoneRaw, catalog, (m) => !mobHidden(m, era))
 }

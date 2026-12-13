@@ -69,6 +69,9 @@ import { rosterInZone } from './mobZone'
 import type { MobTarget } from './mobTarget'
 import { GameCommand } from '../../lib/GameCommand'
 import { ClearFilters } from '../../lib/ClearFilters'
+import { useEraView } from '../../lib/useEraFilter'
+import { EraFilterChip } from '../../components/EraFilterChip'
+import { mobHidden, zoneHiddenHere } from '@shared/eraView'
 
 /**
  * The kills module: per-mob WHOLESALE replace plus the shape guard (shared/kills.ts) — a delta
@@ -204,12 +207,15 @@ const MobResultRow = memo(function MobResultRow({
  */
 function ZoneRoster({
   zone,
+  leftOut,
   rows,
   kills,
   onOpen,
   met
 }: {
   zone: string
+  /** the Era menu leaves this zone's release out, which is why the roster is empty */
+  leftOut: boolean
   rows: MobEntry[]
   kills: KillMap
   onOpen: (t: MobTarget) => void
@@ -253,7 +259,7 @@ function ZoneRoster({
           variant="body2"
           sx={{ color: 'text.disabled', p: 1 }}
         >
-          The catalog lists no mobs for {zone}.
+          {leftOut ? `${zone} is hidden by the Era filter above.` : `The catalog lists no mobs for ${zone}.`}
         </Typography>
       )}
     </Paper>
@@ -424,7 +430,12 @@ export default function MobsView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [targetNonce])
 
-  const hits = useMemo(() => searchMobs(deferred), [deferred])
+  // The tab's Era menu. A search is a lookup, so it lists what is not out yet (chipped) and drops only
+  // the releases unticked here; the roster offers, so it asks the current era too.
+  const era = useEraView('mobs', true)
+  const offered = useEraView('mobs', false)
+  const hits = useMemo(() => searchMobs(deferred, undefined, (m) => !mobHidden(m, era)), [deferred, era])
+  const leftOut = useMemo(() => (hits.length > 0 || era.off.size === 0 ? 0 : searchMobs(deferred, 0).length), [hits, deferred, era])
   const searching = deferred.trim().length > 0
   // A filter over 7,866 rows — cheap (render-bound, AGENTS.md "Search"), but it only changes
   // when you zone, so memoize on the zone string.
@@ -433,8 +444,8 @@ export default function MobsView({
   const met = useMetVersion()
   const zoneRows = useMemo(() => {
     void met
-    return zone ? rosterInZone(zone, MOB_CATALOG) : []
-  }, [zone, met])
+    return zone ? rosterInZone(zone, MOB_CATALOG, offered) : []
+  }, [zone, met, offered])
 
   if (drill)
     return (
@@ -461,6 +472,7 @@ export default function MobsView({
           sx={{ maxWidth: 420, flexGrow: 1 }}
         />
         <ClearFilters view="mobs" />
+        <EraFilterChip tab="mobs" later laterByDefault />
       </Stack>
 
       {searching ? (
@@ -477,7 +489,7 @@ export default function MobsView({
             </>
           ) : (
             <Typography variant="body2" sx={{ color: 'text.disabled', p: 1 }}>
-              No mob in the catalog matches “{deferred.trim()}”.
+              {leftOut > 0 ? `${leftOut === 1 ? '1 mob matches' : `${String(leftOut)} mobs match`} “${deferred.trim()}”, hidden by the Era filter above.` : `No mob in the catalog matches “${deferred.trim()}”.`}
             </Typography>
           )}
         </Paper>
@@ -495,7 +507,7 @@ export default function MobsView({
         <>
           {zone ? (
             <>
-              <ZoneRoster zone={zone} rows={zoneRows} kills={kills} onOpen={openNative} met={met} />
+              <ZoneRoster zone={zone} leftOut={zoneHiddenHere(zone, offered)} rows={zoneRows} kills={kills} onOpen={openNative} met={met} />
               {zoneRows.length === 0 ? (
                 <Box sx={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
                   <RecentlyConsidered rows={considered} onOpen={openNative} />
