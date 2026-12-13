@@ -191,46 +191,51 @@ export default function BisTargets({ rows, plus, prefs, setPrefs, setup, statCap
   return (
     <Stack spacing={1}>
       {aiming ? <AimBar prefs={prefs} setPrefs={setPrefs} statCap={statCap.value} /> : <Toolbar prefs={prefs} setPrefs={setPrefs} setup={setup} statCap={statCap} />}
-      <Table size="small" data-testid="bis-totals" sx={{ maxWidth: 1080 }}>
-        <TableHead>
-          <TableRow>
-            <SortHeadCell col="stat" state={sort} testid="bis-totals-sort-stat">
-              Stat
-            </SortHeadCell>
-            <SortHeadCell col="tier" state={sort} testid="bis-totals-sort-tier">
-              Tier
-            </SortHeadCell>
-            <SortHeadCell col="worn" state={sort} align="right" testid="bis-totals-sort-worn">
-              {`Worn (+${String(plus)})`}
-            </SortHeadCell>
-            <SortHeadCell col="best" state={sort} align="right" testid="bis-totals-sort-best">
-              {`Best in slot (+${String(plus)})`}
-            </SortHeadCell>
-            <SortHeadCell col="outside" state={sort} align="right" testid="bis-totals-sort-outside">
-              {prefs.countBuffs ? 'Race, AAs, buffs' : 'Race, AAs'}
-            </SortHeadCell>
-            <SortHeadCell col="withBuffs" state={sort} align="right" testid="bis-totals-sort-with-buffs">
-              <span title={WITH_BUFFS_TITLE}>{prefs.countBuffs ? 'Best with buffs' : 'Best with race, AAs'}</span>
-            </SortHeadCell>
-            <SortHeadCell col="cap" state={sort} align="right" testid="bis-totals-sort-cap">
-              {targets ? 'Target' : 'Cap'}
-            </SortHeadCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {sorted.map((r) => (
-            <TableRow key={r.chip} hover>
-              <TableCell sx={{ fontWeight: 600 }}>{r.label}</TableCell>
-              <TableCell><TierBadge tier={r.tier} /></TableCell>
-              <TableCell align="right" sx={{ color: r.capValue === undefined ? 'text.secondary' : r.wornReached ? 'success.main' : 'warning.main' }}>{r.worn}</TableCell>
-              <BestCell row={r} />
-              <TableCell align="right" title={r.outsideWhy} data-testid={`bis-outside-${r.chip}`} sx={{ color: 'text.secondary' }}>{r.outside ?? ''}</TableCell>
-              <TableCell align="right" title={r.withBuffsWhy} data-testid={`bis-with-buffs-${r.chip}`} sx={{ fontWeight: 600, color: withBuffsColour(r) }}>{r.withBuffs}</TableCell>
-              <TableCell align="right">{aiming ? <AimCell row={r} onSet={onSet} /> : targets ? <TargetInput row={r} onSet={onSet} /> : <CapText row={r} />}</TableCell>
+      {/* ITS OWN SIDEWAYS SCROLL (owner, 2026-12-12, the whole Best in slot page shifted left at a wide window): in Hit
+          my targets the target inputs make the table wider than a 1000-1100 px window's view; it scrolls in this box,
+          never the page (WORKFLOW.md, "Tables fit their content, up to a max"). */}
+      <Box sx={{ overflowX: 'auto', maxWidth: '100%' }} data-testid="bis-totals-scroll">
+        <Table size="small" data-testid="bis-totals" sx={{ maxWidth: 1080 }}>
+          <TableHead>
+            <TableRow>
+              <SortHeadCell col="stat" state={sort} testid="bis-totals-sort-stat">
+                Stat
+              </SortHeadCell>
+              <SortHeadCell col="tier" state={sort} testid="bis-totals-sort-tier">
+                Tier
+              </SortHeadCell>
+              <SortHeadCell col="worn" state={sort} align="right" testid="bis-totals-sort-worn">
+                {`Worn (+${String(plus)})`}
+              </SortHeadCell>
+              <SortHeadCell col="best" state={sort} align="right" testid="bis-totals-sort-best">
+                {`Best in slot (+${String(plus)})`}
+              </SortHeadCell>
+              <SortHeadCell col="outside" state={sort} align="right" testid="bis-totals-sort-outside">
+                {prefs.countBuffs ? 'Race, AAs, buffs' : 'Race, AAs'}
+              </SortHeadCell>
+              <SortHeadCell col="withBuffs" state={sort} align="right" testid="bis-totals-sort-with-buffs">
+                <span title={WITH_BUFFS_TITLE}>{prefs.countBuffs ? 'Best with buffs' : 'Best with race, AAs'}</span>
+              </SortHeadCell>
+              <SortHeadCell col="cap" state={sort} align="right" testid="bis-totals-sort-cap">
+                {targets ? 'Target' : 'Cap'}
+              </SortHeadCell>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHead>
+          <TableBody>
+            {sorted.map((r) => (
+              <TableRow key={r.chip} hover>
+                <TableCell sx={{ fontWeight: 600 }}>{r.label}</TableCell>
+                <TableCell><TierBadge tier={r.tier} /></TableCell>
+                <TableCell align="right" sx={{ color: r.capValue === undefined ? 'text.secondary' : r.wornReached ? 'success.main' : 'warning.main' }}>{r.worn}</TableCell>
+                <BestCell row={r} />
+                <TableCell align="right" title={r.outsideWhy} data-testid={`bis-outside-${r.chip}`} sx={{ color: 'text.secondary' }}>{r.outside ?? ''}</TableCell>
+                <TableCell align="right" title={r.withBuffsWhy} data-testid={`bis-with-buffs-${r.chip}`} sx={{ fontWeight: 600, color: withBuffsColour(r) }}>{r.withBuffs}</TableCell>
+                <TableCell align="right">{aiming ? <AimCell row={r} onSet={onSet} /> : targets ? <TargetInput row={r} onSet={onSet} /> : <CapText row={r} />}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Box>
     </Stack>
   )
 }

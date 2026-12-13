@@ -268,6 +268,18 @@ where one exists.
     forces the grid to it (Ranged ratio in S so RANGE's rows carry ratio notes) and runs `expectNoBrokenWords`.
     A very long single word (a 17-letter "prestidigitator's") would widen the row rather than break: none is in a
     runner-up list the specs see.
+  - PACKED CARDS (owner, 2026-12-12: "some sort of stretch panel grid"): `SheetGrid` is `lib/MasonryGrid.tsx`, a CSS grid
+    with the old columns (`repeat(auto-fill, minmax(220px, 1fr))`) and 2 px rows; each card's wrapper gets an explicit
+    column and `row / span n` from `lib/masonry.ts` `placeMasonry`. Column = leftmost within 24 px (`SLACK`) of the
+    shortest, chosen from the CLOSED heights (the open card's last closed height), so opening a card moves nothing
+    sideways; rows come from the drawn heights. The DOM stays in slot order (Tab, specs). Measured in a layout effect
+    after each render plus a ResizeObserver on the grid and the cards; the column count is computed from the grid's
+    width (the computed `grid-template-columns` lists implicit tracks too, so it cannot be read back). A spec that
+    forces `gridTemplateColumns` on `bis-cells` (the 220 px narrowest card) still works: the count formula is the same.
+    Guard: `tests/e2e/pageGuards.mts` `expectPackedCards` (no card taller than its content, no hole above a card).
+  - NO SIDEWAYS SCROLL (owner's wide-window screenshot, 2026-12-12): `bis-view` scrolls both ways, so anything wider
+    than it shifts the whole page. The Hit my targets totals table was the one found (below ~1100 px with a set picked);
+    it scrolls in its own box (`bis-totals-scroll`). `pageGuards.mts` `expectNoSidewaysScroll` names what sticks out.
   - Excluded items (Malkil, 2026-12-12): `gear/excludedItems.ts`, `eq.gear.bisExcluded.byCharacter`, item keys per
     character + server; gated first in `bisAdmits` (`BisOptions.excluded`), so a held or worn copy does not bring one back.
     The store is the shared `lib/characterMarks.ts` (also the Factions don't-care marks): a new per-character set of

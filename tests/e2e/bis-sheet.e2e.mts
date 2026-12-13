@@ -24,6 +24,9 @@
  *      ticked the label and a slot's hover say amplified, and it is still ticked after a relaunch;
  *  11. no word on the sheet breaks across lines, with the RANGE card's Next best list open, at the window's width
  *      and at the narrowest card (owner, 2026-12-12).
+ *  12. the cards are packed (owner, 2026-12-12): at 1280 and 1000 px, closed and with HEAD open, no card is taller
+ *      than its content, none has a hole above it, and opening HEAD moves no other card to another column; the
+ *      page never scrolls sideways at 1000, 1280, 1600 and 1920 px.
  *
  * Runs on the committed `Primitive_freeport-Inventory.txt` dump, as gear.e2e.mts does, for a pinned
  * WAR/MNK/SHM at +11.
@@ -37,6 +40,7 @@ import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settl
 import { mainWindow, makeUserData, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture } from './logFixture.mjs'
 import { expectNoBrokenWords } from './layoutGuards.mjs'
+import { cardBoxes, expectNoSidewaysScroll, expectPackedCards } from './pageGuards.mjs'
 
 const NAV = '[data-testid="nav-gear"]'
 const TAB = '[data-testid="tab-bis"]'
@@ -178,6 +182,104 @@ async function stepNextBestWords(page: Page): Promise<void> {
     await page.click(`[data-testid="bis-menu-${lane}"]`, { timeout: 15_000 })
     await until(async () => (await countOf(page, `[data-testid="bis-lane-${lane}"] ${chip}`)) === 1, 10_000)
   }
+}
+
+/** The window's content to `width` x `height`, then a moment for the layout. */
+async function resize(page: Page, width: number, height = 900): Promise<void> {
+  if (APP === null) return
+  const win = await APP.browserWindow(page)
+  await win.evaluate((w, [wd, ht]) => w.setContentSize(wd, ht), [width, height] as const)
+  await page.waitForTimeout(600)
+}
+
+/** The upgrade control's +11 route line shows every word: not cut, not over its box. */
+async function expectRouteWhole(page: Page, prefix: string, label: string): Promise<void> {
+  const q = `[data-testid="${prefix}-upgrade-how-to-11"]`
+  const m = await page.evaluate((sel) => {
+    const el = document.querySelector<HTMLElement>(sel)
+    if (el === null) return null
+    return { over: el.scrollWidth - el.clientWidth, lines: Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)) }
+  }, q)
+  check(`[${label}] the +11 route line is not cut`, m !== null && m.over <= 1, m === null ? 'missing' : `${String(m.over)}px over, ${String(m.lines)} line(s)`)
+  await expectNoBrokenWords(page, q, `${label}, +11 route line`)
+}
+
+/**
+ * THE CARDS ARE PACKED (owner, 2026-12-12, an open card's row stretched tall and empty: "Each recommended item should
+ * sort automatically to the next row if needed, some sort of stretch panel grid or something"), and THE PAGE NEVER
+ * SCROLLS SIDEWAYS (owner's wide window, 2026-12-12, the page cut on its left).
+ */
+async function stepPacked(page: Page): Promise<void> {
+  if (APP === null) return
+  const win = await APP.browserWindow(page)
+  const [w0, h0] = await win.evaluate((w) => w.getContentSize())
+  const head = page.locator('[data-testid="bis-cell"][data-cell="HEAD"]')
+  for (const w of [1280, 1000]) {
+    await resize(page, w)
+    await page.mouse.move(5, 5)
+    await page.evaluate(() => document.querySelector('[data-testid="bis-cells"]')?.scrollIntoView({ block: 'start' }))
+    const shut = await expectPackedCards(page, VIEW, `Best in slot at ${String(w)} px, all closed`)
+    const cols = new Set(shut.map((b) => b.left)).size
+    check(`[${String(w)} px] the cards fill more than one column`, cols > 1, String(cols))
+    await shoot(page, `bismasonry-${String(w)}-closed`)
+    await head.click({ position: { x: 12, y: 8 } })
+    const open = await until(async () => (await countOf(page, '[data-testid="bis-cell"][data-cell="HEAD"] [data-testid="bis-next-row"]')) > 0, 15_000)
+    if (!check(`[${String(w)} px] a click opens HEAD's Next best list`, open)) continue
+    await page.mouse.move(5, 5)
+    const opened = await expectPackedCards(page, VIEW, `Best in slot at ${String(w)} px, HEAD open`)
+    const before = new Map(shut.map((b) => [b.key, b.left]))
+    const moved = opened.filter((b) => before.get(b.key) !== b.left).map((b) => b.key)
+    check(`[${String(w)} px] opening HEAD moves no card to another column`, moved.length === 0, moved.join(' '))
+    const headBox = opened.find((b) => b.key === 'HEAD')
+    const pushed = opened.filter((b) => b.key !== 'HEAD' && b.left !== headBox?.left && Math.abs(b.top - (shut.find((s) => s.key === b.key)?.top ?? b.top)) > 1).map((b) => b.key)
+    check(`[${String(w)} px] …and only HEAD's own column moves down`, pushed.length === 0, pushed.join(' '))
+    await shoot(page, `bismasonry-${String(w)}-head-open`)
+    await head.click({ position: { x: 12, y: 8 } })
+    await until(async () => (await countOf(page, '[data-testid="bis-next-row"]')) === 0, 10_000)
+    const back = await cardBoxes(page, VIEW, CELL)
+    const shifted = back.filter((b) => Math.abs(b.top - (shut.find((s) => s.key === b.key)?.top ?? b.top)) > 1 || before.get(b.key) !== b.left).map((b) => b.key)
+    check(`[${String(w)} px] closing HEAD puts every card back`, shifted.length === 0, shifted.join(' '))
+  }
+  for (const w of [1000, 1280, 1600, 1920]) {
+    await resize(page, w)
+    await page.evaluate((q) => document.querySelector(q)?.scrollTo({ top: 0 }), VIEW)
+    await expectNoSidewaysScroll(page, [VIEW], `Best in slot at ${String(w)} px`)
+    if (w === 1000 || w === 1920) await shoot(page, `bismasonry-page-${String(w)}`)
+    // …with the widest card open (RANGE's Next best rows carry notes) and in Hit my targets mode.
+    const range = page.locator('[data-testid="bis-cell"][data-cell="RANGE"]')
+    await range.scrollIntoViewIfNeeded()
+    await range.click({ position: { x: 12, y: 8 } })
+    await until(async () => (await countOf(page, '[data-testid="bis-next-row"]')) > 0, 10_000)
+    await page.mouse.move(5, 5)
+    await expectNoSidewaysScroll(page, [VIEW], `Best in slot at ${String(w)} px, RANGE open`)
+    await range.click({ position: { x: 12, y: 8 } })
+    await until(async () => (await countOf(page, '[data-testid="bis-next-row"]')) === 0, 10_000)
+    // Hit my targets with a set picked: the target inputs and their notes widen the totals table, which scrolls in
+    // its own box (it shifted the whole page at 1000-1100 px before).
+    await page.click('[data-testid="bis-mode-aims"]', { timeout: 15_000 })
+    await page.click('[data-testid="bis-aims-everything"]', { timeout: 15_000 })
+    await until(async () => (await countOf(page, '[data-testid^="bis-aim-note-"]')) > 0, 30_000)
+    await expectNoSidewaysScroll(page, [VIEW], `Best in slot at ${String(w)} px, Hit my targets`)
+    if (w === 1000) {
+      await page.locator('[data-testid="bis-totals"]').scrollIntoViewIfNeeded()
+      await shoot(page, 'bismasonry-page-1000-aims')
+    }
+    await page.click('[data-testid="bis-aims-clear"]', { timeout: 15_000 })
+    await page.click('[data-testid="bis-mode-tier"]', { timeout: 15_000 })
+    await page.waitForTimeout(500)
+  }
+  // THE +11 ROUTE WRAPS, NEVER CUT (owner, 2026-12-12, "…Void Fragment of the B…" in a narrow panel): at 1000 px here
+  // and on the Gear tab's toolbar.
+  await resize(page, 1000)
+  await expectRouteWhole(page, 'bis', 'Best in slot at 1000 px')
+  await page.click('[data-testid="tab-gear"]', { timeout: 15_000 })
+  if (await until(async () => (await countOf(page, '[data-testid="gear-upgrade-how-to-11"]')) === 1, 30_000)) {
+    await expectRouteWhole(page, 'gear', 'Gear at 1000 px')
+    await shoot(page, 'bismasonry-gear-1000')
+  }
+  await page.click(TAB, { timeout: 15_000 })
+  await until(async () => (await countOf(page, CELL)) === 23, 30_000)
+  await resize(page, w0, h0)
 }
 
 /** Loot the RANGE card's pick, then read its hover: the Diff column, and where you looted it. */
@@ -341,6 +443,7 @@ async function main(): Promise<void> {
       await stepFirstRun(page)
       await stepBuffs(page)
       await stepNextBestWords(page)
+      await stepPacked(page)
       await stepLooted(page, (...lines) => log.append(...lines))
       excluded = await stepExclude(page)
       aimed = await stepAims(page)
