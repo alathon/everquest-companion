@@ -13,7 +13,7 @@
 import { useState, type JSX } from 'react'
 import { Box, Chip, Divider, Link, Menu, Typography } from '@mui/material'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
-import { eraChoices, eraLimits, eraNames, eraSentence, newestMovable, type EraChoice } from '@shared/eraView'
+import { UNKNOWN_ERA, eraChoices, eraLimits, eraNames, eraSentence, newestMovable, type EraChoice } from '@shared/eraView'
 import { expansionName } from '@shared/expansions'
 import { eraBaseMoves, useEraOff, useEraView, type EraTab } from '../lib/useEraFilter'
 import { usePrefsLink } from '../lib/prefsLink'
@@ -82,7 +82,7 @@ export function EraFilterChip({ tab, later, onLater, laterByDefault = false }: E
         data-later={later ? 'true' : undefined}
         label={
           <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center' }}>
-            {`Era: ${limits ? eraNames(view) : 'all'}${later && !laterByDefault ? ' + not out yet' : ''}`}
+            {`Era: ${limits ? `${eraNames(view)}${view.off.has(UNKNOWN_ERA) ? ', known only' : ''}` : 'all'}${later && !laterByDefault ? ' + not out yet' : ''}`}
             <ArrowDropDownIcon sx={{ fontSize: 18, mr: -0.75 }} />
           </Box>
         }
@@ -110,6 +110,13 @@ export function EraFilterChip({ tab, later, onLater, laterByDefault = false }: E
             onClick={() => setTicked(x.id, !ticked)}
           />
         ))}
+        <PickerOption
+          testId={`${testId}-unknown`}
+          checked={!view.off.has(UNKNOWN_ERA)}
+          label="Unknown era"
+          note="What the app cannot place in an expansion"
+          onClick={() => setTicked(UNKNOWN_ERA, view.off.has(UNKNOWN_ERA))}
+        />
         {onLater !== undefined && <Divider />}
         {onLater !== undefined && <PickerOption testId={`${testId}-later`} checked={later} label="Also show what is not out yet" onClick={() => onLater(!later)} />}
         <Divider />

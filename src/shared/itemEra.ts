@@ -21,7 +21,7 @@
 import { ERA_ORDER, eraBadge, eraFromTag, eraRank, expansionOfEra, zoneExpansion, type Era } from './planner/era'
 import { zoneEntryFromCatalog } from './zones'
 import { EXPANSIONS, expansionById, type ExpansionId } from './expansions'
-import { hiddenHere, type EraView } from './eraView'
+import { UNKNOWN_ERA, hiddenHere, type EraView } from './eraView'
 
 export interface ItemEraSource {
   /** the zones the source names, as the catalog or the item page spells them */
@@ -122,6 +122,6 @@ export function releaseRowFilter(view: EraView, releasesOf: (item: string) => re
   return (item) => {
     const ids = releasesOf(item)
     if (ids === undefined) return false
-    return ids.length === 0 ? !view.off.has(base) : !hiddenHere(ids, view)
+    return ids.length === 0 ? !view.off.has(base) && !view.off.has(UNKNOWN_ERA) : !hiddenHere(ids, view)
   }
 }

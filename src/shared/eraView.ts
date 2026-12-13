@@ -11,7 +11,9 @@
 //     what the row belongs to, never whether it can be reached, so the log does not answer it: a Kunark
 //     zone the player has been in is still a Kunark zone. What the player holds is the caller's exemption.
 //
-// UNKNOWN STAYS: a row nothing places in a release is never hidden here (law 1).
+// UNKNOWN STAYS unless the player says otherwise: a row nothing places in a release is listed while the menu's
+// "Unknown era" box is ticked, the default (owner, 2026-12-12: "can we add a checkmark for unknown era and default
+// it to on?"). Unticked, it is one more word in `off`: `UNKNOWN_ERA`.
 //
 // Nothing is stored but the unticked ids (`parseEraOff`), so a release that opens later starts ticked.
 // Pure, relative imports: the node test runner loads it.
@@ -24,11 +26,17 @@ import { mobOutOfEra } from './mobEra'
 import { perObject } from './gapMemo'
 import type { MobEntry } from './mobTypes'
 
+/** The "Unknown era" box's word in a tab's choice: rows no release is known for. */
+export const UNKNOWN_ERA = 'unknown' as const
+
+/** What a tab can leave out: a release, or the rows of no known release. */
+export type EraOff = ExpansionId | typeof UNKNOWN_ERA
+
 export interface EraView {
   /** Also list what is not out yet (the tab's "Current era" switch, off). */
   readonly later: boolean
-  /** The releases in play this tab leaves out. */
-  readonly off: ReadonlySet<ExpansionId>
+  /** The releases in play this tab leaves out, and `UNKNOWN_ERA` when its rows of no known release go too. */
+  readonly off: ReadonlySet<EraOff>
 }
 
 /** What a filter takes: a tab's view, or a bare "Current era" switch (`true` = only what is in the game). */
@@ -37,12 +45,12 @@ export type EraAsk = boolean | EraView
 const VIEWS = new Map<string, EraView>()
 
 /** The view for these choices: one object per answer, so a memo or a cache may key on it. */
-export function eraView(later: boolean, off: Iterable<ExpansionId> = []): EraView {
+export function eraView(later: boolean, off: Iterable<EraOff> = []): EraView {
   const ids = new Set(off)
   const counts = EXPANSIONS.filter((x) => expansionCounts(x.id))
   const unticked = counts.filter((x) => ids.has(x.id)).map((x) => x.id)
   // Nothing left to list is no choice: every box reads ticked (one was turned off in Preferences since).
-  const kept = unticked.length === counts.length ? [] : unticked
+  const kept: EraOff[] = [...(unticked.length === counts.length ? [] : unticked), ...(ids.has(UNKNOWN_ERA) ? [UNKNOWN_ERA] : [])]
   const key = `${String(later)}|${kept.join(',')}`
   let view = VIEWS.get(key)
   if (view === undefined) VIEWS.set(key, (view = { later, off: new Set(kept) }))
@@ -75,16 +83,18 @@ export function eraViewOf(ask: EraAsk): EraView {
  * The stored unticked ids (`kunark,nektropos`); an unknown word is dropped. The base game only with `base`.
  * Where to level stored `["classic"]` from its own chips until 2026-12-12; its side content went with it.
  */
-export function parseEraOff(raw: string | null, base = false): ExpansionId[] {
+export function parseEraOff(raw: string | null, base = false): EraOff[] {
   const words = (raw ?? '').split(/[^a-z]+/)
   if (raw?.startsWith('[') === true && words.includes('classic')) words.push('nektropos')
-  return EXPANSIONS.filter((x) => words.includes(x.id) && (base || x.locked !== true)).map((x) => x.id)
+  const ids: EraOff[] = EXPANSIONS.filter((x) => words.includes(x.id) && (base || x.locked !== true)).map((x) => x.id)
+  return words.includes(UNKNOWN_ERA) ? [...ids, UNKNOWN_ERA] : ids
 }
 
 /** The stored value after one box moves; null when nothing is unticked. */
-export function toggleEraOff(off: readonly ExpansionId[], id: ExpansionId, on: boolean): string | null {
+export function toggleEraOff(off: readonly EraOff[], id: EraOff, on: boolean): string | null {
   const next = on ? off.filter((x) => x !== id) : [...off, id]
-  return next.length === 0 ? null : EXPANSIONS.filter((x) => next.includes(x.id)).map((x) => x.id).join(',')
+  const words: EraOff[] = [...EXPANSIONS.filter((x) => next.includes(x.id)).map((x) => x.id), ...(next.includes(UNKNOWN_ERA) ? [UNKNOWN_ERA] : [])]
+  return words.length === 0 ? null : words.join(',')
 }
 
 /** One row of the chip's menu. */
@@ -129,7 +139,7 @@ export function eraSentence(view: EraView): string {
 
 /** Does the tab list less than every release that has opened? */
 export function eraLimits(view: EraView): boolean {
-  return eraChoices(view, true).some((c) => !c.ticked)
+  return view.off.has(UNKNOWN_ERA) || eraChoices(view, true).some((c) => !c.ticked)
 }
 
 // ---- which releases a row belongs to, and whether the tab hides it ------------------------------
@@ -159,10 +169,12 @@ export const questExpansions: (quest: { readonly eraTag?: string; readonly start
 
 /**
  * DOES THIS TAB LEAVE THE ROW OUT: one of its releases is unticked here and none of the others is on
- * offer. An item a classic mob also drops stays with Kunark unticked; a row of no known release stays.
+ * offer. An item a classic mob also drops stays with Kunark unticked; a row of no known release stays
+ * unless "Unknown era" is unticked.
  */
 export function hiddenHere(releases: readonly ExpansionId[], view: EraView): boolean {
   if (view.off.size === 0) return false
+  if (releases.length === 0) return view.off.has(UNKNOWN_ERA)
   let out = false
   for (const id of releases) {
     if (view.off.has(id)) out = true
@@ -175,7 +187,7 @@ export function hiddenHere(releases: readonly ExpansionId[], view: EraView): boo
 export function zoneHiddenHere(zone: string, view: EraView): boolean {
   if (view.off.size === 0) return false
   const id = zoneExpansion(zone)
-  return id !== null && view.off.has(id)
+  return view.off.has(id ?? UNKNOWN_ERA)
 }
 
 /** The rows whose zone the tab lists. */
