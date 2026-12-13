@@ -112,6 +112,16 @@ export function eraFilterChoices(inPlay: (id: ExpansionId) => boolean): Era[] {
 }
 
 /**
+ * An item's releases off its list-row marks as `releaseRowFilter` reads them: undefined while the
+ * marks have not landed, none (the Unknown era) when the DB answered that it does not know the item
+ * (null), else the marks' own. Typed loosely so this module needs no renderer import.
+ */
+export function marksReleases(m: { releases?: readonly ExpansionId[] } | null | undefined): readonly ExpansionId[] | undefined {
+  if (m === undefined) return undefined
+  return m === null ? [] : (m.releases ?? [])
+}
+
+/**
  * The Loot tab's Era chip as a row predicate over the items' releases (`ItemMarks.releases`); undefined
  * while every box is ticked. Marks not yet landed are left out, as the old era select did. An item no
  * release names stays, except with the base game unticked: "only Kunark" is a question about Kunark items.

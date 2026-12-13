@@ -198,3 +198,23 @@ test('a probe waiting on a row batch that fails resolves empty, and does not han
   assert.deepEqual(await fetchItemMarks([name]), {})
   assert.equal(itemMarksOf(name), undefined)
 })
+
+test('the settled read tells an item the DB does not know from one still on its way (the Loot Era chip)', async () => {
+  const { itemMarksSettled } = await import('../src/renderer/src/lib/itemMarks.ts')
+  const { marksReleases, releaseRowFilter } = await import('../src/shared/itemEra.ts')
+  const { eraView } = await import('../src/shared/eraView.ts')
+  dbBridge()
+  const unknown = 'Settled Unknown Trinket'
+  assert.equal(itemMarksSettled(unknown), undefined, 'never asked: pending')
+  requestItemMarks(unknown)
+  assert.equal(itemMarksSettled(unknown), undefined, 'asked, not answered: still pending')
+  await fetchItemMarks([unknown, 'Bone Chips'])
+  assert.equal(itemMarksSettled(unknown), null, 'answered: the DB does not know it')
+  assert.ok(itemMarksSettled('Bone Chips'))
+  // Kunark unticked, Unknown era ticked: the unknown item stays, a pending one waits.
+  const inEra = releaseRowFilter(eraView(false, ['kunark']), (item) => marksReleases(itemMarksSettled(item)))!
+  assert.equal(inEra(unknown), true, 'settled unknown is the Unknown era, which is ticked')
+  assert.equal(inEra('Never Asked Thing'), false, 'pending stays out until it lands')
+  assert.deepEqual(marksReleases(null), [])
+  assert.equal(marksReleases(undefined), undefined)
+})
