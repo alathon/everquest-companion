@@ -73,6 +73,7 @@ import { useQuestPageLink } from './questPageLink'
 import { opensInQuestsTab } from '@shared/questCatalogUses'
 import { keyPiecesOf } from '@shared/zoneKeys'
 import { KeyPieceLines } from './KeyPieceLine'
+import { LootedByYou } from './lootedByYou'
 
 /** How many quest uses / recipes the card lists before collapsing to "+N more". */
 const MAX_LISTED = 4
@@ -409,6 +410,7 @@ function KnownItemCard({
           item comes from is the question the tab exists to answer, and the quest/recipe uses are
           the generic afterword. It never waits on the lookup — it is knowledge we already hold. */}
       {extra}
+      <LootedByYou item={name} />
       {data && <WhatItsFor data={data} depth={outcomeDepth} />}
       {data?.offline && (
         <Typography sx={{ color: EQ_ITEM_COLORS.label, fontSize: 10, mt: 0.4 }}>

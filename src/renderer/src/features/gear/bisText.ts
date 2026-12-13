@@ -1,14 +1,14 @@
 // gear/bisText.ts — WHAT THE BEST IN SLOT TAB SAYS: every word and number on it, pure, so the tests read
 // them without a window (plans/2026-11-24-bis-sheet.md "Version 2 design"; mockup v2 is the reference).
 
-import type { GearRow } from '../../../../shared/planner/gear'
+import { isGearStatKey, type GearRow, type GearStatKey } from '../../../../shared/planner/gear'
 import { chipGroup, chipLabel, isRatioChip, isSplitResist, activeChips, RANKED_TIERS, type TierChip, type TierSetup } from '../../../../shared/planner/tierChips'
 import type { Conversions, ItemBudget, TierModel, TierTerm } from '../../../../shared/planner/tierWeights'
 import { BENCHMARK_HIT, BONUS_FROM_LEVEL, HAND_MODIFIER, type OffHand, type WeaponSkillGap } from '../../../../shared/planner/meleeModel'
 import { planSlotLabel, type PlanSlotId } from '../../../../shared/planner/types'
 import type { CapRules } from '../../../../shared/planner/bisCaps'
 import type { OutsideStats } from '../../../../shared/planner/statOutside'
-import { isAttribute, type Attribute } from '../../../../shared/planner/statCaps'
+import { countedAmount, isAttribute, type Attribute, type StatCap } from '../../../../shared/planner/statCaps'
 import type { GearOwnershipMap } from './gearOwnership'
 
 /** The reference image's lane colours (sampled, plan "The images"); Off is the app's grey. */
@@ -309,8 +309,14 @@ export interface TotalsRow {
   tier: string
   best: string
   worn: string
-  /** the points that are not gear: race, classes, Innate Eminence, buffs. Attributes only */
-  outside?: number
+  /** the points that are not gear: the buffs', and on an attribute race, classes and Innate Eminence too */
+  outside?: string
+  /** the same as a number, for sorting and the cap */
+  outsideN?: number
+  /** Best in slot plus `outside`: "best with buffs" */
+  withBuffs: string
+  /** what of it counts, when it is past the cap: "569 counts, past 553 a point counts 20%" */
+  withBuffsWhy?: string
   /** where they come from, in words */
   outsideWhy?: string
   cap: string
@@ -321,6 +327,12 @@ export interface TotalsRow {
   capDefault?: number
   /** the worn total has reached the target */
   wornReached: boolean
+  /** best less worn, signed; `=` for none */
+  diff: string
+  /** who holds more; 'same' too when both are at the cap, where more is worth little */
+  ahead: 'best' | 'worn' | 'same'
+  /** how full the cap is with the best gear (and, on an attribute, all that is not gear), 0 to 1; absent with no cap */
+  fill?: number
 }
 
 function totalText(chip: TierChip, v: number | undefined): string {
@@ -329,15 +341,61 @@ function totalText(chip: TierChip, v: number | undefined): string {
   return chip === 'RESISTS' ? v.toFixed(1) : String(Math.round(v))
 }
 
+/** An attribute's cap as a rule for the whole character; the worn caps (End regen) are the gear's alone. */
+const ruleOf = (chip: TierChip, cap: number | undefined, over: number): StatCap | undefined => (cap === undefined || !isAttribute(chip) ? undefined : { value: cap, over })
+
+/** The change from worn to best. */
+function changeOf(chip: TierChip, best: number, worn: number, bothFull: boolean): Pick<TotalsRow, 'diff' | 'ahead'> {
+  const diff = chipDiffText(chip, best, worn)
+  return { diff, ahead: bothFull || diff === '=' ? 'same' : best > worn ? 'best' : 'worn' }
+}
+
+/** How full a cap is. */
+const fillOf = (total: number, cap: number | undefined): Pick<TotalsRow, 'fill'> => (cap === undefined || cap <= 0 ? {} : { fill: Math.min(1, total / cap) })
+
+/** A row's two buff columns: what is not gear, and the gear plus that. */
+function withBuffsOf(chip: TierChip, best: number | undefined, { n, why }: { n: number; why?: string }, rule: StatCap | undefined): Pick<TotalsRow, 'outside' | 'outsideN' | 'outsideWhy' | 'withBuffs' | 'withBuffsWhy'> {
+  const total = (best ?? 0) + n
+  return {
+    ...(n === 0 ? {} : { outside: `${n > 0 ? '+' : ''}${totalText(chip, n)}`, outsideN: n }),
+    outsideWhy: why,
+    withBuffs: best === undefined && n === 0 ? '-' : totalText(chip, total),
+    withBuffsWhy: overCapText(total, rule)
+  }
+}
+
 /** What the totals are held to: the default cap per chip, and the attribute points that are not gear. */
 export interface TotalsCaps {
   defaults?: Partial<Record<TierChip, number>>
   outside?: OutsideStats
+  /** what the counted buffs give, per chip (`loadoutTotals` of `OutsideStats.buffStats`) */
+  buffs?: Partial<Record<TierChip, number>>
+  /** what a point past a default cap is worth (the soft cap's fifth); 0 = nothing */
+  over?: number
 }
 
-/** The points beside the gear for one row, with their words; attributes only. */
-function besideGear(chip: TierChip, o: OutsideStats | undefined): Pick<TotalsRow, 'outside' | 'outsideWhy'> {
-  return o === undefined || !isAttribute(chip) ? {} : { outside: Math.round(o.total[chip] ?? 0), outsideWhy: outsideText(chip, o) }
+/** The item stats a board chip is made of: which buffs' names go with it. */
+function statsOfChip(chip: TierChip): readonly GearStatKey[] {
+  if (chip === 'HP') return ['HP', 'STA']
+  if (chip === 'MANA') return ['MP', 'WIS', 'INT']
+  if (chip === 'RESISTS') return ['SV_ALL', 'SV_FIRE', 'SV_COLD', 'SV_MAGIC', 'SV_DISEASE', 'SV_POISON']
+  return isGearStatKey(chip) ? [chip] : []
+}
+
+/** The points beside the gear for one row, with their words. */
+function besideGear(chip: TierChip, { outside, buffs }: Pick<TotalsCaps, 'outside' | 'buffs'>): { n: number; why?: string } {
+  if (outside === undefined) return { n: 0 }
+  if (isAttribute(chip)) return { n: Math.round(outside.total[chip] ?? 0), why: outsideText(chip, outside) }
+  const n = buffs?.[chip] ?? 0
+  const names = [...new Set(statsOfChip(chip).flatMap((k) => outside.from[k] ?? []))]
+  return n === 0 ? { n } : { n, why: `Buffs: ${names.join(', ')}.` }
+}
+
+/** Past a cap, how much of the whole total counts. */
+function overCapText(total: number, cap: StatCap | undefined): string | undefined {
+  if (cap === undefined || total <= cap.value) return undefined
+  const rate = cap.over > 0 ? `a point counts ${String(Math.round(cap.over * 100))}%` : 'a point counts nothing'
+  return `${String(Math.round(countedAmount(total, cap)))} counts: past ${String(cap.value)} ${rate}.`
 }
 
 /**
@@ -348,30 +406,33 @@ export function totalsRows(
   best: Partial<Record<TierChip, number>>,
   worn: Partial<Record<TierChip, number>>,
   setup: TierSetup,
-  { defaults = {}, outside }: TotalsCaps = {}
+  { defaults = {}, outside, buffs, over = 0 }: TotalsCaps = {}
 ): TotalsRow[] {
   const chips = activeChips(setup.split).filter(
-    (c) => !isRatioChip(c) && setup.board[c] !== 'Off' && (best[c] !== undefined || worn[c] !== undefined || setup.caps[c] !== undefined)
+    (c) => !isRatioChip(c) && setup.board[c] !== 'Off' && (best[c] !== undefined || worn[c] !== undefined || buffs?.[c] !== undefined || setup.caps[c] !== undefined)
   )
   const rank = (c: TierChip): number => RANKED_TIERS.indexOf(setup.board[c] as never)
   chips.sort((a, b) => rank(a) - rank(b))
   return chips.map((chip) => {
     const cap = setup.caps[chip] ?? defaults[chip]
-    const beside = besideGear(chip, outside)
-    const reaches = (gear: number | undefined): boolean => cap !== undefined && (gear ?? 0) + (beside.outside ?? 0) >= cap
+    const { n, why } = besideGear(chip, { outside, buffs })
+    const reaches = (gear: number | undefined): boolean => cap !== undefined && (gear ?? 0) + (isAttribute(chip) ? n : 0) >= cap
     const capped = reaches(best[chip])
+    const rule = ruleOf(chip, cap, cap === defaults[chip] ? over : 0)
     return {
       chip,
       label: chipLabel(chip),
       tier: setup.board[chip],
       best: totalText(chip, best[chip]),
       worn: totalText(chip, worn[chip]),
-      ...beside,
+      ...withBuffsOf(chip, best[chip], { n, why }, rule),
       cap: cap === undefined ? '' : `${String(cap)}${capped ? ' capped' : ''}`,
       capped,
       ...(setup.caps[chip] === undefined ? {} : { capValue: setup.caps[chip] }),
       ...(defaults[chip] === undefined ? {} : { capDefault: defaults[chip] }),
-      wornReached: reaches(worn[chip])
+      wornReached: reaches(worn[chip]),
+      ...changeOf(chip, best[chip] ?? 0, worn[chip] ?? 0, capped && reaches(worn[chip])),
+      ...fillOf((best[chip] ?? 0) + (isAttribute(chip) ? n : 0), cap)
     }
   })
 }

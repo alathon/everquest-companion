@@ -17,7 +17,6 @@
 import { type JSX, useState } from 'react'
 import { Box, Collapse, Stack, Typography } from '@mui/material'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import type { LootSnap } from '@shared/types'
 import { itemDisplayName } from '@shared/itemDisplayName'
 import { formatDate } from '../../lib/formatDate'
 // The app's Tooltip, never MUI's — the anchor has to wear the hand (lib/Tooltip.tsx).
@@ -25,9 +24,10 @@ import { Tooltip } from '../../lib/Tooltip'
 import { formatDropsPerKill } from '../../lib/formatRate'
 import { itemCountKey } from '../../lib/itemName'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
-import { useModule } from '../../lib/useModule'
+import { lootOf } from '../../lib/lootedByYou'
 import { getPoskyData } from '../../data'
 import { ItemDetailDialog } from '../loot/ItemDetailDialog'
+import { useLootHistory } from '../loot/useLootHistory'
 // The app's ONE era chip, drawn from the app's ONE era verdict (JOS-377) — a drop row asks the
 // same function the planner's donor rows and the gear browser's items ask, and asks it no
 // differently for being on a mob page.
@@ -266,18 +266,15 @@ export function ItemDrillDown({
   /** the dialog's route onward to the Loot tab (fork decision, kaltinril 2026-08-17) — see ItemDetailDialog */
   onOpenLoot?: (item: string) => void
 }): JSX.Element {
-  const history = useModule<LootSnap>('loot')
+  const history = useLootHistory()
   const key = itemCountKey(item)
-  const matches = family
-    ? (e: { item: string }): boolean => itemCountKey(e.item) === key
-    : (e: { item: string }): boolean => e.item.toLowerCase() === item.toLowerCase()
   return (
     <ItemDetailDialog
       open
       onClose={onClose}
       item={item}
       // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3: no served view source answers this yet, so the renderer still derives LootEvent. Becomes a view descriptor when the source lands.
-      events={(history ?? []).filter(matches)}
+      events={lootOf(history, item).filter((e) => family === true || e.item.toLowerCase() === item.toLowerCase())}
       stats={itemStats[key]}
       isQuestItem={questItemNames.has(key)}
       onOpenLoot={onOpenLoot}

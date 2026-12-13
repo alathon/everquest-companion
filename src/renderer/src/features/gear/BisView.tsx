@@ -265,7 +265,7 @@ function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, deity
     [scaled, setup, model, classes, deity, admit, owned, prefs.owned, excluded, hasteRoom, statCaps, outside]
   )
   const sheet = useMemo(() => alignPairsToWorn(built, (cell) => worn.cells.get(cell)?.row, model), [built, worn, model])
-  const totals = useMemo(() => totalsRows(sheet.totals, loadoutTotals(worn.rows, model, setup.split, itemHasteCap({ setup, hasteRoom })), setup, { defaults: defaultChipCaps(statCaps), outside }), [sheet, worn, model, setup, hasteRoom, statCaps, outside])
+  const totals = useMemo(() => totalsRows(sheet.totals, loadoutTotals(worn.rows, model, setup.split, itemHasteCap({ setup, hasteRoom })), setup, { defaults: defaultChipCaps(statCaps), outside, buffs: loadoutTotals([{ stats: outside.buffStats }], model, setup.split), over: statCaps.STR?.over }), [sheet, worn, model, setup, hasteRoom, statCaps, outside])
   return { setup, owned, collected, admit, worn, sheet, totals, hasteRoom, obtainNote: obtain.note, reach: obtain.reach }
 }
 

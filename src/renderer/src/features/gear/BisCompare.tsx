@@ -128,8 +128,8 @@ export default function BisCompare(props: BisCompareProps): JSX.Element {
   const m = compareModel(props)
   return (
     <Stack spacing={0.5} sx={{ p: 0.5, minWidth: 260, maxWidth: 380 }} data-testid="bis-compare">
-      {pick !== undefined && <CompareLine label={props.label ?? 'Best:'} name={pick.row.name} score={pick.score} />}
       <WornPart worn={worn} score={m.wornScore?.score} same={m.same} />
+      {pick !== undefined && <CompareLine label={props.label ?? 'Best:'} name={pick.row.name} score={pick.score} />}
       {m.rows.length > 0 && !m.same && <CompareTable rows={m.rows} head={(props.label ?? 'Best:').replace(/:$/, '')} />}
       {!m.same && m.hints.map((h) => (
         <Typography key={h} variant="caption" sx={{ color: 'text.secondary' }}>{h}</Typography>
@@ -137,7 +137,7 @@ export default function BisCompare(props: BisCompareProps): JSX.Element {
       {m.notes.map((n) => (
         <Typography key={n} variant="caption" sx={{ color: 'text.secondary' }}>{n}</Typography>
       ))}
-      {pick !== undefined && <SourceLine text={sourceText(pick.row)} />}
+      {pick !== undefined && <SourceLine text={sourceText(pick.row)} item={pick.row.name} />}
       {m.budget !== undefined && <Typography variant="caption" sx={{ color: TONE_COLOUR[m.budget.tone] }}>{m.budget.text}</Typography>}
       <Typography variant="caption" sx={{ color: 'text.disabled' }}>{plusNote(props.plus, worn)}</Typography>
     </Stack>
