@@ -59,6 +59,13 @@ export function NoteButton({ name, size, onOpen }: { name: string; size: number;
   )
 }
 
+/**
+ * The note grows from four lines to twelve and then scrolls, sized by the browser's own layout. MUI's
+ * self-sizing field measures itself in script each time it is drawn, and the panel draws one per hovered
+ * boss: every hover made the browser lay out the whole List, its columns included, once more (50-130 ms).
+ */
+const NOTE_SIZE = { fieldSizing: 'content', minHeight: '4lh', maxHeight: '12lh', overflowY: 'auto', resize: 'none' } as const
+
 /** The note editor: saves as you type (useRaidNotes), Clear, and the List popover's Done. */
 export function NoteEditor({ name, autoFocus, onDone }: { name: string; autoFocus?: boolean; onDone?: () => void }): JSX.Element {
   const note = useRaidNote(name)
@@ -67,8 +74,6 @@ export function NoteEditor({ name, autoFocus, onDone }: { name: string; autoFocu
     <Box data-testid="boss-note-editor" onClick={(e) => e.stopPropagation()}>
       <TextField
         multiline
-        minRows={4}
-        maxRows={12}
         fullWidth
         size="small"
         autoFocus={autoFocus}
@@ -80,8 +85,8 @@ export function NoteEditor({ name, autoFocus, onDone }: { name: string; autoFocu
           setRaidNote(name, e.target.value)
         }}
         onBlur={flushRaidNotes}
-        slotProps={{ htmlInput: { 'data-testid': 'boss-note-text', 'aria-label': `Your note on ${name}` } }}
-        sx={{ '& textarea': { fontSize: 13 } }}
+        slotProps={{ input: { inputComponent: 'textarea' }, htmlInput: { 'data-testid': 'boss-note-text', 'aria-label': `Your note on ${name}` } }}
+        sx={{ '& textarea': { fontSize: 13, ...NOTE_SIZE } }}
       />
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
         <Typography sx={{ flex: 1, fontSize: 11, color: 'text.disabled' }}>{typed || note.text !== '' ? 'Saved · shared by all your characters' : 'Saves as you type · shared by all your characters'}</Typography>
