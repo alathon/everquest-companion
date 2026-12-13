@@ -10,7 +10,7 @@ import type { CapRules } from '../../../../shared/planner/bisCaps'
 import type { OutsideStats } from '../../../../shared/planner/statOutside'
 import { aimLabel } from '../../../../shared/planner/aimStats'
 import { countedAmount, isAttribute, type Attribute, type StatCap } from '../../../../shared/planner/statCaps'
-import { ITEM_STATS_KNOWN_MAX_TIER } from '../../../../shared/itemStats'
+import { ITEM_MERGE_MAX_TIER } from '../../../../shared/itemStats'
 import type { GearOwnershipMap } from './gearOwnership'
 
 /** The reference image's lane colours (sampled, plan "The images"); Off is the app's grey. */
@@ -215,10 +215,10 @@ const isWornList = (w: WornTier | undefined | readonly (WornTier | undefined)[])
 
 /** At +11, whose Amplification Exaltation counts: the slider's box for the candidate, the dump for the worn copy. */
 function ampNote(plus: number, worn: WornTier, amplified: boolean): string {
-  if (plus <= ITEM_STATS_KNOWN_MAX_TIER) return ''
+  if (plus <= ITEM_MERGE_MAX_TIER) return ''
   if (worn.amplified === true) return '; yours is amplified, by the exaltation in its own Amplification slot'
   if (!amplified) return ''
-  return (worn.tier ?? 0) > ITEM_STATS_KNOWN_MAX_TIER ? '; yours has its Amplification slot empty, so it is not amplified' : '; yours is read un-amplified (no Amplification slot below +11)'
+  return (worn.tier ?? 0) > ITEM_MERGE_MAX_TIER ? '; yours has its Amplification slot empty, so it is not amplified' : '; yours is read un-amplified (no Amplification slot below +11)'
 }
 
 /** One line of the hover's compare: a stat, the best item's value, the worn item's, the change and who is ahead. */

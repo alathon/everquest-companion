@@ -262,6 +262,14 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
   exaltation), floor vs round (no fraction above .4 seen: 2.4, 3.2, 8.4), resists, regens, Haste, a stated SV Void.
   The dump's index is 11 (2026-12-12, two +11 items: `Primary-Slot11  Wu's Fist of
   Mastery (Exaltation)`, `Fingers-Slot11  Engineer's Ring (Exaltation)`; `inventorySlots.ts AMPLIFICATION_SOCKET_INDEX`).
+  **Every un-amplified +11 stat runs at level 11, built 2026-12-12** (owner, on "Some +11 stats shown at +10": "so if
+  known, fix it, and stop saying that +10 confusing right?", answered yes; branch `plus11-all-1212`). The stats once
+  held at +10 take their +1..+10 rule one step on: Backstab `base + floor(base x 11 / 20)` (Thornstinger 12 -> 18, the
+  number its amplified 20 stands on; Torturer's Signature 15: 22 at +10, 23 at +11), the regens, Haste and a stated
+  SV Void +1 a tier (Talisman of Kejaar Kerrath 2: 12 -> 13; Belt of the Destroyer Haste 41%: 51% -> 52%; Unbroken
+  Golem Core Void 38: 48 -> 49), Weight's curve at 1 - 0.09 x 11 = 0.01, ceiled to a tenth (10.0 and under 0.1;
+  A Weighted Axe 35.0: 3.5 -> 0.4). No +11 window shows a regen, Haste, a stated Void or a Weight over 5.0 yet: one
+  would confirm or correct them. The tier headline stays "+100% stats" (no tier bar on a +11 window).
 - **The regens qualify the synthetic SV Void** (2026-11-28, game window): Talisman of Kejaar
   Kerrath +10 states only HP/Mana/End Regen (2 -> 12, +1 a tier) and shows SV. Void 10. Bloodstar
   Pendant +8 at 43/256: AC 5 -> 13, attributes 9 -> 17, saves 5 -> 13, Void 8, every number as the

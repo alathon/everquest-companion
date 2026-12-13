@@ -99,8 +99,6 @@
 import { cloneElement, useState, type JSX, type MouseEvent, type ReactElement } from 'react'
 import { Box, Stack, Typography } from '@mui/material'
 import type { GearRow } from '@shared/planner/gear'
-import { PLUS11_SHORT_NOTE, plus11StatsNote, statsHeldAtKnownMax } from '@shared/itemStats'
-import { isAmplified } from '@shared/itemUpgrade'
 import { outputKind } from '@shared/outputs/kinds'
 import { LootedByYou } from '../../lib/lootedByYou'
 import { CARD_TIP_SX, Tooltip } from '../../lib/Tooltip'
@@ -210,11 +208,6 @@ export function GearCompare({ row, data }: { row: GearRow; data: GearCompareData
         <Typography variant="caption" sx={{ color: 'text.disabled' }} title={sliderTitle(data.state, choices)} data-testid="gear-compare-slider" data-simulated={full > 0 ? 'true' : undefined}>
           {sliderText(data.state)}
         </Typography>
-        {statsHeldAtKnownMax(full) && (
-          <Typography variant="caption" sx={{ color: 'text.disabled' }} title={plus11StatsNote(isAmplified(data.state))} data-testid="gear-compare-plus11">
-            {PLUS11_SHORT_NOTE}
-          </Typography>
-        )}
         {data.ready && data.hasDump && (
           <Typography variant="caption" sx={{ color: 'text.disabled' }} data-testid="gear-compare-freshness">
             {dumpFreshnessText(data.exportedAt)}

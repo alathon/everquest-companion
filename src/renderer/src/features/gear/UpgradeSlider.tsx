@@ -33,8 +33,8 @@
 import type { JSX } from 'react'
 import { Box, Checkbox, FormControlLabel, Slider, Stack, Typography } from '@mui/material'
 import { itemMaxTierNow } from '@shared/eraScope'
-import { AMPLIFIED_STATS_NOTE, ITEM_MERGE_MAX_TIER, PLUS11_HOW_TO, PLUS11_HOW_TO_FULL, PLUS11_SHORT_NOTE, plus11StatsNote, statsHeldAtKnownMax } from '@shared/itemStats'
-import { ITEM_UPGRADE_BASE, isAmplified, percentLabel, type ItemUpgradeState } from '@shared/itemUpgrade'
+import { AMPLIFIED_STATS_NOTE, ITEM_MERGE_MAX_TIER, PLUS11_HOW_TO, PLUS11_HOW_TO_FULL } from '@shared/itemStats'
+import { ITEM_UPGRADE_BASE, isAmplified, isPlus11, percentLabel, type ItemUpgradeState } from '@shared/itemUpgrade'
 
 /** The tier ticks — every whole level up to the day's cap (+10, +11 from Kunark), read at render. */
 function tierMarks(max: number): { value: number }[] {
@@ -67,7 +67,7 @@ export default function UpgradeSlider({ state, onChange, testId = 'gear', wrap =
   const max = fractionMax(state.full)
   const maxTier = itemMaxTierNow()
   const base = state.full === ITEM_UPGRADE_BASE.full && state.fraction === ITEM_UPGRADE_BASE.fraction
-  const plus11 = statsHeldAtKnownMax(state.full)
+  const plus11 = isPlus11(state)
   const amplified = isAmplified(state)
   return (
     <Stack
@@ -125,14 +125,6 @@ export default function UpgradeSlider({ state, onChange, testId = 'gear', wrap =
       {plus11 && (
         <Typography variant="caption" noWrap title={PLUS11_HOW_TO_FULL} data-testid={`${testId}-upgrade-how-to-11`} sx={{ color: 'primary.main', fontWeight: 600, minWidth: 0 }}>
           {PLUS11_HOW_TO}
-        </Typography>
-      )}
-
-      {/* +11 (Kunark): the +11 windows settle most stats (itemUpgrade.ts "+11"); the note names the ones still read at +10,
-          and what the Amplification adds when the box is ticked. */}
-      {plus11 && (
-        <Typography variant="caption" noWrap title={plus11StatsNote(amplified)} data-testid={`${testId}-upgrade-stats-note`} sx={{ color: 'text.secondary', minWidth: 0 }}>
-          {PLUS11_SHORT_NOTE}
         </Typography>
       )}
 

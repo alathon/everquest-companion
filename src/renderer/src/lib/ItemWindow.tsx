@@ -24,12 +24,9 @@ import {
   nextTierNeedsRaidItem,
   parseStatsBlock,
   statLabel,
-  statsHeldAtKnownMax,
   tierBonusPct,
   unlockedExaltationSlots,
   RAID_ITEM_TIER_TEXT,
-  plus11StatsNote,
-  PLUS11_SHORT_NOTE,
   type ItemStat,
   type ItemStatBlock
 } from '@shared/itemStats'
@@ -124,10 +121,10 @@ function Line({ children, color, compact }: { children: React.ReactNode; color?:
   )
 }
 
-/** One small line under the tier meter (the exp to the next tier, the raid item, the +11 notes). */
-function TierNote({ children, compact, testId, color, title }: { children: React.ReactNode; compact?: boolean; testId?: string; color?: string; title?: string }): JSX.Element {
+/** One small line under the tier meter (the exp to the next tier, the raid item, what an amplified +11 adds). */
+function TierNote({ children, compact, testId, color }: { children: React.ReactNode; compact?: boolean; testId?: string; color?: string }): JSX.Element {
   return (
-    <Typography title={title} sx={{ color: color ?? EQ_ITEM_COLORS.label, fontSize: compact ? 10 : 11, fontFamily: MONO, mt: 0.3, ...(title === undefined ? {} : { cursor: 'help' }) }} data-testid={testId}>
+    <Typography sx={{ color: color ?? EQ_ITEM_COLORS.label, fontSize: compact ? 10 : 11, fontFamily: MONO, mt: 0.3 }} data-testid={testId}>
       {children}
     </Typography>
   )
@@ -190,7 +187,6 @@ function TierBlock({
       </Box>
       {next !== null && <TierNote compact={compact}>{next} item exp merged reaches Tier {tier + 1}</TierNote>}
       {raid && <TierNote compact={compact} testId="item-tier-raid">Tier {tier + 1} {RAID_ITEM_TIER_TEXT}</TierNote>}
-      {statsHeldAtKnownMax(tier) && <TierNote compact={compact} testId="item-tier-stats-note" title={plus11StatsNote(amplified !== undefined)}>{PLUS11_SHORT_NOTE}</TierNote>}
       {amplified !== undefined && <TierNote compact={compact} testId="item-tier-amplified" color={EQ_ITEM_COLORS.amplified}>{amplified}</TierNote>}
       {!compact && (
         <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap', mt: 0.6 }}>

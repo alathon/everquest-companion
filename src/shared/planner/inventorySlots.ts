@@ -41,7 +41,7 @@ import {
 import type { EquipLocationToken } from '../outputs/inventory'
 import { ANY_CELLS, cellsForSlot, type EquipSlot, type PlanSlotId } from './types'
 import type { WornFocus } from '../wornFocus'
-import { ITEM_STATS_KNOWN_MAX_TIER } from '../itemStats'
+import { ITEM_MERGE_MAX_TIER } from '../itemStats'
 
 /**
  * The table. Keys are every member of `EQUIP_LOCATIONS`; a `null` value is a token that names no
@@ -266,7 +266,7 @@ export function equippedHosts(dump: InventoryDump): InventoryHost[] {
     const parsed = parseItemName(entry.name)
     const host: InventoryHost = { slot: cell, name: parsed.base }
     if (parsed.tier !== undefined) host.tier = parsed.tier
-    if ((parsed.tier ?? 0) > ITEM_STATS_KNOWN_MAX_TIER && typeof amplificationOf(entry) === 'string') host.amplified = true
+    if ((parsed.tier ?? 0) > ITEM_MERGE_MAX_TIER && typeof amplificationOf(entry) === 'string') host.amplified = true
     out.push(host)
   }
   return out

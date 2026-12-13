@@ -92,7 +92,7 @@ export function scaleGearStats(
   voidSynth = false,
   penaltiesGrow = false
 ): GearStats {
-  // Each rule takes a +11 apart itself (itemUpgrade.ts `isPlus11`): the settled stats move on, the rest read +10.
+  // A +11 runs every rule at level 11 (itemUpgrade.ts "ALL OF +11").
   const s = normalizeUpgradeState(state)
   const out: GearStats = {}
   // Iterated over the CLOSED key list rather than the object's own keys, so a scaled vector always

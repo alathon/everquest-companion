@@ -8,30 +8,27 @@ import { itemMaxTierNow } from '../src/shared/eraScope'
 import { delevel, statesAt } from '../src/shared/itemDelevel'
 import {
   ITEM_MERGE_MAX_TIER,
-  ITEM_STATS_KNOWN_MAX_TIER,
   PLUS11_HOW_TO,
   PLUS11_HOW_TO_FULL,
-  PLUS11_STATS_NOTE,
-  plus11StatsNote,
   RAID_ITEM_TIER_TEXT,
   expToNextTier,
   nextTierNeedsRaidItem,
   parseStatsBlock,
-  statsHeldAtKnownMax,
   tierBonusPct,
   unlockedExaltationSlots
 } from '../src/shared/itemStats'
 import {
   effectiveLevel,
+  isPlus11,
   itemUpgradeStateCount,
   normalizeUpgradeState,
   percentLabel,
+  scaleBackstab,
   scaleFlat,
   scalePrimary,
   scaleRange,
   scaleStatBlock,
   scaleWeight,
-  statsState,
   totalProgression,
   upgradeStateForTier,
   weaponAccuracy
@@ -69,48 +66,70 @@ test('+10 to +11 is the raid item, never priced as 2^10 motes', () => {
   assert.match(PLUS11_HOW_TO_FULL, /512\/1024 at \+10 \(usually one Void-Touched Potential\).*Void Fragment of the Beyond.*at most 2 a week from Kunark raids/, 'the whole route on hover')
 })
 
-// Owner, 2026-11-29: "i have no idea what level 11 gear will be". Nothing is extrapolated from +1..+10: a +11
-// moves only the stats the real +11 windows settle, at level 11 (itemUpgrade.ts "+11"; the windows themselves are
-// pinned in itemUpgradeKunarkWindows.test.mts and itemUpgradePlus11Windstriker.test.mts); every other figure is
-// held at +10's.
-test('stats at +11: the settled ones move on, the rest are held at +10; the tier itself stays +11', () => {
-  assert.equal(ITEM_STATS_KNOWN_MAX_TIER, 10)
+// Owner, 2026-11-29: "i have no idea what level 11 gear will be", so +11 stats were first held at +10. Five real +11
+// windows since read "+11 is the +10 rules run at level 11" for every stat they show (itemUpgrade.ts "+11"; pinned in
+// itemUpgradeKunarkWindows.test.mts, itemUpgradePlus11Windstriker.test.mts, itemUpgradeAmplified.test.mts), and on
+// 2026-12-12 the owner: "so if known, fix it, and stop saying that +10 confusing right?" (yes). Every rule runs at level 11.
+test('stats at +11: every rule runs at level 11; only the tier headline keeps +10\'s 100%', () => {
   assert.equal(tierBonusPct(10), 100)
   assert.equal(tierBonusPct(11), 100, "+11 shows +10's percent (a +11 window has no tier bar)")
-  assert.equal(statsHeldAtKnownMax(10), false)
-  assert.equal(statsHeldAtKnownMax(11), true)
-  assert.equal(PLUS11_STATS_NOTE, '+11 Backstab, regens, Haste, a stated SV Void and Weight over 5.0 not known yet, shown at +10; Amplification slot taken as empty')
-  // Amplified (the slider's box, or a worn item's filled slot) the note says what the exaltation adds instead.
-  assert.match(plus11StatsNote(true), /shown at \+10; Amplified: \+20% of the \+0 DMG, HP, AC, Mana, End, Backstab and attributes/)
-  assert.doesNotMatch(PLUS11_STATS_NOTE, /until Kunark/, 'a +11 reads only after launch, so the note never says "until Kunark"')
   const s10 = { full: 10, fraction: 0 }
   const s11 = { full: 11, fraction: 0 }
   assert.deepEqual(normalizeUpgradeState(s11), s11, 'the state is still +11')
-  assert.deepEqual(statsState(s11), s10, 'the unsettled maths reads +10')
-  assert.equal(effectiveLevel(s11), 10)
-  assert.equal(totalProgression(s11), totalProgression(s10))
-  assert.equal(percentLabel(s11), '+100%')
-  // Settled: a primary over ten and DMG at level 11, a primary of ten or less +11, Accuracy 27.5%, Range +110,
-  // Weight 0.1 from 5.0 or less (the un-amplified Windstriker +11, 2026-12-10).
+  assert.equal(isPlus11(s10), false)
+  assert.equal(isPlus11(s11), true)
+  assert.equal(effectiveLevel(s11), 11)
+  assert.equal(totalProgression(s11), 2048)
+  assert.equal(percentLabel(s11), '+100%', 'the headline, not the stats, stays at +10')
+  // A primary over ten and DMG at level 11, a primary of ten or less +11, Accuracy 27.5%, Range +110 (the windows).
   assert.equal(scalePrimary(30, s11), 63)
   assert.equal(scalePrimary(5, s11), 16)
   assert.equal(scalePrimary(-35, s11), 0, 'a penalty is gone at +10 already')
+  assert.equal(scalePrimary(-5, s11), 0, 'and never crosses zero')
   assert.equal(weaponAccuracy(s11), 27.5)
+  assert.equal(scaleRange(150, s11), 260)
+  // The once-held ones, one step on: a flat stat +11, Backstab at level 11, Weight's curve at 0.01 of the page.
+  assert.equal(scaleFlat(3, s11), 14)
+  assert.equal(scaleBackstab(12, s11), 18, "Thornstinger's un-amplified +11 Backstab (page 12 by the rogue default)")
   assert.equal(scaleWeight(4.0, s11), 0.1)
   assert.equal(scaleWeight(5.0, s11), 0.1)
-  assert.equal(scaleRange(150, s11), 260)
-  // Held at +10: a stated flat stat, a Weight over 5.0.
-  assert.equal(scaleFlat(3, s11), 13)
-  assert.equal(scaleWeight(8.0, s11), scaleWeight(8.0, s10), 'a Weight over 5.0 is not settled at +11')
-  assert.equal(scaleWeight(8.0, s11), 0.8)
+  assert.equal(scaleWeight(8.0, s10), 0.8)
+  assert.equal(scaleWeight(8.0, s11), 0.1)
+  assert.equal(scaleWeight(10.0, s11), 0.1)
+  assert.equal(scaleWeight(12.0, s11), 0.2)
   const block = parseStatsBlock('AC: 20 STR: +5 STA: +5<br>\nWT: 2.0')
   const w = scaleStatBlock(block, s11)
   assert.deepEqual([w.ac, w.weight, w.stats.map((x) => x.value), w.saves.map((x) => x.value)], [42, '0.1', ['+16', '+16'], ['+11']])
   const g = scaleGearStats({ AC: 30, STR: 5, HP_REGEN: 3 }, s11, true)
-  assert.deepEqual(g, { AC: 63, STR: 16, HP_REGEN: 13, SV_VOID: 11 }, 'BiS and the gear table read the same +11')
+  assert.deepEqual(g, { AC: 63, STR: 16, HP_REGEN: 14, SV_VOID: 11 }, 'BiS and the gear table read the same +11')
   const back = delevel('AC: 63<br>', 11)
   assert.match(back.block ?? '', /AC: 30/, 'a +11 window is worked back with the +11 rules')
-  assert.ok(back.notes.includes(PLUS11_STATS_NOTE))
+  assert.ok(!back.notes.some((n) => /\+10/.test(n)), 'and no note says a +11 stat is shown at +10')
+})
+
+// One real item each (items.json statsBlock, verbatim) for the stats once held at +10: +10 and +11 side by side.
+const valueOf = (b: ReturnType<typeof parseStatsBlock>, key: string): string | undefined =>
+  [...b.stats, ...b.saves].find((x) => x.key.toUpperCase() === key)?.value
+test('THE ONCE-HELD STATS AT +11, ON REAL ITEMS: BACKSTAB, A REGEN, HASTE, A STATED SV VOID, A WEIGHT OVER 5.0', () => {
+  const s10 = { full: 10, fraction: 0 }
+  const s11 = { full: 11, fraction: 0 }
+  // Torturer's Signature: Backstab 15, 22 at +10 (the owner's window, 2026-10-24); 15 + floor(165 / 20) at +11.
+  const torturer = parseStatsBlock('Lore Equipped, No Trade\n\nSlot: PRIMARY SECONDARY\n\nSkill: 1H Piercing Atk Delay: 22\n\nDMG: 10 BACKSTAB: 15\n\nSTR: +10 STA: +5 DEX: +10\n\nSV FIRE: +5 SV COLD: +5\n\nSize: MEDIUM WT: 2.5\n\nClass: WAR RNG BRD ROG\n\nRace: ALL')
+  assert.deepEqual([scaleStatBlock(torturer, s10).backstab, scaleStatBlock(torturer, s11).backstab], [22, 23])
+  // Talisman of Kejaar Kerrath: the three regens 2, 12 at +10 (the owner's window, 2026-11-28), 13 at +11.
+  const talisman = parseStatsBlock('Lore Equipped, No Trade\n\nSlot: NECK\n\nHP Regen: 2 Mana Regen: 2 End Regen: 2 \n\nWT: 0.1 Size: TINY\n\nClass: ALL\n\nRace: ALL')
+  const regens = (s: typeof s10): unknown[] => ['HP REGEN', 'MANA REGEN', 'END REGEN'].map((k) => valueOf(scaleStatBlock(talisman, s), k))
+  assert.deepEqual(regens(s10), ['12', '12', '12'])
+  assert.deepEqual(regens(s11), ['13', '13', '13'])
+  // Belt of the Destroyer: Haste +41%, +51% at +10, +52% at +11 (no cap stated anywhere).
+  const belt = parseStatsBlock('MAGIC ITEM LORE ITEM NO DROP\n\nSlot: WAIST\n\nAC: 25\n\nSTR: +10 WIS: +15 INT: +15 HP: +75\n\nSV FIRE: +15\n\nHaste: +41% \n\nWT: 0.5 Size: TINY\n\nClass: ALL\n\nRace: ALL')
+  assert.deepEqual([valueOf(scaleStatBlock(belt, s10), 'HASTE'), valueOf(scaleStatBlock(belt, s11), 'HASTE')], ['+51%', '+52%'])
+  // Unbroken Golem Core: a stated SV Void 38, +1 a tier (Blood's Unity's windows): 48 at +10, 49 at +11.
+  const core = parseStatsBlock('Lore Equipped, No Trade\n\nSlot: SECONDARY \n\nAC: 19\n\nSV MAGIC: +19 SV FIRE: +19 SV COLD: +19 SV DISEASE: +19 SV POISON: +19 SV VOID: +38\n\nSize: MEDIUM WT: 4.0\n\nClass: DRU SHM NEC WIZ MAG\n\nRace: ALL')
+  assert.deepEqual([valueOf(scaleStatBlock(core, s10), 'SV VOID'), valueOf(scaleStatBlock(core, s11), 'SV VOID')], ['+48', '+49'])
+  // A Weighted Axe: WT 35.0, 3.5 at +10 (1 - 0.9), 0.4 at +11 (0.35 ceiled; 1 - 0.99).
+  const axe = parseStatsBlock('MAGIC ITEM \n\nSlot: PRIMARY\n\nSkill: 2H Slashing Atk Delay: 50\n\nDMG: 30 \n\nWT: 35.0 Size: LARGE\n\nClass: WAR SHD BER\n\nRace: ALL')
+  assert.deepEqual([scaleStatBlock(axe, s10).weight, scaleStatBlock(axe, s11).weight], ['3.5', '0.4'])
 })
 
 test('the Kunark exaltation slot opens only at +11', () => {

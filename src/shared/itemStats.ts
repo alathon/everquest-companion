@@ -562,42 +562,11 @@ export function nextTierNeedsRaidItem(tier: number, max: number): boolean {
 }
 
 /**
- * The highest tier whose STATS are ALL known: +10. From Kunark an item can be +11 (the tier, the slider, the
- * meter and the +11 exaltation row all read 11). The +11 windows (2026-12-08, and the owner's un-amplified
- * Windstriker of 2026-12-10) settle DMG, a primary stat, the synthetic SV VOID, Accuracy, Range and a Weight of
- * 5.0 or less, all at level 11 (`itemUpgrade.ts`, "+11", `isPlus11`); every other figure (`+N% stats`,
- * Backstab, regens, Haste, a stated SV VOID, a heavier Weight) is held at +10's rather than extrapolated
- * (owner, 2026-11-29: "i have no idea what level 11 gear will be"). An Amplification Exaltation in the +11 slot is
- * counted where something says the slot is filled (itemUpgrade.ts "THE AMPLIFIED +11"): the slider's Amplified box,
- * or a worn item's dump row.
+ * What an amplified +11 reading says (itemUpgrade.ts "THE AMPLIFIED +11"): what the exaltation adds. What is still open
+ * (host or donor base, resists, regens, Haste) stays in that file's comments, off the screen (owner, 2026-12-12).
  */
-export const ITEM_STATS_KNOWN_MAX_TIER = 10
-
-/** What a +11 reading says beside its stat figures: which ones are still the +10 ones (`ITEM_STATS_KNOWN_MAX_TIER`),
- *  and that the Amplification slot is taken as empty. A +11 reads only from Rulers of Kunark, so the words never say
- *  "until Kunark" (was "unknown until Kunark"). */
-const PLUS11_HELD = '+11 Backstab, regens, Haste, a stated SV Void and Weight over 5.0 not known yet, shown at +10'
-export const PLUS11_STATS_NOTE = `${PLUS11_HELD}; Amplification slot taken as empty`
-
-/** What an amplified +11 reading says (itemUpgrade.ts "THE AMPLIFIED +11"): what the exaltation adds, and what is not known. */
 export const AMPLIFIED_STATS_NOTE =
-  'Amplified: +20% of the +0 DMG, HP, AC, Mana, End, Backstab and attributes (the yellow +N) and SV Void +2 from its Amplification Exaltation; its resists and regens not known'
-
-/** The +11 note for a +11 reading, amplified or not (one place picks the words: the slider, the item window, the hovers). */
-export function plus11StatsNote(amplified: boolean): string {
-  return amplified ? `${PLUS11_HELD}; ${AMPLIFIED_STATS_NOTE}` : PLUS11_STATS_NOTE
-}
-
-/**
- * The same, as a few words on screen; the full note is its hover (owner, 2026-12-12, on the item page's three
- * lines of it: "what is all this wall of nonsene text doing here?").
- */
-export const PLUS11_SHORT_NOTE = 'Some +11 stats shown at +10'
-
-/** Is this tier past the last one whose stats are all known (so some of its stat figures are the +10 ones)? */
-export function statsHeldAtKnownMax(tier: number): boolean {
-  return tier > ITEM_STATS_KNOWN_MAX_TIER
-}
+  'Amplified: +20% of the +0 DMG, HP, AC, Mana, End, Backstab and attributes (the yellow +N) and SV Void +2 from its Amplification Exaltation'
 
 /**
  * The window's HEADLINE LABEL at a tier ("+30% stats"): 10% per tier, and nothing more.
@@ -605,10 +574,10 @@ export function statsHeldAtKnownMax(tier: number): boolean {
  * It is NOT the arithmetic any individual stat goes through — that is `itemUpgrade.ts`,
  * the exact port of the wiki's own ItemLevelSlider calculator, where each stat class has
  * its own branch and rounding (JOS-281). Never multiply a stat by this number. Held at +10's 100%
- * past +10 (`ITEM_STATS_KNOWN_MAX_TIER`): a +11 window shows no tier bar or percent.
+ * past the merge cap (`ITEM_MERGE_MAX_TIER`): a +11 window shows no tier bar or percent (its stats run at level 11).
  */
 export function tierBonusPct(tier: number): number {
-  return Math.max(0, Math.min(ITEM_STATS_KNOWN_MAX_TIER, tier)) * 10
+  return Math.max(0, Math.min(ITEM_MERGE_MAX_TIER, tier)) * 10
 }
 
 export interface ExaltationSlotType {
