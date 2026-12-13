@@ -280,6 +280,16 @@ where one exists.
   - NO SIDEWAYS SCROLL (owner's wide-window screenshot, 2026-12-12): `bis-view` scrolls both ways, so anything wider
     than it shifts the whole page. The Hit my targets totals table was the one found (below ~1100 px with a set picked);
     it scrolls in its own box (`bis-totals-scroll`). `pageGuards.mts` `expectNoSidewaysScroll` names what sticks out.
+    2026-12-13, the owner's 1774 px picture of 0.1.73+ ("ER" of BEST BY TIER cut on the left) on his own exports
+    (`tests/e2e/bisPageProbe.mts`, a diagnostic: every box that scrolls sideways, the toolbar's edges, every card open,
+    the totals, the Target column, Hit my targets, a shrink from 2560 px): nothing scrolls at 1280 to 2559 px on
+    0.1.72, 0.1.73 or the trunk, and no card's + / Exclude button or Next best row reaches past its card. The picture is
+    a crop of a ~2110-2140 px window: six 222 px card columns and the toolbar's first row ending at Spell haste are
+    what the app draws there, unscrolled (his 2026-12-12 full-screen shot had the window's right side off the
+    screen). Ask for the whole window, sidebar and a sideways scrollbar visible, before hunting this again. The
+    bis-sheet spec checks 2110 px and a shrink from 2560 px with HEAD open. The masonry count (`masonryColumns`,
+    +0.5 px) can be one more than CSS's auto-fill within half a pixel of a boundary; the extra track is then implicit
+    and takes the leftover space (measured: 219.6 px), so nothing overflows.
   - Excluded items (Malkil, 2026-12-12): `gear/excludedItems.ts`, `eq.gear.bisExcluded.byCharacter`, item keys per
     character + server; gated first in `bisAdmits` (`BisOptions.excluded`), so a held or worn copy does not bring one back.
     The store is the shared `lib/characterMarks.ts` (also the Factions don't-care marks): a new per-character set of
