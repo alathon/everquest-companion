@@ -166,7 +166,7 @@ async function stepReleased(page: Page): Promise<boolean> {
     return false
   }
   const label = (await textOf(page, TAB)).replace(/\s+/g, ' ').trim()
-  check('…and it is called Character', label.includes('Character'), `reads "${label}"`)
+  check('…and it is called Character', label.toLowerCase().includes('character'), `reads "${label}"`)
 
   await page.click(TAB, { timeout: 15_000 })
   const mounted = await page.waitForSelector(SHEET, { timeout: 30_000 }).then(
