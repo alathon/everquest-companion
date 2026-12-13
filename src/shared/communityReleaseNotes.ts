@@ -28,6 +28,113 @@ export interface CommunityRelease {
 
 export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
   {
+    "version": "0.1.74",
+    "date": "2026-12-13",
+    "title": "Best in slot layout fixes, raid targets, combat fixes, a bug sweep",
+    "intro": "0.1.73 was pulled back as Latest after a layout bug. Everything in its notes is in this build too, with these changes on top.",
+    "groups": [
+      {
+        "heading": "Best in slot",
+        "items": [
+          {
+            "text": "Item names no longer break letter by letter in narrow cards; names wrap only at spaces."
+          },
+          {
+            "text": "Cards sit in aligned rows again, wide enough for their names and buttons. Opening a card's Next best list moves only the cards below it in its own column."
+          },
+          {
+            "text": "The +11 line wraps instead of being cut, and \"weapon ratio is your top-tier stat\" replaces \"is in S\"."
+          },
+          {
+            "text": "Hit my targets: joining the resists keeps your split targets. The Pet Den follows the Amplified box."
+          }
+        ]
+      },
+      {
+        "heading": "Raid Targets",
+        "items": [
+          {
+            "text": "Each classic boss sits under its own zone (no more \"Open World\"). Nagafen's Lair gets its three minis: King Tranix, Warlord Skarlon and Magus Rokyl."
+          },
+          {
+            "text": "Drolvarg Looters (Veeshan's Peak) is credited when its five-drolvarg pack dies."
+          },
+          {
+            "text": "Venril Sathir counts only from Veeshan's Peak, not the Karnor's Castle quest mob."
+          },
+          {
+            "text": "Cards keep their icons inside the frame; \"not defeated\" shows once."
+          }
+        ]
+      },
+      {
+        "heading": "Combat",
+        "items": [
+          {
+            "text": "After a loadout swap, your kicks and strikes no longer keep the old monk special's name (Flying Kick, Round Kick, Tail Rake) once a /who shows no monk."
+          },
+          {
+            "text": "\"(Riposte Strikethrough)\" on your hit is your swing striking through the mob's riposte, not a riposte: riposte counts drop to the real number and those swings count in rounds again."
+          },
+          {
+            "text": "Pets named after their owner (Name`s warder) are credited to that owner, group mate or stranger."
+          },
+          {
+            "text": "Other players' interrupted or fizzled casts are read, so a failed pet summon or charm no longer counts as cast."
+          },
+          {
+            "text": "Critical Mend (\"You magically mend your wounds\") is read; \"healed over time\" lines no longer make a nonsense healer; \"Double Bow Shot\" is one tag."
+          }
+        ]
+      },
+      {
+        "heading": "Look and feel",
+        "items": [
+          {
+            "text": "Tables size their columns to their contents up to a maximum and scroll sideways inside their own box instead of cutting text (Gear, Loot, Alt. Adv., Wiki Gaps, Void motes, Pet Den, Maps, Raid Targets list)."
+          },
+          {
+            "text": "One tab style and one toolbar size across the app; Chat's side panel becomes a drawer on narrow windows; empty screens say what to do."
+          },
+          {
+            "text": "Overlays use the app's font; the \"wiki data from\" date is your local day; Bazaar says WTS = offered, WTB = wanted."
+          }
+        ]
+      },
+      {
+        "heading": "Also",
+        "items": [
+          {
+            "text": "Loot's Era chip keeps looted items the wiki doesn't know under Unknown era; Loot and Gear agree on every item's expansion."
+          },
+          {
+            "text": "Pet buff timers: a fizzled or interrupted summon, or a re-summoned warder, no longer moves buffs to the wrong pet."
+          },
+          {
+            "text": "Working an amplified +11 item window back to +0 gives the right numbers."
+          },
+          {
+            "text": "Wiki data refreshed (20 pages)."
+          }
+        ]
+      },
+      {
+        "heading": "Known issues",
+        "items": [
+          {
+            "text": "Classic raid voidlings have no /loc yet."
+          },
+          {
+            "text": "Veeshan's Peak boss portraits are missing."
+          },
+          {
+            "text": "+11 Haste, regens, a stated SV Void and heavy weights follow the same rule but have not been checked against a game window yet."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.1.73",
     "date": "2026-12-12",
     "title": "Best in slot stat caps and buffs, +11 Amplification, Era chip everywhere",
