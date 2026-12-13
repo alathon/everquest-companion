@@ -61,7 +61,7 @@ function rowFaults(boxes: readonly CardBox[], cols: number, at: number): RowFaul
     for (const x of shut) if (Math.abs(x.b.height - height) > 1) out.tall.push(`${x.b.key} ${(x.b.height - height).toFixed(1)}px`)
     if (shut.length > 0 && row.some((x) => x.i === at)) out.hang = boxes[at].height - height
     // A row of only pushed cards (the last, short row) has no level of its own to measure from: the spec compares those with the closed grid.
-    if (still.length > 0) for (const x of row) if (down(x.i)) out.pushed.push(x.b.top - top)
+    if (still.length > 0) out.pushed.push(...row.filter((x) => down(x.i)).map((x) => x.b.top - top))
   }
   return out
 }
