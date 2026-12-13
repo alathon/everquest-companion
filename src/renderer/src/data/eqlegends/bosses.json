@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-11T05:04:31.178Z",
+  "scrapedAt": "2026-12-13T02:23:02.686Z",
   "targets": [
     {
       "name": "Lord Nagafen",
@@ -420,6 +420,79 @@
         "Overking Bathezid"
       ],
       "zone": "Chardok",
+      "era": "kunark"
+    },
+    {
+      "name": "Prince Selrach Di`Zok",
+      "category": "Chardok",
+      "match": [
+        "Prince Selrach Di`Zok"
+      ],
+      "zone": "Chardok",
+      "era": "kunark"
+    },
+    {
+      "name": "Commander Grimsnarl",
+      "category": "Veeshan's Peak",
+      "match": [
+        "Commander Grimsnarl"
+      ],
+      "zone": "Veeshan's Peak",
+      "era": "kunark"
+    },
+    {
+      "name": "Venril`s Left Hand",
+      "category": "Veeshan's Peak",
+      "match": [
+        "Venril`s Left Hand"
+      ],
+      "zone": "Veeshan's Peak",
+      "era": "kunark"
+    },
+    {
+      "name": "Venril Sathir",
+      "category": "Veeshan's Peak",
+      "match": [
+        "Venril Sathir"
+      ],
+      "zone": "Veeshan's Peak",
+      "era": "kunark",
+      "level": "65"
+    },
+    {
+      "name": "Nexona",
+      "category": "Veeshan's Peak",
+      "match": [
+        "Nexona"
+      ],
+      "zone": "Veeshan's Peak",
+      "era": "kunark"
+    },
+    {
+      "name": "Hoshkar",
+      "category": "Veeshan's Peak",
+      "match": [
+        "Hoshkar"
+      ],
+      "zone": "Veeshan's Peak",
+      "era": "kunark"
+    },
+    {
+      "name": "Phara Dar",
+      "category": "Veeshan's Peak",
+      "match": [
+        "Phara Dar"
+      ],
+      "zone": "Veeshan's Peak",
+      "era": "kunark"
+    },
+    {
+      "name": "Drolvarg Looters",
+      "category": "Veeshan's Peak",
+      "match": [
+        "Drolvarg Looters"
+      ],
+      "zone": "Veeshan's Peak",
       "era": "kunark"
     }
   ]

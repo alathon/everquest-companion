@@ -5,6 +5,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import type { BossData } from '../src/shared/types.ts'
+import { bossIntel } from '../src/renderer/src/features/bosses/raidIntel.ts'
 import {
   CATEGORY_ORDER,
   ERA_LABEL,
@@ -20,8 +21,28 @@ import {
 const data = JSON.parse(readFileSync(new URL('../src/renderer/src/data/eqlegends/bosses.json', import.meta.url), 'utf8')) as BossData
 const kunark = data.targets.filter((t) => targetEra(t) === 'kunark')
 
-test('the Kunark roster holds exactly the log-proven targets', () => {
-  assert.deepEqual(kunark.map((t) => t.name).sort(), ['Drusella Sathir', 'Faydedar', 'Gorenaire', 'Overking Bathezid', 'Queen Velazul Di`Zok', 'Severilous', 'Talendor', 'Trakanon'])
+// The game's own list, from the owner's achievements export of 2026-12-12 ("Rulers of Kunark: Raids"), names as it writes them.
+const GAME_LIST = ['Overking Bathezid', 'Queen Velazu Di`Zok', 'Prince Selrach Di`Zok', 'Drusella Sathir', 'Trakanon', 'Gorenaire', 'Severilous', 'Talendor', 'Faydedar', 'Hoshkar', 'Nexona', 'Phara Dar', 'Commander Grimsnarl', "Venril's Left Hand", 'Venril Sathir', 'Drolvarg Looters']
+
+test("the Kunark roster is the game's own raid list, both ways (2026-12-12)", () => {
+  // the export drops an l from the queen and writes an apostrophe where the log has a backtick
+  const fold = (n: string): string => n.toLowerCase().replaceAll("'", '`').replace('velazu ', 'velazul ')
+  assert.deepEqual(kunark.map((t) => fold(t.name)).sort(), GAME_LIST.map(fold).sort())
+})
+
+test("Veeshan's Peak: its own section, no voidling, Venril Sathir at the level the log cons him", () => {
+  const vp = kunark.filter((t) => t.category === "Veeshan's Peak")
+  assert.equal(vp.length, 7)
+  assert.ok(vp.every((t) => t.zone === "Veeshan's Peak" && t.voidling === undefined))
+  const vs = vp.find((t) => t.name === 'Venril Sathir')!
+  const page = { page: 'Venril Sathir', name: 'Venril Sathir', level: '55', drops: ['Blood Ember Greaves'] }
+  assert.deepEqual([bossIntel(vs, [page]).level, bossIntel(vs, [page]).drops], ['65', ['Blood Ember Greaves']])
+  assert.equal(bossIntel({ name: vs.name, match: vs.match }, [page]).level, '55', 'no stated level: the page says')
+})
+
+test('the Kunark roster keeps the log-proven targets it had', () => {
+  const had = ['Drusella Sathir', 'Faydedar', 'Gorenaire', 'Overking Bathezid', 'Queen Velazul Di`Zok', 'Severilous', 'Talendor', 'Trakanon']
+  assert.ok(had.every((n) => kunark.some((t) => t.name === n)))
 })
 
 test('Classic keeps its 32 targets and none of them gained an era', () => {
@@ -30,10 +51,10 @@ test('Classic keeps its 32 targets and none of them gained an era', () => {
   assert.ok(classic.every((t) => t.era === undefined && t.voidling === undefined))
 })
 
-test('every Kunark target has a section in the era order and a voidling with its log source (Chardok has none)', () => {
+test("every Kunark target has a section in the era order and a voidling with its log source (Chardok and Veeshan's Peak have none)", () => {
   for (const t of kunark) {
     assert.ok(CATEGORY_ORDER.kunark.includes(t.category), t.category)
-    if (t.category === 'Chardok') {
+    if (t.category === 'Chardok' || t.category === "Veeshan's Peak") {
       assert.equal(t.voidling, undefined, t.name)
       continue
     }
@@ -68,9 +89,9 @@ test('era panels: newest first, named, each with its own fold key, open unless s
   assert.equal(parseEraOpen('0'), false)
 })
 
-test('byEra splits the roster into each panel, keeping roster order; the tally denominators are 8 and 32', () => {
+test('byEra splits the roster into each panel, keeping roster order; the tally denominators are 16 and 32', () => {
   const split = byEra(data.targets.map((target) => ({ target })))
-  assert.equal(split.kunark.length, 8)
+  assert.equal(split.kunark.length, 16)
   assert.equal(split.classic.length, 32)
   assert.deepEqual(split.kunark.map((s) => s.target.name), kunark.map((t) => t.name))
   assert.deepEqual(byEra([]), { classic: [], kunark: [] })

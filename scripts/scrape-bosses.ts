@@ -45,6 +45,8 @@ interface Curated {
   zone?: string
   era?: RaidEra
   voidling?: RaidVoidling
+  /** the level the owner's log cons it at, when the wiki's page states another fight's */
+  level?: string
 }
 
 // Classic first, then Rulers of Kunark (`era: 'kunark'`). Ordered as the EQL progression:
@@ -131,7 +133,30 @@ const TARGETS: Curated[] = [
   // Chardok (owner 2026-12-10): killed in 'Chardok - Group' 2026-12-10 00:08:37 (Queen) and 00:09:08 (Overking).
   // No voidling: the log shows the zone entered, no voidling con, so the card shows none.
   { name: 'Queen Velazul Di`Zok', category: 'Chardok', era: 'kunark', match: ['Queen Velazul Di`Zok'], zone: 'Chardok' },
-  { name: 'Overking Bathezid', category: 'Chardok', era: 'kunark', match: ['Overking Bathezid'], zone: 'Chardok' }
+  { name: 'Overking Bathezid', category: 'Chardok', era: 'kunark', match: ['Overking Bathezid'], zone: 'Chardok' },
+  // The game's own list (the achievements export, 'Conqueror of Chardok') has the prince as the third. Killed
+  // 2026-12-09 23:48:32 and 2026-12-11 22:20:29. The export writes the queen `Queen Velazu Di`Zok`; the log, `Velazul`.
+  { name: 'Prince Selrach Di`Zok', category: 'Chardok', era: 'kunark', match: ['Prince Selrach Di`Zok'], zone: 'Chardok' },
+  // VEESHAN'S PEAK (2026-12-12): the seven names of the game's own list (the achievements export, 'Conqueror of
+  // Veeshan's Peak'), in the order the owner's two runs met them; not the classic wiki's dragons (Druushk, Silverwing,
+  // Xygoz are in neither the list nor the log). Killed 2026-12-11 00:23 to 00:54 and 2026-12-12 00:20 to 00:46.
+  // NO VOIDLING: the 12-11 visit hailed the Skyfire one but never said `danger`, and the 12-12 run met none; what came
+  // before the first zone-in is `Defiled Key to the Peak has been added to your key ring.` (00:14:09).
+  // Portraits: none yet. eqlwiki has three of the files their pages name (cache/files/files.json:
+  // Npc_commander_grimsnarl.png, Npc_venril`s_left_hand.png, Npc_venril_sathir.png), but a portrait must ship in the
+  // bundle (tests/bundledImages.test.mts) and fetching them is a network job for the release (`npm run fetch:images`).
+  { name: 'Commander Grimsnarl', category: "Veeshan's Peak", era: 'kunark', match: ['Commander Grimsnarl'], zone: "Veeshan's Peak" },
+  // The log spells him with a backtick, the export with an apostrophe.
+  { name: 'Venril`s Left Hand', category: "Veeshan's Peak", era: 'kunark', match: ['Venril`s Left Hand'], zone: "Veeshan's Peak" },
+  // He is never slain: he shouts `ENOUGH! ... it's time I take my leave.` and a chest is left, which the game's list
+  // counts (engine `kills_leaving.rs` files it as the kill). The wiki's page is Karnor's Castle's level 55; its loot is
+  // what his chest gave (Blood Ember Greaves, Ancient Shissar Gauntlet, Donal's Leggings), the log's con says 65.
+  { name: 'Venril Sathir', category: "Veeshan's Peak", era: 'kunark', match: ['Venril Sathir'], zone: "Veeshan's Peak", level: '65' },
+  { name: 'Nexona', category: "Veeshan's Peak", era: 'kunark', match: ['Nexona'], zone: "Veeshan's Peak" },
+  { name: 'Hoshkar', category: "Veeshan's Peak", era: 'kunark', match: ['Hoshkar'], zone: "Veeshan's Peak" },
+  { name: 'Phara Dar', category: "Veeshan's Peak", era: 'kunark', match: ['Phara Dar'], zone: "Veeshan's Peak" },
+  // Only the game's list names them: no log line and no wiki page yet, so no level, loot or portrait is shown.
+  { name: 'Drolvarg Looters', category: "Veeshan's Peak", era: 'kunark', match: ['Drolvarg Looters'], zone: "Veeshan's Peak" }
 ]
 
 /** One wiki's API, as the render cache's revision check asks it. */
@@ -205,7 +230,7 @@ async function main(): Promise<void> {
   for (const t of TARGETS) {
     const image = t.image ?? kept.get(t.name) ?? (await fetchImage(t))
     if (image) withImg++
-    targets.push({ name: t.name, category: t.category, match: t.match, zone: t.zone, image, ...(t.era ? { era: t.era } : {}), ...(t.voidling ? { voidling: t.voidling } : {}) })
+    targets.push({ name: t.name, category: t.category, match: t.match, zone: t.zone, image, ...(t.era ? { era: t.era } : {}), ...(t.level ? { level: t.level } : {}), ...(t.voidling ? { voidling: t.voidling } : {}) })
     console.log(`  ${image ? '🖼 ' : '·  '}${t.name}`)
   }
   const data: BossData = { scrapedAt: new Date().toISOString(), targets }

@@ -248,7 +248,8 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
   and Range unchanged. Thornstinger and the Bo Staff were amplified windows (the old "level 13"). The reading all
   three amplified windows fit: floor(20% of the +0 value) on DMG, HP, Backstab, attributes (apart, yellow), Void +2.
   Built: the un-amplified +11 (`itemUpgrade.ts` "+11"). Not built: the amplification (host or donor base, floor or
-  round, AC/Mana/resists, the dump's socket index all open).
+  round, AC/Mana/resists open). The dump's index is 11 (2026-12-12, two +11 items: `Primary-Slot11  Wu's Fist of
+  Mastery (Exaltation)`, `Fingers-Slot11  Engineer's Ring (Exaltation)`; `inventorySlots.ts AMPLIFICATION_SOCKET_INDEX`).
 - **The regens qualify the synthetic SV Void** (2026-11-28, game window): Talisman of Kejaar
   Kerrath +10 states only HP/Mana/End Regen (2 -> 12, +1 a tier) and shows SV. Void 10. Bloodstar
   Pendant +8 at 43/256: AC 5 -> 13, attributes 9 -> 17, saves 5 -> 13, Void 8, every number as the

@@ -81,7 +81,7 @@ import {
   type InventoryDump,
   type InventoryEntry
 } from './outputs/inventory'
-import { SOCKET_TYPE_OF_INDEX } from './planner/inventorySlots'
+import { AMPLIFICATION_SOCKET_INDEX, SOCKET_TYPE_OF_INDEX } from './planner/inventorySlots'
 import { ownershipKey } from './planner/ownership'
 
 // ---- the grid ------------------------------------------------------------------------
@@ -153,6 +153,9 @@ export interface SheetItem {
    *  printed as `Empty`; a socket the file printed no row for at all is simply absent here, and
    *  the surface reads its open/locked state off the item's ` +N` instead. */
   sockets: SheetSocket[]
+  /** the +11 Amplification slot (`AMPLIFICATION_SOCKET_INDEX`) as the dump states it: the exaltation's
+   *  base name, null for a stated `Empty`, absent when the file printed no row for it */
+  amplification?: string | null
 }
 
 /** One transferable socket of a worn item: which socket, and what the client says is in it. */
@@ -212,6 +215,18 @@ function socketsOf(entry: InventoryEntry): SheetSocket[] {
   return out.sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type))
 }
 
+/** The row's +11 Amplification child: its exaltation's name, null when `Empty`, undefined when there is none. */
+function amplificationOf(entry: InventoryEntry): string | null | undefined {
+  const child = entry.children.find((c) => c.path[c.path.length - 1] === AMPLIFICATION_SOCKET_INDEX)
+  if (child === undefined || (!child.empty && !child.parsedName.exaltation)) return undefined
+  return child.empty ? null : child.parsedName.base
+}
+
+/** An exaltation sitting in the Amplification slot of a +11 item, wherever that item is (a bag's 11th slot is not one). */
+function amplifies(entry: InventoryEntry, parent: InventoryEntry | undefined): boolean {
+  return entry.path[entry.path.length - 1] === AMPLIFICATION_SOCKET_INDEX && (parent?.parsedName.tier ?? 0) >= 11
+}
+
 /** One `(Exaltation)` row of the dump: which gem, and where the file says it sits. */
 export interface OwnedExaltation {
   /** the donor item's base name, ` (Exaltation)` already split off */
@@ -251,15 +266,18 @@ export function placeWords(entry: InventoryEntry): string {
 /**
  * Every exaltation copy the dump names, wherever it names one: worn sockets, bags, the bank, the
  * Storage > Exaltations stash (`Augmentation` rows of the `KeyRing` table), and any other section
- * that spells the ` (Exaltation)` suffix. Sections outside the Location table keep their section name as the `where`, because
+ * that spells the ` (Exaltation)` suffix, except one in a +11 item's Amplification slot (its own copy,
+ * fused there, adding what is not known yet: not a gem to plan, count or move). Sections outside the Location table keep their section name as the `where`, because
  * this fold reports the file rather than interpreting it. Computed main-side (the dump is in
  * hand there) and shipped on `CharacterSheet` for the cleanup advisor to join against the gear
  * index — the advisor itself lives renderer-side (`features/character/exaltationAudit.ts`).
  */
 export function ownedExaltations(dump: InventoryDump): OwnedExaltation[] {
   const out: OwnedExaltation[] = []
+  const amplifying = new Set<InventoryEntry>()
+  for (const host of walkEntries(dump.items)) for (const c of host.children) if (amplifies(c, host)) amplifying.add(c)
   for (const entry of walkEntries(dump.items)) {
-    if (entry.empty || !entry.parsedName.exaltation) continue
+    if (entry.empty || !entry.parsedName.exaltation || amplifying.has(entry)) continue
     const name = entry.parsedName.base
     const socketed = entry.section === PRIMARY_ITEM_SECTION && entry.place.kind === 'equip' && entry.path.length === 1
     out.push({ name, key: ownershipKey(name), where: placeWords(entry), socketed })
@@ -281,6 +299,8 @@ function sheetItem(entry: InventoryEntry): SheetItem {
     exaltations: exaltationsOf(entry),
     sockets: socketsOf(entry)
   }
+  const amplification = amplificationOf(entry)
+  if (amplification !== undefined) item.amplification = amplification
   if (parsed.tier !== undefined) item.tier = parsed.tier
   return item
 }

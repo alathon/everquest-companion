@@ -93,7 +93,8 @@ function tallyLine(
   week: LockoutWindow
 ): string {
   const n = tallyCount(mode, roster, lockOf)
-  if (mode === 'week') return `${n} / ${roster.length} locked this week · resets in ${untilReset(week)} · green rung = cleared`
+  // Cleared is not closed (owner, 2026-12-12): a raid runs again once a day, for less loot until the weekly reset.
+  if (mode === 'week') return `${n} / ${roster.length} cleared this week · full loot back in ${untilReset(week)}, less loot until then · green rung = cleared`
   return `${n} / ${roster.length} defeated · badge = highest instance tier`
 }
 

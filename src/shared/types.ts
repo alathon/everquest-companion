@@ -832,6 +832,8 @@ export interface RaidTarget {
   zone?: string
   /** the expansion the target belongs to; absent is Classic (the Raid Targets tab's era tabs) */
   era?: RaidEra
+  /** its level as the owner's log cons it, when the wiki's page states another fight's (Venril Sathir) */
+  level?: string
   /** the voidling that opens its raid instance, as the owner's log proves it */
   voidling?: RaidVoidling
 }

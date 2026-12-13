@@ -150,3 +150,21 @@ fn bounded_to_the_newest_visits() {
     assert_eq!(r.as_array().unwrap().len(), VOIDLINGS_CAP);
     assert_eq!(r[0]["ts"], json!(4 * 20 * 60_000));
 }
+
+/// Veeshan's Peak, 2026-12-11 (the owner's log): a hail and the greeting, no `danger`, then the key on the key ring
+/// and the instance. The voidling did not open it, so the visit names no instance.
+#[test]
+fn an_instance_the_voidling_did_not_take_is_not_its_own() {
+    let mut m = VoidlingsModule::new();
+    zone(&mut m, 0, 0, "The Skyfire Mountains");
+    feed(&mut m, 1, 1_000, "[Fri Dec 11 00:14:03 2026] You say, 'Hail, voidling'");
+    feed(&mut m, 2, 1_000, GREET);
+    feed(&mut m, 3, 7_000, "[Fri Dec 11 00:14:09 2026] Defiled Key to the Peak has been added to your key ring.");
+    feed(&mut m, 4, 27_000, "[Fri Dec 11 00:14:29 2026] Veeshan's Peak - Group is now available to you.");
+    assert_eq!(rows(&m)[0].get("instance"), None);
+    // the next visit's danger is taken, and its instance is that visit's
+    feed(&mut m, 5, 3_000_000, GREET);
+    feed(&mut m, 6, 3_002_000, HUBRIS);
+    feed(&mut m, 7, 3_005_000, "[Fri Dec 11 22:56:11 2026] The Skyfire Mountains - Group is now available to you.");
+    assert_eq!(rows(&m)[1]["instance"], json!("The Skyfire Mountains - Group"));
+}
