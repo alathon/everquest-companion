@@ -35,7 +35,7 @@ import type { HealingView, SegmentView, SourceView, TimelineView } from '@shared
 import type { HealHeadline } from '@shared/healHeadline'
 import type { ProcSkillTag } from '@shared/procAnalytics'
 import type { MeterScope, RosterSnap } from '@shared/roster'
-import { DPS_MODE_TAG, dpsClock, type DpsClock, type DpsMode } from '../../../../shared/meterDpsMode'
+import { DPS_ROWS_TAG, dpsClock, type DpsClock, type DpsMode } from '../../../../shared/meterDpsMode'
 
 function IncomingHeals({ seg }: { seg: SegmentView }): React.JSX.Element | null {
   if (seg.incomingHealTotal <= 0) return null
@@ -455,7 +455,7 @@ export function SegmentBody({
         total={head.total}
         dps={head.dps}
         activeDps={head.activeDps}
-        dpsTag={DPS_MODE_TAG[dpsMode]}
+        dpsTag={DPS_ROWS_TAG[dpsMode]}
         healing={healing}
         copyView={heal ? null : copyView}
       />

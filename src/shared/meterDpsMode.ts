@@ -11,7 +11,8 @@
 //   active Each row over its OWN clock, first to last action of that row (`SourceView.dps`, engine
 //          `ownclock.rs`): the meter as it was before this setting, numbers unchanged.
 //   both   Two figures per row: the fight rate first (the rows rank on it), the own-clock rate
-//          beside it as `activeDps`.
+//          beside it as `activeDps`. A drill's skill lanes print the fight figure only: a lane has
+//          no clock of its own (`petRows.laneRow`).
 //
 // The rows come from the engine with the own-clock rate in `dps`. `withDpsMode` is the one place the
 // fight rate is put there instead, before the shared row builder (`petRows.meterPanel`) folds pets,
@@ -89,11 +90,27 @@ export function activeSum(rows: readonly ModeRated[]): { activeDps?: number } {
   return { activeDps: rows.reduce((n, r) => n + (r.activeDps ?? r.dps), 0) }
 }
 
-/** The words a meter header shows for the mode, so a screenshot says which DPS it is. */
+/** The mode's name for a rate: the paste's rate column header (`dpsColumns`), and the words
+ *  `DPS_ROWS_TAG` puts after "Rows:". */
 export const DPS_MODE_TAG: Record<DpsMode, string> = {
   fight: 'Fight DPS',
   active: 'Active DPS',
   both: 'DPS · Active DPS'
+}
+
+/**
+ * THE CAPTION A METER SHOWS FOR ITS ROWS' RATE, so a screenshot says which DPS the rows are: the
+ * Combat tab header (right, above the rows' rate column), the overlay crumb, the Overview card.
+ *
+ * It names the ROWS, never the headline (2026-12-13 review): under the Group and Everyone scopes,
+ * and for incoming, the headline is the fight-length share in every mode (BRANCH_NOTES, "DPS
+ * mode"), so a bare "Active DPS" beside it would mislabel it. Both names the two figures each row
+ * prints, fight first.
+ */
+export const DPS_ROWS_TAG: Record<DpsMode, string> = {
+  fight: 'Rows: Fight DPS',
+  active: 'Rows: Active DPS',
+  both: 'Rows: Fight · Active DPS'
 }
 
 /** The rate column headers a table prints for the mode (the paste's level-1 table). */

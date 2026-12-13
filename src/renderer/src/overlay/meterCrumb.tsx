@@ -86,7 +86,8 @@ export function MeterCrumb({
   dur: string
   /** the segment's aggregate rate; null while there is no segment to state one for. */
   total?: CrumbTotal | null
-  /** which DPS the rows show (`meterDpsMode.DPS_MODE_TAG`), so a screenshot says; absent on the
+  /** which DPS the ROWS show (`meterDpsMode.DPS_ROWS_TAG`, "Rows: Fight DPS"), never the `all`
+   *  figure beside it (that is always the fight's own rate), so a screenshot says; absent on the
    *  heal meters. */
   tag?: string | null
   /** null ⇒ locked, or already at the outermost level: the row renders inert. */

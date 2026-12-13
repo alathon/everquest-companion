@@ -112,16 +112,17 @@ function ownClockNote(seg: SegmentView, mode: 'out' | 'in', shown: ShownSources)
 }
 
 /**
- * The header stat run: direction, total, dps. Active-time DPS rides along under exactly the
+ * The header stat run: direction, total, dps. Busy-time DPS (`(busy X)`, the panel's word since
+ * 2026-12-13: "active" is the DPS mode's own-clock rate) rides along under exactly the
  * panel's condition (outgoing only, and only when the fight actually had idle gaps — otherwise
  * it is the same number twice), and so does the enemy-heal caveat.
  */
 function segmentStats(seg: SegmentView, mode: 'out' | 'in', shown: ShownSources): string[] {
   const { total, dps, activeDps } = shown
-  // The panel's two conditions (`ActiveDpsNote`): the fight had idle gaps, and the active rate is
+  // The panel's two conditions (`ActiveDpsNote`): the fight had idle gaps, and the busy rate is
   // above the headline. A headline over your own clock can already beat it.
   const gaps = mode === 'out' && seg.activeSec > 0 && seg.activeSec < seg.durationSec
-  const act = gaps && activeDps > dps ? ` (act ${formatRate(activeDps)})` : ''
+  const act = gaps && activeDps > dps ? ` (busy ${formatRate(activeDps)})` : ''
   const rate = `${formatRate(dps)}${ownClockNote(seg, mode, shown)}${act}`
   const stats = [`${mode === 'out' ? 'Outgoing' : 'Incoming'} damage`, formatNum(total), rate]
   if (mode === 'out' && seg.enemyHealTotal > 0) stats.push(`+${formatNum(seg.enemyHealTotal)} enemy heal`)

@@ -7,14 +7,21 @@
 //     Rows (and "You + pet") add up to the fight's own headline rate.
 //   * ACTIVE: today's meter, untouched: the same panel, by value and (level 1) by reference.
 //   * BOTH: rows rank on the fight rate and carry the own-clock rate beside it, summed in a combined bar.
+//     A skill lane (a source drill's or a mob drill's) prints the fight figure only: no clock of its own.
+//   * THE MOB DRILL follows the mode through the same lane rule as the source drill (`modeLanes`).
+//   * THE CAPTION names the rows, never the headline (`DPS_ROWS_TAG`).
+//   * REAL ENGINE OUTPUT: the fight divisor read off recorded `parity --snapshots` headlines grows
+//     while the fight is open, and the last open snapshot is the closed fight.
 //   * THE SETTING: absent or unreadable is Fight; every mode round-trips through its stored word.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import {
   DEFAULT_DPS_MODE,
   DPS_MODES,
   DPS_MODE_TAG,
+  DPS_ROWS_TAG,
   activeSum,
   dpsClock,
   dpsColumns,
@@ -23,7 +30,8 @@ import {
   type DpsClock
 } from '../src/shared/meterDpsMode'
 import { DPS_MODE_KEY, readDpsMode, writeDpsMode } from '../src/renderer/src/features/combat/combatPrefs'
-import { groupedPanel, meterPanel, nestedRows, panelRate } from '../src/renderer/src/features/combat/petRows'
+import { groupedPanel, laneDps, meterPanel, modeLanes, nestedRows, panelRate } from '../src/renderer/src/features/combat/petRows'
+import { flattenSkills } from '../src/renderer/src/features/combat/dashboardData'
 import { scopeModeRate, scopeRate } from '../src/renderer/src/features/combat/meterScope'
 import { formatSegmentText } from '../src/renderer/src/features/combat/copyText'
 import { formatMeterRate } from '../src/renderer/src/lib/formatRate'
@@ -134,11 +142,56 @@ test('Fight: a drill’s lanes are over the fight span and carry the rate their 
   const lanes = nestedRows(you, [], 20, { mode: 'fight', fightSec: 50 })
   assert.deepEqual(lanes.map((r) => r.dps), [12, 8])
   assert.deepEqual(lanes.map((r) => (r.kind === 'skill' ? r.skill.dps : undefined)), [12, 8])
+  // Both: the same fight figure and nothing beside it. A lane has no clock of its own; its second
+  // figure would be the BUSY-time `laneDps`, not the own-clock rate "active" means on the rows.
+  const both = nestedRows(you, [], 20, { mode: 'both', fightSec: 50 })
+  assert.deepEqual(both.map((r) => r.dps), [12, 8])
+  for (const r of both) {
+    assert.equal('activeDps' in r, false)
+    assert.equal(r.kind === 'skill' && 'activeDps' in r.skill, false)
+  }
   // Active (or no clock): the lanes are over the segment's active seconds, as before, untouched.
   const before = nestedRows(you, [], 20)
   assert.deepEqual(nestedRows(you, [], 20, { mode: 'active', fightSec: 50 }), before)
   assert.deepEqual(before.map((r) => r.dps), [30, 20])
   assert.equal(before[0].kind === 'skill' ? before[0].skill.dps : 'x', undefined)
+})
+
+test('the mob drill’s lanes follow the mode through the same lane rule as the source drill', () => {
+  // A mob drill's rows are `skillsForTarget`'s SkillRows: the same shape `flattenSkills` makes.
+  const you = source('you', 'You', 'you', [
+    cat('melee', [skill('Slash', { total: 600, hits: 6, max: 150 })]),
+    cat('spell', [skill('Lightning', { total: 400, hits: 2, max: 200 })])
+  ])
+  const onMob = flattenSkills(you)
+  const fightLanes = modeLanes(onMob, 20, { mode: 'fight', fightSec: 50 })
+  assert.deepEqual(fightLanes.map((s) => s.dps), [12, 8], 'Fight: total over the fight span')
+  // …the very figures the source drill's lanes print for the same skills in the same fight.
+  const viaDrill = nestedRows(you, [], 20, { mode: 'fight', fightSec: 50 })
+  assert.deepEqual(fightLanes.map((s) => s.dps), viaDrill.map((r) => r.dps))
+  assert.deepEqual(fightLanes.map((s) => s.name), ['Slash', 'Lightning'], 'order stands')
+  const bothLanes = modeLanes(onMob, 20, { mode: 'both', fightSec: 50 })
+  assert.deepEqual(bothLanes.map((s) => s.dps), [12, 8], 'Both: the fight figure')
+  for (const s of bothLanes) assert.equal('activeDps' in s, false, 'and nothing beside it')
+  // Active (and no clock): the same array back; the bar prints laneDps over the busy seconds.
+  assert.equal(modeLanes(onMob, 20, { mode: 'active', fightSec: 50 }), onMob)
+  assert.equal(modeLanes(onMob, 20, null), onMob)
+  assert.deepEqual(onMob.map((s) => s.dps ?? laneDps(s.total, 20)), [30, 20])
+})
+
+test('the caption names the rows, never the headline', () => {
+  assert.deepEqual(DPS_ROWS_TAG, { fight: 'Rows: Fight DPS', active: 'Rows: Active DPS', both: 'Rows: Fight · Active DPS' })
+  // Every surface that captions the mode says Rows: (the Combat header, the overlay crumb, the card).
+  const read = (rel: string): string => readFileSync(new URL(rel, import.meta.url), 'utf8')
+  for (const rel of [
+    '../src/renderer/src/features/combat/SegmentPanel.tsx',
+    '../src/renderer/src/overlay/meterBars.tsx',
+    '../src/renderer/src/features/overview/DpsCard.tsx'
+  ]) {
+    const src = read(rel)
+    assert.match(src, /DPS_ROWS_TAG\[dpsMode\]/, rel)
+    assert.doesNotMatch(src, /DPS_MODE_TAG/, rel)
+  }
 })
 
 test('Active: the panel is exactly the one built before the setting existed', () => {
@@ -230,4 +283,48 @@ test('the setting: Fight by default, every mode round-trips through its stored w
   for (const raw of [null, '', 'Fight', 'eqlogparser', '1', 'undefined']) assert.equal(readDpsMode(raw), 'fight', String(raw))
   assert.deepEqual(DPS_MODES, ['fight', 'active', 'both'])
   for (const m of DPS_MODES) assert.equal(readDpsMode(writeDpsMode(m)), m)
+})
+
+// REAL ENGINE OUTPUT, recorded 2026-12-13. `tests/fixtures/e2e-combat.log`'s first fight (a fire giant
+// warrior, slain on line 425, its fight closed by line 440) was cut after each `lines` count into
+// `eqlog_Primitive_freeport.c<lines>.txt` and folded with this tree's
+// `engine/target/release/parity.exe <file> --snapshots --tz UTC`; each entry keeps the combat module's
+// `selected` segment fields the meter reads. Kept inline, not under tests/fixtures/, so the cargo gate
+// does not treat it as an engine input. To re-record after a fold change: the same cuts, the same
+// command, the same fields.
+const RECORDED = [
+  { lines: 100, active: true, outTotal: 1944, outDps: 149.53846153846155, durationSec: 13, entities: [{ id: 'you', total: 1944, dps: 149.53846153846155, ownSec: 13 }] },
+  { lines: 200, active: true, outTotal: 4119, outDps: 158.42307692307693, durationSec: 26, entities: [{ id: 'you', total: 4119, dps: 158.42307692307693, ownSec: 26 }] },
+  { lines: 300, active: true, outTotal: 5581, outDps: 150.83783783783784, durationSec: 37, entities: [{ id: 'you', total: 5581, dps: 150.83783783783784, ownSec: 37 }] },
+  { lines: 418, active: true, outTotal: 9806, outDps: 192.27450980392157, durationSec: 51, entities: [{ id: 'you', total: 9806, dps: 188.57692307692307, ownSec: 52 }] },
+  { lines: 425, active: true, outTotal: 9879, outDps: 189.98076923076923, durationSec: 52, entities: [{ id: 'you', total: 9879, dps: 189.98076923076923, ownSec: 52 }] },
+  { lines: 440, active: false, outTotal: 9879, outDps: 189.98076923076923, durationSec: 52, entities: [{ id: 'you', total: 9879, dps: 189.98076923076923, ownSec: 52 }] }
+]
+
+test('engine output: the fight divisor grows while the fight is open, and the last open snapshot is the closed fight', () => {
+  const open = RECORDED.filter((s) => s.active)
+  const closed = RECORDED.find((s) => !s.active)
+  assert.ok(closed && open.length >= 3)
+  const secs = open.map((s) => fightClockSec(s, 'out'))
+  // The divisor is the fight's own span (last damage minus first), read back off the headline.
+  open.forEach((s, i) => close(secs[i], s.durationSec, `cut ${String(s.lines)}`))
+  for (let i = 1; i < secs.length; i++) assert.ok(secs[i] > secs[i - 1], `grows by cut ${String(open[i].lines)}`)
+  // Fight rows over that divisor add up to the engine's own headline at every cut.
+  for (const s of RECORDED) {
+    const rows = s.entities.map((e) => row(e.id, 'you', e.total, e.ownSec))
+    const shown = level1(rows, false, dpsClock('fight', s, 'out'))
+    close(shown.reduce((n, r) => n + r.dps, 0), s.outDps, `sum at ${String(s.lines)}`)
+  }
+  // Fight and Active part where the engine's clocks do: at line 418 your last swing was a miss, so
+  // your own clock (52 s) runs past the fight's last damage (51 s).
+  const cut418 = RECORDED.find((s) => s.lines === 418)
+  assert.ok(cut418)
+  const yours = cut418.entities[0]
+  const rows418 = [row('you', 'you', yours.total, yours.ownSec)]
+  close(byId(level1(rows418, false, dpsClock('fight', cut418, 'out')), 'you').dps, 9806 / 51)
+  close(byId(level1(rows418, false, dpsClock('active', cut418, 'out')), 'you').dps, yours.dps)
+  // The last open snapshot and the closed fight: one divisor, one rate.
+  const last = open[open.length - 1]
+  close(fightClockSec(last, 'out'), fightClockSec(closed, 'out'))
+  close(last.outDps, closed.outDps)
 })

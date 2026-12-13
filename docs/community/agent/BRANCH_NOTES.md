@@ -5417,20 +5417,36 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
   hits only) stays the closure and freshness clock, so an aggregate-only line lengthens a fight but
   never holds it open (dps-check 2026-12-13, `audits/2026-12-13-dps-mode-check.md`: before, a mate's
   pet's damage after the last attributed line counted in its row but not in the length).
+  Pinned on real engine output: `tests/meterDpsMode.test.mts` keeps `parity --snapshots` headlines
+  recorded at cuts through one fight of `tests/fixtures/e2e-combat.log` (inline, so the cargo gate
+  does not see an engine input); the divisor grows with each open cut and the last open cut is the
+  closed fight.
 - Re-check after any change here: `scripts/community/dps-check.mts` against EQLogParser's rules on the
   owner's log; the audit holds the expected tables and the sizes of the definition differences.
-- **Both** keeps the own-clock rate as `SourceView.activeDps` (renderer-only, never on the wire);
+- **Both** keeps the own-clock rate as `SourceView.activeDps` (renderer-only, never on the wire;
+  not the segment's busy-time `SegmentView.activeDps`, which shares the field name);
   every combined row sums it with `activeSum`. `lib/formatRate.formatMeterRate` prints a row's rate
-  for any mode (`200 dps · 258 active` in Both); every row renderer uses it (EntityRow, PetBar,
-  PetGroupRows, petGroupBars, meterBars, combatShared `skillRight`).
-- A drill's lanes: Active keeps `laneDps` over `activeSec`; Fight and Both put the fight rate on the
-  skill row (`SkillRow.dps`/`activeDps`, `petRows.laneRow`), which is what the lane's bar prints.
+  for any mode (`200 dps · 258 active` in Both); every source and pet row renderer uses it (EntityRow,
+  PetBar, PetGroupRows, petGroupBars, meterBars). A skill lane prints one `formatRate` (next bullet).
+- A drill's lanes: Active keeps `laneDps` over `activeSec` (the busy seconds); Fight and Both put the
+  fight rate on the skill row (`SkillRow.dps`, `petRows.laneRow`), which is what the lane's bar prints.
+  A lane prints ONE figure in Both: it has no clock of its own, and its second figure would have been
+  the busy-time `laneDps`, not the own-clock rate "active" means on the rows (2026-12-13 review). A pet
+  line inside the drill keeps both figures. The mob drill (`CombatDashboard.TargetSkillBars`, lanes
+  from `skillsForTarget`) goes through the same rule (`petRows.modeLanes`); before the review it printed
+  `laneDps` in every mode under a Fight caption.
 - Headlines: `meterScope.scopeModeRate` (Active: `scopeRate`, the You scope over your own clock;
   Fight/Both: the scoped share of the fight's rate). The stat line's DPS reads the same.
-- The mode is named: the Combat tab header (`meter-dps-mode`), the overlay crumb (`overlay-dps-mode`),
-  the Overview card's support line (`overview-dps-mode`), and the paste's rate column (`dpsColumns`).
-- TRAP, a word clash: the Combat tab header's `(act X)` note and the Overview card's "X active" are
-  the segment's capped-gap active-time rate (`SegmentView.activeDps`), not the Active mode's own clock.
+- The mode is named as the ROWS' rate, never the headline's (`DPS_ROWS_TAG`: `Rows: Fight DPS`,
+  `Rows: Active DPS`, `Rows: Fight · Active DPS`): the Combat tab header, at the right end before the
+  copy button (`meter-dps-mode`), the overlay crumb (`overlay-dps-mode`), the end of the Overview card's
+  support line (`overview-dps-mode`). The paste names its rate column (`dpsColumns`, `DPS_MODE_TAG`).
+  Why: under Group and Everyone, and for incoming, the headline stays the fight-length share in every
+  mode, so a bare "Active DPS" beside it mislabelled it (2026-12-13 review).
+- "Active" means one thing on screen: the mode's own clock. The segment's capped-gap rate
+  (`SegmentView.activeDps`, `SegmentSummary.activeDps`) is worded "busy": `(busy X)` in the Combat
+  header (`ActiveDpsNote`), the paste's header line and the archived-fight pane, `X busy` in the
+  Overview support line (`headlineClock.supportLine`). Wording only: the fields keep their names.
 - Not moved by the mode: the fight picker's and archived fights' rates (already whole fight over its
   length), the overlay's `all` figure (`outDps`), the DPS-over-time chart, the healing meters.
 
@@ -7253,7 +7269,7 @@ what a later change must know. Each fix has a unit test that failed before it.
   the time there, never `seg.durationSec` directly.
 - Copy rule: the first line always carries the fight's length (`subjectLine`). The rate gains ` over
   m:ss` only for the outgoing direction and only when the headline's clock, as formatted, is not
-  that length (the You scope). The active rate follows it: `529 dps over 1:16 (act 575 dps)`. Trap:
+  that length (the You scope). The busy rate follows it: `529 dps over 1:16 (busy 575 dps)`. Trap:
   do not key this on "the view differs from the whole segment"; Group hiding a stranger scales total
   and rate together, the clock is still the fight's, and a second identical time would be printed.
 - Trap: the Incoming header uses `seg.durationSec` as its clock, not total / rate, so the note is
