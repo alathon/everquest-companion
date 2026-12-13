@@ -54,6 +54,7 @@ import { flattenSkills, type SkillRow } from './dashboardData'
 import { combinedRate, petGroupRows, type PetGroupRow } from '../../../../shared/combatPetGroups'
 import { packById, packHolding, packPets, type PackedSources, type PetPackOpts } from '../../../../shared/combatPetPacks'
 import { byRate, rankByRate, rateWidth, topRate } from '../../../../shared/meterRank'
+import { activeSum, withDpsMode, type DpsClock } from '../../../../shared/meterDpsMode'
 import type { SourceView } from '@shared/combat'
 
 /** The synthetic line item that stands for ONE pet inside your breakdown. */
@@ -64,6 +65,8 @@ export interface PetRow {
   name: string
   total: number
   dps: number
+  /** the pet's own-clock rate beside `dps`, in the meter's Both mode only (shared/meterDpsMode.ts). */
+  activeDps?: number
   hits: number
   crits: number
   misses: number
@@ -77,8 +80,8 @@ export interface PetRow {
  * is the rate the row prints: a lane's `laneDps`, a pet's own rate.
  */
 export type OwnRow =
-  | { kind: 'skill'; total: number; dps: number; pct: number; skill: SkillRow }
-  | { kind: 'pet'; total: number; dps: number; pct: number; pet: PetRow }
+  | { kind: 'skill'; total: number; dps: number; activeDps?: number; pct: number; skill: SkillRow }
+  | { kind: 'pet'; total: number; dps: number; activeDps?: number; pct: number; pet: PetRow }
 
 /** Your own source row. Keyed on `kind`, never on the aggregate's 'you' key — the id is the
  *  engine's business and the kind is the model's. */
@@ -151,6 +154,7 @@ function combinedSelf(self: SourceView, pets: SourceView[]): SourceView {
     ...self,
     total: sum(all, (s) => s.total),
     dps: sum(all, (s) => s.dps),
+    ...activeSum(all),
     hits,
     crits,
     critPct: hits ? (crits / hits) * 100 : 0,
@@ -205,6 +209,7 @@ function toPetRow(p: SourceView): PetRow {
     name: p.name,
     total: p.total,
     dps: p.dps,
+    ...activeSum([p]),
     hits: p.hits,
     crits: p.crits,
     misses: p.misses,
@@ -214,6 +219,21 @@ function toPetRow(p: SourceView): PetRow {
 
 function rowLabel(r: OwnRow): string {
   return r.kind === 'pet' ? r.pet.name : r.skill.name
+}
+
+/**
+ * ONE LANE AS A ROW, rated by the meter's DPS mode (shared/meterDpsMode.ts). Active (or no clock):
+ * `laneDps` over the segment's active seconds, exactly as before, and the skill row is untouched.
+ * Fight: the lane's damage over the fight's length, the divisor every row shares, so a drill's lanes
+ * add up to its subject's bar. Both: the fight rate, and the active one beside it. Either way the
+ * rate is put on the skill row too (`SkillRow.dps`), which is what its bar prints.
+ */
+function laneRow(s: SkillRow, activeSec: number, clock: DpsClock | null): OwnRow {
+  const active = laneDps(s.total, activeSec)
+  if (!clock || clock.mode === 'active') return { kind: 'skill', total: s.total, dps: active, pct: 0, skill: s }
+  const dps = s.total / Math.max(1, clock.fightSec)
+  const both = clock.mode === 'both' ? { activeDps: active } : {}
+  return { kind: 'skill', total: s.total, dps, ...both, pct: 0, skill: { ...s, dps, ...both } }
 }
 
 /**
@@ -230,11 +250,11 @@ function rowLabel(r: OwnRow): string {
  * where two rows both render full-width would be lying about the ranking. A grouped row's
  * children keep their own (group-relative) pct: that expansion is its own ranking.
  */
-export function nestedRows(source: SourceView | null, pets: SourceView[], activeSec = 0): OwnRow[] {
+export function nestedRows(source: SourceView | null, pets: SourceView[], activeSec = 0, clock: DpsClock | null = null): OwnRow[] {
   const skills: OwnRow[] = source
-    ? flattenSkills(source).map((s) => ({ kind: 'skill' as const, total: s.total, dps: laneDps(s.total, activeSec), pct: 0, skill: s }))
+    ? flattenSkills(source).map((s) => laneRow(s, activeSec, clock))
     : []
-  const petRows: OwnRow[] = pets.map((p) => ({ kind: 'pet' as const, total: p.total, dps: p.dps, pct: 0, pet: toPetRow(p) }))
+  const petRows: OwnRow[] = pets.map((p) => ({ kind: 'pet' as const, total: p.total, dps: p.dps, ...activeSum([p]), pct: 0, pet: toPetRow(p) }))
   const merged = [...skills, ...petRows].sort((a, b) => byRate(a, b) || rowLabel(a).localeCompare(rowLabel(b)))
   const top = topRate(merged)
   return merged.map((r) => {
@@ -410,6 +430,9 @@ export interface PanelOpts {
   pack?: PetPackOpts | null
   /** the segment's active seconds; 0 or absent rates a drill's lanes on their totals. */
   activeSec?: number
+  /** the meter's DPS mode and the fight's divisor (shared/meterDpsMode.ts); null or absent is
+   *  Active, which builds exactly what this built before the setting existed. */
+  clock?: DpsClock | null
 }
 
 /**
@@ -424,8 +447,11 @@ export interface PanelOpts {
  * A pack's drill lists its pets (`members`), and a pet opened from there has the pack as its parent.
  * `activeSec` is the segment's active seconds, the divisor of a drill's lane rates (`nestedRows`).
  */
-export function meterPanel(entities: SourceView[], combine: boolean, drill: MeterDrill | null, opts: PanelOpts = {}): MeterPanel {
-  const { pack = null, activeSec = 0 } = opts
+export function meterPanel(raw: SourceView[], combine: boolean, drill: MeterDrill | null, opts: PanelOpts = {}): MeterPanel {
+  const { pack = null, activeSec = 0, clock = null } = opts
+  // The mode's rate goes in FIRST, so the pet fold, the packs, the ranking and the drill all sum and
+  // order the rate the rows print (Active hands the same array back).
+  const entities = withDpsMode(raw, clock)
   const packed = packPets(entities, pack)
   const findable = packed.packs.length > 0 ? [...entities, ...packed.packs.map((p) => p.source)] : entities
   const subject = drill ? resolveSubject(findable, drill) : undefined
@@ -433,7 +459,7 @@ export function meterPanel(entities: SourceView[], combine: boolean, drill: Mete
   // finds only the pets still standing as rows of their own.
   // Ranked by DPS last: with nothing folded or packed the list is the engine's, in total order.
   if (!subject) return { level: 1, sources: rankByRate(packPets(meterSources(entities, combine), pack).sources) }
-  return drilledPanel(entities, packed, subject, { combine, activeSec })
+  return drilledPanel(entities, packed, subject, { combine, activeSec, clock })
 }
 
 /** Level 2: one source's list, or one pack's pets. */
@@ -441,7 +467,7 @@ function drilledPanel(
   entities: SourceView[],
   packed: PackedSources,
   subject: SourceView,
-  { combine, activeSec }: { combine: boolean; activeSec: number }
+  { combine, activeSec, clock }: { combine: boolean; activeSec: number; clock: DpsClock | null }
 ): MeterPanel {
   // Pets nest into YOUR row only: a pet inside a pet would be a fiction, and an enemy's row in
   // the Incoming direction has no pets of yours in it at all.
@@ -450,10 +476,10 @@ function drilledPanel(
   const own = packById(packed, subject.id)
   if (own) {
     const parent = inYours ? selfSource(entities) : null
-    return { level: 2, subject, parent, pets: [], members: own.members, rows: nestedRows(subject, own.members, activeSec) }
+    return { level: 2, subject, parent, pets: [], members: own.members, rows: nestedRows(subject, own.members, activeSec, clock) }
   }
   const pets = subject.kind === 'you' ? nestable : []
   const holder = packHolding(packed, subject.id)
   const parent = holder ? holder.source : subject.kind === 'pet' && inYours ? selfSource(entities) : null
-  return { level: 2, subject, parent, pets, rows: nestedRows(subject, pets, activeSec) }
+  return { level: 2, subject, parent, pets, rows: nestedRows(subject, pets, activeSec, clock) }
 }

@@ -19,6 +19,12 @@ export function formatRate(n: number): string {
   return `${formatNum(n)} dps`
 }
 
+/** A damage meter row's rate as the meter's DPS mode prints it (shared/meterDpsMode.ts): `258 dps`,
+ *  or in Both the fight rate then the row's own-clock rate, `200 dps · 258 active`. */
+export function formatMeterRate(r: { dps: number; activeDps?: number }): string {
+  return r.activeDps === undefined ? formatRate(r.dps) : `${formatRate(r.dps)} · ${formatNum(r.activeDps)} active`
+}
+
 /** A HEALING rate (Task #59), same shape as formatRate with the word 'hps': '1.2k hps'. Lives
  *  here so the healing overlays never grow a second, divergent number formatter. */
 export function formatHealRate(n: number): string {

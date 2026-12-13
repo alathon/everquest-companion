@@ -18,10 +18,11 @@
 import { type JSX, useMemo } from 'react'
 import type { OverlayDrill, CharacterSnap } from '@shared/types'
 import { type DamageCategory, type SegmentView, type SourceView } from '@shared/combat'
-import { formatNum as fmt, formatRate } from '../lib/formatRate'
+import { formatMeterRate, formatNum as fmt, formatRate } from '../lib/formatRate'
 import { type FlatSkill, type SkillRow } from '../features/combat/dashboardData'
 import { groupedPanel, laneDps, meterPanel, type MeterPanel, type OwnRow, type PetRow } from '../features/combat/petRows'
-import { usePetLayout, usePetPack } from '../features/combat/useCombatPrefs'
+import { useDpsMode, usePetLayout, usePetPack } from '../features/combat/useCombatPrefs'
+import { DPS_MODE_TAG, dpsClock } from '../../../shared/meterDpsMode'
 import { isPetPackId } from '../../../shared/combatPetGroups'
 import { PetGroupBars } from './petGroupBars'
 import { useOverlayModule } from './useOverlayModule'
@@ -237,7 +238,7 @@ function SkillLine({ s, activeSec }: { s: SkillRow; activeSec: number }): JSX.El
           <span style={{ marginLeft: 6, color: 'rgba(255,255,255,0.62)', fontWeight: 400 }}>{skillStat(s)}</span>
         </>
       }
-      right={`${formatRate(laneDps(s.total, activeSec))} · ${fmt(s.total)}`}
+      right={`${formatMeterRate({ dps: s.dps ?? laneDps(s.total, activeSec), activeDps: s.activeDps })} · ${fmt(s.total)}`}
     />
   )
 }
@@ -264,7 +265,7 @@ function PetLine({ pet, pct, onDrill }: { pet: PetRow; pct: number; onDrill?: ()
           {!isPetPackId(pet.id) && <span style={{ color: 'rgba(255,255,255,0.62)', fontWeight: 400 }}> ·pet</span>}
         </>
       }
-      right={`${formatRate(pet.dps)} · ${fmt(pet.total)}`}
+      right={`${formatMeterRate(pet)} · ${fmt(pet.total)}`}
       onClick={onDrill}
     />
   )
@@ -303,7 +304,7 @@ function SourceLines({
               {kindSuffix(e)}
             </>
           }
-          right={`${formatRate(e.dps)} · ${fmt(e.total)}`}
+          right={`${formatMeterRate(e)} · ${fmt(e.total)}`}
           onClick={setDrill ? () => setDrill({ entityId: e.id }) : undefined}
         />
       ))}
@@ -340,11 +341,14 @@ function DrilledBars({
   activeSec,
   dur,
   total,
+  tag,
   setDrill
 }: {
   panel: Extract<MeterPanel, { level: 2 }>
   activeSec: number
   dur: string
+  /** which DPS the rows show (MeterCrumb's `tag`). */
+  tag: string
   /** the SEGMENT's aggregate, unchanged by the drill: it is the fight's number, not the
    *  subject's, which is exactly why it is labelled `all` (JOS-158). */
   total: CrumbTotal
@@ -356,6 +360,7 @@ function DrilledBars({
       name={panel.subject.name}
       dur={dur}
       total={total}
+      tag={tag}
       onBack={setDrill ? () => setDrill(out) : null}
     >
       {panel.rows.map((r) => ownLine(r, activeSec, setDrill))}
@@ -410,10 +415,19 @@ export function MeterBars({
   // "<Owner>'s Pets" rides on every layout (combatPrefs.PETS_TOGETHER_KEY), the same key again.
   const pack = usePetPack(selfName)
   const activeSec = seg?.activeSec ?? 0
+  // The DPS mode (Fight | Active | Both), the same key the Combat tab reads; its divisor is the
+  // fight's length, the one the `all` figure below is over (shared/meterDpsMode.ts).
+  const [dpsMode] = useDpsMode()
+  const fightSec = seg ? dpsClock(dpsMode, seg, 'out').fightSec : 1
   const panel = useMemo(
-    () => groupedPanel(meterPanel(entities, petLayout === 'nested', drill, { pack, activeSec }), petLayout === 'grouped'),
-    [entities, petLayout, drill, pack, activeSec]
+    () =>
+      groupedPanel(
+        meterPanel(entities, petLayout === 'nested', drill, { pack, activeSec, clock: { mode: dpsMode, fightSec } }),
+        petLayout === 'grouped'
+      ),
+    [entities, petLayout, drill, pack, activeSec, dpsMode, fightSec]
   )
+  const tag = DPS_MODE_TAG[dpsMode]
   const dur = fmtDur(seg?.durationSec ?? 0)
 
   if (!seg || (panel.level === 1 && panel.sources.length === 0)) return <MeterEmpty live={live} />
@@ -424,10 +438,10 @@ export function MeterBars({
   const total: CrumbTotal = { text: formatRate(seg.outDps), accent: ACCENT }
 
   if (panel.level !== 1)
-    return <DrilledBars panel={panel} activeSec={seg.activeSec} dur={dur} total={total} setDrill={setDrill} />
+    return <DrilledBars panel={panel} activeSec={seg.activeSec} dur={dur} total={total} tag={tag} setDrill={setDrill} />
 
   return (
-    <MeterCrumb name={null} dur={dur} total={total} onBack={null}>
+    <MeterCrumb name={null} dur={dur} total={total} tag={tag} onBack={null}>
       {panel.groups ? (
         <PetGroupBars groups={panel.groups} setDrill={setDrill} />
       ) : (

@@ -21,6 +21,7 @@
 import type { SourceView } from './combat'
 import { OWN_PETS_ID, allyPetsId, charmerKeyOf, memberKeyOf } from './combatPetGroups'
 import { byRate, rankByRate } from './meterRank'
+import { activeSum } from './meterDpsMode'
 
 /** The switch's state as the row builder takes it: on, and whose name your own pets go under. */
 export interface PetPackOpts {
@@ -103,6 +104,7 @@ function packSource(owner: Owner, kind: SourceView['kind'], members: SourceView[
     kind,
     total: sum(members, (s) => s.total),
     dps: sum(members, (s) => s.dps),
+    ...activeSum(members),
     pct: 0,
     hits,
     crits,

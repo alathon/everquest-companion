@@ -1,0 +1,233 @@
+// THE METER'S DPS MODE, Fight | Active | Both (owner, 2026-12-13; requirements/meter-dps-clock.md;
+// shared/meterDpsMode.ts).
+//
+// What is worth pinning:
+//   * FIGHT: every row over the fight's length (one shared divisor). A pet that died keeps its total
+//     and its rate falls while the fight stays open; at the fight's end it is total / fight span.
+//     Rows (and "You + pet") add up to the fight's own headline rate.
+//   * ACTIVE: today's meter, untouched: the same panel, by value and (level 1) by reference.
+//   * BOTH: rows rank on the fight rate and carry the own-clock rate beside it, summed in a combined bar.
+//   * THE SETTING: absent or unreadable is Fight; every mode round-trips through its stored word.
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  DEFAULT_DPS_MODE,
+  DPS_MODES,
+  DPS_MODE_TAG,
+  activeSum,
+  dpsClock,
+  dpsColumns,
+  fightClockSec,
+  withDpsMode,
+  type DpsClock
+} from '../src/shared/meterDpsMode'
+import { DPS_MODE_KEY, readDpsMode, writeDpsMode } from '../src/renderer/src/features/combat/combatPrefs'
+import { groupedPanel, meterPanel, nestedRows, panelRate } from '../src/renderer/src/features/combat/petRows'
+import { scopeModeRate, scopeRate } from '../src/renderer/src/features/combat/meterScope'
+import { formatSegmentText } from '../src/renderer/src/features/combat/copyText'
+import { formatMeterRate } from '../src/renderer/src/lib/formatRate'
+import { dpsValue } from '../src/renderer/src/overlay/statLineCells'
+import { EMPTY_ROSTER } from '../src/shared/roster'
+import { cat, skill, source } from './combatMeterFixture.mts'
+import type { SegmentView, SourceView } from '../src/shared/combat'
+
+/** A row as the engine sends it: `dps` over its OWN clock of `ownSec` seconds. */
+function row(id: string, kind: SourceView['kind'], total: number, ownSec: number): SourceView {
+  const name = id === 'you' ? 'You' : id
+  const s = source(id, name, kind, [cat('melee', [skill('Melee', { total, hits: 10, max: total })])])
+  return { ...s, dps: total / ownSec, ownSec }
+}
+
+/** The headline fields `fightClockSec` reads, for a fight of `sec` seconds holding `rows`. */
+function fight(sec: number, rows: SourceView[]): Pick<SegmentView, 'outTotal' | 'outDps' | 'durationSec' | 'selfSec'> {
+  const outTotal = rows.reduce((n, r) => n + r.total, 0)
+  return { outTotal, outDps: outTotal / sec, durationSec: sec, selfSec: 0 }
+}
+
+function clock(mode: DpsClock['mode'], sec: number, rows: SourceView[]): DpsClock {
+  return dpsClock(mode, fight(sec, rows), 'out')
+}
+
+function level1(rows: SourceView[], combine: boolean, c: DpsClock | null): SourceView[] {
+  const p = meterPanel(rows, combine, null, { activeSec: 0, clock: c })
+  assert.equal(p.level, 1)
+  return p.level === 1 ? p.sources : []
+}
+
+function close(a: number, b: number, what = ''): void {
+  assert.ok(Math.abs(a - b) < 1e-9, `${what} ${String(a)} vs ${String(b)}`)
+}
+
+function byId(rows: SourceView[], id: string): SourceView {
+  const r = rows.find((x) => x.id === id)
+  assert.ok(r, id)
+  return r
+}
+
+// The tester's case: a mage's pet dealt 2,580 over its 10 s of life, then died. The mage keeps
+// nuking; the engine's rows do not change for the pet (its own clock stopped), only the fight grows.
+const PET_DEAD = row('pet:1', 'pet', 2580, 10)
+
+test('Fight: a dead pet keeps its damage and its DPS falls while the fight stays open', () => {
+  const seen: number[] = []
+  for (const sec of [10, 20, 30, 45]) {
+    const you = row('you', 'you', 100 * sec, sec)
+    const rows = [you, PET_DEAD]
+    const pet = byId(level1(rows, false, clock('fight', sec, rows)), 'pet:1')
+    assert.equal(pet.total, 2580, 'the damage stays')
+    seen.push(pet.dps)
+    // Active, the pet's own clock: frozen at 258 the whole time (the report).
+    assert.equal(byId(level1(rows, false, clock('active', sec, rows)), 'pet:1').dps, 258)
+  }
+  ;[258, 129, 86, 2580 / 45].forEach((want, i) => close(seen[i], want, `step ${String(i)}`))
+  for (let i = 1; i < seen.length; i++) assert.ok(seen[i] < seen[i - 1], `falls at step ${String(i)}`)
+})
+
+test('Fight: at the fight end every row is its total over the fight span, one shared divisor', () => {
+  const you = row('you', 'you', 9000, 40)
+  const late = row('member:bob', 'member', 3000, 5)
+  const rows = [you, PET_DEAD, late]
+  const span = 45
+  const shown = level1(rows, false, clock('fight', span, rows))
+  for (const r of shown) assert.ok(Math.abs(r.dps - r.total / span) < 1e-9, r.id)
+  // One divisor: the rows add up to the fight's own headline rate.
+  const sum = shown.reduce((n, r) => n + r.dps, 0)
+  assert.ok(Math.abs(sum - fight(span, rows).outDps) < 1e-9)
+  // …and rank by total, which under one divisor is rate order: the late joiner's big own-clock rate no
+  // longer puts them first.
+  assert.deepEqual(shown.map((r) => r.id), ['you', 'member:bob', 'pet:1'])
+})
+
+test('Fight: "You + pet" inside your bar is a true sum over one span', () => {
+  const you = row('you', 'you', 9000, 40)
+  const rows = [you, PET_DEAD]
+  const mine = byId(level1(rows, true, clock('fight', 45, rows)), 'you')
+  assert.equal(mine.total, 11580)
+  assert.ok(Math.abs(mine.dps - 11580 / 45) < 1e-9)
+  // The drill's headline is the same figure.
+  const drilled = meterPanel(rows, true, { entityId: 'you' }, { clock: clock('fight', 45, rows) })
+  assert.ok(Math.abs(panelRate(drilled, 0) - 11580 / 45) < 1e-9)
+})
+
+test('Fight: the With its owner pair box and the packs sum the fight rates', () => {
+  const you = row('you', 'you', 9000, 40)
+  const pet2 = row('pet:2', 'pet', 1000, 20)
+  const rows = [you, PET_DEAD, pet2]
+  const c = clock('fight', 50, rows)
+  const grouped = groupedPanel(meterPanel(rows, false, null, { clock: c }), true)
+  assert.equal(grouped.level, 1)
+  const pair = grouped.level === 1 ? grouped.groups?.[0] : undefined
+  assert.ok(pair)
+  assert.ok(Math.abs(pair.dps - 12580 / 50) < 1e-9)
+  const withPack = meterPanel(rows, false, null, { clock: c, pack: { selfName: 'Malkil' } })
+  const pack = withPack.level === 1 ? withPack.sources.find((s) => s.id === 'pets:you') : undefined
+  assert.ok(pack)
+  assert.ok(Math.abs(pack.dps - 3580 / 50) < 1e-9)
+})
+
+test('Fight: a drill’s lanes are over the fight span and carry the rate their bar prints', () => {
+  const you = source('you', 'You', 'you', [
+    cat('melee', [skill('Slash', { total: 600, hits: 6, max: 150 })]),
+    cat('spell', [skill('Lightning', { total: 400, hits: 2, max: 200 })])
+  ])
+  const lanes = nestedRows(you, [], 20, { mode: 'fight', fightSec: 50 })
+  assert.deepEqual(lanes.map((r) => r.dps), [12, 8])
+  assert.deepEqual(lanes.map((r) => (r.kind === 'skill' ? r.skill.dps : undefined)), [12, 8])
+  // Active (or no clock): the lanes are over the segment's active seconds, as before, untouched.
+  const before = nestedRows(you, [], 20)
+  assert.deepEqual(nestedRows(you, [], 20, { mode: 'active', fightSec: 50 }), before)
+  assert.deepEqual(before.map((r) => r.dps), [30, 20])
+  assert.equal(before[0].kind === 'skill' ? before[0].skill.dps : 'x', undefined)
+})
+
+test('Active: the panel is exactly the one built before the setting existed', () => {
+  const you = row('you', 'you', 9000, 40)
+  const bob = row('member:bob', 'member', 3000, 5)
+  const rows = [you, PET_DEAD, bob]
+  const c = clock('active', 45, rows)
+  for (const combine of [true, false]) {
+    assert.deepEqual(meterPanel(rows, combine, null, { clock: c }), meterPanel(rows, combine, null), String(combine))
+    for (const id of ['you', 'pet:1', 'member:bob']) {
+      assert.deepEqual(
+        meterPanel(rows, combine, { entityId: id }, { activeSec: 30, clock: c }),
+        meterPanel(rows, combine, { entityId: id }, { activeSec: 30 }),
+        `${id} ${String(combine)}`
+      )
+    }
+  }
+  // The engine's own-clock rates stand: Bob's 600 over his own 5 s, the pet's frozen 258.
+  const shown = level1(rows, false, c)
+  assert.deepEqual(shown.map((r) => [r.id, r.dps]), [['member:bob', 600], ['pet:1', 258], ['you', 225]])
+  assert.equal(withDpsMode(rows, c), rows, 'by reference')
+  assert.equal(withDpsMode(rows, null), rows, 'no clock is Active')
+})
+
+test('Both: rows rank on the fight rate and carry the own-clock rate beside it', () => {
+  const you = row('you', 'you', 9000, 40)
+  const bob = row('member:bob', 'member', 3000, 5)
+  const rows = [you, PET_DEAD, bob]
+  const shown = level1(rows, false, clock('both', 45, rows))
+  assert.deepEqual(shown.map((r) => r.id), ['you', 'member:bob', 'pet:1'])
+  assert.deepEqual(shown.map((r) => r.activeDps), [225, 600, 258])
+  for (const r of shown) assert.ok(Math.abs(r.dps - r.total / 45) < 1e-9)
+  // Your bar with the pet inside: fight rates summed, active rates summed (as Active adds them).
+  const mine = byId(level1(rows, true, clock('both', 45, rows)), 'you')
+  assert.ok(Math.abs(mine.dps - 11580 / 45) < 1e-9)
+  assert.equal(mine.activeDps, 225 + 258)
+  assert.equal(formatMeterRate(mine), '257 dps · 483 active')
+  assert.equal(formatMeterRate({ dps: 258 }), '258 dps')
+})
+
+test('the fight divisor: the headline’s own time, the stay’s for a zone, the length for incoming', () => {
+  assert.equal(fightClockSec({ outTotal: 9000, outDps: 200, durationSec: 45 }, 'out'), 45)
+  // A zone stay's headline divides by its fights plus loose time, not its `durationSec`.
+  assert.equal(fightClockSec({ outTotal: 12000, outDps: 100, durationSec: 90 }, 'out'), 120)
+  assert.equal(fightClockSec({ outTotal: 12000, outDps: 100, durationSec: 90 }, 'in'), 90)
+  // Nothing landed yet, and the one-second floor every DPS in the app keeps.
+  assert.equal(fightClockSec({ outTotal: 0, outDps: 0, durationSec: 7 }, 'out'), 7)
+  assert.equal(fightClockSec({ outTotal: 50, outDps: 50, durationSec: 0 }, 'out'), 1)
+  assert.equal(fightClockSec({ outTotal: 0, outDps: 0, durationSec: 0 }, 'in'), 1)
+})
+
+test('the You headline and the stat line follow the mode', () => {
+  const seg = { ...fight(45, [row('you', 'you', 9000, 40)]), selfSec: 40 }
+  const share = { total: 9000, dps: 200 }
+  const who = { scope: 'you' as const, roster: EMPTY_ROSTER }
+  assert.equal(scopeModeRate('active', seg, who, share), scopeRate(seg, 'you', EMPTY_ROSTER, share))
+  assert.equal(scopeModeRate('active', seg, who, share), 225)
+  assert.equal(scopeModeRate('fight', seg, who, share), 200)
+  assert.equal(scopeModeRate('both', seg, who, share), 200)
+  const full = { ...seg, entities: [row('you', 'you', 9000, 40)] } as unknown as SegmentView
+  assert.equal(dpsValue(full, EMPTY_ROSTER, 'fight').value, '200')
+  assert.equal(dpsValue(full, EMPTY_ROSTER, 'active').value, '225')
+  assert.equal(dpsValue(full, EMPTY_ROSTER).value, '225', 'no mode is today’s')
+})
+
+test('the paste names the mode in its rate column; Both adds Active DPS', () => {
+  const you = row('you', 'you', 9000, 40)
+  const seg = { name: 'a gnoll', durationSec: 45, activeSec: 45, outTotal: 9000, outDps: 200, activeDps: 200, entities: [you], enemyHealTotal: 0 } as unknown as SegmentView
+  const shown = (mode: DpsClock['mode'] | undefined): string => {
+    const rows = level1([you], false, mode ? clock(mode, 45, [you]) : null)
+    return formatSegmentText(seg, 'out', null, { rows, total: 9000, dps: 200, activeDps: 200, ...(mode ? { dpsMode: mode } : {}) })
+  }
+  assert.match(shown(undefined), /Source\s+Total\s+DPS\s*\n.*9\.0k\s+225 dps/)
+  assert.match(shown('fight'), /Source\s+Total\s+Fight DPS\s*\n.*9\.0k\s+200 dps/)
+  assert.match(shown('active'), /Source\s+Total\s+Active DPS\s*\n.*9\.0k\s+225 dps/)
+  assert.match(shown('both'), /Source\s+Total\s+DPS\s+Active DPS\s*\n.*9\.0k\s+200 dps\s+225 dps/)
+  assert.deepEqual(dpsColumns('both'), ['DPS', 'Active DPS'])
+  assert.equal(DPS_MODE_TAG.fight, 'Fight DPS')
+})
+
+test('activeSum adds only rows that carry an own-clock rate', () => {
+  assert.deepEqual(activeSum([{ total: 1, dps: 1 }]), {})
+  assert.deepEqual(activeSum([{ total: 1, dps: 1, activeDps: 3 }, { total: 1, dps: 1, activeDps: 4 }]), { activeDps: 7 })
+})
+
+test('the setting: Fight by default, every mode round-trips through its stored word', () => {
+  assert.equal(DPS_MODE_KEY, 'eq.combat.dpsMode')
+  assert.equal(DEFAULT_DPS_MODE, 'fight')
+  for (const raw of [null, '', 'Fight', 'eqlogparser', '1', 'undefined']) assert.equal(readDpsMode(raw), 'fight', String(raw))
+  assert.deepEqual(DPS_MODES, ['fight', 'active', 'both'])
+  for (const m of DPS_MODES) assert.equal(readDpsMode(writeDpsMode(m)), m)
+})

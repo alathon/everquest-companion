@@ -191,7 +191,11 @@ test('a drilled paste with no pet nested is the plain block, byte for byte', () 
 test('the panel hands the drilled paste its own headline', () => {
   const panel = readFileSync(new URL('../src/renderer/src/features/combat/SegmentPanel.tsx', import.meta.url), 'utf8')
   // …and, for "<Owner>'s Pets" (2026-12-02), the pets that drill lists.
-  assert.match(panel, /formatDrillText\(seg, panel\.subject, panel\.pets, \{ selfLabel, total: head\.total, dps: head\.dps, members: panel\.members \}\)/)
+  // …and, for the DPS mode (2026-12-13), the clock its lanes and pets were ordered by.
+  assert.match(
+    panel,
+    /formatDrillText\(seg, panel\.subject, panel\.pets, \{ selfLabel, total: head\.total, dps: head\.dps, members: panel\.members, clock: meterClock\(seg, mode, dpsMode\) \}\)/
+  )
 })
 
 // "WITH ITS OWNER": the panel draws each pet under its master with the pair's figures in a box. The

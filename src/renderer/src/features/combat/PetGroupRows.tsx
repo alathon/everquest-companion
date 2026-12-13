@@ -9,7 +9,7 @@ import { memo } from 'react'
 import { Box, Chip, Stack, Typography } from '@mui/material'
 import { KIND_COLOR } from './combatShared'
 import { KindChip, StatBadges } from './EntityRow'
-import { formatNum as fmt, formatRate } from '../../lib/formatRate'
+import { formatNum as fmt, formatMeterRate } from '../../lib/formatRate'
 import { Tooltip } from '../../lib/Tooltip'
 import type { Drill } from './dashboardData'
 import type { PetGroupLine, PetGroupRow } from '@shared/combatPetGroups'
@@ -58,7 +58,7 @@ function GroupLine({
   const e = line.source
   const lead = rank !== null
   const crit = e.critPct >= 1 ? `${Math.round(e.critPct)}% crit` : ''
-  const right = pair ? `${fmt(e.total)} · ${formatRate(e.dps)}${crit ? ` · ${crit}` : ''}` : crit
+  const right = pair ? `${fmt(e.total)} · ${formatMeterRate(e)}${crit ? ` · ${crit}` : ''}` : crit
   return (
     <Box
       data-testid="meter-group-line"
@@ -117,7 +117,7 @@ function TotalBox({ row, pair }: { row: PetGroupRow; pair: boolean }): React.JSX
       {pair ? (
         <>
           <Typography variant="caption" sx={{ fontWeight: 600, lineHeight: 1.3 }}>
-            {formatRate(row.dps)}
+            {formatMeterRate(row)}
           </Typography>
           <Typography variant="caption" sx={{ lineHeight: 1.3, color: 'rgba(255,255,255,0.75)' }}>
             {fmt(row.total)}
@@ -125,7 +125,7 @@ function TotalBox({ row, pair }: { row: PetGroupRow; pair: boolean }): React.JSX
         </>
       ) : (
         <Typography variant="caption" noWrap sx={{ ml: 'auto' }}>
-          {`${formatRate(row.dps)} · ${fmt(row.total)}`}
+          {`${formatMeterRate(row)} · ${fmt(row.total)}`}
         </Typography>
       )}
     </Box>

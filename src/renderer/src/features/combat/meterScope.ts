@@ -25,6 +25,7 @@
 import { effectiveScope, isScopedKind } from '../../../../shared/roster'
 import type { MeterScope, RosterSnap } from '@shared/roster'
 import type { HealSourceView, SegmentView, SourceView } from '@shared/combat'
+import type { DpsMode } from '@shared/meterDpsMode'
 
 // The two row-id readers live beside the pet grouping, which pairs an ally pet with its charmer by
 // the same keys (shared/combatPetGroups.ts); re-exported here for this file's callers and tests.
@@ -96,6 +97,20 @@ export function scopeRate(
 ): number {
   const own = seg.selfSec ?? 0
   return effectiveScope(scope, roster) === 'you' && own > 0 ? share.total / Math.max(1, own) : share.dps
+}
+
+/**
+ * THE HEADLINE RATE UNDER THE METER'S DPS MODE (shared/meterDpsMode.ts). Active is `scopeRate`.
+ * Fight and Both rate every row over the fight's length, so the You headline is too: its share of
+ * the fight's rate, as Group's and Everyone's always were.
+ */
+export function scopeModeRate(
+  mode: DpsMode,
+  seg: Pick<SegmentView, 'selfSec'>,
+  who: { scope: MeterScope; roster: RosterSnap },
+  share: { total: number; dps: number }
+): number {
+  return mode === 'active' ? scopeRate(seg, who.scope, who.roster, share) : share.dps
 }
 
 /**

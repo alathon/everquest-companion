@@ -37,13 +37,17 @@ The "You + pet" adding was a deliberate choice (BRANCH_NOTES, `requirements/mete
 0.2-2.3% of EQLogParser because B and C partly cancel. Option: show several columns side by side
 (own-clock DPS, raid-time DPS, rolling 6 s DPS) instead of picking one.
 
-Recommendation (2026-12-13, owner asked "give them the ABC option themselves and name them or just
-pick one?"): one default plus one named switch, not three toggles.
-- Default "Your active time": today's meter plus B (gaps over 6 s with no action of yours do not
-  count), which is the owner's stated intent.
-- Preferences switch "Match EQLogParser": adds C and EQLogParser's per-mob spans, for players
-  comparing with it; the meter header names the mode so screenshots are unambiguous.
-- "You + pet": combined damage / combined clock in both modes (A), no option.
+**Owner decided, 2026-12-13** (after tester feedback: a mage's pet died at 258 DPS and the meter
+stayed at 258 for the rest of the fight): a DPS mode on every damage meter, **Fight | Active | Both**,
+Fight the default, persisted in Preferences > Combat and named on each meter.
+- Fight: every row's damage over the whole fight's length, one divisor for everyone, so "You + pet"
+  is a true sum (this settles A for Fight) and a dead pet's DPS keeps falling while the fight is open.
+  The divisor is the fight headline's own: last damage minus first damage by anyone, floored at 1 s,
+  without C's +1 s (the fight's length everywhere else in the app is plain last-minus-first).
+- Active: the owner's own-clock view, today's numbers unchanged (A stays a sum of rates there).
+- Both: the two figures side by side, DPS (fight) and Active DPS, ranked by the fight figure.
+B (dropping quiet gaps) and D are not part of this decision. Built on branch `dps-mode-1213`
+(`requirements/meter-dps-clock.md`, 2026-12-13 row).
 
 ## 2. Resist labels: faster and clearer? (answer: yes / no per letter)
 

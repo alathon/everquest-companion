@@ -35,7 +35,8 @@ import { landEvidence } from './landEvidence'
 import { nestedRows, type OwnRow } from './petRows'
 import { RANK, count, fmtDur, pctText, statLines, subjectLine, table, wrapText, type Col } from './copyTable'
 import { headlineClockSec } from './headlineClock'
-import { formatNum, formatRate } from '../../lib/formatRate'
+import { formatMeterRate, formatNum, formatRate } from '../../lib/formatRate'
+import { dpsColumns, type DpsClock, type DpsMode } from '../../../../shared/meterDpsMode'
 
 // The width constant and the `m:ss` spelling keep their old import path: combatShared.tsx
 // re-exports `fmtDur` from HERE for every JSX surface, and the copy goldens import MAX_WIDTH.
@@ -86,6 +87,9 @@ export interface ShownSources {
   activeDps: number
   /** the "With its owner" layout's rows over `rows`, when the panel is drawing them. */
   groups?: PetGroupRow[]
+  /** the meter's DPS mode (shared/meterDpsMode.ts): names the rate column, and Both adds the
+   *  Active DPS column. Absent: one column headed `DPS`, as before the setting. */
+  dpsMode?: DpsMode
 }
 
 /** The whole direction, unscoped: what a caller with no panel pastes, ranked by DPS as a panel is. */
@@ -128,15 +132,26 @@ function segmentStats(seg: SegmentView, mode: 'out' | 'in', shown: ShownSources)
  * One line of the "With its owner" list as the panel draws it: a source, or a pair's figures from
  * its total box. Every one of those is a number the row shows.
  */
-function groupCells(line: PetGroupPrintLine, cells: (e: SourceView, rank: string) => string[], width: number): string[] {
+function groupCells(
+  line: PetGroupPrintLine,
+  cells: (e: SourceView, rank: string) => string[],
+  width: number,
+  dpsMode: DpsMode | undefined
+): string[] {
   if (line.kind === 'source') return cells(line.source, line.rank === null ? '' : String(line.rank))
-  const together = ['', 'Together', formatNum(line.total), formatRate(line.dps)]
+  const together = ['', 'Together', formatNum(line.total), ...rateCells(line, dpsMode)]
   while (together.length < width) together.push('')
   return together
 }
 
+/** A row's rate cells under the mode: its rate, and in Both its own-clock rate beside it. */
+function rateCells(r: { dps: number; activeDps?: number }, dpsMode: DpsMode | undefined): string[] {
+  return dpsMode === 'both' ? [formatRate(r.dps), formatRate(r.activeDps ?? r.dps)] : [formatRate(r.dps)]
+}
+
 /** The ranked source table. Optional columns appear only when some row HAS that data. */
-function sourceTable(rows: SourceView[], mode: 'out' | 'in', selfLabel: string | null, groups?: PetGroupRow[]): string[] {
+function sourceTable(rows: SourceView[], mode: 'out' | 'in', selfLabel: string | null, shown: Pick<ShownSources, 'groups' | 'dpsMode'>): string[] {
+  const { groups, dpsMode } = shown
   const showCrit = rows.some((r) => r.crits > 0)
   const showHit = rows.some((r) => r.misses > 0)
   const showResist = rows.some((r) => r.resists > 0)
@@ -144,14 +159,14 @@ function sourceTable(rows: SourceView[], mode: 'out' | 'in', selfLabel: string |
     { header: RANK, align: 'right' },
     { header: mode === 'out' ? 'Source' : 'Attacker', align: 'left' },
     { header: 'Total', align: 'right' },
-    { header: 'DPS', align: 'right' }
+    ...(dpsMode ? dpsColumns(dpsMode) : ['DPS']).map((header): Col => ({ header, align: 'right' }))
   ]
   if (showCrit) cols.push({ header: 'Crit', align: 'right' })
   if (showHit) cols.push({ header: 'Hit', align: 'right' })
   if (showResist) cols.push({ header: 'Resist', align: 'right' })
 
   const cellsOf = (e: SourceView, rank: string): string[] => {
-    const cells = [rank, sourceName(e, selfLabel), formatNum(e.total), formatRate(e.dps)]
+    const cells = [rank, sourceName(e, selfLabel), formatNum(e.total), ...rateCells(e, dpsMode)]
     if (showCrit) cells.push(e.crits > 0 ? pctText(e.critPct) : '')
     // Same omission the meter row makes: hit% is only meaningful once a swing was avoided.
     if (showHit) cells.push(e.misses > 0 ? pctText(e.hitPct) : '')
@@ -161,7 +176,7 @@ function sourceTable(rows: SourceView[], mode: 'out' | 'in', selfLabel: string |
   return table(
     cols,
     groups
-      ? petGroupPrintLines(groups).map((line) => groupCells(line, cellsOf, cols.length))
+      ? petGroupPrintLines(groups).map((line) => groupCells(line, cellsOf, cols.length, dpsMode))
       : rows.map((e, i) => cellsOf(e, String(i + 1)))
   )
 }
@@ -229,7 +244,7 @@ export function formatSegmentText(
     return out.join('\n')
   }
 
-  out.push('', ...sourceTable(rows, mode, selfLabel, shown.groups))
+  out.push('', ...sourceTable(rows, mode, selfLabel, shown))
   if (mode === 'in') out.push(...healFooter(seg))
   return out.join('\n')
 }
@@ -342,7 +357,7 @@ export function formatEntityText(
 
 /** One source's own figures, the run under the subject line. */
 function entityStats(entity: SourceView): string[] {
-  const stats = [formatNum(entity.total), formatRate(entity.dps), `${entity.hits} hits`]
+  const stats = [formatNum(entity.total), formatMeterRate(entity), `${entity.hits} hits`]
   if (entity.crits > 0) stats.push(`${Math.round(entity.critPct)}% crit`)
   if (entity.misses > 0) stats.push(`${Math.round(entity.hitPct)}% hit`)
   if (entity.resists > 0) stats.push(`${Math.round(entity.resistPct)}% resist`)
@@ -363,13 +378,13 @@ export function formatDrillText(
   seg: SegmentView,
   entity: SourceView,
   pets: SourceView[],
-  shown: { selfLabel: string | null; total: number; dps: number; members?: SourceView[] }
+  shown: { selfLabel: string | null; total: number; dps: number; members?: SourceView[]; clock?: DpsClock | null }
 ): string {
   const { selfLabel } = shown
   if (pets.length === 0) return formatEntityText(seg, entity, shown.members ?? [], selfLabel)
   const who = pets.length > 1 ? 'With pets' : 'With pet'
   const lead = statLines([who, formatNum(shown.total), formatRate(shown.dps)])
-  return entityBlock(seg, entity, pets, { selfLabel, lead, stats: [sourceName(entity, selfLabel), ...entityStats(entity)] })
+  return entityBlock(seg, entity, pets, { selfLabel, lead, stats: [sourceName(entity, selfLabel), ...entityStats(entity)], clock: shown.clock })
 }
 
 /** The drilled block: subject line, any lead line, the stat run, then the one table. */
@@ -377,9 +392,10 @@ function entityBlock(
   seg: SegmentView,
   entity: SourceView,
   pets: SourceView[],
-  head: { selfLabel: string | null; lead: string[]; stats: string[] }
+  head: { selfLabel: string | null; lead: string[]; stats: string[]; clock?: DpsClock | null }
 ): string {
-  const rows = pets.length > 0 ? nestedRows(entity, pets, seg.activeSec) : null
+  // The same order the panel drew: lanes and pets rated by the meter's DPS mode (petRows.laneRow).
+  const rows = pets.length > 0 ? nestedRows(entity, pets, seg.activeSec, head.clock ?? null) : null
   const skills = flattenSkills(entity)
   const out = [subjectLine(sourceName(entity, head.selfLabel), seg), ...head.lead, ...statLines(head.stats)]
   if (skills.length === 0 && !rows) {

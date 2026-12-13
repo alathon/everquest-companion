@@ -20,7 +20,8 @@
 import { type JSX } from 'react'
 import { FormControlLabel, Stack, Switch, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import BarChartIcon from '@mui/icons-material/BarChart'
-import { usePetLayout, usePetPack, usePetsTogether } from '../combat/useCombatPrefs'
+import { useDpsMode, usePetLayout, usePetPack, usePetsTogether } from '../combat/useCombatPrefs'
+import { DPS_MODES, type DpsMode } from '@shared/meterDpsMode'
 import { PET_LAYOUTS, type PetLayout } from '../combat/combatPrefs'
 import { useModule } from '../../lib/useModule'
 import { petsLabel } from '@shared/combatPetPacks'
@@ -133,6 +134,47 @@ function PetLayoutSetting(): JSX.Element {
 }
 
 /**
+ * WHAT A METER ROW'S DPS DIVIDES BY (owner, 2026-12-13; shared/meterDpsMode.ts). Fight by default,
+ * after tester feedback; Active is the owner's own-clock view; Both shows the two side by side.
+ */
+const DPS_MODE_LABEL: Record<DpsMode, string> = { fight: 'Fight', active: 'Active', both: 'Both' }
+const DPS_MODE_HINT: Record<DpsMode, string> = {
+  fight:
+    'Each row’s damage over the whole fight, from its first damage by anyone to its end. Everyone shares one clock, so rows add up to the fight’s rate, and a pet that died keeps its damage while its DPS falls. This is how most meters count.',
+  active:
+    'Each row’s damage over its own time attacking, from its first to its last action in the fight. Someone who joined late is not held back by the time before they started.',
+  both: 'Two figures on every row: the fight DPS first (rows rank on it), then the active DPS over that row’s own time attacking.'
+}
+
+function DpsModeSetting(): JSX.Element {
+  const [mode, setMode] = useDpsMode()
+  return (
+    <Stack spacing={1}>
+      <ToggleButtonGroup
+        size="small"
+        exclusive
+        value={mode}
+        data-testid="pref-dps-mode"
+        // `exclusive` hands back null when the chosen button is pressed again: a no-op.
+        onChange={(_e, v: DpsMode | null) => {
+          if (v !== null) setMode(v)
+        }}
+        sx={{ alignSelf: 'flex-start' }}
+      >
+        {DPS_MODES.map((m) => (
+          <ToggleButton key={m} value={m} data-testid={`pref-dps-mode-${m}`} sx={{ px: 1.5, py: 0.25 }}>
+            {DPS_MODE_LABEL[m]}
+          </ToggleButton>
+        ))}
+      </ToggleButtonGroup>
+      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+        {DPS_MODE_HINT[mode]}
+      </Typography>
+    </Stack>
+  )
+}
+
+/**
  * Show YOUR name instead of "You" on the damage meters (owner ask). OFF by default: the engine
  * folds every self reference to "You" and that is what the meters have always shown; this only
  * swaps the DISPLAY of the self row — `Primitive (You)` — on the Combat tab, the Overview Damage
@@ -176,6 +218,13 @@ export function combatSection(): PrefSection {
         keywords:
           'scope whose damage you group everyone party raid roster member members source cohort filter meter meters overlay combat dps show hide',
         content: <MeterScopeSetting />
+      },
+      {
+        id: 'dps-mode',
+        label: 'How DPS is timed',
+        keywords:
+          'dps mode fight active both clock time timer divide divisor rate meter meters overlay combat own attacking eqlogparser sdps whole fight pet died decay column',
+        content: <DpsModeSetting />
       },
       {
         id: 'combine-pet',

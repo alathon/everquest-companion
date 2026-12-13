@@ -66,6 +66,19 @@ function ActiveDpsNote({
   )
 }
 
+/**
+ * WHICH DPS THE HEADLINE AND THE ROWS ARE (shared/meterDpsMode.ts): `Fight DPS`, `Active DPS` or,
+ * in Both, `DPS · Active DPS`, so a screenshot says which one it shows. Damage dimensions only.
+ */
+function DpsModeTag({ mode, tag }: { mode: MeterMode; tag?: string }): React.JSX.Element | null {
+  if (mode === 'heal' || !tag) return null
+  return (
+    <Typography component="span" variant="caption" data-testid="meter-dps-mode" sx={{ color: 'text.secondary', mr: 0.5 }}>
+      {tag}
+    </Typography>
+  )
+}
+
 /** How much of your damage the enemies healed back — effective DPS is lower by exactly this. */
 function EnemyHealNote({ seg, mode }: { seg: SegmentView; mode: MeterMode }): React.JSX.Element | null {
   if (mode !== 'out' || seg.enemyHealTotal <= 0) return null
@@ -130,6 +143,7 @@ export function SegmentHeader({
   total,
   dps,
   activeDps,
+  dpsTag,
   healing,
   copyView
 }: {
@@ -148,6 +162,8 @@ export function SegmentHeader({
   dps: number
   /** the same figures' active-time rate, scaled by the same fraction (SegmentPanel.headline). */
   activeDps: number
+  /** which DPS the meter shows (`meterDpsMode.DPS_MODE_TAG`); absent prints no tag. */
+  dpsTag?: string
   /** null in the Healing dimension — see the comment below. */
   copyView: (() => string) | null
 }): React.JSX.Element {
@@ -164,6 +180,7 @@ export function SegmentHeader({
         <DiedMark seg={seg} />
       </Typography>
       <Stack direction="row" spacing={0.5} sx={{ alignItems: 'baseline', minWidth: 0 }}>
+        <DpsModeTag mode={mode} tag={dpsTag} />
         {/* The rate carries its own UNIT WORD, so a healing headline can never be read as dps:
             `formatHealRate` prints 'hps' (lib/formatRate — one formatter, every surface). */}
         <Typography
