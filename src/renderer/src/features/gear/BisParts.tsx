@@ -83,8 +83,8 @@ export function ItemLine({ row, doors }: { row: GearRow; doors: ItemDoors }): JS
       {/* ONLY THE NAME IS THE LINK (owner: *"if i'm clikcing to the RIGHT of the text for the item name, don't make
           that a hyperlink"*): the box takes the row's width, the link only its text, so a click beside the
           name falls through to the card and opens the next five. */}
-      <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Link component="button" variant="body2" underline="hover" data-testid="bis-cell-item" onClick={(e: MouseEvent) => { e.stopPropagation(); doors.onOpenLoot?.(row.name) }} sx={{ fontWeight: 600, textAlign: 'left', overflowWrap: 'anywhere', maxWidth: '100%' }}>
+      <Box sx={{ flex: 1 }}>
+        <Link component="button" variant="body2" underline="hover" data-testid="bis-cell-item" onClick={(e: MouseEvent) => { e.stopPropagation(); doors.onOpenLoot?.(row.name) }} sx={{ fontWeight: 600, textAlign: 'left', maxWidth: '100%' }}>
           {row.name}
         </Link>
       </Box>
@@ -111,7 +111,7 @@ export function NextBestList({ label = 'Next best', empty, onInner, children }: 
  * One next-best item; the one worn in this cell is highlighted (owner: *"it needs to indicate that row is
  * worn"*). Each row has its own hover comparing IT with what is worn (owner: *"when i hover over a next
  * best, can we compare that hovred next best item to what i'm wearing?"*). `mark` is the word a worn row
- * carries, `notes` what stands between the name and the score.
+ * carries, `notes` the small words on the line under the name ("ratio 1.47", "untrained", "owned").
  */
 export function NextBestRow({ row, mark, score, compare, notes, doors }: { row: GearRow; mark?: string; score: number; compare: JSX.Element; notes?: ReactNode; doors: ItemDoors }): JSX.Element {
   const on = mark !== undefined
@@ -125,12 +125,18 @@ export function NextBestRow({ row, mark, score, compare, notes, doors }: { row: 
         sx={{ alignItems: 'center', px: 0.5, mx: -0.5, borderRadius: 0.5, bgcolor: on ? goodBadTint('good', 'rgb(102, 187, 106)', 18) : undefined, outline: on ? '1px solid' : 'none', outlineColor: 'success.main' }}
       >
         <ItemIcon name={row.name} />
-        <Typography variant="caption" sx={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
-          {row.name}
-          {on && <Box component="span" sx={{ ml: 0.5, color: 'success.main', fontWeight: 700 }}>{mark}</Box>}
-        </Typography>
-        {notes}
-        <Typography variant="caption" sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>{score.toFixed(1)}</Typography>
+        {/* THE NAME HAS THE ROOM (owner, 2026-12-12, names broken letter by letter, "Shiss / ar / Fangs": "we need to make
+            sure this type of thing NEVER happens again!"): the notes sit on a line of their own under it, and the name
+            wraps at spaces only. No `minWidth: 0` and no `overflowWrap: 'anywhere'`: the column never shrinks below its
+            longest word (tests/e2e/layoutGuards.mts checks every word is on one line). */}
+        <Box sx={{ flex: 1 }} data-testid="bis-next-name">
+          <Typography variant="caption" component="div">
+            {row.name}
+            {on && <Box component="span" sx={{ ml: 0.5, color: 'success.main', fontWeight: 700 }}>{mark}</Box>}
+          </Typography>
+          {notes ? <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: 'wrap', lineHeight: 1.2 }} data-testid="bis-next-notes">{notes}</Stack> : null}
+        </Box>
+        <Typography variant="caption" sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{score.toFixed(1)}</Typography>
         <WishButton row={row} wishes={doors.wishes} />
         <ExcludeButton row={row} excluded={doors.excluded} />
       </Stack>

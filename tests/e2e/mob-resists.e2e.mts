@@ -42,6 +42,7 @@ import {
 } from './appHarness.mjs'
 import { mainWindow } from './appWindow.mjs'
 import { launchOnFixture } from './logFixture.mjs'
+import { expectNoBrokenWords } from './layoutGuards.mjs'
 
 const GRID = '[data-testid="overview-grid"]'
 const NAV_MOBS = '[data-testid="nav-mobs"]'
@@ -100,7 +101,9 @@ async function openMobPage(page: Page): Promise<boolean> {
   const first = await textOf(page, RESULT_ROW)
   if (!check(`the top hit is ${MOB}`, first.toLowerCase().startsWith(MOB), first)) return false
   await page.click(RESULT_ROW, { timeout: 15_000 })
-  return check('its page opens with a Resists card', await appears(page, CARD, 20_000))
+  const opened = check('its page opens with a Resists card', await appears(page, CARD, 20_000))
+  if (opened) await expectNoBrokenWords(page, '[data-testid="app-content"]', 'Mobs, a mob page')
+  return opened
 }
 
 /** The degraded branch: no client spell data, so the card says so and draws no rows. */

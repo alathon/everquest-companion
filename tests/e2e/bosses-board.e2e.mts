@@ -22,6 +22,7 @@ import type { Page } from 'playwright-core'
 import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle, settleGone, sleep } from './appHarness.mjs'
 import { mainWindow, makeUserData, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
+import { expectNoBrokenWords } from './layoutGuards.mjs'
 
 const NAV_OVERVIEW = '[data-testid="nav-overview"]'
 const NAV_BOSSES = '[data-testid="nav-bosses"]'
@@ -71,6 +72,7 @@ async function stepPanel(page: Page): Promise<void> {
   if (!check('the List toggle draws rows', rows > 2, `${String(rows)} rows`)) return
   check('…with the detail panel on the right, showing the summary', (await countOf(page, PANEL)) === 1 && (await countOf(page, SUMMARY)) === 1)
   check('…and no circle-i anywhere', (await countOf(page, '[data-testid="boss-info"]')) === 0)
+  await expectNoBrokenWords(page, '[data-testid="app-content"]', 'Raid Targets, List view')
   check('…and no native hover title on a row (it popped over the panel)', (await countOf(page, `${ROW}[title]`)) === 0)
   const box = await page.locator(PANEL).boundingBox()
   const row = await page.locator(ROW).first().boundingBox()

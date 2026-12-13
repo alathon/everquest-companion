@@ -130,7 +130,7 @@ function bestBuy(paid: (LastPaid & { trip: SellerTrip | null }) | null, nearest:
 function BestLine({ best, travel, more }: { best: BestBuy; travel: SellerTravelState | null; more: number }): JSX.Element {
   const far = travel === null ? '' : tripText(best.trip, travel.zoneName)
   return (
-    <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
+    <Typography variant="body2">
       <MerchantLink name={best.merchant} zone={best.zone} />
       {best.zone !== undefined && (
         <>

@@ -13,6 +13,7 @@ import type { Page } from 'playwright-core'
 import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { makeUserData, mainWindow, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
+import { expectNoBrokenWords } from './layoutGuards.mjs'
 import { stepEpicsBanner, stepFactionPanel, stepFootLink, stepFullerRedirect, stepGuideDock, stepKunarkGiveMerge, stepMetNeeds, stepPlanFactionPanel, stepRealNames } from './questUiSteps.mjs'
 
 /** The quests spec's faction dump (quests.e2e.mts), so a need reads met or not met. */
@@ -26,7 +27,9 @@ function stageFactionDump(log: FixtureLog): void {
 async function openTab(page: Page): Promise<boolean> {
   await page.click('[data-testid="nav-quests"]', { timeout: 30_000 })
   const rows = await settle(() => page.evaluate(() => document.querySelectorAll('[data-testid="quests-row"]').length), (n) => n > 0, { timeoutMs: 60_000 })
-  return check('the Quests tab mounts from the nav and lists quests', rows > 0, `rows=${String(rows)}`)
+  const ok = check('the Quests tab mounts from the nav and lists quests', rows > 0, `rows=${String(rows)}`)
+  if (ok) await expectNoBrokenWords(page, '[data-testid="app-content"]', 'Quests')
+  return ok
 }
 
 async function main(): Promise<void> {
