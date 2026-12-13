@@ -174,6 +174,20 @@ test('best with buffs: the gear plus what the buffs give, every stat, and what c
   assert.equal(totalsRows({ AC: 5 }, {}, setup({ AC: 'S' }))[0].withBuffs, '5')
 })
 
+test('the totals row: the change from worn, neutral once both are at the cap, and how full the cap is', () => {
+  const outside = outsideStats({ race: 'Iksar', classes: TRIO, eminence: 7 }, [buffs({ STR: 200 })])
+  const rows = totalsRows({ STR: 265, AC: 712, END_REGEN: 16, HASTE: 0 }, { STR: 326, AC: 582, END_REGEN: 28, HASTE: 51 }, setup({ STR: 'S', AC: 'S', END_REGEN: 'B', HASTE: 'A' }), { defaults: { STR: 553, END_REGEN: 15 }, outside, over: 0.2 })
+  const of = (chip: TierChip): unknown[] => {
+    const x = rows.find((y) => y.chip === chip)
+    return [x?.diff, x?.ahead, x?.fill]
+  }
+  assert.deepEqual(of('AC'), ['+130', 'best', undefined])
+  assert.deepEqual(of('HASTE'), ['\u221251%', 'worn', undefined])
+  assert.deepEqual(of('STR'), ['\u221261', 'same', 1], '564 and 625 are both past 553')
+  assert.deepEqual(of('END_REGEN'), ['\u221212', 'same', 1], '16 and 28 are both past 15')
+  assert.equal(totalsRows({ STR: 254 }, {}, setup({ STR: 'S' }), { defaults: { STR: 553 }, outside: outsideStats({ race: 'Iksar', classes: TRIO, eminence: 7 }, []) })[0].fill, 353 / 553)
+})
+
 test('Count my buffs is on by default, for a store written before it too', () => {
   assert.equal(defaultBisPrefs().countBuffs, true)
   assert.equal(sanitizeBisPrefs({}).countBuffs, true)
