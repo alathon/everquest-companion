@@ -128,8 +128,6 @@ export interface QuestFilters {
   mine: boolean
   /** a faction the quest's receipt moves, '' = any */
   faction: string
-  /** an era banner, case-folded; '' = any, NO_ERA = pages with no banner */
-  era: string
   minLevel: number | null
   maxLevel: number | null
   epic: boolean
@@ -153,7 +151,6 @@ export const EMPTY_QUEST_FILTERS: QuestFilters = {
   cls: '',
   mine: false,
   faction: '',
-  era: '',
   minLevel: null,
   maxLevel: null,
   epic: false,
@@ -179,7 +176,6 @@ export function sanitizeQuestFilters(raw: unknown): QuestFilters {
     cls: str(r.cls),
     mine: bool(r.mine),
     faction: str(r.faction),
-    era: str(r.era),
     minLevel: level(r.minLevel),
     maxLevel: level(r.maxLevel),
     epic: bool(r.epic),
@@ -225,8 +221,6 @@ function levelMatches(q: QuestEntry, f: QuestFilters): boolean {
 
 function facetsMatch(q: QuestEntry, f: QuestFilters): boolean {
   if (f.zone !== '' && q.startZone !== f.zone) return false
-  // a filter stored before eras were merged holds the raw token: it still matches
-  if (f.era !== '' && questEraFacet(q.eraTag).value !== f.era && eraKey(q.eraTag) !== f.era) return false
   if (f.faction !== '' && !(q.factions ?? []).some((h) => h.name === f.faction)) return false
   return levelMatches(q, f)
 }
@@ -447,9 +441,10 @@ export interface QuestFacetOption {
   count: number
 }
 
+/** The menus' options. The era is the tab's Era chip (EraFilterChip, the app-wide control), not a menu here: the
+ *  old Era menu beside it was the same question twice (2026-12-12). */
 export interface QuestFacets {
   zones: QuestFacetOption[]
-  eras: QuestFacetOption[]
   factions: QuestFacetOption[]
 }
 
@@ -470,15 +465,12 @@ export interface QuestFacetScope {
 /** The filter menus' options with counts, over the quests the list can show (in era; a {{Delete}} page with a reason only with `showWikiDeleted`). */
 export function questFacets(quests: readonly QuestEntry[], outOfEra: (q: QuestEntry) => boolean = (q) => questOutOfEra(q), scope: QuestFacetScope = {}): QuestFacets {
   const zones = new Map<string, QuestFacetOption>()
-  const eras = new Map<string, QuestFacetOption>()
   const factions = new Map<string, QuestFacetOption>()
   for (const q of quests) {
     if (outOfEra(q)) continue
     if (scope.showWikiDeleted !== true && questHiddenByDefault(scope.details?.[q.page])) continue
     if (q.startZone !== undefined && q.startZone !== '') tally(zones, q.startZone, q.startZone)
-    const era = questEraFacet(q.eraTag)
-    tally(eras, era.value, era.label)
     for (const name of new Set((q.factions ?? []).map((h) => h.name))) tally(factions, name, name)
   }
-  return { zones: [...zones.values()].sort(byLabel), eras: [...eras.values()].sort(byLabel), factions: [...factions.values()].sort(byLabel) }
+  return { zones: [...zones.values()].sort(byLabel), factions: [...factions.values()].sort(byLabel) }
 }

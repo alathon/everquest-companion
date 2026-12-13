@@ -1,5 +1,6 @@
-// quests/QuestFilterControls.tsx — the browse screen's filter row (start zone, class, faction, era,
-// level) and its chips (Favorites only, My classes, Epic quests, Repeatable, Gives exp, Has steps).
+// quests/QuestFilterControls.tsx — the browse screen's filter row (start zone, class, faction, level)
+// and its chips (Favorites only, My classes, Epic quests, Repeatable, Gives exp, Zone I'm in, Era, Has steps).
+// The Era chip is the app-wide era control; the Era menu that sat in the row as well was dropped (2026-12-12).
 
 import { EraFilterChip } from '../../components/EraFilterChip'
 import { type JSX, memo } from 'react'
@@ -53,7 +54,7 @@ function LevelRange({ f, set }: { f: QuestFilters; set: SetFilters }): JSX.Eleme
   )
 }
 
-/** The five menus, in a grid that wraps to the window. */
+/** The four menus (the level range one of them), in a grid that wraps to the window. */
 export const QuestFilterRow = memo(function QuestFilterRow({ f, facets, set }: { f: QuestFilters; facets: QuestFacets; set: SetFilters }): JSX.Element {
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 1, my: 1.25 }}>
@@ -67,7 +68,6 @@ export const QuestFilterRow = memo(function QuestFilterRow({ f, facets, set }: {
         ))}
       </TextField>
       <FacetSelect label="Faction" value={f.faction} options={facets.factions} onChange={(faction) => set({ faction })} testId="quests-filter-faction" />
-      <FacetSelect label="Era" value={f.era} options={facets.eras} onChange={(era) => set({ era })} testId="quests-filter-era" />
       <LevelRange f={f} set={set} />
     </Box>
   )
