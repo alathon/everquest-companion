@@ -8,7 +8,22 @@ const TWO_WORD: [&str; 3] = ["Slay Undead", "Finishing Blow", "Crippling Blow"];
 
 /// `"Riposte Critical"` → `["Riposte", "Critical"]`, each token borrowed from the modifier (or
 /// one of the three phrases).
+///
+/// `Riposte` beside `Strikethrough` is dropped: `(Riposte Strikethrough)` marks a swing that
+/// struck through the DEFENDER's riposte, so it is the attacker's own landed swing and no riposte
+/// of theirs (EQLogParser `LineModifiersParser.IsRiposte`). In the owner's logs (Aug 12 to Dec 13)
+/// 17,713 of 17,738 `You ... (Riposte)` hits follow `... but YOU riposte!` within a second; only
+/// 122 of 918 `(Riposte Strikethrough)` hits do.
 pub fn parse_modifiers(modifier: Option<&str>) -> Vec<&str> {
+    let mut mods = split_modifiers(modifier);
+    if mods.iter().any(|m| m.eq_ignore_ascii_case("strikethrough")) {
+        mods.retain(|m| !m.eq_ignore_ascii_case("riposte"));
+    }
+    mods
+}
+
+/// The paren modifier as tokens, every word kept.
+fn split_modifiers(modifier: Option<&str>) -> Vec<&str> {
     // The app's falsy test covers undefined and the empty string, hence two checks rather than one.
     let Some(modifier) = modifier else {
         return Vec::new();
@@ -78,5 +93,31 @@ pub fn damage_category<S: AsRef<str>>(dtype: &str, mods: &[S]) -> &'static str {
         "dot" => "dot",
         "ds" => "ds",
         other => unreachable!("unknown damage type {other}"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_riposte_struck_through_is_no_riposte() {
+        assert_eq!(parse_modifiers(Some("Riposte")), ["Riposte"]);
+        assert_eq!(
+            parse_modifiers(Some("Riposte Critical")),
+            ["Riposte", "Critical"]
+        );
+        assert_eq!(
+            parse_modifiers(Some("Riposte Strikethrough")),
+            ["Strikethrough"]
+        );
+        assert_eq!(
+            parse_modifiers(Some("Riposte Strikethrough Finishing Blow")),
+            ["Finishing Blow", "Strikethrough"]
+        );
+        assert_eq!(
+            parse_modifiers(Some("Strikethrough Critical")),
+            ["Strikethrough", "Critical"]
+        );
     }
 }

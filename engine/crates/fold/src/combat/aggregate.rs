@@ -193,7 +193,8 @@ pub struct CategoryStat {
 ///
 /// The log prints 14 compound modifier forms which decompose over 8 bases (Critical, Riposte, Slay
 /// Undead, Finishing Blow, Flurry, Rampage, Crippling Blow, Strikethrough). The parser decomposes;
-/// this tallies the components.
+/// this tallies the components. A `Riposte` beside `Strikethrough` never arrives: the parser drops
+/// it, since that swing struck through the defender's riposte (`taxonomy::parse_modifiers`).
 ///
 /// `total` is an index, not a second accumulation — `add_to_source` already booked the amount into
 /// the source, the category and the lane. Avoided swings carry no amount and contribute 0.
