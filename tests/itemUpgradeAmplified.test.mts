@@ -99,7 +99,7 @@ test('THE GEAR TABLE AND BEST IN SLOT READ THE SAME AMPLIFIED NUMBERS (scaleGear
   assert.deepEqual(scaleGearStats({ DMG: 16, DELAY: 22, WEIGHT: 0.5 }, AMPLIFIED, false), { DMG: 36, DELAY: 22, SV_VOID: 2, WEIGHT: 0.1 })
   assert.deepEqual(scaleGearStats({ DMG: 16, DELAY: 22, WEIGHT: 0.5 }, EMPTY, false), { DMG: 33, DELAY: 22, WEIGHT: 0.1 })
   // A stated SV Void keeps its own rule: what the amplification does to it is not known.
-  assert.equal(scaleGearStats({ STR: 15, SV_VOID: 30 }, AMPLIFIED, false).SV_VOID, 40)
+  assert.equal(scaleGearStats({ STR: 15, SV_VOID: 30 }, AMPLIFIED, false).SV_VOID, 41)
 })
 
 test('NOTHING ON RESISTS, REGENS, HASTE, ACCURACY, RANGE, WEIGHT OR A PENALTY; NOTHING BELOW +11 OR WITH THE SLOT EMPTY', () => {

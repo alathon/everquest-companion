@@ -246,8 +246,8 @@ test("BO STAFF OF TRORSMANG +0, +1 AND +11 (THE OWNER'S SCREENSHOT, 2026-12-08):
 // ---- every item window in the owner's screenshots of 2026-12-08, read again for the +11 rules ---------------
 // 21 windows in 16 screenshots. Two are +11 (Thornstinger and Bo Staff of Trorsmang, both pinned above); every
 // other one is +10 or lower. None has a +11 Backstab beside a second backstab weapon, a base Weight over 5.0 at
-// +11, a page-stated SV Void at +11, a regen at +11 or any Haste, so those stay
-// at +10 (`itemStats.PLUS11_STATS_NOTE`). No window contradicts a rule. The windows below were not pinned yet.
+// +11, a page-stated SV Void at +11, a regen at +11 or any Haste; those run their rule at level 11 like the rest
+// (itemUpgrade.ts "ALL OF +11", 2026-12-12). No window contradicts a rule. The windows below were not pinned yet.
 
 test("WU'S FIST OF MASTERY +10 AT 0/1024 (OWNER SCREENSHOT 2026-12-08): DMG 16 -> 32, WEIGHT 0.5 -> 0.1, ACCURACY 25%", () => {
   // The window (Augmented, Modified): Base Dmg 32, Delay 22, Dmg Bon 11, Ratio 1.455, Accuracy +25%, Weight 0.1, TINY.
