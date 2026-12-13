@@ -11,6 +11,7 @@ import type { QuestEvidence, QuestItemNeed } from '@shared/quests/types'
 import { questFactionToMax, questLoggedHits, questToMaxSides, TO_MAX_ONCE_NOTE, toMaxOnceLine, toMaxCostWords, toMaxDryLine, toMaxDryNote, toMaxHeadline, toMaxOnTheWay, toMaxPerNote } from '@shared/quests/questFactionToMax'
 import { questCountKey } from '@shared/quests/questEvidence'
 import { questConWhen } from '@shared/quests/questFactionCon'
+import { boughtOf } from '@shared/quests/questBought'
 import { CRAFTING_MODULE, type BoughtRow, type CraftingSnap } from '@shared/crafting'
 import { HELD_STORAGE_LABEL } from '@shared/outputs/storageSnapshots'
 import { heldWhereLine } from '@shared/outputs/heldWhere'
@@ -29,12 +30,6 @@ export function heldOf(item: string, evidence: QuestEvidence): { words: string; 
   if (only !== undefined && only.storage !== 'moved' && only.storage !== 'collection') return { words: `you hold ${held.toLocaleString('en-US')} in the ${HELD_STORAGE_LABEL[only.storage]}` }
   const line = evidence.inventory?.where === undefined ? '' : heldWhereLine(evidence.inventory.where, key, { time: questConWhen })
   return { words: `you hold ${held.toLocaleString('en-US')}`, ...(line === '' ? {} : { title: line }) }
-}
-
-/** The newest purchase of the item the log saw, matched by the Quests tab's counting key. */
-export function boughtOf(item: string, bought: readonly BoughtRow[] | undefined): BoughtRow | undefined {
-  const key = questCountKey(item)
-  return bought?.find((b) => questCountKey(b.item) === key)
 }
 
 function ItemLine({ need, evidence, bought }: { need: QuestItemNeed; evidence: QuestEvidence; bought: readonly BoughtRow[] | undefined }): JSX.Element {
