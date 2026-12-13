@@ -18,9 +18,17 @@
  * bottom, the Target column on, Hit my targets with every target; then the window shrinks from 2560 px to each width
  * (a wide layout must not hold the page wide). A line that reads `clean` scrolled nothing.
  *
+ * EQ_PROBE_SWEEP=2215-2240:1 instead walks those widths with HEAD open and, at each, sets `scrollLeft` far right on
+ * bis-view, every ancestor and every box inside it 100 px or wider that is not `overflow: visible` (a drag-select or a
+ * focus scrolls an `overflow: hidden` box with no scrollbar), then drag-selects from HEAD's text to past the window's
+ * right edge; it prints what moved. EQ_PROBE_SCALE=1.25 launches with that device scale factor (a Windows display
+ * scaled 125%: CSS px = screen px / 1.25).
+ *
  * Measured 2026-12-13 on the owner's exports: clean at 1280 to 2559 px on 0.1.72, 0.1.73 and the trunk; his 1774 px
  * picture is a crop of a ~2110 px window (six 222 px card columns, the toolbar's first row ending at Spell haste),
- * which the probe draws the same with nothing scrolled.
+ * which the probe draws the same with nothing scrolled. His uncropped window (2253 px shot, scale 1: the sidebar is
+ * 220 px) is 2225-2230 CSS px: there "I have Ambidexterity" ends row one at 2180 px; swept 2215-2240 px at scale 1,
+ * 1770-1790 px at 1.25 and 1475-1495 px at 1.5, nothing moves under a forced scroll or a drag-select.
  */
 import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -219,16 +227,97 @@ async function atWidth(page: Page, w: number): Promise<void> {
   await page.evaluate(() => document.querySelector('[data-testid="bis-view"]')?.scrollTo({ top: 0 }))
 }
 
+/**
+ * SCROLLED BY FORCE: bis-view, each of its ancestors and every box inside it that is not `overflow: visible` gets
+ * `scrollLeft` set far right; a box that moves can be scrolled sideways by a drag-select or a focus, scrollbar or not.
+ * Answers those that moved, with their scroll and client widths; every scroll is put back.
+ */
+function forceScroll(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const view = document.querySelector<HTMLElement>('[data-testid="bis-view"]')
+    if (view === null) return ['no bis-view']
+    const boxes: HTMLElement[] = []
+    for (let p: HTMLElement | null = view; p !== null; p = p.parentElement) boxes.push(p)
+    // 100 px and wider: a Switch's own track (overflow hidden, 40 px) scrolls its thumb, which is not the page.
+    boxes.push(...Array.from(view.querySelectorAll<HTMLElement>('*')).filter((el) => el.clientWidth >= 100 && getComputedStyle(el).overflowX !== 'visible'))
+    const moved: string[] = []
+    for (const el of boxes) {
+      const was = el.scrollLeft
+      el.scrollLeft = 99_999
+      if (el.scrollLeft > was) moved.push(`${el.tagName.toLowerCase()}#${el.getAttribute('data-testid') ?? ''}.${String(el.className).split(' ')[0] ?? ''} (overflow-x ${getComputedStyle(el).overflowX}) scrolls ${String(el.scrollLeft)} px: scrollWidth ${String(el.scrollWidth)} clientWidth ${String(el.clientWidth)}`)
+      el.scrollLeft = was
+    }
+    return moved
+  })
+}
+
+/** Every element scrolled sideways right now (after a drag-select), put back to 0. */
+function scrolledNow(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    Array.from(document.querySelectorAll<HTMLElement>('*'))
+      .filter((el) => el.scrollLeft > 0)
+      .map((el) => {
+        const said = `${el.tagName.toLowerCase()}#${el.getAttribute('data-testid') ?? ''} scrollLeft ${String(el.scrollLeft)} (scrollWidth ${String(el.scrollWidth)}, clientWidth ${String(el.clientWidth)}, overflow-x ${getComputedStyle(el).overflowX})`
+        el.scrollLeft = 0
+        return said
+      })
+  )
+}
+
+/** A drag-select from HEAD's stats line to past the window's right edge, as a player selecting text would. */
+async function dragSelect(page: Page): Promise<string[]> {
+  const line = await page.locator(`${CELL}[data-cell="HEAD"]`).boundingBox()
+  if (line === null) return ['no HEAD card']
+  const inner = await page.evaluate(() => window.innerWidth)
+  const y = line.y + line.height - 12
+  await page.mouse.move(line.x + 10, y)
+  await page.mouse.down()
+  for (const x of [line.x + 100, inner - 40, inner - 2, inner + 60, inner + 200]) {
+    await page.mouse.move(x, y, { steps: 8 })
+    await wait(250)
+  }
+  await wait(800)
+  const picked = await page.evaluate(() => window.getSelection()?.toString().length ?? 0)
+  const said = await scrolledNow(page)
+  if (picked === 0) said.push('(the drag selected nothing)')
+  await page.mouse.up()
+  await page.evaluate(() => window.getSelection()?.removeAllRanges())
+  return said
+}
+
+async function sweep(page: Page, spec: string): Promise<void> {
+  const [range, step] = spec.split(':')
+  const [lo, hi] = range.split('-').map(Number)
+  await page.locator(`${CELL}[data-cell="HEAD"]`).click({ position: { x: 12, y: 8 } })
+  for (let w = lo; w <= hi; w += Number(step || '2')) {
+    await resize(page, w, 1100)
+    await page.mouse.move(5, 5)
+    const moved = await forceScroll(page)
+    const { toolbar } = await pieces(page)
+    console.log(`SWEEP ${String(w)} px: ${moved.length === 0 ? 'nothing scrolls' : moved.join(' | ')} :: toolbar last ${toolbar.slice(-6).join(' | ')}`)
+    const dragged = await dragSelect(page)
+    console.log(`DRAG ${String(w)} px: ${dragged.length === 0 ? 'nothing scrolled' : dragged.join(' | ')}`)
+    if (moved.length > 0 || dragged.length > 0) await shoot(page, `bisprobe-sweep-${String(w)}`)
+  }
+}
+
 async function main(): Promise<void> {
   if (SRC === '') throw new Error('set EQ_PROBE_SRC to a folder of copied exports (see the header)')
   buildIfStale()
   const userData = makeUserData()
   const installDir = stage()
-  const launched = await launchApp({ installDir, userData })
+  // EQ_PROBE_SCALE=1.25: a display scaled like a Windows 125% one (CSS px = screen px / scale).
+  const scale = process.env.EQ_PROBE_SCALE ?? ''
+  const launched = await launchApp({ installDir, userData, ...(scale === '' ? {} : { extraArgs: [`--force-device-scale-factor=${scale}`] }) })
   APP = launched.app
   try {
     const page = await mainWindow(launched.app)
     await setUp(page)
+    const sweepSpec = process.env.EQ_PROBE_SWEEP ?? ''
+    if (sweepSpec !== '') {
+      await sweep(page, sweepSpec)
+      return
+    }
     for (const w of WIDTHS) await atWidth(page, w)
     for (const w of WIDTHS) {
       await resize(page, 2560)

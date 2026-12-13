@@ -290,6 +290,14 @@ where one exists.
     bis-sheet spec checks 2110 px and a shrink from 2560 px with HEAD open. The masonry count (`masonryColumns`,
     +0.5 px) can be one more than CSS's auto-fill within half a pixel of a boundary; the extra track is then implicit
     and takes the leftover space (measured: 219.6 px), so nothing overflows.
+    Later the same night, his whole window (a 2253 px shot at scale 1, text drag-selected in HEAD): 2225-2230 CSS px,
+    where "I have Ambidexterity" ends the toolbar's first row at 2180 px. `bisPageProbe.mts` `EQ_PROBE_SWEEP` (HEAD
+    open; `scrollLeft` forced on bis-view, its 9 ancestors and every box inside it 100 px or wider that is not
+    `overflow: visible`; then a drag-select from HEAD's text to past the window edge) moved nothing at 2215-2240 px
+    (scale 1), 1770-1790 px (`EQ_PROBE_SCALE=1.25`) or 1475-1495 px (1.5). Guard: `pageGuards.mts`
+    `expectNoForcedSidewaysScroll(page, root, label)` (an `overflow: hidden` box has no scrollbar, but a drag-select
+    or a focus still scrolls it; inside the root it forces only `overflow-x: hidden` boxes, so a table's own `auto`
+    scroll box is left alone); the bis-sheet spec runs it beside `expectNoSidewaysScroll`, 2228 px included.
   - Excluded items (Malkil, 2026-12-12): `gear/excludedItems.ts`, `eq.gear.bisExcluded.byCharacter`, item keys per
     character + server; gated first in `bisAdmits` (`BisOptions.excluded`), so a held or worn copy does not bring one back.
     The store is the shared `lib/characterMarks.ts` (also the Factions don't-care marks): a new per-character set of
