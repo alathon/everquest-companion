@@ -3,8 +3,7 @@
 // `components/EraFilterChip.tsx`. Both read this one store, so a tab's filter and its chip never differ.
 
 import { useCallback, useMemo } from 'react'
-import { eraView, parseEraOff, toggleEraOff, type EraView } from '../../../shared/eraView'
-import type { ExpansionId } from '@shared/expansions'
+import { eraView, parseEraOff, toggleEraOff, type EraOff, type EraView } from '../../../shared/eraView'
 import { useRawPref } from '../features/combat/useCombatPrefs'
 import { useMetVersion } from './useMetInLog'
 
@@ -20,10 +19,10 @@ const BASE_TABS: ReadonlySet<EraTab> = new Set<EraTab>(['advice', 'maps', 'loot'
 export const eraBaseMoves = (tab: EraTab): boolean => BASE_TABS.has(tab)
 
 /** The releases unticked on this tab, and the write for one box. */
-export function useEraOff(tab: EraTab): [ExpansionId[], (id: ExpansionId, on: boolean) => void] {
+export function useEraOff(tab: EraTab): [EraOff[], (id: EraOff, on: boolean) => void] {
   const [raw, setRaw] = useRawPref(offKey(tab))
   const off = useMemo(() => parseEraOff(raw, eraBaseMoves(tab)), [raw, tab])
-  const set = useCallback((id: ExpansionId, on: boolean) => setRaw(toggleEraOff(off, id, on)), [off, setRaw])
+  const set = useCallback((id: EraOff, on: boolean) => setRaw(toggleEraOff(off, id, on)), [off, setRaw])
   return [off, set]
 }
 

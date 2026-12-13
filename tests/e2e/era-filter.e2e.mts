@@ -44,6 +44,7 @@ async function stepGear(app: ElectronApplication, p: Page): Promise<void> {
   check('a Kunark item is listed', (await counts(p, GEAR_ROW, (n) => n === 1)) === 1)
   check('closed, the chip says nothing is left out', (await textOf(p, eraChip('gear'))) === 'Era: all')
   if (!check('the chip opens its menu', await openEraMenu(p, 'gear'))) return
+  check('Unknown era is offered and ticked by default (owner 2026-12-12)', (await p.getAttribute(eraRow('gear', 'unknown'), 'data-checked')) === 'true')
   await shootWindow(app, p, 'gear-open')
   await p.click(eraRow('gear', 'kunark'))
   check('unticking Kunark takes the item off the list', (await counts(p, GEAR_ROW, (n) => n === 0)) === 0)

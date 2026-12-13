@@ -18,7 +18,7 @@ import { MOB_CATALOG, searchMobs } from '../src/renderer/src/features/mobs/mobSe
 import { rosterInZone } from '../src/renderer/src/features/mobs/mobZone'
 import { groupNeeds } from '../src/renderer/src/features/planner/plannerFarm'
 import { expansionCounts, setExpansionPrefs } from '../src/shared/eraScope'
-import { eraChoices, eraLimits, eraNames, eraSentence, eraView, hiddenHere, mobExpansions, mobHidden, newestMovable, parseEraOff, questExpansions, toggleEraOff, zoneHiddenHere } from '../src/shared/eraView'
+import { UNKNOWN_ERA, eraChoices, eraLimits, eraNames, eraSentence, eraView, hiddenHere, mobExpansions, mobHidden, newestMovable, parseEraOff, questExpansions, toggleEraOff, zoneHiddenHere } from '../src/shared/eraView'
 import { itemExpansions } from '../src/shared/itemEra'
 import { setMet } from '../src/shared/metInLog'
 import type { GearRow } from '../src/shared/planner/gear'
@@ -176,4 +176,20 @@ test('what the log looted stays, and a recommender still asks for a positive in 
   assert.equal(leftOutHere(row, NO_KUNARK), false)
   assert.equal(eraUnconfirmed({ key: 'zz nobody knows' }, NO_KUNARK), true)
   assert.equal(eraHides({ key: 'zz nobody knows' }, NO_KUNARK), false)
+})
+
+test('Unknown era: ticked by default; unticked, rows no release is known for go, and it is remembered (owner 2026-12-12)', () => {
+  assert.equal(hiddenHere([], eraView(false)), false)
+  assert.equal(hiddenHere([], NO_KUNARK), false, 'unknown stays while its box is ticked')
+  const known = eraView(false, [UNKNOWN_ERA])
+  assert.equal(hiddenHere([], known), true)
+  assert.equal(hiddenHere(['kunark'], known), false, 'a known row stays')
+  assert.equal(zoneHiddenHere('Nowhere Land', known), true)
+  assert.equal(zoneHiddenHere('Nowhere Land', NO_KUNARK), false)
+  assert.equal(eraLimits(known), true)
+  assert.equal(eraView(false, [UNKNOWN_ERA]), known, 'one object per choice')
+  assert.deepEqual(parseEraOff('kunark,unknown'), ['kunark', UNKNOWN_ERA])
+  assert.equal(toggleEraOff([], UNKNOWN_ERA, false), 'unknown')
+  assert.equal(toggleEraOff(['kunark', UNKNOWN_ERA], UNKNOWN_ERA, true), 'kunark')
+  assert.equal(toggleEraOff(['kunark'], UNKNOWN_ERA, false), 'kunark,unknown')
 })
