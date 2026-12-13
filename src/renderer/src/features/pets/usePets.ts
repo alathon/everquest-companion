@@ -10,9 +10,7 @@ import type { ClassAbbr } from '@shared/classCombo'
 import { observedRankRow } from '@shared/spellRanks'
 import type { PetFamilyId } from '@shared/pets/petFacts'
 import type { PetMode } from '@shared/pets/petScore'
-import { activeGroupKnown, aliasKeys } from '@shared/characterAliases'
-import { useActiveCharacter, useAliasAware } from '../../lib/activeAliases'
-import { defaultPetTypes, loadoutSince, newerPetGear, petGearKey, petSetup, sanitizePetGear, sanitizePetTypes, type PetSetup } from '@shared/pets/petSetup'
+import { defaultPetTypes, loadoutSince, petSetup, sanitizePetTypes, type PetSetup } from '@shared/pets/petSetup'
 import { collectedNotOnPet, gearByKey, petWornRows, storageCandidates, type PetCandidate, type PetWornRow } from '@shared/pets/petPlan'
 import { collectionCarryRows } from '@shared/owned'
 import { ownedProcGems, refusedProcIds, type OwnedProcGem } from '@shared/pets/petProcs'
@@ -25,16 +23,8 @@ import { useBoolPref, useRawPref } from '../combat/useCombatPrefs'
 import { currentClassesOf, useComboSnap } from '../profiles/ClassComboData'
 import { useCharacterSheet } from '../character/useCharacterSheet'
 import { useGearIndex, useGearOwnership } from '../gear/gearData'
+import { parseStored, useKeptPetGear } from './keptPetGear'
 import { useAutoReadout, usePetSockets, type PetSocketsApi } from './usePetSockets'
-
-function parse(raw: string | null): unknown {
-  if (raw === null) return null
-  try {
-    return JSON.parse(raw) as unknown
-  } catch {
-    return null
-  }
-}
 
 /** One live pet of yours, as the combat engine names it. */
 export interface OwnPet {
@@ -74,30 +64,6 @@ export interface PetsData {
   /** read off-hand swings from the logs' measures where they have one, else the guide's (owner, 2026-12-06: the guide is the default) */
   measuredDw: boolean
   setMeasuredDw: (v: boolean) => void
-}
-
-const NO_GEAR_KEY = 'eq.pets.gear.none'
-
-/**
- * The newest check: the stored one or the log's, and the log's is written down when newer. Also the Exports menu's
- * `/pet inventory check` age (components/ExportsMenu.tsx). Kept per character under the alias group's primary
- * (`petGearKey`); a check an alias kept under its own name still reads. The log's check is written only once main
- * named the group, so a first render never files it under the alias's own name.
- */
-export function useKeptPetGear(who: CharacterSnap | null): PetGearRead | null {
-  const c = useAliasAware(who?.character ?? null)
-  const keys = c === null ? null : aliasKeys(c, (n) => petGearKey(c.server, n))
-  const [raw, setRaw] = useRawPref(keys?.key ?? NO_GEAR_KEY)
-  const [aliasRaw] = useRawPref(keys?.fallback ?? NO_GEAR_KEY)
-  const stored = useMemo(() => sanitizePetGear(parse(raw ?? aliasRaw)), [raw, aliasRaw])
-  const active = useActiveCharacter()
-  const known = c !== null && activeGroupKnown(c, active)
-  const live = who?.petGear
-  const gear = newerPetGear(stored, live)
-  useEffect(() => {
-    if (known && live && (stored === null || live.ts > stored.ts)) setRaw(JSON.stringify(live))
-  }, [known, live, stored, setRaw])
-  return gear
 }
 
 /**
@@ -201,7 +167,7 @@ export function usePets(): PetsData {
   const gems = useMemo(() => ownedProcGems(carry, byKey), [carry, byKey])
 
   const [typesRaw, setTypesRaw] = useRawPref('eq.pets.types')
-  const picked = useMemo(() => sanitizePetTypes(parse(typesRaw)), [typesRaw])
+  const picked = useMemo(() => sanitizePetTypes(parseStored(typesRaw)), [typesRaw])
   const casts = useCasts(who)
   const types = useMemo(() => picked ?? defaultPetTypes(mine, level, casts), [picked, mine, level, casts])
   const typesKey = types.join(',')
