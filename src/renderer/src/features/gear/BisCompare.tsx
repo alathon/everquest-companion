@@ -3,14 +3,13 @@
 // obtain it."*). Both items are scored the same way the card is (`cellScore`: this cell, haste counted
 // only above what the other slots give), BOTH at the slider's +N: BisView's `useWorn` scales the worn
 // row to the slider state the candidates use (owner, 2026-11-24: "apples to apples"), and the last line
-// says so, naming the worn copy's real tier when it differs. This is NOT the Gear compare pair's
-// base-vs-base frame (GearCompareCard.tsx); the two hovers stay separate (audit 2026-11-27, dup-ui-a-2).
+// says so, naming the worn copy's real tier when it differs. The Gear tab's row hover (GearCompareCard.tsx) draws
+// the same lines and table (owner, 2026-12-12: "use the same one we have built on the gear best in slot").
 // The stat budget estimate lives here too, worded as our own estimate that ranks nothing.
 
 import { type JSX } from 'react'
 import { Stack, Typography } from '@mui/material'
 import type { ClassAbbr } from '@shared/classCombo'
-import { ITEM_STATS_KNOWN_MAX_TIER } from '@shared/itemStats'
 import { cellScore, type BisCell, type CellScore } from '@shared/planner/bisSheet'
 import type { GearRow } from '@shared/planner/gear'
 import type { TierSetup } from '@shared/planner/tierChips'
@@ -18,18 +17,12 @@ import { cellValues, itemBudget, modelOffHand, type TierModel } from '@shared/pl
 import { sourceText } from '@shared/planner/sourceText'
 import { equipSlotOf, isAnyCell } from '@shared/planner/types'
 import { weaponSkillGap } from '@shared/planner/meleeModel'
-import { budgetText, compareHints, compareRows, hasteNote, mainHandText, offHandText, pastCapText, weaponSkillText, type CompareRow, type Tone } from './bisText'
+import { budgetText, compareHints, compareRows, hasteNote, mainHandText, offHandText, pastCapText, plusNote, weaponSkillText, type CompareRow, type Tone } from './bisText'
+import { wornName, type WornCell } from './gearCompare'
 import { pastTargetText } from './bisAimText'
 import { CompareLine, CompareTable, SourceLine } from './BisParts'
 
-/** What the dump says is worn in a cell: the name and tier as worn, and the item data's row when it knows it. */
-export interface WornCell {
-  name: string
-  tier?: number
-  /** its +11 Amplification slot holds an exaltation (the dump): its row is read amplified */
-  amplified?: boolean
-  row?: GearRow
-}
+export type { WornCell } from './gearCompare'
 
 export interface BisCompareProps {
   cell: BisCell
@@ -108,30 +101,12 @@ function ratioHint(rows: readonly CompareRow[], cell: BisCell['cell'], model: Ti
   return hand === 'PRIMARY' ? [mainHandText(model.melee.level)] : []
 }
 
-/** Which tier the numbers are at, and the tier the worn copy really is when that differs; at +11, which is amplified. */
-function plusNote(plus: number, worn: WornCell | undefined, amplified = false): string {
-  const head = `Both at +${String(plus)}${amplified ? ', amplified' : ''} (the slider)`
-  const tier = worn?.row !== undefined && (worn.tier ?? 0) !== plus ? `; you wear yours at +${String(worn.tier ?? 0)}` : ''
-  return `${head}${tier}${ampNote(plus, worn, amplified)}.`
-}
-
-/** At +11, whose Amplification Exaltation counts: the slider's box for the candidate, the dump for the worn copy. */
-function ampNote(plus: number, worn: WornCell | undefined, amplified: boolean): string {
-  if (plus <= ITEM_STATS_KNOWN_MAX_TIER || worn?.row === undefined) return ''
-  if (worn.amplified === true) return '; yours is amplified, by the exaltation in its own Amplification slot'
-  if (!amplified) return ''
-  return (worn.tier ?? 0) > ITEM_STATS_KNOWN_MAX_TIER ? '; yours has its Amplification slot empty, so it is not amplified' : '; yours is read un-amplified (no Amplification slot below +11)'
-}
-
-function wornName(worn: WornCell): string {
-  return `${worn.name}${worn.tier === undefined || worn.tier === 0 ? '' : ` +${String(worn.tier)}`}${worn.amplified === true ? ' (amplified)' : ''}`
-}
-
-function WornPart({ worn, score, same }: { worn: WornCell | undefined; score: number | undefined; same: boolean }): JSX.Element {
-  if (worn === undefined) return <Typography variant="caption" sx={{ color: 'text.secondary' }}>Nothing worn here (from your last /outputfile inventory).</Typography>
+/** The worn line: the copy in the place (name, tier, Amplification), or that the place is bare. The Gear tab's hover names the place in `label`. */
+export function WornPart({ worn, score, same, label = 'Worn:' }: { worn: WornCell | undefined; score?: number; same: boolean; label?: string }): JSX.Element {
+  if (worn === undefined) return <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="compare-worn-empty">{label === 'Worn:' ? 'Nothing worn here' : `${label} nothing worn there`} (from your last /outputfile inventory).</Typography>
   return (
     <>
-      <CompareLine label="Worn:" name={wornName(worn)} score={score} />
+      <CompareLine label={label} name={wornName(worn)} score={score} />
       {worn.row === undefined && <Typography variant="caption" sx={{ color: 'text.secondary' }}>The item data does not know the worn item, so it cannot be scored.</Typography>}
       {same && <Typography variant="caption" sx={{ color: 'success.main' }}>You already wear this item here.</Typography>}
     </>
