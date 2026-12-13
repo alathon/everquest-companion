@@ -1,10 +1,11 @@
 //! The one door that binds a pet as yours: a claim (`<Pet> told you, 'Attacking ... Master.'`, `My
-//! leader is <you>.`) or a pet-only spell landing on it. Split from `ingest.rs` at the engine's
-//! file-size bar (2026-12-13).
+//! leader is <you>.`), a pet-only spell landing on it, or its own name stating you (`<You>`s
+//! warder`). Split from `ingest.rs` at the engine's file-size bar (2026-12-13). The name rule binds
+//! somebody else's such pet to them as well (`bind_owner_named_pet`).
 
 use crate::combat::routing;
 use crate::combat::state::EngineState;
-use eqlog::names::id_key;
+use eqlog::names::{id_key, id_key_ref, owner_named_by_pet};
 use std::borrow::Cow;
 
 /// The parenthetical a claim's ring line carries, one per route.
@@ -16,6 +17,7 @@ fn claim_note(via: &str) -> &'static str {
     match via {
         "leader" => " (it named you its leader)",
         "petBuff" => " (you cast a pet-only spell on it)",
+        "name" => " (its name names you)",
         // `tell` — the private, unforgeable route, which needs no explaining.
         _ => "",
     }
@@ -98,4 +100,38 @@ pub(crate) fn bind_pet_claim(st: &mut EngineState, name: &str, ts: i64, via: &st
             format!("✕ {gone} retired - {why}; {name} is yours now")
         });
     }
+}
+
+/// A pet named after its owner (`Brindle`s warder`, EQLogParser `DamageLineParser.CheckOwner`)
+/// just acted: bind it to that owner by its name, before the line is routed, so the line itself is
+/// credited. Yours goes through the claim door above; anybody else's becomes an ally pet bind,
+/// shown under the owner (Everyone scope, and Group scope when the owner is a group mate). The
+/// owner of a warder with 815 lines and 10,708 damage on 2026-12-12 was on no meter before.
+pub fn bind_owner_named_pet(st: &mut EngineState, name: &str, ts: i64) {
+    // The cheap refusal first: every damage and miss line asks.
+    if !name.contains('`') {
+        return;
+    }
+    let Some(owner) = owner_named_by_pet(name) else {
+        return;
+    };
+    let pet_key = id_key_ref(name);
+    if st.pet_names.contains(pet_key.as_ref()) || st.ally.bind_of(&pet_key).is_some() {
+        return;
+    }
+    let owner_key = id_key_ref(owner);
+    if st.player_key.as_deref() == Some(owner_key.as_ref()) {
+        bind_pet_claim(st, name, ts, "name");
+        return;
+    }
+    if !st.ally_caster_allowed(&owner_key) {
+        return;
+    }
+    let bind = st.ally.bind_by_name(&pet_key, name, owner, ts);
+    st.log_lazy(ts, "charm", "info", || {
+        format!(
+            "⚡ {name} is named after {} - crediting its damage to them",
+            bind.charmer
+        )
+    });
 }

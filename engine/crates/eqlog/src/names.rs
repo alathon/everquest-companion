@@ -268,6 +268,22 @@ pub fn is_player_shaped_name(name: &str) -> bool {
     word.is_match(n)
 }
 
+/// The last word of a pet the game names after its owner, `<Owner>`s <word>` (a backtick for the
+/// apostrophe, as the log prints it). `warder` is the beastlord's; 33,214 lines in the owner's logs
+/// (Aug 12 to Dec 13) were one group mate's warder alone.
+const OWNER_NAMED_PET_WORDS: [&str; 4] = ["warder", "pet", "ward", "familiar"];
+
+/// The owner a pet's own name states: `Brindle`s warder` is Brindle's (EQLogParser
+/// `DamageLineParser.CheckOwner`). `None` unless the name is exactly a player-shaped owner, the
+/// backtick possessive and one of [`OWNER_NAMED_PET_WORDS`].
+pub fn owner_named_by_pet(name: &str) -> Option<&str> {
+    let (owner, word) = js_trim(name).split_once("`s ")?;
+    let pet_word = OWNER_NAMED_PET_WORDS
+        .iter()
+        .any(|w| w.eq_ignore_ascii_case(word));
+    (pet_word && is_player_shaped_name(owner)).then_some(owner)
+}
+
 /// The four parts the game builds a summoned pet's name from, in order. The second and third may
 /// be empty. 7 x 9 x 5 x 4 combinations, 1,204 different names (`ar` and `ob` can come from
 /// either middle part).

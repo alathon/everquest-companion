@@ -54,6 +54,8 @@ pub enum AllyVia {
     Leader,
     /// Guessed from a group mate's summon (`infer_summon_owner`). Never a charm.
     Summon,
+    /// The pet's own name states its owner (`Brindle`s warder`, `bind_by_name`).
+    Name,
 }
 
 /// `Number.POSITIVE_INFINITY` as a log clock can hold it — a `Summon` bind has no clock at all.
