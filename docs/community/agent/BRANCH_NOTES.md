@@ -9387,3 +9387,29 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
   `CHAT_CACHE_V` (shared/chatArchive.ts) whenever chat_parse.rs or the row shape changes. Only `liveHistory.status().shown`
   segments are offered, so All never counts a line twice. Each fold numbers its lines from 1: archive k's ids are
   `-(k+1)*1e9 + i` (`renumber`), so rows from two sources never share a React key or a noise id.
+
+## One look: tab bars, titles, toolbars, empty states (2026-12-12, branch `ui-consistency-1212`; requirements/ui-consistency.md)
+
+- A tab bar is `components/SectionTabs.tsx` (MUI Tabs in the app's one look: UPPERCASE, 36 px, a divider). Never a bare
+  `<Tabs sx=...>` with its own height or `textTransform`. A bar sharing its row with other controls (Maps' era chip,
+  Alt. Adv.'s search) passes `divider={false}` and puts `SECTION_ROW_SX` on the row; in a row it also takes
+  `sx={{ flexShrink: 1, minWidth: 0 }}` (the bar's `flexShrink: 0` is for column layouts). AreaTabs (Gear, Spells)
+  spreads `SECTION_TABS_SX`. A tab's accessible name and `textContent` are its label as written (CSS uppercases it), so
+  specs that find tabs by role and name or read `textContent` are unaffected; `innerText` would read UPPERCASE.
+  Left as they were: Best spells' small full-width panel tabs and the Macros character-page tabs (in-card pickers).
+- A page title is `components/AreaTitle.tsx` (h6 as h1, help caption beside it, extras after). A page whose top is a
+  tab bar has no title row.
+- Toolbars are MUI `small` throughout; the theme makes every `Switch` small by default. Kinds of control by meaning: an
+  action is an outlined button (gold); a lone on/off filter is a `Switch` in a `FormControlLabel`; a row of several
+  flags, presets or multi-picks is chips (EraFilterChip, ChipTermSearch, Quests' FlagChip row, Chat's quick filters);
+  an exclusive mode is a ToggleButtonGroup. A switch's `data-testid` lands on the span holding the input, so
+  `[data-testid=x] input` and `.click()` work as they did on a Checkbox.
+- The shared time-slice strip (timeslice/SliceBar.tsx: All / Zone / Custom, New session) keeps its compact 11 px buttons
+  on purpose: the same strip sits inside Leveling's and Alt. Adv.'s cards.
+- `app-content` (MainColumn.tsx) has `scrollbar-gutter: stable`: every page is 12 px narrower than its window's content
+  column whether it scrolls or not, so tabs whose pages differ in height do not shift sideways.
+- Chat below 1150 px (`DRAWER_BELOW`, ChatView.tsx `useChatPanelPlace`): a right-docked panel is a drawer over the page,
+  opened per visit; its open state on a wide window (`chatPrefs.panel.open`) is not touched. The table's
+  `minWidth: 660` keeps the Message column; the scroll box scrolls sideways.
+- Empty states say something true: Alt. Adv. Summary (`aa-summary-empty`), World map side panel (`world-plain-hint`),
+  Combat log ("No new combat lines yet": the ring is the live tail only, so a finished fight above it is normal).
