@@ -13,6 +13,7 @@ import { useDeferredValue, useMemo } from 'react'
 import type { GapDomain, GapsSnap } from '@shared/gaps'
 import type { GapEditMap } from '@shared/gapEdits'
 import { GAPS_MODULE_ID } from '@shared/gaps'
+import { localDayOfIso } from '@shared/localDay'
 import type { ConsiderSnap, LootSnap } from '@shared/types'
 import { killIndex, type KillMap, type KillsSnap } from '@shared/kills'
 import { lootedItemNames, type DropAliases, type DropGroups, type ItemMobs } from '@shared/gapDrops'
@@ -53,8 +54,8 @@ import { useEditedSnap, useGapEdits } from './gapEditsStore'
 
 /** Each drop group's members, and the drop-list links that redirect to an item (scrape-drop-groups.ts). */
 const DROPS = dropGroupsJson as { groups: DropGroups; aliases?: DropAliases }
-/** The wiki data's date, `2026-10-19`: the chips' tooltips and the tab's caption say it. */
-export const GAPS_DATA_DATE = ((mobsJson as { scrapedAt?: string }).scrapedAt ?? '').slice(0, 10)
+/** The wiki data's LOCAL date, `2026-10-19`: the chips' tooltips and the tab's caption say it. */
+export const GAPS_DATA_DATE = localDayOfIso((mobsJson as { scrapedAt?: string }).scrapedAt)
 /** When the wiki data was scraped, to the second: a Done mark made before it clears (keptDoneMarks). */
 export const GAPS_DATA_STAMP = (mobsJson as { scrapedAt?: string }).scrapedAt ?? ''
 
