@@ -124,7 +124,7 @@
 
 import { type JSX, startTransition, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { Box, Chip, Stack, Typography } from '@mui/material'
-import { ITEM_UPGRADE_BASE, type ItemUpgradeState } from '@shared/itemUpgrade'
+import { ITEM_UPGRADE_BASE, isAmplified, type ItemUpgradeState } from '@shared/itemUpgrade'
 import type { MobTarget } from '../mobs/mobTarget'
 import type { ZoneShort } from '@shared/maps'
 import OutputKindLine from '../../components/OutputKindLine'
@@ -138,6 +138,7 @@ import { useWishlist } from '../wishlist/useWishlist'
 import { wishFromGear } from '../wishlist/wishSearch'
 import { useGearPrefs, type GearPrefs } from './useGearPrefs'
 import { useTierScoring } from './useBisData'
+import { modelOffHand } from '@shared/planner/tierWeights'
 import { sanitizeGearForm, sanitizeGearSort, type GearFormMemory } from './areaMemory'
 import { useRemembered, useRememberedSearch } from './useAreaMemory'
 import { nextSort as nextColumnSort, namesUpNumbersDown } from '@shared/tableSort'
@@ -269,7 +270,8 @@ function useTableRows(
   const { sort, deps, chosen, showDrops, hidden: hiddenCols, marks } = opts
   // The index is one array per window, the plus-state is two numbers, and the two together are the
   // whole of what a scaled row is.
-  const scaled = kept(SCALED, [rows, state.full, state.fraction], () => scaleAll(rows, state))
+  // The Amplified box is part of it at +11 (`isAmplified`): without it a tick re-drew nothing.
+  const scaled = kept(SCALED, [rows, state.full, state.fraction, isAmplified(state)], () => scaleAll(rows, state))
   // The form is a fresh object per mount (read back from storage), so it keys by CONTENT; the two
   // injected verdicts key by identity, and only while the toggle that consults each one is on —
   // the owned join arrives after the first paint, and a filter that never asked it must not re-run.
@@ -606,7 +608,11 @@ export default function GearView({ onOpenLoot, onOpenMob, onOpenMapZone }: GearV
   // tick can reach it. It takes the UNSCALED corpus (the card joins an equipped item by key and
   // scales it at ITS OWN `+N`) and the state IN FORCE, which is what lets the card admit that its
   // item half is a simulation while the equipped half is a fact off the player's dump.
-  const compare = useGearCompare(rows, state)
+  // BEST reads the Best in slot tab's board (useBisData.ts), the same answer that tab ranks by; the hover's
+  // Both hands row reads that board's off hand (classes, level, Ambidexterity, logged skills).
+  const tier = useTierScoring(rows, classes.classes)
+  const offHand = useMemo(() => modelOffHand(tier.model), [tier.model])
+  const compare = useGearCompare(rows, state, offHand)
   // The two injected verdicts the pure filter cannot answer for itself, plus the haste this
   // character WEARS (the scores credit an item's haste only above it - `useOwnedHaste`), merged
   // into one stable object so `filterGearRows`' memo re-runs when any MOVES and never merely
@@ -617,8 +623,6 @@ export default function GearView({ onOpenLoot, onOpenMob, onOpenMapZone }: GearV
   const leftOut = useLeftOut(visible.has('era') ? eraTab : EVERY_RELEASE)
   const owned = useOwnedOrLooted(ownership.map)
   const ownedHaste = useOwnedHaste(ownership.payload.entries, compare.byKey)
-  // BEST reads the Best in slot tab's board (useBisData.ts), the same answer that tab ranks by.
-  const tier = useTierScoring(rows, classes.classes)
   const deity = useDeity()
   const deps = useMemo(() => ({ ...era, leftOut, ...owned, ownedHaste, tier, deity }), [era, leftOut, owned, ownedHaste, tier, deity])
   const marks = useSortMarks(wishes.wished, ownership.map)

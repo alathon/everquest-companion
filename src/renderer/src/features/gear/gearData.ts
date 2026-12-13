@@ -23,6 +23,7 @@ import type { ClassAbbr } from '@shared/classCombo'
 import type { ItemUpgradeState } from '@shared/itemUpgrade'
 import { GEAR_INDEX_VERSION, type GearBuildStats, type GearRow } from '@shared/planner/gear'
 import { skillModSearchText } from '@shared/planner/skillMod'
+import type { OffHand } from '@shared/planner/meleeModel'
 import { useCurrentClasses } from '../profiles/ClassComboData'
 import { type Kept, kept } from '../../lib/kept'
 import { useModule } from '../../lib/useModule'
@@ -250,11 +251,13 @@ export interface GearCompareData {
   ready: boolean
   /** the plus-state the TABLE is simulating, so the card can admit that its item half is one */
   state: ItemUpgradeState
+  /** the Best in slot board's off hand (`tierWeights.modelOffHand`): a two-hander's Both hands row; absent on a surface with no board */
+  offHand?: OffHand
 }
 
 const BY_KEY: Kept<Map<string, GearRow>> = { last: null }
 
-export function useGearCompare(rows: readonly GearRow[], state: ItemUpgradeState): GearCompareData {
+export function useGearCompare(rows: readonly GearRow[], state: ItemUpgradeState, offHand?: OffHand): GearCompareData {
   const { inventory, ready } = usePlannerInventory()
   // Keyed on the ARRAY identity, which `useGearIndex` holds stable for the life of the window (the
   // fetch is cached), so this 6,766-entry map is built once per window and never per hover — nor
@@ -271,9 +274,10 @@ export function useGearCompare(rows: readonly GearRow[], state: ItemUpgradeState
       exportedAt: outputUpdatedMillis(inventory?.loadedAt),
       hasDump: inventory !== null,
       ready,
-      state
+      state,
+      ...(offHand === undefined ? {} : { offHand })
     }),
-    [equipped, byKey, inventory, ready, state]
+    [equipped, byKey, inventory, ready, state, offHand]
   )
 }
 

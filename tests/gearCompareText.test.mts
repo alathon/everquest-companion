@@ -6,7 +6,9 @@
 //   * the Diff is coloured by which side is BETTER: DELAY and WEIGHT run the other way, a penalty arriving
 //     is a loss (`compareDirection`, owner 2026-12-12, Rod of Annihilation);
 //   * a two-hander is one table against both hands; a ring one table per finger; no dump, no choice;
-//   * both items are read at the slider's tier, the worn copy with its own Amplification (`wornCell`).
+//   * both items are read at the slider's tier, the worn copy with its own Amplification (`wornCell`);
+//   * a two-hander against a dual-wielded pair gets a Both hands row (`bothHandsRow`, meleeModel.handsRatio);
+//   * the This item line says "(amplified)" when the slider reads it amplified (`thisItemName`).
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -15,15 +17,19 @@ import type { PlannerInventoryHost } from '../src/shared/planner/inventorySlots'
 import type { PlanSlotId } from '../src/shared/planner/types'
 import { ITEM_UPGRADE_BASE } from '../src/shared/itemUpgrade'
 import { scaleGearRow } from '../src/shared/planner/gearScale'
+import { offHandWeight } from '../src/shared/planner/meleeModel'
 import {
+  BOTH_HANDS_LABEL,
   COMPARE_KEYS,
   bothHands,
+  bothHandsRow,
   compareChoices,
   compareDirection,
   gearCompareRows,
   hostText,
   sliderText,
   sliderTitle,
+  thisItemName,
   wornCell,
   wornName,
   type CompareInputs
@@ -150,4 +156,52 @@ test('a PENALTY arriving is a loss, and losing one is a gain (Rod of Annihilatio
   assert.deepEqual(ahead(gearCompareRows(rod, worn)), { INT: 'worn', MP: 'worn', MR: 'best', DMG: 'best', DELAY: 'worn', Ratio: 'best' })
   assert.deepEqual(ahead(gearCompareRows(worn, rod)), { INT: 'best', MP: 'best', MR: 'worn', DMG: 'worn', DELAY: 'best', Ratio: 'worn' })
   assert.equal(compareDirection({ key: 'INT', item: -5, equipped: -10 }), 'gain', 'the smaller penalty is the better one')
+})
+
+// ---- Both hands (owner, 2026-12-12: Bo Staff of Trorsmang against Wu's Fist +11 amplified and Wu's Fist +10) ----
+
+/** The owner's trio at 55: the board's off hand (Monk Dual Wield 252, measured; x 0.94 for no triple attack). */
+const TRIO_55 = offHandWeight(['WAR', 'MNK', 'SHM'], 55)
+const PLUS11 = { full: 11, fraction: 0 }
+
+test("the owner's case: Bo Staff +11 against Wu's Fist +11 amplified (36/22) and Wu's Fist +10 (33/22 at +11), monk at 55", () => {
+  const staff = scaleGearRow(BO_STAFF, PLUS11)
+  assert.deepEqual([staff.stats.DMG, staff.stats.DELAY], [88, 35])
+  const [c] = compareChoices(staff, inputs([host(WU, 'PRIMARY', { tier: 11, amplified: true }), host(WU, 'SECONDARY', { tier: 10 })], { state: PLUS11, offHand: TRIO_55 }))
+  const rows = table(c.rows)
+  // Ratio stays the main hand's, as the item window reads it; Both hands right under it.
+  const at = rows.findIndex((r) => r.startsWith('Ratio '))
+  assert.equal(rows[at], 'Ratio 1.64 2.51 +0.87 best')
+  // Worn: 36/22 + 13.31/44 bonus + 33/22 x 0.59 = 1.64 + 0.30 + 0.88 = 2.82. Bo Staff: 88/35 + 46.59/70 = 2.51 + 0.67 = 3.18.
+  // The wiki model (the one Best in slot ranks by) still puts the two-hander ahead: its 1.1 bonus outweighs the off hand.
+  assert.equal(rows[at + 1], 'Both hands 2.82 3.18 +0.36 best')
+  const both = c.rows[at + 1]
+  assert.match(both.title ?? '', /^Damage per delay of both hands \(eqlwiki's Dual Wield model\)\. Worn: main hand 1\.64 \+ 0\.30 damage bonus, off hand 1\.50 x 59% = 0\.88\. This item: 2\.51 \+ 0\.67 damage bonus\. Off hand counts 59%: dual wield 252\/400 at level 55 \(measured in game at level 55\)/)
+})
+
+test('Both hands: red when the pair out-swings the two-hander, and only when the off hand counts', () => {
+  const pair = { DMG: 36, DELAY: 22 }
+  // A weaker two-hander (66/35 = 1.89 + 0.50 bonus = 2.38) loses to the pair's 2.82.
+  const weak = bothHandsRow({ DMG: 66, DELAY: 35 }, pair, { DMG: 33, DELAY: 22 }, TRIO_55)
+  assert.equal(weak?.label, BOTH_HANDS_LABEL)
+  assert.deepEqual([weak?.worn, weak?.best, weak?.diff, weak?.ahead], ['2.82', '2.38', '−0.44', 'worn'])
+  // No class on the board dual wields: the off hand counts nothing, no row (Ratio says it all).
+  assert.equal(bothHandsRow({ DMG: 88, DELAY: 35 }, pair, { DMG: 33, DELAY: 22 }, offHandWeight(['SHM', 'CLR'], 55)), undefined)
+  // A shield or a bare off hand swings nothing: no row.
+  assert.equal(bothHandsRow({ DMG: 88, DELAY: 35 }, pair, { AC: 20 }, TRIO_55), undefined)
+  assert.equal(bothHandsRow({ DMG: 88, DELAY: 35 }, pair, undefined, TRIO_55), undefined)
+  // A surface with no board (no off hand given): no row.
+  assert.equal(bothHandsRow({ DMG: 88, DELAY: 35 }, pair, { DMG: 33, DELAY: 22 }, undefined), undefined)
+  const [c] = compareChoices(BO_STAFF, inputs([host(WU, 'PRIMARY'), host(WU, 'SECONDARY')]))
+  assert.ok(!c.rows.some((r) => r.label === BOTH_HANDS_LABEL), 'compareChoices with no offHand draws no Both hands row')
+  const [bare] = compareChoices(BO_STAFF, inputs([host(WU, 'PRIMARY')], { offHand: TRIO_55 }))
+  assert.ok(!bare.rows.some((r) => r.label === BOTH_HANDS_LABEL), 'off hand bare: no row')
+})
+
+test('the This item line says (amplified) at Tier 11 with the box ticked, as the worn line does', () => {
+  assert.equal(thisItemName(BO_STAFF.name, { full: 11, fraction: 0, amplified: true }), 'Bo Staff of Trorsmang (amplified)')
+  assert.equal(thisItemName(BO_STAFF.name, PLUS11), 'Bo Staff of Trorsmang')
+  assert.equal(thisItemName(BO_STAFF.name, { full: 10, fraction: 0, amplified: true }), 'Bo Staff of Trorsmang', 'below +11 the box means nothing')
+  // And its numbers are the amplified ones: 42 base + 20% (8) on top of the +11's 88.
+  assert.equal(scaleGearRow(BO_STAFF, { full: 11, fraction: 0, amplified: true }).stats.DMG, 96)
 })

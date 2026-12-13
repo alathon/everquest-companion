@@ -60,12 +60,13 @@ import { ITEM_MERGE_MAX_TIER } from '../../../../shared/itemStats'
 import { isAmplified, percentLabel, withAmplification, type ItemUpgradeState } from '../../../../shared/itemUpgrade'
 import { GEAR_PERCENT_STAT_KEYS, GEAR_STAT_KEYS, isGearStatKey, type GearRow, type GearStatKey, type GearStats } from '../../../../shared/planner/gear'
 import { gearRatio, scaleGearRow } from '../../../../shared/planner/gearScale'
+import { handsRatio, type OffHand, type Swing } from '../../../../shared/planner/meleeModel'
 import type { PlannerInventoryHost } from '../../../../shared/planner/inventorySlots'
 import { gearHandedness } from '../../../../shared/planner/roleWeights'
 import { cellsForSlot, planSlotLabel, type EquipSlot, type PlanSlotId } from '../../../../shared/planner/types'
 import { outputAgeLabel } from '../../lib/outputFreshness'
 import type { StatPair } from './BisParts'
-import { plusHead, plusNote, writtenDiffText } from './bisText'
+import { offHandText, plusHead, plusNote, writtenDiffText } from './bisText'
 import { PICKABLE_COLUMNS, statText } from './gearColumns'
 import { headerLabel } from './gearHeaders'
 
@@ -141,6 +142,11 @@ export function wornCell(host: PlannerInventoryHost, byKey: ReadonlyMap<string, 
 /** `Thelvorn, Blade of Light +5`, `Ring +11 (amplified)`: a worn copy's name, its tier when past base. */
 export function wornName(worn: Pick<WornCell, 'name' | 'tier' | 'amplified'>): string {
   return `${worn.name}${worn.tier === undefined || worn.tier === 0 ? '' : ` +${String(worn.tier)}`}${worn.amplified === true ? ' (amplified)' : ''}`
+}
+
+/** The hovered item's line, `Bo Staff of Trorsmang (amplified)` when the slider reads it amplified (Tier 11, the box ticked), as the worn line says it. */
+export function thisItemName(name: string, state: ItemUpgradeState): string {
+  return wornName({ name, ...(isAmplified(state) ? { amplified: true } : {}) })
 }
 
 // ---- the rows ------------------------------------------------------------------------------
@@ -233,6 +239,43 @@ export function bothHands(main: GearStats | undefined, off: GearStats | undefine
   return out
 }
 
+/** The Both hands row's key: not a stat, so never a Gear table column. */
+export const BOTH_HANDS_KEY = 'BOTH_HANDS'
+export const BOTH_HANDS_LABEL = 'Both hands'
+
+const ratioText = (v: number): string => v.toFixed(2)
+
+/**
+ * THE BOTH HANDS ROW (owner, 2026-12-12, Bo Staff of Trorsmang against two Wu's Fists): a two-hander also
+ * takes the off hand's swings, which Ratio (the main hand's, as the item window reads) does not show. Worn is
+ * the main hand's DMG/delay with its damage bonus plus the off hand's DMG/delay x its weight; this item is
+ * the two-hander's with its bonus (`meleeModel.handsRatio`, the model Best in slot ranks by). Only when the
+ * off hand counts: a weapon there and a class on the board that dual wields; otherwise Ratio says it all.
+ */
+export function bothHandsRow(item: GearStats, main: GearStats | undefined, off: GearStats | undefined, offHand: OffHand | undefined): StatPair | undefined {
+  if (offHand === undefined) return undefined
+  const swing = (s: GearStats | undefined): Swing | undefined => (s === undefined ? undefined : { dmg: s.DMG, delay: s.DELAY })
+  const worn = handsRatio({ main: swing(main), off: swing(off) }, '1h', offHand.level, offHand.weight)
+  if (!(worn.off > 0)) return undefined
+  const mine = handsRatio({ main: swing(item) }, '2h', offHand.level)
+  const diff = writtenDiffText(mine.total, worn.total, { places: 2 })
+  return {
+    chip: BOTH_HANDS_KEY,
+    label: BOTH_HANDS_LABEL,
+    best: ratioText(mine.total),
+    worn: ratioText(worn.total),
+    diff,
+    ahead: diff === '=' ? 'same' : mine.total > worn.total ? 'best' : 'worn',
+    title: bothHandsTitle(worn, mine, offHand)
+  }
+}
+
+/** The row's hover: what each side adds up to, then which off-hand chance was used and where it came from (`offHandText`). */
+function bothHandsTitle(worn: ReturnType<typeof handsRatio>, mine: ReturnType<typeof handsRatio>, offHand: OffHand): string {
+  const side = (h: ReturnType<typeof handsRatio>): string => `${ratioText(h.main)} + ${ratioText(h.bonus)} damage bonus`
+  return `Damage per delay of both hands (eqlwiki's Dual Wield model). Worn: main hand ${side(worn)}, off hand ${ratioText(worn.offPlain)} x ${String(Math.round(offHand.weight * 100))}% = ${ratioText(worn.off)}. This item: ${side(mine)}. ${offHandText(offHand)}`
+}
+
 /** One place the dump says is worn (or bare), with the copy in it read at the slider. */
 export interface WornPlace extends EquippedCell {
   worn?: WornCell
@@ -257,6 +300,8 @@ export interface CompareInputs {
   state: ItemUpgradeState
   hasDump: boolean
   ready: boolean
+  /** the Best in slot board's off hand (classes, level, Ambidexterity, logged skills): a two-hander's Both hands row; absent, no row */
+  offHand?: OffHand
 }
 
 /**
@@ -271,25 +316,33 @@ export function compareChoices(row: GearRow, data: CompareInputs): CompareChoice
   const place = (cell: EquippedCell): WornPlace => (cell.host === null ? cell : { ...cell, worn: wornCell(cell.host, data.byKey, data.state) })
   if (gearHandedness(row.skill) === '2h' && cells.some((c) => c.cell === 'PRIMARY')) {
     const hands = equippedCells(data.equipped, ['PRIMARY', 'SECONDARY']).map(place)
-    return [choiceOf(row, hands, true)]
+    return [choiceOf(row, hands, true, data.offHand)]
   }
   return cells.map((c) => choiceOf(row, [place(c)], false))
 }
 
-function choiceOf(row: GearRow, places: WornPlace[], twoHand: boolean): CompareChoice {
+/** `offHand`: the board's, for a two-hander's Both hands row. */
+function choiceOf(row: GearRow, places: WornPlace[], twoHand: boolean, offHand?: OffHand): CompareChoice {
   const unknown = places.some((p) => p.worn !== undefined && p.worn.row === undefined)
   const same = !twoHand && places[0]?.host?.key === row.key
   if (unknown || same) return { places, same, unknown, twoHand, rows: [] }
   const stats = places.map((p) => p.worn?.row?.stats)
-  const worn = twoHand ? bothHands(stats[0], stats[1]) : stats[0]
-  return { places, same, unknown, twoHand, rows: gearCompareRows(row.stats, worn) }
+  if (!twoHand) return { places, same, unknown, twoHand, rows: gearCompareRows(row.stats, stats[0]) }
+  const rows = gearCompareRows(row.stats, bothHands(stats[0], stats[1]))
+  // The Both hands row right under Ratio (or last when neither states one).
+  const hands = bothHandsRow(row.stats, stats[0], stats[1], offHand)
+  if (hands !== undefined) {
+    const at = rows.findIndex((r) => r.chip === 'RATIO')
+    rows.splice(at < 0 ? rows.length : at + 1, 0, hands)
+  }
+  return { places, same, unknown, twoHand, rows }
 }
 
 // ---- the notes -----------------------------------------------------------------------------
 
 /** On screen under a two-hander's table; the full words are its hover title. */
 export const TWO_HAND_NOTE = 'A two-hander takes both hands'
-export const TWO_HAND_TITLE = "A two-hander takes both hands: the Worn column adds up both hands' stats (haste the higher one); DMG, Delay and Ratio are the main hand's."
+export const TWO_HAND_TITLE = "A two-hander takes both hands: the Worn column adds up both hands' stats (haste the higher one); DMG, Delay and Ratio are the main hand's. Both hands adds the off hand's swings (its hover says how)."
 
 /** The slider line on screen: `Both at +3 (the slider) · 3/8 · +33.3%`; the tiers worn are in its hover (`plusNote`). */
 export function sliderText(state: ItemUpgradeState): string {

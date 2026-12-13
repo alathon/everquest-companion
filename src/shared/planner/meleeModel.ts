@@ -280,6 +280,43 @@ export function offHandWeight(classes: readonly ClassAbbr[] | undefined, level: 
   return { ...base, weight: chance * roundFactor, chance, skill: used, from: picked.length === 0 ? null : from, source }
 }
 
+// ---- both hands at once -------------------------------------------------------------------------
+
+/** A weapon's DMG and delay as its stat line states them (either may be absent: no swing). */
+export interface Swing {
+  dmg?: number
+  delay?: number
+}
+
+/** What a pair of hands swings for, in the main hand's ratio units, part by part. */
+export interface HandsRatio {
+  /** the main hand's DMG / delay; 0 when it holds no weapon */
+  main: number
+  /** the main hand's damage bonus share (`mainHandRatio`) */
+  bonus: number
+  /** the off hand's DMG / delay before its weight; 0 when it holds no weapon */
+  offPlain: number
+  /** the off hand's share: `offPlain x` the weight given */
+  off: number
+  total: number
+}
+
+/**
+ * WHAT A PAIR OF HANDS SWINGS FOR, by the header's reduction of [DW]: the main hand's DMG/delay with its
+ * damage bonus (`mainHandRatio`, `hand` its kind), plus the off hand's DMG/delay x `offWeight` (an
+ * `offHandWeight(...).weight`; the off hand never gets the bonus). A two-hander is `hand` '2h' and no off
+ * hand (`offWeight` then unused). Comparable across the two because both are in the main hand's units.
+ */
+export function handsRatio({ main, off }: { main?: Swing | undefined; off?: Swing | undefined }, hand: Hand, level: number, offWeight = 0): HandsRatio {
+  const m = mainHandRatio(main?.dmg, main?.delay, hand, level)
+  const o = mainHandRatio(off?.dmg, off?.delay, '1h', 0)
+  const offPlain = o?.plain ?? 0
+  const share = offWeight * offPlain
+  const plain = m?.plain ?? 0
+  const bonus = m?.bonus ?? 0
+  return { main: plain, bonus, offPlain, off: share, total: plain + bonus + share }
+}
+
 // ---- the weapon's own skill ---------------------------------------------------------------------
 
 /** How the client spells each weapon skill in "You have become better at X!"; 1H Piercing's older spelling too. */

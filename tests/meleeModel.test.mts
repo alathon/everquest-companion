@@ -10,7 +10,7 @@ import type { GearRow } from '../src/shared/planner/gear'
 import { buildBisSheet } from '../src/shared/planner/bisSheet'
 import { uniformBoard } from '../src/shared/planner/tierChips'
 import { buildTierModel, cellRatio, ratioWeight } from '../src/shared/planner/tierWeights'
-import { doubleAttackSkill, dualWieldSkill, mainHandRatio, offHandWeight, tripleAttackSkill, weaponSkillGap, wikiDamageBonus } from '../src/shared/planner/meleeModel'
+import { doubleAttackSkill, dualWieldSkill, handsRatio, mainHandRatio, offHandWeight, tripleAttackSkill, weaponSkillGap, wikiDamageBonus } from '../src/shared/planner/meleeModel'
 import { gearEffectiveRatio } from '../src/shared/planner/gearScale'
 import { chipHint, offHandText, termText, weaponSkillText } from '../src/renderer/src/features/gear/bisText'
 import { loggedSkillsOf } from '../src/shared/skills'
@@ -226,4 +226,23 @@ test('untrained weapon skill: a warning for 2H Blunt 10 beside Hand to Hand 285,
   const withSkills = buildTierModel([maul], ['WAR'], 50, { skills: logged })
   const without = buildTierModel([maul], ['WAR'], 50)
   assert.equal(cellRatio(maul, 'RATIO_2H', { model: withSkills, slot: 'PRIMARY', classes: ['WAR'] })?.value, cellRatio(maul, 'RATIO_2H', { model: without, slot: 'PRIMARY', classes: ['WAR'] })?.value)
+})
+
+test('both hands in the main hand`s units: the owner`s Wu`s Fists (36/22 main, 33/22 off) against Bo Staff of Trorsmang +11 (88/35), monk at 55', () => {
+  const w = offHandWeight(['WAR', 'MNK', 'SHM'], 55).weight
+  near(w, 0.63 * 0.9363, 0.001, '252/400 x the round factor')
+  const pair = handsRatio({ main: { dmg: 36, delay: 22 }, off: { dmg: 33, delay: 22 } }, '1h', 55, w)
+  near(pair.main, 36 / 22, 1e-9)
+  near(pair.bonus, 13.31 / 44, 1e-9, 'the main hand`s bonus')
+  near(pair.offPlain, 1.5, 1e-9)
+  near(pair.off, 1.5 * w, 1e-9, 'the off hand gets no bonus, only its weight')
+  near(pair.total, 2.824, 0.001)
+  const staff = handsRatio({ main: { dmg: 88, delay: 35 } }, '2h', 55)
+  near(staff.total, 88 / 35 + 46.585 / 70, 1e-9)
+  near(staff.total, 3.180, 0.001)
+  // The pair's break-even two-hander at delay 35 is ~2.07 plain (the test above, at +10): 2.51 clears it.
+  assert.ok(staff.total > pair.total)
+  // No dual wield (weight 0) or nothing in the off hand: the main hand alone.
+  assert.equal(handsRatio({ main: { dmg: 36, delay: 22 }, off: { dmg: 33, delay: 22 } }, '1h', 55, 0).total, handsRatio({ main: { dmg: 36, delay: 22 } }, '1h', 55, w).total)
+  assert.equal(handsRatio({}, '1h', 55, w).total, 0)
 })

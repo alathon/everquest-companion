@@ -105,7 +105,7 @@ import { CLICK_THROUGH_POPPER, useCloseOnPointerDown } from '../../lib/clickThro
 import { CARD_MONO, CARD_TEXT } from '../../lib/hoverCards'
 import { WornPart } from './BisCompare'
 import { CompareLine, CompareTable } from './BisParts'
-import { TWO_HAND_NOTE, TWO_HAND_TITLE, compareChoices, dumpFreshnessText, gearCompareRows, sliderText, sliderTitle, type CompareChoice } from './gearCompare'
+import { TWO_HAND_NOTE, TWO_HAND_TITLE, compareChoices, dumpFreshnessText, gearCompareRows, sliderText, sliderTitle, thisItemName, type CompareChoice } from './gearCompare'
 import { GearSourceCard } from './GearSourceCard'
 import type { GearCompareData } from './gearData'
 
@@ -177,7 +177,7 @@ export function GearCompare({ row, data }: { row: GearRow; data: GearCompareData
       <Stack spacing={0.5}>
         <NoDump data={data} />
         {choices.map((c) => <ChoiceWorn key={c.places[0].cell} choice={c} named={several || c.twoHand} />)}
-        <CompareLine label={`${THIS_ITEM}:`} name={row.name} />
+        <CompareLine label={`${THIS_ITEM}:`} name={thisItemName(row.name, data.state)} />
         {choices.length === 0 ? (
           <Box data-testid="gear-compare-table" data-cell="">
             <CompareTable rows={gearCompareRows(row.stats, undefined)} head={THIS_ITEM} />
