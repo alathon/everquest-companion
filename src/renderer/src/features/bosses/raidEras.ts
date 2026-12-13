@@ -39,7 +39,7 @@ export function byEra<T extends { target: RaidTarget }>(list: readonly T[]): Rec
 /** Each era's sections in progression order; an unlisted section sorts last. */
 export const CATEGORY_ORDER: Record<RaidEra, readonly string[]> = {
   classic: ['Open World', 'Plane of Fear', 'Plane of Hate', 'Plane of Sky'],
-  kunark: ['Lake of Ill Omen', "Karnor's Castle", 'Guardians of the Peak', 'Sebilis', 'Chardok']
+  kunark: ['Lake of Ill Omen', "Karnor's Castle", 'Guardians of the Peak', 'Sebilis', 'Chardok', "Veeshan's Peak"]
 }
 
 export function categoryRank(era: RaidEra, category: string): number {

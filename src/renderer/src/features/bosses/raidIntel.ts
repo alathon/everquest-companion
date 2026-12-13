@@ -84,12 +84,13 @@ function factionHits(row: MobEntry): FactionHit[] {
 }
 
 /** Everything the board knows about one boss; an empty record when the catalog has no page for it. */
-export function bossIntel(target: Pick<RaidTarget, 'name' | 'match'>, catalog: readonly MobEntry[]): BossIntel {
+export function bossIntel(target: Pick<RaidTarget, 'name' | 'match' | 'level'>, catalog: readonly MobEntry[]): BossIntel {
   const row = catalogRowFor(target, catalog)
+  const level = target.level ?? row?.level
   if (!row) return { otherNames: [], factions: [], related: [], drops: [] }
   return {
     page: row.page,
-    ...(row.level ? { level: row.level } : {}),
+    ...(level ? { level } : {}),
     ...(row.class ? { cls: row.class } : {}),
     otherNames: row.otherNames ?? [],
     factions: factionHits(row),
