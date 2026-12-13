@@ -14,10 +14,14 @@ import type { GearRow } from '@shared/planner/gear'
 import { SOURCE_NOT_STATED } from '@shared/planner/sourceText'
 import { ItemIcon } from '../../lib/ItemIcon'
 import { LootedByYou, useLootedPlaces } from '../../lib/lootedByYou'
+import { MasonryGrid } from '../../lib/MasonryGrid'
 import { CARD_TIP_SX } from '../../lib/Tooltip'
 import { ExcludeButton } from './BisExcluded'
 import type { ExcludedItems } from './excludedItems'
 import type { BisWishes } from './useBisWishes'
+
+/** A card's least width, px: the grid fits as many columns of at least this as its width holds. */
+const SHEET_CARD_MIN = 220
 
 /** The hover's own surface: SOLID, not the theme's paper (the owner's screenshot showed the cards behind bleeding through). */
 const TIP_SLOT = { tooltip: { sx: { ...CARD_TIP_SX, maxWidth: 400 } } }
@@ -204,14 +208,19 @@ export function SheetCard({ cell, label, score, differs, worn, open, onToggle, c
   )
 }
 
-/** The cards' grid, one card open at a time. */
+/**
+ * The cards' grid, one card open at a time. PACKED (owner, 2026-12-12, an open card's row stretched its neighbours
+ * tall and empty: "Each recommended item should sort automatically to the next row if needed, some sort of stretch
+ * panel grid or something"): each card is as tall as its own content and the open one pushes only its own column
+ * down (lib/MasonryGrid.tsx, lib/masonry.ts). Cards at least 220 px wide, as before.
+ */
 export function SheetGrid<T>({ cards, keyOf, card }: { cards: readonly T[]; keyOf: (c: T) => string; card: (c: T, open: boolean, onToggle: () => void) => JSX.Element }): JSX.Element {
   const [open, setOpen] = useState<string | null>(null)
-  return (
-    <Box data-testid="bis-cells" sx={{ display: 'grid', gap: 1, gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
-      {cards.map((c) => card(c, open === keyOf(c), () => setOpen(open === keyOf(c) ? null : keyOf(c))))}
-    </Box>
-  )
+  const items = cards.map((c) => {
+    const key = keyOf(c)
+    return { key, node: card(c, open === key, () => setOpen(open === key ? null : key)) }
+  })
+  return <MasonryGrid items={items} min={SHEET_CARD_MIN} held={open} testId="bis-cells" />
 }
 
 // ---- the hover --------------------------------------------------------------------------------

@@ -121,9 +121,11 @@ export default function UpgradeSlider({ state, onChange, testId = 'gear', wrap =
         />
       )}
 
-      {/* +11 (Kunark): how it is reached, in the app's own sourced words, beside the +11 numbers. */}
+      {/* +11 (Kunark): how it is reached, in the app's own sourced words, beside the +11 numbers. It WRAPS at its
+          spaces (owner, 2026-12-12, cut to "…Void Fragment of the B…" in a narrow Best in slot panel): no `noWrap`,
+          no `minWidth: 0`, so the line shrinks to its longest word and goes on under itself. */}
       {plus11 && (
-        <Typography variant="caption" noWrap title={PLUS11_HOW_TO_FULL} data-testid={`${testId}-upgrade-how-to-11`} sx={{ color: 'primary.main', fontWeight: 600, minWidth: 0 }}>
+        <Typography variant="caption" title={PLUS11_HOW_TO_FULL} data-testid={`${testId}-upgrade-how-to-11`} sx={{ color: 'primary.main', fontWeight: 600, flex: '1 1 auto', lineHeight: 1.3 }}>
           {PLUS11_HOW_TO}
         </Typography>
       )}
