@@ -42,6 +42,7 @@ import {
   type QuestOverlayView as QuestOverlayViewT
 } from '@shared/quests/questOverlayView'
 import { OverlayHeader } from './OverlayHeader'
+import { Segment, SegmentGroup, ToolsRow } from './OverlaySegments'
 import { FOOTER_ROW, OverlayContent } from './overlayScale'
 import { QuestOverlayRowLine } from './questOverlayRow'
 import { QuestOverlayStatus } from './questOverlayStatus'
@@ -60,7 +61,8 @@ import { OVERLAY_FONT } from '../../../shared/overlayFont'
 const ACCENT = '#e2c96b'
 const ACCENT_BG = 'rgba(226,201,107,0.2)'
 const DIM = 'rgba(255,255,255,0.5)'
-const EDGE = 'rgba(255,255,255,0.18)'
+/** A pressed switch in the tools row (OverlaySegments.tsx): the quest gold and its wash. */
+const SEG_ACCENT = { color: ACCENT, bg: ACCENT_BG }
 
 const DEFAULT_COLORS = readMarkColors(null)
 
@@ -75,21 +77,6 @@ function requestTick(row: QuestOverlayRow): void {
   }
 }
 
-function Segment({ on, testid, aria, onClick, children }: { on: boolean; testid: string; aria: string; onClick: () => void; children: string }): JSX.Element {
-  return (
-    <button
-      type="button"
-      data-testid={testid}
-      aria-pressed={on}
-      aria-label={aria}
-      onClick={onClick}
-      style={{ font: 'inherit', fontSize: 10, padding: '2px 7px', border: 'none', borderLeft: testid.endsWith('zone') ? `1px solid ${EDGE}` : 'none', cursor: 'pointer', whiteSpace: 'nowrap', color: on ? ACCENT : DIM, background: on ? ACCENT_BG : 'transparent' }}
-    >
-      {children}
-    </button>
-  )
-}
-
 type KnobPatch = Partial<QuestOverlayKnobs>
 
 /** This zone: disabled, with the reason on hover, while the app does not know the player's zone. */
@@ -97,17 +84,16 @@ function HereSegment({ on, known, onClick }: { on: boolean; known: boolean; onCl
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   return (
     <span onMouseEnter={known ? undefined : (e) => setAnchor(e.currentTarget)} onMouseLeave={() => setAnchor(null)} style={{ display: 'flex' }}>
-      <button
-        type="button"
-        data-testid="quest-overlay-here"
-        aria-pressed={on && known}
-        aria-label={known ? (on ? 'Show steps in every zone' : 'Show only the steps in your zone') : 'The app does not know your zone yet'}
+      <Segment
+        on={on}
+        testid="quest-overlay-here"
+        aria={known ? (on ? 'Show steps in every zone' : 'Show only the steps in your zone') : 'The app does not know your zone yet'}
+        accent={SEG_ACCENT}
         disabled={!known}
         onClick={onClick}
-        style={{ font: 'inherit', fontSize: 10, padding: '2px 7px', border: 'none', cursor: known ? 'pointer' : 'default', whiteSpace: 'nowrap', color: on && known ? ACCENT : DIM, opacity: known ? 1 : 0.5, background: on && known ? ACCENT_BG : 'transparent' }}
       >
         This zone
-      </button>
+      </Segment>
       {anchor !== null && (
         <HoverCardLayer anchor={anchor} onDismiss={() => setAnchor(null)}>
           <div data-testid="quest-overlay-here-why" style={{ background: 'rgba(14,17,21,0.97)', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 6, padding: '5px 8px', fontSize: 10.5, color: '#f2f2f2' }}>
@@ -123,34 +109,34 @@ function HereSegment({ on, known, onClick }: { on: boolean; known: boolean; onCl
 function QuestTools({ k, set, noDrag, zoneKnown }: { k: QuestOverlayKnobs; set: (v: KnobPatch) => void; noDrag: React.CSSProperties; zoneKnown: boolean }): JSX.Element {
   const { sort, ready } = k
   return (
-    <div style={{ ...noDrag, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 4, padding: '3px 8px', borderBottom: '1px solid rgba(255,255,255,0.08)', flexShrink: 0 }}>
-      <span style={{ display: 'flex', border: `1px solid ${EDGE}`, borderRadius: 4, overflow: 'hidden', flexShrink: 0 }}>
-        <Segment on={sort === 'next'} testid="quest-overlay-sort-next" aria="Sort by what is next" onClick={() => set({ sort: 'next' })}>
+    <ToolsRow noDrag={noDrag}>
+      <SegmentGroup>
+        <Segment on={sort === 'next'} testid="quest-overlay-sort-next" aria="Sort by what is next" accent={SEG_ACCENT} onClick={() => set({ sort: 'next' })}>
           Next
         </Segment>
-        <Segment on={sort === 'zone'} testid="quest-overlay-sort-zone" aria="Sort by the closest zone" onClick={() => set({ sort: 'zone' })}>
+        <Segment on={sort === 'zone'} testid="quest-overlay-sort-zone" aria="Sort by the closest zone" accent={SEG_ACCENT} divided onClick={() => set({ sort: 'zone' })}>
           Closest zone
         </Segment>
-      </span>
-      <span style={{ display: 'flex', border: `1px solid ${EDGE}`, borderRadius: 4, overflow: 'hidden', flexShrink: 0 }}>
-        <Segment on={ready} testid="quest-overlay-ready" aria={ready ? 'Show every open step' : 'Show only steps you are ready for'} onClick={() => set({ ready: !ready })}>
+      </SegmentGroup>
+      <SegmentGroup>
+        <Segment on={ready} testid="quest-overlay-ready" aria={ready ? 'Show every open step' : 'Show only steps you are ready for'} accent={SEG_ACCENT} onClick={() => set({ ready: !ready })}>
           Ready
         </Segment>
-      </span>
-      <span style={{ display: 'flex', border: `1px solid ${EDGE}`, borderRadius: 4, overflow: 'hidden', flexShrink: 0 }}>
-        <Segment on={k.focus} testid="quest-overlay-focus" aria={k.focus ? 'Show every step' : 'Show only the current step and the next two'} onClick={() => set({ focus: !k.focus })}>
+      </SegmentGroup>
+      <SegmentGroup>
+        <Segment on={k.focus} testid="quest-overlay-focus" aria={k.focus ? 'Show every step' : 'Show only the current step and the next two'} accent={SEG_ACCENT} onClick={() => set({ focus: !k.focus })}>
           Focus
         </Segment>
-      </span>
-      <span style={{ display: 'flex', border: `1px solid ${EDGE}`, borderRadius: 4, overflow: 'hidden', flexShrink: 0 }}>
-        <Segment on={k.status} testid="quest-overlay-status-toggle" aria={k.status ? 'Hide the quest item status' : 'Show the quest item status'} onClick={() => set({ status: !k.status })}>
+      </SegmentGroup>
+      <SegmentGroup>
+        <Segment on={k.status} testid="quest-overlay-status-toggle" aria={k.status ? 'Hide the quest item status' : 'Show the quest item status'} accent={SEG_ACCENT} onClick={() => set({ status: !k.status })}>
           Status
         </Segment>
-      </span>
-      <span style={{ display: 'flex', border: `1px solid ${EDGE}`, borderRadius: 4, overflow: 'hidden', flexShrink: 0 }}>
+      </SegmentGroup>
+      <SegmentGroup>
         <HereSegment on={k.here} known={zoneKnown} onClick={() => set({ here: !k.here })} />
-      </span>
-    </div>
+      </SegmentGroup>
+    </ToolsRow>
   )
 }
 

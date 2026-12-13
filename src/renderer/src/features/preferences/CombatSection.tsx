@@ -21,7 +21,7 @@ import { type JSX } from 'react'
 import { FormControlLabel, Stack, Switch, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import BarChartIcon from '@mui/icons-material/BarChart'
 import { useDpsMode, usePetLayout, usePetPack, usePetsTogether } from '../combat/useCombatPrefs'
-import { DPS_MODES, type DpsMode } from '@shared/meterDpsMode'
+import { DPS_MODES, DPS_MODE_HINT, DPS_MODE_LABEL, type DpsMode } from '@shared/meterDpsMode'
 import { PET_LAYOUTS, type PetLayout } from '../combat/combatPrefs'
 import { useModule } from '../../lib/useModule'
 import { petsLabel } from '@shared/combatPetPacks'
@@ -136,16 +136,9 @@ function PetLayoutSetting(): JSX.Element {
 /**
  * WHAT A METER ROW'S DPS DIVIDES BY (owner, 2026-12-13; shared/meterDpsMode.ts). Fight by default,
  * after tester feedback; Active is the owner's own-clock view; Both shows the two side by side.
+ * The same key the damage overlay's and the Combat tab's Fight | Active | Both buttons write, so a
+ * click in any of them moves this one too.
  */
-const DPS_MODE_LABEL: Record<DpsMode, string> = { fight: 'Fight', active: 'Active', both: 'Both' }
-const DPS_MODE_HINT: Record<DpsMode, string> = {
-  fight:
-    'Each row’s damage over the whole fight, from its first damage by anyone to its end. Everyone shares one clock, so rows add up to the fight’s rate, and a pet that died keeps its damage while its DPS falls. This is how most meters count.',
-  active:
-    'Each row’s damage over its own time attacking, from its first to its last action in the fight. Someone who joined late is not held back by the time before they started.',
-  both: 'Two figures on every row: the fight DPS first (rows rank on it), then the active DPS over that row’s own time attacking.'
-}
-
 function DpsModeSetting(): JSX.Element {
   const [mode, setMode] = useDpsMode()
   return (

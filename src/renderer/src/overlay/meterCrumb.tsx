@@ -88,7 +88,8 @@ export function MeterCrumb({
   total?: CrumbTotal | null
   /** which DPS the ROWS show (`meterDpsMode.DPS_ROWS_TAG`, "Rows: Fight DPS"), never the `all`
    *  figure beside it (that is always the fight's own rate), so a screenshot says; absent on the
-   *  heal meters. */
+   *  heal meters, and on an UNLOCKED damage meter, whose lit Fight | Active | Both button above
+   *  (meterDpsTools.tsx) says it instead. */
   tag?: string | null
   /** null ⇒ locked, or already at the outermost level: the row renders inert. */
   onBack: (() => void) | null
