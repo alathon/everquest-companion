@@ -118,7 +118,10 @@ export interface MarksStoreOptions {
   prepare?: { ids: () => Promise<string[]>; run: (ids: readonly string[]) => void }
 }
 
+/** Every empty set is this one: a fresh one each time moved whatever is worked out from the keys (Best in slot was
+ *  computed twice on its first open, once before the character was known and once after). */
 const EMPTY: ReadonlySet<string> = new Set()
+const setOf = (keys: readonly string[]): ReadonlySet<string> => (keys.length === 0 ? EMPTY : new Set(keys))
 
 /**
  * The window's one store of a kind of mark. Learns the character the useWeekClears.ts way (a
@@ -140,7 +143,7 @@ export function createMarksStore({ key: storeKey, storage, bridge, prepare }: Ma
   const settle = (): void => {
     if (who === undefined || listed === null) return
     prepare?.run(who === '' ? listed : [...listed, who])
-    current = who === '' ? { keys: EMPTY, status: 'none' } : { keys: new Set(marksFor(parseByCharacter(get(storeKey)), who)), status: 'ready' }
+    current = who === '' ? { keys: EMPTY, status: 'none' } : { keys: setOf(marksFor(parseByCharacter(get(storeKey)), who)), status: 'ready' }
     for (const l of [...listeners]) l()
   }
   const become = (c: CharacterRef | null): void => {
@@ -187,7 +190,7 @@ export function createMarksStore({ key: storeKey, storage, bridge, prepare }: Ma
       const next = toggledKeys([...current.keys], key)
       // Read fresh, so another character's entry written since is kept.
       put(storeKey, { ...parseByCharacter(get(storeKey)), [who]: next })
-      current = { keys: new Set(next), status: 'ready' }
+      current = { keys: setOf(next), status: 'ready' }
       for (const l of [...listeners]) l()
     }
   }

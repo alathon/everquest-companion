@@ -49,6 +49,20 @@ test('marks are kept per character, survive a restart, and a second toggle takes
   assert.deepEqual(JSON.parse(w.disk.get(KEY) ?? ''), { primitive_freeport: ['oak shield'], alterna_oasis: ['cloth cap'] })
 })
 
+test('with nothing marked the keys stay one set, so nothing worked out from them is redone once the character is known', async () => {
+  const w = world(PRIM)
+  const store = w.make()
+  store.subscribe(() => undefined)
+  const before = store.snapshot().keys
+  await settled()
+  assert.equal(store.snapshot().status, 'ready')
+  assert.equal(store.snapshot().keys, before)
+  store.toggle('war bow')
+  assert.deepEqual([...store.snapshot().keys], ['war bow'])
+  store.toggle('war bow')
+  assert.equal(store.snapshot().keys, before)
+})
+
 test('no character: empty, read-only, and the hover says what is kept and why it waits', async () => {
   const w = world(null)
   const store = w.make()
