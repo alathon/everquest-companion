@@ -8,7 +8,8 @@
 //   * a two-hander is one table against both hands; a ring one table per finger; no dump, no choice;
 //   * both items are read at the slider's tier, the worn copy with its own Amplification (`wornCell`);
 //   * a two-hander against a dual-wielded pair gets a Both hands row (`bothHandsRow`, meleeModel.handsRatio);
-//   * the This item line says "(amplified)" when the slider reads it amplified (`thisItemName`).
+//   * the This item line says "(amplified)" when the slider reads it amplified (`thisItemName`);
+//   * several places: each table's caption names the worn copy it replaces, then the place (`placeCaption`).
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -27,6 +28,7 @@ import {
   compareDirection,
   gearCompareRows,
   hostText,
+  placeCaption,
   sliderText,
   sliderTitle,
   thisItemName,
@@ -204,4 +206,20 @@ test('the This item line says (amplified) at Tier 11 with the box ticked, as the
   assert.equal(thisItemName(BO_STAFF.name, { full: 10, fraction: 0, amplified: true }), 'Bo Staff of Trorsmang', 'below +11 the box means nothing')
   // And its numbers are the amplified ones: 42 base + 20% (8) on top of the +11's 88.
   assert.equal(scaleGearRow(BO_STAFF, { full: 11, fraction: 0, amplified: true }).stats.DMG, 96)
+})
+
+test("several places: each caption names the worn copy it replaces, then the place (owner, 2026-12-12: \"just say the item directly at the spot\")", () => {
+  const whip = gear('Cruel Chain Whip', ['PRIMARY', 'SECONDARY'], { DMG: 12, DELAY: 24 }, '1H Slashing')
+  const choices = compareChoices(whip, inputs([host(WU, 'PRIMARY', { tier: 11, amplified: true }), host(WU, 'SECONDARY', { tier: 10 })]))
+  assert.deepEqual(choices.map((c) => placeCaption(c.places[0])), [
+    { name: "Wu's Fist of Mastery +11 (amplified)", slot: ' · Primary' },
+    { name: "Wu's Fist of Mastery +10", slot: ' · Secondary' }
+  ])
+  const [, bare] = compareChoices(whip, inputs([host(WU, 'PRIMARY')]))
+  assert.deepEqual(placeCaption(bare.places[0]), { name: 'nothing', slot: ' · Secondary' }, 'a bare hand')
+  const rings = compareChoices(RING_NEW, inputs([host(RING_A, 'FINGER', { tier: 3 }), host(RING_B, 'FINGER2')]))
+  assert.deepEqual(rings.map((c) => placeCaption(c.places[0])), [
+    { name: 'Ring of the Ancients +3', slot: ' · Finger 1' },
+    { name: 'Platinum Band', slot: ' · Finger 2' }
+  ])
 })
