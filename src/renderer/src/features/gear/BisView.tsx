@@ -7,8 +7,8 @@
 // "detected" chip), and the board is stored at `eq.gear.tiers`, where the Gear tab's BEST column
 // reads it too. Named boards are `eq.gear.tierLists`, picked in the Start from menu (BisStartFrom.tsx).
 
-import { useDeferredValue, useEffect, useMemo, useState, type JSX, type ReactNode } from 'react'
-import { Box, Button, Chip, FormControlLabel, Stack, Switch, TextField, Typography } from '@mui/material'
+import { useDeferredValue, useMemo, type JSX, type ReactNode } from 'react'
+import { Box, Button, Chip, FormControlLabel, Stack, Switch, Typography } from '@mui/material'
 import { CLASS_ABBRS, type ClassAbbr } from '@shared/classCombo'
 import { ITEM_UPGRADE_BASE, isAmplified, type ItemUpgradeState } from '@shared/itemUpgrade'
 import { alignPairsToWorn, bisAdmits, buildBisSheet, defaultChipCaps, itemHasteCap, wornBySheet, type BisOptions } from '@shared/planner/bisSheet'
@@ -22,6 +22,7 @@ import type { PlanSlotId } from '@shared/planner/types'
 import { classDisplayName } from '@shared/spellLevels'
 import type { View } from '../../appViews'
 import ChipMultiSelect from '../../components/ChipMultiSelect'
+import DraftNumberField from '../../components/DraftNumberField'
 import OutputKindLine from '../../components/OutputKindLine'
 import BisCells, { type WornCell } from './BisCells'
 import { EraFilterChip } from '../../components/EraFilterChip'
@@ -34,7 +35,7 @@ import { aimRows, aimSummary } from './bisAimText'
 import { useAims, useMostPossible } from './useBisAims'
 import { useReincarnationCap } from '../aa/useAaRanks'
 import BisStartFrom from './BisStartFrom'
-import { activeSetup, clampLevel, clampSpellHaste, typedLevel, withCleared, withPasted, withSplit, type BisPrefs } from './bisPrefs'
+import { activeSetup, clampLevel, clampSpellHaste, typedLevel, typedNumber, withCleared, withPasted, withSplit, type BisPrefs } from './bisPrefs'
 import { loadoutTotals, ownedCopies, totalsRows } from './bisText'
 import { useExcludedItems } from './excludedItems'
 import { collectionOnlyKeys } from './gearOwnership'
@@ -119,21 +120,13 @@ function useStated(rows: readonly GearRow[], model: TierModel, classes: readonly
 
 /** The Level box: what is typed shows as typed; each number typed is stored (clamped); an emptied box keeps the stored level and shows it again on leaving. */
 function LevelInput({ level, onSet }: { level: number; onSet: (level: number) => void }): JSX.Element {
-  const [text, setText] = useState(String(level))
-  useEffect(() => setText(String(level)), [level])
-  const onChange = (value: string): void => {
-    setText(value)
-    const typed = typedLevel(value)
-    if (typed !== undefined) onSet(typed)
-  }
   return (
-    <TextField
+    <DraftNumberField
       size="small"
-      type="number"
       label="Level"
-      value={text}
-      onChange={(e) => onChange(e.target.value)}
-      onBlur={() => setText(String(level))}
+      value={level}
+      parse={typedLevel}
+      onCommit={onSet}
       sx={{ width: 90 }}
       slotProps={{ htmlInput: { min: 1, max: levelCapNow(), 'data-testid': 'bis-level' } }}
     />
@@ -174,13 +167,13 @@ function ObtainableControls({ prefs, setPrefs, reach }: { prefs: BisPrefs; setPr
       />
       {prefs.obtainable && (
         <>
-          <TextField
+          <DraftNumberField
             size="small"
-            type="number"
             label="+ levels"
             title={MARGIN_TITLE}
             value={prefs.obtainableMargin}
-            onChange={(e) => setPrefs({ ...prefs, obtainableMargin: clampObtainableMargin(Number(e.target.value)) })}
+            parse={(text) => typedNumber(text, clampObtainableMargin)}
+            onCommit={(obtainableMargin) => setPrefs({ ...prefs, obtainableMargin })}
             sx={{ width: 80 }}
             slotProps={{ htmlInput: { min: 0, max: OBTAINABLE_MARGIN_MAX, 'data-testid': 'bis-obtainable-margin' } }}
           />
@@ -217,13 +210,13 @@ function Controls({ prefs, setPrefs, classes, setup, reach, ambi, children }: { 
         </Button>
         <LevelInput level={prefs.level} onSet={(level) => setPrefs({ ...prefs, level })} />
         <ObtainableControls prefs={prefs} setPrefs={setPrefs} reach={reach} />
-        <TextField
+        <DraftNumberField
           size="small"
-          type="number"
           label="Spell haste %"
           title="Haste your spells or buffs reliably give; item haste counts up to the cap."
           value={prefs.spellHaste}
-          onChange={(e) => setPrefs({ ...prefs, spellHaste: clampSpellHaste(Number(e.target.value)) })}
+          parse={(text) => typedNumber(text, clampSpellHaste)}
+          onCommit={(spellHaste) => setPrefs({ ...prefs, spellHaste })}
           sx={{ width: 120 }}
           slotProps={{ htmlInput: { min: 0, max: 100, 'data-testid': 'bis-spell-haste' } }}
         />
