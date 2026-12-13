@@ -26,6 +26,7 @@ pub struct CombatRes {
     dot_nocaster: Regex,
     sourceless: Regex,
     heal: Regex,
+    heal_passive: Regex,
     mend: Regex,
     rune_gain: Regex,
     skin_absorb_blow: Regex,
@@ -67,6 +68,12 @@ impl CombatRes {
             sourceless: Regex::new(r"^You were hit by non-melee for ([0-9]+) damage\.$").unwrap(),
             heal: Regex::new(
                 r"^(.+?) healed (.+?)( over time)? for ([0-9]+)(?: \(([0-9]+)\))? hit points?(?: by (.+?))?\.(?: \(([A-Za-z][A-Za-z ]*)\))?$",
+            )
+            .unwrap(),
+            // Engine-only: a heal over time that names its target and no healer (an NPC's echo
+            // heal, `a gnoll has been healed over time for 25 hit points by Renewing Echo.`).
+            heal_passive: Regex::new(
+                r"^(.+?) ha(?:s|ve) been healed over time for ([0-9]+)(?: \(([0-9]+)\))? hit points?(?: by (.+?))?\.(?: \(([A-Za-z][A-Za-z ]*)\))?$",
             )
             .unwrap(),
             mend: Regex::new(r"^You mend your wounds and heal some damage\.$").unwrap(),
@@ -527,6 +534,16 @@ pub fn classify_heal(r: &CombatRes, c: &Ctx, out: &mut Ev) -> bool {
     if !c.has(Needle::Healed) {
         return false;
     }
+    if c.text.contains(" been healed over time for ") {
+        if let Some(m) = r.heal_passive.captures(c.text) {
+            out.begin(Kind::Heal);
+            out.envelope(c.seq, c.ts, c.raw);
+            out.s(Key::Target, &norm(&m[1]));
+            heal_tail(&m, 2, None, out);
+            out.b(Key::OverTime, true);
+            return true;
+        }
+    }
     let Some(m) = r.heal.captures(c.text) else {
         return false;
     };
@@ -541,22 +558,28 @@ pub fn classify_heal(r: &CombatRes, c: &Ctx, out: &mut Ev) -> bool {
     out.begin(Kind::Heal);
     out.envelope(c.seq, c.ts, c.raw);
     out.s(Key::Target, &target);
-    out.i(Key::Amount, m[4].parse().unwrap_or(0));
-    // Absent, not zero, when the group did not participate.
-    out.i_opt(
-        Key::RawAmount,
-        m.get(5).and_then(|g| g.as_str().parse().ok()),
-    );
-    // An empty trim is absent, not "".
-    let spell = m.get(6).map(|g| crate::jsstr::js_trim(g.as_str()));
-    out.s_opt(Key::Spell, spell.filter(|s| !s.is_empty()));
-    out.s(Key::Healer, &healer);
-    out.b(
-        Key::Crit,
-        has_critical_word(m.get(7).map_or("", |g| g.as_str())),
-    );
+    heal_tail(&m, 4, Some(&healer), out);
     if m.get(3).is_some() {
         out.b(Key::OverTime, true);
     }
     true
+}
+
+/// A heal line's amount, `(raw)`, spell, healer and critical tag, the amount at group `at` and the
+/// other three groups after it. `healer` is `None` for a line that names no healer.
+fn heal_tail(m: &regex::Captures<'_>, at: usize, healer: Option<&str>, out: &mut Ev) {
+    out.i(Key::Amount, m[at].parse().unwrap_or(0));
+    // Absent, not zero, when the group did not participate.
+    out.i_opt(
+        Key::RawAmount,
+        m.get(at + 1).and_then(|g| g.as_str().parse().ok()),
+    );
+    // An empty trim is absent, not "".
+    let spell = m.get(at + 2).map(|g| crate::jsstr::js_trim(g.as_str()));
+    out.s_opt(Key::Spell, spell.filter(|s| !s.is_empty()));
+    out.s_opt(Key::Healer, healer);
+    out.b(
+        Key::Crit,
+        has_critical_word(m.get(at + 3).map_or("", |g| g.as_str())),
+    );
 }
