@@ -209,7 +209,7 @@ function bowRuleHolds(cells: readonly CapCell[], choice: readonly number[], i: n
 }
 
 /** Would putting candidate `j` (or nothing, -1) in cell `i` keep the loadout legal? */
-function legal(cells: readonly CapCell[], choice: readonly number[], i: number, j: number): boolean {
+export function legal(cells: readonly CapCell[], choice: readonly number[], i: number, j: number): boolean {
   if (j < 0) return true
   const cand = cells[i].list[j]
   if ((used(cells, choice, i).get(cand.key) ?? 0) + 1 > cand.copies || !bowRuleHolds(cells, choice, i, cand)) return false
@@ -222,29 +222,35 @@ function legal(cells: readonly CapCell[], choice: readonly number[], i: number, 
 
 const MAX_SWEEPS = 8
 
+/** A condition every loadout the pass tries must meet. */
+type Keeps = (choice: readonly number[]) => boolean
+
 /** Try every legal option in cell `i`, keeping the best that beats `value`; its value, or undefined. */
-function bestInCell(state: { cells: readonly CapCell[]; choice: number[]; rules: CapRules }, i: number, value: number): number | undefined {
-  const { cells, choice, rules } = state
+function bestInCell(state: { cells: readonly CapCell[]; choice: number[]; rules: CapRules; keeps?: Keeps }, i: number, value: number): number | undefined {
+  const { cells, choice, rules, keeps } = state
   let best = value
   for (let j = -1; j < cells[i].list.length; j++) {
     if (j === choice[i] || !legal(cells, choice, i, j)) continue
     const before = choice[i]
     choice[i] = j
-    const v = cappedValue(cells, choice, rules)
+    const v = keeps?.(choice) === false ? best : cappedValue(cells, choice, rules)
     if (v > best + 1e-9) best = v
     else choice[i] = before
   }
   return best > value ? best : undefined
 }
 
-/** Improve `choice` (indices into each cell's list) in place under the capped value. Returns the value. */
-export function improveUnderCaps(cells: readonly CapCell[], choice: number[], rules: CapRules): number {
+/**
+ * Improve `choice` (indices into each cell's list) in place under the capped value. Returns the value. With
+ * `keeps` the start is not the exact answer to anything, so the pass runs whether or not a cap binds.
+ */
+export function improveUnderCaps(cells: readonly CapCell[], choice: number[], rules: CapRules, keeps?: Keeps): number {
   let value = cappedValue(cells, choice, rules)
-  if (!capsBind(cells, choice, rules)) return value
+  if (keeps === undefined && !capsBind(cells, choice, rules)) return value
   for (let sweep = 0; sweep < MAX_SWEEPS; sweep++) {
     let improved = false
     for (let i = 0; i < cells.length; i++) {
-      const next = bestInCell({ cells, choice, rules }, i, value)
+      const next = bestInCell({ cells, choice, rules, keeps }, i, value)
       if (next === undefined) continue
       value = next
       improved = true

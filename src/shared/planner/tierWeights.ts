@@ -40,6 +40,7 @@ import {
   isRatioChip,
   isSplitResist,
   tierWeight,
+  type AimStat,
   type RatioChip,
   type TierChip,
   type TierSetup
@@ -397,6 +398,8 @@ export interface TierTerm {
   points: number
   /** how much of `value` counts beside the rest of the loadout, when a cap takes some (`bisCaps.countedBeside`) */
   counted?: number
+  /** the stat itself when the term is a target's (`aimStats.aimTerms`), where STA is not HP */
+  stat?: AimStat
   /** a ratio chip's parts: what the "why" line explains (the bonus, the off hand's weight) */
   ratio?: RatioParts
 }
