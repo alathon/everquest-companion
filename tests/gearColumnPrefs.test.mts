@@ -26,13 +26,9 @@ import assert from 'node:assert/strict'
 import { GEAR_STAT_KEYS, type GearRow, type GearStats } from '../src/shared/planner/gear'
 import {
   CORE_COLUMNS,
-  MAX_PERCENT_COLUMNS,
   PICKABLE_COLUMNS,
   columnsFor,
   gearColumnIds,
-  gearTableLayout,
-  maxPercentColumns,
-  numericUnits,
   sortWithin,
   visibleColumns
 } from '../src/renderer/src/features/gear/gearColumns'
@@ -45,6 +41,10 @@ import {
   type GearSort,
   type GearSortKey
 } from '../src/renderer/src/features/gear/gearFilter'
+import { GEAR_FIT_METRICS, gearFitColumns } from '../src/renderer/src/features/gear/gearFit'
+import { columnMaxPx, headerMinPx } from '../src/renderer/src/features/gear/gearHeaders'
+import type { GearViewRow } from '../src/renderer/src/features/gear/gearData'
+import { fitColumns } from '../src/renderer/src/lib/columnFit'
 import {
   GEAR_CONTROLS,
   GEAR_CONTROL_LABEL,
@@ -238,116 +238,34 @@ test('the sort is confined to what is DRAWN - removing the sorted column moves t
 })
 
 // =================================================================================
-// 3. THE WIDTHS: PERCENTAGES WHILE THEY FIT, PIXELS WHEN THEY DO NOT
+// 3. THE WIDTHS: EACH COLUMN FITS ITS CONTENT, UP TO ITS KIND'S MAX (owner, 2026-12-12)
 // =================================================================================
 
-test('NOTHING THE DERIVATION CAN PRODUCE crosses into pixel mode - over the whole vocabulary', () => {
-  // The two numbers used to be equal on purpose: the derived cap WAS the percentage floor, so no
-  // derived set could overflow. JOS-302 cut the derivation to core+1, which WIDENS that guarantee
-  // rather than breaking it - so the claim is asserted over every sort key there is, not over one
-  // hand-built worst case that no longer exists.
-  for (const key of PICKABLE_COLUMNS) {
-    const derived = columnsFor(null, { key, dir: 'desc' })
-    // Counted in UNITS, as the table counts (a two-unit column costs two): the claim is about room.
-    const units = numericUnits(derived)
-    assert.ok(units <= MAX_PERCENT_COLUMNS, `sorting by ${key} draws ${String(units)} columns' worth`)
-    assert.equal(gearTableLayout(units, true).mode, 'percent', `sorting by ${key} left percentage mode`)
+test('every drawn column fits its widest cell, never under its header and never over its max', () => {
+  // A stub measure: 7px a character at any size, so the arithmetic is visible.
+  const measure = (text: string): number => text.length * 7
+  const ids = gearColumnIds(columnsFor(['AC', 'SKILL_MOD'], { key: 'AC', dir: 'desc' }), true, false, new Set())
+  const cols = gearFitColumns(ids, null, {})
+  const wide = {
+    ...row('A'.repeat(80), { AC: 12345 }),
+    slots: ['CHEST'],
+    classes: ['WAR'],
+    dropZones: ['The Overthere', 'Kurn'],
+    dropLevels: ['60'],
+    dropMobs: ['a sarnak'],
+    source: 'DROP'
+  } as unknown as GearViewRow
+  const fit = fitColumns(cols, [wide], measure, { metrics: GEAR_FIT_METRICS })
+  for (const id of ids) {
+    assert.ok((fit.widths[id] ?? 0) >= headerMinPx(id), `${id} is never under its header floor`)
+    assert.ok((fit.widths[id] ?? 0) <= columnMaxPx(id), `${id} is never over its max`)
   }
+  assert.equal(fit.widths.name, columnMaxPx('name'), 'an 80-letter name stops at the name max (280)')
+  assert.equal(fit.widths.zone, Math.ceil('The Overthere +1'.length * 7 + 32), 'the zone cell is its first entry and the +N')
+  assert.equal(fit.total, ids.reduce((a, id) => a + (fit.widths[id] ?? 0), 0), 'the table floor is the sum')
 })
 
-test('percentage mode states percentages that FIT the pane, with the item column absorbing the slack', () => {
-  // 7 left this list on 2026-08-15: the drop columns shrank the numeric budget, so seven numeric
-  // columns are past the floor now and pixel mode (the next test) is what serves them.
-  for (const count of [1, 2, 4, MAX_PERCENT_COLUMNS]) {
-    const layout = gearTableLayout(count, true)
-    assert.equal(layout.mode, 'percent')
-    assert.equal(layout.minWidth, 0, 'nothing can overflow a table that IS the pane')
-    assert.equal(layout.name, undefined, 'the item column states no width - it takes what is left')
-    // EVERY stated column is in this sum — the 2026-08-15 lesson, learned in production: this test
-    // used to omit columns it did not know about, so the drop columns overflowed the real table to
-    // 123% while it stayed green, and `tableLayout: fixed` paid for the overflow by squeezing the
-    // one UNSTATED column — the item name, its click-through and the wish control — to zero width.
-    const stated =
-      count * Number(layout.numeric.replace('%', '')) +
-      Number(layout.wish.replace('%', '')) +
-      Number(layout.source.replace('%', '')) +
-      Number(layout.slot.replace('%', '')) +
-      Number(layout.classes.replace('%', '')) +
-      Number(layout.zone.replace('%', '')) +
-      Number(layout.zoneLevel.replace('%', '')) +
-      Number(layout.mob.replace('%', '')) +
-      Number(layout.owned.replace('%', ''))
-    assert.ok(stated <= 100, `${String(count)} columns state ${String(stated)}% - the name column needs the rest`)
-    assert.ok(stated <= 85, 'and the item column always keeps a legible share, never merely a sliver')
-  }
-})
-
-test('past the floor the layout switches to PIXELS and states a table minimum - which is what scrolls', () => {
-  const narrow = gearTableLayout(MAX_PERCENT_COLUMNS, false)
-  const wide = gearTableLayout(MAX_PERCENT_COLUMNS + 1, false)
-  assert.equal(narrow.mode, 'percent')
-  assert.equal(wide.mode, 'pixel')
-  assert.ok(wide.minWidth > 0, 'the table now has a floor of its own')
-  assert.notEqual(wide.name, undefined, 'and every column states a width, because the SUM is the point')
-
-  // The floor GROWS with the set: that is the whole mechanism by which a wide choice overflows.
-  const wider = gearTableLayout(MAX_PERCENT_COLUMNS + 10, false)
-  assert.ok(wider.minWidth > wide.minWidth)
-  // …and the Owned column, which is not a numeric and not in the shared budget, pays its own way.
-  assert.ok(gearTableLayout(20, true).minWidth > gearTableLayout(20, false).minWidth)
-
-  // A full-vocabulary pick is wider than any window this app runs in - the case the ticket names.
-  // The count is read off `PICKABLE_COLUMNS` rather than typed, so a key added to the vocabulary
-  // (JOS-336 added the thirty-fourth) widens this claim instead of stale-ing it.
-  const everything = gearTableLayout(PICKABLE_COLUMNS.length, true)
-  assert.equal(everything.mode, 'pixel')
-  assert.ok(everything.minWidth > 2500, `all ${String(PICKABLE_COLUMNS.length)} columns state ${String(everything.minWidth)}px`)
-})
-
-test('the pixel floor is the SUM of what is drawn - the trio and the Owned column each pay their own way', () => {
-  // Pinned as arithmetic between four layouts rather than as four literals: the trio's three
-  // columns are the only difference between the first pair, Owned the only difference between
-  // the second, and one more numeric column the only difference between the third.
-  const n = PICKABLE_COLUMNS.length
-  const trio = gearTableLayout(n, false, true).minWidth - gearTableLayout(n, false, false).minWidth
-  const owned = gearTableLayout(n, true, false).minWidth - gearTableLayout(n, false, false).minWidth
-  const numeric = gearTableLayout(n + 1, false, false).minWidth - gearTableLayout(n, false, false).minWidth
-  assert.ok(trio > 0 && owned > 0 && numeric > 0)
-  const px = (s: string): number => Number(s.replace('px', ''))
-  const wide = gearTableLayout(n, true, true)
-  assert.equal(trio, px(wide.zone) + px(wide.zoneLevel) + px(wide.mob), 'the trio costs exactly its three stated widths')
-  assert.equal(owned, px(wide.owned))
-  assert.equal(numeric, px(wide.numeric))
-  assert.equal(
-    wide.minWidth,
-    px(wide.name!) + px(wide.wish) + px(wide.source) + px(wide.slot) + px(wide.classes) + trio + n * numeric + owned,
-    'and the floor is every stated column, summed - nothing is priced twice or left out'
-  )
-})
-
-test('with the drop trio OFF the numeric columns get its share back - and nine fit in percent mode (2026-08-25)', () => {
-  // THE BUG: the percent budget was one constant sized for the trio, so the Drop columns chip
-  // switched three columns off and handed their 21% to nobody - and a six-column pick still fell
-  // into pixel mode where main, with no trio, served ten. The line now reads the chip.
-  assert.equal(maxPercentColumns(true), MAX_PERCENT_COLUMNS, 'the trio-drawn line is the shipped constant')
-  assert.ok(maxPercentColumns(false) > maxPercentColumns(true), 'without the trio, more columns fit')
-  assert.ok(maxPercentColumns(false) >= 9, `${String(maxPercentColumns(false))} numeric columns fit without the trio`)
-  const six = gearTableLayout(6, true, false)
-  assert.equal(six.mode, 'percent', 'six columns without the trio are a percentage layout, not a scroll')
-  assert.equal(gearTableLayout(6, true, true).mode, 'pixel', 'and the same six WITH the trio still cross the line')
-  // Each column is wider without the trio than with it, and the fit law still holds without it:
-  // every stated column, the trio EXCLUDED because it is not drawn, leaves the name its share.
-  const four = gearTableLayout(4, true, false)
-  assert.ok(Number(four.numeric.replace('%', '')) >= Number(gearTableLayout(4, true, true).numeric.replace('%', '')))
-  for (const count of [1, 4, maxPercentColumns(false)]) {
-    const layout = gearTableLayout(count, true, false)
-    const pct = (s: string): number => Number(s.replace('%', ''))
-    const stated = count * pct(layout.numeric) + pct(layout.wish) + pct(layout.source) + pct(layout.slot) + pct(layout.classes) + pct(layout.owned)
-    assert.ok(stated <= 85, `${String(count)} columns without the trio state ${String(stated)}% - the name keeps the rest`)
-  }
-  // Past the wider line it is pixels again, and the trio is not in that sum either.
-  assert.equal(gearTableLayout(maxPercentColumns(false) + 1, true, false).mode, 'pixel')
-})
+// =================================================================================
 
 // =================================================================================
 // 3b. THE ROSTER AND THE TRIO'S FLAG

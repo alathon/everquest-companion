@@ -9387,3 +9387,23 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
   `CHAT_CACHE_V` (shared/chatArchive.ts) whenever chat_parse.rs or the row shape changes. Only `liveHistory.status().shown`
   segments are offered, so All never counts a line twice. Each fold numbers its lines from 1: archive k's ids are
   `-(k+1)*1e9 + i` (`renumber`), so rows from two sources never share a React key or a noise id.
+
+## Tables fit their content (2026-12-12, branch `table-fit-1212`; requirements/catch_all.md 2026-12-12)
+
+- The law and the helper are in WORKFLOW.md, "Tables fit their content, up to a max". `lib/columnFit.ts` is pure
+  (node test `tests/columnFit.test.mts`); the measure is handed in. Only the `SAMPLE` (40) longest texts of a column
+  are measured, so a 7,000-row Gear table refits in a few ms per filter change.
+- Gear: no percentage layout any more (`gearTableLayout`, `numericWidth`, `percentItemFloorPx` and their tests
+  removed). `data-layout` is `fit` (no stored widths: every column its fit, Item flex) or `pixel` (a stored map;
+  a column it does not name takes its fit). Every stated width is capped at `gearHeaders.columnMaxPx` (drag, fit,
+  stored), floored at `headerMinPx` as before. Side columns cap lower than the shared kinds (`SIDE_MAX_PX`).
+- Pet Den storage: the hidden "width rows" (`storageWidths.ts`) are replaced by the fit; a fixed layout cannot move
+  as `useMeasuredRows` swaps the drawn rows.
+- Pet Den Gear: the two cards are a wrapping flex row; Best gear asks `planCardPx(fit)` (its table's sum), so it
+  stacks under Your pets whenever its table does not fit beside it (both 1280 and 1000 px with the e2e fixture).
+- Grid lists (AA) use `fitGridTemplate` and a `minWidth` of the sum plus gaps inside an `overflowX: auto` box. The
+  AA list hands its groups as `{ sections }` (no `.flatMap`: the domain-munging rule).
+- Raid Targets List: the column is `max(LIST_COLUMN, longest name + listRowFixedPx)` for the one-line sizes; the
+  roster box scrolls sideways (`overflowX: auto`). The tall sizes wrap names and keep LIST_COLUMN.
+- Maps zone pane: 268 px up to `PANE_MAX_WIDTH` 360 (480 squeezed the map until a map label covered the zone-size card in maps.e2e) from its rows' name + level (or caption) + `ROW_CHROME`.
+- Trap: a `page.evaluate` body takes no named arrow helpers (`const f = () => ...` gets `__name`); clipGuards inlines.

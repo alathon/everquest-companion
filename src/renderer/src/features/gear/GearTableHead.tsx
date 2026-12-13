@@ -9,7 +9,6 @@
 
 import { memo, useEffect, useMemo, useRef, type JSX } from 'react'
 import { Box, TableCell, TableHead, TableRow, TableSortLabel, tableSortLabelClasses } from '@mui/material'
-import { autoWidth, type GearTableLayout } from './gearColumns'
 import { type CellMeasure, type GearColumnWidths } from './gearPrefs'
 import {
   HEADER_PAD_PX,
@@ -19,6 +18,7 @@ import {
   gripSeedWidths,
   headerLabel,
   headerTitle,
+  headerMinPx,
   statedColumnPx
 } from './gearHeaders'
 import type { GearSort, GearSortKey } from './gearFilter'
@@ -45,7 +45,7 @@ const HEADER_TEST_ID: Readonly<Partial<Record<string, string>>> = {
 }
 
 /** The seed both gestures start from: every drawn header, read off the DOM, as `gripSeedWidths`
- *  states it (the drawn width in percent mode, the stated one in pixel mode). */
+ *  states it (the drawn width in fit mode, the stated one in pixel mode). */
 function seedWidths(headRow: HTMLElement, stated: StatedWidths): GearColumnWidths {
   const rendered: Record<string, number> = {}
   for (const cell of headRow.querySelectorAll('th[data-col]')) {
@@ -166,8 +166,8 @@ function gripTarget(e: { target: EventTarget | null }): { th: HTMLTableCellEleme
  * THE COLUMN RESIZE HANDLE (fork decision, kaltinril 2026-08-15: *resize and have the sizes stick*), one per
  * header cell, at its right edge.
  *
- * THE FIRST GESTURE SNAPSHOTS EVERY COLUMN, not just the touched one: the automatic layout is
- * percentages, and converting one column to pixels while its neighbours stay fractional would
+ * THE FIRST GESTURE SNAPSHOTS EVERY COLUMN, not just the touched one: the automatic layout lets
+ * the Item column take the slack, and converting one column to a stored width while the rest stay automatic would
  * reflow the whole row under the cursor mid-drag. So both gestures seed the whole map off the DOM
  * (`seedWidths`) and the table is in stated-pixel mode from the first tick — nothing moves except
  * the edge being worked. DOUBLE-CLICK FITS THE COLUMN to its content (the second fork ask (kaltinril): stat
@@ -317,16 +317,16 @@ function SortHeader({
  * The header row, split from the table when the wish column took the function over the measured
  * 100-line ceiling (the rule is to split, never to ratchet). It takes the host's LAYOUT and the
  * stored WIDTHS as plain values and resolves each column's width itself — in pixel mode (any stored
- * width, or a set too wide for percentages) every column states `statedColumnPx`, the stored or
- * default pixels never under the header floor; the automatic percentages answer otherwise. `memo`
+ * width) every column states `statedColumnPx`, the stored or fitted pixels inside the header floor
+ * and the column's max; otherwise each column states its fit to its content (gearFit.ts). `memo`
  * because every prop is a stable identity or a primitive, so a scroll tick — which re-renders the
  * table for the row window — never re-renders sixteen header cells whose inputs did not move.
  *
  * THE ROSTER IS HANDED IN (`ids`, `gearColumnIds` in GearTable) rather than re-derived here, so a
  * column the user hid (2026-12-10), the drop trio and the Owned column come and go in the header
- * exactly as they do in the body. In percentage mode the item NAME states no width and takes
- * whatever the stated columns leave (LootTables.tsx); in pixel mode every column is stated,
- * because the SUM is what makes the table wider than the pane.
+ * exactly as they do in the body. Without stored widths the item NAME states no width and takes
+ * whatever the fitted columns leave (the table's floor keeps it at its own fit); in pixel mode every
+ * column is stated, because the SUM is what makes the table wider than the pane.
  */
 export const GearHead = memo(function GearHead({
   ids,
@@ -335,7 +335,7 @@ export const GearHead = memo(function GearHead({
   onSort,
   onWidths,
   widths,
-  layout,
+  fit,
   scrolled
 }: {
   /** every drawn column in draw order — `gearColumnIds`, memoized by the host */
@@ -346,13 +346,13 @@ export const GearHead = memo(function GearHead({
   onWidths: (next: GearColumnWidths | null) => void
   /** the dragged widths, `null` until a drag stores one — any map puts the whole table in pixels */
   widths: GearColumnWidths | null
-  /** the automatic layout the host already computed (it reads `mode` from the same one) */
-  layout: GearTableLayout
+  /** every drawn column's fit to its content (gearFit.ts), by id: what a column states with no stored width */
+  fit: Readonly<Record<string, number>>
   /** rows are under the sticky header (fork decision, kaltinril 2026-09-04): the shadow that says
    *  "scrolled — there is more above". A primitive, so `memo` re-renders only when it flips. */
   scrolled: boolean
 }): JSX.Element {
-  const pixel = widths !== null || layout.mode === 'pixel'
+  const pixel = widths !== null
   // One identity per (widths, pixel), so the grips' prop does not change on a scroll tick.
   const stated = useMemo(() => ({ widths, pixel }), [widths, pixel])
   return (
@@ -363,7 +363,7 @@ export const GearHead = memo(function GearHead({
             key={id}
             id={id}
             sort={sort}
-            width={pixel ? `${String(statedColumnPx(id, widths))}px` : autoWidth(layout, id)}
+            width={pixel ? `${String(statedColumnPx(id, widths, fit[id]))}px` : id === 'name' ? undefined : `${String(fit[id] ?? headerMinPx(id))}px`}
             hint={id === 'owned' ? ownedHint : HEADER_HINT[id]}
             onSort={onSort}
             onWidths={onWidths}

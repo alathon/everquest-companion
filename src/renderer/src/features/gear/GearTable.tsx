@@ -5,7 +5,7 @@
 // exactly `ROW_HEIGHT`, so a row that wraps to two lines desyncs the whole window and the drift
 // compounds with every row above the viewport. `height` alone is only a MINIMUM for a table row,
 // so the row states a maximum too and every cell is one clipped, ellipsised line — and the table
-// is `tableLayout: fixed` with PERCENTAGE widths, so the columns are taken from the header alone
+// is `tableLayout: fixed` with STATED widths, so the columns are taken from the header alone
 // (a windowed table can only ever SEE a screenful, and an auto layout would re-measure its columns
 // every time scrolling swapped the rows underneath).
 //
@@ -38,8 +38,8 @@
 // AND SINCE JOS-297 THE COLUMN SET CAN BE WIDER THAN THE PANE. Nothing above changes: the table is
 // still `tableLayout: fixed`, the row is still exactly `ROW_HEIGHT` tall with one clipped line per
 // cell, and the windowing hook's contract does not know that widths exist. What changes is where
-// the widths come from — `gearTableLayout` states percentages while they fit and stated pixels plus
-// a table `minWidth` once they do not, so a thirty-column set overflows the table's OWN scroller
+// the widths come from — each column's fit to its content (gearFit.ts, 2026-12-12; percentages until
+// then) and a table `minWidth` that is their sum, so a thirty-column set overflows the table's OWN scroller
 // (GearView's `gear-list` box, already `overflow: auto`) and never the page. Both halves are
 // measured in `tests/e2e/gearColumnSteps.mts`, container-scroll and page-no-scroll in one step.
 //
@@ -79,12 +79,10 @@ import {
   gearCellText,
   gearCellTitle,
   gearColumnIds,
-  gearTableLayout,
-  numericUnits,
-  percentItemFloorPx,
-  statedPercentOf,
   type GearColumn
 } from './gearColumns'
+import { gearFitColumns, GEAR_FIT_METRICS } from './gearFit'
+import { useColumnFit } from '../../lib/useColumnFit'
 import type { GearColumnWidths } from './gearPrefs'
 import { statedColumnPx } from './gearHeaders'
 // JOS-338 — the ONE door a card may reach these rows through (its header states the three
@@ -393,7 +391,8 @@ const GearLine = memo(function GearLine({
   const wish = on.wish
   const line = (
     <TableRow hover data-testid="gear-row" data-item-key={row.key} sx={FIXED_ROW}>
-      <TableCell>
+      {/* `data-hover-card`: a name past the column's max ellipsises, and the row's compare card (not a title) says it whole. */}
+      <TableCell data-hover-card={compare === undefined ? undefined : 'name'}>
         {/* THE `+` IS GONE FROM THIS CELL (JOS-325) — it put the row into the selected gear set, and
             the sets are retired. WHAT STANDS IN ITS PLACE IS NOT IT (JOS-335, re-shaped by JOS-343):
             a wish control, writing a document that outlives any pane.
@@ -500,30 +499,28 @@ export default function GearTable({
   showDrops,
   hidden
 }: GearTableProps): JSX.Element {
-  // ONE layout per (count, owned, drops) — memoized for identity, because `GearHead` is `memo`'d
-  // and reads the same object this function takes `mode` from.
-  // Counted in UNITS: the skill mod column takes two numeric columns' room (gearColumns.columnUnits).
-  const units = numericUnits(columns)
   const hasOwned = ownership !== null
-  const layout = useMemo(() => gearTableLayout(units, hasOwned, showDrops), [units, hasOwned, showDrops])
   // The roster in draw order (gearColumnIds — the one statement of it): the header's cells, the
-  // colspan the pad rows state, and the ids the pixel-mode width sum walks. Memoized so the `memo`'d
+  // colspan the pad rows state, and the ids the width sum walks. Memoized so the `memo`'d
   // header keeps one identity across scroll ticks.
   const allIds = useMemo(() => gearColumnIds(columns, showDrops, hasOwned, hidden), [columns, showDrops, hasOwned, hidden])
   const span = allIds.length
+  // EVERY COLUMN FITS ITS CONTENT (owner, 2026-12-12; gearFit.ts): its header and its widest cell over
+  // every row the filters leave, up to its kind's max. Worked out once per change of the rows or the
+  // roster, never on a scroll tick.
+  const fitCols = useMemo(() => gearFitColumns(allIds, ownership, derived), [allIds, ownership, derived])
+  const fit = useColumnFit(fitCols, rows, GEAR_FIT_METRICS).widths
   // THE USER'S DRAGGED WIDTHS WIN WHOLE (fork decision, kaltinril 2026-08-15): any stored map puts the entire
-  // table in stated pixels — a dragged column beside percentage ones would reflow on every pane
+  // table in stated pixels — a dragged column beside fitted ones would reflow on every pane
   // resize, which is the opposite of "stick". A column the map has no entry for (a numeric column
-  // picked after the drag) takes the pixel-mode default, so it arrives at a legible width instead
-  // of an unstated one. Every stated pixel width is floored at its header (2026-12-10,
-  // `gearHeaders.statedColumnPx`); `GearHead` states each column by the same rule, and the floor
+  // picked after the drag) takes its fit, so it arrives at a legible width instead of an unstated
+  // one. Every stated pixel width is floored at its header and capped at its kind's max
+  // (`gearHeaders.statedColumnPx`); `GearHead` states each column by the same rule, and the floor
   // here is their SUM over what is drawn, so a hidden column costs nothing.
-  const pixel = widths !== null || layout.mode === 'pixel'
-  // In percent mode the Item column takes what the stated percentages leave; it gets a floor so a
-  // crowded pane scrolls sideways instead of squeezing the name to "Juggerna..." (ITEM_MIN_PX).
-  const minWidth = pixel
-    ? allIds.reduce((a, id) => a + statedColumnPx(id, widths), 0)
-    : percentItemFloorPx(allIds.reduce((a, id) => a + statedPercentOf(layout, id), 0))
+  const pixel = widths !== null
+  // Without a stored map the Item column states no width and takes what the fitted ones leave; the
+  // table's floor is still every column's fit, so a narrow pane scrolls sideways instead of squeezing.
+  const minWidth = allIds.reduce((a, id) => a + (pixel ? statedColumnPx(id, widths, fit[id]) : (fit[id] ?? 0)), 0)
   // ONE object for the row's callbacks, memoized on the callbacks themselves: `GearLine` is
   // `memo`'d and a fresh literal per render would defeat it on every keystroke. It held two until
   // JOS-325 retired the `+`, and holds two again since JOS-335 — which is exactly why it stayed an
@@ -537,12 +534,12 @@ export default function GearTable({
       size="small"
       stickyHeader
       data-testid="gear-table"
-      data-layout={pixel ? 'pixel' : 'percent'}
+      data-layout={pixel ? 'pixel' : 'fit'}
       // `minWidth`, never `width`: a pane wider than the set still fills it, a narrower one scrolls
-      // the table sideways inside its own box. 0 in percentage mode means the table IS the pane.
+      // the table sideways inside its own box.
       // The LAST column clips what overhangs it: since Owned moved beside Wish list (2026-12-09) the last one is a
       // narrow numeric whose header ("Ratio" plus its arrow) hung 3px past the table's edge and scrolled the list.
-      sx={{ tableLayout: 'fixed', minWidth: minWidth === 0 ? undefined : minWidth, '& th:last-of-type, & td:last-of-type': { overflow: 'hidden' } }}
+      sx={{ tableLayout: 'fixed', minWidth, '& th:last-of-type, & td:last-of-type': { overflow: 'hidden' } }}
     >
       <GearHead
         ids={allIds}
@@ -551,7 +548,7 @@ export default function GearTable({
         onSort={onSort}
         onWidths={onWidths}
         widths={widths}
-        layout={layout}
+        fit={fit}
         scrolled={win.scrollTop > 0}
       />
       <TableBody>

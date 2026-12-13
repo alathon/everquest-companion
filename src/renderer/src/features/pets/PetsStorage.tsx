@@ -1,21 +1,25 @@
 // pets/PetsStorage.tsx: "Everything in storage the pet can wear": your own storage's copies the
 // pets can use, at their +N, narrowed by the tab's search box (name, slot, stat words) and slot
 // filter. Every column sorts; a click on a place copies it. Only the rows in view are drawn
-// (lib/useMeasuredRows.ts; 447 rows took 870 ms to come back to), and the widest cells stay in the table
-// so the columns keep their widths (storageWidths.ts).
+// (lib/useMeasuredRows.ts; 447 rows took 870 ms to come back to), so the columns cannot take their widths
+// from the drawn cells: each is as wide as its header and its widest cell over EVERY row, up to its kind's
+// max (`lib/columnFit.ts`, owner 2026-12-12: "just allow things to increase to maximums if they need to"),
+// and they do not move as it scrolls. (Until then a set of hidden rows held each column's widest cell, and
+// the auto layout still squeezed the headers to three lines and the names to a word a line.)
 
 import { memo, useMemo, useRef, type JSX } from 'react'
-import { Box, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography, useTheme } from '@mui/material'
+import { Box, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import { gearRatio } from '@shared/planner/gearScale'
 import { filterPetTable, petNotes, petTableRows, type PetTableRow } from '@shared/pets/petPlan'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
 import { useColumnSort, type ColumnSortSpec, type ColumnSortState } from '../../lib/useTableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { GameCommand } from '../../lib/GameCommand'
-import { textWidth } from '../../lib/textWidth'
 import { useMeasuredRows } from '../../lib/useMeasuredRows'
-import { CopyPlace, ItemCell, NoteChips, num, procText, type PetsFilter } from './petsBits'
-import { asRows, widestRows, type CellText } from './storageWidths'
+import type { FitColumn } from '../../lib/columnFit'
+import { useColumnFit } from '../../lib/useColumnFit'
+import { FitColGroup, fitTableSx } from '../../lib/FitColGroup'
+import { CopyPlace, ItemCell, NoteChips, num, type PetsFilter } from './petsBits'
 import type { PetsData } from './usePets'
 
 type Col = 'item' | 'slots' | 'ac' | 'hp' | 'str' | 'sta' | 'agi' | 'dex' | 'haste' | 'ratio' | 'tank' | 'damage' | 'where'
@@ -67,36 +71,14 @@ const StorageRow = memo(function StorageRow({ r, petLevel }: { r: PetTableRow; p
   )
 })
 
-/** A cell's texts, as `widestRows` compares them: a name only against names with the same chips after it. */
-function textsOf(r: PetTableRow, c: Col, petLevel: number | null): CellText[] {
-  if (c === 'where') return [{ text: r.cand.where, group: c, whole: true }]
-  if (c !== 'item') return [{ text: cell(r, c), group: c }]
-  const notes = petNotes(r.cand, r.use).map((n) => n.text)
-  const proc = procText(r.cand, petLevel)
-  return [
-    { text: r.cand.label, group: `name ${notes.join()}` },
-    ...notes.map((text) => ({ text, group: 'chip', size: 11, whole: true })),
-    ...(proc === null ? [] : [{ text: proc.text, group: 'proc', size: 11 }])
-  ]
-}
-
-/** The widest cells of every column, in rows that take no height and cannot be seen, clicked or read out. */
-const WidthRows = memo(function WidthRows({ rows, petLevel }: { rows: readonly PetTableRow[]; petLevel: number | null }): JSX.Element {
-  const family = useTheme().typography.fontFamily ?? 'sans-serif'
-  const held = useMemo(() => {
-    const widthOf = (text: string, size: number): number => textWidth(text, `${String(size)}px ${family}`)
-    return asRows(COLS.map((c) => widestRows(rows, (r) => textsOf(r, c, petLevel), widthOf)))
-  }, [rows, petLevel, family])
-  return (
-    <TableBody aria-hidden data-testid="pets-storage-widths">
-      {held.map((cells, i) => (
-        <TableRow key={i} sx={{ visibility: 'collapse' }}>
-          {cells.map((r, j) => (r === undefined ? <TableCell key={COLS[j]} /> : <StorageCell key={COLS[j]} r={r} c={COLS[j]} petLevel={petLevel} />))}
-        </TableRow>
-      ))}
-    </TableBody>
-  )
-})
+/** What each column draws on its first line: the item's name, the place, the numbers. */
+const STORAGE_FIT: readonly FitColumn<PetTableRow>[] = COLS.map((c) => ({
+  id: c,
+  label: LABEL[c],
+  kind: c === 'item' ? 'name' : c === 'slots' ? 'place' : c === 'where' ? 'text' : 'number',
+  sortable: true,
+  cell: (r: PetTableRow) => cell(r, c)
+}))
 
 /** The height of the rows not drawn. */
 function Pad({ height }: { height: number }): JSX.Element | null {
@@ -118,9 +100,11 @@ function StorageTable({ rows, sort, petLevel }: { rows: readonly PetTableRow[]; 
   const scrollRef = useRef<HTMLDivElement>(null)
   const bodyRef = useRef<HTMLTableSectionElement>(null)
   const win = useMeasuredRows({ rows, keyOf, guess, scrollRef, bodyRef })
+  const fit = useColumnFit(STORAGE_FIT, rows)
   return (
     <Box ref={scrollRef} sx={{ overflow: 'auto', maxHeight: 520 }}>
-      <Table size="small" stickyHeader data-testid="pets-storage-table">
+      <Table size="small" stickyHeader data-testid="pets-storage-table" sx={fitTableSx(fit)}>
+        <FitColGroup ids={COLS} fit={fit} flex="item" />
         <TableHead>
           <TableRow>
             {COLS.map((c) => (
@@ -137,7 +121,6 @@ function StorageTable({ rows, sort, petLevel }: { rows: readonly PetTableRow[]; 
           ))}
         </TableBody>
         <Pad height={win.bottomPad} />
-        <WidthRows rows={rows} petLevel={petLevel} />
       </Table>
     </Box>
   )

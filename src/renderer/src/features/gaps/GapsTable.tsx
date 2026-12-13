@@ -16,7 +16,10 @@
 // viewport, the shorter window dropped that row again, the scrollbar went, and the two layouts
 // swapped every frame. `tableLayout: fixed` takes the widths from the header alone (`HEADERS`), as
 // the Loot ledger and Gear tables do, every cell clips to one line, and a narrow window scrolls
-// sideways against a stated `minWidth` that no row can change.
+// sideways against a stated `minWidth` that no row can change. THE WIDTHS ARE THE CONTENT'S (owner,
+// 2026-12-12, "just allow things to increase to maximums if they need to"): each column fits its header
+// and its widest cell over EVERY row of the domain, not the screenful (`lib/columnFit.ts`), up to its
+// kind's max, so they still cannot move as the window scrolls.
 //
 // ONE SCROLLER (owner feedback, 2026-10-12: "no scroll bar inside scroll bar"). The scroll box is
 // the page's only scroller: it grows to the room the view's column leaves (`flexGrow: 1`) and may
@@ -61,7 +64,12 @@ import GapRecipePanel from './GapRecipePanel'
 import { HandFieldsLine } from './GapRowEdit'
 import { needsRecipe } from '@shared/gapRecipe'
 import { ZoneMapButton } from './ZoneMapLinks'
-import { FIGURE_WIDTHS, SpellFigureCell, ZONE_LABEL_FIGURES } from './SpellFigureCell'
+import { SpellFigureCell, ZONE_LABEL_FIGURES } from './SpellFigureCell'
+import { figureCellText } from '@shared/gapSpellFigures'
+import { GAP_JOB_LABEL } from '@shared/gapJob'
+import type { FitColumn } from '../../lib/columnFit'
+import { useColumnFit } from '../../lib/useColumnFit'
+import { FitColGroup, fitTableSx } from '../../lib/FitColGroup'
 import { shownName } from '@shared/gapEdits'
 import type { PageEraPick } from '@shared/wikiPageEra'
 import { useHistoryState } from '../../lib/useViewHistory'
@@ -69,8 +77,6 @@ import { useHistoryState } from '../../lib/useViewHistory'
 /** One line of small cells with a small chip: 6px padding above and below a 24px chip, plus the border. */
 const ROW_HEIGHT = 37
 const COLUMNS = 8
-/** Below this the table scrolls sideways instead of squeezing Name to nothing; no row moves it. */
-const TABLE_MIN_WIDTH = 1280
 /** Every body cell: one line, clipped at its column's edge, so a cell can never widen the table. */
 const CLIP = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } as const
 
@@ -246,29 +252,51 @@ function DetailsPane({ row, actions }: { row: GapRow; actions: PaneActions }): J
 }
 
 /**
- * The table's columns: header text, the sort key, which side the cell aligns to, and its width (see
- * FIXED LAYOUT above). Pixels where the content is a known size (the dates, the count), percentages
- * where it varies; Name states none and takes what is left.
+ * The table's columns: header text, the sort key, which side the cell aligns to (see FIXED LAYOUT above).
+ * Their widths are `GAP_FIT`'s; Name takes what the others leave.
  */
-const HEADERS: readonly (readonly [string, GapSortKey, 'left' | 'right', number | string | undefined])[] = [
-  ['Name', 'name', 'left', undefined],
-  ['Seen as', 'kinds', 'left', 200],
-  ['Zone', 'zone', 'left', '14%'],
-  ['Times', 'count', 'right', 72],
-  ['First', 'first', 'left', 118],
-  ['Last', 'last', 'left', 118],
-  ['To do', 'todo', 'left', '12%']
+const HEADERS: readonly (readonly [string, GapSortKey, 'left' | 'right'])[] = [
+  ['Name', 'name', 'left'],
+  ['Seen as', 'kinds', 'left'],
+  ['Zone', 'zone', 'left'],
+  ['Times', 'count', 'right'],
+  ['First', 'first', 'left'],
+  ['Last', 'last', 'left'],
+  ['To do', 'todo', 'left']
 ]
-/** Four 24 px icon buttons and the cell's padding. */
-const WORK_WIDTH = 136
+/** The columns in draw order: Work sits right after Name. */
+const GAP_IDS = ['name', 'work', 'kinds', 'zone', 'count', 'first', 'last', 'todo'] as const
+/** Four 24 px icon buttons. */
+const WORK_PX = 104
+/** A small clickable chip (MUI's, 13 px) beside the name or in a cell: its padding, border and gap. */
+const chip = (text: string): { text: string; size: number; pad: number } => ({ text, size: 13, pad: 30 })
+/** What each column draws, for its fit: the name line leads with its job chip (the widest one's room) and Ready. */
+const rowFit = (figures: boolean): readonly FitColumn<GapRow>[] => [
+  { id: 'name', label: 'Name', kind: 'name', sortable: true, max: 420, weight: 600, cell: (r) => [chip(GAP_JOB_LABEL.update), chip('Ready'), { text: shownName(r) }] },
+  { id: 'work', label: 'Work', kind: 'control', sortable: true, extra: WORK_PX },
+  { id: 'kinds', label: 'Seen as', kind: 'chip', sortable: true, pad: 16, cell: (r) => r.kinds.map(chip) },
+  figures
+    ? { id: 'zone', label: ZONE_LABEL_FIGURES, kind: 'text', sortable: true, max: 320, cell: (r) => (r.figureFix === undefined ? gapZone(r) : figureCellText(r.figureFix)) }
+    : { id: 'zone', label: 'Zone', kind: 'place', sortable: true, cell: (r) => gapZone(r) },
+  { id: 'count', label: 'Times', kind: 'number', sortable: true, cell: (r) => r.count.toLocaleString() },
+  { id: 'first', label: 'First', kind: 'number', sortable: true, cell: (r) => shortStamp(r.first) },
+  { id: 'last', label: 'Last', kind: 'number', sortable: true, cell: (r) => shortStamp(r.last) },
+  // the action chips are the verdict's (GapActionChips): room for two
+  { id: 'todo', label: 'To do', kind: 'chip', sortable: true, cell: () => [chip('Copy page'), chip('Open')] }
+]
+/** The same over the table's entries: a group heading spans the row and sets no column. */
+const gapFit = (figures: boolean): readonly FitColumn<GapEntry>[] =>
+  rowFit(figures).map(({ cell, ...c }) => ({ ...c, ...(cell === undefined ? {} : { cell: (e: GapEntry) => (e.kind === 'row' ? cell(e.row) : '') }) }))
+const GAP_FIT = gapFit(false)
+const FIGURE_FIT = gapFit(true)
 
 /** Every header sorts (owner asks, 2026-10-13 and, for Zone, 2026-10-17): a click picks the column, a second flips it. */
 function SortHeader({ sort, onSort, nameLead, figures }: { sort: GapSort; onSort: (key: GapSortKey) => void; nameLead?: ReactNode; figures: boolean }): JSX.Element {
   return (
     <TableHead>
       <TableRow>
-        {HEADERS.map(([label, key, align, width], i) => [
-          <TableCell key={key} align={align} sortDirection={sort.key === key ? sort.dir : false} sx={{ width: figures ? (FIGURE_WIDTHS[key] ?? width) : width, whiteSpace: 'nowrap' }}>
+        {HEADERS.map(([label, key, align], i) => [
+          <TableCell key={key} align={align} sortDirection={sort.key === key ? sort.dir : false} sx={{ whiteSpace: 'nowrap' }}>
             {i === 0 && nameLead}
             <TableSortLabel
               active={sort.key === key}
@@ -283,7 +311,7 @@ function SortHeader({ sort, onSort, nameLead, figures }: { sort: GapSort; onSort
           </TableCell>,
           // The Work column sits right after Name, as the row's buttons do; it sorts by the Done mark.
           i === 0 ? (
-            <TableCell key="work" sortDirection={sort.key === 'work' ? sort.dir : false} sx={{ width: WORK_WIDTH, whiteSpace: 'nowrap' }}>
+            <TableCell key="work" sortDirection={sort.key === 'work' ? sort.dir : false} sx={{ whiteSpace: 'nowrap' }}>
               <TableSortLabel active={sort.key === 'work'} direction={sort.key === 'work' ? sort.dir : 'asc'} onClick={() => onSort('work')} data-testid="gaps-sort-work">
                 Work
               </TableSortLabel>
@@ -403,6 +431,8 @@ export default function GapsTable({
   const headingWork = useMemo<HeadingWork>(() => ({ pageText: work.pageText, done, onDoneAll }), [work, done, onDoneAll])
   const scrollRef = useRef<HTMLDivElement>(null)
   const win = useWindowedRows({ count: shown.length, rowHeight: ROW_HEIGHT, scrollRef })
+  const figures = entries[0]?.kind === 'row' && entries[0].row.domain === 'figure'
+  const fit = useColumnFit(figures ? FIGURE_FIT : GAP_FIT, entries)
   if (entries.length === 0) {
     return (
       <Typography variant="body2" sx={{ color: 'text.secondary', py: 2 }} data-testid="gaps-empty">
@@ -418,8 +448,9 @@ export default function GapsTable({
     <Stack spacing={1.5} sx={{ flexGrow: 1, minHeight: 0 }}>
       {openedRow !== undefined && <DetailsPane row={openedRow} actions={{ pageText, pageEra, needed, done, onDone, onPlayer, seenBy, holding }} />}
       <Box ref={scrollRef} sx={{ flexGrow: 1, minHeight: 0, overflow: 'auto', overscrollBehavior: 'contain' }} data-testid="gaps-scroll">
-        <Table size="small" stickyHeader sx={{ tableLayout: 'fixed', minWidth: TABLE_MIN_WIDTH }} data-testid="gaps-table">
-          <SortHeader sort={sort} onSort={onSort} nameLead={nameLead} figures={entries[0]?.kind === 'row' && entries[0].row.domain === 'figure'} />
+        <Table size="small" stickyHeader sx={fitTableSx(fit)} data-testid="gaps-table">
+          <FitColGroup ids={GAP_IDS} fit={fit} flex="name" />
+          <SortHeader sort={sort} onSort={onSort} nameLead={nameLead} figures={figures} />
           <TableBody>
             <PadRow height={win.topPad} />
             {shown.slice(win.start, win.end).map((e) =>

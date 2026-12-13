@@ -36,9 +36,6 @@ import {
   defaultColumnPx,
   gearCellText,
   gearCellTitle,
-  gearTableLayout,
-  maxPercentColumns,
-  numericColumnWidth,
   numericUnits,
   sortWithin,
   statText,
@@ -287,33 +284,11 @@ test('it sorts by the percent both ways, name breaks ties, and a row that states
   assert.deepEqual(scaled.map((r) => sortValue(r, 'SKILL_MOD')), ALL.map((r) => sortValue(r, 'SKILL_MOD')))
 })
 
-test('it takes TWO numeric columns` room, in both layouts, and the sums still add up', () => {
+test('it takes TWO numeric columns` room in the pixel defaults', () => {
   assert.equal(columnUnits('SKILL_MOD'), 2)
   assert.equal(columnUnits('STR'), 1)
   const picked = columnsFor(['AC', 'HP', 'SKILL_MOD'], { key: 'AC', dir: 'desc' })
   assert.equal(numericUnits(picked), 4)
-  const pct = (s: string): number => Number(s.replace('%', ''))
-  const px = (s: string): number => Number(s.replace('px', ''))
-
-  // Percentage mode: twice a numeric share, and the numeric columns together stay in their budget
-  // (what `gearColumnPrefs.test.mts` sums for the plain columns, with the wide one in the sum).
-  const percent = gearTableLayout(numericUnits(picked), true)
-  assert.equal(percent.mode, 'percent')
-  assert.equal(pct(percent.wide), 2 * pct(percent.numeric))
-  assert.equal(numericColumnWidth(percent, 'SKILL_MOD'), percent.wide)
-  assert.equal(numericColumnWidth(percent, 'AC'), percent.numeric)
-  const identity = [percent.wish, percent.slot, percent.classes, percent.zone, percent.zoneLevel, percent.mob, percent.owned]
-  const stated = [...picked.map((c) => numericColumnWidth(percent, c.key)), ...identity].reduce((sum, w) => sum + pct(w), 0)
-  assert.ok(stated <= 85, `the item column keeps its share: ${String(stated)}% stated`)
-
-  // Pixel mode: twice the pixels, and the table's floor counts it twice.
-  const core = columnsFor([...CORE_COLUMNS, 'SKILL_MOD'], { key: 'AC', dir: 'desc' })
-  assert.equal(numericUnits(core), CORE_COLUMNS.length + 2)
-  assert.ok(numericUnits(core) > maxPercentColumns(true), 'the core plus it is past the percentage line with the drop trio drawn')
-  const pixel = gearTableLayout(numericUnits(core), true)
-  assert.equal(pixel.mode, 'pixel')
-  assert.equal(px(pixel.wide), 2 * px(pixel.numeric))
-  assert.equal(gearTableLayout(numericUnits(core), true, false).mode, 'percent', 'and inside it with the trio off')
   assert.equal(defaultColumnPx('SKILL_MOD'), 2 * defaultColumnPx('STR'), 'a dragged table gives it the same double room')
 })
 

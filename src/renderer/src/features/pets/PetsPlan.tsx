@@ -19,6 +19,9 @@ import { CopyPlace, ItemCell, PetCheck, PetModeToggle, SCORE_TIP } from './petsB
 import { ExaltLink } from './PetExaltationsProcs'
 import { usePetProcScale, useProcWorth } from './PetExaltationsData'
 import { usePetPlan } from './usePetPlan'
+import type { FitColumn, FitWidths } from '../../lib/columnFit'
+import { useColumnFit } from '../../lib/useColumnFit'
+import { FitColGroup, fitTableSx } from '../../lib/FitColGroup'
 import type { PetsData } from './usePets'
 
 type PlanCol = 'order' | 'slot' | 'item' | 'from' | 'score' | 'vs' | 'todo'
@@ -43,7 +46,29 @@ const signed = (n: number): string => `${n >= 0 ? '+' : ''}${String(Math.round(n
 const LOSS = goodBadVar('bad', '#f2665c')
 const TODO_COLOR: Record<PlanRow['todo'], string> = { Keep: 'text.secondary', 'Swap in': 'success.main', Add: 'success.main' }
 
-function PlanTable({ rows, outs, petLevel }: { rows: PlanRow[]; outs: ReturnType<typeof takeOuts>; petLevel: number | null }): JSX.Element {
+/**
+ * THE COLUMNS FIT THEIR CONTENT (owner, 2026-12-12: "just allow things to increase to maximums if they need
+ * to (set some max)"; `lib/columnFit.ts`): the table sized itself in a half-width card, and its headers went
+ * to three lines ("Give / the / pet") and its names to one word a line. Now each column is as wide as its
+ * header and its widest cell, up to its kind's max; the item name takes what is left. The card beside
+ * Your pets steps below it when the two do not fit side by side (PetsView, `planCardPx`).
+ */
+const PLAN_IDS: readonly PlanCol[] = ['order', 'slot', 'item', 'from', 'score', 'vs', 'todo']
+const PLAN_FIT: readonly FitColumn<PlanRow>[] = [
+  { id: 'order', label: 'Pet slot', kind: 'number', sortable: true, cell: (r) => String(r.order) },
+  { id: 'slot', label: 'Wears', kind: 'place', sortable: true, cell: (r) => r.pick.slot },
+  { id: 'item', label: 'Give the pet', kind: 'name', sortable: true, cell: (r) => r.pick.cand.label },
+  { id: 'from', label: 'From', kind: 'place', sortable: true, cell: (r) => (r.pick.cand.onPet ? 'On pet' : r.pick.cand.where) },
+  { id: 'score', label: 'Score', kind: 'number', sortable: true, cell: (r) => String(Math.round(r.score)) },
+  { id: 'vs', label: 'vs now', kind: 'number', sortable: true, cell: (r) => (r.vsNow === null ? '' : signed(r.vsNow)) },
+  { id: 'todo', label: 'Do', kind: 'text', sortable: true, cell: (r) => (r.todo === 'Keep' ? 'Take out' : r.todo) }
+]
+/** The plan card's padding (16 a side) and border: what it adds to its table. */
+const CARD_PX = 34
+/** The width the Best gear card wants: its table's columns, or the card's controls when there is no table. */
+export const planCardPx = (fit: FitWidths): number => Math.max(460, fit.total + CARD_PX)
+
+function PlanTable({ rows, outs, petLevel, fit }: { rows: PlanRow[]; outs: ReturnType<typeof takeOuts>; petLevel: number | null; fit: FitWidths }): JSX.Element {
   const sort = useColumnSort(TABLE_SORT_KEYS.petsPlan, PLAN_SORT)
   const shown = useMemo(() => sortByColumn(rows, sort.sort, planValueOf, (r) => r.pick.cand.label), [rows, sort.sort])
   const head = (col: PlanCol, label: string, right = false): JSX.Element => (
@@ -51,7 +76,8 @@ function PlanTable({ rows, outs, petLevel }: { rows: PlanRow[]; outs: ReturnType
   )
   return (
     <Box sx={{ overflowX: 'auto' }}>
-      <Table size="small" data-testid="pets-plan">
+      <Table size="small" data-testid="pets-plan" sx={fitTableSx(fit)}>
+        <FitColGroup ids={PLAN_IDS} fit={fit} flex="item" />
         <TableHead>
           <TableRow>{head('order', 'Pet slot', true)}{head('slot', 'Wears')}{head('item', 'Give the pet')}{head('from', 'From')}{head('score', 'Score', true)}{head('vs', 'vs now', true)}{head('todo', 'Do')}</TableRow>
         </TableHead>
@@ -135,8 +161,10 @@ export function PetsPlan({ d }: { d: PetsData }): JSX.Element {
   const gemNames = useMemo(() => [...new Set(d.gems.map((g) => g.effect))].sort(), [d.gems])
   const worthOf = useProcWorth(gemNames, usePetProcScale(d, view.placed))
   const swaps = useMemo(() => procSwaps(view.picks, d.gems, petLevel, worthOf), [view.picks, d.gems, petLevel, worthOf])
+  const fit = useColumnFit(PLAN_FIT, view.rows)
   return (
-    <Paper variant="outlined" sx={{ p: 2 }} data-testid="pets-best">
+    // Beside Your pets while both fit, below it when they do not (PetsView's flex row wraps it).
+    <Paper variant="outlined" sx={{ p: 2, flex: `1 1 ${String(planCardPx(fit))}px`, minWidth: 0 }} data-testid="pets-best">
       <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Best gear from your storage</Typography>
       <Stack direction="row" sx={{ gap: 2, alignItems: 'center', flexWrap: 'wrap', my: 1 }}>
         <PetModeToggle mode={d.mode} onMode={d.setMode} testId="pets-mode" />
@@ -155,7 +183,7 @@ export function PetsPlan({ d }: { d: PetsData }): JSX.Element {
       {view.same ? (
         <Typography variant="body2" sx={{ color: 'success.main' }} data-testid="pets-plan-best">Your pet&apos;s gear is already the best from your storage.</Typography>
       ) : (
-        <PlanTable rows={view.rows} outs={view.outs} petLevel={petLevel} />
+        <PlanTable rows={view.rows} outs={view.outs} petLevel={petLevel} fit={fit} />
       )}
       <ProcSwaps swaps={swaps} worthOf={worthOf} />
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1.5 }}>

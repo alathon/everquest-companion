@@ -22,6 +22,7 @@
 //
 // PURE AND NODE-TESTABLE (relative value imports, the house law) — `tests/gearHeaders.test.mts`.
 
+import { FIT_MAX_PX, type FitKind } from '../../lib/columnFit'
 import { columnLabel, defaultColumnPx } from './gearColumns'
 import { clampGearWidth, fitColumnWidth, type CellMeasure, type GearColumnWidths } from './gearPrefs'
 import type { GearSortKey } from './gearFilter'
@@ -123,22 +124,47 @@ export function headerMinPx(id: string): number {
 }
 
 /**
- * The px a column states in pixel mode: the user's stored width, or the pixel default when none is
- * stored for it, and never under its header floor. GearHead states it, GearTable sums it.
+ * WHAT A COLUMN HOLDS, so how wide it may grow (owner, 2026-12-12: "just allow things to increase to
+ * maximums if they need to (set some max)"): the shared kinds of `lib/columnFit.ts`. The name is a name, the
+ * places a mob or zone is named in are places, Owned and the skill mod are words, everything else a number.
  */
-export function statedColumnPx(id: string, widths: GearColumnWidths | null): number {
-  return Math.max(widths?.[id] ?? defaultColumnPx(id), headerMinPx(id))
+export function columnFitKind(id: string): FitKind {
+  if (id === 'name') return 'name'
+  if (id === 'wish') return 'control'
+  if (id === 'slot' || id === 'classes' || id === 'zone' || id === 'mob') return 'place'
+  if (id === 'owned' || id === 'source' || id === 'SKILL_MOD') return 'text'
+  return 'number'
 }
 
-/** A drag's width for a column: the drag's own clamp, and never under the header floor. */
+/**
+ * The side columns' own maxima: the gear table draws twenty columns, so a slot list, a class list, an owned
+ * line, a zone or a mob stops a little short of the shared kinds' (each cell ellipsises and has its title).
+ */
+const SIDE_MAX_PX: Readonly<Partial<Record<string, number>>> = { slot: 150, classes: 150, owned: 170, zone: 180, mob: 180 }
+
+/** The widest a column is ever stated, a dragged or fitted one too: its kind's maximum, never under its header. */
+export function columnMaxPx(id: string): number {
+  return Math.max(SIDE_MAX_PX[id] ?? FIT_MAX_PX[columnFitKind(id)], headerMinPx(id))
+}
+
+/**
+ * The px a column states in pixel mode: the user's stored width, or (none stored for it) its fit to the
+ * content when the table measured one, else the pixel default; never under its header floor and never over
+ * its kind's maximum (`columnMaxPx`). GearHead states it, GearTable sums it.
+ */
+export function statedColumnPx(id: string, widths: GearColumnWidths | null, fit?: number): number {
+  return Math.min(columnMaxPx(id), Math.max(widths?.[id] ?? fit ?? defaultColumnPx(id), headerMinPx(id)))
+}
+
+/** A drag's width for a column: the drag's own clamp, never under the header floor nor over the column's max. */
 export function dragColumnPx(id: string, value: number): number {
-  return clampGearWidth(Math.max(value, headerMinPx(id)))
+  return clampGearWidth(Math.min(columnMaxPx(id), Math.max(value, headerMinPx(id))))
 }
 
 /**
  * THE MAP A GRIP GESTURE STARTS FROM (drag or double-click fit), one entry per drawn column.
  *
- * In percent mode it is what is DRAWN (`rendered`, rounded): the automatic layout's widths are the
+ * In fit mode it is what is DRAWN (`rendered`, rounded): the automatic layout's widths are the
  * ones the user sees, and the first gesture freezes them as pixels. In pixel mode it is what is
  * STATED (`statedColumnPx`), never the drawn width: a stated set narrower than the pane is
  * stretched to fill it (`tableLayout: fixed` hands the surplus to every column), so the drawn
@@ -163,9 +189,9 @@ export interface ColumnMeasure {
   cells: readonly CellMeasure[]
 }
 
-/** One column's fit: the widest of its cells (each with its own padding) and its header floor. */
+/** One column's fit: the widest of its cells (each with its own padding) and its header floor, up to its max. */
 export function fitColumnPx(id: string, cells: readonly CellMeasure[]): number {
-  return fitColumnWidth(cells, headerMinPx(id))
+  return Math.min(columnMaxPx(id), fitColumnWidth(cells, headerMinPx(id)))
 }
 
 /**

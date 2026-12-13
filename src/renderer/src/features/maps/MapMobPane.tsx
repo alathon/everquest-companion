@@ -41,7 +41,7 @@
 // MapBody floats over the map, because a control that hides a panel has to live somewhere the
 // panel is not.
 
-import { memo, useRef, type JSX, type RefObject } from 'react'
+import { memo, useMemo, useRef, type JSX, type RefObject } from 'react'
 import {
   Box,
   Chip,
@@ -59,7 +59,9 @@ import PlaceIcon from '@mui/icons-material/Place'
 import { mobKey } from '@shared/mobKey'
 import { jumpTarget, type CrossZoneRow, type JumpTarget } from './crossZone'
 // A row's caption and its page door live next door (the file is at the line ceiling).
-import { PANE_ROW_HEIGHT, WithPageDoor, WithRowActions, rowCaption, type RowActions } from './MapMobPaneRow'
+import { PANE_ROW_HEIGHT, WithPageDoor, WithRowActions, rowCaption, rowNote, type RowActions } from './MapMobPaneRow'
+import type { FitColumn, FitMetrics } from '../../lib/columnFit'
+import { useColumnFit } from '../../lib/useColumnFit'
 import { MapTrackedSection } from './MapTrackedSection'
 import type { ZoneTrack } from './useZoneTrack'
 import type { CrawlMode } from './useCrawlMode'
@@ -76,8 +78,34 @@ import { Tooltip } from '../../lib/Tooltip'
 import { useWindowedRows } from '../../lib/useWindowedRows'
 import { MobEraChip } from '../planner/PlannerChips'
 
-/** The pane's width. Fixed and `flexShrink:0` so the map, not the list, absorbs a window resize. */
+/** The pane's narrowest width. `flexShrink:0` so the map, not the list, absorbs a window resize. */
 export const PANE_WIDTH = 268
+/**
+ * …AND IT GROWS TO ITS NAMES, up to `PANE_MAX_WIDTH` (owner, 2026-12-12: "just allow things to increase to
+ * maximums if they need to (set some max)"). At a fixed 268 px a row's four buttons left a name about 100 px
+ * ("Forager Gri…", "giant water…"); now the pane is as wide as the zone's longest name and level (or its
+ * caption, the line under it) plus a row's fixed parts, measured in the app's font (`lib/columnFit.ts`),
+ * and the map takes what is left.
+ */
+export const PANE_MAX_WIDTH = 360
+/** A row's fixed parts: the button's padding (16 a side), the pin (18) and the gaps (6, 6), the four action
+ *  buttons (25 each, 4 after), and the pane's border and scrollbar. */
+const ROW_CHROME = 32 + 18 + 12 + 104 + 14
+/** Text only: the gaps are in `ROW_CHROME`. */
+const PANE_METRICS: FitMetrics = { size: 14, headSize: 14, headWeight: 400, pad: 0, headPad: 0 }
+const PANE_FIT: readonly FitColumn<MapPaneRow>[] = [
+  { id: 'name', label: '', kind: 'name', cell: (r) => r.name },
+  { id: 'level', label: '', kind: 'number', size: 12, cell: (r) => (r.kind === 'mob' ? (r.level ?? '') : '') },
+  { id: 'note', label: '', kind: 'text', size: 12, cell: (r) => rowNote(r) ?? '' }
+]
+
+/** The pane's width for a zone's rows: its widest line plus the row's fixed parts, between the two bounds. */
+function usePaneWidth(mobs: readonly MapPaneRow[], labels: readonly MapPaneRow[]): number {
+  const rows = useMemo(() => [...mobs, ...labels], [mobs, labels])
+  const { widths: w } = useColumnFit(PANE_FIT, rows, PANE_METRICS)
+  const line = Math.max((w.name ?? 0) + (w.level ?? 0) + 6, w.note ?? 0)
+  return Math.min(PANE_MAX_WIDTH, Math.max(PANE_WIDTH, line + ROW_CHROME))
+}
 
 export interface MapMobPaneProps {
   /** Null ⇒ no zone is open, which the mob section states rather than showing an empty list. */
@@ -175,6 +203,7 @@ const Row = memo(function Row(p: RowProps): JSX.Element {
       <ListItemText
         primary={row.name}
         secondary={rowCaption(row, wished, onOpenLoot)}
+        title={[row.name, rowNote(row)].filter((t) => t != null && t !== '').join(': ')}
         sx={{ my: 0 }}
         slotProps={{ primary: { variant: 'body2', noWrap: true }, secondary: { variant: 'caption', noWrap: true } }}
       />
@@ -420,12 +449,13 @@ export default memo(function MapMobPane(props: MapMobPaneProps): JSX.Element {
   const { zoneName, hasMap, mobs, labels, hits, counts, query, onQuery } = props
   const { selectedId, onSelect, onHit, wishes, onOpenMob, onOpenLoot, pinsCapped, onClose } = props
   const scrollRef = useRef<HTMLDivElement>(null)
+  const width = usePaneWidth(mobs, labels)
   return (
     <Paper
       variant="outlined"
       data-testid="maps-pane"
       sx={{
-        width: PANE_WIDTH,
+        width,
         flexShrink: 0,
         display: 'flex',
         flexDirection: 'column',
