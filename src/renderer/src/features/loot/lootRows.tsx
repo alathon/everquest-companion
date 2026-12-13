@@ -124,7 +124,7 @@ function ItemChips({ name, isPosky, disposition }: { name: string; isPosky: bool
  * its own evidence.
  */
 /** The held cell's count, and how much of it arrived after the export (an export-only row: none). */
-function estimateOf(g: { invOnly?: boolean; owned?: number }, inv: InventoryRow | undefined): { n: number; since: number } {
+export function estimateOf(g: { invOnly?: boolean; owned?: number }, inv: InventoryRow | undefined): { n: number; since: number } {
   if (g.invOnly === true) return { n: g.owned ?? 0, since: 0 }
   return { n: inv?.net ?? 0, since: inv?.sinceExport ?? 0 }
 }

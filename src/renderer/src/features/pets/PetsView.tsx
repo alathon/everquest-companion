@@ -112,8 +112,12 @@ function Kept({ on, children }: { on: boolean; children: ReactNode }): JSX.Eleme
 const GearSection = memo(function GearSection({ d, filter, setFilter, openExalt }: { d: PetsData; filter: PetsFilter; setFilter: (f: PetsFilter) => void; openExalt: () => void }): JSX.Element {
   return (
     <>
-      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 460px), 1fr))', gap: 2, alignItems: 'start' }}>
-        <PetsYour d={d} />
+      {/* Side by side while both fit; the Best gear card asks for its table's width (PetsPlan `planCardPx`), so
+          under it the row wraps and the card stacks below Your pets (owner, 2026-12-12), never squeezing its table. */}
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'flex-start' }}>
+        <Box sx={{ flex: '1 1 460px', minWidth: 0 }}>
+          <PetsYour d={d} />
+        </Box>
         {/* Best gear's proc swap list links to the Exaltations section. */}
         <PetsOpenExaltContext.Provider value={openExalt}>
           <PetsPlan d={d} />

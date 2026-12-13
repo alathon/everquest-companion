@@ -10,6 +10,7 @@ import assert from 'node:assert/strict'
 import {
   HEADER_PAD_PX,
   SORT_ARROW_PX,
+  columnMaxPx,
   columnName,
   dragColumnPx,
   fitAllWidths,
@@ -101,12 +102,16 @@ test('a header`s minimum width holds its label, the sort arrow and the padding -
     assert.ok(floor >= headerTextPx(headerLabel(id)) + SORT_ARROW_PX + 2 * HEADER_PAD_PX, `${id}: the whole header fits`)
     // A stored width below the floor is drawn AT the floor; a wider one is kept as stored.
     assert.equal(statedColumnPx(id, { [id]: 10 }), floor, `${id}: a too-narrow stored width is raised`)
-    assert.equal(statedColumnPx(id, { [id]: floor + 40 }), floor + 40, `${id}: a wide stored width stands`)
+    assert.equal(statedColumnPx(id, { [id]: floor + 40 }), Math.min(floor + 40, columnMaxPx(id)), `${id}: a wide stored width stands, up to the column's max`)
+    assert.equal(statedColumnPx(id, { [id]: 5000 }), columnMaxPx(id), `${id}: never over its max (owner, 2026-12-12)`)
     // No stored width: the pixel default, still never under the floor.
-    assert.equal(statedColumnPx(id, null), Math.max(defaultColumnPx(id), floor))
+    assert.equal(statedColumnPx(id, null), Math.min(columnMaxPx(id), Math.max(defaultColumnPx(id), floor)))
+    // ...or the column's measured fit when the table has one.
+    assert.equal(statedColumnPx(id, null, floor + 3), Math.min(columnMaxPx(id), floor + 3))
     // The drag stops at the floor.
     assert.equal(dragColumnPx(id, 0), floor, `${id}: a drag cannot go under the header`)
-    assert.equal(dragColumnPx(id, floor + 7.4), floor + 7)
+    assert.equal(dragColumnPx(id, floor + 7.4), Math.min(floor + 7, columnMaxPx(id)))
+    assert.equal(dragColumnPx(id, 5000), columnMaxPx(id), `${id}: a drag stops at the max`)
   }
 })
 

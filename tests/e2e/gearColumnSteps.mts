@@ -46,7 +46,7 @@ const ROW_HEIGHT = 37
 
 /**
  * What the picker is asked for. Fourteen keys on top of the core four, which is eighteen numeric
- * columns — comfortably past the ten a percentage budget can serve at a legible floor, and that is
+ * columns — comfortably wider than the pane at its fitted widths, and that is
  * the whole point of the list.
  *
  * The seven attributes lead it because they are what the owner named: *ALL stats should be there
@@ -186,7 +186,7 @@ export async function resetColumns(page: Page): Promise<void> {
   await page.click(COLUMNS_TOGGLE, { timeout: 15_000 })
   await page.click(COLUMNS_RESET, { timeout: 15_000 })
   await page.keyboard.press('Escape')
-  await until(async () => (await page.getAttribute(TABLE, 'data-layout')) === 'percent', 15_000)
+  await until(async () => (await page.getAttribute(TABLE, 'data-layout')) === 'fit', 15_000)
 }
 
 // =================================================================================
@@ -238,14 +238,14 @@ async function stepPick(page: Page): Promise<boolean> {
 /**
  * 2. A SET WIDER THAN THE PANE SCROLLS INSIDE THE TABLE'S OWN BOX — never sideways on the page.
  *
- * This is JOS-260's law at width. The percentage budget cannot make a `tableLayout: fixed` table
- * wider than its container, so past ten numeric columns the layout states PIXELS and a table
- * minimum; the list box, which was already `overflow: auto` for the vertical case, is what absorbs
- * it. Both halves are measured, because either one alone would pass while the feature was broken.
+ * This is JOS-260's law at width. Every column states its fit to its content (gearFit.ts, owner
+ * 2026-12-12) and the table states their sum as its minimum; the list box, which was already
+ * `overflow: auto` for the vertical case, is what absorbs it. Both halves are measured, because
+ * either one alone would pass while the feature was broken.
  */
 async function stepWidth(page: Page): Promise<void> {
   const mode = await page.getAttribute(TABLE, 'data-layout', { timeout: 15_000 })
-  check('a column set past the percentage floor switches the table to stated pixel widths', mode === 'pixel', String(mode))
+  check('a wide column set keeps every column at its fit, with no stored width', mode === 'fit', String(mode))
 
   const over = await overflowX(page)
   check(
@@ -271,21 +271,21 @@ async function stepWidth(page: Page): Promise<void> {
 /**
  * 3. RESET GOES BACK TO THE DERIVED SEED — the state that has no stored key, made reachable.
  *
- * And with it the width law reverses: the derived set has always fitted the percentage budget, so
- * the list stops overflowing. That is the continuity claim in `gearColumns.ts`, measured.
+ * The page still never scrolls sideways; the list may, when the derived set's fitted columns are wider
+ * than the pane (owner, 2026-12-12: columns grow to their content rather than being cut).
  */
 async function stepReset(page: Page): Promise<void> {
   await typeAndSettle(page, '')
   await resetColumns(page)
 
-  const back = (await page.getAttribute(TABLE, 'data-layout')) === 'percent'
+  const back = (await page.getAttribute(TABLE, 'data-layout')) === 'fit'
   check('resetting the picker returns the columns to following the sort', back)
   const gone = await until(async () => (await countOf(page, '[data-testid="gear-sort-CHA"]')) === 0, 10_000)
   check('…so a stat nothing is sorting on stops drawing a column', gone)
   const over = await overflowX(page)
   check(
-    '…and the derived set fits the pane again, with no sideways scroll anywhere',
-    over.list <= 1 && over.doc === 0 && over.content === 0,
+    '…and the page never scrolls sideways for the derived set',
+    over.doc === 0 && over.content === 0,
     `list +${String(over.list)}px · document +${String(over.doc)}px`
   )
 }

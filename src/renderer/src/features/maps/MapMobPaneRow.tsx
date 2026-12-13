@@ -33,7 +33,7 @@ import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
  * The wish-list clause joins it on the same caption, but is built in `rowCaption` — its item
  * names are links, so it is a node, not a string.
  */
-function rowNote(row: MapPaneRow): string | null {
+export function rowNote(row: MapPaneRow): string | null {
   if (row.kind !== 'mob') return null
   if (row.unattributable) return `position stated, but the page lists ${String(row.zoneCount)} zones`
   if (row.pins.length === 0) return 'no location on the wiki page'

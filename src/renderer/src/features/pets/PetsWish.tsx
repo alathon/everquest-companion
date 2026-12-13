@@ -19,9 +19,26 @@ import { wishFromGear } from '../wishlist/wishSearch'
 import { CopyButton } from '../combat/CopyButton'
 import { ItemName, PetsNavContext, type PetsFilter } from './petsBits'
 import type { PetsData } from './usePets'
+import type { FitColumn } from '../../lib/columnFit'
+import { useColumnFit } from '../../lib/useColumnFit'
+import { FitColGroup, fitTableSx } from '../../lib/FitColGroup'
 
 type Col = 'item' | 'wears' | 'score' | 'gain' | 'mob' | 'zone' | 'wish'
 const SORT: ColumnSortSpec<Col> = { keys: ['item', 'wears', 'score', 'gain', 'mob', 'zone', 'wish'], initial: null, natural: namesUpNumbersDown<Col>(['item', 'wears', 'mob', 'zone']) }
+
+/** Each column as wide as its header and widest cell, up to its kind's max (`lib/columnFit.ts`, owner 2026-12-12). */
+const WISH_IDS: readonly Col[] = ['item', 'wears', 'score', 'gain', 'mob', 'zone', 'wish']
+/** The copy button after a zone (24) and the compact wish button (66, "Remove"). */
+const COPY_PX = 28
+const WISH_FIT: readonly FitColumn<PetWishRow>[] = [
+  { id: 'item', label: 'Item', kind: 'name', sortable: true, cell: (r) => r.row.name },
+  { id: 'wears', label: 'Wears', kind: 'place', sortable: true, cell: (r) => r.slot },
+  { id: 'score', label: 'Score', kind: 'number', sortable: true, cell: (r) => String(Math.round(r.score)) },
+  { id: 'gain', label: 'Gain', kind: 'number', sortable: true, cell: (r) => `+${String(Math.round(r.gain))}` },
+  { id: 'mob', label: 'Drops from', kind: 'place', sortable: true, cell: (r) => r.row.dropMobs?.[0] ?? 'not on a mob page' },
+  { id: 'zone', label: 'Zone', kind: 'place', sortable: true, extra: COPY_PX, cell: (r) => r.row.dropZones?.[0] ?? '' },
+  { id: 'wish', label: 'Wish list', kind: 'control', sortable: true, extra: 66 }
+]
 
 function DropCells({ r }: { r: PetWishRow }): JSX.Element {
   const nav = useContext(PetsNavContext)
@@ -61,6 +78,7 @@ export function PetsWish({ d, filter }: { d: PetsData; filter: PetsFilter }): JS
   const head = (c: Col, label: string, right = false): JSX.Element => (
     <SortHeadCell col={c} state={sort} align={right ? 'right' : 'left'} testid={`pets-wish-sort-${c}`}>{label}</SortHeadCell>
   )
+  const fit = useColumnFit(WISH_FIT, all)
   return (
     <Paper variant="outlined" sx={{ p: 2 }} data-testid="pets-wish">
       <Stack direction="row" sx={{ gap: 1.5, alignItems: 'baseline', flexWrap: 'wrap', mb: 1 }}>
@@ -68,7 +86,8 @@ export function PetsWish({ d, filter }: { d: PetsData; filter: PetsFilter }): JS
         <Typography variant="caption" color="text.secondary">{`Go get these: better for the pet than anything you own for that slot (${d.mode === 'tank' ? 'Tank' : 'Damage'}), ${String(rows.length)} shown`}</Typography>
       </Stack>
       <Box sx={{ overflow: 'auto', maxHeight: 480 }}>
-        <Table size="small" stickyHeader data-testid="pets-wish-table">
+        <Table size="small" stickyHeader data-testid="pets-wish-table" sx={fitTableSx(fit)}>
+          <FitColGroup ids={WISH_IDS} fit={fit} flex="item" />
           <TableHead>
             <TableRow>{head('item', 'Item')}{head('wears', 'Wears')}{head('score', 'Score', true)}{head('gain', 'Gain', true)}{head('mob', 'Drops from')}{head('zone', 'Zone')}{head('wish', 'Wish list')}</TableRow>
           </TableHead>

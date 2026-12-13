@@ -13,22 +13,6 @@ test('a saved choice is kept exactly, including "nothing hidden"', () => {
   assert.deepEqual(hiddenColumnsOrDefault(['classes', 'slot']), ['slot', 'classes'])
 })
 
-import { gearTableLayout, ITEM_MIN_PX, percentItemFloorPx, statedPercentOf } from '../src/renderer/src/features/gear/gearColumns'
-
-test('percentItemFloorPx: the item column keeps at least ITEM_MIN_PX of the table', () => {
-  for (const stated of [0, 30, 60, 84]) {
-    const floor = percentItemFloorPx(stated)
-    assert.ok((floor * (100 - stated)) / 100 >= ITEM_MIN_PX - 1, `stated ${String(stated)}`)
-  }
-})
-
-test('statedPercentOf reads the layout percentages and nothing for the item', () => {
-  const layout = gearTableLayout(4, false, true)
-  assert.equal(statedPercentOf(layout, 'name'), 0)
-  assert.equal(statedPercentOf(layout, 'wish'), parseFloat(layout.wish))
-  assert.equal(statedPercentOf(layout, 'AC'), parseFloat(layout.numeric))
-})
-
 test('the stored form round-trips: setHidden writes the list as is (explicit [] = show all), an absent key = defaults', () => {
   // useGearPrefs.setHidden does writeJson(HIDDEN_KEY, next) and reads back through hiddenColumnsOrDefault(JSON.parse(raw)).
   const stored = JSON.parse(JSON.stringify([])) as unknown

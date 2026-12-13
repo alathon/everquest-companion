@@ -22,6 +22,9 @@ import { getBossData } from '../../data'
 import { useBossKills } from './useBossKills'
 import type { BossKill, TargetStatus } from './bossStatus'
 import { CategorySection, LoadoutSections, type SectionProps } from './BossSections'
+import { listNameFit, listRowFixedPx } from './BossListRow'
+import { useColumnFit } from '../../lib/useColumnFit'
+import type { FitMetrics } from '../../lib/columnFit'
 import { BossBoard } from './BossBoard'
 import type { PanelProps } from './BossDetailPanel'
 import { BOSS_DENSITIES, BOSS_DENSITY_KEY, BOSS_LAYOUT_KEY, LIST_COLUMN, parseBossDensity, parseBossLayout, zoneSections, type BossDensity, type BossLayout } from './raidBoard'
@@ -114,13 +117,16 @@ function EraRoster({
   list,
   byLoadout,
   keep,
-  section
+  section,
+  listWidth
 }: {
   era: RaidEra
   list: TargetStatus[]
   byLoadout: boolean
   keep: ((s: TargetStatus) => boolean) | undefined
   section: Omit<SectionProps, 'list'>
+  /** List layout: the narrowest a column of rows may be (`useListWidth`) */
+  listWidth: number
 }): JSX.Element {
   if (list.length === 0) {
     return (
@@ -135,7 +141,7 @@ function EraRoster({
   // and drawn only because ANOTHER of the target's runs was cleared. The same predicate, applied at
   // the same grain the cards are.
   return (
-    <EraFlow layout={section.layout} density={section.density}>
+    <EraFlow layout={section.layout} density={section.density} listWidth={listWidth}>
       {byLoadout ? (
         <LoadoutSections {...section} list={list} keep={keep} />
       ) : (
@@ -149,13 +155,25 @@ function EraRoster({
  * How an era's sections share the width. LIST: zones flow into as many columns as fit beside the detail
  * panel, a zone never split across two. TILE: zone boxes pack side by side, so one-boss zones share a row.
  */
-function EraFlow({ layout, density, children }: { layout: BossLayout; density: BossDensity; children: ReactNode }): JSX.Element {
+function EraFlow({ layout, density, listWidth, children }: { layout: BossLayout; density: BossDensity; listWidth: number; children: ReactNode }): JSX.Element {
   const roomy = density === 'comfortable' || density === 'large'
   if (layout === 'list') {
-    // LIST_COLUMN (raidBoard.ts; BRANCH_NOTES has the column counts these widths give).
-    return <Box sx={{ columnWidth: LIST_COLUMN[density], columnGap: roomy ? '22px' : '18px' }}>{children}</Box>
+    // LIST_COLUMN (raidBoard.ts; BRANCH_NOTES has the column counts these widths give), widened to the longest
+    // name (`useListWidth`); a roster narrower than one column scrolls sideways (BossBoard), never cuts a name.
+    return <Box sx={{ columnWidth: listWidth, columnGap: roomy ? '22px' : '18px', minWidth: listWidth }}>{children}</Box>
   }
   return <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: roomy ? '14px 22px' : '10px 18px', alignItems: 'flex-start', minWidth: 0 }}>{children}</Box>
+}
+
+/** Text only: the row's parts are in `listRowFixedPx`. */
+const NAME_METRICS: FitMetrics = { size: 14, headSize: 14, headWeight: 400, pad: 0, headPad: 0 }
+
+/** List layout's column width: LIST_COLUMN, or the longest name and a row's fixed parts when that is wider (one-line sizes). */
+function useListWidth(statuses: readonly TargetStatus[], density: BossDensity): number {
+  const cols = useMemo(() => [listNameFit(density)], [density])
+  const fit = useColumnFit(cols, statuses, NAME_METRICS)
+  const tall = density === 'comfortable' || density === 'large'
+  return tall ? LIST_COLUMN[density] : Math.max(LIST_COLUMN[density], (fit.widths.name ?? 0) + listRowFixedPx(density))
 }
 
 /** The two remembered drawing choices: LIST | TILE (owner-approved redesign, 2026-12-11), then the density. */
@@ -450,6 +468,7 @@ export default function BossView({ onOpenMob, onOpenMapZone }: { onOpenMob: (t: 
     ...weekly
   }
 
+  const listWidth = useListWidth(statuses, view.density)
   const panel = usePanel({ statuses, roster, hiddenOf: hidden.has, onToggleHidden: hidden.toggle, onOpenMob, onOpenMapZone, ...weekly })
 
   // `data-week-clears-ready` (week view only): whether useWeekClears has learned the character. A
@@ -496,6 +515,7 @@ export default function BossView({ onOpenMob, onOpenMapZone }: { onOpenMob: (t: 
                 byLoadout={byLoadout}
                 keep={defeatedOnly ? defeated : undefined}
                 section={section}
+                listWidth={listWidth}
               />
             )}
           </EraPanel>

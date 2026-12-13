@@ -9488,3 +9488,29 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
   `minWidth: 660` keeps the Message column; the scroll box scrolls sideways.
 - Empty states say something true: Alt. Adv. Summary (`aa-summary-empty`), World map side panel (`world-plain-hint`),
   Combat log ("No new combat lines yet": the ring is the live tail only, so a finished fight above it is normal).
+
+## Tables fit their content (2026-12-12, branch `table-fit-1212`; requirements/catch_all.md 2026-12-12)
+
+- The law and the helper are in WORKFLOW.md, "Tables fit their content, up to a max". `lib/columnFit.ts` is pure
+  (node test `tests/columnFit.test.mts`); the measure is handed in. Only the `SAMPLE` (40) longest texts of a column
+  are measured, so a 7,000-row Gear table refits in a few ms per filter change.
+- Gear: no percentage layout any more (`gearTableLayout`, `numericWidth`, `percentItemFloorPx` and their tests
+  removed). `data-layout` is `fit` (no stored widths: every column its fit, Item flex) or `pixel` (a stored map;
+  a column it does not name takes its fit). Every stated width is capped at `gearHeaders.columnMaxPx` (drag, fit,
+  stored), floored at `headerMinPx` as before. Side columns cap lower than the shared kinds (`SIDE_MAX_PX`).
+- Pet Den storage: the hidden "width rows" (`storageWidths.ts`) are replaced by the fit; a fixed layout cannot move
+  as `useMeasuredRows` swaps the drawn rows.
+- Pet Den Gear: the two cards are a wrapping flex row; Best gear asks `planCardPx(fit)` (its table's sum), so it
+  stacks under Your pets whenever its table does not fit beside it (both 1280 and 1000 px with the e2e fixture).
+- Grid lists (AA) use `fitGridTemplate` and a `minWidth` of the sum plus gaps inside an `overflowX: auto` box. The
+  AA list hands its groups as `{ sections }` (no `.flatMap`: the domain-munging rule).
+- Raid Targets List: the column is `max(LIST_COLUMN, longest name + listRowFixedPx)` for the one-line sizes; the
+  roster box scrolls sideways (`overflowX: auto`). The tall sizes wrap names and keep LIST_COLUMN.
+- Maps zone pane: 268 px up to `PANE_MAX_WIDTH` 360 (480 squeezed the map until a map label covered the zone-size card in maps.e2e) from its rows' name + level (or caption) + `ROW_CHROME`.
+- Trap: a `page.evaluate` body takes no named arrow helpers (`const f = () => ...` gets `__name`); clipGuards inlines.
+- `FitMetrics.cover` (Gear: 0.95): the share of a column's non-empty cells it fits whole; the long tail ellipsizes
+  with its title. Measured 2026-12-12 over the 7,042-item index in the app's font (text only, p50/p95/max px):
+  Slot 40/139/236, Zone 94/146/185, Level 15/43/421, Mob 111/158/226, Item 127/208/291. The canvas measure agrees
+  with the drawn text to 0 px (table-fit.e2e `expectMeasureAgrees`); th is 14 px 500 with 6 px a side, td 14 px 400
+  with 16 a side. With every column at its content's p95, the default Gear set needs ~1,290 px; a 1280 window gives
+  the table ~1,013, so AC/HP/MP/Ratio sit past a sideways scroll unless cells are cut (owner's call).

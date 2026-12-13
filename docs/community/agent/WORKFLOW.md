@@ -569,6 +569,20 @@ through a version that requires a reread"). A version change alone no longer re-
   a short hyphenated label `whiteSpace: 'nowrap'`. A spec that opens a screen calls it once; a screen with cards or columns that can
   get narrow is also checked at its narrowest width (bis-sheet.e2e.mts forces the 220 px card).
 
+- **Tables fit their content, up to a max** (owner, 2026-12-12, after a review found columns squeezed until "ADD"
+  read "ADI" and headers went to three lines: "just allow things to increase to maximums if they need to (set some
+  max)"; "you can measure lengths of strings right?"). Every table or grid list sizes its columns through the ONE
+  helper, `src/renderer/src/lib/columnFit.ts` (pure) + `useColumnFit.ts` (memoised on the rows, measured with
+  `lib/textWidth.ts` in the theme font) + `FitColGroup.tsx` (`<colgroup>` and `fitTableSx`: fixed layout, the
+  columns' sum as `minWidth`). A column is as wide as its header and its widest cell over EVERY row (not the drawn
+  window), up to its kind's max (`FIT_MAX_PX`: name 280, place 200, text 260, number 120, chip 220, control 200), never
+  under its header's longest word; one flex column (the name) takes the rest. A wider table scrolls sideways in its
+  own `overflow: auto` box, never the page. A user's dragged width wins inside the same bounds (Gear:
+  `gearHeaders.statedColumnPx`). A grid list takes `fitGridTemplate`. Text past a max ellipsises with a `title`
+  (or a hover card, marked `data-hover-card`). Guard: `tests/e2e/clipGuards.mts` `expectNoCutText(page, root,
+  label)` (clipped text with no title, or a cell squeezed to a word a line); `table-fit.e2e.mts` runs it on every
+  fitted table at 1280 and 1000 px. A new table uses the helper; no percentage widths.
+
 - **Real bugs get fixed, not listed** (owner, 2026-11-21: "if there are real bugs found fix them, why
   do you need to list them?"). Settle each audit item yourself. Bring back only what changes a number's
   meaning, removes something asked for, or is a real product choice. Correctness still wins.

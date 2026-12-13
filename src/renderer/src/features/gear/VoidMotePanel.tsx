@@ -50,6 +50,9 @@ import {
 } from '@shared/planner/voidMotes'
 import { segmented } from '../combat/segmented'
 import { DonorName } from '../planner/PlannerChips'
+import type { FitColumn, FitMetrics } from '../../lib/columnFit'
+import { useColumnFit } from '../../lib/useColumnFit'
+import { FitColGroup, fitTableSx } from '../../lib/FitColGroup'
 import type { GearCompareData } from './gearData'
 import {
   MOTE_ORDER_HINT,
@@ -122,7 +125,32 @@ const SOURCE_COLOR: Record<SupplyKind, string> = {
   unknown: 'text.disabled'
 }
 
-const CELL = { py: 0.25, px: 1, fontSize: 12, whiteSpace: 'nowrap' } as const
+/** One line, clipped with an ellipsis at its column's edge (each clipped cell says it all on hover). */
+const CELL = { py: 0.25, px: 1, fontSize: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } as const
+
+/**
+ * THE COLUMNS FIT THEIR CONTENT (owner, 2026-12-12: "just allow things to increase to maximums if they need
+ * to (set some max)"; `lib/columnFit.ts`). The table sized itself automatically until then, and the one
+ * wrapping column (Next tier) gave up its room to every one-line column beside it: about 70 px wide, ten
+ * lines tall, and "Copies come from" cut at the pane's edge. Now each column is as wide as its header and
+ * its widest line over every row, up to its kind's max; Next tier takes what is left, never less than its
+ * own fit, and wraps at its " · "; a narrow pane scrolls the table sideways.
+ */
+const MOTE_IDS: readonly MoteCol[] = ['motes', 'item', 'slot', 'gain', 'changes', 'hours', 'source']
+/** `CELL`: 12 px text and 8 px padding a side, header and body alike. */
+const MOTE_METRICS: FitMetrics = { size: 12, headSize: 12, headWeight: 500, pad: 16, headPad: 16 }
+function moteFit(plan: readonly MotePlanStep[], target: MoteTarget): FitColumn<MoteAdvice>[] {
+  const tier = (a: MoteAdvice): string => `+${String(a.tier)}→+${String(a.tier + Math.max(1, planMotesOn(plan, a.cell)))}`
+  return [
+    { id: 'motes', label: 'Motes', kind: 'number', sortable: true, cell: (a) => String(planMotesOn(plan, a.cell) || '-') },
+    { id: 'item', label: 'Item', kind: 'name', sortable: true, cell: (a) => [{ text: a.name, weight: 700 }, { text: tier(a), pad: 6 }] },
+    { id: 'slot', label: 'Slot', kind: 'place', sortable: true, cell: (a) => planSlotLabel(a.cell) },
+    { id: 'gain', label: 'Gain', kind: 'number', sortable: true, cell: (a) => moteGainText(a, target) },
+    { id: 'changes', label: 'Next tier', kind: 'text', sortable: true, cell: (a) => moteChangesText(a) },
+    { id: 'hours', label: 'Saves', kind: 'number', sortable: true, cell: (a) => moteHoursText(a) },
+    { id: 'source', label: 'Copies come from', kind: 'place', sortable: true, max: 240, cell: (a) => moteSourceText(a.supply) }
+  ]
+}
 
 interface ControlsProps {
   motes: VoidMotePrefs
@@ -226,7 +254,7 @@ function MoteRow({ advice, picks, target, onOpenLoot }: RowProps): JSX.Element {
       <TableCell title={gate === '' ? undefined : gate} sx={{ ...CELL, color: pick ? 'primary.main' : 'text.disabled', fontWeight: pick ? 700 : 400 }}>
         {pick ? picks : isMoteReady(advice) ? '' : '-'}
       </TableCell>
-      <TableCell sx={{ ...CELL, maxWidth: 260 }}>
+      <TableCell sx={CELL}>
         <Stack direction="row" spacing={0.75} sx={{ alignItems: 'baseline', minWidth: 0 }}>
           <DonorName name={advice.name} onOpen={onOpenLoot} bold={pick} />
           <Box component="span" data-testid="gear-motes-tier" sx={{ color: 'text.secondary', flexShrink: 0 }}>
@@ -234,12 +262,12 @@ function MoteRow({ advice, picks, target, onOpenLoot }: RowProps): JSX.Element {
           </Box>
         </Stack>
       </TableCell>
-      <TableCell sx={{ ...CELL, color: 'text.secondary' }}>{planSlotLabel(advice.cell)}</TableCell>
+      <TableCell sx={{ ...CELL, color: 'text.secondary' }} title={planSlotLabel(advice.cell)}>{planSlotLabel(advice.cell)}</TableCell>
       <TableCell align="right" data-testid="gear-motes-gain" sx={{ ...CELL, color: 'success.light' }}>
         {moteGainText(advice, target)}
       </TableCell>
       {/* Wraps: a jewel moves a dozen stats, and a cut-off list hid the half that decides. */}
-      <TableCell data-testid="gear-motes-changes" sx={{ ...CELL, whiteSpace: 'normal', color: 'text.secondary' }}>
+      <TableCell data-testid="gear-motes-changes" sx={{ ...CELL, whiteSpace: 'normal', overflow: 'visible', color: 'text.secondary' }}>
         {opens !== '' && (
           <Box component="span" data-testid="gear-motes-opens" sx={{ color: 'primary.main', mr: 0.75 }}>
             {opens}
@@ -273,6 +301,8 @@ function MoteList({ list, plan, motes, classes, onOpenLoot }: ListProps): JSX.El
   const reasons = motePlanReasons(plan, motes.target, motes.onHand)
   const sort = useColumnSort(TABLE_SORT_KEYS.voidMotes, SORT)
   const rows = useMemo(() => sortByColumn(list, sort.sort, (a, k) => moteValue(a, k, plan), (a) => a.name), [list, sort.sort, plan])
+  const fitCols = useMemo(() => moteFit(plan, motes.target), [plan, motes.target])
+  const fit = useColumnFit(fitCols, list, MOTE_METRICS)
   return (
     <>
       {/* What the highlight means, said under every sort (Malkil, 2026-11-23). */}
@@ -282,7 +312,8 @@ function MoteList({ list, plan, motes, classes, onOpenLoot }: ListProps): JSX.El
         </Typography>
       )}
       <Box data-testid="gear-motes-list" sx={{ flexGrow: 1, minHeight: 0, overflow: 'auto' }}>
-        <Table size="small" stickyHeader>
+        <Table size="small" stickyHeader sx={fitTableSx(fit)}>
+          <FitColGroup ids={MOTE_IDS} fit={fit} flex="changes" />
           <TableHead>
             <TableRow>
               {HEAD.map((h) => (

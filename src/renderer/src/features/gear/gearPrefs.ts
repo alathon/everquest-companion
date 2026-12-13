@@ -154,8 +154,8 @@ export function fitColumnWidth(cells: readonly CellMeasure[], floor = 0): number
 /**
  * The user's dragged column widths in px, keyed by column id — the identity columns and `owned` by
  * their fixed names, every numeric column by its `GearSortKey`. ABSENT (null) means never resized,
- * and the automatic layout (`gearTableLayout`) answers; PRESENT switches the whole table to stated
- * pixels, because a hand-set width beside percentage columns would reflow under every pane resize —
+ * and the automatic layout (each column fitted to its content, gearFit.ts) answers; PRESENT switches the
+ * whole table to stated pixels, because a hand-set width beside automatic columns would reflow under every pane resize —
  * the opposite of "stick".
  */
 export type GearColumnWidths = Record<string, number>

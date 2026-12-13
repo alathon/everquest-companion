@@ -11,7 +11,7 @@
  *     `tests/gearQueryFilter.test.mts` ('parseGearQuery lifts threshold tokens out and leaves each
  *     run of words as one needle', 'a threshold filters on the SCALED number, and absent fails every
  *     operator (law 1)'); the search box's wiring is the host spec's search step (owner ruling).
- *   * THE CHIP toggles three sortable headers as ONE, and the table stays in percent mode either
+ *   * THE CHIP toggles three sortable headers as ONE, and the table stays in its fitted layout either
  *     way for the derived column set (gearColumns.ts hands the trio's budget back, 2026-08-25).
  *   * THE FIT is a DOM measurement - a Range over text the ellipsis clips, a flex row's gaps, the
  *     cell's own computed padding - and it went wrong twice in ways no unit test can see: a
@@ -67,9 +67,8 @@ export async function stepGearDropsToggle(page: Page): Promise<void> {
   await page.click(DROPS_TOGGLE, { timeout: 15_000 })
   const gone = await until(async () => (await trio()) === 0, 15_000)
   check('switching Drop columns off removes all three headers at once', gone, `${String(await trio())} headers left`)
-  // The derived column set stays a percentage layout without the trio - the budget it freed goes
-  // back to the numbers rather than tipping the table into pixel mode (gearColumns.ts, 2026-08-25).
-  check('…and the table stays in percent mode with the trio off', (await page.getAttribute(TABLE, 'data-layout')) === 'percent')
+  // No width is stored by the chip: the table stays in its fitted layout (gearFit.ts, 2026-12-12).
+  check('…and the table stays in its fitted layout with the trio off', (await page.getAttribute(TABLE, 'data-layout')) === 'fit')
   await page.click(DROPS_TOGGLE, { timeout: 15_000 })
   const back = await until(async () => (await trio()) === 3, 15_000)
   check('…and switching it on draws all three again', back, `${String(await trio())} headers`)
@@ -109,7 +108,7 @@ export async function stepGearColumnFit(page: Page): Promise<void> {
   )
 
   await page.dblclick(NAME_GRIP, { modifiers: ['Alt'], timeout: 15_000 })
-  const restored = await until(async () => (await page.getAttribute(TABLE, 'data-layout')) === 'percent', 15_000)
+  const restored = await until(async () => (await page.getAttribute(TABLE, 'data-layout')) === 'fit', 15_000)
   check('Alt+double-click hands every column back to the automatic layout', restored)
   await typeAndSettle(page, '')
 }

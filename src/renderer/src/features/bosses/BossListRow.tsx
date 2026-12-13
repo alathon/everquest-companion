@@ -23,6 +23,7 @@ import { VoidlingGlyph } from '../../lib/VoidlingGlyph'
 import { useBossHover } from './BossInfo'
 import { HideTargetButton, TargetKilledBadge } from './cardCorners'
 import DifficultyLadder from './DifficultyLadder'
+import type { FitColumn } from '../../lib/columnFit'
 import { voidlingShort } from './raidEras'
 import { levelClassText, notableDrops, questNeeds } from './raidIntel'
 import type { BossReading, BossView } from './bossReadings'
@@ -47,6 +48,23 @@ const ROW = {
   large: { portrait: 64, name: 16, sub: 12, badge: 20, icons: 16, tall: true, quests: 99, drops: 5, noteLines: 3 }
 } as const satisfies Record<BossDensity, object>
 type RowSize = (typeof ROW)[BossDensity]
+/**
+ * THE LIST'S COLUMN FITS ITS NAMES (owner, 2026-12-12: "just allow things to increase to maximums if they need
+ * to (set some max)"). A one-line size's name gives up its room first, so a column narrower than the
+ * longest name plus the row's fixed parts cut "Commander Grimsnarl" to "Commander Grims…". The era flow
+ * (BossView) makes its columns at least `listNameFit`'s width over every target plus `listRowFixedPx`; the
+ * tall sizes wrap their names and keep their column.
+ */
+export function listNameFit(density: BossDensity): FitColumn<TargetStatus> {
+  return { id: 'name', label: '', kind: 'name', size: ROW[density].name, weight: 600, cell: (s) => s.target.name }
+}
+/** A one-line row's parts beside the name: border and padding, badge, portrait, icons, tier pill and rungs, the hide button, the gaps. */
+export function listRowFixedPx(density: BossDensity): number {
+  const r: RowSize = ROW[density]
+  const gap = r.portrait > 0 ? 8 : 4
+  const icons = 3 * (r.icons + 2) + 4
+  return 2 + 8 + Math.max(18, r.badge) + gap + (r.portrait > 0 ? r.portrait + gap : 0) + gap + icons + gap + 34 + 84 + gap + 28
+}
 const indent = (r: RowSize): string => `${String(Math.max(18, r.badge) + 8 + r.portrait + 8)}px`
 
 /** The tier chip as a pill; an unlit one is the neutral scrim ("open", "not defeated"). */

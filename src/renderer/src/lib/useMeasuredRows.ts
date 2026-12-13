@@ -9,8 +9,8 @@
 //   <tbody ref={bodyRef}>{rows.slice(win.start, win.end).map(...)}</tbody>   // these rows and nothing else
 //   <tbody><pad height={win.bottomPad} /></tbody>
 //
-// THE COLUMNS ARE THE CALLER'S: a table that sizes them from its cells must keep the widest cells in it
-// (pets/storageWidths.ts), or they move as rows come and go.
+// THE COLUMNS ARE THE CALLER'S: a table that sizes them from its drawn cells would move them as rows come
+// and go, so it fits them to every row instead (lib/columnFit.ts, as the Pet Den's storage table does).
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { rowOffsets, rowRange, type RowRange } from './rowOffsets'
