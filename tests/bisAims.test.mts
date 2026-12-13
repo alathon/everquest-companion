@@ -212,6 +212,21 @@ test('the sets: his numbers, and resists follow the split', () => {
   assert.deepEqual(withAims(split, { SV_FIRE: undefined }).aims, { SV_COLD: 500, SV_MAGIC: 500, SV_DISEASE: 500, SV_POISON: 500 })
 })
 
+test('joining resists averages the ones set, and a target set while joined leaves the split ones stored', () => {
+  assert.deepEqual(aimsFor({ SV_FIRE: 300 }, false), { RESISTS: 300 }, 'one of five set: its own number, not a fifth of it')
+  assert.deepEqual(aimsFor({ SV_FIRE: 300, SV_COLD: 100 }, false), { RESISTS: 200 })
+  const five = { SV_FIRE: 300, SV_COLD: 100, SV_MAGIC: 100, SV_DISEASE: 100, SV_POISON: 100 }
+  let p = { ...defaultBisPrefs(), split: true, mode: 'aims' as const, aims: five }
+  p = withSplit(p)
+  p = withAims(p, { AC: 800 })
+  assert.deepEqual(p.aims, { ...five, AC: 800 }, 'stored as typed: the joined average is a reading, not a write')
+  assert.deepEqual(aimsFor(withSplit(p).aims, true), { ...five, AC: 800 }, 'split again: the five as they were')
+  // A joined Resists target typed over them replaces the five; a split one typed over a joined target keeps the other four.
+  assert.deepEqual(withAims(p, { RESISTS: 250 }).aims, { AC: 800, RESISTS: 250 })
+  const joined = { ...defaultBisPrefs(), mode: 'aims' as const, aims: { RESISTS: 250 } }
+  assert.deepEqual(withAims({ ...joined, split: true }, { SV_FIRE: 400 }).aims, { SV_FIRE: 400, SV_COLD: 250, SV_MAGIC: 250, SV_DISEASE: 250, SV_POISON: 250 })
+})
+
 test('the line above the cards: reached, short by how much, the most possible, and what is not aimed for', () => {
   const board = setup({ STR: 'S', AGI: 'A', AC: 'S' })
   const targets = { STR: 553, AGI: 553, AC: 800, CHA: 553 }
