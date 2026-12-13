@@ -191,6 +191,19 @@ where one exists.
   slot hovers). Quests are `GearRow.rewardedBy` (main, beside `source`); droppers are the renderer's `mergeItemSources`
   read (NOT `dropZones[i]`, which is not aligned with `dropMobs[i]`); tradeskills and vendors are `useItemMarks`, asked
   for when the card opens. Source is hidden by default (`DEFAULT_HIDDEN_COLUMNS`): a spec picks it first.
+- **Gear hover, two-hander's Both hands row** (owner, 2026-12-12, Bo Staff of Trorsmang against two Wu's Fists).
+  `gearCompare.bothHandsRow`, right under Ratio: Worn = main hand DMG/delay + damage bonus + off hand DMG/delay x
+  the board's off-hand weight; This item = the two-hander's + its bonus (`meleeModel.handsRatio`, the model Best in
+  slot ranks by; never a second dual-wield formula). The weight is `tierWeights.modelOffHand(useTierScoring().model)`
+  (the Best in slot board's classes, level, Ambidexterity, logged skills), passed by GearView as `useGearCompare`'s
+  third argument. Only the Gear tab passes it: the Plan, Exaltations and Void motes hovers have no board and draw no
+  row. No row when the off hand swings nothing (bare, a shield, or no class on the board dual wields). DMG, Delay and
+  Ratio stay the main hand's (the item window's). Row hover = `StatPair.title` (CompareTable puts it on the `<tr>`).
+  - The owner's case comes out GREEN under the model: worn 1.64 + 0.30 + 1.50 x 59% = 2.82, Bo Staff +11 2.51 + 0.67
+    = 3.18 (the 2H's 1.1 bonus outweighs the off hand). Plain ratios (no bonus) would read 2.52 vs 2.51.
+  - The row's item name has no native `title` under the card (`DonorName noTitle`); the This item line says
+    "(amplified)" at Tier 11 with the box ticked (`gearCompare.thisItemName`). TRAP fixed: GearView's `SCALED` kept
+    key lacked `isAmplified(state)`, so ticking Amplified re-drew no row.
 - **Best in slot tab** (Malkil and the owner, 2026-11-24; merged 2026-11-24, R1 fixes on `bis-r1`; plan `plans/2026-11-24-bis-sheet.md` "Version 2 design", asks `requirements/bis-sheet.md`).
   - Files: `shared/planner/tierChips.ts` (chips, lanes, step, board text `bis2:`), `tierWeights.ts`
     (conversions, derived chips, units, budgets, score), `tierDefaults.ts` (class-guide defaults),
