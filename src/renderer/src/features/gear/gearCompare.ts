@@ -293,6 +293,20 @@ export interface CompareChoice {
   rows: StatPair[]
 }
 
+/** The caption's lead word over one place's table, when the item could go in more than one place. */
+export const IN_PLACE_OF = 'In place of'
+
+/**
+ * THE PER-PLACE CAPTION (owner, 2026-12-12, a whip over two Wu's Fists: "why not just say the item directly at
+ * the spot, instead of saying primary and secondary"): the worn copy the table replaces, as its Worn line said
+ * it (`wornName`, tier and "(amplified)"), or `nothing` for a bare place; then the place, short, because both
+ * hands often hold the same item (`Primary`, `Finger 1`: `planSlotLabel` in sentence case).
+ */
+export function placeCaption(place: WornPlace): { name: string; slot: string } {
+  const slot = place.label.charAt(0) + place.label.slice(1).toLowerCase()
+  return { name: place.worn === undefined ? 'nothing' : wornName(place.worn), slot: ` · ${slot}` }
+}
+
 /** What the choices are worked out from: the Gear tab's `GearCompareData`. */
 export interface CompareInputs {
   equipped: EquippedIndex

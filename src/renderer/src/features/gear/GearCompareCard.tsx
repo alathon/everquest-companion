@@ -89,7 +89,10 @@
 // to bottom it is Worn, then this item, then the table, whose columns read left to right Worn, This item,
 // Diff ("WORN -> Best order on things"): BisCompare's `WornPart` and `CompareLine`, BisParts' `CompareTable`.
 // A place per choice (`gearCompare.compareChoices`): a ring or a both-hands one-hander has one table per
-// place, captioned; a two-hander one table against both hands. Every word is gearCompare.ts's or bisText's.
+// place, a two-hander one table against both hands. When there are several places, each table is captioned
+// with the worn copy it replaces and the place ("In place of Wu's Fist of Mastery +11 (amplified) · Primary",
+// owner 2026-12-12: "why not just say the item directly at the spot, instead of saying primary and secondary")
+// and the Worn lines at the top go, since the captions carry them. Every word is gearCompare.ts's or bisText's.
 // The renderer holds the whole corpus (`useGearIndex`), so a hover costs no IPC; the card's body runs only
 // for the open hover (MUI mounts a title only while it is open), never per row.
 
@@ -103,9 +106,9 @@ import { LootedByYou } from '../../lib/lootedByYou'
 import { CARD_TIP_SX, Tooltip } from '../../lib/Tooltip'
 import { CLICK_THROUGH_POPPER, useCloseOnPointerDown } from '../../lib/clickThroughHover'
 import { CARD_MONO, CARD_TEXT } from '../../lib/hoverCards'
-import { WornPart } from './BisCompare'
+import { WornNotes, WornPart } from './BisCompare'
 import { CompareLine, CompareTable } from './BisParts'
-import { TWO_HAND_NOTE, TWO_HAND_TITLE, compareChoices, dumpFreshnessText, gearCompareRows, sliderText, sliderTitle, thisItemName, type CompareChoice } from './gearCompare'
+import { IN_PLACE_OF, TWO_HAND_NOTE, TWO_HAND_TITLE, compareChoices, dumpFreshnessText, gearCompareRows, placeCaption, sliderText, sliderTitle, thisItemName, type CompareChoice } from './gearCompare'
 import { GearSourceCard } from './GearSourceCard'
 import type { GearCompareData } from './gearData'
 
@@ -132,7 +135,7 @@ const SOURCE_SURFACE: React.CSSProperties = {
 
 const NOTE_SX = { color: 'text.secondary' } as const
 
-/** The worn line(s) of one choice: a place named when there is more than one way, or a two-hander's two hands. */
+/** The worn line(s) of one choice: one place, or a two-hander's two hands, named. Several places are captioned instead (`ChoicePlace`). */
 function ChoiceWorn({ choice, named }: { choice: CompareChoice; named: boolean }): JSX.Element {
   return (
     <>
@@ -145,14 +148,31 @@ function ChoiceWorn({ choice, named }: { choice: CompareChoice; named: boolean }
   )
 }
 
-/** One choice's table; captioned with its place when the item could go in more than one. */
-function ChoiceTable({ choice, captioned }: { choice: CompareChoice; captioned: boolean }): JSX.Element | null {
+/** One choice's table (none when the item is the one worn there, or the worn copy is unknown). */
+function ChoiceTable({ choice }: { choice: CompareChoice }): JSX.Element | null {
   if (choice.rows.length === 0) return null
   return (
     <Box data-testid="gear-compare-table" data-cell={choice.places.map((p) => p.cell).join(' ')}>
-      {captioned && <Typography variant="overline" component="div" sx={{ color: 'text.secondary', lineHeight: 1.6 }}>In place of {choice.places[0].label}</Typography>}
       <CompareTable rows={choice.rows} head={THIS_ITEM} />
       {choice.twoHand && <Typography variant="caption" component="div" sx={NOTE_SX} title={TWO_HAND_TITLE} data-testid="gear-compare-twohand">{TWO_HAND_NOTE}</Typography>}
+    </Box>
+  )
+}
+
+/**
+ * One place of several (a ring, a one-hander for either hand): captioned with the worn copy it replaces and the
+ * place (`placeCaption`, owner 2026-12-12), which stands in for that place's Worn line, then its table.
+ */
+function ChoicePlace({ choice }: { choice: CompareChoice }): JSX.Element {
+  const p = choice.places[0]
+  const caption = placeCaption(p)
+  return (
+    <Box sx={{ pt: 0.5 }}>
+      <Stack data-testid="gear-compare-worn" data-cell={p.cell} data-equipped={p.host?.key}>
+        <CompareLine label={IN_PLACE_OF} name={caption.name} after={caption.slot} />
+        <WornNotes worn={p.worn} same={choice.same} />
+      </Stack>
+      <ChoiceTable choice={choice} />
     </Box>
   )
 }
@@ -176,14 +196,16 @@ export function GearCompare({ row, data }: { row: GearRow; data: GearCompareData
     <Box data-testid="gear-compare-card" data-item-key={row.key} sx={CARD_SX}>
       <Stack spacing={0.5}>
         <NoDump data={data} />
-        {choices.map((c) => <ChoiceWorn key={c.places[0].cell} choice={c} named={several || c.twoHand} />)}
+        {!several && choices.map((c) => <ChoiceWorn key={c.places[0].cell} choice={c} named={c.twoHand} />)}
         <CompareLine label={`${THIS_ITEM}:`} name={thisItemName(row.name, data.state)} />
         {choices.length === 0 ? (
           <Box data-testid="gear-compare-table" data-cell="">
             <CompareTable rows={gearCompareRows(row.stats, undefined)} head={THIS_ITEM} />
           </Box>
+        ) : several ? (
+          choices.map((c) => <ChoicePlace key={c.places[0].cell} choice={c} />)
         ) : (
-          choices.map((c) => <ChoiceTable key={c.places[0].cell} choice={c} captioned={several} />)
+          choices.map((c) => <ChoiceTable key={c.places[0].cell} choice={c} />)
         )}
         <Typography variant="caption" sx={{ color: 'text.disabled' }} title={sliderTitle(data.state, choices)} data-testid="gear-compare-slider" data-simulated={full > 0 ? 'true' : undefined}>
           {sliderText(data.state)}

@@ -107,7 +107,16 @@ export function WornPart({ worn, score, same, label = 'Worn:' }: { worn: WornCel
   return (
     <>
       <CompareLine label={label} name={wornName(worn)} score={score} />
-      {worn.row === undefined && <Typography variant="caption" sx={{ color: 'text.secondary' }}>The item data does not know the worn item, so it cannot be scored.</Typography>}
+      <WornNotes worn={worn} same={same} />
+    </>
+  )
+}
+
+/** Under a worn line: the item data does not know the copy, or it is the hovered item (the Gear hover's per-place caption shares them). */
+export function WornNotes({ worn, same }: { worn: WornCell | undefined; same: boolean }): JSX.Element {
+  return (
+    <>
+      {worn !== undefined && worn.row === undefined && <Typography variant="caption" sx={{ color: 'text.secondary' }}>The item data does not know the worn item, so it cannot be scored.</Typography>}
       {same && <Typography variant="caption" sx={{ color: 'success.main' }}>You already wear this item here.</Typography>}
     </>
   )

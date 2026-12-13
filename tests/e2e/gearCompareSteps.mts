@@ -104,7 +104,6 @@ interface WornRead {
 /** One compare table of the open card: its place(s), headers, and each row's cells. */
 interface TableRead {
   cell: string
-  caption: string
   heads: string[]
   rows: string[][]
   /** each row's hover title ('' for none): the Both hands row explains itself there */
@@ -150,7 +149,6 @@ export function readCard(page: Page): Promise<CardRead> {
       })),
       tables: Array.from(el.querySelectorAll('[data-testid="gear-compare-table"]')).map((t) => ({
         cell: t.getAttribute('data-cell') ?? '',
-        caption: (t.querySelector('.MuiTypography-overline')?.textContent ?? '').trim(),
         heads: Array.from(t.querySelectorAll('th')).map((h) => (h.textContent ?? '').trim()),
         rows: Array.from(t.querySelectorAll('tbody tr')).map((r) => Array.from(r.querySelectorAll('td')).map((d) => (d.textContent ?? '').trim())),
         titles: Array.from(t.querySelectorAll('tbody tr')).map((r) => r.getAttribute('title') ?? '')
@@ -391,11 +389,8 @@ async function stepTwoHander(app: ElectronApplication, page: Page): Promise<void
   if (check('the weapon picker leaves two-handed rows on screen', key !== '')) {
     const card = await openCardOn(page, rowOf(key), key)
     check(`a two-hander's card names both hands (${key})`, card.worn.map((w) => w.cell).join(' ') === 'PRIMARY SECONDARY', JSON.stringify(card.worn))
-    check(
-      '…with what the staged dump has in each, at its own +N',
-      card.worn[0]?.text.includes('Thelvorn, Blade of Light +5') === true && card.worn[1]?.text.includes('Whitened Treant Fists +4') === true,
-      card.worn.map((w) => w.text).join(' | ')
-    )
+    const texts = card.worn.map((w) => w.text)
+    check('…with what the staged dump has in each, at its own +N', ['Thelvorn, Blade of Light +5', 'Whitened Treant Fists +4'].every((n, i) => (texts[i] ?? '').includes(n)), texts.join(' | '))
     const [t] = card.tables
     check('ONE table against both hands, its columns Worn, This item, Diff', card.tables.length === 1 && t.cell === 'PRIMARY SECONDARY' && t.heads.join('|') === HEADS.join('|'), JSON.stringify(card.tables.map((x) => [x.cell, x.heads])))
     const stats = (t?.rows ?? []).map((r) => r[0])
@@ -413,6 +408,23 @@ async function stepTwoHander(app: ElectronApplication, page: Page): Promise<void
 }
 
 /**
+ * Several places (a ring, a one-hander for either hand): one table per place, each captioned with the worn copy
+ * it replaces and the place (owner, 2026-12-12: "why not just say the item directly at the spot, instead of
+ * saying primary and secondary"); no "Worn (…)" lines at the top, the This item line before the first caption.
+ * The caption's words are tests/gearCompareText.test.mts's (`placeCaption`).
+ */
+function checkPlaceCaptions(card: CardRead, what: string, cells: string, captions: readonly string[]): void {
+  check(`${what}: a caption per place (${cells})`, card.worn.map((w) => w.cell).join(' ') === cells, JSON.stringify(card.worn))
+  check(
+    `…each naming the worn copy it replaces from the staged dump, then the place`,
+    captions.every((c, i) => card.worn[i]?.text.startsWith(c) === true),
+    card.worn.map((w) => w.text).join(' | ')
+  )
+  check('…no Worn lines at the top, and This item comes before the first caption', !card.text.includes('Worn (') && card.text.indexOf('This item:') >= 0 && card.text.indexOf('This item:') < card.text.indexOf('In place of'), card.text.slice(0, 240))
+  check('…and one table per place, each Worn | This item | Diff', card.tables.map((t) => t.cell).join(' ') === cells && card.tables.every((t) => t.heads.join('|') === HEADS.join('|')), JSON.stringify(card.tables.map((t) => [t.cell, t.heads])))
+}
+
+/**
  * 5. A RING, AGAINST EACH FINGER. The staged dump wears two rings; a ring that is neither of them reads
  * one captioned table per finger, each against its own ring.
  */
@@ -422,17 +434,7 @@ async function stepRing(app: ElectronApplication, page: Page): Promise<void> {
   const key = await firstRowKey(page, ["djarn's amethyst ring", 'ring of pureblood'])
   if (check('the slot picker leaves ring rows on screen', key !== '')) {
     const card = await openCardOn(page, rowOf(key), key)
-    check(`a ring's card names both fingers (${key})`, card.worn.map((w) => w.cell).join(' ') === 'FINGER FINGER2', JSON.stringify(card.worn))
-    check(
-      '…with each finger\'s ring from the staged dump',
-      card.worn[0]?.text.includes("Djarn's Amethyst Ring +1") === true && card.worn[1]?.text.includes('Ring of Pureblood +1') === true,
-      card.worn.map((w) => w.text).join(' | ')
-    )
-    check(
-      'one table per finger, captioned, each Worn | This item | Diff',
-      card.tables.length === 2 && card.tables.every((t) => t.heads.join('|') === HEADS.join('|')) && card.tables[0].caption.includes('FINGER 1') && card.tables[1].caption.includes('FINGER 2'),
-      JSON.stringify(card.tables.map((t) => [t.cell, t.caption, t.heads]))
-    )
+    checkPlaceCaptions(card, `a ring's card (${key})`, 'FINGER FINGER2', ["In place of Djarn's Amethyst Ring +1 · Finger 1", 'In place of Ring of Pureblood +1 · Finger 2'])
     await checkCardOnScreen(page, 'ring')
     await shootWindow(app, page, 'gear-hover-ring')
     await closeCard(page)
@@ -467,6 +469,26 @@ async function stepSecondHand(page: Page): Promise<void> {
   }
   await closeCard(page)
   await clearPicks(page, SLOT_PICKER)
+}
+
+/**
+ * 6b. A ONE-HANDER FOR EITHER HAND (owner, 2026-12-12, a whip over two Wu's Fists): a 1H Slashing row that goes
+ * in the off hand too reads one table per hand, captioned with what the staged dump has in that hand.
+ */
+async function stepEitherHand(app: ElectronApplication, page: Page): Promise<void> {
+  await page.fill(SEARCH, '', { timeout: 15_000 })
+  await pickIn(page, WEAPON_PICKER, '1H Slashing')
+  await pickIn(page, SLOT_PICKER, 'SECONDARY')
+  const key = await firstRowKey(page)
+  if (check('the pickers leave either-hand one-handers on screen', key !== '')) {
+    const card = await openCardOn(page, rowOf(key), key)
+    checkPlaceCaptions(card, `an either-hand card (${key})`, 'PRIMARY SECONDARY', ['In place of Thelvorn, Blade of Light +5 · Primary', 'In place of Whitened Treant Fists +4 · Secondary'])
+    await checkCardOnScreen(page, 'either hand')
+    await shootWindow(app, page, 'gear-hover-either-hand')
+    await closeCard(page)
+  }
+  await clearPicks(page, SLOT_PICKER)
+  await clearPicks(page, WEAPON_PICKER)
 }
 
 /** Point at a row's Source cell and read its card; '' when it never opened. */
@@ -542,6 +564,7 @@ export async function stepGearCompare(app: ElectronApplication, page: Page, base
   await stepTwoHander(app, page)
   await stepRing(app, page)
   await stepSecondHand(page)
+  await stepEitherHand(app, page)
   await stepAmplified(app, page)
   await page.fill(SEARCH, '', { timeout: 15_000 })
 }

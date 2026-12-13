@@ -210,13 +210,14 @@ export function SheetGrid<T>({ cards, keyOf, card }: { cards: readonly T[]; keyO
 
 // ---- the hover --------------------------------------------------------------------------------
 
-/** An item in the hover: what it is to the card, its name, its score. */
-export function CompareLine({ label, name, score }: { label: string; name: string; score?: number }): JSX.Element {
+/** An item in the hover: what it is to the card, its name, its score; `after`, quieter words after the name (the Gear hover's place, ` · Primary`). */
+export function CompareLine({ label, name, score, after }: { label: string; name: string; score?: number; after?: string }): JSX.Element {
   return (
     <Stack direction="row" spacing={1} sx={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
       <Typography variant="caption" sx={{ minWidth: 0 }}>
         <Box component="span" sx={{ color: 'text.secondary' }}>{label} </Box>
         <Box component="span" sx={{ fontWeight: 600 }}>{name}</Box>
+        {after !== undefined && <Box component="span" sx={{ color: 'text.secondary' }}>{after}</Box>}
       </Typography>
       {score !== undefined && <Typography variant="caption" sx={{ color: 'primary.main', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{score.toFixed(1)}</Typography>}
     </Stack>

@@ -200,6 +200,13 @@ where one exists.
   slot hovers). Quests are `GearRow.rewardedBy` (main, beside `source`); droppers are the renderer's `mergeItemSources`
   read (NOT `dropZones[i]`, which is not aligned with `dropMobs[i]`); tradeskills and vendors are `useItemMarks`, asked
   for when the card opens. Source is hidden by default (`DEFAULT_HIDDEN_COLUMNS`): a spec picks it first.
+- **Gear hover, per-place captions** (owner, 2026-12-12: "why not just say the item directly at the spot"). When
+  `compareChoices` gives more than one choice (a ring, a one-hander that states PRIMARY and SECONDARY), the card draws
+  no Worn lines at the top: each place is `ChoicePlace`, a caption `In place of <wornName> · <Slot>`
+  (`gearCompare.placeCaption`; `nothing` for a bare place) with `WornNotes` under it, then its table. The caption box
+  carries `data-testid="gear-compare-worn"` and `data-cell`, so e2e readers of the worn lines still find each place.
+  One choice (a single place, or the two-hander against both hands) keeps `ChoiceWorn` as before. The old overline
+  caption ("IN PLACE OF FINGER 1") is gone, and so is `TableRead.caption` in `gearCompareSteps.mts`.
 - **Gear hover, two-hander's Both hands row** (owner, 2026-12-12, Bo Staff of Trorsmang against two Wu's Fists).
   `gearCompare.bothHandsRow`, right under Ratio: Worn = main hand DMG/delay + damage bonus + off hand DMG/delay x
   the board's off-hand weight; This item = the two-hander's + its bonus (`meleeModel.handsRatio`, the model Best in
