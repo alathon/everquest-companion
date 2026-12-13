@@ -256,7 +256,7 @@ test("attributes stop at eqlwiki's hard cap, 510, with no click; a cap the playe
   const own = sheet([str, ac], setup({ STR: 'S', AC: 'C' }, { caps: { STR: 1000 } }))
   assert.equal(RINGS.filter((c) => pickOf(own, c) === 'Str Ring').length, 4, "the player's 1000 replaces the 510")
   assert.equal(own.total, 64 * 1000)
-  assert.deepEqual(defaultChipCaps(), { STR: 510, AGI: 510, DEX: 510, CHA: 510 })
+  assert.deepEqual(defaultChipCaps(), { STR: 510, AGI: 510, DEX: 510, CHA: 510, END_REGEN: 15 })
 })
 
 test('a soft cap counts each point above it at its rate: the seam for reincarnation and AA bonuses', () => {

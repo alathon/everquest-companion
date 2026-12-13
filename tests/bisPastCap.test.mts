@@ -128,6 +128,16 @@ test("a target the player types is the whole character's and hard; the cap itsel
   assert.equal(same.total, 640, 'a fifth of 50')
 })
 
+test('worn endurance regen counts up to 15 (owner, 2026-12-12); a lower target of the player wins', () => {
+  const regen = (['WAIST', 'HEAD', 'ARMS'] as const).map((s) => row(`${s} regen`, s, { END_REGEN: 10 }, ['Lore Item']))
+  const ac = (['WAIST', 'HEAD', 'ARMS'] as const).map((s) => row(`${s} ac`, s, { AC: 1 }, ['Lore Item']))
+  const only = sheet(regen, setup({ END_REGEN: 'S' }))
+  assert.equal(only.total, 64 * 15)
+  assert.equal(sheet([...regen, ...ac], setup({ END_REGEN: 'S', AC: 'F' })).totals.AC, 3, 'the armour is not passed over for regen past 15')
+  assert.equal(sheet(regen, setup({ END_REGEN: 'S' }, { END_REGEN: 5 })).total, 64 * 5)
+  assert.equal(sheet(regen, setup({ END_REGEN: 'S' }, { END_REGEN: 40 })).total, 64 * 15, "the game's cap holds above it")
+})
+
 test('the words: what counts, why, and the totals row', () => {
   assert.equal(termText(FIFTY, { chip: 'STR', value: 50 }), 'STR +50')
   assert.equal(termText(FIFTY, { chip: 'STR', value: 50, counted: 10 }), 'STR +50, counts 10')

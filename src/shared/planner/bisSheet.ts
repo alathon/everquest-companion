@@ -28,7 +28,7 @@ import { capsBind, cappedValue, countedBeside, improveUnderCaps, pastCapPoints, 
 import { searchLoadout, type SearchCandidate, type SearchCell } from './bisSearch'
 import { gearHandedness } from './roleWeights'
 import { roomFor, type AttributeSum } from './statOutside'
-import { HARD_STAT_CAPS, isAttribute, type Attribute, type StatCap, type StatCaps } from './statCaps'
+import { HARD_STAT_CAPS, WORN_CAPS, isAttribute, type Attribute, type StatCap, type StatCaps } from './statCaps'
 import { unusableReasons } from './usability'
 import { CHIP_KEYS, RATIO_CHIPS, activeChips, isRatioChip, tierWeight, type TierChip, type TierSetup } from './tierChips'
 import { cellRatio, chipUnit, round3, tierTerms, type Conversions, type TierModel, type TierTerm } from './tierWeights'
@@ -296,10 +296,11 @@ function chipRate(opts: Pick<BisOptions, 'setup' | 'model'>, chip: TierChip): nu
   return tierWeight(opts.setup.board[chip], opts.setup.step) / chipUnit(opts.model.units, chip)
 }
 
-/** The attribute chips' default caps as plain numbers, for the totals table (STA, INT and WIS count inside HP and Mana). */
+/** The default caps as plain numbers, for the totals table: the attribute chips' (STA, INT and WIS count inside HP and Mana) and the worn ones. */
 export function defaultChipCaps(statCaps: StatCaps = HARD_STAT_CAPS): Partial<Record<TierChip, number>> {
   const out: Partial<Record<TierChip, number>> = {}
   for (const chip of CHIP_KEYS) if (isAttribute(chip) && statCaps[chip] !== undefined) out[chip] = statCaps[chip].value
+  for (const [chip, cap] of Object.entries(WORN_CAPS)) out[chip as TierChip] = cap.value
   return out
 }
 
@@ -321,6 +322,12 @@ function foldedCaps(opts: BisOptions, statCaps: StatCaps, perValue: Map<TierChip
     out.push({ attr: f.attr, chip: f.chip, cap, perPoint })
   }
   return out
+}
+
+/** A cap on the gear alone: the player's own number or the game's worn cap, the lower. */
+function wornCap(chip: TierChip, own: number | undefined): StatCap | undefined {
+  const game = chip === 'END_REGEN' ? WORN_CAPS.END_REGEN : undefined
+  return own === undefined || (game !== undefined && game.value <= own) ? game : { value: own, over: 0 }
 }
 
 /**
@@ -347,7 +354,7 @@ function capRules(opts: BisOptions): CapRules | undefined {
   const perValue = new Map<TierChip, number>()
   for (const chip of activeChips(setup.split)) {
     const own = setup.caps[chip]
-    const cap = isAttribute(chip) ? attributeRoom(chip, own, whole, opts.outside) : own === undefined ? undefined : { value: own, over: 0 }
+    const cap = isAttribute(chip) ? attributeRoom(chip, own, whole, opts.outside) : wornCap(chip, own)
     if (cap === undefined || isRatioChip(chip) || setup.board[chip] === 'Off') continue
     if (chip !== 'HASTE') caps.set(chip, cap)
     perValue.set(chip, chipRate(opts, chip))

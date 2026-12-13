@@ -386,7 +386,8 @@ wiki.project1999.com refused the fetch (403).
   are changed in EQL" (unverified).
 - ATK: worn cap 250. Haste: worn haste does not add, the highest counts; item haste capped 10% at
   level 25 and under; total cap level+25 (1-50), 85 (51-59), 100 (60+).
-- Regen caps: worn mana regen 15, HP regen 30 (60 and under).
+- Regen caps: worn mana regen 15, HP regen 30 (60 and under). Worn ENDURANCE regen 15 in Legends (owner,
+  2026-12-12; the sheet applies it, `statCaps.WORN_CAPS`); the mana and HP numbers are classic's, unchecked here.
 - Caps: classic 255 per stat; Legends 510 (515 for Magician) per eqlwiki Statistics and
   eqlegendstools; reincarnation raises the softcap +10, excess counts 20%. Resists cap 500.
   Planar Power raises it 5 a rank: the owner's stats window, 2026-12-12, reads 553 on every attribute =
