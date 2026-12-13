@@ -65,7 +65,7 @@ test('+10 to +11 is the raid item, never priced as 2^10 motes', () => {
   assert.equal(nextTierNeedsRaidItem(9, 11), false, '+9 to +10 is still merge exp')
   assert.equal(nextTierNeedsRaidItem(11, 11), false, '+11 is the cap')
   assert.equal(RAID_ITEM_TIER_TEXT, 'needs a Void Fragment of the Beyond (Kunark raids)', 'the owner holds one and crossed +11 with it (2026-12-08)')
-  assert.equal(PLUS11_HOW_TO, 'To +11: +10 at 512/1024, then a Void Fragment of the Beyond', 'a few words on the line (owner, 2026-12-12)')
+  assert.equal(PLUS11_HOW_TO, '+10 → Void-Touched Potential → 512/1024 → Void Fragment of the Beyond → +11', 'the route as a flow (owner, 2026-12-12)')
   assert.match(PLUS11_HOW_TO_FULL, /512\/1024 at \+10 \(usually one Void-Touched Potential\).*Void Fragment of the Beyond.*at most 2 a week from Kunark raids/, 'the whole route on hover')
 })
 
