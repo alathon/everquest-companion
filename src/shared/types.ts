@@ -830,6 +830,12 @@ export interface RaidTarget {
   image?: string
   /** home zone / instance */
   zone?: string
+  /**
+   * Only a kill in `zone` (as the zone line printed it) defeats this target: another mob of the same
+   * name lives elsewhere (Venril Sathir, Karnor's Castle's epic-quest mob). A kill with no zone counts
+   * for nothing here, since it cannot be told apart.
+   */
+  onlyInZone?: boolean
   /** the expansion the target belongs to; absent is Classic (the Raid Targets tab's era tabs) */
   era?: RaidEra
   /** its level as the owner's log cons it, when the wiki's page states another fight's (Venril Sathir) */

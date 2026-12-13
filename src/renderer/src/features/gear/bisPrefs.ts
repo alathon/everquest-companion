@@ -200,22 +200,35 @@ export const statCapFor = (prefs: Pick<BisPrefs, 'statCap'>, inForce: number): n
 
 // ---- "Hit my targets" ----------------------------------------------------------------------------
 
+const isResistAim = (k: string): boolean => k === 'RESISTS' || (SPLIT_RESISTS as readonly string[]).includes(k)
+
+/** The targets other than resists. */
+const withoutResists = (aims: Readonly<Partial<Record<AimStat, number | undefined>>>): Partial<Record<AimStat, number | undefined>> =>
+  Object.fromEntries(Object.entries(aims).filter(([k]) => !isResistAim(k)))
+
 /**
  * The targets as the board reads its resists: one average, or the five. Split, a Resists target holds each
- * of the five; joined, five targets are their average, since the one chip is.
+ * of the five; joined, the five targets set are their average, since the one chip is. A READING: the stored
+ * targets stay as the player typed them (`withAims`), so a split and a join and a split again give them back.
  */
 export function aimsFor(aims: AimTargets, split: boolean): AimTargets {
-  const rest = Object.fromEntries(Object.entries(aims).filter(([k]) => k !== 'RESISTS' && !(SPLIT_RESISTS as readonly string[]).includes(k)))
+  const rest = withoutResists(aims) as AimTargets
   const five = SPLIT_RESISTS.flatMap((c) => aims[c] ?? [])
   if (five.length === 0 && aims.RESISTS === undefined) return rest
   if (split) return { ...rest, ...(five.length > 0 ? sanitizeNumbers(aims, SPLIT_RESISTS) : resistTargets(split, aims.RESISTS ?? 0)) }
-  return { ...rest, RESISTS: aims.RESISTS ?? Math.round(five.reduce((a, b) => a + b, 0) / SPLIT_RESISTS.length) }
+  return { ...rest, RESISTS: aims.RESISTS ?? Math.round(five.reduce((a, b) => a + b, 0) / five.length) }
 }
 
-/** Some targets changed; `undefined` clears one. The board, its caps and its lanes are not touched. */
+/**
+ * Some targets changed; `undefined` clears one. The board, its caps and its lanes are not touched. Stored as
+ * typed, never as the reading: a joined Resists target replaces the five, one of the five typed while split
+ * keeps the other four the board showed, and any other target leaves the resists as they were stored.
+ */
 export function withAims(prefs: BisPrefs, change: Readonly<Partial<Record<AimStat, number | undefined>>>): BisPrefs {
-  const merged: Partial<Record<AimStat, number | undefined>> = { ...aimsFor(prefs.aims, prefs.split), ...change }
-  return { ...prefs, aims: sanitizeNumbers(merged, AIM_KEYS) }
+  let base: Partial<Record<AimStat, number | undefined>> = prefs.aims
+  if ('RESISTS' in change) base = withoutResists(base)
+  else if (SPLIT_RESISTS.some((c) => c in change)) base = { ...withoutResists(base), ...sanitizeNumbers(aimsFor(prefs.aims, true), SPLIT_RESISTS) }
+  return { ...prefs, aims: sanitizeNumbers({ ...base, ...change }, AIM_KEYS) }
 }
 
 export type AimPreset = 'everything' | 'melee' | 'tank'

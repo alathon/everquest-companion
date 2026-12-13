@@ -81,3 +81,23 @@ test('AN SV VOID OF EXACTLY THE TIER IS THE UPGRADE\'S OWN, EVEN ON AN ITEM WITH
   const back = delevel(['Slot: HANDS<br>', 'AC: 18<br>', 'SV VOID: +1<br>', 'Size: SMALL WT: 3.2<br>'].join('\n'), 1)
   assert.ok(!(back.block ?? back.inexact.join(' ')).includes('SV VOID'), JSON.stringify(back))
 })
+
+test('an amplified +11 window is taken back through the amplification, its Void +2 dropped (Engineer\'s Ring, Wu\'s Fist of Mastery)', () => {
+  // The owner's two items (itemUpgrade.ts, THE AMPLIFIED +11): page AC 20, HP 5, Mana/End 20, attributes 5; and DMG 16.
+  const ring = '\nAC: 20  HP: +5  MANA: +20  END: +20<br>\nSTR: +5  STA: +5<br>'
+  for (const window of [
+    '\nAC: 42  HP: +16  MANA: +42  END: +42<br>\nSTR: +16  STA: +16<br>\nSV VOID: +11<br>',
+    '\nAC: 46  HP: +17  MANA: +46  END: +46<br>\nSTR: +17  STA: +17<br>\nSV VOID: +13<br>',
+    '\nAC: 46  HP: +17  MANA: +46  END: +46<br>\nSTR: +16 +1  STA: +16 +1<br>\nSV VOID: +13<br>'
+  ]) {
+    const r = delevel(window, 11, 0)
+    assert.deepEqual([r.block, r.exact, r.inexact], [ring, true, []], window)
+  }
+  const fist = delevel('Skill: Hand to Hand Atk Delay: 22<br>\nDMG: 36<br>\nSV VOID: +2<br>\nAccuracy: +27.5%', 11)
+  assert.deepEqual([fist.block, fist.exact], ['Skill: Hand to Hand Atk Delay: 22<br>\nDMG: 16<br>', true])
+  assert.ok(fist.notes.some((n) => /Amplif/.test(n)), 'the player is told it was read as amplified')
+  // A stated SV VOID says neither: the stats the amplification moves are left for the player where the two readings part.
+  const open = delevel('\nAC: 46  HP: +17<br>\nSV VOID: +20<br>', 11, 0)
+  assert.equal(open.exact, false)
+  assert.ok(open.inexact.includes('AC: 46'), open.inexact.join(', '))
+})

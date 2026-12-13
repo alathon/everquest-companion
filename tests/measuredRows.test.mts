@@ -34,3 +34,46 @@ test('the widest cells: the longest line, the longest piece, and a name only aga
   assert.deepEqual(widestRows(rows, () => [{ text: '', group: 'ac' }], (t) => t.length), [], 'an empty column holds nothing')
   assert.deepEqual(asRows([[1, 2], [], [3]]), [[1, undefined, 3], [2, undefined, undefined]])
 })
+
+test('a resize the observer reports after a scroll measures the rows drawn now, under their own keys', async () => {
+  const { mountHook } = await import('./hookHost.mts')
+  const { useMeasuredRows } = await import('../src/renderer/src/lib/useMeasuredRows')
+  // The observer the hook puts on the body, kept as it was made: a delivery can land before the effect
+  // that would replace it runs (a resize in the frame a scroll redrew the rows).
+  const watching = new Map<unknown, () => void>()
+  const g = globalThis as unknown as { ResizeObserver: unknown }
+  const had = g.ResizeObserver
+  g.ResizeObserver = class {
+    constructor(private cb: () => void) {}
+    observe(target: unknown): void { watching.set(target, this.cb) }
+    disconnect(): void { /* a delivery already queued still lands */ }
+  }
+  try {
+    const keys = Array.from({ length: 300 }, (_, i) => `r${String(i)}`)
+    const tall = (k: string): number => 20 + (Number(k.slice(1)) % 7) * 10
+    let onScroll = (): void => undefined
+    const scroller = { scrollTop: 0, clientHeight: 200, addEventListener: (_: string, f: () => void) => { onScroll = f }, removeEventListener: () => undefined, getBoundingClientRect: () => ({ top: 0 }) }
+    let drawn: string[] = []
+    const body = { get children() { return drawn.map((k) => ({ getBoundingClientRect: () => ({ height: tall(k) }) })) } }
+    const scrollRef = { current: scroller as unknown as HTMLElement }
+    const bodyRef = { current: body as unknown as HTMLElement }
+    const keyOf = (k: string): string => k
+    const guess = (): number => 24
+    const host = mountHook(() => {
+      const win = useMeasuredRows({ rows: keys, keyOf, guess, scrollRef, bodyRef })
+      drawn = keys.slice(win.start, win.end)
+      return win
+    })
+    host.render()
+    const first = watching.get(body)
+    assert.ok(first, 'the body is observed')
+    host.act(() => { scroller.scrollTop = 4000; onScroll() })
+    host.render()
+    const before = { ...host.value }
+    assert.ok(before.start > 0, 'the scroll drew other rows')
+    host.act(() => first())
+    assert.deepEqual(host.value, before, 'the rows drawn now were already measured: nothing moves')
+  } finally {
+    g.ResizeObserver = had
+  }
+})

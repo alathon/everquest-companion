@@ -168,3 +168,17 @@ test('THE REAL CORPUS: never below the storage plan or the pet\'s gear, and the 
     }
   }
 })
+
+test("the Pet Den's sheet is worked out again when only the Amplified box changes", async () => {
+  const { petSheetKey } = await import('../src/shared/pets/petSheet')
+  const setup = petSetup(['magWater'] as never[], ['MAG'] as never[], 50, () => 10)
+  const input: PetSheetInput = { rows: [], state: { full: 11, fraction: 0 }, worn: [], storage: [], rule: setup.rule, slots: 1, mode: 'damage', ctx: setup.ctx, admit: () => true, excluded: new Set() }
+  const same = (a: readonly unknown[], b: readonly unknown[]): boolean => a.length === b.length && a.every((v, k) => Object.is(v, b[k]))
+  assert.ok(same(petSheetKey(input), petSheetKey({ ...input })), 'the same inputs are the same key')
+  assert.ok(!same(petSheetKey(input), petSheetKey({ ...input, state: { full: 11, fraction: 0, amplified: true } })), 'an amplified +11 is not the plain +11 the cache held')
+  // Every input is in the key: a new value of any one of them is a new key.
+  for (const k of Object.keys(input) as (keyof PetSheetInput)[]) {
+    if (k === 'state') continue
+    assert.ok(!same(petSheetKey(input), petSheetKey({ ...input, [k]: k === 'slots' ? 2 : k === 'mode' ? 'tank' : k === 'admit' ? () => false : k === 'excluded' ? new Set() : k === 'rows' || k === 'worn' || k === 'storage' ? [] : { ...(input[k] as object) } })), k)
+  }
+})

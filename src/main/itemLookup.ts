@@ -55,6 +55,8 @@ import { itemEra, itemExpansions, type ItemEra, type ItemEraSource } from '../sh
 import type { ExpansionId } from '../shared/expansions'
 import { sourceItemKey } from '../shared/itemSources'
 import { committedSources } from './committedItemSources'
+import { eraDerivations } from './planner/indexCurrent'
+import type { EraLayerThree } from './planner/eraEvidence'
 import { penaltiesGrowFor } from './itemLaunchClass'
 
 export { normalizeItemName, parseItemWikitext }
@@ -224,19 +226,22 @@ export function itemMarks(names: readonly string[]): Record<string, ItemMarks> {
     const fromDb = dbKnowledge(key, normalizeItemName(name))
     if (!fromDb) continue
     const marks = marksOf(mergeLocal(fromDb, localKnowledge(name)))
-    const { era, releases } = eraOfRecord(name, fromDb)
+    const { era, releases } = eraOfRecord(name, fromDb, itemDb().get(key)?.page)
     out[name] = { ...marks, ...(boughtKeys().has(key) ? { bought: true as const } : {}), ...(era === undefined ? {} : { eras: era.eras }), ...(releases.length === 0 ? {} : { releases: [...releases] }) }
   }
   return out
 }
 
-/** The item's expansions (shared/itemEra.ts): its page banner, else the catalog's droppers and the page's own drop list. */
-function eraOfRecord(name: string, k: Omit<ItemKnowledge, 'cached'>): { era: ItemEra | undefined; releases: readonly ExpansionId[] } {
+/** The item's expansions (shared/itemEra.ts): its page banner, else the catalog's droppers and the page's own drop list,
+ *  else the step layer 3 says it opens with (`eraDerive.eraOpensAt`), read by its page as the Gear row's evidence is
+ *  (`eraEvidence.ts`), so one item names one release on the Loot and Gear tabs. */
+function eraOfRecord(name: string, k: Omit<ItemKnowledge, 'cached'>, page: string | undefined): { era: ItemEra | undefined; releases: readonly ExpansionId[] } {
   const catalog = committedSources()
   const keys = new Set([sourceItemKey(name), ...(k.page === undefined ? [] : [sourceItemKey(k.page)])])
   const sources: ItemEraSource[] = [...keys].flatMap((key) => catalog.get(key) ?? []).map((s) => ({ zones: s.zones, ...(s.eraTag === undefined ? {} : { eraTag: s.eraTag }) }))
   for (const d of k.dropsFrom ?? []) sources.push({ zones: d.zone === undefined ? [] : [d.zone] })
-  return { era: itemEra(k.eraTag, sources), releases: itemExpansions(k.eraTag, sources) }
+  const opens = page === undefined ? undefined : (eraDerivations() as EraLayerThree).opens?.get(itemKey(page))
+  return { era: itemEra(k.eraTag, sources), releases: itemExpansions(k.eraTag, sources, opens) }
 }
 
 let BOUGHT_KEYS: Set<string> | null = null

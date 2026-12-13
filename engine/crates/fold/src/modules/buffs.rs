@@ -591,6 +591,7 @@ impl EqModule for BuffsModule {
                 let spell = ev.str(Key::Spell).unwrap_or_default().to_string();
                 self.inst.clear_pending_cast(&spell_key(&spell));
                 core.anchors.clear_cast(&spell);
+                self.pets.note_cast_failed(&spell);
                 // A cast that never landed opened nothing to retract — see `begin_cast`.
                 false
             }

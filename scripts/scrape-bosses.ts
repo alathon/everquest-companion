@@ -47,6 +47,8 @@ interface Curated {
   voidling?: RaidVoidling
   /** the level the owner's log cons it at, when the wiki's page states another fight's */
   level?: string
+  /** only a kill in `zone` counts (RaidTarget.onlyInZone): another mob of its name lives elsewhere */
+  onlyInZone?: boolean
 }
 
 // Classic first, then Rulers of Kunark (`era: 'kunark'`). Ordered as the EQL progression:
@@ -162,7 +164,7 @@ const TARGETS: Curated[] = [
   // He is never slain: he shouts `ENOUGH! ... it's time I take my leave.` and a chest is left, which the game's list
   // counts (engine `kills_leaving.rs` files it as the kill). The wiki's page is Karnor's Castle's level 55; its loot is
   // what his chest gave (Blood Ember Greaves, Ancient Shissar Gauntlet, Donal's Leggings), the log's con says 65.
-  { name: 'Venril Sathir', category: "Veeshan's Peak", era: 'kunark', match: ['Venril Sathir'], zone: "Veeshan's Peak", level: '65' },
+  { name: 'Venril Sathir', category: "Veeshan's Peak", era: 'kunark', match: ['Venril Sathir'], zone: "Veeshan's Peak", level: '65', onlyInZone: true },
   { name: 'Nexona', category: "Veeshan's Peak", era: 'kunark', match: ['Nexona'], zone: "Veeshan's Peak" },
   { name: 'Hoshkar', category: "Veeshan's Peak", era: 'kunark', match: ['Hoshkar'], zone: "Veeshan's Peak" },
   { name: 'Phara Dar', category: "Veeshan's Peak", era: 'kunark', match: ['Phara Dar'], zone: "Veeshan's Peak" },
@@ -241,7 +243,7 @@ async function main(): Promise<void> {
   for (const t of TARGETS) {
     const image = t.image ?? kept.get(t.name) ?? (await fetchImage(t))
     if (image) withImg++
-    targets.push({ name: t.name, category: t.category, match: t.match, zone: t.zone, image, ...(t.era ? { era: t.era } : {}), ...(t.level ? { level: t.level } : {}), ...(t.voidling ? { voidling: t.voidling } : {}) })
+    targets.push({ name: t.name, category: t.category, match: t.match, zone: t.zone, image, ...(t.era ? { era: t.era } : {}), ...(t.level ? { level: t.level } : {}), ...(t.onlyInZone ? { onlyInZone: true } : {}), ...(t.voidling ? { voidling: t.voidling } : {}) })
     console.log(`  ${image ? '🖼 ' : '·  '}${t.name}`)
   }
   const data: BossData = { scrapedAt: new Date().toISOString(), targets }

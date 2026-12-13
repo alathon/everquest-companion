@@ -12,7 +12,7 @@
 // THE COLUMNS ARE THE CALLER'S: a table that sizes them from its cells must keep the widest cells in it
 // (pets/storageWidths.ts), or they move as rows come and go.
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { rowOffsets, rowRange, type RowRange } from './rowOffsets'
 import { useWindowedRows } from './useWindowedRows'
 
@@ -66,13 +66,20 @@ export function useMeasuredRows<R>({ rows, keyOf, guess, scrollRef, bodyRef }: {
   }, [bodyRef, rows, start, keyOf])
 
   useLayoutEffect(measure, [measure, end])
-  // A narrower window wraps the words again.
+  // A narrower window wraps the words again. The observer calls the measure of the rows drawn NOW, set at
+  // each commit: one made with an older `measure` could report in the frame a scroll redrew the rows,
+  // before the effect that replaces it runs, and file the new rows' heights under the old rows' keys.
+  const latest = useRef(measure)
+  useLayoutEffect(() => {
+    latest.current = measure
+  }, [measure])
   useEffect(() => {
     const body = bodyRef.current
     if (body === null) return
-    const ro = new ResizeObserver(measure)
+    const ro = new ResizeObserver(() => latest.current())
     ro.observe(body)
     return () => ro.disconnect()
+    // `measure` re-binds it as before, so a body node the table replaced is observed too.
   }, [bodyRef, measure])
 
   return { start, end, topPad: offsets[start] ?? 0, bottomPad: Math.max(0, total - (offsets[end] ?? 0)) }

@@ -2,9 +2,9 @@ import { useDeferredValue, useEffect, useMemo } from 'react'
 import type { LootEvent } from '@shared/types'
 import { epicOwnersOf } from '../../../../shared/quests/questEpicKeep'
 import { useEpicOwners } from '../quests/questEpicKeepData'
-import { releaseRowFilter } from '../../../../shared/itemEra'
+import { marksReleases, releaseRowFilter } from '../../../../shared/itemEra'
 import type { EraView } from '../../../../shared/eraView'
-import { fetchItemMarks, useItemMarksReader } from '../../lib/itemMarks'
+import { fetchItemMarks, useItemMarksSettledReader } from '../../lib/itemMarks'
 import { matchWords, searchWords, type NameMatch, type TermSearch } from '@shared/searchTerms'
 import { itemCountKey } from '../../lib/itemName'
 import { kept, type Kept } from '../../lib/kept'
@@ -116,7 +116,7 @@ export function useLootRows({
 
   const epicOwners = useEpicOwners()
   const isEpicItem = useMemo(() => (item: string): boolean => epicOwnersOf(epicOwners, item).length > 0, [epicOwners])
-  const readMarks = useItemMarksReader()
+  const readMarks = useItemMarksSettledReader()
   const eraNames = useMemo(
     () => (era.off.size === 0 ? [] : [...new Set([...keyed.map((e) => e.item), ...invOnlySource.map((r) => r.name)])]),
     [era, keyed, invOnlySource]
@@ -124,7 +124,7 @@ export function useLootRows({
   useEffect(() => {
     if (eraNames.length > 0) void fetchItemMarks(eraNames)
   }, [eraNames])
-  const inEra = useMemo(() => releaseRowFilter(era, (item) => { const m = readMarks(item); return m === undefined ? undefined : (m.releases ?? []) }), [era, readMarks])
+  const inEra = useMemo(() => releaseRowFilter(era, (item) => marksReleases(readMarks(item))), [era, readMarks])
   const events = kept(eventsSlot, [keyed, searchKey, questOnly, epicOnly, epicOwners, inEra], () =>
     filterLootEvents({ keyed, questOnly, match, epicOnly, isEpicItem, inEra })
   )

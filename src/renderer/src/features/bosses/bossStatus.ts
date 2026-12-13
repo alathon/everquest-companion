@@ -2,7 +2,7 @@
 // app-wide "raid target defeated" snackbar), so both agree on exactly what counts
 // as a defeat and when a NEW defeat happened.
 
-import type { KillMap, KillTierRun, RaidTarget } from '@shared/types'
+import type { KillInfo, KillMap, KillTierRun, RaidTarget } from '@shared/types'
 // RELATIVE value import: this module is unit-tested under node/tsx, which has no `@shared`
 // alias (the mobSearch.ts precedent — AGENTS.md, Toolchain gotchas).
 import { addTierRun, killTotals } from '../../../../shared/kills'
@@ -56,6 +56,16 @@ export function lowerKillMap(kills: KillMap): KillMap {
   return m
 }
 
+/**
+ * Does a kill record hold a kill in the target's own zone? Only asked for an `onlyInZone` target. The zone
+ * is the zone line's name, which may carry more after the place (the engine's `kills_leaving.rs` test).
+ */
+function killedInZone(target: RaidTarget, info: KillInfo): boolean {
+  const place = target.zone?.toLowerCase()
+  if (!place || !info.zones) return false
+  return Object.entries(info.zones).some(([zone, n]) => n > 0 && zone.toLowerCase().startsWith(place))
+}
+
 /** Fold a target's roster `match` names against the (article-insensitive) kill map. */
 export function statusFor(target: RaidTarget, killByLower: KillMap): TargetStatus {
   const tiers: Record<number, KillTierRun> = {}
@@ -63,6 +73,7 @@ export function statusFor(target: RaidTarget, killByLower: KillMap): TargetStatu
   for (const name of target.match) {
     const info = killByLower[matchKey(name)]
     if (!info) continue
+    if (target.onlyInZone && !killedInZone(target, info)) continue
     killed = true
     for (const [tier, run] of Object.entries(info.tiers)) addTierRun(tiers, Number(tier), run)
   }

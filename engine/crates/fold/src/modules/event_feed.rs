@@ -152,6 +152,10 @@ pub struct EventFeedModule {
     /// mob name (trimmed, lowercased) → the ts of the last con admitted. See
     /// [`CONSIDER_FEED_DEDUPE_MS`].
     last_con: HashMap<String, i64>,
+    /// The ts of the player's last voidling hail, row or none: a burst is one row however long it
+    /// runs (`event_feed_voidling.rs`).
+    #[serde(default)]
+    last_voidling_hail: Option<i64>,
     /// `deps.lookupItem`, or `None` in every construction but the production one.
     #[serde(skip)]
     knowledge: Option<Arc<dyn Knowledge>>,
@@ -361,6 +365,7 @@ impl EqModule for EventFeedModule {
         self.seq = 0;
         self.id_counter = 0;
         self.last_con.clear();
+        self.last_voidling_hail = None;
         self.announce.reset();
     }
 

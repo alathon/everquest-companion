@@ -101,3 +101,16 @@ test('an overTag edge never outranks a drop zone, and the log still outranks it'
     setMet('items', [])
   }
 })
+
+test("a start zone the log entered takes the overTag edge back, as the Quests tab's rule does (main never sees the log)", () => {
+  // Main builds the edge with no log behind it (indexCurrent.ts: main feeds no log evidence), so the renderer,
+  // which holds the met zones, is where `questStartsLater`'s "a zone the log entered stays in" is honoured.
+  const derived = { basis: 'quest', verdict: 'out-of-era', target: 'Essence Lens Quest', detail: 'Western Wastes', overTag: true } as const
+  assert.equal(donorEra({ key: 'a met lens', eraTag: 'Kunark', eraDerived: derived }).verdict, 'out-of-era')
+  setMet('zones', ['Western Wastes'])
+  try {
+    assert.equal(donorEra({ key: 'a met lens', eraTag: 'Kunark', eraDerived: derived }).verdict, 'in-era', 'the banner speaks again')
+  } finally {
+    setMet('zones', [])
+  }
+})

@@ -37,7 +37,10 @@ impl BuffsModule {
     pub(super) fn on_pet_claim(&mut self, ev: &Event) {
         let name = ev.str(Key::Name).unwrap_or_default().to_string();
         let key = id_key(&name);
-        if self.pets.is_summoned(&key) {
+        // A pet you hold answering again is the same pet, unless the summon that made it was cast
+        // again: then it is the new one, the old one's buffs go with the old one (the succession
+        // below retires it by its spell) and the cast is answered.
+        if self.pets.is_summoned(&key) && !self.pets.made_again(&key) {
             self.pets.note_claimed_again(&key, ev.ts());
             return;
         }

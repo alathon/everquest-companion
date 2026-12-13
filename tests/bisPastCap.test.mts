@@ -193,3 +193,16 @@ test('Count my buffs is on by default, for a store written before it too', () =>
   assert.equal(sanitizeBisPrefs({}).countBuffs, true)
   assert.equal(sanitizeBisPrefs({ countBuffs: false }).countBuffs, false)
 })
+
+test("pastCapPoints takes STA's surplus off once: its HP is already priced past HP's own cap", async () => {
+  const { pastCapPoints } = await import('../src/shared/planner/bisCaps')
+  // HP capped hard at 1500 (past it, nothing), STA folded into HP (10 HP a point) with a soft cap at 100 (a fifth).
+  const rules = { caps: new Map([['HP', { value: 1500, over: 0 }]]), perValue: new Map([['HP', 1]]), folded: [{ attr: 'STA', chip: 'HP', cap: { value: 100, over: 0.2 }, perPoint: 10 }], hastePerPercent: 0 }
+  const item = { key: 'sta', copies: 1, twoHand: false, terms: [{ chip: 'HP', value: 200, points: 200 }], haste: 0, attrs: { STA: 20 } }
+  const past = (hp: number, sta: number): number => pastCapPoints(item as never, 200, { totals: new Map([['HP', hp]]), attrs: new Map([['STA', sta]]) }, rules as never)
+  assert.equal(past(2000, 150), 0, 'HP past its hard cap: the item adds nothing, not less than nothing')
+  assert.equal(past(1000, 150), 200 - 20 * 10 * 0.8, 'HP under its cap: only the STA cap prices the surplus')
+  // A soft HP cap leaves a fifth of the HP, and of that the STA cap keeps a fifth.
+  const soft = { ...rules, caps: new Map([['HP', { value: 1500, over: 0.2 }]]) }
+  assert.ok(Math.abs(pastCapPoints(item as never, 200, { totals: new Map([['HP', 2000]]), attrs: new Map([['STA', 150]]) }, soft as never) - 200 * 0.2 * 0.2) < 1e-9)
+})

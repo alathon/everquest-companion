@@ -4760,6 +4760,43 @@ Quest parser B7 (merged e6ee86b13)
   with the owner. The Gear tab EFF columns and the plan route use the cap tables, not the logged
   skills the BiS board uses, so the two can differ for one character.
 
+## Code review fixes 2026-12-12 (branch `review-fixes-1212`)
+
+- RAID TARGET BY ZONE: `RaidTarget.onlyInZone` (bosses.json, set in `scrape-bosses.ts`, so a scrape keeps
+  it) makes `bossStatus.statusFor` count a kill only when the kill record's `zones` name the target's zone
+  (prefix match, as `kills_leaving.rs` does). Venril Sathir has it: Karnor's Castle's epic-quest mob of the
+  same name no longer defeats the Veeshan's Peak target. A kill with no zones counts for nothing there.
+  The tier runs are not split by zone, so a player with both kills sees both in the count.
+- ITEM MARKS, PENDING VS UNKNOWN: `itemMarksSettled` / `useItemMarksSettledReader` answer null once main
+  said the DB does not know a name, undefined while it is on its way. The Loot tab's Era chip reads that
+  (`itemEra.marksReleases`): settled unknown is the Unknown era, pending stays out until it lands.
+- ITEM MARKS READ LAYER 3: main's `itemMarks` passes `eraDerivations().opens` (by the item's own page) to
+  `itemExpansions`, as the Gear row does; the first marks ask now builds the shared derivations memo
+  (`indexCurrent.ts`). A name two pages share (an `|itemname` alias) is its own page's answer.
+- PET SUMMONS: a fizzled or interrupted summon leaves `PetEntities.summoning`
+  (`note_cast_failed`). A claim by a summoned pet you hold is a NEW pet when the one summon waiting is the
+  one that made it (`made_again`: a warder is named after its owner), so the old warder's buffs end and
+  the cast is answered. The damage meter still has no one-pet-per-spell rule (it keeps no summon spell per
+  pet; `combat/world/succession.rs`): left open, a shared summon-cast tracker would serve both.
+- BEST IN SLOT TARGETS: aims are stored as typed; `aimsFor` is only a reading (joined resists average the
+  ones set, not a fifth of their sum). A joined Resists target replaces the five; one of the five typed
+  while split keeps the other four the board showed.
+- PET DEN SHEET KEY: `petSheetKey` is every `PetSheetInput` with the tier as full, fraction and
+  `isAmplified`; the test changes each input in turn, so a new input that is left out of the key fails it.
+- DELEVEL AN AMPLIFIED +11: `delevel` reads a +11 window as amplified from an attribute's part drawn apart
+  (`STR: +16 +1`, joined to 17) or the slot's Void (synthetic + 2, or 2 on an item without the synthetic
+  line). Every rule adds `amplification`, so a base is the one whose rule plus its 20% gives the number.
+  A Void line with another number (the item's own) says neither: both readings are tried, and a number
+  they take back apart is left `?`.
+- PAST-CAP PRICES: `pastCapPoints` takes a folded attribute's surplus off what its chip's cap left (STA's
+  HP is inside the HP term), not twice.
+- OVERTAG AND THE LOG: main builds layer 3 with no log, so `donorEra` drops an `overTag` edge whose start
+  zone (`detail`) the log entered, as `questStartsLater` would. Only the strongest edge's zone is checked.
+- MEASURED ROWS: the ResizeObserver calls the measure set at the last commit (a ref), so a delivery in
+  the frame a scroll redrew the rows never files their heights under the old rows' keys.
+- VOIDLING HAIL ROW: the burst window runs from the last hail (`last_voidling_hail`), so hailing on and on
+  is one row.
+
 ## Open items with no feature area yet
 
 - The Recommended tab ignores layer-3 era derivations on purpose (`progressionPlan.ts`
