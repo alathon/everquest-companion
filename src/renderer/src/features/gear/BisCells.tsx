@@ -37,6 +37,8 @@ export interface BisCellsProps extends ItemDoors {
   collected?: ReadonlySet<string>
   /** the slider's tier: every item on the sheet, worn ones too, is scaled to it */
   plus: number
+  /** the slider's Amplified box is on (+11 only): the hover says so beside the tier */
+  amplified?: boolean
   /** item haste that can still count (`itemHasteRoom`), for the hover's worn score */
   hasteRoom?: number
   /** the board's Level box, for the compare's STA note */
@@ -112,7 +114,7 @@ function NextBest({ cell, worn, props, onInner }: { cell: BisCell; worn: WornCel
             mark={isWorn(r.row, worn) ? 'worn' : undefined}
             score={r.score}
             doors={props}
-            compare={<BisCompare cell={{ ...cell, pick: { ...r, reasons: [] } }} worn={worn} model={props.model} setup={props.setup} classes={props.classes} plus={props.plus} hasteRoom={props.hasteRoom} level={props.level} label="Next best:" />}
+            compare={<BisCompare cell={{ ...cell, pick: { ...r, reasons: [] } }} worn={worn} model={props.model} setup={props.setup} classes={props.classes} plus={props.plus} amplified={props.amplified} hasteRoom={props.hasteRoom} level={props.level} label="Next best:" />}
             notes={
               <>
                 {warn !== undefined && (
@@ -183,7 +185,7 @@ function Card({ cell, props, open, onToggle }: { cell: BisCell; props: BisCellsP
       worn={worn !== undefined}
       open={open}
       onToggle={onToggle}
-      compare={<BisCompare cell={cell} worn={worn} model={props.model} setup={props.setup} classes={props.classes} plus={props.plus} hasteRoom={props.hasteRoom} level={props.level} />}
+      compare={<BisCompare cell={cell} worn={worn} model={props.model} setup={props.setup} classes={props.classes} plus={props.plus} amplified={props.amplified} hasteRoom={props.hasteRoom} level={props.level} />}
       next={(onInner) => <NextBest cell={cell} worn={worn} props={props} onInner={onInner} />}
     >
       <CardBody cell={cell} props={props} pickWorn={pickWorn} />

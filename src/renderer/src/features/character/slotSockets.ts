@@ -12,6 +12,7 @@
 // Pure and node-tested (tests/characterSlotSockets.test.mts): relative value imports, no React.
 
 import {
+  AMPLIFIED_STATS_NOTE,
   EXALTATION_SLOT_TYPES,
   unlockedExaltationSlots,
   type ExaltationSlotType
@@ -78,14 +79,15 @@ const AMPLIFICATION: ExaltationSlotType | undefined = EXALTATION_SLOT_TYPES.find
 /**
  * THE +11 AMPLIFICATION CHIP (2026-12-12): the slot the dump writes as `-Slot11`, after the four. Drawn only
  * where it exists, a stated row or a +11 name; never a locked `@+11` on every lesser item. Its hover says what
- * sits there and claims nothing it adds, which is not known yet (MEASURED.md); no lock, no advice reads it.
+ * sits there and that the item is counted amplified in the totals (itemUpgrade.ts "THE AMPLIFIED +11", since
+ * 2026-12-12; `AMPLIFIED_STATS_NOTE` the words); no lock, no advice reads it.
  */
 function amplificationChip(item: SocketedItem): SocketChip | null {
   if (AMPLIFICATION === undefined) return null
   const { type, unlocksAt } = AMPLIFICATION
   const name = item.amplification
   if (name != null) {
-    return { type, label: `${type}: ${name}`, state: 'filled', hover: `The +11 Amplification slot - ${name} (Exaltation) is in it. What it adds is not known yet, so nothing here counts it.` }
+    return { type, label: `${type}: ${name}`, state: 'filled', hover: `The +11 Amplification slot - ${name} (Exaltation) is in it, so the totals count this item amplified. ${AMPLIFIED_STATS_NOTE}.` }
   }
   if (name === null || (item.tier !== undefined && item.tier >= unlocksAt)) {
     return { type, label: type, state: 'open', hover: 'The +11 Amplification slot - open and empty.' }

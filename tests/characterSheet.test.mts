@@ -43,7 +43,8 @@ import {
   type WornItemBlock
 } from '../src/shared/characterSheet'
 import { scaleStatBlock, upgradeStateForTier } from '../src/shared/itemUpgrade'
-import type { ItemStatBlock } from '../src/shared/itemStats'
+import { parseStatsBlock, type ItemStatBlock } from '../src/shared/itemStats'
+import { equippedHosts } from '../src/shared/planner/inventorySlots'
 import { buildItemDbIndex, itemKey, type ItemDbFile } from '../src/main/itemsDb'
 
 const REAL_DUMP = readFileSync(
@@ -392,4 +393,20 @@ test('the +11 Amplification slot is read off -Slot11, kept out of the four socke
   assert.equal(grid.find((c) => c.id === 'secondary')?.item?.amplification, null, 'a stated Empty')
   // the slot's copy is no gem to plan; a loose exaltation in a bag's 11th slot still is
   assert.deepEqual(ownedExaltations(amp).map((o) => o.name), ['Golem Metal Wand', "Doll's Fang", 'Fishbone Earring'])
+  // ...and what is worn there is counted amplified: the planner's hosts say so (Best in slot's Worn, the Gear card).
+  const hosts = equippedHosts(amp)
+  assert.equal(hosts.find((h) => h.slot === 'PRIMARY')?.amplified, true)
+  assert.equal(hosts.find((h) => h.slot === 'SECONDARY')?.amplified, undefined, 'an Empty slot is not amplified')
+})
+
+test("THE GEAR SUM COUNTS A WORN +11 AMPLIFIED ONLY WHEN ITS SLOT HOLDS AN EXALTATION (the owner's Engineer's Ring, 2026-12-12)", () => {
+  const ring = parseStatsBlock('Lore Equipped, No Trade\n\nSlot: FINGER\n\nAC: 20\n\nSTR: +5 STA: +5 INT: +5 WIS: +5 AGI: +5 DEX: +5 CHA: +5 HP: +5 MANA: +20 END: +20\n\nSize: TINY WT: 0.1\n\nClass: WAR\n\nRace: ALL')
+  const empty = sumGear([{ tier: 11, block: ring }])
+  const filled = sumGear([{ tier: 11, block: ring, amplified: true }])
+  assert.deepEqual([empty.ac, filled.ac], [42, 46])
+  const val = (t: typeof empty, label: string): number | undefined => t.stats.find((s) => s.label === label)?.total
+  assert.deepEqual(['HP', 'Mana', 'Strength'].map((l) => [val(empty, l), val(filled, l)]), [[16, 17], [42, 46], [16, 17]])
+  assert.deepEqual([empty, filled].map((t) => t.saves.find((s) => s.label === 'SV Void')?.total), [11, 13])
+  // A +10 with the flag set reads as a +10: the slot does not exist below +11.
+  assert.equal(sumGear([{ tier: 10, block: ring, amplified: true }]).ac, sumGear([{ tier: 10, block: ring }]).ac)
 })

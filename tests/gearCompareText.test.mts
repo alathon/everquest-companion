@@ -19,6 +19,7 @@ import {
   baseStats,
   compareDirection,
   compareStats,
+  hostText,
   swapSections
 } from '../src/renderer/src/features/gear/gearCompare'
 
@@ -84,6 +85,10 @@ test('the card compares BASE TO BASE, and a merged worn copy is stated in the fr
   const host = { key: worn.key, name: worn.name, tier: 4 }
   const [section] = swapSections({ AC: 5, DEX: 8 }, host, worn)
   assert.equal(section.label, 'base vs base - you wear it merged to +4')
+  // A worn +11 with an exaltation in its Amplification slot (the dump's -Slot11) says so in the frame and the name.
+  const amplified = { key: worn.key, name: worn.name, tier: 11, amplified: true as const }
+  assert.equal(swapSections({ AC: 5 }, amplified, worn)[0].label, 'base vs base - you wear it merged to +11, amplified')
+  assert.equal(hostText(amplified), 'Shiverback-Hide Boots +11 (amplified)')
   assert.deepEqual(section.changes.map(arrowText), ['AC 6→5', 'STR 5→-', 'STA 9→-', 'AGI 9→-', 'DEX -→8'])
   // A base worn copy states no frame - there is only one reading and nothing to flag.
   const [plain] = swapSections({ AC: 5 }, { key: worn.key, name: worn.name }, worn)

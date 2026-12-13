@@ -41,6 +41,7 @@ import {
 import type { EquipLocationToken } from '../outputs/inventory'
 import { ANY_CELLS, cellsForSlot, type EquipSlot, type PlanSlotId } from './types'
 import type { WornFocus } from '../wornFocus'
+import { ITEM_STATS_KNOWN_MAX_TIER } from '../itemStats'
 
 /**
  * The table. Keys are every member of `EQUIP_LOCATIONS`; a `null` value is a token that names no
@@ -79,6 +80,8 @@ export interface InventoryHost {
   name: string
   /** the ` +N` merge tier the dump stated; absent means the name carried none, NOT tier 0 */
   tier?: number
+  /** a +11 whose Amplification slot holds an exaltation (`amplificationOf`): it reads amplified (itemUpgrade.ts "+11") */
+  amplified?: true
 }
 
 /**
@@ -198,9 +201,21 @@ export const SOCKET_TYPE_OF_INDEX: Readonly<Record<number, 'Focus' | 'Click' | '
  * to +11 three minutes before the export, by the log); no item below +11 has a `-Slot11` row (the other
  * twenty are bag contents). The client names the kind `Amplification Exaltation` (dbstr_us.txt 24^16).
  * Kept apart from SOCKET_TYPE_OF_INDEX, which names the four TRANSFERABLE sockets every reader of it
- * plans with: what an amplification adds is not known (MEASURED.md), so nothing counts or moves it.
+ * plans with: nothing moves an amplification, and what it adds is counted only as the item reading amplified
+ * (`InventoryHost.amplified`, itemUpgrade.ts "THE AMPLIFIED +11").
  */
 export const AMPLIFICATION_SOCKET_INDEX = 11
+
+/**
+ * A dump row's +11 Amplification child: its exaltation's base name, null when the slot is `Empty`, undefined when
+ * the row has none (or its 11th child is no exaltation: a bag's contents). Read by the Character tab's chip
+ * (characterSheet.ts) and, since 2026-12-12, by what counts a worn item amplified (`equippedHosts`, `wornOf`).
+ */
+export function amplificationOf(entry: InventoryEntry): string | null | undefined {
+  const child = entry.children.find((c) => c.path[c.path.length - 1] === AMPLIFICATION_SOCKET_INDEX)
+  if (child === undefined || (!child.empty && !child.parsedName.exaltation)) return undefined
+  return child.empty ? null : child.parsedName.base
+}
 
 /** An item whose focus effect is IN FORCE: worn on the body, or socketed in a focus slot. */
 export interface FocusBearer {
@@ -251,6 +266,7 @@ export function equippedHosts(dump: InventoryDump): InventoryHost[] {
     const parsed = parseItemName(entry.name)
     const host: InventoryHost = { slot: cell, name: parsed.base }
     if (parsed.tier !== undefined) host.tier = parsed.tier
+    if ((parsed.tier ?? 0) > ITEM_STATS_KNOWN_MAX_TIER && typeof amplificationOf(entry) === 'string') host.amplified = true
     out.push(host)
   }
   return out
