@@ -1,0 +1,113 @@
+# Review queue, 2026-12-13
+
+Decisions waiting on the owner after the 2026-12-12/13 night session: four research reports
+(DPS accuracy, resist labels, EQLogParser comparison, Best in slot layout) and the questions
+left open. Each item says what was found, what is proposed, and what answer is needed. Evidence
+scripts named here lived in the session's scratch folder and may be gone; the numbers are kept
+here.
+
+## 1. DPS meter: match EQLogParser's time rules? (answer: yes / no per letter)
+
+Damage counting is right: an independent parser matched our meter line for line on 47,021 of
+the owner's damage lines (Dec 11 and Dec 12, 248 fights, every melee suffix, spells, procs,
+damage shields, DoT ticks, pets, group mates' pets). The drift is in the time divided by.
+
+| | Change | Why | Size |
+|---|---|---|---|
+| A | "You + pet" rate = combined damage / combined clock, not your rate + pet rate | Rates on different clocks are added (`petRows.ts:153`, `combatPetGroups.ts:107-111,156`) | Gorenaire Dec 11: shown 457, true at most 303 (+58%); about +2% over a night |
+| B | Gaps over 6 s with none of your actions do not count as fight time | A fight stays open through quiet stretches, even when only a DoT ticks on you (`lifecycle.rs:171-203`, `ownclock.rs:25-46`) | Ireblind Imp fight 6.6% low; some fights 24-45% low |
+| C | Fight time + 1 s (EQLogParser `TimeRange.cs:254`) | Last-minus-first counts n hits over n-1 gaps | +17% on 6 s fights, about +3% typical |
+| D | Two small bugs: a miss on the next same-named mob counted in the previous fight's clock; a stranger's pet missing from Everyone | | one fight 12.5% low; Everyone 1.3% short once |
+
+The "You + pet" adding was a deliberate choice (BRANCH_NOTES, `requirements/meter-dps-clock.md`
+2026-11-23), so it needs the owner's word to change. Over a whole night our number is within
+0.2-2.3% of EQLogParser because B and C partly cancel. Option: show several columns side by side
+(own-clock DPS, raid-time DPS, rolling 6 s DPS) instead of picking one.
+
+## 2. Resist labels: faster and clearer? (answer: yes / no per letter)
+
+There is no "N failed casts" threshold: a Bayesian fit runs from cast 1 (`resistFit.ts`,
+`resistFormula.ts`, `resistModel.ts`). It feels slow because:
+
+- casts are dropped: a spell that never landed anywhere has its resists ignored; a cast with no
+  known mob or caster level is ignored (Lord of Loathing: 19 resists in a row, nothing shown until
+  cast 25);
+- the label flips around the single 60% line (Cleric of Innoruuk: 8 flips in 14 casts);
+- most "resistant" tags come from partial damage and the level gap, not resist messages (29 of
+  40 recent tags on mobs that almost never printed "resisted").
+
+| | Change | Tested on the owner's log |
+|---|---|---|
+| A | Count resists before a spell has landed anywhere; say "level unknown" instead of nothing | |
+| B | Show the count: "likely resistant, 5 of 6 resisted", provisional under about 8 casts | found 6/6 resistant mobs at cast 1, about 8-13% false |
+| C | "Confirmed" once the whole 95% interval is in the band | 0 false up to 8 casts, shows at about 8 |
+| D | Hysteresis: become resistant below 50%, leave above 70% | stops the flapping |
+| E | Damage-only cases labelled "reduced damage" with their own count | |
+
+Optional: a tighter prior (sigma 40) cuts false tags to about 2% but labels later.
+
+## 3. Features from EQLogParser worth building (answer: which)
+
+Our damage line coverage is essentially complete for Legends. Proven parser bugs from the same
+review are being fixed (branch `parse-fixes-1213`): `(Riposte Strikethrough)` counted as a
+riposte (riposte count +60%), possessive-named pets dropped, other players' interrupts and
+fizzles unread, passive heal misparsed, critical Mend dropped, "Double Bow Shot" split.
+
+Features, ranked by value to a Legends player (effort in brackets):
+
+1. Group healing meter: every healer on anyone, by healer or by healed (medium)
+2. Group tanking and a death log for every member (medium)
+3. Fix a wrong pet owner or player/NPC by hand, with a "why" column (small to medium)
+4. Select any fights and combine or compare them (medium)
+5. Timers started by alerts, with a timer-bar overlay (medium to large)
+6. Raw log search with filters, time range, archives and context (medium)
+7. Spell cast counts and a cast timeline per player (medium)
+8. Extra meter columns (raid-time DPS, rolling 6 s DPS, busy seconds) (small)
+9. Hit log per player and hit-size histogram (small to medium)
+10. Mob statistics: estimated HP, average and max melee (small; already computed for the wiki)
+11. Parse-to-chat formatting options (small)
+12. GINA trigger import (medium)
+
+Already ours: own death recap, swing timer, procs, resist profiles, buff timers, chat archive,
+log archive, DPS chart, crit and multi-attack stats, alert sharing, TTS, loot and XP rates,
+tradeskills, meter overlays, group roster edits.
+
+## 4. Best in slot card width (answer: 3 wide columns or about 5)
+
+Cards are now in aligned rows and only the open card's column moves. Card width comes from the
+longest item name so no name wraps: at a 2226 px window that is 3 columns (it was 6). An
+independent check measured that a minimum of about 272 px (or name room for about 85-90% of
+names) gives about 5 columns at 2226 px, with the rare long name wrapping at spaces. The knob is
+the 260 px name cap in `src/renderer/src/features/gear/sheetCardWidth.ts`.
+
+The "cut-off left side" in the owner's screenshots was not a scrolled page: his always-on-top
+DPS overlays cover the left ~450 px of the screen and the snips start right of them. Checks now
+fail if any Best in slot box can scroll sideways, even without a scrollbar.
+
+## 5. Other open questions
+
+1. Kunark raid minis: which named mobs count? Karnor's (Watch Captain Troveg, Enraged Pawbuster,
+   Plague Caller of Sathir, Atrox/Praesidium/Mortiferous Protector), Chardok (Loremaster
+   Piza`tak, Grand Lorekeeper Kino Shai`din, Grand Advisor Zum`uul), Sebilis (Tolapumj, Sebilite
+   protector).
+2. Achievements export as a second source for raid targets ever killed (Overall view only)?
+3. In-game overlays (con card, quest overlay) can still break names mid-word; fix before next
+   release?
+4. Profiles: bring back the dim "-" chip for an unknown loadout slot?
+5. Gear hover: show Best in slot's untrained-weapon warning; keep the two-hander damage bonus in
+   the Both hands row; give the Plan, Exaltations and Void motes hovers the Both hands row?
+6. Damage meter: one pet per summon spell (needs its own summon tracking; deferred).
+7. Quest data after the 2026-12-12 evening delta: check the re-stamped Necromancer Epic override;
+   rewrite the stale Bard Epic override; restore Warrior Pike's "Geozite Tool Quest" prereq?
+8. PRs #31 and #28: retarget to `pr-31-review` / `pr-28-review` so GitHub shows them merged
+   (blocked by the permission check on 2026-12-12), then thank the contributor.
+9. Kunark penalties: a game window of a Kunark item whose minus stat grew (the measured Censer
+   and Tunic shrank).
+10. Mask of War Quest (giver in Kael Drakkel) now out of era: right?
+11. Gear table at 1280 px: stat columns sit behind a sideways scroll; size Gear columns to typical
+    text, hide Own/Level by default, or tighter padding?
+12. Pet two-handers: the wiki's pet formula (ratio x 28 one-hand, x 42.5 two-hand) makes Bo Staff
+    beat Rod of Annihilation for a pet; a side-by-side melee test in game would confirm it.
+13. Older: Max melee aiming for a haste number; looted items hiding when their expansion is
+    unticked; Clear filters re-ticking the Era chip; can Juggernaut's Trinket be upgraded; /loc
+    of the Chardok royal raid door and the VP wall.
