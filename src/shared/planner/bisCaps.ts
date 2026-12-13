@@ -183,7 +183,7 @@ export function countedBeside(term: Pick<TierTerm, 'chip' | 'value'>, attrs: Cap
 export function pastCapPoints(c: CapCandidate, points: number, sums: Pick<LoadoutRest, 'totals' | 'attrs'>, rules: CapRules): number {
   let out = points
   /** What a chip's points still count: its `over` rate past its cap, else all of them. */
-  const left = (chip: string): number => {
+  const left = (chip: TierChip): number => {
     const cap = rules.caps.get(chip)
     return cap !== undefined && (sums.totals.get(chip) ?? 0) > cap.value ? cap.over : 1
   }
