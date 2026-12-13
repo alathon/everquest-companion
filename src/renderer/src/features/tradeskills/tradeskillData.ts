@@ -8,6 +8,7 @@
 // No fold lives here: order, filter and the marks are shared/tradeskillBook.ts; the joins are
 // shared/tradeskillHistory.ts, tradeskillMoney.ts and tradeskillGuide.ts.
 
+import { eraLimited, type EraAsk } from '../../../../shared/eraView'
 import { useEffect, useMemo, useState } from 'react'
 import { CRAFTING_MODULE, type CraftingSnap } from '@shared/crafting'
 import { ownershipIndexFrom, type OwnershipIndex } from '@shared/planner/ownership'
@@ -74,14 +75,14 @@ function useTradeskillBook(): TradeskillBookPayload | null {
  * The book as the screens read it, or null while it loads. `eraOnly` is the shared Current era
  * setting: the verdict is `plannerData.eraHides`, the one the Gear tab injects into its filter.
  */
-export function useBookIndex(eraOnly: boolean): BookIndex | null {
+export function useBookIndex(eraOnly: EraAsk): BookIndex | null {
   const book = useTradeskillBook()
   // The player's own log outranks the wiki's era (lib/useMetInLog): rebuild when it meets more.
   const met = useMetVersion()
   return useMemo(() => {
     void met
     if (book === null) return null
-    return indexBook(book, eraOnly ? (recipe) => eraHides(recipe, true) : undefined)
+    return indexBook(book, eraLimited(eraOnly) ? (recipe) => eraHides(recipe, eraOnly) : undefined)
   }, [book, eraOnly, met])
 }
 

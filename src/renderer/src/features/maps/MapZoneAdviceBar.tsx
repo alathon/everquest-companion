@@ -20,11 +20,10 @@
 // already explains - and the view, not this bar, is where the seed comes from.
 
 import type { JSX } from 'react'
-import { Chip, MenuItem, Stack, TextField, Typography } from '@mui/material'
-import { adviceEraLabel, adviceErasPicked, moteGradeCap, toggleAdviceEra, type ZoneGoal } from '@shared/zoneAdvice'
-import type { Era } from '@shared/planner/era'
+import { MenuItem, Stack, TextField, Typography } from '@mui/material'
+import { moteGradeCap, type ZoneGoal } from '@shared/zoneAdvice'
 import { GOALS, GOAL_ORDER } from './zoneAdviceUi'
-import { EraWarning } from '../../components/EraWarning'
+import { EraFilterChip } from '../../components/EraFilterChip'
 
 /** Everything the bar edits, as one object so the view holds one state and the bar one prop. */
 export interface AdviceQuery {
@@ -32,31 +31,23 @@ export interface AdviceQuery {
   level: string
   goal: ZoneGoal
   search: string
-  /** the expansion chips taken off (owner, 2026-12-09); empty = every expansion in play listed */
-  erasOff: readonly Era[]
 }
 
-export const DEFAULT_QUERY: AdviceQuery = { level: '', goal: 'exp', search: '', erasOff: [] }
-
-const TINY = { height: 18, fontSize: 10, '& .MuiChip-label': { px: 0.6 } } as const
+export const DEFAULT_QUERY: AdviceQuery = { level: '', goal: 'exp', search: '' }
 
 export default function MapZoneAdviceBar({
   query,
   onChange,
   count,
-  eraChoices,
   levelCap
 }: {
   query: AdviceQuery
   onChange: (next: AdviceQuery) => void
   /** rows on screen after every filter, for the count at the right */
   count: number
-  /** the expansions in play, one chip each (`adviceEraChoices`) */
-  eraChoices: readonly Era[]
   /** the highest level the picker takes (today's cap) */
   levelCap: number
 }): JSX.Element {
-  const picked = adviceErasPicked(eraChoices, query.erasOff)
   const level = Number.parseInt(query.level, 10)
   return (
     <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', mb: 1 }}>
@@ -100,30 +91,9 @@ export default function MapZoneAdviceBar({
           </MenuItem>
         ))}
       </TextField>
-      {/* One chip per expansion in play (owner, 2026-12-09). Both on: zones of both; one: that one
-          only. The last chip on stays on: an empty list is no choice. A zone with no stated era
-          (New Sebilis Expedition) is listed under every choice. */}
-      {eraChoices.map((era) => {
-        const on = picked.has(era)
-        const last = on && picked.size === 1
-        const name = adviceEraLabel(era)
-        return (
-          <Chip
-            key={era}
-            size="small"
-            label={name}
-            title={last ? `Only ${name} zones are listed. Turn another expansion on first.` : on ? `${name} zones are listed. Click to hide them.` : `${name} zones are hidden. Click to list them.`}
-            data-testid={`zone-advice-era-${era}`}
-            color={on ? 'primary' : 'default'}
-            variant={on ? 'filled' : 'outlined'}
-            onClick={() => {
-              onChange({ ...query, erasOff: toggleAdviceEra(eraChoices, query.erasOff, era) })
-            }}
-            sx={TINY}
-          />
-        )
-      })}
-      <EraWarning />
+      {/* Zones of the expansions ticked; the base game may be unticked here (owner, 2026-12-09: "If only
+          one is toggled on, it will show zones only from that set"). */}
+      <EraFilterChip tab="advice" later={false} />
       {Number.isFinite(level) && level > 0 && query.goal !== 'wish' && (
         <Typography variant="caption" sx={{ color: 'text.disabled' }}>
           {`motes cap at grade ${String(moteGradeCap(level))}`}

@@ -16,6 +16,7 @@
 // shared/tradeskillHistory.ts, the guide's route shared/tradeskillGuide.ts; this file holds the
 // controls and passes their values in.
 
+import { eraKey, type EraAsk } from '@shared/eraView'
 import { type JSX, useCallback, useDeferredValue, useMemo, useState } from 'react'
 import { Box, Button, FormControlLabel, Stack, Switch, Tab, Tabs, Typography } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
@@ -254,7 +255,7 @@ function RecipesTab({ tradeskill, level, ready, facts, memory, setMemory, restor
           pickedId={picked?.id ?? null}
           onPick={onPick}
           anchorLine={pickedLine >= 0 ? pickedLine : ladder.openLine}
-          resetKey={`${query}|${String(hideTrivial)}|${String(eraOnly)}|${filters.key}`}
+          resetKey={`${query}|${String(hideTrivial)}|${eraKey(eraOnly)}|${filters.key}`}
           ready={ready}
           restoreTop={restoreTop}
           parkAs={parkAs}
@@ -269,7 +270,7 @@ function RecipesTab({ tradeskill, level, ready, facts, memory, setMemory, restor
 export interface WorkbenchProps {
   tradeskill: Tradeskill
   index: BookIndex
-  eraOnly: boolean
+  eraOnly: EraAsk
   onHome: () => void
   /** Where the table stood when a link left the tab, after Back; null on every other arrival. */
   restoreTop: number | null

@@ -8,6 +8,14 @@ import itemsJson from '../src/main/data/items.json'
 import type { ItemDbFile } from '../src/main/itemsDb'
 import { buildGearIndex } from '../src/main/planner/gearIndex'
 import { eraHides, eraUnconfirmed, leftOutHere, subjectExpansions } from '../src/renderer/src/features/planner/plannerData'
+import { searchMobsAcrossZones } from '../src/renderer/src/features/maps/crossZone'
+import { mobRows } from '../src/renderer/src/features/maps/mobPins'
+import { zoneBandOf, zoneBands } from '../src/renderer/src/features/maps/zoneBands'
+import { filterGuideData } from '../src/shared/levelingGuideZones'
+import { nearestPorts } from '../src/shared/zoneTravel'
+import { splitDropsByEra } from '../src/renderer/src/features/mobs/dropEra'
+import { MOB_CATALOG, searchMobs } from '../src/renderer/src/features/mobs/mobSearch'
+import { rosterInZone } from '../src/renderer/src/features/mobs/mobZone'
 import { groupNeeds } from '../src/renderer/src/features/planner/plannerFarm'
 import { expansionCounts, setExpansionPrefs } from '../src/shared/eraScope'
 import { eraChoices, eraLimits, eraNames, eraSentence, eraView, hiddenHere, mobExpansions, mobHidden, newestMovable, parseEraOff, questExpansions, toggleEraOff, zoneHiddenHere } from '../src/shared/eraView'
@@ -120,6 +128,44 @@ test("the tab's untick hides what the app-wide untick hides, over every gear row
   // A Classic banner over Kunark drops: the page names its release, as the Loot tab's era chip reads it.
   const only = [...app].filter((k) => !tab.has(k))
   assert.ok(only.length <= 5, only.join(', '))
+})
+
+test('the Mobs tab: the roster and a search leave the release out, and a drop of it folds', () => {
+  assert.ok(rosterInZone('Old Sebilis', MOB_CATALOG).length > 0)
+  assert.equal(rosterInZone('Old Sebilis', MOB_CATALOG, NO_KUNARK).length, 0)
+  assert.ok(rosterInZone('Lower Guk', MOB_CATALOG, NO_KUNARK).length > 0)
+  const keep = (m: Parameters<typeof mobHidden>[0]): boolean => !mobHidden(m, eraView(true, ['kunark']))
+  assert.ok(searchMobs('trakanon').length > 0)
+  assert.equal(searchMobs('trakanon', 0, keep).some((h) => h.entry.name === 'Trakanon'), false)
+  const drop = { item: 'Zz Nobody Drops', eraTag: 'Kunark' }
+  assert.equal(splitDropsByEra([drop]).shown.length, 1)
+  assert.equal(splitDropsByEra([drop], NO_KUNARK).out.length, 1)
+})
+
+test('Maps: a search and the wish counts leave the release out; the map on screen still lists its own mobs', () => {
+  const found = (era = eraView(false)): string[] => searchMobsAcrossZones({ query: 'trakanon', catalog: MOB_CATALOG, here: null, installed: new Set(), era }).map((r) => r.zoneName)
+  assert.ok(found().includes('Old Sebilis'))
+  assert.equal(found(NO_KUNARK).includes('Old Sebilis'), false)
+  const bands = zoneBands(NO_KUNARK)
+  assert.equal(bands.has('Old Sebilis'), false)
+  assert.ok(bands.has('The Ruins of Old Guk'))
+  assert.deepEqual([...bands.keys()].filter((z) => zoneHiddenHere(z, NO_KUNARK)), [], 'a mob in both places counts for the classic one')
+  assert.ok(mobRows('Old Sebilis', MOB_CATALOG, new Set(), NO_KUNARK).length > 0)
+  assert.notEqual(zoneBandOf('Old Sebilis', NO_KUNARK), null)
+})
+
+test('Maps: no port lands in a zone of the release, and no walk goes through one', () => {
+  const ports = [{ zone: 'sebilis', spell: 'Sebilis Gate', via: 'druid', level: 40 }] as unknown as Parameters<typeof nearestPorts>[1]
+  const graph = new Map()
+  assert.equal(nearestPorts(graph, ports, 'sebilis').length, 1)
+  assert.equal(nearestPorts(graph, ports, 'sebilis', { eraOnly: NO_KUNARK }).length, 0)
+  assert.equal(nearestPorts(graph, ports, 'sebilis', { eraOnly: eraView(true, ['kunark']) }).length, 0)
+})
+
+test('Leveling > Guide: every version of a zone of the release goes', () => {
+  const data = { levels: [['Old Sebilis 2 (Enhanced)', 50, 'S', 1, 1], ['Lower Guk', 30, 'S', 1, 1]], gold: [], motes: [], dc: [] } as unknown as Parameters<typeof filterGuideData>[0]
+  const rows = filterGuideData(data, { hidden: [], wishOnly: false, wishes: new Map(), merge: false, era: NO_KUNARK }).levels
+  assert.deepEqual(rows.map((r) => r[0]), ['Lower Guk'])
 })
 
 test('what the log looted stays, and a recommender still asks for a positive in era', () => {

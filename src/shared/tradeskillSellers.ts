@@ -17,6 +17,7 @@
 // what the route spends (a zone line 1, a port `PORT_COST`); a seller the route cannot reach, or whose
 // zone the map does not place, comes after, in the wiki's order. With no zone known, the wiki's order.
 
+import { eraLimited, eraViewOf, zoneHiddenHere, type EraAsk } from './eraView'
 import { mobOutOfEra } from './mobEra'
 import { wasMet } from './metInLog'
 import type { MobEntry } from './mobTypes'
@@ -40,9 +41,10 @@ export function sellerOutOfEra(row: ItemSoldBy, mob: SellerMob | null): boolean 
 }
 
 /** The era setting over a material's rows: the ones kept, in page order, and how many it left out. */
-export function inEraSellers(rows: readonly ItemSoldBy[], eraOnly: boolean, mobOf: (row: ItemSoldBy) => SellerMob | null): { kept: ItemSoldBy[]; outOfEra: number } {
-  if (!eraOnly) return { kept: [...rows], outOfEra: 0 }
-  const kept = rows.filter((row) => !sellerOutOfEra(row, mobOf(row)))
+export function inEraSellers(rows: readonly ItemSoldBy[], eraOnly: EraAsk, mobOf: (row: ItemSoldBy) => SellerMob | null): { kept: ItemSoldBy[]; outOfEra: number } {
+  const view = eraViewOf(eraOnly)
+  if (!eraLimited(view)) return { kept: [...rows], outOfEra: 0 }
+  const kept = rows.filter((row) => !(row.zone !== undefined && zoneHiddenHere(row.zone, view)) && (view.later || !sellerOutOfEra(row, mobOf(row))))
   return { kept, outOfEra: rows.length - kept.length }
 }
 

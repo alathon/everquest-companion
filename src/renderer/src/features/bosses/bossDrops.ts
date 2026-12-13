@@ -12,6 +12,7 @@
 import { useSyncExternalStore } from 'react'
 import type { MobDrop } from '@shared/types'
 import { splitDropsByEra } from '../mobs/dropEra'
+import type { EraAsk } from '../../../../shared/eraView'
 
 /** page → the era-annotated drops, or null when the lookup gave nothing usable for that page */
 const DROPS = new Map<string, MobDrop[] | null>()
@@ -64,8 +65,8 @@ export interface ShownDrops {
 export const landedDrops = (page: string | undefined): readonly MobDrop[] | null | undefined => (page === undefined ? undefined : DROPS.get(page))
 
 /** The landed drops, else the catalog's own list, split by era. */
-export function shownDrops(got: readonly MobDrop[] | null | undefined, catalog: readonly string[]): ShownDrops {
-  const split = splitDropsByEra(got ?? catalog.map((item) => ({ item })))
+export function shownDrops(got: readonly MobDrop[] | null | undefined, catalog: readonly string[], era: EraAsk = true): ShownDrops {
+  const split = splitDropsByEra(got ?? catalog.map((item) => ({ item })), era)
   return { shown: split.shown.map((d) => d.item), out: split.out.map((d) => d.item) }
 }
 

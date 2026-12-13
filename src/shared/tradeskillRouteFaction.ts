@@ -41,6 +41,7 @@
 // The era setting: the caller builds the join over `inEraQuests(quests)` when it is on, and the
 // recipes are the book index's, which already leaves out what the setting hides.
 
+import { eraLimited, type EraAsk } from './eraView'
 import { FAIL_CHANCE_UNKNOWN } from './tradeskillChance'
 import { questOutOfEra } from './questEra'
 import { factionHitName, questFactionKey, type FactionItemRecord, type ItemFactionQuest, type QuestFactionIndex } from './questFactions'
@@ -83,7 +84,7 @@ export interface FactionAsk {
   /** "Only use materials I have": only recipes the held materials cover a combine of. */
   heldOnly?: boolean
   /** The Current era setting, for the words alone: the join and the recipes already follow it. */
-  eraOnly?: boolean
+  eraOnly?: EraAsk
 }
 
 /**
@@ -516,7 +517,7 @@ function othersText(facts: FactionFacts): string {
 }
 
 function noFactionText(facts: FactionFacts, ask: FactionAsk): string {
-  const era = ask.eraOnly === true ? ' in the current era' : ''
+  const era = ask.eraOnly !== undefined && eraLimited(ask.eraOnly) ? ' in the current era' : ''
   return `No ${ask.tradeskill} recipe makes an item that a quest takes for a faction raise${era}, on the wiki's quest pages.${othersText(facts)}`
 }
 

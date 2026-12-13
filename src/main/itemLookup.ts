@@ -51,7 +51,8 @@ import type { HeldCounts, ItemKnowledge, ItemQuestUse, PoskyData, QuestData } fr
 import { questKey } from '../shared/poskyKey'
 import { markCatalogUses } from '../shared/questCatalogUses'
 import { boughtIngredientKeys, marksOf, type ItemMarks } from '../shared/itemKnowledge'
-import { itemEra, type ItemEra, type ItemEraSource } from '../shared/itemEra'
+import { itemEra, itemExpansions, type ItemEra, type ItemEraSource } from '../shared/itemEra'
+import type { ExpansionId } from '../shared/expansions'
 import { sourceItemKey } from '../shared/itemSources'
 import { committedSources } from './committedItemSources'
 import { penaltiesGrowFor } from './itemLaunchClass'
@@ -223,19 +224,19 @@ export function itemMarks(names: readonly string[]): Record<string, ItemMarks> {
     const fromDb = dbKnowledge(key, normalizeItemName(name))
     if (!fromDb) continue
     const marks = marksOf(mergeLocal(fromDb, localKnowledge(name)))
-    const era = eraOfRecord(name, fromDb)
-    out[name] = { ...marks, ...(boughtKeys().has(key) ? { bought: true as const } : {}), ...(era === undefined ? {} : { eras: era.eras }) }
+    const { era, releases } = eraOfRecord(name, fromDb)
+    out[name] = { ...marks, ...(boughtKeys().has(key) ? { bought: true as const } : {}), ...(era === undefined ? {} : { eras: era.eras }), ...(releases.length === 0 ? {} : { releases: [...releases] }) }
   }
   return out
 }
 
 /** The item's expansions (shared/itemEra.ts): its page banner, else the catalog's droppers and the page's own drop list. */
-function eraOfRecord(name: string, k: Omit<ItemKnowledge, 'cached'>): ItemEra | undefined {
+function eraOfRecord(name: string, k: Omit<ItemKnowledge, 'cached'>): { era: ItemEra | undefined; releases: readonly ExpansionId[] } {
   const catalog = committedSources()
   const keys = new Set([sourceItemKey(name), ...(k.page === undefined ? [] : [sourceItemKey(k.page)])])
   const sources: ItemEraSource[] = [...keys].flatMap((key) => catalog.get(key) ?? []).map((s) => ({ zones: s.zones, ...(s.eraTag === undefined ? {} : { eraTag: s.eraTag }) }))
   for (const d of k.dropsFrom ?? []) sources.push({ zones: d.zone === undefined ? [] : [d.zone] })
-  return itemEra(k.eraTag, sources)
+  return { era: itemEra(k.eraTag, sources), releases: itemExpansions(k.eraTag, sources) }
 }
 
 let BOUGHT_KEYS: Set<string> | null = null

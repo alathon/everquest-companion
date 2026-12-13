@@ -8,14 +8,14 @@
 //
 // EVERYTHING IS BAKED AT DEV TIME (shared/zoneLevelTable.ts, scripts/gen-zone-level-table.mts): this
 // file picks the level, the goal and the expansions, joins the player's wish list (the one live input),
-// and asks `rankLevelTable` for the order. The expansion chips and the era rules are zoneAdvice.ts's
+// and asks `rankLevelTable` for the order. The Era chip's choice and the era rules are zoneAdvice.ts's
 // (`zoneHuntable`), the same refusals the old table made.
 
 import { useMemo, useState, type JSX } from 'react'
 import { Box, Button, Paper, Stack, Typography } from '@mui/material'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import MenuBookIcon from '@mui/icons-material/MenuBook'
-import { adviceEraChoices, adviceErasPicked, zoneHuntable } from '@shared/zoneAdvice'
+import { zoneHuntable } from '@shared/zoneAdvice'
 import { levelCapNow } from '@shared/eraScope'
 import { metVersion } from '@shared/metInLog'
 import { LEFT_OUT_WORDS, ZONE_LEVEL_TABLE, rankLevelTable, type LeftOutReason } from '@shared/zoneLevelTable'
@@ -26,7 +26,7 @@ import { useStatedLevel } from '../leveling/useStatedLevel'
 import { useWishlist } from '../wishlist/useWishlist'
 import MapZoneAdviceBar, { DEFAULT_QUERY, type AdviceQuery } from './MapZoneAdviceBar'
 import MapZoneLevelTable, { DOT_STYLE, Dot } from './MapZoneLevelTable'
-import { saveAdviceErasOff, useAdviceErasOff } from './useMapData'
+import { useEraView } from '../../lib/useEraFilter'
 import { wishedByZone } from './zoneBands'
 
 /** What an empty table means depends on which goal it is. */
@@ -87,13 +87,12 @@ function GuideButton({ onOpen }: { onOpen: () => void }): JSX.Element {
 
 export default function MapZoneAdvice({ onPick, onOpenGuide }: { onPick?: (zone: string) => void; onOpenGuide: () => void }): JSX.Element {
   const [stored, setQueryState] = useState<AdviceQuery>(DEFAULT_QUERY)
-  const erasOff = useAdviceErasOff()
+  const era = useEraView('advice', false)
   // The level starts as yours (owner, 2026-09-14) and becomes the typed one once a number is typed.
   const [typed, setTyped] = useState(false)
   const stated = useStatedLevel(useModule<ProgressionSnap>('progression') ?? EMPTY_PROGRESSION).level
-  const query: AdviceQuery = { ...(typed || stated === null ? stored : { ...stored, level: String(stated) }), erasOff }
+  const query: AdviceQuery = typed || stated === null ? stored : { ...stored, level: String(stated) }
   const setQuery = (next: AdviceQuery): void => {
-    if (next.erasOff !== query.erasOff) saveAdviceErasOff(next.erasOff)
     if (next.level !== query.level) setTyped(true)
     setQueryState(next)
   }
@@ -103,26 +102,23 @@ export default function MapZoneAdvice({ onPick, onOpenGuide }: { onPick?: (zone:
 
   const wishlist = useWishlist().list
   const met = metVersion()
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- `met` keys what is in play
-  const eraChoices = useMemo(() => adviceEraChoices(), [met])
-  const eras = useMemo(() => adviceErasPicked(eraChoices, query.erasOff), [eraChoices, query.erasOff])
   const wished = useMemo(
-    () => wishedByZone(new Set(wishlist.entries.map((e) => e.itemKey)), true, undefined, true),
+    () => wishedByZone(new Set(wishlist.entries.map((e) => e.itemKey)), era, undefined, true),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `met` keys the era verdicts the walk reads
-    [wishlist.entries, met]
+    [wishlist.entries, era, met]
   )
   const result = useMemo(() => {
     if (!Number.isFinite(level) || level <= 0) return { rows: [], leftOut: new Map<LeftOutReason, string[]>() }
-    return rankLevelTable(ZONE_LEVEL_TABLE, level, query.goal, { huntable: (z) => zoneHuntable(z, level, true, eras), wished, search: query.search })
+    return rankLevelTable(ZONE_LEVEL_TABLE, level, query.goal, { huntable: (z) => zoneHuntable(z, level, era), wished, search: query.search })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `met` keys the era rules zoneHuntable reads
-  }, [level, query.goal, query.search, eras, wished, met])
+  }, [level, query.goal, query.search, era, wished, met])
 
   const leftOut = [...result.leftOut].filter(([why]) => !(query.goal === 'wish' && why === 'noWish'))
   const leftN = leftOut.reduce((a, [, z]) => a + z.length, 0)
   return (
     <Paper variant="outlined" data-testid="zone-advice" sx={{ p: 1, display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0 }}>
       <GuideButton onOpen={onOpenGuide} />
-      <MapZoneAdviceBar query={query} onChange={setQuery} count={result.rows.length} eraChoices={eraChoices} levelCap={levelCapNow()} />
+      <MapZoneAdviceBar query={query} onChange={setQuery} count={result.rows.length} levelCap={levelCapNow()} />
       <Key />
       {result.rows.length === 0 ? (
         <Typography variant="body2" data-testid="zone-advice-empty" sx={{ color: 'text.disabled', p: 2 }}>

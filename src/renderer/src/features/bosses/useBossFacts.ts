@@ -8,6 +8,7 @@ import { hasWish } from '@shared/planner/wishlist'
 import type { ClassAbbr } from '@shared/classCombo'
 import { getBossData } from '../../data'
 import { sourceItemKey } from '../../lib/itemSources'
+import { useEraView } from '../../lib/useEraFilter'
 import { useMetVersion } from '../../lib/useMetInLog'
 import { useVoidlingSpots } from '../maps/useVoidlings'
 import { useCurrentClasses } from '../profiles/ClassComboData'
@@ -37,14 +38,15 @@ export function useBossReadings(): BossReadings {
   const spots = useVoidlingSpots()
   const met = useMetVersion()
   const landed = useDropsLanded()
+  const era = useEraView('bosses', false)
   const [kepts] = useState<ReadingSlots>(() => new Map())
   useEffect(() => {
     if (raid) for (const target of ROSTER) askDrops(raid.of(target).page)
   }, [raid])
   return useMemo(() => {
     void landed // a landed lookup is read by `landedDrops`
-    return readBosses(ROSTER, { raid, mine, isWished, spots, met }, kepts)
-  }, [raid, mine, isWished, spots, met, landed, kepts])
+    return readBosses(ROSTER, { raid, mine, isWished, spots, met, era }, kepts)
+  }, [raid, mine, isWished, spots, met, era, landed, kepts])
 }
 
 export const BossReadingsContext = createContext<BossReadings>(new Map())

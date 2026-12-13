@@ -11,6 +11,7 @@
 //   price and there is no total: the list names what has none.
 // - The copied text is plain text, one material per line.
 
+import type { EraAsk } from './eraView'
 import type { ItemSource } from './itemSources'
 import { materialDrops, type BookRecipe, type BookSpell, type MaterialDrops } from './tradeskillBook'
 import { locatedSource, type GuideSource } from './tradeskillGuide'
@@ -22,7 +23,7 @@ export interface ShoppingFacts extends MaterialFacts {
   /** A material's drop sources, by its key: the Loot page's own join, handed in by the screen. */
   drops: (key: string) => readonly ItemSource[]
   /** The Current era setting: out-of-era mobs are left out of a material's drops and counted. */
-  eraOnly: boolean
+  eraOnly: EraAsk
 }
 
 /** Where a material comes from, as the strongest fact the data has for it. */

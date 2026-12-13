@@ -5,6 +5,7 @@
 // definition, imported by both, so the strip and the feed can never disagree about what
 // counts as notable.
 
+import type { ExpansionId } from './expansions'
 import type { ItemCraftRecipe, ItemKnowledge, ItemRecipeUse, ItemSoldBy } from './types'
 import { tradeskillOf, type Tradeskill } from './tradeskills'
 import type { Era } from './planner/era'
@@ -47,6 +48,8 @@ export interface ItemMarks {
   bought?: true
   /** The expansions it belongs to (`shared/itemEra.ts`), release order; absent when nothing names one (the Loot tab's era filter). */
   eras?: Era[]
+  /** The releases it belongs to, side content too (`shared/itemEra.ts itemExpansions`); absent when nothing names one (the Loot tab's Era chip). */
+  releases?: ExpansionId[]
 }
 
 const NO_TRADE = new Set(['no drop', 'no trade', 'nodrop'])

@@ -32,10 +32,12 @@
 
 import { Suspense, useState, type JSX, type ReactNode } from 'react'
 import { lazyView } from '../../lazyTab'
-import { Box, Button, CircularProgress, Tab, Tabs } from '@mui/material'
+import { Box, Button, CircularProgress, Stack, Tab, Tabs } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { useBackTarget } from '../../appBack'
 import { useRestored, useViewPart } from '../../lib/useViewHistory'
+import { EraFilterChip } from '../../components/EraFilterChip'
+import { saveTravelEra, useTravelEra } from './useMapData'
 import MapZoneAdvice from './MapZoneAdvice'
 import { setLevelingSection } from '../leveling/levelingSection'
 import MapVoidlings from './MapVoidlings'
@@ -70,6 +72,13 @@ function firstView(back: Partial<Parked> | undefined): Parked {
   return tab === undefined ? { tab: asked, fromWorld: false } : { tab, fromWorld: back?.fromWorld === true }
 }
 
+/** The Era chip for the world, zone and voidling views; Where to level has its own, with its own choice (owner, 2026-12-09). */
+function MapsEraChip({ tab }: { tab: MapsTab }): JSX.Element | null {
+  const eraOnly = useTravelEra()
+  if (tab === 'advice') return null
+  return <EraFilterChip tab="maps" later={!eraOnly} onLater={(later) => saveTravelEra(!later)} />
+}
+
 export default function MapsTabs({ onPick, onOpenLeveling, onOpenStep, onOpenLoot, children }: MapsTabsProps): JSX.Element {
   const back = useRestored<Parked>('maps', 'view')
   const [first] = useState(() => firstView(back))
@@ -92,6 +101,7 @@ export default function MapsTabs({ onPick, onOpenLeveling, onOpenStep, onOpenLoo
   }
   return (
     <>
+      <Stack direction="row" spacing={1} sx={{ alignItems: 'center', minWidth: 0 }}>
       <Tabs
         value={tab}
         onChange={(_e, v: MapsTab) => {
@@ -105,6 +115,8 @@ export default function MapsTabs({ onPick, onOpenLeveling, onOpenStep, onOpenLoo
         <Tab value="advice" label="Where to level" data-testid="maps-tab-advice" />
         <Tab value="voidlings" label="Voidlings" data-testid="maps-tab-voidlings" />
       </Tabs>
+      <MapsEraChip tab={tab} />
+      </Stack>
       {tab === 'advice' && (
         <MapZoneAdvice
           onOpenGuide={() => {

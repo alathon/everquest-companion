@@ -6,6 +6,7 @@ import { useMemo, useState, type JSX } from 'react'
 import { Autocomplete, Box, Button, Checkbox, Chip, FormControlLabel, Stack, TextField, Typography } from '@mui/material'
 import type { GuidePrefs } from '@shared/levelingGuide'
 import { resolveZoneText, zoneSuggestions } from '@shared/levelingGuideZones'
+import { EraFilterChip } from '../../../components/EraFilterChip'
 
 interface Props {
   /** every printed and base name in the source's rows, hidden ones included */
@@ -67,6 +68,7 @@ export default function GuideZoneBar(props: Props): JSX.Element {
     <Stack spacing={1}>
       <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
         <HideBox {...props} />
+        <EraFilterChip tab="leveling" later={false} />
         <FormControlLabel
           control={
             <Checkbox

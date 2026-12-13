@@ -2,7 +2,8 @@ import { useDeferredValue, useEffect, useMemo } from 'react'
 import type { LootEvent } from '@shared/types'
 import { epicOwnersOf } from '../../../../shared/quests/questEpicKeep'
 import { useEpicOwners } from '../quests/questEpicKeepData'
-import { eraRowFilter, type EraFilter } from '../../../../shared/itemEra'
+import { releaseRowFilter } from '../../../../shared/itemEra'
+import type { EraView } from '../../../../shared/eraView'
 import { fetchItemMarks, useItemMarksReader } from '../../lib/itemMarks'
 import { matchWords, searchWords, type NameMatch, type TermSearch } from '@shared/searchTerms'
 import { itemCountKey } from '../../lib/itemName'
@@ -22,9 +23,9 @@ export interface LootRowsInput {
   questOnly: boolean
   /** Only items an epic takes: the whole epic list (`useEpicOwners`), nothing until the quest data loads. */
   epicOnly: boolean
-  /** The era filter (shared/itemEra.ts), read off the item marks it asks for every listed name while
-   *  it is on; a name whose marks have not landed yet, or that names no era, is left out. */
-  era: EraFilter
+  /** The tab's Era chip (shared/itemEra.ts `releaseRowFilter`), read off the item marks it asks for every
+   *  listed name while it limits; a name whose marks have not landed yet is left out. */
+  era: EraView
   showInventoryOnly: boolean
   /** Inventory exports cannot prove where an item dropped. */
   zoneRestricted: boolean
@@ -117,13 +118,13 @@ export function useLootRows({
   const isEpicItem = useMemo(() => (item: string): boolean => epicOwnersOf(epicOwners, item).length > 0, [epicOwners])
   const readMarks = useItemMarksReader()
   const eraNames = useMemo(
-    () => (era === 'all' ? [] : [...new Set([...keyed.map((e) => e.item), ...invOnlySource.map((r) => r.name)])]),
+    () => (era.off.size === 0 ? [] : [...new Set([...keyed.map((e) => e.item), ...invOnlySource.map((r) => r.name)])]),
     [era, keyed, invOnlySource]
   )
   useEffect(() => {
     if (eraNames.length > 0) void fetchItemMarks(eraNames)
   }, [eraNames])
-  const inEra = useMemo(() => eraRowFilter(era, (item) => readMarks(item)?.eras), [era, readMarks])
+  const inEra = useMemo(() => releaseRowFilter(era, (item) => { const m = readMarks(item); return m === undefined ? undefined : (m.releases ?? []) }), [era, readMarks])
   const events = kept(eventsSlot, [keyed, searchKey, questOnly, epicOnly, epicOwners, inEra], () =>
     filterLootEvents({ keyed, questOnly, match, epicOnly, isEpicItem, inEra })
   )

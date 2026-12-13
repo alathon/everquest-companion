@@ -3,18 +3,19 @@
 // `components/EraFilterChip.tsx`. Both read this one store, so a tab's filter and its chip never differ.
 
 import { useCallback, useMemo } from 'react'
-import { eraView, parseEraOff, toggleEraOff, type EraView } from '@shared/eraView'
+import { eraView, parseEraOff, toggleEraOff, type EraView } from '../../../shared/eraView'
 import type { ExpansionId } from '@shared/expansions'
 import { useRawPref } from '../features/combat/useCombatPrefs'
 import { useMetVersion } from './useMetInLog'
 
 /** Each tab's own choice (a storage key: never renamed). */
-export type EraTab = 'gear' | 'bis' | 'plan' | 'planner' | 'wishlist' | 'pets' | 'mobs' | 'bosses' | 'maps' | 'advice' | 'leveling' | 'loot' | 'quests' | 'tradeskills' | 'collections'
+export type EraTab = 'gear' | 'bis' | 'plan' | 'planner' | 'wishlist' | 'pets' | 'mobs' | 'bosses' | 'maps' | 'advice' | 'leveling' | 'loot' | 'quests' | 'tradeskills' | 'slayer'
 
-const offKey = (tab: EraTab): string => `eq.era.off.${tab}`
+/** Where to level keeps the key its own expansion chips stored under (owner, 2026-12-09). */
+const offKey = (tab: EraTab): string => (tab === 'advice' ? 'eq.maps.adviceErasOff' : `eq.era.off.${tab}`)
 
 /** The tabs that can list Kunark alone, as their own era controls could before the chip. */
-const BASE_TABS: ReadonlySet<EraTab> = new Set<EraTab>(['advice', 'loot'])
+const BASE_TABS: ReadonlySet<EraTab> = new Set<EraTab>(['advice', 'maps', 'loot'])
 
 export const eraBaseMoves = (tab: EraTab): boolean => BASE_TABS.has(tab)
 

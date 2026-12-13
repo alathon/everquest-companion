@@ -59,7 +59,7 @@ import { mapFloorBands } from './floorSlice'
 import { useMapViewport } from './useMapViewport'
 import MapToolbar from './MapToolbar'
 import { zoneLabel } from './zoneOptions'
-import { loadPackPrefs, savePackPrefs, useMapData, useMapPacks } from './useMapData'
+import { loadPackPrefs, savePackPrefs, useMapData, useMapPacks, useOfferedZones } from './useMapData'
 import { useLocMarker } from './useLocMarker'
 import MapTravelCard from './MapTravelCard'
 import MapsTabs from './MapsTabs'
@@ -399,6 +399,7 @@ function MapTab({
   }, [])
 
   const { packs, zones, ready } = useMapPacks()
+  const offered = useOfferedZones(zones, zone)
   const { data, error, loading } = useMapData(zone, prefs)
 
   // Does the chrome that describes a map hold its space? See `mapPossible` above (JOS-205).
@@ -446,7 +447,7 @@ function MapTab({
         {/* ALWAYS RENDERED, because the Zone selector inside it is how you leave the map you are
             on. Everything else in the bar is gated on `hasMap`. */}
         <ToolbarMemo
-          zones={zones}
+          zones={offered}
           zone={zone}
           onPick={pick}
           mode={mode}

@@ -33,7 +33,7 @@ import { QuestNodeBody, type QuestNodePanelCtx } from './QuestNodePanel'
 import { QuestRecipeDoor } from './QuestRecipeDoor'
 import { QuestWikiGuide } from './QuestWikiGuide'
 import { QuestFactionName } from './QuestFactCards'
-import { useTravelEra } from '../maps/useMapData'
+import { useMapsEra } from '../maps/useMapData'
 import { useQuestStepView } from './questStepContext'
 import { questNpcPin } from './questNpcPin'
 import { zoneBandFor, zoneShortFor, type QuestLinks } from './questPlaces'
@@ -256,7 +256,7 @@ function NpcFactions({ names }: { names: readonly string[] }): JSX.Element {
 
 /** "Show on map": the Zone map on the NPC's own pin where the Maps tab draws one (questNpcPin.ts), else its zone. */
 function NpcMapButton({ name, info, links }: { name: string; info: QuestNpcInfo | undefined; links: QuestLinks }): JSX.Element | null {
-  const eraOnly = useTravelEra()
+  const eraOnly = useMapsEra()
   const zone = info?.zones?.[0]
   const pin = links.onOpenMapAt === undefined ? null : questNpcPin(name, info, eraOnly)
   if (pin === null && (links.onOpenMap === undefined || zoneShortFor(zone) === null)) return null

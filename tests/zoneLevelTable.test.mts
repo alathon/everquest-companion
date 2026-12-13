@@ -22,7 +22,7 @@ import { setEraClock } from '../src/shared/eraScope'
 import { buildLevelTable, levelTableText } from '../scripts/sources/zoneLevelTableGen'
 import { deriveDot, levelSteps, resolveZem } from '../src/shared/zoneLevelTableBuild'
 import { ZONE_LEVEL_TABLE, admitRow, judgeZone, rankLevelTable, rowDetails, zemFactor, zoneAt, type BakedZone, type LevelTable, type TableZone } from '../src/shared/zoneLevelTable'
-import { adviceEraChoices, zoneHuntable } from '../src/shared/zoneAdvice'
+import { zoneHuntable } from '../src/shared/zoneAdvice'
 import type { MobEntry } from '../src/shared/mobTypes'
 
 const MOBS = (JSON.parse(readFileSync(new URL('../src/renderer/src/data/eqlegends/mobs.json', import.meta.url), 'utf8')) as { mobs: MobEntry[] }).mobs
@@ -183,8 +183,7 @@ test('an estimated ZEM lifts a zone at half its bonus; a known one counts in ful
 function appRank(level: number): string[] {
   setEraClock(() => new Date('2026-12-10T12:00:00Z'))
   try {
-    const eras = new Set(adviceEraChoices())
-    return rankLevelTable(ZONE_LEVEL_TABLE, level, 'exp', { huntable: (z) => zoneHuntable(z, level, true, eras) }).rows.map((r) => r.z.zone)
+    return rankLevelTable(ZONE_LEVEL_TABLE, level, 'exp', { huntable: (z) => zoneHuntable(z, level, true) }).rows.map((r) => r.z.zone)
   } finally {
     setEraClock(null)
   }

@@ -17,6 +17,8 @@ import { CopyLoc } from '../../components/CopyLoc'
 import { copyText } from '../../lib/clipboard'
 import { MOB_CATALOG } from '../mobs/mobSearch'
 import { useVoidlingSpots } from './useVoidlings'
+import { useMapsEra } from './useMapData'
+import { listedHere } from '@shared/eraView'
 
 const TINY = { height: 18, fontSize: 10, '& .MuiChip-label': { px: 0.6 } } as const
 
@@ -113,7 +115,9 @@ function ForTheWiki({ spots }: { spots: readonly VoidlingSpot[] }): JSX.Element 
 export default function MapVoidlings({ onPick }: { onPick: (zone: string) => void }): JSX.Element {
   const spots = useVoidlingSpots()
   const sort = useColumnSort(TABLE_SORT_KEYS.mapsVoidlings, SORT)
-  const rows = sortByColumn(spots, sort.sort, value, (s) => s.zone)
+  const era = useMapsEra()
+  // The table for the wiki below keeps every spot.
+  const rows = sortByColumn(listedHere(spots, era), sort.sort, value, (s) => s.zone)
   return (
     <Box sx={{ display: 'grid', gap: 1.5, overflow: 'auto', minHeight: 0 }} data-testid="maps-voidlings">
       <Typography variant="body2" sx={{ color: 'text.secondary' }}>

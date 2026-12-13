@@ -10,6 +10,8 @@ import { useModule } from '../../lib/useModule'
 import { type JSX, useCallback, useDeferredValue, useMemo } from 'react'
 import { Box, Button, Link, Stack, Typography } from '@mui/material'
 import type { ClassAbbr } from '@shared/classCombo'
+import { questsOfReleases } from '@shared/questEra'
+import { useEraView } from '../../lib/useEraFilter'
 import { EMPTY_QUEST_FILTERS, browseQuests, questFacets, questFiltersActive, type QuestBrowseResult, type QuestFilters } from '@shared/quests/questBrowse'
 import { SearchField } from '../../lib/SearchField'
 import { useMetVersion } from '../../lib/useMetInLog'
@@ -136,7 +138,11 @@ export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
   const { filters, onFilters, onLimit } = p
   const met = useMetVersion()
   // `met` moves with the eras in play (a release date, Preferences > Expansions): the list follows.
-  const { quests, details } = p.data
+  // The tab's Era chip leaves out the quests of a release it unticks (an out-of-era quest stays the list's own business).
+  const era = useEraView('quests', false)
+  const all = p.data.quests
+  const quests = useMemo(() => questsOfReleases(all, era), [all, era])
+  const { details } = p.data
   const showWikiDeleted = filters.showWikiDeleted === true
   // Kept across visits (lib/kept.ts): the data is the session's one load, so a revisit with the same
   // eras and toggle takes the last answer instead of rebuilding both indexes (7–27 and 8–19 ms).

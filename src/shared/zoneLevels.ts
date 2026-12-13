@@ -39,7 +39,7 @@
 // or five level 60 nameds among level 30-40s leave the band and stay only as the worst-case extremes. They leave the band, its extremes and `n` only
 // (`mobCountsInBand`); the map's pins and mob list still show them, so a vendor stays findable.
 
-import { mobOutOfEra } from './mobEra'
+import { mobHidden, type EraAsk } from './eraView'
 import type { MobEntry } from './mobTypes'
 
 /** What a zone's documented inhabitants say about it. */
@@ -55,9 +55,9 @@ export interface ZoneLevelBand {
   outliers: number
 }
 
-/** The mob counts on a Maps surface: the era switch is off, or the mob is in era. */
-export function mobCountsInEra(mob: Pick<MobEntry, 'outOfEra' | 'name' | 'page' | 'eraTag'>, eraOnly: boolean): boolean {
-  return !eraOnly || !mobOutOfEra(mob)
+/** The mob counts on a Maps surface under its Era choice (`eraView.mobHidden`). */
+export function mobCountsInEra(mob: Pick<MobEntry, 'outOfEra' | 'name' | 'page' | 'eraTag' | 'zones'>, eraOnly: EraAsk): boolean {
+  return !mobHidden(mob, eraOnly)
 }
 
 /** The catalog's non-combat classes, markup and a trailing `[link]` off (`Parcels Merchant`, `Necromancer GM`, `NPC Non-quest`). */
@@ -70,7 +70,7 @@ export function mobIsTownsfolk(mob: Pick<MobEntry, 'class'>): boolean {
 }
 
 /** The mob counts toward a zone's level band: `mobCountsInEra`, and not a townsperson. */
-export function mobCountsInBand(mob: Pick<MobEntry, 'outOfEra' | 'name' | 'page' | 'eraTag' | 'class'>, eraOnly: boolean): boolean {
+export function mobCountsInBand(mob: Pick<MobEntry, 'outOfEra' | 'name' | 'page' | 'eraTag' | 'class' | 'zones'>, eraOnly: EraAsk): boolean {
   return mobCountsInEra(mob, eraOnly) && !mobIsTownsfolk(mob)
 }
 
