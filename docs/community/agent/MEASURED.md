@@ -1948,3 +1948,36 @@ characters' logs on the PC hold no `Drolvarg Tracker` or `Drolvarg Scoundrel`), 
   and 12-12 the group went from Venril Sathir to the wurms and Nexona and never met the pack (a player in General,
   12-12: "I guess I missed Drolvarg Looters").
 - Not seen yet: whether the pack's makeup changes with group size or tier (one run only).
+
+## EQLogParser review: six parsing fixes (2026-12-13, the owner's logs Aug 12 to Dec 13)
+
+The owner's four archives plus the live log, 12,440,025 lines (`.bak` left out: it predates and
+overlaps the first archive). Counts are parser events before and after branch `parse-fixes-1213`
+(`parity <log>` NDJSON), and the Dec 12 zone stays folded by both builds (`parity --snapshots`,
+165,344 lines). Requirements: `requirements/log-parsing.md`.
+
+- `(Riposte Strikethrough)`: 1,626 lines, 918 on your own hits. 17,713 of 17,738 `You ... (Riposte)` hits follow
+  `... but YOU riposte!` within a second; only 122 of 918 `(Riposte Strikethrough)` hits do. No hit on YOU carries
+  the compound (20,985 mob `(Riposte)` hits on you, none struck through). The defensive sentence can carry its own
+  tag (`... but YOU riposte! (Strikethrough)`). After: the Riposte token is dropped beside Strikethrough. Every
+  fight: ripostes given 26,657 to 25,736, riposte damage 3,154,493 to 3,031,302. Dec 12,
+  your row: ripostes given 1,236 to 895 (339 strikethrough hits plus 2 avoided), riposte damage 142,389 to
+  101,327, attack rounds 20,797 to 20,877.
+- `` <Owner>`s warder `` mentions: 41,399 (`warder` is the only word seen besides 35 `familiar`); 33,214 of them one
+  group mate's. Your own (`Drywrought`s warder`, 3,003 lines) bound only on a claim (3 claim lines). Summed over
+  every fight the whole-log fold keeps (28,767): others' owner-named pets 0 to 1,013,665 damage under their
+  owners, 547,874 of it one group mate's warder that the roster's buff-burst rung had listed as a group member
+  (a member row of its own); your own warder 66,790 to 67,588. Dec 12: one stranger's warder, 815 lines, was on
+  no meter; after, 11,812 damage under its owner over the zone stays.
+- Other casters' `X's Y spell is interrupted.` 47,857 and `X's Y spell fizzles!` 558: all `unknown` before, all
+  `otherCastFailed` after. Players and mobs alike (`a revenant's Root`: 685). `X regains concentration and
+  continues casting.` exists for others too (hundreds per mob name) and is not read.
+- `X has been healed over time for N hit points by Spell.`: 23 lines, every one an NPC's echo heal
+  (Renewing Echo, Celestial Echo, Blooming Heal); no `You have been healed over time` line. Read as healer
+  `X has been`, target `over time` before. Dec 12 enemy healing 137,496 to 137,766.
+- Critical Mend `You magically mend your wounds and heal considerable damage.`: 918 lines (plain Mend 4,825),
+  `unknown` before, `healUnstated` Mend after. Dec 12 Mend count 51 to 77.
+- Modifier tags, whole corpus: `(Double Bow Shot)` 87,359 lines, with Critical/Finishing Blow/Strikethrough/Slay
+  Undead 108,261 in all, split into three tokens before, one after. `Twincast` (860, `Critical Twincast` 168) is
+  one word and was already one token. `(Wild Rampage)` (19) still splits into Wild + Rampage, which keeps it a
+  rampage for the round counts.
