@@ -44,6 +44,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | owned-items.md | What counts as owned on every screen and where it is ("In collection" on Gear, BiS, Plan, Pets, Gaps, Quests, Sky) | - (`shared/planner/ownership.ts`, several tabs) |
 | pets.md | Pets tab (Pet Den): pet gear from your own storage, `/pet inventory check` | `pets` |
 | combat-procs.md | Proc counting on the Combat tab (procs list, PPM) | `combat` |
+| combat-skill-names.md | The names your swings get on the Combat tab: the special-attack lanes (Round Kick, Dragon Punch) and the loadout they hold to | - (engine `combat/others.rs`) |
 | competitor-quick-wins.md | Death recap, friends online, map heading arrow, swing timer | `combat`, `maps`, `overlays` |
 | con-card-standing.md | The /con card: colour, faction, resists | `mobs` |
 | cursor-ring.md | Cursor ring overlay | `preferences`, `overlays` |

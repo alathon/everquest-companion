@@ -138,6 +138,12 @@ pub fn tables_ready() -> bool {
     tables().ready
 }
 
+/// The classes classes.json `skills` says hold `skill`, or empty for a skill it does not list (and
+/// for every skill while the table is the empty stub). Empty means "not known", never "nobody".
+pub fn skill_classes(skill: &str) -> &'static [ClassAbbr] {
+    tables().skills.get(skill).map_or(&[], Vec::as_slice)
+}
+
 /// `parseSpellClassString` — one `classes` field → the classes it names, deduped and sorted. The
 /// bullet grammar and the wiki-name table are [`crate::jsfn`]'s, shared with the resist catalog.
 pub fn parse_spell_class_string(classes: Option<&str>) -> Vec<ClassAbbr> {

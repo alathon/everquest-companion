@@ -364,6 +364,18 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
 - Specials auto-fire. `You will now use X instead of Y while attacking` prints only on a manual
   change, and the choice can revert silently; `You have become better at <special>!` shows which
   one is firing.
+- A loadout swap prints nothing, so a `You will now use` lane outlives the class that set it
+  (measured 2026-12-13 on the owner's whole log, archives included). Dec 6, Cleric/Ranger/Shadow
+  Knight from the 00:35:37 `/who`: 301 own `kick` swings (209 hits) read Round Kick and 528 `strike`
+  swings read Tail Rake, from lines set Dec 5 18:05. A player reported the same ("Flying Kick when
+  I'm no longer on a monk"). Since branch `special-lanes-1212` a lane answers only while the last
+  self `/who` holds a class classes.json `skills` gives the special; on the same log exactly those
+  829 swings change name and nothing else does. The choice survives a swap: back on
+  Warrior/Monk/Shaman Dec 8 10:55 with no new state line, a Flying Kick skill-up at 12:59. So the
+  lane is held back, not dropped (dropping it would have renamed about 29,000 later monk swings to
+  plain Kick/Strike). `You have become better at Kick!` never ticked while a Round or Flying Kick
+  lane was set (0 on the whole log, the Dec 6 stretch included), so it would have caught nothing
+  and is not read.
 - Slotting a low-level class lowers the DISPLAYED level and everything scaled from it.
 
 ### BiS sheet research (2026-11-24): SOURCED, not measured by us
