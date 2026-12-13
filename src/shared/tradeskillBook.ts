@@ -6,7 +6,7 @@
 // (eqc/no-domain-munging), and tests/tradeskillBook.test.mts runs them on the committed data.
 
 import { itemSourceOutOfEra, sourceItemKey, type ItemSource } from './itemSources'
-import { eraVerdict, type EraDerivation } from './planner/era'
+import { eraVerdict, type Era, type EraDerivation } from './planner/era'
 import { ownedCount, ownershipRowsFor, type OwnershipIndex } from './planner/ownership'
 import type { SkillRow } from './skills'
 import type { SpellClassLevel } from './spellLevels'
@@ -47,6 +47,7 @@ export interface BookRecipe {
   ingredients: BookIngredient[]
   eraTag?: string
   eraDerived?: EraDerivation
+  eraOpens?: Era
   wikiSources?: ItemDropSource[]
   /** The quests that take the made item (its page's quest uses; a quest that only hands it out is left out). */
   quests?: string[]

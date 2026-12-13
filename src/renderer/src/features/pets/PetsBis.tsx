@@ -20,11 +20,12 @@ import { sourceText } from '@shared/planner/sourceText'
 import type { EquipSlot } from '@shared/planner/types'
 import { CellLink } from '../../lib/CellLink'
 import { useBoolPref } from '../combat/useCombatPrefs'
-import { CardTags, CompareLine, CompareTable, EraChip, ItemLine, NextBestList, NextBestRow, ownedTag, SheetCard, SheetGrid, SourceLine, type CardTag, type ItemDoors } from '../gear/BisParts'
+import { CardTags, CompareLine, CompareTable, ItemLine, NextBestList, NextBestRow, ownedTag, SheetCard, SheetGrid, SourceLine, type CardTag, type ItemDoors } from '../gear/BisParts'
 import { ExcludedChip } from '../gear/BisExcluded'
 import { hasteNote } from '../gear/bisText'
 import { usePetExcludedItems } from '../gear/excludedItems'
 import { useGearIndex, useUpgradeState } from '../gear/gearData'
+import { EraFilterChip } from '../../components/EraFilterChip'
 import UpgradeSlider from '../gear/UpgradeSlider'
 import { useBisWishes } from '../gear/useBisWishes'
 import { petStatPairs, petStats, petStatText } from './petBisText'
@@ -210,7 +211,7 @@ export function PetsBis({ d: live, on, onOpenGear }: { d: PetsData; on: boolean;
       </Stack>
       <Stack direction="row" sx={{ gap: 1, alignItems: 'center', flexWrap: 'wrap', my: 1 }} data-testid="pets-bis-controls">
         <PetModeToggle mode={d.mode} onMode={d.setMode} testId="pets-bis-mode" />
-        <EraChip on={eraOnly} onToggle={() => setEraOnly(!eraOnly)} />
+        <EraFilterChip tab="pets" later={!eraOnly} onLater={(later) => setEraOnly(!later)} />
         <ExcludedChip rows={index.rows} excluded={excluded} onOpenLoot={onOpenLoot} />
         <UpgradeSlider state={upgrade.state} onChange={upgrade.set} testId="pets-bis" />
         <Typography variant="caption" color="text.secondary">Every item, your pet&apos;s too, is scored at this tier.</Typography>

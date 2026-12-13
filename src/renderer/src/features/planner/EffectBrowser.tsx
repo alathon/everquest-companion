@@ -80,7 +80,6 @@ import { useMetVersion } from '../../lib/useMetInLog'
 import EffectFilterBar from './EffectFilterBar'
 import { DonorLine, GroupLine, ROW_HEIGHT } from './EffectRows'
 import {
-  currentEraLabel,
   DEFAULT_FILTERS,
   donorEraOf,
   donorUnusable,
@@ -116,6 +115,7 @@ import { ITEM_UPGRADE_BASE } from '@shared/itemUpgrade'
 import { useGearCompare, useGearIndex, useGearOwnership, type GearCompareData } from '../gear/gearData'
 // Owner, 2026-10-25 — the marks for what this character cannot use: the deity the Character tab's
 // socket advice already reads, and the generic per-viewer boolean pref for the show/hide choice.
+import { useEraView } from '../../lib/useEraFilter'
 import { useDeity } from '../character/useDeity'
 import { useBoolPref } from '../combat/useCombatPrefs'
 
@@ -251,7 +251,7 @@ interface RowListProps {
 function emptyText(ready: boolean, hidden: HiddenByView, item: string | null): string {
   if (!ready) return 'Reading the item database…'
   const parts: string[] = []
-  if (hidden.era > 0) parts.push(`${String(hidden.era)} outside ${currentEraLabel()}`)
+  if (hidden.era > 0) parts.push(`${String(hidden.era)} outside the expansions picked under Era`)
   if (hidden.nonEquip > 0) parts.push(`${String(hidden.nonEquip)} with no equipment slot`)
   if (hidden.unusable > 0) parts.push(`${String(hidden.unusable)} you cannot use`)
   const head = item === null ? 'No effects match these filters' : `Nothing here can be socketed into ${item}`
@@ -417,6 +417,7 @@ export default function EffectBrowser({
 }: EffectBrowserProps): JSX.Element {
   const { donors, ready } = useDonors()
   const era = useEraOnly()
+  const eraTab = useEraView('planner', !era[0])
   const nonEquip = useNonEquip()
   // JOS-329. Four pieces of this browser's state used to be `useState` and were therefore destroyed
   // by every tab and module switch (the JOS-90/97/116 law, reported area-wide). Each is now on the
@@ -473,8 +474,8 @@ export default function EffectBrowser({
   // Read out of the tuples so the memo's dependency list names the VALUES: the setter half of
   // each tuple is a fresh identity nothing here depends on.
   const view = useMemo<DonorView>(
-    () => ({ eraOnly: era[0], nonEquip: nonEquip[0], owned: ownedMode, ownedKeys, hideCharged, wearer, hideUnusable }),
-    [era, nonEquip, ownedMode, ownedKeys, hideCharged, wearer, hideUnusable]
+    () => ({ eraOnly: eraTab, nonEquip: nonEquip[0], owned: ownedMode, ownedKeys, hideCharged, wearer, hideUnusable }),
+    [eraTab, nonEquip, ownedMode, ownedKeys, hideCharged, wearer, hideUnusable]
   )
   const { rows, hidden, unusable, classHidden } = useVisibleRows({
     donors,

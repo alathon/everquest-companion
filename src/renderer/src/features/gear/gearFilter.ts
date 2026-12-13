@@ -212,6 +212,8 @@ export function matchesHeldKind(row: GearRow, picks: readonly GearWeaponPick[]):
 export interface GearFilterDeps {
   /** `plannerData.eraHides(row, true)`, injected. Default: nothing is ever hidden by era. */
   eraHidden?: (row: GearRow) => boolean
+  /** `plannerData.leftOutHere` for the tab's Era menu, injected. Absent while every release is ticked. */
+  leftOut?: (row: GearRow) => boolean
   /**
    * Does this character own or have they looted this row (`gearOwnership.ts`)? Injected for the
    * same reason `eraHidden` is: the answer comes from a live dump and the loot module, neither of
@@ -513,6 +515,7 @@ function matchesIdentity(row: GearRow, filters: GearFilters, deps: GearFilterDep
 export function matchesGear(row: GearRow, filters: GearFilters, deps: GearFilterDeps = {}): boolean {
   if (!matchesIdentity(row, filters, deps)) return false
   if (filters.ownedOnly && !(deps.ownedOrLooted?.(row) ?? false)) return false
+  if (deps.leftOut?.(row) === true) return false
   return !(filters.eraOnly && (deps.eraHidden?.(row) ?? false))
 }
 

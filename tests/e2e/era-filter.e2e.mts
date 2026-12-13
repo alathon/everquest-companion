@@ -1,0 +1,110 @@
+/**
+ * THE ERA CHIP, ONE TAB AT A TIME (owner, 2026-12-12: "all tabs that show gear or mobs need an expandable
+ * chip for era, so i can limit it"; requirements/expansions-era.md).
+ *
+ * The wiring only: a tick on one tab's chip reaches that tab's list, no other tab's, and a reload; the
+ * menu's foot opens Preferences > Expansions, and a release unticked there is fixed in every menu. Which
+ * rows a release holds is `tests/eraView.test.mts`.
+ *
+ * Run: `npm run test:e2e -- era-filter`. `EQ_E2E_SHOTS=<folder>` keeps pictures of the open menus.
+ */
+import type { ElectronApplication, Page } from 'playwright-core'
+import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
+import { mainWindow } from './appWindow.mjs'
+import { closeEraMenu, eraChip, eraRow, openEraMenu, setEraRow } from './eraFilterSteps.mjs'
+import { launchOnFixture } from './logFixture.mjs'
+import { shootWindow } from './windowShot.mjs'
+
+/** A `{{Kunark Era}}` page (tests/gearEraKunarkLift.test.mts). */
+const KUNARK_ITEM = 'Imbued Fighters Staff'
+const GEAR_ROW = '[data-testid="gear-row"]'
+const PREFS_CARD = '[data-testid="pref-expansions"]'
+
+const appears = (p: Page, sel: string, ms = 30_000): Promise<boolean> =>
+  p.waitForSelector(sel, { timeout: ms }).then(
+    () => true,
+    () => false
+  )
+const textOf = (p: Page, sel: string): Promise<string> => p.$eval(sel, (el) => (el as HTMLElement).innerText.trim()).catch(() => '')
+const textIs = (p: Page, sel: string, want: string): Promise<string> => settle(() => textOf(p, sel), (t) => t === want, { timeoutMs: 8_000 })
+const counts = (p: Page, sel: string, ok: (n: number) => boolean): Promise<number> => settle(() => countOf(p, sel), ok, { timeoutMs: 15_000 })
+
+async function openGear(p: Page): Promise<boolean> {
+  if (!check('the app lands on the nav', await appears(p, '[data-testid="nav-gear"]', 60_000))) return false
+  await p.click('[data-testid="nav-gear"]', { timeout: 30_000 })
+  await p.click('[data-testid="tab-gear"]', { timeout: 30_000 })
+  if (!check('the Gear tab has its Era chip', await appears(p, eraChip('gear')))) return false
+  await p.fill('[data-testid="gear-search"] input', KUNARK_ITEM)
+  return true
+}
+
+async function stepGear(app: ElectronApplication, p: Page): Promise<void> {
+  check('a Kunark item is listed', (await counts(p, GEAR_ROW, (n) => n === 1)) === 1)
+  check('closed, the chip says nothing is left out', (await textOf(p, eraChip('gear'))) === 'Era: all')
+  if (!check('the chip opens its menu', await openEraMenu(p, 'gear'))) return
+  await shootWindow(app, p, 'gear-open')
+  await p.click(eraRow('gear', 'kunark'))
+  check('unticking Kunark takes the item off the list', (await counts(p, GEAR_ROW, (n) => n === 0)) === 0)
+  await shootWindow(app, p, 'gear-no-kunark')
+  await closeEraMenu(p, 'gear')
+  const says = await textIs(p, eraChip('gear'), 'Era: Classic, Nektropos')
+  check('the chip names what is left', says === 'Era: Classic, Nektropos', says)
+}
+
+async function stepOtherTabs(p: Page): Promise<void> {
+  for (const tab of ['planner', 'bis', 'plan', 'wishlist']) {
+    await p.click(`[data-testid="tab-${tab}"]`, { timeout: 30_000 })
+    const says = (await appears(p, eraChip(tab))) ? await textOf(p, eraChip(tab)) : 'absent'
+    check(`the ${tab} tab keeps its own choice`, says === 'Era: all', says)
+  }
+}
+
+async function stepRemembered(p: Page): Promise<void> {
+  await p.reload()
+  if (!(await openGear(p))) return
+  const says = await textIs(p, eraChip('gear'), 'Era: Classic, Nektropos')
+  check('the choice survives a reload', says === 'Era: Classic, Nektropos', says)
+  await setEraRow(p, 'gear', 'kunark', true)
+  check('ticking it again brings the item back', (await counts(p, GEAR_ROW, (n) => n === 1)) === 1)
+}
+
+async function stepPreferences(p: Page): Promise<void> {
+  await openEraMenu(p, 'gear')
+  await p.click(eraRow('gear', 'prefs'))
+  if (!check("the menu's foot opens Preferences > Expansions", await appears(p, PREFS_CARD))) return
+  const box = `[data-testid="pref-expansion-kunark"] input`
+  await p.click(box)
+  if (!(await openGear(p))) return
+  await openEraMenu(p, 'gear')
+  const row = await textOf(p, eraRow('gear', 'kunark'))
+  check('a release off in Preferences is listed as off everywhere', row.includes('Off everywhere (Preferences)'), row)
+  await p.click(eraRow('gear', 'prefs'))
+  await appears(p, PREFS_CARD)
+  await p.click(box)
+}
+
+async function main(): Promise<void> {
+  buildIfStale()
+  const { app, close } = await launchOnFixture('e2e-planner.log')
+  try {
+    const page = await mainWindow(app)
+    const errors: string[] = []
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text())
+    })
+    page.on('pageerror', (e) => errors.push(String(e)))
+    if (await openGear(page)) {
+      await stepGear(app, page)
+      await stepOtherTabs(page)
+      await stepRemembered(page)
+      await stepPreferences(page)
+    }
+    check('no renderer console errors', errors.length === 0, errors.slice(0, 3).join(' | '))
+    await dumpArtifacts(page, failures.length ? 'era-filter-FAIL' : 'era-filter-pass')
+  } finally {
+    await close()
+  }
+  reportRun()
+}
+
+void main()

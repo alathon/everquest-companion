@@ -37,7 +37,7 @@
 import type { ClassAbbr } from '../classCombo'
 import type { ItemEffectKind } from '../itemStats'
 import type { EffectFacts } from './effectText'
-import type { EraDerivation } from './era'
+import type { Era, EraDerivation } from './era'
 import type { GearSource } from './gearSource'
 import type { ItemSupply } from './itemSupply'
 import type { SkillMod } from './skillMod'
@@ -206,6 +206,8 @@ export interface GearRow {
    * where its own verdict came back `unknown`, so this field can never overrule a witness.
    */
   eraDerived?: EraDerivation
+  /** the expansion the item opened with, where only layer 3 says so (`main/planner/eraDerive.ts eraOpensAt`) */
+  eraOpens?: Era
   /** the stat block's flag phrases, source order ("Magic Item", "Lore Item", "No Drop") */
   flags: string[]
   quest: boolean

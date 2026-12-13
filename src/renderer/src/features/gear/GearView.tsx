@@ -145,6 +145,7 @@ import { controlsVisible, inertFilters, keepHiddenFilters, type GearControl } fr
 import { columnsFor, sortWithin, type GearColumn } from './gearColumns'
 import {
   useEraHidden,
+  useLeftOut,
   type GearOwnershipState,
   type GearViewRow,
   useGearClasses,
@@ -156,6 +157,8 @@ import {
 } from './gearData'
 import { equippedHaste, ownedCellText, ownershipFor, uncountedNote, type GearOwnershipMap } from './gearOwnership'
 import type { OwnershipEntry } from '@shared/planner/ownership'
+import { EVERY_RELEASE } from '@shared/eraView'
+import { useEraView } from '../../lib/useEraFilter'
 import { useDeity } from '../character/useDeity'
 import type { GearRow } from '@shared/planner/gear'
 import {
@@ -272,7 +275,7 @@ function useTableRows(
   // the owned join arrives after the first paint, and a filter that never asked it must not re-run.
   const filtered = kept(
     FILTERED,
-    [scaled, JSON.stringify(filters), filters.eraOnly ? deps.eraHidden : null, filters.ownedOnly ? deps.ownedOrLooted : null],
+    [scaled, JSON.stringify(filters), filters.eraOnly ? deps.eraHidden : null, deps.leftOut, filters.ownedOnly ? deps.ownedOrLooted : null],
     () => filterGearRows(scaled, filters, deps)
   )
   // THE TYPO-FORGIVING SEARCH (owner, 2026-12-08): only when the typed text matched nothing, the
@@ -299,9 +302,9 @@ function useTableRows(
   // Each costs one extra pass, and only at the moment there is nothing else to draw.
   const hidden = useMemo(() => {
     if (sorted.length > 0) return { hiddenByEra: 0, hiddenByOwned: 0, hiddenByClasses: 0 }
-    const count = (over: Partial<GearFilters>): number => filterGearRows(scaled, { ...filters, ...over }, deps).length
+    const count = (over: Partial<GearFilters>, given = deps): number => filterGearRows(scaled, { ...filters, ...over }, given).length
     return {
-      hiddenByEra: filters.eraOnly ? count({ eraOnly: false }) : 0,
+      hiddenByEra: filters.eraOnly || deps.leftOut !== undefined ? count({ eraOnly: false }, { ...deps, leftOut: undefined }) : 0,
       hiddenByOwned: filters.ownedOnly ? count({ ownedOnly: false }) : 0,
       hiddenByClasses: filters.classes.length > 0 ? count({ classes: [] }) : 0
     }
@@ -334,7 +337,7 @@ function emptyText(ready: boolean, refused: boolean, table: TableState): string 
     return `Nothing here is owned or looted - ${String(table.hiddenByOwned)} items match the other filters. Ownership is read from your newest /outputfile inventory dump plus this character's loot history.`
   }
   if (table.hiddenByEra > 0) {
-    return `No gear matches these filters - but ${String(table.hiddenByEra)} items are hidden by the Current era toggle above.`
+    return `No gear matches these filters - but ${String(table.hiddenByEra)} items are hidden by the Era filter above.`
   }
   if (table.hiddenByClasses > 0) {
     return `No gear matches these filters - but ${String(table.hiddenByClasses)} items match once the Classes picker is cleared. An item whose page states no class list is never hidden by it.`
@@ -609,12 +612,15 @@ export default function GearView({ onOpenLoot, onOpenMob, onOpenMapZone }: GearV
   // into one stable object so `filterGearRows`' memo re-runs when any MOVES and never merely
   // because it rendered.
   const era = useEraHidden()
+  // A hidden Era control filters nothing (`inertFilters`).
+  const eraTab = useEraView('gear', !filters.eraOnly)
+  const leftOut = useLeftOut(visible.has('era') ? eraTab : EVERY_RELEASE)
   const owned = useOwnedOrLooted(ownership.map)
   const ownedHaste = useOwnedHaste(ownership.payload.entries, compare.byKey)
   // BEST reads the Best in slot tab's board (useBisData.ts), the same answer that tab ranks by.
   const tier = useTierScoring(rows, classes.classes)
   const deity = useDeity()
-  const deps = useMemo(() => ({ ...era, ...owned, ownedHaste, tier, deity }), [era, owned, ownedHaste, tier, deity])
+  const deps = useMemo(() => ({ ...era, leftOut, ...owned, ownedHaste, tier, deity }), [era, leftOut, owned, ownedHaste, tier, deity])
   const marks = useSortMarks(wishes.wished, ownership.map)
   const shape = { chosen: prefs.columns, showDrops: prefs.dropCols, hidden: prefs.hiddenSet }
   const table = useTableRows(rows, state, filters, { sort, deps, ...shape, marks })

@@ -12,12 +12,13 @@ import type { AppRouting } from '../appRouting'
 import { FactionLinkProvider } from './factionLink'
 import { MapZoneContext } from './mapZoneLink'
 import { PetsLinkProvider } from './petsLink'
+import { PrefsLinkContext, type OpenPrefsSection } from './prefsLink'
 import { QuestPageLinkProvider } from './questPageLink'
 import { SpellLinkProvider } from './spellLink'
 import { TradeskillLinkProvider } from './tradeskillLink'
 
 /** Every spell name, tradeskill link and faction link below this is live. The values are the router's memoized openers. */
-export function AppLinkProvider({ routing, children }: { routing: AppRouting; children: ReactNode }): JSX.Element {
+export function AppLinkProvider({ routing, openPrefs, children }: { routing: AppRouting; openPrefs: OpenPrefsSection; children: ReactNode }): JSX.Element {
   const { openViewBack } = routing
   const openPets = useCallback(() => openViewBack('pets'), [openViewBack])
   return (
@@ -27,7 +28,10 @@ export function AppLinkProvider({ routing, children }: { routing: AppRouting; ch
           <QuestPageLinkProvider open={routing.openQuestPage}>
             <PetsLinkProvider open={openPets}>
               {/* A zone name opening the Maps tab (an item card's "opens <zone>", lib/KeyPieceLine). */}
-              <MapZoneContext.Provider value={routing.openMapZone}>{children}</MapZoneContext.Provider>
+              <MapZoneContext.Provider value={routing.openMapZone}>
+                {/* A section of Preferences (the Era menu's "Preferences > Expansions"). */}
+                <PrefsLinkContext.Provider value={openPrefs}>{children}</PrefsLinkContext.Provider>
+              </MapZoneContext.Provider>
             </PetsLinkProvider>
           </QuestPageLinkProvider>
         </FactionLinkProvider>

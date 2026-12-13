@@ -61,6 +61,7 @@
  */
 import type { ElectronApplication, Page } from 'playwright-core'
 import { check, countOf, hoverAt, note, settle, settleGone, settleStable } from './appHarness.mjs'
+import { eraChip } from './eraFilterSteps.mjs'
 import { pickColumns } from './gearColumnSteps.mjs'
 import { clearPicks, pickIn } from './gearFilterSteps.mjs'
 import type { GearRow } from '../../src/shared/planner/gear'
@@ -73,7 +74,6 @@ export const EQUIPPED_CARD = '[data-testid="gear-compare-equipped-card"]'
 const SEARCH = '[data-testid="gear-search"] input'
 const SLOT_PICKER = '[data-testid="gear-slot"]'
 const COUNT = '[data-testid="gear-count"]'
-const ERA_TOGGLE = '[data-testid="gear-era-toggle"]'
 /** The Source cell, and the card the row's one popper shows there instead of the pair (owner, 2026-12-12). */
 const SOURCE_CELL = '[data-testid="gear-cell-source"]'
 export const SOURCE_CARD = '[data-testid="gear-source-card"]'
@@ -427,7 +427,7 @@ async function stepStillClickable(page: Page, key: string): Promise<void> {
   const card = await openPairOn(page, rowOf(key), key)
   if (!check('the pair is open for the hit test', card.present)) return
   for (const [what, selector] of [
-    ['the era toggle in the toolbar above', ERA_TOGGLE],
+    ['the era chip in the toolbar above', eraChip('gear')],
     ['the search box', SEARCH],
     ['the row’s own wish heart', `${rowOf(key)} ${WISH}`],
     ['the item name’s Loot link', `${rowOf(key)} ${NAME_LINK}`]

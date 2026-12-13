@@ -8,12 +8,10 @@ import { useEffect, useState, type JSX, type MouseEvent, type ReactNode } from '
 import { Box, Chip, IconButton, Link, Stack, Tooltip, Typography } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import CheckIcon from '@mui/icons-material/Check'
-import { currentEraLabel } from '@shared/eraScope'
 import { goodBadTint } from '@shared/goodBad'
 import { actionSentence, type OwnedNote } from '@shared/owned'
 import type { GearRow } from '@shared/planner/gear'
 import { SOURCE_NOT_STATED } from '@shared/planner/sourceText'
-import { EraWarning } from '../../components/EraWarning'
 import { ItemIcon } from '../../lib/ItemIcon'
 import { LootedByYou, useLootedPlaces } from '../../lib/lootedByYou'
 import { CARD_TIP_SX } from '../../lib/Tooltip'
@@ -43,16 +41,6 @@ export function CardTags({ tags }: { tags: readonly CardTag[] }): JSX.Element | 
         <Chip key={t.label} size="small" variant="outlined" color={t.color} label={t.label} title={t.title} sx={{ height: 18, fontSize: 11 }} />
       ))}
     </Stack>
-  )
-}
-
-/** The "Current era" switch: only items the app can place in the era count. */
-export function EraChip({ on, onToggle }: { on: boolean; onToggle: () => void }): JSX.Element {
-  return (
-    <>
-      <Chip size="small" label="Current era" title={`Only items in ${currentEraLabel()}`} data-testid="bis-era" color={on ? 'primary' : 'default'} variant={on ? 'filled' : 'outlined'} onClick={onToggle} />
-      <EraWarning />
-    </>
   )
 }
 
