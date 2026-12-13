@@ -156,7 +156,9 @@ test('the stored switch: "1" is on, anything else (a fresh install) is off', () 
 
 test('the sweep: good / bad colours outside the tokens go through goodBadVar or a token', () => {
   const pins: [string, RegExp][] = [
-    ['renderer/src/features/gear/GearCompareCard.tsx', /const GAIN_COLOR = goodBadVar\('good', '#6ee89a'\)\s+const LOSS_COLOR = goodBadVar\('bad', '#e8776a'\)/],
+    // The Gear row hover draws Best in slot's compare table (owner, 2026-12-12), whose Diff takes the theme's tokens.
+    ['renderer/src/features/gear/GearCompareCard.tsx', /import \{ CompareLine, CompareTable \} from '\.\/BisParts'/],
+    ['renderer/src/features/gear/BisParts.tsx', /DIFF_COLOUR: Readonly<Record<StatPair\['ahead'\], string>> = \{ best: 'success\.main', worn: 'error\.main'/],
     ['renderer/src/features/pets/PetsPlan.tsx', /const LOSS = goodBadVar\('bad', '#f2665c'\)/],
     ['renderer/src/features/pets/PetsPlan.tsx', /r\.vsNow >= 0 \? 'success\.main' : LOSS/],
     ['renderer/src/features/pets/PetsWish.tsx', /color: 'success\.main' \}\}>\{`\+/],

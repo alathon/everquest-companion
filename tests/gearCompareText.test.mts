@@ -1,128 +1,153 @@
-// THE SWAP VOCABULARY - `gearCompare.ts`'s grouped form (fork, kaltinril 2026-09-05): the hover
-// card stopped printing comparisons ("AC 5 vs 10 (-5)", direction unlabeled) and started printing
-// the SWAP - what equipping the hovered item gains you and what it costs, `KEY worn→this`, grouped
-// and colored by `compareDirection`. These pins are what keeps that reading honest:
-//   * the direction is about the SWAP, so a key only the hovered item states is a GAIN and a key
-//     only the worn item states is a LOSS - no subtraction is claimed for either (law 1);
-//   * DELAY and WEIGHT invert, because more of either is worse - the one editorial fact the form
-//     adds, spelled in one Set;
-//   * the arrow order is WORN FIRST, hovered second - the direction the swap moves - and `-` marks
-//     a side that states nothing (the "none is the word" rule is about prose, where a dash misreads
-//     as a minus; between a label and an arrow it is a blank cell).
+// THE GEAR ROW HOVER'S WORDS AND ROWS - `gearCompare.ts`. Since 2026-12-12 the hover is Best in slot's
+// (owner: "use the same one we have built on the gear best in slot"): Worn, this item, then the shared
+// compare table, Worn | This item | Diff. These pins keep its rows honest:
+//   * every stat either item states, in the Gear table's column order and header words, the weapon ratio
+//     after DELAY, values in the table's spelling, the Diff in Best in slot's (`writtenDiffText`);
+//   * the Diff is coloured by which side is BETTER: DELAY and WEIGHT run the other way, a penalty arriving
+//     is a loss (`compareDirection`, owner 2026-12-12, Rod of Annihilation);
+//   * a two-hander is one table against both hands; a ring one table per finger; no dump, no choice;
+//   * both items are read at the slider's tier, the worn copy with its own Amplification (`wornCell`).
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import type { GearRow } from '../src/shared/planner/gear'
+import type { GearRow, GearStats } from '../src/shared/planner/gear'
+import type { PlannerInventoryHost } from '../src/shared/planner/inventorySlots'
+import type { PlanSlotId } from '../src/shared/planner/types'
+import { ITEM_UPGRADE_BASE } from '../src/shared/itemUpgrade'
+import { scaleGearRow } from '../src/shared/planner/gearScale'
 import {
-  NO_BASE_CHANGE,
-  arrowText,
-  baseStats,
+  COMPARE_KEYS,
+  bothHands,
+  compareChoices,
   compareDirection,
-  compareStats,
+  gearCompareRows,
   hostText,
-  swapSections
+  sliderText,
+  sliderTitle,
+  wornCell,
+  wornName,
+  type CompareInputs
 } from '../src/renderer/src/features/gear/gearCompare'
 
-test('the swap direction: gain what the hovered item brings, lose what the worn one had', () => {
-  assert.equal(compareDirection({ key: 'DEX', item: 8 }), 'gain', 'stated only on the hovered item')
-  assert.equal(compareDirection({ key: 'STA', equipped: 13 }), 'loss', 'stated only on the worn one')
-  assert.equal(compareDirection({ key: 'AC', item: 10, equipped: 5, delta: 5 }), 'gain')
-  assert.equal(compareDirection({ key: 'AC', item: 5, equipped: 10, delta: -5 }), 'loss')
+const MINUS = '−'
+
+function gear(name: string, slots: GearRow['slots'], stats: GearStats, skill?: string): GearRow {
+  const key = name.toLowerCase()
+  return { key, name, searchKey: key, slots, classes: [], races: ['ALL'], flags: [], quest: false, playerCrafted: false, stats, effects: [], ...(skill === undefined ? {} : { skill }) }
+}
+
+const BO_STAFF = gear('Bo Staff of Trorsmang', ['PRIMARY'], { STR: 10, STA: 10, DMG: 42, DELAY: 35, WEIGHT: 5 }, '2H Blunt')
+const WU = gear("Wu's Fist of Mastery", ['PRIMARY', 'SECONDARY'], { DMG: 16, DELAY: 22, WEIGHT: 0.5 }, 'Hand to Hand')
+const RING_A = gear('Ring of the Ancients', ['FINGER'], { AC: 5, STR: 4, HP: 20 })
+const RING_B = gear('Platinum Band', ['FINGER'], { AC: 2, MP: 15 })
+const RING_NEW = gear('Engineer Ring', ['FINGER'], { AC: 6, HP: 30, MP: 10 })
+
+const host = (row: GearRow, slot: PlanSlotId, extra: Partial<PlannerInventoryHost> = {}): PlannerInventoryHost => ({ key: row.key, name: row.name, slot, ...extra })
+
+function inputs(hosts: PlannerInventoryHost[], extra: Partial<CompareInputs> = {}): CompareInputs {
+  const byKey = new Map([BO_STAFF, WU, RING_A, RING_B, RING_NEW].map((r) => [r.key, r]))
+  return { equipped: new Map(hosts.map((h) => [h.slot, h])), byKey, state: ITEM_UPGRADE_BASE, hasDump: true, ready: true, ...extra }
+}
+
+const table = (rows: ReturnType<typeof gearCompareRows>): string[] => rows.map((r) => `${r.label} ${r.worn} ${r.best} ${r.diff} ${r.ahead}`)
+
+test('Bo Staff against dual-wielded Wu\'s Fists: ONE table against both hands, the weapon block the main hand\'s', () => {
+  const choices = compareChoices(BO_STAFF, inputs([host(WU, 'PRIMARY'), host(WU, 'SECONDARY')]))
+  assert.equal(choices.length, 1, 'a two-hander is one choice')
+  const [c] = choices
+  assert.equal(c.twoHand, true)
+  assert.deepEqual(c.places.map((p) => [p.cell, p.worn?.name]), [['PRIMARY', WU.name], ['SECONDARY', WU.name]])
+  // STA in the table's order (after STR), Ratio after DELAY, WEIGHT last; both hands' weight summed.
+  assert.deepEqual(table(c.rows), [
+    'STR - 10 +10 best',
+    'STA - 10 +10 best',
+    'DMG 16 42 +26 best',
+    'DELAY 22 35 +13 worn',
+    'Ratio 0.73 1.20 +0.47 best',
+    'WEIGHT 1.0 5.0 +4.0 worn'
+  ])
 })
 
-test('DELAY and WEIGHT run the other way: more of either is worse', () => {
-  assert.equal(compareDirection({ key: 'DELAY', item: 40, equipped: 24, delta: 16 }), 'loss')
-  assert.equal(compareDirection({ key: 'DELAY', item: 24, equipped: 40, delta: -16 }), 'gain')
-  assert.equal(compareDirection({ key: 'WEIGHT', item: 2.5, equipped: 0.1, delta: 2.4 }), 'loss')
-  // …and one-sided reads flip with them: a stated weight where none was is a cost arriving.
-  assert.equal(compareDirection({ key: 'WEIGHT', item: 2.5 }), 'loss')
+test('a two-hander with the off hand bare compares against the main hand alone', () => {
+  const [c] = compareChoices(BO_STAFF, inputs([host(WU, 'PRIMARY')]))
+  assert.deepEqual(c.places.map((p) => [p.cell, p.host === null ? 'bare' : p.host.name]), [['PRIMARY', WU.name], ['SECONDARY', 'bare']])
+  assert.ok(table(c.rows).includes('WEIGHT 0.5 5.0 +4.5 worn'))
+})
+
+test('both hands: stats add up, haste is the higher, an off-hand weapon\'s DMG and delay do not count', () => {
+  assert.deepEqual(bothHands({ AC: 2, HASTE: 20, DMG: 9, DELAY: 20 }, { AC: 3, HASTE: 30, DMG: 7, DELAY: 18 }), { AC: 5, HASTE: 30, DMG: 9, DELAY: 20 })
+  assert.deepEqual(bothHands(undefined, { AC: 3, DMG: 7 }), { AC: 3 })
+})
+
+test('a ring against two worn rings: one table per finger, each against its own ring', () => {
+  const choices = compareChoices(RING_NEW, inputs([host(RING_A, 'FINGER', { tier: 3 }), host(RING_B, 'FINGER2')]))
+  assert.deepEqual(choices.map((c) => c.places.map((p) => p.label)), [['FINGER 1'], ['FINGER 2']])
+  assert.ok(choices.every((c) => !c.twoHand))
+  assert.deepEqual(table(choices[0].rows), ['AC 5 6 +1 best', 'STR 4 - ' + MINUS + '4 worn', 'HP 20 30 +10 best', 'MP - 10 +10 best'])
+  assert.deepEqual(table(choices[1].rows), ['AC 2 6 +4 best', 'HP - 30 +30 best', 'MP 15 10 ' + MINUS + '5 worn'])
+  assert.equal(wornName(choices[0].places[0].worn!), 'Ring of the Ancients +3', 'the worn copy keeps its real tier in its name')
+})
+
+test('the ring you already wear: no table, the hover says so; a worn item the data lacks: no table either', () => {
+  const [same, other] = compareChoices(RING_A, inputs([host(RING_A, 'FINGER'), host(RING_B, 'FINGER2')]))
+  assert.equal(same.same, true)
+  assert.deepEqual(same.rows, [])
+  assert.equal(other.same, false)
+  const unknown = { key: 'mystery band', name: 'Mystery Band', slot: 'FINGER' as const }
+  const [u, bare] = compareChoices(RING_NEW, inputs([unknown]))
+  assert.equal(u.unknown, true)
+  assert.deepEqual(u.rows, [])
+  assert.equal(bare.places[0].host, null, 'the other finger is bare')
+  assert.equal(bare.rows.length, 3, 'a bare finger still has its table, against nothing')
+})
+
+test('no dump, or the first read not settled: no choice, and the item reads against nothing', () => {
+  assert.deepEqual(compareChoices(RING_NEW, inputs([], { hasDump: false })), [])
+  assert.deepEqual(compareChoices(RING_NEW, inputs([host(RING_A, 'FINGER')], { ready: false })), [])
+  assert.deepEqual(table(gearCompareRows(RING_NEW.stats, undefined)), ['AC - 6 +6 best', 'HP - 30 +30 best', 'MP - 10 +10 best'])
+})
+
+test('an amplified worn +11 is read amplified at the slider, whatever the box says; the hover title says whose counts', () => {
+  const state = { full: 11, fraction: 0 }
+  const worn = wornCell(host(RING_A, 'FINGER', { tier: 11, amplified: true }), new Map([[RING_A.key, RING_A]]), state)
+  assert.deepEqual(worn.row?.stats, scaleGearRow(RING_A, { full: 11, fraction: 0, amplified: true }).stats)
+  assert.notDeepEqual(worn.row?.stats, scaleGearRow(RING_A, state).stats, 'the exaltation adds something')
+  assert.equal(wornName(worn), 'Ring of the Ancients +11 (amplified)')
+  assert.equal(hostText({ name: RING_A.name, tier: 11, amplified: true }), 'Ring of the Ancients +11 (amplified)')
+  const choices = compareChoices(RING_NEW, inputs([host(RING_A, 'FINGER', { tier: 11, amplified: true })], { state }))
+  assert.match(sliderTitle(state, choices), /^Both at \+11 \(the slider\); yours is amplified/)
+})
+
+test('the slider line: a few words on screen, the worn tiers in its title', () => {
+  assert.equal(sliderText(ITEM_UPGRADE_BASE), 'Both at +0 (the slider)')
+  assert.match(sliderText({ full: 3, fraction: 3 }), /^Both at \+3 \(the slider\) · 3\/8 · \+\d/)
+  const choices = compareChoices(RING_NEW, inputs([host(RING_A, 'FINGER', { tier: 4 }), host(RING_B, 'FINGER2')]))
+  assert.equal(sliderTitle(ITEM_UPGRADE_BASE, choices), 'Both at +0 (the slider); you wear yours at +4.')
+})
+
+test('the rows follow the Gear table: every stat key, the ratio after DELAY, no derived score', () => {
+  assert.ok(COMPARE_KEYS.indexOf('RATIO') === COMPARE_KEYS.indexOf('DELAY') + 1)
+  for (const k of ['EFF_HP', 'EFF_DMG', 'BIS', 'SKILL_MOD']) assert.ok(!(COMPARE_KEYS as readonly string[]).includes(k), k)
+  // The table's header words: the saves read FR, Attack ATK; haste keeps its percent in the cells and the Diff.
+  assert.deepEqual(table(gearCompareRows({ SV_FIRE: 10, ATTACK: 5, HASTE: 41 }, { SV_FIRE: 10, HASTE: 36 })), ['ATK - 5 +5 best', 'HASTE 36% 41% +5% best', 'FR 10 10 = same'])
+})
+
+test('the Diff colour: DELAY and WEIGHT run the other way', () => {
+  assert.equal(compareDirection({ key: 'DELAY', item: 40, equipped: 24 }), 'loss')
+  assert.equal(compareDirection({ key: 'DELAY', item: 24, equipped: 40 }), 'gain')
+  assert.equal(compareDirection({ key: 'WEIGHT', item: 2.5, equipped: 0.1 }), 'loss')
+  assert.equal(compareDirection({ key: 'WEIGHT', item: 2.5 }), 'loss', 'a stated weight where none was is a cost arriving')
   assert.equal(compareDirection({ key: 'WEIGHT', equipped: 2.5 }), 'gain')
-})
-
-test('a ONE-SIDED DELAY is the weapon arriving or leaving, never a gain for losing it', () => {
-  // A shield hovered while a weapon is worn in Secondary: the weapon's delay goes with its damage,
-  // so `DELAY 24→-` is a loss beside `DMG 9→-`, and a weapon arriving brings its delay as a gain.
+  // A one-sided DELAY is the weapon arriving or leaving: it reads the way its DMG does.
   assert.equal(compareDirection({ key: 'DELAY', equipped: 24 }), 'loss')
-  assert.equal(compareDirection({ key: 'DMG', equipped: 9 }), 'loss')
   assert.equal(compareDirection({ key: 'DELAY', item: 24 }), 'gain')
 })
 
 test('a PENALTY arriving is a loss, and losing one is a gain (Rod of Annihilation, owner 2026-12-12)', () => {
-  // The owner's card read "gain: INT -→-200 · MP -→-500": a side that states nothing hid the minus sign.
   const rod = { INT: -200, MP: -500, SV_MAGIC: 10, DMG: 60, DELAY: 40 }
   const worn = { DMG: 16, DELAY: 22 }
-  const words = (side: 'gain' | 'loss', rows: ReturnType<typeof compareStats>): string[] => rows.filter((r) => compareDirection(r) === side).map(arrowText)
-  const on = compareStats(rod, worn)
-  assert.deepEqual([...words('gain', on)].sort(), ['DMG 16→60', 'SV MAGIC -→10'])
-  assert.deepEqual([...words('loss', on)].sort(), ['DELAY 22→40', 'INT -→-200', 'MP -→-500'])
-  // The mirror: taking the Rod off for the same plain weapon gives the penalties back.
-  const off = compareStats(worn, rod)
-  assert.deepEqual([...words('gain', off)].sort(), ['DELAY 40→22', 'INT -200→-', 'MP -500→-'])
-  assert.deepEqual([...words('loss', off)].sort(), ['DMG 60→16', 'SV MAGIC 10→-'])
-  // Both sides stated: the smaller penalty is the better one.
-  assert.equal(compareDirection({ key: 'INT', item: -5, equipped: -10, delta: 5 }), 'gain')
-  assert.equal(compareDirection({ key: 'INT', item: -10, equipped: -5, delta: -5 }), 'loss')
-})
-
-test('the arrow entry is `KEY worn→this`, dash for a silent side, table spelling throughout', () => {
-  assert.equal(arrowText({ key: 'AC', item: 5, equipped: 10, delta: -5 }), 'AC 10→5')
-  assert.equal(arrowText({ key: 'DEX', item: 8 }), 'DEX -→8')
-  assert.equal(arrowText({ key: 'STA', equipped: 13 }), 'STA 13→-')
-  // Percent keys keep the table's own spelling (`statText`), and underscores read as spaces.
-  assert.equal(arrowText({ key: 'HASTE', item: 41, equipped: 36, delta: 5 }), 'HASTE 36%→41%')
-  assert.equal(arrowText({ key: 'HP_REGEN', item: 6 }), 'HP REGEN -→6')
-})
-
-test('the card compares BASE TO BASE, and a merged worn copy is stated in the frame, not the math', () => {
-  // The 2026-09-05 ruling: the route admits base-against-base (fold rule 6), and the card stopped
-  // contradicting it - a worn `+4`'s scaled numbers never enter the subtraction, its tier enters
-  // the LABEL. Same item at base: nothing differs, and the card says so rather than going silent.
-  const worn: GearRow = {
-    key: 'shiverback-hide boots', name: 'Shiverback-Hide Boots', searchKey: 'shiverback-hide boots',
-    slots: ['FEET'], classes: [], races: ['ALL'], flags: [], quest: false, playerCrafted: false,
-    stats: { AC: 6, STR: 5, STA: 9, AGI: 9 }, effects: []
-  }
-  const host = { key: worn.key, name: worn.name, tier: 4 }
-  const [section] = swapSections({ AC: 5, DEX: 8 }, host, worn)
-  assert.equal(section.label, 'base vs base - you wear it merged to +4')
-  // A worn +11 with an exaltation in its Amplification slot (the dump's -Slot11) says so in the frame and the name.
-  const amplified = { key: worn.key, name: worn.name, tier: 11, amplified: true as const }
-  assert.equal(swapSections({ AC: 5 }, amplified, worn)[0].label, 'base vs base - you wear it merged to +11, amplified')
-  assert.equal(hostText(amplified), 'Shiverback-Hide Boots +11 (amplified)')
-  assert.deepEqual(section.changes.map(arrowText), ['AC 6→5', 'STR 5→-', 'STA 9→-', 'AGI 9→-', 'DEX -→8'])
-  // A base worn copy states no frame - there is only one reading and nothing to flag.
-  const [plain] = swapSections({ AC: 5 }, { key: worn.key, name: worn.name }, worn)
-  assert.equal(plain.label, undefined)
-  // No host, or a corpus with no row for it, is NO section - the card's other branches own those.
-  assert.deepEqual(swapSections({ AC: 5 }, null, worn), [])
-  assert.deepEqual(swapSections({ AC: 5 }, host, undefined), [])
-  // The same item against itself has an empty section and a spelled reason.
-  const [same] = swapSections(worn.stats, host, worn)
-  assert.deepEqual(same.changes, [])
-  assert.equal(typeof NO_BASE_CHANGE, 'string')
-})
-
-test('the hovered side is BASE too: a row the slider scaled is read back from the corpus by key', () => {
-  const base: GearRow = {
-    key: 'shiverback-hide boots', name: 'Shiverback-Hide Boots', searchKey: 'shiverback-hide boots',
-    slots: ['FEET'], classes: [], races: ['ALL'], flags: [], quest: false, playerCrafted: false,
-    stats: { AC: 6, STA: 9 }, effects: []
-  }
-  const scaled: GearRow = { ...base, stats: { AC: 12, STA: 18 } }
-  const byKey = new Map([[base.key, base]])
-  assert.deepEqual(baseStats(scaled, byKey), { AC: 6, STA: 9 }, 'the slider never enters the subtraction')
-  const [same] = swapSections(baseStats(scaled, byKey), { key: base.key, name: base.name }, base)
-  assert.deepEqual(same.changes, [], 'the same item worn reads as no change, at any slider position')
-  assert.deepEqual(baseStats(scaled, new Map()), scaled.stats, 'no corpus row: the row is all there is')
-})
-
-test('the pipeline end to end: compareStats rows feed the grouped form losslessly', () => {
-  // The screenshot case, in miniature: hovered states DEX and HP, worn states AC higher and STR.
-  const rows = compareStats({ AC: 5, DEX: 8, HP: 40 }, { AC: 10, STR: 9 })
-  const byKey = new Map(rows.map((r) => [r.key, r]))
-  assert.equal(compareDirection(byKey.get('AC')!), 'loss')
-  assert.equal(compareDirection(byKey.get('STR')!), 'loss')
-  assert.equal(compareDirection(byKey.get('DEX')!), 'gain')
-  assert.equal(compareDirection(byKey.get('HP')!), 'gain')
-  assert.equal(arrowText(byKey.get('AC')!), 'AC 10→5')
+  const ahead = (rows: ReturnType<typeof gearCompareRows>): Record<string, string> => Object.fromEntries(rows.map((r) => [r.label, r.ahead]))
+  assert.deepEqual(ahead(gearCompareRows(rod, worn)), { INT: 'worn', MP: 'worn', MR: 'best', DMG: 'best', DELAY: 'worn', Ratio: 'best' })
+  assert.deepEqual(ahead(gearCompareRows(worn, rod)), { INT: 'best', MP: 'best', MR: 'worn', DMG: 'worn', DELAY: 'best', Ratio: 'worn' })
+  assert.equal(compareDirection({ key: 'INT', item: -5, equipped: -10 }), 'gain', 'the smaller penalty is the better one')
 })

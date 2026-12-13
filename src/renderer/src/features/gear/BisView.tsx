@@ -10,10 +10,9 @@
 import { useDeferredValue, useEffect, useMemo, useState, type JSX, type ReactNode } from 'react'
 import { Box, Checkbox, Chip, FormControlLabel, Stack, TextField, Typography } from '@mui/material'
 import { CLASS_ABBRS, type ClassAbbr } from '@shared/classCombo'
-import { ITEM_UPGRADE_BASE, isAmplified, withAmplification, type ItemUpgradeState } from '@shared/itemUpgrade'
+import { ITEM_UPGRADE_BASE, isAmplified, type ItemUpgradeState } from '@shared/itemUpgrade'
 import { alignPairsToWorn, bisAdmits, buildBisSheet, defaultChipCaps, itemHasteCap, wornBySheet, type BisOptions } from '@shared/planner/bisSheet'
 import type { GearRow } from '@shared/planner/gear'
-import { scaleGearRow } from '@shared/planner/gearScale'
 import type { OutsideStats } from '@shared/planner/statOutside'
 import { attributeCaps, itemHasteRoom, type StatCaps } from '@shared/planner/statCaps'
 import { activeChips, type TierChip, type TierSetup } from '@shared/planner/tierChips'
@@ -40,6 +39,7 @@ import { loadoutTotals, ownedCopies, totalsRows } from './bisText'
 import { useExcludedItems } from './excludedItems'
 import { collectionOnlyKeys } from './gearOwnership'
 import { useEraHidden, useLeftOut, useGearClasses, useGearCompare, useGearIndex, useGearOwnership, useUpgradeState, type GearClasses, type GearCompareData } from './gearData'
+import { wornCell } from './gearCompare'
 import { scaleAll } from './gearFilter'
 import TierBoard from './TierBoard'
 import UpgradeSlider from './UpgradeSlider'
@@ -96,13 +96,10 @@ function useWorn(compare: GearCompareData, state: ItemUpgradeState): { cells: Ma
     const cells = new Map<PlanSlotId, WornCell>()
     const rows: GearRow[] = []
     for (const [cell, host] of compare.equipped) {
-      const base = compare.byKey.get(host.key)
-      // At the slider's state, as the candidates are: like for like (the worn +N is still shown). Its Amplification is
-      // its own: amplified at +11 when the dump says the slot is filled, not when it is empty (whatever the box says).
-      const amplified = host.amplified === true
-      const row = base === undefined ? undefined : scaleGearRow(base, withAmplification(state, amplified))
-      if (row !== undefined) rows.push(row)
-      cells.set(cell, { name: host.name, tier: host.tier, ...(amplified ? { amplified } : {}), row })
+      // At the slider's state, as the candidates are, with its own Amplification (gearCompare.ts `wornCell`).
+      const worn = wornCell(host, compare.byKey, state)
+      if (worn.row !== undefined) rows.push(worn.row)
+      cells.set(cell, worn)
     }
     return { cells, rows }
   }, [compare, state])

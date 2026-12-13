@@ -10,6 +10,7 @@ import type { CapRules } from '../../../../shared/planner/bisCaps'
 import type { OutsideStats } from '../../../../shared/planner/statOutside'
 import { aimLabel } from '../../../../shared/planner/aimStats'
 import { countedAmount, isAttribute, type Attribute, type StatCap } from '../../../../shared/planner/statCaps'
+import { ITEM_STATS_KNOWN_MAX_TIER } from '../../../../shared/itemStats'
 import type { GearOwnershipMap } from './gearOwnership'
 
 /** The reference image's lane colours (sampled, plan "The images"); Off is the app's grey. */
@@ -172,11 +173,52 @@ export function diffText(d: number, o: { places?: number; unit?: string } = {}):
   return Number(size) === 0 ? '=' : `${d > 0 ? '+' : '\u2212'}${size}${o.unit ?? ''}`
 }
 
-/** A chip's Diff, of the two values as they are written, so the column always adds up to what is beside it. */
-function chipDiffText(chip: StatKey, best: number, worn: number): string {
-  const places = chip.startsWith('RATIO_') ? 2 : chip === 'RESISTS' ? 1 : 0
+/** A Diff of two values as they are written (rounded to `places` first), so the column always adds up to what is beside it. */
+export function writtenDiffText(best: number, worn: number, o: { places?: number; unit?: string } = {}): string {
+  const places = o.places ?? 0
   const shown = (v: number): number => Math.round(v * 10 ** places) / 10 ** places
-  return diffText(shown(best) - shown(worn), { places, unit: chip === 'HASTE' ? '%' : '' })
+  return diffText(shown(best) - shown(worn), { places, unit: o.unit })
+}
+
+/** A chip's Diff. */
+function chipDiffText(chip: StatKey, best: number, worn: number): string {
+  return writtenDiffText(best, worn, { places: chip.startsWith('RATIO_') ? 2 : chip === 'RESISTS' ? 1 : 0, unit: chip === 'HASTE' ? '%' : '' })
+}
+
+/** What the slider note needs of a worn copy: its real tier, its Amplification, and whether the item data knows it. */
+export interface WornTier {
+  tier?: number
+  amplified?: boolean
+  row?: object
+}
+
+/** The tier both items are read at: `Both at +5, amplified (the slider)`. */
+export function plusHead(plus: number, amplified = false): string {
+  return `Both at +${String(plus)}${amplified ? ', amplified' : ''} (the slider)`
+}
+
+/**
+ * Which tier the numbers are at, the tier each worn copy really is when that differs, and at +11 whose
+ * Amplification counts (the slider's box for the candidate, the dump for a worn copy). One worn copy on the
+ * Best in slot hover; one per place on the Gear tab's.
+ */
+export function plusNote(plus: number, worn: WornTier | undefined | readonly (WornTier | undefined)[], amplified = false): string {
+  const list: readonly (WornTier | undefined)[] = isWornList(worn) ? worn : [worn]
+  const known = list.filter((w): w is WornTier => w?.row !== undefined)
+  const tiers = [...new Set(known.map((w) => w.tier ?? 0).filter((t) => t !== plus))].map((t) => `+${String(t)}`)
+  const tier = tiers.length === 0 ? '' : `; you wear yours at ${tiers.join(' and ')}`
+  const amps = [...new Set(known.map((w) => ampNote(plus, w, amplified)))].join('')
+  return `${plusHead(plus, amplified)}${tier}${amps}.`
+}
+
+const isWornList = (w: WornTier | undefined | readonly (WornTier | undefined)[]): w is readonly (WornTier | undefined)[] => Array.isArray(w)
+
+/** At +11, whose Amplification Exaltation counts: the slider's box for the candidate, the dump for the worn copy. */
+function ampNote(plus: number, worn: WornTier, amplified: boolean): string {
+  if (plus <= ITEM_STATS_KNOWN_MAX_TIER) return ''
+  if (worn.amplified === true) return '; yours is amplified, by the exaltation in its own Amplification slot'
+  if (!amplified) return ''
+  return (worn.tier ?? 0) > ITEM_STATS_KNOWN_MAX_TIER ? '; yours has its Amplification slot empty, so it is not amplified' : '; yours is read un-amplified (no Amplification slot below +11)'
 }
 
 /** One line of the hover's compare: a stat, the best item's value, the worn item's, the change and who is ahead. */

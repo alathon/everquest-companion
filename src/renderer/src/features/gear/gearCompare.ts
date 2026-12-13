@@ -45,21 +45,29 @@
 //    The cost is honest and stated here: an any-slot item is invisible to this card.
 //
 // ---------------------------------------------------------------------------
-// AND THE COMPARISON ITSELF IS LAW 1, TWICE
+// THE TABLE (owner, 2026-12-12: "use the same one we have built on the gear best in slot")
 // ---------------------------------------------------------------------------
 //
-// An absent stat means the page STATED none, never zero (`GearStats`), so a delta against an absent
-// value is not a number: `HASTE 41% vs —` is what this file writes, and the parenthesised delta
-// appears only where BOTH sides stated the key. The second half is the equipped copy's ` +N`: the
-// dump states the tier and nothing about the exp banked toward the next one, so the worn item is
-// scaled at `{full: tier, fraction: 0}` — a FLOOR on what it reads, and `shared/itemUpgrade.ts
-// upgradeStateForTier` says so in one place rather than at each call site.
+// The hover draws Best in slot's compare table (BisParts `CompareTable`): Worn, this item, Diff, left
+// to right. Its rows are `gearCompareRows`: every stat either item states, in the Gear table's column
+// order and header words, values in the table's own spelling (`statText`), the Diff in Best in slot's
+// (`writtenDiffText`). BOTH items are read at the slider's tier, as Best in slot reads them
+// (`wornCell`: the worn copy's own Amplification, from the dump); the worn copy's real tier is in its
+// name and in the slider note's hover. A missing stat reads 0 in the table, as on Best in slot.
+// This replaced the two-card pair and its base-to-base swap lines.
 
-import { GEAR_STAT_KEYS, type GearRow, type GearStatKey, type GearStats } from '../../../../shared/planner/gear'
+import { ITEM_MERGE_MAX_TIER } from '../../../../shared/itemStats'
+import { isAmplified, percentLabel, withAmplification, type ItemUpgradeState } from '../../../../shared/itemUpgrade'
+import { GEAR_PERCENT_STAT_KEYS, GEAR_STAT_KEYS, isGearStatKey, type GearRow, type GearStatKey, type GearStats } from '../../../../shared/planner/gear'
+import { gearRatio, scaleGearRow } from '../../../../shared/planner/gearScale'
 import type { PlannerInventoryHost } from '../../../../shared/planner/inventorySlots'
+import { gearHandedness } from '../../../../shared/planner/roleWeights'
 import { cellsForSlot, planSlotLabel, type EquipSlot, type PlanSlotId } from '../../../../shared/planner/types'
 import { outputAgeLabel } from '../../lib/outputFreshness'
-import { statText } from './gearColumns'
+import type { StatPair } from './BisParts'
+import { plusHead, plusNote, writtenDiffText } from './bisText'
+import { PICKABLE_COLUMNS, statText } from './gearColumns'
+import { headerLabel } from './gearHeaders'
 
 // ---- what is worn where ----------------------------------------------------------------------
 
@@ -108,88 +116,94 @@ export function equippedCells(index: EquippedIndex, slots: readonly EquipSlot[])
   return out
 }
 
-// ---- the numbers -------------------------------------------------------------------------------
+// ---- the worn copy, at the slider ---------------------------------------------------------
 
-/** One stat key, as each side states it (or does not), and the difference where both did. */
-export interface StatCompare {
-  key: GearStatKey
-  /** the hovered item's value — absent when its page states the key not at all */
-  item?: number
-  /** the worn item's value at its own `+N` — absent when its page states none, or none is worn */
-  equipped?: number
-  /** `item - equipped`, present ONLY when both sides stated the key (law 1) */
-  delta?: number
+/** What the dump says is worn in a cell: the name and tier as worn, and the item data's row (at the slider) when it knows it. */
+export interface WornCell {
+  name: string
+  tier?: number
+  /** its +11 Amplification slot holds an exaltation (the dump): its row is read amplified */
+  amplified?: boolean
+  row?: GearRow
 }
 
 /**
- * The comparison, in the corpus's own key order (`GEAR_STAT_KEYS`, which is the order the table
- * draws its columns in — so the card and the row cannot disagree about what comes first).
- *
- * A key is included when EITHER side states it. Two rules cut the noise, and both are about what a
- * hover card is for:
- *   * a key both sides state at the SAME value is left out — nothing changes, and a card listing
- *     twelve identical numbers buries the two that moved;
- *   * …but only when there IS an equipped side. `compareStats(stats, null)` is how the card draws
- *     the item's own stat list, and there every stated key survives.
+ * A worn copy at the slider's state, as the candidates are: like for like (the worn +N is still named). Its
+ * Amplification is its own: amplified at +11 when the dump says the slot is filled, whatever the box says.
  */
-export function compareStats(item: GearStats, equipped: GearStats | null): StatCompare[] {
-  const out: StatCompare[] = []
-  for (const key of GEAR_STAT_KEYS) {
-    const mine = item[key]
-    const theirs = equipped === null ? undefined : equipped[key]
+export function wornCell(host: PlannerInventoryHost, byKey: ReadonlyMap<string, GearRow>, state: ItemUpgradeState): WornCell {
+  const base = byKey.get(host.key)
+  const amplified = host.amplified === true
+  const row = base === undefined ? undefined : scaleGearRow(base, withAmplification(state, amplified))
+  return { name: host.name, tier: host.tier, ...(amplified ? { amplified } : {}), row }
+}
+
+/** `Thelvorn, Blade of Light +5`, `Ring +11 (amplified)`: a worn copy's name, its tier when past base. */
+export function wornName(worn: Pick<WornCell, 'name' | 'tier' | 'amplified'>): string {
+  return `${worn.name}${worn.tier === undefined || worn.tier === 0 ? '' : ` +${String(worn.tier)}`}${worn.amplified === true ? ' (amplified)' : ''}`
+}
+
+// ---- the rows ------------------------------------------------------------------------------
+
+/** The keys the hover compares: the stats and the weapon ratio, in the Gear table's column order (the derived scores left out). */
+export const COMPARE_KEYS: readonly CompareKey[] = PICKABLE_COLUMNS.filter((k): k is CompareKey => k === 'RATIO' || isGearStatKey(k))
+
+export type CompareKey = GearStatKey | 'RATIO'
+
+/** One stat key as each side states it (or does not): what `compareDirection` reads. */
+export interface StatCompare {
+  key: CompareKey
+  /** the hovered item's value; absent when it states none */
+  item?: number
+  /** the worn item's value; absent when it states none, or nothing is worn */
+  equipped?: number
+}
+
+function valueOf(stats: GearStats, key: CompareKey): number | undefined {
+  return key === 'RATIO' ? gearRatio(stats) : stats[key]
+}
+
+/** The Diff's decimals and unit: the two non-integer keys keep theirs, a percent key its `%`. */
+function diffForm(key: CompareKey): { places: number; unit: string } {
+  return { places: key === 'RATIO' ? 2 : key === 'WEIGHT' ? 1 : 0, unit: (GEAR_PERCENT_STAT_KEYS as readonly string[]).includes(key) ? '%' : '' }
+}
+
+/**
+ * The hover's table rows: every stat either side states, Worn against this item, the Diff signed and coloured
+ * by which side is BETTER (`compareDirection`: Delay and Weight run the other way, a penalty is a loss).
+ * `worn` undefined is nothing worn (or no dump): every worn cell reads 0.
+ */
+export function gearCompareRows(item: GearStats, worn: GearStats | undefined): StatPair[] {
+  const out: StatPair[] = []
+  for (const key of COMPARE_KEYS) {
+    const mine = valueOf(item, key)
+    const theirs = worn === undefined ? undefined : valueOf(worn, key)
     if (mine === undefined && theirs === undefined) continue
-    if (mine !== undefined && theirs !== undefined) {
-      if (mine === theirs) continue
-      out.push({ key, item: mine, equipped: theirs, delta: mine - theirs })
-      continue
-    }
-    if (mine === undefined) out.push({ key, equipped: theirs })
-    else out.push({ key, item: mine })
+    const diff = writtenDiffText(mine ?? 0, theirs ?? 0, diffForm(key))
+    const better = compareDirection({ key, item: mine, equipped: theirs }) === 'gain'
+    out.push({
+      chip: key,
+      label: headerLabel(key),
+      best: mine === undefined ? '-' : statText(mine, key),
+      worn: theirs === undefined ? '-' : statText(theirs, key),
+      diff,
+      ahead: diff === '=' ? 'same' : better ? 'best' : 'worn'
+    })
   }
   return out
 }
 
-/** `AC 20`, `HASTE 41%` — one stated stat, in the table's own spelling (`statText`). */
-export function statPairText(key: GearStatKey, value: number): string {
-  return `${key.replace(/_/g, ' ')} ${statText(value, key)}`
-}
-
-/**
- * One comparison line: `AC 20 vs 32 (-12)`, or `HASTE 41% vs none` where one side said nothing.
- *
- * `none` IS THE WORD, not a dash and not a zero. It means exactly what a blank cell means in the
- * table — that page states no such line — and it is spelled out because a comparison is read as a
- * sentence: "41% vs none" cannot be misread the way "41% vs -" can. A signed delta is appended only
- * when the subtraction is defined; see the header's law-1 paragraph.
- */
-export function compareText(entry: StatCompare): string {
-  const label = entry.key.replace(/_/g, ' ')
-  const mine = entry.item === undefined ? 'none' : statText(entry.item, entry.key)
-  const theirs = entry.equipped === undefined ? 'none' : statText(entry.equipped, entry.key)
-  if (entry.delta === undefined) return `${label} ${mine} vs ${theirs}`
-  const sign = entry.delta > 0 ? '+' : ''
-  return `${label} ${mine} vs ${theirs} (${sign}${statText(entry.delta, entry.key)})`
-}
-
-// ---- the swap reading (fork, kaltinril 2026-09-05) -------------------------------------------
-// The card stopped printing COMPARISONS and started printing the SWAP: what equipping the hovered
-// item gains you and what it costs you, colored and grouped by direction ("the comparison thing…
-// it's hard to see what the heck it's trying to show"). The sentence vocabulary above survives for
-// anything that still wants prose; the three functions below are the grouped form's words, and they
-// are pure so the node tests can pin them.
-
-/** Which way the SWAP moves this key: equipping the hovered item GAINS it or LOSES it. A key both
- *  sides state at one value never reaches here (`compareStats` drops it). */
+/** Which way the swap moves a key: equipping the hovered item GAINS it or LOSES it. */
 export type SwapDirection = 'gain' | 'loss'
 
 /** The two keys where MORE is WORSE: delay divides damage (`damageRatio`), and weight "is a COST,
  *  not worth" (roleWeights' own census). Direction flips for them; nothing else is editorialized. */
-const LOWER_IS_BETTER: ReadonlySet<GearStatKey> = new Set(['DELAY', 'WEIGHT'])
+const LOWER_IS_BETTER: ReadonlySet<CompareKey> = new Set<CompareKey>(['DELAY', 'WEIGHT'])
 
 /** Of those two, the one whose mere PRESENCE is a cost. A DELAY stated on one side only is the
  *  weapon itself arriving or leaving (a shield hovered over a worn off-hand weapon), so it reads
  *  the way that weapon's DMG beside it does; only weight flips when one side is silent. */
-const PRESENCE_IS_COST: ReadonlySet<GearStatKey> = new Set(['WEIGHT'])
+const PRESENCE_IS_COST: ReadonlySet<CompareKey> = new Set<CompareKey>(['WEIGHT'])
 
 export function compareDirection(entry: StatCompare): SwapDirection {
   if (entry.item === undefined || entry.equipped === undefined) {
@@ -202,52 +216,92 @@ export function compareDirection(entry: StatCompare): SwapDirection {
   return entry.item > entry.equipped === !LOWER_IS_BETTER.has(entry.key) ? 'gain' : 'loss'
 }
 
-/**
- * One swap entry: `AC 10→5` — the WORN value first, the hovered item's second, because that is the
- * direction the swap moves. `—` where a side states nothing: the sentence rule above ("none is the
- * word") is about a PROSE line where a dash misreads as a minus; in the arrow pair the dash sits
- * between a label and an arrow and reads as the blank cell it is.
- */
-export function arrowText(entry: StatCompare): string {
-  const label = entry.key.replace(/_/g, ' ')
-  // The UNSTATED placeholder is a normal dash, never U+2014 - AGENTS.md holds the glyph-as-data
-  // placeholder to the same rule as prose copy.
-  const worn = entry.equipped === undefined ? '-' : statText(entry.equipped, entry.key)
-  const mine = entry.item === undefined ? '-' : statText(entry.item, entry.key)
-  return `${label} ${worn}→${mine}`
+// ---- the places a row could go ------------------------------------------------------------
+
+/** The weapon block a two-hander is weighed against: the main hand's alone (an off-hand weapon's DMG does not add to it). */
+const WEAPON_KEYS: ReadonlySet<GearStatKey> = new Set<GearStatKey>(['DMG', 'DELAY', 'DMG_BONUS', 'BACKSTAB', 'RANGE'])
+
+/** What both hands give: the stats summed (haste the higher, it does not stack), the weapon block the main hand's. */
+export function bothHands(main: GearStats | undefined, off: GearStats | undefined): GearStats {
+  const out: Partial<Record<GearStatKey, number>> = {}
+  for (const key of GEAR_STAT_KEYS) {
+    const a = main?.[key]
+    const b = WEAPON_KEYS.has(key) ? undefined : off?.[key]
+    if (a === undefined && b === undefined) continue
+    out[key] = key === 'HASTE' ? Math.max(a ?? 0, b ?? 0) : (a ?? 0) + (b ?? 0)
+  }
+  return out
+}
+
+/** One place the dump says is worn (or bare), with the copy in it read at the slider. */
+export interface WornPlace extends EquippedCell {
+  worn?: WornCell
+}
+
+/** One way the hovered item could go on: one place, or both hands for a two-hander; and its table. */
+export interface CompareChoice {
+  places: WornPlace[]
+  /** the hovered item is the one worn here: no table, the hover says so */
+  same: boolean
+  /** a worn copy the item data has no numbers for: no table, the hover says so */
+  unknown: boolean
+  /** a two-hander, weighed against both hands */
+  twoHand: boolean
+  rows: StatPair[]
+}
+
+/** What the choices are worked out from: the Gear tab's `GearCompareData`. */
+export interface CompareInputs {
+  equipped: EquippedIndex
+  byKey: ReadonlyMap<string, GearRow>
+  state: ItemUpgradeState
+  hasDump: boolean
+  ready: boolean
 }
 
 /**
- * THE CARD COMPARES BASE TO BASE — the fork ruling (kaltinril, 2026-09-05: *"i think the card
- * should show base comparison honestly"*), and a deliberate reversal of the worn-at-its-own-`+N`
- * reading this file carried before it. That reading was a fact about a swap today, but it
- * contradicted the route's own admission math (fold rule 6, base against base) every time a merged
- * item was involved: the route called a drop an upgrade and the hover showed all red. One math,
- * both surfaces. The honesty is in the LABEL: when the worn copy is merged the card says so, so
- * "base vs base" is a stated frame rather than a hidden one — and a merged copy's real numbers
- * still live on the Character tab, whose job that is (JOS-416).
+ * Each way the hovered item could go on, in the item's slot order (decision 1). A two-hander is ONE choice
+ * against both hands (it closes the off hand); a ring or a one-hander that states both hands is one choice
+ * per place. Before the first read, with no dump, or with no place to go: no choice (the caller draws the
+ * item against nothing).
  */
-export interface SwapSection {
-  /** the frame, stated: absent when the worn copy is base and there is nothing to flag */
-  label?: string
-  changes: StatCompare[]
+export function compareChoices(row: GearRow, data: CompareInputs): CompareChoice[] {
+  if (!data.ready || !data.hasDump) return []
+  const cells = equippedCells(data.equipped, row.slots)
+  const place = (cell: EquippedCell): WornPlace => (cell.host === null ? cell : { ...cell, worn: wornCell(cell.host, data.byKey, data.state) })
+  if (gearHandedness(row.skill) === '2h' && cells.some((c) => c.cell === 'PRIMARY')) {
+    const hands = equippedCells(data.equipped, ['PRIMARY', 'SECONDARY']).map(place)
+    return [choiceOf(row, hands, true)]
+  }
+  return cells.map((c) => choiceOf(row, [place(c)], false))
 }
 
-/** The one line an empty base-to-base comparison prints — same item, nothing to say (law 1 says
- *  silence, this says WHY the card is silent). The e2e derives its expected words from here. */
-export const NO_BASE_CHANGE = 'no stat differs, base to base'
-
-export function swapSections(item: GearStats, host: PlannerInventoryHost | null, worn: GearRow | undefined): SwapSection[] {
-  if (host === null || worn === undefined) return []
-  const tier = host.tier ?? 0
-  const label = tier === 0 ? undefined : `base vs base - you wear it merged to +${String(tier)}${host.amplified === true ? ', amplified' : ''}`
-  return [{ label, changes: compareStats(item, worn.stats) }]
+function choiceOf(row: GearRow, places: WornPlace[], twoHand: boolean): CompareChoice {
+  const unknown = places.some((p) => p.worn !== undefined && p.worn.row === undefined)
+  const same = !twoHand && places[0]?.host?.key === row.key
+  if (unknown || same) return { places, same, unknown, twoHand, rows: [] }
+  const stats = places.map((p) => p.worn?.row?.stats)
+  const worn = twoHand ? bothHands(stats[0], stats[1]) : stats[0]
+  return { places, same, unknown, twoHand, rows: gearCompareRows(row.stats, worn) }
 }
 
-/** The hovered item's BASE numbers: the table hands the card its row scaled to the slider, so the
- *  base-to-base math reads the unscaled corpus row back by key (the row itself when there is none). */
-export function baseStats(row: GearRow, byKey: ReadonlyMap<string, GearRow>): GearStats {
-  return byKey.get(row.key)?.stats ?? row.stats
+// ---- the notes -----------------------------------------------------------------------------
+
+/** On screen under a two-hander's table; the full words are its hover title. */
+export const TWO_HAND_NOTE = 'A two-hander takes both hands'
+export const TWO_HAND_TITLE = "A two-hander takes both hands: the Worn column adds up both hands' stats (haste the higher one); DMG, Delay and Ratio are the main hand's."
+
+/** The slider line on screen: `Both at +3 (the slider) · 3/8 · +33.3%`; the tiers worn are in its hover (`plusNote`). */
+export function sliderText(state: ItemUpgradeState): string {
+  const full = state.full
+  const denominator = full === 0 || full >= ITEM_MERGE_MAX_TIER ? 0 : 2 ** full
+  const fraction = denominator > 0 ? ` · ${String(state.fraction)}/${String(denominator)}` : ''
+  return `${plusHead(full, isAmplified(state))}${fraction}${full === 0 ? '' : ` · ${percentLabel(state)}`}`
+}
+
+/** The slider line's hover: the tier each worn copy really is, and whose Amplification counts (Best in slot's words). */
+export function sliderTitle(state: ItemUpgradeState, choices: readonly CompareChoice[]): string {
+  return plusNote(state.full, choices.flatMap((c) => c.places.map((p) => p.worn)), isAmplified(state))
 }
 
 /** `Thelvorn, Blade of Light +5` — the worn copy as the dump names it, tier and all. */
