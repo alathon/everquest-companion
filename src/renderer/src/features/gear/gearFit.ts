@@ -17,8 +17,15 @@ import { HEADER_PAD_PX, columnFitKind, columnMaxPx, headerLabel, headerMinPx } f
 import { ownedCellText, ownershipFor, type GearOwnershipMap } from './gearOwnership'
 import type { GearViewRow } from './gearData'
 
-/** The gear table's cells: MUI's small body cell, and the centred header's own padding (GearTableHead). */
-export const GEAR_FIT_METRICS: FitMetrics = { size: 14, headSize: 14, headWeight: 500, pad: 32, headPad: 2 * HEADER_PAD_PX }
+/**
+ * The gear table's cells: MUI's small body cell (14 px, 16 a side), the centred header's own padding
+ * (GearTableHead, 6 a side, 500 weight), and `cover`: each column holds 95% of its non-empty cells whole. Over
+ * 7,042 items a column's widest 5% are long tails (a Level cell listing three zones, "PRIMARY RANGE SECONDARY
+ * AMMO"), and fitting them widened the column for every row; those few ellipsize with their title (the name
+ * with its compare card). Measured 2026-12-12 in the app's font: p95 Slot 139, Zone 146, Level 43, Mob 158,
+ * Item 208 px, against maxima of 236, 185, 421, 226 and 291.
+ */
+export const GEAR_FIT_METRICS: FitMetrics = { size: 14, headSize: 14, headWeight: 500, pad: 32, headPad: 2 * HEADER_PAD_PX, cover: 0.95 }
 
 /** The compact wish button's fixed width (WishToggle: 66, "Remove") and the cell's slim padding (4 + 4). */
 const WISH_PX = 66

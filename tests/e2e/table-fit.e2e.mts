@@ -72,10 +72,44 @@ async function gear(at: At): Promise<void> {
   await page.click(id('tab-gear'), { timeout: 15_000 }).catch(() => undefined)
   await appears(page, id('gear-row'), 30_000)
   check(`[${String(w)} gear] the table is in its fitted layout`, (await page.getAttribute(id('gear-table'), 'data-layout')) === 'fit')
+  await expectMeasureAgrees(page, w)
   await judge(at, 'gear', [id('gear-table')])
   await page.click(id('tab-voidMotes'), { timeout: 15_000 })
   await appears(page, id('gear-motes-row'), 20_000)
   await judge(at, 'gear-void-motes', [id('gear-motes-list')])
+}
+
+/**
+ * THE MEASURE AGREES WITH THE DRAWING. The fit measures text off the page (a canvas in the theme's font, at the
+ * cell's size and weight; `lib/textWidth.ts`); each drawn Gear body cell's plain text is measured both ways, and
+ * the two must agree within 2 px, or every fitted width is off by the difference. And no column the fit sized
+ * is narrower than its widest drawn cell's text plus the cell's own padding, unless that cell says itself on
+ * hover (a long tail past the column's `cover`).
+ */
+async function expectMeasureAgrees(page: Page, w: number): Promise<void> {
+  // a string body: no named helpers can reach the page (the test loader's __name)
+  const r = (await page.evaluate(`(() => {
+    const ctx = document.createElement('canvas').getContext('2d')
+    let worst = 0, judged = 0
+    const short = []
+    for (const td of Array.from(document.querySelectorAll('[data-testid="gear-row"] td'))) {
+      if (td.children.length > 0) continue
+      const text = (td.textContent || '').trim()
+      if (text === '') continue
+      const s = getComputedStyle(td)
+      ctx.font = s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily
+      const range = document.createRange()
+      range.selectNodeContents(td)
+      const drawn = range.getBoundingClientRect().width
+      worst = Math.max(worst, Math.abs(drawn - ctx.measureText(text).width))
+      judged++
+      const need = drawn + parseFloat(s.paddingLeft) + parseFloat(s.paddingRight)
+      if (need > td.getBoundingClientRect().width + 1 && !td.hasAttribute('title')) short.push(text)
+    }
+    return { worst: Math.round(worst * 10) / 10, judged, short: short.slice(0, 5) }
+  })()`)) as { worst: number; judged: number; short: string[] }
+  check(`[${String(w)} gear] the canvas measure agrees with the drawn text within 2 px`, r.judged > 0 && r.worst <= 2, `${String(r.judged)} cells, worst ${String(r.worst)} px`)
+  check(`[${String(w)} gear] no drawn cell is wider than its column without a title`, r.short.length === 0, r.short.join(' | '))
 }
 
 async function loot(at: At): Promise<void> {

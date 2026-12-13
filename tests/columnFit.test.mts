@@ -89,3 +89,12 @@ test('a list in sections is measured as one table, every section counted', () =>
   assert.equal(fitColumnPx(NAME, sections, measure), 23 * 7 + PAD)
   assert.equal(fitColumns([NAME], sections, measure).total, 23 * 7 + PAD)
 })
+
+test('cover: a big table fits a share of its non-empty cells, so a rare long tail does not widen every row', () => {
+  const tail = rows([...Array.from({ length: 99 }, () => 'n65'), 'x'.repeat(30)])
+  const m = { ...MUI_TABLE_METRICS, cover: 0.95 }
+  assert.equal(fitColumnPx({ ...NAME, max: 1000 }, tail, measure), 30 * 7 + PAD, 'without cover the widest cell wins')
+  assert.equal(fitColumnPx({ ...NAME, label: '', max: 1000 }, tail, measure, m), 3 * 7 + PAD, 'with it, the 1% tail ellipsizes')
+  const empty = rows(['', '', ''])
+  assert.equal(fitColumnPx({ ...NAME, label: 'Own' }, empty, measure, m), headerFloorPx({ ...NAME, label: 'Own' }, measure), 'an all-empty column is its header')
+})

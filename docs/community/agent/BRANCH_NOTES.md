@@ -9407,3 +9407,9 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
   roster box scrolls sideways (`overflowX: auto`). The tall sizes wrap names and keep LIST_COLUMN.
 - Maps zone pane: 268 px up to `PANE_MAX_WIDTH` 360 (480 squeezed the map until a map label covered the zone-size card in maps.e2e) from its rows' name + level (or caption) + `ROW_CHROME`.
 - Trap: a `page.evaluate` body takes no named arrow helpers (`const f = () => ...` gets `__name`); clipGuards inlines.
+- `FitMetrics.cover` (Gear: 0.95): the share of a column's non-empty cells it fits whole; the long tail ellipsizes
+  with its title. Measured 2026-12-12 over the 7,042-item index in the app's font (text only, p50/p95/max px):
+  Slot 40/139/236, Zone 94/146/185, Level 15/43/421, Mob 111/158/226, Item 127/208/291. The canvas measure agrees
+  with the drawn text to 0 px (table-fit.e2e `expectMeasureAgrees`); th is 14 px 500 with 6 px a side, td 14 px 400
+  with 16 a side. With every column at its content's p95, the default Gear set needs ~1,290 px; a 1280 window gives
+  the table ~1,013, so AC/HP/MP/Ratio sit past a sideways scroll unless cells are cut (owner's call).

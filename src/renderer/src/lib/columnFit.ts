@@ -86,6 +86,13 @@ export interface FitMetrics {
   pad: number
   /** a header cell's, both sides together */
   headPad: number
+  /**
+   * The share of a column's non-empty cells it fits whole, 1 (all of them, the default) or less for a big
+   * windowed table whose every cell says itself on hover: at 0.95 the widest 5% (Gear's "Iceclad Ocean 30 - 34,
+   * Great Divide: 34 - 36, ..." in a Level column of "65"s) ellipsize with their title instead of widening the
+   * column for every row.
+   */
+  cover?: number
 }
 
 /** MUI's `size="small"` table cell. */
@@ -171,11 +178,28 @@ function cellsOf<R>(cellOf: (row: R) => FitCell, rows: FitRows<R>): FitCell[] {
 export function fitColumnPx<R>(col: FitColumn<R>, rows: FitRows<R>, measure: Measure, m: FitMetrics = MUI_TABLE_METRICS): number {
   let want = 0
   if (col.cell === undefined) want = (col.extra ?? 0) + (col.pad ?? m.pad)
-  else {
-    const cellOf = col.cell
-    for (const c of longest(cellsOf(cellOf, rows))) want = Math.max(want, cellPx(col, c, measure, m))
-  }
+  else if ((m.cover ?? 1) < 1) want = coverPx(col, cellsOf(col.cell, rows), measure, m)
+  else for (const c of longest(cellsOf(col.cell, rows))) want = Math.max(want, cellPx(col, c, measure, m))
   return Math.max(clampColumnPx(col, Math.ceil(want)), Math.ceil(headerFloorPx(col, measure, m)))
+}
+
+/** The width that holds `m.cover` of the column's non-empty cells whole (each distinct text measured once). An all-empty column is 0: its header sets it. */
+function coverPx<R>(col: FitColumn<R>, cells: readonly FitCell[], measure: Measure, m: FitMetrics): number {
+  const seen = new Map<string, number>()
+  const widths: number[] = []
+  for (const c of cells) {
+    if (lengthOf(c) === 0) continue
+    const key = typeof c === 'string' ? c : c.map((p) => p.text).join('\u0000')
+    let w = seen.get(key)
+    if (w === undefined) {
+      w = cellPx(col, c, measure, m)
+      seen.set(key, w)
+    }
+    widths.push(w)
+  }
+  if (widths.length === 0) return 0
+  widths.sort((a, b) => a - b)
+  return widths[Math.min(widths.length - 1, Math.ceil(widths.length * (m.cover ?? 1)) - 1)] ?? 0
 }
 
 /** How a table is measured: its text and padding, and the widths the user dragged. */
