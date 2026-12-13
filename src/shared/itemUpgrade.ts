@@ -32,10 +32,9 @@
 // there are exactly 1024 reachable states: Σ(2^full for full 0..9) + 1. It is a COUNT, not a
 // bitmask: a state is stored as `{full, fraction}`, so Kunark's +11 adds one state (1025) and
 // leaves every stored state as it was. +11 banks nothing either: it is bought with the Kunark
-// raid item (a Void Fragment of the Beyond), not merge exp. ITS STATS ARE NOT EXTRAPOLATED from +1..+10
-// (owner, 2026-11-29: "i have no idea what level 11 gear will be"; plan item 9): every stat rule reads
-// `statsState`, which holds a +11 at +10 (`itemStats.ITEM_STATS_KNOWN_MAX_TIER`), EXCEPT the stats the +11
-// windows settle at level 11 (see +11 BELOW). The STATE stays +11 (`normalizeUpgradeState`, the slider, the tier row).
+// raid item (a Void Fragment of the Beyond), not merge exp. Its stats were first held at +10 (owner, 2026-11-29:
+// "i have no idea what level 11 gear will be"); the +11 windows since say every rule runs at level 11 (+11 BELOW),
+// and since 2026-12-12 every one does, the stats no window has shown yet included (ALL OF +11 below).
 //
 // ============================================================================
 // +11 (RULERS OF KUNARK): LEVEL 11 ON THE +10 RULES, READ OFF THE OWNER'S WINDSTRIKER, 2026-12-10
@@ -69,16 +68,21 @@
 //     Accuracy 27.5%, NO Void line; amplified DMG 36 (16 -> 3.2, floored 3), Ratio 1.636, Accuracy 27.5%, Void 2.
 // Readings these refute: "level 13 on each key's rule" (Backstab 19, attributes 18, Accuracy 32.5%, Range 330),
 // "10% of the +11 value" (Void +1, Backstab +1), "the exaltation's own item stats again" (+50 HP).
-// STILL OPEN, and the words say so wherever the number shows: whether the 20% is of the HOST or of the slotted
+// STILL OPEN, kept here and off the screen (owner, 2026-12-12: "stop saying that +10 confusing"): whether the 20% is of the HOST or of the slotted
 // exaltation's donor item (every window so far holds the item's own exaltation, so the host's +0 is used); floor or
 // round (no fraction above .4 seen yet: 2.4, 3.2, 8.4 all floor and round alike); the resists, the regens, Haste and
 // a STATED SV Void (none amplified seen; they get nothing here), and a penalty (nothing). `amplified` is a fact about
 // one item: the slider's "Amplified" box at Tier 11 says it for every candidate, and a worn item's dump row says it
 // for that item (`-Slot11` holding an exaltation: inventorySlots.ts `amplificationOf`, `upgradeStateForTier`).
 // `tests/itemUpgradeAmplified.test.mts` pins the five windows.
-// Still held at +10 (`statsState`, `itemStats.PLUS11_STATS_NOTE`): Backstab (no un-amplified +11 backstab
-// weapon), the regens, Haste, a STATED SV Void, Weight over 5.0, and the window's percent label
-// (`upgradePercent`; a +11 window shows no tier bar).
+//
+// ALL OF +11 RUNS AT LEVEL 11 (owner, 2026-12-12, on "Some +11 stats shown at +10": "so if known, fix it, and stop
+// saying that +10 confusing right?", answered yes). The stats once held at +10 take their own +1..+10 rule one step on,
+// as every settled stat did: Backstab `base + floor(base * 11 / 20)` (Thornstinger's un-amplified 18 is 12 + 6, the
+// number its amplified 20 stands on); the regens, Haste and a STATED SV Void +1 a tier, so base + 11; Weight's curve
+// at 1 - 0.09 x 11 = 0.01 of the page, ceiled to a tenth (35.0 reads 0.4, 10.0 and under 0.1). No +11 window shows a
+// regen, Haste, a stated Void or a Weight over 5.0 yet. Only the window's percent label keeps +10's 100%
+// (`upgradePercent`, `itemStats.tierBonusPct`): a +11 window shows no tier bar or percent.
 //
 // ============================================================================
 // THE ROUNDING (load-bearing — the fixtures fail on any other spelling)
@@ -140,19 +144,13 @@
 // A partial tier (fraction > 0) takes the log curve in doubles as before.
 
 import type { ItemStat, ItemStatBlock } from './itemStats'
-import { ITEM_MERGE_MAX_TIER, ITEM_STATS_KNOWN_MAX_TIER } from './itemStats'
+import { ITEM_MERGE_MAX_TIER } from './itemStats'
 import { itemMaxTierNow } from './eraScope'
 
-/** Is this state +11 (past `ITEM_STATS_KNOWN_MAX_TIER`), where only the stats the +11 windows settle move on (to level 11)? */
+/** Is this state +11 (past the merge cap, `ITEM_MERGE_MAX_TIER`), where the Amplification slot exists? */
 export function isPlus11(state: ItemUpgradeState): boolean {
-  return normalizeUpgradeState(state).full > ITEM_STATS_KNOWN_MAX_TIER
+  return normalizeUpgradeState(state).full > ITEM_MERGE_MAX_TIER
 }
-
-/** The level a +11 gives the +10 rules (+11 above): DMG, every primary stat, the synthetic SV Void, Accuracy, Range. */
-const PLUS11_LEVEL = 11
-
-/** The heaviest base the +11 windows settle the Weight of (+11 above): 0.1 at +11, from 5.0 (Bo Staff), 4.0 and 2.0. */
-const PLUS11_WEIGHT_SETTLED_MAX = 5.0
 
 // ---- state ---------------------------------------------------------------------
 
@@ -185,21 +183,10 @@ export function itemUpgradeStateCount(max: number = itemMaxTierNow()): number {
 export function normalizeUpgradeState(state: ItemUpgradeState, cap: number = itemMaxTierNow()): ItemUpgradeState {
   const full = Math.min(cap, Math.max(0, Math.trunc(state.full) || 0))
   // The Amplification slot exists only past +10 (+11 from Kunark); below it the flag means nothing and is dropped.
-  if (full > ITEM_STATS_KNOWN_MAX_TIER && state.amplified === true) return { full, fraction: 0, amplified: true }
+  if (full > ITEM_MERGE_MAX_TIER && state.amplified === true) return { full, fraction: 0, amplified: true }
   if (full === 0 || full >= ITEM_MERGE_MAX_TIER) return { full, fraction: 0 }
   const max = 2 ** full - 1
   return { full, fraction: Math.min(max, Math.max(0, Math.trunc(state.fraction) || 0)) }
-}
-
-/**
- * The state the STAT MATHS reads: the normalized state, with a tier past the last one whose stats are
- * known (+11 from Kunark) held at +10 (`ITEM_STATS_KNOWN_MAX_TIER`), where no exp is banked. Every
- * scaling rule below reads this, so nothing extrapolates to +11; only the stats the +11 windows settle
- * read `isPlus11` first (+11 in the header).
- */
-export function statsState(state: ItemUpgradeState): ItemUpgradeState {
-  const s = normalizeUpgradeState(state)
-  return s.full > ITEM_STATS_KNOWN_MAX_TIER ? { full: ITEM_STATS_KNOWN_MAX_TIER, fraction: 0 } : s
 }
 
 /**
@@ -235,21 +222,24 @@ export function isAmplified(state: ItemUpgradeState): boolean {
   return normalizeUpgradeState(state).amplified === true
 }
 
-/** `full + fraction / 2^full` — the multiplier every stat reads (held at 10 past +10: `statsState`). */
+/** `full + fraction / 2^full` — the multiplier every stat reads (11 at +11: ALL OF +11 in the header). */
 export function effectiveLevel(state: ItemUpgradeState): number {
-  const s = statsState(state)
+  const s = normalizeUpgradeState(state)
   return s.full + s.fraction / 2 ** s.full
 }
 
 /** `2^full + fraction` — merge exp banked in total. Only the WEIGHT curve consumes it. */
 export function totalProgression(state: ItemUpgradeState): number {
-  const s = statsState(state)
+  const s = normalizeUpgradeState(state)
   return 2 ** s.full + s.fraction
 }
 
-/** The headline percentage: `effectiveLevel * 10` (tier 2 + 3/4 → 27.5; +11 reads +10's 100). */
+/**
+ * The headline percentage: `effectiveLevel * 10` (tier 2 + 3/4 → 27.5). +11 reads +10's 100, as `itemStats.tierBonusPct`
+ * does: a +11 window shows no tier bar or percent, so there is no +11 number to show (the stats run at level 11).
+ */
 export function upgradePercent(state: ItemUpgradeState): number {
-  return effectiveLevel(state) * 10
+  return Math.min(ITEM_MERGE_MAX_TIER, effectiveLevel(state)) * 10
 }
 
 /** `upgradePercent` as the window draws it: `+27.5%`, `+30%`, `+100%`. */
@@ -355,15 +345,13 @@ export function upgradeStatClass(key: string): UpgradeStatClass {
  * launch (PENALTIES in the header).
  */
 export function scalePrimary(base: number, state: ItemUpgradeState, penaltiesGrow = false): number {
-  const s = statsState(state)
+  const s = normalizeUpgradeState(state)
   if (base === 0) return 0
   if (base < 0 && penaltiesGrow) return -scalePrimary(-base, state)
   if (base < -10) return Math.min(0, base + excelRound((-base * effectiveLevel(s)) / 10, 0))
   if (base < 0) return Math.min(0, base + s.full)
-  const plus11 = isPlus11(state)
-  if (base <= 10) return base + (plus11 ? PLUS11_LEVEL : s.full)
-  const level = plus11 ? PLUS11_LEVEL : mergeCurveLevel(s)
-  return Math.floor(base + (base * level) / 10)
+  if (base <= 10) return base + s.full
+  return Math.floor(base + (base * mergeCurveLevel(s)) / 10)
 }
 
 /** Whether a block states a penalty the primary rule scales: a negative AC, attribute, HP/Mana/End or save. */
@@ -397,7 +385,7 @@ function mergeCurveLevel(s: ItemUpgradeState): number {
  */
 export function otherReading(key: string, base: number, state: ItemUpgradeState): number | undefined {
   if (base <= 0 || upgradeStatClass(key) !== 'backstab') return undefined
-  const s = statsState(state)
+  const s = normalizeUpgradeState(state)
   return s.fraction === 0 ? undefined : base + Math.floor((base * mergeCurveLevel(s)) / 20)
 }
 
@@ -407,9 +395,7 @@ export function otherReading(key: string, base: number, state: ItemUpgradeState)
  */
 export function scaleDamage(base: number, state: ItemUpgradeState): number {
   if (base <= 0) return base
-  const s = statsState(state)
-  const level = isPlus11(state) ? PLUS11_LEVEL : mergeCurveLevel(s)
-  return base + Math.floor((base * level) / 10)
+  return base + Math.floor((base * mergeCurveLevel(normalizeUpgradeState(state))) / 10)
 }
 
 /** What one tier adds to a range. */
@@ -432,14 +418,15 @@ const RANGE_PER_TIER = 10
  */
 export function scaleRange(base: number, state: ItemUpgradeState): number {
   if (base <= 0) return base
-  return base + RANGE_PER_TIER * (isPlus11(state) ? PLUS11_LEVEL : statsState(state).full)
+  return base + RANGE_PER_TIER * normalizeUpgradeState(state).full
 }
 
 /**
  * BACKSTAB: `base + floor(base * effective / 20)`, +5% per level, half DMG's rate. READ OFF THE GAME
  * (owner, 2026-10-24), not the slider, which copies Backstab unchanged: Torturer's Signature, base 15,
  * reads 15 16 17 18 18 19 20 at +1..+7 and 22 at +10, and 16 at tier 1 + 1/2 (so the fraction counts;
- * "one per two tiers" would read 15 there). One weapon measured.
+ * "one per two tiers" would read 15 there). One weapon measured. At +11, level 11: Thornstinger 12 reads 18 (2026-12-08,
+ * the number under its amplified 20), Torturer's Signature 15 would read 23.
  */
 export function scaleBackstab(base: number, state: ItemUpgradeState): number {
   if (base <= 0) return base
@@ -454,30 +441,31 @@ export function scaleBackstab(base: number, state: ItemUpgradeState): number {
  * line would read 3.75). Non-weapons are not measured and gain nothing here. At +11, 27.5% (+11 above).
  */
 export function weaponAccuracy(state: ItemUpgradeState): number {
-  const s = statsState(state)
+  const s = normalizeUpgradeState(state)
   if (s.full === 0) return 0
-  const level = isPlus11(state) ? PLUS11_LEVEL : Math.log2(totalProgression(s))
-  return Math.floor(ACCURACY_PER_TIER * 10 * level + 1e-9) / 10
+  return Math.floor(ACCURACY_PER_TIER * 10 * Math.log2(totalProgression(s)) + 1e-9) / 10
 }
 const ACCURACY_PER_TIER = 2.5
 
-/** FLAT (the three regens, Haste, and from Kunark a stated SV VOID): `base + full`, fraction ignored. */
+/**
+ * FLAT (the three regens, Haste, and from Kunark a stated SV VOID): `base + full`, fraction ignored; base + 11 at +11.
+ * No cap: no page or window states one (a Haste of 41% reads 51% at +10 and 52% at +11).
+ */
 export function scaleFlat(base: number, state: ItemUpgradeState): number {
   if (base <= 0) return base
-  return base + statsState(state).full
+  return base + normalizeUpgradeState(state).full
 }
 
 /**
  * WEIGHT: `max(0, ceilToOneDecimal(base * (1 - 0.09 * log2(totalProgression))))`.
  * The `base <= 0.1` test is an ENTRY GUARD (a feather-light item is never touched at all),
  * NOT an output clamp — the output clamps at 0. The CEILING is load-bearing: 3.0 at tier
- * 2 + 3/4 is 2.2420…, which ceils to 2.3 where round-to-nearest would say 2.2. At +11 a base of 5.0 or
- * less reads 0.1 (three +11 windows); a heavier one reads +10's weight (`statsState`), not settled (+11 above).
+ * 2 + 3/4 is 2.2420…, which ceils to 2.3 where round-to-nearest would say 2.2. At +11 the curve is 0.01 of the
+ * page, ceiled: 10.0 and under read 0.1 (three +11 windows: 5.0, 4.0, 2.0), 35.0 reads 0.4 (ALL OF +11 in the header).
  */
 export function scaleWeight(base: number, state: ItemUpgradeState): number {
-  const s = statsState(state)
+  const s = normalizeUpgradeState(state)
   if (s.full === 0 || base <= 0.1) return base
-  if (isPlus11(state) && base <= PLUS11_WEIGHT_SETTLED_MAX) return 0.1
   if (s.fraction === 0) {
     // Exact: base in hundredths times (100 - 9 * full) percent, ceiled to tenths.
     const hundredths = Math.round(base * 100)
@@ -519,7 +507,7 @@ export function voidTriggered(keys: Iterable<string>): boolean {
 
 /** The synthetic SV VOID's value at `state`: the tier, 11 at +11 (13 was an amplified window's; +11 above). */
 export function syntheticVoidSave(state: ItemUpgradeState): number {
-  return isPlus11(state) ? PLUS11_LEVEL : statsState(state).full
+  return normalizeUpgradeState(state).full
 }
 
 /** What an Amplification Exaltation adds to SV VOID (+11 header): 2, with or without a synthetic line under it. */
@@ -679,7 +667,6 @@ function withWeaponAccuracy(block: ItemStatBlock, stats: ItemStat[], state: Item
  * WEAPON gains an `Accuracy` line, both read off the game (`scaleBackstab`, `weaponAccuracy`).
  */
 export function scaleStatBlock(block: ItemStatBlock, state: ItemUpgradeState): ItemStatBlock {
-  // Each rule takes the +11 apart itself (`isPlus11`, `statsState`), so the state goes in as it is.
   const s = normalizeUpgradeState(state)
   const grow = block.penaltiesGrow === true
   const saves = block.saves.map((sv) => scaleStat(sv, s, grow))

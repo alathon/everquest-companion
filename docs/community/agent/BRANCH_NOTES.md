@@ -156,6 +156,15 @@ where one exists.
   (AC) on Drywrought; Polished Bone Hoop +4 (Mana), Efreeti Scimitar +3 (Mana) on Malkil. TRAP: Scalp
   of the Ghoul Lord's page writes `Charisma: +4`, parsed as a flag, so it reads as AC alone. Regression windows:
   `tests/itemUpgrade.test.mts` (Bloodsoaked, Pyrosilk, Windstriker, Talisman, Bloodstar).
+- **Upgrade maths at +11: every rule at level 11, no "+10" note** (owner, 2026-12-12, branch `plus11-all-1212`;
+  MEASURED.md "Every un-amplified +11 stat"). `itemUpgrade.ts` reads `normalizeUpgradeState` everywhere; the old
+  `statsState` hold, `ITEM_STATS_KNOWN_MAX_TIER`, `PLUS11_STATS_NOTE`, `PLUS11_SHORT_NOTE`, `plus11StatsNote` and
+  `statsHeldAtKnownMax` are gone, and with them the "Some +11 stats shown at +10" line on the item window, the upgrade
+  slider and the Gear hover, and the window reader's +11 note. Kept at +10: the headline percent only
+  (`upgradePercent`, `tierBonusPct`, both clamped at `ITEM_MERGE_MAX_TIER`). "Past +10" checks (the Amplification
+  slot, `isPlus11`, bisText, inventorySlots) read `ITEM_MERGE_MAX_TIER`. `AMPLIFIED_STATS_NOTE` says what the
+  exaltation adds and no "not known" tail; the open questions (host or donor base, resists, regens, Haste, a stated
+  Void amplified) live in `itemUpgrade.ts` comments only. Pinned: `tests/itemTierKunark.test.mts`.
 - **Skill mod column** (owner, 2026-11-20; `shared/planner/skillMod.ts`, tests in
   `tests/gearSkillMod.test.mts`). `parseSkillMods(flags)` reads `Skill Mod: <skill> <N>% (<cap> Max)`
   wherever it sits in a flag entry, for any skill name. Main's `gearIndex.pageRow` puts the answer
