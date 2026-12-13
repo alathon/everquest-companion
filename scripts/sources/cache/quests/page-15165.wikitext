@@ -57,14 +57,12 @@ __NOTOC__
 * Give all the guts to [[Kelkim Menkia]] in [[South Karana]], receive [[Maestro's Symphony Page 25]]
 
 ==== Mystical Lute Head ====
-* ('''OPTIONAL''') Kill [45][[Quag Maelstrom]] in [[Ocean of Tears]], loot [[Alluring Horn]].
-* ('''OPTIONAL''') Give [[Alluring Horn]] to [[Vedico Windwhisper]] in [[Butcherblock Mountains]], receive a [[Note to Forpar Fizfla]].
-* ('''OPTIONAL''') Give [[Note to Forpar Fizfla]] to [[Forpar Fizfla]] in [[Steamfont Mountains]].
-
 * Kill [53][[Phinigel Autropos]] in [[Kedge Keep]], loot [[Kedge Backbone]]
 * Kill an [48][[Amygdalan warrior]] in [[Plane of Fear]], loot [[Amygdalan Tendril]]
 * Kill [52][[Drolvarg Warlord]] in [[Karnor's Castle]], loot [[Petrified Werewolf Skull]]
-* Say "What Components" to [[Forpar Fizfla]] in [[Steamfont Mountains]], Receive [[Forpar's Note to Himself]].
+* Kill [45][[Quag Maelstrom]] in [[Ocean of Tears]], loot [[Alluring Horn]].
+* Give [[Alluring Horn]] to [[Vedico Windwhisper]] in [[Butcherblock Mountains]], receive a [[Note to Forpar Fizfla]].
+* Give [[Note to Forpar Fizfla]] to [[Forpar Fizfla]] in [[Steamfont Mountains]], Receive [[Forpar's Note to Himself]].
 * Give [[Forpar's Note to Himself]], [[Kedge Backbone]], [[Amygdalan Tendril]], [[Petrified Werewolf Skull]] to [[Forpar Fizfla|Forpar]] and receive [[Mystical Lute Head]]
 
 ==== Mystical Lute Body ====

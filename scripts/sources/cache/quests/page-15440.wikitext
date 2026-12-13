@@ -38,7 +38,7 @@ These are the quests to get the keys to enter [[Old Sebilis]] and [[Veeshan's Pe
 * The [[Medallion of the Kunzar]] drops from the [[froglok forager]] in Trakanon's Teeth.
 * The [[Medallion of the Nathsar]] drops from the [[froglok hunter]] in Trakanon's Teeth.
 
-These Mobs spawn one after another, so they are fairly easy to get.
+There is usually multiple of each spawned and running around the zone.
 
 Turn in these two medallions to [[Emperor Ganak]] and you should get the [[Trakanon Idol]], which will get you into Old Sebilis, where you can find [[Trakanon]].
 

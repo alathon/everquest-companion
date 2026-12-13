@@ -1,7 +1,7 @@
 {
-  "scrapedAt": "2026-12-12T11:02:00.694Z",
+  "scrapedAt": "2026-12-13T05:58:07.641Z",
   "schema": 3,
-  "count": 2115,
+  "count": 2116,
   "withEffects": 2110,
   "spells": [
     {
@@ -11409,6 +11409,17 @@
       "effects": [
         "Decrease Hitpoints by 207 (L39) to 226 (L44)"
       ]
+    },
+    {
+      "name": "Drake Breath",
+      "eraTag": "Classic",
+      "durationMs": null,
+      "castTimeMs": 1000,
+      "recastMs": 18000,
+      "classes": "This spell is cast by NPCs only.",
+      "msgCastOnYou": "Your body is encased in fire.",
+      "msgCastOnOther": "Someone is encased in fire.",
+      "illusion": false
     },
     {
       "name": "Draught of Fire",

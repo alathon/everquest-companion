@@ -78,10 +78,10 @@ This section does not require completing the earlier section.
 * '''[[Ancient Pattern]] + [[Platinum Speckled Powder]] + [[Enchanted Clay]] = [[Runecrested Bowl]]'''
 ** The [[Ancient Pattern]]
 *** Talk to [[Alrik Farsight]] in [[Timorous Deep]] and receive a [[Crushed Pot]].
-*** Give [[Farios Elianos]] in [[Felwithe]] the Crushed Pot and receive a [[Grocery List]].
-*** Give [[Merchant Nora]] in [[Northern Felwithe]] the Grocery List and receive a [[Bag of Provisions]].
-*** Give the Bag of Provisions to Farios Elianos and receive a [[Receipt]].
-*** Give the Receipt to Alrik Farsight and receive an [[Ancient Pattern]].
+*** Give [[Farios Elianos]] in [[Felwithe]] the [[Crushed Pot]] and receive a [[Grocery List]].
+*** Give [[Merchant Nora]] in [[Northern Felwithe]] the [[Grocery List]] and receive a [[Bag of Provisions]].
+*** Give the [[Bag of Provisions]] to [[Farios Elianos]] and receive a [[Receipt]].
+*** Give the [[Receipt]] to [[Alrik Farsight]] and receive an [[Ancient Pattern]].
 ** The [[Platinum Speckled Powder]]
 *** Forage a [[Rose of Firiona]] from [[Firiona Vie]].
 *** Hail [[Merdan Fleetfoot]], ask him "Who is Niera?", then hand him the Rose of Firiona receiving a [[Wood Painting]].

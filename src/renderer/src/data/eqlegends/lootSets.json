@@ -1,7 +1,7 @@
 {
   "source": "eqlwiki.com via the wiki's GitHub data pack (Maergoth/EQL-EOZ, branch dataset, `lootSets`; scripts/eoz-import.mts)",
-  "packVersion": "wiki-20261212T043338Z",
-  "packBuiltAt": "2026-12-12T04:33:38+00:00",
+  "packVersion": "wiki-20261213T053319Z",
+  "packBuiltAt": "2026-12-13T05:33:19+00:00",
   "sets": {
     "Anthemion Armor": {"items":["Anthemion Armbands","Anthemion Boots","Anthemion Gloves","Anthemion Jerkin","Anthemion Leggings","Anthemion Skullcap","Anthemion Wristguard"],"rev":201614},
     "Apothic Armor": {"items":["Apothic Boots","Apothic Crown","Apothic Gloves","Apothic Kilt","Apothic Robe","Apothic Sleeves","Apothic Warband"],"rev":174272},

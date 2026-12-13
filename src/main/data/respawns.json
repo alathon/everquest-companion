@@ -1,6 +1,6 @@
 {
  "source": "eqlwiki.com — |respawn_time on every page in the committed mob catalog",
- "scrapedAt": "2026-12-12",
+ "scrapedAt": "2026-12-13",
  "rows": [
   {
    "key": "a alchemist`s acolyte",
@@ -170,6 +170,12 @@
    "page": "A froglok crusader",
    "text": "10 min",
    "seconds": 600
+  },
+  {
+   "key": "a froglok exile",
+   "page": "A froglok exile",
+   "text": "12:13",
+   "seconds": 733
   },
   {
    "key": "a froglok guk shaman",
@@ -495,8 +501,8 @@
   {
    "key": "a teir`dal priest",
    "page": "A Teir`Dal priest",
-   "text": "4:27",
-   "seconds": 267
+   "text": "2:34",
+   "seconds": 154
   },
   {
    "key": "a teir`dal priestess",
@@ -521,6 +527,12 @@
    "page": "A Teir`Dal shadowknight",
    "text": "4:27",
    "seconds": 267
+  },
+  {
+   "key": "a teir`dal spellbinder",
+   "page": "A Teir`Dal Spellbinder",
+   "text": "2:56",
+   "seconds": 176
   },
   {
    "key": "a tesch mas gnoll",
@@ -591,8 +603,8 @@
   {
    "key": "a troll marauder",
    "page": "A Troll Marauder",
-   "text": "2m 27s",
-   "seconds": 147
+   "text": "3:00",
+   "seconds": 180
   },
   {
    "key": "a tundra yeti",
@@ -1307,6 +1319,11 @@
    "seconds": 259200
   },
   {
+   "key": "dread wraith",
+   "page": "Dread Wraith",
+   "text": "?"
+  },
+  {
    "key": "drosco",
    "page": "Drosco",
    "text": "20 minutes",
@@ -1952,6 +1969,11 @@
    "seconds": 960
   },
   {
+   "key": "gyrating green slime",
+   "page": "Gyrating Green Slime",
+   "text": "?"
+  },
+  {
    "key": "hadden",
    "page": "Hadden",
    "text": "6 to 8 minutes"
@@ -2351,6 +2373,11 @@
    "page": "Midayor",
    "text": "3 days +/- 8 hours",
    "seconds": 259200
+  },
+  {
+   "key": "mighty golem",
+   "page": "Mighty Golem",
+   "text": "?"
   },
   {
    "key": "miragul",

@@ -1,4 +1,4 @@
-{"scrapedAt":"2026-12-12T11:02:06.420Z","source":"eqlwiki.com ns0 pages no other DB keys (scripts/sources/deltaAllPages.ts)","count":1219,"pages":[
+{"scrapedAt":"2026-12-13T05:58:14.825Z","source":"eqlwiki.com ns0 pages no other DB keys (scripts/sources/deltaAllPages.ts)","count":1220,"pages":[
 {"title":"A drolvarg protector","categories":[]},
 {"title":"A froglok tuk warrior (Swamp of No Hope)","categories":[]},
 {"title":"A nisch mas mender","categories":[]},
@@ -142,7 +142,7 @@
 {"title":"Circle of Unseen Hands","categories":["Achievement Faction"]},
 {"title":"Citizens of Froststone","categories":[]},
 {"title":"Citizens of Qeynos","categories":[]},
-{"title":"City of Mist","categories":["Zones","Loc Mapped"]},
+{"title":"City of Mist","categories":["Zones","Loc Mapped","EoZ"]},
 {"title":"Clan Grikbar","categories":[]},
 {"title":"Clan Kolbok","categories":[]},
 {"title":"Clan Runnyeye (Faction)","categories":[]},
@@ -616,6 +616,7 @@
 {"title":"Maleficent Armor","categories":["Armor Sets"]},
 {"title":"Malignant Dead Summon","categories":["Summoned Pet","Necromancer Pet","Shadow Knight Pet"]},
 {"title":"Manifest Elements Summon","categories":["Summoned Pet","Magician Pet"]},
+{"title":"Manna Robe","categories":["Enchanter Equipment","Magician Equipment","Necromancer Equipment","Wizard Equipment","Chest","Old Sebilis"]},
 {"title":"Marketplace","categories":[]},
 {"title":"Massive Velium Weapons","categories":["Armor Sets"]},
 {"title":"Matchless Dragon Armor","categories":["Armor Sets"]},
