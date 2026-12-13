@@ -179,12 +179,12 @@ import {
 
 /** The plus-state as one primitive, so `useDeferredValue` has something it can actually compare. */
 function stateKey(state: ItemUpgradeState): string {
-  return `${String(state.full)}:${String(state.fraction)}`
+  return `${String(state.full)}:${String(state.fraction)}${state.amplified === true ? ':a' : ''}`
 }
 
 function parseStateKey(key: string): ItemUpgradeState {
-  const [full, fraction] = key.split(':')
-  return { full: Number(full), fraction: Number(fraction) }
+  const [full, fraction, amp] = key.split(':')
+  return { full: Number(full), fraction: Number(fraction), ...(amp === 'a' ? { amplified: true as const } : {}) }
 }
 
 /** The shared header rule (`@shared/tableSort`): flip the direction when the same column is clicked

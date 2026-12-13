@@ -108,8 +108,8 @@
 
 import { cloneElement, useState, type JSX, type MouseEvent, type ReactElement } from 'react'
 import type { GearRow } from '@shared/planner/gear'
-import { ITEM_MERGE_MAX_TIER, PLUS11_STATS_NOTE, statsHeldAtKnownMax } from '@shared/itemStats'
-import { percentLabel } from '@shared/itemUpgrade'
+import { ITEM_MERGE_MAX_TIER, plus11StatsNote, statsHeldAtKnownMax } from '@shared/itemStats'
+import { isAmplified, percentLabel } from '@shared/itemUpgrade'
 import { goodBadVar } from '@shared/goodBad'
 import { outputKind } from '@shared/outputs/kinds'
 import { CARD_LABEL, CARD_MONO, CARD_TEXT, LABEL_STYLE, MoreLine, TEXT_STYLE } from '../../lib/hoverCards'
@@ -207,9 +207,9 @@ function SimulatedLine({ data }: { data: GearCompareData }): JSX.Element | null 
   const denominator = full >= ITEM_MERGE_MAX_TIER ? 0 : 2 ** full
   return (
     <div style={{ ...LABEL_STYLE, marginTop: 2 }} data-testid="gear-compare-simulated">
-      simulated at Tier {full}
+      simulated at Tier {full}{isAmplified(data.state) && ', amplified'}
       {denominator > 0 && ` · ${String(fraction)}/${String(denominator)}`} · {percentLabel(data.state)}
-      {statsHeldAtKnownMax(full) && ` (${PLUS11_STATS_NOTE})`}
+      {statsHeldAtKnownMax(full) && ` (${plus11StatsNote(isAmplified(data.state))})`}
     </div>
   )
 }

@@ -399,6 +399,10 @@ test('a stored plus-state comes back as a REACHABLE state, whatever the store sa
   assert.deepEqual(sanitizeUpgrade({ full: -4, fraction: 9 }), ITEM_UPGRADE_BASE)
   assert.deepEqual(sanitizeUpgrade({ full: 3, fraction: 900 }), { full: 3, fraction: 2 ** 3 - 1 })
   assert.deepEqual(sanitizeUpgrade({ full: 3, fraction: -9 }), { full: 3, fraction: 0 })
+  // The slider's Amplified box (2026-12-12) is remembered at any tier; only `true` is a tick.
+  assert.deepEqual(sanitizeUpgrade({ full: 11, fraction: 0, amplified: true }), { full: 11, fraction: 0, amplified: true })
+  assert.deepEqual(sanitizeUpgrade({ full: 5, fraction: 1, amplified: true }), { full: 5, fraction: 1, amplified: true })
+  assert.deepEqual(sanitizeUpgrade({ full: 11, fraction: 0, amplified: 'yes' }), { full: 11, fraction: 0 })
 
   // Non-finite numbers are the case that reaches the scaler as a NaN vector if it is not caught
   // here — `normalizeUpgradeState`'s `|| 0` handles NaN but not Infinity, so this file handles it.
