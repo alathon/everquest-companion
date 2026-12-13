@@ -51,6 +51,12 @@ export interface ItemEffect {
 export interface ItemStat {
   key: string
   value: string
+  /**
+   * Of `value`, the part an Amplification Exaltation adds (itemUpgrade.ts `amplification`): set only on an
+   * amplified +11. `value` is the whole number, so every sum reads it as is; the item window draws an
+   * attribute's part apart, as the game's yellow `+N` (`amplifiedApart`).
+   */
+  amplified?: number
 }
 
 /**
@@ -555,14 +561,26 @@ export function nextTierNeedsRaidItem(tier: number, max: number): boolean {
  * Windstriker of 2026-12-10) settle DMG, a primary stat, the synthetic SV VOID, Accuracy, Range and a Weight of
  * 5.0 or less, all at level 11 (`itemUpgrade.ts`, "+11", `isPlus11`); every other figure (`+N% stats`,
  * Backstab, regens, Haste, a stated SV VOID, a heavier Weight) is held at +10's rather than extrapolated
- * (owner, 2026-11-29: "i have no idea what level 11 gear will be"). What an Amplification Exaltation adds is
- * not counted (itemUpgrade.ts "+11": one reading fits, its open parts are not settled).
+ * (owner, 2026-11-29: "i have no idea what level 11 gear will be"). An Amplification Exaltation in the +11 slot is
+ * counted where something says the slot is filled (itemUpgrade.ts "THE AMPLIFIED +11"): the slider's Amplified box,
+ * or a worn item's dump row.
  */
 export const ITEM_STATS_KNOWN_MAX_TIER = 10
 
-/** What a +11 reading says beside its stat figures: which ones are still the +10 ones (`ITEM_STATS_KNOWN_MAX_TIER`).
- *  A +11 reads only from Rulers of Kunark, so the words never say "until Kunark" (was "unknown until Kunark"). */
-export const PLUS11_STATS_NOTE = '+11 Backstab, regens, Haste, a stated SV Void and Weight over 5.0 not known yet, shown at +10; an Amplification Exaltation not counted'
+/** What a +11 reading says beside its stat figures: which ones are still the +10 ones (`ITEM_STATS_KNOWN_MAX_TIER`),
+ *  and that the Amplification slot is taken as empty. A +11 reads only from Rulers of Kunark, so the words never say
+ *  "until Kunark" (was "unknown until Kunark"). */
+const PLUS11_HELD = '+11 Backstab, regens, Haste, a stated SV Void and Weight over 5.0 not known yet, shown at +10'
+export const PLUS11_STATS_NOTE = `${PLUS11_HELD}; Amplification slot taken as empty`
+
+/** What an amplified +11 reading says (itemUpgrade.ts "THE AMPLIFIED +11"): what the exaltation adds, and what is not known. */
+export const AMPLIFIED_STATS_NOTE =
+  'Amplified: +20% of the +0 DMG, HP, AC, Mana, End, Backstab and attributes (the yellow +N) and SV Void +2 from its Amplification Exaltation; its resists and regens not known'
+
+/** The +11 note for a +11 reading, amplified or not (one place picks the words: the slider, the item window, the hovers). */
+export function plus11StatsNote(amplified: boolean): string {
+  return amplified ? `${PLUS11_HELD}; ${AMPLIFIED_STATS_NOTE}` : PLUS11_STATS_NOTE
+}
 
 /** Is this tier past the last one whose stats are all known (so some of its stat figures are the +10 ones)? */
 export function statsHeldAtKnownMax(tier: number): boolean {
@@ -592,7 +610,7 @@ export interface ExaltationSlotType {
  * The exaltation socket types, in unlock order (wiki: "Exaltations"). The last row is Kunark's: the 2026-12-08
  * patch notes say "+11 gear gives upgraded stats and creates an amplification exaltation that adds heroic
  * stats" (plans/2026-12-08-patch-check.md; the heroic stats' sizes are not stated). The slot can be empty (the
- * owner's Windstriker +11, 2026-12-10); what a filled one adds is itemUpgrade.ts "+11", not built. No item is +11 before
+ * owner's Windstriker +11, 2026-12-10); what a filled one adds is itemUpgrade.ts "THE AMPLIFIED +11". No item is +11 before
  * 2026-12-08 (`normalizeUpgradeState` clamps to the date's cap), so the row needs no flag of its own.
  */
 export const EXALTATION_SLOT_TYPES: ExaltationSlotType[] = [

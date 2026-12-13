@@ -51,20 +51,31 @@
 // So the Amplification Exaltation is NOT part of the +11: the slot can be empty (it was, on the owner's own item).
 // The two +11 windows of 2026-12-08 (Thornstinger, Bo Staff of Trorsmang) were both amplified with themselves,
 // which is why they read "level 13" (`plans/2026-12-08-patch-check.md` Q3); that rule was the amplified item's
-// and is retired. This file states the UN-AMPLIFIED +11, the floor every reading of a +11 name can stand on
-// (`upgradeStateForTier`: a ` +11` in a dump says nothing about what the Amplification slot holds).
+// and is retired. The UN-AMPLIFIED +11 is the floor every reading of a +11 name can stand on (a ` +11` name alone
+// says nothing about what the Amplification slot holds); the amplified one is below, read only where something says
+// the slot is filled.
 //
-// WHAT THE AMPLIFICATION ADDS IS NOT BUILT (one reading fits, but its open parts change numbers). The reading
-// every amplified window fits: floor(20% of the item's +0 value) added to DMG, HP, Backstab and each attribute
-// (the attributes' part shown apart, in yellow), +2 to the synthetic SV Void, nothing to Accuracy, Range or
-// Weight. Windstriker: +9 DMG, +10 HP, +1 each, Void +2. Thornstinger: DMG 25 -> 27, Backstab 18 -> 20, HP 105 ->
-// 115, +1 each, Void 13. Bo Staff: DMG 88 -> 96, +2 each, Void 13. Readings these numbers refute: "level 13 on each
-// key's rule" (Backstab 19, attributes 18, Accuracy 32.5%, Range 330), "10% of the +11 value" (Void +1, Backstab
-// +1), "the exaltation's own item stats again" (+50 HP). Open: whether the 20% is of the HOST or of the slotted
-// exaltation's donor item (every window so far is the item's own exaltation), floor or round (every fraction
-// seen is .4), what AC, Mana/End, the resists and the regens get, and which dump socket index the slot is
-// (the inventory dump reader knows Focus 7 .. Proc 10 only). `tests/itemUpgradePlus11Windstriker.test.mts`
-// pins the windows and the reading. Gear scores and the sheet count no amplification until those settle.
+// THE AMPLIFIED +11 (BUILT 2026-12-12, `amplification`, `voidSaveAt`, `ItemUpgradeState.amplified`). With an
+// exaltation in its Amplification slot a +11 adds floor(20% of the item's +0 value) to DMG, HP, AC, Mana, End,
+// Backstab and each attribute (the attributes' part shown apart, in yellow: ItemStat.amplified), and +2 to SV Void,
+// even on an item whose un-amplified +11 shows no Void line; nothing to Accuracy, Range or Weight. Five windows:
+//   Windstriker (2026-12-10): +9 DMG, +10 HP, +1 each attribute, Void 11 -> 13.
+//   Thornstinger (2026-12-08): DMG 25 -> 27, Backstab 18 -> 20, HP 105 -> 115, +1 each, Void 13.
+//   Bo Staff of Trorsmang (2026-12-08): DMG 88 -> 96, +2 each, Void 13.
+//   Engineer's Ring (the owner's, 2026-12-12; page AC 20, HP 5, Mana/End 20, the seven attributes 5): empty AC 42,
+//     HP 16, Mana/End 42, attributes 16, Void 11; amplified AC 46, HP 17, Mana/End 46, attributes "16 +1", Void 13.
+//     So AC, Mana and End take the same 20% (20 -> 4, 5 -> 1).
+//   Wu's Fist of Mastery (the owner's, 2026-12-12; page DMG 16, Delay 22, no stats): +11 empty DMG 33, Ratio 1.5,
+//     Accuracy 27.5%, NO Void line; amplified DMG 36 (16 -> 3.2, floored 3), Ratio 1.636, Accuracy 27.5%, Void 2.
+// Readings these refute: "level 13 on each key's rule" (Backstab 19, attributes 18, Accuracy 32.5%, Range 330),
+// "10% of the +11 value" (Void +1, Backstab +1), "the exaltation's own item stats again" (+50 HP).
+// STILL OPEN, and the words say so wherever the number shows: whether the 20% is of the HOST or of the slotted
+// exaltation's donor item (every window so far holds the item's own exaltation, so the host's +0 is used); floor or
+// round (no fraction above .4 seen yet: 2.4, 3.2, 8.4 all floor and round alike); the resists, the regens, Haste and
+// a STATED SV Void (none amplified seen; they get nothing here), and a penalty (nothing). `amplified` is a fact about
+// one item: the slider's "Amplified" box at Tier 11 says it for every candidate, and a worn item's dump row says it
+// for that item (`-Slot11` holding an exaltation: inventorySlots.ts `amplificationOf`, `upgradeStateForTier`).
+// `tests/itemUpgradeAmplified.test.mts` pins the five windows.
 // Still held at +10 (`statsState`, `itemStats.PLUS11_STATS_NOTE`): Backstab (no un-amplified +11 backstab
 // weapon), the regens, Haste, a STATED SV Void, Weight over 5.0, and the window's percent label
 // (`upgradePercent`; a +11 window shows no tier bar).
@@ -149,6 +160,11 @@ const PLUS11_WEIGHT_SETTLED_MAX = 5.0
 export interface ItemUpgradeState {
   full: number
   fraction: number
+  /**
+   * +11 only: an exaltation sits in the item's Amplification slot (+11 header, THE AMPLIFIED +11). Absent is an
+   * empty slot or one nothing has stated; `normalizeUpgradeState` drops it below +11, where the slot does not exist.
+   */
+  amplified?: true
 }
 
 export const ITEM_UPGRADE_BASE: ItemUpgradeState = { full: 0, fraction: 0 }
@@ -168,6 +184,8 @@ export function itemUpgradeStateCount(max: number = itemMaxTierNow()): number {
  */
 export function normalizeUpgradeState(state: ItemUpgradeState, cap: number = itemMaxTierNow()): ItemUpgradeState {
   const full = Math.min(cap, Math.max(0, Math.trunc(state.full) || 0))
+  // The Amplification slot exists only past +10 (+11 from Kunark); below it the flag means nothing and is dropped.
+  if (full > ITEM_STATS_KNOWN_MAX_TIER && state.amplified === true) return { full, fraction: 0, amplified: true }
   if (full === 0 || full >= ITEM_MERGE_MAX_TIER) return { full, fraction: 0 }
   const max = 2 ** full - 1
   return { full, fraction: Math.min(max, Math.max(0, Math.trunc(state.fraction) || 0)) }
@@ -198,8 +216,23 @@ export function statsState(state: ItemUpgradeState): ItemUpgradeState {
  * `undefined` is "the name carried no suffix", NEVER tier 0 arriving by another road; both answer
  * `ITEM_UPGRADE_BASE` because an un-upgraded item and an item at tier 0 read identically.
  */
-export function upgradeStateForTier(tier: number | undefined): ItemUpgradeState {
-  return tier === undefined ? ITEM_UPGRADE_BASE : normalizeUpgradeState({ full: tier, fraction: 0 })
+export function upgradeStateForTier(tier: number | undefined, amplified = false): ItemUpgradeState {
+  if (tier === undefined) return ITEM_UPGRADE_BASE
+  // `amplified`: the dump says the item's Amplification slot holds an exaltation (inventorySlots.ts `amplificationOf`).
+  return normalizeUpgradeState(amplified ? { full: tier, fraction: 0, amplified: true } : { full: tier, fraction: 0 })
+}
+
+/**
+ * `state` with the Amplification slot as one item has it: a WORN item read at the slider's state counts amplified
+ * when its own slot is filled (the dump), whatever the slider's Amplified box says, and not when it is empty.
+ */
+export function withAmplification(state: ItemUpgradeState, amplified: boolean): ItemUpgradeState {
+  return normalizeUpgradeState(amplified ? { full: state.full, fraction: state.fraction, amplified: true } : { full: state.full, fraction: state.fraction })
+}
+
+/** Is this an AMPLIFIED +11 (+11 header): a +11 with an exaltation in its Amplification slot? */
+export function isAmplified(state: ItemUpgradeState): boolean {
+  return normalizeUpgradeState(state).amplified === true
 }
 
 /** `full + fraction / 2^full` — the multiplier every stat reads (held at 10 past +10: `statsState`). */
@@ -489,6 +522,44 @@ export function syntheticVoidSave(state: ItemUpgradeState): number {
   return isPlus11(state) ? PLUS11_LEVEL : statsState(state).full
 }
 
+/** What an Amplification Exaltation adds to SV VOID (+11 header): 2, with or without a synthetic line under it. */
+export const AMPLIFIED_VOID_SAVE = 2
+
+/**
+ * The SV VOID line an item gains at `state` when it states none: the synthetic one (`synth`, the item's own
+ * `synthesizesVoidSave` answer) at its tier, plus `AMPLIFIED_VOID_SAVE` when amplified (Wu's Fist, no synthetic
+ * line, reads Void 2 amplified). Undefined when there is no line. A STATED SV VOID is not read here: what the
+ * amplification does to it is not known.
+ */
+export function voidSaveAt(synth: boolean, state: ItemUpgradeState): number | undefined {
+  const s = normalizeUpgradeState(state)
+  const v = (synth && s.full > 0 ? syntheticVoidSave(s) : 0) + (s.amplified === true ? AMPLIFIED_VOID_SAVE : 0)
+  return v > 0 ? v : undefined
+}
+
+/** The keys an Amplification Exaltation adds to (+11 header): weapon DMG, Backstab, AC, HP, Mana, End, the seven attributes. */
+const AMPLIFIED_KEYS = new Set(['DMG', 'BACKSTAB', 'AC', 'HP', 'MP', 'END', 'STR', 'STA', 'AGI', 'DEX', 'WIS', 'INT', 'CHA'])
+/** The seven attributes: the item window draws their amplified part apart, in yellow (`ItemStat.amplified`). */
+const ATTRIBUTE_KEYS = new Set(['STR', 'STA', 'AGI', 'DEX', 'WIS', 'INT', 'CHA'])
+/** The share of the +0 value the amplification adds, in percent (+11 header: 20%, floored). */
+const AMPLIFIED_PERCENT = 20
+
+/**
+ * What the Amplification Exaltation adds to `key` (a RAW key) whose +0 value is `base`, at `state`: floor(20% of
+ * `base`) for the keys above on an amplified +11, else 0. The +0 value is the HOST's (every window so far holds the
+ * item's own exaltation; donor or host is open), floored (round agrees on every window; open). Nothing on a penalty,
+ * a resist, a regen, Haste, Accuracy, Range or Weight (+11 header: not known, or not moved).
+ */
+export function amplification(key: string, base: number, state: ItemUpgradeState): number {
+  if (base <= 0 || !isAmplified(state) || !AMPLIFIED_KEYS.has(normalizeStatKey(key))) return 0
+  return Math.floor((base * AMPLIFIED_PERCENT) / 100)
+}
+
+/** Whether the item window draws this key's amplified part apart (the attributes' yellow `+N`). */
+export function amplifiedApart(key: string): boolean {
+  return ATTRIBUTE_KEYS.has(normalizeStatKey(key))
+}
+
 /** Whether an upgraded copy of this block gains the synthetic SV VOID line. */
 export function synthesizesVoidSave(block: ItemStatBlock, state: ItemUpgradeState): boolean {
   if (normalizeUpgradeState(state).full === 0) return false
@@ -522,7 +593,40 @@ function scaleStat(stat: ItemStat, state: ItemUpgradeState, penaltiesGrow: boole
   const base = statNumber(stat.value)
   if (base === undefined) return stat
   const scaled = cls === 'primary' ? scalePrimary(base, state, penaltiesGrow) : scaleFlat(base, state)
+  // `value` is the whole number (every sum reads it); `amplified` says how much of it the Amplification gave.
+  const amp = amplification(stat.key, base, state)
+  if (amp > 0) return { key: stat.key, value: renderStatValue(stat.value, scaled + amp), amplified: amp }
   return scaled === base ? stat : { key: stat.key, value: renderStatValue(stat.value, scaled) }
+}
+
+/**
+ * A stat as the item window draws it: an amplified attribute's +11 number, and its amplified part apart (`+1`, the
+ * game's yellow; `amplifiedApart`). Every other stat is its value whole.
+ */
+export function amplifiedParts(stat: ItemStat): { value: string; apart?: string } {
+  const amp = stat.amplified ?? 0
+  const n = statNumber(stat.value)
+  if (amp <= 0 || n === undefined || !amplifiedApart(stat.key)) return { value: stat.value }
+  return { value: renderStatValue(stat.value, n - amp), apart: `+${String(amp)}` }
+}
+
+/**
+ * What the Amplification Exaltation adds to this BASE block at `state`, in plain words for the item window
+ * (`Amplified: +3 DMG, +2 SV Void, from its Amplification Exaltation`); undefined when the state is not amplified.
+ */
+export function amplificationText(block: ItemStatBlock, state: ItemUpgradeState): string | undefined {
+  if (!isAmplified(state)) return undefined
+  const parts: string[] = []
+  const add = (label: string, key: string, base: number | undefined): void => {
+    const amp = amplification(key, base ?? 0, state)
+    if (amp > 0) parts.push(`+${String(amp)} ${label}`)
+  }
+  add('DMG', 'DMG', block.dmg)
+  add('Backstab', 'BACKSTAB', block.backstab)
+  add('AC', 'AC', block.ac)
+  for (const st of block.stats) add(st.key, st.key, statNumber(st.value))
+  if (!block.saves.some((sv) => normalizeStatKey(sv.key) === 'SV_VOID')) parts.push(`+${String(AMPLIFIED_VOID_SAVE)} SV Void`)
+  return `Amplified: ${parts.join(', ')}, from its Amplification Exaltation`
 }
 
 /** WT is stored as TEXT ("3.0"), so an unreadable or unscaled weight survives verbatim. */
@@ -579,15 +683,19 @@ export function scaleStatBlock(block: ItemStatBlock, state: ItemUpgradeState): I
   const s = normalizeUpgradeState(state)
   const grow = block.penaltiesGrow === true
   const saves = block.saves.map((sv) => scaleStat(sv, s, grow))
-  if (synthesizesVoidSave(block, s)) saves.push({ key: 'SV VOID', value: `+${String(syntheticVoidSave(s))}` })
+  const statesVoid = block.saves.some((sv) => normalizeStatKey(sv.key) === 'SV_VOID')
+  const voidSave = statesVoid ? undefined : voidSaveAt(synthesizesVoidSave(block, s), s)
+  if (voidSave !== undefined) saves.push({ key: 'SV VOID', value: `+${String(voidSave)}` })
+  // An amplified +11 adds its share on top of each rule (`amplification`, +11 header); 0 everywhere else.
+  const amp = (key: string, base: number): number => amplification(key, base, s)
 
   return {
     ...block,
     stats: withWeaponAccuracy(block, block.stats.map((st) => scaleStat(st, s, grow)), s),
     saves,
-    ...(block.ac === undefined ? {} : { ac: scalePrimary(block.ac, s, grow) }),
-    ...(block.dmg === undefined ? {} : { dmg: scaleDamage(block.dmg, s) }),
-    ...(block.backstab === undefined ? {} : { backstab: scaleBackstab(block.backstab, s) }),
+    ...(block.ac === undefined ? {} : { ac: scalePrimary(block.ac, s, grow) + amp('AC', block.ac) }),
+    ...(block.dmg === undefined ? {} : { dmg: scaleDamage(block.dmg, s) + amp('DMG', block.dmg) }),
+    ...(block.backstab === undefined ? {} : { backstab: scaleBackstab(block.backstab, s) + amp('BACKSTAB', block.backstab) }),
     weight: scaleWeightText(block.weight, s),
     ...(block.range === undefined ? {} : { range: scaleRangeText(block.range, s) }),
     flags: [...block.flags],

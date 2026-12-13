@@ -20,6 +20,7 @@
 // the equivalence above holds exactly rather than nearly.
 
 import {
+  amplification,
   scaleBackstab,
   scaleDamage,
   scaleFlat,
@@ -27,8 +28,8 @@ import {
   scaleRange,
   scaleWeight,
   normalizeUpgradeState,
-  syntheticVoidSave,
   upgradeStatClass,
+  voidSaveAt,
   type ItemUpgradeState
 } from '../itemUpgrade'
 import type { ClassAbbr } from '../classCombo'
@@ -52,6 +53,12 @@ import { roleStatKeys, roleValue, type GearRole, type RoleContext } from './role
  * 0's reference leaves alone.
  */
 export function scaleGearStat(key: GearStatKey, base: number, state: ItemUpgradeState, penaltiesGrow = false): number {
+  // An amplified +11 adds its share on top of the key's rule (itemUpgrade.ts `amplification`); 0 everywhere else.
+  return scaleByRule(key, base, state, penaltiesGrow) + amplification(key, base, state)
+}
+
+/** One base value at `state` by its key's rule alone, before any amplification. */
+function scaleByRule(key: GearStatKey, base: number, state: ItemUpgradeState, penaltiesGrow: boolean): number {
   switch (upgradeStatClass(key)) {
     case 'primary':
       return scalePrimary(base, state, penaltiesGrow)
@@ -95,7 +102,9 @@ export function scaleGearStats(
     if (base === undefined) continue
     out[key] = scaleGearStat(key, base, s, penaltiesGrow)
   }
-  if (voidSynth && s.full > 0) out.SV_VOID = syntheticVoidSave(s)
+  // The synthetic line (and an amplified +11's +2, with or without one); a stated SV Void keeps its own rule.
+  const voidSave = voidSaveAt(voidSynth, s)
+  if (voidSave !== undefined && (voidSynth || out.SV_VOID === undefined)) out.SV_VOID = voidSave
   return out
 }
 
