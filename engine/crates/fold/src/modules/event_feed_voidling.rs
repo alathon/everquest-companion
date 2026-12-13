@@ -5,7 +5,8 @@
 //! (`shared/voidlingHail.ts`), read from the `voidlings` module: its visits carry neither "live" nor
 //! whose hail it was (a voidling answering another player in earshot files one too), and this does.
 //!
-//! One row per burst of hails ([`HAIL_DEDUPE_MS`]); the overlay keeps one per visit.
+//! One row per burst of hails ([`HAIL_DEDUPE_MS`] from the hail before, not from the row, so hailing on
+//! and on is still one burst); the overlay keeps one per visit.
 
 use super::{EventFeedModule, FeedEvent};
 use crate::event::Event;
@@ -23,11 +24,8 @@ impl EventFeedModule {
             return;
         }
         let ts = ev.ts();
-        if self
-            .ring
-            .iter()
-            .any(|r| r.kind == "voidling" && (ts - r.ts).abs() < HAIL_DEDUPE_MS)
-        {
+        let last = self.last_voidling_hail.replace(ts);
+        if last.is_some_and(|at| (ts - at).abs() < HAIL_DEDUPE_MS) {
             return;
         }
         self.append(FeedEvent {
@@ -81,8 +79,26 @@ mod tests {
             json!([["voidling", "Voidling", T0]]),
             "the key pressed twice is one row"
         );
-        feed(&mut m, T0 + HAIL_DEDUPE_MS, HAIL, true);
+        // The window runs from the last hail, not from the row.
+        feed(&mut m, T0 + 1_000 + HAIL_DEDUPE_MS, HAIL, true);
         assert_eq!(shown(&m).as_array().map(Vec::len), Some(2));
+    }
+
+    /// Hailing on and on (a hail every five seconds while the voidling is slow to answer) is one
+    /// burst: a row only once the hails stop for the dedupe window.
+    #[test]
+    fn hailing_on_and_on_is_one_row() {
+        let mut m = EventFeedModule::new();
+        for i in 0..8 {
+            feed(&mut m, T0 + i * 5_000, HAIL, true);
+        }
+        assert_eq!(shown(&m), json!([["voidling", "Voidling", T0]]));
+        feed(&mut m, T0 + 7 * 5_000 + HAIL_DEDUPE_MS, HAIL, true);
+        assert_eq!(
+            shown(&m).as_array().map(Vec::len),
+            Some(2),
+            "a pause, then a new burst"
+        );
     }
 
     #[test]
