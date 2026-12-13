@@ -5402,6 +5402,24 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
 - **One key, every damage meter** (`eq.combat.dpsMode`, `combatPrefs.readDpsMode`, hook `useDpsMode`;
   Preferences > Combat "How DPS is timed"). Absent or unreadable is Fight (owner, 2026-12-13, after
   tester feedback). Active is the meter as it was before the key; the section above describes it.
+- **Set from three places, all through `useDpsMode`** (owner, 2026-12-13: "WHERE do i change it ...
+  i expected buttons like on our other overlays like the quest overlay"): Preferences > Combat; the
+  damage overlay's tools row under the title bar (`overlay/meterDpsTools.tsx`, `DPS [Fight|Active|Both]`,
+  testids `overlay-dps-mode-<mode>`); the Combat tab's lens line after You | Group | Everyone
+  (`features/combat/DpsModeSwitch.tsx`, `segmented('text')`, testids `meter-dps-switch-<mode>`, dash view,
+  Outgoing and Incoming only). Button words and hints are `DPS_MODE_LABEL` / `DPS_MODE_HINT` in
+  `shared/meterDpsMode.ts`, one spelling for all three. No IPC: a write notifies every reader in its
+  window directly and every other window through the DOM `storage` event (one origin;
+  useCombatPrefs.ts header). Pinned in `tests/dpsModeSwitch.test.mts` (the hook under hookHost with a
+  stand-in window: a press, then another window's write; plus the wiring from source).
+- **The overlay's switch row is the Quests overlay's** (`overlay/OverlaySegments.tsx`: `ToolsRow`,
+  `SegmentGroup`, `Segment` with an accent; QuestOverlay draws its Next/Closest zone/Ready/Focus/Status/
+  This zone with it). Drawn only while the overlay is UNLOCKED, as on the Quests overlay: a locked
+  overlay is click-through below its title bar. A new overlay switch uses these, not a copy.
+- TRAP, Combat lens line width: it never wraps from md up and `combat-dashboard.e2e` checks no
+  overflow at the 900 px minimum window (Stack ~626 px wide there). With the DPS switch the line was
+  estimated at ~617 px worst case from measured label widths (2026-12-13, not yet measured in e2e).
+  Anything else added to that line needs room found first.
 - **The engine is unchanged.** It still sends each row's own-clock rate in `SourceView.dps`.
   `shared/meterDpsMode.withDpsMode` re-rates the rows FIRST inside `petRows.meterPanel` (opts
   `clock`), so the pet fold (`combinedSelf`), the packs (`packSource`), the grouped pairs
@@ -5439,8 +5457,9 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
   Fight/Both: the scoped share of the fight's rate). The stat line's DPS reads the same.
 - The mode is named as the ROWS' rate, never the headline's (`DPS_ROWS_TAG`: `Rows: Fight DPS`,
   `Rows: Active DPS`, `Rows: Fight · Active DPS`): the Combat tab header, at the right end before the
-  copy button (`meter-dps-mode`), the overlay crumb (`overlay-dps-mode`), the end of the Overview card's
-  support line (`overview-dps-mode`). The paste names its rate column (`dpsColumns`, `DPS_MODE_TAG`).
+  copy button (`meter-dps-mode`, kept beside the lens-line switch so a cropped panel still says), the
+  overlay crumb (`overlay-dps-mode`) only while the overlay is LOCKED (unlocked, its lit switch button
+  says it; `meterBars.crumbModeTag`), the end of the Overview card's support line (`overview-dps-mode`). The paste names its rate column (`dpsColumns`, `DPS_MODE_TAG`).
   Why: under Group and Everyone, and for incoming, the headline stays the fight-length share in every
   mode, so a bare "Active DPS" beside it mislabelled it (2026-12-13 review).
 - "Active" means one thing on screen: the mode's own clock. The segment's capped-gap rate
