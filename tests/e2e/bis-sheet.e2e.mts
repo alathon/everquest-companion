@@ -16,13 +16,19 @@
  *   6. Count my buffs is on, the totals say what race, AAs and buffs give an attribute, and unticking it
  *      lowers that (owner, 2026-12-12);
  *   7. an item just looted says where in its hover, with the Diff column beside it (owner, 2026-12-12);
- *   8. the Gear tab's BEST header says it is scored by the tier list.
+ *   8. the Gear tab's BEST header says it is scored by the tier list;
+ *   9. Hit my targets (owner, 2026-12-12): the switch, the sets of targets, the line that says what is
+ *      reached and short, "most possible" beside a target nothing reaches, a typed target; the switch
+ *      and the targets survive a relaunch, and Best by tier brings the same picks back.
  *
- * Runs on the committed `Primitive_freeport-Inventory.txt` dump, as gear.e2e.mts does.
+ * Runs on the committed `Primitive_freeport-Inventory.txt` dump, as gear.e2e.mts does, for a pinned
+ * WAR/MNK/SHM at +11.
  *
- * Run: `npm run test:e2e -- bis-sheet`
+ * Run: `npm run test:e2e -- bis-sheet`. Set `EQ_E2E_SHOTS=<folder>` for pictures.
  */
-import type { Page } from 'playwright-core'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { mainWindow, makeUserData, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture } from './logFixture.mjs'
@@ -44,6 +50,37 @@ const until = (fn: () => Promise<boolean>, ms: number): Promise<boolean> => sett
 /** The gear area's tab ids, in bar order. */
 async function tabOrder(page: Page): Promise<string[]> {
   return page.evaluate(() => [...document.querySelectorAll('[data-testid^="tab-"]')].map((el) => el.getAttribute('data-testid') ?? ''))
+}
+
+let APP: ElectronApplication | null = null
+
+/** A picture of the hidden window (capturePage, as collections-tab.e2e.mts takes them). */
+async function shoot(p: Page, name: string): Promise<void> {
+  const dir = process.env.EQ_E2E_SHOTS
+  if (dir === undefined || dir === '' || APP === null) return
+  try {
+    const win = await APP.browserWindow(p)
+    const b64 = await win.evaluate(async (w) => {
+      const b = w.getContentBounds()
+      w.webContents.invalidate()
+      await new Promise((r) => setTimeout(r, 300))
+      return (await w.webContents.capturePage({ x: 0, y: 0, width: b.width, height: b.height }, { stayHidden: true })).toPNG().toString('base64')
+    })
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(join(dir, `${name}.png`), Buffer.from(b64, 'base64'))
+  } catch (err) {
+    console.log(`shot ${name}: ${String(err)}`)
+  }
+}
+
+/** WAR/MNK/SHM at +11, whatever the log says: the loadout the targets were asked for. */
+async function pinTrio(page: Page): Promise<void> {
+  await page.waitForSelector(NAV, { timeout: 60_000 })
+  await page.evaluate(() => {
+    localStorage.setItem('eq.gear.classes', JSON.stringify({ '*': ['WAR', 'MNK', 'SHM'] }))
+    localStorage.setItem('eq.gear.upgrade', JSON.stringify({ full: 11, fraction: 0 }))
+  })
+  await page.reload()
 }
 
 async function openTab(page: Page): Promise<boolean> {
@@ -116,6 +153,59 @@ async function stepExclude(page: Page): Promise<string> {
   return best
 }
 
+const SUMMARY = '[data-testid="bis-aims-summary"]'
+const AC_TARGET = '[data-testid="bis-target-AC"]'
+const summaryText = async (page: Page): Promise<string> => ((await countOf(page, SUMMARY)) === 0 ? '' : ((await page.textContent(SUMMARY)) ?? ''))
+const picks = (page: Page): Promise<string> => page.evaluate((sel) => [...document.querySelectorAll(sel)].map((el) => el.textContent?.trim()).join('|'), CELL_ITEM)
+const aimNote = async (page: Page, stat: string): Promise<string> => (await page.textContent(`[data-testid="bis-aim-note-${stat}"]`).catch(() => null)) ?? ''
+
+async function stepAims(page: Page): Promise<string> {
+  const byTier = await picks(page)
+  await shoot(page, '1-by-tier')
+  await page.click('[data-testid="bis-mode-aims"]', { timeout: 15_000 })
+  check('Hit my targets with none set says so, and offers the sets', await until(async () => (await summaryText(page)).startsWith('No targets yet'), 15_000), await summaryText(page))
+  await shoot(page, '2-no-targets')
+  await page.locator('[data-testid="bis-aims-everything"]').first().click()
+  const said = await settle(() => summaryText(page), (t) => /^Reaches \d+ of 8 targets\. Short: /.test(t), { timeoutMs: 20_000 })
+  check('Max everything says how many of the 8 it reaches, and what is short', /^Reaches \d+ of 8 targets\. Short: /.test(said), said)
+  check('\u2026and that AGI (moved there above) and CHA, both Unassigned, are not aimed for', said.includes('Unassigned on your board: AGI, CHA.'), said)
+  check('\u2026with another loadout on the cards', (await picks(page)) !== byTier)
+  check('STA has a target of its own', (await countOf(page, '[data-testid="bis-target-STA"]')) === 1 && (await aimNote(page, 'STA')) !== '', await aimNote(page, 'STA'))
+  await settle(() => summaryText(page), (t) => t.includes('most possible'), { timeoutMs: 10_000 })
+  await shoot(page, '3-everything-cards')
+  await page.locator('[data-testid="bis-aims-bar"]').scrollIntoViewIfNeeded()
+  await page.locator('[data-testid="bis-totals"] tr').last().scrollIntoViewIfNeeded()
+  await shoot(page, '4-everything-totals')
+
+  await page.fill(AC_TARGET, '9000')
+  await page.press(AC_TARGET, 'Enter')
+  check('a target no gear reaches says the most possible', await until(async () => /short.*most possible: \d+/.test(await aimNote(page, 'AC')), 20_000), await aimNote(page, 'AC'))
+  await page.fill(AC_TARGET, '700')
+  await page.press(AC_TARGET, 'Enter')
+  check('a lower one is reached', await until(async () => (await aimNote(page, 'AC')) === 'reached', 20_000), await aimNote(page, 'AC'))
+
+  await page.click('[data-testid="bis-mode-tier"]', { timeout: 15_000 })
+  check('Best by tier brings the same picks back, no targets on screen', await until(async () => (await picks(page)) === byTier && (await countOf(page, SUMMARY)) === 0 && (await countOf(page, AC_TARGET)) === 0, 20_000))
+  await page.click('[data-testid="bis-mode-aims"]', { timeout: 15_000 })
+  check('\u2026and the targets were kept', await until(async () => (await aimNote(page, 'AC')) === 'reached', 20_000), await summaryText(page))
+  await page.locator('[data-testid="bis-aims-melee"]').last().click()
+  await until(async () => / of 5 targets|all 5 targets/.test(await summaryText(page)), 20_000)
+  await shoot(page, '5-melee-totals')
+  await page.locator(VIEW).evaluate((el) => el.scrollTo(0, 0))
+  const card = page.locator('[data-testid="bis-cell"][data-cell="CHEST"]')
+  await card.hover()
+  await page.waitForSelector('[data-testid="bis-compare"]', { timeout: 10_000 }).catch(() => null)
+  await shoot(page, '6-melee-hover')
+  await page.mouse.move(5, 5)
+  return summaryText(page)
+}
+
+async function stepAimsKept(page: Page, said: string): Promise<void> {
+  check('after a relaunch the sheet still aims for the targets', await until(async () => (await summaryText(page)) === said, 20_000), `${said} / ${await summaryText(page)}`)
+  await page.click('[data-testid="bis-mode-tier"]', { timeout: 15_000 })
+  await until(async () => (await countOf(page, SUMMARY)) === 0, 15_000)
+}
+
 async function stepPutBack(page: Page, name: string): Promise<void> {
   check('the excluded item is still off the sheet', (await headItem(page)) !== name)
   await page.click(EXCLUDED, { timeout: 15_000 })
@@ -141,6 +231,7 @@ async function stepRelaunch(page: Page): Promise<void> {
 
 async function launchAndRun(log: ReturnType<typeof stageFixture>, userData: string, step: (page: Page) => Promise<void>, name: string): Promise<void> {
   const app = await launchOnFixture(log, { userData })
+  APP = app.app
   try {
     const page = await mainWindow(app.app)
     await step(page)
@@ -156,14 +247,18 @@ async function main(): Promise<void> {
   const log = stageFixture('e2e-planner.log', { inventory: DUMP_FIXTURE })
   try {
     let excluded = ''
+    let aimed = ''
     const first = async (page: Page): Promise<void> => {
+      await pinTrio(page)
       await stepFirstRun(page)
       await stepBuffs(page)
       await stepLooted(page, (...lines) => log.append(...lines))
       excluded = await stepExclude(page)
+      aimed = await stepAims(page)
     }
     const again = async (page: Page): Promise<void> => {
       check('after a relaunch the tab opens with the exclusion', await openTab(page))
+      await stepAimsKept(page, aimed)
       await stepPutBack(page, excluded)
       await stepRelaunch(page)
     }

@@ -89,7 +89,7 @@ export const reaches = (total: number, target: number): boolean => total >= targ
 
 const SHORTFALL = 0.35
 /** Reaching a target is worth this much on its own, so a stat is not left a point or two short for a crumb of another. */
-const REACHED = 2
+const REACHED = 5
 const POINTS = (100 - REACHED) / (1 + SHORTFALL)
 
 /** An aim's points with `gear` of the stat worn: 0 with nothing at all, 100 x its weight at the target, never more. */
