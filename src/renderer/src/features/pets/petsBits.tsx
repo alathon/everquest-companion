@@ -50,8 +50,8 @@ export function ItemName({ label }: { label: string }): JSX.Element {
   )
 }
 
-/** A pet copy's proc line text: the line, and where the app learned the socket (a bag readout or your note). */
-function procText(cand: PetCandidate | null, petLevel: number | null): { text: string; tooHigh: boolean } | null {
+/** A pet copy's proc line text (null: no line): the line, and where the app learned the socket (a bag readout or your note). */
+export function procText(cand: PetCandidate | null, petLevel: number | null): { text: string; tooHigh: boolean } | null {
   const proc = cand ? procLine(cand.proc, petLevel, cand.refused === true) : null
   const seen = cand?.sockets?.noted.Proc
   const from = seen === undefined ? '' : seen.by === 'you' ? '; noted by you' : `; sockets read ${stamp(seen.at)}`

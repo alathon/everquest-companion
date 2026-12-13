@@ -33,7 +33,9 @@ export function BossBoard({ layout, panel, children }: { layout: BossLayout; pan
             one-line row of tiles, a long name) adds nothing to the board's own width: it wraps or scrolls inside,
             and the panel keeps its fixed column at the right edge. */}
         <Stack direction="row" spacing={1.75} sx={{ flexGrow: 1, minHeight: 0, width: '100%', minWidth: 0 }}>
-          <Box data-testid="boss-roster" sx={{ flex: '1 1 0', width: 0, minWidth: 0, overflowX: 'hidden', overflowY: 'auto' }}>
+          {/* SIZE CONTAINMENT: the column takes its size from the frame alone, so a panel that grows or shrinks with
+              the hovered boss does not make the browser lay out the List's columns again to ask how tall they are. */}
+          <Box data-testid="boss-roster" sx={{ flex: '1 1 0', width: 0, minWidth: 0, overflowX: 'hidden', overflowY: 'auto', contain: 'size layout' }}>
             {children}
           </Box>
           <Paper

@@ -36,7 +36,7 @@ import type { QuestCon, QuestEvidence, QuestKillEvidence } from '../../../../sha
 import { questConsFrom } from '../../../../shared/quests/questFactionCon'
 import { buildQuestEvidence, creditedKillsFrom, handInsFrom, heldFromRows, inventoryExportFrom, questCountKey, standingsFrom } from '../../../../shared/quests/questEvidence'
 import { itemCountKey } from '../../lib/itemName'
-import { kept, type Kept } from '../../lib/kept'
+import { kept, sameEntries, type Kept } from '../../lib/kept'
 import { factionTier } from '../factions/factionTiers'
 import type { FactionRowVm } from '../factions/useFactionRows'
 import { heldItemsOf, itemOverridesOf, turnInLedgerOf } from '../posky/progressFolds'
@@ -79,14 +79,15 @@ const SLOT = {
   evidence: { last: null } as Kept<QuestEvidence>
 }
 
-/** The standings the evidence carries, from the Factions rows (kept on the rows' identity). */
+/** The standings the evidence carries, from the Factions rows (kept on the rows' identity, then by content: the rows
+ *  are new whenever the recent moves age, and the evidence is worth rebuilding only when a standing moved). */
 export function questStandingsOf(rows: readonly FactionRowVm[] | null): Record<string, string> {
-  return kept(SLOT.standings, [rows], () => standingsFrom((rows ?? NO_ROWS).map((r) => ({ name: r.name, tier: factionTier(r.standing) }))))
+  return kept(SLOT.standings, [rows], () => sameEntries(SLOT.standings, standingsFrom((rows ?? NO_ROWS).map((r) => ({ name: r.name, tier: factionTier(r.standing) })))))
 }
 
-/** The raw points per faction (`factionNameKey`), from the same rows (kept on their identity). */
+/** The raw points per faction (`factionNameKey`), from the same rows (kept the same way). */
 function questPointsOf(rows: readonly FactionRowVm[] | null): Record<string, number> {
-  return kept(SLOT.points, [rows], () => Object.fromEntries((rows ?? NO_ROWS).map((r) => [r.key, r.standing])))
+  return kept(SLOT.points, [rows], () => sameEntries(SLOT.points, Object.fromEntries((rows ?? NO_ROWS).map((r) => [r.key, r.standing]))))
 }
 
 let lastRing: ConsiderSnap | null = null
