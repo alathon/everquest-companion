@@ -138,6 +138,12 @@ export function typedLevel(text: string): number | undefined {
   return text.trim() === '' || !Number.isFinite(n) ? undefined : clampLevel(n)
 }
 
+/** A box's text as a value through `clamp`; nothing while the box is empty or not a number (as `typedLevel`). */
+export function typedNumber(text: string, clamp: (n: number) => number): number | undefined {
+  const n = Number(text)
+  return text.trim() === '' || !Number.isFinite(n) ? undefined : clamp(n)
+}
+
 /** A spell haste percent, 0 to 100, whole; anything odd is 0. */
 export function clampSpellHaste(n: number): number {
   return Number.isFinite(n) ? Math.min(100, Math.max(0, Math.round(n))) : 0

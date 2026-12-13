@@ -9,7 +9,7 @@ import { CHIP_KEYS, boardToText, uniformBoard, type TierChip } from '../src/shar
 import { sourceText } from '../src/shared/planner/sourceText'
 import { defaultBoard } from '../src/shared/planner/tierDefaults'
 import { conversionsFor, deriveChips, type TierModel } from '../src/shared/planner/tierWeights'
-import { CAPPED_ATTRIBUTES, defaultBisPrefs, LEGENDS_STAT_CAP, activeSetup, tankResistTargets, withCaps, clampLevel, typedLevel, sanitizeBisPrefs, matchesSaved, sanitizeSaved, withCleared, withLoadedBoard, withPasted, withSavedBoard, withSplit } from '../src/renderer/src/features/gear/bisPrefs'
+import { CAPPED_ATTRIBUTES, defaultBisPrefs, LEGENDS_STAT_CAP, activeSetup, tankResistTargets, withCaps, clampLevel, typedLevel, typedNumber, clampSpellHaste, sanitizeBisPrefs, matchesSaved, sanitizeSaved, withCleared, withLoadedBoard, withPasted, withSavedBoard, withSplit } from '../src/renderer/src/features/gear/bisPrefs'
 import { budgetText, chipHint, chipValueText, compareHints, compareRows, hasteNote, loadoutTotals, ownedCopies, termText, totalsRows } from '../src/renderer/src/features/gear/bisText'
 import { levelCapNow } from '../src/shared/eraScope'
 import { sortValue } from '../src/renderer/src/features/gear/gearFilter'
@@ -235,4 +235,14 @@ test("targets are the board's caps: set several, clear one, tanking resists, the
   assert.deepEqual([strRow?.cap, strRow?.capValue, strRow?.capDefault], ['510 capped', undefined, 510], 'the default cap shows with no target set')
   const own = totalsRows({ STR: 600 }, {}, { ...setup, board: { ...setup.board, STR: 'A' }, caps: { STR: 700 } }, { defaults: { STR: 510 } })
   assert.equal(own.find((r) => r.chip === 'STR')?.cap, '700', 'a target wins over the default')
+})
+
+test('typedNumber: the spell haste and margin boxes commit only a whole value, clamped; an empty or half-typed box commits nothing', () => {
+  assert.equal(typedNumber('', clampSpellHaste), undefined)
+  assert.equal(typedNumber('  ', clampSpellHaste), undefined)
+  assert.equal(typedNumber('-', clampSpellHaste), undefined)
+  assert.equal(typedNumber('4', clampSpellHaste), 4)
+  assert.equal(typedNumber('45', clampSpellHaste), 45)
+  assert.equal(typedNumber('150', clampSpellHaste), 100)
+  assert.equal(typedNumber('12.6', clampSpellHaste), 13)
 })
