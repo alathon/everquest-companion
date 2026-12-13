@@ -6,6 +6,13 @@ left open. Each item says what was found, what is proposed, and what answer is n
 scripts named here lived in the session's scratch folder and may be gone; the numbers are kept
 here.
 
+**Owner ruling, 2026-12-13:** "for now how about we document it all and not change anything beyond
+proven issues already found". EQLogParser is written for live EverQuest, so it is not a reference
+for Legends ("we can't rely on it 1000000%"): only issues proven from the owner's own logs or game
+windows are fixed (the riposte tally, owner-named pets, the passive heal line, critical Mend, other
+players' interrupts, the "Double Bow Shot" tag; branch `parse-fixes-1213`). Everything else in this
+file is documentation until the owner picks it.
+
 ## 1. DPS meter: match EQLogParser's time rules? (answer: yes / no per letter)
 
 Damage counting is right: an independent parser matched our meter line for line on 47,021 of
