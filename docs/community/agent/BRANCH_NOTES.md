@@ -261,6 +261,13 @@ where one exists.
     in the bound). The assignment (Hungarian) plus enumeration is exact and fast.
   - The sheet's pieces (card, item line and buttons, tags, next-best rows, compare table, era chip) are
     `gear/BisParts.tsx` and `useBisWishes.ts`, shared with the Pet Den's sheet (2026-12-12): change them there.
+  - Next best rows (owner, 2026-12-12, 0.1.73 broke names letter by letter in a narrow card: "NEVER happens again!"):
+    icon | name column (the name, and under it the row's small notes: "ratio 1.47", "untrained", "owned") | score |
+    + | exclude. The name column has NO `minWidth: 0` and NO `overflowWrap: 'anywhere'`, so it never shrinks below its
+    longest word; the card's item line the same. The narrowest card is `SheetGrid`'s 220 px; the bis-sheet spec
+    forces the grid to it (Ranged ratio in S so RANGE's rows carry ratio notes) and runs `expectNoBrokenWords`.
+    A very long single word (a 17-letter "prestidigitator's") would widen the row rather than break: none is in a
+    runner-up list the specs see.
   - Excluded items (Malkil, 2026-12-12): `gear/excludedItems.ts`, `eq.gear.bisExcluded.byCharacter`, item keys per
     character + server; gated first in `bisAdmits` (`BisOptions.excluded`), so a held or worn copy does not bring one back.
     The store is the shared `lib/characterMarks.ts` (also the Factions don't-care marks): a new per-character set of

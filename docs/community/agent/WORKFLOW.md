@@ -554,6 +554,17 @@ through a version that requires a reread"). A version change alone no longer re-
   last /outputfile inventory"), or on an overlay (no tooltips there, JOS-358): those stay words.
   An age that should read in weeks: `formatAge(ts, now, style, { weeks: true })`.
 
+- **Words never break mid-word** (owner, 2026-12-12, after Best in slot's Next best names broke letter by letter in a
+  narrow card: "we need to make sure this type of thing NEVER happens again!"). Names and words wrap at spaces. A text
+  column in a flex row does not take `minWidth: 0` together with `overflowWrap: 'anywhere'` / `wordBreak: 'break-all'`
+  / `wordBreak: 'break-word'`: that pair lets the column shrink to a few letters. Give the text room instead (small
+  notes on a line of their own under the name, buttons fixed on the right). Break-anywhere is for one long unbreakable
+  run only: a path, a log line, a URL, a code. Two guards: `tests/noMidWordBreaks.test.mts` fails on a new use in
+  `src/renderer` (the justified ones are listed with a reason), and `tests/e2e/layoutGuards.mts`
+  `expectNoBrokenWords(page, root, label)` asks the drawn page whether any word sits on two lines (monospace and
+  long path-like words skipped). A spec that opens a screen calls it once; a screen with cards or columns that can
+  get narrow is also checked at its narrowest width (bis-sheet.e2e.mts forces the 220 px card).
+
 - **Real bugs get fixed, not listed** (owner, 2026-11-21: "if there are real bugs found fix them, why
   do you need to list them?"). Settle each audit item yourself. Bring back only what changes a number's
   meaning, removes something asked for, or is a real product choice. Correctness still wins.
