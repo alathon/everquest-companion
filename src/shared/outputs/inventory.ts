@@ -402,7 +402,7 @@ export function heldCountsFromDump(dump: InventoryDump): HeldCounts {
  *
  * Evidence, measured on the real dump: every bag lists ALL of its slots — `Spacious
  * Rucksack` (Slots 24) has children Slot1..Slot24, each `Backpack` (Slots 8) has
- * Slot1..Slot8 — while every socketed item lists a SPARSE subset of 1..10 (`Face` has
+ * Slot1..Slot8 — while every socketed item lists a SPARSE subset of 1..11 (11: a +11 item's Amplification; `Face` has
  * {7,8,9}, `Ear` has {7,8,9,10}, `Any Slot` has {2,7}). So "children occupy exactly
  * 1..slots" separates the two in every row of the sample.
  *

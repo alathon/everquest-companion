@@ -367,3 +367,29 @@ test('the known cross-source name gap is SURFACED, not smoothed over (law 12)', 
   // Asserted as a CEILING: a future scrape that adds the page legitimately drives this to 0.
   assert.ok(totals.unknown <= 1, `${String(totals.unknown)} worn items are missing from the corpus`)
 })
+
+// THE +11 AMPLIFICATION SLOT (2026-12-12): a +11 item's `-Slot11` row, as the owner's export of that day writes it.
+test('the +11 Amplification slot is read off -Slot11, kept out of the four sockets and out of the gems to plan', () => {
+  const amp = parseInventoryDump(
+    [
+      'Location\tName\tID\tCount\tSlots',
+      "Primary\tWu's Fist of Mastery +11\t27715\t1\t11",
+      'Primary-Slot8\tGolem Metal Wand (Exaltation)\t14313\t1\t11',
+      "Primary-Slot10\tDoll's Fang (Exaltation)\t181074\t1\t11",
+      "Primary-Slot11\tWu's Fist of Mastery (Exaltation)\t27715\t1\t11",
+      'Secondary\tShort Sword +11\t1\t1\t11',
+      'Secondary-Slot11\tEmpty\t0\t0\t0',
+      'General 1\tBackpack\t17005\t1\t11',
+      'General 1-Slot11\tFishbone Earring (Exaltation)\t10313\t1\t11',
+      "General 2-Slot3\tEngineer's Ring +11\t1545\t1\t11",
+      "General 2-Slot3-Slot11\tEngineer's Ring (Exaltation)\t1545\t1\t11"
+    ].join('\n')
+  )
+  const grid = sheetCells(amp).cells
+  const primary = grid.find((c) => c.id === 'primary')?.item
+  assert.equal(primary?.amplification, "Wu's Fist of Mastery")
+  assert.deepEqual(primary?.sockets.map((s) => s.type), ['Click', 'Proc'], 'the four sockets are untouched')
+  assert.equal(grid.find((c) => c.id === 'secondary')?.item?.amplification, null, 'a stated Empty')
+  // the slot's copy is no gem to plan; a loose exaltation in a bag's 11th slot still is
+  assert.deepEqual(ownedExaltations(amp).map((o) => o.name), ['Golem Metal Wand', "Doll's Fang", 'Fishbone Earring'])
+})

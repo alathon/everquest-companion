@@ -66,6 +66,9 @@ import type { SeatChange } from './socketDiff'
 
 const ICON = 28
 
+/** The +11 slot's chip type (slotSockets.ts `amplificationChip`). */
+const AMPLIFICATION = 'Amplification'
+
 /** The one chip geometry every row under an item name shares. */
 const SMALL_CHIP = {
   height: 16,
@@ -144,13 +147,15 @@ function SocketRow({
   advice?: SocketAdvice
 }): JSX.Element | null {
   const chips = socketChips(item)
-  const leftover = unplacedExaltations(item.exaltations, item.sockets)
+  const leftover = unplacedExaltations(item.exaltations, item.sockets, item.amplification)
   if (chips.length === 0 && leftover.length === 0) return null
   // A filled chip self-describes its socket (user review 2026-09-09: a wrapped row left “Serpent
   // Sight” floating between two bare type words), and its hover carries THE REASON it is red —
   // the same sentence the cleanup panel prints — rather than pointing at the panel. An empty
   // chip's hover carries its FILL suggestion when the recommender has one.
   const dress = (c: SocketChip): { label: string; hover: string; bad: boolean } => {
+    // The +11 slot is no seat any advice plans: its own words, no effect lookup, no lock.
+    if (c.type === AMPLIFICATION) return { label: c.label, hover: c.hover, bad: false }
     if (c.state !== 'filled') {
       const hint = advice?.fillHintOf(cellId, c.type)
       return { label: c.label, hover: hint === undefined ? c.hover : `${c.hover} ${hint}`, bad: false }
@@ -166,7 +171,7 @@ function SocketRow({
         const change = changeOf(c.type)
         if (change !== undefined && advice !== undefined) return <ChangedSeat key={c.type} change={change} advice={advice} />
         const d = dress(c)
-        const lock = c.state === 'filled' ? lockProps(advice, { cellId, type: c.type }, c.label.slice(c.type.length + 2)) : {}
+        const lock = c.state === 'filled' && c.type !== AMPLIFICATION ? lockProps(advice, { cellId, type: c.type }, c.label.slice(c.type.length + 2)) : {}
         const chip = (
           <Chip
             label={d.label}

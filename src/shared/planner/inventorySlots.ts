@@ -191,6 +191,17 @@ export const SOCKET_TYPE_OF_INDEX: Readonly<Record<number, 'Focus' | 'Click' | '
   10: 'Proc'
 }
 
+/**
+ * THE +11 AMPLIFICATION SLOT's index (2026-12-12, the owner's export of that day). His two +11 items
+ * write it as a fifth socket row, `Primary-Slot11  Wu's Fist of Mastery (Exaltation)` under `Wu's Fist of
+ * Mastery +11` and `Fingers-Slot11  Engineer's Ring (Exaltation)` under `Engineer's Ring +11` (both merged
+ * to +11 three minutes before the export, by the log); no item below +11 has a `-Slot11` row (the other
+ * twenty are bag contents). The client names the kind `Amplification Exaltation` (dbstr_us.txt 24^16).
+ * Kept apart from SOCKET_TYPE_OF_INDEX, which names the four TRANSFERABLE sockets every reader of it
+ * plans with: what an amplification adds is not known (MEASURED.md), so nothing counts or moves it.
+ */
+export const AMPLIFICATION_SOCKET_INDEX = 11
+
 /** An item whose focus effect is IN FORCE: worn on the body, or socketed in a focus slot. */
 export interface FocusBearer {
   /** the item's own name, ` +N` / `*` / ` (Exaltation)` already split off - the corpus join key */
