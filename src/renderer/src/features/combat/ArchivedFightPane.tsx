@@ -10,7 +10,8 @@ import type { SegmentSummary } from '@shared/combat'
 
 export function ArchivedFightPane({ fight }: { fight: SegmentSummary }): React.JSX.Element {
   const when = fight.startTs ? `${formatDate(fight.startTs)} ${formatTime(fight.startTs)}` : ''
-  const activeNote = fight.activeSec > 0 && fight.activeSec < fight.durationSec ? ` (act ${formatRate(fight.activeDps)})` : ''
+  // The busy-time rate, worded as the Combat tab header words it (SegmentHeader `ActiveDpsNote`).
+  const activeNote = fight.activeSec > 0 && fight.activeSec < fight.durationSec ? ` (busy ${formatRate(fight.activeDps)})` : ''
   return (
     <Paper variant="outlined" data-testid="archived-fight" sx={{ p: 2, flexGrow: 1 }}>
       <Stack spacing={0.75}>

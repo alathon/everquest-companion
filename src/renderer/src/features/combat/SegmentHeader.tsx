@@ -24,11 +24,17 @@ const HEAL_COLOR = '#7fd1a0'
 
 
 /**
- * Active-time DPS: only worth printing when the fight actually had idle gaps.
+ * Busy-time DPS (`SegmentView.activeDps`, damage over the segment's capped-gap seconds): only worth
+ * printing when the fight actually had idle gaps.
+ *
+ * PRINTED AS `(busy X)`, NOT `(act X)` (2026-12-13 review): "active" is the DPS mode's word for a
+ * row's own clock (shared/meterDpsMode.ts), and the rows under this header print it. This figure is
+ * another thing, so it carries another word, the review queue's "busy seconds". Wording only; the
+ * field keeps its name.
  *
  * BOTH RATES ARE THE CALLER'S, not the segment's (JOS-170). The headline beside this note
  * describes what the panel is showing — the scoped list, or the drilled subject with its nested
- * pets — so an `(act …)` read straight off `seg` would put the whole fight's rate in brackets
+ * pets — so a `(busy …)` read straight off `seg` would put the whole fight's rate in brackets
  * next to one source's. Only the DURATIONS below come from the segment: they are the divisors,
  * and they are the same for every row in it.
  */
@@ -49,31 +55,33 @@ function ActiveDpsNote({
 }): React.JSX.Element | null {
   if (mode !== 'out' || seg.activeSec <= 0 || seg.activeSec >= seg.durationSec) return null
   // A headline over a row's own clock (the You scope, a drill) can already beat the fight's
-  // active-time rate; an "active" figure below the headline would say nothing true.
+  // busy-time rate; a "busy" figure below the headline would say nothing true.
   if (activeDps <= dps) return null
   return (
     <Tooltip
-      title={`Active-time DPS: damage ÷ ${fmtDur(
+      title={`Busy-time DPS: damage ÷ ${fmtDur(
         seg.activeSec
-      )} of actual combat time (gaps between hits capped at 3s each). Wall-clock DPS (${formatRate(
+      )} of busy combat time (gaps between hits capped at 3s each). Wall-clock DPS (${formatRate(
         dps
       )}) divides by the full ${fmtDur(clockSec)}.`}
     >
       <Typography component="span" variant="caption" sx={{ color: 'text.secondary', mr: 0.25 }}>
-        (act {formatRate(activeDps)})
+        (busy {formatRate(activeDps)})
       </Typography>
     </Tooltip>
   )
 }
 
 /**
- * WHICH DPS THE HEADLINE AND THE ROWS ARE (shared/meterDpsMode.ts): `Fight DPS`, `Active DPS` or,
- * in Both, `DPS · Active DPS`, so a screenshot says which one it shows. Damage dimensions only.
+ * WHICH DPS THE ROWS ARE (`meterDpsMode.DPS_ROWS_TAG`): `Rows: Fight DPS`, `Rows: Active DPS` or
+ * `Rows: Fight · Active DPS`, so a screenshot says. It names the ROWS, not the headline (the Group
+ * and Everyone headlines stay the fight-length share in every mode), so it sits apart from the
+ * headline, at the right end above the rows' rate column. Damage dimensions only.
  */
 function DpsModeTag({ mode, tag }: { mode: MeterMode; tag?: string }): React.JSX.Element | null {
   if (mode === 'heal' || !tag) return null
   return (
-    <Typography component="span" variant="caption" data-testid="meter-dps-mode" sx={{ color: 'text.secondary', mr: 0.5 }}>
+    <Typography component="span" variant="caption" data-testid="meter-dps-mode" noWrap sx={{ color: 'text.secondary', ml: 1, flexShrink: 0 }}>
       {tag}
     </Typography>
   )
@@ -162,7 +170,7 @@ export function SegmentHeader({
   dps: number
   /** the same figures' active-time rate, scaled by the same fraction (SegmentPanel.headline). */
   activeDps: number
-  /** which DPS the meter shows (`meterDpsMode.DPS_MODE_TAG`); absent prints no tag. */
+  /** which DPS the ROWS show (`meterDpsMode.DPS_ROWS_TAG`); absent prints no tag. */
   dpsTag?: string
   /** null in the Healing dimension — see the comment below. */
   copyView: (() => string) | null
@@ -180,7 +188,6 @@ export function SegmentHeader({
         <DiedMark seg={seg} />
       </Typography>
       <Stack direction="row" spacing={0.5} sx={{ alignItems: 'baseline', minWidth: 0 }}>
-        <DpsModeTag mode={mode} tag={dpsTag} />
         {/* The rate carries its own UNIT WORD, so a healing headline can never be read as dps:
             `formatHealRate` prints 'hps' (lib/formatRate — one formatter, every surface). */}
         <Typography
@@ -198,6 +205,7 @@ export function SegmentHeader({
             <SlowChip seg={seg} mode={mode} />
           </Typography>
         </Typography>
+        <DpsModeTag mode={mode} tag={dpsTag} />
         {/* NO COPY IN THE HEALING DIMENSION. "Copy this view" means THIS view, and copyText.ts
             serializes damage tables only — a button here would put the damage meter on the
             clipboard while the panel shows healers, which is worse than no button. The heal
