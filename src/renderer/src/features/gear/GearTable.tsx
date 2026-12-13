@@ -424,7 +424,8 @@ const GearLine = memo(function GearLine({
               sx={{ width: 22, height: 22, imageRendering: 'pixelated', flexShrink: 0 }}
             />
           )}
-          <DonorName name={row.name} onOpen={on.openLoot} />
+          {/* No native name tooltip under the compare card: its "This item:" line states the name (owner, 2026-12-12). */}
+          <DonorName name={row.name} onOpen={on.openLoot} noTitle={compare !== undefined} />
           {/* THE ONE CHIP A SEARCH ROW WEARS, and it is a POINTER rather than a verdict: the era
               join's (out of era / era?), which explains a row you can SEE.
 

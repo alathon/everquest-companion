@@ -316,24 +316,31 @@ export function NoSlotChip(): JSX.Element {
  * pointerdown, so it cannot sit on a toolbar's controls. Opt-in, because a caller that wraps the
  * name in `GearRowCompare` already has a card. With the card up the `title` goes: the card states
  * the full name, and two hovers on one name is one too many.
+ *
+ * `noTitle` is that same rule for a caller whose own hover card names the item: the name inside a
+ * `GearRowCompare` (its "This item:" line), so the native tooltip no longer sits on top of the card
+ * (owner, 2026-12-12, the Bo Staff of Trorsmang row).
  */
 export function DonorName({
   name,
   bold,
   onOpen,
-  card
+  card,
+  noTitle
 }: {
   name: string
   bold?: boolean
   onOpen?: (name: string) => void
   card?: boolean
+  /** the caller's hover card already states the full name: no native `title` */
+  noTitle?: boolean
 }): JSX.Element {
   const linked = onOpen !== undefined
   const label = (
     <Box
       component="span"
       data-testid="planner-donor-name"
-      title={card === true ? undefined : name}
+      title={card === true || noTitle === true ? undefined : name}
       onClick={linked ? () => onOpen(name) : undefined}
       sx={{
         color: EQ_ITEM_COLORS.name,

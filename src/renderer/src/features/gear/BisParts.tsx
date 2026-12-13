@@ -232,6 +232,8 @@ export interface StatPair {
   /** the change if the best item replaces the worn one, signed; `=` for none */
   diff: string
   ahead: 'best' | 'worn' | 'same'
+  /** the row's hover: how a derived row is worked out (the Gear hover's Both hands) */
+  title?: string
 }
 
 /** A side's value as the table writes it: no sign and no "avg" (the Diff column carries the signs), 0 for a stat the item lacks. */
@@ -259,7 +261,7 @@ export function CompareTable({ rows, head, against = 'Worn' }: { rows: readonly 
       </thead>
       <tbody>
         {rows.map((r) => (
-          <tr key={r.chip}>
+          <tr key={r.chip} title={r.title} data-chip={r.chip}>
             <td className="stat">{r.label}</td>
             <Box component="td" sx={{ color: r.worn === '-' ? 'text.disabled' : undefined }}>{sideText(r.worn)}</Box>
             <Box component="td" sx={{ color: r.best === '-' ? 'text.disabled' : undefined }}>{sideText(r.best)}</Box>
