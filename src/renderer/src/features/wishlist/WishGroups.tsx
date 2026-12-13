@@ -31,7 +31,6 @@ import { CellLink } from '../../lib/CellLink'
 import { MadeByLink } from '../../lib/tradeskillLink'
 import { DonorName, EraChip, MismatchChip, NoSlotChip, StateChip } from '../planner/PlannerChips'
 import { classesMismatch } from '../planner/plannerClasses'
-import { currentEraLabel } from '../planner/plannerData'
 import { campTail, campText, costText, type FarmGroup, type FarmNeed, type FarmRow, type FarmZone } from '../planner/plannerFarm'
 // The drop trio's two doors (gear/dropLinks.ts), reused verbatim: this tab is where the Gear
 // tab's wish column sends items, so its zone and camp names open the same surfaces, by the same
@@ -41,7 +40,7 @@ import type { MobTarget } from '../mobs/mobTarget'
 import type { ZoneShort } from '@shared/maps'
 import type { ClassAbbr } from '@shared/classCombo'
 import { WantedFor } from './WishReason'
-import { EraWarning } from '../../components/EraWarning'
+import { EraFilterChip } from '../../components/EraFilterChip'
 
 const KIND_HINT: Record<FarmGroup['kind'], string> = {
   zone: 'Wishes whose best-known camp is in this zone.',
@@ -395,18 +394,7 @@ export function WishEraBar({
 }): JSX.Element {
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'nowrap', mb: 1 }}>
-      <Tooltip title={`Hide wishes whose only known sources are outside ${currentEraLabel()}.`}>
-        <Chip
-          size="small"
-          label="Current era"
-          data-testid="wishlist-era-toggle"
-          color={eraOnly ? 'primary' : 'default'}
-          variant={eraOnly ? 'filled' : 'outlined'}
-          onClick={() => setEraOnly(!eraOnly)}
-          sx={{ flexShrink: 0 }}
-        />
-      </Tooltip>
-      <EraWarning />
+      <EraFilterChip tab="wishlist" later={!eraOnly} onLater={(later) => setEraOnly(!later)} />
       {/* A filter that can hide a row the user JUST added must say so out loud — the JOS-67 lesson,
           and the reason the add control does not apply this filter at all (wishSearch.ts). */}
       {hidden > 0 && (
@@ -415,7 +403,7 @@ export function WishEraBar({
           data-testid="wishlist-era-hidden"
           sx={{ color: 'text.secondary', flexShrink: 0 }}
         >
-          {hidden} out of era, hidden
+          {hidden} hidden by era
         </Typography>
       )}
       <Box sx={{ flexGrow: 1 }} />

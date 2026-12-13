@@ -25,7 +25,8 @@ import type { View } from '../../appViews'
 import ChipMultiSelect from '../../components/ChipMultiSelect'
 import OutputKindLine from '../../components/OutputKindLine'
 import BisCells, { type WornCell } from './BisCells'
-import { EraChip } from './BisParts'
+import { EraFilterChip } from '../../components/EraFilterChip'
+import { useEraView } from '../../lib/useEraFilter'
 import { useBisWishes } from './useBisWishes'
 import { ExcludedChip } from './BisExcluded'
 import BisTargets from './BisTargets'
@@ -35,7 +36,7 @@ import { activeSetup, clampLevel, clampSpellHaste, typedLevel, withCleared, with
 import { loadoutTotals, ownedCopies, totalsRows } from './bisText'
 import { useExcludedItems } from './excludedItems'
 import { collectionOnlyKeys } from './gearOwnership'
-import { useEraHidden, useGearClasses, useGearCompare, useGearIndex, useGearOwnership, useUpgradeState, type GearClasses, type GearCompareData } from './gearData'
+import { useEraHidden, useLeftOut, useGearClasses, useGearCompare, useGearIndex, useGearOwnership, useUpgradeState, type GearClasses, type GearCompareData } from './gearData'
 import { scaleAll } from './gearFilter'
 import TierBoard from './TierBoard'
 import UpgradeSlider from './UpgradeSlider'
@@ -222,7 +223,7 @@ function Controls({ prefs, setPrefs, classes, setup, reach, ambi, children }: { 
         />
         <AmbidexterityBox prefs={prefs} setPrefs={setPrefs} ambi={ambi} />
         <BuffsBox prefs={prefs} setPrefs={setPrefs} />
-        <EraChip on={prefs.era} onToggle={() => setPrefs({ ...prefs, era: !prefs.era })} />
+        <EraFilterChip tab="bis" later={!prefs.era} onLater={(later) => setPrefs({ ...prefs, era: !later })} />
         <Chip size="small" label="Owned only" data-testid="bis-owned" color={prefs.owned ? 'primary' : 'default'} variant={prefs.owned ? 'filled' : 'outlined'} onClick={() => setPrefs({ ...prefs, owned: !prefs.owned })} />
         {children}
       </Stack>
@@ -244,6 +245,7 @@ function Controls({ prefs, setPrefs, classes, setup, reach, ambi, children }: { 
  */
 function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, deity, model, state, statCaps, outside, excluded }: { classes: readonly ClassAbbr[]; deity: string | null; excluded: ReadonlySet<string>; model: TierModel; state: ItemUpgradeState; statCaps: StatCaps; outside: OutsideStats }) {
   const { eraUnconfirmed } = useEraHidden()
+  const leftOut = useLeftOut(useEraView('bis', !prefs.era))
   const ownership = useGearOwnership()
   const compare = useGearCompare(rows, ITEM_UPGRADE_BASE)
   const setup = useMemo(() => activeSetup(prefs, classes), [prefs, classes])
@@ -253,10 +255,10 @@ function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, deity
   // Obtainable (owner, 2026-11-29): a source within reach (the Level box or the highest level ever, plus the margin), crafted, or no stated level at all (`planner/bisObtainable`).
   const obtain = useObtainableGate(rows, { on: prefs.obtainable, level: prefs.level, margin: prefs.obtainableMargin, eraOnly: prefs.era })
   const admit = useMemo(() => {
-    const era = prefs.era ? (r: GearRow) => !eraUnconfirmed(r) : () => true
+    const era = (r: GearRow): boolean => leftOut?.(r) !== true && !(prefs.era && eraUnconfirmed(r))
     const reach = obtain.admit
     return reach === undefined ? era : (r: GearRow) => era(r) && reach(r)
-  }, [prefs.era, eraUnconfirmed, obtain.admit])
+  }, [prefs.era, eraUnconfirmed, leftOut, obtain.admit])
   const scaled = useMemo(() => scaleAll(rows, state), [rows, state])
   const worn = useWorn(compare, state)
   const hasteRoom = itemHasteRoom(prefs.level, prefs.spellHaste)

@@ -1,0 +1,133 @@
+// ONE TAB'S ERA CHOICE (owner, 2026-12-12: "all tabs that show gear or mobs need an expandable chip for
+// era, so i can limit it"): which releases a row belongs to, and whether the tab leaves it out. The last
+// test holds the tab's untick to the app-wide one over the whole item corpus.
+
+import { afterEach, test } from 'node:test'
+import assert from 'node:assert/strict'
+import itemsJson from '../src/main/data/items.json'
+import type { ItemDbFile } from '../src/main/itemsDb'
+import { buildGearIndex } from '../src/main/planner/gearIndex'
+import { eraHides, eraUnconfirmed, leftOutHere, subjectExpansions } from '../src/renderer/src/features/planner/plannerData'
+import { groupNeeds } from '../src/renderer/src/features/planner/plannerFarm'
+import { expansionCounts, setExpansionPrefs } from '../src/shared/eraScope'
+import { eraChoices, eraLimits, eraNames, eraSentence, eraView, hiddenHere, mobExpansions, mobHidden, newestMovable, parseEraOff, questExpansions, toggleEraOff, zoneHiddenHere } from '../src/shared/eraView'
+import { itemExpansions } from '../src/shared/itemEra'
+import { setMet } from '../src/shared/metInLog'
+import type { GearRow } from '../src/shared/planner/gear'
+
+const NO_KUNARK = eraView(false, ['kunark'])
+
+afterEach(() => {
+  setExpansionPrefs({ ticked: [], decided: [] })
+  setMet('zones', [])
+  setMet('items', [])
+})
+
+test('a view is one object per choice, and an unticked release out of play is not in it', () => {
+  assert.equal(eraView(false, ['kunark']), NO_KUNARK)
+  assert.notEqual(eraView(true, ['kunark']), NO_KUNARK)
+  setExpansionPrefs({ ticked: [], decided: ['kunark'] })
+  assert.equal(expansionCounts('kunark'), false)
+  assert.equal(eraView(false, ['kunark']).off.size, 0, 'Preferences already leaves it out')
+})
+
+test('the stored choice: unknown words dropped, the base game only where the tab allows it, a tick clears it', () => {
+  assert.deepEqual(parseEraOff('kunark,mars'), ['kunark'])
+  assert.deepEqual(parseEraOff('classic,kunark'), ['kunark'])
+  assert.deepEqual(parseEraOff('classic', true), ['classic'])
+  assert.equal(toggleEraOff([], 'kunark', false), 'kunark')
+  assert.equal(toggleEraOff(['kunark'], 'nektropos', false), 'nektropos,kunark')
+  assert.equal(toggleEraOff(['kunark'], 'kunark', true), null)
+})
+
+test('the menu: every opened release, the base game fixed, an app-wide untick listed and fixed, Velious only once ticked', () => {
+  const rows = (view = eraView(false), base = false): string[] => eraChoices(view, base).map((c) => `${c.x.id}:${String(c.ticked)}:${c.fixed ?? ''}`)
+  assert.deepEqual(rows(), ['classic:true:always', 'nektropos:true:', 'kunark:true:'])
+  assert.deepEqual(rows(NO_KUNARK, true), ['classic:true:', 'nektropos:true:', 'kunark:false:'])
+  assert.deepEqual(rows(eraView(false, ['classic', 'nektropos']), true), ['classic:false:', 'nektropos:false:', 'kunark:true:last'])
+  setExpansionPrefs({ ticked: ['velious'], decided: ['kunark'] })
+  assert.deepEqual(rows(), ['classic:true:always', 'nektropos:true:', 'kunark:false:everywhere', 'velious:false:everywhere'])
+})
+
+test('the closed chip: limits only when a release that opened is left out', () => {
+  assert.equal(eraLimits(eraView(false)), false)
+  assert.equal(eraLimits(NO_KUNARK), true)
+  assert.equal(eraNames(NO_KUNARK), 'Classic, Nektropos')
+  assert.equal(eraSentence(eraView(false)), 'Classic, Nektropos Castle and Rulers of Kunark')
+  assert.equal(newestMovable(eraChoices(NO_KUNARK))?.x.chipLabel, 'Kunark')
+  setExpansionPrefs({ ticked: [], decided: ['kunark'] })
+  assert.equal(eraLimits(eraView(false)), true, 'off everywhere is off here')
+})
+
+test('hidden here: every release unticked or out of play; unknown stays', () => {
+  assert.equal(hiddenHere([], NO_KUNARK), false)
+  assert.equal(hiddenHere(['kunark'], NO_KUNARK), true)
+  assert.equal(hiddenHere(['classic', 'kunark'], NO_KUNARK), false)
+  assert.equal(hiddenHere(['kunark', 'velious'], NO_KUNARK), true, 'Velious is not out yet')
+  assert.equal(hiddenHere(['kunark', 'velious'], eraView(true, ['kunark'])), false, 'unless the tab lists what is not out')
+  assert.equal(hiddenHere(['velious'], NO_KUNARK), false, "the Current era verdict's to hide")
+})
+
+test('a zone or a mob of the release goes, though the log has been there', () => {
+  setMet('zones', ['Old Sebilis', 'Lower Guk'])
+  assert.equal(zoneHiddenHere('Old Sebilis', NO_KUNARK), true)
+  assert.equal(zoneHiddenHere('Lower Guk', NO_KUNARK), false)
+  assert.equal(zoneHiddenHere('New Sebilis Expedition', NO_KUNARK), false, 'the table states no era')
+  assert.equal(zoneHiddenHere('Nektropos Castle', eraView(false, ['nektropos'])), true)
+  assert.deepEqual(mobExpansions({ name: 'a bat', zones: ['Lower Guk', 'Old Sebilis'] }), ['classic', 'kunark'])
+  assert.deepEqual(mobExpansions({ name: 'a scarab', zones: ['Lower Guk'], outOfEra: true, eraTag: 'Kunark' }), ['kunark'])
+  assert.equal(mobHidden({ name: 'a myconid', zones: ['Old Sebilis'] }, NO_KUNARK), true)
+  assert.equal(mobHidden({ name: 'a myconid', zones: ['Old Sebilis'] }, true), false)
+  assert.equal(mobHidden({ name: 'a giant', zones: ['Kael Drakkel'], outOfEra: true, eraTag: 'Velious' }, true), true)
+  assert.equal(mobHidden({ name: 'a giant', zones: ['Kael Drakkel'], outOfEra: true, eraTag: 'Velious' }, false), false)
+})
+
+test('a quest: a later banner first, then its start zone', () => {
+  assert.deepEqual(questExpansions({ eraTag: 'Epics', startZone: 'Rivervale' }), ['kunark'])
+  assert.deepEqual(questExpansions({ eraTag: 'Classic', startZone: 'Lake Nerius' }), ['nektropos'])
+  assert.deepEqual(questExpansions({ startZone: 'East Cabilis' }), ['kunark'])
+  assert.deepEqual(questExpansions({}), [])
+})
+
+test('an item: the banner, the drop zones with side content, then layer 3', () => {
+  const at = (...zones: string[]): { zones: string[] }[] => [{ zones }]
+  assert.deepEqual(itemExpansions('Kunark', at('Lower Guk')), ['kunark'])
+  assert.deepEqual(itemExpansions('Classic', at('Nektropos Castle')), ['nektropos'])
+  assert.deepEqual(itemExpansions('Classic', at('Nektropos Castle', 'Lower Guk')), ['classic', 'nektropos'])
+  assert.deepEqual(itemExpansions(undefined, at('Old Sebilis')), ['kunark'])
+  assert.deepEqual(itemExpansions(undefined, [], 'kunark'), ['kunark'])
+  assert.deepEqual(itemExpansions('Classic', [], 'kunark'), ['classic'])
+  assert.deepEqual(itemExpansions(undefined, []), [])
+})
+
+test('a wish camps where the tab looks: the zone it leaves out is neither the heading nor an also', () => {
+  const need = { zones: ['Old Sebilis', 'Lower Guk'], sources: [{ mob: 'a bat', zones: [] }] } as unknown as Parameters<typeof groupNeeds>[0][number]
+  const [group] = groupNeeds([need], { eraOnly: NO_KUNARK })
+  assert.equal(group.title, 'Lower Guk')
+  assert.deepEqual(group.rows[0].also, [])
+})
+
+test("the tab's untick hides what the app-wide untick hides, over every gear row", () => {
+  const file = itemsJson as unknown as ItemDbFile
+  const now = buildGearIndex(file).rows
+  const shown = now.filter((r) => !eraHides(r, true))
+  const tab = new Set(shown.filter((r) => eraHides(r, NO_KUNARK)).map((r) => r.key))
+  setExpansionPrefs({ ticked: [], decided: ['kunark'] })
+  const off = new Map(buildGearIndex(file).rows.map((r): [string, GearRow] => [r.key, r]))
+  const app = new Set(shown.filter((r) => eraHides(off.get(r.key) ?? r, true)).map((r) => r.key))
+  assert.ok(tab.size > 1000, String(tab.size))
+  assert.deepEqual([...tab].filter((k) => !app.has(k)), [], 'nothing more')
+  // A Classic banner over Kunark drops: the page names its release, as the Loot tab's era chip reads it.
+  const only = [...app].filter((k) => !tab.has(k))
+  assert.ok(only.length <= 5, only.join(', '))
+})
+
+test('what the log looted stays, and a recommender still asks for a positive in era', () => {
+  const row = { key: 'zz kunark thing', eraTag: 'Kunark' }
+  assert.deepEqual(subjectExpansions(row), ['kunark'])
+  assert.equal(leftOutHere(row, NO_KUNARK), true)
+  setMet('items', ['ZZ Kunark Thing'])
+  assert.equal(leftOutHere(row, NO_KUNARK), false)
+  assert.equal(eraUnconfirmed({ key: 'zz nobody knows' }, NO_KUNARK), true)
+  assert.equal(eraHides({ key: 'zz nobody knows' }, NO_KUNARK), false)
+})

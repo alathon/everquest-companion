@@ -25,7 +25,8 @@
 // shape the table live here together (`ShapePickers`), Fit columns among them.
 
 import { type JSX, type RefObject, useMemo, useState } from 'react'
-import { Checkbox, Chip, Divider, Menu, MenuItem, Typography } from '@mui/material'
+import { Chip, Divider, Menu, MenuItem, Typography } from '@mui/material'
+import { PickerOption } from '../../components/PickerOption'
 import { HIDEABLE_COLUMNS, PICKABLE_COLUMNS, columnLabel, type GearColumn } from './gearColumns'
 import { DEFAULT_HIDDEN_COLUMNS, GEAR_CONTROLS, GEAR_CONTROL_LABEL, toggleColumn, toggleControl, toggleHiddenColumn } from './gearPrefs'
 import type { GearListSortKey } from './gearFilter'
@@ -141,16 +142,6 @@ export default function GearPicker<T extends string>({
         ))}
       </Menu>
     </>
-  )
-}
-
-/** One checkbox line of a picker menu - the same line for the main list and the group above it. */
-function PickerOption({ testId, checked, label, onClick }: { testId: string; checked: boolean; label: string; onClick: () => void }): JSX.Element {
-  return (
-    <MenuItem data-testid={testId} onClick={onClick}>
-      <Checkbox size="small" checked={checked} tabIndex={-1} disableRipple sx={{ p: 0.25, mr: 1 }} />
-      <Typography variant="body2">{label}</Typography>
-    </MenuItem>
   )
 }
 

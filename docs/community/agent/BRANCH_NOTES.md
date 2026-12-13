@@ -44,8 +44,19 @@ where one exists.
   good. Undated releases (Velious, Preferences > Expansions > Unannounced) are only ever ticked by the
   player. `toggleExpansion` moves one box; `expansionTicked(x, now, prefs)` reads one. The old
   `{ excluded, included }` shape is migrated by `normalizeExpansionPrefs`.
-- The current era's NAME on screen is `currentEraLabelAt` / `eraScope.currentEraLabel` ("Classic +
-  Nektropos Castle"); `currentEra()` stays the ladder value for every comparison.
+- The current era's NAME on screen is `currentEraLabelAt` / `eraScope.currentEraLabel` ("Classic,
+  Nektropos Castle and Rulers of Kunark": every release that counts, oldest first, never only the
+  newest; owner 2026-12-12); `currentEra()` stays the ladder value for every comparison.
+- ONE ERA CONTROL PER TAB, `components/EraFilterChip.tsx` (2026-12-12): a tick per release, this tab
+  only (`eq.era.off.<tab>`, the UNTICKED ids), the tab's old "Current era" switch as the last row, and
+  the link to Preferences > Expansions. The tab's lists read `useEraView(tab, later)`; the rule is
+  `shared/eraView.ts`. Two separate questions: "is it in the game today" (`donorEra`, `mobOutOfEra`:
+  clock, Preferences, log) and "which release is it from" (`itemExpansions`, `mobExpansions`,
+  `zoneExpansion`: never the log, so a Kunark zone you entered is still Kunark). An `EraView` is one
+  object per choice: key memos and caches on it. A function that takes `EraAsk` takes a view or the old
+  boolean. Never write a second era toggle.
+- An item only layer 3 dates (a cultural breastplate) carries `eraOpens`, the step it opened with
+  (`eraDerive.eraOpensAt`); without it 640 gear rows stayed listed with Kunark unticked.
 - The red "!": `components/EraWarning.tsx` over `shared/eraWarnings.ts eraDisagreements` (an
   unannounced release ticked; a released one unticked while the log has been in its zones). A new
   Current era control puts `<EraWarning />` beside it; never a second disagreement rule.

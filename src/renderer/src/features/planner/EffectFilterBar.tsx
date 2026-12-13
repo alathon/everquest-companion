@@ -35,10 +35,10 @@ import { type JSX, useState } from 'react'
 import { Box, Chip, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup } from '@mui/material'
 import { EQUIP_SLOTS, type EquipSlot, type SocketType } from '@shared/planner/types'
 import ItemFilterPicker from './ItemFilterPicker'
-import { currentEraLabel, type DonorFilters, type OwnedMode } from './plannerData'
+import { type DonorFilters, type OwnedMode } from './plannerData'
 import { AXIS_LABEL, SOCKET_LABEL, axesFor, type GroupAxis } from './plannerGroups'
 import type { ItemFocus } from './plannerPreset'
-import { EraWarning } from '../../components/EraWarning'
+import { EraFilterChip } from '../../components/EraFilterChip'
 import { ClearFilters } from '../../lib/ClearFilters'
 
 /** The socket tabs, in the order the planner leads with (proc first — see DEFAULT_FILTERS). */
@@ -411,14 +411,7 @@ function ViewToggles({
   const [showNonEquip, setShowNonEquip] = nonEquip
   return (
     <>
-      <ToggleChip
-        label="Current era"
-        testId="planner-era-toggle"
-        on={eraOnly}
-        onToggle={() => setEraOnly(!eraOnly)}
-        hint={`Hide donors from outside ${currentEraLabel()}`}
-      />
-      <EraWarning />
+      <EraFilterChip tab="planner" later={!eraOnly} onLater={(later) => setEraOnly(!later)} />
       <ToggleChip
         label="Non-equippable"
         testId="planner-nonequip-toggle"

@@ -119,6 +119,7 @@ import {
   settle,
   settleCount
 } from './appHarness.mjs'
+import { setEraRow } from './eraFilterSteps.mjs'
 import { mainWindow, makeUserData, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
 // JOS-297's steps are a MODULE (the plannerSteps.mts precedent): everything they need is standing
@@ -163,7 +164,6 @@ const ROW = '[data-testid="gear-row"]'
 const COUNT = '[data-testid="gear-count"]'
 const EMPTY = '[data-testid="gear-empty"]'
 const SEARCH = '[data-testid="gear-search"] input'
-const ERA_TOGGLE = '[data-testid="gear-era-toggle"]'
 const TIER_SLIDER = '[data-testid="gear-tier-slider"] input[type="range"]'
 const FRACTION_SLIDER = '[data-testid="gear-fraction-slider"] input[type="range"]'
 const UPGRADE_LABEL = '[data-testid="gear-upgrade-label"]'
@@ -325,11 +325,11 @@ async function stepRows(page: Page): Promise<boolean> {
  */
 async function stepEra(page: Page): Promise<void> {
   const before = (await counts(page)).shown
-  await page.click(ERA_TOGGLE, { timeout: 15_000 })
+  await setEraRow(page, 'gear', 'later', true)
   const grew = await until(async () => (await counts(page)).shown > before, 15_000)
   const after = (await counts(page)).shown
   check(
-    'the Current era filter is ON by default and switching it off reveals more of the corpus',
+    'what is not out yet is hidden by default and listing it reveals more of the corpus',
     grew,
     `${String(before)} in era → ${String(after)} in total`
   )

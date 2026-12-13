@@ -125,6 +125,7 @@ import { unusableReasons } from './usability'
 import type { EquipSlot } from './types'
 import { perObject } from '../gapMemo'
 import { layeredVerdict } from './era'
+import { eraViewOf, zoneHiddenHere, type EraAsk, type EraView } from '../eraView'
 import { LAST_BRACKET_ROOM, QUIET_BRACKETS, bracketsFrom, type Bracket } from './planHorizon'
 import {
   CLASS_FACTS,
@@ -169,7 +170,8 @@ export interface PlanInputs {
    * ask), group at risky. Anything EASIER always qualifies — see `SOLO_GATE`.
    */
   reach: 'solo' | 'group'
-  eraOnly: boolean
+  /** the tab's Era choice: items and zones it leaves out are never suggested */
+  eraOnly: EraAsk
   /** the dps focuses' defense dial (`RoleContext.survivability`); absent is the 0.5 default */
   survivability?: number
   /** the character's FOLDED deity key (`useDeity`); null or absent is unknown, which gates nothing (`wearable`) */
@@ -298,6 +300,8 @@ export interface PlanCorpora {
    * I go after".
    */
   questSources?: (key: string) => readonly QuestSource[]
+  /** an item of a release the tab's Era menu leaves out (`plannerData.leftOutHere`); absent while every box is ticked */
+  leftOut?: (row: GearRow) => boolean
   /**
    * item keys already on the wish list — FLAGGED, not excluded (`GearTarget.wished`). The plan seeds
    * that document and then keeps routing to it; it never silently drops a thing the user asked for.
@@ -445,7 +449,7 @@ interface PlanCtx {
   corpora: PlanCorpora
   /** the reach CEILING — every band a target's fight may read (rule 5), not a window */
   gate: readonly ConBand[]
-  eraOnly: boolean
+  era: EraView
   candidates: readonly PlanCandidate[]
   /** what the user has asked for — the flag on every target (rule 9) */
   wished: ReadonlySet<string>
@@ -490,8 +494,8 @@ export function wearable(row: GearRow, classes: readonly ClassAbbr[], deity: str
  * era purposes, and the zone table has never heard of the tiered spelling, so an unstripped name
  * would resolve to nothing and turn every tiered witness into an `unknown` the filter then hides.
  */
-function eraLegal(sources: readonly ParsedSource[], eraTag: string | undefined, eraOnly: boolean): boolean {
-  if (!eraOnly) return true
+function eraLegal(sources: readonly ParsedSource[], eraTag: string | undefined, era: EraView): boolean {
+  if (era.later) return true
   const zones = sources.flatMap((source) => (source.zone === '' ? [] : [source.zone]))
   return layeredVerdict(zones, eraTag) === 'in-era'
 }
@@ -717,7 +721,7 @@ function bracketOf(ctx: PlanCtx, bracket: Bracket, used: Set<string>): PlanBrack
   return {
     from: bracket.from,
     to: bracket.to,
-    expZones: expZonesFor(ctx.corpora.profiles, midpoint, ctx.corpora.con, ctx.eraOnly),
+    expZones: expZonesFor(ctx.corpora.profiles, midpoint, ctx.corpora.con, ctx.era),
     runs,
     targets
   }
@@ -748,11 +752,11 @@ function expZonesFor(
   profiles: ReadonlyMap<string, ZoneLevels>,
   midpoint: number,
   con: (my: number, mob: number) => ConBand,
-  eraOnly: boolean
+  era: EraView
 ): ZonePick[] {
   const picks: ZonePick[] = []
   for (const profile of profiles.values()) {
-    if (eraOnly && layeredVerdict([profile.zone], undefined) === 'out-of-era') continue
+    if (zoneHiddenHere(profile.zone, era) || (!era.later && layeredVerdict([profile.zone], undefined) === 'out-of-era')) continue
     const band = con(midpoint, profile.median)
     if (band !== 'safe' && band !== 'even') continue
     picks.push({
@@ -847,6 +851,17 @@ function estimateOf(row: GearRow, role: GearRole, ctx: Pick<RoleContext, 'classe
 /** `roleValuer`'s scorer: the focus, the class gate and the stat keys resolved once per pool. */
 type RoleValuer = ReturnType<typeof roleValuer>
 
+/** The quest lane's witnesses for an item no page names a dropper of (`PlanCorpora.questSources`). */
+function questWitnesses(corpora: PlanCorpora, key: string): Witness[] {
+  return (corpora.questSources?.(key) ?? []).map((q) => ({ zone: q.zone, plus: null, mob: q.giver, mobLevel: null, quest: q.quest, ...(q.minLevel === undefined ? {} : { minLevel: q.minLevel }) }))
+}
+
+/** Could this player go and get the row at all: not owned, obtainable, wearable, and not a release the tab leaves out. */
+function eligible(row: GearRow, scope: PlanScope, corpora: PlanCorpora): boolean {
+  // `isRecommendable`: no player can obtain it, or it is gone at the next camp (owner, 2026-11-25): never a farm target.
+  return !corpora.owned.has(row.key) && isRecommendable(row) && wearable(row, scope.classes, scope.deity) && corpora.leftOut?.(row) !== true
+}
+
 /**
  * EVERY GEAR ROW THAT COULD EVER BE A TARGET, filtered once and scored once — not per bracket, and
  * NOT PER WISH. This is the expensive half of the plan (every row of the corpus through `roleValue`
@@ -862,21 +877,16 @@ export function candidatePool(scope: PlanScope, corpora: PlanCorpora): PlanCandi
   const policy = ROLE_WEAPON_POLICY[scope.role]
   const roleCtx = { classes: scope.classes, survivability: scope.survivability }
   const value = roleValuer(scope.role, roleCtx)
+  const era = eraViewOf(scope.eraOnly)
   for (const row of corpora.gear) {
-    if (corpora.owned.has(row.key)) continue
-    // No player can obtain it, or it is gone at the next camp (owner, 2026-11-25): never a farm target.
-    if (!isRecommendable(row)) continue
-    if (!wearable(row, scope.classes, scope.deity)) continue
+    if (!eligible(row, scope, corpora)) continue
     const sources = sourcesOf(row)
-    if (!eraLegal(sources, row.eraTag, scope.eraOnly)) continue
-    const witnesses = witnessesOf(sources, corpora.mobLevel)
+    if (!eraLegal(sources, row.eraTag, era)) continue
+    // An item that drops in two expansions sends you to the one the tab lists.
+    const dropped = witnessesOf(sources, corpora.mobLevel)
     // The quest lane fills in ONLY where no dropper is stated: a killable witness is the more
     // actionable pointer when the page states both.
-    if (witnesses.length === 0) {
-      for (const q of corpora.questSources?.(row.key) ?? []) {
-        witnesses.push({ zone: q.zone, plus: null, mob: q.giver, mobLevel: null, quest: q.quest, ...(q.minLevel === undefined ? {} : { minLevel: q.minLevel }) })
-      }
-    }
+    const witnesses = (dropped.length > 0 ? dropped : questWitnesses(corpora, row.key)).filter((w) => !zoneHiddenHere(w.zone, era))
     if (witnesses.length === 0) continue
     const { best, bySlot } = scoresOf(row, value, corpora.ownedHaste)
     const slot = upgradeSlot(row, { bySlot, bars: corpora.ownedBestBySlot, policy })
@@ -950,7 +960,7 @@ export function routeFromPool(
   const ctx: PlanCtx = {
     corpora,
     gate: inputs.reach === 'group' ? GROUP_GATE : SOLO_GATE,
-    eraOnly: inputs.eraOnly,
+    era: eraViewOf(inputs.eraOnly),
     candidates: pool.filter((c) => c.upgrade || wished.has(c.row.key)),
     wished
   }

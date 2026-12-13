@@ -18,9 +18,9 @@
 //      drops in both a classic and a Kunark zone is both.
 //   3. Else unknown (absent): a crafted or quest item with no banner says nothing.
 
-import { ERA_ORDER, eraBadge, eraFromTag, eraRank, type Era } from './planner/era'
+import { ERA_ORDER, eraBadge, eraFromTag, eraRank, expansionOfEra, zoneExpansion, type Era } from './planner/era'
 import { zoneEntryFromCatalog } from './zones'
-import { EXPANSIONS, type ExpansionId } from './expansions'
+import { EXPANSIONS, expansionById, type ExpansionId } from './expansions'
 
 export interface ItemEraSource {
   /** the zones the source names, as the catalog or the item page spells them */
@@ -58,6 +58,31 @@ export function itemEra(eraTag: string | undefined, sources: readonly ItemEraSou
   for (const s of sources) for (const e of sourceEras(s)) found.add(e)
   if (found.size === 0) return undefined
   return { eras: ERA_ORDER.filter((e) => found.has(e)), basis: 'drops' }
+}
+
+/** The side content among the drop zones, and whether a classic zone is one of them. */
+function dropReleases(sources: readonly ItemEraSource[]): { side: ExpansionId[]; classic: boolean } {
+  const zones = new Set(sources.flatMap((s) => s.zones.map(zoneExpansion)))
+  const side = [...zones].filter((id) => id !== null).filter((id) => expansionById(id)?.era === undefined)
+  return { side, classic: zones.has('classic') }
+}
+
+/**
+ * THE SAME RULE AS RELEASES, for a tab's Era menu (`shared/eraView.ts`): `itemEra`'s answer, with two
+ * things an era cannot say. SIDE CONTENT: a drop zone of Nektropos Castle is that release, though its
+ * pages carry a Classic banner. LAYER 3 (`opens`, `main/planner/eraDerive.ts eraOpensAt`): an item no
+ * banner and no zone places, whose recipe, quest or set page opened with a step. Empty is unknown.
+ */
+export function itemExpansions(eraTag: string | undefined, sources: readonly ItemEraSource[], opens?: Era): readonly ExpansionId[] {
+  const { side, classic } = dropReleases(sources)
+  const found = itemEra(eraTag, sources)
+  if (found === undefined) return side.length > 0 ? side : [opens ?? null].map(expansionOfEra).filter((id) => id !== null)
+  const named = found.eras.map(expansionOfEra).filter((id) => id !== null)
+  if (side.length === 0) return named
+  if (found.basis === 'drops') return [...named, ...side]
+  if (found.eras[0] !== 'classic') return named
+  // A Classic banner over drops in the side content's zones alone says nothing the zones do not.
+  return classic ? [...named, ...side] : side
 }
 
 /** Does the item belong to this expansion? Unknown belongs to none. */

@@ -356,12 +356,13 @@ test('the first stored shape migrates without losing a choice', () => {
 })
 
 test('one current era label names the side content in play', () => {
-  assert.equal(currentEraLabelAt(TEST_DAY, NONE), 'Rulers of Kunark + Nektropos Castle')
-  assert.equal(currentEraLabelAt(TEST_DAY, { ticked: [], decided: ['nektropos'] }), 'Rulers of Kunark')
+  assert.equal(currentEraLabelAt(TEST_DAY, NONE), 'Classic, Nektropos Castle and Rulers of Kunark', 'every release that counts, oldest first')
+  assert.equal(currentEraLabelAt(TEST_DAY, { ticked: [], decided: ['nektropos'] }), 'Classic and Rulers of Kunark')
+  assert.equal(currentEraLabelAt(TEST_DAY, { ticked: ['velious', 'nektropos'], decided: ['kunark', 'nektropos'] }), 'Classic and Nektropos Castle', 'a later step does not count without the one before it')
   assert.equal(currentEraLabelAt(TEST_DAY, { ticked: [], decided: ['nektropos', 'kunark'] }), 'Classic')
-  assert.equal(currentEraLabelAt(DEC_9, NONE), 'Rulers of Kunark + Nektropos Castle')
+  assert.equal(currentEraLabelAt(DEC_9, NONE), 'Classic, Nektropos Castle and Rulers of Kunark')
   assert.equal(currentEraLabelAt(new Date(2026, 9, 1), NONE), 'Classic', 'before Nektropos opened')
   on(DEC_9, [], () => {
-    assert.equal(currentEraLabel(), 'Rulers of Kunark + Nektropos Castle', 'the window scope says the same')
+    assert.equal(currentEraLabel(), 'Classic, Nektropos Castle and Rulers of Kunark', 'the window scope says the same')
   })
 })

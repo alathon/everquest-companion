@@ -286,7 +286,7 @@ function ViewContent({
   // no provider at all — keeps the plain text it has always had. `AppLinkProvider` (lib/appLinks.tsx)
   // is that spell provider plus the Tradeskills door (lib/tradeskillLink.tsx), mounted as one element.
   return (
-    <AppLinkProvider routing={routing}>
+    <AppLinkProvider routing={routing} openPrefs={openSection}>
       <PlainView
         view={view}
         viewKey={viewKey}

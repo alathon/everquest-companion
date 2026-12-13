@@ -80,12 +80,13 @@ import type { OwnedUpgrade } from './planOwned'
 import { useRemembered } from '../gear/useAreaMemory'
 import { EMPTY_PROGRESSION } from '../leveling/progressionDelta'
 import { useStatedLevel, type StatedLevel } from '../leveling/useStatedLevel'
-import { currentEraLabel, useEraOnly } from '../planner/plannerData'
+import { useEraOnly } from '../planner/plannerData'
 import type { MobTarget } from '../mobs/mobTarget'
 import PlanBracketCard from './PlanBracketCard'
 import { useOwnedUpgrades, usePlanCorpora, usePlanRoute, usePlanWishes } from './planData'
 import { ROLE_LABEL, planBlurb } from './planBlurb'
-import { EraWarning } from '../../components/EraWarning'
+import { EraFilterChip } from '../../components/EraFilterChip'
+import { useEraView } from '../../lib/useEraFilter'
 
 /** …and the two reaches, whose words are the gate they open (`progressionPlan` SOLO/GROUP_GATE). */
 const REACH_LABEL: Record<PlanReach, string> = {
@@ -257,19 +258,7 @@ function PlanHeader(props: HeaderProps): JSX.Element {
         />
       )}
 
-      <Chip
-        size="small"
-        label="Current era"
-        data-testid="plan-era-toggle"
-        title={`Keep the route inside ${currentEraLabel()}`}
-        color={eraOnly ? 'primary' : 'default'}
-        variant={eraOnly ? 'filled' : 'outlined'}
-        onClick={() => {
-          setEraOnly(!eraOnly)
-        }}
-        sx={{ flexShrink: 0 }}
-      />
-      <EraWarning />
+      <EraFilterChip tab="plan" later={!eraOnly} onLater={(later) => setEraOnly(!later)} />
 
       <LevelChip stated={stated} />
     </Stack>
@@ -335,6 +324,7 @@ export default function PlanView({ onOpenLoot, onOpenMapZone, onOpenMob }: PlanV
   const ownership = useGearOwnership()
   const wishes = usePlanWishes()
   const [eraOnly, setEraOnly] = useEraOnly()
+  const era = useEraView('plan', !eraOnly)
   const [role, setRole] = useRemembered<GearRole>('eq.plan.role', sanitizePlanRole, 'plan')
   const [reach, setReach] = useRemembered<PlanReach>('eq.plan.reach', sanitizePlanReach, 'plan')
   const [survival, setSurvival] = useRemembered('eq.plan.survivability', sanitizePlanSurvivability, 'plan')
@@ -355,11 +345,11 @@ export default function PlanView({ onOpenLoot, onOpenMapZone, onOpenMob }: PlanV
   // switching role re-reads what you have rather than merely re-sorting what you might get. The
   // wish list goes to the ROUTE and not the corpora (planData's header): a wish click re-cuts the
   // brackets, never re-scores the corpus.
-  const corpora = usePlanCorpora(rows, ownership.map, { role, classes: classes.classes, survivability, eraOnly })
+  const corpora = usePlanCorpora(rows, ownership.map, { role, classes: classes.classes, survivability, era })
   const ownedUps = useOwnedUpgrades(rows, ownership.map, { role, classes: classes.classes, survivability })
   const picks = useMemo(
-    () => ({ classes: classes.classes, role, reach, eraOnly, survivability }),
-    [classes.classes, role, reach, eraOnly, survivability]
+    () => ({ classes: classes.classes, role, reach, era, survivability }),
+    [classes.classes, role, reach, era, survivability]
   )
   const route = usePlanRoute(stated.level, picks, corpora, wishes.list)
 

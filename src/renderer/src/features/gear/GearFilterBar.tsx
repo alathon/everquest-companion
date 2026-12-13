@@ -57,14 +57,13 @@ import { EQUIP_SLOTS } from '@shared/planner/types'
 import { WEAPON_PICK_LABEL } from '@shared/planner/weaponType'
 import { classDisplayName } from '@shared/spellLevels'
 import ChipMultiSelect from '../../components/ChipMultiSelect'
-import { currentEraLabel } from '../planner/plannerData'
 import { SOCKET_LABEL } from '../planner/plannerGroups'
 import UpgradeSlider from './UpgradeSlider'
 import { GEAR_WEAPON_PICKS, type EffectFilter, type GearFilters } from './gearFilter'
 import { gearZoneLabel, zoneOptionsWith } from './gearZones'
 import type { GearControl } from './gearPrefs'
 import type { GearClasses } from './gearData'
-import { EraWarning } from '../../components/EraWarning'
+import { EraFilterChip } from '../../components/EraFilterChip'
 import { ClearFilters } from '../../lib/ClearFilters'
 
 /** The effect select's options, in the donor vocabulary plus the two a socket cannot express. */
@@ -227,15 +226,8 @@ function IdentityRow({ filters, setFilters, text, setText, classes, visible, has
       )}
 
       {visible.has('era') && (
-        <ToggleChip
-          label="Current era"
-          testId="gear-era-toggle"
-          on={filters.eraOnly}
-          onToggle={() => setFilters({ ...filters, eraOnly: !filters.eraOnly })}
-          hint={`Hide items from outside ${currentEraLabel()}`}
-        />
+        <EraFilterChip tab="gear" later={!filters.eraOnly} onLater={(later) => setFilters({ ...filters, eraOnly: !later })} />
       )}
-      {visible.has('era') && <EraWarning />}
 
       {/* THE OWNER'S CHECKBOX (JOS-285). It belongs on the WHICH ITEMS row, beside era and class:
           all three ask who a row is, none of them asks what it reads. The hint states both

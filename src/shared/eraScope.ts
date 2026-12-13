@@ -16,6 +16,8 @@ import {
   DEFAULT_EXPANSION_PREFS,
   currentEraAt,
   currentEraLabelAt,
+  earlierLadderSteps,
+  expansionById,
   expansionInPlayAt,
   nextReleaseAfter,
   normalizeExpansionPrefs,
@@ -94,7 +96,7 @@ export function currentEra(): Era {
   return answer().era
 }
 
-/** What the current era is called on screen today ("Classic + Nektropos Castle"): one label for the
+/** What the current era is called on screen today ("Classic, Nektropos Castle and Rulers of Kunark"): one label for the
  *  Expansions card and every Current era control. */
 export function currentEraLabel(): string {
   return currentEraLabelAt(clock(), prefs)
@@ -128,6 +130,15 @@ export function spellMaxRankNow(): number {
 /** Is this release (ladder step or side content) in play today for this player? */
 export function expansionInPlay(id: ExpansionId): boolean {
   return expansionInPlayAt(id, clock(), prefs)
+}
+
+/**
+ * Does this release COUNT today: for side content, its box; for a ladder step, every earlier step in as
+ * well (`currentEraAt` walks the ladder, so Velious ticked with Kunark unticked does not count).
+ */
+export function expansionCounts(id: ExpansionId): boolean {
+  if (expansionById(id)?.era === undefined) return expansionInPlay(id)
+  return expansionInPlay(id) && earlierLadderSteps(id).every((x) => expansionInPlay(x.id))
 }
 
 /** Moves whenever an era answer may have changed (header). */

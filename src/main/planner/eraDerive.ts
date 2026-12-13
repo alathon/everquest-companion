@@ -214,9 +214,11 @@ import {
   currentEra,
   eraBadge,
   eraBadgeOverrides,
+  ERA_ORDER,
   eraRank,
-  eraVerdict,
+  eraVerdictAt,
   layeredVerdict,
+  layeredVerdictAt,
   zoneEra,
   type Era,
   type EraDerivation,
@@ -263,7 +265,12 @@ export interface EraDeriveCatalogs {
   /** `pageEraKey(mob)` → the zones the catalog places it in (`buildCatalogMobZones`), the lift for a flagged
    *  dropper with no banner. Absent (hand-built test catalogs): no lift. */
   catalogMobZones?: ReadonlyMap<string, readonly string[]>
+  /** The era the edges are judged at. Absent: `currentEra()`. Only `eraOpensAt` sets it. */
+  at?: Era
 }
+
+/** The era these catalogs are judged at (`EraDeriveCatalogs.at`). */
+const judgedAt = (catalogs: EraDeriveCatalogs): Era => catalogs.at ?? currentEra()
 
 // ---- the two committed catalogs ---------------------------------------------------------------
 
@@ -397,13 +404,13 @@ function pageZones(entry: ItemDbEntry): string[] {
  * token that names no expansion (`Epics`, `FearHateRevamp`) keeps walling. (2026-12-08: this read
  * the bare register, so every Kunark-bannered link stayed out after launch.)
  */
-function badgedOut(entry: ItemDbEntry | undefined): entry is ItemDbEntry & { eraTag: string } {
-  return entry?.eraTag !== undefined && entry.eraTag !== '' && eraBadgeOverrides(entry.eraTag, currentEra())
+function badgedOut(entry: ItemDbEntry | undefined, at: Era): entry is ItemDbEntry & { eraTag: string } {
+  return entry?.eraTag !== undefined && entry.eraTag !== '' && eraBadgeOverrides(entry.eraTag, at)
 }
 
 /** Is this expansion one the server has not opened? `null` (nothing resolved) is never a yes. */
-function unopened(era: Era | null): boolean {
-  return era !== null && eraRank(era) > eraRank(currentEra())
+function unopened(era: Era | null, at: Era): boolean {
+  return era !== null && eraRank(era) > eraRank(at)
 }
 
 /**
@@ -442,7 +449,7 @@ function dropWall(
   const target = corpus.get(itemKey(ingredient.name))
   if (target === undefined || !droppedOnly(ingredient.sources)) return null
   const zones = materialZones(target, catalogs)
-  if (layeredVerdict(zones, target.eraTag) !== 'out-of-era') return null
+  if (layeredVerdictAt(zones, target.eraTag, judgedAt(catalogs)) !== 'out-of-era') return null
   return { basis: 'component-zone', verdict: 'out-of-era', target: ingredient.name, detail: zones.join(', ') }
 }
 
@@ -453,7 +460,7 @@ function componentEdge(
   catalogs: EraDeriveCatalogs
 ): EraDerivation | null {
   const target = corpus.get(itemKey(ingredient.name))
-  if (badgedOut(target)) {
+  if (badgedOut(target, judgedAt(catalogs))) {
     return { basis: 'component', verdict: 'out-of-era', target: ingredient.name, detail: target.eraTag }
   }
   return dropWall(ingredient, corpus, catalogs)
@@ -475,10 +482,11 @@ function recipeDropWall(
 ): EraDerivation | null {
   const recipes = entry.craftedBy ?? []
   if (recipes.length === 0 || (entry.questUses ?? []).some((use) => use.role === 'reward')) return null
-  if (eraVerdict([...pageZones(entry), ...(catalogs.catalogZones.get(itemKey(entry.page)) ?? [])]) === 'in-era') return null
+  const at = judgedAt(catalogs)
+  if (eraVerdictAt([...pageZones(entry), ...(catalogs.catalogZones.get(itemKey(entry.page)) ?? [])], at) === 'in-era') return null
   const walled = (ingredient: ItemCraftIngredient): EraDerivation | null => {
     const target = corpus.get(itemKey(ingredient.name))
-    if (target === undefined || eraVerdict(materialZones(target, catalogs)) !== 'out-of-era') return null
+    if (target === undefined || eraVerdictAt(materialZones(target, catalogs), at) !== 'out-of-era') return null
     return dropWall(ingredient, corpus, catalogs)
   }
   let wall: EraDerivation | null = null
@@ -505,7 +513,7 @@ function recipeEdges(
     }
     if (recipe.yieldItem === undefined || itemKey(recipe.yieldItem) === selfKey) continue
     const yielded = corpus.get(itemKey(recipe.yieldItem))
-    if (badgedOut(yielded)) {
+    if (badgedOut(yielded, judgedAt(catalogs))) {
       edges.push({ basis: 'yield', verdict: 'out-of-era', target: recipe.yieldItem, detail: yielded.eraTag })
     }
   }
@@ -531,13 +539,14 @@ function questEdges(
   catalogs: EraDeriveCatalogs
 ): EraDerivation[] {
   const edges: EraDerivation[] = []
+  const at = judgedAt(catalogs)
   for (const use of entry.questUses ?? []) {
     const quest = catalogs.questByName.get((use.page ?? use.quest).trim().toLowerCase())
     if (quest?.startZone === undefined) continue
     const era = zoneEra(quest.startZone)
-    if (unopened(era)) {
+    if (unopened(era, at)) {
       edges.push({ basis: 'quest', verdict: 'out-of-era', target: quest.name, detail: quest.startZone })
-    } else if (era !== null && !(quest.requiredItems ?? []).some((name) => badgedOut(corpus.get(itemKey(name))))) {
+    } else if (era !== null && !(quest.requiredItems ?? []).some((name) => badgedOut(corpus.get(itemKey(name)), at))) {
       edges.push({ basis: 'quest', verdict: 'in-era', target: quest.name, detail: quest.startZone })
     }
   }
@@ -578,7 +587,7 @@ function pageEdges(entry: ItemDbEntry, catalogs: EraDeriveCatalogs): EraDerivati
     // The same banner still walls the page while its expansion is NOT open (a classic-era view), whatever
     // the wiki's boolean, which now answers at the wiki's own (Kunark) era.
     const banner = tag !== undefined && eraBadge(tag) === 'out'
-    const lifted = banner && !eraBadgeOverrides(tag, currentEra())
+    const lifted = banner && !eraBadgeOverrides(tag, judgedAt(catalogs))
     if ((target.outOfEra || banner) && !lifted) {
       edges.push({ basis: 'page', verdict: 'out-of-era', target: title, detail: tag ?? 'out of era' })
     } else if (tag !== undefined && (lifted || eraBadge(tag) === 'in')) {
@@ -634,8 +643,8 @@ function dropperOut(name: string, catalogs: EraDeriveCatalogs): boolean {
   // makes that silence rather than a `false` the edge could read past.
   if (!(catalogs.pageEra.mobs[key] ?? false)) return false
   const tag = catalogs.catalogMobTags?.get(key)
-  if (tag !== undefined) return eraBadgeOverrides(tag, currentEra())
-  return !kunarkZonesOnly(catalogs.catalogMobZones?.get(key))
+  if (tag !== undefined) return eraBadgeOverrides(tag, judgedAt(catalogs))
+  return !kunarkZonesOnly(catalogs.catalogMobZones?.get(key), judgedAt(catalogs))
 }
 
 /**
@@ -644,8 +653,8 @@ function dropperOut(name: string, catalogs: EraDeriveCatalogs): boolean {
  * (`currentEra()`, so an unticked Kunark keeps it out). Korocust stands only in Chardok. A mob with a classic
  * zone (a revamp the wiki flags) or a Velious one is not lifted, and no zone list means no lift.
  */
-function kunarkZonesOnly(zones: readonly string[] | undefined): boolean {
-  if (zones === undefined || zones.length === 0 || eraRank('kunark') > eraRank(currentEra())) return false
+function kunarkZonesOnly(zones: readonly string[] | undefined, at: Era): boolean {
+  if (zones === undefined || zones.length === 0 || eraRank('kunark') > eraRank(at)) return false
   return zones.every((z) => zoneEra(z) === 'kunark')
 }
 
@@ -709,6 +718,33 @@ export function deriveEra(
 }
 
 /**
+ * WHICH LADDER STEP LAYER 3 OPENS THIS ITEM WITH, or null: the first step from which no edge puts it out
+ * of era, when an earlier step did. A verdict answers "in or out today"; a tab's Era menu
+ * (`shared/eraView.ts`) asks which expansion a row belongs to, and an item no banner and no drop zone
+ * places (a cultural breastplate whose mold came with Kunark) has only these edges to say so.
+ */
+export function eraOpensAt(
+  entry: ItemDbEntry,
+  corpus: ReadonlyMap<string, ItemDbEntry>,
+  catalogs: EraDeriveCatalogs
+): Era | null {
+  const open = judgedAt(catalogs)
+  let opens: Era | null = null
+  for (const at of ERA_ORDER) {
+    if (eraRank(at) >= eraRank(open)) break
+    const out = strongest(eraEdges(entry, corpus, { ...catalogs, at }), 'out-of-era') !== null
+    if (out) opens = ERA_ORDER[eraRank(at) + 1]
+  }
+  if (opens === null) return null
+  return strongest(eraEdges(entry, corpus, catalogs), 'out-of-era') === null ? opens : null
+}
+
+/** The derivations by page key, and beside them the step each item opens with (`eraOpensAt`). */
+export class EraDerivations extends Map<string, EraDerivation> {
+  readonly opens = new Map<string, Era>()
+}
+
+/**
  * THE WHOLE CORPUS → the derivation for every page that has one. Built once beside the gear index
  * (`gearIndex.ts` hands it the same file it is already walking), so the renderer reads a field.
  *
@@ -719,7 +755,7 @@ export function deriveEra(
 export function buildEraDerivations(
   file: ItemDbFile,
   catalogs: EraDeriveCatalogs = committedCatalogs()
-): Map<string, EraDerivation> {
+): EraDerivations {
   return runSteps(eraDerivationSteps(file, catalogs))
 }
 
@@ -741,12 +777,12 @@ const PAGES_PER_STEP = 64
 export function* eraDerivationSteps(
   file: ItemDbFile,
   given?: EraDeriveCatalogs
-): Steps<Map<string, EraDerivation>> {
+): Steps<EraDerivations> {
   yield
   const catalogs = given ?? committedCatalogs()
   yield
   const corpus = new Map(Object.entries(file.items ?? {}))
-  const out = new Map<string, EraDerivation>()
+  const out = new EraDerivations()
   const seen = new Set<string>()
   for (const entry of corpus.values()) {
     if (seen.has(entry.page)) continue
@@ -760,6 +796,8 @@ export function* eraDerivationSteps(
     const decided = layeredVerdict(pageZones(entry), entry.eraTag) !== 'unknown'
     const derived = decided ? (dropMobEdge(entry, catalogs) ?? recipeDropWall(entry, corpus, catalogs)) : deriveEra(entry, corpus, catalogs)
     if (derived !== null) out.set(itemKey(entry.page), derived)
+    const opens = decided ? null : eraOpensAt(entry, corpus, catalogs)
+    if (opens !== null) out.opens.set(itemKey(entry.page), opens)
   }
   return out
 }

@@ -89,7 +89,7 @@ import { ZONES, zoneKey, type ZoneEntry, type ZoneEra } from '../zones'
 import { eraVersion, wasMet } from '../metInLog'
 import { mobOutOfEra } from '../mobEra'
 import { currentEra, expansionInPlay } from '../eraScope'
-import { EXPANSIONS, type Expansion } from '../expansions'
+import { EXPANSIONS, type Expansion, type ExpansionId } from '../expansions'
 
 /** What the mob era predicate reads off a row (`shared/mobEra.ts mobOutOfEra`). */
 type MobEraRow = Parameters<typeof mobOutOfEra>[0]
@@ -322,6 +322,27 @@ function sideZones(): Map<string, Expansion> {
 /** The side-content release a zone string belongs to (Nektropos Castle's three zones), if any. */
 export function sideExpansionOf(zoneName: string): Expansion | undefined {
   return sideZones().get(zoneKey(zoneName))
+}
+
+/** `zoneExpansion` per zone string: the tables never move, so the answers are kept for good. */
+const ZONE_EXPANSION = new Map<string, ExpansionId | null>()
+
+/**
+ * WHICH RELEASE A ZONE CAME WITH: the zone table's own era, or the side content that added it; null when
+ * the table states neither (a hub, New Sebilis Expedition, a string that is no zone). Not `zoneEra`,
+ * which answers the CURRENT era for a zone the log entered: a classic zone you stood in is still classic.
+ */
+export function zoneExpansion(zoneName: string): ExpansionId | null {
+  const hit = ZONE_EXPANSION.get(zoneName)
+  if (hit !== undefined) return hit
+  const id = sideExpansionOf(zoneName)?.id ?? expansionOfEra(index().get(zoneKey(zoneName))?.era ?? null)
+  ZONE_EXPANSION.set(zoneName, id)
+  return id
+}
+
+/** The release that opens a ladder era, or null (no era, or one no release opens: Luclin). */
+export function expansionOfEra(era: Era | null): ExpansionId | null {
+  return era === null ? null : (EXPANSIONS.find((x) => x.era === era)?.id ?? null)
 }
 
 /** Is this zone side content the player unticked, and never entered? */

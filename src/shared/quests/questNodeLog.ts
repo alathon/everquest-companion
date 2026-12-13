@@ -2,6 +2,7 @@
 // question 14: each mark shows its source; a log-proven step can be unticked, the Sky tab's take-back
 // rule). Pure.
 
+import { andList } from '../andList'
 import type { QuestGraphNode, QuestNodeKind, QuestNodeWhy } from './questGraphTypes'
 import { nodeTickKeys, nodeTickOf } from './questProgressStore'
 import type { QuestLogFaction } from './types'
@@ -40,7 +41,6 @@ const REPLY_CAP = 90
 const shortReply = (s: string): string => (s.length <= REPLY_CAP ? s : s.slice(0, REPLY_CAP - 1).trimEnd() + '…')
 
 /** Names as words: "A", "A and B", "A, B and C". */
-const andList = (names: readonly string[]): string => (names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1] ?? ''}`)
 
 /** A hail step's verb, as its line says it: "Hail X" hails, "Talk to X" talks to. */
 const hails = (n: LogNode): boolean => /^\s*(?:\([^)]*\)\s*)?hail\b/i.test(n.text ?? '')

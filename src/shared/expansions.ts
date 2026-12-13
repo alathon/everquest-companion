@@ -19,6 +19,7 @@
 // `shared/eraScope.ts`. The data build (scripts) never reads either: it bakes against
 // `DATA_BUILD_ERA` in `planner/era.ts`.
 
+import { andList } from './andList'
 import { KUNARK_LAUNCH } from './planner/statCaps'
 import type { Era } from './planner/era'
 
@@ -30,6 +31,8 @@ export interface Expansion {
   label: string
   /** How the current era label names it, when shorter than `label` (the base game: "Classic"). */
   shortLabel?: string
+  /** Its one-word name on a tab's Era chip (`components/EraFilterChip.tsx`). */
+  chipLabel: string
   /** When it opened (local midnight of the day, or Kunark's instant, `KUNARK_LAUNCH`), or null when the game has not dated it. */
   released: Date | null
   /** The ladder step this release opens, when it is one (header). */
@@ -57,6 +60,7 @@ export const EXPANSIONS: readonly Expansion[] = [
     id: 'classic',
     label: 'Base game (Classic)',
     shortLabel: 'Classic',
+    chipLabel: 'Classic',
     released: EQL_LAUNCH,
     era: 'classic',
     locked: true
@@ -64,6 +68,7 @@ export const EXPANSIONS: readonly Expansion[] = [
   {
     id: 'nektropos',
     label: 'Nektropos Castle',
+    chipLabel: 'Nektropos',
     released: NEKTROPOS_RELEASE,
     zones: ['Lake Nerius', 'Nektropos Castle', 'Nektropos Undercrofts'],
     bannerEra: 'classic'
@@ -71,10 +76,11 @@ export const EXPANSIONS: readonly Expansion[] = [
   {
     id: 'kunark',
     label: 'Rulers of Kunark',
+    chipLabel: 'Kunark',
     released: KUNARK_LAUNCH,
     era: 'kunark'
   },
-  { id: 'velious', label: 'Scars of Velious', released: null, era: 'velious' }
+  { id: 'velious', label: 'Scars of Velious', chipLabel: 'Velious', released: null, era: 'velious' }
 ]
 
 /**
@@ -219,13 +225,17 @@ export function autoTickReleased(prefs: ExpansionPrefs, now: Date): ExpansionPre
   return normalizeExpansionPrefs({ ticked: [...prefs.ticked, ...add], decided: [...prefs.decided, ...add] })
 }
 
-/** What the current era is called on screen: the ladder step's name plus the side content in play,
- *  e.g. "Classic + Nektropos Castle", "Rulers of Kunark + Nektropos Castle". Display only. */
+/** The name a sentence or a menu uses: "Classic", "Nektropos Castle", "Rulers of Kunark". */
+export const expansionName = (x: Expansion): string => x.shortLabel ?? x.label
+
+/**
+ * What the current era is called on screen: EVERY release that counts, oldest first ("Classic, Nektropos
+ * Castle and Rulers of Kunark"), never only the newest step (owner, 2026-12-12, of "Rulers of Kunark +
+ * Nektropos Castle": "and the current era before it right, classic? confusing me"). Display only.
+ */
 export function currentEraLabelAt(now: Date, prefs: ExpansionPrefs): string {
-  const era = currentEraAt(now, prefs)
-  const step = EXPANSIONS.find((x) => x.era === era)
-  const side = EXPANSIONS.filter((x) => x.era === undefined && expansionTicked(x, now, prefs))
-  return [step?.shortLabel ?? step?.label ?? era, ...side.map((x) => x.shortLabel ?? x.label)].join(' + ')
+  const counts = (x: Expansion): boolean => [x, ...(x.era === undefined ? [] : earlierLadderSteps(x.id))].every((s) => expansionTicked(s, now, prefs))
+  return andList(EXPANSIONS.filter(counts).map(expansionName))
 }
 
 /** The ladder steps before this one, in order (empty for side content and for classic). */

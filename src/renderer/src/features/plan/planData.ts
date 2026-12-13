@@ -83,6 +83,8 @@ import questsJson from '../../data/eqlegends/quests.json'
 import poskyJson from '../../data/eqlegends/posky.json'
 import { MOB_CATALOG } from '../mobs/mobSearch'
 import type { PlanReach } from '../gear/areaMemory'
+import { useLeftOut } from '../gear/gearData'
+import type { EraView } from '@shared/eraView'
 import type { GearOwnershipMap } from '../gear/gearOwnership'
 import { useWishlist } from '../wishlist/useWishlist'
 import { useDeity } from '../character/useDeity'
@@ -238,7 +240,8 @@ export interface PlanPicks {
   classes: readonly ClassAbbr[]
   role: GearRole
   reach: PlanReach
-  eraOnly: boolean
+  /** the tab's Era choice (`lib/useEraFilter.ts`) */
+  era: EraView
   /** the dps focuses' defense dial (`RoleContext.survivability`), 0.5 when the slider is home */
   survivability: number
 }
@@ -283,11 +286,13 @@ function keptPool(scope: PlanScope, corpora: PlanCorpora): PlanCandidate[] {
 export function usePlanCorpora(
   rows: readonly GearRow[],
   ownership: GearOwnershipMap | null,
-  picks: Pick<PlanPicks, 'role' | 'classes' | 'survivability' | 'eraOnly'>
+  picks: Pick<PlanPicks, 'role' | 'classes' | 'survivability' | 'era'>
 ): PlanCorpora {
   // Destructured so the memos key on the values and not on the pick object's identity. The era
   // chip picks which zone profiles the route reads (out-of-era mobs are no evidence while it is on).
-  const { role, classes, survivability, eraOnly } = picks
+  const { role, classes, survivability, era } = picks
+  const eraOnly = !era.later
+  const leftOut = useLeftOut(era)
   const keys = useMemo(() => ownedKeysOf(ownership), [ownership])
   // Keyed on the ARRAY identity, which `useGearIndex` holds stable for the life of the window, so
   // this 6,766-entry map is built once per window and never per pick — `useGearCompare` builds the
@@ -304,10 +309,11 @@ export function usePlanCorpora(
     () => {
       const owned = ownedSignature(keys)
       // `side` is a function of the owned keys, the corpus and the three scope values, all in the key.
-      const key = [rows, owned, eraOnly, met, role, classes.join(' '), survivability]
+      const key = [rows, owned, era, met, role, classes.join(' '), survivability]
       return kept(owned === OWNS_NOTHING ? CORPORA_BARE : CORPORA_OWNED, key, () => ({
         gear: rows,
         profiles: zoneProfiles(eraOnly),
+        leftOut,
         mobLevel: (name: string) => mobLevelOf(name, eraOnly),
         con: conBand,
         owned: keys.held,
@@ -317,7 +323,7 @@ export function usePlanCorpora(
       }))
     },
     // `met` is in the key because it keys the era verdicts both folds read through mobOutOfEra.
-    [rows, keys, side, eraOnly, met, role, classes, survivability]
+    [rows, keys, side, era, eraOnly, leftOut, met, role, classes, survivability]
   )
 }
 
@@ -360,7 +366,7 @@ export function usePlanRoute(
   corpora: PlanCorpora,
   list: WishList
 ): PlanBracket[] {
-  const { classes, role, reach, eraOnly, survivability } = picks
+  const { classes, role, reach, era: eraOnly, survivability } = picks
   // The pool's deity gate (`wearable`); null (unknown) gates nothing.
   const deity = useDeity()
   const entries = list.entries
