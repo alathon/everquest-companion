@@ -582,6 +582,12 @@ export function plus11StatsNote(amplified: boolean): string {
   return amplified ? `${PLUS11_HELD}; ${AMPLIFIED_STATS_NOTE}` : PLUS11_STATS_NOTE
 }
 
+/**
+ * The same, as a few words on screen; the full note is its hover (owner, 2026-12-12, on the item page's three
+ * lines of it: "what is all this wall of nonsene text doing here?").
+ */
+export const PLUS11_SHORT_NOTE = 'Some +11 stats shown at +10'
+
 /** Is this tier past the last one whose stats are all known (so some of its stat figures are the +10 ones)? */
 export function statsHeldAtKnownMax(tier: number): boolean {
   return tier > ITEM_STATS_KNOWN_MAX_TIER

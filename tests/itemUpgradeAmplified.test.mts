@@ -129,8 +129,8 @@ test('THE ITEM WINDOW DRAWS AN ATTRIBUTE "16 +1" AND SAYS WHAT THE AMPLIFICATION
   assert.deepEqual(amplifiedParts(stat(scaleStatBlock(ENGINEERS_RING, EMPTY), 'STR')!), { value: '+16' })
   assert.equal(
     amplificationText(ENGINEERS_RING, AMPLIFIED),
-    'Amplified: +4 AC, +1 STR, +1 STA, +1 INT, +1 WIS, +1 AGI, +1 DEX, +1 CHA, +1 HP, +4 MANA, +4 END, +2 SV Void, from its Amplification Exaltation'
+    'Amplified: +4 AC, +1 STR, +1 STA, +1 INT, +1 WIS, +1 AGI, +1 DEX, +1 CHA, +1 HP, +4 MANA, +4 END, +2 SV Void'
   )
-  assert.equal(amplificationText(WUS_FIST, AMPLIFIED), 'Amplified: +3 DMG, +2 SV Void, from its Amplification Exaltation')
+  assert.equal(amplificationText(WUS_FIST, AMPLIFIED), 'Amplified: +3 DMG, +2 SV Void')
   assert.equal(amplificationText(WUS_FIST, EMPTY), undefined)
 })
