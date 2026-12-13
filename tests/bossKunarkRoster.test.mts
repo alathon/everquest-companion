@@ -116,3 +116,19 @@ test('Classic sections are zones (2026-12-12): no "Open World", each pre-plane r
   assert.ok(categoryRank('classic', "Nagafen's Lair") < categoryRank('classic', 'Kedge Keep'))
   assert.ok(categoryRank('classic', 'Kedge Keep') < categoryRank('classic', 'Plane of Fear'))
 })
+
+test("Venril Sathir: only a kill in Veeshan's Peak defeats the raid target, not Karnor's Castle's epic mob of the same name", async () => {
+  const { statusFor, lowerKillMap } = await import('../src/renderer/src/features/bosses/bossStatus.ts')
+  const vs = kunark.find((t) => t.name === 'Venril Sathir')!
+  assert.equal(vs.onlyInZone, true, 'the roster entry says another mob of its name lives elsewhere')
+  const run = { count: 1, firstTs: 1, lastTs: 1, credited: 1, lastCreditedTs: 1 }
+  const rec = (zones?: Record<string, number>, tier = -1) => ({ 'venril sathir': { count: 1, bestTier: tier, firstTs: 1, lastTs: 1, credited: 1, display: 'Venril Sathir', tiers: { [tier]: run }, ...(zones ? { zones } : {}) } })
+  assert.equal(statusFor(vs, lowerKillMap(rec({ "Karnor's Castle": 1 }))).killed, false, "Karnor's Castle")
+  assert.equal(statusFor(vs, lowerKillMap(rec(undefined))).killed, false, 'no zone: not proven to be the raid')
+  assert.equal(statusFor(vs, lowerKillMap(rec({ "Veeshan's Peak": 1 }, 2))).killed, true, "Veeshan's Peak")
+  // a target without the flag still counts a kill wherever it was
+  const nexona = kunark.find((t) => t.name === 'Nexona')!
+  assert.equal(nexona.onlyInZone, undefined)
+  const nx = { nexona: { ...rec({ Elsewhere: 1 })['venril sathir'], display: 'Nexona' } }
+  assert.equal(statusFor(nexona, lowerKillMap(nx)).killed, true)
+})

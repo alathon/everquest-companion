@@ -481,7 +481,8 @@
       ],
       "zone": "Veeshan's Peak",
       "era": "kunark",
-      "level": "65"
+      "level": "65",
+      "onlyInZone": true
     },
     {
       "name": "Nexona",
