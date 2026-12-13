@@ -38,6 +38,7 @@ import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { mainWindow } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
+import { expectNoBrokenWords } from './layoutGuards.mjs'
 
 const NAV = '[data-testid="nav-pets"]'
 const VIEW = '[data-testid="pets-view"]'
@@ -195,6 +196,12 @@ async function stepBestInSlot(p: Page): Promise<void> {
   check('a click lists the next five', next === 5, `rows ${String(next)}`)
   await p.mouse.move(0, 0)
   await shoot(p, 'pets-bis')
+  // No name breaks mid-word, the card open, at the window's width and at the narrowest card (owner, 2026-12-12).
+  await expectNoBrokenWords(p, VIEW, 'Pet Den, Best in slot open')
+  await p.evaluate((q) => { const g = document.querySelector<HTMLElement>(q); if (g !== null) g.style.gridTemplateColumns = 'repeat(auto-fill, 220px)' }, `${BIS} [data-testid="bis-cells"]`)
+  await expectNoBrokenWords(p, BIS, 'Pet Den, Best in slot at the narrowest card')
+  await shoot(p, 'pets-bis-narrow')
+  await p.evaluate((q) => { const g = document.querySelector<HTMLElement>(q); if (g !== null) g.style.gridTemplateColumns = '' }, `${BIS} [data-testid="bis-cells"]`)
   await p.click(`${BIS_CARD} >> nth=0`, { position: { x: 12, y: 8 } })
   await p.click(`${BIS_CARD} [data-testid="bis-wish"] >> nth=0`)
   check('the + puts the item on the Wish list', await appears(p, `${BIS} [data-testid="bis-wish"][aria-label="Remove from wish list"]`, 8_000))
@@ -216,6 +223,8 @@ async function stepBisExclude(p: Page): Promise<void> {
   const stored = await p.evaluate(() => [localStorage.getItem('eq.pets.bisExcluded.byCharacter'), localStorage.getItem('eq.gear.bisExcluded.byCharacter')])
   check("the pets' exclusions are their own list", (stored[0] ?? '').includes(first.toLowerCase()) && stored[1] === null, JSON.stringify(stored))
   await p.click(`${BIS} [data-testid="bis-excluded"]`)
+  await p.waitForSelector('[data-testid="bis-excluded-list"]', { timeout: 8_000 }).catch(() => null)
+  await expectNoBrokenWords(p, '[data-testid="bis-excluded-list"]', 'Pet Den, Excluded items')
   await p.click('[data-testid="bis-excluded-back"]')
   const back = await settle(() => cellText(p, `${BIS_ITEM} >> nth=0`), (t) => t === first, { timeoutMs: 8_000 })
   check('Put back returns it, and the Excluded chip goes', back === first && (await countOf(p, `${BIS} [data-testid="bis-excluded"]`)) === 0, back)

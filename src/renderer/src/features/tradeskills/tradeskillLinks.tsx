@@ -149,7 +149,7 @@ const LABEL_SX = { display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0
 const WRAP_SX = {
   ...LABEL_SX,
   alignItems: 'flex-start',
-  '& [data-testid="planner-donor-name"]': { whiteSpace: 'normal', overflow: 'visible', textOverflow: 'clip', overflowWrap: 'anywhere' }
+  '& [data-testid="planner-donor-name"]': { whiteSpace: 'normal', overflow: 'visible', textOverflow: 'clip' }
 } as const
 
 interface ItemLabelProps {

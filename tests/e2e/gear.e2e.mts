@@ -120,6 +120,7 @@ import {
   settleCount
 } from './appHarness.mjs'
 import { setEraRow } from './eraFilterSteps.mjs'
+import { expectNoBrokenWords } from './layoutGuards.mjs'
 import { mainWindow, makeUserData, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
 // JOS-297's steps are a MODULE (the plannerSteps.mts precedent): everything they need is standing
@@ -307,6 +308,7 @@ async function stepRows(page: Page): Promise<boolean> {
     mounted < shown || shown < 60,
     `${String(mounted)} rows mounted for ${String(shown)} matches`
   )
+  await expectNoBrokenWords(page, LIST, 'Gear table')
   const box = await boxOf(page, LIST)
   check(
     'the gear list is its own scroller (a growing list never grows the page)',

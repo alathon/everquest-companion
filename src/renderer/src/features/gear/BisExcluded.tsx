@@ -56,7 +56,7 @@ export function ExcludedChip({ rows, excluded, onOpenLoot }: { rows: readonly Ge
             {items.map((i) => (
               <Stack key={i.key} direction="row" spacing={0.75} sx={{ alignItems: 'center' }} data-testid="bis-excluded-row">
                 <ItemIcon name={i.name} />
-                <Link component="button" variant="body2" underline="hover" onClick={() => onOpenLoot?.(i.name)} sx={{ flex: 1, minWidth: 0, textAlign: 'left', overflowWrap: 'anywhere' }}>
+                <Link component="button" variant="body2" underline="hover" onClick={() => onOpenLoot?.(i.name)} sx={{ flex: 1, textAlign: 'left' }}>
                   {i.name}
                 </Link>
                 <Button size="small" onClick={() => excluded.toggle(i.key)} data-testid="bis-excluded-back">Put back</Button>

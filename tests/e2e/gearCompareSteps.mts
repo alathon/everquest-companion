@@ -58,6 +58,7 @@
  */
 import type { ElectronApplication, Page } from 'playwright-core'
 import { check, countOf, hoverAt, note, settle, settleGone, settleStable } from './appHarness.mjs'
+import { expectNoBrokenWords } from './layoutGuards.mjs'
 import { eraChip } from './eraFilterSteps.mjs'
 import { pickColumns } from './gearColumnSteps.mjs'
 import { clearPicks, pickIn } from './gearFilterSteps.mjs'
@@ -328,6 +329,7 @@ async function stepCardOpens(page: Page, base: GearRow): Promise<boolean> {
   const nameTitle = await page.evaluate((q) => document.querySelector(q)?.getAttribute('title') ?? null, `${rowOf(base.key)} ${NAME_LINK}`)
   check('the row\'s item name has no native title under the card', nameTitle === null, String(nameTitle))
   await checkCardOnScreen(page, 'default size')
+  await expectNoBrokenWords(page, CARD, 'gear row hover card')
   return true
 }
 

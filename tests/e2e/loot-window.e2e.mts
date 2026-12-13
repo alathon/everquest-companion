@@ -51,6 +51,7 @@ import {
 } from './appHarness.mjs'
 import { mainWindow } from './appWindow.mjs'
 import { launchOnFixture, stageFixture } from './logFixture.mjs'
+import { expectNoBrokenWords } from './layoutGuards.mjs'
 
 const GRID = '[data-testid="overview-grid"]'
 const LOOT_LIST = '[data-testid="loot-list"]'
@@ -181,6 +182,7 @@ async function stepReady(page: Page): Promise<void> {
     throw new Error('no loot ledger — nothing below can be asserted')
   }
   check('…with its scroll container mounted', await appears(page, LOOT_SCROLL))
+  await expectNoBrokenWords(page, '[data-testid="app-content"]', 'Loot')
 }
 
 /**

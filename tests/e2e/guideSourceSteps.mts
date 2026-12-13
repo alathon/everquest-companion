@@ -6,6 +6,7 @@
  */
 import type { Page } from 'playwright-core'
 import { check, settle } from './appHarness.mjs'
+import { expectNoBrokenWords } from './layoutGuards.mjs'
 
 const GUIDE_TAB = '[data-testid="leveling-tab-guide"]'
 const STATS_TAB = '[data-testid="leveling-tab-stats"]'
@@ -25,6 +26,9 @@ export async function stepGuideSource(page: Page): Promise<void> {
   const wasTicked = await box.isChecked()
   await page.click(SOURCE_DEV)
   check("under Developer's route the run's controls are gone", (await settle(() => journeyShown(page), (n) => n === 0, { timeoutMs: 5_000 })) === 0)
+  // The route's zone names wrap at spaces, never mid-word (owner, 2026-12-12: "NEVER happens again!").
+  const route = await page.waitForSelector('[data-testid="guide-route"]', { timeout: 10_000 }).then(() => true, () => false)
+  if (check("Developer's route draws the route", route)) await expectNoBrokenWords(page, '[data-testid="app-content"]', "Leveling guide, Developer's route")
   await page.click(SOURCE_LOG)
   const back = await settle(() => journeyShown(page), (n) => n > 0, { timeoutMs: 5_000 })
   check('back under My log they return', back > 0)

@@ -116,12 +116,14 @@ function NextBest({ cell, worn, props, onInner }: { cell: BisCell; worn: WornCel
             doors={props}
             compare={<BisCompare cell={{ ...cell, pick: { ...r, reasons: [] } }} worn={worn} model={props.model} setup={props.setup} classes={props.classes} plus={props.plus} amplified={props.amplified} hasteRoom={props.hasteRoom} level={props.level} label="Next best:" />}
             notes={
+              (warn !== undefined || r.damageFirst !== undefined) && (
               <>
                 {warn !== undefined && (
                   <Typography variant="caption" title={warn} sx={{ color: 'warning.main' }} data-testid="bis-skill-warning">untrained</Typography>
                 )}
                 {r.damageFirst !== undefined && <Typography variant="caption" sx={{ color: 'info.main', fontVariantNumeric: 'tabular-nums' }}>{`ratio ${r.damageFirst.toFixed(2)}`}</Typography>}
               </>
+              )
             }
           />
         )
@@ -165,7 +167,7 @@ function CardBody({ cell, props, pickWorn }: { cell: BisCell; props: BisCellsPro
       )}
       {pick.damageFirst !== undefined && (
         <Typography variant="caption" sx={{ color: 'info.main' }} data-testid="bis-damage-first">
-          {`Damage first: ratio ${pick.damageFirst.toFixed(2)} (your weapon ratio is in S; stats only break a tie)`}
+          {`Damage first: ratio ${pick.damageFirst.toFixed(2)} (weapon ratio is your top-tier stat, so stats only break a tie)`}
         </Typography>
       )}
     </>

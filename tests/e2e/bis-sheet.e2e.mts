@@ -21,7 +21,9 @@
  *      reached and short, "most possible" beside a target nothing reaches, a typed target; the switch
  *      and the targets survive a relaunch, and Best by tier brings the same picks back.
  *  10. the Simulate upgrade control's Amplified box at +11 (owner's windows, 2026-12-12): off at first,
- *      ticked the label and a slot's hover say amplified, and it is still ticked after a relaunch.
+ *      ticked the label and a slot's hover say amplified, and it is still ticked after a relaunch;
+ *  11. no word on the sheet breaks across lines, with the RANGE card's Next best list open, at the window's width
+ *      and at the narrowest card (owner, 2026-12-12).
  *
  * Runs on the committed `Primitive_freeport-Inventory.txt` dump, as gear.e2e.mts does, for a pinned
  * WAR/MNK/SHM at +11.
@@ -34,6 +36,7 @@ import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { mainWindow, makeUserData, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture } from './logFixture.mjs'
+import { expectNoBrokenWords } from './layoutGuards.mjs'
 
 const NAV = '[data-testid="nav-gear"]'
 const TAB = '[data-testid="tab-bis"]'
@@ -122,6 +125,59 @@ async function stepBuffs(page: Page): Promise<void> {
   check('unticked, only race, classes and AAs are left', await until(async () => !(await why()).includes('Buffs:'), 15_000), await why())
   if (withBuffs) check('…and the number falls', (await str()) < on, `${String(on)} -> ${String(await str())}`)
   await box.click()
+}
+
+/**
+ * THE OPEN CARD'S NEXT BEST NAMES NEVER BREAK MID-WORD (owner, 2026-12-12, on "Shiss / ar / Fangs": "we need to make
+ * sure this type of thing NEVER happens again!"). The RANGE card open with its Next best list, at the window's width
+ * and with the grid forced to its narrowest card (220 px, `SheetGrid`'s minimum); the pick line says the damage-first
+ * rule in plain words.
+ */
+async function stepNextBestWords(page: Page): Promise<void> {
+  // Ranged ratio in S: the RANGE card ranks bows damage first, so its Next best rows carry "ratio 1.47" notes (the
+  // owner's case). Its lane is put back at the end.
+  const chip = '[data-testid="bis-chip-RATIO_RANGED"]'
+  const lane = await page.evaluate((q) => document.querySelector(q)?.closest('[data-testid^="bis-lane-"]')?.getAttribute('data-testid')?.slice('bis-lane-'.length) ?? '', chip)
+  await page.click(chip, { timeout: 15_000 })
+  await page.click('[data-testid="bis-menu-S"]', { timeout: 15_000 })
+  await until(async () => (await countOf(page, `[data-testid="bis-lane-S"] ${chip}`)) === 1, 10_000)
+  const card = page.locator('[data-testid="bis-cell"][data-cell="RANGE"]')
+  await card.scrollIntoViewIfNeeded()
+  await card.click({ position: { x: 12, y: 8 } })
+  const open = await until(async () => (await countOf(page, '[data-testid="bis-cell"][data-cell="RANGE"] [data-testid="bis-next-row"]')) > 0, 15_000)
+  if (!check(`a click opens the RANGE card's Next best list (Ranged ratio moved from ${lane} to S)`, open)) return
+  const notes = await countOf(page, '[data-testid="bis-cell"][data-cell="RANGE"] [data-testid="bis-next-notes"]')
+  const line = (await page.textContent('[data-testid="bis-cell"][data-cell="RANGE"] [data-testid="bis-damage-first"]').catch(() => null)) ?? ''
+  check('the damage-first line says it in plain words (no "is in S")', !line.includes('is in S'), line)
+  await page.mouse.move(5, 5)
+  await expectNoBrokenWords(page, VIEW, `Best in slot, RANGE open (${String(notes)} rows with notes)`)
+  await shoot(page, '0-range-open')
+  await page.evaluate(() => {
+    const grid = document.querySelector<HTMLElement>('[data-testid="bis-cells"]')
+    if (grid !== null) grid.style.gridTemplateColumns = 'repeat(auto-fill, 220px)'
+  })
+  const width = await page.evaluate(() => document.querySelector('[data-testid="bis-cell"][data-cell="RANGE"]')?.getBoundingClientRect().width ?? 0)
+  await expectNoBrokenWords(page, VIEW, `Best in slot at the narrowest card, ${String(Math.round(width))} px`)
+  const over = await page.evaluate(() => {
+    const c = document.querySelector('[data-testid="bis-cell"][data-cell="RANGE"]')
+    if (c === null) return []
+    const edge = c.getBoundingClientRect().right
+    return Array.from(c.querySelectorAll('[data-testid="bis-next-row"] button')).filter((b) => b.getBoundingClientRect().right > edge + 1).length
+  })
+  check('…and every Next best button stays inside the narrow card', over === 0, String(over))
+  await card.scrollIntoViewIfNeeded()
+  await shoot(page, '0-range-open-narrow')
+  await page.evaluate(() => {
+    const grid = document.querySelector<HTMLElement>('[data-testid="bis-cells"]')
+    if (grid !== null) grid.style.gridTemplateColumns = ''
+  })
+  await card.click({ position: { x: 12, y: 8 } })
+  await until(async () => (await countOf(page, '[data-testid="bis-next-row"]')) === 0, 10_000)
+  if (lane !== '' && lane !== 'S') {
+    await page.click(chip, { timeout: 15_000 })
+    await page.click(`[data-testid="bis-menu-${lane}"]`, { timeout: 15_000 })
+    await until(async () => (await countOf(page, `[data-testid="bis-lane-${lane}"] ${chip}`)) === 1, 10_000)
+  }
 }
 
 /** Loot the RANGE card's pick, then read its hover: the Diff column, and where you looted it. */
@@ -284,6 +340,7 @@ async function main(): Promise<void> {
       await pinTrio(page)
       await stepFirstRun(page)
       await stepBuffs(page)
+      await stepNextBestWords(page)
       await stepLooted(page, (...lines) => log.append(...lines))
       excluded = await stepExclude(page)
       aimed = await stepAims(page)

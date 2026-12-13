@@ -87,7 +87,7 @@ function litSx(on: boolean, half: 'name' | 'bars') {
 }
 
 // the name fills its row's height (the bars beside it are two lines), so its light is as tall as theirs
-const NAME_BOX = { textAlign: 'right', overflowWrap: 'anywhere', alignSelf: 'stretch', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end' } as const
+const NAME_BOX = { textAlign: 'right', alignSelf: 'stretch', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end' } as const
 const NAME_SX = { on: { ...NAME_BOX, ...litSx(true, 'name') }, off: { ...NAME_BOX, ...litSx(false, 'name') } } as const
 const BARS_SX = { on: { minWidth: 0, ...litSx(true, 'bars') }, off: { minWidth: 0, ...litSx(false, 'bars') } } as const
 
