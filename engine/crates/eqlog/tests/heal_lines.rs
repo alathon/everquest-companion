@@ -1,4 +1,4 @@
-//! A heal sentence the parser misread (EQLogParser review, 2026-12-13). The shapes
+//! Heal sentences the parser misread or never read (EQLogParser review, 2026-12-13). The shapes
 //! are the owner's log's (Aug 12 to Dec 13); the names are made up.
 use eqlog::event::Ev;
 use eqlog::{Clock, Parser, Tz};
@@ -58,4 +58,18 @@ fn a_named_heal_is_unchanged() {
         out.ends_with(r#""target":"Tarvok","amount":120,"spell":"Celestial Healing","healer":"Orrinth","crit":true,"overTime":true}"#),
         "{out}"
     );
+}
+
+/// Critical Mend states no amount, as the plain Mend does, and is the same event.
+#[test]
+fn critical_mend_is_mend() {
+    for raw in [
+        "[Sat Dec 05 21:10:04 2026] You mend your wounds and heal some damage.",
+        "[Sat Dec 05 21:10:04 2026] You magically mend your wounds and heal considerable damage.",
+    ] {
+        let ev = parse(raw);
+        assert_eq!(ev["kind"], "healUnstated", "{ev}");
+        assert_eq!(ev["skill"], "Mend", "{ev}");
+        assert_eq!(ev["target"], "You", "{ev}");
+    }
 }

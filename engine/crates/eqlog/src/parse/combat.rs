@@ -76,7 +76,12 @@ impl CombatRes {
                 r"^(.+?) ha(?:s|ve) been healed over time for ([0-9]+)(?: \(([0-9]+)\))? hit points?(?: by (.+?))?\.(?: \(([A-Za-z][A-Za-z ]*)\))?$",
             )
             .unwrap(),
-            mend: Regex::new(r"^You mend your wounds and heal some damage\.$").unwrap(),
+            // The plain Mend and its critical, `You magically mend your wounds and heal
+            // considerable damage.`; neither states an amount.
+            mend: Regex::new(
+                r"^You (?:magically )?mend your wounds and heal (?:some|considerable) damage\.$",
+            )
+            .unwrap(),
             rune_gain: Regex::new(r"^You gain a rune for ([0-9]+) points? of absorption\.$")
                 .unwrap(),
             skin_absorb_blow: Regex::new(
@@ -524,7 +529,9 @@ pub fn classify_damage(r: &CombatRes, c: &Ctx, out: &mut Ev) -> bool {
 
 /// Heals, plus the one heal family that states no amount.
 pub fn classify_heal(r: &CombatRes, c: &Ctx, out: &mut Ev) -> bool {
-    if c.text.starts_with("You mend") && r.mend.is_match(c.text) {
+    if (c.text.starts_with("You mend") || c.text.starts_with("You magically mend"))
+        && r.mend.is_match(c.text)
+    {
         out.begin(Kind::HealUnstated);
         out.envelope(c.seq, c.ts, c.raw);
         out.s(Key::Skill, "Mend");
