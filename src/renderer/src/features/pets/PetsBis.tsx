@@ -83,7 +83,7 @@ function PetCompare({ item, slot, worn, label, at }: { item: PetSheetItem; slot:
       {!same && pairs.length > 0 && <CompareTable rows={pairs} head={label} against="On pet" />}
       {haste !== undefined && <Typography variant="caption" sx={{ color: 'text.secondary' }}>{haste}</Typography>}
       {item.owned && <Typography variant="caption" sx={{ color: 'success.main' }}>{`You have one: ${item.cand.where}`}</Typography>}
-      <SourceLine text={sourceText(item.cand.row)} />
+      <SourceLine text={sourceText(item.cand.row)} item={item.cand.row.name} />
       <Typography variant="caption" sx={{ color: 'text.disabled' }}>{`Scored at +${String(at.plus)} (the slider).`}</Typography>
     </Stack>
   )

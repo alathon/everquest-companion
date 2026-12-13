@@ -2,7 +2,7 @@
 // (owner, 2026-10-21), so it is neither a mob nor `unknown`; a line naming no source stays `unknown`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { chestOnlyNote, rewardChestNote, stackedItemsNote, tallyDroppedBy } from '../src/shared/droppedBy'
+import { chestOnlyNote, lootedPlaceText, lootedPlaces, rewardChestNote, stackedItemsNote, tallyDroppedBy } from '../src/shared/droppedBy'
 
 const chest = { source: 'Reward Chest' }
 
@@ -37,4 +37,22 @@ test('Times looted: stacks that make more items than loot lines say the items to
   assert.equal(stackedItemsNote([{}, { count: 2 }, { count: 4 }]), '7 items, stacks counted')
   assert.equal(stackedItemsNote([{}, { count: 1 }]), undefined, 'no stacks: one number is enough')
   assert.equal(stackedItemsNote([]), undefined)
+})
+
+test('where you looted an item: one place whatever the zone tier, most often first, a destroy left out (owner 2026-12-12)', () => {
+  const item = "Juggernaut's Trinket"
+  const places = lootedPlaces([
+    { ts: 1, item, source: 'Chest', zone: "Karnor's Castle - Group" },
+    { ts: 2, item, source: 'a drolvarg', zone: "Karnor's Castle" },
+    { ts: 3, item, source: 'Chest', zone: "Karnor's Castle - Group 1 (Awakened)" },
+    { ts: 4, item, disposition: 'destroyed', zone: 'Cabilis' },
+    { ts: 5, item }
+  ])
+  assert.deepEqual(places, [
+    { source: 'Chest', zone: "Karnor's Castle", count: 2, lastTs: 3 },
+    { source: 'a drolvarg', zone: "Karnor's Castle", count: 1, lastTs: 2 }
+  ])
+  const day = (ts: number): string => `day ${String(ts)}`
+  assert.deepEqual(places.map((p) => lootedPlaceText(p, day)), ["Karnor's Castle \u00b7 Chest (2 times, last day 3)", "Karnor's Castle \u00b7 a drolvarg (day 2)"])
+  assert.equal(lootedPlaceText({ source: undefined, zone: 'Cabilis', count: 1, lastTs: 9 }, day), 'Cabilis (day 9)')
 })

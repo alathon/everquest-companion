@@ -10,7 +10,7 @@ import type { QuestItemSourceKind } from '../quests/types'
 import type { GearRow } from './gear'
 
 /** One dropper: `Lower Guk · the froglok king (lvl 47)`, the parts nobody stated left out. */
-function dropText(zone: string, mob: string | undefined, level: string | undefined): string {
+export function dropText(zone: string, mob: string | undefined, level: string | undefined): string {
   const who = mob ? `${mob}${level ? ` (lvl ${level})` : ''}` : ''
   return [zone, who].filter((part) => part !== '').join(' · ')
 }

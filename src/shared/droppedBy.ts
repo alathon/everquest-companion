@@ -1,6 +1,10 @@
 // shared/droppedBy.ts — the Loot drill-down's Dropped by tally. A Reward Chest payout is no mob's
 // drop (owner, 2026-10-21), so it is counted apart, never as a mob nor as `unknown`; a loot line
 // that names no source still tallies under `unknown`, as it always has.
+import { isAcquisition } from './lootDisposition'
+import { dropText } from './planner/sourceText'
+import type { LootEvent } from './types'
+import { zoneBaseName } from './zones'
 import { isRewardChest } from './rewardChest'
 
 export interface DroppedByTally {
@@ -25,6 +29,43 @@ export function tallyDroppedBy(events: readonly { source?: string }[]): DroppedB
     .map(([name, count]) => ({ name, count }))
     .sort((a, b) => b.count - a.count)
   return { sources, chest }
+}
+
+/** One place YOU looted an item: the corpse or chest, the zone whatever its tier, how often and when last. */
+export interface LootedPlace {
+  source: string | undefined
+  zone: string
+  count: number
+  lastTs: number
+}
+
+/**
+ * Where you looted an item, most often first (owner, 2026-12-12: *"if an item is looted by a player, but not on wiki, can
+ * we tell them where it was looted without a re-read of the log at all?"*; *"any item we loot that shows up on any screen
+ * needs to tell us where we got it"*). `events` are that item's own loot rows; a destroy is no loot and a row naming
+ * neither a corpse nor a zone says nothing.
+ */
+export function lootedPlaces(events: readonly LootEvent[]): LootedPlace[] {
+  const places = new Map<string, LootedPlace>()
+  for (const e of events) {
+    const zone = e.zone === undefined ? '' : zoneBaseName(e.zone)
+    const source = e.source?.trim()
+    if (!isAcquisition(e) || (zone === '' && (source === undefined || source === ''))) continue
+    const key = `${zone.toLowerCase()}|${(source ?? '').toLowerCase()}`
+    const prev = places.get(key)
+    if (prev === undefined) places.set(key, { source, zone, count: 1, lastTs: e.ts })
+    else {
+      prev.count++
+      prev.lastTs = Math.max(prev.lastTs, e.ts)
+    }
+  }
+  return [...places.values()].sort((a, b) => b.count - a.count || b.lastTs - a.lastTs)
+}
+
+/** `Karnor's Castle · Chest (6 times, last Dec 11)`: a place worded as the wiki's sources are (`dropText`). */
+export function lootedPlaceText(p: LootedPlace, dayText: (ts: number) => string): string {
+  const day = dayText(p.lastTs)
+  return `${dropText(p.zone, p.source, undefined)} (${p.count === 1 ? day : `${String(p.count)} times, last ${day}`})`
 }
 
 /** The Distinct mobs card's note when some of the loot came out of a Reward Chest. */
