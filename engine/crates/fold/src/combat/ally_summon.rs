@@ -75,6 +75,17 @@ impl SummonWatch {
             .insert(caster_key.to_string(), (caster.to_string(), vec![ts]));
     }
 
+    /// A group mate's summon was interrupted or fizzled: their newest waiting cast made no pet.
+    pub fn group_summon_failed(&mut self, caster_key: &str) {
+        let Some((_, casts)) = self.waiting.get_mut(caster_key) else {
+            return;
+        };
+        casts.pop();
+        if casts.is_empty() {
+            self.waiting.remove(caster_key);
+        }
+    }
+
     /// A leader line tied this pet to this owner: one summon of theirs is explained (the only one,
     /// before Rulers of Kunark; the oldest, from it).
     pub fn explained(&mut self, owner_key: &str, pet_key: &str) {

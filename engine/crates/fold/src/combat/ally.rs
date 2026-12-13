@@ -216,6 +216,23 @@ impl AllyCharms {
         );
     }
 
+    /// `<Name>'s <Spell> spell is interrupted.` or `... fizzles!`: the cast made nothing. A charm
+    /// cast stops arming the join, and a summon stops waiting for a pet. Either way the model
+    /// guesses less; `<Name> regains concentration and continues casting.` is not read back.
+    pub fn note_cast_failed(&mut self, caster_key: &str, spell: &str) {
+        if is_charm_broadcast_spell(spell)
+            && self
+                .arms
+                .get(caster_key)
+                .is_some_and(|a| a.spell_key == spell_canon_key(spell))
+        {
+            self.arms.remove(caster_key);
+        }
+        if is_pet_summon_spell(spell) {
+            self.watch.group_summon_failed(caster_key);
+        }
+    }
+
     /// A rostered group-mate is a friendly whatever their name looks like.
     pub fn note_friendly(&mut self, name_key: &str) {
         self.friendlies.insert(name_key.to_string());

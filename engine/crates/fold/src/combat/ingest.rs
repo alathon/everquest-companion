@@ -6,7 +6,8 @@
 //!
 //!   ingest_world    epoch · zone · charm · petClaim · allyPetLeader · petSay · uncharm · cc · death
 //!   ingest_combat   damage · heal · healUnstated · mitigation · miss · resist
-//!   ingest_cast     castBegin · castFizzle · castInterrupted · otherCastBegin · castResumed
+//!   ingest_cast     castBegin · castFizzle · castInterrupted · otherCastBegin · otherCastFailed ·
+//!                   castResumed
 //!   ingest_choice   stanceChange · invocationChange · arteChange · petLimit · specialAttack
 //!   ingest_modifier poisonCoat · poisonDry · poisonProc · buffApply · buffWearOff · aaActivate ·
 //!                   playerDeath
@@ -860,26 +861,7 @@ fn to_damage_event<'a>(
 fn ingest_cast(st: &mut EngineState, ev: &Event) -> bool {
     match ev.kind_of() {
         Kind::CastBegin => {
-            if let Some(spell) = ev.str(Key::Spell) {
-                st.recent_casts.note(spell, ev.ts());
-                st.charm.note_cast_begin(spell, ev.ts());
-            }
-            // The third reader of the same exclusivity. A pet summon is knowable from this line and
-            // only from this line — the summon itself prints nothing attributable — so a summon with
-            // no bind behind it is the one moment the meter can honestly say it is about to miss a
-            // pet. Live only: a replayed moment must not be dressed up as the present.
-            if !st.hydrating {
-                if let Some(spell) = ev.str(Key::Spell) {
-                    if is_pet_summon_spell(spell) {
-                        st.pet_nudge.note_summon_cast(ev.ts());
-                    }
-                }
-            }
-            // Replayed or live: while a summon of YOURS has no pet to its name, a new pet name
-            // may be yours, so none is guessed for a group mate (`ally_summon.rs`).
-            if ev.str(Key::Spell).is_some_and(is_pet_summon_spell) {
-                st.ally.watch.note_own(ev.ts());
-            }
+            own_cast_begin(st, ev);
             true
         }
         Kind::CastFizzle | Kind::CastInterrupted => {
@@ -921,6 +903,14 @@ fn ingest_cast(st: &mut EngineState, ev: &Event) -> bool {
             });
             true
         }
+        // `<Name>'s <Spell> spell is interrupted.` / `... fizzles!`: that cast summoned no pet and
+        // charmed nothing, so it waits for no pet and arms no charm window.
+        Kind::OtherCastFailed => {
+            if let (Some(caster), Some(spell)) = (ev.str(Key::Caster), ev.str(Key::Spell)) {
+                st.ally.note_cast_failed(&id_key(caster), spell);
+            }
+            true
+        }
         // `You regain your concentration and continue your casting.` — the interrupted cast is back
         // on and will land, so give it back its claim with its ORIGINAL cast ts. Deliberately does
         // not re-arm the charm/CC model: that model's evidence rules are a separate question.
@@ -929,6 +919,30 @@ fn ingest_cast(st: &mut EngineState, ev: &Event) -> bool {
             true
         }
         _ => false,
+    }
+}
+
+/// `You begin casting|singing <Spell>.`
+fn own_cast_begin(st: &mut EngineState, ev: &Event) {
+    if let Some(spell) = ev.str(Key::Spell) {
+        st.recent_casts.note(spell, ev.ts());
+        st.charm.note_cast_begin(spell, ev.ts());
+    }
+    // The third reader of the same exclusivity. A pet summon is knowable from this line and
+    // only from this line — the summon itself prints nothing attributable — so a summon with
+    // no bind behind it is the one moment the meter can honestly say it is about to miss a
+    // pet. Live only: a replayed moment must not be dressed up as the present.
+    if !st.hydrating {
+        if let Some(spell) = ev.str(Key::Spell) {
+            if is_pet_summon_spell(spell) {
+                st.pet_nudge.note_summon_cast(ev.ts());
+            }
+        }
+    }
+    // Replayed or live: while a summon of YOURS has no pet to its name, a new pet name
+    // may be yours, so none is guessed for a group mate (`ally_summon.rs`).
+    if ev.str(Key::Spell).is_some_and(is_pet_summon_spell) {
+        st.ally.watch.note_own(ev.ts());
     }
 }
 
