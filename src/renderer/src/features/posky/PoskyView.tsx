@@ -473,7 +473,7 @@ function PoskyBody(x: PoskyBodyProps): JSX.Element {
           back the numbers this row reports — and because it cannot live on the bar: one more
           control in the bar's right group wrapped the bar onto a fourth row under the dropdown's
           wider labels, moving this very line the freshness caption promises never to move. */}
-      <Stack direction="row" spacing={2} sx={{ alignItems: 'center', flexWrap: 'wrap' }} useFlexGap>
+      <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }} useFlexGap>
         <FavoriteAllToggle quests={list.filtered} favorites={list.questFavorites} testId="posky-favorite-all" />
         <CountsLine
           questCount={x.quests.length}
