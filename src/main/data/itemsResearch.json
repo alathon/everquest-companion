@@ -211,6 +211,12 @@
     "source": "eqlwiki.com/Mystical Lute — stats block: \"String Resonance: 11\"",
     "checkedAt": "2026-08-06"
   },
+  "necklace of superiority": {
+    "noLiveSource": true,
+    "note": "no live source: its one listed dropper, Drusella Sathir, now drops Venril Sathir's old table in Karnor's Castle and never this necklace",
+    "source": "the owner's log: 7 Drusella Sathir kills in Karnor's Castle (2026-12-09 x3, 2026-12-11 x4) looted Pulsing Green Stone, Mirror of Self-Loathing, Blackened Iksar Bones, Blackened Crystal Heart, Venril's greaves and staves, never Necklace of Superiority or Rod of Oblations; the wiki page still lists her old Charasis table",
+    "checkedAt": "2026-12-12"
+  },
   "nostrolo tambourine": {
     "instrument": "percussion",
     "source": "eqlwiki.com/Nostrolo Tambourine — stats block: \"Percussion Resonance: 12\"",

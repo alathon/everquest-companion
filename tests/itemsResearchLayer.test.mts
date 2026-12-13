@@ -34,6 +34,8 @@ import {
   INSTRUMENT_FAMILIES,
   ITEMS_RESEARCH,
   isUnfarmable,
+  isUnobtainable,
+  knowledgeWithResearch,
   type InstrumentFamily
 } from '../src/main/itemsResearch'
 import { buildPlannerIndex } from '../src/main/planner/effectIndex'
@@ -408,5 +410,26 @@ test('an instrument entry never excludes a donor', () => {
     if (entry.instrument === undefined) continue
     assert.equal(isUnfarmable(entry), false, `${key}: an instrument entry also claims a GM provenance`)
     assert.equal(entry.summoned, undefined, `${key}: an instrument entry also claims summoned`)
+  }
+})
+
+test('NO LIVE SOURCE (2026-12-12): the Necklace of Superiority is unobtainable, not GM-made, and leaves the donor list', () => {
+  // The page still lists Drusella Sathir; the owner's 7 kills of her in Karnor's Castle (Dec 9 and
+  // Dec 11) dropped Venril's old table and never the necklace.
+  const entry = ITEMS_RESEARCH['necklace of superiority']
+  assert.ok(entry, 'the entry is filed')
+  assert.equal(entry.noLiveSource, true)
+  assert.match(entry.source, /7 Drusella Sathir kills/)
+  assert.ok(entry.note !== undefined && entry.note.length > 0, 'a no-live-source claim states its reason')
+  assert.equal(isUnfarmable(entry), false, 'not a GM provenance: the GM pair and its prose tripwire stay apart')
+  const page = pages.get('necklace of superiority')
+  assert.ok(page, 'the corpus still has its page')
+  assert.equal(isUnobtainable(knowledgeWithResearch(page)), true)
+  assert.equal(isUnobtainable({ research: { source: 'x', checkedAt: '2026-12-12' } }), false, 'absent flag, obtainable')
+  // Every noLiveSource entry has a note, and the flag alone is the verdict.
+  for (const [key, e] of Object.entries(ITEMS_RESEARCH)) {
+    if (e.noLiveSource !== true) continue
+    assert.ok(e.note !== undefined && e.note.length > 0, `${key}: a no-live-source claim with no note`)
+    assert.equal(isUnobtainable({ research: e }), true, key)
   }
 })
