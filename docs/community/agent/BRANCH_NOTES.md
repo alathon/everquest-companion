@@ -5389,12 +5389,44 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
   rate (`petRows.panelRate`). The Combat tab header prints the time as total / rate
   (`SegmentHeader` `clockSec`), so the three figures always agree.
 - A combined bar (pet inside your bar, the grouped total box) still ADDS the rows' rates; with own
-  clocks that is a sum of two rates over two spans, not one total over one span.
+  clocks that is a sum of two rates over two spans, not one total over one span. Since 2026-12-13
+  that is the Active DPS mode only; Fight (the default) puts every row on one divisor (next section).
 - The healing meters (`hps`) still divide by the segment's length: not asked for.
 - Measured on the owner's log (2026-11-17 21:46:45, Cleric of Innoruuk): a group-mate's bow shot
   opened the fight 3 s before the owner's first hit; 7,247 damage was 426 DPS over the 17 s fight
   and is 518 over his own 14 s. A group-mate who shot and missed to the end keeps the full 17 s:
   a miss is a swing.
+
+## Damage meters: the DPS mode, Fight | Active | Both (2026-12-13, requirements/meter-dps-clock.md)
+
+- **One key, every damage meter** (`eq.combat.dpsMode`, `combatPrefs.readDpsMode`, hook `useDpsMode`;
+  Preferences > Combat "How DPS is timed"). Absent or unreadable is Fight (owner, 2026-12-13, after
+  tester feedback). Active is the meter as it was before the key; the section above describes it.
+- **The engine is unchanged.** It still sends each row's own-clock rate in `SourceView.dps`.
+  `shared/meterDpsMode.withDpsMode` re-rates the rows FIRST inside `petRows.meterPanel` (opts
+  `clock`), so the pet fold (`combinedSelf`), the packs (`packSource`), the grouped pairs
+  (`petGroupRows`), the ranking and the drill all sum and order the mode's rate. Active (or no
+  clock) hands the same array back: pinned in `tests/meterDpsMode.test.mts` against the panel built
+  without a clock. A new meter surface passes `clock` or it shows Active.
+- **The Fight divisor** is `fightClockSec`: outgoing reads it back off the headline (`outTotal /
+  outDps`), so the Fight rows sum to `SegmentView.outDps` exactly: a fight's last damage minus first
+  damage by anyone, floored at 1 s, no +1 s; a zone stay's own stay divisor (fights plus loose time).
+  Incoming uses `durationSec` (what `inDps` divides by). It grows only with damage lines of the open
+  fight (`routing.rs` sets `enc.last_ts` on every attributed hit), not with the wall clock between them.
+- **Both** keeps the own-clock rate as `SourceView.activeDps` (renderer-only, never on the wire);
+  every combined row sums it with `activeSum`. `lib/formatRate.formatMeterRate` prints a row's rate
+  for any mode (`200 dps · 258 active` in Both); every row renderer uses it (EntityRow, PetBar,
+  PetGroupRows, petGroupBars, meterBars, combatShared `skillRight`).
+- A drill's lanes: Active keeps `laneDps` over `activeSec`; Fight and Both put the fight rate on the
+  skill row (`SkillRow.dps`/`activeDps`, `petRows.laneRow`), which is what the lane's bar prints.
+- Headlines: `meterScope.scopeModeRate` (Active: `scopeRate`, the You scope over your own clock;
+  Fight/Both: the scoped share of the fight's rate). The stat line's DPS reads the same.
+- The mode is named: the Combat tab header (`meter-dps-mode`), the overlay crumb (`overlay-dps-mode`),
+  the Overview card's support line (`overview-dps-mode`), and the paste's rate column (`dpsColumns`).
+- TRAP, a word clash: the Combat tab header's `(act X)` note and the Overview card's "X active" are
+  the segment's capped-gap active-time rate (`SegmentView.activeDps`), not the Active mode's own clock.
+- Not moved by the mode: the fight picker's and archived fights' rates (already whole fight over its
+  length), the overlay's `all` figure (`outDps`), the DPS-over-time chart, the healing meters.
 
 ## Procs: an area proc counts by firing, not by mob hit (fork PR #22; requirements/combat-procs.md)
 
