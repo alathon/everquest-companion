@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-12T11:02:00.694Z",
+  "scrapedAt": "2026-12-13T05:58:07.641Z",
   "source": "eqlwiki.com — Category:Quests + quest subcategories + recentchanges delta (scripts/scrape-delta.mts)",
   "quests": [
     {
@@ -1336,11 +1336,11 @@
         "Red Wurm Gut",
         "Chromodrac Gut",
         "Maestro's Symphony Page 25",
-        "Alluring Horn",
-        "Note to Forpar Fizfla",
         "Kedge Backbone",
         "Amygdalan Tendril",
         "Petrified Werewolf Skull",
+        "Alluring Horn",
+        "Note to Forpar Fizfla",
         "Forpar's Note to Himself",
         "Mystical Lute Head",
         "Red Dragon Scales",
@@ -18040,6 +18040,32 @@
       ]
     },
     {
+      "name": "Iksar Penance",
+      "page": "Iksar Penance",
+      "startZone": "Cabilis",
+      "giver": "Varies per Class",
+      "classes": [
+        "Monk",
+        "Necromancer",
+        "Shaman",
+        "Shadow Knight",
+        "Warrior"
+      ],
+      "relatedZones": [
+        "ZONE_NAME"
+      ],
+      "relatedNpcs": [
+        "The Toilmaster"
+      ],
+      "requiredItems": [
+        "Ragged Book",
+        "Hammer of Exoneration",
+        "Penance Bag",
+        "Grotesque Mortar and Pestle"
+      ],
+      "expReward": true
+    },
+    {
       "name": "Iksar Prisoner Quest",
       "page": "Iksar Prisoner Quest",
       "eraTag": "Kunark",
@@ -23663,10 +23689,9 @@
         "Flowing Black Robe",
         "Rolling Stone Moss",
         "Manisi Herb",
-        "Silver Disc",
-        "Spiroc Feathers",
-        "Black Silk Cape",
         "Cloak of Spiroc Feathers",
+        "Black Silk Cape",
+        "Wind Rune Neza",
         "Tome of Instruction"
       ],
       "expReward": true,
@@ -40976,10 +41001,10 @@
         "Rejesiam Ore",
         "Ball of Everliving Golem",
         "Finely Crafted Dragon Head Hilt",
+        "Ancient Sword Blade",
         "Keg of Vox Tail Ale",
         "Rebreather",
         "Block of Permafrost",
-        "Ancient Sword Blade",
         "Ancient Blade",
         "Wax Sealed Note",
         "Tiny Lute",

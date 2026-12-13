@@ -362,6 +362,11 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 !Area
 !Loc
 |-
+|'''[[Cabilis]]'''
+|[[Zreezas]]
+|Beastlord Guild
+|(??, ??) - above Shaman guild
+|-
 |'''[[Grobb]]'''
 |[[Tracab]]
 |Beastlord Guild
@@ -383,6 +388,7 @@ Starting Cities can have multiple vendors for class spells - they all sell the s
 |(269, -1068)
 |}
 <div id="spells_level_1">
+
 ==Level 1==
 <table class="eoTable2 " style="width:100%;">
     <tr>

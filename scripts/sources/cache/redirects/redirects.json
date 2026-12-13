@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-12T11:02:00.703Z",
+ "updatedAt": "2026-12-13T05:58:07.660Z",
  "redirects": [
   {
    "from": "1 Hand Blunt",
@@ -17260,6 +17260,10 @@
   {
    "from": "Weighted Axe",
    "to": "A Weighted Axe"
+  },
+  {
+   "from": "Welgaz",
+   "to": "an injured traveller"
   },
   {
    "from": "Well Balanced Long Sword",

@@ -855,11 +855,11 @@
     ]
   },
   "page": "Ranger Epic Quest",
-  "pageRev": 204105,
+  "pageRev": 204284,
   "pageid": 15200,
   "reason": "contradiction",
-  "reviewedAt": "2026-12-12",
-  "rulesHash": "6a63e5848363",
+  "reviewedAt": "2026-12-13",
+  "rulesHash": "822f5e8f140e",
   "validation": {
     "ok": true,
     "unmatched": [],

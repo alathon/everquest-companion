@@ -62,8 +62,9 @@ test('the Copy text', () => {
   assert.equal(lines[1], 'Zone: The City of Mist (Normal), instance 31')
   assert.equal(lines[2], 'Run start: 2026-12-08 13:44:53')
   assert.equal(lines[3], '100% mark: 2026-12-08 14:15:00 (30:07 in)')
-  // 17 since the 2026-12-09 delta added the Plaguebone Warlord and Terror Wraith pages to the catalog's named
-  assert.equal(lines[4], 'Kills at mark: 151 (named 17)')
+  // 17 since the 2026-12-09 delta added the Plaguebone Warlord and Terror Wraith pages to the catalog's named;
+  // 20 since the 2026-12-12 evening delta added Dread Wraith, Gyrating Green Slime and Mighty Golem
+  assert.equal(lines[4], 'Kills at mark: 151 (named 20)')
   assert.ok(lines.includes('  * Captain of the Guard x13'))
   assert.ok(lines.includes('  Tzirathk x1'))
   assert.ok(lines.includes('Completed: 2026-12-08 14:21:45 (6:45 after mark)'))

@@ -207,7 +207,7 @@
 
 </div>
 
-== <div style="background: #E0BD9F;">Kunark (Out of Era)</div> ==
+== <div style="background: #E0BD9F;">Ruins of Kunark</div> ==
 
 <div style="display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 16px; align-items: start;">
 

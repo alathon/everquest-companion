@@ -14,7 +14,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 == Antonica ==
 
-=== Cazic-Thule ===
+=== [[Cazic-Thule]] ===
 
 {{CheckboxList}}
 
@@ -25,7 +25,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== East Karana ===
+=== [[East Karana]] ===
 
 {{CheckboxList}}
 
@@ -37,12 +37,11 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
   ** Warning: the spawned enemies run very quickly.
 
 * '''Magician — [[Orb of Mastery]] | Element of Water component'''
-  ** Obtain [[Rain of Karana]] from the Tarbul Earthstrider quest sequence.
-  ** This is a quest-generated component, not a normal mob drop.
+  ** Obtain [[Rain of Karana]] from the [[Tarbul Earthstrider]]
 
 {{End}}
 
-=== Everfrost Peaks ===
+=== [[Everfrost Peaks]] ===
 
 {{CheckboxList}}
 
@@ -61,7 +60,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Lake Rathetear ===
+=== [[Lake Rathetear]] ===
 
 {{CheckboxList}}
 
@@ -69,9 +68,9 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
   ** Kill a [[corrupted shaman]].
   ** Loot [[Clean Lakewater]].
 
-* '''Necromancer — [[Scythe of the Shadowed Soul]] | Symbol of Insanity'''
-  ** In the small inlet east of Emkel Kabae, kill a [[bone golem]], a [[failed apprentice]], and a [[tortured soul]].
-  ** Obtain the [[Symbol of Insanity]] from the encounter.
+* '''Necromancer — [[Scythe of the Shadowed Soul]] | Symbol of the Apprentice'''
+  ** Need Head from Qeynos Hill Fist to turn in.  Kill Sir Edwin Motte QH and loot his Head
+  ** Give the Head to Kazen Fecae for the [[Symbol of the Apprentice]].
 
 * '''Warrior — [[Jagged Blade of War]] | First hilt'''
   ** Retrieve the ground-spawned [[Unjeweled Dragon Head Hilt]] from the lake floor.
@@ -80,7 +79,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Lavastorm Mountains ===
+=== [[Lavastorm Mountains]] ===
 
 {{CheckboxList}}
 
@@ -92,7 +91,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Lower Guk ===
+=== [[Lower Guk]] ===
 
 {{CheckboxList}}
 
@@ -118,7 +117,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Nektulos Forest ===
+=== [[Nektulos Forest]] ===
 
 {{CheckboxList}}
 
@@ -128,7 +127,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Neriak Third Gate ===
+=== [[Neriak Third Gate]] ===
 
 {{CheckboxList}}
 
@@ -138,7 +137,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Ocean of Tears ===
+=== [[Ocean of Tears]] ===
 
 {{CheckboxList}}
 
@@ -160,7 +159,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Permafrost ===
+=== [[Permafrost]] ===
 
 {{CheckboxList}}
 
@@ -177,7 +176,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Qeynos Catacombs ===
+=== [[Qeynos Catacombs]] ===
 
 {{CheckboxList}}
 
@@ -187,12 +186,16 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Rathe Mountains ===
+=== [[Rathe Mountains]] ===
 
 {{CheckboxList}}
 
+* '''Shadow Knight — [[Innoruuk's Curse]] | Corrupted Ghoulbane'''
+  ** Kill [[Rharzar]]. /way 1412, 1993, 1
+  ** Loot [[Drake Spine]].
+
 * '''Bard — [[Singing Short Sword]] | Maestro's Symphony Page 25'''
-  ** Kill [[Blackwing]].
+  ** Kill [[Blackwing]]. /way 1412, 1993, 1
   ** Loot [[Onyx Drake Gut]].
 
 * '''Druid — [[Nature Walkers Scimitar]] | Spirit of Antonica'''
@@ -200,18 +203,16 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
   ** Loot [[Ancient Rock]].
 
 * '''Shaman — [[Spear of Fate]] | Three spirit components'''
-  ** Kill [[Glaron the Wicked]].
+  ** Kill [[Glaron the Wicked]]. /way 2870, -1905
   ** Loot [[Envy]] and [[Woe]].
-  ** Kill [[Tabien the Goodly]].
+  ** Kill [[Tabien the Goodly]]. /way 6325, 1570
   ** Loot [[Marr's Promise]].
 
-* '''Shadow Knight — [[Innoruuk's Curse]] | Corrupted Ghoulbane'''
-  ** Kill [[Rharzar]].
-  ** Loot [[Drake Spine]].
+
 
 {{End}}
 
-=== South Karana ===
+=== [[South Karana]] ===
 
 {{CheckboxList}}
 
@@ -220,9 +221,12 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
   ** Loot [[Pegasus Feather Cloak]].
   ** Alternative source: [[Keeper of Souls]] in the [[Plane of Sky]].
 
+* '''Bard — [[]] | '''
+  ** Ask Baenar Swiftsong in South Karana, “what doll,” receive Solusek Mining Company Invoice
+
 {{End}}
 
-=== South Ro ===
+=== [[South Ro]] ===
 
 {{CheckboxList}}
 
@@ -232,7 +236,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Solusek's Eye ===
+=== [[Solusek's Eye]] ===
 
 {{CheckboxList}}
 
@@ -246,7 +250,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Splitpaw Lair ===
+=== [[Splitpaw Lair]] ===
 
 {{CheckboxList}}
 
@@ -257,7 +261,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Toxxulia Forest ===
+=== [[Toxxulia Forest]] ===
 
 {{CheckboxList}}
 
@@ -267,7 +271,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Upper Guk ===
+=== [[Upper Guk]] ===
 
 {{CheckboxList}}
 
@@ -282,7 +286,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== West Freeport ===
+=== [[West Freeport]] ===
 
 {{CheckboxList}}
 
@@ -294,9 +298,15 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Western Karana ===
+=== [[Western Plains of Karana]] ===
 
 {{CheckboxList}}
+
+* '''Bard — [[Singing Short Sword]] | Started - Maestro's Symphony Page 24 Bottom'''
+  ** Talk to Konia Swiftfoot in Western Karana (guard tower #4), receive a Torch of Misty 
+  ** Go Misty Thicket (-130, -54), South Ro (-3045, 1211), Lake Rathetear (2430, 2580) and come back.
+
+
 
 * '''Enchanter — [[Staff of the Serpent]] | Jeb's Seal components'''
   ** Purchase a [[Quill]] and a [[Piece of Parchment]].
@@ -306,18 +316,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Western Plains of Karana ===
-
-{{CheckboxList}}
-
-* '''Bard — [[Singing Short Sword]] | Maestro's Symphony Page 24 Bottom'''
-  ** Trigger [[Maligar's Enraged Doppelganger]] through the Bard quest sequence.
-  ** Kill the Doppelganger.
-  ** Loot [[Maligar's Head]].
-
-{{End}}
-
-== Faydwer ==
+== [[Faydwer]] ==
 
 === Butcherblock Mountains ===
 
@@ -330,7 +329,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Dagnor's Cauldron ===
+=== [[Dagnor's Cauldron]] ===
 
 {{CheckboxList}}
 
@@ -340,7 +339,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Greater Faydark ===
+=== [[Greater Faydark]] ===
 
 {{CheckboxList}}
 
@@ -352,7 +351,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Kedge Keep ===
+=== [[Kedge Keep]] ===
 
 {{CheckboxList}}
 
@@ -381,7 +380,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Lesser Faydark ===
+=== [[Lesser Faydark]] ===
 
 {{CheckboxList}}
 
@@ -400,7 +399,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Mistmoore ===
+=== [[Mistmoore]] ===
 
 {{CheckboxList}}
 
@@ -414,7 +413,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== North Kaladim ===
+=== [[North Kaladim]] ===
 
 {{CheckboxList}}
 
@@ -424,7 +423,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Steamfont Mountains ===
+=== [[Steamfont Mountains]] ===
 
 {{CheckboxList}}
 
@@ -437,7 +436,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Estate of Unrest ===
+=== [[Estate of Unrest]] ===
 
 {{CheckboxList}}
 
@@ -449,7 +448,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 == Odus ==
 
-=== Erudin ===
+=== [[Erudin]] ===
 
 {{CheckboxList}}
 
@@ -459,7 +458,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Stonebrunt Mountains ===
+=== [[Stonebrunt Mountains]] ===
 
 {{CheckboxList}}
 
@@ -474,7 +473,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== The Hole ===
+=== [[The Hole]] ===
 
 {{CheckboxList}}
 
@@ -505,7 +504,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 == Kunark ==
 
-=== Burning Woods ===
+=== [[Burning Woods]] ===
 
 {{CheckboxList}}
 
@@ -526,7 +525,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Cabilis East ===
+=== [[Cabilis]] ===
 
 {{CheckboxList}}
 
@@ -536,16 +535,16 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Chardok ===
+=== [[Chardok]] ===
 
 {{CheckboxList}}
 
 * '''Cleric — [[Water Sprinkler of Nem Ankh]]'''
-  ** Kill [[Overking Bathezid]].
+  ** Kill [[Queen Velazul Di'zok]]. Raid
   ** Loot [[Singed Scroll]].
 
 * '''Enchanter — [[Staff of the Serpent]] | Test of Illusion'''
-  ** Kill [[Prince Selrach Di'zok]].
+  ** Kill [[Prince Selrach Di'zok]]. Raid
   ** Loot [[Head of a Prince]].
 
 * '''Monk — [[Celestial Fists]] | Robe of the Whistling Fists'''
@@ -557,12 +556,12 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
   ** Loot [[Manisi Herb]].
 
 * '''Warrior — [[Jagged Blade of War]]'''
-  ** Kill [[Queen Velazul Di'zok]].
+  ** Kill [[Queen Velazul Di'zok]]. Raid
   ** Loot [[Ancient Blade]].
 
 {{End}}
 
-=== City of Mist ===
+=== [[City of Mist]] ===
 
 {{CheckboxList}}
 
@@ -590,7 +589,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Dreadlands ===
+=== [[Dreadlands]] ===
 
 {{CheckboxList}}
 
@@ -604,7 +603,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Emerald Jungle ===
+=== [[Emerald Jungle]] ===
 
 {{CheckboxList}}
 
@@ -625,7 +624,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Field of Bone ===
+=== [[Field of Bone]] ===
 
 {{CheckboxList}}
 
@@ -644,19 +643,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Firiona Vie ===
-
-{{CheckboxList}}
-
-* '''Druid — [[Nature Walkers Scimitar]] | Powder preparation'''
-  ** Forage [[Rose of Firiona]].
-
-* '''Ranger — [[Swiftwind]] / [[Earthcaller]] | Bowl and powder preparation'''
-  ** Forage [[Rose of Firiona]].
-
-{{End}}
-
-=== Karnor's Castle ===
+=== [[Karnor's Castle]] ===
 
 {{CheckboxList}}
 
@@ -680,7 +667,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Kaesora ===
+=== [[Kaesora]] ===
 
 {{CheckboxList}}
 
@@ -690,7 +677,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Lake of Ill Omen ===
+=== [[Lake of Ill]] Omen ===
 
 {{CheckboxList}}
 
@@ -710,7 +697,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Overthere ===
+=== [[Overthere]] ===
 
 {{CheckboxList}}
 
@@ -723,7 +710,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Skyfire Mountains ===
+=== [[Skyfire Mountains]] ===
 
 {{CheckboxList}}
 
@@ -737,7 +724,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Swamp of No Hope ===
+=== [[Swamp of No Hope]] ===
 
 {{CheckboxList}}
 
@@ -752,7 +739,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Timorous Deep ===
+=== [[Timorous Deep]] ===
 
 {{CheckboxList}}
 
@@ -771,7 +758,19 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Veeshan's Peak ===
+=== [[Tomar's Terrorfields]] aka Firiona Vie ===
+
+{{CheckboxList}}
+
+* '''Druid — [[Nature Walkers Scimitar]] | Powder preparation'''
+  ** Forage [[Rose of Firiona]].
+
+* '''Ranger — [[Swiftwind]] / [[Earthcaller]] | Bowl and powder preparation'''
+  ** Forage [[Rose of Firiona]].
+
+{{End}}
+
+=== [[Veeshan's Peak]] ===
 
 {{CheckboxList}}
 
@@ -782,7 +781,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Warsliks Woods ===
+=== [[Warsliks Woods]] ===
 
 {{CheckboxList}}
 
@@ -795,7 +794,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 == Luclin ==
 
-=== Fungus Grove ===
+=== [[Fungus Grove]] ===
 
 {{CheckboxList}}
 
@@ -807,7 +806,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Grimling Forest ===
+=== [[Grimling Forest]] ===
 
 {{CheckboxList}}
 
@@ -820,7 +819,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Maiden's Eye ===
+=== [[Maiden's Eye]] ===
 
 {{CheckboxList}}
 
@@ -831,7 +830,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== The Deep ===
+=== [[The Deep]] ===
 
 {{CheckboxList}}
 
@@ -841,7 +840,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== The Grey ===
+=== [[The Grey]] ===
 
 {{CheckboxList}}
 
@@ -855,7 +854,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 == The Planes ==
 
-=== Plane of Air ===
+=== [[Plane of Air]] ===
 
 {{CheckboxList}}
 
@@ -866,7 +865,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Plane of Fear ===
+=== [[Plane of Fear]] ===
 
 {{CheckboxList}}
 
@@ -907,7 +906,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Plane of Hate ===
+=== [[Plane of Hate]] ===
 
 {{CheckboxList}}
 
@@ -946,7 +945,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
-=== Plane of Sky ===
+=== [[Plane of Sky]] ===
 
 {{CheckboxList}}
 
@@ -961,12 +960,8 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
   ** Loot [[Breath of Gwan]].
 
 * '''Necromancer — [[Scythe of the Shadowed Soul]]'''
-  ** On the second island, kill [[azaracks]] and other appropriate mobs.
-  ** Loot [[Silver Disc]].
-  ** On the third island, kill [[gorgalasks]] and other appropriate mobs.
-  ** Loot [[Spiroc Feathers]].
   ** Kill [[Keeper of Souls]].
-  ** Loot [[Black Silk Cape]].
+  ** Loot [[Black Silk Cape]]. Collect Wind Rune Neza Turn in to Drakis Bloodcaster.
 
 * '''Ranger — [[Swiftwind]] / [[Earthcaller]]'''
   ** Kill [[essence tamers]].

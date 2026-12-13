@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-12T11:02:00.694Z",
+  "scrapedAt": "2026-12-13T05:58:07.641Z",
   "source": "eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template + recentchanges delta (scripts/scrape-delta.mts)",
   "mobs": [
     {
@@ -1885,7 +1885,6 @@
       ],
       "outOfEra": true,
       "image": "npc_a_bottomless_devourer.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -2313,11 +2312,10 @@
         }
       ],
       "outOfEra": true,
-      "image": "npc_a_broken_golem.jpg",
+      "image": "npc_a_broken_golem.png",
       "relatedQuests": [
         "Wizard Epic Quest"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -2899,6 +2897,7 @@
         "Stonebrunt Mountains"
       ],
       "drops": [
+        "Malachite",
         "Kobold Hide",
         "Kobold Scalp",
         "Pristine Kobold Paw"
@@ -14187,6 +14186,8 @@
         "Crushbone"
       ],
       "drops": [
+        "Dwarven Blood",
+        "Dwarf Meat",
         "Rusty Mining Pick"
       ],
       "loc": [
@@ -14195,10 +14196,6 @@
           "ew": 398,
           "pct": 33
         }
-      ],
-      "otherNames": [
-        "A dwarven slave (female)",
-        "A dwarven slave (male)"
       ],
       "factions": [
         "Clerics of Underfoot",
@@ -14214,6 +14211,10 @@
       "relatedQuests": [
         "Slave Keys",
         "Taskmaster Earring"
+      ],
+      "otherNames": [
+        "A dwarven slave (female)",
+        "A dwarven slave (male)"
       ],
       "class": "Warrior"
     },
@@ -17786,6 +17787,22 @@
       "class": "Warrior"
     },
     {
+      "page": "A froglok exile",
+      "eraTag": "Classic",
+      "name": "a froglok exile",
+      "zones": [
+        "Rathe Mountains"
+      ],
+      "drops": [
+        "Froglok Meat",
+        "Rusty Weapons",
+        "Splintering Club",
+        "Water Soaked Journal"
+      ],
+      "image": "npc_a_froglok_exile.png",
+      "noImage": true
+    },
+    {
       "page": "A froglok fisher",
       "eraTag": "Kunark",
       "name": "a froglok fisher",
@@ -19649,6 +19666,22 @@
       "class": "Warrior"
     },
     {
+      "page": "A froglok traitor",
+      "eraTag": "Classic",
+      "name": "a froglok traitor",
+      "zones": [
+        "Rathe Mountains"
+      ],
+      "drops": [
+        "Froglok Meat",
+        "Rusty Weapons",
+        "Splintering Club",
+        "Traitorous Froglok's Tongue"
+      ],
+      "image": "npc_a_froglok_traitor.png",
+      "noImage": true
+    },
+    {
       "page": "A froglok tsu shaman",
       "eraTag": "Classic",
       "name": "a froglok tsu shaman",
@@ -21312,6 +21345,7 @@
         "Innothule Swamp"
       ],
       "drops": [
+        "Liquid Fungus",
         "A Spore Mushroom",
         "Sarcoscypha Fungus"
       ],
@@ -33376,7 +33410,8 @@
       "otherNames": [
         "Human skeleton"
       ],
-      "noImage": true
+      "noImage": true,
+      "class": "Wizard"
     },
     {
       "page": "A Hungry Cube",
@@ -35075,7 +35110,6 @@
       ],
       "drops": [
         "Crescent Headband",
-        "Battle Plans",
         "Sarnak Earring of Station",
         "Ketchata Koro Mis",
         "Sarnak Ceremonial Dagger"
@@ -35115,8 +35149,7 @@
         "Crypt of Dalnir"
       ],
       "drops": [
-        "Crescent Gi",
-        "Battle Plans"
+        "Crescent Gi"
       ],
       "loc": [
         {
@@ -35165,10 +35198,9 @@
         "Thrall of Kly"
       ],
       "factionAmounts": [
-        "-30"
+        "-2"
       ],
       "image": "npc_a_kly_evoker.png",
-      "noImage": true,
       "class": "Wizard"
     },
     {
@@ -35180,8 +35212,7 @@
         "Crypt of Dalnir"
       ],
       "drops": [
-        "Crescent Fighting Gloves",
-        "Battle Plans"
+        "Crescent Fighting Gloves"
       ],
       "outOfEra": true,
       "factions": [
@@ -35213,7 +35244,6 @@
         "Dagger Hilt",
         "Rod Segment 'II'",
         "Ancient Coin",
-        "Battle Plans",
         "Sarnak Earring of Station"
       ],
       "loc": [
@@ -35232,9 +35262,6 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Kly Imprecator"
-      ],
       "factions": [
         "Thrall of Kly"
       ],
@@ -35246,6 +35273,9 @@
         "Crusader's Tests",
         "Rare Coins",
         "Visceral Dagger"
+      ],
+      "otherNames": [
+        "Kly Imprecator"
       ],
       "noImage": true,
       "class": "Wizard"
@@ -35262,7 +35292,6 @@
         "Crescent Pants",
         "Ketchata Koro Mis",
         "Sarnak Ceremonial Dagger",
-        "Battle Plans",
         "Sarnak Earring of Station"
       ],
       "loc": [
@@ -35393,6 +35422,7 @@
         "Rathe Mountains"
       ],
       "drops": [
+        "Silver Stud",
         "Bead Necklace",
         "Cloth Armor",
         "Copper Band",
@@ -39461,6 +39491,9 @@
       "zones": [
         "Rathe Mountains"
       ],
+      "drops": [
+        "Rusty Weapons"
+      ],
       "loc": [
         {
           "ns": -47,
@@ -41905,6 +41938,11 @@
         {
           "ns": -506,
           "ew": 2001,
+          "pct": 20
+        },
+        {
+          "ns": -2144,
+          "ew": -114,
           "pct": 20
         }
       ],
@@ -60638,6 +60676,20 @@
       "class": "Shadowknight"
     },
     {
+      "page": "A Teir`Dal Spellbinder",
+      "eraTag": "Classic",
+      "name": "a Teir`Dal Spellbinder",
+      "level": "9",
+      "zones": [
+        "Rathe Mountains"
+      ],
+      "drops": [
+        "Teir`Dal Arcane Insignia"
+      ],
+      "image": "npc_a_teir`dal_spellbinder.png",
+      "noImage": true
+    },
+    {
       "page": "A temple guardian",
       "eraTag": "Velious",
       "name": "a temple guardian",
@@ -62648,6 +62700,24 @@
       "class": "Warrior"
     },
     {
+      "page": "A tough skinned larvae",
+      "eraTag": "Classic",
+      "name": "a tough skinned larvae",
+      "zones": [
+        "Rathe Mountains"
+      ],
+      "drops": [
+        "Chunk of Meat",
+        "Larvae Skin",
+        "Larval Carapace",
+        "Lightstone",
+        "Small Brick of Ore",
+        "Turquoise"
+      ],
+      "image": "npc_a_tough_skinned_larvae.png",
+      "noImage": true
+    },
+    {
       "page": "A tower guard (Great Divide)",
       "eraTag": "Velious",
       "name": "a tower guard",
@@ -62924,6 +62994,23 @@
       "class": "Warrior"
     },
     {
+      "page": "A troll invader",
+      "eraTag": "Classic",
+      "name": "a troll invader",
+      "zones": [
+        "Rathe Mountains"
+      ],
+      "drops": [
+        "Backpack",
+        "Bandages",
+        "Rusty Weapons",
+        "Troll Parts",
+        "Troll Raider's Head"
+      ],
+      "image": "npc_a_troll_invader.png",
+      "noImage": true
+    },
+    {
       "page": "A Troll Marauder",
       "eraTag": "Classic",
       "name": "a Troll Marauder",
@@ -62995,6 +63082,19 @@
         }
       ],
       "image": "npc_a_troll_raider.png"
+    },
+    {
+      "page": "A troll scout",
+      "eraTag": "Classic",
+      "name": "a troll scout",
+      "zones": [
+        "Rathe Mountains"
+      ],
+      "drops": [
+        "Troll Parts"
+      ],
+      "image": "npc_a_troll_scout.png",
+      "noImage": true
     },
     {
       "page": "A Troll Slayer",
@@ -63953,7 +64053,6 @@
         "Warrior Epic Quest"
       ],
       "raidTarget": true,
-      "noImage": true,
       "class": "Warrior",
       "raidZones": [
         "Plane of Hate"
@@ -66952,8 +67051,7 @@
         }
       ],
       "outOfEra": true,
-      "image": "npc_abe_the_abandoned.png",
-      "noImage": true
+      "image": "npc_abe_the_abandoned.png"
     },
     {
       "page": "Abigail",
@@ -71257,6 +71355,28 @@
       "class": "Warrior"
     },
     {
+      "page": "An adult bleeder",
+      "eraTag": "Classic",
+      "name": "an adult bleeder",
+      "level": "4-6",
+      "zones": [
+        "Rathe Mountains"
+      ],
+      "drops": [
+        "Bleeder Carapace",
+        "Bleeder Wing",
+        "Bleeder's Poison Sac",
+        "Chunk of Mosquito Meat",
+        "Giant Mosquito Wings",
+        "Malleable Bleeder Skin",
+        "Mosquito Carcass",
+        "Mosquito Eye",
+        "Pristine Bleeder Skin"
+      ],
+      "image": "npc_an_adult_bleeder.png",
+      "noImage": true
+    },
+    {
       "page": "An adult elephant",
       "eraTag": "Classic",
       "name": "an adult elephant",
@@ -74733,6 +74853,9 @@
         "Crushbone"
       ],
       "drops": [
+        "High Elf Parts",
+        "Wood Elf Parts",
+        "Elven Blood",
         "Rusty Mining Pick"
       ],
       "loc": [
@@ -74746,10 +74869,6 @@
           "ew": -257,
           "pct": 11
         }
-      ],
-      "otherNames": [
-        "An elven slave (female)",
-        "An elven slave (male)"
       ],
       "factions": [
         "Emerald Warriors",
@@ -74767,6 +74886,10 @@
       "relatedQuests": [
         "Slave Keys",
         "Taskmaster Earring"
+      ],
+      "otherNames": [
+        "An elven slave (female)",
+        "An elven slave (male)"
       ],
       "class": "Warrior"
     },
@@ -79054,6 +79177,36 @@
       "class": "Warrior"
     },
     {
+      "page": "An injured traveller",
+      "eraTag": "Kunark",
+      "name": "an injured traveller",
+      "level": "61",
+      "zones": [
+        "Warsliks Woods"
+      ],
+      "loc": [
+        {
+          "ns": -970,
+          "ew": -1490
+        }
+      ],
+      "outOfEra": true,
+      "factions": [
+        "Scaled Mystics"
+      ],
+      "factionAmounts": [
+        "-"
+      ],
+      "image": "npc_an_injured_traveller.png",
+      "relatedQuests": [
+        "Claw of the Spiritual Elder Quest#Tier 3 - Claw of the Apprentice"
+      ],
+      "otherNames": [
+        "Welgaz"
+      ],
+      "class": "Beastlord"
+    },
+    {
       "page": "An injured warrior",
       "eraTag": "Velious",
       "name": "an injured warrior",
@@ -79586,7 +79739,9 @@
       ],
       "image": "npc_an_obsidian_drake.png",
       "commonDrops": [
-        "Bloodstone Ring"
+        "Bloodstone Ring",
+        "Carnelian",
+        "Bloodstone"
       ]
     },
     {
@@ -91441,8 +91596,9 @@
       ],
       "loc": [
         {
-          "ns": -1700,
-          "ew": 2000
+          "ns": 1412,
+          "ew": 1993,
+          "z": 1
         }
       ],
       "outOfEra": true,
@@ -92262,6 +92418,7 @@
         "Crushbone"
       ],
       "drops": [
+        "Master Crushbone Cell Key",
         "Rib-bone Stiletto",
         "Spiky Splintmail"
       ],
@@ -92314,6 +92471,23 @@
       ],
       "noImage": true,
       "class": "Warrior"
+    },
+    {
+      "page": "Bloodneedle",
+      "eraTag": "Classic",
+      "name": "Bloodneedle",
+      "level": "7",
+      "zones": [
+        "Rathe Mountains"
+      ],
+      "drops": [
+        "Bloodneedle",
+        "Chunk of Mosquito Meat",
+        "Giant Mosquito Wings",
+        "Pristine Bleeder Skin"
+      ],
+      "image": "npc_bloodneedle.png",
+      "noImage": true
     },
     {
       "page": "Bloodpriest Ioukond",
@@ -93127,6 +93301,7 @@
         "Crushbone"
       ],
       "drops": [
+        "Master Crushbone Cell Key",
         "Headsplitter",
         "Corroded Hand Guards"
       ],
@@ -102667,6 +102842,7 @@
         "Crushbone"
       ],
       "drops": [
+        "Master Crushbone Cell Key",
         "Armband of Serrated Teeth",
         "Carved Walking Stick"
       ],
@@ -119899,6 +120075,30 @@
       ]
     },
     {
+      "page": "Dread Wraith",
+      "eraTag": "Kunark",
+      "name": "Dread Wraith",
+      "level": "49",
+      "zones": [
+        "City of Mist"
+      ],
+      "drops": [
+        "Broken Seal",
+        "Ornate Rune Blade"
+      ],
+      "loc": [
+        {
+          "ns": 192.89,
+          "ew": -15.01,
+          "z": -10.19
+        }
+      ],
+      "outOfEra": true,
+      "image": "?",
+      "noImage": true,
+      "class": "Warrior"
+    },
+    {
       "page": "Dreadlord Fanrik",
       "eraTag": "Kunark",
       "name": "Dreadlord Fanrik",
@@ -123655,7 +123855,6 @@
       "relatedQuests": [
         "Paladin Epic Quest"
       ],
-      "noImage": true,
       "class": "Cleric"
     },
     {
@@ -124873,6 +125072,20 @@
       "class": "Warrior"
     },
     {
+      "page": "Enraged Imp",
+      "eraTag": "Classic",
+      "name": "Enraged Imp",
+      "level": "50",
+      "zones": [
+        "Plane of Fear"
+      ],
+      "image": "npc_enraged_imp.png",
+      "relatedQuests": [
+        "Berserker Epic Quest"
+      ],
+      "class": "Warrior"
+    },
+    {
       "page": "Enraged ravener",
       "eraTag": "Kunark",
       "name": "enraged ravener",
@@ -126005,6 +126218,19 @@
       "class": "Warrior"
     },
     {
+      "page": "Essence of Rage",
+      "eraTag": "Classic",
+      "name": "Essence of Rage",
+      "level": "43",
+      "zones": [
+        "Plane of Fear"
+      ],
+      "image": "npc_essence_of_rage.png",
+      "relatedQuests": [
+        "Berserker Epic Quest"
+      ]
+    },
+    {
       "page": "Est Treewalker",
       "name": "Est Treewalker",
       "level": "50",
@@ -126466,6 +126692,17 @@
       "image": "npc_exterminator_filrog.png",
       "noImage": true,
       "class": "Warrior"
+    },
+    {
+      "page": "Exterminator Galub",
+      "eraTag": "Classic",
+      "name": "Exterminator Galub",
+      "level": "40",
+      "zones": [
+        "Rathe Mountains"
+      ],
+      "image": "npc_exterminator_galub.png",
+      "noImage": true
     },
     {
       "page": "Exterminator Glurg",
@@ -128623,6 +128860,20 @@
       "image": "Npc_finrin_talister.png",
       "noImage": true,
       "class": "Wizard"
+    },
+    {
+      "page": "Fipok Glubble",
+      "eraTag": "Classic",
+      "name": "Fipok Glubble",
+      "zones": [
+        "Rathe Mountains"
+      ],
+      "drops": [
+        "Bone Chips",
+        "Fipok's Head"
+      ],
+      "image": "npc_fipok_glubble.png",
+      "noImage": true
     },
     {
       "page": "Fippy Darkpaw",
@@ -133764,6 +134015,7 @@
         "Innothule Swamp"
       ],
       "drops": [
+        "Small Brick of Ore",
         "Copper Band",
         "Innothule Mushroom",
         "Rusty Weapons",
@@ -161513,6 +161765,29 @@
       "class": "Warrior"
     },
     {
+      "page": "Gyrating Green Slime",
+      "eraTag": "Kunark",
+      "name": "Gyrating Green Slime",
+      "level": "49",
+      "zones": [
+        "City of Mist"
+      ],
+      "drops": [
+        "Ornate Rune Shield",
+        "Broken Seal"
+      ],
+      "loc": [
+        {
+          "ns": 185.82,
+          "ew": -257,
+          "z": 1.81
+        }
+      ],
+      "outOfEra": true,
+      "noImage": true,
+      "class": "Warrior"
+    },
+    {
       "page": "Gyrna Porrin",
       "eraTag": "Classic",
       "name": "Gyrna Porrin",
@@ -170356,6 +170631,28 @@
         "Paladin Epic Quest"
       ],
       "class": "Warrior"
+    },
+    {
+      "page": "Ireblind Imp",
+      "eraTag": "Classic",
+      "name": "Ireblind Imp",
+      "level": "50",
+      "zones": [
+        "Plane of Fear"
+      ],
+      "drops": [
+        "Burning Essence of Rage"
+      ],
+      "loc": [
+        {
+          "ns": -1097,
+          "ew": 729
+        }
+      ],
+      "image": "npc_ireblind_imp.png",
+      "relatedQuests": [
+        "Berserker Epic Quest"
+      ]
     },
     {
       "page": "Irin Lunis",
@@ -187807,6 +188104,16 @@
       "class": "Druid"
     },
     {
+      "page": "Leatherhide",
+      "eraTag": "Classic",
+      "name": "Leatherhide",
+      "zones": [
+        "Rathe Mountains"
+      ],
+      "image": "npc_leatherhide.png",
+      "noImage": true
+    },
+    {
       "page": "Legionnaire Alveyrem",
       "eraTag": "Velious",
       "name": "Legionnaire Alveyrem",
@@ -192451,6 +192758,17 @@
       "class": "Necromancer"
     },
     {
+      "page": "Lokta Elder Nywlek",
+      "eraTag": "Classic",
+      "name": "Lokta Elder Nywlek",
+      "level": "40",
+      "zones": [
+        "Rathe Mountains"
+      ],
+      "image": "npc_lokta_elder_nywlek.png",
+      "noImage": true
+    },
+    {
       "page": "Loleluz",
       "eraTag": "Paineel",
       "name": "Loleluz",
@@ -192842,8 +193160,8 @@
       ],
       "loc": [
         {
-          "ns": 1034,
-          "ew": -165
+          "ns": 882,
+          "ew": 347
         }
       ],
       "outOfEra": true,
@@ -202877,6 +203195,30 @@
       "class": "Warrior"
     },
     {
+      "page": "Mighty Golem",
+      "eraTag": "Kunark",
+      "name": "Mighty Golem",
+      "level": "49",
+      "zones": [
+        "City of Mist"
+      ],
+      "drops": [
+        "Broken Seal",
+        "Mace of the Shadowed Soul",
+        "Shard of Skyiron"
+      ],
+      "loc": [
+        {
+          "ns": 31.95,
+          "ew": 279.48,
+          "z": 3.81
+        }
+      ],
+      "outOfEra": true,
+      "image": "?",
+      "noImage": true
+    },
+    {
       "page": "Mika Fugas",
       "name": "Mika Fugas",
       "level": "45",
@@ -207816,7 +208158,8 @@
       "otherNames": [
         "Neh'Ashiir"
       ],
-      "noImage": true
+      "noImage": true,
+      "class": "Enchanter"
     },
     {
       "page": "Nekexin Virulence",
@@ -213643,6 +213986,7 @@
         "Crushbone"
       ],
       "drops": [
+        "Large Raw-hide Armor",
         "Leather Whip",
         "Brass Earring"
       ],
@@ -213783,7 +214127,7 @@
       ],
       "drops": [
         "Bracers of Battle",
-        "Deteriorated Ancient Faydark Longbow"
+        "Deterioriated Ancient Faydark Longbow"
       ],
       "loc": [
         {
@@ -217529,7 +217873,8 @@
       ],
       "drops": [
         "Ornate Rune Blade",
-        "Ornate Rune Shield"
+        "Ornate Rune Shield",
+        "Broken Seal"
       ],
       "loc": [
         {
@@ -220772,6 +221117,17 @@
       ],
       "noImage": true,
       "class": "Merchant"
+    },
+    {
+      "page": "Quartermaster Grik",
+      "eraTag": "Classic",
+      "name": "Quartermaster Grik",
+      "level": "70",
+      "zones": [
+        "Rathe Mountains"
+      ],
+      "image": "npc_quartermaster_grik.png",
+      "noImage": true
     },
     {
       "page": "Quartermaster Nellian",
@@ -224219,7 +224575,6 @@
       "relatedQuests": [
         "Paladin Epic Quest"
       ],
-      "noImage": true,
       "class": "GM Paladin"
     },
     {
@@ -246006,6 +246361,17 @@
       "class": "Warrior"
     },
     {
+      "page": "Soulbinder Kyta",
+      "eraTag": "Classic",
+      "name": "Soulbinder Kyta",
+      "level": "70",
+      "zones": [
+        "Rathe Mountains"
+      ],
+      "image": "npc_soulbinder_kyta.png",
+      "noImage": true
+    },
+    {
       "page": "Soulbinder Rakahs",
       "eraTag": "Classic",
       "name": "Soulbinder Rakahs",
@@ -246219,7 +246585,6 @@
       ],
       "outOfEra": true,
       "image": "npc_spectral_commander.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -253094,7 +253459,7 @@
       "name": "Tektite",
       "level": "50",
       "zones": [
-        "The Overthere"
+        "Cabilis"
       ],
       "drops": [
         "Gargoyle Eye",
@@ -253103,9 +253468,10 @@
       ],
       "loc": [
         {
-          "ns": 2361,
-          "ew": 2431,
-          "pct": 33
+          "ns": -197.75,
+          "ew": 325.66,
+          "z": 4.72,
+          "pct": 100
         }
       ],
       "outOfEra": true,
@@ -253121,7 +253487,10 @@
         "Monk Shackle Quests"
       ],
       "noImage": true,
-      "class": "Warrior"
+      "class": "Warrior",
+      "categoryZones": [
+        "The Overthere"
+      ]
     },
     {
       "page": "Telan Buvare",
@@ -255135,8 +255504,9 @@
       ],
       "loc": [
         {
-          "ns": -85,
-          "ew": 176
+          "ns": -81,
+          "ew": 175,
+          "z": -304
         }
       ],
       "outOfEra": true,
@@ -255147,7 +255517,8 @@
       "otherNames": [
         "Ghost of Kindle"
       ],
-      "noImage": true
+      "noImage": true,
+      "class": "Cleric"
     },
     {
       "page": "The ghoul arch magi",
@@ -257560,7 +257931,6 @@
       "relatedQuests": [
         "Magician Epic Quest"
       ],
-      "noImage": true,
       "class": "Magician",
       "categoryZones": [
         "Firiona Vie"
@@ -264203,7 +264573,6 @@
         "-30"
       ],
       "image": "npc_trooper_kroniz.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -271428,7 +271797,7 @@
       "name": "Venril Sathir",
       "level": "55",
       "zones": [
-        "Karnor's Castle"
+        "Veeshan's Peak"
       ],
       "drops": [
         "Cobalt Greaves",
@@ -271477,6 +271846,9 @@
       ],
       "class": "Warrior",
       "raidZones": [
+        "Veeshan's Peak"
+      ],
+      "categoryZones": [
         "Karnor's Castle"
       ]
     },
@@ -282278,6 +282650,17 @@
       "class": "Monk"
     },
     {
+      "page": "Yilbit Gerbigo",
+      "eraTag": "Classic",
+      "name": "Yilbit Gerbigo",
+      "level": "40",
+      "zones": [
+        "Rathe Mountains"
+      ],
+      "image": "npc_yilbit_gerbigo.png",
+      "noImage": true
+    },
+    {
       "page": "Yiz Pon",
       "eraTag": "Classic",
       "name": "Yiz Pon",
@@ -282759,6 +283142,17 @@
       ],
       "noImage": true,
       "class": "Shaman"
+    },
+    {
+      "page": "Yun Trainer Kintok",
+      "eraTag": "Classic",
+      "name": "Yun Trainer Kintok",
+      "level": "70",
+      "zones": [
+        "Rathe Mountains"
+      ],
+      "image": "npc_yun_trainer_kintok.png",
+      "noImage": true
     },
     {
       "page": "Yvolcarn",
@@ -284459,6 +284853,17 @@
       "class": "Merchant"
     },
     {
+      "page": "Zok Gluchh",
+      "eraTag": "Classic",
+      "name": "Zok Gluchh",
+      "level": "50",
+      "zones": [
+        "Rathe Mountains"
+      ],
+      "image": "npc_zok_gluchh.png",
+      "noImage": true
+    },
+    {
       "page": "Zok Moic",
       "eraTag": "Classic",
       "name": "Zok Moic",
@@ -284688,6 +285093,28 @@
         "Phosphorous Powder for Zok Zribb"
       ],
       "class": "Merchant"
+    },
+    {
+      "page": "Zokta Elder Fogug",
+      "eraTag": "Classic",
+      "name": "Zokta Elder Fogug",
+      "level": "40",
+      "zones": [
+        "Rathe Mountains"
+      ],
+      "image": "npc_zokta_elder_fogug.png",
+      "noImage": true
+    },
+    {
+      "page": "Zokta Noble Groobl",
+      "eraTag": "Classic",
+      "name": "Zokta Noble Groobl",
+      "level": "40",
+      "zones": [
+        "Rathe Mountains"
+      ],
+      "image": "npc_zokta_noble_groobl.png",
+      "noImage": true
     },
     {
       "page": "Zol Master Malgorn",
@@ -285117,6 +285544,23 @@
         "Silver Tipped Arrowheads",
         "Small Groove Nocks",
         "Tailoring Quivers"
+      ],
+      "noImage": true,
+      "class": "Merchant"
+    },
+    {
+      "page": "Zreezas",
+      "eraTag": "Kunark",
+      "name": "Zreezas",
+      "level": "50",
+      "zones": [
+        "Cabilis"
+      ],
+      "outOfEra": true,
+      "merchant": true,
+      "image": "npc_zreezas.png",
+      "relatedQuests": [
+        "Claw of the Spiritual Elder Quest#Tier 5 - Claw of the Mature Patriarch"
       ],
       "noImage": true,
       "class": "Merchant"

@@ -85,7 +85,7 @@ test("the line's rows are replaced in place, and only on such a line", () => {
 })
 
 test('CENSUS: every committed row stating such a line serves every pair the line states', () => {
-  const pair = /(?:^|\s)([A-Za-z]+(?: Regen)?)\s*:\s*([+-]?\d+%?)/g
+  const pair = /(?:^|\s)([A-Za-z]+(?: Regen)?)\s*:\s*([+-]?\d+%?)/gi // a REGEN in capitals too (Robe of Living Fungus, 2026-12-12)
   let seen = 0
   for (const rec of Object.values(db.items)) {
     const lines = (rec.statsBlock ?? '').split('\n').filter((l) => /\bRegen\s*:|\bENDUR\s*:/i.test(l))

@@ -1,6 +1,6 @@
 = General Pet Info =
 
-All summoned pets are Warriors, and most have an additional class as well. The Warrior class grants all pets combat abilities from the Warrior class such as Block, Cleave, Parry, Dual Wield, Kick, etc. Any summoned pets not on this list (such as Druid pets and Magician Monster Summons) are exclusively Warriors.
+All summoned pets are Warriors, and most have an additional class as well. The Warrior class grants all pets combat abilities from the Warrior class such as Block, Cleave, Parry, Dual Wield, Kick, etc. Any summoned pets not on this list (such as Druid pets) are exclusively Warriors.
 {| class="wikitable"
 |+Multiclass Pets
 !Pet
@@ -46,20 +46,18 @@ All summoned pets are Warriors, and most have an additional class as well. The W
 
 === Pet Spell Upgrades ===
 
-Spell upgrades to pet spells improve the spell itself: lower mana cost, lower cast time, and each level provides 10% chance to not use a reagent.
+[[Spell Upgrade System|Spell upgrades]] to pet spells improve the spell itself: lower mana cost, lower cast time, and each level provides 10% chance to not use a reagent.
 
-Along with adjusting the spell itself, it also provides a boost to the pet summoned by the spell. Each increase in the spell's rank, increases the summoned pet's level by one. This increase maxes out once the summoned pet has the same level as the caster.
+Along with adjusting the spell itself, it also provides a boost to the pet summoned by the spell. Each increase in the spell's rank, increases the summoned pet's level by one. The level increase maxes out once the summoned pet has the same level as the caster.
 
-Each upgraded pet level will provide the following benefits:
+Each upgraded pet level increases the pet's base hit points and access to higher level spells if applicable. 
+
+Additionally, each spell level provides the following benefits:
 *+6% Hit Points
 *+10% base damage
 *+5 to skill points
 
-When a pet is summoned using a focus item, the pet summoned has higher base stats (more hit points, more damage per hit, etc). The bonuses from upgrading the spell levels are then applied on top of the focused pet's higher base stats.
-
-At least some of these bonuses apply even if the summoned pet has reached max level.  If your +9 mage pet summons a level 50 pet when you are level 50, and you upgrade it to +10 - you will still have a level 50 pet, but the pet's health will still increase even though the summoned pet is the same level; pet damage is dependent on level, so that will not increase the same way. Other benefits (lower mana cost, cast time, and reagent usage) still apply.
-
-How exactly the damage upgrade works alongside the new changes to pet weapon calculations needs to be tested (Oct 13th, 2026).
+These are applied to the base stats of the pet, and not limited by level.  If your +9 mage pet summons a level 50 pet when you are level 50, and you upgrade it to +10 - you will still have a level 50 pet, but the pet's health and damage will still increase even though the summoned pet is the same level.
 
 === Pet Related AAs ===
 * Companion's Discipline: Unlocks the /pet hold and /pet ghold commands.
@@ -201,6 +199,7 @@ When starting out, just give your pets the best ratio weapons you can find that 
 <li>{{:Dagger of Dropping}} - Weaken</li>
 <li>{{:Serrated Bone Dirk}} - Snare Dot</li>
 <li>{{:Dagas}} - Warrior Plane of Sky sword that gives very big AC and Hit Point boost and can be used in all pets' off-hand.</li>
+<li>{{:Rod of Annihilation}} - Highest ratio weapon in the game. The negative Intelligence and Mana get ''worse'' as they are upgraded. But they matter little to most pets. Summoner must be Int caster for most pets to use this.</li>
 </ul>
 
 <strong>Two handed weapons</strong>
@@ -228,7 +227,9 @@ It should be noted that the calculation for pet hit points is quite complicated.
 Essentially, every method of increasing your pets' hit points work together to make your pet stronger. There's no need to worry about whether Focus Items and Spell Upgrades stack (they do). There's no need to worry about whether or not to upgrade your Spell Rank - every increase will improve your pet, even if they're level capped.
 
 =Pet Details By Class=
-The following information is mostly complete for Everquest Legends' Classic Era. Rulers of Kunark pets will need to be added once the expansion releases.
+The following information is complete for Everquest Legends' Classic Era. Rulers of Kunark pets still need added.
+
+: '''Note:''' due to new AAs and the [[Spell Upgrade System]] used to access higher level pets, it isn't possible to get exact details for pets' base stats. All pet spells from Kunark and onward are close estimates based on in game data and the base stats are calculated by removing the various bonuses.
 
 == [[Beastlord]] Pets ==
 

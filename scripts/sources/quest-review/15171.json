@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "The quest coin (10 gold) is the thunder spirit princess's: \"Give her 10 gold pieces\", which makes Gkzzallk spawn on the third isle. It was drawn on the final Kazen hand-in.",
+  "note": "The quest coin (10 gold) is the thunder spirit princess's: \"Give her 10 gold pieces\", which makes Gkzzallk spawn on the third isle. It was drawn on the final Kazen hand-in. Re-checked against revision 204316: the Cloak of Spiroc Feathers now comes from the Necromancer Test of Power (Black Silk Cape and 1 Wind Rune Neza to Drakis Bloodcaster), replacing the Jzil GSix steps.",
   "override": {
     "handIns": [
       {
@@ -37,13 +37,10 @@
         "item": "Symbol of Insanity"
       },
       {
-        "item": "Silver Disc"
-      },
-      {
-        "item": "Spiroc Feathers"
-      },
-      {
         "item": "Black Silk Cape"
+      },
+      {
+        "item": "Wind Rune Neza"
       },
       {
         "item": "Cloak of Spiroc Feathers"
@@ -312,73 +309,51 @@
         "zone": "Timorous Deep"
       },
       {
-        "id": "4f698d33",
-        "kind": "talk",
-        "npc": "Jzil GSix",
-        "order": 18,
-        "part": "Gzallk in a Box",
-        "text": "Speak to Jzil GSix in Plane of Sky",
-        "zone": "Plane of Sky"
-      },
-      {
-        "id": "3ddbb84b",
-        "kind": "kill",
-        "npc": "An azarack",
-        "order": 19,
-        "part": "Gzallk in a Box",
-        "receives": [
-          "Silver Disc"
-        ],
-        "text": "Kill An azarack's and other second isle monsters for the Silver Disc"
-      },
-      {
-        "id": "eb302d43",
-        "kind": "kill",
-        "npc": "A gorgalask",
-        "order": 20,
-        "part": "Gzallk in a Box",
-        "receives": [
-          "Spiroc Feathers"
-        ],
-        "text": "Kill A gorgalask and other third isle monsters for the Spiroc Feathers"
-      },
-      {
-        "id": "0e2f097f",
+        "id": "450c0a12",
         "kind": "kill",
         "npc": "Keeper of Souls",
-        "order": 21,
-        "part": "Gzallk in a Box",
+        "order": 18,
+        "part": "Collect Cloak of Spiroc Feathers from the Necromancer Test of Power",
         "receives": [
           "Black Silk Cape"
         ],
         "text": "Kill Keeper of Souls for the Black Silk Cape"
       },
       {
+        "id": "9eede334",
+        "kind": "loot",
+        "order": 19,
+        "part": "Collect Cloak of Spiroc Feathers from the Necromancer Test of Power",
+        "receives": [
+          "Wind Rune Neza"
+        ],
+        "text": "Collect Wind Rune Neza from Plane of Sky kills.",
+        "zone": "Plane of Sky"
+      },
+      {
         "gives": [
           {
-            "item": "Silver Disc"
-          },
-          {
-            "item": "Spiroc Feathers"
-          },
-          {
             "item": "Black Silk Cape"
+          },
+          {
+            "count": 1,
+            "item": "Wind Rune Neza"
           }
         ],
-        "id": "fd776ade",
+        "id": "51ee7f53",
         "kind": "give",
-        "npc": "Jzil GSix",
-        "order": 22,
-        "part": "Gzallk in a Box",
+        "npc": "Drakis Bloodcaster",
+        "order": 20,
+        "part": "Collect Cloak of Spiroc Feathers from the Necromancer Test of Power",
         "receives": [
           "Cloak of Spiroc Feathers"
         ],
-        "text": "Give the items to Jzil GSix for the Cloak of Spiroc Feathers"
+        "text": "Turn Black Silk Cape and 1 Wind Rune Neza in to Drakis Bloodcaster."
       },
       {
         "id": "834af7ad",
         "kind": "kill",
-        "order": 23,
+        "order": 21,
         "part": "Gzallk in a Box",
         "receives": [
           "Eye of Innoruuk"
@@ -390,7 +365,7 @@
         "id": "8f26a108",
         "kind": "kill",
         "npc": "Cazic Thule (God)",
-        "order": 24,
+        "order": 22,
         "part": "Gzallk in a Box",
         "receives": [
           "Slime Blood of Cazic Thule"
@@ -416,7 +391,7 @@
         "id": "89a1aec8",
         "kind": "give",
         "npc": "Drendico Metalbones",
-        "order": 25,
+        "order": 23,
         "part": "Gzallk in a Box",
         "receives": [
           "Prepared Regents Box"
@@ -432,7 +407,7 @@
         "id": "842fb138",
         "kind": "give",
         "npc": "Kazen Fecae",
-        "order": 26,
+        "order": 24,
         "part": "Gzallk in a Box",
         "receives": [
           "Tome of Instruction"
@@ -444,7 +419,7 @@
         "id": "c407e943",
         "kind": "give",
         "npc": "a thunder spirit princess",
-        "order": 27,
+        "order": 25,
         "part": "Gzallk in a Box",
         "text": "Give 10 gold to a thunder spirit princess in Plane of Sky so Gkzzallk spawns on the third isle",
         "zone": "Plane of Sky"
@@ -458,7 +433,7 @@
         "id": "311685a0",
         "kind": "give",
         "npc": "Gkzzallk",
-        "order": 28,
+        "order": 26,
         "part": "Gzallk in a Box",
         "receives": [
           "Gkzzallk in a Box"
@@ -474,7 +449,7 @@
         "id": "ae963d32",
         "kind": "give",
         "npc": "Kazen Fecae",
-        "order": 29,
+        "order": 27,
         "part": "Scythe of the Shadowed Soul",
         "receives": [
           "Scythe of the Shadowed Soul"
@@ -484,11 +459,11 @@
     ]
   },
   "page": "Necromancer Epic Quest",
-  "pageRev": 162925,
+  "pageRev": 204316,
   "pageid": 15171,
   "reason": "prose",
-  "reviewedAt": "2026-12-11",
-  "rulesHash": "a2f85fe55ce8",
+  "reviewedAt": "2026-12-13",
+  "rulesHash": "d6857bae908f",
   "validation": {
     "ok": true,
     "unmatched": [],
