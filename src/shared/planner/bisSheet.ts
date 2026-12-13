@@ -30,7 +30,7 @@ import { aimLoadout, mostOfEach, type AimAnswer, type AimProblem } from './bisAi
 import { countedBeside, restOfEach, type CapRules, type FoldedCap, type LoadoutRest } from './bisCaps'
 import { chooseLoadout, searchOrder, type Scored } from './bisLoadout'
 import { itemLikeness } from './itemLikeness'
-import { gearHandedness } from './roleWeights'
+import { gearHandedness, isPureCaster } from './roleWeights'
 import { roomFor, type AttributeSum } from './statOutside'
 import { HARD_STAT_CAPS, WORN_CAPS, isAttribute, type Attribute, type StatCap, type StatCaps } from './statCaps'
 import { unusableReasons } from './usability'
@@ -99,6 +99,8 @@ export interface BisCell {
   aim?: AimRest
   /** SECONDARY left empty because a two-hander sits in PRIMARY */
   closedByTwoHander?: true
+  /** the haste percent its item is kept for: the one item holding the loadout's haste, and it would lose the slot without it (`hasteFloor`) */
+  keptForHaste?: number
   /** AMMO holds the best arrow because RANGE holds a bow; runners-up are the next arrows */
   arrowForBow?: true
 }
@@ -466,24 +468,47 @@ export function alignPairsToWorn(sheet: BisSheet, wornRow: (cell: PlanSlotId) =>
   return { ...sheet, cells }
 }
 
-/** The scored lists every choice is made from, and the arrows AMMO holds for a bow. */
+/** The scored lists every choice is made from, the arrows AMMO holds for a bow, and the haste one item must keep. */
 interface Candidates {
   order: PlanSlotId[]
   lists: Scored[][]
   arrows: Scored[]
+  hasteFloor: number
 }
 
 function candidatesOf(opts: BisOptions): Candidates {
   const rows = admitted(opts)
   const order = searchOrder()
   const lists = order.map((cell) => scoreCell(cell, rows, opts))
-  return { order, lists, arrows: arrowList(lists[order.indexOf('AMMO')]) }
+  return { order, lists, arrows: arrowList(lists[order.indexOf('AMMO')]), hasteFloor: hasteFloor(opts, lists) }
 }
 
+/** How much of the best haste that can count the one kept haste item must give. */
+export const HASTE_KEPT = 0.75
+
+/**
+ * ALWAYS ONE GOOD HASTE ITEM (owner, 2026-12-12, after the sheet swapped his Belt of the Four Winds, 50% at +11,
+ * for Skinner's Belt and left him none: *"yes always at least 1 haste item"*). While Haste is in a tier and some
+ * item haste can still count, the loadout holds one item giving at least `HASTE_KEPT` of the best haste any
+ * admitted item gives under the cap; of the loadouts that do, the best total wins, so the cheapest slot gives way.
+ * Not for a sheet of pure casters only (*"unless someone is a pure caster only casting spells i suppose?"*;
+ * `roleWeights.isPureCaster`: ENC, MAG, NEC, WIZ), nor with no class picked. 0 = no such rule.
+ */
+function hasteFloor(opts: BisOptions, lists: readonly Scored[][]): number {
+  if (hastePerPercent(opts) <= 0 || !opts.classes.some((c) => !isPureCaster(c))) return 0
+  // `Scored.haste` is already held to the item haste cap.
+  const best = lists.reduce((top, list) => list.reduce((m, s) => Math.max(m, s.haste), top), 0)
+  return best * HASTE_KEPT
+}
+
+/** The board's rules with the haste rule in them. */
+const withFloor = (rules: CapRules, floor: number): CapRules => (floor > 0 ? { ...rules, hasteFloor: floor } : rules)
+
 /** The targets as a problem for `bisAims.ts`; undefined when the sheet is by tier. */
-function aimProblem(opts: BisOptions, { order, lists, arrows }: Candidates, rules: CapRules | undefined): AimProblem | undefined {
+function aimProblem(opts: BisOptions, c: Candidates, rules: CapRules | undefined): AimProblem | undefined {
+  const { order, lists, arrows } = c
   const aims = opts.aims === undefined ? [] : aimsInForce(opts.setup, opts.aims.targets, opts.aims.beside)
-  return aims.length === 0 ? undefined : { order, lists, arrow: arrows.at(0), aims, model: opts.model, rules: rules ?? uncapped(opts) }
+  return aims.length === 0 ? undefined : { order, lists, arrow: arrows.at(0), aims, model: opts.model, rules: rules ?? withFloor(uncapped(opts), c.hasteFloor) }
 }
 
 /**
@@ -493,7 +518,7 @@ function aimProblem(opts: BisOptions, { order, lists, arrows }: Candidates, rule
 export function mostPossible(opts: BisOptions, stats: readonly AimStat[]): Partial<Record<AimStat, number>> {
   const aims = stats.map((stat) => ({ stat, target: 1, beside: opts.aims?.beside?.[stat] ?? 0, weight: 1 }))
   const c = candidatesOf(opts)
-  const most = mostOfEach({ order: c.order, lists: c.lists, arrow: c.arrows.at(0), aims, model: opts.model, rules: capRules(opts) ?? uncapped(opts) })
+  const most = mostOfEach({ order: c.order, lists: c.lists, arrow: c.arrows.at(0), aims, model: opts.model, rules: withFloor(capRules(opts) ?? uncapped(opts), c.hasteFloor) })
   return Object.fromEntries(stats.map((s, i) => [s, most[i]]))
 }
 
@@ -513,8 +538,9 @@ interface Chosen {
 }
 
 function choose(opts: BisOptions, c: Candidates): Chosen {
-  const rules = capRules(opts)
-  const tier = chooseLoadout(c.order, c.lists, c.arrows.at(0), { rules, perPercent: hastePerPercent(opts) })
+  const board = capRules(opts)
+  const rules = board === undefined ? undefined : withFloor(board, c.hasteFloor)
+  const tier = chooseLoadout(c.order, c.lists, c.arrows.at(0), { rules, perPercent: hastePerPercent(opts), floor: c.hasteFloor })
   const problem = aimProblem(opts, c, rules)
   if (problem !== undefined) {
     const aimed = aimLoadout(problem, tier.choice)
@@ -523,6 +549,18 @@ function choose(opts: BisOptions, c: Candidates): Chosen {
   // The damage-first weight ranks; it is no part of what the loadout is worth.
   const ranked = c.lists.reduce((sum, list, i) => sum + (tier.choice[i] >= 0 ? list[tier.choice[i]].prio : 0), 0)
   return { choice: tier.choice, worth: tier.total - ranked * DAMAGE_FIRST, surplus: tier.surplus, rules }
+}
+
+/** The one cell holding the kept haste, when another item there outscores it but for its haste: its card says so. */
+function markKeptForHaste(byCell: Map<PlanSlotId, BisCell>, floor: number, opts: BisOptions): void {
+  if (floor <= 0) return
+  const cap = itemHasteCap(opts)
+  const holders = [...byCell.values()].filter((c) => c.pick !== undefined && underCap(c.pick.row.stats.HASTE ?? 0, cap) >= floor)
+  const [cell] = holders
+  if (holders.length !== 1 || cell.pick === undefined) return
+  const fromHaste = cellScore(cell.pick.row, cell.cell, cell, opts).terms.reduce((sum, t) => sum + (t.chip === 'HASTE' ? t.points : 0), 0)
+  const rival = cell.runnersUp.find((r) => (r.damageFirst ?? 0) === (cell.pick?.damageFirst ?? 0))
+  if (rival !== undefined && rival.score > cell.pick.score - fromHaste + 1e-6) cell.keptForHaste = underCap(cell.pick.row.stats.HASTE ?? 0, cap)
 }
 
 /**
@@ -550,6 +588,7 @@ export function buildBisSheet(opts: BisOptions): BisSheet {
     byCell.set(cell, read)
   })
   if (totals.HASTE !== undefined) totals.HASTE = underCap(totals.HASTE, itemHasteCap(opts))
+  markKeptForHaste(byCell, candidates.hasteFloor, opts)
   const secondary = byCell.get('SECONDARY')
   if (secondary !== undefined && gearHandedness(byCell.get('PRIMARY')?.pick?.row.skill) === '2h') secondary.closedByTwoHander = true
   const cellsOut = PLAN_SLOTS.map((cell) => byCell.get(cell) ?? { cell, runnersUp: [], otherHaste: 0 })

@@ -301,6 +301,12 @@ where one exists.
       about 2% of it. It never scores below the tier sheet's own loadout, which is a start.
     - Cost over the tier sheet about 50 to 120 ms. "Most possible" (`mostPossible`) is worked out 300 ms after things
       go quiet and kept until the items, board or buffs change (`useMostPossible`).
+  - ONE HASTE ITEM KEPT (owner, 2026-12-12: "yes always at least 1 haste item"; `bisSheet.hasteFloor`, tests
+    `tests/bisHasteKept.test.mts`): floor = 0.75 x the best `Scored.haste` (already under the item haste cap) when
+    Haste is not Off and a picked class is not a pure caster (`roleWeights.isPureCaster`: ENC, MAG, NEC, WIZ). The
+    exact search forces only items at the floor (`HasteRate.floor`; exact among those loadouts, plain answer when
+    none can), every search offers each cell's first 3 such items (`bisLoadout.hasteHolders`), and the caps pass and
+    the targets' swaps never give it up (`bisCaps.keepsHaste`, `CapRules.hasteFloor`). `BisCell.keptForHaste` words the card.
 - **Melee model: the wiki's Dual Wield calculator** (owner, 2026-12-12: "fix our calculation with
   the real facts ... based on what the wiki says"; branch `melee-wiki-model-1212`;
   `shared/planner/meleeModel.ts`, tests `tests/meleeModel.test.mts`). Sources: eqlwiki "Skill Dual

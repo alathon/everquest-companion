@@ -151,6 +151,11 @@ function CardBody({ cell, props, pickWorn }: { cell: BisCell; props: BisCellsPro
       <Tags cell={cell} owned={props.owned} collected={props.collected} worn={pickWorn} obtainNote={props.obtainNote} />
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>{reasonsText(cell, pick)}</Typography>
       {note !== undefined && <Typography variant="caption" sx={{ color: 'text.disabled' }}>{note}</Typography>}
+      {cell.keptForHaste !== undefined && (
+        <Typography variant="caption" sx={{ color: 'info.main' }} data-testid="bis-kept-for-haste" title="While Haste is in a tier the sheet always keeps one good haste item: at least three quarters of the best haste that can count.">
+          {`Kept for its haste: ${String(Math.round(cell.keptForHaste))}%`}
+        </Typography>
+      )}
       {cell.arrowForBow === true && (
         <Typography variant="caption" sx={{ color: 'info.main' }} data-testid="bis-arrow-for-bow">
           {arrowText(pick.row)}

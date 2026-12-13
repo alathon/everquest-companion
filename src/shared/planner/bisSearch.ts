@@ -67,6 +67,11 @@ export interface SearchResult {
 /** Points one haste percent is worth on the board (lane weight / unit); 0 when HASTE is Off. */
 export interface HasteRate {
   perPercent: number
+  /**
+   * The haste the loadout must hold in one item, when it can (`bisSheet.hasteFloor`; owner, 2026-12-12:
+   * *"yes always at least 1 haste item"*). Absent or 0: none.
+   */
+  floor?: number
 }
 
 /** A candidate with its index in the cell's own list, so a variant can filter without losing it. */
@@ -222,10 +227,11 @@ function holds(cells: readonly SearchCell[], lists: readonly (readonly Option[])
 const VARIANTS: readonly (readonly [boolean, boolean])[] = [[false, false], [false, true], [true, false], [true, true]]
 
 function hasteChoices(lists: readonly (readonly Option[])[], rate: HasteRate): (Forced | null)[] {
-  const out: (Forced | null)[] = [null]
-  if (rate.perPercent <= 0) return out
+  const floor = rate.floor ?? 0
+  const out: (Forced | null)[] = floor > 0 ? [] : [null]
+  if (rate.perPercent <= 0 && floor <= 0) return out
   lists.forEach((list, cell) => {
-    for (const option of list) if (option.cand.haste > 0) out.push({ cell, option })
+    for (const option of list) if (option.cand.haste > 0 && option.cand.haste >= floor) out.push({ cell, option })
   })
   return out
 }
@@ -245,9 +251,20 @@ function solve(lists: readonly (readonly Option[])[], forced: Forced | null, rat
   return { choice, total: total + value }
 }
 
-/** The best loadout over the cells: exact, see the file header. */
+/**
+ * The best loadout over the cells: exact, see the file header. With a haste `floor` the forced item must
+ * reach it, so the best of those loadouts wins; when none can, the plain answer stands.
+ */
 export function searchLoadout(cells: readonly SearchCell[], rate: HasteRate): SearchResult {
-  let best: SearchResult = { choice: cells.map(() => -1), total: 0, bow: false }
+  if ((rate.floor ?? 0) > 0) {
+    const held = bestOver(cells, rate, { choice: cells.map(() => -1), total: Number.NEGATIVE_INFINITY, bow: false })
+    if (held.total > Number.NEGATIVE_INFINITY) return held
+  }
+  return bestOver(cells, { perPercent: rate.perPercent }, { choice: cells.map(() => -1), total: 0, bow: false })
+}
+
+function bestOver(cells: readonly SearchCell[], rate: HasteRate, start: SearchResult): SearchResult {
+  let best = start
   for (const [twoHand, bow] of VARIANTS) {
     const lists = variant(cells, twoHand, bow)
     if ((twoHand && !holds(cells, lists, (c) => c.isPrimary)) || (bow && !holds(cells, lists, (c) => c.isRange === true))) continue

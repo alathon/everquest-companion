@@ -21,8 +21,8 @@
 // PURE, relative value imports (the shared/planner house rule) so the node test runner loads it.
 
 import { addGear, aimPoints, aimPrice, aimTotal, aimValue, type Aim, type AimRest } from './aimStats'
-import { legal, type CapCell, type CapRules } from './bisCaps'
-import { SEARCH_WIDTH, exactLoadout, solveWithCaps, type Scored } from './bisLoadout'
+import { holdsHaste, keepsHaste, legal, type CapCell, type CapRules } from './bisCaps'
+import { SEARCH_WIDTH, exactLoadout, hasteHolders, solveWithCaps, type Scored } from './bisLoadout'
 import type { TierModel } from './tierWeights'
 import type { PlanSlotId } from './types'
 
@@ -126,7 +126,7 @@ function swapOne(p: Prepared, at: Loadout, i: number, from: Iterable<number>): b
   let best = before
   for (const j of from) {
     const v = valueWith(p, gear, vecAt(p, i, j), NOTHING) + prio + prioOf(p, i, j)
-    if (v <= at.value + EPS || !legal(p.cells, at.choice, i, j)) continue
+    if (v <= at.value + EPS || !legal(p.cells, at.choice, i, j) || !keepsHaste(p.cells, at.choice, [i, j], p.rules.hasteFloor)) continue
     at.value = v
     best = j
   }
@@ -179,7 +179,11 @@ function pairLegal(p: Prepared, choice: readonly number[], [i, a]: readonly [num
   trial[k] = -1
   if (!legal(p.cells, trial, i, a)) return false
   trial[i] = a
-  return legal(p.cells, trial, k, b)
+  if (!legal(p.cells, trial, k, b)) return false
+  // The haste the loadout holds stays held (`bisSheet.hasteFloor`).
+  const floor = p.rules.hasteFloor ?? 0
+  trial[k] = b
+  return floor <= 0 || holdsHaste(p.cells, trial, floor) || !holdsHaste(p.cells, choice, floor)
 }
 
 /** The best swap of cells `i` and `k` together, from their pools; true when it helped. */
@@ -229,7 +233,8 @@ function exactAt(p: Prepared, prices: readonly number[]): number[] {
   const ammo = p.order.indexOf('AMMO')
   const arrowAt = p.arrow === undefined ? -1 : p.lists[ammo].indexOf(p.arrow)
   const index = p.lists.map((_, i) => {
-    const top = topAt(p, i, prices, SEARCH_WIDTH)
+    const held = hasteHolders(p.lists[i], p.rules.hasteFloor ?? 0).map((s) => p.lists[i].indexOf(s))
+    const top = [...new Set([...topAt(p, i, prices, SEARCH_WIDTH), ...held])]
     for (const j of top) p.pools[i].add(j)
     return i === ammo && arrowAt >= 0 && !top.includes(arrowAt) ? [...top, arrowAt] : top
   })
@@ -237,7 +242,7 @@ function exactAt(p: Prepared, prices: readonly number[]): number[] {
   const points = prices.map((x, d) => (d === p.haste ? 0 : x))
   const lists = index.map((list, i) => list.map((j) => ({ ...p.lists[i][j], base: priced(p.vecs[i][j], points) + prioOf(p, i, j) })))
   const arrow = arrowAt < 0 ? undefined : lists[ammo][index[ammo].indexOf(arrowAt)]
-  return exactLoadout(p.order, lists, arrow, p.haste < 0 ? 0 : prices[p.haste]).choice.map((j, i) => (j < 0 ? -1 : index[i][j]))
+  return exactLoadout(p.order, lists, arrow, { perPercent: p.haste < 0 ? 0 : prices[p.haste], floor: p.rules.hasteFloor }).choice.map((j, i) => (j < 0 ? -1 : index[i][j]))
 }
 
 /** How much heavier a short stat weighs while the search leans on it: a little, then a lot. */

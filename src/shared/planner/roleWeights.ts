@@ -135,6 +135,12 @@ export const CLASS_FACTS: Readonly<Record<ClassAbbr, ClassFacts>> = {
   SHM: WIS_CASTER
 }
 
+/**
+ * A pure caster: an INT caster with no disciplines (ENC, MAG, NEC, WIZ). Owner, 2026-12-12: *"well a cleric may
+ * stil do dps / wiz enc nec / i think those are the pure casters right"*.
+ */
+export const isPureCaster = (abbr: ClassAbbr): boolean => CLASS_FACTS[abbr].manaStat === 'INT' && !CLASS_FACTS[abbr].endurance
+
 /** The union of what is live across a picked trio — or EVERYTHING when nothing is picked (law 1). */
 interface LiveGate {
   manaStats: ReadonlySet<ManaStat>

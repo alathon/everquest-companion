@@ -7,7 +7,7 @@
 
 import type { GearRow } from './gear'
 import { capsBind, cappedValue, improveUnderCaps, pastCapPoints, sumLoadout, type CapCell, type CapRules } from './bisCaps'
-import { searchLoadout, type SearchCandidate, type SearchCell } from './bisSearch'
+import { searchLoadout, type HasteRate, type SearchCandidate, type SearchCell } from './bisSearch'
 import { PLAN_SLOTS, isAnyCell, type PlanSlotId } from './types'
 import type { TierTerm } from './tierWeights'
 
@@ -42,7 +42,26 @@ export function searchOrder(): PlanSlotId[] {
  * best one-hander's ratio left the one-hander variant no main hand, and a two-hander won PRIMARY
  * against a pair that out-scored it (found 2026-12-12 replaying the owner's board).
  */
-function searchIndices(cell: PlanSlotId, list: readonly Scored[]): number[] {
+function searchIndices(cell: PlanSlotId, list: readonly Scored[], floor = 0): number[] {
+  const top = topKinds(cell, list)
+  return floor <= 0 ? top : [...new Set([...top, ...hasteHolders(list, floor).map((s) => list.indexOf(s))])]
+}
+
+/** How many of a cell's items that reach the haste floor the searches always offer: the best of them first. */
+const HASTE_WIDTH = 3
+
+/** The first items in a list with at least `floor` haste: the ones the haste rule may keep. */
+export function hasteHolders<T extends { haste: number }>(list: readonly T[], floor: number): T[] {
+  if (floor <= 0) return []
+  const out: T[] = []
+  for (const s of list) {
+    if (s.haste >= floor && s.haste > 0) out.push(s)
+    if (out.length === HASTE_WIDTH) break
+  }
+  return out
+}
+
+function topKinds(cell: PlanSlotId, list: readonly Scored[]): number[] {
   const split = cell === 'PRIMARY' ? (s: Scored) => s.twoHand : cell === 'RANGE' ? (s: Scored) => s.bow === true : undefined
   if (split === undefined) return list.slice(0, SEARCH_WIDTH).map((_, i) => i)
   const kinds = [0, 0]
@@ -58,11 +77,11 @@ function searchIndices(cell: PlanSlotId, list: readonly Scored[]): number[] {
 }
 
 /**
- * The exact search (haste worth `perPercent` a point) over the top `SEARCH_WIDTH` per cell (AMMO offered `arrow` for a bow), as indices into
+ * The exact search (haste worth `rate.perPercent` a point, one item holding `rate.floor`) over the top `SEARCH_WIDTH` per cell (AMMO offered `arrow` for a bow), as indices into
  * each cell's full list, the arrow's index read back onto AMMO's list when the bow variant won. No caps.
  */
-export function exactLoadout(order: readonly PlanSlotId[], lists: readonly Scored[][], arrow: Scored | undefined, perPercent: number): { choice: number[]; total: number } {
-  const pools = order.map((cell, i) => searchIndices(cell, lists[i]))
+export function exactLoadout(order: readonly PlanSlotId[], lists: readonly Scored[][], arrow: Scored | undefined, rate: HasteRate): { choice: number[]; total: number } {
+  const pools = order.map((cell, i) => searchIndices(cell, lists[i], rate.floor))
   const cells: SearchCell[] = order.map((cell, i) => ({
     candidates: pools[i].map((j) => lists[i][j]),
     isPrimary: cell === 'PRIMARY',
@@ -70,7 +89,7 @@ export function exactLoadout(order: readonly PlanSlotId[], lists: readonly Score
     isRange: cell === 'RANGE',
     ...(cell === 'AMMO' && arrow !== undefined ? { arrow } : {})
   }))
-  const exact = searchLoadout(cells, { perPercent })
+  const exact = searchLoadout(cells, rate)
   const ammo = order.indexOf('AMMO')
   const start = exact.choice.map((idx, i) => (exact.bow && i === ammo && idx >= 0 && arrow !== undefined ? lists[i].indexOf(arrow) : idx >= 0 ? pools[i][idx] : idx))
   const total = exact.total + withArrow(start, lists, arrow, [order.indexOf('RANGE'), ammo])
@@ -97,9 +116,8 @@ function atSurplusPrices(lists: readonly Scored[][], choice: readonly number[], 
 }
 
 /** What the board pays: its caps and their rates (undefined: nothing counts), and one haste percent. */
-export interface BoardPrices {
+export interface BoardPrices extends HasteRate {
   rules: CapRules | undefined
-  perPercent: number
 }
 
 /**
@@ -107,8 +125,8 @@ export interface BoardPrices {
  * binds, the exact search runs a second time at the past-the-cap prices and the better of the two
  * ends wins; `surplus` is that order, for the runners-up.
  */
-export function chooseLoadout(order: readonly PlanSlotId[], lists: readonly Scored[][], arrow: Scored | undefined, { rules, perPercent }: BoardPrices): { choice: number[]; total: number; surplus?: Scored[][] } {
-  const exact = exactLoadout(order, lists, arrow, perPercent)
+export function chooseLoadout(order: readonly PlanSlotId[], lists: readonly Scored[][], arrow: Scored | undefined, { rules, ...rate }: BoardPrices): { choice: number[]; total: number; surplus?: Scored[][] } {
+  const exact = exactLoadout(order, lists, arrow, rate)
   if (rules === undefined) return exact
   const priced = atSurplusPrices(lists, exact.choice, rules)
   if (priced === undefined) return solveWithCaps(lists, exact.choice, { rules, arrow })
@@ -116,7 +134,7 @@ export function chooseLoadout(order: readonly PlanSlotId[], lists: readonly Scor
   const back = (s: Scored): Scored => twin.get(s) ?? s
   const surplus = priced.lists.map((list) => list.map(back))
   const arrowTwin = arrow === undefined ? undefined : priced.lists[order.indexOf('AMMO')].find((s) => back(s) === arrow)
-  const again = exactLoadout(order, priced.lists, arrowTwin, perPercent).choice.map((idx, i) => (idx < 0 ? -1 : lists[i].indexOf(surplus[i][idx])))
+  const again = exactLoadout(order, priced.lists, arrowTwin, rate).choice.map((idx, i) => (idx < 0 ? -1 : lists[i].indexOf(surplus[i][idx])))
   const ends = [exact.choice, again].map((start) => solveWithCaps(lists, start, { rules, arrow, surplus }))
   return { ...(ends[1].total > ends[0].total + 1e-6 ? ends[1] : ends[0]), surplus }
 }
@@ -133,7 +151,7 @@ function withArrow(choice: number[], lists: readonly Scored[][], arrow: Scored |
 function capPool(list: readonly Scored[], rules: CapRules): Scored[] {
   const uncapped = (s: Scored): number => s.terms.filter((t) => !rules.caps.has(t.chip)).reduce((sum, t) => sum + t.points, 0)
   const extra = [...list].sort((a, b) => uncapped(b) - uncapped(a)).slice(0, SEARCH_WIDTH)
-  return [...new Set([...list.slice(0, CAP_WIDTH), ...extra])]
+  return [...new Set([...list.slice(0, CAP_WIDTH), ...extra, ...hasteHolders(list, rules.hasteFloor ?? 0)])]
 }
 
 /** What the caps pass reads: the caps, the bow's arrow, and each list at the past-the-cap prices when a cap binds. */

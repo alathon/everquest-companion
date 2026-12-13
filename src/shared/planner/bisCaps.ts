@@ -65,6 +65,8 @@ export interface CapRules {
   hastePerPercent: number
   /** the cap on haste, if any */
   hasteCap?: number
+  /** the haste one item must keep (`bisSheet.hasteFloor`): a loadout that holds it never gives it up */
+  hasteFloor?: number
 }
 
 /** A loadout added up: uncapped points, capped chips' and folded attributes' totals, the best haste and the penalties. */
@@ -208,6 +210,17 @@ function bowRuleHolds(cells: readonly CapCell[], choice: readonly number[], i: n
   return true
 }
 
+/** Does some cell but `skip` hold an item with at least `floor` haste? */
+export function holdsHaste(cells: readonly CapCell[], choice: readonly number[], floor: number, skip: readonly number[] = []): boolean {
+  return choice.some((j, i) => j >= 0 && !skip.includes(i) && cells[i].list[j].haste >= floor)
+}
+
+/** Would `j` in cell `i` keep the haste the loadout must hold, if it holds it now? */
+export function keepsHaste(cells: readonly CapCell[], choice: readonly number[], [i, j]: readonly [number, number], floor: number | undefined): boolean {
+  if (floor === undefined || floor <= 0 || (j >= 0 && cells[i].list[j].haste >= floor)) return true
+  return holdsHaste(cells, choice, floor, [i]) || !holdsHaste(cells, choice, floor)
+}
+
 /** Would putting candidate `j` (or nothing, -1) in cell `i` keep the loadout legal? */
 export function legal(cells: readonly CapCell[], choice: readonly number[], i: number, j: number): boolean {
   if (j < 0) return true
@@ -230,7 +243,7 @@ function bestInCell(state: { cells: readonly CapCell[]; choice: number[]; rules:
   const { cells, choice, rules, keeps } = state
   let best = value
   for (let j = -1; j < cells[i].list.length; j++) {
-    if (j === choice[i] || !legal(cells, choice, i, j)) continue
+    if (j === choice[i] || !legal(cells, choice, i, j) || !keepsHaste(cells, choice, [i, j], rules.hasteFloor)) continue
     const before = choice[i]
     choice[i] = j
     const v = keeps?.(choice) === false ? best : cappedValue(cells, choice, rules)

@@ -116,7 +116,7 @@ export function chipHint(chip: TierChip, conv: Conversions, level: number, offHa
   if (chip === 'DEX') return 'Bow damage (archery uses DEX in place of STR), proc rate, ranger archery crits.'
   if (chip === 'AGI') return 'Avoidance up to 200; below 75 it costs AC.'
   if (chip === 'RESISTS') return 'The average of fire, cold, magic, disease and poison. About 6 points is 1% resist.'
-  if (chip === 'HASTE') return 'Haste does not stack: only your highest worn haste counts. A slot is credited only for haste above what your other slots already give.'
+  if (chip === 'HASTE') return 'Haste does not stack: only your highest worn haste counts. A slot is credited only for haste above what your other slots already give. While Haste is in a tier the sheet always keeps one good haste item, at least three quarters of the best haste that can count, unless every class picked is a pure caster (ENC, MAG, NEC, WIZ); in Unassigned it keeps none.'
   return weaponHint(chip, level, offHand)
 }
 

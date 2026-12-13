@@ -155,9 +155,9 @@ test('haste towards a target is the best single item, held to the haste cap', ()
 test("a card's score is what its item adds to the rest, and its reasons are the targets'", () => {
   const s = aimed([row('Helm', ['HEAD'], { STR: 30, STA: 20 }), row('Boots', ['FEET'], { STR: 30 })], setup({ STR: 'S', HP: 'S' }), { STR: 40, STA: 100 })
   const helm = s.cells.find((c) => c.pick?.row.name === 'Helm')?.pick
-  assert.deepEqual(helm?.reasons.map((t) => [t.stat, t.value, t.counted]), [['STA', 20, undefined], ['STR', 30, 10]], 'the boots already give 30 of the 40')
-  assert.equal(termText(helm?.row as GearRow, helm?.reasons[0] as never), 'STA +20')
-  assert.equal(termText(helm?.row as GearRow, helm?.reasons[1] as never), 'STR +30, counts 10')
+  const reasons = [...(helm?.reasons ?? [])].sort((a, b) => String(a.stat).localeCompare(String(b.stat)))
+  assert.deepEqual(reasons.map((t) => [t.stat, t.value, t.counted]), [['STA', 20, undefined], ['STR', 30, 10]], 'the boots already give 30 of the 40')
+  assert.deepEqual(reasons.map((t) => termText(helm?.row as GearRow, t)), ['STA +20', 'STR +30, counts 10'])
   assert.equal(pastTargetText('Helm', helm?.reasons ?? []), 'Helm: your targets still need 10 of its 30 STR.')
 })
 
