@@ -56,7 +56,7 @@ function Row({ s, onPick }: { s: VoidlingSpot; onPick: (zone: string) => void })
         {short === undefined ? (
           s.zone
         ) : (
-          <Link component="button" underline="hover" onClick={() => onPick(short)} title="Open this zone's map">
+          <Link component="button" underline="hover" onClick={() => onPick(short)} title="Open this zone's map" sx={{ textAlign: 'left' }}>
             {s.zone}
           </Link>
         )}
