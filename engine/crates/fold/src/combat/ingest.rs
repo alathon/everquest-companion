@@ -37,6 +37,7 @@ use crate::combat::spellfacts::is_pet_summon_spell;
 use crate::combat::state::EngineState;
 use crate::combat::swing;
 use crate::event::{Event, Key, Kind};
+use crate::modules::combo::evidence::who_classes;
 use eqlog::names::{id_key, id_key_ref};
 use std::borrow::Cow;
 
@@ -58,6 +59,11 @@ pub fn ingest_event(st: &mut EngineState, ev: &Event) {
     // other three are display timers, this one mutates the fold, and a fold that advanced because
     // the UI polled would make a replay disagree with the live tail.
     sweep_coat_class(st, ev);
+    // A self `/who` row is the one statement of the loadout: the special-attack lanes hold to it
+    // (`SpecialAttacks`). Not a meter line and consumed by no family, so it falls through below.
+    if ev.kind_of() == Kind::SelfWho {
+        st.specials.note_loadout(&who_classes(ev));
+    }
     // Close a fight that has ended, on the log's own clock, BEFORE this line is booked anywhere. On
     // every line and not only on damage: a replay has no meter read to close it, so a miss, a
     // resist or a heal that opened the next pull was booked in the fight that had ended, and the
