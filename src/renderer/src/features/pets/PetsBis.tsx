@@ -78,8 +78,8 @@ function PetCompare({ item, slot, worn, label, at }: { item: PetSheetItem; slot:
   const haste = hasteWords(item, mode)
   return (
     <Stack spacing={0.5} sx={{ p: 0.5, minWidth: 260, maxWidth: 380 }} data-testid="bis-compare">
-      <CompareLine label={`${label}:`} name={item.cand.row.name} score={item.score} />
       <WornLines worn={worn} same={same} known={gear !== null} />
+      <CompareLine label={`${label}:`} name={item.cand.row.name} score={item.score} />
       {!same && pairs.length > 0 && <CompareTable rows={pairs} head={label} against="On pet" />}
       {haste !== undefined && <Typography variant="caption" sx={{ color: 'text.secondary' }}>{haste}</Typography>}
       {item.owned && <Typography variant="caption" sx={{ color: 'success.main' }}>{`You have one: ${item.cand.where}`}</Typography>}

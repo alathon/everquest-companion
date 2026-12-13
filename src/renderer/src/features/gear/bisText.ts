@@ -327,6 +327,12 @@ export interface TotalsRow {
   capDefault?: number
   /** the worn total has reached the target */
   wornReached: boolean
+  /** best less worn, signed; `=` for none */
+  diff: string
+  /** who holds more; 'same' too when both are at the cap, where more is worth little */
+  ahead: 'best' | 'worn' | 'same'
+  /** how full the cap is with the best gear (and, on an attribute, all that is not gear), 0 to 1; absent with no cap */
+  fill?: number
 }
 
 function totalText(chip: TierChip, v: number | undefined): string {
@@ -337,6 +343,15 @@ function totalText(chip: TierChip, v: number | undefined): string {
 
 /** An attribute's cap as a rule for the whole character; the worn caps (End regen) are the gear's alone. */
 const ruleOf = (chip: TierChip, cap: number | undefined, over: number): StatCap | undefined => (cap === undefined || !isAttribute(chip) ? undefined : { value: cap, over })
+
+/** The change from worn to best. */
+function changeOf(chip: TierChip, best: number, worn: number, bothFull: boolean): Pick<TotalsRow, 'diff' | 'ahead'> {
+  const diff = chipDiffText(chip, best, worn)
+  return { diff, ahead: bothFull || diff === '=' ? 'same' : best > worn ? 'best' : 'worn' }
+}
+
+/** How full a cap is. */
+const fillOf = (total: number, cap: number | undefined): Pick<TotalsRow, 'fill'> => (cap === undefined || cap <= 0 ? {} : { fill: Math.min(1, total / cap) })
 
 /** A row's two buff columns: what is not gear, and the gear plus that. */
 function withBuffsOf(chip: TierChip, best: number | undefined, { n, why }: { n: number; why?: string }, rule: StatCap | undefined): Pick<TotalsRow, 'outside' | 'outsideN' | 'outsideWhy' | 'withBuffs' | 'withBuffsWhy'> {
@@ -415,7 +430,9 @@ export function totalsRows(
       capped,
       ...(setup.caps[chip] === undefined ? {} : { capValue: setup.caps[chip] }),
       ...(defaults[chip] === undefined ? {} : { capDefault: defaults[chip] }),
-      wornReached: reaches(worn[chip])
+      wornReached: reaches(worn[chip]),
+      ...changeOf(chip, best[chip] ?? 0, worn[chip] ?? 0, capped && reaches(worn[chip])),
+      ...fillOf((best[chip] ?? 0) + (isAttribute(chip) ? n : 0), cap)
     }
   })
 }
