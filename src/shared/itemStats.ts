@@ -540,8 +540,9 @@ export const RAID_ITEM_TIER_TEXT = 'needs a Void Fragment of the Beyond (Kunark 
  *  2026-12-08). Owner, 2026-12-12: "to get +11 you need to have it at 512/1024 in a +10. You can do that many
  *  ways but generally you just use 1 void touched potential. Then you use the new potential (red one) that's
  *  dropping 2 times max per week in kunark raids" ("shorten and update this"). A few words on the line, the
- *  whole route on hover (`PLUS11_HOW_TO_FULL`). */
-export const PLUS11_HOW_TO = 'To +11: +10 at 512/1024, then a Void Fragment of the Beyond'
+ *  whole route on hover (`PLUS11_HOW_TO_FULL`). Then, as a flow: "+10 -> Void Mote -> 512/1024 -> other mote name
+ *  -> +11". */
+export const PLUS11_HOW_TO = '+10 → Void-Touched Potential → 512/1024 → Void Fragment of the Beyond → +11'
 
 export const PLUS11_HOW_TO_FULL =
   'To reach +11: get the item to 512/1024 at +10 (usually one Void-Touched Potential), then use a Void Fragment of the Beyond (the red potential, at most 2 a week from Kunark raids).'
