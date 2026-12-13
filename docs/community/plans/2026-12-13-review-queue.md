@@ -30,6 +30,14 @@ The "You + pet" adding was a deliberate choice (BRANCH_NOTES, `requirements/mete
 0.2-2.3% of EQLogParser because B and C partly cancel. Option: show several columns side by side
 (own-clock DPS, raid-time DPS, rolling 6 s DPS) instead of picking one.
 
+Recommendation (2026-12-13, owner asked "give them the ABC option themselves and name them or just
+pick one?"): one default plus one named switch, not three toggles.
+- Default "Your active time": today's meter plus B (gaps over 6 s with no action of yours do not
+  count), which is the owner's stated intent.
+- Preferences switch "Match EQLogParser": adds C and EQLogParser's per-mob spans, for players
+  comparing with it; the meter header names the mode so screenshots are unambiguous.
+- "You + pet": combined damage / combined clock in both modes (A), no option.
+
 ## 2. Resist labels: faster and clearer? (answer: yes / no per letter)
 
 There is no "N failed casts" threshold: a Bayesian fit runs from cast 1 (`resistFit.ts`,
