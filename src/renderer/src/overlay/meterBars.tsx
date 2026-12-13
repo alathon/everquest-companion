@@ -22,7 +22,7 @@ import { formatMeterRate, formatNum as fmt, formatRate } from '../lib/formatRate
 import { type FlatSkill, type SkillRow } from '../features/combat/dashboardData'
 import { groupedPanel, laneDps, meterPanel, type MeterPanel, type OwnRow, type PetRow } from '../features/combat/petRows'
 import { useDpsMode, usePetLayout, usePetPack } from '../features/combat/useCombatPrefs'
-import { DPS_MODE_TAG, dpsClock } from '../../../shared/meterDpsMode'
+import { DPS_ROWS_TAG, dpsClock } from '../../../shared/meterDpsMode'
 import { isPetPackId } from '../../../shared/combatPetGroups'
 import { PetGroupBars } from './petGroupBars'
 import { useOverlayModule } from './useOverlayModule'
@@ -238,7 +238,7 @@ function SkillLine({ s, activeSec }: { s: SkillRow; activeSec: number }): JSX.El
           <span style={{ marginLeft: 6, color: 'rgba(255,255,255,0.62)', fontWeight: 400 }}>{skillStat(s)}</span>
         </>
       }
-      right={`${formatMeterRate({ dps: s.dps ?? laneDps(s.total, activeSec), activeDps: s.activeDps })} · ${fmt(s.total)}`}
+      right={`${formatRate(s.dps ?? laneDps(s.total, activeSec))} · ${fmt(s.total)}`}
     />
   )
 }
@@ -427,7 +427,7 @@ export function MeterBars({
       ),
     [entities, petLayout, drill, pack, activeSec, dpsMode, fightSec]
   )
-  const tag = DPS_MODE_TAG[dpsMode]
+  const tag = DPS_ROWS_TAG[dpsMode]
   const dur = fmtDur(seg?.durationSec ?? 0)
 
   if (!seg || (panel.level === 1 && panel.sources.length === 0)) return <MeterEmpty live={live} />

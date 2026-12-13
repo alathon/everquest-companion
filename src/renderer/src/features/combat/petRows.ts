@@ -80,7 +80,7 @@ export interface PetRow {
  * is the rate the row prints: a lane's `laneDps`, a pet's own rate.
  */
 export type OwnRow =
-  | { kind: 'skill'; total: number; dps: number; activeDps?: number; pct: number; skill: SkillRow }
+  | { kind: 'skill'; total: number; dps: number; pct: number; skill: SkillRow }
   | { kind: 'pet'; total: number; dps: number; activeDps?: number; pct: number; pet: PetRow }
 
 /** Your own source row. Keyed on `kind`, never on the aggregate's 'you' key — the id is the
@@ -223,17 +223,34 @@ function rowLabel(r: OwnRow): string {
 
 /**
  * ONE LANE AS A ROW, rated by the meter's DPS mode (shared/meterDpsMode.ts). Active (or no clock):
- * `laneDps` over the segment's active seconds, exactly as before, and the skill row is untouched.
- * Fight: the lane's damage over the fight's length, the divisor every row shares, so a drill's lanes
- * add up to its subject's bar. Both: the fight rate, and the active one beside it. Either way the
- * rate is put on the skill row too (`SkillRow.dps`), which is what its bar prints.
+ * `laneDps` over the segment's busy seconds, exactly as before, and the skill row is untouched.
+ * Fight and Both: the lane's damage over the fight's length, the divisor every row shares, so a
+ * drill's lanes add up to its subject's bar; the rate is put on the skill row too (`SkillRow.dps`),
+ * which is what its bar prints.
+ *
+ * BOTH PRINTS ONE FIGURE ON A LANE (2026-12-13 review). A lane has no clock of its own: a second
+ * figure would be the lane over the segment's BUSY seconds (`laneDps`), not the own-clock Active
+ * rate the rows around it print under the word "active". So a lane in Both is its fight figure
+ * only; a pet line in the same drill keeps both, because a pet has its own clock.
  */
 function laneRow(s: SkillRow, activeSec: number, clock: DpsClock | null): OwnRow {
-  const active = laneDps(s.total, activeSec)
-  if (!clock || clock.mode === 'active') return { kind: 'skill', total: s.total, dps: active, pct: 0, skill: s }
+  if (!clock || clock.mode === 'active') return { kind: 'skill', total: s.total, dps: laneDps(s.total, activeSec), pct: 0, skill: s }
   const dps = s.total / Math.max(1, clock.fightSec)
-  const both = clock.mode === 'both' ? { activeDps: active } : {}
-  return { kind: 'skill', total: s.total, dps, ...both, pct: 0, skill: { ...s, dps, ...both } }
+  return { kind: 'skill', total: s.total, dps, pct: 0, skill: { ...s, dps } }
+}
+
+/**
+ * A MOB DRILL'S LANES (`dashboardData.skillsForTarget`) rated by the DPS mode, through the same
+ * `laneRow` the source drill's lanes go through. Active (or no clock) hands the same array back, and
+ * the bars print `laneDps` over the busy seconds as before; Fight and Both put each lane's damage
+ * over the fight's length on the row. The order stands: one divisor keeps total order.
+ */
+export function modeLanes(rows: SkillRow[], activeSec: number, clock: DpsClock | null): SkillRow[] {
+  if (!clock || clock.mode === 'active') return rows
+  return rows.map((s) => {
+    const r = laneRow(s, activeSec, clock)
+    return r.kind === 'skill' ? r.skill : s
+  })
 }
 
 /**

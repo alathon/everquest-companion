@@ -46,8 +46,9 @@ Fight the default, persisted in Preferences > Combat and named on each meter.
   without C's +1 s (the fight's length everywhere else in the app is plain last-minus-first).
 - Active: the owner's own-clock view, today's numbers unchanged (A stays a sum of rates there).
 - Both: the two figures side by side, DPS (fight) and Active DPS, ranked by the fight figure.
-B (dropping quiet gaps) and D are not part of this decision. Built on branch `dps-mode-1213`
-(`requirements/meter-dps-clock.md`, 2026-12-13 row).
+B (dropping quiet gaps) and D are not part of this decision. Built and merged into `main_community`
+(merge 6512bc4f0), not yet seen on screen; review fixes on branch `dps-mode-fixes-1213`
+(`requirements/meter-dps-clock.md`, the two 2026-12-13 rows).
 
 ## 2. Resist labels: faster and clearer? (answer: yes / no per letter)
 

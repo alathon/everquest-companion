@@ -63,7 +63,7 @@ import { DrillCrumb, MeterRows, crumbOf } from '../combat/MeterRows'
 import { meterPanel, panelRate, panelTotals, type MeterPanel } from '../combat/petRows'
 import { scopeModeRate, scopeSources, scopeTotals } from '../combat/meterScope'
 import { useDpsMode, useMeterScope, usePetLayout, usePetPack } from '../combat/useCombatPrefs'
-import { DPS_MODE_TAG, dpsClock, type DpsClock, type DpsMode } from '../../../../shared/meterDpsMode'
+import { DPS_ROWS_TAG, dpsClock, type DpsClock, type DpsMode } from '../../../../shared/meterDpsMode'
 import { useModule } from '../../lib/useModule'
 import { selfMeterLabel, withSelfLabel } from '../combat/selfMeterLabel'
 import { useShowSelfName } from '../combat/useSelfMeterName'
@@ -274,11 +274,12 @@ export function DpsCard({ snap, onOpenCombat }: DpsCardProps): JSX.Element {
             {formatRate(body.view.dps)}
           </Typography>
           <Typography variant="caption" sx={{ color: 'text.secondary', mb: 0.75 }} data-testid="overview-dps-support">
-            {/* total · the headline's own clock · active-time DPS: the secondary stat, never the
+            {/* total · the headline's own clock · busy-time DPS: the secondary stat, never the
                 headline (law 7). */}
-            {/* Which DPS the headline and the rows are (shared/meterDpsMode.ts), first, so a
-                screenshot says. */}
-            <span data-testid="overview-dps-mode">{DPS_MODE_TAG[dpsMode]}</span> · {supportLine(body.view, seg.durationSec)}
+            {/* …then which DPS the ROWS are (meterDpsMode.DPS_ROWS_TAG), last and worded as the
+                rows', because under Group and Everyone the headline above stays the fight-length
+                share in every mode; a screenshot still says which rows it shows. */}
+            {supportLine(body.view, seg.durationSec)} · <span data-testid="overview-dps-mode">{DPS_ROWS_TAG[dpsMode]}</span>
           </Typography>
           {/* The inline per-ability stats a reader expanded are remembered beside the drill they
               sit inside (JOS-116); the provider is how that answer reaches the shared SkillBar
