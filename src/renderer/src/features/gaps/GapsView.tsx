@@ -35,6 +35,7 @@ import { useGapsList } from './useGapsList'
 import { useGapsOverlayFeed } from './useGapsOverlayFeed'
 import CaptureBar from './CaptureBar'
 import { itemRowNames } from '@shared/itemShotKeep'
+import { unbrokenDays } from '@shared/localDay'
 import GroupHeaderControls from './GroupHeaderControls'
 import { SpellFiguresLine } from './SpellFiguresLine'
 
@@ -209,7 +210,7 @@ function ShownLine({
         {hidden > 0 ? `, ${hidden} done hidden` : ''}
         {uncertain > 0 ? `, ${uncertain} uncertain hidden` : ''}
         {held > served ? `, top ${served} listed` : ''}
-        {tail}. Wiki data from {GAPS_DATA_DATE}.
+        {tail}. Wiki data from {unbrokenDays(GAPS_DATA_DATE)}.
       </Typography>
     </Tooltip>
   )

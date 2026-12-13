@@ -28,6 +28,13 @@ const WIDE_ONLY = { display: { xs: 'none', sm: 'block' } }
 
 const HEAD = { color: 'text.secondary' }
 
+/** A cell the quest's page does not state (a start zone, a level): the app's dash (never an en dash, copyNoEmDash), its tooltip says so. */
+const UNKNOWN = (
+  <span title="unknown" aria-label="unknown">
+    -
+  </span>
+)
+
 function HeaderRow({ sort }: { sort: ColumnSortState<QuestSortKey> }): JSX.Element {
   const head = (col: QuestSortKey, label: string): JSX.Element => (
     <SortLabel col={col} state={sort} testid={`quests-sort-${col}`}>
@@ -126,12 +133,12 @@ const Row = memo(function Row({ row, planned, busy, onOpen, onTogglePin, onToggl
             </Typography>
           </Box>
           <Typography component="span" sx={{ ...dim, ...WIDE_ONLY, overflow: 'hidden', textOverflow: 'ellipsis' }}>
-            {q.startZone ?? '?'}
+            {q.startZone ?? UNKNOWN}
             <br />
             {q.giver ?? ''}
           </Typography>
           <Typography component="span" sx={dim} data-testid="quests-row-level">
-            {q.minLevel ?? '?'}
+            {q.minLevel ?? UNKNOWN}
           </Typography>
           <Typography component="span" sx={{ ...dim, ...WIDE_ONLY }}>
             {questClassesLabel(q.classes)}

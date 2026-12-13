@@ -159,6 +159,7 @@ import {
 import { equippedHaste, ownedCellText, ownershipFor, uncountedNote, type GearOwnershipMap } from './gearOwnership'
 import type { OwnershipEntry } from '@shared/planner/ownership'
 import { EVERY_RELEASE } from '@shared/eraView'
+import { localDayOfIso, unbrokenDays } from '@shared/localDay'
 import { useEraView } from '../../lib/useEraFilter'
 import { useDeity } from '../character/useDeity'
 import type { GearRow } from '@shared/planner/gear'
@@ -411,7 +412,7 @@ function CountLine({
       {/* WHEN the data is from, never when the index was built — the corpus's own `scrapedAt`. */}
       {scrapedAt !== null && (
         <Typography variant="caption" sx={{ color: 'text.secondary', whiteSpace: 'nowrap' }}>
-          · wiki data from {scrapedAt.slice(0, 10)}
+          · wiki data from {unbrokenDays(localDayOfIso(scrapedAt))}
         </Typography>
       )}
       {/* THE DUMP'S AGE, SAID ONCE, BY THE THING THAT OWNS IT (JOS-253/268). The Owned column rests

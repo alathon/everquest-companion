@@ -562,7 +562,9 @@ through a version that requires a reread"). A version change alone no longer re-
   run only: a path, a log line, a URL, a code. Two guards: `tests/noMidWordBreaks.test.mts` fails on a new use in
   `src/renderer` (the justified ones are listed with a reason), and `tests/e2e/layoutGuards.mts`
   `expectNoBrokenWords(page, root, label)` asks the drawn page whether any word sits on two lines (monospace and
-  long path-like words skipped). A spec that opens a screen calls it once; a screen with cards or columns that can
+  long path-like words skipped; a date or number pair like `2026-11-28` / `p25-p75` and a capitals label like
+  `TURN-INS` count as one word, hyphens and all; no word cap). A drawn date takes `unbrokenDays` (shared/localDay.ts),
+  a short hyphenated label `whiteSpace: 'nowrap'`. A spec that opens a screen calls it once; a screen with cards or columns that can
   get narrow is also checked at its narrowest width (bis-sheet.e2e.mts forces the 220 px card).
 
 - **Real bugs get fixed, not listed** (owner, 2026-11-21: "if there are real bugs found fix them, why

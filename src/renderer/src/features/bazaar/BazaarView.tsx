@@ -314,7 +314,7 @@ export default function BazaarView({ onOpenLoot }: { onOpenLoot: (item: string) 
   return (
     <Stack spacing={2} sx={{ p: 2 }} data-testid="bazaar-view">
       <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-        What players asked (WTS) and offered (WTB) in trade chat, read from your log
+        What players offered for sale (WTS) and asked to buy (WTB) in trade chat, read from your log
         {sum.days > 0 ? `: ${sum.offers} offers over ${sum.days} days` : ''}. Prices are daily medians; a
         seller repeating an offer in a day counts once.
       </Typography>

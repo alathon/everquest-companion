@@ -10,6 +10,16 @@
  * a DOM Range, and its line boxes (`getClientRects`) must all sit on one line. Any word drawn on two
  * lines is reported with its element's `data-testid` path.
  *
+ * A hyphen is a break point for words, but not inside a token that must read whole: a date or a number
+ * pair (`2026-11-28`, `p25-p75`: every part holds a digit) and a hyphenated label in capitals
+ * (`TURN-INS`, written in capitals or drawn so by `text-transform: uppercase`). Those are judged as one
+ * word too (2026-12-12: "copy of 2026-" / "11-28" and "RESET TURN-" / "INS" passed the guard).
+ *
+ * A word is measured from its first letter or digit to its last, so a break between punctuation marks is not a
+ * broken word (Chromium breaks `("` / `(Tailoring` in What's new; "Tailoring" is whole). Every word under the root
+ * is judged: no cap (a 30,000-word cap left most of What's new unjudged).
+ * `viewportOnly` judges only text drawn inside the window, for a screen too long to judge whole.
+ *
  * Not judged: monospace text (file paths, log lines, the macro text, where `break-all` is the
  * point), and a long path or URL-like word (one containing `/ \ : .` and over 25 characters).
  *
@@ -29,14 +39,18 @@ export interface BrokenWord {
 }
 
 export interface BrokenWordOpts {
-  /** the most words to judge (a huge table); default 30,000 */
+  /** the most words to judge; default every word */
   maxWords?: number
+  /** judge only text whose element is drawn inside the window; default false (the whole root) */
+  viewportOnly?: boolean
   /** vertical slack between two line boxes of one line, px; default 2 */
   slack?: number
 }
 
 /** A word: a run between spaces, hyphens and dashes, slashes, zero-width spaces and soft hyphens (all real break points). */
 const WORD = '[^\\s\\-\\u2010-\\u2014/\\u200b\\u00ad]+'
+/** A hyphenated token (`2026-11-28`, `p25-p75`, `TURN-INS`); the page keeps the ones that must read whole. */
+const JOINED = '[\\p{L}\\p{N}]+(?:[\\-\\u2010\\u2011][\\p{L}\\p{N}]+)+'
 /** Fonts whose text is a path, a log line or code, where breaking anywhere is the point. */
 const MONO = 'monospace|consolas|cascadia mono|courier|menlo'
 
@@ -52,13 +66,29 @@ export function linesOf(tops: readonly number[], slack: number): number {
   return sorted.reduce((n, t, i) => (i > 0 && t - sorted[i - 1] > slack ? n + 1 : n), 1)
 }
 
+/** Does a hyphenated token read as one word: every part a number (a date, `p25-p75`), or a label in capitals. */
+export function mustReadWhole(token: string, drawnInCaps: boolean): boolean {
+  const parts = token.split(/[-‐‑]/)
+  if (parts.length < 2) return false
+  return parts.every((p) => /\d/.test(p)) || parts.every((p) => /^\p{Lu}{2,}$/u.test(p)) || (drawnInCaps && parts.every((p) => /^\p{L}{2,}$/u.test(p)))
+}
+
+interface Candidate {
+  word: string
+  where: string
+  tops: number[]
+  /** a hyphenated token, judged by `mustReadWhole` here */
+  joined: boolean
+  caps: boolean
+}
+
 /**
  * Every word under `root` (all its matches) with its line boxes, when it has more than one. The page only reads
- * (no named helpers: the test loader wraps them in `__name`); the judging is `linesOf`, here.
+ * (no named helpers: the test loader wraps them in `__name`); the judging is `linesOf` and `mustReadWhole`, here.
  */
-function wordBoxes(page: Page, root: string, maxWords: number): Promise<{ judged: number; seen: Seen[] }> {
-  return page.evaluate(
-    ({ root, maxWords, wordRe, monoRe }) => {
+async function wordBoxes(page: Page, root: string, maxWords: number, viewportOnly: boolean): Promise<{ judged: number; seen: Seen[] }> {
+  const { judged, seen } = await page.evaluate(
+    ({ root, maxWords, viewportOnly, wordRe, joinedRe, monoRe }) => {
       const nodes: Text[] = []
       for (const top of Array.from(document.querySelectorAll(root))) {
         const walker = document.createTreeWalker(top, NodeFilter.SHOW_TEXT)
@@ -68,12 +98,28 @@ function wordBoxes(page: Page, root: string, maxWords: number): Promise<{ judged
       const judged = nodes.filter((n) => {
         const el = n.parentElement
         if (el === null || (n.nodeValue ?? '').trim().length < 2 || el.getClientRects().length === 0) return false
+        if (viewportOnly) {
+          const r = el.getBoundingClientRect()
+          if (r.bottom <= 0 || r.right <= 0 || r.top >= window.innerHeight || r.left >= window.innerWidth) return false
+        }
         const s = getComputedStyle(el)
         return s.visibility !== 'hidden' && !mono.test(s.fontFamily.toLowerCase())
       })
       const words = judged
-        .flatMap((n) => Array.from((n.nodeValue ?? '').matchAll(new RegExp(wordRe, 'g'))).map((m) => ({ n, at: m.index ?? 0, word: m[0] })))
-        .filter((w) => (w.word.match(/\p{L}/gu) ?? []).length >= 2 && !(w.word.length > 25 && /[\\:.]/.test(w.word)))
+        .flatMap((n) => {
+          const text = n.nodeValue ?? ''
+          const caps = n.parentElement !== null && getComputedStyle(n.parentElement).textTransform === 'uppercase'
+          // a word is judged from its first letter or digit to its last: a line may break between `"` and `(`
+          // (What's new's `("(Tailoring Supplies)")`), which breaks no word
+          const plain = Array.from(text.matchAll(new RegExp(wordRe, 'g')))
+            .map((m) => {
+              const lead = m[0].length - m[0].replace(/^[^\p{L}\p{N}]+/u, '').length
+              return { n, at: (m.index ?? 0) + lead, word: m[0].slice(lead).replace(/[^\p{L}\p{N}]+$/u, ''), joined: false, caps }
+            })
+            .filter((w) => (w.word.match(/\p{L}/gu) ?? []).length >= 2 && !(w.word.length > 25 && /[\\:.]/.test(w.word)))
+          const joined = Array.from(text.matchAll(new RegExp(joinedRe, 'gu'))).map((m) => ({ n, at: m.index ?? 0, word: m[0], joined: true, caps }))
+          return [...plain, ...joined]
+        })
         .slice(0, maxWords)
       const seen = words
         .map((w) => {
@@ -84,19 +130,21 @@ function wordBoxes(page: Page, root: string, maxWords: number): Promise<{ judged
           const el = w.n.parentElement
           const tagged = el?.closest('[data-testid]') ?? null
           const id = tagged?.getAttribute('data-testid') ?? '(no testid)'
-          return { word: w.word, where: tagged === el ? id : `${id} > ${el?.tagName.toLowerCase() ?? '?'}`, tops }
+          return { word: w.word, where: tagged === el ? id : `${id} > ${el?.tagName.toLowerCase() ?? '?'}`, tops, joined: w.joined, caps: w.caps }
         })
         .filter((w) => w.tops.length > 1)
       return { judged: words.length, seen }
     },
-    { root, maxWords, wordRe: WORD, monoRe: MONO }
+    { root, maxWords, viewportOnly, wordRe: WORD, joinedRe: JOINED, monoRe: MONO }
   )
+  const kept = (seen as Candidate[]).filter((w) => !w.joined || mustReadWhole(w.word, w.caps))
+  return { judged, seen: kept.map((w) => ({ word: w.word, where: w.where, tops: w.tops })) }
 }
 
 /** Every word under `root` (all its matches) drawn on more than one line, and how many words were judged. */
 export async function findBrokenWords(page: Page, root: string, opts: BrokenWordOpts = {}): Promise<{ judged: number; broken: BrokenWord[] }> {
   const slack = opts.slack ?? 2
-  const { judged, seen } = await wordBoxes(page, root, opts.maxWords ?? 30_000)
+  const { judged, seen } = await wordBoxes(page, root, opts.maxWords ?? Number.MAX_SAFE_INTEGER, opts.viewportOnly === true)
   return { judged, broken: seen.map((w) => ({ word: w.word, where: w.where, lines: linesOf(w.tops, slack) })).filter((w) => w.lines > 1) }
 }
 

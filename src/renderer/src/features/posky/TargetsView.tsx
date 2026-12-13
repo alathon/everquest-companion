@@ -246,6 +246,7 @@ function TargetsFirstTimeToggle({
         />
       }
       label="Only quests I have never turned in"
+      sx={{ whiteSpace: 'nowrap' }}
     />
   )
 }
@@ -295,7 +296,7 @@ export function TargetsView({
       : ''
   return (
     <Box data-testid="posky-targets" sx={{ flexGrow: 1, minHeight: 0, overflow: 'auto', pt: 1 }}>
-      <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', mb: 2.5 }}>
+      <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', mb: 2.5 }}>
         <TargetsFirstTimeToggle firstTimeOnly={firstTimeOnly} onFirstTimeOnly={onFirstTimeOnly} />
         <Box sx={{ flexGrow: 1 }} />
         <InventorySource

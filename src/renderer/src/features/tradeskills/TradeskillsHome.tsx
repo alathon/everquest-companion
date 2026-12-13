@@ -30,6 +30,7 @@ import { SKILLS_MODULE, type SkillRow } from '@shared/skills'
 import { tradeskillTiles, type BookIndex, type TradeskillTile } from '@shared/tradeskillBook'
 import type { GuideIndex } from '@shared/tradeskillGuide'
 import { HIDE_TILE_TEXT, SOURCES_LABEL, doorsLine, hideTileTip, homeDoors, sourceParts, splitHidden, tileRecipesText, unseenFace } from '@shared/tradeskillHome'
+import { unbrokenDays } from '@shared/localDay'
 import { levelBar, type LevelBar } from '@shared/tradeskillLevelBar'
 import type { Tradeskill } from '@shared/tradeskills'
 import { LogReadInline } from '../../components/LogReadInline'
@@ -200,7 +201,7 @@ function SourcesLine({ guides }: { guides: GuideIndex }): JSX.Element {
   const parts = sourceParts(scrapedAt, guides.payload.stamps ?? [])
   return (
     <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 1.5 }} data-testid="tradeskills-sources">
-      {SOURCES_LABEL} {parts.join(' · ')}
+      {SOURCES_LABEL} {unbrokenDays(parts.join(' · '))}
     </Typography>
   )
 }

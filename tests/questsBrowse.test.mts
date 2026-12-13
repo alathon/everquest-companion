@@ -8,6 +8,7 @@ import {
   isEpicQuest,
   questClassSet,
   questClassesLabel,
+  questEraFacet,
   questFacets,
   questFiltersActive,
   questLockLabel,
@@ -139,7 +140,6 @@ test('filters: zone, class, my classes, faction, level, flags, steps', () => {
   assert.deepEqual(names(browseQuests(QUESTS, f({ repeatable: true }), ctx)), ['a Bard Song'])
   assert.deepEqual(names(browseQuests(QUESTS, f({ exp: true }), ctx)), ["Zimel's Blades (SoulFire)"])
   assert.deepEqual(names(browseQuests(QUESTS, f({ steps: true }), ctx)), ["Zimel's Blades (SoulFire)"])
-  assert.deepEqual(names(browseQuests(QUESTS, f({ era: '(none)' }), ctx)), ['Bandit Sash'])
 })
 
 test('the Epic chip lists out-of-era epics locked with the day their era opens', () => {
@@ -174,7 +174,8 @@ test('facets count the in-era quests, alphabetical', () => {
   const facets = questFacets(QUESTS, OUT)
   assert.deepEqual(facets.zones.map((z) => [z.value, z.count]), [['North Freeport', 2], ['Qeynos Hills', 1]])
   assert.deepEqual(facets.factions.map((z) => z.value), ['Freeport Militia', 'Priests of Marr'])
-  assert.deepEqual(facets.eras.map((z) => [z.value, z.count]), [['era:classic', 2], ['(none)', 1]])
+  // No era menu: the tab's Era chip is the era control (2026-12-12).
+  assert.equal('eras' in facets, false)
 })
 
 test('stored filters are sanitized; active means more than a search', () => {
@@ -185,6 +186,8 @@ test('stored filters are sanitized; active means more than a search', () => {
   assert.equal(s.epic, false)
   assert.equal(s.zone, '')
   assert.equal(s.steps, true)
+  // An Era menu pick stored by an older build is dropped, so it cannot narrow the list unseen.
+  assert.equal('era' in sanitizeQuestFilters({ era: 'era:classic' }), false)
   assert.equal(questFiltersActive(f({ query: 'x' })), false)
   assert.equal(questFiltersActive(f({ exp: true })), true)
 })
@@ -254,14 +257,7 @@ test('a search whose hits wait for their era says so, the epics one click away',
   assert.equal(browseQuests(qs, { ...EMPTY_QUEST_FILTERS }, { details: {}, pins: [], myClasses: [], outOfEra: () => true }).later, undefined)
 })
 
-test('the era filter names eras the app way, tokens of one era merged', () => {
-  const qs: QuestEntry[] = [
-    { name: 'A', page: 'A', eraTag: 'Paineel' },
-    { name: 'B', page: 'B', eraTag: 'Temple' },
-    { name: 'C', page: 'C', eraTag: 'Classic' }
-  ]
-  const facets = questFacets(qs, () => false)
-  assert.equal(facets.eras.length, 1)
-  assert.deepEqual([facets.eras[0].label, facets.eras[0].count], ['Classic', 3])
-  assert.equal(browseQuests(qs, { ...EMPTY_QUEST_FILTERS, era: facets.eras[0].value }, { details: {}, pins: [], myClasses: [], outOfEra: () => false }).rows.length, 3)
+test("a quest's era banner is named the app way, tokens of one era merged", () => {
+  for (const tag of ['Paineel', 'Temple', 'Classic']) assert.deepEqual(questEraFacet(tag), { value: 'era:classic', label: 'Classic' })
+  assert.equal(questEraFacet(undefined).label, 'No era stated')
 })
