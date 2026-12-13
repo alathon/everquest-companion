@@ -5,7 +5,7 @@
 import { memoLast } from '@shared/gapMemo'
 import type { ItemUpgradeState } from '@shared/itemUpgrade'
 import { petSlotCount } from '@shared/pets/petFacts'
-import { petSheet, type PetSheet } from '@shared/pets/petSheet'
+import { petSheet, petSheetKey, type PetSheet } from '@shared/pets/petSheet'
 import type { GearRow } from '@shared/planner/gear'
 import { useEraView } from '../../lib/useEraFilter'
 import { useEraHidden, useLeftOut } from '../gear/gearData'
@@ -25,5 +25,6 @@ export function usePetSheet(d: PetsData, rows: readonly GearRow[], ask: { state:
   const slots = petSlotCount(d.mine)
   const gate = GATE([eraUnconfirmed, leftOut, eraOnly], () => (row) => leftOut?.(row) !== true && !(eraOnly && eraUnconfirmed(row)))
   const admit = eraOnly || leftOut !== undefined ? gate : ANY_ERA
-  return LAST([rows, state.full, state.fraction, worn, storage, rule, slots, mode, ctx, admit, excluded], () => petSheet({ rows, state, worn, storage, rule, slots, mode, ctx, admit, excluded }))
+  const input = { rows, state, worn, storage, rule, slots, mode, ctx, admit, excluded }
+  return LAST(petSheetKey(input), () => petSheet(input))
 }

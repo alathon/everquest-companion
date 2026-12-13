@@ -10,7 +10,7 @@ import { bisAdmits, isLoreRow } from '../planner/bisSheet'
 import type { GearRow } from '../planner/gear'
 import { scaleGearRow } from '../planner/gearScale'
 import { PAIRED_SLOTS, type EquipSlot } from '../planner/types'
-import type { ItemUpgradeState } from '../itemUpgrade'
+import { isAmplified, type ItemUpgradeState } from '../itemUpgrade'
 import { bestPetSet, rankSlots, type Ranked } from './petBestSet'
 import { canPlace, currentPicks, petSlots, petUse, planValue, type PetCandidate, type PetPick, type PetWearRule, type PetWornRow } from './petPlan'
 import { planRows, takeOuts, type PlanRow } from './petPlanView'
@@ -38,6 +38,14 @@ export interface PetSheetInput {
   admit: (row: GearRow) => boolean
   /** item keys the player took off this sheet */
   excluded: ReadonlySet<string>
+}
+
+/**
+ * What the sheet is worked out from, as a one-entry cache's key (pets/usePetSheet.ts): every input, the tier as
+ * the three things that move a stat (an amplified +11 is not the plain +11, `isAmplified`).
+ */
+export function petSheetKey(i: PetSheetInput): readonly unknown[] {
+  return [i.rows, i.state.full, i.state.fraction, isAmplified(i.state), i.worn, i.storage, i.rule, i.slots, i.mode, i.ctx, i.admit, i.excluded]
 }
 
 /** An item in a card: what it adds to the set in that place. */
