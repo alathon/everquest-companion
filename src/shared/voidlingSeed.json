@@ -1,6 +1,6 @@
 {
   "through": "2026-12-11",
-  "visits": 153,
+  "visits": 155,
   "entries": [
     {
       "zone": "Kedge Keep",
@@ -84,7 +84,7 @@
       "zone": "The Dreadlands",
       "first": "2026-12-08",
       "last": "2026-12-11",
-      "visits": 7,
+      "visits": 8,
       "instance": "Karnor's Castle"
     },
     {
@@ -167,8 +167,8 @@
       "zone": "The Skyfire Mountains",
       "first": "2026-12-09",
       "last": "2026-12-11",
-      "visits": 3,
-      "instance": "Veeshan's Peak",
+      "visits": 4,
+      "instance": "The Skyfire Mountains",
       "loc": [
         2732.54,
         2873.21,

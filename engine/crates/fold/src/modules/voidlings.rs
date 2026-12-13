@@ -18,7 +18,11 @@
 //!   Paineel → Master Yael, The Ruins of Old Paineel; The Oasis of Marr → Innoruuk, The Plane of Hate;
 //!   The Feerrott → Cazic Thule, The Plane of Fear; Nagafen's Lair → Lord Nagafen; Permafrost Keep →
 //!   Lady Vox, The Permafrost Caverns; Kedge Keep → Kedge Keep, no task). Either within RAID_MS after
-//!   the visit's last sighting is that visit's; the first one wins.
+//!   the visit's last sighting is that visit's; the first one wins. THE INSTANCE ONLY AFTER THE VOIDLING
+//!   TOOK IT (2026-12-12): `Voidling says, 'Your hubris risks our very reality itself.'` (its answer to
+//!   `danger`) within RAID_MS before. In the owner's history every voidling-made instance (84) had that line;
+//!   the one that did not was Veeshan's Peak on 2026-12-11, opened 26 s after a bare hail by the key just
+//!   put on his key ring (`Defiled Key to the Peak has been added to your key ring.`), not by the voidling.
 //! - INSIDE: the voidling in a raid instance asks `Ah, time to [leave]?`; that line, or a zone named
 //!   `... - Group` / `- Solo` / `- Raid`, marks the visit `inside` (the way out, not the way in).
 //! - A WORLD FACT: a rebirth keeps the rows. BOUNDED: the newest VOIDLINGS_CAP visits.
@@ -89,9 +93,15 @@ pub struct VoidlingsModule {
     rows: Vec<Visit>,
     zone: Option<String>,
     last_loc: Option<(i64, [f64; 3])>,
+    /// When the voidling last took a `danger` (its HUBRIS line): an instance line counts only after one.
+    #[serde(default)]
+    accepted: Option<i64>,
     seq: i64,
     announce: crate::announce::Announce,
 }
+
+/// The voidling's answer to `danger`: it is making the instance.
+const HUBRIS: &str = "Voidling says, 'Your hubris risks our very reality itself.'";
 
 /// `name` is `voidling`, any case.
 pub(crate) fn is_voidling(name: &str) -> bool {
@@ -189,6 +199,9 @@ impl VoidlingsModule {
         let text = message_text_of(ev.raw());
         let ts = ev.ts();
         if voidling_sighting(text) {
+            if text == HUBRIS {
+                self.accepted = Some(ts);
+            }
             return self.sighting(text, ts);
         }
         if let Some(p) = loc_of(text) {
@@ -205,6 +218,9 @@ impl VoidlingsModule {
             };
         }
         if let Some(name) = instance_of(text) {
+            if !self.accepted.is_some_and(|at| ts >= at && ts - at <= RAID_MS) {
+                return false;
+            }
             return match self.open(ts, RAID_MS) {
                 Some(v) if v.instance.is_none() => {
                     v.instance = Some(name.to_string());
@@ -228,6 +244,7 @@ impl EqModule for VoidlingsModule {
         self.rows.clear();
         self.zone = None;
         self.last_loc = None;
+        self.accepted = None;
         self.seq = 0;
         self.announce.reset();
     }
