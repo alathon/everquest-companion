@@ -152,6 +152,17 @@ function ObtainableControls({ prefs, setPrefs, reach }: { prefs: BisPrefs; setPr
       {mine !== undefined && mine !== prefs.level && (
         <Chip size="small" variant="outlined" label={`Use my level (${String(mine)})`} title={stated.title || 'The level your log last stated'} data-testid="bis-use-my-level" onClick={() => setPrefs({ ...prefs, level: mine })} />
       )}
+      {reach.fromPeak && reach.level !== mine && (
+        <Chip
+          size="small"
+          color="warning"
+          variant="outlined"
+          label={`Use my highest (${String(reach.level)})`}
+          title={`The board is worked out at level ${String(prefs.level)}: the HP a point of STA gives, the haste cap, the damage bonus and the buffs you can cast. Your log shows you have been level ${String(reach.level)}.`}
+          data-testid="bis-use-my-highest"
+          onClick={() => setPrefs({ ...prefs, level: reach.level })}
+        />
+      )}
       <FormControlLabel
         control={<Checkbox size="small" checked={prefs.obtainable} onChange={(e) => setPrefs({ ...prefs, obtainable: e.target.checked })} data-testid="bis-obtainable" />}
         label="Obtainable"

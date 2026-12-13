@@ -271,13 +271,20 @@ function surplusLabel(chip: TierChip): string {
   return chip === 'MANA' ? 'WIS/INT' : shortLabel(chip)
 }
 
-/** In the hover, when either item runs past a cap: which stats, and what a point is worth there. */
-export function pastCapText(terms: readonly Pick<TierTerm, 'chip' | 'counted'>[], rules: CapRules | undefined): string | undefined {
+/** 28.5 -> "28.5", 10 -> "10": a counted amount to one place. */
+const countedText = (n: number): string => String(Math.round(n * 10) / 10)
+
+/**
+ * In the hover, for one item that runs past a cap: how much of each stat counts, and why. The amounts,
+ * because an item is usually only PARTLY past it ("STR counts 20%" read as all of it; owner's hover,
+ * 2026-12-12, where 3 of 31 were).
+ */
+export function pastCapText(name: string, terms: readonly Pick<TierTerm, 'chip' | 'value' | 'counted'>[], rules: CapRules | undefined): string | undefined {
   const over = terms.filter((t) => t.counted !== undefined)
   if (over.length === 0 || rules === undefined) return undefined
   const rate = (chip: TierChip): number => rules.caps.get(chip)?.over ?? rules.folded?.find((f) => f.chip === chip)?.cap.over ?? 0
-  const words = over.map((t) => `${surplusLabel(t.chip)} ${rate(t.chip) > 0 ? `counts ${String(Math.round(rate(t.chip) * 100))}%` : 'counts nothing'}`)
-  return `Past your cap with the rest of this loadout: ${[...new Set(words)].join(', ')} a point.`
+  const words = over.map((t) => `${countedText(t.counted ?? 0)} of its ${countedText(t.value)} ${shortLabel(t.chip)} (${surplusLabel(t.chip)} past your cap ${rate(t.chip) > 0 ? `counts ${String(Math.round(rate(t.chip) * 100))}%` : 'counts nothing'})`)
+  return `${name}: the sheet counts ${words.join(', ')}.`
 }
 
 export interface TotalsRow {
