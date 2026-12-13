@@ -18,6 +18,7 @@ import { isMeterScope } from '../../../../shared/roster'
 import type { MeterScope } from '@shared/roster'
 import type { TimelineMarkerKind } from '@shared/combat'
 import type { PetPackOpts } from '@shared/combatPetPacks'
+import { DEFAULT_DPS_MODE, isDpsMode, type DpsMode } from '../../../../shared/meterDpsMode'
 import type { Drill } from './dashboardData'
 
 // ── whose damage (JOS-115) ───────────────────────────────────────────────────────────────
@@ -122,6 +123,24 @@ export function writePetsTogether(on: boolean): string {
 /** What the row builder takes (`petRows.meterPanel`'s `pack`): null while the switch is off. */
 export function petPackOpts(on: boolean, selfName: string | null): PetPackOpts | null {
   return on ? { selfName } : null
+}
+
+/**
+ * WHAT A METER ROW'S DPS DIVIDES BY: Fight | Active | Both (owner, 2026-12-13, after tester
+ * feedback; shared/meterDpsMode.ts has the three definitions). One key for every damage meter, like
+ * the layout. Fight is the default for an absent or unreadable value; the stored value is the mode's
+ * own word, readable in devtools.
+ */
+export const DPS_MODE_KEY = 'eq.combat.dpsMode'
+
+/** The stored mode, or the default (Fight) for absent, empty or hand-edited values alike. */
+export function readDpsMode(raw: string | null): DpsMode {
+  return isDpsMode(raw) ? raw : DEFAULT_DPS_MODE
+}
+
+/** ...and back: the mode's own word. */
+export function writeDpsMode(mode: DpsMode): string {
+  return mode
 }
 
 // ── where you had drilled to (JOS-116) ───────────────────────────────────────────────────

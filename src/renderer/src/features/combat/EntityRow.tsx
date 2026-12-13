@@ -7,7 +7,7 @@ import { Box, Collapse, Typography } from '@mui/material'
 import { TagChip } from '../../lib/TagChip'
 import { Bar, KIND_COLOR, RESIST_COLOR, SkillBar } from './combatShared'
 import { flattenSkills } from './dashboardData'
-import { formatNum as fmt, formatRate } from '../../lib/formatRate'
+import { formatMeterRate, formatNum as fmt } from '../../lib/formatRate'
 import type { SourceView } from '@shared/combat'
 import { isPetPackId } from '../../../../shared/combatPetGroups'
 import { Tooltip } from '../../lib/Tooltip'
@@ -153,7 +153,7 @@ export const EntityRow = memo(function EntityRow({
             {!compact && <StatBadges e={e} />}
           </>
         }
-        right={compact ? formatRate(e.dps) : `${fmt(e.total)} · ${formatRate(e.dps)}${crit}`}
+        right={compact ? formatMeterRate(e) : `${fmt(e.total)} · ${formatMeterRate(e)}${crit}`}
       />
       {!onDrill && (
         <Collapse in={open}>

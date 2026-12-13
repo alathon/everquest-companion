@@ -14,6 +14,7 @@
 
 import type { SourceView } from './combat'
 import { byRate, rateWidth, topRate } from './meterRank'
+import { activeSum } from './meterDpsMode'
 
 /** The canonical roster key behind a `member:<key>` source id, or null for any other row. Both the
  *  `'member'` and the `'other'` kind carry this id shape (JOS-430) — one person, one row, whether
@@ -72,6 +73,8 @@ export interface PetGroupRow {
   total: number
   /** every line's rate summed (each over its own attacking time); the row ranks on this. */
   dps: number
+  /** the lines' own-clock rates summed, set only in the meter's Both mode (shared/meterDpsMode.ts). */
+  activeDps?: number
   /** the shared bar's width: this row's rate against the top row's (0..100). */
   pct: number
 }
@@ -114,7 +117,7 @@ export function combinedRate(sources: readonly SourceView[]): number {
 /** One printed line of the grouped list: a source (a row's first line has the rank), or a pair's total. */
 export type PetGroupPrintLine =
   | { kind: 'source'; source: SourceView; rank: number | null }
-  | { kind: 'pair'; total: number; dps: number }
+  | { kind: 'pair'; total: number; dps: number; activeDps?: number }
 
 /**
  * The grouped rows in reading order, for a surface that prints lines instead of drawing bars (the
@@ -123,7 +126,7 @@ export type PetGroupPrintLine =
 export function petGroupPrintLines(groups: readonly PetGroupRow[]): PetGroupPrintLine[] {
   return groups.flatMap((g, i) => {
     const lines: PetGroupPrintLine[] = g.lines.map((l, at) => ({ kind: 'source', source: l.source, rank: at === 0 ? i + 1 : null }))
-    return g.lines.length > 1 ? [...lines, { kind: 'pair', total: g.total, dps: g.dps }] : lines
+    return g.lines.length > 1 ? [...lines, { kind: 'pair', total: g.total, dps: g.dps, ...activeSum([g]) }] : lines
   })
 }
 
@@ -153,7 +156,8 @@ export function petGroupRows(sources: SourceView[]): PetGroupRow[] {
         lead,
         pets,
         total: all.reduce((n, s) => n + s.total, 0),
-        dps: all.reduce((n, s) => n + s.dps, 0)
+        dps: all.reduce((n, s) => n + s.dps, 0),
+        ...activeSum(all)
       }
     })
     .sort(byRate)
@@ -167,6 +171,7 @@ export function petGroupRows(sources: SourceView[]): PetGroupRow[] {
     ],
     total: r.total,
     dps: r.dps,
+    ...activeSum([r]),
     pct: width(r.dps)
   }))
 }

@@ -8,7 +8,7 @@
 import type { JSX } from 'react'
 import type { OverlayDrill } from '@shared/types'
 import type { PetGroupLine, PetGroupRow } from '@shared/combatPetGroups'
-import { formatNum as fmt, formatRate } from '../lib/formatRate'
+import { formatNum as fmt, formatMeterRate } from '../lib/formatRate'
 import { KIND_COLOR, kindSuffix } from './meterBars'
 
 /** The pair's third colour: the shared bar and every row's total box. The Combat tab's copy matches. */
@@ -68,7 +68,7 @@ function Line({
         </span>
         {pair && (
           <span style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
-            {`${formatRate(e.dps)} · ${fmt(e.total)}`}
+            {`${formatMeterRate(e)} · ${fmt(e.total)}`}
           </span>
         )}
       </div>
@@ -98,11 +98,11 @@ function TotalBox({ row, pair }: { row: PetGroupRow; pair: boolean }): JSX.Eleme
     >
       {pair ? (
         <>
-          <span style={{ fontWeight: 600 }}>{formatRate(row.dps)}</span>
+          <span style={{ fontWeight: 600 }}>{formatMeterRate(row)}</span>
           <span style={{ color: 'rgba(255,255,255,0.75)' }}>{fmt(row.total)}</span>
         </>
       ) : (
-        <span>{`${formatRate(row.dps)} · ${fmt(row.total)}`}</span>
+        <span>{`${formatMeterRate(row)} · ${fmt(row.total)}`}</span>
       )}
     </div>
   )

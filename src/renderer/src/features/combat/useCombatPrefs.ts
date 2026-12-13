@@ -26,6 +26,7 @@ import { useCallback, useMemo, useSyncExternalStore } from 'react'
 import {
   COMBAT_TAB_SCOPE_KEY,
   DEFAULT_METER_SCOPE,
+  DPS_MODE_KEY,
   HIDDEN_LINES_KEY,
   LEGACY_PET_ROW_KEY,
   METER_SCOPE_KEY,
@@ -34,17 +35,20 @@ import {
   parseHiddenLines,
   petPackOpts,
   readCombatTabScope,
+  readDpsMode,
   readMeterScope,
   readPetLayout,
   readPetsTogether,
   serializeHiddenLines,
   toggleHiddenLine,
+  writeDpsMode,
   writePetsTogether,
   type ChartLineKey,
   type PetLayout
 } from './combatPrefs'
 import type { MeterScope } from '@shared/roster'
 import type { PetPackOpts } from '@shared/combatPetPacks'
+import type { DpsMode } from '@shared/meterDpsMode'
 import { SELF_METER_NAME_KEY } from './selfMeterLabel'
 
 const listeners = new Set<() => void>()
@@ -182,6 +186,17 @@ export function usePetsTogether(): [boolean, (v: boolean) => void] {
   const [raw, setRaw] = useRawPref(PETS_TOGETHER_KEY)
   const set = useCallback((v: boolean) => setRaw(writePetsTogether(v)), [setRaw])
   return [readPetsTogether(raw), set]
+}
+
+/**
+ * WHAT A METER ROW'S DPS DIVIDES BY, Fight | Active | Both (combatPrefs.DPS_MODE_KEY). Read by every
+ * damage meter (the Combat tab, the Overview card, the floating overlays); only Preferences > Combat
+ * writes it. Absent is Fight.
+ */
+export function useDpsMode(): [DpsMode, (m: DpsMode) => void] {
+  const [raw, setRaw] = useRawPref(DPS_MODE_KEY)
+  const set = useCallback((m: DpsMode) => setRaw(writeDpsMode(m)), [setRaw])
+  return [readDpsMode(raw), set]
 }
 
 /** The switch as the row builder takes it, with the name your own pets' row goes under.

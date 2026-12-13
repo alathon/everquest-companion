@@ -341,6 +341,9 @@ export interface SourceView {
   /** First swing to last swing (hits, misses, resists) in each fight, at least a second per fight,
    *  summed over the fights the segment holds. Absent from a snapshot older than the field. */
   ownSec?: number
+  /** Never sent by the engine: set by the meter's Both mode (`shared/meterDpsMode.withDpsMode`),
+   *  where `dps` holds the fight rate and this the own-clock rate the engine sent as `dps`. */
+  activeDps?: number
   pct: number
   hits: number
   crits: number

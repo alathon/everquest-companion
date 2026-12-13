@@ -61,8 +61,9 @@ import { supportLine } from '../combat/headlineClock'
 import { LIVE_SELECTION, fightScopeOptions, meterDrill, type Drill } from '../combat/dashboardData'
 import { DrillCrumb, MeterRows, crumbOf } from '../combat/MeterRows'
 import { meterPanel, panelRate, panelTotals, type MeterPanel } from '../combat/petRows'
-import { scopeRate, scopeSources, scopeTotals } from '../combat/meterScope'
-import { useMeterScope, usePetLayout, usePetPack } from '../combat/useCombatPrefs'
+import { scopeModeRate, scopeSources, scopeTotals } from '../combat/meterScope'
+import { useDpsMode, useMeterScope, usePetLayout, usePetPack } from '../combat/useCombatPrefs'
+import { DPS_MODE_TAG, dpsClock, type DpsClock, type DpsMode } from '../../../../shared/meterDpsMode'
 import { useModule } from '../../lib/useModule'
 import { selfMeterLabel, withSelfLabel } from '../combat/selfMeterLabel'
 import { useShowSelfName } from '../combat/useSelfMeterName'
@@ -100,14 +101,17 @@ interface ScopedView {
   activeDps: number
   /** the segment's active seconds, the divisor of a drill's lane rates (`petRows.nestedRows`). */
   activeSec: number
+  /** the DPS mode's clock (shared/meterDpsMode.ts), handed to the row builder. */
+  clock: DpsClock
 }
 
-function scopedView(seg: SegmentView, scope: MeterScope, roster: RosterSnap): ScopedView {
+function scopedView(seg: SegmentView, scope: MeterScope, roster: RosterSnap, dpsMode: DpsMode): ScopedView {
   const rows = scopeSources(seg.entities, scope, roster)
   const share = scopeTotals(seg.entities, rows, seg.outTotal, seg.outDps)
   const { dps: activeDps } = scopeTotals(seg.entities, rows, seg.outTotal, seg.activeDps)
-  // Under You the rate is over your own clock, as your row's is (meterScope.scopeRate).
-  return { rows, total: share.total, dps: scopeRate(seg, scope, roster, share), activeDps, activeSec: seg.activeSec }
+  // Under You the rate is over your own clock in Active, as your row's is (meterScope.scopeRate).
+  const dps = scopeModeRate(dpsMode, seg, { scope, roster }, share)
+  return { rows, total: share.total, dps, activeDps, activeSec: seg.activeSec, clock: dpsClock(dpsMode, seg, 'out') }
 }
 
 /**
@@ -133,10 +137,10 @@ interface RowLook {
 
 function cardBody(v: ScopedView, combine: boolean, drill: Drill | null, look: RowLook): CardBody {
   const rows = withSelfLabel(v.rows, look.selfLabel)
-  const panel = meterPanel(rows, combine, meterDrill(drill), { pack: look.pack, activeSec: v.activeSec })
+  const panel = meterPanel(rows, combine, meterDrill(drill), { pack: look.pack, activeSec: v.activeSec, clock: v.clock })
   const { total } = panelTotals(panel, v.total, v.dps)
   const dps = panelRate(panel, v.dps)
-  return { panel, view: { rows, total, dps, activeDps: panelTotals(panel, v.total, v.activeDps).dps, activeSec: v.activeSec } }
+  return { panel, view: { ...v, rows, total, dps, activeDps: panelTotals(panel, v.total, v.activeDps).dps } }
 }
 
 function OpenInCombat({ onOpenCombat }: { onOpenCombat: (f: CombatFocus) => void }): JSX.Element {
@@ -248,7 +252,9 @@ export function DpsCard({ snap, onOpenCombat }: DpsCardProps): JSX.Element {
   const selfLabel = selfMeterLabel(selfName, useShowSelfName())
   // "<Owner>'s Pets" (combatPrefs.PETS_TOGETHER_KEY): the card follows it like the other meters.
   const pack = usePetPack(selfName)
-  const body = seg ? cardBody(scopedView(seg, meterScope, roster), combinePetRow, drill, { selfLabel, pack }) : null
+  // Fight | Active | Both, the key every damage meter reads (combatPrefs.DPS_MODE_KEY).
+  const [dpsMode] = useDpsMode()
+  const body = seg ? cardBody(scopedView(seg, meterScope, roster, dpsMode), combinePetRow, drill, { selfLabel, pack }) : null
 
   return (
     // The link down is offered even with nothing to show: "there are no fights" is a thing the
@@ -270,7 +276,9 @@ export function DpsCard({ snap, onOpenCombat }: DpsCardProps): JSX.Element {
           <Typography variant="caption" sx={{ color: 'text.secondary', mb: 0.75 }} data-testid="overview-dps-support">
             {/* total · the headline's own clock · active-time DPS: the secondary stat, never the
                 headline (law 7). */}
-            {supportLine(body.view, seg.durationSec)}
+            {/* Which DPS the headline and the rows are (shared/meterDpsMode.ts), first, so a
+                screenshot says. */}
+            <span data-testid="overview-dps-mode">{DPS_MODE_TAG[dpsMode]}</span> · {supportLine(body.view, seg.durationSec)}
           </Typography>
           {/* The inline per-ability stats a reader expanded are remembered beside the drill they
               sit inside (JOS-116); the provider is how that answer reaches the shared SkillBar
