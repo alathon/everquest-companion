@@ -122,6 +122,24 @@ impl PetEntities {
         self.summoning.clear();
     }
 
+    /// Your cast of `spell` fizzled or was interrupted: if it was a pet summon, it made no pet and
+    /// waits for no claim. Left waiting, it named the pet another claim made and ended the pet the
+    /// same spell made before.
+    pub fn note_cast_failed(&mut self, spell: &str) {
+        let key = spell_canon_key(spell);
+        self.summoning.retain(|s| *s != key);
+    }
+
+    /// A claim by a summoned pet you hold is a NEW pet when the one summon waiting for a claim is the
+    /// one that made it: a warder is named after its owner, so the re-cast's pet has the old one's
+    /// name (the old one went without a line, as any pet the same spell made before does).
+    pub fn made_again(&self, key: &str) -> bool {
+        match (self.summoning.as_slice(), self.summoned_pet(key)) {
+            ([one], Some(pet)) => pet.spell.as_ref() == Some(one),
+            _ => false,
+        }
+    }
+
     /// A new pet's claim: it joins your summoned pets, made by the one summon cast waiting for a
     /// claim. With several waiting nothing says which made it, and none is named.
     pub fn add_summoned(&mut self, key: String, display: String, ts: i64) {

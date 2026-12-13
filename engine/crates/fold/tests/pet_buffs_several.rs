@@ -214,3 +214,70 @@ fn a_charmed_pet_and_summoned_ones_keep_their_buffs_together() {
         ]
     );
 }
+
+/// A summon that fizzled or was interrupted made no pet, so it waits for no claim: the next claim is
+/// read as if it had never been cast.
+#[test]
+fn a_fizzled_or_interrupted_summon_waits_for_no_claim() {
+    for failed in [
+        "Your Frenzied Spirit X spell is interrupted.",
+        "Your Frenzied Spirit X spell fizzles!",
+    ] {
+        let mut body = vec![summon("Frenzied Spirit X"), attack("Gobtik")];
+        body.extend(puma("Gobtik"));
+        body.extend(puma("Genann"));
+        // The recast fails, then a pet that was already out (no cast of its own) answers.
+        body.extend([
+            summon("Frenzied Spirit X"),
+            failed.to_string(),
+            attack("Genann"),
+        ]);
+        assert_eq!(
+            rows(LAUNCHED, &body),
+            ["Spirit of the Puma · Genann", "Spirit of the Puma · Gobtik"],
+            "{failed}"
+        );
+    }
+    // A failed summon of another spell leaves the one that landed as the one waiting.
+    let mut body = vec![
+        summon("Spirit of Omakin IV"),
+        "Your Spirit of Omakin IV spell is interrupted.".to_string(),
+        summon("Frenzied Spirit X"),
+        attack("Gobtik"),
+    ];
+    body.extend(puma("Gobtik"));
+    body.extend([summon("Frenzied Spirit X"), attack("Jibtik")]);
+    assert_eq!(
+        rows(LAUNCHED, &body),
+        Vec::<String>::new(),
+        "Gobtik was Frenzied Spirit's pet"
+    );
+}
+
+/// A warder is named after its owner, so the one a re-cast summon makes has the old one's name: it is
+/// a new pet all the same, with none of the old one's buffs, and the cast is answered.
+#[test]
+fn a_resummoned_pet_of_the_same_name_is_a_new_pet() {
+    let warder = "Thornvale`s warder";
+    let mut body = vec![summon("Frenzied Spirit X"), attack("Gobtik")];
+    body.extend(puma("Gobtik"));
+    body.extend([summon("Spirit of Omakin IV"), attack(warder)]);
+    body.extend(puma(warder));
+    body.extend([summon("Spirit of Omakin IV"), attack(warder)]);
+    assert_eq!(rows(LAUNCHED, &body), ["Spirit of the Puma · Gobtik"]);
+    // The re-summon was answered: a later pet with no cast of its own ends nobody.
+    body.extend(puma(warder));
+    body.extend(puma("Genann"));
+    body.push(attack("Genann"));
+    assert_eq!(
+        rows(LAUNCHED, &body),
+        [
+            "Spirit of the Puma · Genann",
+            "Spirit of the Puma · Gobtik",
+            "Spirit of the Puma · Thornvale`s warder"
+        ]
+    );
+    // Without a re-cast, the warder answering again is the same pet with its buffs.
+    body.push(attack(warder));
+    assert_eq!(rows(LAUNCHED, &body).len(), 3);
+}
