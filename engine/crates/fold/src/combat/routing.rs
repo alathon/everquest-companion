@@ -1007,6 +1007,7 @@ fn route_other_damage(st: &mut EngineState, ev: &DamageEvent<'_>) -> bool {
     st.others.note(&key, ev.attacker);
     let src = other_source(st, ev.attacker, &key, false);
     both(st, ev.ts, true, |agg| agg.add_out(&src, ev, false));
+    st.note_booked_span(ev.ts);
     let tgt_name = note_defender(st, ev.target, ev.ts);
     push_fresh_timeline(st, ev.ts, damage_instant(ev, "other", tgt_name.clone()));
     st.log_lazy(ev.ts, ev.dtype, "other", || {
@@ -1259,6 +1260,7 @@ fn route_ally_pet_damage(st: &mut EngineState, ev: &DamageEvent<'_>) {
     };
     let src = ally_pet_source(bind);
     both(st, ev.ts, true, |agg| agg.add_out(&src, ev, false));
+    st.note_booked_span(ev.ts);
     let tgt_name = note_defender(st, ev.target, ev.ts);
     push_fresh_timeline(st, ev.ts, damage_instant(ev, "allyPet", tgt_name.clone()));
     st.log_lazy(ev.ts, ev.dtype, "allyPet", || {
