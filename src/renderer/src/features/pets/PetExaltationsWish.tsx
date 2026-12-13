@@ -74,7 +74,7 @@ export function PetExaltationsWish({ wish, petLevel }: { wish: ProcWish; petLeve
     <Paper variant="outlined" sx={{ p: 2 }} data-testid="pets-exalt-wish">
       <Stack direction="row" sx={{ gap: 1.5, alignItems: 'baseline', flexWrap: 'wrap', mb: 1 }}>
         <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Proc Exaltations to go get</Typography>
-        <Typography variant="caption" color="text.secondary">{`Procs the pet fires at level ${String(petLevel ?? '?')} that fit its weapons and you do not own, doing at least as much as the best you own, best for the pet first. ${owned}`}</Typography>
+        <Typography variant="caption" color="text.secondary">{`${petLevel === null ? "Procs of any level (the pet's level is not known)" : `Procs the pet fires at level ${String(petLevel)}`} that fit its weapons and you do not own, doing at least as much as the best you own, best for the pet first. ${owned}`}</Typography>
       </Stack>
       {rows.length === 0 ? (
         <Typography variant="body2" color="text.secondary">Nothing to go get: no proc the pet fires does more than the best you own.</Typography>
