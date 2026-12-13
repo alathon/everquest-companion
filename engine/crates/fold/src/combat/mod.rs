@@ -32,6 +32,7 @@ pub mod others;
 pub mod ownclock;
 pub mod ownpets;
 pub mod petcap;
+pub mod petclaim;
 pub mod petnudge;
 pub mod poisons;
 pub mod procbuffs;
