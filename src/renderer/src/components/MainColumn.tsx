@@ -69,7 +69,9 @@ export default function MainColumn({
       {isSpellAreaView(view) && (
         <AreaTabs views={SPELL_AREA_VIEWS} view={view} onSelect={onSelect} testId="spell-area-tabs" />
       )}
-      <Box data-testid="app-content" sx={{ flexGrow: 1, overflow: 'auto', p: 2 }}>
+      {/* A STABLE GUTTER (the visual review, 2026-12-12): a page that scrolls and one that does not keep the same width,
+          so switching tabs (Pet Den's Gear and Pet facts) no longer slides the right-aligned header links sideways. */}
+      <Box data-testid="app-content" sx={{ flexGrow: 1, overflow: 'auto', scrollbarGutter: 'stable', p: 2 }}>
         {/* THE VIEWCONTENT SEAM (JOS-513). `children` IS `App`'s `ViewContent`, so this is that
             seam measured from one component up — which is what lets the render meter mount without
             touching App.tsx at all. The id is the mounted view, so the panel's per-surface row is

@@ -9,6 +9,7 @@ import { kept, type Kept } from '../../lib/kept'
 import { useModule } from '../../lib/useModule'
 import { type JSX, useCallback, useDeferredValue, useMemo } from 'react'
 import { Box, Button, Link, Stack, Typography } from '@mui/material'
+import { AreaTitle } from '../../components/AreaTitle'
 import type { ClassAbbr } from '@shared/classCombo'
 import { questsOfReleases } from '@shared/questEra'
 import { useEraView } from '../../lib/useEraFilter'
@@ -59,14 +60,7 @@ export interface QuestBrowseProps {
 function Header({ planCount, planBusy, onOpenPlan }: { planCount: number; planBusy: boolean; onOpenPlan: () => void }): JSX.Element {
   return (
     <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', mb: 1.25 }}>
-      <Box>
-        <Typography variant="h5" component="h1" sx={{ fontWeight: 700 }}>
-          Quests
-        </Typography>
-        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-          Look up any quest on the wiki: where to start, what to say, what to fetch.
-        </Typography>
-      </Box>
+      <AreaTitle title="Quests" caption="Look up any quest on the wiki: where to start, what to say, what to fetch." />
       {planCount > 0 && (
         <Button variant="outlined" onClick={onOpenPlan} data-testid="quests-open-plan" sx={{ borderRadius: 4 }}>
           Plan ({planCount}) →

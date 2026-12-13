@@ -169,6 +169,18 @@ const spinners = {
   MuiCircularProgress: { defaultProps: { disableShrink: true } }
 }
 
+/**
+ * ONE SWITCH SIZE (the visual review, 2026-12-12: Loot's and Raid Targets' filter switches were MUI's medium ones
+ * beside Bazaar's, Chat's and Quests' small ones, in toolbars of small fields and buttons). A toolbar is MUI's
+ * `small` throughout, so every switch is small unless a call site asks for another size.
+ */
+const switches = {
+  MuiSwitch: { defaultProps: { size: 'small' as const } },
+  // A label's -11 px pulls a medium control's padding back to its edge; a small switch's track starts 7 px in, so
+  // beside it -4 does the same, and a switch never pokes into the control before it in a tight toolbar.
+  MuiFormControlLabel: { styleOverrides: { root: { '&:has(> .MuiSwitch-sizeSmall)': { marginLeft: -4 } } } }
+}
+
 /** The whole theme for one look. The colorblind look also puts shared/goodBad.ts's custom
  *  properties on `:root`, so a `goodBadVar` colour outside the tokens follows it too. */
 function makeTheme(colorblind: boolean): Theme {
@@ -179,7 +191,8 @@ function makeTheme(colorblind: boolean): Theme {
         styleOverrides: { ...scrollbars, ...tooltipAnchors, ...(colorblind ? { ':root': vars } : {}) }
       },
       ...popupBounds,
-      ...spinners
+      ...spinners,
+      ...switches
     }
   })
 }

@@ -93,7 +93,8 @@ export function ProcessingLog({
           color: 'text.primary'
         }}
       >
-        {lines.length === 0 && <QuietNote>Waiting for combat…</QuietNote>}
+        {/* true under a finished fight too (the visual review, 2026-12-12): the card shows lines as they are written */}
+        {lines.length === 0 && <QuietNote>No new combat lines yet. They show here as your log writes them.</QuietNote>}
         {lines.map((l, i) => (
           <LogLine key={keys[i]} l={l} />
         ))}

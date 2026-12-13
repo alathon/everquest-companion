@@ -27,7 +27,9 @@ import type { ChatCol } from './chatSort'
 import { ChatPeopleContext, TableMarker } from './ChatPeople'
 
 const ROW_HEIGHT = 30
-const FIXED_TABLE = { tableLayout: 'fixed' } as const
+// Never narrower than its three fixed columns plus a readable Message column (the visual review, 2026-12-12: squeezed to
+// 340 px the Message column was gone); a narrower page scrolls the table sideways instead.
+const FIXED_TABLE = { tableLayout: 'fixed', minWidth: 660 } as const
 const FIXED_ROW = {
   height: ROW_HEIGHT,
   '& td': {

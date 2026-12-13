@@ -9,7 +9,7 @@
 // visible rows on the clipboard as tab-separated text.
 
 import { type JSX, useCallback, useMemo, useState } from 'react'
-import { Box, Button, Checkbox, CircularProgress, FormControlLabel, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Box, Button, CircularProgress, FormControlLabel, MenuItem, Stack, Switch, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import { GAPS_MODULE_ID, GAP_DOMAINS, GAP_DOMAIN_HELP, GAP_DOMAIN_LABELS, GAP_SHOWN_NOUN, gapsAsText, hiddenBy, visibleGaps, type GapDomain, type GapRow, type GapsSnap } from '@shared/gaps'
 import { tabLineText } from '@shared/logReadWords'
@@ -45,12 +45,13 @@ const CLICK_HINT = 'Click a row for where it was seen.'
 
 const CHIP_CONTEXT = { dataDate: GAPS_DATA_DATE, isMob: PAGE_EXTRAS.isMob }
 
-/** A small checkbox with a caption, the tab's toolbar control. */
+/** A small switch with a caption, the tab's toolbar control: an on/off filter is a switch, as on every tab (the visual
+ *  review, 2026-12-12). */
 function Pref({ label, checked, onChange, testId, disabled }: { label: string; checked: boolean; onChange: (on: boolean) => void; testId: string; disabled?: boolean }): JSX.Element {
   return (
     <FormControlLabel
       sx={{ mr: 0 }}
-      control={<Checkbox size="small" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} sx={{ p: 0.5 }} data-testid={testId} />}
+      control={<Switch checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} data-testid={testId} />}
       label={<Typography variant="caption">{label}</Typography>}
     />
   )

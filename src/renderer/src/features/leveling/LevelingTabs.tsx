@@ -11,7 +11,8 @@
 // The section picked last is remembered for the session (the view unmounts on every tab switch).
 
 import { useState, type JSX } from 'react'
-import { Stack, Tab, Tabs } from '@mui/material'
+import { Stack, Tab } from '@mui/material'
+import { SectionTabs } from '../../components/SectionTabs'
 import LevelingView, { type LevelingViewProps } from './LevelingView'
 import LevelingGuide from './guide/LevelingGuide'
 import { useHistoryState } from '../../lib/useViewHistory'
@@ -34,7 +35,7 @@ export default function LevelingTabs({ onOpenWhereToLevel, ...props }: LevelingT
   }
   return (
     <Stack spacing={1.5} sx={{ minWidth: 0 }}>
-      <Tabs
+      <SectionTabs
         value={section}
         onChange={(_e, v: LevelingSection | 'where') => {
           if (v === 'where') {
@@ -44,14 +45,13 @@ export default function LevelingTabs({ onOpenWhereToLevel, ...props }: LevelingT
           setLevelingSection(v)
           setSection(v)
         }}
-        sx={{ minHeight: 32, '& .MuiTab-root': { minHeight: 32, py: 0.5 } }}
       >
         <Tab value="stats" label="Stats" data-testid="leveling-tab-stats" />
         <Tab value="guide" label="Guide" data-testid="leveling-tab-guide" />
         {onOpenWhereToLevel !== undefined && (
           <Tab value="where" label="Where to level ↗" title="Opens Maps > Where to level" data-testid="leveling-tab-where" />
         )}
-      </Tabs>
+      </SectionTabs>
       {section === 'guide' ? <LevelingGuide /> : <LevelingView {...props} />}
     </Stack>
   )

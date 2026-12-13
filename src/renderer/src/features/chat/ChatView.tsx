@@ -10,7 +10,7 @@
 // (`useHeldModule`): a busy General channel moves the module every few seconds. Chat never leaves the machine.
 
 import { useDeferredValue, useMemo, useState, type JSX } from 'react'
-import { Box, Button, FormControlLabel, Stack, Switch, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Box, Button, FormControlLabel, Stack, Switch, ToggleButton, ToggleButtonGroup, Typography, useMediaQuery } from '@mui/material'
 import ForumIcon from '@mui/icons-material/Forum'
 import StarIcon from '@mui/icons-material/Star'
 import { CHAT_MODULE, chatKeyCounts, chatSearchText, filterChat, isMine, type ChatRow, type ChatSnap } from '@shared/chat'
@@ -32,7 +32,7 @@ import { ItemDrillDown } from '../mobs/MobDropRow'
 import { ChatTellsPanel } from './ChatTellsPanel'
 import { ChatNoiseDialog } from './ChatNoiseDialog'
 import { CHAT_SORT, chatTie, chatValue } from './chatSort'
-import { useChatGap, useChatNoise, useChatPanel, useChatProfanity } from './chatPrefs'
+import { useChatGap, useChatNoise, useChatPanel, useChatProfanity, type ChatPanelPrefs } from './chatPrefs'
 import { ChatPeopleContext, useChatPeople } from './ChatPeople'
 import { useChatSource } from './useChatSource'
 import { ChatColorsContext, useChatColorsFromGame } from './useChatColors'
@@ -44,6 +44,31 @@ import { Tooltip } from '../../lib/Tooltip'
 import { CHAT_GAP_CHOICES, chatGapChoiceLabel, readChatGap, type ChatGapMinutes } from '@shared/chatGroups'
 
 const NO_HIDDEN: string[] = []
+
+/** Below this window width the docked panel squeezed the table to a third of the page (the visual review, 2026-12-12:
+ *  340 px at a 1000 px window, no Message column): there it opens over the page as a drawer, from the toolbar's
+ *  "Chat panel" button, and closes again; a wider window keeps it docked beside the table. */
+const DRAWER_BELOW = '(max-width:1149.95px)'
+
+interface ChatPanelPlace {
+  /** the panel is on screen */
+  shown: boolean
+  /** the room the page leaves on its right for it (none while it is a drawer) */
+  room: number
+  open: () => void
+  /** the drawer's own close; undefined while docked (the panel's close then turns the docked panel off) */
+  close?: () => void
+}
+
+/** Where the panel is: docked beside the table on a wide window, a drawer over the page on a narrow one, opened for this
+ *  visit only so it never covers the table on arrival (its docked choice and open state are kept as they are). */
+function useChatPanelPlace(panel: ChatPanelPrefs, setPanel: (next: ChatPanelPrefs) => void): ChatPanelPlace {
+  const wide = useDockWide()
+  const drawer = useMediaQuery(DRAWER_BELOW) && panel.layout.mode === 'side'
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  if (drawer) return { shown: drawerOpen, room: 0, open: () => setDrawerOpen(true), close: () => setDrawerOpen(false) }
+  return { shown: panel.open, room: panel.open ? dockRoom(panel.layout, wide, window.innerWidth) : 0, open: () => setPanel({ ...panel, open: true }) }
+}
 const NO_KINDS: MentionKind[] = []
 
 const ROW_LABEL_SX = { color: 'text.secondary', minWidth: 92, flexShrink: 0, pt: 0.25 } as const
@@ -148,15 +173,14 @@ export default function ChatView(): JSX.Element {
   }, [baseRows, quick, you, names.version, sort.sort])
   const marks = useMemo(() => ({ active: new Set(quick), you }), [quick, you])
 
-  const wide = useDockWide()
-  const room = panel.open ? dockRoom(panel.layout, wide, window.innerWidth) : 0
+  const place = useChatPanelPlace(panel, setPanel)
 
   return (
     <ChatColorsContext.Provider value={colors}>
     <ChatPeopleContext.Provider value={people}>
     <ChatMentionContext.Provider value={marks}>
     <ChatItemOpen.Provider value={setItem}>
-      <Box sx={{ pr: `${String(room)}px` }} data-testid="chat-view">
+      <Box sx={{ pr: `${String(place.room)}px` }} data-testid="chat-view">
         {/* the picker, the search, the filters and the chips stay at the top while the page scrolls (owner,
             2026-12-06: "these items need to always be at the top") */}
         <Box data-testid="chat-toolbar" sx={{ position: 'sticky', top: 0, zIndex: 3, bgcolor: 'background.default', pb: 0.5 }}>
@@ -184,8 +208,8 @@ export default function ChatView(): JSX.Element {
           <Button size="small" variant="outlined" startIcon={<StarIcon />} onClick={(e) => people.edit('', e.currentTarget)} data-testid="chat-people-open">
             People markers
           </Button>
-          {!panel.open && (
-            <Button size="small" startIcon={<ForumIcon />} onClick={() => setPanel({ ...panel, open: true })} data-testid="chat-panel-open">
+          {!place.shown && (
+            <Button size="small" startIcon={<ForumIcon />} onClick={place.open} data-testid="chat-panel-open">
               Chat panel
             </Button>
           )}
@@ -205,7 +229,9 @@ export default function ChatView(): JSX.Element {
         </Stack>
         </Box>
         <ChatTable rows={shown} sort={sort} q={deferredQ} clean={clean} onWho={setWho} gapMinutes={gap} />
-        {panel.open && <ChatTellsPanel rows={quiet.rows} keys={counts} prefs={panel} onPrefs={setPanel} clean={clean} gapMinutes={gap} />}
+        {place.shown && (
+          <ChatTellsPanel rows={quiet.rows} keys={counts} prefs={panel} onPrefs={setPanel} clean={clean} gapMinutes={gap} {...(place.close === undefined ? {} : { onClose: place.close })} />
+        )}
         <ChatNoiseDialog open={noiseOpen} rules={rules} onRules={setRules} onClose={() => setNoiseOpen(false)} />
         {item !== null && <ItemDrillDown item={item} onClose={() => setItem(null)} />}
         {popover}

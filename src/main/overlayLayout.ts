@@ -303,8 +303,10 @@ function bannerBounds(workArea: Bounds): Bounds {
   }
 }
 
-/** The swing timer: one bar under its header, so it opens small and holds no meter slot. */
-const SWING_SIZE: Size = { width: 220, height: 96 }
+/** The swing timer: one bar under its header, so it opens small and holds no meter slot. 120 tall, not 96: unlocked,
+ *  the background footer took the room of the bar's caption, which scrolled in a cut-off second row (visual review,
+ *  2026-12-12). */
+const SWING_SIZE: Size = { width: 220, height: 120 }
 
 /** The stat line: one line of stats, so it opens short and holds no meter slot. 224 wide fits the
  *  column left of the meter grid on a 1366x728 laptop (the swing timer's column); drag it wider. */

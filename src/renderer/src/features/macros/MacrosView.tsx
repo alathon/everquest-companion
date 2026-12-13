@@ -7,7 +7,9 @@
 // (docs/community/plans/2026-11-20-macro-editor.md, "Character-first flow").
 
 import { type JSX, useEffect, useState } from 'react'
-import { Alert, Box, Stack, Tab, Tabs, Typography } from '@mui/material'
+import { Alert, Box, Stack, Tab, Typography } from '@mui/material'
+import { SectionTabs } from '../../components/SectionTabs'
+import { AreaTitle } from '../../components/AreaTitle'
 import { historyKey } from '@shared/macros/history'
 import { characterLoadout } from '@shared/macros/characters'
 import { mergeGameFiles, mergeText } from '@shared/macros/gameMerge'
@@ -185,23 +187,18 @@ function MacrosView(): JSX.Element {
   }
   return (
     <Box data-testid="macros-view" sx={{ height: '100%', display: 'flex', flexDirection: 'column', p: 2, minHeight: 0 }}>
-      <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'baseline', flexWrap: 'wrap', flexShrink: 0 }}>
-        <Typography variant="h6">Macros</Typography>
-        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-          Pick a character, click a button to edit it, then send.
-        </Typography>
-      </Stack>
-      <Tabs
+      <AreaTitle title="Macros" caption="Pick a character, click a button to edit it, then send." />
+      <SectionTabs
         value={section}
         onChange={(_e, next: MacroSection) => {
           open(next)
         }}
-        sx={{ minHeight: 32, flexShrink: 0, mb: 1.5, '& .MuiTab-root': { minHeight: 32, py: 0.5 } }}
+        sx={{ mb: 1.5 }}
       >
         <Tab value="characters" label="Characters" data-testid="macros-tab-characters" />
         <Tab value="library" label="Library" data-testid="macros-tab-library" />
         <Tab value="reference" label="Reference" data-testid="macros-tab-reference" />
-      </Tabs>
+      </SectionTabs>
       {broughtIn !== null && (
         <Alert severity="info" onClose={dismissBroughtIn} sx={{ flexShrink: 0, mb: 1.5 }} data-testid="macros-brought-in">
           {broughtIn}

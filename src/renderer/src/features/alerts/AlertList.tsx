@@ -148,7 +148,8 @@ function AlertRowIdentity({ def, badge }: { def: AlertDef; badge: string | null 
       <Typography variant="body2" noWrap title={def.name} sx={{ fontWeight: 600 }}>
         {def.name}
       </Typography>
-      {badge !== null && (
+      {/* no second line that only repeats the name (the visual review, 2026-12-12: "Raid target defeated" twice) */}
+      {badge !== null && badge.trim().toLowerCase() !== def.name.trim().toLowerCase() && (
         <Typography
           component="div"
           variant="caption"

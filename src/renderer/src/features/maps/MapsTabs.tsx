@@ -32,7 +32,8 @@
 
 import { Suspense, useState, type JSX, type ReactNode } from 'react'
 import { lazyView } from '../../lazyTab'
-import { Box, Button, CircularProgress, Stack, Tab, Tabs } from '@mui/material'
+import { Box, Button, CircularProgress, Stack, Tab } from '@mui/material'
+import { SECTION_ROW_SX, SectionTabs } from '../../components/SectionTabs'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { useBackTarget } from '../../appBack'
 import { useRestored, useViewPart } from '../../lib/useViewHistory'
@@ -101,20 +102,20 @@ export default function MapsTabs({ onPick, onOpenLeveling, onOpenStep, onOpenLoo
   }
   return (
     <>
-      <Stack direction="row" spacing={1} sx={{ alignItems: 'center', minWidth: 0 }}>
-      <Tabs
+      <Stack direction="row" spacing={1} sx={{ alignItems: 'center', minWidth: 0, ...SECTION_ROW_SX }}>
+      <SectionTabs
+        divider={false}
         value={tab}
         onChange={(_e, v: MapsTab) => {
           setFromWorld(false)
           setTab(v)
         }}
-        sx={{ minHeight: 32, '& .MuiTab-root': { minHeight: 32, py: 0.5 } }}
       >
         <Tab value="world" label="World" data-testid="maps-tab-world" />
         <Tab value="map" label="Zone" data-testid="maps-tab-map" />
         <Tab value="advice" label="Where to level" data-testid="maps-tab-advice" />
         <Tab value="voidlings" label="Voidlings" data-testid="maps-tab-voidlings" />
-      </Tabs>
+      </SectionTabs>
       <MapsEraChip tab={tab} />
       </Stack>
       {tab === 'advice' && (
