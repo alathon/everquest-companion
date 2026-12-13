@@ -54,6 +54,8 @@ pub enum AllyVia {
     Leader,
     /// Guessed from a group mate's summon (`infer_summon_owner`). Never a charm.
     Summon,
+    /// The pet's own name states its owner (`Brindle`s warder`, `bind_by_name`).
+    Name,
 }
 
 /// `Number.POSITIVE_INFINITY` as a log clock can hold it — a `Summon` bind has no clock at all.
@@ -214,6 +216,23 @@ impl AllyCharms {
                 until: c.ts + arm_window_ms(c.spell),
             },
         );
+    }
+
+    /// `<Name>'s <Spell> spell is interrupted.` or `... fizzles!`: the cast made nothing. A charm
+    /// cast stops arming the join, and a summon stops waiting for a pet. Either way the model
+    /// guesses less; `<Name> regains concentration and continues casting.` is not read back.
+    pub fn note_cast_failed(&mut self, caster_key: &str, spell: &str) {
+        if is_charm_broadcast_spell(spell)
+            && self
+                .arms
+                .get(caster_key)
+                .is_some_and(|a| a.spell_key == spell_canon_key(spell))
+        {
+            self.arms.remove(caster_key);
+        }
+        if is_pet_summon_spell(spell) {
+            self.watch.group_summon_failed(caster_key);
+        }
     }
 
     /// A rostered group-mate is a friendly whatever their name looks like.

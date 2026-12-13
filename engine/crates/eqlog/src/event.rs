@@ -84,6 +84,7 @@ pub enum Kind {
     Mitigation,
     Offer,
     OtherCastBegin,
+    OtherCastFailed,
     OutputFile,
     PetClaim,
     PetLimit,
@@ -167,6 +168,7 @@ impl Kind {
             Kind::Mitigation => "mitigation",
             Kind::Offer => "offer",
             Kind::OtherCastBegin => "otherCastBegin",
+            Kind::OtherCastFailed => "otherCastFailed",
             Kind::OutputFile => "outputFile",
             Kind::PetClaim => "petClaim",
             Kind::PetLimit => "petLimit",
@@ -249,6 +251,7 @@ impl Kind {
             "mitigation" => Kind::Mitigation,
             "offer" => Kind::Offer,
             "otherCastBegin" => Kind::OtherCastBegin,
+            "otherCastFailed" => Kind::OtherCastFailed,
             "outputFile" => Kind::OutputFile,
             "petClaim" => Kind::PetClaim,
             "petLimit" => Kind::PetLimit,
@@ -281,7 +284,7 @@ impl Kind {
 
     /// Every kind this build knows, for the round-trip test. `Other` is deliberately absent: it is
     /// the answer to an unknown string, not a kind anything writes.
-    pub const ALL: [Kind; 69] = [
+    pub const ALL: [Kind; 70] = [
         Kind::AaActivate,
         Kind::AaGain,
         Kind::AaList,
@@ -326,6 +329,7 @@ impl Kind {
         Kind::Mitigation,
         Kind::Offer,
         Kind::OtherCastBegin,
+        Kind::OtherCastFailed,
         Kind::OutputFile,
         Kind::PetClaim,
         Kind::PetLimit,

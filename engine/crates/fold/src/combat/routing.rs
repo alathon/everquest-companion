@@ -26,6 +26,7 @@ use crate::combat::ally::{AllyBind, AllyVia};
 use crate::combat::encounter::{TimelineRaw, ACTIVE_MS};
 use crate::combat::healing::{HealInput, HealSourceKind, SELF_ROW_ID};
 use crate::combat::lifecycle::encounter_for;
+use crate::combat::petclaim::bind_owner_named_pet;
 use crate::combat::procdetect::base_lane_name;
 use crate::combat::state::EngineState;
 use crate::combat::world::Resolved;
@@ -265,6 +266,7 @@ pub fn route(st: &mut EngineState, ev: &DamageEvent<'_>) -> Option<Attribution> 
     if ev.amount <= 0 {
         return None;
     }
+    bind_owner_named_pet(st, ev.attacker, ev.ts);
     let at = classify(st, ev.attacker, ev.target);
     // "You hit it", filed once, off the verdict `classify` just reached — here rather than inside
     // `classify`, which is pure and asked by the miss and resist probes too, so a decision that also
@@ -500,6 +502,7 @@ fn miss_fold<'a>(st: &EngineState, ev: &'a MissLine<'a>, is_you: bool) -> MissFo
 /// probe is synthesized so `classify` is asked exactly the question it was asked for the landed
 /// twin; a melee skill name is not in the miss line, so avoided swings bucket under `Melee`.
 pub fn route_miss(st: &mut EngineState, ev: &MissLine<'_>) {
+    bind_owner_named_pet(st, ev.attacker, ev.ts);
     let at = classify(st, ev.attacker, ev.target);
     // An ally pet's swing at a friendly proves the break whether or not it connected.
     note_ally_pet_evidence(st, ev.attacker, ev.target, ev.ts);

@@ -4901,6 +4901,39 @@ without a design question; the before/after pictures were taken with a throwaway
   (parity reads the character from that shape), `parity <copy> --part kills`, then fold the snapshot's `mobs`
   through `bossStatus.allStatuses` and `lockout.tierLocks`.
 
+## Log parsing fixes from the EQLogParser review (2026-12-13, branch `parse-fixes-1213`; requirements/log-parsing.md)
+
+- EQLogParser is a parser for live EverQuest: a reference to check against, never a spec. Only what the owner's
+  own logs prove is fixed (owner ruling, `plans/2026-12-13-review-queue.md`). Counts: MEASURED.md, "EQLogParser
+  review: six parsing fixes".
+- RIPOSTE: `eqlog::taxonomy::parse_modifiers` drops `Riposte` when `Strikethrough` is beside it, so every reader
+  (rounds, swing timer, the riposte tallies, the defence view, `gaps_fight` OFF_ROUND) agrees without its own
+  check. The `modifiers` list on the event no longer carries that Riposte. Not touched: a defensive sentence with
+  its own `(Strikethrough)` (`... but YOU riposte! (Strikethrough)`) is still booked as the avoidance it names.
+- MODIFIER PHRASES: `taxonomy::PHRASES` (was `TWO_WORD`) holds the multi-word tags pulled out whole; `Double Bow
+  Shot` joined it. `Wild Rampage` is deliberately not there: split, its `Rampage` keeps it out of the rounds.
+- OWNER-NAMED PETS: `eqlog::names::owner_named_by_pet` (`` <Owner>`s warder|pet|ward|familiar ``, player-shaped
+  owner). `petclaim::bind_owner_named_pet` runs at the top of `routing::route` and `route_miss`, before
+  `classify`: your own goes through `bind_pet_claim` (via `name`), anybody else's through
+  `AllyCharms::bind_by_name` (`ally_summon.rs`, `AllyVia::Name`, kind Summon: no clock, no break rule, crosses a
+  zone). An existing bind or a pet of yours is never overruled. The roster's buff-burst rung refuses such a name
+  (`roster.rs fold_heal`, beside the summoned-pet table): a burst had made one group mate's warder a group member,
+  and `classify`'s member rule then beat the bind. Its row is the ordinary ally pet row,
+  `Pet (<pet>) - <owner>`. Not done: an ally pet's heals (`X`s warder healed itself ...`) book nowhere, as for
+  every ally pet; its resists and casts are not read either.
+- OTHER CASTS FAILING: one kind, `otherCastFailed` (caster, spell, `reason` interrupted or fizzled), not two:
+  `Kind::as_str` and `Kind::parse` sit at their factoring ceiling (73 and 72 after this), so THE NEXT NEW KIND
+  TRIPS THE RATCHET; plan a table-driven `Kind` (or the integrator widens the register) before adding one. It is
+  read only by `AllyCharms::note_cast_failed`: a charm arm of that caster for that spell is dropped, and
+  `SummonWatch::group_summon_failed` takes back the caster's newest waiting summon. `X regains concentration and
+  continues casting.` is not read, so a recovered cast is not put back (the side that guesses less). The buff
+  anchors and the resist model's armed casts do not read it yet.
+- HEALS: `X has been healed over time ...` is a heal with no `healer` key (route_heal handles `None` as
+  `Unknown`); Critical Mend is the plain Mend's `healUnstated` (no amount, so no crit flag).
+- Size traps met here: `ingest.rs` was at its file-lines ceiling, so the own-pet claim door moved to
+  `petclaim.rs` and your own cast-begin handling to `own_cast_begin`; `ally.rs` is near its ceiling (the new bind
+  lives in `ally_summon.rs`, sharing `bind_summoned` with the summon guess).
+
 ## Open items with no feature area yet
 
 - The Recommended tab ignores layer-3 era derivations on purpose (`progressionPlan.ts`
