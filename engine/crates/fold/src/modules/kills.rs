@@ -28,6 +28,7 @@ use crate::jsmap::JsMap;
 use crate::knowledge::Knowledge;
 use crate::message_overlay::message_text_of;
 use crate::modules::kills_leaving::leaving_boss;
+use crate::modules::kills_pack::PackDeaths;
 use crate::modules::met::SharedMet;
 use crate::EqModule;
 use eqlog::names::{id_key, is_player_shaped_name};
@@ -96,6 +97,9 @@ pub struct KillsModule {
     announce: crate::announce::Announce,
     /// Player-shaped names a pet line spoke for (claim, pet say, ally leader): a pet, never a mob.
     pets: HashSet<String>,
+    /// The members of a raid pack fallen so far (`kills_pack.rs`): the last one down files the pack.
+    #[serde(default)]
+    packs: PackDeaths,
     /// The mob catalog, for a one-word killer that is a mob all the same (`Terror`). Production
     /// only: replay and parity install none, so there a one-word victim dying to a mob is refused.
     #[serde(skip)]
@@ -285,6 +289,7 @@ impl EqModule for KillsModule {
         self.instances.clear();
         self.announce.reset();
         self.pets.clear();
+        self.packs.clear();
     }
 
     fn on_event(&mut self, ev: &Event, _live: bool) {
@@ -297,6 +302,7 @@ impl EqModule for KillsModule {
                 self.pending_exp_ts = None;
                 self.instances.clear();
                 self.pets.clear();
+                self.packs.clear();
                 self.announce.changed(self.seq);
                 return;
             }
@@ -341,7 +347,12 @@ impl EqModule for KillsModule {
         if !is_counted_kill(ev) || self.is_friendly_death(ev) {
             return;
         }
-        self.file_kill(ev.str("name").unwrap_or_default(), ev.ts(), credited);
+        let name = ev.str("name").unwrap_or_default();
+        self.file_kill(name, ev.ts(), credited);
+        let zone = self.zone.as_deref().unwrap_or("");
+        if let Some((pack, credited)) = self.packs.note(name, zone, ev.ts(), credited) {
+            self.file_kill(pack, ev.ts(), credited);
+        }
     }
 
     /// Moves on a counted kill, or a rebirth. See the `announce` field.

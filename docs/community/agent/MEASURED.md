@@ -1925,3 +1925,26 @@ ZEM, only ratios. Proven values: `src/shared/zemMeasured.json` (read by nothing 
   climb + player level + mob level (single-level names, then con-joined), drop capped kills, level
   the x8/7 hours per zone, and count exact pairs per zone pair (`levelingGuideMeasure.ts` counts the
   same way for climbs).
+
+## Veeshan's Peak "Drolvarg Looters": what the log shows (2026-12-13, the owner's live log)
+
+The game's achievements export names "Drolvarg Looters" as the 7th target of `Conqueror of Veeshan's Peak`;
+no log line names it. One run in all his history (archives end 2026-12-06, before Kunark; the `.bak` and other
+characters' logs on the PC hold no `Drolvarg Tracker` or `Drolvarg Scoundrel`), in `Veeshan's Peak - Group 2
+(Adaptive)`, right after Venril Sathir's parting shout (00:48:52) and one guardian wurm (00:50:24):
+
+- 00:52:47 the pack engages: `Drolvarg Mender begins casting Plague.`, `Drolvarg Tracker begins casting
+  Ensnare.`; each member also says `You will not evade me, <player>!`, which EVERY mob in the zone says (a
+  racnar, a guardian wurm, Nexona, Commander Grimsnarl): not a pack signal.
+- Five named members, two with a pet: `Drolvarg Mender pet` and `Drolvarg Shocktrooper pet` slain 00:52:55.
+- Members slain, all `has been slain by <groupmate>!`: Mender 00:53:06, Brute 00:53:15, Tracker 00:53:24,
+  Shocktrooper 00:53:29, Scoundrel 00:53:33 (27 s). `You gain party experience!` before Brute, Shocktrooper and
+  Scoundrel, not before Mender or Tracker.
+- Chest loot 00:53:37 to 00:53:46 (Dragon Meat, three +2 staves, spells); `You have completed achievement:
+  Conqueror of Veeshan's Peak` 00:53:46, a groupmate's a second before. The achievement fires once per character
+  ever, so it cannot mark a weekly kill.
+- Mender, Brute and Shocktrooper are ALSO Commander Grimsnarl's adds every run (12-11 00:23:35 to 00:23:56,
+  12-12 00:20:40 to 00:20:54, 12-13 00:40:39 to 00:41:20); Tracker and Scoundrel died only in the pack. On 12-11
+  and 12-12 the group went from Venril Sathir to the wurms and Nexona and never met the pack (a player in General,
+  12-12: "I guess I missed Drolvarg Looters").
+- Not seen yet: whether the pack's makeup changes with group size or tier (one run only).
