@@ -240,7 +240,7 @@ export const NO_BASE_CHANGE = 'no stat differs, base to base'
 export function swapSections(item: GearStats, host: PlannerInventoryHost | null, worn: GearRow | undefined): SwapSection[] {
   if (host === null || worn === undefined) return []
   const tier = host.tier ?? 0
-  const label = tier === 0 ? undefined : `base vs base - you wear it merged to +${String(tier)}`
+  const label = tier === 0 ? undefined : `base vs base - you wear it merged to +${String(tier)}${host.amplified === true ? ', amplified' : ''}`
   return [{ label, changes: compareStats(item, worn.stats) }]
 }
 
@@ -252,7 +252,7 @@ export function baseStats(row: GearRow, byKey: ReadonlyMap<string, GearRow>): Ge
 
 /** `Thelvorn, Blade of Light +5` — the worn copy as the dump names it, tier and all. */
 export function hostText(host: PlannerInventoryHost): string {
-  return host.tier === undefined ? host.name : `${host.name} +${String(host.tier)}`
+  return host.tier === undefined ? host.name : `${host.name} +${String(host.tier)}${host.amplified === true ? ' (amplified)' : ''}`
 }
 
 // ---- when the dump is from -----------------------------------------------------------------

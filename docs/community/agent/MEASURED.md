@@ -247,8 +247,20 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
   with its own exaltation in Amplification HP 115, DMG 103 (Ratio 1.717), 16 +1 yellow each, Void 13, Accuracy
   and Range unchanged. Thornstinger and the Bo Staff were amplified windows (the old "level 13"). The reading all
   three amplified windows fit: floor(20% of the +0 value) on DMG, HP, Backstab, attributes (apart, yellow), Void +2.
-  Built: the un-amplified +11 (`itemUpgrade.ts` "+11"). Not built: the amplification (host or donor base, floor or
-  round, AC/Mana/resists open). The dump's index is 11 (2026-12-12, two +11 items: `Primary-Slot11  Wu's Fist of
+  Built: the un-amplified +11 (`itemUpgrade.ts` "+11").
+  **The amplification, settled further and built** (2026-12-12, the owner's own windows, two screenshots, after being
+  asked "What does the new +11 slot add?"): Engineer's Ring (page AC 20, HP 5, Mana/End 20, STR..CHA 5) +11 with the
+  Amplification EMPTY reads AC 42, HP 16, Mana/End 42, each attribute 16, SV Void 11; with its own Engineer's Ring
+  (Exaltation) in Amplification AC 46, HP 17, Mana/End 46, each attribute "16 +1" (yellow), SV Void 13. The exaltation
+  itself: "Tier 0 0/1, This item cannot be upgraded", "fits in slot types: (Amplification Exaltation)". Wu's Fist of
+  Mastery (page DMG 16, Delay 22, no stats): +10 DMG 32, Ratio 1.455, Accuracy 25%; +11 empty DMG 33, Ratio 1.5,
+  Accuracy 27.5%, NO SV Void line; +11 with its own exaltation DMG 36, Ratio 1.636, Accuracy 27.5%, SV Void 2. What
+  they settle: AC, Mana and End take floor(20% of the +0 value) like DMG, HP and the attributes (20 -> 4, 5 -> 1,
+  16 -> 3.2 -> 3); the +2 SV Void comes even on an item whose un-amplified +11 shows none; Accuracy and Range
+  unchanged. Built (`itemUpgrade.ts` "THE AMPLIFIED +11", `ItemUpgradeState.amplified`; the slider's Amplified box;
+  a worn item by its dump `-Slot11` row). Still open: host vs donor base (every window holds the item's own
+  exaltation), floor vs round (no fraction above .4 seen: 2.4, 3.2, 8.4), resists, regens, Haste, a stated SV Void.
+  The dump's index is 11 (2026-12-12, two +11 items: `Primary-Slot11  Wu's Fist of
   Mastery (Exaltation)`, `Fingers-Slot11  Engineer's Ring (Exaltation)`; `inventorySlots.ts AMPLIFICATION_SOCKET_INDEX`).
 - **The regens qualify the synthetic SV Void** (2026-11-28, game window): Talisman of Kejaar
   Kerrath +10 states only HP/Mana/End Regen (2 -> 12, +1 a tier) and shows SV. Void 10. Bloodstar

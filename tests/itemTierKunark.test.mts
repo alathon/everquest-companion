@@ -11,6 +11,7 @@ import {
   ITEM_STATS_KNOWN_MAX_TIER,
   PLUS11_HOW_TO,
   PLUS11_STATS_NOTE,
+  plus11StatsNote,
   RAID_ITEM_TIER_TEXT,
   expToNextTier,
   nextTierNeedsRaidItem,
@@ -76,7 +77,9 @@ test('stats at +11: the settled ones move on, the rest are held at +10; the tier
   assert.equal(tierBonusPct(11), 100, "+11 shows +10's percent (a +11 window has no tier bar)")
   assert.equal(statsHeldAtKnownMax(10), false)
   assert.equal(statsHeldAtKnownMax(11), true)
-  assert.equal(PLUS11_STATS_NOTE, '+11 Backstab, regens, Haste, a stated SV Void and Weight over 5.0 not known yet, shown at +10; an Amplification Exaltation not counted')
+  assert.equal(PLUS11_STATS_NOTE, '+11 Backstab, regens, Haste, a stated SV Void and Weight over 5.0 not known yet, shown at +10; Amplification slot taken as empty')
+  // Amplified (the slider's box, or a worn item's filled slot) the note says what the exaltation adds instead.
+  assert.match(plus11StatsNote(true), /shown at \+10; Amplified: \+20% of the \+0 DMG, HP, AC, Mana, End, Backstab and attributes/)
   assert.doesNotMatch(PLUS11_STATS_NOTE, /until Kunark/, 'a +11 reads only after launch, so the note never says "until Kunark"')
   const s10 = { full: 10, fraction: 0 }
   const s11 = { full: 11, fraction: 0 }

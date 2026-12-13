@@ -433,7 +433,9 @@ export function sanitizeUpgrade(raw: unknown): ItemUpgradeState {
   const o = asRecord(raw)
   if (o === null || typeof o.full !== 'number' || typeof o.fraction !== 'number') return ITEM_UPGRADE_BASE
   if (!Number.isFinite(o.full) || !Number.isFinite(o.fraction)) return ITEM_UPGRADE_BASE
-  return normalizeUpgradeState({ full: o.full, fraction: o.fraction })
+  const state = normalizeUpgradeState({ full: o.full, fraction: o.fraction })
+  // The slider's Amplified box (UpgradeSlider.tsx) is kept at any tier so it comes back ticked; it counts at +11 only.
+  return o.amplified === true ? { ...state, amplified: true } : state
 }
 
 // ---- the Recommended tab (view id `plan`) ------------------------------------------------------

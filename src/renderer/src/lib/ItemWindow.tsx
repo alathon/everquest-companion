@@ -28,11 +28,12 @@ import {
   tierBonusPct,
   unlockedExaltationSlots,
   RAID_ITEM_TIER_TEXT,
-  PLUS11_STATS_NOTE,
+  plus11StatsNote,
+  type ItemStat,
   type ItemStatBlock
 } from '@shared/itemStats'
 import { itemMaxTierNow } from '@shared/eraScope'
-import { scaleStatBlock, withPenaltyRule, type ItemUpgradeState } from '@shared/itemUpgrade'
+import { amplificationText, amplifiedParts, scaleStatBlock, withPenaltyRule, type ItemUpgradeState } from '@shared/itemUpgrade'
 import { itemDisplayName } from '@shared/itemDisplayName'
 import { skillModsTitle, splitSkillModFlags } from '@shared/planner/skillMod'
 import { tierReading } from './itemTierReading'
@@ -48,7 +49,8 @@ export const EQ_ITEM_COLORS = {
   value: '#e9eaf2',
   effect: '#f08ae0', // effects + filled exaltations — magenta
   ratio: '#ff8079', // damage ratio — red
-  meter: '#d9b25f'
+  meter: '#d9b25f',
+  amplified: '#ffe066' // an attribute's amplified part — yellow, as in game
 } as const
 
 const MONO = '"Consolas","Courier New",monospace'
@@ -71,11 +73,14 @@ export function itemIconUrl(iconId: number): string {
 function Row({
   label,
   value,
+  apart,
   color,
   compact
 }: {
   label?: string
   value: string
+  /** an amplified attribute's part, drawn after the value in yellow, as the game does (`16 +1`) */
+  apart?: string
   color?: string
   compact?: boolean
 }): JSX.Element {
@@ -97,6 +102,11 @@ function Row({
         }}
       >
         {value}
+        {apart !== undefined && (
+          <Box component="span" title={`${apart} from its Amplification Exaltation`} sx={{ color: EQ_ITEM_COLORS.amplified, ml: 0.5 }}>
+            {apart}
+          </Box>
+        )}
       </Typography>
     </Stack>
   )
@@ -108,6 +118,15 @@ function Line({ children, color, compact }: { children: React.ReactNode; color?:
       component="div"
       sx={{ color: color ?? EQ_ITEM_COLORS.text, fontSize: compact ? 11 : 12, fontFamily: MONO, lineHeight: 1.45 }}
     >
+      {children}
+    </Typography>
+  )
+}
+
+/** One small line under the tier meter (the exp to the next tier, the raid item, the +11 notes). */
+function TierNote({ children, compact, testId, color }: { children: React.ReactNode; compact?: boolean; testId?: string; color?: string }): JSX.Element {
+  return (
+    <Typography sx={{ color: color ?? EQ_ITEM_COLORS.label, fontSize: compact ? 10 : 11, fontFamily: MONO, mt: 0.3 }} data-testid={testId}>
       {children}
     </Typography>
   )
@@ -129,12 +148,15 @@ function TierBlock({
   tier,
   compact,
   note,
-  bonus
+  bonus,
+  amplified
 }: {
   tier: number
   compact?: boolean
   note?: string
   bonus?: string
+  /** the drawn state is an amplified +11: what the exaltation adds, in words (`amplificationText`) */
+  amplified?: string
 }): JSX.Element {
   const next = expToNextTier(tier)
   const maxTier = itemMaxTierNow()
@@ -165,21 +187,10 @@ function TierBlock({
           }}
         />
       </Box>
-      {next !== null && (
-        <Typography sx={{ color: EQ_ITEM_COLORS.label, fontSize: compact ? 10 : 11, fontFamily: MONO, mt: 0.3 }}>
-          {next} item exp merged reaches Tier {tier + 1}
-        </Typography>
-      )}
-      {raid && (
-        <Typography sx={{ color: EQ_ITEM_COLORS.label, fontSize: compact ? 10 : 11, fontFamily: MONO, mt: 0.3 }} data-testid="item-tier-raid">
-          Tier {tier + 1} {RAID_ITEM_TIER_TEXT}
-        </Typography>
-      )}
-      {statsHeldAtKnownMax(tier) && (
-        <Typography sx={{ color: EQ_ITEM_COLORS.label, fontSize: compact ? 10 : 11, fontFamily: MONO, mt: 0.3 }} data-testid="item-tier-stats-note">
-          {PLUS11_STATS_NOTE}
-        </Typography>
-      )}
+      {next !== null && <TierNote compact={compact}>{next} item exp merged reaches Tier {tier + 1}</TierNote>}
+      {raid && <TierNote compact={compact} testId="item-tier-raid">Tier {tier + 1} {RAID_ITEM_TIER_TEXT}</TierNote>}
+      {statsHeldAtKnownMax(tier) && <TierNote compact={compact} testId="item-tier-stats-note">{plus11StatsNote(amplified !== undefined)}</TierNote>}
+      {amplified !== undefined && <TierNote compact={compact} testId="item-tier-amplified" color={EQ_ITEM_COLORS.amplified}>{amplified}</TierNote>}
       {!compact && (
         <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap', mt: 0.6 }}>
           {sockets.map((s) => (
@@ -378,14 +389,14 @@ function StatPairs({
   rows,
   compact
 }: {
-  rows: { key: string; value: string }[]
+  rows: ItemStat[]
   compact?: boolean
 }): JSX.Element | null {
   if (rows.length === 0) return null
   return (
     <Box sx={{ mt: 0.5, display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 2 }}>
       {rows.map((s, i) => (
-        <Row key={`${s.key}${i}`} label={statLabel(s.key)} value={s.value} compact={compact} />
+        <Row key={`${s.key}${i}`} label={statLabel(s.key)} {...amplifiedParts(s)} compact={compact} />
       ))}
     </Box>
   )
@@ -494,10 +505,12 @@ export function ItemWindow({
   simulated = true,
   penaltiesGrow = false
 }: ItemWindowProps): JSX.Element {
-  const block = useMemo(() => {
+  const { block, amplified } = useMemo(() => {
     const base = stats ?? (rawStats ? parseStatsBlock(rawStats) : undefined)
     // The item's penalty rule (itemUpgrade.ts PENALTIES), whichever road the block took.
-    return base && upgrade ? scaleStatBlock(withPenaltyRule(base, penaltiesGrow), upgrade) : base
+    if (!base || !upgrade) return { block: base, amplified: undefined }
+    // An amplified +11 says what its Amplification Exaltation adds, off the base block (itemUpgrade.ts "+11").
+    return { block: scaleStatBlock(withPenaltyRule(base, penaltiesGrow), upgrade), amplified: amplificationText(base, upgrade) }
   }, [stats, rawStats, upgrade, penaltiesGrow])
   const meter = tierReading(simulated ? upgrade : undefined, itemTierFromName(name), observedTier)
 
@@ -515,7 +528,7 @@ export function ItemWindow({
       <IdentityLines block={block} compact={compact} />
 
       {/* Item level — only when the name carries it, or we watched this character merge it */}
-      {meter.tier !== undefined && <TierBlock tier={meter.tier} compact={compact} note={meter.note} bonus={meter.bonus} />}
+      {meter.tier !== undefined && <TierBlock tier={meter.tier} compact={compact} note={meter.note} bonus={meter.bonus} amplified={amplified} />}
 
       <StatGrid block={block} compact={compact} />
       <StatPairs rows={attrs} compact={compact} />

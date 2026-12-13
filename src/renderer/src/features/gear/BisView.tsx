@@ -10,7 +10,7 @@
 import { useDeferredValue, useEffect, useMemo, useState, type JSX, type ReactNode } from 'react'
 import { Box, Checkbox, Chip, FormControlLabel, Stack, TextField, Typography } from '@mui/material'
 import { CLASS_ABBRS, type ClassAbbr } from '@shared/classCombo'
-import { ITEM_UPGRADE_BASE, type ItemUpgradeState } from '@shared/itemUpgrade'
+import { ITEM_UPGRADE_BASE, isAmplified, withAmplification, type ItemUpgradeState } from '@shared/itemUpgrade'
 import { alignPairsToWorn, bisAdmits, buildBisSheet, defaultChipCaps, itemHasteCap, wornBySheet, type BisOptions } from '@shared/planner/bisSheet'
 import type { GearRow } from '@shared/planner/gear'
 import { scaleGearRow } from '@shared/planner/gearScale'
@@ -97,10 +97,12 @@ function useWorn(compare: GearCompareData, state: ItemUpgradeState): { cells: Ma
     const rows: GearRow[] = []
     for (const [cell, host] of compare.equipped) {
       const base = compare.byKey.get(host.key)
-      // At the slider's state, as the candidates are: like for like (the worn +N is still shown).
-      const row = base === undefined ? undefined : scaleGearRow(base, state)
+      // At the slider's state, as the candidates are: like for like (the worn +N is still shown). Its Amplification is
+      // its own: amplified at +11 when the dump says the slot is filled, not when it is empty (whatever the box says).
+      const amplified = host.amplified === true
+      const row = base === undefined ? undefined : scaleGearRow(base, withAmplification(state, amplified))
       if (row !== undefined) rows.push(row)
-      cells.set(cell, { name: host.name, tier: host.tier, row })
+      cells.set(cell, { name: host.name, tier: host.tier, ...(amplified ? { amplified } : {}), row })
     }
     return { cells, rows }
   }, [compare, state])
@@ -358,7 +360,7 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
           <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="bis-summary">
             {`${String(sheet.filled)} of ${String(sheet.cells.length)} slots filled · ${sheet.aim === undefined ? 'board total' : 'towards your targets'} ${sheet.total.toFixed(1)} · ${String(activeChips(setup.split).filter((c) => setup.board[c] !== 'Off').length)} stats count`}
           </Typography>
-          <BisCells sheet={sheet} worn={worn.cells} model={model} setup={ranked} classes={classes.classes} owned={owned} collected={collected} wishes={wishes} excluded={excluded} plus={plus.full} hasteRoom={hasteRoom} level={prefs.level} obtainNote={obtainNote} onOpenLoot={onOpenLoot} />
+          <BisCells sheet={sheet} worn={worn.cells} model={model} setup={ranked} classes={classes.classes} owned={owned} collected={collected} wishes={wishes} excluded={excluded} plus={plus.full} amplified={isAmplified(plus)} hasteRoom={hasteRoom} level={prefs.level} obtainNote={obtainNote} onOpenLoot={onOpenLoot} />
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
             {sheet.aim !== undefined && "A card's score is what its item adds towards your targets on top of the other slots: 100 is one stat of your top tier from nothing to its target. "}
             Hover a slot to compare its best item with what you wear and see where it drops; click it for the next five. An amber card means the best item is not what you wear. A stat past your cap counts less, so a card's score is what the item adds to this loadout. Haste does not stack: a slot is credited only for haste above what your other slots give. Weapon ratios count only in Primary, Secondary and Range, never in an Any slot; Primary and a two-hander add the damage bonus, Secondary counts by your dual wield chance (eqlwiki's Dual Wield model). A Lore item is placed once; any other item may fill both rings, both ears, both wrists.

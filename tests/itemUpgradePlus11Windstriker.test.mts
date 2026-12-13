@@ -52,7 +52,8 @@ test('WINDSTRIKER +11 WITH ITS OWN EXALTATION IN AMPLIFICATION: +10 HP, +9 DMG, 
   // The window: HP 115, Accuracy +27.5%, Base Dmg 103, Ratio 1.717, Range 310, STR/AGI/DEX "16 +1", SV Void 13.
   // The reading every amplified window fits (Thornstinger and Bo Staff too, itemUpgradeKunarkWindows.test.mts):
   // floor(20% of the +0 value) on DMG, HP and each attribute (the attribute part shown apart), +2 Void, nothing on
-  // Accuracy, Range or Weight. Recorded, not built: host or donor base, floor or round, and the other stats are open.
+  // Accuracy, Range or Weight. Built since 2026-12-12 (itemUpgradeAmplified.test.mts pins it through scaleStatBlock);
+  // still open: host or donor base, floor or round, resists and regens.
   const amp = (base: number): number => Math.floor(base / 5)
   const s = scaleStatBlock(WINDSTRIKER, at(11))
   assert.deepEqual([105 + amp(50), s.dmg! + amp(45), 11 + 2, amp(5)], [115, 103, 13, 1])

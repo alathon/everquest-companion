@@ -10,6 +10,7 @@
 import { type JSX } from 'react'
 import { Stack, Typography } from '@mui/material'
 import type { ClassAbbr } from '@shared/classCombo'
+import { ITEM_STATS_KNOWN_MAX_TIER } from '@shared/itemStats'
 import { cellScore, type BisCell, type CellScore } from '@shared/planner/bisSheet'
 import type { GearRow } from '@shared/planner/gear'
 import type { TierSetup } from '@shared/planner/tierChips'
@@ -25,6 +26,8 @@ import { CompareLine, CompareTable, SourceLine } from './BisParts'
 export interface WornCell {
   name: string
   tier?: number
+  /** its +11 Amplification slot holds an exaltation (the dump): its row is read amplified */
+  amplified?: boolean
   row?: GearRow
 }
 
@@ -36,6 +39,8 @@ export interface BisCompareProps {
   classes: readonly ClassAbbr[]
   /** the slider's tier both items are scored at */
   plus: number
+  /** the slider's Amplified box is on (+11 only): the candidate is scored amplified */
+  amplified?: boolean
   /** item haste that can still count (`itemHasteRoom`) */
   hasteRoom?: number
   /** the board's Level box: the STA/WIS/INT conversion note under the table is worded for it */
@@ -103,14 +108,23 @@ function ratioHint(rows: readonly CompareRow[], cell: BisCell['cell'], model: Ti
   return hand === 'PRIMARY' ? [mainHandText(model.melee.level)] : []
 }
 
-/** Which tier the numbers are at, and the tier the worn copy really is when that differs. */
-function plusNote(plus: number, worn: WornCell | undefined): string {
-  const head = `Both at +${String(plus)} (the slider)`
-  return worn?.row !== undefined && (worn.tier ?? 0) !== plus ? `${head}; you wear yours at +${String(worn.tier ?? 0)}.` : `${head}.`
+/** Which tier the numbers are at, and the tier the worn copy really is when that differs; at +11, which is amplified. */
+function plusNote(plus: number, worn: WornCell | undefined, amplified = false): string {
+  const head = `Both at +${String(plus)}${amplified ? ', amplified' : ''} (the slider)`
+  const tier = worn?.row !== undefined && (worn.tier ?? 0) !== plus ? `; you wear yours at +${String(worn.tier ?? 0)}` : ''
+  return `${head}${tier}${ampNote(plus, worn, amplified)}.`
+}
+
+/** At +11, whose Amplification Exaltation counts: the slider's box for the candidate, the dump for the worn copy. */
+function ampNote(plus: number, worn: WornCell | undefined, amplified: boolean): string {
+  if (plus <= ITEM_STATS_KNOWN_MAX_TIER || worn?.row === undefined) return ''
+  if (worn.amplified === true) return '; yours is amplified, by the exaltation in its own Amplification slot'
+  if (!amplified) return ''
+  return (worn.tier ?? 0) > ITEM_STATS_KNOWN_MAX_TIER ? '; yours has its Amplification slot empty, so it is not amplified' : '; yours is read un-amplified (no Amplification slot below +11)'
 }
 
 function wornName(worn: WornCell): string {
-  return `${worn.name}${worn.tier === undefined || worn.tier === 0 ? '' : ` +${String(worn.tier)}`}`
+  return `${worn.name}${worn.tier === undefined || worn.tier === 0 ? '' : ` +${String(worn.tier)}`}${worn.amplified === true ? ' (amplified)' : ''}`
 }
 
 function WornPart({ worn, score, same }: { worn: WornCell | undefined; score: number | undefined; same: boolean }): JSX.Element {
@@ -141,7 +155,7 @@ export default function BisCompare(props: BisCompareProps): JSX.Element {
       ))}
       {pick !== undefined && <SourceLine text={sourceText(pick.row)} item={pick.row.name} />}
       {m.budget !== undefined && <Typography variant="caption" sx={{ color: TONE_COLOUR[m.budget.tone] }}>{m.budget.text}</Typography>}
-      <Typography variant="caption" sx={{ color: 'text.disabled' }}>{plusNote(props.plus, worn)}</Typography>
+      <Typography variant="caption" sx={{ color: 'text.disabled' }}>{plusNote(props.plus, worn, props.amplified)}</Typography>
     </Stack>
   )
 }

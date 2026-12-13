@@ -81,7 +81,7 @@ import {
   type InventoryDump,
   type InventoryEntry
 } from './outputs/inventory'
-import { AMPLIFICATION_SOCKET_INDEX, SOCKET_TYPE_OF_INDEX } from './planner/inventorySlots'
+import { AMPLIFICATION_SOCKET_INDEX, SOCKET_TYPE_OF_INDEX, amplificationOf } from './planner/inventorySlots'
 import { ownershipKey } from './planner/ownership'
 
 // ---- the grid ------------------------------------------------------------------------
@@ -213,13 +213,6 @@ function socketsOf(entry: InventoryEntry): SheetSocket[] {
   }
   const order = ['Focus', 'Click', 'Worn', 'Proc']
   return out.sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type))
-}
-
-/** The row's +11 Amplification child: its exaltation's name, null when `Empty`, undefined when there is none. */
-function amplificationOf(entry: InventoryEntry): string | null | undefined {
-  const child = entry.children.find((c) => c.path[c.path.length - 1] === AMPLIFICATION_SOCKET_INDEX)
-  if (child === undefined || (!child.empty && !child.parsedName.exaltation)) return undefined
-  return child.empty ? null : child.parsedName.base
 }
 
 /** An exaltation sitting in the Amplification slot of a +11 item, wherever that item is (a bag's 11th slot is not one). */
@@ -488,6 +481,8 @@ export interface WornItemBlock {
   tier?: number | undefined
   /** the committed DB's stat block; `undefined` is an item the DB had nothing for */
   block?: ItemStatBlock | undefined
+  /** its +11 Amplification slot holds an exaltation (`SheetItem.amplification` a name): it reads amplified */
+  amplified?: boolean
 }
 
 /**
@@ -497,7 +492,7 @@ export interface WornItemBlock {
  * base state, which `scaleStatBlock` answers with an equal block (a copy, never a rewrite).
  */
 export function wornBlock(worn: WornItemBlock): ItemStatBlock | undefined {
-  return worn.block ? scaleStatBlock(worn.block, upgradeStateForTier(worn.tier)) : undefined
+  return worn.block ? scaleStatBlock(worn.block, upgradeStateForTier(worn.tier, worn.amplified === true)) : undefined
 }
 
 /**

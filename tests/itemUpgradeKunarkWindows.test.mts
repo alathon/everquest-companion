@@ -200,7 +200,8 @@ test('FUNGUS COVERED SCALE TUNIC +2 (NO TIER BAR SHOWN): ONLY 3/4 FITS, AND THE 
 // the +10 rules, the owner's Windstriker +11 with its Amplification slot empty, 2026-12-10:
 // itemUpgradePlus11Windstriker.test.mts); each window below is that plus floor(20% of the +0 value) on DMG, HP,
 // Backstab and each attribute (the attribute part yellow) and +2 Void, the one amplification reading every window
-// fits. The reading is recorded, not built (itemUpgrade.ts "+11").
+// fits. Built since 2026-12-12 (itemUpgrade.ts "THE AMPLIFIED +11"; itemUpgradeAmplified.test.mts pins these windows
+// through scaleStatBlock with the state amplified).
 const amp = (base: number): number => Math.floor(base / 5)
 
 test('THORNSTINGER +11, AMPLIFIED WITH ITSELF: THE UN-AMPLIFIED +11 PLUS 20% OF EACH +0 VALUE IS THE WINDOW, BACKSTAB TOO', () => {
