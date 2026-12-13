@@ -11,7 +11,7 @@ import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { ItemIcon } from '../../lib/ItemIcon'
 import type { InventoryRow } from '../inventory/reconcile'
 import { isQuestItem } from './lootItemData'
-import { useHeldWhere } from '../inventory/useHeldWhere'
+import type { HeldWhere } from '../inventory/useHeldWhere'
 import { withWhere } from '@shared/outputs/heldWhere'
 import { moreLabel, splitTags } from '../../components/chipTags'
 import { useKnowledgeChips, type ChipSpec } from './KnowledgeBadge'
@@ -129,8 +129,7 @@ function estimateOf(g: { invOnly?: boolean; owned?: number }, inv: InventoryRow 
   return { n: inv?.net ?? 0, since: inv?.sinceExport ?? 0 }
 }
 
-const InventoryEstimate = memo(function InventoryEstimate({ name, n, since = 0 }: { name: string; n: number; since?: number }): JSX.Element {
-  const where = useHeldWhere()
+const InventoryEstimate = memo(function InventoryEstimate({ name, n, since = 0, where }: { name: string; n: number; since?: number; where: HeldWhere }): JSX.Element {
   if (n <= 0) return <Box component="span" sx={{ color: 'text.disabled' }}>-</Box>
   // part of it arrived after the inventory export: counted from the log until the next one (owner, 2026-12-06)
   const sinceWords = since > 0 ? `${String(since)} of these since your inventory export: counted from your log until you type /outputfile inventory` : undefined
@@ -167,11 +166,14 @@ export const GroupedRow = memo(function GroupedRow({
   g,
   knowledge,
   inv,
+  where,
   onSelect
 }: {
   g: GroupRow
   knowledge?: ItemKnowledge
   inv?: InventoryRow
+  /** where an item's copies are, asked once by the table: a row asking for itself read what is owned again per row */
+  where: HeldWhere
   onSelect: (item: string) => void
 }): JSX.Element {
   const posky = isQuestItem(g.item)
@@ -204,7 +206,7 @@ export const GroupedRow = memo(function GroupedRow({
         {g.invOnly ? '-' : g.count}
       </TableCell>
       <TableCell align="right">
-        <InventoryEstimate name={g.item} {...estimateOf(g, inv)} />
+        <InventoryEstimate name={g.item} {...estimateOf(g, inv)} where={where} />
       </TableCell>
       <TableCell sx={{ color: 'text.secondary' }}>{g.topSource ?? '-'}</TableCell>
       <TableCell align="right" sx={{ color: 'text.secondary' }}>
