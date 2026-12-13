@@ -26,7 +26,8 @@
  *      and at the narrowest card (owner, 2026-12-12).
  *  12. the cards are packed (owner, 2026-12-12): at 1280 and 1000 px, closed and with HEAD open, no card is taller
  *      than its content, none has a hole above it, and opening HEAD moves no other card to another column; the
- *      page never scrolls sideways at 1000, 1280, 1600 and 1920 px.
+ *      page never scrolls sideways at 1000, 1280, 1600, 1920 and 2110 px (six cards a row at the 220 px minimum, the
+ *      owner's window), nor after the window shrinks from 2560 px with HEAD open.
  *
  * Runs on the committed `Primitive_freeport-Inventory.txt` dump, as gear.e2e.mts does, for a pinned
  * WAR/MNK/SHM at +11.
@@ -240,7 +241,7 @@ async function stepPacked(page: Page): Promise<void> {
     const shifted = back.filter((b) => Math.abs(b.top - (shut.find((s) => s.key === b.key)?.top ?? b.top)) > 1 || before.get(b.key) !== b.left).map((b) => b.key)
     check(`[${String(w)} px] closing HEAD puts every card back`, shifted.length === 0, shifted.join(' '))
   }
-  for (const w of [1000, 1280, 1600, 1920]) {
+  for (const w of [1000, 1280, 1600, 1920, 2110]) {
     await resize(page, w)
     await page.evaluate((q) => document.querySelector(q)?.scrollTo({ top: 0 }), VIEW)
     await expectNoSidewaysScroll(page, [VIEW], `Best in slot at ${String(w)} px`)
@@ -268,6 +269,15 @@ async function stepPacked(page: Page): Promise<void> {
     await page.click('[data-testid="bis-mode-tier"]', { timeout: 15_000 })
     await page.waitForTimeout(500)
   }
+  // A WIDE LAYOUT DOES NOT HOLD THE PAGE WIDE: six columns with HEAD open at 2560 px, then the window narrows.
+  await resize(page, 2560)
+  await head.click({ position: { x: 12, y: 8 } })
+  await until(async () => (await countOf(page, '[data-testid="bis-cell"][data-cell="HEAD"] [data-testid="bis-next-row"]')) > 0, 10_000)
+  await resize(page, 1280)
+  await page.mouse.move(5, 5)
+  await expectNoSidewaysScroll(page, [VIEW], 'Best in slot shrunk from 2560 to 1280 px, HEAD open')
+  await head.click({ position: { x: 12, y: 8 } })
+  await until(async () => (await countOf(page, '[data-testid="bis-next-row"]')) === 0, 10_000)
   // THE +11 ROUTE WRAPS, NEVER CUT (owner, 2026-12-12, "…Void Fragment of the B…" in a narrow panel): at 1000 px here
   // and on the Gear tab's toolbar.
   await resize(page, 1000)
