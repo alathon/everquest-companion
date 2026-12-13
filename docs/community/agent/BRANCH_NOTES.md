@@ -268,15 +268,32 @@ where one exists.
     forces the grid to it (Ranged ratio in S so RANGE's rows carry ratio notes) and runs `expectNoBrokenWords`.
     A very long single word (a 17-letter "prestidigitator's") would widen the row rather than break: none is in a
     runner-up list the specs see.
-  - PACKED CARDS (owner, 2026-12-12: "some sort of stretch panel grid"): `SheetGrid` is `lib/MasonryGrid.tsx`, a CSS grid
-    with the old columns (`repeat(auto-fill, minmax(220px, 1fr))`) and 2 px rows; each card's wrapper gets an explicit
-    column and `row / span n` from `lib/masonry.ts` `placeMasonry`. Column = leftmost within 24 px (`SLACK`) of the
-    shortest, chosen from the CLOSED heights (the open card's last closed height), so opening a card moves nothing
-    sideways; rows come from the drawn heights. The DOM stays in slot order (Tab, specs). Measured in a layout effect
-    after each render plus a ResizeObserver on the grid and the cards; the column count is computed from the grid's
-    width (the computed `grid-template-columns` lists implicit tracks too, so it cannot be read back). A spec that
-    forces `gridTemplateColumns` on `bis-cells` (the 220 px narrowest card) still works: the count formula is the same.
-    Guard: `tests/e2e/pageGuards.mts` `expectPackedCards` (no card taller than its content, no hole above a card).
+  - ALIGNED CARDS (owner, 2026-12-13, on the packed (masonry) grid's staggered tops: "ewwww ugly", "no longer aligned";
+    before that, 2026-12-12, an open card's row stretched tall and empty: "some sort of stretch panel grid"). `SheetGrid`
+    is `lib/AlignedGrid.tsx`: a plain CSS grid (`repeat(auto-fill, minmax(min, 1fr))`, items stretched), so with nothing
+    open every row is as tall as its tallest card and the tops line up with no script. The open card's open part is
+    wrapped in `data-grid-extra` (`SheetCard`); the grid measures once per render and on a ResizeObserver (items set to
+    `align-items: start` for the read and put back in the same task, nothing painted between), works out with
+    `lib/gridHang.ts` `heldHang` how far the open card reaches past its row (its closed height = its height minus the
+    open part; the row = the tallest closed card in it), gives its wrapper that much negative bottom margin (the row is
+    sized as if closed) and moves the cards under it in its column down by as much (`position: relative; top`), plus
+    that much padding under the grid. The column count is the computed `grid-template-columns`' track count (all items
+    are auto-placed, so there are no implicit tracks). DOM order unchanged (Tab, specs). Each grid item's first child
+    takes `flex-grow: 1`, so the drawn card fills the row. TRAP: `AlignedGrid.tsx` and a pure `alignedGrid.ts` beside
+    it collide on Windows' case-blind file system (tsc TS1261); hence `gridHang.ts`. Replaced `MasonryGrid.tsx` and
+    `masonry.ts` (2026-12-12 to 12-13). Guard: `tests/e2e/pageGuards.mts` `expectAlignedCards(page, root, label, {
+    open })` (rows in slot order, tops level and cards equally tall within 1 px, each drawn card filling its place;
+    with `open`, only the cards under it in its column moved, all by its hang).
+  - CARD WIDTH FROM THE NAMES (owner, 2026-12-13, "Enchanted / Dwarven Plate / Helm" in a 220 px card: "it's like the
+    panel doesn't realize the 2 icons are inside it cause the text to not have enough size"). `SheetGrid`'s `min` is
+    `useSheetCardMin(lines)` (`BisParts.tsx`; pure `gear/sheetCardWidth.ts`): the widest item line (22 px icon, the
+    name in body2 600, two 20 px buttons, 6 px spacing) or Next best row (the name in caption plus its worn / on pet
+    mark, the score, the buttons), each name counted up to 260 px (`NAME_CAP`; a longer one wraps at spaces), plus the
+    card's 18 px border and padding, never under 220 px. Measured with `lib/textWidth.ts` in the theme font, MUI's
+    letter spacing added (the canvas leaves it out); memoised on the callers' `lines` (`BisCells`: the sheet's cells
+    and the worn map; `PetsBis`: the sheet's cards). Guard: `pageGuards.mts` `expectNamesOnOneLine` (bis-sheet opens
+    every card at 1280, 1600 and 2228 px). The narrow-card checks (`repeat(auto-fill, 220px)` forced on `bis-cells`)
+    still run: there names may wrap, at spaces only.
   - NO SIDEWAYS SCROLL (owner's wide-window screenshot, 2026-12-12): `bis-view` scrolls both ways, so anything wider
     than it shifts the whole page. The Hit my targets totals table was the one found (below ~1100 px with a set picked);
     it scrolls in its own box (`bis-totals-scroll`). `pageGuards.mts` `expectNoSidewaysScroll` names what sticks out.
@@ -287,9 +304,8 @@ where one exists.
     a crop of a ~2110-2140 px window: six 222 px card columns and the toolbar's first row ending at Spell haste are
     what the app draws there, unscrolled (his 2026-12-12 full-screen shot had the window's right side off the
     screen). Ask for the whole window, sidebar and a sideways scrollbar visible, before hunting this again. The
-    bis-sheet spec checks 2110 px and a shrink from 2560 px with HEAD open. The masonry count (`masonryColumns`,
-    +0.5 px) can be one more than CSS's auto-fill within half a pixel of a boundary; the extra track is then implicit
-    and takes the leftover space (measured: 219.6 px), so nothing overflows.
+    bis-sheet spec checks 2110 px and a shrink from 2560 px with HEAD open. (The masonry grid's own column count, which could be one more than CSS's auto-fill near a boundary, is gone with
+    it: the aligned grid lets CSS place the cards.)
     Later the same night, his whole window (a 2253 px shot at scale 1, text drag-selected in HEAD): 2225-2230 CSS px,
     where "I have Ambidexterity" ends the toolbar's first row at 2180 px. `bisPageProbe.mts` `EQ_PROBE_SWEEP` (HEAD
     open; `scrollLeft` forced on bis-view, its 9 ancestors and every box inside it 100 px or wider that is not
@@ -297,7 +313,8 @@ where one exists.
     (scale 1), 1770-1790 px (`EQ_PROBE_SCALE=1.25`) or 1475-1495 px (1.5). Guard: `pageGuards.mts`
     `expectNoForcedSidewaysScroll(page, root, label)` (an `overflow: hidden` box has no scrollbar, but a drag-select
     or a focus still scrolls it; inside the root it forces only `overflow-x: hidden` boxes, so a table's own `auto`
-    scroll box is left alone); the bis-sheet spec runs it beside `expectNoSidewaysScroll`, 2228 px included.
+    scroll box is left alone); the bis-sheet spec runs it beside `expectNoSidewaysScroll`, 2228 px included, and 1746 px (2026-12-13, the owner's
+    shot of the left cut again: "elee)", "durance", "WAYS WINS").
   - Excluded items (Malkil, 2026-12-12): `gear/excludedItems.ts`, `eq.gear.bisExcluded.byCharacter`, item keys per
     character + server; gated first in `bisAdmits` (`BisOptions.excluded`), so a held or worn copy does not bring one back.
     The store is the shared `lib/characterMarks.ts` (also the Factions don't-care marks): a new per-character set of
