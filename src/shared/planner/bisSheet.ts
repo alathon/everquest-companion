@@ -24,10 +24,11 @@
 import type { ClassAbbr } from '../classCombo'
 import { isObtainable, isTemporary, type GearRow } from './gear'
 import { arrowRank, isArrow, isBow } from './bisArrows'
-import { cappedValue, improveUnderCaps, type CapCell, type CapRules, type FoldedCap } from './bisCaps'
+import { capsBind, cappedValue, countedBeside, improveUnderCaps, pastCapPoints, restOfEach, sumLoadout, type CapCell, type CapRules, type FoldedCap, type LoadoutRest } from './bisCaps'
 import { searchLoadout, type SearchCandidate, type SearchCell } from './bisSearch'
 import { gearHandedness } from './roleWeights'
-import { HARD_STAT_CAPS, isAttribute, type Attribute, type StatCap, type StatCaps } from './statCaps'
+import { roomFor, type AttributeSum } from './statOutside'
+import { HARD_STAT_CAPS, WORN_CAPS, isAttribute, type Attribute, type StatCap, type StatCaps } from './statCaps'
 import { unusableReasons } from './usability'
 import { CHIP_KEYS, RATIO_CHIPS, activeChips, isRatioChip, tierWeight, type TierChip, type TierSetup } from './tierChips'
 import { cellRatio, chipUnit, round3, tierTerms, type Conversions, type TierModel, type TierTerm } from './tierWeights'
@@ -55,8 +56,10 @@ export interface BisOptions {
   excluded?: ReadonlySet<string>
   /** item haste that can still count: the level's haste cap less the spell haste (`itemHasteRoom`); absent = no limit */
   hasteRoom?: number
-  /** the attribute caps; absent = eqlwiki's hard cap, 510 (`HARD_STAT_CAPS`). A cap the player sets on a chip wins */
+  /** the WHOLE character's attribute caps; absent = eqlwiki's hard cap, 510 (`HARD_STAT_CAPS`). A cap the player sets on a chip wins */
   statCaps?: StatCaps
+  /** attribute points that are not gear (race, AAs, buffs: `statOutside.ts`): they fill the caps first. Absent = none */
+  outside?: AttributeSum
 }
 
 export interface BisPick {
@@ -80,6 +83,8 @@ export interface BisCell {
   runnersUp: BisPick[]
   /** the best haste percent the picks in the OTHER cells give (0 when none) */
   otherHaste: number
+  /** what the picks in the OTHER cells give towards the caps, for scoring any item in this cell (`cellScore`) */
+  rest?: LoadoutRest
   /** SECONDARY left empty because a two-hander sits in PRIMARY */
   closedByTwoHander?: true
   /** AMMO holds the best arrow because RANGE holds a bow; runners-up are the next arrows */
@@ -174,9 +179,20 @@ export interface CellScore {
   terms: TierTerm[]
 }
 
-/** What each card, each runner-up and the worn compare read, so the three can never disagree. */
-export function cellScore(row: GearRow, cell: PlanSlotId, otherHaste: number, opts: Pick<BisOptions, 'setup' | 'model' | 'classes' | 'hasteRoom'>): CellScore {
-  const terms = tierTerms(row, { model: opts.model, setup: opts.setup, slot: cell, classes: opts.classes, skipHaste: true })
+/** What the other cells give, as a score in one cell reads it. A `BisCell` is one. */
+export type CellBeside = Pick<BisCell, 'otherHaste' | 'rest'>
+
+/** A term as it counts beside the rest of the loadout: past a cap, at the cap's `over` rate. */
+function besideRest(term: TierTerm, row: GearRow, rest: LoadoutRest | undefined): TierTerm {
+  if (rest === undefined || term.value === 0) return term
+  const counted = countedBeside(term, row.stats, rest)
+  return Math.abs(counted - term.value) < 1e-6 ? term : { ...term, counted, points: (term.points * counted) / term.value }
+}
+
+/** What each card, each runner-up and the worn compare read, so the three can never disagree. `beside`: the cell itself. */
+export function cellScore(row: GearRow, cell: PlanSlotId, beside: CellBeside, opts: Pick<BisOptions, 'setup' | 'model' | 'classes' | 'hasteRoom'>): CellScore {
+  const { otherHaste, rest } = beside
+  const terms = tierTerms(row, { model: opts.model, setup: opts.setup, slot: cell, classes: opts.classes, skipHaste: true }).map((t) => besideRest(t, row, rest))
   const counted = hasteCounted(row.stats.HASTE ?? 0, otherHaste, itemHasteCap(opts))
   const rate = hastePerPercent(opts)
   if (counted !== 0 && rate !== 0) terms.push({ chip: 'HASTE', value: counted, points: counted * rate })
@@ -280,10 +296,11 @@ function chipRate(opts: Pick<BisOptions, 'setup' | 'model'>, chip: TierChip): nu
   return tierWeight(opts.setup.board[chip], opts.setup.step) / chipUnit(opts.model.units, chip)
 }
 
-/** The attribute chips' default caps as plain numbers, for the totals table (STA, INT and WIS count inside HP and Mana). */
+/** The default caps as plain numbers, for the totals table: the attribute chips' (STA, INT and WIS count inside HP and Mana) and the worn ones. */
 export function defaultChipCaps(statCaps: StatCaps = HARD_STAT_CAPS): Partial<Record<TierChip, number>> {
   const out: Partial<Record<TierChip, number>> = {}
   for (const chip of CHIP_KEYS) if (isAttribute(chip) && statCaps[chip] !== undefined) out[chip] = statCaps[chip].value
+  for (const [chip, cap] of Object.entries(WORN_CAPS)) out[chip as TierChip] = cap.value
   return out
 }
 
@@ -307,6 +324,23 @@ function foldedCaps(opts: BisOptions, statCaps: StatCaps, perValue: Map<TierChip
   return out
 }
 
+/** A cap on the gear alone: the player's own number or the game's worn cap, the lower. */
+function wornCap(chip: TierChip, own: number | undefined): StatCap | undefined {
+  const game = chip === 'END_REGEN' ? WORN_CAPS.END_REGEN : undefined
+  return own === undefined || (game !== undefined && game.value <= own) ? game : { value: own, over: 0 }
+}
+
+/**
+ * The gear room under one attribute's cap. A number the player set is the WHOLE character's total too,
+ * and hard, unless it is the cap in force itself (the "Attributes to the cap" button), which keeps the
+ * soft cap's fifth.
+ */
+function attributeRoom(chip: Attribute, own: number | undefined, whole: StatCaps, outside: AttributeSum | undefined): StatCap | undefined {
+  const inForce = whole[chip]
+  const cap = own === undefined || own === inForce?.value ? inForce : { value: own, over: 0 }
+  return cap === undefined || outside === undefined ? cap : roomFor({ [chip]: cap }, outside)[chip]
+}
+
 /**
  * The caps on the board: the player's own on any chip (hard), else the attribute default
  * (eqlwiki's hard cap, or the caller's `statCaps`). The damage-first weight rides along so the caps
@@ -314,12 +348,13 @@ function foldedCaps(opts: BisOptions, statCaps: StatCaps, perValue: Map<TierChip
  */
 function capRules(opts: BisOptions): CapRules | undefined {
   const { setup } = opts
-  const statCaps = opts.statCaps ?? HARD_STAT_CAPS
+  const whole = opts.statCaps ?? HARD_STAT_CAPS
+  const statCaps = opts.outside === undefined ? whole : roomFor(whole, opts.outside)
   const caps = new Map<TierChip, StatCap>()
   const perValue = new Map<TierChip, number>()
   for (const chip of activeChips(setup.split)) {
     const own = setup.caps[chip]
-    const cap = own !== undefined ? { value: own, over: 0 } : isAttribute(chip) ? statCaps[chip] : undefined
+    const cap = isAttribute(chip) ? attributeRoom(chip, own, whole, opts.outside) : wornCap(chip, own)
     if (cap === undefined || isRatioChip(chip) || setup.board[chip] === 'Off') continue
     if (chip !== 'HASTE') caps.set(chip, cap)
     perValue.set(chip, chipRate(opts, chip))
@@ -336,11 +371,18 @@ function capPool(list: readonly Scored[], rules: CapRules): Scored[] {
   return [...new Set([...list.slice(0, CAP_WIDTH), ...extra])]
 }
 
+/** What the caps pass reads: the caps, the bow's arrow, and each list at the past-the-cap prices when a cap binds. */
+interface CapsPass {
+  rules: CapRules
+  arrow: Scored | undefined
+  surplus?: readonly (readonly Scored[])[]
+}
+
 /** The choice under caps, as indices into each cell's full list; the loadout's capped value. A placed arrow stays in its pool. */
-function solveWithCaps(lists: readonly Scored[][], start: readonly number[], rules: CapRules, arrow: Scored | undefined): { choice: number[]; total: number } {
+function solveWithCaps(lists: readonly Scored[][], start: readonly number[], { rules, arrow, surplus }: CapsPass): { choice: number[]; total: number } {
   const pools = lists.map((list, i) => {
-    const pool = capPool(list, rules)
-    return arrow !== undefined && start[i] >= 0 && list[start[i]] === arrow && !pool.includes(arrow) ? [...pool, arrow] : pool
+    const placed = start[i] >= 0 ? [list[start[i]]] : []
+    return [...new Set([...capPool(list, rules), ...(surplus?.[i].slice(0, SEARCH_WIDTH) ?? []), ...placed])]
   })
   const cells: CapCell[] = searchOrder().map((cell, i) => ({
     list: pools[i],
@@ -364,23 +406,34 @@ function solveWithCaps(lists: readonly Scored[][], start: readonly number[], rul
 /** How far down a cell's list the runners-up are re-scored against the loadout's haste before the top five are kept. */
 const RUNNER_POOL = 40
 
+interface CellReading {
+  otherHaste: number
+  opts: BisOptions
+  ordered?: boolean
+  taken?: ReadonlySet<string>
+  rest?: LoadoutRest
+  /** the cell's list at the past-the-cap prices, when a cap binds */
+  surplus?: readonly Scored[]
+}
+
 /** One cell read back; `ordered` keeps the list's own order for the runners-up (the arrows, by damage). */
-function readCell(cell: PlanSlotId, list: readonly Scored[], index: number, { otherHaste, opts, ordered, taken }: { otherHaste: number; opts: BisOptions; ordered?: boolean; taken?: ReadonlySet<string> }): BisCell {
+function readCell(cell: PlanSlotId, list: readonly Scored[], index: number, { otherHaste, opts, ordered, taken, rest, surplus }: CellReading): BisCell {
   const picked = index >= 0 ? list[index] : undefined
-  const scored = list
-    .filter((s) => s !== picked && !(taken?.has(s.key) ?? false))
-    .slice(0, RUNNER_POOL)
+  const free = (from: readonly Scored[]): Scored[] => from.filter((s) => s !== picked && !(taken?.has(s.key) ?? false)).slice(0, RUNNER_POOL)
+  // Past a cap, the best by full price are not the best here: the best at the past-the-cap prices compete too.
+  const scored = [...new Set([...free(list), ...(surplus === undefined || ordered === true ? [] : free(surplus))])]
     .map((s) => {
-      const c = cellScore(s.row, cell, otherHaste, opts)
+      const c = cellScore(s.row, cell, { otherHaste, rest }, opts)
       return { row: s.row, score: c.score, hasteCounted: c.hasteCounted, ...(s.prio > 0 ? { damageFirst: s.prio } : {}) }
     })
   if (ordered !== true) scored.sort((a, b) => (b.damageFirst ?? 0) - (a.damageFirst ?? 0) || b.score - a.score || a.row.name.localeCompare(b.row.name))
   const runnersUp = scored.slice(0, RUNNERS_UP)
-  if (picked === undefined) return { cell, runnersUp, otherHaste }
-  const c = cellScore(picked.row, cell, otherHaste, opts)
+  const base = { cell, runnersUp, otherHaste, ...(rest === undefined ? {} : { rest }) }
+  if (picked === undefined) return base
+  const c = cellScore(picked.row, cell, base, opts)
   const reasons = c.terms.filter((t) => t.points > 0).slice(0, REASONS)
   const pick = { row: picked.row, score: c.score, hasteCounted: c.hasteCounted, reasons, ...(picked.prio > 0 ? { damageFirst: picked.prio } : {}) }
-  return { cell, pick, runnersUp, otherHaste }
+  return { ...base, pick }
 }
 
 /**
@@ -439,11 +492,6 @@ export function alignPairsToWorn(sheet: BisSheet, wornKey: (cell: PlanSlotId) =>
 }
 
 /**
- * The loadout, as indices into each cell's full list: the exact search over the top `SEARCH_WIDTH`
- * per cell (AMMO offered `arrow` for a bow), the arrow's index read back onto AMMO's list when the bow
- * variant won, then the caps pass when a cap is set.
- */
-/**
  * The indices into a cell's list the exact search tries: its top `SEARCH_WIDTH`, and in PRIMARY the top
  * `SEARCH_WIDTH` of EACH kind (one-handed or not, two-handed), in RANGE of bows and of the rest. The
  * search's variants filter PRIMARY to one kind and RANGE to the other, so a cut taken before that
@@ -466,7 +514,11 @@ function searchIndices(cell: PlanSlotId, list: readonly Scored[]): number[] {
   return out
 }
 
-function chooseLoadout(order: readonly PlanSlotId[], lists: readonly Scored[][], arrow: Scored | undefined, opts: BisOptions): { choice: number[]; total: number } {
+/**
+ * The exact search over the top `SEARCH_WIDTH` per cell (AMMO offered `arrow` for a bow), as indices into
+ * each cell's full list, the arrow's index read back onto AMMO's list when the bow variant won. No caps.
+ */
+function exactLoadout(order: readonly PlanSlotId[], lists: readonly Scored[][], arrow: Scored | undefined, opts: BisOptions): { choice: number[]; total: number } {
   const pools = order.map((cell, i) => searchIndices(cell, lists[i]))
   const cells: SearchCell[] = order.map((cell, i) => ({
     candidates: pools[i].map((j) => lists[i][j]),
@@ -479,8 +531,46 @@ function chooseLoadout(order: readonly PlanSlotId[], lists: readonly Scored[][],
   const ammo = order.indexOf('AMMO')
   const start = exact.choice.map((idx, i) => (exact.bow && i === ammo && idx >= 0 && arrow !== undefined ? lists[i].indexOf(arrow) : idx >= 0 ? pools[i][idx] : idx))
   const total = exact.total + withArrow(start, lists, arrow, [order.indexOf('RANGE'), ammo])
+  return { choice: start, total }
+}
+
+/** Each list at the past-the-cap prices (`bisCaps.pastCapPoints`), best first; `twin` gives the entry it came from. */
+function atSurplusPrices(lists: readonly Scored[][], choice: readonly number[], rules: CapRules): { lists: Scored[][]; twin: Map<Scored, Scored> } | undefined {
+  const cells: CapCell[] = lists.map((list) => ({ list, isPrimary: false, isSecondary: false }))
+  if (!capsBind(cells, choice, rules)) return undefined
+  const sums = sumLoadout(cells, choice, rules)
+  const twin = new Map<Scored, Scored>()
+  const priced = lists.map((list) =>
+    list
+      .map((s) => {
+        const base = pastCapPoints(s, s.base, sums, rules)
+        const copy = { ...s, base, display: s.display + base - s.base }
+        twin.set(copy, s)
+        return copy
+      })
+      .sort((a, b) => b.prio - a.prio || b.display - a.display || a.row.name.localeCompare(b.row.name))
+  )
+  return { lists: priced, twin }
+}
+
+/**
+ * The loadout, as indices into each cell's full list: the exact search, then the caps pass. When a cap
+ * binds, the exact search runs a second time at the past-the-cap prices and the better of the two
+ * ends wins; `surplus` is that order, for the runners-up.
+ */
+function chooseLoadout(order: readonly PlanSlotId[], lists: readonly Scored[][], arrow: Scored | undefined, opts: BisOptions): { choice: number[]; total: number; surplus?: Scored[][]; rules?: CapRules } {
   const rules = capRules(opts)
-  return rules === undefined ? { choice: start, total } : solveWithCaps(lists, start, rules, arrow)
+  const exact = exactLoadout(order, lists, arrow, opts)
+  if (rules === undefined) return exact
+  const priced = atSurplusPrices(lists, exact.choice, rules)
+  if (priced === undefined) return { ...solveWithCaps(lists, exact.choice, { rules, arrow }), rules }
+  const { twin } = priced
+  const back = (s: Scored): Scored => twin.get(s) ?? s
+  const surplus = priced.lists.map((list) => list.map(back))
+  const arrowTwin = arrow === undefined ? undefined : priced.lists[order.indexOf('AMMO')].find((s) => back(s) === arrow)
+  const again = exactLoadout(order, priced.lists, arrowTwin, opts).choice.map((idx, i) => (idx < 0 ? -1 : lists[i].indexOf(surplus[i][idx])))
+  const ends = [exact.choice, again].map((start) => solveWithCaps(lists, start, { rules, arrow, surplus }))
+  return { ...(ends[1].total > ends[0].total + 1e-6 ? ends[1] : ends[0]), surplus, rules }
 }
 
 /** A bow whose AMMO came back empty (an arrow scores nothing on most boards) still gets its arrow when a copy is free; returns its points. */
@@ -501,17 +591,18 @@ export function buildBisSheet(opts: BisOptions): BisSheet {
   const lists = order.map((cell) => scoreCell(cell, rows, opts))
   const [ammo, range] = [order.indexOf('AMMO'), order.indexOf('RANGE')]
   const arrows = arrowList(lists[ammo])
-  const { choice, total } = chooseLoadout(order, lists, arrows.at(0), opts)
+  const { choice, total, surplus, rules } = chooseLoadout(order, lists, arrows.at(0), opts)
   const bowUp = choice[range] >= 0 && lists[range][choice[range]].bow === true
   const byCell = new Map<PlanSlotId, BisCell>()
   const totals: Partial<Record<TierChip, number>> = {}
   const other = othersHaste(order.map((_, i) => (choice[i] >= 0 ? lists[i][choice[i]] : undefined)))
   const planned = order.map((_, i) => (choice[i] >= 0 ? lists[i][choice[i]] : undefined))
   const taken = takenElsewhere(order, planned, opts)
+  const rests = rules === undefined ? undefined : restOfEach(planned, rules)
   order.forEach((cell, i) => {
     const onArrows = bowUp && i === ammo && arrows.length > 0
     const index = onArrows && choice[i] >= 0 ? arrows.indexOf(lists[i][choice[i]]) : choice[i]
-    const read = readCell(cell, onArrows ? arrows : lists[i], index, { otherHaste: other[i], opts, ordered: onArrows, taken: taken[i] })
+    const read = readCell(cell, onArrows ? arrows : lists[i], index, { otherHaste: other[i], opts, ordered: onArrows, taken: taken[i], rest: rests?.[i], surplus: surplus?.[i] })
     if (onArrows && read.pick !== undefined) read.arrowForBow = true
     if (read.pick !== undefined) addTotals(totals, read.pick.row, opts)
     byCell.set(cell, read)

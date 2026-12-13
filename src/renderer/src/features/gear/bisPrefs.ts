@@ -67,6 +67,12 @@ export interface BisPrefs {
    * the Alt. Advancement tab's ranks turn it on by themselves when they show the AA (`useAmbidexterity`).
    */
   ambidexterity: boolean
+  /**
+   * "Count my buffs" (owner, 2026-12-12: *"take into account the recommended buffs for my trio into the
+   * stats"*): the suggested Buffs and Permanent sets fill the attribute caps before gear does
+   * (`planner/statOutside.ts`). On by default; a store written before it reads as on.
+   */
+  countBuffs: boolean
 }
 
 /** Legends' published attribute cap (agent/MEASURED.md, "BiS sheet research"; eqlwiki's Statistics page). */
@@ -76,7 +82,7 @@ export const LEGENDS_STAT_CAP = ATTRIBUTE_HARD_CAP
  * The board as a new player gets it. The level is the cap, 55 (Rulers of Kunark; Kunark plan item 6).
  */
 export function defaultBisPrefs(): BisPrefs {
-  return { preset: 'classes', board: null, step: DEFAULT_STEP, split: false, caps: {}, level: LEVEL_CAP, era: true, owned: false, list: null, targets: false, statCap: LEGENDS_STAT_CAP, spellHaste: 0, obtainable: false, obtainableMargin: OBTAINABLE_MARGIN, ambidexterity: false }
+  return { preset: 'classes', board: null, step: DEFAULT_STEP, split: false, caps: {}, level: LEVEL_CAP, era: true, owned: false, list: null, targets: false, statCap: LEGENDS_STAT_CAP, spellHaste: 0, obtainable: false, obtainableMargin: OBTAINABLE_MARGIN, ambidexterity: false, countBuffs: true }
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -143,7 +149,8 @@ export function sanitizeBisPrefs(raw: unknown): BisPrefs {
     spellHaste: typeof raw.spellHaste === 'number' ? clampSpellHaste(raw.spellHaste) : 0,
     obtainable: raw.obtainable === true,
     obtainableMargin: clampObtainableMargin(raw.obtainableMargin),
-    ambidexterity: raw.ambidexterity === true
+    ambidexterity: raw.ambidexterity === true,
+    countBuffs: raw.countBuffs !== false
   }
 }
 

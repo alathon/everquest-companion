@@ -176,7 +176,7 @@ test('the haste cap by level less spell haste: item haste counts only up to the 
   assert.equal(s.totals.HASTE, 25, 'the totals read the room')
   const lone = sheet([{ ...fast, flags: ['Lore Item'] }], lanes, { hasteRoom: room }).cells.find((c) => c.cell === 'WAIST')?.pick
   assert.deepEqual([lone?.hasteCounted, lone?.score], [25, 64 * 25], 'the card scores read the same room')
-  assert.equal(cellScore(fast, 'WAIST', 0, { model: flatModel(), setup: lanes, classes: [], hasteRoom: room }).hasteCounted, 25)
+  assert.equal(cellScore(fast, 'WAIST', { otherHaste: 0 }, { model: flatModel(), setup: lanes, classes: [], hasteRoom: room }).hasteCounted, 25)
   assert.equal(sheet([fast], lanes, { hasteRoom: 0 }).totals.HASTE ?? 0, 0, 'spell haste at the cap: item haste counts nothing')
   assert.equal(itemHasteCap({ setup: setup({}, { caps: { HASTE: 20 } }), hasteRoom: 25 }), 20, "the player's own cap when lower")
 })
@@ -256,7 +256,7 @@ test("attributes stop at eqlwiki's hard cap, 510, with no click; a cap the playe
   const own = sheet([str, ac], setup({ STR: 'S', AC: 'C' }, { caps: { STR: 1000 } }))
   assert.equal(RINGS.filter((c) => pickOf(own, c) === 'Str Ring').length, 4, "the player's 1000 replaces the 510")
   assert.equal(own.total, 64 * 1000)
-  assert.deepEqual(defaultChipCaps(), { STR: 510, AGI: 510, DEX: 510, CHA: 510 })
+  assert.deepEqual(defaultChipCaps(), { STR: 510, AGI: 510, DEX: 510, CHA: 510, END_REGEN: 15 })
 })
 
 test('a soft cap counts each point above it at its rate: the seam for reincarnation and AA bonuses', () => {

@@ -6,6 +6,9 @@ import { chipGroup, chipLabel, isRatioChip, isSplitResist, activeChips, RANKED_T
 import type { Conversions, ItemBudget, TierModel, TierTerm } from '../../../../shared/planner/tierWeights'
 import { BENCHMARK_HIT, BONUS_FROM_LEVEL, HAND_MODIFIER, type OffHand, type WeaponSkillGap } from '../../../../shared/planner/meleeModel'
 import { planSlotLabel, type PlanSlotId } from '../../../../shared/planner/types'
+import type { CapRules } from '../../../../shared/planner/bisCaps'
+import type { OutsideStats } from '../../../../shared/planner/statOutside'
+import { isAttribute, type Attribute } from '../../../../shared/planner/statCaps'
 import type { GearOwnershipMap } from './gearOwnership'
 
 /** The reference image's lane colours (sampled, plan "The images"); Off is the app's grey. */
@@ -46,7 +49,12 @@ function ratioParts(term: Pick<TierTerm, 'ratio'>): string {
 }
 
 /** One reason in a cell: `HP +69 (STA 7)`, `Mana +338 (WIS 15, INT 15)`, `DEX +9`, `1H ratio 0.80 (0.55 + 0.25 damage bonus)`. */
-export function termText(row: Pick<GearRow, 'stats'>, term: Pick<TierTerm, 'chip' | 'value' | 'ratio'>): string {
+export function termText(row: Pick<GearRow, 'stats'>, term: Pick<TierTerm, 'chip' | 'value' | 'ratio' | 'counted'>): string {
+  return `${statedText(row, term)}${term.counted === undefined ? '' : `, counts ${String(Math.round(term.counted))}`}`
+}
+
+/** The reason without its cap note. */
+function statedText(row: Pick<GearRow, 'stats'>, term: Pick<TierTerm, 'chip' | 'value' | 'ratio'>): string {
   const base = `${shortLabel(term.chip)} ${chipValueText(term.chip, term.value)}`
   if (isRatioChip(term.chip)) return `${base}${ratioParts(term)}`
   const { STA, WIS, INT } = row.stats
@@ -249,12 +257,39 @@ export function loadoutTotals(rows: readonly Pick<GearRow, 'stats'>[], model: Ti
   return totals
 }
 
+/** "Race, classes and Innate Eminence 99, buffs 118 (Harnessing of Spirit, Rage)": one attribute's points that are not gear. */
+export function outsideText(attr: Attribute, o: OutsideStats): string {
+  const own = `${o.race ?? 'The least any race starts with (your log has not stated the race)'}, your classes and Innate Eminence: ${String(Math.round(o.own[attr] ?? 0))}`
+  const buffs = o.buffs[attr]
+  if (buffs === undefined || buffs === 0) return `${own}.`
+  return `${own}. Buffs: ${String(Math.round(buffs))} (${[...new Set(o.from[attr] ?? [])].join(', ')}).`
+}
+
+/** The stat a capped chip's surplus sits in: HP's is STA, Mana's WIS or INT. */
+function surplusLabel(chip: TierChip): string {
+  if (chip === 'HP') return 'STA'
+  return chip === 'MANA' ? 'WIS/INT' : shortLabel(chip)
+}
+
+/** In the hover, when either item runs past a cap: which stats, and what a point is worth there. */
+export function pastCapText(terms: readonly Pick<TierTerm, 'chip' | 'counted'>[], rules: CapRules | undefined): string | undefined {
+  const over = terms.filter((t) => t.counted !== undefined)
+  if (over.length === 0 || rules === undefined) return undefined
+  const rate = (chip: TierChip): number => rules.caps.get(chip)?.over ?? rules.folded?.find((f) => f.chip === chip)?.cap.over ?? 0
+  const words = over.map((t) => `${surplusLabel(t.chip)} ${rate(t.chip) > 0 ? `counts ${String(Math.round(rate(t.chip) * 100))}%` : 'counts nothing'}`)
+  return `Past your cap with the rest of this loadout: ${[...new Set(words)].join(', ')} a point.`
+}
+
 export interface TotalsRow {
   chip: TierChip
   label: string
   tier: string
   best: string
   worn: string
+  /** the points that are not gear: race, classes, Innate Eminence, buffs. Attributes only */
+  outside?: number
+  /** where they come from, in words */
+  outsideWhy?: string
   cap: string
   capped: boolean
   /** the target (the board's cap) as a number, for the Target column's input */
@@ -271,12 +306,26 @@ function totalText(chip: TierChip, v: number | undefined): string {
   return chip === 'RESISTS' ? v.toFixed(1) : String(Math.round(v))
 }
 
-/** The totals table: the stats on the board that the loadout or the worn gear states, best lane first. A target wins over a default cap. */
+/** What the totals are held to: the default cap per chip, and the attribute points that are not gear. */
+export interface TotalsCaps {
+  defaults?: Partial<Record<TierChip, number>>
+  outside?: OutsideStats
+}
+
+/** The points beside the gear for one row, with their words; attributes only. */
+function besideGear(chip: TierChip, o: OutsideStats | undefined): Pick<TotalsRow, 'outside' | 'outsideWhy'> {
+  return o === undefined || !isAttribute(chip) ? {} : { outside: Math.round(o.total[chip] ?? 0), outsideWhy: outsideText(chip, o) }
+}
+
+/**
+ * The totals table: the stats on the board that the loadout or the worn gear states, best lane first. A
+ * target wins over a default cap. An attribute's cap holds the WHOLE character: gear plus `outside`.
+ */
 export function totalsRows(
   best: Partial<Record<TierChip, number>>,
   worn: Partial<Record<TierChip, number>>,
   setup: TierSetup,
-  defaults: Partial<Record<TierChip, number>> = {}
+  { defaults = {}, outside }: TotalsCaps = {}
 ): TotalsRow[] {
   const chips = activeChips(setup.split).filter(
     (c) => !isRatioChip(c) && setup.board[c] !== 'Off' && (best[c] !== undefined || worn[c] !== undefined || setup.caps[c] !== undefined)
@@ -285,18 +334,21 @@ export function totalsRows(
   chips.sort((a, b) => rank(a) - rank(b))
   return chips.map((chip) => {
     const cap = setup.caps[chip] ?? defaults[chip]
-    const capped = cap !== undefined && (best[chip] ?? 0) >= cap
+    const beside = besideGear(chip, outside)
+    const reaches = (gear: number | undefined): boolean => cap !== undefined && (gear ?? 0) + (beside.outside ?? 0) >= cap
+    const capped = reaches(best[chip])
     return {
       chip,
       label: chipLabel(chip),
       tier: setup.board[chip],
       best: totalText(chip, best[chip]),
       worn: totalText(chip, worn[chip]),
+      ...beside,
       cap: cap === undefined ? '' : `${String(cap)}${capped ? ' capped' : ''}`,
       capped,
       ...(setup.caps[chip] === undefined ? {} : { capValue: setup.caps[chip] }),
       ...(defaults[chip] === undefined ? {} : { capDefault: defaults[chip] }),
-      wornReached: cap !== undefined && (worn[chip] ?? 0) >= cap
+      wornReached: reaches(worn[chip])
     }
   })
 }

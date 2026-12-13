@@ -30,6 +30,13 @@ export function isAttribute(key: string): key is Attribute {
   return (ATTRIBUTES as readonly string[]).includes(key)
 }
 
+/**
+ * Caps on what WORN items give, buffs and AAs apart, by board chip. Endurance regen 15 (owner,
+ * 2026-12-12: *"endurance regen is capped at 15 for worn items"*). Mana regen and HP regen have classic
+ * numbers only (agent/MEASURED.md), not confirmed in Legends, so they are not held to one.
+ */
+export const WORN_CAPS: Readonly<Partial<Record<'END_REGEN', StatCap>>> = { END_REGEN: { value: 15, over: 0 } }
+
 /** How much of `total` counts under the cap: all of it up to `value`, then `over` per point above. */
 export function countedAmount(total: number, cap: StatCap | undefined): number {
   if (cap === undefined || total <= cap.value) return total
