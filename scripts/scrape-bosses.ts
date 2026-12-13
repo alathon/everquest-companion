@@ -168,8 +168,11 @@ const TARGETS: Curated[] = [
   { name: 'Nexona', category: "Veeshan's Peak", era: 'kunark', match: ['Nexona'], zone: "Veeshan's Peak" },
   { name: 'Hoshkar', category: "Veeshan's Peak", era: 'kunark', match: ['Hoshkar'], zone: "Veeshan's Peak" },
   { name: 'Phara Dar', category: "Veeshan's Peak", era: 'kunark', match: ['Phara Dar'], zone: "Veeshan's Peak" },
-  // Only the game's list names them: no log line and no wiki page yet, so no level, loot or portrait is shown.
-  { name: 'Drolvarg Looters', category: "Veeshan's Peak", era: 'kunark', match: ['Drolvarg Looters'], zone: "Veeshan's Peak" }
+  // Only the game's list names them; the log names the five members (Drolvarg Mender, Brute, Tracker, Shocktrooper,
+  // Scoundrel), killed together 2026-12-13 00:53:06 to 00:53:33 before the list completed. The engine files one
+  // `Drolvarg Looters` kill when the last of the five falls in the zone (`kills_pack.rs`); three of the names also die
+  // beside Commander Grimsnarl, so a member alone is not the pack. No wiki page yet, so no level, loot or portrait.
+  { name: 'Drolvarg Looters', category: "Veeshan's Peak", era: 'kunark', match: ['Drolvarg Looters'], zone: "Veeshan's Peak", onlyInZone: true }
 ]
 
 /** One wiki's API, as the render cache's revision check asks it. */

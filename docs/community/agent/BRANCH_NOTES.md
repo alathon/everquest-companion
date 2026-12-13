@@ -4855,6 +4855,27 @@ without a design question; the before/after pictures were taken with a throwaway
   Probed with a planted box: `2026-11-28`, `turn-ins` (uppercase) and `p25-p75` in a 60-70 px box are caught; the
   U+2011 date, the nowrap label and `well-known` are not.
 
+## Raid targets the log never names (2026-12-13, branch `drolvarg-looters-1213`; requirements/raid-targets.md)
+
+- THREE WAYS A RAID TARGET IS FILED, all in the engine's kills module, all through `file_kill` (tier from the zone
+  line, the zone counted, `met`'s roster records, the announce): a slain line (the ordinary case); a parting shout
+  (`kills_leaving.rs`, Venril Sathir); a PACK (`kills_pack.rs`, Drolvarg Looters). A new target of either odd kind
+  is a row in that file's table, never a new mechanism, and its roster entry carries `onlyInZone`.
+- PACK RULE: the target is filed once, at the death of the last of ALL its members (exact names; `... pet` and
+  `a drolvarg soldier` are other names) in its zone (prefix of the zone line, as `kills_leaving.rs`), with the
+  first member's death at most `PACK_WINDOW_MS` (10 min) before; credited when any member's kill was (the
+  experience lines went to three of the five). The members stay kills of their own. A member alone proves
+  nothing: Mender, Brute and Shocktrooper are Commander Grimsnarl's adds every run (MEASURED.md, "Veeshan's Peak
+  Drolvarg Looters"). State `PackDeaths` is saved in the checkpoint (`#[serde(default)]`), cleared on rebirth.
+- NOT USED: `You have completed achievement: Conqueror of Veeshan's Peak` fires once per character ever, and only
+  says the LAST missing target fell, not which; it cannot file a weekly kill.
+- The synthetic name reaches the kill map's readers (Mobs tab, Raid Targets, the celebration); the gaps, respawn
+  and progression modules read death lines themselves and never see it, and the Gaps image rows want a wiki page
+  it does not have.
+- Check on a real log: build `parity` in the work tree, copy the log to a name `eqlog_<Name>_<server>.<x>.txt`
+  (parity reads the character from that shape), `parity <copy> --part kills`, then fold the snapshot's `mobs`
+  through `bossStatus.allStatuses` and `lockout.tierLocks`.
+
 ## Open items with no feature area yet
 
 - The Recommended tab ignores layer-3 era derivations on purpose (`progressionPlan.ts`

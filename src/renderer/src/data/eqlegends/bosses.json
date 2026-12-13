@@ -518,7 +518,8 @@
         "Drolvarg Looters"
       ],
       "zone": "Veeshan's Peak",
-      "era": "kunark"
+      "era": "kunark",
+      "onlyInZone": true
     }
   ]
 }
