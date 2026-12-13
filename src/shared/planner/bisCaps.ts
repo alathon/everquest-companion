@@ -176,15 +176,20 @@ export function countedBeside(term: Pick<TierTerm, 'chip' | 'value'>, attrs: Cap
  * A candidate's points with every chip and attribute this loadout already carries PAST its cap priced
  * at the cap's `over` rate. The exact search run again on these prices starts the caps pass from a
  * loadout that never bought the surplus; one-cell moves alone could not always get out of it.
+ *
+ * A folded attribute's points are inside its chip's term (STA's HP is HP), so with the chip past its own cap
+ * they were priced down once already: the attribute's cap takes its share off what the chip's cap left.
  */
 export function pastCapPoints(c: CapCandidate, points: number, sums: Pick<LoadoutRest, 'totals' | 'attrs'>, rules: CapRules): number {
   let out = points
-  for (const t of c.terms) {
-    const cap = rules.caps.get(t.chip)
-    if (cap !== undefined && (sums.totals.get(t.chip) ?? 0) > cap.value) out -= t.points * (1 - cap.over)
+  /** What a chip's points still count: its `over` rate past its cap, else all of them. */
+  const left = (chip: string): number => {
+    const cap = rules.caps.get(chip)
+    return cap !== undefined && (sums.totals.get(chip) ?? 0) > cap.value ? cap.over : 1
   }
+  for (const t of c.terms) out -= t.points * (1 - left(t.chip))
   for (const f of rules.folded ?? []) {
-    if ((sums.attrs.get(f.attr) ?? 0) > f.cap.value) out -= (c.attrs?.[f.attr] ?? 0) * f.perPoint * (1 - f.cap.over) * (rules.perValue.get(f.chip) ?? 0)
+    if ((sums.attrs.get(f.attr) ?? 0) > f.cap.value) out -= (c.attrs?.[f.attr] ?? 0) * f.perPoint * (1 - f.cap.over) * (rules.perValue.get(f.chip) ?? 0) * left(f.chip)
   }
   return out
 }
