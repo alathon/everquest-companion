@@ -33,7 +33,7 @@
 import type { JSX } from 'react'
 import { Box, Checkbox, FormControlLabel, Slider, Stack, Typography } from '@mui/material'
 import { itemMaxTierNow } from '@shared/eraScope'
-import { AMPLIFIED_STATS_NOTE, ITEM_MERGE_MAX_TIER, PLUS11_HOW_TO, PLUS11_SHORT_NOTE, plus11StatsNote, statsHeldAtKnownMax } from '@shared/itemStats'
+import { AMPLIFIED_STATS_NOTE, ITEM_MERGE_MAX_TIER, PLUS11_HOW_TO, PLUS11_HOW_TO_FULL, PLUS11_SHORT_NOTE, plus11StatsNote, statsHeldAtKnownMax } from '@shared/itemStats'
 import { ITEM_UPGRADE_BASE, isAmplified, percentLabel, type ItemUpgradeState } from '@shared/itemUpgrade'
 
 /** The tier ticks — every whole level up to the day's cap (+10, +11 from Kunark), read at render. */
@@ -123,7 +123,7 @@ export default function UpgradeSlider({ state, onChange, testId = 'gear', wrap =
 
       {/* +11 (Kunark): how it is reached, in the app's own sourced words, beside the +11 numbers. */}
       {plus11 && (
-        <Typography variant="caption" noWrap title={PLUS11_HOW_TO} data-testid={`${testId}-upgrade-how-to-11`} sx={{ color: 'primary.main', fontWeight: 600, minWidth: 0 }}>
+        <Typography variant="caption" noWrap title={PLUS11_HOW_TO_FULL} data-testid={`${testId}-upgrade-how-to-11`} sx={{ color: 'primary.main', fontWeight: 600, minWidth: 0 }}>
           {PLUS11_HOW_TO}
         </Typography>
       )}

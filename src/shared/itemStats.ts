@@ -537,9 +537,14 @@ export const ITEM_MERGE_MAX_TIER = 10
 export const RAID_ITEM_TIER_TEXT = 'needs a Void Fragment of the Beyond (Kunark raids)'
 
 /** The Simulate upgrade control's "How to reach +11" line at +11 (owner's Q45 "maybe", then players' questions,
- *  2026-12-08). Only what the app already states: merge exp stops at +10 (`ITEM_MERGE_MAX_TIER`) and
- *  `RAID_ITEM_TIER_TEXT`. Chat's other routes (void motes, point counts) stay out until a log or window shows them. */
-export const PLUS11_HOW_TO = `How to reach +11: merge it to +10, then Tier 11 ${RAID_ITEM_TIER_TEXT}`
+ *  2026-12-08). Owner, 2026-12-12: "to get +11 you need to have it at 512/1024 in a +10. You can do that many
+ *  ways but generally you just use 1 void touched potential. Then you use the new potential (red one) that's
+ *  dropping 2 times max per week in kunark raids" ("shorten and update this"). A few words on the line, the
+ *  whole route on hover (`PLUS11_HOW_TO_FULL`). */
+export const PLUS11_HOW_TO = 'To +11: +10 at 512/1024, then a Void Fragment of the Beyond'
+
+export const PLUS11_HOW_TO_FULL =
+  'To reach +11: get the item to 512/1024 at +10 (usually one Void-Touched Potential), then use a Void Fragment of the Beyond (the red potential, at most 2 a week from Kunark raids).'
 
 /** Exp needed to go from `tier` to `tier + 1` (the "x / y" denominator). null from +10: no exp buys it. */
 export function expToNextTier(tier: number): number | null {
