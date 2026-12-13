@@ -1,5 +1,5 @@
 {
-  "about": "Developer route: final per-level rates from the developer's own play, Aug 12, 2026 to Dec 12, 2026, computed by the app's own Leveling guide code (scripts/community/dev-route.mts). Levels are base rate (reincarnation penalty and XP events divided out). levels:[zone, ding level, S|G, levels, active hours]; gold:[zone, level, S|G, active hours, pp coin+auto-sold, pp kept loot at its merchant sale, else best vendor]; motes:[zone, level, Major Potential looted, S|G (absent: no split, All only)]; dc:[zone, runs, avg minutes per run].",
+  "about": "Developer route: final per-level rates from the developer's own play, Aug 12, 2026 to Dec 13, 2026, computed by the app's own Leveling guide code (scripts/community/dev-route.mts). Levels are base rate (reincarnation penalty and XP events divided out). levels:[zone, ding level, S|G, levels, active hours]; gold:[zone, level, S|G, active hours, pp coin+auto-sold, pp kept loot at its merchant sale, else best vendor]; motes:[zone, level, Major Potential looted, S|G (absent: no split, All only)]; dc:[zone, runs, avg minutes per run].",
   "levels": [
     ["The Ruins of Old Guk 3 (Fused)",43,"G",0.633,0.973],
     ["Temple of Cazic-Thule 4 (Refined)",43,"S",0.367,1.91],
@@ -859,7 +859,9 @@
     ["Karnor's Castle - Group 3 (Fused)",55,"G",0.336,4.2,0],
     ["Karnor's Castle - Group 4 (Refined)",55,"G",0.426,1,1.7],
     ["Veeshan's Peak - Group 1 (Awakened)",55,"G",0.427,415.4,95.2],
-    ["The Ruins of Old Paineel",46,"S",0.005,7.2,0]
+    ["The Ruins of Old Paineel",46,"S",0.005,7.2,0],
+    ["Veeshan's Peak - Group 2 (Adaptive)",48,"G",0.798,177.4,23.8],
+    ["Veeshan's Peak - Group 3 (Fused)",48,"G",0.734,179.8,23.8]
   ],
   "motes": [
     ["Temple of Cazic-Thule 4 (Refined)",42,1,"S"],
