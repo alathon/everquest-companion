@@ -506,8 +506,8 @@ mod tests {
 
     /// A miss can carry a two-word modifier, exactly as a hit can; the parenthetical used to admit
     /// one word and left every `(Wild Rampage)` miss `unknown`. The modifier splits into two tokens
-    /// because that is how the same parenthetical splits on a HIT (`parse_modifiers` keeps only Slay
-    /// Undead, Finishing Blow and Crippling Blow whole), and a miss follows the hit's convention.
+    /// because that is how the same parenthetical splits on a HIT (`parse_modifiers` keeps only its
+    /// `PHRASES` whole), and a miss follows the hit's convention.
     #[test]
     fn a_missed_swing_keeps_a_two_word_modifier() {
         let p = bare();
