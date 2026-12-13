@@ -110,7 +110,7 @@ const GearSection = memo(function GearSection({ d, filter, setFilter, openExalt 
         </PetsOpenExaltContext.Provider>
       </Box>
       <SearchBar f={filter} setF={setFilter} />
-      <PetsStorage d={d} filter={filter} />
+      <PetsStorage storage={d.storage} setup={d.setup} includeWorn={d.includeWorn} dumpAt={d.dumpAt} filter={filter} />
       <PetsWish d={d} filter={filter} />
     </>
   )
