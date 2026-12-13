@@ -219,6 +219,7 @@ import {
   eraVerdictAt,
   layeredVerdict,
   layeredVerdictAt,
+  questStartsLater,
   zoneEra,
   type Era,
   type EraDerivation,
@@ -714,7 +715,60 @@ export function deriveEra(
   catalogs: EraDeriveCatalogs = committedCatalogs()
 ): EraDerivation | null {
   const edges = eraEdges(entry, corpus, catalogs)
-  return strongest(edges, 'out-of-era') ?? strongest(edges, 'in-era')
+  const out = strongest(edges, 'out-of-era')
+  if (out !== null) return questsOnlyLater(entry, catalogs) ? { ...out, overTag: true } : out
+  return strongest(edges, 'in-era')
+}
+
+/**
+ * The quest edge that outranks the page's own banner (`overTag`), or null: what the walk asks of a
+ * page that already states an era, beside the two definitive edges.
+ */
+export function questOverTag(
+  entry: ItemDbEntry,
+  corpus: ReadonlyMap<string, ItemDbEntry>,
+  catalogs: EraDeriveCatalogs
+): EraDerivation | null {
+  if (!questsOnlyLater(entry, catalogs)) return null
+  const out = strongest(questEdges(entry, corpus, catalogs), 'out-of-era')
+  return out === null ? null : { ...out, overTag: true }
+}
+
+/**
+ * IS EVERY STATED WAY IN A QUEST THAT STARTS IN A LATER EXPANSION? Then the start zone outranks the
+ * item's own banner (`EraDerivation.overTag`; 2026-12-12, a tester's report relayed by the owner:
+ * Essence Lens, the Western Wastes quest's reward, was bannered Kunark at community-0.1.71 and the
+ * banner alone put it on Best in slot). Narrow on purpose, so a mis-tag cannot hide gear you can get:
+ * no drop source (its page's or the mob catalog's), no recipe, vendor or forage, at least one quest
+ * whose catalog `rewards` name it, and every such quest starting in a later zone by the Quests tab's
+ * own rule (`questStartsLater`). A quest the item is only handed IN to says nothing about getting it,
+ * and a `|relatedquests` use states no role (Thunder Salmon, fished in the Karanas, is a turn-in of a
+ * Cobalt Scar quest), so only the catalog's reward list counts.
+ */
+function questsOnlyLater(entry: ItemDbEntry, catalogs: EraDeriveCatalogs): boolean {
+  if (hasOtherSource(entry, catalogs)) return false
+  const rewarding = rewardQuests(entry, catalogs)
+  const at = judgedAt(catalogs)
+  return rewarding.length > 0 && rewarding.every((quest) => questStartsLater(quest, at))
+}
+
+/** Any stated way in other than a quest: a drop (its page's or the mob catalog's), a recipe, a vendor, a forage. */
+function hasOtherSource(entry: ItemDbEntry, catalogs: EraDeriveCatalogs): boolean {
+  const key = itemKey(entry.page)
+  const lists = [entry.dropsFrom, entry.craftedBy, entry.soldBy, entry.foraged, catalogs.catalogZones.get(key), catalogs.catalogDroppers.get(key)]
+  return lists.some((list) => (list ?? []).length > 0)
+}
+
+/** The catalog quests whose `rewards` name this item, through its quest uses (a `required` use never). */
+function rewardQuests(entry: ItemDbEntry, catalogs: EraDeriveCatalogs): QuestEntry[] {
+  const names = new Set([itemKey(entry.page), itemKey(entry.name ?? entry.page)])
+  const found: QuestEntry[] = []
+  for (const use of entry.questUses ?? []) {
+    if (use.role === 'required') continue
+    const quest = catalogs.questByName.get((use.page ?? use.quest).trim().toLowerCase())
+    if (quest !== undefined && (quest.rewards ?? []).some((r) => names.has(itemKey(r.name)))) found.push(quest)
+  }
+  return found
 }
 
 /**
@@ -789,12 +843,15 @@ export function* eraDerivationSteps(
     seen.add(entry.page)
     if (seen.size % PAGES_PER_STEP === 0) yield
     // A page that already states an era, or that any zone places, is not layer 3's business —
-    // EXCEPT for the two definitive edges, the only things here entitled to overrule a witness.
+    // EXCEPT for the two definitive edges, the only things here entitled to overrule a witness, and
+    // the quest edge that outranks a banner (`questOverTag`; `donorEra` lets it speak over the tag only).
     // Asked with the page's OWN zones only: the renderer folds the catalog in as well and can
     // therefore only be MORE decided than this, so a non-definitive edge computed here can never
     // overrule a witness it did not see.
     const decided = layeredVerdict(pageZones(entry), entry.eraTag) !== 'unknown'
-    const derived = decided ? (dropMobEdge(entry, catalogs) ?? recipeDropWall(entry, corpus, catalogs)) : deriveEra(entry, corpus, catalogs)
+    const derived = decided
+      ? (dropMobEdge(entry, catalogs) ?? recipeDropWall(entry, corpus, catalogs) ?? questOverTag(entry, corpus, catalogs))
+      : deriveEra(entry, corpus, catalogs)
     if (derived !== null) out.set(itemKey(entry.page), derived)
     const opens = decided ? null : eraOpensAt(entry, corpus, catalogs)
     if (opens !== null) out.opens.set(itemKey(entry.page), opens)

@@ -64,6 +64,15 @@ where one exists.
   quest indexes froze at first use until 2026-11-28.
 - A quest also leaves the era when its `startZone` is side content the player unticked
   (`era.ts questStartLeftOut`).
+- A quest also leaves the era when its `startZone` is a later expansion's zone in the ZONE TABLE,
+  whatever its banner (`era.ts questStartsLater`, read by both `questOutOfEra`s; 2026-12-12, Essence
+  Lens Quest: bannered Kunark, starts in Western Wastes). Not `zoneEra` (that answers today's era for a
+  met zone); a met start zone stays in; zones the wiki register calls in (Stonebrunt, The Warrens) are
+  never walls. At Kunark it moves 6 catalog quests out (Essence Lens, Mask of War, 4 Velious ones).
+- The item side: `EraDerivation.overTag` (set in `eraDerive.deriveEra` by `questsOnlyLater`: no drop,
+  recipe, vendor or forage, every reward quest `questStartsLater`) lets the out edge outrank the item's
+  banner in `plannerData.donorEra` (`stated.by === 'tag'`), never a drop zone. 16 rows carry it today, all
+  untagged, so nothing moved on screen; it stops a mis-tag like 0.1.71's Kunark Essence Lens.
 
 ## Gear: the progression plan and the Gear tab (was gear-progression-plan, gear-tab-improvements)
 
@@ -242,8 +251,11 @@ where one exists.
     marks uses it, never a copy.
   - Unobtainable items (owner, 2026-11-25: "we simply need to just ignore items that are impossible
     to get before we even start our calculation"): main `itemsResearch.isUnobtainable` = the page's
-    `{{:Does Not Exist}}` banner (`items.json doesNotExist`) or `isUnfarmable` (GM event / GM only).
-    One seam: a new signal goes there. Readers: `effectIndex.excludedDonor`, and `gearIndex.pageRow`
+    `{{:Does Not Exist}}` banner (`items.json doesNotExist`), `isUnfarmable` (GM event / GM only), or
+    `noLiveSource` (2026-12-12: the page names a dropper the owner's log proves no longer drops it;
+    Necklace of Superiority, Drusella Sathir now drops Venril's old table in Karnor's Castle; kept out of
+    `isUnfarmable` so its GM prose tripwire stays as it is). One seam: a new signal goes there. The Gear
+    tab and hover show no unobtainable wording today. Readers: `effectIndex.excludedDonor`, and `gearIndex.pageRow`
     -> `GearRow.unobtainable` (optional, no version bump).
     - Gated (`gear.isObtainable`): `bisSheet.bisAdmits` drops the row before scoring, except a copy
       the character holds, in either mode (`BisOptions.held`, capped to copies held); `BisView.useStated` asks `bisAdmits`;

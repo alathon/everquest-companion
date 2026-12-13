@@ -89,6 +89,16 @@ test('FUNGUS COVERED SCALE TUNIC AND ROD OF ANNIHILATION: KUNARK BANNERS, PRE-LA
   assert.equal(statOf(scaledAs('Rod of Annihilation', rod, at(1, 1)), 'INT'), '-42')
 })
 
+test('POISON WIND CENSER +3 AT 0/8 (THE OWNER\'S WINDOW, 2026-12-12): A KUNARK ITEM NEW TO EQL AT THE LAUNCH STILL SHRINKS', () => {
+  // Kunark banner, Old Sebilis; first looted in the owner's log 2026-12-10 off a sebilite protector. Its page predates
+  // the launch, so it is a baseline name. SV Poison -30 read -21 (MEASURED.md); a growing rule would say -39. So the
+  // era banner alone cannot say "grows" (a tester's "negative stats on Kunark items grow"; 2026-12-12 re-check).
+  const censer = parseStatsBlock('MAGIC ITEM LORE ITEM\n\nSlot: PRIMARY\n\nDMG: 20\n\nSTR: +5\n\nSV POISON: -30\n\nWT: 5.0 Size: MEDIUM')
+  assert.equal(penaltiesGrowFor('Poison Wind Censer +3', 'Poison Wind Censer', censer), false)
+  assert.equal(statOf(scaledAs('Poison Wind Censer', censer, at(3)), 'SV POISON'), '-21')
+  assert.equal(statOf(scaleStatBlock(withPenaltyRule(censer, true), at(3)), 'SV POISON'), '-39', 'what growing would have shown')
+})
+
 test('AN UNKNOWN ITEM (NO PAGE) SHRINKS; A NEW ITEM STATING NO PENALTY IS NOT FLAGGED; A FLAG NOBODY GAVE IS TAKEN OFF', () => {
   assert.equal(penaltiesGrowFor(WITLESS, undefined, WITLESS_PAGE), false, 'no page: unknown')
   assert.equal(penaltiesGrowFor(WITLESS, WITLESS, undefined), false, 'no block: nothing to scale')

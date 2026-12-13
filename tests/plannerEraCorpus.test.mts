@@ -316,7 +316,9 @@ test('THE FOUR OWNER EXAMPLES, by name, off the committed corpus', () => {
     basis: 'quest',
     verdict: 'out-of-era',
     target: 'Scaled Mystic Armor Quests',
-    detail: 'East Cabilis'
+    detail: 'East Cabilis',
+    // quests are its only way in, so the start zone outranks its banner too (2026-12-12)
+    overTag: true
   })
 
   // 3. THE ONE JOS-333 COULD NOT ANSWER, and the reason this ticket exists. Silver Full Breastplate's
@@ -362,7 +364,7 @@ function assertRecipeWall(page: string, key: string, wall: { target: string; det
   assert.equal(layeredVerdict(wall.detail.split(', '), undefined), 'out-of-era', `${page}: ${wall.target} drops in era`)
 }
 
-test('layer 3 speaks into silence — and over it for exactly two edges', () => {
+test('layer 3 speaks into silence — and over it for exactly two edges, and over a banner for one', () => {
   // THE PROPERTY, over every page the derivation answers for. It used to be one sentence ("layers
   // 1-2 were silent"); JOS-341 split it in two, and the split IS the safety argument:
   //   * a NON-definitive edge may only speak where the page's own layers 1-2 verdict was `unknown`,
@@ -381,6 +383,13 @@ test('layer 3 speaks into silence — and over it for exactly two edges', () => 
     // Asked with the page's own zones, which is what the builder saw. The catalog can only make the
     // renderer MORE decided, and `donorEra` applies a non-definitive edge only where it is unknown.
     const pageZones = (corpus.items[key]?.dropsFrom ?? []).flatMap((s) => (s.zone === undefined ? [] : [s.zone]))
+    if (derived.overTag === true && row.tag !== undefined) {
+      // The third kind (2026-12-12): over the banner, never over a zone. A quest-reward-only page.
+      assert.equal(derived.basis, 'quest', `${row.page} claims an overTag ${derived.basis} edge`)
+      assert.equal(derived.verdict, 'out-of-era')
+      assert.equal(layeredVerdict(pageZones, undefined), 'unknown', `${row.page} was already placed by a zone`)
+      continue
+    }
     if (derived.definitive !== true) {
       assert.equal(row.tag, undefined, `${row.page} carries BOTH a banner and a non-definitive derivation`)
       assert.equal(layeredVerdict(pageZones, undefined), 'unknown', `${row.page} was already placed by a zone`)

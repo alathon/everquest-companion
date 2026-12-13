@@ -655,6 +655,10 @@ test('UNOBTAINABLE IS ON THE ROW (2026-11-25): the Does Not Exist banner or a GM
   assert.equal(ITEMS_RESEARCH['shield of hatred'], undefined)
   assert.equal(byKey.get('shield of hatred')?.unobtainable, true, 'the banner alone marks it')
   assert.equal(byKey.get('da oogly stick')?.unobtainable, true, 'a GM only item without the banner')
+  // No live source (2026-12-12): the page still names Drusella Sathir, whose table changed in game.
+  const necklace = byKey.get('necklace of superiority')
+  assert.ok(necklace, 'the Necklace stays a Gear tab row')
+  assert.equal(necklace.unobtainable, true, 'a noLiveSource item without the banner')
   assert.equal(byKey.get(itemKey('Thelvorn, Blade of Light'))?.unobtainable, undefined, 'absent, never false')
   // Every row agrees with the one verdict, read from its own page.
   // The row's own page: the canonical one when two pages claim the key ('a key two pages claim' above).

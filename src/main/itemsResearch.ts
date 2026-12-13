@@ -123,6 +123,12 @@ export interface ItemResearch {
   gmEvent?: boolean
   /** a GM-only item — no event named, no route at all: same unfarmability, different sentence */
   gmOnly?: boolean
+  /**
+   * no live source today: every dropper, quest or recipe the page names is proven gone in game (a
+   * mob whose loot table changed), with the proof in `source`. Unobtainable, not GM-made: kept
+   * apart from the GM pair so `isUnfarmable` and its prose tripwire stay as they are.
+   */
+  noLiveSource?: boolean
   /** bard instrument family, for the grouping axis V11 defers until this layer carries it */
   instrument?: InstrumentFamily
   /**
@@ -166,15 +172,17 @@ export function isUnfarmable(research: ItemResearch | undefined): boolean {
 /**
  * Can NO player obtain this item? The one verdict over every signal that says so (owner, 2026-11-25:
  * "we simply need to just ignore items that are impossible to get before we even start our
- * calculation"): the page's own `{{:Does Not Exist}}` banner (`doesNotExist`, scraped), or the
- * curated GM provenance (`isUnfarmable`). A future signal is added here and nowhere else.
+ * calculation"): the page's own `{{:Does Not Exist}}` banner (`doesNotExist`, scraped), the
+ * curated GM provenance (`isUnfarmable`), or a curated `noLiveSource` (2026-12-12: the page still
+ * names a dropper the owner's log proves no longer drops it). A future signal is added here and
+ * nowhere else.
  *
  * Read by the donor index (`effectIndex.excludedDonor`) and the gear index (`GearRow.unobtainable`,
  * which the Best in slot sheet and the Plan route gate on). The item stays in item lookup and in the
  * Gear tab: looking one up is still valid.
  */
 export function isUnobtainable(k: Pick<ResearchedKnowledge, 'doesNotExist' | 'research'>): boolean {
-  return k.doesNotExist === true || isUnfarmable(k.research)
+  return k.doesNotExist === true || isUnfarmable(k.research) || k.research?.noLiveSource === true
 }
 
 /**
