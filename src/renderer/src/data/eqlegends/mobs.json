@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-13T05:58:07.641Z",
+  "scrapedAt": "2026-12-13T11:27:35.076Z",
   "source": "eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template + recentchanges delta (scripts/scrape-delta.mts)",
   "mobs": [
     {
@@ -9828,6 +9828,17 @@
       "class": "Warrior"
     },
     {
+      "page": "A dangerous lava drake",
+      "eraTag": "Kunark",
+      "name": "a dangerous lava drake",
+      "level": "61",
+      "zones": [
+        "Veeshan's Peak"
+      ],
+      "outOfEra": true,
+      "image": "npc_a_dangerous_lava_drake.png"
+    },
+    {
       "page": "A dar ghoul knight",
       "eraTag": "Classic",
       "name": "a dar ghoul knight",
@@ -13773,6 +13784,25 @@
         "Drolvarg Teeth"
       ],
       "class": "Warrior"
+    },
+    {
+      "page": "A drolvarg soldier",
+      "eraTag": "Kunark",
+      "name": "A drolvarg soldier",
+      "level": "58",
+      "zones": [
+        "Veeshan's Peak"
+      ],
+      "outOfEra": true,
+      "factions": [
+        "Venril Sathir",
+        "Pack of Tomar"
+      ],
+      "factionAmounts": [
+        "-3",
+        "5"
+      ],
+      "image": "npc_a_drolvarg_soldier.png"
     },
     {
       "page": "A Drolvarg warlord",
@@ -30504,6 +30534,29 @@
       "outOfEra": true,
       "image": "npc_a_greater_spirit.png",
       "class": "Warrior"
+    },
+    {
+      "page": "A greater war boned skeleton",
+      "eraTag": "Kunark",
+      "name": "A greater war boned skeleton",
+      "level": "?",
+      "zones": [
+        "City of Mist"
+      ],
+      "loc": [
+        {
+          "ns": -0.85,
+          "ew": 421.47,
+          "z": 73.91
+        }
+      ],
+      "outOfEra": true,
+      "image": "?",
+      "commonDrops": [
+        "Bone Chips",
+        "Ruined Scaled Mantle"
+      ],
+      "noImage": true
     },
     {
       "page": "A greater zombie",
@@ -85329,6 +85382,25 @@
       "class": "Warrior"
     },
     {
+      "page": "Atrox Protector",
+      "eraTag": "Kunark",
+      "name": "Atrox Protector",
+      "level": "?",
+      "zones": [
+        "Karnor's Castle - Solo"
+      ],
+      "loc": [
+        {
+          "ns": -45.01,
+          "ew": -499.15,
+          "z": 15.94
+        }
+      ],
+      "outOfEra": true,
+      "image": "?",
+      "noImage": true
+    },
+    {
       "page": "Atvo Siro",
       "name": "Atvo Siro",
       "level": "45",
@@ -100209,8 +100281,7 @@
         "Magician Epic Quest",
         "Protect the Shipyard"
       ],
-      "noImage": true,
-      "class": "Warrior"
+      "noImage": true
     },
     {
       "page": "Captain Shralok",
@@ -125084,6 +125155,25 @@
         "Berserker Epic Quest"
       ],
       "class": "Warrior"
+    },
+    {
+      "page": "Enraged Pawbuster",
+      "eraTag": "Kunark",
+      "name": "Enraged Pawbuster",
+      "level": "?",
+      "zones": [
+        "Karnor's Castle - Solo"
+      ],
+      "loc": [
+        {
+          "ns": 16.75,
+          "ew": -90.46,
+          "z": 1.94
+        }
+      ],
+      "outOfEra": true,
+      "image": "?",
+      "noImage": true
     },
     {
       "page": "Enraged ravener",
@@ -275484,14 +275574,17 @@
         {
           "ns": 2518,
           "ew": -252
+        },
+        {
+          "ns": 3103,
+          "ew": 2415
         }
       ],
       "outOfEra": true,
       "image": "npc_walnan.png",
       "relatedQuests": [
         "Magician Epic Quest"
-      ],
-      "class": "Magician"
+      ]
     },
     {
       "page": "Walnut",

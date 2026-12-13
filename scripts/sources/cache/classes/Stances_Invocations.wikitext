@@ -769,4 +769,37 @@ The books that start the quests for these Artes can be found at [[a forbidden sc
 </div>
 |}
 
+=== Checklist ===
+
+{{CheckboxList}}
+* Slay Atheling Plague (<span style=" color:#d6a100"> The Burning Woods</span>) - Summoner  #1
+* Slay Kerosh Blackhand (<span style=" color:#d6a100"> The Field of Bone</span>) - Triumvirate  #1
+* Slay Grachnist the Destroyer (<span style=" color:#d6a100"> The Warsliks Woods</span>) - Unyielding  #1
+
+* Slay the Kly Overseer (<span style=" color:#d6a100"> The Crypt of Dalnir</span>) - Triumvirate  #2
+
+* Slay Chief RokGus (<span style=" color:#d6a100"> The Temple of Droga</span>) - Unyielding  #2
+* Slay Soothsayer Dregzak (<span style=" color:#d6a100"> The Temple of Droga</span>) - Summoner  #2
+* Slay a goblin bodyguard (<span style=" color:#d6a100"> The Temple of Droga</span>) - Triumvirate  #3
+
+* Slay Xalgoz (<span style=" color:#d6a100"> Kaesora</span>) - Summoner  #3
+
+* Slay a black reaver (<span style=" color:#d6a100"> The City of Mist</span>) - Unyielding  #3
+
+* Slay the Chancellor of Di Zok (<span style=" color:#d6a100"> Lake of Ill Omen</span>) - Summoner  #4
+
+* Slay a Knight of Sathir (<span style=" color:#d6a100"> Karnor's Castle</span>) - Unyielding  #4
+* Slay a drolvarg pawbuster (<span style=" color:#d6a100"> Karnor's Castle</span>) - Triumvirate  #4
+* Slay a caller of Sathir (<span style=" color:#d6a100"> Karnor's Castle</span>) - Summoner  #5
+
+* Slay the Skeletal Procurator (<span style=" color:#d6a100"> Howling Stones</span>) - Unyielding  #5
+
+* Slay Tzirathk (<span style=" color:#d6a100"> The City of Mist</span>) - Triumvirate  #5
+
+* Slay the myconid spore king (<span style=" color:#d6a100"> The Ruins of Sebilis</span>) - Triumvirate  #6
+* Slay Baron Yosig (<span style=" color:#d6a100"> The Ruins of Sebilis</span>) - Unyielding  #6
+* Slay Emperor Chottal (<span style=" color:#d6a100"> The Ruins of Sebilis</span>) - Summoner  #6
+{{end}}
+
+
 [[Category:Character]]
