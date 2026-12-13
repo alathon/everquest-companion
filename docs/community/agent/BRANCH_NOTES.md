@@ -4760,6 +4760,42 @@ Quest parser B7 (merged e6ee86b13)
   with the owner. The Gear tab EFF columns and the plan route use the cap tables, not the logged
   skills the BiS board uses, so the two can differ for one character.
 
+## Visual review fixes (2026-12-12, branch `visual-fixes-1212`)
+
+From the two whole-app visual reviews of 2026-12-12 (screenshots at 1280 and 1000 px). Each item below is a bug fixed
+without a design question; the before/after pictures were taken with a throwaway tour spec in the hidden window.
+
+- DATES ARE THE PLAYER'S LOCAL DAY: `shared/localDay.ts` `localDayOfIso` for any stored ISO instant shown as a day (the
+  wiki data's `scrapedAt` on Gear, Wiki Gaps and Tradeskills; a guide's copy day). `iso.slice(0, 10)` is the UTC day and
+  read a day ahead every evening in the Americas. `guideVersions.pulledDate` stays the UTC slice: it names files.
+- A DRAWN DATE NEVER BREAKS AT ITS HYPHENS: `unbrokenDays(text)` swaps a `YYYY-MM-DD`'s hyphens for U+2011 in drawn text
+  only. Short hyphenated labels take `whiteSpace: 'nowrap'` instead (Buffs stats headers, Reset turn-ins, the Sky
+  "Only quests I have never turned in" box).
+- THE OVERLAY BODY FONT IS `OVERLAY_FONT` ALWAYS (overlay/fontPick.ts): with no pick the body named no font, so the alert
+  banner and the con card (which name none) drew in Times New Roman. `CHIP_MIN_PX` (ConCard.tsx) was measured in that
+  serif; the con card spec's track checks still pass, but a re-measure in the sans stack is due if a chip ever wraps.
+- RAID TARGET CARDS: the icons row and the hide eye are the card's footer, inside the frame (`boss-card-footer`); an
+  undefeated card has no date line (its chip already says `not defeated`). Compact tiles are unchanged (the portrait is
+  the whole tile; the icons stay under it). A kill at a difficulty the log never stated wears `D?`, not a bare `?`.
+  The reported "8/5" was the kill date `8/5/2026` read short, not a count.
+- QUESTS: the Era menu is gone; the Era chip is the era control. `QuestFilters.era` and `QuestFacets.eras` are removed.
+  No migration: the stored filters are search criteria that `lib/searchReset.ts` clears at every launch (only
+  `showWikiDeleted` survives), so no old Era pick can outlive the upgrade's first launch. A start zone or level the
+  page does not state is `-` with the tooltip "unknown" (the app's dash; `copyNoEmDash` refuses an en dash).
+- PROFILES: a loadout slot's chip reads `PAL / SHD / WAR`; a slot nothing narrowed draws no chip (`slotChipLabel`). The
+  text form `comboLabel` keeps `|` inside a slot, since ` / ` parts the slots there.
+- TOOLBARS WRAP: Gear > Exaltations (`EffectFilterBar`, `useFlexGap` + `flexWrap: 'wrap'`, the search `minWidth: 0`; it
+  overflowed the content at 1280 px), Plane of Sky Ready and Targets. The Sky counts row does NOT wrap: wrapped, it put
+  Reset turn-ins alone on a line of its own; unwrapped, the counts text wraps at spaces beside the (nowrap) button.
+- THE NO-BROKEN-WORDS GUARD (tests/e2e/layoutGuards.mts) also judges hyphenated tokens that must read whole: every part
+  a number (`2026-11-28`, `p25-p75`) or a label in capitals (`TURN-INS`, in the DOM or by `text-transform: uppercase`).
+  No word cap any more (30,000 left most of What's new unjudged); `viewportOnly` judges only what the window draws.
+  A word is measured from its first letter or digit to its last. What's new's `("(Tailoring` and `"(Casting` at
+  1000 px were real line breaks but between `"` and `(` (Chromium allows one there; per-character boxes: `("` on one
+  line, `(Tailoring` whole on the next), so no word broke: a false positive of the guard, which now trims punctuation.
+  Probed with a planted box: `2026-11-28`, `turn-ins` (uppercase) and `p25-p75` in a 60-70 px box are caught; the
+  U+2011 date, the nowrap label and `well-known` are not.
+
 ## Open items with no feature area yet
 
 - The Recommended tab ignores layer-3 era derivations on purpose (`progressionPlan.ts`
