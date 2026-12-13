@@ -358,11 +358,11 @@ export function donorEra(subject: EraSubject): DonorEra {
   // whether the way you GET this thing is open, not which expansion the thing itself belongs to.
   //   * an `overTag` edge (2026-12-12) outranks the page's own banner but never a drop zone: an item
   //     only quests that start in a later expansion hand out (Essence Lens, Western Wastes) stays out
-  //     when a mis-tag says an earlier era.
+  //     when a mis-tag says an earlier era. Unless the log entered its start zone (`detail`): main builds the
+  //     edge with no log behind it, so `questStartsLater`'s "a zone the log entered stays in" is kept here.
   const derived = subject.eraDerived
-  const speaks =
-    derived !== undefined &&
-    (derived.definitive === true || stated.verdict === 'unknown' || (derived.overTag === true && stated.by === 'tag'))
+  const overTag = derived?.overTag === true && stated.by === 'tag' && !(derived.detail !== undefined && wasMet('zones', derived.detail))
+  const speaks = derived !== undefined && (derived.definitive === true || stated.verdict === 'unknown' || overTag)
   const value: DonorEra = speaks ? { verdict: derived.verdict, era: null, by: 'derived' } : stated
   ERA_CACHE.set(id, value)
   return value
