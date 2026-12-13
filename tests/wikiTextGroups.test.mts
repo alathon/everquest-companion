@@ -106,21 +106,23 @@ test('every class epic: its checklist section, the group headings and the rows i
   // [page id, checklist section titles, headings in them, rows]; measured 2026-12-08 on the committed cache (Cleric 23 and
   // Ranger 66 rows since the 2026-12-10 delta: the wiki edited both checklists, 65 since the 2026-12-12 delta dropped
   // "Purchase a Multi-quested one"; Druid 55 since the second 2026-12-10 delta: the wiki commented out the Venril
-  // Sathir and Dolgin Codslayer rows, 5 of them)
+  // Sathir and Dolgin Codslayer rows, 5 of them; the 2026-12-12 evening delta: Bard 30 (the Lute Head's optional
+  // horn steps made required, the "What Components" line folded in), Necromancer 29 (the Gzallk cloak now from the
+  // Necromancer Test of Power), Warrior 35 (the Ancient Sword Blade's two options))
   const EPICS: [string, number, string, number, number][] = [
-    ['Bard', 15165, 'Checklist', 8, 31],
+    ['Bard', 15165, 'Checklist', 8, 30],
     ['Cleric', 15166, 'Checklist', 4, 23],
     ['Druid', 15164, 'Checklist', 6, 55],
     ['Enchanter', 15167, 'Checklist', 6, 46],
     ['Magician', 15194, 'Checklist', 10, 36],
     ['Monk', 15741, 'Short Walkthrough/Checklist', 9, 26],
-    ['Necromancer', 15171, 'Checklist', 6, 30],
+    ['Necromancer', 15171, 'Checklist', 6, 29],
     ['Paladin', 15195, 'Checklist', 6, 13],
     ['Ranger', 15200, 'Highlights/Making the Hardened Mixture/Making the Runecrested Bowl/Making Swiftwind/Making Refined Mithril Blade/Making Earthcaller', 4, 65],
     ['Rogue', 15202, 'High-level Checklist', 7, 25],
     ['Shadow Knight', 56658, 'Checklist', 5, 34],
     ['Shaman', 15208, 'Checklist', 0, 21],
-    ['Warrior', 15168, 'Checklist', 5, 30],
+    ['Warrior', 15168, 'Checklist', 5, 35],
     ['Wizard', 15214, 'Post-Revamp Checklist/Pre-Revamp Checklist', 0, 29]
   ]
   const got = EPICS.map(([cls, id]): [string, number, string, number, number] => {
