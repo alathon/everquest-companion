@@ -2,9 +2,9 @@
 // entries in either LAYOUT (List rows, BossListRow.tsx; Tile portraits, BossTile.tsx; owner-approved
 // redesign, 2026-12-11). Split out of BossView so that view is the toolbar + the filtering it owns.
 //
-// TWO GROUPINGS, ONE GRID. `CategorySection` is EQ raid progression order (Open World → Fear →
-// Hate → Sky) and stays the default: it is what the roster is FOR. `LoadoutSections` answers the
-// other question this app can now ask — "which classes was I running when I killed these?" — by
+// TWO GROUPINGS, ONE GRID. `CategorySection` is EQ raid progression order, one section per zone
+// (Nagafen's Lair → Permafrost → The Hole → Kedge Keep → Fear → Hate → Sky) and stays the default:
+// it is what the roster is FOR. `LoadoutSections` answers the other question this app can now ask — "which classes was I running when I killed these?" — by
 // TIME-JOINING each kill run against the class-combo intervals (loadoutGroups.ts, which owns
 // the pure half of that join, over shared/comboIndex).
 //
@@ -169,7 +169,7 @@ function Section({ header, rows, flashing, hiddenOf, ...g }: GridProps & { heade
 }
 
 /**
- * One progression zone (Open World, Fear, Hate, Sky; the Kunark raids) and its entries. The count follows
+ * One progression zone (Nagafen's Lair, Permafrost, The Hole, Kedge Keep, the Planes; the Kunark raids) and its entries. The count follows
  * the mode (owner-approved mockup decision, 2026-12-11): defeated on Overall, locked this week on This Week.
  */
 export function CategorySection({ category, list, ...grid }: SectionProps & { category: string }): JSX.Element {

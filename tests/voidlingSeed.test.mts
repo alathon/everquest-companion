@@ -135,7 +135,7 @@ test('the raid board: a boss with no log or wiki spot gets the seed (by boss or 
 test('the raid board names the zone when a raid has no /loc yet, and sorting by seed date is by time', async () => {
   const { raidVoidlingFor, voidlingLine } = await import('../src/renderer/src/features/bosses/raidEras')
   const spots = voidlingSpots([], [], seed)
-  const nag = raidVoidlingFor({ name: 'Lord Nagafen', category: 'Open World', match: ['Lord Nagafen'] }, spots)
+  const nag = raidVoidlingFor({ name: 'Lord Nagafen', category: "Nagafen's Lair", match: ['Lord Nagafen'] }, spots)
   assert.equal(voidlingLine(nag!), "Voidling: Nagafen's Lair (no /loc yet)")
   assert.equal(spots.find((s) => s.zone === 'The Dreadlands')?.seedLast, '2026-12-10')
 })

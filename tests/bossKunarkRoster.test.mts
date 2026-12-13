@@ -45,9 +45,9 @@ test('the Kunark roster keeps the log-proven targets it had', () => {
   assert.ok(had.every((n) => kunark.some((t) => t.name === n)))
 })
 
-test('Classic keeps its 32 targets and none of them gained an era', () => {
+test('Classic keeps its 35 targets (32, plus Nagafen\'s three minis on 2026-12-12) and none of them gained an era', () => {
   const classic = data.targets.filter((t) => targetEra(t) === 'classic')
-  assert.equal(classic.length, 32)
+  assert.equal(classic.length, 35)
   assert.ok(classic.every((t) => t.era === undefined && t.voidling === undefined))
 })
 
@@ -89,10 +89,30 @@ test('era panels: newest first, named, each with its own fold key, open unless s
   assert.equal(parseEraOpen('0'), false)
 })
 
-test('byEra splits the roster into each panel, keeping roster order; the tally denominators are 16 and 32', () => {
+test('byEra splits the roster into each panel, keeping roster order; the tally denominators are 16 and 35', () => {
   const split = byEra(data.targets.map((target) => ({ target })))
   assert.equal(split.kunark.length, 16)
-  assert.equal(split.classic.length, 32)
+  assert.equal(split.classic.length, 35)
   assert.deepEqual(split.kunark.map((s) => s.target.name), kunark.map((t) => t.name))
   assert.deepEqual(byEra([]), { classic: [], kunark: [] })
+})
+
+test('Classic sections are zones (2026-12-12): no "Open World", each pre-plane raid under its own zone, Nagafen with his three minis', () => {
+  const classic = data.targets.filter((t) => targetEra(t) === 'classic')
+  for (const t of classic) assert.ok(CATEGORY_ORDER.classic.includes(t.category), `${t.name}: ${t.category}`)
+  assert.ok(!CATEGORY_ORDER.classic.includes('Open World'))
+  for (const name of ['Lord Nagafen', 'Lady Vox', 'Master Yael', 'Phinigel Autropos']) {
+    const t = classic.find((x) => x.name === name)!
+    assert.equal(t.category, t.zone, name)
+  }
+  // the zone page's raid section names the minis (eqlwiki "Nagafen's Lair", Raid Instance); the log's own spellings
+  const lair = classic.filter((t) => t.category === "Nagafen's Lair")
+  assert.deepEqual(lair.map((t) => [t.name, t.match, t.zone]), [
+    ['Lord Nagafen', ['Lord Nagafen'], "Nagafen's Lair"],
+    ['King Tranix', ['King Tranix'], "Nagafen's Lair"],
+    ['Warlord Skarlon', ['Warlord Skarlon'], "Nagafen's Lair"],
+    ['Magus Rokyl', ['Magus Rokyl'], "Nagafen's Lair"]
+  ])
+  assert.ok(categoryRank('classic', "Nagafen's Lair") < categoryRank('classic', 'Kedge Keep'))
+  assert.ok(categoryRank('classic', 'Kedge Keep') < categoryRank('classic', 'Plane of Fear'))
 })

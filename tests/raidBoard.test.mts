@@ -44,10 +44,10 @@ test('the stored layout: only "list" is List; absent or anything else is Tile (t
 })
 
 test('zone sections follow the era order, an unlisted zone last, rows in roster order', () => {
-  const list = [status('Innoruuk', 'Plane of Hate'), status('Mystery', 'Elsewhere'), status('Lord Nagafen', 'Open World'), status('Dread', 'Plane of Fear'), status('Lady Vox', 'Open World')]
+  const list = [status('Innoruuk', 'Plane of Hate'), status('Mystery', 'Elsewhere'), status('Lady Vox', 'Permafrost Keep'), status('Dread', 'Plane of Fear'), status('Lord Nagafen', "Nagafen's Lair"), status('King Tranix', "Nagafen's Lair")]
   const out = zoneSections('classic', list)
-  assert.deepEqual(out.map((z) => z.category), ['Open World', 'Plane of Fear', 'Plane of Hate', 'Elsewhere'])
-  assert.deepEqual(out[0].rows.map((s) => s.target.name), ['Lord Nagafen', 'Lady Vox'])
+  assert.deepEqual(out.map((z) => z.category), ["Nagafen's Lair", 'Permafrost Keep', 'Plane of Fear', 'Plane of Hate', 'Elsewhere'])
+  assert.deepEqual(out[0].rows.map((s) => s.target.name), ['Lord Nagafen', 'King Tranix'])
   assert.deepEqual(zoneSections('kunark', [status('Trakanon', 'Sebilis'), status('Faydedar', 'Lake of Ill Omen')]).map((z) => z.category), ['Lake of Ill Omen', 'Sebilis'])
 })
 
@@ -206,7 +206,7 @@ test('the reset sentence is spelled from the lockout constants', () => {
   assert.equal(s, `full loot once a week, back ${day} ${String(hour)} ${LOCKOUT_RESET_HOUR < 12 ? 'AM' : 'PM'} PT (in 3d 18h); a raid runs again once a day, for less loot until then`)
 })
 
-test('classic voidlings: a boss shares the voidling a roster target in the SAME ZONE names; Open World never shares', () => {
+test('classic voidlings: a boss shares the voidling a roster target in the SAME ZONE names; a zone never takes a neighbour\'s', () => {
   const roster = (JSON.parse(readFileSync(new URL('../src/renderer/src/data/eqlegends/bosses.json', import.meta.url), 'utf8')) as BossData).targets
   const spots = voidlingSpots(null)
   const by = (n: string): (typeof roster)[number] => roster.find((t) => t.name === n) as (typeof roster)[number]
@@ -214,9 +214,11 @@ test('classic voidlings: a boss shares the voidling a roster target in the SAME 
   assert.ok(cazic !== undefined, 'the Fear raid has a voidling (seed)')
   assert.deepEqual(raidVoidlingFor(by('Dread'), spots, roster), cazic)
   assert.equal(raidVoidlingFor(by('Dread'), spots), undefined, 'without the roster, no fallback')
-  // the four Open World bosses are four zones: each its own voidling or none, never a neighbour's
-  const ow = roster.filter((t) => t.category === 'Open World').map((t) => raidVoidlingFor(t, spots, roster)?.zone)
+  // the four pre-plane raids (once one "Open World" section) are four zones: each its own voidling or none
+  const ow = ['Lord Nagafen', 'Lady Vox', 'Master Yael', 'Phinigel Autropos'].map((n) => raidVoidlingFor(by(n), spots, roster)?.zone)
   assert.equal(new Set(ow.filter(Boolean)).size, ow.filter(Boolean).length)
+  // Nagafen's minis share his voidling, as Dread shares Cazic's
+  for (const mini of ['King Tranix', 'Warlord Skarlon', 'Magus Rokyl']) assert.deepEqual(raidVoidlingFor(by(mini), spots, roster), raidVoidlingFor(by('Lord Nagafen'), spots, roster), mini)
 })
 
 test('a Comfortable drop chip keeps the full name up to the cap, then ends in an ellipsis', () => {

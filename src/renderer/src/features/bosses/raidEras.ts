@@ -38,7 +38,8 @@ export function byEra<T extends { target: RaidTarget }>(list: readonly T[]): Rec
 
 /** Each era's sections in progression order; an unlisted section sorts last. */
 export const CATEGORY_ORDER: Record<RaidEra, readonly string[]> = {
-  classic: ['Open World', 'Plane of Fear', 'Plane of Hate', 'Plane of Sky'],
+  // One section per zone (2026-12-12; until then the first four were one "Open World" section).
+  classic: ["Nagafen's Lair", 'Permafrost Keep', 'The Hole', 'Kedge Keep', 'Plane of Fear', 'Plane of Hate', 'Plane of Sky'],
   kunark: ['Lake of Ill Omen', "Karnor's Castle", 'Guardians of the Peak', 'Sebilis', 'Chardok', "Veeshan's Peak"]
 }
 
@@ -64,8 +65,8 @@ function sameZoneVoidling(t: RaidTarget, spots: readonly VoidlingSpot[], roster:
  */
 export function raidVoidlingFor(t: RaidTarget, spots: readonly VoidlingSpot[], roster: readonly RaidTarget[] = []): RaidVoidling | undefined {
   // A boss that is not the raid's own name (Dread, Terror: the Fear raid's task names Cazic Thule) shares
-  // the voidling of a roster target in the SAME ZONE that the voidling names (not the same section: Open
-  // World is four zones). A rule over the roster and the spots, never a boss list.
+  // the voidling of a roster target in the SAME ZONE that the voidling names (the target's `zone`, not its
+  // section; until 2026-12-12 one "Open World" section held four zones). A rule over the roster and the spots, never a boss list.
   const v = raidVoidling(spots, t.name, t.category) ?? sameZoneVoidling(t, spots, roster)
   if (v === undefined) return t.voidling
   return { zone: v.zone, ...(v.loc === undefined ? {} : { loc: v.loc }), source: VOIDLING_SOURCE_LABEL[v.source] }
