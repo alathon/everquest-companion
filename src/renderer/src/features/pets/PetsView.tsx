@@ -23,6 +23,7 @@ import { PetsBis } from './PetsBis'
 import { PetsOpenExaltContext } from './PetExaltationsProcs'
 import { useRawPref } from '../combat/useCombatPrefs'
 import { usePets, type PetsData } from './usePets'
+import { useWhileShown } from './useWhileShown'
 import { ClearFilters } from '../../lib/ClearFilters'
 
 /** The tab's doors out: pet buffs, the pet's damage on Combat, the Pet Guide. */
@@ -87,8 +88,8 @@ function useSection(): [Section, (s: Section) => void] {
  * tab is RIDICULOUSLY slow switching between tabs"; tests/e2e/petsSwitchProbe.mts has the numbers).
  * Plain `display: none`, not React's `Activity`: Activity takes a hidden section's effects down and
  * puts them back on every switch, which cost about 80 ms of script for the storage table's rows. A
- * section never opened is not built at all; the sections are memoized, so a hidden one renders only
- * when its data changes.
+ * section never opened is not built at all; the sections are memoized and a hidden one keeps the data it
+ * had (useWhileShown.ts), so it renders again only when it is next in view.
  */
 function Kept({ on, children }: { on: boolean; children: ReactNode }): JSX.Element | null {
   const [seen, setSeen] = useState(on)
@@ -130,6 +131,9 @@ export default function PetsView({ routing }: { routing?: AppRouting }): JSX.Ele
   // Stable, so the memoized sections see the same props across a switch.
   const toExalt = useRawSetter('eq.pets.section', 'exalt')
   const toGear = useRawSetter('eq.pets.section', 'gear')
+  const gearData = useWhileShown(d, section === 'gear')
+  const factsData = useWhileShown(d, section === 'facts')
+  const exaltData = useWhileShown(d, section === 'exalt')
   return (
     <PetsNavContext.Provider value={nav}>
       <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 2 }} data-testid="pets-view">
@@ -149,16 +153,16 @@ export default function PetsView({ routing }: { routing?: AppRouting }): JSX.Ele
           ))}
         </Tabs>
         <Kept on={section === 'gear'}>
-          <GearSection d={d} filter={filter} setFilter={setFilter} openExalt={toExalt} />
+          <GearSection d={gearData} filter={filter} setFilter={setFilter} openExalt={toExalt} />
         </Kept>
         <Kept on={section === 'bis'}>
           <BisSection d={d} on={section === 'bis'} onOpenGear={toGear} />
         </Kept>
         <Kept on={section === 'facts'}>
-          <FactsSection d={d} />
+          <FactsSection d={factsData} />
         </Kept>
         <Kept on={section === 'exalt'}>
-          <ExaltSection d={d} onOpenGear={toGear} />
+          <ExaltSection d={exaltData} onOpenGear={toGear} />
         </Kept>
       </Box>
     </PetsNavContext.Provider>

@@ -8,7 +8,7 @@
 // section has drawn (the deferred value starts empty), and while another section shows it keeps the
 // data it had: a Damage / Tank click on the Gear section does not pay for a sheet nobody sees.
 
-import { memo, useContext, useDeferredValue, useState, type JSX } from 'react'
+import { memo, useContext, useDeferredValue, type JSX } from 'react'
 import { Box, CircularProgress, Paper, Stack, Typography } from '@mui/material'
 import { petSlotCount } from '@shared/pets/petFacts'
 import { petNotes, petUse } from '@shared/pets/petPlan'
@@ -29,6 +29,7 @@ import UpgradeSlider from '../gear/UpgradeSlider'
 import { useBisWishes } from '../gear/useBisWishes'
 import { petStatPairs, petStats, petStatText } from './petBisText'
 import { NOTE_COLOR, PetCheck, PetModeToggle, PetsNavContext, SCORE_TIP } from './petsBits'
+import { useWhileShown } from './useWhileShown'
 import { usePetSheet } from './usePetSheet'
 import type { PetsData } from './usePets'
 
@@ -174,13 +175,6 @@ const Sheet = memo(function Sheet({ d, tier, era, excluded, wishes, onOpenLoot }
     </Stack>
   )
 })
-
-/** The data as it last stood while the section was in view. */
-function useWhileShown(d: PetsData, on: boolean): PetsData {
-  const [shown, setShown] = useState(d)
-  if (on && shown !== d) setShown(d)
-  return on ? d : shown
-}
 
 /** Which pets the sheet is for, and its slot count; the picker is on the Gear section. */
 function ForPets({ d, onOpenGear }: { d: PetsData; onOpenGear: () => void }): JSX.Element {
