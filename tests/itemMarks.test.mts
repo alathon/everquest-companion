@@ -218,3 +218,20 @@ test('the settled read tells an item the DB does not know from one still on its 
   assert.deepEqual(marksReleases(null), [])
   assert.equal(marksReleases(undefined), undefined)
 })
+
+test("main's item marks read layer 3's opening step, as the Gear tab does (one release per item on both tabs)", async () => {
+  const { itemMarks } = await import('../src/main/itemLookup.ts')
+  const { eraDerivations } = await import('../src/main/planner/indexCurrent.ts')
+  const { readCorpus } = await import('../src/main/data/corpusFiles.ts')
+  const { expansionOfEra } = await import('../src/shared/planner/era.ts')
+  const file = readCorpus('items') as ItemDbFile
+  itemMarks(['Bone Chips']) // its first ask loads what the era scope reads, which may move it: take the map after
+  const opens = (eraDerivations() as unknown as { opens: ReadonlyMap<string, string> }).opens
+  const pages = new Map(Object.values(file.items ?? {}).map((e) => [itemKey(e.page), e]))
+  // By the item's own page: a name two pages share (an `|itemname` alias) is the name's page's answer on the Loot tab.
+  const sample = [...opens].map(([k, era]) => ({ k, name: pages.get(k)?.name ?? pages.get(k)?.page ?? k, era })).filter((s) => itemKey(s.name) === s.k).slice(0, 200)
+  assert.ok(sample.length > 0, 'the corpus has items only layer 3 places')
+  const marks = itemMarks(sample.map((s) => s.name))
+  const missing = sample.filter((s) => marks[s.name] !== undefined && !(marks[s.name].releases ?? []).includes(expansionOfEra(s.era as never)!))
+  assert.deepEqual(missing.slice(0, 5), [])
+})
