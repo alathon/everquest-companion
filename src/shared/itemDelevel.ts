@@ -17,7 +17,7 @@
 //   THE PROOF. The +0 block is scaled forward again (`scaleStatBlock`) at the state found and must give
 //   the window's numbers back; a number that does not is left to the player too.
 
-import { otherReading, scaleBackstab, scaleDamage, scaleFlat, scalePrimary, scaleRange, scaleWeight, syntheticVoidSave, upgradeStatClass, voidTriggered, weaponAccuracy, type ItemUpgradeState } from './itemUpgrade'
+import { AMPLIFIED_VOID_SAVE, amplification, isPlus11, otherReading, scaleBackstab, scaleDamage, scaleFlat, scalePrimary, scaleRange, scaleWeight, syntheticVoidSave, upgradeStatClass, voidTriggered, weaponAccuracy, type ItemUpgradeState } from './itemUpgrade'
 import { ITEM_MERGE_MAX_TIER } from './itemStats'
 import { itemMaxTierNow } from './eraScope'
 import { roundTripMisses } from './itemDelevelCheck'
@@ -62,10 +62,15 @@ const RULES: Partial<Record<ReturnType<typeof upgradeStatClass>, Rule>> = {
 /** A primary stat of an item new since the Kunark launch, penalties growing (itemUpgrade.ts PENALTIES). */
 const GROWING_PRIMARY: Rule = (base, s) => scalePrimary(base, s, true)
 
-/** The forward rule a key takes on this item: `penaltiesGrow` swaps only the primary stats' penalty rows. */
+/**
+ * The forward rule a key takes on this item: `penaltiesGrow` swaps only the primary stats' penalty rows. An
+ * amplified +11 adds its share of the +0 value on top (itemUpgrade.ts `amplification`, nothing at any other state),
+ * so a base is the one whose rule plus its amplification gives the number read.
+ */
 function ruleFor(key: string, penaltiesGrow: boolean): Rule | undefined {
   const cls = upgradeStatClass(key)
-  return cls === 'primary' && penaltiesGrow ? GROWING_PRIMARY : RULES[cls]
+  const rule = cls === 'primary' && penaltiesGrow ? GROWING_PRIMARY : RULES[cls]
+  return rule === undefined ? undefined : (b, s) => rule(b, s) + amplification(key, b, s)
 }
 
 /** The states the window can be in: the read fraction, else every one the tier allows (none from +10, the merge cap). */
@@ -116,6 +121,25 @@ function earnsVoid(lines: readonly string[]): boolean {
 
 const ACCURACY = /(^|\s+)Accuracy: \+?([\d.]+)%/
 
+/** `STR: +16 +1`: an attribute with its amplified part drawn apart, in yellow (itemUpgrade.ts `amplifiedParts`). */
+const APART = /(?<![A-Za-z])(STR|STA|AGI|DEX|WIS|INT|CHA):\s*([+-]?)(\d+)\s+\+(\d+)(?=\s|$)/g
+const VOID_READ = /(^|\s)SV VOID: \+?(\d+)(?=\s|$)/
+
+/**
+ * Is a +11 window AMPLIFIED (an exaltation in its Amplification slot, itemUpgrade.ts THE AMPLIFIED +11)? Its
+ * witnesses: an attribute's part drawn apart, or the SV VOID the slot gives (+2 over the synthetic line, or +2
+ * alone on an item without one). The synthetic line alone, or no Void line at all, says it is not; a Void line
+ * with another number (the item's own) says neither, and both readings are tried. `lines`: apart parts joined.
+ */
+function amplifiedWindow(raw: readonly string[], lines: readonly string[], full: number): { amplified: boolean | undefined; voidRead?: number } {
+  if (!isPlus11({ full, fraction: 0 })) return { amplified: false }
+  const m = lines.map((l) => VOID_READ.exec(l)).find((x) => x !== null)
+  const voidRead = m === undefined || m === null ? undefined : Number(m[2])
+  const synth = syntheticVoidSave({ full, fraction: 0 })
+  const ampVoid = voidRead === synth + AMPLIFIED_VOID_SAVE || (voidRead === AMPLIFIED_VOID_SAVE && !earnsVoid(lines))
+  if (raw.some((l) => new RegExp(APART.source).test(l)) || ampVoid) return { amplified: true, ...(ampVoid ? { voidRead } : {}) }
+  return { amplified: voidRead === undefined || voidRead === synth ? false : undefined }
+}
 /**
  * A weapon's Accuracy is the upgrade's own when some state gives exactly it (2.5% a tier on the merge
  * curve, none at +0: itemUpgrade.ts `weaponAccuracy`, read off the game): those states are the window's.
@@ -192,18 +216,25 @@ function stateNote(states: readonly ItemUpgradeState[], tier: number, fraction: 
  * rule; the caller knows the item, this file does not.
  */
 export function delevel(statsblock: string, tier: number, fraction?: number, penaltiesGrow = false): Delevel {
-  const lines = statsblock.split('\n').map((l) => l.replace(/<br>$/, ''))
+  const raw = statsblock.split('\n').map((l) => l.replace(/<br>$/, ''))
+  // An attribute's amplified part drawn apart is part of its number: `STR: +16 +1` is 17.
+  const lines = raw.map((l) => l.replace(APART, (_w, key: string, sign: string, a: string, b: string) => `${key}: ${sign === '-' ? '-' : '+'}${String(Number(a) + (sign === '-' ? -Number(b) : Number(b)))}`))
   const full = statesAt(tier)[0].full
   // The upgrade's own SV VOID is +full exactly; a native one scales past it (itemUpgrade.ts). An SV VOID
   // of exactly the tier is the upgrade's whatever else the item states (owner, 2026-10-24: Bloodsoaked
   // Gauntlets +1, only AC HP MANA END, read SV VOID 1).
   // A +11 window is worked back with the forward rules at +11: every one at level 11 (itemUpgrade.ts "ALL OF +11").
-  const voidLine = new RegExp(`(^|\\s)SV VOID: \\+${String(syntheticVoidSave({ full, fraction: 0 }))}(?=\\s|$)`)
-  const synthetic = full > 0 && (earnsVoid(lines) || lines.some((l) => voidLine.test(l)))
+  // An amplified +11's Void is the slot's +2 over that line (or alone): taken off the same way (`amplifiedWindow`).
+  const amp = amplifiedWindow(raw, lines, full)
+  const upgradeVoid = amp.voidRead ?? syntheticVoidSave({ full, fraction: 0 })
+  const voidLine = new RegExp(`(^|\\s)SV VOID: \\+${String(upgradeVoid)}(?=\\s|$)`)
+  const synthetic = full > 0 && (amp.voidRead !== undefined || earnsVoid(lines) || lines.some((l) => voidLine.test(l)))
   const acc = byAccuracy(lines, statesAt(tier, fraction))
   const kept = lines.map((l) => (acc.own ? l.replace(ACCURACY, '') : l)).map((l) => (synthetic ? l.replace(voidLine, '') : l).trim())
   const reads = kept.flatMap((l) => readsOf(l, penaltiesGrow))
-  const states = jointStates(reads, acc.states)
+  const amplified = (s: ItemUpgradeState): ItemUpgradeState => ({ ...s, amplified: true })
+  const read = amp.amplified === true ? acc.states.map(amplified) : amp.amplified === false ? acc.states : [...acc.states, ...acc.states.map(amplified)]
+  const states = jointStates(reads, read)
   const out = { inexact: [] as string[], notes: [] as string[], penaltiesGrow }
   const back = kept.map((l) => lineBack(l, states, full, out))
   const block = back
@@ -213,7 +244,8 @@ export function delevel(statsblock: string, tier: number, fraction?: number, pen
   const missed = roundTripMisses(block, kept.join('\n'), states, penaltiesGrow)
   // A number the forward rules do not give back is the player's too (a key read as another's rule).
   const proven = missed.reduce((b, label) => b.replace(new RegExp(`(^|\\s)(${escaped(label)}):\\s*[+-]?\\d+(?:\\.\\d+)?%?`, 'g'), '$1$2: ?'), block)
-  const notes = [...stateNote(states, full, fraction), ...(acc.note === undefined ? [] : [acc.note]), ...out.notes, ...missed.map((k) => `${k}: the +0 value does not scale back to the window's number: check it.`)]
+  const ampNote = amp.amplified === true ? ['Amplified +11 (the Amplification slot holds an exaltation): taken back through its 20% of each +0 value, its +2 SV Void dropped.'] : amp.amplified === undefined ? ['The window does not say whether its Amplification slot is filled (the SV Void line is the item\'s own): a number the two readings take back apart is left for you.'] : []
+  const notes = [...stateNote(states, full, fraction), ...ampNote, ...(acc.note === undefined ? [] : [acc.note]), ...out.notes, ...missed.map((k) => `${k}: the +0 value does not scale back to the window's number: check it.`)]
   const oneLower = oneLowerOtherwise(reads, states).filter((k) => !missed.includes(k))
   return { block: proven, exact: out.inexact.length === 0 && missed.length === 0, inexact: [...out.inexact, ...missed], notes, oneLower }
 }
