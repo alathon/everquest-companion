@@ -123,6 +123,14 @@ const ACCURACY = /(^|\s+)Accuracy: \+?([\d.]+)%/
 
 /** `STR: +16 +1`: an attribute with its amplified part drawn apart, in yellow (itemUpgrade.ts `amplifiedParts`). */
 const APART = /(?<![A-Za-z])(STR|STA|AGI|DEX|WIS|INT|CHA):\s*([+-]?)(\d+)\s+\+(\d+)(?=\s|$)/g
+/** A line with each attribute's part drawn apart joined to its number: `STR: +16 +1` is `STR: +17`. */
+function joinedApart(line: string): string {
+  return line.replace(APART, (...m: string[]) => {
+    const [key, sign, a, b] = m.slice(1, 5)
+    const n = sign === '-' ? Number(b) - Number(a) : Number(a) + Number(b)
+    return `${key}: ${n < 0 ? '-' : '+'}${String(Math.abs(n))}`
+  })
+}
 const VOID_READ = /(^|\s)SV VOID: \+?(\d+)(?=\s|$)/
 
 /**
@@ -218,7 +226,7 @@ function stateNote(states: readonly ItemUpgradeState[], tier: number, fraction: 
 export function delevel(statsblock: string, tier: number, fraction?: number, penaltiesGrow = false): Delevel {
   const raw = statsblock.split('\n').map((l) => l.replace(/<br>$/, ''))
   // An attribute's amplified part drawn apart is part of its number: `STR: +16 +1` is 17.
-  const lines = raw.map((l) => l.replace(APART, (_w, key: string, sign: string, a: string, b: string) => `${key}: ${sign === '-' ? '-' : '+'}${String(Number(a) + (sign === '-' ? -Number(b) : Number(b)))}`))
+  const lines = raw.map(joinedApart)
   const full = statesAt(tier)[0].full
   // The upgrade's own SV VOID is +full exactly; a native one scales past it (itemUpgrade.ts). An SV VOID
   // of exactly the tier is the upgrade's whatever else the item states (owner, 2026-10-24: Bloodsoaked
