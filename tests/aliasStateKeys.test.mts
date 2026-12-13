@@ -72,7 +72,7 @@ test('alias keys: every per-character key off the character snapshot goes throug
     'features/aa/useAaUnspent.ts',
     'features/gear/gearData.ts',
     'features/spells/LoadoutClasses.tsx',
-    'features/pets/usePets.ts',
+    'features/pets/keptPetGear.ts',
     'features/pets/usePetSockets.ts',
     'features/maps/useMoveSpeeds.ts',
     'components/ExportsMenu.tsx',
@@ -80,10 +80,9 @@ test('alias keys: every per-character key off the character snapshot goes throug
   ]) {
     const s = src(p)
     assert.match(s, /useAliasAware\(/, p)
-    // usePets keeps the name in play, for display only.
-    if (p !== 'features/pets/usePets.ts') assert.doesNotMatch(s, /character\?\.name \?\? ('\*'|null)/, `${p}: a key on the log's own name`)
+    assert.doesNotMatch(s, /character\?\.name \?\? ('\*'|null)/, `${p}: a key on the log's own name`)
     assert.doesNotMatch(s, /\$\{c\.server\}\.\$\{c\.name\}/, `${p}: a key on the log's own name`)
   }
   // The automatic writes wait for the group.
-  for (const p of ['features/maps/useMoveSpeeds.ts', 'features/pets/usePets.ts', 'features/pets/usePetSockets.ts']) assert.match(src(p), /activeGroupKnown\(/, p)
+  for (const p of ['features/maps/useMoveSpeeds.ts', 'features/pets/keptPetGear.ts', 'features/pets/usePetSockets.ts']) assert.match(src(p), /activeGroupKnown\(/, p)
 })

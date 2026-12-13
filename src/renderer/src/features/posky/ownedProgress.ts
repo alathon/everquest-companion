@@ -11,7 +11,7 @@ import type { ProgressState } from '@shared/types'
 import { withCollectionHeld } from '@shared/owned'
 import { OWNED_LOG_MODULE, withLoggedStorages, type OwnedLogSnap } from '@shared/ownedLog'
 import { useModule } from '../../lib/useModule'
-import { useGearOwnership } from '../gear/gearData'
+import { useGearOwnership } from '../gear/useGearOwnership'
 import { type Kept, kept } from '../../lib/kept'
 import { useHeldProgress } from './progressStore'
 

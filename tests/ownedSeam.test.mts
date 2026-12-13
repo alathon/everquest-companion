@@ -58,7 +58,7 @@ const ASKS = new Set(['gearOwnership', 'characterSheet', 'plannerInventory'])
 
 /** Who in the renderer may ask main for the export. */
 const EXPORT_ASKERS: Readonly<Record<string, string>> = {
-  'renderer/src/features/gear/gearData.ts': 'useGearOwnership: THE seam',
+  'renderer/src/features/gear/useGearOwnership.ts': 'useGearOwnership: THE seam',
   'renderer/src/features/character/useCharacterSheet.ts': 'the Character sheet hook (Pets adds the book itself)',
   'renderer/src/features/planner/plannerInventory.ts': 'worn cells only'
 }
@@ -151,9 +151,9 @@ test('the renderer reads held counts through useOwnedProgress, raw progress only
 
 test('the guard sees what it guards: the seam itself is on the lists and found by the scan', () => {
   const by = new Map(FILES.map((f) => [f.rel, f.uses]))
-  assert.equal(by.get('renderer/src/features/gear/gearData.ts')?.asks, true)
+  assert.equal(by.get('renderer/src/features/gear/useGearOwnership.ts')?.asks, true)
   assert.equal(by.get('main/ipc/planner.ts')?.loads, true)
-  assert.match(readFileSync(join(SRC, 'renderer/src/features/gear/gearData.ts'), 'utf8'), /withCollection\(/, 'useGearOwnership applies the seam')
+  assert.match(readFileSync(join(SRC, 'renderer/src/features/gear/useGearOwnership.ts'), 'utf8'), /withCollection\(/, 'useGearOwnership applies the seam')
   assert.match(readFileSync(join(SRC, 'renderer/src/features/pets/usePets.ts'), 'utf8'), /collectionCarryRows\(/, 'Pets reads the book through the seam')
   assert.match(readFileSync(join(SRC, 'renderer/src/features/posky/ownedProgress.ts'), 'utf8'), /withCollectionHeld\(/, 'held counts take the book')
 })

@@ -5,6 +5,7 @@ import type { ItemKnowledge } from '@shared/types'
 import type { Row } from '@shared/dataServer/protocol.generated'
 import type { WindowedRows } from '../../lib/useWindowedRows'
 import type { InventoryRow } from '../inventory/reconcile'
+import { useHeldWhere } from '../inventory/useHeldWhere'
 import type { GroupRow, KeyedLoot } from './lootGrouping'
 import { EngineFlatRow, FlatRow, GroupedRow } from './lootRows'
 import type { LootSort, LootSortKey } from './lootSort'
@@ -188,6 +189,7 @@ export function GroupedLootTable({
   sort: LootSort
   onSort: (key: LootSortKey) => void
 }): JSX.Element {
+  const where = useHeldWhere()
   return (
     <Table size="small" stickyHeader sx={FIXED_TABLE}>
       <GroupedHead sort={sort} onSort={onSort} />
@@ -199,6 +201,7 @@ export function GroupedLootTable({
             g={g}
             knowledge={knowledgeByKey.get(g.countKey)}
             inv={invByKey.get(g.countKey)}
+            where={where}
             onSelect={onSelect}
           />
         ))}

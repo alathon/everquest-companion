@@ -12,7 +12,7 @@ import { useModule } from '../../lib/useModule'
 import { useMetVersion } from '../../lib/useMetInLog'
 import { loadedMobCatalog, mobCatalogLoaded, subscribeMobCatalog } from '../mobs/mobCatalog'
 import { useEraOnly } from '../planner/plannerData'
-import { boughtOf } from '../quests/QuestToMaxBox'
+import { boughtOf } from '@shared/quests/questBought'
 import { itemBuy } from './factionBuy'
 import { factionWorkIndex } from './factionQuests'
 
