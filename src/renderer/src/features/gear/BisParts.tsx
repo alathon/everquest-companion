@@ -239,8 +239,21 @@ export interface StatPair {
   label: string
   best: string
   worn: string
+  /** the change if the best item replaces the worn one, signed; `=` for none */
+  diff: string
   ahead: 'best' | 'worn' | 'same'
 }
+
+/** A side's value as the table writes it: no sign and no "avg" (the Diff column carries the signs), 0 for a stat the item lacks. */
+const sideText = (v: string): string => (v === '-' ? '0' : v.replace(/^\+/, '').replace(/ avg$/, ''))
+
+/** Good for what a swap gains, bad for what it loses: the theme's tokens, so Preferences > Appearance's colorblind look recolours them. */
+const DIFF_COLOUR: Readonly<Record<StatPair['ahead'], string>> = { best: 'success.main', worn: 'error.main', same: 'text.disabled' }
+
+/**
+ * Both items' stats, then a Diff column in the good / bad colours (owner, 2026-12-12: *"maybe we should
+ * show stats on both, and a DIFF column and then GREEN/RED on which status change"*; he picked mockup A).
+ */
 
 export function CompareTable({ rows, head, against = 'Worn' }: { rows: readonly StatPair[]; head: string; against?: string }): JSX.Element {
   return (
@@ -250,14 +263,16 @@ export function CompareTable({ rows, head, against = 'Worn' }: { rows: readonly 
           <th className="stat">Stat</th>
           <th>{head}</th>
           <th>{against}</th>
+          <th>Diff</th>
         </tr>
       </thead>
       <tbody>
         {rows.map((r) => (
           <tr key={r.chip}>
             <td className="stat">{r.label}</td>
-            <Box component="td" sx={{ color: r.ahead === 'best' ? 'success.main' : undefined }}>{r.best}</Box>
-            <Box component="td" sx={{ color: r.ahead === 'worn' ? 'warning.main' : undefined }}>{r.worn}</Box>
+            <Box component="td" sx={{ color: r.best === '-' ? 'text.disabled' : undefined }}>{sideText(r.best)}</Box>
+            <Box component="td" sx={{ color: r.worn === '-' ? 'text.disabled' : undefined }}>{sideText(r.worn)}</Box>
+            <Box component="td" data-testid="bis-diff" sx={{ color: DIFF_COLOUR[r.diff === '=' ? 'same' : r.ahead], fontWeight: r.diff === '=' ? 400 : 700, fontVariantNumeric: 'tabular-nums' }}>{r.diff}</Box>
           </tr>
         ))}
       </tbody>

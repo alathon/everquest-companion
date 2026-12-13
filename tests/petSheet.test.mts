@@ -134,11 +134,11 @@ test('the card words: the numbers the score reads, and the table pairs them', ()
   const blade = sword('Blade', 10, {}, { HASTE: 20 })
   assert.deepEqual(petStats(axe, 'PRIMARY', 'damage', ctx).map((s) => s.label), ['2H ratio', 'STR'])
   assert.deepEqual(petStats(axe, 'PRIMARY', 'tank', ctx).map((s) => s.label), ['AC'])
-  assert.deepEqual(petStatPairs(petStats(axe, 'PRIMARY', 'damage', ctx), petStats(blade, 'PRIMARY', 'damage', ctx)).map((r) => [r.label, r.best, r.worn, r.ahead]), [
-    ['2H ratio', '1.00', '-', 'best'],
-    ['STR', '+10', '-', 'best'],
-    ['1H ratio', '-', '0.50', 'worn'],
-    ['Haste', '-', '20%', 'worn']
+  assert.deepEqual(petStatPairs(petStats(axe, 'PRIMARY', 'damage', ctx), petStats(blade, 'PRIMARY', 'damage', ctx)).map((r) => [r.label, r.best, r.worn, r.diff, r.ahead]), [
+    ['2H ratio', '1.00', '-', '+1.00', 'best'],
+    ['STR', '+10', '-', '+10', 'best'],
+    ['1H ratio', '-', '0.50', '\u22120.50', 'worn'],
+    ['Haste', '-', '20%', '\u221220%', 'worn']
   ])
 })
 
