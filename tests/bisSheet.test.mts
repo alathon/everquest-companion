@@ -125,16 +125,32 @@ test("each card's score counts haste only above the other slots' best: haste doe
 
 test('a pair is laid on the side the player wears it: same scores, only the side moves (owner: earring on the other ear)', () => {
   const bigRing = row('Big Ring', { stats: { STR: 20 } })
-  const s = sheet([row('Bashing Earring', { slots: ['EAR'], flags: ['Lore Item'], stats: { STR: 9 } }), row('Checkmate', { slots: ['EAR'], flags: ['Lore Item'], stats: { STR: 5 } }), bigRing], setup({ STR: 'S' }))
+  const bashing = row('Bashing Earring', { slots: ['EAR'], flags: ['Lore Item'], stats: { STR: 9 } })
+  const s = sheet([bashing, row('Checkmate', { slots: ['EAR'], flags: ['Lore Item'], stats: { STR: 5 } }), bigRing], setup({ STR: 'S' }))
   const ear = (sh: BisSheet, c: PlanSlotId): string | undefined => sh.cells.find((x) => x.cell === c)?.pick?.row.name
   const where: PlanSlotId = ear(s, 'EAR') === 'Bashing Earring' ? 'EAR' : 'EAR2'
   const other: PlanSlotId = where === 'EAR' ? 'EAR2' : 'EAR'
-  const laid = alignPairsToWorn(s, (c) => (c === other ? 'bashing earring' : undefined))
+  const laid = alignPairsToWorn(s, (c) => (c === other ? bashing : undefined), flatModel())
   assert.equal(ear(laid, other), 'Bashing Earring', 'moved to the ear it is worn in')
   assert.equal(ear(laid, where), 'Checkmate')
   assert.equal(laid.total, s.total)
   assert.deepEqual(laid.cells.map((c) => c.cell), s.cells.map((c) => c.cell), 'the cells keep their order')
-  assert.equal(ear(alignPairsToWorn(s, (c) => (c === where ? 'bashing earring' : undefined)), where), 'Bashing Earring', 'already on its side: nothing moves')
+  assert.equal(ear(alignPairsToWorn(s, (c) => (c === where ? bashing : undefined), flatModel()), where), 'Bashing Earring', 'already on its side: nothing moves')
+})
+
+test('with neither pick worn, each faces the worn item it is most like: blade with blade, shield with shield (owner 2026-12-12)', () => {
+  const lore = { flags: ['Lore Item'] }
+  const jagged = row('Jagged Blade of War', { ...lore, slots: ['PRIMARY'], skill: '2H Slashing', stats: { DMG: 36, DELAY: 41, STR: 20, STA: 15, HP: 100 } })
+  const green = row('Shield of the Green Dragon', { ...lore, slots: ['SECONDARY'], stats: { AC: 25, STR: 10, SV_POISON: 30 } })
+  const blood = row("Blood's Unity", { ...lore, slots: ['PRIMARY'], skill: '1H Slashing', stats: { DMG: 11, DELAY: 20, STR: 15, STA: 15, AGI: 15 } })
+  const rainbow = row('Shield of Rainbow Hues', { slots: ['SECONDARY'], stats: { AC: 18, SV_POISON: 20 } })
+  const any = (x: PlanSlotId, r: GearRow): BisSheet['cells'][number] => ({ cell: x, otherHaste: 0, runnersUp: [], pick: { row: r, score: 1, hasteCounted: 0, reasons: [] } })
+  const base: BisSheet = { cells: [any('ANY1', jagged), any('ANY2', green)], total: 2, totals: {}, filled: 2 }
+  const laid = (one: GearRow, two: GearRow): (string | undefined)[] => alignPairsToWorn(base, (c) => (c === 'ANY1' ? one : c === 'ANY2' ? two : undefined), flatModel()).cells.map((c) => c.pick?.row.name)
+  assert.deepEqual(laid(rainbow, blood), ['Shield of the Green Dragon', 'Jagged Blade of War'])
+  assert.deepEqual(laid(blood, rainbow), ['Jagged Blade of War', 'Shield of the Green Dragon'], 'already so: nothing moves')
+  assert.deepEqual(laid(jagged, rainbow), ['Jagged Blade of War', 'Shield of the Green Dragon'])
+  assert.deepEqual(laid(rainbow, jagged), ['Shield of the Green Dragon', 'Jagged Blade of War'], 'the worn item itself comes first')
 })
 
 test('damage first: with the 1H ratio in S, the best ratio wins the hands over a weapon full of stats (owner: Wu\'s Fist)', () => {
