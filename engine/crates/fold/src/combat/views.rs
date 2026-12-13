@@ -945,7 +945,7 @@ pub fn build_selected(st: &EngineState, id: &str, now: i64) -> Option<SegmentVie
         Some(cur) if cur.id == id => Some(cur),
         _ => st.history.iter().find(|h| h.id == id),
     }?;
-    let dur = f64::max(1.0, (e.last_ts - e.start_ts) as f64 / 1000.0);
+    let dur = f64::max(1.0, e.span_ms() as f64 / 1000.0);
     Some(build_view(ViewSpec {
         id: e.id.clone(),
         kind: "fight",
@@ -957,7 +957,7 @@ pub fn build_selected(st: &EngineState, id: &str, now: i64) -> Option<SegmentVie
         active: is_current && now - e.last_ts < ACTIVE_MS,
         st,
         start_ts: e.start_ts,
-        end_ts: e.last_ts,
+        end_ts: e.start_ts + e.span_ms(),
         enc: Some(e),
         stay: None,
     }))

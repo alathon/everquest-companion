@@ -121,7 +121,16 @@ pub struct Encounter {
     /// started mid-zone.
     pub zone: Option<String>,
     pub start_ts: i64,
+    /// The last ATTRIBUTED damage line (yours, your pet's, a member's, a hit on you): the closure and
+    /// freshness clock. A line booked aggregate-only does not move it, so it cannot hold a fight open.
     pub last_ts: i64,
+    /// The last damage line booked into this fight at all, aggregate-only bookings included (a group
+    /// mate's pet, a stranger: `routing.rs route_other_damage`, `route_ally_pet_damage`). The fight's
+    /// LENGTH runs to it (`span_ms`), so every damage line the fight's rows count lies inside the time
+    /// they are divided by (the Fight DPS mode, `shared/meterDpsMode.ts`; dps-check 2026-12-13: a mate's
+    /// pet's 629 damage over 3 s was rated over a 1 s fight). 0 in a checkpoint written before it.
+    #[serde(default)]
+    pub span_end_ts: i64,
     pub agg: Agg,
     /// Instance ids engaged as hostiles. The one thing that can veto closure.
     pub engaged: HashSet<String>,
@@ -177,12 +186,24 @@ pub struct Encounter {
 }
 
 impl Encounter {
+    /// The fight's length in ms: first damage to the last damage line booked into it, attributed or
+    /// not (`span_end_ts`). What `durationSec` and every rate over the fight's length divide by.
+    pub fn span_ms(&self) -> i64 {
+        self.last_ts.max(self.span_end_ts) - self.start_ts
+    }
+
+    /// Book an aggregate-only damage line's time into the fight's length (never its closure clock).
+    pub fn note_booked_damage(&mut self, ts: i64) {
+        self.span_end_ts = self.span_end_ts.max(ts);
+    }
+
     pub fn new(id: String, zone: Option<String>, ts: i64) -> Encounter {
         Encounter {
             id,
             zone,
             start_ts: ts,
             last_ts: ts,
+            span_end_ts: ts,
             agg: Agg::new(),
             engaged: HashSet::new(),
             engaged_names: HashSet::new(),

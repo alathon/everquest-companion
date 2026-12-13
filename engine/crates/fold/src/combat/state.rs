@@ -430,6 +430,15 @@ impl EngineState {
         }
     }
 
+    /// An aggregate-only damage line just booked into the fresh fight moves that fight's LENGTH
+    /// (`Encounter::span_end_ts`), never its closure clock (`last_ts`): the rows count the line, so
+    /// the time they are divided by covers it. No fresh fight, nothing booked, nothing moved.
+    pub fn note_booked_span(&mut self, ts: i64) {
+        if let Some(enc) = self.fresh_encounter(ts) {
+            enc.note_booked_damage(ts);
+        }
+    }
+
     /// Record player-shaped evidence for a name.
     ///
     /// A pet is never a player, and the guard is absolute: a name that is or ever was one of your

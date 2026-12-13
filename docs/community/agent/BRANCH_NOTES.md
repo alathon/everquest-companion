@@ -5412,11 +5412,17 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
   outDps`), so the Fight rows sum to `SegmentView.outDps` exactly: a fight's last damage minus first
   damage by anyone, floored at 1 s, no +1 s; a zone stay's own stay divisor (fights plus loose time).
   Incoming uses `durationSec` (what `inDps` divides by). It grows only with damage lines of the open
-  fight (`routing.rs` sets `enc.last_ts` on every attributed hit), not with the wall clock between them.
+  fight, not with the wall clock between them: every line booked into it, attributed or aggregate-only
+  (a mate's pet, a stranger), through `Encounter::span_end_ts` / `span_ms()`. `enc.last_ts` (attributed
+  hits only) stays the closure and freshness clock, so an aggregate-only line lengthens a fight but
+  never holds it open (dps-check 2026-12-13, `audits/2026-12-13-dps-mode-check.md`: before, a mate's
+  pet's damage after the last attributed line counted in its row but not in the length).
   Pinned on real engine output: `tests/meterDpsMode.test.mts` keeps `parity --snapshots` headlines
   recorded at cuts through one fight of `tests/fixtures/e2e-combat.log` (inline, so the cargo gate
   does not see an engine input); the divisor grows with each open cut and the last open cut is the
   closed fight.
+- Re-check after any change here: `scripts/community/dps-check.mts` against EQLogParser's rules on the
+  owner's log; the audit holds the expected tables and the sizes of the definition differences.
 - **Both** keeps the own-clock rate as `SourceView.activeDps` (renderer-only, never on the wire;
   not the segment's busy-time `SegmentView.activeDps`, which shares the field name);
   every combined row sums it with `activeSum`. `lib/formatRate.formatMeterRate` prints a row's rate

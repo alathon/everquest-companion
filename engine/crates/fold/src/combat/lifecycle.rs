@@ -239,7 +239,7 @@ pub fn finalize_current(st: &mut EngineState) {
             st.slow_samples.pop_front();
         }
     }
-    st.zone_finalized_ms += (enc.last_ts - enc.start_ts).max(0);
+    st.zone_finalized_ms += enc.span_ms().max(0);
     st.zone_active_ms += enc.active_ms;
     // Compute the immutable summary once, now that the encounter is frozen. A finalized fight's
     // summary never uses `now`, so 0 is a safe sentinel.
@@ -287,7 +287,7 @@ pub fn zone_summary(st: &EngineState) -> SegmentSummary {
 /// decides both the NAMING mode and whether `active` can be true at all.
 pub fn enc_summary(e: &Encounter, kind: &'static str, now: i64) -> SegmentSummary {
     let total = Agg::sum(&e.agg.out);
-    let dur = f64::max(1.0, (e.last_ts - e.start_ts) as f64 / 1000.0);
+    let dur = f64::max(1.0, e.span_ms() as f64 / 1000.0);
     let active_sec = f64::min(dur, e.active_ms as f64 / 1000.0);
     SegmentSummary {
         id: e.id.clone(),
@@ -310,7 +310,7 @@ pub fn enc_summary(e: &Encounter, kind: &'static str, now: i64) -> SegmentSummar
 /// The live zone stay's wall span in seconds, floored at 1. The open encounter's span rides on top
 /// of the finalized total.
 pub fn zone_duration_sec(st: &EngineState) -> f64 {
-    let cur = st.current.as_ref().map_or(0, |e| e.last_ts - e.start_ts);
+    let cur = st.current.as_ref().map_or(0, Encounter::span_ms);
     f64::max(1.0, (st.zone_finalized_ms + cur) as f64 / 1000.0)
 }
 
@@ -344,7 +344,7 @@ pub fn live_stay_rate(st: &EngineState) -> StayRate {
     let (span, active) = st
         .current
         .as_ref()
-        .map_or((0, 0), |e| (e.last_ts - e.start_ts, e.active_ms));
+        .map_or((0, 0), |e| (e.span_ms(), e.active_ms));
     stay_rate(
         st.zone_finalized_ms + span,
         st.zone_active_ms + active,
