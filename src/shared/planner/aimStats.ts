@@ -94,16 +94,18 @@ const POINTS = (100 - REACHED) / (1 + SHORTFALL)
 
 /** An aim's points with `gear` of the stat worn: 0 with nothing at all, 100 x its weight at the target, never more. */
 export function aimPoints(aim: Aim, gear: number): number {
-  const share = aimTotal(aim.stat, gear, aim.beside) / aim.target
-  if (share >= 1) return aim.weight * 100
+  const total = aimTotal(aim.stat, gear, aim.beside)
+  if (reaches(total, aim.target)) return aim.weight * 100
+  const share = total / aim.target
   const missing = 1 - share
   return aim.weight * POINTS * (share + SHORTFALL * (1 - missing * missing))
 }
 
 /** What one more point of the stat is worth at this much gear; 0 once it is reached. */
 export function aimPrice(aim: Aim, gear: number): number {
-  const share = aimTotal(aim.stat, gear, aim.beside) / aim.target
-  return share >= 1 || gear >= wornCapOf(aim.stat) ? 0 : (aim.weight * POINTS * (1 + 2 * SHORTFALL * (1 - share))) / aim.target
+  const total = aimTotal(aim.stat, gear, aim.beside)
+  const share = total / aim.target
+  return reaches(total, aim.target) || gear >= wornCapOf(aim.stat) ? 0 : (aim.weight * POINTS * (1 + 2 * SHORTFALL * (1 - share))) / aim.target
 }
 
 /** What the other cells give towards each aim: what a card in this cell adds to. Haste is the best one's. */
