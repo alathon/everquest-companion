@@ -19,6 +19,12 @@ damage shields, DoT ticks, pets, group mates' pets). The drift is in the time di
 | C | Fight time + 1 s (EQLogParser `TimeRange.cs:254`) | Last-minus-first counts n hits over n-1 gaps | +17% on 6 s fights, about +3% typical |
 | D | Two small bugs: a miss on the next same-named mob counted in the previous fight's clock; a stranger's pet missing from Everyone | | one fight 12.5% low; Everyone 1.3% short once |
 
+None of A-C is a proven error: they are definitions, and EQLogParser was written for live
+EverQuest, not Legends. C is a convention (last-minus-first is as defensible). B matches the
+owner's own design intent ("calculate from the first attack so if you aren't attacking it's not
+destroying your DPS"). A is the one with a maths argument (two rates over different spans add to
+no real span), but it was chosen on purpose. Decide each on its merits, not to match EQLogParser.
+
 The "You + pet" adding was a deliberate choice (BRANCH_NOTES, `requirements/meter-dps-clock.md`
 2026-11-23), so it needs the owner's word to change. Over a whole night our number is within
 0.2-2.3% of EQLogParser because B and C partly cancel. Option: show several columns side by side
