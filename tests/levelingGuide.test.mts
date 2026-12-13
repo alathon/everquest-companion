@@ -394,8 +394,9 @@ test('the developer route at base rate: New Sebilis 4, Befallen 4, Kedge Keep, t
   for (let d = 11; d <= 26; d++) if (at(d) === 'Befallen 4 (Refined)') befallen++
   assert.ok(befallen >= 12, `Befallen 4 holds ${String(befallen)} of 16 levels in 10-26`)
   // Either takes each level's better side (owner, 2026-11-29: "solo and group need to be split"), so
-  // the group-only Old Paineel wins 32-35 and Kedge Keep holds 35-46 solo
-  assert.ok(bands.some((b) => b.from <= 35 && b.to === 46 && b.zone === 'Kedge Keep' && b.side === 'S'))
+  // Kedge Keep holds the mid-30s to 46. Its side moves with the owner's play: solo until the
+  // 2026-12-12 evening regeneration, when more solo Kedge time let its group rows win from 34.
+  assert.ok(bands.some((b) => b.from <= 35 && b.to === 46 && b.zone === 'Kedge Keep'))
   for (let d = 47; d <= 50; d++) assert.ok(['The Plane of Hate', 'The Plane of Fear'].includes(baseZoneName(at(d))), `ding ${String(d)}: ${at(d)}`)
   assert.match((devRouteJson as { about: string }).about, /computed by the app's own Leveling guide code/)
 })
