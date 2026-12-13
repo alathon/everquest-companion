@@ -76,6 +76,9 @@ const SOURCE_CELL = '[data-testid="gear-cell-source"]'
 export const SOURCE_CARD = '[data-testid="gear-source-card"]'
 const WISH = '[data-testid="gear-wish"]'
 const NAME_LINK = '[data-testid="planner-donor-name"]'
+const TIER_SLIDER = '[data-testid="gear-tier-slider"] input[type="range"]'
+const AMPLIFIED = '[data-testid="gear-amplified"] input, input[data-testid="gear-amplified"]'
+const UPGRADE_LABEL = '[data-testid="gear-upgrade-label"]'
 
 /** Below the app's own 900px minimum ON PURPOSE — see `stepNarrow`. */
 const NARROW_W = 760
@@ -104,6 +107,8 @@ interface TableRead {
   caption: string
   heads: string[]
   rows: string[][]
+  /** each row's hover title ('' for none): the Both hands row explains itself there */
+  titles: string[]
 }
 
 interface CardRead {
@@ -147,7 +152,8 @@ export function readCard(page: Page): Promise<CardRead> {
         cell: t.getAttribute('data-cell') ?? '',
         caption: (t.querySelector('.MuiTypography-overline')?.textContent ?? '').trim(),
         heads: Array.from(t.querySelectorAll('th')).map((h) => (h.textContent ?? '').trim()),
-        rows: Array.from(t.querySelectorAll('tbody tr')).map((r) => Array.from(r.querySelectorAll('td')).map((d) => (d.textContent ?? '').trim()))
+        rows: Array.from(t.querySelectorAll('tbody tr')).map((r) => Array.from(r.querySelectorAll('td')).map((d) => (d.textContent ?? '').trim())),
+        titles: Array.from(t.querySelectorAll('tbody tr')).map((r) => r.getAttribute('title') ?? '')
       })),
       text: el.innerText,
       slider: (slider?.textContent ?? '').trim(),
@@ -320,6 +326,9 @@ async function stepCardOpens(page: Page, base: GearRow): Promise<boolean> {
   check('…and the slider line says both are at base, no simulation', card.slider.startsWith('Both at +0 (the slider)') && !card.simulated, card.slider)
   check('the card says how old the dump making that claim is', card.freshness.includes('inventory dump') && card.freshness.includes('updated'), card.freshness || '(no line)')
   check('…and does not offer the run-the-command hint, because there IS a dump', !card.noDump)
+  // The card names the item, so the name carries no native tooltip on top of it (owner, 2026-12-12).
+  const nameTitle = await page.evaluate((q) => document.querySelector(q)?.getAttribute('title') ?? null, `${rowOf(base.key)} ${NAME_LINK}`)
+  check('the row\'s item name has no native title under the card', nameTitle === null, String(nameTitle))
   await checkCardOnScreen(page, 'default size')
   return true
 }
@@ -391,6 +400,10 @@ async function stepTwoHander(app: ElectronApplication, page: Page): Promise<void
     check('ONE table against both hands, its columns Worn, This item, Diff', card.tables.length === 1 && t.cell === 'PRIMARY SECONDARY' && t.heads.join('|') === HEADS.join('|'), JSON.stringify(card.tables.map((x) => [x.cell, x.heads])))
     const stats = (t?.rows ?? []).map((r) => r[0])
     check('…with the weapon block in it: DMG, DELAY, Ratio', ['DMG', 'DELAY', 'Ratio'].every((s) => stats.includes(s)), stats.join(', '))
+    // The staged off hand (Whitened Treant Fists, 14/28) swings: Both hands right under Ratio, its hover saying how.
+    const both = stats.indexOf('Both hands')
+    check('…and a Both hands row right under Ratio (the off hand\'s swings)', both > 0 && stats[both - 1] === 'Ratio', stats.join(', '))
+    check('…whose hover says how and which dual wield chance', /^Damage per delay of both hands .*Off hand counts \d+%/.test(t?.titles[both] ?? ''), t?.titles[both] ?? '(no title)')
     check('…and the two-hander note under it', card.twoHand)
     await checkCardOnScreen(page, 'two-hander')
     await shootWindow(app, page, 'gear-hover-two-hander')
@@ -483,6 +496,41 @@ async function stepSourceCell(page: Page, key: string): Promise<void> {
   await pickColumns(page, ['source'])
 }
 
+/** The DMG in the open card's This item column, or NaN. */
+const itemDmg = (card: CardRead): number => Number(card.tables[0]?.rows.find((r) => r[0] === 'DMG')?.[2] ?? NaN)
+
+/**
+ * 8. THE AMPLIFIED +11 ON THE THIS ITEM LINE (owner, 2026-12-12): slider to Tier 11, the Amplified box ticked,
+ * and the hovered item says "(amplified)" as the worn line does, its DMG higher than un-amplified (the table
+ * rows re-scale on the tick). Hands the slider back at base with the box clear.
+ */
+async function stepAmplified(app: ElectronApplication, page: Page): Promise<void> {
+  await page.fill(SEARCH, '', { timeout: 15_000 })
+  await pickIn(page, WEAPON_PICKER, '2H Slashing')
+  const key = await firstRowKey(page)
+  await page.focus(TIER_SLIDER, { timeout: 15_000 })
+  await page.press(TIER_SLIDER, 'End', { timeout: 15_000 })
+  const box = page.locator(AMPLIFIED).first()
+  if (check('at Tier 11 the Gear slider offers the Amplified box', key !== '' && (await until(async () => (await countOf(page, AMPLIFIED)) === 1, 15_000)))) {
+    const plain = await openCardOn(page, rowOf(key), key)
+    check('un-amplified, the This item line has no "(amplified)"', plain.present && !/This item:[^\n]*\(amplified\)/.test(plain.text), plain.text.slice(0, 200))
+    await closeCard(page)
+    await box.check()
+    await until(async () => ((await page.textContent(UPGRADE_LABEL)) ?? '').includes('amplified'), 10_000)
+    await openCardOn(page, rowOf(key), key)
+    const amp = await settle(() => readCard(page), (c) => c.present && /This item:[^\n]*\(amplified\)/.test(c.text), { timeoutMs: 10_000 })
+    check('ticked, the This item line says "(amplified)"', /This item:[^\n]*\(amplified\)/.test(amp.text), amp.text.slice(0, 200))
+    check('…and its DMG is the amplified one, higher than un-amplified', itemDmg(amp) > itemDmg(plain), `${String(itemDmg(plain))} → ${String(itemDmg(amp))}`)
+    await shootWindow(app, page, 'gear-hover-amplified')
+    await closeCard(page)
+    await box.uncheck()
+  }
+  await page.focus(TIER_SLIDER, { timeout: 15_000 })
+  await page.press(TIER_SLIDER, 'Home', { timeout: 15_000 })
+  await until(async () => ((await page.textContent(UPGRADE_LABEL)) ?? '').includes('Tier 0'), 10_000)
+  await clearPicks(page, WEAPON_PICKER)
+}
+
 /** The whole comparison step. Hands the tab back with nothing narrowed and no card open. */
 export async function stepGearCompare(app: ElectronApplication, page: Page, base: GearRow): Promise<void> {
   if (await stepCardOpens(page, base)) {
@@ -494,5 +542,6 @@ export async function stepGearCompare(app: ElectronApplication, page: Page, base
   await stepTwoHander(app, page)
   await stepRing(app, page)
   await stepSecondHand(page)
+  await stepAmplified(app, page)
   await page.fill(SEARCH, '', { timeout: 15_000 })
 }
