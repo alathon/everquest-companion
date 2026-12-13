@@ -291,7 +291,12 @@ export function turnInLedgerOf(progress: ProgressState | null, turnInsRaw: TurnI
   // user took back (upstream issue #72): a rejected detection is absent here, so it neither
   // counts, nor windows the dump, nor charges the items it never spent — the log's own share
   // (`logCounts`, the reconcile window) reads this list and needs no second filter.
-  const rejected = kept(LEDGER.rejected, [progress], () => rejectedTurnIns(progress))
+  //
+  // KEYED ON THE FIELDS READ, NOT THE PROGRESS OBJECT (2026-12-12): the always-mounted turn-in watch reads the
+  // progress main keeps and everyone else the copy with the collection book in it (ownedProgress.ts). Keyed on
+  // the object, the two took turns at these slots, and each visit to the World map reconciled the held counts and
+  // built the Quests evidence twice for the same turn-ins.
+  const rejected = kept(LEDGER.rejected, [progress?.rejectedTurnIns], () => rejectedTurnIns(progress))
   // Every reader below takes the trades with each refusal on the item it really handed back.
   const trades = kept(LEDGER.trades, [turnInsRaw], () => settleRefusals(turnInsRaw ?? EMPTY_TRADES, posky.quests))
   // The match itself is keyed on the trades ALONE: `rejected` is rebuilt on every progress push (each
@@ -302,7 +307,7 @@ export function turnInLedgerOf(progress: ProgressState | null, turnInsRaw: TurnI
   // The log's turn-ins merged with the persisted ones, as the all-time count the rest of the tab
   // reads. No since-the-dump count any more (JOS-141): consumption is windowed by SOURCE rather
   // than by instant now, and reconcile.ts argues why.
-  const turnIns = kept(LEDGER.turnIns, [progress, detected], () => resolveTurnIns(progress, detected))
+  const turnIns = kept(LEDGER.turnIns, [progress?.questTurnIns, progress?.completedQuests, progress?.rejectedTurnIns, detected], () => resolveTurnIns(progress, detected))
   // The log's share of each count, for the "can this be undone" question (see UseProgress).
   const logCounts = kept(LEDGER.logCounts, [detected], () => {
     const out: Record<string, number> = {}
