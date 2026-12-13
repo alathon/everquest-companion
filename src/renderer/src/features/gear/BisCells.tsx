@@ -45,6 +45,15 @@ export interface BisCellsProps extends ItemDoors {
   obtainNote?: (row: GearRow) => ObtainNote | null
 }
 
+/** Aiming for targets, the rest of the loadout already reaches them: the item is here by the tier board. */
+const NO_TARGET_NEEDS_IT = 'Your targets do not need this slot; this is the best by your tiers.'
+
+/** Why the item is here, in stats. */
+function reasonsText(cell: BisCell, pick: NonNullable<BisCell['pick']>): string {
+  if (cell.aim !== undefined && pick.reasons.length === 0 && pick.damageFirst === undefined) return NO_TARGET_NEEDS_IT
+  return pick.reasons.map((t) => termText(pick.row, t)).join('  ·  ')
+}
+
 const KIND_LABEL = { '1h': 'one-hander', '2h': 'two-hander', ranged: 'ranged' } as const
 
 /** The untrained-weapon warning for a row in a cell where it swings (never an Any cell); undefined when none. */
@@ -140,8 +149,13 @@ function CardBody({ cell, props, pickWorn }: { cell: BisCell; props: BisCellsPro
         </Typography>
       )}
       <Tags cell={cell} owned={props.owned} collected={props.collected} worn={pickWorn} obtainNote={props.obtainNote} />
-      <Typography variant="caption" sx={{ color: 'text.secondary' }}>{pick.reasons.map((t) => termText(pick.row, t)).join('  ·  ')}</Typography>
+      <Typography variant="caption" sx={{ color: 'text.secondary' }}>{reasonsText(cell, pick)}</Typography>
       {note !== undefined && <Typography variant="caption" sx={{ color: 'text.disabled' }}>{note}</Typography>}
+      {cell.keptForHaste !== undefined && (
+        <Typography variant="caption" sx={{ color: 'info.main' }} data-testid="bis-kept-for-haste" title="While Haste is in a tier the sheet always keeps one good haste item: at least three quarters of the best haste that can count.">
+          {`Kept for its haste: ${String(Math.round(cell.keptForHaste))}%`}
+        </Typography>
+      )}
       {cell.arrowForBow === true && (
         <Typography variant="caption" sx={{ color: 'info.main' }} data-testid="bis-arrow-for-bow">
           {arrowText(pick.row)}

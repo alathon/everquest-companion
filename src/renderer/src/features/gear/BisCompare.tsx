@@ -18,6 +18,7 @@ import { sourceText } from '@shared/planner/sourceText'
 import { equipSlotOf, isAnyCell } from '@shared/planner/types'
 import { weaponSkillGap } from '@shared/planner/meleeModel'
 import { budgetText, compareHints, compareRows, hasteNote, mainHandText, offHandText, pastCapText, weaponSkillText, type CompareRow, type Tone } from './bisText'
+import { pastTargetText } from './bisAimText'
 import { CompareLine, CompareTable, SourceLine } from './BisParts'
 
 /** What the dump says is worn in a cell: the name and tier as worn, and the item data's row when it knows it. */
@@ -76,11 +77,12 @@ function compareModel({ cell, worn, model, setup, classes, hasteRoom, level }: B
 /** The lines under the table: an untrained weapon, stats past a cap, haste that does not count (either item's). */
 function compareNotes({ cell, wornRow, model, ...board }: Pick<BisCompareProps, 'cell' | 'model' | 'setup' | 'classes' | 'hasteRoom'> & { wornRow: GearRow | undefined }, wornScore: CellScore | undefined): string[] {
   const pick = cell.pick
+  const past = (name: string, terms: CellScore['terms']): string | undefined => (cell.aim === undefined ? pastCapText(name, terms, cell.rest?.rules) : pastTargetText(name, terms))
   const picked = pick === undefined ? undefined : cellScore(pick.row, cell.cell, cell, { model, ...board })
   return [
     untrainedNote(cell, model),
-    pick === undefined ? undefined : pastCapText(pick.row.name, picked?.terms ?? [], cell.rest?.rules),
-    wornRow === undefined ? undefined : pastCapText(wornRow.name, wornScore?.terms ?? [], cell.rest?.rules),
+    pick === undefined ? undefined : past(pick.row.name, picked?.terms ?? []),
+    wornRow === undefined ? undefined : past(wornRow.name, wornScore?.terms ?? []),
     pick === undefined ? undefined : hasteNote(pick.row.stats.HASTE, pick.hasteCounted, cell.otherHaste),
     wornRow === undefined || wornScore === undefined ? undefined : hasteNote(wornRow.stats.HASTE, wornScore.hasteCounted, cell.otherHaste)
   ].filter((n): n is string => n !== undefined)

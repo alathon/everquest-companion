@@ -59,6 +59,12 @@ export type TierChip =
   | 'CHA'
   | SplitResistChip
 
+/** The attributes the board folds into a pool: STA into HP, WIS and INT into Mana. */
+export type FoldedStat = 'STA' | 'WIS' | 'INT'
+
+/** What the player can set a number of their own on (`aimStats.ts`): the chips but the weapons', and the folded attributes. */
+export type AimStat = Exclude<TierChip, RatioChip | 'DMG_BONUS'> | FoldedStat
+
 export type ChipGroup = 'defense' | 'resists' | 'offense' | 'weapons' | 'pools'
 
 export interface ChipInfo {

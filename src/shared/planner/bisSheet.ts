@@ -6,8 +6,9 @@
 // recommended to only items that are usable"*; *"The BiS recommendations should be based upon the
 // weights given to these stats"*; *"respect Lore Equipped when determining if multiple of a single
 // item can be equipped"*; *"weapon ratios should never be considered for either of the two ANY
-// slots"*. The scoring is `tierWeights.ts`; the exact choice is `bisSearch.ts`; caps are
-// `bisCaps.ts`; this file builds the candidates per cell and reads the answer back.
+// slots"*. The scoring is `tierWeights.ts`; the choice is `bisLoadout.ts` (the exact search `bisSearch.ts`,
+// caps `bisCaps.ts`), or `bisAims.ts` when the player aims for numbers of their own (`BisOptions.aims`);
+// this file builds the candidates per cell and reads the answer back, the same way for both.
 //
 // THE CELLS ARE THE BOARD'S 23 (`PLAN_SLOTS`): the paired slots twice, AMMO, and the two ANY cells,
 // which host an item of any slot and read it as a stat stick (no ratio). A two-hander may sit only
@@ -24,14 +25,16 @@
 import type { ClassAbbr } from '../classCombo'
 import { isObtainable, isTemporary, type GearRow } from './gear'
 import { arrowRank, isArrow, isBow } from './bisArrows'
-import { capsBind, cappedValue, countedBeside, improveUnderCaps, pastCapPoints, restOfEach, sumLoadout, type CapCell, type CapRules, type FoldedCap, type LoadoutRest } from './bisCaps'
-import { searchLoadout, type SearchCandidate, type SearchCell } from './bisSearch'
+import { aimReadings, aimTerms, aimsInForce, type AimReading, type AimRest, type AimTargets } from './aimStats'
+import { aimLoadout, mostOfEach, type AimAnswer, type AimProblem } from './bisAims'
+import { countedBeside, restOfEach, type CapRules, type FoldedCap, type LoadoutRest } from './bisCaps'
+import { chooseLoadout, searchOrder, type Scored } from './bisLoadout'
 import { itemLikeness } from './itemLikeness'
-import { gearHandedness } from './roleWeights'
+import { gearHandedness, isPureCaster } from './roleWeights'
 import { roomFor, type AttributeSum } from './statOutside'
 import { HARD_STAT_CAPS, WORN_CAPS, isAttribute, type Attribute, type StatCap, type StatCaps } from './statCaps'
 import { unusableReasons } from './usability'
-import { CHIP_KEYS, RATIO_CHIPS, activeChips, isRatioChip, tierWeight, type TierChip, type TierSetup } from './tierChips'
+import { CHIP_KEYS, RATIO_CHIPS, activeChips, isRatioChip, tierWeight, type AimStat, type TierChip, type TierSetup } from './tierChips'
 import { cellRatio, chipUnit, round3, tierTerms, type Conversions, type TierModel, type TierTerm } from './tierWeights'
 import { PLAN_SLOTS, equipSlotOf, isAnyCell, type PlanSlotId } from './types'
 
@@ -61,6 +64,12 @@ export interface BisOptions {
   statCaps?: StatCaps
   /** attribute points that are not gear (race, AAs, buffs: `statOutside.ts`): they fill the caps first. Absent = none */
   outside?: AttributeSum
+  /**
+   * "Hit my targets" (owner, 2026-12-12): the numbers the player wants, and what stands beside the gear
+   * (`aimStats.aimBeside`). The loadout is then the one closest to them, and a card's score what its item
+   * adds towards them. Absent, or no target on a stat the board ranks: best by tier.
+   */
+  aims?: { targets: AimTargets; beside?: AimTargets }
 }
 
 export interface BisPick {
@@ -86,8 +95,12 @@ export interface BisCell {
   otherHaste: number
   /** what the picks in the OTHER cells give towards the caps, for scoring any item in this cell (`cellScore`) */
   rest?: LoadoutRest
+  /** what they give towards the player's targets, when the sheet aims for them: a score here is then what the item adds */
+  aim?: AimRest
   /** SECONDARY left empty because a two-hander sits in PRIMARY */
   closedByTwoHander?: true
+  /** the haste percent its item is kept for: the one item holding the loadout's haste, and it would lose the slot without it (`hasteFloor`) */
+  keptForHaste?: number
   /** AMMO holds the best arrow because RANGE holds a bow; runners-up are the next arrows */
   arrowForBow?: true
 }
@@ -100,12 +113,13 @@ export interface BisSheet {
   totals: Partial<Record<TierChip, number>>
   /** how many cells have an item */
   filled: number
+  /** how the loadout does on each target it aimed for, best lane first; absent on a sheet by tier */
+  aim?: AimReading[]
 }
 
-/** How many candidates per cell the exact search tries. Runners-up read the full list. */
-export const SEARCH_WIDTH = 12
-/** How many per cell the caps pass may move between (plus the best by uncapped stats). */
-const CAP_WIDTH = 30
+/** The items the sheet wears. */
+export const wornBySheet = (sheet: Pick<BisSheet, 'cells'>): GearRow[] => sheet.cells.flatMap((c) => c.pick?.row ?? [])
+
 const RUNNERS_UP = 5
 const REASONS = 3
 
@@ -125,18 +139,6 @@ function fitsCell(row: GearRow, cell: PlanSlotId): boolean {
   const slot = equipSlotOf(cell)
   if (slot === null || !row.slots.includes(slot)) return false
   return !(slot === 'SECONDARY' && gearHandedness(row.skill) === '2h')
-}
-
-/** One scored candidate, with what the readout and the caps pass need beside the search's numbers. */
-interface Scored extends SearchCandidate {
-  row: GearRow
-  terms: TierTerm[]
-  /** its stats + its own positive haste, as if alone: the order the cell lists it in after `prio` */
-  display: number
-  /** the damage-first ratio (`damageFirst`); `base` carries it times `DAMAGE_FIRST` for the search */
-  prio: number
-  /** its stated stats, for the attribute caps the caps pass reads */
-  attrs: GearRow['stats']
 }
 
 function copiesOf(row: GearRow, owned: ReadonlyMap<string, number> | undefined): number {
@@ -181,7 +183,7 @@ export interface CellScore {
 }
 
 /** What the other cells give, as a score in one cell reads it. A `BisCell` is one. */
-export type CellBeside = Pick<BisCell, 'otherHaste' | 'rest'>
+export type CellBeside = Pick<BisCell, 'otherHaste' | 'rest' | 'aim'>
 
 /** A term as it counts beside the rest of the loadout: past a cap, at the cap's `over` rate. */
 function besideRest(term: TierTerm, row: GearRow, rest: LoadoutRest | undefined): TierTerm {
@@ -190,9 +192,17 @@ function besideRest(term: TierTerm, row: GearRow, rest: LoadoutRest | undefined)
   return Math.abs(counted - term.value) < 1e-6 ? term : { ...term, counted, points: (term.points * counted) / term.value }
 }
 
+/** The same when the sheet aims for the player's targets: what the item adds towards them. */
+function aimScore(row: GearRow, aim: AimRest, otherHaste: number, opts: Pick<BisOptions, 'setup' | 'model' | 'hasteRoom'>): CellScore {
+  const cap = itemHasteCap(opts)
+  const terms = aimTerms(row, aim, opts.model, cap)
+  return { score: round3(terms.reduce((sum, t) => sum + t.points, 0)), hasteCounted: hasteCounted(row.stats.HASTE ?? 0, otherHaste, cap), terms }
+}
+
 /** What each card, each runner-up and the worn compare read, so the three can never disagree. `beside`: the cell itself. */
 export function cellScore(row: GearRow, cell: PlanSlotId, beside: CellBeside, opts: Pick<BisOptions, 'setup' | 'model' | 'classes' | 'hasteRoom'>): CellScore {
   const { otherHaste, rest } = beside
+  if (beside.aim !== undefined) return aimScore(row, beside.aim, otherHaste, opts)
   const terms = tierTerms(row, { model: opts.model, setup: opts.setup, slot: cell, classes: opts.classes, skipHaste: true }).map((t) => besideRest(t, row, rest))
   const counted = hasteCounted(row.stats.HASTE ?? 0, otherHaste, itemHasteCap(opts))
   const rate = hastePerPercent(opts)
@@ -286,12 +296,6 @@ function admitted(opts: BisOptions): GearRow[] {
   return opts.rows.filter((row) => bisAdmits(row, opts))
 }
 
-/** PRIMARY before SECONDARY, so the two-hander rule sees the hand first; ANY cells last. */
-function searchOrder(): PlanSlotId[] {
-  const hands: PlanSlotId[] = ['PRIMARY', 'SECONDARY']
-  return [...hands, ...PLAN_SLOTS.filter((c) => !hands.includes(c) && !isAnyCell(c)), ...PLAN_SLOTS.filter(isAnyCell)]
-}
-
 /** Points one value unit of a chip is worth on the board (lane weight / unit). */
 function chipRate(opts: Pick<BisOptions, 'setup' | 'model'>, chip: TierChip): number {
   return tierWeight(opts.setup.board[chip], opts.setup.step) / chipUnit(opts.model.units, chip)
@@ -365,45 +369,6 @@ function capRules(opts: BisOptions): CapRules | undefined {
   return { caps, perValue, folded, prioWeight: DAMAGE_FIRST, hastePerPercent: hastePerPercent(opts), hasteCap: itemHasteCap(opts) }
 }
 
-/** Each cell's pool for the caps pass: the best by full score, plus the best by uncapped stats. */
-function capPool(list: readonly Scored[], rules: CapRules): Scored[] {
-  const uncapped = (s: Scored): number => s.terms.filter((t) => !rules.caps.has(t.chip)).reduce((sum, t) => sum + t.points, 0)
-  const extra = [...list].sort((a, b) => uncapped(b) - uncapped(a)).slice(0, SEARCH_WIDTH)
-  return [...new Set([...list.slice(0, CAP_WIDTH), ...extra])]
-}
-
-/** What the caps pass reads: the caps, the bow's arrow, and each list at the past-the-cap prices when a cap binds. */
-interface CapsPass {
-  rules: CapRules
-  arrow: Scored | undefined
-  surplus?: readonly (readonly Scored[])[]
-}
-
-/** The choice under caps, as indices into each cell's full list; the loadout's capped value. A placed arrow stays in its pool. */
-function solveWithCaps(lists: readonly Scored[][], start: readonly number[], { rules, arrow, surplus }: CapsPass): { choice: number[]; total: number } {
-  const pools = lists.map((list, i) => {
-    const placed = start[i] >= 0 ? [list[start[i]]] : []
-    return [...new Set([...capPool(list, rules), ...(surplus?.[i].slice(0, SEARCH_WIDTH) ?? []), ...placed])]
-  })
-  const cells: CapCell[] = searchOrder().map((cell, i) => ({
-    list: pools[i],
-    isPrimary: cell === 'PRIMARY',
-    isSecondary: cell === 'SECONDARY',
-    isRange: cell === 'RANGE',
-    ...(cell === 'AMMO' && arrow !== undefined ? { arrowKey: arrow.key } : {})
-  }))
-  const choice = start.map((idx, i) => (idx < 0 ? -1 : pools[i].indexOf(lists[i][idx])))
-  const total = improveUnderCaps(cells, choice, rules)
-  const out = choice.map((j, i) => (j < 0 ? -1 : lists[i].indexOf(pools[i][j])))
-  // A bow the pass moved in keeps the bow rule too: its arrow goes in AMMO, priced under the caps.
-  const ammo = searchOrder().indexOf('AMMO')
-  const before = out[ammo]
-  withArrow(out, lists, arrow, [searchOrder().indexOf('RANGE'), ammo])
-  if (arrow === undefined || out[ammo] === before) return { choice: out, total }
-  const priced = cells.map((c, i) => (i === ammo && !c.list.includes(arrow) ? { ...c, list: [...c.list, arrow] } : c))
-  return { choice: out, total: cappedValue(priced, out.map((idx, i) => (idx < 0 ? -1 : priced[i].list.indexOf(lists[i][idx]))), rules) }
-}
-
 /** How far down a cell's list the runners-up are re-scored against the loadout's haste before the top five are kept. */
 const RUNNER_POOL = 40
 
@@ -413,23 +378,24 @@ interface CellReading {
   ordered?: boolean
   taken?: ReadonlySet<string>
   rest?: LoadoutRest
-  /** the cell's list at the past-the-cap prices, when a cap binds */
+  aim?: AimRest
+  /** the cell's list at the past-the-cap prices, when a cap binds; the best for the targets, when the sheet aims */
   surplus?: readonly Scored[]
 }
 
 /** One cell read back; `ordered` keeps the list's own order for the runners-up (the arrows, by damage). */
-function readCell(cell: PlanSlotId, list: readonly Scored[], index: number, { otherHaste, opts, ordered, taken, rest, surplus }: CellReading): BisCell {
+function readCell(cell: PlanSlotId, list: readonly Scored[], index: number, { otherHaste, opts, ordered, taken, rest, aim, surplus }: CellReading): BisCell {
   const picked = index >= 0 ? list[index] : undefined
   const free = (from: readonly Scored[]): Scored[] => from.filter((s) => s !== picked && !(taken?.has(s.key) ?? false)).slice(0, RUNNER_POOL)
   // Past a cap, the best by full price are not the best here: the best at the past-the-cap prices compete too.
   const scored = [...new Set([...free(list), ...(surplus === undefined || ordered === true ? [] : free(surplus))])]
     .map((s) => {
-      const c = cellScore(s.row, cell, { otherHaste, rest }, opts)
+      const c = cellScore(s.row, cell, { otherHaste, rest, aim }, opts)
       return { row: s.row, score: c.score, hasteCounted: c.hasteCounted, ...(s.prio > 0 ? { damageFirst: s.prio } : {}) }
     })
   if (ordered !== true) scored.sort((a, b) => (b.damageFirst ?? 0) - (a.damageFirst ?? 0) || b.score - a.score || a.row.name.localeCompare(b.row.name))
   const runnersUp = scored.slice(0, RUNNERS_UP)
-  const base = { cell, runnersUp, otherHaste, ...(rest === undefined ? {} : { rest }) }
+  const base = { cell, runnersUp, otherHaste, ...(rest === undefined ? {} : { rest }), ...(aim === undefined ? {} : { aim }) }
   if (picked === undefined) return base
   const c = cellScore(picked.row, cell, base, opts)
   const reasons = c.terms.filter((t) => t.points > 0).slice(0, REASONS)
@@ -502,107 +468,110 @@ export function alignPairsToWorn(sheet: BisSheet, wornRow: (cell: PlanSlotId) =>
   return { ...sheet, cells }
 }
 
-/**
- * The indices into a cell's list the exact search tries: its top `SEARCH_WIDTH`, and in PRIMARY the top
- * `SEARCH_WIDTH` of EACH kind (one-handed or not, two-handed), in RANGE of bows and of the rest. The
- * search's variants filter PRIMARY to one kind and RANGE to the other, so a cut taken before that
- * filter could leave a variant nothing: on a board with both ratios in S, twelve two-handers above the
- * best one-hander's ratio left the one-hander variant no main hand, and a two-hander won PRIMARY
- * against a pair that out-scored it (found 2026-12-12 replaying the owner's board).
- */
-function searchIndices(cell: PlanSlotId, list: readonly Scored[]): number[] {
-  const split = cell === 'PRIMARY' ? (s: Scored) => s.twoHand : cell === 'RANGE' ? (s: Scored) => s.bow === true : undefined
-  if (split === undefined) return list.slice(0, SEARCH_WIDTH).map((_, i) => i)
-  const kinds = [0, 0]
-  const out: number[] = []
-  list.forEach((s, i) => {
-    const k = split(s) ? 1 : 0
-    if (kinds[k] < SEARCH_WIDTH) {
-      kinds[k]++
-      out.push(i)
-    }
-  })
-  return out
+/** The scored lists every choice is made from, the arrows AMMO holds for a bow, and the haste one item must keep. */
+interface Candidates {
+  order: PlanSlotId[]
+  lists: Scored[][]
+  arrows: Scored[]
+  hasteFloor: number
 }
 
-/**
- * The exact search over the top `SEARCH_WIDTH` per cell (AMMO offered `arrow` for a bow), as indices into
- * each cell's full list, the arrow's index read back onto AMMO's list when the bow variant won. No caps.
- */
-function exactLoadout(order: readonly PlanSlotId[], lists: readonly Scored[][], arrow: Scored | undefined, opts: BisOptions): { choice: number[]; total: number } {
-  const pools = order.map((cell, i) => searchIndices(cell, lists[i]))
-  const cells: SearchCell[] = order.map((cell, i) => ({
-    candidates: pools[i].map((j) => lists[i][j]),
-    isPrimary: cell === 'PRIMARY',
-    isSecondary: cell === 'SECONDARY',
-    isRange: cell === 'RANGE',
-    ...(cell === 'AMMO' && arrow !== undefined ? { arrow } : {})
-  }))
-  const exact = searchLoadout(cells, { perPercent: hastePerPercent(opts) })
-  const ammo = order.indexOf('AMMO')
-  const start = exact.choice.map((idx, i) => (exact.bow && i === ammo && idx >= 0 && arrow !== undefined ? lists[i].indexOf(arrow) : idx >= 0 ? pools[i][idx] : idx))
-  const total = exact.total + withArrow(start, lists, arrow, [order.indexOf('RANGE'), ammo])
-  return { choice: start, total }
-}
-
-/** Each list at the past-the-cap prices (`bisCaps.pastCapPoints`), best first; `twin` gives the entry it came from. */
-function atSurplusPrices(lists: readonly Scored[][], choice: readonly number[], rules: CapRules): { lists: Scored[][]; twin: Map<Scored, Scored> } | undefined {
-  const cells: CapCell[] = lists.map((list) => ({ list, isPrimary: false, isSecondary: false }))
-  if (!capsBind(cells, choice, rules)) return undefined
-  const sums = sumLoadout(cells, choice, rules)
-  const twin = new Map<Scored, Scored>()
-  const priced = lists.map((list) =>
-    list
-      .map((s) => {
-        const base = pastCapPoints(s, s.base, sums, rules)
-        const copy = { ...s, base, display: s.display + base - s.base }
-        twin.set(copy, s)
-        return copy
-      })
-      .sort((a, b) => b.prio - a.prio || b.display - a.display || a.row.name.localeCompare(b.row.name))
-  )
-  return { lists: priced, twin }
-}
-
-/**
- * The loadout, as indices into each cell's full list: the exact search, then the caps pass. When a cap
- * binds, the exact search runs a second time at the past-the-cap prices and the better of the two
- * ends wins; `surplus` is that order, for the runners-up.
- */
-function chooseLoadout(order: readonly PlanSlotId[], lists: readonly Scored[][], arrow: Scored | undefined, opts: BisOptions): { choice: number[]; total: number; surplus?: Scored[][]; rules?: CapRules } {
-  const rules = capRules(opts)
-  const exact = exactLoadout(order, lists, arrow, opts)
-  if (rules === undefined) return exact
-  const priced = atSurplusPrices(lists, exact.choice, rules)
-  if (priced === undefined) return { ...solveWithCaps(lists, exact.choice, { rules, arrow }), rules }
-  const { twin } = priced
-  const back = (s: Scored): Scored => twin.get(s) ?? s
-  const surplus = priced.lists.map((list) => list.map(back))
-  const arrowTwin = arrow === undefined ? undefined : priced.lists[order.indexOf('AMMO')].find((s) => back(s) === arrow)
-  const again = exactLoadout(order, priced.lists, arrowTwin, opts).choice.map((idx, i) => (idx < 0 ? -1 : lists[i].indexOf(surplus[i][idx])))
-  const ends = [exact.choice, again].map((start) => solveWithCaps(lists, start, { rules, arrow, surplus }))
-  return { ...(ends[1].total > ends[0].total + 1e-6 ? ends[1] : ends[0]), surplus, rules }
-}
-
-/** A bow whose AMMO came back empty (an arrow scores nothing on most boards) still gets its arrow when a copy is free; returns its points. */
-function withArrow(choice: number[], lists: readonly Scored[][], arrow: Scored | undefined, [range, ammo]: readonly [number, number]): number {
-  if (arrow === undefined || choice[ammo] >= 0 || choice[range] < 0 || lists[range][choice[range]].bow !== true) return 0
-  if (choice.filter((idx, i) => idx >= 0 && lists[i][idx].key === arrow.key).length >= arrow.copies) return 0
-  choice[ammo] = lists[ammo].indexOf(arrow)
-  return arrow.base
-}
-
-/**
- * THE SHEET. Scores every admitted row once per cell, chooses the loadout (`chooseLoadout`), and reads
- * the answer in `PLAN_SLOTS` order. With a bow in RANGE, AMMO is read off the arrows, best damage first.
- */
-export function buildBisSheet(opts: BisOptions): BisSheet {
+function candidatesOf(opts: BisOptions): Candidates {
   const rows = admitted(opts)
   const order = searchOrder()
   const lists = order.map((cell) => scoreCell(cell, rows, opts))
+  return { order, lists, arrows: arrowList(lists[order.indexOf('AMMO')]), hasteFloor: hasteFloor(opts, lists) }
+}
+
+/** How much of the best haste that can count the one kept haste item must give. */
+export const HASTE_KEPT = 0.75
+
+/**
+ * ALWAYS ONE GOOD HASTE ITEM (owner, 2026-12-12, after the sheet swapped his Belt of the Four Winds, 50% at +11,
+ * for Skinner's Belt and left him none: *"yes always at least 1 haste item"*). While Haste is in a tier and some
+ * item haste can still count, the loadout holds one item giving at least `HASTE_KEPT` of the best haste any
+ * admitted item gives under the cap; of the loadouts that do, the best total wins, so the cheapest slot gives way.
+ * Not for a sheet of pure casters only (*"unless someone is a pure caster only casting spells i suppose?"*;
+ * `roleWeights.isPureCaster`: ENC, MAG, NEC, WIZ), nor with no class picked. 0 = no such rule.
+ */
+function hasteFloor(opts: BisOptions, lists: readonly Scored[][]): number {
+  if (hastePerPercent(opts) <= 0 || !opts.classes.some((c) => !isPureCaster(c))) return 0
+  // `Scored.haste` is already held to the item haste cap.
+  const best = lists.reduce((top, list) => list.reduce((m, s) => Math.max(m, s.haste), top), 0)
+  return best * HASTE_KEPT
+}
+
+/** The board's rules with the haste rule in them. */
+const withFloor = (rules: CapRules, floor: number): CapRules => (floor > 0 ? { ...rules, hasteFloor: floor } : rules)
+
+/** The targets as a problem for `bisAims.ts`; undefined when the sheet is by tier. */
+function aimProblem(opts: BisOptions, c: Candidates, rules: CapRules | undefined): AimProblem | undefined {
+  const { order, lists, arrows } = c
+  const aims = opts.aims === undefined ? [] : aimsInForce(opts.setup, opts.aims.targets, opts.aims.beside)
+  return aims.length === 0 ? undefined : { order, lists, arrow: arrows.at(0), aims, model: opts.model, rules: rules ?? withFloor(uncapped(opts), c.hasteFloor) }
+}
+
+/**
+ * The most of each stat asked for that this sheet could hold if it aimed for nothing else, whole character
+ * or gear as its target counts it: what to say beside a target no gear reaches.
+ */
+export function mostPossible(opts: BisOptions, stats: readonly AimStat[]): Partial<Record<AimStat, number>> {
+  const aims = stats.map((stat) => ({ stat, target: 1, beside: opts.aims?.beside?.[stat] ?? 0, weight: 1 }))
+  const c = candidatesOf(opts)
+  const most = mostOfEach({ order: c.order, lists: c.lists, arrow: c.arrows.at(0), aims, model: opts.model, rules: withFloor(capRules(opts) ?? uncapped(opts), c.hasteFloor) })
+  return Object.fromEntries(stats.map((s, i) => [s, most[i]]))
+}
+
+/** The rules of a board with no capped stat on it: haste once, and the damage-first weight. */
+function uncapped(opts: BisOptions): CapRules {
+  return { caps: new Map(), perValue: new Map(), prioWeight: DAMAGE_FIRST, hastePerPercent: hastePerPercent(opts), hasteCap: itemHasteCap(opts) }
+}
+
+/** The chosen loadout, by tier or for the targets, with what reading it back needs. */
+interface Chosen {
+  choice: number[]
+  /** what the loadout is worth, the damage-first weight left out */
+  worth: number
+  surplus?: Scored[][]
+  rules?: CapRules
+  aimed?: AimAnswer & Pick<AimProblem, 'aims'>
+}
+
+function choose(opts: BisOptions, c: Candidates): Chosen {
+  const board = capRules(opts)
+  const rules = board === undefined ? undefined : withFloor(board, c.hasteFloor)
+  const tier = chooseLoadout(c.order, c.lists, c.arrows.at(0), { rules, perPercent: hastePerPercent(opts), floor: c.hasteFloor })
+  const problem = aimProblem(opts, c, rules)
+  if (problem !== undefined) {
+    const aimed = aimLoadout(problem, tier.choice)
+    return { choice: aimed.choice, worth: aimed.total, surplus: aimed.ranked, aimed: { ...aimed, aims: problem.aims } }
+  }
+  // The damage-first weight ranks; it is no part of what the loadout is worth.
+  const ranked = c.lists.reduce((sum, list, i) => sum + (tier.choice[i] >= 0 ? list[tier.choice[i]].prio : 0), 0)
+  return { choice: tier.choice, worth: tier.total - ranked * DAMAGE_FIRST, surplus: tier.surplus, rules }
+}
+
+/** The one cell holding the kept haste, when another item there outscores it but for its haste: its card says so. */
+function markKeptForHaste(byCell: Map<PlanSlotId, BisCell>, floor: number, opts: BisOptions): void {
+  if (floor <= 0) return
+  const cap = itemHasteCap(opts)
+  const holders = [...byCell.values()].filter((c) => c.pick !== undefined && underCap(c.pick.row.stats.HASTE ?? 0, cap) >= floor)
+  const [cell] = holders
+  if (holders.length !== 1 || cell.pick === undefined) return
+  const fromHaste = cellScore(cell.pick.row, cell.cell, cell, opts).terms.reduce((sum, t) => sum + (t.chip === 'HASTE' ? t.points : 0), 0)
+  const rival = cell.runnersUp.find((r) => (r.damageFirst ?? 0) === (cell.pick?.damageFirst ?? 0))
+  if (rival !== undefined && rival.score > cell.pick.score - fromHaste + 1e-6) cell.keptForHaste = underCap(cell.pick.row.stats.HASTE ?? 0, cap)
+}
+
+/**
+ * THE SHEET. Scores every admitted row once per cell, chooses the loadout (`choose`), and reads
+ * the answer in `PLAN_SLOTS` order. With a bow in RANGE, AMMO is read off the arrows, best damage first.
+ */
+export function buildBisSheet(opts: BisOptions): BisSheet {
+  const candidates = candidatesOf(opts)
+  const { order, lists, arrows } = candidates
   const [ammo, range] = [order.indexOf('AMMO'), order.indexOf('RANGE')]
-  const arrows = arrowList(lists[ammo])
-  const { choice, total, surplus, rules } = chooseLoadout(order, lists, arrows.at(0), opts)
+  const { choice, worth, surplus, rules, aimed } = choose(opts, candidates)
   const bowUp = choice[range] >= 0 && lists[range][choice[range]].bow === true
   const byCell = new Map<PlanSlotId, BisCell>()
   const totals: Partial<Record<TierChip, number>> = {}
@@ -613,16 +582,16 @@ export function buildBisSheet(opts: BisOptions): BisSheet {
   order.forEach((cell, i) => {
     const onArrows = bowUp && i === ammo && arrows.length > 0
     const index = onArrows && choice[i] >= 0 ? arrows.indexOf(lists[i][choice[i]]) : choice[i]
-    const read = readCell(cell, onArrows ? arrows : lists[i], index, { otherHaste: other[i], opts, ordered: onArrows, taken: taken[i], rest: rests?.[i], surplus: surplus?.[i] })
+    const read = readCell(cell, onArrows ? arrows : lists[i], index, { otherHaste: other[i], opts, ordered: onArrows, taken: taken[i], rest: rests?.[i], aim: aimed?.rests[i], surplus: surplus?.[i] })
     if (onArrows && read.pick !== undefined) read.arrowForBow = true
     if (read.pick !== undefined) addTotals(totals, read.pick.row, opts)
     byCell.set(cell, read)
   })
   if (totals.HASTE !== undefined) totals.HASTE = underCap(totals.HASTE, itemHasteCap(opts))
+  markKeptForHaste(byCell, candidates.hasteFloor, opts)
   const secondary = byCell.get('SECONDARY')
   if (secondary !== undefined && gearHandedness(byCell.get('PRIMARY')?.pick?.row.skill) === '2h') secondary.closedByTwoHander = true
   const cellsOut = PLAN_SLOTS.map((cell) => byCell.get(cell) ?? { cell, runnersUp: [], otherHaste: 0 })
-  // The damage-first weight ranks; it is no part of what the loadout is worth.
-  const ranked = order.reduce((sum, _, i) => sum + (choice[i] >= 0 ? lists[i][choice[i]].prio : 0), 0)
-  return { cells: cellsOut, total: round3(total - ranked * DAMAGE_FIRST), totals, filled: cellsOut.filter((c) => c.pick !== undefined).length }
+  const aim = aimed === undefined ? {} : { aim: aimReadings(aimed.aims, aimed.gear) }
+  return { cells: cellsOut, total: round3(worth), totals, filled: cellsOut.filter((c) => c.pick !== undefined).length, ...aim }
 }

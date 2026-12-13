@@ -2,12 +2,13 @@
 // them without a window (plans/2026-11-24-bis-sheet.md "Version 2 design"; mockup v2 is the reference).
 
 import { isGearStatKey, type GearRow, type GearStatKey } from '../../../../shared/planner/gear'
-import { chipGroup, chipLabel, isRatioChip, isSplitResist, activeChips, RANKED_TIERS, type TierChip, type TierSetup } from '../../../../shared/planner/tierChips'
+import { chipGroup, chipLabel, isRatioChip, isSplitResist, activeChips, RANKED_TIERS, type FoldedStat, type TierChip, type TierSetup } from '../../../../shared/planner/tierChips'
 import type { Conversions, ItemBudget, TierModel, TierTerm } from '../../../../shared/planner/tierWeights'
 import { BENCHMARK_HIT, BONUS_FROM_LEVEL, HAND_MODIFIER, type OffHand, type WeaponSkillGap } from '../../../../shared/planner/meleeModel'
 import { planSlotLabel, type PlanSlotId } from '../../../../shared/planner/types'
 import type { CapRules } from '../../../../shared/planner/bisCaps'
 import type { OutsideStats } from '../../../../shared/planner/statOutside'
+import { aimLabel } from '../../../../shared/planner/aimStats'
 import { countedAmount, isAttribute, type Attribute, type StatCap } from '../../../../shared/planner/statCaps'
 import type { GearOwnershipMap } from './gearOwnership'
 
@@ -49,12 +50,14 @@ function ratioParts(term: Pick<TierTerm, 'ratio'>): string {
 }
 
 /** One reason in a cell: `HP +69 (STA 7)`, `Mana +338 (WIS 15, INT 15)`, `DEX +9`, `1H ratio 0.80 (0.55 + 0.25 damage bonus)`. */
-export function termText(row: Pick<GearRow, 'stats'>, term: Pick<TierTerm, 'chip' | 'value' | 'ratio' | 'counted'>): string {
+export function termText(row: Pick<GearRow, 'stats'>, term: Pick<TierTerm, 'chip' | 'stat' | 'value' | 'ratio' | 'counted'>): string {
   return `${statedText(row, term)}${term.counted === undefined ? '' : `, counts ${String(Math.round(term.counted))}`}`
 }
 
 /** The reason without its cap note. */
-function statedText(row: Pick<GearRow, 'stats'>, term: Pick<TierTerm, 'chip' | 'value' | 'ratio'>): string {
+function statedText(row: Pick<GearRow, 'stats'>, term: Pick<TierTerm, 'chip' | 'stat' | 'value' | 'ratio'>): string {
+  // A target's stat stands on its own: `STA +15`, not the HP it gives.
+  if (term.stat !== undefined) return `${aimLabel(term.stat)} ${chipValueText(term.chip, term.value)}`
   const base = `${shortLabel(term.chip)} ${chipValueText(term.chip, term.value)}`
   if (isRatioChip(term.chip)) return `${base}${ratioParts(term)}`
   const { STA, WIS, INT } = row.stats
@@ -113,7 +116,7 @@ export function chipHint(chip: TierChip, conv: Conversions, level: number, offHa
   if (chip === 'DEX') return 'Bow damage (archery uses DEX in place of STR), proc rate, ranger archery crits.'
   if (chip === 'AGI') return 'Avoidance up to 200; below 75 it costs AC.'
   if (chip === 'RESISTS') return 'The average of fire, cold, magic, disease and poison. About 6 points is 1% resist.'
-  if (chip === 'HASTE') return 'Haste does not stack: only your highest worn haste counts. A slot is credited only for haste above what your other slots already give.'
+  if (chip === 'HASTE') return 'Haste does not stack: only your highest worn haste counts. A slot is credited only for haste above what your other slots already give. While Haste is in a tier the sheet always keeps one good haste item, at least three quarters of the best haste that can count, unless every class picked is a pure caster (ENC, MAG, NEC, WIZ); in Unassigned it keeps none.'
   return weaponHint(chip, level, offHand)
 }
 
@@ -170,8 +173,8 @@ export function diffText(d: number, o: { places?: number; unit?: string } = {}):
 }
 
 /** A chip's Diff, of the two values as they are written, so the column always adds up to what is beside it. */
-function chipDiffText(chip: TierChip, best: number, worn: number): string {
-  const places = isRatioChip(chip) ? 2 : chip === 'RESISTS' ? 1 : 0
+function chipDiffText(chip: StatKey, best: number, worn: number): string {
+  const places = chip.startsWith('RATIO_') ? 2 : chip === 'RESISTS' ? 1 : 0
   const shown = (v: number): number => Math.round(v * 10 ** places) / 10 ** places
   return diffText(shown(best) - shown(worn), { places, unit: chip === 'HASTE' ? '%' : '' })
 }
@@ -288,7 +291,7 @@ function surplusLabel(chip: TierChip): string {
 }
 
 /** 28.5 -> "28.5", 10 -> "10": a counted amount to one place. */
-const countedText = (n: number): string => String(Math.round(n * 10) / 10)
+export const countedText = (n: number): string => String(Math.round(n * 10) / 10)
 
 /**
  * In the hover, for one item that runs past a cap: how much of each stat counts, and why. The amounts,
@@ -303,8 +306,11 @@ export function pastCapText(name: string, terms: readonly Pick<TierTerm, 'chip' 
   return `${name}: the sheet counts ${words.join(', ')}.`
 }
 
+/** What a totals row is about: a board chip, or (aiming for targets) an attribute the board folds away. */
+export type StatKey = TierChip | FoldedStat
+
 export interface TotalsRow {
-  chip: TierChip
+  chip: StatKey
   label: string
   tier: string
   best: string
@@ -331,11 +337,13 @@ export interface TotalsRow {
   diff: string
   /** who holds more; 'same' too when both are at the cap, where more is worth little */
   ahead: 'best' | 'worn' | 'same'
+  /** the target's standing while the sheet aims for it: `18 short`, and `most possible: 492` where no gear reaches it */
+  aim?: { reached: boolean; idle: boolean; note: string; most?: string }
   /** how full the cap is with the best gear (and, on an attribute, all that is not gear), 0 to 1; absent with no cap */
   fill?: number
 }
 
-function totalText(chip: TierChip, v: number | undefined): string {
+export function totalText(chip: StatKey, v: number | undefined): string {
   if (v === undefined) return '-'
   if (chip === 'HASTE') return `${String(Math.round(v))}%`
   return chip === 'RESISTS' ? v.toFixed(1) : String(Math.round(v))
@@ -345,13 +353,13 @@ function totalText(chip: TierChip, v: number | undefined): string {
 const ruleOf = (chip: TierChip, cap: number | undefined, over: number): StatCap | undefined => (cap === undefined || !isAttribute(chip) ? undefined : { value: cap, over })
 
 /** The change from worn to best. */
-function changeOf(chip: TierChip, best: number, worn: number, bothFull: boolean): Pick<TotalsRow, 'diff' | 'ahead'> {
+export function changeOf(chip: StatKey, best: number, worn: number, bothFull: boolean): Pick<TotalsRow, 'diff' | 'ahead'> {
   const diff = chipDiffText(chip, best, worn)
   return { diff, ahead: bothFull || diff === '=' ? 'same' : best > worn ? 'best' : 'worn' }
 }
 
 /** How full a cap is. */
-const fillOf = (total: number, cap: number | undefined): Pick<TotalsRow, 'fill'> => (cap === undefined || cap <= 0 ? {} : { fill: Math.min(1, total / cap) })
+export const fillOf = (total: number, cap: number | undefined): Pick<TotalsRow, 'fill'> => (cap === undefined || cap <= 0 ? {} : { fill: Math.min(1, total / cap) })
 
 /** A row's two buff columns: what is not gear, and the gear plus that. */
 function withBuffsOf(chip: TierChip, best: number | undefined, { n, why }: { n: number; why?: string }, rule: StatCap | undefined): Pick<TotalsRow, 'outside' | 'outsideN' | 'outsideWhy' | 'withBuffs' | 'withBuffsWhy'> {
@@ -375,11 +383,17 @@ export interface TotalsCaps {
 }
 
 /** The item stats a board chip is made of: which buffs' names go with it. */
-function statsOfChip(chip: TierChip): readonly GearStatKey[] {
+function statsOfChip(chip: StatKey): readonly GearStatKey[] {
   if (chip === 'HP') return ['HP', 'STA']
   if (chip === 'MANA') return ['MP', 'WIS', 'INT']
   if (chip === 'RESISTS') return ['SV_ALL', 'SV_FIRE', 'SV_COLD', 'SV_MAGIC', 'SV_DISEASE', 'SV_POISON']
   return isGearStatKey(chip) ? [chip] : []
+}
+
+/** "Buffs: Rage, Talisman of Wunshi.": which buffs give a row's stat; `keys` when they are not the chip's own. */
+export function buffWords(keys: readonly GearStatKey[] | undefined, chip: StatKey, outside: OutsideStats): string {
+  const names = [...new Set((keys ?? statsOfChip(chip)).flatMap((k) => outside.from[k] ?? []))]
+  return `Buffs: ${names.join(', ')}.`
 }
 
 /** The points beside the gear for one row, with their words. */
@@ -387,8 +401,7 @@ function besideGear(chip: TierChip, { outside, buffs }: Pick<TotalsCaps, 'outsid
   if (outside === undefined) return { n: 0 }
   if (isAttribute(chip)) return { n: Math.round(outside.total[chip] ?? 0), why: outsideText(chip, outside) }
   const n = buffs?.[chip] ?? 0
-  const names = [...new Set(statsOfChip(chip).flatMap((k) => outside.from[k] ?? []))]
-  return n === 0 ? { n } : { n, why: `Buffs: ${names.join(', ')}.` }
+  return n === 0 ? { n } : { n, why: buffWords(undefined, chip, outside) }
 }
 
 /** Past a cap, how much of the whole total counts. */

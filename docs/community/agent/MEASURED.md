@@ -386,6 +386,9 @@ wiki.project1999.com refused the fetch (403).
   are changed in EQL" (unverified).
 - ATK: worn cap 250. Haste: worn haste does not add, the highest counts; item haste capped 10% at
   level 25 and under; total cap level+25 (1-50), 85 (51-59), 100 (60+).
+- Legends haste cap at 55 (owner, 2026-12-12): 185% total, 197% for a monk: Unbound Alacrity rank 4 (free at 55) reads in
+  `/alt list` "increases the Monks current and maximum haste by 12%". It raises current and maximum alike, so the room
+  for item and spell haste stays 85 (`statCaps.hasteCapAt`).
 - Regen caps: worn mana regen 15, HP regen 30 (60 and under). Worn ENDURANCE regen 15 in Legends (owner,
   2026-12-12; the sheet applies it, `statCaps.WORN_CAPS`); the mana and HP numbers are classic's, unchecked here.
 - Caps: classic 255 per stat; Legends 510 (515 for Magician) per eqlwiki Statistics and

@@ -296,6 +296,28 @@ where one exists.
     is no longer read. Crafted (`GearRow.playerCrafted`, the item page's `craftedBy`) is always kept.
     Required items resolve gear row, then mob catalog (`catalogDrops`), then the Sky test's own
     who/where (`planData.poskyItemDrops`).
+  - HIT MY TARGETS (owner, 2026-12-12: "I'd love to be able to get MAX stats in everything"; branch `bis-aim-1212`;
+    tests `tests/bisAims.test.mts`): `BisPrefs.mode` `tier` | `aims`, the numbers in `BisPrefs.aims`, never in `caps`
+    (aiming, the view hands the engine the board with `caps: {}`). `BisOptions.aims` makes `buildBisSheet` return the
+    same `BisSheet`, its `aim` readings added; admission, lists, reading back are shared. `planner/aimStats.ts` is what
+    a target counts and the measure (share reached less a growing shortfall penalty, times the lane's weight; a card's
+    score is what its item adds, 100 = one top-lane stat from nothing to its target); `planner/bisAims.ts` is the search;
+    the tier choice moved out of `bisSheet.ts` into `planner/bisLoadout.ts`. Renderer: `BisAims.tsx`, `bisAimText.ts`,
+    `useBisAims.ts`.
+    - Held to a target: the totals table's "Best with buffs". HP and Mana are the items' STATED points (STA, WIS and
+      INT have targets of their own). Resists do not know the race's own resists.
+    - The search: the tier answer, then the exact search at 8 moving price sets (conditional gradient), each climbed
+      by single swaps; then it leans on each short stat, swaps pairs of cells, and lets the caps pass spend the
+      rest by the tier board (`improveUnderCaps` `keeps`). Measured against a relaxed upper bound, his trio: within
+      about 2% of it. It never scores below the tier sheet's own loadout, which is a start.
+    - Cost over the tier sheet about 50 to 120 ms. "Most possible" (`mostPossible`) is worked out 300 ms after things
+      go quiet and kept until the items, board or buffs change (`useMostPossible`).
+  - ONE HASTE ITEM KEPT (owner, 2026-12-12: "yes always at least 1 haste item"; `bisSheet.hasteFloor`, tests
+    `tests/bisHasteKept.test.mts`): floor = 0.75 x the best `Scored.haste` (already under the item haste cap) when
+    Haste is not Off and a picked class is not a pure caster (`roleWeights.isPureCaster`: ENC, MAG, NEC, WIZ). The
+    exact search forces only items at the floor (`HasteRate.floor`; exact among those loadouts, plain answer when
+    none can), every search offers each cell's first 3 such items (`bisLoadout.hasteHolders`), and the caps pass and
+    the targets' swaps never give it up (`bisCaps.keepsHaste`, `CapRules.hasteFloor`). `BisCell.keptForHaste` words the card.
 - **Melee model: the wiki's Dual Wield calculator** (owner, 2026-12-12: "fix our calculation with
   the real facts ... based on what the wiki says"; branch `melee-wiki-model-1212`;
   `shared/planner/meleeModel.ts`, tests `tests/meleeModel.test.mts`). Sources: eqlwiki "Skill Dual

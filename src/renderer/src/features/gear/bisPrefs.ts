@@ -16,17 +16,23 @@ import {
   boardFromText,
   isRatioChip,
   uniformBoard,
+  type AimStat,
+  type SplitResistChip,
   type Tier,
   type TierBoard,
   type TierChip,
   type TierSetup,
   type TierStep
 } from '../../../../shared/planner/tierChips'
-import { ATTRIBUTE_HARD_CAP, LEVEL_CAP } from '../../../../shared/planner/statCaps'
+import { ATTRIBUTES, ATTRIBUTE_HARD_CAP, LEVEL_CAP } from '../../../../shared/planner/statCaps'
+import { aimStats, type AimTargets } from '../../../../shared/planner/aimStats'
 import { TIER_PRESETS, defaultBoard, type TierPreset } from '../../../../shared/planner/tierDefaults'
 import { OBTAINABLE_MARGIN, clampObtainableMargin } from '../../../../shared/planner/bisObtainable'
 
 export const BIS_KEY = 'eq.gear.tiers'
+
+/** What the sheet looks for: the best by the tier board, or the loadout closest to the player's own numbers. */
+export type BisMode = 'tier' | 'aims'
 
 export interface BisPrefs {
   preset: TierPreset
@@ -73,6 +79,10 @@ export interface BisPrefs {
    * (`planner/statOutside.ts`). On by default; a store written before it reads as on.
    */
   countBuffs: boolean
+  /** "Best by tier" / "Hit my targets" (owner, 2026-12-12); a store written before it reads as by tier */
+  mode: BisMode
+  /** the numbers "Hit my targets" aims for, apart from `caps` so switching back finds the board as it was */
+  aims: AimTargets
 }
 
 /** Legends' published attribute cap (agent/MEASURED.md, "BiS sheet research"; eqlwiki's Statistics page). */
@@ -82,7 +92,7 @@ export const LEGENDS_STAT_CAP = ATTRIBUTE_HARD_CAP
  * The board as a new player gets it. The level is the cap, 55 (Rulers of Kunark; Kunark plan item 6).
  */
 export function defaultBisPrefs(): BisPrefs {
-  return { preset: 'classes', board: null, step: DEFAULT_STEP, split: false, caps: {}, level: LEVEL_CAP, era: true, owned: false, list: null, targets: false, statCap: LEGENDS_STAT_CAP, spellHaste: 0, obtainable: false, obtainableMargin: OBTAINABLE_MARGIN, ambidexterity: false, countBuffs: true }
+  return { preset: 'classes', board: null, step: DEFAULT_STEP, split: false, caps: {}, level: LEVEL_CAP, era: true, owned: false, list: null, targets: false, statCap: LEGENDS_STAT_CAP, spellHaste: 0, obtainable: false, obtainableMargin: OBTAINABLE_MARGIN, ambidexterity: false, countBuffs: true, mode: 'tier', aims: {} }
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -98,15 +108,20 @@ function sanitizeBoard(raw: unknown): TierBoard | null {
   return board
 }
 
-function sanitizeCaps(raw: unknown): Partial<Record<TierChip, number>> {
-  const caps: Partial<Record<TierChip, number>> = {}
-  if (!isRecord(raw)) return caps
-  for (const chip of CHIP_KEYS) {
-    const v = raw[chip]
-    if (typeof v === 'number' && Number.isFinite(v) && !isRatioChip(chip)) caps[chip] = v
+/** The numbers a stored record gives for `keys`; anything else is dropped. */
+function sanitizeNumbers<K extends string>(raw: unknown, keys: readonly K[]): Partial<Record<K, number>> {
+  const out: Partial<Record<K, number>> = {}
+  if (!isRecord(raw)) return out
+  for (const key of keys) {
+    const v = raw[key]
+    if (typeof v === 'number' && Number.isFinite(v)) out[key] = v
   }
-  return caps
+  return out
 }
+
+const CAP_KEYS = CHIP_KEYS.filter((c) => !isRatioChip(c))
+const AIM_KEYS: readonly AimStat[] = [...new Set([...aimStats(false), ...aimStats(true)])]
+const sanitizeCaps = (raw: unknown): Partial<Record<TierChip, number>> => sanitizeNumbers(raw, CAP_KEYS)
 
 /** 1 to the level cap (55); a stored level above it comes down. */
 export function clampLevel(n: number): number {
@@ -150,7 +165,9 @@ export function sanitizeBisPrefs(raw: unknown): BisPrefs {
     obtainable: raw.obtainable === true,
     obtainableMargin: clampObtainableMargin(raw.obtainableMargin),
     ambidexterity: raw.ambidexterity === true,
-    countBuffs: raw.countBuffs !== false
+    countBuffs: raw.countBuffs !== false,
+    mode: raw.mode === 'aims' ? 'aims' : 'tier',
+    aims: sanitizeNumbers(raw.aims, AIM_KEYS)
   }
 }
 
@@ -171,15 +188,59 @@ export function withCaps(prefs: BisPrefs, setup: TierSetup, change: Partial<Reco
 export const TANK_RESIST_TARGET = 200
 
 /** Resists to the tanking target: the joined average, or each of the five when split. */
-export function tankResistTargets(split: boolean): Partial<Record<TierChip, number>> {
-  return split ? Object.fromEntries(SPLIT_RESISTS.map((c) => [c, TANK_RESIST_TARGET])) : { RESISTS: TANK_RESIST_TARGET }
+export const tankResistTargets = (split: boolean): ReturnType<typeof resistTargets> => resistTargets(split, TANK_RESIST_TARGET)
+
+/** One number on the joined average, or on each of the five when split. */
+function resistTargets(split: boolean, value: number): Partial<Record<'RESISTS' | SplitResistChip, number>> {
+  return split ? Object.fromEntries(SPLIT_RESISTS.map((c) => [c, value])) : { RESISTS: value }
+}
+
+/** The attribute cap the fills use: the number the player typed, else the one in force. */
+export const statCapFor = (prefs: Pick<BisPrefs, 'statCap'>, inForce: number): number => (prefs.statCap === LEGENDS_STAT_CAP ? inForce : prefs.statCap)
+
+// ---- "Hit my targets" ----------------------------------------------------------------------------
+
+/**
+ * The targets as the board reads its resists: one average, or the five. Split, a Resists target holds each
+ * of the five; joined, five targets are their average, since the one chip is.
+ */
+export function aimsFor(aims: AimTargets, split: boolean): AimTargets {
+  const rest = Object.fromEntries(Object.entries(aims).filter(([k]) => k !== 'RESISTS' && !(SPLIT_RESISTS as readonly string[]).includes(k)))
+  const five = SPLIT_RESISTS.flatMap((c) => aims[c] ?? [])
+  if (five.length === 0 && aims.RESISTS === undefined) return rest
+  if (split) return { ...rest, ...(five.length > 0 ? sanitizeNumbers(aims, SPLIT_RESISTS) : resistTargets(split, aims.RESISTS ?? 0)) }
+  return { ...rest, RESISTS: aims.RESISTS ?? Math.round(five.reduce((a, b) => a + b, 0) / SPLIT_RESISTS.length) }
+}
+
+/** Some targets changed; `undefined` clears one. The board, its caps and its lanes are not touched. */
+export function withAims(prefs: BisPrefs, change: Readonly<Partial<Record<AimStat, number | undefined>>>): BisPrefs {
+  const merged: Partial<Record<AimStat, number | undefined>> = { ...aimsFor(prefs.aims, prefs.split), ...change }
+  return { ...prefs, aims: sanitizeNumbers(merged, AIM_KEYS) }
+}
+
+export type AimPreset = 'everything' | 'melee' | 'tank'
+
+/** The sets of targets one click fills in (the numbers are the owner's, 2026-12-12: "553 all stats and 500 all resists and 800 ac and 1000 extra hp"). */
+export const AIM_PRESETS: readonly { preset: AimPreset; label: string; title: string }[] = [
+  { preset: 'everything', label: 'Max everything', title: 'Every attribute to your stat cap, resists 500, AC 800, HP 1000. No gear reaches all of it: the sheet gets as close as it can.' },
+  { preset: 'melee', label: 'Max melee', title: 'STR, STA, AGI and DEX to your stat cap, AC 800, HP 1000' },
+  { preset: 'tank', label: 'Tank', title: 'Resists 200, AC 800, HP 1000, STA and AGI to your stat cap' }
+]
+
+const PRESET_ATTRIBUTES: Readonly<Record<AimPreset, readonly AimStat[]>> = { everything: ATTRIBUTES, melee: ['STR', 'STA', 'AGI', 'DEX'], tank: ['STA', 'AGI'] }
+
+/** A preset's targets, in place of all the others. */
+export function presetAims(preset: AimPreset, { cap, split }: { cap: number; split: boolean }): AimTargets {
+  const attributes = Object.fromEntries(PRESET_ATTRIBUTES[preset].map((a) => [a, cap]))
+  const resists = preset === 'melee' ? {} : preset === 'tank' ? tankResistTargets(split) : resistTargets(split, 500)
+  return { ...attributes, ...resists, AC: 800, HP: 1000 }
 }
 
 /** The attributes the board shows as their own stats; STA lives inside HP and INT/WIS inside Mana, so they cannot take one. */
 export const CAPPED_ATTRIBUTES: readonly TierChip[] = ['STR', 'DEX', 'AGI', 'CHA']
 
 /** The board in force: the player's own, or the preset's default for the classes picked. */
-export function activeSetup(prefs: BisPrefs, classes: readonly ClassAbbr[]): TierSetup {
+export function activeSetup(prefs: Pick<BisPrefs, 'preset' | 'board' | 'step' | 'split' | 'caps'>, classes: readonly ClassAbbr[]): TierSetup {
   return { board: prefs.board ?? defaultBoard(prefs.preset, classes), step: prefs.step, split: prefs.split, caps: prefs.caps }
 }
 
