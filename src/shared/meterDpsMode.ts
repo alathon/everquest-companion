@@ -90,6 +90,22 @@ export function activeSum(rows: readonly ModeRated[]): { activeDps?: number } {
   return { activeDps: rows.reduce((n, r) => n + (r.activeDps ?? r.dps), 0) }
 }
 
+/**
+ * THE MODE'S BUTTON WORD, one spelling for every place the mode is chosen: the damage overlay's
+ * tools row, the Combat tab's lens line and Preferences > Combat (owner, 2026-12-13: "i expected
+ * buttons like on our other overlays like the quest overlay").
+ */
+export const DPS_MODE_LABEL: Record<DpsMode, string> = { fight: 'Fight', active: 'Active', both: 'Both' }
+
+/** What each mode means, in a sentence: Preferences' caption and the Combat tab switch's hover. */
+export const DPS_MODE_HINT: Record<DpsMode, string> = {
+  fight:
+    'Each row’s damage over the whole fight, from its first damage by anyone to its end. Everyone shares one clock, so rows add up to the fight’s rate, and a pet that died keeps its damage while its DPS falls. This is how most meters count.',
+  active:
+    'Each row’s damage over its own time attacking, from its first to its last action in the fight. Someone who joined late is not held back by the time before they started.',
+  both: 'Two figures on every row: the fight DPS first (rows rank on it), then the active DPS over that row’s own time attacking.'
+}
+
 /** The mode's name for a rate: the paste's rate column header (`dpsColumns`), and the words
  *  `DPS_ROWS_TAG` puts after "Rows:". */
 export const DPS_MODE_TAG: Record<DpsMode, string> = {
@@ -100,7 +116,8 @@ export const DPS_MODE_TAG: Record<DpsMode, string> = {
 
 /**
  * THE CAPTION A METER SHOWS FOR ITS ROWS' RATE, so a screenshot says which DPS the rows are: the
- * Combat tab header (right, above the rows' rate column), the overlay crumb, the Overview card.
+ * Combat tab header (right, above the rows' rate column), the overlay crumb (while locked: unlocked, its
+ * lit Fight | Active | Both button says it), the Overview card.
  *
  * It names the ROWS, never the headline (2026-12-13 review): under the Group and Everyone scopes,
  * and for incoming, the headline is the fight-length share in every mode (BRANCH_NOTES, "DPS

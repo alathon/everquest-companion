@@ -22,7 +22,7 @@ import { formatMeterRate, formatNum as fmt, formatRate } from '../lib/formatRate
 import { type FlatSkill, type SkillRow } from '../features/combat/dashboardData'
 import { groupedPanel, laneDps, meterPanel, type MeterPanel, type OwnRow, type PetRow } from '../features/combat/petRows'
 import { useDpsMode, usePetLayout, usePetPack } from '../features/combat/useCombatPrefs'
-import { DPS_ROWS_TAG, dpsClock } from '../../../shared/meterDpsMode'
+import { DPS_ROWS_TAG, dpsClock, type DpsMode } from '../../../shared/meterDpsMode'
 import { isPetPackId } from '../../../shared/combatPetGroups'
 import { PetGroupBars } from './petGroupBars'
 import { useOverlayModule } from './useOverlayModule'
@@ -347,8 +347,8 @@ function DrilledBars({
   panel: Extract<MeterPanel, { level: 2 }>
   activeSec: number
   dur: string
-  /** which DPS the rows show (MeterCrumb's `tag`). */
-  tag: string
+  /** which DPS the rows show (MeterCrumb's `tag`); null while the Fight | Active | Both switch says it. */
+  tag: string | null
   /** the SEGMENT's aggregate, unchanged by the drill: it is the fight's number, not the
    *  subject's, which is exactly why it is labelled `all` (JOS-158). */
   total: CrumbTotal
@@ -368,6 +368,12 @@ function DrilledBars({
   )
 }
 
+/** The crumb's `Rows: Fight DPS`, only while the window's Fight | Active | Both switch is not drawn
+ *  (locked): unlocked, the lit button says it (meterDpsTools.tsx). */
+function crumbModeTag(show: boolean, dpsMode: DpsMode): string | null {
+  return show ? DPS_ROWS_TAG[dpsMode] : null
+}
+
 /**
  * The bar body: the source list, or ONE source's breakdown — whichever `petRows.meterPanel` says,
  * from the persisted drill and the shared preference. `setDrill` is null in locked mode: the same
@@ -380,6 +386,7 @@ export function MeterBars({
   drill,
   setDrill,
   live,
+  modeTag
 }: {
   seg: SegmentView | undefined
   scope: MeterScope
@@ -387,6 +394,9 @@ export function MeterBars({
   drill: Drill | null
   setDrill: ((d: Drill | null) => void) | null
   live: boolean
+  /** caption the rows' DPS mode on the crumb: only while the window's Fight | Active | Both switch
+   *  (meterDpsTools.tsx) is not drawn, i.e. locked, so a pinned meter's screenshot still says. */
+  modeTag: boolean
 }): JSX.Element {
   // The SAME preference the Combat tab reads, out of the same localStorage key — one origin, one
   // store, and a 'storage' event when the other window's Preferences tab writes it.
@@ -427,7 +437,7 @@ export function MeterBars({
       ),
     [entities, petLayout, drill, pack, activeSec, dpsMode, fightSec]
   )
-  const tag = DPS_ROWS_TAG[dpsMode]
+  const tag = crumbModeTag(modeTag, dpsMode)
   const dur = fmtDur(seg?.durationSec ?? 0)
 
   if (!seg || (panel.level === 1 && panel.sources.length === 0)) return <MeterEmpty live={live} />

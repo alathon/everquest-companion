@@ -10,6 +10,7 @@ import { type OverlaySelectRow } from './OverlaySelect'
 import { OverlayHeader, type OverlayHeaderAction } from './OverlayHeader'
 import { useSessionMarks } from '../features/timeslice/useSessionMarks'
 import { MeterBars } from './meterBars'
+import { MeterDpsTools } from './meterDpsTools'
 import { MeterPane } from './scopeFloor'
 import { PetNudgeCard } from './petNudgeCard'
 import { BgFooter } from './BgFooter'
@@ -269,6 +270,11 @@ export default function OverlayMeter(): JSX.Element {
         chrome={{ locked, hovering, dragRegion, noDrag, toggleLock, capture }}
       />
 
+      {/* Fight | Active | Both (owner, 2026-12-13), the Quests overlay's switch row: unlocked only,
+          as there, because a locked meter is click-through below its title bar. Locked, the crumb
+          names the mode instead (`modeTag` below). */}
+      {!locked && <MeterDpsTools noDrag={noDrag} />}
+
       {/* Bars + mini drill-down. Locked mode RENDERS the remembered drill (the pinned "damage by
           type" breakdown the user plays with) but hands MeterBars no setter, so there are no
           click targets, no pointer cursors and no back chevron — the window stays click-through. */}
@@ -297,6 +303,7 @@ export default function OverlayMeter(): JSX.Element {
           drill={drill}
           setDrill={locked ? null : setDrill}
           live={live}
+          modeTag={locked}
         />
       </MeterPane>
 

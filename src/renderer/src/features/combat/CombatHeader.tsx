@@ -17,6 +17,7 @@ import { FightPicker } from './FightPicker'
 // card grew tabs of its own (JOS-361) and had to wear the same control — see segmented.ts.
 import { segmented } from './segmented'
 import { ScopeStatus } from './ScopeStatus'
+import { DpsModeSwitch } from './DpsModeSwitch'
 import type { CombatScope, MeterMode, ScopeOptions } from './dashboardData'
 import type { MeterScope, RosterSnap } from '@shared/roster'
 import { fmtDur } from './combatShared'
@@ -431,7 +432,8 @@ export interface CombatHeaderProps {
  *
  * LINE 2 — LENS ("how am I looking at it"), left to right in decreasing consequence: the view
  * switch (the tab's navigation, the only control wearing the accent), the direction filter (dash
- * only), then right-aligned the purely passive readout — modifier slots and the in-combat dot,
+ * only), whose damage (You | Group | Everyone) and how its DPS is timed (Fight | Active | Both,
+ * damage only), then right-aligned the purely passive readout — modifier slots and the in-combat dot,
  * which are STATE, not controls. (The engine-combine pets chip that lived here was retired when
  * the pet-nesting preference replaced it — eq.combat.petRow, Preferences > Combat.)
  *
@@ -480,6 +482,11 @@ export function CombatHeader(p: CombatHeaderProps): React.JSX.Element {
             compact because from md up this line never wraps — its two-rank height is a contract
             the headless harness measures. */}
         {p.view === 'dash' && p.mode !== 'in' && <ScopeStatus scope={p.meterScope} roster={p.roster} />}
+
+        {/* WHAT A ROW'S DPS DIVIDES BY, Fight | Active | Both (owner, 2026-12-13): the one setting
+            every damage meter reads, switchable here as on the damage overlay. Damage only: the
+            healing meters do not follow it. */}
+        {p.view === 'dash' && p.mode !== 'heal' && <DpsModeSwitch />}
 
         <Box sx={{ flexGrow: 1, minWidth: 8 }} />
 

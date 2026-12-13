@@ -190,8 +190,10 @@ export function usePetsTogether(): [boolean, (v: boolean) => void] {
 
 /**
  * WHAT A METER ROW'S DPS DIVIDES BY, Fight | Active | Both (combatPrefs.DPS_MODE_KEY). Read by every
- * damage meter (the Combat tab, the Overview card, the floating overlays); only Preferences > Combat
- * writes it. Absent is Fight.
+ * damage meter (the Combat tab, the Overview card, the floating overlays). Three places write it, all
+ * through this hook: Preferences > Combat, the Combat tab's lens-line switch (DpsModeSwitch.tsx) and
+ * the damage overlay's tools row (overlay/meterDpsTools.tsx); every reader in every window follows
+ * the write live (the `storage` event, top of this file). Absent is Fight.
  */
 export function useDpsMode(): [DpsMode, (m: DpsMode) => void] {
   const [raw, setRaw] = useRawPref(DPS_MODE_KEY)
