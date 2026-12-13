@@ -8,7 +8,7 @@
 // section has drawn (the deferred value starts empty), and while another section shows it keeps the
 // data it had: a Damage / Tank click on the Gear section does not pay for a sheet nobody sees.
 
-import { memo, useContext, useDeferredValue, type JSX } from 'react'
+import { memo, useContext, useDeferredValue, useMemo, type JSX } from 'react'
 import { Box, CircularProgress, Paper, Stack, Typography } from '@mui/material'
 import { petSlotCount } from '@shared/pets/petFacts'
 import { petNotes, petUse } from '@shared/pets/petPlan'
@@ -20,7 +20,7 @@ import { sourceText } from '@shared/planner/sourceText'
 import type { EquipSlot } from '@shared/planner/types'
 import { CellLink } from '../../lib/CellLink'
 import { useBoolPref } from '../combat/useCombatPrefs'
-import { CardTags, CompareLine, CompareTable, ItemLine, NextBestList, NextBestRow, ownedTag, SheetCard, SheetGrid, SourceLine, type CardTag, type ItemDoors } from '../gear/BisParts'
+import { CardTags, CompareLine, CompareTable, ItemLine, NextBestList, NextBestRow, ownedTag, SheetCard, SheetGrid, SourceLine, useSheetCardMin, type CardTag, type ItemDoors } from '../gear/BisParts'
 import { ExcludedChip } from '../gear/BisExcluded'
 import { hasteNote } from '../gear/bisText'
 import { usePetExcludedItems } from '../gear/excludedItems'
@@ -163,13 +163,23 @@ const Sheet = memo(function Sheet({ d, tier, era, excluded, wishes, onOpenLoot }
   const sheet = usePetSheet(d, rows, { state, eraOnly, excluded: keys })
   const at: CardContext = { d, plus: state.full, doors: { wishes, excluded, onOpenLoot } }
   const word = d.mode === 'tank' ? 'Tank' : 'Damage'
+  // What each card draws on a line of its own, for the cards' least width (BisParts.tsx `useSheetCardMin`).
+  const lines = useMemo(
+    () =>
+      sheet.cards.map((c) => {
+        const wornKey = c.worn?.item?.cand.row.key
+        return { head: c.pick === undefined ? [] : [c.pick.cand.row.name], rows: c.next.map((n) => ({ name: n.cand.row.name, mark: n.cand.row.key === wornKey ? 'on pet' : undefined, score: n.score.toFixed(1) })) }
+      }),
+    [sheet.cards]
+  )
+  const min = useSheetCardMin(lines)
   return (
     <Stack spacing={1}>
       <Typography variant="body2" title={SCORE_TIP[d.mode]} data-testid="pets-bis-summary">
         <b>{`${word} ${String(Math.round(sheet.total))}`}</b>
         {` with this set${d.gear === null ? '' : `, ${String(Math.round(sheet.now))} with your pet's gear at the same tier`}`}
       </Typography>
-      <SheetGrid cards={sheet.cards} keyOf={(c) => String(c.order)} card={(card, open, onToggle) => <PetCard key={card.order} card={card} at={at} open={open} onToggle={onToggle} />} />
+      <SheetGrid min={min} cards={sheet.cards} keyOf={(c) => String(c.order)} card={(card, open, onToggle) => <PetCard key={card.order} card={card} at={at} open={open} onToggle={onToggle} />} />
       {sheet.leftOut.length > 0 && (
         <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="pets-bis-left-out">{`On your pet now, not in this set: ${sheet.leftOut.join(', ')}.`}</Typography>
       )}

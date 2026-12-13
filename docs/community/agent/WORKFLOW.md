@@ -583,7 +583,7 @@ through a version that requires a reread"). A version change alone no longer re-
   label)` (clipped text with no title, or a cell squeezed to a word a line); `table-fit.e2e.mts` runs it on every
   fitted table at 1280 and 1000 px. A new table uses the helper; no percentage widths. A screen's page-level check is
   `tests/e2e/pageGuards.mts` `expectNoSidewaysScroll(page, roots, label)` (the document, `app-content` and each root;
-  it names what sticks out); a packed card grid (`lib/MasonryGrid.tsx`) is checked with `expectPackedCards`.
+  it names what sticks out); a card grid (`lib/AlignedGrid.tsx`) is checked with `expectAlignedCards`, its names with `expectNamesOnOneLine`.
 
 - **Real bugs get fixed, not listed** (owner, 2026-11-21: "if there are real bugs found fix them, why
   do you need to list them?"). Settle each audit item yourself. Bring back only what changes a number's

@@ -24,9 +24,11 @@
  *      ticked the label and a slot's hover say amplified, and it is still ticked after a relaunch;
  *  11. no word on the sheet breaks across lines, with the RANGE card's Next best list open, at the window's width
  *      and at the narrowest card (owner, 2026-12-12).
- *  12. the cards are packed (owner, 2026-12-12): at 1280 and 1000 px, closed and with HEAD open, no card is taller
- *      than its content, none has a hole above it, and opening HEAD moves no other card to another column; the
- *      page never scrolls sideways at 1000, 1280, 1600, 1920, 2110 and 2228 px (the owner's windows: six cards a row,
+ *  12. the cards stand in aligned rows (owner, 2026-12-13): at 1000, 1280, 1600 and 2228 px, closed, every row's card
+ *      tops are level and its cards equally tall; with HEAD open only the cards under it in its column move, by the
+ *      same px, and no other card grows; closing it gives the grid back. At 1280, 1600 and 2228 px every card opened
+ *      in turn shows its item and Next best names on one line beside their buttons (2026-12-13). The
+ *      page never scrolls sideways at 1000, 1280, 1600, 1746, 1920, 2110 and 2228 px (the owner's windows: six cards a row,
  *      the toolbar's first row ending at its edge), nor after the window shrinks from 2560 px with HEAD open; nothing
  *      in or around the page can be scrolled sideways even with no scrollbar (a drag-select scrolls overflow: hidden).
  *
@@ -42,7 +44,7 @@ import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settl
 import { mainWindow, makeUserData, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture } from './logFixture.mjs'
 import { expectNoBrokenWords } from './layoutGuards.mjs'
-import { cardBoxes, expectNoForcedSidewaysScroll, expectNoSidewaysScroll, expectPackedCards } from './pageGuards.mjs'
+import { cardBoxes, expectAlignedCards, type CardBox, expectNamesOnOneLine, expectNoForcedSidewaysScroll, expectNoSidewaysScroll } from './pageGuards.mjs'
 
 const NAV = '[data-testid="nav-gear"]'
 const TAB = '[data-testid="tab-bis"]'
@@ -206,48 +208,88 @@ async function expectRouteWhole(page: Page, prefix: string, label: string): Prom
   await expectNoBrokenWords(page, q, `${label}, +11 route line`)
 }
 
+/** With HEAD open: no card changes column, only the cards under HEAD in its column move, and none but HEAD grows. */
+async function expectHeadPushesItsColumn(page: Page, w: number, was: ReadonlyMap<string, CardBox>): Promise<void> {
+  const opened = await expectAlignedCards(page, VIEW, `Best in slot at ${String(w)} px, HEAD open`, { open: 'HEAD' })
+  const headLeft = opened.find((b) => b.key === 'HEAD')?.left
+  const headTop = was.get('HEAD')?.top ?? 0
+  const moved = opened.filter((b) => b.left !== was.get(b.key)?.left).map((b) => b.key)
+  check(`[${String(w)} px] opening HEAD moves no card to another column`, moved.length === 0, moved.join(' '))
+  const pushed = opened.filter((b) => (b.left !== headLeft || b.top <= headTop + 1) && Math.abs(b.top - (was.get(b.key)?.top ?? b.top)) > 1).map((b) => b.key)
+  check(`[${String(w)} px] …only the cards under HEAD in its column move`, pushed.length === 0, pushed.join(' '))
+  const deltas = opened.filter((b) => b.left === headLeft && b.top > headTop + 1).map((b) => b.top - (was.get(b.key)?.top ?? b.top))
+  check(`[${String(w)} px] …all by the same px`, deltas.every((d) => Math.abs(d - deltas[0]) <= 1), deltas.map((d) => d.toFixed(1)).join(' '))
+  const grown = opened.filter((b) => b.key !== 'HEAD' && b.height > (was.get(b.key)?.height ?? b.height) + 1).map((b) => b.key)
+  check(`[${String(w)} px] …and no card but HEAD is taller than its row's closed height`, grown.length === 0, grown.join(' '))
+}
+
+/** Every card opened in turn: its item name and its Next best names each on one line beside their buttons. */
+async function expectNamesInEveryCard(page: Page, w: number, keys: readonly string[]): Promise<void> {
+  let names = 0
+  let widest = { text: '', px: 0 }
+  for (const key of keys) {
+    const q = `[data-testid="bis-cell"][data-cell="${key}"]`
+    const card = page.locator(q)
+    await card.scrollIntoViewIfNeeded()
+    await card.click({ position: { x: 12, y: 8 } })
+    await until(async () => (await countOf(page, `${q} [data-testid="bis-cell-next"]`)) > 0, 10_000)
+    const r = await expectNamesOnOneLine(page, q, `Best in slot at ${String(w)} px, ${key} open`)
+    names += r.seen
+    if (r.px > widest.px) widest = { text: r.widest, px: r.px }
+    await card.click({ position: { x: 12, y: 8 } })
+    await until(async () => (await countOf(page, '[data-testid="bis-cell-next"]')) === 0, 10_000)
+  }
+  check(`[${String(w)} px] names read in every card`, names > keys.length, String(names))
+  const min = await page.getAttribute('[data-testid="bis-cells"]', 'data-grid-cols-min')
+  const card = await page.evaluate(() => Math.round(document.querySelector('[data-testid="bis-cell"]')?.getBoundingClientRect().width ?? 0))
+  console.log(`  info [${String(w)} px] least card width ${min ?? '?'} px, cards ${String(card)} px; widest name "${widest.text}" ${widest.px.toFixed(0)} px`)
+}
+
 /**
- * THE CARDS ARE PACKED (owner, 2026-12-12, an open card's row stretched tall and empty: "Each recommended item should
- * sort automatically to the next row if needed, some sort of stretch panel grid or something"), and THE PAGE NEVER
- * SCROLLS SIDEWAYS (owner's wide window, 2026-12-12, the page cut on its left).
+ * THE CARDS STAND IN ALIGNED ROWS (owner, 2026-12-13, on the packed grid's staggered tops: "ewwww ugly", "no longer
+ * aligned") AND AN OPEN CARD PUSHES ONLY ITS OWN COLUMN (2026-12-12, an open card's row stretched tall and empty:
+ * "Each recommended item should sort automatically to the next row if needed, some sort of stretch panel grid or
+ * something"); THE NAMES SIT ON ONE LINE (2026-12-13, "it's like the panel doesn't realize the 2 icons are inside it
+ * cause the text to not have enough size"); THE PAGE NEVER SCROLLS SIDEWAYS (owner's wide windows, 2026-12-12/13).
  */
 async function stepPacked(page: Page): Promise<void> {
   if (APP === null) return
   const win = await APP.browserWindow(page)
   const [w0, h0] = await win.evaluate((w) => w.getContentSize())
   const head = page.locator('[data-testid="bis-cell"][data-cell="HEAD"]')
-  for (const w of [1280, 1000]) {
+  for (const w of [1000, 1280, 1600, 2228]) {
     await resize(page, w)
     await page.mouse.move(5, 5)
     await page.evaluate(() => document.querySelector('[data-testid="bis-cells"]')?.scrollIntoView({ block: 'start' }))
-    const shut = await expectPackedCards(page, VIEW, `Best in slot at ${String(w)} px, all closed`)
+    const shut = await expectAlignedCards(page, VIEW, `Best in slot at ${String(w)} px, all closed`)
+    // Columns as wide as the longest name needs (owner, 2026-12-13): one at 1000 and 1280 px beside the tier board.
     const cols = new Set(shut.map((b) => b.left)).size
-    check(`[${String(w)} px] the cards fill more than one column`, cols > 1, String(cols))
-    await shoot(page, `bismasonry-${String(w)}-closed`)
+    if (w >= 1600) check(`[${String(w)} px] the cards fill more than one column`, cols > 1, String(cols))
+    else console.log(`  info [${String(w)} px] ${String(cols)} card column(s)`)
+    await shoot(page, `bisaligned-${String(w)}-closed`)
     await head.click({ position: { x: 12, y: 8 } })
     const open = await until(async () => (await countOf(page, '[data-testid="bis-cell"][data-cell="HEAD"] [data-testid="bis-next-row"]')) > 0, 15_000)
     if (!check(`[${String(w)} px] a click opens HEAD's Next best list`, open)) continue
     await page.mouse.move(5, 5)
-    const opened = await expectPackedCards(page, VIEW, `Best in slot at ${String(w)} px, HEAD open`)
-    const before = new Map(shut.map((b) => [b.key, b.left]))
-    const moved = opened.filter((b) => before.get(b.key) !== b.left).map((b) => b.key)
-    check(`[${String(w)} px] opening HEAD moves no card to another column`, moved.length === 0, moved.join(' '))
-    const headBox = opened.find((b) => b.key === 'HEAD')
-    const pushed = opened.filter((b) => b.key !== 'HEAD' && b.left !== headBox?.left && Math.abs(b.top - (shut.find((s) => s.key === b.key)?.top ?? b.top)) > 1).map((b) => b.key)
-    check(`[${String(w)} px] …and only HEAD's own column moves down`, pushed.length === 0, pushed.join(' '))
-    await shoot(page, `bismasonry-${String(w)}-head-open`)
+    const was = new Map(shut.map((b) => [b.key, b]))
+    await expectHeadPushesItsColumn(page, w, was)
+    await shoot(page, `bisaligned-${String(w)}-head-open`)
     await head.click({ position: { x: 12, y: 8 } })
     await until(async () => (await countOf(page, '[data-testid="bis-next-row"]')) === 0, 10_000)
-    const back = await cardBoxes(page, VIEW, CELL)
-    const shifted = back.filter((b) => Math.abs(b.top - (shut.find((s) => s.key === b.key)?.top ?? b.top)) > 1 || before.get(b.key) !== b.left).map((b) => b.key)
-    check(`[${String(w)} px] closing HEAD puts every card back`, shifted.length === 0, shifted.join(' '))
+    const back = await cardBoxes(page, VIEW)
+    const shifted = back.filter((b) => {
+      const s0 = was.get(b.key)
+      return s0 === undefined || Math.abs(b.top - s0.top) > 1 || Math.abs(b.height - s0.height) > 1 || b.left !== s0.left
+    }).map((b) => b.key)
+    check(`[${String(w)} px] closing HEAD gives the aligned grid back`, shifted.length === 0, shifted.join(' '))
+    if (w !== 1000) await expectNamesInEveryCard(page, w, shut.map((b) => b.key))
   }
-  for (const w of [1000, 1280, 1600, 1920, 2110, 2228]) {
+  for (const w of [1000, 1280, 1600, 1746, 1920, 2110, 2228]) {
     await resize(page, w)
     await page.evaluate((q) => document.querySelector(q)?.scrollTo({ top: 0 }), VIEW)
     await expectNoSidewaysScroll(page, [VIEW], `Best in slot at ${String(w)} px`)
     await expectNoForcedSidewaysScroll(page, VIEW, `Best in slot at ${String(w)} px`)
-    if (w === 1000 || w === 1920) await shoot(page, `bismasonry-page-${String(w)}`)
+    if (w === 1000 || w === 1746 || w === 1920) await shoot(page, `bisaligned-page-${String(w)}`)
     // …with the widest card open (RANGE's Next best rows carry notes) and in Hit my targets mode.
     const range = page.locator('[data-testid="bis-cell"][data-cell="RANGE"]')
     await range.scrollIntoViewIfNeeded()
@@ -267,7 +309,7 @@ async function stepPacked(page: Page): Promise<void> {
     await expectNoForcedSidewaysScroll(page, VIEW, `Best in slot at ${String(w)} px, Hit my targets`)
     if (w === 1000) {
       await page.locator('[data-testid="bis-totals"]').scrollIntoViewIfNeeded()
-      await shoot(page, 'bismasonry-page-1000-aims')
+      await shoot(page, 'bisaligned-page-1000-aims')
     }
     await page.click('[data-testid="bis-aims-clear"]', { timeout: 15_000 })
     await page.click('[data-testid="bis-mode-tier"]', { timeout: 15_000 })
@@ -290,7 +332,7 @@ async function stepPacked(page: Page): Promise<void> {
   await page.click('[data-testid="tab-gear"]', { timeout: 15_000 })
   if (await until(async () => (await countOf(page, '[data-testid="gear-upgrade-how-to-11"]')) === 1, 30_000)) {
     await expectRouteWhole(page, 'gear', 'Gear at 1000 px')
-    await shoot(page, 'bismasonry-gear-1000')
+    await shoot(page, 'bisaligned-gear-1000')
   }
   await page.click(TAB, { timeout: 15_000 })
   await until(async () => (await countOf(page, CELL)) === 23, 30_000)

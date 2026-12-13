@@ -7,7 +7,7 @@
 // the item window carry them); the card gained the item icon, a "+" that adds to the wish list, and
 // an amber border when the slot's best is not what is worn; a worn runner-up is highlighted.
 
-import type { JSX } from 'react'
+import { useMemo, type JSX } from 'react'
 import { Typography } from '@mui/material'
 import type { ClassAbbr } from '@shared/classCombo'
 import type { BisCell, BisSheet } from '@shared/planner/bisSheet'
@@ -19,7 +19,7 @@ import { REVAMP_ERA_TAGS, weaponKindOf, type TierModel } from '@shared/planner/t
 import type { PlanSlotId } from '@shared/planner/types'
 import { ownedNote } from '@shared/owned'
 import BisCompare, { type WornCell } from './BisCompare'
-import { CardTags, ItemLine, NextBestList, NextBestRow, ownedTag, SheetCard, SheetGrid, type CardTag, type ItemDoors } from './BisParts'
+import { CardTags, ItemLine, NextBestList, NextBestRow, ownedTag, SheetCard, SheetGrid, useSheetCardMin, type CardTag, type ItemDoors } from './BisParts'
 import { arrowText, cellLabel, hasteNote, termText, weaponSkillText } from './bisText'
 import { weaponSkillGap } from '@shared/planner/meleeModel'
 import { isAnyCell } from '@shared/planner/types'
@@ -196,5 +196,16 @@ function Card({ cell, props, open, onToggle }: { cell: BisCell; props: BisCellsP
 }
 
 export default function BisCells(props: BisCellsProps): JSX.Element {
-  return <SheetGrid cards={props.sheet.cells} keyOf={(c) => c.cell} card={(cell, open, onToggle) => <Card key={cell.cell} cell={cell} props={props} open={open} onToggle={onToggle} />} />
+  const { sheet, worn } = props
+  // What each card draws on a line of its own, for the cards' least width (BisParts.tsx `useSheetCardMin`).
+  const lines = useMemo(
+    () =>
+      sheet.cells.map((c) => {
+        const at = worn.get(c.cell)
+        return { head: c.pick === undefined ? [] : [c.pick.row.name], rows: c.runnersUp.map((r) => ({ name: r.row.name, mark: isWorn(r.row, at) ? 'worn' : undefined, score: r.score.toFixed(1) })) }
+      }),
+    [sheet.cells, worn]
+  )
+  const min = useSheetCardMin(lines)
+  return <SheetGrid min={min} cards={props.sheet.cells} keyOf={(c) => c.cell} card={(cell, open, onToggle) => <Card key={cell.cell} cell={cell} props={props} open={open} onToggle={onToggle} />} />
 }

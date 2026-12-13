@@ -4,7 +4,7 @@
 // the tags, the next-best rows, and the hover's lines and compare table. What an item is worth and what
 // the words say is each sheet's own.
 
-import { useEffect, useState, type JSX, type MouseEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type JSX, type MouseEvent, type ReactNode } from 'react'
 import { Box, Chip, IconButton, Link, Stack, Tooltip, Typography } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import CheckIcon from '@mui/icons-material/Check'
@@ -14,14 +14,13 @@ import type { GearRow } from '@shared/planner/gear'
 import { SOURCE_NOT_STATED } from '@shared/planner/sourceText'
 import { ItemIcon } from '../../lib/ItemIcon'
 import { LootedByYou, useLootedPlaces } from '../../lib/lootedByYou'
-import { MasonryGrid } from '../../lib/MasonryGrid'
+import { AlignedGrid } from '../../lib/AlignedGrid'
+import { useMeasure } from '../../lib/useColumnFit'
 import { CARD_TIP_SX } from '../../lib/Tooltip'
 import { ExcludeButton } from './BisExcluded'
 import type { ExcludedItems } from './excludedItems'
 import type { BisWishes } from './useBisWishes'
-
-/** A card's least width, px: the grid fits as many columns of at least this as its width holds. */
-const SHEET_CARD_MIN = 220
+import { SHEET_CARD_FLOOR, sheetCardMin, type CardLines } from './sheetCardWidth'
 
 /** The hover's own surface: SOLID, not the theme's paper (the owner's screenshot showed the cards behind bleeding through). */
 const TIP_SLOT = { tooltip: { sx: { ...CARD_TIP_SX, maxWidth: 400 } } }
@@ -202,25 +201,35 @@ export function SheetCard({ cell, label, score, differs, worn, open, onToggle, c
           {score !== undefined && <Typography variant="caption" sx={{ color: 'primary.main', fontVariantNumeric: 'tabular-nums' }}>{score.toFixed(1)}</Typography>}
         </Stack>
         {children}
-        {open && next(setInner)}
+        {/* the open part: what lib/AlignedGrid.tsx lets hang below the card's row (GRID_EXTRA) */}
+        {open && <Box data-grid-extra="true">{next(setInner)}</Box>}
       </Box>
     </Tooltip>
   )
 }
 
 /**
- * The cards' grid, one card open at a time. PACKED (owner, 2026-12-12, an open card's row stretched its neighbours
- * tall and empty: "Each recommended item should sort automatically to the next row if needed, some sort of stretch
- * panel grid or something"): each card is as tall as its own content and the open one pushes only its own column
- * down (lib/MasonryGrid.tsx, lib/masonry.ts). Cards at least 220 px wide, as before.
+ * The least card width for these cards' names (gear/sheetCardWidth.ts; owner, 2026-12-13, names squeezed onto three
+ * lines beside the + and Exclude buttons): worked out once per change of the cards, in the theme's font, no DOM reads.
  */
-export function SheetGrid<T>({ cards, keyOf, card }: { cards: readonly T[]; keyOf: (c: T) => string; card: (c: T, open: boolean, onToggle: () => void) => JSX.Element }): JSX.Element {
+export function useSheetCardMin(lines: readonly CardLines[]): number {
+  const measure = useMeasure()
+  return useMemo(() => sheetCardMin(lines, measure), [lines, measure])
+}
+
+/**
+ * The cards' grid, one card open at a time. ALIGNED ROWS (owner, 2026-12-13, on the packed grid's staggered tops:
+ * "ewwww ugly", "no longer aligned"), and THE OPEN CARD PUSHES ONLY ITS OWN COLUMN (2026-12-12, an open card's row
+ * stretched its neighbours tall and empty: "some sort of stretch panel grid"): lib/AlignedGrid.tsx. Cards at least
+ * `min` px wide (`useSheetCardMin`, never under 220).
+ */
+export function SheetGrid<T>({ cards, keyOf, card, min = SHEET_CARD_FLOOR }: { cards: readonly T[]; keyOf: (c: T) => string; card: (c: T, open: boolean, onToggle: () => void) => JSX.Element; min?: number }): JSX.Element {
   const [open, setOpen] = useState<string | null>(null)
   const items = cards.map((c) => {
     const key = keyOf(c)
     return { key, node: card(c, open === key, () => setOpen(open === key ? null : key)) }
   })
-  return <MasonryGrid items={items} min={SHEET_CARD_MIN} held={open} testId="bis-cells" />
+  return <AlignedGrid items={items} min={min} held={open} testId="bis-cells" />
 }
 
 // ---- the hover --------------------------------------------------------------------------------

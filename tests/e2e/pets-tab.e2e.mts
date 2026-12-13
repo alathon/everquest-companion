@@ -39,7 +39,7 @@ import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settl
 import { mainWindow } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
 import { expectNoBrokenWords } from './layoutGuards.mjs'
-import { expectNoSidewaysScroll, expectPackedCards } from './pageGuards.mjs'
+import { expectAlignedCards, expectNamesOnOneLine, expectNoSidewaysScroll } from './pageGuards.mjs'
 
 const NAV = '[data-testid="nav-pets"]'
 const VIEW = '[data-testid="pets-view"]'
@@ -197,8 +197,11 @@ async function stepBestInSlot(p: Page): Promise<void> {
   check('a click lists the next five', next === 5, `rows ${String(next)}`)
   await p.mouse.move(0, 0)
   await shoot(p, 'pets-bis')
-  // Packed (owner, 2026-12-12): the open card stretches no other card, and the page never scrolls sideways.
-  await expectPackedCards(p, BIS, 'Pet Den, Best in slot with a card open')
+  // Aligned rows (owner, 2026-12-13): the open card pushes only its own column and stretches no other card; the
+  // names sit on one line beside their buttons; the page never scrolls sideways.
+  const openKey = (await p.getAttribute(`${BIS} [data-grid-item]:has([data-grid-extra])`, 'data-grid-item')) ?? ''
+  await expectAlignedCards(p, BIS, 'Pet Den, Best in slot with a card open', { open: openKey })
+  await expectNamesOnOneLine(p, BIS, 'Pet Den, Best in slot with a card open')
   await stepBisWidths(p)
   // No name breaks mid-word, the card open, at the window's width and at the narrowest card (owner, 2026-12-12).
   await expectNoBrokenWords(p, VIEW, 'Pet Den, Best in slot open')
@@ -221,6 +224,7 @@ async function stepBestInSlot(p: Page): Promise<void> {
 
 /** The page never scrolls sideways at 1000, 1280, 1600 and 1920 px (owner, 2026-12-12); the window's size is put back. */
 async function stepBisWidths(p: Page): Promise<void> {
+  const openKey = (await p.getAttribute(`${BIS} [data-grid-item]:has([data-grid-extra])`, 'data-grid-item')) ?? undefined
   if (APP === null) return
   const win = await APP.browserWindow(p)
   const [w0, h0] = await win.evaluate((w) => w.getContentSize())
@@ -228,7 +232,7 @@ async function stepBisWidths(p: Page): Promise<void> {
     await win.evaluate((bw, [wd, ht]) => bw.setContentSize(wd, ht), [w, h0] as const)
     await p.waitForTimeout(600)
     await expectNoSidewaysScroll(p, [VIEW, BIS], `Pet Den, Best in slot at ${String(w)} px`)
-    await expectPackedCards(p, BIS, `Pet Den, Best in slot at ${String(w)} px`)
+    await expectAlignedCards(p, BIS, `Pet Den, Best in slot at ${String(w)} px`, { open: openKey })
   }
   await win.evaluate((bw, [wd, ht]) => bw.setContentSize(wd, ht), [w0, h0] as const)
   await p.waitForTimeout(600)
