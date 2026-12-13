@@ -6,11 +6,12 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { eraFilterChoices, eraFilterOf, eraRowFilter, itemEra, itemInEra, laterEraOf } from '../src/shared/itemEra'
+import { eraFilterChoices, itemEra, itemInEra, laterEraOf, releaseRowFilter } from '../src/shared/itemEra'
+import { eraView } from '../src/shared/eraView'
+import type { ExpansionId } from '../src/shared/expansions'
 import { filterKeyedLoot } from '../src/renderer/src/features/loot/lootFilter'
 import { buildOwnedRows } from '../src/renderer/src/features/loot/ownedItems'
 import type { InventoryRow } from '../src/renderer/src/features/inventory/reconcile'
-import type { Era } from '../src/shared/planner/era'
 
 test('the item page banner wins over the drop zones', () => {
   assert.deepEqual(itemEra('Kunark', [{ zones: ['Befallen'] }]), { eras: ['kunark'], basis: 'page' })
@@ -61,16 +62,16 @@ test('the choices are the expansions in play that open an era; a stored era no l
     eraFilterChoices((id) => id !== 'kunark'),
     ['classic']
   )
-  assert.equal(eraFilterOf('kunark', ['classic', 'kunark']), 'kunark')
-  assert.equal(eraFilterOf('velious', ['classic', 'kunark']), 'all')
-  assert.equal(eraFilterOf(42, ['classic']), 'all')
 })
 
-const ERAS: Record<string, Era[]> = { 'Jaundiced Bone Bracer': ['kunark'], 'Bone Chips': ['classic'], 'Spiroc Feather': ['classic', 'kunark'] }
-const erasOf = (item: string): Era[] | undefined => ERAS[item]
+const ERAS: Record<string, ExpansionId[]> = { 'Jaundiced Bone Bracer': ['kunark'], 'Bone Chips': ['classic'], 'Spiroc Feather': ['classic', 'kunark'], 'Rusty Dagger': [] }
+const erasOf = (item: string): ExpansionId[] | undefined => ERAS[item]
+/** The Era chip with only Kunark ticked, and with Kunark unticked. */
+const KUNARK = eraView(false, ['classic', 'nektropos'])
+const CLASSIC = eraView(false, ['kunark'])
 
-test('the filter keeps the ledger rows of that era; all keeps every row', () => {
-  assert.equal(eraRowFilter('all', erasOf), undefined)
+test('the Era chip keeps the ledger rows of the releases it lists; every box ticked keeps every row', () => {
+  assert.equal(releaseRowFilter(eraView(false), erasOf), undefined)
   const keyed = ['Jaundiced Bone Bracer', 'Bone Chips', 'Spiroc Feather', 'Rusty Dagger'].map((item, i) => ({
     item,
     itemKey: item.toLowerCase(),
@@ -80,8 +81,8 @@ test('the filter keeps the ledger rows of that era; all keeps every row', () => 
   }))
   const kept = (inEra: ((item: string) => boolean) | undefined): string[] =>
     filterKeyedLoot({ keyed: keyed as never, questOnly: false, match: null, isQuestItem: () => false, ...(inEra ? { inEra } : {}) }).map((e) => e.item)
-  assert.deepEqual(kept(eraRowFilter('kunark', erasOf)).sort(), ['Jaundiced Bone Bracer', 'Spiroc Feather'])
-  assert.deepEqual(kept(eraRowFilter('classic', erasOf)).sort(), ['Bone Chips', 'Spiroc Feather'])
+  assert.deepEqual(kept(releaseRowFilter(KUNARK, erasOf)).sort(), ['Jaundiced Bone Bracer', 'Spiroc Feather'], 'only Kunark: an item no release names is not one')
+  assert.deepEqual(kept(releaseRowFilter(CLASSIC, erasOf)).sort(), ['Bone Chips', 'Rusty Dagger', 'Spiroc Feather'], 'unknown stays while the base game is ticked')
   assert.equal(kept(undefined).length, 4)
 })
 
@@ -92,7 +93,7 @@ test('the filter reaches the owned-only rows too', () => {
     questOnly: false,
     match: null,
     isQuestItem: () => false,
-    inEra: eraRowFilter('kunark', erasOf)
+    inEra: releaseRowFilter(KUNARK, erasOf)
   })
   assert.deepEqual(
     rows.map((r) => r.item),

@@ -49,6 +49,18 @@ export function eraView(later: boolean, off: Iterable<ExpansionId> = []): EraVie
   return view
 }
 
+/** Does this choice narrow anything: the current era, or a release unticked (an empty list's wording). */
+export function eraLimited(ask: EraAsk): boolean {
+  const view = eraViewOf(ask)
+  return !view.later || view.off.size > 0
+}
+
+/** A choice as text, for a key that must move when it does. */
+export function eraKey(ask: EraAsk): string {
+  const view = eraViewOf(ask)
+  return `${String(view.later)}:${[...view.off].join(',')}`
+}
+
 /** Every release that has opened: what a tab without a choice of its own lists. */
 export const EVERY_RELEASE: EraView = eraView(false)
 

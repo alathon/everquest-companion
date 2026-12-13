@@ -5,6 +5,7 @@
 // estimate (`est.`), and the chip's tooltip says why (`estimateNote`): a drake's page says Dragon,
 // and the race was set aside. A mob counted by its wiki race carries no mark.
 
+import { EraFilterChip } from '../../components/EraFilterChip'
 import { type JSX, useState } from 'react'
 import {
   Box,
@@ -218,20 +219,8 @@ function PlanControls(props: ZoneListBundle): JSX.Element {
         sx={{ width: 150 }}
         slotProps={{ htmlInput: { min: 1, max: 100, 'data-testid': 'slayer-max-level' } }}
       />
-      <Tooltip title="Also list zones from expansions the server has not opened, and mobs the era rules place in content it has not opened (the Fear and Hate revamp).">
-        <FormControlLabel
-          control={
-            <Switch
-              size="small"
-              checked={props.outOfEra}
-              onChange={(e) => {
-                props.onOutOfEra(e.target.checked)
-              }}
-            />
-          }
-          label={<Typography variant="caption">Zones not open yet</Typography>}
-        />
-      </Tooltip>
+      {/* The switch for what is not open yet is the chip's last row ("Also show what is not out yet"). */}
+      <EraFilterChip tab="slayer" later={props.outOfEra} onLater={props.onOutOfEra} />
       <Tooltip title="Leave out every mob the wiki says lowers a faction when killed. Mobs the wiki says nothing about stay.">
         <FormControlLabel
           control={

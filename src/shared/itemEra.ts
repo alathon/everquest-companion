@@ -21,6 +21,7 @@
 import { ERA_ORDER, eraBadge, eraFromTag, eraRank, expansionOfEra, zoneExpansion, type Era } from './planner/era'
 import { zoneEntryFromCatalog } from './zones'
 import { EXPANSIONS, expansionById, type ExpansionId } from './expansions'
+import { hiddenHere, type EraView } from './eraView'
 
 export interface ItemEraSource {
   /** the zones the source names, as the catalog or the item page spells them */
@@ -97,9 +98,6 @@ export function laterEraOf(eras: readonly Era[] | undefined): Era | undefined {
   return last === 'classic' ? undefined : last
 }
 
-/** The era filter's value: every era, or one expansion. */
-export type EraFilter = 'all' | Era
-
 /** The expansions the era filter offers, release order: each release that opens a ladder step
  *  (`EXPANSIONS[].era`) and is in play for the player (Velious, unannounced, only once ticked), stopping at the first step
  *  not in play. */
@@ -113,13 +111,17 @@ export function eraFilterChoices(inPlay: (id: ExpansionId) => boolean): Era[] {
   return out
 }
 
-/** A stored filter value read back: an era the choices still hold, else every era. */
-export function eraFilterOf(raw: unknown, choices: readonly Era[]): EraFilter {
-  return typeof raw === 'string' && (choices as readonly string[]).includes(raw) ? (raw as Era) : 'all'
-}
-
-/** The filter as a row predicate: undefined when it keeps everything. */
-export function eraRowFilter(filter: EraFilter, erasOf: (item: string) => readonly Era[] | undefined): ((item: string) => boolean) | undefined {
-  if (filter === 'all') return undefined
-  return (item) => itemInEra(erasOf(item), filter)
+/**
+ * The Loot tab's Era chip as a row predicate over the items' releases (`ItemMarks.releases`); undefined
+ * while every box is ticked. Marks not yet landed are left out, as the old era select did. An item no
+ * release names stays, except with the base game unticked: "only Kunark" is a question about Kunark items.
+ */
+export function releaseRowFilter(view: EraView, releasesOf: (item: string) => readonly ExpansionId[] | undefined): ((item: string) => boolean) | undefined {
+  if (view.off.size === 0) return undefined
+  const base = EXPANSIONS[0].id
+  return (item) => {
+    const ids = releasesOf(item)
+    if (ids === undefined) return false
+    return ids.length === 0 ? !view.off.has(base) : !hiddenHere(ids, view)
+  }
 }

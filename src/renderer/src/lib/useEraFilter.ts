@@ -9,7 +9,7 @@ import { useRawPref } from '../features/combat/useCombatPrefs'
 import { useMetVersion } from './useMetInLog'
 
 /** Each tab's own choice (a storage key: never renamed). */
-export type EraTab = 'gear' | 'bis' | 'plan' | 'planner' | 'wishlist' | 'pets' | 'mobs' | 'bosses' | 'maps' | 'advice' | 'leveling' | 'loot' | 'quests' | 'tradeskills' | 'collections'
+export type EraTab = 'gear' | 'bis' | 'plan' | 'planner' | 'wishlist' | 'pets' | 'mobs' | 'bosses' | 'maps' | 'advice' | 'leveling' | 'loot' | 'quests' | 'tradeskills' | 'slayer'
 
 /** Where to level keeps the key its own expansion chips stored under (owner, 2026-12-09). */
 const offKey = (tab: EraTab): string => (tab === 'advice' ? 'eq.maps.adviceErasOff' : `eq.era.off.${tab}`)

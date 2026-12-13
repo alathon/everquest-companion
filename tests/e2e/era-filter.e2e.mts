@@ -106,6 +106,15 @@ async function stepMaps(app: ElectronApplication, p: Page): Promise<void> {
   await shootWindow(app, p, 'maps-advice')
 }
 
+/** The rest carry the same control, each with its own choice (Achievements and the Pet Den draw theirs only over data this fixture has not got). */
+async function stepOtherChips(p: Page): Promise<void> {
+  for (const [nav, tab] of [['nav-loot', 'loot'], ['nav-tradeskills', 'tradeskills'], ['nav-quests', 'quests']]) {
+    await p.click(`[data-testid="${nav}"]`, { timeout: 30_000 })
+    const says = (await appears(p, eraChip(tab), 30_000)) ? await textOf(p, eraChip(tab)) : 'absent'
+    check(`${tab} has its own Era chip`, says === 'Era: all', says)
+  }
+}
+
 async function stepRemembered(p: Page): Promise<void> {
   await p.reload()
   if (!(await openGear(p))) return
@@ -146,6 +155,7 @@ async function main(): Promise<void> {
       await stepMobs(app, page)
       await stepRaidTargets(page)
       await stepMaps(app, page)
+      await stepOtherChips(page)
       await stepRemembered(page)
       await stepPreferences(page)
     }

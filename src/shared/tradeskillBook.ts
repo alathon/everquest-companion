@@ -5,6 +5,7 @@
 // Here, not in the renderer: order, filter and the "next" mark are domain logic
 // (eqc/no-domain-munging), and tests/tradeskillBook.test.mts runs them on the committed data.
 
+import { eraLimited, eraViewOf, hiddenHere, zoneExpansions, type EraAsk } from './eraView'
 import { itemSourceOutOfEra, sourceItemKey, type ItemSource } from './itemSources'
 import { eraVerdict, type Era, type EraDerivation } from './planner/era'
 import { ownedCount, ownershipRowsFor, type OwnershipIndex } from './planner/ownership'
@@ -419,9 +420,10 @@ function byMobName(sources: readonly ItemSource[]): ItemSource[] {
  * The mobs to show for a material, in the catalog's own order. Under the era setting this is a
  * list that recommends, so out-of-era mobs are left out and counted (`withoutOutOfEraMobs`'s rule).
  */
-export function materialDrops(sources: readonly ItemSource[], eraOnly: boolean, cap: number = MATERIAL_MOB_CAP): MaterialDrops {
+export function materialDrops(sources: readonly ItemSource[], eraOnly: EraAsk, cap: number = MATERIAL_MOB_CAP): MaterialDrops {
   const all = byMobName(sources)
-  const kept = eraOnly ? byMobName(sources.filter((s) => !sourceOutOfEra(s))) : all
+  const view = eraViewOf(eraOnly)
+  const kept = eraLimited(view) ? byMobName(sources.filter((s) => !(view.later ? false : sourceOutOfEra(s)) && !hiddenHere(zoneExpansions(s.zones), view))) : all
   const cut = capped(kept, cap)
   return { shown: cut.shown, more: cut.more, outOfEra: all.length - kept.length }
 }
@@ -479,9 +481,9 @@ export function materialsText(recipe: BookRecipe): string {
 }
 
 /** Why the recipe table is empty, or null when it has lines. */
-export function ladderEmptyText(ladder: Ladder, ask: LadderAsk, eraOnly: boolean): string | null {
+export function ladderEmptyText(ladder: Ladder, ask: LadderAsk, eraOnly: EraAsk): string | null {
   if (ladder.shown > 0) return null
-  if (ladder.total === 0) return eraOnly ? 'The wiki lists no recipes here in the current era.' : 'The wiki lists no recipes here.'
+  if (ladder.total === 0) return eraLimited(eraOnly) ? 'The wiki lists no recipes here in the current era.' : 'The wiki lists no recipes here.'
   if (ask.query.trim() !== '') return 'No recipe or material matches the search.'
   // A switch that narrows the list says so in its own words; two of them on share one line.
   const [first, second] = ask.only ?? []

@@ -15,6 +15,7 @@
 // lines say so. A step opens its recipe on the Recipes tab. The fifth goal, Faction, is a
 // faction's turn-ins and not a climb: FactionRoute.tsx draws it, with the same shopping list.
 
+import type { EraAsk } from '@shared/eraView'
 import { type JSX, useMemo } from 'react'
 import { Box, Chip, FormControlLabel, Paper, Stack, Switch, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { useHideTrivial } from './tradeskillMemory'
@@ -281,7 +282,7 @@ interface BookRouteProps {
   goal: BookGoal
   heldOnly: boolean
   facts: RouteFacts
-  eraOnly: boolean
+  eraOnly: EraAsk
   onOpenRecipe: (id: string) => void
 }
 

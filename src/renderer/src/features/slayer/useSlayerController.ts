@@ -17,6 +17,7 @@
 // as new objects with the same content: each slot (lib/kept.ts) keys the counters by CONTENT (a
 // JSON string of a few dozen rows) and the options by their primitives.
 
+import { useEraView } from '../../lib/useEraFilter'
 import { useCallback, useMemo, useState } from 'react'
 import type { CharacterSnap } from '@shared/characterTypes'
 import { killIndex, type KillMap } from '@shared/kills'
@@ -122,9 +123,10 @@ function usePlanOptions(): {
   // The log's evidence rides the options (`PlanOptions.met`), so every plan memo keyed by them
   // recomputes when it moves: a flagged mob the player met comes back in era.
   const met = eraVersion()
+  const era = useEraView('slayer', outOfEra)
   const opts = useMemo(
-    () => ({ maxLevel, outOfEra, noFactionHits, met }),
-    [maxLevel, outOfEra, noFactionHits, met]
+    () => ({ maxLevel, outOfEra, noFactionHits, met, era }),
+    [maxLevel, outOfEra, noFactionHits, met, era]
   )
   const onMaxLevel = useCallback((level: number | null) => {
     setStored(level)
@@ -156,7 +158,7 @@ const PICKED_PLAN: Kept<PlanZone[]> = { last: null }
 
 /** The options as a slot key: the memo's object is new per mount, its four values are not. */
 function optsKey(opts: PlanOptions): unknown[] {
-  return [opts.maxLevel, opts.outOfEra, opts.noFactionHits, opts.met]
+  return [opts.maxLevel, opts.outOfEra, opts.noFactionHits, opts.met, opts.era]
 }
 
 /** Every open counter with its reach, and the plan over all of them. */

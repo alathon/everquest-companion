@@ -11,6 +11,7 @@
 // that a quest is out (166 of 900 catalog pages state no banner, most of them classic newbie
 // quests), and hiding them would cost the player real work the wiki merely forgot to label.
 
+import { eraViewOf, hiddenHere, questExpansions, type EraAsk, type EraView } from './eraView'
 import { currentEra, eraBadgeOverrides, questStartLeftOut, type Era } from './planner/era'
 import type { QuestEntry } from './types'
 
@@ -24,4 +25,16 @@ export function questOutOfEra(quest: Pick<QuestEntry, 'eraTag' | 'startZone'>, e
 /** The quests a player on `era` can actually do — the catalog minus the out-of-era banners. */
 export function inEraQuests(quests: readonly QuestEntry[], era: Era = currentEra()): QuestEntry[] {
   return quests.filter((q) => !questOutOfEra(q, era))
+}
+
+/** The quests a list under a tab's Era choice keeps: in the game today (unless the choice lists what is not
+ *  out yet) and of no release it leaves out (`eraView.questExpansions`). */
+export function questsListed(quests: readonly QuestEntry[], ask: EraAsk): QuestEntry[] {
+  const view = eraViewOf(ask)
+  return questsOfReleases(quests, view).filter((q) => view.later || !questOutOfEra(q))
+}
+
+/** The quests of no release the choice leaves out; the same array while it leaves none out. */
+export function questsOfReleases<Q extends Pick<QuestEntry, 'eraTag' | 'startZone'>>(quests: readonly Q[], view: EraView): readonly Q[] {
+  return view.off.size === 0 ? quests : quests.filter((q) => !hiddenHere(questExpansions(q), view))
 }
