@@ -10,7 +10,8 @@
 // missing loot line. So the section stays, with the ledger's own search box, icons, hover and click.
 
 import { useState, type JSX } from 'react'
-import { Box, Stack, Tab, Tabs } from '@mui/material'
+import { Box, Stack, Tab } from '@mui/material'
+import { SectionTabs } from '../../components/SectionTabs'
 import LootView, { type LootViewProps } from './LootView'
 import CurrenciesView from './CurrenciesView'
 import { useHistoryState } from '../../lib/useViewHistory'
@@ -48,17 +49,16 @@ export default function LootTabs(props: LootViewProps): JSX.Element {
   }
   return (
     <Stack spacing={1.5} sx={{ minWidth: 0, height: '100%', minHeight: 0 }}>
-      <Tabs
+      <SectionTabs
         value={section}
         onChange={(_e, v: Section) => {
           lastSection = v
           setSection(v)
         }}
-        sx={{ minHeight: 32, flexShrink: 0, '& .MuiTab-root': { minHeight: 32, py: 0.5 } }}
       >
         <Tab value="ledger" label="Ledger" data-testid="loot-tab-ledger" />
         <Tab value="currencies" label="Currencies" data-testid="loot-tab-currencies" />
-      </Tabs>
+      </SectionTabs>
       <Box sx={{ flex: 1, minHeight: 0 }}>
         {section === 'currencies' ? (
           <CurrenciesView onOpenLoot={openInLedger} />

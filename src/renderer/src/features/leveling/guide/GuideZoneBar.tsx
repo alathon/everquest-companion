@@ -3,7 +3,7 @@
 // shared/levelingGuideZones.ts's.
 
 import { useMemo, useState, type JSX } from 'react'
-import { Autocomplete, Box, Button, Checkbox, Chip, FormControlLabel, Stack, TextField, Typography } from '@mui/material'
+import { Autocomplete, Box, Button, Chip, FormControlLabel, Stack, Switch, TextField, Typography } from '@mui/material'
 import type { GuidePrefs } from '@shared/levelingGuide'
 import { resolveZoneText, zoneSuggestions } from '@shared/levelingGuideZones'
 import { EraFilterChip } from '../../../components/EraFilterChip'
@@ -71,8 +71,7 @@ export default function GuideZoneBar(props: Props): JSX.Element {
         <EraFilterChip tab="leveling" later={false} />
         <FormControlLabel
           control={
-            <Checkbox
-              size="small"
+            <Switch
               checked={prefs.wishOnly}
               onChange={(e) => {
                 set({ wishOnly: e.target.checked })
@@ -85,8 +84,7 @@ export default function GuideZoneBar(props: Props): JSX.Element {
         />
         <FormControlLabel
           control={
-            <Checkbox
-              size="small"
+            <Switch
               checked={prefs.merge}
               onChange={(e) => {
                 set({ merge: e.target.checked })
@@ -99,8 +97,7 @@ export default function GuideZoneBar(props: Props): JSX.Element {
         />
         <FormControlLabel
           control={
-            <Checkbox
-              size="small"
+            <Switch
               checked={prefs.excludeRaid}
               onChange={(e) => {
                 set({ excludeRaid: e.target.checked })

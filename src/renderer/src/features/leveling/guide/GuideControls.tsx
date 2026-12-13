@@ -5,7 +5,7 @@
 // option?").
 
 import type { JSX } from 'react'
-import { Box, Checkbox, FormControlLabel, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography } from '@mui/material'
+import { Box, FormControlLabel, MenuItem, Stack, Switch, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography } from '@mui/material'
 import { GROUP_BYS, hasUnsplitMotes, type GroupBy, type GuideData, type GuidePick, type GuidePrefs, type GuideView } from '@shared/levelingGuide'
 import { RATE_MODES, SINCE_CHOICES, type RateMode, type SinceDays } from '@shared/levelingGuideRate'
 import { GROUP_COLOR, SOLO_COLOR } from './guideColors'
@@ -169,8 +169,7 @@ export default function GuideControls({
       {prefs.view === 'gold' && (
         <FormControlLabel
           control={
-            <Checkbox
-              size="small"
+            <Switch
               checked={prefs.kept}
               onChange={(e) => {
                 set({ kept: e.target.checked })

@@ -18,7 +18,6 @@ import { type JSX, type ReactNode, useCallback, useEffect, useMemo, useState } f
 import {
   Alert,
   Box,
-  Chip,
   FormControlLabel,
   IconButton,
   Link,
@@ -252,12 +251,10 @@ export function LootToolbar({
       <EraFilterChip tab="loot" later={false} />
       <LootZoneSelect zone={zone} setZone={setZone} history={history} />
       {zone === '' && groupByItem && invOnlyCount > 0 && (
-        <Chip
-          size="small"
-          variant={showInventoryOnly ? 'filled' : 'outlined'}
-          color={showInventoryOnly ? 'primary' : 'default'}
+        // a lone on/off filter is a switch, like the three beside it (the visual review, 2026-12-12)
+        <FormControlLabel
+          control={<Switch checked={showInventoryOnly} onChange={onToggleInventoryOnly} data-testid="loot-inventory-only" />}
           label={`+${invOnlyCount.toLocaleString()} in inventory only`}
-          onClick={onToggleInventoryOnly}
         />
       )}
       {pin}

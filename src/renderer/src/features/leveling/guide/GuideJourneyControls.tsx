@@ -1,5 +1,5 @@
 import type { JSX } from 'react'
-import { Button, Checkbox, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, FormControlLabel, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, FormControlLabel, Stack, Switch, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import type { GuideJourneyState } from './useGuideJourney'
 import { useJourneyRestart } from './useJourneyRestart'
 import { formatDate, formatDateTime } from '../../../lib/formatDate'
@@ -21,7 +21,7 @@ export default function GuideJourneyControls({ journey }: { journey: GuideJourne
   return (
     <Stack spacing={0.5} data-testid="guide-journey">
       <Stack direction="row" useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
-        <FormControlLabel label="Current trio & journey" control={<Checkbox
+        <FormControlLabel label="Current trio & journey" control={<Switch
           checked={journey.enabled}
           onChange={(_event, checked) => { journey.setEnabled(checked) }}
           slotProps={{ input: { 'aria-label': 'Current trio & journey' } }}

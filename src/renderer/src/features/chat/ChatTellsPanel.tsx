@@ -148,7 +148,8 @@ export function ChatTellsPanel({
   prefs,
   onPrefs,
   clean,
-  gapMinutes
+  gapMinutes,
+  onClose
 }: {
   rows: readonly ChatRow[]
   /** every chip key the loaded chat has, for the picker */
@@ -158,6 +159,8 @@ export function ChatTellsPanel({
   clean: boolean
   /** the gap setting: a pause longer than this starts a new group under a divider */
   gapMinutes: number
+  /** the close button's job when the panel is ChatView's narrow-window drawer; absent, it turns the docked panel off */
+  onClose?: () => void
 }): JSX.Element {
   // the panel's own search (owner, 2026-12-06: "where are the filters for the tells section?"): for this panel only
   const [query, setQuery] = useState('')
@@ -199,7 +202,7 @@ export function ChatTellsPanel({
         </Typography>
         <DockModeButtons layout={prefs.layout} onLayout={(layout) => onPrefs({ ...prefs, layout })} testId="chat-panel" />
         <Tooltip title="Close the panel">
-          <IconButton size="small" aria-label="Close the panel" onClick={() => onPrefs({ ...prefs, open: false })} data-testid="chat-panel-close">
+          <IconButton size="small" aria-label="Close the panel" onClick={() => (onClose === undefined ? onPrefs({ ...prefs, open: false }) : onClose())} data-testid="chat-panel-close">
             <CloseIcon fontSize="small" />
           </IconButton>
         </Tooltip>

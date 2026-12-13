@@ -18,7 +18,8 @@
 
 import { eraKey, type EraAsk } from '@shared/eraView'
 import { type JSX, useCallback, useDeferredValue, useMemo, useState } from 'react'
-import { Box, Button, FormControlLabel, Stack, Switch, Tab, Tabs, Typography } from '@mui/material'
+import { Box, Button, FormControlLabel, Stack, Switch, Tab, Typography } from '@mui/material'
+import { SectionTabs } from '../../components/SectionTabs'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { SKILLS_MODULE } from '@shared/skills'
 import {
@@ -123,18 +124,17 @@ function BenchHead({ tradeskill, levels, onHome, totals }: HeadProps): JSX.Eleme
 
 function BenchTabs({ tab, onTab }: { tab: BenchTab; onTab: (tab: BenchTab) => void }): JSX.Element {
   return (
-    <Tabs
+    <SectionTabs
       value={tab}
       onChange={(_e, next: BenchTab) => {
         onTab(next)
       }}
-      sx={{ minHeight: 32, flexShrink: 0, '& .MuiTab-root': { minHeight: 32, py: 0.5 } }}
     >
       <Tab value="recipes" label="Recipes" data-testid="tradeskill-tab-recipes" />
       <Tab value="route" label="Your route" data-testid="tradeskill-tab-route" />
       <Tab value="history" label="Your history" data-testid="tradeskill-tab-history" />
       <Tab value="guides" label="From the guides" data-testid="tradeskill-tab-guides" />
-    </Tabs>
+    </SectionTabs>
   )
 }
 

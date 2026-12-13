@@ -553,6 +553,8 @@ through a version that requires a reread"). A version change alone no longer re-
   string a registry or helper owns. Not used in a hover's text, in a mention of a source ("from your
   last /outputfile inventory"), or on an overlay (no tooltips there, JOS-358): those stay words.
   An age that should read in weeks: `formatAge(ts, now, style, { weeks: true })`.
+  A tab bar = `SectionTabs` (`components/SectionTabs.tsx`), a page title = `AreaTitle`; a toolbar is MUI `small`, an
+  action an outlined button, a lone on/off filter a `Switch`, a row of flags or presets chips (BRANCH_NOTES, "One look").
 
 - **Words never break mid-word** (owner, 2026-12-12, after Best in slot's Next best names broke letter by letter in a
   narrow card: "we need to make sure this type of thing NEVER happens again!"). Names and words wrap at spaces. A text

@@ -8,7 +8,7 @@
 // reads it too. Named boards are `eq.gear.tierLists`, picked in the Start from menu (BisStartFrom.tsx).
 
 import { useDeferredValue, useEffect, useMemo, useState, type JSX, type ReactNode } from 'react'
-import { Box, Checkbox, Chip, FormControlLabel, Stack, TextField, Typography } from '@mui/material'
+import { Box, Button, Chip, FormControlLabel, Stack, Switch, TextField, Typography } from '@mui/material'
 import { CLASS_ABBRS, type ClassAbbr } from '@shared/classCombo'
 import { ITEM_UPGRADE_BASE, isAmplified, type ItemUpgradeState } from '@shared/itemUpgrade'
 import { alignPairsToWorn, bisAdmits, buildBisSheet, defaultChipCaps, itemHasteCap, wornBySheet, type BisOptions } from '@shared/planner/bisSheet'
@@ -66,7 +66,7 @@ const BUFFS_TITLE =
 function BuffsBox({ prefs, setPrefs }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void }): JSX.Element {
   return (
     <FormControlLabel
-      control={<Checkbox size="small" checked={prefs.countBuffs} onChange={(e) => setPrefs({ ...prefs, countBuffs: e.target.checked })} data-testid="bis-count-buffs" />}
+      control={<Switch checked={prefs.countBuffs} onChange={(e) => setPrefs({ ...prefs, countBuffs: e.target.checked })} data-testid="bis-count-buffs" />}
       label="Count my buffs"
       title={BUFFS_TITLE}
       sx={{ mr: 0 }}
@@ -78,7 +78,7 @@ function BuffsBox({ prefs, setPrefs }: { prefs: BisPrefs; setPrefs: (p: BisPrefs
 function AmbidexterityBox({ prefs, setPrefs, ambi }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; ambi: { on: boolean; fromAas: boolean } }): JSX.Element {
   return (
     <FormControlLabel
-      control={<Checkbox size="small" checked={ambi.on} disabled={ambi.fromAas} onChange={(e) => setPrefs({ ...prefs, ambidexterity: e.target.checked })} data-testid="bis-ambidexterity" />}
+      control={<Switch checked={ambi.on} disabled={ambi.fromAas} onChange={(e) => setPrefs({ ...prefs, ambidexterity: e.target.checked })} data-testid="bis-ambidexterity" />}
       label="I have Ambidexterity"
       title={ambi.fromAas ? AMBI_FROM_AAS : AMBI_TITLE}
       sx={{ mr: 0 }}
@@ -167,7 +167,7 @@ function ObtainableControls({ prefs, setPrefs, reach }: { prefs: BisPrefs; setPr
         />
       )}
       <FormControlLabel
-        control={<Checkbox size="small" checked={prefs.obtainable} onChange={(e) => setPrefs({ ...prefs, obtainable: e.target.checked })} data-testid="bis-obtainable" />}
+        control={<Switch checked={prefs.obtainable} onChange={(e) => setPrefs({ ...prefs, obtainable: e.target.checked })} data-testid="bis-obtainable" />}
         label="Obtainable"
         title={OBTAINABLE_TITLE}
         sx={{ mr: 0 }}
@@ -211,7 +211,10 @@ function Controls({ prefs, setPrefs, classes, setup, reach, ambi, children }: { 
           />
         )}
         <BisStartFrom prefs={prefs} setPrefs={setPrefs} setup={setup} />
-        <Chip size="small" variant="outlined" label="Reset board" title="Back to the preset's starting tiers" data-testid="bis-reset" onClick={() => setPrefs({ ...prefs, board: null, caps: {}, list: null })} />
+        {/* an action is a button, like Save as… beside it; an on/off filter is a switch (the visual review, 2026-12-12) */}
+        <Button size="small" variant="outlined" title="Back to the preset's starting tiers" data-testid="bis-reset" onClick={() => setPrefs({ ...prefs, board: null, caps: {}, list: null })}>
+          Reset board
+        </Button>
         <LevelInput level={prefs.level} onSet={(level) => setPrefs({ ...prefs, level })} />
         <ObtainableControls prefs={prefs} setPrefs={setPrefs} reach={reach} />
         <TextField
@@ -227,7 +230,7 @@ function Controls({ prefs, setPrefs, classes, setup, reach, ambi, children }: { 
         <AmbidexterityBox prefs={prefs} setPrefs={setPrefs} ambi={ambi} />
         <BuffsBox prefs={prefs} setPrefs={setPrefs} />
         <EraFilterChip tab="bis" later={!prefs.era} onLater={(later) => setPrefs({ ...prefs, era: !later })} />
-        <Chip size="small" label="Owned only" data-testid="bis-owned" color={prefs.owned ? 'primary' : 'default'} variant={prefs.owned ? 'filled' : 'outlined'} onClick={() => setPrefs({ ...prefs, owned: !prefs.owned })} />
+        <FormControlLabel control={<Switch checked={prefs.owned} onChange={(e) => setPrefs({ ...prefs, owned: e.target.checked })} data-testid="bis-owned" />} label="Owned only" sx={{ mr: 0 }} />
         {children}
       </Stack>
       {prefs.preset === 'classes' && prefs.list === null && (

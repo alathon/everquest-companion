@@ -7,7 +7,8 @@
 // grants, the player's picks); the combo's view of them is shared/aaBoard.ts through useAaBoard.
 
 import { type JSX, useCallback, useMemo } from 'react'
-import { Box, Chip, IconButton, InputAdornment, Stack, Tab, Tabs, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Box, Chip, IconButton, InputAdornment, Stack, Tab, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { SECTION_ROW_SX, SectionTabs } from '../../components/SectionTabs'
 import SearchIcon from '@mui/icons-material/Search'
 import CloseIcon from '@mui/icons-material/Close'
 import { AA_SORT_KEYS, AA_WIKI_ORDER, aaCantTell, aaJumpView, aaLeft, aaPlanDelta, aaSearchCount, aaSearchGroups, aaTabCount, aaTabGroups, type AaBoardRow, type AaScope, type AaSort } from '@shared/aaBoard'
@@ -217,13 +218,13 @@ function TabRow({ s, tab, setTab, scope, query, setQuery, maxLevel }: { s: AaBoa
   }
   const total = searching ? aaSearchCount(s.board, scope, query, maxLevel) : null
   return (
-    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', borderBottom: 1, borderColor: 'divider', mb: 1 }}>
-      <Tabs value={tab} onChange={(_e, v: AaTabId) => setTab(v)} sx={{ minHeight: 36 }} variant="scrollable" scrollButtons={false}>
-        <Tab value="summary" label={total === null ? 'Summary' : `Summary ${String(total)}`} sx={{ minHeight: 36 }} data-testid="aa-tab-summary" />
+    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', ...SECTION_ROW_SX, mb: 1 }}>
+      <SectionTabs divider={false} value={tab} onChange={(_e, v: AaTabId) => setTab(v)} variant="scrollable" scrollButtons={false} sx={{ flexShrink: 1, minWidth: 0 }}>
+        <Tab value="summary" label={total === null ? 'Summary' : `Summary ${String(total)}`} data-testid="aa-tab-summary" />
         {SECTIONS.map((t) => (
-          <Tab key={t.id} value={t.id} label={label(t.id, t.label)} sx={{ minHeight: 36 }} data-testid={`aa-tab-${t.id}`} />
+          <Tab key={t.id} value={t.id} label={label(t.id, t.label)} data-testid={`aa-tab-${t.id}`} />
         ))}
-      </Tabs>
+      </SectionTabs>
       <SearchBox query={query} setQuery={setQuery} />
       <ClearFilters view="aa" />
     </Stack>

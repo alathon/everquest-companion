@@ -35,8 +35,11 @@ function PetPicker({ d }: { d: PetsData }): JSX.Element {
               onClick={() => d.setTypes(togglePetType(d.types, f.id))}
               sx={{
                 textAlign: 'left', p: '6px 10px', borderRadius: '8px', cursor: 'pointer', font: 'inherit', minHeight: 44,
-                color: on ? 'text.primary' : 'text.secondary', background: on ? 'rgba(255,255,255,.05)' : 'transparent',
-                border: `1px solid ${on ? GOLD : 'rgba(255,255,255,.12)'}`, opacity: can || on ? 1 : 0.6
+                // every button is live, so none is drawn dim (the visual review, 2026-12-12: they read as disabled);
+                // the gold border says picked, and "needs SHM" says whose pet it is
+                color: 'text.primary', background: on ? 'rgba(255,255,255,.05)' : 'transparent',
+                border: `1px solid ${on ? GOLD : 'rgba(255,255,255,.12)'}`,
+                '&:hover': { borderColor: on ? GOLD : 'rgba(255,255,255,.3)' }
               }}
             >
               <Typography variant="body2" sx={{ fontWeight: 600 }}>{f.name}</Typography>

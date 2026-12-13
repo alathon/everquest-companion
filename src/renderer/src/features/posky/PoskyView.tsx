@@ -1,5 +1,6 @@
 import { type JSX, useCallback, useEffect, useMemo, useState } from 'react'
-import { Alert, Box, Checkbox, FormControlLabel, Stack, Tab, Tabs, Typography } from '@mui/material'
+import { Alert, Box, Checkbox, FormControlLabel, Stack, Tab, Typography } from '@mui/material'
+import { SectionTabs } from '../../components/SectionTabs'
 import type { CountSource, ItemCountOverride } from '@shared/types'
 import { OverrideSummaryChip } from './ItemOverrides'
 import { useProgress, type QuestProgress } from './useProgress'
@@ -272,11 +273,7 @@ function ReadyList(props: ReadyListProps): JSX.Element {
  */
 function PoskyTabs({ list, cleanupCount }: { list: QuestListState; cleanupCount: number }): JSX.Element {
   return (
-    <Tabs
-      value={list.tab}
-      onChange={(_e, v: TabKey) => list.setTab(v)}
-      sx={{ minHeight: 36, mb: -1, '& .MuiTab-root': { minHeight: 36, py: 0 } }}
-    >
+    <SectionTabs value={list.tab} onChange={(_e, v: TabKey) => list.setTab(v)} sx={{ mb: -1 }}>
       <Tab value="quests" label="Quests" data-testid="posky-tab-quests" />
       {/* "Ready" - the shortest true name for it, and the same word the row's own chip already
           uses ("Ready to turn in"). Anything longer would be a sentence on a tab. The COUNT is
@@ -313,7 +310,7 @@ function PoskyTabs({ list, cleanupCount }: { list: QuestListState; cleanupCount:
         label={list.ignored.length ? `Ignored (${list.ignored.length})` : 'Ignored'}
         data-testid="posky-tab-ignored"
       />
-    </Tabs>
+    </SectionTabs>
   )
 }
 

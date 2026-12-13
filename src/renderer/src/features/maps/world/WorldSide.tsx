@@ -253,6 +253,10 @@ function PlainSide({ p }: { p: SideProps }): JSX.Element {
       <Typography variant="h6" component="h2" sx={{ fontSize: 18 }}>
         World map
       </Typography>
+      {/* never a blank card (the visual review, 2026-12-12): say what fills it */}
+      <Typography sx={{ ...dim, fontSize: 13, mt: 0.5 }} data-testid="world-plain-hint">
+        Click a zone on the map to see it here.
+      </Typography>
       {p.here !== null && p.net.byId.has(p.here) && <HereLine p={p} zone={p.here} />}
       {p.bind !== null && <BindLine p={p} bind={p.bind} />}
       <FilterNote p={p} zones={rows.shown} />

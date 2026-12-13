@@ -4,7 +4,7 @@
 // which are older than two months.
 
 import type { JSX } from 'react'
-import { Checkbox, CircularProgress, FormControlLabel, Stack, TextField, Typography } from '@mui/material'
+import { CircularProgress, FormControlLabel, Stack, Switch, TextField, Typography } from '@mui/material'
 import { MAX_GAP_DAYS, type CharacterGaps } from '@shared/gapsAllCharacters'
 import { charactersLineEnd, savedWords } from '@shared/gapsOthersLine'
 import { Tooltip } from '../../lib/Tooltip'
@@ -43,7 +43,7 @@ export function AllCharactersBox({
       <Tooltip title={WARNING}>
         <FormControlLabel
           sx={{ mr: 0 }}
-          control={<Checkbox size="small" checked={on} onChange={(e) => onChange(e.target.checked)} sx={{ p: 0.5 }} data-testid="gaps-all-characters" />}
+          control={<Switch checked={on} onChange={(e) => onChange(e.target.checked)} data-testid="gaps-all-characters" />}
           label={<Typography variant="caption">All characters</Typography>}
         />
       </Tooltip>

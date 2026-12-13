@@ -19,6 +19,7 @@ import { Box, Button, MenuList, Stack, Typography } from '@mui/material'
 import type { OverlayKind } from '@shared/types'
 import { overlayActionItems, overlayToggleItems, useCloseToTrayMirror } from '../../components/OverlayToggleList'
 import { OverlayResetDialog, useOverlayReset } from '../../components/OverlayResetDialog'
+import { AreaTitle } from '../../components/AreaTitle'
 import { PrefsGate } from '../preferences/prefsHydration'
 import PrefSectionBlock from '../preferences/PrefSectionBlock'
 import { useOverlayOpenAll } from '../preferences/OverlaysAppearanceSetting'
@@ -93,9 +94,7 @@ export default function OverlaysView({
   const sections = useMemo(overlaysPageSections, [])
   return (
     <Box data-testid="overlays-view" sx={{ display: 'flex', flexDirection: 'column', gap: 2, maxWidth: 960 }}>
-      <Typography variant="h6" sx={{ fontWeight: 700 }}>
-        Overlays
-      </Typography>
+      <AreaTitle title="Overlays" />
       {/* The gate the Preferences pane sits behind (JOS-340): no card paints a value it does not
           know. The snapshot is warm after the first read, so a return to this page has no wait. */}
       <PrefsGate>

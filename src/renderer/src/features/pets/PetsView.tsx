@@ -4,11 +4,12 @@
 // Plan: docs/community/plans/2026-12-04-pets-tab.md. Fork issue #18.
 
 import { memo, useCallback, useMemo, useState, type JSX, type ReactNode } from 'react'
-import { Box, CircularProgress, Link, MenuItem, Stack, Tab, Tabs, TextField, Typography } from '@mui/material'
+import { Box, CircularProgress, Link, MenuItem, Stack, Tab, TextField } from '@mui/material'
+import { SectionTabs } from '../../components/SectionTabs'
+import { AreaTitle } from '../../components/AreaTitle'
 import { EQUIP_SLOTS, type EquipSlot } from '@shared/planner/types'
 import { wikiPageUrl } from '@shared/wiki'
 import type { AppRouting } from '../../appRouting'
-import { CellLink } from '../../lib/CellLink'
 import { OriginBack } from '../../lib/OriginBack'
 import { useFilterState } from '../../lib/useViewHistory'
 import { SearchField } from '../../lib/SearchField'
@@ -31,8 +32,17 @@ function OutLinks({ nav }: { nav: PetsNav }): JSX.Element {
   const guide = wikiPageUrl('Pet Guide')
   return (
     <Stack direction="row" sx={{ gap: 1.5, alignItems: 'baseline', ml: 'auto', fontSize: 12 }} data-testid="pets-out-links">
-      {nav.openView && <CellLink text="Pet buffs" onOpen={() => nav.openView?.('buffs')} />}
-      {nav.openView && <CellLink text="Pet damage" onOpen={() => nav.openView?.('combat')} />}
+      {/* one link colour for the three (the visual review, 2026-12-12): the header's links are links, not row names */}
+      {nav.openView && (
+        <Link component="button" type="button" underline="hover" onClick={() => nav.openView?.('buffs')} sx={{ fontSize: 12, verticalAlign: 'baseline' }}>
+          Pet buffs
+        </Link>
+      )}
+      {nav.openView && (
+        <Link component="button" type="button" underline="hover" onClick={() => nav.openView?.('combat')} sx={{ fontSize: 12, verticalAlign: 'baseline' }}>
+          Pet damage
+        </Link>
+      )}
       {guide && (
         <Link href={guide} target="_blank" rel="noreferrer" underline="hover" sx={{ fontSize: 12 }}>
           Pet Guide (wiki)
@@ -136,22 +146,21 @@ export default function PetsView({ routing }: { routing?: AppRouting }): JSX.Ele
   const exaltData = useWhileShown(d, section === 'exalt')
   return (
     <PetsNavContext.Provider value={nav}>
-      <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 2 }} data-testid="pets-view">
-        <Stack direction="row" sx={{ alignItems: 'baseline', gap: 1.5, flexWrap: 'wrap' }}>
-          {/* Reached by a link (Combat's PET row, Buffs, a spell set): Back returns there. */}
-          {routing !== undefined && <OriginBack nav={routing.nav} testId="pets-origin-back" />}
-          <Typography variant="h6">Pet Den</Typography>
-          <Typography variant="caption" color="text.secondary">
-            {`Gear your pet from ${d.character ? `${d.character}'s` : 'your'} own storage: worn, bags, bank, shared bank, key rings.`}
-          </Typography>
+      <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 2 }} data-testid="pets-view" data-stable-gutter>
+        <AreaTitle
+          title="Pet Den"
+          caption={`Gear your pet from ${d.character ? `${d.character}'s` : 'your'} own storage: worn, bags, bank, shared bank, key rings.`}
+          // Reached by a link (Combat's PET row, Buffs, a spell set): Back returns there.
+          start={routing !== undefined ? <OriginBack nav={routing.nav} testId="pets-origin-back" /> : undefined}
+        >
           {!d.ready && <CircularProgress size={14} />}
           <OutLinks nav={nav} />
-        </Stack>
-        <Tabs value={section} onChange={(_, v: Section) => setSection(v)} sx={{ minHeight: 36, borderBottom: 1, borderColor: 'divider' }}>
+        </AreaTitle>
+        <SectionTabs value={section} onChange={(_, v: Section) => setSection(v)}>
           {SECTIONS.map(([id, label]) => (
-            <Tab key={id} value={id} label={label} data-testid={`pets-section-${id}`} sx={{ minHeight: 36, py: 0.5 }} />
+            <Tab key={id} value={id} label={label} data-testid={`pets-section-${id}`} />
           ))}
-        </Tabs>
+        </SectionTabs>
         <Kept on={section === 'gear'}>
           <GearSection d={gearData} filter={filter} setFilter={setFilter} openExalt={toExalt} />
         </Kept>

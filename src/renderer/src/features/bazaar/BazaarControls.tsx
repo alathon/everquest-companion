@@ -128,16 +128,12 @@ function FilterControls({ state, set, quests }: Props & { quests: QuestOptions }
           </MenuItem>
         ))}
       </TextField>
-      <ToggleButton
-        size="small"
-        value="popular"
-        selected={state.popular}
-        onChange={() => set({ popular: !state.popular })}
-        data-testid="bazaar-popular"
+      {/* on/off filters are switches, as everywhere (the visual review, 2026-12-12) */}
+      <FormControlLabel
+        control={<Switch size="small" checked={state.popular} onChange={(_e, on) => set({ popular: on })} data-testid="bazaar-popular" />}
+        label="Popular"
         title="Rank by platinum changing hands over the last 30 days: price times offers"
-      >
-        Popular
-      </ToggleButton>
+      />
       <TextField
         select
         size="small"
@@ -219,9 +215,11 @@ function ListControls({ state, set, onExport }: Props & { onExport: () => void }
         label="Hide No Drop"
         title="Leave out items the wiki marks No Drop or No Trade"
       />
-      <ToggleButton size="small" value="offers" selected={state.offers} onChange={() => set({ offers: !state.offers })} data-testid="bazaar-offers-toggle">
-        Offers list
-      </ToggleButton>
+      <FormControlLabel
+        control={<Switch size="small" checked={state.offers} onChange={(_e, on) => set({ offers: on })} data-testid="bazaar-offers-toggle" />}
+        label="Offers list"
+        title="Show every offer as it was said"
+      />
       <Button size="small" variant="outlined" onClick={onExport} data-testid="bazaar-export">
         Export CSV
       </Button>
