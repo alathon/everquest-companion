@@ -2,44 +2,44 @@
   "rows": [
     {
       "file": "src/main/data/items.json",
-      "bytes": 10104514,
-      "parseMs": 99.4,
+      "bytes": 10104507,
+      "parseMs": 65.3,
       "heapMb": 23.5
     },
     {
       "file": "src/main/data/messageOverlay.baseline.json",
       "bytes": 410455,
-      "parseMs": 1.7,
+      "parseMs": 1.6,
       "heapMb": 0.7
     },
     {
       "file": "src/main/data/pageEra.json",
       "bytes": 241695,
-      "parseMs": 3.8,
+      "parseMs": 1.9,
       "heapMb": 0.7
     },
     {
       "file": "src/main/data/resistBaseline.json",
       "bytes": 397432,
-      "parseMs": 3.1,
+      "parseMs": 1.8,
       "heapMb": 1.7
     },
     {
       "file": "src/main/data/spellLines.json",
       "bytes": 192038,
-      "parseMs": 1.3,
+      "parseMs": 0.5,
       "heapMb": 0.2
     },
     {
       "file": "src/main/data/spells.json",
       "bytes": 1402741,
-      "parseMs": 5.1,
+      "parseMs": 3.2,
       "heapMb": 1.6
     },
     {
       "file": "src/renderer/src/data/eqlegends/mobs.json",
-      "bytes": 5963577,
-      "parseMs": 34.7,
+      "bytes": 5965433,
+      "parseMs": 17.9,
       "heapMb": 9.3
     }
   ],
