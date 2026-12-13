@@ -9,12 +9,17 @@
 //
 // THE ATTRIBUTE CAP: 510 hard, or the soft cap the log's reincarnations and the Alt. Advancement ranks give
 // (shared/reincarnationCap.ts, owner 2026-11-25). "Your stat cap" starts there; a number the player types wins.
+//
+// WHILE THE SHEET AIMS FOR TARGETS ("Hit my targets", owner, 2026-12-12; BisAims.tsx) the same table is the
+// editor: the column is always open, its numbers are `BisPrefs.aims` and not the caps, and beside each
+// stands whether the loadout reaches it.
 
 import { useEffect, useState, type JSX } from 'react'
 import { Box, Button, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material'
 import type { TierChip, TierSetup } from '@shared/planner/tierChips'
 import { statCapCaption, type StatCap } from '@shared/reincarnationCap'
-import { CAPPED_ATTRIBUTES, LEGENDS_STAT_CAP, tankResistTargets, withCaps, type BisPrefs } from './bisPrefs'
+import { AimBar, AimNote } from './BisAims'
+import { CAPPED_ATTRIBUTES, LEGENDS_STAT_CAP, statCapFor, tankResistTargets, withAims, withCaps, type BisPrefs } from './bisPrefs'
 import { DIFF_COLOUR } from './BisParts'
 import { LANE_COLOUR, LANE_INK, type TotalsRow } from './bisText'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
@@ -48,10 +53,14 @@ export interface BisTargetsProps {
   setup: TierSetup
   /** the attribute cap in force: hard 510 or the reincarnation soft cap */
   statCap: StatCap
+  /** the rows are for "Hit my targets" (`bisAimText.aimRows`): the column edits the aims, not the caps */
+  aiming: boolean
 }
 
+type SetTarget = (chip: TotalsRow['chip'], v: number | undefined) => void
+
 /** One target box: typed freely, committed on Enter or leaving the box; empty clears it. */
-function TargetInput({ row, onSet }: { row: TotalsRow; onSet: (chip: TierChip, v: number | undefined) => void }): JSX.Element {
+function TargetInput({ row, onSet }: { row: TotalsRow; onSet: SetTarget }): JSX.Element {
   const [text, setText] = useState(row.capValue === undefined ? '' : String(row.capValue))
   useEffect(() => setText(row.capValue === undefined ? '' : String(row.capValue)), [row.capValue])
   const commit = (): void => {
@@ -72,8 +81,8 @@ function TargetInput({ row, onSet }: { row: TotalsRow; onSet: (chip: TierChip, v
   )
 }
 
-function Toolbar({ prefs, setPrefs, setup, statCap: inForce }: Omit<BisTargetsProps, 'rows' | 'plus'>): JSX.Element {
-  const typed = prefs.statCap !== LEGENDS_STAT_CAP ? prefs.statCap : inForce.value
+function Toolbar({ prefs, setPrefs, setup, statCap: inForce }: Omit<BisTargetsProps, 'rows' | 'plus' | 'aiming'>): JSX.Element {
+  const typed = statCapFor(prefs, inForce.value)
   const [cap, setCap] = useState(String(typed))
   useEffect(() => setCap(String(typed)), [typed])
   const set = (change: Partial<Record<TierChip, number | undefined>>): void => setPrefs(withCaps(prefs, setup, change))
@@ -136,29 +145,52 @@ function BestCell({ row }: { row: TotalsRow }): JSX.Element {
   )
 }
 
-/** The cap, over a thin bar of how full it is: amber once full. */
+/** A thin bar of how full a cap or a target is; `full` is its colour at the end: amber at a cap, green at a target. */
+function FillBar({ fill, full }: { fill: number | undefined; full: string }): JSX.Element | null {
+  if (fill === undefined) return null
+  return (
+    <Box sx={{ height: 3, mt: 0.25, ml: 'auto', width: 88, borderRadius: 1, bgcolor: 'action.hover', overflow: 'hidden' }}>
+      <Box sx={{ height: 1, width: `${String(Math.round(Math.max(0, fill) * 100))}%`, bgcolor: fill >= 1 ? full : 'primary.main' }} />
+    </Box>
+  )
+}
+
+/** The cap over its bar. */
 function CapText({ row }: { row: TotalsRow }): JSX.Element {
   return (
     <>
       {row.cap}
-      {row.fill !== undefined && (
-        <Box sx={{ height: 3, mt: 0.25, ml: 'auto', width: 88, borderRadius: 1, bgcolor: 'action.hover', overflow: 'hidden' }}>
-          <Box sx={{ height: 1, width: `${String(Math.round(row.fill * 100))}%`, bgcolor: row.fill >= 1 ? 'warning.main' : 'primary.main' }} />
-        </Box>
-      )}
+      <FillBar fill={row.fill} full="warning.main" />
     </>
   )
 }
 
-export default function BisTargets({ rows, plus, prefs, setPrefs, setup, statCap }: BisTargetsProps): JSX.Element {
-  const onSet = (chip: TierChip, v: number | undefined): void => setPrefs(withCaps(prefs, setup, { [chip]: v }))
+/** A target the sheet aims for: its box over its bar, how it stands before it. */
+function AimCell({ row, onSet }: { row: TotalsRow; onSet: SetTarget }): JSX.Element {
+  return (
+    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', justifyContent: 'flex-end' }}>
+      <AimNote row={row} />
+      <Box>
+        <TargetInput row={row} onSet={onSet} />
+        <FillBar fill={row.fill} full="success.main" />
+      </Box>
+    </Stack>
+  )
+}
+
+/** Best with buffs: amber past a cap; aiming for a target, green once it is reached. */
+const withBuffsColour = (r: TotalsRow): string | undefined => (r.aim?.reached === true ? 'success.main' : r.withBuffsWhy === undefined ? undefined : 'warning.main')
+
+export default function BisTargets({ rows, plus, prefs, setPrefs, setup, statCap, aiming }: BisTargetsProps): JSX.Element {
+  const onSet: SetTarget = (chip, v) => setPrefs(aiming ? withAims(prefs, { [chip]: v }) : withCaps(prefs, setup, { [chip]: v }))
+  const targets = aiming || prefs.targets
   const sort = useColumnSort(TABLE_SORT_KEYS.bisTotals, SORT)
   const laneRank = new Map<string, number>()
   for (const r of rows) if (!laneRank.has(r.tier)) laneRank.set(r.tier, laneRank.size)
-  const sorted = sortByColumn(rows, sort.sort, (r, k) => totalsValue(r, k, laneRank, prefs.targets), (r) => r.label)
+  const sorted = sortByColumn(rows, sort.sort, (r, k) => totalsValue(r, k, laneRank, targets), (r) => r.label)
   return (
     <Stack spacing={1}>
-      <Toolbar prefs={prefs} setPrefs={setPrefs} setup={setup} statCap={statCap} />
+      {aiming ? <AimBar prefs={prefs} setPrefs={setPrefs} statCap={statCap.value} /> : <Toolbar prefs={prefs} setPrefs={setPrefs} setup={setup} statCap={statCap} />}
       <Table size="small" data-testid="bis-totals" sx={{ maxWidth: 1080 }}>
         <TableHead>
           <TableRow>
@@ -181,7 +213,7 @@ export default function BisTargets({ rows, plus, prefs, setPrefs, setup, statCap
               <span title={WITH_BUFFS_TITLE}>{prefs.countBuffs ? 'Best with buffs' : 'Best with race, AAs'}</span>
             </SortHeadCell>
             <SortHeadCell col="cap" state={sort} align="right" testid="bis-totals-sort-cap">
-              {prefs.targets ? 'Target' : 'Cap'}
+              {targets ? 'Target' : 'Cap'}
             </SortHeadCell>
           </TableRow>
         </TableHead>
@@ -193,8 +225,8 @@ export default function BisTargets({ rows, plus, prefs, setPrefs, setup, statCap
               <TableCell align="right" sx={{ color: r.capValue === undefined ? 'text.secondary' : r.wornReached ? 'success.main' : 'warning.main' }}>{r.worn}</TableCell>
               <BestCell row={r} />
               <TableCell align="right" title={r.outsideWhy} data-testid={`bis-outside-${r.chip}`} sx={{ color: 'text.secondary' }}>{r.outside ?? ''}</TableCell>
-              <TableCell align="right" title={r.withBuffsWhy} data-testid={`bis-with-buffs-${r.chip}`} sx={{ fontWeight: 600, color: r.withBuffsWhy === undefined ? undefined : 'warning.main' }}>{r.withBuffs}</TableCell>
-              <TableCell align="right">{prefs.targets ? <TargetInput row={r} onSet={onSet} /> : <CapText row={r} />}</TableCell>
+              <TableCell align="right" title={r.withBuffsWhy} data-testid={`bis-with-buffs-${r.chip}`} sx={{ fontWeight: 600, color: withBuffsColour(r) }}>{r.withBuffs}</TableCell>
+              <TableCell align="right">{aiming ? <AimCell row={r} onSet={onSet} /> : targets ? <TargetInput row={r} onSet={onSet} /> : <CapText row={r} />}</TableCell>
             </TableRow>
           ))}
         </TableBody>
