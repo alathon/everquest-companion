@@ -75,8 +75,8 @@ where one exists.
   everywhere; chunk-sized stats (flat HP, resists, mana) are ~zero at glass and real only toward
   wooden. Pinned cases in `planOwned.test.mts` (Boots of Brawn, Withered Leather Boots, Imbued
   Granite Spaulders).
-- **Base-vs-base law:** compare and gap-test base against base, never rescale bars. The compare
-  card states the worn copy's tier in a frame label.
+- **Base-vs-base law:** compare and gap-test base against base, never rescale bars. The Gear row
+  hover is not under it since 2026-12-12: it reads both items at the slider like Best in slot.
 - **Quest lane:** `PlanCorpora.questSources` gives quest witnesses to rows with no dropper; a
   stated dropper always wins.
 - **Ownership:** a bare loot line does not exclude a farm target; only dump-owned or melted into an
@@ -186,7 +186,7 @@ where one exists.
   - Fit columns (count-line chip, `gear-fit-columns`): `fitTableWidths(table)` = the double-click's
     fit over every drawn `th[data-col]`, and the stored map is REPLACED by the answer.
 - **Source hover** (owner, 2026-12-12). The Gear row still has ONE popper (`GearRowCompare`): over the cell marked
-  `SOURCE_CELL_PROPS` its title is `GearSourceCard` and its anchor that cell; elsewhere the compare pair. Never give the
+  `SOURCE_CELL_PROPS` its title is `GearSourceCard` and its anchor that cell; elsewhere the compare card. Never give the
   cell a Tooltip or a `title`. Words: `shared/planner/sourceText.ts` (`sourceGroups`, and `sourceText` for the Best in
   slot hovers). Quests are `GearRow.rewardedBy` (main, beside `source`); droppers are the renderer's `mergeItemSources`
   read (NOT `dropZones[i]`, which is not aligned with `dropMobs[i]`); tradeskills and vendors are `useItemMarks`, asked
@@ -7767,8 +7767,9 @@ test that failed before the fix.
   horizontal), `pointerEvents: 'none'`, close on capture-phase pointerdown. One copy, imported by
   `KnownItemTooltip` (`clickThrough`) and `GearCompareCard` (`GearRowCompare`); the two cards stay
   separate. `tests/clickThroughCardAxes.test.mts` pins the pair and that neither card writes its own.
-  The Best in slot slot hover (`BisCells`, `BisCompare`) is not in this mode: right-start and
-  interactive on purpose, scored at the slider, not base-vs-base (dup-ui-a-2: kept separate).
+  The Best in slot slot hover (`BisCells`, `BisCompare`) is not in this mode (right-start, interactive
+  on purpose), but since 2026-12-12 the Gear row hover draws its lines and table (`WornPart`,
+  `CompareLine`, `CompareTable`; rows `gearCompare.gearCompareRows`).
 - Reading log, own-connection second opinion: runs under `OWN_CONNECTION_HEALTH_DEADLINE_MS` =
   `ENGINE_OWN_CONNECTION_TIMEOUT_MS` + 5 s (`engineProtocol.ts`), passed as the optional third
   argument of `EngineClient.request`. The supervisor's 20 s timer is the only bound on the ask;
