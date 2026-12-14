@@ -208,3 +208,27 @@ Wiki edits for the owner (found tonight):
   https://eqlwiki.com/index.php?title=Rogue_Epic_Quest&action=edit
 - Bard Epic Quest: add the 50pp Belious letter step to the Checklist (would retire its override).
 - Golem Plating needs a spell page for its worn AC to count.
+
+## 7. 2026-12-14 midday: released
+
+- 0.1.75 released and marked Latest (run 49392581885; installer sha256 and test.yml sha512 checked
+  against a download). It carries a second delta of the day (795 pages: the wiki rewrote every
+  `ALL except X` class line as an explicit list without BST and BER, 677 items lost both, 9 lost
+  BST), its quest review (8 moved overrides; the Magician Epic owner override kept again), and the
+  pack-import fix (a page newer than the pack keeps the fields its text still states).
+- Question 1 above is answered by building: the release gate is `scripts/community/release-gate.sh`
+  (all lanes at once, about 10 minutes, stamped by tree, `--rerun` after a fix); the merge hook
+  (`install-hooks.sh`) runs eslint and the engine factoring test on every merge into the trunk
+  (D); the delta stops before its gate when quest overrides moved; census reds that only move with
+  the wiki are rewritten as invariants (DATA_REFRESH.md). B (a mid-day gate) is now one background
+  command. A (each merge runs its screen's e2e specs) is not built; question 2 (the e2e audit) is
+  still open.
+- New owner questions:
+  1. The wiki now lists 677 items without Beastlord and Berserker (it was "ALL except ..."). If
+     those classes can wear them in game, the wiki edit is wrong; the app mirrors the wiki.
+  2. The Alternate Advancement page's Kunark rewrite (rev 205653) is held at rev 202078: adopting it
+     turns 25 tests red, mostly the 2026-12-08 game-window corrections the wiki now states itself.
+     Adopt the wiki's version on its own branch?
+- Wiki edits found by the review: Regal Band of Bathezid Quest (`in Warsilik Woods near Cabilis` ->
+  `in [[Warslik's Woods]] near Cabilis`), Cleric Epic Quest (`NE [Skyfire Mountains] giving you
+  [Pearlescent Seal]]` -> `NE [[Skyfire Mountains]] giving you [[Pearlescent Seal]]`).
