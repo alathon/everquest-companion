@@ -10,6 +10,7 @@ import type { ClassAbbr } from '../../../../shared/classCombo'
 import {
   CHIP_KEYS,
   DEFAULT_STEP,
+  SKILL_MOD_DEFAULT_TIER,
   SPLIT_RESISTS,
   TIERS,
   TIER_STEPS,
@@ -97,11 +98,16 @@ export function defaultBisPrefs(): BisPrefs {
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
+/**
+ * A stored board, or null when it is not one. A chip added after the board was saved takes its starting
+ * tier, so a new chip never wipes the player's lanes (the Skill mods chip, owner 2026-12-13: it starts in
+ * `SKILL_MOD_DEFAULT_TIER` on every board saved before it).
+ */
 function sanitizeBoard(raw: unknown): TierBoard | null {
   if (!isRecord(raw)) return null
   const board = {} as Record<TierChip, Tier>
   for (const chip of CHIP_KEYS) {
-    const t = raw[chip]
+    const t = chip === 'SKILL_MOD' && raw[chip] === undefined ? SKILL_MOD_DEFAULT_TIER : raw[chip]
     if (typeof t !== 'string' || !(TIERS as readonly string[]).includes(t)) return null
     board[chip] = t as Tier
   }
@@ -119,7 +125,7 @@ function sanitizeNumbers<K extends string>(raw: unknown, keys: readonly K[]): Pa
   return out
 }
 
-const CAP_KEYS = CHIP_KEYS.filter((c) => !isRatioChip(c))
+const CAP_KEYS = CHIP_KEYS.filter((c) => !isRatioChip(c) && c !== 'SKILL_MOD')
 const AIM_KEYS: readonly AimStat[] = [...new Set([...aimStats(false), ...aimStats(true)])]
 const sanitizeCaps = (raw: unknown): Partial<Record<TierChip, number>> => sanitizeNumbers(raw, CAP_KEYS)
 

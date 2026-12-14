@@ -20,7 +20,7 @@
 // PURE, relative value imports (the shared/planner house rule) so the node test runner loads it.
 
 import type { ClassAbbr } from '../classCombo'
-import { CHIP_KEYS, RANKED_TIERS, isSplitResist, type Tier, type TierBoard, type TierChip } from './tierChips'
+import { CHIP_KEYS, RANKED_TIERS, SKILL_MOD_DEFAULT_TIER, isSplitResist, type Tier, type TierBoard, type TierChip } from './tierChips'
 import { MANA_STAT } from './tierWeights'
 
 type Row = Partial<Record<TierChip, Exclude<Tier, 'Off'>>>
@@ -111,6 +111,8 @@ export function defaultBoard(preset: TierPreset, classes: readonly ClassAbbr[]):
     for (const row of rows) lane = better(lane, row[key])
     board[chip] = lane ?? 'F'
   }
+  // No guide ranks skill mods: the chip starts where it prices a mod as its stand-in stat's own lane does.
+  board.SKILL_MOD = SKILL_MOD_DEFAULT_TIER
   for (const chip of deadStats(classes)) board[chip] = 'Off'
   return board
 }

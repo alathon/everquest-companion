@@ -269,6 +269,19 @@ where one exists.
     an arrow's DMG and elemental damage still rank arrows for a bow in Range (`bisArrows.ts`); the Ammo list holds
     arrows only, and Ammo shows a pick only when a bow is in Range. The two Any Slot cells still take any item, as before,
     and its stats count there. Tests: `bisSheet.test.mts`, `characterSheet.test.mts`, `gearCompareText.test.mts`.
+  - SKILL MODS CHIP (owner, 2026-12-13: "maybe add it as a item to drag between the tiers? F->S", in place of a "use
+    skill mods" button). `SKILL_MOD` is the last chip in `CHIP_KEYS` (board text one letter longer; an older line leaves
+    it where it was). ONE MODEL WITH THE PLAN TAB, the owner-asked exception to the "nothing reads roleWeights" law:
+    `skillModWorth.skillModWorth` gives a mod's stand-in points (Offense 5% = 3.75 ATK); the Plan prices them at its focus's
+    weight on the stand-in, `planner/bisSkillMods.ts` at the board's lane for the stand-in (ATTACK, AC, BACKSTAB, DEX, or
+    MANA through the casting-stat conversion) times the chip's lane (C = 1). The Plan's gates read off the board: a
+    stand-in in Unassigned scores 0, Archery/Throwing need `RATIO_RANGED` in a tier, Channeling a mana class. It has no
+    value in `deriveChips` (so no unit, budget, totals, compare row, cap or target: `aimStats` and `CAP_KEYS` leave it
+    out, `capRules` skips it); `tierTerms` adds its term after the stat chips (after the Ammo return, so Ammo still
+    counts nothing). `BisPick.skillMods` carries the counted mods for the card's note (`bisText.skillModNote`, the
+    Plan hover's words via `skillModEstimateText`). Starts in `SKILL_MOD_DEFAULT_TIER` (C) in `defaultBoard`; a stored
+    or saved board without it gets C in `bisPrefs.sanitizeBoard`, never wiped. Hit my targets: card scores are
+    `aimTerms` (no mod); mods only rank what the targets leave open (`spendTheRest`). Tests: `bisSkillMods.test.mts`.
   - The sheet's pieces (card, item line and buttons, tags, next-best rows, compare table, era chip) are
     `gear/BisParts.tsx` and `useBisWishes.ts`, shared with the Pet Den's sheet (2026-12-12): change them there.
   - Next best rows (owner, 2026-12-12, 0.1.73 broke names letter by letter in a narrow card: "NEVER happens again!"):

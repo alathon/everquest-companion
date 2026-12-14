@@ -151,7 +151,7 @@ function ChipMenu({ chip, anchor, props, onClose }: { chip: TierChip; anchor: HT
         </Stack>
         {hint !== undefined && <Typography variant="caption" sx={{ color: 'text.secondary' }}>{hint}</Typography>}
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>{unitText(chip, chipUnit(props.model.units, chip))}</Typography>
-        {!isRatioChip(chip) && (
+        {!isRatioChip(chip) && chip !== 'SKILL_MOD' && (
           <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
             <TextField
               size="small"

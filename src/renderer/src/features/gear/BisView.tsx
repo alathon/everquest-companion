@@ -14,6 +14,7 @@ import { ITEM_UPGRADE_BASE, isAmplified, type ItemUpgradeState } from '@shared/i
 import { alignPairsToWorn, bisAdmits, buildBisSheet, defaultChipCaps, itemHasteCap, wornBySheet, type BisOptions } from '@shared/planner/bisSheet'
 import type { GearRow } from '@shared/planner/gear'
 import type { OutsideStats } from '@shared/planner/statOutside'
+import { skillModWorth } from '@shared/planner/skillModWorth'
 import { attributeCaps, itemHasteRoom, type StatCaps } from '@shared/planner/statCaps'
 import { activeChips, type TierChip, type TierSetup } from '@shared/planner/tierChips'
 import { GUIDE_CREDIT } from '@shared/planner/tierDefaults'
@@ -114,6 +115,7 @@ function useStated(rows: readonly GearRow[], model: TierModel, classes: readonly
     for (const row of rows) {
       if (!bisAdmits(row, { classes, deity: gate.deity, admit: gate.admit, held: gate.held, excluded: gate.excluded })) continue
       for (const [chip, v] of Object.entries(model.valuesOf(row))) if (v !== 0) out.add(chip as TierChip)
+      if (row.skillMods?.some((m) => skillModWorth(m) !== undefined) === true) out.add('SKILL_MOD')
     }
     return out
   }, [rows, model, classes, gate.deity, gate.admit, gate.held, gate.excluded])

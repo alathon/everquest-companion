@@ -58,12 +58,13 @@ export type TierChip =
   | 'END_REGEN'
   | 'CHA'
   | SplitResistChip
+  | 'SKILL_MOD'
 
 /** The attributes the board folds into a pool: STA into HP, WIS and INT into Mana. */
 export type FoldedStat = 'STA' | 'WIS' | 'INT'
 
 /** What the player can set a number of their own on (`aimStats.ts`): the chips but the weapons', and the folded attributes. */
-export type AimStat = Exclude<TierChip, RatioChip | 'DMG_BONUS'> | FoldedStat
+export type AimStat = Exclude<TierChip, RatioChip | 'DMG_BONUS' | 'SKILL_MOD'> | FoldedStat
 
 export type ChipGroup = 'defense' | 'resists' | 'offense' | 'weapons' | 'pools'
 
@@ -102,8 +103,18 @@ export const TIER_CHIPS: readonly ChipInfo[] = [
   { chip: 'SV_COLD', label: 'SV Cold', group: 'resists' },
   { chip: 'SV_MAGIC', label: 'SV Magic', group: 'resists' },
   { chip: 'SV_DISEASE', label: 'SV Disease', group: 'resists' },
-  { chip: 'SV_POISON', label: 'SV Poison', group: 'resists' }
+  { chip: 'SV_POISON', label: 'SV Poison', group: 'resists' },
+  { chip: 'SKILL_MOD', label: 'Skill mods', group: 'offense' }
 ]
+
+/**
+ * THE SKILL MODS CHIP (owner, 2026-12-13: *"maybe add it as a item to drag between the tiers? F->S"*):
+ * an item's combat skill mods, priced by the Plan tab's estimate (`skillModWorth.ts`) as points of the
+ * stat each stands in for, at the board's lane for that stat (`bisSkillMods.ts`). In C (x1) a mod counts
+ * exactly as that many points of its stand-in would; each lane up or down scales it as a stat chip's
+ * lane does. Unassigned is the sheet without skill mods. No target and no cap: an estimate, not a stat.
+ */
+export const SKILL_MOD_DEFAULT_TIER: Exclude<Tier, 'Off'> = 'C'
 
 export const CHIP_KEYS: readonly TierChip[] = TIER_CHIPS.map((c) => c.chip)
 
