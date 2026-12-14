@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# pre-merge-commit: the cheap checks every merge into main_community gets, so the release gate
+# stops finding them (RULES.md rule 11; owner, 2026-12-14: "how come it takes us 2-4 hours to get
+# a release out"). On 2026-12-14 the release gate found 5 lint errors and an engine file over its
+# line ceiling, all merged that day by branches whose gate skipped lint or the factoring test.
+#
+# What it runs, on the files the merge changes against the trunk (index vs HEAD):
+#   - eslint on the changed .ts/.tsx/.mts/.mjs/.cjs/.js files (type-aware rules: about 30 to 70 s
+#     cold, a second or two when the cache holds them);
+#   - tests/rustFactoring.test.mts when an engine .rs file changed (about 15 s).
+# Only merges INTO main_community; a merge of the trunk into a work branch is not checked.
+# A docs-only merge passes at once. A red check stops the merge: fix on the branch and merge again.
+# `git merge --no-verify` skips it; do that only for a merge the owner has said must land as is.
+#
+# Installed by scripts/community/install-hooks.sh (a copy in the clone's common git dir, so every
+# worktree uses it). The versioned copy is this file.
+set -uo pipefail
+
+branch=$(git symbolic-ref --short -q HEAD || true)
+[ "$branch" = main_community ] || exit 0
+
+mapfile -t changed < <(git diff --cached --name-only --diff-filter=ACMR HEAD)
+lint=()
+rust=0
+for f in "${changed[@]}"; do
+  case "$f" in
+    *.ts|*.tsx|*.mts|*.mjs|*.cjs|*.js) [ -f "$f" ] && lint+=("$f") ;;
+  esac
+  case "$f" in engine/*.rs) rust=1 ;; esac
+done
+[ ${#lint[@]} -eq 0 ] && [ $rust -eq 0 ] && exit 0
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "pre-merge-commit: node is not on PATH; the merge checks did not run." >&2
+  exit 0
+fi
+
+fail=0
+if [ ${#lint[@]} -gt 0 ]; then
+  echo "pre-merge-commit: eslint on ${#lint[@]} changed file(s)" >&2
+  if ! node node_modules/eslint/bin/eslint.js --cache --cache-location node_modules/.cache/eslint/ "${lint[@]}" >&2; then
+    echo "pre-merge-commit: eslint is red; fix it on the branch and merge again." >&2
+    fail=1
+  fi
+fi
+if [ $rust -eq 1 ]; then
+  echo "pre-merge-commit: an engine .rs file changed; tests/rustFactoring.test.mts" >&2
+  out=$(node --import tsx --test tests/rustFactoring.test.mts 2>&1)
+  if [ $? -ne 0 ]; then
+    printf '%s\n' "$out" | grep -E '^(not ok|✖|  ✖)|ceiling|over' | head -20 >&2
+    echo "pre-merge-commit: the engine factoring test is red (npm run check:rust-factoring names each file); fix it on the branch." >&2
+    fail=1
+  fi
+fi
+exit $fail
