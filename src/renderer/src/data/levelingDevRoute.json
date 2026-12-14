@@ -1,5 +1,5 @@
 {
-  "about": "Developer route: final per-level rates from the developer's own play, Aug 12, 2026 to Dec 13, 2026, computed by the app's own Leveling guide code (scripts/community/dev-route.mts). Levels are base rate (reincarnation penalty and XP events divided out). levels:[zone, ding level, S|G, levels, active hours]; gold:[zone, level, S|G, active hours, pp coin+auto-sold, pp kept loot at its merchant sale, else best vendor]; motes:[zone, level, Major Potential looted, S|G (absent: no split, All only)]; dc:[zone, runs, avg minutes per run].",
+  "about": "Developer route: final per-level rates from the developer's own play, Aug 12, 2026 to Dec 14, 2026, computed by the app's own Leveling guide code (scripts/community/dev-route.mts). Levels are base rate (reincarnation penalty and XP events divided out). levels:[zone, ding level, S|G, levels, active hours]; gold:[zone, level, S|G, active hours, pp coin+auto-sold, pp kept loot at its merchant sale, else best vendor]; motes:[zone, level, Major Potential looted, S|G (absent: no split, All only)]; dc:[zone, runs, avg minutes per run].",
   "levels": [
     ["The Ruins of Old Guk 3 (Fused)",43,"G",0.633,0.973],
     ["Temple of Cazic-Thule 4 (Refined)",43,"S",0.367,1.91],
@@ -795,7 +795,7 @@
     ["Nektropos Castle 4 (Refined)",1,"S",0.315,0,0],
     ["The Lair of the Splitpaw",27,"S",0.171,120.2,1.5],
     ["The Lair of the Splitpaw",28,"S",0.155,135.3,1.3],
-    ["The Lair of the Splitpaw",29,"S",0.254,102.9,5],
+    ["The Lair of the Splitpaw",29,"S",0.254,102.9,7.4],
     ["The Lair of the Splitpaw",30,"S",0.17,155.2,2],
     ["The Lair of the Splitpaw",31,"S",0.191,124.9,1],
     ["The Lair of the Splitpaw",32,"S",0.176,158.8,1.6],
@@ -812,7 +812,7 @@
     ["The Overthere 1 (Awakened)",51,"G",0.053,10.6,0],
     ["The Overthere 2 (Adaptive)",51,"G",0.052,9.3,0],
     ["The Warsliks Woods 1 (Awakened)",51,"G",0.018,7.5,0],
-    ["Kaesora 3 (Fused)",51,"G",0.124,35.9,2.9],
+    ["Kaesora 3 (Fused)",51,"G",0.124,35.9,3.8],
     ["The City of Mist",51,"G",0.874,821.4,93.2],
     ["The Dreadlands",51,"G",0.021,15.9,0],
     ["Karnor's Castle",51,"G",0.022,33.2,0],
@@ -826,7 +826,7 @@
     ["Frontier Mountains",52,"S",0.18,20.8,77.7],
     ["Butcherblock Mountains",52,"S",0.129,1.8,0],
     ["Erud's Crossing",52,"S",0.164,0.2,0.4],
-    ["The Ruins of Sebilis",53,"G",0.778,1723,1274.9],
+    ["The Ruins of Sebilis",53,"G",0.778,1723,1365.4],
     ["The Ruins of Sebilis",54,"G",0.658,2796,1616.6],
     ["The Ruins of Sebilis",55,"G",0.006,170.3,0],
     ["Karnor's Castle - Group",55,"G",0.53,1.9,80.6],
@@ -840,8 +840,8 @@
     ["The Skyfire Mountains",55,"G",0.006,10.6,0.2],
     ["The Skyfire Mountains",55,"S",0.009,6.8,0],
     ["The Burning Woods",55,"S",0.002,11.6,38.1],
-    ["Chardok",55,"G",1.176,2412.5,374.8],
-    ["Chardok - Group",55,"G",1.152,862.9,188.2],
+    ["Chardok",55,"G",1.176,2412.5,387.9],
+    ["Chardok - Group",55,"G",1.152,862.9,192.9],
     ["The Ruins of Sebilis",33,"G",0.022,45.4,0.6],
     ["The Ruins of Sebilis - Group",33,"G",0.267,200.3,76.3],
     ["The Ruins of Sebilis - Group 1 (Awakened)",33,"G",0.053,59.9,0],
@@ -861,7 +861,19 @@
     ["Veeshan's Peak - Group 1 (Awakened)",55,"G",0.427,415.4,95.2],
     ["The Ruins of Old Paineel",46,"S",0.005,7.2,0],
     ["Veeshan's Peak - Group 2 (Adaptive)",48,"G",0.798,177.4,23.8],
-    ["Veeshan's Peak - Group 3 (Fused)",48,"G",0.734,179.8,23.8]
+    ["Veeshan's Peak - Group 3 (Fused)",48,"G",0.734,179.8,23.8],
+    ["The Skyfire Mountains",48,"S",0.05,63,0],
+    ["The Burning Woods",48,"S",0.019,20.7,0],
+    ["The Burning Woods",48,"G",0.006,6.7,0],
+    ["Chardok",48,"G",0.329,845.5,313],
+    ["Chardok - Group 1 (Awakened)",48,"G",0.625,399.6,143],
+    ["Chardok - Group 2 (Adaptive)",48,"G",0.924,446,0],
+    ["Chardok",48,"S",0.486,602.6,17.4],
+    ["Chardok 1 (Awakened)",48,"S",0.338,231.2,0.2],
+    ["Karnor's Castle",48,"G",0.271,413.9,179.7],
+    ["Karnor's Castle - Group",48,"G",0.104,3.9,10.7],
+    ["Veeshan's Peak - Group",48,"G",0.339,166.7,61.9],
+    ["The Ruins of Sebilis 4 (Refined)",48,"G",0.602,883.3,762.6]
   ],
   "motes": [
     ["Temple of Cazic-Thule 4 (Refined)",42,1,"S"],
@@ -1007,7 +1019,8 @@
     ["The Skyfire Mountains - Group 4 (Refined)",55,3,"G"],
     ["The Ruins of Sebilis - Group 4 (Refined)",55,2,"G"],
     ["Karnor's Castle - Group 3 (Fused)",55,1,"G"],
-    ["Karnor's Castle - Group 4 (Refined)",55,4,"G"]
+    ["Karnor's Castle - Group 4 (Refined)",55,4,"G"],
+    ["The Ruins of Sebilis 4 (Refined)",48,10,"G"]
   ],
   "dc": [
     ["The Ruins of Old Guk 4 (Refined)",1,68.5],
@@ -1028,6 +1041,8 @@
     ["The Plane of Fear",8,37.6],
     ["The City of Mist",1,36.9],
     ["The Ruins of Sebilis",4,20.8],
-    ["Chardok",1,55.2]
+    ["Chardok",2,50.9],
+    ["Karnor's Castle",1,20],
+    ["The Ruins of Sebilis 4 (Refined)",1,35.4]
   ]
 }
