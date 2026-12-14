@@ -46,10 +46,14 @@ test('the mark splits the kills: at the mark, then on to the completion, named f
   const m = crawlMarkOf(RUN, MARK, WHO, IS_NAMED)
   assert.equal(m.atMark + m.afterMark, 164)
   assert.equal(m.afterMark, 13)
-  // the catalog's Rare / Named section; a capitalised name it does not list (Tzirathk) is not flagged
+  // the catalog's Rare / Named section; a capitalised name it does not list is not flagged (Tzirathk until the
+  // 2026-12-14 delta added his page to the catalog: flagged since, and unflagged on the catalog without it)
   assert.deepEqual(m.namedAfter, ['Captain of the Guard', 'Lord Rak`Ashiir', 'Wraith of Jaxion'])
   assert.equal(m.atMarkNames.find((r) => r.name === 'Lord Ghiosk')?.named, true)
-  assert.equal(m.atMarkNames.find((r) => r.name === 'Tzirathk')?.named, false)
+  assert.equal(m.atMarkNames.find((r) => r.name === 'Tzirathk')?.named, true)
+  const withoutHim = CATALOG.filter((e) => e.page !== 'Tzirathk')
+  const unlisted = crawlNamedTest(buildZoneLootPack('The City of Mist', zoneCatalogMobs('The City of Mist', withoutHim), SOURCES))
+  assert.equal(crawlMarkOf(RUN, MARK, WHO, unlisted).atMarkNames.find((r) => r.name === 'Tzirathk')?.named, false)
   // one row per mob whatever the article's case: `a vapor golem` and `A vapor golem`
   assert.deepEqual(m.atMarkNames.filter((r) => r.name.toLowerCase() === 'a vapor golem').map((r) => r.n), [28])
   assert.equal(m.id, `primitive_oggok_${String(RUN.startTs)}`)
@@ -63,10 +67,12 @@ test('the Copy text', () => {
   assert.equal(lines[2], 'Run start: 2026-12-08 13:44:53')
   assert.equal(lines[3], '100% mark: 2026-12-08 14:15:00 (30:07 in)')
   // 17 since the 2026-12-09 delta added the Plaguebone Warlord and Terror Wraith pages to the catalog's named;
-  // 20 since the 2026-12-12 evening delta added Dread Wraith, Gyrating Green Slime and Mighty Golem
-  assert.equal(lines[4], 'Kills at mark: 151 (named 20)')
+  // 20 since the 2026-12-12 evening delta added Dread Wraith, Gyrating Green Slime and Mighty Golem;
+  // 22 since the 2026-12-14 delta added the Ravenous War Bone Skeleton and Tzirathk pages
+  assert.equal(lines[4], 'Kills at mark: 151 (named 22)')
   assert.ok(lines.includes('  * Captain of the Guard x13'))
-  assert.ok(lines.includes('  Tzirathk x1'))
+  assert.ok(lines.includes('  * Tzirathk x1'))
+  assert.ok(lines.includes('  A gyrating goo x19'), 'an unflagged row has no mark')
   assert.ok(lines.includes('Completed: 2026-12-08 14:21:45 (6:45 after mark)'))
   assert.ok(lines.includes('Kills mark to completion: 13'))
   assert.ok(lines.includes('Named after mark: Captain of the Guard, Lord Rak`Ashiir, Wraith of Jaxion'))
