@@ -452,6 +452,25 @@ disagree, RULES.md wins; fix this file.
   too), character-sheet (fixed after). No engine missed its port announce at 3-wide. After the
   e2e trim the same day: 73 specs in 728.6 s with the game and the dev app open (BRANCH_NOTES.md,
   "Test hygiene: what e2e checks").
+- **Reading an e2e run (since 2026-12-14, branch `e2e-speed-1214`, audit 2026-12-14-test-efficiency):**
+  every `check` and note line carries `+Ns`, the seconds since the spec started, and a wait that runs
+  out prints `wait +Ns settle gave up after Xs at <file:line> < <caller>`: grep a run's logs for
+  `gave up` to find waits that never succeed (each one is waited out in full on every run). Pictures
+  are written only for a failing spec, or for every spec when `EQ_E2E_SHOTS`, `EQ_E2E_SHOT_DIR` or
+  `EQ_E2E_SHOT=1` is set; the steps that show a real window (con-card, toast, alert-banner, best
+  spells, unlock rows) run only then, so a gate draws nothing on the owner's desktop. The runner sets
+  `EQ_E2E_BUILD_CHECKED=1` for its specs, so `buildIfStale` runs once per run; a spec started by hand
+  still checks the build. Engine processes are attributed to their own launch by parent pid
+  (`Get-CimInstance Win32_Process` when `wmic` is missing, as on the owner's PC): before that,
+  engine-boots and engine-absent counted other specs' engines and failed in parallel nearly every run.
+  Gear searches go through the one `typeAndSettle` (gearColumnSteps.mts), which waits for the count to
+  move off its old reading. `tsc --noEmit` over `tests/e2e` finds 109 errors (76 possibly-null), so it
+  is not wired into any script yet; one real bug was among them (`combatSteps`, options passed as
+  `min`). Still waited out on every run (found by the new lines, not fixed yet): bis-sheet:139 and :481
+  (30 s each), gearVoidMoteSteps:148 and sky-quests-min-window:86 (10 s each, an outerWidth never
+  reached), questsSteps:116 (3 x 5 s: the first NOTE_QUESTS no longer carry a step note on the wiki),
+  tradeskills:302 and world-map:185 (10 s each). Product note: Escape does not close the roster
+  popover (the e2e closes it with its own button).
 - **Known e2e reds/flakes. Where it stands (2026-11-28, from the two full runs of 2026-11-27):**
   no red: `sky-recent-sort` was a stale spec, fixed 2026-11-28 (MUI 9 draws a `TextField select`'s
   label as a `<div>`, so its `label:text-is("Sort")` selector found nothing; it now uses the
