@@ -6,9 +6,15 @@
 // says so, naming the worn copy's real tier when it differs. The Gear tab's row hover (GearCompareCard.tsx) draws
 // the same lines and table (owner, 2026-12-12: "use the same one we have built on the gear best in slot").
 // The stat budget estimate lives here too, worded as our own estimate that ranks nothing.
+//
+// THE EYE LANDS ON THE TABLE (owner, 2026-12-14, on the CHEST hover: *"i don't see what the skill mod is doing, too much
+// going on here"*). Each skill mod is a row of the table, its Diff in the stand-in's points (`≈ +1 AC`); a cap that
+// cut something is one short line (`Caps: counts 100 of 171 HP`, the why as its hover). How a number was worked out
+// (Includes STA, the hands' ratio models, the stat budget, the slider's tier line) waits behind Details: the app's
+// tooltip diet (AGENTS.md) keeps a hover to what is, and the card is a hover.
 
-import { type JSX } from 'react'
-import { Stack, Typography } from '@mui/material'
+import { useState, type JSX } from 'react'
+import { Link, Stack, Typography } from '@mui/material'
 import type { ClassAbbr } from '@shared/classCombo'
 import { cellScore, type BisCell, type CellScore } from '@shared/planner/bisSheet'
 import type { GearRow } from '@shared/planner/gear'
@@ -17,7 +23,8 @@ import { cellValues, itemBudget, modelOffHand, type TierModel } from '@shared/pl
 import { sourceText } from '@shared/planner/sourceText'
 import { equipSlotOf, isAnyCell } from '@shared/planner/types'
 import { weaponSkillGap } from '@shared/planner/meleeModel'
-import { budgetText, compareHints, compareRows, hasteNote, mainHandText, offHandText, pastCapText, plusNote, weaponSkillText, type CompareRow, type Tone } from './bisText'
+import { skillModParts, type SkillModBoard, type SkillModPart } from '@shared/planner/bisSkillMods'
+import { budgetText, capsLine, compareHints, compareRows, hasteNote, mainHandText, offHandText, plusNote, weaponSkillText, type CompareRow, type Tone } from './bisText'
 import { wornName, type WornCell } from './gearCompare'
 import { pastTargetText } from './bisAimText'
 import { CompareLine, CompareTable, SourceLine } from './BisParts'
@@ -50,33 +57,62 @@ interface CompareModel {
   /** the best item is the one worn */
   same: boolean
   rows: CompareRow[]
+  /** behind Details: how a number was worked out */
   hints: string[]
   notes: string[]
+  /** the short cap line and its why */
+  caps?: { text: string; title: string }
   budget?: { text: string; tone: Tone }
 }
 
-function compareModel({ cell, worn, model, setup, classes, hasteRoom, level }: BisCompareProps): CompareModel {
+/** Each side's skill mods as the score counts them (`skillModParts`): none while the sheet aims for targets, whose scores leave them out. */
+function modsOf(cell: BisCell, pick: GearRow | undefined, worn: GearRow | undefined, board: SkillModBoard): { best: SkillModPart[]; worn: SkillModPart[] } | undefined {
+  if (cell.aim !== undefined || cell.cell === 'AMMO') return undefined
+  return { best: skillModParts(pick?.skillMods, board), worn: skillModParts(worn?.skillMods, board) }
+}
+
+/** The short cap line for the hovered item and the worn one (never while aiming: targets say their own). */
+function capsOf(cell: BisCell, label: string | undefined, picked: CellScore | undefined, worn: { row: GearRow; score: CellScore | undefined } | undefined): CompareModel['caps'] {
+  if (cell.aim !== undefined) return undefined
+  const sides = [
+    ...(cell.pick === undefined ? [] : [{ who: (label ?? 'Best:').replace(/:$/, '').toLowerCase(), name: cell.pick.row.name, terms: picked?.terms ?? [] }]),
+    ...(worn === undefined ? [] : [{ who: 'worn', name: worn.row.name, terms: worn.score?.terms ?? [] }])
+  ]
+  return capsLine(sides, cell.rest?.rules)
+}
+
+/** The table: both items' values in this cell, and their skill mods. */
+function tableRows({ cell, model, setup, classes }: Pick<BisCompareProps, 'cell' | 'model' | 'setup' | 'classes'>, wornRow: GearRow | undefined): CompareRow[] {
+  const pick = cell.pick
+  // Ratios as they count in THIS cell (`cellValues`: the main hand's with its damage bonus, the off hand's weighted); left out where they do not swing.
+  const ctx = { model, slot: cell.cell, classes }
+  return compareRows(pick === undefined ? {} : cellValues(pick.row, ctx), wornRow === undefined ? {} : cellValues(wornRow, ctx), setup, {
+    ratioShown: () => true,
+    best: pick?.row,
+    worn: wornRow,
+    mods: modsOf(cell, pick?.row, wornRow, { setup, units: model.units, conv: model.conv })
+  })
+}
+
+function compareModel({ cell, worn, model, setup, classes, hasteRoom, level, label }: BisCompareProps): CompareModel {
   const pick = cell.pick
   const wornRow = worn?.row
   const wornScore = wornRow === undefined ? undefined : cellScore(wornRow, cell.cell, cell, { model, setup, classes, hasteRoom })
   const same = pick !== undefined && wornRow?.key === pick.row.key
-  // Ratios as they count in THIS cell (`cellValues`: the main hand's with its damage bonus, the off hand's weighted); left out where they do not swing.
-  const ctx = { model, slot: cell.cell, classes }
-  const rows = compareRows(pick === undefined ? {} : cellValues(pick.row, ctx), wornRow === undefined ? {} : cellValues(wornRow, ctx), setup, {
-    ratioShown: () => true,
-    best: pick?.row,
-    worn: wornRow
-  })
-  const notes = compareNotes({ cell, wornRow: same ? undefined : wornRow, model, setup, classes, hasteRoom }, same ? undefined : wornScore)
+  const rows = tableRows({ cell, model, setup, classes }, wornRow)
+  const board = { model, setup, classes, hasteRoom }
+  const picked = pick === undefined ? undefined : cellScore(pick.row, cell.cell, cell, board)
+  const shownWorn = same ? undefined : wornRow
+  const notes = compareNotes({ cell, wornRow: shownWorn, model }, picked, same ? undefined : wornScore)
+  const caps = capsOf(cell, label, picked, shownWorn === undefined ? undefined : { row: shownWorn, score: wornScore })
   const hints = [...compareHints(rows, model.conv, level), ...ratioHint(rows, cell.cell, model)]
-  return { wornScore, same, rows, hints, notes, budget: pick === undefined ? undefined : budgetText(itemBudget(pick.row, model)) }
+  return { wornScore, same, rows, hints, notes, caps, budget: pick === undefined ? undefined : budgetText(itemBudget(pick.row, model)) }
 }
 
-/** The lines under the table: an untrained weapon, stats past a cap, haste that does not count (either item's). */
-function compareNotes({ cell, wornRow, model, ...board }: Pick<BisCompareProps, 'cell' | 'model' | 'setup' | 'classes' | 'hasteRoom'> & { wornRow: GearRow | undefined }, wornScore: CellScore | undefined): string[] {
+/** The lines under the table: an untrained weapon, targets the items run past, haste that does not count (either item's). */
+function compareNotes({ cell, wornRow, model }: Pick<BisCompareProps, 'cell' | 'model'> & { wornRow: GearRow | undefined }, picked: CellScore | undefined, wornScore: CellScore | undefined): string[] {
   const pick = cell.pick
-  const past = (name: string, terms: CellScore['terms']): string | undefined => (cell.aim === undefined ? pastCapText(name, terms, cell.rest?.rules) : pastTargetText(name, terms))
-  const picked = pick === undefined ? undefined : cellScore(pick.row, cell.cell, cell, { model, ...board })
+  const past = (name: string, terms: CellScore['terms']): string | undefined => (cell.aim === undefined ? undefined : pastTargetText(name, terms))
   return [
     untrainedNote(cell, model),
     pick === undefined ? undefined : past(pick.row.name, picked?.terms ?? []),
@@ -122,24 +158,55 @@ export function WornNotes({ worn, same }: { worn: WornCell | undefined; same: bo
   )
 }
 
+/** Behind the Details toggle: how the numbers were worked out. Closed each time the hover opens. */
+function Details({ lines }: { lines: readonly { text: string; colour: string }[] }): JSX.Element {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Link
+        component="button"
+        variant="caption"
+        underline="hover"
+        data-testid="bis-compare-details"
+        aria-expanded={open}
+        // The runner-up's hover sits in the open card: a click here must not reach the card and close it.
+        onClick={(e) => {
+          e.stopPropagation()
+          setOpen(!open)
+        }}
+        sx={{ alignSelf: 'flex-start', color: 'text.secondary' }}
+      >
+        {open ? 'Hide details' : 'Details'}
+      </Link>
+      {open && lines.map((l) => (
+        <Typography key={l.text} variant="caption" sx={{ color: l.colour }} data-testid="bis-compare-detail">{l.text}</Typography>
+      ))}
+    </>
+  )
+}
+
 export default function BisCompare(props: BisCompareProps): JSX.Element {
   const { cell, worn } = props
   const pick = cell.pick
   const m = compareModel(props)
+  const details = [
+    ...(m.same ? [] : m.hints.map((h) => ({ text: h, colour: 'text.secondary' }))),
+    ...(m.budget === undefined ? [] : [{ text: m.budget.text, colour: TONE_COLOUR[m.budget.tone] }]),
+    { text: plusNote(props.plus, worn, props.amplified), colour: 'text.disabled' }
+  ]
   return (
     <Stack spacing={0.5} sx={{ p: 0.5, minWidth: 260, maxWidth: 380 }} data-testid="bis-compare">
       <WornPart worn={worn} score={m.wornScore?.score} same={m.same} />
       {pick !== undefined && <CompareLine label={props.label ?? 'Best:'} name={pick.row.name} score={pick.score} />}
       {m.rows.length > 0 && !m.same && <CompareTable rows={m.rows} head={(props.label ?? 'Best:').replace(/:$/, '')} />}
-      {!m.same && m.hints.map((h) => (
-        <Typography key={h} variant="caption" sx={{ color: 'text.secondary' }}>{h}</Typography>
-      ))}
+      {m.caps !== undefined && (
+        <Typography variant="caption" title={m.caps.title} sx={{ color: 'text.secondary' }} data-testid="bis-compare-caps">{m.caps.text}</Typography>
+      )}
       {m.notes.map((n) => (
         <Typography key={n} variant="caption" sx={{ color: 'text.secondary' }}>{n}</Typography>
       ))}
       {pick !== undefined && <SourceLine text={sourceText(pick.row)} item={pick.row.name} />}
-      {m.budget !== undefined && <Typography variant="caption" sx={{ color: TONE_COLOUR[m.budget.tone] }}>{m.budget.text}</Typography>}
-      <Typography variant="caption" sx={{ color: 'text.disabled' }}>{plusNote(props.plus, worn, props.amplified)}</Typography>
+      <Details lines={details} />
     </Stack>
   )
 }

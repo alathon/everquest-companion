@@ -4,7 +4,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { loadoutTotals, pastCapText, termText, totalsRows } from '../src/renderer/src/features/gear/bisText'
+import { capsLine, loadoutTotals, pastCapText, termText, totalsRows } from '../src/renderer/src/features/gear/bisText'
 import { defaultBisPrefs, sanitizeBisPrefs } from '../src/renderer/src/features/gear/bisPrefs'
 import { rankAas } from '../src/shared/aaRanks'
 import { aaCapView } from '../src/shared/aaSpecial'
@@ -144,6 +144,15 @@ test('the words: what counts, why, and the totals row', () => {
   const c = at(sheet([FIFTY], setup({ STR: 'S' }), { statCaps: SOFT, outside: { STR: 600 } }), 'WAIST')
   assert.equal(pastCapText('Sword', [{ chip: 'STR', value: 31, counted: 28.53 }], c.rest?.rules), 'Sword: the sheet counts 28.5 of its 31 STR (STR past your cap counts 20%).')
   assert.equal(pastCapText('Sword', [{ chip: 'STR', value: 31 }], c.rest?.rules), undefined)
+  // The hover's short line (owner, 2026-12-14: "too much going on here"): the amounts, rounded; the why is its hover.
+  const hp = { chip: 'HP' as const, value: 170.5, counted: 100.1 }
+  const str = { chip: 'STR' as const, value: 31, counted: 6.2 }
+  const one = capsLine([{ who: 'next best', name: 'Frame', terms: [hp, str, { chip: 'AC', value: 30 }] }], c.rest?.rules)
+  assert.equal(one?.text, 'Caps: counts 100 of 171 HP, 6 of 31 STR')
+  assert.match(one?.title ?? '', /^Frame: the sheet counts 100\.1 of its 170\.5 HP/)
+  assert.equal(capsLine([{ who: 'next best', name: 'Frame', terms: [str] }, { who: 'worn', name: 'Plate', terms: [{ chip: 'STR', value: 20, counted: 4 }] }], c.rest?.rules)?.text, 'Caps: next best counts 6 of 31 STR; worn counts 4 of 20 STR')
+  assert.equal(capsLine([{ who: 'worn', name: 'Plate', terms: [{ chip: 'STR', value: 20 }] }], c.rest?.rules), undefined, 'no cap cut anything')
+  assert.equal(capsLine([{ who: 'next best', name: 'Frame', terms: [] }, { who: 'worn', name: 'Plate', terms: [{ chip: 'STR', value: 42, counted: 5 }] }], c.rest?.rules)?.text, 'Caps: worn counts 5 of 42 STR', 'the worn item alone is named')
   const outside = outsideStats({ race: 'Iksar', classes: TRIO, eminence: 7 }, [buffs({ STR: 118 })])
   const [r] = totalsRows({ STR: 406 }, { STR: 285 }, setup({ STR: 'S' }), { defaults: { STR: 553 }, outside })
   assert.equal(r.outside, '+217')

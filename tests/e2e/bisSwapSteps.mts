@@ -34,6 +34,29 @@ async function swapMenuTargets(page: Page, cell: string): Promise<string[]> {
   return cells
 }
 
+/**
+ * THE SWAP MENU IS NEVER UNDER THE HOVER (owner, 2026-12-14: "I can't select swap because the hover keeps appearing
+ * ontop"). The card hovered until its compare shows, then its swap button: the menu opens, the hover is gone, and the
+ * menu's first item is what the pointer would hit. Leaves the menu open.
+ */
+async function expectMenuOverHover(page: Page, cell: string): Promise<void> {
+  const at = `[data-testid="bis-cell"][data-cell="${cell}"]`
+  await page.locator(at).hover({ position: { x: 40, y: 30 } })
+  const shown = await until(async () => (await countOf(page, '[data-testid="bis-compare"]')) > 0, 10_000)
+  await page.click(`${at} [data-testid="bis-swap"]`, { timeout: 15_000 })
+  await page.waitForSelector('[data-testid="bis-swap-target"]', { timeout: 10_000 })
+  const gone = await until(async () => (await countOf(page, '[data-testid="bis-compare"]')) === 0, 5_000)
+  check(`${cell}'s hover opens on the card`, shown)
+  check(`with ${cell}'s swap menu open its hover is shut`, gone)
+  const onTop = await page.evaluate(() => {
+    const item = document.querySelector('[data-testid="bis-swap-target"]')
+    if (item === null) return false
+    const r = item.getBoundingClientRect()
+    return item.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
+  })
+  check('…and its first item is what a click there hits', onTop)
+}
+
 /** What a swap of ANY1 must show: the two items traded, the total the same or the line saying why. */
 async function expectSwapped(page: Page, how: string, [a, b]: readonly [string, string], [itemA, itemB, total]: readonly [string, string, string]): Promise<void> {
   const ok = await until(async () => (await cellItem(page, a)) === itemB && (await cellItem(page, b)) === itemA, 15_000)
@@ -54,7 +77,7 @@ export async function stepSwap(page: Page, shoot: (page: Page, name: string) => 
   const chose = [one, two]
   const targets = await swapMenuTargets(page, 'ANY1')
   check('ANY1\'s swap button lists ANY2 and never Ammo', targets.includes('ANY2') && !targets.includes('AMMO'), targets.join(' '))
-  await page.click('[data-testid="bis-cell"][data-cell="ANY1"] [data-testid="bis-swap"]', { timeout: 15_000 })
+  await expectMenuOverHover(page, 'ANY1')
   await page.click('[data-testid="bis-swap-target"][data-cell="ANY2"]', { timeout: 10_000 })
   await expectSwapped(page, 'the swap menu', ['ANY1', 'ANY2'], [one, two, total])
   // Drag: ANY1 (now the old ANY2 item) onto its other target, else back onto ANY2.
