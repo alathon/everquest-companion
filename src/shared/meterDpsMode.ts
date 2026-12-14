@@ -132,5 +132,5 @@ export const DPS_ROWS_TAG: Record<DpsMode, string> = {
 
 /** The rate column headers a table prints for the mode (the paste's level-1 table). */
 export function dpsColumns(mode: DpsMode): string[] {
-  return mode === 'both' ? ['DPS', 'Active DPS'] : [DPS_MODE_TAG[mode]]
+  return mode === 'both' ? ['Fight DPS', 'Active DPS'] : [DPS_MODE_TAG[mode]]
 }
