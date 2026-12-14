@@ -81,13 +81,13 @@ import { reconcileOverlayIndependentOnce } from './storeOverlayIndependent'
 import { initUpdater } from './updater'
 import {
   createMainWindow,
-  createOverlayWindow,
   flushMainWindowState,
   getMainWindow,
   hardenSession,
   hardenWebContents,
   reconcileOverlayDisplays,
-  sendToMain
+  sendToMain,
+  setOverlayOpen
 } from './windows'
 import { watchDisplays } from './windowPlacement'
 import { OVERLAY_KINDS } from '../shared/types'
@@ -398,9 +398,13 @@ if (!gotSingleInstanceLock) {
     // created at the main window's first paint now, or after OVERLAY_RESTORE_FALLBACK_MS if it never
     // paints. A late overlay is an ordinary one: it is born with the park state's opacity, and its
     // first click-through ask re-derives the presence watcher (`onOverlayHoverStale`).
+    // THROUGH setOverlayOpen, not createOverlayWindow alone: it also pushes `onOverlayState`. The main
+    // window's one `getOverlayState` read (useOverlayOpen, the title bar's Overlay menu) is answered at its
+    // mount, before these windows exist, so without the push the menu showed restored overlays unticked and
+    // the publishers gated on useOverlayOpen never mounted (2026-12-13 app review).
     afterMainWindowDrawn(() => {
       for (const kind of OVERLAY_KINDS) {
-        if (getOverlayConfig(kind).open) createOverlayWindow(kind)
+        if (getOverlayConfig(kind).open) setOverlayOpen(kind, true)
       }
     })
 
