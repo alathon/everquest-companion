@@ -49,6 +49,7 @@ import MapIcon from '@mui/icons-material/Map'
 import type { CharacterSnap } from '@shared/types'
 import type { MapBounds, MapData, MapPackPrefs, ZoneShort } from '@shared/maps'
 import { zoneShortName } from '@shared/zones'
+import { hiddenZoneStems } from '../../../../shared/clientZones'
 import type { MobTarget } from '../mobs/mobTarget'
 import type { NavBack } from '../../appRouting'
 import { useModule } from '../../lib/useModule'
@@ -59,7 +60,7 @@ import { mapFloorBands } from './floorSlice'
 import { useMapViewport } from './useMapViewport'
 import MapToolbar from './MapToolbar'
 import { zoneLabel } from './zoneOptions'
-import { loadPackPrefs, savePackPrefs, useMapData, useMapPacks, useOfferedZones } from './useMapData'
+import { loadAllMaps, loadPackPrefs, saveAllMaps, savePackPrefs, useMapData, useMapPacks, useOfferedZones } from './useMapData'
 import { useLocMarker } from './useLocMarker'
 import MapTravelCard from './MapTravelCard'
 import MapsTabs from './MapsTabs'
@@ -398,8 +399,19 @@ function MapTab({
     savePackPrefs(p)
   }, [])
 
-  const { packs, zones, ready } = useMapPacks()
+  const { packs, zones, clientZones, ready } = useMapPacks()
   const offered = useOfferedZones(zones, zone)
+  // Only zones the game client has, until "Show all maps"; the zone on screen and the one the log
+  // says you are in always stay (owner 2026-12-13).
+  const [showAllMaps, setShowAllMaps] = useState(loadAllMaps)
+  const onShowAllMaps = useCallback((on: boolean) => {
+    setShowAllMaps(on)
+    saveAllMaps(on)
+  }, [])
+  const hiddenZones = useMemo(
+    () => new Set<ZoneShort>(hiddenZoneStems(offered, clientZones, [zone, auto])),
+    [offered, clientZones, zone, auto]
+  )
   const { data, error, loading } = useMapData(zone, prefs)
 
   // Does the chrome that describes a map hold its space? See `mapPossible` above (JOS-205).
@@ -448,6 +460,9 @@ function MapTab({
             on. Everything else in the bar is gated on `hasMap`. */}
         <ToolbarMemo
           zones={offered}
+          hiddenZones={hiddenZones}
+          showAllMaps={showAllMaps}
+          onShowAllMaps={onShowAllMaps}
           zone={zone}
           onPick={pick}
           mode={mode}

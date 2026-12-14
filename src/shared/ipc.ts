@@ -776,6 +776,8 @@ export const IPC = {
   mapsListPacks: 'maps:listPacks',
   // renderer -> main: zone stems, all packs or one. Args: (packId?). Returns ZoneShort[].
   mapsListZones: 'maps:listZones',
+  // renderer -> main: the stems among them the EQL client has a zone file for (shared/clientZones.ts); null = unknown, show all.
+  mapsListClientZones: 'maps:listClientZones',
   // renderer -> main: one zone's parsed map. Args: (zone, prefs?) where prefs picks the pack
   // PER LAYER — geometry and labels routinely come from different packs (§6.3), and the
   // outcome is reported back in MapData.sources. Returns MapGetResult.

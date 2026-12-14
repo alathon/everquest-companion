@@ -114,3 +114,22 @@ export function zoneOptions(zones: readonly ZoneShort[], zone: ZoneShort | null)
   if (zone == null || zones.includes(zone)) return [...zones]
   return [zone, ...zones]
 }
+
+/**
+ * The picker's rows with the client-only filter applied (owner 2026-12-13): stems in `hidden` (no
+ * zone file in the EQL install, see shared/clientZones.ts) are left out unless `showAll` is on or
+ * the typed text is exactly that stem, so `chardoktwo` is still one typed word away.
+ */
+export function filterPickerZones(
+  zones: readonly ZoneShort[],
+  hidden: ReadonlySet<ZoneShort>,
+  showAll: boolean,
+  query: string
+): ZoneShort[] {
+  if (showAll || hidden.size === 0) return filterZones(zones, query)
+  const typed = query.trim().toLowerCase()
+  return filterZones(
+    zones.filter((z) => !hidden.has(z) || z.toLowerCase() === typed),
+    query
+  )
+}

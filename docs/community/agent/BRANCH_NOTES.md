@@ -739,7 +739,9 @@ where one exists.
   GUESS (`floorSlice.pinBand`: a stated z takes `bandOfZ`; else the band with the most drawn segments within 25 units,
   else the nearest segment's band; `commonBand` over several spawns) and the note under the map says so. Measured on
   the owner's default pack: Runnyeye 12 bands, the goblin warlord on level 9; Misty Thicket also 12 (terrain), so an
-  outdoor zone gets dots and dimmed terrain too, because the slicer has no outdoor rule.
+  outdoor zone gets dots and dimmed terrain too, because the slicer has no outdoor rule.
+
+- **Zone picker lists only client zones (2026-12-13).** A map pack made for regular EverQuest (Brewall) adds hundreds of stems EQL lacks. The rule is read from the install, never listed: a stem is a zone when `<stem>.s3d` or `<stem>.eqg` is in the install root (`_obj`/`_chr` files have other stems; the Freeport zones ship only as `.eqg`). Sub-layers (`_1`, `_2`) are already one stem in the pack scan. Only the picker filters (`hiddenZoneStems`); the other readers of `zones` (Other zones, travel, search) still see every installed map. Kept regardless: the zone on screen and `auto` (the log zone). Null from main (no root, unreadable, no zone file at all) hides nothing. Typed text equal to a hidden stem reveals it (`filterPickerZones`).
 
 ## World map: the Maps tab's landing view (2026-12-03/04; plans/2026-12-03-quest-map.md)
 
