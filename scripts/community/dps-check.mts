@@ -23,7 +23,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { basename, join, resolve } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { buildRows, lineTs, parseLines, type Parsed } from './dpsCheckRef.mjs'
-import { fightInvariants, fightsOf, foldWithParity, loadMeter, logKeyOf, ownerKeyOf, useThisMeter, type Meter, type OurFight } from './dpsCheckOurs.mjs'
+import { fightInvariants, fightSecOf, fightsOf, foldWithParity, loadMeter, logKeyOf, ownerKeyOf, useThisMeter, type Meter, type OurFight } from './dpsCheckOurs.mjs'
 import { compareFight, groupingEffect, refFight, tagRows, type Cmp } from './dpsCheckCompare.mjs'
 import { cutPath, runLive, type LivePick } from './dpsCheckLive.mjs'
 import { writeReport } from './dpsCheckReport.mjs'
@@ -153,10 +153,12 @@ async function main(): Promise<void> {
   const live = runLive({ parity: args.parity, logLines: lines, path: cutPath(args.out, who[1], who[2]) }, livePicks(fights, parsed, args.live))
   const extra = unlisted(parsed, isPlayer, new Set(rows.map((r) => r.npc)), fights)
 
+  // Against the Fight clock (the time the Fight rows divide by, since 2026-12-13 the damage done to
+  // the mobs), not the fight's length: a row past it is a row whose Fight DPS beats its Active DPS.
   const pastSpan = fights.flatMap((f) =>
     f.seg.entities
-      .filter((e) => (e.ownSec ?? 0) > f.seg.durationSec + 1e-9)
-      .map((e): [string, string, string, number, number] => [f.id, e.name, e.kind, e.ownSec ?? 0, f.seg.durationSec])
+      .filter((e) => (e.ownSec ?? 0) > fightSecOf(f.seg) + 1e-9)
+      .map((e): [string, string, string, number, number] => [f.id, e.name, e.kind, e.ownSec ?? 0, fightSecOf(f.seg)])
   )
   const ctx = { args: { ...args, from, foldFrom }, lines: lines.length, fights, parsed, inv, cmps, grouping, live, extra, pastSpan }
   writeFileSync(join(args.out, 'results.json'), JSON.stringify({ ...ctx, fights: fights.map((f) => ({ id: f.id, name: f.name, startTs: f.startTs, endTs: f.endTs })), parsed: undefined }, null, 1))

@@ -160,6 +160,52 @@ Active "You + pet" against +Pets DPS: e62 -73% (A), e63 -53% (A), e60 -45% (A), 
 Gober's own clock), e129 +41% (B and C in the parts), e183 -40% (A), e87 -36% (B and C in the parts),
 e473 -32% (A), e461 -31% (A), e75 -31% (A).
 
+## Re-run after D: the Fight clock at the mob (2026-12-13)
+
+Owner, answering difference E ("yes like EQL Parser"): the Fight clock starts at the first attack on
+the mob, not at the first damage line of anyone. Built on branch `fight-clock-at-mob-1213`
+(`Agg::out_span`, `Encounter::fight_clock_ms`; `requirements/meter-dps-clock.md`, BRANCH_NOTES "The
+Fight divisor"). The rule: first to last attack aimed AT the fight's mobs by anyone the rows count,
+hits, misses and resists, floored at 1 s, no +1 s, no gap dropping. The end follows the same rule
+(the mob's hits on you after the last attack on it do not run the clock on), as EQLogParser's raid
+time does. The fight's length (`durationSec`) is unchanged; the zone stay's divisor is its fights'
+Fight clocks plus the loose time. A fight where nobody attacked the mob has clock 0 and headline 0.
+
+Same log cut as above (the live log copied, cut at Dec 13 02:26:43), same fights; the engine before
+(main_community e8262e71d) and after, both checked here:
+
+| Figure | Before | After |
+| --- | --- | --- |
+| E (clock edges) over 3%: Fight headline | 4 | 1 |
+| E: Fight rows | 9 | 6 |
+| E: Fight "You + pet" | 1 | 1 |
+| E: Active rows (own clocks, untouched) | 13 | 13 |
+| Fight headline within 1% after B, C, A | 422 of 437 | 431 |
+| Fight rows within 1% after B, C, A | 1,120 of 1,160 | 1,140 |
+| Fight headline raw within 1% / 3% / 10% | 49 / 212 / 411 | 46 / 215 / 412 |
+| Damage totals within 1% (every comparison) | 433, 1,151, 168, 1,151, 163 | the same |
+| Rows whose own clock is longer than the Fight clock | 2 (against the length) | 0 |
+| Invariants (rows sum, You + pet, Active = old meter, Both), live end = closed | no breach | no breach |
+
+- 13 of 437 fight headlines moved, and with them 33 Fight rows and 4 Fight "You + pet" rows; no
+  total, own clock or Active figure moved. Raw within 1% fell 3 because a shorter clock makes
+  EQLogParser's +1 s (C) weigh more; with C taken out it rose 9.
+- e396 A spectre (13 s of the spectre hitting you, 7 damage on it): 0.5 to 7.0, reference 7.0.
+- e322 Cauldronboil: 249.5 to 336.9, reference 328.6 (the clock was 35% longer than the attacks).
+- e183 Gorenaire: 2,577 to 2,823, reference 2,695 (what is left is C); e438 a tentacle tormentor 602
+  to 649, reference 633.
+- The one headline E left, e175 a Di`Zok royal guard: 2,798 to 2,448, reference 2,703. Your parried
+  swing at the next mob (judicator of Di`Zok, 22:47:11) was booked into the still-open fight 4 s after
+  its last damage line, so the clock runs 28 to 32 s, your own clock's length. The check clips the
+  reference to the fight's length, so it reads that swing as an edge. This is the "Own clock past the
+  fight" row above, now inside the Fight clock instead of past it.
+- Landed damage alone (misses left out) was measured first: E headline 3, rows 9, and 5 rows with a
+  Fight DPS above their Active DPS (e491 Hoshkar: a runed mob absorbed the opening swings for 17 s, so
+  the clock started 17 s after the attacks did). Counting misses, as EQLogParser does, is what makes
+  the clock the union of the rows' own clocks.
+- `dps-check.mts`'s "own clock longer than the fight" now compares against the Fight clock (the
+  divisor), not the fight's length.
+
 ## How to re-run
 
 ```

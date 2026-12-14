@@ -6,6 +6,7 @@ import { Paper, Stack, Typography } from '@mui/material'
 import { formatDate, formatTime } from '../../lib/formatDate'
 import { formatNum as fmt, formatRate } from '../../lib/formatRate'
 import { fmtDur } from './combatShared'
+import { headlineClockSec } from './headlineClock'
 import type { SegmentSummary } from '@shared/combat'
 
 export function ArchivedFightPane({ fight }: { fight: SegmentSummary }): React.JSX.Element {
@@ -23,7 +24,9 @@ export function ArchivedFightPane({ fight }: { fight: SegmentSummary }): React.J
         </Typography>
         <Typography variant="body2">
           {formatRate(fight.dps)}
-          {activeNote} · {fmt(fight.total)} · {fmtDur(fight.durationSec)}
+          {/* The time the rate is over (its Fight clock, the attacks on the mobs), as the Combat
+              header prints it: rate x time is the total. */}
+          {activeNote} · {fmt(fight.total)} · {fmtDur(headlineClockSec(fight.total, fight.dps, fight.durationSec))}
           {fight.enemyHealTotal > 0 ? ` · +${fmt(fight.enemyHealTotal)} enemy heal` : ''}
         </Typography>
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>

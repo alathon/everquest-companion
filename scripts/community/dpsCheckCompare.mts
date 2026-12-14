@@ -5,8 +5,10 @@
 // The split (each a factor on reference rate / our rate; their product is the whole time part):
 //   T  totals:  the reference's damage over ours for the same rows (a counting or grouping difference).
 //   E  edges:   our clock over the plain first-to-last span of the reference's facts. The Fight clock
-//               is the fight's first to last damage line of anyone (hits on you included); the Active
-//               clock is first to last swing, miss or resist of the row, at least 1 s.
+//               is the fight's first to last attack aimed at its mobs, by anyone: hits, misses and
+//               resists (since 2026-12-13; before, first to last damage line of anyone, hits on you
+//               included). The reference's facts are hits and misses, not resists. The Active clock
+//               is first to last swing, miss or resist of the row, at least 1 s.
 //   B  gaps:    EQLogParser leaves out silences over 6 s between runs (review letter B).
 //   C  +1 s:    EQLogParser counts each run as end - begin + 1 (review letter C).
 //   A  sum:     Active "You + pet" adds two rates on two clocks (review letter A); Fight never does.

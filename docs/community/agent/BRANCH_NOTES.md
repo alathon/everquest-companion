@@ -5403,7 +5403,8 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
   the proc ledger (`procledger.rs`, was in `aggregate.rs`) and the live meter's typed row door
   (`liverows.rs`, was in `views.rs`). A file at its size ceiling gets a split along a real seam.
 - **Rows do not sum to the fight's rate, on purpose.** `SegmentSummary.dps`, `SegmentView.outDps`
-  and the overlay's `all` crumb are still whole damage over the fight's length. Group and Everyone
+  and the overlay's `all` crumb are still whole damage over the fight's clock (its length until
+  2026-12-13; now the Fight clock, the attacks on its mobs, next section). Group and Everyone
   headlines are still their share of that. The You headline is over `SegmentView.selfSec` (you and
   your pets taken together, `meterScope.scopeRate`); a drilled row's headline is that row's own
   rate (`petRows.panelRate`). The Combat tab header prints the time as total / rate
@@ -5447,14 +5448,33 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
   clock) hands the same array back: pinned in `tests/meterDpsMode.test.mts` against the panel built
   without a clock. A new meter surface passes `clock` or it shows Active.
 - **The Fight divisor** is `fightClockSec`: outgoing reads it back off the headline (`outTotal /
-  outDps`), so the Fight rows sum to `SegmentView.outDps` exactly: a fight's last damage minus first
-  damage by anyone, floored at 1 s, no +1 s; a zone stay's own stay divisor (fights plus loose time).
-  Incoming uses `durationSec` (what `inDps` divides by). It grows only with damage lines of the open
-  fight, not with the wall clock between them: every line booked into it, attributed or aggregate-only
-  (a mate's pet, a stranger), through `Encounter::span_end_ts` / `span_ms()`. `enc.last_ts` (attributed
-  hits only) stays the closure and freshness clock, so an aggregate-only line lengthens a fight but
-  never holds it open (dps-check 2026-12-13, `audits/2026-12-13-dps-mode-check.md`: before, a mate's
-  pet's damage after the last attributed line counted in its row but not in the length).
+  outDps`), so the Fight rows sum to `SegmentView.outDps` exactly. For a fight that is its FIGHT
+  CLOCK, the first to the last attack aimed AT its mobs, landed or not (hit, miss, resist), by anyone
+  the rows count (owner, 2026-12-13, "yes like EQL Parser", whose raid time is hits and misses at the
+  NPCs: `Agg::out_span`, stamped in `Agg::out_row`, the door every outgoing hit, miss and resist goes
+  through and where the rows' own clocks are stamped; `Encounter::fight_clock_ms`, `lifecycle.rs
+  fight_clock_sec`), floored at 1 s, no +1 s, no 6 s gap dropping. A mob hitting the puller before
+  anyone attacks it does not start it; its hits on you after the last attack on it do not run it on.
+  LAW: it is the union of the outgoing rows' own clocks, so no row's Fight DPS beats its Active DPS
+  (dps-check "Rows whose own clock is longer than the fight": 0). Landed damage alone was tried and
+  measured first: 5 such rows (a runed mob absorbing the opening swings for 17 s, e491). A fight where
+  nobody attacked the mob has clock 0: total 0, headline 0, and the app falls back to `durationSec`
+  (no outgoing rows to rate).
+  A zone stay's divisor is its fights' Fight clocks summed (`zone_finalized_clock_ms`,
+  `ZoneSession::finalized_clock_ms`) plus the loose time (`stay_rate(fight_ms, clock_ms, active_ms,
+  loose_ms)`); its busy clock is still capped by the fights' lengths. The summary's `dps` (fight
+  picker, archived fight) is the same figure.
+- **The fight's LENGTH is a different clock and did not move**: `durationSec` = `span_ms()`, first to
+  last damage line of anyone (hits on you included), every line booked into it, attributed or
+  aggregate-only (a mate's pet, a stranger, through `Encounter::span_end_ts`). Incoming (`inDps`), the
+  busy time, the timeline, the proc view's window and the stay's `durationSec` run on it. So the Fight
+  clock can be shorter than `durationSec` (mob hits before or after the attacks on it) or longer (a
+  miss after the last damage line); the Combat header and the archived fight pane print the clock the
+  headline is over (`headlineClockSec`). `enc.last_ts` (attributed hits only) stays the closure and freshness clock, so
+  an aggregate-only line lengthens a fight but never holds it open (dps-check 2026-12-13,
+  `audits/2026-12-13-dps-mode-check.md`: before, a mate's pet's damage after the last attributed line
+  counted in its row but not in the length). Pinned in `engine/crates/fold/tests/fight_clock_at_mob.rs`
+  and `fight_span_booked.rs`.
   Pinned on real engine output: `tests/meterDpsMode.test.mts` keeps `parity --snapshots` headlines
   recorded at cuts through one fight of `tests/fixtures/e2e-combat.log` (inline, so the cargo gate
   does not see an engine input); the divisor grows with each open cut and the last open cut is the
