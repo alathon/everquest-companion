@@ -63,12 +63,15 @@ interface Loadout {
 
 function prepare(p: AimProblem): Prepared {
   const cache = new Map<string, Float64Array>()
-  const vecOf = (s: Scored): Float64Array => {
-    let v = cache.get(s.key)
-    if (v === undefined) {
+  const vecOf = (s: Scored, cell: PlanSlotId): Float64Array => {
+    // An item in Ammo gives no stats (owner, 2026-12-13); the cache is per cell for it.
+    const id = `${cell}|${s.key}`
+    let v = cache.get(id)
+    if (cell === 'AMMO') v = Float64Array.from(p.aims, () => 0)
+    else if (v === undefined) {
       // `Scored.haste` is already held to the haste cap.
       v = Float64Array.from(p.aims, (a) => (a.stat === 'HASTE' ? s.haste : aimValue(s.row, a.stat, p.model)))
-      cache.set(s.key, v)
+      cache.set(id, v)
     }
     return v
   }
@@ -79,7 +82,7 @@ function prepare(p: AimProblem): Prepared {
     isRange: cell === 'RANGE',
     ...(cell === 'AMMO' && p.arrow !== undefined ? { arrowKey: p.arrow.key } : {})
   }))
-  return { ...p, vecs: p.lists.map((list) => list.map(vecOf)), cells, pools: p.lists.map(() => new Set([-1])), haste: p.aims.findIndex((a) => a.stat === 'HASTE') }
+  return { ...p, vecs: p.lists.map((list, i) => list.map((s) => vecOf(s, p.order[i]))), cells, pools: p.lists.map(() => new Set([-1])), haste: p.aims.findIndex((a) => a.stat === 'HASTE') }
 }
 
 /** What the cells outside `skip` give: the gear per aim (haste the best one) and the damage-first points. */

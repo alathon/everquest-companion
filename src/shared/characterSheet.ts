@@ -483,6 +483,8 @@ export interface WornItemBlock {
   block?: ItemStatBlock | undefined
   /** its +11 Amplification slot holds an exaltation (`SheetItem.amplification` a name): it reads amplified */
   amplified?: boolean
+  /** worn in the Ammo slot: it gives no stats there (owner, 2026-12-13), so the sum leaves it out */
+  ammo?: boolean
 }
 
 /**
@@ -509,6 +511,7 @@ export function sumGear(worn: readonly WornItemBlock[]): GearTotals {
   let unknown = 0
 
   for (const item of worn) {
+    if (item.ammo === true) continue
     const block = wornBlock(item)
     if (!block) {
       unknown += 1

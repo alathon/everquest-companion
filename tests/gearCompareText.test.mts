@@ -96,6 +96,17 @@ test('a ring against two worn rings: one table per finger, each against its own 
   assert.equal(wornName(choices[0].places[0].worn!), 'Ring of the Ancients +3', 'the worn copy keeps its real tier in its name')
 })
 
+test('an item against the Ammo slot compares its DMG only; in Range its stats count (owner, 2026-12-13: all ammo slot items give no stats)', () => {
+  const fangs = gear('Shissar Fangs', ['RANGE', 'AMMO'], { DMG: 6, STR: 9, HP: 40 })
+  const old = gear('Old Arrow', ['AMMO'], { DMG: 4, STR: 3 })
+  const data = inputs([host(old, 'AMMO'), host(RING_A, 'RANGE')])
+  data.byKey = new Map([...data.byKey, [old.key, old], [fangs.key, fangs]])
+  const [range, ammo] = compareChoices(fangs, data)
+  assert.equal(range.places[0].label, 'RANGE')
+  assert.ok(table(range.rows).some((r) => r.startsWith('STR ')) && table(range.rows).some((r) => r.startsWith('HP ')), 'Range reads the stats')
+  assert.deepEqual(table(ammo.rows).map((r) => r.split(' ')[0]), ['DMG'], 'Ammo reads the arrow damage only')
+})
+
 test('the ring you already wear: no table, the hover says so; a worn item the data lacks: no table either', () => {
   const [same, other] = compareChoices(RING_A, inputs([host(RING_A, 'FINGER'), host(RING_B, 'FINGER2')]))
   assert.equal(same.same, true)

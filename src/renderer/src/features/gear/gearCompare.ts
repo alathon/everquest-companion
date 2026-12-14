@@ -335,12 +335,19 @@ export function compareChoices(row: GearRow, data: CompareInputs): CompareChoice
   return cells.map((c) => choiceOf(row, [place(c)], false))
 }
 
+/** What an item in the Ammo slot still counts: its DMG, which a bow in Range fires with (`bisArrows.ts`). */
+function ammoStats(stats: GearRow['stats']): GearRow['stats'] {
+  return stats.DMG === undefined ? {} : { DMG: stats.DMG }
+}
+
 /** `offHand`: the board's, for a two-hander's Both hands row. */
 function choiceOf(row: GearRow, places: WornPlace[], twoHand: boolean, offHand?: OffHand): CompareChoice {
   const unknown = places.some((p) => p.worn !== undefined && p.worn.row === undefined)
   const same = !twoHand && places[0]?.host?.key === row.key
   if (unknown || same) return { places, same, unknown, twoHand, rows: [] }
   const stats = places.map((p) => p.worn?.row?.stats)
+  // In Ammo an item gives no stats (owner, 2026-12-13): the table reads an arrow's DMG only, which feeds the bow.
+  if (!twoHand && places[0]?.cell === 'AMMO') return { places, same, unknown, twoHand, rows: gearCompareRows(ammoStats(row.stats), stats[0] === undefined ? undefined : ammoStats(stats[0])) }
   if (!twoHand) return { places, same, unknown, twoHand, rows: gearCompareRows(row.stats, stats[0]) }
   const rows = gearCompareRows(row.stats, bothHands(stats[0], stats[1]))
   // The Both hands row right under Ratio (or last when neither states one).

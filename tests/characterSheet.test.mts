@@ -208,6 +208,17 @@ test('percentages are STATED side by side, never added', () => {
   assert.deepEqual(totals.unsummed, [{ label: 'Haste', values: ['+36%', '+21%'] }])
 })
 
+test('an item worn in the Ammo slot gives no stats; the same item elsewhere does (owner, 2026-12-13)', () => {
+  const item = { block: block({ ac: 5, stats: [{ key: 'STR', value: '+7' }] }) }
+  const inAmmo = sumGear([{ ...item, ammo: true }])
+  assert.equal(inAmmo.ac, 0)
+  assert.deepEqual(inAmmo.stats, [])
+  assert.equal(inAmmo.counted, 0)
+  const elsewhere = sumGear([item])
+  assert.equal(elsewhere.ac, 5)
+  assert.deepEqual(elsewhere.stats, [{ label: 'Strength', total: 7, from: 1 }])
+})
+
 test('integers sum, saves stay split out, and END folds onto ENDURANCE', () => {
   const totals = sumGear([
     worn0({ ac: 21, stats: [{ key: 'STR', value: '+20' }, { key: 'END', value: '10' }], saves: [{ key: 'SV FIRE', value: '+10' }] }),
