@@ -217,12 +217,12 @@ Wiki edits for the owner (found tonight):
   BST), its quest review (8 moved overrides; the Magician Epic owner override kept again), and the
   pack-import fix (a page newer than the pack keeps the fields its text still states).
 - Question 1 above is answered by building: the release gate is `scripts/community/release-gate.sh`
-  (all lanes at once, about 10 minutes, stamped by tree, `--rerun` after a fix); the merge hook
-  (`install-hooks.sh`) runs eslint and the engine factoring test on every merge into the trunk
-  (D); the delta stops before its gate when quest overrides moved; census reds that only move with
-  the wiki are rewritten as invariants (DATA_REFRESH.md). B (a mid-day gate) is now one background
-  command. A (each merge runs its screen's e2e specs) is not built; question 2 (the e2e audit) is
-  still open.
+  (all lanes at once, about 10 minutes, stamped by tree, `--rerun` after a fix); the delta stops
+  before its gate when quest overrides moved; census reds that only move with the wiki are
+  rewritten as invariants (DATA_REFRESH.md). B (a mid-day gate) is now one background command.
+  A and D are declined (owner, 2026-12-14: "we do not want to move problems up to the merge time,
+  we merge all the time"): the merge hook built that morning was removed. Question 2 (the e2e
+  audit) is still open.
 - New owner questions:
   1. The wiki now lists 677 items without Beastlord and Berserker (it was "ALL except ..."). If
      those classes can wear them in game, the wiki edit is wrong; the app mirrors the wiki.
