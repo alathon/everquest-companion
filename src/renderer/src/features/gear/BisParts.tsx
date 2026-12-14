@@ -4,10 +4,11 @@
 // the tags, the next-best rows, and the hover's lines and compare table. What an item is worth and what
 // the words say is each sheet's own.
 
-import { useEffect, useMemo, useState, type JSX, type MouseEvent, type ReactNode } from 'react'
-import { Box, Chip, IconButton, Link, Stack, Tooltip, Typography } from '@mui/material'
+import { useEffect, useMemo, useState, type DOMAttributes, type DragEvent, type JSX, type MouseEvent, type ReactNode } from 'react'
+import { Box, Chip, IconButton, Link, Menu, MenuItem, Stack, Tooltip, Typography } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import CheckIcon from '@mui/icons-material/Check'
+import SwapHorizIcon from '@mui/icons-material/SwapHoriz'
 import { goodBadTint } from '@shared/goodBad'
 import { actionSentence, type OwnedNote } from '@shared/owned'
 import type { GearRow } from '@shared/planner/gear'
@@ -152,6 +153,116 @@ function cardBorder(open: boolean, differs: boolean): { border: number; borderCo
   return { border: differs ? 2 : 1, borderColor: open ? 'primary.main' : differs ? 'warning.main' : 'divider', p: differs ? '7px' : 1, bgcolor: differs ? 'rgba(255, 167, 38, 0.13)' : 'background.paper' }
 }
 
+/**
+ * A CARD THAT TRADES ITS ITEM WITH ANOTHER CARD'S (owner, 2026-12-13, the Best in slot sheet's Any slots): dragged onto
+ * a card that may take it, with the browser's own drag and drop as the tier board's chips. Only a card the dragged one
+ * may swap with takes the drop; any other gives no drop cursor. The header's swap button (`SwapMenu`) does the same
+ * from a click or the keyboard, so nothing is drag-only.
+ */
+export interface CardMove {
+  /** the card has somewhere to go: it can be dragged */
+  draggable: boolean
+  onDragStart: () => void
+  onDragEnd: () => void
+  /** a card is being dragged and may be dropped here */
+  droppable: boolean
+  onDrop: () => void
+  /** the header's swap button */
+  menu?: ReactNode
+}
+
+const MOVE_TYPE = 'text/plain'
+
+/** The drag and drop handlers for a card; none without `move`. */
+function moveHandlers(cell: string, move: CardMove | undefined, setOver: (on: boolean) => void): DOMAttributes<HTMLDivElement> & { draggable?: boolean } {
+  if (move === undefined) return {}
+  const drop = move.droppable
+    ? {
+        onDragOver: (e: DragEvent) => {
+          e.preventDefault()
+          e.dataTransfer.dropEffect = 'move'
+          setOver(true)
+        },
+        onDragLeave: () => setOver(false),
+        onDrop: (e: DragEvent) => {
+          e.preventDefault()
+          setOver(false)
+          move.onDrop()
+        }
+      }
+    : {}
+  const drag = move.draggable
+    ? {
+        draggable: true,
+        onDragStart: (e: DragEvent) => {
+          e.dataTransfer.setData(MOVE_TYPE, cell)
+          e.dataTransfer.effectAllowed = 'move'
+          move.onDragStart()
+        },
+        onDragEnd: () => move.onDragEnd()
+      }
+    : {}
+  return { ...drag, ...drop }
+}
+
+/** A drop target is outlined while a card is dragged, the one under the pointer brighter. */
+function dropOutline(move: CardMove | undefined, over: boolean): { outline?: string; outlineColor?: string; outlineOffset?: number } {
+  if (move?.droppable !== true) return {}
+  return { outline: '2px dashed', outlineColor: over ? 'primary.light' : 'primary.main', outlineOffset: 2 }
+}
+
+/** One cell a card can trade with: its label and the item it holds. */
+export interface SwapTarget {
+  cell: string
+  label: string
+  item: string
+}
+
+/** The card's swap button and its menu of the cells it can trade with (`CardMove`); nothing when there are none. */
+export function SwapMenu({ targets, onPick }: { targets: readonly SwapTarget[]; onPick: (cell: string) => void }): JSX.Element | null {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  if (targets.length === 0) return null
+  return (
+    <>
+      <Tooltip title="Swap with another slot">
+        <IconButton
+          size="small"
+          aria-label="Swap with another slot"
+          aria-haspopup="menu"
+          data-testid="bis-swap"
+          onClick={(e: MouseEvent<HTMLElement>) => {
+            e.stopPropagation()
+            setAnchor(e.currentTarget)
+          }}
+          sx={{ p: 0.25, color: 'text.secondary' }}
+        >
+          <SwapHorizIcon sx={{ fontSize: 16 }} />
+        </IconButton>
+      </Tooltip>
+      {/* React passes a portal's clicks up to the card, which would open its next five: stopped here. */}
+      <Menu open={anchor !== null} anchorEl={anchor} onClose={() => setAnchor(null)} onClick={(e: MouseEvent) => e.stopPropagation()} data-testid="bis-swap-menu">
+        {targets.map((t) => (
+          <MenuItem
+            key={t.cell}
+            dense
+            data-testid="bis-swap-target"
+            data-cell={t.cell}
+            onClick={() => {
+              setAnchor(null)
+              onPick(t.cell)
+            }}
+          >
+            <Typography variant="body2">
+              {`Swap with ${t.label}: `}
+              <Box component="span" sx={{ fontWeight: 600 }}>{t.item}</Box>
+            </Typography>
+          </MenuItem>
+        ))}
+      </Menu>
+    </>
+  )
+}
+
 export interface SheetCardProps {
   /** the cell's id, for the specs */
   cell: string
@@ -167,13 +278,16 @@ export interface SheetCardProps {
   compare: JSX.Element
   /** the next five, drawn while the card is open */
   next: (onInner: (on: boolean) => void) => JSX.Element
+  /** trading its item with another card's (`CardMove`); absent on a sheet that does not rearrange */
+  move?: CardMove
   children: ReactNode
 }
 
 /** One card: its label and score, the item, the hover, and the next five on a click. */
-export function SheetCard({ cell, label, score, differs, worn, open, onToggle, compare, next, children }: SheetCardProps): JSX.Element {
+export function SheetCard({ cell, label, score, differs, worn, open, onToggle, compare, next, move, children }: SheetCardProps): JSX.Element {
   const [tip, setTip] = useState(false)
   const [inner, setInner] = useState(false)
+  const [over, setOver] = useState(false)
   // A list closed under the pointer never sends its mouse-leave; the card's hover must come back.
   useEffect(() => {
     if (!open) setInner(false)
@@ -185,9 +299,12 @@ export function SheetCard({ cell, label, score, differs, worn, open, onToggle, c
         data-cell={cell}
         data-differs={differs ? 'true' : undefined}
         data-worn={worn ? 'true' : undefined}
+        data-drop={move?.droppable === true ? 'true' : undefined}
         onClick={onToggle}
+        {...moveHandlers(cell, move, setOver)}
         sx={{
           ...cardBorder(open, differs),
+          ...dropOutline(move, over),
           borderRadius: 1,
           display: 'flex',
           flexDirection: 'column',
@@ -196,9 +313,12 @@ export function SheetCard({ cell, label, score, differs, worn, open, onToggle, c
           cursor: 'pointer'
         }}
       >
-        <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
+        <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
           <Typography variant="overline" sx={{ color: 'text.secondary', lineHeight: 1.4 }}>{label}</Typography>
-          {score !== undefined && <Typography variant="caption" sx={{ color: 'primary.main', fontVariantNumeric: 'tabular-nums' }}>{score.toFixed(1)}</Typography>}
+          <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
+            {move?.menu}
+            {score !== undefined && <Typography variant="caption" sx={{ color: 'primary.main', fontVariantNumeric: 'tabular-nums' }}>{score.toFixed(1)}</Typography>}
+          </Stack>
         </Stack>
         {children}
         {/* the open part: what lib/AlignedGrid.tsx lets hang below the card's row (GRID_EXTRA) */}

@@ -118,6 +118,11 @@ export interface BisSheet {
   filled: number
   /** how the loadout does on each target it aimed for, best lane first; absent on a sheet by tier */
   aim?: AimReading[]
+  /**
+   * the player's own arrangement is in force (`readBisSheet`'s `placed`): `delta` is what it changed in `total`,
+   * 0 unless a weapon moved between a hand (or Range) and an Any slot, where its ratio counts differently
+   */
+  arranged?: { delta: number }
 }
 
 /** The items the sheet wears. */
@@ -136,8 +141,8 @@ export function usableBy(row: Pick<GearRow, 'classes' | 'deities'>, classes: rea
   return unusableReasons({ classes: row.classes, deities: row.deities }, { classes, deity, level: null }).length === 0
 }
 
-/** Does this row go in this cell at all? */
-function fitsCell(row: GearRow, cell: PlanSlotId): boolean {
+/** Does this row go in this cell at all? (An Any cell takes anything; a two-hander never goes in Secondary.) */
+export function fitsCell(row: Pick<GearRow, 'slots' | 'skill'>, cell: PlanSlotId): boolean {
   if (isAnyCell(cell)) return true
   const slot = equipSlotOf(cell)
   if (slot === null || !row.slots.includes(slot)) return false
@@ -483,7 +488,7 @@ export function alignPairsToWorn(sheet: BisSheet, wornRow: (cell: PlanSlotId) =>
 }
 
 /** The scored lists every choice is made from, the arrows AMMO holds for a bow, and the haste one item must keep. */
-interface Candidates {
+export interface Candidates {
   order: PlanSlotId[]
   lists: Scored[][]
   arrows: Scored[]
@@ -542,7 +547,7 @@ function uncapped(opts: BisOptions): CapRules {
 }
 
 /** The chosen loadout, by tier or for the targets, with what reading it back needs. */
-interface Chosen {
+export interface Chosen {
   choice: number[]
   /** what the loadout is worth, the damage-first weight left out */
   worth: number
@@ -583,35 +588,136 @@ function pickIndex(at: number, { ammoWithoutBow, arrows, list }: { ammoWithoutBo
   return arrows !== undefined && at >= 0 ? arrows.indexOf(list[at]) : at
 }
 
+/** The loadout chosen and what it was chosen from: the expensive part, read back by `readBisSheet` as often as the player rearranges it. */
+export interface BisPlan {
+  opts: BisOptions
+  candidates: Candidates
+  chosen: Chosen
+}
+
+/** Scores every admitted row once per cell and chooses the loadout (`choose`). */
+export function planBisSheet(opts: BisOptions): BisPlan {
+  const candidates = candidatesOf(opts)
+  return { opts, candidates, chosen: choose(opts, candidates) }
+}
+
 /**
  * THE SHEET. Scores every admitted row once per cell, chooses the loadout (`choose`), and reads
  * the answer in `PLAN_SLOTS` order. With a bow in RANGE, AMMO is read off the arrows, best damage first.
  */
 export function buildBisSheet(opts: BisOptions): BisSheet {
-  const candidates = candidatesOf(opts)
-  const { order, lists, arrows } = candidates
-  const [ammo, range] = [order.indexOf('AMMO'), order.indexOf('RANGE')]
-  const { choice, worth, surplus, rules, aimed } = choose(opts, candidates)
-  const bowUp = choice[range] >= 0 && lists[range][choice[range]].bow === true
-  const byCell = new Map<PlanSlotId, BisCell>()
-  const totals: Partial<Record<TierChip, number>> = {}
-  const other = othersHaste(order.map((_, i) => (choice[i] >= 0 ? lists[i][choice[i]] : undefined)))
-  const planned = order.map((_, i) => (choice[i] >= 0 ? lists[i][choice[i]] : undefined))
-  const taken = takenElsewhere(order, planned, opts)
-  const rests = rules === undefined ? undefined : restOfEach(planned, rules)
-  order.forEach((cell, i) => {
-    const onArrows = bowUp && i === ammo && arrows.length > 0
-    const index = pickIndex(choice[i], { ammoWithoutBow: i === ammo && !bowUp, arrows: onArrows ? arrows : undefined, list: lists[i] })
-    const read = readCell(cell, onArrows ? arrows : lists[i], index, { otherHaste: other[i], opts, ordered: onArrows, taken: taken[i], rest: rests?.[i], aim: aimed?.rests[i], surplus: surplus?.[i] })
-    if (onArrows && read.pick !== undefined) read.arrowForBow = true
-    if (read.pick !== undefined) addTotals(totals, read.pick.row, opts, cell)
-    byCell.set(cell, read)
-  })
+  return readBisSheet(planBisSheet(opts))
+}
+
+/**
+ * THE PLAYER'S OWN ARRANGEMENT (owner, 2026-12-13: *"items that are recommended for either Any slot can be swapped with
+ * the recommendations for the other Any slot or for the slot(s) that the item would normally be equipped ... they
+ * should be able to be rearranged between those slots in any combination"*): the item key each listed cell holds, or
+ * null for one left empty. It may only move the chosen picks between the cells it lists (`rearrange`), never Ammo.
+ */
+export type BisPlacement = Partial<Record<PlanSlotId, string | null>>
+
+/** A placement read onto the chosen loadout: the indices, where each cell's item came from, and what that did to the total. */
+interface Rearranged {
+  choice: number[]
+  /** per cell, the cell whose chosen item it now holds (itself when nothing moved) */
+  from: number[]
+  delta: number
+}
+
+const EMPTY_CELL = ''
+
+/** A cell's item as the loadout's total counts it: its stats there, the damage-first weight left out (`choose`). */
+const worthIn = (list: readonly Scored[], index: number): number => (index < 0 ? 0 : list[index].base - list[index].prio * DAMAGE_FIRST)
+
+/**
+ * THE TWO-HANDER RULE UNDER A REARRANGEMENT: Primary keeps a two-hander, or keeps a one-hander. Bringing one in would
+ * have to empty Secondary and taking one out would leave Secondary open with nothing chosen for it; both change the
+ * loadout, not only where its items sit.
+ */
+function handsKept(order: readonly PlanSlotId[], lists: readonly Scored[][], before: readonly number[], after: readonly number[]): boolean {
+  const p = order.indexOf('PRIMARY')
+  const twoHand = (c: readonly number[]): boolean => c[p] >= 0 && lists[p][c[p]].twoHand
+  return twoHand(before) === twoHand(after)
+}
+
+/** A bow the player moved into Range gets the arrow Ammo holds for a bow, when a copy is free (it scores nothing: `cellScore`). */
+function arrowForMovedBow({ order, lists, arrows }: Candidates, out: number[]): void {
+  const [range, ammo] = [order.indexOf('RANGE'), order.indexOf('AMMO')]
+  const arrow = arrows.at(0)
+  if (arrow === undefined || out[ammo] >= 0 || out[range] < 0 || lists[range][out[range]].bow !== true) return
+  if (out.filter((j, i) => j >= 0 && lists[i][j].key === arrow.key).length < arrow.copies) out[ammo] = lists[ammo].indexOf(arrow)
+}
+
+/**
+ * The chosen loadout with the player's placement, or undefined when the placement is not a rearrangement of it (an
+ * item it does not hold there, one that does not fit its new cell, Ammo, the two-hander rule): the sheet then reads
+ * as chosen. The total changes only where an item's points depend on its cell: a weapon's ratio counts in the hands and
+ * Range, never in an Any slot (`tierWeights.ratioCounts`). Aiming for targets nothing depends on the cell.
+ */
+function rearrange(c: Candidates, chosen: Chosen, placed: BisPlacement): Rearranged | undefined {
+  const { order, lists } = c
+  const choice = chosen.choice
+  const at = (Object.keys(placed) as PlanSlotId[]).map((cell) => order.indexOf(cell))
+  if (at.some((i) => i < 0 || order[i] === 'AMMO')) return undefined
+  const keyAt = (i: number): string => (choice[i] >= 0 ? lists[i][choice[i]].key : EMPTY_CELL)
+  const free = [...at]
+  const out = [...choice]
+  const from = order.map((_, i) => i)
+  for (const i of at) {
+    const want = placed[order[i]] ?? EMPTY_CELL
+    const k = free.findIndex((j) => keyAt(j) === want)
+    out[i] = want === EMPTY_CELL ? -1 : lists[i].findIndex((s) => s.key === want)
+    if (k < 0 || (want !== EMPTY_CELL && out[i] < 0)) return undefined
+    from[i] = free.splice(k, 1)[0]
+  }
+  if (!handsKept(order, lists, choice, out)) return undefined
+  arrowForMovedBow(c, out)
+  const delta = chosen.aimed !== undefined ? 0 : at.reduce((sum, i) => sum + worthIn(lists[i], out[i]) - worthIn(lists[i], choice[i]), 0)
+  return { choice: out, from, delta }
+}
+
+/**
+ * The sheet read off a plan: as chosen, or with the player's `placed` arrangement (`BisPlacement`), every cell then
+ * read again around the items it holds (the other cells' haste and caps, the runners-up, the kept haste item, Ammo's
+ * arrow for a bow), so the cards, the hover and the totals follow it. `arranged` says it took.
+ */
+export function readBisSheet(plan: BisPlan, placed?: BisPlacement): BisSheet {
+  const { opts, candidates, chosen } = plan
+  const moved = placed === undefined ? undefined : rearrange(candidates, chosen, placed)
+  const { byCell, totals } = readCells(plan, moved)
   if (totals.HASTE !== undefined) totals.HASTE = underCap(totals.HASTE, itemHasteCap(opts))
   markKeptForHaste(byCell, candidates.hasteFloor, opts)
   const secondary = byCell.get('SECONDARY')
   if (secondary !== undefined && gearHandedness(byCell.get('PRIMARY')?.pick?.row.skill) === '2h') secondary.closedByTwoHander = true
   const cellsOut = PLAN_SLOTS.map((cell) => byCell.get(cell) ?? { cell, runnersUp: [], otherHaste: 0 })
-  const aim = aimed === undefined ? {} : { aim: aimReadings(aimed.aims, aimed.gear) }
-  return { cells: cellsOut, total: round3(worth), totals, filled: cellsOut.filter((c) => c.pick !== undefined).length, ...aim }
+  const aim = chosen.aimed === undefined ? {} : { aim: aimReadings(chosen.aimed.aims, chosen.aimed.gear) }
+  const arranged = moved === undefined ? {} : { arranged: { delta: round3(moved.delta) } }
+  return { cells: cellsOut, total: round3(chosen.worth + (moved?.delta ?? 0)), totals, filled: cellsOut.filter((c) => c.pick !== undefined).length, ...aim, ...arranged }
+}
+
+/** Every cell read back around the items the loadout (or the player's rearrangement of it) puts in the others, and the totals they add up to. */
+function readCells({ opts, candidates, chosen }: BisPlan, moved: Rearranged | undefined): { byCell: Map<PlanSlotId, BisCell>; totals: Partial<Record<TierChip, number>> } {
+  const { order, lists, arrows } = candidates
+  const [ammo, range] = [order.indexOf('AMMO'), order.indexOf('RANGE')]
+  const choice = moved?.choice ?? chosen.choice
+  const { surplus, rules, aimed } = chosen
+  const bowUp = choice[range] >= 0 && lists[range][choice[range]].bow === true
+  const byCell = new Map<PlanSlotId, BisCell>()
+  const totals: Partial<Record<TierChip, number>> = {}
+  const planned = order.map((_, i) => (choice[i] >= 0 ? lists[i][choice[i]] : undefined))
+  const other = othersHaste(planned)
+  const taken = takenElsewhere(order, planned, opts)
+  const rests = rules === undefined ? undefined : restOfEach(planned, rules)
+  order.forEach((cell, i) => {
+    const onArrows = bowUp && i === ammo && arrows.length > 0
+    const index = pickIndex(choice[i], { ammoWithoutBow: i === ammo && !bowUp, arrows: onArrows ? arrows : undefined, list: lists[i] })
+    // What the other cells give towards the targets moves with the item: the rest of the cell it was chosen for.
+    const aim = aimed?.rests[moved === undefined ? i : moved.from[i]]
+    const read = readCell(cell, onArrows ? arrows : lists[i], index, { otherHaste: other[i], opts, ordered: onArrows, taken: taken[i], rest: rests?.[i], aim, surplus: surplus?.[i] })
+    if (onArrows && read.pick !== undefined) read.arrowForBow = true
+    if (read.pick !== undefined) addTotals(totals, read.pick.row, opts, cell)
+    byCell.set(cell, read)
+  })
+  return { byCell, totals }
 }

@@ -24,6 +24,10 @@
  *      ticked the label and a slot's hover say amplified, and it is still ticked after a relaunch;
  *  11. no word on the sheet breaks across lines, with the RANGE card's Next best list open, at the window's width
  *      and at the narrowest card (owner, 2026-12-12).
+ *  13. the picks rearrange (owner, 2026-12-13: the Any slots' picks swap with each other and with their own slots): a
+ *      card's swap button lists only the cells it can trade with and swaps the two items; a card dragged onto another
+ *      outlines only the cards it may go to and swaps on the drop; the board total stays (or the line says why not);
+ *      the arrangement survives Hit my targets and back and a relaunch, and Reset arrangement puts the sheet's own back.
  *  12. the cards stand in aligned rows (owner, 2026-12-13): at 1000, 1280, 1600 and 2228 px, closed, every row's card
  *      tops are level and its cards equally tall; with HEAD open only the cards under it in its column move, by the
  *      same px, and no other card grows; closing it gives the grid back. At 1280, 1600 and 2228 px every card opened
@@ -45,6 +49,7 @@ import { mainWindow, makeUserData, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture } from './logFixture.mjs'
 import { expectNoBrokenWords } from './layoutGuards.mjs'
 import { cardBoxes, expectAlignedCards, type CardBox, expectNamesOnOneLine, expectNoForcedSidewaysScroll, expectNoSidewaysScroll } from './pageGuards.mjs'
+import { stepSwap, stepSwapKept, type Swapped } from './bisSwapSteps.mjs'
 
 const NAV = '[data-testid="nav-gear"]'
 const TAB = '[data-testid="tab-bis"]'
@@ -502,6 +507,7 @@ async function main(): Promise<void> {
   try {
     let excluded = ''
     let aimed = ''
+    let swapped: Swapped = { chose: [], arranged: [] }
     const first = async (page: Page): Promise<void> => {
       await pinTrio(page)
       await stepFirstRun(page)
@@ -510,6 +516,7 @@ async function main(): Promise<void> {
       await stepPacked(page)
       await stepLooted(page, (...lines) => log.append(...lines))
       excluded = await stepExclude(page)
+      swapped = await stepSwap(page, shoot)
       aimed = await stepAims(page)
       await stepAmplified(page)
     }
@@ -517,6 +524,7 @@ async function main(): Promise<void> {
       check('after a relaunch the tab opens with the exclusion', await openTab(page))
       await stepAmplifiedKept(page)
       await stepAimsKept(page, aimed)
+      await stepSwapKept(page, swapped)
       await stepPutBack(page, excluded)
       await stepRelaunch(page)
     }

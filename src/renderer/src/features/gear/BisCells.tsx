@@ -7,7 +7,7 @@
 // the item window carry them); the card gained the item icon, a "+" that adds to the wish list, and
 // an amber border when the slot's best is not what is worn; a worn runner-up is highlighted.
 
-import { useMemo, type JSX } from 'react'
+import { useMemo, useState, type JSX } from 'react'
 import { Typography } from '@mui/material'
 import type { ClassAbbr } from '@shared/classCombo'
 import type { BisCell, BisSheet } from '@shared/planner/bisSheet'
@@ -19,7 +19,8 @@ import { REVAMP_ERA_TAGS, weaponKindOf, type TierModel } from '@shared/planner/t
 import type { PlanSlotId } from '@shared/planner/types'
 import { ownedNote } from '@shared/owned'
 import BisCompare, { type WornCell } from './BisCompare'
-import { CardTags, ItemLine, NextBestList, NextBestRow, ownedTag, SheetCard, SheetGrid, useSheetCardMin, type CardTag, type ItemDoors } from './BisParts'
+import { CardTags, ItemLine, NextBestList, NextBestRow, ownedTag, SheetCard, SheetGrid, SwapMenu, useSheetCardMin, type CardMove, type CardTag, type ItemDoors } from './BisParts'
+import { swapTargets } from '@shared/planner/bisArrange'
 import { arrowText, cellLabel, hasteNote, skillModNote, termText, weaponSkillText } from './bisText'
 import { weaponSkillGap } from '@shared/planner/meleeModel'
 import { isAnyCell } from '@shared/planner/types'
@@ -45,6 +46,8 @@ export interface BisCellsProps extends ItemDoors {
   level?: number
   /** with Obtainable on: why a kept item was not judged by level, a recipe makes it or nothing states one (`planner/bisObtainable`) */
   obtainNote?: (row: GearRow) => ObtainNote | null
+  /** the player swaps the picks in two cells (`planner/bisArrange.ts`); absent, the cards do not move */
+  onSwap?: (a: PlanSlotId, b: PlanSlotId) => void
 }
 
 /** Aiming for targets, the rest of the loadout already reaches them: the item is here by the tier board. */
@@ -184,7 +187,7 @@ function CardBody({ cell, props, pickWorn }: { cell: BisCell; props: BisCellsPro
   )
 }
 
-function Card({ cell, props, open, onToggle }: { cell: BisCell; props: BisCellsProps; open: boolean; onToggle: () => void }): JSX.Element {
+function Card({ cell, props, open, onToggle, move }: { cell: BisCell; props: BisCellsProps; open: boolean; onToggle: () => void; move?: CardMove }): JSX.Element {
   const pick = cell.pick
   const worn = props.worn.get(cell.cell)
   const pickWorn = pick !== undefined && isWorn(pick.row, worn)
@@ -199,14 +202,41 @@ function Card({ cell, props, open, onToggle }: { cell: BisCell; props: BisCellsP
       onToggle={onToggle}
       compare={<BisCompare cell={cell} worn={worn} model={props.model} setup={props.setup} classes={props.classes} plus={props.plus} amplified={props.amplified} hasteRoom={props.hasteRoom} level={props.level} />}
       next={(onInner) => <NextBest cell={cell} worn={worn} props={props} onInner={onInner} />}
+      move={move}
     >
       <CardBody cell={cell} props={props} pickWorn={pickWorn} />
     </SheetCard>
   )
 }
 
+/**
+ * THE CARDS' MOVES (owner, 2026-12-13): which cells each card's pick can trade with (`bisArrange.swapTargets`), the one
+ * being dragged, and each card's `CardMove`: dragged onto a card it can trade with, or picked from its swap button.
+ */
+function useMoves(sheet: BisSheet, onSwap: BisCellsProps['onSwap']): (cell: BisCell) => CardMove | undefined {
+  const [dragging, setDragging] = useState<PlanSlotId | null>(null)
+  const targets = useMemo(() => new Map(sheet.cells.map((c) => [c.cell, swapTargets(sheet, c.cell)])), [sheet])
+  if (onSwap === undefined) return () => undefined
+  return (cell) => {
+    const mine = targets.get(cell.cell) ?? []
+    const menu = mine.map((t) => ({ cell: t, label: cellLabel(t), item: sheet.cells.find((c) => c.cell === t)?.pick?.row.name ?? '' }))
+    return {
+      draggable: mine.length > 0,
+      onDragStart: () => setDragging(cell.cell),
+      onDragEnd: () => setDragging(null),
+      droppable: dragging !== null && (targets.get(dragging) ?? []).includes(cell.cell),
+      onDrop: () => {
+        if (dragging !== null) onSwap(dragging, cell.cell)
+        setDragging(null)
+      },
+      menu: <SwapMenu targets={menu} onPick={(t) => onSwap(cell.cell, t as PlanSlotId)} />
+    }
+  }
+}
+
 export default function BisCells(props: BisCellsProps): JSX.Element {
   const { sheet, worn } = props
+  const moveOf = useMoves(sheet, props.onSwap)
   // What each card draws on a line of its own, for the cards' least width (BisParts.tsx `useSheetCardMin`).
   const lines = useMemo(
     () =>
@@ -217,5 +247,5 @@ export default function BisCells(props: BisCellsProps): JSX.Element {
     [sheet.cells, worn]
   )
   const min = useSheetCardMin(lines)
-  return <SheetGrid min={min} cards={props.sheet.cells} keyOf={(c) => c.cell} card={(cell, open, onToggle) => <Card key={cell.cell} cell={cell} props={props} open={open} onToggle={onToggle} />} />
+  return <SheetGrid min={min} cards={props.sheet.cells} keyOf={(c) => c.cell} card={(cell, open, onToggle) => <Card key={cell.cell} cell={cell} props={props} open={open} onToggle={onToggle} move={moveOf(cell)} />} />
 }
