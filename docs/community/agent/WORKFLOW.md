@@ -201,7 +201,9 @@ disagree, RULES.md wins; fix this file.
     `tests/rustFactoring.test.mts`; red stops the merge. About 30 to 70 s cold for a code merge,
     nothing for a docs merge. It exists because on 2026-12-14 the release gate found 5 lint errors
     and an engine file over its ceiling that the day's merges had brought in (an hour of the
-    release). `git merge --no-verify` skips it only on the owner's word. Check it is installed
+    release). A merge that stops on a conflict is concluded by `git commit`; the `pre-commit` hook
+    runs the same checks then (only while `MERGE_HEAD` exists). `git merge --no-verify` skips it
+    only on the owner's word. Check it is installed
     (`ls "$(git rev-parse --git-common-dir)/hooks/pre-merge-commit"`) in a fresh clone.
   - No `known-reds.sh`, no `cargo test --workspace`, no e2e for an ordinary merge. A merge whose
     tree equals the gated tree is not gated again.
