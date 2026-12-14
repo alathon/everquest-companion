@@ -67,6 +67,7 @@ import {
   reportRun,
   settle,
   settleStable,
+  shotsAsked,
   waitHydrated
 } from './appHarness.mjs'
 import { mainWindow, makeUserData, removeUserData } from './appWindow.mjs'
@@ -439,6 +440,9 @@ async function stepWindowFitsCard(app: ElectronApplication, card: Page): Promise
  * check: a machine with no display owes this spec nothing.
  */
 async function shootCard(app: ElectronApplication, card: Page, file: string): Promise<void> {
+  // ONLY WHEN PICTURES ARE ASKED FOR (`shotsAsked`, audit 2026-12-14 row 9): this SHOWS an app
+  // window on the desktop, and no check reads the picture, so a gate takes none.
+  if (!shotsAsked()) return
   const path = join(ARTIFACTS, file)
   const setShown = (shown: boolean): Promise<void> =>
     app.evaluate(({ BrowserWindow }, show) => {

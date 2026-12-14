@@ -14,7 +14,7 @@
 import { copyFileSync, mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Page } from 'playwright-core'
-import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
+import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle, shotsAsked } from './appHarness.mjs'
 import { mainWindow } from './appWindow.mjs'
 import { launchOnFixture } from './logFixture.mjs'
 
@@ -192,7 +192,7 @@ async function main(): Promise<void> {
     await pasteWithNoPicture(page, launched.app)
     await searchAndOpen(page)
     await dropChanceRow(page)
-    await page.screenshot({ path: 'test-results/loot-currencies.png' })
+    if (shotsAsked()) await page.screenshot({ path: 'test-results/loot-currencies.png' }) // for a person; a failure dump below has its own
     if (failures.length) await dumpArtifacts(page, 'loot-currencies-FAIL')
   } finally {
     await launched.close()

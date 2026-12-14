@@ -17,7 +17,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Page } from 'playwright-core'
-import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
+import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle, shotsAsked } from './appHarness.mjs'
 import { mainWindow, makeUserData, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture } from './logFixture.mjs'
 
@@ -88,7 +88,7 @@ async function main(): Promise<void> {
       check('the archive keeps a copy of the inventory export', inv.length === 1, files.join(', '))
       const hoard = kept.length === 1 ? readFileSync(join(dir, kept[0]), 'utf8') : ''
       check('the archive keeps the Dragon’s Hoard counts', hoard.includes('"hoard"') && hoard.includes('small mammoth tusks'), hoard.slice(0, 300))
-      await page.screenshot({ path: 'test-results/chat-archive.png' })
+      if (shotsAsked()) await page.screenshot({ path: 'test-results/chat-archive.png' }) // for a person; a failure dump below has its own
       if (failures.length) await dumpArtifacts(page, 'chat-archive-FAIL')
     } finally {
       await second.close()

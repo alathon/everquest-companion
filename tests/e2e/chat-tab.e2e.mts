@@ -13,7 +13,7 @@
  * Run: `npm run test:e2e -- chat-tab`.
  */
 import type { Page } from 'playwright-core'
-import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
+import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle, shotsAsked } from './appHarness.mjs'
 import { mainWindow } from './appWindow.mjs'
 import { launchOnFixture } from './logFixture.mjs'
 
@@ -356,7 +356,7 @@ async function main(): Promise<void> {
     await quickFilters(page)
     await thePanel(page)
     await sortByTime(page)
-    await page.screenshot({ path: 'test-results/chat-tab.png' })
+    if (shotsAsked()) await page.screenshot({ path: 'test-results/chat-tab.png' }) // for a person; a failure dump below has its own
     if (failures.length) await dumpArtifacts(page, 'chat-tab-FAIL')
   } finally {
     await launched.close()

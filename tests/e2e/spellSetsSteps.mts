@@ -14,7 +14,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ElectronApplication, Page } from 'playwright-core'
 import { SPELL_SET_OVERLAY_RANKS_KEY } from '../../src/shared/spellSetOverlay'
-import { ARTIFACTS, check, countOf, note, settle } from './appHarness.mjs'
+import { ARTIFACTS, check, countOf, note, picturesWanted, settle } from './appHarness.mjs'
 import { FIXTURE_SETS } from './spellSetsFixture.mjs'
 
 /** Where pictures go: EQ_E2E_SHOT_DIR when set, else this run's artifacts folder. */
@@ -30,7 +30,12 @@ const NO_MOTION = '*,*::before,*::after{transition:none!important;animation:none
  */
 export async function shoot(app: ElectronApplication, page: Page, name: string): Promise<void> {
   try {
+    // The style stays whether or not a picture is taken, so every step after the first call runs
+    // with motion off exactly as it always has.
     await page.addStyleTag({ content: NO_MOTION }).catch(() => undefined)
+    // Only when asked or once the spec is failing (`picturesWanted`, audit 2026-12-14 row 9): 14 of
+    // these at 750 ms each were taken on every run and no check reads them.
+    if (!picturesWanted()) return
     const win = await app.browserWindow(page)
     const b64 = await win.evaluate(async (w) => {
       const b = w.getContentBounds()

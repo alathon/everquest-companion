@@ -33,6 +33,17 @@ import {
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 /**
+ * SET BY THE RUNNER for the specs it starts, after its own `buildIfStale()` (audit 2026-12-14, row 9):
+ * both binaries were checked once, before any spec ran, so the per-spec check (about 0.27 s, 110
+ * times a run) could only ever find them fresh. A spec run by hand has no runner and still checks.
+ */
+export const BUILD_CHECKED_ENV = 'EQ_E2E_BUILD_CHECKED'
+
+function checkedByRunner(): boolean {
+  return process.env[BUILD_CHECKED_ENV] === '1'
+}
+
+/**
  * Node's own resolver, rooted at THIS checkout — never `join(ROOT, 'node_modules', …)`.
  *
  * A `git worktree` has no `node_modules` of its own but does have the repo root as a filesystem
@@ -158,6 +169,7 @@ export const ENGINE_BIN = join(ROOT, 'engine', 'target', 'release', ENGINE_BIN_N
  * path and pass, which is the one failure this whole file exists to prevent.
  */
 export function buildEngineIfStale(): string {
+  if (checkedByRunner()) return ENGINE_BIN
   if (engineIsFresh(ROOT, ENGINE_BIN_NAME)) {
     console.log(`build: ${ENGINE_BIN} is fresh — reusing it`)
     return ENGINE_BIN
@@ -254,10 +266,15 @@ function acquireBuildLock(): boolean {
  *
  * THE RUNNER PAYS FOR IT ONCE. `run-all.mts` calls this before it spawns a single spec, so the one
  * cargo build that a stale checkout needs happens with nothing else running; the per-spec call that
- * every spec still makes then finds both outputs fresh and costs a handful of `stat`s. That ordering
- * is also what keeps four parallel specs from meeting at the cargo lock.
+ * every spec still makes returns at once under the runner (`BUILD_CHECKED_ENV`) and does the whole
+ * check when a spec is run by hand. That ordering is also what keeps four parallel specs from
+ * meeting at the cargo lock.
  */
 export function buildIfStale(): void {
+  if (checkedByRunner()) {
+    console.log('build: both binaries were checked by the runner before this spec started — reusing them')
+    return
+  }
   buildEngineIfStale()
   if (isFresh()) {
     console.log(`build: ${OUT_DIR}/ is fresh — reusing it`)

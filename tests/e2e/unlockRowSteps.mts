@@ -23,7 +23,7 @@
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ElectronApplication, Page } from 'playwright-core'
-import { ARTIFACTS, check, countOf, hoverAt, note, settle, settleCount, settleGone } from './appHarness.mjs'
+import { ARTIFACTS, check, countOf, hoverAt, note, settle, settleCount, settleGone, shotsAsked } from './appHarness.mjs'
 import { playWho } from './gameplay.mjs'
 import type { FixtureLog } from './logFixture.mjs'
 
@@ -161,6 +161,9 @@ export async function stepNewAtLevel(page: Page, log: FixtureLog): Promise<void>
  * assertions about exactly those. A camera earns no right to disturb the thing it photographs.
  */
 export async function shootUnlockPanel(app: ElectronApplication, page: Page): Promise<void> {
+  // ONLY WHEN PICTURES ARE ASKED FOR (`shotsAsked`, audit 2026-12-14 row 9): this SHOWS an app
+  // window on the desktop, and no check reads the picture, so a gate takes none.
+  if (!shotsAsked()) return
   const setShown = (show: boolean): Promise<void> =>
     app.evaluate(({ BrowserWindow }, on) => {
       const w = BrowserWindow.getAllWindows().find((x) => !x.webContents.getURL().includes('kind='))
