@@ -3,20 +3,20 @@
   "models": [
     "haiku"
   ],
-  "note": "Summary lines 3 to 6 read ??? and name no step, so the quest's remaining steps cannot be read. The page names no turn-in or reward claim after the two slays, and the Walkthrough section is empty.",
+  "note": "The Walkthrough section is empty; the Summary is the only source of the slay steps. The Summary does not say the slays can be done in any order.",
   "override": {
     "steps": [
       {
-        "id": "15c19b8b",
+        "id": "d981fff5",
         "kind": "buy",
-        "note": "Reading the book starts the quest, adding it to your quest log.",
+        "note": "Reading the book starts the quest, adding it to your quest log",
         "npc": "a forbidden scribe",
         "order": 0,
         "part": "Treatise on the Summoner Arte Text",
         "receives": [
           "Treatise on the Summoner Arte"
         ],
-        "text": "Buy the Treatise on the Summoner Arte"
+        "text": "Buy the Treatise on the Summoner Arte from a forbidden scribe"
       },
       {
         "id": "ee8528de",
@@ -33,32 +33,64 @@
         "order": 2,
         "text": "Slay Soothsayer Dregzak, who is skilled in the ways of the Summoner Arte. (Temple of Droga)",
         "zone": "Temple of Droga"
+      },
+      {
+        "id": "906bf25c",
+        "kind": "kill",
+        "npc": "Xalgoz",
+        "order": 3,
+        "text": "Slay Xalgoz, who is skilled in the ways of the Summoner Arte. (Kaesora)",
+        "zone": "Kaesora"
+      },
+      {
+        "id": "0a77b74f",
+        "kind": "kill",
+        "npc": "Chancellor of Di`Zok",
+        "order": 4,
+        "text": "Slay Chancellor of Di`Zok, who is skilled in the ways of the Summoner Arte. (Lake of Ill Omen)",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "id": "1eab18ec",
+        "kind": "kill",
+        "npc": "Caller of Sathir",
+        "order": 5,
+        "text": "Slay Caller of Sathir, who is skilled in the ways of the Summoner Arte. (Karnor's Castle)",
+        "zone": "Karnor's Castle"
+      },
+      {
+        "id": "dff77a6d",
+        "kind": "kill",
+        "npc": "Emperor Chottal",
+        "order": 6,
+        "text": "Slay Emperor Chottal, who is skilled in the ways of the Summoner Arte. (The Ruins of Sebilis)",
+        "zone": "The Ruins of Sebilis"
       }
     ]
   },
   "page": "Summoner Arte Quest",
-  "pageRev": 204097,
+  "pageRev": 204659,
   "pageid": 73749,
   "reading": {
     "factionGates": [],
     "handIns": [],
     "page": "Summoner Arte Quest",
-    "pageRev": 204097,
+    "pageRev": 204659,
     "prereqQuests": [],
     "problems": [
-      "Summary lines 3 to 6 read ??? and name no step, so the quest's remaining steps cannot be read.",
-      "The page names no turn-in or reward claim after the two slays, and the Walkthrough section is empty."
+      "The Walkthrough section is empty; the Summary is the only source of the slay steps.",
+      "The Summary does not say the slays can be done in any order."
     ],
     "steps": [
       {
         "kind": "buy",
-        "note": "Reading the book starts the quest, adding it to your quest log.",
+        "note": "Reading the book starts the quest, adding it to your quest log",
         "npc": "a forbidden scribe",
         "part": "Treatise on the Summoner Arte Text",
         "receives": [
           "Treatise on the Summoner Arte"
         ],
-        "text": "Buy the Treatise on the Summoner Arte"
+        "text": "Buy the Treatise on the Summoner Arte from a forbidden scribe"
       },
       {
         "kind": "kill",
@@ -73,15 +105,42 @@
         "part": "Summary",
         "text": "Slay Soothsayer Dregzak",
         "zone": "Temple of Droga"
+      },
+      {
+        "kind": "kill",
+        "npc": "Xalgoz",
+        "part": "Summary",
+        "text": "Slay Xalgoz",
+        "zone": "Kaesora"
+      },
+      {
+        "kind": "kill",
+        "npc": "Chancellor of Di`Zok",
+        "part": "Summary",
+        "text": "Slay Chancellor of Di`Zok",
+        "zone": "Lake of Ill Omen"
+      },
+      {
+        "kind": "kill",
+        "npc": "Caller of Sathir",
+        "part": "Summary",
+        "text": "Slay Caller of Sathir",
+        "zone": "Karnor's Castle"
+      },
+      {
+        "kind": "kill",
+        "npc": "Emperor Chottal",
+        "part": "Summary",
+        "text": "Slay Emperor Chottal",
+        "zone": "The Ruins of Sebilis"
       }
     ],
-    "wikiFix": "Replace the four ??? Summary lines with the real steps and add the turn-in step with its NPC and zone."
+    "wikiFix": "Fill the empty Walkthrough section, or state that the Summary is the walkthrough."
   },
-  "reason": "prose",
-  "reviewedAt": "2026-12-12",
-  "rulesHash": "992ef96caac3",
+  "reason": "missing",
+  "reviewedAt": "2026-12-14",
+  "rulesHash": "2d70ceeb87f2",
   "signals": [
-    "proseSteps",
     "pageChanged"
   ],
   "validation": {
@@ -90,5 +149,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Replace the four ??? Summary lines with the real steps and add the turn-in step with its NPC and zone."
+  "wikiFix": "Fill the empty Walkthrough section, or state that the Summary is the walkthrough."
 }
