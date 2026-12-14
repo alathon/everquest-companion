@@ -3,7 +3,9 @@
 // or DRYWROUGHT or KALTINRIL"). The run is the engine's own: `tests/fixtures/dc-mark-city-of-mist.run.json`
 // is the `crawlKills` live run folded from `dc-mark-city-of-mist.log` (the owner's City of Mist crawl
 // of 2026-12-08, instance 31, trimmed, the character renamed Primitive), held to the engine by
-// `engine/crates/fold/tests/crawl_kills_fixture.rs`. The named flags come from the committed catalog.
+// `engine/crates/fold/tests/crawl_kills_fixture.rs`. The named flags come from the committed catalog's City of Mist
+// mobs, frozen on 2026-12-14 in `dc-mark-city-of-mist.catalog.json` (the live catalog's named count moved with four
+// wiki deltas: 15, 17, 20, 22), so the counts below are facts about the fixtures.
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -22,10 +24,9 @@ import {
 } from '../src/shared/crawlMark'
 import type { MobEntry } from '../src/shared/types'
 import { buildZoneLootPack, zoneCatalogMobs, type ZoneLootSources } from '../src/shared/zoneLootBuild'
-import mobsJson from '../src/renderer/src/data/eqlegends/mobs.json' with { type: 'json' }
 
 const RUN = JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures', 'dc-mark-city-of-mist.run.json'), 'utf8')) as CrawlRun
-const CATALOG = (mobsJson as unknown as { mobs: MobEntry[] }).mobs
+const CATALOG = (JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures', 'dc-mark-city-of-mist.catalog.json'), 'utf8')) as { mobs: MobEntry[] }).mobs
 const SOURCES: ZoneLootSources = { item: () => null, respawn: () => null, raidMobs: new Set(), groups: {}, outOfEra: () => false }
 const IS_NAMED = crawlNamedTest(buildZoneLootPack('The City of Mist', zoneCatalogMobs('The City of Mist', CATALOG), SOURCES))
 const WHO = { character: 'Primitive', server: 'oggok' }
@@ -46,8 +47,8 @@ test('the mark splits the kills: at the mark, then on to the completion, named f
   const m = crawlMarkOf(RUN, MARK, WHO, IS_NAMED)
   assert.equal(m.atMark + m.afterMark, 164)
   assert.equal(m.afterMark, 13)
-  // the catalog's Rare / Named section; a capitalised name it does not list is not flagged (Tzirathk until the
-  // 2026-12-14 delta added his page to the catalog: flagged since, and unflagged on the catalog without it)
+  // the catalog's Rare / Named section; a capitalised name it does not list is not flagged (Tzirathk: flagged in the
+  // frozen catalog, which holds his page, and unflagged on the same catalog without it)
   assert.deepEqual(m.namedAfter, ['Captain of the Guard', 'Lord Rak`Ashiir', 'Wraith of Jaxion'])
   assert.equal(m.atMarkNames.find((r) => r.name === 'Lord Ghiosk')?.named, true)
   assert.equal(m.atMarkNames.find((r) => r.name === 'Tzirathk')?.named, true)
@@ -66,9 +67,7 @@ test('the Copy text', () => {
   assert.equal(lines[1], 'Zone: The City of Mist (Normal), instance 31')
   assert.equal(lines[2], 'Run start: 2026-12-08 13:44:53')
   assert.equal(lines[3], '100% mark: 2026-12-08 14:15:00 (30:07 in)')
-  // 17 since the 2026-12-09 delta added the Plaguebone Warlord and Terror Wraith pages to the catalog's named;
-  // 20 since the 2026-12-12 evening delta added Dread Wraith, Gyrating Green Slime and Mighty Golem;
-  // 22 since the 2026-12-14 delta added the Ravenous War Bone Skeleton and Tzirathk pages
+  // the frozen catalog's named (2026-12-14)
   assert.equal(lines[4], 'Kills at mark: 151 (named 22)')
   assert.ok(lines.includes('  * Captain of the Guard x13'))
   assert.ok(lines.includes('  * Tzirathk x1'))

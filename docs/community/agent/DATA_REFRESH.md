@@ -440,6 +440,9 @@ New wiki content turns the census tests red. Each failing test names its tokens.
   "coverage did not drop", a property over every matching row where it is "each X is Y", or a
   value the test computes from the data by an independent route. A comment names the intent kept.
   Exact pins stay on fixtures (`tests/fixtures`) and wherever an exact value is what catches a bug.
+  The parser tests' named quest pages are frozen copies in `tests/fixtures/wiki/quests` (2026-12-14,
+  `eol=lf`), and crawlMark's City of Mist catalog in `tests/fixtures/dc-mark-city-of-mist.catalog.json`:
+  never re-copy them from the cache to clear a red; a red there is the reader, not the wiki.
   A red that shows a real bug (wiki text read wrong, data lost by the import, a crash) gets a code
   fix and a test. An ambiguous one stays exact and goes to the owner.
 - **Moved quest overrides go first.** When the delta moves a page that holds a quest override,

@@ -67,10 +67,15 @@ test('a trailing `+` on the level is read as the level, not dropped with the bul
   // than interpreted, the same way `(Autogranted)` is.
   assert.deepEqual(parseSpellClasses('* Shaman - Level 50+'), [{ cls: 'SHM', level: 50 }])
   assert.equal(spellLevelFor('* Shaman - Level 50+', 'SHM'), 50)
-  assert.deepEqual(scanSpellClasses('* Shaman - Level 50+').dropped, [])
-  const sloths = spells.find((s) => s.name === 'Sloths Healing')
-  assert.ok(sloths, 'the committed DB no longer carries Sloths Healing')
-  assert.deepEqual(parseSpellClasses(sloths.classes), [{ cls: 'SHM', level: 58 }])
+  assert.deepEqual(parseSpellClasses('* Shaman - Level 58+'), [{ cls: 'SHM', level: 58 }])
+  // Over the committed DB, whichever rows write the form today (Sloths Healing at 58 since 2026-12-12): each
+  // `Level N+` segment is read at N, none dropped.
+  for (const s of spells.filter((x) => /Level \d+\+/.test(x.classes ?? ''))) {
+    assert.deepEqual(scanSpellClasses(s.classes ?? '').dropped, [], s.name)
+    for (const m of (s.classes ?? '').matchAll(/Level (\d+)\+/g)) {
+      assert.ok(parseSpellClasses(s.classes).some((c) => c.level === Number(m[1])), `${s.name}: ${m[0]}`)
+    }
+  }
 })
 
 test('a class stated twice keeps the LOWEST level, never a duplicate chip', () => {

@@ -1,10 +1,13 @@
 // A checklist's group labels drawn as headings, as the Magician epic writes them (src/shared/wikiText/
 // wikiTextGroups.ts, through questGuideBlocks; owner, 2026-12-08: "the mage epic did a great job of formatting
 // things for the 'read full wiki guide' but the other ones like monk sucks, conform to the formats of the mage
-// one"). Over the cached pages: the Monk epic (page-15741: bold group bullets, `:*` steps, an "OR perform the
-// following sub-quest" line), the Magician epic (page-15194: already headings, must not change), the Wizard
-// epic (page-15214: every step bold, no groups), The Lost Map (page-15676: bold steps with lines under them),
-// and every class's epic pinned by its checklist's headings and rows.
+// one"). Over pages frozen from the cache on 2026-12-14, after that day's second delta (tests/fixtures/wiki/
+// quests): the Monk epic (page-15741, rev 204227: bold group bullets, `:*` steps, an "OR perform the following
+// sub-quest" line), the Magician epic (page-15194, rev 204826: already headings, must not change), the Wizard epic
+// (page-15214: every step bold, no groups), The Lost Map (page-15676: bold steps with lines under them), and the
+// checkbox-list pages the later tests name. Exact counts are pinned on those copies; every class's epic is read
+// from the live cache and held to what a checklist must be (the wiki edits the epics' checklists most weeks: this
+// file was re-pinned 4 times in the six days to 2026-12-14).
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -21,7 +24,10 @@ import { wikiTextInline } from '../src/shared/wikiText/wikiTextInline.ts'
 import type { WikiBlock, WikiList } from '../src/shared/wikiText/wikiTextTypes.ts'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
-const page = (id: number): string => readFileSync(join(ROOT, `scripts/sources/cache/quests/page-${String(id)}.wikitext`), 'utf8')
+/** A page frozen into tests/fixtures/wiki: exact pins hold on it. */
+const page = (id: number): string => readFileSync(join(ROOT, `tests/fixtures/wiki/quests/page-${String(id)}.wikitext`), 'utf8')
+/** The live cache, rewritten by every wiki delta: only properties are asserted on it. */
+const live = (id: number): string => readFileSync(join(ROOT, `scripts/sources/cache/quests/page-${String(id)}.wikitext`), 'utf8')
 const plain = (text: string): WikiBlock[] => wikiTextHinted(wikiTextBlocks(text, QUEST_GUIDE_OPTIONS))
 
 /** The checklist section(s) as lines: "H4 name", "note: words", "- step" (two spaces a level deeper). */
@@ -103,35 +109,39 @@ test('bold steps are steps: the Wizard epic (every step bold) and The Lost Map (
 })
 
 test('every class epic: its checklist section, the group headings and the rows it shows', () => {
-  // [page id, checklist section titles, headings in them, rows]; measured 2026-12-08 on the committed cache (Cleric 23 and
-  // Ranger 66 rows since the 2026-12-10 delta: the wiki edited both checklists, 65 since the 2026-12-12 delta dropped
-  // "Purchase a Multi-quested one"; Druid 55 since the second 2026-12-10 delta: the wiki commented out the Venril
-  // Sathir and Dolgin Codslayer rows, 5 of them; the 2026-12-12 evening delta: Bard 30 (the Lute Head's optional
-  // horn steps made required, the "What Components" line folded in), Necromancer 29 (the Gzallk cloak now from the
-  // Necromancer Test of Power), Warrior 35 (the Ancient Sword Blade's two options))
-  const EPICS: [string, number, string, number, number][] = [
-    ['Bard', 15165, 'Checklist', 8, 30],
-    ['Cleric', 15166, 'Checklist', 4, 23],
-    ['Druid', 15164, 'Checklist', 6, 55],
-    ['Enchanter', 15167, 'Checklist', 6, 46],
-    ['Magician', 15194, 'Checklist', 10, 36],
-    ['Monk', 15741, 'Short Walkthrough/Checklist', 9, 26],
-    ['Necromancer', 15171, 'Checklist', 6, 29],
-    ['Paladin', 15195, 'Checklist', 6, 13],
-    ['Ranger', 15200, 'Highlights/Making the Hardened Mixture/Making the Runecrested Bowl/Making Swiftwind/Making Refined Mithril Blade/Making Earthcaller', 4, 65],
-    ['Rogue', 15202, 'High-level Checklist', 7, 25],
-    ['Shadow Knight', 56658, 'Checklist', 5, 34],
-    ['Shaman', 15208, 'Checklist', 0, 21],
-    ['Warrior', 15168, 'Checklist', 5, 35],
-    ['Wizard', 15214, 'Post-Revamp Checklist/Pre-Revamp Checklist', 0, 29]
+  // On the live cache, what a checklist must be: a checklist section found, and the rows a walkthrough has (the
+  // smallest, Paladin, had 13 on 2026-12-14). Exact titles, headings and rows on the two frozen copies: one read
+  // through bold group labels (Monk), one written with headings (Magician). The live rows moved 4 times in 6 days
+  // (Ranger 66 to 65; Bard 31 to 30; Necromancer 30 to 29; Warrior 30 to 35; Cleric, Druid earlier).
+  const EPICS: [string, number][] = [
+    ['Bard', 15165],
+    ['Cleric', 15166],
+    ['Druid', 15164],
+    ['Enchanter', 15167],
+    ['Magician', 15194],
+    ['Monk', 15741],
+    ['Necromancer', 15171],
+    ['Paladin', 15195],
+    ['Ranger', 15200],
+    ['Rogue', 15202],
+    ['Shadow Knight', 56658],
+    ['Shaman', 15208],
+    ['Warrior', 15168],
+    ['Wizard', 15214]
   ]
-  const got = EPICS.map(([cls, id]): [string, number, string, number, number] => {
-    const blocks = questGuideBlocks(page(id))
+  const shape = (text: string): [string, number, number] => {
+    const blocks = questGuideBlocks(text)
     const lines = outline(blocks)
     const titles = lines.filter((l) => l.startsWith('== ')).map((l) => l.slice(3))
-    return [cls, id, titles.join('/'), heads(lines).length, checklistLines(blocks).length]
-  })
-  assert.deepEqual(got, EPICS)
+    return [titles.join('/'), heads(lines).length, checklistLines(blocks).length]
+  }
+  for (const [cls, id] of EPICS) {
+    const [titles, , rows] = shape(live(id))
+    assert.notEqual(titles, '', `${cls} (page ${String(id)}): no checklist section found`)
+    assert.ok(rows >= 10, `${cls} (page ${String(id)}): only ${String(rows)} checklist rows`)
+  }
+  assert.deepEqual(shape(page(15741)), ['Short Walkthrough/Checklist', 9, 26], 'Monk, frozen')
+  assert.deepEqual(shape(page(15194)), ['Checklist', 10, 36], 'Magician, frozen')
 })
 
 test('the three label shapes, a bracketed aside as a note, and what is never a label', () => {

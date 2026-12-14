@@ -158,13 +158,21 @@ fn the_committed_catalog_falls_into_known_category_counts() {
         ("ProcBuff", 1),
         ("Unstated", 4),
     ];
-    assert_eq!(
-        counts.keys().map(String::as_str).collect::<Vec<_>>(),
-        measured.iter().map(|(k, _)| *k).collect::<Vec<_>>(),
-        "a category appeared or vanished"
-    );
+    // Every category counted is one of the six. A category measured at 10 rows or more keeps its
+    // floor; ProcBuff (1) and Unstated (4) are too small for a share, so one wiki edit to one of
+    // their spells must not read as "a category vanished" (Odium, the reported Unstated spell, is
+    // pinned by name below).
+    for category in counts.keys() {
+        assert!(
+            measured.iter().any(|(k, _)| k == category),
+            "a category appeared: {category}"
+        );
+    }
     for (category, at) in measured {
-        let got = counts[category];
+        if at < 10 {
+            continue;
+        }
+        let got = counts.get(category).copied().unwrap_or(0);
         assert!(
             got >= at * 9 / 10,
             "{category}: {got}, under 90% of the {at} measured"

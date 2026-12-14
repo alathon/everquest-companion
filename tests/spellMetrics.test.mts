@@ -204,8 +204,18 @@ test('R4 the metrics arithmetic — damage, dps and per mana, on the real rows',
   assert.deepEqual(dot, { damage: 650, damagePerMana: 6.5, dps: 10.3, dot: true, overSec: 60 })
 
   // Chloroplast: a pure HoT — 15 per tick at L50 over 16 minutes (160 ticks), 200 mana, 6s cast.
-  // The page ramps 10 (L39) to 18 (L55) since the 2026-12-12 delta (to 16 (L50) before): 10 + 8*11/16.
-  const hot = metrics(entry('Chloroplast'), 50)
+  // Its row as the page stated it on 2026-12-14, inline (the page's ramp moves with the wiki: to 16 (L50)
+  // before 2026-12-12), so the arithmetic is pinned on fixed numbers: 10 + 8*11/16.
+  const hot = metrics(
+    {
+      effects: ['Increase Hitpoints by 10 (L39) to 18 (L55) per tick', 'Increase Endurance by 7 (L39) to 10 (L50) per tick'],
+      mana: 200,
+      castTimeMs: 6000,
+      durationMs: 960_000,
+      recastMs: 1500
+    },
+    50
+  )
   // hps is over cast PLUS the whole duration: 2400 / (6 + 960) = 2.48. Its 1.5s recast is carried
   // on the record but changes nothing — a re-use timer inside the duration buys no extra ticks.
   assert.deepEqual(hot, {

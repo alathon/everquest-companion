@@ -4,7 +4,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { followRedirect, itemPageField, keyPageFacts, keyQuestPieces, wikiLinks } from '../src/shared/zoneKeysParse'
-import { keyPiecesOf, zoneKeyFor } from '../src/shared/zoneKeys'
+import { keyPiecesOf, zoneKeyFor, type ZoneKeysFile } from '../src/shared/zoneKeys'
+import zoneKeysJson from '../src/shared/zoneKeys.json' with { type: 'json' }
+import { assertCorpusFloor } from './corpusFloor.mts'
 
 // Trimmed from the cached item pages (scripts/sources/cache/items), the fields kept word for word.
 const TRAKANON_IDOL = `{{Kunark Era}}
@@ -181,17 +183,23 @@ test('KEY PIECES: a page with one key gives it every linked item outside Rewards
   assert.equal(keyQuestPieces(page, [], items).size, 0)
 })
 
-test('THE COMMITTED PIECES: medallions, the tooth and the Charasis parts are pieces of their keys; anything else is none', () => {
-  assert.deepEqual(keyPiecesOf('Medallion of the Kunzar').map((k) => [k.key, k.zone]), [['Trakanon Idol', 'Old Sebilis']])
-  assert.deepEqual(keyPiecesOf("trakanon's tooth").map((k) => [k.key, k.zone]), [['Key of Veeshan', "Veeshan's Peak"]])
-  assert.deepEqual(keyPiecesOf('Xalgozian Fang').map((k) => [k.key, k.zone]), [['Key to Charasis', 'Howling Stones']])
-  assert.deepEqual(keyPiecesOf('Jade Chokidai Prod').map((k) => k.key), ['Key to Charasis'])
-  // Q48's example: the key quest page always linked it, and since the 2026-12-11 delta the wiki has its item page,
-  // so it is a piece of the Key of Veeshan (until then it had no item page: no note, nothing guessed).
-  assert.deepEqual(keyPiecesOf('Runic Golem Core').map((k) => [k.key, k.zone]), [['Key of Veeshan', "Veeshan's Peak"]])
-  // an item no key quest page links is a piece of nothing, and a key is never a piece of itself
+test('THE COMMITTED PIECES: every piece the table files under a key is a piece of that key, by any case; anything else is none', () => {
+  // A property over the committed table, not its rows: which items the wiki's key quests link moves with the wiki
+  // (Runic Golem Core joined the Key of Veeshan when the 2026-12-11 delta brought its item page). The parse of a
+  // key quest page into pieces is pinned word for word on the trimmed pages above (KEY PIECES).
+  const keys = (zoneKeysJson as ZoneKeysFile).keys
+  for (const k of keys) {
+    assert.equal(zoneKeyFor(k.stem)?.key, k.key, k.stem)
+    for (const piece of k.pieces) {
+      assert.ok(keyPiecesOf(piece).some((x) => x.key === k.key && x.zone === k.zone), `${piece} is a piece of ${k.key}`)
+      assert.ok(keyPiecesOf(piece.toUpperCase()).some((x) => x.key === k.key), `${piece}, any case`)
+    }
+    // a key is never a piece of itself, and pieces come only from a key quest's page
+    assert.ok(!keyPiecesOf(k.key).some((x) => x.key === k.key), `${k.key} is a piece of itself`)
+    if (k.quests.length === 0) assert.deepEqual(k.pieces, [], `${k.key}: pieces with no key quest`)
+  }
+  assertCorpusFloor(keys.reduce((n, k) => n + k.pieces.length, 0), 9, 'key pieces in the committed table')
+  // an item no key quest links is a piece of nothing
   assert.deepEqual(keyPiecesOf('Bone Chips'), [])
-  assert.deepEqual(keyPiecesOf('Trakanon Idol'), [])
   assert.deepEqual(keyPiecesOf(null), [])
-  assert.deepEqual(zoneKeyFor('hole')?.pieces, [])
 })
