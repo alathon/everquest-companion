@@ -133,6 +133,11 @@ run npx tsx scripts/data-diff.mts || die "data-diff failed"
 say "validate-data"
 run npx tsx scripts/validate-data.mts || die "validate-data failed"
 
+# The overrides the delta put behind (owner, 2026-12-13): every quest override (AI, owner, log) whose page
+# revision moved is named here, offline, so the quest review that follows reads them under the override policy.
+say "quest overrides whose page moved (quest-review status, offline; the review is the next step)"
+run bash scripts/community/quest-review.sh status || echo "NOTE: quest-review status failed; run it by hand before the quest review"
+
 # --- 6. the data commit, with the counts --------------------------------------------------------
 say "commit"
 git add -A

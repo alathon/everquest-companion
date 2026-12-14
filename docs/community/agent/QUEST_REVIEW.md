@@ -201,6 +201,8 @@ Checklist form: the `quest-review` skill (`.claude/skills/quest-review/SKILL.md`
   When the rules catch up, the override retires to a stamp. Owner and log overrides are never
   dropped silently: a moved revision lists them for a re-check.
 - Override policy (owner, 2026-12-13): "generally we want to eventually fall back to not using ANY override and use the WIKI guides. The overrides are only in [case] the ai reviews find gross (large) issues, or things that are not parsing correctly from our parser." So: no override by default; keep one only for a gross difference or a parse failure, say which in its `note`; a stale owner override is read again and retires unless one of those is found (the quest-review skill, "The override policy").
+- After every delta (owner, 2026-12-13: "every time we get a delta and that delta refresh has updated quest page, shouldn't we be analyzing to see if we can drop or alter our overrides?"): every override whose page revision moved is read again under that policy. `wiki-delta.sh` prints `status` offline, which names them (`AI override whose page moved`, `owner override to re-check`). An AI override goes to a reader as `pageChanged`. An owner or log one used to be only listed; `prepare --recheck` now reads it too (candidates of the era, or the pages named with `--pages`, current revision included), with no stored review in the way. `collect` replaces it and prints `owner/log override read again, <page>: ... retired | replaced by an AI override (...)`, so nothing goes silently; a flagged reading never replaces it. The report then lists each with its edit link and "still needed" or "retirable". Tested in `tests/questReviewRun.test.mts`.
+- First re-read (2026-12-13, branch `quest-override-reread-1213`): Magician, Ranger and Shaman Epic Quest owner overrides ("restored from the previous review") became AI overrides on gross differences (below). Haiku 209k and 117k, Sonnet 222k, one Magician retry 93k (a judge wrote three zones not on the page, flagged, the owner override kept; the retry reader left the zones off).
 - No script calls a model. No network, zero wiki requests. The app never calls a model.
 
 ## Before
@@ -223,7 +225,7 @@ git add scripts/sources/quest-review docs/community/ai-usage/ledger.jsonl src/re
   Nektropos today, Kunark from `KUNARK_LAUNCH`), `--pages="A,B"` (titles or pageids; read even
   without a signal), `--limit=N` (neediest first: no steps, partial steps, prose steps),
   `--audit=N` (signal-free pages by a seeded shuffle, `--seed=`: N, default 20, but no more than
-  10% of the pages selected, at least 5), `--fresh` (drop an open run). It refuses while a run is
+  10% of the pages selected, at least 5), `--fresh` (drop an open run), `--recheck` (read owner/log overrides whose page moved, or that `--pages` names, again; `collect` replaces them and says so). It refuses while a run is
   open (`run.json`).
 - A page whose `{{Delete}}` tag gives a reason (`questHiddenByDefault`, hidden on screen by default) goes
   to no reader or audit unless `--pages` names it (2026-12-02); `prepare` lists them, `status` counts
