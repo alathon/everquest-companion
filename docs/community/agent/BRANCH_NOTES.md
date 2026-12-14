@@ -276,12 +276,35 @@ where one exists.
     weight on the stand-in, `planner/bisSkillMods.ts` at the board's lane for the stand-in (ATTACK, AC, BACKSTAB, DEX, or
     MANA through the casting-stat conversion) times the chip's lane (C = 1). The Plan's gates read off the board: a
     stand-in in Unassigned scores 0, Archery/Throwing need `RATIO_RANGED` in a tier, Channeling a mana class. It has no
-    value in `deriveChips` (so no unit, budget, totals, compare row, cap or target: `aimStats` and `CAP_KEYS` leave it
+    value in `deriveChips` (so no unit, budget, totals, cap or target; its compare rows are its own, below: `aimStats` and `CAP_KEYS` leave it
     out, `capRules` skips it); `tierTerms` adds its term after the stat chips (after the Ammo return, so Ammo still
     counts nothing). `BisPick.skillMods` carries the counted mods for the card's note (`bisText.skillModNote`, the
     Plan hover's words via `skillModEstimateText`). Starts in `SKILL_MOD_DEFAULT_TIER` (C) in `defaultBoard`; a stored
     or saved board without it gets C in `bisPrefs.sanitizeBoard`, never wiped. Hit my targets: card scores are
     `aimTerms` (no mod); mods only rank what the targets leave open (`spendTheRest`). Tests: `bisSkillMods.test.mts`.
+  - WHAT A SKILL MOD COUNTS AS, IN WORDS (owner, 2026-12-14, CHEST hover: "i don't see what the skill mod is doing,
+    too much going on here"). `bisSkillMods.skillModParts(mods, board)`: per counted mod its stand-in chip, `amount`
+    (stand-in points x the Skill mods lane: Block 3% is 7.5 skill points x 0.5 avoidance x 0.3 = 1.125 AC in C, 4.5 in
+    B) and `points` (sum = the score's SKILL_MOD term, pinned in `bisSkillMods.test.mts`). Card and runner-up line:
+    `bisText.skillModLabel`, `Block 3% ≈ +1 AC (est.)` (whole points, a tenth below 1; the Plan sentence is its
+    `title`); the card's reasons line leaves the SKILL_MOD term out (`withoutSkillMods`) so it is said once. Hover table:
+    `compareRows(..., { mods })` adds one row per skill (`skillModPairs`, `bisText.skillModRows`), `Block (est.)`,
+    each side's percent, Diff `≈ +1 AC`, italic (`StatPair.estimate`), at the Skill mods chip's lane; none in Hit my
+    targets (aim scores read no mod) or Ammo. TRAP: the 2.25 AC first quoted for Block 3% forgot the 0.5 avoidance rate.
+  - THE HOVER, LIGHTER (same ask). Visible: worn and item lines, the table, untrained weapon, haste notes, `Caps: counts
+    100 of 171 HP, 6 of 31 STR` (`bisText.capsLine`; a side is named unless it is the hovered item alone, `Caps: worn counts 5 of 42 STR`; `pastCapText` is its
+    `title`), the source and "You looted it". Behind a `Details` link (`bis-compare-details`, closed on each open):
+    Includes STA/Mana (`compareHints`), the hands' ratio models, the stat budget, the slider line (`plusNote`). Why: the
+    tooltip diet (AGENTS.md) keeps a hover to what is; how a number was worked out is opt-in. The card tooltips have
+    `leaveDelay={80}` so the pointer reaches Details; its click stops propagation (a runner-up's hover sits in the open
+    card, whose click closes it). e2e: `bisHoverSteps.mts` (`stepSkillModHover`, `hoverDetails`).
+  - THE SWAP MENU IS NEVER UNDER THE HOVER (owner, 2026-12-14: "I can't select swap because the hover keeps appearing
+    ontop"). MUI's Tooltip is z-index 1500, a Menu 1300. `BisParts.useCardHover`: the card's hover stays shut while the
+    pointer is on the swap button (`SwapSlot`), its menu is open (`SwapMenuOpen` context, reported by `SwapMenu`) or a
+    card is dragged; an open hover closes when any of them starts. The menu sits at `zIndex.tooltip + 1` as a backstop.
+    e2e: `bisSwapSteps.expectMenuOverHover` (hover shown, button clicked, hover gone, the first item is
+    `elementFromPoint`'s hit). TRAP: the menu's backdrop takes the pointer, so the swap button never gets its mouse-leave;
+    the card forgets "on the button" when the menu opens or closes and on its own close, else its hover stayed dead.
   - THE PLAYER REARRANGES THE PICKS (owner, 2026-12-13: "items that are recommended for either Any slot can be swapped
     with the recommendations for the other Any slot or for the slot(s) that the item would normally be equipped ...
     rearranged between those slots in any combination"). `shared/planner/bisArrange.ts`: `canSwap` (both cells
