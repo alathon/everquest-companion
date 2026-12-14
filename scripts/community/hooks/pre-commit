@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# pre-commit: only for a merge that stopped on a conflict. `git commit` concludes such a merge and git
+# runs this hook, not pre-merge-commit (2026-12-14: the delta's merge stopped on a DATA_REFRESH.md
+# conflict and went in unchecked). Any other commit passes at once. The checks are pre-merge-commit's.
+# Installed by scripts/community/install-hooks.sh (a copy in the clone's common git dir).
+[ -f "$(git rev-parse --git-dir)/MERGE_HEAD" ] || exit 0
+exec "$(dirname "$0")/pre-merge-commit"
