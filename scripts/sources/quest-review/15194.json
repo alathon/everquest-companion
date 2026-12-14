@@ -659,11 +659,11 @@
     ]
   },
   "page": "Magician Epic Quest",
-  "pageRev": 204669,
+  "pageRev": 204826,
   "pageid": 15194,
   "reason": "contradiction",
   "reviewedAt": "2026-12-14",
-  "rulesHash": "f871ce517bc4",
+  "rulesHash": "af77205ac503",
   "validation": {
     "ok": true,
     "unmatched": [],

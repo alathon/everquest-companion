@@ -3,13 +3,13 @@
   "models": [
     "haiku"
   ],
-  "note": "The page does not say how to get the Head of Skargus. The skin and salt receipts carry struck-through numbers (+5 to +3) and question marks (+3?, -1?); no faction amounts are written. The greater badge of honor Telcha gives for the head is not named, so the head hand-in has no receives. The goblins that drop the skins and salts are not named, so the kill step has no NPC. The page gives the level as 51 in the gate and 'above 50' in the faction messages; read as the same requirement.",
+  "note": "The faction receipts for the skin and salts hand-ins read '+5' struck through then '+3', '+3?' or '-1?' with question marks; no faction amount is written, so none is set. The second-ring turn-in line says 'Return to me your ring' and names no ring item; the step lists only the head. The faction is written Brood of Di`Zok in the receipts and Brood of Di'Zok in the gate sentence. The 'Slay the warriors and menials of the Mountain Death Clan' step names a group, not an NPC, so no npc is set.",
   "override": {
     "factionGates": [
       {
         "faction": "Brood of Di'Zok",
         "standing": "Warmly",
-        "text": "In order to get the first ring, you need warmly faction with Brood of Di'Zok and to have attained 51st level."
+        "text": "you need warmly faction with Brood of Di'Zok and to have attained 51st level"
       }
     ],
     "handIns": [
@@ -21,34 +21,16 @@
         "item": "Mt. Death Mineral Salts"
       },
       {
-        "item": "Di'Zok Signet of Service"
-      },
-      {
         "item": "Head of Skargus"
       }
     ],
     "steps": [
       {
-        "id": "99a6aa2d",
-        "kind": "talk",
-        "note": "You can turn in salts and skins while KOS to the Herald",
-        "npc": "Herald Telcha",
+        "id": "1b51387b",
+        "kind": "kill",
         "order": 0,
         "part": "Walkthrough",
-        "say": "Hail, Herald Telcha",
-        "text": "Talk to Herald Telcha",
-        "zone": "Chardok"
-      },
-      {
-        "id": "dec28230",
-        "kind": "kill",
-        "order": 1,
-        "part": "Walkthrough",
-        "receives": [
-          "Green Goblin Skin",
-          "Mt. Death Mineral Salts"
-        ],
-        "text": "Slay the Mountain Death Clan warriors and menials in Droga",
+        "text": "Slay the warriors and menials of the Mountain Death Clan",
         "zone": "Temple of Droga"
       },
       {
@@ -75,7 +57,7 @@
         "kind": "give",
         "note": "Starting with no faction modifiers, it takes 604 Green Goblin Skins to attain Warmly",
         "npc": "Herald Telcha",
-        "order": 2,
+        "order": 1,
         "text": "Give Green Goblin Skin to Herald Telcha"
       },
       {
@@ -101,20 +83,20 @@
         ],
         "id": "d20a04ab",
         "kind": "give",
+        "note": "You can turn in salts and skins while KOS to the Herald.",
         "npc": "Herald Telcha",
-        "order": 3,
+        "order": 2,
         "text": "Give 2x Mt. Death Mineral Salts to Herald Telcha"
       },
       {
         "gate": {
-          "faction": "Brood of Di'Zok",
           "standing": "Warmly",
           "text": "Once you achieve Warmly faction, and you are Level 51+"
         },
         "id": "d525bedd",
         "kind": "talk",
         "npc": "Herald Telcha",
-        "order": 4,
+        "order": 3,
         "receives": [
           "Di'Zok Signet of Service"
         ],
@@ -124,30 +106,27 @@
       {
         "gives": [
           {
-            "item": "Di'Zok Signet of Service"
-          },
-          {
             "item": "Head of Skargus"
           }
         ],
-        "id": "309d4b6b",
+        "id": "f3ea178f",
         "kind": "give",
         "npc": "Herald Telcha",
-        "order": 5,
+        "order": 4,
         "part": "Walkthrough",
-        "text": "Return the Di'Zok Signet of Service and the Head of Skargus to Herald Telcha"
+        "text": "Return your ring and the head of the Drogan Warlord Skargus to Herald Telcha"
       }
     ]
   },
   "page": "Di'Zok Signet of Service Quest",
-  "pageRev": 203217,
+  "pageRev": 204812,
   "pageid": 15789,
   "reading": {
     "factionGates": [
       {
         "faction": "Brood of Di'Zok",
         "standing": "Warmly",
-        "text": "In order to get the first ring, you need warmly faction with Brood of Di'Zok and to have attained 51st level."
+        "text": "you need warmly faction with Brood of Di'Zok and to have attained 51st level"
       }
     ],
     "handIns": [
@@ -159,40 +138,23 @@
         "item": "Mt. Death Mineral Salts"
       },
       {
-        "item": "Di'Zok Signet of Service"
-      },
-      {
         "item": "Head of Skargus"
       }
     ],
     "page": "Di'Zok Signet of Service Quest",
-    "pageRev": 203217,
+    "pageRev": 204812,
     "prereqQuests": [],
     "problems": [
-      "The page does not say how to get the Head of Skargus.",
-      "The skin and salt receipts carry struck-through numbers (+5 to +3) and question marks (+3?, -1?); no faction amounts are written.",
-      "The greater badge of honor Telcha gives for the head is not named, so the head hand-in has no receives.",
-      "The goblins that drop the skins and salts are not named, so the kill step has no NPC.",
-      "The page gives the level as 51 in the gate and 'above 50' in the faction messages; read as the same requirement."
+      "The faction receipts for the skin and salts hand-ins read '+5' struck through then '+3', '+3?' or '-1?' with question marks; no faction amount is written, so none is set.",
+      "The second-ring turn-in line says 'Return to me your ring' and names no ring item; the step lists only the head.",
+      "The faction is written Brood of Di`Zok in the receipts and Brood of Di'Zok in the gate sentence.",
+      "The 'Slay the warriors and menials of the Mountain Death Clan' step names a group, not an NPC, so no npc is set."
     ],
     "steps": [
       {
-        "kind": "talk",
-        "note": "You can turn in salts and skins while KOS to the Herald",
-        "npc": "Herald Telcha",
-        "part": "Walkthrough",
-        "say": "Hail, Herald Telcha",
-        "text": "Talk to Herald Telcha",
-        "zone": "Chardok"
-      },
-      {
         "kind": "kill",
         "part": "Walkthrough",
-        "receives": [
-          "Green Goblin Skin",
-          "Mt. Death Mineral Salts"
-        ],
-        "text": "Slay the Mountain Death Clan warriors and menials in Droga",
+        "text": "Slay the warriors and menials of the Mountain Death Clan",
         "zone": "Temple of Droga"
       },
       {
@@ -219,7 +181,7 @@
         "note": "Starting with no faction modifiers, it takes 604 Green Goblin Skins to attain Warmly",
         "npc": "Herald Telcha",
         "part": "Walkthrough",
-        "text": "Hand 1 Green Goblin Skin to Herald Telcha"
+        "text": "Hand Green Goblin Skin to Herald Telcha"
       },
       {
         "factions": [
@@ -243,13 +205,13 @@
           }
         ],
         "kind": "give",
+        "note": "You can turn in salts and skins while KOS to the Herald.",
         "npc": "Herald Telcha",
         "part": "Walkthrough",
-        "text": "Hand 2 Mt. Death Mineral Salts to Herald Telcha"
+        "text": "Hand Mt. Death Mineral Salts to Herald Telcha"
       },
       {
         "gate": {
-          "faction": "Brood of Di'Zok",
           "standing": "Warmly",
           "text": "Once you achieve Warmly faction, and you are Level 51+"
         },
@@ -260,13 +222,10 @@
           "Di'Zok Signet of Service"
         ],
         "say": "I serve the sarnak",
-        "text": "Say 'I serve the sarnak' to Herald Telcha"
+        "text": "Say I serve the sarnak to Herald Telcha"
       },
       {
         "gives": [
-          {
-            "item": "Di'Zok Signet of Service"
-          },
           {
             "item": "Head of Skargus"
           }
@@ -274,19 +233,18 @@
         "kind": "give",
         "npc": "Herald Telcha",
         "part": "Walkthrough",
-        "text": "Return the Di'Zok Signet of Service and the Head of Skargus to Herald Telcha"
+        "text": "Return your ring and the head of the Drogan Warlord Skargus to Herald Telcha"
       }
     ],
-    "wikiFix": "Name the item Telcha gives for the Head of Skargus and say where the head drops."
+    "wikiFix": "Write the receipt amounts as plain numbers without strikethrough or question marks, and give the return of the ring and head its own checklist line."
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-12",
+  "reason": "prose",
+  "reviewedAt": "2026-12-14",
   "rulesHash": "8266700b2134",
   "signals": [
     "uncoveredHandIn",
     "unaccountedItems",
-    "factionWordNoGate",
-    "pageChanged"
+    "factionWordNoGate"
   ],
   "validation": {
     "ok": true,
@@ -294,5 +252,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "Name the item Telcha gives for the Head of Skargus and say where the head drops."
+  "wikiFix": "Write the receipt amounts as plain numbers without strikethrough or question marks, and give the return of the ring and head its own checklist line."
 }

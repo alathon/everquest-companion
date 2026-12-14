@@ -4,7 +4,7 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The Skyfire Mountains line mixes a fragment hunt, a combine, the Cecilia turn-in, two kills, and a container combine; the parser read it as one loot step and missed the orb hand-ins to Jhassad and the Avatar.",
+  "note": "The Orb of Vapor and final stretch sit in long multi-act checklist lines; the page also says Zordak poofs (checklist) and attacks (walkthrough). Steps follow the checklist: fragments, combine, Cecilia, two kills, Heart combine, orbs.",
   "override": {
     "handIns": [
       {
@@ -53,14 +53,14 @@
         "item": "Orb of Vapor"
       },
       {
-        "item": "Orb of Triumvirate"
+        "item": "Orb of the Triumvirate"
       }
     ],
     "steps": [
       {
         "id": "ef31837c",
         "kind": "kill",
-        "note": "remember to have Enduring Breath active",
+        "note": "He is a rare spawn on a 29 minute spawn timer with a placeholder.",
         "npc": "Lord Bergurgle",
         "order": 0,
         "part": "Orb of Frozen Water",
@@ -78,7 +78,7 @@
         ],
         "id": "53407da9",
         "kind": "give",
-        "note": "Natasha Whitewater spawns nearby; she will despawn 5 minutes after spawning unless engaged in combat",
+        "note": "Natasha Whitewater will despawn 5 minutes after spawning in Lake Rathetear unless engaged in combat",
         "npc": "Shmendrik Lavawalker",
         "order": 1,
         "part": "Orb of Frozen Water",
@@ -91,12 +91,10 @@
       {
         "id": "54f33932",
         "kind": "kill",
-        "note": "spawns A Spirit of Flame",
         "npc": "Shmendrik Lavawalker",
         "order": 2,
         "part": "Orb of Frozen Water",
-        "text": "Kill Shmendrik Lavawalker to spawn A Spirit of Flame",
-        "zone": "Lake Rathetear"
+        "text": "Kill Shmendrik Lavawalker to spawn A Spirit of Flame"
       },
       {
         "id": "56aef8fc",
@@ -151,7 +149,6 @@
         ],
         "id": "706fae92",
         "kind": "give",
-        "note": "causing them to become A Plasmatic Priest",
         "npc": "A Seeker",
         "order": 6,
         "part": "Orb of Frozen Water",
@@ -168,6 +165,7 @@
           "Blood Soaked Plasmatic Priest Robe"
         ],
         "text": "Kill A Plasmatic Priest in The Temple of Solusek Ro and loot Blood Soaked Plasmatic Priest Robe",
+        "warn": "if they get the kill you will lose the corpse and have to start over",
         "zone": "The Temple of Solusek Ro"
       },
       {
@@ -178,14 +176,15 @@
         ],
         "id": "9305c2e5",
         "kind": "give",
-        "note": "required to turn in the Signet Ring; may be time sensitive, so have the Signet Ring before turning it in",
+        "note": "This step is required to turn in the Signet Ring",
         "npc": "Omat Vastsea",
         "order": 8,
         "part": "Orb of Frozen Water",
         "receives": [
           "Orb of Frozen Water"
         ],
-        "text": "Give the Blood Soaked Plasmatic Priest Robe to Omat Vastsea –- receive Orb of Frozen Water (This step is required to turn in the Signet Ring and may be time sensitive so have the Signet Ring before turning it in)"
+        "text": "Give the Blood Soaked Plasmatic Priest Robe to Omat Vastsea –- receive Orb of Frozen Water (This step is required to turn in the Signet Ring and may be time sensitive so have the Signet Ring before turning it in)",
+        "warn": "may be time sensitive so have the Signet Ring before turning it in"
       },
       {
         "id": "fd9b3cf6",
@@ -207,7 +206,7 @@
         ],
         "id": "1c09c63d",
         "kind": "give",
-        "note": "Ornate Sea Shell(v2); must be done after the Robe is turned in possibly directly after",
+        "note": "Must be done after the Robe is turned in possibly directly after",
         "npc": "Natasha Whitewater",
         "order": 10,
         "part": "Orb of Clear Water",
@@ -304,7 +303,7 @@
         ],
         "id": "dd3b2f9e",
         "kind": "give",
-        "note": "at (-1370, -331); he will poof",
+        "note": "at (-1370, -331)",
         "npc": "Zordak Ragefire",
         "order": 16,
         "part": "Orb of Vapor (Classic)",
@@ -316,14 +315,14 @@
         "zone": "Nagafen's Lair"
       },
       {
-        "id": "7eb96177",
+        "id": "bbe44244",
         "kind": "loot",
         "order": 17,
         "part": "Orb of Vapor (Classic)",
         "receives": [
           "Pearlescent Fragment"
         ],
-        "text": "Kill mobs in Skyfire Mountains for 4 Pearlescent Fragments",
+        "text": "Kill Mobs in Skyfire Mountains to get 4 Pearlescent Fragments",
         "zone": "Skyfire Mountains"
       },
       {
@@ -351,22 +350,22 @@
             "item": "Assembled Pearlescent Shard"
           }
         ],
-        "id": "1504c7aa",
+        "id": "dbe97375",
         "kind": "give",
-        "note": "at (3033, -3230) NW; spawns Zordak Ragefire",
+        "note": "at (3033, -3230) NE",
         "npc": "Warder Cecilia",
         "order": 19,
         "part": "Orb of Vapor (Classic)",
         "receives": [
           "Pearlescent Seal"
         ],
-        "text": "Turn in the Assembled Pearlescent Shard to Warder Cecilia at (3033, -3230) NW [Skyfire Mountains] giving you [Pearlescent Seal]] and spawning Zordak Ragefire, killing him spawns Zordakalicus Ragefire who you must also kill.",
+        "text": "Turn in the Assembled Pearlescent Shard to Warder Cecilia at (3033, -3230) NE [Skyfire Mountains] giving you [Pearlescent Seal]] and spawning Zordak Ragefire, killing him spawns Zordakalicus Ragefire who you must also kill.",
         "zone": "Skyfire Mountains"
       },
       {
         "id": "7cd15c94",
         "kind": "kill",
-        "note": "killing him spawns Zordakalicus Ragefire",
+        "note": "killing him spawns Zordakalicus Ragefire who you must also kill",
         "npc": "Zordak Ragefire",
         "order": 20,
         "part": "Orb of Vapor (Classic)",
@@ -391,17 +390,17 @@
         "text": "Loot the container Impure Heart of Zordak Ragefire and inside it combine the Swirling Pearl and Pearlescent Seal into the Heart of Zordak Ragefire."
       },
       {
-        "id": "e2c197f2",
+        "id": "1e4aee4d",
         "kind": "craft",
         "needs": [
-          {
-            "item": "Impure Heart of Zordak Ragefire"
-          },
           {
             "item": "Swirling Pearl"
           },
           {
             "item": "Pearlescent Seal"
+          },
+          {
+            "item": "Impure Heart of Zordak Ragefire"
           }
         ],
         "order": 23,
@@ -409,7 +408,7 @@
         "receives": [
           "Heart of Zordak Ragefire"
         ],
-        "text": "Combine Swirling Pearl and Pearlescent Seal inside the Impure Heart of Zordak Ragefire"
+        "text": "Combine Swirling Pearl and Pearlescent Seal in the Impure Heart of Zordak Ragefire"
       },
       {
         "gives": [
@@ -419,14 +418,15 @@
         ],
         "id": "9491f238",
         "kind": "give",
-        "note": "Do NOT do this until ready to turn all orbs into Jhassad, as this step spawns Jhassad for the final turn in",
+        "note": "this step spawns Jhassad for the final turn in",
         "npc": "Omat Vastsea",
         "order": 24,
         "part": "Orb of Vapor (Classic)",
         "receives": [
           "Orb of Vapor"
         ],
-        "text": "Give Heart of Zordak Ragefire to Omat Vastsea – receive Orb of Vapor (Do NOT do this until ready to turn all orbs into Jhassad, as this step spawns Jhassad for the final turn in)"
+        "text": "Give Heart of Zordak Ragefire to Omat Vastsea – receive Orb of Vapor (Do NOT do this until ready to turn all orbs into Jhassad, as this step spawns Jhassad for the final turn in)",
+        "warn": "Do NOT do this until ready to turn all orbs into Jhassad"
       },
       {
         "gives": [
@@ -440,40 +440,39 @@
             "item": "Orb of Vapor"
           }
         ],
-        "id": "0af0f048",
+        "id": "a0f007be",
         "kind": "give",
         "note": "This spawns the Avatar of Water in the lake",
         "npc": "Jhassad Oceanson",
         "order": 25,
         "part": "Water Sprinkler of Nem Ankh",
         "receives": [
-          "Orb of Triumvirate"
+          "Orb of the Triumvirate"
         ],
-        "text": "Give all three orbs (Frozen Water / Clear Water / Vapor) to Jhassad Oceanson in Timorous Deep -- receive Orb of Triumvirate (This spawns the Avatar of Water in the lake)",
+        "text": "Give all three orbs (Frozen Water / Clear Water / Vapor) to Jhassad Oceanson in Timorous Deep -- receive Orb of the Triumvirate (This spawns the Avatar of Water in the lake)",
         "zone": "Timorous Deep"
       },
       {
         "gives": [
           {
-            "item": "Orb of Triumvirate"
+            "item": "Orb of the Triumvirate"
           }
         ],
-        "id": "1cf84325",
+        "id": "cb1344b6",
         "kind": "give",
-        "note": "does not respond to hails",
+        "note": "If you give it to him while he is on his roam path, you will not receive experience.",
         "npc": "Avatar of Water",
         "order": 26,
         "part": "Water Sprinkler of Nem Ankh",
         "receives": [
           "Water Sprinkler of Nem Ankh"
         ],
-        "text": "Give Orb of Triumvirate to Avatar of Water –- receive Water Sprinkler of Nem Ankh",
-        "warn": "If you give it to him while he is on his roam path, you will not receive experience"
+        "text": "Give Orb of the Triumvirate to Avatar of Water –- receive Water Sprinkler of Nem Ankh"
       }
     ]
   },
   "page": "Cleric Epic Quest",
-  "pageRev": 202634,
+  "pageRev": 205586,
   "pageid": 15166,
   "reading": {
     "factionGates": [],
@@ -528,22 +527,26 @@
         "item": "Orb of Vapor"
       },
       {
-        "item": "Orb of Triumvirate"
+        "item": "Orb of the Triumvirate"
       }
     ],
     "page": "Cleric Epic Quest",
-    "pageRev": 202634,
+    "pageRev": 205586,
     "prereqQuests": [],
     "problems": [
-      "The page does not say where Zordak Ragefire spawns after the Warder Cecilia turn-in; the kill step carries no zone.",
-      "Two different 'Ornate Sea Shell' items (the first and the v2) share one name; both are written as Ornate Sea Shell.",
-      "The top notes say a Zordak turn-in had to be repeated after a bug; the steps do not mention a repeat.",
-      "Warder Cecilia's turn-in line has a stray bracket ('[Pearlescent Seal]]'); written as Pearlescent Seal."
+      "Lord Gimblox's spawn timer differs: the short walkthrough says 18 minutes, the dialogue walkthrough says 19 minutes. No timer is written into the steps.",
+      "The Shimmering Pearl step says Zordak Ragefire will poof and give the pearls, while the Orb of Vapor section says he attacks you and must be killed; both kill steps are written from the checklist and walkthrough.",
+      "No zone is named for the Zordak Ragefire and Zordakalicus Ragefire kills, so none is set.",
+      "The Pearlescent Fragments drop from mobs in Skyfire Mountains that the page does not name; the step has no npc.",
+      "The second Ornate Sea Shell is written 'Ornate Sea Shell(v2)' in the checklist; the step uses the item name as written by the link target.",
+      "Naxot Deepwater (checklist) is written Naxton Deepwater in the dialogue.",
+      "Ixiblat Fer is also written Ixilblat Fer and Ikiblat in the dialogue; the checklist spelling is used.",
+      "Shimmering Pearl is written with an asterisk in the checklist and without it in the text; the asterisk form is used."
     ],
     "steps": [
       {
         "kind": "kill",
-        "note": "remember to have Enduring Breath active",
+        "note": "He is a rare spawn on a 29 minute spawn timer with a placeholder.",
         "npc": "Lord Bergurgle",
         "part": "Orb of Frozen Water",
         "receives": [
@@ -559,22 +562,21 @@
           }
         ],
         "kind": "give",
-        "note": "Natasha Whitewater spawns nearby; she will despawn 5 minutes after spawning unless engaged in combat",
+        "note": "Natasha Whitewater will despawn 5 minutes after spawning in Lake Rathetear unless engaged in combat",
         "npc": "Shmendrik Lavawalker",
         "part": "Orb of Frozen Water",
         "receives": [
           "Oil of Fennin Ro"
         ],
-        "text": "Give Lord Bergurgle's Crown to Shmendrik Lavawalker",
+        "text": "Give Lord Bergurgle's Crown to Shmendrik Lavawalker to spawn Natasha Whitewater nearby",
         "zone": "Lake Rathetear"
       },
       {
         "kind": "kill",
-        "note": "spawns A Spirit of Flame",
+        "note": "Kill him to spawn A Spirit of Flame",
         "npc": "Shmendrik Lavawalker",
         "part": "Orb of Frozen Water",
-        "text": "Kill Shmendrik Lavawalker",
-        "zone": "Lake Rathetear"
+        "text": "Kill Shmendrik Lavawalker"
       },
       {
         "kind": "kill",
@@ -593,7 +595,6 @@
           }
         ],
         "kind": "give",
-        "note": "will despawn 5 minutes after spawning unless engaged in combat and after turning in the Damaged Goblin Crown",
         "npc": "Natasha Whitewater",
         "part": "Orb of Frozen Water",
         "receives": [
@@ -608,12 +609,13 @@
           }
         ],
         "kind": "give",
+        "note": "Paradise area of Timorous Deep, loc -11565, -2235",
         "npc": "Omat Vastsea",
         "part": "Orb of Frozen Water",
         "receives": [
           "Coral Statue of Tarew"
         ],
-        "text": "Give Ornate Sea Shell to Omat Vastsea in Timorous Deep",
+        "text": "Give Ornate Sea Shell to Omat Vastsea",
         "zone": "Timorous Deep"
       },
       {
@@ -623,10 +625,10 @@
           }
         ],
         "kind": "give",
-        "note": "causes them to become A Plasmatic Priest; a seeker spawns at 9 A.M. and despawns at 9 P.M. game time",
+        "note": "He is on the upper level at (326,38,29) and will spawn at 9 A.M. and despawn at 9 P.M. game time.",
         "npc": "A Seeker",
         "part": "Orb of Frozen Water",
-        "text": "Give the Coral Statue of Tarew to A Seeker in The Temple of Solusek Ro",
+        "text": "Give the Coral Statue of Tarew to a Seeker",
         "zone": "The Temple of Solusek Ro"
       },
       {
@@ -647,13 +649,14 @@
           }
         ],
         "kind": "give",
-        "note": "required to turn in the Signet Ring; may be time sensitive, so have the Signet Ring before turning it in",
+        "note": "This step is required to turn in the Signet Ring",
         "npc": "Omat Vastsea",
         "part": "Orb of Frozen Water",
         "receives": [
           "Orb of Frozen Water"
         ],
-        "text": "Give the Blood Soaked Plasmatic Priest Robe to Omat Vastsea"
+        "text": "Give Blood Soaked Plasmatic Priest Robe to Omat Vastsea",
+        "warn": "may be time sensitive so have the Signet Ring before turning it in"
       },
       {
         "kind": "kill",
@@ -672,13 +675,13 @@
           }
         ],
         "kind": "give",
-        "note": "a second Ornate Sea Shell (v2); must be done after the Robe is turned in, possibly directly after",
+        "note": "Must be done after the Robe is turned in possibly directly after",
         "npc": "Natasha Whitewater",
         "part": "Orb of Clear Water",
         "receives": [
           "Ornate Sea Shell"
         ],
-        "text": "Give Lord Gimblox's Signet Ring to Natasha Whitewater in Timorous Deep",
+        "text": "Give Lord Gimblox's Signet Ring to Natasha Whitewater",
         "zone": "Timorous Deep"
       },
       {
@@ -688,17 +691,18 @@
           }
         ],
         "kind": "give",
-        "note": "spawns Ixiblat Fer",
+        "note": "This spawns Ixiblat Fer",
         "npc": "Naxot Deepwater",
         "part": "Orb of Clear Water",
         "receives": [
           "Message to Natasha"
         ],
-        "text": "Give Ornate Sea Shell (v2) to Naxot Deepwater in Burning Woods",
+        "text": "Give Ornate Sea Shell to Naxot Deepwater",
         "zone": "Burning Woods"
       },
       {
         "kind": "kill",
+        "note": "This drops every time.",
         "npc": "Ixiblat Fer",
         "part": "Orb of Clear Water",
         "receives": [
@@ -709,6 +713,7 @@
       },
       {
         "kind": "kill",
+        "note": "Loot a Singed Scroll off him which drops every time.",
         "npc": "Overking Bathezid",
         "part": "Orb of Clear Water",
         "receives": [
@@ -741,13 +746,13 @@
           }
         ],
         "kind": "give",
-        "note": "this does not despawn Natasha",
+        "note": "This does not despawn Natasha",
         "npc": "Natasha Whitewater",
         "part": "Orb of Vapor (Classic)",
         "receives": [
           "Shimmering Pearl*"
         ],
-        "text": "Give Message to Natasha to Natasha Whitewater in Timorous Deep",
+        "text": "Give Message to Natasha to Natasha Whitewater",
         "zone": "Timorous Deep"
       },
       {
@@ -757,7 +762,7 @@
           }
         ],
         "kind": "give",
-        "note": "at (-1370, -331); he will poof",
+        "note": "at (-1370, -331)",
         "npc": "Zordak Ragefire",
         "part": "Orb of Vapor (Classic)",
         "receives": [
@@ -773,7 +778,7 @@
         "receives": [
           "Pearlescent Fragment"
         ],
-        "text": "Kill mobs in Skyfire Mountains for 4 Pearlescent Fragments",
+        "text": "Kill Mobs in Skyfire Mountains to get 4 Pearlescent Fragments",
         "zone": "Skyfire Mountains"
       },
       {
@@ -791,7 +796,7 @@
         "receives": [
           "Assembled Pearlescent Shard"
         ],
-        "text": "Combine the 4 Pearlescent Fragments in Zordak's Box of Bindings"
+        "text": "Combine 4 Pearlescent Fragments in Zordak's Box of Bindings"
       },
       {
         "gives": [
@@ -800,7 +805,7 @@
           }
         ],
         "kind": "give",
-        "note": "at (3033, -3230) NW; spawns Zordak Ragefire, and killing him spawns Zordakalicus Ragefire",
+        "note": "at (3033, -3230) NE",
         "npc": "Warder Cecilia",
         "part": "Orb of Vapor (Classic)",
         "receives": [
@@ -811,16 +816,17 @@
       },
       {
         "kind": "kill",
+        "note": "killing him spawns Zordakalicus Ragefire who you must also kill",
         "npc": "Zordak Ragefire",
         "part": "Orb of Vapor (Classic)",
         "text": "Kill Zordak Ragefire"
       },
       {
         "kind": "kill",
+        "note": "Normal Nagafen tactics apply.",
         "npc": "Zordakalicus Ragefire",
         "part": "Orb of Vapor (Classic)",
-        "text": "Kill Zordakalicus Ragefire",
-        "zone": "Skyfire Mountains"
+        "text": "Kill Zordakalicus Ragefire"
       },
       {
         "kind": "loot",
@@ -834,20 +840,20 @@
         "kind": "craft",
         "needs": [
           {
-            "item": "Impure Heart of Zordak Ragefire"
-          },
-          {
             "item": "Swirling Pearl"
           },
           {
             "item": "Pearlescent Seal"
+          },
+          {
+            "item": "Impure Heart of Zordak Ragefire"
           }
         ],
         "part": "Orb of Vapor (Classic)",
         "receives": [
           "Heart of Zordak Ragefire"
         ],
-        "text": "Combine Swirling Pearl and Pearlescent Seal inside the Impure Heart of Zordak Ragefire"
+        "text": "Combine Swirling Pearl and Pearlescent Seal in the Impure Heart of Zordak Ragefire"
       },
       {
         "gives": [
@@ -856,13 +862,14 @@
           }
         ],
         "kind": "give",
-        "note": "Do NOT do this until ready to turn all orbs into Jhassad; this step spawns Jhassad",
+        "note": "this step spawns Jhassad for the final turn in",
         "npc": "Omat Vastsea",
         "part": "Orb of Vapor (Classic)",
         "receives": [
           "Orb of Vapor"
         ],
-        "text": "Give Heart of Zordak Ragefire to Omat Vastsea"
+        "text": "Give Heart of Zordak Ragefire to Omat Vastsea",
+        "warn": "Do NOT do this until ready to turn all orbs into Jhassad"
       },
       {
         "gives": [
@@ -877,54 +884,50 @@
           }
         ],
         "kind": "give",
-        "note": "spawns the Avatar of Water in the lake",
+        "note": "This spawns the Avatar of Water in the lake",
         "npc": "Jhassad Oceanson",
         "part": "Water Sprinkler of Nem Ankh",
         "receives": [
-          "Orb of Triumvirate"
+          "Orb of the Triumvirate"
         ],
-        "text": "Give all three orbs to Jhassad Oceanson in Timorous Deep",
+        "text": "Give all three orbs (Frozen Water / Clear Water / Vapor) to Jhassad Oceanson",
         "zone": "Timorous Deep"
       },
       {
         "gives": [
           {
-            "item": "Orb of Triumvirate"
+            "item": "Orb of the Triumvirate"
           }
         ],
         "kind": "give",
-        "note": "does not respond to hails",
+        "note": "If you give it to him while he is on his roam path, you will not receive experience.",
         "npc": "Avatar of Water",
         "part": "Water Sprinkler of Nem Ankh",
         "receives": [
           "Water Sprinkler of Nem Ankh"
         ],
-        "text": "Give Orb of Triumvirate to Avatar of Water",
-        "warn": "If you give it to him while he is on his roam path, you will not receive experience"
+        "text": "Give Orb of the Triumvirate to Avatar of Water"
       }
     ],
-    "wikiFix": "Name the zone for the Zordak Ragefire kill and mark the second Ornate Sea Shell as a separate item name."
+    "wikiFix": "Name the zone and the mob for the Skyfire Mountains Pearlescent Fragment kills and for both Zordak Ragefire kills in the checklist lines."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-10",
+  "reviewedAt": "2026-12-14",
   "ruled": [
     "steps: step \"Kill Mobs in Skyfire Mountains to get 4 Pearlescen\": kind craft against the rules' loot",
     "steps: step \"Kill Mobs in Skyfire Mountains to get 4 Pearlescen\": receives drops Pearlescent Fragment",
     "steps: step \"Kill Mobs in Skyfire Mountains to get 4 Pearlescen\": receives drops Zordak's Box of Bindings"
   ],
-  "rulesHash": "8d56c60aed8f",
-  "signals": [
-    "pageChanged"
-  ],
+  "rulesHash": "49348d603810",
   "validation": {
     "ok": true,
     "unmatched": [],
     "unresolved": [
       "item \"Pearlescent Seal\": not in our data",
       "item \"Orb of Vapor\": not in our data",
-      "item \"Orb of Triumvirate\": not in our data"
+      "item \"Orb of the Triumvirate\": not in our data"
     ]
   },
   "verdict": "override",
-  "wikiFix": "Split the Orb of Vapor lines into separate steps: loot 4 [[Pearlescent Fragment]]; combine in [[Zordak's Box of Bindings]]; give shard to [[Warder Cecilia]] (to receive Pearlescent Seal); kill Zordak Ragefire then Zordakalicus Ragefire; combine in the Impure Heart. Fix the stray bracket in '[Pearlescent Seal]]' and link Orb of Vapor and Orb of Triumvirate."
+  "wikiFix": "Split the Skyfire Mountains / Warder Cecilia / Impure Heart lines into one act per line (loot fragments; combine in the Box; give Shard to Warder Cecilia to receive Pearlescent Seal; kill Zordak Ragefire; kill Zordakalicus Ragefire; combine Swirling Pearl and Pearlescent Seal). Link [[Orb of Vapor]] and [[Orb of the Triumvirate]]. State whether Zordak poofs or attacks after the Shimmering Pearl."
 }
