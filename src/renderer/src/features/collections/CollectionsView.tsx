@@ -5,7 +5,7 @@
 // Completed pages are hidden until Show completed is on (remembered; owner, 2026-12-08).
 // Every count and filter comes from shared/collections/view.ts; this file draws.
 
-import { type JSX, useEffect, useMemo, useRef, useState } from 'react'
+import { type JSX, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { Box, Button, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { searchCollections, type CollectionHit } from '@shared/collections/search'
 import { chapterPages, collectionsSummary, hiddenCompleted, shownChapter, visibleBooks, visiblePages, type CollectionFilter, type PageView } from '@shared/collections/view'
@@ -134,7 +134,9 @@ export default function CollectionsView({ onOpenLoot }: { onOpenLoot?: (item: st
   const keep = s.target?.pageId
   const pages = useMemo(() => visiblePages(all, s.filter, s.showCompleted, keep), [all, s.filter, s.showCompleted, keep])
   const hidden = hiddenCompleted(all, s.filter, s.showCompleted, keep)
-  const hits = useMemo(() => searchCollections(catalogue, s.query), [catalogue, s.query])
+  // The box echoes s.query at once; the catalogue scan reads the DEFERRED text (AGENTS.md's search rule).
+  const asked = useDeferredValue(s.query)
+  const hits = useMemo(() => searchCollections(catalogue, asked), [catalogue, asked])
   useJump(s.target)
   const scrollRef = useRef<HTMLDivElement>(null)
   useHistoryScroll('collections', 'scroll', scrollRef, d.ready)
