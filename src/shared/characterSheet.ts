@@ -83,6 +83,8 @@ import {
 } from './outputs/inventory'
 import { AMPLIFICATION_SOCKET_INDEX, SOCKET_TYPE_OF_INDEX, amplificationOf } from './planner/inventorySlots'
 import { ownershipKey } from './planner/ownership'
+import type { GearStatKey, GearStats } from './planner/gear'
+import { wornRepeats, wornSource, wornStatsWords } from './planner/wornEffect'
 
 // ---- the grid ------------------------------------------------------------------------
 
@@ -416,6 +418,35 @@ export interface GearTotals {
   counted: number
   /** worn items the committed DB knew nothing about; their stats are in NO total above */
   unknown: number
+  /**
+   * THE WORN EFFECTS (owner, 2026-12-14: worn-effect stats count): one row per worn item whose worn
+   * effect (its Worn socket's exaltation, else its own) adds a stat or is not known. Their stats are IN
+   * the totals above, once per effect (`planner/wornEffect.ts` rule 3).
+   */
+  worn: WornEffectRow[]
+}
+
+/** One worn item's worn effect, as the gear panel lists it. */
+export interface WornEffectRow {
+  /** the worn item's name */
+  item: string
+  /** the effect's name */
+  name: string
+  /** "+12 AC, +10 ATK"; empty when not known */
+  text: string
+  /** counted: in the totals; repeat: another item gives the same effect, counted there; unknown: the spell list lacks it */
+  state: 'counted' | 'repeat' | 'unknown'
+  /** the effect came from an exaltation in the Worn socket (its name) */
+  exaltation?: string
+}
+
+/** A worn item's worn effect, read main-side: its Worn socket's exaltation, else its own (`wornEffect.wornInSocket`). */
+export interface SheetWornEffect {
+  name: string
+  /** what it adds beyond the item's own block; absent = the spell list lacks it (counts nothing) */
+  stats?: GearStats
+  /** the exaltation in the Worn socket that gives it */
+  exaltation?: string
 }
 
 /**
@@ -485,6 +516,10 @@ export interface WornItemBlock {
   amplified?: boolean
   /** worn in the Ammo slot: it gives no stats there (owner, 2026-12-13), so the sum leaves it out */
   ammo?: boolean
+  /** the item's name, for the worn-effect list */
+  item?: string
+  /** its worn effect in force (`SheetWornEffect`); absent when it has none */
+  wornEffect?: SheetWornEffect
 }
 
 /**
@@ -523,12 +558,61 @@ export function sumGear(worn: readonly WornItemBlock[]): GearTotals {
     foldStats(block.saves, saves, unsummed)
   }
 
+  const effects = foldWorn(worn, { stats, saves, unsummed })
+  ac += effects.ac
+
   return {
     ac,
     stats: ordered(stats),
     saves: [...saves.values()].sort((a, b) => a.label.localeCompare(b.label)),
     unsummed: [...unsummed.values()].sort((a, b) => a.label.localeCompare(b.label)),
     counted,
-    unknown
+    unknown,
+    worn: effects.rows
   }
+}
+
+/** A gear stat key as the item pages spell it, so a worn effect's stat folds into the same row as the items'. */
+function blockKey(key: GearStatKey): string {
+  const spelled: Partial<Record<GearStatKey, string>> = { MP: 'MANA', HP_REGEN: 'HP REGEN', MANA_REGEN: 'MANA REGEN', END_REGEN: 'END REGEN' }
+  return spelled[key] ?? key.replace('_', ' ')
+}
+
+/**
+ * The worn effects folded into the totals, once per effect (the highest rank of a family counts; Ammo gives
+ * nothing), and the list the panel draws. AC adds to `ac`; haste is a percent, stated beside the items' own.
+ */
+function foldWorn(
+  worn: readonly WornItemBlock[],
+  into: { stats: Map<string, GearStat>; saves: Map<string, GearStat>; unsummed: Map<string, GearUnsummed> }
+): { ac: number; rows: WornEffectRow[] } {
+  const live = worn.map((w) => (w.ammo === true || w.block === undefined ? undefined : w.wornEffect))
+  const repeats = wornRepeats(live.map((e) => wornSource(e)))
+  let ac = 0
+  const rows: WornEffectRow[] = []
+  live.forEach((e, i) => {
+    if (e === undefined) return
+    const base = { item: worn[i].item ?? '', name: e.name, ...(e.exaltation === undefined ? {} : { exaltation: e.exaltation }) }
+    if (e.stats === undefined) {
+      rows.push({ ...base, text: '', state: 'unknown' })
+      return
+    }
+    const text = wornStatsWords(e.stats)
+    if (text === '') return
+    if (repeats.has(i)) {
+      rows.push({ ...base, text, state: 'repeat' })
+      return
+    }
+    rows.push({ ...base, text, state: 'counted' })
+    const items: ItemStat[] = []
+    const saves: ItemStat[] = []
+    for (const [k, v] of Object.entries(e.stats) as [GearStatKey, number][]) {
+      if (k === 'AC') ac += v
+      else if (k === 'HASTE') items.push({ key: 'HASTE', value: `${String(v)}%` })
+      else (k.startsWith('SV_') ? saves : items).push({ key: blockKey(k), value: v >= 0 ? `+${String(v)}` : String(v) })
+    }
+    foldStats(items, into.stats, into.unsummed)
+    foldStats(saves, into.saves, into.unsummed)
+  })
+  return { ac, rows }
 }

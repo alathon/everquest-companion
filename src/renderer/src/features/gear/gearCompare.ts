@@ -60,6 +60,8 @@ import { ITEM_MERGE_MAX_TIER } from '../../../../shared/itemStats'
 import { isAmplified, percentLabel, withAmplification, type ItemUpgradeState } from '../../../../shared/itemUpgrade'
 import { GEAR_PERCENT_STAT_KEYS, GEAR_STAT_KEYS, isGearStatKey, type GearRow, type GearStatKey, type GearStats } from '../../../../shared/planner/gear'
 import { gearRatio, scaleGearRow } from '../../../../shared/planner/gearScale'
+import { withWornSocket } from '../../../../shared/planner/wornEffect'
+import { itemTierKey } from '../../../../shared/itemStats'
 import { handsRatio, type OffHand, type Swing } from '../../../../shared/planner/meleeModel'
 import type { PlannerInventoryHost } from '../../../../shared/planner/inventorySlots'
 import { gearHandedness } from '../../../../shared/planner/roleWeights'
@@ -135,7 +137,9 @@ export interface WornCell {
 export function wornCell(host: PlannerInventoryHost, byKey: ReadonlyMap<string, GearRow>, state: ItemUpgradeState): WornCell {
   const base = byKey.get(host.key)
   const amplified = host.amplified === true
-  const row = base === undefined ? undefined : scaleGearRow(base, withAmplification(state, amplified))
+  // Its Worn socket as the dump states it: a worn exaltation's effect counts on it, an emptied socket gives none (`wornEffect.ts`).
+  const gem = host.wornSocket === undefined ? undefined : host.wornSocket === null ? null : (byKey.get(itemTierKey(host.wornSocket)) ?? { worn: { name: host.wornSocket } })
+  const row = base === undefined ? undefined : withWornSocket(scaleGearRow(base, withAmplification(state, amplified)), gem)
   return { name: host.name, tier: host.tier, ...(amplified ? { amplified } : {}), row }
 }
 

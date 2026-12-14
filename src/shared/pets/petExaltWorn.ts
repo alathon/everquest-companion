@@ -4,65 +4,24 @@
 //
 // A Worn Exaltation gives its donor's WORN EFFECT, a spell ("Razing Sword of Skarlon" gives Serpent
 // Sight), not the donor's stats. So the value is read off the spell's effect lines (spells.json,
-// through the spell lookup): `spellStatGrants` for the stat lines, the pool reader for `per tick`
-// regen, and the two `HP regen` / `MP regen` lines (Heritage of Mistmoore). A sight or breath effect
-// adds nothing a pet score counts, so it is left off the list. A ramp is read at the pet's level
-// (a worn effect's level is the item's, which no source states).
+// through the spell lookup) by the one reader the gear sheets share, `planner/wornEffect.wornStats`
+// (`spellStatGrants` for the stat lines, the pool reader for `per tick` regen, the `HP regen` /
+// `MP regen` spelling). A sight or breath effect adds nothing a pet score counts, so it is left off
+// the list. A ramp is read at the pet's level (a worn effect's level is the item's, which no source states).
 //
 // Owner's ruling (2026-12-04): worn stat exaltations show as helping (stats count on pets), though
 // no one has yet checked that a worn exaltation on PET gear counts (plans/2026-12-04-pets-tab.md "Open tests").
 // Same-name worn effects do not stack, so a family counts once on the pet (MEASURED.md
 // "Exaltations"); one physical gem goes in one place.
 
-import type { GearEffect, GearStatKey, GearStats } from '../planner/gear'
-import { isGearStatKey } from '../planner/gear'
-import { spellStatGrants, type SpellStatGrant } from '../spellStats'
-import { parseHpLine, parseManaLine } from '../spellPoolLine'
+import type { GearEffect, GearStats } from '../planner/gear'
+import { statsText, wornFamily as familyOfName, wornStats } from '../planner/wornEffect'
 import { setValue, type PetMode, type PetScoreContext, type Placed } from './petScore'
 import { gemEffect, socketEffect, type OwnedGem, type PetExaltItem } from './petExalt'
 import { gemFits, type AdviceContext, type GemOffer } from './petExaltAdvice'
 
-/** `Increase HP regen by 1` / `Increase MP regen by 1`: the spell list's other spelling of regen. */
-const REGEN_LINE = /^increase (hp|mp) regen by (\d+)$/i
-
-function addStat(out: GearStats, key: GearStatKey, n: number): void {
-  out[key] = (out[key] ?? 0) + n
-}
-
-/** A gear stat a grant can add to: points, or haste in percent (a percent never adds to points). */
-const gearKeyOf = (g: SpellStatGrant): GearStatKey | null => (isGearStatKey(g.key) && g.percent === (g.key === 'HASTE') ? g.key : null)
-
-/** The regen one line states per tick: the pool reader's `per tick` lines, then the `HP regen` spelling. */
-function regenOf(line: string, level: number): [GearStatKey, number] | null {
-  const hp = parseHpLine(line, level)
-  if (hp?.perTick && hp.direction === 'up') return ['HP_REGEN', Math.trunc(hp.amount)]
-  const mana = parseManaLine(line, level)
-  if (mana?.perTick && mana.direction === 'up') return ['MANA_REGEN', Math.trunc(mana.amount)]
-  const regen = REGEN_LINE.exec(line.trim())
-  return regen ? [regen[1].toLowerCase() === 'hp' ? 'HP_REGEN' : 'MANA_REGEN', Number(regen[2])] : null
-}
-
-/** What a worn effect's lines add, in the gear vocabulary: points, haste as a percent. */
-export function wornStats(lines: readonly string[] | undefined, level: number): GearStats {
-  const out: GearStats = {}
-  for (const g of spellStatGrants(lines, level)) {
-    const key = gearKeyOf(g)
-    if (key !== null) addStat(out, key, g.amount)
-  }
-  for (const line of lines ?? []) {
-    const r = regenOf(line, level)
-    if (r !== null) addStat(out, r[0], r[1])
-  }
-  return out
-}
-
-/** The stats in words ("ATK +10, HP regen +2"), for a table cell. */
-export function statsText(stats: GearStats): string {
-  const words: Partial<Record<GearStatKey, string>> = { HP_REGEN: 'HP regen', MANA_REGEN: 'mana regen', MP: 'mana', ATTACK: 'ATK' }
-  return Object.entries(stats)
-    .map(([k, v]) => `${words[k as GearStatKey] ?? k.replace('SV_', 'SV ')} ${v >= 0 ? '+' : ''}${String(v)}${k === 'HASTE' ? '%' : ''}`)
-    .join(', ')
-}
+// The reader and the words live in `planner/wornEffect.ts` (the gear sheets count worn effects too).
+export { statsText, wornStats }
 
 /** What the worn scoring needs beside the advice context. */
 export interface WornContext extends AdviceContext {
@@ -102,7 +61,7 @@ const EPS = 1e-6
 
 /** A worn effect's family: its name, a trailing rank cut ("Flowing Thought I" and II are one). */
 export function wornFamily(effect: GearEffect | null): string | null {
-  return effect === null ? null : effect.name.replace(/\s+[IVX]+$/i, '').trim().toLowerCase()
+  return effect === null ? null : familyOfName(effect.name)
 }
 
 /** The worn families already on the pet, per item: what each item's Worn socket gives now (or likely gives). */

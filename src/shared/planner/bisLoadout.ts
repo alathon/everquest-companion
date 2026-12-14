@@ -6,7 +6,7 @@
 // PURE, relative value imports (the shared/planner house rule) so the node test runner loads it.
 
 import type { GearRow } from './gear'
-import { capsBind, cappedValue, improveUnderCaps, pastCapPoints, sumLoadout, type CapCell, type CapRules } from './bisCaps'
+import { capsBind, cappedValue, improveUnderCaps, pastCapPoints, sumLoadout, type CapCell, type CapRules, type WornPart } from './bisCaps'
 import { searchLoadout, type HasteRate, type SearchCandidate, type SearchCell } from './bisSearch'
 import { PLAN_SLOTS, isAnyCell, type PlanSlotId } from './types'
 import type { TierTerm } from './tierWeights'
@@ -26,6 +26,8 @@ export interface Scored extends SearchCandidate {
   prio: number
   /** its stated stats, for the attribute caps the caps pass reads */
   attrs: GearRow['stats']
+  /** its worn effect's share, so the caps pass counts one effect once (`bisCaps.WornPart`) */
+  worn?: WornPart
 }
 
 /** PRIMARY before SECONDARY, so the two-hander rule sees the hand first; ANY cells last. */
