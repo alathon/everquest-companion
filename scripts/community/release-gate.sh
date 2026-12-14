@@ -29,7 +29,7 @@
 # --rerun reads the last red stamp and the files changed since its commit:
 #   - typecheck, lint and unit always run again (about 3 minutes; they are cheap and global);
 #   - cargo runs again if it was red or an engine input changed since then, else it is carried;
-#   - e2e: carried when it was green and only docs changed; when every change is a test file
+#   - e2e: carried when it was green and only docs or release tooling (scripts/community/) changed; when every change is a test file
 #     (tests/e2e/**, tests/*.test.mts) only the red specs and the specs that import a changed e2e
 #     helper (followed through helper imports) run; any other change (src/, engine/, scripts/,
 #     fixtures, package files) runs every spec again. A test file cannot change what the app does,
@@ -112,7 +112,7 @@ if [ "$mode" = rerun ]; then
   only_docs=1; only_tests=1
   for f in "${changed[@]}"; do
     case "$f" in
-      docs/*|*.md) ;;
+      docs/*|*.md|scripts/community/*) ;;   # release tooling ships in no build
       tests/e2e/run-all.mts|tests/e2e/build.mts|tests/e2e/appWindow.mts) only_docs=0; only_tests=0 ;;
       tests/e2e/*|tests/*.test.mts) only_docs=0 ;;
       *) only_docs=0; only_tests=0 ;;
@@ -192,7 +192,7 @@ lane_checks() {
 lane_unit() {
   bash scripts/community/known-reds.sh > "$logs/unit.log" 2>&1; echo $? > "$logs/unit.status"
   case "$run_cargo" in
-    1) ( cd engine && nice -n 10 cargo test --workspace ) > "$logs/cargo.log" 2>&1; echo $? > "$logs/cargo.status" ;;
+    1) ( cd engine && nice -n 10 cargo test --workspace --no-fail-fast ) > "$logs/cargo.log" 2>&1; echo $? > "$logs/cargo.status" ;;
     *) echo "$run_cargo" > "$logs/cargo.status" ;;
   esac
 }
