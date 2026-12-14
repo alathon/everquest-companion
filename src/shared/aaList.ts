@@ -101,6 +101,15 @@ export function aaBlockRank(row: AaTableRow, block: AaListBlock): number | null 
 }
 
 /**
+ * Neighbours cannot both be one rank: two blocks the price alone placed at the same rank are a misread.
+ * Planar Power's table cost is `2/?/?/?/?` and every rank costs 2, so its 15 and 20 point blocks both
+ * read rank 1 and a holder of rank 3 showed 1 (the owner's 2026-12-13 list; cap 548 for 558).
+ */
+function samePriceRank(known: readonly BlockRead[]): boolean {
+  return known.length === 2 && known.every((k) => k.by === 'cost') && known[0].rank === known[1].rank
+}
+
+/**
  * The rank a row's blocks show: one block of rank 1 is unowned; two are current then next. Three or
  * more is a list the game had not settled (a run taken right after a purchase printed Pottery
  * Mastery's rank 2, rank 3 and an unsold "rank 4"; MEASURED.md), so it says nothing of the row.
@@ -118,6 +127,7 @@ export function aaRowListRank(row: AaTableRow, blocks: readonly AaListBlock[]): 
   if (blocks.length === 1) return read[0] === null ? null : read[0].rank === 1 ? 0 : read[0].rank
   const known = read.filter((k): k is BlockRead => k !== null)
   if (known.length === 0) return null
+  if (samePriceRank(known)) return null
   if (known.length === 2 && Math.abs(known[0].rank - known[1].rank) > 1) {
     const byText = known.filter((k) => k.by === 'text')
     return byText.length === 1 ? byText[0].rank : null
