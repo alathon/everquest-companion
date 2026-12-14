@@ -107,8 +107,13 @@ pub struct ZoneSession {
     /// miss of yours alone (`Agg::nothing_of_ours` drops the rest).
     pub start_ts: i64,
     pub last_ts: i64,
-    /// Sum of finalized-encounter wall durations (ms) — the DPS denominator.
+    /// Sum of finalized-encounter wall durations (ms): the stay's length (`durationSec`).
     pub finalized_ms: i64,
+    /// Sum of finalized-encounter Fight DPS clocks (ms, `Encounter::fight_clock_ms`): what the
+    /// stay's outgoing headline divides by, with the loose time (`stay_rate`). 0 in a checkpoint
+    /// written before it.
+    #[serde(default)]
+    pub finalized_clock_ms: i64,
     /// Sum of finalized-encounter `active_ms`.
     pub active_ms: i64,
 }
@@ -190,6 +195,28 @@ impl Encounter {
     /// not (`span_end_ts`). What `durationSec` and every rate over the fight's length divide by.
     pub fn span_ms(&self) -> i64 {
         self.last_ts.max(self.span_end_ts) - self.start_ts
+    }
+
+    /// The FIGHT DPS CLOCK in ms: the first to the last attack aimed AT the fight's mobs, landed or
+    /// not (a hit, a miss, a resist: `Agg::out_span`), so every outgoing row's damage and every row's
+    /// own clock lie inside it, and no row's Fight DPS can beat its Active DPS. What the fight's
+    /// outgoing headline (`outDps`, the summary's `dps`) divides by, so the Fight DPS mode, which
+    /// reads its divisor back off that headline (`shared/meterDpsMode.ts fightClockSec`), divides by
+    /// it too.
+    /// Owner, 2026-12-13 ("yes like EQL Parser"): a mob hitting the puller before anyone hits it
+    /// does not start the clock, and its hits after the last attack on it do not run it on. 0 when
+    /// nobody attacked a mob of the fight (only the mob hit you): there is no outgoing damage to
+    /// rate, the headline is 0, and a zone stay's Fight clock gets no time from it.
+    ///
+    /// The fight's LENGTH (`span_ms`, `durationSec`) is unchanged: incoming rows, the busy time, the
+    /// timeline and the closure still run on it.
+    pub fn fight_clock_ms(&self) -> i64 {
+        match self.agg.out_span {
+            Some((first, last)) => last - first,
+            // A checkpoint written before `out_span` (it has outgoing rows): the length, as then.
+            None if !self.agg.out.is_empty() => self.span_ms(),
+            None => 0,
+        }
     }
 
     /// Book an aggregate-only damage line's time into the fight's length (never its closure clock).

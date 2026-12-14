@@ -324,8 +324,10 @@ test('the setting: Fight by default, every mode round-trips through its stored w
   for (const m of DPS_MODES) assert.equal(readDpsMode(writeDpsMode(m)), m)
 })
 
-// REAL ENGINE OUTPUT, recorded 2026-12-13. `tests/fixtures/e2e-combat.log`'s first fight (a fire giant
-// warrior, slain on line 425, its fight closed by line 440) was cut after each `lines` count into
+// REAL ENGINE OUTPUT, recorded 2026-12-13 and re-recorded the same day when the Fight clock moved to
+// the attacks aimed AT the mob (only cut 418's outDps moved: 9806 / 51 before, 9806 / 52 now).
+// `tests/fixtures/e2e-combat.log`'s first fight (a fire giant warrior, slain on line 425, its fight
+// closed by line 440) was cut after each `lines` count into
 // `eqlog_Primitive_freeport.c<lines>.txt` and folded with this tree's
 // `engine/target/release/parity.exe <file> --snapshots --tz UTC`; each entry keeps the combat module's
 // `selected` segment fields the meter reads. Kept inline, not under tests/fixtures/, so the cargo gate
@@ -335,7 +337,7 @@ const RECORDED = [
   { lines: 100, active: true, outTotal: 1944, outDps: 149.53846153846155, durationSec: 13, entities: [{ id: 'you', total: 1944, dps: 149.53846153846155, ownSec: 13 }] },
   { lines: 200, active: true, outTotal: 4119, outDps: 158.42307692307693, durationSec: 26, entities: [{ id: 'you', total: 4119, dps: 158.42307692307693, ownSec: 26 }] },
   { lines: 300, active: true, outTotal: 5581, outDps: 150.83783783783784, durationSec: 37, entities: [{ id: 'you', total: 5581, dps: 150.83783783783784, ownSec: 37 }] },
-  { lines: 418, active: true, outTotal: 9806, outDps: 192.27450980392157, durationSec: 51, entities: [{ id: 'you', total: 9806, dps: 188.57692307692307, ownSec: 52 }] },
+  { lines: 418, active: true, outTotal: 9806, outDps: 188.57692307692307, durationSec: 51, entities: [{ id: 'you', total: 9806, dps: 188.57692307692307, ownSec: 52 }] },
   { lines: 425, active: true, outTotal: 9879, outDps: 189.98076923076923, durationSec: 52, entities: [{ id: 'you', total: 9879, dps: 189.98076923076923, ownSec: 52 }] },
   { lines: 440, active: false, outTotal: 9879, outDps: 189.98076923076923, durationSec: 52, entities: [{ id: 'you', total: 9879, dps: 189.98076923076923, ownSec: 52 }] }
 ]
@@ -345,22 +347,29 @@ test('engine output: the fight divisor grows while the fight is open, and the la
   const closed = RECORDED.find((s) => !s.active)
   assert.ok(closed && open.length >= 3)
   const secs = open.map((s) => fightClockSec(s, 'out'))
-  // The divisor is the fight's own span (last damage minus first), read back off the headline.
-  open.forEach((s, i) => close(secs[i], s.durationSec, `cut ${String(s.lines)}`))
-  for (let i = 1; i < secs.length; i++) assert.ok(secs[i] > secs[i - 1], `grows by cut ${String(open[i].lines)}`)
+  // The divisor is the fight's Fight clock (the last attack aimed at the mob minus the first, a miss
+  // included), read back off the headline. It is the fight's length (first to last damage line of
+  // anyone) at every cut but 418: there the last line is your miss at 20:42:02, an attack on the mob
+  // but no damage line, so the length is 51 s and the clock 52 s (owner, 2026-12-13: the clock is
+  // the attacks AT the mob, as EQLogParser's raid time counts hits and misses).
+  const wantSec: Record<number, number> = { 418: 52 }
+  open.forEach((s, i) => close(secs[i], wantSec[s.lines] ?? s.durationSec, `cut ${String(s.lines)}`))
+  // It never shrinks; from 418 to 425 it holds at 52 s (the miss at :02 already reached it).
+  for (let i = 1; i < secs.length; i++) assert.ok(secs[i] >= secs[i - 1], `never shrinks by cut ${String(open[i].lines)}`)
+  assert.ok(secs[secs.length - 1] > secs[0], 'grows over the fight')
   // Fight rows over that divisor add up to the engine's own headline at every cut.
   for (const s of RECORDED) {
     const rows = s.entities.map((e) => row(e.id, 'you', e.total, e.ownSec))
     const shown = level1(rows, false, dpsClock('fight', s, 'out'))
     close(shown.reduce((n, r) => n + r.dps, 0), s.outDps, `sum at ${String(s.lines)}`)
   }
-  // Fight and Active part where the engine's clocks do: at line 418 your last swing was a miss, so
-  // your own clock (52 s) runs past the fight's last damage (51 s).
+  // At line 418 your last swing was a miss: your own clock (52 s) runs past the fight's last damage
+  // line (51 s), and the Fight clock covers it, so Fight and Active agree for the only row.
   const cut418 = RECORDED.find((s) => s.lines === 418)
   assert.ok(cut418)
   const yours = cut418.entities[0]
   const rows418 = [row('you', 'you', yours.total, yours.ownSec)]
-  close(byId(level1(rows418, false, dpsClock('fight', cut418, 'out')), 'you').dps, 9806 / 51)
+  close(byId(level1(rows418, false, dpsClock('fight', cut418, 'out')), 'you').dps, 9806 / 52)
   close(byId(level1(rows418, false, dpsClock('active', cut418, 'out')), 'you').dps, yours.dps)
   // The last open snapshot and the closed fight: one divisor, one rate.
   const last = open[open.length - 1]
