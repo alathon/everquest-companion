@@ -1685,6 +1685,16 @@ Traps
 - The fold ignores `PollStats.restarted`: only truncate-to-empty or whole-file move is clean.
 - Log discovery is `/^eqlog_.+\.txt$/i`, non-recursive: an archive must not match it.
 - `tests/e2e/log-archive-trial.mts` (not in the suite) runs the whole flow on a log copy.
+- Law (2026-12-13, branch `arch-3-4-spells-respawn-1213`, app review architecture-4): the archive
+  never pushes `respawn.define`. Every remembered mob's learned rows (step 4.14) are read with the
+  engine op `respawn.history { keys }` (1 to 200 keys; `RespawnModule::history_rows`: each
+  remembered (zone, mob) of those keys as a plain watch would cut it, no custom time, no shared
+  name, watch list and revision untouched), on the live engine (`actions.ts liveRespawnHistory`)
+  and on a refresh's second engine (`secondEngine.ts foldRespawnHistory`). The old reader swapped
+  the live list for 40-key batches, so the Respawn overlay, Timers and the alert watcher could see
+  them. An engine without the op refuses it, and the capture keeps no history (any failed read did
+  the same). `tests/logArchiveRespawnHistory.test.mts` pins both readers' sources against
+  `respawn.define`.
 - Open: a missing middle ledger can read "complete"; kills before the fresh log's first zone line
   file under unknown zone.
 - The present across a rotation lives in ONE place, `shared/logArchive/carryOver.ts` (owner,
@@ -7412,8 +7422,16 @@ what a later change must know. Each fix has a unit test that failed before it.
   path it loaded from. `spellTable.ts` only binds it. Trap: `spellTable()` can now resolve a table,
   then null (folder moved to one with no file), then a table again; do not capture the table or
   assume it never becomes null.
-- No reload on a patch to the same file (by design: restart). A reload never starts while one is in
-  flight.
+- A patch to the same file reloads too (2026-12-13, branch `arch-3-4-spells-respawn-1213`, app
+  review architecture-3): the memo keeps the file's stamp (`size:mtime`, `spellTable.ts stampText`)
+  taken as each load BEGINS, and `stale()` compares path and stamp. That load tells
+  `onSpellTableLoaded`, so `buffTrust.define` goes again. A file that appears where none was also
+  reloads; an `unloadable` file is retried only when its stamp moves. No stat while a load is in
+  flight or for an installed table. The engine twin (`engined/src/spells.rs`) is a stamp-keyed
+  `Mutex` memo re-statted per ask; `ClientSpells::table` returns an `Arc` and `spell` a copied row.
+  Trap: a file gone mid-session is `missing` until it comes back (no keeping the old table); the
+  dbstr category words (`category_names`) are still read once per attach. A reload never starts
+  while one is in flight.
 - `spellTableStatus()` reports `loading` while the memo is stale, so state and path always describe
   the same folder. Every status reader also calls `spellTable()`, which is what starts the reload; a
   new reader must do the same.
@@ -7738,9 +7756,8 @@ what a later change must know. Each fix has a unit test that failed before it.
   than 60. Trap: `withHistoryRows` puts an in-memory `liveZone` on each archived state so an
   archive-to-archive join keeps today's zone, not the zone that archive ended in; the final join
   spreads the live state, so the field never reaches the renderer and is never written to a segment.
-  Trap: `main/logArchive/respawnHistory.ts readBatch` still splits a batch at 60 rows; that stays
-  sound (a cut read always has at least 60 rows) but its header's "60-row page" now means 60 rows of
-  other zones plus the standing zone's. Open: no count of other-zone rows left out (needs a snapshot
+  (2026-12-13: the archive's history read no longer goes through the row cap; it asks
+  `respawn.history`, which answers uncapped. See Log archive.) Open: no count of other-zone rows left out (needs a snapshot
   shape change); with a blank live zone and three or more archives an older archive's standing-zone
   row can still be cut.
 
