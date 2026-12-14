@@ -282,6 +282,34 @@ where one exists.
     Plan hover's words via `skillModEstimateText`). Starts in `SKILL_MOD_DEFAULT_TIER` (C) in `defaultBoard`; a stored
     or saved board without it gets C in `bisPrefs.sanitizeBoard`, never wiped. Hit my targets: card scores are
     `aimTerms` (no mod); mods only rank what the targets leave open (`spendTheRest`). Tests: `bisSkillMods.test.mts`.
+  - THE PLAYER REARRANGES THE PICKS (owner, 2026-12-13: "items that are recommended for either Any slot can be swapped
+    with the recommendations for the other Any slot or for the slot(s) that the item would normally be equipped ...
+    rearranged between those slots in any combination"). `shared/planner/bisArrange.ts`: `canSwap` (both cells
+    picked, different items, each fits the other's cell by `bisSheet.fitsCell`, NEVER Ammo, Primary keeps its kind: a
+    two-hander never trades in or out, since Secondary would change), `swapTargets`, `withSwap`, `arrangementApplies`,
+    `placementOf`, `sanitizeArrangement`. THE SHEET IS PLAN + READ: `planBisSheet(opts)` (candidates and the choice, the
+    expensive part) and `readBisSheet(plan, placed?)` (every cell read back: other-haste, caps rest, aims rest, taken,
+    runners-up, kept haste, Ammo's arrow for a bow); `buildBisSheet` is the two. A `BisPlacement` (cell -> key or null)
+    must be a permutation of the chosen picks over the cells it names (`rearrange`), else the read is as chosen and
+    `BisSheet.arranged` is absent. The aims rest moves WITH the item (`from`); the tier caps rest is recomputed.
+    THE TOTAL: an item counts the same in an Any slot as in its own slot, haste once, caps on the whole loadout, so a
+    rearrangement scores the same; the one exception is a weapon's ratio (hands and Range only, never Any), so a
+    weapon moved between a hand or Range and an Any slot changes the total by the ratio's points: `readBisSheet` adds
+    `Σ (base - prio x DAMAGE_FIRST)` new minus old over the moved cells (exact: ratios are never capped) and
+    `arranged.delta` carries it; the summary line says "(your arrangement -x: a weapon's ratio counts in the hands and
+    Range, never in an Any slot)". In Hit my targets the delta is 0 (aims read no ratio). STORED in `BisPrefs.arrangement`
+    (`eq.gear.tiers`) as `{ from, to }`: `from` = what the sheet's own layout (`alignPairsToWorn` already applied)
+    holds in each moved cell. It applies only while every `from` is still there, so a changed recommendation falls
+    back and the stored one waits (it applies again if the sheet comes back, e.g. Hit my targets and back).
+    `BisView.useArranged` reads the plan again with `placementOf`; the plan memo does not depend on the arrangement.
+    UI: `BisParts.SheetCard` `move` (`CardMove`: HTML5 drag as the tier board's chips, `onDragOver` only on a card the
+    dragged one may trade with, so no other gives a drop cursor; `data-drop` outlines them while dragging) and
+    `SwapMenu` (the header's swap button: a menu of only the valid cells, keyboard-usable; its Menu stops click
+    propagation, since React passes a portal's clicks up to the card). "Reset arrangement" beside the summary while
+    one is in force; swapping back drops the cell, none left is null. Reset board does not clear it (a new board
+    usually changes the picks and the arrangement then waits). Nothing exports the sheet's picks as text (the board
+    text `bis2:` is lanes only), so no text follows it. Tests: `bisArrange.test.mts`; e2e `bisSwapSteps.mts` (from
+    bis-sheet: the menu, a drag with its outlines, kept across Hit my targets and a relaunch, Reset arrangement).
   - The sheet's pieces (card, item line and buttons, tags, next-best rows, compare table, era chip) are
     `gear/BisParts.tsx` and `useBisWishes.ts`, shared with the Pet Den's sheet (2026-12-12): change them there.
   - Next best rows (owner, 2026-12-12, 0.1.73 broke names letter by letter in a narrow card: "NEVER happens again!"):
