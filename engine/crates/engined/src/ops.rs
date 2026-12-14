@@ -520,7 +520,7 @@ impl Session {
                     Some(spells) => reply(
                         request.id,
                         ReplyResult::ResistSpellResult(ResistSpellResult {
-                            spell: spells.spell(&name).map(client_spell),
+                            spell: spells.spell(&name).as_ref().map(client_spell),
                             spell_name: name,
                             table: table_state(&spells),
                             path: spells.path().to_string_lossy().into_owned(),
@@ -585,7 +585,7 @@ impl Session {
                         // No table is an empty answer, not a failure; `spellTable` beside it says
                         // which of the three situations produced it.
                         let found = spells.table().map(|table| {
-                            crate::spell_search::search(table, spells.category_names(), &query)
+                            crate::spell_search::search(&table, spells.category_names(), &query)
                         });
                         reply(
                             request.id,
