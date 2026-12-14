@@ -29,10 +29,10 @@ const FOLDED_IN: Readonly<Record<FoldedStat, TierChip>> = { STA: 'HP', WIS: 'MAN
 
 const isFolded = (stat: AimStat): stat is FoldedStat => stat in FOLDED_IN
 
-/** Every stat a target can be set on, the folded ones after their pool. Ratios and the DMG bonus take none. */
+/** Every stat a target can be set on, the folded ones after their pool. Ratios, the DMG bonus and the skill mods estimate take none. */
 export function aimStats(split: boolean): AimStat[] {
   const folded = Object.entries(FOLDED_IN) as [FoldedStat, TierChip][]
-  return activeChips(split).flatMap((c) => (isRatioChip(c) || c === 'DMG_BONUS' ? [] : [c, ...folded.flatMap(([stat, pool]) => (pool === c ? [stat] : []))]))
+  return activeChips(split).flatMap((c) => (isRatioChip(c) || c === 'DMG_BONUS' || c === 'SKILL_MOD' ? [] : [c, ...folded.flatMap(([stat, pool]) => (pool === c ? [stat] : []))]))
 }
 
 /** The board chip whose lane decides how much a stat's target matters. */

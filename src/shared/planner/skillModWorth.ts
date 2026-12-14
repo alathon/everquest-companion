@@ -14,6 +14,10 @@
 // most 0.75 of one point of its stand-in (2.5 x 1 x 0.3). A 5% mod never outbids 5 points of the
 // real stat, and a real stat upgrade always outranks a guess.
 //
+// BEST IN SLOT READS THE SAME MODEL (owner, 2026-12-13: skill mods as a chip on the tier board):
+// `skillModWorth` gives a mod's stand-in points, and `bisSkillMods.ts` prices them at the board's lane
+// for the stand-in, so the two tabs never price one mod two ways.
+//
 // PURE, relative imports (the shared/planner house rule).
 
 import type { GearRole } from './roleWeights'
@@ -72,11 +76,32 @@ export function skillModPoints(mod: SkillMod): number {
   return mod.cap !== undefined && raw > mod.cap ? mod.cap : raw
 }
 
+/** What a mod is worth in points of its stand-in stat, the estimate share taken: Offense 5% is 3.75 ATK. */
+export interface SkillModWorth {
+  standIn: SkillModStandIn
+  /** stand-in points: skill points x the rule's rate x `SKILL_MOD_ESTIMATE_SHARE` */
+  points: number
+  /** the only focuses the skill counts for; absent is every focus that weighs the stand-in */
+  focuses?: readonly GearRole[]
+}
+
+/**
+ * ONE MODEL FOR BOTH TABS: the Plan tab prices these points at its focus's weight on the stand-in
+ * (`skillModCredit`), Best in Slot at the board's lane for the stand-in (`bisSkillMods.ts`). A skill
+ * the rules do not name is `undefined`.
+ */
+export function skillModWorth(mod: SkillMod): SkillModWorth | undefined {
+  const rule = ruleOf(mod.skill)
+  if (rule === undefined) return undefined
+  const points = skillModPoints(mod) * rule.perPoint * SKILL_MOD_ESTIMATE_SHARE
+  return rule.focuses === undefined ? { standIn: rule.standIn, points } : { standIn: rule.standIn, points, focuses: rule.focuses }
+}
+
 /** One mod's estimated worth to a focus; `weightOf` is the focus's weight on a stand-in, class gate applied. */
 function modCredit(mod: SkillMod, role: GearRole, weightOf: (s: SkillModStandIn) => number): number {
-  const rule = ruleOf(mod.skill)
-  if (rule === undefined || (rule.focuses !== undefined && !rule.focuses.includes(role))) return 0
-  return skillModPoints(mod) * rule.perPoint * SKILL_MOD_ESTIMATE_SHARE * weightOf(rule.standIn)
+  const worth = skillModWorth(mod)
+  if (worth === undefined || (worth.focuses !== undefined && !worth.focuses.includes(role))) return 0
+  return worth.points * weightOf(worth.standIn)
 }
 
 /** The skill mods' share of a score: the sum of each mod's estimate, 0 for none. */
@@ -89,6 +114,10 @@ export function skillModCredit(mods: readonly SkillMod[] | undefined, role: Gear
 /** The hover's note when a score holds any skill-mod credit, `undefined` when it holds none. */
 export function skillModEstimateNote(mods: readonly SkillMod[] | undefined, role: GearRole, weightOf: (s: SkillModStandIn) => number): string | undefined {
   const counted = (mods ?? []).filter((m) => modCredit(m, role, weightOf) !== 0)
-  if (counted.length === 0) return undefined
-  return `score includes ${counted.map(skillModText).join(', ')} as an estimate (skill mods are assumed until tested in game)`
+  return counted.length === 0 ? undefined : skillModEstimateText(counted)
+}
+
+/** The words both tabs say beside a score that counts these mods (Plan hover, Best in Slot cards). */
+export function skillModEstimateText(mods: readonly SkillMod[]): string {
+  return `score includes ${mods.map(skillModText).join(', ')} as an estimate (skill mods are assumed until tested in game)`
 }

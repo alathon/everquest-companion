@@ -32,6 +32,8 @@ import type { ClassAbbr } from '../classCombo'
 import type { GearRow, GearStats } from './gear'
 import { gearRatio } from './gearScale'
 import { DUAL_WIELD_CAPS, MELEE_REFERENCE_LEVEL, mainHandRatio, offHandWeight, type LoggedSkills, type OffHand } from './meleeModel'
+import { skillModShare } from './bisSkillMods'
+import type { SkillMod } from './skillMod'
 import { gearHandedness, hasteCredit, isRangedWeapon } from './roleWeights'
 import {
   CHIP_KEYS,
@@ -48,7 +50,7 @@ import {
 import { equipSlotOf, type PlanSlotId } from './types'
 
 /** What a score reads off an item. `GearRow` is one. */
-export type TierItem = Pick<GearRow, 'stats'> & Partial<Pick<GearRow, 'skill' | 'dropLevels' | 'eraTag' | 'slots'>>
+export type TierItem = Pick<GearRow, 'stats'> & Partial<Pick<GearRow, 'skill' | 'dropLevels' | 'eraTag' | 'slots' | 'skillMods'>>
 
 export type ChipValues = Partial<Record<TierChip, number>>
 
@@ -402,6 +404,8 @@ export interface TierTerm {
   stat?: AimStat
   /** a ratio chip's parts: what the "why" line explains (the bonus, the off hand's weight) */
   ratio?: RatioParts
+  /** the Skill mods chip's term: the mods that earned it, an estimate (`bisSkillMods.ts`); `value` is their points in C */
+  mods?: readonly SkillMod[]
 }
 
 function countedValue(chip: TierChip, value: number, ctx: TierContext): number | undefined {
@@ -435,6 +439,9 @@ export function tierTerms(item: TierItem, ctx: TierContext): TierTerm[] {
     const points = (weight * value) / chipUnit(ctx.model.units, chip)
     terms.push(ratio === undefined ? { chip, value, points } : { chip, value, points, ratio })
   }
+  // The Skill mods chip states no value of its own: the mods are priced through their stand-ins' lanes.
+  const mods = skillModShare(item.skillMods, { setup: ctx.setup, units: ctx.model.units, conv: ctx.model.conv })
+  if (mods !== undefined) terms.push({ chip: 'SKILL_MOD', value: mods.atC, points: mods.points, mods: mods.mods })
   return terms
 }
 

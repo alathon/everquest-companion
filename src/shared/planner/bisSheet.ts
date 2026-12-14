@@ -30,6 +30,7 @@ import { aimLoadout, mostOfEach, type AimAnswer, type AimProblem } from './bisAi
 import { countedBeside, restOfEach, type CapRules, type FoldedCap, type LoadoutRest } from './bisCaps'
 import { chooseLoadout, searchOrder, type Scored } from './bisLoadout'
 import { itemLikeness } from './itemLikeness'
+import type { SkillMod } from './skillMod'
 import { gearHandedness, isPureCaster } from './roleWeights'
 import { roomFor, type AttributeSum } from './statOutside'
 import { HARD_STAT_CAPS, WORN_CAPS, isAttribute, type Attribute, type StatCap, type StatCaps } from './statCaps'
@@ -84,6 +85,8 @@ export interface BisPick {
   hasteCounted: number
   /** the weapon ratio it was ranked by first (`damageFirst`), when an S ratio counts in this cell */
   damageFirst?: number
+  /** the skill mods `score` counts, as an estimate (the Skill mods chip, `bisSkillMods.ts`); absent when none count */
+  skillMods?: readonly SkillMod[]
 }
 
 export interface BisCell {
@@ -363,7 +366,8 @@ function capRules(opts: BisOptions): CapRules | undefined {
   for (const chip of activeChips(setup.split)) {
     const own = setup.caps[chip]
     const cap = isAttribute(chip) ? attributeRoom(chip, own, whole, opts.outside) : wornCap(chip, own)
-    if (cap === undefined || isRatioChip(chip) || setup.board[chip] === 'Off') continue
+    // The Skill mods chip is an estimate with no total of its own: never capped (`bisSkillMods.ts`).
+    if (cap === undefined || isRatioChip(chip) || chip === 'SKILL_MOD' || setup.board[chip] === 'Off') continue
     if (chip !== 'HASTE') caps.set(chip, cap)
     perValue.set(chip, chipRate(opts, chip))
   }
@@ -386,6 +390,12 @@ interface CellReading {
   surplus?: readonly Scored[]
 }
 
+/** The skill mods a score counts (its Skill mods term), for the card's estimate note. */
+function modsOf(terms: readonly TierTerm[]): Pick<BisPick, 'skillMods'> {
+  const mods = terms.find((t) => t.chip === 'SKILL_MOD' && t.points !== 0)?.mods
+  return mods === undefined ? {} : { skillMods: mods }
+}
+
 /** One cell read back; `ordered` keeps the list's own order for the runners-up (the arrows, by damage). */
 function readCell(cell: PlanSlotId, list: readonly Scored[], index: number, { otherHaste, opts, ordered, taken, rest, aim, surplus }: CellReading): BisCell {
   const picked = index >= 0 ? list[index] : undefined
@@ -394,7 +404,7 @@ function readCell(cell: PlanSlotId, list: readonly Scored[], index: number, { ot
   const scored = [...new Set([...free(list), ...(surplus === undefined || ordered === true ? [] : free(surplus))])]
     .map((s) => {
       const c = cellScore(s.row, cell, { otherHaste, rest, aim }, opts)
-      return { row: s.row, score: c.score, hasteCounted: c.hasteCounted, ...(s.prio > 0 ? { damageFirst: s.prio } : {}) }
+      return { row: s.row, score: c.score, hasteCounted: c.hasteCounted, ...(s.prio > 0 ? { damageFirst: s.prio } : {}), ...modsOf(c.terms) }
     })
   if (ordered !== true) scored.sort((a, b) => (b.damageFirst ?? 0) - (a.damageFirst ?? 0) || b.score - a.score || a.row.name.localeCompare(b.row.name))
   const runnersUp = scored.slice(0, RUNNERS_UP)
@@ -402,7 +412,7 @@ function readCell(cell: PlanSlotId, list: readonly Scored[], index: number, { ot
   if (picked === undefined) return base
   const c = cellScore(picked.row, cell, base, opts)
   const reasons = c.terms.filter((t) => t.points > 0).slice(0, REASONS)
-  const pick = { row: picked.row, score: c.score, hasteCounted: c.hasteCounted, reasons, ...(picked.prio > 0 ? { damageFirst: picked.prio } : {}) }
+  const pick = { row: picked.row, score: c.score, hasteCounted: c.hasteCounted, reasons, ...(picked.prio > 0 ? { damageFirst: picked.prio } : {}), ...modsOf(c.terms) }
   return { ...base, pick }
 }
 

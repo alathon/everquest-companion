@@ -11,6 +11,8 @@ import type { OutsideStats } from '../../../../shared/planner/statOutside'
 import { aimLabel } from '../../../../shared/planner/aimStats'
 import { countedAmount, isAttribute, type Attribute, type StatCap } from '../../../../shared/planner/statCaps'
 import { ITEM_MERGE_MAX_TIER } from '../../../../shared/itemStats'
+import { skillModsText, type SkillMod } from '../../../../shared/planner/skillMod'
+import { skillModEstimateText } from '../../../../shared/planner/skillModWorth'
 import type { GearOwnershipMap } from './gearOwnership'
 
 /** The reference image's lane colours (sampled, plan "The images"); Off is the app's grey. */
@@ -50,13 +52,29 @@ function ratioParts(term: Pick<TierTerm, 'ratio'>): string {
   return r.bonus > 0 ? ` (${r.plain.toFixed(2)} + ${r.bonus.toFixed(2)} damage bonus)` : ''
 }
 
+/**
+ * The Skill mods chip's menu words (owner, 2026-12-13): the Plan tab's estimate, priced at the stand-in stat's
+ * own tier on this board (`planner/bisSkillMods.ts`).
+ */
+const SKILL_MOD_HINT =
+  'An estimate, the one the Plan tab uses: a combat skill mod counts as points of the stat it stands in for (Offense 5% as about 4 Attack; Defense, Dodge, Parry, Block and Riposte as AC; a melee weapon skill as Attack; Archery and Throwing as DEX while Ranged ratio is in a tier; Channeling as Mana; Backstab as Backstab), at that stat\'s own tier. In C it counts exactly that; each tier up or down scales it as it does any stat. Unassigned leaves skill mods out. Assumed until tested in game.'
+
+/** A card's note when its score counts skill mods: the Plan hover's words, capitalised. Undefined when none count. */
+export function skillModNote(mods: readonly SkillMod[] | undefined): string | undefined {
+  if (mods === undefined || mods.length === 0) return undefined
+  const text = skillModEstimateText(mods)
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
 /** One reason in a cell: `HP +69 (STA 7)`, `Mana +338 (WIS 15, INT 15)`, `DEX +9`, `1H ratio 0.80 (0.55 + 0.25 damage bonus)`. */
-export function termText(row: Pick<GearRow, 'stats'>, term: Pick<TierTerm, 'chip' | 'stat' | 'value' | 'ratio' | 'counted'>): string {
+export function termText(row: Pick<GearRow, 'stats'>, term: Pick<TierTerm, 'chip' | 'stat' | 'value' | 'ratio' | 'counted' | 'mods'>): string {
   return `${statedText(row, term)}${term.counted === undefined ? '' : `, counts ${String(Math.round(term.counted))}`}`
 }
 
 /** The reason without its cap note. */
-function statedText(row: Pick<GearRow, 'stats'>, term: Pick<TierTerm, 'chip' | 'stat' | 'value' | 'ratio'>): string {
+function statedText(row: Pick<GearRow, 'stats'>, term: Pick<TierTerm, 'chip' | 'stat' | 'value' | 'ratio' | 'mods'>): string {
+  // The Skill mods chip states no number of its own: the mods themselves, marked as the estimate they are.
+  if (term.chip === 'SKILL_MOD') return `${skillModsText(term.mods)} (estimate)`
   // A target's stat stands on its own: `STA +15`, not the HP it gives.
   if (term.stat !== undefined) return `${aimLabel(term.stat)} ${chipValueText(term.chip, term.value)}`
   const base = `${shortLabel(term.chip)} ${chipValueText(term.chip, term.value)}`
@@ -117,6 +135,7 @@ export function chipHint(chip: TierChip, conv: Conversions, level: number, offHa
   if (chip === 'DEX') return 'Bow damage (archery uses DEX in place of STR), proc rate, ranger archery crits.'
   if (chip === 'AGI') return 'Avoidance up to 200; below 75 it costs AC.'
   if (chip === 'RESISTS') return 'The average of fire, cold, magic, disease and poison. About 6 points is 1% resist.'
+  if (chip === 'SKILL_MOD') return SKILL_MOD_HINT
   if (chip === 'HASTE') return 'Haste does not stack: only your highest worn haste counts. A slot is credited only for haste above what your other slots already give. While Haste is in a tier the sheet always keeps one good haste item, at least three quarters of the best haste that can count, unless every class picked is a pure caster (ENC, MAG, NEC, WIZ); in Unassigned it keeps none.'
   return weaponHint(chip, level, offHand)
 }
@@ -132,6 +151,7 @@ function weaponHint(chip: TierChip, level: number, offHand: OffHand | undefined)
 
 /** "A good endgame item carries +6; that much counts as 1 x the lane." */
 export function unitText(chip: TierChip, unit: number): string {
+  if (chip === 'SKILL_MOD') return 'No unit of its own: a mod counts as points of the stat it stands in for, in that stat\'s unit.'
   if (isSplitResist(chip)) return `Each resist counts a fifth of Resists: ${chipValueText(chip, Number(unit.toPrecision(3)))} counts as 1 x the lane.`
   return `A good endgame item carries ${chipValueText(chip, Number(unit.toPrecision(3)))}; that much counts as 1 x the lane.`
 }
