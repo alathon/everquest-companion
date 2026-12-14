@@ -42,7 +42,7 @@ import { activeSetup, clampLevel, clampSpellHaste, typedLevel, typedNumber, with
 import { loadoutTotals, ownedCopies, totalsRows } from './bisText'
 import { useExcludedItems } from './excludedItems'
 import { collectionOnlyKeys } from './gearOwnership'
-import { useEraHidden, useReleaseLeftOut, useGearClasses, useGearCompare, useGearIndex, useGearOwnership, useUpgradeState, type GearClasses, type GearCompareData } from './gearData'
+import { useEraHidden, useLeftOut, useGearClasses, useGearCompare, useGearIndex, useGearOwnership, useUpgradeState, type GearClasses, type GearCompareData } from './gearData'
 import { wornCell } from './gearCompare'
 import { scaleAll } from './gearFilter'
 import TierBoard from './TierBoard'
@@ -269,7 +269,7 @@ function Controls({ prefs, setPrefs, classes, setup, reach, ambi, upgrade, child
 function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, deity, model, state, statCaps, outside, excluded }: { classes: readonly ClassAbbr[]; deity: string | null; excluded: ReadonlySet<string>; model: TierModel; state: ItemUpgradeState; statCaps: StatCaps; outside: OutsideStats }) {
   const { eraUnconfirmed } = useEraHidden()
   // The Era menu's releases bind every row, held, looted and worn too (`BisOptions.listed`; owner, 2026-12-14).
-  const leftOut = useReleaseLeftOut(useEraView('bis', !prefs.era))
+  const leftOut = useLeftOut(useEraView('bis', !prefs.era))
   const listed = useMemo(() => (leftOut === undefined ? undefined : (r: GearRow): boolean => !leftOut(r)), [leftOut])
   const ownership = useGearOwnership()
   const compare = useGearCompare(rows, ITEM_UPGRADE_BASE)

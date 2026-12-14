@@ -2,6 +2,7 @@
 // the whole gear index and kept in a one-entry cache outside React like Best gear's plan
 // (usePetPlan.ts), so reopening the tab with nothing changed reads the last answer.
 
+import { useMemo } from 'react'
 import { memoLast } from '@shared/gapMemo'
 import type { ItemUpgradeState } from '@shared/itemUpgrade'
 import { petSlotCount } from '@shared/pets/petFacts'
@@ -23,8 +24,10 @@ export function usePetSheet(d: PetsData, rows: readonly GearRow[], ask: { state:
   const { worn, storage, mode } = d
   const { state, eraOnly, excluded } = ask
   const slots = petSlotCount(d.mine)
-  const gate = GATE([eraUnconfirmed, leftOut, eraOnly], () => (row) => leftOut?.(row) !== true && !(eraOnly && eraUnconfirmed(row)))
-  const admit = eraOnly || leftOut !== undefined ? gate : ANY_ERA
-  const input = { rows, state, worn, storage, rule, slots, mode, ctx, admit, excluded }
+  const gate = GATE([eraUnconfirmed, eraOnly], () => (row) => !(eraOnly && eraUnconfirmed(row)))
+  const admit = eraOnly ? gate : ANY_ERA
+  // The Era menu's releases bind every row, a held or worn copy too (`bisAdmits`' `listed`; owner, 2026-12-14).
+  const listed = useMemo(() => (leftOut === undefined ? undefined : (row: GearRow): boolean => !leftOut(row)), [leftOut])
+  const input = { rows, state, worn, storage, rule, slots, mode, ctx, admit, listed, excluded }
   return LAST(petSheetKey(input), () => petSheet(input))
 }

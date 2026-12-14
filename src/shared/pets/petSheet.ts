@@ -36,6 +36,8 @@ export interface PetSheetInput {
   ctx: PetScoreContext
   /** the era gate (gearData `eraUnconfirmed`, negated); a held copy passes it */
   admit: (row: GearRow) => boolean
+  /** the tab's Era menu (`bisAdmits`' `listed`): false for a row of a release left out, a held or worn copy too; absent while every box is ticked */
+  listed?: (row: GearRow) => boolean
   /** item keys the player took off this sheet */
   excluded: ReadonlySet<string>
 }
@@ -45,7 +47,7 @@ export interface PetSheetInput {
  * the three things that move a stat (an amplified +11 is not the plain +11, `isAmplified`).
  */
 export function petSheetKey(i: PetSheetInput): readonly unknown[] {
-  return [i.rows, i.state.full, i.state.fraction, isAmplified(i.state), i.worn, i.storage, i.rule, i.slots, i.mode, i.ctx, i.admit, i.excluded]
+  return [i.rows, i.state.full, i.state.fraction, isAmplified(i.state), i.worn, i.storage, i.rule, i.slots, i.mode, i.ctx, i.admit, i.listed, i.excluded]
 }
 
 /** An item in a card: what it adds to the set in that place. */
@@ -151,7 +153,7 @@ interface Pool {
 /** Every item the sheet may use, at its tier: the pet's own first, then what you hold, so a tie goes to the copy at hand. */
 function sheetPool(input: PetSheetInput, worn: readonly PetWornRow[]): Pool {
   const at = holdingsOf(input.storage, worn)
-  const gate = { classes: [], deity: null, admit: input.admit, held: at.held, excluded: input.excluded }
+  const gate = { classes: [], deity: null, admit: input.admit, listed: input.listed, held: at.held, excluded: input.excluded }
   const copies = input.rows
     .filter((r) => petUse(r, input.rule) !== null && petSlots(r).length > 0 && bisAdmits(r, gate))
     .flatMap((r) => copiesOf(sheetRow(r, input.state), at))

@@ -11,7 +11,9 @@ import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } fro
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { CellLink } from '../../lib/CellLink'
-import { useEraHidden, useGearIndex } from '../gear/gearData'
+import { useEraHidden, useGearIndex, useLeftOut } from '../gear/gearData'
+import { useEraView } from '../../lib/useEraFilter'
+import type { GearRow } from '@shared/planner/gear'
 import { dropMobTarget, dropZoneTarget } from '../gear/dropLinks'
 import { useWishlist } from '../wishlist/useWishlist'
 import WishToggle from '../wishlist/WishToggle'
@@ -61,7 +63,10 @@ function DropCells({ r }: { r: PetWishRow }): JSX.Element {
 
 export function PetsWish({ d, filter }: { d: PetsData; filter: PetsFilter }): JSX.Element {
   const index = useGearIndex()
-  const { eraHidden } = useEraHidden()
+  const { eraHidden: currentEra } = useEraHidden()
+  // The Pet Den's Era menu (set on its Best in slot chip) leaves out the unticked releases here too (owner, 2026-12-14).
+  const leftOut = useLeftOut(useEraView('pets', false))
+  const eraHidden = useMemo(() => (leftOut === undefined ? currentEra : (row: GearRow): boolean => currentEra(row) || leftOut(row)), [currentEra, leftOut])
   const wishes = useWishlist()
   const wished = useMemo(() => new Set(wishes.list.entries.map((e) => e.itemKey)), [wishes.list])
   const owned = useMemo(() => [...d.storage, ...wornCandidates(d.worn)], [d.storage, d.worn])
