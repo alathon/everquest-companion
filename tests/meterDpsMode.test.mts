@@ -306,8 +306,8 @@ test('the paste names the mode in its rate column; Both adds Active DPS', () => 
   assert.match(shown(undefined), /Source\s+Total\s+DPS\s*\n.*9\.0k\s+225 dps/)
   assert.match(shown('fight'), /Source\s+Total\s+Fight DPS\s*\n.*9\.0k\s+200 dps/)
   assert.match(shown('active'), /Source\s+Total\s+Active DPS\s*\n.*9\.0k\s+225 dps/)
-  assert.match(shown('both'), /Source\s+Total\s+DPS\s+Active DPS\s*\n.*9\.0k\s+200 dps\s+225 dps/)
-  assert.deepEqual(dpsColumns('both'), ['DPS', 'Active DPS'])
+  assert.match(shown('both'), /Source\s+Total\s+Fight DPS\s+Active DPS\s*\n.*9\.0k\s+200 dps\s+225 dps/)
+  assert.deepEqual(dpsColumns('both'), ['Fight DPS', 'Active DPS'])
   assert.equal(DPS_MODE_TAG.fight, 'Fight DPS')
 })
 
