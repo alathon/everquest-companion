@@ -70,7 +70,7 @@ function fileOn(c: Captured, reply: NonNullable<Captured['reply']>, kind: NonNul
   if (note === undefined) {
     setItemShot(match.row, keptAfter(itemShotNow(match.row), reply, kind))
     // The window's picture under the item folder (owner, 2026-10-22: "all items pasted get stored").
-    void keepPartPicture(partPicture(kind), match.row, c.png)
+    void keepPartPicture(partPicture(kind), match.row, c.png, reply.read.tier)
   }
   setCapturedRead(match.row, { reply, kind, ...(note === undefined ? {} : { note }), ...(c.png === undefined ? {} : { png: c.png }) })
   return match.row
@@ -111,7 +111,7 @@ async function fileKnown(c: Captured, unknown: ReadonlySet<string>): Promise<str
   const { reply, name } = known
   if ((await compareWithPage(name, reply)) !== true) return undefined
   setItemShot(name, keptAfter(itemShotNow(name), reply, 'window'))
-  void keepPartPicture(partPicture('window'), name, c.png)
+  void keepPartPicture(partPicture('window'), name, c.png, reply.read.tier)
   setCapturedRead(name, { reply, kind: 'window', ...(c.png === undefined ? {} : { png: c.png }) })
   return name
 }
@@ -142,7 +142,7 @@ function fileNew(c: Captured, unknown: ReadonlySet<string>): string | undefined 
   if (c.reply === undefined || name === undefined || kind === null || !plausibleItemName(name) || !unknown.has(name)) return undefined
   addCapturedItem(name)
   setItemShot(name, keptAfter(itemShotNow(name), c.reply, kind))
-  void keepPartPicture(partPicture(kind), name, c.png)
+  void keepPartPicture(partPicture(kind), name, c.png, c.reply.read.tier)
   setCapturedRead(name, { reply: c.reply, kind, ...(c.png === undefined ? {} : { png: c.png }) })
   return name
 }

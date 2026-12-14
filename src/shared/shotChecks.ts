@@ -10,6 +10,8 @@
 // shared/itemWindow.ts (`tierParts`, `exaltNote`) and shared/itemDelevel.ts (`leftNote`,
 // `stateNote`, `windowFixNote`, `tierBarFraction`); tests/shotChecks.test.mts reads them from there.
 
+import { combineTiers, type Combined, type TierWindow } from './itemTiers'
+
 /** The +N head (`tierParts`). */
 const TIER_HEAD = /^This window is \+(\d+): its numbers are the upgraded item's, not the page's\./
 /** A number left `?` (`leftNote`): its read, and its +0 values (`38, 40`, `19.9 to 22.9`) or none. */
@@ -41,6 +43,10 @@ export interface TierFold {
 export interface CheckLine {
   line: string
   full?: string
+  /** The slot's kind (`Click`), for a line that is not a warning any more once another window gave the effect. */
+  kind?: string
+  /** The effect was written after all: shown as a plain line. */
+  ok?: boolean
 }
 
 export interface FoldedChecks {
@@ -80,7 +86,7 @@ export function foldChecks(checks: readonly string[]): FoldedChecks {
       left++
       lefts.push(`${missed[1]}: does not scale back, so check it`)
     } else if (TIER_NOTES.some((r) => r.test(c))) others.push(c)
-    else if (exalt !== null) exalts.push({ line: `${exalt[1]} effect ${exalt[2]} left out: the ${exalt[3]} Exaltation slot is filled. Check the item's page.`, full: c })
+    else if (exalt !== null) exalts.push({ line: `${exalt[1]} effect ${exalt[2]} left out: the ${exalt[3]} Exaltation slot is filled. Check the item's page.`, full: c, kind: exalt[1] })
     else rest.push(c)
   }
   // Without the head these notes are no +N window's: they stay as they were.
@@ -111,34 +117,105 @@ export interface KeptTier {
   tier?: number
   statsblock?: string
   baseStatsblock?: string
+  /** Every window kept, one per tier (itemTiers.ts). */
+  tiers?: TierWindow[]
 }
 
 /** What the card shows of a reading's checks (ShotNotes.tsx). */
 export interface ShotNotesView {
   /** The +N window's one line; `pending`: its buttons show (the box still holds the +N numbers). */
   tier?: { line: string; warn: boolean; pending: boolean }
-  /** One short line per filled exaltation slot. */
-  exalts: string[]
+  /** One short line per filled exaltation slot; `ok`: its effect was written from another kept window. */
+  exalts: { line: string; ok: boolean }[]
   /** Under Details: the per-stat ranges, the other +N notes, the exaltation notes whole. */
   details: string[]
   /** Every other check, a chip each. */
   rest: string[]
 }
 
+/** "+1", "+1 and +4", "+1, +4 and +6". */
+const tierNames = (used: readonly number[]): string => {
+  const n = used.map((t) => `+${String(t)}`)
+  return n.length < 2 ? n.join('') : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`
+}
+
+/**
+ * The line for several kept windows worked together (itemTiers.ts). `pending`: the box still holds `+N`
+ * numbers, and `left` of the numbers "Use the +0 stats" gives are `?`; else the box holds the +0 stats.
+ */
+export function combinedLine(c: Combined, pending: boolean, left: number): string {
+  const names = tierNames(c.used)
+  const marks = left === 1 ? 'the ?' : `the ${String(left)} ?s`
+  if (c.disagree.length > 0) return disagreeLine(c, names, pending, left)
+  if (c.zero) return pending ? 'A +0 window is kept: its stats are the base stats. Use the +0 stats.' : 'A +0 window is kept: the box holds the +0 stats.'
+  if (left > 0) return pending ? `From ${names}: ${stats(left)} still can't be worked out exactly. Use the +0 stats, then fill in ${marks}.` : `From ${names}: fill in ${marks} in the box.`
+  const taken = c.assumed.length === 0 ? '' : ` (${c.assumed.join(', ')} taken: the only whole weight that fits)`
+  return pending ? `From ${names}: every base stat works back exactly${taken}. Use the +0 stats.` : `From ${names}: the box holds the +0 stats.`
+}
+
+/** Windows that share no +0 value for a stat: said once, the lowest tier's window alone used. */
+function disagreeLine(c: Combined, names: string, pending: boolean, left: number): string {
+  const marks = left === 1 ? 'the ?' : `the ${String(left)} ?s`
+  const head = `The ${names} windows disagree on ${c.disagree.join(', ')}: only the +${String(c.used[0])} window is used.`
+  if (!pending) return left > 0 ? `${head} Fill in ${marks} in the box.` : head
+  return left > 0 ? `${head} Use the +0 stats, then fill in ${marks}.` : `${head} Use the +0 stats.`
+}
+
+/** The last combination worked out, by the windows it was for: a card renders often, the search is not free. */
+const worked = new WeakMap<readonly TierWindow[], Combined>()
+const combinedOf = (tiers: readonly TierWindow[]): Combined => {
+  const had = worked.get(tiers)
+  if (had !== undefined) return had
+  const c = combineTiers(tiers)
+  worked.set(tiers, c)
+  return c
+}
+
+/** Waiting: what "Use the +0 stats" will leave `?` (null: it cannot be taken back at all); taken: what the box still holds as `?`. */
+const leftOf = (kept: KeptTier, pending: boolean): number | null => (pending ? (kept.baseStatsblock === undefined ? null : unknownsIn(kept.baseStatsblock)) : unknownsIn(kept.statsblock))
+
 /** The +N line of a kept reading: from its `tier` while the box is +N, else from the checks' head. */
 function tierView(kept: KeptTier, fold: FoldedChecks): ShotNotesView['tier'] {
   const pending = (kept.tier ?? 0) > 0
   const tier = pending ? kept.tier : fold.tier?.tier
   if (tier === undefined) return undefined
-  // Waiting: what "Use the +0 stats" will leave `?`; taken: what the box still holds as `?`.
-  const left = pending ? (kept.baseStatsblock === undefined ? null : unknownsIn(kept.baseStatsblock)) : unknownsIn(kept.statsblock)
-  return { line: tierLine(tier, pending, left), warn: pending || (left ?? 0) > 0, pending }
+  const left = leftOf(kept, pending)
+  return left !== null && (kept.tiers?.length ?? 0) > 1 ? togetherView(kept.tiers ?? [], pending, left) : { line: tierLine(tier, pending, left), warn: pending || (left ?? 0) > 0, pending }
+}
+
+/** The line for several kept windows worked together. */
+function togetherView(tiers: readonly TierWindow[], pending: boolean, left: number): ShotNotesView['tier'] {
+  const c = combinedOf(tiers)
+  return { line: combinedLine(c, pending, left), warn: pending || left > 0 || c.disagree.length > 0, pending }
+}
+
+/** The effect lines of kind `kind` (`Click`) of a window's statsblock, as the page writes the kind (itemEffects.ts `KIND_WORD`). */
+const KIND_WORD: Record<string, string> = { Click: 'Clicky', Combat: 'Combat', Worn: 'Worn' }
+const hasEffect = (block: string | undefined, kind: string): boolean => new RegExp(`^Effect: .*\\(${KIND_WORD[kind] ?? kind}[,)]`, 'm').test(block ?? '')
+
+/** The kept window, if any, whose statsblock holds the effect of this kind: the item's own, since its slot is not filled there. */
+function giverOf(kept: KeptTier | undefined, kind: string | undefined): TierWindow | undefined {
+  const tiers = kept?.tiers ?? []
+  if (kind === undefined || tiers.length < 2) return undefined
+  const block = (kept?.tier ?? 0) > 0 ? kept?.baseStatsblock : kept?.statsblock
+  return hasEffect(block, kind) ? tiers.find((w) => hasEffect(w.statsblock, kind)) : undefined
+}
+
+/** A filled slot's "left out" line, changed to "written" when a kept window without that slot filled gave the effect. */
+function exaltLines(kept: KeptTier | undefined, exalts: readonly CheckLine[]): ShotNotesView['exalts'] {
+  return exalts.map((e) => {
+    const giver = giverOf(kept, e.kind)
+    if (giver === undefined) return { line: e.line, ok: false }
+    const name = /^\w+ effect (.+?) left out/.exec(e.line)?.[1] ?? 'the effect'
+    return { line: `${e.kind ?? ''} effect ${name} written: the +${String(giver.tier)} window has no ${e.kind ?? ''} Exaltation filled, so it is the item's own.`, ok: true }
+  })
 }
 
 /** A reading's checks as the card shows them; no kept reading, no +N line. */
 export function shotNotes(kept: KeptTier | undefined, checks: readonly string[]): ShotNotesView {
   const fold = foldChecks(checks)
   const tier = kept === undefined ? undefined : tierView(kept, fold)
-  const details = [...(fold.tier?.details ?? []), ...fold.exalts.map((e) => e.full ?? e.line)]
-  return { ...(tier === undefined ? {} : { tier }), exalts: fold.exalts.map((e) => e.line), details, rest: fold.rest }
+  const exalts = exaltLines(kept, fold.exalts)
+  const details = [...(fold.tier?.details ?? []), ...fold.exalts.flatMap((e, i) => (exalts[i].ok ? [] : [e.full ?? e.line]))]
+  return { ...(tier === undefined ? {} : { tier }), exalts, details, rest: fold.rest }
 }

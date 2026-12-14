@@ -24,7 +24,7 @@ const BASE = '\nAC: ?<br>\nSTR: ?  STA: +10  DEX: ?  HP: ?<br>\nSize: LARGE WT: 
 test('his seven orange chips become one +N line, one exaltation line, and the ranges under Details', () => {
   const v = shotNotes({ tier: 4, statsblock: 'AC: 56<br>', baseStatsblock: BASE }, HIS_CHECKS)
   assert.deepEqual(v.tier, { line: "Pasted window is +4 (upgraded): 5 base stats can't be worked out exactly. Use the +0 stats, then fill in the 5 ?s.", warn: true, pending: true })
-  assert.deepEqual(v.exalts, ["Click effect Invigorate left out: the Click Exaltation slot is filled. Check the item's page."])
+  assert.deepEqual(v.exalts, [{ line: "Click effect Invigorate left out: the Click Exaltation slot is filled. Check the item's page.", ok: false }])
   assert.deepEqual(v.details, ['AC 56: 38 or 40 at +0', 'STR +19: +13 or +14 at +0', 'DEX +16: +11 or +12 at +0', 'HP +84: +57 or +60 at +0', 'WT 12.8: 19.9 to 22.9 at +0', HIS_CHECKS[6]])
   assert.deepEqual(v.rest, [], 'no chip is left: the head repeated the per-stat notes')
 })

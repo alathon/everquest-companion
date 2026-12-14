@@ -1,5 +1,7 @@
 // itemPageShot.ts — what a screenshot of an item's window gives its page: the fields in the page's order
 // and the price as the wiki writes it. Split out of wikiPage.ts (its size bar), which re-exports these. Pure.
+import type { TierWindow } from './itemTiers'
+
 
 /** Copper as the wiki writes a price: `2s 7c`, `1p 4g`, zero parts left out. */
 export function wikiCoin(copper: number): string {
@@ -50,6 +52,8 @@ export interface ItemPageShot {
   tier?: number
   /** The upgrade rule's +0 guess for `statsblock`, offered to the player (shared/itemDelevel.ts). */
   baseStatsblock?: string
+  /** Every window kept for the item, one per tier (a new paste of a tier replaces that tier's): their base stats are worked together (shared/itemTiers.ts). */
+  tiers?: TierWindow[]
 }
 
 /** A +0 window's statsblock is the page's; never a +N number as a base one (owner, 2026-10-21, D3). */
