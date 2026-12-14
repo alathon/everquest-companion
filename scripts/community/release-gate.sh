@@ -20,7 +20,9 @@
 #   e2e     npm run test:e2e (every spec; the runner's own alone-retry sorts flaky from red)
 #   checks  npm run typecheck, then npm run lint
 #   unit    known-reds.sh, then cargo test --workspace when an engine input changed since the
-#           previous community-* tag (engine-changed.sh); otherwise cargo is "skipped"
+#           previous community-* tag (engine-changed.sh); otherwise cargo is "skipped". A unit test
+#           that fails runs again ALONE once the other lanes are done: passing alone makes it
+#           "flaky under load" (unit_flaky= in the stamp), failing again keeps the lane red.
 #
 # The stamp: <git common dir>/eqc-release-gate/<tree>.txt, one key=value per line. A tree that is
 # already green is not gated again (RULES.md rule 11: a tree equal to the gated tree is not gated
@@ -204,6 +206,36 @@ wait $p2; echo "  checks done ($(( $(date +%s) - started ))s): typecheck $(cat "
 wait $p3; echo "  unit done ($(( $(date +%s) - started ))s): unit $(cat "$logs/unit.status"), cargo $(cat "$logs/cargo.status")"
 wait $p1; echo "  e2e done ($(( $(date +%s) - started ))s): $(cat "$logs/e2e.status")"
 
+# A unit test that failed while the other lanes loaded the machine is run again ALONE, now that they
+# are done: the rule for unit flakes (WORKFLOW.md, "Known unit flake": re-run before treating it as
+# red), done the way the e2e runner already does it. One that passes alone is "flaky under load",
+# named in the stamp; one that fails again keeps the lane red. 2026-12-14: jsonChunkRead's 60 ms
+# slice budget broke once beside e2e and cargo, and passed alone three times in three.
+unit_flaky=""
+if [ "$(cat "$logs/unit.status")" != 0 ]; then
+  mapfile -t failing < <(tr -d '\r' < "$logs/unit.log" | sed -n '/^STOP: failing tests that are not known reds:/,$p' | sed -n 's/^  //p')
+  if [ ${#failing[@]} -gt 0 ]; then
+    echo "  unit: ${#failing[@]} failing test(s); each runs again alone"
+    alone_ok=1
+    for name in "${failing[@]}"; do
+      mapfile -t files < <(grep -lF -- "$name" tests/*.test.mts 2>/dev/null)
+      pattern=$(printf '%s' "$name" | sed 's/[][\\.^$*+?(){}|/]/\\&/g')
+      out=""
+      [ ${#files[@]} -gt 0 ] && out=$(node --import tsx --test --test-name-pattern="^${pattern}\$" "${files[@]}" 2>&1)
+      printf '%s\n' "$out" >> "$logs/unit-alone.log"
+      # Passed alone means it RAN and passed: a pattern that matched nothing also exits 0.
+      if printf '%s' "$out" | tr -d '\r' | grep -qE '^ℹ pass [1-9]' && printf '%s' "$out" | tr -d '\r' | grep -qE '^ℹ fail 0$'; then
+        echo "    passed alone: $name"
+        unit_flaky="${unit_flaky:+$unit_flaky | }$name"
+      else
+        echo "    RED alone: $name"
+        alone_ok=0
+      fi
+    done
+    [ $alone_ok = 1 ] && echo 0 > "$logs/unit.status"
+  fi
+fi
+
 # ---- the verdict and the stamp ----------------------------------------------------------------
 verdict() { # verdict <status file content>
   case "$1" in
@@ -245,6 +277,7 @@ fi
   echo "e2e_run=$e2e_run"
   echo "e2e_red=$e2e_red"
   echo "e2e_flaky=$e2e_flaky"
+  echo "unit_flaky=$unit_flaky"
   echo "logs=$logs"
 } > "$stamp"
 
