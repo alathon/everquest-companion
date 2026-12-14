@@ -9813,3 +9813,20 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
   with the drawn text to 0 px (table-fit.e2e `expectMeasureAgrees`); th is 14 px 500 with 6 px a side, td 14 px 400
   with 16 a side. With every column at its content's p95, the default Gear set needs ~1,290 px; a 1280 window gives
   the table ~1,013, so AC/HP/MP/Ratio sit past a sideways scroll unless cells are cut (owner's call).
+
+## Items that cannot be leveled up (2026-12-13, branch `no-upgrade-trinkets-1213`; requirements/bis-sheet.md)
+
+- Owner's ruling: "Juggernaut's trinket and the other trinket from that reward chest are NOT mote-able, they are not
+  able to be leveled up at all." Juggernaut's Trinket is confirmed (Karnor's Castle Chest). The second trinket
+  from that chest is not yet named by the owner: he recalls one with two exaltation slots and nothing else; Curio of
+  Rage (RANGE, icon 971, looted from the same Chest, but ATTACK 35 and no exaltation slots in our data) does not match,
+  so only Juggernaut's Trinket is listed. The chest also pays Chausses of War, Thurible of Efficacy, Mask of
+  Efficiency: not trinkets, left upgradeable.
+- ONE list: `src/shared/itemNotUpgradeable.ts` (`isNotUpgradeable`, `withUpgradeRule`, owner quote beside it). The flag
+  `notUpgradeable` rides on `ItemStatBlock` (stamped where a block meets its item, as `penaltiesGrow` is: the worn
+  cell in main/ipc/characterSheet.ts) and on `GearRow` (main/planner/gearIndex.ts, optional, no wire bump).
+- Where it applies: `scaleStatBlock` (item window, character sheet sum) and `scaleGearRow` (Gear and Best in Slot
+  slider, pets) read base at any state; `voidMotes.wornRows` skips the row (no mote advice, plan or "unranked");
+  `equippedHaste` reads base; ItemWindow draws no simulation and ItemDetailDialog shows no slider.
+- Gate: tests/itemNotUpgradeable.test.mts (6), plus voidMotes, itemUpgrade*, gearScale*, itemUpgradeSim*. Law: add a
+  name to the list only on the owner's word from the game.

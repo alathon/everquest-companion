@@ -155,7 +155,8 @@ function wornRows(hosts: readonly PlannerInventoryHost[], byKey: ReadonlyMap<str
   for (const host of hosts) {
     const row = byKey.get(host.key)
     const tier = host.tier ?? 0
-    if (row === undefined || tier >= ITEM_MERGE_MAX_TIER) continue
+    // A piece that cannot be leveled up (itemNotUpgradeable.ts) is never offered a mote.
+    if (row === undefined || row.notUpgradeable === true || tier >= ITEM_MERGE_MAX_TIER) continue
     out.push({ host, row, tier, now: scaleGearStats(row.stats, upgradeStateForTier(tier), row.voidSynth === true, row.penaltiesGrow === true) })
   }
   return out

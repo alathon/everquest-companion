@@ -667,7 +667,8 @@ function withWeaponAccuracy(block: ItemStatBlock, stats: ItemStat[], state: Item
  * WEAPON gains an `Accuracy` line, both read off the game (`scaleBackstab`, `weaponAccuracy`).
  */
 export function scaleStatBlock(block: ItemStatBlock, state: ItemUpgradeState): ItemStatBlock {
-  const s = normalizeUpgradeState(state)
+  // An item that cannot be leveled up (shared/itemNotUpgradeable.ts) reads its base numbers at any state.
+  const s = normalizeUpgradeState(block.notUpgradeable === true ? ITEM_UPGRADE_BASE : state)
   const grow = block.penaltiesGrow === true
   const saves = block.saves.map((sv) => scaleStat(sv, s, grow))
   const statesVoid = block.saves.some((sv) => normalizeStatKey(sv.key) === 'SV_VOID')

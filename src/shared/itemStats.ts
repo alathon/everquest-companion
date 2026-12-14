@@ -103,6 +103,11 @@ export interface ItemStatBlock {
    * (`withPenaltyRule`) where a block meets its item, so items.json holds no conclusion of ours.
    */
   penaltiesGrow?: true
+  /**
+   * This item can never be leveled up (shared/itemNotUpgradeable.ts: the owner's ruling, 2026-12-13). Set where a
+   * block meets its item, never stored; `scaleStatBlock` returns it at base numbers at any state.
+   */
+  notUpgradeable?: true
 }
 
 // ---- key tables ---------------------------------------------------------------

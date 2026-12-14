@@ -55,6 +55,7 @@ import {
 import { extractionTier } from '../../shared/planner/rules'
 import { statInteger } from '../../shared/characterSheet'
 import { normalizeStatKey, synthesizesVoidSave } from '../../shared/itemUpgrade'
+import { isNotUpgradeable } from '../../shared/itemNotUpgradeable'
 import { penaltiesGrowFor } from '../itemLaunchClass'
 import type { EraDerivation } from '../../shared/planner/era'
 import {
@@ -446,7 +447,9 @@ function pageRow(entry: ItemDbEntry, deps: BuildDeps, acc: Acc): GearRow | null 
     playerCrafted: k.playerCrafted === true,
     stats: read.stats,
     effects: block.effects.map((e) => gearEffect(e, spells, acc)),
-    ...optionalFields(k, read, synthesizesVoidSave(block, ANY_UPGRADED), eraEvidenceOf(entry.page, k.eraTag, acc.derived))
+    ...optionalFields(k, read, synthesizesVoidSave(block, ANY_UPGRADED), eraEvidenceOf(entry.page, k.eraTag, acc.derived)),
+    // Never leveled up (shared/itemNotUpgradeable.ts: the owner's ruling, 2026-12-13).
+    ...(isNotUpgradeable(k.name) || isNotUpgradeable(entry.page) ? { notUpgradeable: true as const } : {})
   }
   return withDrops(row, deps.sources, deps.supply)
 }

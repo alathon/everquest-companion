@@ -245,6 +245,8 @@ export interface GearRow {
    * like `voidSynth`, so the scaler reads a penalty the way `scaleStatBlock` does. Present only when true.
    */
   penaltiesGrow?: true
+  /** Never leveled up (shared/itemNotUpgradeable.ts): scaled at base at any state, never offered a mote. Present only when true. */
+  notUpgradeable?: true
   /**
    * What the ITEM PAGE says about where this drops (`|dropsfrom`) — carried for the same reason
    * `PlannerDonor` carries it: it is a second witness beside the renderer's mob-catalog inversion,

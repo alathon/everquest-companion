@@ -110,6 +110,8 @@ export function scaleGearStats(
 
 /** The same row at `state` — the map the gear table runs on every slider move. */
 export function scaleGearRow(row: GearRow, state: ItemUpgradeState): GearRow {
+  // An item that cannot be leveled up reads its base vector at any state (shared/itemNotUpgradeable.ts).
+  if (row.notUpgradeable === true) return { ...row, stats: { ...row.stats } }
   return { ...row, stats: scaleGearStats(row.stats, state, row.voidSynth === true, row.penaltiesGrow === true) }
 }
 
