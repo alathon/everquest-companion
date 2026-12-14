@@ -683,7 +683,13 @@ async function main(): Promise<void> {
     // …and the same header, at the smallest window the app allows. UNLOCKED is the demanding case
     // and the one this must run in: a locked meter draws no lock/close pair at all, so a floor
     // measured pinned would be measuring an empty row.
+    // The Fight | Active | Both row is drawn at the window's own size, gives way at the floor
+    // (OverlaySegments `useToolsRowRoom`: it would push A− / A+ off a 140x90 window), and must come
+    // BACK when the window is put back — a row that hid for good would pass the floor check above.
+    const DPS_ROW = '[data-testid="overlay-dps-tools"]'
+    check('the fight meter: unlocked at its own size, the Fight | Active | Both row is drawn', (await settleCount(ov, DPS_ROW, 1, { timeoutMs: 8_000 })) === 1)
     await stepMinimumSize(app, ov, 'fight', 'the fight meter')
+    check('the fight meter: …and back at its own size after the floor, the row is drawn again', (await settleCount(ov, DPS_ROW, 1, { timeoutMs: 8_000 })) === 1)
     await stepTotalOnPanel(ov, await longestFightName(page))
     // LAST of the steps that APPEND to the tailed log, deliberately: every measurement above is
     // taken against the staged fixture exactly as committed, and this one writes a line into it.
