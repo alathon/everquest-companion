@@ -61,19 +61,33 @@ function count(t: Tally, r: QuestReview, retired: boolean): void {
   if (retired) t.retired++
 }
 
+/** What a new reading does to the owner or log override already stored for its page: there is
+ *  none (`free`), it stands (`kept`), or the page was read again under the override policy and the
+ *  reading replaces it (`again`). */
+function overrideFate(prior: QuestReview | null, r: QuestReview, run: RunState): 'free' | 'kept' | 'again' {
+  if (!prior || !isHandOrLog(prior)) return 'free'
+  // a flagged reading (a name not on the page, a lost output) never replaces an owner or log override: it stands and the page is read again
+  return r.verdict !== 'flagged' && (run.rechecked ?? []).includes(r.page) ? 'again' : 'kept'
+}
+
+/** The report line for an owner or log override a reading replaced (never silent). */
+function replacedLine(r: QuestReview, prior: QuestReview): string {
+  const what = r.verdict === 'override' ? `replaced by an AI override (${r.reason ?? 'no reason'}; ${r.note ?? 'no note'})` : 'retired: the parser reads the guide without a gross error'
+  return `${r.page}: the ${prior.by ?? 'owner'} override (read at ${String(prior.pageRev)}) is ${what}`
+}
+
 function fold(root: string, run: RunState, reviews: readonly QuestReview[]): Folded {
   const eraOf = new Map([...run.pages, ...run.stamps].map((p) => [p.pageid, p.era]))
   const f: Folded = { written: [], retired: [], kept: [], replaced: [], byEra: {} }
   for (const r of reviews) {
     const prior = readReview(root, r.pageid)
-    // a flagged reading (a name not on the page, a lost output) never replaces an owner or log override: it stands and the page is read again
-    const again = !!prior && isHandOrLog(prior) && r.verdict !== 'flagged' && (run.rechecked ?? []).includes(r.page)
-    if (prior && isHandOrLog(prior) && !again) {
+    const fate = overrideFate(prior, r, run)
+    if (fate === 'kept') {
       f.kept.push(r.page)
       continue
     }
-    // read again under the override policy: the reading replaces the owner/log override, and the report says so (never silent)
-    if (again && prior) f.replaced.push(`${r.page}: the ${prior.by ?? 'owner'} override (read at ${String(prior.pageRev)}) is ${r.verdict === 'override' ? `replaced by an AI override (${r.reason ?? 'no reason'}; ${r.note ?? 'no note'})` : 'retired: the parser reads the guide without a gross error'}`)
+    // read again under the override policy: the reading replaces the owner/log override, and the report says so
+    if (fate === 'again' && prior) f.replaced.push(replacedLine(r, prior))
     const retired = prior?.verdict === 'override' && (r.verdict === 'agrees' || r.verdict === 'rules')
     if (retired) f.retired.push(r.page)
     count((f.byEra[eraOf.get(r.pageid) ?? 'classic'] ??= zero()), r, retired)

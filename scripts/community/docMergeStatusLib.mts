@@ -91,7 +91,7 @@ function names(text: string): string[] {
 
 /** The branch a "not merged" mention is about: an explicit "(branch `x`" right after it wins,
  *  else the one branch named in the clause before it. */
-function branchOf(line: string, start: number, end: number, floor: number): { branch?: string; reason?: string } {
+function branchOf(line: string, start: number, end: number, floor: number): { branch: string } | { reason: string } {
   const after = line.slice(end, end + WINDOW_AFTER).split('|')[0]
   const direct = /^[^`(]{0,3}\((?:same )?branch\s+`?([^`\s)]+)`?/i.exec(after)
   if (direct) return { branch: direct[1].replace(/[.,;:]+$/, '') }
@@ -116,14 +116,15 @@ export function findMentions(line: string, merges: MergeMap, resolve: (info: Mer
   const out: Mention[] = []
   let floor = 0
   for (const m of line.matchAll(STATUS)) {
-    const start = m.index!
+    const start = m.index
     const end = start + m[0].length
-    const { branch, reason } = branchOf(line, start, end, floor)
+    const at = branchOf(line, start, end, floor)
     floor = end
-    if (!branch) {
-      out.push({ start, end, outcome: { kind: 'person', reason: reason! } })
+    if (!('branch' in at)) {
+      out.push({ start, end, outcome: { kind: 'person', reason: at.reason } })
       continue
     }
+    const { branch } = at
     const found = merges.get(branch)
     const list = found && uniq(found.map((i) => (i.into ? resolve(i) : i)))
     if (!list) out.push({ start, end, outcome: { kind: 'not-merged', branch } })

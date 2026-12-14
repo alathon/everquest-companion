@@ -54,8 +54,11 @@ const arrivalOf = (info: { hash: string; date: string }): { hash: string; date: 
 }
 const arrivals = new Map<string, { hash: string; date: string }>()
 const arrival = (info: { hash: string; date: string }): { hash: string; date: string } => {
-  if (!arrivals.has(info.hash)) arrivals.set(info.hash, arrivalOf(info))
-  return arrivals.get(info.hash)!
+  const known = arrivals.get(info.hash)
+  if (known) return known
+  const found = arrivalOf(info)
+  arrivals.set(info.hash, found)
+  return found
 }
 const merges = parseMerges(git('log', base, '--merges', '--format=%h%x09%cs%x09%s'))
 addFastForwards(merges, git('reflog', 'show', base, '--date=short', '--format=%h%x09%cd%x09%gs'))
