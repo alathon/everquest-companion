@@ -433,6 +433,22 @@ What refuses a pull (`scripts/community/guides/rules.ts` holds the numbers):
 
 New wiki content turns the census tests red. Each failing test names its tokens.
 
+- No pin moves (owner, 2026-12-14: release time went on "Delta reds" commits that only moved pins). A red
+  that is only a count, name or list moving with the wiki is rewritten so the next delta cannot break it
+  and it still catches what it was written for: a floor where the intent is "coverage did not drop", a
+  property over every matching row where it is "each X is Y", or the expected value computed from the
+  data by an independent route; a one-line comment in the test names the intent it keeps. Exact pins on
+  `tests/fixtures` stay. A red that shows a real bug (new wiki text read wrong, data lost by the import, a
+  crash) gets a code fix and a test. An ambiguous one stays exact and goes to the owner.
+- The Alternate Advancement page's Kunark rewrite (rev 205653, 2026-12-14: raised tops, cost cells with a
+  `<small>Ranks 1–5</small>` note, `''Ranks 1–4''` labels, placeholder rows with no cost, Unbounded ->
+  Unbound Strikethrough, Planar Power and Radiant Cure added) was held at rev 202078 on that delta's
+  branch: regenerating `aaTable.generated.ts` from it turns 25 tests red, mostly the 2026-12-08
+  game-window corrections in `aaOfficial.ts` the wiki now states (KUNARK_RAISES, the added rows, the
+  rename, Innate Camouflage's timer), the text lists that stop at `Ranks 1–4`, and `AA_SPELL_CAST_TOPS`
+  with its engine copy. Adopting it is its own branch; the next delta re-reads the page. `rankCost`
+  (generalAas.ts) already reads the cost note.
+
 - `itemsResearch.json`'s instrument table is pinned both ways against the corpus: a page that stops
   stating an instrument loses its entry in the data's work branch (2026-10-21: Unfinished Lute
   Neck, 47 to 46). Its size floor is 90% of 46 since 2026-10-29 and does not move with it.

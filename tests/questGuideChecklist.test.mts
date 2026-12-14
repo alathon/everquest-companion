@@ -60,10 +60,13 @@ test('The Torrid Corruptor: 29 of 34 lines tied, by their own words, the gates a
   for (const plain of ['Suggested tasks to complete first:', 'Make sure you are keyed up to Island 4 in Plane o', 'Right-click the Burning Soul of the Virtuous to g']) assert.equal(t.get(plain.slice(0, 48)), '', plain)
 })
 
-test('Magician Epic Quest: every one of its 36 lines tied; the torn-page line stands for its four pages', () => {
+test('Magician Epic Quest: every one of its Checklist lines tied; the torn-page line stands for its four pages', () => {
   const rate = questGuideMatchRate(MAGE.blocks, MAGE.graph.nodes)
-  // 31 by line, 5 by item since the 2026-12-10 delta (the page's revision 202462 and its new reviewed steps); every line still ties
-  assert.deepEqual(rate, { tied: 36, lines: 36, byRule: { line: 31, faction: 0, kill: 0, give: 0, item: 5 } })
+  // Keeps "every line ties", not which rule ties each: the split moves with the page and its reviewed steps
+  // (2026-12-14: the Burning Embers line now names its three mobs and ties by kill). 36 lines on 2026-12-14.
+  assert.ok(rate.lines >= 30, `the Checklist is read: ${String(rate.lines)} lines`)
+  assert.equal(rate.tied, rate.lines, 'every Checklist line tied')
+  assert.equal(Object.values(rate.byRule).reduce((a, b) => a + b, 0), rate.tied, 'each tie counted under one rule')
   const t = ties(MAGE.blocks, MAGE.graph)
   const pages = t.find(([w]) => w.startsWith('Kill A Magician and A Goblin'))
   assert.deepEqual(pages?.[1].split(',').sort(), ['i:torn page of mastery earth', 'i:torn page of mastery fire', 'i:torn page of mastery water', 'i:torn page of mastery wind'])
