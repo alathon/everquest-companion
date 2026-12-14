@@ -360,6 +360,10 @@ disagree, RULES.md wins; fix this file.
   can fail under the full suite's load (2026-10-13) and passes alone; re-run before treating it as red.
   It stays isolated under the pooled runner (it spawns), and was seen again 2026-11-27 with the game
   running (passed alone).
+- **Known unit flake:** `jsonChunkRead.test.mts` "a cache-sized document never holds the main thread
+  for more than one slice" (a 60 ms wall-clock budget) failed once in `release-gate.sh` beside e2e and
+  cargo (2026-12-14) and passed alone three times in three. The gate re-runs any failing unit test
+  alone once its other lanes finish and names it `unit_flaky` when it passes; failing again is red.
 - **CPU starvation looks like a dead engine** (2026-10-28): with the machine at 100% (the full unit
   suite on every core, or another session's test runs), `engined` misses its 10 s port announce and its
   health probes, the app restarts it in a loop and shows "The data engine started but never answered";
