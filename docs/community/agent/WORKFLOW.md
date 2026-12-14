@@ -553,6 +553,8 @@ through a version that requires a reread"). A version change alone no longer re-
   string a registry or helper owns. Not used in a hover's text, in a mention of a source ("from your
   last /outputfile inventory"), or on an overlay (no tooltips there, JOS-358): those stay words.
   An age that should read in weeks: `formatAge(ts, now, style, { weeks: true })`.
+  A sentence that explains a toolbar control = `InfoTip` (`lib/InfoTip.tsx`: a small (i) with the words on hover,
+  `aria-label` the same words) or the control's own hover, not a caption.
   A tab bar = `SectionTabs` (`components/SectionTabs.tsx`), a page title = `AreaTitle`; a toolbar is MUI `small`, an
   action an outlined button, a lone on/off filter a `Switch`, a row of flags or presets chips (BRANCH_NOTES, "One look").
 
