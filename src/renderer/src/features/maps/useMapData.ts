@@ -126,13 +126,15 @@ export interface MapPacksState {
   packs: MapPackInfo[]
   /** Every zone stem any pack provides, ascending — the manual picker's corpus. */
   zones: ZoneShort[]
+  /** Of those, the stems the game client has a zone file for; null when that cannot be told (show all). */
+  clientZones: ZoneShort[] | null
   /** Prose from main when there is nothing to list (no EQ install, no `maps\` dir). */
   error: string | null
   /** The listing has answered. Before it does, the view says nothing rather than "no maps". */
   ready: boolean
 }
 
-const NO_PACKS: MapPacksState = { packs: [], zones: [], error: null, ready: false }
+const NO_PACKS: MapPacksState = { packs: [], zones: [], clientZones: null, error: null, ready: false }
 
 /** The held answers (file header): the pack listing, and the last zone's load under its key. */
 let heldPacks: MapPacksState | null = null
@@ -198,10 +200,10 @@ export function useMapPacks(): MapPacksState {
   useEffect(() => {
     if (heldPacks !== null) return
     let cancelled = false
-    void Promise.all([window.eq.listMapPacks(), window.eq.listMapZones()])
-      .then(([list, zones]) => {
+    void Promise.all([window.eq.listMapPacks(), window.eq.listMapZones(), window.eq.listClientMapZones()])
+      .then(([list, zones, clientZones]) => {
         if (cancelled) return
-        const next = { packs: list.packs, zones, error: list.error ?? null, ready: true }
+        const next = { packs: list.packs, zones, clientZones, error: list.error ?? null, ready: true }
         watchEqConfig()
         // An answer from before a change is shown until the re-ask lands, but never held.
         if (revision === mapsRevision) heldPacks = next
@@ -340,4 +342,19 @@ export function useMapsEra(): EraView {
 export function useOfferedZones(zones: readonly ZoneShort[], zone: ZoneShort | null): readonly ZoneShort[] {
   const era = useMapsEra()
   return useMemo(() => (era.off.size === 0 ? zones : zones.filter((z) => z === zone || !zoneHiddenHere(zoneLabel(z), era))), [zones, zone, era])
+}
+
+/**
+ * "Show all maps" in the Zone picker: off by default (only zones the game client has), kept in
+ * `eq.maps.allMaps` like the sidebar's choices. Only the ON state is stored.
+ */
+export const ALL_MAPS_KEY = 'eq.maps.allMaps'
+
+export function loadAllMaps(): boolean {
+  return localStorage.getItem(ALL_MAPS_KEY) === '1'
+}
+
+export function saveAllMaps(on: boolean): void {
+  if (on) localStorage.setItem(ALL_MAPS_KEY, '1')
+  else localStorage.removeItem(ALL_MAPS_KEY)
 }

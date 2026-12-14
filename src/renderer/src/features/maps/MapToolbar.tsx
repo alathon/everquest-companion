@@ -227,6 +227,9 @@ export interface MapToolbarProps {
   /** The stem the viewer is pointed at, drawn or not. */
   zone: ZoneShort | null
   onPick: (zone: ZoneShort) => void
+  hiddenZones: ReadonlySet<ZoneShort>
+  showAllMaps: boolean
+  onShowAllMaps: (on: boolean) => void
   /** Is this map the log's answer or the user's? Stated beside the selector, never implied. */
   mode: ZoneMode
   /** Snap to the character's zone and follow it again — the only end to a pin. */
@@ -432,7 +435,7 @@ function DrawnRow(props: MapToolbarProps): JSX.Element | null {
 }
 
 export default function MapToolbar(props: MapToolbarProps): JSX.Element {
-  const { zones, zone, onPick, mode, onFollowCurrent } = props
+  const { zones, zone, onPick, mode, onFollowCurrent, hiddenZones, showAllMaps, onShowAllMaps } = props
   return (
     <Stack
       direction="row"
@@ -441,7 +444,7 @@ export default function MapToolbar(props: MapToolbarProps): JSX.Element {
       data-testid="maps-toolbar"
       sx={{ alignItems: 'center', flexWrap: 'wrap', flexShrink: 0 }}
     >
-      <ZoneSelect zones={zones} zone={zone} onPick={onPick} />
+      <ZoneSelect zones={zones} zone={zone} onPick={onPick} hidden={hiddenZones} showAll={showAllMaps} onShowAll={onShowAllMaps} />
       {/* Beside the selector and OUTSIDE the `hasMap` gate, for the same reason the selector is:
           "which rule is choosing the map" is exactly the question a user has when no map drew. */}
       <ZoneModeControls mode={mode} onFollowCurrent={onFollowCurrent} />

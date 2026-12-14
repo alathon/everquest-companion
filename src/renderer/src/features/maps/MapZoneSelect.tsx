@@ -20,9 +20,9 @@
 // `Current zone` is the labelled way back to following the log.
 
 import type { HTMLAttributes, JSX, Key } from 'react'
-import { Autocomplete, Stack, TextField, Typography } from '@mui/material'
+import { Autocomplete, Checkbox, FormControlLabel, Stack, TextField, Typography } from '@mui/material'
 import type { ZoneShort } from '@shared/maps'
-import { filterZones, zoneLabel, zoneOptions } from './zoneOptions'
+import { filterPickerZones, zoneLabel, zoneOptions } from './zoneOptions'
 
 /** Wide enough for the long names the table actually carries; never shrinks, never grows. */
 const SELECT_W = 232
@@ -36,10 +36,14 @@ export interface ZoneSelectProps {
   /** The stem on screen — the selector's value, so the control states where you are. */
   zone: ZoneShort | null
   onPick: (zone: ZoneShort) => void
+  /** Stems the game client has no zone file for: left out of the list until "Show all maps" or typed exactly. */
+  hidden: ReadonlySet<ZoneShort>
+  showAll: boolean
+  onShowAll: (on: boolean) => void
 }
 
-export default function ZoneSelect({ zones, zone, onPick }: ZoneSelectProps): JSX.Element {
-  return (
+export default function ZoneSelect({ zones, zone, onPick, hidden, showAll, onShowAll }: ZoneSelectProps): JSX.Element {
+  return (<>
     <Autocomplete
       size="small"
       autoHighlight
@@ -52,7 +56,7 @@ export default function ZoneSelect({ zones, zone, onPick }: ZoneSelectProps): JS
         if (next != null) onPick(next)
       }}
       getOptionLabel={zoneLabel}
-      filterOptions={(opts, state) => filterZones(opts, state.inputValue)}
+      filterOptions={(opts, state) => filterPickerZones(opts, hidden, showAll, state.inputValue)}
       noOptionsText={zones.length === 0 ? 'No map files were found.' : 'No zone matches.'}
       // MUI 6 puts `key` inside `renderOption`'s props and declares it `any`. Spreading it onto
       // the element is a React warning, so it is split out — and the parameter is annotated so
@@ -85,5 +89,13 @@ export default function ZoneSelect({ zones, zone, onPick }: ZoneSelectProps): JS
         />
       )}
     />
-  )
+    {hidden.size > 0 && (
+      <FormControlLabel
+        sx={{ m: 0, flexShrink: 0 }}
+        data-testid="maps-zone-show-all"
+        control={<Checkbox size="small" checked={showAll} onChange={(e) => onShowAll(e.target.checked)} />}
+        label={<Typography variant="caption">{`Show all maps (${String(hidden.size)} more)`}</Typography>}
+      />
+    )}
+  </>)
 }
