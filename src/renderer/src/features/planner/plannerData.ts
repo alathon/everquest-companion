@@ -497,7 +497,16 @@ export function subjectExpansions(subject: EraSubject): readonly ExpansionId[] {
  * (`shared/eraView.ts`)? An item the player's log looted stays, as it does under Current era (`donorEra`).
  */
 export function leftOutHere(subject: EraSubject, view: EraView): boolean {
-  return view.off.size > 0 && hiddenHere(subjectExpansions(subject), view) && !wasMet('items', subject.key)
+  return releaseLeftOut(subject, view) && !wasMet('items', subject.key)
+}
+
+/**
+ * The same question with the log not asked: every release the item comes from is unticked here. Best in
+ * slot's picks read this, so an item looted, held or worn from a release the tab leaves out is not a pick
+ * (owner, 2026-12-14, Kunark unticked: "why is this showing kunark items when i don't have it selected?").
+ */
+export function releaseLeftOut(subject: EraSubject, view: EraView): boolean {
+  return view.off.size > 0 && hiddenHere(subjectExpansions(subject), view)
 }
 
 /**

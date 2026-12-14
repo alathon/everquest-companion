@@ -422,7 +422,12 @@ where one exists.
     gate, `plannerData.eraUnconfirmed` (anything but a positive in-era from `donorEra`, the Recommended
     tab's `eraLegal` rule), via `gearData.useEraHidden().eraUnconfirmed`. The lists keep `eraHides`
     (Unknown Era shown). Trigger: Dwarven Plate Boots (Enchanted Imbued), a cultural piece no page
-    dates, filled Feet. A held copy passes the era gate (`bisAdmits`; an owned item is owned). The
+    dates, filled Feet. A held copy passes the Current era gate (`bisAdmits`; an owned item is owned), but NOT the
+    tab's Era menu (owner, 2026-12-14: "why is this showing kunark items when i don't have it selected?"): the menu's
+    releases are `BisOptions.listed` (`plannerData.releaseLeftOut`, the log not asked; hook `gearData.useReleaseLeftOut`),
+    gated in `neverPlaced` with the excluded set, so a held, looted or worn copy of an unticked release is no pick; a
+    worn one still shows on the worn side. Other tabs keep `leftOutHere` (a looted item stays): changing them is the
+    owner's call. Test `bisEraMenu.test.mts`. The
     tier model still measures over `!eraHidden` rows.
   - Class: NONE (owner, 2026-11-25): `normalize.statesNoClass` -> `GearRow.noClass`; `bisAdmits` drops
     it always, the Plan route via `isRecommendable`. `normalizeClasses` still returns `[]` for both
