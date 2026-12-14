@@ -853,6 +853,20 @@ impl World {
         self.ask_fold(|answer| ingest::Ask::MobLevels(ingest::MobLevelAsk { names, answer }))
     }
 
+    /// Answer `respawn.history` — the learned rows of these mob keys, as a plain watch would cut
+    /// them, without touching the watch list (app review 2026-12-13, architecture-4).
+    ///
+    /// The same door and deadline as `resist_levels`, and the same one refusal: nobody to ask.
+    pub fn respawn_history(
+        &self,
+        keys: &[String],
+    ) -> Result<Vec<fold::modules::respawn::RespawnRow>, String> {
+        let keys = keys.to_vec();
+        self.ask_fold(|answer| {
+            ingest::Ask::RespawnHistory(ingest::RespawnHistoryAsk { keys, answer })
+        })
+    }
+
     /// The client's spell table for the install this world is attached to. `None` when nothing has
     /// been attached, which is the only state in which there is no install to speak of.
     ///

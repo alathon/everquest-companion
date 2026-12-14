@@ -30,6 +30,7 @@ import type {
   ResistLevelsResult,
   ResistSpellResult,
   RespawnConfirmAck,
+  RespawnHistoryResult,
   SessionMarkAck,
   SpellsSearchResult,
   SubscribeAck
@@ -70,6 +71,9 @@ interface ResultRegistry {
   // log as a taken mark is from a refused one — so it gets its own shape rather than borrowing
   // `DefineAck`, whose `applied` six ops already mean.
   'respawn.confirmSighting': RespawnConfirmAck
+  // A READ OF THE RESPAWN FOLD'S LEARNED ROWS (app review 2026-12-13, architecture-4): what the log
+  // archive used to get by swapping the watch list, now asked for with the list left alone.
+  'respawn.history': RespawnHistoryResult
   // THE COMBAT SURFACE (JOS-485). Two ops and two shapes: the meter's whole state, and a ranked
   // answer to a search box. Neither is a `view.*` — one is the app's own `combat:snapshot` IPC
   // moved server-side, the other is a question rather than a window — and the third surface the
@@ -205,6 +209,9 @@ export const RESULT_GUARDS: Record<RequestOp, (result: ReplyResult) => boolean> 
   // named after what the act is called (`confirmSighting`, `respawn-confirm-sighting`) rather than
   // after the generic shape of an ack.
   'respawn.confirmSighting': (r) => 'confirmed' in r,
+  // `respawnHistory` — this shape's own word, required even when empty (no remembered mob of the
+  // keys asked about is a real answer).
+  'respawn.history': (r) => 'respawnHistory' in r,
   // `snapshot` rather than `now`: the payload is the field this result exists for, and a name as
   // generic as `now` is the one a later result shape is most likely to want too. The lesson is
   // JOS-483's — a guard is only worth its line if no other arm can pass it — and `status` losing its

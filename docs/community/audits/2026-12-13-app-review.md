@@ -4,7 +4,7 @@ Seven read-only reviewers (3 Haiku, 2 Sonnet, 1 Opus, 1 Fable) over the whole ap
 checked against the code (and git history for the docs ones) before anything changed. Fixes on branch
 `app-review-fixes-1213`, one commit per finding or tight group, each logic fix with a test.
 
-Counts: 18 confirmed and fixed, 2 confirmed and not fixed (proposed fix below), 1 refuted, 1 needs the owner,
+Counts: 18 confirmed and fixed, 2 confirmed and fixed later on branch `arch-3-4-spells-respawn-1213` (architecture-3 and 4), 1 refuted, 1 needs the owner,
 3 structural risks (report only).
 
 ## Findings
@@ -28,8 +28,8 @@ Counts: 18 confirmed and fixed, 2 confirmed and not fixed (proposed fix below), 
 | logic-correctness-2 | CONFIRMED | `dropChance` counted loot lines: 3 two-copy corpses + 2 single over 10 kills read "8 of 10 kills". Now corpses (distinct loot second per mob), Gaps' rule; the same on the mote tier path. | cc4b8ae37 |
 | architecture-1 | CONFIRMED | Maps timer toggle wrote `respawn:set` with the snapshot's list plus the mob (empty while the log was read, or an archive capture's batch). Now `watchRespawn(key, name)` like every other surface; `useSetRespawnPrefs` and `withPendingWatches` removed. The `respawn:set` door stays in main, with no renderer caller. | 69e299f08 |
 | architecture-2 | CONFIRMED | Overlays share the main window's capture (`captureWindowErrors`): death logged with the kind and reloaded once, a second death closes the window (menu unticks), a failed load retried once. Main window unchanged. | 5949d079d |
-| architecture-3 | CONFIRMED, not fixed | Engine `spells.rs` memoises the client table in a `OnceLock` per attach; main's `spellTableIsStale` compares the path only. A patch while the app sits in the tray keeps the old table in both until restart or a re-attach. Not contained (Rust + main + re-push). Proposed fix below. | none |
-| architecture-4 | CONFIRMED, not fixed | The archive capture swaps the live engine's `respawn.define` for batches of 40 keys, so windows (Respawn overlay, Timers, alert watcher) can see the batch for those seconds. Its worst effect, the batch persisted as the player's list by a Maps click, is closed by architecture-1's fix. Proposed fix below. | none |
+| architecture-3 | CONFIRMED, fixed on branch `arch-3-4-spells-respawn-1213` (not merged) | Engine `spells.rs` memoised the client table in a `OnceLock` per attach; main's `spellTableIsStale` compared the path only, so a patch while the app sat in the tray kept the old table in both until restart. Main's memo now keys on the file's stamp (size, mtime) taken as each load begins and reloads when it moves; that load tells `onSpellTableLoaded`, which re-pushes `buffTrust.define`. The engine's table is a stamp-keyed `Mutex` memo re-statted per ask. Tests: `tests/spellTableMemo.test.mts` (patch, new file, rewrite during load, unloadable, wiring pin), `spells.rs a_patch_that_rewrites_the_file_is_read_again`. | 8bd3b820b |
+| architecture-4 | CONFIRMED, fixed on branch `arch-3-4-spells-respawn-1213` (not merged) | The archive capture swapped the live engine's `respawn.define` for batches of 40 keys, so windows (Respawn overlay, Timers, alert watcher) could see the batch for those seconds. New read op `respawn.history { keys }` (schema, both generated files, fixture 10, op registry) answered by `RespawnModule::history_rows`, the watch list untouched; the capture and the refresh's second engine both use it and never push `respawn.define`. Tests: `respawn_tests.rs history_rows_*`, `live_surfaces.rs respawn_history_*`, `tests/logArchiveRespawnHistory.test.mts`. | 91e7278fc |
 | architecture-5 | CONFIRMED | Buffs/Debuffs and Event log overlays kept the old character's rows on a switch, for good when the log folder went away. The rule `useOverlayModule` keeps inline is a leaf, `overlay/logSwitch.ts`, both hooks use: another log or none drops rows at once (the buffs drop counts as a rebuild, so no drop flash). The newest-ask guard and re-ask after an empty reply are still only in the shared hook (structural risk 2). | 381198cb0 |
 | architecture-6 | CONFIRMED | Launch restore called `createOverlayWindow`, which pushes no `onOverlayState`; the main window's one read is answered before those windows exist. Restore now goes through `setOverlayOpen(kind, true)`. | 0f0e8f1ab |
 | architecture-7 | CONFIRMED | A settings import that wrote overlay alpha told no window. `announceOverlayBgAlpha` (the slider door's three pushes) now runs after an import that applied scalars. | ec788cf60 |
@@ -38,6 +38,9 @@ Counts: 18 confirmed and fixed, 2 confirmed and not fixed (proposed fix below), 
 | architecture-10 | STRUCTURAL | See below. | none |
 
 ## Proposed fixes not made
+
+Both built on branch `arch-3-4-spells-respawn-1213` (2026-12-13), as proposed; the proposals stay for
+the record.
 
 - **architecture-3 (spell table after a patch).** Key both memos on the file's stamp (path, size, mtime), not
   the path. Main: `spellTableIsStale` takes the stamp, stat at most once per ask window, and a reload re-runs

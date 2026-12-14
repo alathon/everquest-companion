@@ -550,6 +550,16 @@ impl EventSink for FoldSink {
             .collect()
     }
 
+    /// The learned respawn rows of these mob keys, read through the respawn module's pull seam with
+    /// the watch list untouched (app review 2026-12-13, architecture-4).
+    fn respawn_history(&self, keys: &[String]) -> Vec<fold::modules::respawn::RespawnRow> {
+        self.fold
+            .registry
+            .respawn()
+            .map(|respawn| respawn.history_rows(keys))
+            .unwrap_or_default()
+    }
+
     /// The names this fold's own probes could not answer — drained at the ingest's boundary and
     /// announced connection-wide, exactly as `take_fires` is.
     ///
