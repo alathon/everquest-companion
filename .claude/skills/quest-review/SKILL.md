@@ -69,6 +69,17 @@ pages it lists again with the `prepare --pages=...` line it prints. Never to pap
 - A log witness (`scripts/sources/cache/quest-review/witness/<pageid>.json`, from the later log
   export) goes to the judge; a reading resting on it is stored `by: "log"`.
 
+## The override policy (owner, 2026-12-13)
+
+> "generally we want to eventually fall back to not using ANY override and use the WIKI guides. The overrides are only in [case] the ai reviews find gross (large) issues, or things that are not parsing correctly from our parser."
+
+- The default is no override: the app uses the wiki guide as the parser reads it.
+- Keep or write an override only for a gross (large) difference or a parse failure. Say exactly which in its `note`.
+- A stale owner override: read the page again (take the file out, `prepare --pages="<title>"`, reader, `compare`, judge if listed, `finish`). No gross difference and no parse failure: leave it retired. Otherwise the AI override that results replaces it.
+- A minor slip, a spelling or a wording is a wiki fix (`wikiFix`) or a parser rule, never an override.
+- A parse failure the parser could read is reported with the page and its eqlwiki edit link, never covered by a silent override.
+- Owner and log overrides are still never dropped silently: list each with "still needed" or "retirable" for the owner.
+
 ## Report to the owner
 
 - The counts line, retired pages, the audit's error rate, the patterns worth a parser rule.
