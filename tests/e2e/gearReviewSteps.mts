@@ -21,10 +21,9 @@
  */
 import type { Page } from 'playwright-core'
 import { check, countOf, settle } from './appHarness.mjs'
+import { typeAndSettle } from './gearColumnSteps.mjs'
 
 const TABLE = '[data-testid="gear-table"]'
-const COUNT = '[data-testid="gear-count"]'
-const SEARCH = '[data-testid="gear-search"] input'
 const DROPS_TOGGLE = '[data-testid="gear-drops-toggle"]'
 const ZONE_HEADER = '[data-testid="gear-sort-zone"]'
 const LEVEL_HEADER = '[data-testid="gear-sort-zoneLevel"]'
@@ -35,29 +34,6 @@ const THELVORN_KEY = 'thelvorn, blade of light'
 const THELVORN_NAME = `[data-testid="gear-row"][data-item-key="${THELVORN_KEY}"] [data-testid="planner-donor-name"]`
 
 const until = (fn: () => Promise<boolean>, ms: number): Promise<boolean> => settle(fn, (ok) => ok, { timeoutMs: ms })
-
-async function shownCount(page: Page): Promise<number> {
-  const text = await page.evaluate((s) => (document.querySelector(s) as HTMLElement | null)?.innerText ?? '', COUNT)
-  return Number((/[\d,]+/.exec(text)?.[0] ?? '0').replace(/,/g, ''))
-}
-
-/** Type into the search box and let the DEFERRED filter land - the three-poll streak, as gearColumnSteps. */
-async function typeAndSettle(page: Page, value: string): Promise<number> {
-  await page.fill(SEARCH, value, { timeout: 15_000 })
-  let last = -1
-  let streak = 0
-  await settle(
-    async () => {
-      const shown = await shownCount(page)
-      streak = shown === last ? streak + 1 : 0
-      last = shown
-      return streak >= 2
-    },
-    (ok) => ok,
-    { timeoutMs: 15_000 }
-  )
-  return last
-}
 
 /** 1. THE DROP COLUMNS CHIP takes the Zone / Level / Mob trio off as one, and puts it back as one. */
 export async function stepGearDropsToggle(page: Page): Promise<void> {

@@ -83,13 +83,36 @@ async function shownCount(page: Page): Promise<number> {
   return Number((/[\d,]+/.exec(text)?.[0] ?? '0').replace(/,/g, ''))
 }
 
-/** Type into the search box and let the DEFERRED filter land — the count settling IS the condition. */
-async function typeAndSettle(page: Page, value: string): Promise<number> {
+/** What the table shows: its count and the keys of the rows drawn. Two filters with the same count
+ *  still draw different rows, so the keys are what tell the old result from the new one. */
+function tableReading(page: Page): Promise<string> {
+  return page.evaluate(
+    (s) =>
+      `${(document.querySelector(s.count) as HTMLElement | null)?.innerText ?? ''}|${[...document.querySelectorAll(s.row)]
+        .slice(0, 25)
+        .map((r) => r.getAttribute('data-item-key') ?? '')
+        .join(',')}`,
+    { count: COUNT, row: ROW }
+  )
+}
+
+/**
+ * Type into the Gear search box and let the DEFERRED filter land; returns the shown count. ONE copy
+ * for the gear steps (it was four).
+ *
+ * THE CONDITION IS THE TABLE LEAVING ITS OLD READING (audit 2026-12-14, row 3). The search is
+ * deferred, so equal reads right after the fill can be the result from BEFORE it: under load the
+ * old filter's count of 1 was taken for the new search's 7,048, and `gear` failed in parallel
+ * (`stepOwnedFilter`). So when the box changes, it waits for the count or the drawn rows to move
+ * off what they were; a value the box already holds re-filters nothing and skips that wait. Then
+ * a THREE-POLL STREAK as before (flake, 2026-08-15, the AGENTS.md ledger). A filter whose rows are
+ * exactly the old ones cannot be told apart and waits out the timeout, which the wait line names.
+ */
+export async function typeAndSettle(page: Page, value: string): Promise<number> {
+  const had = await page.inputValue(SEARCH, { timeout: 15_000 })
+  const before = await tableReading(page)
   await page.fill(SEARCH, value, { timeout: 15_000 })
-  // A THREE-POLL STREAK, not two equal samples (flake, 2026-08-15 — the AGENTS.md ledger has the
-  // row): the search is DEFERRED, so two polls can both read the count from BEFORE the fill
-  // flushed and report the old answer as "settled". Three consecutive equal reads spans the
-  // deferral in practice; the timeout stays the honest bound when it does not.
+  if (had !== value) await settle(() => tableReading(page), (r) => r !== before, { timeoutMs: 15_000 })
   let last = -1
   let streak = 0
   await settle(
