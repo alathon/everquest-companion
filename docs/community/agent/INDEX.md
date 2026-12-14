@@ -94,3 +94,4 @@ is all on `main_community`: read such a name as the feature area, and never as a
 Write style for these files: terse bullets, commands and facts, the reason in one clause. No
 narrative, no session diaries, no commit hashes that only describe history. Record owner rulings
 as decision + reason in neutral words (RULES.md rule 5).
+| [DOC_MERGE_STATUS.md](DOC_MERGE_STATUS.md), `scripts/community/doc-merge-status.mts` | Before a release and after a batch of merges: requirement rows that still say "not merged" for a branch that has long been merged. `node --import tsx scripts/community/doc-merge-status.mts` reports (dry run); `--write` rewrites the rows it is sure of to "merged <date> in <hash>" from the trunk's merge commits and fast-forward reflog entries, and lists the rest (really not merged, or not readable) for a person. Read the whole diff before committing. |
