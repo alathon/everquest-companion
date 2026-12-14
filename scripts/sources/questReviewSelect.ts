@@ -145,7 +145,9 @@ export interface BatchCaps {
   spread?: number
 }
 
-export const READER_CAPS: BatchCaps = { maxPages: 10, maxBytes: 120_000, spread: 8 }
+// maxBytes 48,000 (was 120,000): a 111,005-byte batch hit the 128,000-token output cap on 2026-12-14 and lost
+// a page's Write; thinking and output run about 1.2 tokens per wikitext byte (audit 2026-12-14, part E).
+export const READER_CAPS: BatchCaps = { maxPages: 10, maxBytes: 48_000, spread: 8 }
 export const JUDGE_CAPS: BatchCaps = { maxPages: 6, maxBytes: 120_000, spread: 6 }
 
 /** In the given order: a batch closes at `maxPages` pages (fewer when `spread` asks for more batches)
