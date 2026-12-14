@@ -46,7 +46,9 @@ import {
 import { unfoldedEntries, type GapEntry } from '@shared/gapGroups'
 import { seenByKey } from '@shared/gapsAllCharacters'
 import { replaceWhy } from '@shared/gapDrops'
-import { gapHeld, heldLine, heldWhere, type GapHeld, type HeldIndex } from '@shared/gapHeld'
+import { gapHeld, heldLine, heldPasted, heldWhere, type GapHeld, type HeldIndex } from '@shared/gapHeld'
+import { hasWindowPart, isItemShotRow } from '@shared/itemShotKeep'
+import { UPGRADED_STATS_NEED } from '@shared/wikiPage'
 import { gapJob } from '@shared/gapJob'
 import { needsWords } from '@shared/gapReady'
 import { Tooltip } from '../../lib/Tooltip'
@@ -56,6 +58,7 @@ import SeenAsChips from './SeenAsChips'
 import PageFixNote from './PageFixNote'
 import GapDetailsPanel from './GapDetailsPanel'
 import ShotPanel from './ShotPanel'
+import { useItemShots } from './itemShotsStore'
 import { WithRowPicture } from './RowPicture'
 import GapRowButtons from './GapRowButtons'
 import MobHeadingButtons from './MobHeadingButtons'
@@ -180,7 +183,11 @@ function hideWords(row: GapRow): { label: string; tip: string } | undefined {
 /** The open row's details, above the list: capped so the list keeps room on a short screen. */
 function DetailsPane({ row, actions }: { row: GapRow; actions: PaneActions }): JSX.Element {
   const isDone = actions.done.has(doneKey(row))
-  const needed = actions.needed(row)
+  // A pasted window: the card's own lines say what it still needs (ShotNotes.tsx), so the held line
+  // says only where the copies are and "Still needed" drops the +0 stats (owner, 2026-12-13).
+  const shot = useItemShots()[row.name]
+  const pasted = isItemShotRow(row) && hasWindowPart(shot)
+  const needed = actions.needed(row).filter((n) => !(pasted && n === UPGRADED_STATS_NEED))
   const seen = actions.seenBy?.get(seenByKey(row))
   const held = gapHeld(row, actions.holding)
   const hide = hideWords(row)
@@ -209,7 +216,7 @@ function DetailsPane({ row, actions }: { row: GapRow; actions: PaneActions }): J
         </Typography>
         {held.map((h) => (
           <Typography key={h.who ?? ''} variant="body2" sx={{ color: 'success.main' }} component="div" data-testid="gaps-held-line">
-            {gapJob(row) === 'update' ? heldWhere(h) : heldLine(h)}
+            {gapJob(row) === 'update' ? heldWhere(h) : pasted ? heldPasted(h) : heldLine(h)}
           </Typography>
         ))}
         {row.suggest !== undefined && (

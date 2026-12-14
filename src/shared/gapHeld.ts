@@ -315,6 +315,16 @@ export function heldLine(h: GapHeld): string {
   return `${holder(h)} ${String(h.total)} (${placesText(h)}): screenshot it for the wiki now.`
 }
 
+/**
+ * The line once the row holds its item window's reading: where the copies are and at what tier, nothing
+ * asked (owner, 2026-12-13: "You hold 1 (in collection) at +4: not the +0 the page needs." said again
+ * what the card's +N line says).
+ */
+export function heldPasted(h: GapHeld): string {
+  if (h.also === true && h.who !== undefined) return heldLine(h)
+  return `${holder(h)} ${String(h.total)} (${placesText(h)})${atTiers(h)}.`
+}
+
 /** An update row's line: where it is, no screenshot asked (its page copies no reading). */
 export function heldWhere(h: GapHeld): string {
   return `${holder(h)} ${String(h.total)} (${placesText(h)}).`

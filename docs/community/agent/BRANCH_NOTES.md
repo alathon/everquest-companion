@@ -2566,6 +2566,21 @@ Traps
   The +0 work-back uses the Tier bar only when y is 2^N and x is below it. Weight rounds up to a
   tenth, so its +0 is mostly `?`. Its `heldWhere` (update rows) does not yet say the tier or `also`
   as the Gaps tab's `heldLine` does.
+- A kept reading's checks are FOLDED for the card (2026-12-13, branch `gaps-tier-warnings-1213`; owner:
+  "this is overwhelming and not helpful"): `shared/shotChecks.ts` `shotNotes` turns the +N head, the
+  per-stat `left as ?` notes and the other +N notes (merge progress, Dec 8 patch, Tier bar, amplification,
+  accuracy) into one line plus Details, and each filled exaltation slot's note into one short line;
+  `ShotNotes.tsx` draws it with the two +0 buttons (`TierChoice` is gone). It matches the WORDS that
+  `itemWindow.ts tierParts`/`exaltNote` and `itemDelevel.ts` write, because readings kept in localStorage
+  carry the old strings: change one of those sentences and change its regex in `shotChecks.ts`, or the
+  note falls back to a chip (tests/shotChecks.test.mts reads them through `readItemWindow`). With a
+  window pasted, GapsTable drops `UPGRADED_STATS_NEED` from "Still needed" and the held line is
+  `heldPasted` (where and at what tier, nothing asked); readiness (`stillNeeded`) is unchanged.
+- The open card's picture (RowPicture) loads again only when the folder LISTING object changes. A
+  save over the same file name (every paste or capture of the same part) lists the same names and
+  paths, so `keepPartPicture` and the mob save call `refreshFolderPictures(true)`: the store then hands
+  out a new listing even when it matches (2026-12-13, an overlay capture of a +4 window left the +1's
+  picture beside the +4 reading). A new save path must pass `true` too.
 - Plan and measurements: `plans/BASICALLY_DONE/2026-10-20-screenshot-to-wiki.md`. Built on the Gaps tab and its
   overlay. Main: `src/main/shot/` (Electron-free) and `src/main/ipc/shotIpc.ts`; the window
   to wiki mapping `src/shared/itemWindow.ts`; UI `features/gaps/ShotPanel.tsx`, kept readings in

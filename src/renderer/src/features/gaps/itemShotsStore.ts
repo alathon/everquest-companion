@@ -187,8 +187,9 @@ export function keepPartPicture(kind: 'item' | 'lore' | 'spell' | undefined, nam
     .then((r) => {
       if (r.status !== 'saved') return null
       // The row's picture beside its details shows now, not at the next focus (owner, 2026-10-24:
-      // "the picture doesn't show up on the right until 10+ seconds later").
-      refreshFolderPictures()
+      // "the picture doesn't show up on the right until 10+ seconds later"). Written over the last
+      // paste's file: the open card loads it again (owner, 2026-12-13, an overlay capture).
+      refreshFolderPictures(true)
       return r.path
     })
     .catch(() => null)
