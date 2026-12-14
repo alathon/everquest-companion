@@ -338,6 +338,12 @@ where one exists.
     or a focus still scrolls it; inside the root it forces only `overflow-x: hidden` boxes, so a table's own `auto`
     scroll box is left alone); the bis-sheet spec runs it beside `expectNoSidewaysScroll`, 2228 px included, and 1746 px (2026-12-13, the owner's
     shot of the left cut again: "elee)", "durance", "WAYS WINS").
+  - FEW WORDS ON THE TOP (owner, 2026-12-13: "clean up the top part so it uses less words"). `BisView` `Controls` is
+    `Group`s that wrap whole (mode + classes; era + owned + Excluded; Start from + credit icon + Reset; level + reach;
+    haste + Ambidexterity + My buffs; the slider), so 1280 px is three rows and ~1600 px up two. An explaining sentence
+    goes in its control's hover or an `InfoTip`, never a caption on the toolbar: the reach is the "+ levels" box's
+    title, the like-for-like note and the +11 route are the slider's info icon (`UpgradeSlider` `compact` + `note`,
+    `bis-upgrade-info`; Gear, the Pet Den and the item card keep the route printed). Settings keys unchanged.
   - Excluded items (Malkil, 2026-12-12): `gear/excludedItems.ts`, `eq.gear.bisExcluded.byCharacter`, item keys per
     character + server; gated first in `bisAdmits` (`BisOptions.excluded`), so a held or worn copy does not bring one back.
     The store is the shared `lib/characterMarks.ts` (also the Factions don't-care marks): a new per-character set of
