@@ -1,45 +1,7 @@
 {
-  "scrapedAt": "2026-12-14T10:02:01.492Z",
+  "scrapedAt": "2026-12-14T19:47:20.723Z",
   "source": "eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template + recentchanges delta (scripts/scrape-delta.mts)",
   "mobs": [
-    {
-      "page": "A Alchemist`s Acolyte",
-      "eraTag": "Kunark",
-      "name": "a Alchemist`s Acolyte",
-      "level": "56",
-      "zones": [
-        "Chardok"
-      ],
-      "drops": [
-        "Greenish Metal Shard",
-        "Di`zok Escape Staff",
-        "Ring of Di`Zok",
-        "Vile Sarnak Brew"
-      ],
-      "loc": [
-        {
-          "ns": 95,
-          "ew": 5
-        }
-      ],
-      "outOfEra": true,
-      "factions": [
-        "Brood of Di`Zok",
-        "Sarnak Collective",
-        "Goblins of Mountain Death"
-      ],
-      "factionAmounts": [
-        "-30",
-        "-30",
-        "10"
-      ],
-      "image": "npc_a_Alchemist`s_Acolyte.png",
-      "relatedQuests": [
-        "Crusader's Tests"
-      ],
-      "noImage": true,
-      "class": "Warrior"
-    },
     {
       "page": "A bandit (Eastern Karana)",
       "eraTag": "Classic",
@@ -30591,7 +30553,8 @@
       "image": "?",
       "commonDrops": [
         "Bone Chips",
-        "Ruined Scaled Mantle"
+        "Ruined Scaled Mantle",
+        "Spell: Cannibalize III"
       ],
       "noImage": true
     },
@@ -71714,6 +71677,42 @@
       ]
     },
     {
+      "page": "An Alchemist`s Acolyte",
+      "eraTag": "Kunark",
+      "name": "an Alchemist`s Acolyte",
+      "level": "56",
+      "zones": [
+        "Chardok"
+      ],
+      "drops": [
+        "Greenish Metal Shard",
+        "Di`zok Escape Staff",
+        "Ring of Di`Zok",
+        "Vile Sarnak Brew"
+      ],
+      "loc": [
+        {
+          "ns": 95,
+          "ew": 5
+        }
+      ],
+      "outOfEra": true,
+      "factions": [
+        "Brood of Di`Zok",
+        "Sarnak Collective",
+        "Goblins of Mountain Death"
+      ],
+      "factionAmounts": [
+        "-30",
+        "-30",
+        "10"
+      ],
+      "image": "npc_an_Alchemist`s_Acolyte.png",
+      "relatedQuests": [
+        "Crusader's Tests"
+      ]
+    },
+    {
       "page": "An algae snake",
       "eraTag": "Classic",
       "name": "an algae snake",
@@ -82205,6 +82204,7 @@
         {
           "ns": 182,
           "ew": 60,
+          "z": -38,
           "pct": 10
         }
       ],
@@ -107984,10 +107984,12 @@
         "Veeshan's Peak"
       ],
       "drops": [
-        "Chrysanthemum Flower Katana",
-        "Robe of Asphyxiation",
-        "Spell: Enslave Death",
-        "Spell: Pox of Bertoxxulous",
+        "Executioner's Blade",
+        "Hammer of the Dragonborn",
+        "Dragon Claw Main Gauche",
+        "Robe of Smothering",
+        "Lyran's Mystical Lute",
+        "The Scimitar of Lifestealing",
         "The Jagged Scimitar of Slaying"
       ],
       "loc": [
@@ -110928,7 +110930,8 @@
       ],
       "drops": [
         "Obulus Mantle",
-        "Deepwater Helm"
+        "Deepwater Helm",
+        "Rod of Annihilation"
       ],
       "loc": [
         {
@@ -140579,10 +140582,10 @@
         "Venril Sathir"
       ],
       "factionAmounts": [
-        "-30",
+        "-500",
         "10",
-        "10",
-        "10"
+        "75",
+        "25"
       ],
       "image": "npc_gorenaire.png",
       "relatedQuests": [
@@ -141692,7 +141695,8 @@
         "Chardok"
       ],
       "drops": [
-        "Spell: Gangrenous Touch of Zum`uul"
+        "Spell: Gangrenous Touch of Zum`uul",
+        "Argent Defender"
       ],
       "loc": [
         {
@@ -173806,19 +173810,11 @@
       "zones": [
         "Skyfire Mountains"
       ],
-      "loc": [
-        {
-          "ns": 4175,
-          "ew": 2860,
-          "pct": 100
-        }
-      ],
       "outOfEra": true,
       "image": "npc_jennus_lyklobar.png",
       "relatedQuests": [
         "Magician Epic Quest"
       ],
-      "noImage": true,
       "class": "Magician"
     },
     {
@@ -174069,8 +174065,8 @@
       ],
       "loc": [
         {
-          "ns": -11915,
-          "ew": -1736
+          "ns": -11903,
+          "ew": -1768
         }
       ],
       "outOfEra": true,
@@ -176260,7 +176256,6 @@
       "relatedQuests": [
         "Monk Epic Quest"
       ],
-      "noImage": true,
       "class": "Monk"
     },
     {
@@ -178274,14 +178269,14 @@
       "page": "Keeper Rott",
       "eraTag": "Kunark",
       "name": "Keeper Rott",
-      "level": "30",
+      "level": "50",
       "zones": [
-        "West Cabilis"
+        "Cabilis"
       ],
       "loc": [
         {
-          "ns": -441,
-          "ew": 233
+          "ns": 300,
+          "ew": 750
         }
       ],
       "outOfEra": true,
@@ -178297,8 +178292,10 @@
         "Necromancer Skullcap Quests",
         "Keeper Rott's Pages"
       ],
-      "noImage": true,
-      "class": "Merchant"
+      "class": "Merchant",
+      "categoryZones": [
+        "West Cabilis"
+      ]
     },
     {
       "page": "Keeper Sepsis",
@@ -187776,6 +187773,35 @@
       ],
       "image": "npc_lasna_cheroon.png",
       "class": "Necromancer"
+    },
+    {
+      "page": "Lativ",
+      "eraTag": "Kunark",
+      "name": "Lativ",
+      "level": "50",
+      "zones": [
+        "Emerald Jungle",
+        "Trakanon's Teeth"
+      ],
+      "drops": [
+        "Lativ's Remains",
+        "Sacred Figurine"
+      ],
+      "loc": [
+        {
+          "ns": -680,
+          "ew": -4050
+        },
+        {
+          "ns": 2695,
+          "ew": 815
+        }
+      ],
+      "outOfEra": true,
+      "image": "npc_lativ.png",
+      "relatedQuests": [
+        "Claw of the Spiritual Elder Quest#Tier 6 - Claw of the Spiritual Elder"
+      ]
     },
     {
       "page": "Lava beetle",
@@ -214942,6 +214968,7 @@
         "Note from Prince Selrach",
         "Singed Scroll",
         "Vibrating Gauntlets of Infuse",
+        "Vibrating Hammer of Infuse",
         "Argent Protector",
         "Spell: Trucidation",
         "Spell: Form of the Hunter",
@@ -239262,10 +239289,10 @@
         "Venril Sathir"
       ],
       "factionAmounts": [
-        "-30",
+        "-500",
         "10",
-        "10",
-        "10"
+        "75",
+        "25"
       ],
       "image": "npc_severilous.png",
       "relatedQuests": [
@@ -245730,6 +245757,7 @@
         {
           "ns": 426,
           "ew": 80,
+          "z": 32,
           "pct": 100
         }
       ],
@@ -251671,10 +251699,10 @@
         "Venril Sathir"
       ],
       "factionAmounts": [
-        "-30",
+        "-500",
         "10",
-        "10",
-        "10"
+        "75",
+        "25"
       ],
       "image": "npc_talendor.png",
       "relatedQuests": [
@@ -261466,7 +261494,6 @@
       "otherNames": [
         "Trak"
       ],
-      "noImage": true,
       "class": "Necromancer",
       "raidZones": [
         "Old Sebilis"
@@ -261531,7 +261558,6 @@
         "Spirit Wracked Cord Quest"
       ],
       "raidTarget": true,
-      "noImage": true,
       "class": "Necromancer",
       "raidZones": [
         "Old Sebilis"
@@ -268562,7 +268588,8 @@
         "City of Mist"
       ],
       "drops": [
-        "Essence of Tzirathk"
+        "Essence of Tzirathk",
+        "Jade Reaver"
       ],
       "loc": [
         {
@@ -272180,10 +272207,6 @@
         "Veeshan's Peak"
       ],
       "drops": [
-        "Spell: Greater Vocaration: Air",
-        "Spell: Mask of the Hunter",
-        "Spell: Pox of Bertoxxulous",
-        "Spell: Wind of Tashanian",
         "Staff of Cancellation",
         "Staff of Null"
       ],
@@ -281112,7 +281135,8 @@
         "City of Mist"
       ],
       "drops": [
-        "Green Jade Broadsword"
+        "Green Jade Broadsword",
+        "Green Jade Visor"
       ],
       "loc": [
         {
@@ -281126,7 +281150,6 @@
       "relatedQuests": [
         "Enchanter Epic Quest"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {

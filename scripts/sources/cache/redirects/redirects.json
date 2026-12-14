@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-14T10:02:01.500Z",
+ "updatedAt": "2026-12-14T19:47:20.733Z",
  "redirects": [
   {
    "from": "1 Hand Blunt",
@@ -60,6 +60,10 @@
   {
    "from": "A 'Sparkle' Purse",
    "to": "Sparkle"
+  },
+  {
+   "from": "A Alchemist`s Acolyte",
+   "to": ":An Alchemist`s Acolyte"
   },
   {
    "from": "A bandit",
@@ -852,6 +856,10 @@
   {
    "from": "A false treasure chest",
    "to": "A False Treasure Chest"
+  },
+  {
+   "from": "A Farsight Crystal",
+   "to": "Farsight Crystal"
   },
   {
    "from": "A female rat",
@@ -7172,10 +7180,6 @@
   {
    "from": "Fardonad Fe'Dhar",
    "to": "Fardonad Fe`Dhar"
-  },
-  {
-   "from": "Farsight Crystal",
-   "to": "A Farsight Crystal"
   },
   {
    "from": "Fashion",

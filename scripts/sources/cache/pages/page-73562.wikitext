@@ -60,6 +60,22 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{End}}
 
+=== [[Halas]] ===
+
+{{CheckboxList}}
+
+* '''Wizard — [[Staff of the Four]] | '''
+  ** Buy the potion called  [[Ro's Breath]] from  [[Dargon]], outside the shaman guild.
+  ** Take the potion to Camin in Erudin, receive potion back with the charge missing
+  ** Hand the used potion to Dargon, who turns into Arantir Karondor. Hail him and receive the ring (note more than one wizard can hail Arantir after he has been triggered and each receive a ring).
+
+  ** After Butcherblock
+  ** Give [[Note to Arantir]] to [[Dargon]] to spawn [[Arantir Karondor]], then hail him. Give him the [[Blue Crystal Staff]], [[Gnarled Staff]], and [[Staff of Gabstik]]. Receive a [[Magically Sealed Bag]].
+  ** Give the [[Magically Sealed Bag]] to [[Solomen]], receive the [[Staff of the Four]]
+
+
+{{End}}
+
 === [[Lake Rathetear]] ===
 
 {{CheckboxList}}
@@ -129,7 +145,8 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{CheckboxList}}
 
-* '''Paladin — [[Fiery Defender]]'''
+* '''Paladin — [[Fiery Defender]] Tainted Darksteel Shield'''
+  ** Say to [[Kirak Vil]] "I am a Paladin" to get him to agro
   ** Kill [[Kirak Vil]].
   ** Loot [[Tainted Darksteel Shield]].
 
@@ -304,6 +321,11 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
   ** Loot [[Sir Edwin Motte's Head]].
   ** Sir Edwin has several possible spawn locations; East Freeport is commonly used.
 
+* '''Paladin — [[Fiery Defender]] |  '''
+  ** Tell a peasant woman in West Freeport at /way -190, -725 "I will take it to him." Receive: Bucket of Water
+  ** Give the Bucket of Water to Joshua in West Freeport at /way -245, -710 in the back of the bakery. Receive: Bucket of Pure Water
+
+
 {{End}}
 
 === [[Western Plains of Karana]] ===
@@ -331,9 +353,14 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Shaman — [[Spear of Fate]] | Starting encounter (optional location)'''
-  ** A qualifying mob can trigger a [[lesser spirit]] after it is killed.
-  ** Speak to the spawned spirit to obtain the [[Tiny Gem]].
+  ** Kill [[Peg Leg]] in the Butcherblock Mountains at location
+  ** say ,`I wish to know more` to the spawned spirit to obtain the [[Tiny Gem]].
   ** This is a quest-triggered item, not a normal mob drop.
+
+
+* '''Wizard — [[Staff of the Four]] | Do Halas first '''
+  ** Talk to Kandin Firepot in Butcherblock. Hand him Note from Arantir, say "what oil?" to receive Golem Sprocket.
+  ** Give the oil to Kandin Firepot. Receive the Staff of Gabstik and Note to Arantir.
 
 {{End}}
 
@@ -429,6 +456,12 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
   ** Pickpocket [[Founy Jestands]].
   ** Obtain [[Stained Parchment Top]].
 
+* '''Paladin — [[Fiery Defender]] | Gleaming Crested Breastplate '''
+  ** Find [[Jark]] in North Kaladim. 
+  ** Tell him "I will get your dinner". 
+  ** [[Nella Stonebraids]] will spawn in the temple area, tell her "Do you have Jark's Dinner?" Receive: Cold Plate of Beef and Bread
+  ** Give Cold Plate of Beef and Bread to Jark Receive: [[Pure Crystal]].
+
 {{End}}
 
 === [[Steamfont Mountains]] ===
@@ -460,10 +493,13 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{CheckboxList}}
 
-* '''Enchanter — [[Staff of the Serpent]]'''
-  ** The [[Xolion Rod]] is obtained from [[Vessel Drozlin]] in [[Cabilis East]], not from Erudin.
-  ** The [[Tomekeeper Danl]] book step for the Monk Epic is a quest-generated item and is not a farm drop.
+* '''Wizard — [[Staff of the Four]] Halas first for Potion'''
+  ** Take the potion to Camin, receive potion back with the charge missing 
 
+
+* '''Paladin — [[Fiery Defender]]''' need North Kaladim First and West Freeport (sneak work if faction not good)
+  ** Give [[Tainted Darksteel Breastplate]] and [[Pure Crystal]] to [[Reklon Gnallen]] in Quellious Temple in [[Erudin]] for [[Gleaming Crested Breastplate]].
+  ** Give the [[Tainted Darksteel Sword]] and  [[Bucket of Pure Water]] to [[Reklon Gnallen]] in Quellious Temple in Erudin Recieve: [[Gleaming Crested Sword]].
 {{End}}
 
 === [[Stonebrunt Mountains]] ===
@@ -892,10 +928,6 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
   ** Kill a [[Wraith of a Shissir]].
   ** Loot [[Head of the Serpent]].
 
-* '''Paladin — [[Fiery Defender]]'''
-  ** Kill a [[thought destroyer]].
-  ** Loot [[Tainted Darksteel Breastplate]].
-
 * '''Shadow Knight — [[Innoruuk's Curse]] | Corrupted Ghoulbane'''
   ** Kill [[Fright]], [[Dread]] or [[Terror]].
   ** Loot [[Soul Leech, Dark Sword of Blood]].
@@ -911,7 +943,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
   ** Loot [[Ball of Everliving Golem]].
 
 * '''Wizard — [[Staff of the Four]]'''
-  ** Give the Golem Sprocket to a [[broken golem]] to trigger an [[enraged golem]].
+  ** Give the [[Golem Sprocket]] to a [[a broken golem]] to trigger an [[an enraged golem]].
   ** Kill the enraged golem.
   ** Loot [[Green Oil]].
 
@@ -938,7 +970,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
   ** Loot [[Eye of Innoruuk]].
 
 * '''Paladin — [[Fiery Defender]]'''
-  ** The Paladin epic's final encounter takes place here; the required [[Fiery Avenger]] and [[Mark of Atonement]] are quest components, not farm drops.
+  ** Tainted Darksteel Breastplate - [[Thought destroyer]] or [[Thought corruptor]]
 
 * '''Ranger — [[Swiftwind]] / [[Earthcaller]]'''
   ** Kill the Plane of Hate mini-bosses or [[Innoruuk]].
@@ -954,8 +986,8 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
   ** Kill an [[ashenbone drake]].
   ** Loot [[Decrepit Hide]].
 
-* '''Warrior — [[Jagged Blade of War]] | Red Scabbard'''
-  ** Kill [[Maestro]].
+* '''Warrior — [[Jagged Blade of War]] | Red Scabbard''' DC 
+  ** Kill [[a very unpleasant hand's]]. spam from  [[Hand of the Maestro]]
   ** Loot [[Hand of the Maestro]].
 
 {{End}}

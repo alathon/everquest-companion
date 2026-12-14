@@ -4,7 +4,8 @@
 // WHAT IS PINNED HERE:
 //   1. THE COMMITTED TABLE IS THE CACHE'S. A red here after a wiki refresh means: run
 //      `npx tsx scripts/gen-aa-table.mts` and commit the file with the cache.
-//   2. NO ROW IS LEFT OUT. The parser names every row it could not read; on the cache there is none.
+//   2. NO ROW IS LEFT OUT. The parser names every row it could not read; on the cache the only ones
+//      are rows the wiki leaves unpriced (an empty Cost cell, checked on the raw line).
 //   3. THE SPECIAL TABLE's rank cells are kept per rank, Banestrike's fourth rank and Halfling's
 //      stray bar included.
 
@@ -18,9 +19,17 @@ import { assertCorpusFloor } from './corpusFloor.mts'
 const AA_WT = readFileSync(new URL('../scripts/sources/cache/classes/Alternate_Advancement.wikitext', import.meta.url), 'utf8')
 const of = (section: string): typeof AA_TABLE => AA_TABLE.filter((r) => r.section === section)
 
+/** A one-line row's Cost cell read straight off the page, an independent route to the parser's. */
+function rawCost(name: string): string | undefined {
+  const line = AA_WT.split('\n').find((l) => l.startsWith('|') && l.slice(1).split('||')[0].trim() === name)
+  return line?.slice(1).split('||')[2]?.trim()
+}
+
 test('the committed table is what the cached page parses to (regenerate when this fails)', () => {
   const scan = parseAllAas(AA_WT)
-  assert.deepEqual(scan.skipped, [], 'an AA row the parser could not read')
+  // Keeps "no row the parser could read is left out": the only rows left out are ones the wiki leaves
+  // unpriced (an empty Cost cell on the raw line; the Kunark placeholders the wiki added 2026-12-14).
+  for (const s of scan.skipped) assert.equal(rawCost(/^[^:]+: (.+): no cost$/.exec(s)?.[1] ?? ''), '', `an AA row the parser could not read: ${s}`)
   assert.deepEqual(scan.rows, [...AA_TABLE], 'run: npx tsx scripts/gen-aa-table.mts')
 })
 

@@ -66,14 +66,14 @@ Additional Notes: Natasha is always spawned in Timorous Deep in EQL but order is
 * Give [[Message to Natasha]] (Received when spawning Ixiblat Fer) to [[Natasha Whitewater]] in [[Timorous Deep]] –- receive [[Shimmering Pearl*]] (This does not despawn Natasha)
 :* Give [[Shimmering Pearl*|Shimmering Pearl]] to [[Zordak Ragefire]] at (-1370, -331) in [[Nagafen's Lair]] -- he will poof and give you [[Swirling Pearl]] and [[Zordak's Box of Bindings]].
 :* Kill Mobs in [[Skyfire Mountains]] to get 4 [[Pearlescent Fragment]]s combine them in the [[Zordak's Box of Bindings]] to create [[Assembled Pearlescent Shard]]
-:* Turn in the [[Assembled Pearlescent Shard]] to [[Warder Cecilia]] at (3033, -3230) NW [Skyfire Mountains] giving you [Pearlescent Seal]] and spawning [[Zordak Ragefire]], killing  him spawns [[Zordakalicus Ragefire]] who you must also kill.
+:* Turn in the [[Assembled Pearlescent Shard]] to [[Warder Cecilia]] at (3033, -3230) NE [Skyfire Mountains] giving you [Pearlescent Seal]] and spawning [[Zordak Ragefire]], killing  him spawns [[Zordakalicus Ragefire]] who you must also kill.
 :* Loot the container [[Impure Heart of Zordak Ragefire]] and inside it combine the [[Swirling Pearl]] and [[Pearlescent Seal]] into the [[Heart of Zordak Ragefire]].
 :* Give [[Heart of Zordak Ragefire]] to [[Omat Vastsea]] – receive Orb of Vapor (Do NOT do this until ready to turn all orbs into Jhassad, as this step spawns Jhassad for the final turn in)
 
 '''Water Sprinkler of Nem Ankh'''
 
-* Give all three orbs (Frozen Water / Clear Water / Vapor) to [[Jhassad Oceanson]] in [[Timorous Deep]] -- receive Orb of Triumvirate (This spawns the [[Avatar of Water]] in the lake)
-:* Give Orb of Triumvirate to [[Avatar of Water]] –- receive [[Water Sprinkler of Nem Ankh]]
+* Give all three orbs (Frozen Water / Clear Water / Vapor) to [[Jhassad Oceanson]] in [[Timorous Deep]] -- receive Orb of the Triumvirate (This spawns the [[Avatar of Water]] in the lake)
+:* Give Orb of the Triumvirate to [[Avatar of Water]] –- receive [[Water Sprinkler of Nem Ankh]]
 {{End}}
 
 == Short Walkthrough ==
@@ -117,7 +117,7 @@ Receive 'Orb of Vapor'.
 
 '''Water Sprinkler of Nem Ankh'''
 
-After the last step, [[Jhassad Oceanson]] will spawn close to the shore. Give Jhassad the three orbs: Orb of Frozen Water, Orb of Water, and Orb of Vapor. He will return to you the Orb of Triumvirate, and the Avatar of Water will spawn near Jhassad by the shore. The avatar will then roam around the shore and finally come stand next to Jhassad. It is recommended you wait for the Avatar of Water to stand next to Jhassad because then you will receive experience when you turn in the last Orb, a rather substantial amount due to this being an epic quest. If you give it to him while he is on his roam path, you will not receive experience. Turn in the Orb of Triumvirate to the Avatar of Water. He will give you the [[Water Sprinkler of Nem Ankh]].
+After the last step, [[Jhassad Oceanson]] will spawn close to the shore. Give Jhassad the three orbs: Orb of Frozen Water, Orb of Water, and Orb of Vapor. He will return to you the Orb of the Triumvirate, and the Avatar of Water will spawn near Jhassad by the shore. The avatar will then roam around the shore and finally come stand next to Jhassad. It is recommended you wait for the Avatar of Water to stand next to Jhassad because then you will receive experience when you turn in the last Orb, a rather substantial amount due to this being an epic quest. If you give it to him while he is on his roam path, you will not receive experience. Turn in the Orb of the Triumvirate to the Avatar of Water. He will give you the [[Water Sprinkler of Nem Ankh]].
 
 The effect is right click-based and is a level 56 cleric spell summoning someone to his/her corpse with a 96% experience regain. Note: you can equip the epic at level 46 but must be level 50 to use the click effect.
 

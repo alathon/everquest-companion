@@ -3,12 +3,6 @@
  "scrapedAt": "2026-12-14",
  "rows": [
   {
-   "key": "a alchemist`s acolyte",
-   "page": "A Alchemist`s Acolyte",
-   "text": "18 minutes",
-   "seconds": 1080
-  },
-  {
    "key": "a bandit",
    "page": "A bandit (Eastern Karana)",
    "text": "6:40",
@@ -688,6 +682,12 @@
    "key": "an agitated snowfang",
    "page": "An Agitated Snowfang",
    "text": "Triggered"
+  },
+  {
+   "key": "an alchemist`s acolyte",
+   "page": "An Alchemist`s Acolyte",
+   "text": "18 minutes",
+   "seconds": 1080
   },
   {
    "key": "an ancient croc",
@@ -1616,8 +1616,8 @@
   {
    "key": "glubbsink",
    "page": "Glubbsink",
-   "text": "6:40",
-   "seconds": 400
+   "text": "~9 minutes",
+   "seconds": 540
   },
   {
    "key": "glynda smeltpot",

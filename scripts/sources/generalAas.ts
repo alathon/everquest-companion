@@ -60,6 +60,24 @@ export function aaCells(chunk: string): string[] {
   return cells.map(cellText)
 }
 
+/**
+ * A Cost cell with the wiki's rank note taken off, the ranks it does not price written `?`. Since the
+ * 2026-12-14 page (the Kunark ranks) a raised row prices only its first ranks and says which:
+ * `2/3/4/5/6<br><small>Ranks 1–5</small>` on an 8-rank row reads `2/3/4/5/6 Ranks 1 - 5` and is
+ * `2/3/4/5/6/?/?/?`, the form aaOfficial.ts gives a raised row; one price for the noted ranks is each
+ * one's (`0 Ranks 1 - 3` on 4 ranks is `0/0/0/?`). A cell with no note, or a note that does not fit the
+ * list or the rank count, is kept as written, never guessed at.
+ */
+export function rankCost(cost: string, ranks: number): string {
+  const m = /^(\d+(?:\/\d+)*)\s+Ranks?\s+1(?:\s+-\s+(\d+))?$/i.exec(cost.trim())
+  if (m === null) return cost
+  const priced = Number(m[2] ?? '1')
+  const listed = m[1].split('/')
+  if (priced > ranks || (listed.length !== priced && listed.length !== 1)) return cost
+  const known = listed.length === priced ? listed : Array.from({ length: priced }, () => listed[0])
+  return [...known, ...Array.from({ length: ranks - priced }, () => '?')].join('/')
+}
+
 /** The text between the `== General AAs ==` heading and the next heading of its level. */
 function generalSection(wt: string): string | null {
   const start = /^==\s*General AAs\s*==\s*$/m.exec(wt)
@@ -93,7 +111,7 @@ export function parseGeneralAas(wt: string): GeneralAaScan {
     if (cells.length === 0) continue
     const fault = rowFault(cells)
     if (fault !== null) scan.skipped.push(`${cells[0] === '' ? '(unnamed row)' : cells[0]}: ${fault}`)
-    else scan.rows.push({ name: cells[0], ranks: Number(cells[1]), cost: cells[2], text: cells[3] })
+    else scan.rows.push({ name: cells[0], ranks: Number(cells[1]), cost: rankCost(cells[2], Number(cells[1])), text: cells[3] })
   }
   return scan
 }

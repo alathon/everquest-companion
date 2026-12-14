@@ -131,6 +131,11 @@ no spells, no wikitext). Third-party data: read as data, nothing from that repo 
     pack's own revision keeps them. Each run prints "New or changed pack fields" (`class +N ~N -N`
     per field, loot sets, pages skipped as newer than the pack); the data commit carries the first
     run's lines.
+  - Still stated (2026-12-14): an NPC page the delta read at a newer revision than the pack's keeps
+    the pack fields its newer cached text still states (its own `|class`, a category zone it still
+    carries, a raid zone while it is still in Raid Encounters and the zone is still its `|zone`);
+    the import prints "of them, N keep the pack fields their newer text still states". Before, such
+    a page lost them until the next pack (that delta: 16 classes, 4 raid zones, 2 category zones).
   - `npx tsx scripts/eoz-import.mts [--dry-run] [--data-weight]` in a tree with the item and mob
     caches (it refuses without them). Offline: the pack eoz-compare cached, no GitHub, no wiki.
     `--data-weight` re-measures the ledger when it wrote (the delta's own re-measure ran before).
@@ -435,11 +440,20 @@ New wiki content turns the census tests red. Each failing test names its tokens.
   "coverage did not drop", a property over every matching row where it is "each X is Y", or a
   value the test computes from the data by an independent route. A comment names the intent kept.
   Exact pins stay on fixtures (`tests/fixtures`) and wherever an exact value is what catches a bug.
-  A red that shows a real bug (wiki text read wrong, data lost by the import) is fixed in code.
+  A red that shows a real bug (wiki text read wrong, data lost by the import, a crash) gets a code
+  fix and a test. An ambiguous one stays exact and goes to the owner.
 - **Moved quest overrides go first.** When the delta moves a page that holds a quest override,
   `wiki-delta.sh` stops before its gate (since 2026-12-14): the quest review runs on the delta
   branch, then `known-reds.sh` once. Gating first only rediscovers the override's quest tests as
   reds (2026-12-14, 40 of 47).
+- The Alternate Advancement page's Kunark rewrite (rev 205653, 2026-12-14: raised tops, cost cells with a
+  `<small>Ranks 1–5</small>` note, `''Ranks 1–4''` labels, placeholder rows with no cost, Unbounded ->
+  Unbound Strikethrough, Planar Power and Radiant Cure added) was held at rev 202078 on that delta's
+  branch: regenerating `aaTable.generated.ts` from it turns 25 tests red, mostly the 2026-12-08
+  game-window corrections in `aaOfficial.ts` the wiki now states (KUNARK_RAISES, the added rows, the
+  rename, Innate Camouflage's timer), the text lists that stop at `Ranks 1–4`, and `AA_SPELL_CAST_TOPS`
+  with its engine copy. Adopting it is its own branch; the next delta re-reads the page. `rankCost`
+  (generalAas.ts) already reads the cost note.
 
 - `itemsResearch.json`'s instrument table is pinned both ways against the corpus: a page that stops
   stating an instrument loses its entry in the data's work branch (2026-10-21: Unfinished Lute
