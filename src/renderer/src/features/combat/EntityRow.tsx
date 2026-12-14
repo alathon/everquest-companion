@@ -2,12 +2,13 @@
 // value-equality memo is the reason a 1s snapshot tick doesn't re-render a frozen fight's whole
 // list, so it lives in its own module with that gate.
 
-import { memo, useState } from 'react'
+import { memo, useState, type ReactNode } from 'react'
 import { Box, Collapse, Typography } from '@mui/material'
 import { TagChip } from '../../lib/TagChip'
 import { Bar, KIND_COLOR, RESIST_COLOR, SkillBar } from './combatShared'
 import { flattenSkills } from './dashboardData'
-import { formatMeterRate, formatNum as fmt } from '../../lib/formatRate'
+import { formatNum as fmt, formatRate, rowBothCells } from '../../lib/formatRate'
+import { BothCols } from './BothCols'
 import type { SourceView } from '@shared/combat'
 import { isPetPackId } from '../../../../shared/combatPetGroups'
 import { Tooltip } from '../../lib/Tooltip'
@@ -102,6 +103,28 @@ export function StatBadges({ e }: { e: SourceView }): React.JSX.Element {
   )
 }
 
+/** A Both row's crit rate, left of its figure columns. */
+export function CritNote({ pct }: { pct: number }): React.JSX.Element {
+  return (
+    <Typography variant="caption" sx={{ color: 'text.secondary', whiteSpace: 'nowrap' }}>
+      {Math.round(pct)}% crit
+    </Typography>
+  )
+}
+
+/**
+ * The row's right end: `total · rate · crit`, the rate alone in the glance card. In Both the figures
+ * are columns under the panel's header line (BothCols.tsx) and the crit rate moves left of them, so
+ * the columns end every row at one edge. The glance card never gets Both's rows (DpsCard).
+ */
+function rowFigures(e: SourceView, compact?: boolean): { right: ReactNode; adorn?: ReactNode } {
+  if (compact) return { right: formatRate(e.dps) }
+  const crit = e.critPct >= 1 ? ` · ${Math.round(e.critPct)}% crit` : ''
+  const cells = rowBothCells(e)
+  if (!cells) return { right: `${fmt(e.total)} · ${formatRate(e.dps)}${crit}` }
+  return { right: <BothCols cells={cells} />, adorn: crit ? <CritNote pct={e.critPct} /> : undefined }
+}
+
 export const EntityRow = memo(function EntityRow({
   e,
   rank,
@@ -122,7 +145,6 @@ export const EntityRow = memo(function EntityRow({
   // Fallback inline expand (the same flat, category-colored skill list) for the incoming
   // view, which has no drill-down; the outgoing view uses onDrill instead.
   const [open, setOpen] = useState(false)
-  const crit = e.critPct >= 1 ? ` · ${Math.round(e.critPct)}% crit` : ''
   const onClick = onDrill ?? (e.skills.length ? () => setOpen((o) => !o) : undefined)
   return (
     <Box data-testid="meter-row">
@@ -153,7 +175,7 @@ export const EntityRow = memo(function EntityRow({
             {!compact && <StatBadges e={e} />}
           </>
         }
-        right={compact ? formatMeterRate(e) : `${fmt(e.total)} · ${formatMeterRate(e)}${crit}`}
+        {...rowFigures(e, compact)}
       />
       {!onDrill && (
         <Collapse in={open}>

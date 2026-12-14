@@ -8,6 +8,9 @@
 //   * ACTIVE: today's meter, untouched: the same panel, by value and (level 1) by reference.
 //   * BOTH: rows rank on the fight rate and carry the own-clock rate beside it, summed in a combined bar.
 //     A skill lane (a source drill's or a mob drill's) prints the fight figure only: no clock of its own.
+//   * BOTH ON SCREEN: two aligned columns under one FIGHT ACTIVE TOTAL header, no words on the rows;
+//     an active figure that rounds to the fight figure is dimmed and kept in place (`bothRates`).
+//     The Overview card prints the Fight figure alone.
 //   * THE MOB DRILL follows the mode through the same lane rule as the source drill (`modeLanes`).
 //   * THE CAPTION names the rows, never the headline (`DPS_ROWS_TAG`).
 //   * REAL ENGINE OUTPUT: the fight divisor read off recorded `parity --snapshots` headlines grows
@@ -34,7 +37,7 @@ import { groupedPanel, laneDps, meterPanel, modeLanes, nestedRows, panelRate } f
 import { flattenSkills } from '../src/renderer/src/features/combat/dashboardData'
 import { scopeModeRate, scopeRate } from '../src/renderer/src/features/combat/meterScope'
 import { formatSegmentText } from '../src/renderer/src/features/combat/copyText'
-import { formatMeterRate } from '../src/renderer/src/lib/formatRate'
+import { BOTH_HEADS, bothCells, bothRates, formatMeterRate, rowBothCells } from '../src/renderer/src/lib/formatRate'
 import { dpsValue } from '../src/renderer/src/overlay/statLineCells'
 import { EMPTY_ROSTER } from '../src/shared/roster'
 import { cat, skill, source } from './combatMeterFixture.mts'
@@ -230,6 +233,42 @@ test('Both: rows rank on the fight rate and carry the own-clock rate beside it',
   assert.equal(mine.activeDps, 225 + 258)
   assert.equal(formatMeterRate(mine), '257 dps · 483 active')
   assert.equal(formatMeterRate({ dps: 258 }), '258 dps')
+})
+
+test('Both on screen: the active figure is dimmed when it rounds to the fight figure, and keeps its column', () => {
+  // The common case: a row that fought the whole fight has the same two figures (the owner's "same
+  // info twice"). Equal TEXT is the rule, so 1240 and 1210 (both 1.2k) dim too.
+  assert.deepEqual(bothRates(747, 747), { fight: '747', active: '747', same: true })
+  assert.deepEqual(bothRates(747.2, 746.9), { fight: '747', active: '747', same: true })
+  assert.deepEqual(bothRates(1240, 1210), { fight: '1.2k', active: '1.2k', same: true })
+  assert.deepEqual(bothRates(121, 202), { fight: '121', active: '202', same: false })
+  // A row: FIGHT · ACTIVE · TOTAL, numbers only, the active one dimmed when it says the same.
+  const cells = (c: ReturnType<typeof bothCells> | null): unknown => c?.map((x) => [x.text, x.dim])
+  assert.deepEqual(cells(rowBothCells({ dps: 747, activeDps: 747, total: 7500 })), [['747', false], ['747', true], ['7.5k', false]])
+  assert.deepEqual(cells(rowBothCells({ dps: 121, activeDps: 202, total: 1210 })), [['121', false], ['202', false], ['1.2k', false]])
+  // Fight and Active rows carry no own-clock rate: no columns, the one figure with its word.
+  assert.equal(rowBothCells({ dps: 258, total: 2580 }), null)
+  // A lane keeps the ACTIVE column blank (no clock of its own); a pair box prints its two rates over
+  // its total; every blank cell still holds its column's width, which is the header's.
+  assert.deepEqual(cells(bothCells(300, null, 3000, '~')), [['~300', false], [null, false], ['~3.0k', false]])
+  assert.deepEqual(cells(bothCells(909, 909, null)), [['909', false], ['909', true], [null, false]])
+  assert.deepEqual(cells(bothCells(null, null, 9100)), [[null, false], [null, false], ['9.1k', false]])
+  assert.deepEqual(bothCells(null, null, null).map((c) => c.ch), BOTH_HEADS.map((h) => h.ch))
+  assert.deepEqual(BOTH_HEADS.map((h) => h.label), ['Fight', 'Active', 'Total'])
+})
+
+test('Both on screen: the row renderers print columns, never the words; the Overview card prints Fight', () => {
+  const read = (rel: string): string => readFileSync(new URL(`../src/renderer/src/${rel}`, import.meta.url), 'utf8')
+  for (const rel of [
+    'overlay/meterBars.tsx',
+    'overlay/petGroupBars.tsx',
+    'features/combat/EntityRow.tsx',
+    'features/combat/PetBar.tsx',
+    'features/combat/PetGroupRows.tsx'
+  ]) {
+    assert.doesNotMatch(read(rel), /formatMeterRate\(/, `${rel} prints Both as words`)
+  }
+  assert.match(read('features/overview/DpsCard.tsx'), /return mode === 'both' \? 'fight' : mode/)
 })
 
 test('the fight divisor: the headline’s own time, the stay’s for a zone, the length for incoming', () => {
