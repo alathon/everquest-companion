@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-08T08:19:03.698Z",
+  "scrapedAt": "2026-12-14T19:48:35.106Z",
   "names": {
     "BER": "Berserker",
     "BRD": "Bard",
@@ -949,14 +949,14 @@
     "Unbound Nature": [
       "DRU"
     ],
+    "Unbound Strikethrough": [
+      "RNG"
+    ],
     "Unbound Versatility": [
       "BRD"
     ],
     "Unbound Wrath": [
       "WAR"
-    ],
-    "Unbounded Strikethrough": [
-      "RNG"
     ],
     "Unholy Steed": [
       "SHD"
@@ -1308,6 +1308,10 @@
         40
       ]
     },
+    "Energetic Attunement": {
+      "group": "general",
+      "activated": false
+    },
     "Enhanced Root": {
       "group": "class",
       "classes": [
@@ -1317,6 +1321,10 @@
       "levels": [
         1
       ]
+    },
+    "Entrap": {
+      "group": "archetype",
+      "activated": false
     },
     "Escape": {
       "group": "class",
@@ -1554,6 +1562,10 @@
       "levels": [
         1
       ]
+    },
+    "Innate Enlightenment": {
+      "group": "archetype",
+      "activated": false
     },
     "Innate Fighters Tenacity": {
       "group": "class",
@@ -1795,6 +1807,10 @@
         1
       ]
     },
+    "Planar Power": {
+      "group": "general",
+      "activated": false
+    },
     "Playing Possum": {
       "group": "class",
       "classes": [
@@ -1930,6 +1946,10 @@
     },
     "Race Reincarnation: Wood Elf": {
       "group": "special",
+      "activated": false
+    },
+    "Radiant Cure": {
+      "group": "archetype",
       "activated": false
     },
     "Rampage": {
@@ -2285,6 +2305,18 @@
         50
       ]
     },
+    "Unbound Strikethrough": {
+      "group": "class",
+      "classes": [
+        "RNG"
+      ],
+      "activated": false,
+      "levels": [
+        12,
+        30,
+        50
+      ]
+    },
     "Unbound Versatility": {
       "group": "class",
       "classes": [
@@ -2301,18 +2333,6 @@
       "group": "class",
       "classes": [
         "WAR"
-      ],
-      "activated": false,
-      "levels": [
-        12,
-        30,
-        50
-      ]
-    },
-    "Unbounded Strikethrough": {
-      "group": "class",
-      "classes": [
-        "RNG"
       ],
       "activated": false,
       "levels": [

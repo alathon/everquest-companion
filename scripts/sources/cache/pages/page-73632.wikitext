@@ -1,7 +1,7 @@
 {{Kunark Era}}
 
 [[File:npc_prime_patriarch_vuzx.png|thumb|Quest Giver]]
-[[File:Claw_of_the_Spiritual_Elder.png|200px|thumb|Reward]]
+[[File:Claw_of_the_Spiritual_Elder.png|200px|thumb|Reward - Crackles with red lightning]]
 
 __NOTOC__
 {| class="questTopTable"
@@ -133,8 +133,8 @@ You say, 'I wish to aid the cause.'
 
 Receive [[Spiritual Tome]].
 
-'''Collect'''
-* 8x [[Battle Plans]] from [[a kly evoker|Kly Evokers]] in [[Crypt of Dalnir]] - and then combine in [[Spiritual Tome]] to create a different verion of the [[Spiritual Tome]]. This new one is not a container.
+'''Combine in the [[Spiritual Tome]]'''
+* 8x [[Battle Plans]] from [[a kly evoker|Kly Evokers]] in [[Crypt of Dalnir]].
 ** There are eight ''different'' battle plans, though they all look the same. You need to check their "Lore" tab to determine which ones you have.
 
 Turn in the combined [[Spiritual Tome]], along with your [[Claw of the Apprentice]].
@@ -191,3 +191,48 @@ You say, 'Do you know the name Lativ?'
 : Zreezas says, 'Would that be the traitor's name? Hmm...that name does sound familiar. He had once gained the rank of young patriarch before he was banished from the Patriarchs of Cabilis. Now where [Lativ] is I may know.'
 You say, 'Where is Lativ?'
 : Zreezas says, 'I have heard talk of him training in a jungle region. Go seek him out and return with whatever you can retrieve from his demise.'
+
+=== Lativ's Remains ===
+You can find [[Lativ]] in [[Trakanon's Teeth]]. Fight him, collect his [[Lativ's Remains|remains]] and take them to [[Zreezas]].
+: Zreezas says, 'What is this? This cannot be Lativ. It seems as though he has gained more power than we have been aware of thus far. Take the remains to Prime Patriarch Vuzx. He should know what is going on from this point forward.'
+Give the remains to [[Prime Patriarch Vuzx]].
+: Prime Patriarch Vuzx says, 'Are these what I think they are?! How long have you been doing our work from the shadows young one? No matter now you have seen too much as it is. We have been on a search for the four pieces of the [Seal of Choatl].
+You say, 'What is the Seal of Choatl?'
+: Prime Patriarch Vuzx says, 'The Amulet of Choatl is the seal that protected the pure energies of the Sacred Figurine from turning tainted. It appears as though Lativ knew that by destroying this seal we have no power against him now that he has the Sacred Figurine. The only hope we have is that someone is [capable] of finding the four pieces of the Seal.'
+You say, 'I am capable of finding the pieces of the seal.'
+: Prime Patriarch Vuzx says, 'If you believe you are, I will entrust this container to you. It will be the foundation needed to repair the Seal. Combine the seal fragments with heady kiola and the remains of Lativ and you should be able to restore the Seal. Using his remains in combination with the seal, will weaken him. Go now and seek out the Seal's pieces. Once you have combined them all go and [find Lativ]. Use the Seal against him and rid us of his nuisance. Return to me once you have [completed your mission].'
+You say, 'Where can I find Lativ?'
+: Prime Patriarch Vuzx says, 'You will be able to find him where we used to train for rituals. He will be expecting you in the jungle where he feels close to home.'
+
+=== Seal of Choatl ===
+To create the seal, you will need to travel to [[City of Mist]]. There you need to find all four [[Broken Seal]]s. They can be acquired from any of the rare spawns in the zone - I got all four (and duplicates) from a single dungeon crawl.
+
+'''Combine in [[Vuzx's Container]]'''
+* [[Heady Kiola]] - Brewing
+* [[Lativ's Remains]] - Previous step in the quest
+* [[Broken Seal]] - ''Chipped''
+* [[Broken Seal]] - ''Cracked''
+* [[Broken Seal]] - ''Damaged''
+* [[Broken Seal]] - ''Splintered''
+
+This creates the [[Seal of Choatl]].
+
+Take the seal to [[Lativ]]'s spirit, now in the [[Emerald Jungle]].
+You say, 'Hail, Lativ'
+: Lativ says, 'Fool! Haven't you learned by now my wrath is absolute!'
+: Lativ says, 'What is this?! It can't be!'
+
+Take the [[Sacred Figurine]] and your [[Claw of the Mature Patriarch]] to [[Prime Patriarch Vuzx]].
+
+You say, 'I have completed the mission'
+: Prime Patriarch Vuzx says, 'Ah, if what you speak is true, hand over the Sacred Figurine and your Claw of the Mature Patriarch to Elder Patriarch Ixthal to reward you properly.'
+
+Give the items to [[Elder Patriarch Ixthal]].
+
+: Elder Patriarch Ixthal says, 'You have honored your fellow Patriarchs Sarion. Join us now in celebration as you gain the rank, Elder Spiritualist!'
+
+'''Reward'''
+* [[Claw of the Spiritual Elder]]
+
+'''Faction'''
+* None

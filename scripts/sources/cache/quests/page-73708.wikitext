@@ -102,6 +102,7 @@ Use the quest seal to trigger each spirit encounter. Kill the spirit in each zon
 (3642, -3532, 1308)
 
 * '''Scout Skogsra'''
+  ** YOU WILL NEED LEVITATION FOR THIS.  HAVE A BAT WING BEFORE TURNING THE SEAL IN TO SPAWN THE SPIRIT
   ** Find [[Scout Skogsra]] in the northeast corner of the zone.
   ** Give Skogsra the quest seal to trigger the encounter.
   ** Kill the spirit at the top of the waterfall. Levitate and run on top of waterfall.
@@ -118,6 +119,7 @@ Use the quest seal to trigger each spirit encounter. Kill the spirit in each zon
   ** Find [[Scout ODyer]] near the [[Tomar's Terrorfields]] zone entrance.
   ** Give ODyer the quest seal to trigger the encounter.
   ** Kill the spirit northeast of ODyer. (-2900, 2187, -11)
+       - Try to have magic resist 150+ as the Death Roll ability is a pain
   ** Hand him Totem for Wrapped Alligator Totem
 
 {{End}}

@@ -478,7 +478,7 @@ The reference to Torsis leads you to the City of Mist.
 * [[A Stone Key]]
 
 
-'''An enslaved iksar (wearing chain armor) is also found in the Droga jail. After the revamp he can be found in the goblin caves at approximately -2165, +1635, -435 (left side spawn, the placeholder is "an iksar slave" on Legion of Cabilis faction).'''
+'''An enslaved iksar (wearing chain armor) is also found in the Droga jail. After the revamp he can be found in the goblin caves at approximately -2165, +1635, -435 (left side spawn, the placeholder is "an iksar slave" on Legion of Cabilis faction). Alternatively, and probably more expediently, you can go the slave cave in Frontier Mountains at -2145, 1645, -435. Both the penkeeper and penmaster spawn in the cave with the Enslaved Iksar. Get your quest keys, turn it in to the  Enslaved Iksar to get the needle, and then run to Droga and use the machine to get your book. This version of the Iksar will not despawn after turn in.  '''
 
 You say, 'Hail, an enslaved iksar'
 
@@ -560,7 +560,7 @@ You say ‘What is in this bottle of liquid?’
 
 : Heirophant Oxyn says "The bottle contains deklium in a liquid solution. The metal of prophecy has been determined to rest in a mass of living earth. Our scholars have written of a mass of ore that fell from the heavens. This ore was used in the creation of a blade of our father, Rile. We have been filled with visions of this blade. I have seen it in the hands of our Crusaders as they march towards the new age of Greenmist! Seek out the corrupted earth that guards the interlopers. We have an alchemist near there. He will be able to use the deklium to determine which golem contains the metal. Take care to go in force. I sense that there will be a battle. 
 
-'''Alchemist Granika is at The Overthere Outpost outside of East wall. '''
+'''Alchemist Granika is in The Overthere at location 2468, 1924, -48. '''
 
 You say ‘Hail Alchemist Granika’ 
 

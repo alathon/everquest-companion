@@ -1,8 +1,8 @@
 {
-  "scrapedAt": "2026-12-14T10:02:01.492Z",
+  "scrapedAt": "2026-12-14T19:47:20.723Z",
   "schema": 3,
-  "count": 2120,
-  "withEffects": 2114,
+  "count": 2121,
+  "withEffects": 2115,
   "spells": [
     {
       "name": "Aanya's Animation",
@@ -24260,6 +24260,27 @@
       "mana": 340,
       "effects": [
         "Summon Pet: Level 29 Skeletal Pet"
+      ]
+    },
+    {
+      "name": "Jarsath's Frenzy",
+      "eraTag": "Classic",
+      "durationText": "20.5 min",
+      "durationMs": 1230000,
+      "castTimeMs": 0,
+      "recastMs": 0,
+      "targetType": "Self",
+      "spellType": "Statistic Buff",
+      "msgCastOnYou": "You go berserk.",
+      "msgCastOnOther": "Target goes berserk.",
+      "msgWearsOff": "Your frenzy fades.",
+      "illusion": false,
+      "mana": 0,
+      "effects": [
+        "Increase AC by 8",
+        "Increase AGI by 10 (L1) to 25 (L50)",
+        "Increase STR by 15 (L1) to 27 (L50)",
+        "Increase DEX by 11 (L1) to 25 (L50)"
       ]
     },
     {
@@ -49229,7 +49250,7 @@
         "Increase STR by 25 (L1) to 45 (L50)",
         "Increase Attack Speed by 37% (L1) to 60% (L50)",
         "Increase ATK by 20",
-        "Increase AC by 5 (L1) to 10 (L50"
+        "Increase AC by 5 (L1) to 10 (L50)"
       ]
     },
     {

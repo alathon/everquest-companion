@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-14T10:02:01.492Z",
+  "scrapedAt": "2026-12-14T19:47:20.723Z",
   "source": "eqlwiki.com — Category:Quests + quest subcategories + recentchanges delta (scripts/scrape-delta.mts)",
   "quests": [
     {
@@ -21523,7 +21523,7 @@
       "name": "Magician Spells (Good)",
       "page": "Magician Spells (Good)",
       "eraTag": "Kunark",
-      "startZone": "Firiona Vie",
+      "startZone": "Cabilis",
       "giver": "Hiptal Frizzleboth",
       "minLevel": 51,
       "classes": [

@@ -61,7 +61,7 @@ __NOTOC__
 
 ==== Element of Fire ====
 * Kill [[Neh'Ashiir]] in the City of Mist. Loot the [[Torch of the Elements]].
-* Kill (in order of difficulty) [[Gylton]], [[Phurzikon]], or [[Nezekezena]] in the Burning Woods until one drops a [[Burning Embers]].
+* Kill [[Gylton]], [[Phurzikon]], or [[Nezekezena]] in the Burning Woods until one drops a [[Burning Embers]]. Phurzikon/Nezekezena share a spawn and are the easiest to camp.
 * Kill [[Undertow]] in Kedge Keep. Loot the [[Blazing Wand]].
 * Take [[Power of the Orb]] and these items to [[Jennus Lyklobar]] in [[Skyfire Mountains]]. Receive the [[Element of Fire]].
 
@@ -211,23 +211,23 @@ Rykas gives you the tome - [[Power of the Orb]].
 
 ===Mastering the Elements===
 ====Element of Fire====
-<Not Updated for EQ Legends>
 
 Now, go to Skyfire Mountains and find [[Jennus Lyklobar]]. This can be done by using the Sense Summoned spell. (No, no it can't. He's standing at 958, -652 with no pet)
 
-You say, 'hail Jennus Lyklobar'
-
-: Jennus Lyklobar says 'Hello and well met! Humans like you don't often come here.. Do you come seeking what I possess? Fire, fire, fire and fire is mine! I surround myself with fire, I bathe in fire, I consume fire, I am the Master of Fire! Hahahaha, but I digress. Have you come for the element of Fire, seeking to fall to the same fate as Trilith Magi'kot?
+You say, 'Hail, Jennus Lyklobar'
+: Jennus Lyklobar says, 'Hello and well met, Sarion! A Half Dark Elf like you is rare here...  Do you come seeking what I possess?  Fire, fire, fire and fire is mine!  I surround myself with fire, I bathe in fire, I consume fire, I am the Master of Fire!  Hahahaha, but I digress.  Have you come for the element of Fire, seeking to fall to the same fate as Trilith Magi'kot?'
 
 You say, 'I wish to obtain the element of fire'
 
-: Jennus Lyklobar says 'The Element of Fire I can provide you, but you must prove you are able to contain its power. Bring me the Torch of the Elements now kept by a doomed lord of merchants, the burning embers from a notable member of wurmkind who can be found a short journey from here and a blazing wand, which you should be familiar with. And you must surrender the tome Rykas gave you. But I think you would be happier if you stayed with me and learned more of the beauty of the one true element, FIRE! FIRE! Hahahahahahah!
+: Jennus Lyklobar says, 'The Element of Fire I can provide you, but you must prove you are able to contain its power.  Bring me the Torch of the Elements now kept by a doomed lord of merchants, the burning embers from a notable member of wurmkind who can be found a short journey from here and a blazing wand, which you  should be familiar with.  And you must surrender the tome Rykas gave you.  But I think you would be happier if you stayed with me and learned more of the beauty of the one true element, FIRE!  FIRE!  Hahahahahahah!'
 
 * The [[Torch of the Elements]] is dropped off of [[Neh'Ashiir]] within the City of Mist.
 * The [[Burning Embers]] come from [[Phurzikon]], [[Nezekezena]] or [[Gylton]] in the [[Burning Woods]]. If you go to Phurzikon's spawn location (about -450, -2550 in Burning Woods) and kill everything in sight, eventually Phurzikon or his placeholders will start spawning with a cycle time of 90 seconds.
 * The [[Blazing Wand]] can be found off of [[Undertow]] in [[Kedge Keep]].
 
 Take these three items and the Power of the Orb from Rykas, and give them to Jennus Lyklobar. He will give you the [[Element of Fire]].
+
+: Jennus Lyklobar says, 'I see that you are well versed in the ways of Fire.  Indeed, if you are as adept in the other, lesser elements, you may just sieze the Orb of Mastery after all, and avoid Magi'kot's fate.  Take this element, and guard  it well, for more trials are to come, I assure you.  Succeed and you shall  be remembered always!  Oh, and Sarion?  Watch out for the puddles!  HAHAHAHAHAHA!'
 
 ====Element of Earth====
 [[Tiblner Milnik]] has moved to [[The Overthere]]. Search the big chasm, may want levitation. Look for a High Elf Male wearing a brown robe.
