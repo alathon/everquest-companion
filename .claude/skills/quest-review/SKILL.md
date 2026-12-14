@@ -15,6 +15,14 @@ Plan: `docs/community/plans/2026-12-01-quests.md`, Q4 revised (D9 to D18).
 - The delta is merged and `npm run build:quest-pack` has run. Work on a branch off `main_community`.
 - Cache only: zero wiki requests, no network. No script calls a model; you spawn the subagents.
 
+## After a delta: the override re-check (owner, 2026-12-13)
+
+The delta prints `quest-review.sh status` (offline); every override (AI, owner, log) whose page revision moved is named there.
+
+1. AI overrides: `pageChanged` already sends them to a reader in the normal run below; the result retires or rewrites them.
+2. Owner and log overrides: `prepare --recheck` (add `--era=` for Kunark) reads them again (a named `--pages` owner override is read too, even at its current revision). The normal run, judge and `finish` follow.
+3. `finish` prints one line per page: `owner/log override read again, <page>: ... retired` or `... replaced by an AI override (reason; note)`. List each to the owner with its edit link and "still needed" or "retirable"; a flagged reading never replaces the owner override (it stands, read it again).
+
 ## Run it
 
 ```
@@ -65,7 +73,7 @@ pages it lists again with the `prepare --pages=...` line it prints. Never to pap
 ## Owner overrides and the log
 
 - `bash scripts/community/quest-review.sh owner --page="<title>" --file=<json>` (shape in QUEST_REVIEW.md).
-- Page moved: `owner --page="<title>" --keep` after checking it still holds.
+- Page moved: `prepare --recheck` reads it again under the override policy (below); `owner --page="<title>" --keep` only when the owner says it still holds.
 - A log witness (`scripts/sources/cache/quest-review/witness/<pageid>.json`, from the later log
   export) goes to the judge; a reading resting on it is stored `by: "log"`.
 
@@ -75,7 +83,7 @@ pages it lists again with the `prepare --pages=...` line it prints. Never to pap
 
 - The default is no override: the app uses the wiki guide as the parser reads it.
 - Keep or write an override only for a gross (large) difference or a parse failure. Say exactly which in its `note`.
-- A stale owner override: read the page again (take the file out, `prepare --pages="<title>"`, reader, `compare`, judge if listed, `finish`). No gross difference and no parse failure: leave it retired. Otherwise the AI override that results replaces it.
+- A stale owner override: read the page again (`prepare --recheck --pages="<title>"`, reader, `compare`, judge if listed, `finish`; no file to take out). No gross difference and no parse failure: leave it retired. Otherwise the AI override that results replaces it.
 - A minor slip, a spelling or a wording is a wiki fix (`wikiFix`) or a parser rule, never an override.
 - A parse failure the parser could read is reported with the page and its eqlwiki edit link, never covered by a silent override.
 - Owner and log overrides are still never dropped silently: list each with "still needed" or "retirable" for the owner.

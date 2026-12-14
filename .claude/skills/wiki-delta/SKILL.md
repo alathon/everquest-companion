@@ -87,6 +87,10 @@ handle, worktree and branch removed.
   skill on a work branch off the merged `main_community` (the script already built the quest pack).
   A page with no stored review or a moved revision goes to a reader on its own (`pageChanged`).
   If it cannot run, a release still ships: a changed page shows its rule-read version.
+  The script's own "quest overrides whose page moved" section (offline `quest-review.sh status`) names every override
+  (AI, owner, log) whose page the delta moved. Owner 2026-12-13: after every delta they are read again under the
+  override policy: `prepare --recheck` for the owner and log ones, the normal run for the AI ones; retire when the
+  parser reads the page without a gross error, rewrite when one remains, list owner/log ones for the owner.
 - Then the two tradeskill guides (owner, 2026-11-20; Google, not the wiki: 13 requests, about
   25 s, no wiki ledger line): in a work tree off the merged `main_community`,
   `npx tsx scripts/community/guides-pull.mts` (DATA_REFRESH.md, "The two tradeskill guides").

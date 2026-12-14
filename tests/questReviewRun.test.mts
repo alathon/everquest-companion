@@ -8,13 +8,14 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { compare, prepare, sortPages } from '../scripts/sources/questReviewRun'
+import { collect } from '../scripts/sources/questReviewCollect'
+import { compare, prepare, recheckPages, sortPages } from '../scripts/sources/questReviewRun'
 import type { PageContext } from '../scripts/sources/questReviewDecide'
 import { auditSize, reviewEraOf } from '../scripts/sources/questReviewSelect'
 import { needSignals } from '../scripts/sources/questReviewSignals'
-import { writeReview } from '../scripts/sources/questReviewStore'
+import { readReview, writeReview } from '../scripts/sources/questReviewStore'
 import type { QuestReview } from '../scripts/sources/questReviewStore'
-import { loadCorpus, pageContext, revOf, workFileText, workPaths } from '../scripts/sources/questReviewWork'
+import { loadCorpus, pageContext, pageFile, revOf, workFileText, workPaths, writeJson } from '../scripts/sources/questReviewWork'
 import { questHiddenByDefault } from '../src/shared/quests/questWikiDeleted'
 import { lenkaReading } from './questReviewFixtures.mts'
 
@@ -85,6 +86,43 @@ test('new or changed (2026-12-05): no stored review, or a moved revision, is rea
   }
   const owner = sortPages(c, [page], new Set(), stored({ pageRev: pageRev - 1, by: 'owner', verdict: 'override', override: {} }))
   assert.deepEqual([owner.read.length, owner.recheck], [0, [page]], 'an owner override whose page moved is listed for a re-check, never read on its own')
+})
+
+test('--recheck (2026-12-13): an owner override whose page moved, or one named, is read again; collect replaces it and says so; without the flag it is only listed', () => {
+  const corpus = loadCorpus(ROOT)
+  const work = mkdtempSync(join(tmpdir(), 'quest-review-recheck-'))
+  const log = console.log
+  const lines: string[] = []
+  try {
+    const c = { ...corpus, work }
+    const pageid = c.idOf.get(PAGE) ?? 0
+    const rev = revOf(c, pageid) ?? 0
+    const base = { page: PAGE, pageid, rulesHash: '000000000000', reviewedAt: '2026-12-02', by: 'owner' as const, verdict: 'override' as const, override: { sayLines: [] }, reason: 'contradiction' as const, note: 'old' }
+    const moved = new Map([[pageid, { ...base, pageRev: rev - 1 }]])
+    const current = new Map([[pageid, { ...base, pageRev: rev }]])
+    assert.deepEqual(recheckPages(c, [PAGE], moved), [PAGE], 'moved')
+    assert.deepEqual(recheckPages(c, [PAGE], current), [], 'current and not named: stands')
+    assert.deepEqual(recheckPages(c, [PAGE], current, new Set([PAGE])), [PAGE], 'current but named')
+    assert.deepEqual(recheckPages(c, [PAGE], new Map([[pageid, { ...base, by: 'ai' as const, pageRev: rev - 1 }]])), [], 'an AI override goes by pageChanged, not here')
+    writeReview(work, { ...base, pageRev: rev - 1 })
+    console.log = (...a: unknown[]): void => void lines.push(a.join(' '))
+    const listed = prepare(ROOT, { eras: ['classic'], pages: [PAGE], audit: 0, seed: 't' }, c)
+    assert.deepEqual([listed.recheck, listed.pages.length], [[PAGE], 0], 'without --recheck: listed, not read')
+    rmSync(workPaths(work).run, { force: true })
+    const run = prepare(ROOT, { eras: ['classic'], pages: [PAGE], audit: 0, seed: 't', recheck: true }, c)
+    assert.deepEqual([run.recheck, run.rechecked, run.pages.map((p) => p.pageid)], [[], [PAGE], [pageid]], 'with --recheck: read again')
+    assert.equal(readReview(work, pageid)?.by, 'owner', 'the owner file stands until collect')
+    writeJson(pageFile(workPaths(work).out, pageid), { ...lenkaReading(), pageRev: rev })
+    compare(ROOT, c)
+    collect(ROOT, c)
+    const after = readReview(work, pageid)
+    assert.notEqual(after?.by, 'owner', 'replaced')
+    assert.equal(after?.pageRev, rev)
+    assert.ok(lines.some((l) => l.includes(`owner/log override read again, ${PAGE}: the owner override (read at ${String(rev - 1)})`)), lines.join('\n'))
+  } finally {
+    console.log = log
+    rmSync(work, { recursive: true, force: true })
+  }
 })
 
 test('the audit adds at most 10% of the pages selected, at least 5', () => {

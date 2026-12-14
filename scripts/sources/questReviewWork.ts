@@ -132,6 +132,8 @@ export interface RunState {
   pages: RunPage[]
   stamps: RunPage[]
   recheck: string[]
+  /** owner or log overrides `prepare --recheck` read again: `collect` replaces them (a stored run from before has none) */
+  rechecked?: string[]
   signalCounts: Record<string, number>
   budget: RunBudget
   decided: QuestReview[]
