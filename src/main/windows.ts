@@ -62,7 +62,7 @@ import { allowedExternalUrl, isInternalPageUrl } from './security'
 // below: it answers whether this close is really a hide to the tray, and does the hiding itself.
 // The policy behind it is pure (shared/closeToTray.ts); the icon and the popover are tray.ts.
 import { hideMainWindowToTray } from './tray'
-import { captureMainWindowErrors, forwardConsoleMessages } from './windowErrors'
+import { captureMainWindowErrors, captureOverlayWindowErrors, forwardConsoleMessages } from './windowErrors'
 import { resolvedGraphics } from './graphics'
 // The z-order guard and its ONE exception (JOS-368). Every re-assert in this file goes through
 // `assertTopmost`; the cursor ring's four raises go through `raiseTopmost` and stay unconditional,
@@ -871,11 +871,8 @@ export function createOverlayWindow(kind: OverlayKind): void {
   assertTopmost(w)
   raiseCursorRing()
 
-  const wc = w.webContents
-  wc.on('preload-error', (_e, preloadPath, error) =>
-    logError('overlay:preload-error', { preloadPath, error })
-  )
-  forwardConsoleMessages(wc, 'overlay:console')
+  // A dead renderer or a failed load is logged and recovered like the main window's (windowErrors.ts).
+  captureOverlayWindowErrors(w.webContents, () => overlayWindows[kind], kind, (win) => loadOverlayPage(win, kind))
 
   // External links (the event log's wiki links, Task #59) open in the user's DEFAULT BROWSER —
   // the overlay window itself must NEVER navigate away from overlay.html. Both halves of that
@@ -933,6 +930,11 @@ export function createOverlayWindow(kind: OverlayKind): void {
     sendToMain(IPC.onOverlayState, { kind, open: false })
   })
 
+  loadOverlayPage(w, kind)
+}
+
+/** An overlay's page: the dev server's, else the bundled file; at creation and on a failed load's retry. */
+function loadOverlayPage(w: Electron.BrowserWindow, kind: OverlayKind): void {
   const rendererUrl = devRendererUrl()
   if (rendererUrl) {
     void w.loadURL(`${rendererUrl}/overlay.html?kind=${kind}`)

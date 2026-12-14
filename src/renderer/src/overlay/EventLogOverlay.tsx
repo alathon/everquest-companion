@@ -67,6 +67,7 @@ import { EMPTY_QUEST_ITEM_LOG, eventLogRows, parseQuestItemLog, QUEST_ITEM_LOG_K
 import { QuestItemFeedRow } from './feedQuestItemRow'
 import { useSharedStorage } from './useSharedStorage'
 import { useOverlayModule } from './useOverlayModule'
+import { logSwitch } from './logSwitch'
 import { VoidlingGlyph } from '../lib/VoidlingGlyph'
 import { VOIDLINGS_MODULE, type VoidlingsSnap } from '@shared/voidlings'
 import { hasVoidlingHail, withVoidlingNotes } from '@shared/voidlingHail'
@@ -387,6 +388,7 @@ function useEventFeed(): FeedSnap {
 
   useEffect(() => {
     let alive = true
+    const log = logSwitch()
     const hydrate = (): void => {
       void window.eqOverlay.getModuleSnapshot<FeedSnap>('eventFeed').then((snap) => {
         if (!alive || !snap) return
@@ -412,9 +414,21 @@ function useEventFeed(): FeedSnap {
       if (c.seq <= seqRef.current) return
       hydrate()
     }, 'eventFeed')
-    const offChar = window.eqOverlay.onCharacter(() => {
+    const offChar = window.eqOverlay.onCharacter((c) => {
+      // ANOTHER CHARACTER'S LOG, or none: the old world's rows come down NOW, before the answer (which never
+      // comes when the log folder went away), as useOverlayModule's rows do.
+      if (log.switched(c)) {
+        seqRef.current = -1
+        setRows([])
+      }
       hydrate()
     })
+    void window.eqOverlay.logReadReport().then(
+      (report) => {
+        if (alive) log.seed(report.logFile)
+      },
+      () => undefined
+    )
     // Asked after the listener, which tells main this window reads the feed (preload/moduleCursors.ts).
     hydrate()
     return () => {

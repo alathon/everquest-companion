@@ -6,7 +6,7 @@
 // The table is shared/aaOfficial.ts `AA_ROWS`; ranks are shared/aaRanks.ts through useAaRanks (log,
 // grants, the player's picks); the combo's view of them is shared/aaBoard.ts through useAaBoard.
 
-import { type JSX, useCallback, useMemo } from 'react'
+import { type JSX, useCallback, useDeferredValue, useMemo } from 'react'
 import { Box, Chip, IconButton, InputAdornment, Stack, Tab, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { SECTION_ROW_SX, SectionTabs } from '../../components/SectionTabs'
 import SearchIcon from '@mui/icons-material/Search'
@@ -209,20 +209,27 @@ function SearchBox({ query, setQuery }: { query: string; setQuery: (q: string) =
   )
 }
 
-function TabRow({ s, tab, setTab, scope, query, setQuery, maxLevel }: { s: AaBoardState; tab: AaTabId; setTab: (t: AaTabId) => void; scope: AaScope; query: string; setQuery: (q: string) => void; maxLevel: number | null }): JSX.Element {
-  const searching = query.trim() !== ''
-  const label = (id: AaSection, name: string): string => {
-    const c = aaTabCount(s.board, id, { scope, query, maxLevel })
-    if (c.matches !== null) return `${name} ${String(c.matches)}`
-    return id === 'special' ? name : `${name} ${String(c.maxed)}/${String(c.of)}`
-  }
-  const total = searching ? aaSearchCount(s.board, scope, query, maxLevel) : null
+// `query` is the box's own text, echoed at once; `asked` is the DEFERRED query every count and list reads
+// (AGENTS.md's search rule), so a keystroke never waits on the board scans.
+function TabRow({ s, tab, setTab, scope, query, asked, setQuery, maxLevel }: { s: AaBoardState; tab: AaTabId; setTab: (t: AaTabId) => void; scope: AaScope; query: string; asked: string; setQuery: (q: string) => void; maxLevel: number | null }): JSX.Element {
+  const labels = useMemo(
+    () =>
+      new Map<AaSection, string>(
+        SECTIONS.map((t): [AaSection, string] => {
+          const c = aaTabCount(s.board, t.id, { scope, query: asked, maxLevel })
+          if (c.matches !== null) return [t.id, `${t.label} ${String(c.matches)}`]
+          return [t.id, t.id === 'special' ? t.label : `${t.label} ${String(c.maxed)}/${String(c.of)}`]
+        })
+      ),
+    [s.board, scope, asked, maxLevel]
+  )
+  const total = useMemo(() => (asked.trim() !== '' ? aaSearchCount(s.board, scope, asked, maxLevel) : null), [s.board, scope, asked, maxLevel])
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'center', ...SECTION_ROW_SX, mb: 1 }}>
       <SectionTabs divider={false} value={tab} onChange={(_e, v: AaTabId) => setTab(v)} variant="scrollable" scrollButtons={false} sx={{ flexShrink: 1, minWidth: 0 }}>
         <Tab value="summary" label={total === null ? 'Summary' : `Summary ${String(total)}`} data-testid="aa-tab-summary" />
         {SECTIONS.map((t) => (
-          <Tab key={t.id} value={t.id} label={label(t.id, t.label)} data-testid={`aa-tab-${t.id}`} />
+          <Tab key={t.id} value={t.id} label={labels.get(t.id)} data-testid={`aa-tab-${t.id}`} />
         ))}
       </SectionTabs>
       <SearchBox query={query} setQuery={setQuery} />
@@ -234,7 +241,7 @@ function TabRow({ s, tab, setTab, scope, query, setQuery, maxLevel }: { s: AaBoa
 /** One sub-tab's count line and list. */
 function SectionTab({ s, section, scope, query, maxLevel, sort, setSort }: { s: AaBoardState; section: AaSection; scope: AaScope; query: string; maxLevel: number | null; sort: AaSort; setSort: (v: AaSort) => void }): JSX.Element {
   const groups = useMemo(() => aaTabGroups(s.board, section, s.classes, { scope, query, maxLevel }), [s.board, section, s.classes, scope, query, maxLevel])
-  const c = aaTabCount(s.board, section, { scope, query, maxLevel })
+  const c = useMemo(() => aaTabCount(s.board, section, { scope, query, maxLevel }), [s.board, section, scope, query, maxLevel])
   const filtered = maxLevel !== null
   const name = SECTIONS.find((x) => x.id === section)?.label ?? ''
   return (
@@ -250,11 +257,13 @@ function SectionTab({ s, section, scope, query, maxLevel, sort, setSort }: { s: 
 }
 
 function Body({ s, recs, tab, setTab, scope, query, maxLevel, sort, setSort }: { s: AaBoardState; recs: AaRecs; tab: AaTabId; setTab: (t: AaTabId) => void; scope: AaScope; query: string; maxLevel: number | null; sort: AaSort; setSort: (v: AaSort) => void }): JSX.Element {
+  // The Summary tab's search list, once per (deferred) query, not on every render.
+  const searched = useMemo(() => (tab === 'summary' && query.trim() !== '' ? aaSearchGroups(s.board, scope, query, maxLevel) : null), [tab, s.board, scope, query, maxLevel])
   // Special rows come from reincarnating and achievements, not a level: the level filter leaves them be.
   if (tab === 'special') return <AaSpecial board={s.board} ranked={s.ranked} reincarnations={s.reincarnations} classes={s.classes} setPick={s.setPick} query={query} />
   if (tab !== 'summary') return <SectionTab s={s} section={tab} scope={scope} query={query} maxLevel={maxLevel} sort={sort} setSort={setSort} />
-  if (query.trim() !== '') {
-    return <AaList groups={aaSearchGroups(s.board, scope, query, maxLevel)} classes={s.classes} setPick={s.setPick} showClass sort={sort} setSort={setSort} empty="Nothing matches." />
+  if (searched !== null) {
+    return <AaList groups={searched} classes={s.classes} setPick={s.setPick} showClass sort={sort} setSort={setSort} empty="Nothing matches." />
   }
   return <AaSummary board={s.board} planning={s.planning} recs={recs} unspent={s.unspent} classes={s.classes} onSpecial={() => setTab('special')} />
 }
@@ -270,6 +279,8 @@ function AaView({ onGo, onOpenTradeskill }: AaLinksProps): JSX.Element {
   const [tab, setTab] = useHistoryState<AaTabId>('aa', 'tab', 'summary')
   const [scope, setScope] = useFilterState<AaScope>('aa', 'scope', 'usable')
   const [query, setQuery] = useFilterState('aa', 'query', '')
+  // the box echoes `query` at once; every count and list reads this (AGENTS.md's search rule)
+  const asked = useDeferredValue(query)
   const [maxLevel, setMaxLevel] = useFilterState<number | null>('aa', 'maxLevel', null)
   // Remembered across tab switches and restarts (the shared table-sort store).
   const [sort, setSort] = useSortPref<AaSort>(TABLE_SORT_KEYS.aa, sanitizeAaSort)
@@ -311,8 +322,8 @@ function AaView({ onGo, onOpenTradeskill }: AaLinksProps): JSX.Element {
               <SpendCard recs={recs} unspent={s.unspent} />
               <CantTellCard board={s.ownBoard} setPick={s.setPick} />
             </Stack>
-            <TabRow s={s} tab={tab} setTab={setTab} scope={scope} query={query} setQuery={setQuery} maxLevel={maxLevel} />
-            <Body s={s} recs={recs} tab={tab} setTab={setTab} scope={scope} query={query} maxLevel={maxLevel} sort={sort} setSort={setSort} />
+            <TabRow s={s} tab={tab} setTab={setTab} scope={scope} query={query} asked={asked} setQuery={setQuery} maxLevel={maxLevel} />
+            <Body s={s} recs={recs} tab={tab} setTab={setTab} scope={scope} query={asked} maxLevel={maxLevel} sort={sort} setSort={setSort} />
           </>
         )}
       </Box>

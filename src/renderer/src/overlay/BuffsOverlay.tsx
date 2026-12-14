@@ -58,6 +58,7 @@ import type { BuffAllowPrefs } from '@shared/buffAllow'
 import { useBuffAllow } from '../features/buffs/useBuffAllow'
 import { useSecondsClock } from '../lib/useSecondsClock'
 import { useTimerDismissals } from './useTimerDismissals'
+import { logSwitch } from './logSwitch'
 import { OverlayHeader } from './OverlayHeader'
 import { FOOTER_ROW, OverlayContent } from './overlayScale'
 import { TextScaleStepper } from './TextScaleStepper'
@@ -153,9 +154,11 @@ function useWholeSnapshot<S>(moduleId: string, empty: S): { state: S; hydrations
   const [state, setState] = useState<S>(empty)
   const [hydrations, setHydrations] = useState(0)
   const seqRef = useRef(-1)
+  const emptyRef = useRef(empty)
 
   useEffect(() => {
     let alive = true
+    const log = logSwitch()
     /**
      * `rebuilt` SAYS WHICH KIND OF READ THIS IS, and getting it wrong costs the drop flash (JOS-499).
      *
@@ -194,9 +197,24 @@ function useWholeSnapshot<S>(moduleId: string, empty: S): { state: S; hydrations
       // the drop flash is entitled to compare against what it was holding.
       hydrate(false)
     }, moduleId)
-    const offChar = window.eqOverlay.onCharacter(() => {
+    const offChar = window.eqOverlay.onCharacter((c) => {
+      // ANOTHER CHARACTER'S LOG, or none: the old world's timers come down NOW, before the answer (which never
+      // comes when the log folder went away), as useOverlayModule's rows do. Counted as a rebuild, so the drop
+      // flash never reads the emptied set as every buff dropping.
+      if (log.switched(c)) {
+        seqRef.current = -1
+        setState(emptyRef.current)
+        setHydrations((n) => n + 1)
+      }
       hydrate(true)
     })
+    // Which log is active now, so the first character frame can be told from a switch.
+    void window.eqOverlay.logReadReport().then(
+      (report) => {
+        if (alive) log.seed(report.logFile)
+      },
+      () => undefined
+    )
     // The FIRST read is a rebuild by definition: nothing was held before it. Asked after the
     // listener, which tells main this window reads the module (preload/moduleCursors.ts).
     hydrate(true)

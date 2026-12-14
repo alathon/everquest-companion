@@ -97,14 +97,35 @@ export interface DropChance {
   p?: number
 }
 
+/** One loot line of the item from the mob: its time (which corpse it came off) and the zone it was looted in. */
+export interface DropSeen {
+  ts?: number
+  zone?: string
+}
+
 /**
- * One mob's chance to drop `item`: its drops (the item's loot events from that mob) over its kills (the kills
- * module's record of it). Undefined when the kills can't say: no kill seen, kills with no zone to judge a
- * mote's difficulty by, or more drops than kills (kills missing from the log).
+ * Corpses, not lines: two lines of the item in the same second from the same mob are one corpse holding two
+ * copies, and the chance is drops per KILL ("N of K kills"), the rule Gaps counts by (gapDrops.addDrop). A
+ * line with no time counts alone.
+ */
+function corpses(drops: readonly DropSeen[]): number {
+  const seen = new Set<number>()
+  let untimed = 0
+  for (const d of drops) {
+    if (d.ts === undefined) untimed++
+    else seen.add(d.ts)
+  }
+  return seen.size + untimed
+}
+
+/**
+ * One mob's chance to drop `item`: the corpses that held it (the item's loot events from that mob, one per
+ * corpse) over its kills (the kills module's record of it). Undefined when the kills can't say: no kill seen,
+ * kills with no zone to judge a mote's difficulty by, or more drops than kills (kills missing from the log).
  */
 export function dropChance(
   item: string,
-  drops: readonly { zone?: string }[],
+  drops: readonly DropSeen[],
   kill: { count: number; zones?: Readonly<Record<string, number>> } | undefined
 ): DropChance | undefined {
   if (kill === undefined || kill.count <= 0 || drops.length === 0) return undefined
@@ -112,14 +133,14 @@ export function dropChance(
   let n: number
   let k: number | undefined
   if (kinds === undefined) {
-    n = drops.length
+    n = corpses(drops)
     // every kill, the group's too: "every group member has their complete own loot table" (owner, 2026-12-06)
     k = kill.count
   } else {
     // the tier's own difficulty only, on both sides: a drop elsewhere is a stray, left out with its kills
     const eligible = new Set<DropKind>(kinds)
     const at = (zone: string | undefined): boolean => zone !== undefined && zone !== '' && eligible.has(dropKindOfZone(zone))
-    n = drops.filter((d) => at(d.zone)).length
+    n = corpses(drops.filter((d) => at(d.zone)))
     // K counts the group's kills too (owner, 2026-12-06: "every group member has their complete own loot table")
     k = killsInZone(kill, at)
   }

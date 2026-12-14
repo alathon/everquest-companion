@@ -122,6 +122,18 @@ function broadcastOverlayBgAlphas(): void {
 }
 
 /**
+ * Tell every window the transparency as stored now: the shared preference to every overlay and Preferences,
+ * the per-kind map to Preferences, and each overlay its own config. What `overlay:setBgAlpha` sends after its
+ * write, and what a settings import sends after it wrote overlay transparency behind every window's back
+ * (ipc/share.ts; 2026-12-13 app review: the open overlays kept their old alpha until reopened).
+ */
+export function announceOverlayBgAlpha(prefs: OverlayBgAlphaPrefs = getOverlayBgAlpha()): void {
+  broadcastOverlayBgAlpha(prefs)
+  broadcastOverlayBgAlphas()
+  echoOverlayConfigs()
+}
+
+/**
  * THE TWO SHARED FIELDS, TAKEN OUT OF A PER-KIND PATCH BEFORE IT IS STORED (JOS-405, JOS-407).
  *
  * `overlay:setConfig` is one door for everything a window remembers, and two of those fields are
@@ -373,14 +385,11 @@ export function registerWindowIpc(): void {
   ipcMain.handle(IPC.overlayBgAlphasGet, () => overlayBgAlphaMap())
   ipcMain.handle(IPC.overlayBgAlphaSet, (_e, patch: unknown) => {
     const prefs = setOverlayBgAlpha(patch)
-    broadcastOverlayBgAlpha(prefs)
-    // …the per-kind map with it, because the FIRST opt-in seeds all twelve per-kind values
-    // (storeOverlayBgAlpha.ts `seedOnFirstOptIn`, so opting in re-paints nothing) and Preferences'
-    // rows go live in that same instant and must state the seeded numbers…
-    broadcastOverlayBgAlphas()
-    // …and each window's own config, for the same seed: a change no window made is a change no
-    // window would otherwise hear about.
-    echoOverlayConfigs()
+    // The shared preference, then the per-kind map with it, because the FIRST opt-in seeds all twelve
+    // per-kind values (storeOverlayBgAlpha.ts `seedOnFirstOptIn`, so opting in re-paints nothing) and
+    // Preferences' rows go live in that same instant and must state the seeded numbers; and each window's
+    // own config, for the same seed: a change no window made is a change no window would otherwise hear about.
+    announceOverlayBgAlpha(prefs)
     return prefs
   })
 

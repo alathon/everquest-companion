@@ -90,3 +90,18 @@ test('the percent keeps a useful number of digits', () => {
   assert.equal(dropChanceText({ n: 1, k: 400, p: 1 / 400 }), '1 of 400 kills (0.25%)')
   assert.equal(dropChanceText({ n: 3, k: 100, p: 0.03 }), '3 of 100 kills (3.0%)')
 })
+
+test('corpses, not lines: two copies off one corpse count once, on both the ordinary and the tier path', () => {
+  // the 2026-12-13 review's case: 10 kills, 3 corpses with two copies, 2 with one: 5 of 10, not 8 of 10
+  const ts = [1, 1, 2, 2, 3, 3, 4, 5]
+  const c = dropChance('Rusty Dagger', ts.map((t) => ({ ts: t, zone: 'Befallen' })), { count: 10 })
+  assert.deepEqual(c, { n: 5, k: 10, p: 0.5 })
+  // more lines than kills, but no more corpses than kills: the chance still answers
+  const twice = dropChance('Rusty Dagger', [1, 1, 2, 2].map((t) => ({ ts: t })), { count: 3 })
+  assert.deepEqual(twice, { n: 2, k: 3 })
+  const major = dropChance('Mote of Major Potential', [7, 7].map((t) => ({ ts: t, zone: 'Befallen 4 (Refined)' })), {
+    count: 20,
+    zones: { 'Befallen 4 (Refined)': 20 }
+  })
+  assert.deepEqual(major, { n: 1, k: 20, p: 0.05 })
+})
