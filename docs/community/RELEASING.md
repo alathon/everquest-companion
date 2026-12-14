@@ -126,7 +126,7 @@ step 4.
    (`<git common dir>/eqc-release-gate/<tree>.txt`): a tree already green is not gated again, so
    start it in the background as soon as the trunk holds the release's last merge, and the tag
    step only reads the stamp (`--status`). After a red, fix on a work branch, merge, and run
-   `--rerun`: typecheck, lint and unit run again; cargo only if it was red or an engine input
+   `--rerun`: typecheck, lint and unit run again (a failing unit test runs again alone first); cargo only if it was red or an engine input
    changed; e2e only the red specs and the specs whose own e2e files changed when the fix touched
    nothing but test files, else every spec. `--plan` prints what would run.
 2. **The owner says to release.** A release is public the moment it exists and may be mirrored or

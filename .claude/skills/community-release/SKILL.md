@@ -113,7 +113,9 @@ gh run watch <id> --repo kaltinril/everquest-companion --exit-status
 gh release view "community-$v" --repo kaltinril/everquest-companion
 ```
 
-About 25 minutes cold (the engine's release build dominates; the cargo cache shortens later runs).
+About 6 to 8 minutes since 2026-12-14: the checks (Lint; Typecheck and unit tests) are their own jobs
+beside the build, and the release job's "Wait for the checks" step publishes nothing unless both
+succeeded (12 minutes on run 49392581885 when they ran first, in a row).
 The release must carry the installer, `test.yml`, the installer's `.blockmap`, `SHA256SUMS.txt`, and
 the previous release's `.blockmap` under its `-ce-` name; it must NOT be marked Latest yet:
 `gh release view --repo kaltinril/everquest-companion` with no tag must still print the previous tag.
@@ -151,7 +153,9 @@ once promoted) and the run URL. Update the release memory.
 you clean up the test data"). Once the release is out, in the main clone:
 
 1. `cd engine && nice -n 10 cargo clean --profile dev`: the debug `cargo test` builds (56 GB on
-   2026-11-27). The release `engined.exe` the dev app runs stays; the next `cargo test` rebuilds
+   2026-11-27). The delta gate's persistent engine target, `.claude/worktrees/.gate-engine-target`,
+   gets the same: `CARGO_TARGET_DIR=<that folder> cargo clean --profile dev` (its release build stays,
+   so the next delta gate's engine build is incremental). The release `engined.exe` the dev app runs stays; the next `cargo test` rebuilds
    debug in about a minute from the shared build cache.
 2. Delete `tests/e2e/artifacts/*` older than the release's own gate run.
 3. List `.claude/worktrees/*` folders that `git worktree list` does not register, and any

@@ -444,7 +444,9 @@ New wiki content turns the census tests red. Each failing test names its tokens.
   fix and a test. An ambiguous one stays exact and goes to the owner.
 - **Moved quest overrides go first.** When the delta moves a page that holds a quest override,
   `wiki-delta.sh` stops before its gate (since 2026-12-14): the quest review runs on the delta
-  branch, then `known-reds.sh` once. Gating first only rediscovers the override's quest tests as
+  branch, then `known-reds.sh` once. Meanwhile `scripts/community/delta-gate.sh <data commit>` runs
+  every lane (unit, cargo, e2e) on the data commit in a detached worktree, so the data's other reds
+  are cleared alongside the review instead of after it. Gating first only rediscovers the override's quest tests as
   reds (2026-12-14, 40 of 47).
 - The Alternate Advancement page's Kunark rewrite (rev 205653, 2026-12-14: raised tops, cost cells with a
   `<small>Ranks 1–5</small>` note, `''Ranks 1–4''` labels, placeholder rows with no cost, Unbounded ->
