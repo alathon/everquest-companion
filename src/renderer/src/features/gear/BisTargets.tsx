@@ -42,7 +42,7 @@ function totalsValue(r: TotalsRow, k: TotalsCol, laneRank: ReadonlyMap<string, n
 }
 
 const WITH_BUFFS_TITLE =
-  'The Best in slot gear plus the column beside it: the buffs Spells > Spell sets suggests, and on STR, DEX, AGI and CHA your race, classes and Innate Eminence. AC, HP, Mana and the rest leave out what you have with no gear on. Amber is past your cap: hover for how much counts.'
+  'The Best in slot gear plus the column beside it: the buffs Spells > Spell sets suggests that you can cast now (hover the column for what is counted and what is not), and on STR, DEX, AGI and CHA your race, classes and Innate Eminence. AC, HP, Mana and the rest leave out what you have with no gear on. Amber is past your cap: hover for how much counts.'
 
 export interface BisTargetsProps {
   rows: readonly TotalsRow[]
@@ -224,7 +224,7 @@ export default function BisTargets({ rows, plus, prefs, setPrefs, setup, statCap
           <TableBody>
             {sorted.map((r) => (
               <TableRow key={r.chip} hover>
-                <TableCell sx={{ fontWeight: 600 }}>{r.label}</TableCell>
+                <TableCell sx={{ fontWeight: 600 }} title={r.labelWhy} data-testid={`bis-totals-stat-${r.chip}`}>{r.label}</TableCell>
                 <TableCell><TierBadge tier={r.tier} /></TableCell>
                 <TableCell align="right" sx={{ color: r.capValue === undefined ? 'text.secondary' : r.wornReached ? 'success.main' : 'warning.main' }}>{r.worn}</TableCell>
                 <BestCell row={r} />

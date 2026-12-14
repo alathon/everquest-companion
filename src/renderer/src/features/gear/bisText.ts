@@ -7,7 +7,7 @@ import type { Conversions, ItemBudget, TierModel, TierTerm } from '../../../../s
 import { BENCHMARK_HIT, BONUS_FROM_LEVEL, HAND_MODIFIER, type OffHand, type WeaponSkillGap } from '../../../../shared/planner/meleeModel'
 import { planSlotLabel, type PlanSlotId } from '../../../../shared/planner/types'
 import type { CapRules } from '../../../../shared/planner/bisCaps'
-import type { OutsideStats } from '../../../../shared/planner/statOutside'
+import { notCountedText, type OutsideStats } from '../../../../shared/planner/statOutside'
 import { aimLabel } from '../../../../shared/planner/aimStats'
 import { countedAmount, isAttribute, type Attribute, type StatCap } from '../../../../shared/planner/statCaps'
 import { ITEM_MERGE_MAX_TIER } from '../../../../shared/itemStats'
@@ -409,13 +409,17 @@ export function loadoutTotals(rows: readonly Pick<GearRow, 'stats'>[], model: Ti
   return totals
 }
 
-/** "Race, classes and Innate Eminence 99, buffs 118 (Harnessing of Spirit, Rage)": one attribute's points that are not gear. */
+/** "Race, classes and Innate Eminence 99, buffs 118 (Harnessing of Spirit, Rage IX)": one attribute's points that are not gear. */
 export function outsideText(attr: Attribute, o: OutsideStats): string {
   const own = `${o.race ?? 'The least any race starts with (your log has not stated the race)'}, your classes and Innate Eminence: ${String(Math.round(o.own[attr] ?? 0))}`
   const buffs = o.buffs[attr]
-  if (buffs === undefined || buffs === 0) return `${own}.`
-  return `${own}. Buffs: ${String(Math.round(buffs))} (${[...new Set(o.from[attr] ?? [])].join(', ')}).`
+  const skipped = notCountedText([attr], o)
+  if (buffs === undefined || buffs === 0) return `${own}.${skipped}`
+  return `${own}. Buffs: ${String(Math.round(buffs))} (${[...new Set(o.from[attr] ?? [])].join(', ')}).${skipped}`
 }
+
+/** THE AC ROW'S UNIT (owner, 2026-12-14): AC as an item or a spell states it, not the inventory window's. */
+export const ITEM_AC_NOTE = 'AC here is item AC, the "AC: N" an item and the "Increase AC by N" a buff state, not the AC your inventory window shows.'
 
 /** The stat a capped chip's surplus sits in: HP's is STA, Mana's WIS or INT. */
 function surplusLabel(chip: TierChip): string {
@@ -469,6 +473,8 @@ export type StatKey = TierChip | FoldedStat
 export interface TotalsRow {
   chip: StatKey
   label: string
+  /** the stat's own hover: on AC, that it is item AC (`ITEM_AC_NOTE`) */
+  labelWhy?: string
   tier: string
   best: string
   worn: string
@@ -547,18 +553,24 @@ function statsOfChip(chip: StatKey): readonly GearStatKey[] {
   return isGearStatKey(chip) ? [chip] : []
 }
 
-/** "Buffs: Rage, Talisman of Wunshi.": which buffs give a row's stat; `keys` when they are not the chip's own. */
+/**
+ * "Buffs: Rage IX, Guardian IV. Not counted: Shroud of the Spirits (AC +26), not scribed.": which buffs give a row's
+ * stat and which suggested ones are not counted; `keys` when they are not the chip's own. The AC row adds its unit.
+ */
 export function buffWords(keys: readonly GearStatKey[] | undefined, chip: StatKey, outside: OutsideStats): string {
-  const names = [...new Set((keys ?? statsOfChip(chip)).flatMap((k) => outside.from[k] ?? []))]
-  return `Buffs: ${names.join(', ')}.`
+  const stats = keys ?? statsOfChip(chip)
+  const names = [...new Set(stats.flatMap((k) => outside.from[k] ?? []))]
+  const counted = names.length === 0 ? '' : `Buffs: ${names.join(', ')}.`
+  return `${counted}${notCountedText(stats, outside)}${chip === 'AC' ? ` ${ITEM_AC_NOTE}` : ''}`.trim()
 }
 
-/** The points beside the gear for one row, with their words. */
+/** The points beside the gear for one row, with their words: a row no counted buff gives still names the skipped ones. */
 function besideGear(chip: TierChip, { outside, buffs }: Pick<TotalsCaps, 'outside' | 'buffs'>): { n: number; why?: string } {
-  if (outside === undefined) return { n: 0 }
+  if (outside === undefined) return chip === 'AC' ? { n: 0, why: ITEM_AC_NOTE } : { n: 0 }
   if (isAttribute(chip)) return { n: Math.round(outside.total[chip] ?? 0), why: outsideText(chip, outside) }
   const n = buffs?.[chip] ?? 0
-  return n === 0 ? { n } : { n, why: buffWords(undefined, chip, outside) }
+  const why = buffWords(undefined, chip, outside)
+  return why === '' ? { n } : { n, why }
 }
 
 /** Past a cap, how much of the whole total counts. */
@@ -592,6 +604,7 @@ export function totalsRows(
     return {
       chip,
       label: chipLabel(chip),
+      ...(chip === 'AC' ? { labelWhy: ITEM_AC_NOTE } : {}),
       tier: setup.board[chip],
       best: totalText(chip, best[chip]),
       worn: totalText(chip, worn[chip]),

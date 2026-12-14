@@ -4,7 +4,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { capsLine, loadoutTotals, pastCapText, termText, totalsRows } from '../src/renderer/src/features/gear/bisText'
+import { ITEM_AC_NOTE, capsLine, loadoutTotals, pastCapText, termText, totalsRows } from '../src/renderer/src/features/gear/bisText'
 import { defaultBisPrefs, sanitizeBisPrefs } from '../src/renderer/src/features/gear/bisPrefs'
 import { rankAas } from '../src/shared/aaRanks'
 import { aaCapView } from '../src/shared/aaSpecial'
@@ -175,7 +175,8 @@ test('best with buffs: the gear plus what the buffs give, every stat, and what c
     const x = rows.find((y) => y.chip === chip)
     return [x?.outside, x?.withBuffs, x?.outsideWhy]
   }
-  assert.deepEqual(of('AC'), ['+15', '715', 'Buffs: Rage.'])
+  assert.deepEqual(of('AC'), ['+15', '715', `Buffs: Rage. ${ITEM_AC_NOTE}`], 'AC is item AC, not the inventory window\'s (owner, 2026-12-14)')
+  assert.equal(rows.find((y) => y.chip === 'AC')?.labelWhy, ITEM_AC_NOTE)
   assert.deepEqual(of('HASTE'), ['+40%', '40%', 'Buffs: Celerity.'], 'a stat only the buffs give has its row')
   assert.equal(of('HP')[1], String(Math.round(2000 + 10 * m.conv.hpPerSta)), 'STA from buffs counts as its HP')
   assert.equal(rows.find((y) => y.chip === 'STR')?.withBuffsWhy, '567 counts: past 553 a point counts 20%.')
