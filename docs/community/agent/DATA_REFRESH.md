@@ -131,6 +131,11 @@ no spells, no wikitext). Third-party data: read as data, nothing from that repo 
     pack's own revision keeps them. Each run prints "New or changed pack fields" (`class +N ~N -N`
     per field, loot sets, pages skipped as newer than the pack); the data commit carries the first
     run's lines.
+  - Still stated (2026-12-14): an NPC page the delta read at a newer revision than the pack's keeps
+    the pack fields its newer cached text still states (its own `|class`, a category zone it still
+    carries, a raid zone while it is still in Raid Encounters and the zone is still its `|zone`);
+    the import prints "of them, N keep the pack fields their newer text still states". Before, such
+    a page lost them until the next pack (that delta: 16 classes, 4 raid zones, 2 category zones).
   - `npx tsx scripts/eoz-import.mts [--dry-run] [--data-weight]` in a tree with the item and mob
     caches (it refuses without them). Offline: the pack eoz-compare cached, no GitHub, no wiki.
     `--data-weight` re-measures the ledger when it wrote (the delta's own re-measure ran before).

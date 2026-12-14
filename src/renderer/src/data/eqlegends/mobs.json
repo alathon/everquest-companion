@@ -82221,7 +82221,8 @@
       "relatedQuests": [
         "Mirgon Dower's Head"
       ],
-      "noImage": true
+      "noImage": true,
+      "class": "Warrior"
     },
     {
       "page": "An undead king",
@@ -110953,7 +110954,8 @@
         "-30",
         "10"
       ],
-      "image": "npc_crypt_caretaker.png"
+      "image": "npc_crypt_caretaker.png",
+      "class": "Warrior"
     },
     {
       "page": "Crypt Guardian",
@@ -138722,7 +138724,8 @@
         "10",
         "10"
       ],
-      "image": "npc_glubbsink.png"
+      "image": "npc_glubbsink.png",
+      "class": "Warrior"
     },
     {
       "page": "Glucose",
@@ -140590,7 +140593,14 @@
         "The Fiery Avenger",
         "White Dragonscale Cloak Quest"
       ],
-      "raidTarget": true
+      "raidTarget": true,
+      "class": "Cleric",
+      "raidZones": [
+        "Skyfire Mountains"
+      ],
+      "categoryZones": [
+        "Dreadlands"
+      ]
     },
     {
       "page": "Gorgalosk",
@@ -141705,7 +141715,8 @@
         "-30",
         "10"
       ],
-      "image": "npc_grand_advisor_zum`uul.png"
+      "image": "npc_grand_advisor_zum`uul.png",
+      "class": "Necromancer"
     },
     {
       "page": "Grand Armsmith Korin",
@@ -164034,7 +164045,8 @@
         "Di'Zok Signet of Service Quest",
         "Regal Band of Bathezid Quest"
       ],
-      "noImage": true
+      "noImage": true,
+      "class": "Warrior"
     },
     {
       "page": "Heretic Invader",
@@ -173802,7 +173814,8 @@
       "image": "npc_jennus_lyklobar.png",
       "relatedQuests": [
         "Magician Epic Quest"
-      ]
+      ],
+      "class": "Magician"
     },
     {
       "page": "Jerald the highway bandit",
@@ -174061,7 +174074,8 @@
       "relatedQuests": [
         "Cleric Epic Quest"
       ],
-      "noImage": true
+      "noImage": true,
+      "class": "Cleric"
     },
     {
       "page": "Jheron Felkis",
@@ -178277,6 +178291,10 @@
       "relatedQuests": [
         "Necromancer Skullcap Quests",
         "Keeper Rott's Pages"
+      ],
+      "class": "Merchant",
+      "categoryZones": [
+        "West Cabilis"
       ]
     },
     {
@@ -209208,7 +209226,8 @@
       "relatedQuests": [
         "Bard Epic Quest",
         "Magician Epic Quest"
-      ]
+      ],
+      "class": "Wizard"
     },
     {
       "page": "Nezzka Tolax",
@@ -214978,7 +214997,11 @@
       "relatedQuests": [
         "Cleric Epic Quest"
       ],
-      "raidTarget": true
+      "raidTarget": true,
+      "class": "Cleric",
+      "raidZones": [
+        "Chardok"
+      ]
     },
     {
       "page": "Overlord Virate Manaar",
@@ -239279,6 +239302,13 @@
       "raidTarget": true,
       "otherNames": [
         "Sev"
+      ],
+      "class": "Shaman",
+      "raidZones": [
+        "Skyfire Mountains"
+      ],
+      "categoryZones": [
+        "Emerald Jungle"
       ]
     },
     {
@@ -245735,7 +245765,8 @@
       "relatedQuests": [
         "Wizard Epic Quest"
       ],
-      "noImage": true
+      "noImage": true,
+      "class": "Wizard"
     },
     {
       "page": "Solusek Champion",
@@ -251679,7 +251710,11 @@
         "The Fiery Avenger",
         "Warrior Epic Quest"
       ],
-      "raidTarget": true
+      "raidTarget": true,
+      "class": "Warrior",
+      "raidZones": [
+        "Skyfire Mountains"
+      ]
     },
     {
       "page": "Taler Bilge",
@@ -268565,7 +268600,8 @@
       ],
       "outOfEra": true,
       "image": "npc_name.png",
-      "noImage": true
+      "noImage": true,
+      "class": "Wizard"
     },
     {
       "page": "Ualkic Fe`Dhar",
@@ -281113,7 +281149,8 @@
       "image": "npc_wraith_of_jaxion.png",
       "relatedQuests": [
         "Enchanter Epic Quest"
-      ]
+      ],
+      "class": "Warrior"
     },
     {
       "page": "Wraithbone champion",
