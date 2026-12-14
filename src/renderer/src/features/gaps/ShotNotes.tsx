@@ -58,9 +58,9 @@ export default function ShotNotes({ name, kept, checks }: { name: string; kept: 
           {toggle}
         </Stack>
       )}
-      {view.exalts.map((line, i) => (
+      {view.exalts.map(({ line, ok }, i) => (
         <Stack key={line} direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }} useFlexGap data-testid="gaps-shot-exalt">
-          <Line warn>{line}</Line>
+          <Line warn={!ok}>{line}</Line>
           {view.tier === undefined && i === 0 && toggle}
         </Stack>
       ))}

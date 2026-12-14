@@ -2576,6 +2576,18 @@ Traps
   note falls back to a chip (tests/shotChecks.test.mts reads them through `readItemWindow`). With a
   window pasted, GapsTable drops `UPGRADED_STATS_NEED` from "Still needed" and the held line is
   `heldPasted` (where and at what tier, nothing asked); readiness (`stillNeeded`) is unchanged.
+- ONE WINDOW PER TIER (2026-12-14, branch `item-tiers-1214`; owner "sure"): `ItemPageShot.tiers` holds a
+  `TierWindow` (tier, the window's statsblock, its Tier-bar fraction, its own +0 guess) per pasted tier;
+  `keptAfter` replaces that tier's and re-works `baseStatsblock` from all of them, and a reading kept before
+  (a +N box, no list) seeds the list on the next paste. `shared/itemTiers.ts combineTiers` walks one state per
+  window (`itemDelevel.ts stateBases`) and keeps the +0 values every window explains in some state; per-stat
+  ranges alone leave the Tunic's AC 38/40 open, the joint state does not. A +0 window wins; no common value
+  (`disagree`) falls back to the lowest tier. WT 19.9 vs 20.0 stay open by the rules: the one whole or half
+  weight is taken and `assumed` says so. Effect lines in any window's block are the item's own (a filled
+  exaltation slot of that kind leaves the line out of its block), so the union writes them and the card's
+  "left out" line becomes "written". The +N picture is ALSO kept as `item_<name>_t<N>.png` through the same
+  `shotKeepPicture` (the name `<name> t4` stems to it, main is unchanged); the pictures of other tiers are
+  not read back when the store is empty (`partsToRead` reads only `item_<name>.png`).
 - The open card's picture (RowPicture) loads again only when the folder LISTING object changes. A
   save over the same file name (every paste or capture of the same part) lists the same names and
   paths, so `keepPartPicture` and the mob save call `refreshFolderPictures(true)`: the store then hands

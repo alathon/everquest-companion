@@ -217,13 +217,8 @@ function stateNote(states: readonly ItemUpgradeState[], tier: number, fraction: 
   return []
 }
 
-/**
- * The `+N` window's statsblock at +0 (D3). `fraction`: the merge progress the Tier bar showed (`16` of
- * `Tier 5  16/32`), when it was read. `penaltiesGrow`: the item is new since the Kunark launch (main
- * `itemLaunchClass.penaltiesGrowFor`, `ItemKnowledge.penaltiesGrow`), so its penalties are taken back by the growing
- * rule; the caller knows the item, this file does not.
- */
-export function delevel(statsblock: string, tier: number, fraction?: number, penaltiesGrow = false): Delevel {
+/** What a window's numbers are taken back from: its lines, the numbers with a rule, and the states it can be in. */
+function prepare(statsblock: string, tier: number, fraction: number | undefined, penaltiesGrow: boolean): { raw: string[]; lines: string[]; full: number; kept: string[]; reads: Read[]; states: readonly ItemUpgradeState[]; amp: ReturnType<typeof amplifiedWindow>; acc: ReturnType<typeof byAccuracy> } {
   const raw = statsblock.split('\n').map((l) => l.replace(/<br>$/, ''))
   // An attribute's amplified part drawn apart is part of its number: `STR: +16 +1` is 17.
   const lines = raw.map(joinedApart)
@@ -243,6 +238,17 @@ export function delevel(statsblock: string, tier: number, fraction?: number, pen
   const amplified = (s: ItemUpgradeState): ItemUpgradeState => ({ ...s, amplified: true })
   const read = amp.amplified === true ? acc.states.map(amplified) : amp.amplified === false ? acc.states : [...acc.states, ...acc.states.map(amplified)]
   const states = jointStates(reads, read)
+  return { raw, lines, full, kept, reads, states, amp, acc }
+}
+
+/**
+ * The `+N` window's statsblock at +0 (D3). `fraction`: the merge progress the Tier bar showed (`16` of
+ * `Tier 5  16/32`), when it was read. `penaltiesGrow`: the item is new since the Kunark launch (main
+ * `itemLaunchClass.penaltiesGrowFor`, `ItemKnowledge.penaltiesGrow`), so its penalties are taken back by the growing
+ * rule; the caller knows the item, this file does not.
+ */
+export function delevel(statsblock: string, tier: number, fraction?: number, penaltiesGrow = false): Delevel {
+  const { lines, full, kept, reads, states, amp, acc } = prepare(statsblock, tier, fraction, penaltiesGrow)
   const out = { inexact: [] as string[], notes: [] as string[], penaltiesGrow }
   const back = kept.map((l) => lineBack(l, states, full, out))
   const block = back
@@ -274,4 +280,29 @@ export function tierBarFraction(lines: readonly string[], tier: number): { fract
   const [n, x, y] = [Number(m[1]), Number(m[2]), Number(m[3])]
   if (n === tier && y === 2 ** tier && x < y) return { fraction: x }
   return { note: `The Tier bar read "${m[0]}", which does not fit +${String(tier)} (Tier ${String(tier)} counts to ${String(2 ** tier)}): every merge progress was tried.` }
+}
+
+/** One number of a window with a rule: its key, and a +0 value as the block writes it. */
+export interface BaseKey {
+  key: string
+  show: (n: number) => string
+}
+
+/** A window taken back state by state: for each merge state it can be in, every number's +0 values. */
+export interface StateBases {
+  keys: BaseKey[]
+  /** One entry per state left: the +0 values (low to high) that give each key's number in that state. */
+  states: Map<string, number[]>[]
+}
+
+/**
+ * Every number of a `+N` window with a rule, and the +0 values that give it in each state the window can be
+ * in: windows of other tiers are checked against each other state by state (itemTiers.ts), since one state
+ * explains every number of its window at once.
+ */
+export function stateBases(statsblock: string, tier: number, fraction?: number, penaltiesGrow = false): StateBases {
+  const { reads, states } = prepare(statsblock, tier, fraction, penaltiesGrow)
+  const keys = new Map<string, BaseKey>()
+  for (const r of reads) keys.set(r.key.trim(), { key: r.key.trim(), show: (n) => shown(n, r) })
+  return { keys: [...keys.values()], states: states.map((s) => new Map(reads.map((r) => [r.key.trim(), basesAt(r.rule, Number(r.num), s, r.tenths)]))) }
 }

@@ -13,7 +13,7 @@ import { type JSX, type ReactNode, useCallback, useEffect, useState } from 'reac
 import { Box, Button, ButtonBase, Chip, Stack, TextField, Typography } from '@mui/material'
 import { formatCoin, type GapRow } from '@shared/gaps'
 import type { ItemShotReply } from '@shared/itemWindow'
-import { cleared, hasWindowPart, isItemShotRow, keptAfter, otherItemNote, PART_WORDS, shotKind, shotProblem, unplaced, type ShotKind } from '@shared/itemShotKeep'
+import { cleared, droppedTier, hasWindowPart, isItemShotRow, keptAfter, otherItemNote, PART_WORDS, shotKind, shotProblem, unplaced, type ShotKind } from '@shared/itemShotKeep'
 import { NO_VALUE, type ItemPageShot } from '@shared/wikiPage'
 import { partPicture } from '@shared/mobPicture'
 import { itemRowNamesNow, itemShotNow, keepPartPicture, setCapturedRead, setItemShot, useCapturedRead, useItemShots, type StoredShot } from './itemShotsStore'
@@ -50,6 +50,18 @@ const keep = (name: string, shot: ItemPageShot | null): void => setItemShot(name
  * Which parts are filled, beside the paste box so they are always in view (owner, 2026-10-21): the
  * item window and its Lore tab, each with its own clear while it has something to clear.
  */
+/** The windows kept for the item, one chip per tier, each removable (their +0 stats are worked together: itemTiers.ts). */
+function TierChips({ name, kept }: { name: string; kept: StoredShot }): JSX.Element | null {
+  if (!(kept.tiers ?? []).some((w) => w.tier > 0)) return null
+  return (
+    <>
+      {(kept.tiers ?? []).map((w) => (
+        <Chip key={w.tier} size="small" variant="outlined" color="success" label={`+${String(w.tier)} ✓`} onDelete={() => keep(name, droppedTier(kept, w.tier))} title={`Remove the +${String(w.tier)} window`} data-testid={`gaps-shot-tier-chip-${String(w.tier)}`} />
+      ))}
+    </>
+  )
+}
+
 function Parts({ name, kept }: { name: string; kept: StoredShot | undefined }): JSX.Element {
   const windowIn = hasWindowPart(kept)
   const loreIn = kept?.lore !== undefined
@@ -60,6 +72,7 @@ function Parts({ name, kept }: { name: string; kept: StoredShot | undefined }): 
       ) : (
         <Chip size="small" variant="outlined" label="Item window: not pasted" />
       )}
+      {windowIn && kept !== undefined && <TierChips name={name} kept={kept} />}
       {loreIn && kept !== undefined ? (
         <Chip size="small" color="success" label="Lore ✓" onDelete={() => keep(name, cleared(kept, 'lore'))} title="Clear lore data" data-testid="gaps-shot-clear-lore" />
       ) : (
@@ -179,7 +192,7 @@ function ItemShot({ row }: { row: GapRow }): JSX.Element {
   const apply = useCallback(
     (p: Pending) => {
       keep(row.name, keptAfter(itemShotNow(row.name), p.reply, p.kind))
-      void keepPartPicture(partPicture(p.kind), row.name, p.png).then((path) => path !== null && setPicture(path))
+      void keepPartPicture(partPicture(p.kind), row.name, p.png, p.reply.read.tier).then((path) => path !== null && setPicture(path))
     },
     [row.name]
   )

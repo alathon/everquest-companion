@@ -41,6 +41,8 @@ export interface ItemWindowRead {
   tier?: number
   /** `statsblock` taken back to +0 by the upgrade rule, when it inverts exactly (itemDelevel.ts). */
   baseStatsblock?: string
+  /** The merge progress the window's Tier bar showed (`16` of `Tier 5  16/32`), kept so windows of other tiers can be combined with it (itemTiers.ts). */
+  fraction?: number
   /**
    * A `+N` window read since the Kunark patch fixed upgraded stats showing one point low: the numbers whose
    * worked-back +0 value is one lower if the fixed window rounds otherwise than the app (itemDelevel.ts
@@ -618,7 +620,7 @@ function tierParts(tier: number | undefined, statsblock: string, raw: readonly s
   const oneLower = back.oneLower
   const fixed = oneLower.length > 0
   const notes = [head, ...(fixed ? [windowFixNote(oneLower)] : []), ...(bar.note === undefined ? [] : [bar.note]), ...back.notes]
-  return { tier, ...(back.block === undefined ? {} : { baseStatsblock: back.block }), ...(fixed ? { oneLower } : {}), checks: notes }
+  return { tier, ...(bar.fraction === undefined ? {} : { fraction: bar.fraction }), ...(back.block === undefined ? {} : { baseStatsblock: back.block }), ...(fixed ? { oneLower } : {}), checks: notes }
 }
 
 /** The flag line (the last line of flag words above Class, never the tab row), Class and Race, with their notes. */
