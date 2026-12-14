@@ -699,6 +699,12 @@ function sourceNeed(row: GapRow): string[] {
   return unsourced ? ['where it comes from (loot it, buy it, or a quest hands it over)'] : []
 }
 
+/**
+ * A +N window was pasted: the page wants the +0 item's stats. The Gaps card says so in its own +N line
+ * (ShotNotes.tsx), so the details pane leaves this one out of its "Still needed" line (owner, 2026-12-13).
+ */
+export const UPGRADED_STATS_NEED = 'stats at +0 (the window pasted is upgraded)'
+
 const NEEDED_OF: Partial<Record<GapDomain, (row: GapRow, seen: PageExtras) => string[]>> = {
   item: (row, seen) => {
     // A forage update, or a page that exists whose window the player captured (itemWindowDiff.ts): its sources are the page's already.
@@ -709,7 +715,7 @@ const NEEDED_OF: Partial<Record<GapDomain, (row: GapRow, seen: PageExtras) => st
     // The window showed a Lore tab: the page wants its text (owner, 2026-10-21: "item data and/or lore").
     const lore = shot?.loreTab === true && !shot.lore ? ['lore (paste the Lore tab below)'] : []
     const source = sourceNeed(row)
-    if ((shot?.tier ?? 0) > 0) return ['stats at +0 (the window pasted is upgraded)', ...lore, ...source, ...recipeNeed(row)]
+    if ((shot?.tier ?? 0) > 0) return [UPGRADED_STATS_NEED, ...lore, ...source, ...recipeNeed(row)]
     return [...(shot?.statsblock ? [] : ['stats (paste a screenshot of the item window below)']), ...lore, ...source, ...recipeNeed(row)]
   },
   spell: (row, seen) => (spellPageValues(seen.spellFacts?.[row.name], seen.spellShots?.[row.name]).description === undefined ? ['description (paste the spell display window below)'] : []),

@@ -17,7 +17,8 @@ import { cleared, hasWindowPart, isItemShotRow, keptAfter, otherItemNote, PART_W
 import { NO_VALUE, type ItemPageShot } from '@shared/wikiPage'
 import { partPicture } from '@shared/mobPicture'
 import { itemRowNamesNow, itemShotNow, keepPartPicture, setCapturedRead, setItemShot, useCapturedRead, useItemShots, type StoredShot } from './itemShotsStore'
-import { CheckChips, KeptPicture, Line, PasteZone, WrongItem } from './PasteZone'
+import { KeptPicture, Line, PasteZone, WrongItem } from './PasteZone'
+import ShotNotes from './ShotNotes'
 import { useKeptPictureRead } from './keptPictureRead'
 import SpellShot from './SpellShot'
 import MobPicture from './MobPicture'
@@ -103,46 +104,13 @@ function KeptFacts({ kept }: { kept: StoredShot }): JSX.Element {
   )
 }
 
-/**
- * The +0 button's words: worked back exactly, or how many numbers it leaves `?` for the player (owner,
- * 2026-10-25: the upgrade rules in reverse, shared/itemDelevel.ts).
- */
-function baseLabel(block: string): string {
-  const left = (block.match(/:\s*\?/g) ?? []).length
-  return left === 0 ? 'Use the +0 stats (worked back exactly)' : `Use the +0 stats (${String(left)} left as ? for you)`
-}
-
-/**
- * A +N window: the page keeps its skeleton until the player takes the box to +0 (owner, 2026-10-21,
- * D3): the upgrade rule's guess when it inverts exactly, or the box as the player corrected it.
- */
-function TierChoice({ name, kept }: { name: string; kept: StoredShot }): JSX.Element | null {
-  const { tier, baseStatsblock } = kept
-  if (tier === undefined || tier === 0) return null
-  const atBase = (statsblock: string | undefined): void => keep(name, { ...kept, statsblock, tier: undefined, baseStatsblock: undefined })
-  return (
-    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }} useFlexGap data-testid="gaps-shot-tier">
-      <Line warn>+{tier}: Copy wiki page leaves the stats out until they are the +0 item's.</Line>
-      {baseStatsblock !== undefined && (
-        <Button size="small" onClick={() => atBase(baseStatsblock)} data-testid="gaps-shot-estimate">
-          {baseLabel(baseStatsblock)}
-        </Button>
-      )}
-      <Button size="small" onClick={() => atBase(kept.statsblock)}>
-        The box is +0 now
-      </Button>
-    </Stack>
-  )
-}
-
-/** The kept reading: icon, Value, focus, lore, the editable statsblock. */
+/** The kept reading: icon, Value, focus, lore, the editable statsblock (a +N window's line and buttons are ShotNotes.tsx). */
 function KeptShot({ name, kept, reply, search }: { name: string; kept: StoredShot; reply: ItemShotReply | null; search: ReactNode }): JSX.Element {
   const unread = reply === null ? [] : unplaced(reply)
   return (
     <>
       <IconPicker key={reply?.ms ?? 0} name={name} kept={kept} matches={reply?.icons.map((h) => h.id) ?? []} search={search} />
       <KeptFacts kept={kept} />
-      <TierChoice name={name} kept={kept} />
       {kept.statsblock !== undefined && (
         <TextField
           label="statsblock (check it against the window; Copy wiki page uses this)"
@@ -301,7 +269,7 @@ function ItemShot({ row }: { row: GapRow }): JSX.Element {
       )}
       {kept !== undefined && <Parts name={row.name} kept={kept} />}
       <KeptPicture path={picture} />
-      <CheckChips checks={checks} />
+      <ShotNotes name={row.name} kept={kept} checks={checks} />
       {kept !== undefined && <KeptShot name={row.name} kept={kept} reply={ask === null ? shown : null} search={iconSearch} />}
     </Stack>
   )
