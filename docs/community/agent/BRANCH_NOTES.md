@@ -5003,6 +5003,39 @@ without a design question; the before/after pictures were taken with a throwaway
   `petclaim.rs` and your own cast-begin handling to `own_cast_begin`; `ally.rs` is near its ceiling (the new bind
   lives in `ally_summon.rs`, sharing `bind_summoned` with the summon guess).
 
+## Resist labels: count, likely, level unknown, hysteresis (2026-12-13, branch `resist-labels-abd-1213`; requirements/con-card-standing.md; plans/2026-12-13-review-queue.md section 2)
+
+- The owner took A, B and D of the review (not C, not E). All of it is TypeScript: the con card's chips are
+  still joined in main (`main/conCard.ts noteEngineConCard`), so the engine is untouched and needs no rebuild.
+- A, blindness: `resistModel.ts unobservableSpells` calls a spell blind only when it was resisted by
+  `BLIND_MIN_MOBS` (3) different mobs and seen landing nowhere. A new spell counts from its first resist.
+  The whole-ledger scope is unchanged (`ipc/resist.ts` passes every row).
+- A, level unknown: `ResistEstimate.levelUnknown {total, resisted}` counts rows that `rowTerm` refused for a
+  null mob or caster level (an immune level gap is NOT in it), informative spells only, never `pc` rows (their
+  rows are landings only). It reaches the wire as `ConCardChip.levelUnknown`; `notableChips` keeps such an axis
+  as `from: 'levelUnknown'` when nothing reached the fit (`nTotal` 0) and at least half were resisted (the
+  `resistRate` bar). `conCardTotalN` counts them as seen. The mob page draws `resist-level-unknown-<axis>`.
+- B: `PROVISIONAL_BELOW` (8, `resistTypes.ts`) and `provisional()` (`resistModel.ts`); copy in `resistRow.ts`
+  (`tagText`, `resistedText`, `LIKELY_WORD`, `LEVEL_UNKNOWN_TEXT`). The count is `empirical` (informative casts
+  that entered the fit; resist messages only, so a damage-only resistant mob reads `resistant · 0 of 12
+  resisted`, which is E's case and was declined). `LOW_SAMPLE_NOTE` is gone; `lowSamples()` stays as the model's
+  thin-cell line (tests pin it). The con card's detail line dropped `n=` (the count is on the label line).
+- D: `resistFormula.ts benchmarkGuidance(pPlain, pOver, wasResistant)`: `BECOMES_RESISTANT_BELOW` 0.5,
+  `STOPS_RESISTANT_ABOVE` 0.7 (strictly above). The overchannel line (`very resistant`) is still the single 60%.
+  The memory is `ProfileDeps.lastWord` (`mobKey|axis` -> was resistant), one session map in `ipc/resist.ts`
+  shared by the mob page and the con card; `profile.ts axisBenchmark` reads it for the word at the estimate
+  (not for the interval ends) and writes the word it gave, forced `very resistant` included. No deps memory (a
+  test, a script) = first sight = the 50% line. A new launch starts empty.
+- Measuring: the review's scripts (events.mts, sim.mts, sim2.mts, an2/an3) were still in its scratch folder;
+  re-run on log copies they reproduce its numbers exactly (k=1 6/6 found, 3/36 false). Two traps: the event
+  stream sees only damage lines as landings, so every slow and mez looks blind there (Lord of Loathing's first
+  five casts); and sim.mts takes mob levels from /con only (the app's catalog does not know Lord of Loathing,
+  so that is app-like for it). A replay through the real `mobResistProfile` + `notableChips` is the better
+  check of what the card shows. Numbers: the review queue, section 2.
+- Open: once a fit has any term the label switches from the level-unknown count to the fit's own count (Lord of
+  Loathing: `level unknown · 12 of 12 resisted` then `likely resistant · 1 of 1 resisted`). An immune level gap
+  (mob 21+ levels over the caster) is dropped with no label, as before.
+
 ## Open items with no feature area yet
 
 - The Recommended tab ignores layer-3 era derivations on purpose (`progressionPlan.ts`

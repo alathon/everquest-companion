@@ -72,6 +72,36 @@ There is no "N failed casts" threshold: a Bayesian fit runs from cast 1 (`resist
 
 Optional: a tighter prior (sigma 40) cuts false tags to about 2% but labels later.
 
+**Owner decision, 2026-12-13: A, B and D yes; C and E no.** Built on branch `resist-labels-abd-1213`
+(requirements/con-card-standing.md, 2026-12-13 row; BRANCH_NOTES "Resist labels: count, likely, level
+unknown, hysteresis"). Main process and renderer only; the engine is not touched.
+
+- A: a spell is held out as "landings not observable" only once 3 different mobs have resisted it with
+  no landing anywhere (`BLIND_MIN_MOBS`); before that its resists count. Casts with no mob or caster
+  level are counted (`ResistEstimate.levelUnknown`, never another player's) and, when nothing reached
+  the fit, shown as `level unknown · 19 of 19 resisted` (con card: when at least half were resisted).
+- B: every label carries its count, `5 of 6 resisted`; under 8 informative casts the word reads
+  `likely resistant` (`PROVISIONAL_BELOW`). This replaces the `low samples` caveat on both surfaces.
+- D: the plain line has hysteresis: a mob becomes resistant under 50% landing and stops only over 70%;
+  between, it keeps its last word. Main remembers each mob and axis's last word for the session
+  (`ipc/resist.ts lastWord`), shared by the mob page and the con card; a new launch starts fresh.
+
+Measured with the review's own replay scripts on a copy of the owner's log (archives + live log to
+2026-12-13 22:42), trunk against branch:
+
+| | Trunk | Branch |
+|---|---|---|
+| Lord of Loathing (levels from /con only): first label | cast 25 | cast 6, `level unknown · 1 of 1 resisted` (cast 2 when slows count as seen landing, as in the app); `level unknown · 12 of 12 resisted` by cast 16 |
+| Cleric of Innoruuk magic: on/off changes in its first 14 casts | 5 (`RRRRRR..RR..R.`) | 0 (stays `resistant`: it lands about 60%, inside the 50-70% band) |
+| Card on/off changes over the first 30 casts, 93 mobs | 46; 4 mobs change 3+ times | 25; none |
+| Found / false tags at cast 1, 2, 5, 8, 20 (11 resistant, 53 not) | 6, 6, 7, 7, 9 / 3, 5, 6, 4, 2 | 6, 6, 7, 7, 8 / 3, 5, 7, 6, 3 |
+| Median first label, mobs the trunk ends up flagging (levels from /con only; 63) | 12 casts | 5 casts |
+
+The false tags before 8 casts are the ones B marks `likely`. D costs a few more false tags late (a mob
+tagged early that settles between 50% and 70% keeps its word). Measured alternative, not built: no
+memory while the label is provisional (under 8 casts): false 4, 3, 2 at casts 2, 8, 12, 32 changes
+over 30 casts, Cleric changes once and settles `normal`.
+
 ## 3. Features from EQLogParser worth building (answer: which)
 
 Our damage line coverage is essentially complete for Legends. Proven parser bugs from the same

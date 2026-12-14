@@ -230,6 +230,12 @@ export interface ConCardChip {
   n: number
   /** Everything the fit saw, informative or not. Printed beside `n` when they differ. */
   nTotal: number
+  /**
+   * Casts seen with no level known for the mob or the caster, and how many were resisted
+   * (`ResistEstimate.levelUnknown`, option A of 2026-12-13). When nothing reached the fit the card
+   * prints `level unknown · 19 of 19 resisted` off this instead of dropping the axis.
+   */
+  levelUnknown: { total: number; resisted: number }
   /** The estimate and its interval, present exactly when `tag` is. Wide at a low `n`, which is the
    *  honest display of a thin cell rather than a reason to withhold it. */
   fit: { R: number; lo: number; hi: number } | null
@@ -343,6 +349,7 @@ function blankChip(axis: ResistAxis): ConCardChip {
     npcOnly: false,
     n: 0,
     nTotal: 0,
+    levelUnknown: { total: 0, resisted: 0 },
     fit: null
   }
 }
@@ -364,6 +371,7 @@ function chipFor(axis: ResistAxis, row: MobResistAxis | undefined): ConCardChip 
     // surfaces disagreeing about how much this app knows (JOS-385).
     n: row.nInformative,
     nTotal: row.n,
+    levelUnknown: est.levelUnknown,
     fit: row.tag === null ? null : { R: est.R, lo: est.lo, hi: est.hi }
   }
 }

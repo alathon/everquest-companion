@@ -47,7 +47,7 @@ const ALLOWED: Readonly<Record<string, { count: number; why: string }>> = {
   'src/renderer/src/features/spells/SpellTableNotice.tsx': { count: 1, why: 'path (monospace)' },
   'src/renderer/src/lib/ErrorBoundary.tsx': { count: 2, why: 'error stack' },
   'src/renderer/src/lib/WikiTextView.tsx': { count: 1, why: 'wiki text (URLs)' },
-  'src/renderer/src/overlay/ConCard.tsx': { count: 3, why: 'overlay (to review)' },
+  'src/renderer/src/overlay/ConCard.tsx': { count: 2, why: 'overlay (to review)' },
   'src/renderer/src/overlay/questOverlayRow.tsx': { count: 6, why: 'overlay (to review)' }
 }
 
