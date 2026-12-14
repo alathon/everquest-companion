@@ -333,6 +333,48 @@ where one exists.
     usually changes the picks and the arrangement then waits). Nothing exports the sheet's picks as text (the board
     text `bis2:` is lanes only), so no text follows it. Tests: `bisArrange.test.mts`; e2e `bisSwapSteps.mts` (from
     bis-sheet: the menu, a drag with its outlines, kept across Hit my targets and a relaunch, Reset arrangement).
+  - WORN-EFFECT STATS COUNT (owner, 2026-12-14: "yes" to the Character tab, Best in slot and the Plan counting
+    worn-effect stats, for gear and worn exaltations; branch `worn-effect-stats-1214`). The reader is
+    `shared/planner/wornEffect.ts` (`wornStats`, moved out of `pets/petExaltWorn.ts`, which re-exports it): the
+    spell's lines from the EFFECTIVE WIKI SPELL LIST (`loadSpellDb` + `dbRowFor`, the row the spell card and the Pets
+    tab read; `main/planner/spellLines.ts`). spells_us.txt is not a source (no effect columns are mapped). Read ONCE
+    at build onto `GearRow.worn` (`gearIndex.wornField`: `{ name, stats?, all?, same? }`); `stats` absent = the list
+    lacks the spell (6 rows on 2026-12-14: Corruption of Life, Virtuous/Two-Handed/Unrighteous Bash, Rage of Keras,
+    Scalp of the Ghoul Lord) and counts nothing, said as "effect not known". Census fields `wornStatRows` (25) and
+    `wornUnknownRows` (6). The owner's example, Golem Plating, is NOT on the wiki spell list yet: it counts once the
+    wiki has the spell page (the reading is by name).
+    - RULE 1, NOT TWICE: where the item's own block states a key at exactly the effect's value, the block is showing
+      the effect, so that key is left out (`wornBeyondOwn`, kept in `same`). Census: all five equal pairs are ATK or
+      haste (Ragebringer ATK 40 and haste 40%, Blade of Tactics ATK 30, Tolan's haste 40%); unequal ones add (Blade of
+      Tactics' DEX 15 own + 40 worn). A socketed effect counts WHOLE (`all`): the host's block does not show it.
+    - RULE 2: haste is the higher of the item's and the effect's (`statsWithWorn`), never added; the sheets' one-haste
+      rule does the rest. Worn stats are NOT scaled by the +N (a spell does not grow): `statsWithWorn` adds them after
+      `scaleGearRow`, and `gearOwnership.equippedHaste` takes the worn haste unscaled.
+    - RULE 3, ONCE: one effect family (name with its rank numeral cut) counts once, the highest rank then the bigger
+      effect (`wornRepeats`). BiS: `Scored.worn` (`bisCaps.wornPart`, the effect's own terms in the cell; linear, so
+      it is exactly its share) and `sumLoadout` takes a repeat's terms back out; `capsBind` is true on a repeat, so the
+      coordinate pass runs, and `choose` passes `uncapped` rules when the board has no cap so it runs there too. The
+      repeat's card is scored without it (`BisPick.wornElsewhere`, the card says "counted once"), and `addTotals`
+      leaves it out. Not deduped: the exact search's own pick (the pass fixes it), Hit my targets' `aimLoadout`. The
+      Plan: `PlanCorpora.ownedWorn` (`ownedWornOf` over the worn rows, `planOwned.ownedSide`); a candidate's worn
+      stats count nothing in a slot when an owned row outside it gives the family at its rank or better
+      (`wornHeldOutside`, `ownedHasteOutside`'s reading). The Plan's bars count each owned row's effect (no dedupe).
+    - WHERE: `deriveChips` reads `statsWithWorn` (so every tier score, the Gear tab's BEST, compare rows and totals);
+      `bisSheet` haste and attrs, `aimStats.aimValue`, `gearFilter.bestValue`'s old formula, the Plan's
+      `scoresOf` and the bars. The Gear table's stat COLUMNS stay the item's own (and EFF HP/EFF DMG).
+    - SOCKETS: `InventoryHost.wornSocket` (`inventorySlots.wornSocketOf`, the dump's `-Slot9`): `wornCell` applies it
+      (`withWornSocket`), so the worn compare reads a socketed exaltation's effect, none for `Empty` (the own effect
+      sits in that socket as its gem from +3, MEASURED.md), the own effect when no row. Character tab:
+      `main/planner/wornSheet.sheetWornEffect` per worn cell, `sumGear` folds the counted ones in once (`foldWorn`;
+      Ammo none) and lists them in `GearTotals.worn` (the panel's "Worn: ..." lines). NOT read: a held copy's socket on
+      BiS candidates (owned mode scores the item's own effect), the Plan's owned rows.
+    - LEVEL: a ramp reads at the effect's stated level (Swamp Leather Leggings L18: Endure Poison 20), else its LOW
+      end (Sleeves: 16): no source states a worn effect's level. Pets still read at the pet's level.
+    - SHOWN: the BiS card (`bis-worn-effect`), the BiS hover's notes (`wornEffectNote`), the Gear hover
+      (`gear-compare-worn-effect`): `wornLine` = "Worn: Seething Fury +9 AC; +40% haste, +40 ATK already in the
+      item's stats". Not a chip and no compare row of its own: the stats merge into their rows. Non-stat effects (procs,
+      focus, click, sight, breath, bash) count nothing. Release notes: from the next build drop "worn effects" from the
+      known issue "Best in slot does not weigh worn effects, procs or focus effects yet". Tests: `wornEffectStats.test.mts`.
   - The sheet's pieces (card, item line and buttons, tags, next-best rows, compare table, era chip) are
     `gear/BisParts.tsx` and `useBisWishes.ts`, shared with the Pet Den's sheet (2026-12-12): change them there.
   - Next best rows (owner, 2026-12-12, 0.1.73 broke names letter by letter in a narrow card: "NEVER happens again!"):
@@ -9681,7 +9723,8 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
     tests" (the `EXALT_TESTS` card left the screen 2026-12-05).
   - A Worn Exaltation gives its donor's worn EFFECT (a spell), never the donor's stats: Razing Sword
     of Skarlon's is Serpent Sight. `petExaltWorn.ts` reads the spell's lines (`spellStatGrants`, the
-    pool reader's `per tick` regen, and `Increase HP regen by N` / `MP regen`, which neither reads)
+    pool reader's `per tick` regen, and `Increase HP regen by N` / `MP regen`, which neither reads;
+    since 2026-12-14 the reader is `planner/wornEffect.wornStats`, shared with the gear sheets)
     and weighs them as a stats-only item added to the pet's set (`setValue`), so worn haste is worth
     nothing beside a hastier belt and resists a gem costs lower Tank. Ramps read at the pet's level.
     The renderer looks each worn effect up once per session (`window.eq.lookupSpell`); a spell the
