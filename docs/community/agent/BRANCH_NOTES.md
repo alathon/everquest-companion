@@ -5443,9 +5443,37 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
   owner's log; the audit holds the expected tables and the sizes of the definition differences.
 - **Both** keeps the own-clock rate as `SourceView.activeDps` (renderer-only, never on the wire;
   not the segment's busy-time `SegmentView.activeDps`, which shares the field name);
-  every combined row sums it with `activeSum`. `lib/formatRate.formatMeterRate` prints a row's rate
-  for any mode (`200 dps · 258 active` in Both); every source and pet row renderer uses it (EntityRow,
-  PetBar, PetGroupRows, petGroupBars, meterBars). A skill lane prints one `formatRate` (next bullet).
+  every combined row sums it with `activeSum`.
+- **Both on screen is columns, not words** (owner, 2026-12-13, on the overlay: "BOTH IS UGLY AND
+  DUPLICATED? seems it has the same info twice"; the two figures are equal for any row that fought
+  the whole fight). In Both a row's right end is three right-aligned columns, FIGHT · ACTIVE · TOTAL,
+  numbers only, under ONE header line above the rows (`FIGHT ACTIVE TOTAL`, the crumb's small-caps
+  caption look). The rule is pure, in `lib/formatRate`: `bothRates(fight, active)` (`same` when the
+  two round to the same text), `bothCells(fight, active, total)` (a null is a blank cell that keeps its
+  column), `rowBothCells(row)` (null outside Both), `BOTH_HEADS`, `BOTH_COL_CH` (minimum widths in
+  `ch` of the row's own font: rates 4.5, total 5.5), `BOTH_SAME_OPACITY` (0.45, the dimmed active
+  figure, kept in place so the columns stay aligned). Drawn by `overlay/meterBothCols.tsx` (MUI-free)
+  and `features/combat/BothCols.tsx` (MUI), which keep in step. The header's cells sit at the row's
+  font size with the small words inside, so `ch` resolves the same over the header and the numbers.
+  - Overlay: source rows, pet lines and lanes (meterBars), pair lines and total boxes (petGroupBars).
+    Combat tab: EntityRow, PetBar, SkillBar lanes in a drill, PetGroupRows; the header is in
+    `MeterRows` (`panelBoth(panel)`: the rows carry `activeDps`), never in the compact card.
+  - A lane prints its fight figure in FIGHT and leaves ACTIVE blank (no clock of its own).
+  - A pair's total box prints its two rates in the FIGHT and ACTIVE columns over its total in the
+    TOTAL column, so every box lines up under the header, which sits in the box column of the grid.
+  - The Combat tab's level-1 order in Fight/Active is `total · rate · crit`; in Both it is the same
+    FIGHT ACTIVE TOTAL as everywhere, and the crit rate moves left of the columns (Bar's `adorn`) so
+    the columns end every row at one edge.
+  - The Overview card shows Fight in Both (`DpsCard.cardDpsMode`): a third-width card has no room for
+    two columns; its caption says `Rows: Fight DPS`, which is the hint.
+  - `formatMeterRate` (`200 dps · 258 active`) is left only for the paste's drill stats line; the paste
+    table keeps its own `DPS` / `Active DPS` columns. Pinned in `tests/meterDpsMode.test.mts` (the dim
+    rule, the cells, and that no row renderer calls `formatMeterRate`).
+  - Width: at the default 380 px overlay a Both row's figures take about 110 px (old Both's words about
+    150 px, Fight's `747 dps · 7.5k` about 80 px), so names get more room than in old Both. At the
+    140 px minimum window nothing fits beside the figures: the name ellipsizes to nothing and the bar
+    clips the TOTAL column at its right edge (old Both clipped more). Estimated from font metrics, not
+    measured in e2e.
 - A drill's lanes: Active keeps `laneDps` over `activeSec` (the busy seconds); Fight and Both put the
   fight rate on the skill row (`SkillRow.dps`, `petRows.laneRow`), which is what the lane's bar prints.
   A lane prints ONE figure in Both: it has no clock of its own, and its second figure would have been

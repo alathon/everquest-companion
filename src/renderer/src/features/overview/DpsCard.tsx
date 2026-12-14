@@ -143,6 +143,15 @@ function cardBody(v: ScopedView, combine: boolean, drill: Drill | null, look: Ro
   return { panel, view: { ...v, rows, total, dps, activeDps: panelTotals(panel, v.total, v.activeDps).dps } }
 }
 
+/**
+ * The mode the card shows: Both is Fight here. A third-width card has no room for Both's two figure
+ * columns (owner, 2026-12-13: Both was "ugly and duplicated"; the Combat tab and the overlay print
+ * them as columns), so its rows print the fight figure and its caption says `Rows: Fight DPS`.
+ */
+function cardDpsMode(mode: DpsMode): DpsMode {
+  return mode === 'both' ? 'fight' : mode
+}
+
 function OpenInCombat({ onOpenCombat }: { onOpenCombat: (f: CombatFocus) => void }): JSX.Element {
   return (
     <Button
@@ -253,7 +262,7 @@ export function DpsCard({ snap, onOpenCombat }: DpsCardProps): JSX.Element {
   // "<Owner>'s Pets" (combatPrefs.PETS_TOGETHER_KEY): the card follows it like the other meters.
   const pack = usePetPack(selfName)
   // Fight | Active | Both, the key every damage meter reads (combatPrefs.DPS_MODE_KEY).
-  const [dpsMode] = useDpsMode()
+  const dpsMode = cardDpsMode(useDpsMode()[0])
   const body = seg ? cardBody(scopedView(seg, meterScope, roster, dpsMode), combinePetRow, drill, { selfLabel, pack }) : null
 
   return (
