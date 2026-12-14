@@ -40,6 +40,9 @@ export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
           },
           {
             "text": "A pet or player who dies mid-fight now drops in Fight DPS instead of freezing at their peak."
+          },
+          {
+            "text": "At the damage overlay's smallest size the Fight | Active | Both row steps aside, so the other buttons stay on the window."
           }
         ]
       },
@@ -115,7 +118,7 @@ export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
             "text": "The spell table reloads after a game patch without a restart."
           },
           {
-            "text": "Wiki data refreshed (174 pages), with the quest guides re-checked."
+            "text": "Wiki data refreshed twice (174 and 795 pages; most of the second were item class lists the wiki rewrote), with the quest guides re-checked."
           }
         ]
       },
