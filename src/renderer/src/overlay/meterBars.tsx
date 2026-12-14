@@ -397,7 +397,7 @@ function Level1Bars({
 }
 
 /** The crumb's `Rows: Fight DPS`, only while the window's Fight | Active | Both switch is not drawn
- *  (locked): unlocked, the lit button says it (meterDpsTools.tsx). */
+ *  (locked, or a window too short for the row): with it drawn, the lit button says it (meterDpsTools.tsx). */
 function crumbModeTag(show: boolean, dpsMode: DpsMode): string | null {
   return show ? DPS_ROWS_TAG[dpsMode] : null
 }
@@ -423,7 +423,8 @@ export function MeterBars({
   setDrill: ((d: Drill | null) => void) | null
   live: boolean
   /** caption the rows' DPS mode on the crumb: only while the window's Fight | Active | Both switch
-   *  (meterDpsTools.tsx) is not drawn, i.e. locked, so a pinned meter's screenshot still says. */
+   *  (meterDpsTools.tsx) is not drawn (locked, or no room for the row), so a pinned meter's
+   *  screenshot still says. */
   modeTag: boolean
 }): JSX.Element {
   // The SAME preference the Combat tab reads, out of the same localStorage key — one origin, one

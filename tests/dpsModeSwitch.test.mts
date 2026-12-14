@@ -10,7 +10,8 @@
 //     follow one another without a restart.
 //   * THE WIRING, from source: each place that chooses the mode writes through that hook and the
 //     shared words; the overlay draws its switch only while unlocked (the Quests overlay's rule) and
-//     names the mode on the crumb only while locked; the Combat tab's switch is on damage only.
+//     the window has room for it, and names the mode on the crumb whenever the switch is not
+//     drawn; the Combat tab's switch is on damage only.
 //
 // It installs `window` and `localStorage` on globalThis, so the unit runner runs it alone.
 
@@ -83,10 +84,13 @@ test('WIRING: every place that picks the mode writes through useDpsMode with the
   assert.match(read('overlay/QuestOverlay.tsx'), /from '\.\/OverlaySegments'/)
 })
 
-test('WIRING: the overlay offers the switch only while it takes clicks, and names the mode when it cannot', () => {
+test('WIRING: the overlay offers the switch only while it takes clicks and has room, and names the mode when it cannot', () => {
   const meter = read('overlay/OverlayMeter.tsx')
-  assert.match(meter, /\{!locked && <MeterDpsTools noDrag=\{noDrag\} \/>\}/)
-  assert.match(meter, /modeTag=\{locked\}/)
+  // room: at the 140x90 floor the row would push A− / A+ off the window (overlayMinSizeSteps.mts)
+  assert.match(meter, /const toolsRoom = useToolsRowRoom\(shell, !locked\)/)
+  assert.match(meter, /const dpsTools = !locked && toolsRoom/)
+  assert.match(meter, /\{dpsTools && <MeterDpsTools noDrag=\{noDrag\} \/>\}/)
+  assert.match(meter, /modeTag=\{!dpsTools\}/)
   const bars = read('overlay/meterBars.tsx')
   assert.match(bars, /return show \? DPS_ROWS_TAG\[dpsMode\] : null/)
   assert.match(bars, /const tag = crumbModeTag\(modeTag, dpsMode\)/)
