@@ -5637,6 +5637,14 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
   `SegmentGroup`, `Segment` with an accent; QuestOverlay draws its Next/Closest zone/Ready/Focus/Status/
   This zone with it). Drawn only while the overlay is UNLOCKED, as on the Quests overlay: a locked
   overlay is click-through below its title bar. A new overlay switch uses these, not a copy.
+- **…and only while the window has room for it** (2026-12-14, release gate for 0.1.75): at the
+  140x90 overlay floor (JOS-278, `overlayMinSizeSteps.mts` in `overlay-sync.e2e`) the damage meter's
+  row put the bg slider and A− / A+ 30 px off the window (measured: title bar 35, row 45 wrapped or
+  27 on one line, pane floor 12, footer 27, in an 88 px shell). `useToolsRowRoom` (OverlaySegments)
+  measures the shell's in-flow children, drops the row when they run over, remembers the height it
+  needed at that width, and brings it back at that height or any new width; the crumb names the mode
+  while the row is gone (`modeTag={!dpsTools}`). The Quests overlay's row is not wired to it (its
+  floor is not measured in e2e).
 - TRAP, Combat lens line width: it never wraps from md up and `combat-dashboard.e2e` checks no
   overflow at the 900 px minimum window (Stack ~626 px wide there). With the DPS switch the line was
   estimated at ~617 px worst case from measured label widths (2026-12-13, not yet measured in e2e).
