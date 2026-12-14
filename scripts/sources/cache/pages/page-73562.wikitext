@@ -77,6 +77,14 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
   ** Collect one [[Diamond]], one [[Jacinth]], and one [[Black Sapphire]] for the hilt combine.
   ** The three gems are tradeable and are often purchased rather than camped.
 
+
+* '''Cleric — [[Water Sprinkler of Nem Ankh]] | Orb of Frozen Water'''
+  ** Loot [[Lord Bergurgle's Crown]] from [[Lord Bergurgle]] in Lake Rathetear /way 2777, 159
+  ** Give Lord Bergurgle's Crown to [[Shmendrik Lavawalker]] in Lake Rathetear to spawn Natasha Whitewater nearby - receive [[Oil of Fennin Ro]] /way 3614, 0
+  ** Kill [[Shmendrik Lavawalker]]to spawn A Spirit of Flame
+
+
+
 {{End}}
 
 === [[Lavastorm Mountains]] ===
@@ -150,7 +158,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
   ** Loot [[Ocean of Tears Seavines]].
 
 * '''Rogue — [[Ragebringer]] | Cazic Quill (optional)'''
-  ** Kill [[Oracle of K'Arnon]].
+  ** Kill [[Oracle of K`Arnon]].
   ** Loot [[Robe of the Oracle]].
   ** This robe is one of four components used to obtain [[Cazic Quill]] if it is not obtained from General V'ghera.
 
@@ -508,6 +516,12 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{CheckboxList}}
 
+* '''Cleric — [[Water Sprinkler of Nem Ankh]] | Do TD fist need v2 Ornate Sea Shell '''
+  ** Give Ornate Sea Shell(v2) to Naxot Deepwater in Burning Woods
+  ** Complete the triggered [[Ixiblat Fer]] encounter.
+  ** Kill Ixiblat Fer. /way -2050, +1250
+  ** Loot [[Sceptre of Ixiblat Fer]].
+
 * '''Bard — [[Singing Short Sword]] | Maestro's Symphony Page 25'''
   ** Kill [[Nezekezena]] or [[Phurzikon]].
   ** Loot [[Red Wurm Gut]].
@@ -518,10 +532,7 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
   ** Kill [[Slixin Klex]].
   ** Loot [[Dirt of Underfoot]].
 
-* '''Cleric — [[Water Sprinkler of Nem Ankh]]'''
-  ** Complete the triggered [[Ixiblat Fer]] encounter.
-  ** Kill Ixiblat Fer.
-  ** Loot [[Sceptre of Ixiblat Fer]].
+
 
 {{End}}
 
@@ -721,6 +732,10 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 * '''Monk — [[Celestial Fists]] | First Book'''
   ** Kill any named mob in [[Skyfire Mountains]].
   ** Loot the [[Immortals]] book.
+
+* '''Cleric — [[Water Sprinkler of Nem Ankh]] | Orb of Vapor'''
+  ** Kill Mobs in Skyfire Mountains to get 4 x Pearlescent Fragments 
+
 
 {{End}}
 
@@ -962,6 +977,8 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 * '''Necromancer — [[Scythe of the Shadowed Soul]]'''
   ** Kill [[Keeper of Souls]].
   ** Loot [[Black Silk Cape]]. Collect Wind Rune Neza Turn in to Drakis Bloodcaster.
+
+  **handing 10g to the Thunder Spirit Princess on Island 1 to spam Gkzzallk On Island 3
 
 * '''Ranger — [[Swiftwind]] / [[Earthcaller]]'''
   ** Kill [[essence tamers]].

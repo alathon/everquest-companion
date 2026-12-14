@@ -18,13 +18,13 @@
 | [[Karnor's Castle]], [[Tomar's Terrorfields]], [[Old Sebilis]], [[Trakanon's Teeth]]
 |-
 ! ''' Related NPCs: '''
-| [[Trakanon]], [[Drusella Sathir]]
+| [[froglok forager]], [[froglok hunter]], [[Trakanon]], [[Drusella Sathir]], [[Packleader Tomar]]
 |}
 
 == Rewards ==
 
 <ul><li>  {{:Trakanon Idol}}
-</li><li> {{:Key of Veeshan}}
+</li><li> {{:Defiled Key to the Peak}}
 </li></ul>
 
 == Description ==
@@ -35,8 +35,8 @@ These are the quests to get the keys to enter [[Old Sebilis]] and [[Veeshan's Pe
 
 '''For the [[Trakanon Idol]] (key to [[Old Sebilis]]):'''
 
-* The [[Medallion of the Kunzar]] drops from the [[froglok forager]] in Trakanon's Teeth.
-* The [[Medallion of the Nathsar]] drops from the [[froglok hunter]] in Trakanon's Teeth.
+* The [[Medallion of the Kunzar]] drops from the [[froglok forager]] in [[Trakanon's Teeth]].
+* The [[Medallion of the Nathsar]] drops from the [[froglok hunter]] in [[Trakanon's Teeth]].
 
 There is usually multiple of each spawned and running around the zone.
 

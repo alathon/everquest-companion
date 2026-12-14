@@ -56,6 +56,8 @@ __NOTOC__
 
 == Short Faction Walkthrough ==
 
+'''Faction grinding may no longer be possible. Following all the quests steps gives max ally faction then receiving the Spear gives a -2000 faction penalty.'''
+
 You can fast track the faction grind by using a gate + resurrection trick near any of the mobs that spawn the lesser spirit for the gem turn in. The method requires three players, the shaman, a cleric, and someone random to hail lock Bondl. Here is how I did it:
 
 Have anyone hail lock [[Bondl Felligan]] in the Jade Tiger Den in [[North Freeport]]. He may spawn in the sewers, or he may spawn at +30, +480 and path to the inn. The person hail locking can keep him there forever. 
@@ -78,7 +80,7 @@ You can skip the majority of the entire epic quest with your faction maxed. At t
 * Ogre Rallos Zek Shaman went from indifferent to max faction by doing the Tiny Gem turn in 13 times, 1 turn in of Woe/Envy/Marr, 1 turn in of 6 CoM letters, 1 turn in of 3 CoM books, 1 turn in of Dire Pelt.
 * Iksar Shaman lvl 14 - 2x turn-ins of Envy, Woe, and Marr's Promise got me to amiable. I then went to turn in the resulting gem from the Wandering Spirit and was also able to complete the Black Fur Boots portion directly afterward (still amiable).
 * Repeating Part 2 - The Drunken Shaman took approximately 76 turn ins of the 'Tiny Gem' to Bondl Felligan to go from start to max faction with Truespirit.
-* For a Rallos Zek Ogre, it only took me 20 hand ins to Bondl Felligan to get to max ally. 
+* For a Rallos Zek Ogre, it only took me 20 hand ins to Bondl Felligan to get to max ally.
 
 == Long Walkthrough with Dialogue ==
 
@@ -848,7 +850,7 @@ Your faction standing with [[True Spirit]] got better.
 </div>
 {{YouGainExperience}}
 
-Proceed to the Plane of Fear with a raid force and slay either Dread, Fright, or Terror (the three personal guards of Cazic Thule). After you kill one of them, an "Iksar Broodling" will spawn by the corpse. She is only level one and is not KoS. Kill her an loot the tear. If your guild is not powerful enough to raid the Plane of Fear, try to tag along with another raid. Ask beforehand if anybody will be needing the tear; if nobody does you are in luck.
+Enter a Plane of Fear raid instance and slay either Dread, Fright, or Terror (the three personal guards of Cazic Thule). After you kill one of them, an "Iksar Broodling" will spawn by the corpse. She is only level one and is not KoS. Kill her an loot the tear.
 
 Return to City of Mist and give the Tear to Lord Rak'Ashiir <b>(YOU NEED ALLY FACTION FOR THIS TURN IN -- JUST NOT MAXED ALLY)</b> Rak'Ashiir can be found at the end of any Black Reaver "cycle", as explained above with Neh'Ashiir. This means he can be found at any place where Black Reavers spawn. When people are killing Reavers, they often leave without killing Rak'Ashiir (as they have no reason to and he is rather nasty). Check around with a tracker and you might find him without having to kill Reavers. Lord Rak'Ashiir is non-KoS, but will attack you immediately after you give him the Child's Tear.
 

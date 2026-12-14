@@ -1,6 +1,6 @@
 {
 "note": "Vendor rows (|soldby) and ground-spawn sentences of the item pages, extracted from the item cache by scripts/build-quest-pack.mts. soldBy rows are [vendor, zone, area, y, x, z]. Do not edit: re-run the script where the item cache exists.",
-"pages": 11892,
+"pages": 11908,
 "soldBy": {
 "A Bowyers Guide": [["Klok Gogon","East Cabilis","",143,-204],["Fugla","The Feerrott","",975,1267],["Jessica Winter","Firiona Vie","",-3426,3310],["Winsa Tanner","East Freeport","",38,-539],["Timor Strongbranch","North Freeport","",-104,-57],["Merchant Sylnis","Greater Faydark","",-409,-519],["Sojan the Sleepless","Iceclad Ocean","",4539,1269],["Dianax C`Luzz","Neriak Commons","",-147,-1064],["Klok Nylsi","New Sebilis Expedition","",238,-131],["Tonsia","Surefall Glade","",125,-111],["Gerb Jinklebelly","Rivervale","",-211,-77],["Argash","Thurgadin","",-203,-298]],
 "A Mancatcher Crown": [["Weaponsmith Grugl","East Cabilis","",-432,-33]],
@@ -1342,6 +1342,7 @@
 "Raw Short Sword 3": {"text":"Ground spawn in East Commonlands in tent at (1025, 2619)","links":["East Commonlands"],"loc":{"y":1025,"x":2619}},
 "Reddish Crystal": {"text":"Ground Spawn in Splitpaw Lair? (+690, -17)","links":["Splitpaw Lair"],"loc":{"y":690,"x":-17}},
 "Rile's Shattered Blade": {"text":"Ground spawn in Karnor's Castle.","links":["Karnor's Castle"]},
+"Ring of the Construct": {"text":"Ground spawn at a cursed hand's spawn point. in Karnor's Castle","links":["a cursed hand","Karnor's Castle"]},
 "Rune of Yirno": {"text":"Ground spawn in Castle Mistmoore graveyard at (15, 413).","links":["Castle Mistmoore"],"loc":{"y":15,"x":413}},
 "Russet Oxide": {"text":"In addition to drops, this is also a ground spawn on and around giant rusty gears in Steamfont Mountains.","links":["Steamfont Mountains"]},
 "Sack of Hay": {"text":"In addition to being a drop from NPCs in the area, the sacks can be found as ground spawns in the Miller's field: (-2306,-5770 / -2306,-4223 / -3280, -5470 / -…","loc":{"y":-2306,"x":-577}},

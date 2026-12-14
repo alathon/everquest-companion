@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-13T11:27:35.086Z",
+ "updatedAt": "2026-12-14T10:02:01.500Z",
  "redirects": [
   {
    "from": "1 Hand Blunt",
@@ -16184,6 +16184,10 @@
   {
    "from": "The Ruins of Old Paineel",
    "to": "The Hole"
+  },
+  {
+   "from": "The Ruins of Sebilis",
+   "to": "Old Sebilis"
   },
   {
    "from": "The scent of marr",

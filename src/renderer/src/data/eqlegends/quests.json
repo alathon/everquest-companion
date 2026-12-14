@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-13T11:27:35.076Z",
+  "scrapedAt": "2026-12-14T10:02:01.492Z",
   "source": "eqlwiki.com — Category:Quests + quest subcategories + recentchanges delta (scripts/scrape-delta.mts)",
   "quests": [
     {
@@ -2337,6 +2337,32 @@
           "up": true
         }
       ]
+    },
+    {
+      "name": "Berserker Epic Quest",
+      "page": "Berserker Epic Quest",
+      "eraTag": "Epics",
+      "startZone": "Lake of Ill Omen",
+      "giver": "Keras McArik",
+      "classes": [
+        "Berserker"
+      ],
+      "relatedZones": [
+        "Dagnor's Cauldron"
+      ],
+      "relatedNpcs": [
+        "Berserker's Image"
+      ],
+      "rewards": [
+        {
+          "name": "Kerasian Axe of Ire"
+        }
+      ],
+      "requiredItems": [
+        "Gate Potion"
+      ],
+      "expReward": true,
+      "coin": "1000 platinum"
     },
     {
       "name": "Bertoxxulous Symbol Quests",
@@ -8892,7 +8918,6 @@
       ],
       "requiredItems": [
         "Jade Reaver",
-        "Pulsing Green Stone",
         "Shiny Tin Bowl",
         "Worn note",
         "Faelin`s Ring",
@@ -8919,6 +8944,7 @@
         "Enchanted Clay",
         "Softly Glowing Stone",
         "Summoned: Firefly Globe",
+        "Pulsing Green Stone",
         "Warmly Glowing Stone",
         "Chunk of Tundra",
         "Clean Lakewater",
@@ -30749,15 +30775,18 @@
         "Trakanon's Teeth"
       ],
       "relatedNpcs": [
+        "froglok forager",
+        "froglok hunter",
         "Trakanon",
-        "Drusella Sathir"
+        "Drusella Sathir",
+        "Packleader Tomar"
       ],
       "rewards": [
         {
           "name": "Trakanon Idol"
         },
         {
-          "name": "Key of Veeshan"
+          "name": "Defiled Key to the Peak"
         }
       ],
       "requiredItems": [
@@ -33485,11 +33514,21 @@
         "ALL"
       ],
       "relatedZones": [
-        "Burning Woods"
+        "Burning Woods",
+        "Temple of Droga",
+        "Kaesora",
+        "Lake of Ill Omen",
+        "Karnor's Castle",
+        "The Ruins of Sebilis"
       ],
       "relatedNpcs": [
         "a forbidden scribe",
-        "Atheling Plague"
+        "Atheling Plague",
+        "Soothsayer Dregzak",
+        "Xalgoz",
+        "Chancellor of Di`Zok",
+        "Caller of Sathir",
+        "Emperor Chottal"
       ]
     },
     {

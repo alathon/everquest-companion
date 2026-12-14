@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-13T11:27:35.076Z",
+  "scrapedAt": "2026-12-14T10:02:01.492Z",
   "source": "eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template + recentchanges delta (scripts/scrape-delta.mts)",
   "mobs": [
     {
@@ -1125,7 +1125,6 @@
         "Druid Epic Quest",
         "Ranger Epic Quest"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -8012,7 +8011,6 @@
         "-"
       ],
       "image": "npc_a_construct.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -8057,6 +8055,25 @@
       "image": "npc_a_contemplative_thifling.png",
       "noImage": true,
       "class": "Druid"
+    },
+    {
+      "page": "A corrupt spiritualist",
+      "eraTag": "Kunark",
+      "name": "a corrupt spiritualist",
+      "level": "36-40",
+      "zones": [
+        "Kaesora",
+        "City of Mist"
+      ],
+      "drops": [
+        "Hidden Plans"
+      ],
+      "outOfEra": true,
+      "image": "npc_a_corrupt_spiritualist.png",
+      "relatedQuests": [
+        "Claw of the Spiritual Elder Quest#Tier 5 - Claw of the Mature Patriarch"
+      ],
+      "class": "Warrior"
     },
     {
       "page": "A corrupted faun",
@@ -9729,7 +9746,6 @@
         "-"
       ],
       "image": "npc_a_cursed_hand.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -11668,7 +11684,6 @@
         "10"
       ],
       "image": "npc_a_di`zok_librarian.png",
-      "noImage": true,
       "class": "Wizard"
     },
     {
@@ -13536,6 +13551,7 @@
         {
           "ns": 105,
           "ew": -590,
+          "z": 19,
           "pct": 100
         }
       ],
@@ -13550,7 +13566,6 @@
       "relatedQuests": [
         "The Lost Circle"
       ],
-      "noImage": true,
       "class": "Monk"
     },
     {
@@ -13802,7 +13817,8 @@
         "-3",
         "5"
       ],
-      "image": "npc_a_drolvarg_soldier.png"
+      "image": "npc_a_drolvarg_soldier.png",
+      "class": "Warrior"
     },
     {
       "page": "A Drolvarg warlord",
@@ -14254,6 +14270,10 @@
       "level": "3 - 5",
       "zones": [
         "Crushbone"
+      ],
+      "drops": [
+        "Dwarven Blood",
+        "Dwarf Meat"
       ],
       "loc": [
         {
@@ -15558,6 +15578,23 @@
       ],
       "image": "a_feral_leopard.png",
       "class": "Warrior"
+    },
+    {
+      "page": "A feral racnar",
+      "eraTag": "Kunark",
+      "name": "a feral racnar",
+      "level": "61",
+      "zones": [
+        "Veeshan's Peak"
+      ],
+      "loc": [
+        {
+          "ns": 1696,
+          "ew": 537
+        }
+      ],
+      "outOfEra": true,
+      "image": "npc_a_feral_racnar.png"
     },
     {
       "page": "A ferocious cave kodiak",
@@ -34923,6 +34960,10 @@
         "-1"
       ],
       "image": "npc_akerranpuma.png",
+      "commonDrops": [
+        "Ruined Cat Pelt",
+        "Medium Quality Cat Pelt"
+      ],
       "class": "Warrior"
     },
     {
@@ -39913,6 +39954,26 @@
         "Basilisk Tongues"
       ],
       "noImage": true,
+      "class": "Warrior"
+    },
+    {
+      "page": "A loyal follower",
+      "eraTag": "Kunark",
+      "name": "a loyal follower",
+      "level": "36-40",
+      "zones": [
+        "Dreadlands",
+        "Frontier Mountains",
+        "Burning Woods"
+      ],
+      "drops": [
+        "Symbol of Lativ"
+      ],
+      "outOfEra": true,
+      "image": "npc_a_loyal_follower.png",
+      "relatedQuests": [
+        "Claw of the Spiritual Elder Quest#Tier 5 - Claw of the Mature Patriarch"
+      ],
       "class": "Warrior"
     },
     {
@@ -48150,6 +48211,40 @@
       ],
       "noImage": true,
       "class": "Warrior"
+    },
+    {
+      "page": "A Royal Library Guard",
+      "eraTag": "Kunark",
+      "name": "a Royal Library Guard",
+      "level": "63-64",
+      "zones": [
+        "Chardok"
+      ],
+      "drops": [
+        "Crystallized Sulfur",
+        "Di`Zok Insignia"
+      ],
+      "loc": [
+        {
+          "ns": -820,
+          "ew": 1000
+        }
+      ],
+      "outOfEra": true,
+      "factions": [
+        "Brood of Di`Zok",
+        "Sarnak Collective",
+        "Goblins of Mountain Death"
+      ],
+      "factionAmounts": [
+        "-5",
+        "-5",
+        "5"
+      ],
+      "image": "npc_a_royal_library_guard.png",
+      "commonDrops": [
+        "Classic Raid Tier Treasures"
+      ]
     },
     {
       "page": "A rude individual",
@@ -56814,7 +56909,8 @@
       "loc": [
         {
           "ns": -1498,
-          "ew": -68
+          "ew": -68,
+          "z": -188
         },
         {
           "ns": -1380,
@@ -69507,7 +69603,8 @@
       ],
       "drops": [
         "Robe of the Kedge",
-        "Ruined Battleworn Morning Star"
+        "Ruined Battleworn Morning Star",
+        "Tier'Dal Chainmail Tunic"
       ],
       "loc": [
         {
@@ -69516,16 +69613,16 @@
           "pct": 100
         }
       ],
-      "otherNames": [
-        "Advisor C'Zatl"
-      ],
       "factions": [
         "Fallen of Bloody Kithicor"
       ],
       "factionAmounts": [
-        "-30"
+        "-25"
       ],
       "image": "npc_advisor_c`zatl_2.png",
+      "otherNames": [
+        "Advisor C'Zatl"
+      ],
       "noImage": true,
       "class": "Cleric"
     },
@@ -74777,6 +74874,9 @@
       "zones": [
         "Crushbone"
       ],
+      "drops": [
+        "High Elf Parts"
+      ],
       "loc": [
         {
           "ns": 84,
@@ -78093,7 +78193,8 @@
       "loc": [
         {
           "ns": -325,
-          "ew": -25
+          "ew": -25,
+          "z": -75
         }
       ],
       "outOfEra": true,
@@ -85247,7 +85348,8 @@
       "loc": [
         {
           "ns": 767,
-          "ew": 855
+          "ew": 855,
+          "z": -488
         }
       ],
       "outOfEra": true,
@@ -85346,7 +85448,8 @@
       "image": "npc_atheling_plague.png",
       "relatedQuests": [
         "Entalon's Quest",
-        "Shaman Skull Quests"
+        "Shaman Skull Quests",
+        "Summoner Arte Quest"
       ],
       "class": "Shaman"
     },
@@ -86420,7 +86523,6 @@
       "relatedQuests": [
         "Bard Epic Quest"
       ],
-      "noImage": true,
       "class": "Bard"
     },
     {
@@ -99026,7 +99128,9 @@
         "-20"
       ],
       "image": "npc_caller_of_sathir.png",
-      "noImage": true,
+      "relatedQuests": [
+        "Summoner Arte Quest"
+      ],
       "class": "Shaman"
     },
     {
@@ -100271,17 +100375,19 @@
       ],
       "outOfEra": true,
       "factions": [
-        "Venril Sathir"
+        "Venril Sathir",
+        "Pack of Tomar"
       ],
       "factionAmounts": [
-        "-150"
+        "-150",
+        "7"
       ],
       "image": "npc_captain_rottgrime.png",
       "relatedQuests": [
         "Magician Epic Quest",
         "Protect the Shipyard"
       ],
-      "noImage": true
+      "class": "Warrior"
     },
     {
       "page": "Captain Shralok",
@@ -102093,9 +102199,9 @@
       ],
       "image": "npc_chancellor_of_di`zok.png",
       "relatedQuests": [
-        "Key to Charasis Quest"
+        "Key to Charasis Quest",
+        "Summoner Arte Quest"
       ],
-      "noImage": true,
       "class": "Shaman"
     },
     {
@@ -108256,7 +108362,6 @@
       "commonDrops": [
         "Fire Emerald"
       ],
-      "noImage": true,
       "class": "Shadow Knight"
     },
     {
@@ -121104,7 +121209,8 @@
         "Runed Morning Star",
         "Necklace of Superiority",
         "Spirit Wracked Urn",
-        "Mirror of Self-loathing"
+        "Mirror of Self-loathing",
+        "Pulsing Green Stone"
       ],
       "loc": [
         {
@@ -121129,10 +121235,7 @@
         "Spirit Wracked Cord Quest"
       ],
       "noImage": true,
-      "class": "Necromancer",
-      "categoryZones": [
-        "Howling Stones (Charasis)"
-      ]
+      "class": "Necromancer"
     },
     {
       "page": "Druushk",
@@ -125279,7 +125382,6 @@
       "relatedQuests": [
         "Entalon's Quest"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -134531,15 +134633,16 @@
       "name": "Galdon Vok Nir",
       "level": "15",
       "zones": [
-        "The Overthere"
+        "Tomar's Terrorfields"
       ],
       "drops": [
         "Iksar Blood"
       ],
       "loc": [
         {
-          "ns": 3149,
-          "ew": 2039,
+          "ns": -1839,
+          "ew": 2361.27,
+          "z": -97.63,
           "pct": 100
         }
       ],
@@ -134555,7 +134658,10 @@
         "Shaman Skull Quests"
       ],
       "noImage": true,
-      "class": "Warrior"
+      "class": "Warrior",
+      "categoryZones": [
+        "The Overthere"
+      ]
     },
     {
       "page": "Galiel Spirithoof",
@@ -140443,7 +140549,7 @@
       "name": "Gorenaire",
       "level": "60",
       "zones": [
-        "Dreadlands"
+        "Skyfire Mountains"
       ],
       "drops": [
         "Dragon Hero Bracer",
@@ -140464,12 +140570,6 @@
         "Spell: Mala",
         "Spell: Manastorm",
         "Spell: Torpor"
-      ],
-      "loc": [
-        {
-          "ns": 484,
-          "ew": 3876
-        }
       ],
       "outOfEra": true,
       "factions": [
@@ -140493,6 +140593,9 @@
       "raidTarget": true,
       "class": "Cleric",
       "raidZones": [
+        "Skyfire Mountains"
+      ],
+      "categoryZones": [
         "Dreadlands"
       ]
     },
@@ -141608,8 +141711,7 @@
         "-30",
         "10"
       ],
-      "image": "GrandAdvisorClean.png",
-      "noImage": true,
+      "image": "npc_grand_advisor_zum`uul.png",
       "class": "Necromancer"
     },
     {
@@ -141772,6 +141874,7 @@
         "Chardok"
       ],
       "drops": [
+        "Spirit Wracked Cord",
         "Cloak of Imperception",
         "Preserved Chokidai Vocal Cords",
         "Tanned Iksar Hide Leggings",
@@ -161764,7 +161867,6 @@
         "Dragon Scales Quest",
         "Magician Epic Quest"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -162633,7 +162735,6 @@
       "commonDrops": [
         "Fine Steel Morning Star"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -164736,7 +164837,6 @@
       "relatedQuests": [
         "Shaman Epic Quest"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -165521,10 +165621,14 @@
         "Green Dragon Scales",
         "Robe of Burning Rage"
       ],
-      "outOfEra": true,
-      "otherNames": [
-        "Hosh"
+      "loc": [
+        {
+          "ns": 1432,
+          "ew": -196,
+          "z": 444
+        }
       ],
+      "outOfEra": true,
       "factions": [
         "Ring of Scale",
         "League of Antonican Bards",
@@ -165532,13 +165636,16 @@
         "Venril Sathir"
       ],
       "factionAmounts": [
-        "-300",
-        "100",
-        "100",
-        "100"
+        "-500",
+        "125",
+        "75",
+        "25"
       ],
       "image": "npc_hoshkar.png",
       "raidTarget": true,
+      "otherNames": [
+        "Hosh"
+      ],
       "noImage": true,
       "class": "Shaman",
       "raidZones": [
@@ -172651,8 +172758,9 @@
       ],
       "loc": [
         {
-          "ns": 705,
-          "ew": 215
+          "ns": 708.98,
+          "ew": 225.41,
+          "z": -62.64
         }
       ],
       "outOfEra": true,
@@ -174127,7 +174235,6 @@
       "relatedQuests": [
         "Magician Epic Quest"
       ],
-      "noImage": true,
       "class": "Magician"
     },
     {
@@ -178522,7 +178629,6 @@
       "relatedQuests": [
         "Bard Epic Quest"
       ],
-      "noImage": true,
       "class": "Bard"
     },
     {
@@ -181149,7 +181255,6 @@
         "Torch",
         "Tracker's Water Extractor"
       ],
-      "noImage": true,
       "class": "Merchant"
     },
     {
@@ -183050,7 +183155,6 @@
         "-30"
       ],
       "image": "npc_knight_of_sathir.png",
-      "noImage": true,
       "class": "Shadowknight"
     },
     {
@@ -194776,7 +194880,6 @@
       "otherNames": [
         "Loremaster Piza'Tak"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -197173,8 +197276,8 @@
       ],
       "loc": [
         {
-          "ns": 475,
-          "ew": -510
+          "ns": 365,
+          "ew": -204
         }
       ],
       "placeholders": [
@@ -197184,7 +197287,6 @@
       "relatedQuests": [
         "Rogue Epic Quest"
       ],
-      "noImage": true,
       "class": "Rogue"
     },
     {
@@ -197859,7 +197961,6 @@
         "Bag of the Tinkerers",
         "Traveler's Boots"
       ],
-      "noImage": true,
       "class": "Merchant"
     },
     {
@@ -198371,6 +198472,7 @@
       ],
       "image": "npc_marrowbane.png",
       "commonDrops": [
+        "Rusty Weapons",
         "Bronze Two Handed Sword",
         "Raw-Hide Skullcap",
         "Raw-hide Boots",
@@ -198598,7 +198700,6 @@
       "relatedQuests": [
         "Tishan's Kilt Quest"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -203306,7 +203407,8 @@
       ],
       "outOfEra": true,
       "image": "?",
-      "noImage": true
+      "noImage": true,
+      "class": "Warrior"
     },
     {
       "page": "Mika Fugas",
@@ -207327,7 +207429,6 @@
       "relatedQuests": [
         "Enchanter Epic Quest"
       ],
-      "noImage": true,
       "class": "Enchanter"
     },
     {
@@ -208248,7 +208349,6 @@
       "otherNames": [
         "Neh'Ashiir"
       ],
-      "noImage": true,
       "class": "Enchanter"
     },
     {
@@ -209024,10 +209124,10 @@
         "Venril Sathir"
       ],
       "factionAmounts": [
-        "-300",
-        "100",
-        "100",
-        "100"
+        "-500",
+        "125",
+        "75",
+        "25"
       ],
       "image": "npc_nexona.png",
       "raidTarget": true,
@@ -209070,6 +209170,7 @@
     },
     {
       "page": "Nezekezena",
+      "eraTag": "Kunark",
       "name": "Nezekezena",
       "level": "51",
       "zones": [
@@ -209082,10 +209183,11 @@
       ],
       "loc": [
         {
-          "ns": -1072,
-          "ew": -3772
+          "ns": -454,
+          "ew": -2554
         }
       ],
+      "outOfEra": true,
       "factions": [
         "Minions of Scale",
         "Ring of Scale"
@@ -209099,7 +209201,6 @@
         "Bard Epic Quest",
         "Magician Epic Quest"
       ],
-      "noImage": true,
       "class": "Wizard"
     },
     {
@@ -214870,7 +214971,6 @@
         "Cleric Epic Quest"
       ],
       "raidTarget": true,
-      "noImage": true,
       "class": "Cleric",
       "raidZones": [
         "Chardok"
@@ -215091,6 +215191,30 @@
         }
       ],
       "image": "npc_overseer_rael.png",
+      "class": "Warrior"
+    },
+    {
+      "page": "Packleader Tomar",
+      "eraTag": "Kunark",
+      "name": "Packleader Tomar",
+      "level": "50",
+      "zones": [
+        "Tomar's Terrorfields"
+      ],
+      "loc": [
+        {
+          "ns": -4138,
+          "ew": 2932,
+          "z": -51
+        }
+      ],
+      "outOfEra": true,
+      "image": "npc_Packleader_Tomar.png",
+      "relatedQuests": [
+        "Crusader's Tests",
+        "Spirit Wracked Cord Quest",
+        "Sebilis and Veeshan's Peak Key Quest"
+      ],
       "class": "Warrior"
     },
     {
@@ -216901,14 +217025,11 @@
       ],
       "loc": [
         {
-          "ns": -1156,
-          "ew": -1314
+          "ns": 1207,
+          "ew": 1236
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "PD"
-      ],
       "factions": [
         "Ring of Scale",
         "League of Antonican Bards",
@@ -216916,13 +217037,16 @@
         "Venril Sathir"
       ],
       "factionAmounts": [
-        "-300",
-        "100",
-        "100",
-        "100"
+        "-500",
+        "125",
+        "75",
+        "25"
       ],
       "image": "npc_phara_dar.png",
       "raidTarget": true,
+      "otherNames": [
+        "PD"
+      ],
       "noImage": true,
       "class": "Cleric",
       "raidZones": [
@@ -217293,8 +217417,7 @@
       "drops": [
         "Wurm Scale Coat",
         "Wurm Meat",
-        "Burning Embers",
-        "Red Wurm Gut"
+        "Burning Embers"
       ],
       "loc": [
         {
@@ -217315,7 +217438,6 @@
         "Bard Epic Quest",
         "Magician Epic Quest"
       ],
-      "noImage": true,
       "class": "Wizard"
     },
     {
@@ -223795,6 +223917,30 @@
       "class": "Warrior"
     },
     {
+      "page": "Ravenous War Bone Skeleton",
+      "eraTag": "Kunark",
+      "name": "Ravenous War Bone Skeleton",
+      "level": "49",
+      "zones": [
+        "City of Mist"
+      ],
+      "drops": [
+        "Ornate Rune Blade",
+        "Broken Seal"
+      ],
+      "loc": [
+        {
+          "ns": -97.37,
+          "ew": 414.63,
+          "z": 3.81
+        }
+      ],
+      "outOfEra": true,
+      "image": "?",
+      "noImage": true,
+      "class": "Warrior"
+    },
+    {
       "page": "Raz The Rat Misk",
       "name": "Raz The Rat Misk",
       "level": "5",
@@ -225850,7 +225996,6 @@
       "relatedQuests": [
         "Enchanter Epic Quest"
       ],
-      "noImage": true,
       "class": "GM Enchanter"
     },
     {
@@ -239079,7 +239224,7 @@
       "name": "Severilous",
       "level": "60",
       "zones": [
-        "Emerald Jungle"
+        "Skyfire Mountains"
       ],
       "drops": [
         "Dragon Hero Bracer",
@@ -239109,16 +239254,7 @@
         "Spell: Regrowth of the Grove",
         "Spell: Torpor"
       ],
-      "loc": [
-        {
-          "ns": 2500,
-          "ew": 3500
-        }
-      ],
       "outOfEra": true,
-      "otherNames": [
-        "Sev"
-      ],
       "factions": [
         "Ring of Scale",
         "League of Antonican Bards",
@@ -239137,8 +239273,14 @@
         "Warrior Epic Quest"
       ],
       "raidTarget": true,
+      "otherNames": [
+        "Sev"
+      ],
       "class": "Shaman",
       "raidZones": [
+        "Skyfire Mountains"
+      ],
+      "categoryZones": [
         "Emerald Jungle"
       ]
     },
@@ -243093,7 +243235,6 @@
         "-30"
       ],
       "image": "npc_skeletal_captain.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -243112,14 +243253,7 @@
         "Iksar Berserker Club"
       ],
       "outOfEra": true,
-      "factions": [
-        "Venril Sathir"
-      ],
-      "factionAmounts": [
-        "-30"
-      ],
       "image": "npc_skeletal_caretaker.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -243621,7 +243755,8 @@
         "Deepwater Boots",
         "Dwarven Sap",
         "Tranquil Staff",
-        "Greyish Bone Chips"
+        "Greyish Bone Chips",
+        "Ancient War Commendation"
       ],
       "loc": [
         {
@@ -243642,7 +243777,8 @@
       "image": "npc_skeletal_warlord.png",
       "relatedQuests": [
         "Cannibalize II (Good)",
-        "Cannibalize II (Evil)"
+        "Cannibalize II (Evil)",
+        "Beastlord Epic Quest"
       ],
       "noImage": true,
       "class": "Warrior"
@@ -244357,7 +244493,6 @@
         "Medallion of the Obulus Quest",
         "Sebilis and Veeshan's Peak Key Quest"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -246155,7 +246290,6 @@
         "10"
       ],
       "image": "npc_soothsayer_dregzak.png",
-      "noImage": true,
       "class": "Shaman"
     },
     {
@@ -247125,7 +247259,6 @@
       ],
       "outOfEra": true,
       "image": "npc_spectral_turnkey.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -251529,12 +251662,6 @@
         "Kavruul`s Mystic Pouch",
         "Treasure Hunter`s Satchel",
         "Torn, burnt book"
-      ],
-      "loc": [
-        {
-          "ns": 3287,
-          "ew": 1824
-        }
       ],
       "outOfEra": true,
       "factions": [
@@ -261285,7 +261412,7 @@
         "Old Sebilis"
       ],
       "drops": [
-        "Manna Robe",
+        "Mana Robe",
         "Poisoned Mantle",
         "Cloak of Piety",
         "Cobalt Breastplate",
@@ -261329,7 +261456,7 @@
         "-30",
         "10"
       ],
-      "image": "npc_trakanon.png",
+      "image": "npc_trakanon.jpg",
       "relatedQuests": [
         "Bard Epic Quest",
         "Rune of Scale Quest",
@@ -261339,6 +261466,7 @@
       "otherNames": [
         "Trak"
       ],
+      "noImage": true,
       "class": "Necromancer",
       "raidZones": [
         "Old Sebilis"
@@ -268426,6 +268554,29 @@
       "class": "Merchant"
     },
     {
+      "page": "Tzirathk",
+      "eraTag": "Kunark",
+      "name": "Tzirathk",
+      "level": "50",
+      "zones": [
+        "City of Mist"
+      ],
+      "drops": [
+        "Essence of Tzirathk"
+      ],
+      "loc": [
+        {
+          "ns": -0.51,
+          "ew": 390.26,
+          "z": 91.78
+        }
+      ],
+      "outOfEra": true,
+      "image": "npc_name.png",
+      "noImage": true,
+      "class": "Wizard"
+    },
+    {
       "page": "Ualkic Fe`Dhar",
       "eraTag": "Velious",
       "name": "Ualkic Fe`Dhar",
@@ -269318,7 +269469,8 @@
       "drops": [
         "Jarsath Scale Leggings",
         "Mrylokar's Boots",
-        "Baton of Faith"
+        "Baton of Faith",
+        "Thin Strands of Silver Silk"
       ],
       "loc": [
         {
@@ -269328,17 +269480,10 @@
         }
       ],
       "outOfEra": true,
+      "image": "npc_undead_jailer.png",
       "otherNames": [
         "Undead Jailor"
       ],
-      "factions": [
-        "Venril Sathir"
-      ],
-      "factionAmounts": [
-        "-30"
-      ],
-      "image": "npc_undead_jailer.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -271020,12 +271165,17 @@
       "zones": [
         "Butcherblock Mountains"
       ],
+      "loc": [
+        {
+          "ns": 1010,
+          "ew": 3010
+        }
+      ],
       "outOfEra": true,
       "image": "npc_vedico_windwhisper.png",
       "relatedQuests": [
         "Bard Epic Quest"
       ],
-      "noImage": true,
       "class": "Bard"
     },
     {
@@ -271885,7 +272035,7 @@
       "page": "Venril Sathir",
       "eraTag": "Kunark",
       "name": "Venril Sathir",
-      "level": "55",
+      "level": "65",
       "zones": [
         "Veeshan's Peak"
       ],
@@ -271911,9 +272061,9 @@
       ],
       "loc": [
         {
-          "ns": -91,
-          "ew": -778,
-          "pct": 100
+          "ns": 320,
+          "ew": -682,
+          "z": 470
         }
       ],
       "outOfEra": true,
@@ -271934,12 +272084,9 @@
       "otherNames": [
         "VS"
       ],
-      "class": "Warrior",
+      "class": "Warrior / Necromancer",
       "raidZones": [
         "Veeshan's Peak"
-      ],
-      "categoryZones": [
-        "Karnor's Castle"
       ]
     },
     {
@@ -271971,6 +272118,9 @@
         "-30"
       ],
       "image": "NPC_Sathir_Venril.jpg",
+      "notices": [
+        "delete"
+      ],
       "relatedQuests": [
         "Druid Epic Quest",
         "Ranger Epic Quest",
@@ -275584,7 +275734,8 @@
       "image": "npc_walnan.png",
       "relatedQuests": [
         "Magician Epic Quest"
-      ]
+      ],
+      "class": "Magician"
     },
     {
       "page": "Walnut",
@@ -281461,9 +281612,9 @@
       "image": "npc_xalgoz.png",
       "relatedQuests": [
         "Key to Charasis Quest",
-        "Cannibalize II (Good)"
+        "Cannibalize II (Good)",
+        "Summoner Arte Quest"
       ],
-      "noImage": true,
       "class": "Necromancer"
     },
     {
