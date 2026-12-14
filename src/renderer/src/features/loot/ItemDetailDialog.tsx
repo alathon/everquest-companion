@@ -344,6 +344,13 @@ export interface ItemDetailProps {
    */
   slice?: Timeslice
   /**
+   * The item's WHOLE loot record, for the Dropped by drop chance only, when `events` were cut to a slice. The
+   * chance's K is the kills module's whole record, which has no per-kill times to cut, so its drops must span
+   * the same: 10 drops in the last hour over 400 kills of all time would read 2.5% for a 50% drop. Absent ⇒
+   * `events` is already the whole record (the Mobs tab's dialog, or the Loot tab under All).
+   */
+  chanceEvents?: LootEvent[]
+  /**
    * How many copies the loaded `/outputfile inventory` export vouches for on this item's counting
    * key (JOS-160). Absent — or 0 — renders NOTHING: a dump only covers what was open when it was
    * written (JOS-141), so its silence about an item is not a claim that you have none, and a
@@ -371,6 +378,7 @@ export function ItemDetailContent({
   stats,
   active,
   slice,
+  chanceEvents,
   owned,
   onOpenMob,
   onOpenMapZone,
@@ -400,7 +408,10 @@ export function ItemDetailContent({
   // snapshot, for the active-time denominators — and that join is the one thing on this surface
   // that is not simply a fold of `events`.
   const zoneRates = useItemZoneRates(looted, slice)
-  const chanceOf = useItemDropChance(item, looted)
+  // the drop chance over the WHOLE record, like its kills (ItemDetailProps.chanceEvents)
+  // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3, as `looted` above
+  const chanceLooted = useMemo(() => (chanceEvents === undefined ? looted : chanceEvents.filter(isAcquisition)), [chanceEvents, looted])
+  const chanceOf = useItemDropChance(item, chanceLooted)
   return (
     <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5} sx={{ alignItems: 'flex-start' }}>
       <ItemWindowColumn key={item} item={item} stats={stats} knowledge={knowledge} />

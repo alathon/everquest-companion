@@ -229,6 +229,8 @@ function useLootDetail(
 interface TakeoverProps {
   item: string
   events: LootEvent[]
+  /** the whole ledger, unsliced: the drop chance's drops (its kills are the whole record) */
+  history: LootEvent[]
   slice: Timeslice
   detail: LootDetail
   nav?: NavBack
@@ -240,7 +242,7 @@ interface TakeoverProps {
 }
 
 function LootDetailTakeover(p: TakeoverProps): JSX.Element {
-  const { item, events, slice, detail, nav, invByKey } = p
+  const { item, events, history, slice, detail, nav, invByKey } = p
   // Back consults the origin stack FIRST and falls back to closing the pane — the whole JOS-43
   // contract in one line. `nav.back()` reports whether it navigated, so a natively opened drill
   // (nothing parked) behaves exactly as it did before.
@@ -268,6 +270,10 @@ function LootDetailTakeover(p: TakeoverProps): JSX.Element {
       // per-zone rates all describe the stretch the control says they do.
       // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3: no served view source answers this yet, so the renderer still derives LootEvent. Becomes a view descriptor when the source lands.
       events={events.filter((e) => e.item.toLowerCase() === item.toLowerCase())}
+      // NOT sliced, for the drop chance alone: its kills are the whole record (ItemDetailProps.chanceEvents).
+      // Under All the slice hands back the history itself, so nothing is filtered twice.
+      // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3, as `events` above
+      chanceEvents={events === history ? undefined : history.filter((e) => e.item.toLowerCase() === item.toLowerCase())}
       slice={slice}
       stats={itemStats[itemCountKey(item)]}
       isQuestItem={questItemNames.has(itemCountKey(item))}
@@ -442,7 +448,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
 
   const selected = detail.selected
   if (selected !== null) {
-    const p = { item: selected, events: sliced, slice, detail, nav: props.nav, invByKey }
+    const p = { item: selected, events: sliced, history, slice, detail, nav: props.nav, invByKey }
     return <LootDetailTakeover {...p} onOpenMob={props.onOpenMob} onOpenMapZone={props.onOpenMapZone} onOpenQuest={props.onOpenQuest} />
   }
 
