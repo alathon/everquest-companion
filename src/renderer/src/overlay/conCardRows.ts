@@ -50,14 +50,21 @@ export const CON_CARD_NOTABLE_TAGS: readonly ResistTag[] = ['resistant', 'very r
  *                 name a number for it — that is the Eye of Veeshan defect, and it is exactly the
  *                 case where a player most wants the warning.
  *
- * THERE IS NO THIRD ROUTE (JOS-400). JOS-397 added one — a run of three recent resists could earn a
- * chip its place and print `lately resistant` on it — and the owner removed it the same day: a
+ *   `levelUnknown` nothing reached the fit because no level was known for the casts (the mob's or
+ *                 the caster's), and at least half of them were resisted (owner, 2026-12-13, review
+ *                 queue section 2 option A). The chip says `level unknown · 19 of 19 resisted`
+ *                 rather than staying off the card: the owner's Lord of Loathing resisted 19 casts in
+ *                 a row with nothing shown.
+ *
+ * THERE IS NO RECENCY ROUTE (JOS-400). JOS-397 added one — a run of three recent resists could earn
+ * a chip its place and print `lately resistant` on it — and the owner removed it the same day: a
  * second verdict beside the formula is not the formula, and the recency the ruling kept is the decay
  * INSIDE the estimate (`shared/resistDecay.ts`), which reaches this card through `tag` like
- * everything else.
+ * everything else. The `levelUnknown` route is not one: it is the same raw-count rule as
+ * `resistRate`, for the cell the fit could not take at all.
  */
 export interface ConCardNotableChip extends ConCardChip {
-  from: 'benchmark' | 'resistRate'
+  from: 'benchmark' | 'resistRate' | 'levelUnknown'
 }
 
 /** At or above this observed resist rate, a pinned cell earns a chip off the data alone. */
@@ -74,15 +81,21 @@ export const RESIST_RATE_NOTABLE_AT = 0.5
  * A LOW-SAMPLE RESISTANT AXIS SURVIVES, with its existing caveat. The ruling is about axes that do
  * not matter, never about withholding an answer that does — that is JOS-382's law and it is not
  * touched here: a resistant cell standing on three observations is exactly the case where the wide
- * interval and the `low samples` note are the honest display.
+ * interval, the `likely` before its word and its count are the honest display.
  */
 export function notableChips(chips: readonly ConCardChip[]): ConCardNotableChip[] {
   const out: ConCardNotableChip[] = []
   for (const c of chips) {
+    // LEVEL UNKNOWN FIRST (option A): such a cell has `nTotal` 0, because nothing reached the fit.
+    const unknown = c.levelUnknown
+    if (c.nTotal <= 0 && unknown.total > 0) {
+      if (unknown.resisted / unknown.total >= RESIST_RATE_NOTABLE_AT) out.push({ ...c, from: 'levelUnknown' })
+      continue
+    }
     // `nTotal`, not `n` (JOS-385): the question here is "has anything ever been observed on this
     // axis", and `n` is now the narrower count of casts that could have been RESISTED. An axis
     // whose every cast was a -250 proc has been observed plenty; what it lacks is evidence, which
-    // is what the `low samples` caveat on the surviving chip says.
+    // is what the count beside the surviving chip's word says.
     if (c.nTotal <= 0) continue
     if (c.pinned) {
       const { total, resisted } = c.empirical
@@ -103,9 +116,10 @@ export function notableChips(chips: readonly ConCardChip[]): ConCardNotableChip[
  */
 export function conCardTotalN(chips: readonly ConCardChip[]): number {
   // `nTotal` for the same reason `notableChips` reads it: this sentence is about what the app has
-  // SEEN, and a cast that could not have been resisted was still seen (JOS-385).
+  // SEEN, and a cast that could not have been resisted was still seen (JOS-385). Casts with no level
+  // known were seen too (option A, 2026-12-13), so they count here.
   // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3: no served view source answers this yet, so the renderer still derives ConCardChip. Becomes a view descriptor when the source lands.
-  return chips.reduce((sum, c) => sum + (Number.isFinite(c.nTotal) ? c.nTotal : 0), 0)
+  return chips.reduce((sum, c) => sum + (Number.isFinite(c.nTotal) ? c.nTotal : 0) + c.levelUnknown.total, 0)
 }
 
 /**

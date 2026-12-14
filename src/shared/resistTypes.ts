@@ -557,6 +557,15 @@ export interface ResistEstimate extends ResistFit {
    * JOS-422, and the engine's fold resolves the alias now.
    */
   droppedNoLevel: number
+  /**
+   * LEVEL UNKNOWN, AND STILL SAID (owner, 2026-12-13, review queue section 2 option A). Your own
+   * and creatures' casts of spells that could have been resisted, held out of the fit because the
+   * mob's or the caster's level was not known: how many, and how many the game answered with a
+   * resist message. Another player's casts are not in it (the game never prints their resists, so
+   * their rows are landings only and would read as a mob that resists nothing). When nothing else
+   * reached the fit, the surfaces print `level unknown` and this count instead of nothing.
+   */
+  levelUnknown: { total: number; resisted: number }
   /** Observations held out because their spell's landings are not observable (resistModel.ts). */
   droppedUnobservable: number
   /**
@@ -711,6 +720,16 @@ export interface MobResistProfile {
  * wearing a fat number, which is the exact thing this threshold exists to catch.
  */
 export const LOW_SAMPLE_BELOW = 10
+
+/**
+ * UNDER THIS MANY INFORMATIVE CASTS THE WORD IS PROVISIONAL (owner, 2026-12-13, review queue
+ * section 2 option B): `likely resistant · 5 of 6 resisted`. Measured on the owner's log (the
+ * review's replay), the tag at the first cast already finds the mobs that end up resistant (6 of
+ * 6), and 8 to 13% of the mobs that end up not resistant are tagged in the first casts too. So the
+ * label shows from the first cast, says `likely` until 8, and carries its count either way. It
+ * replaces the `low samples` caveat on both surfaces (the count says how thin a cell is).
+ */
+export const PROVISIONAL_BELOW = 8
 
 /**
  * The drilldown behind ONE axis row: the estimate, and the rows it was computed from. Lives here
