@@ -659,16 +659,22 @@
     ]
   },
   "page": "Magician Epic Quest",
-  "pageRev": 204091,
+  "pageRev": 204669,
   "pageid": 15194,
   "reason": "contradiction",
-  "reviewedAt": "2026-12-12",
+  "reviewedAt": "2026-12-14",
   "rulesHash": "f871ce517bc4",
   "validation": {
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "item \"Manifest Elements\": not in our data"
+      "item \"Manifest Elements\": not in our data",
+      "note \"He is on a rare pop out of several (12) places; the drop rat\": not the page's words (several, places, rate), dropped",
+      "note \"He spawns (-500, -1100) just north of the glowing meteor eve\": not the page's words (1100, north, glowing), dropped",
+      "note \"He is also very difficult to kill because he is guarded by 6\": not the page's words (difficult, because, guarded), dropped",
+      "warn \"You will take a Venril Sathir faction hit for killing Rottgr\": not the page's words (venril, sathir, killing), dropped",
+      "note \"Spawns every 5 minutes at (+2471, +2138), near the outpost.\": not the page's words (every, minutes, 2471), dropped",
+      "note \"A level 48 named hill giant that spawns very frequently on C\": not the page's words (named, hill, frequently), dropped"
     ]
   },
   "verdict": "override",

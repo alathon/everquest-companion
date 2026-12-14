@@ -292,3 +292,5 @@ Use the quest seal to trigger each spirit encounter. Kill the spirit in each zon
   ** Receive the Beastlord Epic: [https://eqlwiki.com/Claw_of_the_Savage_Spirit Claws of the Savage Spirit].
 
 {{End}}
+
+[[Category:Beastlord Quests]]

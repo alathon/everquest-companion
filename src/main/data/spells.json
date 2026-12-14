@@ -1,8 +1,8 @@
 {
-  "scrapedAt": "2026-12-13T11:27:35.076Z",
+  "scrapedAt": "2026-12-14T10:02:01.492Z",
   "schema": 3,
-  "count": 2116,
-  "withEffects": 2110,
+  "count": 2120,
+  "withEffects": 2114,
   "spells": [
     {
       "name": "Aanya's Animation",
@@ -626,6 +626,25 @@
       "effects": [
         "Increase Spell Haste by 33%",
         "Limit Max Level: 44 (lose 5% per level after)",
+        "Limit Min Duration: 30s",
+        "Limit Min Casting Time: 2s",
+        "Limit Type: Detrimental",
+        "Limit Effect: Current HP",
+        "Limit Type: Exclude Combat Skills"
+      ]
+    },
+    {
+      "name": "Affliction Haste III",
+      "durationText": "2:24:00 (3:36:00)",
+      "durationMs": 8640000,
+      "castTimeMs": 0,
+      "targetType": "Self",
+      "spellType": "Beneficial",
+      "classes": "No eligible class",
+      "illusion": false,
+      "effects": [
+        "Increase Spell Haste by 33%",
+        "Limit Max Level: 60 (lose 5% per level after)",
         "Limit Min Duration: 30s",
         "Limit Min Casting Time: 2s",
         "Limit Type: Detrimental",
@@ -3648,6 +3667,24 @@
       "mana": 0,
       "effects": [
         "Add Melee Proc: Blood Draw Strike"
+      ]
+    },
+    {
+      "name": "Blood of Hate",
+      "durationText": "0:36 (6 ticks total)",
+      "durationMs": 36000,
+      "castTimeMs": 2000,
+      "recastMs": 1000,
+      "targetType": "Single",
+      "spellType": "Detrimental",
+      "classes": "* Shadowknight - Level 63",
+      "msgCastOnYou": "Hatred burns your veins.",
+      "msgCastOnOther": "Soandso's blood is seared with hatred.",
+      "msgWearsOff": "Your blood cools.",
+      "illusion": false,
+      "mana": 330,
+      "effects": [
+        "Decreases Health by 156 per tick"
       ]
     },
     {
@@ -9097,6 +9134,21 @@
       ]
     },
     {
+      "name": "Corruption of Life",
+      "eraTag": "Kunark",
+      "durationText": "2:45:00",
+      "durationMs": 9900000,
+      "castTimeMs": 0,
+      "targetType": "Self",
+      "spellType": "Beneficial",
+      "classes": "No eligible class",
+      "illusion": false,
+      "effects": [
+        "Increase Damage of Lifetap Spells by 50%",
+        "Reduce Healing from other sources to 0"
+      ]
+    },
+    {
       "name": "Counteract Disease",
       "eraTag": "Classic",
       "durationText": "Instant",
@@ -13675,6 +13727,24 @@
       "effects": [
         "Increase Spell Haste by 30%",
         "Limit Max Level: 44 (lose 5% per level after)",
+        "Limit Min Duration: 72s",
+        "Limit Min Casting Time: 2s",
+        "Limit Type: Beneficial",
+        "Limit Type: Exclude Combat Skills"
+      ]
+    },
+    {
+      "name": "Enhancement Haste III",
+      "durationText": "2:24:00 (3:36:00)",
+      "durationMs": 8640000,
+      "castTimeMs": 0,
+      "targetType": "Self",
+      "spellType": "Beneficial",
+      "classes": "No eligible class",
+      "illusion": false,
+      "effects": [
+        "Increase Spell Haste by 30%",
+        "Limit Max Level: 60 (lose 5% per level after)",
         "Limit Min Duration: 72s",
         "Limit Min Casting Time: 2s",
         "Limit Type: Beneficial",

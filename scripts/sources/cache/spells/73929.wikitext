@@ -34,6 +34,9 @@
 
 | where_to_obtain =
 
+[[Chardok]]
+* [[A Reanimated Partisan]]
+
 | TableLocations =
 | TableEra = Kunark
 }}

@@ -207,12 +207,12 @@
 
 </div>
 
-== <div style="background: #E0BD9F;">Ruins of Kunark</div> ==
+== <div style="background: #E0BD9F;">Rulers of Kunark</div> ==
 
 <div style="display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 16px; align-items: start;">
 
   <div id="Kunark" style="padding: 16px; border: 1px solid #7d6846; border-radius: 8px;"><div style="text-align: center; margin-bottom: 14px;">
-      [[File:Kunarktempmap.webp|none]]
+      [[File:Map_rav_kunark.jpg|none]]
     </div>
   </div>
 

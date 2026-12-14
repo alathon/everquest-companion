@@ -1,7 +1,7 @@
 {
   "source": "eqlwiki.com via the wiki's GitHub data pack (Maergoth/EQL-EOZ, branch dataset, `lootSets`; scripts/eoz-import.mts)",
-  "packVersion": "wiki-20261213T053319Z",
-  "packBuiltAt": "2026-12-13T05:33:19+00:00",
+  "packVersion": "wiki-20261214T065348Z",
+  "packBuiltAt": "2026-12-14T06:53:48+00:00",
   "sets": {
     "Anthemion Armor": {"items":["Anthemion Armbands","Anthemion Boots","Anthemion Gloves","Anthemion Jerkin","Anthemion Leggings","Anthemion Skullcap","Anthemion Wristguard"],"rev":201614},
     "Apothic Armor": {"items":["Apothic Boots","Apothic Crown","Apothic Gloves","Apothic Kilt","Apothic Robe","Apothic Sleeves","Apothic Warband"],"rev":174272},
@@ -255,6 +255,7 @@
     "Teir'Dal Adamantite Armor Set (Imbued)": {"items":["Teir`Dal Adamantite Boots (Imbued)","Teir`Dal Adamantite Bracers (Imbued)","Teir`Dal Adamantite Breastplate (Imbued)","Teir`Dal Adamantite Cloak (Imbued)","Teir`Dal Adamantite Collar (Imbued)","Teir`Dal Adamantite Gauntlets (Imbued)","Teir`Dal Adamantite Girdle (Imbued)","Teir`Dal Adamantite Greaves (Imbued)","Teir`Dal Adamantite Helm (Imbued)","Teir`Dal Adamantite Pauldron (Imbued)","Teir`Dal Adamantite Vambraces (Imbued)","Teir`Dal Adamantite Visor (Imbued)"],"rev":157000},
     "Tempered Velium Weapons": {"items":["Tempered Velium Battle Axe","Tempered Velium Knuckledusters","Tempered Velium War Lance","Tempered Velium Warsword"],"rev":157002},
     "Thorny Vine Armor": {"items":["Thorny Vine Boots","Thorny Vine Bracer","Thorny Vine Chestplate","Thorny Vine Gauntlets","Thorny Vine Greaves","Thorny Vine Helm","Thorny Vine Vambraces"],"rev":202044},
+    "Tier'Dal Chainmail Tunic": {"items":[],"incomplete":true,"rev":204631},
     "Tigeraptor Armor": {"items":["Tigeraptor Belt","Tigeraptor Boots","Tigeraptor Cloak","Tigeraptor Gloves","Tigeraptor Gorget","Tigeraptor Leggings","Tigeraptor Mask","Tigeraptor Shoulderpads","Tigeraptor Skullcap","Tigeraptor Sleeves","Tigeraptor Tunic","Tigeraptor Wristbands"],"rev":156995},
     "Tizmak Armor": {"items":["Cured Tizmak Gloves","Cured Tizmak Surcoat","Tizmak Leggings","Tizmak Sleeves","Tizmak Tunic"],"rev":156993},
     "Tolan's Darkwood Armor": {"items":["Tolan's Darkwood Boots","Tolan's Darkwood Bracer","Tolan's Darkwood Breastplate","Tolan's Darkwood Gauntlets","Tolan's Darkwood Greaves","Tolan's Darkwood Helm","Tolan's Darkwood Vambraces"],"rev":158141},

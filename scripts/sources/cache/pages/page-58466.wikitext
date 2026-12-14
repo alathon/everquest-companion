@@ -91,7 +91,8 @@ The following buffs have a permanent duration; this means that they normally do 
 {{SpellHoverLink|Dark Temptation|Dark Temptation (32)}},&nbsp;
 {{SpellHoverLink|Scream of Death|Scream of Death (37)}},&nbsp;
 {{SpellHoverLink|Shadow Sight|Shadow Sight (40)}},&nbsp;
-{{SpellHoverLink|Breath of the Dead|Breath of the Dead (45)}}
+{{SpellHoverLink|Breath of the Dead|Breath of the Dead (45)}},&nbsp;
+{{SpellHoverLink|Bobbing Corpse|Bobbing Corpse (55)}}
 
 === Shaman ===
 {{SpellHoverLink|Frenzy|Frenzy (16)}},&nbsp;

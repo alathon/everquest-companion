@@ -948,14 +948,6 @@
   "content": ""
  },
  {
-  "title": "Staff of Cancellation",
-  "content": ""
- },
- {
-  "title": "Staff of the Plaguecaller",
-  "content": ""
- },
- {
   "title": "Stronghorn`s Horn",
   "content": "{{Velious Era}}\n[[Image:EQ000001.jpeg|right]]\n\n\n<onlyinclude>{{Itempage\n|notes       = Procs at level 1\n|itemname    = Stronghorn's Horn\n|lucy_img_ID = 1219\n|statsblock  = MAGIC ITEM  LORE ITEM  NO DROP  <br> Slot: PRIMARY<br> Skill: 1H Blunt  Atk Delay: 30<br> DMG: 18 <br>STR: +7  STA: +15  HP: +25<br> SV DISEASE: +15<br> Effect: [[Knockback]] (Combat, Casting Time: Instant)<br> WT: 7.5  Size: MEDIUM<br>\nClass: ALL except NEC WIZ MAG ENC<br> Race: ALL<br>\n\n|dropsfrom = \n\n[[Western Wastes]]\n\n* [[Strong Horn]]\n\n}}</onlyinclude>\n\n[[Category:Bard Equipment]]\n[[Category:Cleric Equipment]]\n[[Category:Druid Equipment]]\n[[Category:Monk Equipment]]\n[[Category:Paladin Equipment]]\n[[Category:Ranger Equipment]]\n[[Category:Rogue Equipment]]\n[[Category:Shaman Equipment]]\n[[Category:Shadow Knight Equipment]]\n[[Category:Warrior Equipment]]\n[[Category:Primary]]\n[[Category:1H Blunt]]\n[[Category:Western Wastes]]"
  },
@@ -974,6 +966,10 @@
  {
   "title": "Teir`Dal Arcane Insignia",
   "content": ""
+ },
+ {
+  "title": "Tier'Dal Chainmail Tunic",
+  "content": "[[File:Tier'Dal Chainmail Tunic.png|thumb]]"
  },
  {
   "title": "Tijoely`s Bracelet",

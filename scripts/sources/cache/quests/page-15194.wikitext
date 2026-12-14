@@ -154,7 +154,7 @@ Say, 'No'
 : Walnan says 'Only a few elementalists and followers outside our circle know what truly happened to Magi'kot. Even now, many are fearful to speak of his name. If you truly wish to continue, here is what you must do. Gather the Power of the Earth, warded by a fae creature. Then seek the Power of Fire, held by an elemental. Next you will need the Power of Wind, held by a twirling and prancing wanderer who has been corrupted. Finally, the Power of Water, held by a ravenous beast who is the minion of a fallen Sarnak. Bring them all to me, and I shall give you the Power of the Elements.
 
 * [[Power of Wind]]
-** Dropped by [[Gypsy dancer]]s in Mistmoore. They are level 25 and spawn inside the castle close to the piano.
+** Dropped by [[a gypsy dancer]] in Mistmoore. They are level 25 and spawn inside the castle close to the piano.
 
 * [[Power of Fire]]
 ** Dropped by [[Lava elemental]] inside [[Solusek's Eye]] (Sol A).
@@ -223,15 +223,13 @@ You say, 'I wish to obtain the element of fire'
 
 : Jennus Lyklobar says 'The Element of Fire I can provide you, but you must prove you are able to contain its power. Bring me the Torch of the Elements now kept by a doomed lord of merchants, the burning embers from a notable member of wurmkind who can be found a short journey from here and a blazing wand, which you should be familiar with. And you must surrender the tome Rykas gave you. But I think you would be happier if you stayed with me and learned more of the beauty of the one true element, FIRE! FIRE! Hahahahahahah!
 
-* The [[Torch of Elements]] is dropped off of [[Neh'Ashiir]] within the City of Mist.
+* The [[Torch of the Elements]] is dropped off of [[Neh'Ashiir]] within the City of Mist.
 * The [[Burning Embers]] come from [[Phurzikon]], [[Nezekezena]] or [[Gylton]] in the [[Burning Woods]]. If you go to Phurzikon's spawn location (about -450, -2550 in Burning Woods) and kill everything in sight, eventually Phurzikon or his placeholders will start spawning with a cycle time of 90 seconds.
 * The [[Blazing Wand]] can be found off of [[Undertow]] in [[Kedge Keep]].
 
 Take these three items and the Power of the Orb from Rykas, and give them to Jennus Lyklobar. He will give you the [[Element of Fire]].
 
 ====Element of Earth====
-<Not Updated for EQ Legends>
-
 [[Tiblner Milnik]] has moved to [[The Overthere]]. Search the big chasm, may want levitation. Look for a High Elf Male wearing a brown robe.
 
 : Tiblner Milnik says 'Huh? What? Oh, you speak so fast, it took me a moment. I have become used to the slow and stately conversation the Earth holds, where a thought can span aeons. I am the Master of Earth, you know. Though I'm usually too humble to say this, that makes me the most powerful mortal in Norrath, as everyone knows that Earth is the only REAL Element, all else must give way before its power. Water is absorbed by it, Air is ignored by it, and Fire is contained in it. But you know all these things, I am sure. Are you interested in obtaining the Element of Earth? I know Magi'kot was, but we know what happened to him, don't we?
@@ -240,27 +238,24 @@ You say, 'I am interested in obtaining the Element of earth'
 
 : Tiblner Milnik says 'Combining the following items can bring the Element of Earth together. Obtain the Staff of Elemental Mastery:Earth, held by the minions of the Prince of Hate, The Dirt of Underfoot found on Slix something or the other, and of course, I shall need the Broom of Trilon and the Shovel of Ponz. Bring all these things, and I shall show you what a true Master of Earth can do, and gift you with the Element of Earth.
 
-* Staff of Earth drops off Magi P`Tasa, one of the minibosses in Hate (formerly Innoruuk, pre-Velious). {{VeliousGray|Post revamp, Magi P`Tasa also drops the staff. He is on a rare pop out of several (12) places, so there can be multiples of him up, although I have never seen more than 2. The drop rate is about 1 in 4. One uber group can do him, although you probably need an all out raid.}}
-* The Dirt of Underfoot is found on Slixin Klex. It is a common drop. He won't be very difficult finding for he spawns (-500, -1100) just north of the glowing meteor every 22 minutes. He is a level 50 warrior and has 11000 hitpoints.
-* Both the Shovel of Ponz and the Broom of Trilon are subquests. Both quests are given by Vira in the Temple of Solusek Ro. For the Shovel of Ponz you need a shovel dropped from level 25-32 alligators within Feerrott, the toes of a hill giant from a hill giant, a gargoyles eye from gargoyles in Ocean of Tear, and a ruby from gem selling vendors.
-* For the Broom of Trilon you need a broom from alligators in Feerrott, the toes of a cyclops, the feathers of a griffon, and a star ruby from gem selling vendors. For these quests you need to have good faction with the Temple of Solusek Ro which can be obtained by killing Shadow-Men.   Note that the shovel and broom both also drop in Najena from the same mobs as the Magi'Kot.
+* [[Staff of Elemental Mastery: Earth]] drops off [[Magi P`Tasa]], one of the minibosses in [[Plane of Hate]]
+* The [[Dirt of Underfoot]] is found on [[Slixin Klex]] in [[Burning Woods]]
+* Both the [[Shovel of Ponz]] and the [[Broom of Trilon]] are subquests. Both quests are given by [[Vira]] in the [[Temple of Solusek Ro]].
 
-Hand the four items in to Tiblner Milnik and you will be rewarded with the Element of Earth.
+Hand the four items in to Tiblner Milnik and you will be rewarded with the [[Element of Earth]].
 
 ====Element of Water====
-<Not Updated for EQ Legends>
-
 Go to [[Jinalis Andir]] in Dagnor's Cauldron ({{Loc|Dagnor's Cauldron|-447.00, -2044.00}}).
 
 You say, 'Hail Jinalis Andir.'
 
 : Jinalis Andir says 'Let us dispense with pleasantries. I am Jinalis, as you know. I imagine you want to control the Elements. The Element of Water, which I possess, is the most powerful of the Elements. With it you can control the water which falls from the Air, erodes the Earth, and extinguishes Fire. It is a pity you do not focus on the Prime Element, but if you wish to follow that fool Magi'kot to your doom, I will not stop you. Bring me the Staff of Elemental Mastery: Water held by the last of the Kedge, the Tears of Erolisi held by a dirty and rotten officer across the Blessed Deep, and finally, the Rain of Karana, found on a mighty Giant in, where else, the Karanas.
 
-* The Staff of Elemental Mastery: Water is dropped from Phinigel Autropos. The Phinigel Autropos is a very hard level 50 Wizard. He can be taken out by around 2-3 groups that work well together. He enjoys dispelling people (usually your enduring breath.)  He is also very difficult to kill because he is guarded by 6 guardians which can be hard to kill as well. 
-* The Tears of Erolisi are dropped from Captain Rottgrime. He is a level 55 warrior that spawns every 5 minutes at (+2471, +2138), near the outpost.  He looks like an Iksar Skeleton. Killing the Captain isn't hard, you just need lots of tanks and clerics. Casters who have pets can help, but I don't think any other spells will be useful against him. Pulling him from the outpost in the Overthere is difficult; often a dragoon will be pulled along with him. He is usually standing near the southeast corner of the Outpost, along with six undead marines, who are level 50. You'll probably want a monk to feign pull the Captain, and it will be much easier to do at night when the dragoons are out on patrol (fewer things to aggro).  You will take a Venril Sathir faction hit for killing Rottgrime; apparently it's a pretty sizable one, so be careful if you're used to being able to travel there
-* The Rain of Karana is found off of Trabul Earthstrider located in East Karana. He is a level 48 named hill giant that spawns very frequently on Crag Hill. You need one ranger and one druid for this.  The rogue lion is on a respawn of 1-5 minutes.  There is about an 80% chance on Trabul spawning.
+* The [[Staff of Elemental Mastery: Water]] is dropped from [[Phinigel Autropos]]
+* The [[Tears of Erollisi]] are dropped from [[Captain Rottgrime]] in [[Karnor's Castle]]
+* The [[Rain of Karana]] is found off of [[Tarbul Earthstrider]] located in [[East Karana]]
 
-Once you have the three items give them to Jinalis Andir and you will receive the Element of Water. This mob is on Erudite caster guild faction.
+Once you have the three items give them to Jinalis Andir and you will receive the [[Element of Water]]. This mob is on Erudite caster guild faction.
 
 '''Important Note:''' Evil races/religions may be kill on sight to Jinalis. You can use share wolf form or other [[faction tricks]] to bring your faction up high enough to turn in.
 

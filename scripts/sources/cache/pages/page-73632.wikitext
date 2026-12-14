@@ -82,14 +82,10 @@ You say, 'What rare items do you need?'
 
 == Tier 3 - Claw of the Apprentice ==
 
-====Under Level ??====
 You say, 'I wish to continue my training'
 : Elder Patriarch Ixthal says, "Ah, you do not yet understand? Everything you do is to better educate you in what responsibilities we have here in the Legion." I have not confirmed yet, but it seems you need to be level 20 before continuing with this quest.
 
-====Level ??+====
-You say, 'I wish to continue my training'
-
--- I still have not gotten a response to this, I will keep trying to see if there's a level requirement. However, you can skip to the next quest with the following:
+Dialogue seems to be bugged here, I can't get the response that begins the next quest.  However, you can skip to the middle of the dialogue of the next quest with the following:
 
 You say, 'What missing member?'
 : Elder Patriarch Ixthal says, 'His name is Welgaz and he tends to roam the continent in search of a perfect training area. We have not heard back from him in a while now and we grow worried. You must now go forth and find him. Tell him I have sent you to find him.'
@@ -163,4 +159,35 @@ You say, 'What terrible secret?'
 : Zreezas says, 'I believe one of their [followers] has turned against them and is organizing a force to overthrow the Patriarchs of Cabilis.'
 You say, 'Who are the followers that turned against them?'
 : Zreezas says, 'That I do not know fully yet. If only I knew his [name]...If you wish to gain this information for yourself I would suggest searching spiritual areas. That would be your best bet to find any more information.'
-** Zreezas does not seem to respond to "name" despite it being highlighted.
+
+=== Hidden Plans ===
+The information Zreezas needs can be found from [[a corrupt spiritualist]] in [[Kaesora]] and [[City of Mist]].  You need both half of the [[Hidden Plans]].
+* They have a long spawn time, but seem to always spawn with a new zone - so using an instance or changing zone difficulty might be needed to find them.
+** Currently (December 2026) the City of Mist spawn doesn't seem to drop the Hidden Plans.
+** This part of the quest is purely narrative however, not required for the final turn in.
+
+Turning in the Hidden Plans should continue the narrative with Zreezas who tells you to talk to Ixthal about it. Ixthal denies the attacks, but relents when shown the hidden plans you discovered? This portion of the story can't seem to be accessed now, unfortunately.  In the end he reveals that there are three followers of the traitor who may help determine the traitor's identity.
+
+=== Hunt for the Traitor ===
+You now need to find three rankings from those loyal to the traitor.
+
+'''Collect'''
+* 3x [[Symbol of Lativ]] from [[a loyal follower]] in the [[Dreadlands]], [[Frontier Mountains]], and [[Burning Woods]]
+
+=== Return to Ixthal ===
+Hand in the three symbols and your [[Claw of the Young Patriarch]].
+: Elder Patriarch Ixthal says, 'Well done Sarion, as promised here is your reward, the Claw of the Mature Patriarch. As far as the location of Lativ goes, this is a matter that needs to be dealt with by the elders of the Patriarchs. Go now, and continue your training Sarion.'
+
+'''Reward'''
+* [[Claw of the Mature Patriarch]]
+
+'''Faction'''
+* None
+
+== Tier 6 - Claw of the Elder Patriarch ==
+The last part of the quest begins with [[Zreezas]].
+
+You say, 'Do you know the name Lativ?'
+: Zreezas says, 'Would that be the traitor's name? Hmm...that name does sound familiar. He had once gained the rank of young patriarch before he was banished from the Patriarchs of Cabilis. Now where [Lativ] is I may know.'
+You say, 'Where is Lativ?'
+: Zreezas says, 'I have heard talk of him training in a jungle region. Go seek him out and return with whatever you can retrieve from his demise.'

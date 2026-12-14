@@ -54,7 +54,9 @@
 {"pageid":34063,"title":"Dalnir"},
 {"pageid":34065,"title":"City of Mist"},
 {"pageid":34069,"title":"Ak'Anon"},
+{"pageid":34073,"title":"Old Sebilis"},
 {"pageid":34074,"title":"Grobb"},
+{"pageid":34075,"title":"Veeshan's Peak"},
 {"pageid":34076,"title":"Timorous Deep"},
 {"pageid":34077,"title":"Kaladim"},
 {"pageid":34078,"title":"Qeynos"},
@@ -527,7 +529,6 @@
 {"pageid":56803,"title":"Newbie Guide"},
 {"pageid":56806,"title":"Zone Connection World"},
 {"pageid":56852,"title":"Enchanter-Necromancer-Ranger"},
-{"pageid":56876,"title":"Berserker Epic Quest"},
 {"pageid":56900,"title":"Bard-Necromancer-Ranger"},
 {"pageid":56970,"title":"Banker"},
 {"pageid":57006,"title":"Bard Instruments"},
@@ -769,7 +770,6 @@
 {"pageid":73642,"title":"Patriarch Armor Quest"},
 {"pageid":73678,"title":"Manifest Elements Summon"},
 {"pageid":73685,"title":"Claw of the Savage Spirit"},
-{"pageid":73708,"title":"Beastlord Epic Quest"},
 {"pageid":73709,"title":"Beastlord Patriarch Tests"},
 {"pageid":73715,"title":"A froglok tuk warrior (Swamp of No Hope)"},
 {"pageid":73724,"title":"Froglock ton warrior (Upper Guk)"},
@@ -777,5 +777,8 @@
 {"pageid":73821,"title":"A drolvarg protector"},
 {"pageid":73834,"title":"Kromdul bracelet"},
 {"pageid":73859,"title":"Head of Guard Nash"},
-{"pageid":74026,"title":"Eye of Zomm (Tool)"}
+{"pageid":74026,"title":"Eye of Zomm (Tool)"},
+{"pageid":74071,"title":"Tier'Dal Chainmail Tunic"},
+{"pageid":74082,"title":"Class Race Quest List/Berserker"},
+{"pageid":74084,"title":"Class Race Quest List/Beastlord"}
 ]

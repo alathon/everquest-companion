@@ -2095,6 +2095,8 @@ For a full list, view the [[:Category:Paladin_Equipment|Paladin Equipment]] cate
 
 {{#lsth:Players:Kunark Gear|[[Paladin]]}}
 
+Paladin Class Kunark Set: [[Deepwater Armor]]
+
 == Velious Pre-Raid/Group ==
 
 {{#lsth:Players:Velious Pre-Raid Gear|[[Paladin]]}}

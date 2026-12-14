@@ -22,11 +22,12 @@ const file = itemsJson as unknown as ItemDbFile
 const donors = buildPlannerIndex(file).donors
 const gear = buildGearIndex(file).rows
 
-test('the owner`s list: all 11 Mana Preservation donors show with the filter on', () => {
+test('the owner`s list: all Mana Preservation donors show with the filter on', () => {
+  // 11 on the owner's list; 12 since the 2026-12-14 delta's Obulus Death Shroud (Old Sebilis, Kunark: in era).
   const family = donors.filter((d) => d.family === 'Mana Preservation')
-  assert.equal(family.length, 11, family.map((d) => d.name).join(', '))
+  assert.equal(family.length, 12, family.map((d) => d.name).join(', '))
   const shown = family.filter((d) => !eraHides(d, true))
-  assert.equal(shown.length, 11, 'the Current era filter still holds a Mana Preservation donor back')
+  assert.equal(shown.length, 12, 'the Current era filter still holds a Mana Preservation donor back')
   // The two that were hidden are quest rewards with no dropper, and had no banner. Since the donor
   // index carries layer 3 (tests/eraEvidenceShared.test.mts) each is IN era by its quest's starting
   // zone, and Mane Attraction's page has stated Classic since the 2026-11-20 delta: neither wears a

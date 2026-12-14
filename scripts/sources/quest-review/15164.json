@@ -1,15 +1,16 @@
 {
   "by": "ai",
   "models": [
-    "haiku"
+    "haiku",
+    "sonnet"
   ],
-  "note": "The checklist says Drusilla Sathir in Karnor's Castle gives the Pulsing Green Stone; the prose and the Highlights say Venril Sathir (kill, then the remains, then the triggered version). Both routes are written as steps; the page says which one is current nowhere. The prose calls Venril Sathir 'relatively easy to kill' and also 'a very tough shadow knight'; the same section contradicts itself. Foloal Stormforest: the checklist puts him in Tomar's Terrorfields (277, 5768); the prose puts him in Firiona Vie (-3390, +3482). Faydedar: the checklist puts him in Lake of Ill Omen; the prose puts the triggered version in the hidden oasis in Timorous Deep. Drusilla Sathir may be the Drusella Sathir the app knows; the page's spelling is not confirmed as a slip, so it is not given as a spelling. Telin's level requirement is contradictory: the page says level 50 or higher, then notes a level 46 character got the note. Faction receipts (Indigo Brotherhood worse; Emerald Warriors, Steel Warriors, Primordial Malice better) follow the Teloa trigger section and are not tied to one step. Summoned: Firefly Globe and the Resurrection spell appear only in the prose Venril route, not on the checklist. The zone is written Burning Woods in the infobox and Burning Wood in the checklist. The Shiny Tin Bowl part heading carries a warning that is written as the part's first step's danger; it is placed on the first East Karana step.",
+  "note": "Walkthrough details the checklist lacks (orc pawn kill, Venril Sathir/Firefly Globe/Resurrection chain, Dolgin Codslayer trigger, travel to Timorous Deep) are added. Left out as the page disagrees with itself: Foloal Stormforest's zone (checklist Tomar's Terrorfields 277, 5768; walkthrough Firiona Vie -3390, +3482), Faydedar's zone (checklist Lake of Ill Omen; walkthrough Timorous Deep) and who drops the Pulsing Green Stone (checklist Drusilla Sathir, walkthrough Venril Sathir; also spelled Drusella).",
   "override": {
     "factionGates": [
       {
         "faction": "Faydarks Champions",
         "standing": "Amiable",
-        "text": "high amiable required"
+        "text": "If your faction standing is too low with Faydarks Champions (high amiable required)"
       }
     ],
     "handIns": [
@@ -66,6 +67,9 @@
       },
       {
         "item": "Summoned: Firefly Globe"
+      },
+      {
+        "item": "Spell: Resurrection"
       },
       {
         "item": "Pulsing Green Stone"
@@ -125,6 +129,13 @@
         "item": "Cleansed Spirit of Kunark"
       }
     ],
+    "spellings": [
+      {
+        "kind": "npc",
+        "means": "Drusella Sathir",
+        "page": "Drusilla Sathir"
+      }
+    ],
     "steps": [
       {
         "id": "1d17093b",
@@ -137,8 +148,18 @@
         ],
         "say": "I will take action",
         "text": "Speak with Telin Darkforest in Burning Wood and say \"I will take action\" to receive a Worn note.",
-        "warn": "roaming sarnak who will camp your corpse if you respawn on him",
+        "warn": "You must be ready to face Dark Elfs",
         "zone": "Burning Wood"
+      },
+      {
+        "id": "aeb0cfa8",
+        "kind": "kill",
+        "note": "She has an orc pawn placeholder, with a 7 minute respawn",
+        "npc": "orc pawn",
+        "order": 1,
+        "part": "Acquire a Shiny Tin Bowl",
+        "text": "Kill orc pawns until Faelin Bloodbriar spawns",
+        "zone": "Greater Faydark"
       },
       {
         "gives": [
@@ -148,9 +169,9 @@
         ],
         "id": "1c0f5a87",
         "kind": "give",
-        "note": "She has an orc pawn placeholder, so kill every pawn you see to make her spawn.",
+        "note": "She runs constantly and won't stop when you hail her",
         "npc": "Faelin Bloodbriar",
-        "order": 1,
+        "order": 2,
         "part": "Acquire a Shiny Tin Bowl",
         "receives": [
           "Faelin`s Ring"
@@ -166,20 +187,21 @@
         ],
         "id": "d38934f0",
         "kind": "give",
+        "note": "4 hour repop on this mob",
         "npc": "Giz X`Tin",
-        "order": 2,
+        "order": 3,
         "part": "Acquire a Shiny Tin Bowl",
         "receives": [
           "Dark Metal Coin"
         ],
         "text": "Give Giz X`Tin in Kithicor Forest Faelin`s Ring to receive a Dark Metal Coin.",
-        "warn": "He has tons of HP, backstabs, and summons; don't try to solo him",
+        "warn": "A level 50 Teir`Dal Reaver spawns and attacks; tons of HP, backstabs, summons",
         "zone": "Kithicor Forest"
       },
       {
         "gate": {
           "standing": "Amiable",
-          "text": "He will not accept the coin at apprehensive - he must be amiable."
+          "text": "He will not accept the coin at apprehensive - he must be amiable"
         },
         "gives": [
           {
@@ -188,8 +210,9 @@
         ],
         "id": "086a5dc9",
         "kind": "give",
+        "note": "Turn into wolf form if necessary",
         "npc": "Telin Darkforest",
-        "order": 3,
+        "order": 4,
         "part": "Acquire a Shiny Tin Bowl",
         "receives": [
           "Worn Dark Metal Coin"
@@ -206,13 +229,13 @@
         "id": "65df33c0",
         "kind": "give",
         "npc": "Althele",
-        "order": 4,
+        "order": 5,
         "part": "Acquire a Shiny Tin Bowl",
         "receives": [
           "Braided Grass Amulet"
         ],
         "text": "Give Althele in East Karana the Worn Dark Metal Coin to receive Braided Grass Amulet.",
-        "warn": "You must be ready to face Dark Elfs, by starting East Karana part",
+        "warn": "Once you start this section, you begin a chain of events",
         "zone": "East Karana"
       },
       {
@@ -223,9 +246,9 @@
         ],
         "id": "22ea3e43",
         "kind": "give",
-        "note": "Amulet is returned",
+        "note": "(-2300, -930); the amulet is returned",
         "npc": "Sionae",
-        "order": 5,
+        "order": 6,
         "part": "Acquire a Shiny Tin Bowl",
         "text": "Give Sionae (-2300, -930 in East Karana) the Braided Grass Amulet. (Amulet is returned)",
         "zone": "East Karana"
@@ -238,9 +261,9 @@
         ],
         "id": "72b607e6",
         "kind": "give",
-        "note": "Amulet is returned",
+        "note": "(-3650, 300); Spawns near the gnolls, out of tracking range",
         "npc": "Nuien",
-        "order": 6,
+        "order": 7,
         "part": "Acquire a Shiny Tin Bowl",
         "text": "Give Nuien (-3650, 300 in East Karana) the Braided Grass Amulet. (Amulet is returned)",
         "zone": "East Karana"
@@ -251,28 +274,46 @@
             "item": "Braided Grass Amulet"
           }
         ],
-        "id": "d6c8c8bd",
+        "id": "fadd70c0",
         "kind": "give",
-        "note": "They run really fast when spawned, almost SoW fast",
+        "note": "(-3800, -2860). Dark Elf Corruptor and two Dark Elf Reaver spawn at (-700, -1450)",
         "npc": "Teloa",
-        "order": 7,
+        "order": 8,
         "part": "Acquire a Shiny Tin Bowl",
-        "text": "Give Teloa the Braided Grass Amulet, spawning the Dark Elf Corruptor and two Dark Elf Reavers",
-        "warn": "CAUTION, THIS STEP SPAWNS AN ENEMY YOU MUST INTERCEPT",
+        "text": "Give Braided Grass Amulet to Teloa",
+        "warn": "THIS STEP SPAWNS AN ENEMY YOU MUST INTERCEPT",
         "zone": "East Karana"
       },
       {
+        "factions": [
+          {
+            "faction": "Indigo Brotherhood",
+            "up": false
+          },
+          {
+            "faction": "Emerald Warriors",
+            "up": true
+          },
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "faction": "Primordial Malice",
+            "up": true
+          }
+        ],
         "id": "631ccffd",
         "kind": "kill",
-        "note": "The Corruptor will despawn after 10 seconds if not attacked.",
+        "note": "The Corruptor will despawn after 10 seconds if not attacked",
         "npc": "Dark Elf Corruptor",
-        "order": 8,
+        "order": 9,
         "part": "Acquire a Shiny Tin Bowl",
         "receives": [
           "Fleshbound Tome"
         ],
         "text": "Kill the Dark Elf Corruptor, loot Fleshbound Tome.",
-        "warn": "you must kill the Dark Elf Corruptor BEFORE he reaches the druids"
+        "warn": "you must kill the Dark Elf Corruptor BEFORE he reaches the druids or you have to repeat the entire coin part"
       },
       {
         "gives": [
@@ -282,8 +323,9 @@
         ],
         "id": "13bdd872",
         "kind": "give",
+        "note": "She then despawns for one hour",
         "npc": "Althele",
-        "order": 9,
+        "order": 10,
         "part": "Acquire a Shiny Tin Bowl",
         "receives": [
           "Earth Stained Note"
@@ -299,8 +341,9 @@
         ],
         "id": "2e7d63dd",
         "kind": "give",
+        "note": "she constantly runs, so you have to chase her",
         "npc": "Ella Foodcrafter",
-        "order": 10,
+        "order": 11,
         "part": "Acquire a Shiny Tin Bowl",
         "receives": [
           "Shiny Tin Bowl"
@@ -316,10 +359,11 @@
             "item": "Chilled Tundra Root"
           }
         ],
-        "order": 11,
+        "note": "You need a forage skill of over 100",
+        "order": 12,
         "part": "Forage the Hardened Mixture",
         "text": "Chilled Tundra Root from Everfrost.",
-        "zone": "Everfrost"
+        "zone": "Everfrost Peaks"
       },
       {
         "id": "863e6159",
@@ -329,7 +373,7 @@
             "item": "Ripened Heartfruit"
           }
         ],
-        "order": 12,
+        "order": 13,
         "part": "Forage the Hardened Mixture",
         "text": "Ripened Heartfruit from Greater Faydark.",
         "zone": "Greater Faydark"
@@ -342,7 +386,7 @@
             "item": "Speckled Molded Mushroom"
           }
         ],
-        "order": 13,
+        "order": 14,
         "part": "Forage the Hardened Mixture",
         "text": "Speckled Molded Mushroom from Innothule Swamp.",
         "zone": "Innothule Swamp"
@@ -355,7 +399,7 @@
             "item": "Sweetened Mudroot"
           }
         ],
-        "order": 14,
+        "order": 15,
         "part": "Forage the Hardened Mixture",
         "text": "Sweetened Mudroot from Misty Thicket.",
         "zone": "Misty Thicket"
@@ -381,7 +425,7 @@
             "item": "Shiny Tin Bowl"
           }
         ],
-        "order": 15,
+        "order": 16,
         "part": "Forage the Hardened Mixture",
         "receives": [
           "Hardened Mixture"
@@ -389,10 +433,26 @@
         "text": "Combine all four items in the Shiny Tin Bowl to make a Hardened Mixture."
       },
       {
+        "id": "3c3ac871",
+        "kind": "travel",
+        "note": "Cast Egress to transport yourself to the Chess board island",
+        "order": 17,
+        "part": "Make a Runecrested Bowl",
+        "role": "action",
+        "text": "Take the Barrel Barge from the dock in Oasis of Marr to Timorous Deep",
+        "zone": "Timorous Deep"
+      },
+      {
+        "gate": {
+          "faction": "Keepers of the Art",
+          "standing": "Amiable",
+          "text": "You must /con at least amiably to the Keepers of the Art to him"
+        },
         "id": "d75077d6",
         "kind": "talk",
+        "note": "near -5875, +2845",
         "npc": "Alrik Farsight",
-        "order": 16,
+        "order": 18,
         "part": "Make a Runecrested Bowl",
         "receives": [
           "Crushed Pot"
@@ -405,7 +465,7 @@
         "gate": {
           "faction": "Keepers of the Art",
           "standing": "Amiable",
-          "text": "You must con amiable to him."
+          "text": "You must con amiable to him"
         },
         "gives": [
           {
@@ -414,14 +474,15 @@
         ],
         "id": "06029d86",
         "kind": "give",
+        "note": "Farios is in the merchant building near the caster's guild",
         "npc": "Farios Elianos",
-        "order": 17,
+        "order": 19,
         "part": "Make a Runecrested Bowl",
         "receives": [
           "Grocery List"
         ],
         "text": "Give Farios Elianos in Felwithe South the Crushed Pot to receive a Grocery List.",
-        "zone": "Felwithe South"
+        "zone": "Felwithe"
       },
       {
         "gives": [
@@ -431,8 +492,9 @@
         ],
         "id": "2ecdf564",
         "kind": "give",
+        "note": "in the Shop of All Halos",
         "npc": "Merchant Nora",
-        "order": 18,
+        "order": 20,
         "part": "Make a Runecrested Bowl",
         "receives": [
           "Bag of Provisions"
@@ -449,7 +511,7 @@
         "id": "e5921b83",
         "kind": "give",
         "npc": "Farios Elianos",
-        "order": 19,
+        "order": 21,
         "part": "Make a Runecrested Bowl",
         "receives": [
           "Receipt"
@@ -465,7 +527,7 @@
         "id": "fa9d7d2f",
         "kind": "give",
         "npc": "Alrik Farsight",
-        "order": 20,
+        "order": 22,
         "part": "Make a Runecrested Bowl",
         "receives": [
           "Ancient Pattern"
@@ -481,7 +543,7 @@
             "item": "Rose of Firiona"
           }
         ],
-        "order": 21,
+        "order": 23,
         "part": "Make a Runecrested Bowl",
         "text": "Forage a Rose of Firiona from Firiona Vie.",
         "zone": "Firiona Vie"
@@ -494,8 +556,9 @@
         ],
         "id": "e120fb8d",
         "kind": "give",
+        "note": "at +245, -75",
         "npc": "Merdan Fleetfoot",
-        "order": 22,
+        "order": 24,
         "part": "Make a Runecrested Bowl",
         "receives": [
           "Wood Painting"
@@ -512,9 +575,9 @@
         ],
         "id": "460a23c3",
         "kind": "give",
-        "note": "Next to the giant fort, at -814, -899.",
+        "note": "(-814, -899) next to the giant fort",
         "npc": "a human skeleton",
-        "order": 23,
+        "order": 25,
         "part": "Make a Runecrested Bowl",
         "receives": [
           "Silver Chained Locket"
@@ -530,8 +593,9 @@
         ],
         "id": "fcc97af5",
         "kind": "give",
+        "note": "also near the water but close to the druid guild building",
         "npc": "Niera Farbreeze",
-        "order": 24,
+        "order": 26,
         "part": "Make a Runecrested Bowl",
         "receives": [
           "Platinum Speckled Powder"
@@ -542,13 +606,15 @@
       {
         "id": "aa6a7715",
         "kind": "kill",
+        "note": "The Jade Reaver is a rare drop",
         "npc": "a black reaver",
-        "order": 25,
+        "order": 27,
         "part": "Make a Runecrested Bowl",
         "receives": [
           "Jade Reaver"
         ],
         "text": "Kill a black reaver in City of Mist, loot a Jade Reaver.",
+        "warn": "the Black Reavers are a real pain to take down",
         "zone": "City of Mist"
       },
       {
@@ -559,8 +625,9 @@
         ],
         "id": "527aba0c",
         "kind": "give",
+        "note": "in Kaladim's Everhot Forge at +350, -175",
         "npc": "Kinlo Strongarm",
-        "order": 26,
+        "order": 28,
         "part": "Make a Runecrested Bowl",
         "receives": [
           "Enchanted Clay"
@@ -577,16 +644,14 @@
             "item": "Ancient Pattern"
           },
           {
-            "item": "Platinum Speckled Powder"
-          },
-          {
             "item": "Enchanted Clay"
           },
           {
-            "item": "Pottery Wheel"
+            "item": "Platinum Speckled Powder"
           }
         ],
-        "order": 27,
+        "note": "No skill in pottery is required",
+        "order": 29,
         "part": "Make a Runecrested Bowl",
         "receives": [
           "Runecrested Bowl"
@@ -605,7 +670,7 @@
         "id": "9178e4c1",
         "kind": "give",
         "npc": "Ella Foodcrafter",
-        "order": 28,
+        "order": 30,
         "part": "Trade Stones for an Elaborate Scimitar",
         "receives": [
           "Softly Glowing Stone"
@@ -616,25 +681,44 @@
       {
         "id": "55eb79b8",
         "kind": "kill",
+        "note": "in the Karnor's Castle raid",
         "npc": "Drusilla Sathir",
-        "order": 29,
+        "order": 31,
         "part": "Trade Stones for an Elaborate Scimitar",
-        "receives": [
-          "Pulsing Green Stone"
-        ],
         "text": "Slay Drusilla Sathir in Karnor's Castle and loot a Pulsing Green Stone.",
         "zone": "Karnor's Castle"
       },
       {
         "id": "0166a397",
         "kind": "kill",
-        "note": "Once it's dead, Venril Sathirs remains will spawn.",
+        "note": "he is level 55",
         "npc": "Venril Sathir",
-        "order": 30,
+        "order": 32,
         "part": "Trade Stones for an Elaborate Scimitar",
         "text": "Kill Venril Sathir",
-        "warn": "Venril is a very tough shadow knight",
+        "warn": "hits for 300 FAST, has a 1000+ life suck spell and has three personal clerics",
         "zone": "Karnor's Castle"
+      },
+      {
+        "id": "eb1b3e3d",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Summoned: Firefly Globe"
+          }
+        ],
+        "note": "Dance of the Fireflies is a level 5 druid spell",
+        "order": 33,
+        "part": "Trade Stones for an Elaborate Scimitar",
+        "text": "Conjure a Firefly Globe with Dance of the Fireflies"
+      },
+      {
+        "id": "69099051",
+        "kind": "buy",
+        "note": "the level 49 cleric Resurrection spell",
+        "order": 34,
+        "part": "Trade Stones for an Elaborate Scimitar",
+        "text": "Buy the Resurrection spell at any cleric guild"
       },
       {
         "gives": [
@@ -642,25 +726,40 @@
             "item": "Summoned: Firefly Globe"
           }
         ],
-        "id": "c3a2a48a",
+        "id": "4c5e28e2",
         "kind": "give",
-        "note": "Give it a Spell: Resurrection.",
-        "npc": "Venril Sathirs remains",
-        "order": 31,
+        "note": "A new VS will spawn",
+        "npc": "Venril Sathir Remains",
+        "order": 35,
         "part": "Trade Stones for an Elaborate Scimitar",
-        "text": "Give Venril Sathirs remains a Summoned: Firefly Globe"
+        "text": "Give Summoned: Firefly Globe to Venril Sathir Remains"
       },
       {
-        "id": "6876368a",
+        "gives": [
+          {
+            "item": "Spell: Resurrection"
+          }
+        ],
+        "id": "cb2485d3",
+        "kind": "give",
+        "npc": "Venril Sathir Remains",
+        "order": 36,
+        "part": "Trade Stones for an Elaborate Scimitar",
+        "text": "Give Spell: Resurrection to Venril Sathir Remains",
+        "warn": "He will attack you"
+      },
+      {
+        "id": "c104434b",
         "kind": "kill",
-        "note": "The remains drop two stones, called Pulsing Green Stone.",
+        "note": "The remains will drop two stones, called Pulsing Green Stone. You can use either stone",
         "npc": "Venril Sathir",
-        "order": 32,
+        "order": 37,
         "part": "Trade Stones for an Elaborate Scimitar",
         "receives": [
           "Pulsing Green Stone"
         ],
-        "text": "Kill the triggered Venril Sathir and loot a Pulsing Green Stone"
+        "text": "Kill the triggered Venril Sathir",
+        "zone": "Karnor's Castle"
       },
       {
         "gives": [
@@ -674,13 +773,12 @@
         "id": "bb103ed4",
         "kind": "give",
         "npc": "Foloal Stormforest",
-        "order": 33,
+        "order": 38,
         "part": "Trade Stones for an Elaborate Scimitar",
         "receives": [
           "Warmly Glowing Stone"
         ],
-        "text": "Give Foloal Stormforest in Tomar's Terrorfields (277, 5768) the Pulsing Green Stone and Softly Glowing Stone to receive a Warmly Glowing Stone.",
-        "zone": "Tomar's Terrorfields"
+        "text": "Give Foloal Stormforest in Tomar's Terrorfields (277, 5768) the Pulsing Green Stone and Softly Glowing Stone to receive a Warmly Glowing Stone."
       },
       {
         "gives": [
@@ -691,7 +789,7 @@
         "id": "08606fab",
         "kind": "give",
         "npc": "Ella Foodcrafter",
-        "order": 34,
+        "order": 39,
         "part": "Trade Stones for an Elaborate Scimitar",
         "receives": [
           "Elaborate Scimitar"
@@ -702,9 +800,9 @@
       {
         "id": "67d8f340",
         "kind": "kill",
-        "note": "Level 30.",
+        "note": "level 30",
         "npc": "corrupted wooly mammoth",
-        "order": 35,
+        "order": 40,
         "part": "Cleanse Spirits",
         "receives": [
           "Chunk of Tundra"
@@ -715,9 +813,9 @@
       {
         "id": "6735695e",
         "kind": "kill",
-        "note": "Level 40.",
+        "note": "level 40",
         "npc": "corrupted shaman",
-        "order": 36,
+        "order": 41,
         "part": "Cleanse Spirits",
         "receives": [
           "Clean Lakewater"
@@ -728,9 +826,9 @@
       {
         "id": "b1981a14",
         "kind": "kill",
-        "note": "Level 40.",
+        "note": "level 40",
         "npc": "corrupted hill giant",
-        "order": 37,
+        "order": 42,
         "part": "Cleanse Spirits",
         "receives": [
           "Ancient Rock"
@@ -754,7 +852,7 @@
         "kind": "give",
         "note": "This turn in requires 46+",
         "npc": "Withered treant",
-        "order": 38,
+        "order": 43,
         "part": "Cleanse Spirits",
         "receives": [
           "Warm Pulsing Treant Heart"
@@ -770,8 +868,9 @@
         ],
         "id": "5bdd16a0",
         "kind": "give",
+        "note": "far to the east of the bridge and along the water",
         "npc": "Yeka Ias",
-        "order": 39,
+        "order": 44,
         "part": "Cleanse Spirits",
         "receives": [
           "Cleansed Spirit of Antonica"
@@ -782,40 +881,43 @@
       {
         "id": "2b048b2b",
         "kind": "kill",
-        "note": "Level 53.",
+        "note": "level 53",
         "npc": "Corrupted Seahorse",
-        "order": 40,
+        "order": 45,
         "part": "Cleanse Spirits",
         "receives": [
           "Kedge Cave Crystals"
         ],
         "text": "Kill Corrupted Seahorse (level 53) in Kedge Keep, loot Kedge Cave Crystals.",
+        "warn": "This guy hits for about 141 damage; there are a lot of crowds",
         "zone": "Kedge Keep"
       },
       {
         "id": "89d526bc",
         "kind": "kill",
-        "note": "Level 52.",
+        "note": "level 52",
         "npc": "Corrupted seafury cyclops",
-        "order": 41,
+        "order": 46,
         "part": "Cleanse Spirits",
         "receives": [
           "Ocean of Tears Seavines"
         ],
         "text": "Kill Corrupted seafury cyclops (level 52) in Ocean of Tears, loot Ocean of Tears Seavines.",
+        "warn": "also summons; you need 3-4 high level people",
         "zone": "Ocean of Tears"
       },
       {
         "id": "a5f5b62a",
         "kind": "kill",
-        "note": "Level 51.",
+        "note": "level 51",
         "npc": "Corrupted brownie",
-        "order": 42,
+        "order": 47,
         "part": "Cleanse Spirits",
         "receives": [
           "Green Heartwood Branch"
         ],
         "text": "Kill Corrupted brownie (level 51) in Lesser Faydark, loot Green Heartwood Branch.",
+        "warn": "summons and so is difficult for a Druid to solo",
         "zone": "Lesser Faydark"
       },
       {
@@ -832,8 +934,9 @@
         ],
         "id": "d6dcca20",
         "kind": "give",
+        "note": "the unicorn will not respond to you or take any items from you until you are at least level 46",
         "npc": "Pained Unicorn",
-        "order": 43,
+        "order": 48,
         "part": "Cleanse Spirits",
         "receives": [
           "Gleaming Unicorn Horn"
@@ -849,8 +952,9 @@
         ],
         "id": "03e057cb",
         "kind": "give",
+        "note": "near the mines on the left side of the river",
         "npc": "Silox Azrix",
-        "order": 44,
+        "order": 49,
         "part": "Cleanse Spirits",
         "receives": [
           "Cleansed Spirit of Faydwer"
@@ -861,35 +965,37 @@
       {
         "id": "e401b44d",
         "kind": "kill",
-        "note": "Level 55.",
+        "note": "level 55; requires a small group",
         "npc": "Ulump Pujluk",
-        "order": 45,
+        "order": 50,
         "part": "Cleanse Spirits",
         "receives": [
           "Froglok Essence"
         ],
         "text": "Kill Ulump Pujluk (level 55) in Swamp of No Hope, loot Froglok Essence.",
+        "warn": "hits for over 200 damage and has almost 100% magic resist",
         "zone": "Swamp of No Hope"
       },
       {
         "id": "f5f816f9",
         "kind": "kill",
-        "note": "Level 47.",
+        "note": "level 47",
         "npc": "Corrupted Gorilla",
-        "order": 46,
+        "order": 51,
         "part": "Cleanse Spirits",
         "receives": [
           "Green Tree Bark"
         ],
         "text": "Kill Corrupted Gorilla (level 47) in Emerald Jungle, loot Green Tree Bark.",
+        "warn": "Severilous, a very powerful dragon, will agro if you are in wolf form",
         "zone": "Emerald Jungle"
       },
       {
         "id": "2c0b89c4",
         "kind": "kill",
-        "note": "Level 46.",
+        "note": "level 46",
         "npc": "Corrupted barracuda",
-        "order": 47,
+        "order": 52,
         "part": "Cleanse Spirits",
         "receives": [
           "Pure Lakewater"
@@ -903,27 +1009,27 @@
             "item": "Froglok Essence"
           }
         ],
-        "id": "0e2d19dc",
+        "id": "476a2bae",
         "kind": "give",
-        "note": "Dolgin will give it back to you and depop (he has a 12 hour respawn).",
+        "note": "He will hand it back and despawn. Faydedar will now be spawned",
         "npc": "Dolgin Codslayer",
-        "order": 48,
+        "order": 53,
         "part": "Cleanse Spirits",
-        "text": "Give Dolgin Codslayer the Froglok Essence",
+        "text": "Give Froglok Essence to Dolgin Codslayer",
         "zone": "Timorous Deep"
       },
       {
         "id": "3f82abdf",
         "kind": "kill",
-        "note": "The triggered version of Faydedar spawns in the hidden oasis in Timorous Deep.",
+        "note": "at least level 53; the triggered version",
         "npc": "Faydedar",
-        "order": 49,
+        "order": 54,
         "part": "Cleanse Spirits",
         "receives": [
           "Pod of Seawater"
         ],
         "text": "Kill Faydedar in Lake of Ill Omen, loot Pod of Seawater.",
-        "zone": "Lake of Ill Omen"
+        "warn": "hits rapidly for up to 250 damage and has major magic resist"
       },
       {
         "gives": [
@@ -942,9 +1048,9 @@
         ],
         "id": "a6cae279",
         "kind": "give",
-        "note": "His respawn time after depop is 2 hours.",
+        "note": "His respawn time after depop is 2 hours",
         "npc": "Nekexin Virulence",
-        "order": 50,
+        "order": 55,
         "part": "Cleanse Spirits",
         "receives": [
           "Cleansed Spirit of Kunark"
@@ -970,7 +1076,7 @@
         "id": "9a6be364",
         "kind": "give",
         "npc": "Xanuusus",
-        "order": 51,
+        "order": 56,
         "part": "Acquire a Nature Walkers Scimitar!",
         "receives": [
           "Nature Walkers Scimitar"
@@ -981,14 +1087,14 @@
     ]
   },
   "page": "Druid Epic Quest",
-  "pageRev": 204106,
+  "pageRev": 204472,
   "pageid": 15164,
   "reading": {
     "factionGates": [
       {
         "faction": "Faydarks Champions",
         "standing": "Amiable",
-        "text": "high amiable required"
+        "text": "If your faction standing is too low with Faydarks Champions (high amiable required)"
       }
     ],
     "giverLoc": {
@@ -1018,9 +1124,6 @@
         "item": "Earth Stained Note"
       },
       {
-        "item": "Crushed Pot"
-      },
-      {
         "item": "Grocery List"
       },
       {
@@ -1028,6 +1131,9 @@
       },
       {
         "item": "Receipt"
+      },
+      {
+        "item": "Crushed Pot"
       },
       {
         "item": "Rose of Firiona"
@@ -1048,9 +1154,6 @@
         "item": "Runecrested Bowl"
       },
       {
-        "item": "Summoned: Firefly Globe"
-      },
-      {
         "item": "Pulsing Green Stone"
       },
       {
@@ -1058,6 +1161,9 @@
       },
       {
         "item": "Warmly Glowing Stone"
+      },
+      {
+        "item": "Summoned: Firefly Globe"
       },
       {
         "item": "Chunk of Tundra"
@@ -1109,19 +1215,28 @@
       }
     ],
     "page": "Druid Epic Quest",
-    "pageRev": 204106,
+    "pageRev": 204472,
     "prereqQuests": [],
     "problems": [
-      "The checklist says Drusilla Sathir in Karnor's Castle gives the Pulsing Green Stone; the prose and the Highlights say Venril Sathir (kill, then the remains, then the triggered version). Both routes are written as steps; the page says which one is current nowhere.",
-      "The prose calls Venril Sathir 'relatively easy to kill' and also 'a very tough shadow knight'; the same section contradicts itself.",
-      "Foloal Stormforest: the checklist puts him in Tomar's Terrorfields (277, 5768); the prose puts him in Firiona Vie (-3390, +3482).",
-      "Faydedar: the checklist puts him in Lake of Ill Omen; the prose puts the triggered version in the hidden oasis in Timorous Deep.",
-      "Drusilla Sathir may be the Drusella Sathir the app knows; the page's spelling is not confirmed as a slip, so it is not given as a spelling.",
-      "Telin's level requirement is contradictory: the page says level 50 or higher, then notes a level 46 character got the note.",
-      "Faction receipts (Indigo Brotherhood worse; Emerald Warriors, Steel Warriors, Primordial Malice better) follow the Teloa trigger section and are not tied to one step.",
-      "Summoned: Firefly Globe and the Resurrection spell appear only in the prose Venril route, not on the checklist.",
-      "The zone is written Burning Woods in the infobox and Burning Wood in the checklist.",
-      "The Shiny Tin Bowl part heading carries a warning that is written as the part's first step's danger; it is placed on the first East Karana step."
+      "Telin: the level line says you must be level 50 or higher, then a bracketed note says a level 46 druid got the note; the requirement is unclear.",
+      "Telin's faction: 'high amiable required' for Faydarks Champions is unclear; the gate is written as Amiable.",
+      "Foloal's zone: the checklist says Tomar's Terrorfields (277, 5768); the walkthrough says Firiona Vie (-3390, +3482). The step uses the checklist.",
+      "Pulsing Green Stone: the checklist names only Drusilla Sathir; the walkthrough and Foloal's dialog send you to Venril Sathir (kill, Firefly Globe, Resurrection, triggered kill), which the checklist does not name. The Venril steps are written from the walkthrough.",
+      "Venril Sathir is called 'very tough' in the walkthrough and 'relatively easy to kill' in the quest details.",
+      "Drusilla Sathir is Drusella Sathir in the highlights and walkthrough; the checklist uses Drusilla.",
+      "Faydedar: the checklist places the kill in Lake of Ill Omen; the walkthrough places the triggered Faydedar in the Timorous Deep oasis. The step uses Timorous Deep.",
+      "Yeka Ias: the checklist gives (2330, -2340); the walkthrough gives (2330, -2355).",
+      "Burning Wood (checklist) and Burning Woods (infobox start zone) name the same place; Everfrost (checklist) and Everfrost Peaks (walkthrough) too. Steps use Burning Wood and Everfrost Peaks.",
+      "Hardened Mixture: the page marks the combine as '(no-fail combine?)', so it is not certain.",
+      "Farios Elianos: the amiable line names no faction; the Crushed Pot line names Keepers of the Art. The gate uses Keepers of the Art.",
+      "Muffin for Pandos and Bat Wings are named as faction help; the page gives no step for them."
+    ],
+    "spellings": [
+      {
+        "kind": "npc",
+        "means": "Drusella Sathir",
+        "page": "Drusilla Sathir"
+      }
     ],
     "steps": [
       {
@@ -1133,8 +1248,16 @@
         ],
         "say": "I will take action",
         "text": "Speak with Telin Darkforest",
-        "warn": "roaming sarnak who will camp your corpse if you respawn on him",
+        "warn": "You must be ready to face Dark Elfs; Nuien triggers Teloa, who triggers them",
         "zone": "Burning Wood"
+      },
+      {
+        "kind": "kill",
+        "note": "Spawns her, with a 7 minute respawn",
+        "npc": "orc pawn",
+        "part": "Acquire a Shiny Tin Bowl",
+        "text": "Kill orc pawns until Faelin Bloodbriar spawns",
+        "zone": "Greater Faydark"
       },
       {
         "gives": [
@@ -1143,13 +1266,13 @@
           }
         ],
         "kind": "give",
-        "note": "She has an orc pawn placeholder, so kill every pawn you see to make her spawn.",
+        "note": "She runs constantly and won't stop when hailed; keep running after her",
         "npc": "Faelin Bloodbriar",
         "part": "Acquire a Shiny Tin Bowl",
         "receives": [
           "Faelin`s Ring"
         ],
-        "text": "Spawn Faelin Bloodbriar and give her the Worn Note",
+        "text": "Give Worn note to Faelin Bloodbriar",
         "zone": "Greater Faydark"
       },
       {
@@ -1159,19 +1282,20 @@
           }
         ],
         "kind": "give",
+        "note": "4 hour repop on the Teir`Dal Reaver",
         "npc": "Giz X`Tin",
         "part": "Acquire a Shiny Tin Bowl",
         "receives": [
           "Dark Metal Coin"
         ],
-        "text": "Give Giz X`Tin the Faelin`s Ring",
-        "warn": "He has tons of HP, backstabs, and summons; don't try to solo him",
+        "text": "Give Faelin`s Ring to Giz X`Tin",
+        "warn": "Level 50 Teir`Dal Reaver spawns and attacks; tons of HP, backstabs, summons",
         "zone": "Kithicor Forest"
       },
       {
         "gate": {
           "standing": "Amiable",
-          "text": "He will not accept the coin at apprehensive - he must be amiable."
+          "text": "He will not accept the coin at apprehensive - he must be amiable"
         },
         "gives": [
           {
@@ -1179,12 +1303,13 @@
           }
         ],
         "kind": "give",
+        "note": "Turn into wolf form if necessary",
         "npc": "Telin Darkforest",
         "part": "Acquire a Shiny Tin Bowl",
         "receives": [
           "Worn Dark Metal Coin"
         ],
-        "text": "Give Telin Darkforest the Dark Metal Coin",
+        "text": "Give Dark Metal Coin to Telin Darkforest",
         "zone": "Burning Wood"
       },
       {
@@ -1194,13 +1319,14 @@
           }
         ],
         "kind": "give",
+        "note": "Near -3658, -1593",
         "npc": "Althele",
         "part": "Acquire a Shiny Tin Bowl",
         "receives": [
           "Braided Grass Amulet"
         ],
-        "text": "Give Althele the Worn Dark Metal Coin",
-        "warn": "You must be ready to face Dark Elfs, by starting East Karana part",
+        "text": "Give Worn Dark Metal Coin to Althele",
+        "warn": "Once you start this section you begin a chain of events",
         "zone": "East Karana"
       },
       {
@@ -1210,10 +1336,10 @@
           }
         ],
         "kind": "give",
-        "note": "Amulet is returned",
+        "note": "At -2300, -930; the amulet is returned",
         "npc": "Sionae",
         "part": "Acquire a Shiny Tin Bowl",
-        "text": "Give Sionae the Braided Grass Amulet",
+        "text": "Give Braided Grass Amulet to Sionae",
         "zone": "East Karana"
       },
       {
@@ -1223,10 +1349,10 @@
           }
         ],
         "kind": "give",
-        "note": "Amulet is returned",
+        "note": "At -3650, 300; the amulet is returned. Spawns near the gnolls, out of tracking range",
         "npc": "Nuien",
         "part": "Acquire a Shiny Tin Bowl",
-        "text": "Give Nuien the Braided Grass Amulet",
+        "text": "Give Braided Grass Amulet to Nuien",
         "zone": "East Karana"
       },
       {
@@ -1236,23 +1362,41 @@
           }
         ],
         "kind": "give",
-        "note": "They run really fast when spawned, almost SoW fast",
+        "note": "At -3800, -2860. The Dark Elf Corruptor and two Dark Elf Reavers spawn at -700, -1450",
         "npc": "Teloa",
         "part": "Acquire a Shiny Tin Bowl",
-        "text": "Give Teloa the Braided Grass Amulet, spawning the Dark Elf Corruptor and two Dark Elf Reavers",
-        "warn": "CAUTION, THIS STEP SPAWNS AN ENEMY YOU MUST INTERCEPT",
+        "text": "Give Braided Grass Amulet to Teloa",
+        "warn": "Spawns an enemy you must intercept; they run almost SoW fast",
         "zone": "East Karana"
       },
       {
+        "factions": [
+          {
+            "faction": "Indigo Brotherhood",
+            "up": false
+          },
+          {
+            "faction": "Emerald Warriors",
+            "up": true
+          },
+          {
+            "faction": "Steel Warriors",
+            "up": true
+          },
+          {
+            "faction": "Primordial Malice",
+            "up": true
+          }
+        ],
         "kind": "kill",
-        "note": "The Corruptor will despawn after 10 seconds if not attacked.",
+        "note": "Despawns after 10 seconds if not attacked",
         "npc": "Dark Elf Corruptor",
         "part": "Acquire a Shiny Tin Bowl",
         "receives": [
           "Fleshbound Tome"
         ],
-        "text": "Kill the Dark Elf Corruptor and loot the Fleshbound Tome",
-        "warn": "you must kill the Dark Elf Corruptor BEFORE he reaches the druids"
+        "text": "Kill the Dark Elf Corruptor",
+        "warn": "Kill it before it reaches the druids, or you repeat the entire coin part"
       },
       {
         "gives": [
@@ -1261,12 +1405,13 @@
           }
         ],
         "kind": "give",
+        "note": "She despawns for one hour, so get every Corruptor kill before turning in a tome",
         "npc": "Althele",
         "part": "Acquire a Shiny Tin Bowl",
         "receives": [
           "Earth Stained Note"
         ],
-        "text": "Give Althele the Fleshbound Tome",
+        "text": "Give Fleshbound Tome to Althele",
         "zone": "East Karana"
       },
       {
@@ -1276,12 +1421,13 @@
           }
         ],
         "kind": "give",
+        "note": "She constantly runs, so you have to chase her",
         "npc": "Ella Foodcrafter",
         "part": "Acquire a Shiny Tin Bowl",
         "receives": [
           "Shiny Tin Bowl"
         ],
-        "text": "Give Ella Foodcrafter the Earth Stained Note",
+        "text": "Give Earth Stained Note to Ella Foodcrafter",
         "zone": "Misty Thicket"
       },
       {
@@ -1291,9 +1437,10 @@
             "item": "Chilled Tundra Root"
           }
         ],
+        "note": "Needs a forage skill over 100",
         "part": "Forage the Hardened Mixture",
-        "text": "Forage Chilled Tundra Root from Everfrost",
-        "zone": "Everfrost"
+        "text": "Forage Chilled Tundra Root",
+        "zone": "Everfrost Peaks"
       },
       {
         "kind": "get",
@@ -1303,7 +1450,7 @@
           }
         ],
         "part": "Forage the Hardened Mixture",
-        "text": "Forage Ripened Heartfruit from Greater Faydark",
+        "text": "Forage Ripened Heartfruit",
         "zone": "Greater Faydark"
       },
       {
@@ -1314,7 +1461,7 @@
           }
         ],
         "part": "Forage the Hardened Mixture",
-        "text": "Forage Speckled Molded Mushroom from Innothule Swamp",
+        "text": "Forage Speckled Molded Mushroom",
         "zone": "Innothule Swamp"
       },
       {
@@ -1325,7 +1472,7 @@
           }
         ],
         "part": "Forage the Hardened Mixture",
-        "text": "Forage Sweetened Mudroot from Misty Thicket",
+        "text": "Forage Sweetened Mudroot",
         "zone": "Misty Thicket"
       },
       {
@@ -1351,10 +1498,24 @@
         "receives": [
           "Hardened Mixture"
         ],
-        "text": "Combine all four items in the Shiny Tin Bowl to make a Hardened Mixture"
+        "text": "Combine all four items in the Shiny Tin Bowl"
       },
       {
+        "kind": "travel",
+        "note": "Or cast Egress to reach the chess board island",
+        "part": "Make a Runecrested Bowl",
+        "role": "action",
+        "text": "Take the Barrel Barge from the Oasis of Marr dock to Timorous Deep",
+        "zone": "Timorous Deep"
+      },
+      {
+        "gate": {
+          "faction": "Keepers of the Art",
+          "standing": "Amiable",
+          "text": "You must /con at least amiably to the Keepers of the Art to him"
+        },
         "kind": "talk",
+        "note": "Chess Island, near -5875, +2845",
         "npc": "Alrik Farsight",
         "part": "Make a Runecrested Bowl",
         "receives": [
@@ -1368,7 +1529,7 @@
         "gate": {
           "faction": "Keepers of the Art",
           "standing": "Amiable",
-          "text": "You must con amiable to him."
+          "text": "You must con amiable to him"
         },
         "gives": [
           {
@@ -1376,13 +1537,14 @@
           }
         ],
         "kind": "give",
+        "note": "In the merchant building near the caster's guild",
         "npc": "Farios Elianos",
         "part": "Make a Runecrested Bowl",
         "receives": [
           "Grocery List"
         ],
-        "text": "Give Farios Elianos the Crushed Pot",
-        "zone": "Felwithe South"
+        "text": "Give Crushed Pot to Farios Elianos",
+        "zone": "Felwithe"
       },
       {
         "gives": [
@@ -1391,13 +1553,14 @@
           }
         ],
         "kind": "give",
+        "note": "Inside the Shop of All Halos",
         "npc": "Merchant Nora",
         "part": "Make a Runecrested Bowl",
         "receives": [
           "Bag of Provisions"
         ],
-        "text": "Give Merchant Nora the Grocery List",
-        "zone": "Northern Felwithe"
+        "text": "Give Grocery List to Merchant Nora",
+        "zone": "North Felwithe"
       },
       {
         "gives": [
@@ -1411,7 +1574,7 @@
         "receives": [
           "Receipt"
         ],
-        "text": "Give Farios Elianos the Bag of Provisions"
+        "text": "Give Bag of Provisions to Farios Elianos"
       },
       {
         "gives": [
@@ -1425,7 +1588,7 @@
         "receives": [
           "Ancient Pattern"
         ],
-        "text": "Give Alrik Farsight the Receipt",
+        "text": "Give Receipt to Alrik Farsight",
         "zone": "Timorous Deep"
       },
       {
@@ -1436,7 +1599,7 @@
           }
         ],
         "part": "Make a Runecrested Bowl",
-        "text": "Forage a Rose of Firiona from Firiona Vie",
+        "text": "Forage a Rose of Firiona",
         "zone": "Firiona Vie"
       },
       {
@@ -1446,13 +1609,14 @@
           }
         ],
         "kind": "give",
+        "note": "He is at +245, -75",
         "npc": "Merdan Fleetfoot",
         "part": "Make a Runecrested Bowl",
         "receives": [
           "Wood Painting"
         ],
         "say": "Who is Niera?",
-        "text": "Hail Merdan Fleetfoot and hand him the Rose of Firiona",
+        "text": "Hand the Rose of Firiona to Merdan Fleetfoot",
         "zone": "Surefall Glade"
       },
       {
@@ -1462,13 +1626,13 @@
           }
         ],
         "kind": "give",
-        "note": "Next to the giant fort, at -814, -899.",
+        "note": "Next to the giant fort at -814, -899; invis to avoid wandering mobs",
         "npc": "a human skeleton",
         "part": "Make a Runecrested Bowl",
         "receives": [
           "Silver Chained Locket"
         ],
-        "text": "Give a human skeleton the Wood Painting",
+        "text": "Give Wood Painting to a human skeleton",
         "zone": "Frontier Mountains"
       },
       {
@@ -1478,22 +1642,25 @@
           }
         ],
         "kind": "give",
+        "note": "Near the water, close to the druid guild building",
         "npc": "Niera Farbreeze",
         "part": "Make a Runecrested Bowl",
         "receives": [
           "Platinum Speckled Powder"
         ],
-        "text": "Give Niera Farbreeze the Silver Chained Locket",
+        "text": "Give Silver Chained Locket to Niera Farbreeze",
         "zone": "Surefall Glade"
       },
       {
         "kind": "kill",
+        "note": "The Jade Reaver is a rare drop; the black reaver is about level 52",
         "npc": "a black reaver",
         "part": "Make a Runecrested Bowl",
         "receives": [
           "Jade Reaver"
         ],
-        "text": "Kill a black reaver and loot a Jade Reaver",
+        "text": "Kill a black reaver",
+        "warn": "The Black Reavers are a real pain to take down",
         "zone": "City of Mist"
       },
       {
@@ -1503,12 +1670,13 @@
           }
         ],
         "kind": "give",
+        "note": "In Kaladim's Everhot Forge, at +350, -175",
         "npc": "Kinlo Strongarm",
         "part": "Make a Runecrested Bowl",
         "receives": [
           "Enchanted Clay"
         ],
-        "text": "Give Kinlo Strongarm the Jade Reaver",
+        "text": "Give Jade Reaver to Kinlo Strongarm",
         "zone": "North Kaladim"
       },
       {
@@ -1518,20 +1686,18 @@
             "item": "Ancient Pattern"
           },
           {
-            "item": "Platinum Speckled Powder"
-          },
-          {
             "item": "Enchanted Clay"
           },
           {
-            "item": "Pottery Wheel"
+            "item": "Platinum Speckled Powder"
           }
         ],
+        "note": "No skill in pottery is required",
         "part": "Make a Runecrested Bowl",
         "receives": [
           "Runecrested Bowl"
         ],
-        "text": "Combine the Ancient Pattern, Platinum Speckled Powder, and Enchanted Clay in a Pottery Wheel"
+        "text": "Combine Ancient Pattern, Platinum Speckled Powder, and Enchanted Clay in a Pottery Wheel"
       },
       {
         "gives": [
@@ -1548,27 +1714,45 @@
         "receives": [
           "Softly Glowing Stone"
         ],
-        "text": "Give Ella Foodcrafter the Hardened Mixture and Runecrested Bowl",
+        "text": "Give Hardened Mixture and Runecrested Bowl to Ella Foodcrafter",
         "zone": "Misty Thicket"
       },
       {
         "kind": "kill",
+        "note": "Karnor's Castle raid",
         "npc": "Drusilla Sathir",
         "part": "Trade Stones for an Elaborate Scimitar",
         "receives": [
           "Pulsing Green Stone"
         ],
-        "text": "Slay Drusilla Sathir and loot a Pulsing Green Stone",
+        "text": "Slay Drusilla Sathir",
         "zone": "Karnor's Castle"
       },
       {
         "kind": "kill",
-        "note": "Once it's dead, Venril Sathirs remains will spawn.",
+        "note": "Level 55. Its remains spawn after it dies",
         "npc": "Venril Sathir",
         "part": "Trade Stones for an Elaborate Scimitar",
         "text": "Kill Venril Sathir",
-        "warn": "Venril is a very tough shadow knight",
+        "warn": "Hits for 300 FAST, has a 1000+ life suck spell and three healing clerics",
         "zone": "Karnor's Castle"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Summoned: Firefly Globe"
+          }
+        ],
+        "note": "Dance of the Fireflies is a level 5 druid spell",
+        "part": "Trade Stones for an Elaborate Scimitar",
+        "text": "Conjure a Firefly Globe with Dance of the Fireflies"
+      },
+      {
+        "kind": "buy",
+        "note": "Level 49 cleric spell",
+        "part": "Trade Stones for an Elaborate Scimitar",
+        "text": "Buy the Resurrection spell at any cleric guild"
       },
       {
         "gives": [
@@ -1577,20 +1761,28 @@
           }
         ],
         "kind": "give",
-        "note": "Give it a Spell: Resurrection.",
-        "npc": "Venril Sathirs remains",
+        "note": "A new Venril Sathir spawns",
+        "npc": "Venril Sathir Remains",
         "part": "Trade Stones for an Elaborate Scimitar",
-        "text": "Give Venril Sathirs remains a Summoned: Firefly Globe"
+        "text": "Give Summoned: Firefly Globe to Venril Sathir Remains"
+      },
+      {
+        "kind": "give",
+        "npc": "Venril Sathir Remains",
+        "part": "Trade Stones for an Elaborate Scimitar",
+        "text": "Give Spell: Resurrection to Venril Sathir Remains",
+        "warn": "He will attack you"
       },
       {
         "kind": "kill",
-        "note": "The remains drop two stones, called Pulsing Green Stone.",
+        "note": "Two Pulsing Green Stone drop; you can use either",
         "npc": "Venril Sathir",
         "part": "Trade Stones for an Elaborate Scimitar",
         "receives": [
           "Pulsing Green Stone"
         ],
-        "text": "Kill the triggered Venril Sathir and loot a Pulsing Green Stone"
+        "text": "Kill the triggered Venril Sathir",
+        "zone": "Karnor's Castle"
       },
       {
         "gives": [
@@ -1602,12 +1794,13 @@
           }
         ],
         "kind": "give",
+        "note": "At 277, 5768",
         "npc": "Foloal Stormforest",
         "part": "Trade Stones for an Elaborate Scimitar",
         "receives": [
           "Warmly Glowing Stone"
         ],
-        "text": "Give Foloal Stormforest the Pulsing Green Stone and Softly Glowing Stone",
+        "text": "Give Softly Glowing Stone and Pulsing Green Stone to Foloal Stormforest",
         "zone": "Tomar's Terrorfields"
       },
       {
@@ -1622,40 +1815,40 @@
         "receives": [
           "Elaborate Scimitar"
         ],
-        "text": "Give Ella Foodcrafter the Warmly Glowing Stone",
+        "text": "Give Warmly Glowing Stone to Ella Foodcrafter",
         "zone": "Misty Thicket"
       },
       {
         "kind": "kill",
-        "note": "Level 30.",
+        "note": "Level 30. Kill calves (placeholders) until the tainted mammoth spawns; kill it to spawn this",
         "npc": "corrupted wooly mammoth",
         "part": "Cleanse Spirits",
         "receives": [
           "Chunk of Tundra"
         ],
-        "text": "Kill corrupted wooly mammoth and loot a Chunk of Tundra",
+        "text": "Kill corrupted wooly mammoth",
         "zone": "Everfrost Peaks"
       },
       {
         "kind": "kill",
-        "note": "Level 40.",
+        "note": "Level 40. Kill the side spawns on the underwater tower for the tainted aquagoblin",
         "npc": "corrupted shaman",
         "part": "Cleanse Spirits",
         "receives": [
           "Clean Lakewater"
         ],
-        "text": "Kill corrupted shaman and loot Clean Lakewater",
+        "text": "Kill corrupted shaman",
         "zone": "Lake Rathetear"
       },
       {
         "kind": "kill",
-        "note": "Level 40.",
+        "note": "Level 40. Kill hill giants south of the guard tower until the tainted one spawns",
         "npc": "corrupted hill giant",
         "part": "Cleanse Spirits",
         "receives": [
           "Ancient Rock"
         ],
-        "text": "Kill corrupted hill giant and loot an Ancient Rock",
+        "text": "Kill corrupted hill giant",
         "zone": "Rathe Mountains"
       },
       {
@@ -1671,13 +1864,13 @@
           }
         ],
         "kind": "give",
-        "note": "This turn in requires 46+",
+        "note": "This turn-in requires level 46+",
         "npc": "Withered treant",
         "part": "Cleanse Spirits",
         "receives": [
           "Warm Pulsing Treant Heart"
         ],
-        "text": "Give Withered treant the Chunk of Tundra, Clean Lakewater, and Ancient Rock",
+        "text": "Give Chunk of Tundra, Clean Lakewater, and Ancient Rock to Withered treant",
         "zone": "Northern Karana"
       },
       {
@@ -1687,45 +1880,49 @@
           }
         ],
         "kind": "give",
+        "note": "Far east of the bridge, along the water",
         "npc": "Yeka Ias",
         "part": "Cleanse Spirits",
         "receives": [
           "Cleansed Spirit of Antonica"
         ],
-        "text": "Give Yeka Ias the Warm Pulsing Treant Heart",
+        "text": "Give Warm Pulsing Treant Heart to Yeka Ias",
         "zone": "Southern Karana"
       },
       {
         "kind": "kill",
-        "note": "Level 53.",
+        "note": "Level 53. Kill seahorses until the tainted one spawns, then kill it",
         "npc": "Corrupted Seahorse",
         "part": "Cleanse Spirits",
         "receives": [
           "Kedge Cave Crystals"
         ],
-        "text": "Kill Corrupted Seahorse and loot Kedge Cave Crystals",
+        "text": "Kill Corrupted Seahorse",
+        "warn": "Hits for about 141 damage; there are a lot of crowds",
         "zone": "Kedge Keep"
       },
       {
         "kind": "kill",
-        "note": "Level 52.",
+        "note": "Level 52. On the Sea Fury island west of Sister Island",
         "npc": "Corrupted seafury cyclops",
         "part": "Cleanse Spirits",
         "receives": [
           "Ocean of Tears Seavines"
         ],
-        "text": "Kill Corrupted seafury cyclops and loot Ocean of Tears Seavines",
+        "text": "Kill Corrupted seafury cyclops",
+        "warn": "Also summons; you need 3-4 high level people",
         "zone": "Ocean of Tears"
       },
       {
         "kind": "kill",
-        "note": "Level 51.",
+        "note": "Level 51. Kill brownie scouts at 0, 0 until the tainted one spawns",
         "npc": "Corrupted brownie",
         "part": "Cleanse Spirits",
         "receives": [
           "Green Heartwood Branch"
         ],
-        "text": "Kill Corrupted brownie and loot Green Heartwood Branch",
+        "text": "Kill Corrupted brownie",
+        "warn": "Summons; difficult for a Druid to solo",
         "zone": "Lesser Faydark"
       },
       {
@@ -1741,12 +1938,13 @@
           }
         ],
         "kind": "give",
+        "note": "The unicorn will not respond until level 46",
         "npc": "Pained Unicorn",
         "part": "Cleanse Spirits",
         "receives": [
           "Gleaming Unicorn Horn"
         ],
-        "text": "Give Pained Unicorn the Kedge Cave Crystals, Ocean of Tears Seavines, and Green Heartwood Branch",
+        "text": "Give Kedge Cave Crystals, Ocean of Tears Seavines, and Green Heartwood Branch to Pained Unicorn",
         "zone": "Lesser Faydark"
       },
       {
@@ -1756,45 +1954,48 @@
           }
         ],
         "kind": "give",
+        "note": "Near the mines on the left side of the river",
         "npc": "Silox Azrix",
         "part": "Cleanse Spirits",
         "receives": [
           "Cleansed Spirit of Faydwer"
         ],
-        "text": "Give Silox Azrix the Gleaming Unicorn Horn",
+        "text": "Give Gleaming Unicorn Horn to Silox Azrix",
         "zone": "Ak'Anon"
       },
       {
         "kind": "kill",
-        "note": "Level 55.",
+        "note": "Level 55. Requires a small group",
         "npc": "Ulump Pujluk",
         "part": "Cleanse Spirits",
         "receives": [
           "Froglok Essence"
         ],
-        "text": "Kill Ulump Pujluk and loot Froglok Essence",
+        "text": "Kill Ulump Pujluk",
+        "warn": "Hits for over 200 damage; almost 100% magic resist",
         "zone": "Swamp of No Hope"
       },
       {
         "kind": "kill",
-        "note": "Level 47.",
+        "note": "Level 47. Tottering Gorillas are its placeholder",
         "npc": "Corrupted Gorilla",
         "part": "Cleanse Spirits",
         "receives": [
           "Green Tree Bark"
         ],
-        "text": "Kill Corrupted Gorilla and loot Green Tree Bark",
+        "text": "Kill Corrupted Gorilla",
+        "warn": "Severilous, a very powerful dragon, will agro if you are in wolf form",
         "zone": "Emerald Jungle"
       },
       {
         "kind": "kill",
-        "note": "Level 46.",
+        "note": "Level 46. Kill the placeholder barracudas until the tainted one spawns",
         "npc": "Corrupted barracuda",
         "part": "Cleanse Spirits",
         "receives": [
           "Pure Lakewater"
         ],
-        "text": "Kill the Corrupted barracuda and loot the Pure Lakewater",
+        "text": "Kill the Corrupted barracuda",
         "zone": "Lake of Ill Omen"
       },
       {
@@ -1804,22 +2005,23 @@
           }
         ],
         "kind": "give",
-        "note": "Dolgin will give it back to you and depop (he has a 12 hour respawn).",
+        "note": "He hands it back and despawns; this spawns Faydedar in the oasis",
         "npc": "Dolgin Codslayer",
         "part": "Cleanse Spirits",
-        "text": "Give Dolgin Codslayer the Froglok Essence",
+        "text": "Give Froglok Essence to Dolgin Codslayer",
         "zone": "Timorous Deep"
       },
       {
         "kind": "kill",
-        "note": "The triggered version of Faydedar spawns in the hidden oasis in Timorous Deep.",
+        "note": "At least level 53; this is the triggered version",
         "npc": "Faydedar",
         "part": "Cleanse Spirits",
         "receives": [
           "Pod of Seawater"
         ],
-        "text": "Kill Faydedar and loot the Pod of Seawater",
-        "zone": "Lake of Ill Omen"
+        "text": "Kill Faydedar",
+        "warn": "Hits rapidly for up to 250 damage; has major magic resist",
+        "zone": "Timorous Deep"
       },
       {
         "gives": [
@@ -1837,13 +2039,13 @@
           }
         ],
         "kind": "give",
-        "note": "His respawn time after depop is 2 hours.",
+        "note": "At +3660, -790; his respawn after he depops is 2 hours",
         "npc": "Nekexin Virulence",
         "part": "Cleanse Spirits",
         "receives": [
           "Cleansed Spirit of Kunark"
         ],
-        "text": "Give Nekexin Virulence the Froglok Essence, Pod of Seawater, Green Tree Bark, and Pure Lakewater",
+        "text": "Give Froglok Essence, Pod of Seawater, Green Tree Bark, and Pure Lakewater to Nekexin Virulence",
         "zone": "The Overthere"
       },
       {
@@ -1862,19 +2064,23 @@
           }
         ],
         "kind": "give",
+        "note": "After Dungeons of Norrath, the title Naturewalker is also awarded",
         "npc": "Xanuusus",
         "part": "Acquire a Nature Walkers Scimitar!",
         "receives": [
           "Nature Walkers Scimitar"
         ],
-        "text": "Give Xanuusus the Elaborate Scimitar and three cleansed spirits",
+        "text": "Give Elaborate Scimitar and three Cleansed Spirits to Xanuusus",
         "zone": "North Karana"
       }
     ],
-    "wikiFix": "Make the checklist name the same NPCs, zones and items as the prose: the Venril Sathir route or Drusilla for the Pulsing Green Stone, Foloal's zone, Faydedar's zone, and add the Dolgin and Summoned: Firefly Globe steps."
+    "wikiFix": "Make the checklist the one source: add the Venril Sathir route and the Dolgin Codslayer trigger, name one zone for Faydedar (Timorous Deep) and Foloal, and use one spelling each for Drusilla/Drusella Sathir, Burning Wood and Everfrost."
   },
   "reason": "contradiction",
-  "reviewedAt": "2026-12-12",
+  "reviewedAt": "2026-12-14",
+  "ruled": [
+    "steps: step \"Slay Drusilla Sathir in Karnor's Castle and loot a\": receives drops Pulsing Green Stone"
+  ],
   "rulesHash": "8e33962398f3",
   "signals": [
     "proseSteps",
@@ -1887,9 +2093,9 @@
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "item \"Pottery Wheel\": not in our data"
+      "item \"Spell: Resurrection\": not in our data"
     ]
   },
   "verdict": "override",
-  "wikiFix": "Make the checklist name the same NPCs, zones and items as the prose: the Venril Sathir route or Drusilla for the Pulsing Green Stone, Foloal's zone, Faydedar's zone, and add the Dolgin and Summoned: Firefly Globe steps."
+  "wikiFix": "Make the checklist the one source: add the Venril Sathir route (kill, Firefly Globe, Resurrection, triggered kill) and the Dolgin Codslayer trigger; give Foloal Stormforest one zone (Tomar's Terrorfields vs Firiona Vie) and Faydedar one zone (Lake of Ill Omen vs Timorous Deep); say whether Drusilla/Drusella Sathir or Venril Sathir drops the Pulsing Green Stone; use one spelling each for Drusilla/Drusella and Burning Wood/Burning Woods; fix [Felwithe North]] link."
 }
