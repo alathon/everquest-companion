@@ -513,6 +513,18 @@ where one exists.
       Buffs and Permanent sets for the board's classes and Level box (`BisPrefs.countBuffs`, on by
       default). `BisOptions.outside` lowers the room (`roomFor`), never the soft cap's fifth. A target typed
       on an attribute is the whole character's too. The totals table's gear columns stay gear only.
+    - ONLY BUFFS YOU CAN CAST NOW (owner, 2026-12-14: "use the buffs recommended, as long as i can use them";
+      `shared/spellSetUsable.ts`, tests `tests/spellSetUsable.test.mts`): `usableTrioBuffs` takes the spells the
+      character cannot cast now OUT of the dataset before the suggestion is solved, so the rung held takes the
+      line (Guardian IV for an unscribed Shroud of the Spirits; filtering the solved set instead would lose it to
+      the Lines rule), then solves the full set once more only to name what was left out. Evidence: the
+      `/outputfile spellbook` export with the log's scribes since (`useSpellbookDump`), the log's casts, ranks,
+      memorized gems and saved sets (`useKnownSpells`, lifted out of `useSpellSetSuggestInputs`), and the level
+      at the rank held (`rankedUnlocks`) against min(Level box, stated level). Reasons: not scribed (an export
+      lacks it), not seen (no export, no log evidence: UNKNOWN IS NOT COUNTED), needs motes (`moteDownInputs`
+      rank and motes), needs a level. Nothing counts until the spellbook read answers (no number that jumps).
+      The words: `statOutside.notCountedText` (per row, by the buff's stat keys), counted buffs named at the
+      rank held ("Rage IX"); the AC row's stat cell and buff cell say AC is item AC (`bisText.ITEM_AC_NOTE`).
     - A CARD'S SCORE IS WHAT THE ITEM ADDS: `cellScore` takes the cell (`otherHaste` and `rest`), so points past
       a cap count its `over` rate (`bisCaps.countedBeside`; `TierTerm.counted`). When a cap binds, the exact
       search runs again at the past-the-cap prices and the better end wins (`chooseLoadout`).

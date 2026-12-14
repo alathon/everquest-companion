@@ -9,7 +9,7 @@ import type { OutsideStats } from '../../../../shared/planner/statOutside'
 import { WORN_CAPS, isAttribute } from '../../../../shared/planner/statCaps'
 import { RANKED_TIERS, type AimStat, type TierSetup } from '../../../../shared/planner/tierChips'
 import type { TierModel, TierTerm } from '../../../../shared/planner/tierWeights'
-import { buffWords, changeOf, countedText, fillOf, outsideText, totalText, type TotalsRow } from './bisText'
+import { ITEM_AC_NOTE, buffWords, changeOf, countedText, fillOf, outsideText, totalText, type TotalsRow } from './bisText'
 
 /** The most of a stat any gear gives, where worked out (`mostPossible`). */
 export type MostPossible = Readonly<Partial<Record<AimStat, number>>>
@@ -54,9 +54,11 @@ function rowLabel(stat: AimStat): string {
 }
 
 /** What stands beside the gear, in words. */
-function besideWhy(stat: AimStat, n: number, outside: OutsideStats): string | undefined {
+function besideWhy(stat: AimStat, outside: OutsideStats): string | undefined {
   if (isAttribute(stat)) return outsideText(stat, outside)
-  return n === 0 ? undefined : buffWords(stat === 'HP' ? ['HP'] : stat === 'MANA' ? ['MP'] : undefined, stat, outside)
+  // A stat no counted buff gives still names the suggested ones not counted (and AC its unit).
+  const why = buffWords(stat === 'HP' ? ['HP'] : stat === 'MANA' ? ['MP'] : undefined, stat, outside)
+  return why === '' ? undefined : why
 }
 
 export interface AimTable {
@@ -101,11 +103,12 @@ export function aimRows(best: readonly Pick<GearRow, 'stats'>[], worn: readonly 
       {
         chip: stat,
         label: rowLabel(stat),
+        ...(stat === 'AC' ? { labelWhy: ITEM_AC_NOTE } : {}),
         tier: setup.board[laneChip(stat)],
         best: totalText(stat, gear.best),
         worn: totalText(stat, gear.worn),
         ...(n === 0 ? {} : { outside: `${n > 0 ? '+' : ''}${totalText(stat, n)}`, outsideN: n }),
-        outsideWhy: besideWhy(stat, n, outside),
+        outsideWhy: besideWhy(stat, outside),
         withBuffs: totalText(stat, total.best),
         ...(stat === 'END_REGEN' && gear.best > total.best - n ? { withBuffsWhy: END_REGEN_WHY } : {}),
         ...target,

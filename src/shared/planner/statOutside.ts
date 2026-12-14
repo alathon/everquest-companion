@@ -7,7 +7,7 @@
 // The sheet held the GEAR's total alone to the cap, so a character with 99 STR of their own and 200
 // from buffs was told 406 STR of gear was all worth full price. Here are the three parts that are not
 // gear: the race's and classes' starting stats, the Innate Eminence AA, and the buffs the Spell sets
-// tab suggests for the classes (Buffs and Permanent, `lib/useTrioBuffs.ts` asks for them).
+// tab suggests for the classes (Buffs and Permanent; `gear/useOutsideStats.ts` asks for them).
 //
 // THE SUM IS THE GAME'S: the owner's stats window, 2026-12-12 (WAR/MNK/SHM, Iksar, Innate Eminence 7,
 // no STR buff) read STR 397 with 298 on his gear: 70 + 10 + 5 + 14 = 99.
@@ -15,11 +15,17 @@
 // PAST A SOFT CAP A POINT STILL COUNTS (owner: *"but don't; toss out all str, it's no longer a hard
 // cap"*): the cap keeps its `over`; only the room under it is smaller (`roomFor`).
 //
+// ONLY THE BUFFS THE CHARACTER CAN CAST NOW COUNT (owner, 2026-12-14: *"use the buffs recommended, as
+// long as i can use them"*; `spellSetUsable.ts` decides which): `skipped` keeps the ones the full
+// suggestion had that are not counted, with why, and `from` names a counted buff at the rank held
+// ("Rage IX"), for the column's hover.
+//
 // PURE, relative value imports (the shared/planner house rule) so the node test runner loads it.
 
 import { aaFold } from '../aaLogMatch'
 import type { ClassAbbr } from '../classCombo'
 import type { BuffTotals } from '../spellLoadout'
+import type { SkippedBuff, TrioBuff } from '../spellSetUsable'
 import { isGearStatKey, type GearStatKey, type GearStats } from './gear'
 import { ATTRIBUTES, type Attribute, type StatCaps } from './statCaps'
 
@@ -70,8 +76,25 @@ export interface OutsideStats {
   race: string | null
   /** everything the buffs give, as an item would state it (haste a percent), so the board's chips read it the same way */
   buffStats: GearStats
-  /** which buffs give which stat, for the words */
+  /** which buffs give which stat, for the words: named at the rank held ("Rage IX") when `counted` says it */
   from: Readonly<Partial<Record<GearStatKey, readonly string[]>>>
+  /** the suggested buffs the character cannot cast now, not counted (`spellSetUsable.ts`); empty when none */
+  skipped: readonly SkippedBuff[]
+}
+
+/** What the buffs' words read beside their totals: the counted ones' names at their rank, and the skipped ones. */
+export interface BuffNotes {
+  counted?: readonly TrioBuff[]
+  skipped?: readonly SkippedBuff[]
+}
+
+/**
+ * " Not counted: Shroud of the Spirits (AC +26), not scribed.": the suggested buffs giving one of `keys` that the
+ * character cannot cast now (owner, 2026-12-14: *"as long as i can use them"*); '' for none. Leads with a space.
+ */
+export function notCountedText(keys: readonly string[], o: Pick<OutsideStats, 'skipped'>): string {
+  const hit = o.skipped.filter((b) => b.keys.some((k) => keys.includes(k)))
+  return hit.length === 0 ? '' : ` Not counted: ${hit.map((b) => `${b.label} (${b.what}), ${b.because}`).join('; ')}.`
 }
 
 /** The character's own attributes with nothing worn and no buff. */
@@ -80,21 +103,26 @@ export function ownAttributes(race: string | null, classes: readonly ClassAbbr[]
   return Object.fromEntries(ORDER.map((a, i) => [a, start[i] + classes.reduce((sum, c) => sum + CLASS_STATS[c][i], 0) + EMINENCE_PER_RANK * eminence]))
 }
 
-/** Everything that is not gear. `buffs` are the suggested sets' totals (none = not counted). */
-export function outsideStats(who: { race: string | null; classes: readonly ClassAbbr[]; eminence: number }, buffs: readonly BuffTotals[]): OutsideStats {
+/** Everything that is not gear. `buffs` are the suggested sets' totals (none = not counted); `notes` their words. */
+export function outsideStats(
+  who: { race: string | null; classes: readonly ClassAbbr[]; eminence: number },
+  buffs: readonly BuffTotals[],
+  notes: BuffNotes = {}
+): OutsideStats {
   const own = ownAttributes(who.race, who.classes, who.eminence)
   const buffStats: Partial<Record<GearStatKey, number>> = {}
   const from: Partial<Record<GearStatKey, string[]>> = {}
+  const labels = new Map((notes.counted ?? []).map((b) => [b.name, b.label] as const))
   // Haste is the one percent an item states too; run speed and the like are no board stat.
   for (const row of buffs.flatMap((b) => [...b.points, ...b.percents.filter((p) => p.key === 'HASTE')])) {
     if (!isGearStatKey(row.key)) continue
     buffStats[row.key] = (buffStats[row.key] ?? 0) + row.amount
-    from[row.key] = [...(from[row.key] ?? []), ...row.from]
+    from[row.key] = [...(from[row.key] ?? []), ...row.from.map((n) => labels.get(n) ?? n)]
   }
   const sum = Object.fromEntries(ATTRIBUTES.flatMap((a) => (buffStats[a] === undefined ? [] : [[a, buffStats[a]]]))) as Partial<Record<Attribute, number>>
   const total = Object.fromEntries(ATTRIBUTES.map((a) => [a, (own[a] ?? 0) + (sum[a] ?? 0)]))
   const known = who.race !== null && RACE_STATS[raceKey(who.race)] !== undefined
-  return { own, buffs: sum, total, race: known ? who.race : null, buffStats, from }
+  return { own, buffs: sum, total, race: known ? who.race : null, buffStats, from, skipped: notes.skipped ?? [] }
 }
 
 /**
