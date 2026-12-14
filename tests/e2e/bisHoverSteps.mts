@@ -6,7 +6,7 @@
  * they are the score's own, are unit-tested (tests/bisSkillMods.test.mts).
  */
 import type { Page } from 'playwright-core'
-import { check, countOf, settle } from './appHarness.mjs'
+import { check, countOf, note, settle } from './appHarness.mjs'
 
 const until = (fn: () => Promise<boolean>, ms: number): Promise<boolean> => settle(fn, (ok) => ok, { timeoutMs: ms })
 
@@ -28,19 +28,48 @@ async function rowWithMod(page: Page, cell: string): Promise<number> {
 /** The ≈ amount a line or a Diff states: `≈ +1 AC`. */
 const amountOf = (text: string): string => /≈ [+−-]?[\d.]+ [A-Za-z]+/.exec(text)?.[0] ?? ''
 
-/** A runner-up's skill mod line and its hover's estimate row say the same amount. */
-export async function stepSkillModHover(page: Page, shoot: (page: Page, name: string) => Promise<void>): Promise<void> {
-  let cell = ''
-  let index = -1
+/** The first of MOD_CELLS whose Next best list has a row with a skill mod line, left open; index -1 when none has. */
+async function findModRow(page: Page): Promise<{ cell: string; index: number }> {
   for (const c of MOD_CELLS) {
-    index = await rowWithMod(page, c)
-    if (index >= 0) {
-      cell = c
-      break
-    }
+    const index = await rowWithMod(page, c)
+    if (index >= 0) return { cell: c, index }
     await page.locator(card(c)).click({ position: { x: 12, y: 8 } })
   }
-  if (!check('a Next best row says what its skill mod counts as', index >= 0, MOD_CELLS.join(' '))) return
+  return { cell: '', index: -1 }
+}
+
+const SKILL_MOD_CHIP = '[data-testid="bis-chip-SKILL_MOD"]'
+
+/** Moves the Skill mods chip to `tier` through its menu, as a player does. */
+async function skillModsTo(page: Page, tier: 'S' | 'C'): Promise<boolean> {
+  await page.locator(SKILL_MOD_CHIP).scrollIntoViewIfNeeded()
+  await page.click(SKILL_MOD_CHIP, { timeout: 15_000 })
+  await until(async () => (await countOf(page, '[data-testid="bis-chip-menu"]')) === 1, 10_000)
+  await page.click(`[data-testid="bis-menu-${tier}"]`, { timeout: 15_000 })
+  return until(async () => (await countOf(page, `[data-testid="bis-lane-${tier}"] ${SKILL_MOD_CHIP}`)) === 1, 10_000)
+}
+
+/** A runner-up's skill mod line and its hover's estimate row say the same amount. */
+export async function stepSkillModHover(page: Page, shoot: (page: Page, name: string) => Promise<void>): Promise<void> {
+  let { cell, index } = await findModRow(page)
+  // ON THE DEFAULT BOARD THE FIXTURE MAY RANK NO SKILL-MOD ITEM INTO A NEXT BEST LIST: since Best in
+  // slot counts only the buffs the character can cast now (owner, 2026-12-14, bis-usable-buffs), the
+  // three items fall out of the five runners-up here. What is proven is the wiring, so the step then
+  // weights Skill mods as a player who cares about them would (S), and puts the chip back after.
+  let raised = false
+  if (index < 0) {
+    raised = check('no Next best row carries a skill mod on the default board, so Skill mods goes to S', await skillModsTo(page, 'S'))
+    if (raised) ({ cell, index } = await findModRow(page))
+  }
+  try {
+    if (check('a Next best row says what its skill mod counts as', index >= 0, cell || MOD_CELLS.join(' '))) await hoverModRow(page, cell, index, shoot)
+  } finally {
+    if (raised) check('…and Skill mods goes back to C', await skillModsTo(page, 'C'))
+    else note('a Next best row carried a skill mod on the default board; the Skill mods chip was not moved')
+  }
+}
+
+async function hoverModRow(page: Page, cell: string, index: number, shoot: (page: Page, name: string) => Promise<void>): Promise<void> {
   const row = page.locator(`${card(cell)} [data-testid="bis-next-row"]`).nth(index)
   const line = ((await row.locator('[data-testid="bis-skill-mod-estimate"]').textContent()) ?? '').trim()
   check('…in its stand-in\'s points, marked an estimate (no bare "skill mods est.")', amountOf(line) !== '' && line.endsWith('(est.)'), line)
