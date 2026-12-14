@@ -52,7 +52,7 @@ export function AimBar(props: AimProps): JSX.Element {
     <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }} useFlexGap data-testid="bis-aims-bar">
       <AimPresets {...props} />
       <Typography variant="caption" sx={{ color: 'text.secondary', flexBasis: '100%' }}>
-        The sheet finds the gear that comes closest to the numbers in the Target column; type your own there. Attributes count your whole character: gear, race, AAs and, with Count my buffs on, your buffs. Everything else counts gear and buffs. HP and Mana are the points on the items; what STA, WIS and INT add to them is not in the number. When it does not all fit, the stat in the higher tier on your board wins, and a stat in Unassigned is not aimed for.
+        The sheet finds the gear that comes closest to the numbers in the Target column; type your own there. Attributes count your whole character: gear, race, AAs and, with My buffs on, your buffs. Everything else counts gear and buffs. HP and Mana are the points on the items; what STA, WIS and INT add to them is not in the number. When it does not all fit, the stat in the higher tier on your board wins, and a stat in Unassigned is not aimed for.
       </Typography>
     </Stack>
   )

@@ -24,6 +24,7 @@ import { classDisplayName } from '@shared/spellLevels'
 import type { View } from '../../appViews'
 import ChipMultiSelect from '../../components/ChipMultiSelect'
 import DraftNumberField from '../../components/DraftNumberField'
+import InfoTip from '../../lib/InfoTip'
 import OutputKindLine from '../../components/OutputKindLine'
 import BisCells, { type WornCell } from './BisCells'
 import { EraFilterChip } from '../../components/EraFilterChip'
@@ -58,30 +59,31 @@ import { useDeity } from '../character/useDeity'
 const OBTAINABLE_TITLE =
   "Only items with a source within reach: the Level box or your highest level so far, whichever is higher, plus the levels beside the box. A source is the dropping mob's level (low end of a range), else its zone's lowest, else the rewarding quest's minimum level, else the highest level of the items the quest asks for. Crafted items, items no source states a level for, and worn or owned items always count; at the level cap everything does."
 const MARGIN_TITLE = `Levels above your reach a source may sit and still count (0 to ${String(OBTAINABLE_MARGIN_MAX)}).`
+const LIKE_FOR_LIKE = 'Every item, worn ones too, is scored at this tier, so the comparison is like for like.'
 const AMBI_TITLE = 'The Ambidexterity AA raises your dual wield chance by 32% (eqlwiki), so an off-hand weapon counts more.'
 const AMBI_FROM_AAS = 'Your Alt. Advancement ranks show Ambidexterity, so it counts. ' + AMBI_TITLE
 
 const BUFFS_TITLE =
   "The buffs Spells > Spell sets suggests for these classes at the Level box's level (Buffs and Permanent), at the ranks your log has seen, fill your stat caps before gear does. Gear past a cap counts a fifth after a reincarnation, nothing before one. Your race, classes and Innate Eminence always count."
 
-/** "Count my buffs" (owner, 2026-12-12): on by default. */
+/** "My buffs" (owner, 2026-12-12, "Count my buffs" until 2026-12-13's shorter top): on by default. */
 function BuffsBox({ prefs, setPrefs }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void }): JSX.Element {
   return (
     <FormControlLabel
       control={<Switch checked={prefs.countBuffs} onChange={(e) => setPrefs({ ...prefs, countBuffs: e.target.checked })} data-testid="bis-count-buffs" />}
-      label="Count my buffs"
+      label="My buffs"
       title={BUFFS_TITLE}
       sx={{ mr: 0 }}
     />
   )
 }
 
-/** "I have Ambidexterity": checked and fixed when the AA ranks show it, else the player's own box. */
+/** "Ambidexterity" ("I have Ambidexterity" until 2026-12-13): checked and fixed when the AA ranks show it, else the player's own box. */
 function AmbidexterityBox({ prefs, setPrefs, ambi }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; ambi: { on: boolean; fromAas: boolean } }): JSX.Element {
   return (
     <FormControlLabel
       control={<Switch checked={ambi.on} disabled={ambi.fromAas} onChange={(e) => setPrefs({ ...prefs, ambidexterity: e.target.checked })} data-testid="bis-ambidexterity" />}
-      label="I have Ambidexterity"
+      label="Ambidexterity"
       title={ambi.fromAas ? AMBI_FROM_AAS : AMBI_TITLE}
       sx={{ mr: 0 }}
     />
@@ -137,6 +139,24 @@ function LevelInput({ level, onSet }: { level: number; onSet: (level: number) =>
 }
 
 /**
+ * ONE GROUP OF THE TOOLBAR (owner, 2026-12-13: "clean up the top part so it uses less words"): related controls stay
+ * together, and the toolbar wraps between groups before it wraps inside one; a group wider than the page still wraps
+ * at its own gaps, so nothing scrolls sideways.
+ */
+function Group({ children, testId }: { children: ReactNode; testId?: string }): JSX.Element {
+  return (
+    <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }} data-testid={testId}>
+      {children}
+    </Stack>
+  )
+}
+
+/** "Starting tiers for your classes are our reading of Almar's ...": the preset's credit, behind an info icon. */
+function GuideCredit(): JSX.Element {
+  return <InfoTip title={GUIDE_CREDIT} label={GUIDE_CREDIT} testId="bis-credit" />
+}
+
+/**
  * Obtainable, beside the Level box (owner, 2026-11-29: *"someone who's never been higher than level 10,
  * doesn't care about best in slot level 50 items"*), its margin box and the reach in use (*"Once
  * they've hit 50 the first time, it should always include gear up to that level"*), and "Use my level"
@@ -147,7 +167,8 @@ function ObtainableControls({ prefs, setPrefs, reach }: { prefs: BisPrefs; setPr
   const stated = useStatedLevel(prog)
   const mine = stated.level === null ? undefined : clampLevel(stated.level)
   return (
-    <>
+    <Group testId="bis-level-group">
+      <LevelInput level={prefs.level} onSet={(level) => setPrefs({ ...prefs, level })} />
       {mine !== undefined && mine !== prefs.level && (
         <Chip size="small" variant="outlined" label={`Use my level (${String(mine)})`} title={stated.title || 'The level your log last stated'} data-testid="bis-use-my-level" onClick={() => setPrefs({ ...prefs, level: mine })} />
       )}
@@ -168,31 +189,27 @@ function ObtainableControls({ prefs, setPrefs, reach }: { prefs: BisPrefs; setPr
         title={OBTAINABLE_TITLE}
         sx={{ mr: 0 }}
       />
+      {/* The reach in use rides on the box's hover ("Reach: every level (55, the level cap, the Level box)"). */}
       {prefs.obtainable && (
-        <>
-          <DraftNumberField
-            size="small"
-            label="+ levels"
-            title={MARGIN_TITLE}
-            value={prefs.obtainableMargin}
-            parse={(text) => typedNumber(text, clampObtainableMargin)}
-            onCommit={(obtainableMargin) => setPrefs({ ...prefs, obtainableMargin })}
-            sx={{ width: 80 }}
-            slotProps={{ htmlInput: { min: 0, max: OBTAINABLE_MARGIN_MAX, 'data-testid': 'bis-obtainable-margin' } }}
-          />
-          <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="bis-obtainable-reach">
-            {reachText(reach, prefs.obtainableMargin)}
-          </Typography>
-        </>
+        <DraftNumberField
+          size="small"
+          label="+ levels"
+          title={`${reachText(reach, prefs.obtainableMargin)}. ${MARGIN_TITLE}`}
+          value={prefs.obtainableMargin}
+          parse={(text) => typedNumber(text, clampObtainableMargin)}
+          onCommit={(obtainableMargin) => setPrefs({ ...prefs, obtainableMargin })}
+          sx={{ width: 80 }}
+          slotProps={{ htmlInput: { min: 0, max: OBTAINABLE_MARGIN_MAX, 'data-testid': 'bis-obtainable-margin' } }}
+        />
       )}
-    </>
+    </Group>
   )
 }
 
-function Controls({ prefs, setPrefs, classes, setup, reach, ambi, children }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; classes: GearClasses; setup: TierSetup; reach: ObtainableReach; ambi: { on: boolean; fromAas: boolean }; children?: ReactNode }): JSX.Element {
+function Controls({ prefs, setPrefs, classes, setup, reach, ambi, upgrade, children }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; classes: GearClasses; setup: TierSetup; reach: ObtainableReach; ambi: { on: boolean; fromAas: boolean }; upgrade: ReactNode; children?: ReactNode }): JSX.Element {
   return (
-    <Stack spacing={0.5}>
-      <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }} useFlexGap data-testid="bis-controls">
+    <Stack direction="row" useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', columnGap: 2, rowGap: 1 }} data-testid="bis-controls">
+      <Group>
         <ModeToggle prefs={prefs} setPrefs={setPrefs} />
         <ChipMultiSelect options={CLASS_ABBRS} value={classes.classes} onChange={classes.set} label="Classes" placeholder="every class" optionLabel={classDisplayName} minWidth={190} testId="bis-classes" />
         {classes.offer !== null && (
@@ -206,13 +223,23 @@ function Controls({ prefs, setPrefs, classes, setup, reach, ambi, children }: { 
             onClick={classes.adopt}
           />
         )}
+      </Group>
+      {/* the item filters beside the classes: at 1280 px the toolbar is three rows, at 1600 px and up two */}
+      <Group>
+        <EraFilterChip tab="bis" later={!prefs.era} onLater={(later) => setPrefs({ ...prefs, era: !later })} />
+        <FormControlLabel control={<Switch checked={prefs.owned} onChange={(e) => setPrefs({ ...prefs, owned: e.target.checked })} data-testid="bis-owned" />} label="Owned only" sx={{ mr: 0 }} />
+        {children}
+      </Group>
+      <Group>
         <BisStartFrom prefs={prefs} setPrefs={setPrefs} setup={setup} />
+        {prefs.preset === 'classes' && prefs.list === null && <GuideCredit />}
         {/* an action is a button, like Save as… beside it; an on/off filter is a switch (the visual review, 2026-12-12) */}
         <Button size="small" variant="outlined" title="Back to the preset's starting tiers" data-testid="bis-reset" onClick={() => setPrefs({ ...prefs, board: null, caps: {}, list: null })}>
           Reset board
         </Button>
-        <LevelInput level={prefs.level} onSet={(level) => setPrefs({ ...prefs, level })} />
-        <ObtainableControls prefs={prefs} setPrefs={setPrefs} reach={reach} />
+      </Group>
+      <ObtainableControls prefs={prefs} setPrefs={setPrefs} reach={reach} />
+      <Group>
         <DraftNumberField
           size="small"
           label="Spell haste %"
@@ -220,20 +247,13 @@ function Controls({ prefs, setPrefs, classes, setup, reach, ambi, children }: { 
           value={prefs.spellHaste}
           parse={(text) => typedNumber(text, clampSpellHaste)}
           onCommit={(spellHaste) => setPrefs({ ...prefs, spellHaste })}
-          sx={{ width: 120 }}
+          sx={{ width: 110 }}
           slotProps={{ htmlInput: { min: 0, max: 100, 'data-testid': 'bis-spell-haste' } }}
         />
         <AmbidexterityBox prefs={prefs} setPrefs={setPrefs} ambi={ambi} />
         <BuffsBox prefs={prefs} setPrefs={setPrefs} />
-        <EraFilterChip tab="bis" later={!prefs.era} onLater={(later) => setPrefs({ ...prefs, era: !later })} />
-        <FormControlLabel control={<Switch checked={prefs.owned} onChange={(e) => setPrefs({ ...prefs, owned: e.target.checked })} data-testid="bis-owned" />} label="Owned only" sx={{ mr: 0 }} />
-        {children}
-      </Stack>
-      {prefs.preset === 'classes' && prefs.list === null && (
-        <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="bis-credit">
-          {GUIDE_CREDIT}
-        </Typography>
-      )}
+      </Group>
+      {upgrade}
     </Stack>
   )
 }
@@ -323,13 +343,17 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
   return (
     <Box data-testid="bis-view" sx={{ display: 'flex', flexDirection: 'column', gap: 1, height: '100%', minHeight: 0, overflow: 'auto', pr: 0.5 }}>
       <OutputKindLine kind="inventory" quiet testId="bis-dump-line" />
-      <Controls prefs={prefs} setPrefs={setPrefs} classes={classes} setup={setup} reach={reach} ambi={ambi}>
+      <Controls
+        prefs={prefs}
+        setPrefs={setPrefs}
+        classes={classes}
+        setup={setup}
+        reach={reach}
+        ambi={ambi}
+        upgrade={<UpgradeSlider state={upgrade.state} onChange={upgrade.set} testId="bis" compact note={LIKE_FOR_LIKE} />}
+      >
         <ExcludedChip rows={rows} excluded={excluded} onOpenLoot={onOpenLoot} />
       </Controls>
-      <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }} useFlexGap>
-        <UpgradeSlider state={upgrade.state} onChange={upgrade.set} testId="bis" />
-        <Typography variant="caption" sx={{ color: 'text.secondary' }}>Every item, worn ones too, is scored at this tier, so the comparison is like for like.</Typography>
-      </Stack>
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 440px) minmax(0, 1fr)' }, alignItems: 'start' }}>
         <TierBoard
           setup={setup}
@@ -354,7 +378,7 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
             </AimSummary>
           )}
           <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="bis-summary">
-            {`${String(sheet.filled)} of ${String(sheet.cells.length)} slots filled · ${sheet.aim === undefined ? 'board total' : 'towards your targets'} ${sheet.total.toFixed(1)} · ${String(activeChips(setup.split).filter((c) => setup.board[c] !== 'Off').length)} stats count`}
+            {`${String(sheet.filled)}/${String(sheet.cells.length)} slots filled · ${sheet.aim === undefined ? 'board total' : 'towards your targets'} ${sheet.total.toFixed(1)} · ${String(activeChips(setup.split).filter((c) => setup.board[c] !== 'Off').length)} stats count`}
           </Typography>
           <BisCells sheet={sheet} worn={worn.cells} model={model} setup={ranked} classes={classes.classes} owned={owned} collected={collected} wishes={wishes} excluded={excluded} plus={plus.full} amplified={isAmplified(plus)} hasteRoom={hasteRoom} level={prefs.level} obtainNote={obtainNote} onOpenLoot={onOpenLoot} />
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>

@@ -115,7 +115,7 @@ function Toolbar({ prefs, setPrefs, setup, statCap: inForce }: Omit<BisTargetsPr
             Clear targets
           </Button>
           <Typography variant="caption" sx={{ color: 'text.secondary', flexBasis: '100%' }}>
-            A target stops a stat counting once the loadout reaches it, so the sheet spends the remaining slots on your other stats. An attribute's target and cap hold your whole character: gear, race, AAs and, with Count my buffs on, your buffs. Attributes are capped at {statCapCaption(inForce)}, STA inside HP and INT/WIS inside Mana too; a target you set wins.
+            A target stops a stat counting once the loadout reaches it, so the sheet spends the remaining slots on your other stats. An attribute's target and cap hold your whole character: gear, race, AAs and, with My buffs on, your buffs. Attributes are capped at {statCapCaption(inForce)}, STA inside HP and INT/WIS inside Mana too; a target you set wins.
           </Typography>
         </>
       )}

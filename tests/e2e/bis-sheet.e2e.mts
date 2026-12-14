@@ -13,14 +13,14 @@
  *      default back;
  *   5. Exclude item takes the pick off its card, another takes its place, the Excluded chip lists it
  *      (after a relaunch too), and Put back returns it (Malkil, 2026-12-12);
- *   6. Count my buffs is on, the totals say what race, AAs and buffs give an attribute, and unticking it
+ *   6. My buffs is on, the totals say what race, AAs and buffs give an attribute, and unticking it
  *      lowers that (owner, 2026-12-12);
  *   7. an item just looted says where in its hover, with the Diff column beside it (owner, 2026-12-12);
  *   8. the Gear tab's BEST header says it is scored by the tier list;
  *   9. Hit my targets (owner, 2026-12-12): the switch, the sets of targets, the line that says what is
  *      reached and short, "most possible" beside a target nothing reaches, a typed target; the switch
  *      and the targets survive a relaunch, and Best by tier brings the same picks back.
- *  10. the Simulate upgrade control's Amplified box at +11 (owner's windows, 2026-12-12): off at first,
+ *  10. the Upgrade control's Amplified box at +11 (owner's windows, 2026-12-12): off at first,
  *      ticked the label and a slot's hover say amplified, and it is still ticked after a relaunch;
  *  11. no word on the sheet breaks across lines, with the RANGE card's Next best list open, at the window's width
  *      and at the narrowest card (owner, 2026-12-12).
@@ -124,7 +124,7 @@ const OUTSIDE_STR = '[data-testid="bis-outside-STR"]'
 async function stepBuffs(page: Page): Promise<void> {
   const str = async (): Promise<number> => Number((await page.textContent(OUTSIDE_STR)) ?? 'NaN')
   const box = page.locator('[data-testid="bis-count-buffs"] input, input[data-testid="bis-count-buffs"]').first()
-  check('Count my buffs is on', await box.isChecked())
+  check('My buffs is on', await box.isChecked())
   check('the totals state the STR that is not gear', await until(async () => (await countOf(page, OUTSIDE_STR)) === 1 && (await str()) >= 55, 30_000), String(await str()))
   const why = async (): Promise<string> => (await page.getAttribute(OUTSIDE_STR, 'title')) ?? ''
   const withBuffs = await until(async () => (await why()).includes('Buffs:'), 30_000)
@@ -206,6 +206,13 @@ async function expectRouteWhole(page: Page, prefix: string, label: string): Prom
   }, q)
   check(`[${label}] the +11 route line is not cut`, m !== null && m.over <= 1, m === null ? 'missing' : `${String(m.over)}px over, ${String(m.lines)} line(s)`)
   await expectNoBrokenWords(page, q, `${label}, +11 route line`)
+}
+
+/** Best in slot's compact slider keeps the +11 route behind its info icon (owner, 2026-12-13: fewer words on the top). */
+async function expectRouteInInfo(page: Page, label: string): Promise<void> {
+  const said = (await page.getAttribute('[data-testid="bis-upgrade-info"]', 'aria-label')) ?? ''
+  check(`[${label}] the info icon holds the +11 route and the like-for-like note`, said.includes('Void Fragment of the Beyond') && said.includes('like for like'), said)
+  check(`[${label}] …and the route is not printed on the row`, (await countOf(page, '[data-testid="bis-upgrade-how-to-11"]')) === 0)
 }
 
 /** With HEAD open: no card changes column, only the cards under HEAD in its column move, and none but HEAD grows. */
@@ -325,10 +332,10 @@ async function stepPacked(page: Page): Promise<void> {
   await expectNoForcedSidewaysScroll(page, VIEW, 'Best in slot shrunk from 2560 to 1280 px, HEAD open')
   await head.click({ position: { x: 12, y: 8 } })
   await until(async () => (await countOf(page, '[data-testid="bis-next-row"]')) === 0, 10_000)
-  // THE +11 ROUTE WRAPS, NEVER CUT (owner, 2026-12-12, "…Void Fragment of the B…" in a narrow panel): at 1000 px here
-  // and on the Gear tab's toolbar.
+  // THE +11 ROUTE WRAPS, NEVER CUT (owner, 2026-12-12, "…Void Fragment of the B…" in a narrow panel) on the Gear tab's
+  // toolbar; on Best in slot it sits behind the slider's info icon (owner, 2026-12-13: fewer words on the top).
   await resize(page, 1000)
-  await expectRouteWhole(page, 'bis', 'Best in slot at 1000 px')
+  await expectRouteInInfo(page, 'Best in slot at 1000 px')
   await page.click('[data-testid="tab-gear"]', { timeout: 15_000 })
   if (await until(async () => (await countOf(page, '[data-testid="gear-upgrade-how-to-11"]')) === 1, 30_000)) {
     await expectRouteWhole(page, 'gear', 'Gear at 1000 px')

@@ -75,7 +75,7 @@ const AMBIDEXTERITY_AA = 'Ambidexterity'
 /**
  * DOES THE CHARACTER HAVE AMBIDEXTERITY (dual wield chance x 1.32, `meleeModel.ts`)? The Alt.
  * Advancement tab's ranks first (the log's `/alt list`, purchases, uses, or the player's own pick
- * there); when they show no rank, the board's own "I have Ambidexterity" box. `fromAas` says the
+ * there); when they show no rank, the board's own "Ambidexterity" box. `fromAas` says the
  * ranks decided it, so the box can say so instead of asking.
  */
 export function useAmbidexterity(pref: boolean): { on: boolean; fromAas: boolean } {
