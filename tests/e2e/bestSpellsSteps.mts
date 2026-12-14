@@ -43,7 +43,7 @@
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ElectronApplication, Page } from 'playwright-core'
-import { ARTIFACTS, check, countOf, note, settle } from './appHarness.mjs'
+import { ARTIFACTS, check, countOf, note, settle, shotsAsked } from './appHarness.mjs'
 import { SPELL_RANK_CAP } from '../../src/shared/planner/statCaps'
 import { romanRank } from '../../src/shared/spellLines'
 // JOS-450's half, split off for the same max-lines reason this file was split off leveling.e2e.mts.
@@ -511,6 +511,9 @@ export async function stepBestSpells(page: Page): Promise<void> {
  * sat in the middle of this spec. It asserts nothing, so it costs nothing where it is.
  */
 export async function shootBestSpells(app: ElectronApplication, page: Page): Promise<void> {
+  // ONLY WHEN PICTURES ARE ASKED FOR (`shotsAsked`, audit 2026-12-14 row 9): this SHOWS an app
+  // window on the desktop, and no check reads the picture, so a gate takes none.
+  if (!shotsAsked()) return
   if ((await countOf(page, PANEL)) === 0) return
   const setShown = (show: boolean): Promise<void> =>
     app.evaluate(({ BrowserWindow }, on) => {

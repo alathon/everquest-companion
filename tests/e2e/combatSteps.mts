@@ -507,8 +507,10 @@ export async function stepMeterScope(page: Page): Promise<void> {
   }
 
   // Close the popover and put the preference back on its default, so nothing downstream inherits
-  // a narrowed meter.
-  await page.keyboard.press('Escape')
+  // a narrowed meter. By its own trigger: the popover has no Escape handler (ScopeStatus.tsx, a
+  // Popper in a ClickAwayListener), so the Escape this pressed never closed it and the wait below
+  // ran out its 8 s on every run (found by the timed-out-wait line, 2026-12-14).
+  await page.click('[data-testid="roster-open"]')
   await settleGone(page, '[data-testid="roster-popover"]', { timeoutMs: 8_000 })
   await setMeterScope(page, 'everyone', 'nav-combat')
   await settleCount(page, '[data-testid="combat-dashboard"]', 1, { timeoutMs: 20_000 })
@@ -564,10 +566,11 @@ export async function stepPetNeverAsked(page: Page, log: FixtureLog): Promise<vo
     timeoutMs: 10_000
   })
   check('the unbound pet gets NO row — the blind spot is accepted, not papered over', settled === 'null', settled)
-  check(
-    '…and the meter asks no question about it, on any surface',
-    (await settleCount(page, OFFER, { timeoutMs: 5_000 })) === 0
-  )
+  // The absence is read once the DOM has stopped changing, at most 5 s. It was
+  // `settleCount(page, OFFER, { timeoutMs })`, which handed the options to `min`, so it waited out
+  // the default 15 s on every run (audit 2026-12-14, row 4).
+  const offers = await settleStable(() => countOf(page, OFFER), { timeoutMs: 5_000 })
+  check('…and the meter asks no question about it, on any surface', offers === 0, `${String(offers)} offer(s)`)
   check(
     '…nor is there a question in the snapshot for a surface to render',
     !('petClaims' in (await snapshot(page))),
