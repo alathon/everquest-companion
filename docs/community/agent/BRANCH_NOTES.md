@@ -259,6 +259,16 @@ where one exists.
     too), one cell in the whole sheet; `CHIP_KEYS` order IS the text format: append, never insert.
   - TRAP: branch and bound over the cells blew a 400k-node budget (ANY cells double-count lore picks
     in the bound). The assignment (Hungarian) plus enumeration is exact and fast.
+  - AMMO GIVES NO STATS (owner, 2026-12-13: "all ammo slot items give no stats when in ammo"; chat example: Shissar
+    Fangs has stats, but they apply only in Range). An item in Ammo adds nothing to any total. One rule per reader:
+    `tierTerms` returns no terms for `slot: 'AMMO'` (so `scoreCell` and `cellScore`, the card, runners-up and worn
+    compare, all score 0 there), `Scored.haste` and `attrs` are empty for Ammo (haste floor, caps), `bisAims` vectors are
+    zero for Ammo, `addTotals` and `wornBySheet` skip it, the Best in slot worn totals (`useWorn` in `BisView`) skip the
+    worn Ammo item, `sumGear` skips a `WornItemBlock.ammo` (Character tab's gear totals; `main/ipc/characterSheet.ts`
+    sets it for the `ammo` cell) and the Gear hover's Ammo table reads DMG only (`gearCompare.ts` `ammoStats`). What stays:
+    an arrow's DMG and elemental damage still rank arrows for a bow in Range (`bisArrows.ts`); the Ammo list holds
+    arrows only, and Ammo shows a pick only when a bow is in Range. The two Any Slot cells still take any item, as before,
+    and its stats count there. Tests: `bisSheet.test.mts`, `characterSheet.test.mts`, `gearCompareText.test.mts`.
   - The sheet's pieces (card, item line and buttons, tags, next-best rows, compare table, era chip) are
     `gear/BisParts.tsx` and `useBisWishes.ts`, shared with the Pet Den's sheet (2026-12-12): change them there.
   - Next best rows (owner, 2026-12-12, 0.1.73 broke names letter by letter in a narrow card: "NEVER happens again!"):

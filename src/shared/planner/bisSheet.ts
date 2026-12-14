@@ -118,7 +118,7 @@ export interface BisSheet {
 }
 
 /** The items the sheet wears. */
-export const wornBySheet = (sheet: Pick<BisSheet, 'cells'>): GearRow[] => sheet.cells.flatMap((c) => c.pick?.row ?? [])
+export const wornBySheet = (sheet: Pick<BisSheet, 'cells'>): GearRow[] => sheet.cells.flatMap((c) => (c.cell === 'AMMO' ? [] : (c.pick?.row ?? [])))
 
 const RUNNERS_UP = 5
 const REASONS = 3
@@ -202,6 +202,7 @@ function aimScore(row: GearRow, aim: AimRest, otherHaste: number, opts: Pick<Bis
 /** What each card, each runner-up and the worn compare read, so the three can never disagree. `beside`: the cell itself. */
 export function cellScore(row: GearRow, cell: PlanSlotId, beside: CellBeside, opts: Pick<BisOptions, 'setup' | 'model' | 'classes' | 'hasteRoom'>): CellScore {
   const { otherHaste, rest } = beside
+  if (cell === 'AMMO') return { score: 0, hasteCounted: 0, terms: [] } // no worn stats count in Ammo (owner, 2026-12-13)
   if (beside.aim !== undefined) return aimScore(row, beside.aim, otherHaste, opts)
   const terms = tierTerms(row, { model: opts.model, setup: opts.setup, slot: cell, classes: opts.classes, skipHaste: true }).map((t) => besideRest(t, row, rest))
   const counted = hasteCounted(row.stats.HASTE ?? 0, otherHaste, itemHasteCap(opts))
@@ -249,11 +250,13 @@ function scoreCell(cell: PlanSlotId, rows: readonly GearRow[], opts: BisOptions)
   const out: Scored[] = []
   for (const row of rows) {
     if (!fitsCell(row, cell)) continue
+    // Ammo gives no stats (owner, 2026-12-13), so only an arrow, for the bow in Range, is worth listing there.
+    if (cell === 'AMMO' && !isArrow(row)) continue
     const terms = tierTerms(row, ctx)
     const stats = round3(terms.reduce((sum, t) => sum + t.points, 0))
-    const haste = underCap(row.stats.HASTE ?? 0, cap)
+    const haste = cell === 'AMMO' ? 0 : underCap(row.stats.HASTE ?? 0, cap)
     const prio = damageFirst(row, cell, opts)
-    out.push({ key: row.key, row, terms, base: stats + prio * DAMAGE_FIRST, prio, haste, copies: copiesOf(row, opts.owned ?? (isObtainable(row) ? undefined : opts.held)), twoHand: gearHandedness(row.skill) === '2h', bow: isBow(row), attrs: row.stats, display: round3(stats + Math.max(0, haste) * rate) })
+    out.push({ key: row.key, row, terms, base: stats + prio * DAMAGE_FIRST, prio, haste, copies: copiesOf(row, opts.owned ?? (isObtainable(row) ? undefined : opts.held)), twoHand: gearHandedness(row.skill) === '2h', bow: isBow(row), attrs: cell === 'AMMO' ? {} : row.stats, display: round3(stats + Math.max(0, haste) * rate) })
   }
   return out.sort((a, b) => b.prio - a.prio || b.display - a.display || a.row.name.localeCompare(b.row.name))
 }
@@ -425,7 +428,8 @@ function othersHaste(picks: readonly (Scored | undefined)[]): number[] {
 }
 
 /** What one picked item gives, added into the loadout's totals. */
-function addTotals(totals: Partial<Record<TierChip, number>>, row: GearRow, opts: BisOptions): void {
+function addTotals(totals: Partial<Record<TierChip, number>>, row: GearRow, opts: BisOptions, cell?: PlanSlotId): void {
+  if (cell === 'AMMO') return // an item in Ammo gives no stats (owner, 2026-12-13)
   const values = opts.model.valuesOf(row)
   for (const chip of activeChips(opts.setup.split)) {
     const v = values[chip]
@@ -563,6 +567,12 @@ function markKeptForHaste(byCell: Map<PlanSlotId, BisCell>, floor: number, opts:
   if (rival !== undefined && rival.score > cell.pick.score - fromHaste + 1e-6) cell.keptForHaste = underCap(cell.pick.row.stats.HASTE ?? 0, cap)
 }
 
+/** The index a cell reads its pick at: Ammo holds an arrow only for a bow (anything else there scores nothing); with a bow, into the arrows. */
+function pickIndex(at: number, { ammoWithoutBow, arrows, list }: { ammoWithoutBow: boolean; arrows: Scored[] | undefined; list: Scored[] }): number {
+  if (ammoWithoutBow) return -1
+  return arrows !== undefined && at >= 0 ? arrows.indexOf(list[at]) : at
+}
+
 /**
  * THE SHEET. Scores every admitted row once per cell, chooses the loadout (`choose`), and reads
  * the answer in `PLAN_SLOTS` order. With a bow in RANGE, AMMO is read off the arrows, best damage first.
@@ -581,10 +591,10 @@ export function buildBisSheet(opts: BisOptions): BisSheet {
   const rests = rules === undefined ? undefined : restOfEach(planned, rules)
   order.forEach((cell, i) => {
     const onArrows = bowUp && i === ammo && arrows.length > 0
-    const index = onArrows && choice[i] >= 0 ? arrows.indexOf(lists[i][choice[i]]) : choice[i]
+    const index = pickIndex(choice[i], { ammoWithoutBow: i === ammo && !bowUp, arrows: onArrows ? arrows : undefined, list: lists[i] })
     const read = readCell(cell, onArrows ? arrows : lists[i], index, { otherHaste: other[i], opts, ordered: onArrows, taken: taken[i], rest: rests?.[i], aim: aimed?.rests[i], surplus: surplus?.[i] })
     if (onArrows && read.pick !== undefined) read.arrowForBow = true
-    if (read.pick !== undefined) addTotals(totals, read.pick.row, opts)
+    if (read.pick !== undefined) addTotals(totals, read.pick.row, opts, cell)
     byCell.set(cell, read)
   })
   if (totals.HASTE !== undefined) totals.HASTE = underCap(totals.HASTE, itemHasteCap(opts))

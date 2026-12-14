@@ -99,7 +99,8 @@ function useWorn(compare: GearCompareData, state: ItemUpgradeState): { cells: Ma
     for (const [cell, host] of compare.equipped) {
       // At the slider's state, as the candidates are, with its own Amplification (gearCompare.ts `wornCell`).
       const worn = wornCell(host, compare.byKey, state)
-      if (worn.row !== undefined) rows.push(worn.row)
+      // What is worn gives its stats, except in Ammo (owner, 2026-12-13: "all ammo slot items give no stats when in ammo").
+      if (worn.row !== undefined && cell !== 'AMMO') rows.push(worn.row)
       cells.set(cell, worn)
     }
     return { cells, rows }

@@ -420,6 +420,9 @@ export function chipUnit(units: Readonly<Record<TierChip, number>>, chip: TierCh
 
 /** Every chip the item earns points on, in chip order. Off chips and zero values are left out. */
 export function tierTerms(item: TierItem, ctx: TierContext): TierTerm[] {
+  // AMMO GIVES NO STATS (owner, 2026-12-13: "all ammo slot items give no stats when in ammo"): an arrow's damage
+  // feeds the bow in Range (`bisArrows.ts`), nothing else about an Ammo item counts.
+  if (ctx.slot === 'AMMO') return []
   const values = ctx.model.valuesOf(item)
   const terms: TierTerm[] = []
   for (const chip of activeChips(ctx.setup.split)) {
