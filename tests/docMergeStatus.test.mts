@@ -2,7 +2,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { findMentions, parseMerges, rewriteLine } from '../scripts/community/docMergeStatusLib.mjs'
+import { addFastForwards, findMentions, parseMerges, rewriteLine } from '../scripts/community/docMergeStatusLib.mjs'
 
 const merges = parseMerges(
   [
@@ -15,10 +15,10 @@ const merges = parseMerges(
 )
 const fix = (line: string): string => rewriteLine(line, findMentions(line, merges))
 
-test('merge log: only "into main_community" subjects count; a repeat keeps both', () => {
-  assert.equal(merges.size, 3)
+test('merge log: a repeat keeps both merges; a merge into another branch keeps its target', () => {
+  assert.equal(merges.size, 4)
   assert.equal(merges.get('twice')!.length, 2)
-  assert.equal(merges.has('x'), false)
+  assert.equal(merges.get('x')![0].into, 'main')
 })
 
 test('branch before the status, backticked or bare', () => {
@@ -53,4 +53,21 @@ test('two mentions in one line are handled apart', () => {
     fix('on `aa-combo-ranks` (not merged); later on `never-merged` (not merged)'),
     'on `aa-combo-ranks` (merged 2026-12-05 in abc1234); later on `never-merged` (not merged)'
   )
+})
+
+test('a name opening a parenthesis counts; "on go-live" is not a branch; a fast-forward reads as one', () => {
+  const m = parseMerges("abc1234\t2026-12-05\tMerge branch 'aa-combo-ranks' into main_community")
+  assert.equal(rewriteLine('built (`aa-combo-ranks`, not merged, x)', findMentions('built (`aa-combo-ranks`, not merged, x)', m)), 'built (`aa-combo-ranks`, merged 2026-12-05 in abc1234, x)')
+  const line = 'on go-live day." Built on branch `aa-combo-ranks` (not merged)'
+  assert.equal(findMentions(line, m)[0].outcome.kind, 'fixed')
+  addFastForwards(m, "d8d3964\t2026-12-04\tmerge origin/factions-x: Fast-forward\n1111111\t2026-12-01\tmerge aa-combo-ranks: Fast-forward")
+  const ff = 'built (branch `factions-x`, not merged)'
+  assert.equal(rewriteLine(ff, findMentions(ff, m)), 'built (branch `factions-x`, merged 2026-12-04 by fast-forward to d8d3964)')
+  assert.equal(m.get('aa-combo-ranks')!.length, 1, 'a real merge commit is not overridden by the reflog')
+})
+
+test('a merge into an umbrella branch is resolved to the trunk commit that took it in', () => {
+  const m = parseMerges("aaa1111\t2026-11-20\tMerge branch 'links' into batch")
+  const line = 'on `links` (not merged)'
+  assert.equal(rewriteLine(line, findMentions(line, m, () => ({ hash: 'bbb2222', date: '2026-11-21' }))), 'on `links` (merged 2026-11-21 in bbb2222)')
 })

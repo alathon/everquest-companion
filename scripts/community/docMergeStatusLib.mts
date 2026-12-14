@@ -9,23 +9,52 @@
 export interface MergeInfo {
   hash: string
   date: string
+  /** a fast-forward: no merge commit exists, hash is the trunk's new tip (from the reflog) */
+  ff?: boolean
+  /** the umbrella branch this was merged into, when it was not the trunk; see `resolve` */
+  into?: string
 }
 
 /** Branch name -> its merge commits into main_community, newest first (git log order). */
 export type MergeMap = Map<string, MergeInfo[]>
 
-/** `git log main_community --merges --format=%h%x09%cs%x09%s` -> MergeMap. */
+/**
+ * `git log main_community --merges --format=%h%x09%cs%x09%s` -> MergeMap.
+ *
+ * A subject is "Merge branch 'x' into main_community", "Merge branch 'x' (what it did)" (git leaves
+ * the target out for the trunk) or "Merge branch 'x' into y". Every merge in that log is reachable
+ * from the trunk, so x is in the trunk in all three; for "into y" (an umbrella branch that was itself
+ * merged later) the info keeps `into` and findMentions' `resolve` swaps in the trunk commit that
+ * brought it in. Merges of the trunk into a branch ("Merge branch 'main_community' into x") are
+ * skipped.
+ */
 export function parseMerges(logText: string): MergeMap {
   const map: MergeMap = new Map()
   for (const row of logText.split('\n')) {
     const [hash, date, subject] = row.split('\t')
-    const m = /^Merge branch '([^']+)' into main_community\b/.exec(subject ?? '')
-    if (!hash || !date || !m) continue
+    const m = /^Merge branch '([^']+)'(?: into ([^\s:]+))?/.exec(subject ?? '')
+    if (!hash || !date || !m || m[1] === 'main_community' || m[1] === 'main') continue
+    const info: MergeInfo = { hash, date }
+    if (m[2] && m[2] !== 'main_community') info.into = m[2]
     const list = map.get(m[1]) ?? []
-    list.push({ hash, date })
+    if (!list.some((x) => x.hash === info.hash)) list.push(info)
     map.set(m[1], list)
   }
   return map
+}
+
+/**
+ * Fast-forward merges leave no merge commit; only the trunk's reflog remembers them
+ * (`git reflog show main_community --date=short --format=%h%x09%cd%x09%gs`, subject
+ * "merge <branch>: Fast-forward"). Added for branches that have no merge commit.
+ */
+export function addFastForwards(map: MergeMap, reflogText: string): void {
+  for (const row of reflogText.split('\n')) {
+    const [hash, date, subject] = row.split('\t')
+    const m = /^merge (?:origin\/)?(\S+): Fast-forward$/.exec(subject ?? '')
+    if (!hash || !date || !m || map.has(m[1])) continue
+    map.set(m[1], [{ hash, date, ff: true }])
+  }
 }
 
 export type Outcome =
@@ -49,9 +78,14 @@ const WINDOW_AFTER = 60
 function names(text: string): string[] {
   const found = new Set<string>()
   for (const m of text.matchAll(BRANCH_REF)) {
-    if (m[1].toLowerCase() === 'off') continue
+    const key = m[1].toLowerCase()
+    if (key === 'off') continue
+    if (key === 'on' && m[3]) continue // "on go-live day" is not a branch; a bare name needs "branch"
     found.add((m[2] ?? m[3]).replace(/[.,;:)]+$/, ''))
   }
+  // "(`name`, not merged": a backticked name opening a parenthesis right before the status
+  const paren = /\(`([^`\s]+)`\s*[,:]\s*$/.exec(text)
+  if (paren) found.add(paren[1])
   return [...found]
 }
 
@@ -69,12 +103,16 @@ function branchOf(line: string, start: number, end: number, floor: number): { br
   return { reason: 'no branch named next to it' }
 }
 
+function uniq(list: MergeInfo[]): MergeInfo[] {
+  return list.filter((x, i) => list.findIndex((y) => y.hash === x.hash) === i)
+}
+
 export function mergedWording(info: MergeInfo): string {
-  return `merged ${info.date} in ${info.hash}`
+  return info.ff ? `merged ${info.date} by fast-forward to ${info.hash}` : `merged ${info.date} in ${info.hash}`
 }
 
 /** Every status mention in one line, in order, with what to do about it. */
-export function findMentions(line: string, merges: MergeMap): Mention[] {
+export function findMentions(line: string, merges: MergeMap, resolve: (info: MergeInfo) => MergeInfo = (i) => i): Mention[] {
   const out: Mention[] = []
   let floor = 0
   for (const m of line.matchAll(STATUS)) {
@@ -86,7 +124,8 @@ export function findMentions(line: string, merges: MergeMap): Mention[] {
       out.push({ start, end, outcome: { kind: 'person', reason: reason! } })
       continue
     }
-    const list = merges.get(branch)
+    const found = merges.get(branch)
+    const list = found && uniq(found.map((i) => (i.into ? resolve(i) : i)))
     if (!list) out.push({ start, end, outcome: { kind: 'not-merged', branch } })
     else if (list.length > 1) {
       out.push({ start, end, outcome: { kind: 'person', reason: `branch ${branch} has ${list.length} merge commits (${list.map((x) => x.hash).join(', ')})` } })
