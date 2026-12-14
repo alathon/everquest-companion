@@ -428,6 +428,19 @@ What refuses a pull (`scripts/community/guides/rules.ts` holds the numbers):
 
 New wiki content turns the census tests red. Each failing test names its tokens.
 
+- **A red that only moves with the wiki is rewritten, not re-pinned** (owner, 2026-12-14: release
+  time spent on tests tightly coupled to live data; every delta from 12-09 to 12-14 needed a
+  "Delta reds" commit that only moved numbers, e.g. City of Mist named 17, 20, 22). A count, name
+  or list asserted against the live committed data becomes a floor (`>=`) where the intent is
+  "coverage did not drop", a property over every matching row where it is "each X is Y", or a
+  value the test computes from the data by an independent route. A comment names the intent kept.
+  Exact pins stay on fixtures (`tests/fixtures`) and wherever an exact value is what catches a bug.
+  A red that shows a real bug (wiki text read wrong, data lost by the import) is fixed in code.
+- **Moved quest overrides go first.** When the delta moves a page that holds a quest override,
+  `wiki-delta.sh` stops before its gate (since 2026-12-14): the quest review runs on the delta
+  branch, then `known-reds.sh` once. Gating first only rediscovers the override's quest tests as
+  reds (2026-12-14, 40 of 47).
+
 - `itemsResearch.json`'s instrument table is pinned both ways against the corpus: a page that stops
   stating an instrument loses its entry in the data's work branch (2026-10-21: Unfinished Lute
   Neck, 47 to 46). Its size floor is 90% of 46 since 2026-10-29 and does not move with it.

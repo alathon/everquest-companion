@@ -172,6 +172,20 @@ fi
 say "compare --release"
 run npx tsx scripts/eoz-compare.mts --release || echo "NOTE: the release compare says something is behind; read it before releasing"
 
+# A moved override turns its quest's tests red until the review has read it again, so gating first
+# only spends a unit run to rediscover that (2026-12-14: 40 of 47 delta reds were two moved epic
+# overrides, cleared by the review an hour later). With moved overrides the run stops here: the
+# review runs on this branch, then the gate once, then the merge.
+moved=$(grep -cE '^(AI|owner|log) override (whose page moved|to re-check)' "$log" || true)
+if [ "$merge" = 1 ] && [ "${moved:-0}" -gt 0 ] && [ "$changed" = 1 ]; then
+  echo
+  echo "Stopped before the gate: $moved quest override(s) moved (listed above). Their tests stay red until the quest review reads them."
+  echo "Next, on branch $branch in $wt: the quest review (quest-review skill; prepare/--recheck as listed), clear any census reds"
+  echo "(DATA_REFRESH.md, 'Expect new reds'), known-reds.sh once, then from the main clone: git merge --no-ff $branch;"
+  echo "remove the junctions by handle, the worktree and the branch. Log: $log"
+  exit 0
+fi
+
 if [ "$merge" = 0 ]; then
   echo
   echo "Stopped before the gate and merge (--no-merge). Branch $branch in $wt, junctions in place."

@@ -195,9 +195,19 @@ disagree, RULES.md wins; fix this file.
     Any change to an engine `.rs` file also runs `tests/rustFactoring.test.mts` (or `npm run
     check:rust-factoring`, which names each violation), added files or not: a file or function
     that only grew crosses the bar too (2026-12-05: five merged branches left it red with 16).
+  - **The merge hook** (since 2026-12-14, `scripts/community/hooks/pre-merge-commit`, installed per
+    clone by `bash scripts/community/install-hooks.sh`): every `git merge` INTO `main_community`
+    runs eslint on the files the merge changes and, when an engine `.rs` file changed,
+    `tests/rustFactoring.test.mts`; red stops the merge. About 30 to 70 s cold for a code merge,
+    nothing for a docs merge. It exists because on 2026-12-14 the release gate found 5 lint errors
+    and an engine file over its ceiling that the day's merges had brought in (an hour of the
+    release). `git merge --no-verify` skips it only on the owner's word. Check it is installed
+    (`ls "$(git rev-parse --git-common-dir)/hooks/pre-merge-commit"`) in a fresh clone.
   - No `known-reds.sh`, no `cargo test --workspace`, no e2e for an ordinary merge. A merge whose
     tree equals the gated tree is not gated again.
-  - The FULL suite runs before a release (RELEASING.md) or on the owner's word:
+  - The FULL suite runs before a release (RELEASING.md; one command since 2026-12-14,
+    `bash scripts/community/release-gate.sh`, every lane at once, stamped by tree, `--rerun` after
+    a fix) or on the owner's word:
     `bash scripts/community/known-reds.sh` (the unit suite, about 1.5 to 2 minutes since
     2026-11-27), `cargo test --workspace` when an engine input changed since the last release, and
     e2e with the default runner (about 10 minutes since 2026-11-27, "Running e2e" below). One

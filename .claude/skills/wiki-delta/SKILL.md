@@ -69,7 +69,13 @@ handle, worktree and branch removed.
   one) and commit it with the data.
 - **data-diff:** record counts per file and the changed fields with an example. Cite it to the owner
   in one line; the script already puts it in the commit.
-- **The gate goes red:** new wiki content turns the census tests red (DATA_REFRESH.md, "Expect new
+- **Stopped before the gate: N quest override(s) moved** (since 2026-12-14): the delta moved pages
+  that hold quest overrides, whose quest tests stay red until the review reads them. Run the quest
+  review (quest-review skill) ON THE DELTA BRANCH now, not after the merge; clear the census reds;
+  then `known-reds.sh` once there and merge from the main clone as below.
+- **The gate goes red:** new wiki content turns the census tests red. A red that only moves with
+  the wiki (a count, a name, a list) is rewritten so the next delta keeps it green, not re-pinned
+  (DATA_REFRESH.md, first bullet of "Expect new reds") (DATA_REFRESH.md, "Expect new
   reds, and clear them"). The script keeps the branch and its junctions and stops before merging.
   Clear the reds there (tokens into the hand tables, floors moved in the data branch, a wiki typo
   reported to the owner with page, text and replacement), commit, run `known-reds.sh` there again,
@@ -83,8 +89,9 @@ handle, worktree and branch removed.
 - Tell the owner: pages changed, what changed (data-diff), the request count, and the merged
   commit. Push with the next work or with `--push`.
 - Then, after every delta, the quest review of the new and changed quest pages (owner, 2026-12-05:
-  "we need to ai review any new quests that come in or changes to quest pages"): the quest-review
-  skill on a work branch off the merged `main_community` (the script already built the quest pack).
+  "we need to ai review any new quests that come in or changes to quest pages"): when overrides
+  moved it already ran on the delta branch (above); otherwise the quest-review skill on a work
+  branch off the merged `main_community` (the script already built the quest pack).
   A page with no stored review or a moved revision goes to a reader on its own (`pageChanged`).
   If it cannot run, a release still ships: a changed page shows its rule-read version.
   The script's own "quest overrides whose page moved" section (offline `quest-review.sh status`) names every override

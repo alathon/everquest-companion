@@ -116,12 +116,19 @@ step 4.
    every later release links to it). Then regenerate the in-app What's new list on the same branch,
    `node scripts/community/community-release-notes.mjs`, and commit
    `src/shared/communityReleaseNotes.ts` (the unit suite fails without it). Merge the branch into
-   `main_community`, and run the full suite there (RULES.md rule 11; `agent/WORKFLOW.md`, Gate):
-   typecheck, lint, `bash scripts/community/known-reds.sh` (the unit suite with only the known reds
-   allowed; the list is empty since 2026-11-27, so the suite must be green; about 1.5 to 2
-   minutes), `cargo test --workspace` when an engine input changed since the last release
-   (`bash scripts/community/engine-changed.sh community-<previous>` prints yes), and
-   the e2e suite, `npm run test:e2e` (about 10 minutes; its one known red is in BRANCHES.md).
+   `main_community`, and run the full suite there (RULES.md rule 11; `agent/WORKFLOW.md`, Gate)
+   with ONE command, `bash scripts/community/release-gate.sh` (since 2026-12-14). It runs every
+   part at once: typecheck then lint; `known-reds.sh` (the unit suite with only the known reds
+   allowed; the list is empty since 2026-11-27, so the suite must be green) then `cargo test
+   --workspace` when an engine input changed since the previous `community-*` tag; and the whole
+   e2e suite (`npm run test:e2e`). The gate costs the e2e wall, about 10 to 16 minutes, not the
+   25 the parts took one after another. It stamps the tree it ran on
+   (`<git common dir>/eqc-release-gate/<tree>.txt`): a tree already green is not gated again, so
+   start it in the background as soon as the trunk holds the release's last merge, and the tag
+   step only reads the stamp (`--status`). After a red, fix on a work branch, merge, and run
+   `--rerun`: typecheck, lint and unit run again; cargo only if it was red or an engine input
+   changed; e2e only the red specs and the specs whose own e2e files changed when the fix touched
+   nothing but test files, else every spec. `--plan` prints what would run.
 2. **The owner says to release.** A release is public the moment it exists and may be mirrored or
    indexed, so this is always the owner's word. Once promoted (step 7) it reaches every install from
    test.20 on within hours.
