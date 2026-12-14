@@ -239,11 +239,12 @@ export function ownershipFor(map: GearOwnershipMap, row: Pick<GearRow, 'key'>): 
 export function equippedHaste(entries: readonly OwnershipEntry[], byKey: ReadonlyMap<string, GearRow>): number {
   let best = 0
   for (const [key, rows] of entries) {
+    const fixed = byKey.get(key)?.notUpgradeable === true
     const haste = byKey.get(key)?.stats.HASTE
     if (haste === undefined) continue
     for (const row of rows) {
       if (row.place !== 'equipped') continue
-      best = Math.max(best, scaleGearStat('HASTE', haste, upgradeStateForTier(row.tier)))
+      best = Math.max(best, scaleGearStat('HASTE', haste, upgradeStateForTier(fixed ? 0 : row.tier)))
     }
   }
   return best

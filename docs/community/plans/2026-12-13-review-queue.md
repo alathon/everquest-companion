@@ -135,5 +135,8 @@ fail if any Best in slot box can scroll sideways, even without a scrollbar.
 12. Pet two-handers: the wiki's pet formula (ratio x 28 one-hand, x 42.5 two-hand) makes Bo Staff
     beat Rod of Annihilation for a pet; a side-by-side melee test in game would confirm it.
 13. Older: Max melee aiming for a haste number; looted items hiding when their expansion is
-    unticked; Clear filters re-ticking the Era chip; can Juggernaut's Trinket be upgraded; /loc
-    of the Chardok royal raid door and the VP wall.
+    unticked; Clear filters re-ticking the Era chip; /loc
+    of the Chardok royal raid door and the VP wall. ANSWERED 2026-12-13 (owner, from playing): Juggernaut's
+    Trinket cannot be leveled up at all (built on `no-upgrade-trinkets-1213`, requirements/bis-sheet.md). The second
+    trinket from the Karnor's Castle Chest is not yet named: he recalls one with two exaltation slots and nothing
+    else; Curio of Rage does not match that in our data. OPEN: which item is it?

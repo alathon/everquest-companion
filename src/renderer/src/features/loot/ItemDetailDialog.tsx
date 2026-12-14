@@ -1,3 +1,4 @@
+import { isNotUpgradeable } from '@shared/itemNotUpgradeable'
 import { type JSX, useEffect, useMemo, useState } from 'react'
 import {
   Box,
@@ -223,7 +224,7 @@ function ItemWindowColumn({
         simulated={drawn.simulated}
         penaltiesGrow={knowledge.data?.penaltiesGrow === true}
       />
-      {isWearable(block) && (
+      {isWearable(block) && !isNotUpgradeable(item) && (
         <Box sx={{ mt: 1 }} data-testid="item-detail-upgrade">
           <UpgradeSlider state={upgrade} onChange={setUpgrade} testId="item" wrap />
         </Box>

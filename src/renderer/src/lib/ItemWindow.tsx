@@ -31,6 +31,7 @@ import {
   type ItemStatBlock
 } from '@shared/itemStats'
 import { itemMaxTierNow } from '@shared/eraScope'
+import { isNotUpgradeable } from '@shared/itemNotUpgradeable'
 import { amplificationText, amplifiedParts, scaleStatBlock, withPenaltyRule, type ItemUpgradeState } from '@shared/itemUpgrade'
 import { itemDisplayName } from '@shared/itemDisplayName'
 import { skillModsTitle, splitSkillModFlags } from '@shared/planner/skillMod'
@@ -498,10 +499,12 @@ export function ItemWindow({
   flavor,
   compact,
   observedTier,
-  upgrade,
+  upgrade: upgradeProp,
   simulated = true,
   penaltiesGrow = false
 }: ItemWindowProps): JSX.Element {
+  // An item that cannot be leveled up (shared/itemNotUpgradeable.ts) is drawn at base, never tagged as a simulation.
+  const upgrade = isNotUpgradeable(name) ? undefined : upgradeProp
   const { block, amplified } = useMemo(() => {
     const base = stats ?? (rawStats ? parseStatsBlock(rawStats) : undefined)
     // The item's penalty rule (itemUpgrade.ts PENALTIES), whichever road the block took.
