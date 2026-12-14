@@ -1,13 +1,17 @@
 // METER DPS MODE: what a damage meter row's DPS is divided by (owner, 2026-12-13; requirements/
 // meter-dps-clock.md). Three values, one setting, every damage meter:
 //
-//   fight  (the default) Every row's damage over the WHOLE FIGHT's length: the fight's first damage
-//          by anyone to its last, the same span the fight's own headline (`SegmentView.outDps`)
-//          already divides by. Everyone in the fight shares one divisor, so a "You + pet" row is a
-//          true sum and the rows add up to the fight's rate. While the fight is open the span grows
-//          with every damage line in it, so a pet that died keeps its damage and its rate falls.
-//          This is the definition other MMO meters use (EQLogParser's SDPS), without its +1 s: the
-//          fight's length on every other surface is plain last-minus-first, floored at a second.
+//   fight  (the default) Every row's damage over the WHOLE FIGHT's clock: the first attack aimed AT
+//          the fight's mobs, by anyone, landed or not, to the last (owner, 2026-12-13, "yes like EQL
+//          Parser"; engine `Encounter::fight_clock_ms`), the same time the fight's own headline
+//          (`SegmentView.outDps`) divides by. A mob hitting the puller before anyone attacks it does
+//          not start it, and its hits on you after the last attack on it do not run it on. Misses
+//          count, as in EQLogParser's raid time, so every row's own clock lies inside it and no row's
+//          Fight DPS beats its Active DPS. Everyone in the fight shares one divisor, so a "You + pet"
+//          row is a true sum and the rows add up to the fight's rate. While the fight is open the
+//          clock grows with every attack on its mobs, so a pet that died keeps its damage and its
+//          rate falls. This is EQLogParser's SDPS over its raid time, without its +1 s and its 6 s gap
+//          dropping: plain last-minus-first, floored at a second.
 //   active Each row over its OWN clock, first to last action of that row (`SourceView.dps`, engine
 //          `ownclock.rs`): the meter as it was before this setting, numbers unchanged.
 //   both   Two figures per row: the fight rate first (the rows rank on it), the own-clock rate
@@ -43,10 +47,14 @@ export interface DpsClock {
  * THE FIGHT DIVISOR for one direction of a segment, in seconds.
  *
  * Outgoing: the time `SegmentView.outDps` was taken over, read back off it (`outTotal / outDps`).
- * For a fight that is its length, last damage minus first damage by anyone, floored at a second
- * (`lifecycle.rs enc_summary`); for a zone stay it is the stay's own divisor (its fights' spans plus
- * the stretches others fought with no fight of yours open, `lifecycle.rs StayRate`). Reading it off
- * the headline rather than recomputing it is what makes the Fight rows sum to the headline exactly.
+ * For a fight that is its Fight clock, the last attack aimed at its mobs minus the first (hits,
+ * misses and resists, by anyone), floored at a second (`lifecycle.rs fight_clock_sec`); for a zone
+ * stay it is the stay's own divisor (its fights' Fight clocks plus the stretches others fought with
+ * no fight of yours open, `lifecycle.rs StayRate`). Reading it off the headline rather than
+ * recomputing it is what makes the Fight rows sum to the headline exactly. It is not `durationSec`,
+ * the fight's length (first to last damage line of anyone, a mob's hits on you included): shorter
+ * when the mob hit you before or after the attacks on it, longer when a miss came after the last
+ * damage line.
  * Incoming: the segment's length, which is what `inDps` divides by.
  */
 export function fightClockSec(seg: Pick<SegmentView, 'outTotal' | 'outDps' | 'durationSec'>, dir: 'out' | 'in'): number {
@@ -100,7 +108,7 @@ export const DPS_MODE_LABEL: Record<DpsMode, string> = { fight: 'Fight', active:
 /** What each mode means, in a sentence: Preferences' caption and the Combat tab switch's hover. */
 export const DPS_MODE_HINT: Record<DpsMode, string> = {
   fight:
-    'Each row’s damage over the whole fight, from its first damage by anyone to its end. Everyone shares one clock, so rows add up to the fight’s rate, and a pet that died keeps its damage while its DPS falls. This is how most meters count.',
+    'Each row’s damage over the whole fight, from anyone’s first attack on the mob to the last. Everyone shares one clock, so rows add up to the fight’s rate, and a pet that died keeps its damage while its DPS falls. This is how most meters count.',
   active:
     'Each row’s damage over its own time attacking, from its first to its last action in the fight. Someone who joined late is not held back by the time before they started.',
   both: 'Two figures on every row: the fight DPS first (rows rank on it), then the active DPS over that row’s own time attacking.'

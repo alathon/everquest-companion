@@ -127,6 +127,11 @@ pub struct EngineState {
     pub history: Vec<Encounter>,
     pub zone_agg: Agg,
     pub zone_finalized_ms: i64,
+    /// The finalized fights' Fight DPS clocks summed (`Encounter::fight_clock_ms`): the stay's
+    /// outgoing divisor with the loose time (`lifecycle.rs stay_rate`). `zone_finalized_ms` stays the
+    /// stay's length.
+    #[serde(default)]
+    pub zone_finalized_clock_ms: i64,
     pub zone_active_ms: i64,
     /// First/last attributed-damage ts in the LIVE zone session (0 = none yet).
     pub zone_start_ts: i64,
@@ -229,6 +234,7 @@ impl EngineState {
             history: Vec::new(),
             zone_agg: Agg::new(),
             zone_finalized_ms: 0,
+            zone_finalized_clock_ms: 0,
             zone_active_ms: 0,
             zone_start_ts: 0,
             zone_last_ts: 0,
@@ -854,6 +860,7 @@ impl EngineState {
             start_ts: self.zone_start_ts,
             last_ts: self.zone_last_ts,
             finalized_ms: self.zone_finalized_ms,
+            finalized_clock_ms: self.zone_finalized_clock_ms,
             active_ms: self.zone_active_ms,
         });
         if self.zone_history.len() > crate::combat::encounter::ZONE_HISTORY_CAP {
@@ -867,6 +874,7 @@ impl EngineState {
     pub fn reset_zone_accumulators(&mut self) {
         self.zone_agg = Agg::new();
         self.zone_finalized_ms = 0;
+        self.zone_finalized_clock_ms = 0;
         self.zone_active_ms = 0;
         self.zone_start_ts = 0;
         self.zone_last_ts = 0;

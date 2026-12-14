@@ -123,7 +123,7 @@ export function headlineOf(seg: SegmentView, mode: DpsMode): number {
   return scopeModeRate(mode, seg, { scope: 'everyone', roster: EMPTY_ROSTER }, { total: seg.outTotal, dps: seg.outDps })
 }
 
-/** The Fight mode's divisor for a fight: the fight's length, read off its headline. */
+/** The Fight mode's divisor for a fight: its Fight clock, read off its headline. */
 export function fightSecOf(seg: SegmentView): number {
   return dpsClock('fight', seg, 'out').fightSec
 }
