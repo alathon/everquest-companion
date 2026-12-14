@@ -15,7 +15,9 @@ import { placedOfItems, wornAdvice, wornGemRows, wornSpellNames, type WornAdvice
 import { procSpellNames, procWish, procWishCandidates, type ProcWish } from '@shared/pets/petExaltWish'
 import { procScale, procWorthOf, type ProcScale, type ProcSpell, type ProcWorthOf } from '@shared/pets/petProcWorth'
 import type { Placed } from '@shared/pets/petScore'
-import { useEraHidden, useGearIndex } from '../gear/gearData'
+import { useEraHidden, useGearIndex, useLeftOut } from '../gear/gearData'
+import { useEraView } from '../../lib/useEraFilter'
+import type { GearRow } from '@shared/planner/gear'
 import { usePetPlan } from './usePetPlan'
 import type { PetsData } from './usePets'
 
@@ -91,7 +93,10 @@ export function usePetExalt(d: PetsData): PetExaltData {
   const recommended = useMemo(() => petExaltItems(picksToGive(plan.picks), carry, gems), [plan, carry, gems])
   const ac = useMemo<AdviceContext>(() => ({ petLevel, rule, dualWield: ctx.dw > 0 }), [petLevel, rule, ctx.dw])
   const placed = useMemo(() => placedOfItems(items), [items])
-  const { eraHidden } = useEraHidden()
+  const { eraHidden: currentEra } = useEraHidden()
+  // The Pet Den's Era menu leaves out the unticked releases here too (owner, 2026-12-14).
+  const leftOut = useLeftOut(useEraView('pets', false))
+  const eraHidden = useMemo(() => (leftOut === undefined ? currentEra : (row: GearRow): boolean => currentEra(row) || leftOut(row)), [currentEra, leftOut])
   const wishInput = useMemo(() => ({ index: index.rows, gems, storage: d.storage, items, ac, hidden: eraHidden }), [index.rows, gems, d.storage, items, ac, eraHidden])
   const cands = useMemo(() => procWishCandidates(wishInput), [wishInput])
   // One lookup list for both kinds: the procs' spells and the worn effects'.

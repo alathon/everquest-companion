@@ -55,6 +55,16 @@ where one exists.
   `zoneExpansion`: never the log, so a Kunark zone you entered is still Kunark). An `EraView` is one
   object per choice: key memos and caches on it. A function that takes `EraAsk` takes a view or the old
   boolean. Never write a second era toggle.
+  THE MENU BINDS EVERY RESULT (owner, 2026-12-14: "all era tabs need to correct control era results"; this
+  replaces the 2026-12-12 "held and looted items keep their exemption"): `plannerData.leftOutHere` does not
+  ask the log, so an item of an unticked release is out of Gear, Recommended, Exaltations, Wish list, Planner,
+  Tradeskills and the Pet Den (sheet, wish, exaltations; the last two read the Pet Den's stored menu choice)
+  whether looted, held or worn. Best in slot and the Pet Den sheet pass it as `listed` to `bisAdmits`, which
+  gates before the held check. One hook, `gearData.useLeftOut` (the separate `releaseLeftOut` and
+  `useReleaseLeftOut` are gone). Kept: the Current era check (`donorEra`: `eraHides(row, true)`,
+  `eraUnconfirmed`) still lets a looted item through and `bisAdmits` still lets a held copy past it: that is
+  "is it in the game today" (owner, 2026-11-25), not the menu. Worn items still show where a tab shows what
+  you wear. Test `eraMenuAllTabs.test.mts`.
 - An item only layer 3 dates (a cultural breastplate) carries `eraOpens`, the step it opened with
   (`eraDerive.eraOpensAt`); without it 640 gear rows stayed listed with Kunark unticked.
 - The red "!": `components/EraWarning.tsx` over `shared/eraWarnings.ts eraDisagreements` (an
@@ -466,10 +476,9 @@ where one exists.
     (Unknown Era shown). Trigger: Dwarven Plate Boots (Enchanted Imbued), a cultural piece no page
     dates, filled Feet. A held copy passes the Current era gate (`bisAdmits`; an owned item is owned), but NOT the
     tab's Era menu (owner, 2026-12-14: "why is this showing kunark items when i don't have it selected?"): the menu's
-    releases are `BisOptions.listed` (`plannerData.releaseLeftOut`, the log not asked; hook `gearData.useReleaseLeftOut`),
+    releases are `BisOptions.listed` (`plannerData.leftOutHere`, the log not asked; hook `gearData.useLeftOut`),
     gated in `neverPlaced` with the excluded set, so a held, looted or worn copy of an unticked release is no pick; a
-    worn one still shows on the worn side. Other tabs keep `leftOutHere` (a looted item stays): changing them is the
-    owner's call. Test `bisEraMenu.test.mts`. The
+    worn one still shows on the worn side. Every other tab binds the same way since the same day (see "ONE ERA CONTROL PER TAB"). Test `bisEraMenu.test.mts`. The
     tier model still measures over `!eraHidden` rows.
   - Class: NONE (owner, 2026-11-25): `normalize.statesNoClass` -> `GearRow.noClass`; `bisAdmits` drops
     it always, the Plan route via `isRecommendable`. `normalizeClasses` still returns `[]` for both

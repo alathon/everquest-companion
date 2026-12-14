@@ -168,12 +168,13 @@ test('Leveling > Guide: every version of a zone of the release goes', () => {
   assert.deepEqual(rows.map((r) => r[0]), ['Lower Guk'])
 })
 
-test('what the log looted stays, and a recommender still asks for a positive in era', () => {
+test('what the log looted is still left out by the Era menu, and a recommender still asks for a positive in era', () => {
   const row = { key: 'zz kunark thing', eraTag: 'Kunark' }
   assert.deepEqual(subjectExpansions(row), ['kunark'])
   assert.equal(leftOutHere(row, NO_KUNARK), true)
   setMet('items', ['ZZ Kunark Thing'])
-  assert.equal(leftOutHere(row, NO_KUNARK), false)
+  assert.equal(leftOutHere(row, NO_KUNARK), true, 'looted, still out (owner, 2026-12-14)')
+  assert.equal(eraHides(row, true), false, 'Current era alone still lets a looted item through')
   assert.equal(eraUnconfirmed({ key: 'zz nobody knows' }, NO_KUNARK), true)
   assert.equal(eraHides({ key: 'zz nobody knows' }, NO_KUNARK), false)
 })

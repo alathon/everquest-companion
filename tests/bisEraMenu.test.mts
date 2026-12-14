@@ -4,15 +4,15 @@
 // (`leftOutHere`) kept an item the log looted (Straps of Savagery, Chausses of War, Drolvarg Warbow, Dragon Hero Bracer),
 // and `bisAdmits` let a held or worn copy skip every gate (Crown of Rile, Pulsating Gem, Shroud of
 // Veeshan, Bracer of the Witless, Ring of Unholy Conquest, Jagged Blade of War). The menu now gates
-// first, like an excluded item: `BisOptions.listed`, read off `releaseLeftOut` (the log not asked).
-// Current era (is it in the game today) keeps its held exemption; the other tabs keep `leftOutHere`.
+// first, like an excluded item: `BisOptions.listed`, read off `leftOutHere` (the log not asked, on every tab since 2026-12-14).
+// Current era (is it in the game today) keeps its held exemption.
 
 import { afterEach, test } from 'node:test'
 import assert from 'node:assert/strict'
 import itemsJson from '../src/main/data/items.json'
 import type { ItemDbFile } from '../src/main/itemsDb'
 import { buildGearIndex } from '../src/main/planner/gearIndex'
-import { leftOutHere, releaseLeftOut } from '../src/renderer/src/features/planner/plannerData'
+import { leftOutHere } from '../src/renderer/src/features/planner/plannerData'
 import { setExpansionPrefs } from '../src/shared/eraScope'
 import { UNKNOWN_ERA, eraView } from '../src/shared/eraView'
 import { setMet } from '../src/shared/metInLog'
@@ -34,7 +34,7 @@ const byName = (name: string): GearRow => {
 }
 /** The owner's chip: Kunark and Unknown era unticked. */
 const HIS_VIEW = eraView(false, ['kunark', UNKNOWN_ERA])
-const listedIn = (view = HIS_VIEW) => (r: GearRow): boolean => !releaseLeftOut(r, view)
+const listedIn = (view = HIS_VIEW) => (r: GearRow): boolean => !leftOutHere(r, view)
 const heldOne = (r: GearRow): ReadonlyMap<string, number> => new Map([[r.key, 1]])
 
 test('an Old Sebilis drop is out with Kunark unticked: held, looted or not; ticked, it is back', () => {
@@ -44,8 +44,7 @@ test('an Old Sebilis drop is out with Kunark unticked: held, looted or not; tick
   assert.equal(bisAdmits(staff, { classes: [], listed: listedIn(), owned: heldOne(staff) }), false, 'Owned only brought it back')
   setMet('items', ['Imbued Fighters Staff +2'])
   assert.equal(bisAdmits(staff, { classes: [], listed: listedIn() }), false, 'a looted copy came back')
-  // The other tabs' menu keeps the looted exemption (not changed here).
-  assert.equal(leftOutHere(staff, HIS_VIEW), false)
+  assert.equal(leftOutHere(staff, HIS_VIEW), true, 'a looted copy came back')
   assert.equal(bisAdmits(staff, { classes: [], listed: listedIn(eraView(false, [UNKNOWN_ERA])) }), true, 'Kunark ticked')
 })
 
@@ -54,7 +53,7 @@ test('the owner`s screenshot: every Kunark pick is out, held or looted; the Clas
   setMet('items', kunark)
   for (const name of kunark) {
     const r = byName(name)
-    assert.equal(releaseLeftOut(r, HIS_VIEW), true, name)
+    assert.equal(leftOutHere(r, HIS_VIEW), true, name)
     assert.equal(bisAdmits(r, { classes: [], listed: listedIn(), held: heldOne(r) }), false, name)
   }
   for (const name of ["Ton Po's Eye Patch", 'Diamondine Earring', 'Earring of Bashing', 'Indicolite Breastplate', "Engineer's Ring", 'Unstoppable Girdle', "Wu's Fist of Mastery", "Blood's Unity"]) {
