@@ -170,3 +170,41 @@ fail if any Best in slot box can scroll sideways, even without a scrollbar.
     Trinket cannot be leveled up at all (built on `no-upgrade-trinkets-1213`, requirements/bis-sheet.md). The second
     trinket from the Karnor's Castle Chest is not yet named: he recalls one with two exaltation slots and nothing
     else; Curio of Rage does not match that in our data. OPEN: which item is it?
+
+## 6. Left for the morning of 2026-12-14
+
+Owner, 01:00-02:30: release asked, then called off ("finalize any code and just shut down with no
+release"). `main_community` already carries the 0.1.75 bump and its notes commit (`Community build
+0.1.75`, `What's new: 0.1.75`); no tag was pushed and nothing was pushed to origin.
+
+Release gate state on 3b80af159: typecheck green, unit suite 11,725 pass / 0 fail, `cargo test
+--workspace` green. Red: `npm run lint` (5 errors in `scripts/community/doc-merge-status.mts`,
+`docMergeStatusLib.mts`, `scripts/sources/questReviewCollect.ts`) and 5 e2e specs (con-card,
+mob-resists, bis-sheet skill-mod row, overlay-sync fight meter at the floor, zone-loot-overlay
+timeout); flaky under load only: engine-boots, engine-absent, alert-banner. A fix branch was in
+progress at shutdown (see the branch list; `git branch --no-merged main_community`).
+
+Questions for the owner:
+1. Standing rule (my pick A + B + D): A. a merge that changes a screen runs that screen's e2e spec;
+   B. the full suite and e2e once mid-day when the trunk has collected merges; C. the wiki delta
+   and quest re-checks early in the day; D. lint in every helper's gate.
+2. E2E audit: rank the 110 specs by time (con-card 140 s, bis-sheet 114 s), flag ones that repeat
+   unit coverage or wait on sleeps, propose cut / merge / turn into unit tests?
+3. Guardian IV: the app reads AC 27 (base 24 at 45+, scaled to rank IV); the owner's window says
+   22. Which is right?
+4. Pet Den: its Era chip sits only on its Best in slot sub-tab but now also filters Wish and
+   Exaltations; add a chip there?
+5. Wiki Gaps weight: 19.9 and 20.0 both fit a +1 and +4 window; it takes the whole number and says
+   so. Keep, or leave WT as `?`?
+6. Best in slot: the Almar's guides credit moved behind an (i) next to Start from; keep?
+7. The second Karnor's Castle chest trinket (one with two exaltation slots and nothing else):
+   which item? Only Juggernaut's Trinket is marked non-upgradeable.
+8. Sebilis and Veeshan's Peak Key Quest: the post-delta AI reading lost nothing, so the owner
+   override was retired to it ("retirable"); OK?
+
+Wiki edits for the owner (found tonight):
+- Rogue Epic Quest: `[[Stanos]]` -> `[[Stanos Herkanor]]` in the Checklist, and
+  `Give [[Stano]]s the Translated Parchment` -> `Give [[Stanos Herkanor]] the Translated Parchment`.
+  https://eqlwiki.com/index.php?title=Rogue_Epic_Quest&action=edit
+- Bard Epic Quest: add the 50pp Belious letter step to the Checklist (would retire its override).
+- Golem Plating needs a spell page for its worn AC to count.
