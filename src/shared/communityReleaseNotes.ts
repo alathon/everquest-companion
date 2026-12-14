@@ -28,6 +28,114 @@ export interface CommunityRelease {
 
 export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
   {
+    "version": "0.1.75",
+    "date": "2026-12-14",
+    "title": "DPS Fight/Active modes, Best in slot swaps, skill mods and worn effects, era filters",
+    "groups": [
+      {
+        "heading": "Damage meter",
+        "items": [
+          {
+            "text": "New DPS mode: Fight (the default) divides by the whole fight, from the first attack on the mob to the last, as EQLogParser does; Active divides each row by its own time attacking; Both shows the two side by side. Switch it with the Fight | Active | Both buttons on the damage overlay and the Combat tab, or in Preferences."
+          },
+          {
+            "text": "A pet or player who dies mid-fight now drops in Fight DPS instead of freezing at their peak."
+          }
+        ]
+      },
+      {
+        "heading": "Best in slot",
+        "items": [
+          {
+            "text": "Drag a card onto another (or use its swap button) to trade items between slots they both fit, such as Chest and the two Any slots. Your arrangement is remembered."
+          },
+          {
+            "text": "New Skill mods chip on the tier board (starts in C): cards say what a mod is worth, e.g. \"Block 3% ~ +1 AC (est.)\"."
+          },
+          {
+            "text": "Worn effects now count (Best in slot, Gear BEST, the Plan and the Character tab), once per effect."
+          },
+          {
+            "text": "The Era menu now really filters: an item from an unticked expansion is never picked, even if you own, wear or looted it. The other tabs' Era menus do the same."
+          },
+          {
+            "text": "An item in the Ammo slot gives no stats; arrows still feed your bow."
+          },
+          {
+            "text": "Juggernaut's Trinket cannot be upgraded and is scored at its base stats."
+          },
+          {
+            "text": "The suggested buffs column counts only buffs you can cast now; the AC row is item AC."
+          },
+          {
+            "text": "Your stat cap reads Planar Power correctly again."
+          },
+          {
+            "text": "Fewer words at the top; the compare hover is lighter, with the rest behind Details, and no longer covers the swap menu. Number boxes no longer lag while you type."
+          }
+        ]
+      },
+      {
+        "heading": "Spells and resists",
+        "items": [
+          {
+            "text": "Resist labels show sooner and say how sure they are (\"likely resistant, 5 of 6 resisted\"), say \"level unknown\" instead of nothing, and no longer flip back and forth."
+          }
+        ]
+      },
+      {
+        "heading": "Wiki Gaps",
+        "items": [
+          {
+            "text": "Pasting +1 and +4 windows of the same item works out the exact +0 stats together."
+          },
+          {
+            "text": "A new capture refreshes the open item's picture; the upgraded-window warnings are one line."
+          }
+        ]
+      },
+      {
+        "heading": "Maps and timers",
+        "items": [
+          {
+            "text": "The zone picker lists only zones Legends has (Show all maps for the rest)."
+          },
+          {
+            "text": "The respawn overlay counts up from the death (+12:30) instead of \"await\" when no timer is known."
+          }
+        ]
+      },
+      {
+        "heading": "Other",
+        "items": [
+          {
+            "text": "Overlays that crash reload once; settings imports apply overlay transparency at once; the Buffs and Event log overlays clear when you switch characters; searches no longer lag."
+          },
+          {
+            "text": "The spell table reloads after a game patch without a restart."
+          },
+          {
+            "text": "Wiki data refreshed (174 pages), with the quest guides re-checked."
+          }
+        ]
+      },
+      {
+        "heading": "Known issues",
+        "items": [
+          {
+            "text": "Classic raid voidlings have no /loc yet."
+          },
+          {
+            "text": "Veeshan's Peak boss portraits are missing."
+          },
+          {
+            "text": "Worn effects whose spell has no wiki page yet (e.g. Golem Plating) count nothing."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.1.74",
     "date": "2026-12-13",
     "title": "Best in slot layout fixes, raid targets, combat fixes, a bug sweep",
