@@ -21,7 +21,9 @@ import { ownedNote } from '@shared/owned'
 import BisCompare, { type WornCell } from './BisCompare'
 import { CardTags, ItemLine, NextBestList, NextBestRow, ownedTag, SheetCard, SheetGrid, SwapMenu, useSheetCardMin, type CardMove, type CardTag, type ItemDoors } from './BisParts'
 import { swapTargets } from '@shared/planner/bisArrange'
-import { arrowText, cellLabel, hasteNote, skillModNote, termText, weaponSkillText } from './bisText'
+import { arrowText, cellLabel, hasteNote, skillModLabel, skillModNote, termText, weaponSkillText } from './bisText'
+import { skillModParts, withoutSkillMods } from '@shared/planner/bisSkillMods'
+import type { SkillMod } from '@shared/planner/skillMod'
 import { weaponSkillGap } from '@shared/planner/meleeModel'
 import { isAnyCell } from '@shared/planner/types'
 
@@ -53,10 +55,23 @@ export interface BisCellsProps extends ItemDoors {
 /** Aiming for targets, the rest of the loadout already reaches them: the item is here by the tier board. */
 const NO_TARGET_NEEDS_IT = 'Your targets do not need this slot; this is the best by your tiers.'
 
-/** Why the item is here, in stats. */
+/** Why the item is here, in stats. The skill mods have a line of their own (`SkillModLine`), so they are not said twice. */
 function reasonsText(cell: BisCell, pick: NonNullable<BisCell['pick']>): string {
   if (cell.aim !== undefined && pick.reasons.length === 0 && pick.damageFirst === undefined) return NO_TARGET_NEEDS_IT
-  return pick.reasons.map((t) => termText(pick.row, t)).join('  ·  ')
+  return withoutSkillMods(pick.reasons).map((t) => termText(pick.row, t)).join('  ·  ')
+}
+
+/**
+ * What a pick's or a runner-up's skill mods count as (owner, 2026-12-14: *"i don't see what the skill mod is doing"*):
+ * `Block 3% ≈ +1 AC (est.)`, the Plan hover's full sentence as its hover. Nothing when none counts.
+ */
+function modLabel(mods: readonly SkillMod[] | undefined, props: Pick<BisCellsProps, 'setup' | 'model'>): string | undefined {
+  return skillModLabel(skillModParts(mods, { setup: props.setup, units: props.model.units, conv: props.model.conv }))
+}
+
+function SkillModLine({ mods, label }: { mods: readonly SkillMod[] | undefined; label: string | undefined }): JSX.Element | null {
+  if (label === undefined) return null
+  return <Typography variant="caption" title={skillModNote(mods)} sx={{ color: 'text.disabled' }} data-testid="bis-skill-mod-estimate">{label}</Typography>
 }
 
 const KIND_LABEL = { '1h': 'one-hander', '2h': 'two-hander', ranged: 'ranged' } as const
@@ -110,7 +125,7 @@ function NextBest({ cell, worn, props, onInner }: { cell: BisCell; worn: WornCel
     <NextBestList empty={cell.runnersUp.length === 0} onInner={onInner}>
       {cell.runnersUp.map((r) => {
         const warn = skillWarning(r.row, cell.cell, props.model)
-        const estimate = skillModNote(r.skillMods)
+        const estimate = modLabel(r.skillMods, props)
         return (
           <NextBestRow
             key={r.row.key}
@@ -126,9 +141,7 @@ function NextBest({ cell, worn, props, onInner }: { cell: BisCell; worn: WornCel
                   <Typography variant="caption" title={warn} sx={{ color: 'warning.main' }} data-testid="bis-skill-warning">untrained</Typography>
                 )}
                 {r.damageFirst !== undefined && <Typography variant="caption" sx={{ color: 'info.main', fontVariantNumeric: 'tabular-nums' }}>{`ratio ${r.damageFirst.toFixed(2)}`}</Typography>}
-                {estimate !== undefined && (
-                  <Typography variant="caption" title={estimate} sx={{ color: 'text.disabled' }} data-testid="bis-skill-mod-estimate">skill mods est.</Typography>
-                )}
+                <SkillModLine mods={r.skillMods} label={estimate} />
               </>
               )
             }
@@ -151,7 +164,6 @@ function CardBody({ cell, props, pickWorn }: { cell: BisCell; props: BisCellsPro
   }
   const note = hasteNote(pick.row.stats.HASTE, pick.hasteCounted, cell.otherHaste)
   const untrained = skillWarning(pick.row, cell.cell, props.model)
-  const estimate = skillModNote(pick.skillMods)
   return (
     <>
       <ItemLine row={pick.row} doors={props} />
@@ -163,11 +175,7 @@ function CardBody({ cell, props, pickWorn }: { cell: BisCell; props: BisCellsPro
       <Tags cell={cell} owned={props.owned} collected={props.collected} worn={pickWorn} obtainNote={props.obtainNote} />
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>{reasonsText(cell, pick)}</Typography>
       {note !== undefined && <Typography variant="caption" sx={{ color: 'text.disabled' }}>{note}</Typography>}
-      {estimate !== undefined && (
-        <Typography variant="caption" sx={{ color: 'text.disabled' }} data-testid="bis-skill-mod-estimate">
-          {estimate}
-        </Typography>
-      )}
+      <SkillModLine mods={pick.skillMods} label={modLabel(pick.skillMods, props)} />
       {cell.keptForHaste !== undefined && (
         <Typography variant="caption" sx={{ color: 'info.main' }} data-testid="bis-kept-for-haste" title="While Haste is in a tier the sheet always keeps one good haste item: at least three quarters of the best haste that can count.">
           {`Kept for its haste: ${String(Math.round(cell.keptForHaste))}%`}

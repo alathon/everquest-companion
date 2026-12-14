@@ -4,7 +4,7 @@
 // the tags, the next-best rows, and the hover's lines and compare table. What an item is worth and what
 // the words say is each sheet's own.
 
-import { useEffect, useMemo, useState, type DOMAttributes, type DragEvent, type JSX, type MouseEvent, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, type DOMAttributes, type DragEvent, type JSX, type MouseEvent, type ReactNode } from 'react'
 import { Box, Chip, IconButton, Link, Menu, MenuItem, Stack, Tooltip, Typography } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import CheckIcon from '@mui/icons-material/Check'
@@ -120,7 +120,7 @@ export function NextBestList({ label = 'Next best', empty, onInner, children }: 
 export function NextBestRow({ row, mark, score, compare, notes, doors }: { row: GearRow; mark?: string; score: number; compare: JSX.Element; notes?: ReactNode; doors: ItemDoors }): JSX.Element {
   const on = mark !== undefined
   return (
-    <Tooltip placement="right-start" enterDelay={250} enterNextDelay={100} title={compare} slotProps={TIP_SLOT}>
+    <Tooltip placement="right-start" enterDelay={250} enterNextDelay={100} leaveDelay={80} title={compare} slotProps={TIP_SLOT}>
       <Stack
         direction="row"
         spacing={0.75}
@@ -218,9 +218,22 @@ export interface SwapTarget {
   item: string
 }
 
+/**
+ * THE SWAP MENU SITS ABOVE THE HOVER (owner, 2026-12-14: *"I can't select swap because the hover keeps appearing
+ * ontop"*). The card's compare hover is a Tooltip (z-index 1500) and a Menu sits at 1300, so the hover covered the
+ * menu's items. The card hears here when its menu opens or closes and keeps its hover shut meanwhile; the menu is
+ * drawn above any tooltip as a backstop.
+ */
+const SwapMenuOpen = createContext<((open: boolean) => void) | null>(null)
+
 /** The card's swap button and its menu of the cells it can trade with (`CardMove`); nothing when there are none. */
 export function SwapMenu({ targets, onPick }: { targets: readonly SwapTarget[]; onPick: (cell: string) => void }): JSX.Element | null {
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  const [anchor, setOpenAnchor] = useState<HTMLElement | null>(null)
+  const report = useContext(SwapMenuOpen)
+  const setAnchor = (el: HTMLElement | null): void => {
+    setOpenAnchor(el)
+    report?.(el !== null)
+  }
   if (targets.length === 0) return null
   return (
     <>
@@ -240,7 +253,14 @@ export function SwapMenu({ targets, onPick }: { targets: readonly SwapTarget[]; 
         </IconButton>
       </Tooltip>
       {/* React passes a portal's clicks up to the card, which would open its next five: stopped here. */}
-      <Menu open={anchor !== null} anchorEl={anchor} onClose={() => setAnchor(null)} onClick={(e: MouseEvent) => e.stopPropagation()} data-testid="bis-swap-menu">
+      <Menu
+        open={anchor !== null}
+        anchorEl={anchor}
+        onClose={() => setAnchor(null)}
+        onClick={(e: MouseEvent) => e.stopPropagation()}
+        data-testid="bis-swap-menu"
+        sx={{ zIndex: (t) => t.zIndex.tooltip + 1 }}
+      >
         {targets.map((t) => (
           <MenuItem
             key={t.cell}
@@ -284,16 +304,66 @@ export interface SheetCardProps {
 }
 
 /** One card: its label and score, the item, the hover, and the next five on a click. */
-export function SheetCard({ cell, label, score, differs, worn, open, onToggle, compare, next, move, children }: SheetCardProps): JSX.Element {
+/**
+ * The card's hover, kept shut while the pointer is on the swap button, its menu is open, or a card is dragged
+ * (`SwapMenuOpen`; owner, 2026-12-14). `inner`: the pointer is in the open card's Next best list, whose rows have hovers of their own.
+ */
+function useCardHover(move: CardMove | undefined, inner: boolean): {
+  open: boolean
+  onOpen: () => void
+  onClose: () => void
+  onMenu: (on: boolean) => void
+  onSwapButton: (on: boolean) => void
+  onDrag: (on: boolean) => void
+} {
   const [tip, setTip] = useState(false)
+  const [onSwap, setOnSwap] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [dragging, setDragging] = useState(false)
+  const quiet = onSwap || menuOpen || dragging || move?.droppable === true
+  const shut = (on: boolean, set: (on: boolean) => void): void => {
+    set(on)
+    if (on) setTip(false)
+  }
+  return {
+    open: tip && !inner && !quiet,
+    onOpen: () => {
+      if (!quiet) setTip(true)
+    },
+    onClose: () => {
+      setTip(false)
+      setOnSwap(false)
+    },
+    // The menu's backdrop takes the pointer, so the swap button never hears it leave: forget it was on the button.
+    onMenu: (on) => {
+      setOnSwap(false)
+      shut(on, setMenuOpen)
+    },
+    onSwapButton: (on) => shut(on, setOnSwap),
+    onDrag: (on) => shut(on, setDragging)
+  }
+}
+
+/** The header's swap button, in a span that tells the card's hover the pointer is on it. */
+function SwapSlot({ menu, hover }: { menu: ReactNode; hover: ReturnType<typeof useCardHover> }): JSX.Element {
+  return (
+    <Box component="span" data-testid="bis-swap-wrap" onMouseEnter={() => hover.onSwapButton(true)} onMouseLeave={() => hover.onSwapButton(false)} sx={{ display: 'inline-flex' }}>
+      <SwapMenuOpen.Provider value={hover.onMenu}>{menu}</SwapMenuOpen.Provider>
+    </Box>
+  )
+}
+
+export function SheetCard({ cell, label, score, differs, worn, open, onToggle, compare, next, move, children }: SheetCardProps): JSX.Element {
   const [inner, setInner] = useState(false)
   const [over, setOver] = useState(false)
+  const hover = useCardHover(move, inner)
   // A list closed under the pointer never sends its mouse-leave; the card's hover must come back.
   useEffect(() => {
     if (!open) setInner(false)
   }, [open])
+  const handlers = moveHandlers(cell, move, setOver)
   return (
-    <Tooltip placement="right-start" enterDelay={350} enterNextDelay={200} open={tip && !inner} onOpen={() => setTip(true)} onClose={() => setTip(false)} title={compare} slotProps={TIP_SLOT}>
+    <Tooltip placement="right-start" enterDelay={350} enterNextDelay={200} leaveDelay={80} open={hover.open} onOpen={hover.onOpen} onClose={hover.onClose} title={compare} slotProps={TIP_SLOT}>
       <Box
         data-testid="bis-cell"
         data-cell={cell}
@@ -301,7 +371,15 @@ export function SheetCard({ cell, label, score, differs, worn, open, onToggle, c
         data-worn={worn ? 'true' : undefined}
         data-drop={move?.droppable === true ? 'true' : undefined}
         onClick={onToggle}
-        {...moveHandlers(cell, move, setOver)}
+        {...handlers}
+        onDragStart={(e: DragEvent<HTMLDivElement>) => {
+          hover.onDrag(true)
+          handlers.onDragStart?.(e)
+        }}
+        onDragEnd={(e: DragEvent<HTMLDivElement>) => {
+          hover.onDrag(false)
+          handlers.onDragEnd?.(e)
+        }}
         sx={{
           ...cardBorder(open, differs),
           ...dropOutline(move, over),
@@ -316,7 +394,7 @@ export function SheetCard({ cell, label, score, differs, worn, open, onToggle, c
         <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
           <Typography variant="overline" sx={{ color: 'text.secondary', lineHeight: 1.4 }}>{label}</Typography>
           <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
-            {move?.menu}
+            {move?.menu !== undefined && <SwapSlot menu={move.menu} hover={hover} />}
             {score !== undefined && <Typography variant="caption" sx={{ color: 'primary.main', fontVariantNumeric: 'tabular-nums' }}>{score.toFixed(1)}</Typography>}
           </Stack>
         </Stack>
@@ -379,6 +457,10 @@ export interface StatPair {
   ahead: 'best' | 'worn' | 'same'
   /** the row's hover: how a derived row is worked out (the Gear hover's Both hands) */
   title?: string
+  /** the row's key when `chip` is not unique (one row per skill mod) */
+  key?: string
+  /** an estimate (a skill mod's row): drawn in italics, its Diff quieter */
+  estimate?: boolean
 }
 
 /** A side's value as the table writes it: no sign and no "avg" (the Diff column carries the signs), 0 for a stat the item lacks. */
@@ -406,12 +488,12 @@ export function CompareTable({ rows, head, against = 'Worn' }: { rows: readonly 
       </thead>
       <tbody>
         {rows.map((r) => (
-          <tr key={r.chip} title={r.title} data-chip={r.chip}>
-            <td className="stat">{r.label}</td>
+          <Box component="tr" key={r.key ?? r.chip} title={r.title} data-chip={r.chip} data-estimate={r.estimate === true ? 'true' : undefined} sx={r.estimate === true ? { fontStyle: 'italic' } : undefined}>
+            <Box component="td" className="stat" sx={r.estimate === true ? { color: 'text.secondary' } : undefined}>{r.label}</Box>
             <Box component="td" sx={{ color: r.worn === '-' ? 'text.disabled' : undefined }}>{sideText(r.worn)}</Box>
             <Box component="td" sx={{ color: r.best === '-' ? 'text.disabled' : undefined }}>{sideText(r.best)}</Box>
-            <Box component="td" data-testid="bis-diff" sx={{ color: DIFF_COLOUR[r.diff === '=' ? 'same' : r.ahead], fontWeight: r.diff === '=' ? 400 : 700, fontVariantNumeric: 'tabular-nums' }}>{r.diff}</Box>
-          </tr>
+            <Box component="td" data-testid="bis-diff" sx={{ color: DIFF_COLOUR[r.diff === '=' ? 'same' : r.ahead], fontWeight: r.diff === '=' ? 400 : r.estimate === true ? 500 : 700, fontVariantNumeric: 'tabular-nums' }}>{r.diff}</Box>
+          </Box>
         ))}
       </tbody>
     </Box>

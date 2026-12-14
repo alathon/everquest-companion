@@ -38,13 +38,44 @@ function servesFocus(focuses: readonly GearRole[] | undefined, setup: TierSetup)
   return focuses.some((f) => (f === 'range' ? setup.board.RATIO_RANGED !== 'Off' : setup.board.MANA !== 'Off'))
 }
 
-/** One mod's points with the Skill mods chip in C: its stand-in points at the board's lane for the stand-in. */
-export function skillModAtC(mod: SkillMod, board: SkillModBoard): number {
+/** One mod on this board: the chip it stands in as, its stand-in points (Mana for the casting stat), its points in C. */
+function modOnBoard(mod: SkillMod, board: SkillModBoard): { chip: TierChip; value: number; atC: number } | undefined {
   const worth = skillModWorth(mod)
-  if (worth === undefined || !servesFocus(worth.focuses, board.setup)) return 0
+  if (worth === undefined || !servesFocus(worth.focuses, board.setup)) return undefined
   const chip = CHIP_OF[worth.standIn]
   const value = worth.standIn === 'manaStat' ? worth.points * Math.max(board.conv.manaPerInt, board.conv.manaPerWis) : worth.points
-  return (tierWeight(board.setup.board[chip], board.setup.step) * value) / board.units[chip]
+  return { chip, value, atC: (tierWeight(board.setup.board[chip], board.setup.step) * value) / board.units[chip] }
+}
+
+/** One mod's points with the Skill mods chip in C: its stand-in points at the board's lane for the stand-in. */
+export function skillModAtC(mod: SkillMod, board: SkillModBoard): number {
+  return modOnBoard(mod, board)?.atC ?? 0
+}
+
+/**
+ * ONE MOD AS THE CARDS AND THE HOVER WORD IT (owner, 2026-12-14: *"i don't see what the skill mod is doing"*):
+ * the stand-in chip, `amount` the stand-in points it counts as at the Skill mods chip's tier (Block 3% in C is
+ * 1.125 AC: 7.5 skill points x 0.5 avoidance x 0.3; in B 4.5), and `points` its share of the score. The points of every part add up to the Skill mods
+ * term's (`skillModShare`), so the words and the score never disagree.
+ */
+export interface SkillModPart {
+  mod: SkillMod
+  chip: TierChip
+  amount: number
+  points: number
+}
+
+/** Every mod that counts on this board, in the item's order; empty with the chip in Unassigned or every stand-in there. */
+export function skillModParts(mods: readonly SkillMod[] | undefined, board: SkillModBoard): SkillModPart[] {
+  const lane = tierWeight(board.setup.board.SKILL_MOD, board.setup.step)
+  if (lane === 0 || mods === undefined) return []
+  const out: SkillModPart[] = []
+  for (const mod of mods) {
+    const on = modOnBoard(mod, board)
+    if (on === undefined || on.atC === 0) continue
+    out.push({ mod, chip: on.chip, amount: lane * on.value, points: lane * on.atC })
+  }
+  return out
 }
 
 /** The Skill mods chip's share of a score: the points and the mods that earned them; undefined when none count. */
@@ -62,4 +93,35 @@ export function skillModShare(mods: readonly SkillMod[] | undefined, board: Skil
   if (counted.length === 0) return undefined
   const atC = counted.reduce((sum, x) => sum + x.at, 0)
   return { atC, points: lane * atC, mods: counted.map((x) => x.m) }
+}
+
+/** One skill as the hover's table compares it: each side's percent and stand-in amount; a side that states none is undefined. */
+export interface SkillModPair {
+  skill: string
+  chip: TierChip
+  best?: { percent: number; amount: number }
+  worn?: { percent: number; amount: number }
+  /** every part on either side, for the row's hover */
+  parts: SkillModPart[]
+}
+
+/** Each side's parts summed by skill (an item may state one twice), in the order the skills first appear. */
+export function skillModPairs(best: readonly SkillModPart[], worn: readonly SkillModPart[]): SkillModPair[] {
+  const out = new Map<string, SkillModPair>()
+  const add = (side: 'best' | 'worn', p: SkillModPart): void => {
+    const key = p.mod.skill.toLowerCase()
+    const pair = out.get(key) ?? { skill: p.mod.skill, chip: p.chip, parts: [] }
+    const was = pair[side] ?? { percent: 0, amount: 0 }
+    pair[side] = { percent: was.percent + p.mod.percent, amount: was.amount + p.amount }
+    pair.parts.push(p)
+    out.set(key, pair)
+  }
+  for (const p of best) add('best', p)
+  for (const p of worn) add('worn', p)
+  return [...out.values()]
+}
+
+/** A score's terms without the Skill mods one: the card words the mods on a line of their own. */
+export function withoutSkillMods<T extends { chip: TierChip }>(terms: readonly T[]): T[] {
+  return terms.filter((t) => t.chip !== 'SKILL_MOD')
 }

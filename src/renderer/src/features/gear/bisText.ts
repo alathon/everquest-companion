@@ -13,6 +13,7 @@ import { countedAmount, isAttribute, type Attribute, type StatCap } from '../../
 import { ITEM_MERGE_MAX_TIER } from '../../../../shared/itemStats'
 import { skillModsText, type SkillMod } from '../../../../shared/planner/skillMod'
 import { skillModEstimateText } from '../../../../shared/planner/skillModWorth'
+import { skillModPairs, type SkillModPart } from '../../../../shared/planner/bisSkillMods'
 import type { GearOwnershipMap } from './gearOwnership'
 
 /** The reference image's lane colours (sampled, plan "The images"); Off is the app's grey. */
@@ -64,6 +65,31 @@ export function skillModNote(mods: readonly SkillMod[] | undefined): string | un
   if (mods === undefined || mods.length === 0) return undefined
   const text = skillModEstimateText(mods)
   return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/** A stand-in's amount: whole points, a tenth below one (0.3 AC is not nothing). */
+function amountNumber(v: number): string {
+  const a = Math.abs(v)
+  return a >= 0.95 ? String(Math.round(a)) : a.toFixed(1)
+}
+
+/** What a skill mod counts as, in its stand-in's points: `≈ +1 AC`. */
+export function skillModAmountText(amount: number, chip: TierChip): string {
+  return `\u2248 ${amount < 0 ? '\u2212' : '+'}${amountNumber(amount)} ${shortLabel(chip)}`
+}
+
+/** `Block 3%`: a mod as the card names it, before what it counts as. */
+const modName = (p: Pick<SkillModPart, 'mod'>): string => `${p.mod.skill} ${String(p.mod.percent)}%`
+
+/**
+ * THE CARD'S AND THE RUNNER-UP'S SKILL MOD LINE (owner, 2026-12-14, on a runner-up that said only "skill mods est.":
+ * *"i don't see what the skill mod is doing"*): each mod with the stand-in points it counts as at the Skill mods
+ * chip's tier, `Block 3% ≈ +1 AC (est.)`; several joined. Undefined when none counts (the chip in Unassigned, the
+ * stand-in there), so the card says nothing.
+ */
+export function skillModLabel(parts: readonly SkillModPart[]): string | undefined {
+  if (parts.length === 0) return undefined
+  return `${parts.map((p) => `${modName(p)} ${skillModAmountText(p.amount, p.chip)}`).join(', ')} (est.)`
 }
 
 /** One reason in a cell: `HP +69 (STA 7)`, `Mana +338 (WIS 15, INT 15)`, `DEX +9`, `1H ratio 0.80 (0.55 + 0.25 damage bonus)`. */
@@ -251,6 +277,42 @@ export interface CompareRow {
   diff: string
   /** which side holds more of it */
   ahead: 'best' | 'worn' | 'same'
+  /** the table's row key when `chip` is not one (a skill mod's row) */
+  key?: string
+  /** a skill mod's row: an estimate, drawn as one */
+  estimate?: boolean
+  /** the row's hover */
+  title?: string
+}
+
+/** One side's percent of a skill: `+3%`, `-` when the item states none. */
+function modPercent(side: { percent: number } | undefined): string {
+  if (side === undefined) return '-'
+  return `${side.percent < 0 ? '' : '+'}${String(side.percent)}%`
+}
+
+/**
+ * THE HOVER'S SKILL MOD ROWS (owner, 2026-12-14): one per skill either item states, `Block (est.)` with each
+ * side's percent, the Diff in the stand-in's points at the Skill mods chip's tier (`≈ +1 AC`). The amounts are
+ * `skillModParts`', whose points are the score's Skill mods term, so the row agrees with the cards' scores.
+ */
+export function skillModRows(best: readonly SkillModPart[], worn: readonly SkillModPart[]): CompareRow[] {
+  return skillModPairs(best, worn).map((pair) => {
+    const d = (pair.best?.amount ?? 0) - (pair.worn?.amount ?? 0)
+    const same = Math.abs(d) < 0.05
+    const counts = pair.parts.map((p) => `${modName(p)} counts as ${countedText(p.amount)} ${shortLabel(p.chip)}`)
+    return {
+      chip: 'SKILL_MOD',
+      key: `SKILL_MOD:${pair.skill.toLowerCase()}`,
+      label: `${pair.skill} (est.)`,
+      best: modPercent(pair.best),
+      worn: modPercent(pair.worn),
+      diff: same ? '=' : skillModAmountText(d, pair.chip),
+      ahead: same ? 'same' : d > 0 ? 'best' : 'worn',
+      estimate: true,
+      title: `Estimate: ${[...new Set(counts)].join('; ')}`
+    }
+  })
 }
 
 /**
@@ -262,8 +324,12 @@ export function compareRows(
   best: Partial<Record<TierChip, number>>,
   worn: Partial<Record<TierChip, number>>,
   setup: TierSetup,
-  /** `ratioShown`: the does-it-swing-here verdict. `best`/`worn`: the two items, so HP and Mana cells carry the `(STA 15)` / `(WIS 24, INT 24)` the cards do. */
-  items: { ratioShown: (chip: TierChip) => boolean; best?: Pick<GearRow, 'stats'>; worn?: Pick<GearRow, 'stats'> }
+  /**
+   * `ratioShown`: the does-it-swing-here verdict. `best`/`worn`: the two items, so HP and Mana cells carry the `(STA 15)` /
+   * `(WIS 24, INT 24)` the cards do. `mods`: each side's skill mods on this board (`skillModParts`), drawn as rows at the
+   * Skill mods chip's lane.
+   */
+  items: { ratioShown: (chip: TierChip) => boolean; best?: Pick<GearRow, 'stats'>; worn?: Pick<GearRow, 'stats'>; mods?: { best: readonly SkillModPart[]; worn: readonly SkillModPart[] } }
 ): CompareRow[] {
   const ratioShown = items.ratioShown
   const chips = activeChips(setup.split).filter(
@@ -280,7 +346,7 @@ export function compareRows(
     const plain = `${shortLabel(chip)} ${value}`
     return full.startsWith(plain) ? `${value}${full.slice(plain.length)}` : value
   }
-  return chips.map((chip) => {
+  const rows: CompareRow[] = chips.map((chip) => {
     const b = best[chip] ?? 0
     const w = worn[chip] ?? 0
     const eps = isRatioChip(chip) ? 0.005 : 0.05
@@ -293,6 +359,11 @@ export function compareRows(
       ahead: Math.abs(b - w) < eps ? 'same' : b > w ? 'best' : 'worn'
     }
   })
+  const mods = items.mods === undefined || setup.board.SKILL_MOD === 'Off' ? [] : skillModRows(items.mods.best, items.mods.worn)
+  if (mods.length === 0) return rows
+  // At the Skill mods chip's lane: after every stat in a lane above it or the same.
+  const at = rows.findIndex((r) => rank(r.chip) > rank('SKILL_MOD'))
+  return at === -1 ? [...rows, ...mods] : [...rows.slice(0, at), ...mods, ...rows.slice(at)]
 }
 
 /** Under the compare table: the card's own "Includes STA: ..." line, when an HP or Mana cell carries attributes. */
@@ -366,6 +437,30 @@ export function pastCapText(name: string, terms: readonly Pick<TierTerm, 'chip' 
   const rate = (chip: TierChip): number => rules.caps.get(chip)?.over ?? rules.folded?.find((f) => f.chip === chip)?.cap.over ?? 0
   const words = over.map((t) => `${countedText(t.counted ?? 0)} of its ${countedText(t.value)} ${shortLabel(t.chip)} (${surplusLabel(t.chip)} past your cap ${rate(t.chip) > 0 ? `counts ${String(Math.round(rate(t.chip) * 100))}%` : 'counts nothing'})`)
   return `${name}: the sheet counts ${words.join(', ')}.`
+}
+
+/** One item's capped terms for `capsLine`: `who` names it when both items are cut (`next best`, `worn`). */
+export interface CapsSide {
+  who: string
+  name: string
+  terms: readonly Pick<TierTerm, 'chip' | 'value' | 'counted'>[]
+}
+
+/**
+ * THE HOVER'S CAP LINE, SHORT (owner, 2026-12-14, on a hover with "too much going on"): `Caps: counts 100 of 171 HP,
+ * 6 of 31 STR`, the side named unless it is the hovered item alone (`sides[0]`); the long why (`pastCapText`, the rate past the cap)
+ * is the line's hover. Undefined when no cap cut anything.
+ */
+export function capsLine(sides: readonly CapsSide[], rules: CapRules | undefined): { text: string; title: string } | undefined {
+  const cut = sides.filter((s) => s.terms.some((t) => t.counted !== undefined))
+  if (cut.length === 0 || rules === undefined) return undefined
+  const part = (s: CapsSide): string =>
+    `${cut.length > 1 || s !== sides[0] ? `${s.who} ` : ''}counts ${s.terms
+      .filter((t) => t.counted !== undefined)
+      .map((t) => `${String(Math.round(t.counted ?? 0))} of ${String(Math.round(t.value))} ${shortLabel(t.chip)}`)
+      .join(', ')}`
+  const title = cut.map((s) => pastCapText(s.name, s.terms, rules)).filter((t): t is string => t !== undefined).join(' ')
+  return { text: `Caps: ${cut.map(part).join('; ')}`, title }
 }
 
 /** What a totals row is about: a board chip, or (aiming for targets) an attribute the board folds away. */

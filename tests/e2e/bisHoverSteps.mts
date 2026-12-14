@@ -1,0 +1,72 @@
+/**
+ * THE SLOT HOVER, LIGHTER (owner, 2026-12-14, on the CHEST hover: "i don't see what the skill mod is doing, too much
+ * going on here"): the steps bis-sheet.e2e.mts runs, kept here so the spec stays under the size ceiling. What is proven
+ * is the wiring: a runner-up's skill mod line (`Block 3% ≈ +1 AC (est.)`) reaches its hover as a table row marked an
+ * estimate, with the same stand-in amount in its Diff; the slider line waits behind Details. The amounts, and that
+ * they are the score's own, are unit-tested (tests/bisSkillMods.test.mts).
+ */
+import type { Page } from 'playwright-core'
+import { check, countOf, settle } from './appHarness.mjs'
+
+const until = (fn: () => Promise<boolean>, ms: number): Promise<boolean> => settle(fn, (ok) => ok, { timeoutMs: ms })
+
+const card = (c: string): string => `[data-testid="bis-cell"][data-cell="${c}"]`
+const COMPARE = '[data-testid="bis-compare"]'
+
+/** The cards a combat skill mod sits on in the committed data (Chardoki Golem Frame, Pawbusting Gloves, a Dodge belt). */
+const MOD_CELLS = ['CHEST', 'HANDS', 'WAIST'] as const
+
+/** Opens `cell`'s Next best list and answers the index of the first row with a skill mod line, -1 for none. */
+async function rowWithMod(page: Page, cell: string): Promise<number> {
+  const c = page.locator(card(cell))
+  await c.scrollIntoViewIfNeeded()
+  await c.click({ position: { x: 12, y: 8 } })
+  await until(async () => (await countOf(page, `${card(cell)} [data-testid="bis-next-row"]`)) > 0, 10_000)
+  return page.evaluate((q) => [...document.querySelectorAll(q)].findIndex((r) => r.querySelector('[data-testid="bis-skill-mod-estimate"]') !== null), `${card(cell)} [data-testid="bis-next-row"]`)
+}
+
+/** The ≈ amount a line or a Diff states: `≈ +1 AC`. */
+const amountOf = (text: string): string => /≈ [+−-]?[\d.]+ [A-Za-z]+/.exec(text)?.[0] ?? ''
+
+/** A runner-up's skill mod line and its hover's estimate row say the same amount. */
+export async function stepSkillModHover(page: Page, shoot: (page: Page, name: string) => Promise<void>): Promise<void> {
+  let cell = ''
+  let index = -1
+  for (const c of MOD_CELLS) {
+    index = await rowWithMod(page, c)
+    if (index >= 0) {
+      cell = c
+      break
+    }
+    await page.locator(card(c)).click({ position: { x: 12, y: 8 } })
+  }
+  if (!check('a Next best row says what its skill mod counts as', index >= 0, MOD_CELLS.join(' '))) return
+  const row = page.locator(`${card(cell)} [data-testid="bis-next-row"]`).nth(index)
+  const line = ((await row.locator('[data-testid="bis-skill-mod-estimate"]').textContent()) ?? '').trim()
+  check('…in its stand-in\'s points, marked an estimate (no bare "skill mods est.")', amountOf(line) !== '' && line.endsWith('(est.)'), line)
+  await row.hover()
+  const diff = await settle(
+    () => page.evaluate((q) => document.querySelector(q)?.textContent ?? '', `${COMPARE} tr[data-estimate="true"] [data-testid="bis-diff"]`),
+    (t) => t !== '',
+    { timeoutMs: 10_000 }
+  )
+  check(`its hover has the mod as a row whose Diff is the line's amount (${cell})`, amountOf(diff) === amountOf(line) || diff === '=', `${line} / ${diff}`)
+  const said = await page.evaluate((q) => [...document.querySelectorAll(q)].map((el) => el.textContent ?? '').join(' | '), COMPARE)
+  check('the slider line and Includes STA wait behind Details', !said.includes('(the slider)') && !said.includes('Includes STA') && said.endsWith('Details'), said.slice(-160))
+  await shoot(page, '5b-skill-mod-hover')
+  await page.mouse.move(5, 5)
+  await page.locator(card(cell)).click({ position: { x: 12, y: 8 } })
+  await until(async () => (await countOf(page, '[data-testid="bis-next-row"]')) === 0, 10_000)
+}
+
+/** Hovers `cell` and opens the hover's Details; answers the hover's text. */
+export async function hoverDetails(page: Page, cell: string): Promise<string> {
+  await page.locator(card(cell)).hover()
+  await page.waitForSelector(`${COMPARE} [data-testid="bis-compare-details"]`, { timeout: 10_000 }).catch(() => null)
+  await page.click(`${COMPARE} [data-testid="bis-compare-details"]`, { timeout: 10_000 }).catch(() => null)
+  return settle(
+    () => page.evaluate((q) => document.querySelector(q)?.textContent ?? '', COMPARE),
+    (t) => t.includes('(the slider)'),
+    { timeoutMs: 10_000 }
+  )
+}

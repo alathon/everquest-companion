@@ -21,7 +21,10 @@
  *      reached and short, "most possible" beside a target nothing reaches, a typed target; the switch
  *      and the targets survive a relaunch, and Best by tier brings the same picks back.
  *  10. the Upgrade control's Amplified box at +11 (owner's windows, 2026-12-12): off at first,
- *      ticked the label and a slot's hover say amplified, and it is still ticked after a relaunch;
+ *      ticked the label and a slot's hover (behind its Details) say amplified, and it is still ticked after a relaunch;
+ *  14. a runner-up's skill mod line says what it counts as, and its hover has the mod as an estimate row with the
+ *      same amount in its Diff (owner, 2026-12-14; bisHoverSteps.mts); the card's hover stays shut under its open
+ *      swap menu (bisSwapSteps.mts);
  *  11. no word on the sheet breaks across lines, with the RANGE card's Next best list open, at the window's width
  *      and at the narrowest card (owner, 2026-12-12).
  *  13. the picks rearrange (owner, 2026-12-13: the Any slots' picks swap with each other and with their own slots): a
@@ -50,6 +53,7 @@ import { launchOnFixture, stageFixture } from './logFixture.mjs'
 import { expectNoBrokenWords } from './layoutGuards.mjs'
 import { cardBoxes, expectAlignedCards, type CardBox, expectNamesOnOneLine, expectNoForcedSidewaysScroll, expectNoSidewaysScroll } from './pageGuards.mjs'
 import { stepSwap, stepSwapKept, type Swapped } from './bisSwapSteps.mjs'
+import { hoverDetails, stepSkillModHover } from './bisHoverSteps.mjs'
 
 const NAV = '[data-testid="nav-gear"]'
 const TAB = '[data-testid="tab-bis"]'
@@ -440,14 +444,8 @@ async function stepAmplified(page: Page): Promise<void> {
   check('ticked, the slider says amplified', await until(async () => ((await page.textContent(UPGRADE_LABEL)) ?? '').includes('amplified'), 10_000), (await page.textContent(UPGRADE_LABEL)) ?? '')
   await page.locator(VIEW).evaluate((el) => el.scrollTo(0, 0))
   await shoot(page, '7-amplified-slider')
-  const card = page.locator('[data-testid="bis-cell"][data-cell="CHEST"]')
-  await card.hover()
-  const said = await settle(
-    () => page.evaluate(() => document.querySelector('[data-testid="bis-compare"]')?.textContent ?? ''),
-    (t) => t.includes('Both at +11, amplified (the slider)'),
-    { timeoutMs: 10_000 }
-  )
-  check('a slot\'s hover says both are at +11, amplified', said.includes('Both at +11, amplified (the slider)'), said.slice(-160))
+  const said = await hoverDetails(page, 'CHEST')
+  check('a slot\'s hover says both are at +11, amplified (behind Details)', said.includes('Both at +11, amplified (the slider)'), said.slice(-160))
   await shoot(page, '8-amplified-hover')
   await page.mouse.move(5, 5)
 }
@@ -515,6 +513,7 @@ async function main(): Promise<void> {
       await stepNextBestWords(page)
       await stepPacked(page)
       await stepLooted(page, (...lines) => log.append(...lines))
+      await stepSkillModHover(page, shoot)
       excluded = await stepExclude(page)
       swapped = await stepSwap(page, shoot)
       aimed = await stepAims(page)
