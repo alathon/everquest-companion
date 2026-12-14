@@ -180,6 +180,8 @@ moved=$(grep -cE '^(AI|owner|log) override (whose page moved|to re-check)' "$log
 if [ "$merge" = 1 ] && [ "${moved:-0}" -gt 0 ] && [ "$changed" = 1 ]; then
   echo
   echo "Stopped before the gate: $moved quest override(s) moved (listed above). Their tests stay red until the quest review reads them."
+  echo "Start the data's full gate NOW, in the background from the main clone, while the review runs:"
+  echo "  bash scripts/community/delta-gate.sh $(git rev-parse --short HEAD)"
   echo "Next, on branch $branch in $wt: the quest review (quest-review skill; prepare/--recheck as listed), clear any census reds"
   echo "(DATA_REFRESH.md, 'Expect new reds'), known-reds.sh once, then from the main clone: git merge --no-ff $branch;"
   echo "remove the junctions by handle, the worktree and the branch. Log: $log"
@@ -189,6 +191,7 @@ fi
 if [ "$merge" = 0 ]; then
   echo
   echo "Stopped before the gate and merge (--no-merge). Branch $branch in $wt, junctions in place."
+  [ "$changed" = 1 ] && echo "The data's full gate, in the background from the main clone: bash scripts/community/delta-gate.sh $(git rev-parse --short HEAD)"
   echo "Finish with: known-reds.sh there, then from the main clone: git merge --no-ff $branch; remove the junctions by handle, the worktree and the branch. Log: $log"
   exit 0
 fi

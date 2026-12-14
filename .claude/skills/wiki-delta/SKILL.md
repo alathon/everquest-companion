@@ -71,8 +71,14 @@ handle, worktree and branch removed.
   in one line; the script already puts it in the commit.
 - **Stopped before the gate: N quest override(s) moved** (since 2026-12-14): the delta moved pages
   that hold quest overrides, whose quest tests stay red until the review reads them. Run the quest
-  review (quest-review skill) ON THE DELTA BRANCH now, not after the merge; clear the census reds;
-  then `known-reds.sh` once there and merge from the main clone as below.
+  review (quest-review skill) ON THE DELTA BRANCH now, not after the merge. At the same moment start
+  the data's full gate in the background from the main clone, `bash scripts/community/delta-gate.sh
+  <data commit>` (the script prints it; since 2026-12-14): every lane (unit, cargo, e2e) on the data
+  commit in its own detached worktree, about 10 to 15 minutes, while the review takes its half hour.
+  Its reds in the quest tests of moved pages are expected; every other red (census pins, engine tests
+  that embed the data, e2e data reds) is cleared on the delta branch alongside the review. Then
+  `known-reds.sh` once there and merge from the main clone as below; the release gate on the trunk
+  then rarely finds anything (2026-12-14: an engine pin found after the review cost 15 minutes).
 - **The gate goes red:** new wiki content turns the census tests red. A red that only moves with
   the wiki (a count, a name, a list) is rewritten so the next delta keeps it green, not re-pinned
   (DATA_REFRESH.md, first bullet of "Expect new reds") (DATA_REFRESH.md, "Expect new

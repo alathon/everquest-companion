@@ -34,6 +34,10 @@ sometimes `witness`: lines from the player's own game log for this quest.
 
 - `rules`: the parser read the page right; no `final`. `flagged`: only play can settle it (the
   page contradicts itself); give `reason`, `note`, `wikiFix`, no `final`.
+- `override`: a field you do not replace is LEFT OUT of `final`, never written as an empty list: an
+  empty list replaces the parser's reading with nothing (2026-12-14: `"sayLines": []` wiped 59 say
+  lines on three pages and cost a second reading). Anything a spawning prompt says about field shapes
+  yields to this file.
 - `override`: `final` holds ONLY the fields that should replace the parser's, each one COMPLETE
   (overriding `steps` means the whole step list, in page order). Fields and step keys are the
   reader's (READER.md, same folder): `kind`, `part`, `text`, `npc`, `zone`, `gives`, `receives`,

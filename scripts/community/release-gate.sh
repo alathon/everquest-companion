@@ -288,7 +288,7 @@ if green_stamp "$stamp"; then
   echo "release-gate: GREEN on tree $tree."
   exit 0
 fi
-echo "$tree" > "$stamps/last-red"
+[ -n "${EQC_GATE_KEEP_LAST:-}" ] || echo "$tree" > "$stamps/last-red"   # delta-gate.sh sets it: its quest reds are expected
 echo
 echo "release-gate: RED. Read the red lane's log in $logs; fix on a work branch, merge, then run with --rerun." >&2
 for k in typecheck lint unit cargo; do

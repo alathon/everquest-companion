@@ -39,6 +39,8 @@ bash scripts/community/quest-review.sh prepare                # or --era=kunark 
 3. `bash scripts/community/quest-review.sh compare`.
 4. Spawn one **Sonnet** subagent (`model: sonnet`) per batch in
    `scripts/sources/cache/quest-review/judge/BATCHES.json` with `JUDGE.md`. None listed: skip.
+   The spawn prompt names the batch and its files and adds nothing about the output's shape: JUDGE.md is
+   the contract (2026-12-14: a prompt that said "write empty lists" wiped 59 say lines and cost a re-read).
 5. `bash scripts/community/quest-review.sh finish` (collect, pack build, validate-data, the
    focused tests, the files to commit).
 6. Commit by name with the data: `scripts/sources/quest-review/`,
