@@ -28,14 +28,12 @@ import { readLogPrefix } from './logPrefix'
 import { engineCaptureReads, servedOrUnread, TOO_LARGE_REASON } from './captureReads'
 import { liveTooLarge } from './liveTooLarge'
 import { aloneCaptureDeps, refoldWithApp } from './refoldActions'
-import { historyKeys, readRespawnHistory } from './respawnHistory'
+import { historyKeys, historyRowsOf, readRespawnHistory } from './respawnHistory'
 import { writeFactionLedger, type LedgerSource } from './factionLedgerFile'
 import { liveLogName } from './refold'
 import { ledgerFileName } from '../../shared/factionLedger'
 import { FACTION_LINES_PART, parseFactionLines, type FactionLines } from '../../shared/factionLogEngine'
 import { logInfo } from '../errorLog'
-import { readDefine } from '../dataServer/appKnowledge'
-import { pushAppKnowledge } from '../dataServer/definePush'
 import { pushWorldChanged } from '../dataServer/serveDeltas'
 import type { RespawnRow } from '../../shared/respawn'
 import { lacksLearned, refreshSegment, sweepRefreshLeftovers } from './refresh'
@@ -61,25 +59,11 @@ function attached(): { character: string; logPath: string } | null {
   return c === null ? null : { character: characterId(c), logPath: c.logPath }
 }
 
-/** Step 4.14: every remembered mob's learned rows, read off the live engine by watching them in
- *  batches; the player's own watch list is pushed back from the store afterwards. */
+/** Step 4.14: every remembered mob's learned rows, read off the live engine with `respawn.history`,
+ *  which leaves the player's watch list alone (app review 2026-12-13, architecture-4). */
 async function liveRespawnHistory(modules: Parameters<NonNullable<CaptureDeps['respawnHistory']>>[0]): Promise<RespawnRow[] | null> {
   return readRespawnHistory(historyKeys(modules.kills?.state, modules.respawn?.state), {
-    watch: async (keys) => {
-      await engineRequest('respawn.define', { prefs: { watches: keys.map((key) => ({ key, display: key })) } })
-    },
-    rows: async () => {
-      const r = await engineRequest('module.snapshot', { module: 'respawn' })
-      const rows = (r.state as { rows?: unknown } | null)?.rows
-      return Array.isArray(rows) ? (rows as RespawnRow[]) : null
-    },
-    restore: async () => {
-      await engineRequest('respawn.define', readDefine('respawn.define'))
-    },
-    restoreFailed: (err) => {
-      logInfo(`[everquest-companion] log archive: the respawn watch list could not be put back directly (${String(err)}); re-pushing it`)
-      pushAppKnowledge('respawn.define')
-    }
+    rows: async (keys) => historyRowsOf(await engineRequest('respawn.history', { keys }))
   })
 }
 

@@ -8,7 +8,7 @@
 // schema edit that lands without regenerating turns tests/protocolSchema.test.mts red on the
 // TypeScript side and the protocol-codegen staleness test red on the Rust side.
 //
-// schema-digest: sha256:230b6b60bd4c3458eace95b664fe7e655c89d35701eedb92a64ef082e88364c5
+// schema-digest: sha256:ed644f4802d6bd42a65700ba96f1135d258b8577a359284292ca80696e9cb33a
 
 /**
  * Anything that can travel the wire, in either direction. The transport adapters are generic over exactly this: a transport moves ProtocolMessages and knows nothing else about the protocol.
@@ -43,6 +43,7 @@ export type ClientMessage =
   | KnowledgeDefineRequest
   | SessionMarkAddRequest
   | RespawnConfirmSightingRequest
+  | RespawnHistoryRequest
   | ResistLevelsRequest
   | ResistSpellRequest
   | SpellsSearchRequest
@@ -132,6 +133,7 @@ export type ReplyResult =
   | KnowledgeSearchResult
   | SessionMarkAck
   | RespawnConfirmAck
+  | RespawnHistoryResult
   | ResistLevelsResult
   | ResistSpellResult
   | SpellsSearchResult
@@ -666,6 +668,24 @@ export interface RespawnConfirmSightingParams {
   rowId: string
 }
 /**
+ * EVERY LEARNED RESPAWN ROW OF THESE MOBS, WITHOUT TOUCHING THE WATCH LIST (app review 2026-12-13, architecture-4). The respawn fold remembers the gaps of every mob it saw die but publishes a clock row only for a watched one. The log archive's capture keeps every remembered mob's rows, and it used to read them by pushing `respawn.define` with batches of mob keys and putting the player's list back afterwards, so every window watching the list (the Respawn overlay, Timers, the alert watcher) could see a batch of strangers for those seconds. This is a READ: the fold cuts each history entry of these keys into the row a plain watch would give it (no time of the player's own, no shared name), and `respawn.define` stays the player's list throughout. Answered from the fold on the ingest thread, through the same door and deadline as `module.snapshot`.
+ */
+export interface RespawnHistoryRequest {
+  id: RequestId
+  op: 'respawn.history'
+  params: RespawnHistoryParams
+}
+/**
+ * The mob keys to read, canonical (lowercased) as `RespawnWatch.key` spells them. Bounded like the watch list it replaces the swap of (200), and refused by name rather than truncated past it, as `resist.levels` refuses its own bound.
+ */
+export interface RespawnHistoryParams {
+  /**
+   * @minItems 1
+   * @maxItems 200
+   */
+  keys: [string, ...string[]]
+}
+/**
  * HOW OLD IS THIS CREATURE, as the resist fold knows it (JOS-497 item 1, cutover ledger item 6). The LAST synchronous main-side read of the app's own fold, and the reason it needed an op of its own rather than a mirror or a view. IT IS NOT A MIRROR. `serveMirrors.ts` holds a module's WHOLE published state, refreshed on the engine's own cursor; the resist module publishes two integers (`{rows, mobs}`) and this fact is in neither of them. Nor could a mirror carry it: the answer is keyed by creature name, so mirroring it would mean holding an unbounded map of every mob anybody has ever conned. IT IS NOT A VIEW EITHER. A view is filtered, sorted and windowed, and this is a point lookup keyed by a name the asker already has - `knowledge.mob`'s shape, not `kills.recent`'s. So it is an op, and the ledger's own rule about names applies: the caller sends the name as the LOG spells it and this engine folds the key, because a pre-folded key would be a second opinion about a join key (`mobKey`, then the verified alias roster).
  */
 export interface ResistLevelsRequest {
@@ -1176,6 +1196,18 @@ export interface RespawnConfirmAck {
    * True when the fold re-based that row's clock onto its sighting. False when there was nothing to re-base.
    */
   confirmed: boolean
+}
+/**
+ * One row per remembered (zone, mob) of the keys asked about, unordered; a key the fold never saw die has none. `respawnHistory` is this shape's own word, so the op guard matrix can tell it from every other result, and it is required even when empty.
+ */
+export interface RespawnHistoryResult {
+  respawnHistory: RespawnHistoryRow[]
+}
+/**
+ * One row exactly as the respawn module publishes it in its snapshot's `rows` (`src/shared/respawn.ts RespawnRow`). The protocol states nothing about its shape, for `ModuleState`'s reason: the field set belongs to the module that publishes it.
+ */
+export interface RespawnHistoryRow {
+  [k: string]: unknown
 }
 /**
  * What the fold can state about each creature asked about. A CREATURE WITH NO LEVEL SIMPLY HAS NO ROW, which is why nothing here is nullable: `resist/world.ts levelOf` answers `null` for a mob nobody has conned and the committed catalog has never heard of, and an entry carrying four absent fields would be that same absence spelled less clearly. The caller maps name to row and reads a miss as the null it already handles. ORDER IS NOT PROMISED and `mob` is echoed on every row for exactly that reason - the same bookkeeping-free rule `KnowledgeResult.name` states.

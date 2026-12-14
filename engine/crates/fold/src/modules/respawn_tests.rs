@@ -431,3 +431,53 @@ fn a_mob_unwatched_mid_gap_still_ends_its_gap_at_its_first_sign_of_life() {
     m.on_event(&ev(&death(4, T_SECOND_DEATH)), true);
     assert_eq!(learned_of(&m)[0]["gapsMs"], serde_json::json!([570_000]));
 }
+
+#[test]
+fn history_rows_read_a_mob_without_touching_the_watch_list() {
+    // App review 2026-12-13, architecture-4: the log archive read these rows by swapping the live
+    // watch list for batches of mob keys. `history_rows` cuts the same row with nothing swapped.
+    let m = camped_unwatched(4);
+    let rev = m.revision();
+    let rows = m.history_rows(&[
+        "a vis ghoul knight".to_owned(),
+        "a rat nobody killed".to_owned(),
+    ]);
+    assert_eq!(rows.len(), 1, "a key the fold never saw die has no row");
+    assert_eq!(m.revision(), rev, "no revision moved: nothing was defined");
+    assert!(
+        m.watch_rows(NOW).is_empty(),
+        "the watch list is still the player's (empty)"
+    );
+
+    // Byte for byte the row the old swap produced: watch the key with its key as the display.
+    let mut swapped = camped_unwatched(4);
+    crate::Defines::define(
+        &mut swapped,
+        &serde_json::json!({ "watches": [{ "key": "a vis ghoul knight", "display": "a vis ghoul knight" }] }),
+    );
+    assert_eq!(
+        serde_json::to_value(&rows).expect("rows serialize"),
+        serde_json::to_value(swapped.watch_rows(NOW)).expect("rows serialize")
+    );
+    assert_eq!(
+        serde_json::to_value(&rows[0]).expect("a row")["gapsMs"],
+        serde_json::json!([570_000, 570_000, 570_000])
+    );
+}
+
+#[test]
+fn history_rows_ignore_the_players_own_time_and_leave_it_standing() {
+    // The swap watched every key with no custom time, so a learned row never carried the player's
+    // number; the read keeps that, and the player's watch keeps its custom clock.
+    let m = seen_after_a_kill();
+    let history = m.history_rows(&["a vis ghoul knight".to_owned()]);
+    assert_eq!(history.len(), 1);
+    assert_eq!(
+        serde_json::to_value(&history[0]).expect("a row")["customMs"],
+        serde_json::Value::Null
+    );
+    assert_eq!(
+        serde_json::to_value(only_row(&m)).expect("a row")["customMs"],
+        serde_json::json!(CUSTOM_SEC * 1000)
+    );
+}

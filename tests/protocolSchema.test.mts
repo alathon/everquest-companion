@@ -342,6 +342,7 @@ test('every fixture message VALIDATES against the schema and narrows through the
     'knowledgeMiss',
     'sessionMarks.add',
     'respawn.confirmSighting',
+    'respawn.history',
     'conCard',
     'moduleChanged'
   ]) {

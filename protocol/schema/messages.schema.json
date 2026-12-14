@@ -85,6 +85,9 @@
           "$ref": "#/$defs/RespawnConfirmSightingRequest"
         },
         {
+          "$ref": "#/$defs/RespawnHistoryRequest"
+        },
+        {
           "$ref": "#/$defs/ResistLevelsRequest"
         },
         {
@@ -389,6 +392,9 @@
         },
         {
           "$ref": "#/$defs/RespawnConfirmAck"
+        },
+        {
+          "$ref": "#/$defs/RespawnHistoryResult"
         },
         {
           "$ref": "#/$defs/ResistLevelsResult"
@@ -1571,6 +1577,77 @@
         "confirmed"
       ],
       "additionalProperties": false
+    },
+
+    "RespawnHistoryRequest": {
+      "title": "RespawnHistoryRequest",
+      "description": "EVERY LEARNED RESPAWN ROW OF THESE MOBS, WITHOUT TOUCHING THE WATCH LIST (app review 2026-12-13, architecture-4). The respawn fold remembers the gaps of every mob it saw die but publishes a clock row only for a watched one. The log archive's capture keeps every remembered mob's rows, and it used to read them by pushing `respawn.define` with batches of mob keys and putting the player's list back afterwards, so every window watching the list (the Respawn overlay, Timers, the alert watcher) could see a batch of strangers for those seconds. This is a READ: the fold cuts each history entry of these keys into the row a plain watch would give it (no time of the player's own, no shared name), and `respawn.define` stays the player's list throughout. Answered from the fold on the ingest thread, through the same door and deadline as `module.snapshot`.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/RequestId"
+        },
+        "op": {
+          "type": "string",
+          "enum": [
+            "respawn.history"
+          ]
+        },
+        "params": {
+          "$ref": "#/$defs/RespawnHistoryParams"
+        }
+      },
+      "required": [
+        "id",
+        "op",
+        "params"
+      ],
+      "additionalProperties": false
+    },
+
+    "RespawnHistoryParams": {
+      "title": "RespawnHistoryParams",
+      "description": "The mob keys to read, canonical (lowercased) as `RespawnWatch.key` spells them. Bounded like the watch list it replaces the swap of (200), and refused by name rather than truncated past it, as `resist.levels` refuses its own bound.",
+      "type": "object",
+      "properties": {
+        "keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "keys"
+      ],
+      "additionalProperties": false
+    },
+
+    "RespawnHistoryResult": {
+      "title": "RespawnHistoryResult",
+      "description": "One row per remembered (zone, mob) of the keys asked about, unordered; a key the fold never saw die has none. `respawnHistory` is this shape's own word, so the op guard matrix can tell it from every other result, and it is required even when empty.",
+      "type": "object",
+      "properties": {
+        "respawnHistory": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RespawnHistoryRow"
+          }
+        }
+      },
+      "required": [
+        "respawnHistory"
+      ],
+      "additionalProperties": false
+    },
+
+    "RespawnHistoryRow": {
+      "title": "RespawnHistoryRow",
+      "description": "One row exactly as the respawn module publishes it in its snapshot's `rows` (`src/shared/respawn.ts RespawnRow`). The protocol states nothing about its shape, for `ModuleState`'s reason: the field set belongs to the module that publishes it.",
+      "type": "object",
+      "additionalProperties": true
     },
 
     "ComboDefineRequest": {

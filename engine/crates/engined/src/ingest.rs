@@ -279,6 +279,13 @@ pub trait EventSink {
         Vec::new()
     }
 
+    /// Every remembered (zone, mob) of these keys as the row a plain watch would give it, the watch
+    /// list untouched (`RespawnModule::history_rows`). A sink with no respawn module answers with no
+    /// rows, `mob_levels`'s choice for `mob_levels`'s reason.
+    fn respawn_history(&self, _keys: &[String]) -> Vec<fold::modules::respawn::RespawnRow> {
+        Vec::new()
+    }
+
     /// A monotonic signal that moves whenever `source` could have changed.
     ///
     /// The view layer's whole cost model rests on this: a subscription is re-cut only when its
@@ -498,6 +505,8 @@ pub enum Ask {
     Loot(LootAsk),
     /// How old some creatures are, as the resist fold knows it — see [`MobLevelAsk`].
     MobLevels(MobLevelAsk),
+    /// Some mobs' learned respawn rows, the watch list untouched — see [`RespawnHistoryAsk`].
+    RespawnHistory(RespawnHistoryAsk),
     /// No question: the world handed the fold a write or a new subscription and is ending the tail's
     /// nap so it is taken now rather than when a long idle nap runs out (`ingest/nap.rs`).
     Wake,
@@ -518,6 +527,19 @@ pub struct MobLevelAsk {
     /// can state nothing about. A short list is the honest answer rather than a padded one — see
     /// the schema's `ResistLevelsResult`.
     pub answer: std::sync::mpsc::Sender<Vec<(String, fold::modules::resist::world::MobLevelFact)>>,
+}
+
+/// One `respawn.history` question (app review 2026-12-13, architecture-4).
+///
+/// Same door as [`MobLevelAsk`], for the same reason: the gaps are session state inside the respawn
+/// fold on the ingest thread. A read, so the watch list the player pushed is never swapped to get
+/// at them.
+pub struct RespawnHistoryAsk {
+    /// The canonical mob keys to answer for, already bounded by the op table.
+    pub keys: Vec<String>,
+    /// Where the answer goes: one row per remembered (zone, mob) of those keys, none for a key the
+    /// fold never saw die.
+    pub answer: std::sync::mpsc::Sender<Vec<fold::modules::respawn::RespawnRow>>,
 }
 
 /// One request for the combat engine's snapshot.
@@ -1396,6 +1418,10 @@ fn answer_asks(
             Ask::MobLevels(ask) => {
                 let _dropped = ask.answer.send(sink.mob_levels(&ask.names));
                 AskName::Op("resist.levels")
+            }
+            Ask::RespawnHistory(ask) => {
+                let _dropped = ask.answer.send(sink.respawn_history(&ask.keys));
+                AskName::Op("respawn.history")
             }
             Ask::Wake => continue,
         };

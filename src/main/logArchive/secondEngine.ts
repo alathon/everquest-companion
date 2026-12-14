@@ -17,8 +17,7 @@
 // reads it, so a refresh brings an archive's fight list up to this build too.
 //
 // RESPAWN HISTORY (step 4.14): asked for, the fold's learned respawn rows of every remembered mob
-// are read after the modules, as the capture reads them (`respawnHistory.ts`). This engine is
-// thrown away, so there is no watch list to put back.
+// are read after the modules, as the capture reads them (`respawnHistory.ts`, `respawn.history`).
 //
 // A STATE FOLDER ONLY WHEN ASKED (2026-12-08, aliases): the archive of one name's log gives this engine a
 // temp state folder of its own and reads its resist and message buckets after its first write
@@ -39,7 +38,7 @@ import { readLines, type SupervisedStream } from '../dataServer/supervisorChild'
 import { mintToken } from '../dataServer/token'
 import type { DefineOp } from '../dataServer/definePush'
 import type { RespawnRow } from '../../shared/respawn'
-import { historyKeys, readRespawnHistory } from './respawnHistory'
+import { historyKeys, historyRowsOf, readRespawnHistory } from './respawnHistory'
 import type { SegmentSummary } from '../../shared/combat'
 import { ALL_FIGHTS, capturedFights } from '../../shared/logArchive/mergeFights'
 import { capturedState } from '../../shared/logArchive/capturedShape'
@@ -200,18 +199,10 @@ async function foldFights(client: EngineClient): Promise<SegmentSummary[] | null
   }
 }
 
-/** Step 4.14 on this engine: the same batched read as the capture's, with nothing to restore. */
+/** Step 4.14 on this engine: the same read as the capture's. */
 function foldRespawnHistory(client: EngineClient, modules: Record<string, SegmentModule>): Promise<RespawnRow[] | null> {
   return readRespawnHistory(historyKeys(modules.kills?.state, modules.respawn?.state), {
-    watch: async (keys) => {
-      await client.request('respawn.define', { prefs: { watches: keys.map((key) => ({ key, display: key })) } })
-    },
-    rows: async () => {
-      const r = await client.request('module.snapshot', { module: 'respawn' })
-      const rows = (r.state as { rows?: unknown } | null)?.rows
-      return Array.isArray(rows) ? (rows as RespawnRow[]) : null
-    },
-    restore: () => Promise.resolve()
+    rows: async (keys) => historyRowsOf(await client.request('respawn.history', { keys }))
   })
 }
 

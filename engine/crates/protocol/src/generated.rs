@@ -8,7 +8,7 @@
 //! and a schema edit that lands without regenerating turns the protocol-codegen staleness
 //! test red on this side and tests/protocolSchema.test.mts red on the other.
 //!
-//! schema-digest: sha256:230b6b60bd4c3458eace95b664fe7e655c89d35701eedb92a64ef082e88364c5
+//! schema-digest: sha256:ed644f4802d6bd42a65700ba96f1135d258b8577a359284292ca80696e9cb33a
 #![allow(missing_docs, clippy::all, clippy::pedantic)]
 
 ///One alert, EXACTLY AS THE STORE HOLDS IT — `src/shared/alertTypes.ts AlertDef`. The protocol states nothing about its shape, and that is the `ModuleState`/`Cells` argument at full strength rather than a shortcut. Two reasons, and the second is the load-bearing one. (1) The field set is the STORE's contract: a def carries an id, a name, an enabled flag, a trigger grammar and a sound reference that the engine's evaluator reads, plus volume, audio channel, speech phrase, banner colour, notes and the early-warning offset that belong entirely to the app — and an alert growing a field must not be a protocol change or turn a whole push into `badParams`. (2) A DEFINITION ROUND-TRIPS: the fold republishes the pushed list as the `alerts` module's own `defs`, which is what the app's alert list is drawn from, so a typed protocol shape that quietly dropped an unlisted field would REWRITE THE USER'S ALERTS as they passed through the engine. Typed-where-cheap is not cheap here. The engine reads what it needs with its own reader (`fold::modules::alerts_rules::Rule::compile`), exactly as the fold reads an event.
@@ -410,6 +410,7 @@ pub enum ClientMessage {
     KnowledgeDefineRequest(KnowledgeDefineRequest),
     SessionMarkAddRequest(SessionMarkAddRequest),
     RespawnConfirmSightingRequest(RespawnConfirmSightingRequest),
+    RespawnHistoryRequest(RespawnHistoryRequest),
     ResistLevelsRequest(ResistLevelsRequest),
     ResistSpellRequest(ResistSpellRequest),
     SpellsSearchRequest(SpellsSearchRequest),
@@ -539,6 +540,11 @@ impl ::std::convert::From<SessionMarkAddRequest> for ClientMessage {
 impl ::std::convert::From<RespawnConfirmSightingRequest> for ClientMessage {
     fn from(value: RespawnConfirmSightingRequest) -> Self {
         Self::RespawnConfirmSightingRequest(value)
+    }
+}
+impl ::std::convert::From<RespawnHistoryRequest> for ClientMessage {
+    fn from(value: RespawnHistoryRequest) -> Self {
+        Self::RespawnHistoryRequest(value)
     }
 }
 impl ::std::convert::From<ResistLevelsRequest> for ClientMessage {
@@ -3703,6 +3709,7 @@ pub enum ReplyResult {
     KnowledgeSearchResult(KnowledgeSearchResult),
     SessionMarkAck(SessionMarkAck),
     RespawnConfirmAck(RespawnConfirmAck),
+    RespawnHistoryResult(RespawnHistoryResult),
     ResistLevelsResult(ResistLevelsResult),
     ResistSpellResult(ResistSpellResult),
     SpellsSearchResult(SpellsSearchResult),
@@ -3781,6 +3788,11 @@ impl ::std::convert::From<SessionMarkAck> for ReplyResult {
 impl ::std::convert::From<RespawnConfirmAck> for ReplyResult {
     fn from(value: RespawnConfirmAck) -> Self {
         Self::RespawnConfirmAck(value)
+    }
+}
+impl ::std::convert::From<RespawnHistoryResult> for ReplyResult {
+    fn from(value: RespawnHistoryResult) -> Self {
+        Self::RespawnHistoryResult(value)
     }
 }
 impl ::std::convert::From<ResistLevelsResult> for ReplyResult {
@@ -4458,6 +4470,98 @@ impl ::std::convert::TryFrom<::std::string::String> for RespawnDefineRequestOp {
         value: ::std::string::String,
     ) -> ::std::result::Result<Self, self::error::ConversionError> {
         value.parse()
+    }
+}
+///The mob keys to read, canonical (lowercased) as `RespawnWatch.key` spells them. Bounded like the watch list it replaces the swap of (200), and refused by name rather than truncated past it, as `resist.levels` refuses its own bound.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[serde(deny_unknown_fields)]
+pub struct RespawnHistoryParams {
+    pub keys: ::std::vec::Vec<::std::string::String>,
+}
+///EVERY LEARNED RESPAWN ROW OF THESE MOBS, WITHOUT TOUCHING THE WATCH LIST (app review 2026-12-13, architecture-4). The respawn fold remembers the gaps of every mob it saw die but publishes a clock row only for a watched one. The log archive's capture keeps every remembered mob's rows, and it used to read them by pushing `respawn.define` with batches of mob keys and putting the player's list back afterwards, so every window watching the list (the Respawn overlay, Timers, the alert watcher) could see a batch of strangers for those seconds. This is a READ: the fold cuts each history entry of these keys into the row a plain watch would give it (no time of the player's own, no shared name), and `respawn.define` stays the player's list throughout. Answered from the fold on the ingest thread, through the same door and deadline as `module.snapshot`.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[serde(deny_unknown_fields)]
+pub struct RespawnHistoryRequest {
+    pub id: RequestId,
+    pub op: RespawnHistoryRequestOp,
+    pub params: RespawnHistoryParams,
+}
+///`RespawnHistoryRequestOp`
+#[derive(
+    ::serde::Deserialize,
+    ::serde::Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
+pub enum RespawnHistoryRequestOp {
+    #[serde(rename = "respawn.history")]
+    RespawnHistory,
+}
+impl ::std::fmt::Display for RespawnHistoryRequestOp {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::RespawnHistory => f.write_str("respawn.history"),
+        }
+    }
+}
+impl ::std::str::FromStr for RespawnHistoryRequestOp {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "respawn.history" => Ok(Self::RespawnHistory),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
+impl ::std::convert::TryFrom<&str> for RespawnHistoryRequestOp {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for RespawnHistoryRequestOp {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+///One row per remembered (zone, mob) of the keys asked about, unordered; a key the fold never saw die has none. `respawnHistory` is this shape's own word, so the op guard matrix can tell it from every other result, and it is required even when empty.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[serde(deny_unknown_fields)]
+pub struct RespawnHistoryResult {
+    #[serde(rename = "respawnHistory")]
+    pub respawn_history: ::std::vec::Vec<RespawnHistoryRow>,
+}
+///One row exactly as the respawn module publishes it in its snapshot's `rows` (`src/shared/respawn.ts RespawnRow`). The protocol states nothing about its shape, for `ModuleState`'s reason: the field set belongs to the module that publishes it.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[serde(transparent)]
+pub struct RespawnHistoryRow(pub ::serde_json::Map<::std::string::String, ::serde_json::Value>);
+impl ::std::ops::Deref for RespawnHistoryRow {
+    type Target = ::serde_json::Map<::std::string::String, ::serde_json::Value>;
+    fn deref(&self) -> &::serde_json::Map<::std::string::String, ::serde_json::Value> {
+        &self.0
+    }
+}
+impl ::std::convert::From<RespawnHistoryRow>
+    for ::serde_json::Map<::std::string::String, ::serde_json::Value>
+{
+    fn from(value: RespawnHistoryRow) -> Self {
+        value.0
+    }
+}
+impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json::Value>>
+    for RespawnHistoryRow
+{
+    fn from(value: ::serde_json::Map<::std::string::String, ::serde_json::Value>) -> Self {
+        Self(value)
     }
 }
 ///`src/shared/respawn.ts RespawnPrefs`. An object rather than a bare array because that is the shape the store holds and the shape a later preference would grow into.

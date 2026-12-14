@@ -16,10 +16,10 @@ use protocol::generated::{
     PerfBudgetsRequestOp, PerfSnapshotRequestOp, PerfTimelineRequestOp, ProtocolError, Reply,
     ReplyKind, ReplyResult, RequestId, ResetMessage, ResetMessageKind, ResistLevelSource,
     ResistLevelsRequestOp, ResistLevelsResult, ResistMobLevel, RespawnConfirmAck,
-    RespawnConfirmSightingRequestOp, RespawnDefineRequestOp, RosterDefineRequestOp,
-    SessionAttachRequestOp, SessionHealthRequestOp, SessionMarkAck, SessionMarkAckStatus,
-    SessionMarkAddRequestOp, SessionProgressRequestOp, SubscribeAck, ViewSubscribeRequestOp,
-    ViewUnsubscribeRequestOp,
+    RespawnConfirmSightingRequestOp, RespawnDefineRequestOp, RespawnHistoryRequestOp,
+    RespawnHistoryResult, RespawnHistoryRow, RosterDefineRequestOp, SessionAttachRequestOp,
+    SessionHealthRequestOp, SessionMarkAck, SessionMarkAckStatus, SessionMarkAddRequestOp,
+    SessionProgressRequestOp, SubscribeAck, ViewSubscribeRequestOp, ViewUnsubscribeRequestOp,
 };
 use protocol::generated::{
     ClassAbbr, ClientSpell, ClientSpellDebuff, ClientSpellDebuffAxis, ClientSpellSlot, ResistAxis,
@@ -35,6 +35,10 @@ use crate::world::{CombatAnswer, ListenerId, PerfAnswer, SnapshotAnswer, World};
 /// How many creatures one `resist.levels` may name — the schema's `maxItems`, restated where it is
 /// enforced. A bound on a stranger's request, not a tuned number.
 const MAX_MOB_LEVEL_ASKS: usize = 32;
+
+/// How many mob keys one `respawn.history` may name — the schema's `maxItems`, restated where it
+/// is enforced, and the watch list's own cap.
+const MAX_RESPAWN_HISTORY_KEYS: usize = 200;
 
 /// One parsed `spells_us.txt` row, as the wire describes it.
 ///
@@ -445,6 +449,41 @@ impl Session {
                     confirmed: world.confirm_sighting(&request.params.row_id),
                 }),
             ),
+
+            // The learned rows of some mobs, read without swapping the watch list (app review
+            // 2026-12-13, architecture-4). The bound is refused by name, as `resist.levels` refuses
+            // its own; the one other refusal is having nobody to ask.
+            ClientMessage::RespawnHistoryRequest(request) => {
+                let keys = request.params.keys;
+                if keys.is_empty() || keys.len() > MAX_RESPAWN_HISTORY_KEYS {
+                    return error(
+                        request.id,
+                        ErrorCode::BadParams,
+                        format!(
+                            "respawn.history takes between 1 and {MAX_RESPAWN_HISTORY_KEYS} keys; \
+                             this request named {}",
+                            keys.len()
+                        ),
+                    );
+                }
+                match world.respawn_history(&keys) {
+                    Err(why) => error(request.id, ErrorCode::Unavailable, why),
+                    Ok(rows) => reply(
+                        request.id,
+                        ReplyResult::RespawnHistoryResult(RespawnHistoryResult {
+                            respawn_history: rows
+                                .iter()
+                                .filter_map(|row| match serde_json::to_value(row) {
+                                    Ok(serde_json::Value::Object(map)) => {
+                                        Some(RespawnHistoryRow(map))
+                                    }
+                                    _ => None,
+                                })
+                                .collect(),
+                        }),
+                    ),
+                }
+            }
 
             // How old is this creature, as the resist fold knows it. It cannot ride the resist
             // module's snapshot: that publishes two integers, and an answer keyed by creature name
@@ -1072,6 +1111,7 @@ fn is_known_op(op: &str) -> bool {
         BuffTrustDefineRequestOp::BuffTrustDefine.to_string(),
         RespawnDefineRequestOp::RespawnDefine.to_string(),
         RespawnConfirmSightingRequestOp::RespawnConfirmSighting.to_string(),
+        RespawnHistoryRequestOp::RespawnHistory.to_string(),
         ComboDefineRequestOp::ComboDefine.to_string(),
         RosterDefineRequestOp::RosterDefine.to_string(),
         SessionMarkAddRequestOp::SessionMarksAdd.to_string(),

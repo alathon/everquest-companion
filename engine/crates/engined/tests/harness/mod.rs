@@ -568,6 +568,18 @@ pub fn respawn_confirm(id: i64, row_id: &str) -> ClientMessage {
     )
 }
 
+/// One `respawn.history` request: the learned rows of these mob keys, the watch list untouched.
+#[must_use]
+pub fn respawn_history(id: i64, keys: &[&str]) -> ClientMessage {
+    ClientMessage::RespawnHistoryRequest(protocol::generated::RespawnHistoryRequest {
+        id: RequestId(id),
+        op: protocol::generated::RespawnHistoryRequestOp::RespawnHistory,
+        params: protocol::generated::RespawnHistoryParams {
+            keys: keys.iter().map(|k| (*k).to_owned()).collect(),
+        },
+    })
+}
+
 /// One `resist.levels` request. The names are as the log spells them — the engine folds the key,
 /// which is why this helper takes none.
 #[must_use]

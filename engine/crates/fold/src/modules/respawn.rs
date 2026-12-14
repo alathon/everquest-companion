@@ -538,6 +538,37 @@ impl RespawnModule {
     /// depends on `now`.
     fn row_for(&self, h: &MobHistory) -> Option<RespawnRow> {
         let watch = self.watch_index.get(&h.key)?;
+        Some(self.row_with(h, watch))
+    }
+
+    /// Every history entry of these mob keys as a row, as if each mob were watched with no time of
+    /// the player's own and no shared name, and the watch list untouched (`respawn.history`, app
+    /// review 2026-12-13 architecture-4).
+    ///
+    /// The log archive keeps every remembered mob's learned rows. It used to read them by swapping
+    /// the live watch list for batches of these keys, which every window watching the list could see
+    /// for those seconds; this is the same row, cut from the same history, with nothing swapped. Not
+    /// ordered and not capped: the caller keys the rows by id, and bounds the keys it asks about.
+    #[must_use]
+    pub fn history_rows(&self, keys: &[String]) -> Vec<RespawnRow> {
+        let wanted: std::collections::HashSet<&str> = keys.iter().map(String::as_str).collect();
+        self.history
+            .values()
+            .filter(|h| wanted.contains(h.key.as_str()))
+            .map(|h| {
+                let watch = RespawnWatchPref {
+                    key: h.key.clone(),
+                    display: h.key.clone(),
+                    custom_sec: None,
+                    shared_name: false,
+                };
+                self.row_with(h, &watch)
+            })
+            .collect()
+    }
+
+    /// One history entry as the row this watch would give it.
+    fn row_with(&self, h: &MobHistory, watch: &RespawnWatchPref) -> RespawnRow {
         let custom_ms = watch.custom_sec.map(|s| s * 1000);
         let wiki_row = wiki().get(&h.key);
         let wiki_ms = wiki_row.and_then(|w| w.seconds).map(|s| s * 1000);
@@ -601,7 +632,7 @@ impl RespawnModule {
             out.reverse();
             row.gaps_ms = Some(out);
         }
-        Some(row)
+        row
     }
 
     /// `orderRespawnRows` — SEEN first, then live clocks by soonest due, then the ones with no
