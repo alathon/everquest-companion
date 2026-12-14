@@ -42,7 +42,7 @@ import { activeSetup, clampLevel, clampSpellHaste, typedLevel, typedNumber, with
 import { loadoutTotals, ownedCopies, totalsRows } from './bisText'
 import { useExcludedItems } from './excludedItems'
 import { collectionOnlyKeys } from './gearOwnership'
-import { useEraHidden, useLeftOut, useGearClasses, useGearCompare, useGearIndex, useGearOwnership, useUpgradeState, type GearClasses, type GearCompareData } from './gearData'
+import { useEraHidden, useReleaseLeftOut, useGearClasses, useGearCompare, useGearIndex, useGearOwnership, useUpgradeState, type GearClasses, type GearCompareData } from './gearData'
 import { wornCell } from './gearCompare'
 import { scaleAll } from './gearFilter'
 import TierBoard from './TierBoard'
@@ -112,16 +112,16 @@ function useWorn(compare: GearCompareData, state: ItemUpgradeState): { cells: Ma
 }
 
 /** The chips some item the player could wear states (the sheet's own row gate, `bisAdmits`): the rest are drawn faded. */
-function useStated(rows: readonly GearRow[], model: TierModel, classes: readonly ClassAbbr[], gate: { admit: (r: GearRow) => boolean; held: ReadonlyMap<string, number>; deity: string | null; excluded: ReadonlySet<string> }): Set<TierChip> {
+function useStated(rows: readonly GearRow[], model: TierModel, classes: readonly ClassAbbr[], gate: { admit: (r: GearRow) => boolean; listed: ((r: GearRow) => boolean) | undefined; held: ReadonlyMap<string, number>; deity: string | null; excluded: ReadonlySet<string> }): Set<TierChip> {
   return useMemo(() => {
     const out = new Set<TierChip>()
     for (const row of rows) {
-      if (!bisAdmits(row, { classes, deity: gate.deity, admit: gate.admit, held: gate.held, excluded: gate.excluded })) continue
+      if (!bisAdmits(row, { classes, deity: gate.deity, admit: gate.admit, listed: gate.listed, held: gate.held, excluded: gate.excluded })) continue
       for (const [chip, v] of Object.entries(model.valuesOf(row))) if (v !== 0) out.add(chip as TierChip)
       if (row.skillMods?.some((m) => skillModWorth(m) !== undefined) === true) out.add('SKILL_MOD')
     }
     return out
-  }, [rows, model, classes, gate.deity, gate.admit, gate.held, gate.excluded])
+  }, [rows, model, classes, gate.deity, gate.admit, gate.listed, gate.held, gate.excluded])
 }
 
 /** The Level box: what is typed shows as typed; each number typed is stored (clamped); an emptied box keeps the stored level and shows it again on leaving. */
@@ -268,7 +268,9 @@ function Controls({ prefs, setPrefs, classes, setup, reach, ambi, upgrade, child
  */
 function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, deity, model, state, statCaps, outside, excluded }: { classes: readonly ClassAbbr[]; deity: string | null; excluded: ReadonlySet<string>; model: TierModel; state: ItemUpgradeState; statCaps: StatCaps; outside: OutsideStats }) {
   const { eraUnconfirmed } = useEraHidden()
-  const leftOut = useLeftOut(useEraView('bis', !prefs.era))
+  // The Era menu's releases bind every row, held, looted and worn too (`BisOptions.listed`; owner, 2026-12-14).
+  const leftOut = useReleaseLeftOut(useEraView('bis', !prefs.era))
+  const listed = useMemo(() => (leftOut === undefined ? undefined : (r: GearRow): boolean => !leftOut(r)), [leftOut])
   const ownership = useGearOwnership()
   const compare = useGearCompare(rows, ITEM_UPGRADE_BASE)
   // Only what the board is made of: a choice beside it (a target, the Target column) does not run the sheet again.
@@ -280,10 +282,10 @@ function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, deity
   // Obtainable (owner, 2026-11-29): a source within reach (the Level box or the highest level ever, plus the margin), crafted, or no stated level at all (`planner/bisObtainable`).
   const obtain = useObtainableGate(rows, { on: prefs.obtainable, level: prefs.level, margin: prefs.obtainableMargin, eraOnly: prefs.era })
   const admit = useMemo(() => {
-    const era = (r: GearRow): boolean => leftOut?.(r) !== true && !(prefs.era && eraUnconfirmed(r))
+    const era = (r: GearRow): boolean => !(prefs.era && eraUnconfirmed(r))
     const reach = obtain.admit
     return reach === undefined ? era : (r: GearRow) => era(r) && reach(r)
-  }, [prefs.era, eraUnconfirmed, leftOut, obtain.admit])
+  }, [prefs.era, eraUnconfirmed, obtain.admit])
   const scaled = useMemo(() => scaleAll(rows, state), [rows, state])
   const worn = useWorn(compare, state)
   const hasteRoom = itemHasteRoom(prefs.level, prefs.spellHaste)
@@ -292,8 +294,8 @@ function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, deity
   const aiming = aims !== null
   const ranked = useMemo(() => (aiming ? { ...setup, caps: {} } : setup), [aiming, setup])
   const base = useMemo<BisOptions>(
-    () => ({ rows: scaled, setup: ranked, model, classes, deity, admit, owned: prefs.owned ? owned : undefined, held: owned, excluded, hasteRoom, statCaps, outside: outside.total }),
-    [scaled, ranked, model, classes, deity, admit, owned, prefs.owned, excluded, hasteRoom, statCaps, outside]
+    () => ({ rows: scaled, setup: ranked, model, classes, deity, admit, listed, owned: prefs.owned ? owned : undefined, held: owned, excluded, hasteRoom, statCaps, outside: outside.total }),
+    [scaled, ranked, model, classes, deity, admit, listed, owned, prefs.owned, excluded, hasteRoom, statCaps, outside]
   )
   const plan = useMemo(() => planBisSheet(aims === null ? base : { ...base, aims }), [base, aims])
   const built = useMemo(() => readBisSheet(plan), [plan])
@@ -306,7 +308,7 @@ function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, deity
     return totalsRows(sheet.totals, loadoutTotals(worn.rows, model, setup.split, hasteCap), setup, { defaults: defaultChipCaps(statCaps), outside, buffs: loadoutTotals([{ stats: outside.buffStats }], model, setup.split), over: statCaps.STR?.over })
   }, [sheet, worn, model, setup, hasteCap, statCaps, outside, aims, most])
   const summary = aims === null ? null : aimSummary(sheet.aim, setup, aims.targets, most)
-  return { setup, ranked, aims, summary, owned, collected, admit, worn, sheet, chosen, applied, totals, hasteRoom, obtainNote: obtain.note, reach: obtain.reach }
+  return { setup, ranked, aims, summary, owned, collected, admit, listed, worn, sheet, chosen, applied, totals, hasteRoom, obtainNote: obtain.note, reach: obtain.reach }
 }
 
 /**
@@ -352,8 +354,8 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
   const outside = useOutsideStats(classes.classes, prefs.level, prefs.countBuffs)
   // The character's deity gates the rows like the class picks (`bisAdmits`); null until `/outputfile achievements` states it.
   const deity = useDeity()
-  const { setup, ranked, aims, summary, owned, collected, admit, worn, sheet, chosen, applied, totals, hasteRoom, obtainNote, reach } = useBisSheet(rows, prefs, { classes: classes.classes, deity, model, state: plus, statCaps, outside, excluded: excludedKeys })
-  const stated = useStated(rows, model, classes.classes, { admit, held: owned, deity, excluded: excludedKeys })
+  const { setup, ranked, aims, summary, owned, collected, admit, listed, worn, sheet, chosen, applied, totals, hasteRoom, obtainNote, reach } = useBisSheet(rows, prefs, { classes: classes.classes, deity, model, state: plus, statCaps, outside, excluded: excludedKeys })
+  const stated = useStated(rows, model, classes.classes, { admit, listed, held: owned, deity, excluded: excludedKeys })
   const lane = (chip: TierChip, tier: TierSetup['board'][TierChip]): void => setPrefs({ ...prefs, board: { ...setup.board, [chip]: tier } })
   const cap = (chip: TierChip, value: number | undefined): void => {
     const caps: Partial<Record<TierChip, number>> = Object.fromEntries(Object.entries(prefs.caps).filter(([k]) => k !== chip))

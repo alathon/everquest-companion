@@ -49,6 +49,12 @@ export interface BisOptions {
   deity?: string | null
   /** the caller's other gates (Current era): absent admits every row */
   admit?: (row: GearRow) => boolean
+  /**
+   * the tab's Era menu: false for a row of a release the player unticked there. Asked of every row, held,
+   * looted and worn copies too (owner, 2026-12-14: "why is this showing kunark items when i don't have it
+   * selected?"); what is worn still shows on the worn side. Absent while every box is ticked
+   */
+  listed?: (row: GearRow) => boolean
   /** owned-only mode: item key -> copies owned (bags, bank, worn). Absent = best overall */
   owned?: ReadonlyMap<string, number>
   /**
@@ -274,9 +280,9 @@ function arrowList(list: readonly Scored[]): Scored[] {
   return list.filter((s) => isArrow(s.row)).sort((a, b) => arrowRank(b.row) - arrowRank(a.row) || b.display - a.display || a.row.name.localeCompare(b.row.name))
 }
 
-/** Out whatever the character holds: the player excluded it, it is gone at the next camp, or no player wears it. */
-function neverPlaced(row: GearRow, excluded: ReadonlySet<string> | undefined): boolean {
-  return excluded?.has(row.key) === true || isTemporary(row) || row.noClass === true
+/** Out whatever the character holds: the player excluded it, its release is unticked here, it is gone at the next camp, or no player wears it. */
+function neverPlaced(row: GearRow, gate: Pick<BisOptions, 'excluded' | 'listed'>): boolean {
+  return gate.excluded?.has(row.key) === true || isTemporary(row) || row.noClass === true || gate.listed?.(row) === false
 }
 
 /**
@@ -284,6 +290,8 @@ function neverPlaced(row: GearRow, excluded: ReadonlySet<string> | undefined): b
  * simply need to just ignore items that are impossible to get before we even start our
  * calculation"*):
  *   - an item the player excluded (`BisOptions.excluded`; Malkil, 2026-12-12), always, held or worn too;
+ *   - an item of a release the tab's Era menu leaves out (`BisOptions.listed`; owner, 2026-12-14), held,
+ *     looted or worn too: the menu says which releases the sheet draws from, not whether the item can be had;
  *   - a `Temporary` or `Summoned:` item, always, held or not: it is gone at the next camp (`isTemporary`);
  *   - a `Class: NONE` item, always (`GearRow.noClass`): no player wears it (a pet-illusion form);
  *   - owned-only mode: a row the character does not hold;
@@ -294,8 +302,8 @@ function neverPlaced(row: GearRow, excluded: ReadonlySet<string> | undefined): b
  *     character ACTUALLY OWNS an item, sure it should be considered"*; BRANCH_NOTES: an owned item is owned).
  * Exported so the tab's other walk over the rows (`BisView.useStated`) asks the same question.
  */
-export function bisAdmits(row: GearRow, gate: Pick<BisOptions, 'classes' | 'deity' | 'admit' | 'owned' | 'held' | 'excluded'>): boolean {
-  if (neverPlaced(row, gate.excluded)) return false
+export function bisAdmits(row: GearRow, gate: Pick<BisOptions, 'classes' | 'deity' | 'admit' | 'owned' | 'held' | 'excluded' | 'listed'>): boolean {
+  if (neverPlaced(row, gate)) return false
   if (gate.owned !== undefined && (gate.owned.get(row.key) ?? 0) <= 0) return false
   if (!usableBy(row, gate.classes, gate.deity)) return false
   const holds = ((gate.owned ?? gate.held)?.get(row.key) ?? 0) > 0

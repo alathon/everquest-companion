@@ -42,7 +42,7 @@ import { equippedIndex, type EquippedIndex } from './gearCompare'
 // witnesses (mob catalog ∪ the page's own drop list ∪ the era banner). A `GearRow` carries `key`,
 // `wikiSources` and `eraTag`, which is exactly what an `EraSubject` is — so this is a call, never
 // a second copy of the rule.
-import { eraHides, eraUnconfirmed, leftOutHere } from '../planner/plannerData'
+import { eraHides, eraUnconfirmed, leftOutHere, releaseLeftOut } from '../planner/plannerData'
 import type { EraView } from '@shared/eraView'
 import { sourceIndex } from '../planner/sourceIndex'
 import { sameClasses } from '../planner/plannerClasses'
@@ -208,6 +208,13 @@ const LEFT_OUT: Kept<((row: GearRow) => boolean) | undefined> = { last: null }
 export function useLeftOut(view: EraView): ((row: GearRow) => boolean) | undefined {
   const met = useMetVersion()
   return kept(LEFT_OUT, [met, view.off], () => (view.off.size === 0 ? undefined : (row: GearRow): boolean => leftOutHere(row, view)))
+}
+
+const RELEASE_OUT: Kept<((row: GearRow) => boolean) | undefined> = { last: null }
+/** The same with the log not asked (`releaseLeftOut`): Best in slot's picks, where a looted, held or worn copy stays out too. */
+export function useReleaseLeftOut(view: EraView): ((row: GearRow) => boolean) | undefined {
+  const met = useMetVersion()
+  return kept(RELEASE_OUT, [met, view.off], () => (view.off.size === 0 ? undefined : (row: GearRow): boolean => releaseLeftOut(row, view)))
 }
 
 // ---- the ownership join (JOS-285, phase 4) --------------------------------------------
