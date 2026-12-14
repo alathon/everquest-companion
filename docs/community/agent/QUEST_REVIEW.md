@@ -200,6 +200,7 @@ Checklist form: the `quest-review` skill (`.claude/skills/quest-review/SKILL.md`
   (`rulesHash`). It is applied only at that revision; a moved revision sends the page back.
   When the rules catch up, the override retires to a stamp. Owner and log overrides are never
   dropped silently: a moved revision lists them for a re-check.
+- Override policy (owner, 2026-12-13): "generally we want to eventually fall back to not using ANY override and use the WIKI guides. The overrides are only in [case] the ai reviews find gross (large) issues, or things that are not parsing correctly from our parser." So: no override by default; keep one only for a gross difference or a parse failure, say which in its `note`; a stale owner override is read again and retires unless one of those is found (the quest-review skill, "The override policy").
 - No script calls a model. No network, zero wiki requests. The app never calls a model.
 
 ## Before
