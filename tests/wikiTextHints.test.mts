@@ -2,8 +2,8 @@
 // "pull formatting from the wiki, or at least formatting HINTS from it and use our own formatting"): speech
 // with its speaker, read texts, game messages, faction lines, locs, warnings, and the top sections. Fixtures
 // are real lines copied from the cached quest pages (The Torrid Corruptor page-59098, Bat Wings page-15237,
-// Magician Epic Quest page-15194), held here so a wiki refresh cannot move them; one property reads every
-// cached page.
+// Magician Epic Quest page-15194), held here so a wiki refresh cannot move them; whole pages come from the copies
+// frozen in tests/fixtures/wiki/quests (2026-12-14) for the same reason; one property reads every cached page.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -127,7 +127,7 @@ test('faction lines: adjusted by a number, or only which way', () => {
   assert.deepEqual(f('Your faction with Storm Guard has been adjusted by 5.'), { faction: 'Storm Guard', delta: 5, up: true })
   assert.equal(f('Your faction should now be back to where it started.'), undefined)
   // Blood Ink's walkthrough list of them is a faction block, not lines of steps
-  const blood = hinted(readFileSync(join(ROOT, 'scripts/sources/cache/quests/page-15381.wikitext'), 'utf8'))
+  const blood = hinted(readFileSync(join(ROOT, 'tests/fixtures/wiki/quests/page-15381.wikitext'), 'utf8'))
   assert.ok(blood.some((b) => b.k === 'factions' && b.rows.some((r) => r.faction === 'Legion of Cabilis')))
   // a list with any other line in it stays a list
   const mixed = hinted(['* Your faction standing with [[Heretics]] has been adjusted by 100.', '* Then go see Luxio.'].join('\n'))
@@ -176,10 +176,10 @@ test('cutRuns cuts plain text only; a link stays whole on the side it starts', (
 })
 
 test('sections: the page cut at its top headings, a lead before the first kept apart (Bat Wings, the Magician epic)', () => {
-  const bat = wikiTextSections(hinted(readFileSync(join(ROOT, 'scripts/sources/cache/quests/page-15237.wikitext'), 'utf8')))
+  const bat = wikiTextSections(hinted(readFileSync(join(ROOT, 'tests/fixtures/wiki/quests/page-15237.wikitext'), 'utf8')))
   assert.deepEqual(bat.map((s) => s.title), ['', 'Reward', 'Walkthrough'])
   assert.equal(bat[0]?.head, undefined)
-  const mage = wikiTextSections(hinted(readFileSync(join(ROOT, 'scripts/sources/cache/quests/page-15194.wikitext'), 'utf8')))
+  const mage = wikiTextSections(hinted(readFileSync(join(ROOT, 'tests/fixtures/wiki/quests/page-15194.wikitext'), 'utf8')))
   assert.ok(mage.some((s) => s.title === 'Checklist'))
   // the Checklist's own sub-headings stay inside it
   const check = mage.find((s) => s.title === 'Checklist')

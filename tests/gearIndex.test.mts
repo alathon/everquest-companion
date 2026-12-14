@@ -539,26 +539,44 @@ test('CHEST by AC surfaces no wiki-badged out-of-era row (the JOS-298 report, as
     )
   }
 
-  // AND THE REPORTED ROWS ARE GONE FROM IT BY NAME. Before this wave these were, in order, #1, #2,
-  // #4 and #7 of the visible list; the two below them were untagged rows that stayed.
-  // Legionnaire Scale Breastplate (#4) left the list on the 2026-12-12 delta: the wiki now tags it
-  // `{{Kunark Era}}`, in era by default.
-  for (const name of [
-    'Breastplate of the Righteous',
-    'Breastplate of the Untamed',
-    'Greenmist Breastplate'
-  ]) {
-    const row = chest.find((r) => r.name === name)
+  // The filter still leaves a usable table: the best chest a classic-era player can actually farm
+  // is a real row with real AC, not an empty list (the JOS-67 law — an empty table is a bug too).
+  assert.ok(ac(visible[0]) >= 25, `top visible chest is only AC ${String(ac(visible[0]))}`)
+})
+
+test('the JOS-298 rule on three inline rows: a banner out of era hides with the filter on, and stays with it off', () => {
+  // The report's row as the corpus stated it on 2026-12-14, beside a Velious and an unbannered one: which live rows
+  // the wiki badges moves (Legionnaire Scale Breastplate, #4 of the report, became `{{Kunark Era}}` on 2026-12-12),
+  // so the named rows are inline. The live list above holds the property over every visible row.
+  const chest = (page: string, ac: number, eraTag?: string): ItemDbEntry =>
+    ({
+      page,
+      stats: { flags: ['Magic Item'], stats: [], saves: [], effects: [], exaltationSlots: [], extras: [], slot: 'CHEST', ac, classes: ['ALL'], races: ['ALL'] },
+      ...(eraTag === undefined ? {} : { eraTag })
+    }) as unknown as ItemDbEntry
+  const frozen = {
+    scrapedAt: '2026-12-14',
+    source: 'tests/gearIndex.test.mts',
+    count: 3,
+    items: {
+      'breastplate of the righteous': chest('Breastplate of the Righteous', 42, 'FearHateRevamp'),
+      'test velious breastplate': chest('Test Velious Breastplate', 30, 'Velious'),
+      'plain test breastplate': chest('Plain Test Breastplate', 20)
+    }
+  } as unknown as ItemDbFile
+  const byName = new Map(buildGearIndex(frozen).rows.map((r) => [r.name, r]))
+  for (const [name, tag] of [['Breastplate of the Righteous', 'FearHateRevamp'], ['Test Velious Breastplate', 'Velious']]) {
+    const row = byName.get(name)
     assert.ok(row, `${name} left the gear index`)
-    assert.equal(row.eraTag, 'FearHateRevamp', name)
+    assert.equal(row.eraTag, tag, name)
     assert.equal(eraHides(row, true), true, `${name} is still visible with the era filter on`)
     // …and it is still THERE with the filter off, chip and all. Hiding is a filter, not a delete.
     assert.equal(eraHides(row, false), false, `${name} vanished with the era filter OFF`)
   }
-
-  // The filter still leaves a usable table: the best chest a classic-era player can actually farm
-  // is a real row with real AC, not an empty list (the JOS-67 law — an empty table is a bug too).
-  assert.ok(ac(visible[0]) >= 25, `top visible chest is only AC ${String(ac(visible[0]))}`)
+  // nothing states an era for the plain row: shown either way (unknown is never hidden)
+  const plain = byName.get('Plain Test Breastplate')
+  assert.ok(plain)
+  assert.equal(eraHides(plain, true), false)
 })
 
 test('the era chip names the BANNER when the banner is what decided (never the drop zone)', () => {

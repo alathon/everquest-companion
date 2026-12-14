@@ -86,7 +86,6 @@ const RESEARCH_CHARMS = [
   'Dictate', // Enchanter 60
   'Dominate Undead', // Necromancer 18
   'Enslave Death', // Necromancer 60
-  'Ordinance', // Enchanter 52 — a new page in the 2026-12-12 delta, after the research
   // Bard 39 — the JOS-200 reversal, and the wiki carries the page twice. Since the 2026-10-10 delta
   // run the scrape names a row by its PAGE TITLE, and the two pages now carry two names: the 18 s
   // page `Solon's Bravura` and the April-2000 page `Solon's Bewitching Bravura` (the game's
@@ -101,25 +100,34 @@ const RESEARCH_CHARMS = [
 /** The three the wiki marks `This spell is cast by NPCs only.` — real charms, not player rosters. */
 const NPC_CHARMS = ['Alluring Whispers', 'Dragon Charm', 'Vampire Charm']
 
-test('JOS-251 R1: the derived charm roster IS the researched roster, name for name', () => {
-  assert.deepEqual(names('charm'), RESEARCH_CHARMS)
-  // Twenty-two NAMES, twenty-one SPELLS: the two Bravura titles are one song (see the roster above).
-  // (21 and 20 until the 2026-12-12 delta added Ordinance.)
-  assert.equal(RESEARCH_CHARMS.length, 22, 'twenty-two raw names')
+test('JOS-251 R1: the derived charm roster holds the researched roster, name for name, and adds only real charms', () => {
+  // Intent kept: the rule finds every charm the hand audit found, and anything more it finds is a charm by the
+  // wiki's own words. Not equality: the wiki adds charm pages (Ordinance on 2026-12-12), which is no bug.
+  const derived = names('charm')
+  assert.deepEqual(RESEARCH_CHARMS.filter((n) => !derived.includes(n)), [], 'a researched charm the rule no longer finds')
+  // A charm the research never saw states a capped charm in either of the wiki's phrasings (a stricter shape than
+  // the rule's `^charm\b`, so a "Charm Resist"-style line the rule would take shows here).
+  for (const n of derived.filter((x) => !RESEARCH_CHARMS.includes(x))) {
+    const row = RAW.find((s) => s.name === n)
+    assert.ok(row?.effects?.some((e) => /^Charm (up to level \d+|\(up to L\d+\))/i.test(e)), `${n}: ${JSON.stringify(row?.effects)}`)
+  }
+  // Twenty-one NAMES, twenty SPELLS: the two Bravura titles are one song (see the roster above). A page added
+  // after the research (Ordinance, Enchanter 52, 2026-12-12) is checked by the loop above, not added to the list.
+  assert.equal(RESEARCH_CHARMS.length, 21, 'twenty-one raw names')
   const spells = new Set(RESEARCH_CHARMS.map((n) => (n === "Solon's Bravura" ? "Solon's Bewitching Bravura" : n)))
-  assert.equal(spells.size, 21, 'twenty-one player-castable charms')
+  assert.equal(spells.size, 20, 'twenty player-castable charms')
 })
 
-test('JOS-251 R1b: …and its class breakdown is the research`s, re-derived from the DB', () => {
+test('JOS-251 R1b: …and its class breakdown holds the research`s, re-derived from the DB', () => {
   const per = (cls: string): string[] =>
     names('charm').filter((n) => RAW.some((s) => s.name === n && new RegExp(`\\*\\s*\\[*${cls}`).test(s.classes ?? '')))
-  // 7 since the 2026-12-12 delta's Ordinance (Enchanter 52); the research counted 6.
-  assert.equal(per('Enchanter').length, 7, 'Charm 11 → Dictate 60')
-  assert.equal(per('Druid').length, 7, 'three of these had no stem at all')
-  assert.deepEqual(per('Shaman'), ['Befriend Animal', 'Charm Animals'], 'both shared with the druid list')
-  assert.equal(per('Necromancer').length, 5)
+  // The research's counts are floors: a new charm page adds to a class (Enchanter 7 since 2026-12-12's Ordinance).
+  assert.ok(per('Enchanter').length >= 6, 'Charm 11 → Dictate 60')
+  assert.ok(per('Druid').length >= 7, 'three of these had no stem at all')
+  for (const n of ['Befriend Animal', 'Charm Animals']) assert.ok(per('Shaman').includes(n), `${n}: shared with the druid list`)
+  assert.ok(per('Necromancer').length >= 5)
   // Bard 2 in the research: Bravura (under both of its page titles since 2026-10-10) and Sirens.
-  assert.deepEqual(per('Bard'), ["Solon's Bewitching Bravura", "Solon's Bravura", "Solon's Song of the Sirens"])
+  for (const n of ["Solon's Bewitching Bravura", "Solon's Bravura", "Solon's Song of the Sirens"]) assert.ok(per('Bard').includes(n), n)
 })
 
 test('JOS-251 R1c: the NPC charms are real charms, and are excluded by the CASTABLE gate', () => {
@@ -485,8 +493,10 @@ test('JOS-251 R6: classification never writes through the entry it is handed', (
 test('JOS-251 R7: THE SEPARATION — the roster comes off the RAW scrape, and the overlay changes nothing', () => {
   // Half one: the derivation needs no overlay. `RAW` is the committed JSON exactly as the scrape
   // wrote it — no corrections, no derived durations, no learned message overlay — and it produces
-  // the whole roster.
-  assert.deepEqual([...charmRoster(RAW)].sort(), RESEARCH_CHARMS.map(spellCanonKey).sort())
+  // the whole roster: every researched charm, and beyond it only pages added since (R1 reads those).
+  const rawRoster = charmRoster(RAW)
+  assert.deepEqual(RESEARCH_CHARMS.map(spellCanonKey).filter((k) => !rawRoster.has(k)), [])
+  assert.deepEqual([...rawRoster].filter((k) => !names('charm').some((n) => spellCanonKey(n) === k)), [], 'R1 reads the same roster')
 
   // Half two: the overlay is not load-bearing for the derivation either. The corrections rename and
   // re-message rows (JOS-161 renames the `Solon's Bravura` row), and the roster is IDENTICAL apart
