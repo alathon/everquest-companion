@@ -10,6 +10,7 @@
 
 import { useMemo } from 'react'
 import type { KillInfo, KillsSnap } from '../../../../shared/kills'
+import { isAcquisition } from '../../../../shared/lootDisposition'
 import { mobKey } from '../../../../shared/mobKey'
 import { dropChance, type DropChance, type DropSeen } from '../../../../shared/moteDropTiers'
 import type { LootEvent } from '../../../../shared/types'
@@ -28,11 +29,11 @@ export function killsByMobKey(kills: KillsSnap | null): Map<string, KillInfo> {
   return m
 }
 
-/** The item's loot lines by source mob, each with its time (the corpse) and zone. */
+/** The item's loot lines by source mob, each with its time (the corpse) and zone. A destroy is no drop. */
 export function dropsBySourceOf(looted: readonly LootEvent[]): Map<string, DropSeen[]> {
   const m = new Map<string, DropSeen[]>()
   for (const e of looted) {
-    if (e.source === undefined) continue
+    if (e.source === undefined || !isAcquisition(e)) continue
     const list = m.get(e.source)
     if (list === undefined) m.set(e.source, [{ ts: e.ts, zone: e.zone }])
     else list.push({ ts: e.ts, zone: e.zone })

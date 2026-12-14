@@ -408,10 +408,9 @@ export function ItemDetailContent({
   // snapshot, for the active-time denominators — and that join is the one thing on this surface
   // that is not simply a fold of `events`.
   const zoneRates = useItemZoneRates(looted, slice)
-  // the drop chance over the WHOLE record, like its kills (ItemDetailProps.chanceEvents)
-  // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3, as `looted` above
-  const chanceLooted = useMemo(() => (chanceEvents === undefined ? looted : chanceEvents.filter(isAcquisition)), [chanceEvents, looted])
-  const chanceOf = useItemDropChance(item, chanceLooted)
+  // The drop chance over the WHOLE record, like its kills (ItemDetailProps.chanceEvents). Its join takes only
+  // acquisitions with a source mob itself, so the unfiltered record goes in as it is.
+  const chanceOf = useItemDropChance(item, chanceEvents ?? looted)
   return (
     <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5} sx={{ alignItems: 'flex-start' }}>
       <ItemWindowColumn key={item} item={item} stats={stats} knowledge={knowledge} />

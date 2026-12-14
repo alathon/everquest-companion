@@ -259,6 +259,12 @@ function LootDetailTakeover(p: TakeoverProps): JSX.Element {
     return true
   }
   useBackTarget(back)
+  // The item's WHOLE record, then its slice cut by the same shared rule the ledger's was (`sliceLedger`): the
+  // drill-down's counts read the slice, the drop chance the whole record (its kills are the whole record,
+  // ItemDetailProps.chanceEvents). Under All the slice is the history itself and the chance needs nothing extra.
+  // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3: no served view source answers this yet, so the renderer still derives LootEvent. Becomes a view descriptor when the source lands.
+  const itemHistory = history.filter((e) => e.item.toLowerCase() === item.toLowerCase())
+  const whole = events === history
   return (
     <ItemDetailPane
       item={item}
@@ -268,12 +274,8 @@ function LootDetailTakeover(p: TakeoverProps): JSX.Element {
       owned={invByKey.get(itemCountKey(item))?.inv}
       // SLICED, like the ledger it came from: the drill-down's counts, its mob table and its
       // per-zone rates all describe the stretch the control says they do.
-      // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3: no served view source answers this yet, so the renderer still derives LootEvent. Becomes a view descriptor when the source lands.
-      events={events.filter((e) => e.item.toLowerCase() === item.toLowerCase())}
-      // NOT sliced, for the drop chance alone: its kills are the whole record (ItemDetailProps.chanceEvents).
-      // Under All the slice hands back the history itself, so nothing is filtered twice.
-      // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3, as `events` above
-      chanceEvents={events === history ? undefined : history.filter((e) => e.item.toLowerCase() === item.toLowerCase())}
+      events={whole ? itemHistory : sliceLedger(itemHistory, slice, ledgerSpan(itemHistory))}
+      chanceEvents={whole ? undefined : itemHistory}
       slice={slice}
       stats={itemStats[itemCountKey(item)]}
       isQuestItem={questItemNames.has(itemCountKey(item))}
