@@ -2712,7 +2712,9 @@ Traps
   run OCR inside the packed asar: `ELECTRON_RUN_AS_NODE=1 "<win-unpacked>/EQ Legends Companion
   TEST.exe" <script>` that `require`s `resources/app.asar/node_modules/tesseract.js` and
   recognizes a small PNG (2026-10-21: 161 ms, installer 139.5 MB).
-- `tests/shotScreenshots.test.mts` runs the real OCR (~12 s with the icon checks).
+- `tests/shotScreenshots.test.mts` (the text), `shotIcons.test.mts` (the icon) and
+  `shotNameplate.test.mts` run the real OCR, three files so they run side by side (split 2026-12-14);
+  the readers they share are `tests/shotReaders.mts`.
 - What a paste keeps is pure and tested (`shared/itemShotKeep.ts`, `shared/mobPicture.ts`): a paste
   with nothing usable keeps nothing; another item's window waits for Use it anyway; a window paste
   replaces every window field, a Lore paste only the lore. Merge against `itemShotNow()` (the
@@ -2740,7 +2742,7 @@ Traps
   font did (`fontMerge.ts replaced`, 2026-12-10, Broken Arrow: a diagonal icon and `Class: ALL` read
   as one junk word, so the box was placed from the junk over the title bar). Not the font's cell
   always: at 1.5x its box sits a few px off OCR's word (Malkil's Windstriker lost its bow). The icon
-  fixtures run both ways in `shotScreenshots.test.mts` (OCR alone and with the font, as the app
+  fixtures run both ways in `shotIcons.test.mts` (OCR alone and with the font, as the app
   reads); the old ICON tests alone never ran the merge.
 - The Tier bar (`Tier 1  0 / 2` beside Merge Item) is another font: the font reader's letters are
   right at fit 0.39-0.44, OCR reads the button row as junk. `fontMerge.ts tierBarCells` takes the
@@ -8700,11 +8702,18 @@ test that failed before the fix.
   4-wide 181 s to 132 s; counts
   identical (7877 tests, 7873 pass, 4 skipped). The audit's 4 min was a busy machine (one baseline
   took 393 s while another job ran).
-- **Open: the OCR files are the floor.** `pasteRoute` (75 s alone), `shotScreenshots`,
-  `shotFontReader`, `questPopup`, `rowPaste`, `shotCapture` are ~60% of all test time and each one
-  process (top-level `after(() => stopOcr())`); the run ends when `pasteRoute` does. Splitting
-  those files (one OCR test per file, or a few) is the next lever; not done here because test files
-  were being edited in parallel.
+- **The OCR floor, 2026-12-14 (branch `unit-speed-1214`, audit 2026-12-14 row 8):** `pasteRoute`
+  and `questPopup` read each picture once (`tests/popupLinesOnce.mts`, a copy per call),
+  `shotScreenshots` is three files, `gearEraKunarkLift` and `questReviewRun` build once per file;
+  every memo hit was checked once against a fresh read or build (deep-equal, 45 hits). The pool
+  wrapper now drains each file's tests before the next import and times each file truly; 6 pools.
+  WORKFLOW.md, "How `npm test` runs", has the numbers and the keep-alive trap.
+- **Law: a pool wrapper keeps the event loop up until its last file.** Node's root `subtestsPromise`
+  resolves once, the first time no test is pending; after that, a loop that empties ends the root
+  and cancels the rest ("Promise resolution is still pending but the event loop has already
+  resolved"). Draining between files makes that first time early, so a test waiting only on an
+  unref'd handle (the speech engine's worker) lost the pool's remaining files until the wrapper
+  held a ref'd interval.
 
 ## Overview widgets, Phase 1 (2026-11-28, branch `overview-widgets`; plans/2026-11-27-overview-widgets.md)
 

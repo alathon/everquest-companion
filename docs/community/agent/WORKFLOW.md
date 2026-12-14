@@ -205,8 +205,8 @@ disagree, RULES.md wins; fix this file.
   - The FULL suite runs before a release (RELEASING.md; one command since 2026-12-14,
     `bash scripts/community/release-gate.sh`, every lane at once, stamped by tree, `--rerun` after
     a fix) or on the owner's word:
-    `bash scripts/community/known-reds.sh` (the unit suite, about 1.5 to 2 minutes since
-    2026-11-27), `cargo test --workspace` when an engine input changed since the last release, and
+    `bash scripts/community/known-reds.sh` (the unit suite, about 1.5 minutes since 2026-12-14,
+    79 to 119 s with other runs on the PC), `cargo test --workspace` when an engine input changed since the last release, and
     e2e with the default runner (about 10 minutes since 2026-11-27, "Running e2e" below). One
     exception takes e2e before its merge: a branch that changes the engine connection, main's
     import order or a dialog a spec drives (Bug hunts, last bullet).
@@ -215,21 +215,31 @@ disagree, RULES.md wins; fix this file.
   - The older bullets below that quote earlier rulings are history; where they say "full gate",
     read the scoped gate, except for a release.
 - **How `npm test` runs (since 2026-11-27, `scripts/unitTests.mts`).** No longer one process per
-  file. Files with no shared-process hazard run POOLED: 4 processes, each importing its share of
-  the files one after another (a generated wrapper per pool), so a pool parses items/mobs/spells
-  once. The rest run ISOLATED, one process each, as before. Both go through node's own `run()`
-  and spec reporter: one summary, the same `✔`/`✖`/`ℹ` lines, so `known-reds.sh` is unchanged.
-  At most `--test-concurrency` processes at once (testGate's `auto`: min(10, cores)), the pools
-  and the longest files first (last run's per-file times in `node_modules/.cache/eqc-unit-times.json`;
-  a file never timed starts first). The runner lowers itself to BelowNormal; its test processes inherit it.
+  file. Files with no shared-process hazard run POOLED: 6 processes (4 until 2026-12-14), each
+  importing its share of the files one after another, the next file only once the last one's tests
+  are done (a generated wrapper per pool). The rest run ISOLATED, one process each, as before. Both
+  go through node's own `run()` and spec reporter: one summary, the same `✔`/`✖`/`ℹ` lines, so
+  `known-reds.sh` is unchanged. At most `--test-concurrency` processes at once (testGate's `auto`:
+  min(10, cores)), the pools and the longest files first (last run's per-file times in
+  `node_modules/.cache/eqc-unit-times.json`: an isolated file's tests; a pooled file's import and
+  tests, timed in its pool; a file never timed starts first). The runner lowers itself to
+  BelowNormal; its test processes inherit it.
+  - Pooled times are true since 2026-12-14. Before, the wrapper imported the next files while a test
+    awaited, and their import time was charged to that test (`dataServerEngineLink` recorded 67.8 s
+    for 0.05 s of tests; `questPackData`'s two pack builds at import were charged elsewhere), so the
+    order and the pool cut ran on wrong numbers. Two root hooks in the wrapper count the running
+    tests (they add no test); a ref'd interval keeps the event loop up until the pool's last file:
+    without it a test waiting only on an unref'd handle (the speech engine's worker) let the loop
+    empty mid-pool, node ended the pool's root there and the files not yet imported were lost
+    (seen once, 11,007 of 11,730 tests, before the fix).
   - The isolated-file rule: a file is isolated when its source matches one of `ISOLATION_RULES`
     in `scripts/unitTests.mts` (`mock.timers`; a `process.env` write; any `globalThis`;
     `child_process`/`worker_threads`; a top-level `before`/`after`/`beforeEach`/`afterEach`, which
     would wrap every file in the pool; `process.on`/`exit`/`exitCode`/`chdir`; a bare `mock.*` not on
     a test context), or is named in `scripts/unit-isolated.txt` with its reason (empty today).
     `node --import tsx scripts/unitTests.mts --list` prints the pools and each isolated file with
-    the rule that caught it (68 of 723 files, 2026-11-27). `tests/unitTestsRunner.test.mts` pins
-    each rule.
+    the rule that caught it (68 of 723 files, 2026-11-27; 111 of 1,187, 2026-12-14).
+    `tests/unitTestsRunner.test.mts` pins each rule.
   - A file that throws while loading becomes a failing test named after the file
     (`✖ tests\x.test.mts`), even after it registered tests. That is why `--test-isolation=none`
     is NOT used: node drops such a throw silently once the file has registered one test (measured
@@ -241,11 +251,21 @@ disagree, RULES.md wins; fix this file.
   - Measured 2026-11-27 (16 logical cores, BelowNormal, the owner using the PC, so noisy): at
     10-wide 113/110/139 s before, 80/94/93 s after (`known-reds.sh`, 8 pools), 96 s with the
     4 pools kept; at 4-wide 181 s before, 132 s after (4 pools). Counts identical: tests 7877,
-    pass 7873, fail 0, skipped 4. Four pools rather than eight: about the same wall (the OCR pole), half the catalog loads.
-  - THE FLOOR IS OCR, not the catalogs: `pasteRoute` alone takes 75 s (one test 30 s),
-    `shotScreenshots` ~60, `shotFontReader` ~50, `questPopup` ~45, `rowPaste` ~25, `shotCapture` ~15 under load; the
-    run ends when `pasteRoute` does. These six files are about 60% of all test time. Splitting
-    them into smaller files is the next lever; the runner already starts them first.
+    pass 7873, fail 0, skipped 4.
+  - Measured 2026-12-14 (`known-reds.sh`, 10-wide, two other helpers' runs on the PC, CPU load
+    noted before/after each run): before 195.9 s (32%/94%) and 142.6 s (99%/74%); after 78.5 s
+    (15%/54%) and 118.6 s (8%/91%). The test list, every `✔`/`✖`/`﹣`/`▶` line by name, was
+    identical in all runs: tests 11730, suites 3, pass 11725, fail 0, skipped 5. What changed:
+    `pasteRoute` and `questPopup` read each picture once (`tests/popupLinesOnce.mts`): 104 to ~40 s
+    and 41 to ~19 s; `shotScreenshots` split in three (`shotIcons`, `shotNameplate`, the text):
+    103 s to ~48 + ~27 + ~26 s side by side; `gearEraKunarkLift` builds its 2 gear indexes once
+    (49 to ~9 s); `questReviewRun` loads the corpus once (27 to ~13 s, import included); 6 pools.
+  - NO SINGLE FLOOR NOW (2026-12-14, true times): the pooled files are ~310 s of work, 6 pools of
+    ~52 s; the isolated files ~365 s, longest `shotFontReader` ~61 s (it runs the same OCR pass
+    twice per picture; the fix needs a product seam, audit 2026-12-14 Part C item 8), `shotIcons`
+    ~48, `pasteRoute` ~40. At 10-wide the run is bound by the total (~675 s / 10), so less work
+    per file is the lever, not more splitting. The biggest pooled files are the real quest-pack
+    builds: `questPackSpelling` ~42 s, `questPackData` ~33 s (two builds each, all different).
 - **Cargo tests only when an engine input changed** (2026-11-27): run
   `bash scripts/community/engine-changed.sh` in the work tree. `no` (the diff against
   `main_community`, plus uncommitted and untracked files, touches none of the paths in

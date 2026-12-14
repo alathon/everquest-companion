@@ -4,71 +4,20 @@
 // (tesseract.js, local). The icon checks need the game's icon sheets, which are never committed: they
 // run where an EverQuest install is found (EQ_ROOT, else the default install path) and skip elsewhere.
 
+// The icon checks are in tests/shotIcons.test.mts and the nameplates in tests/shotNameplate.test.mts (split
+// on 2026-12-14 so the three run side by side); the readers all three share are in tests/shotReaders.mts.
+
 import { after, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { decodeTga } from '../src/main/shot/gameTextures.ts'
-import { buildIconIndex, iconSheets, readIconIndex, sheetsFingerprint, SheetCells, writeIconIndex, type IconIndex } from '../src/main/shot/iconIndex.ts'
 import { readLines, stopOcr } from '../src/main/shot/ocr.ts'
-import { readItemShot, type ItemShot, type ShotReaders } from '../src/main/shot/readItemShot.ts'
+import type { ItemShot } from '../src/main/shot/readItemShot.ts'
 import { keptAfter, shotKind } from '../src/shared/itemShotKeep.ts'
 import type { ItemShotReply } from '../src/shared/itemWindow.ts'
 import { itemPage } from '../src/shared/wikiPage.ts'
 import { readSpellWindow } from '../src/shared/spellWindow.ts'
 import { readPng } from './shotPng.mts'
-import { imageGaps } from '../src/shared/gapImages.ts'
-import { pictureFile } from '../src/shared/mobPicture.ts'
-import { readNameplate, showsName } from '../src/main/shot/nameplate.ts'
-import { arialAtlas } from '../src/main/shot/fontAtlas.ts'
-import { readFont } from '../src/main/shot/fontReader.ts'
-import { catalogTexts, wordCounts } from '../src/main/shot/fontWords.ts'
-import type { Rgba } from '../src/main/shot/pixels.ts'
-
-const SHOTS = join(import.meta.dirname, 'fixtures', 'shots')
-const EQ_ROOT = process.env.EQ_ROOT ?? 'C:/Users/Public/Daybreak Game Company/Installed Games/EverQuest Legends'
-const UI = join(EQ_ROOT, 'uifiles')
-const HAS_INSTALL = iconSheets(join(UI, 'default')).length > 0
-const NO_INSTALL = HAS_INSTALL ? false : 'no EverQuest install with icon sheets here (set EQ_ROOT)'
-
-let index: Promise<IconIndex | null> | null = null
-function installIndex(): Promise<IconIndex | null> {
-  index ??= (async () => {
-    const sheets = iconSheets(join(UI, 'default'))
-    if (sheets.length === 0) return null
-    const fp = sheetsFingerprint(sheets)
-    const cache = join(tmpdir(), 'eq-companion-test-icon-index.bin')
-    const cached = readIconIndex(cache, fp)
-    if (cached !== null) return cached
-    const built = await buildIconIndex(sheets)
-    writeIconIndex(cache, fp, built)
-    return built
-  })()
-  return index
-}
-
-const cells = new SheetCells(join(UI, 'default'))
-const textures = ['default/wnd_bg_dark_rock.tga', 'default/wnd_bg_mid_rock.tga', 'default/wnd_bg_light_rock.tga'].flatMap((f) => {
-  const p = join(UI, f)
-  const t = existsSync(p) ? decodeTga(readFileSync(p)) : null
-  return t === null ? [] : [t]
-})
-const readers: ShotReaders = { index: installIndex, cell: (id) => cells.cell(id), textures: () => textures }
-/** Text only: no icon index, so the text tests run anywhere. */
-const textOnly: ShotReaders = { index: () => Promise.resolve(null), cell: () => null, textures: () => [] }
-/**
- * With the game's own font merged into OCR's lines, as the app reads (shotIpc.ts READERS): the icon is
- * placed from the merged lines. Windows only (GDI Arial); without it these reads are OCR's alone.
- */
-const atlas = arialAtlas()
-const NO_GDI = atlas === null ? 'no GDI Arial here (the font reader is Windows only)' : false
-const items = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'src', 'main', 'data', 'items.json'), 'utf8')) as { items: Record<string, object> }
-const counts = wordCounts(catalogTexts(Object.values(items.items)))
-const font: Pick<ShotReaders, 'font' | 'words'> = { font: (img) => Promise.resolve(atlas === null ? null : readFont(img, atlas)), words: () => counts }
-
-const read = (file: string, r: ShotReaders, mode?: 'icon'): Promise<ItemShot> => readItemShot(readPng(join(SHOTS, file)), r, mode)
-const lines = (s: ItemShot): string[] => s.read.statsblock.split('\n').filter(Boolean)
+import { font, lines, NO_GDI, read, SHOTS, textOnly } from './shotReaders.mts'
 
 after(() => stopOcr())
 
@@ -146,89 +95,6 @@ test("BURST OF FLAME, THE SPELL DISPLAY WINDOW (THE OWNER'S, 2026-10-21): NAME, 
   assert.equal(r.fields.msg_cast_on_other, 'Someone singes as the Burst of Flame hits them.')
 })
 
-/** The icon each picture shows (the owner's pages and items.json), and the rank it must reach. */
-const ICONS: readonly [string, number, number][] = [
-  ['ruined-robe.png', 1126, 1],
-  ['ruined-robe-icon.png', 1126, 1],
-  ['black-lizard-scale.png', 1225, 1],
-  // OCR read the icon's edge as a word (`By Class: ALL`) and placed the box over the pane's border:
-  // 6911 (the same lump in brown) won until the Class word itself placed it (owner, 2026-10-21).
-  ['lizardman-mystic-scale.png', 1233, 1],
-  // 95 against 1,015 for the runner-up (the owner's window, 2026-10-21)
-  ['vial-of-swamp-water.png', 705, 1],
-  // a translucent window over the scene at a larger UI scale (Malkil's): 212 against 1,020
-  ['surefall-fletching-kit.png', 883, 1],
-  // Ten classes wrap `BST` onto a row of its own between Class and Race: read as one line pitch, the
-  // box was twice the size and took in the title bar (owner, 2026-11-18: no dagger offered). 305 against 1,112.
-  ['jibbles-stiletto.png', 591, 1],
-  // The same wrap, twelve classes (the owner's kept picture; 938 and 939 led, the belt 4th): 116 against 837.
-  ['sergeants-leather-belt.png', 563, 1],
-  // `CLASS` in the name: the box was placed from the title bar (602 led at 1,479). 123 against 663.
-  ['class-1-steel-hooked-arrow.png', 598, 1],
-  // 597 and 1104 are one bow in two colours: a tie the picker shows, top two.
-  ['windstriker-ground.png', 1104, 2],
-  ['windstriker-sky.png', 1104, 2],
-  // The owner's icon alone, cropped from the window (2026-12-10): 168 against 429.
-  ['broken-arrow-icon.png', 1039, 1]
-]
-
-const rankOf = (s: ItemShot, id: number): number => s.icons.findIndex((h) => h.id === id) + 1
-
-for (const [file, id, within] of ICONS) {
-  test(`ICON: ${file} FINDS ${String(id)} WITHIN THE TOP ${String(within)}`, { skip: NO_INSTALL }, async () => {
-    const s = await read(file, readers)
-    const rank = rankOf(s, id)
-    assert.ok(rank >= 1 && rank <= within, `rank ${String(rank)}: ${JSON.stringify(s.icons)}`)
-  })
-  test(`ICON WITH THE FONT: ${file} FINDS ${String(id)} WITHIN THE TOP ${String(within)}`, { skip: NO_INSTALL || NO_GDI }, async () => {
-    const s = await read(file, { ...readers, ...font })
-    const rank = rankOf(s, id)
-    assert.ok(rank >= 1 && rank <= within, `rank ${String(rank)}: ${JSON.stringify(s.icons.slice(0, 5))}`)
-  })
-}
-
-/** Read as the app reads: the game's font merged into OCR's lines (shotIpc.ts READERS `font`). */
-const ICONS_AS_THE_APP: readonly [string, number][] = [
-  // The owner's window (2026-12-10): OCR read the diagonal arrow and `Class: ALL` as one junk word, the
-  // font read the row, and the merged line kept the junk as its lead: the box fell on the title bar and
-  // pants and shields were offered (4767 led at 591). Led from the font's `Class:` cell: 174 against 482.
-  // 1039 is the wiki's arrow icon (Mithril Champion Arrows in items.json); the item itself (game id 1680) has no page.
-  ['broken-arrow.png', 1039],
-  // The read that worked the same day, at the same 1x scale: unchanged (287 against 4,775).
-  ['cap-of-the-arcanist-1.png', 1121]
-]
-
-for (const [file, id] of ICONS_AS_THE_APP) {
-  test(`ICON, READ AS THE APP READS (THE FONT MERGED): ${file} FINDS ${String(id)} FIRST`, { skip: NO_INSTALL || NO_GDI }, async () => {
-    const s = await read(file, { ...readers, ...font })
-    assert.equal(rankOf(s, id), 1, JSON.stringify(s.icons.slice(0, 5)))
-  })
-}
-
-/** A picture scaled up by a whole factor, nearest neighbour (test only: a crop snipped at a larger zoom). */
-function enlarged(img: Rgba, k: number): Rgba {
-  const [w, h] = [img.w * k, img.h * k]
-  const data = new Uint8Array(w * h * 4)
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const from = (Math.floor(y / k) * img.w + Math.floor(x / k)) * 4
-      data.set(img.data.subarray(from, from + 4), (y * w + x) * 4)
-    }
-  }
-  return { w, h, data }
-}
-
-test('SEARCH BY ICON IMAGE (OWNER, 2026-12-10): A CROPPED ICON IS MATCHED ALONE, NO TEXT READ, WHATEVER ITS SIZE', { skip: NO_INSTALL }, async () => {
-  const s = await read('broken-arrow-icon.png', readers, 'icon')
-  assert.deepEqual(s.lines, [])
-  assert.equal(s.read.statsblock, '')
-  assert.equal(rankOf(s, 1039), 1, JSON.stringify(s.icons.slice(0, 5)))
-  // Twice the size (174 x 210) is past the "icon alone" size a plain paste goes by: the player's word decides.
-  const big = await readItemShot(enlarged(readPng(join(SHOTS, 'broken-arrow-icon.png')), 2), readers, 'icon')
-  assert.deepEqual(big.lines, [])
-  assert.equal(rankOf(big, 1039), 1, JSON.stringify(big.icons.slice(0, 5)))
-})
-
 test("BROKEN ARROW (THE OWNER'S, 2026-12-10): SIZE, CLASS, RACE, NO WEIGHT LINE, AND THE VALUE `absolutely nothing` IS ZERO", { skip: NO_GDI }, async () => {
   const s = await read('broken-arrow.png', { ...textOnly, ...font })
   // The window prints no Weight line, so none is written.
@@ -273,57 +139,6 @@ test("VOID FRAGMENT OF THE BEYOND (THE OWNER'S, 2026-12-10): THE THREE UPGRADE L
   ])
   assert.deepEqual(s.read.unread, [])
   assert.equal(s.read.name, 'Void Fragment of the Beyond')
-})
-
-test("A LIZARDMAN SCOUT (THE OWNER'S PICTURE): THE NAMEPLATE IS FOUND, AND THE FILE IS NAMED AFTER THE IN-GAME NAME, NOT THE PAGE TITLE", async () => {
-  // As mobs.json holds the page: title "A lizard man scout", its own imagefilename npc_a_lizard_man_scout.png.
-  const page = { page: 'A lizard man scout', name: 'a lizardman scout', image: 'npc_a_lizard_man_scout.png', noImage: true as const }
-  const [row] = imageGaps({ 'a lizardman scout': { display: 'a lizardman scout', count: 3 } } as never, [], [page])
-  assert.equal(pictureFile(row), 'npc_a_lizardman_scout.png')
-  // Read as it stands the busy scene gives noise; the near-white nameplate reading finds the name.
-  const img = readPng(join(SHOTS, 'a-lizardman-scout-npc.png'))
-  assert.equal(await showsName(img, row.name), true)
-  assert.equal(await showsName(img, 'a gnoll pup'), false)
-})
-
-/**
- * The owner's merchants (2026-10-23: "why don't the vendors have descriptions ... 1. screenshot"): the
- * role under the name, white on Trooni Thimblethumb's plate and green on Raul's, whose plain reading
- * is junk (`LT Raul rs b`) until the green fill is read. A mob's plate has none.
- */
-test("A MERCHANT'S NAMEPLATE GIVES THE ROLE UNDER ITS NAME (Trooni Thimblethumb, Raul)", async () => {
-  assert.deepEqual(await readNameplate(readPng(join(SHOTS, 'trooni-thimblethumb-npc.png')), 'Trooni Thimblethumb', true), { shown: true, subtitle: 'Tailoring Supplies' })
-  assert.deepEqual(await readNameplate(readPng(join(SHOTS, 'raul-npc.png')), 'Raul', true), { shown: true, subtitle: 'Tailoring Supplies' })
-  assert.deepEqual(await readNameplate(readPng(join(SHOTS, 'a-white-wolf-npc.png')), 'a white wolf', true), { shown: true })
-})
-
-/** The owner's white wolf over snow (2026-10-22): a grey-con nameplate, grey letters, dark outline. */
-test('A GREY NAMEPLATE OVER SNOW IS FOUND (a white wolf)', async () => {
-  const img = readPng(join(SHOTS, 'a-white-wolf-npc.png'))
-  assert.equal(await showsName(img, 'a white wolf'), true)
-  assert.equal(await showsName(img, 'a gnoll pup'), false)
-})
-
-/** The wolf's grey letters recoloured (test only): the con colour can be any of seven (owner, 2026-10-22). */
-function recolour(img: { w: number; h: number; data: Uint8Array }, rgb: readonly [number, number, number]): { w: number; h: number; data: Uint8Array } {
-  const d = new Uint8Array(img.data)
-  for (let y = 55; y < 115; y++) {
-    for (let x = 100; x < 470; x++) {
-      const i = (y * img.w + x) * 4
-      const [r, g, b] = [d[i], d[i + 1], d[i + 2]]
-      if (Math.max(r, g, b) - Math.min(r, g, b) > 18 || Math.min(r, g, b) < 90 || Math.max(r, g, b) > 190) continue
-      const k = r / 160
-      d.set([Math.min(255, rgb[0] * k), Math.min(255, rgb[1] * k), Math.min(255, rgb[2] * k)], i)
-    }
-  }
-  return { w: img.w, h: img.h, data: d }
-}
-
-test('A NAMEPLATE IN ANY CON COLOUR IS FOUND (red, blue, green)', async () => {
-  const img = readPng(join(SHOTS, 'a-white-wolf-npc.png'))
-  for (const rgb of [[230, 40, 40], [40, 60, 240], [40, 220, 40]] as const) {
-    assert.equal(await showsName(recolour(img, rgb), 'a white wolf'), true, String(rgb))
-  }
 })
 
 /** The owner's upgraded and invoked Burst of Flame windows (2026-10-21): each is the base spell's page. */

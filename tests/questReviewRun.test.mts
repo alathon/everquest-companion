@@ -15,15 +15,21 @@ import { auditSize, reviewEraOf } from '../scripts/sources/questReviewSelect'
 import { needSignals } from '../scripts/sources/questReviewSignals'
 import { readReview, writeReview } from '../scripts/sources/questReviewStore'
 import type { QuestReview } from '../scripts/sources/questReviewStore'
-import { loadCorpus, pageContext, pageFile, revOf, workFileText, workPaths, writeJson } from '../scripts/sources/questReviewWork'
+import { loadCorpus, pageContext, pageFile, revOf, workFileText, workPaths, writeJson, type Corpus } from '../scripts/sources/questReviewWork'
 import { questHiddenByDefault } from '../src/shared/quests/questWikiDeleted'
 import { lenkaReading } from './questReviewFixtures.mts'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const PAGE = "Lenka's Pouch"
 
+/** The committed corpus, loaded once for the file (each load is a full rules build of the quest pack).
+ *  The tests only read it: the two that run prepare/compare/collect give them a copy with their own
+ *  work folder. */
+let loaded: Corpus | undefined
+const corpusOnce = (): Corpus => (loaded ??= loadCorpus(ROOT))
+
 test('a moved rulesHash at the same revision re-compares the stored reading: no todo file, no model', () => {
-  const corpus = loadCorpus(ROOT)
+  const corpus = corpusOnce()
   const work = mkdtempSync(join(tmpdir(), 'quest-review-run-'))
   const log = console.log
   try {
@@ -52,7 +58,7 @@ test('a moved rulesHash at the same revision re-compares the stored reading: no 
 })
 
 test('a {{Delete}} page with a reason goes to no reader unless --pages names it; a bare tag is read like any other', () => {
-  const c = loadCorpus(ROOT)
+  const c = corpusOnce()
   const hidden = Object.keys(c.rules).filter((p) => questHiddenByDefault(c.rules[p]))
   const bare = Object.keys(c.rules).filter((p) => c.rules[p].wikiDeleted !== undefined && !questHiddenByDefault(c.rules[p]))
   assert.ok(hidden.length > 0)
@@ -67,7 +73,7 @@ test('a {{Delete}} page with a reason goes to no reader unless --pages names it;
 })
 
 test('new or changed (2026-12-05): no stored review, or a moved revision, is read with no other signal; an owner override keeps its re-check', () => {
-  const c = loadCorpus(ROOT)
+  const c = corpusOnce()
   const quiet = [...c.quests.values()]
     .filter((q) => reviewEraOf(q) === 'classic')
     .map((q) => pageContext(c, q.page, { signals: [], audit: false, today: 'd' }))
@@ -89,7 +95,7 @@ test('new or changed (2026-12-05): no stored review, or a moved revision, is rea
 })
 
 test('--recheck (2026-12-13): an owner override whose page moved, or one named, is read again; collect replaces it and says so; without the flag it is only listed', () => {
-  const corpus = loadCorpus(ROOT)
+  const corpus = corpusOnce()
   const work = mkdtempSync(join(tmpdir(), 'quest-review-recheck-'))
   const log = console.log
   const lines: string[] = []

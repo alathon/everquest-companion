@@ -19,11 +19,19 @@ const file = itemsJson as unknown as ItemDbFile
 /** Dec 8, after the launch instant (14:00 UTC). */
 const DEC_8 = new Date(Date.UTC(2026, 11, 8, 18, 0, 0))
 
+/** One gear index per fixed day and excluded list: the tests ask 14 times for 2 states, at 1.5 to 1.8 s a
+ *  build. The rows are only read. A null day is the real clock, which moves, so it is built every time. */
+const built = new Map<string, Map<string, GearRow>>()
 function rowsOn(day: Date | null, excluded: ExpansionId[] = []): Map<string, GearRow> {
+  const key = day === null ? undefined : `${String(day.getTime())}|${excluded.join(',')}`
+  const had = key === undefined ? undefined : built.get(key)
+  if (had !== undefined) return had
   setEraClock(day === null ? null : () => new Date(day.getTime()))
   setExpansionPrefs({ excluded })
   try {
-    return new Map(buildGearIndex(file).rows.map((r) => [r.key, r]))
+    const rows = new Map(buildGearIndex(file).rows.map((r) => [r.key, r]))
+    if (key !== undefined) built.set(key, rows)
+    return rows
   } finally {
     setExpansionPrefs({ excluded: [] })
     setEraClock(null)
