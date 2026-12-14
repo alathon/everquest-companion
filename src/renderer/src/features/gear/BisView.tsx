@@ -11,7 +11,8 @@ import { useDeferredValue, useMemo, type JSX, type ReactNode } from 'react'
 import { Box, Button, Chip, FormControlLabel, Stack, Switch, Typography } from '@mui/material'
 import { CLASS_ABBRS, type ClassAbbr } from '@shared/classCombo'
 import { ITEM_UPGRADE_BASE, isAmplified, type ItemUpgradeState } from '@shared/itemUpgrade'
-import { alignPairsToWorn, bisAdmits, buildBisSheet, defaultChipCaps, itemHasteCap, wornBySheet, type BisOptions } from '@shared/planner/bisSheet'
+import { alignPairsToWorn, bisAdmits, defaultChipCaps, itemHasteCap, planBisSheet, readBisSheet, wornBySheet, type BisOptions, type BisPlan, type BisSheet } from '@shared/planner/bisSheet'
+import { arrangementApplies, placementOf, withSwap, type BisArrangement } from '@shared/planner/bisArrange'
 import type { GearRow } from '@shared/planner/gear'
 import type { OutsideStats } from '@shared/planner/statOutside'
 import { skillModWorth } from '@shared/planner/skillModWorth'
@@ -294,16 +295,39 @@ function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, deity
     () => ({ rows: scaled, setup: ranked, model, classes, deity, admit, owned: prefs.owned ? owned : undefined, held: owned, excluded, hasteRoom, statCaps, outside: outside.total }),
     [scaled, ranked, model, classes, deity, admit, owned, prefs.owned, excluded, hasteRoom, statCaps, outside]
   )
-  const built = useMemo(() => buildBisSheet(aims === null ? base : { ...base, aims }), [base, aims])
+  const plan = useMemo(() => planBisSheet(aims === null ? base : { ...base, aims }), [base, aims])
+  const built = useMemo(() => readBisSheet(plan), [plan])
   const most = useMostPossible(base, aims, built.aim)
-  const sheet = useMemo(() => alignPairsToWorn(built, (cell) => worn.cells.get(cell)?.row, model), [built, worn, model])
+  const chosen = useMemo(() => alignPairsToWorn(built, (cell) => worn.cells.get(cell)?.row, model), [built, worn, model])
+  const { sheet, applied } = useArranged(plan, chosen, prefs.arrangement)
   const hasteCap = itemHasteCap({ setup: ranked, hasteRoom })
   const totals = useMemo(() => {
     if (aims !== null) return aimRows(wornBySheet(sheet), worn.rows, { setup, outside, model, hasteCap, most, ...aims })
     return totalsRows(sheet.totals, loadoutTotals(worn.rows, model, setup.split, hasteCap), setup, { defaults: defaultChipCaps(statCaps), outside, buffs: loadoutTotals([{ stats: outside.buffStats }], model, setup.split), over: statCaps.STR?.over })
   }, [sheet, worn, model, setup, hasteCap, statCaps, outside, aims, most])
   const summary = aims === null ? null : aimSummary(sheet.aim, setup, aims.targets, most)
-  return { setup, ranked, aims, summary, owned, collected, admit, worn, sheet, totals, hasteRoom, obtainNote: obtain.note, reach: obtain.reach }
+  return { setup, ranked, aims, summary, owned, collected, admit, worn, sheet, chosen, applied, totals, hasteRoom, obtainNote: obtain.note, reach: obtain.reach }
+}
+
+/**
+ * THE PLAYER'S ARRANGEMENT ON THE SHEET (owner, 2026-12-13; `planner/bisArrange.ts`): while it still fits the sheet's own
+ * layout (`chosen`, pairs already on the worn side), the plan is read again with it, so the cards, their next five, the
+ * hover and the totals follow it; otherwise the sheet's own layout. `applied` is the arrangement in force.
+ */
+function useArranged(plan: BisPlan, chosen: BisSheet, arrangement: BisArrangement | null): { sheet: BisSheet; applied: BisArrangement | null } {
+  return useMemo(() => {
+    if (!arrangementApplies(arrangement, chosen)) return { sheet: chosen, applied: null }
+    const read = readBisSheet(plan, placementOf(arrangement, chosen))
+    return read.arranged === undefined ? { sheet: chosen, applied: null } : { sheet: read, applied: arrangement }
+  }, [plan, chosen, arrangement])
+}
+
+/** The summary line: slots filled and the total, which says what the player's arrangement changed in it, if anything. */
+function summaryText(sheet: BisSheet, setup: TierSetup): string {
+  const delta = sheet.arranged?.delta ?? 0
+  const moved = delta === 0 ? '' : ` (your arrangement ${delta > 0 ? '+' : ''}${delta.toFixed(1)}: a weapon's ratio counts in the hands and Range, never in an Any slot)`
+  const stats = activeChips(setup.split).filter((c) => setup.board[c] !== 'Off').length
+  return `${String(sheet.filled)}/${String(sheet.cells.length)} slots filled · ${sheet.aim === undefined ? 'board total' : 'towards your targets'} ${sheet.total.toFixed(1)}${moved} · ${String(stats)} stats count`
 }
 
 export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element {
@@ -328,7 +352,7 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
   const outside = useOutsideStats(classes.classes, prefs.level, prefs.countBuffs)
   // The character's deity gates the rows like the class picks (`bisAdmits`); null until `/outputfile achievements` states it.
   const deity = useDeity()
-  const { setup, ranked, aims, summary, owned, collected, admit, worn, sheet, totals, hasteRoom, obtainNote, reach } = useBisSheet(rows, prefs, { classes: classes.classes, deity, model, state: plus, statCaps, outside, excluded: excludedKeys })
+  const { setup, ranked, aims, summary, owned, collected, admit, worn, sheet, chosen, applied, totals, hasteRoom, obtainNote, reach } = useBisSheet(rows, prefs, { classes: classes.classes, deity, model, state: plus, statCaps, outside, excluded: excludedKeys })
   const stated = useStated(rows, model, classes.classes, { admit, held: owned, deity, excluded: excludedKeys })
   const lane = (chip: TierChip, tier: TierSetup['board'][TierChip]): void => setPrefs({ ...prefs, board: { ...setup.board, [chip]: tier } })
   const cap = (chip: TierChip, value: number | undefined): void => {
@@ -377,13 +401,22 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
               <AimPresets prefs={prefs} setPrefs={setPrefs} statCap={statCap.value} />
             </AimSummary>
           )}
-          <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="bis-summary">
-            {`${String(sheet.filled)}/${String(sheet.cells.length)} slots filled · ${sheet.aim === undefined ? 'board total' : 'towards your targets'} ${sheet.total.toFixed(1)} · ${String(activeChips(setup.split).filter((c) => setup.board[c] !== 'Off').length)} stats count`}
-          </Typography>
-          <BisCells sheet={sheet} worn={worn.cells} model={model} setup={ranked} classes={classes.classes} owned={owned} collected={collected} wishes={wishes} excluded={excluded} plus={plus.full} amplified={isAmplified(plus)} hasteRoom={hasteRoom} level={prefs.level} obtainNote={obtainNote} onOpenLoot={onOpenLoot} />
+          <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="bis-summary">
+              {summaryText(sheet, setup)}
+            </Typography>
+            {applied !== null && (
+              <Button size="small" variant="outlined" title="Put every item back in the slot the sheet chose for it" data-testid="bis-arrange-reset" onClick={() => setPrefs({ ...prefs, arrangement: null })}>
+                Reset arrangement
+              </Button>
+            )}
+          </Stack>
+          <BisCells
+            onSwap={(a, b) => setPrefs({ ...prefs, arrangement: withSwap(applied, chosen, sheet, [a, b]) })}
+            sheet={sheet} worn={worn.cells} model={model} setup={ranked} classes={classes.classes} owned={owned} collected={collected} wishes={wishes} excluded={excluded} plus={plus.full} amplified={isAmplified(plus)} hasteRoom={hasteRoom} level={prefs.level} obtainNote={obtainNote} onOpenLoot={onOpenLoot} />
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
             {sheet.aim !== undefined && "A card's score is what its item adds towards your targets on top of the other slots: 100 is one stat of your top tier from nothing to its target. "}
-            Hover a slot to compare its best item with what you wear and see where it drops; click it for the next five. An amber card means the best item is not what you wear. A stat past your cap counts less, so a card's score is what the item adds to this loadout. Haste does not stack: a slot is credited only for haste above what your other slots give. Weapon ratios count only in Primary, Secondary and Range, never in an Any slot; Primary and a two-hander add the damage bonus, Secondary counts by your dual wield chance (eqlwiki's Dual Wield model). A Lore item is placed once; any other item may fill both rings, both ears, both wrists.
+            Hover a slot to compare its best item with what you wear and see where it drops; click it for the next five. Drag a card onto another, or use its swap button, to trade the two items between slots both fit (an Any slot takes anything). An amber card means the best item is not what you wear. A stat past your cap counts less, so a card's score is what the item adds to this loadout. Haste does not stack: a slot is credited only for haste above what your other slots give. Weapon ratios count only in Primary, Secondary and Range, never in an Any slot; Primary and a two-hander add the damage bonus, Secondary counts by your dual wield chance (eqlwiki's Dual Wield model). A Lore item is placed once; any other item may fill both rings, both ears, both wrists.
           </Typography>
         </Stack>
       </Box>

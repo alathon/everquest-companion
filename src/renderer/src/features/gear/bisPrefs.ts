@@ -29,6 +29,7 @@ import { ATTRIBUTES, ATTRIBUTE_HARD_CAP, LEVEL_CAP } from '../../../../shared/pl
 import { aimStats, type AimTargets } from '../../../../shared/planner/aimStats'
 import { TIER_PRESETS, defaultBoard, type TierPreset } from '../../../../shared/planner/tierDefaults'
 import { OBTAINABLE_MARGIN, clampObtainableMargin } from '../../../../shared/planner/bisObtainable'
+import { sanitizeArrangement, type BisArrangement } from '../../../../shared/planner/bisArrange'
 
 export const BIS_KEY = 'eq.gear.tiers'
 
@@ -84,6 +85,12 @@ export interface BisPrefs {
   mode: BisMode
   /** the numbers "Hit my targets" aims for, apart from `caps` so switching back finds the board as it was */
   aims: AimTargets
+  /**
+   * the player's own arrangement of the picks (owner, 2026-12-13: swap the Any slots' picks with each other and with
+   * their own slots; `planner/bisArrange.ts`), kept against the sheet it was made on: a changed recommendation falls
+   * back to the sheet's layout. Null = the sheet's own; a store written before it reads as none.
+   */
+  arrangement: BisArrangement | null
 }
 
 /** Legends' published attribute cap (agent/MEASURED.md, "BiS sheet research"; eqlwiki's Statistics page). */
@@ -93,7 +100,7 @@ export const LEGENDS_STAT_CAP = ATTRIBUTE_HARD_CAP
  * The board as a new player gets it. The level is the cap, 55 (Rulers of Kunark; Kunark plan item 6).
  */
 export function defaultBisPrefs(): BisPrefs {
-  return { preset: 'classes', board: null, step: DEFAULT_STEP, split: false, caps: {}, level: LEVEL_CAP, era: true, owned: false, list: null, targets: false, statCap: LEGENDS_STAT_CAP, spellHaste: 0, obtainable: false, obtainableMargin: OBTAINABLE_MARGIN, ambidexterity: false, countBuffs: true, mode: 'tier', aims: {} }
+  return { preset: 'classes', board: null, step: DEFAULT_STEP, split: false, caps: {}, level: LEVEL_CAP, era: true, owned: false, list: null, targets: false, statCap: LEGENDS_STAT_CAP, spellHaste: 0, obtainable: false, obtainableMargin: OBTAINABLE_MARGIN, ambidexterity: false, countBuffs: true, mode: 'tier', aims: {}, arrangement: null }
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -179,7 +186,8 @@ export function sanitizeBisPrefs(raw: unknown): BisPrefs {
     ambidexterity: raw.ambidexterity === true,
     countBuffs: raw.countBuffs !== false,
     mode: raw.mode === 'aims' ? 'aims' : 'tier',
-    aims: sanitizeNumbers(raw.aims, AIM_KEYS)
+    aims: sanitizeNumbers(raw.aims, AIM_KEYS),
+    arrangement: sanitizeArrangement(raw.arrangement)
   }
 }
 
