@@ -32,11 +32,15 @@ import { isTemporary, type GearRow } from '../../../../shared/planner/gear'
 import { PAIRED_SLOTS, type EquipSlot } from '../../../../shared/planner/types'
 import {
   ownedHasteOutside,
+  ownedWornOf,
   roleValue,
   wearable,
+  wornHeldOutside,
   type OwnedHaste,
+  type OwnedWorn,
   type PlanScope
 } from '../../../../shared/planner/progressionPlan'
+import { statsWithWorn } from '../../../../shared/planner/wornEffect'
 import { ROLE_WEAPON_POLICY, policyAdmits } from '../../../../shared/planner/roleWeights'
 import { isLoreRow } from '../../../../shared/planner/bisSheet'
 import { collectionOnly, type GearOwnershipMap, type OwnedFact } from '../gear/gearOwnership'
@@ -129,6 +133,8 @@ export interface OwnedSide {
   bars: ReadonlyMap<EquipSlot, number>
   /** `PlanCorpora.ownedHaste` */
   haste: readonly OwnedHaste[]
+  /** `PlanCorpora.ownedWorn`: the worn effects the worn items give (one effect counts once) */
+  worn?: readonly OwnedWorn[]
 }
 
 /**
@@ -170,9 +176,11 @@ export function ownedSide(
 ): OwnedSide {
   const rows: WornRow[] = []
   const haste: OwnedHaste[] = []
+  const effects: GearRow[] = []
   for (const key of [...keys.worn, ...keys.wornAny]) {
     const row = byKey.get(key)
     if (row === undefined) continue
+    effects.push(row)
     // A wildcard resident is worn for HASTE (it is on the character) and absent for BARS (it
     // occupies no wiki slot) — the fork report above.
     if (keys.worn.has(key)) rows.push({ row, copies: keys.wornCopies?.get(key) ?? 1 })
@@ -181,9 +189,11 @@ export function ownedSide(
     // of the two ANY slots to gain the haste") — so every worn source counts here, weapons
     // included. What changed is the other side: `roleValue` prices haste at NOTHING on a weapon
     // row, so a blade never wins or loses the HAND comparison on a stat the loadout keeps anyway.
-    if (row.stats.HASTE !== undefined && row.stats.HASTE > 0) haste.push({ haste: row.stats.HASTE, slots: row.slots })
+    // The worn effect's haste is the item's haste too (owner, 2026-12-14; `wornEffect.ts`).
+    const h = statsWithWorn(row).HASTE
+    if (h !== undefined && h > 0) haste.push({ haste: h, slots: row.slots })
   }
-  return { bars: barsOf(rows, haste, scope), haste }
+  return { bars: barsOf(rows, haste, scope), haste, worn: ownedWornOf(effects) }
 }
 
 /** A worn row and how many copies of it the dump files in real cells. */
@@ -208,7 +218,7 @@ function barsOf(
   const ctx = { classes: scope.classes, survivability: scope.survivability }
   for (const { row, copies } of rows) {
     for (const slot of row.slots) {
-      const score = roleValue(row.stats, scope.role, { ...ctx, slot, ownedHaste: ownedHasteOutside(haste, slot), skillMods: row.skillMods, skill: row.skill })
+      const score = roleValue(statsWithWorn(row), scope.role, { ...ctx, slot, ownedHaste: ownedHasteOutside(haste, slot), skillMods: row.skillMods, skill: row.skill })
       const kept = [...(tops.get(slot) ?? []), ...Array<number>(Math.min(copies, 2)).fill(score)]
       tops.set(slot, kept.sort((a, b) => b - a).slice(0, 2))
     }
@@ -332,7 +342,8 @@ function bestClearedSlot(
   let best: { slot: EquipSlot; score: number } | undefined
   for (const slot of slots) {
     if (!policyAdmits(policy, slot, row)) continue
-    const score = roleValue(row.stats, scope.role, { ...ctx, slot, ownedHaste: ownedHasteOutside(side.haste, slot), skillMods: row.skillMods, skill: row.skill })
+    const stats = wornHeldOutside(side.worn, row, slot) ? row.stats : statsWithWorn(row)
+    const score = roleValue(stats, scope.role, { ...ctx, slot, ownedHaste: ownedHasteOutside(side.haste, slot), skillMods: row.skillMods, skill: row.skill })
     const bar = side.bars.get(slot)
     if (bar !== undefined && score <= bar) continue
     if (best === undefined || score > best.score) best = { slot, score }

@@ -26,6 +26,7 @@ import { skillModParts, withoutSkillMods } from '@shared/planner/bisSkillMods'
 import type { SkillMod } from '@shared/planner/skillMod'
 import { weaponSkillGap } from '@shared/planner/meleeModel'
 import { isAnyCell } from '@shared/planner/types'
+import { statsWithWorn, wornLine } from '@shared/planner/wornEffect'
 
 export type { WornCell } from './BisCompare'
 
@@ -162,8 +163,9 @@ function CardBody({ cell, props, pickWorn }: { cell: BisCell; props: BisCellsPro
       </Typography>
     )
   }
-  const note = hasteNote(pick.row.stats.HASTE, pick.hasteCounted, cell.otherHaste)
+  const note = hasteNote(statsWithWorn(pick.row).HASTE, pick.hasteCounted, cell.otherHaste)
   const untrained = skillWarning(pick.row, cell.cell, props.model)
+  const worn = wornLine(pick.row.worn)
   return (
     <>
       <ItemLine row={pick.row} doors={props} />
@@ -176,6 +178,11 @@ function CardBody({ cell, props, pickWorn }: { cell: BisCell; props: BisCellsPro
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>{reasonsText(cell, pick)}</Typography>
       {note !== undefined && <Typography variant="caption" sx={{ color: 'text.disabled' }}>{note}</Typography>}
       <SkillModLine mods={pick.skillMods} label={modLabel(pick.skillMods, props)} />
+      {worn !== undefined && (
+        <Typography variant="caption" sx={{ color: 'text.disabled' }} data-testid="bis-worn-effect">
+          {pick.wornElsewhere === true ? `${worn} (another pick gives it: counted once)` : worn}
+        </Typography>
+      )}
       {cell.keptForHaste !== undefined && (
         <Typography variant="caption" sx={{ color: 'info.main' }} data-testid="bis-kept-for-haste" title="While Haste is in a tier the sheet always keeps one good haste item: at least three quarters of the best haste that can count.">
           {`Kept for its haste: ${String(Math.round(cell.keptForHaste))}%`}

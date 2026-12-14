@@ -48,9 +48,10 @@ import {
   type TierSetup
 } from './tierChips'
 import { equipSlotOf, type PlanSlotId } from './types'
+import { statsWithWorn } from './wornEffect'
 
 /** What a score reads off an item. `GearRow` is one. */
-export type TierItem = Pick<GearRow, 'stats'> & Partial<Pick<GearRow, 'skill' | 'dropLevels' | 'eraTag' | 'slots' | 'skillMods'>>
+export type TierItem = Pick<GearRow, 'stats'> & Partial<Pick<GearRow, 'skill' | 'dropLevels' | 'eraTag' | 'slots' | 'skillMods' | 'worn'>>
 
 export type ChipValues = Partial<Record<TierChip, number>>
 
@@ -140,7 +141,8 @@ export function weaponRatio(item: TierItem, level: number): number | undefined {
 
 /** Every chip's value on an item, both RESISTS and the five split chips; ratios at `level` (`weaponRatio`). */
 export function deriveChips(item: TierItem, conv: Conversions, level: number = MELEE_REFERENCE_LEVEL): ChipValues {
-  const { stats } = item
+  // The worn effect's stats count like the item's own (owner, 2026-12-14; `wornEffect.ts`).
+  const stats = statsWithWorn(item)
   const out: ChipValues = {}
   for (const chip of STATED) if (stats[chip] !== undefined) out[chip] = stats[chip]
   pools(stats, conv, out)

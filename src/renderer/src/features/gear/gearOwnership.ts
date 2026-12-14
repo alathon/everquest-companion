@@ -223,6 +223,9 @@ export function ownershipFor(map: GearOwnershipMap, row: Pick<GearRow, 'key'>): 
 
 // ---- the haste this character wears (fork decision, kaltinril 2026-08-25) ------------------
 
+/** A worn effect's haste, unscaled: a spell does not grow with the item (owner, 2026-12-14; `wornEffect.ts`). */
+const wornHaste = (row: GearRow | undefined): number => row?.worn?.stats?.HASTE ?? 0
+
 /**
  * THE BEST HASTE PERCENTAGE ON AN EQUIPPED ROW, or 0 when nothing worn states one — the number
  * the derived scores credit an item's haste only above (`gearScale.GearDerivedOpts.ownedHaste`;
@@ -235,16 +238,19 @@ export function ownershipFor(map: GearOwnershipMap, row: Pick<GearRow, 'key'>): 
  * that number is scaled to the ` +N` the dump printed (`scaleGearStat`, the flat rule — the same
  * floor `itemUpgrade.ts upgradeStateForTier` takes: the tier its name states, no banked fraction). A worn
  * item the corpus does not know, or one stating no haste line, contributes nothing (law 1).
+ * A worn effect's haste counts too (`wornHaste`).
  */
 export function equippedHaste(entries: readonly OwnershipEntry[], byKey: ReadonlyMap<string, GearRow>): number {
   let best = 0
   for (const [key, rows] of entries) {
-    const fixed = byKey.get(key)?.notUpgradeable === true
-    const haste = byKey.get(key)?.stats.HASTE
-    if (haste === undefined) continue
+    const item = byKey.get(key)
+    const fixed = item?.notUpgradeable === true
+    const haste = item?.stats.HASTE
+    const worn = wornHaste(item)
+    if (haste === undefined && worn <= 0) continue
     for (const row of rows) {
       if (row.place !== 'equipped') continue
-      best = Math.max(best, scaleGearStat('HASTE', haste, upgradeStateForTier(fixed ? 0 : row.tier)))
+      best = Math.max(best, haste === undefined ? 0 : scaleGearStat('HASTE', haste, upgradeStateForTier(fixed ? 0 : row.tier)), worn)
     }
   }
   return best

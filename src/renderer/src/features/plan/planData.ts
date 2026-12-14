@@ -319,7 +319,8 @@ export function usePlanCorpora(
         owned: keys.held,
         questSources: questSourcesOf,
         ownedBestBySlot: side.bars,
-        ownedHaste: side.haste
+        ownedHaste: side.haste,
+        ...(side.worn === undefined ? {} : { ownedWorn: side.worn })
       }))
     },
     // `met` is in the key because it keys the era verdicts both folds read through mobOutOfEra.

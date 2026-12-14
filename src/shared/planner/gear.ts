@@ -41,6 +41,7 @@ import type { Era, EraDerivation } from './era'
 import type { GearSource } from './gearSource'
 import type { ItemSupply } from './itemSupply'
 import type { SkillMod } from './skillMod'
+import type { GearWorn } from './wornEffect'
 import type { EquipSlot, ExtractTier, SocketType } from './types'
 
 // ---- the numeric vector ------------------------------------------------------------------
@@ -293,6 +294,13 @@ export interface GearRow {
    */
   skillMods?: SkillMod[]
   /**
+   * WHAT ITS WORN EFFECT ADDS (owner, 2026-12-14: worn-effect stats count), read ONCE at build off
+   * the spell's lines (`planner/wornEffect.ts`). ABSENT when the item states no worn effect. Not
+   * scaled by the plus-state (a spell does not grow with the item); the scorers add it through
+   * `statsWithWorn`, never into `stats`, so the Gear table's columns stay the item's own.
+   */
+  worn?: GearWorn
+  /**
    * NO PLAYER CAN OBTAIN IT (owner, 2026-11-25: "we simply need to just ignore items that are
    * impossible to get before we even start our calculation"): main's `itemsResearch.isUnobtainable`
    * (the page's `{{:Does Not Exist}}` banner, or a GM event / GM only item), answered once at build.
@@ -376,6 +384,10 @@ export interface GearBuildStats {
   dropRows: number
   /** rows the shield rule accepts (`shield: true`) — 130 on the 2026-08-25 census */
   shieldRows: number
+  /** rows whose worn effect adds a stat (`GearRow.worn.stats` not empty) */
+  wornStatRows: number
+  /** rows whose worn effect the spell list does not have (counts nothing, "effect not known") */
+  wornUnknownRows: number
   /** stat keys the vector does not index, by normalized key — the law-1 census (see the header) */
   unindexedStatKeys: Record<string, number>
   /** stat values no parse could read, by normalized key */

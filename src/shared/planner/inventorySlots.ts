@@ -82,6 +82,8 @@ export interface InventoryHost {
   tier?: number
   /** a +11 whose Amplification slot holds an exaltation (`amplificationOf`): it reads amplified (itemUpgrade.ts "+11") */
   amplified?: true
+  /** its Worn socket as the dump states it (`wornSocketOf`): the exaltation's base name, null for `Empty`; absent when the file printed no row */
+  wornSocket?: string | null
 }
 
 /**
@@ -217,6 +219,18 @@ export function amplificationOf(entry: InventoryEntry): string | null | undefine
   return child.empty ? null : child.parsedName.base
 }
 
+/**
+ * A dump row's Worn socket child (`-Slot9`): the exaltation's base name, null when the socket is `Empty`, undefined when
+ * the file printed no row for it (the item's own worn effect then stands). What the worn-effect reading puts in force
+ * on that item (`planner/wornEffect.wornInSocket`; owner, 2026-12-14).
+ */
+export function wornSocketOf(entry: InventoryEntry): string | null | undefined {
+  const index = Number(Object.entries(SOCKET_TYPE_OF_INDEX).find(([, t]) => t === 'Worn')?.[0])
+  const child = entry.children.find((c) => c.path[c.path.length - 1] === index)
+  if (child === undefined || (!child.empty && !child.parsedName.exaltation)) return undefined
+  return child.empty ? null : child.parsedName.base
+}
+
 /** An item whose focus effect is IN FORCE: worn on the body, or socketed in a focus slot. */
 export interface FocusBearer {
   /** the item's own name, ` +N` / `*` / ` (Exaltation)` already split off - the corpus join key */
@@ -267,6 +281,8 @@ export function equippedHosts(dump: InventoryDump): InventoryHost[] {
     const host: InventoryHost = { slot: cell, name: parsed.base }
     if (parsed.tier !== undefined) host.tier = parsed.tier
     if ((parsed.tier ?? 0) > ITEM_MERGE_MAX_TIER && typeof amplificationOf(entry) === 'string') host.amplified = true
+    const worn = wornSocketOf(entry)
+    if (worn !== undefined) host.wornSocket = worn
     out.push(host)
   }
   return out

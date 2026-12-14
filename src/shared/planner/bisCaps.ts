@@ -15,7 +15,9 @@
 
 import { countedAmount, type Attribute, type StatCap } from './statCaps'
 import type { TierChip } from './tierChips'
-import type { TierTerm } from './tierWeights'
+import type { GearRow } from './gear'
+import { tierTerms, type TierContext, type TierTerm } from './tierWeights'
+import { wornRepeats, wornSource, type WornSource } from './wornEffect'
 
 /** One candidate as the pass sees it. */
 export interface CapCandidate {
@@ -32,6 +34,33 @@ export interface CapCandidate {
   attrs?: Readonly<Partial<Record<Attribute, number>>>
   /** a ranking weight outside the terms (damage first), counted `prioWeight` a point */
   prio?: number
+  /** its worn effect's share of `terms` and `attrs`: a second copy of the effect in the loadout counts nothing (`wornEffect.ts` rule 3) */
+  worn?: WornPart
+}
+
+/** A candidate's worn effect, as the loadout's sums read it. */
+export interface WornPart extends WornSource {
+  /** the effect's terms alone (haste left out, as in `terms`) */
+  terms: readonly TierTerm[]
+  /** the effect's attributes, for the caps on STA, INT and WIS */
+  attrs?: Readonly<Partial<Record<Attribute, number>>>
+}
+
+/** Per cell, the best positive haste among the picks in every OTHER cell. */
+export function othersHaste(picks: readonly (Pick<CapCandidate, 'haste'> | undefined)[]): number[] {
+  return picks.map((_, i) => picks.reduce((best, p, j) => (j === i || p === undefined ? best : Math.max(best, p.haste)), 0))
+}
+
+/** A row's worn effect as the loadout's sums read it: its terms alone in this cell (they add up: `deriveChips` is linear). */
+export function wornPart(row: Pick<GearRow, 'worn'>, ctx: TierContext): { worn?: WornPart } {
+  const source = wornSource(row.worn)
+  const stats = row.worn?.stats
+  return source === undefined || stats === undefined ? {} : { worn: { ...source, terms: tierTerms({ stats }, ctx), attrs: stats } }
+}
+
+/** The cells whose pick's worn effect another pick already gives: theirs counts nothing. */
+export function wornRepeatCells(picks: readonly (Pick<CapCandidate, 'worn'> | undefined)[]): Set<number> {
+  return wornRepeats(picks.map((p) => p?.worn))
 }
 
 export interface CapCell {
@@ -84,9 +113,12 @@ function addTo(map: Map<string, number>, key: string, v: number): void {
 
 export function sumLoadout(cells: readonly CapCell[], choice: readonly number[], rules: CapRules): Sums {
   const sums: Sums = { points: 0, totals: new Map(), attrs: new Map(), bestHaste: 0, penalty: 0 }
-  cells.forEach((cell, i) => {
-    const c = choice[i] >= 0 ? cell.list[choice[i]] : undefined
+  const picks = cells.map((cell, i) => (choice[i] >= 0 ? cell.list[choice[i]] : undefined))
+  const repeats = wornRepeatCells(picks)
+  cells.forEach((_, i) => {
+    const c = picks[i]
     if (c === undefined) return
+    if (repeats.has(i) && c.worn !== undefined) takeOut(sums, c.worn, rules)
     if (c.haste > 0) sums.bestHaste = Math.max(sums.bestHaste, c.haste)
     else sums.penalty += c.haste
     sums.points += (c.prio ?? 0) * (rules.prioWeight ?? 0)
@@ -97,6 +129,15 @@ export function sumLoadout(cells: readonly CapCell[], choice: readonly number[],
     for (const f of rules.folded ?? []) addTo(sums.attrs, f.attr, c.attrs?.[f.attr] ?? 0)
   })
   return sums
+}
+
+/** A repeated worn effect's share, taken back out of the sums: the effect counts once in the loadout. */
+function takeOut(sums: Sums, worn: WornPart, rules: CapRules): void {
+  for (const t of worn.terms) {
+    if (rules.caps.has(t.chip)) addTo(sums.totals, t.chip, -t.value)
+    else sums.points -= t.points
+  }
+  for (const f of rules.folded ?? []) addTo(sums.attrs, f.attr, -(worn.attrs?.[f.attr] ?? 0))
 }
 
 /** The chip value each folded attribute's points above its cap no longer give (STA's HP, INT's and WIS's mana). */
@@ -129,6 +170,8 @@ export function capsBind(cells: readonly CapCell[], choice: readonly number[], r
   const sums = sumLoadout(cells, choice, rules)
   for (const [chip, total] of sums.totals) if (total > (rules.caps.get(chip as TierChip)?.value ?? Number.POSITIVE_INFINITY)) return true
   if ((rules.folded ?? []).some((f) => (sums.attrs.get(f.attr) ?? 0) > f.cap.value)) return true
+  // Two picks giving one worn effect: the exact search counted it twice, so the pass must run.
+  if (wornRepeatCells(cells.map((cell, i) => (choice[i] >= 0 ? cell.list[choice[i]] : undefined))).size > 0) return true
   return rules.hasteCap !== undefined && sums.bestHaste > rules.hasteCap
 }
 

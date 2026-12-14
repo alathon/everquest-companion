@@ -98,6 +98,7 @@
 
 import { cloneElement, useState, type JSX, type MouseEvent, type ReactElement } from 'react'
 import { Box, Stack, Typography } from '@mui/material'
+import { wornLine } from '@shared/planner/wornEffect'
 import type { GearRow } from '@shared/planner/gear'
 import { outputKind } from '@shared/outputs/kinds'
 import { LootedByYou } from '../../lib/lootedByYou'
@@ -185,6 +186,12 @@ function NoDump({ data }: { data: GearCompareData }): JSX.Element | null {
   )
 }
 
+/** The item's worn effect, when it adds a stat or is not known (`wornEffect.wornLine`): the table above shows the item's own stats. */
+function WornEffectLine({ row }: { row: GearRow }): JSX.Element | null {
+  const line = wornLine(row.worn)
+  return line === undefined ? null : <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="gear-compare-worn-effect">{`${line} (counts in Best)`}</Typography>
+}
+
 /** The hover: the item against what is worn where it would go, in Best in slot's look. */
 export function GearCompare({ row, data }: { row: GearRow; data: GearCompareData }): JSX.Element {
   const choices = compareChoices(row, data)
@@ -205,6 +212,7 @@ export function GearCompare({ row, data }: { row: GearRow; data: GearCompareData
         ) : (
           choices.map((c) => <ChoiceTable key={c.places[0].cell} choice={c} />)
         )}
+        <WornEffectLine row={row} />
         <Typography variant="caption" sx={{ color: 'text.disabled' }} title={sliderTitle(data.state, choices)} data-testid="gear-compare-slider" data-simulated={full > 0 ? 'true' : undefined}>
           {sliderText(data.state)}
         </Typography>

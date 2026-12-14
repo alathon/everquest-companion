@@ -54,6 +54,7 @@ import {
   type GearDerivedOpts
 } from '../../../../shared/planner/gearScale'
 import { tierScore } from '../../../../shared/planner/tierWeights'
+import { statsWithWorn } from '../../../../shared/planner/wornEffect'
 import { WEAPON_PICKS, weaponPicksMatch, type WeaponPick } from '../../../../shared/planner/weaponType'
 import { isShieldLike } from '../../../../shared/planner/shield'
 import { deityFits } from '../../../../shared/planner/deity'
@@ -406,7 +407,8 @@ export function derivedOpts(filters: Pick<GearFilters, 'ignoreHaste' | 'classes'
  * by the worn-haste rule, and the Ignore haste chip drops it), else the old balanced score.
  */
 function bestValue(row: GearRow, opts: GearDerivedOpts): number | undefined {
-  if (opts.tier === undefined) return gearBisValue(row.stats, opts, row.skill)
+  // The worn effect's stats count like the item's own (owner, 2026-12-14; `wornEffect.ts`).
+  if (opts.tier === undefined) return gearBisValue(statsWithWorn(row), opts, row.skill)
   const ownedHaste = opts.ignoreHaste === true ? Number.POSITIVE_INFINITY : opts.ownedHaste
   const v = tierScore(row, { model: opts.tier.model, setup: opts.tier.setup, classes: opts.classes, ownedHaste })
   return v === 0 ? undefined : v

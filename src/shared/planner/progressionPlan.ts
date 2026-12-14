@@ -123,6 +123,7 @@ import type { ConBand } from '../conBands'
 import { isRecommendable, type GearRow } from './gear'
 import { unusableReasons } from './usability'
 import type { EquipSlot } from './types'
+import { statsWithWorn, wornSource, type WornSource } from './wornEffect'
 import { perObject } from '../gapMemo'
 import { layeredVerdict } from './era'
 import { eraViewOf, zoneHiddenHere, type EraAsk, type EraView } from '../eraView'
@@ -340,6 +341,33 @@ export interface PlanCorpora {
    * as none owned, full credit — exactly the answer the fold gave before the rule existed.
    */
   ownedHaste?: readonly OwnedHaste[]
+  /**
+   * THE WORN EFFECTS THE PLAYER ALREADY OWNS AND WHERE THEY SIT (owner, 2026-12-14: worn-effect stats
+   * count; one effect counts once, `wornEffect.ts` rule 3): one entry per owned row whose worn effect
+   * adds a stat. A candidate's worn effect counts nothing in a slot when an owned row outside that slot
+   * already gives it at the same rank or better (`wornHeldOutside`). Absent: none owned, full credit.
+   */
+  ownedWorn?: readonly OwnedWorn[]
+}
+
+/** One owned worn effect: its family and rank, and every slot its item could be worn in. */
+export interface OwnedWorn extends WornSource {
+  slots: readonly EquipSlot[]
+}
+
+/** The owned worn sources among these rows (each in every slot it fits, as `OwnedHaste` reads them). */
+export function ownedWornOf(rows: readonly Pick<GearRow, 'worn' | 'slots'>[]): OwnedWorn[] {
+  return rows.flatMap((row) => {
+    const source = wornSource(row.worn)
+    return source === undefined ? [] : [{ ...source, slots: row.slots }]
+  })
+}
+
+/** Does an owned row outside `slot` already give this row's worn effect, at its rank or better? Then it counts nothing there. */
+export function wornHeldOutside(sources: readonly OwnedWorn[] | undefined, row: Pick<GearRow, 'worn'>, slot: EquipSlot): boolean {
+  const mine = wornSource(row.worn)
+  if (mine === undefined) return false
+  return (sources ?? []).some((s) => s.family === mine.family && !s.slots.includes(slot) && (s.rank > mine.rank || (s.rank === mine.rank && s.size >= mine.size)))
 }
 
 /** One owned haste source: what it states, and every slot it could be worn in. */
@@ -830,15 +858,19 @@ export type PlanScope = Pick<PlanInputs, 'classes' | 'role' | 'eraOnly' | 'survi
  * `best` is what a target is RANKED by: the slot where the item is worth most is the slot you
  * would wear it in.
  */
-function scoresOf(row: GearRow, value: RoleValuer, ownedHaste: readonly OwnedHaste[] | undefined): { best: number; bySlot: number[] } {
+function scoresOf(row: GearRow, value: RoleValuer, owned: Pick<PlanCorpora, 'ownedHaste' | 'ownedWorn'>): { best: number; bySlot: number[] } {
   // The row's skill mods ride along, priced as an estimate (skillModWorth.ts, issue #27).
   const skillMods = row.skillMods
-  if ((row.stats.HASTE === undefined && row.stats.DMG === undefined) || row.slots.length === 0) {
-    const one = value(row.stats, { skillMods })
+  // Its worn effect's stats count like its own, unless an owned item elsewhere gives the same effect (`OwnedWorn`).
+  const stats = statsWithWorn(row)
+  const statsIn = (slot: EquipSlot): GearRow['stats'] => (wornHeldOutside(owned.ownedWorn, row, slot) ? row.stats : stats)
+  const wornVaries = row.worn !== undefined && (owned.ownedWorn ?? []).length > 0
+  if ((stats.HASTE === undefined && stats.DMG === undefined && !wornVaries) || row.slots.length === 0) {
+    const one = value(stats, { skillMods })
     return { best: one, bySlot: row.slots.map(() => one) }
   }
   // The skill says where the ratio swings (`roleWeights.slotRatio`, the BiS sheet's law).
-  const bySlot = row.slots.map((slot) => value(row.stats, { slot, ownedHaste: ownedHasteOutside(ownedHaste, slot), skillMods, skill: row.skill }))
+  const bySlot = row.slots.map((slot) => value(statsIn(slot), { slot, ownedHaste: ownedHasteOutside(owned.ownedHaste, slot), skillMods, skill: row.skill }))
   return { best: Math.max(...bySlot), bySlot }
 }
 
@@ -888,7 +920,7 @@ export function candidatePool(scope: PlanScope, corpora: PlanCorpora): PlanCandi
     // actionable pointer when the page states both.
     const witnesses = (dropped.length > 0 ? dropped : questWitnesses(corpora, row.key)).filter((w) => !zoneHiddenHere(w.zone, era))
     if (witnesses.length === 0) continue
-    const { best, bySlot } = scoresOf(row, value, corpora.ownedHaste)
+    const { best, bySlot } = scoresOf(row, value, corpora)
     const slot = upgradeSlot(row, { bySlot, bars: corpora.ownedBestBySlot, policy })
     out.push({
       row,

@@ -27,7 +27,7 @@ import { isObtainable, isTemporary, type GearRow } from './gear'
 import { arrowRank, isArrow, isBow } from './bisArrows'
 import { aimReadings, aimTerms, aimsInForce, type AimReading, type AimRest, type AimTargets } from './aimStats'
 import { aimLoadout, mostOfEach, type AimAnswer, type AimProblem } from './bisAims'
-import { countedBeside, restOfEach, type CapRules, type FoldedCap, type LoadoutRest } from './bisCaps'
+import { countedBeside, othersHaste, restOfEach, wornPart, wornRepeatCells, type CapRules, type FoldedCap, type LoadoutRest } from './bisCaps'
 import { chooseLoadout, searchOrder, type Scored } from './bisLoadout'
 import { itemLikeness } from './itemLikeness'
 import type { SkillMod } from './skillMod'
@@ -38,6 +38,7 @@ import { unusableReasons } from './usability'
 import { CHIP_KEYS, RATIO_CHIPS, activeChips, isRatioChip, tierWeight, type AimStat, type TierChip, type TierSetup } from './tierChips'
 import { cellRatio, chipUnit, round3, tierTerms, type Conversions, type TierModel, type TierTerm } from './tierWeights'
 import { PLAN_SLOTS, equipSlotOf, isAnyCell, type PlanSlotId } from './types'
+import { statsWithWorn, withoutWorn } from './wornEffect'
 
 export interface BisOptions {
   rows: readonly GearRow[]
@@ -93,6 +94,8 @@ export interface BisPick {
   damageFirst?: number
   /** the skill mods `score` counts, as an estimate (the Skill mods chip, `bisSkillMods.ts`); absent when none count */
   skillMods?: readonly SkillMod[]
+  /** its worn effect counts nothing here: another pick gives the same effect (`wornEffect.ts` rule 3) */
+  wornElsewhere?: true
 }
 
 export interface BisCell {
@@ -202,7 +205,7 @@ export type CellBeside = Pick<BisCell, 'otherHaste' | 'rest' | 'aim'>
 /** A term as it counts beside the rest of the loadout: past a cap, at the cap's `over` rate. */
 function besideRest(term: TierTerm, row: GearRow, rest: LoadoutRest | undefined): TierTerm {
   if (rest === undefined || term.value === 0) return term
-  const counted = countedBeside(term, row.stats, rest)
+  const counted = countedBeside(term, statsWithWorn(row), rest)
   return Math.abs(counted - term.value) < 1e-6 ? term : { ...term, counted, points: (term.points * counted) / term.value }
 }
 
@@ -210,7 +213,7 @@ function besideRest(term: TierTerm, row: GearRow, rest: LoadoutRest | undefined)
 function aimScore(row: GearRow, aim: AimRest, otherHaste: number, opts: Pick<BisOptions, 'setup' | 'model' | 'hasteRoom'>): CellScore {
   const cap = itemHasteCap(opts)
   const terms = aimTerms(row, aim, opts.model, cap)
-  return { score: round3(terms.reduce((sum, t) => sum + t.points, 0)), hasteCounted: hasteCounted(row.stats.HASTE ?? 0, otherHaste, cap), terms }
+  return { score: round3(terms.reduce((sum, t) => sum + t.points, 0)), hasteCounted: hasteCounted(statsWithWorn(row).HASTE ?? 0, otherHaste, cap), terms }
 }
 
 /** What each card, each runner-up and the worn compare read, so the three can never disagree. `beside`: the cell itself. */
@@ -219,7 +222,7 @@ export function cellScore(row: GearRow, cell: PlanSlotId, beside: CellBeside, op
   if (cell === 'AMMO') return { score: 0, hasteCounted: 0, terms: [] } // no worn stats count in Ammo (owner, 2026-12-13)
   if (beside.aim !== undefined) return aimScore(row, beside.aim, otherHaste, opts)
   const terms = tierTerms(row, { model: opts.model, setup: opts.setup, slot: cell, classes: opts.classes, skipHaste: true }).map((t) => besideRest(t, row, rest))
-  const counted = hasteCounted(row.stats.HASTE ?? 0, otherHaste, itemHasteCap(opts))
+  const counted = hasteCounted(statsWithWorn(row).HASTE ?? 0, otherHaste, itemHasteCap(opts))
   const rate = hastePerPercent(opts)
   if (counted !== 0 && rate !== 0) terms.push({ chip: 'HASTE', value: counted, points: counted * rate })
   terms.sort((a, b) => b.points - a.points)
@@ -268,9 +271,9 @@ function scoreCell(cell: PlanSlotId, rows: readonly GearRow[], opts: BisOptions)
     if (cell === 'AMMO' && !isArrow(row)) continue
     const terms = tierTerms(row, ctx)
     const stats = round3(terms.reduce((sum, t) => sum + t.points, 0))
-    const haste = cell === 'AMMO' ? 0 : underCap(row.stats.HASTE ?? 0, cap)
+    const haste = cell === 'AMMO' ? 0 : underCap(statsWithWorn(row).HASTE ?? 0, cap)
     const prio = damageFirst(row, cell, opts)
-    out.push({ key: row.key, row, terms, base: stats + prio * DAMAGE_FIRST, prio, haste, copies: copiesOf(row, opts.owned ?? (isObtainable(row) ? undefined : opts.held)), twoHand: gearHandedness(row.skill) === '2h', bow: isBow(row), attrs: cell === 'AMMO' ? {} : row.stats, display: round3(stats + Math.max(0, haste) * rate) })
+    out.push({ key: row.key, row, terms, base: stats + prio * DAMAGE_FIRST, prio, haste, copies: copiesOf(row, opts.owned ?? (isObtainable(row) ? undefined : opts.held)), twoHand: gearHandedness(row.skill) === '2h', bow: isBow(row), attrs: cell === 'AMMO' ? {} : statsWithWorn(row), display: round3(stats + Math.max(0, haste) * rate), ...(cell === 'AMMO' ? {} : wornPart(row, ctx)) })
   }
   return out.sort((a, b) => b.prio - a.prio || b.display - a.display || a.row.name.localeCompare(b.row.name))
 }
@@ -401,6 +404,7 @@ interface CellReading {
   aim?: AimRest
   /** the cell's list at the past-the-cap prices, when a cap binds; the best for the targets, when the sheet aims */
   surplus?: readonly Scored[]
+  /** the pick's worn effect is another pick's too: scored without it */ wornRepeat?: boolean
 }
 
 /** The skill mods a score counts (its Skill mods term), for the card's estimate note. */
@@ -410,7 +414,7 @@ function modsOf(terms: readonly TierTerm[]): Pick<BisPick, 'skillMods'> {
 }
 
 /** One cell read back; `ordered` keeps the list's own order for the runners-up (the arrows, by damage). */
-function readCell(cell: PlanSlotId, list: readonly Scored[], index: number, { otherHaste, opts, ordered, taken, rest, aim, surplus }: CellReading): BisCell {
+function readCell(cell: PlanSlotId, list: readonly Scored[], index: number, { otherHaste, opts, ordered, taken, rest, aim, surplus, wornRepeat }: CellReading): BisCell {
   const picked = index >= 0 ? list[index] : undefined
   const free = (from: readonly Scored[]): Scored[] => from.filter((s) => s !== picked && !(taken?.has(s.key) ?? false)).slice(0, RUNNER_POOL)
   // Past a cap, the best by full price are not the best here: the best at the past-the-cap prices compete too.
@@ -423,9 +427,9 @@ function readCell(cell: PlanSlotId, list: readonly Scored[], index: number, { ot
   const runnersUp = scored.slice(0, RUNNERS_UP)
   const base = { cell, runnersUp, otherHaste, ...(rest === undefined ? {} : { rest }), ...(aim === undefined ? {} : { aim }) }
   if (picked === undefined) return base
-  const c = cellScore(picked.row, cell, base, opts)
+  const c = cellScore(wornRepeat === true ? withoutWorn(picked.row) : picked.row, cell, base, opts)
   const reasons = c.terms.filter((t) => t.points > 0).slice(0, REASONS)
-  const pick = { row: picked.row, score: c.score, hasteCounted: c.hasteCounted, reasons, ...(picked.prio > 0 ? { damageFirst: picked.prio } : {}), ...modsOf(c.terms) }
+  const pick = { row: picked.row, score: c.score, hasteCounted: c.hasteCounted, reasons, ...(picked.prio > 0 ? { damageFirst: picked.prio } : {}), ...modsOf(c.terms), ...(wornRepeat === true ? { wornElsewhere: true as const } : {}) }
   return { ...base, pick }
 }
 
@@ -445,15 +449,10 @@ function takenElsewhere(order: readonly PlanSlotId[], picks: readonly (Scored | 
   })
 }
 
-/** Per cell, the best positive haste among the picks in every OTHER cell. */
-function othersHaste(picks: readonly (Scored | undefined)[]): number[] {
-  return picks.map((_, i) => picks.reduce((best, p, j) => (j === i || p === undefined ? best : Math.max(best, p.haste)), 0))
-}
-
-/** What one picked item gives, added into the loadout's totals. */
-function addTotals(totals: Partial<Record<TierChip, number>>, row: GearRow, opts: BisOptions, cell?: PlanSlotId): void {
+/** What one picked item gives, added into the loadout's totals (a worn effect another pick gives, nothing). */
+function addTotals(totals: Partial<Record<TierChip, number>>, pick: BisPick, opts: BisOptions, cell?: PlanSlotId): void {
   if (cell === 'AMMO') return // an item in Ammo gives no stats (owner, 2026-12-13)
-  const values = opts.model.valuesOf(row)
+  const values = opts.model.valuesOf(pick.wornElsewhere === true ? withoutWorn(pick.row) : pick.row)
   for (const chip of activeChips(opts.setup.split)) {
     const v = values[chip]
     if (v === undefined || isRatioChip(chip)) continue
@@ -567,7 +566,8 @@ export interface Chosen {
 function choose(opts: BisOptions, c: Candidates): Chosen {
   const board = capRules(opts)
   const rules = board === undefined ? undefined : withFloor(board, c.hasteFloor)
-  const tier = chooseLoadout(c.order, c.lists, c.arrows.at(0), { rules, perPercent: hastePerPercent(opts), floor: c.hasteFloor })
+  // No cap on the board: the pass still runs when two picks give one worn effect (`bisCaps.capsBind`).
+  const tier = chooseLoadout(c.order, c.lists, c.arrows.at(0), { rules: rules ?? withFloor(uncapped(opts), c.hasteFloor), perPercent: hastePerPercent(opts), floor: c.hasteFloor })
   const problem = aimProblem(opts, c, rules)
   if (problem !== undefined) {
     const aimed = aimLoadout(problem, tier.choice)
@@ -582,12 +582,12 @@ function choose(opts: BisOptions, c: Candidates): Chosen {
 function markKeptForHaste(byCell: Map<PlanSlotId, BisCell>, floor: number, opts: BisOptions): void {
   if (floor <= 0) return
   const cap = itemHasteCap(opts)
-  const holders = [...byCell.values()].filter((c) => c.pick !== undefined && underCap(c.pick.row.stats.HASTE ?? 0, cap) >= floor)
+  const holders = [...byCell.values()].filter((c) => c.pick !== undefined && underCap(statsWithWorn(c.pick.row).HASTE ?? 0, cap) >= floor)
   const [cell] = holders
   if (holders.length !== 1 || cell.pick === undefined) return
   const fromHaste = cellScore(cell.pick.row, cell.cell, cell, opts).terms.reduce((sum, t) => sum + (t.chip === 'HASTE' ? t.points : 0), 0)
   const rival = cell.runnersUp.find((r) => (r.damageFirst ?? 0) === (cell.pick?.damageFirst ?? 0))
-  if (rival !== undefined && rival.score > cell.pick.score - fromHaste + 1e-6) cell.keptForHaste = underCap(cell.pick.row.stats.HASTE ?? 0, cap)
+  if (rival !== undefined && rival.score > cell.pick.score - fromHaste + 1e-6) cell.keptForHaste = underCap(statsWithWorn(cell.pick.row).HASTE ?? 0, cap)
 }
 
 /** The index a cell reads its pick at: Ammo holds an arrow only for a bow (anything else there scores nothing); with a bow, into the arrows. */
@@ -722,9 +722,9 @@ function readCells({ opts, candidates, chosen }: BisPlan, moved: Rearranged | un
     const index = pickIndex(choice[i], { ammoWithoutBow: i === ammo && !bowUp, arrows: onArrows ? arrows : undefined, list: lists[i] })
     // What the other cells give towards the targets moves with the item: the rest of the cell it was chosen for.
     const aim = aimed?.rests[moved === undefined ? i : moved.from[i]]
-    const read = readCell(cell, onArrows ? arrows : lists[i], index, { otherHaste: other[i], opts, ordered: onArrows, taken: taken[i], rest: rests?.[i], aim, surplus: surplus?.[i] })
+    const read = readCell(cell, onArrows ? arrows : lists[i], index, { otherHaste: other[i], opts, ordered: onArrows, taken: taken[i], rest: rests?.[i], aim, surplus: surplus?.[i], wornRepeat: wornRepeatCells(planned).has(i) })
     if (onArrows && read.pick !== undefined) read.arrowForBow = true
-    if (read.pick !== undefined) addTotals(totals, read.pick.row, opts, cell)
+    if (read.pick !== undefined) addTotals(totals, read.pick, opts, cell)
     byCell.set(cell, read)
   })
   return { byCell, totals }

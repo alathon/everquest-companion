@@ -36,6 +36,8 @@ import {
   type SheetItemView,
   type WornItemBlock
 } from '../../shared/characterSheet'
+import { committedSpellLines } from '../planner/spellLines'
+import { sheetWornEffect } from '../planner/wornSheet'
 import { withPenaltyRule } from '../../shared/itemUpgrade'
 import { withUpgradeRule } from '../../shared/itemNotUpgradeable'
 import { penaltiesGrowFor } from '../itemLaunchClass'
@@ -73,8 +75,19 @@ function wornOf(cell: SheetCellView): WornItemBlock {
   // The item's penalty rule rides on the block (itemUpgrade.ts PENALTIES: new since the launch): `sumGear` scales by it.
   // An exaltation in its +11 Amplification slot (the dump's `-Slot11` row) makes it read amplified (itemUpgrade.ts "+11").
   const amplified = typeof cell.item.amplification === 'string'
-  return { tier: cell.item.tier, amplified, ammo: cell.id === 'ammo', block: entry?.stats && withUpgradeRule(withPenaltyRule(entry.stats, penaltiesGrowFor(cell.item.baseName, entry.page, entry.stats)), cell.item.baseName) }
+  // Its worn effect (owner, 2026-12-14): the Worn socket's exaltation, none for an emptied socket, else its own.
+  const socket = cell.item.sockets.find((s) => s.type === 'Worn')
+  const wornEffect = entry?.stats === undefined ? undefined : sheetWornEffect(entry.stats, socket, (name) => itemIndex().get(itemKey(name))?.stats, committedSpellLines)
+  return {
+    tier: cell.item.tier,
+    amplified,
+    ammo: cell.id === 'ammo',
+    item: cell.item.name,
+    block: entry?.stats && withUpgradeRule(withPenaltyRule(entry.stats, penaltiesGrowFor(cell.item.baseName, entry.page, entry.stats)), cell.item.baseName),
+    ...(wornEffect === undefined ? {} : { wornEffect })
+  }
 }
+
 
 export function registerCharacterSheetIpc(): void {
   ipcMain.handle(IPC.characterSheet, (): CharacterSheet | null => {

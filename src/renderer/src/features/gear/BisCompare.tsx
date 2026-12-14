@@ -28,6 +28,7 @@ import { budgetText, capsLine, compareHints, compareRows, hasteNote, mainHandTex
 import { wornName, type WornCell } from './gearCompare'
 import { pastTargetText } from './bisAimText'
 import { CompareLine, CompareTable, SourceLine } from './BisParts'
+import { statsWithWorn, wornLine } from '@shared/planner/wornEffect'
 
 export type { WornCell } from './gearCompare'
 
@@ -117,9 +118,19 @@ function compareNotes({ cell, wornRow, model }: Pick<BisCompareProps, 'cell' | '
     untrainedNote(cell, model),
     pick === undefined ? undefined : past(pick.row.name, picked?.terms ?? []),
     wornRow === undefined ? undefined : past(wornRow.name, wornScore?.terms ?? []),
-    pick === undefined ? undefined : hasteNote(pick.row.stats.HASTE, pick.hasteCounted, cell.otherHaste),
-    wornRow === undefined || wornScore === undefined ? undefined : hasteNote(wornRow.stats.HASTE, wornScore.hasteCounted, cell.otherHaste)
+    pick === undefined ? undefined : hasteNote(statsWithWorn(pick.row).HASTE, pick.hasteCounted, cell.otherHaste),
+    wornRow === undefined || wornScore === undefined ? undefined : hasteNote(statsWithWorn(wornRow).HASTE, wornScore.hasteCounted, cell.otherHaste),
+    pick === undefined ? undefined : wornEffectNote(pick.row, pick.wornElsewhere === true),
+    wornRow === undefined ? undefined : wornEffectNote(wornRow, false)
   ].filter((n): n is string => n !== undefined)
+}
+
+/** An item's worn effect under the table: its stats are in the rows above, or count once when another pick gives the same effect. */
+function wornEffectNote(row: GearRow, elsewhere: boolean): string | undefined {
+  const line = wornLine(row.worn)
+  if (line === undefined) return undefined
+  if (row.worn?.stats === undefined) return `${row.name}: ${line}`
+  return `${row.name}: ${line}${elsewhere ? ' (another pick gives the same effect, so it counts once, there)' : ' (in the rows above)'}`
 }
 
 /** The untrained-weapon warning for the hovered item where it swings (never an Any cell; `meleeModel.weaponSkillGap`). */

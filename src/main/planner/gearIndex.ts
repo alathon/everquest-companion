@@ -81,6 +81,8 @@ import { parseSkillMods } from '../../shared/planner/skillMod'
 import { itemSupply, type SupplyContext } from '../../shared/planner/itemSupply'
 import { committedSupplyContext } from './gearSupply'
 import { gearSourceOf } from '../../shared/planner/gearSource'
+import { gearWornOf, type GearWorn } from '../../shared/planner/wornEffect'
+import { committedSpellLines, type SpellLinesOf } from './spellLines'
 
 /** Tier 1 — any upgraded state answers the SV VOID question identically (phase 0: it reads `full > 0`). */
 const ANY_UPGRADED: ItemUpgradeState = { full: 1, fraction: 0 }
@@ -269,6 +271,8 @@ function newAcc(derived: ReadonlyMap<string, EraDerivation>): Acc {
       eraDerivedRows: 0,
       dropRows: 0,
       shieldRows: 0,
+      wornStatRows: 0,
+      wornUnknownRows: 0,
       statValues: 0,
       percentValues: 0,
       rangeTexts: 0
@@ -310,6 +314,17 @@ function gearEffect(effect: ItemEffect, spells: SpellFactsIndex, acc: Acc): Gear
     ...(rank === null ? {} : { family: rank.family, familyTier: rank.tier }),
     ...(benefit === null ? {} : { benefit })
   }
+}
+
+/**
+ * The row's worn effect (`GearRow.worn`), read off its spell's lines against the BASE stats (the block
+ * showing the effect's own number is told apart there: `wornEffect.ts` rule 1). A ramp at the line's
+ * stated level, else its low end. Absent when the item states no worn effect.
+ */
+function wornField(block: ItemStatBlock, own: GearStats, linesOf: SpellLinesOf): { worn?: GearWorn } {
+  const effect = block.effects.find((e) => e.kind === 'worn')
+  if (effect === undefined) return {}
+  return { worn: gearWornOf(effect.name, linesOf(effect.name), own, effect.reqLevel ?? 1) }
 }
 
 /** Race tokens, upper-cased and de-punctuated; nothing else is claimed (see `GearRow.races`). */
@@ -368,6 +383,8 @@ function countRow(acc: Acc, row: GearRow): void {
   if (row.eraDerived !== undefined) acc.stats.eraDerivedRows++
   if (row.dropMobs !== undefined) acc.stats.dropRows++
   if (row.shield === true) acc.stats.shieldRows++
+  if (row.worn !== undefined && row.worn.stats === undefined) acc.stats.wornUnknownRows++
+  if (row.worn?.stats !== undefined && Object.keys(row.worn.stats).length > 0) acc.stats.wornStatRows++
 }
 
 /**
@@ -404,6 +421,8 @@ interface BuildDeps {
   spells: SpellFactsIndex
   sources: SourceIndex
   supply: SupplyContext
+  /** a spell's effect lines by name, undefined when the spell list lacks it (the worn effect's reading) */
+  spellLines: SpellLinesOf
 }
 
 /** One page → its row, or null when the corpus places the item in no slot at all. */
@@ -447,6 +466,7 @@ function pageRow(entry: ItemDbEntry, deps: BuildDeps, acc: Acc): GearRow | null 
     playerCrafted: k.playerCrafted === true,
     stats: read.stats,
     effects: block.effects.map((e) => gearEffect(e, spells, acc)),
+    ...wornField(block, read.stats, deps.spellLines),
     ...optionalFields(k, read, synthesizesVoidSave(block, ANY_UPGRADED), eraEvidenceOf(entry.page, k.eraTag, acc.derived)),
     // Never leveled up (shared/itemNotUpgradeable.ts: the owner's ruling, 2026-12-13).
     ...(isNotUpgradeable(k.name) || isNotUpgradeable(entry.page) ? { notUpgradeable: true as const } : {})
@@ -516,7 +536,7 @@ export function* gearIndexSteps(
   sources: SourceIndex = committedSources()
 ): Steps<GearIndexPayload> {
   const derivations = yield* eraDerivationSteps(file)
-  return yield* gearRowSteps(file, derivations, { research, spells, sources, supply: committedSupplyContext(sources, file) })
+  return yield* gearRowSteps(file, derivations, { research, spells, sources, supply: committedSupplyContext(sources, file), spellLines: committedSpellLines })
 }
 
 /**
@@ -528,7 +548,7 @@ export function* gearIndexStepsOn(
   derivations: ReadonlyMap<string, EraDerivation>
 ): Steps<GearIndexPayload> {
   const sources = committedSources()
-  const deps: BuildDeps = { research: ITEMS_RESEARCH, spells: committedSpellFacts(), sources, supply: committedSupplyContext(sources, file) }
+  const deps: BuildDeps = { research: ITEMS_RESEARCH, spells: committedSpellFacts(), sources, supply: committedSupplyContext(sources, file), spellLines: committedSpellLines }
   return yield* gearRowSteps(file, derivations, deps)
 }
 

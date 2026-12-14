@@ -21,6 +21,7 @@ import type { OutsideStats } from './statOutside'
 import { WORN_CAPS, isAttribute } from './statCaps'
 import { SPLIT_RESISTS, activeChips, chipLabel, isRatioChip, tierWeight, type AimStat, type FoldedStat, type TierChip, type TierSetup } from './tierChips'
 import type { TierModel, TierTerm } from './tierWeights'
+import { statsWithWorn } from './wornEffect'
 
 export type AimTargets = Readonly<Partial<Record<AimStat, number>>>
 
@@ -42,14 +43,16 @@ export const laneChip = (stat: AimStat): TierChip => (isFolded(stat) ? FOLDED_IN
 export const aimLabel = (stat: AimStat): string => (isFolded(stat) ? stat : chipLabel(stat).replace(/ \(.*\)$/, ''))
 
 /** What an item (or the counted buffs, as one) states of a stat; resists with their "all resists" part. */
-export function aimValue(item: Pick<GearRow, 'stats'>, stat: AimStat, model: Pick<TierModel, 'valuesOf'>): number {
-  if (stat === 'HP') return item.stats.HP ?? 0
-  if (stat === 'MANA') return item.stats.MP ?? 0
-  return (isFolded(stat) ? item.stats[stat] : model.valuesOf(item)[stat]) ?? 0
+export function aimValue(item: Pick<GearRow, 'stats'> & Partial<Pick<GearRow, 'worn'>>, stat: AimStat, model: Pick<TierModel, 'valuesOf'>): number {
+  // The worn effect's stats count like the item's own (owner, 2026-12-14; `wornEffect.ts`).
+  const stats = statsWithWorn(item)
+  if (stat === 'HP') return stats.HP ?? 0
+  if (stat === 'MANA') return stats.MP ?? 0
+  return (isFolded(stat) ? stats[stat] : model.valuesOf(item)[stat]) ?? 0
 }
 
 /** A loadout's gear total of a stat: haste the best single one, down to the item haste cap. */
-export function aimGear(rows: readonly Pick<GearRow, 'stats'>[], stat: AimStat, model: Pick<TierModel, 'valuesOf'>, hasteCap = Infinity): number {
+export function aimGear(rows: readonly (Pick<GearRow, 'stats'> & Partial<Pick<GearRow, 'worn'>>)[], stat: AimStat, model: Pick<TierModel, 'valuesOf'>, hasteCap = Infinity): number {
   return rows.reduce((sum, r) => addGear(stat, sum, stat === 'HASTE' ? Math.min(aimValue(r, stat, model), hasteCap) : aimValue(r, stat, model)), 0)
 }
 
