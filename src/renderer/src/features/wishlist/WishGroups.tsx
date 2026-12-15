@@ -41,6 +41,7 @@ import type { ZoneShort } from '@shared/maps'
 import type { ClassAbbr } from '@shared/classCombo'
 import { WantedFor } from './WishReason'
 import { EraFilterChip } from '../../components/EraFilterChip'
+import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 
 const KIND_HINT: Record<FarmGroup['kind'], string> = {
   zone: 'Wishes whose best-known camp is in this zone.',
@@ -397,15 +398,7 @@ export function WishEraBar({
       <EraFilterChip tab="wishlist" later={!eraOnly} onLater={(later) => setEraOnly(!later)} />
       {/* A filter that can hide a row the user JUST added must say so out loud — the JOS-67 lesson,
           and the reason the add control does not apply this filter at all (wishSearch.ts). */}
-      {hidden > 0 && (
-        <Typography
-          variant="caption"
-          data-testid="wishlist-era-hidden"
-          sx={{ color: 'text.secondary', flexShrink: 0 }}
-        >
-          {hidden} hidden by era
-        </Typography>
-      )}
+      <HiddenByFiltersNote count={hidden} title="Wishes the Era chip leaves out. Tick their expansion there to list them." testId="wishlist-era-hidden" />
       <Box sx={{ flexGrow: 1 }} />
       <Typography variant="caption" sx={{ color: 'text.secondary', flexShrink: 0 }}>
         {outstanding} still to find

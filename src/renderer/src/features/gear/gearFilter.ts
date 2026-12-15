@@ -530,6 +530,22 @@ export function filterGearRows<T extends GearRow>(
   return rows.filter((r) => matchesGear(r, filters, deps))
 }
 
+/**
+ * HOW MANY OF YOUR OWN ITEMS THE ERA MENU ALONE KEEPS OFF THE LIST (owner, 2026-12-14: "just say N items hidden
+ * by filters or something"). Since the same day an unticked release hides a held or looted copy too, so a
+ * player's own item can leave the table without a word. Counted: rows you own or looted that the Era menu
+ * leaves out and every other filter would list. 0 while the menu leaves nothing out or ownership is unknown.
+ * Only your own rows are matched against the other filters, so the cost is one ownership pass over the index.
+ */
+export function ownedHiddenByEra(rows: readonly GearRow[], filters: GearFilters, deps: GearFilterDeps): number {
+  const { leftOut, ownedOrLooted } = deps
+  if (leftOut === undefined || ownedOrLooted === undefined) return 0
+  const noMenu: GearFilterDeps = { ...deps, leftOut: undefined }
+  let n = 0
+  for (const r of rows) if (ownedOrLooted(r) && leftOut(r) && matchesGear(r, filters, noMenu)) n++
+  return n
+}
+
 /** The rows the typo-forgiving search found, and the text it searched for instead. */
 export interface GearSearchFix<T extends GearRow> {
   /** the text as typed, trimmed */

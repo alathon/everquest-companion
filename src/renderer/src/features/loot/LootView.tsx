@@ -441,7 +441,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
     zoneRestricted: zone !== '',
     sort
   })
-  const { events, grouped, groupRows, invOnlySource, invOnlyRows, invByKey } = rows
+  const { events, grouped, groupRows, invOnlySource, invOnlyRows, invByKey, eraHidden } = rows
 
   const onReload = async (): Promise<void> => setToast(await reloadInventory())
 
@@ -481,6 +481,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
         setZone={setZone}
         history={history}
         invOnlyCount={invOnlySource.length}
+        eraHidden={eraHidden}
         showInventoryOnly={showInventoryOnly}
         onToggleInventoryOnly={() => setShowInventoryOnly((v) => !v)}
         countSource={countSource}

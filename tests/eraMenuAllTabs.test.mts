@@ -10,7 +10,7 @@ import itemsJson from '../src/main/data/items.json'
 import type { ItemDbFile } from '../src/main/itemsDb'
 import { buildGearIndex } from '../src/main/planner/gearIndex'
 import { eraHides, eraUnconfirmed, leftOutHere } from '../src/renderer/src/features/planner/plannerData'
-import { DEFAULT_GEAR_FILTERS, matchesGear } from '../src/renderer/src/features/gear/gearFilter'
+import { DEFAULT_GEAR_FILTERS, matchesGear, ownedHiddenByEra } from '../src/renderer/src/features/gear/gearFilter'
 import { setExpansionPrefs } from '../src/shared/eraScope'
 import { UNKNOWN_ERA, eraView } from '../src/shared/eraView'
 import { setMet } from '../src/shared/metInLog'
@@ -51,6 +51,21 @@ test('Gear: a looted row of an unticked release is not listed; ticked it is', ()
   const out = (view: typeof NO_KUNARK): boolean => matchesGear(STAFF, filters, { leftOut: (r) => leftOutHere(r, view) })
   assert.equal(out(NO_KUNARK), false)
   assert.equal(out(KUNARK_TICKED), true)
+})
+
+test('Gear says how many of your own items the Era menu hides (owner 2026-12-14: "just say N items hidden by filters")', () => {
+  looted()
+  const other = gear.find((g) => g !== STAFF && !leftOutHere(g, NO_KUNARK))!
+  assert.ok(other, 'a row the menu lists, to stand beside the staff')
+  const filters = { ...DEFAULT_GEAR_FILTERS, eraOnly: false }
+  const mine = new Set([STAFF.key, other.key])
+  const hidden = (view: typeof NO_KUNARK, over: Partial<typeof filters> = {}, owned: (r: GearRow) => boolean = (r) => mine.has(r.key)): number =>
+    ownedHiddenByEra([STAFF, other], { ...filters, ...over }, { leftOut: (r) => leftOutHere(r, view), ownedOrLooted: owned })
+  assert.equal(hidden(NO_KUNARK), 1, 'the looted staff, out with Kunark unticked, is counted; the classic row is listed')
+  assert.equal(hidden(KUNARK_TICKED), 0, 'nothing is hidden with Kunark ticked')
+  assert.equal(hidden(NO_KUNARK, { text: 'zzz no such item' }), 0, 'a row the search would not list either is not counted')
+  assert.equal(hidden(NO_KUNARK, {}, () => false), 0, 'an item that is not yours is not counted')
+  assert.equal(ownedHiddenByEra([STAFF, other], filters, { leftOut: (r) => leftOutHere(r, NO_KUNARK) }), 0, 'no ownership read yet: nothing counted')
 })
 
 test('Recommended: a looted item of an unticked release is no target', () => {

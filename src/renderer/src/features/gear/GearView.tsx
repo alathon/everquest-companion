@@ -128,6 +128,7 @@ import { ITEM_UPGRADE_BASE, isAmplified, type ItemUpgradeState } from '@shared/i
 import type { MobTarget } from '../mobs/mobTarget'
 import type { ZoneShort } from '@shared/maps'
 import OutputKindLine from '../../components/OutputKindLine'
+import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import { type Kept, kept } from '../../lib/kept'
 import { useWindowedRows } from '../../lib/useWindowedRows'
 import { useHistoryScroll } from '../../lib/useViewHistory'
@@ -168,6 +169,7 @@ import {
   derivedOpts,
   filterGearRows,
   gearSearchFix,
+  ownedHiddenByEra,
   queryOf,
   readsDerivedOpts,
   scaleAll,
@@ -218,6 +220,8 @@ interface TableState {
   hiddenByOwned: number
   /** …and for the class picks, which since JOS-302 REMOVE rows instead of chipping them */
   hiddenByClasses: number
+  /** your own (owned or looted) rows the Era menu alone keeps off the list, table empty or not (`ownedHiddenByEra`) */
+  yoursHidden: number
   /** the typed text and the corrected one the rows match, when the typed text matched nothing (`gearSearchFix`) */
   searchedInstead: { typed: string; text: string } | null
   /** how many rows the pipeline answered — `rows.length` once `settled`, the count line's number before */
@@ -312,6 +316,9 @@ function useTableRows(
       hiddenByClasses: filters.classes.length > 0 ? count({ classes: [] }) : 0
     }
   }, [sorted.length, scaled, filters, deps])
+  // YOUR OWN ITEMS ARE NEVER HIDDEN WITHOUT A WORD (owner, 2026-12-14: "just say N items hidden by filters or
+  // something"): an unticked release hides a held or looted copy too, so the count line says how many.
+  const yoursHidden = useMemo(() => ownedHiddenByEra(scaled, filters, deps), [scaled, filters, deps])
   // The screenful mounts after the shell has painted (`TableState.settled`): a transition, so React
   // slices the row render between tasks and the commit is the rows alone. Mount-only — after it,
   // a keystroke's rows pass straight through, deferred once already by the text.
@@ -320,7 +327,7 @@ function useTableRows(
     startTransition(() => setSettled(true))
   }, [])
   const searchedInstead = fix === null ? null : { typed: fix.typed, text: fix.text }
-  return { rows: settled ? sorted : NO_ROWS, columns, sort: inForce, count: sorted.length, settled, searchedInstead, ...hidden }
+  return { rows: settled ? sorted : NO_ROWS, columns, sort: inForce, count: sorted.length, settled, searchedInstead, yoursHidden, ...hidden }
 }
 
 /**
@@ -387,7 +394,7 @@ function CountLine({
   searchedInstead,
   scrollRef
 }: {
-  counts: { shown: number; total: number }
+  counts: { shown: number; total: number; yoursHidden: number }
   scrapedAt: string | null
   ownership: { readAt: number | null }
   prefs: GearPrefs
@@ -404,6 +411,14 @@ function CountLine({
       <Typography variant="caption" sx={{ color: 'text.secondary', whiteSpace: 'nowrap' }} data-testid="gear-count">
         {counts.shown.toLocaleString()} of {counts.total.toLocaleString()} items
       </Typography>
+      <HiddenByFiltersNote
+        count={counts.yoursHidden}
+        one="of your items"
+        many="of your items"
+        title="Items you own or looted that the Era chip above leaves out. Tick their expansion there to list them."
+        testId="gear-yours-hidden"
+        dot
+      />
       {searchedInstead !== null && (
         <Typography variant="caption" sx={{ color: 'warning.main' }} data-testid="gear-searched-instead">
           · No match for "{searchedInstead.typed}"; showing results for "{searchedInstead.text}" instead
@@ -655,7 +670,7 @@ export default function GearView({ onOpenLoot, onOpenMob, onOpenMapZone }: GearV
       />
 
       <CountLine
-        counts={{ shown: table.count, total: rows.length }}
+        counts={{ shown: table.count, total: rows.length, yoursHidden: table.yoursHidden }}
         scrapedAt={scrapedAt}
         ownership={ownership}
         prefs={prefs}
