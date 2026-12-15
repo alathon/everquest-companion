@@ -174,14 +174,14 @@ class Builder {
       this.confirm(c)
       return
     }
-    if (c.add !== undefined) {
-      if (correctionTarget(this.table, c) !== undefined) return
+    const target = correctionTarget(this.table, c)
+    // An added row the page now has is corrected like any page row (its description, aaOfficial.ts).
+    if (c.add !== undefined && target === undefined) {
       const acc = this.newAcc(c.add, c.add.section)
       if (c.gapsOnly === true) acc.placeholder = true
       note(acc, issueOf(acc, 'row', 'no row', should(acc.fixed, 'row')), sourceEvidence(c))
       return
     }
-    const target = correctionTarget(this.table, c)
     if (target !== undefined && !correctionAgrees(target, c)) this.fix(target, c)
   }
 

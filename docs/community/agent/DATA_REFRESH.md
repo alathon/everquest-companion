@@ -453,12 +453,17 @@ New wiki content turns the census tests red. Each failing test names its tokens.
   reds (2026-12-14, 40 of 47).
 - The Alternate Advancement page's Kunark rewrite (rev 205653, 2026-12-14: raised tops, cost cells with a
   `<small>Ranks 1–5</small>` note, `''Ranks 1–4''` labels, placeholder rows with no cost, Unbounded ->
-  Unbound Strikethrough, Planar Power and Radiant Cure added) was held at rev 202078 on that delta's
-  branch: regenerating `aaTable.generated.ts` from it turns 25 tests red, mostly the 2026-12-08
-  game-window corrections in `aaOfficial.ts` the wiki now states (KUNARK_RAISES, the added rows, the
-  rename, Innate Camouflage's timer), the text lists that stop at `Ranks 1–4`, and `AA_SPELL_CAST_TOPS`
-  with its engine copy. Adopting it is its own branch; the next delta re-reads the page. `rankCost`
-  (generalAas.ts) already reads the cost note.
+  Unbound Strikethrough, Planar Power and Radiant Cure added) is adopted (branch `aa-kunark-1215`; the
+  hold at rev 202078 is lifted). Taken as the delta wrote it: the classes cache and `classes.json` from
+  the delta's commit, then `gen-aa-table.mts` and `gen-tradeskill-aas.mts`. What a page of this shape
+  needs, all in place: `rankCost` reads the cost note, `rankText` (generalAas.ts) takes off a leading
+  `Ranks 1 - N` / `Rank 1` label and pads the text's lists to the row's count with `?`
+  (`shared/aaRankLists.ts`, the same padding `aaOfficial.ts` gives a raised row); a placeholder row
+  with no cost (Energetic Attunement, Entrap, Innate Enlightenment) is skipped, and a game row in
+  `KUNARK_ROWS` stands in for it. A raise or correction the page now states retires from `aaOfficial.ts`;
+  one it states only in part keeps the rest (BRANCH_NOTES, Alt. Advancement, "THE WIKI CAUGHT UP").
+  `AA_SPELL_CAST_TOPS` follows a shared name's rank count, in the app and the engine's
+  `combo/evidence.rs` (Divine Aura 4 since this page).
 
 - `itemsResearch.json`'s instrument table is pinned both ways against the corpus: a page that stops
   stating an instrument loses its entry in the data's work branch (2026-10-21: Unfinished Lute

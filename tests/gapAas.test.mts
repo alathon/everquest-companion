@@ -34,7 +34,7 @@ test('with no log, each correction the page lacks is a row; one row per AA, name
   assert.deepEqual(fieldsOf(ROWS.get('Strike As One')), ['row'])
   assert.equal(ROWS.get('Strike As One')?.aaFix?.issues[0].evidence.length, 2, "the game's list, then Daybreak's 08-25 notes")
   assert.deepEqual(fieldsOf(ROWS.get('Rampage')), ['ranks', 'text', 'cost', 'text'], 'one ranks issue (2, then 4 since Kunark), its cost, and two sets of rank sentences')
-  assert.deepEqual(fieldsOf(ROWS.get('Unbound Strikethrough')), ['name'])
+  assert.equal(ROWS.get('Unbound Strikethrough'), undefined, 'the page names it as the notes do since rev 205653')
   assert.deepEqual(fieldsOf(ROWS.get('Quick Buff')), ['text', 'text', 'text', 'text'])
   assert.equal(ROWS.get('Pottery Mastery'), undefined, 'the game window shows 3/3, as the page says')
   // The page names its race rows as the game does since 2026-12-03: no rename row is left.
@@ -94,9 +94,11 @@ test("a row's dates and kinds are its sources'; a second source joins the same i
 })
 
 test("KUNARK (2026-12-08): each new row and each raised top is a row, with the game's evidence", () => {
-  for (const name of ['Energetic Attunement', 'Planar Power', 'Innate Enlightenment', 'Radiant Cure', 'Strikethrough', 'Rabid Bear', 'Virulent Paralysis', 'Living Shield', 'Technique of Master Wu', 'Distant Strike']) {
+  for (const name of ['Energetic Attunement', 'Innate Enlightenment', 'Strikethrough', 'Rabid Bear', 'Virulent Paralysis', 'Living Shield', 'Technique of Master Wu', 'Distant Strike']) {
     assert.deepEqual(fieldsOf(ROWS.get(name)), ['row'], name)
   }
+  // On the page since rev 205653 with no description of their own: the game's words are the row.
+  for (const name of ['Planar Power', 'Radiant Cure']) assert.deepEqual(fieldsOf(ROWS.get(name)), ['text'], name)
   const bp = ROWS.get('Burst of Power')?.aaFix?.issues[0]
   assert.deepEqual([bp?.field, bp?.says, bp?.should], ['ranks', '3 ranks', '12 ranks'])
   assert.deepEqual(bp?.evidence, ["the owner's AA window (screenshots), 2026-12-08"])
@@ -143,12 +145,12 @@ test('the log: a name the page spells otherwise (a near match), and a rank above
 })
 
 test('the log joins a correction of the same AA as more evidence, never a second row', () => {
-  const rows = aaGapRows([spend('Rampage'), spend('Rampage', 2, 4), spend('Unbound Strikethrough'), spend('Strike As One', undefined, 6)])
+  const rows = aaGapRows([spend('Rampage'), spend('Rampage', 2, 4), spend('Turn Summoned', undefined, 3), spend('Strike As One', undefined, 6)])
   const by = byName(rows)
   assert.equal(new Set(rows.map((r) => r.name)).size, rows.length)
   assert.ok(by.get('Rampage')?.aaFix?.issues[0].evidence.some((e) => e.startsWith('Your log: Rampage rank 2')))
   assert.ok(by.get('Rampage')?.kinds.includes('trained'))
-  assert.ok(by.get('Unbound Strikethrough')?.aaFix?.issues[0].evidence.some((e) => e.startsWith('Your log: Unbound Strikethrough')))
+  assert.ok(by.get('Turn Summoned')?.aaFix?.issues.some((i) => i.evidence.some((e) => e.startsWith('Your log: Turn Summoned'))))
   assert.ok(by.get('Strike As One')?.aaFix?.issues[0].evidence.some((e) => e.startsWith('Your log: Strike As One rank 1')))
 })
 

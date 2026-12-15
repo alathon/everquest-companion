@@ -674,6 +674,28 @@ where one exists.
   rows: `SEEN_IN_RUN` in `aaArchetypeClasses.ts` (mine when the combo holds a printing run's classes,
   other when every class sat in a run that did not print it). A pre-patch list reads the raised rows
   short (a maxed one-rank row's lone block now reads rank 0): only a list taken after the patch counts.
+- THE WIKI CAUGHT UP (rev 205653, adopted 2026-12-14, branch `aa-kunark-1215`). The page states 18 of the
+  26 Kunark tops; 11 with the window's price too, retired from `KUNARK_RAISES` (Combat Agility, Combat
+  Stability, Combat Fury, Circular Breathing, Natural Durability, Innate Eminence, Innate Spell
+  Resistance, Finishing Blow, Healing Adept, Healing Gift, Fury of Magic); also retired: the Unbounded
+  Strikethrough rename and Innate Camouflage's timer 103. KEPT, the game beats the page: the window's
+  next price where the page writes `?` (`costAt` now fills a page that reached the top without it:
+  First Aid 12, Ambidexterity 12, Healing Boon 12, Quick Damage 12, Mastery of the Past 8, Mental
+  Clarity 6, Double Riposte 3); the 8 tops the page lacks (Burst of Power, Rampage, Purify Body, Improved
+  Mend, Area Taunt, Unbound Cascade/Wrath/Alacrity); the other 8 window timers (the page still has the
+  small numbers); Turn Summoned's one rank; the Completionist rename and Race Completionist. A `KUNARK_ROWS`
+  row the page now has keeps the page's row and cells, with the game's description while the page's
+  states no `Requirements:` (`onPage`): Planar Power ("All five ranks cost a total of 10 AA points.")
+  and Radiant Cure (a bare timer). Planar Power's description carries `5/10/15/20/?` (the owner's list
+  blocks and purchases, 12-09 to 12-14): with the page's flat `2/2/2/2/2` price only the text places a
+  list block, and `aaList.ts rankGroups` reads value lists before `Requirements:` only (a level list is
+  never in a block). Text lists the page labels `Ranks 1–N` are padded with `?` by the parser
+  (`rankText`), as a raise pads them.
+- UNBOUND DESTRUCTION RANK 4 (Daybreak's 2026-12-15 notes: "granted automatically"; the page still says 3
+  ranks): `ranks: 4`, `costAt` rank 4 at 0, `levelAt` rank 4 at 50, so `aaGranted` grants it with rank 3.
+  The notes give no level and no value (`2/4/6/?%`); the owner's 12-08 and 12-12 SHD/DRU/WIZ lists print
+  its blocks as 4% then 5%, cost 0, which fits no reading of the page's `2/4/6`. The next `/alt list` on
+  a Wizard combo settles both. `levelAt` sets one rank's level in the `Requirements: Level` list.
 - TIMER = A REUSE GROUP ID, NOT A TIME (2026-12-01). The Description's `Ability Timer(s): <n>` is the
   shared cooldown group (AAs with one number share a cooldown); `Refresh Time` is the duration. A
   `timer` entry (`WINDOW_TIMERS`, field `timer`) rewrites the number in `text`, so the row detail's

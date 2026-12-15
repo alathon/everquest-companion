@@ -3,7 +3,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ARCHETYPE_BY_CLASS, IN_EVERY_RUN, WAR_OR_MNK_UNSPLIT, archetypeFit, archetypeRows } from '../src/shared/aaArchetypeClasses'
+import { ARCHETYPE_BY_CLASS, IN_EVERY_RUN, SEEN_IN_RUN, WAR_OR_MNK_UNSPLIT, archetypeFit, archetypeRows } from '../src/shared/aaArchetypeClasses'
 import { AA_TABLE } from '../src/shared/aaTable.generated'
 import { aaSectionRows, rankAas } from '../src/shared/aaRanks'
 import type { AASpendEvent } from '../src/shared/types'
@@ -13,7 +13,9 @@ const MAPPED = [...WAR_OR_MNK_UNSPLIT, ...IN_EVERY_RUN, ...Object.values(ARCHETY
 
 test('every name in the map is a wiki Archetype row, and every wiki Archetype row was in some run', () => {
   for (const name of MAPPED) assert.ok(WIKI.has(name), name)
-  for (const name of WIKI) assert.ok(MAPPED.includes(name), name)
+  // The 2026-11-25 runs, or the Kunark runs of 2026-12-08 for a row the page added since (Radiant Cure).
+  const kunark = SEEN_IN_RUN.flatMap(([, names]) => names)
+  for (const name of WIKI) assert.ok(MAPPED.includes(name) || kunark.includes(name), name)
 })
 
 test("each class has exactly the run's list (MEASURED.md counts), no name twice", () => {

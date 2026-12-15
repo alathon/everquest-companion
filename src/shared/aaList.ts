@@ -66,9 +66,13 @@ const NUM = String.raw`\d+(?:\.\d+)?`
 const GROUP = new RegExp(String.raw`${NUM}%?(?:\s*\/\s*(?:${NUM}|\?)%?)+`, 'g')
 const ANY_NUM = new RegExp(NUM, 'g')
 
-/** The per-rank value lists the row's text (and a Special row's cells) states, one value a rank. */
+/** The per-rank value lists the row's text (and a Special row's cells) states, one value a rank. Only the
+ *  effect, before `Requirements:`: a block never prints the level list (`Level 51/?/?/?/?` on Planar Power,
+ *  whose flat price list, rev 205653, leaves the text as the only way to place its block). */
 function rankGroups(row: AaTableRow): string[][] {
-  const groups = [...row.text.matchAll(GROUP)].map((m) => m[0].split('/').map((p) => String(Number(p.replace('%', '').trim()))))
+  const at = row.text.search(/Requirements:/)
+  const effect = at < 0 ? row.text : row.text.slice(0, at)
+  const groups = [...effect.matchAll(GROUP)].map((m) => m[0].split('/').map((p) => String(Number(p.replace('%', '').trim()))))
   const cells = row.values?.map((v) => String(Number(v.replace('%', '').trim())))
   return [...groups, ...(cells === undefined ? [] : [cells])].filter((g) => g.length === row.ranks)
 }
