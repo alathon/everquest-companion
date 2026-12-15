@@ -85,7 +85,7 @@ ids did not"). Never tidy them.
    `bash scripts/community/release-gate.sh` on `main_community` (Node 24 first on PATH, /c/ form;
    run it in the background). It runs typecheck then lint, `known-reds.sh` then `cargo test
    --workspace` (only when an engine input changed since the previous `community-*` tag), and the
-   whole e2e suite, all at once: about the e2e wall (10 to 16 minutes). Start it as soon as the
+   whole e2e suite, all at once: about the e2e wall (about 8 minutes warm: 461 s on 2026-12-14). Start it as soon as the
    trunk holds the release's last merge, the bump and notes included (the unit suite reads the
    notes). A tree already green is not gated again: `--status` reads the stamp.
    On a red: fix on a work branch, merge, then `--rerun` (typecheck, lint, unit again; cargo only

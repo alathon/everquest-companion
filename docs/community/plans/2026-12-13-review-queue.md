@@ -232,3 +232,27 @@ Wiki edits for the owner (found tonight):
 - Wiki edits found by the review: Regal Band of Bathezid Quest (`in Warsilik Woods near Cabilis` ->
   `in [[Warslik's Woods]] near Cabilis`), Cleric Epic Quest (`NE [Skyfire Mountains] giving you
   [Pearlescent Seal]]` -> `NE [[Skyfire Mountains]] giving you [[Pearlescent Seal]]`).
+
+## 8. 2026-12-14 afternoon: faster without dropping a check
+
+Owner: "I want us to be as efficient as possible without introducing bugs." The fable audit
+(audits/2026-12-14-test-efficiency.md) found no over-testing; the time was waits, retries, plumbing
+and live-data pins. Built and merged the same day: release-gate.sh (lanes at once, tree stamp,
+`--rerun`, unit alone-retry), delta-gate.sh, CI checks beside the build, quest review spread over
+parallel readers with the reader's missing rules, 25 unit tests unpinned from live wiki data, unit
+suite plumbing (6 pools, true times), e2e dead waits and flakes (five checks that passed on nothing
+now run), cargo test profile (opt-level 1, debug assertions kept). Measured, same scope, warm:
+
+| | morning | evening |
+|---|---|---|
+| full gate | 606 to 753 s | 461 s |
+| unit then cargo lane | 448 s | 158 s |
+| e2e wall / summed specs / retries | 648 / 1569 / 124 s | 459 / 1341 / 11 s |
+
+Open for the owner: chat-archive's 65 s archive wait (a seam under EQ_E2E), starting the gate before
+the version bump, deleting agentsDoc.test (rule 14 names it), bis-sheet widths, merging tiny specs,
+the reader at low effort. Product bugs found by the helpers, not fixed: Escape does not close the
+roster popover; 4 quests carry a step note neither view shows (Odus Pearls, The Summoning of Fright,
+Escort the Cargo Clockwork, Magic Elixir for the Warriors). Not yet exercised: the CI job split runs
+on the next release tag.
+
