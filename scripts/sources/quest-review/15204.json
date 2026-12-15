@@ -4,7 +4,7 @@
     "haiku",
     "sonnet"
   ],
-  "note": "Parser dropped the pack combine, scroll and page drops, say lines, factions and the final forge. The page says Droga Jail or Frontier Mountains for the pen keys (no zone written) and names the Chardok mob a Alchemist`s Acolyte (checklist) and An Apprentice Herbalist (walkthrough): no npc written.",
+  "note": "The Checklist is the page's shape; the parser dropped the Sarnak head hunt and combine, the Visar Glolith purchase, the final Greenmist forge, the Guild Summons hand-in and the Quill. The Droga kill names two zones (Droga Jail or Frontier Mountains), so its zone is left out. The six scrolls' count is not stated with Illegible Scroll, so it is left out.",
   "override": {
     "handIns": [
       {
@@ -47,7 +47,7 @@
         "item": "Knight's Khukri"
       },
       {
-        "item": "Zealot's Khukri"
+        "item": "Coin"
       },
       {
         "item": "Charasis Tome"
@@ -56,13 +56,13 @@
         "item": "Charasis Tome Copy"
       },
       {
-        "item": "Crusader's Khukri"
+        "item": "Zealot's Khukri"
       },
       {
         "item": "The Visceral Dagger"
       },
       {
-        "item": "Hero's Khukri"
+        "item": "Crusader's Khukri"
       },
       {
         "item": "A Bone Key"
@@ -77,7 +77,7 @@
         "item": "Stupendous Tome"
       },
       {
-        "item": "Coin"
+        "item": "Hero's Khukri"
       },
       {
         "item": "The History of the Greenmist"
@@ -137,19 +137,16 @@
       {
         "id": "8c17d47f",
         "kind": "get",
-        "needs": [
-          {
-            "item": "Sarnak Head Pack"
-          }
-        ],
         "npc": "Lord Gikzic",
         "order": 1,
         "part": "Crusader's Test of the Pawn",
-        "say": "I wish to perform the test of a pawn",
+        "receives": [
+          "Sarnak Head Pack"
+        ],
         "text": "Get a Sarnak Head Pack from Lord Gikzic"
       },
       {
-        "id": "dbe0eaaa",
+        "id": "a7b868e3",
         "kind": "kill",
         "npc": "a Sarnak Hatchling",
         "order": 2,
@@ -157,11 +154,11 @@
         "receives": [
           "Sarnak Whelp Head"
         ],
-        "text": "Kill a Sarnak Hatchling in Lake of Ill Omen until you loot 4 Sarnak Whelp Head",
+        "text": "Kill a Sarnak Hatchling until you have looted 4 Sarnak Whelp Head",
         "zone": "Lake of Ill Omen"
       },
       {
-        "id": "ee118443",
+        "id": "6e722589",
         "kind": "craft",
         "needs": [
           {
@@ -172,13 +169,12 @@
             "item": "Sarnak Head Pack"
           }
         ],
-        "note": "MAKE SURE TO COMBINE FIRST!!!",
         "order": 3,
         "part": "Crusader's Test of the Pawn",
         "receives": [
           "Full Pack of Sarnak Heads"
         ],
-        "text": "Combine 4 Sarnak Whelp Head in the Sarnak Head Pack"
+        "text": "Combine the 4 Sarnak Whelp Head in the Sarnak Head Pack to craft a Full Pack of Sarnak Heads"
       },
       {
         "factions": [
@@ -218,7 +214,7 @@
         "receives": [
           "Page of a Tome"
         ],
-        "say": "I will retrieve the tome",
+        "say": "What greater concern?; I will retrieve the tome",
         "text": "Talk to Lord Gikzic and acquire 1 Page of a Tome"
       },
       {
@@ -253,8 +249,7 @@
         "receives": [
           "Magically Locked Tome"
         ],
-        "text": "Combine all pages in the binder to get Magically Locked Tome",
-        "warn": "Do not look upon the pages, for the words would bring a great madness upon you"
+        "text": "Combine all pages in the binder to get Magically Locked Tome"
       },
       {
         "factions": [
@@ -291,7 +286,7 @@
         "npc": "Lord Korzin",
         "order": 9,
         "part": "Crusader's Test of Suffering",
-        "say": "I accept the calling",
+        "say": "Hail, Lord Korzin; I seek eternal suffering; I was sent to you; I accept the calling",
         "text": "Talk to Lord Korzin"
       },
       {
@@ -342,19 +337,18 @@
         "npc": "Lord Qyzar",
         "order": 12,
         "part": "Crusader's Test of the Zealot",
-        "say": "I will rescue Grizzle",
+        "say": "The year is 371 AG and our father is Rile; I want a way to earn my zealot khukri; I will rescue Grizzle",
         "text": "Talk to Lord Qyzar"
       },
       {
-        "id": "7cb53e55",
+        "id": "916a8532",
         "kind": "kill",
-        "note": "If he is not resting near Cabilis entrance you will need to make him spawn",
+        "note": "If he is not resting near Cabilis entrance",
         "npc": "a forest giant",
         "optional": true,
         "order": 13,
         "part": "Crusader's Test of the Zealot",
-        "text": "Kill a forest giant at the giant fort (-960, +1090)",
-        "zone": "Warsliks Wood"
+        "text": "Kill a forest giant to make the iksar knight spawn"
       },
       {
         "id": "e756b034",
@@ -363,7 +357,7 @@
         "npc": "an iksar knight",
         "order": 14,
         "part": "Crusader's Test of the Zealot",
-        "say": "Do you have the Chalp diagram?",
+        "say": "Hail, an Iksar knight; Do you have the Chalp diagram?",
         "text": "Talk to an iksar knight in Warsliks Wood",
         "zone": "Warsliks Wood"
       },
@@ -393,13 +387,11 @@
       {
         "id": "0c9819c0",
         "kind": "buy",
-        "needs": [
-          {
-            "item": "Shovel"
-          }
-        ],
         "order": 17,
         "part": "Crusader's Test of the Zealot",
+        "receives": [
+          "Shovel"
+        ],
         "text": "Buy a Shovel"
       },
       {
@@ -469,6 +461,7 @@
       {
         "id": "231b9802",
         "kind": "talk",
+        "note": "In order to spawn an Iksar crusader, you must first complete the dialog with Lord Qyzar",
         "npc": "Lord Qyzar",
         "order": 20,
         "part": "Crusader's Test of Betrayal",
@@ -478,14 +471,14 @@
       {
         "id": "5fd0cbb4",
         "kind": "talk",
-        "note": "Drop down to the bottom floor of the western tower to find him at +1010, -100, -24.",
+        "note": "Drop down to the bottom floor of the western tower to find an Iksar crusader at +1010, -100, -24.",
         "npc": "an Iksar crusader",
         "order": 21,
         "part": "Crusader's Test of Betrayal",
         "receives": [
           "Coin"
         ],
-        "say": "I am ready to depart",
+        "say": "Hail, an Iksar crusader; What about the Charasis Tome?; I have been sent to apprehend the traitor; Who is the traitor?; Who are the recipients?; What are spider riders?; I am ready to depart",
         "text": "Talk to an Iksar crusader and receive a Coin"
       },
       {
@@ -496,7 +489,7 @@
         ],
         "id": "18126d08",
         "kind": "give",
-        "note": "Around 9 PM game time, Tracker Azeal despawns and reappears",
+        "note": "Around 9 PM game time, Tracker Azeal despawns and reappears in a form indifferent to everyone",
         "npc": "Tracker Azeal",
         "order": 22,
         "part": "Crusader's Test of Betrayal",
@@ -515,13 +508,13 @@
       {
         "id": "8b681db3",
         "kind": "kill",
-        "note": "at (667, -1769)",
         "npc": "a drachnid spy",
         "order": 24,
         "part": "Crusader's Test of Betrayal",
         "receives": [
           "Charasis Tome"
         ],
+        "say": "Hail, a drachnid spy",
         "text": "Talk to, and kill a drachnid spy to loot Charasis Tome"
       },
       {
@@ -533,6 +526,7 @@
         "receives": [
           "Charasis Tome Copy"
         ],
+        "say": "Hail, Hero Goxnok",
         "text": "Talk to, and kill Hero Goxnok to loot Charasis Tome Copy"
       },
       {
@@ -570,6 +564,7 @@
       {
         "id": "991cae4b",
         "kind": "talk",
+        "note": "on the bottom floor of the Cabilis Shadow Knight guild, at 956, 349",
         "npc": "Lord Qyzar",
         "order": 27,
         "part": "Crusader's Test of The Hero",
@@ -579,6 +574,7 @@
       {
         "id": "835aeee6",
         "kind": "other",
+        "note": "Now go play with the Kly Imprecators in Dalnir",
         "order": 28,
         "part": "Crusader's Test of The Hero",
         "receives": [
@@ -614,10 +610,11 @@
       {
         "id": "26a3ed96",
         "kind": "talk",
+        "note": "on the second floor of the Cabilis Shadow Knight guild",
         "npc": "Arch Duke Xog",
         "order": 30,
         "part": "Crusader's Test of the Lord",
-        "say": "What about the Crusaders of Greenmist?",
+        "say": "What about the Crusaders of Greenmist?; Who is Argest?; What about the ancient libraries?; Where is argest?",
         "text": "Talk to Arch Duke Xog"
       },
       {
@@ -639,9 +636,9 @@
         "order": 32,
         "part": "Crusader's Test of the Lord",
         "receives": [
-          "scroll II",
-          "scroll III",
-          "scroll IV"
+          "Scroll II",
+          "Scroll III",
+          "Scroll IV"
         ],
         "text": "Kill Spectral Courier in City of Mist and loot",
         "zone": "City of Mist"
@@ -706,7 +703,8 @@
         "receives": [
           "Coarse Iron Needle"
         ],
-        "text": "Give A Bone Key, A Bone Necklace, and A Stone Key to an enslaved iksar in Droga Jail to receive Coarse Iron Needle"
+        "text": "Give A Bone Key, A Bone Necklace, and A Stone Key to an enslaved iksar in Droga Jail to receive Coarse Iron Needle",
+        "zone": "Droga Jail"
       },
       {
         "id": "5d149e38",
@@ -719,7 +717,7 @@
             "item": "Illegible Scroll"
           }
         ],
-        "note": "at -197, +1114, -249",
+        "note": "In the pottery wheel (called Always Works / Tinmizer's Stupendous Contraption) at -197, +1114, -249 in Droga",
         "order": 37,
         "part": "Crusader's Test of the Lord",
         "receives": [
@@ -829,7 +827,7 @@
         ],
         "id": "5e57dd4d",
         "kind": "give",
-        "note": "Alchemist Granika is at location 2468, 1924, -48",
+        "note": "Alchemist Granika is in The Overthere at location 2468, 1924, -48.",
         "npc": "Alchemist Granika",
         "order": 43,
         "part": "Crusaders of Greenmist",
@@ -839,7 +837,7 @@
       {
         "id": "8778bc72",
         "kind": "kill",
-        "note": "spawns just inside the east exit of the Outpost",
+        "note": "A Glowing Cliff Golem spawns just inside the east exit of the Outpost.",
         "npc": "A Glowing Cliff Golem",
         "order": 44,
         "part": "Crusaders of Greenmist",
@@ -847,7 +845,7 @@
           "Chunk of Tynnonium"
         ],
         "text": "Kill A Glowing Cliff Golem and loot Chunk of Tynnonium",
-        "warn": "expect a negative faction hit to Venril Sathir"
+        "warn": "Cliff Golem being Cliff Golem, expect a negative faction hit to Venril Sathir."
       },
       {
         "factions": [
@@ -867,7 +865,6 @@
         ],
         "id": "20b9355a",
         "kind": "give",
-        "note": "Return to Cabilis",
         "npc": "Hierophant Oxyn",
         "order": 45,
         "part": "Crusaders of Greenmist",
@@ -905,7 +902,7 @@
       {
         "id": "7f015caf",
         "kind": "kill",
-        "note": "down the hall from the chancellor's room along with 3 imperial escorts",
+        "note": "He's down the hall from the chancellor's room along with 3 imperial escorts.",
         "npc": "Weaponsmith Ko`Zirr",
         "order": 47,
         "part": "Crusaders of Greenmist",
@@ -918,25 +915,24 @@
       {
         "id": "8efe829d",
         "kind": "kill",
-        "note": "The walkthrough names the mob An Apprentice Herbalist",
+        "npc": "a Alchemist`s Acolyte",
         "order": 48,
         "part": "Crusaders of Greenmist",
         "receives": [
           "Greenish Metal Shard"
         ],
-        "text": "Kill a Alchemist`s Acolyte in Chardok's Lower Caves and loot Greenish Metal Shard"
+        "text": "Kill a Alchemist`s Acolyte in Chardok's Lower Caves and loot Greenish Metal Shard",
+        "zone": "Chardok's Lower Caves"
       },
       {
         "id": "5ab7dd29",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Rile's Shattered Blade"
-          }
-        ],
-        "note": "sitting on top of a large wooden box adjacent to the jail area",
+        "kind": "loot",
+        "note": "sitting on top of a large wooden box adjacent to the jail area where the Drovlarg Warlord spawns",
         "order": 49,
         "part": "Crusaders of Greenmist",
+        "receives": [
+          "Rile's Shattered Blade"
+        ],
         "text": "Pickup Rile's Shattered Blade in Karnor's Castle",
         "zone": "Karnor's Castle"
       },
@@ -953,25 +949,22 @@
         "zone": "Howling Stones"
       },
       {
-        "id": "dfbb0257",
+        "id": "1bbc7321",
         "kind": "buy",
-        "needs": [
-          {
-            "item": "Piece of Parchment"
-          },
-          {
-            "item": "Quill"
-          }
-        ],
         "npc": "Visar Glolith",
         "order": 51,
         "part": "Crusaders of Greenmist",
-        "text": "Purchase a parchment and quill from Visar Glolith in the necromancer guild",
+        "receives": [
+          "Piece of Parchment",
+          "Quill"
+        ],
+        "text": "Purchase a parchment and quill from Visar Glolith",
         "zone": "West Cabilis"
       },
       {
         "id": "e2bb9fda",
         "kind": "travel",
+        "npc": "a tormented tradesman",
         "order": 52,
         "part": "Crusaders of Greenmist",
         "text": "Go to Dalnir's Forge Room and clear the room until a tormented tradesman spawns"
@@ -984,6 +977,7 @@
         ],
         "id": "674b8e1a",
         "kind": "give",
+        "note": "Haggle Baron Dalnir is iksar but is on beta neutral faction",
         "npc": "a tormented tradesman",
         "order": 53,
         "part": "Crusaders of Greenmist",
@@ -1069,7 +1063,7 @@
     ]
   },
   "page": "Crusader's Tests",
-  "pageRev": 204851,
+  "pageRev": 207079,
   "pageid": 15204,
   "reading": {
     "factionGates": [],
@@ -1114,7 +1108,7 @@
         "item": "Knight's Khukri"
       },
       {
-        "item": "Zealot's Khukri"
+        "item": "Coin"
       },
       {
         "item": "Charasis Tome"
@@ -1123,13 +1117,13 @@
         "item": "Charasis Tome Copy"
       },
       {
-        "item": "Crusader's Khukri"
+        "item": "Zealot's Khukri"
       },
       {
         "item": "The Visceral Dagger"
       },
       {
-        "item": "Hero's Khukri"
+        "item": "Crusader's Khukri"
       },
       {
         "item": "A Bone Key"
@@ -1144,7 +1138,7 @@
         "item": "Stupendous Tome"
       },
       {
-        "item": "Coin"
+        "item": "Hero's Khukri"
       },
       {
         "item": "The History of the Greenmist"
@@ -1175,24 +1169,20 @@
       }
     ],
     "page": "Crusader's Tests",
-    "pageRev": 204851,
+    "pageRev": 207079,
     "prereqQuests": [
       "Visceral Dagger"
     ],
     "problems": [
-      "Glowing Skull: the page names three mobs as sources (Greater Scalebone, Lesser Charbone Skeleton, Lesser Icebone Skeleton); only the first is the npc, the others are in the text.",
-      "The penkeeper and penmaster line names two zones (Droga Jail or Frontier Mountains); zone is set to Droga Jail and the other is in the text.",
-      "A struck-through step (kill a goblin prison warden in Droga Jail and loot Droga Jail Key) is left out.",
-      "The six scrolls are named scroll I to scroll VI in the checklist and Illegible Scroll in the combine; the page does not say they are the same item.",
-      "The Chardok lower caves mob is an Alchemist's Acolyte in the checklist and An Apprentice Herbalist in the walkthrough; the checklist name is used.",
-      "The Chardok library mob is Loremaster Piza`tak / Grand Lorekeeper Kino Shai`din in the checklist and Piza'Tak / Grand LoreMaster Di`Korr in the walkthrough.",
-      "Hierophant Oxyn is written Heirophant Oxyn in dialogue.",
-      "The Forest Giant Sapling kill names no zone.",
-      "The buy line writes parchment and quill in lower case; the items are written Piece of Parchment and Quill in later steps. The zone West Cabilis comes from the necromancer guild line.",
-      "Infobox 'Faction: Crusaders of Greenmist (amiable?)' is a question, so no factionGate is written.",
-      "Notes from the Greenmist Tome is combined in both forge steps.",
-      "The walkthrough's level 1 Shadow Knight route for the newbie items is advice and is not a step.",
-      "Dialogue prompts: each talk step carries the one say line the page ties to progress; the other prompts in the dialogue are not separate steps."
+      "The checklist names Loremaster Piza`tak or Grand Lorekeeper Kino Shai`din; the story names Grand LoreMaster Di`Korr for the same kill.",
+      "The checklist has a Alchemist`s Acolyte drop the Greenish Metal Shard in Chardok's Lower Caves; the story says An Apprentice Herbalist in Chardok lower caves.",
+      "The Chunk of Tynnonium is handed to Hierophant Oxyn, but the Greenmist Khukri Blade combine needs a Chunk of Tynnonium; the page does not say where a second one comes from.",
+      "The scrolls I to VI are named scroll I through scroll VI in the steps and Illegible Scroll in the pottery-wheel combine; the page does not say they are one item.",
+      "The enslaved iksar story asks for pen keys, but the checklist line that loots the Droga Jail Key is struck through; the source of the keys is unclear.",
+      "The Droga kill names two zones (Droga Jail or Frontier Mountains); the step is set to Droga Jail and the alternative is kept in its text.",
+      "The infobox faction reads Crusaders of Greenmist (amiable?); the page does not say whether Amiable is required.",
+      "The Sarnak Head Pack is named in the combine sentence as the container, not as a hand-in; the hand-in is the Full Pack of Sarnak Heads.",
+      "Always Works names both the Droga pottery wheel and the Dalnir Grand Forge in the page text."
     ],
     "steps": [
       {
@@ -1228,7 +1218,6 @@
         ],
         "npc": "Lord Gikzic",
         "part": "Crusader's Test of the Pawn",
-        "say": "I wish to perform the test of a pawn",
         "text": "Get a Sarnak Head Pack from Lord Gikzic"
       },
       {
@@ -1238,7 +1227,7 @@
         "receives": [
           "Sarnak Whelp Head"
         ],
-        "text": "Kill a Sarnak Hatchling in Lake of Ill Omen until you loot 4 Sarnak Whelp Head",
+        "text": "Kill a Sarnak Hatchling until you have looted 4 Sarnak Whelp Head",
         "zone": "Lake of Ill Omen"
       },
       {
@@ -1252,12 +1241,11 @@
             "item": "Sarnak Head Pack"
           }
         ],
-        "note": "MAKE SURE TO COMBINE FIRST!!!",
         "part": "Crusader's Test of the Pawn",
         "receives": [
           "Full Pack of Sarnak Heads"
         ],
-        "text": "Combine 4 Sarnak Whelp Head in the Sarnak Head Pack"
+        "text": "Combine the 4 Sarnak Whelp Head in the Sarnak Head Pack to craft a Full Pack of Sarnak Heads"
       },
       {
         "factions": [
@@ -1293,7 +1281,7 @@
         "receives": [
           "Page of a Tome"
         ],
-        "say": "I will retrieve the tome",
+        "say": "What greater concern?; I will retrieve the tome",
         "text": "Talk to Lord Gikzic and acquire 1 Page of a Tome"
       },
       {
@@ -1305,9 +1293,9 @@
           "Tome Binder",
           "Page of a Tome"
         ],
-        "text": "Kill Froglok Raiders in Swamp of No Hope until you loot 1 Tome Binder and 9 Page of a Tome",
+        "text": "Kill Froglok Raiders in Swamp of No Hope and loot 1 Tome Binder and 9 Page of a Tome (pages One through Nine)",
         "warn": "there are aggressive deep reds roaming around this area even at level 20",
-        "zone": "Swamp of No Hope"
+        "zone": "The Swamp of No Hope"
       },
       {
         "kind": "craft",
@@ -1324,8 +1312,7 @@
         "receives": [
           "Magically Locked Tome"
         ],
-        "text": "Combine all pages in the binder to get Magically Locked Tome",
-        "warn": "Do not look upon the pages, for the words would bring a great madness upon you"
+        "text": "Combine all pages in the binder to get Magically Locked Tome"
       },
       {
         "factions": [
@@ -1356,10 +1343,9 @@
       },
       {
         "kind": "talk",
-        "note": "loc pos1061, neg172, pos45",
         "npc": "Lord Korzin",
         "part": "Crusader's Test of Suffering",
-        "say": "I accept the calling",
+        "say": "Hail, Lord Korzin; I seek eternal suffering; I was sent to you; I accept the calling",
         "text": "Talk to Lord Korzin"
       },
       {
@@ -1404,24 +1390,22 @@
         "kind": "talk",
         "npc": "Lord Qyzar",
         "part": "Crusader's Test of the Zealot",
-        "say": "I will rescue Grizzle",
+        "say": "The year is 371 AG and our father is Rile; I want a way to earn my zealot khukri; I will rescue Grizzle",
         "text": "Talk to Lord Qyzar"
       },
       {
         "kind": "kill",
-        "note": "If he is not resting near Cabilis entrance you will need to make him spawn",
+        "note": "If he is not resting near Cabilis entrance",
         "npc": "a forest giant",
-        "optional": true,
         "part": "Crusader's Test of the Zealot",
-        "text": "Kill a forest giant at the giant fort (-960, +1090)",
-        "zone": "Warsliks Wood"
+        "text": "Kill a forest giant to make the iksar knight spawn"
       },
       {
         "kind": "talk",
         "note": "You will need to speak to the version of him that appears near Cabilis.",
         "npc": "an iksar knight",
         "part": "Crusader's Test of the Zealot",
-        "say": "Do you have the Chalp diagram?",
+        "say": "Hail, an Iksar knight; Do you have the Chalp diagram?",
         "text": "Talk to an iksar knight in Warsliks Wood",
         "zone": "Warsliks Wood"
       },
@@ -1436,12 +1420,14 @@
         "text": "Kill a Forest Giant Sapling for Misscribed Gate and Misscribed Lifetap"
       },
       {
-        "kind": "loot",
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Scroll in a Bottle"
+          }
+        ],
         "note": "Go swimming in the northwest corner of the zone near +4235, +4220",
         "part": "Crusader's Test of the Zealot",
-        "receives": [
-          "Scroll in a Bottle"
-        ],
         "text": "Pick up Groundspawn Scroll in a Bottle"
       },
       {
@@ -1485,7 +1471,7 @@
         "receives": [
           "Chalp Diagram"
         ],
-        "text": "Turn in Misscribed Gate, Misscribed Lifetap, Scroll in a Bottle, and Shovel to an iksar knight"
+        "text": "Turn in Misscribed Gate, Misscribed Lifetap, Scroll in a Bottle, and Shovel to an iksar knight to get Chalp Diagram"
       },
       {
         "factions": [
@@ -1516,6 +1502,7 @@
       },
       {
         "kind": "talk",
+        "note": "In order to spawn an Iksar crusader, you must first complete the dialog with Lord Qyzar",
         "npc": "Lord Qyzar",
         "part": "Crusader's Test of Betrayal",
         "say": "What matter of betrayal?",
@@ -1523,13 +1510,13 @@
       },
       {
         "kind": "talk",
-        "note": "Drop down to the bottom floor of the western tower to find him at +1010, -100, -24.",
+        "note": "Drop down to the bottom floor of the western tower to find an Iksar crusader at +1010, -100, -24.",
         "npc": "an Iksar crusader",
         "part": "Crusader's Test of Betrayal",
         "receives": [
           "Coin"
         ],
-        "say": "I am ready to depart",
+        "say": "Hail, an Iksar crusader; What about the Charasis Tome?; I have been sent to apprehend the traitor; Who is the traitor?; Who are the recipients?; What are spider riders?; I am ready to depart",
         "text": "Talk to an Iksar crusader and receive a Coin"
       },
       {
@@ -1539,7 +1526,7 @@
           }
         ],
         "kind": "give",
-        "note": "Around 9 PM game time, Tracker Azeal despawns and reappears",
+        "note": "Around 9 PM game time, Tracker Azeal despawns and reappears in a form indifferent to everyone",
         "npc": "Tracker Azeal",
         "part": "Crusader's Test of Betrayal",
         "text": "Give a Coin to Tracker Azeal in Firiona Vie once he kneels at the boulder",
@@ -1554,12 +1541,13 @@
       },
       {
         "kind": "kill",
-        "note": "at (667, -1769)",
+        "note": "approaches a Drolvarg Tunnel. He then approaches a drachnid spy. (667, -1769)",
         "npc": "a drachnid spy",
         "part": "Crusader's Test of Betrayal",
         "receives": [
           "Charasis Tome"
         ],
+        "say": "Hail, a drachnid spy",
         "text": "Talk to, and kill a drachnid spy to loot Charasis Tome"
       },
       {
@@ -1569,6 +1557,7 @@
         "receives": [
           "Charasis Tome Copy"
         ],
+        "say": "Hail, Hero Goxnok",
         "text": "Talk to, and kill Hero Goxnok to loot Charasis Tome Copy"
       },
       {
@@ -1603,6 +1592,7 @@
       },
       {
         "kind": "talk",
+        "note": "on the bottom floor of the Cabilis Shadow Knight guild, at 956, 349",
         "npc": "Lord Qyzar",
         "part": "Crusader's Test of The Hero",
         "say": "What of the visceral dagger?",
@@ -1610,6 +1600,7 @@
       },
       {
         "kind": "other",
+        "note": "Now go play with the Kly Imprecators in Dalnir",
         "part": "Crusader's Test of The Hero",
         "receives": [
           "The Visceral Dagger"
@@ -1641,9 +1632,10 @@
       },
       {
         "kind": "talk",
+        "note": "on the second floor of the Cabilis Shadow Knight guild",
         "npc": "Arch Duke Xog",
         "part": "Crusader's Test of the Lord",
-        "say": "What about the Crusaders of Greenmist?",
+        "say": "What about the Crusaders of Greenmist?; Who is Argest?; What about the ancient libraries?; Where is argest?",
         "text": "Talk to Arch Duke Xog"
       },
       {
@@ -1661,11 +1653,11 @@
         "npc": "Spectral Courier",
         "part": "Crusader's Test of the Lord",
         "receives": [
-          "scroll II",
-          "scroll III",
-          "scroll IV"
+          "Scroll II",
+          "Scroll III",
+          "Scroll IV"
         ],
-        "text": "Kill Spectral Courier in City of Mist and loot",
+        "text": "Kill Spectral Courier in City of Mist and loot Scroll II, Scroll III, and Scroll IV",
         "zone": "City of Mist"
       },
       {
@@ -1721,7 +1713,7 @@
         "receives": [
           "Coarse Iron Needle"
         ],
-        "text": "Give A Bone Key, A Bone Necklace, and A Stone Key to an enslaved iksar",
+        "text": "Give A Bone Key, A Bone Necklace, and A Stone Key to an enslaved iksar in Droga Jail to receive Coarse Iron Needle",
         "zone": "Droga Jail"
       },
       {
@@ -1734,12 +1726,12 @@
             "item": "Illegible Scroll"
           }
         ],
-        "note": "at -197, +1114, -249",
+        "note": "In the pottery wheel (called Always Works / Tinmizer's Stupendous Contraption) at -197, +1114, -249 in Droga",
         "part": "Crusader's Test of the Lord",
         "receives": [
           "Stupendous Tome"
         ],
-        "text": "Combine the 6 scrolls and Coarse Iron Needle in the Droga Jail Pottery Wheel",
+        "text": "Combine the 6 scrolls and Coarse Iron Needle in the Droga Jail Pottery Wheel to create Stupendous Tome",
         "zone": "Droga Jail"
       },
       {
@@ -1809,7 +1801,7 @@
         "receives": [
           "Note to Oxyn"
         ],
-        "text": "Give The History of the Greenmist to Librarian Zimor"
+        "text": "Give The History of the Greenmist to Librarian Zimor to receive Note to Oxyn"
       },
       {
         "gives": [
@@ -1823,7 +1815,7 @@
         "receives": [
           "Bottle of Liquid Deklium"
         ],
-        "text": "Give Note to Oxyn to Hierophant Oxyn"
+        "text": "Give Note to Oxyn to Hierophant Oxyn to receive Bottle of Liquid Deklium"
       },
       {
         "gives": [
@@ -1832,23 +1824,22 @@
           }
         ],
         "kind": "give",
-        "note": "Alchemist Granika is at location 2468, 1924, -48",
+        "note": "Alchemist Granika is in The Overthere at location 2468, 1924, -48.",
         "npc": "Alchemist Granika",
         "part": "Crusaders of Greenmist",
-        "text": "Give Bottle of Liquid Deklium to Alchemist Granika in The Overthere",
+        "text": "Give Bottle of Liquid Deklium to Alchemist Granika in The Overthere to spawn A Glowing Cliff Golem",
         "zone": "The Overthere"
       },
       {
         "kind": "kill",
-        "note": "spawns just inside the east exit of the Outpost",
+        "note": "A Glowing Cliff Golem spawns just inside the east exit of the Outpost.",
         "npc": "A Glowing Cliff Golem",
         "part": "Crusaders of Greenmist",
         "receives": [
           "Chunk of Tynnonium"
         ],
         "text": "Kill A Glowing Cliff Golem and loot Chunk of Tynnonium",
-        "warn": "expect a negative faction hit to Venril Sathir",
-        "zone": "The Overthere"
+        "warn": "Cliff Golem being Cliff Golem, expect a negative faction hit to Venril Sathir."
       },
       {
         "factions": [
@@ -1867,13 +1858,12 @@
           }
         ],
         "kind": "give",
-        "note": "Return to Cabilis",
         "npc": "Hierophant Oxyn",
         "part": "Crusaders of Greenmist",
         "receives": [
           "Note to Librarian Zimor"
         ],
-        "text": "Give Chunk of Tynnonium to Hierophant Oxyn"
+        "text": "Give Chunk of Tynnonium to Hierophant Oxyn to receive Note to Librarian Zimor"
       },
       {
         "factions": [
@@ -1897,11 +1887,11 @@
         "receives": [
           "Notes from the Greenmist Tome"
         ],
-        "text": "Give Note to Librarian Zimor"
+        "text": "Give Note to Librarian Zimor to receive Notes from the Greenmist Tome"
       },
       {
         "kind": "kill",
-        "note": "down the hall from the chancellor's room along with 3 imperial escorts",
+        "note": "He's down the hall from the chancellor's room along with 3 imperial escorts.",
         "npc": "Weaponsmith Ko`Zirr",
         "part": "Crusaders of Greenmist",
         "receives": [
@@ -1927,7 +1917,7 @@
             "item": "Rile's Shattered Blade"
           }
         ],
-        "note": "sitting on top of a large wooden box adjacent to the jail area",
+        "note": "sitting on top of a large wooden box adjacent to the jail area where the Drovlarg Warlord spawns",
         "part": "Crusaders of Greenmist",
         "text": "Pickup Rile's Shattered Blade in Karnor's Castle",
         "zone": "Karnor's Castle"
@@ -1954,11 +1944,12 @@
         ],
         "npc": "Visar Glolith",
         "part": "Crusaders of Greenmist",
-        "text": "Purchase a parchment and quill from Visar Glolith in the necromancer guild",
+        "text": "Purchase a parchment and quill from Visar Glolith",
         "zone": "West Cabilis"
       },
       {
         "kind": "travel",
+        "npc": "a tormented tradesman",
         "part": "Crusaders of Greenmist",
         "text": "Go to Dalnir's Forge Room and clear the room until a tormented tradesman spawns"
       },
@@ -1969,13 +1960,13 @@
           }
         ],
         "kind": "give",
-        "note": "spawns Haggle Baron Dalnir",
+        "note": "Haggle Baron Dalnir is iksar but is on beta neutral faction",
         "npc": "a tormented tradesman",
         "part": "Crusaders of Greenmist",
         "receives": [
           "Cracked Mirror of Self-Loathing"
         ],
-        "text": "Give Mirror of Self-loathing to a tormented tradesman"
+        "text": "Give Mirror of Self-loathing to a tormented tradesman to receive Cracked Mirror of Self-Loathing and spawn Haggle Baron Dalnir"
       },
       {
         "gives": [
@@ -1995,7 +1986,7 @@
         "receives": [
           "Greenmist Design Pattern"
         ],
-        "text": "Give Piece of Parchment, Quill and Rile's Shattered Blade to Haggle Baron Dalnir"
+        "text": "Give Piece of Parchment, Quill and Rile's Shattered Blade to Haggle Baron Dalnir to receive Greenmist Design Pattern"
       },
       {
         "kind": "craft",
@@ -2018,7 +2009,7 @@
         "receives": [
           "Greenmist Khukri Blade"
         ],
-        "text": "In the Dalnir Grand Forge combine Greenmist Design Pattern, Chunk of Tynnonium, Hammer of 1406, and Notes from the Greenmist Tome"
+        "text": "In the Dalnir Grand Forge combine Greenmist Design Pattern, Chunk of Tynnonium, Hammer of 1406, and Notes from the Greenmist Tome to receive Greenmist Khukri Blade"
       },
       {
         "kind": "craft",
@@ -2046,18 +2037,16 @@
         "text": "In the Dalnir Grand Forge combine Lord of Pain's Khukri, Greenish Metal Shard, Greenmist Khukri Blade, Notes from the Greenmist Tome, and Hammer of 1406 to forge Greenmist"
       }
     ],
-    "wikiFix": "Give each checklist line one zone and one NPC: split the penkeeper line by zone and name the Glowing Skull source mob on its own line."
+    "wikiFix": "Add checklist lines for the Visar Glolith purchase (parchment, quill) and the optional forest giant kill, and give the Droga kill one zone per line."
   },
   "reason": "prose",
-  "reviewedAt": "2026-12-14",
-  "ruled": [
-    "steps: step \"Kill a Alchemist`s Acolyte in Chardok's Lower Cave\": npc (none) against the rules' a Alchemist`s Acolyte"
-  ],
-  "rulesHash": "165a145a35c8",
+  "reviewedAt": "2026-12-15",
+  "rulesHash": "f900521cb62f",
   "signals": [
     "proseSteps",
     "uncoveredHandIn",
-    "unaccountedItems"
+    "unaccountedItems",
+    "pageChanged"
   ],
   "validation": {
     "ok": true,
@@ -2065,15 +2054,15 @@
     "unresolved": [
       "item \"Guild Summons\": not in our data",
       "item \"scroll I\": not in our data",
-      "item \"scroll II\": not in our data",
-      "item \"scroll III\": not in our data",
-      "item \"scroll IV\": not in our data",
+      "item \"Scroll II\": not in our data",
+      "item \"Scroll III\": not in our data",
+      "item \"Scroll IV\": not in our data",
       "item \"scroll V\": not in our data",
       "item \"scroll VI\": not in our data",
       "zone \"Droga Jail\": not in our data",
-      "count 6 of \"Illegible Scroll\": not stated with it on the page, dropped"
+      "zone \"Chardok's Lower Caves\": not in our data"
     ]
   },
   "verdict": "override",
-  "wikiFix": "Name one zone for the goblin penkeeper/penmaster line (Droga Jail or Frontier Mountains) and one mob for the Chardok lower caves Greenish Metal Shard (a Alchemist`s Acolyte or An Apprentice Herbalist). Write the scrolls as one item name (scroll I to VI vs Illegible Scroll) and list the Sarnak Head Pack combine and the Page of a Tome pickups as separate checklist lines."
+  "wikiFix": "Add Checklist lines for the Visar Glolith purchase (parchment, quill) and the optional forest giant kill; give the Droga kill one zone per line; name the six scrolls as [[Illegible Scroll]] in the Part 1 lines; link Chardok Library and Chardok's Lower Caves zones; fix Grand LoreMaster Di`Korr vs Grand Lorekeeper Kino Shai`din and An Apprentice Herbalist vs a Alchemist`s Acolyte (checklist and story name different mobs)."
 }

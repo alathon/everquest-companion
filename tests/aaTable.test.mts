@@ -19,17 +19,22 @@ import { assertCorpusFloor } from './corpusFloor.mts'
 const AA_WT = readFileSync(new URL('../scripts/sources/cache/classes/Alternate_Advancement.wikitext', import.meta.url), 'utf8')
 const of = (section: string): typeof AA_TABLE => AA_TABLE.filter((r) => r.section === section)
 
-/** A one-line row's Cost cell read straight off the page, an independent route to the parser's. */
-function rawCost(name: string): string | undefined {
+/** A one-line row's cell read straight off the page (2 Cost, 3 Description), an independent route to the parser's. */
+function rawCell(name: string, cell: 2 | 3): string | undefined {
   const line = AA_WT.split('\n').find((l) => l.startsWith('|') && l.slice(1).split('||')[0].trim() === name)
-  return line?.slice(1).split('||')[2]?.trim()
+  return line?.slice(1).split('||')[cell]?.trim()
 }
 
 test('the committed table is what the cached page parses to (regenerate when this fails)', () => {
   const scan = parseAllAas(AA_WT)
-  // Keeps "no row the parser could read is left out": the only rows left out are ones the wiki leaves
-  // unpriced (an empty Cost cell on the raw line; the Kunark placeholders the wiki added 2026-12-14).
-  for (const s of scan.skipped) assert.equal(rawCost(/^[^:]+: (.+): no cost$/.exec(s)?.[1] ?? ''), '', `an AA row the parser could not read: ${s}`)
+  // Keeps "no row the parser could read is left out": the only rows left out are placeholders the wiki has
+  // not filled, an empty Cost or Description cell on the raw line (the Kunark placeholders the wiki added
+  // 2026-12-14 with no cost; Strikethrough 2026-12-15 with no description). A game row in aaOfficial.ts
+  // KUNARK_ROWS stands in for each.
+  for (const s of scan.skipped) {
+    const m = /^[^:]+: (.+): no (cost|description)$/.exec(s)
+    assert.equal(m ? rawCell(m[1], m[2] === 'cost' ? 2 : 3) : undefined, '', `an AA row the parser could not read: ${s}`)
+  }
   assert.deepEqual(scan.rows, [...AA_TABLE], 'run: npx tsx scripts/gen-aa-table.mts')
 })
 

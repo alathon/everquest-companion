@@ -2,15 +2,38 @@
 
 {{TOC}}
 
-This page is a **farm-and-collection checklist** for the class Epic 1.0 quests.
+== Trade-Skill, Vendor and Purchased Supplies ==
 
-The zones are grouped by continent. Within each continent, zones are listed alphabetically. The numbered labels preserve the progression of each class epic, so players can see which components belong together and in what general order they are needed.
+These are required or useful components, but they are not ordinary mob-farming targets.
 
-**This page lists only items or encounters to collect:** mob drops, triggered-mob drops, ground spawns, forage, pickpocket items, and required trade-skill components.
+{{CheckboxList}}
 
-**NPC dialogue, ordinary hand-ins, intermediate rewards created by hand-ins, and final epic turn-ins are intentionally excluded.** Use the individual class quest pages for those steps.
+* '''Bard — [[Singing Short Sword]]'''
+** [[Metal Bits]] — Smithing.
+** [[Red Dragon Scales]] — see [[Nagafen's Lair]], [[The Hole]] or [[Skyfire Mountains]].
+** [[White Dragon Scales]] — see [[Permafrost]] or [[Dreadlands]].
 
-The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlord Epic as an additional entry. The Ranger Epic has two weapons: [[Swiftwind]] and [[Earthcaller]].
+* '''Berserker — [[Kerasian Axe of Ire]]'''
+** [[Philter of Major Translocation]] — Alchemy.
+
+* '''Enchanter — [[Staff of the Serpent]]'''
+** [[Quill]] and [[Piece of Parchment]] — vendor supplies.
+** [[Empty Ink Vial]] — obtain from [[Reania Jukle]] in [[Qeynos Catacombs]].
+
+* '''Paladin — [[Fiery Defender]]'''
+** [[SoulFire]] and [[Fiery Avenger]] are prerequisite quest items.
+** Complete the separate SoulFire and Fiery Avenger quests; they are not listed as farm drops on this page.
+
+* '''Shadow Knight — [[Innoruuk's Curse]]'''
+** [[Platinum Bar]] — purchased or traded.
+** Have an Enchanter make the [[Enchanted Platinum Bar]].
+
+* '''Warrior — [[Jagged Blade of War]]'''
+** [[Diamond]], [[Jacinth]] and [[Black Sapphire]] — purchase or farm from other suitable sources.
+** [[Keg of Vox Tail Ale]] — vendor purchase.
+** Two [[Rebreather]]s — purchase or craft with Tinkering (trivial 175).
+
+{{End}}
 
 == Antonica ==
 
@@ -19,9 +42,9 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Magician — [[Orb of Mastery]] | Mastery pages (alternative source)'''
-  ** Kill alligators in [[Cazic-Thule]] for the [[Torn Pages of Mastery]].
-  ** Alternative source: [[A Magician]] or [[A Goblin Magician]] in [[Najena]].
-  ** Four pages are required.
+** Kill alligators in [[Cazic-Thule]] for the [[Torn Pages of Mastery]].
+** Alternative source: [[A Magician]] or [[A Goblin Magician]] in [[Najena]].
+** Four pages are required.
 
 {{End}}
 
@@ -30,14 +53,14 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Druid — [[Nature Walkers Scimitar]] | Bowl preparation'''
-  ** Trigger the [[Dark Elf Corruptor]] encounter through the druid quest sequence.
-  ** Kill the Dark Elf Corruptor.
-  ** Loot [[Fleshbound Tome]].
-  ** The two [[Dark Elf Reaver]]s are optional encounter kills.
-  ** Warning: the spawned enemies run very quickly.
+** Trigger the [[Dark Elf Corruptor]] encounter through the druid quest sequence.
+** Kill the Dark Elf Corruptor.
+** Loot [[Fleshbound Tome]].
+** The two [[Dark Elf Reaver]]s are optional encounter kills.
+** Warning: the spawned enemies run very quickly.
 
 * '''Magician — [[Orb of Mastery]] | Element of Water component'''
-  ** Obtain [[Rain of Karana]] from the [[Tarbul Earthstrider]]
+** Obtain [[Rain of Karana]] from the [[Tarbul Earthstrider]]
 
 {{End}}
 
@@ -46,17 +69,17 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Druid — [[Nature Walkers Scimitar]] | Spirit of Antonica'''
-  ** Forage [[Chilled Tundra Root]].
-  ** Kill a [[corrupted wooly mammoth]].
-  ** Loot [[Chunk of Tundra]].
+** Forage [[Chilled Tundra Root]].
+*** Kill a [[corrupted wooly mammoth]].
+*** Loot [[Chunk of Tundra]].
 
 * '''Rogue — [[Ragebringer]] | Jagged Diamond Dagger (optional)'''
-  ** Kill [[Karg Icebear]].
-  ** Loot [[Gigantic Zweihander]].
-  ** This is one of the four weapons used to obtain the [[Jagged Diamond Dagger]] if it does not drop from Renux.
+** Kill [[Karg Icebear]].
+** Loot [[Gigantic Zweihander]].
+** This is one of the four weapons used to obtain the [[Jagged Diamond Dagger]] if it does not drop from Renux.
 
 * '''Ranger — [[Swiftwind]] / [[Earthcaller]] | Hardened Mixture'''
-  ** Forage [[Chilled Tundra Root]].
+** Forage [[Chilled Tundra Root]].
 
 {{End}}
 
@@ -65,14 +88,24 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Wizard — [[Staff of the Four]] | '''
-  ** Buy the potion called  [[Ro's Breath]] from  [[Dargon]], outside the shaman guild.
-  ** Take the potion to Camin in Erudin, receive potion back with the charge missing
-  ** Hand the used potion to Dargon, who turns into Arantir Karondor. Hail him and receive the ring (note more than one wizard can hail Arantir after he has been triggered and each receive a ring).
+** Buy the potion called  [[Ro's Breath]] from  [[Dargon]], outside the shaman guild.
+*** Take the potion to [[Camin]] in [[Erudin]], receive potion back with the charge missing
+**** Hand the used potion to Dargon, who turns into Arantir Karondor. Hail him and receive the ring (note more than one wizard can hail Arantir after he has been triggered and each receive a ring).
+***** After Butcherblock
+***** Give [[Note to Arantir]] to [[Dargon]] to spawn [[Arantir Karondor]], then hail him. 
+***** Give him the [[Blue Crystal Staff]], [[Gnarled Staff]], and [[Staff of Gabstik]]. Receive a [[Magically Sealed Bag]].
+***** Give the [[Magically Sealed Bag]] to [[Solomen]], receive the [[Staff of the Four]]
 
-  ** After Butcherblock
-  ** Give [[Note to Arantir]] to [[Dargon]] to spawn [[Arantir Karondor]], then hail him. Give him the [[Blue Crystal Staff]], [[Gnarled Staff]], and [[Staff of Gabstik]]. Receive a [[Magically Sealed Bag]].
-  ** Give the [[Magically Sealed Bag]] to [[Solomen]], receive the [[Staff of the Four]]
 
+{{End}}
+
+=== [[Kithicor Forest]] ===
+
+{{CheckboxList}}
+
+* '''Magician — [[Orb of Mastery]] | Words of Magi'Kot'''
+** Kill an [[enraged dread wolf]]. 
+**Loot [[Torn Page of Magi`kot pg. 1]].
 
 {{End}}
 
@@ -81,23 +114,23 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Druid — [[Nature Walkers Scimitar]] | Spirit of Antonica'''
-  ** Kill a [[corrupted shaman]].
-  ** Loot [[Clean Lakewater]].
+** Kill a [[corrupted shaman]].
+** Loot [[Clean Lakewater]].
 
 * '''Necromancer — [[Scythe of the Shadowed Soul]] | Symbol of the Apprentice'''
-  ** Need Head from Qeynos Hill Fist to turn in.  Kill Sir Edwin Motte QH and loot his Head
-  ** Give the Head to Kazen Fecae for the [[Symbol of the Apprentice]].
+** Need Head from Qeynos Hill Fist to turn in.  Kill Sir Edwin Motte QH and loot his Head
+** Give the Head to Kazen Fecae for the [[Symbol of the Apprentice]].
 
 * '''Warrior — [[Jagged Blade of War]] | First hilt'''
-  ** Retrieve the ground-spawned [[Unjeweled Dragon Head Hilt]] from the lake floor.
-  ** Collect one [[Diamond]], one [[Jacinth]], and one [[Black Sapphire]] for the hilt combine.
-  ** The three gems are tradeable and are often purchased rather than camped.
+** Retrieve the ground-spawned [[Unjeweled Dragon Head Hilt]] from the lake floor.
+** Collect one [[Diamond]], one [[Jacinth]], and one [[Black Sapphire]] for the hilt combine.
+** The three gems are tradeable and are often purchased rather than camped.
 
 
 * '''Cleric — [[Water Sprinkler of Nem Ankh]] | Orb of Frozen Water'''
-  ** Loot [[Lord Bergurgle's Crown]] from [[Lord Bergurgle]] in Lake Rathetear /way 2777, 159
-  ** Give Lord Bergurgle's Crown to [[Shmendrik Lavawalker]] in Lake Rathetear to spawn Natasha Whitewater nearby - receive [[Oil of Fennin Ro]] /way 3614, 0
-  ** Kill [[Shmendrik Lavawalker]]to spawn A Spirit of Flame
+** Loot [[Lord Bergurgle's Crown]] from [[Lord Bergurgle]] (2777, 159)
+** Give Lord Bergurgle's Crown to [[Shmendrik Lavawalker]] to spawn [[Natasha Whitewater]] nearby - receive [[Oil of Fennin Ro]] (3614, 0)
+** Kill [[Shmendrik Lavawalker]]to spawn A Spirit of Flame
 
 
 
@@ -108,10 +141,10 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Monk — [[Celestial Fists]] | Fist of Fire'''
-  ** Find a [[fire sprite]].
-  ** Say "I challenge Eejag" to trigger [[Eejag]].
-  ** Kill Eejag.
-  ** Loot [[Charred Scale]].
+** Find a [[fire sprite]].
+** Say "I challenge Eejag" to trigger [[Eejag]].
+** Kill Eejag.
+** Loot [[Charred Scale]].
 
 {{End}}
 
@@ -120,24 +153,24 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Magician — [[Orb of Mastery]] | Words of Magi'kot'''
-  ** Kill a [[bloodthirsty ghoul]].
-  ** Loot [[Torn Page of Magi'kot pg. 3]].
+** Kill a [[bloodthirsty ghoul]].
+** Loot [[Torn Page of Magi'kot pg. 3]].
 
 * '''Enchanter — [[Staff of the Serpent]] | Jeb's Seal components'''
-  ** Charm a [[ghoul scribe]].
-  ** Use the quest's ink-vial step to obtain [[Ink of the Dark]].
-  ** Kill [[the ghoul arch magus]].
-  ** Loot 2x [[Shining Metallic Robes]] Need one for Rogue too.
+** Charm a [[ghoul scribe]].
+** Use the quest's ink-vial step to obtain [[Ink of the Dark]].
+** Kill [[the ghoul arch magus]].
+** Loot 2x [[Shining Metallic Robes]] Need one for Rogue too.
 
 * '''Monk — [[Celestial Fists]] | Robe of the Lost Circle subquest'''
-  ** Kill [[Raster of Guk]].
-  ** Loot [[The Idol]].
-  ** The Idol is used with the Red Sash of Order in the robe subquest.
+** Kill [[Raster of Guk]].
+** Loot [[The Idol]].
+** The Idol is used with the Red Sash of Order in the robe subquest.
 
 * '''Rogue — [[Ragebringer]] | Jagged Diamond Dagger (optional)'''
-  ** Kill [[The froglok king]] on the live side.
-  ** Loot [[Mithril Two-Handed Sword]].
-  ** This is one of the four weapons required if the Jagged Diamond Dagger does not drop from Renux.
+** Kill [[The froglok king]] on the live side.
+** Loot [[Mithril Two-Handed Sword]].
+** This is one of the four weapons required if the Jagged Diamond Dagger does not drop from Renux.
 
 {{End}}
 
@@ -146,9 +179,9 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Paladin — [[Fiery Defender]] Tainted Darksteel Shield'''
-  ** Say to [[Kirak Vil]] "I am a Paladin" to get him to agro
-  ** Kill [[Kirak Vil]].
-  ** Loot [[Tainted Darksteel Shield]].
+** Say to [[Kirak Vil]] "I am a Paladin" to get him to agro
+** Kill [[Kirak Vil]].
+** Loot [[Tainted Darksteel Shield]].
 
 {{End}}
 
@@ -157,8 +190,18 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Rogue — [[Ragebringer]] | Stanos parchment'''
-  ** Pickpocket [[Tani N'Mar]].
-  ** Obtain [[Stained Parchment Bottom]].
+** Pickpocket [[Tani N'Mar]].
+** Obtain [[Stained Parchment Bottom]].
+
+{{End}}
+
+=== [[North Freeport]] ===
+
+{{CheckboxList}}
+
+* '''Shaman — [[Spear of Fate]] | after  1 of 4 location's for [[a lesser spirit]]  '''
+** give the [[Tiny Gem]] to [[Bondl Felligan]] who will lead stop say 'You can buy booze' then lead you to the Jade Tiger and spawn [[a greater spirit]].
+** Talk to  [[a greater spirit]] and say 'Heyokah' you get an [[Opaque Gem]].
 
 {{End}}
 
@@ -167,20 +210,20 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Bard — [[Singing Short Sword]] | Optional lute component'''
-  ** Kill [[Quag Maelstrom]].
-  ** Loot [[Alluring Horn]].
+** Kill [[Quag Maelstrom]].
+** Loot [[Alluring Horn]].
 
 * '''Druid — [[Nature Walkers Scimitar]] | Spirit of Faydwer'''
-  ** Kill a [[corrupted seafury cyclops]].
-  ** Loot [[Ocean of Tears Seavines]].
+** Kill a [[corrupted seafury cyclops]].
+** Loot [[Ocean of Tears Seavines]].
 
 * '''Rogue — [[Ragebringer]] | Cazic Quill (optional)'''
-  ** Kill [[Oracle of K`Arnon]].
-  ** Loot [[Robe of the Oracle]].
-  ** This robe is one of four components used to obtain [[Cazic Quill]] if it is not obtained from General V'ghera.
+** Kill [[Oracle of K`Arnon]].
+** Loot [[Robe of the Oracle]].
+** This robe is one of four components used to obtain [[Cazic Quill]] if it is not obtained from General V'ghera.
 
 * '''Warrior Turn In — [[The Blades]]'''
-  ** Give Block of Permafrost, A Keg of Vox Tail Ale, and the two(2) Rebreathers to [[Denken Strongpick]] in Ocean of Tears.
+** Give Block of Permafrost, A Keg of Vox Tail Ale, and the two(2) Rebreathers to [[Denken Strongpick]] in Ocean of Tears.
 
 {{End}}
 
@@ -189,15 +232,15 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Beastlord — [[Claws of the Savage Spirit]] | Ice Bear Totem'''
-  ** Trigger the [[Icebound Spirit]] encounter.
-  ** Kill the spirit.
-  ** Loot [[Totem of the Ice Bear]].
+** Trigger the [[Icebound Spirit]] encounter.
+** Kill the spirit.
+** Loot [[Totem of the Ice Bear]].
 
 * '''Warrior — [[Jagged Blade of War]] | Red Scabbard components'''
-  ** Kill Ice Giants.
-  ** Loot [[Block of Permafrost]].
-  ** Kill goblin wizards.
-  ** Loot [[Heart of Frost]].
+** Kill Ice Giants.
+** Loot [[Block of Permafrost]].
+** Kill goblin wizards.
+** Loot [[Heart of Frost]].
 
 {{End}}
 
@@ -206,8 +249,8 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Enchanter — [[Staff of the Serpent]] | Jeb's Seal components'''
-  ** Obtain an [[Empty Ink Vial]] from [[Reania Jukle]].
-  ** This is a vendor/quest supply item, not a mob drop.
+** Obtain an [[Empty Ink Vial]] from [[Reania Jukle]].
+** This is a vendor/quest supply item, not a mob drop.
 
 {{End}}
 
@@ -216,22 +259,22 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Shadow Knight — [[Innoruuk's Curse]] | Corrupted Ghoulbane'''
-  ** Kill [[Rharzar]]. /way 1412, 1993, 1
-  ** Loot [[Drake Spine]].
+** Kill [[Rharzar]]. /way 1412, 1993, 1
+** Loot [[Drake Spine]].
 
 * '''Bard — [[Singing Short Sword]] | Maestro's Symphony Page 25'''
-  ** Kill [[Blackwing]]. /way 1412, 1993, 1
-  ** Loot [[Onyx Drake Gut]].
+** Kill [[Blackwing]]. /way 1412, 1993, 1
+** Loot [[Onyx Drake Gut]].
 
 * '''Druid — [[Nature Walkers Scimitar]] | Spirit of Antonica'''
-  ** Kill a [[corrupted hill giant]].
-  ** Loot [[Ancient Rock]].
+** Kill a [[corrupted hill giant]].
+** Loot [[Ancient Rock]].
 
 * '''Shaman — [[Spear of Fate]] | Three spirit components'''
-  ** Kill [[Glaron the Wicked]]. /way 2870, -1905
-  ** Loot [[Envy]] and [[Woe]].
-  ** Kill [[Tabien the Goodly]]. /way 6325, 1570
-  ** Loot [[Marr's Promise]].
+** Kill [[Glaron the Wicked]]. /way 2870, -1905
+** Loot [[Envy]] and [[Woe]].
+** Kill [[Tabien the Goodly]]. /way 6325, 1570
+** Loot [[Marr's Promise]].
 
 
 
@@ -242,12 +285,12 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Magician — [[Orb of Mastery]] | Element of Wind component'''
-  ** Kill [[Quillmane]].
-  ** Loot [[Pegasus Feather Cloak]].
-  ** Alternative source: [[Keeper of Souls]] in the [[Plane of Sky]].
+** Kill [[Quillmane]].
+** Loot [[Pegasus Feather Cloak]].
+** Alternative source: [[Keeper of Souls]] in the [[Plane of Sky]].
 
 * '''Bard — [[]] | '''
-  ** Ask Baenar Swiftsong in South Karana, “what doll,” receive Solusek Mining Company Invoice
+** Ask Baenar Swiftsong in South Karana, “what doll,” receive Solusek Mining Company Invoice
 
 {{End}}
 
@@ -256,8 +299,8 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Bard — [[Singing Short Sword]] | Torch sequence'''
-  ** No mob-drop component is required in this zone.
-  ** The Torch of Ro progression item is obtained through the Bard quest sequence and is therefore not listed as a farm drop.
+** No mob-drop component is required in this zone.
+** The Torch of Ro progression item is obtained through the Bard quest sequence and is therefore not listed as a farm drop.
 
 {{End}}
 
@@ -266,12 +309,12 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Magician — [[Orb of Mastery]] | Power of the Elements'''
-  ** Kill a [[Lava elemental]] or [[Blazing Elemental]].
-  ** Loot [[Power of Fire]].
+** Kill a [[Lava elemental]] or [[Blazing Elemental]].
+** Loot [[Power of Fire]].
 
 * '''Cleric — [[Water Sprinkler of Nem Ankh]]'''
-  ** Kill [[Lord Gimblox]].
-  ** Loot [[Lord Gimblox's Signet Ring]].
+** Kill [[Lord Gimblox]].
+** Loot [[Lord Gimblox's Signet Ring]].
 
 {{End}}
 
@@ -280,9 +323,9 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Rogue — [[Ragebringer]] | Cazic Quill (optional)'''
-  ** Kill [[Ishva Mal]].
-  ** Loot [[Robe of the Ishva]].
-  ** Alternative source: rare drop from [[Coercer Q'ioul]] in [[Kithicor Forest]].
+** Kill [[Ishva Mal]].
+** Loot [[Robe of the Ishva]].
+** Alternative source: rare drop from [[Coercer Q'ioul]] in [[Kithicor Forest]].
 
 {{End}}
 
@@ -291,8 +334,8 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Berserker — [[Kerasian Axe of Ire]] | Pre-loot'''
-  ** Kill a [[Reeking Skunk]].
-  ** Loot [[Scent Gland]].
+** Kill a [[Reeking Skunk]].
+** Loot [[Scent Gland]].
 
 {{End}}
 
@@ -301,13 +344,13 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Paladin — [[Fiery Defender]] | Fiery Avenger prerequisite'''
-  ** Kill [[The froglok shin lord]].
-  ** Loot [[Ghoulbane]].
-  ** [[Ghoulbane]] is required for the Fiery Avenger prerequisite.
+** Kill [[The froglok shin lord]].
+** Loot [[Ghoulbane]].
+** [[Ghoulbane]] is required for the Fiery Avenger prerequisite.
 
 * '''Shadow Knight — [[Innoruuk's Curse]] | Corrupted Ghoulbane'''
-  ** Kill [[The froglok shin lord]].
-  ** Loot [[Ghoulbane]].
+** Kill [[The froglok shin lord]].
+** Loot [[Ghoulbane]].
 
 {{End}}
 
@@ -316,14 +359,15 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Necromancer — [[Scythe of the Shadowed Soul]] | Symbol of the Apprentice'''
-  ** Find [[Sir Edwin Motte]] near the docks.
-  ** Kill him.
-  ** Loot [[Sir Edwin Motte's Head]].
-  ** Sir Edwin has several possible spawn locations; East Freeport is commonly used.
+** Find [[Sir Edwin Motte]] near the docks.
+** Kill him.
+** Loot [[Sir Edwin Motte's Head]].
+** Sir Edwin has several possible spawn locations; East Freeport is commonly used.
 
 * '''Paladin — [[Fiery Defender]] |  '''
-  ** Tell a peasant woman in West Freeport at /way -190, -725 "I will take it to him." Receive: Bucket of Water
-  ** Give the Bucket of Water to Joshua in West Freeport at /way -245, -710 in the back of the bakery. Receive: Bucket of Pure Water
+** Tell a peasant woman at (-190, -725) "I will take it to him." Receive: Bucket of Water
+** Give the [[Bucket of Water]] to [[Joshua]] at (-245, -710) in the back of the bakery. 
+** Receive: [[Bucket of Pure Water]]
 
 
 {{End}}
@@ -333,16 +377,25 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Bard — [[Singing Short Sword]] | Started - Maestro's Symphony Page 24 Bottom'''
-  ** Talk to Konia Swiftfoot in Western Karana (guard tower #4), receive a Torch of Misty 
-  ** Go Misty Thicket (-130, -54), South Ro (-3045, 1211), Lake Rathetear (2430, 2580) and come back.
+** Talk to [[Konia Swiftfoot]] receive a Torch of Misty 
+*** Go Misty Thicket (-130, -54), 
+***South Ro (-3045, 1211), 
+***Lake Rathetear (2430, 2580) and 
+***come back.
+
+
+* '''Shaman — [[Spear of Fate]] | after  Erud's Crossing '''
+** Turn [[Small Gem]] into [[a wandering spirit]]
+** Turn in [[Envy]], [[Woe]], and [[Marr’s Promise]] to the [[a wandering spirit]]
+** Receive a [[Sparkling Gem]]
 
 
 
 * '''Enchanter — [[Staff of the Serpent]] | Jeb's Seal components'''
-  ** Purchase a [[Quill]] and a [[Piece of Parchment]].
-  ** Use them in the quest encounter that spawns [[Thrackin Griften]].
-  ** Kill Thrackin Griften.
-  ** Loot [[White Paper]].
+** Purchase a [[Quill]] and a [[Piece of Parchment]].
+** Use them in the quest encounter that spawns [[Thrackin Griften]].
+** Kill Thrackin Griften.
+** Loot [[White Paper]].
 
 {{End}}
 
@@ -353,14 +406,14 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Shaman — [[Spear of Fate]] | Starting encounter (optional location)'''
-  ** Kill [[Peg Leg]] in the Butcherblock Mountains at location
-  ** say ,`I wish to know more` to the spawned spirit to obtain the [[Tiny Gem]].
-  ** This is a quest-triggered item, not a normal mob drop.
+** Kill [[Peg Leg]] in the Butcherblock Mountains at location
+** say ,`I wish to know more` to the spawned spirit to obtain the [[Tiny Gem]].
+** This is a quest-triggered item, not a normal mob drop.
 
 
 * '''Wizard — [[Staff of the Four]] | Do Halas first '''
-  ** Talk to Kandin Firepot in Butcherblock. Hand him Note from Arantir, say "what oil?" to receive Golem Sprocket.
-  ** Give the oil to Kandin Firepot. Receive the Staff of Gabstik and Note to Arantir.
+** Talk to Kandin Firepot in Butcherblock. Hand him Note from Arantir, say "what oil?" to receive Golem Sprocket.
+** Give the oil to Kandin Firepot. Receive the Staff of Gabstik and Note to Arantir.
 
 {{End}}
 
@@ -369,8 +422,8 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Berserker — [[Kerasian Axe of Ire]] | Trial of Strategy'''
-  ** Complete the triggered encounter with [[Praklion of the Cauldron]].
-  ** Loot [[Treanik's Tarnished Axe]].
+** Complete the triggered encounter with [[Praklion of the Cauldron]].
+** Loot [[Treanik's Tarnished Axe]].
 
 {{End}}
 
@@ -379,10 +432,10 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Druid — [[Nature Walkers Scimitar]] | Hardened Mixture'''
-  ** Forage [[Ripened Heartfruit]].
+** Forage [[Ripened Heartfruit]].
 
 * '''Ranger — [[Swiftwind]] / [[Earthcaller]] | Hardened Mixture'''
-  ** Forage [[Ripened Heartfruit]].
+** Forage [[Ripened Heartfruit]].
 
 {{End}}
 
@@ -391,27 +444,27 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Bard — [[Singing Short Sword]] | Mystical Lute Head'''
-  ** Kill [[Phinigel Autropos]].
-  ** Loot [[Kedge Backbone]].
+** Kill [[Phinigel Autropos]].
+** Loot [[Kedge Backbone]].
 
 * '''Druid — [[Nature Walkers Scimitar]] | Spirit of Faydwer'''
-  ** Kill a [[Corrupted Seahorse]].
-  ** Loot [[Kedge Cave Crystals]].
+** Kill a [[Corrupted Seahorse]].
+** Loot [[Kedge Cave Crystals]].
 
 * '''Magician — [[Orb of Mastery]] | Elemental components'''
-  ** Kill [[Undertow]].
-  ** Loot [[Blazing Wand]].
-  ** Kill [[Phinigel Autropos]].
-  ** Loot [[Staff of Elemental Mastery: Water]].
+** Kill [[Undertow]].
+** Loot [[Blazing Wand]].
+** Kill [[Phinigel Autropos]].
+** Loot [[Staff of Elemental Mastery: Water]].
 
 * '''Rogue — [[Ragebringer]] | Cazic Quill (optional)'''
-  ** Kill [[Phinigel Autropos]].
-  ** Loot [[Robe of the Kedge]].
-  ** Alternative source: rare drop from [[Coercer Q'ioul]] in [[Kithicor Forest]].
+** Kill [[Phinigel Autropos]].
+** Loot [[Robe of the Kedge]].
+** Alternative source: rare drop from [[Coercer Q'ioul]] in [[Kithicor Forest]].
 
 * '''Wizard — [[Staff of the Four]]'''
-  ** Kill [[Phinigel Autropos]].
-  ** Loot [[Blue Crystal Staff]].
+** Kill [[Phinigel Autropos]].
+** Loot [[Blue Crystal Staff]].
 
 {{End}}
 
@@ -420,17 +473,17 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Magician — [[Orb of Mastery]] | Power of the Elements'''
-  ** Kill [[A Fairy Guard]] or [[a faerie guard]].
-  ** Loot [[Power of Earth]].
+** Kill [[A Fairy Guard]] or [[a faerie guard]].
+** Loot [[Power of Earth]].
 
 * '''Druid — [[Nature Walkers Scimitar]] | Spirit of Faydwer'''
-  ** Kill a [[Corrupted brownie]].
-  ** Loot [[Green Heartwood Branch]].
+** Kill a [[Corrupted brownie]].
+** Loot [[Green Heartwood Branch]].
 
 * '''Beastlord — [[Claws of the Savage Spirit]] | Wolf Totem'''
-  ** Trigger the [[Spirit of Malevolence]] encounter.
-  ** Kill the spirit.
-  ** Loot [[Totem of the Wolf]].
+** Trigger the [[Spirit of Malevolence]] encounter.
+** Kill the spirit.
+** Loot [[Totem of the Wolf]].
 
 {{End}}
 
@@ -439,12 +492,12 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Magician — [[Orb of Mastery]] | Power of the Elements'''
-  ** Kill a [[gypsy dancer]].
-  ** Loot [[Power of Wind]].
+** Kill a [[gypsy dancer]].
+** Loot [[Power of Wind]].
 
 * '''Shaman — [[Spear of Fate]]'''
-  ** Kill [[Black Dire]].
-  ** Loot [[Black Dire Pelt]].
+** Kill [[Black Dire]].
+** Loot [[Black Dire Pelt]].
 
 {{End}}
 
@@ -453,14 +506,14 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Rogue — [[Ragebringer]] | Stanos parchment'''
-  ** Pickpocket [[Founy Jestands]].
-  ** Obtain [[Stained Parchment Top]].
+** Pickpocket [[Founy Jestands]].
+** Obtain [[Stained Parchment Top]].
 
 * '''Paladin — [[Fiery Defender]] | Gleaming Crested Breastplate '''
-  ** Find [[Jark]] in North Kaladim. 
-  ** Tell him "I will get your dinner". 
-  ** [[Nella Stonebraids]] will spawn in the temple area, tell her "Do you have Jark's Dinner?" Receive: Cold Plate of Beef and Bread
-  ** Give Cold Plate of Beef and Bread to Jark Receive: [[Pure Crystal]].
+** Find [[Jark]] in North Kaladim. 
+** Tell him "I will get your dinner". 
+** [[Nella Stonebraids]] will spawn in the temple area, tell her "Do you have Jark's Dinner?" Receive: Cold Plate of Beef and Bread
+** Give Cold Plate of Beef and Bread to Jark Receive: [[Pure Crystal]].
 
 {{End}}
 
@@ -469,11 +522,11 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Bard — [[Singing Short Sword]] | Optional lute component'''
-  ** No required mob-drop component is listed for this zone.
-  ** [[Forpar's Note to Himself]] is a quest-generated item and is not a farm drop.
+** No required mob-drop component is listed for this zone.
+** [[Forpar's Note to Himself]] is a quest-generated item and is not a farm drop.
 
 * '''Rogue — [[Ragebringer]]'''
-  ** The Tattered Parchment is a quest-generated progression item, not a mob drop.
+** The Tattered Parchment is a quest-generated progression item, not a mob drop.
 
 {{End}}
 
@@ -482,8 +535,8 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Magician — [[Orb of Mastery]] | Words of Magi'kot'''
-  ** Kill [[Tentacle Terrors]].
-  ** Loot [[Torn Page of Magi'kot pg. 2]].
+** Kill [[Tentacle Terrors]].
+** Loot [[Torn Page of Magi'kot pg. 2]].
 
 {{End}}
 
@@ -494,12 +547,31 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Wizard — [[Staff of the Four]] Halas first for Potion'''
-  ** Take the potion to Camin, receive potion back with the charge missing 
+** Take the potion to Camin, receive potion back with the charge missing 
 
 
 * '''Paladin — [[Fiery Defender]]''' need North Kaladim First and West Freeport (sneak work if faction not good)
-  ** Give [[Tainted Darksteel Breastplate]] and [[Pure Crystal]] to [[Reklon Gnallen]] in Quellious Temple in [[Erudin]] for [[Gleaming Crested Breastplate]].
-  ** Give the [[Tainted Darksteel Sword]] and  [[Bucket of Pure Water]] to [[Reklon Gnallen]] in Quellious Temple in Erudin Recieve: [[Gleaming Crested Sword]].
+** Give [[Tainted Darksteel Breastplate]] and [[Pure Crystal]] to [[Reklon Gnallen]] 
+** receive a [[Gleaming Crested Breastplate]].
+** Give the [[Tainted Darksteel Sword]] and  [[Bucket of Pure Water]] to [[Reklon Gnallen]] 
+** Recieve: [[Gleaming Crested Sword]].
+{{End}}
+
+=== [[Erud's Crossing]] ===
+
+{{CheckboxList}}
+
+* '''Shaman — [[Spear of Fate]] | after North Freeport  '''
+** Find [[Ooglyn]] Give her the [[Opaque Gem]].
+** Follow Ooglyn. She will swim past a ruined boat and eventually end up at the bottom of the ocean at location -1600, +4200 from here stay there Do NOT follow NPC
+** you just have to wait. Four minutes later, [[Srafen the Soaked]] will appear You say, 'Who else?'
+** Three minutes after Srafen appears, [[Dillon the Drowned]] will appear. You say, 'What was disastrous?'
+** 3 minutes later, [[Froham the Forgotten]] appears. You say, 'Who is Abe?'
+** 5 minutes later, [[Abe the Abandoned]] will appear. You say, 'I will give them the arrow.'
+** You recieve a [[Broken Arrow]]. 3 minutes later, Abe will depart. he say follow him but Do NOT follow
+** 3-4 minutes later [[a greater spirit]] will spawn.You say, 'What is the next path?'
+** You will receive A [[Small Gem]]. At this point, the spirit will despawn immediately, unlike the steps before it. Only one shaman can benefit from the Test of Patience at a time.
+
 {{End}}
 
 === [[Stonebrunt Mountains]] ===
@@ -507,13 +579,13 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Berserker — [[Kerasian Axe of Ire]] | Pre-loot'''
-  ** Kill a [[Gnashing Kobold]].
-  ** Loot [[Gnashing Kobold Paw]].
+** Kill a [[Gnashing Kobold]].
+** Loot [[Gnashing Kobold Paw]].
 
 * '''Beastlord — [[Claws of the Savage Spirit]] | Watcher Totem'''
-  ** Trigger the [[Spirit of Torment]] encounter.
-  ** Kill the spirit.
-  ** Loot [[Totem of the Watcher]].
+** Trigger the [[Spirit of Torment]] encounter.
+** Kill the spirit.
+** Loot [[Totem of the Watcher]].
 
 {{End}}
 
@@ -522,27 +594,28 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Magician — [[Orb of Mastery]]'''
-  ** Obtain [[Elemental Binder]] from the appropriate mobs in The Hole.
+** Obtain [[Elemental Binder]] from the appropriate mobs in The Hole.
 
 * '''Enchanter — [[Staff of the Serpent]] | Test of Phantasm'''
-  ** Kill [[The Ghost of Kindle]].
-  ** Loot [[Essence of a Ghost]].
+** Kill [[The Ghost of Kindle]].
+** Loot [[Essence of a Ghost]].
 
 * '''Paladin — [[Fiery Defender]]'''
-  ** Kill [[Keeper of the Tombs]].
-  ** Loot [[Tainted Darksteel Sword]].
+** Kill [[Keeper of the Tombs]].
+** Loot [[Tainted Darksteel Sword]].
 
 * '''Shadow Knight — [[Innoruuk's Curse]] | Dark Shroud'''
-  ** Kill a [[mimic]] in the bank area.
-  ** Loot [[Cell Key]].
-  ** Trigger and kill [[Kyrenna]].
-  ** Loot [[Blood of Kyrenna]] and [[Heart of Kyrenna]].
-  ** Kill the [[Mummy of Glohnor]].
-  ** Loot [[Head of Glohnor]] and [[Glohnor Wrappings]].
+** Kill a [[mimic]] in the bank area.
+** Loot [[Cell Key]].
+*** Trigger and kill [[Kyrenna]].
+*** Loot [[Blood of Kyrenna]] and [[Heart of Kyrenna]].
+**** Kill the [[Mummy of Glohnor]].
+**** Loot [[Head of Glohnor]] and [[Glohnor Wrappings]].
 
 * '''Shaman — [[Spear of Fate]]'''
-  ** Retrieve the ground-spawned [[Icon of the High Scale]] in [[City of Mist]].
-  ** The ring from [[High Scale Kirn]] is obtained during the triggered encounter.
+** Retrieve the ground-spawned [[Icon of the High Scale]] in [[City of Mist]].
+** Give [[Icon of the High Scale]] to [[High Scale Kirn]],  Kill him.
+** Loot the [[Engraved Ring]].
 
 {{End}}
 
@@ -553,20 +626,20 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Cleric — [[Water Sprinkler of Nem Ankh]] | Do TD fist need v2 Ornate Sea Shell '''
-  ** Give Ornate Sea Shell(v2) to Naxot Deepwater in Burning Woods
-  ** Complete the triggered [[Ixiblat Fer]] encounter.
-  ** Kill Ixiblat Fer. /way -2050, +1250
-  ** Loot [[Sceptre of Ixiblat Fer]].
+** Give Ornate Sea Shell(v2) to [[Naxot Deepwater]]
+** Complete the triggered [[Ixiblat Fer]] encounter.
+** Kill [[Ixiblat Fer]]. 
+** Loot [[Sceptre of Ixiblat Fer]].
 
 * '''Bard — [[Singing Short Sword]] | Maestro's Symphony Page 25'''
-  ** Kill [[Nezekezena]] or [[Phurzikon]].
-  ** Loot [[Red Wurm Gut]].
+** Kill [[Nezekezena]] or [[Phurzikon]].
+** Loot [[Red Wurm Gut]].
 
 * '''Magician — [[Orb of Mastery]] | Elemental components'''
-  ** Kill [[Gylton]], [[Phurzikon]] or [[Nezekezena]].
-  ** Loot [[Burning Embers]].
-  ** Kill [[Slixin Klex]].
-  ** Loot [[Dirt of Underfoot]].
+** Kill [[Gylton]], [[Phurzikon]] or [[Nezekezena]].
+** Loot [[Burning Embers]].
+*** Kill [[Slixin Klex]].
+*** Loot [[Dirt of Underfoot]].
 
 
 
@@ -577,8 +650,8 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Enchanter — [[Staff of the Serpent]] | Test of Illusion'''
-  ** Kill [[Vessel Drozlin]].
-  ** Loot [[Xolion Rod]].
+** Kill [[Vessel Drozlin]].
+** Loot [[Xolion Rod]].
 
 {{End}}
 
@@ -587,24 +660,24 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Cleric — [[Water Sprinkler of Nem Ankh]]'''
-  ** Kill [[Queen Velazul Di'zok]]. Raid
-  ** Loot [[Singed Scroll]].
+** Kill [[Queen Velazul Di'zok]]. Raid
+** Loot [[Singed Scroll]].
 
 * '''Enchanter — [[Staff of the Serpent]] | Test of Illusion'''
-  ** Kill [[Prince Selrach Di'zok]]. Raid
-  ** Loot [[Head of a Prince]].
+** Kill [[Prince Selrach Di'zok]]. Raid
+** Loot [[Head of a Prince]].
 
 * '''Monk — [[Celestial Fists]] | Robe of the Whistling Fists'''
-  ** Kill an [[iksar betrayer]].
-  ** Loot [[A Metal Pipe]] (Fi).
+** Kill an [[iksar betrayer]].
+** Loot [[A Metal Pipe]] (Fi).
 
 * '''Necromancer — [[Scythe of the Shadowed Soul]]'''
-  ** Kill [[Grand Herbalist Mak'ha]] or [[Royal Sarnak Herbalist]]. (150, 18, -286)
-  ** Loot [[Manisi Herb]].
+** Kill [[Grand Herbalist Mak'ha]] or [[Royal Sarnak Herbalist]].
+** Loot [[Manisi Herb]].
 
 * '''Warrior — [[Jagged Blade of War]]'''
-  ** Kill [[Queen Velazul Di'zok]]. Raid
-  ** Loot [[Ancient Blade]].
+** Kill [[Queen Velazul Di'zok]]. Raid
+** Loot [[Ancient Blade]].
 
 {{End}}
 
@@ -612,27 +685,31 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 
 {{CheckboxList}}
 
-* '''Magician — [[Orb of Mastery]]'''
-  ** Kill [[Neh'Ashiir]].
-  ** Loot [[Torch of the Elements]].
+*'''Magician — [[Orb of Mastery]]'''
+** Kill [[Neh'Ashiir]].
+** Loot [[Torch of the Elements]].
 
-* '''Druid — [[Nature Walkers Scimitar]] | Runecrested Bowl'''
-  ** Kill a [[black reaver]].
-  ** Loot [[Jade Reaver]].
+*'''Druid — [[Nature Walkers Scimitar]] | Runecrested Bowl'''
+** Kill a [[black reaver]].
+** Loot [[Jade Reaver]].
 
 * '''Shaman — [[Spear of Fate]]'''
-  ** Collect the six quest reports required for the Spirit Sentinel's booklet.
-  ** Kill [[Lord Ghiosk]].
-  ** Loot the three required books.
-  ** Retrieve the ground-spawned [[Icon of the High Scale]] in the temple.
-  ** Complete the triggered [[Neh'Ashiir]] encounter.
-  ** Loot [[Neh'Ashiir's Diary]].
-  ** The ring from [[High Scale Kirn]] is obtained in [[The Hole]].
+** Collect the six quest reports required for the Spirit Sentinel's booklet.
+** [[Personal Diary Page]], 
+** [[Crier's Scroll]], 
+** [[Merchant's Letter]], 
+** [[Written Announcement]], 
+** [[Priest's Diary Page]] and  
+** [[Student's Log]]
+*** Kill [[Lord Ghiosk]].
+*** Loot the three required books. [[Historic Article]], [[Head Housekeeper's Log]] and [[Crusades of the High Scale]]
+**** Retrieve the ground-spawned [[Icon of the High Scale]] in the temple.
+**** Go to The Hole. Get the Ring
+***** Give the [[Engraved Ring]] to [[Neh`Ashiir]], kill her, 
+***** loot [[Neh`Ashiir's Diary]]
+****** Give the [[Child's Tear]] to [[Lord Rak`Ashiir]] (-2, 343, 94) click elevator behind throne room. kill golem
+****** kill him and loot his Iksar Scale. 
 
-* '''Shaman — [[Spear of Fate]] | Final encounter'''
-  ** Trigger and kill [[Lord Rak'Ashiir]].
-  ** Loot [[Iksar Scale]].
-  ** This is the final faction-gated item; the Spirit Sentinel requires maximum Ally faction for the final epic step.
 
 {{End}}
 
@@ -641,12 +718,12 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Monk — [[Celestial Fists]] | Robe of the Whistling Fists'''
-  ** Kill a [[drolvarg pawbuster]].
-  ** Loot [[A Metal Pipe]] (Zan).
+** Kill a [[drolvarg pawbuster]].
+** Loot [[A Metal Pipe]] (Zan).
 
 * '''Warrior — [[Jagged Blade of War]] | Second hilt'''
-  ** Kill [[a mountain giant patriarch]].
-  ** Loot [[Giant Sized Monocle]].
+** Kill [[a mountain giant patriarch]].
+** Loot [[Giant Sized Monocle]].
 
 {{End}}
 
@@ -655,19 +732,26 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Druid — [[Nature Walkers Scimitar]] | Spirit of Kunark'''
-  ** Kill a [[Corrupted Gorilla]].
-  ** Loot [[Green Tree Bark]].
+** Kill a [[Corrupted Gorilla]].
+** Loot [[Green Tree Bark]].
 
-* '''Warrior — [[Jagged Blade of War]] | Red Scabbard'''
-  ** Kill [[Severilous]].
-  ** Loot [[Green Dragon Scales]].
-  ** Alternative source: [[Hoshkar]] in [[Veeshan's Peak]].
+* '''Shaman — [[Spear of Fate]] | Need West Karana Before'''
+** Take [[Sparkling Gem]] to [[Spirit Sentinel]]
+** Turn in [[Black Dire Pelt]] to [[Spirit Sentinel]]. 
+** Receive [[Black Fur Boots]]! 
+** Say 'How it all began'
+** Get [[Ancient Journal]] 6 slot booklet from the spirit.
+*** Combine the 6 pages, from City of Mist, in the booklet.
+*** turn in completed booklet to Spirit Sentinel
+*** Give the Three Book from [[Lord Ghiosk]] to (+3685, -640)
+**** Turn in the Neh`Ashiir's Diary to [[Spirit Sentinel]]  (+3685, -640)
+***** Take Scale to Spirit Sentinel wolf (+3685, -640) need ally +1000 faction hit from previous quest
 
 * '''Beastlord — [[Claws of the Savage Spirit]] | Gorilla Totem'''
-  ** Trigger the [[Spirit of Rage]] encounter.
-  ** If the [[Totem Fiendling]] appears, defeat it to continue the encounter.
-  ** Kill the Spirit of Rage.
-  ** Loot [[Totem of the Gorilla]].
+** Trigger the [[Spirit of Rage]] encounter.
+** If the [[Totem Fiendling]] appears, defeat it to continue the encounter.
+** Kill the Spirit of Rage.
+** Loot [[Totem of the Gorilla]].
 
 {{End}}
 
@@ -676,16 +760,16 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Enchanter — [[Staff of the Serpent]] | Test of Phantasm'''
-  ** Kill [[The Tangrin]].
-  ** Loot [[Sands of the Mystics]].
+** Kill [[The Tangrin]].
+** Loot [[Sands of the Mystics]].
 
 * '''Shaman — [[Spear of Fate]] | Starting encounter (optional location)'''
-  ** A qualifying mob can trigger a [[lesser spirit]] after it is killed.
-  ** Speak to the spawned spirit to obtain the [[Tiny Gem]].
-  ** This is a quest-triggered item, not a normal mob drop.
+** A qualifying mob can trigger a [[lesser spirit]] after it is killed.
+** Speak to the spawned spirit to obtain the [[Tiny Gem]].
+** This is a quest-triggered item, not a normal mob drop.
 
 * '''Beastlord — [[Claws of the Savage Spirit]] | Starting encounter'''
-  ** speak to Grand Animist on the island on the north side of the zone.
+** speak to Grand Animist on the island on the north side of the zone.
 
 
 {{End}}
@@ -695,22 +779,22 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Bard — [[Singing Short Sword]] | Mystical Lute Head'''
-  ** Kill [[Drolvarg Warlord]].
-  ** Loot [[Petrified Werewolf Skull]].
+** Kill [[Drolvarg Warlord]].
+** Loot [[Petrified Werewolf Skull]].
 
 * '''Druid — [[Nature Walkers Scimitar]]'''
-  ** Trigger the spawned [[Drusella Sathir]] encounter using the required quest components.
-  ** Kill the triggered Venril Sathir.
-  ** Loot [[Pulsing Green Stone]].
-  ** A multiquested Pulsing Green Stone may also be available.
+** Trigger the spawned [[Drusella Sathir]] encounter using the required quest components.
+** Kill the triggered Venril Sathir.
+** Loot [[Pulsing Green Stone]].
+** A multiquested Pulsing Green Stone may also be available.
 
 * '''Monk — [[Celestial Fists]] | Robe of the Whistling Fists'''
-  ** Kill a [[drolvarg pawbuster]].
-  ** Loot [[A Metal Pipe]] (Zan).
+** Kill a [[drolvarg pawbuster]].
+** Loot [[A Metal Pipe]] (Zan).
 
 * '''Wizard — [[Staff of the Four]]'''
-  ** Kill [[Drusella Sathir]].
-  ** Loot [[Gnarled Staff]].
+** Kill [[Drusella Sathir]].
+** Loot [[Gnarled Staff]].
 
 {{End}}
 
@@ -719,8 +803,8 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Magician — [[Orb of Mastery]] | Power of the Elements'''
-  ** Kill a [[famished ravener]], [[Hungered Ravener]] or [[Gorged Ravener]].
-  ** Loot [[Power of Water]].
+** Kill a [[famished ravener]], [[Hungered Ravener]] or [[Gorged Ravener]].
+** Loot [[Power of Water]].
 
 {{End}}
 
@@ -729,18 +813,18 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Berserker — [[Kerasian Axe of Ire]] | Trial of Blood'''
-  ** Kill [[Impervious Bloodbeast]] during the triggered trial.
-  ** Loot [[Bloodbeast Tooth]].
+** Kill [[Impervious Bloodbeast]] during the triggered trial.
+** Loot [[Bloodbeast Tooth]].
 
 * '''Druid — [[Nature Walkers Scimitar]] | Spirit of Kunark'''
-  ** Kill a [[Corrupted barracuda]].
-  ** Loot [[Pure Lakewater]].
+** Kill a [[Corrupted barracuda]].
+** Loot [[Pure Lakewater]].
 
 * '''Monk — [[Celestial Fists]] | Fist of Water'''
-  ** Complete the triggered [[Vorash]] and [[Deep]] encounter.
-  ** After Vorash dies, [[Xenevorash]] spawns.
-  ** Kill Xenevorash.
-  ** Loot [[Demon Fangs]].
+** Complete the triggered [[Vorash]] and [[Deep]] encounter.
+** After Vorash dies, [[Xenevorash]] spawns.
+** Kill Xenevorash.
+** Loot [[Demon Fangs]].
 
 {{End}}
 
@@ -749,11 +833,11 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Magician — [[Orb of Mastery]] | Elemental components'''
-  ** Kill [[Captain Rottgrime]].
-  ** Loot [[Tears of Erollisi]].
+** Kill [[Captain Rottgrime]].
+** Loot [[Tears of Erollisi]].
 
 * '''Enchanter — [[Staff of the Serpent]] | Test of Enlightenment'''
-  ** Retrieve the ground-spawned [[The One Key]].
+** Retrieve the ground-spawned [[The One Key]].
 
 {{End}}
 
@@ -762,15 +846,15 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Bard — [[Singing Short Sword]] | Maestro's Symphony Page 25'''
-  ** Kill [[Eldrig the Old]].
-  ** Loot [[Chromodrac Gut]].
+** Kill [[Eldrig the Old]].
+** Loot [[Chromodrac Gut]].
 
 * '''Monk — [[Celestial Fists]] | First Book'''
-  ** Kill any named mob in [[Skyfire Mountains]].
-  ** Loot the [[Immortals]] book.
+** Kill any named mob in [[Skyfire Mountains]].
+** Loot the [[Immortals]] book.
 
 * '''Cleric — [[Water Sprinkler of Nem Ankh]] | Orb of Vapor'''
-  ** Kill Mobs in Skyfire Mountains to get 4 x Pearlescent Fragments 
+** Kill Mobs in Skyfire Mountains to get 4 x Pearlescent Fragments 
 
 
 {{End}}
@@ -780,13 +864,13 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Druid — [[Nature Walkers Scimitar]] | Spirit of Kunark'''
-  ** Kill [[Ulump Pujluk]].
-  ** Loot [[Froglok Essence]].
+** Kill [[Ulump Pujluk]].
+** Loot [[Froglok Essence]].
 
 * '''Beastlord — [[Claws of the Savage Spirit]] | Alligator Totem'''
-  ** Trigger the [[Spirit of Sorrow]] encounter.
-  ** Kill the spirit.
-  ** Loot [[Totem of the Alligator]].
+** Trigger the [[Spirit of Sorrow]] encounter.
+** Kill the spirit.
+** Loot [[Totem of the Alligator]].
 
 {{End}}
 
@@ -795,17 +879,17 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Druid — [[Nature Walkers Scimitar]] | Spirit of Kunark'''
-  ** Trigger the [[Faydedar]] encounter.
-  ** Kill Faydedar.
-  ** Loot [[Pod of Seawater]].
+** Trigger the [[Faydedar]] encounter.
+** Kill Faydedar.
+** Loot [[Pod of Seawater]].
 
 * '''Warrior — [[Jagged Blade of War]] | Second hilt'''
-  ** Retrieve the ground-spawned [[Severely Damaged Dragon Head Hilt]] from the chessboard area.
+** Retrieve the ground-spawned [[Severely Damaged Dragon Head Hilt]] from the chessboard area.
 
 * '''Beastlord — [[Claws of the Savage Spirit]] | Shards of Broken Glass'''
-  ** Complete the [[Draz Nurakk]] encounter associated with [[Scout Sihmoj]].
-  ** Collect six [[Shards of Broken Glass]] from the spawned enemies.
-  ** Keep all six shards for the container combine.
+** Complete the [[Draz Nurakk]] encounter associated with [[Scout Sihmoj]].
+** Collect six [[Shards of Broken Glass]] from the spawned enemies.
+** Keep all six shards for the container combine.
 
 {{End}}
 
@@ -814,10 +898,10 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Druid — [[Nature Walkers Scimitar]] | Powder preparation'''
-  ** Forage [[Rose of Firiona]].
+** Forage [[Rose of Firiona]].
 
 * '''Ranger — [[Swiftwind]] / [[Earthcaller]] | Bowl and powder preparation'''
-  ** Forage [[Rose of Firiona]].
+** Forage [[Rose of Firiona]].
 
 {{End}}
 
@@ -826,9 +910,8 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Warrior — [[Jagged Blade of War]] | Red Scabbard'''
-  ** Kill [[Hoshkar]].
-  ** Loot [[Green Dragon Scales]].
-  ** Alternative source: [[Severilous]] in [[Emerald Jungle]].
+** Kill [[Hoshkar]].
+** Loot [[Green Dragon Scales]].
 
 {{End}}
 
@@ -837,69 +920,9 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Berserker — [[Kerasian Axe of Ire]] | Final trial'''
-  ** Complete the triggered goblin encounter.
-  ** Kill [[Raving Goblinmaster]].
-  ** Loot [[Maniac's Garbled Tome]].
-
-{{End}}
-
-== Luclin ==
-
-=== [[Fungus Grove]] ===
-
-{{CheckboxList}}
-
-* '''Beastlord — [[Claws of the Savage Spirit]] | Final encounter'''
-  ** Trigger [[Draz Nurakk]] through the Scout Halmia encounter.
-  ** Kill Draz Nurakk.
-  ** Loot [[Draz Nurakk's Head]].
-  ** Draz Nurakk is resistant to ordinary melee attacks; use the [[Jagged Claw of Rending]] bane weapons during the encounter.
-
-{{End}}
-
-=== [[Grimling Forest]] ===
-
-{{CheckboxList}}
-
-* '''Beastlord — [[Claws of the Savage Spirit]] | Copper Medal of War'''
-  ** Complete the scout camp event.
-  ** Follow the scout to the assigned Grimling camp.
-  ** Clear the camp and defeat any named Grimling that spawns.
-  ** Repeat the event until you obtain the [[Copper Medal of War]].
-  ** A named camp mob can drop the medal; reports vary on which camp and named mob provides it.
-
-{{End}}
-
-=== [[Maiden's Eye]] ===
-
-{{CheckboxList}}
-
-* '''Beastlord — [[Claws of the Savage Spirit]] | Armory collection'''
-  ** Kill [[Xi Xaui]] and appropriate Akhevan "death" model mobs.
-  ** Loot two [[Gem of the Void]].
-  ** These are uncommon drops; two are required.
-
-{{End}}
-
-=== [[The Deep]] ===
-
-{{CheckboxList}}
-
-* '''Beastlord — [[Claws of the Savage Spirit]] | Armory collection'''
-  ** Kill an [[ancient shrieker]].
-  ** Loot [[Chunk of Dense Fungal Padding]].
-
-{{End}}
-
-=== [[The Grey]] ===
-
-{{CheckboxList}}
-
-* '''Beastlord — [[Claws of the Savage Spirit]] | Armory collection'''
-  ** Trigger the golem traps.
-  ** Kill the golems spawned by the traps.
-  ** Loot [[Large Chunk of Perfect Acrylia Ore]].
-  ** Only golems spawned by traps are reported to drop this ore.
+** Complete the triggered goblin encounter.
+** Kill [[Raving Goblinmaster]].
+** Loot [[Maniac's Garbled Tome]].
 
 {{End}}
 
@@ -910,9 +933,9 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Warrior — [[Jagged Blade of War]] | Red Scabbard'''
-  ** Kill [[Spiroc Lord]].
-  ** Loot [[Spiroc Wingblade]].
-  ** This is a Plane of Air item, not a Plane of Sky item.
+** Kill [[Spiroc Lord]].
+** Loot [[Spiroc Wingblade]].
+** This is a Plane of Air item, not a Plane of Sky item.
 
 {{End}}
 
@@ -921,35 +944,35 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Bard — [[Singing Short Sword]] | Mystical Lute Head'''
-  ** Kill an [[Amygdalan warrior]].
-  ** Loot [[Amygdalan Tendril]].
+** Kill an [[Amygdalan warrior]].
+** Loot [[Amygdalan Tendril]].
 
 * '''Enchanter — [[Staff of the Serpent]] | Test of Phantasm'''
-  ** Kill a [[Wraith of a Shissir]].
-  ** Loot [[Head of the Serpent]].
+** Kill a [[Wraith of a Shissir]].
+** Loot [[Head of the Serpent]].
 
 * '''Shadow Knight — [[Innoruuk's Curse]] | Corrupted Ghoulbane'''
-  ** Kill [[Fright]], [[Dread]] or [[Terror]].
-  ** Loot [[Soul Leech, Dark Sword of Blood]].
-  ** This is the post-revamp source; the older source was Cazic-Thule.
+** Kill [[Fright]], [[Dread]] or [[Terror]].
+** Loot [[Soul Leech, Dark Sword of Blood]].
+** This is the post-revamp source; the older source was Cazic-Thule.
 
 * '''Shaman — [[Spear of Fate]] | Final encounter'''
-  ** Kill [[Fright]], [[Dread]] or [[Terror]] to trigger the [[Iksar Broodling]].
-  ** Kill the Iksar Broodling.
-  ** Loot [[Child's Tear]].
+** Kill [[Fright]], [[Dread]] or [[Terror]] to trigger the [[Iksar Broodling]].
+** Kill the Iksar Broodling.
+** Loot [[Child's Tear]].
 
 * '''Warrior — [[Jagged Blade of War]] | Second hilt'''
-  ** Kill [[Fright]], [[Dread]] or [[Terror]].
-  ** Loot [[Ball of Everliving Golem]].
+** Kill [[Fright]], [[Dread]] or [[Terror]].
+** Loot [[Ball of Everliving Golem]].
 
 * '''Wizard — [[Staff of the Four]]'''
-  ** Give the [[Golem Sprocket]] to a [[a broken golem]] to trigger an [[an enraged golem]].
-  ** Kill the enraged golem.
-  ** Loot [[Green Oil]].
+** Give the [[Golem Sprocket]] to a [[a broken golem]] to trigger an [[an enraged golem]].
+** Kill the enraged golem.
+** Loot [[Green Oil]].
 
 * '''Necromancer — [[Scythe of the Shadowed Soul]]'''
-  ** Kill [[Cazic Thule]] or the Plane of Fear golems.
-  ** Loot [[Slime Blood of Cazic Thule]].
+** Kill [[Cazic Thule]] or the Plane of Fear golems.
+** Loot [[Slime Blood of Cazic Thule]].
 
 {{End}}
 
@@ -958,37 +981,37 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Magician — [[Orb of Mastery]]'''
-  ** Kill [[Magi P'Tasa]].
-  ** Loot [[Staff of Elemental Mastery: Earth]].
+** Kill [[Magi P'Tasa]].
+** Loot [[Staff of Elemental Mastery: Earth]].
 
 * '''Enchanter — [[Staff of the Serpent]] | Test of Phantasm'''
-  ** Kill a [[forsaken revenant]].
-  ** Loot [[Essence of a Vampire]].
+** Kill a [[forsaken revenant]].
+** Loot [[Essence of a Vampire]].
 
 * '''Necromancer — [[Scythe of the Shadowed Soul]]'''
-  ** Kill the Plane of Hate mini-bosses.
-  ** Loot [[Eye of Innoruuk]].
+** Kill the Plane of Hate mini-bosses.
+** Loot [[Eye of Innoruuk]].
 
 * '''Paladin — [[Fiery Defender]]'''
-  ** Tainted Darksteel Breastplate - [[Thought destroyer]] or [[Thought corruptor]]
+** Tainted Darksteel Breastplate - [[Thought destroyer]] or [[Thought corruptor]]
 
 * '''Ranger — [[Swiftwind]] / [[Earthcaller]]'''
-  ** Kill the Plane of Hate mini-bosses or [[Innoruuk]].
-  ** Loot [[Shattered Emerald of Corruption]].
-  ** The mini-bosses have long respawn timers; coordinate the camp with your group or guild.
+** Kill the Plane of Hate mini-bosses or [[Innoruuk]].
+** Loot [[Shattered Emerald of Corruption]].
+** The mini-bosses have long respawn timers; coordinate the camp with your group or guild.
 
 * '''Rogue — [[Ragebringer]]'''
-  ** Retrieve the ground-spawned [[Book of Souls]].
-  ** Approximate location: -60, +325, 56.
-  ** The ground spawn has a long respawn timer.
+** Retrieve the ground-spawned [[Book of Souls]].
+** Approximate location: -60, +325, 56.
+** The ground spawn has a long respawn timer.
 
 * '''Shadow Knight — [[Innoruuk's Curse]] | Corrupted Ghoulbane'''
-  ** Kill an [[ashenbone drake]].
-  ** Loot [[Decrepit Hide]].
+** Kill an [[ashenbone drake]].
+** Loot [[Decrepit Hide]].
 
 * '''Warrior — [[Jagged Blade of War]] | Red Scabbard''' DC 
-  ** Kill [[a very unpleasant hand's]]. spam from  [[Hand of the Maestro]]
-  ** Loot [[Hand of the Maestro]].
+** Kill [[a very unpleasant hand's]]. spam from  [[Hand of the Maestro]]
+** Loot [[Hand of the Maestro]].
 
 {{End}}
 
@@ -997,86 +1020,29 @@ The list covers the 15 class epics currently listed on EQLWiki, plus the Beastlo
 {{CheckboxList}}
 
 * '''Magician — [[Orb of Mastery]]'''
-  ** Kill the appropriate mobs on the seventh island.
-  ** Loot [[Crown of Elemental Mastery]].
-  ** Alternative source for [[Pegasus Feather Cloak]]: [[Keeper of Souls]].
+** Kill the appropriate mobs on the seventh island.
+** Loot [[Crown of Elemental Mastery]].
+** Alternative source for [[Pegasus Feather Cloak]]: [[Keeper of Souls]].
 
 * '''Monk — [[Celestial Fists]] | Fist of Air'''
-  ** On Dojorn's Island (Island 1.5), trigger [[Gwan]] through the presence encounter.
-  ** Kill Gwan.
-  ** Loot [[Breath of Gwan]].
+** On Dojorn's Island (Island 1.5), trigger [[Gwan]] through the presence encounter.
+** Kill Gwan.
+** Loot [[Breath of Gwan]].
 
 * '''Necromancer — [[Scythe of the Shadowed Soul]]'''
-  ** Kill [[Keeper of Souls]].
-  ** Loot [[Black Silk Cape]]. Collect Wind Rune Neza Turn in to Drakis Bloodcaster.
-
-  **handing 10g to the Thunder Spirit Princess on Island 1 to spam Gkzzallk On Island 3
+** Kill [[Keeper of Souls]].
+** Loot [[Black Silk Cape]]. Collect Wind Rune Neza Turn in to Drakis Bloodcaster.
+***handing 10g to the Thunder Spirit Princess on Island 1 to spam Gkzzallk On Island 3
 
 * '''Ranger — [[Swiftwind]] / [[Earthcaller]]'''
-  ** Kill [[essence tamers]].
-  ** Loot [[Swirling Sphere of Color]].
+** Kill [[essence tamers]].
+** Loot [[Swirling Sphere of Color]].
 
 * '''Shadow Knight — [[Innoruuk's Curse]] | Corrupted Ghoulbane'''
-  ** Kill the appropriate Plane of Sky mobs.
-  ** Loot [[Blade of Abrogation]].
+** Kill the appropriate Plane of Sky mobs.
+** Loot [[Blade of Abrogation]].
 
 {{End}}
-
-== Trade-Skill, Vendor and Purchased Supplies ==
-
-These are required or useful components, but they are not ordinary mob-farming targets.
-
-{{CheckboxList}}
-
-* '''Bard — [[Singing Short Sword]]'''
-  ** [[Metal Bits]] — Smithing.
-  ** [[Red Dragon Scales]] — see [[Nagafen's Lair]], [[The Hole]] or [[Skyfire Mountains]].
-  ** [[White Dragon Scales]] — see [[Permafrost]] or [[Dreadlands]].
-  ** The [[Alluring Horn]] is an optional component from [[Quag Maelstrom]] in [[Ocean of Tears]].
-
-* '''Berserker — [[Kerasian Axe of Ire]]'''
-  ** [[Philter of Major Translocation]] — Alchemy.
-
-* '''Enchanter — [[Staff of the Serpent]]'''
-  ** [[Quill]] and [[Piece of Parchment]] — vendor supplies.
-  ** [[Empty Ink Vial]] — obtain from [[Reania Jukle]] in [[Qeynos Catacombs]].
-
-* '''Monk — [[Celestial Fists]]'''
-  ** [[Silk Swatch]] and [[Song: Jonthan's Whistling Warsong]] — required for the Robe of the Lost Circle combine.
-  ** [[Spell: Gather Shadows]] — required for the Shadow Silk combine.
-
-* '''Paladin — [[Fiery Defender]]'''
-  ** [[SoulFire]] and [[Fiery Avenger]] are prerequisite quest items.
-  ** Complete the separate SoulFire and Fiery Avenger quests; they are not listed as farm drops on this page.
-
-* '''Shadow Knight — [[Innoruuk's Curse]]'''
-  ** [[Platinum Bar]] — purchased or traded.
-  ** Have an Enchanter make the [[Enchanted Platinum Bar]].
-
-* '''Warrior — [[Jagged Blade of War]]'''
-  ** [[Diamond]], [[Jacinth]] and [[Black Sapphire]] — purchase or farm from other suitable sources.
-  ** [[Keg of Vox Tail Ale]] — vendor purchase.
-  ** Two [[Rebreather]]s — purchase or craft with Tinkering (trivial 175).
-
-* '''Beastlord — [[Claws of the Savage Spirit]]'''
-  ** [[Polished Acrylia Sphere]] — vendor purchase in [[Grimling Forest]].
-
-{{End}}
-
-== Items Intentionally Not Listed ==
-
-The following are omitted from the zone checklist because they are generated by quest dialogue, NPC hand-ins, or combines rather than farmed as drops:
-
-* Quest pages, seals, notes, books, and intermediate rewards created through NPC turn-ins.
-* The Bard's [[Torch of Misty]], [[Torch of Ro]], [[Torch of Rathe]] and [[Proof of Speed]] sequence.
-* The Ranger/Druid progression items such as [[Worn Note]], [[Faelin's Ring]], [[Dark Metal Coin]], [[Worn Dark Metal Coin]], [[Earth Stained Note]], [[Shiny Tin Bowl]], [[Hardened Mixture]], [[Ancient Pattern]], [[Platinum Speckled Powder]], [[Enchanted Clay]], [[Runecrested Bowl]] and the glowing stones.
-* The Cleric's [[Ornate Sea Shell]], orbs, messages and other items generated through the quest turn-ins.
-* The Enchanter's enchanted gems and staff pieces generated by the charm tests.
-* The Shaman's faction rewards, wrapped quest components and final spear.
-* The Warrior's crafted hilts, blades, totems and Red Scabbard.
-* The Beastlord's wrapped totems, seals, collection boxes and Jagged Claws of Rending.
-
-For dialogue, faction, spawn instructions, turn-in order, class restrictions and final quest completion, use the individual class guides linked below.
 
 == Individual Epic Quest Guides ==
 

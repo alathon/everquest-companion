@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "The AI override of 2026-12-13 (judged) left the Cloak of Spiroc Feathers turn-in with no NPC and no items because the Long Walkthrough names Jzil GSix (Silver Disc, Spiroc Feathers, Black Silk Cape). The Checklist turns Black Silk Cape and 1 Wind Rune Neza in to Drakis Bloodcaster, and the wiki's own Plane of Sky quest page (Necromancer Test of Power: Drakis Bloodcaster, \"bring me a black silk cape and a wind rune neza\", reward Cloak of Spiroc Feathers) agrees; the Jzil GSix lines are the stale ones. That step is restored as the Checklist states it, after the cape and the rune; the rest is the AI override as it was (the Head and Symbol hand-ins the Checklist names only in short forms, the Innoruuk mini-bosses with no single NPC, the thunder spirit princess).",
+  "note": "The AI override of 2026-12-13 (judged) left the Cloak of Spiroc Feathers turn-in with no NPC and no items because the Long Walkthrough names Jzil GSix (Silver Disc, Spiroc Feathers, Black Silk Cape). The Checklist turns Black Silk Cape and 1 Wind Rune Neza in to Drakis Bloodcaster, and the wiki's own Plane of Sky quest page (Necromancer Test of Power: Drakis Bloodcaster, \"bring me a black silk cape and a wind rune neza\", reward Cloak of Spiroc Feathers) agrees; the Jzil GSix lines are the stale ones. That step is restored as the Checklist states it, after the cape and the rune; the rest is the AI override as it was (the Head and Symbol hand-ins the Checklist names only in short forms, the Innoruuk mini-bosses with no single NPC, the thunder spirit princess). Re-stamped at 207020 (2026-12-15 delta): the page's Checklist now makes the Symbol of Testing hand-in to Kazen Fecae required and drops the \"OR Kill Kazen Fecae\" line, so the step is no longer optional and the kill is gone. The AI re-read at 207020 was not taken: it dropped the thunder spirit princess step (give her 10 gold pieces), which the page still states and which spawns Gkzzallk.",
   "override": {
     "handIns": [
       {
@@ -255,26 +255,15 @@
         "id": "f963ccdf",
         "kind": "give",
         "npc": "Kazen Fecae",
-        "optional": true,
         "order": 12,
         "part": "Symbol of Insanity",
-        "text": "OPTIONAL: Give the Symbol of Testing to Kazen Fecae"
-      },
-      {
-        "id": "78bf4ed1",
-        "kind": "kill",
-        "note": "Killing Kazen Fecae (also) triggers the Bone Golem chain",
-        "npc": "Kazen Fecae",
-        "optional": true,
-        "order": 13,
-        "part": "Symbol of Insanity",
-        "text": "OR Kill Kazen Fecae (see Kazen's page for more info on the fight)"
+        "text": "Give the Symbol of Testing to Kazen Fecae"
       },
       {
         "id": "34cadc53",
         "kind": "kill",
         "npc": "a bone golem",
-        "order": 14,
+        "order": 13,
         "part": "Symbol of Insanity",
         "text": "Go to the small inlet east of Emkel and kill a bone golem"
       },
@@ -282,7 +271,7 @@
         "id": "07b4459e",
         "kind": "kill",
         "npc": "a failed apprentice",
-        "order": 15,
+        "order": 14,
         "part": "Symbol of Insanity",
         "text": "Kill a failed apprentice"
       },
@@ -290,7 +279,7 @@
         "id": "60a9483e",
         "kind": "kill",
         "npc": "A tortured soul",
-        "order": 16,
+        "order": 15,
         "part": "Symbol of Insanity",
         "receives": [
           "Symbol of Insanity"
@@ -307,7 +296,7 @@
         "kind": "give",
         "note": "located near the dock that takes you to the Overthere",
         "npc": "Drendico Metalbones",
-        "order": 17,
+        "order": 16,
         "part": "Gzallk in a Box",
         "receives": [
           "Journal"
@@ -319,7 +308,7 @@
         "id": "450c0a12",
         "kind": "kill",
         "npc": "Keeper of Souls",
-        "order": 18,
+        "order": 17,
         "part": "Collect Cloak of Spiroc Feathers from the Necromancer Test of Power",
         "receives": [
           "Black Silk Cape"
@@ -334,7 +323,7 @@
             "item": "Wind Rune Neza"
           }
         ],
-        "order": 19,
+        "order": 18,
         "part": "Collect Cloak of Spiroc Feathers from the Necromancer Test of Power",
         "text": "Collect Wind Rune Neza from Plane of Sky kills.",
         "zone": "Plane of Sky"
@@ -353,7 +342,7 @@
         "kind": "give",
         "note": "in the Efreeti room, use a Key of Veeshan on the portal pad to port into the room",
         "npc": "Drakis Bloodcaster",
-        "order": 20,
+        "order": 19,
         "part": "Collect Cloak of Spiroc Feathers from the Necromancer Test of Power",
         "receives": [
           "Cloak of Spiroc Feathers"
@@ -364,7 +353,7 @@
       {
         "id": "834af7ad",
         "kind": "kill",
-        "order": 21,
+        "order": 20,
         "part": "Gzallk in a Box",
         "receives": [
           "Eye of Innoruuk"
@@ -377,7 +366,7 @@
         "kind": "kill",
         "note": "the golems Fright, Dread, or Terror",
         "npc": "Cazic Thule (God)",
-        "order": 22,
+        "order": 21,
         "part": "Gzallk in a Box",
         "receives": [
           "Slime Blood of Cazic Thule"
@@ -403,7 +392,7 @@
         "id": "89a1aec8",
         "kind": "give",
         "npc": "Drendico Metalbones",
-        "order": 23,
+        "order": 22,
         "part": "Gzallk in a Box",
         "receives": [
           "Prepared Regents Box"
@@ -419,7 +408,7 @@
         "id": "842fb138",
         "kind": "give",
         "npc": "Kazen Fecae",
-        "order": 24,
+        "order": 23,
         "part": "Gzallk in a Box",
         "receives": [
           "Tome of Instruction"
@@ -432,7 +421,7 @@
         "kind": "give",
         "note": "The princess respawns at 6 hours after killed/despawned.",
         "npc": "a thunder spirit princess",
-        "order": 25,
+        "order": 24,
         "part": "Gzallk in a Box",
         "text": "Give a thunder spirit princess 10 gold pieces",
         "warn": "THIS WILL DESPAWN THE THUNDER SPIRIT PRINCESS AND PREVENT A RAID ON ISLAND 1 FROM SPAWNING SIRRAN",
@@ -448,7 +437,7 @@
         "kind": "give",
         "note": "in the windmill on Island 3",
         "npc": "Gkzzallk",
-        "order": 26,
+        "order": 25,
         "part": "Gzallk in a Box",
         "receives": [
           "Gkzzallk in a Box"
@@ -466,7 +455,7 @@
         "id": "ae963d32",
         "kind": "give",
         "npc": "Kazen Fecae",
-        "order": 27,
+        "order": 26,
         "part": "Scythe of the Shadowed Soul",
         "receives": [
           "Scythe of the Shadowed Soul"
@@ -476,11 +465,11 @@
     ]
   },
   "page": "Necromancer Epic Quest",
-  "pageRev": 204316,
+  "pageRev": 207020,
   "pageid": 15171,
   "reason": "contradiction",
   "reviewedAt": "2026-12-15",
-  "rulesHash": "d6857bae908f",
+  "rulesHash": "b0026c0ce5fb",
   "validation": {
     "ok": true,
     "unmatched": [],

@@ -1,9 +1,10 @@
 {
   "by": "ai",
   "models": [
-    "haiku"
+    "haiku",
+    "sonnet"
   ],
-  "note": "The Ragged Book's giver is not named: \"Then you get Ragged Book\" follows the guildmaster's note without saying who gives it. Only the necromancer route is written out; the Shadow Knight, Monk, Shaman and Warrior routes are not. The Final combine says to turn the bag and tome into the Quest Giver, but only the Necromancer, Shadow Knight and Monk hand-ins are written. The page does not say what yields a Bone Fragment, or where a Flask of Bloodwater comes from. The bag line says 7 \"Bone dusts\" where the combine steps say Powdered Bone. The Shadow Knight and Monk hand-ins give \"the item that you have been thinking of\" without naming it.",
+  "note": "The walkthrough tells the chain in prose (class starters, Toilmaster hand-in and requests, mortician, bone combines, class hand-ins); the parser kept only the short checklist. The page never names who gives the Ragged Book or where the Flask of Bloodwater comes from, and gives final hand-ins only for Necromancer, Shadow Knight and Monk.",
   "override": {
     "handIns": [
       {
@@ -18,69 +19,71 @@
     ],
     "steps": [
       {
-        "id": "91a2f38b",
-        "kind": "talk",
-        "note": "for Shadow Knights",
-        "npc": "Squire Gristle",
+        "id": "82e9fb32",
+        "kind": "other",
         "order": 0,
-        "part": "Walkthrough",
-        "text": "Hail your class guildmaster to start the quest"
+        "part": "Checklist for quick reference",
+        "role": "action",
+        "text": "Speak with the class specific starter in Cabilis."
       },
       {
-        "id": "91a2f38b-2",
+        "id": "d94165de",
         "kind": "talk",
-        "note": "for Monks",
-        "npc": "Master Niska",
+        "npc": "Squire Gristle",
         "order": 1,
-        "part": "Walkthrough",
-        "text": "Hail your class guildmaster to start the quest"
+        "say": "no",
+        "text": "Talk to Squire Gristle (Shadow Knight)"
       },
       {
-        "id": "91a2f38b-3",
+        "id": "7b605255",
         "kind": "talk",
-        "note": "for Shamans",
-        "npc": "Hierophant Zand",
+        "npc": "Master Niska",
         "order": 2,
-        "part": "Walkthrough",
-        "text": "Hail your class guildmaster to start the quest"
+        "say": "no",
+        "text": "Talk to Master Niska (Monk)"
       },
       {
-        "id": "91a2f38b-4",
+        "id": "70494585",
         "kind": "talk",
-        "note": "for Necros",
-        "npc": "Nihilist Zeegarn",
+        "npc": "Hierophant Zand",
         "order": 3,
-        "part": "Walkthrough",
-        "text": "Hail your class guildmaster to start the quest"
+        "say": "yes",
+        "text": "Talk to Hierophant Zand (Shaman)"
       },
       {
-        "id": "91a2f38b-5",
+        "id": "a9f2f6ee",
         "kind": "talk",
-        "note": "for Warriors",
-        "npc": "Crusader Zixo",
-        "order": 4,
-        "part": "Walkthrough",
-        "text": "Hail your class guildmaster to start the quest"
-      },
-      {
-        "id": "969287bc",
-        "kind": "talk",
-        "note": "As an example, here is the necromancer version",
         "npc": "Nihilist Zeegarn",
-        "order": 5,
-        "part": "Walkthrough",
-        "say": "I do not have my drape of the brood",
-        "text": "Tell Nihilist Zeegarn you do not have your drape of the brood"
+        "order": 4,
+        "say": "no",
+        "text": "Talk to Nihilist Zeegarn (Necromancer)"
       },
       {
-        "id": "948ab214",
-        "kind": "get",
+        "id": "8404e610",
+        "kind": "talk",
+        "note": "He patrols outside the Warrior's Guild",
+        "npc": "Crusader Zixo",
+        "order": 5,
+        "say": "no",
+        "text": "Talk to Crusader Zixo (Warrior)"
+      },
+      {
+        "id": "e74a9052",
+        "kind": "talk",
+        "note": "Beastlords do not require Penance.",
+        "npc": "Prime Patriarch Vuzx",
         "order": 6,
-        "part": "Toilmaster",
+        "text": "Beastlords: do the first quest from Prime Patriarch Vuzx"
+      },
+      {
+        "id": "ba2459cc",
+        "kind": "get",
+        "order": 7,
+        "part": "Checklist for quick reference",
         "receives": [
           "Ragged Book"
         ],
-        "text": "Get the Ragged Book"
+        "text": "Obtain Ragged Book from the class specific starter, using the unique dialogue for that NPC. (See below)"
       },
       {
         "gives": [
@@ -88,68 +91,66 @@
             "item": "Ragged Book"
           }
         ],
-        "id": "95665b24",
+        "id": "712bf87f",
         "kind": "give",
         "npc": "the Toilmaster",
-        "order": 7,
+        "order": 8,
+        "part": "Checklist for quick reference",
         "receives": [
           "Rites of Exoneration"
         ],
-        "text": "Give Ragged Book to the Toilmaster",
-        "zone": "East Cabilis"
+        "text": "Turn in the Ragged Book to the Toilmaster and keep the book he returns to you"
       },
       {
-        "id": "1c0cc4dc",
+        "id": "17b290f2",
         "kind": "talk",
         "note": "You have to make this thing proc 56 times.",
         "npc": "the Toilmaster",
-        "order": 8,
-        "part": "Toilmaster",
+        "order": 9,
         "receives": [
           "Hammer of Exoneration"
         ],
-        "text": "Ask the Toilmaster for the Hammer of Exoneration",
-        "zone": "East Cabilis"
+        "say": "I need the Hammer of Exoneration",
+        "text": "Ask the Toilmaster for the hammer"
       },
       {
-        "id": "d37e9700",
+        "id": "2d39750f",
         "kind": "talk",
-        "note": "an 8 slot bag, that you will put 7 Bone dusts in, and 1 Flask of Bloodwater",
         "npc": "the Toilmaster",
-        "order": 9,
-        "part": "Toilmaster",
+        "order": 10,
+        "part": "Checklist for quick reference",
         "receives": [
           "Penance Bag"
         ],
-        "text": "Ask the Toilmaster for the bag",
-        "zone": "East Cabilis"
+        "say": "I need the bag",
+        "text": "Obtain Penance Bag from Toilmaster (/say 'I need the bag' to him)"
       },
       {
-        "id": "fbc09e98",
+        "id": "e6ffc917",
         "kind": "talk",
         "note": "in the building near the necro guild on the wall",
         "npc": "a mortician",
-        "order": 10,
-        "part": "Toilmaster",
+        "order": 11,
+        "part": "Checklist for quick reference",
         "receives": [
           "Grotesque Mortar and Pestle"
         ],
-        "text": "Ask a mortician for a mortar and pestle",
+        "say": "I desire a mortar and pestle",
+        "text": "Obtain Grotesque Mortar and Pestle from a mortician in a building next to the Necromancer guild (/say 'I need the mortar and pestle' to him)",
         "zone": "Cabilis"
       },
       {
-        "id": "8bd33480",
+        "id": "2d69f9e1",
         "kind": "get",
         "note": "Bloodmaw in the Great Divide is the perfect mob to proc on.",
-        "order": 11,
-        "part": "Toilmaster",
+        "order": 12,
         "receives": [
           "Bone Fragment"
         ],
-        "text": "Get 8 Bone Fragments"
+        "text": "Get Bone Fragments by hammering mobs"
       },
       {
-        "id": "2dfb1858",
+        "id": "56696427",
         "kind": "craft",
         "needs": [
           {
@@ -160,16 +161,15 @@
             "item": "Grotesque Mortar and Pestle"
           }
         ],
-        "note": "You need 7 of them.",
-        "order": 12,
-        "part": "Final combine",
+        "note": "Put that in the Penance Bag. You need 7 of them.",
+        "order": 13,
         "receives": [
           "Powdered Bone"
         ],
-        "text": "Combine 8 Bone Fragments in the Grotesque Mortar and Pestle to get Powdered Bone"
+        "text": "Combine 8 Bone Fragments in the mortar and pestle"
       },
       {
-        "id": "932efa34",
+        "id": "ac7e3afb",
         "kind": "craft",
         "needs": [
           {
@@ -183,12 +183,11 @@
             "item": "Penance Bag"
           }
         ],
-        "order": 13,
-        "part": "Final combine",
+        "order": 14,
         "receives": [
           "Filled Penance Bag"
         ],
-        "text": "Put 7 Powdered Bones and 1 Flask of Bloodwater in the Penance Bag and press Combine"
+        "text": "Combine 7 Powdered Bones and one Flask of Bloodwater in the Penance Bag"
       },
       {
         "gives": [
@@ -199,15 +198,14 @@
             "item": "Rites of Exoneration"
           }
         ],
-        "id": "24da1f13",
+        "id": "6bb28ee7",
         "kind": "give",
         "npc": "Nihilist Zeegarn",
-        "order": 14,
-        "part": "Necromancer final hand-in",
+        "order": 15,
         "receives": [
           "Newbie Robe"
         ],
-        "text": "Hand the Rites of Exoneration and Filled Penance Bag to Nihilist Zeegarn"
+        "text": "Hand the Filled Penance Bag and Rites of Exoneration to Nihilist Zeegarn"
       },
       {
         "factions": [
@@ -222,18 +220,17 @@
         ],
         "gives": [
           {
-            "item": "Filled Penance Bag"
+            "item": "Rites of Exoneration"
           },
           {
-            "item": "Rites of Exoneration"
+            "item": "Filled Penance Bag"
           }
         ],
-        "id": "954f0662",
+        "id": "9cf6c771",
         "kind": "give",
         "npc": "Squire Gristle",
-        "order": 15,
-        "part": "Shadow Knight final hand-in",
-        "text": "Hand the Rites of Exoneration and Filled Penance Bag to Squire Gristle"
+        "order": 16,
+        "text": "Hand the book and Filled bag to Squire Gristle"
       },
       {
         "factions": [
@@ -248,23 +245,22 @@
         ],
         "gives": [
           {
-            "item": "Filled Penance Bag"
+            "item": "Rites of Exoneration"
           },
           {
-            "item": "Rites of Exoneration"
+            "item": "Filled Penance Bag"
           }
         ],
-        "id": "eb65fd1d",
+        "id": "9e369268",
         "kind": "give",
         "npc": "Master Niska",
-        "order": 16,
-        "part": "Monk final hand-in",
-        "text": "Hand the Rites of Exoneration and Filled Penance Bag to Master Niska"
+        "order": 17,
+        "text": "Hand the book and Filled bag to Master Niska"
       }
     ]
   },
   "page": "The Penance",
-  "pageRev": 203520,
+  "pageRev": 206997,
   "pageid": 15584,
   "reading": {
     "factionGates": [],
@@ -280,66 +276,74 @@
       }
     ],
     "page": "The Penance",
-    "pageRev": 203520,
+    "pageRev": 206997,
     "prereqQuests": [],
     "problems": [
-      "The Ragged Book's giver is not named: \"Then you get Ragged Book\" follows the guildmaster's note without saying who gives it.",
-      "Only the necromancer route is written out; the Shadow Knight, Monk, Shaman and Warrior routes are not.",
-      "The Final combine says to turn the bag and tome into the Quest Giver, but only the Necromancer, Shadow Knight and Monk hand-ins are written.",
-      "The page does not say what yields a Bone Fragment, or where a Flask of Bloodwater comes from.",
-      "The bag line says 7 \"Bone dusts\" where the combine steps say Powdered Bone.",
-      "The Shadow Knight and Monk hand-ins give \"the item that you have been thinking of\" without naming it."
+      "The page does not say which NPC gives the Ragged Book; 'Then you get Ragged Book' follows the necromancer example.",
+      "The page does not say where the Flask of Bloodwater comes from.",
+      "The Toilmaster section puts 7 Bone dusts in the bag; the final combine says 7 Powdered Bones.",
+      "The Shadow Knight and Monk hand-ins say the NPC returns 'the item that you have been thinking of' and do not name it.",
+      "Final hand-ins are given for Necromancer, Shadow Knight and Monk only; Warrior and Shaman are not stated.",
+      "The Guild Master that starts the quest is not named."
     ],
     "steps": [
       {
+        "kind": "other",
+        "part": "Walkthrough",
+        "role": "action",
+        "text": "Hail your Guild Master to start the quest"
+      },
+      {
         "kind": "talk",
-        "note": "for Shadow Knights",
         "npc": "Squire Gristle",
         "part": "Walkthrough",
-        "text": "Hail your class guildmaster to start the quest"
+        "say": "no",
+        "text": "Talk to Squire Gristle (Shadow Knight)"
       },
       {
         "kind": "talk",
-        "note": "for Monks",
         "npc": "Master Niska",
         "part": "Walkthrough",
-        "text": "Hail your class guildmaster to start the quest"
+        "say": "no",
+        "text": "Talk to Master Niska (Monk)"
       },
       {
         "kind": "talk",
-        "note": "for Shamans",
         "npc": "Hierophant Zand",
         "part": "Walkthrough",
-        "text": "Hail your class guildmaster to start the quest"
+        "say": "yes",
+        "text": "Talk to Hierophant Zand (Shaman)"
       },
       {
         "kind": "talk",
-        "note": "for Necros",
         "npc": "Nihilist Zeegarn",
         "part": "Walkthrough",
-        "text": "Hail your class guildmaster to start the quest"
+        "say": "no",
+        "text": "Talk to Nihilist Zeegarn (Necromancer)"
       },
       {
         "kind": "talk",
-        "note": "for Warriors",
+        "note": "He patrols outside the Warrior's Guild",
         "npc": "Crusader Zixo",
         "part": "Walkthrough",
-        "text": "Hail your class guildmaster to start the quest"
+        "say": "no",
+        "text": "Talk to Crusader Zixo (Warrior)"
       },
       {
         "kind": "talk",
-        "note": "As an example, here is the necromancer version",
-        "npc": "Nihilist Zeegarn",
+        "note": "Beastlords do not require Penance.",
+        "npc": "Prime Patriarch Vuzx",
         "part": "Walkthrough",
-        "say": "I do not have my drape of the brood",
-        "text": "Tell Nihilist Zeegarn you do not have your drape of the brood"
+        "text": "Beastlords: do the first quest from Prime Patriarch Vuzx"
       },
       {
         "kind": "get",
-        "part": "Toilmaster",
-        "receives": [
-          "Ragged Book"
+        "needs": [
+          {
+            "item": "Ragged Book"
+          }
         ],
+        "part": "Toilmaster",
         "text": "Get the Ragged Book"
       },
       {
@@ -354,8 +358,14 @@
         "receives": [
           "Rites of Exoneration"
         ],
-        "text": "Give the Ragged Book to the Toilmaster",
-        "zone": "East Cabilis"
+        "text": "Give the Ragged Book to the Toilmaster"
+      },
+      {
+        "kind": "talk",
+        "npc": "the Toilmaster",
+        "part": "Toilmaster",
+        "say": "Hail The Toilmaster",
+        "text": "Hail the Toilmaster"
       },
       {
         "kind": "talk",
@@ -365,39 +375,56 @@
         "receives": [
           "Hammer of Exoneration"
         ],
-        "text": "Ask the Toilmaster for the Hammer of Exoneration",
-        "zone": "East Cabilis"
+        "say": "I need the Hammer of Exoneration",
+        "text": "Ask the Toilmaster for the hammer"
       },
       {
         "kind": "talk",
-        "note": "an 8 slot bag, that you will put 7 Bone dusts in, and 1 Flask of Bloodwater",
+        "note": "Hands you an 8 slot bag, that you will put 7 Bone dusts in, and 1 Flask of Bloodwater.",
         "npc": "the Toilmaster",
         "part": "Toilmaster",
         "receives": [
           "Penance Bag"
         ],
-        "text": "Ask the Toilmaster for the bag",
-        "zone": "East Cabilis"
+        "say": "I need the bag",
+        "text": "Ask the Toilmaster for a bag"
       },
       {
         "kind": "talk",
         "note": "in the building near the necro guild on the wall",
         "npc": "a mortician",
         "part": "Toilmaster",
-        "receives": [
-          "Grotesque Mortar and Pestle"
-        ],
-        "text": "Ask a mortician for a mortar and pestle",
+        "say": "Hail a mortician",
+        "text": "Hail a mortician in Cabilis",
         "zone": "Cabilis"
       },
       {
-        "kind": "get",
-        "note": "Bloodmaw in the Great Divide is the perfect mob to proc on.",
+        "kind": "talk",
+        "note": "It's an 8 slot container.",
+        "npc": "a mortician",
         "part": "Toilmaster",
         "receives": [
-          "Bone Fragment"
+          "Grotesque Mortar and Pestle"
         ],
-        "text": "Get 8 Bone Fragments"
+        "say": "I desire a mortar and pestle",
+        "text": "Ask a mortician for a mortar and pestle"
+      },
+      {
+        "kind": "get",
+        "needs": [
+          {
+            "item": "Bone Fragment"
+          }
+        ],
+        "note": "Bloodmaw in the Great Divide is the perfect mob to proc on.",
+        "part": "Toilmaster",
+        "text": "Get Bone Fragments by hammering mobs"
+      },
+      {
+        "kind": "other",
+        "part": "Toilmaster",
+        "role": "action",
+        "text": "Spawn a level 70 Test dummy in the Arena and hammer it"
       },
       {
         "kind": "craft",
@@ -410,12 +437,12 @@
             "item": "Grotesque Mortar and Pestle"
           }
         ],
-        "note": "You need 7 of them.",
+        "note": "Put that in the Penance Bag. You need 7 of them.",
         "part": "Final combine",
         "receives": [
           "Powdered Bone"
         ],
-        "text": "Combine 8 Bone Fragments in the Grotesque Mortar and Pestle to get Powdered Bone"
+        "text": "Combine 8 Bone Fragments in the mortar and pestle"
       },
       {
         "kind": "craft",
@@ -435,7 +462,7 @@
         "receives": [
           "Filled Penance Bag"
         ],
-        "text": "Put 7 Powdered Bones and 1 Flask of Bloodwater in the Penance Bag and press Combine"
+        "text": "Combine 7 Powdered Bones and one Flask of Bloodwater in the Penance Bag"
       },
       {
         "gives": [
@@ -452,7 +479,7 @@
         "receives": [
           "Newbie Robe"
         ],
-        "text": "Hand the Rites of Exoneration and Filled Penance Bag to Nihilist Zeegarn"
+        "text": "Hand the Filled Penance Bag and Rites of Exoneration to Nihilist Zeegarn"
       },
       {
         "factions": [
@@ -467,16 +494,16 @@
         ],
         "gives": [
           {
-            "item": "Filled Penance Bag"
+            "item": "Rites of Exoneration"
           },
           {
-            "item": "Rites of Exoneration"
+            "item": "Filled Penance Bag"
           }
         ],
         "kind": "give",
         "npc": "Squire Gristle",
         "part": "Shadow Knight final hand-in",
-        "text": "Hand the Rites of Exoneration and Filled Penance Bag to Squire Gristle"
+        "text": "Hand the book and Filled bag to Squire Gristle"
       },
       {
         "factions": [
@@ -491,27 +518,31 @@
         ],
         "gives": [
           {
-            "item": "Filled Penance Bag"
+            "item": "Rites of Exoneration"
           },
           {
-            "item": "Rites of Exoneration"
+            "item": "Filled Penance Bag"
           }
         ],
         "kind": "give",
         "npc": "Master Niska",
         "part": "Monk final hand-in",
-        "text": "Hand the Rites of Exoneration and Filled Penance Bag to Master Niska"
+        "text": "Hand the book and Filled bag to Master Niska"
       }
     ],
-    "wikiFix": "Add a Checklist section naming the Ragged Book's giver, the sources of Bone Fragment and Flask of Bloodwater, and the Warrior and Shaman hand-ins, as the Crusader's Test pages do."
+    "wikiFix": "Add a Checklist section listing each class's starter, the Toilmaster steps, the Flask of Bloodwater source, and each class's final hand-in with the item returned named."
   },
-  "reason": "missing",
-  "reviewedAt": "2026-12-12",
-  "rulesHash": "b3dd342a9b75",
+  "reason": "prose",
+  "reviewedAt": "2026-12-15",
+  "ruled": [
+    "steps: drops the rule step craft (\"Combine 7 Bone Dust and one Flask of Bloodwater in the Bag\")",
+    "steps: drops the rule step craft (\"Farm with the hammer proc until you have 8 Bones, combine th\")"
+  ],
+  "rulesHash": "9b5e30c8408a",
   "signals": [
+    "proseSteps",
     "uncoveredHandIn",
     "unaccountedItems",
-    "stepsPartial",
     "pageChanged"
   ],
   "validation": {
@@ -522,5 +553,5 @@
     ]
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section naming the Ragged Book's giver, the sources of Bone Fragment and Flask of Bloodwater, and the Warrior and Shaman hand-ins, as the Crusader's Test pages do."
+  "wikiFix": "Name the Ragged Book's giver and the Flask of Bloodwater's source; add final hand-ins for Warrior and Shaman; name the item returned in the Shadow Knight and Monk hand-ins; make 'Bone dusts' and 'Powdered Bones' one name; add the Hammer of Exoneration step to the Checklist with the others."
 }

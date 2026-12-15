@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-14T19:47:20.723Z",
+  "scrapedAt": "2026-12-15T09:28:08.235Z",
   "source": "eqlwiki.com — Category:Quests + quest subcategories + recentchanges delta (scripts/scrape-delta.mts)",
   "quests": [
     {
@@ -18066,32 +18066,6 @@
       ]
     },
     {
-      "name": "Iksar Penance",
-      "page": "Iksar Penance",
-      "startZone": "Cabilis",
-      "giver": "Varies per Class",
-      "classes": [
-        "Monk",
-        "Necromancer",
-        "Shaman",
-        "Shadow Knight",
-        "Warrior"
-      ],
-      "relatedZones": [
-        "ZONE_NAME"
-      ],
-      "relatedNpcs": [
-        "The Toilmaster"
-      ],
-      "requiredItems": [
-        "Ragged Book",
-        "Hammer of Exoneration",
-        "Penance Bag",
-        "Grotesque Mortar and Pestle"
-      ],
-      "expReward": true
-    },
-    {
       "name": "Iksar Prisoner Quest",
       "page": "Iksar Prisoner Quest",
       "eraTag": "Kunark",
@@ -23840,7 +23814,7 @@
         "Forsaken Pariah Mask",
         "Evergreen Ivy Ringband",
         "Stem of Candlestick",
-        "Stein",
+        "Foot of Candlestick",
         "Eye of RokGus",
         "Gem of Yet to Come",
         "Jewel of Ganak",
@@ -37190,8 +37164,8 @@
       "name": "The Penance",
       "page": "The Penance",
       "eraTag": "Kunark",
-      "startZone": "East Cabilis",
-      "giver": "Crusader Zixo",
+      "startZone": "Cabilis",
+      "giver": "Master Niska (Monk), Nihilist Zeegarn (Necromancer), Squire Gristle (Shadow Knight), Hierophant Zand (Shaman), Crusader Zixo (Warrior)",
       "minLevel": 1,
       "classes": [
         "Monk",
@@ -37212,15 +37186,23 @@
         },
         {
           "name": "Partisan's Pike"
+        },
+        {
+          "name": "Ragged Book"
+        },
+        {
+          "name": "Hammer of Exoneration"
+        },
+        {
+          "name": "Penance Bag"
+        },
+        {
+          "name": "Grotesque Mortar and Pestle"
         }
       ],
       "requiredItems": [
-        "Ragged Book",
         "Rites of Exoneration",
-        "Hammer of Exoneration",
-        "Penance Bag",
         "Flask of Bloodwater",
-        "Grotesque Mortar and Pestle",
         "Bone Fragment",
         "Powdered Bone",
         "Filled Penance Bag"

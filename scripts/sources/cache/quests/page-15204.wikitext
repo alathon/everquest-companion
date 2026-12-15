@@ -123,6 +123,7 @@
 ** Give Piece of Parchment, Quill and [[Rile's Shattered Blade]] to [[Haggle Baron Dalnir]] to receive [[Greenmist Design Pattern]]
 ** In the [[Always Works|Dalnir Grand Forge]] combine [[Greenmist Design Pattern]], [[Chunk of Tynnonium]], [[Hammer of 1406]], and [[Notes from the Greenmist Tome]] to receive [[Greenmist Khukri Blade]]
 ** In the Dalnir Grand Forge combine [[Lord of Pain's Khukri]], [[Greenish Metal Shard]], [[Greenmist Khukri Blade]], [[Notes from the Greenmist Tome]], and [[Hammer of 1406]] to forge [[Greenmist]]
+{{End}}
 
 == Walkthrough ==
 
@@ -411,7 +412,7 @@ You receive your [[Crusader's Khukri]].
 
 == Crusader's Test of the The Hero (#6) ==
 
-Lord Qyzar is standing on the parapet one level up in the SK guild, at +1005, -150. At the end of the previous quest, he mentioned the [visceral dagger].
+Lord Qyzar is on the bottom floor of the [[Cabilis]] Shadow Knight guild, at 956, 349. At the end of the previous quest, he mentioned the [visceral dagger].
 
 You say, 'What of the visceral dagger?'
 
@@ -432,18 +433,22 @@ Lord Qyzar gazes in astonishment at the dagger. 'Ahhh!! You have brought the sac
 You receive the [[Hero's Khukri]].
 
 == Crusader's Test of the Lord (#7) ==
+Talk to [[Arch Duke Xog]] on the second floor of the [[Cabilis]] Shadow Knight guild: 
+
+: Arch Duke Xog says, 'These are the sacred unholy grounds of the Crusaders of Greenmist and the Scaled Mystics.  If you do not belong to us, you must leave this temple at once or learn great suffering in the name of Cazic-Thule.'
 
 You say, 'What about the Crusaders of Greenmist?'
 
-: Arch Duke Xog appears surprised at your words. 'You know of Greenmist? The Unholy Khukri of Rile? We once had knowledge of this weapon, but when our great cities were destroyed in 1056 A.G., so, too, were all the great libraries. We lost all records. An explorer named [Argest] claimed to have found one library still intact. Pure babble.'
+: Arch Duke Xog appears surprised at your words.  'You know of Greenmist?  The Unholy Khukri of Rile?  We once had knowledge of this weapon, but when our great cities were destroyed in 1056 A.G., so, too, were all the great libraries.  We lost all records.  An explorer named [Argest] claimed to have found one library still intact.  Pure babble.'
 
 You say, 'Who is Argest?'
 
-: Arch Duke Xog says 'Once a Lord of Pain, Argest is now a great explorer. No lizard has seen more of Kunark than he. He returned one season ago to tell tales of an [ancient library]. He said that he believed that there he would find a tome which would reveal the location of the ancient crusader weapon, Greenmist.'
+: Arch Duke Xog says, 'Once a Lord of Pain, Argest is now a great explorer.  No lizard has seen more of Kunark than he.  He returned one season ago to tell tales of an [ancient library].  He said that he believed that there he would find a tome which would reveal the location of the ancient crusader weapon, Greenmist.'
 
 You say, 'What about the ancient libraries?'
+You say, 'ancient library'
 
-: Arch Duke Xog says 'There are many ancient libraries yet to be discovered. Our once great cities have been decimated, if not by our foes, then by nature itself. Within the outlands are many ruins which have yet to reveal themselves. We look forward to the discovery of these ruins by such explorers as Lord [Argest] the Great.'
+: Arch Duke Xog says, 'There are many ancient libraries yet to be discovered.  Our once great cities have been decimated, if not by our foes, then by nature itself.  Within the outlands are many ruins which have yet to reveal themselves.  We look forward to the discovery of these ruins by such explorers as Lord [Argest] the Great.'
 
 You say, 'Where is argest?'
 
