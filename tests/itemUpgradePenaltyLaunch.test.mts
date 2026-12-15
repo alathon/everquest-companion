@@ -67,8 +67,17 @@ test('A GROWING PENALTY IS THE BONUS RULE ON ITS SIZE, SIGN PUT BACK: IT ROUNDS 
   assert.equal(scalePrimary(0, at(5), true), 0)
 })
 
-test("STONEMELDER'S BAND +6 AT 8/64 (THE OWNER'S WINDOW, 2026-12-10): AN OLD ITEM'S PENALTIES SHRINK, ON THE STRAIGHT LINE", () => {
-  // The window: AC 29, AGI -14, DEX -14. -35 + round(35 x 6.125 / 10) = -35 + 21; on the merge curve (6.17) it would read -13.
+test("BRACER OF THE WITLESS +1 -> +2 (THE OWNER'S WINDOWS, 2026-12-14): STILL GROWING AT +2", () => {
+  // The windows: AC 12 -> 13, HP 98 -> 102, Mana -52 -> -54, STR/STA/DEX 13 -> 14, INT/WIS/CHA -17 -> -18,
+  // SV Fire -11 -> -12, SV Cold 11 -> 12, SV Void 1 -> 2, Weight 3.1 -> 2.9.
+  const s = scaledAs(WITLESS, WITLESS_PAGE, at(2))
+  assert.equal(s.ac, 13)
+  assert.deepEqual(WITLESS_KEYS.map((k) => statOf(s, k)), ['+102', '-54', '+14', '+14', '+14', '-18', '-18', '-18', '-12', '+12', '+2'])
+  assert.equal(s.weight, '2.9')
+})
+
+test("STONEMELDER'S BAND +6 AT 8/64 (THE OWNER'S WINDOW, 2026-12-10): AN OLD ITEM'S PENALTIES SHRINK, FLOORED", () => {
+  // The window: AC 29, AGI -14, DEX -14. -35 + floor(35 x log2(72) / 10) = -35 + floor(21.6); the line floored says 21 too.
   assert.equal(penaltiesGrowFor(`${BAND} +6`, BAND, BAND_PAGE), false)
   assert.equal(withPenaltyRule(BAND_PAGE, false), BAND_PAGE, 'an old item keeps its block as it is')
   const s = scaledAs(BAND, BAND_PAGE, at(6, 8))
@@ -78,15 +87,37 @@ test("STONEMELDER'S BAND +6 AT 8/64 (THE OWNER'S WINDOW, 2026-12-10): AN OLD ITE
   assert.deepEqual(['DEX', 'AGI'].map((k) => statOf(scaledAs(BAND, BAND_PAGE, at(10)), k)), ['0', '0'])
 })
 
-test('FUNGUS COVERED SCALE TUNIC AND ROD OF ANNIHILATION: KUNARK BANNERS, PRE-LAUNCH PAGES, SO THEY SHRINK', () => {
+test('FUNGUS COVERED SCALE TUNIC: A KUNARK BANNER AND A PRE-LAUNCH PAGE, SO IT SHRINKS', () => {
   // The tunic's window (+2 at 3/4, 2026-12-08, after the Kunark patch) read DEX/AGI -10 -> -8 (itemUpgradeKunarkWindows.test.mts).
   const tunic = parseStatsBlock('LORE ITEM\n\nSlot: CHEST\n\nAC: 21\n\nSTR: +2 DEX: -10 INT: +2 AGI: -10\n\nWT: 2.0 Size: SMALL')
   assert.equal(penaltiesGrowFor('Fungus Covered Scale Tunic +2', 'Fungus Covered Scale Tunic', tunic), false)
   assert.deepEqual(['AGI', 'DEX'].map((k) => statOf(scaledAs('Fungus Covered Scale Tunic', tunic, at(2, 3)), k)), ['-8', '-8'])
-  // Rod of Annihilation (Old Sebilis, INT -50): no window yet; on the shrink rule, -50 + round(50 x 1.5 / 10) = -42 at +1 1/2.
-  const rod = parseStatsBlock('MAGIC ITEM LORE ITEM\n\nSlot: PRIMARY\n\nINT: -50')
-  assert.equal(penaltiesGrowFor('Rod of Annihilation', 'Rod of Annihilation', rod), false)
-  assert.equal(statOf(scaledAs('Rod of Annihilation', rod, at(1, 1)), 'INT'), '-42')
+})
+
+test("ROD OF ANNIHILATION +4 AND +10 (THE OWNER'S WINDOWS, 2026-12-14): A PRE-LAUNCH PAGE WHOSE PENALTIES GROW", () => {
+  // Its page is in the baseline (the wiki had it in August), yet the windows grow both penalties with the bonus rule:
+  // Mana -700 -> -1000, INT -280 -> -400, DMG 84 -> 120, SV Magic 14 -> 20, Weight 3.2 -> 0.5.
+  const rod = parseStatsBlock(
+    'LORE EQUIPPED ATTUNABLE PLACEABLE\n\nSlot: PRIMARY\n\nSkill: 1H Blunt Atk Delay: 40\n\nDMG: 60 \n\nINT: -200 MANA: -500\n\nSV MAGIC: +10\n\nWT: 5.0 Size: MEDIUM'
+  )
+  assert.ok(baseline.keys.includes('rod of annihilation'))
+  assert.equal(penaltiesGrowFor('Rod of Annihilation +4', 'Rod of Annihilation', rod), true)
+  for (const [tier, mana, int, dmg, magic, wt] of [[4, '-700', '-280', 84, '+14', '3.2'], [10, '-1000', '-400', 120, '+20', '0.5']] as const) {
+    const s = scaledAs('Rod of Annihilation', rod, at(tier))
+    assert.deepEqual(['MANA', 'INT', 'SV MAGIC'].map((k) => statOf(s, k)), [mana, int, magic], `+${String(tier)}`)
+    assert.equal(s.dmg, dmg)
+    assert.equal(s.weight, wt)
+  }
+})
+
+test("HAMMERED GOLDEN HOOP +0 -> +1 (THE OWNER'S WINDOW, 2026-12-14): A PENALTY PAST TEN SHRINKS BY THE FLOOR", () => {
+  // The window: AC -15 -> -14, HP 75 -> 82, STA 8 -> 9, SV Magic 5 -> 6, SV Void 0 -> 1. The slider's round said -13.
+  const hoop = parseStatsBlock('Lore Equipped, Attunable\n\nSlot: EAR\n\nAC: -15\n\nSTA: +8 HP: +75\n\nSV MAGIC: +5\n\nWT: 0.1 Size: TINY')
+  assert.ok(baseline.keys.includes('hammered golden hoop'))
+  assert.equal(penaltiesGrowFor('Hammered Golden Hoop', 'Hammered Golden Hoop', hoop), false)
+  const s = scaledAs('Hammered Golden Hoop', hoop, at(1))
+  assert.equal(s.ac, -14)
+  assert.deepEqual(['HP', 'STA', 'SV MAGIC', 'SV VOID'].map((k) => statOf(s, k)), ['+82', '+9', '+6', '+1'])
 })
 
 test('POISON WIND CENSER +3 AT 0/8 (THE OWNER\'S WINDOW, 2026-12-12): A KUNARK ITEM NEW TO EQL AT THE LAUNCH STILL SHRINKS', () => {

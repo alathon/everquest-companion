@@ -233,12 +233,14 @@ test('a negative stat SHRINKS toward zero by the tier and stops there', () => {
 })
 
 // Stonemelder's Band (EAR, AC 18, DEX -35, AGI -35) is the owner's reading, 2026-09-28: both
-// penalties read 0 at +10. The steps between are the slider's own rule, not readings.
-test('a penalty past ten shrinks by a tenth of itself a tier, and reads the fraction', () => {
+// penalties read 0 at +10. The steps between are floored on the merge curve since 2026-12-14 (the Hammered
+// Golden Hoop's AC -15 reads -14 at +1; itemUpgradePenaltyLaunch.test.mts), not the slider's round.
+test('a penalty past ten shrinks by a tenth of itself a tier, floored, and reads the fraction', () => {
   assert.equal(scalePrimary(-35, at(0)), -35)
   assert.equal(scalePrimary(-11, at(1)), -10)
-  assert.equal(scalePrimary(-35, at(2, 3)), -25) // round(9.625) = 10
-  assert.equal(scalePrimary(-35, at(5)), -17) // round(17.5) = 18, half away from zero
+  assert.equal(scalePrimary(-15, at(1)), -14) // floor(1.5) = 1; the slider's round said -13
+  assert.equal(scalePrimary(-35, at(2, 3)), -26) // floor(35 x log2(7) / 10) = floor(9.83) = 9
+  assert.equal(scalePrimary(-35, at(5)), -18) // floor(17.5) = 17
   assert.equal(scalePrimary(-35, at(10)), 0)
   assert.equal(scalePrimary(-100, at(3)), -70)
   assert.equal(scalePrimary(-100, at(10)), 0)
