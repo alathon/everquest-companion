@@ -318,6 +318,19 @@ export function joinNotes(a: string | undefined, b: string): string {
   return first + (/[.!?…:;]$/.test(first) ? ' ' : '. ') + second
 }
 
+/** A step's own words for the player: its quiet note and its danger (`QuestStep.note`, `warn`). */
+export type QuestWordMarks = Pick<QuestStep, 'note' | 'warn'>
+
+/** `b`'s note and danger said after `a`'s, each fact once (`joinNotes`); a field neither states stays unset. */
+export function joinWordMarks(a: QuestWordMarks, b: QuestWordMarks): QuestWordMarks {
+  const note = joinNotes(a.note, b.note ?? '')
+  const warn = joinNotes(a.warn, b.warn ?? '')
+  return { ...(note === '' ? {} : { note }), ...(warn === '' ? {} : { warn }) }
+}
+
+/** Whether a step states a note or a danger of its own. */
+export const hasWordMarks = (s: QuestWordMarks): boolean => (s.note ?? '') !== '' || (s.warn ?? '') !== ''
+
 interface Held {
   at: number
   part: string | undefined
@@ -326,6 +339,8 @@ interface Held {
   /** the page's words the note leaves out, kept on the home step's page lines */
   dropped?: string
   ahead: boolean
+  /** the line's own note and danger (`QuestStep.note`, `warn`): said on the home step after its words */
+  marks: QuestWordMarks
 }
 
 const lastOf = <T,>(xs: readonly T[]): T | undefined => xs[xs.length - 1]
@@ -456,7 +471,7 @@ export function foldAdvice(steps: readonly QuestStep[], notes: ReadonlyMap<strin
     }
     // a line that only reads an item is advice unless the page makes the read required (questReadFold)
     const r = questReadFold(s, steps) ?? questStepLineRole(s)
-    if (r.role === 'advice') held.push({ at, part: s.part, ...heldWords(s, r, cover), ahead: r.ahead === true })
+    if (r.role === 'advice') held.push({ at, part: s.part, ...heldWords(s, r, cover), ahead: r.ahead === true, marks: { note: s.note, warn: s.warn } })
     else if (r.advice !== undefined && r.action !== undefined) {
       // the act is the step's words; a story tail leaves the note and stays on its page lines
       const split = withoutStory(r.advice, cover())
@@ -473,7 +488,9 @@ export function foldAdvice(steps: readonly QuestStep[], notes: ReadonlyMap<strin
       continue
     }
     const now = out.get(home) ?? home
-    if (h.words !== '') out.set(home, { ...now, note: joinNotes(now.note, h.words) })
+    // the line's words, then its own note and danger (2026-12-15: Beguile Plants' "Sarnak Fort is a heavily camped
+    // location" went with its advice line, on no node)
+    if (h.words !== '' || hasWordMarks(h.marks)) out.set(home, { ...now, ...joinWordMarks(joinWordMarks(now, { note: h.words }), h.marks) })
     const lines = outNotes.get(s.id)
     if (lines) {
       addLines(outNotes, home.id, lines)
@@ -482,5 +499,21 @@ export function foldAdvice(steps: readonly QuestStep[], notes: ReadonlyMap<strin
     if (h.dropped !== undefined) addLines(outNotes, home.id, [h.dropped])
   }
   const sorted = [...out.keys()].sort((a, b) => a.order - b.order).map((s) => out.get(s) ?? s)
-  return { steps: withProseAdvice(sorted, outNotes), notes: outNotes }
+  return { steps: withGateMarks(withProseAdvice(sorted, outNotes)), notes: outNotes }
+}
+
+/** A faction gate step's own note and danger onto the step a note rides on after it (`proseHome`): its node is the
+ *  shared gate, which says neither (2026-12-15: Shadow Knight Epic's "DO NOT HAND IN ITEMS W/O indifferent status or
+ *  better" was on no node). Said on that ONE step, so the gate step keeps neither. */
+function withGateMarks(steps: QuestStep[]): QuestStep[] {
+  const out = [...steps]
+  out.forEach((s, at) => {
+    if (stepNodeKind(s) !== 'gate' || !hasWordMarks(s)) return
+    const home = proseHome(out, at)
+    if (home < 0) return
+    const { note: _note, warn: _warn, ...gate } = s
+    out[at] = gate
+    out[home] = { ...out[home], ...joinWordMarks(s, out[home]) }
+  })
+  return out
 }

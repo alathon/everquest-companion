@@ -22,7 +22,7 @@ import {
   type TemplateCtx,
   type TNode
 } from './questTemplate'
-import { foldProse } from './questProse'
+import { foldProse, questLendMarks } from './questProse'
 import { questMadeSince, questLaterNeed, questMergedGives, questNeedCount, questNewNeeds, questSameItemCounts, questStepsLinked, questWordedOtherWay } from './questSameItem'
 import { questSpawnPairs } from './questSpawn'
 import { foldAdvice } from './questStepRole'
@@ -563,6 +563,7 @@ export function questTemplate(q: QuestEntry, detail: QuestDetail | undefined, ct
   tree.orderSubQuests(first)
   tree.linkSpawns()
   tree.linkGiveThenKill()
+  questLendMarks(tree) // a needs-only line's note and danger on its item's node
   questPlaceAfters(tree.afters, tree.nodes, first, { parentsOf: (t) => tree.parentsOf(t, first), stepOf: (t) => withAfters.steps.find((s) => s.id === t.stepId) })
   questAddObserved(tree.nodes.values(), detail) // the owner's log notes on their steps
   const x: QuestIn = { q, detail, ctx, late }
