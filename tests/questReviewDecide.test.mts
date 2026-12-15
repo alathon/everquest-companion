@@ -136,6 +136,16 @@ test('an owner override may leave whole page passages out of the Wiki guide: eac
   assert.equal(fixed.ok, false, 'the walkthrough was fixed: the override is rewritten, never re-stamped with a stale cut')
 })
 
+test("an owner override may say a catalog required item is not needed: only one the catalog lists, and it alone is something to override", () => {
+  const ok = decideOwner({ override: { notNeeded: ['l.s. pouch'] }, reason: 'contradiction', note: 'Owner: not needed.' }, lenkaContext())
+  assert.equal(ok.ok && ok.review.override?.notNeeded?.[0], 'l.s. pouch')
+  const other = decideOwner({ override: { notNeeded: ['Burning Rapier'] }, reason: 'contradiction', note: 'Owner: not needed.' }, lenkaContext())
+  assert.deepEqual(other.ok ? [] : other.faults, ['not needed: "Burning Rapier" is none of the catalog\'s required items'])
+  if (!ok.ok) return
+  const gone = keepOwner(ok.review, lenkaContext({ pageRev: 180000, catalog: { ...lenkaContext().catalog, requiredItems: [] } }))
+  assert.equal(gone.ok, false, 'the catalog no longer lists it: rewrite the override')
+})
+
 test('retirement: once the rules read what the override says, the same reading is a stamp', () => {
   const fixed: QuestDetail = { ...LENKA_RULES, handIns: lenkaReading().handIns, steps: [] }
   const reading = { ...lenkaReading(), steps: [] }

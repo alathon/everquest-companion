@@ -75,13 +75,16 @@ function stepNames(s: QuestStep): Named[] {
   return [...(s.gives ?? []).map((g) => ({ item: g.item, count: g.count ?? 1 })), ...(s.needs ?? []).map((n) => ({ item: n.item, count: n.count ?? 1 })), ...(s.receives ?? []).map((item) => ({ item, count: 1 }))]
 }
 
-/** The names one epic's page gives its items, in page order, with each one's count. */
+/** The names one epic's page gives its items, in page order, with each one's count. The catalog's required items an
+ *  owner override says the quest does not need (`QuestDetail.notNeeded`, owner 2026-12-14: Rogue Epic's rapiers, "those
+ *  are not required to spawn Stanos") stay off while the override stands. */
 function namesOf(q: QuestEntry, details: QuestDetailIndex): Named[] {
   const d = details[q.page] ?? {}
+  const notNeeded = new Set((d.notNeeded ?? []).map((i) => i.toLowerCase()))
   const all = [
     ...(d.steps ?? []).flatMap(stepNames),
     ...(d.handIns ?? []).map((h) => ({ item: h.item, count: h.count ?? 1 })),
-    ...(q.requiredItems ?? []).map((item) => ({ item, count: 1 })),
+    ...(q.requiredItems ?? []).filter((item) => !notNeeded.has(item.toLowerCase())).map((item) => ({ item, count: 1 })),
     ...(q.rewards ?? []).map((r) => ({ item: r.name, count: 1 }))
   ]
   return all.filter((n) => n.item.trim() !== '')

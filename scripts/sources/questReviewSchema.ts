@@ -60,6 +60,8 @@ export interface ReadingFields {
   options?: boolean
   /** passages of the page the Wiki guide leaves out, whole and verbatim (owner overrides only; `QuestDetail.guideCuts`) */
   guideCuts?: string[]
+  /** catalog required items the quest does not need (owner overrides only; `QuestDetail.notNeeded`) */
+  notNeeded?: string[]
   /** names the page misspells and the record of our data each means (READER.md; questReviewValidate.ts
    *  holds each to the page, our data and questResolve.ts `spellingClose`). Additive, never judged alone. */
   spellings?: QuestSpelling[]
@@ -223,6 +225,7 @@ const fieldsOf = (stepCheck: Check): Check =>
     sayLines: [arr(sayLine), 'opt'],
     options: [bool, 'opt'],
     guideCuts: [arr(str), 'opt'],
+    notNeeded: [arr(str), 'opt'],
     spellings: [arr(spelling), 'opt']
   })
 const fields = fieldsOf(step)

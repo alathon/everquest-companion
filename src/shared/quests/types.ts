@@ -215,6 +215,10 @@ export interface QuestDetail {
    *  to fix this until someone fixes the walkthrough"). Set only while the override applies, at its revision, so a
    *  page edit retires it with the override (scripts/vite/questGuidePlugin.ts, shared/quests/questGuide.ts). */
   guideCuts?: string[]
+  /** items the catalog lists for this page (`QuestEntry.requiredItems`, the page's links) that the quest does not need:
+   *  an owner override's game fact (owner 2026-12-14 on Rogue Epic's rapiers: "those are not required to spawn
+   *  Stanos"). The epic keep list leaves them off while the override stands (questEpicKeep.ts). */
+  notNeeded?: string[]
   /** the page carries `{{Unsolved}}` */
   unsolved?: boolean
   /** the walkthrough names more hand-ins than the steps cover */
