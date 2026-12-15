@@ -3,7 +3,7 @@
 // use yet until i put motes into them"). src/shared/spellSetUsable.ts; the words are bisText's.
 //
 // Real data: the owner's trio (SHM/WAR/MNK) at 55, where the full suggestion's AC is Shroud of the Spirits
-// (L54, AC 26) and Rage (permanent, AC 15, 19 at IX).
+// (L54, AC 22 in the game window's numbers, spellAcUnits.json) and Rage (permanent, AC 15, 19 at IX).
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -48,6 +48,8 @@ test('a buff the spellbook lacks is not counted, and the rung you hold takes its
   const guardian = t.counted.find((b) => b.name === 'Guardian')
   assert.equal(guardian?.label, 'Guardian IV', 'named at the rank held')
   assert.deepEqual(acFrom(t).map(([, from]) => from).flat().sort(), ['Guardian', 'Rage'])
+  // The owner's Guardian IV window at 55: "Increases Armor Class by 20 (22)" (the wiki's 24 read 27 here before).
+  assert.ok(acFrom(t).some(([amount, from]) => amount === 22 && from.includes('Guardian')), JSON.stringify(acFrom(t)))
 })
 
 test('a usable buff counts at its known rank: Rage IX is AC 19, not the base 15', () => {
@@ -95,7 +97,7 @@ test('the column hover: counted buffs at their rank, the skipped ones with why, 
   const t = trio({ Rage: 9, Guardian: 4 }, { book: bookWithout('Shroud of the Spirits', 'Riotous Health'), level: 55 })
   const o = outsideStats({ race: 'Iksar', classes: [...TRIO], eminence: 7 }, t.totals, t)
   const ac = buffWords(undefined, 'AC', o)
-  assert.match(ac, /^Buffs: (Guardian IV, Rage IX|Rage IX, Guardian IV)\. Not counted: Shroud of the Spirits \(AC \+26\), not scribed\. /)
+  assert.match(ac, /^Buffs: (Guardian IV, Rage IX|Rage IX, Guardian IV)\. Not counted: Shroud of the Spirits \(AC \+22\), not scribed\. /)
   assert.ok(ac.endsWith(ITEM_AC_NOTE))
   const sta = outsideText('STA', o)
   assert.match(sta, /Not counted: Riotous Health \(STA \+\d+\), not scribed\.$/)
