@@ -1,18 +1,17 @@
 // gear/BisParts.tsx — THE PIECES OF A BEST IN SLOT SHEET, shared by the Gear tab's (BisCells.tsx,
 // BisCompare.tsx) and the Pet Den's (pets/PetsBis.tsx; Malkil, 2026-12-12: "structured similar to the
 // Gear BiS tab"): the card and its amber border, the item line with its wish list and exclude buttons (and
-// the Gear tab's lock), the tags, the next-best rows, and the hover's lines and compare table. What an item
+// the Gear tab's lock), the tags (BisTags.tsx), the next-best rows, and the hover's lines and compare table. What an item
 // is worth and what the words say is each sheet's own.
 
 import { createContext, useContext, useEffect, useMemo, useState, type DOMAttributes, type DragEvent, type JSX, type MouseEvent, type ReactNode } from 'react'
-import { Box, Chip, IconButton, Link, Menu, MenuItem, Stack, Tooltip, Typography } from '@mui/material'
+import { Box, IconButton, Link, Menu, MenuItem, Stack, Tooltip, Typography } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import CheckIcon from '@mui/icons-material/Check'
 import LockIcon from '@mui/icons-material/Lock'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz'
 import { goodBadTint } from '@shared/goodBad'
-import { actionSentence, type OwnedNote } from '@shared/owned'
 import type { GearRow } from '@shared/planner/gear'
 import { SOURCE_NOT_STATED } from '@shared/planner/sourceText'
 import { ItemIcon } from '../../lib/ItemIcon'
@@ -20,35 +19,18 @@ import { LootedByYou, useLootedPlaces } from '../../lib/lootedByYou'
 import { AlignedGrid } from '../../lib/AlignedGrid'
 import { useMeasure } from '../../lib/useColumnFit'
 import { CARD_TIP_SX } from '../../lib/Tooltip'
+import { HoverQuiet, QuietSlot, useQuietHover, type QuietHover } from '../../lib/quietHover'
 import { ExcludeButton } from './BisExcluded'
 import type { ExcludedItems } from './excludedItems'
 import type { BisWishes } from './useBisWishes'
 import { SHEET_CARD_FLOOR, sheetCardMin, type CardLines } from './sheetCardWidth'
+import type { CardTag } from './BisTags'
 
 /** The hover's own surface: SOLID, not the theme's paper (the owner's screenshot showed the cards behind bleeding through). */
 const TIP_SLOT = { tooltip: { sx: { ...CARD_TIP_SX, maxWidth: 400 } } }
 
-export interface CardTag {
-  label: string
-  color: 'warning' | 'success' | 'info' | 'error' | 'default'
-  title?: string
-}
-
-/** The owned tag: "owned", or its place's own words ("in collection") with the take-out sentence (shared/owned.ts). */
-export function ownedTag(note: OwnedNote | null, where?: string): CardTag {
-  return note === null ? { label: 'owned', color: 'success', ...(where ? { title: where } : {}) } : { label: note.source.toLowerCase(), color: 'success', title: `${actionSentence(note)}. ${note.why}` }
-}
-
-export function CardTags({ tags }: { tags: readonly CardTag[] }): JSX.Element | null {
-  if (tags.length === 0) return null
-  return (
-    <Stack direction="row" spacing={0.5} sx={{ flexWrap: 'wrap' }} useFlexGap>
-      {tags.map((t) => (
-        <Chip key={t.label} size="small" variant="outlined" color={t.color} label={t.label} title={t.title} sx={{ height: 18, fontSize: 11 }} />
-      ))}
-    </Stack>
-  )
-}
+// The tags (CardTag, ownedTag, CardTags) live in BisTags.tsx; the Pet Den's sheet still reads them from here.
+export { CardTags, ownedTag, type CardTag } from './BisTags'
 
 /** What every item on a sheet can do: open, go on the wish list, be excluded. */
 export interface ItemDoors {
@@ -135,10 +117,19 @@ export function ItemLine({ row, doors, lock }: { row: GearRow; doors: ItemDoors;
           {row.name}
         </Link>
       </Box>
+      <ItemButtons row={row} doors={doors} lock={lock} />
+    </Stack>
+  )
+}
+
+/** The item's buttons, in a `QuietSlot`: while the pointer is on one, the card's or the row's compare stays shut (owner, 2026-12-15). */
+function ItemButtons({ row, doors, lock }: { row: GearRow; doors: ItemDoors; lock?: LockDoor }): JSX.Element {
+  return (
+    <QuietSlot gap={0.75}>
       <WishButton row={row} wishes={doors.wishes} />
       <ExcludeButton row={row} excluded={doors.excluded} />
       {lock !== undefined && <LockButton lock={lock} />}
-    </Stack>
+    </QuietSlot>
   )
 }
 
@@ -159,35 +150,39 @@ export function NextBestList({ label = 'Next best', empty, onInner, children }: 
  * One next-best item; the one worn in this cell is highlighted (owner: *"it needs to indicate that row is
  * worn"*). Each row has its own hover comparing IT with what is worn (owner: *"when i hover over a next
  * best, can we compare that hovred next best item to what i'm wearing?"*). `mark` is the word a worn row
- * carries, `notes` the small words on the line under the name ("ratio 1.47", "untrained", "owned").
+ * carries, `notes` the small words on the line under the name ("ratio 1.47", "untrained", "owned"). `badge`: a card
+ * tag said after the name in the mark's place (the "$", `tradeTag`); sheetCardWidth.ts counts it with the name.
  */
-export function NextBestRow({ row, mark, score, compare, notes, doors, lock }: { row: GearRow; mark?: string; score: number; compare: JSX.Element; notes?: ReactNode; doors: ItemDoors; lock?: LockDoor }): JSX.Element {
+export function NextBestRow({ row, mark, badge, score, compare, notes, doors, lock }: { row: GearRow; mark?: string; badge?: CardTag; score: number; compare: JSX.Element; notes?: ReactNode; doors: ItemDoors; lock?: LockDoor }): JSX.Element {
   const on = mark !== undefined
+  const hover = useQuietHover()
   return (
-    <Tooltip placement="right-start" enterDelay={250} enterNextDelay={100} leaveDelay={80} title={compare} slotProps={TIP_SLOT}>
+    <Tooltip placement="right-start" enterDelay={250} enterNextDelay={100} leaveDelay={80} open={hover.open} onOpen={hover.onOpen} onClose={hover.onClose} title={compare} slotProps={TIP_SLOT}>
       <Stack
         direction="row"
         spacing={0.75}
         data-testid="bis-next-row"
         data-worn={on ? 'true' : undefined}
+        onMouseLeave={hover.onLeave}
         sx={{ alignItems: 'center', px: 0.5, mx: -0.5, borderRadius: 0.5, bgcolor: on ? goodBadTint('good', 'rgb(102, 187, 106)', 18) : undefined, outline: on ? '1px solid' : 'none', outlineColor: 'success.main' }}
       >
-        <ItemIcon name={row.name} />
-        {/* THE NAME HAS THE ROOM (owner, 2026-12-12, names broken letter by letter, "Shiss / ar / Fangs": "we need to make
-            sure this type of thing NEVER happens again!"): the notes sit on a line of their own under it, and the name
-            wraps at spaces only. No `minWidth: 0` and no `overflowWrap: 'anywhere'`: the column never shrinks below its
-            longest word (tests/e2e/layoutGuards.mts checks every word is on one line). */}
-        <Box sx={{ flex: 1 }} data-testid="bis-next-name">
-          <Typography variant="caption" component="div">
-            {row.name}
-            {on && <Box component="span" sx={{ ml: 0.5, color: 'success.main', fontWeight: 700 }}>{mark}</Box>}
-          </Typography>
-          {notes ? <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: 'wrap', lineHeight: 1.2 }} data-testid="bis-next-notes">{notes}</Stack> : null}
-        </Box>
-        <Typography variant="caption" sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{score.toFixed(1)}</Typography>
-        <WishButton row={row} wishes={doors.wishes} />
-        <ExcludeButton row={row} excluded={doors.excluded} />
-        {lock !== undefined && <LockButton lock={lock} />}
+        <HoverQuiet.Provider value={hover.quiet}>
+          <ItemIcon name={row.name} />
+          {/* THE NAME HAS THE ROOM (owner, 2026-12-12, names broken letter by letter, "Shiss / ar / Fangs": "we need to
+              make sure this type of thing NEVER happens again!"): the notes sit on a line of their own under it, and the
+              name wraps at spaces only. No `minWidth: 0` and no `overflowWrap: 'anywhere'`: the column never shrinks below
+              its longest word (tests/e2e/layoutGuards.mts checks every word is on one line). */}
+          <Box sx={{ flex: 1 }} data-testid="bis-next-name">
+            <Typography variant="caption" component="div">
+              {row.name}
+              {on && <Box component="span" sx={{ ml: 0.5, color: 'success.main', fontWeight: 700 }}>{mark}</Box>}
+              {badge !== undefined && <Box component="span" title={badge.title} data-testid={badge.testId} onMouseEnter={() => hover.quiet(true)} onMouseLeave={() => hover.quiet(false)} sx={{ ml: 0.5, color: 'text.secondary', fontWeight: 700 }}>{badge.label}</Box>}
+            </Typography>
+            {notes ? <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: 'wrap', lineHeight: 1.2 }} data-testid="bis-next-notes">{notes}</Stack> : null}
+          </Box>
+          <Typography variant="caption" sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{score.toFixed(1)}</Typography>
+          <ItemButtons row={row} doors={doors} lock={lock} />
+        </HoverQuiet.Provider>
       </Stack>
     </Tooltip>
   )
@@ -348,56 +343,41 @@ export interface SheetCardProps {
   children: ReactNode
 }
 
-/** One card: its label and score, the item, the hover, and the next five on a click. */
 /**
- * The card's hover, kept shut while the pointer is on the swap button, its menu is open, or a card is dragged
- * (`SwapMenuOpen`; owner, 2026-12-14). `inner`: the pointer is in the open card's Next best list, whose rows have hovers of their own.
+ * The card's hover, kept shut while the pointer is on one of its buttons (`QuietSlot`: the swap button, the item's +,
+ * Exclude and lock, a tag with a hover; owner, 2026-12-15), its swap menu is open, or a card is dragged (`SwapMenuOpen`;
+ * owner, 2026-12-14). `inner`: the pointer is in the open card's Next best list, whose rows have hovers of their own.
  */
-function useCardHover(move: CardMove | undefined, inner: boolean): {
-  open: boolean
-  onOpen: () => void
-  onClose: () => void
-  onMenu: (on: boolean) => void
-  onSwapButton: (on: boolean) => void
-  onDrag: (on: boolean) => void
-} {
-  const [tip, setTip] = useState(false)
-  const [onSwap, setOnSwap] = useState(false)
+function useCardHover(move: CardMove | undefined, inner: boolean): QuietHover & { onMenu: (on: boolean) => void; onDrag: (on: boolean) => void } {
   const [menuOpen, setMenuOpen] = useState(false)
   const [dragging, setDragging] = useState(false)
-  const quiet = onSwap || menuOpen || dragging || move?.droppable === true
+  const base = useQuietHover(menuOpen || dragging || move?.droppable === true)
   const shut = (on: boolean, set: (on: boolean) => void): void => {
     set(on)
-    if (on) setTip(false)
+    if (on) base.onClose()
   }
   return {
-    open: tip && !inner && !quiet,
-    onOpen: () => {
-      if (!quiet) setTip(true)
-    },
-    onClose: () => {
-      setTip(false)
-      setOnSwap(false)
-    },
+    ...base,
+    open: base.open && !inner,
     // The menu's backdrop takes the pointer, so the swap button never hears it leave: forget it was on the button.
     onMenu: (on) => {
-      setOnSwap(false)
+      base.quiet(false)
       shut(on, setMenuOpen)
     },
-    onSwapButton: (on) => shut(on, setOnSwap),
     onDrag: (on) => shut(on, setDragging)
   }
 }
 
-/** The header's swap button, in a span that tells the card's hover the pointer is on it. */
-function SwapSlot({ menu, hover }: { menu: ReactNode; hover: ReturnType<typeof useCardHover> }): JSX.Element {
+/** The header's swap button, in a `QuietSlot` that tells the card's hover the pointer is on it. */
+function SwapSlot({ menu, onMenu }: { menu: ReactNode; onMenu: (on: boolean) => void }): JSX.Element {
   return (
-    <Box component="span" data-testid="bis-swap-wrap" onMouseEnter={() => hover.onSwapButton(true)} onMouseLeave={() => hover.onSwapButton(false)} sx={{ display: 'inline-flex' }}>
-      <SwapMenuOpen.Provider value={hover.onMenu}>{menu}</SwapMenuOpen.Provider>
-    </Box>
+    <QuietSlot>
+      <SwapMenuOpen.Provider value={onMenu}>{menu}</SwapMenuOpen.Provider>
+    </QuietSlot>
   )
 }
 
+/** One card: its label and score, the item, the hover, and the next five on a click. */
 export function SheetCard({ cell, label, score, differs, worn, open, onToggle, compare, next, move, children }: SheetCardProps): JSX.Element {
   const [inner, setInner] = useState(false)
   const [over, setOver] = useState(false)
@@ -416,6 +396,7 @@ export function SheetCard({ cell, label, score, differs, worn, open, onToggle, c
         data-worn={worn ? 'true' : undefined}
         data-drop={move?.droppable === true ? 'true' : undefined}
         onClick={onToggle}
+        onMouseLeave={hover.onLeave}
         {...handlers}
         onDragStart={(e: DragEvent<HTMLDivElement>) => {
           hover.onDrag(true)
@@ -436,16 +417,18 @@ export function SheetCard({ cell, label, score, differs, worn, open, onToggle, c
           cursor: 'pointer'
         }}
       >
-        <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
-          <Typography variant="overline" sx={{ color: 'text.secondary', lineHeight: 1.4 }}>{label}</Typography>
-          <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
-            {move?.menu !== undefined && <SwapSlot menu={move.menu} hover={hover} />}
-            {score !== undefined && <Typography variant="caption" sx={{ color: 'primary.main', fontVariantNumeric: 'tabular-nums' }}>{score.toFixed(1)}</Typography>}
+        <HoverQuiet.Provider value={hover.quiet}>
+          <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
+            <Typography variant="overline" sx={{ color: 'text.secondary', lineHeight: 1.4 }}>{label}</Typography>
+            <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
+              {move?.menu !== undefined && <SwapSlot menu={move.menu} onMenu={hover.onMenu} />}
+              {score !== undefined && <Typography variant="caption" sx={{ color: 'primary.main', fontVariantNumeric: 'tabular-nums' }}>{score.toFixed(1)}</Typography>}
+            </Stack>
           </Stack>
-        </Stack>
-        {children}
-        {/* the open part: what lib/AlignedGrid.tsx lets hang below the card's row (GRID_EXTRA) */}
-        {open && <Box data-grid-extra="true">{next(setInner)}</Box>}
+          {children}
+          {/* the open part: what lib/AlignedGrid.tsx lets hang below the card's row (GRID_EXTRA) */}
+          {open && <Box data-grid-extra="true">{next(setInner)}</Box>}
+        </HoverQuiet.Provider>
       </Box>
     </Tooltip>
   )

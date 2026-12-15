@@ -28,6 +28,15 @@ test('the worn mark counts with its name; a long name counts only to the cap', (
   assert.equal(long, Math.ceil(22 + 6 + NAME_CAP + 6 + 20 + 6 + 20 + 22))
 })
 
+test('the "$" after a Next best name (2026-12-14) counts with the name, as the worn mark does', () => {
+  const name = 'Mantle of Inoculation'
+  const plain = sheetCardMin([{ head: [], rows: [{ name, score: '9.0' }] }], measure)
+  const dollar = sheetCardMin([{ head: [], rows: [{ name, badge: '$', score: '9.0' }] }], measure)
+  const both = sheetCardMin([{ head: [], rows: [{ name, mark: 'worn', badge: '$', score: '9.0' }] }], measure)
+  const worn = sheetCardMin([{ head: [], rows: [{ name, mark: 'worn', score: '9.0' }] }], measure)
+  assert.ok(dollar > plain && both > worn, `${String(plain)} ${String(dollar)} ${String(worn)} ${String(both)}`)
+})
+
 test('a third button (the Gear sheet\'s lock, 2026-12-14) widens the line by one button and its gap', () => {
   const name = 'Enchanted Dwarven Plate Helm'
   const two = sheetCardMin([{ head: [name], rows: [{ name, score: '12.5' }] }], measure)
